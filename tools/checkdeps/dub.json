@@ -1,0 +1,8 @@
+{
+    "name": "checkdeps",
+    "description": "Fails when a module imports something its row in ARCHITECTURE.md does not list.",
+    "targetType": "executable",
+    "sourcePaths": ["source"],
+    "importPaths": ["source"],
+    "mainSourceFile": "source/app.d"
+}

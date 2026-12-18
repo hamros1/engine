@@ -1,0 +1,66 @@
+/// Simulation time. It is counted in steps, and never read from a clock.
+module engine.core.time;
+
+/// The simulation step is the same everywhere; see SERVER.md, "Areas".
+enum ticksPerSecond = 60;
+
+/// A length of time.
+struct Ticks
+{
+    long count;
+
+    Ticks opBinary(string op)(Ticks other) const pure nothrow @nogc @safe
+    if (op == "+" || op == "-")
+    {
+        return Ticks(mixin("count " ~ op ~ " other.count"));
+    }
+
+    int opCmp(const Ticks other) const pure nothrow @nogc @safe
+    {
+        return (count > other.count) - (count < other.count);
+    }
+}
+
+/// A moment: steps since the simulation began.
+struct Tick
+{
+    long number;
+
+    Tick opBinary(string op)(Ticks length) const pure nothrow @nogc @safe
+    if (op == "+" || op == "-")
+    {
+        return Tick(mixin("number " ~ op ~ " length.count"));
+    }
+
+    Ticks opBinary(string op : "-")(Tick earlier) const pure nothrow @nogc @safe
+    {
+        return Ticks(number - earlier.number);
+    }
+
+    int opCmp(const Tick other) const pure nothrow @nogc @safe
+    {
+        return (number > other.number) - (number < other.number);
+    }
+}
+
+/// Converts data, which is written in milliseconds. Rounds up: nothing ends before its stated time.
+Ticks fromMs(uint ms) pure nothrow @nogc @safe
+{
+    return Ticks((long(ms) * ticksPerSecond + 999) / 1000);
+}
+
+@safe pure nothrow @nogc unittest
+{
+    assert(fromMs(0) == Ticks(0));
+    assert(fromMs(1) == Ticks(1));
+    assert(fromMs(1500) == Ticks(90));
+    assert(fromMs(1501) == Ticks(91));
+    assert(fromMs(uint.max).count == 257_698_038);
+
+    const start = Tick(100);
+    const end = start + fromMs(1000);
+    assert(end == Tick(160) && end > start);
+    assert(end - start == Ticks(60));
+    assert(end - Ticks(60) == start);
+    assert(Ticks(2) + Ticks(3) == Ticks(5) && Ticks(2) < Ticks(3));
+}

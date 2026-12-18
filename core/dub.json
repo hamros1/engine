@@ -1,0 +1,8 @@
+{
+    "name": "engine-core",
+    "description": "Math, bytes, ids, time, random numbers, tables and logging. Calls no OS and imports no other module.",
+    "targetType": "library",
+    "sourcePaths": ["source"],
+    "importPaths": ["source"],
+    "buildRequirements": ["requireBoundsCheck"]
+}

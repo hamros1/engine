@@ -57,7 +57,7 @@ One repository, one dub package per module, one directory each.
 
 | Module | Owns | Does not own |
 |---|---|---|
-| `core` | Math, byte readers and writers, ids, logging, job queue, clock types, input event types, table attributes | Anything that calls the OS |
+| `core` | Math, byte readers and writers, ids, logging, simulation time, seeded random numbers, table attributes; later the job queue and input event types | Anything that calls the OS |
 | `platform` | Window, GL context, input, audio device, sockets, files, threads, time | Mixing, drawing, packet meaning |
 | `scene` | The plain data handed to the renderer each frame: cameras, instances, lights, 2D draw lists, font metrics | Any behaviour |
 | `gpu` | The only OpenGL calls: buffers, textures, shaders, pipelines, passes | What a mesh or a character is |
@@ -196,10 +196,14 @@ interpolation, `ui`, finish a bounded number of GPU uploads, `render`, swap.
 ### Enforcement
 
 1. **dub.** Each `dub.json` lists exactly its row above. Importing a higher layer then fails to compile.
-2. **An import check.** dub also exposes the dependencies of dependencies, so `render` could import
+2. **Names.** Every D module is called `engine.<module>...`, for example `engine.core.bytes` in `core/source/engine/core/`, because the D runtime
+   already owns `core.bitop`, `core.time` and others. Names in this file leave `engine.` out. dub packages are `engine-core` and so on.
+3. **An import check.** dub also exposes the dependencies of dependencies, so `render` could import
    `platform` unnoticed through `gpu`. A small tool, `tools/checkdeps`, must read the table above, scan
-   `import` lines and fail on anything not listed. Run it with the tests. Write it before the second module.
-3. **The server build.** It links no GL, X11 or audio library. If it needs one, a layer has leaked.
+   `import` lines and fail on anything not listed. Run it with the tests. It also compares each
+   `dub.json` with the table and enforces P1 and the import part of G5.
+4. **One command.** `tools/check.sh` runs the import check, every test and a release build of each module.
+5. **The server build.** It links no GL, X11 or audio library. If it needs one, a layer has leaked.
 
 ## 3. Data contracts
 
