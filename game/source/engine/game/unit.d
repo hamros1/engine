@@ -52,6 +52,7 @@ struct Aura
     ubyte stacks = 1;
     ubyte charges;          /// 0: not counted
     AuraEffect[] effects;
+    Ticks length;           /// from the beginning to the end, or 0 without an end
 }
 
 enum forever = Tick(long.max / 2);
@@ -62,6 +63,8 @@ struct Cast
     UnitId target;
     Tick ends;
     ubyte delays;           /// how often damage has pushed it back
+    Ticks length;
+    uint request;           /// the player's number for it, or 0
 }
 
 struct Cooldown

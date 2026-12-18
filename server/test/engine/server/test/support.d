@@ -1,0 +1,260 @@
+/// The real data, and a player who knows only what the messages say.
+module engine.server.test.support;
+
+import engine.core.math : Vec3;
+import engine.core.table : Table;
+import engine.core.tabletext : loadTables, rowNames;
+import engine.core.time : fromMs;
+import engine.game.collision : CollisionMap;
+import engine.game.defs;
+import engine.game.mapdata : buildCollision, MapSolidDef, MapTables, SolidKind;
+import engine.game.rules : Rules;
+import engine.game.unit : Body, UnitId;
+import engine.protocol;
+import engine.protocol.schema : Direction, State;
+import engine.server.area : Area, AreaDef, Seat;
+import std.algorithm : filter, map;
+import std.array : array;
+import std.conv : to;
+import std.string : indexOf, lineSplitter, startsWith, strip;
+import std.traits : getUDAs;
+
+enum mage = ClassId(1), rogue = ClassId(2);
+enum first = UnitId(1), second = UnitId(2);
+
+private T load(T)()
+{
+    string[string] files;
+    static foreach (i; 0 .. T.tupleof.length)
+    {{
+        enum name = getUDAs!(typeof(T.tupleof[i][0]), Table)[0].name;
+        files[name] = import(name ~ ".txt");
+    }}
+    return loadTables!T(files);
+}
+
+private struct ServerTables
+{
+    AreaDef[] areas;
+}
+
+Tables baseline()
+{
+    return load!Tables;
+}
+
+/// Nothing misses and nothing is critical.
+Tables withoutLuck()
+{
+    auto tables = baseline;
+    tables.combatRules[0].meleeMiss = tables.combatRules[0].spellMiss = -1000;
+    foreach (ref row; tables.classStats)
+        if (row.stat == Stat.meleeCrit || row.stat == Stat.spellCrit || row.stat == Stat.dodge || row.stat == Stat.parry)
+            row.value = -1000;
+    return tables;
+}
+
+uint spell(string name)
+{
+    string row;
+    foreach (line; import("spells.txt").lineSplitter)
+    {
+        if (line.startsWith("["))
+            row = line[1 .. line.indexOf(']')];
+        else if (row == name && line.startsWith("id = "))
+            return line[5 .. $].strip.to!uint;
+    }
+    throw new Exception("there is no spell " ~ name);
+}
+
+/// On level ground. The first looks at the second, who looks back or away.
+Area duel(Tables tables, ClassId a, ClassId b, float yards, bool away = false, ulong seed = 1)
+{
+    import std.math : PI;
+
+    MapTables flat;
+    flat.solids = [MapSolidDef(1, SolidKind.box, Vec3(0, 0, -1), Vec3(400, 400, 1))];
+    const seats = [Seat("Erna", a, 80, 0, Body(Vec3(0, 0, 0), 0)), Seat("Bo", b, 80, 1, Body(Vec3(yards, 0, 0), away ? 0 : PI))];
+    return new Area(load!ServerTables.areas[0], new Rules(tables), buildCollision(flat), tables.matchModes[0].id, 7, 8, seats, seed);
+}
+
+/// Everything that a client knows of one unit.
+struct Seen
+{
+    SpawnUnit spawned;
+    Vitals vitals;
+    AuraState[ubyte] auras;
+    ushort[3] position;
+}
+
+/// Reads the bytes like a client, and checks that they make sense to somebody who knows nothing else.
+struct Client
+{
+    EnterArea area;
+    Seen[ushort] units;
+    string[] log;                   /// the names of the messages, in order
+    CastStarted[] started;
+    CastDelayed[] delayed;
+    CastEnded[] ended;
+    CastAnswer[] answers;
+    CombatHit[] hits;
+    RemoveUnit[] removed;
+    uint[uint] cooldowns;
+    Snapshot snapshot;
+    MatchState match;
+    size_t bytes;
+
+    private alias Reader = Dispatcher!(Direction.toClient, Client);
+
+    void read(Area area, UnitId who)
+    {
+        foreach (message; area.take(who))
+        {
+            assert(message.to == who);
+            bytes += message.body_.length + 4;
+            Reader.dispatch(this, message.op == Opcode.enterArea ? State.loggedIn : State.inArea, message.op, message.body_);
+        }
+    }
+
+    void forget()
+    {
+        log = null;
+        started = null;
+        delayed = null;
+        ended = null;
+        answers = null;
+        hits = null;
+        removed = null;
+    }
+
+    private void mustKnow(ushort unit) const
+    {
+        assert(unit == 0 || unit in units, "a message about a unit that this player was never shown");
+    }
+
+    @Handles(messageInfoFor!Refused.states) void on(in Refused m) { assert(0); }
+    @Handles(messageInfoFor!Welcome.states) void on(in Welcome m) { assert(0); }
+    @Handles(messageInfoFor!Pong.states) void on(in Pong m) { assert(0); }
+    @Handles(messageInfoFor!Goodbye.states) void on(in Goodbye m) { assert(0); }
+
+    @Handles(messageInfoFor!EnterArea.states) void on(in EnterArea m)
+    {
+        units = null;
+        area = m;
+        log ~= "EnterArea";
+    }
+
+    @Handles(messageInfoFor!SpawnUnit.states) void on(in SpawnUnit m)
+    {
+        assert(m.unit !in units);
+        Seen seen = {vitals: Vitals(m.tick, m.unit, m.health, m.power)};
+        seen.spawned = SpawnUnit(m.tupleof[0 .. $ - 1]);
+        foreach (aura; m.auras)
+            seen.auras[aura.slot] = aura;
+        units[m.unit] = seen;
+        log ~= "SpawnUnit";
+    }
+
+    @Handles(messageInfoFor!RemoveUnit.states) void on(in RemoveUnit m)
+    {
+        mustKnow(m.unit);
+        units.remove(m.unit);
+        removed ~= m;
+        log ~= "RemoveUnit";
+    }
+
+    @Handles(messageInfoFor!Snapshot.states) void on(in Snapshot m)
+    {
+        snapshot = Snapshot(m.tick, m.lastInput, m.self, m.movers.dup);
+        foreach (mover; m.movers)
+        {
+            mustKnow(mover.unit);
+            units[mover.unit].position = mover.position;
+        }
+    }
+
+    @Handles(messageInfoFor!Vitals.states) void on(in Vitals m)
+    {
+        mustKnow(m.unit);
+        units[m.unit].vitals = m;
+    }
+
+    @Handles(messageInfoFor!CastStarted.states) void on(in CastStarted m)
+    {
+        mustKnow(m.caster);
+        mustKnow(m.target);
+        started ~= m;
+        log ~= "CastStarted";
+    }
+
+    @Handles(messageInfoFor!CastDelayed.states) void on(in CastDelayed m)
+    {
+        mustKnow(m.caster);
+        delayed ~= m;
+        log ~= "CastDelayed";
+    }
+
+    @Handles(messageInfoFor!CastEnded.states) void on(in CastEnded m)
+    {
+        mustKnow(m.caster);
+        mustKnow(m.target);
+        mustKnow(m.by);
+        ended ~= m;
+        log ~= "CastEnded";
+    }
+
+    @Handles(messageInfoFor!CastAnswer.states) void on(in CastAnswer m)
+    {
+        answers ~= m;
+        cooldowns[m.spell] = m.cooldownMs;
+        log ~= "CastAnswer";
+    }
+
+    @Handles(messageInfoFor!Cooldowns.states) void on(in Cooldowns m)
+    {
+        foreach (one; m.list)
+            cooldowns[one.spell] = one.ms;
+        log ~= "Cooldowns";
+    }
+
+    @Handles(messageInfoFor!CombatHit.states) void on(in CombatHit m)
+    {
+        mustKnow(m.source);
+        mustKnow(m.target);
+        assert(m.target);
+        hits ~= m;
+        log ~= "CombatHit";
+    }
+
+    @Handles(messageInfoFor!AuraChanged.states) void on(in AuraChanged m)
+    {
+        mustKnow(m.unit);
+        mustKnow(m.caster);
+        auto auras = &units[m.unit].auras;
+        if (m.change == AuraChange.applied)
+            (*auras)[m.slot] = AuraState(m.slot, m.spell, m.caster, m.stacks, m.remainingMs, m.durationMs);
+        else
+        {
+            assert(m.slot in *auras && (*auras)[m.slot].spell == m.spell);
+            (*auras).remove(m.slot);
+        }
+        log ~= "AuraChanged";
+    }
+
+    @Handles(messageInfoFor!MatchState.states) void on(in MatchState m)
+    {
+        match = MatchState(m.tick, m.phase, m.secondsLeft, m.winner, m.deaths.dup);
+        log ~= "MatchState";
+    }
+}
+
+/// Runs the area for so long, and lets both players read.
+void run(Area area, ref Client one, ref Client other, uint ms)
+{
+    foreach (i; 0 .. fromMs(ms).count)
+    {
+        area.advance();
+        one.read(area, first);
+        other.read(area, second);
+    }
+}

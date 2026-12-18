@@ -99,7 +99,10 @@ void applyAura(World world, UnitId caster, ref Unit target, const ref SpellDef s
         effects: effects,
     };
     if (duration.count > 0)
+    {
         aura.ends = world.now + duration;
+        aura.length = duration;
+    }
     foreach (ref effect; aura.effects)
         effect.nextPeriod = world.now + fromMs(world.rules.effect(effect.def).periodMs);
     target.auras ~= aura;

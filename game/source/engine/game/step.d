@@ -19,8 +19,11 @@ import engine.game.world : World;
 import std.math : isFinite;
 import std.sumtype : match, SumType;
 
-struct UseSpell { SpellId spell; UnitId target; }
-struct StopCasting {}
+/// The request is the player's number for it, and comes back in the events.
+struct UseSpell { SpellId spell; UnitId target; uint request; }
+
+/// Without a number it stops whatever is cast.
+struct StopCasting { uint request; }
 struct StartAttack { UnitId target; }
 struct StopAttack {}
 struct CancelAura { SpellId spell; }
@@ -70,9 +73,11 @@ private void obey(World world, ref Unit unit, const ref Command command) @safe
                 return;
             steer(unit.body_, move, mayTurn(world, unit));
         },
-        (const UseSpell use) => requestCast(world, unit, use.spell, use.target),
-        (const StopCasting _) {
-            if (unit.isCasting)
+        (const UseSpell use) => requestCast(world, unit, use.spell, use.target, use.request),
+        (const StopCasting stop) {
+            if (stop.request && unit.queued.request == stop.request)
+                unit.queued = Cast.init;
+            if (unit.isCasting && (!stop.request || unit.cast_.request == stop.request))
                 stopCast(world, unit, unit.id);
         },
         (const StartAttack attack) {

@@ -33,7 +33,7 @@ enum CastResult : ubyte
     done = 0, unknownSpell = 1, dead = 2, stunned = 3, casting = 4, globalCooldown = 5, cooldown = 6,
     lockedOut = 7, inCombat = 8, needsStealth = 9, noTarget = 10, badTarget = 11, targetDead = 12,
     cannotSee = 13, outOfRange = 14, notFacing = 15, notInSight = 16, moving = 17, notEnoughPower = 18,
-    needsComboPoints = 19,
+    needsComboPoints = 19, dropped = 20,
 }
 
 enum HitOutcome : ubyte { hit = 1, critical = 2, miss = 3, dodge = 4, parry = 5, immune = 6 }
@@ -267,6 +267,25 @@ struct MatchState
     @MaxLength(10) ushort[] deaths;
 }
 
+@ToClient(Opcode.castDelayed) @OnChannel(Channel.reliable) @AllowedIn(State.inArea)
+struct CastDelayed
+{
+    uint tick;
+    ushort caster, ms;
+}
+
+struct Cooldown
+{
+    uint spell, ms;     /// 0 ms: it can be used now.
+}
+
+@ToClient(Opcode.cooldowns) @OnChannel(Channel.reliable) @AllowedIn(State.inArea)
+struct Cooldowns
+{
+    uint tick;
+    @MaxLength(64) Cooldown[] list;
+}
+
 alias Messages = AliasSeq!(Hello, Refused, Welcome, Ping, Pong, Goodbye, MoveInput, CastSpell, StopCasting,
     SetAttack, CancelAura, SetTarget, EnterArea, SpawnUnit, RemoveUnit, Snapshot, Vitals, CastStarted,
-    CastEnded, CastAnswer, CombatHit, AuraChanged, MatchState);
+    CastEnded, CastAnswer, CombatHit, AuraChanged, MatchState, CastDelayed, Cooldowns);

@@ -24,5 +24,27 @@
         "engine-assets": {
             "path": "../assets"
         }
-    }
+    },
+    "configurations": [
+        {
+            "name": "library"
+        },
+        {
+            "name": "unittest",
+            "sourcePaths": [
+                "source",
+                "test"
+            ],
+            "importPaths": [
+                "source",
+                "test"
+            ],
+            "stringImportPaths": [
+                "../data/baseline",
+                "../data/tuning",
+                "../data/server",
+                "../data/maps/small_arena"
+            ]
+        }
+    ]
 }

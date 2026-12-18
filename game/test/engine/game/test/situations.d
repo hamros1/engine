@@ -147,3 +147,18 @@ import std.math : PI;
             blows[blow.hand]++;
     assert(blows[Hand.main] == 1 && blows[Hand.off] == 2);      // both were ready, so they strike at once and go on
 }
+
+@safe unittest // a hit during a cast: it begins again at most, whatever the hit would add
+{
+    auto tables = withoutLuck();
+    foreach (ref effect; tables.effects)
+        if (effect.property == SpellProperty.pushback)
+            effect.min = effect.max = 0;                    // without the talent that protects it
+    auto world = duel(tables, mage, rogue, 3);
+    const begun = play(world, 200, use(first, "frostbolt", second)).only!CastStarted[0];
+    const events = play(world, 5000, order(second, StartAttack(first)));
+    const delays = events.only!CastDelayed;
+    // the sword strikes 200 ms after the beginning and the dagger 200 ms after the sword: each time less than the 500 that a hit takes
+    assert(delays.length == 2 && delays[0] == CastDelayed(first, begun.spell, 200) && delays[1] == delays[0]);
+    assert(begun.castMs > 1000 && events.only!CastLaunched.length == 1);
+}

@@ -1,0 +1,11 @@
+# Settings of the places where people play, for the server only.
+# sight: how near another unit must come to be seen, in yards. 533 in battlegrounds and arenas as in TrinityCore, Entities/Object/ObjectDefines.h:37;
+# WoW's own number is not public.
+# sightEnds: from where on it is lost again. Ours, so that nobody flickers at the edge.
+# sendEvery: steps between two snapshots of where everybody is; 3 are 20 a second. Ours (audit 8).
+
+[small_arena]
+id = 1
+sight = 533
+sightEnds = 543
+sendEvery = 3

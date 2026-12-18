@@ -1,7 +1,7 @@
 /// From an amount to lost health.
 module engine.game.damage;
 
-import engine.core.time : fromMs;
+import engine.core.time : fromMs, Ticks, toMs;
 import engine.game.auras : breakAuras, removeAura, removeAuras;
 import engine.game.cast_ : stopCast;
 import engine.game.combat : enterCombat, leaveCombat;
@@ -127,9 +127,16 @@ private void pushBack(World world, ref Unit target) @safe
     const rules = world.rules.combat;
     if (!spell.castBreaks.has(CastBreak.damageDelays) || target.cast_.delays >= rules.pushbackTimes)
         return;
-    const ms = modified(world.rules, target, spell, SpellProperty.pushback, rules.pushbackMs);
-    target.cast_.ends = target.cast_.ends + fromMs(cast(uint) max(0, ms));
+    const full = fromMs(cast(uint) max(0, modified(world.rules, target, spell, SpellProperty.pushback, rules.pushbackMs)));
+    const room = world.now + target.cast_.length - target.cast_.ends;       // it never takes longer than from its beginning
+    const delay = min(full.count, room.count);
+    if (full.count == 0)
+        return;
     target.cast_.delays++;
+    if (delay <= 0)
+        return;
+    target.cast_.ends = target.cast_.ends + Ticks(delay);
+    world.emit(CastDelayed(target.id, spell.id, toMs(Ticks(delay))));
 }
 
 private void die(World world, ref Unit unit, UnitId killer) @safe

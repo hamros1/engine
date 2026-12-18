@@ -47,7 +47,9 @@ private void verify(T)(T message) pure @safe
         CastAnswer(17, 13, 116, CastResult.outOfRange, 0, 1_500),
         CombatHit(18, 19, 22, 116, 16, HitOutcome.critical, Flags!HitFlag(HitFlag.triggered), 17, 4, 0),
         AuraChanged(18, 22, 1, AuraChange.applied, 116, 19, 2, 1_000, 2_000),
-        MatchState(19, MatchPhase.running, 200, 255, [ushort(0), 2])
+        MatchState(19, MatchPhase.running, 200, 255, [ushort(0), 2]),
+        CastDelayed(20, 22, 500),
+        Cooldowns(20, [Cooldown(116, 8_000), Cooldown(120, 0)])
     );
     static assert(samples.length == Messages.length);
     static foreach (i, T; Messages)

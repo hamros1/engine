@@ -195,7 +195,9 @@ two-step transfer.
 - **Offline characters** are changed only through mail, so nobody writes a character that an area might check out.
 - **Unknown items** at loading, such as after a bad content release, are set aside and reported. They are never deleted.
 
-Start with MariaDB, which dmangos already speaks, behind the interface in `store`.
+**PostgreSQL** (decided with the user on 19 December 2026; MariaDB was written here before, only because dmangos speaks it), behind the interface in
+`store`. A change of the schema is a transaction there too, so a failed migration leaves nothing half done, and its client library can wait for answers without
+blocking. Nothing is written for it yet: schema, migrations, pooling and backups are researched first (STATUS.md, "Storage").
 
 ### Changing area
 

@@ -196,7 +196,7 @@ contains no secret beside text an attacker chose.
 
 ### 4.5 The exact format of the slice
 
-Decided 18 December 2026, after questions from the first attempt to write it. **Where this differs from 4.1 or 4.2, this holds**; the column "Bytes" in 4.2 is an estimate. Numbers here are ours.
+Decided 18 December 2026, after questions from the first attempt to write it; messages 24 and 25 and the result `dropped` were added on 19 December 2026, when the server's area was written. **Where this differs from 4.1 or 4.2, this holds**; the column "Bytes" in 4.2 is an estimate. Numbers here are ours.
 
 **Encoding.** Little-endian, fields in order, nothing between them. A count is a `ubyte` when the limit is at most 255, else a `ushort`. The limit of a string counts UTF-8 bytes. A `bool` is 0 or 1 and an enum one of its
 members; anything else is an error, and so is an unknown bit in a set of flags. Floats are not checked here but in `server`.
@@ -217,7 +217,7 @@ enum PowerKind : ubyte { mana = 1, energy = 2, rage = 3 }
 enum RemoveReason : ubyte { outOfRange = 1, hidden = 2, gone = 3 }
 enum CastEnd : ubyte { launched = 1, stopped = 2, interrupted = 3 }
 enum CastResult : ubyte { done = 0, unknownSpell = 1, dead, stunned, casting, globalCooldown, cooldown, lockedOut, inCombat, needsStealth, noTarget,
-    badTarget, targetDead, cannotSee, outOfRange, notFacing, notInSight, moving, notEnoughPower, needsComboPoints }
+    badTarget, targetDead, cannotSee, outOfRange, notFacing, notInSight, moving, notEnoughPower, needsComboPoints, dropped }
 enum HitOutcome : ubyte { hit = 1, critical = 2, miss = 3, dodge = 4, parry = 5, immune = 6 }
 enum HitFlag : ubyte { periodic, offHand, triggered }                                       // flags in one byte
 enum AuraChange : ubyte { applied = 1, expired = 2, replaced = 3, broken = 4, removed = 5, died = 6 }       // applied also means renewed
@@ -249,6 +249,8 @@ enum MatchPhase : ubyte { waiting = 1, running = 2, over = 3 }
 | 21 | `CombatHit` | C | R | in area | | uint tick, ushort source, ushort target, uint spell, ubyte schools, HitOutcome outcome, HitFlag flags, uint amount, uint absorbed, uint overkill |
 | 22 | `AuraChanged` | C | R | in area | | uint tick, ushort unit, ubyte slot, AuraChange change, uint spell, ushort caster, ubyte stacks, uint remainingMs, uint durationMs |
 | 23 | `MatchState` | C | R | in area | | uint tick, MatchPhase phase, ushort secondsLeft, ubyte winner (255: nobody), ushort[≤10] deaths, by side |
+| 24 | `CastDelayed` | C | R | in area | | uint tick, ushort caster, ushort ms |
+| 25 | `Cooldowns` | C | R | in area | | uint tick, Cooldown[≤64] list {uint spell, uint ms} |
 
 - **Snapshot:** without movers its body is 43 bytes, and each mover adds 12: 1,123 at 90. More than that goes in a second one with the same tick. `forwardSpeed` and `backwardSpeed` are factors, and `held` means a root or a stun:
   the client needs all three to predict itself (audit 14).
@@ -260,6 +262,31 @@ enum MatchPhase : ubyte { waiting = 1, running = 2, over = 3 }
   does not know, because they may have been sent before the move.
 - **Rates** are hard limits for what a client sends: more than twice the number within one second closes the connection, since TCP can deliver a second's worth at once. `protocol` only declares them; the gate enforces them.
 - `AuraBlocked` in `game` becomes a `CombatHit` with `immune`.
+- **`CastDelayed`** moves the caster's bar, start and end, by so much: WoW's SMSG_SPELL_DELAYED (WC:Object/ObjectClient/Unit_C.cpp, DelayCast).
+- **`Cooldowns`** says when the player's own spells can be used again, without the global cooldown; 0 is now. It is sent when that changes and no `CastAnswer` said it: a cooldown that begins when a long cast ends, and a school
+  locked by an interrupt, for which WoW too sends every spell of the school (SMSG_SPELL_COOLDOWN; TC:Spells/SpellHistory.cpp:506-560).
+- **Each `CastSpell` gets one answer when it begins or is refused.** A cast that fails at its very end gets a second one with the reason. A request in the queue waits for its answer; one that left the queue without being
+  tried, because a later press took its place or its target vanished, is answered `dropped`, and the player is told nothing. When one's own cast is stopped or interrupted, the global cooldown ends with it.
+- A request number that is not higher than the last one is ignored. Within one connection TCP repeats nothing; after a reconnect the numbers begin again.
+
+### 4.6 Who is told what
+
+Read on 19 December 2026 in TrinityCore 3.3.5 and CMaNGOS, and checked against the client's handlers.
+
+| Subject | The emulators | Ours |
+|---|---|---|
+| Sight | 100 yards outdoors, 170 in instances, 533 in battlegrounds and arenas (TC:Entities/Object/ObjectDefines.h:35-37), looked at once a second | The same 533, as a row in `data/server/areas.txt`, looked at in every step. It ends 10 yards further out than it begins, so nobody flickers |
+| Casts, aura changes, power | Whoever has the caster or the bearer in view (MessageDistDeliverer, TC:Grids/Notifiers/GridNotifiers.h:151) | The same |
+| Direct damage | Whoever sees the **attacker**, so somebody hit out of nowhere would not be told (TC:Entities/Unit/Unit.cpp:5199) | Whoever sees the **target**, and the target. An attacker they cannot see is sent as 0 |
+| Damage over time | Whoever sees the target (5231) | The same. So the owner of a poison is not told that it still works on somebody who vanished |
+| A refused cast | The caster only (SMSG_CAST_FAILED) | The same |
+| Combo points | The owner only (10480) | The same: for others they are 0 |
+| How long auras last | Everybody, also for enemies (TC:Spells/Auras/SpellAuras.cpp:219-249) | The same. Passive ones are never sent (1136) |
+| Place of an aura | The lowest free one; a renewed aura of the same caster keeps its place (60-96) | The same |
+| The number on an aura | Its stacks if it can stack, else its charges (237) | The same |
+| Health and power | On every change, to everybody near | One's own and the target's at once. Regenerating power 10 times a second, others 4 times: ours, to save traffic. Death at once |
+
+In one step the order is: who appeared, what happened, auras, health and power, who went out of sight. So the last act of somebody who vanishes is seen, and the first act of somebody who leaves stealth has an owner.
 
 ## 5. Accounts and login for ours
 

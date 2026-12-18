@@ -21,7 +21,7 @@ import std.array : array;
 import std.math : ceil, floor;
 
 /// The caster pays, and the spell goes off.
-void launch(World world, ref Unit caster, SpellId id, UnitId target) @safe
+void launch(World world, ref Unit caster, SpellId id, UnitId target, uint request = 0) @safe
 {
     const spell = world.rules.spell(id);
     const cost = costOf(world, caster, spell);
@@ -32,7 +32,7 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target) @safe
         caster.attacking = UnitId.init;
     else if (spell.flags.has(SpellFlag.startsAttack) && !caster.attacking)
         caster.attacking = target;
-    world.emit(CastLaunched(caster.id, id, target));
+    world.emit(CastLaunched(caster.id, id, target, request));
 
     auto shots = aim(world, caster, spell, target, points);
     useCharges(world, caster, spell);

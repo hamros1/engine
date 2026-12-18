@@ -14,20 +14,23 @@ import engine.game.world : World;
 import std.algorithm : max;
 
 /// A player asks for a spell. If it is only a moment too early, it waits.
-void requestCast(World world, ref Unit caster, SpellId spell, UnitId target) @safe
+void requestCast(World world, ref Unit caster, SpellId spell, UnitId target, uint request = 0) @safe
 {
     const reason = whyNot(world, caster, spell, target, false);
     if (reason == CastFailure.none)
     {
-        begin(world, caster, spell, target);
+        begin(world, caster, spell, target, request);
         return;
     }
     const waits = reason == CastFailure.casting || reason == CastFailure.globalCooldown
         || reason == CastFailure.cooldown;
     if (waits && readyAt(world, caster, spell) <= world.now + fromMs(world.rules.tuning.queueMs))
-        caster.queued = Cast(spell, target);
+    {
+        Cast waiting = {spell: spell, target: target, request: request};
+        caster.queued = waiting;
+    }
     else
-        world.emit(CastFailed(caster.id, spell, reason));
+        world.emit(CastFailed(caster.id, spell, reason, request));
 }
 
 void updateCast(World world, ref Unit caster) @safe
@@ -43,12 +46,12 @@ void updateCast(World world, ref Unit caster) @safe
             if (reason == CastFailure.none)
             {
                 caster.cast_ = Cast.init;
-                launch(world, caster, cast_.spell, cast_.target);
+                launch(world, caster, cast_.spell, cast_.target, cast_.request);
             }
             else
             {
                 stopCast(world, caster, caster.id);
-                world.emit(CastFailed(caster.id, cast_.spell, reason));
+                world.emit(CastFailed(caster.id, cast_.spell, reason, cast_.request));
             }
         }
     }
@@ -56,7 +59,7 @@ void updateCast(World world, ref Unit caster) @safe
     {
         const queued = caster.queued;
         caster.queued = Cast.init;
-        requestCast(world, caster, queued.spell, queued.target);
+        requestCast(world, caster, queued.spell, queued.target, queued.request);
     }
 }
 
@@ -150,7 +153,7 @@ private CastFailure whyTooDear(const World world, const ref Unit caster, const r
     return spell.flags.has(SpellFlag.finisher) && caster.comboPoints == 0 ? CastFailure.needsComboPoints : CastFailure.none;
 }
 
-private void begin(World world, ref Unit caster, SpellId id, UnitId target) @safe
+private void begin(World world, ref Unit caster, SpellId id, UnitId target, uint request) @safe
 {
     const spell = world.rules.spell(id);
     const speed = spell.defense == Defense.magic ? caster.stat(Stat.castSpeed) / 100 : 1;
@@ -165,11 +168,11 @@ private void begin(World world, ref Unit caster, SpellId id, UnitId target) @saf
     const castMs = cast(uint) max(0, modified(world.rules, caster, spell, SpellProperty.castTime, spell.castMs) / speed);
     if (castMs == 0)
     {
-        launch(world, caster, id, target);
+        launch(world, caster, id, target, request);
         return;
     }
-    caster.cast_ = Cast(id, target, world.now + fromMs(castMs));
-    world.emit(CastStarted(caster.id, id, target, castMs));
+    caster.cast_ = Cast(id, target, world.now + fromMs(castMs), 0, fromMs(castMs), request);
+    world.emit(CastStarted(caster.id, id, target, castMs, request));
 }
 
 private bool knows(const World world, const ref Unit unit, SpellId spell) @safe
@@ -199,6 +202,14 @@ Tick cooldownEnds(const ref Unit caster, const ref SpellDef spell) @safe
         if (entry.spell == spell.id)
             ends = max(ends, entry.ends);
     return ends;
+}
+
+/// From when on neither its cooldown nor a locked school is in the way.
+Tick freeFrom(const World world, const ref Unit caster, SpellId id) @safe
+{
+    const spell = world.rules.spell(id);
+    const locked = spell.flags.has(SpellFlag.silenceable) ? lockEnds(caster, spell.schools) : Tick.init;
+    return max(cooldownEnds(caster, spell), locked);
 }
 
 private Tick lockEnds(const ref Unit caster, Schools schools) @safe

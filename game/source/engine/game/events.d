@@ -19,10 +19,12 @@ enum CastFailure : ubyte
     noTarget, badTarget, targetDead, cannotSee, outOfRange, notFacing, notInSight, moving, notEnoughPower, needsComboPoints,
 }
 
-struct CastStarted { UnitId caster; SpellId spell; UnitId target; uint castMs; }
+/// The request is the number that the player gave to what was asked for; 0 for everything else.
+struct CastStarted { UnitId caster; SpellId spell; UnitId target; uint castMs; uint request; }
+struct CastDelayed { UnitId caster; SpellId spell; uint ms; }
 struct CastStopped { UnitId caster; SpellId spell; UnitId by; }
-struct CastFailed { UnitId caster; SpellId spell; CastFailure reason; }
-struct CastLaunched { UnitId caster; SpellId spell; UnitId target; }
+struct CastFailed { UnitId caster; SpellId spell; CastFailure reason; uint request; }
+struct CastLaunched { UnitId caster; SpellId spell; UnitId target; uint request; }
 
 /// A spell reached a target, whether or not it did damage.
 struct SpellLanded { UnitId caster; UnitId target; SpellId spell; Outcome outcome; ubyte comboPoints; bool triggered; }
@@ -50,5 +52,5 @@ struct ComboPointsChanged { UnitId unit; UnitId target; ubyte points; }
 struct UnitDied { UnitId unit; UnitId killer; }
 struct MatchEnded { ubyte winner; bool draw; }
 
-alias GameEvent = SumType!(CastStarted, CastStopped, CastFailed, CastLaunched, SpellLanded, Damaged, AuraApplied,
+alias GameEvent = SumType!(CastStarted, CastDelayed, CastStopped, CastFailed, CastLaunched, SpellLanded, Damaged, AuraApplied,
     AuraBlocked, AuraRemoved, PowerGained, ComboPointsChanged, UnitDied, MatchEnded);
