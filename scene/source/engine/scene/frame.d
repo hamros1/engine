@@ -84,6 +84,7 @@ struct Instance
     Mat4 place;
     const(ushort)[] shapes;     /// chosen shapes, beside 0, which always shows
     const(Fill)[] fills;
+    const(Mat4)[] bones;        /// from the model at rest to how it stands; empty when it does not move
 }
 
 struct Frame

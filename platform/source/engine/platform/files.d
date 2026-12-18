@@ -24,6 +24,13 @@ final class OpenFile
     }
 }
 
+string readTextFile(string path)
+{
+    import std.file : readText;
+
+    return readText(path);
+}
+
 /// A setting of this machine: a line of text in the folder "local", which git ignores. Empty when it is not there.
 string localSetting(string root, string name)
 {

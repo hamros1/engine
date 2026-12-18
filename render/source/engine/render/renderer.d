@@ -52,8 +52,10 @@ final class Renderer
     private Texture[AssetId] textures;
     private Pipeline[uint] pipelines;       /// by how a material is drawn
     private Pipeline ground, sky;
-    private Buffer shared_, instances;
+    private Buffer shared_, instances, bones;
     private InstanceData[] instanceData;
+    private Vec4[3][] boneData;
+    private float[] firstBones;             /// by instance of the frame; -1 without bones
     private Plan plan;
     private Target target;
     private uint samples;
@@ -70,6 +72,7 @@ final class Renderer
         this.samples = samples;
         shared_ = gpu.createChangingBuffer();
         instances = gpu.createChangingBuffer();
+        bones = gpu.createChangingBuffer();
 
         PipelineShape shape = {name: "ground", slots: [VertexSlot(GroundVertex.sizeof)]};
         shape.vertexShader = import("shared.glsl") ~ import("ground.vert");
@@ -148,10 +151,12 @@ final class Renderer
         const projection = share(frame, float(width) / height);
         const view = View(projection);
         plan.make(frame, view, id => id in models ? &models[id].shape : null);
+        fillBones(frame);
         fillInstances(frame);
 
         gpu.begin(target, [0, 0, 0, 1]);
         gpu.share(0, shared_);
+        gpu.shareList(1, bones);
         draws = 0;
         bool skyDrawn;
         foreach (ref batch; plan.batches)
@@ -218,18 +223,32 @@ final class Renderer
         return values.projection;
     }
 
+    private void fillBones(const Frame frame)
+    {
+        boneData.length = 0;
+        boneData.assumeSafeAppend;
+        firstBones.length = frame.instances.length;
+        foreach (i, ref instance; frame.instances)
+        {
+            firstBones[i] = instance.bones.length ? cast(float) boneData.length : -1;
+            foreach (ref bone; instance.bones)
+                boneData ~= rowsOf(bone);
+        }
+        if (boneData.length)
+            gpu.replace(bones, boneData);
+    }
+
     private void fillInstances(const Frame frame)
     {
         instanceData.length = plan.order.length;
         foreach (ref batch; plan.batches)
             foreach (i; batch.first .. batch.first + batch.count)
             {
-                const place = &frame.instances[plan.order[i]].place;
-                foreach (row; 0 .. 3)
-                    instanceData[i].rows[row] = Vec4(place.at(row, 0), place.at(row, 1), place.at(row, 2), place.at(row, 3));
+                const number = plan.order[i];
+                instanceData[i].rows = rowsOf(frame.instances[number].place);
                 const blend = batch.material.blend;
                 const least = blend == Blend.cutout ? 224.0f / 255 : blend == Blend.opaque ? 0 : 1.0f / 255;
-                instanceData[i].look = Vec4(batch.material.unlit, batch.material.noFog, least, 0);
+                instanceData[i].look = Vec4(batch.material.unlit, batch.material.noFog, least, firstBones[number]);
             }
         if (instanceData.length)
             gpu.replace(instances, instanceData);
@@ -254,9 +273,19 @@ final class Renderer
             Attribute(4, 1, AttributeKind.float4, 16),
             Attribute(5, 1, AttributeKind.float4, 32),
             Attribute(6, 1, AttributeKind.float4, InstanceData.look.offsetof),
+            Attribute(7, 0, AttributeKind.counts4, Vertex.bones.offsetof),
+            Attribute(8, 0, AttributeKind.bytes4, Vertex.weights.offsetof),
         ];
         return pipelines[key] = gpu.createPipeline(shape);
     }
+}
+
+private Vec4[3] rowsOf(const ref Mat4 m) pure nothrow @nogc @safe
+{
+    Vec4[3] rows;
+    foreach (row; 0 .. 3)
+        rows[row] = Vec4(m.at(row, 0), m.at(row, 1), m.at(row, 2), m.at(row, 3));
+    return rows;
 }
 
 private GroundPiece addChunk(const ref Chunk chunk, uint number, ref GroundVertex[] vertices, ref uint[] indices)

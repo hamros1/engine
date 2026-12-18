@@ -121,6 +121,9 @@ I measured how fast the planted foot moves back, with the clip at rate 1:
 | Sprint | **0** | 11.73 | 11.9 | 1.01 | fine by luck |
 | JumpLandRun | **0** | 6.8 | 7 | 1.03 | nearly right |
 
+The test in `apps/cook` measures all of them again on the real file and compares them with `data/look/motions.txt`. It gets 6.43 for JumpLandRun, which
+lands and then runs; the table uses that.
+
 Walk and Run agree with their declared speeds, which checks the method. Rate 1.81 on the backpedal may look hurried; it needs an eye, not a formula.
 
 ## 6. Lower body against the facing
@@ -336,6 +339,9 @@ The foot test can also run on the imported files on the developer's machine, and
 4. **When does the damage number show?** Suggestion: as WoW. Health at once, the white-swing number at the hit marker, ability numbers at once. Cap the wait at 0.7 s.
 5. **Should swing clips follow weapon speed?** Suggestion: no, as WoW: normal speed, 2× when the next swing is waiting.
 6. **Walk when slowed below 5 yd/s?** Suggestion: keep. It tells an opponent at a glance that the slow works.
+
+**Built on 18 December 2026** in `client.view`, following the suggestions 2, 3 and 6, which the user has not decided separately. Unlike WoW, the strike is a layer of its own from
+the start: its share in the legs goes to nothing in 150 ms when the unit runs, so a strike is never handed over and cannot start again.
 
 ## 18. Not checked
 - Nothing was viewed. Whether 1.81× on the backpedal looks good is unknown.

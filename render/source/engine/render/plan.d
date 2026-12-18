@@ -101,7 +101,8 @@ struct Plan
         const centre = instance.place.transformPoint(shape.centre);
         const m = &instance.place.m;
         const size = length(Vec3((*m)[0], (*m)[1], (*m)[2]));       // the same along all axes
-        if (!view.sees(centre, shape.radius * size))
+        // a body that moves can leave the box it has at rest
+        if (!view.sees(centre, shape.radius * size * (instance.bones.length ? 1.5f : 1)))
             return;
         foreach (i, ref part; shape.parts)
         {

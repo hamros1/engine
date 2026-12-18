@@ -31,6 +31,7 @@ enum AttributeKind : ubyte
 {
     float1, float2, float3, float4,
     bytes4,             /// 0 to 1
+    counts4,            /// four bytes as whole numbers
 }
 
 struct Attribute
@@ -185,9 +186,12 @@ final class Gpu
         foreach (a; shape.attributes)
         {
             const bytes = a.kind == AttributeKind.bytes4;
-            const count = bytes ? 4 : 1 + (a.kind - AttributeKind.float1);
             gl.EnableVertexArrayAttrib(pipeline.layout, a.location);
-            gl.VertexArrayAttribFormat(pipeline.layout, a.location, count, bytes ? unsignedByte : 0x1406, bytes, a.offset);
+            if (a.kind == AttributeKind.counts4)
+                gl.VertexArrayAttribIFormat(pipeline.layout, a.location, 4, unsignedByte, a.offset);
+            else
+                gl.VertexArrayAttribFormat(pipeline.layout, a.location, bytes ? 4 : 1 + (a.kind - AttributeKind.float1),
+                    bytes ? unsignedByte : 0x1406, bytes, a.offset);
             gl.VertexArrayAttribBinding(pipeline.layout, a.location, a.slot);
         }
         foreach (i, slot; shape.slots)
@@ -255,6 +259,12 @@ final class Gpu
     void share(uint binding, Buffer buffer)
     {
         gl.BindBufferBase(0x8A11, binding, buffer.name);
+    }
+
+    /// A long list that all shaders see, as the storage block with that binding.
+    void shareList(uint binding, Buffer buffer)
+    {
+        gl.BindBufferBase(0x90D2, binding, buffer.name);
     }
 
     /// Copies the finished picture into the window.

@@ -25,6 +25,15 @@
         },
         "engine-platform": {
             "path": "../../platform"
+        },
+        "engine-client": {
+            "path": "../../client"
+        },
+        "engine-game": {
+            "path": "../../game"
+        },
+        "engine-scene": {
+            "path": "../../scene"
         }
     }
 }

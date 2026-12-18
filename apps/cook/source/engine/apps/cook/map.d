@@ -118,3 +118,66 @@ unittest // the human male, and what is left of him without hair styles, robes a
     foreach (group; [1, 100, 200, 300, 400, 500, 700, 1300, 1500])
         assert(body_.shapes.count!(shape => shape >= group && shape < group + 99) == 1);
 }
+
+unittest // feet stay where they are put: how fast the planted foot goes back must be the ground speed of the motion
+{
+    import engine.client.view.bodypose : BodyPose, sample, toMatrices;
+    import engine.client.view.motions : Motion, MotionSet, MotionTables;
+    import engine.core.math : Mat4;
+    import engine.core.tabletext : loadTables;
+    import engine.formats.motion : clipPathOf, readBones, readClips;
+    import engine.platform.files : readTextFile;
+    import std.algorithm : sort;
+    import std.array : array;
+    import std.math : abs;
+
+    auto files = client;
+    if (!files)
+        return;
+    enum path = "character/human/male/humanmale.m2";
+    const file = files.read(path);
+    const bones = readBones(file);
+    const defs = loadTables!MotionTables(["motions": readTextFile("../../data/look/motions.txt")]).motions;
+    const set = MotionSet(defs, readClips(file, defs.map!(def => uint(def.clip)).array,
+        (number, variation) => files.read(clipPathOf(path, number, variation))));
+    assert(bones.length == 138);
+
+    // the soles: the middle of the lowest points of each bone that has some
+    Vec3[ubyte] sums;
+    uint[ubyte] counts;
+    foreach (ref vertex; readModel(files, path).vertices)
+        if (vertex.position.z < 0.08f)
+        {
+            sums.require(vertex.bones[0]) += vertex.position;
+            counts.require(vertex.bones[0])++;
+        }
+    foreach (motion; [Motion.walk, Motion.run, Motion.back, Motion.runFast, Motion.landRunning])
+    {
+        const clip = &set.entries[motion].variations[0];
+        enum moments = 60;
+        float[] speeds;
+        foreach (bone, sum; sums)
+        {
+            if (counts[bone] <= 5)
+                continue;
+            Vec3[moments] way;
+            float lowest = float.infinity;
+            foreach (i, ref place; way)
+            {
+                BodyPose pose;
+                Mat4[] matrices;
+                sample(*clip, clip.length * float(i) / moments, pose);
+                toMatrices(bones, pose, 0, 0, matrices);
+                place = matrices[bone].transformPoint(sum / counts[bone]);
+                lowest = place.z < lowest ? place.z : lowest;
+            }
+            foreach (i; 1 .. moments)
+                if (way[i].z < lowest + 0.03f && way[i - 1].z < lowest + 0.03f)
+                    speeds ~= abs(way[i].x - way[i - 1].x) * moments * 1000 / clip.length;
+        }
+        speeds.sort;
+        const middle = speeds[$ / 2], pace = set.entries[motion].groundSpeed;
+        writeln(motion, ": the foot goes ", middle, " yards a second, the table says ", pace);
+        assert(abs(middle - pace) < 0.05 * pace);
+    }
+}

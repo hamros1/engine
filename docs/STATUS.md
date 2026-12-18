@@ -10,21 +10,23 @@ Last updated 18 December 2026. Change this file in the same commit as the work i
 | `game`: fight | Done without graphics: a frost mage and a combat rogue with legal talents, two poisons and season 8 gear, any number of sides. Missing: healing, silence, forms, stack groups, respawn |
 | `game`: movement, collision, line of sight | Done on one small arena: running, jumping, steps, slopes, swimming. Missing: falling damage, doors, moving platforms |
 | `client`: own movement, other units' movement, cast bar | Done as calculations, tested over a simulated line by `apps/rehearse`. The cast bar is not joined to the game yet |
+| `client`: animation, camera, keys and mouse | Standing, walking, running, sideways, backwards, jumping, landing, turning on the spot, stun and death; strikes and casts over running legs. `data/look/motions.txt` says which clip shows what. Missing: markers of the hit are read but not used, fidgets in between are by weight only, flinching, sheathing, key bindings (the keys are WoW's and fixed) |
 | `server`: the order of a player's inputs | Done. Nothing else of the server exists |
-| `formats` | Reads WoW's archives, tables, pictures, models, buildings, ground, light and undressed bodies. Missing: skeletons and animation, armour, water, particles |
+| `formats` | Reads WoW's archives, tables, pictures, models, buildings, ground, light and undressed bodies, skeletons, clips and held weapons. Missing: armour, water, particles |
 | `platform` | Window, OpenGL, keyboard and mouse, files, on Linux with X11. Missing: audio, sockets, threads, all of Windows |
-| `gpu`, `scene`, `render` | Nagrand Arena and a still human with sun, sky and fog. Missing: skeletons, shadows, ground circles, 2D |
+| `gpu`, `scene`, `render` | Nagrand Arena and moving humans with weapons, with sun, sky and fog. Missing: shadows, ground circles, 2D |
 | `assets` | The plain structs. Missing: cooked files and loading in the background |
-| `apps/studio` | Looks at a map straight from the client's files. `apps/cook` only reads and counts so far |
+| `apps/studio` | Walks a human through a map with the real rules of movement and real walls, or looks at it, straight from the client's files. `apps/cook` only reads and counts so far |
 | `ui`, `net`, `protocol`, `audio` | Not started |
 
 **To look:** put the folder of a 3.3.5a client in `local/wow.txt`, run `dub --skip-registry=all build --build=release` in `apps/studio`, then from the repository
-`apps/studio/studio . pvpzone05 4055 2921 16`. Without that file the tests that need WoW's files are skipped, and say so.
+`apps/studio/studio walk pvpzone05 4055 2921 14`. W, A, S, D, Q, E and space move; the right mouse button turns the body, the left one only the camera; the wheel zooms;
+1 to 7 show strikes and casts, T the ready stance, escape ends. Started without arguments it lists its other commands. Without that file the tests that need WoW's files are skipped, and say so.
 
 ## Next
 
-1. The client slice, in this order: skeletons and animation (audit 7), walking through Nagrand Arena with its real collision and a following camera, armour and weapons
-   on the body, then targeting, action bar and frames. **Then stop until the fight is fun.**
+1. The client slice, in this order: armour on the body, then the window joined to the fight (a second fighter, targeting, strikes shown at their markers), action bar and
+   frames. **Then stop until the fight is fun.**
    With it: request numbers on spells and an answer to each, so that the cast bar can start on the press and be taken back.
 
 **The bot fights say nothing about balance.** With season 8 gear, poisons and talents the mage wins 17 of 800 against the rogue; before, it won about 95%. The
@@ -50,7 +52,7 @@ finish. *No*: at most mentioned. **A subject that is not *yes* gets researched b
 | Chat, groups, guilds, moderation | Yes | audit 6 §1-7, 13 | Public matches |
 | What the interface shows: frames, bars, tooltips, targeting, macros | Yes | audit 6 §14-21 | Client slice |
 | The interface toolkit: layout, text, fonts, input, focus | Yes | audit 10. Text input for East Asian languages and small text are untested | `ui` |
-| Animation: states, blending, upper body while running, timing of hits | Yes | audit 7, measured on the human male. No clip was watched playing | `render`, client slice |
+| Animation: states, blending, upper body while running, timing of hits | Yes | audit 7, measured on the human male, and built. Only single pictures were looked at | `render`, client slice |
 | Rendering and WoW's file formats | Partly | audit 9: enough for a human in Nagrand Arena, and built. Untested: shaders, interiors with portals, water, transparent models, particles | `render` |
 | Camera | Yes | audit 6 §15 | Client slice |
 | Sound, spell visuals, what happens at the key press | Yes | audit 11. No sound was played | `audio`, client slice |

@@ -20,6 +20,7 @@ extern (System) nothrow @nogc:
     void function(uint, int, int, int, int, int, uint, int, const(void)*) CompressedTextureSubImage2D;
     void function(uint, uint, int) TextureParameteri;
     void function(uint, uint, int, uint, ubyte, uint) VertexArrayAttribFormat;
+    void function(uint, uint, int, uint, uint) VertexArrayAttribIFormat;
     void function(uint, uint, uint) VertexArrayAttribBinding, VertexArrayBindingDivisor, BindBufferBase;
     void function(uint, uint, uint, ptrdiff_t, int) VertexArrayVertexBuffer;
     uint function(uint) CreateShader;

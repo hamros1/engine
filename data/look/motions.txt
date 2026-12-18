@@ -1,0 +1,171 @@
+# Which of WoW's clips shows which motion. clip is the number in AnimationData; its name stands in the comment.
+# groundSpeed, in yards a second, only where WoW's file says nothing and its feet slide: measured on the human male by the test in apps/cook. See audit 7, section 5.
+
+[idle]   # Stand
+id = 1
+motion = idle
+clip = 0
+loops = true
+
+[walk]   # Walk
+id = 2
+motion = walk
+clip = 4
+loops = true
+
+[run]   # Run
+id = 3
+motion = run
+clip = 5
+loops = true
+
+[back]   # Walkbackwards
+id = 4
+motion = back
+clip = 13
+groundSpeed = 2.48
+loops = true
+
+[runFast]   # Sprint
+id = 5
+motion = runFast
+clip = 143
+groundSpeed = 11.73
+loops = true
+
+[turnLeft]   # ShuffleLeft
+id = 6
+motion = turnLeft
+clip = 11
+loops = true
+
+[turnRight]   # ShuffleRight
+id = 7
+motion = turnRight
+clip = 12
+loops = true
+
+[jumpUp]   # JumpStart
+id = 8
+motion = jumpUp
+clip = 37
+
+[jumpOn]   # Jump
+id = 9
+motion = jumpOn
+clip = 38
+loops = true
+
+[fall]   # Fall
+id = 10
+motion = fall
+clip = 40
+loops = true
+
+[landStanding]   # JumpEnd
+id = 11
+motion = landStanding
+clip = 39
+
+[landRunning]   # JumpLandRun
+id = 12
+motion = landRunning
+clip = 187
+groundSpeed = 6.43
+
+[stunned]   # Stun
+id = 13
+motion = stunned
+clip = 14
+loops = true
+
+[dead]   # Death
+id = 14
+motion = dead
+clip = 1
+
+[readyEmpty]   # ReadyUnarmed
+id = 15
+motion = readyEmpty
+clip = 25
+loops = true
+
+[readyOneHand]   # Ready1H
+id = 16
+motion = readyOneHand
+clip = 26
+loops = true
+
+[strikeEmpty]   # AttackUnarmed
+id = 17
+motion = strikeEmpty
+clip = 16
+
+[strikeOneHand]   # Attack1H
+id = 18
+motion = strikeOneHand
+clip = 17
+
+[strikeDagger]   # Attack1HPierce
+id = 19
+motion = strikeDagger
+clip = 85
+
+[strikeOffHand]   # AttackOff
+id = 20
+motion = strikeOffHand
+clip = 87
+
+[strikeOffHandDagger]   # AttackOffPierce
+id = 21
+motion = strikeOffHandDagger
+clip = 88
+
+[finisher]   # Special1H
+id = 22
+motion = finisher
+clip = 57
+
+[strikeFoot]   # Kick
+id = 23
+motion = strikeFoot
+clip = 95
+
+[aimAtOne]   # ReadySpellDirected
+id = 24
+motion = aimAtOne
+clip = 51
+loops = true
+
+[aimAround]   # ReadySpellOmni
+id = 25
+motion = aimAround
+clip = 52
+loops = true
+
+[launchAtOne]   # SpellCastDirected
+id = 26
+motion = launchAtOne
+clip = 53
+
+[launchAround]   # SpellCastOmni
+id = 27
+motion = launchAround
+clip = 54
+
+[channelAtOne]   # ChannelCastDirected
+id = 28
+motion = channelAtOne
+clip = 124
+loops = true
+
+[channelAround]   # ChannelCastOmni
+id = 29
+motion = channelAround
+clip = 125
+loops = true
+
+[grip]   # HandsClosed
+id = 30
+motion = grip
+clip = 15
