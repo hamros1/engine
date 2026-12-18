@@ -1,0 +1,21 @@
+# The armour on the chest, by WoW's number for its material: what a weapon finds there, and how it rustles at each step. From Material.dbc and
+# PlayerSound_C.cpp:10.
+
+[mail]
+material = 5
+struck = chain
+rustle = rustle_mail
+
+[plate]
+material = 6
+struck = plate
+rustle = rustle_plate
+
+[cloth]
+material = 7
+struck = flesh
+
+[leather]
+material = 8
+struck = flesh
+rustle = rustle_leather

@@ -1,0 +1,105 @@
+/// What is heard, on the real rows.
+module engine.apps.studio.test.sounds;
+
+import engine.apps.studio.sound : soundsOf;
+import engine.apps.studio.tables : looksIn, rulesIn, spellNamesIn;
+import engine.client.sounds : Cue, SoundGroup, SoundingBody, Sounds;
+import engine.core.tabletext : rowNames;
+import engine.game.defs : Hand, SpellId;
+import engine.game.events;
+import engine.game.rules : Rules;
+import engine.game.unit : UnitId;
+import std.algorithm : map;
+import std.array : array;
+
+private enum mage = UnitId(1), rogue = UnitId(2);
+
+private struct Hearing
+{
+    Sounds sounds;
+    string[] names;
+    SpellId[string] spells;
+
+    /// The names of the sounds since the last time, with a dash for silence.
+    string[] take()
+    {
+        auto list = sounds.cues.map!(cue => cue.sound ? names[cue.sound.value - 1] : "-").array;
+        sounds.cues = null;
+        return list;
+    }
+}
+
+/// A mage in cloth with a sword, and a rogue in leather with a sword and a dagger. The player is the mage.
+private Hearing hearing()
+{
+    import engine.platform.files : readTextFile;
+
+    Hearing one;
+    foreach (id, name; spellNamesIn("../.."))
+        one.spells[name] = id;
+    one.names = rowNames("sounds", readTextFile("../../data/look/sounds.txt"));
+    const SoundingBody[2] bodies = [SoundingBody([7, 255], 7), SoundingBody([7, 15], 8)];
+    one.sounds = new Sounds(new Rules(rulesIn("../..")), soundsOf(looksIn("../..")), bodies.dup, mage);
+    return one;
+}
+
+unittest // a cast of the player: a click, the loop, and at the launch no second click
+{
+    auto one = hearing;
+    const frostbolt = one.spells["frostbolt"], lance = one.spells["ice_lance"];
+    one.sounds.heard([GameEvent(CastStarted(mage, frostbolt, rogue, 2000))]);
+    assert(one.sounds.cues[1].casting && one.take == ["pressSpell", "frostbolt_aim"]);
+    one.sounds.heard([GameEvent(CastLaunched(mage, frostbolt, rogue)), GameEvent(SpellLanded(mage, rogue, frostbolt, Outcome.hit))]);
+    assert(one.take == ["-", "frostbolt_launch", "frostbolt_land"]);
+    one.sounds.heard([GameEvent(CastLaunched(mage, lance, rogue))]);
+    assert(one.take == ["pressSpell", "-", "frostbolt_launch"]);            // both leave the hand with the same sound
+    one.sounds.heard([GameEvent(CastStarted(rogue, frostbolt, mage, 2000)), GameEvent(CastStopped(rogue, frostbolt, mage))]);
+    assert(one.take == ["frostbolt_aim", "-", "fizzle_frost"]);             // nobody hears the other one's button
+    one.sounds.heard([GameEvent(CastFailed(mage, frostbolt, CastFailure.moving)), GameEvent(CastFailed(rogue, frostbolt, CastFailure.moving))]);
+    assert(one.take == ["fizzle_frost"]);
+}
+
+unittest // auto attacks: what the weapon meets, and what is heard when it meets nothing
+{
+    auto one = hearing;
+    Damaged blow = {source: rogue, target: mage, outcome: Outcome.critical, amount: 100, hand: Hand.off};
+    one.sounds.swung(blow);
+    assert(one.sounds.cues[0].own && one.sounds.cues[0].group == SoundGroup.swing && one.take == ["swing_light_critical"]);
+    one.sounds.shown(blow);
+    assert(one.take == ["dagger_flesh_critical", "hurtCritical"]);
+    blow.outcome = Outcome.dodge;
+    blow.amount = 0;
+    one.sounds.swung(blow);
+    one.sounds.shown(blow);
+    assert(one.take == ["miss"]);
+    blow.outcome = Outcome.parry;
+    one.sounds.shown(blow);
+    assert(one.take == ["parry_metal"]);
+    blow.outcome = Outcome.hit;
+    blow.absorbed = 100;
+    one.sounds.shown(blow);
+    assert(one.take == ["absorb", "miss"]);
+}
+
+unittest // steps: leather rustles and cloth does not. Two sounds of nothing in particular
+{
+    auto one = hearing;
+    one.sounds.stepped(mage);
+    assert(one.sounds.cues[0].group == SoundGroup.ownStep && one.take == ["step"]);
+    one.sounds.stepped(rogue);
+    assert(one.sounds.cues[1].group == SoundGroup.otherStep && one.take == ["rustle_leather", "step"]);
+    one.sounds.selected(true, true);
+    one.sounds.selected(false, false);
+    assert(one.take == ["select", "deselect"]);
+}
+
+unittest // every ability on a bar can be heard
+{
+    import std.algorithm : canFind;
+
+    const looks = looksIn("../..");
+    foreach (ref bar; looks.bars)
+        assert(looks.spellSounds.canFind!(row => row.spell == bar.spell));
+    foreach (i, ref sound; looks.sounds)
+        assert(looks.soundFiles.canFind!(row => row.sound == sound.id));
+}

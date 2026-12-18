@@ -7,6 +7,8 @@ import engine.client.camera : FollowCamera;
 import engine.client.hud : Hud, NumberKind;
 import engine.client.input.controls : Controls;
 import engine.client.models : Looks, Models, PlateChoice;
+import engine.client.sounds : Sounds, SoundTables;
+import engine.client.speaker : Speaker;
 import engine.client.targeting : candidatesOf, pick, Targeting;
 import engine.client.view.animator : Showing;
 import engine.client.view.marks : markUnder;
@@ -14,8 +16,9 @@ import engine.client.view.stage : showingOf, Stage;
 import engine.core.input : InputEvent, Key, MouseButton;
 import engine.core.math : length, lerp, Mat4, Vec3;
 import engine.core.time : ticksPerSecond;
+import engine.game.auras : hasAura;
 import engine.game.control : moveOf, MoveInput, OwnState, predict;
-import engine.game.defs : ClassId, MovementDef, Power, SpellFlag, SpellId, Stat;
+import engine.game.defs : AuraKind, ClassId, MovementDef, Power, SpellFlag, SpellId, Stat;
 import engine.game.events;
 import engine.game.rules : Rules;
 import engine.game.space : canSee, mayAttack, mayTurn;
@@ -51,8 +54,11 @@ final class Fight
     private Vec3[2] heads;         /// where each unit's name belongs, as of the last picture
     private PlateChoice plates = {everyDistance: true};     // an arena
     private const string circle;    /// the picture under the target
+    private const SoundTables soundTables;
+    private Speaker speaker;
 
     private Models models;
+    private Sounds sounds;
     private World world;
     private Stage stage;
     private Showing[] showings;
@@ -63,12 +69,12 @@ final class Fight
     private Command[] waiting;      /// for the next step
     private float left = 0;         /// time that did not fill a step yet
     private double time = 0;        /// seconds
-    private bool shift;
+    private bool shift, control;
     private string last;            /// what was told last
     void delegate(string) tell;     /// takes a line about what happened
 
     this(const(Place)* place, const Rules rules, const Side[2] sides, const SpellId[12] bar, const string[SpellId] names, Vec3 start,
-        Stage delegate() newStage, const Looks looks, Hud hud, string circle)
+        Stage delegate() newStage, const Looks looks, Hud hud, string circle, const SoundTables soundTables, Speaker speaker)
     {
         this.place = place;
         this.rules = rules;
@@ -80,6 +86,8 @@ final class Fight
         this.looks = looks;
         this.hud = hud;
         this.circle = circle;
+        this.soundTables = soundTables;
+        this.speaker = speaker;
         tell = (line) {};
         controls.camera = FollowCamera(sides[0].fighter.eyes, rules.movement.bodyHeight);
         begin();
@@ -93,6 +101,8 @@ final class Fight
         world = new World(rules, place.collision, rules.tables.matchModes[0].id, cast(ulong)(time * 1000) + 1);
         stage = newStage();
         models = new Models(looks, hud.colourNames);
+        sounds = new Sounds(rules, soundTables, [sides[0].fighter.sounding, sides[1].fighter.sounding], own);
+        speaker.hush();
         before = null;
         foreach (i, ref side; sides)
         {
@@ -126,6 +136,15 @@ final class Fight
     /// Returns false when escape had nothing to stop.
     bool handle(const InputEvent event)
     {
+        if (event.key == Key.leftControl || event.key == Key.rightControl)
+            control = event.kind == InputEvent.Kind.keyDown;
+        if (event.kind == InputEvent.Kind.focusLost)
+            control = shift = false;
+        if (control && event.key == Key.s && event.kind == InputEvent.Kind.keyDown)
+        {
+            say(speaker.toggle() ? "sound off" : "sound on");
+            return true;
+        }
         controls.handle(event);
         if (event.key == Key.leftShift || event.key == Key.rightShift)
             shift = event.kind == InputEvent.Kind.keyDown;
@@ -194,6 +213,7 @@ final class Fight
     private void changed()
     {
         hud.targetChanged();
+        sounds.selected(targeting.target.value != 0, hasEnemy);
         if (!world.unit(own).attacking)
             return;
         if (targeting.target && mayAttack(world.unit(own), world.unit(targeting.target)))
@@ -241,6 +261,7 @@ final class Fight
             waiting = null;
             stage.heard(events);
             models.heard(events);
+            sounds.heard(events);
             foreach (ref event; events)
                 describe(event);
             if (targeting.target && !world.exists(targeting.target))
@@ -248,14 +269,24 @@ final class Fight
         }
         observe();
         stage.advance(showings, own, seconds);
+        foreach (ref blow; stage.swings)
+            sounds.swung(blow);
+        foreach (unit; stage.steps)
+            if (!hasAura(world, world.unit(unit), AuraKind.stealth))
+                sounds.stepped(unit);
+        stage.swings = null;
+        stage.steps = null;
         foreach (ref result; stage.results)
         {
+            sounds.shown(result);
             float_(result);
             say(text(whoIs(result.source), " ", result.spell ? names[result.spell] : "auto attack", ": ", result.outcome.landed
                 ? text(result.amount + result.overkill, result.outcome == Outcome.critical ? " critical" : "", result.absorbed ? text(", ", result.absorbed, " absorbed") : "")
                 : text(result.outcome)));
         }
         stage.results = null;
+        speaker.play(sounds.cues, own, controls.camera.yaw(controls.facing), id => feet(id));
+        sounds.cues = null;
         hud.show(models.view(world, own, targeting.target, bar, plates), seconds);
     }
 
@@ -299,7 +330,7 @@ final class Fight
             give(StartAttack(found));
     }
 
-    private Vec3 feet(UnitId id) const
+    private Vec3 feet(UnitId id) const @safe
     {
         return lerp(before[id.value - 1], world.unit(id).body_.position, left * ticksPerSecond);
     }
@@ -404,6 +435,8 @@ final class Fight
 unittest // a whole fight in Nagrand Arena: tab, an ability, auto attacks, and somebody dies
 {
     import engine.apps.studio.screen : hudOf, looksOf;
+    import engine.apps.studio.sound : soundsOf, speakerOf;
+    import engine.audio.mixer : Mixer;
     import engine.apps.studio.tables : looksIn, rulesIn, spellNamesIn;
     import engine.apps.studio.world : solidOf;
     import engine.assets.animation : Bone, BoneMotion, BoneRole, Clip, Marker;
@@ -422,7 +455,8 @@ unittest // a whole fight in Nagrand Arena: tab, an ability, auto attacks, and s
         return;
     }
     const looks = looksIn("../..");
-    const map = readMap(clientFiles(name => &new OpenFile(folder ~ "/" ~ name).readAt), "pvpzone05");
+    auto files = clientFiles(name => &new OpenFile(folder ~ "/" ~ name).readAt);
+    const map = readMap(files, "pvpzone05");
     Place place = {collision: new CollisionMap(solidOf(map), [])};
     Clip[] clips;
     foreach (ref def; looks.motions)
@@ -438,7 +472,8 @@ unittest // a whole fight in Nagrand Arena: tab, an ability, auto attacks, and s
             bar[row.place - 1] = row.spell;
     const Side[2] sides = [fighters[0], fighters[1]];
     auto fight = new Fight(&place, new Rules(rulesIn("../..")), sides, bar, spellNamesIn("../.."), Vec3(4055, 2921, 14),
-        () => new Stage(looks.weaponMotions, looks.spellMotions), looksOf(looks), hudOf(looks, "../.."), looks.marks[0].picture);
+        () => new Stage(looks.weaponMotions, looks.spellMotions), looksOf(looks), hudOf(looks, "../.."), looks.marks[0].picture,
+        soundsOf(looks), speakerOf(new Mixer, files, looks));
     string[] told;
     fight.tell = (line) { told ~= line; };
     void press(Key key, bool down = true)

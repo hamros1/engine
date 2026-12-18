@@ -33,6 +33,7 @@ struct Display
     bool worn;
     uint kind;                          /// WoW's number for where it can be worn
     uint weapon = noWeapon;             /// WoW's number for the kind of weapon
+    uint material;                      /// WoW's number
     string[2] models, pictures;
     uint[3] shapes;
     uint flags;
@@ -71,7 +72,8 @@ struct Wardrobe
     {
         const at = rowOf(items, item);
         const row = rowOf(displays, items.get!uint(at, 5));
-        Display display = {worn: true, kind: items.get!uint(at, 6), flags: displays.get!uint(row, 10)};
+        Display display = {worn: true, kind: items.get!uint(at, 6), flags: displays.get!uint(row, 10),
+            material: items.get!uint(at, 4)};
         enum uint weapons = 2;          // WoW's class of items
         if (items.get!uint(at, 1) == weapons)
             display.weapon = items.get!uint(at, 2);

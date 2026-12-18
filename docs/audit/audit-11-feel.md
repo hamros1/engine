@@ -299,6 +299,20 @@ All steps are rows: `lessons` (step, map, bar, goal as a condition on `GameEvent
 
 ## 10. Port plan
 
+**Built on 19 December 2026**, after reading the client's functions again (`audio`, `client/sounds.d`, `client/speaker.d`, tables in `data/look`). What that added or corrected:
+- A swing is heard at the animation's `$CSS` marker, and not at all for a miss or a dodge: those play the miss sound at the attacker when the result shows (UnitCombat_C.cpp:422-535, 625-643). A blow that a
+  shield took whole plays the absorb sound and the miss. A parry has the sound of weapon on weapon, at the target.
+- Whoever is hit by an auto attack cries out 60 times in 100, and always at a critical hit (UnitSound_C.cpp:21).
+- A step at `$FSD` also rustles with the material of the chest armour: leather, mail and plate do, cloth does not (Material.dbc). Nobody hears a stealthed unit's steps.
+- A spell without an own school sound, that is every physical one, fails without a fizzle. Everybody near hears the fizzle of an interrupted cast.
+- The mixer does not convert sounds when they are read; it plays each at its own rate.
+
+**Ours:** when a group is full, the player's own sounds replace others. The listener stands where WoW's does but is turned as the camera. One kind of ground (dirt) and one voice (a human man). Loud
+moments are limited softly. A press is heard when the cast begins, which without a server is the next step of the simulation.
+**Missing:** missiles in flight, the thud of a body, sheathing, spoken errors, music, places' own sounds, water, volume settings beyond on and off, silence while the window is in the background.
+
+The plan as it was written:
+
 **Audio** (`audio`)
 - 32 voices, mixed at 48 kHz in 32-bit float; import converts. Device blocks of at most 10 ms, and 2 of them. Equal-power panning; distance as above.
 - Commands through the queue: `play(id, sound, group, priority, gain, pitch, place)`, `move`, `fade`, `stop`, `listener`. The mixer never knows what a spell is.

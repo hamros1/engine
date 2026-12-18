@@ -1,0 +1,677 @@
+# The files of each sound. One is drawn each time, and the last one is not repeated at once. They are read from the developer's own client.
+
+[fireball_aim]
+sound = fireball_aim
+file = sound/spells/precastfirelow.wav
+
+[fireball_launch]
+sound = fireball_launch
+file = sound/spells/cast/firecast.wav
+
+[fireball_land_1]
+sound = fireball_land
+file = sound/spells/moltenblastimpact.wav
+
+[fireball_land_2]
+sound = fireball_land
+file = sound/spells/fireballimpacta.wav
+
+[fireball_land_3]
+sound = fireball_land
+file = sound/spells/fireballimpactb.wav
+
+[fireball_land_4]
+sound = fireball_land
+file = sound/spells/fireballimpactc.wav
+
+[frostbolt_aim]
+sound = frostbolt_aim
+file = sound/spells/precastfrostmagiclow.wav
+
+[frostbolt_launch]
+sound = frostbolt_launch
+file = sound/spells/cast/icecast.wav
+
+[frostbolt_land_1]
+sound = frostbolt_land
+file = sound/spells/blizzardimpact1a.wav
+
+[frostbolt_land_2]
+sound = frostbolt_land
+file = sound/spells/blizzardimpact1b.wav
+
+[frostbolt_land_3]
+sound = frostbolt_land
+file = sound/spells/blizzardimpact1c.wav
+
+[frostbolt_land_4]
+sound = frostbolt_land
+file = sound/spells/blizzardimpact1d.wav
+
+[frostbolt_land_5]
+sound = frostbolt_land
+file = sound/spells/blizzardimpact1e.wav
+
+[frostbolt_land_6]
+sound = frostbolt_land
+file = sound/spells/blizzardimpact1f.wav
+
+[ice_lance_land]
+sound = ice_lance_land
+file = sound/spells/ice_lance_impact1.wav
+
+[frost_nova_aim]
+sound = frost_nova_aim
+file = sound/spells/precastfrostmagiclow.wav
+
+[frost_nova_launch]
+sound = frost_nova_launch
+file = sound/spells/frostnova.wav
+
+[frost_nova_state]
+sound = frost_nova_state
+file = sound/spells/chainsoficeimpact.wav
+
+[counterspell_aim]
+sound = counterspell_aim
+file = sound/spells/precastmagelow.wav
+
+[counterspell_launch]
+sound = counterspell_launch
+file = sound/spells/cast/shadowcast.wav
+
+[counterspell_land]
+sound = counterspell_land
+file = sound/spells/counterspell.wav
+
+[ice_barrier_state]
+sound = ice_barrier_state
+file = sound/spells/icebarrirerimpact.wav
+
+[arcane_power_aim]
+sound = arcane_power_aim
+file = sound/spells/lifedrainloop.wav
+
+[arcane_power_launch]
+sound = arcane_power_launch
+file = sound/spells/cast/shadowcast.wav
+
+[arcane_power_state]
+sound = arcane_power_state
+file = sound/spells/lightningshieldimpact.wav
+
+[icy_veins_state_1]
+sound = icy_veins_state
+file = sound/spells/iceveinsa.wav
+
+[icy_veins_state_2]
+sound = icy_veins_state
+file = sound/spells/iceveinsb.wav
+
+[icy_veins_state_3]
+sound = icy_veins_state
+file = sound/spells/iceveinsc.wav
+
+[icy_veins_state_4]
+sound = icy_veins_state
+file = sound/spells/iceveinsd.wav
+
+[icy_veins_state_5]
+sound = icy_veins_state
+file = sound/spells/iceveinse.wav
+
+[icy_veins_state_6]
+sound = icy_veins_state
+file = sound/spells/iceveinsf.wav
+
+[ice_block_state]
+sound = ice_block_state
+file = sound/spells/icebarrirerstate.wav
+
+[sinister_strike_launch_1]
+sound = sinister_strike_launch
+file = sound/spells/warriorswings/swingweaponspecialwarriora.wav
+
+[sinister_strike_launch_2]
+sound = sinister_strike_launch
+file = sound/spells/warriorswings/swingweaponspecialwarriorc.wav
+
+[sinister_strike_launch_3]
+sound = sinister_strike_launch
+file = sound/spells/warriorswings/swingweaponspecialwarriorb.wav
+
+[sinister_strike_launch_4]
+sound = sinister_strike_launch
+file = sound/spells/warriorswings/swingweaponspecialwarriord.wav
+
+[sinister_strike_launch_5]
+sound = sinister_strike_launch
+file = sound/spells/warriorswings/swingweaponspecialwarriore.wav
+
+[sinister_strike_land]
+sound = sinister_strike_land
+file = sound/spells/sinisterstrikeimpact.wav
+
+[eviscerate_land]
+sound = eviscerate_land
+file = sound/spells/executetarget.wav
+
+[rupture_launch]
+sound = rupture_launch
+file = sound/spells/fireshield.wav
+
+[rupture_land]
+sound = rupture_land
+file = sound/spells/rendtarget.wav
+
+[kidney_shot_land]
+sound = kidney_shot_land
+file = sound/spells/kidneyshot.wav
+
+[kick_launch]
+sound = kick_launch
+file = sound/item/weapons/weaponswings/mwooshmediumcrit.wav
+
+[kick_land]
+sound = kick_land
+file = sound/spells/challengingshout.wav
+
+[stealth_state]
+sound = stealth_state
+file = sound/spells/stealth.wav
+
+[vanish_launch]
+sound = vanish_launch
+file = sound/spells/shadowstepimpact.wav
+
+[sprint_launch]
+sound = sprint_launch
+file = sound/spells/bullrush.wav
+
+[evasion_land]
+sound = evasion_land
+file = sound/spells/invisibility_impact_chest.wav
+
+[slice_and_dice_launch]
+sound = slice_and_dice_launch
+file = sound/spells/cleavetarget.wav
+
+[swing_light_1]
+sound = swing_light
+file = sound/item/weapons/weaponswings/mwooshsmall1.wav
+
+[swing_light_2]
+sound = swing_light
+file = sound/item/weapons/weaponswings/mwooshsmall2.wav
+
+[swing_light_3]
+sound = swing_light
+file = sound/item/weapons/weaponswings/mwooshsmall3.wav
+
+[swing_light_critical]
+sound = swing_light_critical
+file = sound/item/weapons/weaponswings/mwooshsmallcrit.wav
+
+[empty_flesh_1]
+sound = empty_flesh
+file = sound/item/weapons/unarmed/unarmedattackmediuma.wav
+
+[empty_flesh_2]
+sound = empty_flesh
+file = sound/item/weapons/unarmed/unarmedattackmediumb.wav
+
+[empty_flesh_3]
+sound = empty_flesh
+file = sound/item/weapons/unarmed/unarmedattackmediumc.wav
+
+[parry_empty]
+sound = parry_empty
+file = sound/item/weapons/unarmed/unarmedparrymetala.wav
+
+[swing_medium_1]
+sound = swing_medium
+file = sound/item/weapons/weaponswings/mwooshmedium1.wav
+
+[swing_medium_2]
+sound = swing_medium
+file = sound/item/weapons/weaponswings/mwooshmedium2.wav
+
+[swing_medium_3]
+sound = swing_medium
+file = sound/item/weapons/weaponswings/mwooshmedium3.wav
+
+[swing_medium_critical]
+sound = swing_medium_critical
+file = sound/item/weapons/weaponswings/mwooshmediumcrit.wav
+
+[axe_flesh_1]
+sound = axe_flesh
+file = sound/item/weapons/axe1h/m1haxehitflesh1a.wav
+
+[axe_flesh_2]
+sound = axe_flesh
+file = sound/item/weapons/axe1h/m1haxehitflesh1b.wav
+
+[axe_flesh_3]
+sound = axe_flesh
+file = sound/item/weapons/axe1h/m1haxehitflesh1c.wav
+
+[axe_flesh_critical]
+sound = axe_flesh_critical
+file = sound/item/weapons/axe1h/m1haxehitfleshcrit.wav
+
+[axe_chain_1]
+sound = axe_chain
+file = sound/item/weapons/axe1h/m1haxehitchain1a.wav
+
+[axe_chain_2]
+sound = axe_chain
+file = sound/item/weapons/axe1h/m1haxehitchain1b.wav
+
+[axe_chain_3]
+sound = axe_chain
+file = sound/item/weapons/axe1h/m1haxehitchain1c.wav
+
+[axe_chain_critical]
+sound = axe_chain_critical
+file = sound/item/weapons/axe1h/m1haxehitchaincrit.wav
+
+[axe_plate_1]
+sound = axe_plate
+file = sound/item/weapons/axe1h/m1haxehitplate1a.wav
+
+[axe_plate_2]
+sound = axe_plate
+file = sound/item/weapons/axe1h/m1haxehitplate1b.wav
+
+[axe_plate_3]
+sound = axe_plate
+file = sound/item/weapons/axe1h/m1haxehitplate1c.wav
+
+[axe_plate_critical]
+sound = axe_plate_critical
+file = sound/item/weapons/axe1h/m1haxehitplatecrit.wav
+
+[parry_metal]
+sound = parry_metal
+file = sound/item/weapons/parry/parrymetalhitmetal.wav
+
+[mace_flesh_1]
+sound = mace_flesh
+file = sound/item/weapons/mace1hmetal/1hmacemetalhitflesh1a.wav
+
+[mace_flesh_2]
+sound = mace_flesh
+file = sound/item/weapons/mace1hmetal/1hmacemetalhitflesh1b.wav
+
+[mace_flesh_3]
+sound = mace_flesh
+file = sound/item/weapons/mace1hmetal/1hmacemetalhitflesh1c.wav
+
+[mace_flesh_critical]
+sound = mace_flesh_critical
+file = sound/item/weapons/mace1hmetal/1hmacemetalhitfleshcrit.wav
+
+[mace_chain_1]
+sound = mace_chain
+file = sound/item/weapons/mace1hmetal/1hmacemetalhitchain1a.wav
+
+[mace_chain_2]
+sound = mace_chain
+file = sound/item/weapons/mace1hmetal/1hmacemetalhitchain1b.wav
+
+[mace_chain_3]
+sound = mace_chain
+file = sound/item/weapons/mace1hmetal/1hmacemetalhitchain1c.wav
+
+[mace_chain_critical]
+sound = mace_chain_critical
+file = sound/item/weapons/mace1hmetal/1hmacemetalhitchaincrit.wav
+
+[mace_plate_1]
+sound = mace_plate
+file = sound/item/weapons/mace1hmetal/1hmacemetalhitplate1a.wav
+
+[mace_plate_2]
+sound = mace_plate
+file = sound/item/weapons/mace1hmetal/1hmacemetalhitplate1b.wav
+
+[mace_plate_3]
+sound = mace_plate
+file = sound/item/weapons/mace1hmetal/1hmacemetalhitplate1c.wav
+
+[mace_plate_critical]
+sound = mace_plate_critical
+file = sound/item/weapons/mace1hmetal/1hmacemetalhitplatecrit.wav
+
+[sword_flesh_1]
+sound = sword_flesh
+file = sound/item/weapons/sword1h/m1hswordhitflesh1a.wav
+
+[sword_flesh_2]
+sound = sword_flesh
+file = sound/item/weapons/sword1h/m1hswordhitflesh1b.wav
+
+[sword_flesh_3]
+sound = sword_flesh
+file = sound/item/weapons/sword1h/m1hswordhitflesh1c.wav
+
+[sword_flesh_critical]
+sound = sword_flesh_critical
+file = sound/item/weapons/sword1h/m1hswordhitfleshcrit.wav
+
+[sword_chain_1]
+sound = sword_chain
+file = sound/item/weapons/sword1h/m1hswordhitchain1a.wav
+
+[sword_chain_2]
+sound = sword_chain
+file = sound/item/weapons/sword1h/m1hswordhitchain1b.wav
+
+[sword_chain_3]
+sound = sword_chain
+file = sound/item/weapons/sword1h/m1hswordhitchain1c.wav
+
+[sword_chain_critical]
+sound = sword_chain_critical
+file = sound/item/weapons/sword1h/m1hswordhitchaincrit.wav
+
+[sword_plate_1]
+sound = sword_plate
+file = sound/item/weapons/sword1h/m1hswordhitplate1a.wav
+
+[sword_plate_2]
+sound = sword_plate
+file = sound/item/weapons/sword1h/m1hswordhitplate1b.wav
+
+[sword_plate_3]
+sound = sword_plate
+file = sound/item/weapons/sword1h/m1hswordhitplate1c.wav
+
+[sword_plate_critical]
+sound = sword_plate_critical
+file = sound/item/weapons/sword1h/m1hswordhitplatecrit.wav
+
+[dagger_flesh_1]
+sound = dagger_flesh
+file = sound/item/weapons/dagger/1hdaggerhitflesha.wav
+
+[dagger_flesh_2]
+sound = dagger_flesh
+file = sound/item/weapons/dagger/1hdaggerhitfleshb.wav
+
+[dagger_flesh_3]
+sound = dagger_flesh
+file = sound/item/weapons/dagger/1hdaggerhitfleshc.wav
+
+[dagger_flesh_critical]
+sound = dagger_flesh_critical
+file = sound/item/weapons/dagger/1hdaggerhitfleshcriticala.wav
+
+[dagger_chain_1]
+sound = dagger_chain
+file = sound/item/weapons/dagger/1hdaggerhitchaina.wav
+
+[dagger_chain_2]
+sound = dagger_chain
+file = sound/item/weapons/dagger/1hdaggerhitchainb.wav
+
+[dagger_chain_3]
+sound = dagger_chain
+file = sound/item/weapons/dagger/1hdaggerhitchainc.wav
+
+[dagger_chain_critical]
+sound = dagger_chain_critical
+file = sound/item/weapons/dagger/1hdaggerhitchaincriticala.wav
+
+[dagger_plate_1]
+sound = dagger_plate
+file = sound/item/weapons/dagger/1hdaggerhitplatea.wav
+
+[dagger_plate_2]
+sound = dagger_plate
+file = sound/item/weapons/dagger/1hdaggerhitplateb.wav
+
+[dagger_plate_3]
+sound = dagger_plate
+file = sound/item/weapons/dagger/1hdaggerhitplatec.wav
+
+[dagger_plate_critical]
+sound = dagger_plate_critical
+file = sound/item/weapons/dagger/1hdaggerhitplatecriticala.wav
+
+[rustle_mail_1]
+sound = rustle_mail
+file = sound/item/foleysounds/chainfoley01.wav
+
+[rustle_mail_2]
+sound = rustle_mail
+file = sound/item/foleysounds/chainfoley02.wav
+
+[rustle_mail_3]
+sound = rustle_mail
+file = sound/item/foleysounds/chainfoley03.wav
+
+[rustle_mail_4]
+sound = rustle_mail
+file = sound/item/foleysounds/chainfoley04.wav
+
+[rustle_mail_5]
+sound = rustle_mail
+file = sound/item/foleysounds/chainfoley05.wav
+
+[rustle_mail_6]
+sound = rustle_mail
+file = sound/item/foleysounds/chainfoley06.wav
+
+[rustle_mail_7]
+sound = rustle_mail
+file = sound/item/foleysounds/chainfoley07.wav
+
+[rustle_mail_8]
+sound = rustle_mail
+file = sound/item/foleysounds/chainfoley08.wav
+
+[rustle_mail_9]
+sound = rustle_mail
+file = sound/item/foleysounds/chainfoley09.wav
+
+[rustle_mail_10]
+sound = rustle_mail
+file = sound/item/foleysounds/chainfoley10.wav
+
+[rustle_plate_1]
+sound = rustle_plate
+file = sound/item/foleysounds/platefoley01.wav
+
+[rustle_plate_2]
+sound = rustle_plate
+file = sound/item/foleysounds/platefoley02.wav
+
+[rustle_plate_3]
+sound = rustle_plate
+file = sound/item/foleysounds/platefoley03.wav
+
+[rustle_plate_4]
+sound = rustle_plate
+file = sound/item/foleysounds/platefoley04.wav
+
+[rustle_plate_5]
+sound = rustle_plate
+file = sound/item/foleysounds/platefoley05.wav
+
+[rustle_plate_6]
+sound = rustle_plate
+file = sound/item/foleysounds/platefoley06.wav
+
+[rustle_plate_7]
+sound = rustle_plate
+file = sound/item/foleysounds/platefoley07.wav
+
+[rustle_plate_8]
+sound = rustle_plate
+file = sound/item/foleysounds/platefoley08.wav
+
+[rustle_plate_9]
+sound = rustle_plate
+file = sound/item/foleysounds/platefoley09.wav
+
+[rustle_plate_10]
+sound = rustle_plate
+file = sound/item/foleysounds/platefoley10.wav
+
+[rustle_leather_1]
+sound = rustle_leather
+file = sound/item/foleysounds/leatherfoley01.wav
+
+[rustle_leather_2]
+sound = rustle_leather
+file = sound/item/foleysounds/leatherfoley02.wav
+
+[rustle_leather_3]
+sound = rustle_leather
+file = sound/item/foleysounds/leatherfoley03.wav
+
+[rustle_leather_4]
+sound = rustle_leather
+file = sound/item/foleysounds/leatherfoley04.wav
+
+[rustle_leather_5]
+sound = rustle_leather
+file = sound/item/foleysounds/leatherfoley05.wav
+
+[rustle_leather_6]
+sound = rustle_leather
+file = sound/item/foleysounds/leatherfoley06.wav
+
+[rustle_leather_7]
+sound = rustle_leather
+file = sound/item/foleysounds/leatherfoley07.wav
+
+[rustle_leather_8]
+sound = rustle_leather
+file = sound/item/foleysounds/leatherfoley08.wav
+
+[rustle_leather_9]
+sound = rustle_leather
+file = sound/item/foleysounds/leatherfoley09.wav
+
+[rustle_leather_10]
+sound = rustle_leather
+file = sound/item/foleysounds/leatherfoley10.wav
+
+[fizzle_holy]
+sound = fizzle_holy
+file = sound/spells/fizzle/fizzleholya.wav
+
+[fizzle_fire]
+sound = fizzle_fire
+file = sound/spells/fizzle/fizzlefirea.wav
+
+[fizzle_nature]
+sound = fizzle_nature
+file = sound/spells/fizzle/fizzlenaturea.wav
+
+[fizzle_frost]
+sound = fizzle_frost
+file = sound/spells/fizzle/fizzlefrosta.wav
+
+[fizzle_shadow]
+sound = fizzle_shadow
+file = sound/spells/fizzle/fizzleshadowa.wav
+
+[pressSpell]
+sound = pressSpell
+file = sound/interface/uchatscrollbutton.wav
+
+[pressAbility]
+sound = pressAbility
+file = sound/interface/uchatscrollbutton.wav
+
+[select]
+sound = select
+file = sound/interface/iselecttarget.wav
+
+[selectFriend]
+sound = selectFriend
+file = sound/interface/iselecttarget.wav
+
+[deselect]
+sound = deselect
+file = sound/interface/ideselecttarget.wav
+
+[miss]
+sound = miss
+file = sound/item/weapons/missswings/misswhoosh1handed.wav
+
+[absorb_1]
+sound = absorb
+file = sound/spells/absorbgethita.wav
+
+[absorb_2]
+sound = absorb
+file = sound/spells/absorbgethitb.wav
+
+[absorb_3]
+sound = absorb
+file = sound/spells/absorbgethitc.wav
+
+[hurt_1]
+sound = hurt
+file = sound/character/playerexertions/humanmalefinal/humanmalemainwounda.wav
+
+[hurt_2]
+sound = hurt
+file = sound/character/playerexertions/humanmalefinal/humanmalemainwoundb.wav
+
+[hurt_3]
+sound = hurt
+file = sound/character/playerexertions/humanmalefinal/humanmalemainwoundc.wav
+
+[hurtCritical_1]
+sound = hurtCritical
+file = sound/character/playerexertions/humanmalefinal/humanmalemainwoundcrita.wav
+
+[hurtCritical_2]
+sound = hurtCritical
+file = sound/character/playerexertions/humanmalefinal/humanmalemainwoundcritb.wav
+
+[die]
+sound = die
+file = sound/character/playerexertions/humanmalefinal/humanmalemaindeatha.wav
+
+[step_1]
+sound = step
+file = sound/character/footsteps/mfootmediumlargedirta.wav
+
+[step_2]
+sound = step
+file = sound/character/footsteps/mfootmediumlargedirtb.wav
+
+[step_3]
+sound = step
+file = sound/character/footsteps/mfootmediumlargedirtc.wav
+
+[step_4]
+sound = step
+file = sound/character/footsteps/mfootmediumlargedirtd.wav
+
+[step_5]
+sound = step
+file = sound/character/footsteps/mfootmediumlargedirte.wav
+
+[step_6]
+sound = step
+file = sound/character/footsteps/mfootmediumlargedirtf.wav
+
+[step_7]
+sound = step
+file = sound/character/footsteps/mfootmediumlargedirtg.wav
+
+[step_8]
+sound = step
+file = sound/character/footsteps/mfootmediumlargedirth.wav
+
+[step_9]
+sound = step
+file = sound/character/footsteps/mfootmediumlargedirti.wav

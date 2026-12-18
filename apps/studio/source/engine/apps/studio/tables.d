@@ -2,6 +2,7 @@
 module engine.apps.studio.tables;
 
 import engine.client.models : ClassLookDef, FailureTextDef, OutcomeTextDef, PowerLookDef, SpellLookDef;
+import engine.client.sounds : ArmourSoundDef, EventSoundDef, FizzleSoundDef, SoundDef, SoundFileDef, SoundGroupDef, SpellSoundDef, WeaponSoundDef;
 import engine.client.view.marks : MarkDef;
 import engine.client.view.motions : MotionDef;
 import engine.client.view.stage : SpellMotionDef, WeaponMotionDef;
@@ -48,6 +49,14 @@ struct LookTables
     FailureTextDef[] failureTexts;
     OutcomeTextDef[] outcomeTexts;
     MarkDef[] marks;
+    SoundDef[] sounds;
+    SoundFileDef[] soundFiles;
+    SoundGroupDef[] soundGroups;
+    SpellSoundDef[] spellSounds;
+    WeaponSoundDef[] weaponSounds;
+    ArmourSoundDef[] armourSounds;
+    FizzleSoundDef[] fizzleSounds;
+    EventSoundDef[] eventSounds;
     // only because the others name their rows
     ClassDef[] classes;
     SpellDef[] spells;

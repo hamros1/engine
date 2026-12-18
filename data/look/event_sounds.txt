@@ -1,0 +1,46 @@
+# Sounds that belong to one thing that happens. Voice and step are those of a human man, CreatureSoundData 49 and FootstepTerrainLookup on dirt:
+# one body and one kind of ground are enough for now, and that is ours.
+
+[pressSpell]
+event = pressSpell
+sound = pressSpell
+
+[pressAbility]
+event = pressAbility
+sound = pressAbility
+
+[select]
+event = select
+sound = select
+
+[selectFriend]
+event = selectFriend
+sound = selectFriend
+
+[deselect]
+event = deselect
+sound = deselect
+
+[miss]
+event = miss
+sound = miss
+
+[absorb]
+event = absorb
+sound = absorb
+
+[hurt]
+event = hurt
+sound = hurt
+
+[hurtCritical]
+event = hurtCritical
+sound = hurtCritical
+
+[die]
+event = die
+sound = die
+
+[step]
+event = step
+sound = step

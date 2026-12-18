@@ -8,6 +8,7 @@ import engine.assets.terrain : cellTriangles, TerrainTile;
 import engine.assets.texture : TextureData;
 import engine.client.view.marks : circleRadius;
 import engine.client.view.motions : MotionDef, MotionSet;
+import engine.client.sounds : SoundingBody;
 import engine.client.view.stage : Look;
 import engine.core.math : Mat4, Quat, Vec3;
 import engine.apps.studio.tables : OutfitDef;
@@ -115,6 +116,7 @@ struct Fighter
     const(Bone)[] bones;
     MotionSet motions;
     private uint[Hand.max + 1] weapons;
+    private uint armour;            /// WoW's number for the material on the chest
     float eyes = 0;                 /// the height that the camera looks from
     float circle = 0;               /// the radius of the circle under it
 
@@ -130,7 +132,11 @@ struct Fighter
         return result;
     }
 
-    /// The body and what hangs on it, standing there with these bones.
+    SoundingBody sounding() const
+    {
+        return SoundingBody(weapons, armour);
+    }
+
     /// Where its name belongs, over the head: WoW's point 18, which follows the bones.
     Vec3 nameAt(Vec3 feet, float hips, const(Mat4)[] matrices) const
     {
@@ -140,6 +146,7 @@ struct Fighter
         return feet + Vec3(0, 0, eyes + 0.4f);
     }
 
+    /// The body and what hangs on it, standing there with these bones.
     Instance[] instances(Vec3 feet, float hips, const(Mat4)[] matrices) const
     {
         const place = Mat4.transform(feet, Quat.around(Vec3(0, 0, 1), hips));
@@ -197,6 +204,7 @@ Fighter loadFighter(Renderer renderer, FileSource files, const MotionDef[] defs,
     fighter.circle = circleOf(files, path);
     fighter.motions = MotionSet(defs, clips);
     fighter.weapons = [outfit[Slot.mainHand].weapon, outfit[Slot.offHand].weapon];
+    fighter.armour = outfit[Slot.chest].material;
     foreach (i, ref thing; body_.attached)
     {
         const name = text(outfitName, " thing ", i);

@@ -1,0 +1,74 @@
+# What a weapon sounds like, by WoW's number for the kind of weapon (255: a bare hand, ours). From WeaponSwingSounds2, ItemSubClass and WeaponImpactSounds,
+# for metal weapons. Parry is against another metal weapon.
+
+[empty]
+kind = 255
+swing = swing_light
+swingCritical = swing_light_critical
+flesh = empty_flesh
+fleshCritical = empty_flesh
+chain = empty_flesh
+chainCritical = empty_flesh
+plate = empty_flesh
+plateCritical = empty_flesh
+parry = parry_empty
+
+[axe]
+kind = 0
+swing = swing_medium
+swingCritical = swing_medium_critical
+flesh = axe_flesh
+fleshCritical = axe_flesh_critical
+chain = axe_chain
+chainCritical = axe_chain_critical
+plate = axe_plate
+plateCritical = axe_plate_critical
+parry = parry_metal
+
+[mace]
+kind = 4
+swing = swing_medium
+swingCritical = swing_medium_critical
+flesh = mace_flesh
+fleshCritical = mace_flesh_critical
+chain = mace_chain
+chainCritical = mace_chain_critical
+plate = mace_plate
+plateCritical = mace_plate_critical
+parry = parry_metal
+
+[sword]
+kind = 7
+swing = swing_medium
+swingCritical = swing_medium_critical
+flesh = sword_flesh
+fleshCritical = sword_flesh_critical
+chain = sword_chain
+chainCritical = sword_chain_critical
+plate = sword_plate
+plateCritical = sword_plate_critical
+parry = parry_metal
+
+[fist]
+kind = 13
+swing = swing_light
+swingCritical = swing_light_critical
+flesh = empty_flesh
+fleshCritical = empty_flesh
+chain = empty_flesh
+chainCritical = empty_flesh
+plate = empty_flesh
+plateCritical = empty_flesh
+parry = parry_empty
+
+[dagger]
+kind = 15
+swing = swing_light
+swingCritical = swing_light_critical
+flesh = dagger_flesh
+fleshCritical = dagger_flesh_critical
+chain = dagger_chain
+chainCritical = dagger_chain_critical
+plate = dagger_plate
+plateCritical = dagger_plate_critical
+parry = parry_metal

@@ -1,0 +1,25 @@
+{
+    "name": "engine-audio",
+    "description": "Mixes sounds and places them around the listener. Does not know what they are for.",
+    "targetType": "library",
+    "sourcePaths": [
+        "source"
+    ],
+    "importPaths": [
+        "source"
+    ],
+    "buildRequirements": [
+        "requireBoundsCheck"
+    ],
+    "dependencies": {
+        "engine-core": {
+            "path": "../core"
+        },
+        "engine-platform": {
+            "path": "../platform"
+        },
+        "engine-assets": {
+            "path": "../assets"
+        }
+    }
+}

@@ -21,6 +21,9 @@
         "engine-protocol": {
             "path": "../protocol"
         },
+        "engine-audio": {
+            "path": "../audio"
+        },
         "engine-assets": {
             "path": "../assets"
         },

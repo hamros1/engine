@@ -4,9 +4,11 @@ module engine.apps.studio.main;
 import engine.apps.studio.fight : Fight, Side;
 import engine.apps.studio.png : toPng;
 import engine.apps.studio.screen : FontMaker, hudOf, loadPictures, looksOf;
+import engine.apps.studio.sound : soundsOf, speakerOf, toWav;
 import engine.apps.studio.tables : LookTables, looksIn, rulesIn, spellNamesIn;
 import engine.apps.studio.walk : Walk;
 import engine.apps.studio.world : Fighter, loadFighter, loadPlace, Place, skyOf;
+import engine.audio.mixer : Mixer;
 import engine.client.view.animator : closedFingers;
 import engine.client.view.bodypose : BodyPose, sample, take, toMatrices;
 import engine.client.view.motions : Motion;
@@ -18,6 +20,7 @@ import engine.formats.client : clientFiles;
 import engine.game.defs : ClassId, SpellId;
 import engine.game.rules : Rules;
 import engine.gpu.gpu : Gpu;
+import engine.platform.audio : AudioDevice, audioRate;
 import engine.platform.clock : Clock;
 import engine.platform.files : localSetting, OpenFile;
 import engine.platform.window : Window;
@@ -31,7 +34,7 @@ import std.stdio : stderr, writefln, writeln;
 private immutable usage = "From the repository:
 studio fight MAP X Y Z OUTFIT OTHER          fight against another human
 studio script MAP X Y Z OUTFIT OTHER FILE.png WHAT...
-                                             the same fight without a window, and with pictures of it. Each WHAT is KEY@SECONDS
+                                             the same fight without a window, with pictures of it and its sound in FILE.wav. Each WHAT is KEY@SECONDS
                                              to press, KEY-@SECONDS to let go, or picture@SECONDS: w@0 w-@1.2 digit1@1.3 picture@1.5
 studio walk MAP X Y Z OUTFIT                 walk around with a human
 studio fly MAP X Y Z                         look around without a body
@@ -80,14 +83,20 @@ int main(string[] arguments)
         auto hud = hudOf(looks, ".");
         auto fonts = FontMaker(renderer, files, looks.textStyles);
         fonts.fit(hud, window.width, window.height);
+        auto mixer = new Mixer;
         auto fight = new Fight(&place, new Rules(rulesIn(".")), sides, barOf(looks, sides[0].class_), spellNamesIn("."), start,
-            () => new Stage(looks.weaponMotions, looks.spellMotions), looksOf(looks), hud, looks.marks[0].picture);
+            () => new Stage(looks.weaponMotions, looks.spellMotions), looksOf(looks), hud, looks.marks[0].picture,
+            soundsOf(looks), speakerOf(mixer, files, looks));
         fight.tell = (line) => writeln(line);
         if (command == "script")
         {
-            playScript(fight, arguments[9 .. $], arguments[8], place, window, gpu, renderer, frame);
+            playScript(fight, mixer, arguments[9 .. $], arguments[8], place, window, gpu, renderer, frame);
             return report(gpu) ? 1 : 0;
         }
+        auto loudspeakers = loudspeakersFor(mixer);
+        scope (exit)
+            if (loudspeakers)
+                loudspeakers.close();
         run(window, gpu, renderer, frame, (event) => fight.handle(event), (seconds) {
             window.captureMouse(fight.wantsMouse);
             fonts.fit(hud, window.width, window.height);
@@ -134,6 +143,18 @@ int main(string[] arguments)
         writeln(renderer.draws, " draws");
     }
     return report(gpu) ? 1 : 0;
+}
+
+/// Null when there is nothing to play on; the fight goes on in silence.
+private AudioDevice loudspeakersFor(Mixer mixer)
+{
+    try
+        return new AudioDevice(&mixer.fill);
+    catch (Exception problem)
+    {
+        stderr.writeln("no sound: ", problem.msg);
+        return null;
+    }
 }
 
 /// The class that the outfit belongs to.
@@ -205,8 +226,9 @@ private void run(Window window, Gpu gpu, Renderer renderer, ref Frame frame, sco
     }
 }
 
-/// Plays a fight at 60 pictures a second, pressing keys at their times, and saves the pictures asked for as FILE-1.png and so on.
-private void playScript(Fight fight, const string[] script, string path, const ref Place place, Window window, Gpu gpu, Renderer renderer, ref Frame frame)
+/// Plays a fight at 60 pictures a second, pressing keys at their times, and saves the pictures asked for as FILE-1.png and so on, and what was heard as
+/// FILE.wav.
+private void playScript(Fight fight, Mixer mixer, const string[] script, string path, const ref Place place, Window window, Gpu gpu, Renderer renderer, ref Frame frame)
 {
     import std.algorithm : findSplit, sort;
     import std.path : stripExtension;
@@ -226,10 +248,22 @@ private void playScript(Fight fight, const string[] script, string path, const r
     lines.sort!((a, b) => a.at < b.at);
     uint pictures;
     ulong frames;
+    float[] heard;
+    scope (success)
+    {
+        import std.file : write;
+
+        write(path.stripExtension ~ ".wav", toWav(heard));
+    }
     foreach (line; lines)
     {
         for (; frames < line.at * 60; frames++)
+        {
             fight.advance(1.0f / 60, [window.width, window.height]);
+            float[audioRate / 60 * 2] samples;
+            mixer.fill(samples);
+            heard ~= samples;
+        }
         if (line.what != "picture")
         {
             InputEvent event = {kind: line.what == line.what.chomp("-") ? InputEvent.Kind.keyDown : InputEvent.Kind.keyUp, key: line.what.chomp("-").to!Key};

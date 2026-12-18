@@ -185,12 +185,15 @@ private Marker[] readMarkers(const(ubyte)[] file, const(ubyte)[] keys, size_t se
     return markers;
 }
 
-/// The moments of a strike that we use: when the other one reacts, and when it lands. The rest keep WoW's names.
+/// The moments that we use: when the other one reacts to a strike, when it is heard and when it lands, and when a foot comes down. The rest keep WoW's
+/// names.
 private string neutral(string name) pure @safe
 {
     switch (name)
     {
     case "$CPP": return "react";
+    case "$CSS": return "swing";
+    case "$FSD": return "step";
     case "$CAH", "$AH0", "$AH1", "$AH2", "$AH3": return "hit";
     default: return name;
     }

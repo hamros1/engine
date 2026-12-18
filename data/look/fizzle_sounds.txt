@@ -1,0 +1,25 @@
+# A spell that fails or is interrupted, by its first school. From Resistances.dbc, where physical has none. Holy and arcane share one.
+
+[holy]
+school = holy
+sound = fizzle_holy
+
+[fire]
+school = fire
+sound = fizzle_fire
+
+[nature]
+school = nature
+sound = fizzle_nature
+
+[frost]
+school = frost
+sound = fizzle_frost
+
+[shadow]
+school = shadow
+sound = fizzle_shadow
+
+[arcane]
+school = arcane
+sound = fizzle_holy

@@ -1,0 +1,420 @@
+# Every sound that the fight uses. Gain, near and far (in yards) are those of WoW's SoundEntries, whose number stands behind the name.
+# copies: so many play at once; WoW's limit is 3, or 1 for a sound that may not overlap itself. Files are in sound_files.
+# spread: the pitch varies by up to that share.
+
+[fireball_aim]   # 702
+gain = 0.8
+near = 8
+far = 45
+loops = true
+
+[fireball_launch]   # 1484
+gain = 0.8
+near = 8
+far = 45
+
+[fireball_land]   # 1507
+gain = 0.8
+near = 8
+far = 45
+
+[frostbolt_aim]   # 20
+gain = 0.8
+near = 8
+far = 45
+loops = true
+
+[frostbolt_launch]   # 2559
+gain = 0.8
+near = 8
+far = 45
+
+[frostbolt_land]   # 7
+gain = 0.6
+near = 8
+far = 45
+
+[ice_lance_land]   # 10009
+gain = 0.8
+near = 10
+far = 50
+
+[frost_nova_aim]   # 703
+gain = 0.8
+near = 8
+far = 45
+loops = true
+
+[frost_nova_launch]   # 3076
+gain = 0.8
+near = 8
+far = 45
+
+[frost_nova_state]   # 1502
+gain = 0.8
+near = 8
+far = 45
+
+[counterspell_aim]   # 3136
+gain = 0.8
+near = 8
+far = 45
+loops = true
+
+[counterspell_launch]   # 1641
+gain = 0.8
+near = 8
+far = 45
+
+[counterspell_land]   # 3227
+gain = 0.8
+near = 8
+far = 45
+
+[ice_barrier_state]   # 6616
+gain = 0.8
+near = 8
+far = 45
+
+[arcane_power_aim]   # 3087
+gain = 0.6
+near = 8
+far = 45
+loops = true
+
+[arcane_power_launch]   # 2560
+gain = 0.8
+near = 8
+far = 45
+
+[arcane_power_state]   # 35
+gain = 0.8
+near = 8
+far = 45
+
+[icy_veins_state]   # 12221
+gain = 0.8
+near = 8
+far = 45
+
+[ice_block_state]   # 29
+gain = 0.8
+near = 8
+far = 45
+
+[sinister_strike_launch]   # 3091
+gain = 0.8
+near = 8
+far = 45
+
+[sinister_strike_land]   # 5530
+gain = 0.8
+near = 8
+far = 45
+
+[eviscerate_land]   # 3133
+gain = 0.8
+near = 8
+far = 45
+
+[rupture_launch]   # 4474
+gain = 0.8
+near = 8
+far = 45
+
+[rupture_land]   # 3134
+gain = 0.8
+near = 8
+far = 45
+
+[kidney_shot_land]   # 3323
+gain = 0.8
+near = 8
+far = 45
+
+[kick_launch]   # 48
+gain = 0.8
+near = 8
+far = 45
+
+[kick_land]   # 7674
+gain = 0.8
+near = 20
+far = 60
+
+[stealth_state]   # 3325
+gain = 0.8
+near = 8
+far = 45
+
+[vanish_launch]   # 10895
+gain = 0.8
+near = 8
+far = 45
+
+[sprint_launch]   # 3339
+gain = 0.8
+near = 8
+far = 45
+
+[evasion_land]   # 10010
+gain = 0.8
+near = 10
+far = 50
+
+[slice_and_dice_launch]   # 3112
+gain = 0.8
+near = 8
+far = 45
+
+[swing_light]   # 233
+gain = 0.7
+near = 8
+far = 45
+
+[swing_light_critical]   # 234
+gain = 0.7
+near = 8
+far = 45
+
+[empty_flesh]   # 1014
+gain = 0.3
+near = 8
+far = 45
+
+[parry_empty]   # 1019
+gain = 0.75
+near = 8
+far = 45
+
+[swing_medium]   # 235
+gain = 0.7
+near = 8
+far = 45
+
+[swing_medium_critical]   # 236
+gain = 0.7
+near = 8
+far = 45
+
+[axe_flesh]   # 171
+gain = 0.75
+near = 8
+far = 45
+
+[axe_flesh_critical]   # 172
+gain = 0.75
+near = 8
+far = 45
+
+[axe_chain]   # 173
+gain = 0.75
+near = 8
+far = 45
+
+[axe_chain_critical]   # 174
+gain = 0.75
+near = 8
+far = 45
+
+[axe_plate]   # 175
+gain = 0.75
+near = 8
+far = 45
+
+[axe_plate_critical]   # 176
+gain = 0.75
+near = 8
+far = 45
+
+[parry_metal]   # 1002
+gain = 0.9
+near = 8
+far = 45
+
+[mace_flesh]   # 969
+gain = 0.75
+near = 8
+far = 45
+
+[mace_flesh_critical]   # 970
+gain = 0.75
+near = 8
+far = 45
+
+[mace_chain]   # 967
+gain = 0.75
+near = 8
+far = 45
+
+[mace_chain_critical]   # 968
+gain = 0.75
+near = 8
+far = 45
+
+[mace_plate]   # 973
+gain = 0.75
+near = 8
+far = 45
+
+[mace_plate_critical]   # 974
+gain = 0.75
+near = 8
+far = 45
+
+[sword_flesh]   # 143
+gain = 0.65
+near = 8
+far = 45
+
+[sword_flesh_critical]   # 144
+gain = 0.75
+near = 8
+far = 45
+
+[sword_chain]   # 145
+gain = 0.75
+near = 8
+far = 45
+
+[sword_chain_critical]   # 146
+gain = 0.75
+near = 8
+far = 45
+
+[sword_plate]   # 147
+gain = 0.75
+near = 8
+far = 45
+
+[sword_plate_critical]   # 148
+gain = 0.75
+near = 8
+far = 45
+
+[dagger_flesh]   # 1151
+gain = 0.69
+near = 8
+far = 45
+
+[dagger_flesh_critical]   # 1152
+gain = 0.69
+near = 8
+far = 45
+
+[dagger_chain]   # 1149
+gain = 0.69
+near = 8
+far = 45
+
+[dagger_chain_critical]   # 1150
+gain = 0.69
+near = 8
+far = 45
+
+[dagger_plate]   # 1155
+gain = 0.69
+near = 8
+far = 45
+
+[dagger_plate_critical]   # 1156
+gain = 0.69
+near = 8
+far = 45
+
+[rustle_mail]   # 1005
+gain = 0.5
+near = 8
+far = 45
+
+[rustle_plate]   # 1004
+gain = 0.4
+near = 8
+far = 45
+
+[rustle_leather]   # 1003
+gain = 0.7
+near = 8
+far = 45
+
+[fizzle_holy]   # 1428
+gain = 0.69
+near = 8
+far = 45
+
+[fizzle_fire]   # 1424
+gain = 0.69
+near = 8
+far = 45
+
+[fizzle_nature]   # 1426
+gain = 0.69
+near = 8
+far = 45
+
+[fizzle_frost]   # 1425
+gain = 0.69
+near = 8
+far = 45
+
+[fizzle_shadow]   # 1427
+gain = 0.69
+near = 8
+far = 45
+
+[pressSpell]   # 906
+gain = 0.5
+near = 8
+far = 45
+
+[pressAbility]   # 905
+gain = 0.5
+near = 8
+far = 45
+copies = 1
+
+[select]   # 873
+gain = 0.75
+near = 8
+far = 45
+
+[selectFriend]   # 867
+gain = 0.75
+near = 8
+far = 45
+
+[deselect]   # 684
+gain = 1
+near = 8
+far = 45
+
+[miss]   # 7080
+gain = 1
+near = 8
+far = 45
+
+[absorb]   # 3334
+gain = 1
+near = 8
+far = 45
+
+[hurt]   # 2942
+gain = 0.69
+near = 8
+far = 45
+
+[hurtCritical]   # 2943
+gain = 0.69
+near = 8
+far = 45
+
+[die]   # 2944
+gain = 0.69
+near = 8
+far = 45
+
+[step]   # 560
+gain = 0.5
+near = 4
+far = 45
+spread = 0.15

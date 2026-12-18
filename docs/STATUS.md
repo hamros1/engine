@@ -1,6 +1,6 @@
 # Status
 
-Last updated 18 December 2026. Change this file in the same commit as the work it describes.
+Last updated 19 December 2026. Change this file in the same commit as the work it describes.
 
 ## Where the work stands
 
@@ -15,18 +15,19 @@ Last updated 18 December 2026. Change this file in the same commit as the work i
 | `client`: targeting | Tab, click, clear, and the nearest enemy for an ability without a target. Missing: friends, assist, focus |
 | `server`: the order of a player's inputs | Done. Nothing else of the server exists |
 | `formats` | Reads WoW's archives, tables, pictures, models, buildings, ground, light, skeletons, clips and bodies with armour, cape, helm, shoulders and weapons, dressed by the client's rules. Missing: guild tabards, glowing eyes, the shine and glow on items, quivers, sheathed weapons, water, particles |
-| `platform` | Window, OpenGL, keyboard and mouse, files, letters from font files (FreeType), on Linux with X11. Missing: audio, sockets, threads, all of Windows |
+| `platform` | Window, OpenGL, keyboard and mouse, files, letters from font files (FreeType), loudspeakers (ALSA), on Linux with X11. Missing: sockets, threads, all of Windows |
 | `gpu`, `scene`, `render` | Nagrand Arena and moving humans in season 8 armour (`data/look/outfits.txt`), with sun, sky and fog, the interface over it and the circle under the target. Missing: shadows |
 | `assets` | The plain structs. Missing: cooked files and loading in the background |
 | `apps/studio` | **A fight against a second human** under the real rules, without a server: the other one stands, or comes and uses what it may at random. What happens is also written in the terminal. Also walks a human through a map with the real rules of movement and real walls, or looks at it, straight from the client's files. `apps/cook` only reads and counts so far |
 | `ui`, `uimodel` | Widgets from rows, WoW's anchors, strata and layers, text with outline and shadow, bars, sweeps. Missing: mouse, focus, text input, templates, Lua. **The rows are for now:** with `uiscript` the layout becomes Lua tables (ARCHITECTURE 3.3) |
 | `protocol` | The 23 messages of the slice (audit 8 §4.5): serializer, hash and dispatch are generated from the structs. Nothing sends them yet, and the rates are only declared; the gate must enforce them |
-| `net`, `audio` | Not started |
+| `audio` | Mixes 32 sounds by WoW's curve of distance, with limits for groups and copies; the player's own come first. The fight has clicks, casts, launches, impacts, swings, hits, parries, cries, steps and fizzles, as rows in `data/look` (audit 11 §10). Missing: missiles in flight, music, places, voices for errors, volume settings. **Nobody has judged it by ear yet** |
+| `net` | Being written on the branch `net`; its exact behaviour is there, in audit 8 §6.4 |
 
 **To look:** put the folder of a 3.3.5a client in `local/wow.txt`, run `dub --skip-registry=all build --build=release` in `apps/studio`, then from the repository
 `apps/studio/studio fight pvpzone05 4055 2921 14 rogue mage` (yours, then the other's). W, A, S, D, Q, E and space move; the right mouse button turns the body, the left one only the camera; the wheel zooms;
-1 to 0, - and = use the bar of `data/look/bars.txt`, Tab and clicks select, T attacks, P makes the other one fight, R begins again, escape stops the cast, then clears the
-target, then ends. `studio script` plays the same from a list of keys and saves pictures. Started without arguments it lists its other commands. Without that file the tests that need WoW's files are skipped, and say so.
+1 to 0, - and = use the bar of `data/look/bars.txt`, Tab and clicks select, T attacks, P makes the other one fight, Ctrl+S turns the sound off and on, R begins again, escape stops the cast, then clears the
+target, then ends. `studio script` plays the same from a list of keys and saves pictures and the sound. Started without arguments it lists its other commands. Without that file the tests that need WoW's files are skipped, and say so.
 
 ## Next
 
@@ -59,7 +60,7 @@ finish. *No*: at most mentioned. **A subject that is not *yes* gets researched b
 | Animation: states, blending, upper body while running, timing of hits | Yes | audit 7, measured on the human male, and built. Only single pictures were looked at | `render`, client slice |
 | Rendering and WoW's file formats | Partly | audit 9: enough for a human in Nagrand Arena, and built. Untested: shaders, interiors with portals, water, transparent models, particles | `render` |
 | Camera and mouse | Yes | audit 6 §15, read again in the client and built | Client slice |
-| Sound, spell visuals, what happens at the key press | Yes | audit 11. No sound was played | `audio`, client slice |
+| Sound, spell visuals, what happens at the key press | Yes | audit 11. Sound is built; visuals are not | `audio`, client slice |
 | Prediction and other players' motion | Yes | audit 14, with measurements. Sources mostly as search summaries; no real network tried | done |
 | Opcodes and messages | Yes | audit 8: 23 messages for the slice, 46 for a first public arena. Rates are estimates | `protocol` |
 | Authentication | Yes | audit 8. The emulators' login servers were not available to read | `server` |

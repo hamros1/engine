@@ -178,7 +178,7 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.camera` | Third-person camera, with collision |
 | `client.input` | Key bindings, action bars, macros |
 | `client.models` | Fills the `uimodel` structs |
-| `client.cues` | `GameEvent` to sound and effect |
+| `client.sounds`, `client.speaker` | `GameEvent` and moments of the animation to a list of sounds; plays that list through `audio` |
 | `client.cache` | Names and other player-made data, asked for once |
 
 ### Threads

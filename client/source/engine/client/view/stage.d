@@ -78,6 +78,8 @@ final class Stage
     private Actor[] actors;         /// by the number of the unit, from 1
     private Wound[] wounds;         /// by spells, shown with the next advance
     Damaged[] results;              /// to be shown now as numbers and words. Whoever shows them empties it
+    Damaged[] swings;               /// auto attacks whose weapon goes through the air now. Emptied likewise
+    UnitId[] steps;                 /// whose foot came down, likewise
 
     this(const WeaponMotionDef[] weaponMotions, const SpellMotionDef[] spellMotions)
     {
@@ -145,10 +147,14 @@ final class Stage
         foreach (i, ref one; actors)
         {
             one.animator.advance(units[i], seconds);
+            foreach (_; 0 .. one.animator.steps)
+                steps ~= UnitId(cast(uint) i + 1);
             foreach (marker; one.animator.reached)
             {
                 if (marker.name == "react")
                     react(one, units);
+                else if (marker.name == "swing" && one.waits)
+                    swings ~= one.blow;
                 else if (marker.name == "hit")
                     strike(one, units);
             }

@@ -1,0 +1,30 @@
+# How many sounds of a group may play at once (0: any number), and what is different for the player's own: which number they have when there is no room
+# (the lower one wins, 128 is usual) and how loud they are. From SoundInterface2.cpp, SoundInterface2Combat.cpp and SoundInterface2Footsteps.cpp.
+
+[general]
+group = general
+
+[swing]
+group = swing
+limit = 2
+ownPriority = 110
+
+[strike]
+group = strike
+limit = 4
+ownPriority = 110
+
+[ownStep]
+group = ownStep
+limit = 4
+ownPriority = 115
+ownGain = 0.65
+
+[otherStep]
+group = otherStep
+limit = 6
+
+[rustle]
+group = rustle
+ownPriority = 110
+ownGain = 0.65

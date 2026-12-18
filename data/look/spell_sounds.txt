@@ -1,0 +1,222 @@
+# What a spell sounds like: aim for as long as it is cast, launch when it leaves, land on whoever it reaches, state when its effect begins.
+# From WoW's SpellVisual and SpellVisualKit, audit 11 section 3. The sounds of missiles in flight come with the missiles.
+
+[fireball_aim]
+spell = fireball
+moment = aim
+sound = fireball_aim
+
+[fireball_launch]
+spell = fireball
+moment = launch
+sound = fireball_launch
+
+[fireball_land]
+spell = fireball
+moment = land
+sound = fireball_land
+
+[frostbolt_aim]
+spell = frostbolt
+moment = aim
+sound = frostbolt_aim
+
+[frostbolt_launch]
+spell = frostbolt
+moment = launch
+sound = frostbolt_launch
+
+[frostbolt_land]
+spell = frostbolt
+moment = land
+sound = frostbolt_land
+
+[ice_lance_launch]
+spell = ice_lance
+moment = launch
+sound = frostbolt_launch
+
+[ice_lance_land]
+spell = ice_lance
+moment = land
+sound = ice_lance_land
+
+[fire_blast_launch]
+spell = fire_blast
+moment = launch
+sound = fireball_launch
+
+[fire_blast_land]
+spell = fire_blast
+moment = land
+sound = fireball_land
+
+[frost_nova_aim]
+spell = frost_nova
+moment = aim
+sound = frost_nova_aim
+
+[frost_nova_launch]
+spell = frost_nova
+moment = launch
+sound = frost_nova_launch
+
+[frost_nova_state]
+spell = frost_nova
+moment = state
+sound = frost_nova_state
+
+[counterspell_aim]
+spell = counterspell
+moment = aim
+sound = counterspell_aim
+
+[counterspell_launch]
+spell = counterspell
+moment = launch
+sound = counterspell_launch
+
+[counterspell_land]
+spell = counterspell
+moment = land
+sound = counterspell_land
+
+[ice_barrier_launch]
+spell = ice_barrier
+moment = launch
+sound = frostbolt_launch
+
+[ice_barrier_state]
+spell = ice_barrier
+moment = state
+sound = ice_barrier_state
+
+[arcane_power_aim]
+spell = arcane_power
+moment = aim
+sound = arcane_power_aim
+
+[arcane_power_launch]
+spell = arcane_power
+moment = launch
+sound = arcane_power_launch
+
+[arcane_power_state]
+spell = arcane_power
+moment = state
+sound = arcane_power_state
+
+[icy_veins_state]
+spell = icy_veins
+moment = state
+sound = icy_veins_state
+
+[ice_block_aim]
+spell = ice_block
+moment = aim
+sound = frost_nova_aim
+
+[ice_block_launch]
+spell = ice_block
+moment = launch
+sound = frostbolt_launch
+
+[ice_block_state]
+spell = ice_block
+moment = state
+sound = ice_block_state
+
+[sinister_strike_launch]
+spell = sinister_strike
+moment = launch
+sound = sinister_strike_launch
+
+[sinister_strike_land]
+spell = sinister_strike
+moment = land
+sound = sinister_strike_land
+
+[eviscerate_launch]
+spell = eviscerate
+moment = launch
+sound = sinister_strike_launch
+
+[eviscerate_land]
+spell = eviscerate
+moment = land
+sound = eviscerate_land
+
+[rupture_launch]
+spell = rupture
+moment = launch
+sound = rupture_launch
+
+[rupture_land]
+spell = rupture
+moment = land
+sound = rupture_land
+
+[kidney_shot_launch]
+spell = kidney_shot
+moment = launch
+sound = sinister_strike_launch
+
+[kidney_shot_land]
+spell = kidney_shot
+moment = land
+sound = kidney_shot_land
+
+[cheap_shot_launch]
+spell = cheap_shot
+moment = launch
+sound = sinister_strike_launch
+
+[cheap_shot_land]
+spell = cheap_shot
+moment = land
+sound = kidney_shot_land
+
+[kick_launch]
+spell = kick
+moment = launch
+sound = kick_launch
+
+[kick_land]
+spell = kick
+moment = land
+sound = kick_land
+
+[stealth_state]
+spell = stealth
+moment = state
+sound = stealth_state
+
+[vanish_launch]
+spell = vanish
+moment = launch
+sound = vanish_launch
+
+[sprint_launch]
+spell = sprint
+moment = launch
+sound = sprint_launch
+
+[evasion_aim]
+spell = evasion
+moment = aim
+sound = counterspell_aim
+
+[evasion_launch]
+spell = evasion
+moment = launch
+sound = arcane_power_launch
+
+[evasion_land]
+spell = evasion
+moment = land
+sound = evasion_land
+
+[slice_and_dice_launch]
+spell = slice_and_dice
+moment = launch
+sound = slice_and_dice_launch

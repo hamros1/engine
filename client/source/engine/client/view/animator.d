@@ -111,6 +111,23 @@ private struct Channel
     }
 }
 
+/// How many feet come down between two moments of a clip, the second included. Again: it began anew between them.
+private uint stepsIn(const ref Clip clip, float from, float to, bool again) pure nothrow @nogc @safe
+{
+    uint steps;
+    foreach (ref marker; clip.markers)
+        if (marker.name == "step")
+            steps += again ? marker.at > from || marker.at <= to : marker.at > from && marker.at <= to;
+    return steps;
+}
+
+@safe unittest // the human's run: 600 ms would be its length, so 267 and 600 are steps
+{
+    Clip clip = {length: 667, markers: [Marker("hit", 100), Marker("step", 267), Marker("step", 600)]};
+    assert(clip.stepsIn(0, 266, false) == 0 && clip.stepsIn(266, 267, false) == 1 && clip.stepsIn(267, 280, false) == 0);
+    assert(clip.stepsIn(590, 10, true) == 1 && clip.stepsIn(610, 270, true) == 1 && clip.stepsIn(610, 10, true) == 0);
+}
+
 struct Animator
 {
     private const(Bone)[] bones;
@@ -134,6 +151,7 @@ struct Animator
     private float woundTime = 0;
     private bool woundAll;          /// on the whole body
     const(Marker)[] reached;        /// moments of the strike that passed in the last advance
+    uint steps;                     /// feet that came down in it, while going
 
     this(const(Bone)[] bones, const(MotionSet)* set, float facing, ulong seed)
     {
@@ -227,7 +245,10 @@ struct Animator
             change(motion);
         const pace = set.entries[motion].groundSpeed;
         base.rate = pace > 0 && speed > 0.1f ? speed / pace : 1;
-        if (base.advance(seconds) && motion == Motion.idle)
+        const from = base.time;
+        const again = base.advance(seconds);
+        steps = pace > 0 || motion == Motion.landRunning || motion == Motion.landStanding ? stepsIn(*base.clip, from, base.time, again) : 0;
+        if (again && motion == Motion.idle)
             begin(base, Motion.idle, 0);
         inAir = unit.medium == Medium.air;
 
