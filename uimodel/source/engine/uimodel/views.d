@@ -45,8 +45,22 @@ struct SlotView
     float cooldownLeft = 0, cooldownTotal = 0;
 }
 
+/// What hangs over a unit in the world.
+struct PlateView
+{
+    uint unit;
+    string name;
+    ubyte level;
+    Vec4 levelColour, healthColour;
+    int health, maxHealth;
+    bool isTarget;
+    CastView cast_;
+}
+
 struct ScreenView
 {
+    PlateView[] plates;
+    bool hasTarget;
     UnitView player, target;
     ubyte comboPoints;              /// of the player on this target
     SlotView[12] slots;

@@ -6,7 +6,7 @@ import engine.apps.studio.world : Fighter, Place;
 import engine.client.camera : FollowCamera;
 import engine.client.hud : Hud, NumberKind;
 import engine.client.input.controls : Controls;
-import engine.client.models : Looks, Models;
+import engine.client.models : Looks, Models, PlateChoice;
 import engine.client.targeting : candidatesOf, pick, Targeting;
 import engine.client.view.animator : Showing;
 import engine.client.view.marks : markUnder;
@@ -48,6 +48,8 @@ final class Fight
     private Stage delegate() newStage;
     private const Looks looks;
     private Hud hud;
+    private Vec3[2] heads;         /// where each unit's name belongs, as of the last picture
+    private PlateChoice plates = {everyDistance: true};     // an arena
     private const string circle;    /// the picture under the target
 
     private Models models;
@@ -90,7 +92,7 @@ final class Fight
 
         world = new World(rules, place.collision, rules.tables.matchModes[0].id, cast(ulong)(time * 1000) + 1);
         stage = newStage();
-        models = new Models(looks);
+        models = new Models(looks, hud.colourNames);
         before = null;
         foreach (i, ref side; sides)
         {
@@ -145,6 +147,12 @@ final class Fight
         case Key.p:
             partner.fights = !partner.fights;
             say(partner.fights ? "the other one fights" : "the other one stands still");
+            break;
+        case Key.v:
+            if (shift)
+                plates.friends = !plates.friends;
+            else
+                plates.enemies = !plates.enemies;
             break;
         case Key.r: begin(); break;
         case Key.escape:
@@ -248,7 +256,7 @@ final class Fight
                 : text(result.outcome)));
         }
         stage.results = null;
-        hud.show(models.view(world, own, targeting.target, bar), seconds);
+        hud.show(models.view(world, own, targeting.target, bar, plates), seconds);
     }
 
     /// What the player did flies up over whoever got it, and what they took shows on their portrait.
@@ -260,7 +268,7 @@ final class Fight
         if (result.target == own)
             hud.struck(what, critical);
         else if (result.source == own)
-            hud.number(feet(result.target) + Vec3(0, 0, sides[result.target.value - 1].fighter.eyes + 0.4f), what,      // the height is ours
+            hud.number(heads[result.target.value - 1], what,
                 critical ? NumberKind.critical : isNumber ? NumberKind.damage : NumberKind.word, result.spell.value != 0);
     }
 
@@ -305,11 +313,12 @@ final class Fight
         foreach (i, ref side; sides)
         {
             const id = UnitId(cast(uint) i + 1);
+            Mat4[] matrices;
+            stage.show(showings[i], id, matrices);
+            heads[i] = side.fighter.nameAt(feet(id), stage.hips(id), matrices);
             // WoW fades the body out from two yards on; until the renderer can, it goes at once
             if (id == own && length(frame.camera.position - (feet(own) + Vec3(0, 0, side.fighter.eyes))) < 1.1f)
                 continue;
-            Mat4[] matrices;
-            stage.show(showings[i], id, matrices);
             frame.instances ~= side.fighter.instances(feet(id), stage.hips(id), matrices);
         }
     }
@@ -328,7 +337,7 @@ final class Fight
     /// What lies over the picture that show gave. Projection is that of its camera.
     DrawList over(const Mat4 projection)
     {
-        return hud.draw(projection);
+        return hud.draw(projection, unit => heads[unit - 1]);
     }
 
     /// One line about the state, for the terminal.

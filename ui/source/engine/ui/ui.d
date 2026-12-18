@@ -49,6 +49,14 @@ float pixelsPerUnit(float windowHeight) pure nothrow @nogc @safe
     return windowHeight / 768 * clamp(768 / windowHeight, 0.9f, 1.0f);
 }
 
+/// Pixels of a unit for what hangs over units in the world.
+float pixelsInWorld(float width, float height) pure nothrow @nogc @safe
+{
+    import std.math : sqrt;
+
+    return sqrt(width * width + height * height) / 1280;
+}
+
 final class Ui
 {
     private const(WidgetDef)[] defs;
@@ -80,13 +88,14 @@ final class Ui
     }
 
     /// The height in pixels that a text style needs now.
-    static uint pixelsOf(const TextStyleDef style, float windowHeight)
+    static uint pixelsOf(const TextStyleDef style, float width, float height)
     {
-        return cast(uint) max(1, round(style.height * pixelsPerUnit(windowHeight)));
+        return cast(uint) max(1, round(style.height * (style.inWorld ? pixelsInWorld(width, height) : pixelsPerUnit(height))));
     }
 
-    /// Makes a screen, or one copy of something that is shown several times. Without a parent it lies on the whole window.
-    WidgetId create(string screen, WidgetId parent = WidgetId.init)
+    /// Makes a screen, or one copy of something that is shown several times. Without a parent it lies on the whole window. Level lifts it above others
+    /// of its strata.
+    WidgetId create(string screen, WidgetId parent = WidgetId.init, uint level = 0)
     {
         uint[const(char)[]] made;
         uint root = uint.max;
@@ -117,7 +126,7 @@ final class Ui
             widget.colour = def.colour ? colour(def.colour) : def.style ? colour(styles[def.style.value - 1].colour) : Vec4(1, 1, 1, 1);
             widget.adds = def.adds;
             widget.text = def.text;
-            widget.level = widgets[widget.parent].level + def.raise + (def.kind == Kind.frame);
+            widget.level = widgets[widget.parent].level + def.raise + (def.kind == Kind.frame) + (index == root ? level : 0);
             made[def.name] = index;
             fresh ~= index;
         }
@@ -326,7 +335,7 @@ version (unittest)
         import engine.scene.font : Letter;
 
         const colours = [ColourDef(ColourId(1), Vec4(1, 0.5, 0, 1))];
-        const styles = [TextStyleDef(TextStyleId(1), "font", 10, Outline.none, Vec2(1, -1), ColourId(1))];
+        const styles = [TextStyleDef(TextStyleId(1), "font", 10, Outline.none, Vec2(1, -1), false, ColourId(1))];
         Font font = {picture: AssetId(77), height: 10};
         font.letters['a'] = Letter(Vec4(0, 0, 1, 1), 0, 2, 5, 8, 5);
         auto ui = new Ui(defs, styles, colours);

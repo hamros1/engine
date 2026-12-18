@@ -58,3 +58,23 @@ colour = white
 font = fonts/frizqt__.ttf
 height = 48
 colour = white
+
+[hitCritical]
+font = fonts/skurri.ttf
+height = 45
+outline = normal
+colour = white
+
+[plateName]   # NamePlateFrame.cpp
+font = fonts/frizqt__.ttf
+height = 12.8
+inWorld = true
+shadow = 1.28, -1.28
+colour = white
+
+[plateLevel]
+font = fonts/frizqt__.ttf
+height = 11.52
+inWorld = true
+shadow = 1.28, -1.28
+colour = white

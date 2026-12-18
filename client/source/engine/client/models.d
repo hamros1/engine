@@ -1,7 +1,7 @@
 /// Fills what the screens are told from the state of the game.
 module engine.client.models;
 
-import engine.core.math : Vec4;
+import engine.core.math : length, Vec4;
 import engine.core.table : Key, MaxLength, Numbered, Optional, Ref, Table;
 import engine.core.time : Tick, ticksPerSecond;
 import engine.game.auras : hasAura;
@@ -104,6 +104,38 @@ struct Looks
     }
 }
 
+/// Whose plates the player wants to see.
+struct PlateChoice
+{
+    bool enemies = true, friends;
+    bool everyDistance;         /// in an arena; elsewhere they end at 41 yards
+}
+
+/// CGUnit_C::ShouldShowNamePlate, as far as we have what it asks for. As in WoW a wall does not hide a plate.
+bool showsPlate(const World world, const ref Unit viewer, const ref Unit unit, PlateChoice choice) @safe
+{
+    enum float farthest = 41;
+    if (!unit.alive || !canSee(world, viewer, unit) || !(unit.side != viewer.side ? choice.enemies : choice.friends))
+        return false;
+    return choice.everyDistance || length(unit.body_.position - viewer.body_.position) <= farthest;
+}
+
+/// 0 for a level far above the viewer's to 4 for one that is no challenge. NamePlateFrame.cpp:92
+private size_t levelStep(int level, int own) pure nothrow @nogc @safe
+{
+    static immutable ubyte[8] green = [4, 4, 5, 5, 6, 6, 7, 7];     // by five levels of one's own; 8 after that
+    const above = level - own;
+    if (above >= -2)
+        return above >= 5 ? 0 : above >= 3 ? 1 : 2;
+    return -above <= (own / 5 < green.length ? green[own / 5] : 8) ? 3 : 4;
+}
+
+@safe unittest
+{
+    assert(levelStep(80, 80) == 2 && levelStep(82, 80) == 2 && levelStep(83, 80) == 1 && levelStep(85, 80) == 0);
+    assert(levelStep(77, 80) == 3 && levelStep(72, 80) == 3 && levelStep(71, 80) == 4 && levelStep(5, 10) == 3 && levelStep(4, 10) == 4);
+}
+
 /// The game says when something ends. A screen also needs to know how long it took, so that is remembered from when it was first seen.
 final class Models
 {
@@ -114,14 +146,22 @@ final class Models
     }
 
     private const Looks looks;
+    private const Vec4[2] plateColours;
+    private const Vec4[5] levelColours;
     private Span[ulong] spans;
     private uint[uint] castMs;          /// by unit
 
 @safe:
 
-    this(const Looks looks)
+    this(const Looks looks, const ColourId[string] names)
     {
         this.looks = looks;
+        Vec4 named(string name) @safe
+        {
+            return looks.colours[names[name].value - 1].value;
+        }
+        plateColours = [named("hostile"), named("friendlyPlayer")];
+        levelColours = [named("levelFar"), named("levelHigh"), named("levelEven"), named("levelLow"), named("levelTrivial")];
     }
 
     void heard(const GameEvent[] events)
@@ -133,7 +173,8 @@ final class Models
             );
     }
 
-    ScreenView view(const World world, UnitId own, UnitId target, const ref SpellId[12] bar)
+    /// Friends and enemies say whose plates show.
+    ScreenView view(const World world, UnitId own, UnitId target, const ref SpellId[12] bar, PlateChoice plates)
     {
         if (spans.length > 500)
             foreach (key; spans.keys)
@@ -147,6 +188,10 @@ final class Models
             screen.target = viewOf(world, world.unit(target), unit);
             screen.comboPoints = unit.comboTarget == target ? unit.comboPoints : 0;
         }
+        screen.hasTarget = screen.target.there;
+        foreach (ref other; world.units)
+            if (other.id != own && showsPlate(world, unit, other, plates))
+                screen.plates ~= plateOf(world, other, unit, target);
         foreach (i, id; bar)
             if (id)
                 screen.slots[i] = slotOf(world, unit, target, id);
@@ -197,6 +242,17 @@ final class Models
             view.auras ~= one;
         }
         return view;
+    }
+
+    private PlateView plateOf(const World world, const ref Unit unit, const ref Unit viewer, UnitId target)
+    {
+        const whole = viewOf(world, unit, viewer);
+        PlateView plate = {unit: unit.id.value, name: whole.name, level: unit.level, health: whole.health, maxHealth: whole.maxHealth};
+        plate.isTarget = unit.id == target;
+        plate.cast_ = whole.cast_;
+        plate.healthColour = plateColours[!whole.hostile];
+        plate.levelColour = levelColours[levelStep(unit.level, viewer.level)];
+        return plate;
     }
 
     private SlotView slotOf(const World world, const ref Unit unit, UnitId target, SpellId id)

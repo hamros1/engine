@@ -76,7 +76,7 @@ struct FontMaker
         {
             if (style.font !in read)
                 read[style.font] = files.read(style.font);
-            const pixels = Ui.pixelsOf(style, height);
+            const pixels = Ui.pixelsOf(style, width, height);
             const id = AssetId.of(text("letters ", i));
             Sheet sheet;
             fonts ~= makeFont(drawGlyphs(read[style.font], pixels, letters), pixels, style.outline, id, sheet);

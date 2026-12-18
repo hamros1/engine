@@ -1,6 +1,7 @@
 # The screens, as rows. Positions, sizes and pictures are those of WoW's interface files: PlayerFrame, TargetFrame, CastingBarFrame, ActionButtonTemplate,
 # ActionBarFrame, BuffFrame, ComboFrame and UIErrorsFrame. Ours: the bar stands in the middle without the art around it, buttons show seconds, and
-# portraits are pictures of the class. engine/ui/defs.d says what each field means.
+# portraits are pictures of the class. The name plate is from NamePlateFrame.cpp, in units of which the window's diagonal has 1280.
+# engine/ui/defs.d says what each field means.
 
 [player_root]
 screen = player
@@ -123,6 +124,18 @@ to = root
 at = topLeft
 offset = 73, -42
 style = hit
+
+[player_hitCritical]   # half as large again, CombatFeedback.lua
+screen = player
+name = hitCritical
+parent = over
+kind = text
+layer = overlay
+point = center
+to = root
+at = topLeft
+offset = 73, -42
+style = hitCritical
 
 [target_root]
 screen = target
@@ -816,3 +829,88 @@ kind = text
 point = top
 offset = 0, -36
 style = error
+
+[plate_root]
+screen = plate
+name = root
+kind = frame
+strata = world
+size = 128, 32
+point = top
+at = bottomLeft
+
+[plate_health]
+screen = plate
+name = health
+kind = bar
+layer = artwork
+size = 102.912, 8.992
+point = bottomLeft
+offset = 3.968, 4
+picture = interface/targetingframe/ui-targetingframe-barfill
+
+[plate_border]
+screen = plate
+name = border
+kind = picture
+raise = 1
+layer = artwork
+fill = true
+picture = interface/tooltips/nameplate-border
+
+[plate_name]
+screen = plate
+name = name
+kind = text
+raise = 1
+layer = overlay
+point = bottom
+at = center
+style = plateName
+
+[plate_level]
+screen = plate
+name = level
+kind = text
+raise = 1
+layer = overlay
+point = center
+at = bottomRight
+offset = -11.776, 9.088
+style = plateLevel
+
+[plate_castBorder]
+screen = plate
+name = castBorder
+kind = picture
+raise = 1
+layer = artwork
+size = 128, 32
+point = center
+offset = 0, -16
+picture = interface/tooltips/nameplate-border
+part = 1, 0, 0, 1
+
+[plate_cast]
+screen = plate
+name = cast
+kind = bar
+layer = artwork
+size = 102.912, 8.992
+point = bottomRight
+to = castBorder
+offset = -4, 4
+picture = interface/targetingframe/ui-targetingframe-barfill
+colour = casting
+
+[plate_castIcon]
+screen = plate
+name = castIcon
+kind = picture
+raise = 1
+layer = overlay
+size = 12.8, 12.8
+point = center
+to = castBorder
+at = bottomLeft
+offset = 11.776, 9.088

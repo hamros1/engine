@@ -59,3 +59,24 @@ value = 0, 0.6, 0, 1
 
 [spellDamage]   # WC:Object/ObjectClient/Unit_C.cpp:370
 value = 1, 0.871, 0, 1
+
+[friendlyPlayer]   # on a name plate. NamePlateFrame.cpp:28
+value = 0, 0, 1, 1
+
+[justHurt]   # the name on a plate, for five seconds
+value = 1, 0, 0, 1
+
+[levelFar]   # five levels above the player's or more. NamePlateFrame.cpp:92
+value = 1, 0.098, 0.098, 1
+
+[levelHigh]   # three or four above
+value = 1, 0.498, 0.247, 1
+
+[levelEven]   # up to two above or below
+value = 1, 1, 0, 1
+
+[levelLow]
+value = 0.247, 0.698, 0.247, 1
+
+[levelTrivial]
+value = 0.498, 0.498, 0.498, 1

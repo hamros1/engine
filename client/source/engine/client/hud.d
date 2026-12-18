@@ -7,7 +7,7 @@ import engine.scene.flat : DrawList, Quad;
 import engine.scene.font : Font;
 import engine.scene.frame : AssetId;
 import engine.ui.defs;
-import engine.ui.ui : Ui, WidgetId;
+import engine.ui.ui : pixelsInWorld, Ui, WidgetId;
 import engine.uimodel.views;
 import std.algorithm : clamp, max, min;
 import std.conv : text;
@@ -20,17 +20,22 @@ final class Hud
     private Ui ui;
     private const(TextStyleDef)[] styles;
     private const(Font)[] fonts;
-    private const ColourId[string] colourNames;
+    const ColourId[string] colourNames;
     private const TextStyleId[string] styleNames;
     private Vec2 window;
 
     private UnitFrame player, target;
     private CastBar ownCast, targetCast;
     private Button[12] buttons;
-    private WidgetId combo, hit;
+    private WidgetId combo;
+    private WidgetId[2] hit;                /// plain and critical
     private Aura[] playerAuras, targetAuras;
     private Error[3] errors;                /// the newest first
     private Number[] numbers;
+    private Plate[] plates;                 /// each above the one before it
+    private PlateState[uint] plateStates;   /// by unit
+    private const(PlateView)[] plateViews;
+    private bool hasTarget;
     private float hitAge = 10;
 
     /// Keys are what the buttons say. The rows must have the screens that are created here.
@@ -43,7 +48,7 @@ final class Hud
         ui = new Ui(widgets, styles, colours);
         player = UnitFrame(ui, ui.create("player"));
         target = UnitFrame(ui, ui.create("target"));
-        hit = ui.part(player.root, "hit");
+        hit = [ui.part(player.root, "hit"), ui.part(player.root, "hitCritical")];
         ownCast = CastBar(ui, ui.create("castBar"));
         targetCast = CastBar(ui, ui.create("targetCast", target.root));
         combo = ui.create("combo", target.root);
@@ -105,13 +110,17 @@ final class Hud
     /// What the player took, on the portrait.
     void struck(string what, bool critical)
     {
-        ui[hit].text = what;
-        ui[hit].scale = critical ? 1.5f : 1;
+        foreach (i, part; hit)
+            ui[part].text = i == critical ? what : "";
         hitAge = 0;
     }
 
     void castEnded(bool ofTarget, CastEnd how)
     {
+        if (ofTarget)
+            foreach (ref plate; plateViews)
+                if (plate.isTarget && how == CastEnd.launched && plate.unit in plateStates)
+                    plateStates[plate.unit].castDone();
         (ofTarget ? targetCast : ownCast).end(ui, how, how == CastEnd.launched ? colour("castDone") : colour("castStopped"));
     }
 
@@ -131,6 +140,7 @@ final class Hud
         ui[combo].shown = view.comboPoints > 0;
         foreach (i; 1 .. 6)
             ui[ui.part(combo, text("light", i))].shown = i <= view.comboPoints;
+        followPlates(view, seconds);
         foreach (i, ref button; buttons)
             button.show(ui, view.slots[i], seconds, [colour("white"), colour("buttonLacksPower"), colour("buttonUnusable"), colour("grey"), colour("error")]);
         showTargetAuras(view.target.auras);
@@ -143,7 +153,7 @@ final class Hud
             ui[error.line].alpha = min(1, error.left);      // ours: the last second fades
         }
         hitAge += seconds;
-        ui[hit].alpha = hitAge < 0.2f ? hitAge / 0.2f : hitAge < 0.9f ? 1 : max(0, 1 - (hitAge - 0.9f) / 0.3f);
+        ui[hit[0]].alpha = ui[hit[1]].alpha = hitAge < 0.2f ? hitAge / 0.2f : hitAge < 0.9f ? 1 : max(0, 1 - (hitAge - 0.9f) / 0.3f);
         Number[] flying;
         foreach (ref one; numbers)
         {
@@ -227,9 +237,61 @@ final class Hud
             ui[rest.root].shown = false;
     }
 
-    /// The numbers lie under the frames. Projection is the one that the world was drawn with.
-    DrawList draw(const Mat4 projection)
+    private void followPlates(const ref ScreenView view, float seconds)
     {
+        plateViews = view.plates;
+        hasTarget = view.hasTarget;
+        PlateState[uint] now;
+        foreach (ref plate; view.plates)
+        {
+            auto state = plateStates.get(plate.unit, PlateState(plate.health));
+            state.pass(plate, seconds);
+            now[plate.unit] = state;
+        }
+        plateStates = now;
+    }
+
+    /// The farthest lies undermost and the target on top.
+    private void placePlates(const Mat4 projection, scope Vec3 delegate(uint unit) nameOf)
+    {
+        import std.algorithm : sort;
+
+        static struct Place
+        {
+            size_t number;
+            float x, y, depth;
+        }
+        enum float above = 0.6666667f;          // yards over the name's point
+        Place[] places;
+        foreach (i, ref plate; plateViews)
+        {
+            const at = nameOf(plate.unit);
+            const seen = projection * Vec4(at.x, at.y, at.z + above, 1);
+            if (seen.w > 0.2f && abs(seen.x) < seen.w * 1.2f && abs(seen.y) < seen.w * 1.2f)
+                places ~= Place(i, (seen.x / seen.w + 1) / 2 * window.x, (seen.y / seen.w + 1) / 2 * window.y, plate.isTarget ? 0 : seen.w);
+        }
+        places.sort!((a, b) => a.depth > b.depth);
+        while (plates.length < places.length)
+            plates ~= Plate(ui, ui.create("plate", WidgetId.init, cast(uint) plates.length * 4));
+        const scale = pixelsInWorld(window.x, window.y) / ui.unit;
+        foreach (i, ref plate; plates)
+        {
+            ui[plate.root].shown = i < places.length;
+            if (i >= places.length)
+                continue;
+            const view = &plateViews[places[i].number];
+            ui[plate.root].scale = scale;
+            ui[plate.root].offset = Vec2(places[i].x, places[i].y) * (1 / (scale * ui.unit));
+            ui[plate.root].alpha = !hasTarget || view.isTarget ? 1 : 0.498f;
+            plate.show(ui, *view, plateStates[view.unit], [colour("white"), colour("justHurt"), colour("casting"), colour("castDone")]);
+        }
+    }
+
+    /// The numbers lie under the plates, and those under the frames. Projection is the one that the world was drawn with, and nameOf gives the
+    /// point over a unit's head where its name belongs.
+    DrawList draw(const Mat4 projection, scope Vec3 delegate(uint unit) nameOf)
+    {
+        placePlates(projection, nameOf);
         Quad[] quads;
         foreach (ref one; numbers)
         {
@@ -355,6 +417,109 @@ private struct CastBar
         ui[root].alpha = max(0, alpha);
         ui[flash].alpha = shine;
     }
+}
+
+/// What a plate remembers between frames.
+private struct PlateState
+{
+    int health;
+    float hurt = 0;             /// seconds that the name stays red
+    float fade = 0;             /// seconds since the cast was done, while faded
+    bool fades;
+    CastView cast_;             /// the last one
+
+    void castDone()
+    {
+        if (cast_.active)
+        {
+            fades = true;
+            fade = 0;
+        }
+    }
+
+    void pass(const ref PlateView plate, float seconds)
+    {
+        hurt = plate.health < health ? 5 : max(0, hurt - seconds);
+        health = plate.health;
+        if (plate.cast_.active && plate.isTarget)
+        {
+            cast_ = plate.cast_;
+            fades = false;
+        }
+        else if (fades && plate.isTarget && fade < 1)
+        {
+            cast_.active = false;
+            fade += seconds;
+        }
+        else
+        {
+            cast_ = CastView.init;
+            fades = false;
+        }
+    }
+
+    /// WoW takes the share that is left of a second, and in each frame multiplies what is there with it. This is the same at 60 a second.
+    float castAlpha() const
+    {
+        import std.math : exp;
+
+        return cast_.active ? 1 : fades ? exp(-30 * fade * fade) : 0;
+    }
+}
+
+/// NamePlateFrame.cpp. Only the target's plate has a cast bar.
+private struct Plate
+{
+    WidgetId root;
+    private WidgetId health, name, level, castBorder, cast_, castIcon;
+
+    this(Ui ui, WidgetId root)
+    {
+        this.root = root;
+        static foreach (part; ["health", "name", "level", "castBorder", "castIcon"])
+            mixin(part) = ui.part(root, part);
+        cast_ = ui.part(root, "cast");
+    }
+
+    /// Colours: the name, the name of somebody just hurt, a cast, and one that is done.
+    void show(Ui ui, const ref PlateView view, const ref PlateState state, const Vec4[4] colours)
+    {
+        ui[health].share = view.maxHealth ? clamp(float(view.health) / view.maxHealth, 0, 1) : 0;
+        ui[health].colour = view.healthColour;
+        ui[name].text = view.name;
+        ui[name].colour = colours[state.hurt > 0];
+        ui[level].text = text(view.level);
+        ui[level].colour = view.levelColour;
+        const alpha = state.castAlpha;
+        foreach (part; [castBorder, cast_, castIcon])
+        {
+            ui[part].shown = alpha > 0.004f;
+            ui[part].alpha = alpha;
+        }
+        ui[cast_].colour = colours[state.fades ? 3 : 2];
+        ui[cast_].share = state.fades || state.cast_.total <= 0 ? 1 : clamp(state.cast_.done / state.cast_.total, 0, 1);
+        ui[castIcon].picture = AssetId.of(state.cast_.picture);
+    }
+}
+
+unittest // a plate: red for five seconds after a wound, and a cast that fades when done but goes at once when stopped
+{
+    PlateView view = {health: 100, maxHealth: 100, isTarget: true, cast_: CastView(true, "", "", 1, 2)};
+    auto state = PlateState(100);
+    state.pass(view, 0.1);
+    assert(state.hurt == 0 && state.castAlpha == 1);
+    view.health = 90;
+    state.pass(view, 0.1);
+    assert(state.hurt == 5);
+    state.castDone();
+    view.cast_.active = false;
+    state.pass(view, 0.1);
+    assert(state.fades && abs(state.castAlpha - 0.7408) < 1e-3 && abs(state.hurt - 4.9) < 1e-5);
+    view.cast_.active = true;
+    state.pass(view, 0.1);
+    view.cast_.active = false;
+    state.pass(view, 0.1);
+    assert(state.castAlpha == 0);
 }
 
 private struct Button

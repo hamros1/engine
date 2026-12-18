@@ -224,6 +224,11 @@ ground (`cameraPivot`), water, the five saved views, running on by itself, other
 1. **How it works.**
    - Unit names ("tokens"): player, target, focus, pet, party, raid, boss, arena, mouseover, npc and vehicle; `target` can be appended repeatedly (WC:Ui/ScriptEvents.cpp:64-171). One unit can have several tokens, and an event is sent once for **each** (949-956). Signals are collected and duplicates dropped (209-221, 321-335).
    - Nameplates: within 41 yards. Level colour by difference, skull at +10 or a boss, name red for 5 seconds after damage, non-targets half transparent, cast bar optional (WC:Ui/NamePlateFrame.cpp:87-129, 260-286, 386). Enemy plates are off by default (GameUI_CVar.cpp:588-596).
+     Read again and built on 18 December 2026, from the constructor and `Unit_C.cpp`: sizes are shares of the window's diagonal, so a plate is 0.1 by 0.025 of it (128 by 32 when the diagonal is 1280). The top of the plate is at attachment 18
+     plus 2/3 yard. The bar is red for enemies and blue for friendly players; class colours are an option that is off. Name 0.01 and level 0.009 high, with a shadow. Levels: 5 above red, 3 orange, -2 yellow, then green for 4 to 8 levels
+     by one's own level, else grey. Without a target all plates are solid; otherwise all but the target's have alpha 127/255, and the target's lies on top. Only the target's plate has a cast bar: it fades within a second when the cast is done and
+     goes at once when it is stopped. There is no limit of distance in arenas, and walls hide nothing. Plates may overlap by default.
+     **Ours:** enemy plates are on from the start. Not built: mouse-over glow, clicks, skull, elite and raid icons, the shield of casts that cannot be interrupted, plates that avoid each other.
    - Combat log entries have source, target, flags, spell and amounts, and *wait in a queue* while a name is unknown (WC:Object/ObjectClient/UnitCombatLog_C.cpp:388-680, 902-905). Scripts can filter or take all (866-910).
    - Floating text shows only what concerns the player (238-274).
 2. **Client and server.** The server sends state and combat results. All presentation is the client's.

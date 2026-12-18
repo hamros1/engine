@@ -131,6 +131,15 @@ struct Fighter
     }
 
     /// The body and what hangs on it, standing there with these bones.
+    /// Where its name belongs, over the head: WoW's point 18, which follows the bones.
+    Vec3 nameAt(Vec3 feet, float hips, const(Mat4)[] matrices) const
+    {
+        foreach (ref point; attachments)
+            if (point.id == 18)
+                return (Mat4.transform(feet, Quat.around(Vec3(0, 0, 1), hips)) * matrices[point.bone]).transformPoint(point.position);
+        return feet + Vec3(0, 0, eyes + 0.4f);
+    }
+
     Instance[] instances(Vec3 feet, float hips, const(Mat4)[] matrices) const
     {
         const place = Mat4.transform(feet, Quat.around(Vec3(0, 0, 1), hips));

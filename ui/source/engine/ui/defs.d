@@ -42,6 +42,7 @@ alias TextStyleId = Id!"text style";
     float height = 0;                   /// in units of the screen, as everything here
     Outline outline;
     Vec2 shadow;                        /// right and up
+    bool inWorld;                       /// the window's diagonal has 1280 of its units, as WoW counts what hangs over units in the world
     @Ref!ColourDef ColourId colour;
 }
 
