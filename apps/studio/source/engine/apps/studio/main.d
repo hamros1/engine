@@ -3,13 +3,14 @@ module engine.apps.studio.main;
 
 import engine.apps.studio.png : toPng;
 import engine.apps.studio.walk : Walk;
-import engine.apps.studio.world : Fighter, leftHand, loadFighter, loadPlace, Place, rightHand, skyOf;
+import engine.apps.studio.world : Fighter, loadFighter, loadPlace, Place, skyOf;
 import engine.client.view.animator : closedFingers;
 import engine.client.view.bodypose : BodyPose, sample, take, toMatrices;
 import engine.client.view.motions : Motion;
 import engine.core.input : InputEvent, Key, MouseButton;
 import engine.core.math : Mat4, normalized, Vec3;
 import engine.core.tabletext : loadTables;
+import engine.formats.armour : Point;
 import engine.formats.client : clientFiles;
 import engine.game.defs : MovementDef;
 import engine.gpu.gpu : Gpu;
@@ -18,26 +19,24 @@ import engine.platform.files : localSetting, OpenFile, readTextFile;
 import engine.platform.window : Window;
 import engine.render.renderer : Renderer;
 import engine.scene.frame : Camera, Frame, Instance;
-import std.algorithm : clamp, min;
+import std.algorithm : clamp, max, min;
 import std.conv : to;
 import std.path : buildPath;
 import std.stdio : stderr, writefln, writeln;
 
 private immutable usage = "From the repository:
-studio walk MAP X Y Z                        walk around with a human
+studio walk MAP X Y Z OUTFIT                 walk around with a human
 studio fly MAP X Y Z                         look around without a body
 studio picture MAP X Y Z YAW PITCH FILE.png  save one picture; the angles are in degrees
-studio motions MAP X Y Z FILE.png            save a picture of every motion, at four moments each
-studio motion MAP X Y Z NAME FILE.png        save a picture of one motion, at six moments
-Nagrand Arena: studio walk pvpzone05 4055 2921 14";
-
-/// WoW's items 51522 and 51442, the sword and the dagger in data/baseline/loadout_weapons.txt.
-private enum uint sword = 51_522, dagger = 51_442;
+studio motions MAP X Y Z OUTFIT FILE.png     save a picture of every motion, at four moments each
+studio motion MAP X Y Z OUTFIT NAME FILE.png save a picture of one motion, at six moments
+The outfits are in data/look/outfits.txt; any other word is nobody's, and bare.
+Nagrand Arena: studio walk pvpzone05 4055 2921 14 OUTFIT";
 
 int main(string[] arguments)
 {
     const command = arguments.length > 1 ? arguments[1] : "";
-    const counts = ["walk": 6, "fly": 6, "picture": 9, "motions": 7, "motion": 8];
+    const counts = ["walk": 7, "fly": 6, "picture": 9, "motions": 8, "motion": 9];
     if (counts.get(command, 0) != arguments.length)
     {
         stderr.writeln(usage);
@@ -60,7 +59,7 @@ int main(string[] arguments)
     auto gpu = new Gpu(&window.findFunction);
     auto renderer = new Renderer(gpu, 4);
     const place = loadPlace(renderer, files, arguments[2]);
-    const fighter = loadFighter(renderer, files, ".", sword, dagger);
+    const fighter = loadFighter(renderer, files, ".", command == "fly" || command == "picture" ? "" : arguments[6]);
     Frame frame = {camera: Camera(start), sky: skyOf(files), instances: place.instances};
     writefln("loaded in %.2f seconds", clock.seconds);
 
@@ -71,7 +70,7 @@ int main(string[] arguments)
         run(window, gpu, renderer, frame, (event) => walk.handle(event), (seconds) {
             window.captureMouse(walk.controls.wantsMouse);
             walk.advance(seconds);
-            walk.show(frame, place.instances);
+            walk.show(frame, place.instances, float(window.width) / max(window.height, 1));
         });
     }
     else if (command == "fly")
@@ -91,12 +90,12 @@ int main(string[] arguments)
         }
         else if (command == "motion")
         {
-            frame.camera = Camera(start + Vec3(-6, 0, 1.6f), 0, -0.05f, 0.5f);
-            frame.instances = place.instances ~ oneMotion(fighter, arguments[6].to!Motion, start);
+            frame.camera = Camera(start + Vec3(-6, 0, 1.6f), 0, -0.05f, 1.0f);
+            frame.instances = place.instances ~ oneMotion(fighter, arguments[7].to!Motion, start);
         }
         else
         {
-            frame.camera = Camera(start + Vec3(-17, 0, 9), 0, -0.30f, 0.75f);
+            frame.camera = Camera(start + Vec3(-17, 0, 9), 0, -0.30f, 1.5f);
             frame.instances = allMotions(fighter, start);
         }
         const target = renderer.draw(frame, window.width, window.height);
@@ -223,7 +222,7 @@ private Instance[] posed(const ref Fighter fighter, Motion motion, float share, 
     sample(*clip, clip.length * share, pose);
     BodyPose grip;
     sample(fighter.motions.entries[Motion.grip].variations[0], 0, grip);
-    take(pose, grip, closedFingers(fighter.bones, fighter.holds(rightHand), fighter.holds(leftHand)));
+    take(pose, grip, closedFingers(fighter.bones, fighter.holds(Point.rightHand), fighter.holds(Point.leftHand)));
     Mat4[] matrices;
     toMatrices(fighter.bones, pose, 0, 0, matrices);
     return fighter.instances(feet, 2.4f, matrices);

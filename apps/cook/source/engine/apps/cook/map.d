@@ -110,10 +110,11 @@ unittest // the human male, and what is left of him without hair styles, robes a
     }
     assert(agree > all * 98 / 100);
 
+    import engine.formats.armour : Outfit;
     import engine.formats.body_ : Looks, readBody;
 
     const Looks looks = {race: 1, sex: 0, skin: 0, face: 1, hairStyle: 3, hairColour: 3, beard: 0};
-    const body_ = readBody(files, looks);
+    const body_ = readBody(files, looks, Outfit.init);
     assert(body_.skin.width == 512 && body_.skin.levels.length == 10 && body_.hair.levels.length > 0);
     foreach (group; [1, 100, 200, 300, 400, 500, 700, 1300, 1500])
         assert(body_.shapes.count!(shape => shape >= group && shape < group + 99) == 1);

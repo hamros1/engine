@@ -175,9 +175,26 @@ Read-only source audit, December 2026. Nothing was built or run. Behaviour is de
 
 ## 15. Camera
 
-1. **How it works.** Yaw 180 degrees and pitch 90 degrees a second, distance changes 8.33 yards a second, farthest 15 yards times a factor (WC:UIUtil/Camera_CVar.cpp:452-550). It follows behind in several styles, avoids terrain and water, and stores several views. About 40 settings.
-2. **Client and server.** Client only. 3. **Data.** Settings.
-4. **Flaws.** 40 settings, of which players change few. 5. **Port.** `client.camera`; left drag turns the camera, right drag the character, both buttons run. Documents: **missing**; no document even says the game is third person. 6. **Needs.** Collision against map geometry. 7. **M.** 8. **Slice**: feel depends on it.
+Read again in the client on 18 December 2026, because the first version of this section was too short to build from. C = WC:UIUtil/Camera.cpp,
+V = WC:UIUtil/Camera_CVar.cpp, I = WC:UIUtil/InputControl.cpp. Client only; about 40 settings, of which players change few.
+
+| Subject | WoW 3.3.5a | Where |
+|---|---|---|
+| First view | 5.55 yards behind, 10° down | C:64, V:179 |
+| Looks from | Attachment 17 of the model plus 0.0972 yards; 1.900 for the human male | C:535 |
+| Field of view | 90° divided by √(aspect² + 1), bottom to top: 44.1° at 16:9. Near plane 0.2 | C:186, Gxu.cpp:321 |
+| Mouse | 800 steps are 180° sideways, 600 are 90° up or down; the pitch ends at 89° | C:2711 |
+| Wheel | 1 yard a step at 8.33 yards a second, from 0 to 15 yards. The other direction begins at once | bindings.xml, C:2248, C:2860 |
+| Left button | The camera stands free: it does not turn with the unit | C:999 |
+| Right button | The unit takes the camera's direction when the mouse moves, not at the press. Both buttons: at once, and it runs | I:645, I:839 |
+| Moving, strafing or turning | Back behind the unit at 180° a second, and to between level and 30° down at 45° a second. Both take as long as the slower one, 0.1 to 2 s, slow at both ends. Standing still stops it where it is | C:3310, V:192 (style 4, "Smarter") |
+| Something in between | Closer at once: the line from the head, then the near plane widened by 1.75. It keeps 1/9 yard. Back out over 2 s | C:3633, C:3952 |
+| Ceiling | Lowers the head end, to no less than 3/4 of the body's height | C:3633 |
+| Turning with the keys | 180° a second, three quarters of that while moving or falling | Object/MovementShared.cpp:930 |
+
+**Built** in `client.camera` and `client.input.controls`. **Different:** we test the corners and the middle of the widened near plane with lines, WoW its whole volume, so something
+thinner than a quarter of a yard can slip through. **Missing:** fading the body when the camera comes closer than 1.83 yards (it vanishes at 1.1), tilting up when the camera lies on the
+ground (`cameraPivot`), water, the five saved views, running on by itself, other units as targets, and all settings.
 
 ## 16. Action bars, macros and keys
 

@@ -132,7 +132,9 @@ The client keeps a second angle, the **render facing**: where the hips point (U:
 - Strafing turns the hips 90° to the travel side, or 45° for forward + strafe. Back + strafe mirrors this.
 - The turn is a damped spring with rate 20/s (U:1847). Going straight fades the offset out over 0.4 s.
 - Standing, the facing may lead the hips by up to 90°. Past that the feet follow and shuffle (U:1588-1613).
-- The difference is twisted back: up to 45° at SpineLow, then up to 45° at the head.
+- The difference is twisted back: half of it, up to 45°, at SpineLow, then the rest, up to 45°, at the head (U:1546). *Corrected on 18 December 2026; it said that the spine takes all it can.*
+- The feet wait only while the player turns, with the keys or the right mouse button. Afterwards they catch up within about three frames (U:1533, 3369).
+  Turning with the keys always shuffles.
 - In water the whole body pitches, up to 45° (U:1214, 21931-22023).
 
 For other players the facing itself is smoothed by moving half the remaining way **each frame** (U:3362-3567). At 30 and 144 frames per second that gives different motion. Creatures can have their own turn rate in CreatureMovementInfo (254 rows, about 13 non-zero).

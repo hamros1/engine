@@ -1,14 +1,15 @@
 /// A fighter to walk around with, moved by the same rules as in the game, but alone and without a server.
 module engine.apps.studio.walk;
 
-import engine.apps.studio.world : Fighter, leftHand, Place, rightHand;
-import engine.client.camera : behind;
+import engine.apps.studio.world : Fighter, Place;
+import engine.client.camera : FollowCamera;
 import engine.client.input.controls : Controls;
 import engine.client.view.animator : Animator, Showing;
 import engine.client.view.motions : Motion;
 import engine.core.input : InputEvent, Key;
-import engine.core.math : lerp, Mat4, Vec3;
+import engine.core.math : length, lerp, Mat4, Vec3;
 import engine.core.time : ticksPerSecond;
+import engine.formats.armour : Point;
 import engine.game.control : MoveInput, OwnState, predict;
 import engine.game.defs : MovementDef;
 import engine.game.unit : Medium;
@@ -38,7 +39,8 @@ struct Walk
                 predict(place.collision, rules, state, MoveInput(state.lastInput + 1));
         before = state.body_.position;
         animator = Animator(fighter.bones, &fighter.motions, 0, 1);
-        animator.hold(fighter.holds(rightHand), fighter.holds(leftHand));
+        controls.camera = FollowCamera(fighter.eyes, rules.bodyHeight);
+        animator.hold(fighter.holds(Point.rightHand), fighter.holds(Point.leftHand));
     }
 
     /// The digits show attacks: they hit nobody.
@@ -63,7 +65,7 @@ struct Walk
 
     void advance(float seconds)
     {
-        controls.pass(seconds);
+        controls.pass(seconds, state.body_.medium == Medium.air);
         enum float step = 1.0f / ticksPerSecond;
         left += seconds;
         while (left >= step)
@@ -81,19 +83,22 @@ struct Walk
     }
 
     /// Fills in the camera and adds the fighter to what stands there.
-    void show(ref Frame frame, const(Instance)[] others)
+    void show(ref Frame frame, const(Instance)[] others, float aspect)
     {
         Mat4[] matrices;
         animator.show(showing, matrices);
         frame.instances = others;
-        if (controls.distance >= 1)
+        frame.camera = controls.camera.place(place.collision, feet, controls.facing, aspect);
+        // WoW fades the body out from two yards on; until the renderer can, it goes at once
+        if (length(frame.camera.position - (feet + Vec3(0, 0, fighter.eyes))) >= 1.1f)
             frame.instances ~= fighter.instances(feet, animator.hips, matrices);
-        frame.camera = behind(place.collision, feet, controls.yaw, controls.pitch, controls.distance);
     }
 
     private Showing showing() const
     {
         Showing unit = {velocity: state.body_.velocity, facing: controls.facing, medium: state.body_.medium};
+        unit.steered = controls.steers;
+        unit.turning = controls.turning;
         unit.atEase = attacks ? Motion.readyOneHand : Motion.idle;
         return unit;
     }

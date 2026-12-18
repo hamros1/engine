@@ -8,10 +8,11 @@ import engine.assets.terrain : cellTriangles, TerrainTile;
 import engine.assets.texture : TextureData;
 import engine.client.view.motions : MotionSet, MotionTables;
 import engine.core.math : Mat4, Quat, Vec3;
+import engine.core.table : Key, MaxLength, Numbered, Table;
 import engine.core.tabletext : loadTables;
-import engine.formats.body_ : Body, Looks, readBody;
+import engine.formats.armour : Outfit, Point, Slot, Wardrobe;
+import engine.formats.body_ : Looks, readBody;
 import engine.formats.dbc : Dbc;
-import engine.formats.held : readHeld;
 import engine.formats.light : lightAt, noon;
 import engine.formats.map : readMap, readModel, WholeMap;
 import engine.formats.motion : clipPathOf, readBones, readClips;
@@ -100,32 +101,33 @@ Sky skyOf(FileSource files)
     return Sky(light.towardsSun, light.sun, light.ambient, light.sky, light.fogStart, light.fogEnd);
 }
 
-/// A body that can move, with something in its hands.
+/// A body that can move, with what it wears and holds.
 struct Fighter
 {
     private AssetId model;
     private const(ushort)[] shapes;
     private const(Fill)[] fills;
     private const(Attachment)[] attachments;
-    private Instance[] held;        /// their places are not used
-    private uint[] hands;           /// where each of them is, as an attachment
+    private Instance[] attached;    /// their places are not used
+    private uint[] points;          /// where each of them is, as an attachment
     const(Bone)[] bones;
     MotionSet motions;
+    float eyes = 0;                 /// the height that the camera looks from
 
-    bool holds(uint hand) const
+    bool holds(Point hand) const
     {
-        return hands.canFind(hand);
+        return points.canFind(hand);
     }
 
-    /// The body and what it holds, standing there with these bones.
+    /// The body and what hangs on it, standing there with these bones.
     Instance[] instances(Vec3 feet, float hips, const(Mat4)[] matrices) const
     {
         const place = Mat4.transform(feet, Quat.around(Vec3(0, 0, 1), hips));
         Instance body_ = {model: model, place: place, shapes: shapes, fills: fills, bones: matrices};
         Instance[] all = [body_];
-        foreach (i, ref thing; held)
+        foreach (i, ref thing; attached)
             foreach (ref point; attachments)
-                if (point.id == hands[i])
+                if (point.id == points[i])
                 {
                     Instance one = {model: thing.model, fills: thing.fills};
                     one.place = place * matrices[point.bone] * Mat4.transform(point.position);
@@ -135,23 +137,43 @@ struct Fighter
     }
 }
 
-/// WoW's numbers for the points where things are held.
-enum uint rightHand = 1, leftHand = 2;
+@Table("outfits") struct OutfitDef
+{
+    @Key @Numbered uint id;
+    @MaxLength(16) string outfit;
+    Slot slot;
+    uint item;
+}
 
-/// A human with WoW's item of that number in the right hand and another in the left. 0 for an empty hand.
-Fighter loadFighter(Renderer renderer, FileSource files, string root, uint right, uint left)
+private struct LookTables
+{
+    OutfitDef[] outfits;
+}
+
+/// A human who wears that outfit of data/look/outfits.txt, or nothing when it has no such.
+Fighter loadFighter(Renderer renderer, FileSource files, string root, string outfitName)
 {
     import engine.platform.files : readTextFile;
     import std.path : buildPath;
 
+    Outfit outfit;
+    const wardrobe = Wardrobe(files);
+    foreach (def; loadTables!LookTables(["outfits": readTextFile(buildPath(root, "data/look/outfits.txt"))]).outfits)
+        if (def.outfit == outfitName)
+            outfit[def.slot] = wardrobe[def.item];
+
     enum path = "character/human/male/humanmale.m2";
     const Looks looks = {race: 1, sex: 0, skin: 0, face: 1, hairStyle: 4, hairColour: 3, beard: 0};
-    const body_ = readBody(files, looks);
+    auto body_ = readBody(files, looks, outfit);
     const model = readModel(files, path);
     addModel(renderer, path, model, null);
-    renderer.add(AssetId.of("skin"), body_.skin, false, false);
-    renderer.add(AssetId.of("hair"), body_.hair, true, true);
 
+    Fill filled(TextureSlot slot, const TextureData picture, string name, bool repeat)
+    {
+        const id = AssetId.of(outfitName ~ " " ~ name);
+        renderer.add(id, picture, repeat, repeat);
+        return Fill(slot, id);
+    }
     const file = files.read(path);
     const defs = loadTables!MotionTables(["motions": readTextFile(buildPath(root, "data/look/motions.txt"))]).motions;
     const clips = readClips(file, defs.map!(def => uint(def.clip)).array,
@@ -160,25 +182,28 @@ Fighter loadFighter(Renderer renderer, FileSource files, string root, uint right
     Fighter fighter;
     fighter.model = AssetId.of(path);
     fighter.shapes = body_.shapes;
-    fighter.fills = [Fill(TextureSlot.body_, AssetId.of("skin")), Fill(TextureSlot.hair, AssetId.of("hair"))];
+    auto fills = [filled(TextureSlot.body_, body_.skin, "skin", false), filled(TextureSlot.hair, body_.hair, "hair", true)];
+    if (body_.cape.levels.length)
+        fills ~= filled(TextureSlot.item, body_.cape, "cape", false);
+    fighter.fills = fills;
     fighter.attachments = model.attachments;
     fighter.bones = readBones(file);
+    foreach (point; model.attachments)
+        if (point.id == 17)             // WoW's point for the breath, at the mouth. The rest is WoW's too
+            fighter.eyes = point.position.z + 0.0972f;
     fighter.motions = MotionSet(defs, clips);
-    foreach (i, item; [right, left])
-        if (item)
-        {
-            const thing = readHeld(files, item);
-            const name = text("item ", item);
-            TextureData[string] own;
-            foreach (use; thing.model.textures)
-                if (use.slot == TextureSlot.file && use.path != "" && use.path !in own)
-                    own[use.path] = readPicture(files, use.path);
-            addModel(renderer, name, thing.model, own);
-            renderer.add(AssetId.of(name ~ " picture"), thing.picture, true, true);
-            Instance one = {model: AssetId.of(name), fills: [Fill(TextureSlot.item, AssetId.of(name ~ " picture"))]};
-            fighter.held ~= one;
-            fighter.hands ~= i == 0 ? rightHand : leftHand;
-        }
+    foreach (i, ref thing; body_.attached)
+    {
+        const name = text(outfitName, " thing ", i);
+        TextureData[string] own;
+        foreach (use; thing.model.textures)
+            if (use.slot == TextureSlot.file && use.path != "" && use.path !in own)
+                own[use.path] = readPicture(files, use.path);
+        addModel(renderer, name, thing.model, own);
+        Instance one = {model: AssetId.of(name), fills: [filled(TextureSlot.item, thing.picture, text("picture ", i), true)]};
+        fighter.attached ~= one;
+        fighter.points ~= thing.point;
+    }
     return fighter;
 }
 

@@ -2,6 +2,7 @@
 module engine.client.view.animator;
 
 import engine.assets.animation : Bone, BoneRole, Clip;
+import engine.client.camera : shortWay;
 import engine.client.view.bodypose : below, BodyPose, mix, sample, take, toMatrices;
 import engine.client.view.motions : Motion, MotionSet, onFoot;
 import engine.core.math : Mat4, Vec3;
@@ -19,6 +20,8 @@ struct Showing
     bool alive = true;
     bool stunned;
     Motion atEase = Motion.idle;        /// or a ready stance while it attacks
+    bool steered;                       /// the player turns it right now, so its feet wait
+    int turning;                        /// by the keys: 1 to the left, -1 to the right
 }
 
 /// By bone: a finger of a hand that holds something.
@@ -33,12 +36,6 @@ bool[] closedFingers(const Bone[] bones, bool right, bool left)
 }
 
 private enum float quarter = PI / 2, eighth = PI / 4;
-
-/// The same angle, between half a turn back and half a turn on.
-private float shortWay(float angle) pure nothrow @nogc @safe
-{
-    return cast(float)(angle - 2 * PI * floor(angle / (2 * PI) + 0.5));
-}
 
 /// One clip running, fading in over whatever was shown before it.
 private struct Channel
@@ -111,8 +108,10 @@ struct Animator
     private Channel action;         /// a strike or a cast over it
     private float actionShare = 0;  /// how much of the action is shown
     private float legShare = 0;     /// how much of it the legs show: all while standing, nothing on the move
-    private bool acting, turning, inAir;
-    private float hips_ = 0, wanted = 0;
+    private bool acting, inAir, turnsLeft;
+    private float turnedFor = 0;    /// seconds for which the feet still show that they turn
+    private float hips_ = 0, spin = 0;
+    private float straighten = 0;   /// seconds left to swing back from going sideways
     private BodyPose pose, over;
 
     this(const(Bone)[] bones, const(MotionSet)* set, float facing, ulong seed)
@@ -177,7 +176,7 @@ struct Animator
                 acting = false;
             const step = seconds * 1000 / max(1, action.clip.blend);
             actionShare = clamp(actionShare + (acting ? step : -step), 0, 1);
-            const still = speed < 0.1f && unit.medium == Medium.ground && !turning;
+            const still = speed < 0.1f && unit.medium == Medium.ground && turnedFor <= 0;
             legShare = actionShare <= step ? still : clamp(legShare + (still ? step : -step), 0, 1);
         }
     }
@@ -195,7 +194,7 @@ struct Animator
         if (closed.length)
             take(pose, grip, closed);
         const off = unit.alive ? shortWay(unit.facing - hips_) : 0;
-        const spine = clamp(off, -eighth, eighth);
+        const spine = clamp(off / 2, -eighth, eighth);      // half for the back, the rest for the head
         toMatrices(bones, pose, spine, clamp(off - spine, -eighth, eighth), matrices);
     }
 
@@ -220,8 +219,8 @@ struct Animator
             return base.motion;
         if (going != Motion.idle)
             return going;
-        if (turning)
-            return shortWay(unit.facing - hips_) > 0 ? Motion.turnLeft : Motion.turnRight;
+        if (turnedFor > 0)
+            return turnsLeft ? Motion.turnLeft : Motion.turnRight;
         return unit.atEase;
     }
 
@@ -261,34 +260,65 @@ struct Animator
         assert(0);
     }
 
-    /// Going sideways the hips point the way and the legs run forwards; going backwards they point the other way. Standing, the
-    /// facing may lead by a quarter turn before the feet follow.
+    /// WoW's. Going sideways the hips point the way and the legs run forwards, or backwards when the way leads back. Standing, the
+    /// facing leads by up to a quarter turn while the player turns, and the feet catch up afterwards.
     private void turnHips(const Showing unit, float speed, float seconds)
     {
-        enum float quickness = 20;      // a second, WoW's
-        if (!unit.alive || unit.stunned)
-            return;
-        if (speed > 0.1f && unit.medium != Medium.air)
+        turnedFor = max(0, turnedFor - seconds);
+        if (!unit.alive || unit.medium == Medium.water)
         {
-            const way = shortWay(atan2(unit.velocity.y, unit.velocity.x) - unit.facing);
-            const backwards = cos(way) < -0.35f;
-            wanted = shortWay(unit.facing + (backwards ? shortWay(way + cast(float) PI) : way));
-            turning = false;
-            hips_ = shortWay(hips_ + shortWay(wanted - hips_) * (1 - exp(-quickness * seconds)));
+            hips_ = unit.facing;
+            spin = straighten = 0;
             return;
         }
+        const way = shortWay(atan2(unit.velocity.y, unit.velocity.x) - unit.facing);
+        const sideways = speed > 0.1f && abs(sin(way)) > 0.1f;
+        if (sideways)
+        {
+            straighten = 0.4f;
+            swing(unit.facing, shortWay(cos(way) < -0.35f ? way + cast(float) PI : way), seconds);
+        }
+        else if (speed > 0.1f || unit.medium == Medium.air)
+        {
+            straighten -= seconds;
+            if (straighten > 0)
+                swing(unit.facing, 0, seconds);
+            else
+            {
+                hips_ = unit.facing;
+                spin = 0;
+            }
+        }
+
         const off = shortWay(unit.facing - hips_);
-        if (abs(off) > quarter)
-            turning = true;
-        if (!turning)
-            return;
-        enum float feet = PI;           // radians a second, as fast as the keys turn a player
-        const step = feet * seconds;
-        // never more than a quarter behind, however fast the mouse turns
-        const left = clamp(off, -quarter, quarter);
-        hips_ = shortWay(unit.facing - left + clamp(left, -step, step));
-        if (abs(left) <= step)
-            turning = false;
+        float turned = off - clamp(off, -quarter, quarter);
+        if (!sideways && !unit.steered)
+        {
+            enum float catchUp = 35;    // radians a second. WoW's depends on the frame rate; at 60 it takes three frames
+            turned = clamp(off, -max(catchUp * seconds, abs(turned)), max(catchUp * seconds, abs(turned)));
+        }
+        hips_ = shortWay(hips_ + turned);
+        // the mouse reports less often than the screen is drawn, so a turn lasts a little longer than its last step
+        if (abs(turned) > 1e-5f)
+        {
+            turnedFor = 0.1f;
+            turnsLeft = turned > 0;
+        }
+        if (unit.turning)
+        {
+            turnedFor = max(turnedFor, 1e-3f);
+            turnsLeft = unit.turning > 0;
+        }
+    }
+
+    /// A spring without overshoot, towards that angle from the facing.
+    private void swing(float facing, float aside, float seconds)
+    {
+        enum float quickness = 20;      // a second
+        const off = clamp(shortWay(hips_ - facing), -quarter, quarter) - aside;
+        const change = seconds * (spin + quickness * off), fade = exp(-quickness * seconds);
+        hips_ = shortWay(facing + aside + (off + change) * fade);
+        spin = (spin - quickness * change) * fade;
     }
 }
 
@@ -392,27 +422,51 @@ unittest // the same foot stays down between walking and running, and the pace f
 
 unittest // sideways, backwards and standing
 {
-    foreach (rate; [30, 144])
+    foreach (rate; [30, 150])
     {
         auto animator = Animator(sampleBones, sampleSet, 0, 1);
         Showing left = {velocity: Vec3(0, 7, 0)};
         foreach (i; 0 .. rate / 10)
             animator.advance(left, 1.0f / rate);
-        assert(abs(animator.hips - quarter * (1 - exp(-2.0f))) < 0.02);         // the same at any frame rate
+        // after a tenth of a second at 20 a second, (1 + 2) / e^2 of the way is left
+        assert(abs(animator.hips - quarter * (1 - 3 * exp(-2.0f))) < 1e-4);       // the same at any frame rate
         Showing backLeft = {velocity: Vec3(-3, 3, 0)};
         foreach (i; 0 .. rate)
             animator.advance(backLeft, 1.0f / rate);
         assert(abs(animator.hips + eighth) < 1e-3 && animator.base.motion == Motion.back);
     }
     auto animator = Animator(sampleBones, sampleSet, 0, 1);
-    Showing looks = {facing: 1.5};
+    Showing looks = {facing: 1.5, steered: true};
     after(animator, looks, 30);
-    assert(animator.hips == 0 && animator.base.motion == Motion.idle);          // the spine and head do it
+    assert(animator.hips == 0 && animator.base.motion == Motion.idle);          // the back and the head do it
     looks.facing = 1.7;
-    after(animator, looks, 2);
-    assert(animator.base.motion == Motion.turnLeft);
-    after(animator, looks, 60);
-    assert(abs(animator.hips - 1.7) < 1e-4 && animator.base.motion == Motion.idle);
+    after(animator, looks, 1);
+    assert(abs(animator.hips - (1.7 - quarter)) < 1e-5 && animator.base.motion == Motion.turnLeft);
+    looks.steered = false;
+    after(animator, looks, 4);
+    assert(abs(animator.hips - 1.7) < 1e-4);                                    // let go, and the feet catch up
+    after(animator, looks, 10);
+    assert(animator.base.motion == Motion.idle);
+    looks.turning = -1;
+    looks.steered = true;
+    after(animator, looks, 1);
+    assert(animator.base.motion == Motion.turnRight);
+}
+
+unittest // running straight the hips do not lag behind a turn; after going sideways they swing back first
+{
+    auto animator = Animator(sampleBones, sampleSet, 0, 1);
+    Showing unit = {velocity: Vec3(0, 7, 0), facing: quarter, steered: true};
+    after(animator, unit, 1);
+    assert(abs(animator.hips - quarter) < 1e-5);
+    unit.velocity = Vec3(7, 0, 0);
+    after(animator, unit, 60);
+    assert(abs(animator.hips) < 1e-3);
+    unit.velocity = Vec3(0, 7, 0);
+    after(animator, unit, 1);
+    assert(animator.hips < quarter / 2);
+    after(animator, unit, 30);
+    assert(abs(animator.hips - quarter) < 1e-5);
 }
 
 unittest // jumping, landing on the run, falling off something, dying

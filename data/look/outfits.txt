@@ -1,0 +1,111 @@
+# What the two loadouts wear, as WoW's item numbers: season 8, docs/audit/audit-12-gear.md, section 2.
+
+[mage_head]
+outfit = mage
+slot = head
+item = 51465
+
+[mage_shoulders]
+outfit = mage
+slot = shoulders
+item = 51467
+
+[mage_back]
+outfit = mage
+slot = back
+item = 51332
+
+[mage_chest]
+outfit = mage
+slot = chest
+item = 51463
+
+[mage_wrists]
+outfit = mage
+slot = wrists
+item = 51339
+
+[mage_hands]
+outfit = mage
+slot = hands
+item = 51464
+
+[mage_waist]
+outfit = mage
+slot = waist
+item = 51337
+
+[mage_legs]
+outfit = mage
+slot = legs
+item = 51466
+
+[mage_feet]
+outfit = mage
+slot = feet
+item = 51338
+
+[mage_mainHand]
+outfit = mage
+slot = mainHand
+item = 51398
+
+[mage_offHand]
+outfit = mage
+slot = offHand
+item = 51408
+
+[rogue_head]
+outfit = rogue
+slot = head
+item = 51494
+
+[rogue_shoulders]
+outfit = rogue
+slot = shoulders
+item = 51496
+
+[rogue_back]
+outfit = rogue
+slot = back
+item = 51356
+
+[rogue_chest]
+outfit = rogue
+slot = chest
+item = 51492
+
+[rogue_wrists]
+outfit = rogue
+slot = wrists
+item = 51370
+
+[rogue_hands]
+outfit = rogue
+slot = hands
+item = 51493
+
+[rogue_waist]
+outfit = rogue
+slot = waist
+item = 51368
+
+[rogue_legs]
+outfit = rogue
+slot = legs
+item = 51495
+
+[rogue_feet]
+outfit = rogue
+slot = feet
+item = 51369
+
+[rogue_mainHand]
+outfit = rogue
+slot = mainHand
+item = 51522
+
+[rogue_offHand]
+outfit = rogue
+slot = offHand
+item = 51442

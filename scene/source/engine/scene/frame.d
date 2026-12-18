@@ -2,7 +2,7 @@
 module engine.scene.frame;
 
 import engine.core.math : cross, Mat4, normalized, Vec3;
-import std.math : cos, sin, tan;
+import std.math : cos, PI_2, sin, sqrt, tan;
 
 /// A name for a model or texture that the renderer was given.
 struct AssetId
@@ -22,7 +22,7 @@ struct Camera
     Vec3 position;
     float yaw = 0;              /// in radians, 0 looks towards +x, growing to the left
     float pitch = 0;            /// positive looks up
-    float fieldOfView = 0.87f;  /// in radians, from the bottom to the top of the picture
+    float fieldOfView = PI_2;   /// in radians, roughly from corner to corner, as WoW measures it. See height
     enum float near = 0.2f;
 
 pure nothrow @nogc @safe:
@@ -42,11 +42,17 @@ pure nothrow @nogc @safe:
         return cross(right, forward);
     }
 
+    /// The angle from the bottom to the top of a picture with that width for each height
+    float height(float aspect) const
+    {
+        return fieldOfView / sqrt(aspect * aspect + 1);
+    }
+
     /// From the world to the picture. Depth is 1 at the near plane and 0 infinitely far away.
     Mat4 projection(float aspect) const
     {
         const f = forward, r = right, u = up, p = position;
-        const tall = 1 / tan(fieldOfView / 2), wide = tall / aspect;
+        const tall = 1 / tan(height(aspect) / 2), wide = tall / aspect;
         static float against(Vec3 a, Vec3 b)
         {
             return -(a.x * b.x + a.y * b.y + a.z * b.z);
@@ -99,7 +105,7 @@ unittest // the middle of the picture, its right side, its top and its depth
     import engine.core.math : Vec4;
     import std.math : abs, PI_2;
 
-    const camera = Camera(Vec3(10, 20, 30), 0, 0, PI_2);        // a right angle
+    const camera = Camera(Vec3(10, 20, 30), 0, 0, PI_2 * sqrt(5f));       // at twice as wide as high, a right angle upwards
     const all = camera.projection(2);
     Vec4 seen(Vec3 p)
     {
@@ -114,4 +120,12 @@ unittest // the middle of the picture, its right side, its top and its depth
 
     const left = Camera(Vec3.init, PI_2, 0.3f);
     assert(left.forward.y > 0.9 && left.forward.z > 0.2 && left.up.z > 0.9);
+}
+
+unittest // WoW's view: 44 degrees high on a wide screen, 54 on an old one
+{
+    import std.math : abs, PI;
+
+    const camera = Camera.init;
+    assert(abs(camera.height(16 / 9.0f) * 180 / PI - 44.12) < 0.01 && abs(camera.height(4 / 3.0f) * 180 / PI - 54) < 0.01);
 }

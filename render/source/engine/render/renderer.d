@@ -206,7 +206,7 @@ final class Renderer
         {
             return Vec4(v.x, v.y, v.z, w);
         }
-        const tall = tan(frame.camera.fieldOfView / 2);
+        const tall = tan(frame.camera.height(aspect) / 2);
         Shared values;
         values.projection = frame.camera.projection(aspect);
         values.eye = wide(frame.camera.position);

@@ -236,8 +236,8 @@ Material flags: 1 unlit, 2 no fog, 4 two-sided, 8 no depth test, 0x10 no depth w
 | Ears 7xx | 702; some helms switch to 701 | Helm |
 | Sleeves 8xx | 801 | Chest geoset 0 if the gloves have no shape of their own; else the shirt's |
 | Legs 9xx | 901 | Trousers geoset 1 |
-| Chest 10xx, trousers 11xx, tabard 12xx | 1001, 1101, 1201 | Shirt geoset 1; trousers geoset 0; tabard geoset 0 |
-| Robe 13xx | 1301 | Chest or trousers geoset 2: hides shaped boots, 902–999, 11xx |
+| Chest 10xx, trousers 11xx, tabard 12xx | 1001, 1101, 1201 | Shirt geoset 1 (no robe, no tabard); trousers geoset 0 (no robe; up to 2 only without a tabard, above 2 also hides 13xx); tabard geoset 0 (no robe or skirt) |
+| Robe 13xx | 1301 | Chest geoset 2, else trousers geoset 2: hides all boots 5xx, 902–999, 11xx |
 | Cape 15xx, belt 18xx | 1501, 1801 | Cape and belt geoset 0 |
 | Eye glow 17xx | 1701; 1703 for death knights | Class |
 
@@ -256,11 +256,25 @@ and others); that is normal.
 
 1. Base: `CharSections` (columns: id, race, sex, kind, 3 textures, flags, variation, colour), kind 0 = skin colour.
 2. Face: kind 1 (lower, upper), then beard, kind 2 (lower, upper), then scalp, kind 3 textures 2 and 3. Texture 1 of kind 3 is the hair, M2 type 6.
-3. Underwear, kind 4: texture 1 on the upper leg if nothing covers it, texture 2 on the upper torso likewise.
+3. Underwear, kind 4: texture 1 on the upper leg if trousers and chest leave it bare, texture 2 on the upper torso if shirt and chest do.
 4. Armour: `ItemDisplayInfo` columns 15–22: upper arm, lower arm, hand, upper torso, lower torso, upper leg, lower leg, foot. File
    `Item/TextureComponents/{Part}Texture/{name}_U.blp`; if that is missing, `_M` or `_F`. Pieces are often smaller than their region: scale up.
-5. Order inside a region (table at `CharacterComponent.cpp:53`): shirt and trousers lowest, then chest, bracers, boots, gloves, tabard, belt.
-   Exceptions for pieces with their own shape are at `:4324`.
+5. Each piece has a layer in its region (table at `CharacterComponent.cpp:53`, exceptions at `:4324`), 0 next to the skin. One layer holds one piece:
+
+| Region | Layers |
+|---|---|
+| Upper arm | 0 shirt, 1 chest |
+| Lower arm | 0 shirt, 1 chest, 2 bracers, 3 gloves, 5 chest with geoset 0, 6 gloves with geoset 0 |
+| Hand, foot | 0 gloves; 0 boots |
+| Upper torso | 0 shirt, 1 chest, 4 tabard |
+| Lower torso | 0 shirt, 1 chest, 4 tabard, 5 belt |
+| Upper leg | 0 trousers, 1 chest, 2 belt |
+| Lower leg | 0 trousers, 1 chest, 2 boots, 3 boots with geoset 0, 4 chest or trousers with geoset 2 (trousers 3 if the chest has it too) |
+
+   A chest piece with flag 4 in `ItemDisplayInfo` column 10 hides the trousers, their shapes and the belt on the upper leg, and the underwear shows
+   (`:3425`, `:4850-4910`). Wide sleeves (801 + chest geoset 0) need gloves without a shape of their own.
+6. A helm hides by `HelmetGeosetVisData`, named in columns 13 (male) and 14 (female) of the item: columns 1–7 are masks of races (bit = race
+   number) for hair, beard, sideburns, moustache, ears, jewellery and eyes. What is hidden gets its plain section: 1, 101, 201, 301, 701, 1601, 1701 (`:3843`).
 
 A request is mixed and, if the setting is on, BC1-compressed on one worker thread, and only changed regions are uploaded.
 
@@ -357,7 +371,8 @@ ready skips its draw. The loading screen loops four times, because files name fu
 | `client` | From a unit's look ids to sections, skin request and attachments; plates; light curve lookup | 700 |
 
 - WoW's formats end in `formats`. After import there are only our structs and tables, which is what makes the files replaceable.
-- Skin regions, section groups and the order of armour are a **table** (`body_layout`), because our own body will have another.
+- Skin regions, section groups and the order of armour belong to WoW's body and stay inside `formats` (`body_.d`, `armour.d`). Changed on 18 December
+  2026: the plan was a table `body_layout`. Nothing after `formats` knows them, so our own body, with another layout, replaces the reader and not the engine.
 - Collision: terrain triangles (minus holes), WMO by the flag rule, and props' own collision meshes, as `Triangle{a, b, c, blocksSight}`. Leave out
   what lies outside the playable area: most of Blade's Edge's 87,000 prop triangles are distant rock. Our 4-yard grid (audit 3) can hold the rest.
 - `render` gets the skin as a finished texture and never learns what armour is.
@@ -391,8 +406,7 @@ ready skips its draw. The loading screen loops four times, because files name fu
 
 ## 9b. Built on 18 December 2026
 
-`formats`, `gpu`, `render` and the viewer `studio` draw Nagrand Arena and an undressed human. Steps 1 to 5 of section 8 are done, except armour, the sword and
-handing collision to `game`. The tests in `apps/cook` repeat the counts of section 1 for Nagrand and the human with the new
+`formats`, `gpu`, `render` and the viewer `studio` draw Nagrand Arena and humans in season 8 armour. Steps 1 to 5 of section 8 are done. The tests in `apps/cook` repeat the counts of section 1 for Nagrand and the human with the new
 readers: all agree. For Blade's Edge the new reader finds 60 textures instead of 66; some of those 66 are one name in two spellings, the rest was not checked.
 
 - **The gaps in the ground beside the walls are in WoW's data.** Holes are squares of 8 1/3 yards under a round building, so some stick out. Nagrand's water lies
