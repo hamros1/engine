@@ -24,6 +24,9 @@
         "engine-audio": {
             "path": "../audio"
         },
+        "engine-net": {
+            "path": "../net"
+        },
         "engine-assets": {
             "path": "../assets"
         },

@@ -21,6 +21,9 @@
         "engine-protocol": {
             "path": "../protocol"
         },
+        "engine-net": {
+            "path": "../net"
+        },
         "engine-assets": {
             "path": "../assets"
         }
