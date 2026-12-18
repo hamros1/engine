@@ -21,7 +21,8 @@ Last updated 18 December 2026. Change this file in the same commit as the work i
 | `apps/studio` | **A fight against a second human** under the real rules, without a server: the other one stands, or comes and uses what it may at random. What happens is also written in the terminal. Also walks a human through a map with the real rules of movement and real walls, or looks at it, straight from the client's files. `apps/cook` only reads and counts so far |
 | `ui`, `uimodel` | Widgets from rows, WoW's anchors, strata and layers, text with outline and shadow, bars, sweeps. Missing: mouse, focus, text input, templates, Lua. **The rows are for now:** with `uiscript` the layout becomes Lua tables (ARCHITECTURE 3.3) |
 | `protocol` | Being written on the branch `protocol`; its exact format is there, in audit 8 §4.5 |
-| `net`, `audio` | Not started |
+| `net` | Implementation paused on branch `net` pending the [transport questions](audit/audit-8-net-questions.md) |
+| `audio` | Not started |
 
 **To look:** put the folder of a 3.3.5a client in `local/wow.txt`, run `dub --skip-registry=all build --build=release` in `apps/studio`, then from the repository
 `apps/studio/studio fight pvpzone05 4055 2921 14 rogue mage` (yours, then the other's). W, A, S, D, Q, E and space move; the right mouse button turns the body, the left one only the camera; the wheel zooms;
