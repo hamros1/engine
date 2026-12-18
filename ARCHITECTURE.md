@@ -77,7 +77,7 @@ One repository, one dub package per module, one directory each.
 | `store` | Database connections, transactions, typed queries | What the data means |
 | `cluster` | Links between nodes, placement, generated service calls | Game rules, client connections |
 | `server` | Sessions, authority, visibility, saving: see [SERVER.md](SERVER.md) | Presentation |
-| `apps` | `main` for `game`, `server`, `cook`, `studio`: creates things, wires them, runs the loop | Logic |
+| `apps` | `main` for `game`, `server`, `cook`, `studio`: creates things, wires them, runs the loop. Also `rehearse`, a tool that plays client and server over a simulated bad connection and measures it | Logic |
 
 ### Platform backends
 
@@ -132,7 +132,7 @@ A module may import **only** what its row lists. Anything absent is forbidden.
 | 4 | `server` | `core`, `assets`, `net`, `protocol`, `game`, `store`, `cluster` |
 | 5 | `apps` | any module; only `cook` and `studio` may import `formats` |
 
-Imports always point to a lower layer, so there are no cycles.
+Imports always point to a lower layer, so there are no cycles. A package depends on every module in its row that exists already.
 
 ```
                            apps
@@ -387,11 +387,10 @@ interface Connection
 On a stream a frame is `ushort length, ushort op, body`; length counts op and body, and is at most 512 until the server has accepted the client. A
 datagram is `ushort op, body`, at most 1,150 bytes.
 
-**Encryption.** TLS 1.3 over TCP with OpenSSL 3.5 for `auth`, always, and at first for the gate with both channels in one connection. QUIC with
-MsQuic for the gate **before movement is judged over a real network**, since with TCP one lost packet delays every position after it. A two-day trial of
-MsQuic from D on Linux and Windows comes first; DTLS is the fallback. No cryptography of our own, and no plain text mode, also not in
-development. An in-memory pair implements it for tests
-and for solo play, so solo and multiplayer run the same path.
+**Encryption.** TLS 1.3 over TCP with OpenSSL 3.5, for `auth` and for the gate, both channels in one connection, with the delay algorithm off. WoW,
+Guild Wars 2 and Final Fantasy XIV use TCP too. The price is known: one lost packet delays everything behind it, and at 100 ms ping with 1% loss an enemy is then
+shown to jump up to 3.4 yards ([audit 14](docs/audit/audit-14-prediction.md)). If testers suffer from it, `unreliable` moves to QUIC or DTLS behind the same
+interface. No cryptography of our own, and no plain text mode, also not in development.
 
 **Dispatch** is one generated `switch` per side, in `client` and in `server`:
 

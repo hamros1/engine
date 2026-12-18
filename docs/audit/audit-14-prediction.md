@@ -1,0 +1,92 @@
+# Audit 14: prediction, late input and the motion of others
+
+Completes audit 3 §1 and audit 11 §5, which cover WoW. WoW is no model here: its client decides where the player is, and ours may not. This is about how other
+games with an authoritative server do it. Read on 18 December 2026, **mostly as search summaries**, so check a source before relying on a detail.
+
+## What others do
+
+| Subject | Practice | Source |
+|---|---|---|
+| Own movement | Apply each input at once, number it, keep it. The server answers with its state and the last number it used; drop those, replay the rest | [Gambetta, part II](https://gabrielgambetta.com/client-side-prediction-server-reconciliation.html) |
+| Lost input | Every packet repeats the inputs that are not confirmed, so a later packet fills the gap | Overwatch, [second-hand](https://edgegap.com/blog/game-backend-deep-dive-overwatch-2016-netcode-architecture-rollback) |
+| Missing input at the server | Repeat the player's last one. Rocket League did, and got small differences because client and server no longer used inputs one for one | [second-hand](https://hone.gg/blog/fix-lag-in-rocket-league/) |
+| Keeping a few inputs in store | The client runs ahead by half the round trip and a frame, and runs slightly faster or slower when the store is wrong | Overwatch as above; [Epic's help page](https://www.epicgames.com/help/rocket-league-c-37599050/gameplay-c-32343914/a16015734) |
+| Others | Shown a little in the past, between two states that really arrived | [Gambetta, part III](https://gabrielgambetta.com/entity-interpolation.html) |
+| How far in the past | Source: 100 ms, twice the time between 20 updates a second, so one may be lost. Fiedler: three times, with 2 to 5% loss | [Valve](https://developer.valvesoftware.com/wiki/Source_Multiplayer_Networking), [Fiedler](https://gafferongames.com/post/snapshot_interpolation) |
+
+## What we do
+
+**Server, `server.intent`.** One input is used in every step, never two, which is the only speed limit needed.
+
+- A missing input is **guessed**: the last one again, without a jump. Its number counts as used, so client and server stay one for one. This avoids Rocket League's fault.
+- After 6 guesses in a row (100 ms) the body stands still and the count waits. It starts again with the next packet.
+- A late input is thrown away, but its jump is not: it happens one step later. A lost key press is worse than a late one.
+- Once a second the store is judged. Two guesses or more: use no new input for one step, so that the store grows by one. Never fewer than 3 waiting: skip one, so that it shrinks.
+  Others change the client's speed instead. Ours needs no message for it and costs a correction of one step, 12 cm at a run. Change it if that shows.
+
+**Client, `client.predict`.** The same `steer` and `stepBody` as the server, from `game`. After an answer the remaining inputs are replayed. The difference to what was shown
+fades with 15% a step (half in 70 ms). Above 3 yards it jumps. What slows or holds the player comes with the same answer, because it has to be known to replay.
+
+**Client, `client.view`.** Others are shown 100 ms behind the newest state, at 20 states a second. Without a newer state they move on for at most 100 ms, then stand.
+
+**Cast bar.** As audit 11 §5: shown on the press, the filled part stays, and the rest is stretched to end when the launch is due to arrive.
+
+## Measured
+
+`apps/rehearse` plays five minutes on the small arena. Build it with `dub build` in its folder and run `apps/rehearse/rehearse .` from the repository.
+TCP is our own model of it: a lost packet is sent again after three later ones were confirmed, and everything behind it waits.
+
+```
+UDP. Nobody interferes, five minutes:
+line        ping  jitter  loss | corrections, largest             roughest | enemy: age, furthest off, roughest   
+same room      0       0  0.0% |    0 of 5960 ( 0.0%),  0.00 yd    0.22 yd |  100 ms,  0.16 yd,  0.17 yd
+good          40       5  0.1% |    1 of 5957 ( 0.0%),  0.08 yd    0.22 yd |  133 ms,  0.16 yd,  0.17 yd
+ordinary     100      20  1.0% |    6 of 5891 ( 0.1%),  0.12 yd    0.22 yd |  166 ms,  0.22 yd,  0.17 yd
+poor         200      60  5.0% |   42 of 5621 ( 0.7%),  0.17 yd    0.22 yd |  216 ms,  0.39 yd,  0.41 yd
+awful        300     150 15.0% |  117 of 5071 ( 2.3%),  3.18 yd    3.15 yd |  266 ms,  1.07 yd,  1.20 yd
+
+UDP. An enemy slows and holds the player, five minutes:
+line        ping  jitter  loss | corrections, largest             roughest | enemy: age, furthest off, roughest   
+same room      0       0  0.0% |   18 of 5960 ( 0.3%),  0.15 yd    0.23 yd |  100 ms,  0.18 yd,  0.20 yd
+good          40       5  0.1% |   22 of 5957 ( 0.4%),  0.79 yd    0.28 yd |  133 ms,  0.17 yd,  0.20 yd
+ordinary     100      20  1.0% |   23 of 5891 ( 0.4%),  1.41 yd    0.36 yd |  166 ms,  0.30 yd,  0.21 yd
+poor         200      60  5.0% |   56 of 5621 ( 1.0%),  2.17 yd    0.33 yd |  216 ms,  0.58 yd,  0.56 yd
+awful        300     150 15.0% |  111 of 5071 ( 2.2%),  3.93 yd    3.92 yd |  266 ms,  1.16 yd,  1.31 yd
+
+TCP. Nobody interferes, five minutes:
+line        ping  jitter  loss | corrections, largest             roughest | enemy: age, furthest off, roughest   
+same room      0       0  0.0% |    0 of 5960 ( 0.0%),  0.00 yd    0.22 yd |  100 ms,  0.16 yd,  0.17 yd
+good          40       5  0.1% |   24 of 5960 ( 0.4%),  0.23 yd    0.22 yd |  133 ms,  0.41 yd,  0.49 yd
+ordinary     100      20  1.0% |  238 of 5960 ( 4.0%),  1.91 yd    0.47 yd |  165 ms,  3.38 yd,  3.44 yd
+poor         200      60  5.0% |  214 of 5960 ( 3.6%),  4.84 yd    4.75 yd |  216 ms,  6.32 yd,  6.42 yd
+awful        300     150 15.0% | 2239 of 5970 (37.5%), 22.87 yd   13.62 yd |  306 ms, 31.45 yd, 30.80 yd
+
+TCP. An enemy slows and holds the player, five minutes:
+line        ping  jitter  loss | corrections, largest             roughest | enemy: age, furthest off, roughest   
+same room      0       0  0.0% |   18 of 5960 ( 0.3%),  0.15 yd    0.23 yd |  100 ms,  0.18 yd,  0.20 yd
+good          40       5  0.1% |   38 of 5960 ( 0.6%),  0.70 yd    0.22 yd |  133 ms,  0.32 yd,  0.43 yd
+ordinary     100      20  1.0% |  211 of 5960 ( 3.5%),  1.73 yd    0.34 yd |  165 ms,  2.97 yd,  3.08 yd
+poor         200      60  5.0% |  198 of 5960 ( 3.3%),  7.41 yd    7.41 yd |  216 ms,  6.88 yd,  6.99 yd
+awful        300     150 15.0% | 1774 of 5970 (29.7%), 13.73 yd   13.62 yd |  306 ms, 14.00 yd, 14.00 yd
+
+Roughest: the longest way shown in one step. Running is 0.12 yd, landing after a fall from the ledge 0.22.
+```
+
+- With a steady line the guess is never wrong, whatever the delay. What an enemy does cannot be guessed: a slow at 100 ms moves the player back by up to 1.4 yards, spread
+  over about a fifth of a second.
+- **TCP costs little on a good line and much on a lossy one.** At 100 ms and 1% loss the enemy stands still and then jumps up to 3.4 yards, against 0.2. These are the worst
+  moments of five minutes, not the usual ones.
+- **Decided by the user on 18 December 2026: TCP all the same,** as WoW. To soften it when `net` is written: let others glide to their place after a gap, as the own unit
+  does, and show them further in the past on a bad line.
+- Above 100 ms of jitter, 100 ms in the past is too little for others on either.
+
+## Consequences for the rules
+
+- Abilities are judged by the positions on the server. A player sees an enemy where they were about 100 ms plus half the round trip ago. At a run that is over a yard at 100 ms
+  delay, so melee reach will sometimes surprise. WoW has the same, and gives a chasing attacker more reach when both move. **Open:** do we need that? Measure with people.
+- A blink or other leap is larger than 3 yards and so shown as a jump, without a flag. A short push by less than that will look like sliding.
+
+## Not checked
+
+No source's own talk or code was read in full. Nothing was tried over a real network: delay, jitter and loss are simulated and independent of each other, while real loss comes in
+bursts. All limits above (6, 3, 15%, 3 yards, 100 ms) are ours and wait for hands on a keyboard.

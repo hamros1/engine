@@ -9,6 +9,24 @@ import engine.game.unit : Body, Medium;
 import std.algorithm : max, min;
 import std.math : ceil, cos, sin;
 
+/// What a player wants the body to do, from now until the next one.
+struct Move
+{
+    Vec3 direction;
+    float facing = 0;
+    bool jump;
+}
+
+/// Only finite numbers may come in.
+void steer(ref Body body_, const Move move, bool mayTurn) pure nothrow @nogc @safe
+{
+    const squared = lengthSquared(move.direction);
+    body_.direction = squared > 1e-6f && squared < float.infinity ? normalized(move.direction) : Vec3.init;
+    if (mayTurn)
+        body_.facing = move.facing;
+    body_.jump |= move.jump;
+}
+
 /// What auras allow. 0 and 1 are the usual values.
 struct MoveLimits
 {

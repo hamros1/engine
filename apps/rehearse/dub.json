@@ -1,0 +1,30 @@
+{
+    "name": "engine-rehearse",
+    "description": "Plays client and server over a simulated bad connection and measures what the player sees.",
+    "targetType": "executable",
+    "targetName": "rehearse",
+    "sourcePaths": [
+        "source"
+    ],
+    "importPaths": [
+        "source"
+    ],
+    "mainSourceFile": "source/engine/apps/rehearse/main.d",
+    "buildRequirements": [
+        "requireBoundsCheck"
+    ],
+    "dependencies": {
+        "engine-core": {
+            "path": "../../core"
+        },
+        "engine-game": {
+            "path": "../../game"
+        },
+        "engine-server": {
+            "path": "../../server"
+        },
+        "engine-client": {
+            "path": "../../client"
+        }
+    }
+}

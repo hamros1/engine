@@ -269,6 +269,8 @@ Login: `Login` → (`SecondFactor`) → session and ticket. The gate checks sign
 
 ### 6.2 Recommendation
 
+**Overruled on 18 December 2026:** the gate stays on TLS over TCP. Points 3 and the trial below are not planned. See audit 14 for the measured cost.
+
 1. **Auth: TLS 1.3 over TCP with OpenSSL 3.5 LTS.** Always, also later.
 2. **Gate, first version: the same**, both channels in one connection, small writes joined per tick, delay algorithm off. Enough for development and for building everything above it.
 3. **Gate, before movement is judged over a real network: QUIC with MsQuic**, its OpenSSL build on both systems. One stream is `Channel.reliable`, datagrams are `Channel.unreliable`. `Connection` does not change. Keep TCP as the fallback for networks that block UDP.

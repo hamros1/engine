@@ -1,0 +1,104 @@
+/// The cast bar and the global cooldown start on the key press, not with the server's answer.
+module engine.client.predict.casting;
+
+import engine.game.defs : SpellId;
+import std.algorithm : clamp, max;
+
+/// Times are the client's own, in milliseconds.
+struct CastBar
+{
+    SpellId spell;                      /// none when there is no bar
+    private uint request;
+    private double from = 0, ends = 0;
+    private double filledFrom = 0;      /// how full it was at from
+    private double globalFrom = 0, globalEnds = 0, globalBefore = 0;
+
+@safe pure nothrow @nogc:
+
+    /// Only after the client's own check said yes. An instant spell has no bar, but a global cooldown.
+    void press(uint request, SpellId spell, uint castMs, uint globalMs, double now)
+    {
+        this.request = request;
+        this.spell = castMs ? spell : SpellId.init;
+        from = globalFrom = now;
+        ends = now + castMs;
+        filledFrom = 0;
+        globalBefore = globalEnds;
+        globalEnds = max(globalEnds, now + globalMs);
+    }
+
+    /// The server began the cast, and its launch will come this much later. What is filled stays filled.
+    void started(uint request, uint castMs, double now)
+    {
+        if (request != this.request || !spell)
+            return;
+        filledFrom = filled(now);
+        from = now;
+        ends = now + castMs;
+    }
+
+    /// The server said no, so nothing of it happened.
+    void refused(uint request)
+    {
+        if (request != this.request)
+            return;
+        spell = SpellId.init;
+        globalEnds = globalBefore;
+    }
+
+    /// It was launched, stopped or interrupted.
+    void over()
+    {
+        spell = SpellId.init;
+    }
+
+    /// From 0 to 1.
+    double filled(double now) const
+    {
+        if (!spell)
+            return 0;
+        return ends > from ? clamp(filledFrom + (1 - filledFrom) * (now - from) / (ends - from), 0, 1) : 1;
+    }
+
+    /// Until the next spell with a global cooldown.
+    double globalLeft(double now) const
+    {
+        return max(0.0, globalEnds - now);
+    }
+}
+
+version (unittest) private bool near(double a, double b) @safe pure nothrow @nogc
+{
+    return a - b < 1e-9 && b - a < 1e-9;
+}
+
+@safe unittest // never back, never full before the launch can be here
+{
+    CastBar bar;
+    bar.press(1, SpellId(2), 2000, 1500, 10_000);
+    assert(near(bar.filled(10_100), 0.05) && near(bar.globalLeft(10_100), 1400));
+    bar.started(1, 2000, 10_100);                       // the answer took 100 ms
+    assert(near(bar.filled(10_100), 0.05));
+    assert(near(bar.filled(11_100), 0.525));            // half of what was left
+    assert(near(bar.filled(12_099.999), 1 - 0.95 * 0.001 / 2000) && bar.filled(12_100) == 1);
+    double before = 0;
+    foreach (ms; 0 .. 3000)
+    {
+        const full = bar.filled(10_100 + ms);
+        assert(full >= before);
+        before = full;
+    }
+    bar.over();
+    assert(bar.filled(12_101) == 0);
+}
+
+@safe unittest // a refusal takes back only what that press began
+{
+    CastBar bar;
+    bar.press(1, SpellId(3), 0, 1500, 0);
+    bar.press(2, SpellId(2), 2000, 1500, 1500);
+    bar.refused(1);
+    assert(near(bar.filled(2500), 0.5) && near(bar.globalLeft(2500), 500));
+    bar.refused(2);
+    assert(!bar.spell && bar.globalLeft(1500) == 0);
+}

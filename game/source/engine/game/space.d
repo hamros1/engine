@@ -73,6 +73,11 @@ bool isMoving(const World world, const ref Unit unit) @safe
     return wants || unit.body_.medium == Medium.air;
 }
 
+bool mayTurn(const World world, const ref Unit unit) @safe
+{
+    return unit.alive && !hasAura(world, unit, AuraKind.stun);
+}
+
 /// Of several changes of speed only the strongest increase and the strongest decrease count.
 MoveLimits limitsOf(const World world, const ref Unit unit) @safe
 {

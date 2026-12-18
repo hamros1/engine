@@ -36,6 +36,11 @@ pure nothrow @nogc @safe:
         bits |= 1u << member;
     }
 
+    void remove(E member)
+    {
+        bits &= ~(1u << member);
+    }
+
     bool opCast(T : bool)() const
     {
         return bits != 0;
@@ -51,5 +56,7 @@ pure nothrow @nogc @safe:
     assert(!set.hasAll(Flags!Colour(Colour.blue, Colour.green)));
     set.add(Colour.green);
     assert(set.hasAll(Flags!Colour(Colour.blue, Colour.green)));
+    set.remove(Colour.red);
+    assert(set == Flags!Colour(Colour.green, Colour.blue));
     assert(!Flags!Colour.init);
 }

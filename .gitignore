@@ -7,3 +7,4 @@
 *.exe
 *-test-*
 /tools/checkdeps/checkdeps
+/apps/rehearse/rehearse

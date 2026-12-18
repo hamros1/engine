@@ -44,7 +44,10 @@ private immutable clockAndChance = ["core.time", "std.datetime", "std.random"];
 Problem[] check(const Module[string] rules, const SourceFile[] files)
 {
     Problem[] problems;
-    bool[string] used, described;
+    bool[string] used, described, exists;
+    foreach (file; files)
+        if (file.path.endsWith("/dub.json"))
+            exists[file.path[0 .. $ - "/dub.json".length]] = true;
     foreach (file; files)
     {
         const parts = file.path.split("/");
@@ -60,7 +63,7 @@ Problem[] check(const Module[string] rules, const SourceFile[] files)
         if (file.path == home ~ "/dub.json")
         {
             described[home] = true;
-            problems ~= checkPackage(rules, rule, program, file);
+            problems ~= checkPackage(rules, rule, program, file, exists);
         }
         else if (file.path.endsWith(".d") || file.path.endsWith(".di"))
         {
@@ -134,8 +137,9 @@ private string refusal(const Module[string] rules, const Module rule, string pro
     return "";
 }
 
-/// A package must depend on exactly the modules in its row. Programs choose theirs freely.
-private Problem[] checkPackage(const Module[string] rules, const Module rule, string program, const SourceFile file)
+/// A package must depend on exactly the modules in its row, as far as they exist yet. Programs choose theirs freely.
+private Problem[] checkPackage(const Module[string] rules, const Module rule, string program, const SourceFile file,
+    const bool[string] exists)
 {
     Problem[] problems;
     void report(string message)
@@ -172,7 +176,7 @@ private Problem[] checkPackage(const Module[string] rules, const Module rule, st
     }
     if (!rule.any)
         foreach (name; rule.imports)
-            if (name !in listed)
+            if (name in exists && name !in listed)
                 report("must depend on engine-" ~ name);
     return problems;
 }
@@ -270,7 +274,9 @@ unittest // packages
     enum core = "\"engine-core\": {\"path\": \"../core\"}", gpu = "\"engine-gpu\": {\"path\": \"../gpu\"}";
     assert(inPackage("core/dub.json", "{}") == []);
     assert(inPackage("render/dub.json", "{\"dependencies\": {" ~ core ~ ", " ~ gpu ~ "}}") == []);
-    assert(inPackage("render/dub.json", "{\"dependencies\": {" ~ core ~ "}}")
+    enum onlyCore = "{\"dependencies\": {" ~ core ~ "}}";
+    assert(inPackage("render/dub.json", onlyCore) == []);       // there is no gpu yet
+    assert(messages(SourceFile("render/dub.json", onlyCore), SourceFile("gpu/dub.json", onlyCore))
         == ["render/dub.json:1: must depend on engine-gpu"]);
     assert(inPackage("core/dub.json", "{\"configurations\": [{\"dependencies\": {" ~ gpu ~ "}}]}")
         == ["core/dub.json:1: core may not import gpu"]);

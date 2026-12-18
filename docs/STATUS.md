@@ -9,13 +9,14 @@ Last updated 18 December 2026. Change this file in the same commit as the work i
 | `core`, `tools/checkdeps`, `tools/check.sh` | Done for what exists. Tested on Linux only; **Windows has never been built** |
 | `game`: fight | Done without graphics: a frost mage and a combat rogue with legal talents, two poisons and season 8 gear, any number of sides. Missing: healing, silence, forms, stack groups, respawn |
 | `game`: movement, collision, line of sight | Done on one small arena: running, jumping, steps, slopes, swimming. Missing: falling damage, doors, moving platforms |
-| `platform`, `gpu`, `render`, `ui`, `net`, `protocol`, `assets`, `client`, `server` | Not started |
+| `client`: own movement, other units' movement, cast bar | Done as calculations, tested over a simulated line by `apps/rehearse`. The cast bar is not joined to the game yet |
+| `server`: the order of a player's inputs | Done. Nothing else of the server exists |
+| `platform`, `gpu`, `render`, `ui`, `net`, `protocol`, `assets` | Not started |
 
 ## Next
 
-1. Client prediction under simulated delay, jitter and loss, still without graphics.
-2. Try MsQuic from D for two days, before `net` is written.
-3. A window and the client slice: camera, targeting, action bar, frames, WoW's human in Nagrand Arena. **Then stop until the fight is fun.**
+1. A window and the client slice: camera, targeting, action bar, frames, WoW's human in Nagrand Arena. **Then stop until the fight is fun.**
+   With it: request numbers on spells and an answer to each, so that the cast bar can start on the press and be taken back.
 
 **The bot fights say nothing about balance.** With season 8 gear, poisons and talents the mage wins 17 of 800 against the rogue; before, it won about 95%. The
 mage's bot stands still: it never kites, has no Blink, Deep Freeze or Water Elemental, and nobody has the PvP trinket. Judge balance with people.
@@ -44,10 +45,10 @@ finish. *No*: at most mentioned. **A subject that is not *yes* gets researched b
 | Rendering and WoW's file formats | Partly | audit 9: enough for a human in Nagrand Arena, tried with a test renderer. Untested: shaders, interiors with portals, water, transparent models, particles | `render` |
 | Camera | Yes | audit 6 §15 | Client slice |
 | Sound, spell visuals, what happens at the key press | Yes | audit 11. No sound was played | `audio`, client slice |
-| Prediction and other players' motion | Partly | SERVER "Movement"; audit 3 §0-1 | Next step |
+| Prediction and other players' motion | Yes | audit 14, with measurements. Sources mostly as search summaries; no real network tried | done |
 | Opcodes and messages | Yes | audit 8: 23 messages for the slice, 46 for a first public arena. Rates are estimates | `protocol` |
 | Authentication | Yes | audit 8. The emulators' login servers were not available to read | `server` |
-| Encryption | Partly | audit 8: TLS 1.3 first, then QUIC. MsQuic has not been tried from D or on Windows | `net` |
+| Encryption | Yes | audit 8: TLS 1.3 over TCP with OpenSSL. QUIC was dropped from the plan | `net` |
 | Server structure, services, failures | Yes | SERVER.md | `server` |
 | Storage: schema, migrations, backups | Partly | Transactions are designed; the rest is not | `store` |
 | Cheating: bots, aim, modified clients | Partly | audit 3 §2 covers movement | Public matches |
@@ -64,6 +65,10 @@ recordings of the real game. Each report ends with a list of what it did not che
 
 ## Open decisions
 
+**Not enforced yet:** ARCHITECTURE says that `checkdeps` treats the parts of `client` as modules. It does not; there are only two parts so far.
+
+**Open:** does melee need more reach when both run, as in WoW (audit 14)? Decide with people playing.
+
 Older ones are in GAMEPLAY-AUDIT.md, section 5. Audits 7 to 13 each end with smaller ones.
 
 **Decided by the user on 18 December 2026:**
@@ -76,7 +81,7 @@ Older ones are in GAMEPLAY-AUDIT.md, section 5. Audits 7 to 13 each end with sma
 | Rogue: combat with a sword, or subtlety with daggers | Combat first |
 | Copy WoW's widget model, or run its interface files | Copy the model |
 | First real map | Nagrand Arena |
-| TLS first, QUIC after a trial | Yes |
+| Transport | Encrypted TCP, as WoW. Audit 14 has measured what it costs on a lossy line; reconsider when testers suffer from it |
 
 ARCHITECTURE, SERVER, GAMEPLAY §4 and LOOK say the same since that day.
 

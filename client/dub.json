@@ -1,0 +1,22 @@
+{
+    "name": "engine-client",
+    "description": "Joins the modules of the client: prediction, interpolation, input and presentation.",
+    "targetType": "library",
+    "sourcePaths": [
+        "source"
+    ],
+    "importPaths": [
+        "source"
+    ],
+    "buildRequirements": [
+        "requireBoundsCheck"
+    ],
+    "dependencies": {
+        "engine-core": {
+            "path": "../core"
+        },
+        "engine-game": {
+            "path": "../game"
+        }
+    }
+}

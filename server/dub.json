@@ -1,0 +1,22 @@
+{
+    "name": "engine-server",
+    "description": "Sessions, authority, visibility, saving. The rules are in game.",
+    "targetType": "library",
+    "sourcePaths": [
+        "source"
+    ],
+    "importPaths": [
+        "source"
+    ],
+    "buildRequirements": [
+        "requireBoundsCheck"
+    ],
+    "dependencies": {
+        "engine-core": {
+            "path": "../core"
+        },
+        "engine-game": {
+            "path": "../game"
+        }
+    }
+}

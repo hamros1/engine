@@ -1,24 +1,24 @@
 /// One step of the game: what players asked for goes in, what happened comes out.
 module engine.game.step;
 
-import engine.core.math : lengthSquared, normalized, Vec3;
 import engine.core.time : Ticks;
-import engine.game.auras : hasAura, removeAuras, updateAuras;
+import engine.game.auras : removeAuras, updateAuras;
 import engine.game.cast_ : requestCast, stopCast, updateCast;
 import engine.game.combat : updateCombat;
-import engine.game.defs : AuraKind, SpellId;
+import engine.game.defs : SpellId;
 import engine.game.events;
 import engine.game.launch : updateProjectiles;
 import engine.game.match : updateMatch;
+public import engine.game.movement : Move;
+import engine.game.movement : steer;
 import engine.game.powers : regenerate;
-import engine.game.space : canSee, mayAttack, move;
+import engine.game.space : canSee, mayAttack, mayTurn, move;
 import engine.game.swing : updateSwings;
 import engine.game.unit;
 import engine.game.world : World;
 import std.math : isFinite;
 import std.sumtype : match, SumType;
 
-struct Move { Vec3 direction; float facing = 0; bool jump; }
 struct UseSpell { SpellId spell; UnitId target; }
 struct StopCasting {}
 struct StartAttack { UnitId target; }
@@ -68,11 +68,7 @@ private void obey(World world, ref Unit unit, const ref Command command) @safe
             const d = move.direction;
             if (!isFinite(d.x) || !isFinite(d.y) || !isFinite(d.z) || !isFinite(move.facing))
                 return;
-            const squared = lengthSquared(d);
-            unit.body_.direction = isFinite(squared) && squared > 1e-6f ? normalized(d) : Vec3.init;
-            if (!hasAura(world, unit, AuraKind.stun))
-                unit.body_.facing = move.facing;
-            unit.body_.jump |= move.jump;
+            steer(unit.body_, move, mayTurn(world, unit));
         },
         (const UseSpell use) => requestCast(world, unit, use.spell, use.target),
         (const StopCasting _) {

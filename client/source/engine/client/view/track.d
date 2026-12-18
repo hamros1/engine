@@ -1,0 +1,176 @@
+/// Where other units are shown: a little in the past, between two states that really arrived.
+module engine.client.view.track;
+
+import engine.core.math : length, lerp, Vec3;
+import engine.core.time : Tick, ticksPerSecond;
+import engine.game.unit : Medium;
+import std.algorithm : clamp, max, min;
+import std.math : floor, PI;
+
+struct Pose
+{
+    Tick at;
+    Vec3 position;
+    float facing = 0;
+    Medium medium;
+}
+
+/// Turns the client's steps into the server's time. Packets come early and late, so it goes by the least delayed ones.
+struct ServerClock
+{
+    private enum window = 120;              /// steps
+    private enum double hurry = 0.05;       /// how much faster or slower time may pass, so that nobody sees it
+    private double ahead = 0;               /// server time minus the client's, as used
+    private long best = long.min, bestBefore = long.min;
+    private ulong windowEnds;
+    private bool started;
+
+@safe pure nothrow @nogc:
+
+    void heard(Tick server, ulong clientStep)
+    {
+        const difference = server.number - cast(long) clientStep;
+        if (clientStep >= windowEnds)
+        {
+            bestBefore = best;
+            best = long.min;
+            windowEnds = clientStep + window;
+        }
+        best = max(best, difference);
+        if (!started)
+            ahead = difference;
+        started = true;
+    }
+
+    /// Once in every step: the newest server time that can be known now, in ticks.
+    double tick(ulong clientStep)
+    {
+        const wanted = max(best, bestBefore);
+        if (started)
+            ahead += clamp(wanted - ahead, -hurry, hurry);
+        return clientStep + ahead;
+    }
+}
+
+/// The same angle, between half a turn back and half a turn on.
+private float shortWay(float angle) @safe pure nothrow @nogc
+{
+    return cast(float)(angle - 2 * PI * floor(angle / (2 * PI) + 0.5));
+}
+
+struct Track
+{
+    enum delay = ticksPerSecond / 10;           /// 100 ms: two states at 20 a second, so one may be lost
+    private enum onwards = ticksPerSecond / 10; /// without news it goes on for this long
+    private enum float leap = 70;               /// yards a second: faster than any fall, so it was moved, not moving
+
+    private Pose[16] poses;                     /// in the order of time
+    private size_t count;
+
+@safe pure nothrow @nogc:
+
+    void heard(const Pose pose)
+    {
+        size_t place = count;
+        while (place > 0 && poses[place - 1].at > pose.at)
+            place--;
+        if (place > 0 && poses[place - 1].at == pose.at)
+            return;
+        if (count == poses.length)
+        {
+            if (place == 0)
+                return;
+            foreach (i; 1 .. count)
+                poses[i - 1] = poses[i];
+            count--;
+            place--;
+        }
+        foreach_reverse (i; place .. count)
+            poses[i + 1] = poses[i];
+        poses[place] = pose;
+        count++;
+    }
+
+    /// The time is what ServerClock says.
+    Pose shown(double serverTime) const
+    in (count > 0)
+    {
+        const time = serverTime - delay;
+        size_t after;
+        while (after < count && poses[after].at.number <= time)
+            after++;
+        if (after == 0)
+            return poses[0];
+        if (after == count)
+        {
+            if (count == 1)
+                return poses[0];
+            const until = min(time, poses[count - 1].at.number + cast(double) onwards);
+            return between(poses[count - 2], poses[count - 1], until);
+        }
+        return between(poses[after - 1], poses[after], time);
+    }
+
+    private static Pose between(const Pose a, const Pose b, double time)
+    {
+        const span = b.at.number - a.at.number;
+        const share = cast(float)((time - a.at.number) / span);
+        if (length(b.position - a.position) > leap * span / ticksPerSecond)
+            return share < 1 ? a : b;
+        Pose pose = share < 0.5f ? a : b;
+        pose.position = lerp(a.position, b.position, share);
+        pose.facing = a.facing + shortWay(b.facing - a.facing) * min(share, 1);
+        return pose;
+    }
+}
+
+@safe unittest // between two states, then a little further, then it stands
+{
+    Track track;
+    track.heard(Pose(Tick(100), Vec3(0, 0, 0), 3));
+    track.heard(Pose(Tick(106), Vec3(0.6, 0, 0), -3));
+    track.heard(Pose(Tick(103), Vec3(0.3, 0.3, 0), 3));     // came late
+    static bool near(float a, float b) => a - b < 1e-4f && b - a < 1e-4f;
+    assert(track.shown(Track.delay + 50).position == Vec3(0, 0, 0));
+    auto pose = track.shown(Track.delay + 101.5);
+    assert(near(pose.position.x, 0.15) && near(pose.position.y, 0.15));
+    pose = track.shown(Track.delay + 104.5);
+    assert(near(pose.position.x, 0.45) && near(pose.facing, 3 + 0.1415927));       // the short way round
+    assert(near(track.shown(Track.delay + 109).position.x, 0.9));
+    assert(near(track.shown(Track.delay + 112).position.x, 1.2) && near(track.shown(Track.delay + 500).position.x, 1.2));
+}
+
+@safe unittest // who is moved somewhere else does not fly there
+{
+    Track track;
+    track.heard(Pose(Tick(100), Vec3(0, 0, 0)));
+    track.heard(Pose(Tick(103), Vec3(20, 0, 0)));
+    assert(track.shown(Track.delay + 102.9).position.x == 0 && track.shown(Track.delay + 103).position.x == 20);
+    assert(track.shown(Track.delay + 120).position.x == 20);
+}
+
+@safe unittest // more states than there is room for, in any order
+{
+    Track track;
+    foreach (i; 0 .. 100)
+        track.heard(Pose(Tick((i ^ 1) * 3), Vec3((i ^ 1) * 3, 0, 0)));
+    foreach (tick; 270 .. 297)
+        assert(track.shown(Track.delay + tick).position.x - tick < 1e-3 && tick - track.shown(Track.delay + tick).position.x < 1e-3);
+}
+
+@safe unittest // the clock follows the quickest packets and never leaps
+{
+    ServerClock clock;
+    double before = 0;
+    foreach (ulong step; 0 .. 2000)
+    {
+        const late = step % 5 == 0 ? 6 : 10 + step % 3;
+        if (step % 3 == 0)
+            clock.heard(Tick(1000 + step - late), step);
+        const now = clock.tick(step);
+        if (step > 0)
+            assert(now - before > 0.94 && now - before < 1.06);
+        before = now;
+    }
+    assert(before > 1000 + 1999 - 6.01 && before < 1000 + 1999 - 5.99);
+}
