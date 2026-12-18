@@ -292,6 +292,49 @@ Login: `Login` → (`SecondFactor`) → session and ticket. The gate checks sign
   Tests and solo play use the in-memory pair without encryption. At least one test always uses the real thing.
 - **Secrets** (signing key, pepper, TOTP key, certificates) are files readable by one system user, never in the repository or logs. `Login`, `Register` and tickets are marked so that message logging hides them.
 
+### 6.4 The exact behaviour of `net`
+
+Decided 19 December 2026, after questions from the first attempt to write it. **Where this differs from 6.3, this holds.** Numbers and names are ours.
+
+**The small limit** exists because anybody may connect. So only the server has it, and only for what it receives. The server calls `accept` before it sends
+`Welcome`, and a client sends nothing larger than `Hello` before it has received `Welcome`. A larger frame therefore never arrives too early from an honest client, and
+`net` needs to know nothing about `Welcome`. A longer frame before `accept` closes the connection. The in-memory pair behaves the same.
+
+**Whom a client trusts** is one of two things, given by the caller when it connects:
+
+| | Roots | Pin |
+|---|---|---|
+| Given | One or more root certificates as PEM, and a host name | The SHA-256 of the server's own certificate (DER), 64 hex digits |
+| Checked | Chain, host name and dates | That exactly this certificate is presented, and its dates. No chain and no name, so that a developer can connect by any address |
+| Exists in | Every build | Only with `version (DevelopmentTrust)` |
+
+- `net/dub.json` has the configurations `library`, without that version, and `development`, with it; `apps` choose by `subConfigurations`. dub's `--build=release` does not decide it, because we also
+  work with optimised builds. A `static assert` in `library` says that a pin cannot be made there.
+- There are no real root certificates yet. Tests make their own. `net` holds none; the caller passes the first and the spare one.
+
+**A development server's identity:** `net` has a function that takes a folder and returns key and certificate. It makes them when they are missing or have less than a day left: self-signed, 30 days, for
+`localhost`, `127.0.0.1` and `::1`. It writes `key.pem` (readable by its owner only), `certificate.pem` and `fingerprint.txt`. This function too exists only with `DevelopmentTrust`.
+
+**Finding it on the same machine:** the folder is `local/server` in the repository, which git ignores. A development client without `--trust` reads `local/server/fingerprint.txt`; whoever can write there could also
+change the program, so the file needs no further proof. Under another user or on another machine, `--trust` is needed. `net` only takes the fingerprint as a value: reading the option and the file belongs to
+`apps`, and comes later.
+
+**ALPN:** the caller passes one name, and both sides must agree on it, or the handshake fails. The gate's is `engine-gate/1` and auth's `engine-auth/1`. The number changes only when the framing does; the messages have their own hash.
+
+**Statistics:**
+
+```d
+struct LinkStatistics
+{
+    ulong sentBytes, receivedBytes;         // whole frames with their four bytes of header, before encryption
+    ulong sentPackets, receivedPackets;
+    ulong resent;                           // segments sent again by TCP, or losses that were simulated
+    float roundTripMs = 0;                  // TCP's own smoothed estimate. In memory 0. A simulated line adds its mean delay both ways
+}
+```
+
+The ping that a player sees comes from `Ping` and `Pong`, which also count the waiting in both programs.
+
 ## 7. Our documents: contradictions and gaps
 
 | # | Where | Problem | Change |

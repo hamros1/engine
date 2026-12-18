@@ -380,11 +380,19 @@ interface Connection
     void send(Channel channel, ushort op, scope const(ubyte)[] body_);      // the channel comes from the message's attribute
     bool receive(out Packet packet);        // false when the queue is empty
     LinkState state() const;                // polled; there are no callbacks upwards
+    LinkStatistics statistics() const;
     void close();
+}
+
+interface ServerConnection : Connection     // what a listener gives out, and the server's end of an in-memory pair
+{
+    void accept();                          // from now on this client may send frames of any size
 }
 ```
 
-On a stream a frame is `ushort length, ushort op, body`; length counts op and body, and is at most 512 until the server has accepted the client. A
+On a stream a frame is `ushort length, ushort op, body`; length counts op and body. What a server receives from a client
+is at most 512 until it calls `accept`, which it does just before it sends `Welcome`. A client has no such limit for what it receives, because it has checked whose
+server it is. The details of `net` are in [audit 8](docs/audit/audit-8-connection.md), section 6.4. A
 datagram is `ushort op, body`, at most 1,150 bytes.
 
 **Encryption.** TLS 1.3 over TCP with OpenSSL 3.5, for `auth` and for the gate, both channels in one connection, with the delay algorithm off. WoW,
