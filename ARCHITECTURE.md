@@ -378,11 +378,12 @@ struct Packet { ushort op; immutable(ubyte)[] body_; }
 
 interface Connection
 {
-    void send(Channel channel, ushort op, scope const(ubyte)[] body_);      // the channel comes from the message's attribute
-    bool receive(out Packet packet);        // false when the queue is empty
+    void send(Channel channel, ushort op, scope const(ubyte)[] body_);      // queues a frame with the message's channel
+    void flush();                          // writes queued frames as far as the transport takes them
+    bool receive(out Packet packet);        // false when empty, also advances pending writes
     LinkState state() const;                // polled; there are no callbacks upwards
     LinkStatistics statistics() const;
-    void close();
+    void close();                          // tries pending writes, then closes
 }
 
 interface ServerConnection : Connection     // what a listener gives out, and the server's end of an in-memory pair
@@ -393,8 +394,12 @@ interface ServerConnection : Connection     // what a listener gives out, and th
 
 On a stream a frame is `ushort length, ushort op, body`; length counts op and body. What a server receives from a client
 is at most 512 until it calls `accept`, which it does just before it sends `Welcome`. A client has no such limit for what it receives, because it has checked whose
-server it is. The details of `net` are in [audit 8](docs/audit/audit-8-connection.md), section 6.4. A
-datagram is `ushort op, body`, at most 1,150 bytes.
+server it is. A datagram is `ushort op, body`, at most 1,150 bytes.
+
+A caller can queue a tick's frames with `send` and write them together with `flush`. Both channels share that batch on TCP. `flush` does no socket reads and
+returns when the socket would block. `receive` continues pending writes while polling for packets. An explicit `close` makes a final non-blocking write attempt,
+and frames already given to the transport remain available to the peer. On failure the connection closes immediately. See [audit 8](docs/audit/audit-8-connection.md),
+section 6.4.
 
 **Encryption.** TLS 1.3 over TCP with OpenSSL 3.5, for `auth` and for the gate, both channels in one connection, with the delay algorithm off. WoW,
 Guild Wars 2 and Final Fantasy XIV use TCP too. The price is known: one lost packet delays everything behind it, and at 100 ms ping with 1% loss an enemy is then

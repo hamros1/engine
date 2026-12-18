@@ -80,22 +80,29 @@ unittest // Both ends have the same limits and accounting as the TLS stream.
     ubyte[511] body_;       // length = 2 bytes of opcode + 511 bytes of body
     Packet packet;
     pair.server.send(Channel.reliable, 7, body_[]);    // The limit is for what the server receives.
+    assert(!pair.client.receive(packet));
+    pair.server.flush();
     assert(pair.client.receive(packet) && packet.body_.length == body_.length);
     pair.client.send(Channel.unreliable, 8, body_[0 .. 510]);
+    pair.client.flush();
     assert(pair.server.receive(packet) && packet.op == 8);
     assert(pair.client.statistics().sentBytes == 514 && pair.server.statistics().receivedBytes == 514);
     pair.client.send(Channel.reliable, 9, body_[]);
+    pair.client.flush();
     assert(!pair.server.receive(packet) && pair.server.state == LinkState.closed);
 
     auto accepted = memoryPair();
     scope (exit) { accepted.client.close(); accepted.server.close(); }
     accepted.server.accept();
     accepted.client.send(Channel.reliable, 9, body_[]);
+    accepted.client.flush();
     assert(accepted.server.receive(packet) && packet.op == 9 && packet.body_.length == body_.length);
     assert(accepted.server.state == LinkState.open);
     const counts = accepted.server.statistics();
     assert(counts.receivedPackets == 1 && counts.receivedBytes == 515 && counts.roundTripMs == 0);
+    accepted.client.send(Channel.reliable, 10, [5, 6]);
     accepted.client.close();
+    assert(accepted.server.receive(packet) && packet.op == 10 && packet.body_ == [5, 6]);
     assert(!accepted.server.receive(packet) && accepted.server.state == LinkState.closed);
 }
 
@@ -118,12 +125,29 @@ unittest // Loss holds stream data until its retry delay. Nothing is dropped or 
     assert(counts.resent == 2 && counts.roundTripMs == 100 && counts.sentPackets == 2 && counts.sentBytes == 11);
 
     pair.server.send(Channel.reliable, 102, [6]);
+    pair.server.flush();
     assert(!client.receive(packet));
     time = 0.1;
     assert(!client.receive(packet));
     time = 0.102;
     assert(client.receive(packet) && packet.op == 102 && packet.body_ == [6]);
     assert(client.statistics().resent == 3);
+}
+
+unittest // Explicit close releases pending simulated sends without a further poll or clock advance.
+{
+    auto pair = memoryPair();
+    auto client = simulate(pair.client, LinkSimulation(50, 0, 100, 25), 27, () => 0.0);
+    scope (exit) { client.close(); pair.server.close(); }
+    client.send(Channel.unreliable, 1, [7]);
+    client.send(Channel.reliable, 2, [8, 9]);
+    client.flush();
+    Packet packet;
+    assert(!pair.server.receive(packet));
+    client.close();
+    assert(pair.server.receive(packet) && packet.op == 1 && packet.body_ == [7]);
+    assert(pair.server.receive(packet) && packet.op == 2 && packet.body_ == [8, 9]);
+    assert(!pair.server.receive(packet) && pair.server.state == LinkState.closed);
 }
 
 unittest // A repeated seed gives the same jitter and retry outcomes.
@@ -259,6 +283,87 @@ unittest // Real TLS, both channels on the same stream, including the 513-byte b
     assert(accepted.server.state == LinkState.open);
     accepted.client.close();
     assert(!accepted.deliver(true, packet) && accepted.server.state == LinkState.closed);
+}
+
+/// Poll only the peer, so a test cannot accidentally progress the sender's pending writes.
+private bool receiveOnly(Connection peer, out Packet packet)
+{
+    const clock = Clock.started();
+    while (clock.seconds < 3)
+    {
+        if (peer.receive(packet))
+            return true;
+        if (peer.state == LinkState.closed)
+            return false;
+    }
+    assert(false, "loopback peer did not receive data or close");
+}
+
+unittest // One flush writes a batch from both channels in a single socket call.
+{
+    const root = testRoot();
+    auto listener = new TlsListener(Endpoint("127.0.0.1", 0), testIdentity(root), gateAlpn);
+    scope (exit) listener.close();
+    auto pair = Loopback.connect(listener, TlsTrust.roots([root.certificatePem], "localhost"));
+    scope (exit) pair.close();
+    pair.handshake(true);
+
+    Packet packet;
+    const before = socketWrites(pair.client);
+    foreach (ushort op; 1 .. 11)
+        pair.client.send(op % 2 ? Channel.reliable : Channel.unreliable, op, [cast(ubyte) op]);
+    assert(!pair.server.receive(packet));
+    assert(socketWrites(pair.client) == before);
+    pair.client.flush();
+    assert(socketWrites(pair.client) == before + 1);
+    foreach (ushort op; 1 .. 11)
+    {
+        assert(receiveOnly(pair.server, packet));
+        assert(packet.op == op && packet.body_ == [op]);
+    }
+    assert(socketWrites(pair.client) == before + 1);
+}
+
+unittest // An explicit TLS close writes queued data. A send failure discards it.
+{
+    const root = testRoot();
+    const trust = TlsTrust.roots([root.certificatePem], "localhost");
+    auto listener = new TlsListener(Endpoint("127.0.0.1", 0), testIdentity(root), gateAlpn);
+    scope (exit) listener.close();
+
+    auto pair = Loopback.connect(listener, trust);
+    scope (exit) pair.close();
+    pair.handshake(true);
+    pair.client.send(Channel.reliable, 21, [4, 5, 6]);
+    pair.client.close();
+    Packet packet;
+    assert(pair.client.state == LinkState.closed);
+    assert(receiveOnly(pair.server, packet) && packet.op == 21 && packet.body_ == [4, 5, 6]);
+    assert(!receiveOnly(pair.server, packet));
+
+    auto failed = Loopback.connect(listener, trust);
+    scope (exit) failed.close();
+    failed.handshake(true);
+    failed.client.send(Channel.reliable, 22, [7]);
+    const before = socketWrites(failed.client);
+    failed.client.send(Channel.reliable, 23, new ubyte[largestBody + 1]);
+    assert(failed.client.state == LinkState.closed && socketWrites(failed.client) == before);
+    assert(!receiveOnly(failed.server, packet));
+}
+
+unittest // A flush before the handshake finishes leaves frames for receive to advance.
+{
+    const root = testRoot();
+    auto listener = new TlsListener(Endpoint("127.0.0.1", 0), testIdentity(root), gateAlpn);
+    scope (exit) listener.close();
+    auto pair = Loopback.connect(listener, TlsTrust.roots([root.certificatePem], "localhost"));
+    scope (exit) pair.close();
+    pair.client.send(Channel.reliable, 31, [2, 4]);
+    pair.client.flush();
+    assert(pair.client.statistics().sentPackets == 0);
+
+    Packet packet;
+    assert(pair.deliver(true, packet) && packet.op == 31 && packet.body_ == [2, 4]);
 }
 
 private void handshake(TlsListener listener, const TlsTrust trust, bool expected, string name = gateAlpn)

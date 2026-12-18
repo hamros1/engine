@@ -367,6 +367,14 @@ Decided 19 December 2026, after questions from the first attempt to write it. **
 `Welcome`, and a client sends nothing larger than `Hello` before it has received `Welcome`. A larger frame therefore never arrives too early from an honest client, and
 `net` needs to know nothing about `Welcome`. A longer frame before `accept` closes the connection. The in-memory pair behaves the same.
 
+**Writing and closing.** `send` queues frames in stream order. `flush` packs queued bytes across frame boundaries into full TLS records where possible and
+writes ciphertext together, including both channels. It advances writes until the socket would block, without reading from it. `receive` also advances
+writes, including leftovers from an earlier flush. An explicit `close` first tries to flush and then closes without waiting. The peer can still read complete
+frames the transport took. A connection failure closes immediately and discards pending writes. The in-memory pair follows the same queue and close rules.
+
+The simulated connection normally releases only frames whose delay has elapsed. On explicit close it releases all pending outbound frames in stream order
+before closing the underlying connection, without waiting for their scheduled times. Any delay applied by the receiving wrapper still applies.
+
 **Whom a client trusts** is one of two things, given by the caller when it connects:
 
 | | Roots | Pin |

@@ -1,4 +1,4 @@
-/// Non-blocking TLS over one TCP stream. Poll receive to advance both ingress and queued sends.
+/// Non-blocking TLS over one TCP stream. Frames are batched before encryption.
 module engine.net.tcp;
 
 import engine.net.connection;
@@ -58,7 +58,7 @@ final class TlsListener
     void close() { listener.close(); }
 }
 
-private class TcpConnection : Connection
+private class TcpConnection : Connection, AbortableConnection
 {
     private TcpSocket socket;
     private TlsSession tls;
@@ -71,8 +71,12 @@ private class TcpConnection : Connection
 
     private DList!(immutable(ubyte)[]) outgoing;
     private size_t queued, sentOffset;
-    private ubyte[16_384] wireOut, plain;
-    private size_t wireAt, wireLength, plainAt, plainLength;
+    private ubyte[tlsPlaintextLimit] batch, plain;
+    private ubyte[4 * tlsCiphertextLimit] wireOut;
+    private size_t batchLength, wireAt, wireLength, plainAt, plainLength;
+
+    version (unittest)
+        private size_t socketWriteCalls;
 
     this(TcpSocket socket, TlsContext context)
     {
@@ -93,11 +97,22 @@ private class TcpConnection : Connection
             return;
         if (body_.length > largestBody || body_.length + 4 > maxQueuedBytes - queued)
         {
-            close();
+            abort();
             return;
         }
         outgoing.insertBack(frame(op, body_));
         queued += body_.length + 4;
+    }
+
+    override void flush()
+    {
+        if (status == LinkState.closed)
+            return;
+        const ready = socket.poll();
+        if (socket.state == SocketState.closed)
+            abort();
+        else if (socket.state == SocketState.connected)
+            writeAvailable(ready.write);
     }
 
     override bool receive(out Packet packet)
@@ -107,7 +122,7 @@ private class TcpConnection : Connection
         auto ready = socket.poll();
         if (socket.state == SocketState.closed)
         {
-            close();
+            abort();
             return false;
         }
         if (socket.state == SocketState.connecting)
@@ -116,62 +131,20 @@ private class TcpConnection : Connection
         // A busy peer cannot take the whole caller's poll. Pending bytes stay in the socket or BIO.
         foreach (_; 0 .. 64)
         {
-            bool moved = flushWire(ready.write);
-            if (status == LinkState.closed)
-                return false;
+            bool moved;
             if (ready.read && !peerEnded)
-                moved = readWire(ready.read) || moved;
+                moved = readWire(ready.read);
+            if (status == LinkState.closed)
+                return false;
+            moved = writeAvailable(ready.write) || moved;
             if (status == LinkState.closed)
                 return false;
 
-            if (status == LinkState.connecting || updatingKey)
+            // OpenSSL may require a pending write to be retried before application reads.
+            if (status == LinkState.connecting || updatingKey || retryWrite)
             {
-                const result = tls.handshake();
-                if (result == TlsProgress.done)
-                {
-                    status = LinkState.open;
-                    updatingKey = false;
-                    lastKeyUpdate = clock.seconds;
-                    continue;
-                }
-                if (result == TlsProgress.closed || (peerEnded && result == TlsProgress.wantRead))
-                {
-                    close();
+                if (!moved)
                     return false;
-                }
-                // A TLS attempt can have created output even when it wants more input.
-                if (!flushWire(ready.write) && !moved)
-                    return false;
-                if (status == LinkState.closed)
-                    return false;
-                continue;
-            }
-
-            // Do not start a new TLS write while ciphertext from the previous one is backed up.
-            if (retryWrite || (!outgoing.empty && wireLength == 0))
-            {
-                if (writePlain())
-                    moved = true;
-                if (status == LinkState.closed)
-                    return false;
-                if (retryWrite)
-                {
-                    if (!flushWire(ready.write) && !moved)
-                        return false;
-                    if (status == LinkState.closed)
-                        return false;
-                    continue;
-                }
-            }
-
-            if (clock.seconds - lastKeyUpdate >= 3_600)
-            {
-                if (!tls.updateKey())
-                {
-                    close();
-                    return false;
-                }
-                updatingKey = true;
                 continue;
             }
 
@@ -181,7 +154,7 @@ private class TcpConnection : Connection
                 plainAt = 0;
                 if (result == TlsProgress.closed || (peerEnded && result == TlsProgress.wantRead))
                 {
-                    close();
+                    abort();
                     return false;
                 }
                 moved = moved || plainLength != 0;
@@ -194,7 +167,7 @@ private class TcpConnection : Connection
                 plainAt = plainLength - bytes.length;
                 if (parsed == FrameRead.invalid)
                 {
-                    close();
+                    abort();
                     return false;
                 }
                 if (parsed == FrameRead.complete)
@@ -204,9 +177,8 @@ private class TcpConnection : Connection
                 }
             }
 
-            if (!flushWire(ready.write) && !moved)
-                return false;
-            if (status == LinkState.closed)
+            // Reading can produce TLS control output, for example a key update reply.
+            if (!drainWire() && !moved)
                 return false;
         }
         return false;
@@ -227,48 +199,130 @@ private class TcpConnection : Connection
             return false;
         }
         if (!tls.feed(encrypted[0 .. count]))
-            close();
+            abort();
         return true;
     }
 
-    private bool flushWire(bool ready)
+    private bool writeAvailable(bool ready, bool shutdown = false)
     {
-        if (wireLength == 0)
+        bool moved;
+        while (status != LinkState.closed)
         {
-            wireLength = tls.drain(wireOut[]);
-            wireAt = 0;
+            // Keep the unsent ciphertext in place after a short socket write.
+            if (wireAt == 0)
+                moved = (shutdown ? drainWire() : stageWire()) || moved;
+            if (status == LinkState.closed || !ready || wireLength == 0)
+                break;
+
+            version (unittest)
+                ++socketWriteCalls;
+            const count = socket.write(wireOut[wireAt .. wireLength]);
+            if (count < 0)
+                abort();
+            if (count <= 0)
+                break;
+            moved = true;
+            wireAt += count;
+            if (wireAt == wireLength)
+                wireAt = wireLength = 0;
         }
-        if (!ready || wireLength == 0)
+        return moved;
+    }
+
+    private bool stageWire()
+    {
+        bool moved;
+        for (;;)
+        {
+            moved = drainWire() || moved;
+            if (wireOut.length - wireLength < tlsCiphertextLimit)
+                return moved;
+
+            if (status == LinkState.connecting || updatingKey)
+            {
+                const result = tls.handshake();
+                if (result == TlsProgress.done)
+                {
+                    status = LinkState.open;
+                    updatingKey = false;
+                    lastKeyUpdate = clock.seconds;
+                }
+                else
+                {
+                    if (result == TlsProgress.closed || (peerEnded && result == TlsProgress.wantRead))
+                        abort();
+                    return status != LinkState.closed && (drainWire() || moved);
+                }
+            }
+            else if (!retryWrite && !peerEnded && clock.seconds - lastKeyUpdate >= 3_600)
+            {
+                if (!tls.updateKey())
+                {
+                    abort();
+                    return false;
+                }
+                updatingKey = true;
+            }
+            else if (!outgoing.empty)
+            {
+                if (!writePlain())
+                    return status != LinkState.closed && (drainWire() || moved);
+            }
+            else
+                return moved;
+            moved = true;
+        }
+    }
+
+    private bool drainWire()
+    {
+        if (wireLength == wireOut.length)
             return false;
-        const count = socket.write(wireOut[wireAt .. wireLength]);
-        if (count < 0)
-            close();
-        if (count <= 0)
-            return false;
-        wireAt += count;
-        if (wireAt == wireLength)
-            wireAt = wireLength = 0;
-        return true;
+        const count = tls.drain(wireOut[wireLength .. $]);
+        wireLength += count;
+        return count != 0;
     }
 
     private bool writePlain()
     {
-        const bytes = outgoing.front;
-        const remaining = bytes.length - sentOffset;
-        const end = sentOffset + (remaining < plain.length ? remaining : plain.length);
+        // A TLS retry must use the same bytes and length, even if send has queued more frames.
+        if (batchLength == 0)
+        {
+            size_t offset = sentOffset;
+            foreach (bytes; outgoing[])
+            {
+                const tail = bytes[offset .. $];
+                const space = batch.length - batchLength;
+                const count = tail.length < space ? tail.length : space;
+                batch[batchLength .. batchLength + count] = tail[0 .. count];
+                batchLength += count;
+                if (batchLength == batch.length)
+                    break;
+                offset = 0;
+            }
+        }
+
         size_t written;
-        const result = tls.write(bytes[sentOffset .. end], written);
+        const result = tls.write(batch[0 .. batchLength], written);
         retryWrite = result == TlsProgress.wantWrite || result == TlsProgress.wantRead;
         if (result == TlsProgress.closed || (peerEnded && result == TlsProgress.wantRead))
-            close();
+            abort();
         if (result != TlsProgress.done)
             return false;
+        batchLength = 0;
 
-        sentOffset += written;
-        if (sentOffset == bytes.length)
+        while (written != 0)
         {
-            queued -= bytes.length;
-            countSent(counts, bytes.length);
+            const size = outgoing.front.length;
+            const remaining = size - sentOffset;
+            if (written < remaining)
+            {
+                sentOffset += written;
+                break;
+            }
+            written -= remaining;
+            queued -= size;
+            countSent(counts, size);
             outgoing.removeFront();
             sentOffset = 0;
         }
@@ -290,6 +344,17 @@ private class TcpConnection : Connection
     }
 
     override void close()
+    {
+        flush();
+        if (status == LinkState.open && outgoing.empty && !updatingKey && wireLength == 0)
+        {
+            tls.notifyClose();
+            writeAvailable(socket.poll().write, true);
+        }
+        abort();
+    }
+
+    override void abort()
     {
         if (status == LinkState.closed)
             return;
@@ -314,6 +379,11 @@ private final class TcpServer : TcpConnection, ServerConnection
 
 version (unittest)
 {
+    package size_t socketWrites(Connection connection)
+    {
+        return (cast(TcpConnection) connection).socketWriteCalls;
+    }
+
     package void queuePartialFrame(Connection connection, immutable(ubyte)[] bytes)
     {
         auto tcp = cast(TcpConnection) connection;
