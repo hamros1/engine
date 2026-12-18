@@ -2,9 +2,9 @@
 module engine.game.space;
 
 import engine.core.math : dot, length, normalized, Vec3;
-import engine.core.time : ticksPerSecond;
 import engine.game.auras : hasAura, strongest;
 import engine.game.defs;
+import engine.game.movement : MoveLimits, stepBody;
 import engine.game.unit;
 import engine.game.world : World;
 import std.algorithm : max, min;
@@ -44,7 +44,14 @@ bool inRange(const World world, const ref Unit caster, const ref Unit target, co
     return distance(caster, target) <= spell.range + 2 * world.rules.combat.combatReach;
 }
 
-/// Only stealth hides for now: there are no walls yet.
+/// Is nothing solid between them? Asked from head to head, so the answer is the same both ways.
+bool isClear(const World world, const ref Unit a, const ref Unit b) @safe
+{
+    const up = Vec3(0, 0, world.rules.movement.bodyHeight);
+    return world.map.isClear(a.body_.position + up, b.body_.position + up);
+}
+
+/// Only stealth hides. A wall stops spells, see isClear, but as in WoW a unit behind it can be a target.
 bool canSee(const World world, const ref Unit viewer, const ref Unit other) @safe
 {
     const stealth = strongest(world, other, AuraKind.stealth);
@@ -60,17 +67,27 @@ bool canSee(const World world, const ref Unit viewer, const ref Unit other) @saf
     return gap <= min(reach, rules.stealthRangeMax);
 }
 
-/// In yards per second. Of several changes only the strongest increase and the strongest decrease count.
-double moveSpeed(const World world, const ref Unit unit) @safe
+bool isMoving(const World world, const ref Unit unit) @safe
 {
-    if (hasAura(world, unit, AuraKind.stun) || hasAura(world, unit, AuraKind.root))
-        return 0;
-    const up = strongest(world, unit, AuraKind.speedUp), down = strongest(world, unit, AuraKind.speedDown);
-    return world.rules.combat.runSpeed * (1 + up / 100) * (1 - down / 100);
+    const wants = unit.body_.direction != Vec3.init && !limitsOf(world, unit).held;
+    return wants || unit.body_.medium == Medium.air;
 }
 
+/// Of several changes of speed only the strongest increase and the strongest decrease count.
+MoveLimits limitsOf(const World world, const ref Unit unit) @safe
+{
+    const up = strongest(world, unit, AuraKind.speedUp), down = strongest(world, unit, AuraKind.speedDown);
+    const slow = 1 - min(down, 100) / 100;
+    MoveLimits limits = {
+        held: hasAura(world, unit, AuraKind.stun) || hasAura(world, unit, AuraKind.root),
+        forward: (1 + up / 100) * slow,
+        backward: slow,
+    };
+    return limits;
+}
+
+/// The dead fall too.
 void move(World world, ref Unit unit) @safe
 {
-    if (unit.alive && unit.isMoving)
-        unit.body_.position += unit.body_.direction * cast(float)(moveSpeed(world, unit) / ticksPerSecond);
+    stepBody(world.map, world.rules.movement, unit.body_, limitsOf(world, unit));
 }

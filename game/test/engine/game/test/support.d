@@ -6,8 +6,10 @@ import engine.core.math : Vec3;
 import engine.core.table : Table;
 import engine.core.tabletext : loadTables;
 import engine.core.time : fromMs;
+import engine.game.collision : CollisionMap;
 import engine.game.defs;
 import engine.game.events;
+import engine.game.mapdata;
 import engine.game.rules : Rules;
 import engine.game.step;
 import engine.game.unit;
@@ -25,13 +27,31 @@ enum elimination = ModeId(1);
 
 Tables baseline() @safe
 {
+    return load!Tables;
+}
+
+MapTables smallArena() @safe
+{
+    return load!MapTables;
+}
+
+private T load(T)() @safe
+{
     string[string] files;
-    static foreach (i; 0 .. Tables.tupleof.length)
+    static foreach (i; 0 .. T.tupleof.length)
     {{
-        enum name = getUDAs!(typeof(Tables.tupleof[i][0]), Table)[0].name;
+        enum name = getUDAs!(typeof(T.tupleof[i][0]), Table)[0].name;
         files[name] = import(name ~ ".txt");
     }}
-    return loadTables!Tables(files);
+    return loadTables!T(files);
+}
+
+/// Level ground and nothing on it.
+CollisionMap flatGround() @safe
+{
+    MapTables map;
+    map.solids = [MapSolidDef(1, SolidKind.box, Vec3(0, 0, -1), Vec3(400, 400, 1))];
+    return buildCollision(map);
 }
 
 /// The id of a row of spells.txt, so that tests can say which spell they mean.
@@ -63,7 +83,7 @@ Tables withoutLuck() @safe
 /// Two units facing each other.
 World duel(Tables tables, ClassId a, ClassId b, float yards, ulong seed = 1) @safe
 {
-    auto world = new World(new Rules(tables), elimination, seed);
+    auto world = new World(new Rules(tables), flatGround(), elimination, seed);
     world.spawn(a, 80, 0, Body(Vec3(0, 0, 0), 0));
     world.spawn(b, 80, 1, Body(Vec3(yards, 0, 0), PI));
     return world;

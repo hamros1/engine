@@ -18,6 +18,7 @@ final class Rules
 {
     Tables tables;
     CombatRulesDef combat;
+    MovementDef movement;
     PowerDef[Power.max + 1] powers;
     private size_t[SpellId] spellAt;
     private SpellEffectDef[][SpellId] effectsBySpell;
@@ -35,6 +36,9 @@ final class Rules
         if (tables.combatRules.length != 1)
             throw new RulesException("combat_rules must have exactly one row");
         combat = tables.combatRules[0];
+        if (tables.movement.length != 1)
+            throw new RulesException("movement must have exactly one row");
+        movement = tables.movement[0];
         foreach (power; tables.powers)
             powers[power.power] = power;
         check();

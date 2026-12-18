@@ -3,10 +3,10 @@ module engine.game.step;
 
 import engine.core.math : lengthSquared, normalized, Vec3;
 import engine.core.time : Ticks;
-import engine.game.auras : removeAuras, updateAuras;
+import engine.game.auras : hasAura, removeAuras, updateAuras;
 import engine.game.cast_ : requestCast, stopCast, updateCast;
 import engine.game.combat : updateCombat;
-import engine.game.defs : SpellId;
+import engine.game.defs : AuraKind, SpellId;
 import engine.game.events;
 import engine.game.launch : updateProjectiles;
 import engine.game.match : updateMatch;
@@ -18,7 +18,7 @@ import engine.game.world : World;
 import std.math : isFinite;
 import std.sumtype : match, SumType;
 
-struct Move { Vec3 direction; float facing = 0; }
+struct Move { Vec3 direction; float facing = 0; bool jump; }
 struct UseSpell { SpellId spell; UnitId target; }
 struct StopCasting {}
 struct StartAttack { UnitId target; }
@@ -70,7 +70,9 @@ private void obey(World world, ref Unit unit, const ref Command command) @safe
                 return;
             const squared = lengthSquared(d);
             unit.body_.direction = isFinite(squared) && squared > 1e-6f ? normalized(d) : Vec3.init;
-            unit.body_.facing = move.facing;
+            if (!hasAura(world, unit, AuraKind.stun))
+                unit.body_.facing = move.facing;
+            unit.body_.jump |= move.jump;
         },
         (const UseSpell use) => requestCast(world, unit, use.spell, use.target),
         (const StopCasting _) {

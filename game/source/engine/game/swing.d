@@ -48,7 +48,8 @@ private bool canSwing(const World world, const ref Unit unit) @safe
         return false;
     const victim = world.unit(unit.attacking);
     return mayAttack(unit, victim) && inMeleeReach(world, unit, victim)
-        && faces(unit, victim, world.rules.combat.swingArc) && canSee(world, unit, victim);
+        && faces(unit, victim, world.rules.combat.swingArc) && canSee(world, unit, victim)
+        && isClear(world, unit, victim);
 }
 
 private void swing(World world, ref Unit attacker, Hand hand) @safe

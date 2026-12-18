@@ -1,0 +1,319 @@
+/// The solid world: triangles and water. Asks and answers only; what moves is in movement.d.
+module engine.game.collision;
+
+import engine.core.math : cross, dot, length, lengthSquared, normalized, Vec3;
+import std.algorithm : clamp, max, min;
+import std.math : abs, floor, sqrt;
+
+struct Triangle
+{
+    Vec3 a, b, c;
+    bool blocksSight = true;
+}
+
+/// A box of still water.
+struct Water
+{
+    Vec3 low, high;
+}
+
+/// An upright capsule: a line from one ball's centre to another's, and the radius of both.
+struct Capsule
+{
+    Vec3 feet;
+    float radius = 0, height = 0;
+
+pure nothrow @nogc @safe:
+
+    Vec3 bottom() const
+    {
+        return feet + Vec3(0, 0, radius);
+    }
+
+    Vec3 top() const
+    {
+        return feet + Vec3(0, 0, height - radius);
+    }
+}
+
+/// Normal points from the world to the body.
+struct Contact
+{
+    Vec3 normal;
+    float depth = 0;
+}
+
+struct Ground
+{
+    bool found;
+    Vec3 normal;
+    float drop = 0;
+}
+
+/// One map. Never changes, so every match on it and the client can share it.
+final class CollisionMap
+{
+    private enum float cellSize = 4;
+    private Triangle[] triangles;
+    private Water[] waters;
+    private uint[][] cells;         /// triangles by where they are, seen from above
+    private int firstX, firstY, countX, countY;
+
+@safe:
+
+    this(Triangle[] triangles, Water[] waters)
+    {
+        this.triangles = triangles;
+        this.waters = waters;
+        int lastX = int.min, lastY = int.min;
+        firstX = firstY = int.max;
+        foreach (ref t; triangles)
+        {
+            const range = cellsOf(lowOf(t), highOf(t));
+            firstX = min(firstX, range.x0);
+            firstY = min(firstY, range.y0);
+            lastX = max(lastX, range.x1);
+            lastY = max(lastY, range.y1);
+        }
+        if (triangles.length == 0)
+            return;
+        countX = lastX - firstX + 1;
+        countY = lastY - firstY + 1;
+        cells.length = countX * countY;
+        foreach (i, ref t; triangles)
+        {
+            const range = cellsOf(lowOf(t), highOf(t));
+            foreach (y; range.y0 .. range.y1 + 1)
+                foreach (x; range.x0 .. range.x1 + 1)
+                    cells[(y - firstY) * countX + x - firstX] ~= cast(uint) i;
+        }
+    }
+
+pure nothrow @nogc:
+
+    /// Where the body is deepest in something solid. Depth 0: nowhere.
+    Contact deepest(const Capsule body_) const
+    {
+        Contact found;
+        const r = Vec3(body_.radius, body_.radius, 0);
+        foreach (ref t; Near(this, body_.feet - r, body_.feet + r + Vec3(0, 0, body_.height)))
+        {
+            const away = fromTriangle(body_.bottom, body_.top, t);
+            const gap = length(away);
+            if (gap < 1e-6f || body_.radius - gap <= found.depth)
+                continue;
+            found = Contact(away * (1 / gap), body_.radius - gap);
+        }
+        return found;
+    }
+
+    /// What a ball comes to rest on when it goes straight down. Of equal answers the flattest.
+    Ground below(Vec3 centre, float radius, float distance) const
+    {
+        Ground best;
+        best.drop = distance;
+        const r = Vec3(radius, radius, radius);
+        foreach (ref t; Near(this, centre - r - Vec3(0, 0, distance), centre + r))
+            restOnTriangle(centre, radius, t, best);
+        return best;
+    }
+
+    /// Can one point be seen from the other?
+    bool isClear(Vec3 from, Vec3 to) const
+    {
+        const low = Vec3(min(from.x, to.x), min(from.y, to.y), min(from.z, to.z));
+        const high = Vec3(max(from.x, to.x), max(from.y, to.y), max(from.z, to.z));
+        foreach (ref t; Near(this, low, high))
+            if (t.blocksSight && crosses(from, to, t))
+                return false;
+        return true;
+    }
+
+    /// How far the surface is above this point. Negative or 0: not in water.
+    float waterAbove(Vec3 point) const
+    {
+        float depth = 0;
+        foreach (ref water; waters)
+            if (point.x >= water.low.x && point.x <= water.high.x && point.y >= water.low.y
+                && point.y <= water.high.y && point.z >= water.low.z)
+                depth = max(depth, water.high.z - point.z);
+        return depth;
+    }
+}
+
+private struct CellRange
+{
+    int x0, y0, x1, y1;
+}
+
+private CellRange cellsOf(Vec3 low, Vec3 high) pure nothrow @nogc @safe
+{
+    static int cell(float v) => cast(int) floor(clamp(v, -1e6f, 1e6f) / CollisionMap.cellSize);
+    return CellRange(cell(low.x), cell(low.y), cell(high.x), cell(high.y));
+}
+
+private Vec3 lowOf(const ref Triangle t) pure nothrow @nogc @safe
+{
+    return Vec3(min(t.a.x, t.b.x, t.c.x), min(t.a.y, t.b.y, t.c.y), min(t.a.z, t.b.z, t.c.z));
+}
+
+private Vec3 highOf(const ref Triangle t) pure nothrow @nogc @safe
+{
+    return Vec3(max(t.a.x, t.b.x, t.c.x), max(t.a.y, t.b.y, t.c.y), max(t.a.z, t.b.z, t.c.z));
+}
+
+/// Each triangle whose box touches this box, once.
+private struct Near
+{
+    const CollisionMap map;
+    Vec3 low, high;
+
+    int opApply(scope int delegate(ref const Triangle) pure nothrow @nogc @safe visit) const pure nothrow @nogc @safe
+    {
+        const range = cellsOf(low, high);
+        const x0 = max(range.x0, map.firstX), y0 = max(range.y0, map.firstY);
+        const x1 = min(range.x1, map.firstX + map.countX - 1), y1 = min(range.y1, map.firstY + map.countY - 1);
+        foreach (y; y0 .. y1 + 1)
+            foreach (x; x0 .. x1 + 1)
+                foreach (i; map.cells[(y - map.firstY) * map.countX + x - map.firstX])
+                {
+                    const t = &map.triangles[i];
+                    const tLow = lowOf(*t), tHigh = highOf(*t);
+                    if (tLow.x > high.x || tHigh.x < low.x || tLow.y > high.y || tHigh.y < low.y
+                        || tLow.z > high.z || tHigh.z < low.z)
+                        continue;
+                    const own = cellsOf(tLow, tHigh);       // it is in several cells: take it in the first
+                    if (x != max(own.x0, x0) || y != max(own.y0, y0))
+                        continue;
+                    if (const stop = visit(*t))
+                        return stop;
+                }
+        return 0;
+    }
+}
+
+pure nothrow @nogc @safe:
+
+/// The shortest way from the triangle to the line from p to q. The line must not go through the triangle:
+/// movement.d takes steps shorter than the radius, so a body never gets that deep.
+private Vec3 fromTriangle(Vec3 p, Vec3 q, const ref Triangle t)
+{
+    Vec3 best = p - closestOnTriangle(p, t);
+    void consider(Vec3 other)
+    {
+        if (lengthSquared(other) < lengthSquared(best))
+            best = other;
+    }
+
+    consider(q - closestOnTriangle(q, t));
+    consider(betweenLines(p, q, t.a, t.b));
+    consider(betweenLines(p, q, t.b, t.c));
+    consider(betweenLines(p, q, t.c, t.a));
+    return best;
+}
+
+private Vec3 closestOnTriangle(Vec3 p, const ref Triangle t)
+{
+    const n = cross(t.b - t.a, t.c - t.a);
+    if (isOver(p, t, n))
+        return p - n * (dot(p - t.a, n) / lengthSquared(n));
+    Vec3 best = closestOnLine(p, t.a, t.b);
+    const Vec3[2] others = [closestOnLine(p, t.b, t.c), closestOnLine(p, t.c, t.a)];
+    foreach (other; others)
+        if (lengthSquared(p - other) < lengthSquared(p - best))
+            best = other;
+    return best;
+}
+
+/// Is the point inside the triangle when seen along its normal n?
+private bool isOver(Vec3 p, const ref Triangle t, Vec3 n)
+{
+    return dot(cross(t.b - t.a, p - t.a), n) >= 0 && dot(cross(t.c - t.b, p - t.b), n) >= 0
+        && dot(cross(t.a - t.c, p - t.c), n) >= 0;
+}
+
+private Vec3 closestOnLine(Vec3 p, Vec3 a, Vec3 b)
+{
+    const along = b - a;
+    return a + along * clamp(dot(p - a, along) / lengthSquared(along), 0, 1);
+}
+
+/// The shortest way from the line a to b, to the line p to q.
+private Vec3 betweenLines(Vec3 p, Vec3 q, Vec3 a, Vec3 b)
+{
+    const d = q - p, e = b - a, r = p - a;
+    const dd = lengthSquared(d), ee = lengthSquared(e), de = dot(d, e), dr = dot(d, r), er = dot(e, r);
+    const slant = dd * ee - de * de;
+    float s = slant > 1e-6f * dd * ee ? clamp((de * er - dr * ee) / slant, 0, 1) : 0;
+    const t = clamp((de * s + er) / ee, 0, 1);
+    s = clamp((de * t - dr) / dd, 0, 1);
+    return p + d * s - (a + e * t);
+}
+
+private bool crosses(Vec3 from, Vec3 to, const ref Triangle t)
+{
+    const n = cross(t.b - t.a, t.c - t.a);
+    const start = dot(from - t.a, n), end = dot(to - t.a, n);
+    if ((start > 0) == (end > 0))
+        return false;
+    return isOver(from + (to - from) * (start / (start - end)), t, n);
+}
+
+private void restOnTriangle(Vec3 centre, float radius, const ref Triangle t, ref Ground best)
+{
+    Vec3 n = normalized(cross(t.b - t.a, t.c - t.a));
+    if (n.z < 0)
+        n = n * -1;
+    if (n.z > 1e-4f)
+    {
+        const drop = (dot(n, centre - t.a) - radius) / n.z;
+        const touch = centre - Vec3(0, 0, drop) - n * radius;
+        if (isOver(touch, t, cross(t.b - t.a, t.c - t.a)))
+        {
+            keepHigher(best, drop, n);
+            return;
+        }
+    }
+    restOnEdge(centre, radius, t.a, t.b, best);
+    restOnEdge(centre, radius, t.b, t.c, best);
+    restOnEdge(centre, radius, t.c, t.a, best);
+    restOnCorner(centre, radius, t.a, best);
+    restOnCorner(centre, radius, t.b, best);
+    restOnCorner(centre, radius, t.c, best);
+}
+
+private void restOnEdge(Vec3 centre, float radius, Vec3 a, Vec3 b, ref Ground best)
+{
+    const edge = b - a, along = normalized(edge);
+    const from = centre - a;
+    const across = from - along * dot(from, along);
+    const down = Vec3(0, 0, 1) - along * along.z;
+    const dd = lengthSquared(down), half = dot(across, down);
+    const inside = half * half - dd * (lengthSquared(across) - radius * radius);
+    if (dd < 1e-6f || inside < 0)
+        return;
+    const drop = (half - sqrt(inside)) / dd;
+    const place = dot(from - Vec3(0, 0, drop), along);
+    if (place >= 0 && place <= length(edge))
+        keepHigher(best, drop, (across - down * drop) * (1 / radius));
+}
+
+private void restOnCorner(Vec3 centre, float radius, Vec3 corner, ref Ground best)
+{
+    const x = centre.x - corner.x, y = centre.y - corner.y;
+    const inside = radius * radius - x * x - y * y;
+    if (inside < 0)
+        return;
+    const up = sqrt(inside);
+    keepHigher(best, centre.z - corner.z - up, Vec3(x, y, up) * (1 / radius));
+}
+
+private void keepHigher(ref Ground best, float drop, Vec3 normal)
+{
+    enum float same = 1e-3f;
+    if (drop < -same)
+        return;         // above where the ball starts
+    if (drop < best.drop - same || best.found && abs(drop - best.drop) <= same && normal.z > best.normal.z
+        || !best.found && drop <= best.drop)
+        best = Ground(true, normal, max(drop, 0));
+}

@@ -1,0 +1,5 @@
+# The pool is 4 yards deep in the middle, and its surface is just below the ground.
+
+[pool]
+low = -8, -26, -4
+high = 8, -14, -0.3

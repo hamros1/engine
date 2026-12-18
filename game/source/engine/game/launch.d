@@ -12,7 +12,7 @@ import engine.game.hit : isImmune, rollSpell;
 import engine.game.modifiers : damageDoneFactor, modified;
 import engine.game.powers : costOf, gain, spend;
 import engine.game.procs : runProcs;
-import engine.game.space : distance, mayAttack;
+import engine.game.space : distance, isClear, mayAttack;
 import engine.game.unit;
 import engine.game.world : Impact, Projectile, World;
 import std.algorithm : filter, max;
@@ -96,12 +96,13 @@ private bool touches(const World world, const ref Unit caster, const ref SpellDe
     const ref Unit unit) @safe
 {
     foreach (ref effect; world.rules.effectsOf(spell.id))
-        if (reaches(effect, caster, target, unit))
+        if (reaches(world, effect, caster, target, unit))
             return true;
     return false;
 }
 
-private bool reaches(const ref SpellEffectDef effect, const ref Unit caster, UnitId target, const ref Unit unit) @safe
+private bool reaches(const World world, const ref SpellEffectDef effect, const ref Unit caster, UnitId target,
+    const ref Unit unit) @safe
 {
     final switch (effect.targets.shape)
     {
@@ -110,7 +111,8 @@ private bool reaches(const ref SpellEffectDef effect, const ref Unit caster, Uni
         case Shape.target:
             return unit.id == target && mayAttack(caster, unit);
         case Shape.circle:
-            return mayAttack(caster, unit) && distance(caster, unit) <= effect.targets.radius;
+            return mayAttack(caster, unit) && distance(caster, unit) <= effect.targets.radius
+                && isClear(world, caster, unit);
     }
 }
 

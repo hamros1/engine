@@ -2,6 +2,7 @@
 module app;
 
 import checkdeps.check : check, SourceFile;
+import checkdeps.names : checkNames, rowNames;
 import checkdeps.rules : readRules;
 import std.algorithm : endsWith, sort, startsWith;
 import std.file : dirEntries, readText, SpanMode;
@@ -14,10 +15,10 @@ int main(string[] args)
     try
     {
         const rules = readRules(readText(buildPath(root, "ARCHITECTURE.md")));
-        SourceFile[] files;
-        collect(root, "", files);
+        SourceFile[] files, tables;
+        collect(root, "", files, tables);
         files.sort!((a, b) => a.path < b.path);
-        const problems = check(rules, files);
+        const problems = check(rules, files) ~ checkNames(rowNames(tables), files);
         foreach (problem; problems)
             writeln(problem);
         if (problems.length > 0)
@@ -32,8 +33,8 @@ int main(string[] args)
     }
 }
 
-/// D files and package files. Hidden directories hold build output, and tools are not part of the engine.
-private void collect(string directory, string prefix, ref SourceFile[] files)
+/// D files and package files, and the tables of spells and classes. Hidden directories hold build output, and tools are not part of the engine.
+private void collect(string directory, string prefix, ref SourceFile[] files, ref SourceFile[] tables)
 {
     foreach (entry; dirEntries(directory, SpanMode.shallow))
     {
@@ -41,9 +42,11 @@ private void collect(string directory, string prefix, ref SourceFile[] files)
         if (entry.isDir)
         {
             if (!baseName(path).startsWith(".") && path != "tools" && path != "build")
-                collect(entry.name, path ~ "/", files);
+                collect(entry.name, path ~ "/", files, tables);
         }
         else if (path.endsWith(".d") || path.endsWith(".di") || baseName(path) == "dub.json")
             files ~= SourceFile(path, readText(entry.name));
+        else if (baseName(path) == "spells.txt" || baseName(path) == "classes.txt")
+            tables ~= SourceFile(path, readText(entry.name));
     }
 }

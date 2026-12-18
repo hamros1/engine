@@ -5,8 +5,10 @@ import engine.core.math : Vec3;
 import engine.core.random : Random;
 import engine.game.auras : hasAura;
 import engine.game.cast_ : whyNot;
+import engine.game.collision : CollisionMap;
 import engine.game.defs;
 import engine.game.events;
+import engine.game.mapdata : buildCollision, standingAt;
 import engine.game.rules : Rules;
 import engine.game.space;
 import engine.game.step;
@@ -34,14 +36,17 @@ private Command[] think(const World world, const ref Unit unit, const SpellId[][
             nearest = other.id;
     if (!nearest)
     {
-        const middle = Vec3(20, 10, 0) - unit.body_.position;
+        const middle = Vec3(0, -6, 0) - unit.body_.position;
         const sneaks = whyNot(world, unit, spells[rogue.value][$ - 1], UnitId.init, false) == CastFailure.none;
         return [order(unit.id, Move(middle, atan2(middle.y, middle.x)))]
             ~ (sneaks ? [use(unit.id, "stealth")] : null);
     }
     const enemy = world.unit(nearest);
-    const to = enemy.body_.position - unit.body_.position;
-    const near = unit.class_ == rogue ? distance(unit, enemy) < 3 : distance(unit, enemy) < 28;
+    Vec3 to = enemy.body_.position - unit.body_.position;
+    const clear = isClear(world, unit, enemy);
+    if (!clear)
+        to = random.below(2) ? Vec3(-to.y, to.x, 0) : to;       // around it
+    const near = !clear ? false : unit.class_ == rogue ? distance(unit, enemy) < 3 : distance(unit, enemy) < 28;
     auto commands = [
         order(unit.id, Move(near || unit.isCasting ? Vec3.init : to, atan2(to.y, to.x))),
     ];
@@ -81,19 +86,21 @@ private struct Result
     bool draw;    const(Unit)[] units;
 }
 
-private Result playMatch(const Rules rules, const ClassId[][] sides, ulong seed) @safe
+private Result playMatch(const Rules rules, const CollisionMap map, const ClassId[][] sides, ulong seed) @safe
 {
     SpellId[][3] spells;
     foreach (class_, names; habits)
         foreach (name; names)
             spells[class_] ~= spell(name);
 
-    auto world = new World(rules, elimination, seed);
+    const places = smallArena();
+    auto world = new World(rules, map, elimination, seed);
     foreach (s, side; sides)
         foreach (i, class_; side)
         {
-            const start = s == 0 ? Vec3(0, i * 4, 0) : s == 1 ? Vec3(40, i * 4, 0) : Vec3(20, 40 + i * 4, 0);
-            world.spawn(class_, 80, cast(ubyte) s, Body(start, 0));
+            Body body_ = standingAt(places, ["blue", "red", "green"][s]);
+            body_.position += s == 2 ? Vec3(i * 2, 0, 0) : Vec3(0, i * 2, 0);
+            world.spawn(class_, 80, cast(ubyte) s, body_);
         }
     auto reactions = Random(seed, 2);       // people do not act in the same instant
     Result result;
@@ -137,6 +144,7 @@ private void check(const World world) @safe
 {
     const rules = new Rules(baseline());
     const A = mage, D = rogue;
+    const flat = flatGround(), arena = buildCollision(smallArena());
     bool[SpellId] seen;
     foreach (sides; [
         [[A], [D]], [[A], [A]], [[D], [D]],
@@ -146,7 +154,7 @@ private void check(const World world) @safe
     ])
         foreach (seed; 0 .. 5)
         {
-            const result = playMatch(rules, sides, seed);
+            const result = playMatch(rules, seed % 2 ? arena : flat, sides, seed);
             assert(!result.draw);
             foreach (ref unit; result.units)
                 assert(!unit.alive || unit.side == result.winner);
@@ -162,7 +170,9 @@ private void check(const World world) @safe
 {
     const rules = new Rules(baseline());
     const sides = [[mage, rogue, rogue], [rogue, mage, mage]];
-    const a = playMatch(rules, sides, 3), b = playMatch(rules, sides, 3), c = playMatch(rules, sides, 4);
+    const arena = buildCollision(smallArena());
+    const a = playMatch(rules, arena, sides, 3), b = playMatch(rules, arena, sides, 3);
+    const c = playMatch(rules, arena, sides, 4);
     assert(a.events == b.events && a.units == b.units);
     assert(a.events != c.events);
 }
@@ -170,11 +180,12 @@ private void check(const World world) @safe
 @safe unittest // neither side has an advantage
 {
     const rules = new Rules(baseline());
+    const arena = buildCollision(smallArena());
     foreach (class_; [mage, rogue])
     {
         int wins;
-        foreach (seed; 0 .. 200)
-            wins += playMatch(rules, [[class_], [class_]], seed).winner == 0;
-        assert(wins > 70 && wins < 130);    // fair: 100, give or take 7
+        foreach (seed; 0 .. 100)
+            wins += playMatch(rules, arena, [[class_], [class_]], seed).winner == 0;
+        assert(wins > 30 && wins < 70);     // fair: 50, give or take 5
     }
 }

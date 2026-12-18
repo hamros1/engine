@@ -4,7 +4,6 @@
 
 [rules]
 id = 1
-runSpeed = 7
 combatReach = 1.5
 meleeReachExtra = 1.333333
 meleeReachMin = 5

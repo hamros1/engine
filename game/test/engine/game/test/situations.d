@@ -5,7 +5,8 @@ import engine.core.math : Vec3;
 import engine.game.auras;
 import engine.game.defs;
 import engine.game.events;
-import engine.game.space : canSee, moveSpeed;
+import engine.game.movement : MoveLimits;
+import engine.game.space : canSee, limitsOf;
 import engine.game.step;
 import engine.game.test.support;
 import engine.game.unit;
@@ -58,13 +59,13 @@ import std.math : PI;
 {
     auto world = duel(withoutLuck(), rogue, mage, 8);
     play(world, 50, use(second, "frost_nova"));
-    assert(moveSpeed(world, world.unit(first)) == 0 && world.unit(first).inCombat);
+    assert(limitsOf(world, world.unit(first)).held && world.unit(first).inCombat);
     play(world, 1500, order(first, StartAttack(second)));
     play(world, 500, use(second, "frostbolt", first));
     assert(world.unit(second).isCasting);
     play(world, 50, use(first, "vanish"));
     assert(!world.unit(second).isCasting && !world.unit(first).inCombat && !world.unit(second).inCombat);
-    assert(moveSpeed(world, world.unit(first)) == 7);
+    assert(limitsOf(world, world.unit(first)) == MoveLimits.init);
     assert(!world.unit(first).attacking);
     assert(hasAura(world, world.unit(first), AuraKind.stealth));
 }

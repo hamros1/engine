@@ -8,12 +8,17 @@ import engine.game.defs;
 
 alias UnitId = Id!"unit";
 
+enum Medium : ubyte { ground, air, water }
+
 /// Positions are in yards, z points up, and a facing of 0 looks along x and grows counter-clockwise.
 struct Body
 {
-    Vec3 position;
+    Vec3 position;      /// of the feet
     float facing = 0;
     Vec3 direction;     /// where it wants to go: length 1, or 0 to stand
+    bool jump;          /// wants to, in the next step
+    Vec3 velocity;      /// yards per second
+    Medium medium;
 }
 
 /// Power is counted in parts this small, so that regeneration at 60 steps a second loses nothing.
@@ -127,10 +132,5 @@ pure nothrow @nogc @safe:
     bool inCombat() const
     {
         return combat.length > 0;
-    }
-
-    bool isMoving() const
-    {
-        return body_.direction != Vec3.init;
     }
 }

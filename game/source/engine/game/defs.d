@@ -237,7 +237,6 @@ struct TargetRule
 @Table("combat_rules") struct CombatRulesDef
 {
     @Key uint id;
-    float runSpeed = 0;                 /// yards per second
     float combatReach = 0;              /// of one unit
     float meleeReachExtra = 0, meleeReachMin = 0;
     float swingArc = 0, castArc = 0;    /// in degrees, the attacker facing the victim
@@ -262,6 +261,19 @@ struct TargetRule
     float stealthDetection = 0, stealthYardsPerPoint = 0, stealthRangeMax = 0;
 }
 
+/// One row. Yards and seconds.
+@Table("movement") struct MovementDef
+{
+    @Key uint id;
+    float runSpeed = 0, backSpeed = 0, swimSpeed = 0, swimBackSpeed = 0;
+    float gravity = 0, fallSpeedMax = 0;
+    float jumpSpeed = 0, waterJumpSpeed = 0;
+    float bodyRadius = 0, bodyHeight = 0;
+    float stepHeight = 0;       /// the highest edge to walk up or down without a jump
+    float slopeCosine = 0;      /// ground is steep when its normal points up by less than this
+    float swimDepth = 0;        /// water this far above the feet carries
+}
+
 @Table("match_modes") struct MatchModeDef
 {
     @Key ModeId id;
@@ -284,5 +296,6 @@ struct Tables
     SpellProcDef[] procs;
     ClassSpellDef[] classSpells;
     CombatRulesDef[] combatRules;
+    MovementDef[] movement;
     MatchModeDef[] matchModes;
 }

@@ -1,0 +1,17 @@
+# WoW 3.3.5a, from the client's own constants. slopeCosine is 50 degrees. swimDepth is ours.
+
+[movement]
+id = 1
+runSpeed = 7
+backSpeed = 4.5
+swimSpeed = 4.722
+swimBackSpeed = 2.5
+gravity = 19.2911
+fallSpeedMax = 60.148
+jumpSpeed = 7.9555
+waterJumpSpeed = 9.0967
+bodyRadius = 0.333333
+bodyHeight = 2.0278
+stepHeight = 1
+slopeCosine = 0.6428
+swimDepth = 1.5

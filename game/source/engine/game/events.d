@@ -16,7 +16,7 @@ bool landed(Outcome outcome) pure nothrow @nogc @safe
 enum CastFailure : ubyte
 {
     none, unknownSpell, dead, stunned, casting, globalCooldown, cooldown, lockedOut, inCombat, needsStealth,
-    noTarget, badTarget, targetDead, cannotSee, outOfRange, notFacing, moving, notEnoughPower, needsComboPoints,
+    noTarget, badTarget, targetDead, cannotSee, outOfRange, notFacing, notInSight, moving, notEnoughPower, needsComboPoints,
 }
 
 struct CastStarted { UnitId caster; SpellId spell; UnitId target; uint castMs; }

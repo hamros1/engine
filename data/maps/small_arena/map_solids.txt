@@ -1,0 +1,110 @@
+# A small arena, 80 yards square, the same from the left and from the right. The ground is at height 0.
+# It has one of each thing that movement and sight must cope with.
+
+[ground_west]
+kind = box
+centre = -24, 0, -10
+size = 32, 80, 10
+
+[ground_east]
+kind = box
+centre = 24, 0, -10
+size = 32, 80, 10
+
+[ground_north]
+kind = box
+centre = 0, 13, -10
+size = 16, 54, 10
+
+[ground_south]
+kind = box
+centre = 0, -33, -10
+size = 16, 14, 10
+
+[pool_floor]
+kind = box
+centre = 0, -20, -10
+size = 16, 12, 6
+
+[pool_bank_east]
+kind = ramp
+centre = 4, -20, -4
+size = 8, 12, 4
+
+[pool_bank_west]
+kind = ramp
+centre = -4, -20, -4
+size = 8, 12, 4
+turn = 180
+
+[pillar]
+kind = column
+centre = 0, 0, 0
+size = 3, 3, 8
+
+[wall_west]
+kind = box
+centre = -14, 10, 0
+size = 1, 12, 4
+
+[wall_east]
+kind = box
+centre = 14, 10, 0
+size = 1, 12, 4
+
+[ledge_west]
+kind = box
+centre = -28, -20, 0
+size = 10, 10, 3
+
+[ledge_ramp_west]
+kind = ramp
+centre = -19, -20, 0
+size = 8, 4, 3
+turn = 180
+
+[ledge_east]
+kind = box
+centre = 28, -20, 0
+size = 10, 10, 3
+
+[ledge_ramp_east]
+kind = ramp
+centre = 19, -20, 0
+size = 8, 4, 3
+
+[low_step]
+kind = box
+centre = 0, 20, 0
+size = 10, 10, 0.8
+
+[steep_bank_west]
+kind = ramp
+centre = -30, 30, 0
+size = 3, 8, 5.2
+turn = 180
+
+[steep_bank_east]
+kind = ramp
+centre = 30, 30, 0
+size = 3, 8, 5.2
+
+[edge_west]
+kind = box
+centre = -40.5, 0, 0
+size = 1, 82, 6
+
+[edge_east]
+kind = box
+centre = 40.5, 0, 0
+size = 1, 82, 6
+
+[edge_south]
+kind = box
+centre = 0, -40.5, 0
+size = 80, 1, 6
+
+[edge_north]
+kind = box
+centre = 0, 40.5, 0
+size = 80, 1, 6

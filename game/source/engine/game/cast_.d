@@ -35,7 +35,7 @@ void updateCast(World world, ref Unit caster) @safe
     if (caster.isCasting)
     {
         const cast_ = caster.cast_;
-        if (caster.isMoving && world.rules.spell(cast_.spell).castBreaks.has(CastBreak.move))
+        if (isMoving(world, caster) && world.rules.spell(cast_.spell).castBreaks.has(CastBreak.move))
             stopCast(world, caster, caster.id);
         else if (cast_.ends <= world.now)
         {
@@ -110,10 +110,12 @@ CastFailure whyNot(const World world, const ref Unit caster, SpellId id, UnitId 
             return CastFailure.outOfRange;
         if (spell.flags.has(SpellFlag.facesTarget) && !faces(caster, target, world.rules.combat.castArc))
             return CastFailure.notFacing;
+        if (!isClear(world, caster, target))
+            return CastFailure.notInSight;
         if (spell.flags.has(SpellFlag.finisher) && caster.comboTarget != targetId)
             return CastFailure.needsComboPoints;
     }
-    if (spell.castMs && spell.castBreaks.has(CastBreak.move) && caster.isMoving)
+    if (spell.castMs && spell.castBreaks.has(CastBreak.move) && isMoving(world, caster))
         return CastFailure.moving;
     if (caster.powers[spell.power].whole < costOf(world, caster, spell))
         return CastFailure.notEnoughPower;

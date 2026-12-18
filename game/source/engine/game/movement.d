@@ -1,0 +1,227 @@
+/// How one body moves in one step. The client runs the same function to predict its own player.
+module engine.game.movement;
+
+import engine.core.math : dot, length, lengthSquared, normalized, Vec3;
+import engine.core.time : ticksPerSecond;
+import engine.game.collision : Capsule, CollisionMap;
+import engine.game.defs : MovementDef;
+import engine.game.unit : Body, Medium;
+import std.algorithm : max, min;
+import std.math : ceil, cos, sin;
+
+/// What auras allow. 0 and 1 are the usual values.
+struct MoveLimits
+{
+    bool held;              /// by a root or a stun
+    float forward = 1;      /// factors on the speeds
+    float backward = 1;
+}
+
+private enum float stepSeconds = 1.0f / ticksPerSecond;
+
+void stepBody(const CollisionMap map, const ref MovementDef rules, ref Body body_, MoveLimits limits)
+    pure nothrow @nogc @safe
+{
+    const jumps = body_.jump && !limits.held;
+    body_.jump = false;
+    const depth = map.waterAbove(body_.position);
+    if (depth > rules.swimDepth)
+        body_.medium = Medium.water;
+    else if (body_.medium == Medium.water && !(jumps && depth > 0))
+        land(map, rules, body_);
+
+    final switch (body_.medium)
+    {
+        case Medium.water:
+            swim(map, rules, body_, limits, jumps, depth);
+            break;
+        case Medium.ground:
+            body_.velocity = wanted(rules, body_, limits, false);
+            if (jumps)
+            {
+                body_.velocity.z = rules.jumpSpeed;
+                body_.medium = Medium.air;
+                fly(map, rules, body_, limits);
+            }
+            else if (body_.velocity != Vec3.init)
+                walk(map, rules, body_);
+            break;
+        case Medium.air:
+            fly(map, rules, body_, limits);
+            break;
+    }
+}
+
+Capsule capsuleAt(const ref MovementDef rules, Vec3 feet) pure nothrow @nogc @safe
+{
+    return Capsule(feet, rules.bodyRadius, rules.bodyHeight);
+}
+
+pure nothrow @nogc @safe:
+
+/// Backward is slower, and nothing speeds it up. Sideways counts as forward.
+private Vec3 wanted(const ref MovementDef rules, const ref Body body_, MoveLimits limits, bool swims)
+{
+    Vec3 direction = body_.direction;
+    if (!swims)
+        direction.z = 0;
+    if (limits.held || lengthSquared(direction) < 1e-6f)
+        return Vec3.init;
+    direction = normalized(direction);
+    const back = direction.x * cos(body_.facing) + direction.y * sin(body_.facing) < -0.35f;
+    const forwardSpeed = (swims ? rules.swimSpeed : rules.runSpeed) * limits.forward;
+    const backSpeed = (swims ? rules.swimBackSpeed : rules.backSpeed) * limits.backward;
+    return direction * (back ? min(backSpeed, forwardSpeed) : forwardSpeed);
+}
+
+private void walk(const CollisionMap map, const ref MovementDef rules, ref Body body_)
+{
+    const start = body_.position;
+    const delta = body_.velocity * stepSeconds;
+    Slide slide = slideAlong(map, rules, start, delta, true);
+    if (gone(start, slide.end) < length(delta) * 0.99f)
+    {
+        // something is in the way: would it be passed a step higher?
+        const lifted = start + Vec3(0, 0, rules.stepHeight);
+        if (map.deepest(capsuleAt(rules, lifted)).depth == 0)
+        {
+            const above = slideAlong(map, rules, lifted, delta, true);
+            const ground = groundUnder(map, rules, above.end, rules.stepHeight);
+            if (ground.found && ground.normal.z >= rules.slopeCosine && gone(start, above.end) > gone(start, slide.end) + 1e-4f)
+                slide.end = above.end - Vec3(0, 0, ground.drop);
+        }
+    }
+    body_.position = slide.end;
+    land(map, rules, body_);
+}
+
+/// Puts the body on the ground just below it, or lets it fall.
+private void land(const CollisionMap map, const ref MovementDef rules, ref Body body_)
+{
+    const ground = groundUnder(map, rules, body_.position, rules.stepHeight);
+    if (ground.found && ground.normal.z >= rules.slopeCosine)
+    {
+        body_.position.z -= ground.drop;
+        body_.medium = Medium.ground;
+    }
+    else
+        body_.medium = Medium.air;
+}
+
+private auto groundUnder(const CollisionMap map, const ref MovementDef rules, Vec3 feet, float distance)
+{
+    enum float margin = 0.05f;      // start a little higher, so that rounding cannot put the start below the ground
+    auto ground = map.below(feet + Vec3(0, 0, rules.bodyRadius + margin), rules.bodyRadius, distance + margin);
+    ground.drop -= margin;
+    return ground;
+}
+
+/// There is no steering in the air, except that a jump from standing may still choose its direction.
+private void fly(const CollisionMap map, const ref MovementDef rules, ref Body body_, MoveLimits limits)
+{
+    if (limits.held)
+        body_.velocity.x = body_.velocity.y = 0;
+    else if (body_.velocity.x == 0 && body_.velocity.y == 0)
+    {
+        const start = wanted(rules, body_, limits, false);
+        body_.velocity.x = start.x;
+        body_.velocity.y = start.y;
+    }
+    const before = body_.velocity.z;
+    body_.velocity.z = max(before - rules.gravity * stepSeconds, -rules.fallSpeedMax);
+    const delta = Vec3(body_.velocity.x, body_.velocity.y, (before + body_.velocity.z) / 2) * stepSeconds;
+    const slide = slideAlong(map, rules, body_.position, delta, false);
+    body_.position = slide.end;
+    if (slide.floor && body_.velocity.z <= 0)
+    {
+        body_.medium = Medium.ground;
+        body_.velocity = Vec3.init;
+        return;
+    }
+    foreach (normal; slide.normals[0 .. slide.count])
+    {
+        const into = dot(body_.velocity, normal);
+        if (into < 0)
+            body_.velocity -= normal * into;
+    }
+}
+
+private void swim(const CollisionMap map, const ref MovementDef rules, ref Body body_, MoveLimits limits, bool jumps,
+    float depth)
+{
+    enum float atSurface = 0.2f;
+    if (jumps && depth < rules.swimDepth + atSurface)
+    {
+        body_.velocity = wanted(rules, body_, limits, false);
+        body_.velocity.z = rules.waterJumpSpeed;
+        body_.medium = Medium.air;
+        fly(map, rules, body_, limits);
+        return;
+    }
+    body_.velocity = wanted(rules, body_, limits, true);
+    Vec3 delta = body_.velocity * stepSeconds;
+    delta.z = min(delta.z, max(0, depth - rules.swimDepth - 0.01f));   // the surface holds it
+    body_.position = slideAlong(map, rules, body_.position, delta, false).end;
+}
+
+private float gone(Vec3 from, Vec3 to)
+{
+    Vec3 way = to - from;
+    way.z = 0;
+    return length(way);
+}
+
+private struct Slide
+{
+    Vec3 end;
+    bool floor;             /// touched ground that can be stood on
+    Vec3[4] normals;        /// of what else it touched
+    size_t count;
+}
+
+/// Moves in steps shorter than the radius and gets pushed out of whatever it enters, which makes it slide along walls.
+/// Walking, it is pushed straight up by ground and only sideways by everything steep, so that nobody climbs by pushing.
+private Slide slideAlong(const CollisionMap map, const ref MovementDef rules, Vec3 from, Vec3 delta, bool walking)
+{
+    enum float touching = 1e-4f;
+    Slide slide = {end: from};
+    const steps = cast(int) ceil(length(delta) / (rules.bodyRadius / 2));
+    foreach (_; 0 .. steps)
+    {
+        const before = slide.end;
+        slide.end += delta * (1.0f / steps);
+        bool free;
+        foreach (attempt; 0 .. 8)
+        {
+            const contact = map.deepest(capsuleAt(rules, slide.end));
+            if (contact.depth <= touching)
+            {
+                free = true;
+                break;
+            }
+            const n = contact.normal;
+            const isFloor = n.z >= rules.slopeCosine;
+            slide.floor |= isFloor;
+            if (!isFloor && slide.count < slide.normals.length)
+                slide.normals[slide.count++] = n;
+            if (!walking)
+                slide.end += n * contact.depth;
+            else if (isFloor)
+                slide.end.z += contact.depth / n.z;
+            else
+            {
+                const side = Vec3(n.x, n.y, 0);
+                const share = length(side);
+                if (share < 0.2f)
+                    break;          // a low ceiling
+                slide.end += side * (contact.depth / (share * share));
+            }
+        }
+        if (!free)
+        {
+            slide.end = before;     // a corner too narrow to get out of
+            return slide;
+        }
+    }
+    return slide;
+}

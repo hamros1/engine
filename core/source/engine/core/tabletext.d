@@ -8,6 +8,7 @@
 module engine.core.tabletext;
 
 import engine.core.flags : Flags;
+import engine.core.math : Vector;
 import engine.core.table : isTable, Key, MaxLength, Numbered, Optional, Ref, Table, tableError;
 import std.algorithm : canFind, startsWith;
 import std.array : split;
@@ -167,8 +168,8 @@ private template Target(Record, size_t i)
             Target = R;
 }
 
-/// A struct that is written as one value: an Id or a set of flags.
-private enum isSingleValue(T) = !is(T == struct) || is(T == Flags!E, E) || __traits(hasMember, T, "value");
+/// A struct that is written as one value: an Id, a set of flags or a vector.
+private enum isSingleValue(T) = !is(T == struct) || is(T == Flags!E, E) || is(T == Vector!n, int n) || __traits(hasMember, T, "value");
 
 private bool assign(Record)(ref Record record, string name, string table, const Field field,
     const ulong[string][string] ids) @safe
@@ -227,6 +228,16 @@ private F parse(F, Referred)(string table, const Field field, const ulong[string
                 return __traits(getMember, F, member);
         throw new TableTextException(table, field.line, "there is no " ~ F.stringof ~ " called " ~ field.value);
     }
+    else static if (is(F == Vector!n, int n))
+    {
+        const parts = field.value.split(',');
+        if (parts.length != n)
+            throw new TableTextException(table, field.line, text(field.name, " needs ", n, " numbers"));
+        F vector;
+        foreach (i, ref component; vector.tupleof)
+            component = parseNumber!float(table, Field(field.name, parts[i].strip, field.line));
+        return vector;
+    }
     else static if (is(F == string))
         return field.value;
     else
@@ -275,6 +286,7 @@ version (unittest)
         School main;
         int amount;
         Area area;
+        Vector!3 place;
         @Optional @Ref!Spell SpellId next;
     }
 
@@ -306,11 +318,12 @@ version (unittest)
 {
     const tables = loadTables!Tables([
         "spells": "# spells\n[bolt]\nid = 7\nname = Bolt # shown\nschools = fire, frost\nmain = frost\n"
-            ~ "amount = -3\narea.radius = 2.5\narea.behind = true\nnext = wave\n\n[wave]\nid = 9\n",
+            ~ "amount = -3\narea.radius = 2.5\narea.behind = true\nplace = 1, -2, 0.5\nnext = wave\n\n[wave]\nid = 9\n",
         "lists": "[a]\nspells = wave, bolt\nshares = 1, 0.5\nclass = 3\n[b]\nspells = bolt\n",
     ]);
     assert(tables.spells == [
-        Spell(SpellId(7), "Bolt", Flags!School(School.fire, School.frost), School.frost, -3, Area(2.5, true), SpellId(9)),
+        Spell(SpellId(7), "Bolt", Flags!School(School.fire, School.frost), School.frost, -3, Area(2.5, true),
+            Vector!3(1, -2, 0.5), SpellId(9)),
         Spell(SpellId(9)),
     ]);
     assert(tables.lists == [
@@ -328,6 +341,7 @@ version (unittest)
     assert(failure("[a]\nid = 1\nname = far too long") == "spells:3: name is too long");
     assert(failure("[a]\nid = 1\nid = 2") == "spells:3: id is given twice");
     assert(failure("[a]\nid = 1\narea.size = 2") == "spells:3: there is no field area.size");
+    assert(failure("[a]\nid = 1\nplace = 1, 2") == "spells:3: place needs 3 numbers");
     assert(failure("[a]") == "spells:1: a needs a id above 0");
     assert(failure("[a]\nid = 1\n[a]\nid = 2") == "spells:3: a second row called a");
     assert(failure("[a]\nid = 1\n[b]\nid = 1") == "spells:3: id 1 is used twice");

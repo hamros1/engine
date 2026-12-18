@@ -1,0 +1,16 @@
+# Where the sides start.
+
+[blue]
+name = blue
+position = -30, 0, 0
+facing = 0
+
+[red]
+name = red
+position = 30, 0, 0
+facing = 180
+
+[green]
+name = green
+position = 0, 34, 0
+facing = 270

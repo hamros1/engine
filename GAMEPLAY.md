@@ -246,7 +246,7 @@ These run with the tests:
 
 1. **No code for ordinary content.** A test adds a class, a creature, a spell and a map from data files alone and plays them.
 2. **No content in code.** `tools/checkdeps` also takes every name in the content tables and fails if one appears in an
-   engine or `game` identifier or string. In `content`, it rejects literal ids, coordinates and tuning numbers.
+   engine or `game` identifier or string. It does this for spells and classes now; other tables join as they come. In `content`, it rejects literal ids, coordinates and tuning numbers.
 3. **At least two of everything.** Two classes with different powers, two maps, fights of 1v1, 3v3 and 3v5, three sides at once, and two copies of one
    area at once. With the first creatures: a wipe with a clean reset.
 4. **Reference coverage.** On a developer's machine, `cook` imports their own `Spell.dbc` and reports which kinds we lack,
@@ -267,8 +267,8 @@ A headless server, then the grey human and plain surroundings described in [LOOK
 - **Map:** a ramp, a wall, a ledge, a pillar and a pool, so that height, sight and water are right from the start
 
 **State on 18 December 2026.** The rules of the slice run headless, and the tests play 1v1, 3v3, 3v5 and three sides with bots. Still missing from the lists above:
-healing, silence, shapeshift forms, stack groups beyond "the same spell of the same caster replaces itself", respawn, the map with its collision, and the
-checks in `cook` and `checkdeps` for names in code. The loadout numbers are guesses of our own, because no source we read gives a full set of gear.
+healing, silence, shapeshift forms, stack groups beyond "the same spell of the same caster replaces itself", respawn, falling damage, and the checks in `cook`.
+Movement, collision and line of sight work on the map in [data/maps/small_arena](data/maps/small_arena). The loadout numbers are guesses of our own, because no source we read gives a full set of gear.
 
 With these, one mana class and one energy class get about ten spells and five talents each, with no scripts. No other
 art until that fight is worth playing.

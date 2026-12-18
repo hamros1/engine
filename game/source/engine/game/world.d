@@ -4,6 +4,7 @@ module engine.game.world;
 import engine.core.random : Random;
 import engine.core.time : Tick;
 import engine.game.auras : addPassives;
+import engine.game.collision : CollisionMap;
 import engine.game.defs;
 import engine.game.events;
 import engine.game.rules : Rules;
@@ -29,6 +30,7 @@ struct Projectile
 final class World
 {
     const Rules rules;
+    const CollisionMap map;
     const ModeId mode;
     Tick now;
     Random random;
@@ -40,9 +42,10 @@ final class World
 
 @safe:
 
-    this(const Rules rules, ModeId mode, ulong seed)
+    this(const Rules rules, const CollisionMap map, ModeId mode, ulong seed)
     {
         this.rules = rules;
+        this.map = map;
         this.mode = mode;
         random = Random(seed);
     }

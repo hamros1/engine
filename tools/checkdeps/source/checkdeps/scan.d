@@ -63,8 +63,8 @@ Found[] versions(const(char)[] code) pure @safe
 }
 
 /// The source with comments, strings and character literals replaced by spaces. Lines keep their numbers.
-/// Token strings, q{}, are code and stay.
-char[] codeOnly(const(char)[] source) pure @safe
+/// Token strings, q{}, are code and stay. With keepText, strings stay too.
+char[] codeOnly(const(char)[] source, bool keepText = false) pure @safe
 {
     auto code = source.dup;
     size_t i = 0;
@@ -130,6 +130,12 @@ char[] codeOnly(const(char)[] source) pure @safe
         else
         {
             i++;
+            continue;
+        }
+        const comment = rest.startsWith("//") || rest.startsWith("/*") || rest.startsWith("/+");
+        if (keepText && !comment)
+        {
+            i = end;
             continue;
         }
         for (; i < end && i < source.length; i++)
