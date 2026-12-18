@@ -18,6 +18,9 @@
         "engine-game": {
             "path": "../game"
         },
+        "engine-protocol": {
+            "path": "../protocol"
+        },
         "engine-assets": {
             "path": "../assets"
         },
