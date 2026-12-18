@@ -16,6 +16,7 @@ struct LinkStatistics
 interface Connection
 {
     void send(Channel channel, ushort op, scope const(ubyte)[] body_);
+    void flush();
     bool receive(out Packet packet);
     LinkState state() const;
     LinkStatistics statistics() const;
@@ -26,6 +27,12 @@ interface ServerConnection : Connection
 {
     /// Removes the small receive limit after the server authorizes this client.
     void accept();
+}
+
+/// Used by transport failures and wrappers to bypass an orderly close.
+package interface AbortableConnection
+{
+    void abort();
 }
 
 package void countSent(ref LinkStatistics statistics, size_t frameBytes) pure nothrow @safe

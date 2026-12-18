@@ -68,6 +68,13 @@ private struct Guest
         ByteWriter writer;
         encode(writer, message);
         link.send(cast(NetChannel) messageInfoFor!T.channel, messageInfoFor!T.op, writer.bytes);
+        link.flush();
+    }
+
+    void sendRaw(ushort op, const(ubyte)[] body_)
+    {
+        link.send(NetChannel.reliable, op, body_);
+        link.flush();
     }
 
     void read()
@@ -147,9 +154,9 @@ unittest // an old client may send a Hello that is laid out in another way: it i
 {
     auto house = House.open;
     auto old = house.connect;
-    old.link.send(NetChannel.reliable, Opcode.hello, [1, 2, 3, 4, 5, 6, 7, 8, 99]);
+    old.sendRaw(Opcode.hello, [1, 2, 3, 4, 5, 6, 7, 8, 99]);
     auto broken = house.connect;
-    broken.link.send(NetChannel.reliable, Opcode.hello, [1, 2, 3]);
+    broken.sendRaw(Opcode.hello, [1, 2, 3]);
     house.run(0.05);
     assert(old.final_!Refused.reason == RefusedReason.wrongProtocol);
     assert(broken.final_!Goodbye.reason == GoodbyeReason.badMessage);
@@ -166,7 +173,7 @@ unittest // silence, nonsense, haste, and what is not allowed yet
     lonely.run(0.05);
     early.send(SetTarget(1));                                           // not in an area
     lonely.run(0.05);
-    odd.link.send(NetChannel.reliable, 999, []);
+    odd.sendRaw(999, []);
     foreach (uint i; 0 .. 9)
         hasty.send(Ping(i));                                            // 4 a second, so 8 at once pass
     house.run(0.05);
@@ -199,7 +206,7 @@ unittest // nonsense in an area, a match with nobody left, and the next match af
     auto house = House.open;
     auto one = house.login(1), other = house.login(2);
     house.run(0.1);
-    one.link.send(NetChannel.reliable, Opcode.setTarget, [1]);          // half a number
+    one.sendRaw(Opcode.setTarget, [1]);          // half a number
     house.run(0.1);
     assert(one.final_!Goodbye.reason == GoodbyeReason.badMessage && house.matches.count == 1);
     other.send(Goodbye(GoodbyeReason.leaving));

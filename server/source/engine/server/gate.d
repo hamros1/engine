@@ -121,9 +121,8 @@ final class Gate
     /// Call it when everything of this step was given to send.
     void flush()
     {
-        // a connection writes while it is read. What arrives now is for the next step
         foreach (session; sessions)
-            read(*session);
+            session.link.flush();
     }
 
     /// The server ends.

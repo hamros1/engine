@@ -157,6 +157,9 @@ package final class TlsContext
     }
 }
 
+package enum tlsPlaintextLimit = 16_384;
+package enum tlsCiphertextLimit = tlsPlaintextLimit + 256 + 5;
+
 package enum TlsProgress { done, wantRead, wantWrite, closed }
 
 package final class TlsSession
@@ -205,6 +208,13 @@ package final class TlsSession
         BIO_free(wire);
         ssl = null;
         wire = null;
+    }
+
+    /// Queue close_notify without waiting for the peer's reply.
+    void notifyClose()
+    {
+        ERR_clear_error();
+        SSL_shutdown(ssl);
     }
 
     TlsProgress handshake()
@@ -465,6 +475,7 @@ private extern (C) @nogc nothrow
     int SSL_set_alpn_protos(SSL*, const ubyte*, uint);
     void SSL_get0_alpn_selected(const SSL*, const(ubyte)**, uint*);
     int SSL_do_handshake(SSL*);
+    int SSL_shutdown(SSL*);
     int SSL_get_error(const SSL*, int);
     int SSL_read_ex(SSL*, void*, size_t, size_t*);
     int SSL_write_ex(SSL*, const void*, size_t, size_t*);

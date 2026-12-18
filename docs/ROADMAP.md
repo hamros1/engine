@@ -33,8 +33,8 @@ Only the user changes these. The whole list is under "Open decisions" in STATUS.
 | What | Where |
 |---|---|
 | The main line | Branch `main` in `~/engine`. **Nothing has been pushed; there is no remote and so no backup outside this computer** |
-| Login and the server program | Branch `gate` in `~/engine-gate`. It contains `net` as of f69e793 |
-| Connections | Branch `net`, in Codex's own working folder (`git worktree list` shows it). Three faults are being repaired, see step 1 |
+| Login, the server program and connections | Branch `gate` in `~/engine-gate`, until it is merged into `main`. It contains all of `net` |
+| Codex's working folder | Branch `net`; `git worktree list` shows where. Its next work starts from a new branch |
 | `protocol` | Already in `main`; the branch and `~/engine-protocol` are left over |
 | The client's source to read | `~/wow-dev/WoW/Source` and `~/wow-dev/Engine/Source`. It says itself that about 90% is ported, so check doubtful places against the data |
 | The emulators and the scripts that read WoW's files | `~/engine-research`, outside the repository. To read, never to copy from |
@@ -48,7 +48,7 @@ In this order. A step is finished when its proof holds, `tools/check.sh` passes 
 
 | # | Step | Read first | Finished when |
 |---|---|---|---|
-| 1 | **Finish `net` and merge it with `gate` into `main`.** Repair: (a) a message sent just before closing is lost over TLS; (b) each small message leaves as its own TCP segment; (c) what is sent leaves only at the next read. Then let `Gate.flush` use the new call instead of reading | audit 8 §4.7, §6.4; audit 14 | A test over real TLS gets the last message before a close; 1000 small messages take about as many segments as steps, not messages; `server --all` still ends with `Goodbye` |
+| 1 | ~~Finish `net`~~ Done on 19 December 2026: the last message before a close arrives over TLS, 1000 small messages in 100 steps take 186 segments with acknowledgements, and `flush` sends without reading | | |
 | 2 | **The client's picture of the world from messages.** Units, auras, casts, health and cooldowns as the server told them, in `client`, which may not import `platform` | audit 8 §4.4-4.6, audit 14, ARCHITECTURE 3 | A whole fight played through `memoryPair` gives the same picture as the rules, except for what the player may not know |
 | 3 | **The fight on screen, through the server.** Draw the studio's fight from step 2. The cast bar starts at the press and is taken back when refused. The client rounds its facing as the message does before it predicts | audit 11, audit 14, audit 8 §4.6 | Two windows on one computer fight each other. With 100 ms delay and 2% loss simulated, the own character does not jerk, and a refused cast leaves no trace |
 | 4 | **Stop: is it fun?** People play rounds by hand. Repair what they complain about: feel, sound, readability, missing abilities (Blink, trinket, Water Elemental) | audit 11 §7, the end of LOOK.md | The user says so. No agent decides this |

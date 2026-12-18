@@ -43,7 +43,7 @@ private struct Stream
     Random random;
 }
 
-private class SimulatedConnection : Connection
+private class SimulatedConnection : Connection, AbortableConnection
 {
     private Connection link;
     private LinkSimulation settings;
@@ -75,20 +75,25 @@ private class SimulatedConnection : Connection
             return;
         if (body_.length > largestBody || body_.length + 4 > maxQueuedBytes - outgoing.bytes)
         {
-            close();
+            abort();
             return;
         }
-        const time = now();
-        enqueue(outgoing, Packet(op, body_.idup), channel, time);
-        flush(time);
+        enqueue(outgoing, Packet(op, body_.idup), channel, now());
+    }
+
+    override void flush()
+    {
+        releaseOutgoing(now());
+        link.flush();
     }
 
     override bool receive(out Packet packet)
     {
         const time = now();
-        flush(time);
+        releaseOutgoing(time, 64);
         if (!incoming.queue.empty && incoming.queue.front.at <= time)
         {
+            link.flush();
             packet = incoming.queue.front.packet;
             pop(incoming);
             return true;
@@ -99,7 +104,7 @@ private class SimulatedConnection : Connection
             return false;
         if (received.body_.length + 4 > maxQueuedBytes - incoming.bytes)
         {
-            close();
+            abort();
             return false;
         }
         enqueue(incoming, received, Channel.reliable, time);
@@ -127,10 +132,25 @@ private class SimulatedConnection : Connection
 
     override void close()
     {
+        releaseOutgoing(double.infinity);
+        discard();
+        link.close();
+    }
+
+    override void abort()
+    {
+        discard();
+        if (auto transport = cast(AbortableConnection) link)
+            transport.abort();
+        else
+            link.close();
+    }
+
+    private void discard()
+    {
         incoming.queue.clear();
         outgoing.queue.clear();
         incoming.bytes = outgoing.bytes = 0;
-        link.close();
     }
 
     private void enqueue(ref Stream stream, Packet packet, Channel channel, double time)
@@ -149,10 +169,9 @@ private class SimulatedConnection : Connection
         stream.bytes += packet.body_.length + 4;
     }
 
-    private void flush(double time)
+    private void releaseOutgoing(double time, size_t limit = size_t.max)
     {
-        // Bound each poll's work even when many delayed packets become due together.
-        foreach (_; 0 .. 64)
+        foreach (_; 0 .. limit)
         {
             if (outgoing.queue.empty || outgoing.queue.front.at > time || link.state == LinkState.closed)
                 return;
