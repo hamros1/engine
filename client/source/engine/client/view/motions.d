@@ -11,6 +11,8 @@ enum Motion : ubyte
     stunned, dead,
     readyEmpty, readyOneHand,
     strikeEmpty, strikeOneHand, strikeDagger, strikeOffHand, strikeOffHandDagger, finisher, strikeFoot,
+    parryEmpty, parryOneHand, dodge,
+    flinch, flinchFighting, flinchCritical,
     grip,               /// only the fingers of a hand that holds something
     aimAtOne, aimAround, launchAtOne, launchAround, channelAtOne, channelAround,
 }
@@ -22,6 +24,17 @@ enum Motion : ubyte
     uint clip;                  /// the number of its clips in the model
     float groundSpeed = 0;      /// instead of the clip's own, where that is missing
     bool loops;                 /// otherwise it holds its last moment
+}
+
+/// Does the next one wait until it is over? WoW counts parrying and dodging too.
+bool isMelee(Motion motion) pure nothrow @nogc @safe
+{
+    return motion >= Motion.strikeEmpty && motion <= Motion.dodge;
+}
+
+bool isReady(Motion motion) pure nothrow @nogc @safe
+{
+    return motion == Motion.readyEmpty || motion == Motion.readyOneHand;
 }
 
 struct MotionTables

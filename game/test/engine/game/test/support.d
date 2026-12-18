@@ -115,6 +115,12 @@ Command use(UnitId unit, string name, UnitId target = UnitId.init) @safe
     return Command(unit, typeof(Command.action)(UseSpell(spell(name), target)));
 }
 
+/// Only this, without the auto attack that some abilities begin.
+Command[] useOnly(UnitId unit, string name, UnitId target) @safe
+{
+    return [use(unit, name, target), order(unit, StopAttack())];
+}
+
 Command order(T)(UnitId unit, T action) @safe
 {
     return Command(unit, typeof(Command.action)(action));

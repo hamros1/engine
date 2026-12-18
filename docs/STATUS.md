@@ -10,23 +10,24 @@ Last updated 18 December 2026. Change this file in the same commit as the work i
 | `game`: fight | Done without graphics: a frost mage and a combat rogue with legal talents, two poisons and season 8 gear, any number of sides. Missing: healing, silence, forms, stack groups, respawn |
 | `game`: movement, collision, line of sight | Done on one small arena: running, jumping, steps, slopes, swimming. Missing: falling damage, doors, moving platforms |
 | `client`: own movement, other units' movement, cast bar | Done as calculations, tested over a simulated line by `apps/rehearse`. The cast bar is not joined to the game yet |
-| `client`: animation, camera, keys and mouse | Standing, walking, running, sideways, backwards, jumping, landing, turning on the spot, stun and death; camera and mouse by WoW's numbers; strikes and casts over running legs. `data/look/motions.txt` says which clip shows what. Missing: markers of the hit are read but not used, fidgets in between are by weight only, flinching, sheathing, key bindings (the keys are WoW's and fixed) |
+| `client`: animation, camera, keys and mouse | Standing, walking, running, sideways, backwards, jumping, landing, turning on the spot, stun and death; camera and mouse by WoW's numbers; strikes and casts over running legs. `data/look/motions.txt` says which clip shows what. Strikes queue, parries, dodges and flinches come at the marker of the hit. Missing: fidgets in between are by weight only, blocking, two-handed weapons, sheathing, key bindings (the keys are WoW's and fixed) |
+| `client`: targeting | Tab, click, clear, and the nearest enemy for an ability without a target. Missing: friends, assist, focus |
 | `server`: the order of a player's inputs | Done. Nothing else of the server exists |
 | `formats` | Reads WoW's archives, tables, pictures, models, buildings, ground, light, skeletons, clips and bodies with armour, cape, helm, shoulders and weapons, dressed by the client's rules. Missing: guild tabards, glowing eyes, the shine and glow on items, quivers, sheathed weapons, water, particles |
 | `platform` | Window, OpenGL, keyboard and mouse, files, on Linux with X11. Missing: audio, sockets, threads, all of Windows |
 | `gpu`, `scene`, `render` | Nagrand Arena and moving humans in season 8 armour (`data/look/outfits.txt`), with sun, sky and fog. Missing: shadows, ground circles, 2D |
 | `assets` | The plain structs. Missing: cooked files and loading in the background |
-| `apps/studio` | Walks a human through a map with the real rules of movement and real walls, or looks at it, straight from the client's files. `apps/cook` only reads and counts so far |
+| `apps/studio` | **A fight against a second human** under the real rules, without a server: the other one stands, or comes and uses what it may at random. State is in the window's title and the terminal until there are frames. Also walks a human through a map with the real rules of movement and real walls, or looks at it, straight from the client's files. `apps/cook` only reads and counts so far |
 | `ui`, `net`, `protocol`, `audio` | Not started |
 
 **To look:** put the folder of a 3.3.5a client in `local/wow.txt`, run `dub --skip-registry=all build --build=release` in `apps/studio`, then from the repository
-`apps/studio/studio walk pvpzone05 4055 2921 14 rogue` (or `mage`). W, A, S, D, Q, E and space move; the right mouse button turns the body, the left one only the camera; the wheel zooms;
-1 to 7 show strikes and casts, T the ready stance, escape ends. Started without arguments it lists its other commands. Without that file the tests that need WoW's files are skipped, and say so.
+`apps/studio/studio fight pvpzone05 4055 2921 14 rogue mage` (yours, then the other's). W, A, S, D, Q, E and space move; the right mouse button turns the body, the left one only the camera; the wheel zooms;
+1 to 0, - and = use the bar of `data/look/bars.txt`, Tab and clicks select, T attacks, P makes the other one fight, R begins again, escape stops the cast, then clears the
+target, then ends. `studio script` plays the same from a list of keys and saves pictures. Started without arguments it lists its other commands. Without that file the tests that need WoW's files are skipped, and say so.
 
 ## Next
 
-1. The client slice, in this order: the window joined to the fight (a second fighter, targeting, strikes shown at their markers), action bar and
-   frames. **Then stop until the fight is fun.**
+1. The client slice, in this order: action bar and frames (`ui`, 2D in `render`, after audit 10). **Then stop until the fight is fun.**
    With it: request numbers on spells and an answer to each, so that the cast bar can start on the press and be taken back.
 
 **The bot fights say nothing about balance.** With season 8 gear, poisons and talents the mage wins 17 of 800 against the rogue; before, it won about 95%. The

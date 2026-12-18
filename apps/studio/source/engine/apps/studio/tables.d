@@ -1,0 +1,112 @@
+/// The tables of the game and of its looks, read from a copy of the repository.
+module engine.apps.studio.tables;
+
+import engine.client.view.motions : MotionDef;
+import engine.client.view.stage : SpellMotionDef, WeaponMotionDef;
+import engine.core.table : Key, MaxLength, Numbered, Ref, Table;
+import engine.core.tabletext : loadTables;
+import engine.formats.armour : Slot;
+import engine.game.defs;
+import engine.platform.files : readTextFile;
+import std.path : buildPath;
+import std.traits : getUDAs;
+
+/// One thing that an outfit consists of, by its number in WoW.
+@Table("outfits") struct OutfitDef
+{
+    @Key @Numbered uint id;
+    @MaxLength(16) string outfit;
+    @Ref!ClassDef ClassId class_;
+    Slot slot;
+    uint item;
+}
+
+@Table("bars") struct BarDef
+{
+    @Key @Numbered uint id;
+    @Ref!ClassDef ClassId class_;
+    ubyte place;                    /// from 1 to 12
+    @Ref!SpellDef SpellId spell;
+}
+
+struct LookTables
+{
+    MotionDef[] motions;
+    OutfitDef[] outfits;
+    BarDef[] bars;
+    WeaponMotionDef[] weaponMotions;
+    SpellMotionDef[] spellMotions;
+    // only because the others name their rows
+    ClassDef[] classes;
+    SpellDef[] spells;
+    SpellTagDef[] tags;
+    DiminishingGroupDef[] diminishingGroups;
+}
+
+Tables rulesIn(string root)
+{
+    return load!Tables(root);
+}
+
+LookTables looksIn(string root)
+{
+    return load!LookTables(root);
+}
+
+/// The rows' names in spells.txt, to show them to the developer.
+string[SpellId] spellNamesIn(string root)
+{
+    import std.algorithm : startsWith;
+    import std.conv : to;
+    import std.string : indexOf, lineSplitter, strip;
+
+    string[SpellId] names;
+    string row;
+    foreach (line; readTextFile(buildPath(root, "data/baseline/spells.txt")).lineSplitter)
+    {
+        if (line.startsWith("["))
+            row = line[1 .. line.indexOf(']')];
+        else if (line.startsWith("id = "))
+            names[SpellId(line[5 .. $].strip.to!uint)] = row;
+    }
+    return names;
+}
+
+private T load(T)(string root)
+{
+    import std.file : exists;
+
+    string[string] files;
+    static foreach (i; 0 .. T.tupleof.length)
+    {{
+        enum name = getUDAs!(typeof(T.tupleof[i][0]), Table)[0].name;
+        foreach (folder; ["data/baseline", "data/tuning", "data/look"])
+            if (exists(buildPath(root, folder, name ~ ".txt")))
+                files[name] = readTextFile(buildPath(root, folder, name ~ ".txt"));
+    }}
+    return loadTables!T(files);
+}
+
+unittest // every row of data/look fits the game: each ability on a bar is known to its class and moves it, unless it is meant to be quiet
+{
+    import engine.game.rules : Rules;
+    import std.algorithm : canFind;
+    import std.array : array;
+
+    const looks = looksIn("../..");
+    const rules = new Rules(rulesIn("../.."));
+    const names = spellNamesIn("../..");
+    string[] quiet;
+    foreach (ref bar; looks.bars)
+    {
+        assert(bar.place >= 1 && bar.place <= 12);
+        assert(rules.tables.classSpells.canFind!(row => row.class_ == bar.class_ && row.spell == bar.spell));
+        if (!looks.spellMotions.canFind!(row => row.spell == bar.spell))
+            quiet ~= names[bar.spell];
+    }
+    assert(looks.bars.length == 20 && quiet.length == 3);       // eleven and nine; the quiet ones only start an effect
+    size_t active;
+    foreach (ref row; rules.tables.classSpells)
+        active += !rules.isPassive(row.spell);
+    assert(active == looks.bars.length);
+}

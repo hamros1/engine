@@ -30,6 +30,8 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target) @safe
     startCooldown(world, caster, spell);
     if (spell.flags.has(SpellFlag.stopsAttack))
         caster.attacking = UnitId.init;
+    else if (spell.flags.has(SpellFlag.startsAttack) && !caster.attacking)
+        caster.attacking = target;
     world.emit(CastLaunched(caster.id, id, target));
 
     auto shots = aim(world, caster, spell, target, points);

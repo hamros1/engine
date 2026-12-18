@@ -1,43 +1,49 @@
-/// A window onto a map, straight from the developer's own WoW files. Not the game: there is nobody to fight.
+/// A window onto a map, straight from the developer's own WoW files, to look at things and to try out a fight.
 module engine.apps.studio.main;
 
+import engine.apps.studio.fight : Fight, Side;
 import engine.apps.studio.png : toPng;
+import engine.apps.studio.tables : LookTables, looksIn, rulesIn, spellNamesIn;
 import engine.apps.studio.walk : Walk;
 import engine.apps.studio.world : Fighter, loadFighter, loadPlace, Place, skyOf;
 import engine.client.view.animator : closedFingers;
 import engine.client.view.bodypose : BodyPose, sample, take, toMatrices;
 import engine.client.view.motions : Motion;
+import engine.client.view.stage : Stage;
 import engine.core.input : InputEvent, Key, MouseButton;
 import engine.core.math : Mat4, normalized, Vec3;
-import engine.core.tabletext : loadTables;
 import engine.formats.armour : Point;
 import engine.formats.client : clientFiles;
-import engine.game.defs : MovementDef;
+import engine.game.defs : ClassId, SpellId;
+import engine.game.rules : Rules;
 import engine.gpu.gpu : Gpu;
 import engine.platform.clock : Clock;
-import engine.platform.files : localSetting, OpenFile, readTextFile;
+import engine.platform.files : localSetting, OpenFile;
 import engine.platform.window : Window;
 import engine.render.renderer : Renderer;
 import engine.scene.frame : Camera, Frame, Instance;
 import std.algorithm : clamp, max, min;
 import std.conv : to;
-import std.path : buildPath;
 import std.stdio : stderr, writefln, writeln;
 
 private immutable usage = "From the repository:
+studio fight MAP X Y Z OUTFIT OTHER          fight against another human
+studio script MAP X Y Z OUTFIT OTHER FILE.png WHAT...
+                                             the same fight without a window, and with pictures of it. Each WHAT is KEY@SECONDS
+                                             to press, KEY-@SECONDS to let go, or picture@SECONDS: w@0 w-@1.2 digit1@1.3 picture@1.5
 studio walk MAP X Y Z OUTFIT                 walk around with a human
 studio fly MAP X Y Z                         look around without a body
 studio picture MAP X Y Z YAW PITCH FILE.png  save one picture; the angles are in degrees
 studio motions MAP X Y Z OUTFIT FILE.png     save a picture of every motion, at four moments each
 studio motion MAP X Y Z OUTFIT NAME FILE.png save a picture of one motion, at six moments
 The outfits are in data/look/outfits.txt; any other word is nobody's, and bare.
-Nagrand Arena: studio walk pvpzone05 4055 2921 14 OUTFIT";
+Nagrand Arena: studio fight pvpzone05 4055 2921 14 OUTFIT OTHER";
 
 int main(string[] arguments)
 {
     const command = arguments.length > 1 ? arguments[1] : "";
-    const counts = ["walk": 7, "fly": 6, "picture": 9, "motions": 8, "motion": 9];
-    if (counts.get(command, 0) != arguments.length)
+    const counts = ["fight": 8, "walk": 7, "fly": 6, "picture": 9, "motions": 8, "motion": 9];
+    if (command == "script" ? arguments.length < 10 : counts.get(command, 0) != arguments.length)
     {
         stderr.writeln(usage);
         return 2;
@@ -49,7 +55,7 @@ int main(string[] arguments)
         return 1;
     }
     const start = Vec3(arguments[3].to!float, arguments[4].to!float, arguments[5].to!float);
-    const live = command == "walk" || command == "fly";
+    const live = command == "fight" || command == "walk" || command == "fly";
 
     const clock = Clock.started;
     auto files = clientFiles(name => &new OpenFile(folder ~ "/" ~ name).readAt);
@@ -59,15 +65,36 @@ int main(string[] arguments)
     auto gpu = new Gpu(&window.findFunction);
     auto renderer = new Renderer(gpu, 4);
     const place = loadPlace(renderer, files, arguments[2]);
-    const fighter = loadFighter(renderer, files, ".", command == "fly" || command == "picture" ? "" : arguments[6]);
+    const looks = looksIn(".");
+    const fighter = loadFighter(renderer, files, looks.motions, looks.outfits, command == "fly" || command == "picture" ? "" : arguments[6]);
     Frame frame = {camera: Camera(start), sky: skyOf(files), instances: place.instances};
     writefln("loaded in %.2f seconds", clock.seconds);
 
-    if (command == "walk")
+    if (command == "fight" || command == "script")
     {
-        const rules = loadTables!Movement(["movement": readTextFile("data/baseline/movement.txt")]).movement[0];
-        auto walk = Walk(&place, &fighter, rules, start);
-        run(window, gpu, renderer, frame, (event) => walk.handle(event), (seconds) {
+        const opponent = loadFighter(renderer, files, looks.motions, looks.outfits, arguments[7]);
+        const Side[2] sides = [Side(&fighter, classOf(looks, arguments[6])), Side(&opponent, classOf(looks, arguments[7]))];
+        auto fight = new Fight(&place, new Rules(rulesIn(".")), sides, barOf(looks, sides[0].class_), spellNamesIn("."), start,
+            () => new Stage(looks.weaponMotions, looks.spellMotions));
+        fight.tell = (line) => writeln(line);
+        if (command == "script")
+        {
+            playScript(fight, arguments[9 .. $], arguments[8], place, window, gpu, renderer, frame);
+            return report(gpu) ? 1 : 0;
+        }
+        string title;
+        run(window, gpu, renderer, frame, (event) => fight.handle(event), (seconds) {
+            window.captureMouse(fight.wantsMouse);
+            fight.advance(seconds, [window.width, window.height]);
+            fight.show(frame, place.instances, float(window.width) / max(window.height, 1));
+            if (title != fight.title)
+                window.title = title = fight.title;
+        });
+    }
+    else if (command == "walk")
+    {
+        auto walk = Walk(&place, &fighter, rulesIn(".").movement[0], start);
+        run(window, gpu, renderer, frame, (event) { walk.handle(event); return event.key != Key.escape; }, (seconds) {
             window.captureMouse(walk.controls.wantsMouse);
             walk.advance(seconds);
             walk.show(frame, place.instances, float(window.width) / max(window.height, 1));
@@ -76,7 +103,7 @@ int main(string[] arguments)
     else if (command == "fly")
     {
         Flight flight;
-        run(window, gpu, renderer, frame, (event) => flight.handle(event), (seconds) {
+        run(window, gpu, renderer, frame, (event) { flight.handle(event); return event.key != Key.escape; }, (seconds) {
             window.captureMouse(flight.turns);
             flight.advance(frame.camera, seconds);
         });
@@ -105,9 +132,22 @@ int main(string[] arguments)
     return report(gpu) ? 1 : 0;
 }
 
-private struct Movement
+/// The class that the outfit belongs to.
+private ClassId classOf(const LookTables looks, string outfit)
 {
-    MovementDef[] movement;
+    foreach (ref row; looks.outfits)
+        if (row.outfit == outfit)
+            return row.class_;
+    throw new Exception("there is no outfit " ~ outfit);
+}
+
+private SpellId[12] barOf(const LookTables looks, ClassId class_)
+{
+    SpellId[12] bar;
+    foreach (ref row; looks.bars)
+        if (row.class_ == class_)
+            bar[row.place - 1] = row.spell;
+    return bar;
 }
 
 private float radians(float degrees)
@@ -133,8 +173,8 @@ private bool report(Gpu gpu)
     return complaints.length > 0;
 }
 
-/// Until escape or the window is closed.
-private void run(Window window, Gpu gpu, Renderer renderer, ref Frame frame, scope void delegate(const InputEvent) handle,
+/// Until the window is closed or handle returns false.
+private void run(Window window, Gpu gpu, Renderer renderer, ref Frame frame, scope bool delegate(const InputEvent) handle,
     scope void delegate(float seconds) advance)
 {
     window.waitForScreen(true);
@@ -144,9 +184,8 @@ private void run(Window window, Gpu gpu, Renderer renderer, ref Frame frame, sco
     {
         foreach (event; window.poll())
         {
-            if (event.kind == InputEvent.Kind.closed || event.kind == InputEvent.Kind.keyDown && event.key == Key.escape)
+            if (event.kind == InputEvent.Kind.closed || !handle(event))
                 return;
-            handle(event);
         }
         const now = clock.seconds;
         advance(min(cast(float)(now - before), 0.25f));
@@ -156,6 +195,44 @@ private void run(Window window, Gpu gpu, Renderer renderer, ref Frame frame, sco
         gpu.show(renderer.draw(frame, window.width, window.height), window.width, window.height);
         window.swap();
         report(gpu);
+    }
+}
+
+/// Plays a fight at 60 pictures a second, pressing keys at their times, and saves the pictures asked for as FILE-1.png and so on.
+private void playScript(Fight fight, const string[] script, string path, const ref Place place, Window window, Gpu gpu, Renderer renderer, ref Frame frame)
+{
+    import std.algorithm : findSplit, sort;
+    import std.path : stripExtension;
+    import std.string : chomp;
+
+    static struct Line
+    {
+        double at;
+        string what;
+    }
+    Line[] lines;
+    foreach (word; script)
+    {
+        const parts = word.findSplit("@");
+        lines ~= Line(parts[2].to!double, parts[0]);
+    }
+    lines.sort!((a, b) => a.at < b.at);
+    uint pictures;
+    ulong frames;
+    foreach (line; lines)
+    {
+        for (; frames < line.at * 60; frames++)
+            fight.advance(1.0f / 60, [window.width, window.height]);
+        if (line.what != "picture")
+        {
+            InputEvent event = {kind: line.what == line.what.chomp("-") ? InputEvent.Kind.keyDown : InputEvent.Kind.keyUp, key: line.what.chomp("-").to!Key};
+            fight.handle(event);
+            continue;
+        }
+        fight.show(frame, place.instances, float(window.width) / max(window.height, 1));
+        const target = renderer.draw(frame, window.width, window.height);
+        savePicture(path.stripExtension ~ "-" ~ (++pictures).to!string ~ ".png", gpu.read(target), target.width, target.height);
+        writefln("picture %s at %.2f: %s", pictures, line.at, fight.title);
     }
 }
 

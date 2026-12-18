@@ -169,3 +169,33 @@ loops = true
 id = 30
 motion = grip
 clip = 15
+
+[parryEmpty]   # ParryUnarmed
+id = 31
+motion = parryEmpty
+clip = 20
+
+[parryOneHand]   # Parry1H
+id = 32
+motion = parryOneHand
+clip = 21
+
+[dodge]   # Dodge
+id = 33
+motion = dodge
+clip = 30
+
+[flinch]   # StandWound
+id = 34
+motion = flinch
+clip = 8
+
+[flinchFighting]   # CombatWound
+id = 35
+motion = flinchFighting
+clip = 9
+
+[flinchCritical]   # CombatCritical
+id = 36
+motion = flinchCritical
+clip = 10

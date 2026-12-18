@@ -109,6 +109,11 @@ final class Window
             swapInterval(display, window, wait);
     }
 
+    void title(string text)
+    {
+        XStoreName(display, window, text.toStringz);
+    }
+
     /// Hides the pointer and reports how far the mouse moves. Afterwards the pointer is where it was.
     void captureMouse(bool capture)
     {

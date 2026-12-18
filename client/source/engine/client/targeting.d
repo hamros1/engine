@@ -1,0 +1,201 @@
+/// Whom the player has selected, and how the next one is found: with a key or by a click.
+module engine.client.targeting;
+
+import engine.core.math : length, Vec3;
+import engine.game.space : canSee, mayAttack;
+import engine.game.unit : UnitId;
+import engine.game.world : World;
+import std.algorithm : max, min, sort;
+import std.math : atan2, cos, PI, sqrt;
+
+/// Somebody who could be selected.
+struct Candidate
+{
+    UnitId id;
+    Vec3 feet;
+    bool alive;
+    bool enemy;             /// that can be attacked now
+}
+
+/// All whom this unit can see.
+Candidate[] candidatesOf(const World world, UnitId self) @safe
+{
+    Candidate[] all;
+    const unit = world.unit(self);
+    foreach (ref other; world.units)
+        if (other.id != self && canSee(world, unit, other))
+            all ~= Candidate(other.id, other.body_.position, other.alive, mayAttack(unit, other));
+    return all;
+}
+
+struct Targeting
+{
+    // WoW's: yards, a share of a circle to each side, and milliseconds
+    private enum float farthestAhead = 41, farthestAround = 10, ahead = PI / 6;
+    private enum double forgetsAfter = 3000, sortsAgainAfter = 1000;
+
+    UnitId target;
+    private UnitId[] order;
+    private size_t place;
+    private double sortedAt, usedAt = -double.infinity;
+
+@safe:
+
+    /// The next enemy: those ahead before those around, the nearest first. The order stays while the key is pressed again within three
+    /// seconds, so that nobody is passed over because they moved. Returns whether there is one.
+    bool next(const Candidate[] all, Vec3 feet, float facing, double now, bool back)
+    {
+        if (order.length == 0 || usedAt + forgetsAfter <= now)
+            arrange(all, feet, facing, now);
+        else if (order[place] == target)
+        {
+            if (back)
+                place = place ? place - 1 : order.length - 1;
+            else if (++place >= order.length)
+            {
+                place = 0;
+                if (sortedAt + sortsAgainAfter <= now)
+                    arrange(all, feet, facing, now);
+            }
+        }
+        foreach (_; 0 .. order.length)
+        {
+            foreach (ref one; all)
+                if (one.id == order[place] && one.enemy)
+                {
+                    usedAt = now;
+                    target = one.id;
+                    return true;
+                }
+            place = (place + 1) % order.length;
+        }
+        order = null;
+        return false;
+    }
+
+    private void arrange(const Candidate[] all, Vec3 feet, float facing, double now)
+    {
+        static struct Found
+        {
+            UnitId id;
+            bool behind;
+            float gap;
+        }
+        Found[] found;
+        foreach (ref one; all)
+        {
+            const to = one.feet - feet;
+            const inFront = cos(atan2(to.y, to.x) - facing) > cos(ahead);
+            const gap = length(to);
+            if (one.enemy && gap <= (inFront ? farthestAhead : farthestAround))
+                found ~= Found(one.id, !inFront, gap);
+        }
+        found.sort!((a, b) => a.behind != b.behind ? b.behind : a.gap < b.gap);
+        order = null;
+        foreach (one; found)
+            order ~= one.id;
+        place = 0;
+        sortedAt = now;
+    }
+}
+
+/// Who stands under the pointer: the living before the dead, then the nearest. Way has length 1. WoW asks the drawn triangles; ours asks an
+/// upright cylinder around the body, with a size of our own.
+UnitId pick(const Candidate[] all, Vec3 from, Vec3 way, float height, scope bool delegate(Vec3 from, Vec3 to) @safe isClear) @safe
+{
+    UnitId best;
+    bool bestAlive;
+    float nearest = float.infinity;
+    foreach (ref one; all)
+    {
+        const at = reach(from - one.feet, way, 0.5f, one.alive ? height : 0.5f);
+        if (at < 0 || !isClear(from, from + way * at))
+            continue;
+        if (!best || one.alive && !bestAlive || one.alive == bestAlive && at < nearest)
+        {
+            best = one.id;
+            bestAlive = one.alive;
+            nearest = at;
+        }
+    }
+    return best;
+}
+
+/// How far it is along the way to a cylinder that stands at zero, or -1.
+private float reach(Vec3 from, Vec3 way, float radius, float height) @safe pure nothrow @nogc
+{
+    float enter = 0, leave = float.infinity;
+    const a = way.x * way.x + way.y * way.y, b = from.x * way.x + from.y * way.y, c = from.x * from.x + from.y * from.y - radius * radius;
+    if (a > 1e-9f)
+    {
+        const inside = b * b - a * c;
+        if (inside < 0)
+            return -1;
+        enter = max(enter, (-b - sqrt(inside)) / a);
+        leave = min(leave, (-b + sqrt(inside)) / a);
+    }
+    else if (c > 0)
+        return -1;
+    if (way.z > 1e-9f || way.z < -1e-9f)
+    {
+        const low = -from.z / way.z, high = (height - from.z) / way.z;
+        enter = max(enter, min(low, high));
+        leave = min(leave, max(low, high));
+    }
+    else if (from.z < 0 || from.z > height)
+        return -1;
+    return enter <= leave ? enter : -1;
+}
+
+version (unittest)
+{
+    private Candidate enemy(uint id, float x, float y) @safe pure nothrow @nogc
+    {
+        return Candidate(UnitId(id), Vec3(x, y, 0), true, true);
+    }
+}
+
+@safe unittest // ahead before around, near before far; and around it goes
+{
+    // 2 is behind at 5 yards, 3 ahead at 40, 4 ahead at 20, 5 behind at 11, 6 ahead at 42
+    const all = [enemy(2, -5, 0), enemy(3, 40, 0), enemy(4, 20, 0), enemy(5, -11, 0), enemy(6, 42, 0)];
+    Targeting player;
+    uint[] seen;
+    foreach (i; 0 .. 4)
+    {
+        assert(player.next(all, Vec3.init, 0, 10_000 + i * 100, false));
+        seen ~= player.target.value;
+    }
+    assert(seen == [4, 3, 2, 4]);
+    player.next(all, Vec3.init, 0, 10_400, true);
+    assert(player.target.value == 2);
+    player.next(all, Vec3.init, 0, 13_400, false);      // three seconds later it begins at the nearest
+    assert(player.target.value == 4);
+}
+
+@safe unittest // the dead and the far are passed over, and the cone is 30 degrees to each side
+{
+    auto all = [enemy(2, 10, 0), enemy(3, 20, 0)];
+    Targeting player;
+    player.next(all, Vec3.init, 0, 0, false);
+    all[1].enemy = all[1].alive = false;
+    player.next(all, Vec3.init, 0, 100, false);
+    assert(player.target.value == 2);
+    assert(!player.next([enemy(4, 50, 0)], Vec3.init, 0, 5000, false) && player.target.value == 2);
+    assert(player.next([enemy(4, 20, 11.4)], Vec3.init, 0, 5000, false));        // 29.7 degrees
+    Targeting other;
+    assert(!other.next([enemy(4, 20, 11.7)], Vec3.init, 0, 5000, false));        // 30.3 degrees
+}
+
+@safe unittest // a click: the nearest, the living first, nobody behind a wall
+{
+    auto all = [enemy(2, 10, 0), enemy(3, 5, 0)];
+    const eyes = Vec3(0, 0, 1), way = Vec3(1, 0, 0);
+    assert(pick(all, eyes, way, 2, (a, b) => true).value == 3);
+    all[1].alive = false;
+    assert(pick(all, eyes, way, 2, (a, b) => true).value == 2);
+    assert(!pick(all, eyes, way, 2, (a, b) => b.x < 9));
+    assert(!pick(all, eyes, Vec3(0, 1, 0), 2, (a, b) => true));
+    assert(reach(Vec3(-10, 0, 1), way, 0.5, 2) == 9.5 && reach(Vec3(-10, 0, 3), way, 0.5, 2) == -1);
+    assert(reach(Vec3(0, 0, 10), Vec3(0, 0, -1), 0.5, 2) == 8);
+}

@@ -62,11 +62,11 @@ private void swing(World world, ref Unit attacker, Hand hand) @safe
     enterCombat(world, attacker.id, victim.id);
     Hit hit = {
         source: attacker.id, target: victim.id, schools: schools, defense: Defense.melee,
-        outcome: rollSwing(world, attacker, *victim),
+        outcome: rollSwing(world, attacker, *victim), hand: hand,
     };
     if (!hit.outcome.landed)
     {
-        world.emit(Damaged(attacker.id, victim.id, SpellId.init, schools, hit.outcome));
+        world.emit(Damaged(attacker.id, victim.id, SpellId.init, schools, hit.outcome, false, 0, 0, 0, hand));
         if (hit.outcome == Outcome.parry)
         {
             const left = victim.swings[Hand.main].left;

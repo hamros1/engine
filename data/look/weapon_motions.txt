@@ -1,0 +1,51 @@
+# What an auto attack, the ready stance and a parry look like with a weapon in the hand. WoW has this in code: Unit_C.cpp:5767, 13371, 18860.
+# kind is WoW's number for the kind of weapon, in the subclass column of Item.dbc; 255 is our number for a hand without a weapon.
+# Two-handed weapons come with the first fighter who has one.
+
+[empty]
+id = 1
+kind = 255
+main = strikeEmpty
+off = strikeOffHand
+ready = readyEmpty
+parry = parryEmpty
+
+[axe]
+id = 2
+kind = 0
+main = strikeOneHand
+off = strikeOffHand
+ready = readyOneHand
+parry = parryOneHand
+
+[mace]
+id = 3
+kind = 4
+main = strikeOneHand
+off = strikeOffHand
+ready = readyOneHand
+parry = parryOneHand
+
+[sword]
+id = 4
+kind = 7
+main = strikeOneHand
+off = strikeOffHand
+ready = readyOneHand
+parry = parryOneHand
+
+[fist]
+id = 5
+kind = 13
+main = strikeEmpty
+off = strikeOffHand
+ready = readyOneHand
+parry = parryEmpty
+
+[dagger]
+id = 6
+kind = 15
+main = strikeDagger
+off = strikeOffHandDagger
+ready = readyOneHand
+parry = parryOneHand

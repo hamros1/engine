@@ -113,12 +113,12 @@ private bool within(double value, double low, double high) @safe
 @safe unittest // wound poison follows a main hand hit, and marks the target for physical damage
 {
     auto world = duel(withoutLuck().always("wound_poison"), rogue, mage, 3);
-    const poison = play(world, 50, use(first, "sinister_strike", second)).by("wound_poison_effect");
+    const poison = play(world, 50, useOnly(first, "sinister_strike", second)).by("wound_poison_effect");
     // (231 + 4% of 4864.08) x 0.700651, and armour does not count
     assert(poison.length == 1 && poison[0].amount == cast(int)(425.5632 * 0.700651));
     assert(hasAura(world, world.unit(second), AuraKind.modDamageTakenPercent));
     auto clean = duel(withoutLuck(), rogue, mage, 3);
-    play(clean, 50, use(first, "sinister_strike", second));
+    play(clean, 50, useOnly(first, "sinister_strike", second));
     assert(!hasAura(clean, clean.unit(second), AuraKind.modDamageTakenPercent));
 }
 

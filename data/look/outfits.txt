@@ -2,110 +2,132 @@
 
 [mage_head]
 outfit = mage
+class = mage
 slot = head
 item = 51465
 
 [mage_shoulders]
 outfit = mage
+class = mage
 slot = shoulders
 item = 51467
 
 [mage_back]
 outfit = mage
+class = mage
 slot = back
 item = 51332
 
 [mage_chest]
 outfit = mage
+class = mage
 slot = chest
 item = 51463
 
 [mage_wrists]
 outfit = mage
+class = mage
 slot = wrists
 item = 51339
 
 [mage_hands]
 outfit = mage
+class = mage
 slot = hands
 item = 51464
 
 [mage_waist]
 outfit = mage
+class = mage
 slot = waist
 item = 51337
 
 [mage_legs]
 outfit = mage
+class = mage
 slot = legs
 item = 51466
 
 [mage_feet]
 outfit = mage
+class = mage
 slot = feet
 item = 51338
 
 [mage_mainHand]
 outfit = mage
+class = mage
 slot = mainHand
 item = 51398
 
 [mage_offHand]
 outfit = mage
+class = mage
 slot = offHand
 item = 51408
 
 [rogue_head]
 outfit = rogue
+class = rogue
 slot = head
 item = 51494
 
 [rogue_shoulders]
 outfit = rogue
+class = rogue
 slot = shoulders
 item = 51496
 
 [rogue_back]
 outfit = rogue
+class = rogue
 slot = back
 item = 51356
 
 [rogue_chest]
 outfit = rogue
+class = rogue
 slot = chest
 item = 51492
 
 [rogue_wrists]
 outfit = rogue
+class = rogue
 slot = wrists
 item = 51370
 
 [rogue_hands]
 outfit = rogue
+class = rogue
 slot = hands
 item = 51493
 
 [rogue_waist]
 outfit = rogue
+class = rogue
 slot = waist
 item = 51368
 
 [rogue_legs]
 outfit = rogue
+class = rogue
 slot = legs
 item = 51495
 
 [rogue_feet]
 outfit = rogue
+class = rogue
 slot = feet
 item = 51369
 
 [rogue_mainHand]
 outfit = rogue
+class = rogue
 slot = mainHand
 item = 51522
 
 [rogue_offHand]
 outfit = rogue
+class = rogue
 slot = offHand
 item = 51442

@@ -135,6 +135,7 @@ enum SpellFlag : ubyte
     silenceable,        /// an interrupt stops it and locks its schools
     finisher,           /// spends all combo points, and needs one
     refundOnMiss,
+    startsAttack,       /// the caster also begins to auto attack the target
     stopsAttack,        /// ends the caster's own auto attack
     clearsImmune,       /// removes harmful auras of the schools it makes immune to
     freezes,            /// a unit that has its aura counts as frozen

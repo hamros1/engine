@@ -6,7 +6,7 @@ import engine.client.camera : FollowCamera, shortWay;
 import engine.core.flags : Flags;
 import engine.core.input : InputEvent, Key, MouseButton;
 import engine.game.control : Button;
-import std.math : PI;
+import std.math : abs, PI;
 
 struct Controls
 {
@@ -20,6 +20,9 @@ struct Controls
     float facing = 0;
     private bool[256] held;
     private bool left, right, jumps;
+    private float[2] pointer = 0, pressedAt = 0, dragged = 0;
+    private double time = 0, pressedTime = 0;       /// seconds
+    private MouseButton pending, clicked;
 
 pure nothrow @nogc @safe:
 
@@ -56,6 +59,7 @@ pure nothrow @nogc @safe:
         case InputEvent.Kind.buttonDown:
         case InputEvent.Kind.buttonUp:
             const down = event.kind == InputEvent.Kind.buttonDown;
+            click(event.button, down);
             if (event.button == MouseButton.left)
                 left = down;
             else if (event.button == MouseButton.right)
@@ -64,7 +68,12 @@ pure nothrow @nogc @safe:
             if (left && right)
                 facing = camera.yaw(facing);        // off it runs, to where the camera looks
             break;
+        case InputEvent.Kind.pointer:
+            pointer = [event.x, event.y];
+            break;
         case InputEvent.Kind.turn:
+            dragged[0] += abs(event.x);
+            dragged[1] += abs(event.y);
             camera.turn(-event.x * mouseTurn, -event.y * mouseTilt);
             if (right)
                 facing = camera.yaw(facing);
@@ -75,6 +84,7 @@ pure nothrow @nogc @safe:
         case InputEvent.Kind.focusLost:
             held[] = false;
             left = right = false;
+            pending = MouseButton.none;
             camera.look(false, facing);
             break;
         default:
@@ -86,10 +96,21 @@ pure nothrow @nogc @safe:
 
     void pass(float seconds, bool inAir)
     {
+        time += seconds;
         const buttons = directions;
         const moves = buttons.has(Button.forward) != buttons.has(Button.back) || buttons.has(Button.left) != buttons.has(Button.right);
         facing = shortWay(facing + turning * turnSpeed * (moves || inAir ? turnOnTheMove : 1) * seconds);
         camera.pass(seconds);
+    }
+
+    /// The button of a click on the world, once, and where in the window it went down. Holding a button to look around is no click.
+    MouseButton takeClick(out float x, out float y)
+    {
+        const button = clicked;
+        clicked = MouseButton.none;
+        x = pressedAt[0];
+        y = pressedAt[1];
+        return button;
     }
 
     /// What to send for the next step. A jump counts once for each press.
@@ -100,6 +121,31 @@ pure nothrow @nogc @safe:
             buttons.add(Button.jump);
         jumps = false;
         return buttons;
+    }
+
+    /// WoW's: up to 0.2 s always, up to 0.8 s if the mouse moved less than 8 steps, and never with both buttons.
+    private void click(MouseButton button, bool down)
+    {
+        if (button != MouseButton.left && button != MouseButton.right)
+            return;
+        if (down)
+        {
+            const alone = !left && !right;
+            pending = alone ? button : MouseButton.none;
+            if (!alone)
+                return;
+            dragged[] = 0;
+            pressedTime = time;
+            pressedAt = pointer;
+            return;
+        }
+        if (button == MouseButton.left ? right : left)
+            return;
+        const held = time - pressedTime;
+        const drag = held >= 0.8 || held >= 0.2 && (dragged[0] >= 8 || dragged[1] >= 8);
+        if (!drag)
+            clicked = pending;
+        pending = MouseButton.none;
     }
 
     private enum uint lookBits = 3;
@@ -133,8 +179,6 @@ private import std.array : staticArray;
 
 version (unittest)
 {
-    import std.math : abs;
-
     private InputEvent key(Key key, bool down)
     {
         InputEvent event = {kind: down ? InputEvent.Kind.keyDown : InputEvent.Kind.keyUp, key: key};
@@ -214,4 +258,30 @@ unittest // one jump for each press, and nothing stays held when the window lose
     controls.handle(key(Key.w, true));
     controls.handle(InputEvent(InputEvent.Kind.focusLost));
     assert(controls.take.bits == 0);
+}
+
+unittest // a click is short or still, and needs one button alone
+{
+    MouseButton tried(float seconds, float way, bool both = false)
+    {
+        auto controls = fresh;
+        InputEvent place = {kind: InputEvent.Kind.pointer, x: 30, y: 40};
+        controls.handle(place);
+        controls.handle(mouse(MouseButton.right, true));
+        if (both)
+        {
+            controls.handle(mouse(MouseButton.left, true));
+            controls.handle(mouse(MouseButton.left, false));
+        }
+        controls.handle(moved(way));
+        controls.pass(seconds, false);
+        controls.handle(mouse(MouseButton.right, false));
+        float x, y;
+        const button = controls.takeClick(x, y);
+        assert(!button || x == 30 && y == 40);
+        assert(!controls.takeClick(x, y));
+        return button;
+    }
+    assert(tried(0.1, 50) == MouseButton.right && tried(0.5, 7) == MouseButton.right);
+    assert(!tried(0.5, 8) && !tried(0.9, 0) && !tried(0.1, 0, true));
 }

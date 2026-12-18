@@ -127,6 +127,10 @@ Counts of data come from the real 3.3.5a `Spell.dbc` (49,839 rows). **[guess]** 
 5. **Port.** `game/impact`: plain struct `PendingHit { castId, caster, spell, target or point, hitTick, outcome, amounts, critical }` in `World`, sorted by tick then id. GAMEPLAY **contradicts** this order: it rolls everything after arrival (step 6). Rolling at launch is needed so the client can show a miss in flight. The type itself is **missing**.
 6. **Needs** combat formulas (other audit), targeting. 7. **M.** 8. **Slice.**
 
+**Abilities start the auto attack.** In WoW the client does it: at the press for spells with AttributesEx 0x200 (Sinister Strike, Eviscerate, Rupture, Kidney
+Shot, Kick), and when the server confirms for AttributesExB 0x100000 (Cheap Shot). Ours is one rule in `game/launch.d`, the flag `startsAttack`, at the launch for
+all six. So a press that is refused starts no attack, where in WoW it does.
+
 ## 7. Spell effects
 
 1. One handler function per effect kind, called for each phase (launch, launch per target, hit, hit per target); each handler returns early for the wrong phase (e.g. TC:SpellEffects.cpp:323, 708, 2996). Most used in player rows: apply aura 5,125; school damage 546; dummy 211; heal 163; summon 114; trigger spell 93; add combo points 91; weapon percent 90; normalised weapon 88; weapon flat 87.

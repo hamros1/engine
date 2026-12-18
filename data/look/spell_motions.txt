@@ -1,0 +1,81 @@
+# How a spell moves the caster, and the target when it arrives. From WoW's SpellVisual, SpellVisualKit and AnimationData, by the spells' numbers in
+# data/baseline/spells.txt. aim is for the cast time. A spell that is not here, such as stealth, sprint or icy veins, moves nobody.
+
+[frostbolt]
+spell = frostbolt
+aim = aimAtOne
+launch = launchAtOne
+flinch = flinchFighting
+
+[fireball]
+spell = fireball
+aim = aimAtOne
+launch = launchAtOne
+flinch = flinchFighting
+
+[fire_blast]
+spell = fire_blast
+launch = launchAtOne
+flinch = flinchFighting
+
+[ice_lance]
+spell = ice_lance
+launch = launchAtOne
+
+[counterspell]
+spell = counterspell
+aim = aimAround
+launch = launchAtOne
+
+[frost_nova]
+spell = frost_nova
+aim = aimAround
+launch = launchAround
+
+[ice_barrier]
+spell = ice_barrier
+aim = aimAround
+launch = launchAround
+
+[ice_block]
+spell = ice_block
+aim = aimAround
+launch = launchAround
+
+[sinister_strike]
+spell = sinister_strike
+launch = strikeOneHand
+
+[eviscerate]
+spell = eviscerate
+launch = finisher
+
+[rupture]
+spell = rupture
+launch = finisher
+
+[kidney_shot]
+spell = kidney_shot
+launch = strikeDagger
+
+[cheap_shot]
+spell = cheap_shot
+launch = strikeOneHand
+
+[kick]
+spell = kick
+launch = strikeFoot
+flinch = flinchCritical
+
+[slice_and_dice]
+spell = slice_and_dice
+launch = strikeEmpty
+
+[vanish]
+spell = vanish
+launch = launchAround
+
+[evasion]
+spell = evasion
+aim = aimAround
+launch = launchAround

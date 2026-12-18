@@ -24,6 +24,7 @@ struct Hit
     bool ignoresArmour;
     double amount = 0;      /// with everything that the source adds
     double critBonus = 1;   /// times what a critical hit normally adds
+    Hand hand;              /// for an auto attack
 }
 
 /// What the target's defences leave of it. Changes nothing.
@@ -56,7 +57,7 @@ void apply(World world, Hit hit) @safe
     enterCombat(world, hit.source, hit.target);
     if (isImmune(world, *target, hit.schools))
     {
-        world.emit(Damaged(hit.source, hit.target, hit.spell, hit.schools, Outcome.immune, hit.periodic));
+        world.emit(Damaged(hit.source, hit.target, hit.spell, hit.schools, Outcome.immune, hit.periodic, 0, 0, 0, hit.hand));
         return;
     }
 
@@ -65,7 +66,7 @@ void apply(World world, Hit hit) @safe
     const lost = min(full - absorbed, target.health);
     target.health -= lost;
     world.emit(Damaged(hit.source, hit.target, hit.spell, hit.schools, hit.outcome, hit.periodic, lost, absorbed,
-        full - absorbed - lost));
+        full - absorbed - lost, hit.hand));
     if (target.health == 0)
     {
         die(world, *target, hit.source);

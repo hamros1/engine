@@ -173,6 +173,20 @@ Read-only source audit, December 2026. Nothing was built or run. Behaviour is de
 5. **Port.** A `client.targeting` submodule; pure function of position, facing and unit list, so it is tested without a window. Add a penalty for being out of sight. Documents: GP covers spell target kinds only; selection, tab, focus and assist are **missing**.
 6. **Needs.** Factions, view set. 7. **M.** 8. **Slice**: 3v5 is unplayable without it.
 
+**Built on 18 December 2026** in `client/targeting.d` and `client/input/controls.d`, after reading the client again:
+
+| Subject | WoW 3.3.5a | Ours |
+|---|---|---|
+| Tab goes round | At the end of the list it starts over, sorted again if that was at least 1 s ago. After 3 s without a press the list is built anew and its first is taken | The same |
+| Out of sight | Not looked at | The same for now. The penalty proposed above is not built |
+| A click | Button released within 0.2 s, or within 0.8 s if the mouse moved less than 8 steps. The place is where it was pressed. A second button cancels it (WC:UIUtil/InputControl.cpp:39, 180, 857-963) | The same |
+| Who was clicked | The drawn model, behind no wall, the living before the dead | An upright cylinder 1 yard wide and as tall as the body. **Ours**, because the drawn triangles are not kept in memory |
+| Left click | Selects; on nothing it clears, which also ends the attack | The same |
+| Right click | Selects and attacks | The same |
+| Attack or ability without an enemy selected | Takes the one that tab would take | The same |
+
+Not built: friends, assist, focus, last target.
+
 ## 15. Camera
 
 Read again in the client on 18 December 2026, because the first version of this section was too short to build from. C = WC:UIUtil/Camera.cpp,

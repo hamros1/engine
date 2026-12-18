@@ -208,6 +208,16 @@ Clips carry named markers. Three matter for a swing:
 
 Other markers: footsteps (Walk 533/0, Run 367/33), missile release (SpellCastDirected 200, SpellCastOmni 300), weapon changes place (Sheath 500, HipSheath 567), body hits the ground (Death 1300 and 2000).
 
+**Built on 18 December 2026** in `client/view/stage.d`, `client/view/animator.d`, `data/look/weapon_motions.txt` and `data/look/spell_motions.txt`.
+`formats` renames $CPP to "react", and $CAH and $AH0 to $AH3 to "hit". Differences from WoW:
+
+- A result whose marker never comes, because a stun or death cut the strike off, shows after 1 s. The second is **ours**.
+- Other units turn by half of what is left in each sixtieth of a second, whatever the frame rate. WoW does it per frame (U:3376-3567), so there it
+  depends on the frame rate. WoW's average over the last four differences is left out.
+- The flinch is a layer of its own, not the outgoing slot. Its weight is the same: three quarters, falling to nothing over the clip.
+- A killing blow shows its whole size, with what went beyond the health, as WoW does: the packet carries the full damage, and the excess beside it.
+- Blood, sounds, blocking and two-handed weapons are not built.
+
 ## 10. Casting
 A spell points to a SpellVisual (9,406 rows), which points to kits (8,663 rows): precast, cast, channel, impact, state. A kit names a start animation, a loop animation, effects, a sound and a shake.
 

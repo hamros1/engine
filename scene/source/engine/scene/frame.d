@@ -48,6 +48,13 @@ pure nothrow @nogc @safe:
         return fieldOfView / sqrt(aspect * aspect + 1);
     }
 
+    /// The direction to a place in the picture: x from -1 at the left to 1, y from -1 at the bottom to 1.
+    Vec3 towards(float x, float y, float aspect) const
+    {
+        const tall = tan(height(aspect) / 2);
+        return normalized(forward + right * (x * tall * aspect) + up * (y * tall));
+    }
+
     /// From the world to the picture. Depth is 1 at the near plane and 0 infinitely far away.
     Mat4 projection(float aspect) const
     {

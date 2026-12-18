@@ -179,10 +179,21 @@ private Marker[] readMarkers(const(ubyte)[] file, const(ubyte)[] keys, size_t se
         string name;
         foreach (letter; raw)
             name ~= char(letter & 127);
-        markers ~= markersOf(file, keys, one, name, sequence);
+        markers ~= markersOf(file, keys, one, neutral(name), sequence);
     }
     markers.sort!((a, b) => a.at != b.at ? a.at < b.at : a.name < b.name);
     return markers;
+}
+
+/// The moments of a strike that we use: when the other one reacts, and when it lands. The rest keep WoW's names.
+private string neutral(string name) pure @safe
+{
+    switch (name)
+    {
+    case "$CPP": return "react";
+    case "$CAH", "$AH0", "$AH1", "$AH2", "$AH3": return "hit";
+    default: return name;
+    }
 }
 
 private Marker[] markersOf(const(ubyte)[] file, const(ubyte)[] keys, ref ByteReader event, string name, size_t sequence) pure @safe

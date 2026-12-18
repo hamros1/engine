@@ -1,10 +1,10 @@
 /// Moves the body of one unit: which clips it plays, how they follow each other, and where its hips point.
 module engine.client.view.animator;
 
-import engine.assets.animation : Bone, BoneRole, Clip;
+import engine.assets.animation : Bone, BoneRole, Clip, Marker;
 import engine.client.camera : shortWay;
 import engine.client.view.bodypose : below, BodyPose, mix, sample, take, toMatrices;
-import engine.client.view.motions : Motion, MotionSet, onFoot;
+import engine.client.view.motions : isMelee, isReady, Motion, MotionSet, onFoot;
 import engine.core.math : Mat4, Vec3;
 import engine.core.random : Random;
 import engine.game.unit : Medium;
@@ -47,6 +47,7 @@ private struct Channel
     float rate = 1;
     private BodyPose before;    /// what was shown when the clip began. Standing still, so three changes in a row cannot leap
     private float faded = 1;
+    private float heardTo = -1; /// the markers up to here were reported
 
     bool ended() const
     {
@@ -67,6 +68,20 @@ private struct Channel
         this.loops = loops;
         this.time = time;
         rate = 1;
+        heardTo = time - 1;
+    }
+
+    /// The markers that were passed since it was last asked. For clips that play once.
+    const(Marker)[] passed()
+    {
+        size_t from, to;
+        foreach (marker; clip.markers)
+        {
+            from += marker.at <= heardTo;
+            to += marker.at <= time;
+        }
+        heardTo = time;
+        return clip.markers[from .. to];
     }
 
     /// Returns whether a loop began again.
@@ -113,6 +128,12 @@ struct Animator
     private float hips_ = 0, spin = 0;
     private float straighten = 0;   /// seconds left to swing back from going sideways
     private BodyPose pose, over;
+    private bool hasNext;
+    private Motion next;            /// waits for the strike that still runs
+    private const(Clip)* wound;     /// fades over all that is shown
+    private float woundTime = 0;
+    private bool woundAll;          /// on the whole body
+    const(Marker)[] reached;        /// moments of the strike that passed in the last advance
 
     this(const(Bone)[] bones, const(MotionSet)* set, float facing, ulong seed)
     {
@@ -138,8 +159,47 @@ struct Animator
     }
 
     /// Shows this once, or for as long as it loops until stopAction. The legs go on running if the unit does.
+    /// A strike does not cut off another: the first runs at twice its speed and the newest waits.
     void act(Motion motion)
     {
+        if (acting && isMelee(action.motion) && isMelee(motion) && !action.ended)
+        {
+            action.rate = 2;
+            next = motion;
+            hasNext = true;
+            return;
+        }
+        begin(motion);
+    }
+
+    /// Is that what it does now?
+    bool shows(Motion motion) const
+    {
+        return acting && action.motion == motion;
+    }
+
+    /// The rest of the strike at half speed, because it met nothing.
+    void swingThrough()
+    {
+        if (acting && isMelee(action.motion))
+            action.rate = 0.5f;
+    }
+
+    /// A hit taken. It only tinges what is shown, from three quarters down to nothing, and interrupts nothing.
+    void flinch(Motion motion, const Showing unit)
+    {
+        if (!unit.alive)
+            return;
+        const entry = &set.entries[motion];
+        wound = &entry.variations[random.below(cast(uint) entry.variations.length)];
+        woundTime = 0;
+        const stands = unit.velocity.x == 0 && unit.velocity.y == 0 && unit.medium == Medium.ground;
+        woundAll = motion == Motion.flinch && stands || !acting && (base.motion == Motion.idle || isReady(base.motion));
+    }
+
+    private void begin(Motion motion)
+    {
+        hasNext = false;
         const entry = &set.entries[motion];
         const which = random.below(cast(uint) entry.variations.length);
         if (actionShare <= 0)
@@ -150,11 +210,15 @@ struct Animator
 
     void stopAction()
     {
-        acting = false;
+        acting = hasNext = false;
     }
 
     void advance(const Showing unit, float seconds)
     {
+        reached = null;
+        woundTime += seconds * 1000;
+        if (wound && woundTime >= wound.length)
+            wound = null;
         const vertical = Vec3(unit.velocity.x, unit.velocity.y, 0);
         const speed = sqrt(vertical.x * vertical.x + vertical.y * vertical.y);
         turnHips(unit, speed, seconds);
@@ -168,11 +232,14 @@ struct Animator
         inAir = unit.medium == Medium.air;
 
         if (!unit.alive || unit.stunned)
-            acting = false;
+            acting = hasNext = false;
         if (action.clip)
         {
             action.advance(seconds);
-            if (action.ended)
+            reached = action.passed;
+            if (action.ended && hasNext)
+                begin(next);
+            else if (action.ended)
                 acting = false;
             const step = seconds * 1000 / max(1, action.clip.blend);
             actionShare = clamp(actionShare + (acting ? step : -step), 0, 1);
@@ -190,6 +257,14 @@ struct Animator
             action.evaluate(over);
             foreach (i, ref joint; pose.joints)
                 mix(joint, over.joints[i], upper[i] ? actionShare : actionShare * legShare);
+        }
+        if (wound)
+        {
+            sample(*wound, woundTime, over);
+            const left = 1 - woundTime / wound.length;
+            foreach (i, ref joint; pose.joints)
+                if (woundAll || upper[i])
+                    mix(joint, over.joints[i], 0.75f * left * left * (3 - 2 * left));
         }
         if (closed.length)
             take(pose, grip, closed);
@@ -330,12 +405,12 @@ version (unittest)
     import std.traits : EnumMembers;
 
     /// Root, a leg, a spine and a hand. In each clip the leg and the hand stand at the number of the motion, plus the share of the clip.
-    private const(Bone)[] sampleBones()
+    package const(Bone)[] sampleBones()
     {
         return [Bone(-1, Vec3.init, BoneRole.root), Bone(0), Bone(0, Vec3.init, BoneRole.spine), Bone(2)];
     }
 
-    private MotionSet* sampleSet()
+    package MotionSet* sampleSet()
     {
         MotionDef[] defs;
         Clip[] clips;
@@ -348,6 +423,8 @@ version (unittest)
             Clip clip = {number: number, length: 1000, blend: 100, weight: 1};
             const line = Track!Vec3([0, 1000], [Vec3(number, 0, 0), Vec3(number + 1, 0, 0)]);
             clip.bones = [BoneMotion.init, BoneMotion(line), BoneMotion.init, BoneMotion(line)];
+            if (isMelee(motion))
+                clip.markers = [Marker("react", 100), Marker("hit", 400)];
             clips ~= clip;
         }
         return new MotionSet(defs, clips);
@@ -406,6 +483,55 @@ unittest // a strike on the run: the legs run on, and neither starting nor stopp
     }
     m = after(animator, running(7), 20);
     assert(handOf(m) <= Motion.run + 1);                    // over, and the arms run again
+}
+
+unittest // a second strike waits while the first hurries; each marker is passed once; a miss ends slowly
+{
+    auto animator = Animator(sampleBones, sampleSet, 0, 1);
+    string[] names;
+    void pass(uint frames)
+    {
+        foreach (i; 0 .. frames)
+        {
+            animator.advance(running(0), frame);
+            foreach (marker; animator.reached)
+                names ~= marker.name;
+        }
+    }
+    animator.act(Motion.strikeOneHand);
+    pass(12);                                   // 200 ms
+    assert(names == ["react"]);
+    animator.act(Motion.strikeOffHand);
+    pass(13);                                   // 200 + 433 at twice the speed
+    assert(names == ["react", "hit"] && animator.action.motion == Motion.strikeOneHand);
+    pass(12);                                   // over at 400 ms after the second blow
+    assert(animator.action.motion == Motion.strikeOffHand && names == ["react", "hit"]);
+    pass(26);
+    assert(names.length == 4);
+    animator.swingThrough();
+    const before = animator.action.time;
+    pass(6);
+    assert(abs(animator.action.time - before - 50) < 0.1);
+}
+
+unittest // a flinch begins at three quarters and is gone when its clip ends. On the run only the upper body shows it
+{
+    auto animator = Animator(sampleBones, sampleSet, 0, 1);
+    after(animator, running(0), 60);
+    animator.flinch(Motion.flinch, running(0));
+    Mat4[] m;
+    animator.show(running(0), m);
+    assert(abs(legOf(m) - 0.75f * Motion.flinch) < 0.26 && abs(handOf(m) - legOf(m)) < 1e-5);
+    after(animator, running(0), 61);
+    assert(animator.wound is null);
+    after(animator, running(7), 30);
+    animator.flinch(Motion.flinchFighting, running(7));
+    animator.show(running(7), m);
+    assert(legOf(m) <= Motion.run + 1 && handOf(m) > Motion.run + 1);
+    Showing dead = {alive: false};
+    animator.wound = null;
+    animator.flinch(Motion.flinch, dead);
+    assert(animator.wound is null);
 }
 
 unittest // the same foot stays down between walking and running, and the pace follows the speed

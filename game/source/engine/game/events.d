@@ -1,7 +1,7 @@
 /// What happened. Procs, the match, the combat log, sounds and effects read it. None of them changes it.
 module engine.game.events;
 
-import engine.game.defs : AuraKind, Power, School, Schools, SpellId;
+import engine.game.defs : AuraKind, Hand, Power, School, Schools, SpellId;
 import engine.game.unit : UnitId;
 import std.sumtype : SumType;
 
@@ -36,6 +36,7 @@ struct Damaged
     Outcome outcome;
     bool periodic;
     int amount, absorbed, overkill;
+    Hand hand;              /// that struck, for an auto attack
 }
 
 struct AuraApplied { UnitId target; UnitId caster; SpellId spell; }

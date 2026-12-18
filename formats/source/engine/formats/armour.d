@@ -24,11 +24,15 @@ enum Region : ubyte
 private immutable string[Region.max + 1] folders = ["armuppertexture", "armlowertexture", "handtexture", "torsouppertexture",
     "torsolowertexture", "leguppertexture", "leglowertexture", "foottexture"];
 
+/// Not a weapon. Our number.
+enum uint noWeapon = 255;
+
 /// How one item looks.
 struct Display
 {
     bool worn;
     uint kind;                          /// WoW's number for where it can be worn
+    uint weapon = noWeapon;             /// WoW's number for the kind of weapon
     string[2] models, pictures;
     uint[3] shapes;
     uint flags;
@@ -68,6 +72,9 @@ struct Wardrobe
         const at = rowOf(items, item);
         const row = rowOf(displays, items.get!uint(at, 5));
         Display display = {worn: true, kind: items.get!uint(at, 6), flags: displays.get!uint(row, 10)};
+        enum uint weapons = 2;          // WoW's class of items
+        if (items.get!uint(at, 1) == weapons)
+            display.weapon = items.get!uint(at, 2);
         foreach (i; 0 .. 2)
         {
             display.models[i] = displays.text(row, 1 + i);

@@ -77,20 +77,20 @@ import std.math : PI;
     const health = world.unit(first).health;
     play(world, 17, use(first, "frostbolt", second));
     const ends = world.unit(first).cast_.ends;
-    auto hit = play(world, 50, use(second, "sinister_strike", first)).only!Damaged[0];
+    auto hit = play(world, 50, useOnly(second, "sinister_strike", first)).only!Damaged[0];
     assert(hit.amount == 0 && hit.absorbed > 0 && world.unit(first).health == health);
     assert(world.unit(first).cast_.ends == ends);
     removeAuras(world, world.unit(first), AuraEnd.removed, (const ref a) => a.spell == spell("ice_barrier"));
     play(world, 1000);
-    play(world, 50, use(second, "sinister_strike", first));
+    play(world, 50, useOnly(second, "sinister_strike", first));
     assert((world.unit(first).cast_.ends - ends).count == 30);
 }
 
 @safe unittest // ice block frees from everything, stops everything, and can be left early
 {
     auto world = duel(withoutLuck(), mage, rogue, 3);
-    play(world, 1000, use(second, "sinister_strike", first));
-    play(world, 1000, use(second, "rupture", first));
+    play(world, 1000, useOnly(second, "sinister_strike", first));
+    play(world, 1000, useOnly(second, "rupture", first));
     assert(hasAura(world, world.unit(first), AuraKind.periodicDamage));
     play(world, 50, use(first, "ice_block"));
     assert(!hasAura(world, world.unit(first), AuraKind.periodicDamage));
@@ -133,4 +133,17 @@ import std.math : PI;
     assert(unit.body_.position == Vec3.init && unit.body_.facing == 0 && !unit.isCasting && !unit.attacking);
     play(world, 1000, order(first, Move(Vec3(50, 0, 0), 0)));
     assert(world.unit(first).body_.position.x < 7.01);
+}
+
+@safe unittest // an ability begins the auto attack, and each blow says which hand struck. The sword takes 2.6 s, the dagger 1.4 s
+{
+    auto world = duel(withoutLuck(), rogue, mage, 3);
+    assert(play(world, 3000).only!Damaged.length == 0);
+    const events = play(world, 2000, use(first, "sinister_strike", second)).only!Damaged;
+    assert(world.unit(first).attacking == second);
+    size_t[2] blows;
+    foreach (ref blow; events)
+        if (!blow.spell)
+            blows[blow.hand]++;
+    assert(blows[Hand.main] == 1 && blows[Hand.off] == 2);      // both were ready, so they strike at once and go on
 }

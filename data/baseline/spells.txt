@@ -164,7 +164,7 @@ defense = melee
 power = energy
 globalCooldownMs = 1000
 cost = 45
-flags = meleeRange, facesTarget, refundOnMiss
+flags = meleeRange, facesTarget, refundOnMiss, startsAttack
 tags = blade_strikes
 
 [eviscerate]  # 48668. The shares of attack power are the tooltip's range
@@ -174,7 +174,7 @@ defense = melee
 power = energy
 globalCooldownMs = 1000
 cost = 35
-flags = meleeRange, facesTarget, finisher, refundOnMiss
+flags = meleeRange, facesTarget, finisher, refundOnMiss, startsAttack
 tags = blade_strikes, finishers
 
 [rupture]  # 48672. 6% of attack power for each combo point, over the whole duration
@@ -187,7 +187,7 @@ mechanic = bleed
 cost = 25
 durationMs = 6000
 durationMaxMs = 16000
-flags = meleeRange, facesTarget, finisher, refundOnMiss
+flags = meleeRange, facesTarget, finisher, refundOnMiss, startsAttack
 tags = finishers
 
 [kidney_shot]  # 8643
@@ -202,7 +202,7 @@ cost = 25
 cooldownMs = 20000
 durationMs = 1000
 durationMaxMs = 6000
-flags = meleeRange, facesTarget, finisher, refundOnMiss
+flags = meleeRange, facesTarget, finisher, refundOnMiss, startsAttack
 tags = finishers
 
 [cheap_shot]  # 1833
@@ -215,7 +215,7 @@ mechanic = stun
 diminishing = opening_stun
 cost = 60
 durationMs = 4000
-flags = meleeRange, facesTarget, needsStealth, refundOnMiss
+flags = meleeRange, facesTarget, needsStealth, refundOnMiss, startsAttack
 
 [kick]  # 1766
 id = 21
@@ -226,7 +226,7 @@ globalCooldownMs = 0
 cost = 25
 cooldownMs = 10000
 durationMs = 5000
-flags = meleeRange, facesTarget
+flags = meleeRange, facesTarget, startsAttack
 
 [stealth]  # 1784
 id = 22

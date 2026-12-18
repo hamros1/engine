@@ -6,10 +6,10 @@ import engine.assets.files : FileSource;
 import engine.assets.model : Attachment, Model, TextureSlot;
 import engine.assets.terrain : cellTriangles, TerrainTile;
 import engine.assets.texture : TextureData;
-import engine.client.view.motions : MotionSet, MotionTables;
+import engine.client.view.motions : MotionDef, MotionSet;
+import engine.client.view.stage : Look;
 import engine.core.math : Mat4, Quat, Vec3;
-import engine.core.table : Key, MaxLength, Numbered, Table;
-import engine.core.tabletext : loadTables;
+import engine.apps.studio.tables : OutfitDef;
 import engine.formats.armour : Outfit, Point, Slot, Wardrobe;
 import engine.formats.body_ : Looks, readBody;
 import engine.formats.dbc : Dbc;
@@ -17,6 +17,7 @@ import engine.formats.light : lightAt, noon;
 import engine.formats.map : readMap, readModel, WholeMap;
 import engine.formats.motion : clipPathOf, readBones, readClips;
 import engine.game.collision : CollisionMap, Triangle;
+import engine.game.defs : Hand;
 import engine.render.renderer : Renderer;
 import engine.scene.frame : AssetId, Fill, Instance, Sky;
 import std.algorithm : canFind, map;
@@ -68,7 +69,7 @@ Place loadPlace(Renderer renderer, FileSource files, string name)
 }
 
 /// Ground, buildings and props, as far as they block the way. Water is left out.
-private Triangle[] solidOf(const ref WholeMap whole)
+package Triangle[] solidOf(const ref WholeMap whole)
 {
     Triangle[] triangles;
     foreach (placement; whole.placements)
@@ -112,11 +113,19 @@ struct Fighter
     private uint[] points;          /// where each of them is, as an attachment
     const(Bone)[] bones;
     MotionSet motions;
+    private uint[Hand.max + 1] weapons;
     float eyes = 0;                 /// the height that the camera looks from
 
     bool holds(Point hand) const
     {
         return points.canFind(hand);
+    }
+
+    Look look() const return
+    {
+        Look result = {bones: bones, motions: &motions, weapons: weapons};
+        result.holds = [holds(Point.rightHand), holds(Point.leftHand)];
+        return result;
     }
 
     /// The body and what hangs on it, standing there with these bones.
@@ -137,28 +146,12 @@ struct Fighter
     }
 }
 
-@Table("outfits") struct OutfitDef
+/// A human who wears that outfit, or nothing when there is no such.
+Fighter loadFighter(Renderer renderer, FileSource files, const MotionDef[] defs, const OutfitDef[] outfits, string outfitName)
 {
-    @Key @Numbered uint id;
-    @MaxLength(16) string outfit;
-    Slot slot;
-    uint item;
-}
-
-private struct LookTables
-{
-    OutfitDef[] outfits;
-}
-
-/// A human who wears that outfit of data/look/outfits.txt, or nothing when it has no such.
-Fighter loadFighter(Renderer renderer, FileSource files, string root, string outfitName)
-{
-    import engine.platform.files : readTextFile;
-    import std.path : buildPath;
-
     Outfit outfit;
     const wardrobe = Wardrobe(files);
-    foreach (def; loadTables!LookTables(["outfits": readTextFile(buildPath(root, "data/look/outfits.txt"))]).outfits)
+    foreach (def; outfits)
         if (def.outfit == outfitName)
             outfit[def.slot] = wardrobe[def.item];
 
@@ -175,7 +168,6 @@ Fighter loadFighter(Renderer renderer, FileSource files, string root, string out
         return Fill(slot, id);
     }
     const file = files.read(path);
-    const defs = loadTables!MotionTables(["motions": readTextFile(buildPath(root, "data/look/motions.txt"))]).motions;
     const clips = readClips(file, defs.map!(def => uint(def.clip)).array,
         (number, variation) => files.read(clipPathOf(path, number, variation)));
 
@@ -192,6 +184,7 @@ Fighter loadFighter(Renderer renderer, FileSource files, string root, string out
         if (point.id == 17)             // WoW's point for the breath, at the mouth. The rest is WoW's too
             fighter.eyes = point.position.z + 0.0972f;
     fighter.motions = MotionSet(defs, clips);
+    fighter.weapons = [outfit[Slot.mainHand].weapon, outfit[Slot.offHand].weapon];
     foreach (i, ref thing; body_.attached)
     {
         const name = text(outfitName, " thing ", i);
@@ -218,6 +211,7 @@ unittest // running from the middle of Nagrand Arena in every direction: nobody 
 {
     import engine.core.flags : Flags;
     import engine.core.math : length;
+    import engine.core.tabletext : loadTables;
     import engine.formats.client : clientFiles;
     import engine.game.control : Button, MoveInput, OwnState, predict;
     import engine.game.defs : MovementDef;

@@ -101,11 +101,11 @@ import std.math : isClose;
 @safe unittest // combo points and finishers
 {
     auto world = duel(withoutLuck(), rogue, mage, 3);
-    auto events = play(world, 1000, use(first, "sinister_strike", second));
+    auto events = play(world, 1000, useOnly(first, "sinister_strike", second));
     assert(world.unit(first).comboPoints == 1 && world.unit(first).powers[Power.energy].whole == 67);     // 100 - 45 + 12.5
-    play(world, 1000, use(first, "sinister_strike", second));
+    play(world, 1000, useOnly(first, "sinister_strike", second));
     assert(world.unit(first).comboPoints == 2);
-    events = play(world, 10_050, use(first, "rupture", second));
+    events = play(world, 10_050, useOnly(first, "rupture", second));
     const ticks = events.only!Damaged;
     // 10 s with two points. Each tick: (127 + 36 + 4864.08 x 0.12 / 5) x 0.70065, and armour does not count
     assert(ticks.length == 5 && ticks.all!(d => d.periodic && d.amount == cast(int)((163 + 4864.08 * 0.12 / 5) * 0.700651)));
@@ -117,7 +117,7 @@ import std.math : isClose;
 @safe unittest // energy comes back at 12.5 a second with a talent, mana from spirit only after a pause
 {
     auto world = duel(withoutLuck(), rogue, mage, 3);
-    play(world, 17, use(first, "sinister_strike", second));
+    play(world, 17, useOnly(first, "sinister_strike", second));
     const energy = world.unit(first).powers[Power.energy].parts;
     play(world, 1000);
     assert(world.unit(first).powers[Power.energy].parts == energy + 10 * powerUnit * 5 / 4);

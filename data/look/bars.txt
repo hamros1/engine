@@ -1,0 +1,101 @@
+# What lies on the action bar of a new character: places 1 to 12, on the keys 1 to 0, - and =. The order is ours.
+
+[rogue_1]
+class = rogue
+place = 1
+spell = sinister_strike
+
+[rogue_2]
+class = rogue
+place = 2
+spell = eviscerate
+
+[rogue_3]
+class = rogue
+place = 3
+spell = kidney_shot
+
+[rogue_4]
+class = rogue
+place = 4
+spell = kick
+
+[rogue_5]
+class = rogue
+place = 5
+spell = cheap_shot
+
+[rogue_6]
+class = rogue
+place = 6
+spell = rupture
+
+[rogue_7]
+class = rogue
+place = 7
+spell = slice_and_dice
+
+[rogue_8]
+class = rogue
+place = 8
+spell = evasion
+
+[rogue_9]
+class = rogue
+place = 9
+spell = sprint
+
+[rogue_10]
+class = rogue
+place = 10
+spell = vanish
+
+[rogue_11]
+class = rogue
+place = 11
+spell = stealth
+
+[mage_1]
+class = mage
+place = 1
+spell = frostbolt
+
+[mage_2]
+class = mage
+place = 2
+spell = ice_lance
+
+[mage_3]
+class = mage
+place = 3
+spell = frost_nova
+
+[mage_4]
+class = mage
+place = 4
+spell = fire_blast
+
+[mage_5]
+class = mage
+place = 5
+spell = counterspell
+
+[mage_6]
+class = mage
+place = 6
+spell = ice_barrier
+
+[mage_7]
+class = mage
+place = 7
+spell = icy_veins
+
+[mage_8]
+class = mage
+place = 8
+spell = ice_block
+
+[mage_9]
+class = mage
+place = 9
+spell = fireball
