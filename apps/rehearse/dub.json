@@ -25,6 +25,34 @@
         },
         "engine-client": {
             "path": "../../client"
+        },
+        "engine-net": {
+            "path": "../../net"
+        },
+        "engine-protocol": {
+            "path": "../../protocol"
         }
-    }
+    },
+    "configurations": [
+        {
+            "name": "application"
+        },
+        {
+            "name": "unittest",
+            "sourcePaths": [
+                "source",
+                "test"
+            ],
+            "importPaths": [
+                "source",
+                "test"
+            ],
+            "excludedSourceFiles": [
+                "source/engine/apps/rehearse/main.d"
+            ],
+            "dflags": [
+                "-main"
+            ]
+        }
+    ]
 }

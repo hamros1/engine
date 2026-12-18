@@ -1,0 +1,517 @@
+/// The two ends meet only here. No server state ever goes to ClientState.
+module engine.apps.rehearse.test.world;
+
+import engine.apps.rehearse.files : areas, baseline, smallArena;
+import engine.client.state : ClientState, Picture;
+import engine.client.view.track : Track;
+import engine.core.bytes : ByteWriter, WireException;
+import engine.core.flags : Flags;
+import engine.core.math : Vec3;
+import engine.core.time : Tick, ticksPerSecond, toMs;
+import engine.game.cast_ : freeFrom;
+import engine.game.control : Button, ownState, OwnState;
+import engine.game.defs : ClassId, SpellId, Stat;
+import engine.game.mapdata : buildCollision, standingAt;
+import engine.game.rules : Rules;
+import engine.game.space : canSee;
+import engine.game.unit : Aura, Unit, UnitId;
+import engine.game.world : World;
+import engine.net : Connection, LinkSimulation, memoryPair, NetChannel = Channel, Packet, ServerConnection, simulate;
+import engine.protocol;
+import engine.server.gate : Admission, FromGate, Gate, GateRules;
+import engine.server.matches : Character, MatchPlan, Matches;
+import std.algorithm : filter;
+import std.array : array;
+import std.math : abs, PI;
+
+private enum root = "../..";
+private enum mage = ClassId(1), rogue = ClassId(2);
+// data/baseline/spells.txt
+private enum bolt = SpellId(2), lance = SpellId(3), barrier = SpellId(7), strike = SpellId(16),
+    kick = SpellId(21), stealth = SpellId(22), sprint = SpellId(24);
+
+/// A copy of the changing rule values at a tick, before the next step can overwrite them.
+/// The arena fits entirely inside sight. In these fights everyone targets their opponent.
+private struct Sample
+{
+    ulong through;                          // cumulative frames at the end of this tick
+    Tick at;
+    OwnState self;
+    struct Saved
+    {
+        const Unit unit;                    // only its value fields are used
+        const(Aura)[] auras;                // copy the changing elements too
+    }
+    Saved[] visible;
+    Tick[uint] ready;
+    bool over;
+    uint sendEvery;
+
+    static Sample take(const World world, ushort you, ulong through, uint sendEvery)
+    {
+        const viewer = &world.unit(UnitId(you));
+        Sample s;
+        s.through = through;
+        s.at = world.now;
+        s.self = ownState(world, viewer.id, 0);
+        s.over = world.ended;
+        s.sendEvery = sendEvery;
+        foreach (ref unit; world.units)
+            if (canSee(world, *viewer, unit))
+                s.visible ~= Saved(unit, unit.auras.filter!(a => !world.rules.isPassive(a.spell)).array);
+        foreach (ref row; world.rules.tables.classSpells)
+            if (row.class_ == viewer.class_ && row.level <= viewer.level && !world.rules.isPassive(row.spell))
+                s.ready[row.spell.value] = freeFrom(world, *viewer, row.spell);
+        return s;
+    }
+
+    void check(const ref Picture view, const Rules rules, ushort you) const
+    {
+        assert(view.area.you == you && view.units.length == visible.length);
+        assert(view.match.phase == (over ? MatchPhase.over : MatchPhase.running));
+        assert(view.latest <= at);
+        foreach (spell, end; ready)
+            assert(view.cooldownLeft(spell, at) == toMs(end - at));
+        foreach (ref saved; visible)
+        {
+            const unit = &saved.unit;
+            const id = cast(ushort) unit.id.value;
+            const own = id == you;
+            assert(id in view.units);
+            const seen = &view.units[id];
+            assert(seen.definition == unit.class_.value && seen.side == unit.side && seen.level == unit.level);
+            assert(seen.maxHealth == cast(uint) unit.stat(Stat.maxHealth));
+            assert(seen.vitals.health == unit.health);
+            assert(seen.vitals.comboPoints == (own ? unit.comboPoints : 0));
+            const power = unit.powers[rules.class_(unit.class_).power].whole;
+            // Regeneration is sampled at 10 Hz. Spending and damage are immediate.
+            assert(seen.vitals.power == power || (seen.vitals.power < power && at.number - seen.vitals.tick < 6));
+            assert(seen.casting.spell == unit.cast_.spell.value);
+            if (unit.isCasting)
+            {
+                assert(seen.casting.end == unit.cast_.ends && seen.casting.target == unit.cast_.target.value);
+                assert(seen.casting.start == unit.cast_.ends - unit.cast_.length);
+            }
+            if (own)
+                assert(toMs(view.globalEnds - at) == toMs(unit.globalCooldownEnds - at));
+            assert(seen.auras.length == saved.auras.length);
+            foreach (ref aura; saved.auras)
+            {
+                bool found;
+                foreach (slot, ref shown; seen.auras)
+                    if (shown.data.spell == aura.spell.value && shown.data.caster == aura.caster.value)
+                    {
+                        assert(slot == shown.data.slot);
+                        assert(shown.data.stacks == (rules.spell(aura.spell).maxStacks > 1 ? aura.stacks : aura.charges));
+                        assert(shown.data.durationMs == toMs(aura.length));
+                        assert(shown.remaining(at) == (aura.length.count ? toMs(aura.ends - at) : 0));
+                        found = true;
+                    }
+                assert(found);
+            }
+            if (at.number % sendEvery == 0)
+            {
+                assert(view.lastSnapshot == at.number && seen.pose.at == at);
+                const body_ = unit.body_;
+                if (own)
+                {
+                    assert(view.reported.body_.position == body_.position && view.reported.body_.velocity == body_.velocity);
+                    assert(view.reported.limits == self.limits && view.reported.mayTurn == self.mayTurn && view.reported.alive == self.alive);
+                }
+                else
+                {
+                    // Nearest 1/32 yard and 1/65536 turn, allowing float rounding at the area origin.
+                    const difference = seen.pose.position - body_.position;
+                    foreach (axis; difference.tupleof)
+                        assert(abs(axis) <= 1.0 / 64 + 0.0001);
+                    assert(abs(seen.pose.facing - body_.facing) <= PI / 65536 + 0.00001);
+                    assert(seen.track.shown(at.number + Track.delay).position == seen.pose.position);
+                }
+                assert(seen.pose.medium == body_.medium);
+            }
+            if (over)
+            {
+                assert(view.match.deaths[unit.side] == (unit.health == 0));
+                if (unit.health)
+                    assert(view.match.winner == unit.side);
+            }
+        }
+    }
+}
+
+private final class Player
+{
+    ClientState client;
+    Connection link;
+    ServerConnection server;
+    const(Rules) rules;
+    ushort you;
+    uint session;
+    ulong received, checked;
+    Sample[] due;
+    bool finished;
+    uint hits, answers, starts;
+
+    this(const ref MatchPlan plan)
+    {
+        rules = plan.rules;
+        client = ClientState(plan.map, plan.rules.movement);
+    }
+
+    void send(T)(const T message)
+    {
+        ByteWriter writer;
+        encode(writer, message);
+        enum info = messageInfoFor!T;
+        link.send(cast(NetChannel) info.channel, info.op, writer.bytes);
+        link.flush();
+    }
+
+    void castSpell(SpellId id, ushort target)
+    {
+        const spell = rules.spell(id);
+        send(client.press(id, target, spell.castMs, spell.globalCooldownMs));
+    }
+
+    void collect()
+    {
+        // A simulated stream can accept another frame without delivering one yet.
+        for (;;)
+        {
+            Packet packet;
+            const before = link.statistics.receivedPackets;
+            if (!link.receive(packet))
+            {
+                if (before == link.statistics.receivedPackets)
+                    return;
+                continue;
+            }
+            client.read(packet.op, packet.body_);
+            ++received;
+            if (packet.op == Opcode.combatHit)
+            {
+                assert(client.world.hits.length && client.world.hits[$ - 1].target in client.world.units);
+                ++hits;
+            }
+            answers += packet.op == Opcode.castAnswer;
+            starts += packet.op == Opcode.castStarted;
+            verify();
+        }
+    }
+
+    void verify()
+    {
+        while (due.length && due[0].through <= received)
+        {
+            assert(due[0].through == received);
+            due[0].check(client.world, rules, you);
+            finished = due[0].over;
+            ++checked;
+            due = due[1 .. $];
+        }
+    }
+}
+
+private final class Fight
+{
+    Gate gate;
+    Matches matches;
+    MatchPlan plan;
+    Player[] players;
+    ulong step;
+    double seconds = 0;
+    bool delayed;
+    bool compare;
+
+    this(bool delayed = false)
+    {
+        this.delayed = delayed;
+        const places = smallArena(root);
+        auto left = standingAt(places, "blue"), right = standingAt(places, "red");
+        right.position = left.position + Vec3(3, 0, 0);         // within melee reach on the west floor
+        auto rules = new Rules(baseline(root));
+        plan = MatchPlan(areas(root)[0], rules, buildCollision(places), rules.tables.matchModes[0].id, 1, [left, right]);
+        gate = new Gate(GateRules.init, ticket => Admission(true, ticket[0]));
+        matches = new Matches(plan, account => Character(account == 1 ? "Erna" : "Bo", account == 1 ? mage : rogue, 80), 1);
+        players = [login(1), login(2)];
+    }
+
+    Player login(ubyte account)
+    {
+        auto pair = memoryPair();
+        gate.connected(pair.server);
+        auto p = new Player(plan);
+        p.you = account;
+        p.server = pair.server;
+        p.link = delayed ? simulate(pair.client, LinkSimulation(100, 0, 2, 100), account, () => seconds) : pair.client;
+        p.send(Hello(protocolHash, 1, [account]));
+        return p;
+    }
+
+    void run(uint count = 1)
+    {
+        foreach (_; 0 .. count)
+        {
+            ++step;
+            seconds = step / 60.0;
+            foreach (p; players)
+            {
+                p.client.beginStep(step);
+                if (step % ticksPerSecond == 0 && p.client.state != State.newConnection)
+                    p.send(Ping(cast(uint) step, cast(uint) p.client.nowMs));
+                p.link.flush();
+            }
+            const events = gate.poll(seconds, &matches.tickOf);
+            foreach (ref event; events)
+                if (event.kind == FromGate.Kind.arrived)
+                    players[event.account - 1].session = event.session;
+            matches.step(gate, events, seconds);
+            gate.flush();
+            foreach (p; players)
+            {
+                const state = matches.stateOf(p.session);
+                if (compare && state && state.now.number > p.checked + p.due.length)
+                {
+                    p.due ~= Sample.take(state, p.you, p.server.statistics.sentPackets, plan.area.sendEvery);
+                    p.verify();                             // even a step in which nothing was sent
+                }
+                p.collect();
+            }
+        }
+    }
+}
+
+unittest // Whole fights through the gate. Every tick is checked once, after its last frame arrives.
+{
+    foreach (delayed; [false, true])
+    {
+        auto fight = new Fight(delayed);
+        fight.compare = true;
+        auto one = fight.players[0], two = fight.players[1];
+        fight.run(60);
+        one.send(SetTarget(2));
+        two.send(SetTarget(1));
+        fight.run(30);
+        one.castSpell(barrier, 0);
+        fight.run(100);
+        one.castSpell(bolt, 2);
+        fight.run(30);
+        two.castSpell(kick, 1);
+        two.send(SetAttack(1));
+        foreach (i; 0 .. 60 * 90)
+        {
+            if (!two.finished && i % 75 == 0)
+                two.castSpell(strike, 1);
+            if (!one.finished && i % 120 == 0)
+                one.castSpell(i % 360 ? lance : bolt, 2);
+            one.send(one.client.move(Flags!Button.init, 0.12345f));
+            // Strafe for six steps (0.7 yards), then return. Positions change during the bad line too.
+            two.send(two.client.move(Flags!Button(i % 12 < 6 ? Button.left : Button.right), PI));
+            fight.run();
+            if (one.finished && two.finished)
+                break;
+        }
+        foreach (p; fight.players)
+        {
+            assert(p.finished && p.checked == p.client.world.match.tick && !p.due.length);
+            assert(p.hits && p.answers && p.starts && p.client.world.lastSnapshot);
+            assert((p.link.statistics.resent > 0) == delayed);
+        }
+        fight.compare = false;
+        const previous = one.client.world.area.matchId;
+        const session = one.client.welcome.session;
+        fight.run(11 * ticksPerSecond);
+        const view = &one.client.world;
+        assert(one.client.welcome.session == session && view.area.matchId != previous);
+        assert(view.match.phase == MatchPhase.running && view.match.deaths == [0, 0]);
+        assert(view.units.length == 2 && !view.cooldowns.length && !view.casts.shown.spell);
+        assert(view.casts.shown.globalLeft(one.client.nowMs) == 0 && view.globalEnds == Tick.init);
+        assert(view.lastSnapshot > 0 && view.lastSnapshot < 2 * ticksPerSecond && view.own.state.lastInput == 0);
+        foreach (ref unit; view.units)
+            assert(unit.vitals.health == unit.maxHealth && !unit.auras.length);
+    }
+}
+
+unittest // Half a wire step is pi / 65536 = 0.00004794 radians. Below that the run is exactly along x.
+{
+    auto fight = new Fight;
+    fight.run(3);
+    auto p = fight.players[0];
+    const start = p.client.world.own.state.body_.position;
+    foreach (uint i; 1 .. 61)
+    {
+        const input = p.client.move(Flags!Button(Button.forward), 0.00004f);
+        assert(input.newest == i && input.inputs[0].facing == 0);
+        const predicted = p.client.world.own.state.body_;
+        assert(predicted.facing == 0 && predicted.position.y == start.y);
+        p.send(input);
+        fight.run();
+        assert(predicted.position == fight.matches.stateOf(p.session).units[0].body_.position);
+    }
+    assert(p.client.world.reported.lastInput == 60);
+    assert(abs(p.client.world.own.shown.x - start.x - 7) < 0.0001);   // 60 steps at 7 yards per second
+    assert(fight.players[1].client.world.units[1].pose.position.x == start.x + 7);
+}
+
+unittest // The old answer must not take back the next press, even for the same spell.
+{
+    auto fight = new Fight;
+    fight.run();
+    auto p = fight.players[0];
+    auto view = &p.client.world;
+    const spell = p.rules.spell(bolt);
+    p.castSpell(bolt, 0);
+    p.client.beginStep(fight.step + 1);         // next press just before the old answer arrives
+    const next = p.client.press(bolt, 2, spell.castMs, spell.globalCooldownMs);
+    assert(view.casts.shown.spell == bolt && view.casts.shown.globalLeft(p.client.nowMs) == 1500);
+    fight.run();
+    assert(view.answers.length == 1 && view.answers[0].result == CastResult.noTarget);
+    assert(view.casts.shown.spell == bolt && !view.units[1].casting.spell);
+    assert(view.casts.shown.filled(p.client.nowMs) == 0);   // the older bar would be 1/180 full
+    const filled = 1.0 / 180;                              // one step of the predicted three seconds
+    p.send(next);
+    fight.run();
+    assert(view.answers[0].request == next.request && view.answers[0].result == CastResult.done);
+    assert(abs(view.casts.shown.filled(p.client.nowMs) - filled) < 1e-9);    // no jump when confirmed
+    p.send(StopCasting(next.request));
+    fight.run();
+    assert(!view.casts.shown.spell && view.casts.shown.globalLeft(p.client.nowMs) == 0);
+    assert(!view.units[1].casting.spell && view.ended[0].how == CastEnd.stopped);
+
+    p.castSpell(bolt, 0);
+    fight.run();
+    assert(view.answers[0].result == CastResult.noTarget);
+    assert(!view.casts.shown.spell && view.casts.shown.globalLeft(p.client.nowMs) == 0);
+    assert(!view.cooldowns.length && !view.units[1].casting.spell);
+}
+
+unittest // A hidden unit goes away with its track. A new spawn brings its current aura slots and position.
+{
+    auto fight = new Fight;
+    fight.run(3);
+    auto p = fight.players[0], other = fight.players[1];
+    p.send(p.client.move(Flags!Button.init, PI));                 // looking away
+    other.castSpell(stealth, 0);
+    fight.run();
+    assert(2 !in p.client.world.units && other.client.world.units[2].auras[0].data.spell == stealth.value);
+    other.castSpell(sprint, 0);
+    foreach (_; 0 .. 12)
+    {
+        other.send(other.client.move(Flags!Button(Button.forward), 0));
+        fight.run();
+        assert(2 !in p.client.world.units);
+    }
+    other.send(CancelAura(stealth.value));
+    fight.run();
+    const seen = &p.client.world.units[2];
+    assert(seen.auras.length == 1 && seen.auras[1].data.spell == sprint.value);
+    assert(seen.auras[1].remaining(p.client.world.latest) == 14_800);  // 15 s minus 12 steps
+    assert(seen.track.shown(0).position == seen.pose.position && seen.pose.position == fight.matches.stateOf(p.session).units[1].body_.position);
+    other.send(CancelAura(sprint.value));
+    fight.run();
+    assert(!p.client.world.units[2].auras.length);
+}
+
+unittest // Take over a running match. A previous connection's predictions cannot fill in missing messages.
+{
+    auto fight = new Fight;
+    fight.run();
+    auto old = fight.players[0];
+    old.castSpell(barrier, 0);
+    fight.run(100);
+    old.castSpell(bolt, 2);
+    fight.run();
+    assert(old.client.world.units[1].casting.spell == bolt.value);
+    const matchId = old.client.world.area.matchId;
+    auto back = fight.login(1);
+    fight.players[0] = back;
+    fight.run();
+    old.collect();
+    assert(old.client.closed && old.client.goodbye.reason == GoodbyeReason.replaced && !old.client.world.units.length);
+    auto view = &back.client.world;
+    assert(view.area.matchId == matchId && view.match.phase == MatchPhase.running && view.units.length == 2);
+    assert(view.units[1].auras[0].data.spell == barrier.value);
+    const state = fight.matches.stateOf(back.session);
+    assert(view.cooldownLeft(barrier.value, view.latest) == toMs(freeFrom(state, state.units[0], barrier) - view.latest));
+    assert(view.cooldownLeft(barrier.value, view.latest) > 0);
+    assert(!view.units[1].casting.spell && !view.casts.shown.spell);   // no CastStarted on entry
+    back.send(StopCasting(0));
+    fight.run();
+    assert(view.ended[0].how == CastEnd.stopped);
+    back.castSpell(bolt, 2);
+    fight.run();
+    assert(view.answers[0].request == 1 && view.answers[0].result == CastResult.done);
+}
+
+/// Supply a single message through the same generated codecs for ordering cases.
+private void deliver(T)(ref ClientState client, const T message)
+{
+    ByteWriter writer;
+    encode(writer, message);
+    client.read(messageInfoFor!T.op, writer.bytes);
+}
+
+unittest // The dispatcher enforces session state. A refusal closes the connection.
+{
+    import std.exception : assertThrown;
+    auto fight = new Fight;
+    auto p = fight.players[0];
+    assertThrown!WireException(p.client.deliver(SetTarget(2)));
+    assertThrown!WireException(p.client.deliver(MatchState(1, MatchPhase.running)));
+    p.client.deliver(Refused(RefusedReason.full, 30));
+    assert(p.client.closed && p.client.refusal.retrySeconds == 30);
+    assertThrown!WireException(p.client.deliver(Welcome(1, 0, 60, 20)));
+}
+
+unittest // A split snapshot has one correction, and older poses cannot undo a new one.
+{
+    auto fight = new Fight;
+    fight.run(3);
+    auto p = fight.players[0];
+    auto view = &p.client.world;
+    const old = view.units[2].pose;
+    const body_ = view.reported.body_;
+    const posOwn = body_.position;
+    Self self = {position: [posOwn.x, posOwn.y, posOwn.z], velocity: [0, 0, 0], forwardSpeed: 1, backwardSpeed: 1,
+        flags: Flags!MoverFlag(MoverFlag.alive, MoverFlag.mayTurn)};
+    p.client.deliver(Snapshot(6, 0, self, []));
+    const reported = view.reported;
+    const pos = old.position;
+    auto packed = encodePosition([pos.x + 0.25f, pos.y, pos.z], view.area.origin);
+    auto mover = Mover(2, packed, 0, Flags!MoverFlag(MoverFlag.alive));
+    p.client.deliver(Snapshot(6, 0, self, [mover]));
+    assert(view.reported == reported && view.units[2].pose.position.x == pos.x + 0.25f);
+    mover.position[0] += 8;
+    p.client.deliver(Snapshot(3, 0, self, [mover]));
+    assert(view.lastSnapshot == 6 && view.units[2].pose.position.x == pos.x + 0.25f);
+}
+
+unittest // A later rejection arrives before the earlier queued request gets its answer.
+{
+    auto fight = new Fight;
+    fight.run();
+    auto p = fight.players[0];
+    auto view = &p.client.world;
+    p.castSpell(lance, 2);
+    fight.run();
+    const left = view.globalEnds.number - view.latest.number;
+    fight.run(cast(uint) left - 12);          // 200 ms early, inside the queue
+    p.castSpell(bolt, 2);
+    fight.run();
+    assert(!view.answers.length && view.casts.shown.spell == bolt);
+    // An unknown spell is refused at once, even during the global cooldown.
+    p.castSpell(strike, 2);
+    fight.run();
+    assert(view.answers[0].request == 3 && view.answers[0].result == CastResult.unknownSpell);
+    assert(view.casts.shown.spell == bolt);
+    fight.run(10);
+    assert(view.answers[0].request == 2 && view.answers[0].result == CastResult.done);
+    assert(view.units[1].casting.spell == bolt.value);
+    fight.run(12);                              // 200 ms of the confirmed cast
+    const before = view.units[1].casting;
+    const filled = view.casts.shown.filled(p.client.nowMs);
+    p.client.deliver(CastDelayed(cast(uint) view.latest.number, 1, 100));
+    assert((view.units[1].casting.start - before.start).count == 6);
+    assert((view.units[1].casting.end - before.end).count == 6);
+    assert(abs(view.casts.shown.filled(p.client.nowMs + 100) - filled) < 1e-9);
+}

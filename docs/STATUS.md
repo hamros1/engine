@@ -9,7 +9,7 @@ Last updated 19 December 2026. Change this file in the same commit as the work i
 | `core`, `tools/checkdeps`, `tools/check.sh` | Done for what exists. Tested on Linux only; **Windows has never been built** |
 | `game`: fight | Done without graphics: a frost mage and a combat rogue with legal talents, two poisons and season 8 gear, any number of sides. Missing: healing, silence, forms, stack groups, respawn |
 | `game`: movement, collision, line of sight | Done on one small arena: running, jumping, steps, slopes, swimming. Missing: falling damage, doors, moving platforms |
-| `client`: own movement, other units' movement, cast bar | Done as calculations, tested over a simulated line by `apps/rehearse`. The cast bar that starts on the press is not joined to the screen: without a server nothing is late |
+| `client`: world from messages | `ClientState` follows a match through the generated dispatcher. Visible units, auras by slot, casts, vitals, cooldowns and match results come from the server. The client rounds facing before predicting, replays inputs, tracks others and takes back a refused cast by request number. Studio still runs its own fight |
 | `client`: screens | Player and target with health, power, cast bar, auras and combo points; twelve buttons with cooldown, range and power; own auras; error lines; numbers over whoever is hit; nameplates, with the target's cast (V: enemies, Shift+V: friends). Places, sizes and pictures are WoW's, as rows in `data/ui`; names and icons of spells in `data/look`. Missing: mouse-over and clicks on nameplates, tooltips, clicks on frames and buttons, the bar's art, the flash when a cooldown ends, the fade of combo points, the second ring when an attack begins |
 | `client`: animation, camera, keys and mouse | Standing, walking, running, sideways, backwards, jumping, landing, turning on the spot, stun and death; camera and mouse by WoW's numbers; strikes and casts over running legs. `data/look/motions.txt` says which clip shows what. Strikes queue, parries, dodges and flinches come at the marker of the hit. Missing: fidgets in between are by weight only, blocking, two-handed weapons, sheathing, key bindings (the keys are WoW's and fixed) |
 | `client`: targeting | Tab, click, clear, and the nearest enemy for an ability without a target. Missing: friends, assist, focus |
@@ -20,14 +20,22 @@ Last updated 19 December 2026. Change this file in the same commit as the work i
 | `assets` | The plain structs. Missing: cooked files and loading in the background |
 | `apps/studio` | **A fight against a second human** under the real rules, without a server: the other one stands, or comes and uses what it may at random. What happens is also written in the terminal. Also walks a human through a map with the real rules of movement and real walls, or looks at it, straight from the client's files. `apps/cook` only reads and counts so far |
 | `ui`, `uimodel` | Widgets from rows, WoW's anchors, strata and layers, text with outline and shadow, bars, sweeps. Missing: mouse, focus, text input, templates, Lua. **The rows are for now:** with `uiscript` the layout becomes Lua tables (ARCHITECTURE 3.3) |
-| `protocol` | The 25 messages of the slice (audit 8 §4.5): serializer, hash and dispatch are generated from the structs. The server speaks them and the gate enforces the rates; the client does not speak them yet |
+| `protocol` | The 25 messages of the slice (audit 8 §4.5): serializer, hash and dispatch are generated from the structs. The client handles all messages sent to it. The gate enforces the rates |
 | `audio` | Mixes 32 sounds by WoW's curve of distance, with limits for groups and copies; the player's own come first. The fight has clicks, casts, launches, impacts, swings, hits, parries, cries, steps and fizzles, as rows in `data/look` (audit 11 §10). Missing: missiles in flight, music, places, voices for errors, volume settings. **Nobody has judged it by ear yet** |
-| `net` | In-memory and TLS 1.3 connections, stream framing and acceptance limits, batched writes, a last write at close, packet statistics and seeded line simulation. Linux loopback tested with OpenSSL 3.0.13. Development builds support certificate creation and pins. The gate uses it; the client does not yet |
+| `net` | In-memory and TLS 1.3 connections, stream framing and acceptance limits, batched writes, a last write at close, packet statistics and seeded line simulation. Linux loopback tested with OpenSSL 3.0.13. Development builds support certificate creation and pins. The gate uses it. The client has been exercised through the in-memory pair and simulated line |
 
 **To look:** put the folder of a 3.3.5a client in `local/wow.txt`, run `dub --skip-registry=all build --build=release` in `apps/studio`, then from the repository
 `apps/studio/studio fight pvpzone05 4055 2921 14 rogue mage` (yours, then the other's). W, A, S, D, Q, E and space move; the right mouse button turns the body, the left one only the camera; the wheel zooms;
 1 to 0, - and = use the bar of `data/look/bars.txt`, Tab and clicks select, T attacks, P makes the other one fight, Ctrl+S turns the sound off and on, R begins again, escape stops the cast, then clears the
 target, then ends. `studio script` plays the same from a list of keys and saves pictures and the sound. Started without arguments it lists its other commands. Without that file the tests that need WoW's files are skipped, and say so.
+
+**Step 2 checks.** The tests in `apps/rehearse/test/engine/apps/rehearse/test/world.d` play whole fights through `Gate` and `Matches`.
+They compare both views against the rules at each server tick once its last packet arrives, including on a seeded line with 100 ms delay each way and 2% loss.
+They also cover stealth and return, replacement login during a cast, and the next match on the same connections.
+Three deliberate faults each failed a test. They used unrounded facing, kept a removed unit, or answered the newest press regardless of request number.
+The last fault needed two presses of the same spell a tick apart to expose it.
+
+**Limits.** On entry the server sends no cast already in progress, remaining global cooldown or initial combo points. The client starts with an empty bar and zero for those counters until an update arrives. It takes the predicted cast times from the caller. Nobody has tried this client through TLS or drawn its picture yet.
 
 ## Next
 

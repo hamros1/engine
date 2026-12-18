@@ -5,16 +5,14 @@ when a step is finished, and what must not happen on the way. It does not repeat
 
 ## Continue here
 
-**Where we are, 19 December 2026.** The fight works on the screen, without a server: `apps/studio`. The server works, without a screen: `apps/server` lets two clients
-log in over encrypted connections, puts them in a match and runs the same rules. **What is missing is the piece between them.** The client cannot yet understand what the
-server tells it. All work is in `main`; no branch holds anything that is not.
+**Where we are, 19 December 2026.** Step 2 is on `client-world` for review. The headless client now builds the match from messages in
+`client/source/engine/client/state.d`. The two programs are still separate. Studio runs its own fight and the server runs matches behind the gate.
 
-**The next task is step 2**, on a new branch `client-world` from `main`. Nobody has begun it. After it comes step 3, as a task of its own.
+**The next task after review is step 3**, the fight on screen through the server (section 4). Use the same `ClientState` as the tests in
+`apps/rehearse/test/engine/apps/rehearse/test/world.d`. The bar at the press, rollback by request number and rounding before prediction are already there.
+The caller supplies the expected cast and global cooldown times. Nothing has connected this picture to the HUD yet.
 
-### The task, step 2: the client's picture of the world
-
-Build in `client` what the player's computer knows of the match, from the server's messages alone: units, auras, casts, health, power, cooldowns and the match. No
-drawing, and no changes to the studio.
+### Step 2 review: the client's picture of the world
 
 Read first:
 
@@ -64,6 +62,7 @@ In this order. STATUS.md says for each part what is missing.
 | The 25 messages | `protocol` | Generated from the structs, tested on fixed bytes |
 | Encrypted connections | `net` | Tests over real TLS, and `netlab` (section 8) |
 | Matches: what the rules do and what each player is told | `server/.../area.d`, `matches.d` | 20 whole fights read by a client that sees only messages |
+| The client's picture of a match | `client/.../state.d`, `predict/casting.d` | `apps/rehearse` checks both views every tick through the gate and matches, directly and on a delayed line |
 | Login and the server program | `server/.../gate.d`, `apps/server` | Every refusal and time limit tested; two clients over real TLS |
 
 ## 1. Starting as a new agent
@@ -112,8 +111,8 @@ In this order. A step is finished when its proof holds, `tools/check.sh` passes 
 | # | Step | Read first | Finished when |
 |---|---|---|---|
 | 1 | ~~Finish `net`~~ Done on 19 December 2026: the last message before a close arrives over TLS, 1000 small messages in 100 steps take 186 segments with acknowledgements, and `flush` sends without reading | | |
-| **2, next** | **The client's picture of the world from messages.** Units, auras, casts, health and cooldowns as the server told them, in `client`, which may not import `platform` | audit 8 §4.4-4.6, audit 14, ARCHITECTURE 3 | A whole fight played through `memoryPair` gives the same picture as the rules, except for what the player may not know |
-| 3 | **The fight on screen, through the server.** Draw the studio's fight from step 2. The cast bar starts at the press and is taken back when refused. The client rounds its facing as the message does before it predicts | audit 11, audit 14, audit 8 §4.6 | Two windows on one computer fight each other. With 100 ms delay and 2% loss simulated, the own character does not jerk, and a refused cast leaves no trace |
+| 2 | ~~The client's picture of the world from messages.~~ Built on `client-world` for review. Units, auras, casts, health and cooldowns as the server told them, in `client`, which may not import `platform` | audit 8 §4.4-4.6, audit 14, ARCHITECTURE 3 | A whole fight played through `memoryPair` gives the same picture as the rules, except for what the player may not know |
+| **3, next** | **The fight on screen, through the server.** Draw the studio's fight from step 2. The cast bar starts at the press and is taken back when refused. The client rounds its facing as the message does before it predicts | audit 11, audit 14, audit 8 §4.6 | Two windows on one computer fight each other. With 100 ms delay and 2% loss simulated, the own character does not jerk, and a refused cast leaves no trace |
 | 4 | **Stop: is it fun?** People play rounds by hand. Repair what they complain about: feel, sound, readability, missing abilities (Blink, trinket, Water Elemental) | audit 11 §7, the end of LOOK.md | The user says so. No agent decides this |
 | 5 | **The second half of the interface:** mouse on frames, buttons and plates, tooltips, key bindings, settings, text input | audit 10, audit 6 §14-21 | Every key can be changed, and a player needs no manual to find their abilities |
 | 6 | **Storage.** Research first (schema, migrations, pooling, backups) into `docs/audit/audit-15-storage.md`, then `store` and `characters` | SERVER.md §2, §4, §5 | The process is killed in the middle of a save, and nothing is doubled or lost |

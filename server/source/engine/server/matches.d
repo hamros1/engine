@@ -6,6 +6,7 @@ import engine.game.collision : CollisionMap;
 import engine.game.defs : ClassId, ModeId;
 import engine.game.rules : Rules;
 import engine.game.unit : Body, UnitId;
+import engine.game.world : World;
 import engine.protocol;
 import engine.protocol.schema : Direction, State;
 import engine.server.area : Area, AreaDef, Seat;
@@ -104,6 +105,13 @@ final class Matches
     {
         const seat = find(session);
         return seat.match ? seat.match.area.now : 0;
+    }
+
+    /// Read-only, for comparing a rehearsal against the rules at the end of a step.
+    const(World) stateOf(uint session)
+    {
+        const seat = find(session);
+        return seat.match ? seat.match.area.state : null;
     }
 
     size_t count() const

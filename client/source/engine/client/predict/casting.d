@@ -67,6 +67,83 @@ struct CastBar
     }
 }
 
+/// A press can still be waiting when the next one is sent. Keep each prediction
+/// separate so that a refusal can uncover the cast that was already running.
+struct CastPrediction
+{
+    private CastBar[] waiting;
+    private CastBar confirmed;
+
+@safe:
+
+    void press(uint request, SpellId spell, uint castMs, uint globalMs, double now)
+    {
+        CastBar bar;
+        bar.press(request, spell, castMs, globalMs, now);
+        waiting ~= bar;
+    }
+
+    /// The answer precedes the start (or the launch of an instant spell).
+    void answer(uint request, bool accepted, uint globalMs, double now)
+    {
+        import std.algorithm : remove;
+
+        foreach (i, ref bar; waiting)
+            if (bar.request == request)
+            {
+                if (accepted)
+                    confirmed = bar;
+                waiting = waiting.remove(i);
+                break;
+            }
+        if (!accepted)
+            confirmed.refused(request);
+        confirmed.globalEnds = now + globalMs;
+    }
+
+    void started(SpellId spell, uint castMs, double now)
+    {
+        if (confirmed.spell != spell)
+            confirmed.press(0, spell, castMs, 0, now);
+        confirmed.started(confirmed.request, castMs, now);
+    }
+
+    void delay(uint ms)
+    {
+        if (confirmed.spell)
+        {
+            confirmed.from += ms;
+            confirmed.ends += ms;
+        }
+    }
+
+    void over(bool stopped)
+    {
+        confirmed.over();
+        if (stopped)
+            confirmed.globalEnds = 0;
+    }
+
+    /// The area stops accepting requests when the match ends.
+    void forgetWaiting()
+    {
+        waiting = null;
+    }
+
+    CastBar shown() const
+    {
+        CastBar bar = confirmed;
+        foreach (ref pending; waiting)
+        {
+            const until = max(bar.globalEnds, pending.globalEnds);
+            if (pending.spell)
+                bar = pending;
+            bar.globalEnds = until;
+        }
+        return bar;
+    }
+}
+
 version (unittest) private bool near(double a, double b) @safe pure nothrow @nogc
 {
     return a - b < 1e-9 && b - a < 1e-9;

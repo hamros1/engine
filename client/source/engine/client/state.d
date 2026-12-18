@@ -1,0 +1,346 @@
+/// The match as told to one player. Only the local movement and cast bar run ahead.
+module engine.client.state;
+
+import engine.client.predict.casting : CastPrediction;
+import engine.client.predict.moving : Prediction = Mover;
+import engine.client.view.track : Pose, ServerClock, Track;
+import engine.core.bytes : WireException;
+import engine.core.flags : Flags;
+import engine.core.math : Vec3;
+import engine.core.time : fromMs, Tick, ticksPerSecond, toMs;
+import engine.game.collision : CollisionMap;
+import engine.game.control : Button, OwnState;
+import engine.game.defs : MovementDef, SpellId;
+import engine.game.movement : MoveLimits;
+import engine.game.unit : Body, Medium;
+import engine.protocol;
+import std.algorithm : max;
+
+struct SeenAura
+{
+    AuraState data;
+    Tick at;
+
+    uint remaining(Tick now) const
+    {
+        return toMs(at + fromMs(data.remainingMs) - now);
+    }
+}
+
+struct SeenCast
+{
+    uint spell;
+    ushort target;
+    Tick start, end;
+}
+
+struct SeenUnit
+{
+    UnitKind kind;
+    uint definition;
+    ushort owner;
+    ubyte side, level;
+    string name;
+    uint maxHealth;
+    PowerKind powerKind;
+    ushort maxPower;
+    Vitals vitals;
+    SeenAura[ubyte] auras;             /// by the server's slot
+    SeenCast casting;
+    Pose pose;                         /// last received, before interpolation
+    Flags!MoverFlag flags;
+    Track track;
+}
+
+/// Replaced as a whole on every EnterArea, even on the same connection.
+struct Picture
+{
+    EnterArea area;
+    MatchState match;
+    SeenUnit[ushort] units;
+    Tick latest, globalEnds;
+    Tick[uint] cooldowns;              /// when each spell is ready, including school locks
+    uint lastSnapshot;
+    OwnState reported;
+    Prediction* own;
+    ServerClock clock;
+    CastPrediction casts;
+    CombatHit[] hits;
+    CastAnswer[] answers;
+    CastEnded[] ended;
+
+    uint cooldownLeft(uint spell, Tick now) const
+    {
+        return toMs(cooldowns.get(spell, Tick.init) - now);
+    }
+}
+
+/// One per connection. The app supplies local step numbers and drains packets on the main thread.
+struct ClientState
+{
+    private const(CollisionMap) map;
+    private MovementDef movement;
+    private ulong step;
+    private uint nextRequest;
+    private Input[] inputs;
+
+    State state = State.newConnection;
+    Welcome welcome;
+    Pong pong;
+    bool closed;
+    Refused refusal;
+    Goodbye goodbye;
+    Picture world;
+
+    this(const CollisionMap map, const MovementDef movement)
+    {
+        this.map = map;
+        this.movement = movement;
+        inputs = new Input[1];
+    }
+
+    /// Events last until the next local step. Persistent state uses server ticks.
+    void beginStep(ulong step)
+    {
+        this.step = step;
+        world.hits.length = world.answers.length = world.ended.length = 0;
+    }
+
+    void read(ushort op, const(ubyte)[] bytes)
+    {
+        if (closed)
+            throw new WireException("message after disconnect");
+        Dispatcher!(Direction.toClient, ClientState).dispatch(this, state, op, bytes);
+    }
+
+    /// One packet per step on our ordered stream. Encode it before the next step reuses the buffer.
+    MoveInput move(Flags!Button buttons, float facing)
+    in (world.own !is null)
+    {
+        const angle = encodeFacing(facing);
+        world.own.step(buttons, cast(float) decodeFacing(angle));
+        Flags!MoveButton flags;
+        static foreach (name; __traits(allMembers, Button))
+            if (buttons.has(__traits(getMember, Button, name)))
+                flags.add(__traits(getMember, MoveButton, name));
+        inputs[0] = Input(flags, angle);
+        return MoveInput(world.own.state.lastInput, world.lastSnapshot, inputs);
+    }
+
+    /// After local checks. The caller supplies the expected times, never a result.
+    CastSpell press(SpellId spell, ushort target, uint castMs, uint globalMs)
+    in (world.own !is null && world.match.phase != MatchPhase.over)
+    {
+        world.casts.press(++nextRequest, spell, castMs, globalMs, nowMs);
+        return CastSpell(nextRequest, spell.value, target, cast(uint) world.latest.number);
+    }
+
+    double nowMs() const
+    {
+        return step * 1000.0 / ticksPerSecond;
+    }
+
+    @Handles(State.newConnection) void on(in Welcome m)
+    {
+        welcome = m;
+        state = State.loggedIn;
+    }
+
+    @Handles(State.newConnection) void on(in Refused m)
+    {
+        refusal = m;
+        closed = true;
+    }
+
+    @Handles(State.afterLogin) void on(in Pong m)
+    {
+        pong = m;
+    }
+
+    @Handles(State.all) void on(in Goodbye m)
+    {
+        goodbye = m;
+        closed = true;
+        world = Picture.init;
+    }
+
+    @Handles(State.afterLogin) void on(in EnterArea m)
+    {
+        state = State.inArea;
+        world = Picture.init;
+        world.area = m;
+        heard(m.tick);
+    }
+
+    @Handles(State.inArea) void on(in SpawnUnit m)
+    {
+        if (!m.unit || m.unit in world.units)
+            throw new WireException("invalid spawn");
+        const at = heard(m.tick);
+        SeenUnit unit = SeenUnit(m.kind, m.definition, m.owner, m.side, m.level, m.name, m.maxHealth, m.powerKind, m.maxPower);
+        unit.vitals = Vitals(m.tick, m.unit, m.health, m.power);
+        foreach (aura; m.auras)
+            unit.auras[aura.slot] = SeenAura(aura, at);
+        unit.pose = Pose(at, vector(m.position), cast(float) decodeFacing(m.facing));
+        if (m.unit == world.area.you)
+        {
+            world.reported = OwnState(at, 0, Body(unit.pose.position, unit.pose.facing));
+            world.reported.alive = m.health != 0;
+            world.own = new Prediction(map, movement, world.reported);
+        }
+        else
+            unit.track.heard(unit.pose);
+        world.units[m.unit] = unit;
+    }
+
+    @Handles(State.inArea) void on(in RemoveUnit m)
+    {
+        heard(m.tick);
+        world.units.remove(m.unit);
+        if (m.unit == world.area.you)
+            world.own = null;
+    }
+
+    @Handles(State.inArea) void on(in Snapshot m)
+    {
+        if (m.tick < world.lastSnapshot || m.tick < world.area.tick)
+            return;
+        const at = heard(m.tick);
+        // More than one packet can carry the movers of a single tick.
+        if (world.own && m.tick > world.lastSnapshot)
+        {
+            const flags = m.self.flags;
+            // Self has no facing. Keep the local direction when applying a correction.
+            Body body_ = {position: vector(m.self.position), facing: world.own.state.body_.facing,
+                velocity: vector(m.self.velocity), medium: medium(flags)};
+            const limits = MoveLimits(flags.has(MoverFlag.held), m.self.forwardSpeed, m.self.backwardSpeed);
+            world.reported = OwnState(at, m.lastInput, body_, limits, flags.has(MoverFlag.mayTurn), flags.has(MoverFlag.alive));
+            world.own.answer(world.reported);
+            auto unit = &known(world.area.you);
+            unit.pose = Pose(at, body_.position, body_.facing, body_.medium);
+            unit.flags = flags;
+        }
+        world.lastSnapshot = m.tick;
+        foreach (ref mover; m.movers)
+        {
+            auto unit = mover.unit in world.units;
+            if (!unit || mover.unit == world.area.you || unit.pose.at > at)
+                continue;
+            const position = decodePosition(mover.position, world.area.origin);
+            unit.pose = Pose(at, vector(position), cast(float) decodeFacing(mover.facing), medium(mover.flags));
+            unit.flags = mover.flags;
+            unit.track.heard(unit.pose);
+        }
+    }
+
+    @Handles(State.inArea) void on(in Vitals m)
+    {
+        heard(m.tick);
+        known(m.unit).vitals = m;
+    }
+
+    @Handles(State.inArea) void on(in AuraChanged m)
+    {
+        const at = heard(m.tick);
+        auto unit = &known(m.unit);
+        if (m.change == AuraChange.applied)
+            unit.auras[m.slot] = SeenAura(AuraState(m.slot, m.spell, m.caster, m.stacks, m.remainingMs, m.durationMs), at);
+        else
+            unit.auras.remove(m.slot);
+    }
+
+    @Handles(State.inArea) void on(in CastAnswer m)
+    {
+        const at = heard(m.tick);
+        world.answers ~= m;
+        cooldown(m.spell, at, m.cooldownMs);
+        world.globalEnds = at + fromMs(m.globalMs);
+        world.casts.answer(m.request, m.result == CastResult.done, m.globalMs, nowMs);
+    }
+
+    @Handles(State.inArea) void on(in CastStarted m)
+    {
+        const at = heard(m.tick);
+        known(m.caster).casting = SeenCast(m.spell, m.target, at, at + fromMs(m.castMs));
+        if (m.caster == world.area.you)
+            world.casts.started(SpellId(m.spell), m.castMs, nowMs);
+    }
+
+    @Handles(State.inArea) void on(in CastDelayed m)
+    {
+        heard(m.tick);
+        auto running = &known(m.caster).casting;
+        if (!running.spell)
+            return;                         // entered during the cast
+        running.start = running.start + fromMs(m.ms);
+        running.end = running.end + fromMs(m.ms);
+        if (m.caster == world.area.you)
+            world.casts.delay(m.ms);
+    }
+
+    @Handles(State.inArea) void on(in CastEnded m)
+    {
+        const at = heard(m.tick);
+        world.ended ~= m;
+        known(m.caster).casting = SeenCast.init;
+        if (m.caster == world.area.you)
+        {
+            const stopped = m.how != CastEnd.launched;
+            if (stopped)
+                world.globalEnds = at;
+            world.casts.over(stopped);
+        }
+    }
+
+    @Handles(State.inArea) void on(in Cooldowns m)
+    {
+        const at = heard(m.tick);
+        foreach (entry; m.list)
+            cooldown(entry.spell, at, entry.ms);
+    }
+
+    @Handles(State.inArea) void on(in CombatHit m)
+    {
+        heard(m.tick);
+        world.hits ~= m;
+    }
+
+    @Handles(State.inArea) void on(in MatchState m)
+    {
+        heard(m.tick);
+        world.match = MatchState(m.tick, m.phase, m.secondsLeft, m.winner, m.deaths.dup);
+        if (m.phase == MatchPhase.over)
+            world.casts.forgetWaiting();
+    }
+
+    private Tick heard(uint tick)
+    {
+        const at = Tick(tick);
+        world.latest = max(world.latest, at);
+        world.clock.heard(at, step);
+        return at;
+    }
+
+    private ref SeenUnit known(ushort id)
+    {
+        auto unit = id in world.units;
+        if (!unit)
+            throw new WireException("unknown unit");
+        return *unit;
+    }
+
+    private void cooldown(uint spell, Tick at, uint ms)
+    {
+        if (ms)
+            world.cooldowns[spell] = at + fromMs(ms);
+        else
+            world.cooldowns.remove(spell);
+    }
+
+    private static Vec3 vector(float[3] v) => Vec3(v[0], v[1], v[2]);
+
+    private static Medium medium(Flags!MoverFlag flags)
+    {
+        return flags.has(MoverFlag.inAir) ? Medium.air : flags.has(MoverFlag.inWater) ? Medium.water : Medium.ground;
+    }
+}

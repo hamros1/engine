@@ -5,6 +5,7 @@ import engine.core.table : Table;
 import engine.core.tabletext : loadTables;
 import engine.game.defs : Tables;
 import engine.game.mapdata : MapTables;
+import engine.server.area : AreaDef;
 import std.file : exists, readText;
 import std.path : buildPath;
 import std.traits : getUDAs;
@@ -17,6 +18,12 @@ Tables baseline(string root)
 MapTables smallArena(string root)
 {
     return load!MapTables([buildPath(root, "data/maps/small_arena")]);
+}
+
+AreaDef[] areas(string root)
+{
+    struct ServerTables { AreaDef[] areas; }
+    return load!ServerTables([buildPath(root, "data/server")]).areas;
 }
 
 private T load(T)(string[] folders)
