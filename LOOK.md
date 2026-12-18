@@ -3,6 +3,9 @@
 How the game looks until the gameplay has proved itself. The aim is a plain, ordinary world, like an unpainted
 architect's model: believable shapes and proportions, no style. It must be pleasant enough to play for hours and easy to replace.
 
+**Changed on 18 December 2026:** until we have our own art, the stand-ins are WoW's own files, read from the developer's 3.3.5a client and never
+distributed. The plain look below is what replaces them first. Spell effects stay off until the fight is fun.
+
 ## Characters
 
 - **One body for everyone:** an ordinary adult human with realistic proportions and smooth shading. No visible facets.

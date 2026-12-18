@@ -1,0 +1,363 @@
+# Audit 8: connection, login, encryption and messages
+
+Research only, 18 December 2026. No game code was built or run; the two measurements are marked. Described in our own words, no code copied.
+
+**Prefixes.** WC = the decompiled client, `WoW/Source`. TC = trinity, AC = azeroth (`src/server/game`), CM = cmangos (`src/game`). ARCH, SRV = our ARCHITECTURE.md and
+SERVER.md. **[guess]** = my estimate or inference. **[memory]** = known to me, not looked up for this report.
+**Trust.** Client facts come from a decompilation. Emulator settings are the emulator's, not Blizzard's. No network capture of the real game was used.
+
+## Summary
+
+1. **Copy nothing from WoW's login or encryption.** Only the 4 to 7 byte packet headers are encrypted, with RC4 and no integrity check. Chat, positions and the
+   authenticator code travel in clear text (§1.3). What is worth taking is the order of steps and how it watches the connection.
+2. **WoW 3.3.5a has 1,310 opcodes; we need 23 messages for the slice and 46 in total for a first public arena** (§3, §4).
+3. **Recommendation: TLS 1.3 everywhere.** Over TCP with OpenSSL 3.5 for auth, and for the gate at first. Before movement is judged over a real network, the gate moves to
+   **QUIC through MsQuic 2.6**, which gives streams and unreliable datagrams under one TLS 1.3 handshake. No cryptography or packet format of our own (§6).
+4. **Our documents contradict themselves on reconnecting.** A "short-lived" ticket (SRV 253) cannot also be what a client uses when a gate dies 40 minutes later
+   (SRV 245). We need two things: a revocable **session** held by auth, and a 60 second, single-use **ticket** for one gate (§5.3).
+5. **`Hello` is wrong in two ways.** It carries a name instead of a ticket, and a changed `Hello` cannot tell an old client to update (§7).
+6. A 3v3 costs about 4 kB/s down and 3 kB/s up per player (estimate). A 40v40 costs about 38 kB/s down with everything sent and 16 kB/s with SRV's priorities (§4.4).
+
+## 1. How WoW logs in
+
+### 1.1 Step by step
+
+| # | Step | Source |
+|---|---|---|
+| 1 | TCP to the login server, port 3724. The login protocol is its own small set of byte-sized commands, not the world opcodes | WC:WowServices/GruntLogin.cpp:100-114 |
+| 2 | Client sends program, version, build, processor, system, language, time zone, local address and account name | WC:WowServices/Grunt.cpp:191-243 |
+| 3 | Server answers with its SRP6 public key, generator, prime, 32 byte salt, a version challenge and flags for PIN, matrix card or token | Grunt.cpp:544-666 |
+| 4 | SRP6: both sides prove they know the password without sending it, and both derive a 40 byte **session key**. Hash: SHA-1; numbers: 256 bits | WC:WowServices/SRP6_Client.cpp:31-139 |
+| 5 | Client sends its proof, a checksum over its executables, CD keys, and the PIN, matrix or token answer | Grunt.cpp:800-927 |
+| 6 | Server sends its own proof, which the client checks, and account flags | Grunt.cpp:686-731; SRP6_Client.cpp:143 |
+| 7 | Realm list: type, locked, flags, name, address, population, own characters, time zone, id | Grunt.cpp:466-540 |
+| 8 | New TCP connection to the realm. The server speaks first: a 4 byte seed, 32 bytes of further seeds and a small proof of work | WC:Net/NetClient/NetClient.cpp:496-520 |
+| 9 | Client sends account name, its own seed and SHA-1 over name, both seeds and session key, plus its addon list | WC:WowServices/RealmConnection.cpp:356-398 |
+| 10 | Server fetches the session key from the login database by account name, compares, checks bans, and from here both encrypt headers | TC:Server/WorldSocket.cpp:423-622 |
+| 11 | Answer 12 = in, 27 = queue position. Then character list, choose, enter world | RealmConnection.cpp:273-305, 402-417 |
+
+**Reconnecting to the login server** skips SRP6. Both sides hash account name, two random values and the stored session key (Grunt.cpp:881-906, 931-993). The executable
+checksum is then sent as zeros (GruntLogin.cpp:285-289). The client uses this to get a new realm list, for example.
+
+**Second factors.** PIN: digits on a shuffled keypad, hashed twice with two salts (GruntLogin.cpp:298-314, 634-659). Matrix card: coordinates on a printed card, keyed by the
+session key. Token: up to 16 characters, **sent as typed** (Grunt.cpp:856-879).
+
+**Moving between servers.** The server can order the client to open a second connection to another address, signed with HMAC-SHA1 over address and port. The old connection is
+suspended, outgoing messages are held, and the new one takes over (NetClient.cpp:771-870). Our gate makes this unnecessary, since the client keeps one connection.
+
+### 1.2 Keeping the connection
+
+| Thing | How | Source |
+|---|---|---|
+| Ping | Client pings every 30 s with a counter and its last measured delay; shows the mean of the last 16 | NetClient.cpp:313-341, 435-465, 626-661 |
+| Ping abuse | Pings closer than 27 s more than twice in a row disconnect | TC:Server/WorldSocket.cpp:640-702; TC:World/World.cpp:1118 |
+| Time sync | Server asks after 5 s, then every 10 s; client answers with its own clock. The server takes half the round trip, filters outliers and keeps the offset | TC:Server/WorldSession.cpp:1514-1525; TC:Handlers/MovementHandler.cpp:1003-1050 |
+| Silence | Closed after 60 s without traffic in the world, 15 min at character selection | TC:World/World.cpp:760-761 |
+| Linkdead | The socket is gone but the character stays for 60 s, then logs out | TC:Server/WorldSession.cpp:142, 464-472 |
+| Logging out | 20 s wait; refused in combat or in the air; instant in a resting place | TC:Server/WorldSession.h:647; TC:Handlers/MiscHandler.cpp:295-343 |
+| Second login | The newer session replaces the older one | TC:World/World.cpp:339-374 |
+| Login queue | Sessions over the player limit wait and are told their position. A grace period for people just disconnected exists but is off by default | TC:World/World.cpp:376-431, 720 |
+| Flooding | A limit per opcode per second (none, 200, 50, 20, 10 or 3), then kick or ban. At most about 100 packets per session and update | TC:Server/WorldSession.cpp:294, 1205-1500 |
+| Session states | Each opcode names the state it is allowed in: at selection, in world, changing map | TC:Server/WorldSession.cpp:304-391 |
+
+### 1.3 Encryption, and what it does not protect
+
+- **What is encrypted:** client to server, the length and the 4 byte opcode. Server to client, the length and the 2 byte opcode (NetClient.cpp:469-473; WC:WowServices/Win64/WowConnection.cpp:117-120, 165-172, 395-406).
+- **How:** RC4. One key per direction, HMAC-SHA1 of the session key with a constant built into the client. The first 1,024 bytes of the key stream are thrown away (WC:WowServices/WowConnection.cpp:66-92; CM:Server/AuthCrypt.cpp:29-54).
+- **Framing:** 2 byte length, or 3 bytes above 32,767 (WowConnection.cpp:355-370). The emulator refuses more than 10,240 bytes from a client (TC:Server/WorldSocket.h:59).
+
+| Weakness | Why it matters |
+|---|---|
+| Bodies are in clear text | Anyone on the path reads whispers, mail, positions and the token code |
+| No integrity check anywhere | Bodies can be changed unnoticed. RC4 headers can be changed bit by bit |
+| The constant key input makes the key stream the same for every connection that uses the same session key (NetClient.cpp:603-605) | Headers are guessable, so two recordings reveal each other **[guess, follows from how stream ciphers work]**. Only the rare redirect uses fresh seeds (540) |
+| RC4 and SHA-1 | RC4 is forbidden in TLS ([RFC 7465](https://www.rfc-editor.org/rfc/rfc7465)) |
+| The password is changed to upper case and hashed with fast SHA-1 (Grunt.cpp:221-233; SRP6_Client.cpp:20-24, 51-57) | Fewer possible passwords, and a stolen database can be guessed quickly. Blizzard's was stolen in [2012](https://www.theregister.com/2012/08/10/blizzard_hacked/) |
+| The client takes prime and generator from the server and only checks their size (Grunt.cpp:564-591; SRP6_Client.cpp:47, 79) | A false login server chooses the mathematics. SRP assumes the client knows a safe group |
+| The login server may send a file that the client accepts over the same unprotected link, with MD5 (Grunt.cpp:997-1054) | Whoever sits on the path can interfere with patching **[guess: later signature checks were not followed]** |
+| The session key lies readable in the account database, so every realm can act as the player | One broken realm exposes all |
+| Proof of work exists but the emulators never check it (TC:Server/WorldSocket.cpp:131, 436; AC:Server/WorldSocket.cpp:617) | Dead protection |
+
+**Compression.** Zlib, in three places: object updates over 100 bytes (TC:Entities/Object/Updates/UpdateData.cpp:115-126), bundles of movement, and saved settings and addon lists. The client reserves
+**stack** memory of the size the message claims, and ignores whether unpacking worked (WC:Object/ObjectClient/Unit_C.cpp:22089-22101). Lesson: a size from the network is checked before anything is reserved.
+
+**Warden** is the anti-cheat. The server sends an RC4-encrypted module, signed by Blizzard, which the client unpacks and runs inside its own process
+(WC:Game/GameClient/Win32/WardenClient.cpp:610-700). Every half minute or so the module answers questions about memory, loaded libraries, drivers, game files and Lua state (TC:Warden/WardenWin.cpp:188-198;
+TC:World/World.cpp:1484-1491). It is remote code execution by design, easy to study and easy to fool. We should not build one. Server authority and hiding what the player may not see come first.
+
+## 2. Sending movement in WoW
+
+Movement uses 145 opcodes, 49 of which go both ways. Each key press, turn and stop is its own message with position, time and flags, and one heartbeat every 500 ms (WC:Object/Movement.cpp:39). The client says where it is. Speed changes
+need an acknowledgement from the client. Our input model needs two messages instead (audit 3).
+
+## 3. The opcode list
+
+The list has **1,310** numbered opcodes, 1 to 0x51E (TC:Server/Protocol/Opcodes.h:30-1339): 618 from the client, 583 from the server, 109 used both ways or internal. TC accepts 433 of them from a client.
+The decompiled client agrees, except for two entries that our own dmangos added (WC:Net/Types.h:1319-1320). Groups were made by name patterns with a script, so single opcodes may sit in the wrong row; the total is exact.
+
+Sizes include WoW's header and are worked out from the field lists, with 4 bytes for a packed id. Rates are **[guess]** for someone who is fighting.
+
+| Subject | Total | Client | Server | Both | Typical size and rate | Slice | Public arena |
+|---|---|---|---|---|---|---|---|
+| Debug, cheat and staff | 244 | 163 | 58 | 23 | Never in play | none | Own staff messages |
+| Session, login, characters | 87 | 41 | 46 | 0 | 10-500 B; ping each 30 s | Hello, ping | Login, characters, queue |
+| Movement | 145 | 32 | 64 | 49 | 38-58 B, 2-6/s per mover | Input, snapshot | same |
+| Spells, auras, cooldowns | 70 | 21 | 47 | 2 | Start 33 B, launch 43 B, aura 28 B; 1-2/s | About 10 | + silence, dispel |
+| Combat, damage, death, threat | 44 | 8 | 35 | 1 | Swing 46 B; 1/s | About 8 | same |
+| Objects, targets, names, world state | 25 | 7 | 17 | 1 | Creation 200-1,500 B, then changes | Spawn, vitals, target | + objects |
+| Queues, battlegrounds, arena, duel | 74 | 33 | 37 | 4 | 10-60 B; rare | Match state | Queue, invitation, score, rating |
+| Groups and raid | 45 | 17 | 18 | 10 | 20-200 B; member stats 1/s | none | Invite, accept, leave, list |
+| Chat, friends, channels, voice | 80 | 46 | 34 | 0 | 40-300 B; rare | none | Say, whisper, party, report, ignore |
+| Items, trade, vendors, mail, auction | 146 | 82 | 58 | 6 | Item query 500+ B | none | Equip only |
+| Achievements, reputation, talents | 50 | 21 | 28 | 1 | 10-2,000 B at login | none | Talents |
+| Pets, totems, vehicles | 53 | 31 | 21 | 1 | 20-100 B | none | Pet commands, if hunters or warlocks are in |
+| Guilds, petitions, calendar | 81 | 42 | 32 | 7 | Roster several kB | none | none |
+| Quests, NPCs, trainers, taxi | 69 | 33 | 35 | 1 | up to 2 kB | none | none |
+| Dungeon finder, instances | 50 | 18 | 30 | 2 | 20-300 B | none | none |
+| Sounds, weather, cinematics, other | 47 | 23 | 23 | 1 | 8-30 B | none | Area objects |
+
+Size sources: movement body 30 B without falling or platform (TC:Server/Packets/MovementPackets.cpp:26-61), spells (SpellPackets.cpp:318-384), swings (CombatLogPackets.cpp:73-124), auras (TC:Spells/Auras/SpellAuras.cpp:219-249).
+
+**What the list teaches.** (a) One idea became many opcodes: each of nine speeds has a command, an acknowledgement, a broadcast and a spline version. Ours is one value in the snapshot. (b) A fifth are debug and cheat commands in
+the shipped protocol. Ours are compiled in only for development, and staff commands need a role. (c) Names, items and creatures are fetched with queries. Our static data ships with the client, so only player names travel.
+
+## 4. Our messages
+
+### 4.1 Rules to add to ARCH 3.2
+
+- **The message decides its channel, state and limit, not the call site:** attributes for channel, allowed state, highest rate and size, beside `@ToServer`. The gate's table is generated from them.
+- **Unit ids on the wire** are a `ushort` given out by the area and not reused for 60 s. They must be unrelated to account, character or node (V6).
+- **Every event carries the server tick.** Without it the client cannot place a hit in time against movement on the other channel.
+- **The channels are not ordered against each other.** A snapshot naming an unknown unit skips that unit. A removed unit's later snapshots are ignored.
+- **Audience is decided once**, in one `server` function. An event whose source is hidden from the receiver is sent with source 0, or not at all.
+- A datagram is at most 1,150 bytes of ours **[guess, safe for common networks]**. A larger snapshot is split by unit, and each part is complete in itself.
+- Commands that must not be lost have a `request` number. The answer repeats it. A repeated number is answered again, not performed again (V9).
+
+### 4.2 The slice (23)
+
+R = reliable, U = unreliable. Sizes are bodies plus 4 bytes of frame. "Self" = the owner, "viewers" = everyone who may see the unit.
+
+| Message | To | Fields | When and to whom | Ch | Bytes |
+|---|---|---|---|---|---|
+| `Hello` | S | protocol ulong, build uint, ticket ubyte[≤256] | First, once | R | 20-280 |
+| `Welcome` | C | session uint, tick uint, tickRate ubyte, sendRate ubyte | Accepted | R | 14 |
+| `Refused` | C | reason ubyte, retrySeconds ushort | Instead of Welcome, then close | R | 7 |
+| `Ping` / `Pong` | S/C | sequence uint, clientTime uint / same + tick uint | Each second; also gives clock offset and loss | U | 12/16 |
+| `Goodbye` | both | reason ubyte | Planned close | R | 5 |
+| `MoveInput` | S | newestTick uint, lastSnapshot uint, inputs[≤12] {buttons ubyte, facing ushort, pitch byte} | 30/s; each repeats the last 6 ticks, so two lost packets cost nothing | U | 37 |
+| `CastSpell` | S | request uint, spell uint, target ushort, tick uint | Key press | R | 18 |
+| `StopCasting` | S | request uint | Escape, or moving | R | 8 |
+| `SetAttack` | S | target ushort (0 = stop) | Start or stop swinging | R | 6 |
+| `CancelAura` | S | spell uint | Right click | R | 8 |
+| `SetTarget` | S | target ushort | Selection; lets the server send the target in full detail | R | 6 |
+| `EnterArea` | C | map uint, matchId uint, you ushort, tick uint, rules uint | Once per area | R | 22 |
+| `SpawnUnit` | C | unit, kind ubyte, definition uint, owner ushort, side ubyte, level ubyte, name[≤24], position float[3], facing, health, maxHealth, power kind, power, maxPower, speed, auras[≤64] {slot, spell, caster, stacks, remaining, duration} | Becomes visible | R | 70-600 |
+| `RemoveUnit` | C | unit ushort, why ubyte | Out of range, hidden or gone | R | 7 |
+| `Snapshot` | C | tick uint, lastInput uint, self {position float[3], velocity float[3], flags ushort}, movers[] {unit ushort, position ushort[3], facing ushort, flags ushort} | 20/s | U | 37 + 12 per mover |
+| `Vitals` | C | tick, unit, health uint, power ushort, combo ubyte | On change, at most 4/s per unit; self at once | R | 17 |
+| `CastStarted` | C | tick, caster, spell, target, castMs ushort | Viewers | R | 18 |
+| `CastEnded` | C | tick, caster, spell, target, how ubyte (launched, stopped, interrupted), by ushort | Viewers | R | 19 |
+| `CastAnswer` | C | request uint, spell uint, result ubyte, cooldownMs uint, globalMs ushort | Self only, always, also on success | R | 19 |
+| `CombatHit` | C | tick, source, target, spell, schools ubyte, outcome ubyte, flags ubyte, amount uint, absorbed uint, overkill uint | Viewers; far fights under load: only the two sides | R | 31 |
+| `AuraChanged` | C | tick, unit, slot ubyte, change ubyte, spell, caster, stacks ubyte, remaining uint, duration uint | Viewers; enemies' durations are a rules setting | R | 27 |
+| `MatchState` | C | phase ubyte, secondsLeft ushort, winner ubyte, deaths[≤10] ushort | On change | R | 10-28 |
+
+This fits `game` as it is: `CastLaunched` and `CastStopped` become `CastEnded`; `Damaged`, `SpellLanded` and `AuraBlocked` become `CombatHit`; `PowerGained` and `ComboPointsChanged` become `Vitals`; `UnitDied` is `CombatHit` plus health 0.
+Missing in `game`: the request number on `UseSpell`, the tick on events, aura duration and stacks on `AuraApplied`, and healing. `Move.direction` is a free vector (game/step.d); the wire carries buttons, so `server` builds the direction.
+
+### 4.3 The first public arena (23 more)
+
+| Subject | To server | To client | Bytes |
+|---|---|---|---|
+| Auth, on its own connection (§5) | `AuthHello`, `Register`, `ConfirmEmail`, `Login`, `SecondFactor`, `RenewTicket`, `Recover`, `Logout` | `AuthAnswer`, `TicketIssued` | 20-400 |
+| Characters | `CharacterRequest` (create, delete, choose, talents, gear set) | `CharacterList` | 20-2,000 |
+| Queue | `QueueRequest` (join, leave, accept, decline; mode, group) | `QueueState` (position, average wait, invitation with seconds left) | 10-30 |
+| Group | `GroupRequest` (invite, accept, leave, remove, lead) | `GroupState` (members, role, online) | 10-200 |
+| Chat | `ChatSend` (kind, target name[≤24], text[≤255]) | `ChatLine` (kind, sender, name, text, line id) | 20-300 |
+| Safety | `Report` (player, line id, reason, text[≤500]), `Ignore` | `Notice` (text id, values) | 10-520 |
+| Result | | `Scoreboard` (per player: damage, healing, kills, rating change) | 50-400 |
+| Staff | `StaffCommand` (compiled out without the role) | | 10-300 |
+
+Auras on enemies, dispels, silences and diminishing returns need no new message, only new values.
+
+### 4.4 Bandwidth
+
+Assumptions **[guess]**: one fighter causes per second 0.7 casts, 2.5 hits, misses or heals, 0.5 auras gained and lost, and 4 vitals = **about 200 B/s** with the sizes above. A datagram costs 58 bytes of IP, UDP and QUIC. Snapshots 20/s; reliable events travel in the same packets.
+
+| | Snapshot | Down per player | Up per player | One match, down |
+|---|---|---|---|---|
+| 3v3 | 97 B | **4.3 kB/s** (34 kbit/s) | 2.8 kB/s | 0.2 Mbit/s |
+| 3v3 with 60 snapshots/s (SRV 107) | 97 B | 10.5 kB/s | 2.8 kB/s | 0.5 Mbit/s |
+| 40v40, everything | 985 B | **38 kB/s** (303 kbit/s) | 2.8 kB/s | 24 Mbit/s |
+| 40v40, 20 nearest at 20/s, the rest at 5/s and without combat details | 454 B | **16 kB/s** (131 kbit/s) | 2.8 kB/s | 10 Mbit/s |
+
+Even the worst case is small for a home connection. The cost is the server's outgoing traffic and the work of 80 different snapshots, so **no compression** at first: leave out what has not changed. If it is ever needed, compress only reliable data that
+contains no secret beside text an attacker chose.
+
+## 5. Accounts and login for ours
+
+### 5.1 Passwords
+
+| Question | Proposal | Basis |
+|---|---|---|
+| Method | Password inside TLS 1.3 to auth only. Not SRP: TLS protects the transport, and a verifier in the database can be guessed offline just like a hash | §1.3 |
+| Hash | **Argon2id, 64 MiB, 2 passes, 1 lane** (libsodium's "interactive"), stored as its text form, which holds salt and parameters; rehash at login when they change | Above [OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)'s minimum of 19 MiB and 2 passes. [RFC 9106](https://www.rfc-editor.org/rfc/rfc9106) suggests 64 MiB with 3 passes and 4 lanes when memory is short |
+| Cost, **measured here** (i9-13900K, libsodium 1.0.18) | 19 MiB/2: 8 ms. 64 MiB/2: **36 ms**. 64 MiB/3: 49 ms. 256 MiB/3: 229 ms | A server processor will be slower; measure there |
+| Load | At most 8 hashes at a time (512 MiB), a short queue, then "try again" | Otherwise logins are a way to exhaust memory |
+| Pepper | HMAC of the hash with a key kept outside the database, with a key number | OWASP, defence in depth |
+| Length | 12 to 128 characters, any Unicode, no composition rules, no forced changes, case kept. Refuse common and leaked passwords with a list on our server | [NIST 800-63B-4](https://pages.nist.gov/800-63-4/sp800-63b/authenticators/) says **15** when the password is the only factor, 8 with a second. 12 is our deviation; decision 3 |
+
+### 5.2 Creating, confirming, recovering
+
+- **Create:** e-mail, password, and an invitation code during closed tests. The login name is the e-mail; the visible name belongs to the character.
+- **Confirm:** an 8 digit code by mail, typed into the client, valid 30 minutes, 5 tries, stored hashed. No website is needed. No matches before it is confirmed.
+- **Recover:** the same kind of code. It only allows choosing a new password, then ends every session and voids other codes. The player logs in normally afterwards ([OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html)). With a second factor switched on, that is also needed.
+- **Never reveal whether an account exists.** Create, login and recover give the same answer in the same time. An unknown account still costs one hash.
+- **Change of e-mail, password or second factor** needs the password again, and a mail goes to the old address.
+
+**Second factor:** TOTP ([RFC 6238](https://www.rfc-editor.org/rfc/rfc6238)), 6 digits, 30 s, one step of tolerance either way. The same code is never accepted twice (§5.2 of the RFC). The secret is encrypted with a key outside the database. Ten single-use recovery codes, stored hashed.
+Optional for players, **compulsory for staff**. Passkeys are better but need a browser or system dialogs; later.
+
+**Limits**, all checked before hashing:
+
+| Per | Limit |
+|---|---|
+| Account | 5 free mistakes, then a wait that doubles from 2 s to 15 min. After 100 in a row (NIST's ceiling) the password is disabled until recovery by mail |
+| Address (IPv4, or IPv6 /64) | 20 logins per minute, 5 new accounts per day |
+| Mail | 3 per hour and 10 per day per address |
+| Everything | A ceiling for the whole server, with an alarm |
+
+A wait, not a permanent lock, stops others from locking a player out. An existing session keeps working meanwhile.
+
+### 5.3 Session, ticket and reconnecting
+
+| | **Session** | **Ticket** |
+|---|---|---|
+| Purpose | Stay logged in, get new tickets | Enter through one gate |
+| Form | 32 random bytes; auth stores only the hash | Signed with Ed25519: format, key number, ticket id (16 random bytes), account, role, second factor used, gate name, issued, expires. About 150 bytes |
+| Life | 24 h, or 30 days with "stay logged in" (NIST: at most 30 days for one factor, 24 h for two). Replaced at each use | **60 s, once** |
+| Where in the client | The system's protected store, or memory only | Memory |
+| Revoked by | Deleting the row: logout, new password, ban | Runs out; gates are told to close the account's connections |
+
+Login: `Login` → (`SecondFactor`) → session and ticket. The gate checks signature, time, its own name and that the id is unused, and remembers the id until it expires. After a restart it refuses tickets issued before it started, a rule taken from
+[netcode](https://github.com/mas-bandwidth/netcode/blob/main/STANDARD.md). Signing keys are replaced monthly, with the old public key accepted one more day.
+
+**Reconnect, one way for every cause:** `RenewTicket` with the session → new ticket → `Hello` to any gate → the character is found by account → `EnterArea` and full state again. No password hash, two handshakes, under half a second **[guess]**. If auth is down, people who are playing continue, but nobody can reconnect; hence auth's spare.
+
+**Silence:** warn the player after 3 s, close after 10 s. The character then stands still, can be attacked, and stays for **60 s** as in WoW (SRV says 30). In an arena it stays until the match ends, and the player may return until then. A second login takes over and the first is told why.
+
+### 5.4 What auth stores
+
+`accounts` (id, e-mail, confirmed, state, created, role), `passwords` (hash, changed), `second_factors` (encrypted secret, last used step), `recovery_codes`, `sessions` (token hash, account, created, last used, expires, device name), `mail_codes`, `failed_logins` (counts, until),
+`sanctions` (ban or mute, reason, until, by whom), `audit_log`. No character data. Addresses are kept 30 days at most; privacy has its own open row in STATUS.
+
+## 6. Encryption for ours
+
+### 6.1 Comparison
+
+| | TLS 1.3 over TCP | QUIC | DTLS | Noise or netcode with libsodium |
+|---|---|---|---|---|
+| Reliable data | yes | yes, streams | no, we would build it | no, we would build it |
+| Unreliable data | no | yes ([RFC 9221](https://www.rfc-editor.org/rfc/rfc9221)) | yes | yes |
+| Server identity | Certificate | Certificate | Certificate | Built-in public key, or a token handed out over TLS |
+| Key change | Built in | Built in | 1.3: built in | Noise has it; when to do it is up to us |
+| Replay protection | Built in | Built in | Built in | [Left to the application](https://noiseprotocol.org/noise.html) (§11.4) |
+| Flooding with false addresses | TCP | Built in: address check, at most 3 times what was received | Cookie | netcode: yes. Noise: up to us |
+| Library, Linux and Windows | OpenSSL 3.5, supported to April 2030 | **MsQuic 2.6**, August 2026; packages for both systems. OpenSSL's own QUIC has [no datagrams](https://docs.openssl.org/master/man7/ossl-guide-quic-introduction/) | 1.3 only since [OpenSSL 4.1](https://openssl-library.org/post/2026-09-09-dtls-1.3/) (October 2026, known bugs). 1.2 everywhere | libsodium; no maintained D or C Noise library that I found |
+| From D | The `openssl` package on dub, or about 30 declarations of our own | No binding found. One C header with a function table; about 400 lines of our own **[guess]** | As TLS | `sodium`, `libsodiumd` on dub, both for 1.0.18 |
+| Work that is ours | Little | Binding, threads | Reliability, resending | **A protocol**: handshake use, resending, replay window, key change |
+
+### 6.2 Recommendation
+
+1. **Auth: TLS 1.3 over TCP with OpenSSL 3.5 LTS.** Always, also later.
+2. **Gate, first version: the same**, both channels in one connection, small writes joined per tick, delay algorithm off. Enough for development and for building everything above it.
+3. **Gate, before movement is judged over a real network: QUIC with MsQuic**, its OpenSSL build on both systems. One stream is `Channel.reliable`, datagrams are `Channel.unreliable`. `Connection` does not change. Keep TCP as the fallback for networks that block UDP.
+
+**Why not netcode or Noise:** good, documented designs, but reliability, the replay window and key changes would be ours to get right. That is too close to cryptography of our own.
+**Try it first, 2 days:** bind MsQuic from D, 80 connections, datagrams with loss, on Linux and Windows 10. Its callbacks arrive on its own threads, so they may only copy bytes to a queue (N4). Datagrams are subject to [congestion control](https://www.rfc-editor.org/rfc/rfc9221), so queued old snapshots must be dropped, not sent late.
+**If it fails:** DTLS 1.2 with OpenSSL beside the TLS connection, joined by a one-time value sent over TLS.
+
+### 6.3 Details
+
+- **Handshake:** TLS 1.3 only; X25519; AES-256-GCM or ChaCha20-Poly1305; no early data, because it can be replayed. Our protocol name is agreed in ALPN.
+- **Identity:** our own root certificate, built into the client, plus a spare root whose key is kept offline. Gate and auth certificates last 30 days. This avoids depending on Windows' certificate store and means only our servers are accepted. Host names are checked. Root keys are never on a server.
+- **Key changes:** [RFC 8446 §5.5](https://www.rfc-editor.org/rfc/rfc8446#section-5.5) allows about 24 million full records per AES-GCM key. At 50 packets a second that is over 5 days. Ask for a key update each hour anyway, so the code is exercised. QUIC does it itself.
+- **Replay:** inside a connection the protocol handles it. Across connections, the ticket id does. Across reconnects, the `request` numbers start over, so the server forgets old answers.
+- **Binding ticket and connection:** the ticket is single-use, lasts 60 s, names one gate and travels only inside TLS to a verified server. A stolen ticket therefore needs a broken client or gate. Stronger, later: the ticket holds a client public key, and the client signs the TLS
+  exporter value ([RFC 9266](https://www.rfc-editor.org/rfc/rfc9266)). MsQuic can export it only since 2.6 (its 2.5 header lacks the function).
+- **Internal links:** TLS 1.3 with certificates on both sides, from a separate internal root. Each names its role, and the receiver checks which calls that role may make.
+- **Development without certificates to buy:** never a plain text mode. At first start the server makes a key and a certificate in its own state folder and prints the fingerprint. A development client accepts `--trust FINGERPRINT`, and finds it by itself when the server is on the same machine. The option is compiled out of release builds, and a test proves it.
+  Tests and solo play use the in-memory pair without encryption. At least one test always uses the real thing.
+- **Secrets** (signing key, pepper, TOTP key, certificates) are files readable by one system user, never in the repository or logs. `Login`, `Register` and tickets are marked so that message logging hides them.
+
+## 7. Our documents: contradictions and gaps
+
+| # | Where | Problem | Change |
+|---|---|---|---|
+| 1 | SRV 71, 245, 253 | "Once: signed ticket", "short-lived", and "reconnect with their ticket" cannot all hold | Session and ticket, §5.3. Arrow 1 becomes "password or session in, ticket out" |
+| 2 | ARCH 331 | `Hello` has a name and no ticket. A name from a client proves nothing | `Hello {protocol, build, ticket}` |
+| 3 | ARCH 357-358 | If `Hello` itself changes, an old client's `Hello` does not decode, so "update your client" is never sent | Freeze forever: opcode 1, first 8 bytes the hash; opcode 2 `Refused`. Read the hash before decoding the rest. The same for auth |
+| 4 | ARCH 357 | One hash over everything: a new staff or auth message locks out all players | One hash per connection kind |
+| 5 | ARCH 365-371 | The channel is chosen at each call | An attribute on the message |
+| 6 | ARCH 376 | A frame's largest size is 65,535, also before login. Does `length` include `op`? | 512 bytes before `Welcome`; after that the message's own limit. Say: length counts op and body |
+| 7 | ARCH 376 | The frame format describes a stream. Datagrams need none, and have a size limit | Describe both |
+| 8 | ARCH 388, SRV 83, 255 | The gate "has no game state" but must limit per message and refuse by state | The gate knows three states (new, logged in, in an area) and the generated table. It never decodes |
+| 9 | ARCH 331-340 | Not said how optional parts, unions and nested structs are written, yet commands and events are `SumType` | Allow nested structs and arrays; no unions on the wire |
+| 10 | SRV 245 | 30 s includes noticing the loss. With 10 s silence only 20 remain | 60 s; in an arena until it ends |
+| 11 | SRV 94-95 | `--insecure-lan` sounds like "no encryption" | It only allows the address. Encryption stays on. Rename it `--allow-lan` |
+| 12 | SRV 107 | Arena at 60 sends a second, audit 3 counts with 20 | Start at 20, test 30 and 60; §4.4 has the cost |
+| 13 | SRV §3 | Nothing on password storage, recovery, second factor, sessions, key files, login limits or mail | §5 and §6 |
+
+ARCH 3.2's base is sound: generated serializers, limits that must be declared, whole-body decoding, polled connections, one dispatch. Nothing here asks to replace it.
+
+## 8. Port plan
+
+| Module | Contents | Size |
+|---|---|---|
+| `protocol` | Attributes for channel, state, rate, size and secrecy; generated gate table; frozen first messages; the 23, later 46 messages | M |
+| `net` | `Connection` in memory, over TLS, over QUIC; frames; counters for delay, loss and bytes; simulated delay, jitter and loss that work with every one of them | L |
+| `net.tls`, `net.quic` | Small bindings, the only place that sees OpenSSL or MsQuic | M each |
+| `server` gate | States, limits, ticket check, ping, silence, handing packets to areas | M |
+| `server` auth | Accounts, hashing in its own threads, codes, sessions, tickets, limits | L |
+| `server` mail | One function "send", with a file-writing version for development and one for a mail provider | S |
+| `store` | Tables of §5.4, in a separate database user | S |
+| `client` | Login screens, session storage, reconnect loop, "connection lost" display | M |
+| `apps` | Headless client that logs in, moves and casts | S |
+
+**Order.** Slice: protocol, memory and TLS connections, `Hello` with a development ticket, gate states and limits. Core, before strangers play: auth, mail, characters, QUIC, reconnect, internal TLS. Later: second factor for players (staff at once), passkeys, device list. Skip: SRP6, RC4, realm list, proof of work, Warden, compression, server redirect.
+
+**Dependencies:** OpenSSL 3.5 (client and servers), MsQuic 2.6 (client and gate), libsodium (auth and gate: Argon2id, Ed25519, random numbers). This machine has OpenSSL 3.0.13, so we must ship and update our own copies, on Windows as files beside the program. All three licences permit commercial use **[memory]**. Security updates to them become our duty.
+
+## 9. Tests
+
+- Every message: round trip, every shorter length, one extra byte, over-long arrays, bad UTF-8. Random bytes into the decoder and the framer for minutes, with the same seed each run.
+- Golden bytes for the frozen `Hello` and `Refused`, so nobody changes them by accident.
+- Gate: unknown opcode, wrong state, too fast, too large, half a frame then silence, 1,000 connections that never say `Hello` (closed after 5 s).
+- Ticket: wrong signature, expired, other gate, used twice, issued before a restart, each field changed.
+- TLS: wrong certificate, wrong host name, expired, unknown root, old TLS version: all refused. `--trust` does not exist in a release build.
+- Password: known Argon2id vectors; rehash on changed parameters; same time for known and unknown accounts. TOTP: the RFC's vectors, and the same code twice.
+- Reconnect: cut the connection at every step; kill the gate during a fight and come back in the same match with the same state. The bad network test of SRV §5 runs with the real encryption on.
+- No secret in logs: search the log of a full login for the password, session and ticket.
+
+## 10. Decisions for the user
+
+| # | Question | Suggestion |
+|---|---|---|
+| 1 | QUIC through MsQuic for the gate? | **Yes**, after a 2 day trial; DTLS as fallback |
+| 2 | Log in by e-mail, or a separate account name? | E-mail, since recovery needs it |
+| 3 | Shortest password: 12 (easier) or 15 (NIST)? | 12 with a list of leaked passwords |
+| 4 | Accounts made in the client with a mailed code, or on a website? | In the client; a website later |
+| 5 | Second factor: optional, rewarded or required? | Optional, required for staff and perhaps for rated play later |
+| 6 | How long does a disconnected character stay? | 60 s as in WoW; in an arena until it ends |
+| 7 | Who sends our mail? It costs money and receives players' addresses | Choose before the first outside test |
+| 8 | One account playing twice at the same time? | No; the newer login wins, as in WoW |
+
+## 11. Not checked
+
+- **The login server side of the emulators** is not in our checkout, only the world server. Their login limits, reconnect checks and token handling were not read.
+- No real traffic was recorded. Sizes come from field lists, and **all rates and the bandwidth table are estimates** until the headless clients measure them.
+- The client's Battle.net login (`BattlenetLogin.cpp`, 1,931 lines), voice, the login survey and the checks on downloaded patches were not studied.
+- MsQuic, OpenSSL 3.5 and the D packages were **not built or tried**, least of all on Windows. MsQuic's own documents still say it needs a fork of OpenSSL; whether 2.6 does was not settled. Its processor cost for many small datagrams is unknown.
+- OpenSSL 4.1's DTLS bugs were read about in news articles, not in the release notes. The anti-amplification rule of QUIC was not read in the original. Licences were not read.
+- The weakness of repeated RC4 key streams follows from the code; nobody tried it here.
+- Law on accounts, minors and stored addresses, and protection against large flooding attacks, which needs a hosting provider, are outside this report.

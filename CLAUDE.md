@@ -1,6 +1,7 @@
 # Working on this repository
 
-A game engine and a WoW-like PvP game in D, from scratch. **Read [docs/STATUS.md](docs/STATUS.md) first**: where the work stands, what comes
+A rebuilt WoW 3.3.5a client and server in D, our own code from scratch, to be changed heavily into our own PvP game later. Until then, when a
+question has no other answer, **the answer is what WoW does** (the user, 18 December 2026). **Read [docs/STATUS.md](docs/STATUS.md) first**: where the work stands, what comes
 next, and which subjects have not been researched yet.
 
 ## Before writing code
@@ -18,7 +19,8 @@ next, and which subjects have not been researched yet.
 - `game` is deterministic and imports only `core`. No clock, files, network or global random numbers.
 - WoW 3.3.5a's numbers and names for now, in `data/baseline`, each spell with its WoW id in a comment. A number of our own is labelled as ours.
 - Nothing from earlier engine attempts. Emulators and the client decompilation may be read, never copied or translated.
-- Graphics stay neutral (LOOK.md) until the fight is fun. No generated art, no effects.
+- WoW's models, animations, maps, interface and sounds may stand in until we have our own. They are read from the developer's own 3.3.5a client,
+  **never committed, packed or distributed**, and every one must be replaceable through a table. No generated art.
 
 ## Checking
 

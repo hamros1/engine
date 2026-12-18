@@ -14,7 +14,8 @@ Last updated 18 December 2026. Change this file in the same commit as the work i
 ## Next
 
 1. Client prediction under simulated delay, jitter and loss, still without graphics.
-2. Poisons and the rest of the rogue's damage. The mage beats the rogue in most bot fights, and the gear numbers are guesses of our own.
+2. Poisons and the rest of the rogue's damage. The mage beats the rogue in most bot fights. Audit 12: the cause is missing poisons and talents, not
+   the invented gear. The mage's talents also cost 85 of 71 points, so the build must change.
 3. A window and the client slice: camera, targeting, action bar, frames, one grey human. **Then stop until the fight is fun.**
 
 The full order is in [GAMEPLAY-AUDIT.md](GAMEPLAY-AUDIT.md), section 4.
@@ -32,32 +33,48 @@ finish. *No*: at most mentioned. **A subject that is not *yes* gets researched b
 | Movement, collision, maps, visibility, stealth | Yes | audit 3 | done |
 | Creatures, threat, encounters, quests, loot | Yes | audit 4. Pathfinding only in outline | Creatures |
 | Items, slots, sockets, enchantments, trade, mail, auction | Yes | audit 5 | Items |
-| A real set of level 80 PvP gear, as numbers | **No** | Ours are invented, so fights are not comparable with WoW yet | Balance |
+| A real set of level 80 PvP gear, as numbers | Yes | audit 12: season 8 totals and finished rows, **not yet in `data/baseline`**. No 2010 character sheet found to compare with | Balance |
 | Queues, matchmaking, battlegrounds, arena rating | Yes | audit 6 §8-10. Alterac, Strand and Isle in one emulator only | Public matches |
 | Chat, groups, guilds, moderation | Yes | audit 6 §1-7, 13 | Public matches |
 | What the interface shows: frames, bars, tooltips, targeting, macros | Yes | audit 6 §14-21 | Client slice |
-| The interface toolkit: layout, text, fonts, input, focus | Partly | ARCHITECTURE 3.3 has the contract; WoW's frame code was only sampled | `ui` |
-| **Animation**: states, blending, upper body while running, timing of hits | **No** | One line in the build order. The client's `Model2` (14,000 lines) was not studied | `render`, client slice |
-| Rendering: draw order, lighting, terrain, water, culling | Partly | Module borders only | `render` |
+| The interface toolkit: layout, text, fonts, input, focus | Yes | audit 10. Text input for East Asian languages and small text are untested | `ui` |
+| Animation: states, blending, upper body while running, timing of hits | Yes | audit 7, measured on the human male. No clip was watched playing | `render`, client slice |
+| Rendering and WoW's file formats | Partly | audit 9: enough for a human in Nagrand Arena, tried with a test renderer. Untested: shaders, interiors with portals, water, transparent models, particles | `render` |
 | Camera | Yes | audit 6 §15 | Client slice |
-| Sound | Partly | What plays when: audit 6 §22. Mixing, distance and limits: nothing | `audio` |
+| Sound, spell visuals, what happens at the key press | Yes | audit 11. No sound was played | `audio`, client slice |
 | Prediction and other players' motion | Partly | SERVER "Movement"; audit 3 §0-1 | Next step |
-| **Opcodes and messages** | Partly | The format is designed. There is no list of which messages the game needs, how often, and how large | `protocol` |
-| **Authentication** | Partly | One decision: password over TLS, then a signed ticket. No password storage, recovery, second factor or session rules | `server` |
-| **Encryption** | **No** | "Encrypted stream" and nothing more: no handshake, library, keys or UDP plan | `net` |
+| Opcodes and messages | Yes | audit 8: 23 messages for the slice, 46 for a first public arena. Rates are estimates | `protocol` |
+| Authentication | Yes | audit 8. The emulators' login servers were not available to read | `server` |
+| Encryption | Partly | audit 8: TLS 1.3 first, then QUIC. MsQuic has not been tried from D or on Windows | `net` |
 | Server structure, services, failures | Yes | SERVER.md | `server` |
 | Storage: schema, migrations, backups | Partly | Transactions are designed; the rest is not | `store` |
 | Cheating: bots, aim, modified clients | Partly | audit 3 §2 covers movement | Public matches |
 | Launcher, patching, crash reports | **No** | | First outside tester |
 | Watching matches and replays | **No** | Replays follow from determinism; viewing them is not designed | After arena |
-| Accessibility: colours, text size, key remapping, gamepad | **No** | | Client slice, at least colours and keys |
-| Teaching a new player | **No** | | First outside tester |
+| Accessibility: colours, text size, key remapping, gamepad | Partly | audit 10 has the minimum; gamepad is not studied | Client slice, at least colours and keys |
+| Teaching a new player | Partly | audit 11, half a page | First outside tester |
 | Privacy, age and legal duties when strangers have accounts | **No** | | Public test |
-| How we judge "fun": who plays, what we measure | **No** | | End of the client slice |
+| How we judge "fun": who plays, what we measure | Yes | audit 11 §7. The pass lines are guesses | End of the client slice |
+| What WoW changed after 3.3.5a, and why | Yes | audit 13, from public sources, some seen only as search summaries | Tuning |
 
 **Limits of all of it.** The rules come from emulators and a decompiled client, and emulators may share each other's mistakes. Nothing was compared with
 recordings of the real game. Each report ends with a list of what it did not check.
 
 ## Open decisions
 
-None blocks the next step. The list is in GAMEPLAY-AUDIT.md, section 5.
+Older ones are in GAMEPLAY-AUDIT.md, section 5. From audits 7 to 13, **waiting for the user**; each audit ends with its full list:
+
+| Question | Suggestion |
+|---|---|
+| Respond at the key press: cast on press, show the cast bar and own instant attacks before the server answers (WoW does neither) | Yes |
+| `queueMs` is not in 3.3.5a. Move it to `data/tuning` | Yes |
+| Season 8 gear, and a frost mage with legal talents | Yes |
+| Rogue: combat with a sword, or subtlety with daggers | Combat first |
+| Copy WoW's widget model, or run its interface files | Copy the model |
+| First real map | Nagrand Arena |
+| TLS first, QUIC after a trial | Yes |
+
+**Documents to correct once these are answered:** ARCHITECTURE (WoW files as development stand-ins, `Hello`, draw order and text in 3.3), SERVER (a revocable
+session beside the short ticket), GAMEPLAY §4, LOOK (yards, distance fog, collision from WoW's map files, feet that slide in WoW).
+
+**Where the audits disagree:** audit 11 lets a damage number wait 200 ms, a guess; audit 7 measured the hit at 266 to 900 ms into the clip. Use audit 7.
