@@ -1,0 +1,17 @@
+{
+    "name": "engine-net",
+    "description": "Opaque frame transport over TLS and in memory.",
+    "targetType": "library",
+    "sourcePaths": ["source"],
+    "importPaths": ["source"],
+    "buildRequirements": ["requireBoundsCheck"],
+    "dependencies": {
+        "engine-core": {"path": "../core"},
+        "engine-platform": {"path": "../platform"}
+    },
+    "libs": ["ssl", "crypto"],
+    "configurations": [
+        {"name": "library"},
+        {"name": "development", "versions": ["DevelopmentTrust"]}
+    ]
+}

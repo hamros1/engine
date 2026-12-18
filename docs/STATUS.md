@@ -1,6 +1,6 @@
 # Status
 
-Last updated 18 December 2026. Change this file in the same commit as the work it describes.
+Last updated 19 December 2026. Change this file in the same commit as the work it describes.
 
 ## Where the work stands
 
@@ -15,13 +15,13 @@ Last updated 18 December 2026. Change this file in the same commit as the work i
 | `client`: targeting | Tab, click, clear, and the nearest enemy for an ability without a target. Missing: friends, assist, focus |
 | `server`: the order of a player's inputs | Done. Nothing else of the server exists |
 | `formats` | Reads WoW's archives, tables, pictures, models, buildings, ground, light, skeletons, clips and bodies with armour, cape, helm, shoulders and weapons, dressed by the client's rules. Missing: guild tabards, glowing eyes, the shine and glow on items, quivers, sheathed weapons, water, particles |
-| `platform` | Window, OpenGL, keyboard and mouse, files, letters from font files (FreeType), on Linux with X11. Missing: audio, sockets, threads, all of Windows |
+| `platform` | Window, OpenGL, keyboard and mouse, files, letters from font files (FreeType), and non-blocking TCP with epoll on Linux. Missing: audio, threads, all of Windows |
 | `gpu`, `scene`, `render` | Nagrand Arena and moving humans in season 8 armour (`data/look/outfits.txt`), with sun, sky and fog, the interface over it and the circle under the target. Missing: shadows |
 | `assets` | The plain structs. Missing: cooked files and loading in the background |
 | `apps/studio` | **A fight against a second human** under the real rules, without a server: the other one stands, or comes and uses what it may at random. What happens is also written in the terminal. Also walks a human through a map with the real rules of movement and real walls, or looks at it, straight from the client's files. `apps/cook` only reads and counts so far |
 | `ui`, `uimodel` | Widgets from rows, WoW's anchors, strata and layers, text with outline and shadow, bars, sweeps. Missing: mouse, focus, text input, templates, Lua. **The rows are for now:** with `uiscript` the layout becomes Lua tables (ARCHITECTURE 3.3) |
 | `protocol` | The 23 messages of the slice (audit 8 §4.5): serializer, hash and dispatch are generated from the structs. Nothing sends them yet, and the rates are only declared; the gate must enforce them |
-| `net` | Implementation pending |
+| `net` | In-memory and TLS 1.3 connections, stream framing and acceptance limits, packet statistics and seeded line simulation. Linux loopback tested with OpenSSL 3.0.13. Development builds support certificate creation and pins. Gate and application wiring remain |
 | `audio` | Not started |
 
 **To look:** put the folder of a 3.3.5a client in `local/wow.txt`, run `dub --skip-registry=all build --build=release` in `apps/studio`, then from the repository
