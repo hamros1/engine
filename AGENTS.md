@@ -2,7 +2,8 @@
 
 A rebuilt WoW 3.3.5a client and server in D, our own code from scratch, to be changed heavily into our own PvP game later. Until then, when a
 question has no other answer, **the answer is what WoW does** (the user, 18 December 2026). **Read [docs/STATUS.md](docs/STATUS.md) first**: where the work stands, what comes
-next, and which subjects have not been researched yet.
+next, and which subjects have not been researched yet. Then read "Continue here" in [docs/ROADMAP.md](docs/ROADMAP.md): the next task, and how work is reviewed.
+`AGENTS.md` and `CLAUDE.md` are the same text for different agents. Change both.
 
 ## Before writing code
 

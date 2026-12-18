@@ -31,15 +31,12 @@ target, then ends. `studio script` plays the same from a list of keys and saves 
 
 ## Next
 
-1. **Play the fight, and stop here until it is fun.** The action bar and frames are there. Nobody has played it by hand for long yet.
-2. **The client's side of the connection:** a picture of the world made from messages, with the fight of
-   `apps/studio` drawn from it, so that the cast bar can start on the press and be taken back. The client must round its facing as the message does before it predicts.
+**[ROADMAP.md](ROADMAP.md), "Continue here".** It holds the next task in full, the steps after it, and how work is handed over and reviewed.
 
 **The bot fights say nothing about balance.** With season 8 gear, poisons and talents the mage wins 17 of 800 against the rogue; before, it won about 95%. The
 mage's bot stands still: it never kites, has no Blink, Deep Freeze or Water Elemental, and nobody has the PvP trinket. Judge balance with people.
 
-**The steps after that, when each is finished, and how to hand the work to somebody else: [ROADMAP.md](ROADMAP.md).** The order of the whole game is in
-[GAMEPLAY-AUDIT.md](GAMEPLAY-AUDIT.md), section 4.
+The order of the whole game is in [GAMEPLAY-AUDIT.md](GAMEPLAY-AUDIT.md), section 4.
 
 ## Research
 

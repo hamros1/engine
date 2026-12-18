@@ -3,6 +3,69 @@
 For whoever continues this work, a person or any coding agent. [STATUS.md](STATUS.md) says where the work stands; this file says in which order it goes on,
 when a step is finished, and what must not happen on the way. It does not repeat the rules of [CLAUDE.md](../CLAUDE.md), which are binding for every agent.
 
+## Continue here
+
+**Where we are, 19 December 2026.** The fight works on the screen, without a server: `apps/studio`. The server works, without a screen: `apps/server` lets two clients
+log in over encrypted connections, puts them in a match and runs the same rules. **What is missing is the piece between them.** The client cannot yet understand what the
+server tells it. All work is in `main`; no branch holds anything that is not.
+
+**The next task is step 2**, on a new branch `client-world` from `main`. Nobody has begun it. After it comes step 3, as a task of its own.
+
+### The task, step 2: the client's picture of the world
+
+Build in `client` what the player's computer knows of the match, from the server's messages alone: units, auras, casts, health, power, cooldowns and the match. No
+drawing, and no changes to the studio.
+
+Read first:
+
+| What | Where |
+|---|---|
+| Formats, and who is told what | audit 8 §4.4 to §4.7 |
+| Prediction and other units' motion | audit 14 |
+| From key press to answer | audit 11 §4 and §5 |
+| What may import what | ARCHITECTURE.md §2 and §3 |
+| What the server sends, and when | `server/source/engine/server/area.d`, `translate.d` |
+| A test client that already reads every message | `server/test/engine/server/test/support.d` |
+| What exists and is to be used again | `client/source/engine/client/predict`; `hud.d` there will later read this picture |
+| How WoW's client keeps units, auras and cooldowns | `~/wow-dev/WoW/Source/Object/ObjectClient` |
+
+What it must do:
+
+1. Read messages through the generated `Dispatcher` of `protocol`. No second decoder, no second prediction, no second interpolation.
+2. Round the own facing exactly as `MoveInput` does before predicting. Otherwise client and server walk apart.
+3. Hold only what the server sent. A stealthed enemy is absent, not present and marked as hidden.
+4. Show an own cast at the key press, and take it back without a trace when the server refuses it. The request number tells which.
+5. Survive a unit that leaves and comes back, a reconnect into a running match, and the next match on the same connection.
+6. Import neither `platform` nor `server` into `client`, not even in tests. A test that needs both sides goes where ARCHITECTURE.md allows it, such as
+   `apps/rehearse`. If no place fits, propose a change of the document first.
+
+It is proven when whole fights through `memoryPair`, with the gate and the matches, give the same picture as the server's rules in every tick, except for what the
+player may not know; when the same holds through `simulate` with 100 ms delay and 2% loss, allowing for the delay; and when three faults put in on purpose are each caught.
+
+### What only the user can do
+
+- Play the fight and say whether it feels right. They said once that it feels good; nobody has played it for long.
+- Judge the sound by ear. Nobody has.
+- Decide the open points at the end of audit 7: feet that do not slide, walking when slowed, legs that run during finishers.
+
+## What has been built
+
+In this order. STATUS.md says for each part what is missing.
+
+| What | Where | How we know that it works |
+|---|---|---|
+| Research: WoW's client and four emulators, 14 reports | `docs/audit` | Each report ends with what it did not check |
+| The rules of the fight: stats, hits, spells, auras, procs, talents, movement, walls | `game`, numbers in `data/baseline` | Tests with numbers worked out by hand |
+| Prediction over a bad line | `client/.../predict`, `apps/rehearse` | Measured with delay and loss, audit 14 |
+| Window, renderer, readers for WoW's files | `platform`, `gpu`, `render`, `formats` | Tests on WoW's own files, pictures |
+| Bodies, armour, animation, camera | `client`, `data/look` | Feet measured against the table |
+| The fight on screen: bars, frames, casts, numbers, nameplates, targeting | `apps/studio`, `client/.../hud.d`, `data/ui` | Played by hand a little, and by a list of keys |
+| Sound | `audio`, `client/.../sounds.d` | Recorded and measured; not judged by ear |
+| The 25 messages | `protocol` | Generated from the structs, tested on fixed bytes |
+| Encrypted connections | `net` | Tests over real TLS, and `netlab` (section 8) |
+| Matches: what the rules do and what each player is told | `server/.../area.d`, `matches.d` | 20 whole fights read by a client that sees only messages |
+| Login and the server program | `server/.../gate.d`, `apps/server` | Every refusal and time limit tested; two clients over real TLS |
+
 ## 1. Starting as a new agent
 
 Give it this, and one step from section 4:
@@ -49,7 +112,7 @@ In this order. A step is finished when its proof holds, `tools/check.sh` passes 
 | # | Step | Read first | Finished when |
 |---|---|---|---|
 | 1 | ~~Finish `net`~~ Done on 19 December 2026: the last message before a close arrives over TLS, 1000 small messages in 100 steps take 186 segments with acknowledgements, and `flush` sends without reading | | |
-| 2 | **The client's picture of the world from messages.** Units, auras, casts, health and cooldowns as the server told them, in `client`, which may not import `platform` | audit 8 §4.4-4.6, audit 14, ARCHITECTURE 3 | A whole fight played through `memoryPair` gives the same picture as the rules, except for what the player may not know |
+| **2, next** | **The client's picture of the world from messages.** Units, auras, casts, health and cooldowns as the server told them, in `client`, which may not import `platform` | audit 8 §4.4-4.6, audit 14, ARCHITECTURE 3 | A whole fight played through `memoryPair` gives the same picture as the rules, except for what the player may not know |
 | 3 | **The fight on screen, through the server.** Draw the studio's fight from step 2. The cast bar starts at the press and is taken back when refused. The client rounds its facing as the message does before it predicts | audit 11, audit 14, audit 8 §4.6 | Two windows on one computer fight each other. With 100 ms delay and 2% loss simulated, the own character does not jerk, and a refused cast leaves no trace |
 | 4 | **Stop: is it fun?** People play rounds by hand. Repair what they complain about: feel, sound, readability, missing abilities (Blink, trinket, Water Elemental) | audit 11 §7, the end of LOOK.md | The user says so. No agent decides this |
 | 5 | **The second half of the interface:** mouse on frames, buttons and plates, tooltips, key bindings, settings, text input | audit 10, audit 6 §14-21 | Every key can be changed, and a player needs no manual to find their abilities |
@@ -87,9 +150,26 @@ Stop the agent and ask when you see one of these in a change:
 - `dub` needs `--skip-registry=all`, and `source ~/dlang/dmd-2.114.0/activate` first.
 - The development certificate and its key are written to `local/server`. Never commit them.
 - `apps/server` takes any name as a ticket. It is not a login.
+- A queued message leaves only with `flush`, `receive` or `close`, also in the in-memory pair. A test that forgets it waits for ever.
+- To look at the server: build `apps/server` and run `apps/server/server --all` from the repository.
 
 ## 7. Ending a piece of work
 
 1. `tools/check.sh`, and the program itself run once.
 2. STATUS.md: what is done, what is missing, what nobody has tried. This file: cross out the step, or correct it.
 3. Show the user the result and the open questions. Commit, merge and push only when they say so.
+
+## 8. Reviewing
+
+Whoever wrote a change does not see its faults. **Let a new session review it**, one that has not read the conversation in which it was written, and give it only the
+branch, the task and this section.
+
+1. Read the whole difference from `main`, not the report about it. Compare it with the document that owns the subject, and with section 5.
+2. Open the places in WoW's client or the emulators that it names. Do they say what is claimed?
+3. Run `tools/check.sh` with `local/wow.txt` in place, so that nothing is skipped.
+4. Measure the claim with something other than the author's own tests. This is how three faults were found in `net` although all its tests passed.
+   The program for it is `~/engine-research/netlab`: last message before a close, segments for 1000 messages, time for 80 connections.
+5. Break the code on purpose in two or three places. If no test notices, the tests are not finished.
+6. Report faults first, each with the way to make it happen. Then say what was not checked.
+
+Merge into `main` only when the review has no open fault and the user agrees. Branches are merged one at a time, with all checks run again after each.

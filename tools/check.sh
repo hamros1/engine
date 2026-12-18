@@ -6,6 +6,8 @@ cd "$(dirname "$0")/.."
 
 dub="dub --skip-registry=all --vquiet"
 
+cmp AGENTS.md CLAUDE.md    # the same rules for every agent
+
 (cd tools/checkdeps && $dub test && $dub build)
 tools/checkdeps/checkdeps .
 
