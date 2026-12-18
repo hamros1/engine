@@ -1,0 +1,5 @@
+# The time limit is ours.
+
+[elimination]
+id = 1
+limitMs = 1500000

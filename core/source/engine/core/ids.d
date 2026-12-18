@@ -74,8 +74,8 @@ struct Handle(T)
 
 @safe pure unittest
 {
-    alias SpellId = Id!"spell";
-    alias UnitId = Id!"unit";
+    alias SpellId = Id!"test spell";
+    alias UnitId = Id!"test unit";
     static assert(!is(SpellId == UnitId));
     static assert(!is(SpellId : UnitId));
     static assert(!__traits(compiles, SpellId(1) == UnitId(1)));

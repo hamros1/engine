@@ -1,0 +1,89 @@
+/// One match: everything that changes while it is played.
+module engine.game.world;
+
+import engine.core.random : Random;
+import engine.core.time : Tick;
+import engine.game.auras : addPassives;
+import engine.game.defs;
+import engine.game.events;
+import engine.game.rules : Rules;
+import engine.game.stats : refreshStats;
+import engine.game.unit;
+
+/// What a spell will do to one target, rolled when it leaves the caster.
+struct Impact
+{
+    Outcome outcome;
+    ubyte comboPoints;
+    double[] amounts;       /// one for each effect of the spell
+}
+
+struct Projectile
+{
+    UnitId caster, target;
+    SpellId spell;
+    Impact impact;
+    Tick arrives;
+}
+
+final class World
+{
+    const Rules rules;
+    const ModeId mode;
+    Tick now;
+    Random random;
+    Unit[] units;               /// a unit's id is its place here, from 1. Units are never removed
+    Projectile[] projectiles;
+    GameEvent[] events;         /// of the latest step
+    uint lastAuraId;
+    bool ended;
+
+@safe:
+
+    this(const Rules rules, ModeId mode, ulong seed)
+    {
+        this.rules = rules;
+        this.mode = mode;
+        random = Random(seed);
+    }
+
+    ref inout(Unit) unit(UnitId id) inout
+    {
+        return units[id.value - 1];
+    }
+
+    bool exists(UnitId id) const
+    {
+        return id.value >= 1 && id.value <= units.length;
+    }
+
+    /// Only before the first step.
+    UnitId spawn(ClassId class_, ubyte level, ubyte side, Body body_)
+    in (now == Tick.init)
+    {
+        Unit unit;
+        unit.id = UnitId(cast(uint) units.length + 1);
+        unit.class_ = class_;
+        unit.level = level;
+        unit.side = side;
+        unit.body_ = body_;
+        addPassives(this, unit);
+        refreshStats(rules, unit);
+        unit.health = cast(int) unit.stat(Stat.maxHealth);
+        const power = rules.class_(class_).power;
+        unit.powers[power].parts = maximumOf(unit, power) * powerUnit;
+        units ~= unit;
+        return unit.id;
+    }
+
+    int maximumOf(const ref Unit unit, Power power) const
+    {
+        const fixed = rules.powers[power].maximum;
+        return fixed ? fixed : cast(int) unit.stat(Stat.maxMana);
+    }
+
+    void emit(T)(T event)
+    {
+        events ~= GameEvent(event);
+    }
+}

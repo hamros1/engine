@@ -1,0 +1,163 @@
+/// The tables, checked and indexed. Shared by every match and never changed.
+module engine.game.rules;
+
+import engine.game.defs;
+import std.algorithm : canFind;
+import std.conv : text;
+
+/// The tables contradict themselves.
+final class RulesException : Exception
+{
+    this(string message) pure @safe
+    {
+        super(message);
+    }
+}
+
+final class Rules
+{
+    Tables tables;
+    CombatRulesDef combat;
+    PowerDef[Power.max + 1] powers;
+    private size_t[SpellId] spellAt;
+    private SpellEffectDef[][SpellId] effectsBySpell;
+    private SpellProcDef[][SpellId] procsBySpell;
+
+    this(Tables tables) @safe
+    {
+        this.tables = tables;
+        foreach (i, ref spell; tables.spells)
+            spellAt[spell.id] = i;
+        foreach (effect; tables.effects)
+            effectsBySpell[effect.spell] ~= effect;
+        foreach (proc; tables.procs)
+            procsBySpell[proc.spell] ~= proc;
+        if (tables.combatRules.length != 1)
+            throw new RulesException("combat_rules must have exactly one row");
+        combat = tables.combatRules[0];
+        foreach (power; tables.powers)
+            powers[power.power] = power;
+        check();
+    }
+
+@safe:
+
+    ref const(SpellDef) spell(SpellId id) const pure
+    {
+        return tables.spells[spellAt[id]];
+    }
+
+    const(SpellEffectDef)[] effectsOf(SpellId id) const pure
+    {
+        if (auto found = id in effectsBySpell)
+            return *found;
+        return null;
+    }
+
+    /// Rows are numbered from 1 in order.
+    ref const(SpellEffectDef) effect(EffectId id) const pure
+    {
+        return tables.effects[id.value - 1];
+    }
+
+    const(SpellProcDef)[] procsOf(SpellId id) const pure
+    {
+        if (auto found = id in procsBySpell)
+            return *found;
+        return null;
+    }
+
+    bool exists(SpellId id) const pure
+    {
+        return (id in spellAt) !is null;
+    }
+
+    ref const(ClassDef) class_(ClassId id) const pure
+    {
+        foreach (ref row; tables.classes)
+            if (row.id == id)
+                return row;
+        throw new RulesException(text("no class ", id.value));
+    }
+
+    ref const(DiminishingGroupDef) diminishing(DiminishingId id) const pure
+    {
+        foreach (ref row; tables.diminishingGroups)
+            if (row.id == id)
+                return row;
+        throw new RulesException(text("no diminishing group ", id.value));
+    }
+
+    /// The class's own value, without gear, talents or conversions.
+    double classStat(ClassId class_, ubyte level, Stat stat) const pure
+    {
+        foreach (ref row; tables.classStats)
+            if (row.class_ == class_ && row.level == level && row.stat == stat)
+                return row.value;
+        return 0;
+    }
+
+    /// Null when the hand is empty.
+    const(WeaponDef)[] weapon(ClassId class_, Hand hand) const pure
+    {
+        foreach (i, ref row; tables.weapons)
+            if (row.class_ == class_ && row.hand == hand)
+                return tables.weapons[i .. i + 1];
+        return null;
+    }
+
+    bool isPassive(SpellId id) const pure
+    {
+        return spell(id).flags.has(SpellFlag.passive);
+    }
+
+    /// Does it do anything to an enemy?
+    bool isHarmful(SpellId id) const pure
+    {
+        foreach (ref effect; effectsOf(id))
+            if (effect.targets.shape != Shape.caster)
+                return true;
+        return false;
+    }
+
+    bool needsTarget(SpellId id) const pure
+    {
+        foreach (ref effect; effectsOf(id))
+            if (effect.targets.shape == Shape.target)
+                return true;
+        return false;
+    }
+
+    /// What the loader cannot see, because each row alone is fine.
+    private void check() const
+    {
+        void require(bool condition, lazy string message)
+        {
+            if (!condition)
+                throw new RulesException(message);
+        }
+
+        foreach (ref row; tables.statConversions)
+            require(layerOf(row.from) < layerOf(row.to),
+                text("stat_conversions: ", row.from, " cannot lead to ", row.to, ", which is not in a later layer"));
+        foreach (ref spell; tables.spells)
+            require(effectsOf(spell.id).length + procsOf(spell.id).length > 0,
+                text("spell ", spell.id.value, " does nothing"));
+        foreach (ref row; tables.effects)
+        {
+            const spell = this.spell(row.spell);
+            const where = text("spell_effects of spell ", row.spell.value, ": ");
+            require(row.kind != EffectKind.none, where ~ "needs a kind");
+            require((row.kind == EffectKind.applyAura) == (row.aura != AuraKind.none),
+                where ~ "applyAura, and only that, needs an aura");
+            require(row.targets.shape != Shape.circle || row.targets.radius > 0, where ~ "a circle needs a radius");
+            require(row.aura != AuraKind.periodicDamage || row.periodMs > 0 && spell.durationMs >= row.periodMs,
+                where ~ "needs a period no longer than the duration");
+            const modifier = row.aura == AuraKind.modifierFlat || row.aura == AuraKind.modifierPercent;
+            require(modifier == (row.affects.length > 0), where ~ "modifiers, and only they, need affects");
+        }
+        foreach (ref class_; tables.classes)
+            require(tables.classSpells.canFind!(row => row.class_ == class_.id),
+                text("class ", class_.id.value, " has no spells"));
+    }
+}

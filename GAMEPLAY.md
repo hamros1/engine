@@ -4,8 +4,9 @@ The `game` module follows WoW 3.3.5a's model: units, powers, spells, effects, au
 This file says what we take, how it looks in D, and how we prove that it is data-driven. The survey behind it, covering every
 system, is [docs/GAMEPLAY-AUDIT.md](docs/GAMEPLAY-AUDIT.md). **(open)** marks a choice listed there for the user; the text uses the suggestion.
 
-We take the **model and the rules**, and at first the numbers too (see "Numbers" in section 6). Code is written from scratch, and shipped spells, names and art are our
-own, as "Using the reference" in [ARCHITECTURE.md](ARCHITECTURE.md) requires. Nothing comes from earlier engine attempts.
+We take the **model and the rules**, and at first the numbers and the **names** too, so that every row can be compared with WoW at a glance
+(see "Numbers" in section 6). Code is written from scratch, as "Using the reference" in [ARCHITECTURE.md](ARCHITECTURE.md) requires, and art is our own.
+Before the game is released, WoW's names get replaced: they are only in the data files. Nothing comes from earlier engine attempts.
 
 Sources: `DB/Rec/SpellRec.h` and `Magic/MagicClient/SpellEnums.h` in the decompilation, and the rows of a
 3.3.5a `Spell.dbc`. The client does not contain the server's rules, so points marked † rest on emulators or observed behaviour.
@@ -70,73 +71,19 @@ The count is of markers, so it is approximate: some markers do nothing, and some
 Same meaning, different storage. Effects are rows of their own, so there is no limit of three and no 60 parallel
 columns. Blizzard made the same split in Cataclysm. Flag words become named flags, added when first used.
 
-```d
-@Table("spells") struct SpellDef
-{
-    @Key SpellId id;
-    @Ref!TextDef TextId name, description, auraText;    // numbers in a text come from the rules: {effect1.amount}
-    AssetId icon;
-    ubyte spellLevel, baseLevel, maxLevel;
-    SchoolMask schools;
-    DefenseClass defense;                   // melee, ranged, magic, none: what can avoid it
-    Prevention prevention;                  // silence, pacify or none: what forbids it
-    Mechanic mechanic;                      // stun, root, bleed: for immunity
-    DispelType dispel;
-    @Optional @Ref!DiminishingGroupDef uint diminishing;
+The records are in [defs.d](game/source/engine/game/defs.d), and the rows in [data/baseline](data/baseline). A field is added when the
+first row needs it, so the records are still much smaller than WoW's. Where they differ in kind:
 
-    Power power;                            // mana, rage, energy, ...
-    uint cost;
-    float costPercent;                      // of base mana
-    uint castMs, cooldownMs, globalCooldownMs;
-    @Optional @Ref!CooldownCategoryDef uint category, globalCategory;
-    uint categoryCooldownMs;
-    float rangeMin, rangeMax, projectileSpeed;
+| WoW | Ours |
+|---|---|
+| `basePoints` plus a roll of `1..dieSides` | `min` and `max` |
+| A spell family and a 96-bit mask | **Tags**: a spell lists names such as `finishers`, and a modifier or proc lists the tags it affects |
+| `miscValue`, whose meaning depends on the kind | A named field for each meaning: `stat`, `schools`, `property` |
+| Pairs of about 100 numbered target types | `TargetRule`: a shape with its measures. Origin, filter and pick come when a spell needs them |
+| Columns of numbers | Text files where rows name each other: `trigger = relentless_strikes_effect` |
 
-    int durationMs, durationMaxMs;          // the second with full combo points; -1 lasts until cancelled
-    ubyte maxStacks;
-    SpellFlags flags;                       // passive, channelled, onNextSwing, autoRepeat, fromBehind, ...
-    InterruptFlags castBreaks, channelBreaks, auraBreaks;
-    FormMask forms, formsExcluded;
-    AuraState casterState, targetState;     // "target below 20%", "after a dodge"
-    @Optional @Ref!SpellDef SpellId casterAura, targetAura;
-    CreatureTypeMask targetTypes;
-    ItemClassMask requiredWeapon;
-
-    FamilyId family;
-    FamilyMask familyMask;                  // at least 96 bits; what modifiers match against
-    @Optional @Ref!SpellVisualDef uint visual;  // game stores the id; only client reads the row
-}
-
-@Table("spell_effects") struct SpellEffectDef
-{
-    @Key uint id;
-    @Ref!SpellDef SpellId spell;
-    ubyte order;
-    EffectKind kind;
-    AuraKind aura;                          // when kind is applyAura
-    Mechanic mechanic;                      // one effect may be a snare while the spell is not
-    int base, dieSides;                     // base + roll of 1..dieSides
-    float perLevel, perComboPoint;
-    float spellPowerShare, attackPowerShare, multiplier;
-    uint periodMs;
-    TargetRule targets;
-    int misc, miscB;                        // meaning set by kind; cook validates it
-    @Optional @Ref!SpellDef SpellId trigger;
-    FamilyMask affects;                     // for modifier auras
-}
-
-struct TargetRule                           // replaces WoW's pairs of about 100 numbered target types
-{
-    Origin origin;                          // caster, target, chosen point, destination of an earlier effect
-    Shape shape;                            // one, circle, cone, line, chain, party, raid
-    Filter filter;                          // enemy, friend, any, dead, own pet
-    float radius, angle, jump;
-    ubyte max;                              // 0: no limit
-    Pick pick;                              // nearest, random, lowest health
-}
-```
-
-Data uses milliseconds. Loading converts them to ticks once. Reagents are child rows in `spell_reagents`.
+**Units.** Data is in milliseconds; the rules convert to steps, rounding up. Rules and maps are in **yards**, so that WoW's ranges and speeds stay exact.
+Models are made in metres and converted on import.
 
 **Rules the client data does not contain.** Emulators fill these gaps partly with code that tests spell and icon ids.
 Ours are tables from the start:
@@ -144,7 +91,7 @@ Ours are tables from the start:
 | Table | Says |
 |---|---|
 | `stack_groups`, `spell_stack_groups` | Which auras replace each other, add up, or where only the strongest counts |
-| `spell_procs` | Event, result needed (critical, dodge), family mask, chance or rate per minute, internal cooldown, charges |
+| `spell_procs` | Event, result needed (critical, dodge), tags, chance or rate per minute, internal cooldown, charges |
 | `diminishing_groups` | Which control effects share diminishing returns, the steps, the reset time, players only or all |
 | `immunities` | What an aura or creature is immune to: school, mechanic, dispel type, effect or aura kind |
 
@@ -172,9 +119,9 @@ item changes. Removing a buff therefore cannot leave a trace. Two points complet
 - Stats are computed in a fixed order of layers: primary, ratings, power (such as attack power), derived, caps. A conversion may only
   feed a later layer, and `cook` rejects any other.
 
-**Modifiers** are auras that change other spells. `addFlatModifier` and `addPctModifier` name a property (damage,
-duration, cost, cast time, critical chance) and a family mask. One applies when the families are equal and the
-masks share a bit, the test in `SpellRec::IsAffectedBy`. The flat ones are added first, then the sum of the percentages applies, as in the
+**Modifiers** are auras that change other spells. `modifierFlat` and `modifierPercent` name a property (damage,
+duration, cost, cast time, critical chance) and a list of tags. One applies when the spell has any of the tags; WoW compares
+family masks in `SpellRec::IsAffectedBy`. The flat ones are added first, then the sum of the percentages applies, as in the
 client's `Spell_C_ModifySpellValue`. This is how talents work: a talent rank is a passive spell, and needs no system of its own.
 
 **Procs.** Each combat result is an event: hit dealt, hit taken, critical, periodic tick, kill. An aura with a matching
@@ -243,11 +190,11 @@ Every encounter has a headless test that engages, wipes and wins. After a wipe, 
 
 | Ours | WoW | Note |
 |---|---|---|
-| `classes`, `races`, `class_races` | `ChrClasses`, `ChrRaces`, `CharBaseInfo` | A class names its power and spell family. What a race gives is passive spells |
+| `classes`, `races`, `class_races` | `ChrClasses`, `ChrRaces`, `CharBaseInfo` | A class names its power. What a race gives is passive spells |
 | `powers`, `power_gains` | Code | How each resource fills and drains |
-| `class_levels` | Server side† | Base health, mana and stats for each level |
-| `stat_conversions`, `stat_curves` | `gtChanceToMeleeCrit` and similar; formulas in server code† | What a point of a stat gives |
-| `attack_rules`, `level_rules`, `mitigation_rules` | Server code† | The attack table, the effect of level difference, armour and resistance |
+| `class_stats` | Server side† | A class's own value of each stat, by level |
+| `stat_conversions`, `stat_limits` | `gtChanceToMeleeCrit` and similar; formulas in server code† | What a point of a stat gives, and the diminishing returns on avoidance |
+| `combat_rules` | Server code† | One row: the attack table, armour, resilience, pushback, reach. Level difference comes with levels other than 80 |
 | `starting_items` | `CharStartOutfit` | By class and, optionally, race |
 | `talent_trees`, `talents`, `talent_ranks` | `TalentTab`, `Talent` | Tier, points needed, prerequisites, one spell per rank |
 | `class_spells` | `SkillLineAbility` | Who learns what, and which rank replaces which |
@@ -271,86 +218,19 @@ Every encounter has a headless test that engages, wipes and wins. After a wipe, 
 - **Source, in this order:** the 3.3.5a client tables; then TrinityCore for what only the server knows (†). A number on which the emulators disagree
   gets a comment saying so.
 - **Every number is in a table,** also the ones that are constants in WoW: miss chance, critical multipliers, armour formula, global cooldown, gravity.
-- **Two layers of files.** `data/baseline` holds WoW's numbers under our own ids and names, and is never tuned. `data/tuning` holds only the rows we changed and
+- **Two layers of files.** `data/baseline` holds WoW's numbers under WoW's names and our own ids, and is never tuned. `data/tuning` holds only the rows we changed and
   wins over it. The difference between them is the full list of our balance changes, and deleting a row undoes one.
-- Only rows we use are written into the baseline, by hand. No bulk import of `Spell.dbc`, and no Blizzard names or texts.
+- Only rows we use are written into the baseline, by hand. No bulk import of `Spell.dbc`, and no Blizzard descriptions.
 - **So at equal level, as in WoW:** melee abilities miss 5%, spells miss 4%, dual wielding adds 19% to auto attacks.† Ratings convert by level, and resilience exists.
 - Spells use their highest rank at 80. Lower ranks and levelling wait.
-- **Loadouts.** The numbers assume gear, and items come later. `loadouts` gives each class fixed stats, ratings and a weapon, equal for everyone.
+- **Loadouts.** The numbers assume gear, and items come later. `loadout_stats` and `loadout_weapons` give each class fixed stats, ratings and weapons, equal for everyone. **These numbers are ours, not WoW's.**
 
 ### Classes
 
-A class is an id that other tables point to. It has no code and no type of its own:
+A class is an id that other tables point to. It has no code and no type of its own: `classes` names its power, and
+`class_stats`, `stat_conversions`, `stat_limits`, `class_spells` and the loadout tables refer to it.
 
-```d
-@Table("classes") struct ClassDef
-{
-    @Key ClassId id;
-    @Ref!TextDef TextId name;
-    Power power;                            // the main resource
-    FamilyId family;                        // the family of its spells
-}
-
-@Table("powers") struct PowerDef
-{
-    @Key Power id;
-    uint maximum;                           // 0: from class_levels and stats, as mana is
-    float regenInCombat, regenOutOfCombat;  // per second; negative drains, as rage does out of combat
-    uint pauseAfterSpendMs;                 // mana regenerates slowly for 5 s after a cast
-    float shareDuringPause;
-    bool startsFull;
-}
-
-@Table("power_gains") struct PowerGainDef   // rage from hits given and taken
-{
-    @Key uint id;
-    Power power;
-    GameEventKind on;
-    float amount, perDamage;
-}
-
-@Table("class_levels") struct ClassLevelDef
-{
-    @Key uint id;
-    @Ref!ClassDef ClassId class_;
-    ubyte level;
-    uint health, mana;
-    int strength, agility, stamina, intellect, spirit;
-    int attackPower;                        // the part that does not come from stats
-}
-
-@Table("stat_conversions") struct StatConversionDef
-{
-    @Key uint id;
-    @Ref!ClassDef ClassId class_;
-    ubyte fromLevel;                        // holds until the next row for the same class and stats
-    Stat from, to;                          // agility to critical chance, strength to attack power
-    float above, perPoint;                  // counts only points over the threshold
-    @Optional @Ref!StatCurveDef uint curve; // instead of perPoint, where the gain is not a straight line
-}
-
-@Table("class_spells") struct ClassSpellDef
-{
-    @Key uint id;
-    @Ref!ClassDef ClassId class_;
-    @Ref!SpellDef SpellId spell;
-    ubyte level;
-    bool automatic;                         // known on reaching the level, without a trainer
-    @Optional @Ref!SpellDef SpellId replaces;   // the previous rank
-}
-
-@Table("starting_items") struct StartingItemDef
-{
-    @Key uint id;
-    @Ref!ClassDef ClassId class_;
-    @Optional @Ref!RaceDef RaceId race;     // 0: every race
-    @Ref!ItemDef ItemId item;
-    ushort count;
-}
-```
-
-- **Proficiencies** are passive spells with the effect `proficiency`, as in WoW: `misc` is the item class and
-  `miscB` the subclass mask. A class gets them through `class_spells`, so wearing plate is something a character knows.
+- **Proficiencies** are passive spells with the effect `proficiency`, as in WoW, and name the kinds of item they allow. A class gets them through `class_spells`, so wearing plate is something a character knows.
 - **Conversions follow the layers** of section 3, so a derived stat may feed another, but never in a circle.
 - **`cook` checks completeness:** every class has a row for every level, at least one automatic spell at level 1,
   and starting items that its level 1 proficiencies allow.
@@ -386,7 +266,9 @@ A headless server, then the grey human and plain surroundings described in [LOOK
 - **PvP only.** No creatures, pets or loot yet. Creatures arrive with battlegrounds, so from the start no rule may assume that a unit is a player
 - **Map:** a ramp, a wall, a ledge, a pillar and a pool, so that height, sight and water are right from the start
 
-The slice also needs `classes`, `powers`, `class_levels`, `stat_conversions`, `class_spells`, `loadouts`, `match_modes` and `movement`.
+**State on 18 December 2026.** The rules of the slice run headless, and the tests play 1v1, 3v3, 3v5 and three sides with bots. Still missing from the lists above:
+healing, silence, shapeshift forms, stack groups beyond "the same spell of the same caster replaces itself", respawn, the map with its collision, and the
+checks in `cook` and `checkdeps` for names in code. The loadout numbers are guesses of our own, because no source we read gives a full set of gear.
 
 With these, one mana class and one energy class get about ten spells and five talents each, with no scripts. No other
 art until that fight is worth playing.
@@ -396,7 +278,7 @@ art until that fight is worth playing.
 | # | Prohibited | Instead |
 |---|---|---|
 | C1 | A field on `Unit` for one spell or effect | An aura |
-| C2 | `if (spell.id == ...)` outside a script | A kind, flag or family mask |
+| C2 | `if (spell.id == ...)` outside a script | A kind, flag or tag |
 | C3 | Assuming two units, two teams or one enemy | Target selection and factions |
 | C4 | Changing a stat in place | An aura or item modifier, then recompute |
 | C5 | Coordinates, obstacles or spawn points in D | Named markers, volumes and paths in the map |

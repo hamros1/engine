@@ -57,7 +57,7 @@ One repository, one dub package per module, one directory each.
 
 | Module | Owns | Does not own |
 |---|---|---|
-| `core` | Math, byte readers and writers, ids, logging, simulation time, seeded random numbers, table attributes; later the job queue and input event types | Anything that calls the OS |
+| `core` | Math, byte readers and writers, ids, logging, simulation time, seeded random numbers, table attributes and the reader for text tables; later the job queue and input event types | Anything that calls the OS |
 | `platform` | Window, GL context, input, audio device, sockets, files, threads, time | Mixing, drawing, packet meaning |
 | `scene` | The plain data handed to the renderer each frame: cameras, instances, lights, 2D draw lists, font metrics | Any behaviour |
 | `gpu` | The only OpenGL calls: buffers, textures, shaders, pipelines, passes | What a mesh or a character is |
@@ -292,7 +292,8 @@ const(T)* peek(T)(Handle!T handle);         // null unless ready; valid for this
 `AssetId` is a 64-bit hash of the path, in `core`, so `scene` can name assets without knowing the store.
 `cook` rejects collisions. `render` draws a placeholder for whatever is not ready or has failed.
 
-**Data tables.** The record type is the schema. `game` declares it, `assets` generates the reader:
+**Data tables.** The record type is the schema. `game` declares it. People write rows as text in `data/`, where they name each other, and
+`core.tabletext` reads them for tests and for `cook`. `assets` generates the reader for the cooked form:
 
 ```d
 @Table("cooldown_categories") struct CooldownCategoryDef

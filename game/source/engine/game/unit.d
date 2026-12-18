@@ -1,0 +1,136 @@
+/// The state of one unit. Plain data: everything here can be copied, compared and saved.
+module engine.game.unit;
+
+import engine.core.ids : Id;
+import engine.core.math : Vec3;
+import engine.core.time : Tick, Ticks;
+import engine.game.defs;
+
+alias UnitId = Id!"unit";
+
+/// Positions are in yards, z points up, and a facing of 0 looks along x and grows counter-clockwise.
+struct Body
+{
+    Vec3 position;
+    float facing = 0;
+    Vec3 direction;     /// where it wants to go: length 1, or 0 to stand
+}
+
+/// Power is counted in parts this small, so that regeneration at 60 steps a second loses nothing.
+enum long powerUnit = 60_000;
+
+struct PowerPool
+{
+    long parts;
+    Tick spentAt = Tick(long.min / 2);
+
+    int whole() const pure nothrow @nogc @safe
+    {
+        return cast(int)(parts / powerUnit);
+    }
+}
+
+struct AuraEffect
+{
+    EffectId def;
+    double amount = 0;      /// for an absorb, what is left
+    Tick nextPeriod;
+}
+
+struct Aura
+{
+    uint id;                /// unique in the world
+    SpellId spell;
+    UnitId caster;
+    Tick ends = forever;
+    double breakDamage = 0; /// how much more damage it survives; 0: any amount
+    AuraEffect[] effects;
+}
+
+enum forever = Tick(long.max / 2);
+
+struct Cast
+{
+    SpellId spell;
+    UnitId target;
+    Tick ends;
+    ubyte delays;           /// how often damage has pushed it back
+}
+
+struct Cooldown
+{
+    SpellId spell;
+    Tick ends;
+}
+
+/// Left is the share of a swing still to wait, so that a change of speed changes only what is left.
+struct Swing
+{
+    bool armed;
+    double left = 0;
+    Tick last = Tick(long.min / 2);
+}
+
+struct CombatLink
+{
+    UnitId with_;
+    Tick ends;
+}
+
+struct Diminishing
+{
+    DiminishingId group;
+    ubyte uses;
+    ubyte active;           /// auras of the group that are on the unit now
+    Tick resets;            /// valid while active is 0
+}
+
+struct Unit
+{
+    UnitId id;
+    ClassId class_;
+    ubyte side;
+    ubyte level;
+    bool alive = true;
+
+    Body body_;
+    int health;
+    PowerPool[Power.max + 1] powers;
+    double[Stat.max + 1] stats = 0;
+
+    Aura[] auras;
+    Cast cast_;                     /// spell is none when not casting
+    Cast queued;                    /// tried again as soon as it can start
+    Tick globalCooldownEnds;
+    Cooldown[] cooldowns;
+    Tick[School.max + 1] lockedUntil;
+    Diminishing[] diminishing;
+
+    UnitId attacking;               /// auto attack
+    Swing[Hand.max + 1] swings;
+    UnitId comboTarget;
+    ubyte comboPoints;
+    CombatLink[] combat;
+
+pure nothrow @nogc @safe:
+
+    double stat(Stat which) const
+    {
+        return stats[which];
+    }
+
+    bool isCasting() const
+    {
+        return cast(bool) cast_.spell;
+    }
+
+    bool inCombat() const
+    {
+        return combat.length > 0;
+    }
+
+    bool isMoving() const
+    {
+        return body_.direction != Vec3.init;
+    }
+}

@@ -1,6 +1,7 @@
 /// How a data table is declared. The record type is the schema; the reader is generated elsewhere.
 module engine.core.table;
 
+import engine.core.flags : Flags;
 import engine.core.hash : stableHash;
 import std.conv : text;
 import std.traits : EnumMembers, getUDAs, hasUDA, isDynamicArray, isStaticArray, isFloatingPoint,
@@ -14,6 +15,11 @@ struct Table
 
 /// On the first field: the row's id.
 struct Key
+{
+}
+
+/// Beside Key: rows are numbered in file order. Only for tables that no other table and no saved data names.
+struct Numbered
 {
 }
 
@@ -105,6 +111,8 @@ private string typeText(T)()
             result ~= text(name, "=", cast(OriginalType!T) __traits(getMember, T, name), ",");
         return result ~ ")";
     }
+    else static if (is(T == Flags!E, E))
+        return "flags:" ~ typeText!E;
     else static if (isSomeString!T || is(T == bool) || isIntegral!T || isFloatingPoint!T)
         return T.stringof;
     else static if (isStaticArray!T)
@@ -157,6 +165,10 @@ unittest // any change to the record changes the hash
     @Table("t") static struct Order { @Key uint id; School school; @MaxLength(8) string name; }
     @Table("t") static struct Member { @Key uint id; @MaxLength(8) string name; MoreSchools school; }
     @Table("t") static struct Same { @Key uint id; @MaxLength(8) string name; School school; }
+
+    @Table("t") static struct Set { @Key uint id; Flags!School schools; }
+    @Table("t") static struct WiderSet { @Key uint id; Flags!MoreSchools schools; }
+    static assert(layoutHash!Set != layoutHash!WiderSet);
 
     static foreach (Other; imported!"std.meta".AliasSeq!(Renamed, Limit, Type, Order, Member))
         static assert(layoutHash!Base != layoutHash!Other, Other.stringof);

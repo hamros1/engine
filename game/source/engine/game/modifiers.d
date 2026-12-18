@@ -1,0 +1,48 @@
+/// How auras and talents change the numbers of a unit's own spells.
+module engine.game.modifiers;
+
+import engine.game.defs;
+import engine.game.rules : Rules;
+import engine.game.unit : Unit;
+import std.algorithm : canFind;
+
+/// The value after every modifier that names one of the spell's tags: first the flat ones, then the sum of the percentages.
+double modified(const Rules rules, const ref Unit unit, const ref SpellDef spell, SpellProperty property,
+    double value) @safe
+{
+    double flat = 0, percent = 0;
+    foreach (ref aura; unit.auras)
+        foreach (ref effect; aura.effects)
+        {
+            const def = rules.effect(effect.def);
+            if (def.property != property || !shareTag(def.affects, spell.tags))
+                continue;
+            if (def.aura == AuraKind.modifierFlat)
+                flat += effect.amount;
+            else if (def.aura == AuraKind.modifierPercent)
+                percent += effect.amount;
+        }
+    return (value + flat) * (100 + percent) / 100;
+}
+
+/// The factor on damage of these schools, whatever causes it.
+double damageDoneFactor(const Rules rules, const ref Unit unit, Schools schools) @safe
+{
+    double factor = 1;
+    foreach (ref aura; unit.auras)
+        foreach (ref effect; aura.effects)
+        {
+            const def = rules.effect(effect.def);
+            if (def.aura == AuraKind.modDamageDonePercent && def.schools.hasAny(schools))
+                factor *= 1 + effect.amount / 100;
+        }
+    return factor;
+}
+
+bool shareTag(const TagId[] a, const TagId[] b) pure @safe
+{
+    foreach (tag; a)
+        if (b.canFind(tag))
+            return true;
+    return false;
+}

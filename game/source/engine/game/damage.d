@@ -1,0 +1,154 @@
+/// From an amount to lost health.
+module engine.game.damage;
+
+import engine.core.time : fromMs;
+import engine.game.auras : breakAuras, removeAura, removeAuras;
+import engine.game.cast_ : stopCast;
+import engine.game.combat : enterCombat, leaveCombat;
+import engine.game.defs;
+import engine.game.events;
+import engine.game.hit : isImmune;
+import engine.game.modifiers : modified;
+import engine.game.unit;
+import engine.game.world : World;
+import std.algorithm : max, min;
+
+struct Hit
+{
+    UnitId source, target;
+    SpellId spell;          /// none for an auto attack
+    Schools schools;
+    Defense defense;
+    Outcome outcome;
+    bool periodic;
+    bool ignoresArmour;
+    double amount = 0;      /// with everything that the source adds
+}
+
+/// What the target's defences leave of it. Changes nothing.
+int resolve(const World world, const ref Hit hit) @safe
+{
+    const rules = world.rules.combat;
+    const target = world.unit(hit.target);
+    double amount = hit.amount;
+    if (hit.schools == Schools(School.physical) && !hit.ignoresArmour)
+    {
+        const armour = target.stat(Stat.armour);
+        amount *= 1 - min(rules.armourMax, armour / (armour + rules.armourConstant));
+    }
+    const resilience = target.stat(Stat.resilience);
+    if (hit.outcome == Outcome.critical)
+    {
+        amount *= hit.defense == Defense.magic ? rules.spellCritFactor : rules.meleeCritFactor;
+        amount *= 1 - min(rules.resilienceCritDamageMax, resilience * rules.resilienceCritDamage) / 100;
+    }
+    amount *= 1 - min(100, resilience * rules.resilienceDamage) / 100;
+    return cast(int) max(0, amount);
+}
+
+void apply(World world, Hit hit) @safe
+{
+    auto target = &world.units[hit.target.value - 1];
+    if (!target.alive)
+        return;
+    enterCombat(world, hit.source, hit.target);
+    if (isImmune(world, *target, hit.schools))
+    {
+        world.emit(Damaged(hit.source, hit.target, hit.spell, hit.schools, Outcome.immune, hit.periodic));
+        return;
+    }
+
+    const full = resolve(world, hit);
+    const absorbed = absorb(world, *target, hit.schools, full);
+    const lost = min(full - absorbed, target.health);
+    target.health -= lost;
+    world.emit(Damaged(hit.source, hit.target, hit.spell, hit.schools, hit.outcome, hit.periodic, lost, absorbed,
+        full - absorbed - lost));
+    if (target.health == 0)
+    {
+        die(world, *target, hit.source);
+        return;
+    }
+    if (full > 0)
+        breakAuras(world, *target, AuraBreak.damage);
+    if (lost > 0)
+    {
+        wearOutAuras(world, *target, lost);
+        if (!hit.periodic)
+            pushBack(world, *target);
+    }
+}
+
+/// The oldest shield goes first.
+private int absorb(World world, ref Unit target, Schools schools, int amount) @safe
+{
+    int absorbed;
+    uint[] empty;
+    foreach (ref aura; target.auras)
+        foreach (ref effect; aura.effects)
+        {
+            const def = world.rules.effect(effect.def);
+            if (def.aura != AuraKind.absorb || !def.schools.hasAny(schools) || absorbed == amount)
+                continue;
+            const part = min(amount - absorbed, cast(int) effect.amount);
+            absorbed += part;
+            effect.amount -= part;
+            if (effect.amount < 1)
+                empty ~= aura.id;
+        }
+    foreach (id; empty)
+        removeAura(world, target, id, AuraEnd.broken);
+    return absorbed;
+}
+
+private void wearOutAuras(World world, ref Unit target, int lost) @safe
+{
+    uint[] broken;
+    foreach (ref aura; target.auras)
+    {
+        if (aura.breakDamage == 0)
+            continue;
+        aura.breakDamage -= lost;
+        if (aura.breakDamage <= 0)
+            broken ~= aura.id;
+    }
+    foreach (id; broken)
+        removeAura(world, target, id, AuraEnd.broken);
+}
+
+private void pushBack(World world, ref Unit target) @safe
+{
+    if (!target.isCasting)
+        return;
+    const spell = world.rules.spell(target.cast_.spell);
+    const rules = world.rules.combat;
+    if (!spell.castBreaks.has(CastBreak.damageDelays) || target.cast_.delays >= rules.pushbackTimes)
+        return;
+    const ms = modified(world.rules, target, spell, SpellProperty.pushback, rules.pushbackMs);
+    target.cast_.ends = target.cast_.ends + fromMs(cast(uint) max(0, ms));
+    target.cast_.delays++;
+}
+
+private void die(World world, ref Unit unit, UnitId killer) @safe
+{
+    unit.alive = false;
+    if (unit.isCasting)
+        stopCast(world, unit, killer);
+    removeAuras(world, unit, AuraEnd.died, (const ref aura) => !world.rules.isPassive(aura.spell));
+    leaveCombat(world, unit);
+    unit.queued = Cast.init;
+    unit.attacking = UnitId.init;
+    unit.comboPoints = 0;
+    unit.body_.direction = typeof(unit.body_.direction).init;
+    foreach (ref other; world.units)
+    {
+        if (other.attacking == unit.id)
+            other.attacking = UnitId.init;
+        if (other.comboTarget == unit.id)
+        {
+            other.comboTarget = UnitId.init;
+            other.comboPoints = 0;
+        }
+    }
+    world.emit(UnitDied(unit.id, killer));
+}

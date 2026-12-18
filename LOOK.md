@@ -55,7 +55,7 @@ Look first at (licences still to be checked): Blender Studio's human base meshes
 
 - `game` never names a model, animation, colour or sound. It emits events with ids; tables read by `client` choose the look.
 - Collision shapes, ranges and timings are gameplay data. They never come from a model or an animation.
-- One skeleton, metres, and real proportions from the first day. Later bodies, clothes and armour use the same skeleton.
+- One skeleton, metres, and real proportions from the first day. Rules and maps are in yards; the import converts. Later bodies, clothes and armour use the same skeleton.
 - Replacing a model is a change to a table and a file. If it needs a change in `game`, the boundary has leaked.
 
 ## When this ends

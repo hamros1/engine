@@ -1,0 +1,125 @@
+# Talents are here too: every unit of the class has them for now.
+
+[mage_fireball]
+class = mage
+spell = fireball
+
+[mage_frostbolt]
+class = mage
+spell = frostbolt
+
+[mage_ice_lance]
+class = mage
+spell = ice_lance
+
+[mage_fire_blast]
+class = mage
+spell = fire_blast
+
+[mage_frost_nova]
+class = mage
+spell = frost_nova
+
+[mage_counterspell]
+class = mage
+spell = counterspell
+
+[mage_ice_barrier]
+class = mage
+spell = ice_barrier
+
+[mage_arcane_power]
+class = mage
+spell = arcane_power
+
+[mage_icy_veins]
+class = mage
+spell = icy_veins
+
+[mage_ice_block]
+class = mage
+spell = ice_block
+
+[mage_improved_fireball]
+class = mage
+spell = improved_fireball
+
+[mage_improved_frostbolt]
+class = mage
+spell = improved_frostbolt
+
+[mage_critical_mass]
+class = mage
+spell = critical_mass
+
+[mage_piercing_ice]
+class = mage
+spell = piercing_ice
+
+[mage_precision]
+class = mage
+spell = mage_precision
+
+[rogue_sinister_strike]
+class = rogue
+spell = sinister_strike
+
+[rogue_eviscerate]
+class = rogue
+spell = eviscerate
+
+[rogue_rupture]
+class = rogue
+spell = rupture
+
+[rogue_kidney_shot]
+class = rogue
+spell = kidney_shot
+
+[rogue_cheap_shot]
+class = rogue
+spell = cheap_shot
+
+[rogue_kick]
+class = rogue
+spell = kick
+
+[rogue_stealth]
+class = rogue
+spell = stealth
+
+[rogue_vanish]
+class = rogue
+spell = vanish
+
+[rogue_sprint]
+class = rogue
+spell = sprint
+
+[rogue_evasion]
+class = rogue
+spell = evasion
+
+[rogue_slice_and_dice]
+class = rogue
+spell = slice_and_dice
+
+[rogue_malice]
+class = rogue
+spell = malice
+
+[rogue_precision]
+class = rogue
+spell = rogue_precision
+
+[rogue_aggression]
+class = rogue
+spell = aggression
+
+[rogue_relentless_strikes]
+class = rogue
+spell = relentless_strikes
+
+[rogue_ruthlessness]
+class = rogue
+spell = ruthlessness

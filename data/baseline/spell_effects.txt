@@ -1,0 +1,348 @@
+# The numbers are WoW 3.3.5a's, read from its data files.
+
+[fireball_1]
+spell = fireball
+kind = schoolDamage
+targets.shape = target
+min = 888
+max = 1132
+perLevel = 5.2
+spellPowerShare = 1
+
+[fireball_2]
+spell = fireball
+kind = applyAura
+aura = periodicDamage
+targets.shape = target
+min = 29
+max = 29
+periodMs = 2000
+
+[frostbolt_1]
+spell = frostbolt
+kind = schoolDamage
+targets.shape = target
+min = 799
+max = 861
+perLevel = 4.8
+spellPowerShare = 0.857
+
+[frostbolt_2]
+spell = frostbolt
+kind = applyAura
+aura = speedDown
+targets.shape = target
+min = 40
+max = 40
+
+[ice_lance_1]
+spell = ice_lance
+kind = schoolDamage
+targets.shape = target
+min = 221
+max = 255
+perLevel = 1.3
+spellPowerShare = 0.143
+
+[fire_blast_1]
+spell = fire_blast
+kind = schoolDamage
+targets.shape = target
+min = 925
+max = 1095
+perLevel = 4.9
+spellPowerShare = 0.429
+
+[frost_nova_1]
+spell = frost_nova
+kind = schoolDamage
+targets.shape = circle
+targets.radius = 10
+min = 365
+max = 415
+perLevel = 0.8
+spellPowerShare = 0.193
+
+[frost_nova_2]
+spell = frost_nova
+kind = applyAura
+aura = root
+targets.shape = circle
+targets.radius = 10
+
+[counterspell_1]
+spell = counterspell
+kind = interruptCast
+targets.shape = target
+
+[ice_barrier_1]
+spell = ice_barrier
+kind = applyAura
+aura = absorb
+min = 3300
+max = 3300
+perLevel = 15
+spellPowerShare = 0.8068
+schools = physical, holy, fire, nature, frost, shadow, arcane
+
+[arcane_power_1]
+spell = arcane_power
+kind = applyAura
+aura = modifierPercent
+min = 20
+max = 20
+property = damage
+affects = mage_spells
+
+[arcane_power_2]
+spell = arcane_power
+kind = applyAura
+aura = modifierPercent
+min = 20
+max = 20
+property = periodicDamage
+affects = mage_spells
+
+[arcane_power_3]
+spell = arcane_power
+kind = applyAura
+aura = modifierPercent
+min = 20
+max = 20
+property = cost
+affects = mage_spells
+
+[icy_veins_1]
+spell = icy_veins
+kind = applyAura
+aura = modStatPercent
+min = 20
+max = 20
+stat = castSpeed
+
+[icy_veins_2]
+spell = icy_veins
+kind = applyAura
+aura = modifierPercent
+min = -100
+max = -100
+property = pushback
+affects = mage_spells
+
+[ice_block_1]
+spell = ice_block
+kind = applyAura
+aura = stun
+
+[ice_block_2]
+spell = ice_block
+kind = applyAura
+aura = schoolImmunity
+schools = physical, holy, fire, nature, frost, shadow, arcane
+
+[improved_fireball_1]
+spell = improved_fireball
+kind = applyAura
+aura = modifierFlat
+min = -500
+max = -500
+property = castTime
+affects = fireball
+
+[improved_frostbolt_1]
+spell = improved_frostbolt
+kind = applyAura
+aura = modifierFlat
+min = -500
+max = -500
+property = castTime
+affects = frostbolt
+
+[critical_mass_1]
+spell = critical_mass
+kind = applyAura
+aura = modifierFlat
+min = 6
+max = 6
+property = critChance
+affects = fire_spells
+
+[piercing_ice_1]
+spell = piercing_ice
+kind = applyAura
+aura = modDamageDonePercent
+min = 6
+max = 6
+schools = frost
+
+[mage_precision_1]
+spell = mage_precision
+kind = applyAura
+aura = modStat
+min = 3
+max = 3
+stat = spellHit
+
+[mage_precision_2]
+spell = mage_precision
+kind = applyAura
+aura = modifierPercent
+min = -3
+max = -3
+property = cost
+affects = mage_spells
+
+[sinister_strike_1]
+spell = sinister_strike
+kind = weaponDamage
+targets.shape = target
+min = 180
+max = 180
+
+[sinister_strike_2]
+spell = sinister_strike
+kind = addComboPoints
+targets.shape = target
+min = 1
+max = 1
+
+[eviscerate_1]
+spell = eviscerate
+kind = schoolDamage
+targets.shape = target
+min = 127
+max = 381
+perComboPoint = 370
+attackPowerPerComboMin = 0.03
+attackPowerPerComboMax = 0.07
+
+[rupture_1]
+spell = rupture
+kind = applyAura
+aura = periodicDamage
+targets.shape = target
+min = 127
+max = 127
+perComboPoint = 18
+attackPowerPerComboMin = 0.06
+attackPowerPerComboMax = 0.06
+spreadsAttackPower = true
+periodMs = 2000
+
+[kidney_shot_1]
+spell = kidney_shot
+kind = applyAura
+aura = stun
+targets.shape = target
+
+[cheap_shot_1]
+spell = cheap_shot
+kind = applyAura
+aura = stun
+targets.shape = target
+
+[cheap_shot_2]
+spell = cheap_shot
+kind = addComboPoints
+targets.shape = target
+min = 2
+max = 2
+
+[kick_1]
+spell = kick
+kind = interruptCast
+targets.shape = target
+
+[stealth_1]
+spell = stealth
+kind = applyAura
+aura = stealth
+min = 5
+max = 5
+perLevel = 5
+
+[stealth_2]
+spell = stealth
+kind = applyAura
+aura = speedDown
+min = 30
+max = 30
+
+[vanish_1]
+spell = vanish
+kind = sanctuary
+
+[vanish_2]
+spell = vanish
+kind = removeMechanics
+mechanics = root, snare
+
+[vanish_3]
+spell = vanish
+kind = applyAura
+aura = stealth
+min = 370
+max = 370
+perLevel = 5
+
+[sprint_1]
+spell = sprint
+kind = applyAura
+aura = speedUp
+min = 70
+max = 70
+
+[evasion_1]
+spell = evasion
+kind = applyAura
+aura = modStat
+min = 50
+max = 50
+stat = dodge
+
+[slice_and_dice_1]
+spell = slice_and_dice
+kind = applyAura
+aura = modStatPercent
+min = 40
+max = 40
+stat = meleeSpeed
+
+[malice_1]
+spell = malice
+kind = applyAura
+aura = modStat
+min = 5
+max = 5
+stat = meleeCrit
+
+[rogue_precision_1]
+spell = rogue_precision
+kind = applyAura
+aura = modStat
+min = 5
+max = 5
+stat = meleeHit
+
+[aggression_1]
+spell = aggression
+kind = applyAura
+aura = modifierPercent
+min = 15
+max = 15
+property = damage
+affects = blade_strikes
+
+[relentless_strikes_effect_1]
+spell = relentless_strikes_effect
+kind = energize
+power = energy
+min = 25
+max = 25
+
+[ruthlessness_effect_1]
+spell = ruthlessness_effect
+kind = addComboPoints
+targets.shape = target
+min = 1
+max = 1

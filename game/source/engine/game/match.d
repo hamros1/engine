@@ -1,0 +1,31 @@
+/// When a match is over, and who won.
+module engine.game.match;
+
+import engine.core.time : fromMs, Tick;
+import engine.game.events : MatchEnded;
+import engine.game.world : World;
+import std.algorithm : canFind;
+
+/// The last side with a living unit wins. Any number of sides, and of units on each.
+void updateMatch(World world) @safe
+{
+    ubyte[] living;
+    foreach (ref unit; world.units)
+        if (unit.alive && !living.canFind(unit.side))
+            living ~= unit.side;
+    if (living.length > 1 && !isTimeUp(world))
+        return;
+    world.ended = true;
+    if (living.length == 1)
+        world.emit(MatchEnded(living[0], false));
+    else
+        world.emit(MatchEnded(0, true));
+}
+
+private bool isTimeUp(const World world) @safe
+{
+    foreach (ref row; world.rules.tables.matchModes)
+        if (row.id == world.mode)
+            return row.limitMs && world.now >= Tick.init + fromMs(row.limitMs);
+    return false;
+}

@@ -1,0 +1,38 @@
+# WoW 3.3.5a, as public server emulators have measured it. queueMs is ours.
+# armourConstant is 400 + 85 x (80 + 4.5 x 21), for an attacker of level 80.
+# stealthDetection is 30 + 5 for each of the 79 levels above the first.
+
+[rules]
+id = 1
+runSpeed = 7
+combatReach = 1.5
+meleeReachExtra = 1.333333
+meleeReachMin = 5
+swingArc = 120
+castArc = 180
+swingGapMs = 200
+meleeMiss = 5
+dualWieldMiss = 19
+spellMiss = 4
+meleeCritFactor = 2
+spellCritFactor = 1.5
+resilienceDamage = 2
+resilienceCritDamage = 2.2
+resilienceCritDamageMax = 33
+armourConstant = 15232.5
+armourMax = 0.75
+attackPowerPerDps = 14
+offHandShare = 0.5
+parryHaste = 0.4
+parryHasteFloor = 0.2
+pvpCombatMs = 5000
+pushbackMs = 500
+pushbackTimes = 2
+globalCooldownMinMs = 1000
+queueMs = 400
+projectileDistanceMin = 5
+refundShare = 0.8
+comboPointsMax = 5
+stealthDetection = 425
+stealthYardsPerPoint = 0.3
+stealthRangeMax = 30

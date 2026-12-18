@@ -1,0 +1,13 @@
+# WoW 3.3.5a at level 80. Mana from spirit stops for five seconds after spending mana.
+
+[mana]
+id = 1
+power = mana
+spiritFactor = 0.003345
+pauseAfterSpendMs = 5000
+
+[energy]
+id = 2
+power = energy
+maximum = 100
+perSecond = 10

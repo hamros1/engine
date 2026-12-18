@@ -1,0 +1,96 @@
+/// What each kind of spell effect does. Auras are applied in launch.d, all of a spell's at once.
+module engine.game.effects;
+
+import engine.core.time : fromMs;
+import engine.game.auras : removeAuras;
+import engine.game.cast_ : stopCast;
+import engine.game.combat : leaveCombat;
+import engine.game.damage : apply, Hit;
+import engine.game.defs;
+import engine.game.events;
+import engine.game.powers : gain;
+import engine.game.unit;
+import engine.game.world : Impact, World;
+import std.algorithm : filter, max, min;
+import std.array : array;
+import std.traits : EnumMembers;
+
+void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell, const ref SpellEffectDef effect,
+    const ref Impact impact, double amount) @safe
+{
+    final switch (effect.kind)
+    {
+        case EffectKind.none:
+        case EffectKind.applyAura:
+            assert(false, "rules.d and launch.d keep these away");
+        case EffectKind.schoolDamage:
+        case EffectKind.weaponDamage:
+            Hit hit = {
+                source: caster.id, target: target.id, spell: spell.id, schools: spell.schools,
+                defense: spell.defense, outcome: impact.outcome, amount: amount,
+            };
+            apply(world, hit);
+            break;
+        case EffectKind.energize:
+            gain(world, target, effect.power, cast(int) amount);
+            break;
+        case EffectKind.addComboPoints:
+            addComboPoints(world, caster, target.id, cast(uint) amount);
+            break;
+        case EffectKind.interruptCast:
+            interrupt(world, caster, target, spell);
+            break;
+        case EffectKind.sanctuary:
+            escape(world, target);
+            break;
+        case EffectKind.removeMechanics:
+            const mechanics = effect.mechanics;
+            removeAuras(world, target, AuraEnd.removed,
+                (const ref aura) => mechanics.has(world.rules.spell(aura.spell).mechanic));
+            break;
+    }
+}
+
+private void addComboPoints(World world, ref Unit caster, UnitId target, uint amount) @safe
+{
+    if (!world.unit(target).alive)
+        return;
+    if (caster.comboTarget != target)
+    {
+        caster.comboTarget = target;
+        caster.comboPoints = 0;
+    }
+    caster.comboPoints = cast(ubyte) min(caster.comboPoints + amount, world.rules.combat.comboPointsMax);
+    world.emit(ComboPointsChanged(caster.id, target, caster.comboPoints));
+}
+
+/// Stops a cast and locks its schools for as long as the interrupting spell lasts.
+private void interrupt(World world, ref Unit caster, ref Unit target, const ref SpellDef by) @safe
+{
+    if (!target.isCasting)
+        return;
+    const stopped = world.rules.spell(target.cast_.spell);
+    if (!stopped.flags.has(SpellFlag.silenceable))
+        return;
+    stopCast(world, target, caster.id);
+    foreach (school; EnumMembers!School)
+        if (stopped.schools.has(school))
+            target.lockedUntil[school] = max(target.lockedUntil[school], world.now + fromMs(by.durationMs));
+}
+
+/// Everyone loses track of the unit.
+private void escape(World world, ref Unit unit) @safe
+{
+    leaveCombat(world, unit);
+    const id = unit.id;
+    world.projectiles = world.projectiles.filter!(p => p.target != id).array;
+    foreach (ref other; world.units)
+    {
+        if (other.attacking == id)
+            other.attacking = UnitId.init;
+        if (other.queued.target == id)
+            other.queued = Cast.init;
+        if (other.isCasting && other.cast_.target == id)
+            stopCast(world, other, id);
+    }
+}

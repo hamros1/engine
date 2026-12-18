@@ -1,0 +1,19 @@
+# What modifiers and procs look for.
+
+[mage_spells]
+id = 1
+
+[fireball]
+id = 2
+
+[frostbolt]
+id = 3
+
+[fire_spells]
+id = 4
+
+[finishers]
+id = 5
+
+[blade_strikes]
+id = 6

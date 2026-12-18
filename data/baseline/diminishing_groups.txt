@@ -1,0 +1,19 @@
+# WoW 3.3.5a, between players: full, half, a quarter, then immune.
+
+[stun]
+id = 1
+resetMs = 15000
+limitMs = 10000
+shares = 1, 0.5, 0.25
+
+[opening_stun]
+id = 2
+resetMs = 15000
+limitMs = 10000
+shares = 1, 0.5, 0.25
+
+[root]
+id = 3
+resetMs = 15000
+limitMs = 10000
+shares = 1, 0.5, 0.25

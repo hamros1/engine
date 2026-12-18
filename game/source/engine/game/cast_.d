@@ -1,0 +1,182 @@
+/// From pressing a button to the spell leaving the caster.
+module engine.game.cast_;
+
+import engine.core.time : fromMs, Tick;
+import engine.game.auras : breakAuras, hasAura;
+import engine.game.defs;
+import engine.game.events;
+import engine.game.launch : launch;
+import engine.game.modifiers : modified;
+import engine.game.powers : costOf;
+import engine.game.space;
+import engine.game.unit;
+import engine.game.world : World;
+import std.algorithm : max;
+
+/// A player asks for a spell. If it is only a moment too early, it waits.
+void requestCast(World world, ref Unit caster, SpellId spell, UnitId target) @safe
+{
+    const reason = whyNot(world, caster, spell, target, false);
+    if (reason == CastFailure.none)
+    {
+        begin(world, caster, spell, target);
+        return;
+    }
+    const waits = reason == CastFailure.casting || reason == CastFailure.globalCooldown
+        || reason == CastFailure.cooldown;
+    if (waits && readyAt(world, caster, spell) <= world.now + fromMs(world.rules.combat.queueMs))
+        caster.queued = Cast(spell, target);
+    else
+        world.emit(CastFailed(caster.id, spell, reason));
+}
+
+void updateCast(World world, ref Unit caster) @safe
+{
+    if (caster.isCasting)
+    {
+        const cast_ = caster.cast_;
+        if (caster.isMoving && world.rules.spell(cast_.spell).castBreaks.has(CastBreak.move))
+            stopCast(world, caster, caster.id);
+        else if (cast_.ends <= world.now)
+        {
+            const reason = whyNot(world, caster, cast_.spell, cast_.target, true);
+            if (reason == CastFailure.none)
+            {
+                caster.cast_ = Cast.init;
+                launch(world, caster, cast_.spell, cast_.target);
+            }
+            else
+            {
+                stopCast(world, caster, caster.id);
+                world.emit(CastFailed(caster.id, cast_.spell, reason));
+            }
+        }
+    }
+    if (caster.queued.spell && readyAt(world, caster, caster.queued.spell) <= world.now)
+    {
+        const queued = caster.queued;
+        caster.queued = Cast.init;
+        requestCast(world, caster, queued.spell, queued.target);
+    }
+}
+
+/// Also ends the global cooldown that the cast started.
+void stopCast(World world, ref Unit caster, UnitId by) @safe
+{
+    const spell = caster.cast_.spell;
+    caster.cast_ = Cast.init;
+    caster.globalCooldownEnds = world.now;
+    world.emit(CastStopped(caster.id, spell, by));
+}
+
+/// Finishing: the cast time is over, so what was asked at the start is not asked again.
+CastFailure whyNot(const World world, const ref Unit caster, SpellId id, UnitId targetId, bool finishing) @safe
+{
+    if (!knows(world, caster, id))
+        return CastFailure.unknownSpell;
+    const spell = world.rules.spell(id);
+    if (!caster.alive)
+        return CastFailure.dead;
+    if (hasAura(world, caster, AuraKind.stun))
+        return CastFailure.stunned;
+    if (!finishing)
+    {
+        if (caster.isCasting)
+            return CastFailure.casting;
+        if (spell.globalCooldownMs && caster.globalCooldownEnds > world.now)
+            return CastFailure.globalCooldown;
+        if (cooldownEnds(caster, spell) > world.now)
+            return CastFailure.cooldown;
+    }
+    if (spell.flags.has(SpellFlag.silenceable) && lockEnds(caster, spell.schools) > world.now)
+        return CastFailure.lockedOut;
+    if (spell.flags.has(SpellFlag.outOfCombat) && caster.inCombat)
+        return CastFailure.inCombat;
+    if (!finishing && spell.flags.has(SpellFlag.needsStealth) && !hasAura(world, caster, AuraKind.stealth))
+        return CastFailure.needsStealth;
+
+    if (world.rules.needsTarget(id))
+    {
+        if (!world.exists(targetId))
+            return CastFailure.noTarget;
+        const target = world.unit(targetId);
+        if (target.side == caster.side)
+            return CastFailure.badTarget;
+        if (!target.alive)
+            return CastFailure.targetDead;
+        if (!canSee(world, caster, target))
+            return CastFailure.cannotSee;
+        if (!inRange(world, caster, target, spell))
+            return CastFailure.outOfRange;
+        if (spell.flags.has(SpellFlag.facesTarget) && !faces(caster, target, world.rules.combat.castArc))
+            return CastFailure.notFacing;
+        if (spell.flags.has(SpellFlag.finisher) && caster.comboTarget != targetId)
+            return CastFailure.needsComboPoints;
+    }
+    if (spell.castMs && spell.castBreaks.has(CastBreak.move) && caster.isMoving)
+        return CastFailure.moving;
+    if (caster.powers[spell.power].whole < costOf(world, caster, spell))
+        return CastFailure.notEnoughPower;
+    if (spell.flags.has(SpellFlag.finisher) && caster.comboPoints == 0)
+        return CastFailure.needsComboPoints;
+    return CastFailure.none;
+}
+
+private void begin(World world, ref Unit caster, SpellId id, UnitId target) @safe
+{
+    const spell = world.rules.spell(id);
+    const speed = spell.defense == Defense.magic ? caster.stat(Stat.castSpeed) / 100 : 1;
+    if (!spell.flags.has(SpellFlag.keepsStealth))
+        breakAuras(world, caster, AuraBreak.casting);
+    if (spell.globalCooldownMs)
+    {
+        const floor = world.rules.combat.globalCooldownMinMs;
+        const ms = max(spell.globalCooldownMs / speed, floor);
+        caster.globalCooldownEnds = world.now + fromMs(cast(uint) ms);
+    }
+    const castMs = cast(uint) max(0, modified(world.rules, caster, spell, SpellProperty.castTime, spell.castMs) / speed);
+    if (castMs == 0)
+    {
+        launch(world, caster, id, target);
+        return;
+    }
+    caster.cast_ = Cast(id, target, world.now + fromMs(castMs));
+    world.emit(CastStarted(caster.id, id, target, castMs));
+}
+
+private bool knows(const World world, const ref Unit unit, SpellId spell) @safe
+{
+    foreach (ref row; world.rules.tables.classSpells)
+        if (row.class_ == unit.class_ && row.spell == spell && row.level <= unit.level)
+            return !world.rules.isPassive(spell);
+    return false;
+}
+
+private Tick readyAt(const World world, const ref Unit caster, SpellId id) @safe
+{
+    const spell = world.rules.spell(id);
+    Tick ready = cooldownEnds(caster, spell);
+    if (caster.isCasting)
+        ready = max(ready, caster.cast_.ends);
+    if (spell.globalCooldownMs)
+        ready = max(ready, caster.globalCooldownEnds);
+    return ready;
+}
+
+private Tick cooldownEnds(const ref Unit caster, const ref SpellDef spell) @safe
+{
+    Tick ends;
+    foreach (ref entry; caster.cooldowns)
+        if (entry.spell == spell.id)
+            ends = max(ends, entry.ends);
+    return ends;
+}
+
+private Tick lockEnds(const ref Unit caster, Schools schools) @safe
+{
+    Tick ends;
+    foreach (school, until; caster.lockedUntil)
+        if (schools.has(cast(School) school))
+            ends = max(ends, until);
+    return ends;
+}

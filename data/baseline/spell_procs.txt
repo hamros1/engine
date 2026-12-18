@@ -1,0 +1,14 @@
+# Talents that answer to finishers. WoW 3.3.5a.
+
+[relentless_strikes]
+spell = relentless_strikes
+trigger = relentless_strikes_effect
+tags = finishers
+chancePerComboPoint = 20
+
+[ruthlessness]
+spell = ruthlessness
+trigger = ruthlessness_effect
+tags = finishers
+harmfulOnly = true
+chance = 60

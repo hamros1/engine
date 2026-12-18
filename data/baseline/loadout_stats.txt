@@ -1,0 +1,86 @@
+# OUR OWN NUMBERS, not WoW's: a guess at good level 80 PvP gear, until there are items.
+
+[mage_stamina]
+class = mage
+stat = stamina
+value = 1300
+
+[mage_intellect]
+class = mage
+stat = intellect
+value = 800
+
+[mage_spirit]
+class = mage
+stat = spirit
+value = 200
+
+[mage_hitRating]
+class = mage
+stat = hitRating
+value = 80
+
+[mage_critRating]
+class = mage
+stat = critRating
+value = 500
+
+[mage_hasteRating]
+class = mage
+stat = hasteRating
+value = 300
+
+[mage_resilienceRating]
+class = mage
+stat = resilienceRating
+value = 800
+
+[mage_spellPower]
+class = mage
+stat = spellPower
+value = 2200
+
+[mage_armour]
+class = mage
+stat = armour
+value = 2200
+
+[rogue_stamina]
+class = rogue
+stat = stamina
+value = 1300
+
+[rogue_agility]
+class = rogue
+stat = agility
+value = 1100
+
+[rogue_hitRating]
+class = rogue
+stat = hitRating
+value = 120
+
+[rogue_critRating]
+class = rogue
+stat = critRating
+value = 500
+
+[rogue_hasteRating]
+class = rogue
+stat = hasteRating
+value = 200
+
+[rogue_resilienceRating]
+class = rogue
+stat = resilienceRating
+value = 800
+
+[rogue_attackPower]
+class = rogue
+stat = attackPower
+value = 1400
+
+[rogue_armour]
+class = rogue
+stat = armour
+value = 4200

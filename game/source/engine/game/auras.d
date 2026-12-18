@@ -1,0 +1,199 @@
+/// Everything that lasts on a unit: slows, shields, poisons, talents.
+module engine.game.auras;
+
+import engine.core.time : fromMs, Tick, Ticks;
+import engine.game.cast_ : stopCast;
+import engine.game.damage : apply, Hit;
+import engine.game.defs;
+import engine.game.events;
+import engine.game.stats : refreshStats;
+import engine.game.unit;
+import engine.game.world : World;
+import std.algorithm : any, canFind, countUntil, map, max, min, remove;
+import std.array : array;
+
+bool hasAura(const World world, const ref Unit unit, AuraKind kind) @safe
+{
+    return unit.auras.any!((ref aura) => aura.effects.any!((ref e) => world.rules.effect(e.def).aura == kind));
+}
+
+/// 0 when there is none.
+double strongest(const World world, const ref Unit unit, AuraKind kind) @safe
+{
+    double best = 0;
+    foreach (ref aura; unit.auras)
+        foreach (ref effect; aura.effects)
+            if (world.rules.effect(effect.def).aura == kind)
+                best = max(best, effect.amount);
+    return best;
+}
+
+void applyAura(World world, UnitId caster, ref Unit target, const ref SpellDef spell, AuraEffect[] effects,
+    ubyte comboPoints) @safe
+{
+    const hostile = world.unit(caster).side != target.side;
+    Ticks duration = fromMs(durationMs(spell, comboPoints));
+    if (spell.diminishing && hostile)
+    {
+        const share = diminishedShare(world, target, spell.diminishing);
+        if (share == 0)
+        {
+            world.emit(AuraBlocked(target.id, caster, spell.id));
+            return;
+        }
+        const limit = fromMs(world.rules.diminishing(spell.diminishing).limitMs);
+        duration = Ticks(cast(long)(min(duration.count, limit.count) * share));
+    }
+
+    const spellId = spell.id;
+    removeAuras(world, target, AuraEnd.replaced, (const ref aura) => aura.spell == spellId && aura.caster == caster);
+    if (spell.flags.has(SpellFlag.clearsImmune))
+        clearImmune(world, target, effects);
+
+    Aura aura = {
+        id: ++world.lastAuraId,
+        spell: spell.id,
+        caster: caster,
+        breakDamage: spell.breakDamageShare * target.stat(Stat.maxHealth),
+        effects: effects,
+    };
+    if (duration.count > 0)
+        aura.ends = world.now + duration;
+    foreach (ref effect; aura.effects)
+        effect.nextPeriod = world.now + fromMs(world.rules.effect(effect.def).periodMs);
+    target.auras ~= aura;
+    if (spell.diminishing && hostile)
+        countUse(target, spell.diminishing);
+    refreshStats(world.rules, target);
+    world.emit(AuraApplied(target.id, caster, spell.id));
+    if (target.isCasting && hasAura(world, target, AuraKind.stun))
+        stopCast(world, target, caster);
+}
+
+/// Talents. They are there from the start, so nobody is told.
+void addPassives(World world, ref Unit unit) @safe
+{
+    foreach (ref row; world.rules.tables.classSpells)
+    {
+        if (row.class_ != unit.class_ || row.level > unit.level || !world.rules.isPassive(row.spell))
+            continue;
+        Aura aura = {id: ++world.lastAuraId, spell: row.spell, caster: unit.id};
+        foreach (ref effect; world.rules.effectsOf(row.spell))
+            aura.effects ~= AuraEffect(effect.id, effect.min);
+        unit.auras ~= aura;
+    }
+}
+
+void removeAura(World world, ref Unit unit, uint id, AuraEnd reason) @safe
+{
+    const index = unit.auras.countUntil!(aura => aura.id == id);
+    if (index < 0)
+        return;
+    const aura = unit.auras[index];
+    unit.auras = unit.auras.remove(index);
+    const group = world.rules.spell(aura.spell).diminishing;
+    if (group && world.unit(aura.caster).side != unit.side)
+        endUse(world, unit, group);
+    refreshStats(world.rules, unit);
+    world.emit(AuraRemoved(unit.id, aura.caster, aura.spell, reason));
+}
+
+void removeAuras(World world, ref Unit unit, AuraEnd reason, scope bool delegate(const ref Aura) @safe which) @safe
+{
+    uint[] ids;
+    foreach (ref aura; unit.auras)
+        if (which(aura))
+            ids ~= aura.id;
+    foreach (id; ids)
+        removeAura(world, unit, id, reason);
+}
+
+void breakAuras(World world, ref Unit unit, AuraBreak by) @safe
+{
+    removeAuras(world, unit, AuraEnd.broken, (const ref aura) => world.rules.spell(aura.spell).auraBreaks.has(by));
+}
+
+/// Periods that are due, then the end. The last period of an aura falls on its last tick and still counts.
+void updateAuras(World world, ref Unit unit) @safe
+{
+    foreach (id; unit.auras.map!(aura => aura.id).array)
+    {
+        ptrdiff_t index() => unit.auras.countUntil!(aura => aura.id == id);
+        if (index < 0)
+            continue;
+        foreach (i; 0 .. unit.auras[index].effects.length)
+        {
+            if (index < 0)
+                break;
+            auto effect = &unit.auras[index].effects[i];
+            const def = world.rules.effect(effect.def);
+            if (def.aura != AuraKind.periodicDamage || effect.nextPeriod > world.now)
+                continue;
+            effect.nextPeriod = effect.nextPeriod + fromMs(def.periodMs);
+            const aura = unit.auras[index];
+            const spell = world.rules.spell(aura.spell);
+            Hit hit = {
+                source: aura.caster, target: unit.id, spell: spell.id, schools: spell.schools,
+                defense: spell.defense, periodic: true, ignoresArmour: spell.mechanic == Mechanic.bleed,
+                amount: effect.amount,
+            };
+            apply(world, hit);
+        }
+        if (index >= 0 && unit.auras[index].ends <= world.now)
+            removeAura(world, unit, id, AuraEnd.expired);
+    }
+}
+
+uint durationMs(const ref SpellDef spell, ubyte comboPoints) pure nothrow @nogc @safe
+{
+    if (spell.durationMaxMs <= spell.durationMs)
+        return spell.durationMs;
+    return spell.durationMs + (spell.durationMaxMs - spell.durationMs) * comboPoints / 5;
+}
+
+/// An immunity also takes away what it would have stopped.
+private void clearImmune(World world, ref Unit unit, const AuraEffect[] effects) @safe
+{
+    foreach (ref effect; effects)
+    {
+        const def = world.rules.effect(effect.def);
+        if (def.aura != AuraKind.schoolImmunity)
+            continue;
+        const schools = def.schools;
+        const side = unit.side;
+        removeAuras(world, unit, AuraEnd.removed, (const ref aura) =>
+            world.unit(aura.caster).side != side && schools.hasAll(world.rules.spell(aura.spell).schools));
+    }
+}
+
+private double diminishedShare(World world, ref Unit target, DiminishingId group) @safe
+{
+    const def = world.rules.diminishing(group);
+    foreach (ref entry; target.diminishing)
+        if (entry.group == group)
+        {
+            if (entry.active == 0 && entry.resets <= world.now)
+                entry.uses = 0;
+            return entry.uses < def.shares.length ? def.shares[entry.uses] : 0;
+        }
+    return def.shares.length ? def.shares[0] : 1;
+}
+
+private void countUse(ref Unit target, DiminishingId group) @safe
+{
+    foreach (ref entry; target.diminishing)
+        if (entry.group == group)
+        {
+            entry.uses++;
+            entry.active++;
+            return;
+        }
+    target.diminishing ~= Diminishing(group, 1, 1);
+}
+
+private void endUse(World world, ref Unit target, DiminishingId group) @safe
+{
+    foreach (ref entry; target.diminishing)
+        if (entry.group == group && --entry.active == 0)
+            entry.resets = world.now + fromMs(world.rules.diminishing(group).resetMs);
+}

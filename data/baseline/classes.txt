@@ -1,0 +1,9 @@
+# The two classes of the first arena.
+
+[mage]
+id = 1
+power = mana
+
+[rogue]
+id = 2
+power = energy

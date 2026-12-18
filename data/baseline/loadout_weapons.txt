@@ -1,0 +1,25 @@
+# OUR OWN NUMBERS for damage, like loadout_stats. The normalized speeds are WoW's.
+
+[rogue_sword]
+class = rogue
+hand = main
+speedMs = 2600
+normalizedSpeedMs = 2400
+damageMin = 400
+damageMax = 620
+
+[rogue_dagger]
+class = rogue
+hand = off
+speedMs = 1400
+normalizedSpeedMs = 1700
+damageMin = 200
+damageMax = 320
+
+[mage_dagger]
+class = mage
+hand = main
+speedMs = 1800
+normalizedSpeedMs = 1700
+damageMin = 150
+damageMax = 280

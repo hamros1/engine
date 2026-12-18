@@ -1,0 +1,312 @@
+# The numbers are WoW 3.3.5a's, read from its data files. The number in each comment is the WoW spell.
+# What a spell does is in spell_effects.txt, and who has it in class_spells.txt.
+
+[fireball]  # 42833
+id = 1
+schools = fire
+defense = magic
+globalCooldownMs = 1500
+baseLevel = 78
+maxLevel = 82
+costPercent = 19
+castMs = 3500
+range = 35
+projectileSpeed = 24
+durationMs = 8000
+flags = facesTarget, silenceable
+castBreaks = move, damageDelays
+tags = mage_spells, fire_spells, fireball
+
+[frostbolt]  # 42842
+id = 2
+schools = frost
+defense = magic
+globalCooldownMs = 1500
+mechanic = snare
+baseLevel = 79
+maxLevel = 83
+costPercent = 11
+castMs = 3000
+range = 30
+projectileSpeed = 28
+durationMs = 9000
+flags = facesTarget, silenceable
+castBreaks = move, damageDelays
+tags = mage_spells, frostbolt
+
+[ice_lance]  # 42914, without its triple damage to frozen targets
+id = 3
+schools = frost
+defense = magic
+globalCooldownMs = 1500
+baseLevel = 78
+maxLevel = 82
+costPercent = 6
+range = 30
+projectileSpeed = 38
+flags = facesTarget, silenceable
+tags = mage_spells
+
+[fire_blast]  # 42873
+id = 4
+schools = fire
+defense = magic
+globalCooldownMs = 1500
+baseLevel = 80
+maxLevel = 85
+costPercent = 21
+cooldownMs = 8000
+range = 20
+flags = facesTarget, silenceable
+tags = mage_spells, fire_spells
+
+[frost_nova]  # 42917. breakDamageShare is the emulators' estimate
+id = 5
+schools = frost
+defense = magic
+globalCooldownMs = 1500
+mechanic = root
+diminishing = root
+baseLevel = 75
+maxLevel = 79
+costPercent = 7
+cooldownMs = 25000
+durationMs = 8000
+breakDamageShare = 0.1
+flags = silenceable
+tags = mage_spells
+
+[counterspell]  # 2139
+id = 6
+schools = arcane
+defense = magic
+globalCooldownMs = 0
+costPercent = 9
+cooldownMs = 24000
+range = 30
+durationMs = 8000
+flags = facesTarget, silenceable
+tags = mage_spells
+
+[ice_barrier]  # 43039. The share of spell power is the emulators'
+id = 7
+schools = frost
+defense = magic
+globalCooldownMs = 1500
+baseLevel = 80
+maxLevel = 84
+costPercent = 21
+cooldownMs = 30000
+durationMs = 60000
+flags = silenceable
+tags = mage_spells
+
+[arcane_power]  # 12042
+id = 8
+schools = arcane
+defense = magic
+globalCooldownMs = 0
+cooldownMs = 120000
+durationMs = 15000
+flags = silenceable
+
+[icy_veins]  # 12472
+id = 9
+schools = frost
+defense = magic
+globalCooldownMs = 0
+costPercent = 3
+cooldownMs = 180000
+durationMs = 20000
+flags = silenceable
+tags = mage_spells
+
+[ice_block]  # 45438
+id = 10
+schools = frost
+defense = magic
+globalCooldownMs = 1500
+cost = 15
+cooldownMs = 300000
+durationMs = 10000
+flags = silenceable, clearsImmune
+tags = mage_spells
+
+[improved_fireball]  # talent 12341
+id = 11
+schools = fire
+flags = passive
+
+[improved_frostbolt]  # talent 16766
+id = 12
+schools = frost
+flags = passive
+
+[critical_mass]  # talent 11368
+id = 13
+schools = fire
+flags = passive
+
+[piercing_ice]  # talent 12953
+id = 14
+schools = frost
+flags = passive
+
+[mage_precision]  # talent 29440
+id = 15
+schools = arcane
+flags = passive
+
+[sinister_strike]  # 48638
+id = 16
+schools = physical
+defense = melee
+power = energy
+globalCooldownMs = 1000
+cost = 45
+flags = meleeRange, facesTarget, refundOnMiss
+tags = blade_strikes
+
+[eviscerate]  # 48668. The shares of attack power are the tooltip's range
+id = 17
+schools = physical
+defense = melee
+power = energy
+globalCooldownMs = 1000
+cost = 35
+flags = meleeRange, facesTarget, finisher, refundOnMiss
+tags = blade_strikes, finishers
+
+[rupture]  # 48672. 6% of attack power for each combo point, over the whole duration
+id = 18
+schools = physical
+defense = melee
+power = energy
+globalCooldownMs = 1000
+mechanic = bleed
+cost = 25
+durationMs = 6000
+durationMaxMs = 16000
+flags = meleeRange, facesTarget, finisher, refundOnMiss
+tags = finishers
+
+[kidney_shot]  # 8643
+id = 19
+schools = physical
+defense = melee
+power = energy
+globalCooldownMs = 1000
+mechanic = stun
+diminishing = stun
+cost = 25
+cooldownMs = 20000
+durationMs = 1000
+durationMaxMs = 6000
+flags = meleeRange, facesTarget, finisher, refundOnMiss
+tags = finishers
+
+[cheap_shot]  # 1833
+id = 20
+schools = physical
+defense = melee
+power = energy
+globalCooldownMs = 1000
+mechanic = stun
+diminishing = opening_stun
+cost = 60
+durationMs = 4000
+flags = meleeRange, facesTarget, needsStealth, refundOnMiss
+
+[kick]  # 1766
+id = 21
+schools = physical
+defense = melee
+power = energy
+globalCooldownMs = 0
+cost = 25
+cooldownMs = 10000
+durationMs = 5000
+flags = meleeRange, facesTarget
+
+[stealth]  # 1784
+id = 22
+schools = physical
+power = energy
+baseLevel = 1
+maxLevel = 80
+cooldownMs = 10000
+flags = outOfCombat, stopsAttack
+auraBreaks = casting, attack, damage
+
+[vanish]  # 26889 and the 26888 that it triggers
+id = 23
+schools = physical
+power = energy
+baseLevel = 62
+maxLevel = 81
+cooldownMs = 180000
+durationMs = 10000
+flags = stopsAttack
+auraBreaks = casting, attack, damage
+
+[sprint]  # 11305
+id = 24
+schools = physical
+power = energy
+cooldownMs = 180000
+durationMs = 15000
+flags = keepsStealth
+
+[evasion]  # 26669, without its effect on ranged attacks
+id = 25
+schools = physical
+power = energy
+cooldownMs = 180000
+durationMs = 15000
+flags = keepsStealth
+
+[slice_and_dice]  # 6774
+id = 26
+schools = physical
+power = energy
+globalCooldownMs = 1000
+cost = 25
+durationMs = 6000
+durationMaxMs = 21000
+flags = finisher, keepsStealth
+tags = finishers
+
+[malice]  # talent 14142
+id = 27
+schools = physical
+flags = passive
+
+[rogue_precision]  # talent 13845
+id = 28
+schools = physical
+flags = passive
+
+[aggression]  # talent 61331
+id = 29
+schools = physical
+flags = passive
+
+[relentless_strikes]  # talent 58425. See spell_procs
+id = 30
+schools = physical
+flags = passive
+
+[ruthlessness]  # talent 14161. See spell_procs
+id = 31
+schools = physical
+flags = passive
+
+[relentless_strikes_effect]  # 14181
+id = 32
+schools = physical
+power = energy
+
+[ruthlessness_effect]  # 14157
+id = 33
+schools = physical
+power = energy

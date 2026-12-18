@@ -1,0 +1,125 @@
+# WoW 3.3.5a. The ratings are for level 80 only: 32.79 hit rating give 1% melee hit, and so on.
+# Dodge from agility is the crit ratio times a class factor (rogue: x 2.00 / 1.15; mage: x 1.00 / 1.15).
+
+[stamina_health]
+from = stamina
+to = maxHealth
+perPoint = 1
+
+[stamina_health_above_20]
+from = stamina
+to = maxHealth
+above = 20
+perPoint = 9
+
+[intellect_mana]
+class = mage
+from = intellect
+to = maxMana
+perPoint = 1
+
+[intellect_mana_above_20]
+class = mage
+from = intellect
+to = maxMana
+above = 20
+perPoint = 14
+
+[agility_armour]
+from = agility
+to = armour
+perPoint = 2
+
+[strength_attack_power]
+from = strength
+to = attackPower
+perPoint = 1
+
+[rogue_agility_attack_power]
+class = rogue
+from = agility
+to = attackPower
+perPoint = 1
+
+[mage_agility_crit]
+class = mage
+from = agility
+to = meleeCrit
+perPoint = 0.0196
+
+[rogue_agility_crit]
+class = rogue
+from = agility
+to = meleeCrit
+perPoint = 0.012
+
+[mage_intellect_crit]
+class = mage
+from = intellect
+to = spellCrit
+perPoint = 0.006
+
+[mage_own_agility_dodge]
+class = mage
+from = agility
+to = dodge
+part = own
+perPoint = 0.017043
+
+[mage_bonus_agility_dodge]
+class = mage
+from = agility
+to = dodge
+part = bonus
+perPoint = 0.017043
+diminished = true
+
+[rogue_own_agility_dodge]
+class = rogue
+from = agility
+to = dodge
+part = own
+perPoint = 0.02087
+
+[rogue_bonus_agility_dodge]
+class = rogue
+from = agility
+to = dodge
+part = bonus
+perPoint = 0.02087
+diminished = true
+
+[hitRating_meleeHit]
+from = hitRating
+to = meleeHit
+perPoint = 0.0304971
+
+[hitRating_spellHit]
+from = hitRating
+to = spellHit
+perPoint = 0.03812138
+
+[critRating_meleeCrit]
+from = critRating
+to = meleeCrit
+perPoint = 0.02178364
+
+[critRating_spellCrit]
+from = critRating
+to = spellCrit
+perPoint = 0.02178364
+
+[hasteRating_meleeSpeed]
+from = hasteRating
+to = meleeSpeed
+perPoint = 0.0304971
+
+[hasteRating_castSpeed]
+from = hasteRating
+to = castSpeed
+perPoint = 0.0304971
+
+[resilienceRating_resilience]
+from = resilienceRating
+to = resilience
+perPoint = 0.01060769

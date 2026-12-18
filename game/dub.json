@@ -1,0 +1,22 @@
+{
+    "name": "engine-game",
+    "description": "The rules. Deterministic: no clock, no files, no network, no drawing.",
+    "targetType": "library",
+    "sourcePaths": ["source"],
+    "importPaths": ["source"],
+    "buildRequirements": ["requireBoundsCheck"],
+    "dependencies": {
+        "engine-core": {"path": "../core"}
+    },
+    "configurations": [
+        {
+            "name": "library"
+        },
+        {
+            "name": "unittest",
+            "sourcePaths": ["source", "test"],
+            "importPaths": ["source", "test"],
+            "stringImportPaths": ["../data/baseline"]
+        }
+    ]
+}

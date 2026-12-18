@@ -1,0 +1,152 @@
+# WoW 3.3.5a, human mage and rogue at level 80, before what stat_conversions adds.
+# Attack power is the part that does not come from a stat: 2 x level - 20 for the rogue, -10 for the mage.
+
+[mage_strength]
+class = mage
+level = 80
+stat = strength
+value = 36
+
+[mage_agility]
+class = mage
+level = 80
+stat = agility
+value = 43
+
+[mage_stamina]
+class = mage
+level = 80
+stat = stamina
+value = 59
+
+[mage_intellect]
+class = mage
+level = 80
+stat = intellect
+value = 181
+
+[mage_spirit]
+class = mage
+level = 80
+stat = spirit
+value = 179
+
+[mage_attackPower]
+class = mage
+level = 80
+stat = attackPower
+value = -10
+
+[mage_maxHealth]
+class = mage
+level = 80
+stat = maxHealth
+value = 6963
+
+[mage_maxMana]
+class = mage
+level = 80
+stat = maxMana
+value = 3268
+
+[mage_meleeCrit]
+class = mage
+level = 80
+stat = meleeCrit
+value = 3.454
+
+[mage_spellCrit]
+class = mage
+level = 80
+stat = spellCrit
+value = 0.9075
+
+[mage_meleeSpeed]
+class = mage
+level = 80
+stat = meleeSpeed
+value = 100
+
+[mage_castSpeed]
+class = mage
+level = 80
+stat = castSpeed
+value = 100
+
+[mage_dodge]
+class = mage
+level = 80
+stat = dodge
+value = 3.6587
+
+[rogue_strength]
+class = rogue
+level = 80
+stat = strength
+value = 113
+
+[rogue_agility]
+class = rogue
+level = 80
+stat = agility
+value = 189
+
+[rogue_stamina]
+class = rogue
+level = 80
+stat = stamina
+value = 109
+
+[rogue_intellect]
+class = rogue
+level = 80
+stat = intellect
+value = 43
+
+[rogue_spirit]
+class = rogue
+level = 80
+stat = spirit
+value = 69
+
+[rogue_attackPower]
+class = rogue
+level = 80
+stat = attackPower
+value = 140
+
+[rogue_maxHealth]
+class = rogue
+level = 80
+stat = maxHealth
+value = 7604
+
+[rogue_meleeCrit]
+class = rogue
+level = 80
+stat = meleeCrit
+value = -0.295
+
+[rogue_meleeSpeed]
+class = rogue
+level = 80
+stat = meleeSpeed
+value = 100
+
+[rogue_castSpeed]
+class = rogue
+level = 80
+stat = castSpeed
+value = 100
+
+[rogue_dodge]
+class = rogue
+level = 80
+stat = dodge
+value = 2.0957
+
+[rogue_parry]
+class = rogue
+level = 80
+stat = parry
+value = 5

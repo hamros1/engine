@@ -54,8 +54,8 @@ translate code from either. Whoever implements a system should work from these d
 | System | Where | Main tables | Size | Priority | Report |
 |---|---|---|---|---|---|
 | Unit, replicated views by audience | `game`, `server`, `protocol` | none | L | slice | 1 §1 |
-| Stats in layers, recomputed | `game.stats` | `stat_conversions`, `stat_curves`, `class_levels` | L | slice | 1 §2 |
-| Combat ratings | `game.stats` | `stat_curves` | S | slice | 1 §3 |
+| Stats in layers, recomputed | `game.stats` | `stat_conversions`, `stat_limits`, `class_stats` | L | slice | 1 §2 |
+| Combat ratings | `game.stats` | `stat_conversions` | S | slice | 1 §3 |
 | Powers: mana and energy, rage, runes | `game.powers` | `powers`, `power_gains` | M | slice, core, later | 1 §4 |
 | Auto attack and swing timers | `game.swing` | weapon data | M | slice | 1 §5 |
 | Melee, ranged and spell hit, critical | `game.hit` | `attack_rules`, `level_rules` | M | slice | 1 §6, 7, 14 |
