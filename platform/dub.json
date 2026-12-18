@@ -1,0 +1,24 @@
+{
+    "name": "engine-platform",
+    "description": "The only module that calls the operating system: window, graphics context, input, files and time.",
+    "targetType": "library",
+    "sourcePaths": [
+        "source"
+    ],
+    "importPaths": [
+        "source"
+    ],
+    "buildRequirements": [
+        "requireBoundsCheck"
+    ],
+    "dependencies": {
+        "engine-core": {
+            "path": "../core"
+        }
+    },
+    "lflags-linux": [
+        "-l:libX11.so.6",
+        "-l:libXi.so.6",
+        "-l:libGL.so.1"
+    ]
+}

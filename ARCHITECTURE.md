@@ -392,6 +392,8 @@ Guild Wars 2 and Final Fantasy XIV use TCP too. The price is known: one lost pac
 shown to jump up to 3.4 yards ([audit 14](docs/audit/audit-14-prediction.md)). If testers suffer from it, `unreliable` moves to QUIC or DTLS behind the same
 interface. No cryptography of our own, and no plain text mode, also not in development.
 
+An in-memory pair implements `Connection` for tests and for solo play, so solo and multiplayer run the same path.
+
 **Dispatch** is one generated `switch` per side, in `client` and in `server`:
 
 ```d

@@ -1,0 +1,22 @@
+{
+    "name": "engine-formats",
+    "description": "Importers: WoW's files as long as they stand in for ours. Only cook and studio may use it.",
+    "targetType": "library",
+    "sourcePaths": [
+        "source"
+    ],
+    "importPaths": [
+        "source"
+    ],
+    "buildRequirements": [
+        "requireBoundsCheck"
+    ],
+    "dependencies": {
+        "engine-core": {
+            "path": "../core"
+        },
+        "engine-assets": {
+            "path": "../assets"
+        }
+    }
+}

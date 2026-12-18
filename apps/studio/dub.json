@@ -1,0 +1,39 @@
+{
+    "name": "engine-studio",
+    "description": "Looks at maps and models, straight from the files they are imported from.",
+    "targetType": "executable",
+    "targetName": "studio",
+    "sourcePaths": [
+        "source"
+    ],
+    "importPaths": [
+        "source"
+    ],
+    "mainSourceFile": "source/engine/apps/studio/main.d",
+    "buildRequirements": [
+        "requireBoundsCheck"
+    ],
+    "dependencies": {
+        "engine-core": {
+            "path": "../../core"
+        },
+        "engine-platform": {
+            "path": "../../platform"
+        },
+        "engine-assets": {
+            "path": "../../assets"
+        },
+        "engine-formats": {
+            "path": "../../formats"
+        },
+        "engine-scene": {
+            "path": "../../scene"
+        },
+        "engine-gpu": {
+            "path": "../../gpu"
+        },
+        "engine-render": {
+            "path": "../../render"
+        }
+    }
+}

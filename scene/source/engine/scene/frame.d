@@ -1,0 +1,116 @@
+/// Everything the renderer is told about one frame. It asks nobody for more.
+module engine.scene.frame;
+
+import engine.core.math : cross, Mat4, normalized, Vec3;
+import std.math : cos, sin, tan;
+
+/// A name for a model or texture that the renderer was given.
+struct AssetId
+{
+    ulong value;
+
+    static AssetId of(scope const(char)[] path) pure nothrow @nogc @safe
+    {
+        import engine.core.hash : stableHash;
+
+        return AssetId(stableHash(path));
+    }
+}
+
+struct Camera
+{
+    Vec3 position;
+    float yaw = 0;              /// in radians, 0 looks towards +x, growing to the left
+    float pitch = 0;            /// positive looks up
+    float fieldOfView = 0.87f;  /// in radians, from the bottom to the top of the picture
+    enum float near = 0.2f;
+
+pure nothrow @nogc @safe:
+
+    Vec3 forward() const
+    {
+        return Vec3(cos(yaw) * cos(pitch), sin(yaw) * cos(pitch), sin(pitch));
+    }
+
+    Vec3 right() const
+    {
+        return Vec3(sin(yaw), -cos(yaw), 0);
+    }
+
+    Vec3 up() const
+    {
+        return cross(right, forward);
+    }
+
+    /// From the world to the picture. Depth is 1 at the near plane and 0 infinitely far away.
+    Mat4 projection(float aspect) const
+    {
+        const f = forward, r = right, u = up, p = position;
+        const tall = 1 / tan(fieldOfView / 2), wide = tall / aspect;
+        static float against(Vec3 a, Vec3 b)
+        {
+            return -(a.x * b.x + a.y * b.y + a.z * b.z);
+        }
+        Mat4 result;
+        result.m = [
+            r.x * wide, u.x * tall, 0, f.x,
+            r.y * wide, u.y * tall, 0, f.y,
+            r.z * wide, u.z * tall, 0, f.z,
+            against(r, p) * wide, against(u, p) * tall, near, against(f, p),
+        ];
+        return result;
+    }
+}
+
+struct Sky
+{
+    Vec3 towardsSun = Vec3(0, 0, 1);
+    Vec3 sun, ambient;
+    /// Colours from straight above down to the horizon. The last is also the fog's.
+    Vec3[6] bands;
+    float fogStart = 0, fogEnd = 1;     /// in yards
+}
+
+/// What fills a texture that the model leaves open, such as the skin of a body.
+struct Fill
+{
+    ubyte slot;
+    AssetId texture;
+}
+
+struct Instance
+{
+    AssetId model;
+    Mat4 place;
+    const(ushort)[] shapes;     /// chosen shapes, beside 0, which always shows
+    const(Fill)[] fills;
+}
+
+struct Frame
+{
+    Camera camera;
+    Sky sky;
+    const(Instance)[] instances;
+}
+
+unittest // the middle of the picture, its right side, its top and its depth
+{
+    import engine.core.math : Vec4;
+    import std.math : abs, PI_2;
+
+    const camera = Camera(Vec3(10, 20, 30), 0, 0, PI_2);        // a right angle
+    const all = camera.projection(2);
+    Vec4 seen(Vec3 p)
+    {
+        const v = all * Vec4(p.x, p.y, p.z, 1);
+        return Vec4(v.x / v.w, v.y / v.w, v.z / v.w, v.w);
+    }
+    const ahead = seen(Vec3(14, 20, 30));
+    assert(abs(ahead.x) < 1e-5 && abs(ahead.y) < 1e-5 && abs(ahead.z - 0.05) < 1e-5 && abs(ahead.w - 4) < 1e-5);
+    assert(abs(seen(Vec3(14, 12, 30)).x - 1) < 1e-5);       // 8 yards to the right at 4 yards away, twice as wide as high
+    assert(abs(seen(Vec3(14, 20, 34)).y - 1) < 1e-5);
+    assert(all.at(3, 0) == 1);
+
+    const left = Camera(Vec3.init, PI_2, 0.3f);
+    assert(left.forward.y > 0.9 && left.forward.z > 0.2 && left.up.z > 0.9);
+}

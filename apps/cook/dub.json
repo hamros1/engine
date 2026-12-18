@@ -1,0 +1,30 @@
+{
+    "name": "engine-cook",
+    "description": "Turns the developer's own WoW files and our tables into what the game loads.",
+    "targetType": "executable",
+    "targetName": "cook",
+    "sourcePaths": [
+        "source"
+    ],
+    "importPaths": [
+        "source"
+    ],
+    "mainSourceFile": "source/engine/apps/cook/main.d",
+    "buildRequirements": [
+        "requireBoundsCheck"
+    ],
+    "dependencies": {
+        "engine-core": {
+            "path": "../../core"
+        },
+        "engine-assets": {
+            "path": "../../assets"
+        },
+        "engine-formats": {
+            "path": "../../formats"
+        },
+        "engine-platform": {
+            "path": "../../platform"
+        }
+    }
+}

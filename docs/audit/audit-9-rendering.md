@@ -389,6 +389,20 @@ ready skips its draw. The loading screen loops four times, because files name fu
 | Floor | A ray down at (4055.5, 2935.0) in Nagrand hits 13.57 |
 | Culling, sorting, draw list | `render` builds the list without GL: 12 building draws, 14 prop draws |
 
+## 9b. Built on 18 December 2026
+
+`formats`, `gpu`, `render` and the viewer `studio` draw Nagrand Arena and an undressed human. Steps 1 to 5 of section 8 are done, except armour, the sword and
+handing collision to `game`. The tests in `apps/cook` repeat the counts of section 1 for Nagrand and the human with the new
+readers: all agree. For Blade's Edge the new reader finds 60 textures instead of 66; some of those 66 are one name in two spellings, the rest was not checked.
+
+- **The gaps in the ground beside the walls are in WoW's data.** Holes are squares of 8 1/3 yards under a round building, so some stick out. Nagrand's water lies
+  elsewhere, outside the arena.
+- **Sunlight does not come from the sun's disc.** Its direction is always diagonal, towards +x +y, 37 degrees above the horizon at noon and midnight, 20 at six and
+  eighteen o'clock (`WC/DayNight.cpp:1184`).
+- **Sky:** colour bands 2 to 7 lie at 0, 0.17, 0.2, 0.23, 0.24 and 0.25 of a full circle from straight above (`DayNight.cpp:185`).
+- All files needed so far are packed with zlib and none is encrypted.
+- Arenas draw in about 120 to 270 draws. Ground chunks are drawn one by one for now.
+
 ## 10. Contradictions with our documents
 
 1. **ARCHITECTURE.md section 3.1** calls WoW formats "useful test input". They are now the main source; section 5, steps 3 to 6, still speaks of the grey

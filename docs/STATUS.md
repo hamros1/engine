@@ -11,11 +11,20 @@ Last updated 18 December 2026. Change this file in the same commit as the work i
 | `game`: movement, collision, line of sight | Done on one small arena: running, jumping, steps, slopes, swimming. Missing: falling damage, doors, moving platforms |
 | `client`: own movement, other units' movement, cast bar | Done as calculations, tested over a simulated line by `apps/rehearse`. The cast bar is not joined to the game yet |
 | `server`: the order of a player's inputs | Done. Nothing else of the server exists |
-| `platform`, `gpu`, `render`, `ui`, `net`, `protocol`, `assets` | Not started |
+| `formats` | Reads WoW's archives, tables, pictures, models, buildings, ground, light and undressed bodies. Missing: skeletons and animation, armour, water, particles |
+| `platform` | Window, OpenGL, keyboard and mouse, files, on Linux with X11. Missing: audio, sockets, threads, all of Windows |
+| `gpu`, `scene`, `render` | Nagrand Arena and a still human with sun, sky and fog. Missing: skeletons, shadows, ground circles, 2D |
+| `assets` | The plain structs. Missing: cooked files and loading in the background |
+| `apps/studio` | Looks at a map straight from the client's files. `apps/cook` only reads and counts so far |
+| `ui`, `net`, `protocol`, `audio` | Not started |
+
+**To look:** put the folder of a 3.3.5a client in `local/wow.txt`, run `dub --skip-registry=all build --build=release` in `apps/studio`, then from the repository
+`apps/studio/studio . pvpzone05 4055 2921 16`. Without that file the tests that need WoW's files are skipped, and say so.
 
 ## Next
 
-1. A window and the client slice: camera, targeting, action bar, frames, WoW's human in Nagrand Arena. **Then stop until the fight is fun.**
+1. The client slice, in this order: skeletons and animation (audit 7), walking through Nagrand Arena with its real collision and a following camera, armour and weapons
+   on the body, then targeting, action bar and frames. **Then stop until the fight is fun.**
    With it: request numbers on spells and an answer to each, so that the cast bar can start on the press and be taken back.
 
 **The bot fights say nothing about balance.** With season 8 gear, poisons and talents the mage wins 17 of 800 against the rogue; before, it won about 95%. The
@@ -42,7 +51,7 @@ finish. *No*: at most mentioned. **A subject that is not *yes* gets researched b
 | What the interface shows: frames, bars, tooltips, targeting, macros | Yes | audit 6 §14-21 | Client slice |
 | The interface toolkit: layout, text, fonts, input, focus | Yes | audit 10. Text input for East Asian languages and small text are untested | `ui` |
 | Animation: states, blending, upper body while running, timing of hits | Yes | audit 7, measured on the human male. No clip was watched playing | `render`, client slice |
-| Rendering and WoW's file formats | Partly | audit 9: enough for a human in Nagrand Arena, tried with a test renderer. Untested: shaders, interiors with portals, water, transparent models, particles | `render` |
+| Rendering and WoW's file formats | Partly | audit 9: enough for a human in Nagrand Arena, and built. Untested: shaders, interiors with portals, water, transparent models, particles | `render` |
 | Camera | Yes | audit 6 §15 | Client slice |
 | Sound, spell visuals, what happens at the key press | Yes | audit 11. No sound was played | `audio`, client slice |
 | Prediction and other players' motion | Yes | audit 14, with measurements. Sources mostly as search summaries; no real network tried | done |

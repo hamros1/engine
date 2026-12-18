@@ -1,0 +1,22 @@
+{
+    "name": "engine-assets",
+    "description": "What the game loads, as plain structs: textures, models and maps. Knows no foreign format.",
+    "targetType": "library",
+    "sourcePaths": [
+        "source"
+    ],
+    "importPaths": [
+        "source"
+    ],
+    "buildRequirements": [
+        "requireBoundsCheck"
+    ],
+    "dependencies": {
+        "engine-core": {
+            "path": "../core"
+        },
+        "engine-platform": {
+            "path": "../platform"
+        }
+    }
+}

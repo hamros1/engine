@@ -1,0 +1,22 @@
+{
+    "name": "engine-gpu",
+    "description": "The only OpenGL calls. Knows no mesh, character or map.",
+    "targetType": "library",
+    "sourcePaths": [
+        "source"
+    ],
+    "importPaths": [
+        "source"
+    ],
+    "buildRequirements": [
+        "requireBoundsCheck"
+    ],
+    "dependencies": {
+        "engine-core": {
+            "path": "../core"
+        },
+        "engine-platform": {
+            "path": "../platform"
+        }
+    }
+}

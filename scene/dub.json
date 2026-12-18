@@ -1,0 +1,19 @@
+{
+    "name": "engine-scene",
+    "description": "What the renderer is handed each frame, as plain data.",
+    "targetType": "library",
+    "sourcePaths": [
+        "source"
+    ],
+    "importPaths": [
+        "source"
+    ],
+    "buildRequirements": [
+        "requireBoundsCheck"
+    ],
+    "dependencies": {
+        "engine-core": {
+            "path": "../core"
+        }
+    }
+}

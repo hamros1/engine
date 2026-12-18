@@ -1,0 +1,274 @@
+/// The window on Linux: Xlib with GLX, and XInput 2 for the mouse while it turns the camera.
+module engine.platform.linux.window;
+
+import engine.core.input : InputEvent, Key, MouseButton;
+import engine.platform.linux.x11;
+import std.string : toStringz;
+
+final class Window
+{
+    enum Shown : bool { no, yes }
+
+    private Display* display;
+    private Id window, colormap, blankCursor, closeMessage;
+    private GlxContext* context;
+    private SwapInterval swapInterval;
+    private InputEvent[] events;
+    private bool[256] held;
+    private int inputExtension = -1;
+    private bool captured;
+    private int pointerX, pointerY;
+    private uint currentWidth, currentHeight;
+
+    this(string title, uint width, uint height, Shown shown)
+    {
+        display = XOpenDisplay(null);
+        if (!display)
+            throw new Exception("there is no screen to open a window on");
+        scope (failure)
+            close();
+        currentWidth = width;
+        currentHeight = height;
+
+        static immutable int[] wanted = [
+            0x8012, 1,          // a config for windows that X can draw
+            0x8011, 1,
+            8, 8, 9, 8, 10, 8,  // red, green, blue
+            5, 1,               // two buffers
+            0,
+        ];
+        int count;
+        auto configs = glXChooseFBConfig(display, XDefaultScreen(display), wanted.ptr, &count);
+        if (!configs || count == 0)
+            throw new Exception("the graphics driver offers no suitable window");
+        auto config = configs[0];
+        XFree(configs);
+        auto visual = glXGetVisualFromFBConfig(display, config);
+        if (!visual)
+            throw new Exception("the graphics driver offers no visual for the window");
+        scope (exit)
+            XFree(visual);
+
+        const root = XRootWindow(display, visual.screen);
+        XSetWindowAttributes attributes;
+        attributes.colormap = colormap = XCreateColormap(display, root, visual.visual, 0);
+        attributes.eventMask = keyMask | buttonMask | motionMask | structureMask | focusMask;
+        window = XCreateWindow(display, root, 0, 0, width, height, 0, visual.depth, inputOutput, visual.visual,
+            withBackground | withBorder | withEvents | withColormap, &attributes);
+        XStoreName(display, window, title.toStringz);
+        closeMessage = XInternAtom(display, "WM_DELETE_WINDOW", 0);
+        XSetWMProtocols(display, window, &closeMessage, 1);
+        XkbSetDetectableAutoRepeat(display, 1, null);
+
+        createContext(config);
+        prepareMouse(root);
+        if (shown)
+            XMapWindow(display, window);
+        XSync(display, 0);
+    }
+
+    void close()
+    {
+        if (!display)
+            return;
+        if (context)
+        {
+            glXMakeCurrent(display, 0, null);
+            glXDestroyContext(display, context);
+        }
+        if (window)
+            XDestroyWindow(display, window);
+        XCloseDisplay(display);
+        display = null;
+    }
+
+    uint width() const pure nothrow @nogc @safe
+    {
+        return currentWidth;
+    }
+
+    uint height() const pure nothrow @nogc @safe
+    {
+        return currentHeight;
+    }
+
+    void* findFunction(const(char)* name) nothrow @nogc
+    {
+        return glXGetProcAddressARB(name);
+    }
+
+    void swap()
+    {
+        glXSwapBuffers(display, window);
+    }
+
+    /// Show a picture only when the screen starts a new one.
+    void waitForScreen(bool wait)
+    {
+        if (swapInterval)
+            swapInterval(display, window, wait);
+    }
+
+    /// Hides the pointer and reports how far the mouse moves. Afterwards the pointer is where it was.
+    void captureMouse(bool capture)
+    {
+        if (capture == captured)
+            return;
+        captured = capture;
+        if (capture)
+            XGrabPointer(display, window, 0, cast(uint)(buttonMask | motionMask), grabAsync, grabAsync, window, blankCursor, 0);
+        else
+        {
+            XWarpPointer(display, 0, window, 0, 0, 0, 0, pointerX, pointerY);
+            XUngrabPointer(display, 0);
+        }
+        XFlush(display);
+    }
+
+    const(InputEvent)[] poll()
+    {
+        events.length = 0;
+        events.assumeSafeAppend;
+        while (XPending(display))
+        {
+            XEvent event;
+            XNextEvent(display, &event);
+            handle(event);
+        }
+        return events;
+    }
+
+    private void handle(ref XEvent event)
+    {
+        switch (event.type)
+        {
+        case keyPress:
+        case keyRelease:
+            const down = event.type == keyPress;
+            const code = event.key.detail;
+            if (code < 8 || code >= held.length || held[code] == down)
+                break;
+            held[code] = down;
+            InputEvent result = {kind: down ? InputEvent.Kind.keyDown : InputEvent.Kind.keyUp, key: cast(Key)(code - 8)};
+            events ~= result;
+            break;
+        case buttonPress:
+        case buttonRelease:
+            button(event.key.detail, event.type == buttonPress);
+            break;
+        case motionNotify:
+            if (captured)
+                break;
+            pointerX = event.motion.x;
+            pointerY = event.motion.y;
+            InputEvent result = {kind: InputEvent.Kind.pointer, x: pointerX, y: pointerY};
+            events ~= result;
+            break;
+        case configureNotify:
+            const width = event.configure.width, height = event.configure.height;
+            if (width == currentWidth && height == currentHeight)
+                break;
+            currentWidth = width;
+            currentHeight = height;
+            events ~= InputEvent(InputEvent.Kind.resized);
+            break;
+        case focusOut:
+            held[] = false;
+            captureMouse(false);
+            events ~= InputEvent(InputEvent.Kind.focusLost);
+            break;
+        case clientMessage:
+            if (event.message.data[0] == closeMessage)
+                events ~= InputEvent(InputEvent.Kind.closed);
+            break;
+        case genericEvent:
+            rawMouse(event.cookie);
+            break;
+        default:
+            break;
+        }
+    }
+
+    private void button(uint number, bool down)
+    {
+        InputEvent event = {kind: down ? InputEvent.Kind.buttonDown : InputEvent.Kind.buttonUp};
+        switch (number)
+        {
+        case 1: event.button = MouseButton.left; break;
+        case 2: event.button = MouseButton.middle; break;
+        case 3: event.button = MouseButton.right; break;
+        case 8: event.button = MouseButton.back; break;
+        case 9: event.button = MouseButton.forward; break;
+        case 4:
+        case 5:
+            if (!down)
+                return;
+            event.kind = InputEvent.Kind.wheel;
+            event.y = number == 4 ? 1 : -1;
+            break;
+        default:
+            return;
+        }
+        events ~= event;
+    }
+
+    private void rawMouse(ref XGenericEventCookie cookie)
+    {
+        if (cookie.extension != inputExtension || !XGetEventData(display, &cookie))
+            return;
+        scope (exit)
+            XFreeEventData(display, &cookie);
+        if (cookie.eventType != rawMotion || !captured)
+            return;
+        // Only axes whose bit is set have a value. The first two are the mouse; a wheel can be another.
+        const raw = cast(const(XIRawEvent)*) cookie.data;
+        InputEvent event = {kind: InputEvent.Kind.turn};
+        size_t next;
+        foreach (axis; 0 .. raw.maskLength * 8)
+        {
+            if (!(raw.mask[axis / 8] >> (axis % 8) & 1))
+                continue;
+            const value = raw.rawValues[next++];
+            if (axis == 0)
+                event.x = value;
+            else if (axis == 1)
+                event.y = value;
+        }
+        if (event.x != 0 || event.y != 0)
+            events ~= event;
+    }
+
+    private void createContext(GlxConfig* config)
+    {
+        auto create = cast(CreateContext) glXGetProcAddressARB("glXCreateContextAttribsARB");
+        static immutable int[] wanted = [
+            0x2091, 4, 0x2092, 5,   // version 4.5
+            0x9126, 1,              // core profile
+            0x2094, 1,              // with messages about mistakes
+            0,
+        ];
+        context = create ? create(display, config, null, 1, wanted.ptr) : null;
+        if (!context || !glXMakeCurrent(display, window, context))
+            throw new Exception("the graphics driver does not offer OpenGL 4.5");
+        swapInterval = cast(SwapInterval) glXGetProcAddressARB("glXSwapIntervalEXT");
+    }
+
+    private void prepareMouse(Id root)
+    {
+        static immutable char[1] nothing;
+        const bitmap = XCreateBitmapFromData(display, window, nothing.ptr, 1, 1);
+        XColor black;
+        blankCursor = XCreatePixmapCursor(display, bitmap, bitmap, &black, &black, 0, 0);
+        XFreePixmap(display, bitmap);
+
+        int extension, firstEvent, firstError, major = 2, minor = 1;
+        if (!XQueryExtension(display, "XInputExtension", &extension, &firstEvent, &firstError)
+            || XIQueryVersion(display, &major, &minor) != 0)
+            throw new Exception("the X server lacks XInput 2");
+        inputExtension = extension;
+        ubyte[4] bits;
+        bits[rawMotion / 8] |= 1 << rawMotion % 8;
+        auto mask = XIEventMask(allMasterDevices, bits.length, bits.ptr);
+        XISelectEvents(display, root, &mask, 1);
+    }
+}

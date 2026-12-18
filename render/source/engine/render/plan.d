@@ -1,0 +1,218 @@
+/// Decides what is drawn and in which order. Knows no graphics card, so it can be tested without one.
+module engine.render.plan;
+
+import engine.assets.model : Blend, Material, Part, TextureSlot, TextureUse;
+import engine.core.math : dot, length, lengthSquared, Mat4, Vec3;
+import engine.scene.frame : AssetId, Frame, Instance;
+
+/// What the plan needs to know of a model.
+struct Shape
+{
+    const(Part)[] parts;
+    const(TextureUse)[] textures;
+    const(AssetId)[] pictures;      /// one for each texture; only those that the model names itself
+    Vec3 centre;
+    float radius = 0;
+}
+
+/// The same part of the same model with the same picture, once or many times.
+struct Batch
+{
+    AssetId model, picture;
+    uint part;
+    Material material;
+    uint first, count;              /// in Plan.order
+}
+
+/// The half spaces whose common part is what the camera sees. Not cut off near or far.
+struct View
+{
+    private Vec3[4] normals;
+    private float[4] offsets;
+
+pure nothrow @nogc @safe:
+
+    this(const Mat4 projection)
+    {
+        foreach (i; 0 .. 4)
+        {
+            const row = i / 2, sign = i % 2 ? -1 : 1;
+            float part(int column)
+            {
+                return projection.at(3, column) + sign * projection.at(row, column);
+            }
+            const n = Vec3(part(0), part(1), part(2));
+            const size = length(n);
+            normals[i] = n / size;
+            offsets[i] = part(3) / size;
+        }
+    }
+
+    bool sees(Vec3 centre, float radius) const
+    {
+        foreach (i; 0 .. 4)
+            if (dot(normals[i], centre) + offsets[i] < -radius)
+                return false;
+        return true;
+    }
+}
+
+/// Keeps its memory from frame to frame.
+struct Plan
+{
+    private static struct Item
+    {
+        Batch batch;
+        uint instance;
+        float distance = 0;         /// only for what is seen through
+    }
+
+    private Item[] items;
+    Batch[] batches;
+    uint[] order;                   /// numbers of Frame.instances
+
+    void make(const Frame frame, const View view, scope const(Shape)* delegate(AssetId) find)
+    {
+        items.length = 0;
+        items.assumeSafeAppend;
+        batches.length = 0;
+        batches.assumeSafeAppend;
+        order.length = 0;
+        order.assumeSafeAppend;
+        foreach (number, ref instance; frame.instances)
+            if (const shape = find(instance.model))
+                add(*shape, instance, cast(uint) number, frame.camera.position, view);
+        sortItems();
+        foreach (ref item; items)
+        {
+            const same = batches.length > 0 && isSame(batches[$ - 1], item.batch);
+            if (!same)
+            {
+                batches ~= item.batch;
+                batches[$ - 1].first = cast(uint) order.length;
+            }
+            batches[$ - 1].count++;
+            order ~= item.instance;
+        }
+    }
+
+    private void add(const ref Shape shape, const ref Instance instance, uint number, Vec3 eye, const View view)
+    {
+        const centre = instance.place.transformPoint(shape.centre);
+        const m = &instance.place.m;
+        const size = length(Vec3((*m)[0], (*m)[1], (*m)[2]));       // the same along all axes
+        if (!view.sees(centre, shape.radius * size))
+            return;
+        foreach (i, ref part; shape.parts)
+        {
+            if (part.shape != 0 && !has(instance.shapes, part.shape))
+                continue;
+            AssetId picture;
+            if (!pictureOf(shape, instance, part.material.texture, picture))
+                continue;
+            Item item;
+            item.batch = Batch(instance.model, picture, cast(uint) i, part.material);
+            item.instance = number;
+            if (part.material.blend > Blend.cutout)
+                item.distance = lengthSquared(centre - eye);
+            items ~= item;
+        }
+    }
+
+    /// First what is solid, grouped so that equal things follow each other, then what is seen through, the farthest first.
+    private void sortItems()
+    {
+        import std.algorithm : sort;
+
+        static ulong[5] key(const ref Item item)
+        {
+            const solid = item.batch.material.blend <= Blend.cutout;
+            if (!solid)
+                return [1, 0, 0, 0, 0];
+            return [0, item.batch.material.blend, item.batch.model.value, item.batch.part, item.batch.picture.value];
+        }
+        items.sort!((ref a, ref b) {
+            const x = key(a), y = key(b);
+            if (x != y)
+                return x < y;
+            if (a.distance != b.distance)
+                return a.distance > b.distance;
+            return a.instance != b.instance ? a.instance < b.instance : a.batch.part < b.batch.part;
+        });
+    }
+}
+
+private bool isSame(const Batch a, const Batch b) pure nothrow @nogc @safe
+{
+    return a.model == b.model && a.part == b.part && a.picture == b.picture;
+}
+
+private bool has(const(ushort)[] shapes, ushort shape) pure nothrow @nogc @safe
+{
+    foreach (chosen; shapes)
+        if (chosen == shape)
+            return true;
+    return false;
+}
+
+/// A part whose texture nobody filled in is not drawn.
+private bool pictureOf(const ref Shape shape, const ref Instance instance, uint texture, out AssetId picture) pure nothrow @nogc @safe
+{
+    const use = shape.textures[texture];
+    if (use.slot == TextureSlot.file)
+    {
+        picture = shape.pictures[texture];
+        return use.path != "";
+    }
+    foreach (fill; instance.fills)
+        if (fill.slot == use.slot)
+        {
+            picture = fill.texture;
+            return true;
+        }
+    return false;
+}
+
+version (unittest)
+{
+    import engine.scene.frame : Camera, Fill;
+
+    private Material blended(Blend blend, ushort texture)
+    {
+        Material material = {blend: blend, texture: texture};
+        return material;
+    }
+}
+
+unittest // props are drawn together, chosen shapes and filled textures only where asked for, and nothing behind the camera
+{
+    const tree = Shape([Part(0, 0, 0, 3, blended(Blend.opaque, 0)), Part(0, 0, 3, 3, blended(Blend.alpha, 0))],
+        [TextureUse(TextureSlot.file, "bark")], [AssetId(10)], Vec3(0, 0, 1), 1);
+    const body_ = Shape([Part(0, 0, 0, 3, blended(Blend.opaque, 0)), Part(5, 0, 3, 3, blended(Blend.opaque, 1)),
+        Part(6, 0, 6, 3, blended(Blend.opaque, 1))], [TextureUse(TextureSlot.body_), TextureUse(TextureSlot.hair)],
+        [AssetId.init, AssetId.init], Vec3(0, 0, 1), 1);
+    const(Shape)* find(AssetId id)
+    {
+        return id.value == 1 ? &tree : id.value == 2 ? &body_ : null;
+    }
+    static Instance at(ulong model, float x)
+    {
+        Instance instance = {model: AssetId(model), place: Mat4.transform(Vec3(x, 0, 0))};
+        return instance;
+    }
+    auto person = at(2, 5);
+    person.shapes = [5];
+    person.fills = [Fill(TextureSlot.body_, AssetId(20)), Fill(TextureSlot.hair, AssetId(21))];
+    const bald = at(2, 6);      // nobody filled in its skin
+    Frame frame = {camera: Camera(Vec3(0, 0, 1)), instances: [at(1, 10), person, at(1, 20), at(1, -10), at(3, 5), bald]};
+
+    Plan plan;
+    plan.make(frame, View(frame.camera.projection(1)), &find);
+    assert(plan.batches.length == 4);
+    const trunks = plan.batches[0];
+    assert(trunks.model.value == 1 && trunks.count == 2 && plan.order[trunks.first .. trunks.first + 2] == [0, 2]);
+    assert(plan.batches[1].picture.value == 20 && plan.batches[2].part == 1 && plan.batches[2].picture.value == 21);
+    // two trees one behind the other share a draw, but the farther one comes first
+    assert(plan.batches[3].material.blend == Blend.alpha && plan.batches[3].count == 2);
+    assert(plan.order[plan.batches[3].first .. $] == [2, 0]);
+}

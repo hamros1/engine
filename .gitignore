@@ -8,3 +8,6 @@
 *-test-*
 /tools/checkdeps/checkdeps
 /apps/rehearse/rehearse
+/apps/cook/cook
+/apps/studio/studio
+/local/

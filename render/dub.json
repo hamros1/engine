@@ -1,0 +1,31 @@
+{
+    "name": "engine-render",
+    "description": "Draws a scene.Frame: culling, sorting, materials, ground and sky.",
+    "targetType": "library",
+    "sourcePaths": [
+        "source"
+    ],
+    "importPaths": [
+        "source"
+    ],
+    "buildRequirements": [
+        "requireBoundsCheck"
+    ],
+    "dependencies": {
+        "engine-core": {
+            "path": "../core"
+        },
+        "engine-scene": {
+            "path": "../scene"
+        },
+        "engine-assets": {
+            "path": "../assets"
+        },
+        "engine-gpu": {
+            "path": "../gpu"
+        }
+    },
+    "stringImportPaths": [
+        "shaders"
+    ]
+}

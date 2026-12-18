@@ -17,6 +17,12 @@
         },
         "engine-game": {
             "path": "../game"
+        },
+        "engine-assets": {
+            "path": "../assets"
+        },
+        "engine-scene": {
+            "path": "../scene"
         }
     }
 }
