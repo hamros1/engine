@@ -7,7 +7,8 @@ import engine.assets.texture : PixelFormat, TextureData;
 import engine.core.math : length, Mat4, Vec2, Vec3, Vec4;
 import engine.gpu.gpu;
 import engine.render.plan : Plan, Shape, View;
-import engine.scene.frame : AssetId, Frame;
+import engine.scene.flat : DrawList;
+import engine.scene.frame : AssetId, Frame, GroundMark;
 
 /// The same block as in shared.glsl.
 private struct Shared
@@ -24,11 +25,23 @@ private struct InstanceData
     Vec4 look;
 }
 
+private struct FlatData
+{
+    Vec4 place, part, colour;
+    Vec2 look;
+}
+
 private struct GroundVertex
 {
     Vec3 position, normal;
     Vec2 cell;
     float chunk;
+}
+
+private struct MarkVertex
+{
+    Vec3 position, where;
+    Vec4 colour;
 }
 
 private struct GroundPiece
@@ -56,11 +69,16 @@ final class Renderer
     private InstanceData[] instanceData;
     private Vec4[3][] boneData;
     private float[] firstBones;             /// by instance of the frame; -1 without bones
+    private Pipeline[2] flat;               /// paint and light
+    private Buffer flats, corners;
+    private FlatData[] flatData;
     private Plan plan;
     private Target target;
     private uint samples;
 
     private Buffer groundVertices, groundIndices;
+    private Pipeline mark;
+    private Buffer markVertices, markIndices;
     private GroundPiece[] pieces;
 
     /// How many draws the last frame took.
@@ -89,11 +107,44 @@ final class Renderer
         skyShape.vertexShader = import("shared.glsl") ~ import("sky.vert");
         skyShape.fragmentShader = import("shared.glsl") ~ import("sky.frag");
         sky = gpu.createPipeline(skyShape);
+
+        PipelineShape markShape = {name: "mark", depth: DepthMode.test, twoSided: true, blend: BlendMode.addAlpha};
+        markShape.vertexShader = import("shared.glsl") ~ import("mark.vert");
+        markShape.fragmentShader = import("shared.glsl") ~ import("mark.frag");
+        markShape.slots = [VertexSlot(MarkVertex.sizeof)];
+        markShape.attributes = [
+            Attribute(0, 0, AttributeKind.float3, MarkVertex.position.offsetof),
+            Attribute(1, 0, AttributeKind.float3, MarkVertex.where.offsetof),
+            Attribute(2, 0, AttributeKind.float4, MarkVertex.colour.offsetof),
+        ];
+        mark = gpu.createPipeline(markShape);
+        markVertices = gpu.createChangingBuffer();
+        markIndices = gpu.createChangingBuffer();
+
+        flats = gpu.createChangingBuffer();
+        const uint[6] twoTriangles = [0, 1, 2, 2, 1, 3];
+        corners = gpu.createBuffer(twoTriangles);
+        foreach (i, blend; [BlendMode.alpha, BlendMode.addAlpha])
+        {
+            PipelineShape flatShape = {name: "flat", depth: DepthMode.none, twoSided: true, blend: blend};
+            flatShape.vertexShader = import("flat.vert");
+            flatShape.fragmentShader = import("flat.frag");
+            flatShape.slots = [VertexSlot(FlatData.sizeof, true)];
+            flatShape.attributes = [
+                Attribute(0, 0, AttributeKind.float4, FlatData.place.offsetof),
+                Attribute(1, 0, AttributeKind.float4, FlatData.part.offsetof),
+                Attribute(2, 0, AttributeKind.float4, FlatData.colour.offsetof),
+                Attribute(3, 0, AttributeKind.float2, FlatData.look.offsetof),
+            ];
+            flat[i] = gpu.createPipeline(flatShape);
+        }
     }
 
     void add(AssetId id, const TextureData data, bool repeatU, bool repeatV)
     {
         TextureShape shape = {format: formatOf(data.format), width: data.width, height: data.height, repeatU: repeatU, repeatV: repeatV};
+        if (auto old = id in textures)
+            gpu.destroy(*old);
         textures[id] = gpu.createTexture(shape, data.levels);
     }
 
@@ -164,6 +215,7 @@ final class Renderer
             if (batch.material.blend > Blend.cutout && !skyDrawn)
             {
                 drawFar(view);
+                drawMarks(frame);
                 skyDrawn = true;
             }
             const held = batch.model in models;
@@ -179,8 +231,40 @@ final class Renderer
             draws++;
         }
         if (!skyDrawn)
+        {
             drawFar(view);
+            drawMarks(frame);
+        }
         return target;
+    }
+
+    /// Draws this over the picture of the last frame, in its order. Neighbours with the same picture go together.
+    void drawOver(const DrawList list)
+    {
+        if (list.quads.length == 0)
+            return;
+        flatData.length = list.quads.length;
+        const x = 2.0f / target.width, y = 2.0f / target.height;
+        foreach (i, ref quad; list.quads)
+            flatData[i] = FlatData(Vec4(quad.place.x * x - 1, 1 - quad.place.y * y, quad.place.z * x - 1, 1 - quad.place.w * y), quad.part,
+                quad.colour, Vec2(quad.picture.value != 0, quad.sweep));
+        gpu.replace(flats, flatData);
+        for (size_t first = 0, next; first < list.quads.length; first = next)
+        {
+            const quad = list.quads[first];
+            next = first + 1;
+            while (next < list.quads.length && list.quads[next].picture == quad.picture && list.quads[next].adds == quad.adds)
+                next++;
+            const picture = quad.picture in textures;
+            if (quad.picture.value && !picture)
+                continue;
+            Draw what = {indices: corners, indexCount: 6, instances: cast(uint)(next - first), firstInstance: cast(uint) first};
+            what.vertices = (&flats)[0 .. 1];
+            if (picture)
+                what.textures = picture[0 .. 1];
+            gpu.draw(flat[quad.adds], what);
+            draws++;
+        }
     }
 
     private void drawFar(const View view)
@@ -196,6 +280,35 @@ final class Renderer
             }
         gpu.drawOverAll(sky);
         draws++;
+    }
+
+    private void drawMarks(const Frame frame)
+    {
+        MarkVertex[] vertices;
+        foreach (ref one; frame.marks)
+            vertices ~= verticesOf(one, frame.camera.position);
+        if (vertices.length == 0)
+            return;
+        auto indices = new uint[vertices.length];
+        foreach (i, ref index; indices)
+            index = cast(uint) i;
+        gpu.replace(markVertices, vertices);
+        gpu.replace(markIndices, indices);
+        uint first;
+        foreach (ref one; frame.marks)
+        {
+            const count = cast(uint) one.corners.length;
+            if (const picture = one.picture in textures)
+                if (count)
+                {
+                    Draw what = {indices: markIndices, firstIndex: first, indexCount: count};
+                    what.vertices = (&markVertices)[0 .. 1];
+                    what.textures = picture[0 .. 1];
+                    gpu.draw(mark, what);
+                    draws++;
+                }
+            first += count;
+        }
     }
 
     private Mat4 share(const Frame frame, float aspect)
@@ -278,6 +391,37 @@ final class Renderer
         ];
         return pipelines[key] = gpu.createPipeline(shape);
     }
+}
+
+/// Where each corner lies in the picture: right and down as the camera sees it, and how high.
+private MarkVertex[] verticesOf(const ref GroundMark mark, Vec3 eye) pure @safe
+{
+    import engine.core.math : normalized;
+
+    const way = mark.centre - eye;
+    const away = way.x == 0 && way.y == 0 ? Vec3(1, 0, 0) : normalized(Vec3(way.x, way.y, 0)), right = Vec3(away.y, -away.x, 0);
+    const size = 2 * mark.radius;
+    auto vertices = new MarkVertex[mark.corners.length];
+    foreach (i, corner; mark.corners)
+    {
+        const from = corner - mark.centre;
+        vertices[i] = MarkVertex(corner, Vec3(0.5f + (from.x * right.x + from.y * right.y) / size, 0.5f - (from.x * away.x + from.y * away.y) / size,
+            0.5f + from.z / size), mark.colour);
+    }
+    return vertices;
+}
+
+@safe unittest // seen from the south: east is right in the picture, north is up, and the ground lies at half the height
+{
+    import std.math : abs;
+
+    const GroundMark mark = {corners: [Vec3(2, 0, 5), Vec3(0, 2, 5), Vec3(0, 0, 6)], centre: Vec3(0, 0, 5), radius: 2};
+    const found = verticesOf(mark, Vec3(0, -10, 8));
+    static bool near(Vec3 a, Vec3 b) @safe
+    {
+        return abs(a.x - b.x) < 1e-6 && abs(a.y - b.y) < 1e-6 && abs(a.z - b.z) < 1e-6;
+    }
+    assert(near(found[0].where, Vec3(1, 0.5, 0.5)) && near(found[1].where, Vec3(0.5, 0, 0.5)) && near(found[2].where, Vec3(0.5, 0.5, 0.75)));
 }
 
 private Vec4[3] rowsOf(const ref Mat4 m) pure nothrow @nogc @safe

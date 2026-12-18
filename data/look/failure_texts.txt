@@ -1,0 +1,73 @@
+# Why a cast was refused, in WoW's words (GlobalStrings.lua). Too little power has its words in power_looks.
+
+[unknownSpell]
+reason = unknownSpell
+text = Spell not learned
+
+[dead]
+reason = dead
+text = You are dead
+
+[stunned]
+reason = stunned
+text = Can't do that while stunned
+
+[casting]
+reason = casting
+text = Another action is in progress
+
+[globalCooldown]
+reason = globalCooldown
+text = Spell is not ready yet.
+
+[cooldown]
+reason = cooldown
+text = Spell is not ready yet.
+
+[lockedOut]
+reason = lockedOut
+text = Can't do that while silenced
+
+[inCombat]
+reason = inCombat
+text = You are in combat
+
+[needsStealth]
+reason = needsStealth
+text = You must be in stealth mode.
+
+[noTarget]
+reason = noTarget
+text = You have no target.
+
+[badTarget]
+reason = badTarget
+text = Invalid target
+
+[targetDead]
+reason = targetDead
+text = Your target is dead
+
+[cannotSee]
+reason = cannotSee
+text = You have no target.
+
+[outOfRange]
+reason = outOfRange
+text = Out of range
+
+[notFacing]
+reason = notFacing
+text = Target needs to be in front of you.
+
+[notInSight]
+reason = notInSight
+text = Target not in line of sight
+
+[moving]
+reason = moving
+text = Can't do that while moving
+
+[needsComboPoints]
+reason = needsComboPoints
+text = That ability requires combo points

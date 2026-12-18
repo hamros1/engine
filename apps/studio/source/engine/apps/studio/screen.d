@@ -1,0 +1,87 @@
+/// The screens over a fight, with fonts and pictures from the developer's own WoW files.
+module engine.apps.studio.screen;
+
+import engine.apps.studio.tables : LookTables, numbersIn;
+import engine.assets.files : FileSource;
+import engine.assets.texture : PixelFormat, TextureData;
+import engine.client.hud : Hud;
+import engine.client.models : Looks;
+import engine.formats.blp : readBlp;
+import engine.platform.fonts : drawGlyphs;
+import engine.render.renderer : Renderer;
+import engine.scene.font : Font, makeFont, Sheet;
+import engine.scene.frame : AssetId;
+import engine.ui.defs : ColourId, TextStyleDef, TextStyleId;
+import engine.ui.ui : Ui;
+import std.conv : text;
+
+Looks looksOf(const LookTables tables)
+{
+    return Looks(tables.spellLooks, tables.classLooks, tables.powerLooks, tables.failureTexts, tables.outcomeTexts, tables.colours);
+}
+
+Hud hudOf(const LookTables tables, string root)
+{
+    static immutable string[12] keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "="];
+    return new Hud(tables.widgets, tables.textStyles, tables.colours, keys, numbersIn!ColourId(root, "colours"),
+        numbersIn!TextStyleId(root, "text_styles"));
+}
+
+/// Gives the renderer every picture that the rows name.
+void loadPictures(Renderer renderer, FileSource files, const LookTables tables)
+{
+    bool[string] done;
+    void add(string path)
+    {
+        if (path == "" || path in done)
+            return;
+        done[path] = true;
+        renderer.add(AssetId.of(path), readBlp(files.read(path ~ ".blp")), false, false);
+    }
+    foreach (ref row; tables.widgets)
+        add(row.picture);
+    foreach (ref row; tables.spellLooks)
+        add(row.picture);
+    foreach (ref row; tables.marks)
+        add(row.picture);
+}
+
+/// Draws the letters again whenever the window has another height.
+struct FontMaker
+{
+    private Renderer renderer;
+    private FileSource files;
+    private const(TextStyleDef)[] styles;
+    private const(ubyte)[][string] read;
+    private uint width, height;
+
+    this(Renderer renderer, FileSource files, const TextStyleDef[] styles)
+    {
+        this.renderer = renderer;
+        this.files = files;
+        this.styles = styles;
+    }
+
+    void fit(Hud hud, uint width, uint height)
+    {
+        if (width == 0 || height == 0 || width == this.width && height == this.height)
+            return;
+        this.width = width;
+        this.height = height;
+        dchar[] letters;
+        foreach (dchar letter; ' ' .. '~' + 1)
+            letters ~= letter;
+        Font[] fonts;
+        foreach (i, ref style; styles)
+        {
+            if (style.font !in read)
+                read[style.font] = files.read(style.font);
+            const pixels = Ui.pixelsOf(style, height);
+            const id = AssetId.of(text("letters ", i));
+            Sheet sheet;
+            fonts ~= makeFont(drawGlyphs(read[style.font], pixels, letters), pixels, style.outline, id, sheet);
+            renderer.add(id, TextureData(PixelFormat.rgba8, sheet.width, sheet.height, [sheet.pixels]), false, false);
+        }
+        hud.resize(width, height, fonts);
+    }
+}

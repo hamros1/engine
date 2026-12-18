@@ -1,0 +1,818 @@
+# The screens, as rows. Positions, sizes and pictures are those of WoW's interface files: PlayerFrame, TargetFrame, CastingBarFrame, ActionButtonTemplate,
+# ActionBarFrame, BuffFrame, ComboFrame and UIErrorsFrame. Ours: the bar stands in the middle without the art around it, buttons show seconds, and
+# portraits are pictures of the class. engine/ui/defs.d says what each field means.
+
+[player_root]
+screen = player
+name = root
+kind = frame
+strata = background
+size = 232, 100
+point = topLeft
+offset = -19, -4
+
+[player_back]
+screen = player
+name = back
+kind = picture
+layer = background
+size = 119, 41
+point = topLeft
+offset = 106, -22
+colour = backdrop
+
+[player_portrait]
+screen = player
+name = portrait
+kind = picture
+layer = artwork
+size = 64, 64
+point = topLeft
+offset = 42, -12
+picture = interface/targetingframe/ui-classes-circles
+
+[player_health]
+screen = player
+name = health
+kind = bar
+raise = 1
+layer = artwork
+size = 119, 12
+point = topLeft
+offset = 106, -41
+picture = interface/targetingframe/ui-statusbar
+colour = health
+
+[player_power]
+screen = player
+name = power
+kind = bar
+raise = 1
+layer = artwork
+size = 119, 12
+point = topLeft
+offset = 106, -52
+picture = interface/targetingframe/ui-statusbar
+
+[player_over]
+screen = player
+name = over
+kind = frame
+raise = 1
+fill = true
+
+[player_border]
+screen = player
+name = border
+parent = over
+kind = picture
+layer = background
+fill = true
+picture = interface/targetingframe/ui-targetingframe
+part = 1, 0, 0.09375, 0.78125
+
+[player_name]
+screen = player
+name = name
+parent = over
+kind = text
+layer = background
+size = 100, 12
+point = center
+offset = 50, 19
+style = small
+
+[player_level]
+screen = player
+name = level
+parent = over
+kind = text
+layer = background
+point = center
+offset = -63, -16
+style = small
+
+[player_healthText]
+screen = player
+name = healthText
+parent = over
+kind = text
+layer = background
+point = center
+offset = 50, 3
+style = barText
+
+[player_powerText]
+screen = player
+name = powerText
+parent = over
+kind = text
+layer = background
+point = center
+offset = 50, -8
+style = barText
+
+[player_hit]
+screen = player
+name = hit
+parent = over
+kind = text
+layer = overlay
+point = center
+to = root
+at = topLeft
+offset = 73, -42
+style = hit
+
+[target_root]
+screen = target
+name = root
+kind = frame
+strata = low
+size = 232, 100
+point = topLeft
+offset = 250, -4
+
+[target_back]
+screen = target
+name = back
+kind = picture
+layer = background
+size = 119, 41
+point = topRight
+offset = -106, -22
+colour = backdrop
+
+[target_nameBack]
+screen = target
+name = nameBack
+kind = picture
+layer = border
+size = 119, 19
+point = topRight
+offset = -106, -22
+picture = interface/targetingframe/ui-targetingframe-levelbackground
+
+[target_portrait]
+screen = target
+name = portrait
+kind = picture
+layer = artwork
+size = 64, 64
+point = topRight
+offset = -42, -12
+picture = interface/targetingframe/ui-classes-circles
+
+[target_health]
+screen = target
+name = health
+kind = bar
+raise = 1
+layer = artwork
+size = 119, 12
+point = topRight
+offset = -106, -41
+picture = interface/targetingframe/ui-statusbar
+colour = health
+
+[target_power]
+screen = target
+name = power
+kind = bar
+raise = 1
+layer = artwork
+size = 119, 12
+point = topRight
+offset = -106, -52
+picture = interface/targetingframe/ui-statusbar
+
+[target_over]
+screen = target
+name = over
+kind = frame
+raise = 1
+fill = true
+
+[target_border]
+screen = target
+name = border
+parent = over
+kind = picture
+layer = background
+fill = true
+picture = interface/targetingframe/ui-targetingframe
+part = 0.09375, 0, 1, 0.78125
+
+[target_name]
+screen = target
+name = name
+parent = over
+kind = text
+layer = background
+size = 100, 12
+point = center
+offset = -50, 19
+style = small
+
+[target_level]
+screen = target
+name = level
+parent = over
+kind = text
+layer = background
+point = center
+offset = 63, -16
+style = small
+
+[target_healthText]
+screen = target
+name = healthText
+parent = over
+kind = text
+layer = background
+point = center
+offset = -50, 3
+style = barText
+
+[target_powerText]
+screen = target
+name = powerText
+parent = over
+kind = text
+layer = background
+point = center
+offset = -50, -8
+style = barText
+
+[target_dead]
+screen = target
+name = dead
+parent = over
+kind = text
+layer = background
+hidden = true
+point = center
+offset = -50, 3
+style = small
+text = Dead
+
+[castBar_root]
+screen = castBar
+name = root
+kind = frame
+strata = medium
+hidden = true
+size = 195, 13
+point = bottom
+offset = 0, 55
+
+[castBar_back]
+screen = castBar
+name = back
+kind = picture
+layer = background
+fill = true
+colour = backdrop
+
+[castBar_bar]
+screen = castBar
+name = bar
+kind = bar
+layer = border
+fill = true
+picture = interface/targetingframe/ui-statusbar
+colour = casting
+
+[castBar_border]
+screen = castBar
+name = border
+kind = picture
+layer = artwork
+size = 256, 64
+point = top
+offset = 0, 28
+picture = interface/castingbar/ui-castingbar-border
+
+[castBar_text]
+screen = castBar
+name = text
+kind = text
+layer = artwork
+size = 185, 16
+point = top
+offset = 0, 5
+style = medium
+
+[castBar_stopped]
+screen = castBar
+name = stopped
+kind = text
+layer = artwork
+hidden = true
+size = 185, 16
+point = top
+offset = 0, 5
+style = medium
+text = Interrupted
+
+[castBar_icon]
+screen = castBar
+name = icon
+kind = picture
+layer = artwork
+hidden = true
+size = 16, 16
+point = right
+at = left
+offset = -5, 0
+
+[castBar_spark]
+screen = castBar
+name = spark
+kind = picture
+layer = overlay
+size = 32, 32
+point = center
+at = left
+picture = interface/castingbar/ui-castingbar-spark
+adds = true
+
+[castBar_flash]
+screen = castBar
+name = flash
+kind = picture
+layer = overlay
+alpha = 0
+size = 256, 64
+point = top
+offset = 0, 28
+picture = interface/castingbar/ui-castingbar-flash
+adds = true
+
+[targetCast_root]
+screen = targetCast
+name = root
+kind = frame
+strata = medium
+hidden = true
+size = 150, 10
+point = topLeft
+at = bottomLeft
+offset = 25, 7
+
+[targetCast_back]
+screen = targetCast
+name = back
+kind = picture
+layer = background
+fill = true
+colour = backdrop
+
+[targetCast_bar]
+screen = targetCast
+name = bar
+kind = bar
+layer = border
+fill = true
+picture = interface/targetingframe/ui-statusbar
+colour = casting
+
+[targetCast_border]
+screen = targetCast
+name = border
+kind = picture
+layer = artwork
+size = 197, 49
+point = top
+offset = 0, 20
+picture = interface/castingbar/ui-castingbar-border-small
+
+[targetCast_text]
+screen = targetCast
+name = text
+kind = text
+layer = artwork
+size = 150, 16
+point = top
+offset = 0, 3
+style = smallWhite
+
+[targetCast_stopped]
+screen = targetCast
+name = stopped
+kind = text
+layer = artwork
+hidden = true
+size = 150, 16
+point = top
+offset = 0, 3
+style = smallWhite
+text = Interrupted
+
+[targetCast_icon]
+screen = targetCast
+name = icon
+kind = picture
+layer = artwork
+hidden = false
+size = 16, 16
+point = right
+at = left
+offset = -5, 0
+
+[targetCast_spark]
+screen = targetCast
+name = spark
+kind = picture
+layer = overlay
+size = 32, 32
+point = center
+at = left
+picture = interface/castingbar/ui-castingbar-spark
+adds = true
+
+[targetCast_flash]
+screen = targetCast
+name = flash
+kind = picture
+layer = overlay
+alpha = 0
+size = 197, 49
+point = top
+offset = 0, 20
+picture = interface/castingbar/ui-castingbar-flash-small
+adds = true
+
+[actionBar_root]
+screen = actionBar
+name = root
+kind = frame
+strata = medium
+size = 498, 36
+point = bottom
+offset = 0, 4
+
+[actionButton_root]
+screen = actionButton
+name = root
+kind = frame
+size = 36, 36
+point = bottomLeft
+
+[actionButton_icon]
+screen = actionButton
+name = icon
+kind = picture
+layer = background
+fill = true
+
+[actionButton_border]
+screen = actionButton
+name = border
+kind = picture
+layer = artwork
+size = 66, 66
+point = center
+offset = 0, -1
+picture = interface/buttons/ui-quickslot2
+
+[actionButton_pushed]
+screen = actionButton
+name = pushed
+kind = picture
+layer = artwork
+hidden = true
+fill = true
+picture = interface/buttons/ui-quickslot-depress
+
+[actionButton_key]
+screen = actionButton
+name = key
+kind = text
+layer = artwork
+size = 36, 10
+point = topLeft
+offset = -2, -2
+style = key
+side = right
+
+[actionButton_sweep]
+screen = actionButton
+name = sweep
+kind = sweep
+raise = 2
+size = 36, 36
+point = center
+offset = 0, -1
+colour = shade
+
+[actionButton_seconds]
+screen = actionButton
+name = seconds
+kind = text
+raise = 3
+point = center
+style = seconds
+
+[targetAura_root]
+screen = targetAura
+name = root
+kind = frame
+raise = 2
+size = 17, 17
+point = topLeft
+at = bottomLeft
+
+[targetAura_icon]
+screen = targetAura
+name = icon
+kind = picture
+layer = background
+fill = true
+
+[targetAura_sweep]
+screen = targetAura
+back = true
+name = sweep
+kind = sweep
+raise = 1
+fill = true
+colour = shade
+
+[targetAura_border]
+screen = targetAura
+name = border
+kind = picture
+raise = 2
+layer = overlay
+point = topLeft
+offset = -1, 1
+point2 = bottomRight
+offset2 = 1, -1
+picture = interface/buttons/ui-debuff-overlays
+part = 0.296875, 0, 0.5703125, 0.515625
+
+[targetAura_count]
+screen = targetAura
+name = count
+kind = text
+raise = 3
+layer = overlay
+point = bottomRight
+offset = 3, 0
+style = count
+side = right
+
+[playerAura_root]
+screen = playerAura
+name = root
+kind = frame
+raise = 2
+size = 30, 30
+strata = low
+point = topRight
+
+[playerAura_icon]
+screen = playerAura
+name = icon
+kind = picture
+layer = background
+fill = true
+
+[playerAura_border]
+screen = playerAura
+name = border
+kind = picture
+raise = 2
+layer = overlay
+point = topLeft
+offset = -1, 1
+point2 = bottomRight
+offset2 = 1, -1
+picture = interface/buttons/ui-debuff-overlays
+part = 0.296875, 0, 0.5703125, 0.515625
+
+[playerAura_count]
+screen = playerAura
+name = count
+kind = text
+raise = 3
+layer = overlay
+point = bottomRight
+offset = -2, 2
+style = count
+side = right
+
+[playerAura_time]
+screen = playerAura
+name = time
+kind = text
+layer = background
+point = top
+at = bottom
+style = small
+
+[combo_root]
+screen = combo
+name = root
+kind = frame
+raise = 2
+size = 256, 32
+point = topRight
+offset = -44, -9
+
+[combo_point1]
+screen = combo
+name = point1
+kind = frame
+size = 12, 12
+point = topRight
+offset = 0, 0
+
+[combo_hole1]
+screen = combo
+name = hole1
+parent = point1
+kind = picture
+layer = background
+size = 12, 16
+point = topLeft
+picture = interface/comboframe/combopoint
+part = 0, 0, 0.375, 1
+
+[combo_light1]
+screen = combo
+name = light1
+parent = point1
+kind = picture
+layer = artwork
+size = 8, 16
+point = topLeft
+offset = 2, 0
+picture = interface/comboframe/combopoint
+part = 0.375, 0, 0.5625, 1
+
+[combo_point2]
+screen = combo
+name = point2
+kind = frame
+size = 12, 12
+point = top
+to = point1
+at = bottom
+offset = 7, 4
+
+[combo_hole2]
+screen = combo
+name = hole2
+parent = point2
+kind = picture
+layer = background
+size = 12, 16
+point = topLeft
+picture = interface/comboframe/combopoint
+part = 0, 0, 0.375, 1
+
+[combo_light2]
+screen = combo
+name = light2
+parent = point2
+kind = picture
+layer = artwork
+size = 8, 16
+point = topLeft
+offset = 2, 0
+picture = interface/comboframe/combopoint
+part = 0.375, 0, 0.5625, 1
+
+[combo_point3]
+screen = combo
+name = point3
+kind = frame
+size = 12, 12
+point = top
+to = point2
+at = bottom
+offset = 5, 2
+
+[combo_hole3]
+screen = combo
+name = hole3
+parent = point3
+kind = picture
+layer = background
+size = 12, 16
+point = topLeft
+picture = interface/comboframe/combopoint
+part = 0, 0, 0.375, 1
+
+[combo_light3]
+screen = combo
+name = light3
+parent = point3
+kind = picture
+layer = artwork
+size = 8, 16
+point = topLeft
+offset = 2, 0
+picture = interface/comboframe/combopoint
+part = 0.375, 0, 0.5625, 1
+
+[combo_point4]
+screen = combo
+name = point4
+kind = frame
+size = 12, 12
+point = top
+to = point3
+at = bottom
+offset = 2, 1
+
+[combo_hole4]
+screen = combo
+name = hole4
+parent = point4
+kind = picture
+layer = background
+size = 12, 16
+point = topLeft
+picture = interface/comboframe/combopoint
+part = 0, 0, 0.375, 1
+
+[combo_light4]
+screen = combo
+name = light4
+parent = point4
+kind = picture
+layer = artwork
+size = 8, 16
+point = topLeft
+offset = 2, 0
+picture = interface/comboframe/combopoint
+part = 0.375, 0, 0.5625, 1
+
+[combo_point5]
+screen = combo
+name = point5
+kind = frame
+size = 15, 18
+point = top
+to = point4
+at = bottom
+offset = 0, 1
+
+[combo_hole5]
+screen = combo
+name = hole5
+parent = point5
+kind = picture
+layer = background
+size = 12, 16
+point = topLeft
+picture = interface/comboframe/combopoint
+part = 0, 0, 0.375, 1
+
+[combo_light5]
+screen = combo
+name = light5
+parent = point5
+kind = picture
+layer = artwork
+size = 8, 16
+point = topLeft
+offset = 2, 0
+picture = interface/comboframe/combopoint
+part = 0.375, 0, 0.5625, 1
+
+[errors_root]
+screen = errors
+name = root
+kind = frame
+strata = high
+size = 512, 60
+point = top
+offset = 0, -122
+
+[errors_line1]
+screen = errors
+name = line1
+kind = text
+point = top
+offset = 0, 0
+style = error
+
+[errors_line2]
+screen = errors
+name = line2
+kind = text
+point = top
+offset = 0, -18
+style = error
+
+[errors_line3]
+screen = errors
+name = line3
+kind = text
+point = top
+offset = 0, -36
+style = error

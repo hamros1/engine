@@ -354,7 +354,10 @@ ready skips its draw. The loading screen loops four times, because files name fu
 - **Skinning** in the vertex shader from one buffer with all bones of the frame, so one draw per material.
 - **Character:** one index list per visible set of sections, sorted by material. Compose the skin in a worker, which can be tested without a window.
 - **Sun shadow:** one 2048² map fitted to about 60 yd round the camera, soft edges. Cascades only when maps grow.
-- **Ground circles:** project in the fragment shader from the depth buffer, with a height limit. No rebuilt triangles.
+- **Ground circles:** WoW's way (changed 18 December 2026; before, the plan was to project from the depth buffer). `client` takes the few solid triangles round the unit and puts them
+  in `scene.Frame.marks`; `render` draws them again with the picture laid over them. Units are never painted, samples stay smooth and no depth has to be copied.
+  The numbers: half the diagonal of the box in CreatureModelData times the scale, and the root of that, is the radius (`Unit_C.cpp:8403`), 0.85 yd for a human man. The box is as
+  high as it is wide, and the circle fades in the outer sixths of its height (`shadow.cpp:96`, `ProjectTex.cpp:9`). It turns with the camera, and is added to what is behind it.
 - **Depth:** 32-bit float, reversed, near plane 0.2.
 - **Colour:** I believe WoW lights, blends and fogs stored values without gamma correction (*guess*; its shaders were not read). Start that way to look the same.
 

@@ -72,13 +72,9 @@ void stopCast(World world, ref Unit caster, UnitId by) @safe
 /// Finishing: the cast time is over, so what was asked at the start is not asked again.
 CastFailure whyNot(const World world, const ref Unit caster, SpellId id, UnitId targetId, bool finishing) @safe
 {
-    if (!knows(world, caster, id))
-        return CastFailure.unknownSpell;
+    if (const reason = whyHelpless(world, caster, id))
+        return reason;
     const spell = world.rules.spell(id);
-    if (!caster.alive)
-        return CastFailure.dead;
-    if (hasAura(world, caster, AuraKind.stun))
-        return CastFailure.stunned;
     if (!finishing)
     {
         if (caster.isCasting)
@@ -88,12 +84,8 @@ CastFailure whyNot(const World world, const ref Unit caster, SpellId id, UnitId 
         if (cooldownEnds(caster, spell) > world.now)
             return CastFailure.cooldown;
     }
-    if (spell.flags.has(SpellFlag.silenceable) && lockEnds(caster, spell.schools) > world.now)
-        return CastFailure.lockedOut;
-    if (spell.flags.has(SpellFlag.outOfCombat) && caster.inCombat)
-        return CastFailure.inCombat;
-    if (!finishing && spell.flags.has(SpellFlag.needsStealth) && !hasAura(world, caster, AuraKind.stealth))
-        return CastFailure.needsStealth;
+    if (const reason = whyUnfit(world, caster, spell, finishing))
+        return reason;
 
     if (world.rules.needsTarget(id))
     {
@@ -117,11 +109,45 @@ CastFailure whyNot(const World world, const ref Unit caster, SpellId id, UnitId 
     }
     if (spell.castMs && spell.castBreaks.has(CastBreak.move) && isMoving(world, caster))
         return CastFailure.moving;
+    return whyTooDear(world, caster, spell);
+}
+
+/// What the caster alone stands in the way with, whatever the target, the cooldowns and a cast that still runs. For the look of a button.
+CastFailure whyUnusable(const World world, const ref Unit caster, SpellId id) @safe
+{
+    if (const reason = whyHelpless(world, caster, id))
+        return reason;
+    const spell = world.rules.spell(id);
+    if (const reason = whyUnfit(world, caster, spell, false))
+        return reason;
+    return whyTooDear(world, caster, spell);
+}
+
+private CastFailure whyHelpless(const World world, const ref Unit caster, SpellId id) @safe
+{
+    if (!knows(world, caster, id))
+        return CastFailure.unknownSpell;
+    if (!caster.alive)
+        return CastFailure.dead;
+    return hasAura(world, caster, AuraKind.stun) ? CastFailure.stunned : CastFailure.none;
+}
+
+private CastFailure whyUnfit(const World world, const ref Unit caster, const ref SpellDef spell, bool finishing) @safe
+{
+    if (spell.flags.has(SpellFlag.silenceable) && lockEnds(caster, spell.schools) > world.now)
+        return CastFailure.lockedOut;
+    if (spell.flags.has(SpellFlag.outOfCombat) && caster.inCombat)
+        return CastFailure.inCombat;
+    if (!finishing && spell.flags.has(SpellFlag.needsStealth) && !hasAura(world, caster, AuraKind.stealth))
+        return CastFailure.needsStealth;
+    return CastFailure.none;
+}
+
+private CastFailure whyTooDear(const World world, const ref Unit caster, const ref SpellDef spell) @safe
+{
     if (caster.powers[spell.power].whole < costOf(world, caster, spell))
         return CastFailure.notEnoughPower;
-    if (spell.flags.has(SpellFlag.finisher) && caster.comboPoints == 0)
-        return CastFailure.needsComboPoints;
-    return CastFailure.none;
+    return spell.flags.has(SpellFlag.finisher) && caster.comboPoints == 0 ? CastFailure.needsComboPoints : CastFailure.none;
 }
 
 private void begin(World world, ref Unit caster, SpellId id, UnitId target) @safe
@@ -165,7 +191,8 @@ private Tick readyAt(const World world, const ref Unit caster, SpellId id) @safe
     return ready;
 }
 
-private Tick cooldownEnds(const ref Unit caster, const ref SpellDef spell) @safe
+/// Without the global cooldown.
+Tick cooldownEnds(const ref Unit caster, const ref SpellDef spell) @safe
 {
     Tick ends;
     foreach (ref entry; caster.cooldowns)

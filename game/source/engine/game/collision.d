@@ -89,6 +89,19 @@ final class CollisionMap
         }
     }
 
+    /// Every triangle whose box touches this one.
+    Triangle[] within(Vec3 low, Vec3 high) const pure nothrow
+    {
+        size_t count;
+        foreach (ref t; Near(this, low, high))
+            count++;
+        auto found = new Triangle[count];
+        count = 0;
+        foreach (ref t; Near(this, low, high))
+            found[count++] = t;
+        return found;
+    }
+
 pure nothrow @nogc:
 
     /// Where the body is deepest in something solid. Depth 0: nowhere.
@@ -190,6 +203,14 @@ private struct Near
                 }
         return 0;
     }
+}
+
+@safe unittest // what lies within a box: the floor's two halves, each once, and not the one far away
+{
+    const a = Vec3(0, 0, 0), b = Vec3(10, 0, 0), c = Vec3(10, 10, 0), d = Vec3(0, 10, 0), far = Vec3(50, 0, 0);
+    const map = new CollisionMap([Triangle(a, b, c), Triangle(a, c, d), Triangle(a + far, b + far, c + far)], []);
+    assert(map.within(Vec3(4, 4, -1), Vec3(6, 6, 1)) == [Triangle(a, b, c), Triangle(a, c, d)]);
+    assert(map.within(Vec3(4, 4, 1), Vec3(6, 6, 2)).length == 0);
 }
 
 pure nothrow @nogc @safe:

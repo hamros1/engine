@@ -3,6 +3,7 @@ module engine.apps.studio.main;
 
 import engine.apps.studio.fight : Fight, Side;
 import engine.apps.studio.png : toPng;
+import engine.apps.studio.screen : FontMaker, hudOf, loadPictures, looksOf;
 import engine.apps.studio.tables : LookTables, looksIn, rulesIn, spellNamesIn;
 import engine.apps.studio.walk : Walk;
 import engine.apps.studio.world : Fighter, loadFighter, loadPlace, Place, skyOf;
@@ -21,6 +22,7 @@ import engine.platform.clock : Clock;
 import engine.platform.files : localSetting, OpenFile;
 import engine.platform.window : Window;
 import engine.render.renderer : Renderer;
+import engine.scene.flat : DrawList;
 import engine.scene.frame : Camera, Frame, Instance;
 import std.algorithm : clamp, max, min;
 import std.conv : to;
@@ -74,22 +76,24 @@ int main(string[] arguments)
     {
         const opponent = loadFighter(renderer, files, looks.motions, looks.outfits, arguments[7]);
         const Side[2] sides = [Side(&fighter, classOf(looks, arguments[6])), Side(&opponent, classOf(looks, arguments[7]))];
+        loadPictures(renderer, files, looks);
+        auto hud = hudOf(looks, ".");
+        auto fonts = FontMaker(renderer, files, looks.textStyles);
+        fonts.fit(hud, window.width, window.height);
         auto fight = new Fight(&place, new Rules(rulesIn(".")), sides, barOf(looks, sides[0].class_), spellNamesIn("."), start,
-            () => new Stage(looks.weaponMotions, looks.spellMotions));
+            () => new Stage(looks.weaponMotions, looks.spellMotions), looksOf(looks), hud, looks.marks[0].picture);
         fight.tell = (line) => writeln(line);
         if (command == "script")
         {
             playScript(fight, arguments[9 .. $], arguments[8], place, window, gpu, renderer, frame);
             return report(gpu) ? 1 : 0;
         }
-        string title;
         run(window, gpu, renderer, frame, (event) => fight.handle(event), (seconds) {
             window.captureMouse(fight.wantsMouse);
+            fonts.fit(hud, window.width, window.height);
             fight.advance(seconds, [window.width, window.height]);
             fight.show(frame, place.instances, float(window.width) / max(window.height, 1));
-            if (title != fight.title)
-                window.title = title = fight.title;
-        });
+        }, () => fight.over(frame.camera.projection(float(window.width) / max(window.height, 1))));
     }
     else if (command == "walk")
     {
@@ -175,7 +179,7 @@ private bool report(Gpu gpu)
 
 /// Until the window is closed or handle returns false.
 private void run(Window window, Gpu gpu, Renderer renderer, ref Frame frame, scope bool delegate(const InputEvent) handle,
-    scope void delegate(float seconds) advance)
+    scope void delegate(float seconds) advance, scope DrawList delegate() over = null)
 {
     window.waitForScreen(true);
     const clock = Clock.started;
@@ -192,7 +196,10 @@ private void run(Window window, Gpu gpu, Renderer renderer, ref Frame frame, sco
         before = now;
         if (window.width == 0 || window.height == 0)
             continue;
-        gpu.show(renderer.draw(frame, window.width, window.height), window.width, window.height);
+        const target = renderer.draw(frame, window.width, window.height);
+        if (over)
+            renderer.drawOver(over());
+        gpu.show(target, window.width, window.height);
         window.swap();
         report(gpu);
     }
@@ -231,8 +238,9 @@ private void playScript(Fight fight, const string[] script, string path, const r
         }
         fight.show(frame, place.instances, float(window.width) / max(window.height, 1));
         const target = renderer.draw(frame, window.width, window.height);
+        renderer.drawOver(fight.over(frame.camera.projection(float(window.width) / max(window.height, 1))));
         savePicture(path.stripExtension ~ "-" ~ (++pictures).to!string ~ ".png", gpu.read(target), target.width, target.height);
-        writefln("picture %s at %.2f: %s", pictures, line.at, fight.title);
+        writefln("picture %s at %.2f: %s", pictures, line.at, fight.state);
     }
 }
 

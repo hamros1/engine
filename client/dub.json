@@ -23,6 +23,12 @@
         },
         "engine-scene": {
             "path": "../scene"
+        },
+        "engine-ui": {
+            "path": "../ui"
+        },
+        "engine-uimodel": {
+            "path": "../uimodel"
         }
     }
 }

@@ -1,0 +1,19 @@
+{
+    "name": "engine-uimodel",
+    "description": "What the screens are told: plain structs, filled by the client and read by the interface.",
+    "targetType": "library",
+    "sourcePaths": [
+        "source"
+    ],
+    "importPaths": [
+        "source"
+    ],
+    "buildRequirements": [
+        "requireBoundsCheck"
+    ],
+    "dependencies": {
+        "engine-core": {
+            "path": "../core"
+        }
+    }
+}

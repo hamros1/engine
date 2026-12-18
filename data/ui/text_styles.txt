@@ -1,0 +1,60 @@
+# WoW's fonts (Fonts.xml, FontStyles.xml). They stand in, and are read from the developer's client. Heights are in units: the screen is 768 high.
+
+[small]   # GameFontNormalSmall
+font = fonts/frizqt__.ttf
+height = 10
+shadow = 1, -1
+colour = title
+
+[smallWhite]
+font = fonts/frizqt__.ttf
+height = 10
+shadow = 1, -1
+colour = white
+
+[medium]   # GameFontHighlight
+font = fonts/frizqt__.ttf
+height = 12
+shadow = 1, -1
+colour = white
+
+[barText]   # TextStatusBarText
+font = fonts/frizqt__.ttf
+height = 10
+outline = normal
+colour = white
+
+[key]   # NumberFontNormalSmallGray, but smooth
+font = fonts/arialn.ttf
+height = 12
+outline = thick
+colour = grey
+
+[count]   # NumberFontNormal
+font = fonts/arialn.ttf
+height = 14
+outline = normal
+colour = white
+
+[error]   # ErrorFont
+font = fonts/frizqt__.ttf
+height = 16
+shadow = 1, -1
+colour = error
+
+[seconds]   # ours: WoW shows no number on a cooldown
+font = fonts/arialn.ttf
+height = 18
+outline = normal
+colour = title
+
+[hit]   # NumberFontNormalHuge
+font = fonts/skurri.ttf
+height = 30
+outline = normal
+colour = white
+
+[damage]   # numbers in the world, drawn at the size that they have at the moment. The height is only how fine the letters are
+font = fonts/frizqt__.ttf
+height = 48
+colour = white

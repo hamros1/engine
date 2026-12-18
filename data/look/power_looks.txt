@@ -1,0 +1,11 @@
+# The colour of each power's bar, and what a player reads without enough of it.
+
+[mana]
+power = mana
+colour = mana
+lacking = Not enough mana
+
+[energy]
+power = energy
+colour = energy
+lacking = Not enough energy

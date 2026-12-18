@@ -1,0 +1,235 @@
+/// Fills what the screens are told from the state of the game.
+module engine.client.models;
+
+import engine.core.math : Vec4;
+import engine.core.table : Key, MaxLength, Numbered, Optional, Ref, Table;
+import engine.core.time : Tick, ticksPerSecond;
+import engine.game.auras : hasAura;
+import engine.game.cast_ : cooldownEnds, whyUnusable;
+import engine.game.defs;
+import engine.game.events;
+import engine.game.space : canSee, inRange, mayAttack;
+import engine.game.unit : forever, Unit, UnitId;
+import engine.game.world : World;
+import engine.ui.defs : ColourDef, ColourId;
+import engine.uimodel.views;
+import std.sumtype : match;
+
+@Table("spell_looks") struct SpellLookDef
+{
+    @Key @Numbered uint id;
+    @Ref!SpellDef SpellId spell;
+    @MaxLength(40) string title;
+    @MaxLength(80) string picture;
+    @Optional @Ref!ColourDef ColourId border;
+}
+
+@Table("class_looks") struct ClassLookDef
+{
+    @Key @Numbered uint id;
+    @Ref!ClassDef ClassId class_;
+    @MaxLength(40) string title;
+    Vec4 portrait;
+}
+
+@Table("power_looks") struct PowerLookDef
+{
+    @Key @Numbered uint id;
+    Power power;
+    @Ref!ColourDef ColourId colour;
+    @MaxLength(80) string lacking;
+}
+
+@Table("failure_texts") struct FailureTextDef
+{
+    @Key @Numbered uint id;
+    CastFailure reason;
+    @MaxLength(80) string text;
+}
+
+@Table("outcome_texts") struct OutcomeTextDef
+{
+    @Key @Numbered uint id;
+    Outcome outcome;
+    bool absorbed;              /// it landed, but a shield took all of it
+    @MaxLength(40) string text;
+}
+
+struct Looks
+{
+    const(SpellLookDef)[] spells;
+    const(ClassLookDef)[] classes;
+    const(PowerLookDef)[] powers;
+    const(FailureTextDef)[] failures;
+    const(OutcomeTextDef)[] outcomes;
+    const(ColourDef)[] colours;
+
+@safe:
+
+    /// Null for a spell that is not shown.
+    const(SpellLookDef)* spell(SpellId id) const return
+    {
+        foreach (i, ref row; spells)
+            if (row.spell == id)
+                return &spells[i];
+        return null;
+    }
+
+    /// Why a cast of somebody with this power was refused.
+    string textOf(CastFailure reason, Power power) const
+    {
+        if (reason == CastFailure.notEnoughPower)
+            return lookOf(power).lacking;
+        foreach (ref row; failures)
+            if (row.reason == reason)
+                return row.text;
+        throw new Exception("there is no text for a reason why a cast fails");
+    }
+
+    /// What is shown instead of a number.
+    string textOf(Outcome outcome, bool absorbed) const
+    {
+        foreach (ref row; outcomes)
+            if (absorbed ? row.absorbed : !row.absorbed && row.outcome == outcome)
+                return row.text;
+        throw new Exception("there is no text for an outcome");
+    }
+
+    private ref const(PowerLookDef) lookOf(Power power) const return
+    {
+        foreach (i, ref row; powers)
+            if (row.power == power)
+                return powers[i];
+        throw new Exception("there is no row in power_looks for a power");
+    }
+}
+
+/// The game says when something ends. A screen also needs to know how long it took, so that is remembered from when it was first seen.
+final class Models
+{
+    private static struct Span
+    {
+        Tick ends;
+        long total;
+    }
+
+    private const Looks looks;
+    private Span[ulong] spans;
+    private uint[uint] castMs;          /// by unit
+
+@safe:
+
+    this(const Looks looks)
+    {
+        this.looks = looks;
+    }
+
+    void heard(const GameEvent[] events)
+    {
+        foreach (ref event; events)
+            event.match!(
+                (const CastStarted cast_) { castMs[cast_.caster.value] = cast_.castMs; },
+                (const _) {},
+            );
+    }
+
+    ScreenView view(const World world, UnitId own, UnitId target, const ref SpellId[12] bar)
+    {
+        if (spans.length > 500)
+            foreach (key; spans.keys)
+                if (spans[key].ends < world.now)
+                    spans.remove(key);
+        ScreenView screen;
+        const unit = world.unit(own);
+        screen.player = viewOf(world, unit, unit);
+        if (target && world.exists(target) && canSee(world, unit, world.unit(target)))
+        {
+            screen.target = viewOf(world, world.unit(target), unit);
+            screen.comboPoints = unit.comboTarget == target ? unit.comboPoints : 0;
+        }
+        foreach (i, id; bar)
+            if (id)
+                screen.slots[i] = slotOf(world, unit, target, id);
+        return screen;
+    }
+
+    private UnitView viewOf(const World world, const ref Unit unit, const ref Unit viewer)
+    {
+        UnitView view = {there: true, level: unit.level, alive: unit.alive, hostile: unit.side != viewer.side};
+        foreach (ref row; looks.classes)
+            if (row.class_ == unit.class_)
+            {
+                view.name = row.title;
+                view.portrait = row.portrait;
+            }
+        view.health = unit.health;
+        view.maxHealth = cast(int) unit.stat(Stat.maxHealth);
+        const power = world.rules.class_(unit.class_).power;
+        view.power = unit.powers[power].whole;
+        view.maxPower = world.maximumOf(unit, power);
+        view.powerColour = looks.colours[looks.lookOf(power).colour.value - 1].value;
+        if (unit.isCasting)
+        {
+            const total = castMs.get(unit.id.value, 0) / 1000.0f;
+            view.cast_ = CastView(true, "", "", 0, total);
+            if (const look = looks.spell(unit.cast_.spell))
+            {
+                view.cast_.name = look.title;
+                view.cast_.picture = look.picture;
+            }
+            // a cast that damage delays goes back, as in WoW, and does not get longer
+            view.cast_.done = total - secondsTo(world, unit.cast_.ends);
+        }
+        foreach (ref aura; unit.auras)
+        {
+            const look = looks.spell(aura.spell);
+            if (!look)
+                continue;
+            AuraView one = {picture: look.picture, stacks: aura.stacks, own: aura.caster == viewer.id};
+            one.harmful = !world.exists(aura.caster) || world.unit(aura.caster).side != unit.side;
+            if (look.border)
+                one.border = looks.colours[look.border.value - 1].value;
+            if (aura.ends != forever)
+            {
+                one.left = secondsTo(world, aura.ends);
+                one.total = remember(world, ulong(1) << 40 | aura.id, aura.ends);
+            }
+            view.auras ~= one;
+        }
+        return view;
+    }
+
+    private SlotView slotOf(const World world, const ref Unit unit, UnitId target, SpellId id)
+    {
+        const spell = world.rules.spell(id);
+        SlotView slot = {there: true};
+        if (const look = looks.spell(id))
+            slot.picture = look.picture;
+        const reason = whyUnusable(world, unit, id);
+        slot.usable = reason == CastFailure.none;
+        slot.lacksPower = reason == CastFailure.notEnoughPower;
+        if (world.rules.needsTarget(id) && target && world.exists(target) && mayAttack(unit, world.unit(target)))
+            slot.tooFar = !inRange(world, unit, world.unit(target), spell);
+        const own = cooldownEnds(unit, spell), shared_ = spell.globalCooldownMs ? unit.globalCooldownEnds : Tick.init;
+        const ends = own > shared_ ? own : shared_;
+        if (ends > world.now)
+        {
+            slot.cooldownLeft = secondsTo(world, ends);
+            slot.cooldownTotal = remember(world, ulong(2) << 40 | ulong(unit.id.value) << 32 ^ id.value, ends);
+        }
+        return slot;
+    }
+
+    private float remember(const World world, ulong key, Tick ends)
+    {
+        const known = key in spans;
+        if (!known || known.ends != ends)
+            spans[key] = Span(ends, (ends - world.now).count);
+        return spans[key].total / float(ticksPerSecond);
+    }
+
+    private static float secondsTo(const World world, Tick moment)
+    {
+        return (moment - world.now).count / float(ticksPerSecond);
+    }
+}

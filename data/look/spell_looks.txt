@@ -1,0 +1,136 @@
+# Names and icons, from WoW's Spell and SpellIcon tables. Border is the colour around it while it harms somebody. An effect that is not here is not shown.
+
+[fireball]
+spell = fireball
+title = Fireball
+picture = interface/icons/spell_fire_flamebolt
+border = debuffMagic
+
+[frostbolt]
+spell = frostbolt
+title = Frostbolt
+picture = interface/icons/spell_frost_frostbolt02
+border = debuffMagic
+
+[ice_lance]
+spell = ice_lance
+title = Ice Lance
+picture = interface/icons/spell_frost_frostblast
+
+[fire_blast]
+spell = fire_blast
+title = Fire Blast
+picture = interface/icons/spell_fire_fireball
+
+[frost_nova]
+spell = frost_nova
+title = Frost Nova
+picture = interface/icons/spell_frost_frostnova
+border = debuffMagic
+
+[counterspell]
+spell = counterspell
+title = Counterspell
+picture = interface/icons/spell_frost_iceshock
+
+[ice_barrier]
+spell = ice_barrier
+title = Ice Barrier
+picture = interface/icons/spell_ice_lament
+
+[icy_veins]
+spell = icy_veins
+title = Icy Veins
+picture = interface/icons/spell_frost_coldhearted
+
+[ice_block]
+spell = ice_block
+title = Ice Block
+picture = interface/icons/spell_frost_frost
+
+[sinister_strike]
+spell = sinister_strike
+title = Sinister Strike
+picture = interface/icons/spell_shadow_ritualofsacrifice
+
+[eviscerate]
+spell = eviscerate
+title = Eviscerate
+picture = interface/icons/ability_rogue_eviscerate
+
+[rupture]
+spell = rupture
+title = Rupture
+picture = interface/icons/ability_rogue_rupture
+border = debuffPlain
+
+[kidney_shot]
+spell = kidney_shot
+title = Kidney Shot
+picture = interface/icons/ability_rogue_kidneyshot
+border = debuffPlain
+
+[cheap_shot]
+spell = cheap_shot
+title = Cheap Shot
+picture = interface/icons/ability_cheapshot
+border = debuffPlain
+
+[kick]
+spell = kick
+title = Kick
+picture = interface/icons/ability_kick
+
+[stealth]
+spell = stealth
+title = Stealth
+picture = interface/icons/ability_stealth
+
+[vanish]
+spell = vanish
+title = Vanish
+picture = interface/icons/ability_vanish
+
+[sprint]
+spell = sprint
+title = Sprint
+picture = interface/icons/ability_rogue_sprint
+
+[evasion]
+spell = evasion
+title = Evasion
+picture = interface/icons/spell_shadow_shadowward
+
+[slice_and_dice]
+spell = slice_and_dice
+title = Slice and Dice
+picture = interface/icons/ability_rogue_slicedice
+
+[fingers_of_frost_effect]
+spell = fingers_of_frost_effect
+title = Fingers of Frost
+picture = interface/icons/ability_mage_wintersgrasp
+
+[winters_chill_effect]
+spell = winters_chill_effect
+title = Winter's Chill
+picture = interface/icons/spell_frost_chillingblast
+border = debuffMagic
+
+[savage_combat_effect]
+spell = savage_combat_effect
+title = Savage Combat
+picture = interface/icons/ability_creature_disease_03
+border = debuffPlain
+
+[wound_poison_effect]
+spell = wound_poison_effect
+title = Wound Poison
+picture = interface/icons/inv_misc_herb_16
+border = debuffPoison
+
+[crippling_poison_effect]
+spell = crippling_poison_effect
+title = Crippling Poison
+picture = interface/icons/ability_poisonsting
+border = debuffPoison

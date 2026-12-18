@@ -216,6 +216,12 @@ final class Gpu
         return target;
     }
 
+    void destroy(ref Texture texture)
+    {
+        gl.DeleteTextures(1, &texture.name);
+        texture = Texture.init;
+    }
+
     void destroy(ref Target target)
     {
         gl.DeleteFramebuffers(1, &target.frame);

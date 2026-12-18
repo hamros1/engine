@@ -1,0 +1,5 @@
+# Pictures on the ground. WoW's own, read from the developer's client (Object_C.cpp:1370).
+
+[target]
+use = target
+picture = textures/unitselecttexture

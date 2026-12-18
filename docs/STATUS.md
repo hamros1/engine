@@ -9,16 +9,19 @@ Last updated 18 December 2026. Change this file in the same commit as the work i
 | `core`, `tools/checkdeps`, `tools/check.sh` | Done for what exists. Tested on Linux only; **Windows has never been built** |
 | `game`: fight | Done without graphics: a frost mage and a combat rogue with legal talents, two poisons and season 8 gear, any number of sides. Missing: healing, silence, forms, stack groups, respawn |
 | `game`: movement, collision, line of sight | Done on one small arena: running, jumping, steps, slopes, swimming. Missing: falling damage, doors, moving platforms |
-| `client`: own movement, other units' movement, cast bar | Done as calculations, tested over a simulated line by `apps/rehearse`. The cast bar is not joined to the game yet |
+| `client`: own movement, other units' movement, cast bar | Done as calculations, tested over a simulated line by `apps/rehearse`. The cast bar that starts on the press is not joined to the screen: without a server nothing is late |
+| `client`: screens | Player and target with health, power, cast bar, auras and combo points; twelve buttons with cooldown, range and power; own auras; error lines; numbers over whoever is hit. Places, sizes and pictures are WoW's, as rows in `data/ui`; names and icons of spells in `data/look`. Missing: nameplates, tooltips, clicks on frames and buttons, the bar's art, the flash when a cooldown ends, the fade of combo points, the second ring when an attack begins |
 | `client`: animation, camera, keys and mouse | Standing, walking, running, sideways, backwards, jumping, landing, turning on the spot, stun and death; camera and mouse by WoW's numbers; strikes and casts over running legs. `data/look/motions.txt` says which clip shows what. Strikes queue, parries, dodges and flinches come at the marker of the hit. Missing: fidgets in between are by weight only, blocking, two-handed weapons, sheathing, key bindings (the keys are WoW's and fixed) |
 | `client`: targeting | Tab, click, clear, and the nearest enemy for an ability without a target. Missing: friends, assist, focus |
 | `server`: the order of a player's inputs | Done. Nothing else of the server exists |
 | `formats` | Reads WoW's archives, tables, pictures, models, buildings, ground, light, skeletons, clips and bodies with armour, cape, helm, shoulders and weapons, dressed by the client's rules. Missing: guild tabards, glowing eyes, the shine and glow on items, quivers, sheathed weapons, water, particles |
-| `platform` | Window, OpenGL, keyboard and mouse, files, on Linux with X11. Missing: audio, sockets, threads, all of Windows |
-| `gpu`, `scene`, `render` | Nagrand Arena and moving humans in season 8 armour (`data/look/outfits.txt`), with sun, sky and fog. Missing: shadows, ground circles, 2D |
+| `platform` | Window, OpenGL, keyboard and mouse, files, letters from font files (FreeType), on Linux with X11. Missing: audio, sockets, threads, all of Windows |
+| `gpu`, `scene`, `render` | Nagrand Arena and moving humans in season 8 armour (`data/look/outfits.txt`), with sun, sky and fog, the interface over it and the circle under the target. Missing: shadows |
 | `assets` | The plain structs. Missing: cooked files and loading in the background |
-| `apps/studio` | **A fight against a second human** under the real rules, without a server: the other one stands, or comes and uses what it may at random. State is in the window's title and the terminal until there are frames. Also walks a human through a map with the real rules of movement and real walls, or looks at it, straight from the client's files. `apps/cook` only reads and counts so far |
-| `ui`, `net`, `protocol`, `audio` | Not started |
+| `apps/studio` | **A fight against a second human** under the real rules, without a server: the other one stands, or comes and uses what it may at random. What happens is also written in the terminal. Also walks a human through a map with the real rules of movement and real walls, or looks at it, straight from the client's files. `apps/cook` only reads and counts so far |
+| `ui`, `uimodel` | Widgets from rows, WoW's anchors, strata and layers, text with outline and shadow, bars, sweeps. Missing: mouse, focus, text input, templates, Lua. **The rows are for now:** with `uiscript` the layout becomes Lua tables (ARCHITECTURE 3.3) |
+| `protocol` | Being written on the branch `protocol`; its exact format is there, in audit 8 §4.5 |
+| `net`, `audio` | Not started |
 
 **To look:** put the folder of a 3.3.5a client in `local/wow.txt`, run `dub --skip-registry=all build --build=release` in `apps/studio`, then from the repository
 `apps/studio/studio fight pvpzone05 4055 2921 14 rogue mage` (yours, then the other's). W, A, S, D, Q, E and space move; the right mouse button turns the body, the left one only the camera; the wheel zooms;
@@ -27,8 +30,8 @@ target, then ends. `studio script` plays the same from a list of keys and saves 
 
 ## Next
 
-1. The client slice, in this order: action bar and frames (`ui`, 2D in `render`, after audit 10). **Then stop until the fight is fun.**
-   With it: request numbers on spells and an answer to each, so that the cast bar can start on the press and be taken back.
+1. **Play the fight, and stop here until it is fun.** The action bar and frames are there. Nobody has played it by hand for long yet.
+   With the server: request numbers on spells and an answer to each, so that the cast bar can start on the press and be taken back.
 
 **The bot fights say nothing about balance.** With season 8 gear, poisons and talents the mage wins 17 of 800 against the rogue; before, it won about 95%. The
 mage's bot stands still: it never kites, has no Blink, Deep Freeze or Water Elemental, and nobody has the PvP trinket. Judge balance with people.

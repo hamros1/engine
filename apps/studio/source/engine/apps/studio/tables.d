@@ -1,13 +1,16 @@
 /// The tables of the game and of its looks, read from a copy of the repository.
 module engine.apps.studio.tables;
 
+import engine.client.models : ClassLookDef, FailureTextDef, OutcomeTextDef, PowerLookDef, SpellLookDef;
+import engine.client.view.marks : MarkDef;
 import engine.client.view.motions : MotionDef;
 import engine.client.view.stage : SpellMotionDef, WeaponMotionDef;
 import engine.core.table : Key, MaxLength, Numbered, Ref, Table;
-import engine.core.tabletext : loadTables;
+import engine.core.tabletext : loadTables, rowNames;
 import engine.formats.armour : Slot;
 import engine.game.defs;
 import engine.platform.files : readTextFile;
+import engine.ui.defs : ColourDef, TextStyleDef, WidgetDef;
 import std.path : buildPath;
 import std.traits : getUDAs;
 
@@ -36,6 +39,15 @@ struct LookTables
     BarDef[] bars;
     WeaponMotionDef[] weaponMotions;
     SpellMotionDef[] spellMotions;
+    ColourDef[] colours;
+    TextStyleDef[] textStyles;
+    WidgetDef[] widgets;
+    SpellLookDef[] spellLooks;
+    ClassLookDef[] classLooks;
+    PowerLookDef[] powerLooks;
+    FailureTextDef[] failureTexts;
+    OutcomeTextDef[] outcomeTexts;
+    MarkDef[] marks;
     // only because the others name their rows
     ClassDef[] classes;
     SpellDef[] spells;
@@ -72,6 +84,15 @@ string[SpellId] spellNamesIn(string root)
     return names;
 }
 
+/// The numbers of the rows in a file of data/ui, by their names.
+Id[string] numbersIn(Id)(string root, string table)
+{
+    Id[string] numbers;
+    foreach (i, name; rowNames(table, readTextFile(buildPath(root, "data/ui", table ~ ".txt"))))
+        numbers[name] = Id(cast(uint) i + 1);
+    return numbers;
+}
+
 private T load(T)(string root)
 {
     import std.file : exists;
@@ -80,7 +101,7 @@ private T load(T)(string root)
     static foreach (i; 0 .. T.tupleof.length)
     {{
         enum name = getUDAs!(typeof(T.tupleof[i][0]), Table)[0].name;
-        foreach (folder; ["data/baseline", "data/tuning", "data/look"])
+        foreach (folder; ["data/baseline", "data/tuning", "data/look", "data/ui"])
             if (exists(buildPath(root, folder, name ~ ".txt")))
                 files[name] = readTextFile(buildPath(root, folder, name ~ ".txt"));
     }}

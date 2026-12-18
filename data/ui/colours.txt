@@ -1,0 +1,61 @@
+# Colours by what they mean: red, green, blue and how solid, 0 to 1. From WoW's interface files.
+
+[white]
+value = 1, 1, 1, 1
+
+[title]   # GameFontNormal
+value = 1, 0.82, 0, 1
+
+[grey]   # NumberFontNormalSmallGray
+value = 0.6, 0.6, 0.6, 1
+
+[error]   # UIErrorsFrame
+value = 1, 0.1, 0.1, 1
+
+[backdrop]
+value = 0, 0, 0, 0.5
+
+[health]
+value = 0, 1, 0, 1
+
+[mana]
+value = 0, 0, 1, 1
+
+[energy]
+value = 1, 1, 0, 1
+
+[hostile]
+value = 1, 0, 0, 1
+
+[friendly]
+value = 0, 1, 0, 1
+
+[casting]
+value = 1, 0.7, 0, 1
+
+[castDone]
+value = 0, 1, 0, 1
+
+[castStopped]
+value = 1, 0, 0, 1
+
+[shade]   # of a cooldown: 160 of 255, WC:Ui/CGCooldown.cpp
+value = 0, 0, 0, 0.627
+
+[buttonLacksPower]   # ActionButton_UpdateUsable
+value = 0.5, 0.5, 1, 1
+
+[buttonUnusable]
+value = 0.4, 0.4, 0.4, 1
+
+[debuffPlain]   # BuffFrame.lua, DebuffTypeColor
+value = 0.8, 0, 0, 1
+
+[debuffMagic]
+value = 0.2, 0.6, 1, 1
+
+[debuffPoison]
+value = 0, 0.6, 0, 1
+
+[spellDamage]   # WC:Object/ObjectClient/Unit_C.cpp:370
+value = 1, 0.871, 0, 1

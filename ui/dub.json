@@ -1,0 +1,22 @@
+{
+    "name": "engine-ui",
+    "description": "Widgets after WoW's model: layout by anchors, drawing order, and the list of what to draw.",
+    "targetType": "library",
+    "sourcePaths": [
+        "source"
+    ],
+    "importPaths": [
+        "source"
+    ],
+    "buildRequirements": [
+        "requireBoundsCheck"
+    ],
+    "dependencies": {
+        "engine-core": {
+            "path": "../core"
+        },
+        "engine-scene": {
+            "path": "../scene"
+        }
+    }
+}

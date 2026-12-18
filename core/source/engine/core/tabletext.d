@@ -58,6 +58,20 @@ T loadTables(T)(const string[string] files) @safe
     return result;
 }
 
+/// The names of a table's rows, in order. Code that needs a certain row of a numbered table finds its number so: the first is 1.
+string[] rowNames(string table, string source) pure @safe
+{
+    string[] names;
+    foreach (row; readRows(table, source))
+        names ~= row.name;
+    return names;
+}
+
+@safe unittest
+{
+    assert(rowNames("t", "[b]\n[a]   # second\n") == ["b", "a"]);
+}
+
 private enum tableName(Record) = getUDAs!(Record, Table)[0].name;
 
 private struct Field

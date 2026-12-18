@@ -19,6 +19,7 @@
     "lflags-linux": [
         "-l:libX11.so.6",
         "-l:libXi.so.6",
-        "-l:libGL.so.1"
+        "-l:libGL.so.1",
+        "-l:libfreetype.so.6"
     ]
 }

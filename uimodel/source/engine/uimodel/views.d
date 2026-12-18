@@ -1,0 +1,56 @@
+/// What the screens are told, once a frame. They ask nobody for more. Times are in seconds.
+module engine.uimodel.views;
+
+import engine.core.math : Vec4;
+
+struct AuraView
+{
+    string picture;
+    ubyte stacks;
+    bool harmful;
+    bool own;                       /// the player put it there
+    float left = 0, total = 0;      /// 0: it does not end by itself
+    Vec4 border;                    /// its colour while it is harmful
+}
+
+struct CastView
+{
+    bool active;
+    string name, picture;
+    float done = 0, total = 0;
+}
+
+struct UnitView
+{
+    bool there;
+    string name;
+    ubyte level;
+    bool alive, hostile;
+    Vec4 portrait;                  /// the piece of the picture with all classes
+    int health, maxHealth;
+    int power, maxPower;
+    Vec4 powerColour;
+    CastView cast_;
+    AuraView[] auras;
+}
+
+/// One place on the action bar.
+struct SlotView
+{
+    bool there;
+    string picture;
+    bool usable;                    /// as far as the player alone decides it: not whether a target is right or near
+    bool lacksPower;                /// why it is not usable
+    bool tooFar;
+    float cooldownLeft = 0, cooldownTotal = 0;
+}
+
+struct ScreenView
+{
+    UnitView player, target;
+    ubyte comboPoints;              /// of the player on this target
+    SlotView[12] slots;
+}
+
+/// How a cast came to its end.
+enum CastEnd : ubyte { launched, interrupted }

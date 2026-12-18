@@ -1,0 +1,21 @@
+# What flies up instead of a number (GlobalStrings.lua).
+
+[miss]
+outcome = miss
+text = Miss
+
+[dodge]
+outcome = dodge
+text = Dodge
+
+[parry]
+outcome = parry
+text = Parry
+
+[immune]
+outcome = immune
+text = Immune
+
+[absorb]
+absorbed = true
+text = Absorb

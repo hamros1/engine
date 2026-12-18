@@ -4,9 +4,12 @@ module engine.apps.studio.fight;
 import engine.apps.studio.partner : Partner;
 import engine.apps.studio.world : Fighter, Place;
 import engine.client.camera : FollowCamera;
+import engine.client.hud : Hud, NumberKind;
 import engine.client.input.controls : Controls;
+import engine.client.models : Looks, Models;
 import engine.client.targeting : candidatesOf, pick, Targeting;
 import engine.client.view.animator : Showing;
+import engine.client.view.marks : markUnder;
 import engine.client.view.stage : showingOf, Stage;
 import engine.core.input : InputEvent, Key, MouseButton;
 import engine.core.math : length, lerp, Mat4, Vec3;
@@ -15,11 +18,13 @@ import engine.game.control : moveOf, MoveInput, OwnState, predict;
 import engine.game.defs : ClassId, MovementDef, Power, SpellFlag, SpellId, Stat;
 import engine.game.events;
 import engine.game.rules : Rules;
-import engine.game.space : mayAttack, mayTurn;
+import engine.game.space : canSee, mayAttack, mayTurn;
 import engine.game.step : Command, StartAttack, step, StopAttack, StopCasting, UseSpell;
 import engine.game.unit : Body, Medium, Unit, UnitId;
 import engine.game.world : World;
-import engine.scene.frame : Frame, Instance;
+import engine.scene.flat : DrawList;
+import engine.scene.frame : AssetId, Frame, GroundMark, Instance;
+import engine.uimodel.views : CastEnd;
 import std.conv : text;
 import std.sumtype : match;
 
@@ -41,7 +46,11 @@ final class Fight
     private const string[SpellId] names;
     private const Vec3 start;
     private Stage delegate() newStage;
+    private const Looks looks;
+    private Hud hud;
+    private const string circle;    /// the picture under the target
 
+    private Models models;
     private World world;
     private Stage stage;
     private Showing[] showings;
@@ -57,7 +66,7 @@ final class Fight
     void delegate(string) tell;     /// takes a line about what happened
 
     this(const(Place)* place, const Rules rules, const Side[2] sides, const SpellId[12] bar, const string[SpellId] names, Vec3 start,
-        Stage delegate() newStage)
+        Stage delegate() newStage, const Looks looks, Hud hud, string circle)
     {
         this.place = place;
         this.rules = rules;
@@ -66,6 +75,9 @@ final class Fight
         this.names = names;
         this.start = start;
         this.newStage = newStage;
+        this.looks = looks;
+        this.hud = hud;
+        this.circle = circle;
         tell = (line) {};
         controls.camera = FollowCamera(sides[0].fighter.eyes, rules.movement.bodyHeight);
         begin();
@@ -78,6 +90,7 @@ final class Fight
 
         world = new World(rules, place.collision, rules.tables.matchModes[0].id, cast(ulong)(time * 1000) + 1);
         stage = newStage();
+        models = new Models(looks);
         before = null;
         foreach (i, ref side; sides)
         {
@@ -119,6 +132,7 @@ final class Fight
         switch (event.key)
         {
         case Key.digit1: .. case Key.equals:        // the keys 1 to 0, - and = lie side by side
+            hud.press(event.key - Key.digit1);
             use(bar[event.key - Key.digit1]);
             break;
         case Key.tab: next(shift); break;
@@ -171,6 +185,7 @@ final class Fight
     /// An attack goes over to the new target, and ends when there is none.
     private void changed()
     {
+        hud.targetChanged();
         if (!world.unit(own).attacking)
             return;
         if (targeting.target && mayAttack(world.unit(own), world.unit(targeting.target)))
@@ -217,6 +232,7 @@ final class Fight
             const events = step(world, move ~ waiting ~ partner.think(world, other, own));
             waiting = null;
             stage.heard(events);
+            models.heard(events);
             foreach (ref event; events)
                 describe(event);
             if (targeting.target && !world.exists(targeting.target))
@@ -225,10 +241,27 @@ final class Fight
         observe();
         stage.advance(showings, own, seconds);
         foreach (ref result; stage.results)
+        {
+            float_(result);
             say(text(whoIs(result.source), " ", result.spell ? names[result.spell] : "auto attack", ": ", result.outcome.landed
                 ? text(result.amount + result.overkill, result.outcome == Outcome.critical ? " critical" : "", result.absorbed ? text(", ", result.absorbed, " absorbed") : "")
                 : text(result.outcome)));
+        }
         stage.results = null;
+        hud.show(models.view(world, own, targeting.target, bar), seconds);
+    }
+
+    /// What the player did flies up over whoever got it, and what they took shows on their portrait.
+    private void float_(const ref Damaged result)
+    {
+        const absorbed = result.outcome.landed && result.amount + result.overkill == 0 && result.absorbed > 0;
+        const isNumber = result.outcome.landed && !absorbed, critical = isNumber && result.outcome == Outcome.critical;
+        const what = isNumber ? text(result.amount + result.overkill) : looks.textOf(result.outcome, absorbed);
+        if (result.target == own)
+            hud.struck(what, critical);
+        else if (result.source == own)
+            hud.number(feet(result.target) + Vec3(0, 0, sides[result.target.value - 1].fighter.eyes + 0.4f), what,      // the height is ours
+                critical ? NumberKind.critical : isNumber ? NumberKind.damage : NumberKind.word, result.spell.value != 0);
     }
 
     private void observe()
@@ -267,6 +300,7 @@ final class Fight
     void show(ref Frame frame, const(Instance)[] others, float aspect)
     {
         frame.instances = others;
+        frame.marks = marks;
         frame.camera = controls.camera.place(place.collision, feet(own), controls.facing, aspect);
         foreach (i, ref side; sides)
         {
@@ -280,8 +314,25 @@ final class Fight
         }
     }
 
-    /// One line about the state, until there are frames on the screen.
-    string title() const
+    /// The circle under the target. As in WoW, one's own unit has none.
+    private GroundMark[] marks()
+    {
+        const target = targeting.target;
+        if (!target || target == own || !canSee(world, world.unit(own), world.unit(target)))
+            return null;
+        const side = sides[target.value - 1];
+        const colour = hud.colour(world.unit(target).side != world.unit(own).side ? "hostile" : "friendly");
+        return [markUnder(place.collision, feet(target), side.fighter.circle, colour, AssetId.of(circle))];
+    }
+
+    /// What lies over the picture that show gave. Projection is that of its camera.
+    DrawList over(const Mat4 projection)
+    {
+        return hud.draw(projection);
+    }
+
+    /// One line about the state, for the terminal.
+    string state() const
     {
         const unit = world.unit(own);
         const power = rules.class_(unit.class_).power;
@@ -318,13 +369,23 @@ final class Fight
         tell(line);
     }
 
+    private void ended(UnitId caster, CastEnd how)
+    {
+        if (caster == own || caster == targeting.target)
+            hud.castEnded(caster != own, how);
+    }
+
     private void describe(const ref GameEvent event)
     {
         event.match!(
             (const CastFailed failed) {
-                if (failed.caster == own)
-                    say(text(names[failed.spell], ": ", failed.reason));
+                if (failed.caster != own)
+                    return;
+                hud.error(looks.textOf(failed.reason, rules.spell(failed.spell).power));
+                say(text(names[failed.spell], ": ", failed.reason));
             },
+            (const CastLaunched done) => ended(done.caster, CastEnd.launched),
+            (const CastStopped stopped) => ended(stopped.caster, CastEnd.interrupted),
             (const UnitDied died) => say(died.unit == own ? "you died; R begins again" : "the other one died; R begins again"),
             (const _) {},
         );
@@ -333,6 +394,7 @@ final class Fight
 
 unittest // a whole fight in Nagrand Arena: tab, an ability, auto attacks, and somebody dies
 {
+    import engine.apps.studio.screen : hudOf, looksOf;
     import engine.apps.studio.tables : looksIn, rulesIn, spellNamesIn;
     import engine.apps.studio.world : solidOf;
     import engine.assets.animation : Bone, BoneMotion, BoneRole, Clip, Marker;
@@ -367,7 +429,7 @@ unittest // a whole fight in Nagrand Arena: tab, an ability, auto attacks, and s
             bar[row.place - 1] = row.spell;
     const Side[2] sides = [fighters[0], fighters[1]];
     auto fight = new Fight(&place, new Rules(rulesIn("../..")), sides, bar, spellNamesIn("../.."), Vec3(4055, 2921, 14),
-        () => new Stage(looks.weaponMotions, looks.spellMotions));
+        () => new Stage(looks.weaponMotions, looks.spellMotions), looksOf(looks), hudOf(looks, "../.."), looks.marks[0].picture);
     string[] told;
     fight.tell = (line) { told ~= line; };
     void press(Key key, bool down = true)

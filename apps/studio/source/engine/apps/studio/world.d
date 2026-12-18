@@ -6,6 +6,7 @@ import engine.assets.files : FileSource;
 import engine.assets.model : Attachment, Model, TextureSlot;
 import engine.assets.terrain : cellTriangles, TerrainTile;
 import engine.assets.texture : TextureData;
+import engine.client.view.marks : circleRadius;
 import engine.client.view.motions : MotionDef, MotionSet;
 import engine.client.view.stage : Look;
 import engine.core.math : Mat4, Quat, Vec3;
@@ -115,6 +116,7 @@ struct Fighter
     MotionSet motions;
     private uint[Hand.max + 1] weapons;
     float eyes = 0;                 /// the height that the camera looks from
+    float circle = 0;               /// the radius of the circle under it
 
     bool holds(Point hand) const
     {
@@ -183,6 +185,7 @@ Fighter loadFighter(Renderer renderer, FileSource files, const MotionDef[] defs,
     foreach (point; model.attachments)
         if (point.id == 17)             // WoW's point for the breath, at the mouth. The rest is WoW's too
             fighter.eyes = point.position.z + 0.0972f;
+    fighter.circle = circleOf(files, path);
     fighter.motions = MotionSet(defs, clips);
     fighter.weapons = [outfit[Slot.mainHand].weapon, outfit[Slot.offHand].weapon];
     foreach (i, ref thing; body_.attached)
@@ -198,6 +201,19 @@ Fighter loadFighter(Renderer renderer, FileSource files, const MotionDef[] defs,
         fighter.points ~= thing.point;
     }
     return fighter;
+}
+
+/// From the box that CreatureModelData gives the model.
+private float circleOf(FileSource files, string path)
+{
+    import std.path : stripExtension;
+    import std.string : replace, toLower;
+
+    const table = Dbc(files.read("dbfilesclient/creaturemodeldata.dbc"));
+    foreach (row; 0 .. table.rows)
+        if (table.text(row, 2).toLower.replace("\\", "/").stripExtension == path.stripExtension)
+            return circleRadius(table.get!float(row, 20) - table.get!float(row, 17), table.get!float(row, 21) - table.get!float(row, 18), 1);
+    throw new Exception("CreatureModelData has no row for " ~ path);
 }
 
 private TextureData readPicture(FileSource files, string path)

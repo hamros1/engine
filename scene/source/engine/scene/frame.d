@@ -1,7 +1,7 @@
 /// Everything the renderer is told about one frame. It asks nobody for more.
 module engine.scene.frame;
 
-import engine.core.math : cross, Mat4, normalized, Vec3;
+import engine.core.math : cross, Mat4, normalized, Vec3, Vec4;
 import std.math : cos, PI_2, sin, sqrt, tan;
 
 /// A name for a model or texture that the renderer was given.
@@ -100,16 +100,27 @@ struct Instance
     const(Mat4)[] bones;        /// from the model at rest to how it stands; empty when it does not move
 }
 
+/// A picture laid on the ground from above, as the circle under a target. Its light is added to the ground's. The top of the picture points away from
+/// the camera. It fades in the outer sixths of its height, which is as much as its width.
+struct GroundMark
+{
+    const(Vec3)[] corners;      /// of the ground's triangles there, three each
+    Vec3 centre;
+    float radius = 0;
+    Vec4 colour;
+    AssetId picture;
+}
+
 struct Frame
 {
     Camera camera;
     Sky sky;
     const(Instance)[] instances;
+    const(GroundMark)[] marks;
 }
 
 unittest // the middle of the picture, its right side, its top and its depth
 {
-    import engine.core.math : Vec4;
     import std.math : abs, PI_2;
 
     const camera = Camera(Vec3(10, 20, 30), 0, 0, PI_2 * sqrt(5f));       // at twice as wide as high, a right angle upwards
