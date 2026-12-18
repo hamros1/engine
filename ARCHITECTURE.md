@@ -328,17 +328,16 @@ committed, packed or distributed, and the game must run when every one of them h
 fields in declaration order. Nobody writes `put` and `get` calls for a message.
 
 ```d
-enum Opcode : ushort { hello = 1, refused = 2, castSpell, spawnUnit }
+enum Opcode : ushort { hello = 1, refused = 2, castSpell = 8, spawnUnit = 14 }     // all of them: audit 8, section 4.5
 
 @ToServer(Opcode.hello)       struct Hello       { ulong protocol; uint build; @MaxLength(256) ubyte[] ticket; }
-@ToServer(Opcode.castSpell)   struct CastSpell   { uint request; uint spell; uint target; }
+@ToServer(Opcode.castSpell)   struct CastSpell   { uint request; uint spell; ushort target; uint tick; }
 @ToClient(Opcode.spawnUnit)   struct SpawnUnit
 {
-    uint unit;
-    uint definition;
-    float[3] position;
-    float facing;
-    @MaxLength(16) uint[] auras;
+    uint tick;
+    ushort unit;
+    @MaxLength(24) string name;
+    @MaxLength(64) AuraState[] auras;      // and more
 }
 
 alias Messages = AliasSeq!(Hello, Refused, CastSpell, SpawnUnit);
@@ -363,9 +362,11 @@ server reads the hash before it decodes the rest, so even a client with another 
 Further rules, from [audit 8](docs/audit/audit-8-connection.md), which lists the 23 messages of the slice:
 
 - The message declares its channel, the session state it is allowed in, its highest rate and its largest size. The call site chooses nothing.
-- Every event carries the server tick. The two channels are not ordered against each other.
-- A command that must not be lost has a request number. The answer repeats it, and a repeated number is answered again, not performed again.
-- Nested structs and arrays are allowed, unions are not.
+- Everything the server says about the world carries its tick. The two channels are not ordered against each other.
+- A command that does something each time it arrives has a request number. The answer repeats it, and a repeated number is answered again, not performed
+  again. A command that only sets a state (target, attack) has none, since repeating it changes nothing.
+- Nested structs and arrays are allowed, unions are not. A count is one byte when the limit is at most 255, else two.
+- The largest size of a message is computed from its fields and limits. An unreliable one above 1,148 bytes, or a `Hello` above 510, does not compile.
 - Unit ids on the wire are given out by the area and say nothing about the account, the character or the node.
 
 **Transport** moves opaque frames and never looks inside:

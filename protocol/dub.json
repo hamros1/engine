@@ -1,0 +1,21 @@
+{
+    "name": "engine-protocol",
+    "description": "Message schemas, wire encoding and generated dispatch.",
+    "targetType": "library",
+    "sourcePaths": ["source"],
+    "importPaths": ["source"],
+    "buildRequirements": ["requireBoundsCheck"],
+    "dependencies": {
+        "engine-core": {"path": "../core"}
+    },
+    "configurations": [
+        {
+            "name": "library"
+        },
+        {
+            "name": "unittest",
+            "sourcePaths": ["source", "test"],
+            "importPaths": ["source", "test"]
+        }
+    ]
+}

@@ -194,6 +194,73 @@ Assumptions **[guess]**: one fighter causes per second 0.7 casts, 2.5 hits, miss
 Even the worst case is small for a home connection. The cost is the server's outgoing traffic and the work of 80 different snapshots, so **no compression** at first: leave out what has not changed. If it is ever needed, compress only reliable data that
 contains no secret beside text an attacker chose.
 
+### 4.5 The exact format of the slice
+
+Decided 18 December 2026, after questions from the first attempt to write it. **Where this differs from 4.1 or 4.2, this holds**; the column "Bytes" in 4.2 is an estimate. Numbers here are ours.
+
+**Encoding.** Little-endian, fields in order, nothing between them. A count is a `ubyte` when the limit is at most 255, else a `ushort`. The limit of a string counts UTF-8 bytes. A `bool` is 0 or 1 and an enum one of its
+members; anything else is an error, and so is an unknown bit in a set of flags. Floats are not checked here but in `server`.
+The largest size of each message is computed from its fields, not written down.
+
+**Units of measure.** A unit is a `ushort`; 0 is nobody. An angle is a `ushort`: 65,536 parts of a full turn. Pitch is a `byte`: 127 is straight up. A mover's position is three `ushort`, in 1/32 yard from `EnterArea.origin`, which
+covers 2,048 yards. Functions that convert these both ways belong in `protocol`, since both sides must round alike. Times are in milliseconds and ticks in steps of the simulation.
+
+**Enums belong to `protocol`**, with their values written out, and are never reordered. `game` has its own; `client` and `server` translate.
+
+```d
+enum RefusedReason : ubyte { wrongProtocol = 1, badTicket = 2, oldTicket = 3, full = 4, banned = 5, closing = 6 }
+enum GoodbyeReason : ubyte { leaving = 1, closing = 2, replaced = 3, tooFast = 4, badMessage = 5, silent = 6 }
+enum MoveButton : ubyte { forward, back, left, right, rise, sink, jump }                    // flags in one byte, forward is bit 0
+enum MoverFlag : ubyte { inAir, inWater, alive, mayTurn, held }                             // flags in two bytes; neither inAir nor inWater: on the ground
+enum UnitKind : ubyte { player = 1, creature = 2, pet = 3 }
+enum PowerKind : ubyte { mana = 1, energy = 2, rage = 3 }
+enum RemoveReason : ubyte { outOfRange = 1, hidden = 2, gone = 3 }
+enum CastEnd : ubyte { launched = 1, stopped = 2, interrupted = 3 }
+enum CastResult : ubyte { done = 0, unknownSpell = 1, dead, stunned, casting, globalCooldown, cooldown, lockedOut, inCombat, needsStealth, noTarget,
+    badTarget, targetDead, cannotSee, outOfRange, notFacing, notInSight, moving, notEnoughPower, needsComboPoints }
+enum HitOutcome : ubyte { hit = 1, critical = 2, miss = 3, dodge = 4, parry = 5, immune = 6 }
+enum HitFlag : ubyte { periodic, offHand, triggered }                                       // flags in one byte
+enum AuraChange : ubyte { applied = 1, expired = 2, replaced = 3, broken = 4, removed = 5, died = 6 }       // applied also means renewed
+enum MatchPhase : ubyte { waiting = 1, running = 2, over = 3 }
+```
+
+| Op | Message | To | Ch | State | A second | Fields |
+|---|---|---|---|---|---|---|
+| 1 | `Hello` | S | R | new | 1 | ulong protocol, uint build, ubyte[≤256] ticket |
+| 2 | `Refused` | C | R | new | | ubyte reason, ushort retrySeconds |
+| 3 | `Welcome` | C | R | new | | uint session, uint tick, ubyte tickRate, ubyte sendRate |
+| 4 | `Ping` | S | U | logged in, in area | 4 | uint sequence, uint clientTime |
+| 5 | `Pong` | C | U | logged in, in area | | uint sequence, uint clientTime, uint tick |
+| 6 | `Goodbye` | both | R | all | 1 | GoodbyeReason reason |
+| 7 | `MoveInput` | S | U | in area | 60 | uint newest, uint lastSnapshot, Input[≤12] inputs {MoveButton flags, ushort facing, byte pitch}, the oldest first |
+| 8 | `CastSpell` | S | R | in area | 20 | uint request, uint spell, ushort target, uint tick |
+| 9 | `StopCasting` | S | R | in area | 20 | uint request |
+| 10 | `SetAttack` | S | R | in area | 10 | ushort target |
+| 11 | `CancelAura` | S | R | in area | 10 | uint spell |
+| 12 | `SetTarget` | S | R | in area | 20 | ushort target |
+| 13 | `EnterArea` | C | R | logged in, in area | | uint tick, uint map, uint matchId, uint rules, ushort you, float[3] origin |
+| 14 | `SpawnUnit` | C | R | in area | | uint tick, ushort unit, UnitKind kind, uint definition, ushort owner, ubyte side, ubyte level, string[≤24] name, float[3] position, ushort facing, uint health, uint maxHealth, PowerKind powerKind, ushort power, ushort maxPower, AuraState[≤64] auras {ubyte slot, uint spell, ushort caster, ubyte stacks, uint remainingMs, uint durationMs} |
+| 15 | `RemoveUnit` | C | R | in area | | uint tick, ushort unit, RemoveReason why |
+| 16 | `Snapshot` | C | U | in area | | uint tick, uint lastInput, Self self {float[3] position, float[3] velocity, float forwardSpeed, float backwardSpeed, MoverFlag flags}, Mover[≤90] movers {ushort unit, ushort[3] position, ushort facing, MoverFlag flags} |
+| 17 | `Vitals` | C | R | in area | | uint tick, ushort unit, uint health, ushort power, ubyte comboPoints |
+| 18 | `CastStarted` | C | R | in area | | uint tick, ushort caster, uint spell, ushort target, ushort castMs |
+| 19 | `CastEnded` | C | R | in area | | uint tick, ushort caster, uint spell, ushort target, CastEnd how, ushort by |
+| 20 | `CastAnswer` | C | R | in area | | uint tick, uint request, uint spell, CastResult result, uint cooldownMs, ushort globalMs |
+| 21 | `CombatHit` | C | R | in area | | uint tick, ushort source, ushort target, uint spell, ubyte schools, HitOutcome outcome, HitFlag flags, uint amount, uint absorbed, uint overkill |
+| 22 | `AuraChanged` | C | R | in area | | uint tick, ushort unit, ubyte slot, AuraChange change, uint spell, ushort caster, ubyte stacks, uint remainingMs, uint durationMs |
+| 23 | `MatchState` | C | R | in area | | uint tick, MatchPhase phase, ushort secondsLeft, ubyte winner (255: nobody), ushort[≤10] deaths, by side |
+
+- **Snapshot:** without movers its body is 43 bytes, and each mover adds 12: 1,123 at 90. More than that goes in a second one with the same tick. `forwardSpeed` and `backwardSpeed` are factors, and `held` means a root or a stun:
+  the client needs all three to predict itself (audit 14).
+- **`SpawnUnit` has no speed:** others are shown from their positions.
+- **`Refused` is frozen** with its layout and the value 1. Its reason is a plain `ubyte`, so that an old client can read a reason it does not know; `RefusedReason` names the values.
+- **Request numbers:** only `CastSpell` has its own, and `CastAnswer` always repeats it. `StopCasting.request` names the `CastSpell` that it stops, so that a late one cannot stop the next cast; 0 stops whatever runs. Its answer is
+  `CastEnded`, or nothing when that cast is already over. The others set a state and need no answer.
+- **States** are those of the receiver. A client is *new* until `Welcome`, *logged in* until its first `EnterArea`, and *in area* from then on. Another `EnterArea` moves it and forgets every unit. A server ignores commands with a unit it
+  does not know, because they may have been sent before the move.
+- **Rates** are hard limits for what a client sends: more than twice the number within one second closes the connection, since TCP can deliver a second's worth at once. `protocol` only declares them; the gate enforces them.
+- `AuraBlocked` in `game` becomes a `CombatHit` with `immune`.
+
 ## 5. Accounts and login for ours
 
 ### 5.1 Passwords
