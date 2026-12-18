@@ -67,15 +67,25 @@ uint spell(string name)
     throw new Exception("there is no spell " ~ name);
 }
 
+AreaDef[] areaRows()
+{
+    return load!ServerTables.areas;
+}
+
+CollisionMap flatGround()
+{
+    MapTables flat;
+    flat.solids = [MapSolidDef(1, SolidKind.box, Vec3(0, 0, -1), Vec3(400, 400, 1))];
+    return buildCollision(flat);
+}
+
 /// On level ground. The first looks at the second, who looks back or away.
 Area duel(Tables tables, ClassId a, ClassId b, float yards, bool away = false, ulong seed = 1)
 {
     import std.math : PI;
 
-    MapTables flat;
-    flat.solids = [MapSolidDef(1, SolidKind.box, Vec3(0, 0, -1), Vec3(400, 400, 1))];
     const seats = [Seat("Erna", a, 80, 0, Body(Vec3(0, 0, 0), 0)), Seat("Bo", b, 80, 1, Body(Vec3(yards, 0, 0), away ? 0 : PI))];
-    return new Area(load!ServerTables.areas[0], new Rules(tables), buildCollision(flat), tables.matchModes[0].id, 7, 8, seats, seed);
+    return new Area(areaRows[0], new Rules(tables), flatGround, tables.matchModes[0].id, 7, 8, seats, seed);
 }
 
 /// Everything that a client knows of one unit.

@@ -1,0 +1,58 @@
+{
+    "name": "engine-server-program",
+    "description": "The server: every role in one process, for this machine only.",
+    "targetType": "executable",
+    "targetName": "server",
+    "sourcePaths": [
+        "source"
+    ],
+    "importPaths": [
+        "source"
+    ],
+    "mainSourceFile": "source/engine/apps/server/main.d",
+    "buildRequirements": [
+        "requireBoundsCheck"
+    ],
+    "dependencies": {
+        "engine-core": {
+            "path": "../../core"
+        },
+        "engine-game": {
+            "path": "../../game"
+        },
+        "engine-protocol": {
+            "path": "../../protocol"
+        },
+        "engine-net": {
+            "path": "../../net"
+        },
+        "engine-server": {
+            "path": "../../server"
+        }
+    },
+    "subConfigurations": {
+        "engine-net": "development"
+    },
+    "configurations": [
+        {
+            "name": "application"
+        },
+        {
+            "name": "unittest",
+            "sourcePaths": [
+                "source",
+                "test"
+            ],
+            "importPaths": [
+                "source",
+                "test"
+            ],
+            "excludedSourceFiles": [
+                "source/engine/apps/server/main.d"
+            ],
+            "dflags": [
+                "-main"
+            ]
+        }
+    ]
+}

@@ -1,0 +1,303 @@
+/// Where clients connect. Knows whether each is new, logged in or in an area, and nothing else of the game: what is not for the gate is passed on as
+/// bytes. Audit 8, section 4.7.
+module engine.server.gate;
+
+import engine.core.bytes : ByteWriter, WireException;
+import engine.core.time : ticksPerSecond;
+import engine.net : LinkState, NetChannel = Channel, Packet, ServerConnection;
+import engine.protocol;
+import engine.protocol.schema : Channel, Direction, Opcode, State;
+import std.algorithm : remove;
+
+/// What somebody's ticket says. Why counts only for those who are not admitted.
+struct Admission
+{
+    bool admitted;
+    ulong account;
+    RefusedReason why = RefusedReason.badTicket;
+}
+
+alias CheckTicket = Admission delegate(const(ubyte)[] ticket);
+
+struct GateRules
+{
+    uint most = 1000;               /// connections at once
+    double helloSeconds = 5;        /// to log in
+    double silentSeconds = 10;
+    double lingerSeconds = 1;       /// after the last message
+    ushort retrySeconds = 30;       /// when it is full
+    ubyte snapshotsPerSecond = 20;
+}
+
+/// For whoever runs the areas.
+struct FromGate
+{
+    enum Kind { arrived, left, message }
+
+    Kind kind;
+    uint session;
+    ulong account;                  /// of who arrived
+    ushort op;
+    immutable(ubyte)[] body_;
+}
+
+final class Gate
+{
+    private enum packetsAtOnce = 256;
+
+    private static struct Session
+    {
+        uint number;
+        ServerConnection link;
+        State state = State.newConnection;
+        ulong account;
+        double since = 0, heardAt = 0;
+        bool leaving;               /// the last message was sent
+        Packet[] waiting;
+        Recent[Opcode.max + 1] recent;
+    }
+
+    private const GateRules rules;
+    private CheckTicket check;
+    private Session*[] sessions;
+    private uint lastNumber;
+    private FromGate[] events;
+    private double now = 0;
+
+    this(const GateRules rules, CheckTicket check)
+    {
+        this.rules = rules;
+        this.check = check;
+    }
+
+    void connected(ServerConnection link)
+    {
+        auto session = new Session(++lastNumber, link);
+        session.since = session.heardAt = now;
+        sessions ~= session;
+        if (sessions.length > rules.most)
+            refuse(*session, RefusedReason.full, rules.retrySeconds);
+    }
+
+    /// Once in every step, with the time in seconds. TickOf gives the tick of a session's area.
+    FromGate[] poll(double now, scope uint delegate(uint session) tickOf)
+    {
+        this.now = now;
+        // a new login can end another session, so nobody is taken from the list while it is gone through
+        foreach (session; sessions)
+        {
+            read(*session);
+            auto packets = session.waiting;
+            session.waiting = null;
+            foreach (ref packet; packets)
+                if (!session.leaving)
+                    handle(*session, packet, tickOf);
+            if (!session.leaving && session.link.state != LinkState.closed)
+                watch(*session);
+        }
+        sessions = sessions.remove!(session => isOver(*session));
+        auto result = events;
+        events = null;
+        return result;
+    }
+
+    void send(uint number, ushort op, Channel channel, scope const(ubyte)[] body_)
+    {
+        auto session = find(number);
+        if (!session || session.leaving)
+            return;
+        if (op == Opcode.enterArea)
+            session.state = State.inArea;
+        session.link.send(cast(NetChannel) channel, op, body_);
+    }
+
+    /// Whoever runs the areas could not use what this client sent.
+    void dismiss(uint number, GoodbyeReason reason)
+    {
+        if (auto session = find(number))
+            bid(*session, reason);
+    }
+
+    /// Call it when everything of this step was given to send.
+    void flush()
+    {
+        // a connection writes while it is read. What arrives now is for the next step
+        foreach (session; sessions)
+            read(*session);
+    }
+
+    /// The server ends.
+    void close()
+    {
+        foreach (session; sessions)
+            bid(*session, GoodbyeReason.closing);
+    }
+
+    size_t count() const
+    {
+        return sessions.length;
+    }
+
+    private void read(ref Session session)
+    {
+        Packet packet;
+        while (session.waiting.length < packetsAtOnce && session.link.receive(packet))
+        {
+            session.heardAt = now;
+            if (!session.leaving)
+                session.waiting ~= packet;
+        }
+    }
+
+    private void handle(ref Session session, const ref Packet packet, scope uint delegate(uint) tickOf)
+    {
+        try
+        {
+            const info = checkIncoming(Direction.toServer, session.state, packet.op, packet.body_.length);
+            if (session.recent[packet.op].isTooMany(now, 2 * info.perSecond))
+            {
+                bid(session, GoodbyeReason.tooFast);
+                return;
+            }
+            switch (packet.op)
+            {
+            case Opcode.hello:
+                greet(session, packet.body_);
+                break;
+            case Opcode.ping:
+                const ping = decode!Ping(packet.body_);
+                put(session, Pong(ping.sequence, ping.clientTime, session.state == State.inArea ? tickOf(session.number) : 0));
+                break;
+            case Opcode.goodbye:
+                decode!Goodbye(packet.body_);
+                leave(session);
+                break;
+            default:
+                FromGate message = {kind: FromGate.Kind.message, session: session.number, op: packet.op, body_: packet.body_};
+                events ~= message;
+            }
+        }
+        catch (WireException)
+            bid(session, GoodbyeReason.badMessage);
+    }
+
+    private void greet(ref Session session, const(ubyte)[] body_)
+    {
+        if (helloProtocol(body_) != protocolHash)
+        {
+            refuse(session, RefusedReason.wrongProtocol);
+            return;
+        }
+        const admission = check(decode!Hello(body_).ticket);
+        if (!admission.admitted)
+        {
+            refuse(session, admission.why);
+            return;
+        }
+        foreach (other; sessions)
+            if (other.number != session.number && other.state != State.newConnection && other.account == admission.account && !other.leaving)
+                bid(*other, GoodbyeReason.replaced);
+        session.account = admission.account;
+        session.state = State.loggedIn;
+        session.link.accept();
+        put(session, Welcome(session.number, 0, ticksPerSecond, rules.snapshotsPerSecond));
+        FromGate arrived = {kind: FromGate.Kind.arrived, session: session.number, account: session.account};
+        events ~= arrived;
+    }
+
+    private void watch(ref Session session)
+    {
+        if (session.state == State.newConnection)
+        {
+            if (now - session.since > rules.helloSeconds)
+                bid(session, GoodbyeReason.silent);
+        }
+        else if (now - session.heardAt > rules.silentSeconds)
+            bid(session, GoodbyeReason.silent);
+    }
+
+    private bool isOver(ref Session session)
+    {
+        const late = session.leaving && now - session.since > rules.lingerSeconds;
+        if (session.link.state != LinkState.closed && !late)
+            return false;
+        leave(session);
+        session.link.close();
+        return true;
+    }
+
+    private void refuse(ref Session session, RefusedReason reason, ushort retrySeconds = 0)
+    {
+        put(session, Refused(reason, retrySeconds));
+        leave(session);
+    }
+
+    private void bid(ref Session session, GoodbyeReason reason)
+    {
+        if (session.leaving)
+            return;
+        put(session, Goodbye(reason));
+        leave(session);
+    }
+
+    private void leave(ref Session session)
+    {
+        if (session.leaving)
+            return;
+        session.leaving = true;
+        session.since = now;
+        if (session.state == State.newConnection)
+            return;
+        FromGate left = {kind: FromGate.Kind.left, session: session.number};
+        events ~= left;
+    }
+
+    private void put(T)(ref Session session, const T message)
+    {
+        ByteWriter writer;
+        encode(writer, message);
+        session.link.send(cast(NetChannel) messageInfoFor!T.channel, messageInfoFor!T.op, writer.bytes);
+    }
+
+    private Session* find(uint number)
+    {
+        foreach (session; sessions)
+            if (session.number == number)
+                return session;
+        return null;
+    }
+}
+
+static assert(NetChannel.reliable == cast(NetChannel) Channel.reliable && NetChannel.unreliable == cast(NetChannel) Channel.unreliable);
+
+/// When the latest messages of one kind came.
+private struct Recent
+{
+    private double[] times;
+    private size_t next;
+
+    /// Whether more than most came within the last second, with this one.
+    bool isTooMany(double now, uint most) pure nothrow @safe
+    {
+        if (times.length == 0)
+        {
+            times = new double[most];
+            times[] = -double.infinity;
+        }
+        const oldest = times[next];         // as many messages ago as are allowed
+        times[next] = now;
+        next = (next + 1) % times.length;
+        return now - oldest < 1;
+    }
+}
+
+@safe pure nothrow unittest // four at once are allowed and the fifth is not, but a second later they are again
+{
+    Recent recent;
+    foreach (_; 0 .. 4)
+        assert(!recent.isTooMany(10, 4));
+    assert(recent.isTooMany(10.9, 4));
+    Recent other;
+    foreach (i; 0 .. 100)
+        assert(!other.isTooMany(i * 0.25, 4));
+}

@@ -13,14 +13,14 @@ Last updated 19 December 2026. Change this file in the same commit as the work i
 | `client`: screens | Player and target with health, power, cast bar, auras and combo points; twelve buttons with cooldown, range and power; own auras; error lines; numbers over whoever is hit; nameplates, with the target's cast (V: enemies, Shift+V: friends). Places, sizes and pictures are WoW's, as rows in `data/ui`; names and icons of spells in `data/look`. Missing: mouse-over and clicks on nameplates, tooltips, clicks on frames and buttons, the bar's art, the flash when a cooldown ends, the fade of combo points, the second ring when an attack begins |
 | `client`: animation, camera, keys and mouse | Standing, walking, running, sideways, backwards, jumping, landing, turning on the spot, stun and death; camera and mouse by WoW's numbers; strikes and casts over running legs. `data/look/motions.txt` says which clip shows what. Strikes queue, parries, dodges and flinches come at the marker of the hit. Missing: fidgets in between are by weight only, blocking, two-handed weapons, sheathing, key bindings (the keys are WoW's and fixed) |
 | `client`: targeting | Tab, click, clear, and the nearest enemy for an ability without a target. Missing: friends, assist, focus |
-| `server` | The order of a player's inputs, and the **area**: it runs the rules for a fixed list of players and decides what each is told (audit 8 §4.6): stealth, answers to every press, the queue, interrupts with locked schools, auras in their places, health and power, snapshots, coming back. Whole fights are checked by a client that only reads the messages. It has no connections yet. Missing: **the gate** (login, rates, `Ping`, `Goodbye`), which waits for `net`; several areas; taking a leaver out of the match |
+| `server` | The order of a player's inputs, and the **area**: it runs the rules for a fixed list of players and decides what each is told (audit 8 §4.6): stealth, answers to every press, the queue, interrupts with locked schools, auras in their places, health and power, snapshots, coming back. Whole fights are checked by a client that only reads the messages. **The gate** (audit 8 §4.7): login with a ticket, refusals, states, rates, silence, a second login that takes over; and matches of whoever waits longest. `apps/server` runs all of it behind TLS, for this machine only, with tickets that prove nothing. Missing: `auth` and real tickets, `characters`, taking a leaver out of the match, other maps than the small arena |
 | `formats` | Reads WoW's archives, tables, pictures, models, buildings, ground, light, skeletons, clips and bodies with armour, cape, helm, shoulders and weapons, dressed by the client's rules. Missing: guild tabards, glowing eyes, the shine and glow on items, quivers, sheathed weapons, water, particles |
 | `platform` | Window, OpenGL, keyboard and mouse, files, letters from font files (FreeType), loudspeakers (ALSA), TCP sockets (epoll), private files, on Linux with X11. Missing: threads, all of Windows |
 | `gpu`, `scene`, `render` | Nagrand Arena and moving humans in season 8 armour (`data/look/outfits.txt`), with sun, sky and fog, the interface over it and the circle under the target. Missing: shadows |
 | `assets` | The plain structs. Missing: cooked files and loading in the background |
 | `apps/studio` | **A fight against a second human** under the real rules, without a server: the other one stands, or comes and uses what it may at random. What happens is also written in the terminal. Also walks a human through a map with the real rules of movement and real walls, or looks at it, straight from the client's files. `apps/cook` only reads and counts so far |
 | `ui`, `uimodel` | Widgets from rows, WoW's anchors, strata and layers, text with outline and shadow, bars, sweeps. Missing: mouse, focus, text input, templates, Lua. **The rows are for now:** with `uiscript` the layout becomes Lua tables (ARCHITECTURE 3.3) |
-| `protocol` | The 25 messages of the slice (audit 8 §4.5): serializer, hash and dispatch are generated from the structs. The server's area speaks them, the client does not yet. The rates are only declared; the gate must enforce them |
+| `protocol` | The 25 messages of the slice (audit 8 §4.5): serializer, hash and dispatch are generated from the structs. The server speaks them and the gate enforces the rates; the client does not speak them yet |
 | `audio` | Mixes 32 sounds by WoW's curve of distance, with limits for groups and copies; the player's own come first. The fight has clicks, casts, launches, impacts, swings, hits, parries, cries, steps and fizzles, as rows in `data/look` (audit 11 §10). Missing: missiles in flight, music, places, voices for errors, volume settings. **Nobody has judged it by ear yet** |
 | `net` | In-memory and TLS 1.3 connections, stream framing and acceptance limits, packet statistics and seeded line simulation. Linux loopback tested with OpenSSL 3.0.13. Development builds support certificate creation and pins. |
 
@@ -32,13 +32,14 @@ target, then ends. `studio script` plays the same from a list of keys and saves 
 ## Next
 
 1. **Play the fight, and stop here until it is fun.** The action bar and frames are there. Nobody has played it by hand for long yet.
-2. **The gate**, when `net` is merged: `Hello`, states, rates, and the area behind it. Then the client's side: a picture of the world made from messages, with the fight of
+2. **The client's side of the connection:** a picture of the world made from messages, with the fight of
    `apps/studio` drawn from it, so that the cast bar can start on the press and be taken back. The client must round its facing as the message does before it predicts.
 
 **The bot fights say nothing about balance.** With season 8 gear, poisons and talents the mage wins 17 of 800 against the rogue; before, it won about 95%. The
 mage's bot stands still: it never kites, has no Blink, Deep Freeze or Water Elemental, and nobody has the PvP trinket. Judge balance with people.
 
-The full order is in [GAMEPLAY-AUDIT.md](GAMEPLAY-AUDIT.md), section 4.
+**The steps after that, when each is finished, and how to hand the work to somebody else: [ROADMAP.md](ROADMAP.md).** The order of the whole game is in
+[GAMEPLAY-AUDIT.md](GAMEPLAY-AUDIT.md), section 4.
 
 ## Research
 

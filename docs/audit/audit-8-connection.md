@@ -288,6 +288,25 @@ Read on 19 December 2026 in TrinityCore 3.3.5 and CMaNGOS, and checked against t
 
 In one step the order is: who appeared, what happened, auras, health and power, who went out of sight. So the last act of somebody who vanishes is seen, and the first act of somebody who leaves stealth has an owner.
 
+### 4.7 The gate
+
+Decided 19 December 2026 after reading TrinityCore's WorldSocket, WorldSession and World. Every number is ours unless it says otherwise.
+
+| Subject | TrinityCore | Ours |
+|---|---|---|
+| No login | Waits for the general timeout | Closed 5 s after it connected |
+| Silence | Closed after 60 s in the world, 15 minutes before it (World.cpp:760-761) | `Goodbye` `silent` after 10 s (§5.3). The client pings each second |
+| The same account again | The old connection is cut without a word (World.cpp:334-365) | The new one takes over, and the old one is told `replaced` |
+| Too many messages | Counted by whole seconds of the clock, limits by opcode in code (WorldSession.cpp:1205) | Twice the declared rate within any second: `Goodbye` `tooFast`. Counted before the body is decoded |
+| Unreadable message, or not allowed in this state | Logged, mostly ignored | `Goodbye` `badMessage` |
+| Full | A queue | `Refused` `full`, and try again after 30 s |
+
+- **The gate decodes only its own messages:** `Hello`, `Ping` and `Goodbye`. Everything else goes on as bytes with the number of the session. It learns that a player is in an area from the `EnterArea` that it passes on.
+- **After `Refused` and `Goodbye`** it goes on reading for up to 1 s, without using what it reads, until the other side has closed. If it closed at once while something of the client was still on its way, TCP would throw the last message away.
+- **`Pong.tick`** is the tick of the player's area, or 0 outside one, since that is what snapshots count in.
+- **Tickets** are checked by whoever runs the gate. Until `auth` exists, `apps/server` takes a development ticket, `NAME/CLASS` as plain text, and therefore listens only on this machine.
+- **Matches** until there is matchmaking: whoever waits longest plays first, and 10 s after the end everybody waits again. Whoever comes back to a running match gets their unit back.
+
 ## 5. Accounts and login for ours
 
 ### 5.1 Passwords
