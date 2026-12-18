@@ -32,9 +32,9 @@ Only the user changes these. The whole list is under "Open decisions" in STATUS.
 
 | What | Where |
 |---|---|
-| The main line | Branch `main` in `~/engine`. **Nothing has been pushed; there is no remote and so no backup outside this computer** |
-| Login, the server program and connections | Branch `gate` in `~/engine-gate`, until it is merged into `main`. It contains all of `net` |
-| Codex's working folder | Branch `net`; `git worktree list` shows where. Its next work starts from a new branch |
+| The main line | Branch `main` in `~/engine`, and <https://github.com/hamros1/engine>. Push only when the user says so |
+| Login, the server program and connections | In `main` since 19 December 2026. `~/engine-gate` is left over |
+| Codex's working folder | Branch `net`; `git worktree list` shows where. All of it is in `main`. New work starts from a new branch |
 | `protocol` | Already in `main`; the branch and `~/engine-protocol` are left over |
 | The client's source to read | `~/wow-dev/WoW/Source` and `~/wow-dev/Engine/Source`. It says itself that about 90% is ported, so check doubtful places against the data |
 | The emulators and the scripts that read WoW's files | `~/engine-research`, outside the repository. To read, never to copy from |
