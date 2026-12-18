@@ -62,7 +62,7 @@ One repository, one dub package per module, one directory each.
 | `scene` | The plain data handed to the renderer each frame: cameras, instances, lights, 2D draw lists, font metrics | Any behaviour |
 | `gpu` | The only OpenGL calls: buffers, textures, shaders, pipelines, passes | What a mesh or a character is |
 | `assets` | **Asset pipeline, run time:** virtual files, our cooked formats, async loading, caching, data tables | GL objects, third-party formats |
-| `formats` | **Asset pipeline, offline:** importers for glTF, PNG, WAV and, if wanted, MPQ/BLP/M2/DBC | Anything shipped in the game |
+| `formats` | **Asset pipeline, offline:** importers for WoW's MPQ, DBC, BLP, M2, WMO and ADT as long as its files stand in for ours; glTF, PNG and WAV for our own | Anything shipped in the game |
 | `render` | **Renderer:** culling, sorting, materials, shadows, terrain, particles, 2D pass, GPU asset cache | Game state, UI layout |
 | `audio` | Mixer, voices, 3D panning, streaming | Choosing which sound an event makes |
 | `net` | **Network, transport:** connections, framing, channels, encryption, statistics | Message meaning |
@@ -156,7 +156,7 @@ Imports always point to a lower layer, so there are no cycles.
 | Draw the UI | `ui` returns a `scene.DrawList`; the app passes it to `render` |
 | Click a button that casts | The Lua handler requests an action; `uiscript` queues its id; `client` turns it into a `game` intent and a `protocol` message |
 | A packet changes the world | `net` gives bytes; `protocol` decodes; `client` applies the result to `game` |
-| A hit makes a sound and a flash | `game` appends a `GameEvent`; `client` maps it to an audio cue and a `scene` effect |
+| A hit makes a sound and a flinch | `game` appends a `GameEvent`; `client` maps it to an audio cue and an animation |
 | Rules need spell data | `game` declares the record type; `client` or `server` loads the table and passes it in |
 | Rules need the collision map | `game` declares its type and decoder, using only `core`; `assets` loads it; `client` and `server` pass it in |
 | An encounter needs its script | `apps` passes the list from `content` to `server`; `game` calls it through `game.scripting` |
@@ -172,7 +172,7 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | Part | Owns |
 |---|---|
 | `client.state` | Login, characters, loading, world |
-| `client.predict` | The input ring, replay and smoothing; the predicted cast bar and global cooldown |
+| `client.predict` | The input ring, replay and smoothing; the predicted cast bar, global cooldown and swing of own instant attacks |
 | `client.view` | Interpolated positions of other units, animation choice |
 | `client.targeting` | Selection, tab order, focus, assist. A pure function of positions, facing and units |
 | `client.camera` | Third-person camera, with collision |
@@ -317,8 +317,10 @@ rejects a row that fills in the wrong one. Text for players lives in one `texts`
 
 Every change to a record changes its layout hash, stored in the cooked table, so old data is refused.
 
-**Importers** turn foreign bytes into our `Asset` structs and stop there. WoW formats are useful test input from
-a client you own. The game itself must never depend on them or ship Blizzard data.
+**Importers** turn foreign bytes into our `Asset` structs and stop there. Until we have our own art, WoW's files stand in: `cook` reads them from the
+developer's own 3.3.5a client, at a path in a local setting, and writes loose cooked files to a folder **outside the repository**. They are never
+committed, packed or distributed, and the game must run when every one of them has been replaced. The formats are in
+[audit 9](docs/audit/audit-9-rendering.md).
 
 ### 3.2 Packets
 
@@ -326,9 +328,9 @@ a client you own. The game itself must never depend on them or ship Blizzard dat
 fields in declaration order. Nobody writes `put` and `get` calls for a message.
 
 ```d
-enum Opcode : ushort { hello = 1, castSpell, spawnUnit }
+enum Opcode : ushort { hello = 1, refused = 2, castSpell, spawnUnit }
 
-@ToServer(Opcode.hello)       struct Hello       { ulong protocol; @MaxLength(32) string name; }
+@ToServer(Opcode.hello)       struct Hello       { ulong protocol; uint build; @MaxLength(256) ubyte[] ticket; }
 @ToServer(Opcode.castSpell)   struct CastSpell   { uint request; uint spell; uint target; }
 @ToClient(Opcode.spawnUnit)   struct SpawnUnit
 {
@@ -339,7 +341,7 @@ enum Opcode : ushort { hello = 1, castSpell, spawnUnit }
     @MaxLength(16) uint[] auras;
 }
 
-alias Messages = AliasSeq!(Hello, CastSpell, SpawnUnit);
+alias Messages = AliasSeq!(Hello, Refused, CastSpell, SpawnUnit);
 
 void encode(T)(ref ByteWriter writer, const ref T message);
 T decode(T)(const(ubyte)[] body_);          // the whole body or an exception
@@ -354,8 +356,17 @@ T decode(T)(const(ubyte)[] body_);          // the whole body or an exception
 | Floats from a client are finite and in range; ids exist; the action is allowed | `server`, before `game` sees them |
 | Both ends agree on the format | `protocolHash`, below |
 
-`protocolHash` is computed at compile time from every message's name, opcode, field names, types and limits.
-`Hello` carries it first, and a mismatch disconnects with "update your client". No version number to forget.
+`protocolHash` is computed at compile time from every message's name, opcode, field names, types and limits, one hash for each kind of
+connection. No version number to forget. **Frozen forever:** opcode 1 is `Hello` and its first 8 bytes are the hash, opcode 2 is `Refused`. The
+server reads the hash before it decodes the rest, so even a client with another `Hello` is told "update your client".
+
+Further rules, from [audit 8](docs/audit/audit-8-connection.md), which lists the 23 messages of the slice:
+
+- The message declares its channel, the session state it is allowed in, its highest rate and its largest size. The call site chooses nothing.
+- Every event carries the server tick. The two channels are not ordered against each other.
+- A command that must not be lost has a request number. The answer repeats it, and a repeated number is answered again, not performed again.
+- Nested structs and arrays are allowed, unions are not.
+- Unit ids on the wire are given out by the area and say nothing about the account, the character or the node.
 
 **Transport** moves opaque frames and never looks inside:
 
@@ -366,16 +377,20 @@ struct Packet { ushort op; immutable(ubyte)[] body_; }
 
 interface Connection
 {
-    void send(Channel channel, ushort op, scope const(ubyte)[] body_);
+    void send(Channel channel, ushort op, scope const(ubyte)[] body_);      // the channel comes from the message's attribute
     bool receive(out Packet packet);        // false when the queue is empty
     LinkState state() const;                // polled; there are no callbacks upwards
     void close();
 }
 ```
 
-A frame is `ushort length, ushort op, body`, inside the encrypted stream. Start with TCP for both channels.
-UDP for `unreliable` needs no change to this interface and **must come before movement is judged over a real network**: with TCP one lost
-packet delays every position after it. An in-memory pair implements it for tests
+On a stream a frame is `ushort length, ushort op, body`; length counts op and body, and is at most 512 until the server has accepted the client. A
+datagram is `ushort op, body`, at most 1,150 bytes.
+
+**Encryption.** TLS 1.3 over TCP with OpenSSL 3.5 for `auth`, always, and at first for the gate with both channels in one connection. QUIC with
+MsQuic for the gate **before movement is judged over a real network**, since with TCP one lost packet delays every position after it. A two-day trial of
+MsQuic from D on Linux and Windows comes first; DTLS is the fallback. No cryptography of our own, and no plain text mode, also not in
+development. An in-memory pair implements it for tests
 and for solo play, so solo and multiplayer run the same path.
 
 **Dispatch** is one generated `switch` per side, in `client` and in `server`:
@@ -388,6 +403,20 @@ Two handlers for one message, or a message for the side with none, must be compi
 wrong session state is refused before decoding.
 
 ### 3.3 UI scripts
+
+**The toolkit is WoW's model, cleaned** ([audit 10](docs/audit/audit-10-interface.md), sections 18 and 20). What it has to have:
+
+| Part | Rule |
+|---|---|
+| Draw order | WoW's nine strata, levels and five layers; inside a layer the order of creation. Batching never reorders |
+| Layout | WoW's nine anchor points, to the parent or a sibling, several at once. Solved once a frame at a fixed place. A loop is an error that names both widgets |
+| Size | A virtual screen 768 high, times the player's scale. Borders and text snap to pixels |
+| Input | One focus object. The game's bindings listen last. Lost focus releases every held key. **Spells cast on the press**; release is a setting |
+| Text | Named styles, text ids from the first day, colours by meaning (`hostile`, `mana`) so that a player can change them. A free font |
+| Glyphs | `platform` rasterises them, `scene` owns the metrics, `render` the atlas |
+| Templates | A Lua function or table with named parts. No global names |
+
+Cooldown sweeps and nameplates know the game, so they belong in `client`, built on `ui`.
 
 Screens are written in Lua; widgets, layout and drawing stay in D. Lua tables also describe the layout, so there
 is one language and no XML parser. `client` loads the script text through `assets` and hands it to `uiscript`.
@@ -532,20 +561,22 @@ Each step runs on both systems before the next begins.
    and movement over a collision map built in the tests, with the client's prediction tested under delay and loss.
    `game` imports only `core`, so the tests pass in tables held in memory.
 3. `gpu`, `scene`, `render`: a smooth, lit mesh from memory, with one sun and soft shadows.
-4. `assets`, `formats`, `cook`: the grey human and the first surroundings from glTF through a pack, loaded without blocking.
+4. `assets`, `formats`, `cook`: WoW's human male and Nagrand Arena, imported, cooked and loaded without blocking.
 5. Skeletal animation: skeletons and clips in `formats` and `assets`, poses and blending in `client`, skinning in `render`.
-   The body idles, walks, runs and turns without sliding feet.
-6. `client`: grey humans moving over smooth ground at a fixed step, fighting with the rules from step 2.
+   The body idles, walks, runs and turns without sliding feet, and strikes with the upper body while the legs run.
+6. `client`: humans moving through Nagrand Arena at a fixed step, fighting with the rules from step 2.
 7. `protocol`, `net`, `server`: solo play through the in-memory connection, then over a socket.
-8. `ui`, `audio`: targeting, action bar, health and cast bars, nameplates and damage numbers built in D, and plain sounds from `GameEvent`s.
+8. `ui`, `audio`: targeting, action bar, health and cast bars, nameplates and damage numbers. Widgets in D, screens described as data from the start,
+   so that step 9 adds handlers and remakes nothing. Sounds from `GameEvent`s.
    **Stop here until the fight is fun.**
-9. `script`, `uimodel`, `uiscript`: the same screens laid out and styled in Lua, with live reload. The moving parts stay D widgets. Then every new screen is a script.
+9. `script`, `uimodel`, `uiscript`: handlers in Lua for the same screens, with live reload. The moving parts stay D widgets. Then every new screen is a script.
 10. Final characters, places and effects, only once the checks at the end of [LOOK.md](LOOK.md) hold.
 
 ## 6. Decisions
 
 | Question | Decision | Reason |
 |---|---|---|
+| Run WoW's interface files? | No. We copy its widget model and names ([audit 10](docs/audit/audit-10-interface.md)) | They need 1,739 engine functions and Lua 5.1, break rules here and cannot be shipped |
 | Does the shipped game read MPQ? | No; only `cook` may | Our own pack is simpler, and no foreign format constrains the engine |
 | Is the UI scripted? | Yes, in Lua 5.4, with layout as Lua tables | Screens change without a rebuild, and Lua is small, portable C |
 | Which GL version? | 4.5 core | Direct state access suits rule R4; also debug output, compute and persistent buffers. Costs GPUs from before about 2012 |

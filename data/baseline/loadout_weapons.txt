@@ -1,25 +1,25 @@
-# OUR OWN NUMBERS for damage, like loadout_stats. The normalized speeds are WoW's.
+# WoW 3.3.5a, season 8. The number in each comment is the WoW item. See docs/audit/audit-12-gear.md.
 
-[rogue_sword]
+[rogue_sword]   # 51522
 class = rogue
 hand = main
 speedMs = 2600
 normalizedSpeedMs = 2400
-damageMin = 400
-damageMax = 620
+damageMin = 521
+damageMax = 782
 
-[rogue_dagger]
+[rogue_dagger]  # 51442
 class = rogue
 hand = off
 speedMs = 1400
 normalizedSpeedMs = 1700
-damageMin = 200
-damageMax = 320
+damageMin = 245
+damageMax = 456
 
-[mage_dagger]
+[mage_dagger]   # 51398
 class = mage
 hand = main
-speedMs = 1800
+speedMs = 1600
 normalizedSpeedMs = 1700
-damageMin = 150
-damageMax = 280
+damageMin = 133
+damageMax = 374

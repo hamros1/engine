@@ -5,6 +5,7 @@ import engine.core.time : fromMs, ticksPerSecond;
 import engine.game.defs;
 import engine.game.events : PowerGained;
 import engine.game.modifiers : modified;
+import engine.game.rules : Rules;
 import engine.game.unit;
 import engine.game.world : World;
 import std.algorithm : max, min;
@@ -40,7 +41,21 @@ void regenerate(World world, ref Unit unit) @safe
     double perSecond = def.perSecond;
     if (unit.powers[power].spentAt + fromMs(def.pauseAfterSpendMs) <= world.now)
         perSecond += def.spiritFactor * unit.stat(Stat.spirit) * sqrt(unit.stat(Stat.intellect));
+    perSecond *= regenFactor(world.rules, unit, power);
     addParts(world, unit, power, cast(long)(perSecond * powerUnit / ticksPerSecond));
+}
+
+private double regenFactor(const Rules rules, const ref Unit unit, Power power) @safe
+{
+    double factor = 1;
+    foreach (ref aura; unit.auras)
+        foreach (ref effect; aura.effects)
+        {
+            const def = rules.effect(effect.def);
+            if (def.aura == AuraKind.modPowerRegenPercent && def.power == power)
+                factor *= 1 + effect.amount / 100;
+        }
+    return factor;
 }
 
 private void addParts(World world, ref Unit unit, Power power, long parts) @safe

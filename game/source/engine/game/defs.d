@@ -137,6 +137,7 @@ enum SpellFlag : ubyte
     refundOnMiss,
     stopsAttack,        /// ends the caster's own auto attack
     clearsImmune,       /// removes harmful auras of the schools it makes immune to
+    freezes,            /// a unit that has its aura counts as frozen
 }
 
 enum CastBreak : ubyte { move, damageDelays }
@@ -161,6 +162,8 @@ enum AuraBreak : ubyte { casting, attack, damage }
 
     uint durationMs;            /// 0 on an aura: until removed
     uint durationMaxMs;         /// with 5 combo points
+    ubyte maxStacks = 1;        /// of its aura. More than 1: all casters add to the same aura
+    ubyte charges;              /// of its aura, which ends with the last one. 0: not counted
     float breakDamageShare = 0; /// the aura ends after this share of maximum health in damage
     Flags!SpellFlag flags;
     Flags!CastBreak castBreaks;
@@ -179,9 +182,19 @@ enum AuraKind : ubyte
 {
     none, periodicDamage, stun, root, speedUp, speedDown, stealth, absorb, schoolImmunity,
     modStat, modStatPercent, modDamageDonePercent, modifierFlat, modifierPercent,
+    modDamageTakenPercent, modCritTaken, modOffHandDamagePercent, modPowerRegenPercent,
+    treatsFrozen,       /// the next spells in affects find every target frozen. Each uses a charge
 }
 
-enum SpellProperty : ubyte { damage, periodicDamage, cost, castTime, cooldown, critChance, pushback }
+enum SpellProperty : ubyte
+{
+    damage, periodicDamage, cost, castTime, cooldown, critChance, pushback,
+    critBonus,          /// in percent of what a critical hit adds
+    spellPowerShare,
+}
+
+/// What a modifier may ask of the target.
+enum TargetState : ubyte { any, frozen }
 
 enum Shape : ubyte { caster, target, circle }
 
@@ -200,29 +213,35 @@ struct TargetRule
     TargetRule targets;
     float min = 0, max = 0;
     float perLevel = 0, perComboPoint = 0;
-    float spellPowerShare = 0;
+    float spellPowerShare = 0, attackPowerShare = 0;
     float attackPowerPerComboMin = 0, attackPowerPerComboMax = 0;
     bool spreadsAttackPower;    /// that share is for the whole duration, not for each period
     uint periodMs;
 
-    Schools schools;            /// absorb, schoolImmunity, modDamageDonePercent
+    Schools schools;            /// absorb, schoolImmunity, modDamageDonePercent, modDamageTakenPercent, modCritTaken
     Stat stat;                  /// modStat, modStatPercent
-    Power power;                /// energize
+    Power power;                /// energize, modPowerRegenPercent
     SpellProperty property;     /// modifierFlat, modifierPercent
-    @Ref!SpellTagDef @Optional @MaxLength(16) TagId[] affects;  /// modifiers: spells with any of these
+    TargetState against;        /// modifiers of damage and critChance: only when the target is this
+    @Ref!SpellTagDef @Optional @MaxLength(16) TagId[] affects;  /// modifiers, treatsFrozen: spells with any of these
     Flags!Mechanic mechanics;   /// removeMechanics
 }
 
-/// While its spell is on a unit, that unit's spells may trigger another.
+enum ProcOn : ubyte { spell, mainHand, offHand }
+
+/// While its spell is on a unit, what that unit does may trigger another. An ability of the main hand counts as spell and as mainHand.
 @Table("spell_procs") struct SpellProcDef
 {
     @Key @Numbered uint id;
     @Ref!SpellDef SpellId spell;        /// the aura
     @Ref!SpellDef SpellId trigger;
-    @Ref!SpellTagDef @MaxLength(16) TagId[] tags;   /// when a spell with any of these lands
+    Flags!ProcOn on;                    /// when one of these lands
+    @Ref!SpellTagDef @Optional @MaxLength(16) TagId[] tags;     /// spell: only one with any of these
+    bool fromTriggered;                 /// also when that spell was itself triggered
     bool harmfulOnly;
     float chance = 0;                   /// in percent
     float chancePerComboPoint = 0;
+    float perMinute = 0;                /// instead of a chance: the same number of times a minute with any weapon
 }
 
 @Table("class_spells") struct ClassSpellDef
@@ -254,11 +273,17 @@ struct TargetRule
     uint pvpCombatMs;
     uint pushbackMs, pushbackTimes;
     uint globalCooldownMinMs;
-    uint queueMs;                       /// how early a button may be pressed
     float projectileDistanceMin = 0;
     float refundShare = 0;
     ubyte comboPointsMax;
     float stealthDetection = 0, stealthYardsPerPoint = 0, stealthRangeMax = 0;
+}
+
+/// One row: where we differ from WoW on purpose. In data/tuning, so that data/baseline stays WoW.
+@Table("tuning") struct TuningDef
+{
+    @Key uint id;
+    uint queueMs;                       /// how early a button may be pressed. The newest press counts
 }
 
 /// One row. Yards and seconds.
@@ -296,6 +321,7 @@ struct Tables
     SpellProcDef[] procs;
     ClassSpellDef[] classSpells;
     CombatRulesDef[] combatRules;
+    TuningDef[] tuning;
     MovementDef[] movement;
     MatchModeDef[] matchModes;
 }

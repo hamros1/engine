@@ -1,4 +1,5 @@
-# Talents are here too: every unit of the class has them for now.
+# Talents are here too: every unit of the class has them for now. Both lists fit into 71 points: the mage is frost, the rogue combat.
+# Arcane power, improved fireball and critical mass belong to other builds, so nobody has them.
 
 [mage_fireball]
 class = mage
@@ -28,10 +29,6 @@ spell = counterspell
 class = mage
 spell = ice_barrier
 
-[mage_arcane_power]
-class = mage
-spell = arcane_power
-
 [mage_icy_veins]
 class = mage
 spell = icy_veins
@@ -40,17 +37,9 @@ spell = icy_veins
 class = mage
 spell = ice_block
 
-[mage_improved_fireball]
-class = mage
-spell = improved_fireball
-
 [mage_improved_frostbolt]
 class = mage
 spell = improved_frostbolt
-
-[mage_critical_mass]
-class = mage
-spell = critical_mass
 
 [mage_piercing_ice]
 class = mage
@@ -123,3 +112,55 @@ spell = relentless_strikes
 [rogue_ruthlessness]
 class = rogue
 spell = ruthlessness
+
+[mage_ice_shards]
+class = mage
+spell = ice_shards
+
+[mage_shatter]
+class = mage
+spell = shatter
+
+[mage_fingers_of_frost]
+class = mage
+spell = fingers_of_frost
+
+[mage_winters_chill]
+class = mage
+spell = winters_chill
+
+[mage_empowered_frostbolt]
+class = mage
+spell = empowered_frostbolt
+
+[mage_ice_lance_frozen]
+class = mage
+spell = ice_lance_frozen
+
+[rogue_dual_wield_specialization]
+class = rogue
+spell = dual_wield_specialization
+
+[rogue_vitality]
+class = rogue
+spell = vitality
+
+[rogue_combat_potency]
+class = rogue
+spell = combat_potency
+
+[rogue_lightning_reflexes]
+class = rogue
+spell = lightning_reflexes
+
+[rogue_savage_combat]
+class = rogue
+spell = savage_combat
+
+[rogue_wound_poison]
+class = rogue
+spell = wound_poison
+
+[rogue_crippling_poison]
+class = rogue
+spell = crippling_poison

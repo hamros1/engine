@@ -8,7 +8,7 @@ import engine.game.combat : enterCombat, leaveCombat;
 import engine.game.defs;
 import engine.game.events;
 import engine.game.hit : isImmune;
-import engine.game.modifiers : modified;
+import engine.game.modifiers : damageTakenFactor, modified;
 import engine.game.unit;
 import engine.game.world : World;
 import std.algorithm : max, min;
@@ -23,6 +23,7 @@ struct Hit
     bool periodic;
     bool ignoresArmour;
     double amount = 0;      /// with everything that the source adds
+    double critBonus = 1;   /// times what a critical hit normally adds
 }
 
 /// What the target's defences leave of it. Changes nothing.
@@ -30,7 +31,7 @@ int resolve(const World world, const ref Hit hit) @safe
 {
     const rules = world.rules.combat;
     const target = world.unit(hit.target);
-    double amount = hit.amount;
+    double amount = hit.amount * damageTakenFactor(world.rules, target, hit.schools);
     if (hit.schools == Schools(School.physical) && !hit.ignoresArmour)
     {
         const armour = target.stat(Stat.armour);
@@ -39,7 +40,8 @@ int resolve(const World world, const ref Hit hit) @safe
     const resilience = target.stat(Stat.resilience);
     if (hit.outcome == Outcome.critical)
     {
-        amount *= hit.defense == Defense.magic ? rules.spellCritFactor : rules.meleeCritFactor;
+        const factor = hit.defense == Defense.magic ? rules.spellCritFactor : rules.meleeCritFactor;
+        amount *= 1 + (factor - 1) * hit.critBonus;
         amount *= 1 - min(rules.resilienceCritDamageMax, resilience * rules.resilienceCritDamage) / 100;
     }
     amount *= 1 - min(100, resilience * rules.resilienceDamage) / 100;

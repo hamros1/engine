@@ -69,7 +69,7 @@ SpellId spell(string name) @safe
     return SpellId(ids[name]);
 }
 
-/// Everything hits, nothing is critical: what is left can be worked out by hand.
+/// Everything hits, nothing is critical, and what happens only sometimes never does: the rest can be worked out by hand.
 Tables withoutLuck() @safe
 {
     auto tables = baseline();
@@ -77,6 +77,25 @@ Tables withoutLuck() @safe
     foreach (ref row; tables.classStats)
         if (row.stat == Stat.meleeCrit || row.stat == Stat.spellCrit || row.stat == Stat.dodge || row.stat == Stat.parry)
             row.value = -1000;
+    tables.classStats ~= ClassStatDef(cast(uint) tables.classStats.length + 1, rogue, 80, Stat.spellCrit, -1000);
+    foreach (ref row; tables.procs)
+    {
+        row.perMinute = 0;
+        if (row.chance < 100)
+            row.chance = 0;
+    }
+    return tables;
+}
+
+/// The proc of this aura always happens.
+Tables always(Tables tables, string aura) @safe
+{
+    foreach (ref row; tables.procs)
+        if (row.spell == spell(aura))
+        {
+            row.perMinute = 0;
+            row.chance = 100;
+        }
     return tables;
 }
 

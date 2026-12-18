@@ -15,7 +15,7 @@ projectileSpeed = 24
 durationMs = 8000
 flags = facesTarget, silenceable
 castBreaks = move, damageDelays
-tags = mage_spells, fire_spells, fireball
+tags = mage_spells, mage_attacks, fire_spells, fireball
 
 [frostbolt]  # 42842
 id = 2
@@ -32,9 +32,9 @@ projectileSpeed = 28
 durationMs = 9000
 flags = facesTarget, silenceable
 castBreaks = move, damageDelays
-tags = mage_spells, frostbolt
+tags = mage_spells, mage_attacks, frost_attacks, chills, frostbolt
 
-[ice_lance]  # 42914, without its triple damage to frozen targets
+[ice_lance]  # 42914. Its triple damage to frozen targets is in ice_lance_frozen
 id = 3
 schools = frost
 defense = magic
@@ -45,7 +45,7 @@ costPercent = 6
 range = 30
 projectileSpeed = 38
 flags = facesTarget, silenceable
-tags = mage_spells
+tags = mage_spells, mage_attacks, frost_attacks, ice_lance
 
 [fire_blast]  # 42873
 id = 4
@@ -58,7 +58,7 @@ costPercent = 21
 cooldownMs = 8000
 range = 20
 flags = facesTarget, silenceable
-tags = mage_spells, fire_spells
+tags = mage_spells, mage_attacks, fire_spells
 
 [frost_nova]  # 42917. breakDamageShare is the emulators' estimate
 id = 5
@@ -73,8 +73,8 @@ costPercent = 7
 cooldownMs = 25000
 durationMs = 8000
 breakDamageShare = 0.1
-flags = silenceable
-tags = mage_spells
+flags = silenceable, freezes
+tags = mage_spells, mage_attacks, frost_attacks
 
 [counterspell]  # 2139
 id = 6
@@ -310,3 +310,104 @@ power = energy
 id = 33
 schools = physical
 power = energy
+
+[ice_shards]  # talent 15047
+id = 34
+schools = frost
+flags = passive
+
+[shatter]  # talent 12983
+id = 35
+schools = frost
+flags = passive
+
+[fingers_of_frost]  # talent 44545. See spell_procs
+id = 36
+schools = frost
+flags = passive
+
+[fingers_of_frost_effect]  # 44544
+id = 37
+schools = frost
+durationMs = 15000
+charges = 2
+
+[winters_chill]  # talent 28593. See spell_procs
+id = 38
+schools = frost
+flags = passive
+
+[winters_chill_effect]  # 12579
+id = 39
+schools = frost
+durationMs = 15000
+maxStacks = 5
+
+[empowered_frostbolt]  # talent 31683
+id = 40
+schools = frost
+flags = passive
+
+[ice_lance_frozen]  # in WoW this is part of ice lance, and not a spell of its own
+id = 41
+schools = frost
+flags = passive
+
+[dual_wield_specialization]  # talent 13852
+id = 42
+schools = physical
+flags = passive
+
+[vitality]  # talent 61329
+id = 43
+schools = physical
+flags = passive
+
+[combat_potency]  # talent 35553. See spell_procs
+id = 44
+schools = physical
+flags = passive
+
+[combat_potency_effect]  # 35548
+id = 45
+schools = physical
+power = energy
+
+[lightning_reflexes]  # talent 13789
+id = 46
+schools = physical
+flags = passive
+
+[savage_combat]  # talent 58413. See spell_procs
+id = 47
+schools = physical
+flags = passive
+
+[savage_combat_effect]  # 58683. In WoW it lasts as long as the poison. 15 s is the longest of our poisons
+id = 48
+schools = physical
+durationMs = 15000
+
+[wound_poison]  # 57978, on the main hand. Stands in for the weapon's enchantment 3773. See spell_procs
+id = 49
+schools = nature
+flags = passive
+
+[wound_poison_effect]  # 57975, without the half of healing that it takes, until there is healing
+id = 50
+schools = nature
+defense = magic
+tags = poisons
+
+[crippling_poison]  # 3408, on the off hand. Stands in for the weapon's enchantment 22. See spell_procs
+id = 51
+schools = nature
+flags = passive
+
+[crippling_poison_effect]  # 3409
+id = 52
+schools = nature
+defense = magic
+mechanic = snare
+durationMs = 12000
+tags = poisons

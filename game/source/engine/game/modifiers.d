@@ -8,7 +8,7 @@ import std.algorithm : canFind;
 
 /// The value after every modifier that names one of the spell's tags: first the flat ones, then the sum of the percentages.
 double modified(const Rules rules, const ref Unit unit, const ref SpellDef spell, SpellProperty property,
-    double value) @safe
+    double value, TargetState target = TargetState.any) @safe
 {
     double flat = 0, percent = 0;
     foreach (ref aura; unit.auras)
@@ -16,6 +16,8 @@ double modified(const Rules rules, const ref Unit unit, const ref SpellDef spell
         {
             const def = rules.effect(effect.def);
             if (def.property != property || !shareTag(def.affects, spell.tags))
+                continue;
+            if (def.against != TargetState.any && def.against != target)
                 continue;
             if (def.aura == AuraKind.modifierFlat)
                 flat += effect.amount;
@@ -28,12 +30,33 @@ double modified(const Rules rules, const ref Unit unit, const ref SpellDef spell
 /// The factor on damage of these schools, whatever causes it.
 double damageDoneFactor(const Rules rules, const ref Unit unit, Schools schools) @safe
 {
+    return schoolFactor(rules, unit, AuraKind.modDamageDonePercent, schools);
+}
+
+double damageTakenFactor(const Rules rules, const ref Unit unit, Schools schools) @safe
+{
+    return schoolFactor(rules, unit, AuraKind.modDamageTakenPercent, schools);
+}
+
+/// Percentages of one kind, each on top of the other.
+double percentFactor(const Rules rules, const ref Unit unit, AuraKind kind) @safe
+{
+    double factor = 1;
+    foreach (ref aura; unit.auras)
+        foreach (ref effect; aura.effects)
+            if (rules.effect(effect.def).aura == kind)
+                factor *= 1 + effect.amount / 100;
+    return factor;
+}
+
+private double schoolFactor(const Rules rules, const ref Unit unit, AuraKind kind, Schools schools) @safe
+{
     double factor = 1;
     foreach (ref aura; unit.auras)
         foreach (ref effect; aura.effects)
         {
             const def = rules.effect(effect.def);
-            if (def.aura == AuraKind.modDamageDonePercent && def.schools.hasAny(schools))
+            if (def.aura == kind && def.schools.hasAny(schools))
                 factor *= 1 + effect.amount / 100;
         }
     return factor;

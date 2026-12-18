@@ -15,13 +15,13 @@ import engine.game.step;
 import engine.game.test.support;
 import engine.game.unit;
 import engine.game.world : World;
-import std.algorithm : all;
+import std.algorithm : all, canFind;
 import std.math : atan2, PI;
 
 private immutable string[][3] habits = [
     null,
-    ["ice_block", "ice_barrier", "counterspell", "arcane_power", "icy_veins", "frost_nova", "fire_blast", "fireball",
-        "frostbolt", "ice_lance"],
+    ["ice_block", "ice_barrier", "counterspell", "icy_veins", "frost_nova", "ice_lance", "frostbolt", "fire_blast",
+        "fireball"],
     ["cheap_shot", "vanish", "evasion", "kick", "kidney_shot", "slice_and_dice", "rupture", "eviscerate", "sinister_strike",
         "sprint", "stealth"],
 ];
@@ -61,7 +61,7 @@ private Command[] think(const World world, const ref Unit unit, const SpellId[][
             continue;
         if ((name == "kick" || name == "counterspell") && !enemy.isCasting)
             continue;
-        if (name == "slice_and_dice" && hasAura(world, unit, AuraKind.modStatPercent))
+        if (name == "slice_and_dice" && unit.auras.canFind!((ref aura) => aura.spell == id))
             continue;
         if (name == "rupture" && hasAura(world, enemy, AuraKind.periodicDamage))
             continue;
@@ -70,6 +70,8 @@ private Command[] think(const World world, const ref Unit unit, const SpellId[][
         if (finisher && (unit.comboPoints < 3 || random.below(2)))      // not always the same one
             continue;
         if (stealthed && name != "cheap_shot" && name != "sprint")
+            continue;
+        if (name == "ice_lance" && !hasAura(world, enemy, AuraKind.root) && !hasAura(world, unit, AuraKind.treatsFrozen))
             continue;
         if (name == "frost_nova" && distance(unit, enemy) > 9)
             continue;

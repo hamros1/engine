@@ -17,6 +17,7 @@ struct Impact
     Outcome outcome;
     ubyte comboPoints;
     double[] amounts;       /// one for each effect of the spell
+    double critBonus = 1;   /// times what a critical hit normally adds
 }
 
 struct Projectile

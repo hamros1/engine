@@ -49,6 +49,8 @@ struct Aura
     UnitId caster;
     Tick ends = forever;
     double breakDamage = 0; /// how much more damage it survives; 0: any amount
+    ubyte stacks = 1;
+    ubyte charges;          /// 0: not counted
     AuraEffect[] effects;
 }
 

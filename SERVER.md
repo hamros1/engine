@@ -68,7 +68,7 @@ We write both ends, so we can drop the first constraint and design the next two 
 ## 2. Design
 
 ```
- client ──► auth           once: password in, signed ticket out
+ client ──► auth           password or session in, ticket out
  client ──► gate ──► area node          movement, combat, spells
               │         │ changes
               │         ▼
@@ -79,8 +79,8 @@ We write both ends, so we can drop the first constraint and design the next two 
 
 | Role | Owns | Count | Like |
 |---|---|---|---|
-| **auth** | Accounts, tickets | One per region, with a spare | WildStar's auth daemon |
-| **gate** | Client connections, encryption, rate limits. No game state | Add as needed | dmangos's gateway |
+| **auth** | Accounts, sessions, tickets | One per region, with a spare | WildStar's auth daemon |
+| **gate** | Client connections, encryption, rate limits. Knows whether a client is new, logged in or in an area, and nothing else of the game | Add as needed | dmangos's gateway |
 | **area node** | Live simulation of its areas | Add as needed | WildStar's world daemon |
 | **characters** | Everything players own: characters, items, money, mail, guild banks, dungeon progress, ratings. The only writer of it | One per realm, with a spare | WildStar's user daemon |
 | **services** | One subject each, such as chat or a match queue | One owner each | JAM and dmangos services |
@@ -242,7 +242,7 @@ it has a name. AI, combat, loot and inventory rules belong to the area.
 | Lost | What happens |
 |---|---|
 | Area node | Its areas restart elsewhere; players reload from `characters`. A match in progress is void: no rating change, no penalty, back to the front of the queue. A dungeon continues from its last finished boss |
-| Gate | Clients reconnect through another with their ticket; the character waits in the world for 30 seconds |
+| Gate | Clients get a new ticket from auth with their session and reconnect through another gate. The character waits in the world for 60 seconds, in an arena until the match ends |
 | Service | Placed on another node, state from its last save; calls wait meanwhile |
 | `characters` or the database | Play continues briefly on queued changes; everything that moves items or currency, and area changes, pause; then logins stop |
 | Coordinator | Nothing visible: nodes keep their table. No new placement until the standby takes over |
@@ -250,7 +250,11 @@ it has a name. AI, combat, loot and inventory rules belong to the area.
 ## 3. Security
 
 - The client sends intents, never results. `game` on the server decides.
-- The password goes only to auth, over TLS. Everything else accepts a signed, short-lived ticket.
+- The password goes only to auth, over TLS. Logging in gives a **session** and a **ticket** ([audit 8](docs/audit/audit-8-connection.md), section 5).
+  The session is a random value that auth stores as a hash and can revoke; it only buys tickets. A ticket is signed, names one gate, lasts 60 seconds and
+  works once.
+- Passwords are stored with Argon2id. Keys and secrets are files that one system user can read, never in the repository or a log.
+- Connections are encrypted in development too; `--insecure-lan` allows an address, not plain text.
 - Only auth and gate have public addresses. Internal links authenticate each other.
 - The gate limits rate and size per message type before anything is decoded.
 - Movement is simulated from inputs, as section 2 describes, so there is no position to check. Hidden enemies are not sent to the client at all, and

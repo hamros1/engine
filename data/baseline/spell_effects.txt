@@ -346,3 +346,153 @@ kind = addComboPoints
 targets.shape = target
 min = 1
 max = 1
+
+[ice_shards_1]
+spell = ice_shards
+kind = applyAura
+aura = modifierPercent
+min = 100
+max = 100
+property = critBonus
+affects = frost_attacks
+
+[shatter_1]
+spell = shatter
+kind = applyAura
+aura = modifierFlat
+min = 50
+max = 50
+property = critChance
+against = frozen
+affects = mage_attacks
+
+[fingers_of_frost_effect_1]
+spell = fingers_of_frost_effect
+kind = applyAura
+aura = treatsFrozen
+affects = mage_attacks
+
+[winters_chill_1]
+spell = winters_chill
+kind = applyAura
+aura = modifierFlat
+min = 3
+max = 3
+property = critChance
+affects = frostbolt
+
+[winters_chill_effect_1]
+spell = winters_chill_effect
+kind = applyAura
+aura = modCritTaken
+targets.shape = target
+min = 1
+max = 1
+schools = holy, fire, nature, frost, shadow, arcane
+
+[empowered_frostbolt_1]
+spell = empowered_frostbolt
+kind = applyAura
+aura = modifierFlat
+min = 0.1
+max = 0.1
+property = spellPowerShare
+affects = frostbolt
+
+[empowered_frostbolt_2]
+spell = empowered_frostbolt
+kind = applyAura
+aura = modifierFlat
+min = -200
+max = -200
+property = castTime
+affects = frostbolt
+
+[ice_lance_frozen_1]
+spell = ice_lance_frozen
+kind = applyAura
+aura = modifierPercent
+min = 200
+max = 200
+property = damage
+against = frozen
+affects = ice_lance
+
+[rogue_precision_2]
+spell = rogue_precision
+kind = applyAura
+aura = modStat
+min = 5
+max = 5
+stat = spellHit
+
+[dual_wield_specialization_1]
+spell = dual_wield_specialization
+kind = applyAura
+aura = modOffHandDamagePercent
+min = 50
+max = 50
+
+[vitality_1]
+spell = vitality
+kind = applyAura
+aura = modPowerRegenPercent
+min = 25
+max = 25
+power = energy
+
+[combat_potency_effect_1]
+spell = combat_potency_effect
+kind = energize
+power = energy
+min = 15
+max = 15
+
+[lightning_reflexes_1]
+spell = lightning_reflexes
+kind = applyAura
+aura = modStat
+min = 6
+max = 6
+stat = dodge
+
+[lightning_reflexes_2]
+spell = lightning_reflexes
+kind = applyAura
+aura = modStatPercent
+min = 10
+max = 10
+stat = meleeSpeed
+
+[savage_combat_1]
+spell = savage_combat
+kind = applyAura
+aura = modStatPercent
+min = 4
+max = 4
+stat = attackPower
+
+[savage_combat_effect_1]
+spell = savage_combat_effect
+kind = applyAura
+aura = modDamageTakenPercent
+targets.shape = target
+min = 4
+max = 4
+schools = physical
+
+[wound_poison_effect_1]
+spell = wound_poison_effect
+kind = schoolDamage
+targets.shape = target
+min = 231
+max = 231
+attackPowerShare = 0.04
+
+[crippling_poison_effect_1]
+spell = crippling_poison_effect
+kind = applyAura
+aura = speedDown
+targets.shape = target
+min = 70
+max = 70

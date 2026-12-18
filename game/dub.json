@@ -16,7 +16,7 @@
             "name": "unittest",
             "sourcePaths": ["source", "test"],
             "importPaths": ["source", "test"],
-            "stringImportPaths": ["../data/baseline", "../data/maps/small_arena"]
+            "stringImportPaths": ["../data/baseline", "../data/tuning", "../data/maps/small_arena"]
         }
     ]
 }

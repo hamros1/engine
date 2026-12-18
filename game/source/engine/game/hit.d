@@ -1,7 +1,7 @@
 /// Does it hit? Dice only: nothing here changes a unit.
 module engine.game.hit;
 
-import engine.game.auras : hasAura;
+import engine.game.auras : hasAura, stateOf;
 import engine.game.defs;
 import engine.game.events : Outcome;
 import engine.game.modifiers : modified;
@@ -79,6 +79,19 @@ private Chance[] avoidance(const World world, const ref Unit attacker, const ref
     return table;
 }
 
+private double critTaken(const World world, const ref Unit target, Schools schools) @safe
+{
+    double sum = 0;
+    foreach (ref aura; target.auras)
+        foreach (ref effect; aura.effects)
+        {
+            const def = world.rules.effect(effect.def);
+            if (def.aura == AuraKind.modCritTaken && def.schools.hasAny(schools))
+                sum += effect.amount;
+        }
+    return sum;
+}
+
 private bool isCritical(World world, const ref Unit caster, const ref Unit target, const ref SpellDef spell) @safe
 {
     bool damages;
@@ -87,6 +100,7 @@ private bool isCritical(World world, const ref Unit caster, const ref Unit targe
     if (!damages)
         return false;
     const base = caster.stat(spell.defense == Defense.melee ? Stat.meleeCrit : Stat.spellCrit);
-    const chance = modified(world.rules, caster, spell, SpellProperty.critChance, base);
+    const chance = modified(world.rules, caster, spell, SpellProperty.critChance, base,
+        stateOf(world, caster, target, spell)) + critTaken(world, target, spell.schools);
     return world.random.percent(cast(float)(chance - target.stat(Stat.resilience)));
 }

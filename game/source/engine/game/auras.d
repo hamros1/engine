@@ -6,6 +6,7 @@ import engine.game.cast_ : stopCast;
 import engine.game.damage : apply, Hit;
 import engine.game.defs;
 import engine.game.events;
+import engine.game.modifiers : shareTag;
 import engine.game.stats : refreshStats;
 import engine.game.unit;
 import engine.game.world : World;
@@ -28,6 +29,36 @@ double strongest(const World world, const ref Unit unit, AuraKind kind) @safe
     return best;
 }
 
+/// What a spell of the caster finds. The caster can see a target as frozen that is not.
+TargetState stateOf(const World world, const ref Unit caster, const ref Unit target, const ref SpellDef spell) @safe
+{
+    const frozen = target.auras.any!((ref aura) => world.rules.spell(aura.spell).flags.has(SpellFlag.freezes))
+        || caster.auras.any!((ref aura) => treatsFrozen(world, aura, spell));
+    return frozen ? TargetState.frozen : TargetState.any;
+}
+
+/// A spell that went off uses up one charge of every aura that changed it.
+void useCharges(World world, ref Unit caster, const ref SpellDef spell) @safe
+{
+    uint[] empty;
+    foreach (ref aura; caster.auras)
+        if (aura.charges && treatsFrozen(world, aura, spell) && --aura.charges == 0)
+            empty ~= aura.id;
+    foreach (id; empty)
+        removeAura(world, caster, id, AuraEnd.expired);
+}
+
+private bool treatsFrozen(const World world, const ref Aura aura, const ref SpellDef spell) @safe
+{
+    foreach (ref effect; aura.effects)
+    {
+        const def = world.rules.effect(effect.def);
+        if (def.aura == AuraKind.treatsFrozen && shareTag(def.affects, spell.tags))
+            return true;
+    }
+    return false;
+}
+
 void applyAura(World world, UnitId caster, ref Unit target, const ref SpellDef spell, AuraEffect[] effects,
     ubyte comboPoints) @safe
 {
@@ -46,7 +77,15 @@ void applyAura(World world, UnitId caster, ref Unit target, const ref SpellDef s
     }
 
     const spellId = spell.id;
-    removeAuras(world, target, AuraEnd.replaced, (const ref aura) => aura.spell == spellId && aura.caster == caster);
+    const stacking = spell.maxStacks > 1;
+    ubyte stacks = 1;
+    foreach (ref aura; target.auras)
+        if (stacking && aura.spell == spellId)
+            stacks = cast(ubyte) min(aura.stacks + 1, spell.maxStacks);
+    foreach (ref effect; effects)
+        effect.amount *= stacks;
+    removeAuras(world, target, AuraEnd.replaced,
+        (const ref aura) => aura.spell == spellId && (stacking || aura.caster == caster));
     if (spell.flags.has(SpellFlag.clearsImmune))
         clearImmune(world, target, effects);
 
@@ -55,6 +94,8 @@ void applyAura(World world, UnitId caster, ref Unit target, const ref SpellDef s
         spell: spell.id,
         caster: caster,
         breakDamage: spell.breakDamageShare * target.stat(Stat.maxHealth),
+        stacks: stacks,
+        charges: spell.charges,
         effects: effects,
     };
     if (duration.count > 0)

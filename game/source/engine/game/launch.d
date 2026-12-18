@@ -3,7 +3,7 @@ module engine.game.launch;
 
 import engine.core.random : Random;
 import engine.core.time : fromMs, Tick, Ticks, ticksPerSecond;
-import engine.game.auras : applyAura, durationMs;
+import engine.game.auras : applyAura, durationMs, stateOf, useCharges;
 import engine.game.combat : enterCombat;
 import engine.game.defs;
 import engine.game.effects : run;
@@ -11,7 +11,8 @@ import engine.game.events;
 import engine.game.hit : isImmune, rollSpell;
 import engine.game.modifiers : damageDoneFactor, modified;
 import engine.game.powers : costOf, gain, spend;
-import engine.game.procs : runProcs;
+import engine.game.procs : runHandProcs, runSpellProcs;
+import engine.game.rules : Rules;
 import engine.game.space : distance, isClear, mayAttack;
 import engine.game.unit;
 import engine.game.world : Impact, Projectile, World;
@@ -32,6 +33,7 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target) @safe
     world.emit(CastLaunched(caster.id, id, target));
 
     auto shots = aim(world, caster, spell, target, points);
+    useCharges(world, caster, spell);
     bool anyLanded;
     foreach (ref shot; shots)
         anyLanded |= shot.impact.outcome.landed;
@@ -42,7 +44,7 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target) @safe
     send(world, spell, shots, false);
 }
 
-/// A spell that another one sets off: no cost, no cooldown, and it sets off nothing itself.
+/// A spell that something else sets off: no cost, no cooldown.
 void trigger(World world, ref Unit caster, SpellId id, UnitId target) @safe
 {
     const spell = world.rules.spell(id);
@@ -85,8 +87,10 @@ private Projectile[] aim(World world, const ref Unit caster, const ref SpellDef 
         Impact impact = {comboPoints: points};
         if (unit.id != caster.id)
             impact.outcome = rollSpell(world, caster, unit, spell);
+        const state = stateOf(world, caster, unit, spell);
+        impact.critBonus = modified(world.rules, caster, spell, SpellProperty.critBonus, 100) / 100;
         foreach (ref effect; world.rules.effectsOf(spell.id))
-            impact.amounts ~= amountOf(world, caster, spell, effect, points);
+            impact.amounts ~= amountOf(world, caster, spell, effect, points, state);
         shots ~= Projectile(caster.id, unit.id, spell.id, impact);
     }
     return shots;
@@ -161,13 +165,14 @@ private void land(World world, ref Projectile shot, bool triggered) @safe
     }
     if (auraEffects.length && target.alive)
         applyAura(world, caster.id, *target, spell, auraEffects, shot.impact.comboPoints);
-    if (!triggered)
-        runProcs(world, *caster, target.id, spell, shot.impact.comboPoints);
+    runSpellProcs(world, *caster, target.id, spell, shot.impact.comboPoints, triggered);
+    if (!triggered && hostile && spell.defense == Defense.melee)
+        runHandProcs(world, *caster, target.id, Hand.main);
 }
 
 /// The amount with everything that the caster adds. What the target takes off comes later.
 private double amountOf(World world, const ref Unit caster, const ref SpellDef spell, const ref SpellEffectDef effect,
-    ubyte points) @safe
+    ubyte points, TargetState state) @safe
 {
     const rules = world.rules;
     const levels = max(0, (spell.maxLevel && caster.level > spell.maxLevel ? spell.maxLevel : caster.level) - spell.baseLevel);
@@ -175,7 +180,8 @@ private double amountOf(World world, const ref Unit caster, const ref SpellDef s
     const periods = effect.periodMs ? durationMs(spell, points) / effect.periodMs : 1;
     const spread = effect.spreadsAttackPower ? periods : 1;
     const fixed = floor(effect.perLevel * levels) + effect.perComboPoint * points
-        + effect.spellPowerShare * caster.stat(Stat.spellPower);
+        + spellPowerShare(rules, caster, spell, effect) * caster.stat(Stat.spellPower)
+        + effect.attackPowerShare * attackPower;
     double amount = fixed + between(world.random,
         effect.min + attackPower * points * effect.attackPowerPerComboMin / spread,
         effect.max + attackPower * points * effect.attackPowerPerComboMax / spread);
@@ -186,7 +192,15 @@ private double amountOf(World world, const ref Unit caster, const ref SpellDef s
     else if (effect.kind != EffectKind.schoolDamage && !periodic)
         return amount;
     amount *= damageDoneFactor(rules, caster, spell.schools);
-    return modified(rules, caster, spell, periodic ? SpellProperty.periodicDamage : SpellProperty.damage, amount);
+    return modified(rules, caster, spell, periodic ? SpellProperty.periodicDamage : SpellProperty.damage, amount, state);
+}
+
+private double spellPowerShare(const Rules rules, const ref Unit caster, const ref SpellDef spell,
+    const ref SpellEffectDef effect) @safe
+{
+    if (effect.kind != EffectKind.schoolDamage || effect.spellPowerShare == 0)
+        return effect.spellPowerShare;
+    return modified(rules, caster, spell, SpellProperty.spellPowerShare, effect.spellPowerShare);
 }
 
 double weaponDamage(World world, const ref Unit unit, Hand hand, bool normalized) @safe

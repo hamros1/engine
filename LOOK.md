@@ -35,13 +35,14 @@ The same rule: ordinary things in their natural shape and size, without surface 
 
 ## Not allowed yet
 
-Particles, glows, trails, flashes, screen shake, bloom, fog, colour grading, animated foliage, stylised shaders,
-decorative props, and colour in the world. Colour appears only in the UI, where it carries meaning.
+Particles, glows, trails, flashes, screen shake, bloom, colour grading, animated foliage and stylised shaders. WoW's stand-ins keep their own textures
+and props. Plain distance fog is allowed, because without it the edge of the terrain shows. A missile is a plain grey sphere.
 
 ## How a fight stays readable
 
 - **Animation:** idle, walk, run, strafe, backpedal, turn, jump, fall, land, attack, cast, hit, stunned, die.
-  Feet must not slide, and an attack starts on the frame after the key press.
+  Feet must not slide (in WoW they do when backpedalling or stealthed). An own instant attack starts on the frame after the key press, a white swing
+  with the server's result. The legs keep running while the upper body strikes.
 - **UI:** cast bars, health bars, plain damage numbers, a combat log, the reason an action failed.
 - **Sound:** a few plain sounds: step, swing, hit, cast, fail.
 - **Area attacks:** a thin flat outline on the ground at the true size, drawn as UI.
@@ -57,8 +58,9 @@ Look first at (licences still to be checked): Blender Studio's human base meshes
 ## Keeping it replaceable
 
 - `game` never names a model, animation, colour or sound. It emits events with ids; tables read by `client` choose the look.
-- Collision shapes, ranges and timings are gameplay data. They never come from a model or an animation.
-- One skeleton, metres, and real proportions from the first day. Rules and maps are in yards; the import converts. Later bodies, clothes and armour use the same skeleton.
+- Ranges and timings are gameplay data. They never come from a model or an animation. Collision comes from a map's own collision data, also WoW's,
+  which is imported as map data. It never comes from the visible mesh.
+- One skeleton and real proportions from the first day. **Yards everywhere**, with WoW's axes; our own later art is converted on import. Later bodies, clothes and armour use the same skeleton.
 - Replacing a model is a change to a table and a file. If it needs a change in `game`, the boundary has leaked.
 
 ## When this ends

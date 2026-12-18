@@ -18,6 +18,7 @@ final class Rules
 {
     Tables tables;
     CombatRulesDef combat;
+    TuningDef tuning;
     MovementDef movement;
     PowerDef[Power.max + 1] powers;
     private size_t[SpellId] spellAt;
@@ -36,6 +37,9 @@ final class Rules
         if (tables.combatRules.length != 1)
             throw new RulesException("combat_rules must have exactly one row");
         combat = tables.combatRules[0];
+        if (tables.tuning.length != 1)
+            throw new RulesException("tuning must have exactly one row");
+        tuning = tables.tuning[0];
         if (tables.movement.length != 1)
             throw new RulesException("movement must have exactly one row");
         movement = tables.movement[0];
@@ -158,7 +162,22 @@ final class Rules
             require(row.aura != AuraKind.periodicDamage || row.periodMs > 0 && spell.durationMs >= row.periodMs,
                 where ~ "needs a period no longer than the duration");
             const modifier = row.aura == AuraKind.modifierFlat || row.aura == AuraKind.modifierPercent;
-            require(modifier == (row.affects.length > 0), where ~ "modifiers, and only they, need affects");
+            require((modifier || row.aura == AuraKind.treatsFrozen) == (row.affects.length > 0),
+                where ~ "modifiers and treatsFrozen, and only they, need affects");
+            require(row.aura != AuraKind.treatsFrozen || spell.charges > 0, where ~ "treatsFrozen needs charges");
+            require(row.against == TargetState.any || modifier
+                && (row.property == SpellProperty.damage || row.property == SpellProperty.critChance),
+                where ~ "only modifiers of damage and critChance can ask about the target");
+        }
+        foreach (ref row; tables.procs)
+        {
+            const where = text("spell_procs of spell ", row.spell.value, ": ");
+            const hands = row.on.has(ProcOn.mainHand) || row.on.has(ProcOn.offHand);
+            require(hands || row.on.has(ProcOn.spell), where ~ "needs on");
+            require(row.on.has(ProcOn.spell) == (row.tags.length > 0), where ~ "on = spell, and only that, needs tags");
+            require(row.perMinute == 0 || hands && !row.on.has(ProcOn.spell), where ~ "perMinute is for weapons");
+            require(!row.fromTriggered || spell(row.trigger).tags.length == 0,
+                where ~ "what a triggered spell triggers may have no tags, or it could go on for ever");
         }
         foreach (ref class_; tables.classes)
             require(tables.classSpells.canFind!(row => row.class_ == class_.id),

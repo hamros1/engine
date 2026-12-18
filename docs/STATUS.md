@@ -7,16 +7,18 @@ Last updated 18 December 2026. Change this file in the same commit as the work i
 | Part | State |
 |---|---|
 | `core`, `tools/checkdeps`, `tools/check.sh` | Done for what exists. Tested on Linux only; **Windows has never been built** |
-| `game`: fight | Done without graphics: 2 classes, 21 spells, 10 talents, any number of sides. Missing: healing, silence, forms, stack groups, respawn |
+| `game`: fight | Done without graphics: a frost mage and a combat rogue with legal talents, two poisons and season 8 gear, any number of sides. Missing: healing, silence, forms, stack groups, respawn |
 | `game`: movement, collision, line of sight | Done on one small arena: running, jumping, steps, slopes, swimming. Missing: falling damage, doors, moving platforms |
 | `platform`, `gpu`, `render`, `ui`, `net`, `protocol`, `assets`, `client`, `server` | Not started |
 
 ## Next
 
 1. Client prediction under simulated delay, jitter and loss, still without graphics.
-2. Poisons and the rest of the rogue's damage. The mage beats the rogue in most bot fights. Audit 12: the cause is missing poisons and talents, not
-   the invented gear. The mage's talents also cost 85 of 71 points, so the build must change.
-3. A window and the client slice: camera, targeting, action bar, frames, one grey human. **Then stop until the fight is fun.**
+2. Try MsQuic from D for two days, before `net` is written.
+3. A window and the client slice: camera, targeting, action bar, frames, WoW's human in Nagrand Arena. **Then stop until the fight is fun.**
+
+**The bot fights say nothing about balance.** With season 8 gear, poisons and talents the mage wins 17 of 800 against the rogue; before, it won about 95%. The
+mage's bot stands still: it never kites, has no Blink, Deep Freeze or Water Elemental, and nobody has the PvP trinket. Judge balance with people.
 
 The full order is in [GAMEPLAY-AUDIT.md](GAMEPLAY-AUDIT.md), section 4.
 
@@ -33,7 +35,7 @@ finish. *No*: at most mentioned. **A subject that is not *yes* gets researched b
 | Movement, collision, maps, visibility, stealth | Yes | audit 3 | done |
 | Creatures, threat, encounters, quests, loot | Yes | audit 4. Pathfinding only in outline | Creatures |
 | Items, slots, sockets, enchantments, trade, mail, auction | Yes | audit 5 | Items |
-| A real set of level 80 PvP gear, as numbers | Yes | audit 12: season 8 totals and finished rows, **not yet in `data/baseline`**. No 2010 character sheet found to compare with | Balance |
+| A real set of level 80 PvP gear, as numbers | Yes | audit 12: season 8 totals, in `data/baseline`. Procs of trinkets and enchantments are left out. No 2010 character sheet found to compare with | Balance |
 | Queues, matchmaking, battlegrounds, arena rating | Yes | audit 6 §8-10. Alterac, Strand and Isle in one emulator only | Public matches |
 | Chat, groups, guilds, moderation | Yes | audit 6 §1-7, 13 | Public matches |
 | What the interface shows: frames, bars, tooltips, targeting, macros | Yes | audit 6 §14-21 | Client slice |
@@ -62,19 +64,20 @@ recordings of the real game. Each report ends with a list of what it did not che
 
 ## Open decisions
 
-Older ones are in GAMEPLAY-AUDIT.md, section 5. From audits 7 to 13, **waiting for the user**; each audit ends with its full list:
+Older ones are in GAMEPLAY-AUDIT.md, section 5. Audits 7 to 13 each end with smaller ones.
 
-| Question | Suggestion |
+**Decided by the user on 18 December 2026:**
+
+| Question | Decision |
 |---|---|
 | Respond at the key press: cast on press, show the cast bar and own instant attacks before the server answers (WoW does neither) | Yes |
-| `queueMs` is not in 3.3.5a. Move it to `data/tuning` | Yes |
-| Season 8 gear, and a frost mage with legal talents | Yes |
+| `queueMs` is not in 3.3.5a. Move it to `data/tuning` | Yes, done |
+| Season 8 gear, and a frost mage with legal talents | Yes, done |
 | Rogue: combat with a sword, or subtlety with daggers | Combat first |
 | Copy WoW's widget model, or run its interface files | Copy the model |
 | First real map | Nagrand Arena |
 | TLS first, QUIC after a trial | Yes |
 
-**Documents to correct once these are answered:** ARCHITECTURE (WoW files as development stand-ins, `Hello`, draw order and text in 3.3), SERVER (a revocable
-session beside the short ticket), GAMEPLAY §4, LOOK (yards, distance fog, collision from WoW's map files, feet that slide in WoW).
+ARCHITECTURE, SERVER, GAMEPLAY §4 and LOOK say the same since that day.
 
 **Where the audits disagree:** audit 11 lets a damage number wait 200 ms, a guess; audit 7 measured the hit at 266 to 900 ms into the clip. Use audit 7.

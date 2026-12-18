@@ -1,14 +1,57 @@
-# Talents that answer to finishers. WoW 3.3.5a.
+# What answers to what. WoW 3.3.5a. The 21.43 a minute are an emulator's, and players' tables agree (audit 12).
 
 [relentless_strikes]
 spell = relentless_strikes
 trigger = relentless_strikes_effect
+on = spell
 tags = finishers
 chancePerComboPoint = 20
 
 [ruthlessness]
 spell = ruthlessness
 trigger = ruthlessness_effect
+on = spell
 tags = finishers
 harmfulOnly = true
 chance = 60
+
+[fingers_of_frost]
+spell = fingers_of_frost
+trigger = fingers_of_frost_effect
+on = spell
+tags = chills
+chance = 15
+
+[winters_chill]
+spell = winters_chill
+trigger = winters_chill_effect
+on = spell
+tags = frost_attacks
+harmfulOnly = true
+chance = 100
+
+[combat_potency]
+spell = combat_potency
+trigger = combat_potency_effect
+on = offHand
+chance = 20
+
+[wound_poison]
+spell = wound_poison
+trigger = wound_poison_effect
+on = mainHand
+perMinute = 21.43
+
+[crippling_poison]
+spell = crippling_poison
+trigger = crippling_poison_effect
+on = offHand
+chance = 50
+
+[savage_combat]
+spell = savage_combat
+trigger = savage_combat_effect
+on = spell
+tags = poisons
+fromTriggered = true
+chance = 100

@@ -27,7 +27,7 @@ void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell
         case EffectKind.weaponDamage:
             Hit hit = {
                 source: caster.id, target: target.id, spell: spell.id, schools: spell.schools,
-                defense: spell.defense, outcome: impact.outcome, amount: amount,
+                defense: spell.defense, outcome: impact.outcome, amount: amount, critBonus: impact.critBonus,
             };
             apply(world, hit);
             break;

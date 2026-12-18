@@ -1,0 +1,6 @@
+# Where we differ from WoW 3.3.5a on purpose. Every number here is ours.
+# queueMs: the ability queue came to WoW after 3.3.5a (audit 13).
+
+[tuning]
+id = 1
+queueMs = 400

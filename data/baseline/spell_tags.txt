@@ -17,3 +17,18 @@ id = 5
 
 [blade_strikes]
 id = 6
+
+[mage_attacks]
+id = 7
+
+[frost_attacks]
+id = 8
+
+[chills]
+id = 9
+
+[ice_lance]
+id = 10
+
+[poisons]
+id = 11

@@ -24,7 +24,7 @@ void requestCast(World world, ref Unit caster, SpellId spell, UnitId target) @sa
     }
     const waits = reason == CastFailure.casting || reason == CastFailure.globalCooldown
         || reason == CastFailure.cooldown;
-    if (waits && readyAt(world, caster, spell) <= world.now + fromMs(world.rules.combat.queueMs))
+    if (waits && readyAt(world, caster, spell) <= world.now + fromMs(world.rules.tuning.queueMs))
         caster.queued = Cast(spell, target);
     else
         world.emit(CastFailed(caster.id, spell, reason));

@@ -150,8 +150,11 @@ Procs, the combat log, sounds, visuals, quests and achievements all read it. Non
    through one handler per `EffectKind`.
 8. **Emit** events.
 
-The client runs step 1 to grey out buttons, and shows the cast bar and global cooldown at once. It undoes them when the server refuses that
-request id. It never predicts damage or auras. The server runs all of it and decides.
+The client runs step 1 to grey out buttons. **On the key press it shows the cast bar, the global cooldown and the swing of an own instant attack at
+once**, and undoes them when the server refuses that request id. WoW waits for the server with all but the global cooldown; we differ on purpose.
+When the server confirms a cast, the bar keeps its filled part and stretches the rest, so it is full when the launch arrives. The client never
+predicts a result: damage, auras, a hit or a miss. White swings start with the server's result. Health changes at once; the number, sound and flinch
+of a swing wait for the contact in the animation, at most 0.7 s. The server runs all of it and decides.
 
 ```d
 @Effect(EffectKind.schoolDamage) void schoolDamage(ref CastContext cast, ref Unit target, int amount) { ... }

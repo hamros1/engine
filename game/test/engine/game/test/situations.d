@@ -109,7 +109,7 @@ import std.math : PI;
     assert(hasAura(world, world.unit(second), AuraKind.root));
     assert(play(world, 50, use(first, "ice_lance", second)).length);
     play(world, 1500);
-    assert(hasAura(world, world.unit(second), AuraKind.root));          // about 480 of 2151
+    assert(hasAura(world, world.unit(second), AuraKind.root));          // about 1500 of 2943
     const events = play(world, 1000, use(first, "fire_blast", second));
     assert(events.only!AuraRemoved.map!(a => a.reason).canFind(AuraEnd.broken));
 }
@@ -117,7 +117,7 @@ import std.math : PI;
 @safe unittest // a button pressed a moment early still counts, much too early does not
 {
     auto world = duel(withoutLuck(), mage, rogue, 20);
-    play(world, 1000, use(first, "ice_lance", second));                  // the global cooldown is 1374 ms
+    play(world, 1000, use(first, "ice_lance", second));                  // the global cooldown is 1500 / 1.2391 = 1210 ms
     assert(play(world, 500, use(first, "ice_lance", second)).only!CastLaunched.length == 1);
     assert(play(world, 50, use(first, "ice_lance", second)).only!CastFailed[0].reason == CastFailure.globalCooldown);
 }

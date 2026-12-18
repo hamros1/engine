@@ -1,86 +1,81 @@
-# OUR OWN NUMBERS, not WoW's: a guess at good level 80 PvP gear, until there are items.
+# WoW 3.3.5a, season 8: the sum of the items, gems, enchants and set bonuses in docs/audit/audit-12-gear.md. Without procs.
 
 [mage_stamina]
 class = mage
 stat = stamina
-value = 1300
+value = 1958
 
 [mage_intellect]
 class = mage
 stat = intellect
-value = 800
-
-[mage_spirit]
-class = mage
-stat = spirit
-value = 200
+value = 908
 
 [mage_hitRating]
 class = mage
 stat = hitRating
-value = 80
+value = 51
 
 [mage_critRating]
 class = mage
 stat = critRating
-value = 500
+value = 529
 
 [mage_hasteRating]
 class = mage
 stat = hasteRating
-value = 300
+value = 784
 
 [mage_resilienceRating]
 class = mage
 stat = resilienceRating
-value = 800
+value = 1411
 
 [mage_spellPower]
 class = mage
 stat = spellPower
-value = 2200
+value = 2984
 
 [mage_armour]
 class = mage
 stat = armour
-value = 2200
+value = 2240
 
-[rogue_stamina]
+[rogue_strength]
 class = rogue
-stat = stamina
-value = 1300
+stat = strength
+value = 20
 
 [rogue_agility]
 class = rogue
 stat = agility
-value = 1100
+value = 1178
+
+[rogue_stamina]
+class = rogue
+stat = stamina
+value = 2092
 
 [rogue_hitRating]
 class = rogue
 stat = hitRating
-value = 120
+value = 147
 
 [rogue_critRating]
 class = rogue
 stat = critRating
-value = 500
-
-[rogue_hasteRating]
-class = rogue
-stat = hasteRating
-value = 200
+value = 927
 
 [rogue_resilienceRating]
 class = rogue
 stat = resilienceRating
-value = 800
+value = 1372
 
 [rogue_attackPower]
 class = rogue
 stat = attackPower
-value = 1400
+value = 3037
 
 [rogue_armour]
 class = rogue
 stat = armour
-value = 4200
+value = 4055
