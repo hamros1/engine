@@ -1,0 +1,71 @@
+# The neutral look
+
+How the game looks until the gameplay has proved itself. The aim is a plain, ordinary world, like an unpainted
+architect's model: believable shapes and proportions, no style. It must be pleasant enough to play for hours and easy to replace.
+
+## Characters
+
+- **One body for everyone:** an ordinary adult human with realistic proportions and smooth shading. No visible facets.
+- **One matte grey material.** No texture, outfit, hair or detailed face.
+- **Equipment:** a plain weapon in the hand, when the character fights with one.
+- Creatures use the same body until a fight needs a different size or way of moving.
+- Who is who comes from the UI: a name and health bar overhead, and a thin ring under the target.
+
+## Environment
+
+The same rule: ordinary things in their natural shape and size, without surface detail.
+
+| Thing | Looks like |
+|---|---|
+| Ground | Smooth, gently rolling terrain. No blocks, steps or visible triangles |
+| Trees, rocks | A few natural, realistic models, repeated and turned |
+| Buildings | Plain walls, roofs, doors and stairs at real size |
+| Water | A flat, still, slightly darker surface |
+| Sky and light | Even pale sky, one soft sun, soft shadows |
+| Material | Matte, in a narrow range of warm and cool greys, so ground, walls and characters separate |
+
+- A character must always stand out from what is behind it, in sun and in shadow.
+- Place things because the fight needs cover, height or a route, never as decoration.
+- Use few models. The first map needs ground, one tree, one rock, one wall set and one stair.
+- The first map has a slope, a wall, a ledge, a pillar and a pool, each in its natural form: a hill, a bank, a column, a pond.
+  They exercise height, sight and water from the start.
+
+## Not allowed yet
+
+Particles, glows, trails, flashes, screen shake, bloom, fog, colour grading, animated foliage, stylised shaders,
+decorative props, and colour in the world. Colour appears only in the UI, where it carries meaning.
+
+## How a fight stays readable
+
+- **Animation:** idle, walk, run, strafe, backpedal, turn, jump, fall, land, attack, cast, hit, stunned, die.
+  Feet must not slide, and an attack starts on the frame after the key press.
+- **UI:** cast bars, health bars, plain damage numbers, a combat log, the reason an action failed.
+- **Sound:** a few plain sounds: step, swing, hit, cast, fail.
+- **Area attacks:** a thin flat outline on the ground at the true size, drawn as UI.
+
+## Where assets come from
+
+Human-made models and motion under a licence that allows shipping, changing and redistributing them, preferably CC0.
+**No generated models, textures, images or animation, and no characters or scenery modelled in code.**
+Each file gets a row in `assets/CREDITS.md` with its source, author and licence, checked on the download itself.
+
+Look first at (licences still to be checked): Blender Studio's human base meshes, MakeHuman, and Quaternius's universal animation library.
+
+## Keeping it replaceable
+
+- `game` never names a model, animation, colour or sound. It emits events with ids; tables read by `client` choose the look.
+- Collision shapes, ranges and timings are gameplay data. They never come from a model or an animation.
+- One skeleton, metres, and real proportions from the first day. Later bodies, clothes and armour use the same skeleton.
+- Replacing a model is a change to a table and a file. If it needs a change in `game`, the boundary has leaked.
+
+## When this ends
+
+Final art starts only when all of these hold:
+
+1. People other than the author ask for another round without being prompted.
+2. They can say why they lost.
+3. Each class has real choices, not one best order of buttons.
+4. A fight is still interesting after 20 rounds.
+5. Section 7 of [GAMEPLAY.md](GAMEPLAY.md) passes: new content needs no code.
+
+Then choose the style from references, finish one character and one place, and play with them before making more.

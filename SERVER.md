@@ -1,0 +1,312 @@
+# Server architecture
+
+Companion to [ARCHITECTURE.md](ARCHITECTURE.md). Covers `server`, `cluster` and `store`.
+
+The design in one paragraph: **one program that can run every role in one process, or a few roles per process.
+The world is divided into areas. Exactly one node simulates an area, and exactly one place owns each piece of
+durable state. Everything else is a message to whoever owns the thing.**
+
+## 1. What is publicly known
+
+### WildStar, from Carbine's lead network engineer (April 2013, before launch) [1]
+
+- 11 kinds of daemon over several machines. Some run once per region, others dozens or hundreds per realm.
+- **Auth daemon:** login, permissions, realm list. Then it is done with you.
+- **User daemon:** one per realm. Owns all character data: stats, items, quests. You stay connected to it all session.
+- **World daemon:** creatures, AI, combat, loot. Instances can launch one on demand. It reports player changes back
+  to the user daemon, which records them in the database.
+- One daemon only decides which machine runs the others, from CPU and memory load.
+- Whispers go through the user daemon; say and yell go through the world daemon, which knows who is near.
+- Storage was MS SQL Server, a few realms per database. The database was the expected bottleneck.
+- In October 2014 the many realms merged into one PvE and one PvP megaserver per data centre [2].
+
+### World of Warcraft, from Blizzard
+
+- **Messaging (GDC 2013) [3].** JAM, in use by 2004, generates serialization and dispatch from message definitions.
+  A *service* implements handlers for protocols; a *program* is composed of one or more services. Messages go to a known
+  server, to any server of a type (queued until one exists), or to an object. **Each object is owned by one server.**
+  Requests can expect a reply. Peers compare checksums of the protocol; on a mismatch, internal links
+  fall back to JSON. That fallback is never allowed on public links.
+- **Zones (a senior producer, 2024) [4].** A realm once ran one copy of each zone on its own hardware. Warlords of Draenor
+  overloaded the starting zones, and *sharding* (several copies of a zone) was built in three days. It separated
+  realm size from zone capacity. Classic's *layers* are shards stitched together to cover a continent.
+- **Layering's cost [4].** Every zone in a layer had the same cap, so filling one zone could start 16 copies of all of them.
+  Groups broke caps: admit 500 players, each invites four more.
+- **Crowds (Ahn'Qiraj, 2020) [5].** Relaying one action to everyone nearby grows with the square of the crowd:
+
+  | Players together | Messages per action each |
+  |---:|---:|
+  | 20 | 380 |
+  | 500 | 249,500 |
+  | 1,500 | 2,248,500 |
+
+  Faster hardware does not fix that. They dropped facing updates, sent movement less often, and batched auras and
+  low-priority data. About 1,500 stacked players was the limit. Headless clients and public stress tests found the
+  breaking points; transfers in and out of the zone turned out to be a slow queue.
+- **Cross-realm zones (patents US 9,220,982 and US 10,086,279) [6].** Describes zones made of instances shared by
+  groups of realms, behind a message router. A patent shows what was claimed, not what runs in production.
+- **Scale in 2009 [7].** Reported as 13,250 server blades, 75,000 cores and 1.3 PB of storage.
+
+### What is not public
+
+Neither company has published its full server topology, database schemas, tick rates or failover design, as far as
+I could find. Emulators cannot fill that gap: they reproduce what the *client* sees, so their internals are their authors' own.
+
+### What emulators teach
+
+| Lesson | Source |
+|---|---|
+| A login server plus one world process carries a whole realm. Distribution is an optimisation | CMaNGOS |
+| The client's protocol dictates the design when you cannot change it | dmangos: the home node relay exists because a 1.12 client cannot change server |
+| Seamless borders *inside* a map are the most expensive feature: replicas, migration, cross-node fights | dmangos `docs/CLUSTER.md`, over 1,700 lines |
+| Two writers of one character need leases, boot clocks and database fences | dmangos, "Fenced writes" |
+| Placed services with generated calls remove most special-case messages. A local call costs 23 ns, the remote path 1.7 µs before the network | dmangos `docs/SERVICES.md` |
+| Splitting by function (one entity server, one AI server) in lockstep runs at the slowest part's speed | Ryzom |
+
+We write both ends, so we can drop the first constraint and design the next two away.
+
+## 2. Design
+
+```
+ client ──► auth           once: password in, signed ticket out
+ client ──► gate ──► area node          movement, combat, spells
+              │         │ changes
+              │         ▼
+              │      characters ──► database
+              └────► services           presence and chat, groups, matchmaking, later guilds, mail, market
+                  coordinator           which node runs which area or service
+```
+
+| Role | Owns | Count | Like |
+|---|---|---|---|
+| **auth** | Accounts, tickets | One per region, with a spare | WildStar's auth daemon |
+| **gate** | Client connections, encryption, rate limits. No game state | Add as needed | dmangos's gateway |
+| **area node** | Live simulation of its areas | Add as needed | WildStar's world daemon |
+| **characters** | Everything players own: characters, items, money, mail, guild banks, dungeon progress, ratings. The only writer of it | One per realm, with a spare | WildStar's user daemon |
+| **services** | One subject each, such as chat or a match queue | One owner each | JAM and dmangos services |
+| **coordinator** | The placement table | One, with a standby | WildStar's placement daemon |
+
+All are in one executable. `server --all` runs everything in one process, with direct calls instead of messages.
+That is for development and private tests only.
+
+**Any server open to the public runs at least three processes:** auth, gate, and one with the remaining roles. Auth and gate
+face the internet and auth handles passwords, so a flaw in one must not expose the game or the database. They run as
+separate system users, and only auth can read the account tables. `--all` refuses to listen on anything but loopback
+unless `--insecure-lan` is given. Further splits wait for a measured need: area nodes first, then `characters` and services.
+
+**Boundaries hold even in one process.** Roles share no mutable state and reach each other only through their declared
+calls, whose arguments and results are plain message structs. A direct call saves the encoding, not the discipline.
+
+### Areas
+
+An **area** is the unit of simulation and of ownership: a dungeon copy, an arena match, or a stretch of open world.
+
+- One area is stepped by one thread at a time. Areas never share mutable state, so a node steps many in parallel.
+- **An area has no internal server border.** Crossing to another area goes through a place the level design controls: a
+  portal, gate, boat or pass. The next area is loaded and the hand-over done before the player arrives.
+- Each area has its own player cap and **send** rate. An arena might send 60 times a second and open world 20.
+- **The simulation step is the same everywhere: 60 Hz.** With different steps the same key press would give a different jump, and the
+  client could not predict it. A quiet area may put distant creatures to sleep instead.
+- Caps reserve room for a group's absent members, so the fifth friend can still enter.
+
+Splitting one map over nodes stays possible later, because ids never reveal a location and every entity already has one
+owner. Build it only if a measured crowd needs it.
+
+**Patent note.** Several concurrent copies of an *open-world* zone, with a hand-over at its border, is close to what
+Blizzard's patent claims; our notes estimate that it expires in 2032. Private dungeon and match copies entered by portal are treated
+separately there. Get legal advice before shipping open-world copies.
+
+### One tick of an area
+
+1. Take the queued player intents and messages.
+2. Step `game` once. It sees only its state, the tick number and those inputs.
+3. Work out who sees what, from a grid.
+4. Fill each player's send budget in priority order.
+5. Hand changes to `characters` and messages to services.
+
+Nothing in a tick waits: no database, no disk, no reply. An answer arrives as an input to a later tick.
+
+### Movement
+
+The client sends what the player **wants**, never where they are:
+
+1. Each input has a sequence number, tick, buttons and facing. The client applies it at once and keeps it.
+2. The server runs the same `game` movement step and replies with the state and the last input it used.
+3. The client drops the inputs that are confirmed and replays the rest from the server's state. It smooths a small difference and jumps for a large one.
+
+- The server accepts inputs no faster than time passes, holds a few to even out the network, and repeats the last one briefly if none arrives.
+  This limit replaces speed checks: speed, flying and teleport cheats have nothing to send.
+- Roots, snares, stuns and knockbacks change server state at a tick. The client corrects itself, and there is nothing to acknowledge.
+- Collision, height and line of sight use one cooked map, the same on both sides.
+- Abilities are judged by the positions the server has when they arrive. No rewinding of time, because abilities choose a target, not a point of aim.
+- Visibility starts at one distance and ends at a slightly larger one, so units at the edge do not flicker. Distances are settings of each zone.
+
+### Crowds
+
+Designed in from the start, since the cost is quadratic:
+
+| Priority | Sent | Under load |
+|---|---|---|
+| 1 | Your own state, your target, whoever attacks you | Always |
+| 2 | Group members, nearby enemies | Less often |
+| 3 | Other movement, auras | Batched, less often, nearest first |
+| 4 | Facing of others, emotes, cosmetics | Dropped first |
+
+Never dropped: spawns and removals, deaths, results of your own casts, and the facing of your target and attackers, since some abilities need to
+be behind.
+
+Each player has a byte budget per tick. An update that does not fit waits, and is replaced by a newer one for the same
+thing. If a tick still overruns, the area lowers detail, then refuses entry. It never just falls behind.
+
+### Durable state
+
+- `characters` is the **only** writer of character data, so fencing is needed in one place.
+- A character is **checked out** to one area with an epoch that increases each time. Changes carry the epoch, and older
+  ones are refused. A node that was presumed dead and returns cannot overwrite anything.
+- Changes are typed deltas with a sequence number, so a resend is harmless.
+
+| Data | When it is safe | On a crash you lose |
+|---|---|---|
+| Anything that changes items or currency, **with everything else the same action changes** | Committed before it counts | Nothing |
+| A boss kill and its loot; a match result and its ratings | Committed together | Nothing |
+| Experience from kills, skill gains, reputation, explored places | Sent at once, written within a second | About a second |
+| Position, health, cooldowns, charges, durability | Every few seconds and on leaving | A few seconds |
+
+The class belongs to the **action**, not the kind of data. Handing in a quest takes items and gives items, gold, experience and "done" in one
+transaction. Otherwise a crash could keep the reward and leave the quest open. The same goes for paying a trainer and learning the spell.
+
+#### Item transactions
+
+Every movement of items or currency is one `ItemTransaction`: an id, a reason and a list of lines.
+
+- **One owner.** An item belongs to exactly one character, mail, auction or guild tab, in one table.
+- **Preconditions.** Each line says what must still be true: owned by X, count N, version V, balance at least M. If one fails, nothing happens.
+- **Nothing from nothing.** For each item type and currency the lines add up to zero, unless the reason is a named source or sink such as loot,
+  vendor or repair. This protects stacks and gold, which have no row of their own.
+- **Creation has a key,** such as (dungeon run, corpse, slot) or (character, quest). Asking twice creates once.
+- **Pending.** Between request and commit the area locks the items and the client shows them grey. The answer is an input to a later tick.
+- **The log is the transaction table itself**, not a second write.
+
+All of it is in **one database per realm**, since a transaction cannot cross two. Split it only after measuring, and then with a designed
+two-step transfer.
+
+- **Services never write items.** Mail, market and guilds own their texts, lists, ranks and searches, and ask `characters` for the transaction.
+  Limits, such as a guild's daily withdrawal, are checked inside it.
+- **Offline characters** are changed only through mail, so nobody writes a character that an area might check out.
+- **Unknown items** at loading, such as after a bad content release, are set aside and reported. They are never deleted.
+
+Start with MariaDB, which dmangos already speaks, behind the interface in `store`.
+
+### Changing area
+
+1. The old area freezes the character and sends its final changes.
+2. `characters` commits them and checks the character out to the new area, with a new epoch.
+3. The new area creates the player. The gate switches its route. The client keeps its connection.
+
+If any step fails, the character belongs to whoever holds the latest epoch, and can be loaded there again.
+
+### Services
+
+The dmangos pattern, which JAM independently supports:
+
+```d
+@Service("matchmaking")
+struct Matchmaking
+{
+    @Call Ticket join(in JoinQueue request);
+    @Call void leave(in LeaveQueue request);
+    void tick(Duration elapsed);
+}
+
+services.call!(Matchmaking.join)(JoinQueue(player, mode), (Ticket ticket) { ... });
+```
+
+The caller names a service, never a machine. On the same node the call is direct. Elsewhere it is a message, held while
+the service has no host. Calls may be repeated after a failure, so every request has an id, and a repeated one gets
+the remembered answer.
+
+| Service | Owns | When |
+|---|---|---|
+| `presence` | Who is online, where, and through which gate; friends, ignore, chat other than say and yell, mutes | With groups |
+| `groups` | Members, roles, leader, ready check; which dungeon copy a group uses | First party play across areas |
+| `matchmaking` | Queues, proposals, rating rules | First public match |
+| `guilds`, `market` with mail | Their texts, lists and rules | Later |
+
+There is **one population**: no enemy factions, so anyone can talk to, group with and queue with anyone. A match makes its own teams. They are not groups, so a player's party survives the match unchanged.
+
+Keep the number of services small. A thing becomes a service when players in different areas must share it, not because
+it has a name. AI, combat, loot and inventory rules belong to the area.
+
+### When something fails
+
+| Lost | What happens |
+|---|---|
+| Area node | Its areas restart elsewhere; players reload from `characters`. A match in progress is void: no rating change, no penalty, back to the front of the queue. A dungeon continues from its last finished boss |
+| Gate | Clients reconnect through another with their ticket; the character waits in the world for 30 seconds |
+| Service | Placed on another node, state from its last save; calls wait meanwhile |
+| `characters` or the database | Play continues briefly on queued changes; everything that moves items or currency, and area changes, pause; then logins stop |
+| Coordinator | Nothing visible: nodes keep their table. No new placement until the standby takes over |
+
+## 3. Security
+
+- The client sends intents, never results. `game` on the server decides.
+- The password goes only to auth, over TLS. Everything else accepts a signed, short-lived ticket.
+- Only auth and gate have public addresses. Internal links authenticate each other.
+- The gate limits rate and size per message type before anything is decoded.
+- Movement is simulated from inputs, as section 2 describes, so there is no position to check. Hidden enemies are not sent to the client at all, and
+  combat messages and sounds must not reveal them.
+- Staff commands have their own messages and are never read from chat. Each names the role it needs.
+- Mute, ban and ignore apply to the account. A report stores the chat lines from the server, not from the reporter. Required before strangers can type.
+- Every staff command and every movement of currency or items is logged with who, what and when.
+
+## 4. Prohibited patterns
+
+| # | Prohibited | Instead |
+|---|---|---|
+| V1 | Waiting on the database, disk or network in a tick | Queue it; the answer is a later input |
+| V2 | Two owners of an entity, character or service, even briefly | Check-out with an epoch |
+| V3 | Writing character data from an area node | Send a delta to `characters` |
+| V4 | Taking an item and giving it in separate transactions | One transaction with a unique id |
+| V5 | Sending to everyone nearby without a budget | The priority queue |
+| V6 | An id or address that reveals which node owns something | Ask the placement table |
+| V7 | Network calls between things on one node | Direct calls; the service layer decides |
+| V8 | A new process type for every feature | An area rule or a service |
+| V9 | Assuming a message arrives exactly once | Ids, and remembered answers |
+| V10 | One player cap for every area | A cap per area |
+| V11 | `game` knowing it is distributed | `server` translates |
+| V12 | Roles sharing a pointer, global or cache because they happen to be in one process | A declared call with message structs |
+| V13 | `--all` on a public address | Auth and gate as their own processes |
+
+## 5. Testing and operation
+
+- **Headless clients** from the first networked build. They speak the real protocol and can crowd one spot.
+- **Replay.** `game` is deterministic, so logging an area's inputs reproduces a bug or a disputed match exactly, in the same build on the same kind
+  of processor. Between client and server, small floating-point differences are expected and covered by the correction tolerance.
+- **Economy test.** Random sequences of item operations never change the totals, and sending a transaction twice changes nothing.
+- **Bad network test.** Movement is judged with added delay, jitter and loss, never only on a local network.
+- **Split test.** The same end-to-end tests run twice: once with `--all`, and once with every role in its own process
+  on one machine. Both must pass with the same results. This is what exposes hidden shared state, so it runs on every change.
+- **Fault tests.** Kill each role in the middle of a trade, an area change and a save. Nothing may duplicate or vanish.
+- **Measure** tick time (median, 99th percentile, worst), bytes per player, queue lengths, save delay. Alarm on the worst tick.
+- **Drain** before an update: no new players, finish matches, move the rest, stop.
+
+## 6. Build order
+
+1. `server --all`: one area, in-memory storage, two clients.
+2. `store` and `characters`, with epochs, item transactions and the economy test, still in one process.
+3. Many areas per node, and matches created on demand.
+4. Interest grid, send budgets and headless clients. Find the crowd limit and write it down.
+5. `cluster` links between processes, auth and gate as separate processes, and the split test. **Required before any public test.**
+6. The rest of `cluster`: placement, area nodes and services on other machines, fault tests.
+
+Step 6 is worth starting when one machine is measurably not enough. Steps 1 to 5 already fix the boundaries it needs.
+
+## 7. Sources
+
+1. David Ray, [Let's Talk About Servers!](https://web.archive.org/web/20141011055441/http://www.wildstar-online.com/en/news/lets-talk-about-servers), Carbine Studios, 12 April 2013 (archived).
+2. [Megaservers are coming to WildStar!](https://web.archive.org/web/20140905001822/http://www.wildstar-online.com/en/news/megaservers-are-coming-to-wildstar), September 2014, and [It's Megaservers time!](https://web.archive.org/web/20141015043311/http://www.wildstar-online.com/en/news/2014-10-13-its-megaservers-time), October 2014 (archived).
+3. Joe Rumsey, *Network Serialization and Routing in World of Warcraft*, GDC 2013: [overview](https://www.gdcvault.com/play/1017733/Network-Serialization-and-Routing-in), [slides](https://media.gdcvault.com/gdc2013/slides/822575Rumsey_Joe_Network_Serialization_and%20(1).pdf).
+4. Tom Ellis, quoted in [PC Gamer](https://www.pcgamer.com/the-server-tech-that-saved-wow-10-years-ago-is-causing-problems-for-classics-season-of-discovery-dev-reveals-a-layer-is-actually-just-sharding-with-a-lot-of-sticky-tape/), 19 February 2024.
+5. [Engineer's Workshop: Recreating the Ahn'Qiraj War Effort](https://worldofwarcraft.blizzard.com/en-us/news/23504702), Blizzard, 20 August 2020.
+6. [US 10,086,279 B2](https://patents.google.com/patent/US10086279B2), *Cross-realm zones for interactive gameplay*. Analysis in dmangos `docs/research/SERVICES-RESEARCH.md`.
+7. GDC Austin 2009 keynote, reported by [Kotaku](https://kotaku.com/the-numbers-of-warcraft-5362009).

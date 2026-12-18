@@ -1,0 +1,547 @@
+# Engine architecture
+
+A game engine and game in D, written from scratch: OpenGL for rendering, our own platform layer for
+Linux (X11/GLX, ALSA) and Windows (Win32/WGL, WASAPI). No SDL, no GLFW, no FMOD.
+The one embedded third-party library is Lua 5.4, for UI scripts.
+
+The structure is informed by the [WoW 3.3.5a decompilation](https://github.com/bloodfangx/wow-3.3.5-decomp)
+(commit `20f9120`), which shows both what to copy and what to avoid. References such as
+`Net/NetClient/NetClient.cpp:414` are paths under its `WoW/Source/` or `Engine/Source/`.
+
+Words used strictly here: **must** and **must not** are rules a build check enforces or a reviewer rejects.
+
+## 0. What the reference teaches
+
+WoW's source has two halves. `Engine/Source` is mostly layered: math (`Tempest`) knows almost nothing,
+the GPU layer (`Gx`) sits on it, then fonts (`Gxu`), models (`Model2`) and widgets (`Frame`). `WoW/Source`
+is one knot. Counting `#include` lines between modules:
+
+| Pair | One way | Other way |
+|---|---:|---:|
+| `Ui` and `Object` (game entities) | 470 | 155 |
+| `UIUtil` and `Object` | 55 | 34 |
+| `Object` and `WorldClient` (world renderer) | 46 | 20 |
+| `Magic` (spells) and `Ui` | 17 | 55 |
+| `DB` (data tables) and `Object` | 26 | 170 |
+
+| Copy this | Where |
+|---|---|
+| One GPU interface; the API behind it is replaceable | `Gx/CGxDevice`, with D3d, D3d9Ex and OpenGL backends |
+| OS code in its own directory per system, behind shared headers | `Os/Win32`, `Os/Win64` |
+| Network threads queue events; the main thread drains them | `NETEVENTQUEUE::AddEvent` / `Poll` |
+| File reads are queued to worker threads, with priorities | `Services/AsyncFile.h` |
+| A model's shared data is separate from its instances | `Model2/M2Shared.h`, `M2Model.h` |
+| Game data is typed tables, looked up by id | `DB/WowClientDB.h` |
+| The UI learns of changes through named events | `FrameScript_SignalEvent` |
+
+| Avoid this | Where |
+|---|---|
+| Transport knows game objects and login screens | `NetClient.h` includes `Object_C.h`; `NetClient.cpp:414` calls `CGlueMgr` |
+| UI code builds packets by hand | about 270 `ClientServices::Send2` calls in `Ui`, e.g. `Ui/CalendarEvent.cpp:547` |
+| UI code registers packet handlers | 210 `SetMessageHandler` calls in `Ui` |
+| UI code opens archive files | `Ui/MinimapFrame.cpp:972`, `Ui/WorldMap.cpp:194` |
+| Entity code sets render state and draws | `Object/ObjectClient/UnitMissileTrajectory_C.cpp:575-656` |
+| Engine code includes game code | `Model2/M2Model.cpp:38-39` looks up the game's animation table |
+| Each data record reads itself from the archive, field by field | `DB/Rec/MapRec.cpp`, 66 separate reads |
+| Parsers cast file bytes to structs, trusting chunk sizes | `CMapObj::Load`, `WorldClient/MapObjRead.cpp:58` |
+
+Every prohibition in section 4 comes from one of these.
+
+**Using the reference.** The repository has no licence file and reconstructs a proprietary binary. Learn
+structure from it; do not copy or translate its code. The same care applies to dmangos: it is
+AGPL-3.0-or-later and partly derived from other projects, so check `PROVENANCE.md` before moving a file here.
+
+## 1. Modules
+
+One repository, one dub package per module, one directory each.
+
+| Module | Owns | Does not own |
+|---|---|---|
+| `core` | Math, byte readers and writers, ids, logging, job queue, clock types, input event types, table attributes | Anything that calls the OS |
+| `platform` | Window, GL context, input, audio device, sockets, files, threads, time | Mixing, drawing, packet meaning |
+| `scene` | The plain data handed to the renderer each frame: cameras, instances, lights, 2D draw lists, font metrics | Any behaviour |
+| `gpu` | The only OpenGL calls: buffers, textures, shaders, pipelines, passes | What a mesh or a character is |
+| `assets` | **Asset pipeline, run time:** virtual files, our cooked formats, async loading, caching, data tables | GL objects, third-party formats |
+| `formats` | **Asset pipeline, offline:** importers for glTF, PNG, WAV and, if wanted, MPQ/BLP/M2/DBC | Anything shipped in the game |
+| `render` | **Renderer:** culling, sorting, materials, shadows, terrain, particles, 2D pass, GPU asset cache | Game state, UI layout |
+| `audio` | Mixer, voices, 3D panning, streaming | Choosing which sound an event makes |
+| `net` | **Network, transport:** connections, framing, channels, encryption, statistics | Message meaning |
+| `protocol` | **Network, messages:** message structs, opcodes, the generated serializer | Sockets, game rules |
+| `ui` | **UI:** widgets, layout, focus, text editing, animation, draw list output | Game state, packets, GL |
+| `script` | The Lua VM behind a D interface: states, calls, limits, error capture | Widgets, game concepts |
+| `uiscript` | **UI scripting:** widgets, events and view models exposed to Lua | Widget behaviour, rules |
+| `game` | **Game logic:** entities, movement, combat, abilities, collision, AI. Deterministic, fixed step | Everything outside the simulation |
+| `content` | Scripts for the few spells, creatures and bosses that rows cannot express; see [GAMEPLAY.md](GAMEPLAY.md) section 5 | Rules anyone else needs |
+| `uimodel` | The structs shared by `client` and UI scripts: view models, events, queries, actions | Behaviour |
+| `client` | Joins them: prediction, interpolation, input to intents, game events to effects, UI view models | Rules |
+| `store` | Database connections, transactions, typed queries | What the data means |
+| `cluster` | Links between nodes, placement, generated service calls | Game rules, client connections |
+| `server` | Sessions, authority, visibility, saving: see [SERVER.md](SERVER.md) | Presentation |
+| `apps` | `main` for `game`, `server`, `cook`, `studio`: creates things, wires them, runs the loop | Logic |
+
+### Platform backends
+
+Chosen at compile time with `version (linux)` and `version (Windows)`. Both export the same names and a
+`static assert` checks them against one required shape. There is no run-time interface: only one can exist
+in a build.
+
+| Service | Linux | Windows |
+|---|---|---|
+| Window, input | Xlib, XInput2 for raw mouse (Wayland through XWayland) | Win32, Raw Input |
+| GL context | GLX, 4.5 core | WGL with `wglCreateContextAttribsARB` |
+| Audio device | ALSA, `libasound.so.2` opened with `dlopen` | WASAPI shared mode |
+| Sockets | non-blocking, `epoll` | Winsock, `WSAPoll` |
+| Gamepad | evdev | XInput |
+
+The audio device knows nothing of mixing. It calls back for samples:
+
+```d
+alias FillAudio = void delegate(scope float[] interleaved) nothrow @nogc;
+```
+
+### Starting point
+
+An empty directory. No code, assets or formats come from earlier engine attempts; every module is written new
+against this file.
+
+## 2. Dependencies
+
+A module may import **only** what its row lists. Anything absent is forbidden.
+
+| Layer | Module | May import |
+|---:|---|---|
+| 0 | `core` | (nothing) |
+| 1 | `platform` | `core` |
+| 1 | `scene` | `core` |
+| 1 | `protocol` | `core` |
+| 1 | `game` | `core` |
+| 1 | `script` | `core` |
+| 1 | `uimodel` | `core` |
+| 2 | `assets` | `core`, `platform` |
+| 2 | `gpu` | `core`, `platform` |
+| 2 | `net` | `core`, `platform` |
+| 2 | `store` | `core`, `platform` |
+| 2 | `ui` | `core`, `scene` |
+| 2 | `content` | `core`, `game` (only `game.scripting`) |
+| 3 | `render` | `core`, `scene`, `assets`, `gpu` |
+| 3 | `audio` | `core`, `platform`, `assets` |
+| 3 | `cluster` | `core`, `net` |
+| 3 | `formats` | `core`, `assets` |
+| 3 | `uiscript` | `core`, `scene`, `ui`, `uimodel`, `script` |
+| 4 | `client` | `core`, `scene`, `assets`, `audio`, `net`, `protocol`, `ui`, `uimodel`, `uiscript`, `game` |
+| 4 | `server` | `core`, `assets`, `net`, `protocol`, `game`, `store`, `cluster` |
+| 5 | `apps` | any module; only `cook` and `studio` may import `formats` |
+
+Imports always point to a lower layer, so there are no cycles.
+
+```
+                           apps
+              ┌─────────────┼──────────────┐
+           client         server         (cook, studio)
+   ┌───┬─────┼─────┬────┬─────┐               │
+  ui  game protocol net audio assets       formats
+   │                                          │
+ scene ◄───────── render ─────► gpu         assets
+                     └────────► assets
+            everything ─────► core
+```
+
+(The table is authoritative; the picture leaves some arrows out.)
+
+### How the separated modules still cooperate
+
+| Need | Route |
+|---|---|
+| Draw the world | `client` reads `game`, fills a `scene.Frame`; the app passes it to `render` |
+| Draw the UI | `ui` returns a `scene.DrawList`; the app passes it to `render` |
+| Click a button that casts | The Lua handler requests an action; `uiscript` queues its id; `client` turns it into a `game` intent and a `protocol` message |
+| A packet changes the world | `net` gives bytes; `protocol` decodes; `client` applies the result to `game` |
+| A hit makes a sound and a flash | `game` appends a `GameEvent`; `client` maps it to an audio cue and a `scene` effect |
+| Rules need spell data | `game` declares the record type; `client` or `server` loads the table and passes it in |
+| Rules need the collision map | `game` declares its type and decoder, using only `core`; `assets` loads it; `client` and `server` pass it in |
+| An encounter needs its script | `apps` passes the list from `content` to `server`; `game` calls it through `game.scripting` |
+| Low-level code must notify upwards | It returns a value or fills a queue. It never calls up |
+
+`protocol` and `game` do not know each other. `client` and `server` translate between message structs and
+simulation types. That costs a few mapping functions and lets the wire format and the rules change separately.
+
+### Inside `client`
+
+WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one home. These are separate from the start, and `checkdeps` treats each as a module:
+
+| Part | Owns |
+|---|---|
+| `client.state` | Login, characters, loading, world |
+| `client.predict` | The input ring, replay and smoothing; the predicted cast bar and global cooldown |
+| `client.view` | Interpolated positions of other units, animation choice |
+| `client.targeting` | Selection, tab order, focus, assist. A pure function of positions, facing and units |
+| `client.camera` | Third-person camera, with collision |
+| `client.input` | Key bindings, action bars, macros |
+| `client.models` | Fills the `uimodel` structs |
+| `client.cues` | `GameEvent` to sound and effect |
+| `client.cache` | Names and other player-made data, asked for once |
+
+### Threads
+
+| Thread | Owns | Talks through |
+|---|---|---|
+| Main | Window, GL context, `game`, `ui`, `client` | |
+| Network | Sockets, framing, encryption | Packet queues, both ways |
+| Audio | Mixer state | Lock-free command queue; never allocates or locks |
+| Workers | File reads, decompression, decoding | Job queue in, finished assets out |
+
+One frame on the main thread: platform events, drain packets, zero or more fixed `game` steps, `client`
+interpolation, `ui`, finish a bounded number of GPU uploads, `render`, swap.
+
+### Enforcement
+
+1. **dub.** Each `dub.json` lists exactly its row above. Importing a higher layer then fails to compile.
+2. **An import check.** dub also exposes the dependencies of dependencies, so `render` could import
+   `platform` unnoticed through `gpu`. A small tool, `tools/checkdeps`, must read the table above, scan
+   `import` lines and fail on anything not listed. Run it with the tests. Write it before the second module.
+3. **The server build.** It links no GL, X11 or audio library. If it needs one, a layer has leaked.
+
+## 3. Data contracts
+
+Two rules cover both files and packets:
+
+- **Bytes are untrusted.** Decoding checks every length, count, index and enum before using it, and throws
+  `WireException`. Only the boundary catches it: the asset loader marks the asset failed, a session disconnects.
+- **Decoding is pure.** Bytes in, a value out, no file, socket, GL or global access. So every decoder is
+  testable and runs on any thread.
+
+Shared by both, in `core.bytes`, little-endian and bounds-checked:
+
+```d
+struct ByteReader          // over const(ubyte)[]
+{
+    const(ubyte)[] take(size_t n);   // throws WireException when short
+    T get(T)();
+    bool empty() const;
+}
+struct ByteWriter { void put(T)(T value); void raw(scope const(ubyte)[] bytes); }
+```
+
+### 3.1 Files
+
+Data passes through these stages, and each knows only its neighbour:
+
+```
+source file ─► formats.import ─► Asset struct ─► Format.encode ─► pack       (cook, offline)
+pack ─► FileSource.read ─► Format.decode ─► Asset struct ─► render upload    (game)
+```
+
+**Where bytes come from.** Directory (development), pack (shipped) and memory (tests) implement this. An MPQ
+reader can too, in `formats`, for use by `cook`.
+
+```d
+interface FileSource
+{
+    bool has(scope const(char)[] path);
+    immutable(ubyte)[] read(scope const(char)[] path);
+}
+```
+
+Paths are lower case, `/`-separated, relative and without `..`. Sources are stacked, and the last one mounted
+wins, like WoW's patch archives.
+
+**What a format is.** Any type that satisfies this, checked at compile time:
+
+```d
+struct FormatId { char[4] magic; ushort version_; }
+
+enum isAssetFormat(F) =
+    is(F.Asset == struct)
+    && is(typeof(F.id) : const FormatId)
+    && is(typeof((ref ByteReader r) pure @safe => F.decode(r)) : F.Asset function(ref ByteReader) pure @safe)
+    && is(typeof((ref ByteWriter w, const ref F.Asset a) pure @safe { F.encode(w, a); }));
+```
+
+```d
+struct MeshFormat
+{
+    alias Asset = MeshData;                 // plain arrays, no GL names
+    enum id = FormatId("EMSH", 1);
+    enum maxVertices = 65_535, maxIndices = 1_000_000;
+
+    static MeshData decode(ref ByteReader r) pure @safe;
+    static void encode(ref ByteWriter w, const ref MeshData m) pure @safe;
+}
+static assert(isAssetFormat!MeshFormat);
+```
+
+The loader, not each format, reads the common header: magic, version, payload length, checksum. A version
+mismatch means "cook again"; the game carries no upgrade code.
+
+**How it is requested.** Never blocking, always by handle:
+
+```d
+struct Handle(T) { uint index; uint generation; }
+enum LoadState { empty, queued, ready, failed }
+
+// AssetStore
+Handle!(F.Asset) request(F)(AssetId id, Priority priority) if (isAssetFormat!F);
+LoadState state(T)(Handle!T handle);
+const(T)* peek(T)(Handle!T handle);         // null unless ready; valid for this frame
+```
+
+`AssetId` is a 64-bit hash of the path, in `core`, so `scene` can name assets without knowing the store.
+`cook` rejects collisions. `render` draws a placeholder for whatever is not ready or has failed.
+
+**Data tables.** The record type is the schema. `game` declares it, `assets` generates the reader:
+
+```d
+@Table("cooldown_categories") struct CooldownCategoryDef
+{
+    @Key uint id;
+    @MaxLength(64) string name;
+}
+
+@Table("spells") struct SpellDef            // shortened; see GAMEPLAY.md
+{
+    @Key SpellId id;
+    @Ref!TextDef TextId name;
+    Power power;
+    uint cost, castMs, cooldownMs;
+    @Optional @Ref!CooldownCategoryDef uint category;   // cook checks that the row exists, unless 0
+}
+```
+
+A field can be a **tagged union**: one of several structs, each with named fields, as creature rules, conditions and objectives need. `cook`
+rejects a row that fills in the wrong one. Text for players lives in one `texts` table by id and language, never in other records.
+
+Every change to a record changes its layout hash, stored in the cooked table, so old data is refused.
+
+**Importers** turn foreign bytes into our `Asset` structs and stop there. WoW formats are useful test input from
+a client you own. The game itself must never depend on them or ship Blizzard data.
+
+### 3.2 Packets
+
+**A message is a plain struct.** Its direction and opcode are attributes; the serializer is generated from the
+fields in declaration order. Nobody writes `put` and `get` calls for a message.
+
+```d
+enum Opcode : ushort { hello = 1, castSpell, spawnUnit }
+
+@ToServer(Opcode.hello)       struct Hello       { ulong protocol; @MaxLength(32) string name; }
+@ToServer(Opcode.castSpell)   struct CastSpell   { uint request; uint spell; uint target; }
+@ToClient(Opcode.spawnUnit)   struct SpawnUnit
+{
+    uint unit;
+    uint definition;
+    float[3] position;
+    float facing;
+    @MaxLength(16) uint[] auras;
+}
+
+alias Messages = AliasSeq!(Hello, CastSpell, SpawnUnit);
+
+void encode(T)(ref ByteWriter writer, const ref T message);
+T decode(T)(const(ubyte)[] body_);          // the whole body or an exception
+```
+
+| Rule | Enforced by |
+|---|---|
+| A string or array has `@MaxLength` | Does not compile without it |
+| Its length is checked before allocating | Generated decoder |
+| Leftover bytes are an error | `decode` |
+| Strings are valid UTF-8 | `decode` |
+| Floats from a client are finite and in range; ids exist; the action is allowed | `server`, before `game` sees them |
+| Both ends agree on the format | `protocolHash`, below |
+
+`protocolHash` is computed at compile time from every message's name, opcode, field names, types and limits.
+`Hello` carries it first, and a mismatch disconnects with "update your client". No version number to forget.
+
+**Transport** moves opaque frames and never looks inside:
+
+```d
+enum Channel : ubyte { reliable, unreliable }
+enum LinkState { connecting, open, closed }
+struct Packet { ushort op; immutable(ubyte)[] body_; }
+
+interface Connection
+{
+    void send(Channel channel, ushort op, scope const(ubyte)[] body_);
+    bool receive(out Packet packet);        // false when the queue is empty
+    LinkState state() const;                // polled; there are no callbacks upwards
+    void close();
+}
+```
+
+A frame is `ushort length, ushort op, body`, inside the encrypted stream. Start with TCP for both channels.
+UDP for `unreliable` needs no change to this interface and **must come before movement is judged over a real network**: with TCP one lost
+packet delays every position after it. An in-memory pair implements it for tests
+and for solo play, so solo and multiplayer run the same path.
+
+**Dispatch** is one generated `switch` per side, in `client` and in `server`:
+
+```d
+@Handles(State.inWorld) void onCast(in CastSpell message) { ... }
+```
+
+Two handlers for one message, or a message for the side with none, must be compile errors. A message in the
+wrong session state is refused before decoding.
+
+### 3.3 UI scripts
+
+Screens are written in Lua; widgets, layout and drawing stay in D. Lua tables also describe the layout, so there
+is one language and no XML parser. `client` loads the script text through `assets` and hands it to `uiscript`.
+
+```lua
+local bar = ui.StatusBar { width = 200, height = 12, anchor = { "bottom", 0, 40 } }
+
+ui.on("player.health", function(player)
+    bar:setRange(0, player.maxHealth)
+    bar:setValue(player.health)
+end)
+
+ui.Button { text = "Cast", onClick = function() ui.request("cast", { slot = 1 }) end }
+```
+
+Scripts touch the program in exactly these ways, all declared in D and bound by generated code:
+
+| Contract | Direction | Form |
+|---|---|---|
+| View model | `client` → script | A D struct, copied to a read-only Lua table |
+| Event | `client` → script | A name with one view model type; an unknown name is an error |
+| Keyed view | `client` → script | The same struct for any unit: `ui.watch("unit.health", "party2", fn)`. Only what is watched is sent, once a frame |
+| Query | script → `client` → script | A question with arguments, such as one item's tooltip. The answer is pending, ready or failed |
+| Action | script → `client` | A name with one argument struct, validated like a packet, then queued. It always ends in "accepted" or a typed error |
+| Live widget | D | Cast bars, cooldown sweeps, nameplates and floating numbers move in D. A script binds one to a unit or a time span, and styles it |
+| Condition | script → D | Text such as `"combat and not mounted"`, parsed when set and evaluated in D. Also used by macros. A mistake is refused, never true |
+
+- **Sandbox.** No `io`, `os`, `debug`, `package` or bytecode loading. Each state has a memory limit, and each call
+  an instruction limit.
+- **Errors.** Every call into Lua is protected. A failing handler is logged with its traceback and switched off; the
+  rest of the UI continues.
+- **Boundary.** A D exception must not unwind through Lua's C frames, and a Lua error must not jump over D frames
+  that need cleanup. The generated wrapper catches the D exception, leaves its scopes, and only then raises in Lua.
+- **Lifetime.** Lua holds generational widget handles, never D pointers. Using a destroyed widget is a Lua error.
+- **Reload.** Scripts reload while the game runs: destroy the state and its widgets, run again, resend view models.
+
+**Protected actions.** Each action struct declares who may request it, from the first one on:
+
+| Attribute | Meaning | Examples |
+|---|---|---|
+| `@TrustedOnly` | Our own scripts only | Movement, casting directly |
+| `@Needs(Gesture)` | Only during a real key press or click | Trade, joining a queue, buying |
+| `@Needs(OutOfCombat)` | Not during combat | Changing bars, key bindings, macros |
+
+Scripts are ours for now. Addons would each get their own Lua state, so they cannot disturb ours. To cast, an addon sets up a `SecureButton` out of
+combat, and D performs the action on the press. This limits automation by addons; it is no defence against a modified client.
+
+### 3.4 Tests every contract needs
+
+- Round trip: `decode(encode(x)) == x`.
+- Every truncated prefix throws `WireException`, and so does one extra byte.
+- Counts over the limit throw before allocating.
+- Random bytes never crash, hang or exceed the memory limit.
+
+## 4. Prohibited patterns
+
+"Seen in" names the place in the reference that shows the cost.
+
+### Game logic
+
+| # | Prohibited | Instead | Seen in |
+|---|---|---|---|
+| G1 | Reading files, packs or MPQs | Receive typed tables and collision data as arguments | `DB/Rec/MapRec.cpp` |
+| G2 | Drawing, or importing `gpu`, `render` or `scene` | Expose state; `client` builds the frame | `UnitMissileTrajectory_C.cpp:575` |
+| G3 | Calling the UI or playing sounds | Append a `GameEvent` | `Object` → `Ui`, 155 includes |
+| G4 | Sending or parsing packets | Take intents, return results | `Object`, about 140 sends |
+| G5 | Wall clock, global random state, or iteration over an unordered table | Tick number, seeded generator, ordered containers | |
+| G6 | Frame time in rules | Fixed step only | |
+| G7 | Code for one spell, class, creature or map | Data, as [GAMEPLAY.md](GAMEPLAY.md) describes; its section 8 has the full list | |
+| G8 | A function that calculates a result and also applies it | `resolve`, then `apply` | Emulators: shields are used up while damage is calculated |
+
+### Network
+
+| # | Prohibited | Instead | Seen in |
+|---|---|---|---|
+| N1 | Any rendering, UI or entity logic in `net` or `protocol` | Queue packets; `client` interprets them | `NetClient.h`, `NetClient.cpp:414` |
+| N2 | Hand-written field-by-field packets outside `protocol` | Message structs | `Ui/CalendarEvent.cpp:547` |
+| N3 | Handlers registered at run time from anywhere | One generated dispatcher per side | 210 registrations in `Ui` |
+| N4 | Touching game state from the network thread | Drain the queue on the main thread | |
+| N5 | Trusting a count, id, position or result from a client | Validate, then let `game` decide | |
+
+### Renderer and GPU
+
+| # | Prohibited | Instead | Seen in |
+|---|---|---|---|
+| R1 | GL calls or GL names outside `gpu` | `gpu` types | 137 `Gx` calls in `Ui` |
+| R2 | `render` asking `game` for anything | Everything it needs is in `scene.Frame` | `WorldClient` → `Object`, 20 includes |
+| R3 | Changing game state while drawing | Rendering reads a `const` frame | |
+| R4 | State left set for the next draw to inherit | Complete pipeline state with each draw | `GxRsSet` sequences |
+| R5 | File reads or decoding during a frame | Request early; draw a placeholder | |
+
+### UI
+
+| # | Prohibited | Instead | Seen in |
+|---|---|---|---|
+| U1 | Reading entities directly | View models filled by `client` | `Ui` → `Object`, 470 includes |
+| U2 | Sending packets | Request an action | about 270 sends in `Ui` |
+| U3 | Opening files | Name an `AssetId` | `Ui/MinimapFrame.cpp:972` |
+| U4 | Deciding rules, such as whether a cast is allowed | Show what the view model says | |
+| U5 | Engine widgets that know a game screen | Game screens are Lua scripts | `Frame/CSimpleColorSelect.cpp:27` |
+
+### UI scripts
+
+| # | Prohibited | Instead |
+|---|---|---|
+| S1 | Lua outside `script` and `uiscript`, above all in `game` or `server` | D code and data tables |
+| S2 | Hand-written bindings using the Lua stack | Generated from D signatures and structs |
+| S3 | Giving scripts entities, packets, files or D pointers | View models, actions, `AssetId`s, handles |
+| S4 | Polling state in a per-frame script handler | React to events; animate with D animations |
+| S5 | Trusting an action because our own script sent it | `client` validates it, and the server decides |
+
+### Assets and data
+
+| # | Prohibited | Instead | Seen in |
+|---|---|---|---|
+| A1 | Casting file bytes to a struct pointer, or patching offsets in place | Decode into a new value | `MapObjRead.cpp:58`, `M2Shared.cpp:135` |
+| A2 | Using a size or offset from a file unchecked | `ByteReader` and explicit limits | `MapObjRead.cpp:58` |
+| A3 | Third-party formats in the shipped game | Import in `cook` | |
+| A4 | A record type that reads itself | Generated table reader | `DB/Rec/*.cpp` |
+| A5 | Retrying or aborting the program on a missing asset | `LoadState.failed`, a placeholder and one log line | `CMap::SafeOpen`, `Map.cpp:2454` |
+
+### Platform and code in general
+
+| # | Prohibited | Instead |
+|---|---|---|
+| P1 | `version (Windows)` or `version (linux)` outside `platform` | Add a service to `platform` |
+| P2 | OS types (`HWND`, `Display*`, `snd_pcm_t*`) in a public signature | Opaque structs |
+| P3 | Locks, allocation, the GC or logging on the audio thread | `nothrow @nogc` and the command queue |
+| P4 | Mutable module-level variables as shared state | Pass it in; `apps` creates it |
+| P5 | An "engine", "context" or "manager" object that reaches everything | Pass the two or three things needed |
+| P6 | `@trusted` on a whole function body | Wrap the one unsafe call and say why it is safe |
+| P7 | GC allocation per frame in hot paths | Reused buffers or a per-frame arena |
+
+An exception to any rule needs a line in this file saying where, why and when it ends.
+
+## 5. Build order
+
+Each step runs on both systems before the next begins.
+
+1. `core`, `platform`, `tools/checkdeps`: a window, a cleared screen, a tone, an echoed socket.
+2. `game`: the first slice in [GAMEPLAY.md](GAMEPLAY.md), headless: spells, auras, stats and procs from tables, two classes, 3v3 and 3v5 in the `elimination` mode,
+   and movement over a collision map built in the tests, with the client's prediction tested under delay and loss.
+   `game` imports only `core`, so the tests pass in tables held in memory.
+3. `gpu`, `scene`, `render`: a smooth, lit mesh from memory, with one sun and soft shadows.
+4. `assets`, `formats`, `cook`: the grey human and the first surroundings from glTF through a pack, loaded without blocking.
+5. Skeletal animation: skeletons and clips in `formats` and `assets`, poses and blending in `client`, skinning in `render`.
+   The body idles, walks, runs and turns without sliding feet.
+6. `client`: grey humans moving over smooth ground at a fixed step, fighting with the rules from step 2.
+7. `protocol`, `net`, `server`: solo play through the in-memory connection, then over a socket.
+8. `ui`, `audio`: targeting, action bar, health and cast bars, nameplates and damage numbers built in D, and plain sounds from `GameEvent`s.
+   **Stop here until the fight is fun.**
+9. `script`, `uimodel`, `uiscript`: the same screens laid out and styled in Lua, with live reload. The moving parts stay D widgets. Then every new screen is a script.
+10. Final characters, places and effects, only once the checks at the end of [LOOK.md](LOOK.md) hold.
+
+## 6. Decisions
+
+| Question | Decision | Reason |
+|---|---|---|
+| Does the shipped game read MPQ? | No; only `cook` may | Our own pack is simpler, and no foreign format constrains the engine |
+| Is the UI scripted? | Yes, in Lua 5.4, with layout as Lua tables | Screens change without a rebuild, and Lua is small, portable C |
+| Which GL version? | 4.5 core | Direct state access suits rule R4; also debug output, compute and persistent buffers. Costs GPUs from before about 2012 |
+| Player addons? | Not yet | The contracts in 3.3 allow for them; opening them waits until the game works |

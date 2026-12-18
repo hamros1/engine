@@ -1,0 +1,9 @@
+.dub/
+/build/
+*.o
+*.obj
+*.a
+*.lib
+*.exe
+*-test-*
+/tools/checkdeps/checkdeps
