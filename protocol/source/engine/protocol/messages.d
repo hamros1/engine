@@ -1,0 +1,272 @@
+/// The gate protocol, in opcode order. All wire values are ours, from audit 8 §4.5.
+module engine.protocol.messages;
+
+import engine.core.flags : Flags;
+import engine.core.table : MaxLength;
+import engine.protocol.schema : AllowedIn, Channel, FlagBytes, Opcode, OnChannel, Rate, Secret,
+    State, ToClient, ToServer;
+import std.meta : AliasSeq;
+
+enum RefusedReason : ubyte
+{
+    wrongProtocol = 1, badTicket = 2, oldTicket = 3, full = 4, banned = 5, closing = 6,
+}
+
+enum GoodbyeReason : ubyte
+{
+    leaving = 1, closing = 2, replaced = 3, tooFast = 4, badMessage = 5, silent = 6,
+}
+
+@FlagBytes(1) enum MoveButton : ubyte
+{
+    forward = 0, back = 1, left = 2, right = 3, rise = 4, sink = 5, jump = 6,
+}
+
+@FlagBytes(2) enum MoverFlag : ubyte { inAir = 0, inWater = 1, alive = 2, mayTurn = 3, held = 4 }
+enum UnitKind : ubyte { player = 1, creature = 2, pet = 3 }
+enum PowerKind : ubyte { mana = 1, energy = 2, rage = 3 }
+enum RemoveReason : ubyte { outOfRange = 1, hidden = 2, gone = 3 }
+enum CastEnd : ubyte { launched = 1, stopped = 2, interrupted = 3 }
+
+enum CastResult : ubyte
+{
+    done = 0, unknownSpell = 1, dead = 2, stunned = 3, casting = 4, globalCooldown = 5, cooldown = 6,
+    lockedOut = 7, inCombat = 8, needsStealth = 9, noTarget = 10, badTarget = 11, targetDead = 12,
+    cannotSee = 13, outOfRange = 14, notFacing = 15, notInSight = 16, moving = 17, notEnoughPower = 18,
+    needsComboPoints = 19,
+}
+
+enum HitOutcome : ubyte { hit = 1, critical = 2, miss = 3, dodge = 4, parry = 5, immune = 6 }
+@FlagBytes(1) enum HitFlag : ubyte { periodic = 0, offHand = 1, triggered = 2 }
+enum AuraChange : ubyte { applied = 1, expired = 2, replaced = 3, broken = 4, removed = 5, died = 6 }
+enum MatchPhase : ubyte { waiting = 1, running = 2, over = 3 }
+
+@ToServer(Opcode.hello) @OnChannel(Channel.reliable) @AllowedIn(State.newConnection) @Rate(1) @Secret
+struct Hello
+{
+    ulong protocol;
+    uint build;
+    @MaxLength(256) ubyte[] ticket;
+}
+
+@ToClient(Opcode.refused) @OnChannel(Channel.reliable) @AllowedIn(State.newConnection)
+struct Refused
+{
+    ubyte reason;       /// Old clients must be able to read new reasons.
+    ushort retrySeconds;
+}
+
+@ToClient(Opcode.welcome) @OnChannel(Channel.reliable) @AllowedIn(State.newConnection)
+struct Welcome
+{
+    uint session, tick;
+    ubyte tickRate, sendRate;
+}
+
+@ToServer(Opcode.ping) @OnChannel(Channel.unreliable) @AllowedIn(State.afterLogin) @Rate(4)
+struct Ping
+{
+    uint sequence, clientTime;
+}
+
+@ToClient(Opcode.pong) @OnChannel(Channel.unreliable) @AllowedIn(State.afterLogin)
+struct Pong
+{
+    uint sequence, clientTime, tick;
+}
+
+@ToServer(Opcode.goodbye) @ToClient(Opcode.goodbye) @OnChannel(Channel.reliable) @AllowedIn(State.all) @Rate(1)
+struct Goodbye
+{
+    GoodbyeReason reason;
+}
+
+struct Input
+{
+    Flags!MoveButton flags;
+    ushort facing;
+    byte pitch;
+}
+
+@ToServer(Opcode.moveInput) @OnChannel(Channel.unreliable) @AllowedIn(State.inArea) @Rate(60)
+struct MoveInput
+{
+    uint newest, lastSnapshot;
+    @MaxLength(12) Input[] inputs;       /// Oldest first.
+}
+
+@ToServer(Opcode.castSpell) @OnChannel(Channel.reliable) @AllowedIn(State.inArea) @Rate(20)
+struct CastSpell
+{
+    uint request, spell;
+    ushort target;
+    uint tick;
+}
+
+@ToServer(Opcode.stopCasting) @OnChannel(Channel.reliable) @AllowedIn(State.inArea) @Rate(20)
+struct StopCasting
+{
+    uint request;      /// The cast to stop, or zero for any cast.
+}
+
+@ToServer(Opcode.setAttack) @OnChannel(Channel.reliable) @AllowedIn(State.inArea) @Rate(10)
+struct SetAttack
+{
+    ushort target;
+}
+
+@ToServer(Opcode.cancelAura) @OnChannel(Channel.reliable) @AllowedIn(State.inArea) @Rate(10)
+struct CancelAura
+{
+    uint spell;
+}
+
+@ToServer(Opcode.setTarget) @OnChannel(Channel.reliable) @AllowedIn(State.inArea) @Rate(20)
+struct SetTarget
+{
+    ushort target;
+}
+
+@ToClient(Opcode.enterArea) @OnChannel(Channel.reliable) @AllowedIn(State.afterLogin)
+struct EnterArea
+{
+    uint tick, map, matchId, rules;
+    ushort you;
+    float[3] origin;
+}
+
+struct AuraState
+{
+    ubyte slot;
+    uint spell;
+    ushort caster;
+    ubyte stacks;
+    uint remainingMs, durationMs;
+}
+
+@ToClient(Opcode.spawnUnit) @OnChannel(Channel.reliable) @AllowedIn(State.inArea)
+struct SpawnUnit
+{
+    uint tick;
+    ushort unit;
+    UnitKind kind;
+    uint definition;
+    ushort owner;
+    ubyte side, level;
+    @MaxLength(24) string name;
+    float[3] position;
+    ushort facing;
+    uint health, maxHealth;
+    PowerKind powerKind;
+    ushort power, maxPower;
+    @MaxLength(64) AuraState[] auras;
+}
+
+@ToClient(Opcode.removeUnit) @OnChannel(Channel.reliable) @AllowedIn(State.inArea)
+struct RemoveUnit
+{
+    uint tick;
+    ushort unit;
+    RemoveReason why;
+}
+
+struct Self
+{
+    float[3] position, velocity;
+    float forwardSpeed, backwardSpeed;
+    Flags!MoverFlag flags;
+}
+
+struct Mover
+{
+    ushort unit;
+    ushort[3] position;
+    ushort facing;
+    Flags!MoverFlag flags;
+}
+
+@ToClient(Opcode.snapshot) @OnChannel(Channel.unreliable) @AllowedIn(State.inArea)
+struct Snapshot
+{
+    uint tick, lastInput;
+    Self self;
+    @MaxLength(90) Mover[] movers;
+}
+
+@ToClient(Opcode.vitals) @OnChannel(Channel.reliable) @AllowedIn(State.inArea)
+struct Vitals
+{
+    uint tick;
+    ushort unit;
+    uint health;
+    ushort power;
+    ubyte comboPoints;
+}
+
+@ToClient(Opcode.castStarted) @OnChannel(Channel.reliable) @AllowedIn(State.inArea)
+struct CastStarted
+{
+    uint tick;
+    ushort caster;
+    uint spell;
+    ushort target, castMs;
+}
+
+@ToClient(Opcode.castEnded) @OnChannel(Channel.reliable) @AllowedIn(State.inArea)
+struct CastEnded
+{
+    uint tick;
+    ushort caster;
+    uint spell;
+    ushort target;
+    CastEnd how;
+    ushort by;
+}
+
+@ToClient(Opcode.castAnswer) @OnChannel(Channel.reliable) @AllowedIn(State.inArea)
+struct CastAnswer
+{
+    uint tick, request, spell;
+    CastResult result;
+    uint cooldownMs;
+    ushort globalMs;
+}
+
+@ToClient(Opcode.combatHit) @OnChannel(Channel.reliable) @AllowedIn(State.inArea)
+struct CombatHit
+{
+    uint tick;
+    ushort source, target;
+    uint spell;
+    ubyte schools;
+    HitOutcome outcome;
+    Flags!HitFlag flags;
+    uint amount, absorbed, overkill;
+}
+
+@ToClient(Opcode.auraChanged) @OnChannel(Channel.reliable) @AllowedIn(State.inArea)
+struct AuraChanged
+{
+    uint tick;
+    ushort unit;
+    ubyte slot;
+    AuraChange change;
+    uint spell;
+    ushort caster;
+    ubyte stacks;
+    uint remainingMs, durationMs;
+}
+
+@ToClient(Opcode.matchState) @OnChannel(Channel.reliable) @AllowedIn(State.inArea)
+struct MatchState
+{
+    uint tick;
+    MatchPhase phase;
+    ushort secondsLeft;
+    ubyte winner;       /// 255 means nobody.
+    @MaxLength(10) ushort[] deaths;
+}
+
+alias Messages = AliasSeq!(Hello, Refused, Welcome, Ping, Pong, Goodbye, MoveInput, CastSpell, StopCasting,
+    SetAttack, CancelAura, SetTarget, EnterArea, SpawnUnit, RemoveUnit, Snapshot, Vitals, CastStarted,
+    CastEnded, CastAnswer, CombatHit, AuraChanged, MatchState);

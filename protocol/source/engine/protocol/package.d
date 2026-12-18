@@ -1,0 +1,9 @@
+/// Message bodies and receiver dispatch for the gate connection.
+module engine.protocol;
+
+public import engine.protocol.catalog;
+public import engine.protocol.codec;
+public import engine.protocol.dispatch;
+public import engine.protocol.messages;
+public import engine.protocol.schema;
+public import engine.protocol.units;
