@@ -48,6 +48,8 @@ private struct Sample
     Saved[] visible;
     Tick[uint] ready;
     bool over;
+    ubyte winner = ubyte.max;
+    ushort[] deaths;
     uint sendEvery;
 
     static Sample take(const World world, ushort you, ulong through, uint sendEvery)
@@ -58,6 +60,22 @@ private struct Sample
         s.at = world.now;
         s.self = ownState(world, viewer.id, 0);
         s.over = world.ended;
+        if (s.over)
+        {
+            import engine.game.events : MatchEnded;
+            import std.sumtype : match;
+            foreach (ref event; world.events)
+                event.match!(
+                    (const MatchEnded result) { if (!result.draw) s.winner = result.winner; },
+                    (const _) {});
+            foreach (ref unit; world.units)
+            {
+                if (s.deaths.length <= unit.side)
+                    s.deaths.length = unit.side + 1;
+                if (!unit.alive)
+                    ++s.deaths[unit.side];
+            }
+        }
         s.sendEvery = sendEvery;
         foreach (ref unit; world.units)
             if (canSee(world, *viewer, unit))
@@ -76,6 +94,11 @@ private struct Sample
     {
         assert(view.area.you == you && view.units.length == visible.length);
         assert(view.match.phase == (over ? MatchPhase.over : MatchPhase.running));
+        // The baseline limit is 1,500,000 ms. The packet gives whole seconds left, rounded up at its own tick.
+        assert(view.match.secondsLeft == 1500 - view.match.tick / ticksPerSecond);
+        assert(view.match.winner == winner);
+        if (over)
+            assert(view.match.tick == at.number && view.match.deaths == deaths);
         assert(view.latest <= at);
         foreach (spell, end; ready)
             assert(view.cooldownLeft(spell, at) == toMs(end - at));
@@ -154,12 +177,6 @@ private struct Sample
                     }
                 }
                 assert(seen.pose.medium == body_.medium);
-            }
-            if (over)
-            {
-                assert(view.match.deaths[unit.side] == (unit.health == 0));
-                if (unit.health)
-                    assert(view.match.winner == unit.side);
             }
         }
     }
@@ -958,4 +975,31 @@ unittest // Neither player selects a target. The last hit can land between the u
             assert(seen.power == unit.powers[state.rules.class_(unit.class_).power].whole);
             assert(seen.comboPoints == (unit.id.value == p.you ? unit.comboPoints : 0));
         }
+}
+
+unittest // Time runs out with both sides alive. The match clock comes from the last MatchState.
+{
+    auto fight = new Fight;
+    fight.run();
+    const start = fight.players[0].client.world.match;
+    assert(start.tick == 1 && start.phase == MatchPhase.running && start.secondsLeft == 1500);
+    fight.run(60 * ticksPerSecond);
+    fight.players[0] = fight.login(1);
+    fight.run();
+    const back = fight.players[0].client.world.match;
+    assert(back.tick == 3601 && back.secondsLeft == 1440);
+    // 1,500 seconds at 60 steps per second. The draw is on tick 90,000.
+    fight.run(90_000 - 3602 - 1);
+    foreach (p; fight.players)
+        assert(p.client.world.match.phase == MatchPhase.running);
+    fight.run();
+    foreach (p; fight.players)
+    {
+        const view = &p.client.world;
+        const state = fight.matches.stateOf(p.session);
+        assert(state.ended && state.now == Tick(90_000));
+        assert(view.match.secondsLeft == 0 && view.match.winner == 255 && view.match.deaths == [0, 0]);
+        const last = Sample.take(state, p.you, p.received, fight.plan.area.sendEvery);
+        last.check(*view, p.rules, p.you);
+    }
 }
