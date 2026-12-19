@@ -227,6 +227,7 @@ finish. *No*: at most mentioned. **A subject that is not *yes* gets researched b
 | Teaching a new player | Partly | audit 11, half a page | First outside tester |
 | Privacy, age and legal duties when strangers have accounts | **No** | | Public test |
 | How we judge "fun": who plays, what we measure | Yes | audit 11 §7. The pass lines are guesses | End of the client slice |
+| Hero games: roles, ultimates, objectives, respawn, changing hero, time to die, movement; and what depth remains without aiming | **No** | To be `audit-16-hero-games.md` | Roadmap steps 4c and 4d |
 | What WoW changed after 3.3.5a, and why | Yes | audit 13, from public sources, some seen only as search summaries | Tuning |
 
 **Limits of all of it.** The rules come from emulators and a decompiled client, and emulators may share each other's mistakes. Nothing was compared with
@@ -253,6 +254,9 @@ Older ones are in GAMEPLAY-AUDIT.md, section 5. Audits 7 to 13 each end with sma
 | First real map | Nagrand Arena |
 | Transport | Encrypted TCP, as WoW. Audit 14 has measured what it costs on a lossy line; reconsider when testers suffer from it |
 
-ARCHITECTURE, SERVER, GAMEPLAY §4 and LOOK say the same since that day.
+**Decided by the user on 19 December 2026:** PostgreSQL; and what our own game will be, in [DESIGN.md](DESIGN.md): like the old Overwatch or Marvel Rivals, with an MMO's tab
+targeting. Heroes in three roles, 6v6 over an objective, equal gear, arena as the smaller mode. It applies from step 4b of the roadmap; until then WoW is the answer.
+
+ARCHITECTURE, SERVER, GAMEPLAY §4 and LOOK say the same as the table since 18 December. They still describe large battlegrounds, creatures and item trade, which are not being built.
 
 **Where the audits disagree:** audit 11 lets a damage number wait 200 ms, a guess; audit 7 measured the hit at 266 to 900 ms into the clip. Use audit 7.

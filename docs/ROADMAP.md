@@ -91,7 +91,8 @@ Then check, before it writes code:
 Only the user changes these. The whole list is under "Open decisions" in STATUS.md and in section 5 of [GAMEPLAY-AUDIT.md](GAMEPLAY-AUDIT.md).
 
 - WoW 3.3.5a's model, rules, numbers and names first. Our own game comes later, by changing rows.
-- PvP first: arenas, then battlegrounds, with creatures in them. One population.
+- Two teams of six over an objective, with respawn, and arena as the smaller mode. One population. Creatures and large battlegrounds are *maybe later* (19 December 2026).
+- What our own game will be: [DESIGN.md](DESIGN.md): like the old Overwatch or Marvel Rivals, with an MMO's tab targeting. Fixed heroes in three roles, equal gear. **It applies from step 4b, not before.**
 - A neutral look. No generated art, no placeholder people made of boxes, no spell glow until the fight is fun.
 - Nothing from the earlier engine or from dmangos.
 - Our choices include showing ready casts and instant attacks on key down and keeping one eligible request up to 400 ms early (`data/tuning`). [Wrath timing evidence](audit/spell-queue-335a.md).
@@ -120,18 +121,23 @@ In this order. A step is finished when its proof holds, `tools/check.sh` passes 
 | 1 | ~~Finish `net`~~ Done on 19 December 2026: the last message before a close arrives over TLS, 1000 small messages in 100 steps take 186 segments with acknowledgements, and `flush` sends without reading | | |
 | 2 | ~~The client's picture of the world from messages.~~ Merged locally on 19 December 2026. Units, auras, casts, health and cooldowns as the server told them, in `client`, which may not import `platform` | audit 8 §4.4-4.6, audit 14, ARCHITECTURE 3 | A whole fight played through `memoryPair` gives the same picture as the rules, except for what the player may not know |
 | 3 | **The fight on screen, through the server.** Done in `6202780`. Studio draws the fight from step 2. The cast bar starts at the press and is taken back when refused. The client rounds its facing as the message does before it predicts | audit 11, audit 14, audit 8 §4.6 | Two windows on one computer fight each other. With 100 ms delay and 2% loss simulated, the own character does not jerk, and a refused cast leaves no trace |
-| 4 | **Stop: is it fun?** People play rounds by hand. Repair what they complain about: feel, sound, readability, missing abilities (Blink, trinket, Water Elemental) | audit 11 §7, the end of LOOK.md | The user says so. No agent decides this |
-| 5 | **The second half of the interface:** mouse on frames, buttons and plates, tooltips, key bindings, settings, text input | audit 10, audit 6 §14-21 | Every key can be changed, and a player needs no manual to find their abilities |
-| 6 | **Storage.** Research first (schema, migrations, pooling, backups) into `docs/audit/audit-15-storage.md`, then `store` and `characters` | SERVER.md §2, §4, §5 | The process is killed in the middle of a save, and nothing is doubled or lost |
+| 4 | **Stop: does it feel right?** People play rounds by hand, through the server. Repair what concerns every hero later: response, movement, targeting, sound, readability. **No more of WoW's own abilities**, unless something cannot be judged without one | audit 11 §7 | The user says that it responds as it should. No agent decides this |
+| 4b | **Can WoW be replaced?** Small and plain, to find what is still tied to WoW: (a) one hero of our own, from rows alone; (b) one humanoid with a free licence, with a few motions, through an importer of our own; (c) one simple map that is not WoW's | [DESIGN.md](DESIGN.md), LOOK.md, ARCHITECTURE 3 | A match is played with that hero, body and map, on a computer without WoW's files. Each place where code had to change is written down and repaired or explained |
+| 4c | **Stop: are two heroes fun?** A second hero, both with 5 to 7 abilities, an ultimate and movement of their own, against each other in plain bodies. **This tests the greatest risk of the whole game** | [DESIGN.md](DESIGN.md); audit 16, which must be written first | The user says so, and the signs of depth in DESIGN.md hold. If not, do not go on |
+| 4d | **Six heroes and one control point:** tank, damage and support, two each; healing, respawn, changing hero at the spawn, 6v6 | [DESIGN.md](DESIGN.md), audit 16, audit 6 §9, GAMEPLAY §6 | A 6v6 is played to its end through the server. The point is rows; a second map or a payload needs no change to it |
+| 5 | **The second half of the interface:** choosing a hero, score and objective, allies' health, mouse on frames, buttons and plates, tooltips, key bindings, settings, text input | audit 10, audit 6 §14-21 | Every key can be changed, and a player needs no manual to find their abilities |
+| 6 | **Storage.** Research first (schema, migrations, pooling, backups) into `docs/audit/audit-15-storage.md`, then `store` and `characters`. With equal gear there is no trade and no loot: accounts, characters, looks, ratings and matches | SERVER.md §2, §4, §5 | The process is killed in the middle of a save, and nothing is doubled or lost |
 | 7 | **Accounts:** `auth` with passwords, sessions and signed tickets instead of `NAME/CLASS` | audit 8 §5 | The tests for tickets at the end of audit 8 pass. **Until then the server listens only on 127.0.0.1** |
-| 8 | **Arena for real players:** many matches, Nagrand Arena on the server, groups, queue, rating, chat, report. 2v2, 3v3, 5v5 | audit 6 §1-10, 13 | Ten people play an evening without help |
-| 9 | **The first battleground**, from rows in `match_objectives`; then a flag mode as more rows | audit 6 §9 | The second mode needs no new code for what the first already had |
-| 10 | **Creatures in battlegrounds**, as in Alterac Valley | audit 4, audit 6 §9 | A guard, a captain and a general are rows |
+| 8 | **Matches for real players:** many at once, groups, queues by role, rating, chat, report. 6v6 first, then the arena | audit 6 §1-10, 13 | Twelve people play an evening without help |
+| 9 | **More heroes, maps and a payload**, one at a time, and balance from recorded matches | [DESIGN.md](DESIGN.md) | No hero has to be left out of a match to make it fair |
+| 10 | **Our own look:** characters, maps, sounds, names. Before any public release nothing of WoW's is left | LOOK.md | The game is built and played without WoW's files, and a search finds none of its names |
 
-Later steps are in GAMEPLAY-AUDIT.md, section 4. Before strangers play, SERVER.md §6 step 5 (separate processes) and the subjects marked *No* in STATUS.md, such as
+**Maybe later:** large battlegrounds, and creatures. The research is kept in audits 4 and 6. Nothing is built for them now, but no rule may shut them out.
+
+Before strangers play, SERVER.md §6 step 5 (separate processes) and the subjects marked *No* in STATUS.md, such as
 privacy and patching, must be done.
 
-**Can be done beside the steps**, since nothing else touches it: the research for step 6; shadows in `render`; a Windows build of `core` and `game`; cooked files in
+**Can be done beside the steps**, since nothing else touches it: **the research on hero games** (`docs/audit/audit-16-hero-games.md`, needed before 4c); the research for step 6; shadows in `render`; a Windows build of `core` and `game`; cooked files in
 `assets` and `cook`.
 
 ## 5. How drift looks

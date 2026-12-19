@@ -185,6 +185,7 @@ translate code from either. Whoever implements a system should work from these d
 3. **Movement:** collision map and movement step, then prediction under simulated delay and loss.
 4. **The client slice:** camera, targeting, action bar, frames, in the look of [LOOK.md](../LOOK.md). **Stop here until the fight is fun.**
 5. **Arena for real players:** accounts, presence, chat, mute and report, groups, matchmaking, rating. 2v2, 3v3 and 5v5.
+   **Changed by the user on 19 December 2026: after 4 the order of [ROADMAP.md](ROADMAP.md) counts, towards the hero game in [DESIGN.md](DESIGN.md). Of 6 comes the control point, for 6v6. 7, 9 and 10 are *maybe later*, and 8 has no items or vendors.**
 6. **First battleground:** one map with points to capture, score and respawn, built from `match_objectives`. Then a flag mode as more rows.
 7. **Creatures in battlegrounds**, as in Alterac Valley: guards, captains and a general on each side, patrols, and reinforcements that run out. Needs
    creature records, spawn groups, threat, aggro and return, ability lists, conditions and navigation. The `killBoss` and `reinforcements` objectives join here.
@@ -199,7 +200,7 @@ means a change. The reports list about 60 in all; the others can wait for their 
 
 | # | Question | Suggestion |
 |---|---|---|
-| 1 | Is the first slice PvP, PvE or both? | **PvP**; creatures belong to it too, in battlegrounds such as Alterac Valley |
+| 1 | Is the first slice PvP, PvE or both? | **PvP**. Creatures: maybe later (19 December 2026) |
 | 2 | WoW's exact numbers, or only its structure? | **WoW's exact numbers first, changed later** |
 | 3 | May the game sometimes correct your own character's position? | Yes; it is the price of no movement cheating |
 | 4 | Jumping: no steering in a running jump, as in WoW, or a little? | WoW's, then try both in the slice |
@@ -209,7 +210,7 @@ means a change. The reports list about 60 in all; the others can wait for their 
 | 8 | Pressing a spell early | Our window is 400 ms. [Wrath timing evidence](audit/spell-queue-335a.md) |
 | 9 | Boss scripts in D, in their own module? | Yes |
 | 10 | Two enemy factions or one population? | **One population**; sides are made per match |
-| 11 | Loot shared or personal? Who owns a kill? | Personal; everyone who helped |
+| 11 | Loot shared or personal? Who owns a kill? | No loot: gear is equal (19 December 2026) |
 | 12 | Spell ranks, or spells that scale with level? | Highest rank at level 80 now; scaling when levelling comes |
-| 13 | What comes first: open world, dungeons, arenas? | **Battlegrounds and arenas** |
+| 13 | What comes first: open world, dungeons, arenas? | **The fight first, then 6v6 over an objective**; arena is the smaller mode (19 December 2026) |
 | 14 | Will players ever write addons? | Design for it now, open it later |
