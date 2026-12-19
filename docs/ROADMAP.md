@@ -6,7 +6,11 @@ when a step is finished, and what must not happen on the way. It does not repeat
 ## Continue here
 
 **The goal has changed (19 December 2026).** Our characters are new and our own; the first is the living weapon in [DESIGN.md](DESIGN.md#the-first-class-the-living-weapon).
-WoW's Rogue is not developed further. Finish step 4c, then 4c2, then 4d.
+WoW's Rogue is not developed further. Step 4c awaits the user's play test. Next is step 4d1, beginning with its first part.
+
+**Step 4c2, shared fight code in client,** is merged. Read it before step 4d1. See [STATUS](STATUS.md#where-the-work-stands)
+for the comparison and what remains in Studio. Keep two things: only a player choice changes the target with a sound
+and a message, and prediction, sending and the press cue happen within the key press.
 
 **Step 4c, play the Rogue on free assets.** [How to play](STATUS.md#playing-without-wows-files) and
 [what was checked](audit/step-4c.md). Two Rogues completed a round without WoW's files. The sword, dagger,
@@ -15,8 +19,8 @@ strikes, eleven pictures and sounds are in place. The user judges response, move
 ### Step 3 reference for review
 
 Read audits 11 §§4–5, 14 and 8 §§4.5–4.7, ARCHITECTURE §§2–3, GAMEPLAY §4 and LOOK.
-Follow the window loop in Studio's `main.d`, the connection in `online.d`, the controls and presentation in `fight.d`,
-and `client/source/engine/client/view/matchview.d` back to the same `ClientState` used in `apps/rehearse`. Check the first movement snapshot
+Follow Studio's window loop in `main.d` and the calls from `fight.d` to `client.play`, `client.online` and
+`client.view.presentation`. Follow `client.view.matchview` back to the same `ClientState` used in `apps/rehearse`. Check the first movement snapshot
 on re-entry, the elapsed clock across a pause, visibility changes and the next match on the same connection.
 Try two windows with `--loss`. Have a target enter stealth just before the other window presses a cast.
 Check the bar, cooldown, pose and sound after the refusal, including when a previous cast is still running.
@@ -141,7 +145,7 @@ In this order. A step is finished when its proof holds, `tools/check.sh` passes 
 | 4 | **Stop: does it feel right?** People play rounds by hand, through the server. Repair what concerns every hero later: response, movement, targeting, sound, readability. **No more of WoW's own abilities**, unless something cannot be judged without one | audit 11 §7 | The user says that it responds as it should. No agent decides this |
 | 4b | ~~Can WoW's files be replaced?~~ Done on 19 December 2026: [body, map, pictures and sounds](audit/step-4b.md), as the content set `free`. The class that came with it was nobody's decision and is gone | | |
 | 4c | **The Rogue on free assets.** WoW's abilities and numbers, with weapons in its hands, strikes, pictures and sounds of its own | [DESIGN.md](DESIGN.md), LOOK.md, audit 7, audit 11 | Two Rogues fight a round without WoW's files, and every ability can be told from the others by sight and by ear. **Then the user plays.** It is the last work on the Rogue |
-| 4c2 | **Take the fight out of Studio.** What `apps/studio/.../fight.d` does for every game moves into `client`, as ARCHITECTURE §3 says. Nothing changes on the screen | ARCHITECTURE 2 and 3 | `fight.d` is under 500 lines and off the list in `tools/approved.txt`, and the same tests pass |
+| 4c2 | ~~Take the fight out of Studio.~~ Done and reviewed on 19 December 2026. Shared code is in `client`. Studio keeps its offline fight and reporting | ARCHITECTURE 2 and 3 | `fight.d` is under 500 lines and off the list in `tools/approved.txt`, and the same tests pass |
 | 4d1 | **Build the living weapon** from the agreed [numbers and rules](audit/living-weapon-numbers.md), in the order of its section 9, one part for each branch: rows; simple effects; Strain and ultimates; Lunge, Dash and being thrown back; procs; last stand, then clash; specs and talents. **The user plays after each** | [DESIGN.md](DESIGN.md), [the numbers](audit/living-weapon-numbers.md), LOOK, audit 2 §16, audit 3, audit 11 §3, GAMEPLAY | Each part works through the server with 100 ms delay, has tests worked out by hand, and names no class or spell in code |
 | 4d2 | **Stop: is the living weapon fun?** Melee against caster with all abilities, ultimates and talents of DESIGN.md, in plain bodies with simple signs of what each does. **This tests the greatest risk of the whole game** | [DESIGN.md](DESIGN.md), audit 16, audit 11 §7 | The user says so, and the signs of depth in DESIGN.md hold. If not, do not go on |
 | 4e | **Its healer:** healing and help for allies. The user agrees to its abilities first | [DESIGN.md](DESIGN.md), audit 16 | 2v2 with healers is fun, and a healer can be beaten |

@@ -187,3 +187,53 @@ unittest // Free attack sounds distinguish contact from the launch.
         assert(one.take == ["-", name, "parry"] && parry != miss, name);
     }
 }
+
+unittest // An offline restart clears the target silently. Escape is a deliberate deselection.
+{
+    import engine.apps.studio.fight : Fight;
+    import engine.apps.studio.scenery : assemble, SceneryTables;
+    import engine.apps.studio.screen : hudOf, looksOf;
+    import engine.apps.studio.sound : speakerOf;
+    import engine.apps.studio.world : Place;
+    import engine.audio.mixer : Mixer;
+    import engine.client.sounds : SoundEvent;
+    import engine.client.view.fighter : Side;
+    import engine.client.view.stage : Stage;
+    import engine.core.input : InputEvent, Key;
+    import engine.core.math : Vec3;
+    import engine.game.mapdata : buildCollision, MapTables;
+    import engine.scene.frame : Fill;
+    import std.algorithm : find;
+    import std.range : front;
+
+    const content = Content.named("../..", "free");
+    const looks = content.load!LookTables;
+    const scene = content.load!SceneryTables;
+    auto files = content.files;
+    Place place = {collision: buildCollision(content.load!MapTables)};
+    Side[] sides;
+    foreach (ref row; scene.bodies)
+        sides ~= Side(assemble(files, looks.motions, row, scene.heldItems, (path, mesh) => Fill.init), row.class_);
+    auto fight = new Fight(&place, new Rules(content.load!Tables), sides, spellNamesIn(content, looks), Vec3.init,
+        () => new Stage(looks.weaponMotions, looks.spellMotions), looksOf(looks), hudOf(looks, content), looks.marks[0].picture,
+        soundsOf(looks), speakerOf(new Mixer, files, looks));
+    const sound = looks.eventSounds.find!(row => row.event == SoundEvent.deselect).front.sound;
+    foreach (key; [Key.r, Key.escape])
+    {
+        InputEvent event = {kind: InputEvent.Kind.keyDown, key: Key.tab};
+        assert(fight.handle(event));
+        fight.advance(1.0 / 60, [1600, 900]);
+        assert(fight.screen.hasTarget);
+        uint count;
+        fight.listen = (const Cue[] cues) {
+            foreach (ref cue; cues)
+                count += cue.sound == sound;
+        };
+        event.key = key;
+        assert(fight.handle(event));
+        fight.advance(1.0 / 60, [1600, 900]);
+        assert(!fight.screen.hasTarget);
+        assert(count == (key == Key.escape ? 1 : 0));
+        fight.listen = (cues) {};
+    }
+}

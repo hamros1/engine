@@ -1,0 +1,179 @@
+/// Joins the player's actions, selection and presentation for one view of a fight.
+module engine.client.play;
+
+import engine.client.input.actions : Actions;
+import engine.client.targeting : candidatesOf, pick, Targeting;
+import engine.client.view.presentation : Presentation;
+import engine.core.input : InputEvent, MouseButton;
+import engine.core.math : Vec3;
+import engine.core.time : ticksPerSecond;
+import engine.game.defs : SpellFlag, SpellId;
+import engine.game.events;
+import engine.game.step : Command, StartAttack, StopAttack, StopCasting, UseSpell;
+import engine.game.unit : UnitId;
+import engine.game.world : World;
+import engine.protocol.messages : CastAnswer, CastSpell, EnterArea, MatchState;
+import std.sumtype : match, SumType;
+
+/// The app decides how to report these. Commands never wait on this queue.
+alias Notice = SumType!(bool, CastFailed, UnitDied, Damaged, CastSpell, CastAnswer, EnterArea, MatchState, ubyte);
+
+final class Play
+{
+    World world;
+    UnitId own;
+    SpellId[12] bar;
+    Actions actions;
+    Targeting targeting;
+    Presentation presentation;
+    Notice[] notices;
+    double elapsedSteps = 0;    /// includes the fraction between pictures
+    private Command[] waiting;
+    private bool chose;             /// Only a player selection, including clearing the target.
+
+    this(Presentation presentation)
+    {
+        this.presentation = presentation;
+    }
+
+    float advance(double elapsed)
+    {
+        import std.algorithm : min;
+
+        elapsedSteps += elapsed * ticksPerSecond;
+        return cast(float) min(elapsed, 0.25);
+    }
+
+    /// Returns false when escape had nothing to stop.
+    bool handle(const InputEvent event, SpellId casting)
+    {
+        actions.handle(event);
+        if (actions.toggle)
+            notices ~= Notice(presentation.speaker.toggle());
+        if (actions.press)
+        {
+            presentation.hud.press(actions.slot);
+            use(bar[actions.slot]);
+        }
+        if (actions.next)
+            next(actions.shift);
+        if (actions.attack)
+        {
+            if (world.unit(own).attacking)
+                give(StopAttack());
+            else
+                attack();
+        }
+        if (actions.escape)
+        {
+            if (casting)
+                give(StopCasting());
+            else if (targeting.target)
+                select(UnitId.init);
+            else
+                return false;
+        }
+        return true;
+    }
+
+    private void give(T)(T action)
+    {
+        waiting ~= Command(own, typeof(Command.action)(action));
+    }
+
+    /// The caller takes the commands immediately after a key or click, in order.
+    Command[] take(out bool selected)
+    {
+        selected = chose;
+        chose = false;
+        auto commands = waiting;
+        waiting = null;
+        return commands;
+    }
+
+    private bool next(bool back)
+    {
+        bool selected;
+        const found = targeting.next(candidatesOf(world, own), world.unit(own), elapsedSteps, back, selected);
+        if (selected)
+            changed();
+        return found;
+    }
+
+    private void select(UnitId target)
+    {
+        if (targeting.select(target))
+            changed();
+    }
+
+    private void changed()
+    {
+        chose = true;
+        presentation.selected(targeting.target, hasEnemy);
+        UnitId target;
+        if (targeting.attack(world.unit(own), world.units, target))
+        {
+            if (target)
+                give(StartAttack(target));
+            else
+                give(StopAttack());
+        }
+    }
+
+    private bool hasEnemy() const
+    {
+        return targeting.hasEnemy(world.unit(own), world.units);
+    }
+
+    /// As in WoW, whoever attacks nobody gets the nearest enemy.
+    private void attack()
+    {
+        if (hasEnemy || next(false))
+            give(StartAttack(targeting.target));
+    }
+
+    private void use(SpellId spell)
+    {
+        if (!spell)
+            return;
+        if (world.rules.spell(spell).flags.has(SpellFlag.startsAttack) && !hasEnemy)
+            next(false);
+        give(UseSpell(spell, targeting.target));
+    }
+
+    void click(float[2] size, Vec3 feet)
+    {
+        float x, y;
+        const button = actions.click(size, x, y);
+        if (!button)
+            return;
+        const aspect = size[0] / size[1];
+        const camera = actions.controls.camera.place(world.map, feet, actions.controls.facing, aspect);
+        const found = pick(candidatesOf(world, own), camera.position, camera.towards(x, y, aspect),
+            world.rules.movement.bodyHeight, (from, to) => world.map.isClear(from, to));
+        if (button == MouseButton.left || found)
+            select(found);
+        if (button == MouseButton.right && found && hasEnemy)
+            give(StartAttack(found));
+    }
+
+    void describe(const ref GameEvent event)
+    {
+        presentation.describe(event, targeting.target);
+        event.match!(
+            (const CastFailed failed) {
+                if (failed.caster == own)
+                    notices ~= Notice(failed);
+            },
+            (const UnitDied died) { notices ~= Notice(died); },
+            (const _) {},
+        );
+    }
+
+    void observe(float facing, float seconds)
+    {
+        presentation.observe(actions.controls, facing);
+        foreach (ref result; presentation.advance(seconds))
+            notices ~= Notice(result);
+    }
+}

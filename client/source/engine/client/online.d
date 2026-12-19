@@ -1,0 +1,294 @@
+/// One ordered connection. The app supplies the open link and elapsed local steps.
+module engine.client.online;
+
+import engine.client.camera : FollowCamera;
+import engine.client.input.controls : Controls;
+import engine.client.targeting : Targeting;
+import engine.client.view.fighter : Side;
+import engine.client.play : Notice, Play;
+import engine.client.predict.feedback : Feedback;
+import engine.client.state : ClientState;
+import engine.client.view.matchview : MatchView;
+import engine.core.bytes : ByteWriter;
+import engine.core.time : ticksPerSecond;
+import engine.game.collision : CollisionMap;
+import engine.game.defs : ClassId, SpellId;
+import engine.game.events : CastFailed, GameEvent;
+import engine.game.rules : Rules;
+import engine.game.step : StartAttack, StopAttack, UseSpell;
+import engine.game.unit : Medium, UnitId;
+import engine.uimodel.views : ScreenView;
+import engine.net : Connection, LinkState, NetChannel = Channel, Packet;
+import engine.protocol;
+import wire = engine.protocol.messages;
+import std.conv : text;
+import std.sumtype : match;
+
+final class Online
+{
+    private Connection link;
+    private ulong nextPing;
+    private uint sequence;
+    private Feedback feedback;
+    private Side[ClassId] outfits;
+    private ulong localStep;
+    private bool finished;
+    private ubyte points;
+    ClientState client;
+    MatchView view;
+    private bool entered;
+    string stopped;
+
+    this(Connection link, string ticket, const Rules rules, const CollisionMap map)
+    {
+        this.link = link;
+        client = ClientState(map, rules.movement);
+        view = new MatchView(rules, map);
+        send(Hello(protocolHash, 1, (cast(const(ubyte)[]) ticket).dup));
+        link.flush();
+    }
+
+    void send(T)(const T message)
+    {
+        ByteWriter writer;
+        encode(writer, message);
+        enum info = messageInfoFor!T;
+        link.send(cast(NetChannel) info.channel, info.op, writer.bytes);
+    }
+
+    bool ready() const
+    {
+        return !stopped.length && client.world.own !is null;
+    }
+
+    bool playing() const
+    {
+        return ready && client.world.match.phase != MatchPhase.over;
+    }
+
+    /// The simulated transport can consume a packet without delivering one yet.
+    private void read(ulong step)
+    {
+        client.beginStep(step);
+        while (!client.closed)
+        {
+            Packet packet;
+            const before = link.statistics.receivedPackets;
+            if (!link.receive(packet))
+            {
+                if (before == link.statistics.receivedPackets)
+                    break;
+                continue;
+            }
+            const reply = client.read(packet.op, packet.body_);
+            if (reply.matchId)
+            {
+                send(reply);
+                entered = true;
+            }
+        }
+        if (client.closed || link.state == LinkState.closed)
+        {
+            stopped = client.refusal.reason ? text("refused: ", cast(RefusedReason) client.refusal.reason)
+                : client.closed ? text("goodbye: ", client.goodbye.reason) : "connection closed";
+            return;
+        }
+        if (client.isLost)
+        {
+            stopped = "the server does not answer";
+            link.close();
+            return;
+        }
+        if (client.welcome.session && step >= nextPing)
+        {
+            send(Ping(++sequence, cast(uint) client.nowMs));
+            nextPing = step + ticksPerSecond;
+        }
+        link.flush();
+    }
+
+    void flush() { link.flush(); }
+
+    void close()
+    {
+        if (!client.closed && link.state == LinkState.open)
+            send(Goodbye(GoodbyeReason.leaving));
+        link.close();
+    }
+
+    ulong retries() const { return link.statistics.resent; }
+
+    /// A target choice precedes the commands that depend on it, on this same press.
+    void give(Play play)
+    {
+        import engine.game.step : StopCasting;
+
+        bool selected;
+        auto commands = play.take(selected);
+        if (selected)
+            send(wire.SetTarget(view.number(play.targeting.target)));
+        foreach (ref command; commands)
+            command.action.match!(
+                (const StartAttack action) => attack(action.target),
+                (const StopAttack _) => attack(UnitId.init),
+                (const StopCasting _) => send(wire.StopCasting(client.world.casts.shown.requestNumber)),
+                (const UseSpell action) => use(play, action.spell),
+                (const _) { assert(0); },
+            );
+    }
+
+    private void attack(UnitId target)
+    {
+        view.attack(target);
+        send(wire.SetAttack(view.number(target)));
+    }
+
+    private void use(Play play, SpellId spell)
+    {
+        wire.CastSpell message;
+        const reason = feedback.press(client, play.world, play.own, spell, play.targeting.target, view.number(play.targeting.target), message);
+        if (reason)
+        {
+            const failed = GameEvent(CastFailed(play.own, spell, reason));
+            play.presentation.failed(failed);
+            play.describe(failed);
+            return;
+        }
+        send(message);
+        play.presentation.press(spell, feedback.predictInstant(message.request) ? message.request : 0);
+        followCast(play);
+        play.notices ~= Notice(message);
+    }
+
+    /// The bar, pose and loop all follow the same prediction.
+    private void followCast(Play play)
+    {
+        const spell = client.world.casts.shown.spell;
+        SpellId stopped;
+        if (!feedback.followCast(spell, stopped))
+            return;
+        play.presentation.followCast(stopped, spell);
+    }
+
+    void begin(const(Side)[] sides)
+    {
+        foreach (side; sides)
+            outfits[side.class_] = side;
+    }
+
+    /// Animation time can be capped, but beginStep counts even a pause. Do not
+    /// send a burst of old inputs after the server has already guessed them.
+    bool read(Play play)
+    {
+        const until = cast(ulong) play.elapsedSteps;
+        if (until > localStep + ticksPerSecond / 4)
+            localStep = until - 1;
+        while (localStep < until && !stopped.length)
+        {
+            read(++localStep);
+            if (!ready)
+            {
+                play.presentation.speaker.hush();
+                continue;
+            }
+            if (client.isQuiet)
+                play.presentation.hud.error("The server does not answer");
+            if (entered)
+                play.notices ~= Notice(client.world.area);
+            return true;
+        }
+        return false;
+    }
+
+    /// Apply this step's input and answers before showing the corresponding events.
+    void advance(Play play, float[2] size)
+    {
+        auto picture = &client.world;
+        const changed = view.arrange(*picture);
+        if (entered)
+        {
+            play.actions.controls = Controls.init;
+            play.actions.controls.facing = picture.own.state.body_.facing;
+            feedback = Feedback.init;
+            finished = false;
+            points = 0;
+        }
+        if (playing)
+        {
+            play.actions.controls.pass(1.0f / ticksPerSecond, picture.own.state.body_.medium == Medium.air);
+            if (!picture.own.state.mayTurn)
+                play.actions.controls.facing = picture.own.state.body_.facing;
+            send(client.move(play.actions.controls.take, play.actions.controls.facing));
+        }
+        view.update(*picture, picture.clock.tick(localStep));
+        play.world = view.world;
+        if (entered || changed)
+            arrange(play);
+        entered = false;
+        if (playing)
+        {
+            play.click(size, play.world.unit(play.own).body_.position);
+            give(play);
+        }
+        if (points != play.world.unit(play.own).comboPoints)
+        {
+            // Vitals reports the count but not which target owns it.
+            points = play.world.unit(play.own).comboPoints;
+            play.notices ~= Notice(points);
+        }
+        foreach (ref answer; client.world.answers)
+        {
+            play.notices ~= Notice(answer);
+            if (feedback.refused(answer))
+                play.presentation.refused(answer.request);
+        }
+    }
+
+    void hearServer(Play play)
+    {
+        foreach (ref event; play.world.events)
+        {
+            play.presentation.heard(event, feedback.predicted(play.own, event));
+            play.describe(event);
+        }
+        followCast(play);
+        if (play.world.ended && !finished)
+        {
+            finished = true;
+            play.notices ~= Notice(client.world.match);
+        }
+    }
+
+    /// Somebody came or left, or a match begins. Whoever stays goes on with what they do.
+    private void arrange(Play play)
+    {
+        play.own = view.own;
+        Side[] sides;
+        foreach (ref unit; play.world.units)
+            sides ~= outfits[unit.class_];
+        if (!entered)
+        {
+            const moves = view.moves;
+            const selected = play.targeting.target;
+            play.targeting.renumber(moves);
+            if (selected && !play.targeting.target)
+                play.presentation.hud.targetChanged();
+            play.presentation.arrange(play.own, sides, moves);
+        }
+        else
+        {
+            play.presentation.speaker.hush();
+            play.targeting = Targeting.init;
+            play.presentation.hud.targetChanged();
+            play.presentation.begin(play.world, play.own, sides);
+            play.actions.controls.camera = FollowCamera(sides[play.own.value - 1].fighter.eyes, play.world.rules.movement.bodyHeight);
+            play.bar = sides[play.own.value - 1].bar;
+        }
+    }
+
+    ScreenView screen(Play play)
+    {
+        return play.presentation.models.connected(play.world, play.own, play.targeting.target, play.bar, play.actions.plates,
+            view.names, client.world.casts.shown, client.nowMs);
+    }
+}

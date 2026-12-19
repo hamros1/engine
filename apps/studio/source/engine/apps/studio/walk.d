@@ -1,7 +1,8 @@
 /// A fighter to walk around with, moved by the same rules as in the game, but alone and without a server.
 module engine.apps.studio.walk;
 
-import engine.apps.studio.world : Fighter, Place;
+import engine.client.view.fighter : Fighter;
+import engine.apps.studio.world : Place;
 import engine.client.camera : FollowCamera;
 import engine.client.input.controls : Controls;
 import engine.client.view.animator : Animator, Showing;

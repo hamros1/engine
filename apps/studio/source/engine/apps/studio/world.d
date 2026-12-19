@@ -1,16 +1,15 @@
 /// Loads a map and a fighter from the developer's own WoW files, for the renderer and for the rules of movement.
 module engine.apps.studio.world;
 
-import engine.assets.animation : Bone, Clip;
+import engine.assets.animation : Clip;
 import engine.assets.files : FileSource;
-import engine.assets.model : Attachment, Model, Part, TextureSlot, TextureUse, Vertex;
+import engine.assets.model : Model, Part, TextureSlot, TextureUse, Vertex;
 import engine.assets.terrain : cellTriangles, TerrainTile;
 import engine.assets.texture : PixelFormat, TextureData;
 import engine.client.view.marks : circleRadius;
 import engine.client.view.motions : MotionDef, MotionSet;
-import engine.client.sounds : SoundingBody;
-import engine.client.view.stage : Look;
-import engine.core.math : cross, Mat4, normalized, Quat, Vec3;
+import engine.client.view.fighter : Fighter;
+import engine.core.math : cross, Mat4, normalized, Vec3;
 import engine.apps.studio.tables : OutfitDef;
 import engine.formats.armour : Outfit, Point, Slot, Wardrobe;
 import engine.formats.body_ : Looks, readBody;
@@ -19,10 +18,9 @@ import engine.formats.light : lightAt, noon;
 import engine.formats.map : readMap, readModel, WholeMap;
 import engine.formats.motion : clipPathOf, readBones, readClips;
 import engine.game.collision : CollisionMap, Triangle;
-import engine.game.defs : Hand;
 import engine.render.renderer : Renderer;
 import engine.scene.frame : AssetId, Fill, Instance, Sky;
-import std.algorithm : canFind, map;
+import std.algorithm : map;
 import std.array : array;
 import std.conv : text;
 
@@ -129,72 +127,6 @@ Sky skyOf(FileSource files)
     return Sky(light.towardsSun, light.sun, light.ambient, light.sky, light.fogStart, light.fogEnd);
 }
 
-/// A body that can move, with what it wears and holds.
-struct Fighter
-{
-    package AssetId model;
-    private const(ushort)[] shapes;
-    package const(Fill)[] fills;
-    package const(Attachment)[] attachments;
-    private Instance[] attached;    /// their places are not used
-    private uint[] points;          /// where each of them is, as an attachment
-    const(Bone)[] bones;
-    MotionSet motions;
-    package uint[Hand.max + 1] weapons;
-    private uint armour;            /// WoW's number for the material on the chest
-    float eyes = 0;                 /// the height that the camera looks from
-    float circle = 0;               /// the radius of the circle under it
-
-    package void attach(uint point, Instance item)
-    {
-        points ~= point;
-        attached ~= item;
-    }
-
-    bool holds(Point hand) const
-    {
-        return points.canFind(hand);
-    }
-
-    Look look() const return
-    {
-        Look result = {bones: bones, motions: &motions, weapons: weapons};
-        result.holds = [holds(Point.rightHand), holds(Point.leftHand)];
-        return result;
-    }
-
-    SoundingBody sounding() const
-    {
-        return SoundingBody(weapons, armour);
-    }
-
-    /// Where its name belongs, over the head: WoW's point 18, which follows the bones.
-    Vec3 nameAt(Vec3 feet, float hips, const(Mat4)[] matrices) const
-    {
-        foreach (ref point; attachments)
-            if (point.id == 18)
-                return (Mat4.transform(feet, Quat.around(Vec3(0, 0, 1), hips)) * matrices[point.bone]).transformPoint(point.position);
-        return feet + Vec3(0, 0, eyes + 0.4f);
-    }
-
-    /// The body and what hangs on it, standing there with these bones.
-    Instance[] instances(Vec3 feet, float hips, const(Mat4)[] matrices) const
-    {
-        const place = Mat4.transform(feet, Quat.around(Vec3(0, 0, 1), hips));
-        Instance body_ = {model: model, place: place, shapes: shapes, fills: fills, bones: matrices};
-        Instance[] all = [body_];
-        foreach (i, ref thing; attached)
-            foreach (ref point; attachments)
-                if (point.id == points[i])
-                {
-                    Instance one = {model: thing.model, fills: thing.fills};
-                    one.place = place * matrices[point.bone] * Mat4.transform(point.position);
-                    all ~= one;
-                }
-        return all;
-    }
-}
-
 /// A human who wears that outfit, or nothing when there is no such.
 Fighter loadFighter(Renderer renderer, FileSource files, const MotionDef[] defs, const OutfitDef[] outfits, string outfitName)
 {
@@ -221,6 +153,7 @@ Fighter loadFighter(Renderer renderer, FileSource files, const MotionDef[] defs,
         (number, variation) => files.read(clipPathOf(path, number, variation)));
 
     Fighter fighter;
+    fighter.handPoints = [Point.rightHand, Point.leftHand];
     fighter.model = AssetId.of(path);
     fighter.shapes = body_.shapes;
     auto fills = [filled(TextureSlot.body_, body_.skin, "skin", false), filled(TextureSlot.hair, body_.hair, "hair", true)];

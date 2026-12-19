@@ -1,12 +1,13 @@
 /// Two Studio fights see only the bytes the gate sent them.
 module engine.apps.studio.test.online;
 
-import engine.apps.studio.fight : Fight, Side;
-import engine.apps.studio.online : Online;
+import engine.apps.studio.fight : Fight;
+import engine.client.online : Online;
 import engine.apps.studio.screen : hudOf, looksOf;
 import engine.apps.studio.sound : soundsOf;
 import engine.apps.studio.tables : barOf, LookTables, spellNamesIn;
-import engine.apps.studio.world : Fighter, Place;
+import engine.client.view.fighter : Fighter, Side;
+import engine.apps.studio.world : Place;
 import engine.assets.content : Content;
 import engine.assets.animation : Bone, BoneMotion, BoneRole, Clip, Marker;
 import engine.assets.sound : SoundData;

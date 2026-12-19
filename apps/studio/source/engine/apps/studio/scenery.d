@@ -1,7 +1,8 @@
 /// Bodies, places and daylight as rows, with meshes of our own format.
 module engine.apps.studio.scenery;
 
-import engine.apps.studio.world : Fighter, Place;
+import engine.client.view.fighter : Fighter;
+import engine.apps.studio.world : Place;
 import engine.assets.cooked : Mesh, readMesh;
 import engine.assets.files : FileSource;
 import engine.assets.model : TextureSlot;
@@ -116,6 +117,7 @@ package Fighter* assemble(FileSource files, const MotionDef[] motions, const ref
 {
     auto mesh = readMesh(files.read(def.mesh));
     auto fighter = new Fighter;
+    fighter.handPoints = [Point.rightHand, Point.leftHand];
     fighter.model = AssetId.of(def.mesh);
     fighter.fills = [upload(def.mesh, mesh)];
     fighter.attachments = mesh.model.attachments;
