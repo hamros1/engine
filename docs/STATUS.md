@@ -34,6 +34,8 @@ They compare both views against the rules at each server tick once its last pack
 They also cover stealth and return, replacement login during a cast, and the next match on the same connections.
 A match with 92 players checks that each client receives all 91 other poses when the server splits a snapshot across two packets.
 A gate test checks the welcome rates, two ping replies with the current area tick and removal of both clients' views on server shutdown.
+Rehearsals check names even when logins arrive in reverse order. Each hit, cast answer and cast end must add exactly one matching event
+to the client's list for that step. The lists must be empty at the start of the next step.
 Three deliberate faults each failed a test. They used unrounded facing, kept a removed unit, or answered the newest press regardless of request number.
 The last fault needed two presses of the same spell a tick apart to expose it.
 

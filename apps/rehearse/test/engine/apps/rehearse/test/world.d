@@ -217,6 +217,22 @@ private final class Player
         send(client.press(id, target, spell.castMs, spell.globalCooldownMs));
     }
 
+    // Each event packet adds exactly one record, with every field from the wire.
+    private static void checkEvents(T)(const ref Packet packet, size_t before, const(T)[] events)
+    {
+        if (packet.op == Opcode.enterArea || packet.op == Opcode.goodbye)
+            assert(!events.length);
+        else if (packet.op == messageInfoFor!T.op)
+        {
+            assert(events.length == before + 1);
+            ByteWriter writer;
+            encode(writer, events[$ - 1]);
+            assert(writer.bytes == packet.body_);
+        }
+        else
+            assert(events.length == before);
+    }
+
     void collect()
     {
         // A simulated stream can accept another frame without delivering one yet.
@@ -230,7 +246,11 @@ private final class Player
                     return;
                 continue;
             }
+            const oldHits = client.world.hits.length, oldAnswers = client.world.answers.length, oldEnds = client.world.ended.length;
             const ready = client.read(packet.op, packet.body_);
+            checkEvents(packet, oldHits, client.world.hits);
+            checkEvents(packet, oldAnswers, client.world.answers);
+            checkEvents(packet, oldEnds, client.world.ended);
             if (ready.matchId)
                 send(ready);
             ++received;
@@ -332,6 +352,7 @@ private final class Fight
             foreach (p; players)
             {
                 p.client.beginStep(step);
+                assert(!p.client.world.hits.length && !p.client.world.answers.length && !p.client.world.ended.length);
                 if (step % ticksPerSecond == 0 && p.client.state != State.newConnection)
                     p.send(Ping(cast(uint) step, cast(uint) p.client.nowMs));
                 p.link.flush();
@@ -382,6 +403,11 @@ unittest // Whole fights through the gate. Every tick is checked once, after its
         fight.compare = true;
         auto one = fight.players[0], two = fight.players[1];
         fight.run(60);
+        foreach (p; fight.players)
+        {
+            assert(p.client.world.units[one.you].name == "Player1");
+            assert(p.client.world.units[two.you].name == "Player2");
+        }
         one.send(SetTarget(two.you));
         two.send(SetTarget(one.you));
         fight.run(30);
