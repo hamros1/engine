@@ -1,0 +1,57 @@
+# Each has its own training and knows the shared Harden.
+
+[living_weapon_melee_slash]
+class = living_weapon_melee
+spell = living_weapon_slash
+
+[living_weapon_melee_rend]
+class = living_weapon_melee
+spell = living_weapon_rend
+
+[living_weapon_melee_impale]
+class = living_weapon_melee
+spell = living_weapon_impale
+
+[living_weapon_melee_bind]
+class = living_weapon_melee
+spell = living_weapon_bind
+
+[living_weapon_melee_lash]
+class = living_weapon_melee
+spell = living_weapon_lash
+
+[living_weapon_melee_harden]
+class = living_weapon_melee
+spell = living_weapon_harden
+
+[living_weapon_melee_training]
+class = living_weapon_melee
+spell = living_weapon_melee_training
+
+[living_weapon_caster_shard]
+class = living_weapon_caster
+spell = living_weapon_shard
+
+[living_weapon_caster_infest]
+class = living_weapon_caster
+spell = living_weapon_infest
+
+[living_weapon_caster_beam]
+class = living_weapon_caster
+spell = living_weapon_beam
+
+[living_weapon_caster_burst]
+class = living_weapon_caster
+spell = living_weapon_burst
+
+[living_weapon_caster_pin]
+class = living_weapon_caster
+spell = living_weapon_pin
+
+[living_weapon_caster_harden]
+class = living_weapon_caster
+spell = living_weapon_harden
+
+[living_weapon_caster_training]
+class = living_weapon_caster
+spell = living_weapon_caster_training

@@ -1,0 +1,81 @@
+# Level 80, season 8. The same loadout_stats as Rogue and Mage, respectively (audit 12).
+
+[living_weapon_melee_strength]
+class = living_weapon_melee
+stat = strength
+value = 20
+
+[living_weapon_melee_agility]
+class = living_weapon_melee
+stat = agility
+value = 1178
+
+[living_weapon_melee_stamina]
+class = living_weapon_melee
+stat = stamina
+value = 2092
+
+[living_weapon_melee_hitRating]
+class = living_weapon_melee
+stat = hitRating
+value = 147
+
+[living_weapon_melee_critRating]
+class = living_weapon_melee
+stat = critRating
+value = 927
+
+[living_weapon_melee_resilienceRating]
+class = living_weapon_melee
+stat = resilienceRating
+value = 1372
+
+[living_weapon_melee_attackPower]
+class = living_weapon_melee
+stat = attackPower
+value = 3037
+
+[living_weapon_melee_armour]
+class = living_weapon_melee
+stat = armour
+value = 4055
+
+[living_weapon_caster_stamina]
+class = living_weapon_caster
+stat = stamina
+value = 1958
+
+[living_weapon_caster_intellect]
+class = living_weapon_caster
+stat = intellect
+value = 908
+
+[living_weapon_caster_hitRating]
+class = living_weapon_caster
+stat = hitRating
+value = 51
+
+[living_weapon_caster_critRating]
+class = living_weapon_caster
+stat = critRating
+value = 529
+
+[living_weapon_caster_hasteRating]
+class = living_weapon_caster
+stat = hasteRating
+value = 784
+
+[living_weapon_caster_resilienceRating]
+class = living_weapon_caster
+stat = resilienceRating
+value = 1411
+
+[living_weapon_caster_spellPower]
+class = living_weapon_caster
+stat = spellPower
+value = 2984
+
+[living_weapon_caster_armour]
+class = living_weapon_caster
+stat = armour
+value = 2240

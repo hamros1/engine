@@ -1,0 +1,131 @@
+# Stand-ins for the first two specs. See living-weapon-numbers §9.
+
+[living_weapon_slash_launch]
+spell = living_weapon_slash
+moment = launch
+sound = sinister_strike_launch
+
+[living_weapon_slash_land]
+spell = living_weapon_slash
+moment = land
+sound = sinister_strike_land
+
+[living_weapon_rend_launch]
+spell = living_weapon_rend
+moment = launch
+sound = rupture_launch
+
+[living_weapon_rend_land]
+spell = living_weapon_rend
+moment = land
+sound = rupture_land
+
+[living_weapon_impale_aim]
+spell = living_weapon_impale
+moment = aim
+sound = fireball_aim
+
+[living_weapon_impale_launch]
+spell = living_weapon_impale
+moment = launch
+sound = sinister_strike_launch
+
+[living_weapon_impale_land]
+spell = living_weapon_impale
+moment = land
+sound = eviscerate_land
+
+[living_weapon_bind_launch]
+spell = living_weapon_bind
+moment = launch
+sound = sinister_strike_launch
+
+[living_weapon_bind_land]
+spell = living_weapon_bind
+moment = land
+sound = kidney_shot_land
+
+[living_weapon_lash_launch]
+spell = living_weapon_lash
+moment = launch
+sound = kick_launch
+
+[living_weapon_lash_land]
+spell = living_weapon_lash
+moment = land
+sound = kick_land
+
+[living_weapon_shard_launch]
+spell = living_weapon_shard
+moment = launch
+sound = frostbolt_launch
+
+[living_weapon_shard_land]
+spell = living_weapon_shard
+moment = land
+sound = ice_lance_land
+
+[living_weapon_infest_launch]
+spell = living_weapon_infest
+moment = launch
+sound = frostbolt_launch
+
+[living_weapon_infest_land]
+spell = living_weapon_infest
+moment = land
+sound = ice_lance_land
+
+[living_weapon_beam_aim]
+spell = living_weapon_beam
+moment = aim
+sound = fireball_aim
+
+[living_weapon_beam_launch]
+spell = living_weapon_beam
+moment = launch
+sound = fireball_launch
+
+[living_weapon_beam_land]
+spell = living_weapon_beam
+moment = land
+sound = fireball_land
+
+[living_weapon_burst_aim]
+spell = living_weapon_burst
+moment = aim
+sound = frost_nova_aim
+
+[living_weapon_burst_launch]
+spell = living_weapon_burst
+moment = launch
+sound = frost_nova_launch
+
+[living_weapon_burst_state]
+spell = living_weapon_burst
+moment = state
+sound = frost_nova_state
+
+[living_weapon_pin_aim]
+spell = living_weapon_pin
+moment = aim
+sound = counterspell_aim
+
+[living_weapon_pin_launch]
+spell = living_weapon_pin
+moment = launch
+sound = counterspell_launch
+
+[living_weapon_pin_land]
+spell = living_weapon_pin
+moment = land
+sound = counterspell_land
+
+[living_weapon_harden_launch]
+spell = living_weapon_harden
+moment = launch
+sound = frostbolt_launch
+
+[living_weapon_harden_state]
+spell = living_weapon_harden
+moment = state
+sound = ice_barrier_state

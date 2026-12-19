@@ -1,0 +1,61 @@
+# First six buttons in the agreed order.
+
+[living_weapon_melee_1]
+class = living_weapon_melee
+place = 1
+spell = living_weapon_slash
+
+[living_weapon_melee_2]
+class = living_weapon_melee
+place = 2
+spell = living_weapon_rend
+
+[living_weapon_melee_3]
+class = living_weapon_melee
+place = 3
+spell = living_weapon_impale
+
+[living_weapon_melee_4]
+class = living_weapon_melee
+place = 4
+spell = living_weapon_bind
+
+[living_weapon_melee_5]
+class = living_weapon_melee
+place = 5
+spell = living_weapon_lash
+
+[living_weapon_melee_6]
+class = living_weapon_melee
+place = 6
+spell = living_weapon_harden
+
+[living_weapon_caster_1]
+class = living_weapon_caster
+place = 1
+spell = living_weapon_shard
+
+[living_weapon_caster_2]
+class = living_weapon_caster
+place = 2
+spell = living_weapon_infest
+
+[living_weapon_caster_3]
+class = living_weapon_caster
+place = 3
+spell = living_weapon_beam
+
+[living_weapon_caster_4]
+class = living_weapon_caster
+place = 4
+spell = living_weapon_burst
+
+[living_weapon_caster_5]
+class = living_weapon_caster
+place = 5
+spell = living_weapon_pin
+
+[living_weapon_caster_6]
+class = living_weapon_caster
+place = 6
+spell = living_weapon_harden

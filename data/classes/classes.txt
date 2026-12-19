@@ -1,0 +1,9 @@
+# Temporary class rows until players can choose a spec. IDs are ours.
+
+[living_weapon_melee]
+id = 3
+power = energy
+
+[living_weapon_caster]
+id = 4
+power = mana

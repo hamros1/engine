@@ -1,0 +1,11 @@
+# Borrow the Rogue and Mage portraits.
+
+[living_weapon_melee]
+class = living_weapon_melee
+title = Living weapon (melee)
+portrait = 0.49609375, 0, 0.7421875, 0.25
+
+[living_weapon_caster]
+class = living_weapon_caster
+title = Living weapon (caster)
+portrait = 0.25, 0, 0.49609375, 0.25

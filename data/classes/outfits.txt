@@ -1,0 +1,133 @@
+# Stand-ins from the season 8 Rogue and Mage outfits. Numbers are WoW item IDs.
+
+[living_weapon_melee_head]
+outfit = melee
+class = living_weapon_melee
+slot = head
+item = 51494
+
+[living_weapon_melee_shoulders]
+outfit = melee
+class = living_weapon_melee
+slot = shoulders
+item = 51496
+
+[living_weapon_melee_back]
+outfit = melee
+class = living_weapon_melee
+slot = back
+item = 51356
+
+[living_weapon_melee_chest]
+outfit = melee
+class = living_weapon_melee
+slot = chest
+item = 51492
+
+[living_weapon_melee_wrists]
+outfit = melee
+class = living_weapon_melee
+slot = wrists
+item = 51370
+
+[living_weapon_melee_hands]
+outfit = melee
+class = living_weapon_melee
+slot = hands
+item = 51493
+
+[living_weapon_melee_waist]
+outfit = melee
+class = living_weapon_melee
+slot = waist
+item = 51368
+
+[living_weapon_melee_legs]
+outfit = melee
+class = living_weapon_melee
+slot = legs
+item = 51495
+
+[living_weapon_melee_feet]
+outfit = melee
+class = living_weapon_melee
+slot = feet
+item = 51369
+
+[living_weapon_melee_mainHand]
+outfit = melee
+class = living_weapon_melee
+slot = mainHand
+item = 51522
+
+[living_weapon_melee_offHand]
+outfit = melee
+class = living_weapon_melee
+slot = offHand
+item = 51442
+
+[living_weapon_caster_head]
+outfit = caster
+class = living_weapon_caster
+slot = head
+item = 51465
+
+[living_weapon_caster_shoulders]
+outfit = caster
+class = living_weapon_caster
+slot = shoulders
+item = 51467
+
+[living_weapon_caster_back]
+outfit = caster
+class = living_weapon_caster
+slot = back
+item = 51332
+
+[living_weapon_caster_chest]
+outfit = caster
+class = living_weapon_caster
+slot = chest
+item = 51463
+
+[living_weapon_caster_wrists]
+outfit = caster
+class = living_weapon_caster
+slot = wrists
+item = 51339
+
+[living_weapon_caster_hands]
+outfit = caster
+class = living_weapon_caster
+slot = hands
+item = 51464
+
+[living_weapon_caster_waist]
+outfit = caster
+class = living_weapon_caster
+slot = waist
+item = 51337
+
+[living_weapon_caster_legs]
+outfit = caster
+class = living_weapon_caster
+slot = legs
+item = 51466
+
+[living_weapon_caster_feet]
+outfit = caster
+class = living_weapon_caster
+slot = feet
+item = 51338
+
+[living_weapon_caster_mainHand]
+outfit = caster
+class = living_weapon_caster
+slot = mainHand
+item = 51398
+
+[living_weapon_caster_offHand]
+outfit = caster
+class = living_weapon_caster
+slot = offHand
+item = 51408

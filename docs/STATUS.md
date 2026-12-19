@@ -24,6 +24,21 @@ The Mage remains unarmed and shares the
 unarmed hook with Slice and Dice. Use `Olaf/mage` for the other class. Two Rogues completed direct and
 delayed rounds without the client's files. See [Step 4c measurements and proof](audit/step-4c.md).
 
+### Playing the living weapon
+
+Build as above. From this checkout run each command in its own terminal. Omit both `--loss` options for a direct game.
+
+```sh
+apps/server/server --all
+apps/studio/studio online Erna/living_weapon_melee --loss
+apps/studio/studio online Olaf/living_weapon_caster --loss
+```
+
+Press Tab to select the other player. Keys 1–5 give melee Slash, Rend, Impale, Bind and Lash, and caster Shard,
+Infest, Beam, Burst and Pin. Both have Harden on 6. The bodies, pictures, motions and sounds are
+[stand-ins](audit/living-weapon-numbers.md#9-what-is-missing). In `free` the caster looks unarmed like the Mage
+but hits with the Mage's dagger. In `wow` the outfit names for offline play are `melee` and `caster`.
+
 **Shortcuts are refused now.** `tools/checkdeps` fails on folders of `data` in code, on options, classes, abilities, maps and sets that are not in `tools/approved.txt`, and on
 files past 500 lines, six of which are on a list and may only shrink. Run on commit `ba65a3c`, it refuses the invented class, its five abilities and each `--trial`.
 It does not see every shortcut: a new command word without dashes, or a `bool` for a mode, is for the review to find.
@@ -33,7 +48,7 @@ It does not see every shortcut: a new command word without dashes, or a `bool` f
 | Part | State |
 |---|---|
 | `core`, `tools/checkdeps`, `tools/check.sh` | Done for what exists. Tested on Linux only; **Windows has never been built** |
-| `game`: fight | Done without graphics: a frost mage and a combat rogue with legal talents, two poisons and season 8 gear, any number of sides. Missing: healing, silence, forms, stack groups, respawn |
+| `game`: fight | Frost mage, combat rogue and the first eleven abilities of the living weapon, with any number of sides. Missing: healing, silence, forms, stack groups, respawn |
 | `game`: movement, collision, line of sight | Done on one small arena: running, jumping, steps, slopes, swimming. Missing: falling damage, doors, moving platforms |
 | `client`: world from messages | `ClientState` follows a match through the generated dispatcher. Visible units, auras by slot, casts, vitals, cooldowns and match results come from the server. The client rounds facing before predicting, replays inputs, tracks others and takes back a refused cast by request number. Studio's online mode draws that picture. The offline fight and script remain available |
 | `client`: screens | Player and target with health, power, cast bar, auras and combo points; twelve buttons with cooldown, range and power; own auras; error lines; numbers over whoever is hit; nameplates, with the target's cast (V: enemies, Shift+V: friends). Places, sizes and pictures are WoW's, as rows in `data/ui`; names and icons of spells in `data/look`. Missing: mouse-over and clicks on nameplates, tooltips, clicks on frames and buttons, the bar's art, the flash when a cooldown ends, the fade of combo points, the second ring when an attack begins |
@@ -236,15 +251,20 @@ Online Studio prints changes to the count in the owner's terminal. The target fr
 The client takes predicted cast times from the caller. Studio uses the shared calculation in `game/cast_.d` with the current baseline loadout and received auras. A separate server
 issue found during review predates the client work. A unit disconnected while running can keep moving at its previous speed.
 
-**Step 4d1, first part in progress.** Both sets have a folder for new rows, `data/classes`. A duplicate there fails,
-as does a patch for a nonexistent row. The [first part's decisions](audit/living-weapon-numbers.md#9-what-is-missing)
-include separate training passives for melee and caster.
+**Step 4d1, first part.** Both sets load two temporary classes from `data/classes`. A duplicate there fails,
+as does a patch for a nonexistent row. Each class gets its own training passive. Melee regenerates 20 energy
+per second and deals half damage with both auto attacks. Caster keeps full dagger damage. Physical criticals
+add 50% on both, the same bonus spells already had. Shard has its own damage row and a temporary 3 s cooldown.
+
+The [tests](../apps/studio/test/engine/apps/studio/test/livingweapon.d) check all eleven abilities and four
+critical hits against the real rows. The Step 4c2 Rogue and Mage comparison still matches all 214 files byte for byte.
+Two Studio windows played through the server on each set, directly and with 100 ms delay each way and 2% simulated loss.
 
 ## Next
 
-**[Step 4c](ROADMAP.md#continue-here) awaits play by the user**, and is the last work on WoW's Rogue. Step 4c2 is done. Next is our first own class, the
-[living weapon](DESIGN.md#the-first-class-the-living-weapon). Its [numbers and rules](audit/living-weapon-numbers.md) are agreed as a first version. None of it is built.
-Nobody has judged the feel or the sound of either set by hand.
+**Step 4d1 awaits review and [play by the user](#playing-the-living-weapon).** Only the first part is built.
+[Simple effects](audit/living-weapon-numbers.md#9-what-is-missing) come next on a separate branch after approval.
+Step 4c still awaits the user's play test of the Rogue. Nobody has judged the feel or the sound of either set by hand.
 
 **The bot fights say nothing about balance.** With season 8 gear, poisons and talents the mage wins 17 of 800 against the rogue; before, it won about 95%. The
 mage's bot stands still: it never kites, has no Blink, Deep Freeze or Water Elemental, and nobody has the PvP trinket. Judge balance with people.

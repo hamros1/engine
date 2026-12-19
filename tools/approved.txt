@@ -18,6 +18,8 @@ court               # a stand-in, until the user has looked at it
 [classes]
 mage
 rogue
+living_weapon_melee
+living_weapon_caster
 
 [spells]            # all of them from WoW 3.3.5a
 fireball
@@ -72,6 +74,19 @@ wound_poison
 wound_poison_effect
 crippling_poison
 crippling_poison_effect
+living_weapon_slash
+living_weapon_rend
+living_weapon_impale
+living_weapon_bind
+living_weapon_lash
+living_weapon_infest
+living_weapon_beam
+living_weapon_burst
+living_weapon_pin
+living_weapon_harden
+living_weapon_melee_training
+living_weapon_caster_training
+living_weapon_shard
 
 [long files]        # longer than 500 lines. They may only shrink
 apps/rehearse/test/engine/apps/rehearse/test/world.d 1746

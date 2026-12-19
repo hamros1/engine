@@ -33,7 +33,7 @@ there and no place on the bar.
 | Slash | Sinister Strike 48638 | 45 energy, weapon damage + 180 | |
 | Rend | Rake 48574 | 40 energy, 176 + 1% of attack power, then 358 every 3 s for 9 s + 18% of attack power over the whole time | |
 | Impale | Slam 47475 and its hit 50783 | 1.5 s wind-up. Movement stops it, taking damage does not delay it and Lash cannot interrupt it | Normalized weapon damage + 1,500, 35 energy. The 5-yard throw comes later |
-| Bind | The root of Feral Charge 45334 | 4 s, melee range, root diminishing returns | 25 energy, 25 s cooldown, 1 s global cooldown |
+| Bind | The root of Feral Charge 45334 | 4 s, melee range, root diminishing returns. Physical school with the spell hit roll (Spell.dbc, defence type 1) | 25 energy, 25 s cooldown, 1 s global cooldown |
 | Lash | Kick 1766 | 25 energy, 10 s cooldown, locks the school for 5 s, no global cooldown | |
 | Overgrowth | Bestial Wrath 19574 for + 50% damage; Recklessness 1719 for + 20% damage taken and 12 s | | The combination. Paid with Strain |
 
@@ -151,7 +151,7 @@ stand-in pictures, motions and sounds, including impacts where present.
 | 5 | Lash | Kick | Pin | Counterspell |
 | 6 | Harden | Ice Barrier | Harden | Ice Barrier |
 
-Add the generic rules in separate commits before the rows. The user chose **two passives**.
+The user chose **two passives**.
 
 - `living_weapon_melee_training` doubles energy regeneration (Vitality 61329's kind, +100% ours), halves both
   hands' auto attack damage (our percentage aura) and changes physical critical damage.
@@ -159,7 +159,8 @@ Add the generic rules in separate commits before the rows. The user chose **two 
 
 WoW's aura 163 changes total critical damage by school on swings and abilities. Both passives use −25% physical
 so 200% × 0.75 = 150% (ours). Magic already gives 150%. Shard has no passive multiplier.
-Test a critical swing and ability for melee and a critical dagger hit and spell for caster.
+[Tests on the real rows](../../apps/studio/test/engine/apps/studio/test/livingweapon.d) check a critical sword swing
+and Slash for melee and a critical dagger hit and Shard for caster.
 Both parts of Rend ignore armour. Harden uses the attribute for casting while stunned.
 
 Read in the 3.3.5a client, `Object/ObjectClient/Unit_C.cpp`, `CGUnit_C::CheckAndReportSpellInhibitFlags`
@@ -171,19 +172,17 @@ Keep throws, stored uses, procs, Strain, movement abilities, ultimates, talents 
 
 | Needed | For | New |
 |---|---|---|
-| Rows after the generic rules above | Slash, Rend, Impale, Bind, Lash, Shard with a cooldown, Infest, Beam, Burst, Pin, Harden and stats | |
 | Effects in the world: glow on a body part, flash, beam, trail, cracks | Section 8 | `scene` and `render` know bodies, pictures on the ground and the interface, and no particles. Rows as WoW's visual kits (audit 11 §3) |
 | A power that fills by damage | Strain | The table `power_gains` of GAMEPLAY §6 |
 | Being moved: pulled, dashing, thrown back | Lunge, Dash, Impale, Open Core | One kind of movement that client and server compute alike. The hardest part, with 100 ms delay |
 | Stored uses; "at three stacks"; making a spell ready | Shard, both procs | Small kinds each |
-| Usable while stunned | Harden | A flag |
 | Something that happens once below a share of health; two casts that cancel each other | Last stand, clash | One kind each |
 | Choosing spec and talents | Both specs | Tables `specs` and `talents`, the choice in the messages, a check by the server |
 | A bleed or an own aura on the target; one spell for another; casting while moving; immunity to interrupts; hurting attackers; healing oneself | Talents, procs | One kind each |
 
 **Order.** It can be played after each step.
 
-1. The abilities that are only rows, with energy, auto attacks and critical hits as above.
+1. Built for play testing. Slash, Rend, Impale, Bind, Lash, Shard with a cooldown, Infest, Beam, Burst, Pin, Harden and the two training passives.
 2. Simple effects for wind-up, hit, stacks and Harden.
 3. Strain and both ultimates, with the transformation.
 4. Lunge, Dash and being thrown back.
@@ -193,7 +192,7 @@ Keep throws, stored uses, procs, Strain, movement abilities, ultimates, talents 
 
 ## 10. Not checked
 
-- Nothing was run in the rules; it is worked out on paper.
+- The burst estimates in §7 are still on paper. Only the first part of §9 has run in the rules and through the server.
 - **Several against one.** Three ordinary bursts at once take two thirds of a health bar. Needs its own test in 3v3.
 - How often a clash happens with 100 ms delay, and whether a player can aim for one or it is luck.
 - Whether being thrown back helps or disturbs the melee, which has to get close again.
