@@ -49,7 +49,13 @@ Each `kit_effects` row places a glow, ray, flash, spray of fragments or trail on
 A ray ends at the target's chest. These are untextured triangles with vertex colours. Keep the target mark and bars.
 Cold white-blue and dark red with black come from the user's description. No reference picture is an asset.
 
-Use the same clock as the displayed cast. A timed strike takes over at the swing marker, holds just before contact
+Use the same clock as the displayed cast. An optional `aimMarker = swing` in `spell_motions` blends
+into the aim clip at its swing marker. Hold that frame without reporting markers for as long as the cast
+winds up. Retain the same variation for the thrust. Validate every variation against the row at load time.
+An ordinary attack during the hold keeps its sound and number. Its animation cannot replace the pose.
+The legs keep following movement. Cancellation clears the pose and glow without playing the strike.
+
+A timed strike takes over at the swing marker, holds just before contact
 for at most the row's hold time and passes the hit marker once on confirmation. When it replaces a swing, keep the
 auto attack's result and sound. On a hit, even one fully absorbed, restart the pose pause for both bodies in all
 views. Keep steering and movement live and let stun and death take precedence. Only the participants' cameras shake.

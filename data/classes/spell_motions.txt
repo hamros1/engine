@@ -10,7 +10,8 @@ launch = finisher
 
 [living_weapon_impale]
 spell = living_weapon_impale
-aim = aimAtOne
+aim = strikeDagger
+aimMarker = swing
 launch = strikeDagger
 flinch = flinchCritical
 

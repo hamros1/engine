@@ -158,7 +158,7 @@ stand-in pictures, motions and sounds, including impacts where present.
 |---|---|---|---|---|
 | 1 | Slash | Sinister Strike | Shard | Ice Lance |
 | 2 | Rend | Rupture | Infest | Ice Lance with the Wound Poison picture |
-| 3 | Impale | Eviscerate picture, Fireball wind-up, main-hand thrust in part 2A | Beam | Fireball |
+| 3 | Impale | Eviscerate picture, main-hand thrust, its drawn-back pose held during the wind-up | Beam | Fireball |
 | 4 | Bind | Kidney Shot | Burst | Frost Nova |
 | 5 | Lash | Kick | Pin | Counterspell |
 | 6 | Harden | Ice Barrier | Harden | Ice Barrier |

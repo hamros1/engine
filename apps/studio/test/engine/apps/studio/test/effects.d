@@ -71,14 +71,25 @@ unittest // The stab's frames 10 and 13 are 333 and 433 ms. Take over the runnin
 unittest // Cancel while held. 499 ms is still waiting, 500 ends it without a hit.
 {
     auto fighter = armed();
-    foreach (how; 0 .. 5)
+    foreach (windup; [true, false])
+    foreach (how; 0 .. (windup ? 4 : 5))
     {
         auto a = bodyOf(fighter);
         Showing unit;
-        a.actTimed(Motion.strikeDagger, 100, 500, 7);
+        a.act(Motion.strikeOneHand);
+        a.advance(unit, 0.05f);
+        a.act(Motion.finisher);
+        if (windup)
+            a.aimAtMarker(Motion.strikeDagger, 7);
+        else
+            a.actTimed(Motion.strikeDagger, 100, 500, 7);
         a.advance(unit, 0.1f);
+        if (windup)
+            assert(a.intoAction == 333 && !a.reached.length);
         a.advance(unit, 0.499f);
         assert(a.timed && !hit(a));
+        if (windup)
+            assert(a.intoAction == 333 && !a.reached.length);
         switch (how)
         {
             case 0: a.refused(7); break;
@@ -187,7 +198,7 @@ unittest // During the round trip the target steps beyond five yards. Cancel on 
         {
             assert(answer.result == CastResult.outOfRange);
             refused = true;
-            assert(!own.visuals.aims[0].spell && !own.visuals.active.length);
+            assert(!own.visuals.aims[0].spell && !own.visuals.active.length && own.motionOf(first)[0] == -1);
         }
     }
     assert(refused);
@@ -201,6 +212,8 @@ unittest // At 100 ms each way and 2% loss the local sword waits for confirmatio
     auto own = pair.windows[0];
     Frame frame;
     pair.run(60);
+    foreach (fight; pair.windows)
+        assert(fight.motionOf(first)[0] == 333);
     own.show(frame, null, 16f / 9);
     assert(own.visuals.points[0].tip != own.visuals.points[0].hand && frame.effects.length);
     import engine.client.sounds : Cue, SoundGroup, SoundId, SpellMoment;
@@ -288,7 +301,14 @@ unittest // An auto attack during the hold still supplies the swing sound and th
         stage.add(fighter.look, 0);
         auto units = [Showing.init, Showing.init];
         auto fx = new Visuals(visualsOf(looks), stage, first, 2);
-        fx.begin(CastStarted(first, impale, second, 1500));
+        const start = CastStarted(first, impale, second, 1500);
+        stage.heard([GameEvent(start)]);
+        fx.begin(start);
+        Damaged early = {source: first, target: second, amount: 100};
+        stage.heard([GameEvent(early)]);
+        stage.advance(units, first, 1.4f);
+        assert(stage.intoAction(first) == 333 && stage.swings == [early] && stage.results == [early]);
+        stage.swings = stage.results = null;
         fx.predict(impale, 14f / 15); // 100 ms remaining
         fx.advance(world, units, 0);
         stage.advance(units, first, 0.1f);
@@ -445,5 +465,35 @@ unittest // Check the drawn head against the real critical flinch at contact, th
             if (step == 12)
                 assert(shift > 0.01f);
         }
+    }
+}
+
+unittest // Pressing while running is refused. Moving during the wind-up cancels it in both views.
+{
+    import engine.client.sounds : Cue;
+    foreach (running; [true, false])
+    {
+        auto pair = new Pair(false, melee, caster, 3, "free");
+        auto own = pair.windows[0];
+        bool loop;
+        own.listen = (const Cue[] cues) {
+            foreach (cue; cues)
+                if (cue.at == first && (cue.casting || !cue.sound))
+                    loop = cue.casting;
+        };
+        pair.key(0, Key.tab);
+        pair.key(0, running ? Key.q : Key.digit3);
+        pair.run(6);
+        assert(loop != running);
+        pair.key(0, running ? Key.digit3 : Key.q);
+        if (running)
+            assert(!own.screen.player.cast_.active && !own.visuals.aims[0].spell);
+        pair.run(6);
+        assert(!loop);
+        foreach (fight; pair.windows)
+            assert(!fight.visuals.aims[0].spell && fight.motionOf(first)[0] == -1);
+        pair.run(82);
+        foreach (fight; pair.windows)
+            assert(!fight.visuals.active.length && fight.motionOf(first)[0] == -1);
     }
 }

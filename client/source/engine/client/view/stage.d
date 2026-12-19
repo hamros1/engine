@@ -5,7 +5,7 @@ import engine.assets.animation : Bone;
 import engine.client.camera : shortWay;
 import engine.client.view.animator : Animator, Showing;
 import engine.client.view.motions : Motion, MotionSet;
-import engine.client.view.moves : Moves;
+import engine.client.view.moves : kept, moved, Moves;
 import engine.core.math : Mat4;
 import engine.core.table : Key, Numbered, Ref, Table;
 import engine.game.auras : hasAura;
@@ -26,12 +26,15 @@ enum uint noWeapon = 255;
     Motion main, off, ready, parry;
 }
 
+enum AimMarker { none, swing }
+
 /// Idle stands for nothing.
 @Table("spell_motions") struct SpellMotionDef
 {
     @Key @Numbered uint id;
     @Ref!SpellDef SpellId spell;
     Motion aim, launch, flinch;
+    AimMarker aimMarker;
 }
 
 /// What a unit looks like when it moves.
@@ -136,23 +139,6 @@ final class Stage
         steps = stepped;
     }
 
-    private static Damaged[] kept(Damaged[] blows, const Moves moves)
-    {
-        Damaged[] result;
-        foreach (blow; blows)
-            if (moved(blow, moves))
-                result ~= blow;
-        return result;
-    }
-
-    /// Returns whether its target is still there to show it. Who struck may be gone.
-    private static bool moved(ref Damaged blow, const Moves moves)
-    {
-        blow.source = moves.now(blow.source);
-        blow.target = moves.now(blow.target);
-        return blow.target.value != 0;
-    }
-
     /// Milliseconds into the strike or cast that it shows, or -1.
     float intoAction(UnitId id) const
     {
@@ -202,12 +188,20 @@ final class Stage
                 (const Damaged blow) => hear(blow),
                 (const SpellLanded landed) => hear(landed),
                 (const CastStarted cast_) {
-                    const motion = motionsOf(cast_.spell).aim;
-                    if (motion != Motion.idle)
+                    const row = motionsOf(cast_.spell);
+                    if (row.aim == Motion.idle)
+                        return;
+                    auto one = &actor(cast_.caster);
+                    if (row.aimMarker == AimMarker.swing)
                     {
-                        actor(cast_.caster).animator.act(motion);
-                        actor(cast_.caster).aiming = true;
+                        if (one.waits)
+                            results ~= one.blow;
+                        one.waits = false;
+                        one.animator.aimAtMarker(row.aim, cast_.request);
                     }
+                    else
+                        one.animator.act(row.aim);
+                    one.aiming = true;
                 },
                 (const CastStopped cast_) => lower(cast_.caster),
                 (const CastLaunched cast_) {

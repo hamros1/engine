@@ -4,7 +4,7 @@ module engine.client.view.animator;
 import engine.assets.animation : Bone, BoneRole, Clip, Marker;
 import engine.client.camera : shortWay;
 import engine.client.view.bodypose : below, BodyPose, mix, sample, take, toMatrices;
-import engine.client.view.channel : Channel, stepsIn;
+import engine.client.view.channel : Channel, holdAt, stepsIn;
 import engine.client.view.motions : isMelee, isReady, Motion, MotionSet, onFoot;
 import engine.core.math : Mat4, Vec3;
 import engine.core.random : Random;
@@ -88,55 +88,33 @@ struct Animator
     }
 
     private float pause = 0;
-    private uint contact;
-    private double remaining = 0, limit = 0;
-    private bool released;
+    private bool held;
 
-    bool timed() const { return contact != 0; }
+    bool timed() const { return held || action.contact != 0; }
 
-    /// Take over even from a queued strike, retaining the usual transition.
-    void actTimed(Motion motion, uint swingMs, uint holdMs, uint number = 0)
+    /// Keep blending into one frame. Only the displayed cast determines how long it lasts.
+    void aimAtMarker(Motion motion, uint number = 0)
     {
         begin(motion, number);
-        action.timeStrike(swingMs, contact);
-        remaining = swingMs;
-        limit = holdMs;
-        released = false;
+        held = true;
+        uint hit;
+        action.time = holdAt(*action.clip, hit);
+        action.rate = 0;
     }
 
-    void releaseHit()
+    /// Resume the chosen variation in place. A launch without a wind-up still takes over immediately.
+    void actTimed(Motion motion, uint swingMs, uint holdMs, uint number = 0)
     {
-        released = true;
+        if (!held || !shows(motion))
+            begin(motion, number);
+        held = false;
+        action.timeStrike(swingMs, holdMs);
     }
+
+    void releaseHit() { action.released = true; }
 
     /// Only playback pauses. The unit may still move, turn, be stunned or die.
     void freeze(uint ms) { pause = ms; }
-
-    private void holdBeforeHit(float seconds, float elapsed)
-    {
-        const left = remaining;
-        remaining = max(0, left - seconds * 1000);
-        action.advance(min(seconds, cast(float)(left / 1000)));
-        import std.math : nextDown;
-        // Rounding six 60 Hz frames must neither report the marker early nor stop short.
-        const beforeHit = nextDown(float(contact));
-        if (remaining > 0)
-        {
-            action.time = min(action.time, beforeHit);
-            return;
-        }
-        action.time = beforeHit;
-        if (released)
-        {
-            action.time = contact;
-            action.rate = 1;
-            contact = 0;
-            return;
-        }
-        limit -= left > 0 ? max(0, seconds * 1000 - left) : elapsed * 1000;
-        if (limit <= 0)
-            stopAction();
-    }
 
     /// Shows this once, or for as long as it loops until stopAction. The legs go on running if the unit does.
     /// A strike does not cut off another: the first runs at twice its speed and the newest waits.
@@ -225,8 +203,8 @@ struct Animator
     {
         if (timed)
             action.rate = 0; // Fade from the cancelled pose without advancing across the marker.
-        contact = 0;
-        acting = hasNext = false;
+        action.contact = 0;
+        held = acting = hasNext = false;
     }
 
     void advance(const Showing unit, float seconds)
@@ -264,11 +242,14 @@ struct Animator
 
         if (action.clip)
         {
-            if (timed)
-                holdBeforeHit(seconds, elapsed);
+            if (action.contact)
+            {
+                if (!action.holdBeforeHit(seconds, elapsed))
+                    stopAction();
+            }
             else
                 action.advance(seconds);
-            if (acting && !action.loops)
+            if (acting && !held && !action.loops)
                 reached = action.passed;
             if (action.ended && hasNext)
                 begin(next, nextRequest);
@@ -550,4 +531,21 @@ unittest // jumping, landing on the run, falling off something, dying
     assert(animator.base.motion == Motion.landStanding);
     Showing dead = {alive: false};
     assert(abs(legOf(after(animator, dead, 200)) - Motion.dead - 1) < 1e-4);    // and stays down
+}
+
+unittest // Holding a variation leaves the legs running. The thrust resumes that same clip.
+{
+    auto set = sampleSet;
+    import engine.assets.animation : BoneMotion;
+    Clip clip = {length: 1000, weight: 1, bones: new BoneMotion[4], markers: [Marker("swing", 300), Marker("hit", 400)]};
+    set.entries[Motion.strikeDagger].variations = [clip, clip];
+    auto a = Animator(sampleBones, set, 0, 1);
+    a.aimAtMarker(Motion.strikeDagger);
+    const chosen = a.action.clip;
+    const first = after(a, running(7), 12), second = after(a, running(7), 6);
+    assert(legOf(second) > legOf(first) && handOf(first) == handOf(second));
+    const before = a.random;
+    a.actTimed(Motion.strikeDagger, 100, 500);
+    assert(a.random == before); // no second draw even if it would pick the same variation
+    assert(a.action.clip is chosen && a.intoAction == 300 && handOf(after(a, running(7), 0)) == handOf(second));
 }

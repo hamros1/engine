@@ -276,6 +276,16 @@ byte for byte. Offline events reach the animation, model and sound listeners in 
 for each new hit checks the target's drawn head against `flinchCritical` from the contact frame through 200 ms.
 Both sets ran through the server directly and with 100 ms delay each way and 2% simulated loss.
 
+**Impale wind-up.** In both sets the `spell_motions` row now asks for `aimMarker = swing` on
+`strikeDagger`. Studio checks the swing precedes the hit in every variation before joining a fight.
+The sword draws back to that frame and holds silently until the final 100 ms. The same variation
+continues into the stab. Only the wait for contact has a 500 ms limit. Auto attacks during the hold
+keep their sound and number. Moving cancels the cast, glow and pose. Starting while running is refused.
+The two functions that renumber pending damage moved unchanged from `client.view.stage` to `client.view.moves`.
+
+Both sets ran through the server directly and with 100 ms each way and 2% simulated loss. All 214 Rogue
+and Mage files match byte for byte. Beam's frames and audio match the merged part 2A in both views of both sets.
+
 ## Next
 
 **Wait for the user's judgement of Beam and Impale** in the [two-window fight](#playing-the-living-weapon).
