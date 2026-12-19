@@ -2,7 +2,7 @@
 module engine.apps.studio.test.online;
 
 import engine.apps.studio.fight : Fight;
-import engine.apps.studio.online : Online;
+import engine.client.online : Online;
 import engine.apps.studio.screen : hudOf, looksOf;
 import engine.apps.studio.sound : soundsOf;
 import engine.apps.studio.tables : barOf, LookTables, spellNamesIn;

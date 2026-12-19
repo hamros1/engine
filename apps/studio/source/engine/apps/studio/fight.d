@@ -1,7 +1,7 @@
 /// The shared controls and presentation of a Studio fight, local or through the gate.
 module engine.apps.studio.fight;
 
-import engine.apps.studio.online : Online;
+import engine.client.online : Online;
 import engine.apps.studio.partner : Partner;
 import engine.client.view.fighter : Fighter, Side;
 import engine.apps.studio.world : Place;
@@ -24,7 +24,7 @@ import engine.game.control : moveOf, MoveInput, OwnState, predict;
 import engine.game.defs : ClassId, SpellId, Stat;
 import engine.game.events;
 import engine.game.rules : Rules;
-import engine.game.step : Command, StartAttack, step, StopAttack, StopCasting, UseSpell;
+import engine.game.step : Command, step;
 import engine.game.unit : Body, Medium, Unit, UnitId;
 import engine.game.world : World;
 import engine.scene.flat : DrawList;
@@ -40,7 +40,6 @@ final class Fight
     private Online online;
     private Side[ClassId] outfits;
     private ulong localStep;
-    private Feedback feedback;
     private bool finished;
     private ubyte points;
 
@@ -147,47 +146,14 @@ final class Fight
 
     private void give()
     {
+        if (online)
+        {
+            online.give(play);
+            return;
+        }
         bool selected;
-        auto commands = play.take(selected);
-        if (online && selected)
-            online.send(wire.SetTarget(online.view.number(play.targeting.target)));
-        if (!online)
-        {
-            foreach (command; commands)
-                waiting ~= command;
-            return;
-        }
-        foreach (ref command; commands)
-            command.action.match!(
-                (const StartAttack action) => attack(action.target),
-                (const StopAttack _) => attack(UnitId.init),
-                (const StopCasting _) => online.send(wire.StopCasting(online.client.world.casts.shown.requestNumber)),
-                (const UseSpell action) => use(action.spell),
-                (const _) { assert(0); },
-            );
-    }
-
-    private void attack(UnitId target)
-    {
-        online.view.attack(target);
-        online.send(wire.SetAttack(online.view.number(target)));
-    }
-
-    private void use(SpellId spell)
-    {
-        wire.CastSpell message;
-        const reason = feedback.press(online.client, play.world, play.own, spell, play.targeting.target, online.view.number(play.targeting.target), message);
-        if (reason)
-        {
-            const failed = GameEvent(CastFailed(play.own, spell, reason));
-            play.presentation.failed(failed);
-            play.describe(failed);
-            return;
-        }
-        online.send(message);
-        play.presentation.press(spell, feedback.predictInstant(message.request) ? message.request : 0);
-        followCast();
-        say(text("press ", message.request, " ", names[spell]));
+        foreach (command; play.take(selected))
+            waiting ~= command;
     }
 
     /// Aspect is the width of the window for each height, and size both in points.
@@ -249,7 +215,7 @@ final class Fight
                 online.entered = false;
                 play.actions.controls = Controls.init;
                 play.actions.controls.facing = picture.own.state.body_.facing;
-                feedback = Feedback.init;
+                online.feedback = Feedback.init;
                 finished = false;
                 points = 0;
                 say(text("match ", picture.area.matchId, ", unit ", picture.area.you));
@@ -274,7 +240,7 @@ final class Fight
                 say(text("combo points ", points));
             }
             hearServer();
-            followCast();
+            online.followCast(play);
             if (play.world.ended && !finished)
             {
                 finished = true;
@@ -289,12 +255,12 @@ final class Fight
         foreach (ref answer; online.client.world.answers)
         {
             say(text("answer ", answer.request, " ", names[SpellId(answer.spell)], " ", answer.result));
-            if (feedback.refused(answer))
+            if (online.feedback.refused(answer))
                 play.presentation.refused(answer.request);
         }
         foreach (ref event; play.world.events)
         {
-            play.presentation.heard(event, feedback.predicted(play.own, event));
+            play.presentation.heard(event, online.feedback.predicted(play.own, event));
             play.describe(event);
             drain();
         }
@@ -326,16 +292,6 @@ final class Fight
             play.actions.controls.camera = FollowCamera(sides[play.own.value - 1].fighter.eyes, rules.movement.bodyHeight);
             play.bar = sides[play.own.value - 1].bar;
         }
-    }
-
-    /// The bar, pose and loop all follow the same prediction.
-    private void followCast()
-    {
-        const spell = online.client.world.casts.shown.spell;
-        SpellId stopped;
-        if (!feedback.followCast(spell, stopped))
-            return;
-        play.presentation.followCast(stopped, spell);
     }
 
     private void offline(float seconds, float[2] size)
@@ -457,6 +413,7 @@ final class Fight
         foreach (ref notice; play.notices)
             notice.match!(
                 (bool quiet) => say(quiet ? "sound off" : "sound on"),
+                (wire.CastSpell message) => say(text("press ", message.request, " ", names[SpellId(message.spell)])),
                 (CastFailed failed) => say(text(names[failed.spell], ": ", failed.reason)),
                 (UnitDied died) => say(online ? whoIs(died.unit) ~ " died" : died.unit == play.own ? "you died; R begins again" : "the other one died; R begins again"),
                 (Damaged result) {

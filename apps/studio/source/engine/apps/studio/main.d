@@ -2,7 +2,8 @@
 module engine.apps.studio.main;
 
 import engine.apps.studio.fight : Fight;
-import engine.apps.studio.online : localServer, Online;
+import engine.apps.studio.online : localServer;
+import engine.client.online : Online;
 import engine.apps.studio.png : toPng;
 import engine.apps.studio.screen : FontMaker, hudOf, loadPictures, looksOf;
 import engine.apps.studio.scenery : loadBody, placeOf, SceneryTables;
