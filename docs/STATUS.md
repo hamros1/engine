@@ -37,7 +37,7 @@ apps/studio/studio online Olaf/living_weapon_caster --loss
 Press Tab to select the other player. Keys 1–5 give melee Slash, Rend, Impale, Bind and Lash, and caster Shard,
 Infest, Beam, Burst and Pin. Both have Harden on 6. The bodies, pictures, motions and sounds are
 [stand-ins](audit/living-weapon-numbers.md#9-what-is-missing). In `free` the caster looks unarmed like the Mage
-but hits with the Mage's dagger. In `wow` the outfit names for offline play are `melee` and `caster`.
+but hits with the Mage's dagger. All eleven pictures there are its own, red for melee, blue for the caster and grey for Harden. In `wow` the outfit names for offline play are `melee` and `caster`.
 
 For the two big hits, press 3 on the caster at range, then 3 on the melee within five yards.
 Look for the dark interval before the ray, and the red light moving down the main-hand sword before the thrust.
@@ -306,7 +306,7 @@ translated on import. See [measurements](audit/audit-11-feel.md#living-weapon-st
 
 ## Next
 
-Play the revised effects together. The branch starts at `8b49412` and leaves the new icons on main.
+Play the revised effects together. The branch now includes the eleven free icons from main at `e163a7c`.
 See [the order](audit/living-weapon-numbers.md#9-what-is-missing). Step 4c still awaits the user's play test of the Rogue.
 
 **The bot fights say nothing about balance.** With season 8 gear, poisons and talents the mage wins 17 of 800 against the rogue; before, it won about 95%. The

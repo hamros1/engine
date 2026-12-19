@@ -77,34 +77,34 @@ picture = vine-whip.rgba
 picture = vine-whip.rgba
 
 [living_weapon_slash]
-picture = quick-slash.rgba
+picture = quick-slash-red.rgba
 
 [living_weapon_rend]
-picture = bleeding-wound.rgba
+picture = ragged-wound-red.rgba
 
 [living_weapon_impale]
-picture = internal-injury.rgba
+picture = bloody-sword-red.rgba
 
 [living_weapon_bind]
-picture = kidneys.rgba
+picture = tentacle-strike-red.rgba
 
 [living_weapon_lash]
-picture = high-kick.rgba
+picture = whiplash-red.rgba
 
 [living_weapon_shard]
-picture = ice-bolt.rgba
+picture = frozen-arrow-blue.rgba
 
 [living_weapon_infest]
-picture = vine-whip.rgba
+picture = infested-mass-blue.rgba
 
 [living_weapon_beam]
-picture = fireball.rgba
+picture = embrassed-energy-blue.rgba
 
 [living_weapon_burst]
-picture = ice-bolt.rgba
+picture = spiky-explosion-blue.rgba
 
 [living_weapon_pin]
-picture = shield-reflect.rgba
+picture = crystal-growth-blue.rgba
 
 [living_weapon_harden]
-picture = bolt-shield.rgba
+picture = bolt-shield-grey.rgba
