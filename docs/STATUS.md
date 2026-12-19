@@ -91,6 +91,8 @@ casts already in progress and identifies previously hidden aura sources and cast
 **Movement on entering sight.** A jump out of stealth between snapshots used to leave a ground pose in the interpolation history.
 `SpawnUnit` now carries the same movement flags as a snapshot, including the alive flag. That adds two bytes and changes the
 protocol hash. A rehearsal checks jumps and swimming on each tick of the snapshot interval and again after the next snapshot.
+An observer entering sight on tick 4 can tell a root from a stun before the next snapshot. Removing the held flag from the
+first pose now fails that test.
 
 **Leaving sight and ending a match.** Live aura casters and cast targets become unknown on removal. Past hits keep their participants.
 A match result stops local cast bars, including a confirmed cast still recorded in the final server state. Whole fights now check damage totals

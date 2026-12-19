@@ -254,9 +254,8 @@ enum MatchPhase : ubyte { waiting = 1, running = 2, over = 3 }
 | 26 | `AreaReady` | S | R | in area | 4 | uint matchId |
 
 - **A running match on entry.** Work out the whole visible set before filling aura casters, then send all spawns. A caster outside the set remains zero.
-  WC:ObjectMgrClient/ObjectMgrClient.cpp:1304 `CreateObject` and ObjectMgrClient/CClientObjCreate.cpp:80 `Get` read movement for flag 0x20.
-  TC:Entities/Object/Object.cpp:187,291 and CM:Entities/Object.cpp:179,282 both send movement and speeds for a living unit during creation.
-  Our spawn has only position and facing. The first step after rejoining sends a snapshot even between scheduled ticks, so the owner can
+  The spawn supplies position, facing and movement flags. See “Movement on spawn” below.
+  The first step after rejoining sends a snapshot even between scheduled ticks, so the owner can
   resume a jump with its actual velocity and movement restrictions. When rejoining a running match, the client waits for this report
   before enabling prediction. Delay can separate it from the spawn even on our ordered stream.
   WC:Object/ObjectClient/Unit_C.cpp:13504 `AuraData::Unpack` and TC:Spells/Auras/SpellAuras.cpp:219 both keep a creator. Ours omits hidden identities.
@@ -289,7 +288,8 @@ enum MatchPhase : ubyte { waiting = 1, running = 2, over = 3 }
   WC:Object/Movement.cpp:2020 and Object/MovementShared.cpp:1693-1697 put facing in movement status. TC:Server/Packets/MovementPackets.cpp:26
   and CM:Entities/Unit.cpp:194 both write orientation with position. Our server decides whether a turn is allowed. The owner's snapshot therefore
   includes the accepted facing in the same 16 bits as input (ours). A stun can reject a turn before the client knows it is stunned.
-- **Movement on spawn.** WC:ObjectMgrClient/CClientObjCreate.cpp:80-86 reads movement for a living object.
+- **Movement on spawn.** WC:ObjectMgrClient/ObjectMgrClient.cpp:1304 `CreateObject` calls CClientObjCreate.cpp:80-86 `Get`,
+  which reads movement for flag 0x20.
   WC:Object/ObjectClient/Unit_C.cpp:9682-9698 applies that movement when creating the unit and checks for falling.
   TC:Entities/Object/Object.cpp:162-190,279-308 and CM:Entities/Object.cpp:173-181,275-305 both send movement and speeds on creation.
   Our `SpawnUnit` includes the same two bytes of movement flags as a snapshot so that leaving stealth between snapshots

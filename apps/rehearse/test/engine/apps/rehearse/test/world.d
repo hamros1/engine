@@ -797,6 +797,31 @@ unittest // Leaving stealth on a snapshot tick and on the two ticks between snap
     }
 }
 
+unittest // The first pose distinguishes a root from a stun before the next snapshot.
+{
+    foreach (stun; [false, true])
+    {
+        auto fight = new Fight(1, [mage, stun ? rogue : mage, rogue]);
+        auto caster = fight.players[1], observer = fight.players[2];
+        fight.run();
+        if (stun)
+            caster.castSpell(stealth, 0);
+        // Three steps cover 0.35 yards. The observer enters sight on tick 4, with snapshot 3 still current.
+        foreach (tick; 2 .. 5)
+        {
+            assert(1 !in observer.client.world.units);
+            observer.send(observer.client.move(Flags!Button(Button.forward), 0));
+            if (tick == 4)
+                caster.castSpell(stun ? SpellId(20) : nova, stun ? 1 : 0);    // Cheap Shot or Frost Nova
+            fight.run();
+        }
+        const view = &observer.client.world;
+        const seen = &view.units[1];
+        assert(view.lastSnapshot == 3 && seen.pose.at == Tick(4));
+        assert(seen.flags.has(MoverFlag.held) && seen.flags.has(MoverFlag.mayTurn) == !stun);
+    }
+}
+
 unittest // A root arrived after four predicted steps. The server used two. Replay the rest while held.
 {
     auto fight = new Fight;
