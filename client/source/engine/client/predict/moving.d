@@ -71,6 +71,14 @@ struct Mover
         return length(off);
     }
 
+    /// The match ended. The server will never use inputs still on their way.
+    void finish(const OwnState state)
+    {
+        now = state;
+        answeredAt = state.at;
+        slip = Vec3.init;
+    }
+
     /// Where to draw it.
     Vec3 shown() const
     {

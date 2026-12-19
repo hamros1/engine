@@ -268,7 +268,11 @@ enum MatchPhase : ubyte { waiting = 1, running = 2, over = 3 }
 - **Match over.** WC:Ui/BattlefieldInfo.cpp:1617 `Packet_MSG_PVP_LOG_DATA` reads completion and winner. It does not stop casts there.
   TC:Battlegrounds/Battleground.cpp:807 and CM:BattleGround/BattleGround.cpp:869 both stop combat including casts before the wait to leave
   (TC:Entities/Unit/Unit.cpp:5633-5656 and CM:Entities/Unit.cpp:7429-7458,7507). Our rules freeze the last step. On `MatchState.over`
-  keep that step's cast records and stop both pending and confirmed local bars. A final snapshot can still follow.
+  keep that step's cast records and stop both pending and confirmed local bars.
+  TC:Battlegrounds/Battleground.cpp:828 and CM:BattleGround/BattleGround.cpp:1280 `BlockMovement` take control away.
+  WC:Object/ObjectClient/Unit_C.cpp:22298 `Packet_SMSG_CLIENT_CONTROL_UPDATE` and :15288 `ExecuteClientControlUpdate`
+  change local control and the active mover. Our server sends one final snapshot on the last tick, even between scheduled snapshots.
+  The result ends input replay, smoothing and extrapolation. A later final snapshot still replaces the positions and flags. This ordering is ours.
 - **Area changes, 19 December 2026.** WC:Client.cpp:893-973, `Packet_SMSG_NEW_WORLD` schedules `LoadNewWorld`, which clears movement, objects and cooldowns,
   loads the map and sends MSG_MOVE_WORLDPORT_ACK. TC:Handlers/MovementHandler.cpp:187-204,405-417 and CM:MotionGenerators/MovementHandler.cpp:48-59,1022
   both ignore movement during transfer and check that a transfer is pending before accepting the acknowledgement. The client and emulators agree.

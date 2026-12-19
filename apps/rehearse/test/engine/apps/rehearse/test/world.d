@@ -41,6 +41,7 @@ private struct Sample
     struct Saved
     {
         int maxPower;
+        bool mayTurn, held;
         const Unit unit;                    // only its value fields are used
         const(Aura)[] auras;                // copy the changing elements too
     }
@@ -60,8 +61,11 @@ private struct Sample
         s.sendEvery = sendEvery;
         foreach (ref unit; world.units)
             if (canSee(world, *viewer, unit))
-                s.visible ~= Saved(world.maximumOf(unit, world.rules.class_(unit.class_).power),
+            {
+                const state = ownState(world, unit.id, 0);
+                s.visible ~= Saved(world.maximumOf(unit, world.rules.class_(unit.class_).power), state.mayTurn, state.limits.held,
                     unit, unit.auras.filter!(a => !world.rules.isPassive(a.spell)).array);
+            }
         foreach (ref row; world.rules.tables.classSpells)
             if (row.class_ == viewer.class_ && row.level <= viewer.level && !world.rules.isPassive(row.spell))
                 s.ready[row.spell.value] = freeFrom(world, *viewer, row.spell);
@@ -114,14 +118,24 @@ private struct Sample
                     }
                 assert(found);
             }
-            if (at.number % sendEvery == 0)
+            if (over || at.number % sendEvery == 0)
             {
                 assert(view.lastSnapshot == at.number && seen.pose.at == at);
                 const body_ = unit.body_;
+                assert(seen.flags.has(MoverFlag.alive) == unit.alive);
+                assert(seen.flags.has(MoverFlag.held) == saved.held);
+                assert(seen.flags.has(MoverFlag.mayTurn) == saved.mayTurn);
+                assert(seen.flags.has(MoverFlag.inAir) == (body_.medium == Medium.air));
+                assert(seen.flags.has(MoverFlag.inWater) == (body_.medium == Medium.water));
                 if (own)
                 {
                     assert(view.reported.body_.position == body_.position && view.reported.body_.velocity == body_.velocity);
                     assert(view.reported.body_.facing == cast(float) decodeFacing(encodeFacing(body_.facing)));
+                    if (over)
+                    {
+                        assert(view.own.state == view.reported);
+                        assert(view.own.shown == body_.position);
+                    }
                     assert(view.reported.limits == self.limits && view.reported.mayTurn == self.mayTurn && view.reported.alive == self.alive);
                 }
                 else
@@ -132,6 +146,8 @@ private struct Sample
                         assert(abs(axis) <= 1.0 / 64 + 0.0001);
                     assert(abs(seen.pose.facing - body_.facing) <= PI / 65536 + 0.00001);
                     assert(seen.track.shown(at.number + Track.delay).position == seen.pose.position);
+                    if (over)
+                        assert(seen.track.shown(at.number + 2 * ticksPerSecond).position == seen.pose.position);
                 }
                 assert(seen.pose.medium == body_.medium);
             }
@@ -197,6 +213,12 @@ private final class Player
             if (ready.matchId)
                 send(ready);
             ++received;
+            if (packet.op == Opcode.matchState && client.world.match.phase == MatchPhase.over)
+            {
+                // Even when the last snapshot is delayed, there is nothing left to predict.
+                assert(client.world.own.state == client.world.reported);
+                assert(client.world.own.shown == client.world.reported.body_.position);
+            }
             if (packet.op == Opcode.combatHit)
             {
                 assert(client.world.hits.length && client.world.hits[$ - 1].target in client.world.units);
@@ -762,7 +784,11 @@ unittest // The first turn after the stun is predicted before the client learns 
         fight.run();
         assert(fight.matches.stateOf(one.session).units[0].body_.facing == 0);
         if (tick >= 6)                          // first snapshot after the stun
+        {
             assert(!view.reported.mayTurn && view.reported.body_.facing == 0 && view.own.state.body_.facing == 0);
+            const flags = two.client.world.units[1].flags;
+            assert(flags.has(MoverFlag.alive) && flags.has(MoverFlag.held) && !flags.has(MoverFlag.mayTurn));
+        }
     }
 }
 

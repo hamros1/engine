@@ -57,6 +57,9 @@ against health lost and cover jitter reversing login order or separating the res
 A second press refused during a confirmed cast must restore the first bar with its elapsed time and original cooldown. A deliberate fault
 that erased the bar now fails the rehearsal test.
 
+**Final movement.** The server sends a snapshot on every match's last tick. The result stops replay of unaccepted input, smoothing and
+extrapolation of other units. Tests check the final positions and whether each unit is alive, held, allowed to turn, airborne or in water.
+
 **TLS check.** A separate local probe ran two instances of `ClientState` against `House` on Linux loopback with a temporary development certificate.
 It measured 7.00001 yards in 60 running inputs, saw an aura on both clients, replaced a connection with the aura and cooldown active, and checked
 that closing the server cleared both views. This was a manual check outside the repository.

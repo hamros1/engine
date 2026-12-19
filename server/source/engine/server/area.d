@@ -291,7 +291,7 @@ final class Area
                 const near = distance(world.unit(who), unit) <= def.sightEnds;
                 send(who, RemoveUnit(now, idOf(unit.id), near ? RemoveReason.hidden : RemoveReason.outOfRange));
             }
-        if (world.now.number % def.sendEvery == 0)
+        if (world.ended || world.now.number % def.sendEvery == 0)
             sendSnapshot(who);
     }
 

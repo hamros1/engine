@@ -133,6 +133,7 @@ The client sends what the player **wants**, never where they are:
 1. Each input has a sequence number, tick, buttons and facing. The client applies it at once and keeps it.
 2. The server runs the same `game` movement step and replies with the state and the last input it used.
 3. The client drops the inputs that are confirmed and replays the rest from the server's state. It smooths a small difference and jumps for a large one.
+4. The last tick of a match always sends a snapshot. Once the result is known the client shows the final state. No outstanding input can change it.
 
 - The server accepts inputs no faster than time passes, holds a few to even out the network, and repeats the last one briefly if none arrives.
   This limit replaces speed checks: speed, flying and teleport cheats have nothing to send.

@@ -224,7 +224,10 @@ struct ClientState
                 velocity: vector(m.self.velocity), medium: medium(flags)};
             const limits = MoveLimits(flags.has(MoverFlag.held), m.self.forwardSpeed, m.self.backwardSpeed);
             world.reported = OwnState(at, m.lastInput, body_, limits, flags.has(MoverFlag.mayTurn), flags.has(MoverFlag.alive));
-            world.own.answer(world.reported);
+            if (world.match.phase == MatchPhase.over)
+                world.own.finish(world.reported);
+            else
+                world.own.answer(world.reported);
             auto unit = &known(world.area.you);
             unit.pose = Pose(at, body_.position, body_.facing, body_.medium);
             unit.flags = flags;
@@ -326,7 +329,13 @@ struct ClientState
         heard(m.tick);
         world.match = MatchState(m.tick, m.phase, m.secondsLeft, m.winner, m.deaths.dup);
         if (m.phase == MatchPhase.over)
+        {
             world.casts.finish();
+            if (world.own)
+                world.own.finish(world.reported);
+            foreach (ref unit; world.units)
+                unit.track.finish();
+        }
     }
 
     private Tick heard(uint tick)
