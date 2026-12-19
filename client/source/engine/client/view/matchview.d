@@ -193,8 +193,13 @@ final class MatchView
         foreach (ref answer; picture.answers)
             if (answer.result != wire.CastResult.done && answer.result != wire.CastResult.dropped)
                 world.emit(CastFailed(own, SpellId(answer.spell), failureOf(answer.result), answer.request));
-        foreach (ref end; picture.ended)
+
+        // Both messages use the same ordered channel. Their ticks can be equal.
+        size_t nextHit;
+        foreach (i, ref end; picture.ended)
         {
+            hits(picture.hits[nextHit .. picture.hitsBeforeEnd[i]]);
+            nextHit = picture.hitsBeforeEnd[i];
             const caster = local(end.caster), target = local(end.target);
             if (!caster)
                 continue;
@@ -211,7 +216,12 @@ final class MatchView
             else
                 world.emit(CastStopped(caster, spell, local(end.by)));
         }
-        foreach (ref hit; picture.hits)
+        hits(picture.hits[nextHit .. $]);
+    }
+
+    private void hits(const(wire.CombatHit)[] received)
+    {
+        foreach (ref hit; received)
         {
             const source = local(hit.source), target = local(hit.target);
             if (!target)

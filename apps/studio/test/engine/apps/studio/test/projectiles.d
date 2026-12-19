@@ -16,13 +16,16 @@ import engine.client.view.moves : Moves;
 import engine.client.view.presentation : Presentation;
 import engine.client.view.stage : Stage;
 import engine.client.view.visuals : Kind;
+import engine.core.bytes : ByteWriter;
 import engine.core.input : Key;
 import engine.core.math : Vec3;
 import engine.game.defs : ClassId, SpellId;
 import engine.game.events;
 import engine.game.unit : UnitId;
+import engine.protocol : encode, messageInfoFor;
+import wire = engine.protocol.messages;
 import engine.scene.frame : Frame, Fill;
-import std.algorithm : any;
+import std.algorithm : any, count;
 import std.conv : text;
 
 private enum melee = ClassId(3), caster = ClassId(4), shard = SpellId(65);
@@ -183,5 +186,118 @@ unittest // Two runners can close 21 yards over the 90 ticks of the global coold
         pair.run(1);
         assert(!fx.missiles.length);
         assert(fx.active.any!(v => v.row.kind == Kind.flash && v.age == 0));
+    }
+}
+
+/// Replay the reliable messages through both Studio connections. Only flush at a read boundary.
+private void queue(T)(Pair pair, T message, bool casterOnly = false)
+{
+    ByteWriter writer;
+    encode(writer, message);
+    enum info = messageInfoFor!T;
+    foreach (link; pair.connections)
+        if (!casterOnly || link.view.own == second)
+            pair.gate.send(link.client.welcome.session, info.op, info.channel, writer.bytes);
+}
+
+private void readFrame(Pair pair, bool deliver = true)
+{
+    if (deliver)
+        pair.gate.flush();
+    foreach (fight; pair.windows)
+    {
+        fight.advance(1f / 60, [1600, 900]);
+        Frame frame;
+        fight.show(frame, null, 16f / 9);
+    }
+}
+
+unittest // 30 yards takes 48 ticks. First hit (89) and second launch (117) in one read, or no first hit at all.
+{
+    foreach (missing; [false, true])
+    {
+        auto pair = new Pair(false, melee, caster, 30, "free");
+        pair.key(1, Key.tab);
+        uint[2] firstStrike;
+        foreach (uint tick; 41 .. 166)
+        {
+            if (tick == 41 || tick == 117)
+            {
+                pair.key(1, Key.digit1);
+                pair.key(1, Key.digit1, false);
+                queue(pair, wire.CastAnswer(tick, tick == 41 ? 1 : 2, shard.value, wire.CastResult.done), true);
+                queue(pair, wire.CastEnded(tick, 2, shard.value, 1, wire.CastEnd.launched));
+            }
+            if ((tick == 89 && !missing) || tick == 165)
+            {
+                wire.CombatHit hit = {tick: tick, source: 2, target: 1, spell: shard.value, outcome: wire.HitOutcome.hit, amount: 1};
+                queue(pair, hit);
+            }
+            readFrame(pair, tick < 89 || tick >= 117);
+            foreach (i, fight; pair.windows)
+            {
+                const fx = fight.visuals;
+                if (tick == 117)
+                {
+                    const picture = &pair.connections[i].client.world;
+                    assert(picture.ended.length == 1 && picture.ended[0].tick == 117);
+                    assert(picture.hits.length == (missing ? 0 : 1));
+                    if (!missing)
+                        assert(picture.hits[0].tick == 89);
+                }
+                const flashes = fx.active.count!(v => v.row.kind == Kind.flash && v.age == 0);
+                assert(flashes == ((tick == 165 || (tick == 117 && !missing)) ? 1 : 0));
+                if (tick == 165)
+                {
+                    assert(!fx.missiles.length);
+                    continue;
+                }
+                assert(fx.missiles.length == 1, text("missing result ", missing, " view ", i, " tick ", tick));
+                const shot = fx.missiles[0];
+                if (tick == 41)
+                    firstStrike[i] = shot.strike;
+                assert((shot.strike == firstStrike[i]) == (tick < 117));
+                // The free clip releases on frame six of each launch.
+                if ((tick >= 46 && tick < 117) || tick >= 122)
+                    assert(shot.speed > 0);
+            }
+        }
+    }
+}
+
+unittest // A hit before, between and after two endings on one server tick. A tick sort cannot recover their order.
+{
+    auto pair = new Pair(false, melee, caster, 30, "free");
+    const launch = wire.CastEnded(41, 2, shard.value, 1, wire.CastEnd.launched);
+    const stop = wire.CastEnded(41, 2, shard.value, 1, wire.CastEnd.stopped);
+    wire.CombatHit hit = {tick: 41, source: 2, target: 1, spell: shard.value, outcome: wire.HitOutcome.hit, amount: 1};
+    queue(pair, hit);
+    queue(pair, launch);
+    hit.amount = 2;
+    queue(pair, hit);
+    queue(pair, stop);
+    hit.amount = 3;
+    queue(pair, hit);
+    readFrame(pair);
+
+    const landed = GameEvent(SpellLanded(second, first, shard, Outcome.hit));
+    GameEvent damage(int amount)
+    {
+        Damaged blow = {source: second, target: first, spell: shard, outcome: Outcome.hit, amount: amount};
+        return GameEvent(blow);
+    }
+    const expected = [landed, damage(1), GameEvent(CastLaunched(second, shard, first)),
+        landed, damage(2), GameEvent(CastStopped(second, shard)), landed, damage(3)];
+    foreach (link; pair.connections)
+    {
+        assert(link.client.world.hitsBeforeEnd == [1, 2]);
+        assert(link.view.world.events == expected);
+    }
+    queue(pair, wire.CastEnded(42, 2, shard.value, 1, wire.CastEnd.launched));
+    readFrame(pair);
+    foreach (link; pair.connections)
+    {
+        assert(link.client.world.hitsBeforeEnd == [0]);
+        assert(link.view.world.events == [GameEvent(CastLaunched(second, shard, first))]);
     }
 }

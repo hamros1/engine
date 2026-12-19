@@ -1,6 +1,6 @@
 # Status
 
-Last updated 19 December 2026. Change this file in the same commit as the work it describes.
+Last updated 20 December 2026. Change this file in the same commit as the work it describes.
 
 ## Playing without WoW's files
 
@@ -309,6 +309,16 @@ Confirmed missiles get the flight time from `game.launch.flightTime` plus the ex
 a missing result. A new matching launch retires an overdue shot, even when the second trip is shorter.
 At 19 yards the release and path match through entry and removal. At 30 yards with `--loss`, both views
 show the crystal on frame 60 and impact on frame 61. The 214 Rogue and Mage files still match.
+
+**Batched delivery.** The client now presents hits and cast endings in receive order, including within
+one server tick. In both views a delayed hit from tick 89 delivered with the next launch at 117 leaves
+the second Shard in flight until tick 165. If the first hit never arrives, only the second impact shows.
+
+**Receive order accepted, 20 December 2026.** Kick and Lash now land before the interrupted cast
+stops on the same frame. [Audit 11](audit/audit-11-feel.md#receive-order-and-interrupt-comparisons)
+records the two changed traces, eight changed audio streams and their cause. The original comparisons
+remain available. The separate receive-order baseline checks all 214 Rogue and Mage files and all
+40 effect streams exactly.
 
 ## Next
 

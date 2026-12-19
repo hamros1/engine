@@ -190,6 +190,47 @@ after the change. The stress combinations are synthetic. Tail times varied betwe
 | Two players with all four auras | 11.491 | 11.770 | 14.539 | 14.106 |
 | Ten players with all four auras | 21.214 | 22.051 | 34.566 | 24.363 |
 
+#### Receive order and interrupt comparisons
+
+**Accepted 20 December 2026.** WoW's `NETEVENTQUEUE::Poll` visits queued messages in order.
+`NetClient::HandleData` passes each to `ProcessMessage` in `Net/NetClient/NetClient.cpp`. In our
+protocol `CombatHit` and `CastEnded` share the ordered reliable channel. Through `f9cfef6`,
+`MatchView.events` emitted every cast ending before any hit in the same read. Now `ClientState`
+records how many hits precede each ending in `Picture.hitsBeforeEnd` and clears it with `ended`
+at each step. The view emits those hits before that ending and the remaining hits afterwards.
+A sort by tick alone would lose the order within a tick.
+
+At 30 yards Shard takes 48 ticks. The launches in the regression test are at 41 and 117.
+If hit 89 arrives with launch 117, it must finish the first flight before the new launch can
+retire an overdue missile. Otherwise the first hit consumes the new flight. Both views keep the
+second flight through tick 164 and show its impact at 165. With hit 89 omitted, only the second
+impact plays. A separate test interleaves three hits and two endings on one tick and checks the next read.
+
+**Why the interrupt recordings changed.** In `game/launch.d`, `land` emits `SpellLanded` before
+running effects. In `game/effects.d`, `interrupt` calls `stopCast`, which emits `CastStopped`.
+The previous replay showed the stop before the hit. Receive order puts the hit first, as the rules do.
+The landing cue now precedes stopping the cast loop and playing the fizzle. The reviewer independently
+confirmed the same sounds play on the same frame. `Mixer.fill` adds voices into floating-point samples.
+Changing the order of addition changes rounding. The largest absolute sample difference was
+2⁻²³ (−138.47 dBFS, or −138 dBFS rounded). This measurement sets no tolerance.
+
+| Replay | Files that changed from the original in each set | Differing float samples in views 0 and 1 | Peak difference |
+|---|---|---:|---:|
+| Kick against Frostbolt, `free-interrupt/` | `trace`, `0.f32`, `1.f32` | 5,534 and 5,215 | −144.49 dBFS |
+| Kick against Frostbolt, `wow-interrupt/` | `trace`, `0.f32`, `1.f32` | 18,834 and 16,659 | −138.47 dBFS |
+| Lash against Beam, `effects/free-prooflash/` | `0.f32`, `1.f32` | 4,198 and 5,885 | −144.49 dBFS |
+| Lash against Beam, `effects/wow-prooflash/` | `0.f32`, `1.f32` | 15,541 and 18,282 | −138.47 dBFS |
+
+Only frame 86 of each Kick trace changed, in both views. The other 208 of 214 Rogue and Mage files
+matched. All 20 effect picture streams and all 16 audio streams for Beam, Impale, Pin and Burst matched.
+These ten files are the entire accepted difference.
+
+**Separate baseline.** The [receive-order manifest](receive-order.sha256) lists all 214 Rogue and Mage
+files and all 40 effect streams. The local copies are in `local/compare/original-order/` and
+`local/compare/receive-order/`. The original `before/`, `all.sha` and effect manifests are unchanged.
+Compare the full file list and every SHA-256 digest, including both interrupt traces and every audio
+sample. A fresh replay must match exactly. Recordings stay local.
+
 ### Living weapon, step 4d1 part 2A
 
 Read in `Magic/MagicClient/Spell_C.cpp`. `SpellVisualsHandleCastStart` starts the precast kit.
