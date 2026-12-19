@@ -75,7 +75,7 @@ crippling_poison_effect
 
 [long files]        # longer than 500 lines. They may only shrink
 apps/rehearse/test/engine/apps/rehearse/test/world.d 1746
-apps/studio/source/engine/apps/studio/fight.d 742
+apps/studio/source/engine/apps/studio/fight.d 624
 client/source/engine/client/hud.d 726
 client/source/engine/client/view/animator.d 709
 net/source/engine/net/tls.d 629

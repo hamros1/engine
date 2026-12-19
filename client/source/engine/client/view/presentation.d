@@ -1,0 +1,269 @@
+/// Applies the events, poses and positions of a fight to the scene, sounds and HUD.
+module engine.client.view.presentation;
+
+import engine.client.hud : Hud, NumberKind;
+import engine.client.input.controls : Controls;
+import engine.client.models : Looks, Models;
+import engine.client.sounds : Cue, SoundingBody, Sounds, SoundTables;
+import engine.client.speaker : Speaker;
+import engine.client.view.animator : Showing;
+import engine.client.view.fighter : Side;
+import engine.client.view.marks : markUnder;
+import engine.client.view.moves : Moves;
+import engine.client.view.stage : showingOf, Stage;
+import engine.core.math : length, Mat4, Vec3;
+import engine.game.auras : hasAura;
+import engine.game.defs : AuraKind, SpellId;
+import engine.game.events;
+import engine.game.space : canSee, mayTurn;
+import engine.game.unit : UnitId;
+import engine.game.world : World;
+import engine.scene.flat : DrawList;
+import engine.scene.frame : AssetId, Frame, GroundMark, Instance;
+import engine.uimodel.views : CastEnd;
+import std.conv : text;
+import std.sumtype : match;
+
+final class Presentation
+{
+    private UnitId own;
+    private const(Side)[] sides;
+    private Vec3[] positions;
+    private const Looks looks;
+    Hud hud;
+    private Vec3[] heads;         /// where each unit's name belongs, as of the last picture
+    private const string circle;    /// the picture under the target
+    private const SoundTables soundTables;
+    Speaker speaker;
+
+    Models models;
+    private Sounds sounds;
+    private World world;
+    private Stage stage;
+    private Showing[] showings;
+
+    this(Stage stage, const Looks looks, Hud hud, string circle, const SoundTables soundTables, Speaker speaker)
+    {
+        this.stage = stage;
+        this.looks = looks;
+        this.hud = hud;
+        this.circle = circle;
+        this.soundTables = soundTables;
+        this.speaker = speaker;
+    }
+
+    private SoundingBody[] bodies(UnitId own, const(Side)[] sides)
+    {
+        this.own = own;
+        this.sides = sides;
+        heads = new Vec3[sides.length];
+        positions.length = sides.length;
+        SoundingBody[] bodies;
+        foreach (ref side; sides)
+            bodies ~= side.fighter.sounding;
+        return bodies;
+    }
+
+    void begin(World world, UnitId own, const(Side)[] sides)
+    {
+        this.world = world;
+        const sounding = bodies(own, sides);
+        stage = stage.newStage();
+        foreach (i, ref unit; world.units)
+            stage.add(sides[i].fighter.look, unit.body_.facing);
+        models = new Models(looks, hud.colourNames);
+        sounds = new Sounds(world.rules, soundTables, sounding, own);
+    }
+
+    void arrange(UnitId own, const(Side)[] sides, const Moves moves)
+    {
+        const sounding = bodies(own, sides);
+        stage.arrange(moves, id => sides[id.value - 1].fighter.look, id => world.unit(id).body_.facing);
+        models.arrange(moves);
+        sounds.arrange(moves, sounding, own);
+        speaker.arrange(moves);
+        hud.renumber(unit => moves.now(UnitId(unit)).value);
+    }
+
+    void selected(UnitId target, bool enemy)
+    {
+        hud.targetChanged();
+        sounds.selected(target.value != 0, enemy);
+    }
+
+    void press(SpellId spell, uint request)
+    {
+        sounds.press(own, spell);
+        if (request)
+            stage.predictInstant(own, spell, request);
+    }
+
+    void refused(uint request)
+    {
+        stage.refused(own, request);
+    }
+
+    void followCast(SpellId stopped, SpellId spell)
+    {
+        if (stopped)
+        {
+            stage.heard([GameEvent(CastStopped(own, stopped))]);
+            sounds.ended(own);
+        }
+        if (spell)
+        {
+            const start = GameEvent(CastStarted(own, spell));
+            stage.heard([start]);
+            sounds.heard([start], true);
+        }
+    }
+
+    void heard(const GameEvent[] events)
+    {
+        stage.heard(events);
+        models.heard(events);
+        sounds.heard(events);
+    }
+
+    void heard(const ref GameEvent event, bool predicted)
+    {
+        if (!predicted)
+            stage.heard([event]);
+        sounds.heard([event], true);
+    }
+
+    void failed(const ref GameEvent event)
+    {
+        sounds.heard([event]);
+    }
+
+    void describe(const ref GameEvent event, UnitId target)
+    {
+        void ended(UnitId caster, CastEnd how)
+        {
+            if (caster == own || caster == target)
+                hud.castEnded(caster != own, how);
+        }
+
+        event.match!(
+            (const CastFailed failed) {
+                if (failed.caster == own)
+                    hud.error(looks.textOf(failed.reason, world.rules.spell(failed.spell).power));
+            },
+            (const CastLaunched done) => ended(done.caster, CastEnd.launched),
+            (const CastStopped stopped) => ended(stopped.caster, CastEnd.interrupted),
+            (const _) {},
+        );
+    }
+
+    /// Supply the positions used for this frame, including any interpolation.
+    void feet(UnitId id, Vec3 position)
+    {
+        positions[id.value - 1] = position;
+    }
+
+    private Vec3 feet(UnitId id) const @safe
+    {
+        return positions[id.value - 1];
+    }
+
+    Damaged[] advance(float seconds)
+    {
+        stage.advance(showings, own, seconds);
+        foreach (ref blow; stage.swings)
+            sounds.swung(blow);
+        foreach (unit; stage.steps)
+            if (!hasAura(world, world.unit(unit), AuraKind.stealth))
+                sounds.stepped(unit);
+        stage.swings = null;
+        stage.steps = null;
+        foreach (ref result; stage.results)
+        {
+            sounds.shown(result);
+            float_(result);
+        }
+        auto results = stage.results;
+        stage.results = null;
+        return results;
+    }
+
+    const(Cue)[] cues() const { return sounds.cues; }
+
+    void play(const ref Controls controls)
+    {
+        speaker.play(sounds.cues, own, controls.camera.yaw(controls.facing), id => feet(id));
+        sounds.cues = null;
+    }
+
+    /// What the player did flies up over whoever got it, and what they took shows on their portrait.
+    private void float_(const ref Damaged result)
+    {
+        const absorbed = result.outcome.landed && result.amount + result.overkill == 0 && result.absorbed > 0;
+        const isNumber = result.outcome.landed && !absorbed, critical = isNumber && result.outcome == Outcome.critical;
+        const what = isNumber ? text(result.amount + result.overkill) : looks.textOf(result.outcome, absorbed);
+        if (result.target == own)
+            hud.struck(what, critical);
+        else if (result.source == own)
+            hud.number(headOf(result.target), what,
+                critical ? NumberKind.critical : isNumber ? NumberKind.damage : NumberKind.word, result.spell.value != 0);
+    }
+
+    void observe(const ref Controls controls, float facing)
+    {
+        showings = null;
+        foreach (ref unit; world.units)
+            showings ~= showingOf(world, unit, stage.readyOf(unit.id));
+        if (mayTurn(world, world.unit(own)))
+            showings[own.value - 1].facing = facing;
+        showings[own.value - 1].steered = controls.steers;
+        showings[own.value - 1].turning = controls.turning;
+    }
+
+    /// Where the name belongs. Asked of the body itself, since a hit can show somebody who was in no picture yet.
+    Vec3 headOf(UnitId id)
+    {
+        Mat4[] matrices;
+        stage.show(showings[id.value - 1], id, matrices);
+        return sides[id.value - 1].fighter.nameAt(feet(id), stage.hips(id), matrices);
+    }
+
+    /// For the tests: what its body does, in milliseconds.
+    float[2] motionOf(UnitId id) const
+    {
+        return [stage.intoAction(id), stage.intoBase(id)];
+    }
+
+    /// Fills in the camera and adds everybody to what stands there.
+    void show(ref Frame frame, ref Controls controls, UnitId target, float aspect)
+    {
+        frame.marks = marks(target);
+        frame.camera = controls.camera.place(world.map, feet(own), controls.facing, aspect);
+        foreach (i, ref side; sides)
+        {
+            const id = UnitId(cast(uint) i + 1);
+            Mat4[] matrices;
+            stage.show(showings[i], id, matrices);
+            heads[i] = side.fighter.nameAt(feet(id), stage.hips(id), matrices);
+            // WoW fades the body out from two yards on; until the renderer can, it goes at once
+            if (id == own && length(frame.camera.position - (feet(own) + Vec3(0, 0, side.fighter.eyes))) < 1.1f)
+                continue;
+            frame.instances ~= side.fighter.instances(feet(id), stage.hips(id), matrices);
+        }
+    }
+
+    /// The circle under the target. As in WoW, one's own unit has none.
+    private GroundMark[] marks(UnitId target)
+    {
+        if (!target || target == own || !canSee(world, world.unit(own), world.unit(target)))
+            return null;
+        const side = sides[target.value - 1];
+        const colour = hud.colour(world.unit(target).side != world.unit(own).side ? "hostile" : "friendly");
+        return [markUnder(world.map, feet(target), side.fighter.circle, colour, AssetId.of(circle))];
+    }
+
+    /// What lies over the picture that show gave. Projection is that of its camera.
+    DrawList over(const Mat4 projection)
+    {
+        return hud.draw(projection, unit => heads[unit - 1]);
+    }
+}

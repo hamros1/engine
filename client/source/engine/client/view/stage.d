@@ -88,6 +88,11 @@ final class Stage
         this.spellMotions = spellMotions;
     }
 
+    Stage newStage() const
+    {
+        return new Stage(weaponMotions, spellMotions);
+    }
+
     /// In the order of the units' numbers.
     void add(const Look look, float facing)
     {

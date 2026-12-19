@@ -6,33 +6,30 @@ import engine.apps.studio.partner : Partner;
 import engine.client.view.fighter : Fighter, Side;
 import engine.apps.studio.world : Place;
 import engine.client.camera : FollowCamera;
-import engine.client.hud : Hud, NumberKind;
+import engine.client.hud : Hud;
 import engine.client.input.actions : Actions;
 import engine.client.input.controls : Controls;
-import engine.client.models : Looks, Models;
-import engine.client.sounds : Cue, SoundingBody, Sounds, SoundTables;
+import engine.client.models : Looks;
+import engine.client.sounds : Cue, SoundTables;
 import engine.client.speaker : Speaker;
 import engine.client.targeting : candidatesOf, pick, Targeting;
-import engine.client.view.animator : Showing;
-import engine.client.view.marks : markUnder;
-import engine.client.view.stage : showingOf, Stage;
+import engine.client.view.presentation : Presentation;
+import engine.client.view.stage : Stage;
 import engine.core.input : InputEvent, Key, MouseButton;
-import engine.core.math : length, lerp, Mat4, Vec3;
+import engine.core.math : lerp, Mat4, Vec3;
 import engine.core.time : ticksPerSecond;
 import engine.client.predict.feedback : Feedback;
 import wire = engine.protocol.messages;
-import engine.game.auras : hasAura;
 import engine.game.control : moveOf, MoveInput, OwnState, predict;
-import engine.game.defs : AuraKind, ClassId, MovementDef, Power, SpellFlag, SpellId, Stat;
+import engine.game.defs : ClassId, SpellFlag, SpellId, Stat;
 import engine.game.events;
 import engine.game.rules : Rules;
-import engine.game.space : canSee, mayTurn;
 import engine.game.step : Command, StartAttack, step, StopAttack, StopCasting, UseSpell;
 import engine.game.unit : Body, Medium, Unit, UnitId;
 import engine.game.world : World;
 import engine.scene.flat : DrawList;
-import engine.scene.frame : AssetId, Frame, GroundMark, Instance;
-import engine.uimodel.views : CastEnd, ScreenView;
+import engine.scene.frame : Frame, Instance;
+import engine.uimodel.views : ScreenView;
 import std.conv : text;
 import std.sumtype : match;
 
@@ -53,19 +50,8 @@ final class Fight
     private SpellId[12] bar;
     private const string[SpellId] names;
     private const Vec3 start;
-    private Stage delegate() newStage;
-    private const Looks looks;
-    private Hud hud;
-    private Vec3[] heads;         /// where each unit's name belongs, as of the last picture
-    private const string circle;    /// the picture under the target
-    private const SoundTables soundTables;
-    private Speaker speaker;
-
-    private Models models;
-    private Sounds sounds;
     private World world;
-    private Stage stage;
-    private Showing[] showings;
+    private Presentation presentation;
     private Vec3[] before;          /// where each unit was one step ago
     private Targeting targeting;
     private Partner partner;
@@ -87,12 +73,7 @@ final class Fight
         this.sides = sides;
         this.names = names;
         this.start = start;
-        this.newStage = newStage;
-        this.looks = looks;
-        this.hud = hud;
-        this.circle = circle;
-        this.soundTables = soundTables;
-        this.speaker = speaker;
+        presentation = new Presentation(newStage(), looks, hud, circle, soundTables, speaker);
         tell = (line) {};
         listen = (cues) {};
         this.online = online;
@@ -116,19 +97,15 @@ final class Fight
         import std.math : PI;
 
         world = new World(rules, place.collision, rules.tables.matchModes[0].id, cast(ulong)(elapsedSteps * 1000 / ticksPerSecond) + 1);
-        heads = new Vec3[sides.length];
-        stage = newStage();
-        models = new Models(looks, hud.colourNames);
-        sounds = new Sounds(rules, soundTables, [sides[0].fighter.sounding, sides[1].fighter.sounding], own);
-        speaker.hush();
+        presentation.speaker.hush();
         before = null;
         foreach (i, ref side; sides)
         {
             Body body_ = {position: floorAt(start + Vec3(i * 10.0f, 0, 0)), facing: i * float(PI)};     // ten yards apart
             world.spawn(side.class_, 80, cast(ubyte) i, body_);
-            stage.add(side.fighter.look, body_.facing);
             before ~= body_.position;
         }
+        presentation.begin(world, own, sides);
         actions.controls.facing = 0;
         targeting = Targeting.init;
         waiting = null;
@@ -168,10 +145,10 @@ final class Fight
                 begin();
         }
         if (actions.toggle)
-            say(speaker.toggle() ? "sound off" : "sound on");
+            say(presentation.speaker.toggle() ? "sound off" : "sound on");
         if (actions.press)
         {
-            hud.press(actions.slot);
+            presentation.hud.press(actions.slot);
             use(bar[actions.slot]);
         }
         if (actions.next)
@@ -231,8 +208,7 @@ final class Fight
     {
         if (online)
             online.send(wire.SetTarget(online.view.number(targeting.target)));
-        hud.targetChanged();
-        sounds.selected(targeting.target.value != 0, hasEnemy);
+        presentation.selected(targeting.target, hasEnemy);
         UnitId target;
         if (targeting.attack(world.unit(own), world.units, target))
         {
@@ -271,14 +247,12 @@ final class Fight
         if (reason)
         {
             const failed = GameEvent(CastFailed(own, spell, reason));
-            sounds.heard([failed]);
+            presentation.failed(failed);
             describe(failed);
             return;
         }
         online.send(message);
-        sounds.press(own, spell);
-        if (feedback.predictInstant(message.request))
-            stage.predictInstant(own, spell, message.request);
+        presentation.press(spell, feedback.predictInstant(message.request) ? message.request : 0);
         followCast();
         say(text("press ", message.request, " ", names[spell]));
     }
@@ -299,35 +273,23 @@ final class Fight
         else
             offline(seconds, size);
         observe();
-        stage.advance(showings, own, seconds);
-        foreach (ref blow; stage.swings)
-            sounds.swung(blow);
-        foreach (unit; stage.steps)
-            if (!hasAura(world, world.unit(unit), AuraKind.stealth))
-                sounds.stepped(unit);
-        stage.swings = null;
-        stage.steps = null;
-        foreach (ref result; stage.results)
+        foreach (ref result; presentation.advance(seconds))
         {
-            sounds.shown(result);
-            float_(result);
             say(text(whoIs(result.source), " ", result.spell ? names[result.spell] : "auto attack", ": ", result.outcome.landed
                 ? text(result.amount + result.overkill, result.outcome == Outcome.critical ? " critical" : "", result.absorbed ? text(", ", result.absorbed, " absorbed") : "")
                 : text(result.outcome)));
         }
-        stage.results = null;
-        listen(sounds.cues);
-        speaker.play(sounds.cues, own, actions.controls.camera.yaw(actions.controls.facing), id => feet(id));
-        sounds.cues = null;
-        hud.show(screen(), seconds);
+        listen(presentation.cues);
+        presentation.play(actions.controls);
+        presentation.hud.show(screen(), seconds);
     }
 
     package ScreenView screen()
     {
         if (online)
-            return models.connected(world, own, targeting.target, bar, actions.plates, online.view.names,
+            return presentation.models.connected(world, own, targeting.target, bar, actions.plates, online.view.names,
                 online.client.world.casts.shown, online.client.nowMs);
-        return models.view(world, own, targeting.target, bar, actions.plates);
+        return presentation.models.view(world, own, targeting.target, bar, actions.plates);
     }
 
     /// Animation time can be capped, but beginStep counts even a pause. Do not
@@ -342,11 +304,11 @@ final class Fight
             online.read(++localStep);
             if (!online.ready)
             {
-                speaker.hush();
+                presentation.speaker.hush();
                 continue;
             }
             if (online.client.isQuiet)
-                hud.error("The server does not answer");
+                presentation.hud.error("The server does not answer");
             if (quiet != online.client.isQuiet)
             {
                 quiet = !quiet;
@@ -401,13 +363,11 @@ final class Fight
         {
             say(text("answer ", answer.request, " ", names[SpellId(answer.spell)], " ", answer.result));
             if (feedback.refused(answer))
-                stage.refused(own, answer.request);
+                presentation.refused(answer.request);
         }
         foreach (ref event; world.events)
         {
-            if (!feedback.predicted(own, event))
-                stage.heard([event]);
-            sounds.heard([event], true);
+            presentation.heard(event, feedback.predicted(own, event));
             describe(event);
         }
     }
@@ -416,15 +376,9 @@ final class Fight
     private void arrange(bool entered)
     {
         own = online.view.own;
-        heads = new Vec3[world.units.length];
         Side[] present;
-        SoundingBody[] bodies;
         foreach (ref unit; world.units)
-        {
-            const side = outfits[unit.class_];
-            present ~= side;
-            bodies ~= side.fighter.sounding;
-        }
+            present ~= outfits[unit.class_];
         sides = present;
         if (!entered)
         {
@@ -432,23 +386,15 @@ final class Fight
             const selected = targeting.target;
             targeting.renumber(moves);
             if (selected && !targeting.target)
-                hud.targetChanged();
-            stage.arrange(moves, id => sides[id.value - 1].fighter.look, id => world.unit(id).body_.facing);
-            models.arrange(moves);
-            sounds.arrange(moves, bodies, own);
-            speaker.arrange(moves);
-            hud.renumber(unit => moves.now(UnitId(unit)).value);
+                presentation.hud.targetChanged();
+            presentation.arrange(own, sides, moves);
         }
         else
         {
-            speaker.hush();
+            presentation.speaker.hush();
             targeting = Targeting.init;
-            hud.targetChanged();
-            stage = newStage();
-            foreach (i, ref unit; world.units)
-                stage.add(sides[i].fighter.look, unit.body_.facing);
-            models = new Models(looks, hud.colourNames);
-            sounds = new Sounds(rules, soundTables, bodies, own);
+            presentation.hud.targetChanged();
+            presentation.begin(world, own, sides);
             actions.controls.camera = FollowCamera(sides[own.value - 1].fighter.eyes, rules.movement.bodyHeight);
             bar = sides[own.value - 1].bar;
         }
@@ -461,17 +407,7 @@ final class Fight
         SpellId stopped;
         if (!feedback.followCast(spell, stopped))
             return;
-        if (stopped)
-        {
-            stage.heard([GameEvent(CastStopped(own, stopped))]);
-            sounds.ended(own);
-        }
-        if (spell)
-        {
-            const start = GameEvent(CastStarted(own, spell));
-            stage.heard([start]);
-            sounds.heard([start], true);
-        }
+        presentation.followCast(stopped, spell);
     }
 
     private void offline(float seconds, float[2] size)
@@ -488,9 +424,7 @@ final class Fight
             const move = Command(own, typeof(Command.action)(moveOf(MoveInput(0, actions.controls.take, actions.controls.facing))));
             const events = step(world, move ~ waiting ~ partner.think(world, other, own));
             waiting = null;
-            stage.heard(events);
-            models.heard(events);
-            sounds.heard(events);
+            presentation.heard(events);
             foreach (ref event; events)
                 describe(event);
             if (targeting.target && !world.exists(targeting.target))
@@ -498,28 +432,11 @@ final class Fight
         }
     }
 
-    /// What the player did flies up over whoever got it, and what they took shows on their portrait.
-    private void float_(const ref Damaged result)
-    {
-        const absorbed = result.outcome.landed && result.amount + result.overkill == 0 && result.absorbed > 0;
-        const isNumber = result.outcome.landed && !absorbed, critical = isNumber && result.outcome == Outcome.critical;
-        const what = isNumber ? text(result.amount + result.overkill) : looks.textOf(result.outcome, absorbed);
-        if (result.target == own)
-            hud.struck(what, critical);
-        else if (result.source == own)
-            hud.number(headOf(result.target), what,
-                critical ? NumberKind.critical : isNumber ? NumberKind.damage : NumberKind.word, result.spell.value != 0);
-    }
-
     private void observe()
     {
-        showings = null;
         foreach (ref unit; world.units)
-            showings ~= showingOf(world, unit, stage.readyOf(unit.id));
-        if (mayTurn(world, world.unit(own)))
-            showings[own.value - 1].facing = online ? world.unit(own).body_.facing : actions.controls.facing;
-        showings[own.value - 1].steered = actions.controls.steers;
-        showings[own.value - 1].turning = actions.controls.turning;
+            presentation.feet(unit.id, feet(unit.id));
+        presentation.observe(actions.controls, online ? world.unit(own).body_.facing : actions.controls.facing);
     }
 
     private void click(float[2] size)
@@ -538,12 +455,9 @@ final class Fight
             give(StartAttack(found));
     }
 
-    /// Where the name belongs. Asked of the body itself, since a hit can show somebody who was in no picture yet.
     package Vec3 headOf(UnitId id)
     {
-        Mat4[] matrices;
-        stage.show(showings[id.value - 1], id, matrices);
-        return sides[id.value - 1].fighter.nameAt(feet(id), stage.hips(id), matrices);
+        return presentation.headOf(id);
     }
 
     package UnitId self() const
@@ -553,13 +467,13 @@ final class Fight
 
     package const(Hud) display() const
     {
-        return hud;
+        return presentation.hud;
     }
 
     /// For the tests: what its body does, in milliseconds.
     package float[2] motionOf(UnitId id) const
     {
-        return [stage.intoAction(id), stage.intoBase(id)];
+        return presentation.motionOf(id);
     }
 
     private Vec3 feet(UnitId id) const @safe
@@ -576,38 +490,14 @@ final class Fight
         frame.marks = null;
         if (online && !online.ready)
             return;
-        frame.marks = marks;
-        frame.camera = actions.controls.camera.place(place.collision, feet(own), actions.controls.facing, aspect);
-        foreach (i, ref side; sides)
-        {
-            const id = UnitId(cast(uint) i + 1);
-            Mat4[] matrices;
-            stage.show(showings[i], id, matrices);
-            heads[i] = side.fighter.nameAt(feet(id), stage.hips(id), matrices);
-            // WoW fades the body out from two yards on; until the renderer can, it goes at once
-            if (id == own && length(frame.camera.position - (feet(own) + Vec3(0, 0, side.fighter.eyes))) < 1.1f)
-                continue;
-            frame.instances ~= side.fighter.instances(feet(id), stage.hips(id), matrices);
-        }
+        presentation.show(frame, actions.controls, targeting.target, aspect);
     }
 
-    /// The circle under the target. As in WoW, one's own unit has none.
-    private GroundMark[] marks()
-    {
-        const target = targeting.target;
-        if (!target || target == own || !canSee(world, world.unit(own), world.unit(target)))
-            return null;
-        const side = sides[target.value - 1];
-        const colour = hud.colour(world.unit(target).side != world.unit(own).side ? "hostile" : "friendly");
-        return [markUnder(place.collision, feet(target), side.fighter.circle, colour, AssetId.of(circle))];
-    }
-
-    /// What lies over the picture that show gave. Projection is that of its camera.
     DrawList over(const Mat4 projection)
     {
         if (online && !online.ready)
             return DrawList.init;
-        return hud.draw(projection, unit => heads[unit - 1]);
+        return presentation.over(projection);
     }
 
     /// One line about the state, for the terminal.
@@ -650,23 +540,15 @@ final class Fight
         tell(line);
     }
 
-    private void ended(UnitId caster, CastEnd how)
-    {
-        if (caster == own || caster == targeting.target)
-            hud.castEnded(caster != own, how);
-    }
-
     private void describe(const ref GameEvent event)
     {
+        presentation.describe(event, targeting.target);
         event.match!(
             (const CastFailed failed) {
                 if (failed.caster != own)
                     return;
-                hud.error(looks.textOf(failed.reason, rules.spell(failed.spell).power));
                 say(text(names[failed.spell], ": ", failed.reason));
             },
-            (const CastLaunched done) => ended(done.caster, CastEnd.launched),
-            (const CastStopped stopped) => ended(stopped.caster, CastEnd.interrupted),
             (const UnitDied died) => say(online ? whoIs(died.unit) ~ " died" : died.unit == own ? "you died; R begins again" : "the other one died; R begins again"),
             (const _) {},
         );
