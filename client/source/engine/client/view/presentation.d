@@ -106,12 +106,12 @@ final class Presentation
     {
         sounds.press(own, spell);
         if (request)
-            stage.predictInstant(own, spell, request);
+            visuals.press(own, spell, request);
     }
 
     void refused(uint request)
     {
-        stage.refused(own, request);
+        visuals.refused(own, request);
     }
 
     void followCast(SpellId stopped, SpellId spell)
@@ -152,21 +152,26 @@ final class Presentation
     void heard(const ref GameEvent event, bool predicted)
     {
         bool timed;
-        if (deferContact(event, timed))
+        // Aura removal reasons are for the persistent shapes only.
+        if (event.match!((const AuraRemoved e) { visuals.states.removed(e); return true; }, (const _) => false))
+            return;
+        if (deferContact(event, timed, predicted))
             return;
         if (!predicted && !timed)
             stage.heard([event]);
         sounds.heard([event], true);
     }
 
-    private bool deferContact(const ref GameEvent event, out bool timed)
+    private bool deferContact(const ref GameEvent event, out bool timed, bool predicted = false)
     {
         bool waiting;
         event.match!(
             (const CastStarted e) => visuals.begin(e),
             (const CastStopped e) => visuals.stop(e.caster),
-            (const CastLaunched e) { timed = visuals.launch(e); },
+            (const CastLaunched e) { timed = visuals.launch(e, predicted); },
             (const SpellLanded e) { waiting = visuals.defer(e); },
+            (const Damaged e) => visuals.tick(e),
+            (const AuraRemoved e) => visuals.states.removed(e),
             (const UnitDied e) => visuals.stop(e.unit),
             (const _) {},
         );
@@ -212,7 +217,7 @@ final class Presentation
     {
         visuals.advance(world, showings, seconds);
         stage.advance(showings, own, seconds);
-        foreach (hit; visuals.released())
+        foreach (hit; visuals.released(world, seconds))
         {
             const event = GameEvent(hit);
             stage.heard([event]);

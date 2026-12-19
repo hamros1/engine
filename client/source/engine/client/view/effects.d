@@ -1,6 +1,7 @@
 /// Translucent world geometry. No textures, lights or screen-wide filters.
 module engine.client.view.effects;
 
+import engine.client.view.shapes : bodyShape, crystal;
 import engine.client.view.attachments : Points;
 import engine.client.view.visuals : Kind, KitEffectDef, Point, Visual, Visuals;
 import engine.core.math : cross, lerp, normalized, Vec3, Vec4;
@@ -13,6 +14,7 @@ private Vec3 anchor(const Points body_, Point point)
     final switch (point)
     {
         case Point.chest: return body_.chest;
+        case Point.mainHand: return body_.hand;
         case Point.mainArm: return body_.elbow;
         case Point.mainBlade: return body_.tip;
     }
@@ -46,6 +48,16 @@ EffectVertex[] drawEffects(Visuals visuals, const Camera camera)
             if (row.kit == aim.kit && (!row.darkMs || aim.left > row.darkMs))
                 paint.charge(row, visuals.points[i], aim.progress);
     }
+    foreach (ref s; visuals.states.items)
+        bodyShape(paint.vertices, s, visuals.points[s.target.value - 1]);
+    foreach (ref m; visuals.missiles)
+        if (m.speed)
+        {
+            const tail = m.at - m.direction * m.row.length;
+            paint.colours(*m.row, 1);
+            paint.stroke(tail - m.direction * m.row.trailLength, tail, m.row.width, m.fade);
+            crystal(paint.vertices, *m.row, tail, m.direction, 1, 1, m.fade);
+        }
     foreach (ref v; visuals.active)
     {
         const owner = visuals.points[v.owner.value - 1], other = visuals.points[v.other.value - 1];
@@ -73,6 +85,7 @@ private struct Paint
         const intensity = (1 + fraction) / 2;
         final switch (row.point)
         {
+            case Point.mainHand:
             case Point.chest:
                 const size = row.startSize + (row.endSize - row.startSize) * fraction;
                 // Even the first small light must clear the chest, seen from either side.
@@ -113,10 +126,20 @@ private struct Paint
                 foreach (i; 1 .. v.path.length)
                 {
                     const share = float(i) / (v.path.length - 1);
-                    stroke(v.path[i - 1], v.path[i], row.width * share, sqrt(fade * share));
-                    disc(v.path[i], row.width * share, sqrt(fade * share));
+                    const width = row.width * v.size;
+                    if (row.ragged)
+                    {
+                        const jag = camera.up * (width * (i % 2 ? 1 : -1) / 2);
+                        const peak = (v.path[i - 1] + v.path[i]) / 2 + jag;
+                        stroke(v.path[i - 1], peak, width * share, fade);
+                        stroke(peak, v.path[i], width * share, fade);
+                        continue;
+                    }
+                    stroke(v.path[i - 1], v.path[i], width * share, sqrt(fade * share));
+                    disc(v.path[i], width * share, sqrt(fade * share));
                 }
                 break;
+            case Kind.crystal:
             case Kind.glow:
                 break;  // Follows a cast rather than a fixed duration.
         }

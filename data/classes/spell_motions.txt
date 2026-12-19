@@ -3,10 +3,12 @@
 [living_weapon_slash]
 spell = living_weapon_slash
 launch = strikeOneHand
+flinch = flinchFighting
 
 [living_weapon_rend]
 spell = living_weapon_rend
-launch = finisher
+launch = strikeOneHand
+flinch = flinchFighting
 
 [living_weapon_impale]
 spell = living_weapon_impale
@@ -27,10 +29,12 @@ flinch = flinchCritical
 [living_weapon_shard]
 spell = living_weapon_shard
 launch = launchAtOne
+flinch = flinchFighting
 
 [living_weapon_infest]
 spell = living_weapon_infest
 launch = launchAtOne
+flinch = flinchFighting
 
 [living_weapon_beam]
 spell = living_weapon_beam

@@ -180,6 +180,16 @@ final class MatchView
 
     private void events(const ref Picture picture)
     {
+        foreach (ref change; picture.removed)
+        {
+            const target = local(change.unit);
+            if (!target)
+                continue;
+            static foreach (name; __traits(allMembers, AuraEnd))
+                if (change.change == __traits(getMember, wire.AuraChange, name))
+                    world.emit(AuraRemoved(target, local(change.caster), SpellId(change.spell),
+                        __traits(getMember, AuraEnd, name)));
+        }
         foreach (ref answer; picture.answers)
             if (answer.result != wire.CastResult.done && answer.result != wire.CastResult.dropped)
                 world.emit(CastFailed(own, SpellId(answer.spell), failureOf(answer.result), answer.request));

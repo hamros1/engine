@@ -286,11 +286,15 @@ The two functions that renumber pending damage moved unchanged from `client.view
 Both sets ran through the server directly and with 100 ms each way and 2% simulated loss. All 214 Rogue
 and Mage files match byte for byte. Beam's frames and audio match the merged part 2A in both views of both sets.
 
+**Play test, 19 December 2026.** Hampus played Beam and Impale. Both feel heavy. Keep their style
+and values. The other nine abilities feel slightly useless, partly because nothing shows when they hit.
+
 ## Next
 
-**Wait for the user's judgement of Beam and Impale** in the [two-window fight](#playing-the-living-weapon).
-The other nine abilities still use their stand-ins. Part 2B requires approval. See [the order](audit/living-weapon-numbers.md#9-what-is-missing).
-Step 4c still awaits the user's play test of the Rogue. Nobody has judged the feel or the sound of either set by hand.
+**Step 4d1 part 2B, first four.** Slash and Rend now follow their own swing and contact, including
+while queued. Shard flies from the release marker. Rend and Infest pulse on server ticks. Infest follows
+aura slots on re-entry and fades on expiry. Next are Burst, Pin, Bind, Lash and Harden on the same branch.
+See [the order](audit/living-weapon-numbers.md#9-what-is-missing). Step 4c still awaits the user's play test of the Rogue.
 
 **The bot fights say nothing about balance.** With season 8 gear, poisons and talents the mage wins 17 of 800 against the rogue; before, it won about 95%. The
 mage's bot stands still: it never kites, has no Blink, Deep Freeze or Water Elemental, and nobody has the PvP trinket. Judge balance with people.

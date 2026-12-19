@@ -61,6 +61,13 @@ auto attack's result and sound. On a hit, even one fully absorbed, restart the p
 views. Keep steering and movement live and let stun and death take precedence. Only the participants' cameras shake.
 `local/shake.txt` scales this from 0 to 100 percent, default 100. All effect timings and dimensions in the rows are ours.
 
+A kit with `atSwing` belongs to the individual strike, even in a queue. Start its trail at swing.
+Wait for both hit marker and confirmation for its landing sound, flash and reaction. If the motion
+is cut off, show the confirmed contact immediately. Damage numbers and health never wait for these kits.
+A missile leaves on the clip's release event and follows the target. Its result comes from the server.
+State kits follow the aura on each target. Refresh keeps the shape. Only periodic damage starts a tick kit.
+Keep the body visible with several sets of crystals by spacing them apart and showing up to three sets.
+
 **Not allowed yet:** bloom over the whole picture, colour grading, animated foliage and stylised shaders. WoW's stand-ins keep their own textures
 and props. Plain distance fog is allowed, because without it the edge of the terrain shows.
 

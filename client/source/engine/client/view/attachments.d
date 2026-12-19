@@ -7,7 +7,7 @@ import engine.core.math : Mat4, Vec3;
 
 struct Points
 {
-    Vec3 chest, shoulder, elbow, hand, tip;
+    Vec3 chest, shoulder, elbow, hand, tip, leftHand, feet;
 }
 
 /// The two arms meet at the chest on rigs without WoW attachment 34.
@@ -27,6 +27,7 @@ Points pointsOf(const Bone[] bones, const Attachment[] points, uint main, uint o
     Vec3 tip, const ref Mat4 place, const Mat4[] matrices)
 {
     Points result;
+    result.feet = place.transformPoint(Vec3.init);
     int right = -1, left = -1;
     bool chest;
     foreach (ref p; points)
@@ -37,7 +38,10 @@ Points pointsOf(const Bone[] bones, const Attachment[] points, uint main, uint o
             chest = true;
         }
         if (p.id == off)
+        {
             left = p.bone;
+            result.leftHand = (place * matrices[left]).transformPoint(p.position);
+        }
         if (p.id != main)
             continue;
         right = p.bone;

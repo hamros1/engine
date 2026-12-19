@@ -30,3 +30,46 @@ shakeYards = 0.05
 shakeHz = 20
 criticalSize = 1.3
 criticalLight = 1.3
+
+[slash_launch]
+id = 7
+atSwing = true
+criticalSize = 1.3
+criticalLight = 1.3
+
+[slash_impact]
+id = 8
+criticalSize = 1.3
+criticalLight = 1.3
+
+[rend_launch]
+id = 9
+atSwing = true
+criticalSize = 1.3
+criticalLight = 1.3
+
+[rend_tick]
+id = 10
+criticalSize = 1.3
+criticalLight = 1.3
+
+[shard_flight]
+id = 11
+
+[shard_impact]
+id = 12
+criticalSize = 1.3
+criticalLight = 1.3
+
+[infest_state]
+id = 13
+criticalSize = 1.3
+criticalLight = 1.3
+
+[infest_tick]
+id = 14
+criticalSize = 1.3
+criticalLight = 1.3
+
+[infest_end]
+id = 15

@@ -108,6 +108,22 @@ or uneven latency separates them. With our `Damaged` event we can join them prop
 **Camera shake** (WC:UIUtil/Camera.cpp:4031-4105). A decaying sine per axis, weaker with distance; only the strongest per direction counts. **None of our 21 spells shakes the camera.**
 WoW makes these fights readable without it, which supports LOOK.
 
+### Living weapon, step 4d1 part 2B
+
+`Unit_C.cpp`, `HandleAnimEvent` and `UpdateDisplay` release missiles on a casting event or on fallback.
+`Missile_C.cpp`, `FireMissiles`, `UpdateImpactPos` and `HitTarget` account for release delay, lead the target
+and play impact. The free clip starts extended. Its left hand reaches 0.772 yards forward at frame 3,
+the first sample after the 90 ms blend, so our release is at 100 ms. WoW keeps its own 200 ms marker.
+Our hit message ends flight even on a moving target. A miss flies on and fades over the crystal and tail length.
+
+`Spell_C.cpp`, `PendingSpellCast::OnSpellGo` plays zero-speed impacts at launch. For ordinary swings
+`UnitCombat_C.cpp`, `HandleCombatAnimEvent` calls `PlayVictimRound` at contact. Our marked abilities
+reserve their own swing and hit by a per-body serial. The earlier of contact and confirmation waits for
+the other for the landing cue, flash and reaction alone. Losing the motion releases a confirmed result.
+`Unit_C.cpp`, `AddAuraEffect` and `RemoveAuraEffect` use the state and state-done kits. The periodic
+message in `UnitCombatLog_C.cpp`, `CombatLog::HandlePeriodicAuraLog` supplies feedback. Our tick flashes
+and crystal lighting use actual periodic hits. All our visual dimensions and times are in the kit rows.
+
 ### Living weapon, step 4d1 part 2A
 
 Read in `Magic/MagicClient/Spell_C.cpp`. `SpellVisualsHandleCastStart` starts the precast kit.

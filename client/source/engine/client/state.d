@@ -67,6 +67,7 @@ struct Picture
     CombatHit[] hits;
     CastAnswer[] answers;
     CastEnded[] ended;
+    AuraChanged[] removed;
 
     uint cooldownLeft(uint spell, Tick now) const
     {
@@ -107,7 +108,7 @@ struct ClientState
     {
         this.step = step;
         silentFor++;
-        world.hits.length = world.answers.length = world.ended.length = 0;
+        world.hits.length = world.answers.length = world.ended.length = world.removed.length = 0;
     }
 
     /// Send a nonzero reply before any commands for the new match.
@@ -299,7 +300,10 @@ struct ClientState
         if (m.change == AuraChange.applied)
             unit.auras[m.slot] = SeenAura(AuraState(m.slot, m.spell, m.caster, m.stacks, m.remainingMs, m.durationMs), at);
         else
+        {
+            world.removed ~= m;
             unit.auras.remove(m.slot);
+        }
     }
 
     @Handles(State.inArea) void on(in CastAnswer m)
