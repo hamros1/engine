@@ -49,7 +49,7 @@ private void verify(T)(T message) pure @safe
         AuraChanged(18, 22, 1, AuraChange.applied, 116, 19, 2, 1_000, 2_000),
         MatchState(19, MatchPhase.running, 200, 255, [ushort(0), 2]),
         CastDelayed(20, 22, 500),
-        Cooldowns(20, [Cooldown(116, 8_000), Cooldown(120, 0)]),
+        Cooldowns(20, [Cooldown(116, 8_000), Cooldown(120, 0)], 1216),
         AreaReady(17)
     );
     static assert(samples.length == Messages.length);
@@ -86,6 +86,7 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
 
 @safe pure unittest // Fixed-width fields with no padding, and a one-byte count for nested inputs.
 {
+    golden(Cooldowns(3, [], 1216), [3, 0, 0, 0, 0, 0xC0, 0x04]);
     golden(AreaReady(0x1234_5678), [0x78, 0x56, 0x34, 0x12]);
     golden(CastSpell(0x1122_3344, 116, 0x1234, 0x5566_7788), [
         0x44, 0x33, 0x22, 0x11, 0x74, 0x00, 0x00, 0x00,

@@ -250,7 +250,7 @@ enum MatchPhase : ubyte { waiting = 1, running = 2, over = 3 }
 | 22 | `AuraChanged` | C | R | in area | | uint tick, ushort unit, ubyte slot, AuraChange change, uint spell, ushort caster, ubyte stacks, uint remainingMs, uint durationMs |
 | 23 | `MatchState` | C | R | in area | | uint tick, MatchPhase phase, ushort secondsLeft, ubyte winner (255: nobody), ushort[≤10] deaths, by side |
 | 24 | `CastDelayed` | C | R | in area | | uint tick, ushort caster, ushort ms |
-| 25 | `Cooldowns` | C | R | in area | | uint tick, Cooldown[≤64] list {uint spell, uint ms} |
+| 25 | `Cooldowns` | C | R | in area | | uint tick, Cooldown[≤64] list {uint spell, uint ms}, ushort globalMs |
 | 26 | `AreaReady` | S | R | in area | 4 | uint matchId |
 
 - **Area changes, 19 December 2026.** WC:Client.cpp:893-973, `Packet_SMSG_NEW_WORLD` schedules `LoadNewWorld`, which clears movement, objects and cooldowns,
@@ -270,8 +270,11 @@ enum MatchPhase : ubyte { waiting = 1, running = 2, over = 3 }
 - **Rates** are hard limits for what a client sends: more than twice the number within one second closes the connection, since TCP can deliver a second's worth at once. `protocol` only declares them; the gate enforces them.
 - `AuraBlocked` in `game` becomes a `CombatHit` with `immune`.
 - **`CastDelayed`** moves the caster's bar, start and end, by so much: WoW's SMSG_SPELL_DELAYED (WC:Object/ObjectClient/Unit_C.cpp, DelayCast).
-- **`Cooldowns`** says when the player's own spells can be used again, without the global cooldown; 0 is now. It is sent when that changes and no `CastAnswer` said it: a cooldown that begins when a long cast ends, and a school
-  locked by an interrupt, for which WoW too sends every spell of the school (SMSG_SPELL_COOLDOWN; TC:Spells/SpellHistory.cpp:506-560).
+- **`Cooldowns`** reports the player's own spells independently of the global cooldown. Zero is ready. It covers changes outside `CastAnswer`,
+  including launch and a locked school (SMSG_SPELL_COOLDOWN, TC:Spells/SpellHistory.cpp:506-560). The trailing `globalMs` is ours. Even with an empty list
+  it carries remaining global time on re-entry and when a spell queued by the previous connection starts. An old request number must never be needed.
+  WC:Object/ObjectClient/Player_C.cpp:4198-4225, `Packet_SMSG_INITIAL_SPELLS`, reads remaining spell and category cooldowns. TC:Entities/Player/Player.cpp:2749
+  and Spells/SpellHistory.cpp:238, and CM:Entities/Player.cpp:3456 agree on those fields. None of those login messages has our separate global time.
 - **Each `CastSpell` gets one answer when it begins or is refused.** A cast that fails at its very end gets a second one with the reason. A request in the queue waits for its answer; one that left the queue without being
   tried, because a later press took its place or its target vanished, is answered `dropped`, and the player is told nothing. When one's own cast is stopped or interrupted, the global cooldown ends with it.
 - A request number that is not higher than the last one is ignored. Within one connection TCP repeats nothing; after a reconnect the numbers begin again.

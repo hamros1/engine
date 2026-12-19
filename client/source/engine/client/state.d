@@ -297,6 +297,8 @@ struct ClientState
     @Handles(State.inArea) void on(in Cooldowns m)
     {
         const at = heard(m.tick);
+        world.globalEnds = at + fromMs(m.globalMs);
+        world.casts.global(m.globalMs, nowMs);
         foreach (entry; m.list)
             cooldown(entry.spell, at, entry.ms);
     }

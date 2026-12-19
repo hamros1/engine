@@ -27,7 +27,7 @@ import std.math : abs, PI;
 private enum root = "../..";
 private enum mage = ClassId(1), rogue = ClassId(2);
 // data/baseline/spells.txt
-private enum fireball = SpellId(1), bolt = SpellId(2), lance = SpellId(3), nova = SpellId(5), barrier = SpellId(7), strike = SpellId(16),
+private enum fireball = SpellId(1), bolt = SpellId(2), lance = SpellId(3), blast = SpellId(4), nova = SpellId(5), barrier = SpellId(7), strike = SpellId(16),
     kick = SpellId(21), stealth = SpellId(22), sprint = SpellId(24);
 
 /// A copy of the changing rule values at a tick, before the next step can overwrite them.
@@ -603,4 +603,32 @@ unittest // A root arrived after four predicted steps. The server used two. Repl
     fight.run();
     assert(view.reported.lastInput == 2 && view.own.state.lastInput == 4);
     assert(view.own.state.limits.held && view.own.state.body_.position == start);
+}
+
+unittest // Both the global cooldown on entry and a new one from the old queue come without CastAnswer.
+{
+    foreach (queued; [bolt, blast])                       // a long cast and an instant
+    {
+        auto fight = new Fight;
+        fight.run(2);
+        auto old = fight.players[0];
+        old.castSpell(lance, 2);
+        fight.run(62);                                      // tick 64, global cooldown ends at 76
+        old.castSpell(queued, 2);
+        fight.run();
+        assert(!old.client.world.answers.length);
+        auto back = fight.login(1);
+        fight.players[0] = back;
+        fight.run();                                        // tick 66, 10 steps = 166 whole ms
+        const view = &back.client.world;
+        assert(view.globalEnds == Tick(76) && view.casts.shown.globalLeft(back.client.nowMs) == 166);
+        fight.run(10);                                      // tick 76, new global cooldown of 73 steps
+        assert(!back.answers);
+        if (queued == bolt)
+            assert(view.units[1].casting.spell == bolt.value);
+        else
+            assert(!view.units[1].casting.spell && view.cooldownLeft(blast.value, view.latest) > 0);
+        assert(view.globalEnds == Tick(149) && abs(view.casts.shown.globalLeft(back.client.nowMs) - 1216) < 1e-9);
+        assert(fight.players[1].client.world.globalEnds == Tick.init);
+    }
 }

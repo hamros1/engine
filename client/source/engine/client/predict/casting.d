@@ -98,6 +98,11 @@ struct CastPrediction
             }
         if (!accepted)
             confirmed.refused(request);
+        global(globalMs, now);
+    }
+
+    void global(uint globalMs, double now)
+    {
         confirmed.globalEnds = now + globalMs;
     }
 

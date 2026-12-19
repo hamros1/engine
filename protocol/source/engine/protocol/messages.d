@@ -284,6 +284,7 @@ struct Cooldowns
 {
     uint tick;
     @MaxLength(64) Cooldown[] list;
+    ushort globalMs;
 }
 
 /// Follows EnterArea before the first command for its match (audit 8 §4.5).

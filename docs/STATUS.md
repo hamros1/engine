@@ -40,7 +40,12 @@ on the ordered stream (audit 8 §4.5). Both ends need rebuilding because the pro
 and a snapshot at the tick of a spawn updates the pose used for interpolation. Rehearsal tests exercise running after a delayed rematch, reusing a request
 while a previous cast finishes, jumping out of stealth, replay after a root and bar timing after confirmation.
 
-**Limits.** On entry the server sends no cast already in progress, remaining global cooldown or initial combo points. The client starts with an empty bar and zero for those counters until an update arrives. It takes the predicted cast times from the caller. Nobody has tried this client through TLS or drawn its picture yet.
+**Queued casts on reconnect.** `Cooldowns` now carries the global time as well. A reconnect gets the time left and learns of a new cooldown if the old
+queue starts a cast or launches an instant. Neither gets a reply with the old request number. The new field changes the protocol hash again.
+
+**Limits.** On entry the server sends no cast already in progress or initial combo points. The client starts with an empty bar and zero points until an update
+arrives. It takes the predicted cast times from the caller. Nobody has tried this client through TLS or drawn its picture yet. A separate server issue found
+during review predates the client work. A unit disconnected while running can keep moving at its previous speed.
 
 ## Next
 

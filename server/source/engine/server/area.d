@@ -84,6 +84,7 @@ final class Area
         uint answered;                      /// the request of the cast that runs now
         Request[] open;                     /// not answered yet
         SpellId[] spells;
+        Tick globalEnds;                    /// as last told
         Tick[] freeFrom;                    /// as last told, by spell
         Outgoing[] outgoing;
     }
@@ -390,6 +391,7 @@ final class Area
                 player.freeFrom[i] = freeFrom(world, *unit, spell);
                 cooldownMs = msUntil(player.freeFrom[i], world.now);
             }
+        player.globalEnds = unit.globalCooldownEnds;
         send(who, CastAnswer(now, request.number, request.spell.value, result, cooldownMs, fitting!ushort(msUntil(unit.globalCooldownEnds, world.now))));
     }
 
@@ -404,8 +406,12 @@ final class Area
                 list ~= Cooldown(spell.value, msUntil(free, world.now));
             player.freeFrom[i] = free;
         }
-        if (list.length)
-            send(who, Cooldowns(now, list));
+        // A queue can start a cast after a reconnect, with no request to answer.
+        const global = world.unit(who).globalCooldownEnds;
+        const changed = global != player.globalEnds && (global > world.now || player.globalEnds > world.now);
+        if (list.length || changed)
+            send(who, Cooldowns(now, list, fitting!ushort(msUntil(global, world.now))));
+        player.globalEnds = global;
     }
 
     // ---- what is there
