@@ -265,6 +265,7 @@ private final class Player
             if (client.world.own && !client.world.units[you].vitals.health)
             {
                 assert(!client.world.own.state.alive && !client.world.own.state.mayTurn);
+                assert(client.world.own.shown == client.world.own.state.body_.position);
                 assert(!client.world.units[you].flags.has(MoverFlag.alive) && !client.world.casts.shown.spell);
             }
             if (packet.op == Opcode.matchState && client.world.match.phase == MatchPhase.over)
@@ -1531,18 +1532,38 @@ unittest // A teammate survives, so the death between snapshots does not end thi
             fight.run(60);
         }
         attacker.castSpell(strike, 2);
-        fight.run(48);
-        // Keep the victim moving across several snapshots so viewers would normally extrapolate.
-        foreach (tick; 2570 .. 2582)
+        if (jump)
         {
-            if (!jump || tick == 2581)
-                victim.send(victim.client.move(jump ? Flags!Button(Button.jump) : Flags!Button(Button.forward), PI));
+            // Move 17 * 7/60 yards closer. Only the attacker will be within combat reach during Vanish.
+            foreach (_; 0 .. 17)
+            {
+                attacker.send(attacker.client.move(Flags!Button(Button.forward), 0));
+                fight.run();
+            }
+            attacker.send(attacker.client.move(Flags!Button.init, 0));
+            fight.run(42);
+            victim.send(victim.client.move(Flags!Button(Button.jump), PI));
+            victim.castSpell(SpellId(23), 0);            // Vanish
             fight.run();
+            assert(2 !in fight.players[2].client.world.units);
+        }
+        else
+        {
+            // Move from tick 2576. On land let the server guess the remaining inputs.
+            fight.run(54);
+            foreach (tick; 2576 .. 2582)
+            {
+                if (medium == Medium.water || tick == 2576)
+                    victim.send(victim.client.move(Flags!Button(Button.forward), PI));
+                fight.run();
+            }
         }
         const previous = attacker.client.world.units[2].pose;
         auto view = &victim.client.world;
         assert(view.units[2].vitals.health && view.lastSnapshot == 2580);
         const start = view.reported.body_.position;
+        if (medium == Medium.ground)
+            assert(abs(view.own.shown.x - start.x - 4 * 0.035) < 0.00001);  // four guessed steps to smooth away
         attacker.castSpell(strike, 2);
         fight.run(1, victim);
         // This input was already guessed on the server. Its late prediction must leave no slide.
@@ -1553,7 +1574,7 @@ unittest // A teammate survives, so the death between snapshots does not end thi
         assert(!view.own.state.alive && !view.own.state.mayTurn);
         foreach (p; fight.players)
             assert(p.client.world.lastSnapshot == 2582 && !p.client.world.units[2].flags.has(MoverFlag.alive));
-        assert(view.reported.lastInput == (jump ? 2 : 13));
+        assert(view.reported.lastInput == (jump ? 2 : 7));
         // No steering after death. At 2/60 and 3/60 seconds, height is 7.9555 t - 19.2911 t² / 2.
         const at = view.own.state.body_;
         assert(at.medium == medium);
@@ -1564,6 +1585,7 @@ unittest // A teammate survives, so the death between snapshots does not end thi
         assert(seen.pose.at == Tick(2582) && seen.pose.medium == medium);
         if (jump)
         {
+            assert(fight.players[2].client.world.units[2].pose == seen.pose);
             // The first two steps rose 0.254466 yards, rounded to 8/32. Project one step further.
             assert(seen.track.shown(2583 + Track.delay).position.z == seen.pose.position.z + 4.0 / 32);
         }

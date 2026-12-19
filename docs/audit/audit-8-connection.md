@@ -333,7 +333,8 @@ health separately between object updates. Both paths fit the client. Our last ti
 **Death during a running match.** WC:Object/ObjectClient/Unit_C.cpp:688-713 `UnitHealthUpdateHandler` updates the active mover's input
 and calls `OnDeath` when health reaches zero. TC:Entities/Unit/Unit.cpp:8668-8706 stops combat, interrupts casts and handles stopping motion.
 CM:Entities/Unit.cpp:9955-9998 also stops movement and distinguishes falling from standing still. Our client takes control away on zero health
-in `Vitals`. On spawn we know the alive flag from health before the first movement snapshot. The area sends viewers a snapshot on a visible death even between scheduled ticks. The owner corrects immediately to the death
+in `Vitals`. On spawn we know the alive flag from health before the first movement snapshot. The area sends viewers a snapshot on a visible death even between scheduled ticks,
+including when death reveals the unit. On zero health the owner discards any remaining smoothing offset, then corrects to the death
 position and keeps simulating a fall without steering. A match result that arrives before the final snapshot must retain the death flags
 from the newer health report. On zero health stop extending a run or swim even if the death snapshot is still in flight.
 Interpolate to the new pose when it arrives. Airborne movement still continues until landing.

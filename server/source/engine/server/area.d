@@ -280,13 +280,12 @@ final class Area
                         change.stacks, change.remainingMs, change.durationMs));
         if (appeared.canFind(true))
             refresh(who, appeared, events, changes);
-        bool sawDeath;
+        // Death can reveal a hidden unit. Its spawn already reported zero health.
+        const sawDeath = matchChanged && events.canFind!((ref event) => event.match!(
+            (const UnitDied died) => knows(who, died.unit), (const _) => false));
         foreach (i, ref unit; world.units)
             if (player.told[i].known)
-            {
-                sawDeath |= player.told[i].health != 0 && unit.health == 0;
                 tellVitals(who, unit);
-            }
         if (matchChanged)
             send(who, stateOfMatch());
         foreach (ref unit; world.units)

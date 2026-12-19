@@ -92,6 +92,7 @@ struct Mover
         now.alive = now.mayTurn = false;
         now.body_.direction = Vec3.init;
         now.body_.jump = false;
+        slip = Vec3.init;
     }
 
     /// Stop replaying inputs once the match result rules out any further movement.

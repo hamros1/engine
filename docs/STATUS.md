@@ -99,7 +99,8 @@ on a visible death even between scheduled ticks. Four-player fights check death 
 make the body slide after death, and a fall continues without steering.
 Spawn health supplies the alive flag before the first snapshot. A result that precedes the final snapshot keeps the death flags,
 and other players stop extrapolating a run or swim as soon as zero health arrives. They still interpolate to the death pose
-when its snapshot arrives.
+when its snapshot arrives. An observer who loses sight of a jumping player during Vanish gets the airborne pose on the tick
+death reveals that player. Zero health also clears the owner's remaining movement correction before the snapshot arrives.
 
 **Final movement.** The server sends a snapshot on every match's last tick. The result ends input replay and smoothing for the owner.
 Other units show their last pose immediately, without the usual 100 ms delay or extrapolation. Tests check final positions on arrival and two
