@@ -47,6 +47,8 @@ while a previous cast finishes, jumping out of stealth, replay after a root and 
 **Cast timing after packet loss.** When several server ticks arrive together, the newest one limits the time left on the confirmed
 cast bar and global cooldown (audit 11 §5). A rehearsal delivers the start at tick 62 and a refusal at tick 68 together.
 The bar keeps its progress and fills by tick 174. The global cooldown shows 1116 ms left instead of 1216.
+A second test delivers damage on the launch tick or one tick earlier in a burst. The 500 ms pushback uses the rate at
+confirmation even if the remaining part of the bar has to fill in less than a frame.
 
 **Queued casts on reconnect.** `Cooldowns` now carries the global time as well. A reconnect gets the time left and learns of a new cooldown if the old
 queue starts a cast or launches an instant. Neither gets a reply with the old request number. The new field changes the protocol hash again.

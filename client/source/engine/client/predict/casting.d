@@ -73,6 +73,7 @@ struct CastPrediction
 {
     private CastBar[] waiting;
     private CastBar confirmed;
+    private double fillPerMs = 0;      /// rate at confirmation, before any timing corrections
 
 @safe:
 
@@ -113,6 +114,7 @@ struct CastPrediction
         if (confirmed.spell != spell)
             confirmed.press(0, spell, castMs, 0, now);
         confirmed.started(confirmed.request, castMs, now);
+        fillPerMs = castMs ? (1 - confirmed.filledFrom) / castMs : 0;
     }
 
     /// Several server ticks can arrive together. A newer tick can only shorten
@@ -124,13 +126,15 @@ struct CastPrediction
             confirmed.started(confirmed.request, castMs, now);
     }
 
-    void delay(uint ms)
+    void delay(uint ms, double now)
     {
-        if (confirmed.spell)
-        {
-            confirmed.from += ms;
-            confirmed.ends += ms;
-        }
+        if (!confirmed.spell)
+            return;
+        // A burst can compress the last part of the bar into one frame or less.
+        // Measure the setback at the original rate, then fill by the new deadline.
+        confirmed.filledFrom = max(0.0, confirmed.filled(now) - ms * fillPerMs);
+        confirmed.from = now;
+        confirmed.ends = max(confirmed.ends, now) + ms;
     }
 
     void over(bool stopped)

@@ -1168,3 +1168,38 @@ unittest // Loss holds the start and a later refusal until both arrive in the sa
     assert(bar.spell == bolt && abs(bar.filled(now) - 18.0 / 180) < 1e-9);
     assert(bar.filled(now + 1750) < 1 && bar.filled(now + 1767) == 1);
 }
+
+unittest // Damage on or just before the launch tick can still push the cast back after a burst.
+{
+    foreach (hit; [113, 114])
+    {
+        auto fight = new Fight(1, [mage, mage]);
+        auto one = fight.players[0], two = fight.players[1];
+        fight.run();
+        one.castSpell(bolt, 2);
+        fight.run(110);
+        const view = &one.client.world;
+        assert(view.units[1].casting.end == Tick(114));
+        // Server ticks 111 through the hit arrive in one local step.
+        foreach (tick; 112 .. hit + 1)
+        {
+            if (tick == hit)
+                two.castSpell(blast, 1);
+            --fight.step;
+            fight.run();
+        }
+        assert(view.latest == Tick(hit) && view.units[1].casting.end == Tick(144));
+        const bar = view.casts.shown;
+        const now = one.client.nowMs;
+        // The first step filled 1/180. Confirmation left 1856 ms. At step 111 another 109 steps have passed.
+        const rate = (179.0 / 180) / 1856;
+        const before = hit == 114 ? 1 : 1.0 / 180 + rate * (109 * 1000.0 / 60);
+        const after = before - rate * 500;
+        const left = hit == 114 ? 500 : 516;
+        assert(abs(bar.filled(now) - after) < 1e-9);
+        assert(abs(bar.filled(now + 200) - (after + (1 - after) * 200 / left)) < 1e-9);
+        assert(abs(bar.filled(now + left) - 1) < 1e-9);
+        fight.run(144 - hit);
+        assert(view.ended[0].how == CastEnd.launched && !view.casts.shown.spell);
+    }
+}

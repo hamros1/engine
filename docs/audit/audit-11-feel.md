@@ -205,6 +205,9 @@ about 3% slower, which nobody sees, and the bar still never waits when full. Wit
 
 **Several ticks at once (ours).** After a retransmission the same read can bring the start and several later server ticks. Shorten the confirmed bar and global cooldown
 to at most the time left at the newest tick. Keep the filled part. A repeated deadline cannot extend either timer. Leave unanswered presses alone.
+Damage can still push the cast back on its launch tick. WoW shifts both times (WC:Object/ObjectClient/Unit_C.cpp:15637, `DelayCast`).
+Our bar can change speed after confirmation. Measure the progress lost to pushback at the rate set on confirmation, even when only a fraction of a frame
+remains. Then fill the rest by the new deadline.
 
 **Instant attack: predict the animation and swoosh, never the result.** Start on the next frame if the local check passes.
 - *Answer before contact* (normal): impact sound, flinch and number at contact.

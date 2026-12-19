@@ -295,7 +295,7 @@ struct ClientState
         running.start = running.start + fromMs(m.ms);
         running.end = running.end + fromMs(m.ms);
         if (m.caster == world.area.you)
-            world.casts.delay(m.ms);
+            world.casts.delay(m.ms, nowMs);
     }
 
     @Handles(State.inArea) void on(in CastEnded m)
