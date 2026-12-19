@@ -75,7 +75,7 @@ final class Area
 
     private struct Player
     {
-        bool present, moves;
+        bool present, moves, ready;
         InputQueue inputs;
         Command[] commands;
         Told[] told;                        /// by unit
@@ -142,8 +142,24 @@ final class Area
     /// The unit stays, and stands.
     void leave(UnitId who)
     {
-        players[who.value - 1] = Player(false, false, InputQueue.init, null, null, UnitId.init, 0, 0, null,
-            players[who.value - 1].spells, players[who.value - 1].freeFrom);
+        // Request numbers are local to the old connection. Its casts may still finish.
+        auto unit = &world.unit(who);
+        unit.cast_.request = 0;
+        unit.queued.request = 0;
+        auto player = &players[who.value - 1];
+        Player empty = {spells: player.spells, freeFrom: player.freeFrom};
+        *player = empty;
+    }
+
+    package void ready(UnitId who, uint match)
+    {
+        if (match == matchId)
+            players[who.value - 1].ready = true;
+    }
+
+    package bool acceptsCommands(UnitId who) const
+    {
+        return !world.ended && players[who.value - 1].ready;
     }
 
     void receive(UnitId who, const MoveInput message)

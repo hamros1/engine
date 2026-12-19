@@ -20,7 +20,7 @@ Last updated 19 December 2026. Change this file in the same commit as the work i
 | `assets` | The plain structs. Missing: cooked files and loading in the background |
 | `apps/studio` | **A fight against a second human** under the real rules, without a server: the other one stands, or comes and uses what it may at random. What happens is also written in the terminal. Also walks a human through a map with the real rules of movement and real walls, or looks at it, straight from the client's files. `apps/cook` only reads and counts so far |
 | `ui`, `uimodel` | Widgets from rows, WoW's anchors, strata and layers, text with outline and shadow, bars, sweeps. Missing: mouse, focus, text input, templates, Lua. **The rows are for now:** with `uiscript` the layout becomes Lua tables (ARCHITECTURE 3.3) |
-| `protocol` | The 25 messages of the slice (audit 8 §4.5): serializer, hash and dispatch are generated from the structs. The client handles all messages sent to it. The gate enforces the rates |
+| `protocol` | The 26 messages of the slice (audit 8 §4.5): serializer, hash and dispatch are generated from the structs. The client handles all messages sent to it. The gate enforces the rates |
 | `audio` | Mixes 32 sounds by WoW's curve of distance, with limits for groups and copies; the player's own come first. The fight has clicks, casts, launches, impacts, swings, hits, parries, cries, steps and fizzles, as rows in `data/look` (audit 11 §10). Missing: missiles in flight, music, places, voices for errors, volume settings. **Nobody has judged it by ear yet** |
 | `net` | In-memory and TLS 1.3 connections, stream framing and acceptance limits, batched writes, a last write at close, packet statistics and seeded line simulation. Linux loopback tested with OpenSSL 3.0.13. Development builds support certificate creation and pins. The gate uses it. The client has been exercised through the in-memory pair and simulated line |
 
@@ -34,6 +34,11 @@ They compare both views against the rules at each server tick once its last pack
 They also cover stealth and return, replacement login during a cast, and the next match on the same connections.
 Three deliberate faults each failed a test. They used unrounded facing, kept a removed unit, or answered the newest press regardless of request number.
 The last fault needed two presses of the same spell a tick apart to expose it.
+
+**Step 2 review.** A delayed input could start the next match's queue at the previous match's number. The new `AreaReady` reply separates commands
+on the ordered stream (audit 8 §4.5). Both ends need rebuilding because the protocol hash changed. Casts surviving a disconnect now lose their request numbers
+and a snapshot at the tick of a spawn updates the pose used for interpolation. Rehearsal tests exercise running after a delayed rematch, reusing a request
+while a previous cast finishes, jumping out of stealth, replay after a root and bar timing after confirmation.
 
 **Limits.** On entry the server sends no cast already in progress, remaining global cooldown or initial combo points. The client starts with an empty bar and zero for those counters until an update arrives. It takes the predicted cast times from the caller. Nobody has tried this client through TLS or drawn its picture yet.
 

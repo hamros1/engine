@@ -82,6 +82,8 @@ private struct Guest
         Packet packet;
         while (link.receive(packet))
         {
+            if (packet.op == Opcode.enterArea)
+                send(AreaReady(decode!EnterArea(packet.body_).matchId));
             ops ~= packet.op;
             last = packet;
         }
@@ -218,6 +220,8 @@ unittest // nonsense in an area, a match with nobody left, and the next match af
     uint request;
     foreach (second; 0 .. 120)
     {
+        third.read();
+        fourth.read();
         third.send(CastSpell(++request, spell("frostbolt"), 2, 0));
         fourth.send(Ping(request));
         house.run(1);
@@ -228,4 +232,23 @@ unittest // nonsense in an area, a match with nobody left, and the next match af
     house.gate.close();
     house.run(0.05);
     assert(third.final_!Goodbye.reason == GoodbyeReason.closing);
+}
+
+unittest // Old commands and an acknowledgement for a different match cannot use up a request number.
+{
+    auto house = House.open;
+    auto one = house.login(1), other = house.login(2);
+    house.run(0.1);
+    const press = CastSpell(1, spell("frostbolt"), 2, 0);
+    one.send(AreaReady(2));         // first match is 1
+    one.send(press);
+    house.run(0.1);
+    one.read();                    // acknowledges the actual EnterArea
+    other.read();
+    assert(!one.got(Opcode.castAnswer) && !other.got(Opcode.castStarted));
+    one.send(press);
+    house.run(0.1);
+    one.read();
+    other.read();
+    assert(one.got(Opcode.castAnswer) == 1 && other.got(Opcode.castStarted) == 1);
 }

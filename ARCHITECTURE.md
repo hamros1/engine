@@ -359,7 +359,7 @@ T decode(T)(const(ubyte)[] body_);          // the whole body or an exception
 connection. No version number to forget. **Frozen forever:** opcode 1 is `Hello` and its first 8 bytes are the hash, opcode 2 is `Refused`. The
 server reads the hash before it decodes the rest, so even a client with another `Hello` is told "update your client".
 
-Further rules, from [audit 8](docs/audit/audit-8-connection.md), which lists the 25 messages of the slice:
+Further rules, from [audit 8](docs/audit/audit-8-connection.md), which lists the 26 messages of the slice:
 
 - The message declares its channel, the session state it is allowed in, its highest rate and its largest size. The call site chooses nothing.
 - Everything the server says about the world carries its tick. The two channels are not ordered against each other.
@@ -367,6 +367,8 @@ Further rules, from [audit 8](docs/audit/audit-8-connection.md), which lists the
   again. A command that only sets a state (target, attack) has none, since repeating it changes nothing.
 - Nested structs and arrays are allowed, unions are not. A count is one byte when the limit is at most 255, else two.
 - The largest size of a message is computed from its fields and limits. An unreliable one above 1,148 bytes, or a `Hello` above 510, does not compile.
+- On the single ordered connection, the client replies to each `EnterArea` with `AreaReady` carrying the match id before sending commands.
+  The server ignores area commands until that reply. A future separate channel would need its own way of identifying the match.
 - Unit ids on the wire are given out by the area and say nothing about the account, the character or the node.
 
 **Transport** moves opaque frames and never looks inside:

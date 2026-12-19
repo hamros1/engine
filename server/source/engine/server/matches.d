@@ -204,13 +204,21 @@ private struct Reader
     private Area area;
     private UnitId who;
 
+    // Decode even while waiting, so malformed commands are still rejected.
+    private void command(T)(in T message)
+    {
+        if (area.acceptsCommands(who))
+            area.receive(who, message);
+    }
+
+    @Handles(messageInfoFor!AreaReady.states) void on(in AreaReady m) { area.ready(who, m.matchId); }
     @Handles(messageInfoFor!Hello.states) void on(in Hello m) { assert(0); }
     @Handles(messageInfoFor!Ping.states) void on(in Ping m) { assert(0); }
     @Handles(messageInfoFor!Goodbye.states) void on(in Goodbye m) { assert(0); }
-    @Handles(messageInfoFor!MoveInput.states) void on(in MoveInput m) { area.receive(who, m); }
-    @Handles(messageInfoFor!CastSpell.states) void on(in CastSpell m) { area.receive(who, m); }
-    @Handles(messageInfoFor!StopCasting.states) void on(in StopCasting m) { area.receive(who, m); }
-    @Handles(messageInfoFor!SetAttack.states) void on(in SetAttack m) { area.receive(who, m); }
-    @Handles(messageInfoFor!CancelAura.states) void on(in CancelAura m) { area.receive(who, m); }
-    @Handles(messageInfoFor!SetTarget.states) void on(in SetTarget m) { area.receive(who, m); }
+    @Handles(messageInfoFor!MoveInput.states) void on(in MoveInput m) { command(m); }
+    @Handles(messageInfoFor!CastSpell.states) void on(in CastSpell m) { command(m); }
+    @Handles(messageInfoFor!StopCasting.states) void on(in StopCasting m) { command(m); }
+    @Handles(messageInfoFor!SetAttack.states) void on(in SetAttack m) { command(m); }
+    @Handles(messageInfoFor!CancelAura.states) void on(in CancelAura m) { command(m); }
+    @Handles(messageInfoFor!SetTarget.states) void on(in SetTarget m) { command(m); }
 }

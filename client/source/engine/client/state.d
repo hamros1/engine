@@ -106,16 +106,18 @@ struct ClientState
         world.hits.length = world.answers.length = world.ended.length = 0;
     }
 
-    void read(ushort op, const(ubyte)[] bytes)
+    /// Send a nonzero reply before any commands for the new match.
+    AreaReady read(ushort op, const(ubyte)[] bytes)
     {
         if (closed)
             throw new WireException("message after disconnect");
         Dispatcher!(Direction.toClient, ClientState).dispatch(this, state, op, bytes);
+        return op == Opcode.enterArea ? AreaReady(world.area.matchId) : AreaReady.init;
     }
 
     /// One packet per step on our ordered stream. Encode it before the next step reuses the buffer.
     MoveInput move(Flags!Button buttons, float facing)
-    in (world.own !is null)
+    in (world.own !is null && world.match.phase != MatchPhase.over)
     {
         const angle = encodeFacing(facing);
         world.own.step(buttons, cast(float) decodeFacing(angle));

@@ -10,6 +10,7 @@ when a step is finished, and what must not happen on the way. It does not repeat
 
 **The next task after review is step 3**, the fight on screen through the server (section 4). Use the same `ClientState` as the tests in
 `apps/rehearse/test/engine/apps/rehearse/test/world.d`. The bar at the press, rollback by request number and rounding before prediction are already there.
+Send the `AreaReady` returned by `ClientState.read` for each `EnterArea` before issuing commands. Both ends must use the new protocol hash.
 The caller supplies the expected cast and global cooldown times. Nothing has connected this picture to the HUD yet.
 
 ### Step 2 review: the client's picture of the world
@@ -59,7 +60,7 @@ In this order. STATUS.md says for each part what is missing.
 | Bodies, armour, animation, camera | `client`, `data/look` | Feet measured against the table |
 | The fight on screen: bars, frames, casts, numbers, nameplates, targeting | `apps/studio`, `client/.../hud.d`, `data/ui` | Played by hand a little, and by a list of keys |
 | Sound | `audio`, `client/.../sounds.d` | Recorded and measured; not judged by ear |
-| The 25 messages | `protocol` | Generated from the structs, tested on fixed bytes |
+| The 26 messages | `protocol` | Generated from the structs, tested on fixed bytes |
 | Encrypted connections | `net` | Tests over real TLS, and `netlab` (section 8) |
 | Matches: what the rules do and what each player is told | `server/.../area.d`, `matches.d` | 20 whole fights read by a client that sees only messages |
 | The client's picture of a match | `client/.../state.d`, `predict/casting.d` | `apps/rehearse` checks both views every tick through the gate and matches, directly and on a delayed line |

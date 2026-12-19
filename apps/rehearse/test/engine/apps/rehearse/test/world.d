@@ -14,7 +14,7 @@ import engine.game.defs : ClassId, SpellId, Stat;
 import engine.game.mapdata : buildCollision, standingAt;
 import engine.game.rules : Rules;
 import engine.game.space : canSee;
-import engine.game.unit : Aura, Unit, UnitId;
+import engine.game.unit : Aura, Medium, Unit, UnitId;
 import engine.game.world : World;
 import engine.net : Connection, LinkSimulation, memoryPair, NetChannel = Channel, Packet, ServerConnection, simulate;
 import engine.protocol;
@@ -27,7 +27,7 @@ import std.math : abs, PI;
 private enum root = "../..";
 private enum mage = ClassId(1), rogue = ClassId(2);
 // data/baseline/spells.txt
-private enum bolt = SpellId(2), lance = SpellId(3), barrier = SpellId(7), strike = SpellId(16),
+private enum fireball = SpellId(1), bolt = SpellId(2), lance = SpellId(3), nova = SpellId(5), barrier = SpellId(7), strike = SpellId(16),
     kick = SpellId(21), stealth = SpellId(22), sprint = SpellId(24);
 
 /// A copy of the changing rule values at a tick, before the next step can overwrite them.
@@ -186,7 +186,9 @@ private final class Player
                     return;
                 continue;
             }
-            client.read(packet.op, packet.body_);
+            const ready = client.read(packet.op, packet.body_);
+            if (ready.matchId)
+                send(ready);
             ++received;
             if (packet.op == Opcode.combatHit)
             {
@@ -304,9 +306,11 @@ unittest // Whole fights through the gate. Every tick is checked once, after its
                 two.castSpell(strike, 1);
             if (!one.finished && i % 120 == 0)
                 one.castSpell(i % 360 ? lance : bolt, 2);
-            one.send(one.client.move(Flags!Button.init, 0.12345f));
+            if (!one.finished)
+                one.send(one.client.move(Flags!Button.init, 0.12345f));
             // Strafe for six steps (0.7 yards), then return. Positions change during the bad line too.
-            two.send(two.client.move(Flags!Button(i % 12 < 6 ? Button.left : Button.right), PI));
+            if (!two.finished)
+                two.send(two.client.move(Flags!Button(i % 12 < 6 ? Button.left : Button.right), PI));
             fight.run();
             if (one.finished && two.finished)
                 break;
@@ -320,7 +324,14 @@ unittest // Whole fights through the gate. Every tick is checked once, after its
         fight.compare = false;
         const previous = one.client.world.area.matchId;
         const session = one.client.welcome.session;
-        fight.run(11 * ticksPerSecond);
+        // Old input already on its way when the second area starts cannot seed its queue.
+        const old = MoveInput(one.client.world.own.state.lastInput, one.client.world.lastSnapshot, [Input.init]);
+        foreach (_; 0 .. 11 * ticksPerSecond)
+        {
+            if (one.client.world.area.matchId == previous)
+                one.send(old);
+            fight.run();
+        }
         const view = &one.client.world;
         assert(one.client.welcome.session == session && view.area.matchId != previous);
         assert(view.match.phase == MatchPhase.running && view.match.deaths == [0, 0]);
@@ -329,6 +340,18 @@ unittest // Whole fights through the gate. Every tick is checked once, after its
         assert(view.lastSnapshot > 0 && view.lastSnapshot < 2 * ticksPerSecond && view.own.state.lastInput == 0);
         foreach (ref unit; view.units)
             assert(unit.vitals.health == unit.maxHealth && !unit.auras.length);
+        const start = view.own.state.body_.position;
+        foreach (i; 0 .. 90)
+        {
+            one.send(one.client.move(i < 60 ? Flags!Button(Button.forward) : Flags!Button.init, 0));
+            fight.run();
+            assert(view.reported.lastInput <= view.own.state.lastInput);
+        }
+        // One second's run followed by half a second at rest, allowing a retry across the transition.
+        assert(view.reported.lastInput >= 60 && view.own.state.lastInput == 90);
+        const travelled = fight.matches.stateOf(one.session).units[0].body_.position.x - start.x;
+        assert(abs(travelled - 7) < (delayed ? 0.8 : 0.0001));
+        assert(view.own.state.body_.position == view.reported.body_.position);
     }
 }
 
@@ -373,6 +396,8 @@ unittest // The old answer must not take back the next press, even for the same 
     fight.run();
     assert(view.answers[0].request == next.request && view.answers[0].result == CastResult.done);
     assert(abs(view.casts.shown.filled(p.client.nowMs) - filled) < 1e-9);    // no jump when confirmed
+    // Frostbolt with the baseline talents and haste takes 1856 ms. At 928 ms the remaining part is half full.
+    assert(abs(view.casts.shown.filled(p.client.nowMs + 928) - (filled + (1 - filled) / 2)) < 1e-9);
     p.send(StopCasting(next.request));
     fight.run();
     assert(!view.casts.shown.spell && view.casts.shown.globalLeft(p.client.nowMs) == 0);
@@ -514,4 +539,68 @@ unittest // A later rejection arrives before the earlier queued request gets its
     assert((view.units[1].casting.start - before.start).count == 6);
     assert((view.units[1].casting.end - before.end).count == 6);
     assert(abs(view.casts.shown.filled(p.client.nowMs + 100) - filled) < 1e-9);
+}
+
+unittest // An old cast launching cannot answer request 1 of the replacement connection.
+{
+    foreach (queueEarly; [true, false])
+    {
+        auto fight = new Fight;
+        fight.run();
+        fight.players[0].castSpell(bolt, 2);
+        fight.run();
+        auto back = fight.login(1);
+        fight.players[0] = back;
+        fight.run();
+        const state = fight.matches.stateOf(back.session);
+        const untilLaunch = (state.units[0].cast_.ends - state.now).count;
+        fight.run(cast(uint) untilLaunch - (queueEarly ? 12 : 0));
+        assert(!back.answers);
+        back.castSpell(fireball, 2);
+        fight.run(queueEarly ? 12 : 1);
+        const view = &back.client.world;
+        assert(back.answers == 1 && view.answers.length == 1);
+        const answer = view.answers[0];
+        assert(answer.request == 1 && answer.spell == fireball.value && answer.result == CastResult.done);
+        assert(view.units[1].casting.spell == fireball.value && view.casts.shown.spell == fireball);
+        // 12 steps = 200 ms, or one step, of a 3500 ms prediction.
+        assert(abs(view.casts.shown.filled(back.client.nowMs) - (queueEarly ? 12 : 1) / 210.0) < 1e-9);
+    }
+}
+
+unittest // A jump reveals the unit on snapshot tick 3. The second report supplies the medium.
+{
+    auto fight = new Fight;
+    fight.run();
+    auto p = fight.players[0], other = fight.players[1];
+    p.send(p.client.move(Flags!Button.init, PI));
+    other.castSpell(stealth, 0);
+    fight.run();
+    assert(2 !in p.client.world.units);
+    other.send(other.client.move(Flags!Button(Button.forward, Button.jump), 0));
+    other.send(CancelAura(stealth.value));
+    fight.run();
+    const seen = &p.client.world.units[2];
+    assert(seen.pose.at == Tick(3) && seen.pose.medium == Medium.air);
+    assert(seen.track.shown(3 + Track.delay) == seen.pose);
+}
+
+unittest // A root arrived after four predicted steps. The server used two. Replay the rest while held.
+{
+    auto fight = new Fight;
+    fight.run();
+    auto p = fight.players[1];
+    auto view = &p.client.world;
+    const start = view.own.state.body_.position;
+    const forward = Flags!Button(Button.forward);
+    fight.players[0].castSpell(nova, 0);
+    p.send(p.client.move(forward, 0));
+    fight.run();
+    p.send(p.client.move(forward, 0));
+    p.client.move(forward, 0);
+    p.client.move(forward, 0);
+    assert(abs(view.own.state.body_.position.x - start.x - 4 * 7.0 / 60) < 0.0001);
+    fight.run();
+    assert(view.reported.lastInput == 2 && view.own.state.lastInput == 4);
+    assert(view.own.state.limits.held && view.own.state.body_.position == start);
 }

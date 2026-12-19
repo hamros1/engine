@@ -204,6 +204,8 @@ blocking. Nothing is written for it yet: schema, migrations, pooling and backups
 1. The old area freezes the character and sends its final changes.
 2. `characters` commits them and checks the character out to the new area, with a new epoch.
 3. The new area creates the player. The gate switches its route. The client keeps its connection.
+4. The match accepts commands from that session only after `AreaReady` for the match. On the ordered stream this separates all old commands from new ones.
+   A reconnect starts with fresh request numbers. A cast still running or queued keeps its effects, but its old request number no longer belongs to the player.
 
 If any step fails, the character belongs to whoever holds the latest epoch, and can be loaded there again.
 

@@ -75,7 +75,11 @@ struct Track
         while (place > 0 && poses[place - 1].at > pose.at)
             place--;
         if (place > 0 && poses[place - 1].at == pose.at)
+        {
+            // A snapshot can supply the medium that a spawn at this tick lacked.
+            poses[place - 1] = pose;
             return;
+        }
         if (count == poses.length)
         {
             if (place == 0)

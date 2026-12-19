@@ -251,7 +251,14 @@ enum MatchPhase : ubyte { waiting = 1, running = 2, over = 3 }
 | 23 | `MatchState` | C | R | in area | | uint tick, MatchPhase phase, ushort secondsLeft, ubyte winner (255: nobody), ushort[≤10] deaths, by side |
 | 24 | `CastDelayed` | C | R | in area | | uint tick, ushort caster, ushort ms |
 | 25 | `Cooldowns` | C | R | in area | | uint tick, Cooldown[≤64] list {uint spell, uint ms} |
+| 26 | `AreaReady` | S | R | in area | 4 | uint matchId |
 
+- **Area changes, 19 December 2026.** WC:Client.cpp:893-973, `Packet_SMSG_NEW_WORLD` schedules `LoadNewWorld`, which clears movement, objects and cooldowns,
+  loads the map and sends MSG_MOVE_WORLDPORT_ACK. TC:Handlers/MovementHandler.cpp:187-204,405-417 and CM:MotionGenerators/MovementHandler.cpp:48-59,1022
+  both ignore movement during transfer and check that a transfer is pending before accepting the acknowledgement. The client and emulators agree.
+  Our match id and rate are ours. Each `EnterArea` gets an `AreaReady` before the first command. Until it arrives for the current match, the server
+  ignores area commands from that session. Both channels use the same TCP stream, so old inputs still on their way cannot start the next match's input queue.
+  This changes the generated protocol hash. It would not protect a separate datagram channel.
 - **Snapshot:** without movers its body is 43 bytes, and each mover adds 12: 1,123 at 90. More than that goes in a second one with the same tick. `forwardSpeed` and `backwardSpeed` are factors, and `held` means a root or a stun:
   the client needs all three to predict itself (audit 14).
 - **`SpawnUnit` has no speed:** others are shown from their positions.
@@ -268,6 +275,7 @@ enum MatchPhase : ubyte { waiting = 1, running = 2, over = 3 }
 - **Each `CastSpell` gets one answer when it begins or is refused.** A cast that fails at its very end gets a second one with the reason. A request in the queue waits for its answer; one that left the queue without being
   tried, because a later press took its place or its target vanished, is answered `dropped`, and the player is told nothing. When one's own cast is stopped or interrupted, the global cooldown ends with it.
 - A request number that is not higher than the last one is ignored. Within one connection TCP repeats nothing; after a reconnect the numbers begin again.
+  In the area the running and queued casts lose their request numbers on disconnect. They may finish but cannot answer or be stopped by a reused number.
 
 ### 4.6 Who is told what
 

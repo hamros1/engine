@@ -286,6 +286,13 @@ struct Cooldowns
     @MaxLength(64) Cooldown[] list;
 }
 
+/// Follows EnterArea before the first command for its match (audit 8 §4.5).
+@ToServer(Opcode.areaReady) @OnChannel(Channel.reliable) @AllowedIn(State.inArea) @Rate(4)
+struct AreaReady
+{
+    uint matchId;
+}
+
 alias Messages = AliasSeq!(Hello, Refused, Welcome, Ping, Pong, Goodbye, MoveInput, CastSpell, StopCasting,
     SetAttack, CancelAura, SetTarget, EnterArea, SpawnUnit, RemoveUnit, Snapshot, Vitals, CastStarted,
-    CastEnded, CastAnswer, CombatHit, AuraChanged, MatchState, CastDelayed, Cooldowns);
+    CastEnded, CastAnswer, CombatHit, AuraChanged, MatchState, CastDelayed, Cooldowns, AreaReady);

@@ -35,6 +35,8 @@ private struct Player
         Packet packet;
         while (link.receive(packet))
         {
+            if (packet.op == Opcode.enterArea)
+                send(AreaReady(decode!EnterArea(packet.body_).matchId));
             ops ~= packet.op;
             last = packet;
         }
