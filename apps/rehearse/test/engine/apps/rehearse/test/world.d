@@ -254,8 +254,11 @@ private final class Player
             if (ready.matchId)
                 send(ready);
             ++received;
+            if (packet.op == Opcode.spawnUnit)
+                foreach (ref unit; client.world.units)
+                    assert(unit.flags.has(MoverFlag.alive) == (unit.vitals.health != 0));
             // Health zero must take effect even if the following snapshot is still in flight.
-            if (packet.op == Opcode.vitals && client.world.own && !client.world.units[you].vitals.health)
+            if (client.world.own && !client.world.units[you].vitals.health)
             {
                 assert(!client.world.own.state.alive && !client.world.own.state.mayTurn);
                 assert(!client.world.units[you].flags.has(MoverFlag.alive) && !client.world.casts.shown.spell);
@@ -1519,7 +1522,7 @@ unittest // A teammate survives, so the death between snapshots does not end thi
             attacker.castSpell(strike, 2);
             fight.run(59);
             if (fight.step == 2580)
-                victim.send(victim.client.move(jump ? Flags!Button(Button.jump) : Flags!Button.init, PI));
+                victim.send(victim.client.move(jump ? Flags!Button(Button.jump) : Flags!Button(Button.forward), PI));
             fight.run();
         }
         auto view = &victim.client.world;
@@ -1538,13 +1541,23 @@ unittest // A teammate survives, so the death between snapshots does not end thi
         assert(view.reported.lastInput == 2);
         // No steering after death. At 2/60 and 3/60 seconds, height is 7.9555 t - 19.2911 t² / 2.
         const at = view.own.state.body_;
-        assert(at.position.x == start.x && view.own.shown == at.position);
+        // Crippling Poison slows by 70%. One running step covers 7 * 0.3 / 60 yards.
+        const x = start.x - (jump ? 0 : 0.035);
+        assert(abs(at.position.x - x) < 0.00001 && view.own.shown == at.position);
+        if (!jump)
+        {
+            const seen = &attacker.client.world.units[2];
+            assert(seen.pose.at == Tick(2582));
+            // The death pose is one 1/32-yard step from the previous one. Interpolate up to it.
+            assert(seen.track.shown(2581 + Track.delay).position.x == start.x - 1.0 / 64);
+            assert(seen.track.shown(2582 + 2 * Track.delay).position == seen.pose.position);
+        }
         assert(abs(at.position.z - start.z - (jump ? 0.254466 : 0)) < 0.00001);
         victim.send(victim.client.move(Flags!Button(Button.forward, Button.jump), 0));
-        assert(view.own.state.body_.position.x == start.x && view.own.state.body_.facing == at.facing);
+        assert(view.own.state.body_.position.x == at.position.x && view.own.state.body_.facing == at.facing);
         fight.run();
         const position = fight.matches.stateOf(victim.session).units[1].body_.position;
-        assert(view.own.shown == position && position.x == start.x);
+        assert(view.own.shown == position && position.x == at.position.x);
         assert(abs(position.z - start.z - (jump ? 0.373661 : 0)) < 0.00001);
     }
 }

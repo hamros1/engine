@@ -182,6 +182,8 @@ struct ClientState
         const at = heard(m.tick);
         SeenUnit unit = SeenUnit(m.kind, m.definition, m.owner, m.side, m.level, m.name, m.maxHealth, m.powerKind, m.maxPower);
         unit.vitals = Vitals(m.tick, m.unit, m.health, m.power);
+        if (m.health)
+            unit.flags.add(MoverFlag.alive);
         foreach (aura; m.auras)
             unit.auras[aura.slot] = SeenAura(aura, at);
         unit.pose = Pose(at, vector(m.position), cast(float) decodeFacing(m.facing));
@@ -246,6 +248,8 @@ struct ClientState
             unit.pose = Pose(at, vector(position), cast(float) decodeFacing(mover.facing), medium(mover.flags));
             unit.flags = mover.flags;
             unit.track.heard(unit.pose);
+            if (!unit.flags.has(MoverFlag.alive) && unit.pose.medium == Medium.ground)
+                unit.track.stop();
         }
     }
 
@@ -260,6 +264,8 @@ struct ClientState
             unit.flags.remove(MoverFlag.mayTurn);
             if (m.unit == world.area.you)
             {
+                // A match result can restore this pose before the last snapshot arrives.
+                world.reported.alive = world.reported.mayTurn = false;
                 if (world.own)
                     world.own.died();
                 world.casts.finish();

@@ -97,6 +97,8 @@ that erased the bar now fails the rehearsal test.
 **Death during a running match.** Zero health ends the owner's steering and cast predictions immediately. Viewers receive a snapshot
 on a visible death even between scheduled ticks. A four-player fight checks death on the ground and during a jump. A late move cannot
 make the body slide after death, and a fall continues without steering.
+Spawn health supplies the alive flag before the first snapshot. A result that precedes the final snapshot keeps the death flags,
+and other players see movement up to the grounded death pose without extrapolation past it.
 
 **Final movement.** The server sends a snapshot on every match's last tick. The result ends input replay and smoothing for the owner.
 Other units show their last pose immediately, without the usual 100 ms delay or extrapolation. Tests check final positions on arrival and two

@@ -66,9 +66,15 @@ struct Track
 
     private Pose[16] poses;                     /// in the order of time
     private size_t count;
-    private bool finished;
+    private bool stopped, finished;
 
 @safe pure nothrow @nogc:
+
+    /// Interpolate up to the last known pose without projecting motion beyond it.
+    void stop()
+    {
+        stopped = true;
+    }
 
     /// The last pose can still arrive, but nobody moves beyond it.
     void finish()
@@ -116,8 +122,8 @@ struct Track
             return poses[0];
         if (after == count)
         {
-            if (count == 1)
-                return poses[0];
+            if (count == 1 || stopped)
+                return poses[count - 1];
             const until = min(time, poses[count - 1].at.number + cast(double) onwards);
             return between(poses[count - 2], poses[count - 1], until);
         }

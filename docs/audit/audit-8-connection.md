@@ -333,8 +333,10 @@ health separately between object updates. Both paths fit the client. Our last ti
 **Death during a running match.** WC:Object/ObjectClient/Unit_C.cpp:688-713 `UnitHealthUpdateHandler` updates the active mover's input
 and calls `OnDeath` when health reaches zero. TC:Entities/Unit/Unit.cpp:8668-8706 stops combat, interrupts casts and handles stopping motion.
 CM:Entities/Unit.cpp:9955-9998 also stops movement and distinguishes falling from standing still. Our client takes control away on zero health
-in `Vitals`. The area sends viewers a snapshot on a visible death even between scheduled ticks. The owner corrects immediately to the death
-position and keeps simulating a fall without steering. The ordering and extra snapshot are ours.
+in `Vitals`. On spawn we know the alive flag from health before the first movement snapshot. The area sends viewers a snapshot on a visible death even between scheduled ticks. The owner corrects immediately to the death
+position and keeps simulating a fall without steering. A match result that arrives before the final snapshot must retain the death flags
+from the newer health report. For others, interpolate through the reported poses but never extend a ground run beyond death.
+WC:Object/Movement.cpp:6660 checks movement flags before extrapolating. The ordering, extra snapshot and our use of health to stop extrapolation are ours.
 
 In one step the order is: who appeared, what happened, auras, health and power, who went out of sight. So the last act of somebody who vanishes is seen, and the first act of somebody who leaves stealth has an owner.
 
