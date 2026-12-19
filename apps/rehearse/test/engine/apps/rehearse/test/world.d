@@ -576,6 +576,7 @@ unittest // A hidden unit goes away with its track. A new spawn brings its curre
     other.castSpell(stealth, 0);
     fight.run();
     assert(2 !in p.client.world.units && other.client.world.units[2].auras[0].data.spell == stealth.value);
+    const start = fight.matches.stateOf(p.session).units[1].body_.position;
     other.castSpell(sprint, 0);
     foreach (_; 0 .. 12)
     {
@@ -588,10 +589,37 @@ unittest // A hidden unit goes away with its track. A new spawn brings its curre
     const seen = &p.client.world.units[2];
     assert(seen.auras.length == 1 && seen.auras[1].data.spell == sprint.value);
     assert(seen.auras[1].remaining(p.client.world.latest) == 14_800);  // 15 s minus 12 steps
-    assert(seen.track.shown(0).position == seen.pose.position && seen.pose.position == fight.matches.stateOf(p.session).units[1].body_.position);
+    // 12 steps in stealth then one out, at sprint speed. 7 * 1.7 * (12 * 0.7 + 1) / 60 = 1.86433 yards.
+    assert(abs(fight.matches.stateOf(p.session).units[1].body_.position.x - start.x - 1.86433) < 0.0001);
+    assert(seen.pose.position == start + Vec3(60.0f / 32, 0, 0) && seen.track.shown(0).position == seen.pose.position);
     other.send(CancelAura(sprint.value));
     fight.run();
     assert(!p.client.world.units[2].auras.length);
+}
+
+unittest // A stationary unit emerging from stealth must not drift if the second snapshot is delayed.
+{
+    auto fight = new Fight;
+    fight.run();
+    auto p = fight.players[0], other = fight.players[1];
+    p.send(p.client.move(Flags!Button.init, PI));
+    other.castSpell(stealth, 0);
+    fight.run();
+    other.send(other.client.move(Flags!Button(Button.forward), PI / 2));
+    fight.run();
+    other.send(other.client.move(Flags!Button.init, PI / 2));
+    fight.run();
+    assert(2 !in p.client.world.units);
+    other.send(CancelAura(stealth.value));
+    fight.run();
+    // One step north at 70% of 7 yd/s gives 0.081667 yards. The nearest 1/32 yard is 3/32.
+    assert(abs(fight.matches.stateOf(p.session).units[1].body_.position.y - 0.081667) < 0.00001);
+    const first = p.client.world.units[2].pose;
+    assert(first.at == Tick(5) && first.position.y == 3.0 / 32 && first.facing == cast(float)(PI / 2));
+    fight.run();
+    const seen = &p.client.world.units[2];
+    assert(seen.pose.at == Tick(6) && seen.pose.position.y == 3.0 / 32);
+    assert(seen.track.shown(6 + 2 * Track.delay).position == seen.pose.position);
 }
 
 unittest // Take over a running match. A previous connection's predictions cannot fill in missing messages.

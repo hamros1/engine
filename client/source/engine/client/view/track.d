@@ -89,7 +89,7 @@ struct Track
             place--;
         if (place > 0 && poses[place - 1].at == pose.at)
         {
-            // A snapshot can round the position of a spawn at this tick.
+            // A spawn and a snapshot can arrive for the same tick.
             poses[place - 1] = pose;
             return;
         }

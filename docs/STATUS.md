@@ -93,6 +93,9 @@ casts already in progress and identifies previously hidden aura sources and cast
 protocol hash. A rehearsal checks jumps and swimming on each tick of the snapshot interval and again after the next snapshot.
 An observer entering sight on tick 4 can tell a root from a stun before the next snapshot. Removing the held flag from the
 first pose now fails that test.
+The server keeps the owner's full position and rounds other units to the snapshot grid on spawn. A stationary player
+leaving stealth no longer drifts when the next update is late. The rehearsal checks the first facing as well as position.
+Forcing that facing to zero fails the test.
 
 **Leaving sight and ending a match.** Live aura casters and cast targets become unknown on removal. Past hits keep their participants.
 A match result stops local cast bars, including a confirmed cast still recorded in the final server state. Whole fights now check damage totals

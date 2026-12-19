@@ -32,6 +32,8 @@ If only the replies pause, keep every unacknowledged input. The ring starts at 1
 Otherwise a backlog of snapshots can make smoothing show a correction even when the predicted position was right.
 
 **Client, `client.view`.** Others are shown 100 ms behind the newest state, at 20 states a second. Without a newer state they move on for at most 100 ms, then stand.
+The first position and every update use the same 1/32 yard grid (ours, audit 8 §4.5). A stationary unit first seen at 0.081667 yards
+and reported at 0.09375 one tick later would otherwise appear to move another 0.0725 yards during those 100 ms.
 
 **Cast bar.** As audit 11 §5: shown on the press, the filled part stays, and the rest is stretched to end when the launch is due to arrive.
 

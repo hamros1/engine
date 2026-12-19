@@ -294,7 +294,10 @@ enum MatchPhase : ubyte { waiting = 1, running = 2, over = 3 }
   TC:Entities/Object/Object.cpp:162-190,279-308 and CM:Entities/Object.cpp:173-181,275-305 both send movement and speeds on creation.
   Our `SpawnUnit` includes the same two bytes of movement flags as a snapshot so that leaving stealth between snapshots
   preserves a jump or swim from the first pose. We omit speeds because other units are shown from their positions.
-  The owner still waits for a full snapshot on re-entry. This changes the protocol hash.
+  The owner still waits for a full snapshot on re-entry. Adding the flags changes the protocol hash.
+  The owner receives the full position. For others we round the spawn to the same 1/32 yard as subsequent snapshots (ours).
+  Otherwise our client extrapolates the rounding difference as movement. WC:Object/Movement.cpp:905,6660 uses speeds and
+  movement flags instead. Both emulators above supply those speeds.
 - **`Refused` is frozen** with its layout and the value 1. Its reason is a plain `ubyte`, so that an old client can read a reason it does not know; `RefusedReason` names the values.
 - **Request numbers:** only `CastSpell` has its own, and `CastAnswer` always repeats it. `StopCasting.request` names the `CastSpell` that it stops, so that a late one cannot stop the next cast; 0 stops whatever runs. Its answer is
   `CastEnded`, or nothing when that cast is already over. The others set a state and need no answer.
