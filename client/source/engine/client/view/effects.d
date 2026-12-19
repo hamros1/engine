@@ -1,6 +1,8 @@
 /// Translucent world geometry. No textures, lights or screen-wide filters.
 module engine.client.view.effects;
 
+import engine.client.view.solids : Solids;
+import engine.client.view.sweep : sample, sweep;
 import engine.client.view.shapes : bodyShape, crystal, ring;
 import engine.client.view.attachments : Points;
 import engine.client.view.visuals : Kind, KitEffectDef, Point, Visual, Visuals;
@@ -30,6 +32,8 @@ private void locate(ref Visual v, const Points owner, const Points other)
         v.direction = normalized(v.origin - other.chest, Vec3(1, 0, 0));
         v.placed = true;
     }
+    if (v.row.kind == Kind.sweep)
+        v.sample(owner);
     if (v.row.kind == Kind.trail)
     {
         const at = anchor(owner, v.row.point);
@@ -49,8 +53,16 @@ EffectVertex[] drawEffects(Visuals visuals, const Camera camera)
             if (row.kit == aim.kit && (!row.darkMs || aim.left > row.darkMs))
                 paint.charge(row, visuals.points[i], aim.progress);
     }
+    Solids solids = {camera: camera};
     foreach (ref s; visuals.states.items)
-        bodyShape(paint.vertices, s, visuals.points[s.target.value - 1]);
+    {
+        const points = &visuals.points[s.target.value - 1];
+        if (s.row.kind == Kind.plates || s.row.kind == Kind.tendrils)
+            solids.add(s, *points);
+        else
+            bodyShape(paint.vertices, s, *points);
+    }
+    solids.draw(paint.vertices);
     foreach (ref m; visuals.missiles)
         if (m.speed)
         {
@@ -137,19 +149,14 @@ private struct Paint
             case Kind.fragments:
                 scatter(v, fade);
                 break;
+            case Kind.sweep:
+                sweep(vertices, v, fade);
+                break;
             case Kind.trail:
                 foreach (i; 1 .. v.path.length)
                 {
                     const share = float(i) / (v.path.length - 1);
                     const width = row.width * v.size;
-                    if (row.ragged)
-                    {
-                        const jag = camera.up * (width * (i % 2 ? 1 : -1) / 2);
-                        const peak = (v.path[i - 1] + v.path[i]) / 2 + jag;
-                        stroke(v.path[i - 1], peak, width * share, fade);
-                        stroke(peak, v.path[i], width * share, fade);
-                        continue;
-                    }
                     stroke(v.path[i - 1], v.path[i], width * share, sqrt(fade * share));
                     disc(v.path[i], width * share, sqrt(fade * share));
                 }

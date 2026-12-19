@@ -69,6 +69,12 @@ A missile leaves on the clip's release event and follows the target. Its result 
 State kits follow the aura on each target. Refresh keeps the shape. Only periodic damage starts a tick kit.
 Keep the body visible with several sets of crystals by spacing them apart and showing up to three sets.
 
+A sweep fills the blade's path from hand to tip. Smooth both edges between samples and tear only
+the outer edge when the row asks for it. Keep ordinary trails separate. At load time measure plates
+against the selected body shapes and attached armour. Omit a plate if its part is absent.
+Follow each joint in the pose. Draw only the front faces of plates and round tendrils, farthest
+plate or segment first across all bodies, before the flashes. Leave other effects in their original order.
+
 Spikes in a ring stay where they started and take their radius from the targeting row. The slow,
 stun, root and shield are separate shapes on the body while their auras are present. The removal
 reason selects a break or an expiry. A successful interrupt can scatter a charge in its own colours.

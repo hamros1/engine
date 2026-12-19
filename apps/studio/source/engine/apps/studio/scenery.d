@@ -137,6 +137,7 @@ package Fighter* assemble(FileSource files, const MotionDef[] motions, const ref
         fighter.weapons[item.hand] = item.kind;
     }
     fighter.bones = mesh.bones;
+    fighter.fit.measure(fighter.bones, mesh.model, fighter.shapes, fighter.handPoints);
     fighter.motions = MotionSet(motions, mesh.clips);
     fighter.eyes = def.eyes;
     fighter.circle = def.circle;

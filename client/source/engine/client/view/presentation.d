@@ -307,6 +307,11 @@ final class Presentation
             import engine.core.math : Quat;
             const place = Mat4.transform(feet(id), Quat.around(Vec3(0, 0, 1), stage.hips(id)));
             visuals.points[i] = pointsOf(f.bones, f.attachments, f.handPoints[0], f.handPoints[1], f.bladeTip, place, matrices);
+            auto points = &visuals.points[i];
+            points.plates = f.fit.plates;
+            points.pose = matrices;
+            points.place = place;
+            f.fit.legsAt(f.bones, matrices, place, points.knees, points.ankles);
             // WoW fades the body out from two yards on; until the renderer can, it goes at once
             if (id == own && length(frame.camera.position - (feet(own) + Vec3(0, 0, side.fighter.eyes))) < 1.1f)
                 continue;

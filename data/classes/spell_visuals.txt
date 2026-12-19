@@ -19,6 +19,7 @@ impact = slash_impact
 [living_weapon_rend]
 spell = living_weapon_rend
 launch = rend_launch
+impact = slash_impact
 tick = rend_tick
 
 [living_weapon_shard]
@@ -46,6 +47,8 @@ broken = pin_end
 [living_weapon_bind]
 spell = living_weapon_bind
 state = bind_state
+stateEnd = bind_end
+broken = bind_end
 
 [living_weapon_lash]
 spell = living_weapon_lash

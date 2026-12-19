@@ -1,6 +1,7 @@
 /// World-space landmarks, from the same skin matrices as the body and its held items.
 module engine.client.view.attachments;
 
+import engine.client.view.fitting : Plate;
 import engine.assets.animation : Bone;
 import engine.assets.model : Attachment;
 import engine.core.math : Mat4, Vec3;
@@ -8,6 +9,10 @@ import engine.core.math : Mat4, Vec3;
 struct Points
 {
     Vec3 chest, shoulder, elbow, hand, tip, leftHand, feet;
+    Vec3[2] knees, ankles;
+    const(Plate)[] plates;
+    const(Mat4)[] pose;
+    Mat4 place;
 }
 
 /// The two arms meet at the chest on rigs without WoW attachment 34.

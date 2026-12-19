@@ -89,19 +89,19 @@ durationMs = 300
 
 [slash_trail]
 kit = slash_launch
-kind = trail
+kind = sweep
 point = mainBlade
 colour = 255, 60, 60
-edgeColour = 16, 0, 6
+edgeColour = 190, 0, 30
 width = 0.3
 durationMs = 150
 
 [rend_trail]
 kit = rend_launch
-kind = trail
+kind = sweep
 point = mainBlade
 colour = 255, 60, 60
-edgeColour = 16, 0, 6
+edgeColour = 190, 0, 30
 width = 0.45
 durationMs = 250
 ragged = true
@@ -143,9 +143,9 @@ kind = crystal
 point = mainHand
 colour = 221, 247, 255
 edgeColour = 105, 207, 255
-length = 0.5
-width = 0.16
-trailLength = 0.6
+length = 0.8
+width = 0.24
+trailLength = 1.2
 
 [shard_fragments]
 kit = shard_impact
@@ -177,6 +177,8 @@ colour = 221, 247, 255
 edgeColour = 105, 207, 255
 length = 0.45
 width = 0.14
+pulseLight = 1.5
+pulseSize = 1.2
 count = 5
 riseMs = 150
 
@@ -252,6 +254,13 @@ colour = 160, 0, 32
 edgeColour = 16, 0, 6
 count = 5
 width = 0.09
+riseMs = 150
+
+[bind_sink]
+kit = bind_end
+kind = tendrils
+point = feet
+fallMs = 200
 
 [lash_whip]
 kit = lash_launch
@@ -279,9 +288,9 @@ kind = plates
 point = chest
 colour = 210, 220, 230
 edgeColour = 120, 140, 160
-count = 10
-length = 0.35
-width = 0.25
+clearance = 0.05
+travel = 0.5
+relief = 0.02
 riseMs = 200
 
 [harden_fragments]

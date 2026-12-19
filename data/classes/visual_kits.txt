@@ -109,3 +109,6 @@ id = 24
 
 [harden_end]
 id = 25
+
+[bind_end]
+id = 26

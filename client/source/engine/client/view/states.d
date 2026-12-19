@@ -18,7 +18,7 @@ struct State
     const(KitEffectDef)* row;
     float age = 0, pulse = 0, fade = 1, size = 1, light = 1;
     uint fall;
-    bool seen;
+    bool seen, lit;
 
     float growth() const
     {
@@ -95,7 +95,10 @@ struct States
             if (s.target == hit.target && s.spell == hit.spell && s.caster == hit.source && !s.fall)
                 foreach (ref effect; tables.effects)
                     if (effect.kit == tick)
+                    {
                         s.pulse = effect.durationMs;
+                        s.lit = true;
+                    }
     }
 
     void removed(const AuraRemoved end)
@@ -128,7 +131,9 @@ struct States
         {
             s.seen = false;
             s.age += ms;
-            s.pulse = max(0, s.pulse - ms);
+            if (!s.lit)
+                s.pulse = max(0, s.pulse - ms);
+            s.lit = false;
             if (s.fall)
                 s.fade -= ms / s.fall;
         }

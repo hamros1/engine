@@ -47,7 +47,7 @@ struct Missile
             if (!release.length && elapsed < 2) // WoW UpdateDisplay, 2 s fallback
                 return true;
             const from = points[source.value - 1];
-            at = release == "$CSL" ? from.leftHand : release == "$CST" ? from.chest : from.hand;
+            at = release == "releaseLeft" ? from.leftHand : release == "releaseChest" ? from.chest : from.hand;
             const base = world.rules.spell(spell).projectileSpeed;
             const yards = max(length(to - at), world.rules.combat.projectileDistanceMin);
             const left = yards / base - elapsed;

@@ -298,9 +298,15 @@ aura slots on re-entry. Lash scatters an interrupted charge in its own colours. 
 breaks, an expired one fades. The [measurements and sources](audit/audit-11-feel.md#living-weapon-step-4d1-part-2b)
 include both views. All 214 Rogue and Mage files and both views of Beam and Impale still match.
 
+**Part 2B review.** Slash and Rend fill the blade sweep, with a torn rim on Rend. Both flash at contact.
+Infest stays bright between ticks. Shard has a larger crystal and tail. Harden fits the dressed model
+when it loads. Bind winds from the ankles to the knees. Both draw front faces in depth order. Unanswered
+predictions and strikes missing a result expire after the existing one-second limit. Missile release names are
+translated on import. See [measurements](audit/audit-11-feel.md#living-weapon-step-4d1-part-2b).
+
 ## Next
 
-Review and play all nine effects together. The branch starts at `8b49412` and leaves the new icons on main.
+Play the revised effects together. The branch starts at `8b49412` and leaves the new icons on main.
 See [the order](audit/living-weapon-numbers.md#9-what-is-missing). Step 4c still awaits the user's play test of the Rogue.
 
 **The bot fights say nothing about balance.** With season 8 gear, poisons and talents the mage wins 17 of 800 against the rogue; before, it won about 95%. The

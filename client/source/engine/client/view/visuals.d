@@ -8,6 +8,7 @@ import engine.client.view.moves : Moves;
 import engine.client.view.stage : Stage, Strike;
 import engine.client.view.missile : Missile;
 import engine.client.view.states : States;
+import engine.client.view.sweep : sample;
 import engine.core.math : Vec3;
 import engine.core.table : Key, Numbered, Optional, Ref, Table;
 import engine.core.time : toMs;
@@ -34,7 +35,7 @@ import std.algorithm : min, remove, canFind;
     float criticalSize = 1, criticalLight = 1;
 }
 
-enum Kind { glow, ray, flash, fragments, trail, crystal, spikes, tendrils, plates, whip }
+enum Kind { glow, ray, flash, fragments, trail, sweep, crystal, spikes, tendrils, plates, whip }
 enum Point { chest, mainArm, mainBlade, mainHand, feet }
 
 @Table("kit_effects") struct KitEffectDef
@@ -46,7 +47,8 @@ enum Point { chest, mainArm, mainBlade, mainHand, feet }
     Vec3 colour, edgeColour;    /// RGB bytes
     float startSize = 0, endSize = 0;
     uint durationMs, darkMs, count, riseMs, fallMs;
-    float trailLength = 0;
+    float trailLength = 0, pulseLight = 1, pulseSize = 1;
+    float clearance = 0, travel = 0, relief = 0;
     bool ragged;
     float speed = 0, spread = 0, length = 0, width = 0;
 }
@@ -82,7 +84,7 @@ struct Visual
     bool fresh = true;
     Vec3 origin, direction;
     bool placed;
-    Vec3[] path;
+    Vec3[] path, hands;
     uint strike;
     float radius = 0;
     const(KitEffectDef)* palette;
@@ -146,24 +148,18 @@ final class Visuals
             }
             stage.abilities(id) = stage.abilities(id).remove!(s => s.confirmed && !s.target);
         }
-        size_t kept;
         foreach (ref v; active)
         {
             v.owner = moves.now(v.owner);
             v.other = moves.now(v.other);
-            if (v.owner && v.other)
-                active[kept++] = v;
         }
-        active.length = kept;
-        kept = 0;
-        foreach (hit; waiting)
+        active = active.remove!(v => !v.owner || !v.other);
+        foreach (ref hit; waiting)
         {
             hit.caster = moves.now(hit.caster);
             hit.target = moves.now(hit.target);
-            if (hit.caster && hit.target)
-                waiting[kept++] = hit;
         }
-        waiting.length = kept;
+        waiting = waiting.remove!(hit => !hit.caster || !hit.target);
     }
 
     void predict(SpellId spell, float progress)
@@ -183,6 +179,8 @@ final class Visuals
                 auto v = Visual(&effect, owner, other, 0,
                     critical ? kit.criticalSize : 1, critical ? kit.criticalLight : 1);
                 v.strike = strike;
+                if (effect.kind == Kind.sweep)
+                    sample(v, points[owner.value - 1]);
                 active ~= v;
             }
     }
@@ -262,12 +260,10 @@ final class Visuals
         }
         if (!kit.swingMs)
         {
+            if (row.interrupt && !done.target)
+                return false;
             if (row.interrupt)
-            {
-                if (!done.target)
-                    return false;
                 states.interrupts ~= done;
-            }
             const before = active.length;
             start(row.launch, done.caster, done.target ? done.target : done.caster);
             foreach (ref v; active[before .. $])
@@ -350,7 +346,10 @@ final class Visuals
             const id = UnitId(cast(uint)i + 1);
             const playing = stage.animation(id).strikes[0];
             foreach (ref s; stage.abilities(id))
+            {
                 s.playing = s.number && s.number == playing;
+                s.age += seconds;
+            }
         }
         size_t kept;
         foreach (ref v; active)
@@ -430,6 +429,11 @@ final class Visuals
         foreach (ref s; list)
         {
             const row = tables.find(s.spell);
+            if (s.age >= Stage.longest && !s.hit.target)
+            {
+                missiles = missiles.remove!(m => m.follows(id, s));
+                continue;
+            }
             if (s.playing)
                 foreach (m; anim.reached)
                 {
@@ -437,7 +441,7 @@ final class Visuals
                         start(row.launch, id, id, s.hit.outcome == Outcome.critical, s.number);
                     if (m.name == "hit")
                         s.past = true;
-                    if (m.name == "$CSL" || m.name == "$CSR" || m.name == "$CST")
+                    if (m.name == "releaseLeft" || m.name == "releaseRight" || m.name == "releaseChest")
                         s.release = m.name;
                 }
             const numbers = anim.strikes;
@@ -480,7 +484,7 @@ final class Visuals
             if (m.follows(id, s) && !m.missed)
             {
                 if (s.release.length || gone)
-                    m.release = s.release.length ? s.release : "$CSR";
+                    m.release = s.release.length ? s.release : "releaseRight";
                 if (s.hit.target)
                 {
                     m.missed = !s.hit.outcome.landed;

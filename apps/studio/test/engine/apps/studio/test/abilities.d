@@ -78,7 +78,7 @@ unittest // Both views. The auto and both abilities use clip 17. Swing 6/30 s, h
                 ability(rend, 2);
             hear(GameEvent(blow), false);
         }
-        int trails, flashes, autos, firstTrail, firstFlash;
+        int trails, flashes, autos, firstTrail, firstFlash, replaced;
         foreach (step; 1 .. 121)
         {
             foreach (hit; view.advance(1f / 60))
@@ -87,7 +87,7 @@ unittest // Both views. The auto and both abilities use clip 17. Swing 6/30 s, h
             foreach (ref v; view.visuals.active)
                 if (v.age == 0)
                 {
-                    if (v.row.kind == Kind.trail)
+                    if (v.row.kind == Kind.sweep)
                     {
                         ++trails;
                         firstTrail = step;
@@ -95,16 +95,21 @@ unittest // Both views. The auto and both abilities use clip 17. Swing 6/30 s, h
                     }
                     if (v.row.kind == Kind.flash)
                     {
-                        ++flashes;
-                        firstFlash = step;
+                        if (order == 2 && step == 1)
+                            ++replaced;
+                        else
+                        {
+                            ++flashes;
+                            firstFlash = step;
+                        }
                     }
                 }
             // Both land rows use the same sword impact. The auto attack has its own sound group.
             const heard = view.cues.count!(c => c.group == SoundGroup.general &&
                 (c.sound == slashSound || c.sound == rendSound));
-            assert(heard == flashes + (order == 2 ? 1 : 0));
+            assert(heard == flashes + replaced);
         }
-        assert(autos == 1);
+        assert(autos == 1 && replaced == (order == 2));
         assert(trails == (order != 3) && flashes == trails);
         if (order == 0)
             assert(firstTrail > 12 && firstFlash == firstTrail + 3);
@@ -205,7 +210,7 @@ unittest // At 30 Hz the free hand release is frame 3. Movement and the target's
     pair.run(5);
     assert(fx.missiles.length == 1 && !fx.missiles[0].speed);
     pair.run(1);
-    assert(fx.missiles[0].release == "$CSL" && fx.missiles[0].speed > 0);
+    assert(fx.missiles[0].release == "releaseLeft" && fx.missiles[0].speed > 0);
     auto shot = fx.missiles[0];
     assert(!shot.arrange(Moves([second])));
     fx.arrange(first, Moves([second]));
@@ -268,7 +273,8 @@ unittest // Missed before reaching the body. Travel past it and fade, without a 
     shot.missed = true;
     fx.points[0].chest = Vec3(1.9f, 0, 0);
     assert(shot.advance(world, fx.points, 0.06f) && shot.at.x > 1.9f && shot.fade < 1);
-    assert(!shot.advance(world, fx.points, 0.02f)); // 3.04 yards clears 1.9 + 0.5 + 0.6
+    assert(shot.advance(world, fx.points, 0.04f)); // 3.8 yards, still inside 1.9 + 0.8 + 1.2
+    assert(!shot.advance(world, fx.points, 0.01f));
 }
 
 unittest // Both ends of the connection see the interrupt, in the charge's colours, exactly once.
@@ -346,23 +352,32 @@ unittest // The spike follows two seconds of stun, the five coils four seconds o
         const i = pin ? 1 : 0;
         pair.key(i, Key.tab);
         pair.key(i, pin ? Key.digit5 : Key.digit4);
-        pair.run(10);
+        pair.run(14);
         foreach (fight; pair.windows)
         {
             Frame frame;
             fight.show(frame, null, 16f / 9);
-            assert(frame.effects.length == (pin ? 24 : 5 * 8 * 6));
+            if (pin)
+                assert(frame.effects.length == 24);
+            else
+                assert(frame.effects.length && frame.effects.length < 5 * (15 * 6 * 6 + 6 * 3));
             const state = fight.visuals.states.items[0];
             assert(state.growth == 1 && state.target == (pin ? first : second));
             if (pin)
                 assert(state.row.riseMs == 80 && state.row.length == 2 && state.row.width == 0.5f);
         }
-        pair.run(pin ? 116 : 236);
+        pair.run(pin ? 112 : 232);
         foreach (fight; pair.windows)
         {
-            assert(!fight.visuals.states.items.length);
+            if (pin)
+                assert(!fight.visuals.states.items.length);
+            else
+                assert(fight.visuals.states.items[0].fall == 200);
             assert(fight.visuals.active.any!(v => v.row.count == 12) == pin);
         }
+        pair.run(12);
+        foreach (fight; pair.windows)
+            assert(!fight.visuals.states.items.length);
     }
 }
 
@@ -378,7 +393,9 @@ unittest // Full consumption scatters plates. At five seconds an unused shield f
             Frame frame;
             fight.show(frame, null, 16f / 9);
             const state = fight.visuals.states.items[0];
-            assert(state.row.riseMs == 200 && state.growth == 1 && frame.effects.length == 10 * 6);
+            assert(state.row.riseMs == 200 && state.growth == 1);
+            assert(fight.visuals.points[0].plates.length == 10);
+            assert(frame.effects.length && frame.effects.length < 10 * 6 * 3);
         }
         if (hit)
         {
@@ -425,7 +442,7 @@ unittest // One target in sight with all four shapes, then removal, death and a 
     EffectVertex[] vertices;
     foreach (ref s; states.items)
         bodyShape(vertices, s, Points.init);
-    assert(vertices.length == (5 + 3) * 24 + 5 * 8 * 6 + 10 * 6);
+    assert(vertices.length == (5 + 3) * 24); // the two sorted surfaces are collected separately
     states.removed(AuraRemoved(first, second, SpellId(62), AuraEnd.removed));
     target.auras = target.auras[0 .. 2];
     states.advance(world, 0);

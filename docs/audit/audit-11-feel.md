@@ -130,7 +130,38 @@ arrival in sight. Ten plates close in 200 ms. The existing removal reason choose
 a spent shield or a 300 ms fade on expiry. A stop caused by the matching interrupt launch scatters
 20 fragments only if there was a charge kit. They use that charge's colours.
 
-For one set per body we draw 5 × 24 upper crystals, 3 × 24 foot crystals, 5 × 8 × 6 tendril vertices
+**Revisions after review.** On load, `formats.motion` translates the three missile events in
+`CGUnit_C::HandleAnimEvent` to `releaseLeft`, `releaseRight` and `releaseChest`. The free import
+uses `releaseLeft` at frame 3. Comparing the cooked bytes found only the marker string and its
+length changed. The stage forgets a strike still missing its result after the same one second
+as the existing limit, including an unanswered prediction.
+
+The sweep interpolates the hand and tip with four extra points per interval, keeping the blade
+length through the turn. Only the outer edge tears. Both strikes use the same contact flash.
+The 0.8 × 0.24 yard crystal trails 1.2 yards. Attached crystals draw at full light and on each
+tick use 1.5 times the light and 1.2 times the size for 200 ms. These values are ours.
+
+The load-time fit uses the strongest bone weight of each visible vertex, the hand attachment
+chains and the torso roles. It includes the worn shape selection and separate shoulder meshes.
+Both sets supplied all ten parts. Each plate rises 0.02 yards at its centre, comes from 0.5 yards
+out over 200 ms and keeps 0.05 yards of clearance from its measured surface. The five tendrils
+follow the posed ankles and knees, rising over 150 ms and sinking over 200 ms. Plate and segment
+centres sort together by camera depth before flashes. Only front faces go to the renderer.
+
+One six-sided tendril takes 15 × 6 × 6 vertices plus 6 × 3 at the point. Ten bodies with five each,
+ten six-triangle plates each, five upper and three foot crystals each and one tick flash each give
+10 × (2,790 + 180 + 192 + 288) = 34,500 vertices before culling. With three simultaneous sets
+of upper crystals and their tick flashes the count is 42,660. Further ticks can still add flashes.
+
+**After review, ten bodies in both views.** Same free setup as below, alternating the two builds
+over three runs each. The 540 samples per build include four simultaneous auras and one tick flash
+per body in the test driver's snapshot. Before, at `468e603`, median and 95th percentile were
+21.046 and 23.659 ms. After, 22.214 and 24.470 ms. The revised pass submitted 19,800 to 19,965
+effect vertices per view after culling. Slash and Rend were also checked at 30 and 60 frames
+per second. Both views of Beam, Impale, Pin, Burst and Lash matched `468e603` byte for byte in
+both sets, including audio. All 214 Rogue and Mage files still matched.
+
+**Original B2 measurements at `468e603`.** For one set per body we drew 5 × 24 upper crystals, 3 × 24 foot crystals, 5 × 8 × 6 tendril vertices
 and 10 × 6 plate vertices. That makes 492 vertices per body or 4,920 for ten. A simultaneous tick
 adds 32 × 9 per body, for 7,800. If all shields break on the tick, replacing each set of plates with
 24 × 6 fragment vertices gives 8,640. These counts describe the stated combination. Additional
@@ -143,7 +174,7 @@ in both sets, picture and audio. In the full free duel all ability results and t
 Some auto-attack results appeared on different frames around the changed motions and reserved markers.
 The auto-attack outcomes and amounts were the same.
 
-**Frame time in milliseconds per view, free set.** Release builds on the same private display at
+**Original B2 frame time in milliseconds per view, free set.** Release builds on the same private display at
 960 × 540 with four llvmpipe workers. Times include client update, mixing, HUD, rendering and pixel
 readback. The duel uses the clip's inputs, with 2,670 samples from the first press through both views
 of the win. The stress tests add Infest, Bind, Harden and the slow to every visible body in the test

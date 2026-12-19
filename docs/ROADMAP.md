@@ -12,8 +12,9 @@ WoW's Rogue is not developed further. Step 4c awaits the user's play test.
 their training and eleven active abilities are in both sets. Check the [agreed rows and stand-ins](audit/living-weapon-numbers.md#9-what-is-missing).
 
 **Step 4d1 part 2A was played.** Beam and Impale feel heavy. Keep their style and numbers.
-Part 2B is ready for review and play on `codex/step-4d1-effects-b`. B1 adds Slash, Rend, Shard and Infest.
-B2 adds Burst, Pin, Bind, Lash and Harden. Check both players can read the effects together without the HUD.
+Part 2B was reviewed. Play the revised effects on `codex/step-4d1-effects-b`. B1 adds Slash, Rend, Shard and Infest.
+B2 adds Burst, Pin, Bind, Lash and Harden. Check the revised blade sweeps, crystals, plates and coils
+together from both sides without the HUD.
 See [audit 11 §3](audit/audit-11-feel.md#living-weapon-step-4d1-part-2b) and [LOOK](../LOOK.md#effects).
 The [order after visible effects](audit/living-weapon-numbers.md#9-what-is-missing) stays the same.
 

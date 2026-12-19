@@ -64,12 +64,13 @@ package struct Strike
     SpellLanded hit;
     UnitId target;
     string release;
+    double age = 0;
 }
 
 final class Stage
 {
     /// If the strike never gets to its marker, because something cut it off, the result shows anyway. The time is ours.
-    private enum float longest = 1;
+    package enum float longest = 1;
 
     private struct Wound { UnitId target; Motion motion; }
 
