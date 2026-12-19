@@ -1,0 +1,8 @@
+# Trial. All choices and numbers here are ours.
+
+[dummy]
+class = sable
+mesh = body.mesh
+eyes = 1.8
+circle = 1.25
+grey = 190

@@ -1,0 +1,5 @@
+# Trial. All choices and numbers here are ours.
+
+[sable]
+id = 1
+power = energy

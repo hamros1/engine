@@ -2,6 +2,45 @@
 
 Last updated 19 December 2026. Change this file in the same commit as the work it describes.
 
+## Playing the trial
+
+**Step 4b, 19 December 2026.** The server and two Studio windows can now play a complete round without
+WoW installed. The included assets need no separate download. [What changed and how it was tested](audit/step-4b.md)
+and [licences](../assets/CREDITS.md). The design in [DESIGN.md](DESIGN.md) now guides the original game.
+
+From the checkout containing Step 4b, build once on Linux.
+
+```sh
+source ~/dlang/dmd-2.114.0/activate
+(cd apps/server && dub --skip-registry=all build --build=release)
+(cd apps/studio && dub --skip-registry=all build --build=release)
+```
+
+Run each line from that same checkout in its own terminal, starting the server first.
+
+```sh
+apps/server/server --all --trial
+apps/studio/studio online --trial Elle/sable
+apps/studio/studio online --trial Finn/sable
+```
+
+Append `--loss` to both Studio commands for 100 ms delay each way and 2% simulated loss.
+Press Tab to select. Move with WASD, strafe with Q/E and turn with the right mouse button.
+The players start 20 yards apart with clear sight. There is cover on each flank. Escape cancels a
+cast, clears the target or leaves. Results appear in each terminal. Wait ten seconds for another round.
+
+| Key | Sable's provisional kit | Effect |
+|---|---|---|
+| 1 | Kiln Shot | Stand still for 1.5 s, then fire a 600 damage projectile |
+| 2 | Splinter | 375 damage immediately |
+| 3 | Shell | Absorb up to 720 damage for 4 s |
+| 4 | Sever | Interrupt a cast and lock its school for 3 s |
+| 5 | Briar | Root the target for up to 2.4 s |
+
+All five are [rows](../data/trial/rules/spells.txt). Sable has 3,600 health, 100 energy and no gear.
+The trial uses one Quaternius body, a KayKit court, licensed sounds, font and UI. The older commands below
+still use the developer's client. No decision on the final roster, balance or feel has been made.
+
 ## Where the work stands
 
 | Part | State |
@@ -13,12 +52,12 @@ Last updated 19 December 2026. Change this file in the same commit as the work i
 | `client`: screens | Player and target with health, power, cast bar, auras and combo points; twelve buttons with cooldown, range and power; own auras; error lines; numbers over whoever is hit; nameplates, with the target's cast (V: enemies, Shift+V: friends). Places, sizes and pictures are WoW's, as rows in `data/ui`; names and icons of spells in `data/look`. Missing: mouse-over and clicks on nameplates, tooltips, clicks on frames and buttons, the bar's art, the flash when a cooldown ends, the fade of combo points, the second ring when an attack begins |
 | `client`: animation, camera, keys and mouse | Standing, walking, running, sideways, backwards, jumping, landing, turning on the spot, stun and death; camera and mouse by WoW's numbers; strikes and casts over running legs. `data/look/motions.txt` says which clip shows what. Strikes queue, parries, dodges and flinches come at the marker of the hit. Missing: fidgets in between are by weight only, blocking, two-handed weapons, sheathing, key bindings (the keys are WoW's and fixed) |
 | `client`: targeting | Tab, click, clear, and the nearest enemy for an ability without a target. Missing: friends, assist, focus |
-| `server` | The order of a player's inputs, and the **area**: it runs the rules for a fixed list of players and decides what each is told (audit 8 §4.6): stealth, answers to every press, the queue, interrupts with locked schools, auras in their places, health and power, snapshots, coming back. Whole fights are checked by a client that only reads the messages. **The gate** (audit 8 §4.7): login with a ticket, refusals, states, rates, silence, a second login that takes over; and matches of whoever waits longest. `apps/server` runs all of it behind TLS, for this machine only, with tickets that prove nothing. Missing: `auth` and real tickets, `characters`, taking a leaver out of the match, other maps than the small arena |
+| `server` | The order of a player's inputs, and the **area**: it runs the rules for a fixed list of players and decides what each is told (audit 8 §4.6): stealth, answers to every press, the queue, interrupts with locked schools, auras in their places, health and power, snapshots, coming back. Whole fights are checked by a client that only reads the messages. **The gate** (audit 8 §4.7): login with a ticket, refusals, states, rates, silence, a second login that takes over; and matches of whoever waits longest. `apps/server` runs all of it behind TLS, for this machine only, with tickets that prove nothing. Missing: `auth` and real tickets, `characters`, taking a leaver out of the match, map rotation |
 | `formats` | Reads WoW's archives, tables, pictures, models, buildings, ground, light, skeletons, clips and bodies with armour, cape, helm, shoulders and weapons, dressed by the client's rules. Missing: guild tabards, glowing eyes, the shine and glow on items, quivers, sheathed weapons, water, particles |
 | `platform` | Window, OpenGL, keyboard and mouse, files, letters from font files (FreeType), loudspeakers (ALSA), TCP sockets (epoll), private files, on Linux with X11. Missing: threads, all of Windows |
 | `gpu`, `scene`, `render` | Nagrand Arena and moving humans in season 8 armour (`data/look/outfits.txt`), with sun, sky and fog, the interface over it and the circle under the target. Missing: shadows |
-| `assets` | The plain structs. Missing: cooked files and loading in the background |
-| `apps/studio` | Two windows can fight through the local server on the small arena, with optional line simulation. Offline in Nagrand the other human stands, or comes and uses what it may at random. What happens is also written in the terminal. Also walks a human through a map with the real rules of movement and real walls, or looks at it, straight from the client's files. `apps/cook` only reads and counts so far |
+| `assets` | Plain structs, a bounded reader for the trial meshes, animation and RGBA files. Missing: shipping packs and background loading |
+| `apps/studio` | Two windows can fight through the local server on the small arena, with optional line simulation. Offline in Nagrand the other human stands, or comes and uses what it may at random. What happens is also written in the terminal. Also walks a human through a map with the real rules of movement and real walls, or looks at it, straight from the client's files. `apps/cook/import_scene.py` imports the trial assets offline. The D command still inspects maps |
 | `ui`, `uimodel` | Widgets from rows, WoW's anchors, strata and layers, text with outline and shadow, bars, sweeps. Missing: mouse, focus, text input, templates, Lua. **The rows are for now:** with `uiscript` the layout becomes Lua tables (ARCHITECTURE 3.3) |
 | `protocol` | The 26 messages of the slice (audit 8 §4.5): serializer, hash and dispatch are generated from the structs. The client handles all messages sent to it. The gate enforces the rates |
 | `audio` | Mixes 32 sounds by WoW's curve of distance, with limits for groups and copies; the player's own come first. The fight has clicks, casts, launches, impacts, swings, hits, parries, cries, steps and fizzles, as rows in `data/look` (audit 11 §10). Missing: missiles in flight, music, places, voices for errors, volume settings. **Nobody has judged it by ear yet** |
@@ -194,7 +233,10 @@ issue found during review predates the client work. A unit disconnected while ru
 
 ## Next
 
-**[Step 4](ROADMAP.md#continue-here).** Play rounds by hand and assess how the fight feels. The commands for both connections are above.
+**[Step 4b playtest](ROADMAP.md#continue-here).** Try the trial by hand. Check running, getting interrupted,
+line of sight at the pillars, icon legibility, sound and the next round. The two-window proof used automated
+input. Dedicated backpedal, turn and stun clips, final art and a human assessment are still open.
+Before Step 4c write audit 16 on hero games. The second hero, ultimates and movement abilities belong to 4c.
 
 **The bot fights say nothing about balance.** With season 8 gear, poisons and talents the mage wins 17 of 800 against the rogue; before, it won about 95%. The
 mage's bot stands still: it never kites, has no Blink, Deep Freeze or Water Elemental, and nobody has the PvP trinket. Judge balance with people.
@@ -221,7 +263,7 @@ finish. *No*: at most mentioned. **A subject that is not *yes* gets researched b
 | What the interface shows: frames, bars, tooltips, targeting, macros | Yes | audit 6 §14-21 | Client slice |
 | The interface toolkit: layout, text, fonts, input, focus | Yes | audit 10. Text input for East Asian languages and small text are untested | `ui` |
 | Animation: states, blending, upper body while running, timing of hits | Yes | audit 7, measured on the human male, and built. Only single pictures were looked at | `render`, client slice |
-| Free commercial assets for the first independent match | Partly | [Step 4b shortlist](audit/step-4b-assets.md). Two compatible rigs tested in Blender and four converted cues decoded. Check licences on final files, fill missing motions and test in Studio without WoW | Step 4b |
+| Free commercial assets for the first independent match | Yes | [Intake](audit/step-4b-assets.md), [credits](../assets/CREDITS.md) and [trial proof](audit/step-4b.md). Check each later addition separately | Step 4b |
 | Rendering and WoW's file formats | Partly | audit 9: enough for a human in Nagrand Arena, and built. Untested: shaders, interiors with portals, water, transparent models, particles | `render` |
 | Camera and mouse | Yes | audit 6 §15, read again in the client and built | Client slice |
 | Sound, spell visuals, what happens at the key press | Yes | audit 11. Sound is built; visuals are not | `audio`, client slice |
@@ -266,7 +308,7 @@ Older ones are in GAMEPLAY-AUDIT.md, section 5. Audits 7 to 13 each end with sma
 | Transport | Encrypted TCP, as WoW. Audit 14 has measured what it costs on a lossy line; reconsider when testers suffer from it |
 
 **Decided by the user on 19 December 2026:** PostgreSQL; and what our own game will be, in [DESIGN.md](DESIGN.md): like the old Overwatch or Marvel Rivals, with an MMO's tab
-targeting. Heroes in three roles, 6v6 over an objective, equal gear, arena as the smaller mode. It applies from step 4b of the roadmap; until then WoW is the answer.
+targeting. Heroes in three roles, 6v6 over an objective, equal gear, arena as the smaller mode. From Step 4b this governs the game. WoW remains the baseline reference.
 
 ARCHITECTURE, SERVER, GAMEPLAY §4 and LOOK say the same as the table since 18 December. They still describe large battlegrounds, creatures and item trade, which are not being built.
 

@@ -132,15 +132,15 @@ Sky skyOf(FileSource files)
 /// A body that can move, with what it wears and holds.
 struct Fighter
 {
-    private AssetId model;
+    package AssetId model;
     private const(ushort)[] shapes;
-    private const(Fill)[] fills;
+    package const(Fill)[] fills;
     private const(Attachment)[] attachments;
     private Instance[] attached;    /// their places are not used
     private uint[] points;          /// where each of them is, as an attachment
     const(Bone)[] bones;
     MotionSet motions;
-    private uint[Hand.max + 1] weapons;
+    package uint[Hand.max + 1] weapons;
     private uint armour;            /// WoW's number for the material on the chest
     float eyes = 0;                 /// the height that the camera looks from
     float circle = 0;               /// the radius of the circle under it

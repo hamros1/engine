@@ -50,11 +50,17 @@ private struct Player
 
 unittest
 {
+    play(false, "Erna/mage", "Bo/rogue", "Eve/queen");
+    play(true, "Erna/sable", "Bo/sable", "Eve/mage");
+}
+
+private void play(bool trial, string first, string second, string wrong)
+{
     auto folder = TemporaryDirectory.create;
     const identity = developmentIdentity(folder.path);
     const pin = certificateFingerprint(identity.certificatePem);
-    auto house = new House("../..", 0, identity, 1);
-    auto one = Player(house.port, pin, "Erna/mage"), other = Player(house.port, pin, "Bo/rogue"), stranger = Player(house.port, pin, "Eve/queen");
+    auto house = new House("../..", 0, identity, 1, trial);
+    auto one = Player(house.port, pin, first), other = Player(house.port, pin, second), stranger = Player(house.port, pin, wrong);
     const clock = Clock.started;
     bool asked;
     while (clock.seconds < 5 && !one.got(Opcode.castAnswer))

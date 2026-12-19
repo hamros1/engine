@@ -1,0 +1,82 @@
+# Trial palette. Our values in RGBA.
+
+[white]
+value = 1, 1, 1, 1
+
+[title]
+value = 1, 0.91, 0.70, 1
+
+[grey]
+value = 0.76, 0.80, 0.86, 1
+
+[error]
+value = 1, 0.1, 0.1, 1
+
+[backdrop]
+value = 0, 0, 0, 0.5
+
+[health]
+value = 0.10, 0.62, 0.44, 1
+
+[mana]
+value = 0, 0, 1, 1
+
+[energy]
+value = 0.17, 0.44, 0.74, 1
+
+[hostile]
+value = 0.88, 0.22, 0.16, 1
+
+[friendly]
+value = 0, 1, 0, 1
+
+[casting]
+value = 0.89, 0.57, 0.17, 1
+
+[castDone]
+value = 0, 1, 0, 1
+
+[castStopped]
+value = 1, 0, 0, 1
+
+[shade]
+value = 0, 0, 0, 0.627
+
+[buttonLacksPower]
+value = 0.5, 0.5, 1, 1
+
+[buttonUnusable]
+value = 0.4, 0.4, 0.4, 1
+
+[debuffPlain]
+value = 0.8, 0, 0, 1
+
+[debuffMagic]
+value = 0.2, 0.6, 1, 1
+
+[debuffPoison]
+value = 0, 0.6, 0, 1
+
+[spellDamage]
+value = 1, 0.87, 0.5, 1
+
+[friendlyPlayer]
+value = 0, 0, 1, 1
+
+[justHurt]
+value = 1, 0, 0, 1
+
+[levelFar]
+value = 1, 0.098, 0.098, 1
+
+[levelHigh]
+value = 1, 0.498, 0.247, 1
+
+[levelEven]
+value = 1, 1, 0, 1
+
+[levelLow]
+value = 0.247, 0.698, 0.247, 1
+
+[levelTrivial]
+value = 0.498, 0.498, 0.498, 1

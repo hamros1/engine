@@ -1,0 +1,24 @@
+[
+  {"file":"floor_tile_large.gltf.glb", "mesh":"floor_tile_large", "yards":1, "output":"tile.mesh"},
+  {"file":"wall.gltf.glb", "mesh":"wall", "yards":1, "output":"wall.mesh"},
+  {"file":"pillar.gltf.glb", "mesh":"pillar", "yards":1, "output":"pillar.mesh"},
+  {"file":"UAL1_Standard.glb", "mesh":"Mannequin", "yards":1.0936132983377078, "output":"body.mesh",
+   "roles":{"root":1, "spine_01":2, "pelvis":3, "Head":4}, "blendMs":90,
+   "clips":[
+      {"id":1, "action":"Idle_Loop"},
+      {"id":2, "action":"Walk_Loop", "steps":[4,24]},
+      {"id":3, "action":"Jog_Fwd_Loop", "steps":[2,16]},
+      {"id":4, "action":"Walk_Loop", "reverse":true, "steps":[2,22]},
+      {"id":5, "action":"Sprint_Loop", "steps":[2,12]},
+      {"id":6, "action":"Jump_Start"},
+      {"id":7, "action":"Jump_Loop"},
+      {"id":8, "action":"Jump_Land"},
+      {"id":9, "action":"Spell_Simple_Idle_Loop"},
+      {"id":10, "action":"Spell_Simple_Shoot"},
+      {"id":11, "action":"Hit_Chest"},
+      {"id":12, "action":"Hit_Head"},
+      {"id":13, "action":"Death01"},
+      {"id":14, "action":"Punch_Jab"},
+      {"id":15, "action":"Punch_Cross"}
+   ]}
+]

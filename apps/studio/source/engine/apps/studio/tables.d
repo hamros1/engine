@@ -74,18 +74,33 @@ SpellId[12] barOf(const LookTables looks, ClassId class_)
     return bar;
 }
 
-Tables rulesIn(string root)
+Tables rulesIn(string root, bool trial = false)
 {
-    return load!Tables(root);
+    auto folders = ["data/baseline", "data/tuning"];
+    if (trial)
+        folders ~= "data/trial/rules";
+    return load!Tables(root, folders);
 }
 
-LookTables looksIn(string root)
+LookTables looksIn(string root, bool trial = false)
 {
+    if (trial)
+        return load!LookTables(root, ["data/baseline", "data/trial/rules", "data/trial/look"]);
     return load!LookTables(root);
 }
 
+/// Tickets and local content must agree before the server sees the ticket.
+/// The two development sets can assign the same numeric id to different classes.
+bool knownClass(string root, bool trial, string ticket)
+{
+    import std.algorithm : canFind, findSplit;
+
+    const path = buildPath(root, trial ? "data/trial/rules" : "data/baseline", "classes.txt");
+    return rowNames("classes", readTextFile(path)).canFind(ticket.findSplit("/")[2]);
+}
+
 /// The rows' names in spells.txt, to show them to the developer.
-string[SpellId] spellNamesIn(string root)
+string[SpellId] spellNamesIn(string root, bool trial = false)
 {
     import std.algorithm : startsWith;
     import std.conv : to;
@@ -93,7 +108,7 @@ string[SpellId] spellNamesIn(string root)
 
     string[SpellId] names;
     string row;
-    foreach (line; readTextFile(buildPath(root, "data/baseline/spells.txt")).lineSplitter)
+    foreach (line; readTextFile(buildPath(root, trial ? "data/trial/rules" : "data/baseline", "spells.txt")).lineSplitter)
     {
         if (line.startsWith("["))
             row = line[1 .. line.indexOf(']')];
@@ -103,18 +118,18 @@ string[SpellId] spellNamesIn(string root)
     return names;
 }
 
-/// The numbers of the rows in a file of data/ui, by their names.
-Id[string] numbersIn(Id)(string root, string table)
+/// The numbers of the rows in the selected UI, by their names.
+Id[string] numbersIn(Id)(string root, string table, bool trial = false)
 {
     Id[string] numbers;
-    foreach (i, name; rowNames(table, readTextFile(buildPath(root, "data/ui", table ~ ".txt"))))
+    foreach (i, name; rowNames(table, readTextFile(buildPath(root, trial ? "data/trial/look" : "data/ui", table ~ ".txt"))))
         numbers[name] = Id(cast(uint) i + 1);
     return numbers;
 }
 
-MapTables arenaIn(string root)
+MapTables arenaIn(string root, bool trial = false)
 {
-    return load!MapTables(root, ["data/maps/small_arena"]);
+    return load!MapTables(root, [trial ? "data/trial/map" : "data/maps/small_arena"]);
 }
 
 package T load(T)(string root, string[] folders = ["data/baseline", "data/tuning", "data/look", "data/ui"])
@@ -125,9 +140,15 @@ package T load(T)(string root, string[] folders = ["data/baseline", "data/tuning
     static foreach (i; 0 .. T.tupleof.length)
     {{
         enum name = getUDAs!(typeof(T.tupleof[i][0]), Table)[0].name;
-        foreach (folder; folders)
-            if (exists(buildPath(root, folder, name ~ ".txt")))
-                files[name] = readTextFile(buildPath(root, folder, name ~ ".txt"));
+        foreach_reverse (folder; folders)
+        {
+            const path = buildPath(root, folder, name ~ ".txt");
+            if (exists(path))
+            {
+                files[name] = readTextFile(path);
+                break;
+            }
+        }
     }}
     return loadTables!T(files);
 }

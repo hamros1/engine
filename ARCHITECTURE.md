@@ -598,3 +598,10 @@ Each step runs on both systems before the next begins.
 | Is the UI scripted? | Yes, in Lua 5.4, with layout as Lua tables | Screens change without a rebuild, and Lua is small, portable C |
 | Which GL version? | 4.5 core | Direct state access suits rule R4; also debug output, compute and persistent buffers. Costs GPUs from before about 2012 |
 | Player addons? | Not yet | The contracts in 3.3 allow for them; opening them waits until the game works |
+
+### Step 4b development files
+
+The Blender side of `apps/cook` uses Blender's glTF reader offline. Our importer converts the selected mesh,
+joint hierarchy and sampled actions into the model, bone and track conventions of `assets`. Only these cooked
+bytes go to Studio. The same applies to PNGs converted offline to RGBA. Studio continues to read WAV and
+font files at startup. This loose directory is for development until the shipping pack in §3.

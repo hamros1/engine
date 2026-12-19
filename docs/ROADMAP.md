@@ -5,9 +5,10 @@ when a step is finished, and what must not happen on the way. It does not repeat
 
 ## Continue here
 
-**Step 4, 19 December 2026.** Play rounds by hand through the server. Try the direct connection and `--loss`.
-Check movement, targeting, repeated casts, sound and readability. [STATUS.md](STATUS.md) gives the commands and measurements.
-Record what feels wrong and how to reproduce it. The user decides when to move on.
+**Step 4b, 19 December 2026.** The user asked to proceed with Quaternius. Run the
+[trial](STATUS.md#playing-the-trial) with and without `--loss`. Check [the replacement test](audit/step-4b.md).
+The user still judges responsiveness and fun. Record any problems and how to reproduce them.
+Next research is audit 16 on hero games, required before Step 4c. Keep the existing baseline tools available.
 
 ### Step 3 reference for review
 
@@ -122,7 +123,7 @@ In this order. A step is finished when its proof holds, `tools/check.sh` passes 
 | 2 | ~~The client's picture of the world from messages.~~ Merged locally on 19 December 2026. Units, auras, casts, health and cooldowns as the server told them, in `client`, which may not import `platform` | audit 8 §4.4-4.6, audit 14, ARCHITECTURE 3 | A whole fight played through `memoryPair` gives the same picture as the rules, except for what the player may not know |
 | 3 | **The fight on screen, through the server.** Done in `6202780`. Studio draws the fight from step 2. The cast bar starts at the press and is taken back when refused. The client rounds its facing as the message does before it predicts | audit 11, audit 14, audit 8 §4.6 | Two windows on one computer fight each other. With 100 ms delay and 2% loss simulated, the own character does not jerk, and a refused cast leaves no trace |
 | 4 | **Stop: does it feel right?** People play rounds by hand, through the server. Repair what concerns every hero later: response, movement, targeting, sound, readability. **No more of WoW's own abilities**, unless something cannot be judged without one | audit 11 §7 | The user says that it responds as it should. No agent decides this |
-| 4b | **Can WoW be replaced?** Small and plain, to find what is still tied to WoW: (a) one hero of our own, from rows alone; (b) one humanoid with a free licence, with a few motions, through an importer of our own; (c) one simple map that is not WoW's | [DESIGN.md](DESIGN.md), LOOK.md, ARCHITECTURE 3 | A match is played with that hero, body and map, on a computer without WoW's files. Each place where code had to change is written down and repaired or explained |
+| 4b | ~~Can WoW be replaced?~~ [Played on 19 December 2026](audit/step-4b.md). (a) one hero of our own, from rows alone; (b) one humanoid with a free licence, with a few motions, through an importer of our own; (c) one simple map that is not WoW's | [DESIGN.md](DESIGN.md), LOOK.md, ARCHITECTURE 3 | A match is played with that hero, body and map, on a computer without WoW's files. Each place where code had to change is written down and repaired or explained |
 | 4c | **Stop: are two heroes fun?** A second hero, both with 5 to 7 abilities, an ultimate and movement of their own, against each other in plain bodies. **This tests the greatest risk of the whole game** | [DESIGN.md](DESIGN.md); audit 16, which must be written first | The user says so, and the signs of depth in DESIGN.md hold. If not, do not go on |
 | 4d | **Six heroes and one control point:** tank, damage and support, two each; healing, respawn, changing hero at the spawn, 6v6 | [DESIGN.md](DESIGN.md), audit 16, audit 6 §9, GAMEPLAY §6 | A 6v6 is played to its end through the server. The point is rows; a second map or a payload needs no change to it |
 | 5 | **The second half of the interface:** choosing a hero, score and objective, allies' health, mouse on frames, buttons and plates, tooltips, key bindings, settings, text input | audit 10, audit 6 §14-21 | Every key can be changed, and a player needs no manual to find their abilities |

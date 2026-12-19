@@ -1,0 +1,56 @@
+# Trial. All choices and numbers here are ours.
+
+[kiln_aim]
+spell = kiln
+moment = aim
+sound = spell
+
+[kiln_launch]
+spell = kiln
+moment = launch
+sound = swing
+
+[kiln_land]
+spell = kiln
+moment = land
+sound = magic1
+
+[splinter_launch]
+spell = splinter
+moment = launch
+sound = swing
+
+[splinter_land]
+spell = splinter
+moment = land
+sound = magic1
+
+[shell_launch]
+spell = shell
+moment = launch
+sound = swing
+
+[shell_land]
+spell = shell
+moment = land
+sound = magic1
+
+[sever_launch]
+spell = sever
+moment = launch
+sound = swing
+
+[sever_land]
+spell = sever
+moment = land
+sound = magic1
+
+[briar_launch]
+spell = briar
+moment = launch
+sound = swing
+
+[briar_land]
+spell = briar
+moment = land
+sound = magic1

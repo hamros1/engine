@@ -1,0 +1,25 @@
+# Trial. All choices and numbers here are ours.
+
+[maxHealth]
+class = sable
+level = 80
+stat = maxHealth
+value = 3600
+
+[castSpeed]
+class = sable
+level = 80
+stat = castSpeed
+value = 100
+
+[meleeSpeed]
+class = sable
+level = 80
+stat = meleeSpeed
+value = 100
+
+[spellHit]
+class = sable
+level = 80
+stat = spellHit
+value = 4

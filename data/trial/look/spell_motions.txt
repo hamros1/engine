@@ -1,0 +1,24 @@
+# Trial. All choices and numbers here are ours.
+
+[kiln]
+spell = kiln
+launch = launchAtOne
+aim = aimAtOne
+flinch = flinchFighting
+
+[splinter]
+spell = splinter
+launch = launchAtOne
+flinch = flinchFighting
+
+[shell]
+spell = shell
+launch = launchAtOne
+
+[sever]
+spell = sever
+launch = launchAtOne
+
+[briar]
+spell = briar
+launch = launchAtOne

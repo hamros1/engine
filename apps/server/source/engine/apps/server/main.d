@@ -26,21 +26,23 @@ int main(string[] arguments)
 {
     import core.atomic : atomicLoad;
 
+    const trial = arguments.length > 2 && arguments[2] == "--trial";
+    const count = arguments.length - trial;
     ushort port = usualPort;
     try
     {
-        if (arguments.length < 2 || arguments.length > 3 || arguments[1] != "--all")
+        if (count < 2 || count > 3 || arguments[1] != "--all")
             throw new ConvException("");
-        if (arguments.length == 3)
-            port = arguments[2].to!ushort;
+        if (count == 3)
+            port = arguments[$ - 1].to!ushort;
     }
     catch (ConvException)
     {
-        stderr.writeln("From the repository: server --all [PORT]\nIt listens on this machine only. Control and C ends it.");
+        stderr.writeln("From the repository: server --all [--trial] [PORT]\nIt listens on this machine only. Control and C ends it.");
         return 2;
     }
 
-    auto house = new House(".", port, developmentIdentity("local/server"), unpredictableSeed!ulong);
+    auto house = new House(".", port, developmentIdentity("local/server"), unpredictableSeed!ulong, trial);
     signal(SIGINT, &end);
     signal(SIGTERM, &end);
     writefln("listening on 127.0.0.1:%s; the certificate's fingerprint is in local/server/fingerprint.txt", house.port);

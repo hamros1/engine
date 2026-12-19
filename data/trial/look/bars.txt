@@ -1,0 +1,26 @@
+# Trial. All choices and numbers here are ours.
+
+[kiln]
+class = sable
+place = 1
+spell = kiln
+
+[splinter]
+class = sable
+place = 2
+spell = splinter
+
+[shell]
+class = sable
+place = 3
+spell = shell
+
+[sever]
+class = sable
+place = 4
+spell = sever
+
+[briar]
+class = sable
+place = 5
+spell = briar

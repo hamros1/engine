@@ -1,0 +1,17 @@
+# Trial. All choices and numbers here are ours.
+
+[fire]
+school = fire
+sound = interface2
+
+[nature]
+school = nature
+sound = interface2
+
+[arcane]
+school = arcane
+sound = interface2
+
+[frost]
+school = frost
+sound = interface2

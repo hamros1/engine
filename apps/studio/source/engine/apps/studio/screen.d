@@ -1,7 +1,8 @@
-/// The screens over a fight, with fonts and pictures from the developer's own WoW files.
+/// The screens over a fight, with fonts and pictures from its file source.
 module engine.apps.studio.screen;
 
 import engine.apps.studio.tables : LookTables, numbersIn;
+import engine.assets.cooked : readSquare;
 import engine.assets.files : FileSource;
 import engine.assets.texture : PixelFormat, TextureData;
 import engine.client.hud : Hud;
@@ -20,11 +21,11 @@ Looks looksOf(const LookTables tables)
     return Looks(tables.spellLooks, tables.classLooks, tables.powerLooks, tables.failureTexts, tables.outcomeTexts, tables.colours);
 }
 
-Hud hudOf(const LookTables tables, string root)
+Hud hudOf(const LookTables tables, string root, bool trial = false)
 {
     static immutable string[12] keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "="];
-    return new Hud(tables.widgets, tables.textStyles, tables.colours, keys, numbersIn!ColourId(root, "colours"),
-        numbersIn!TextStyleId(root, "text_styles"));
+    return new Hud(tables.widgets, tables.textStyles, tables.colours, keys, numbersIn!ColourId(root, "colours", trial),
+        numbersIn!TextStyleId(root, "text_styles", trial));
 }
 
 /// Gives the renderer every picture that the rows name.
@@ -36,7 +37,10 @@ void loadPictures(Renderer renderer, FileSource files, const LookTables tables)
         if (path == "" || path in done)
             return;
         done[path] = true;
-        renderer.add(AssetId.of(path), readBlp(files.read(path ~ ".blp")), false, false);
+        import std.algorithm : endsWith;
+
+        const picture = path.endsWith(".rgba") ? readSquare(files.read(path)) : readBlp(files.read(path ~ ".blp"));
+        renderer.add(AssetId.of(path), picture, false, false);
     }
     foreach (ref row; tables.widgets)
         add(row.picture);

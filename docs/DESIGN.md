@@ -7,11 +7,7 @@ What this becomes once it stops being WoW. Written on 19 December 2026 from the 
 
 ## When this applies
 
-**Not yet.** Until step 4 of [ROADMAP.md](ROADMAP.md) is finished, WoW 3.3.5a is the answer to every open question, so that a fault can be told from a choice.
-Until then this file only decides what we do *not* build.
-
-**From step 4b on** this file comes first, and WoW, Overwatch and Marvel Rivals are examples of how others solved it. CLAUDE.md and AGENTS.md change in the same commit as
-step 4b begins.
+Step 4b began on 19 December 2026 at the user's request. This design comes first. WoW, Overwatch and Marvel Rivals are examples of how others solved it.
 
 ## Decided
 

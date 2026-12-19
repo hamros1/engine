@@ -1,0 +1,31 @@
+# Trial. All choices and numbers here are ours.
+
+[kiln]
+spell = kiln
+title = Kiln Shot
+picture = fireball.rgba
+border = debuffMagic
+
+[splinter]
+spell = splinter
+title = Splinter
+picture = ice-bolt.rgba
+border = debuffMagic
+
+[shell]
+spell = shell
+title = Shell
+picture = shield-reflect.rgba
+border = debuffMagic
+
+[sever]
+spell = sever
+title = Sever
+picture = sword-clash.rgba
+border = debuffMagic
+
+[briar]
+spell = briar
+title = Briar
+picture = vine-whip.rgba
+border = debuffMagic

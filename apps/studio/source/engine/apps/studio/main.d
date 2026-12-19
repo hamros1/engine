@@ -1,4 +1,4 @@
-/// A window onto a map, straight from the developer's own WoW files, to look at things and to try out a fight.
+/// Inspect maps and models or play a local match.
 module engine.apps.studio.main;
 
 import engine.apps.studio.fight : Fight, Side;
@@ -6,7 +6,8 @@ import engine.apps.studio.online : localServer, Online;
 import engine.apps.studio.png : toPng;
 import engine.apps.studio.screen : FontMaker, hudOf, loadPictures, looksOf;
 import engine.apps.studio.sound : soundsOf, speakerOf, toWav;
-import engine.apps.studio.tables : arenaIn, barOf, LookTables, looksIn, rulesIn, spellNamesIn;
+import engine.apps.studio.tables : arenaIn, barOf, knownClass, LookTables, looksIn, rulesIn, spellNamesIn;
+import engine.apps.studio.trial : court, loadBody, Trial, trialFiles, trialIn;
 import engine.apps.studio.walk : Walk;
 import engine.apps.studio.world : Fighter, loadFighter, loadPlace, Place, showCollision, skyOf;
 import engine.audio.mixer : Mixer;
@@ -34,7 +35,9 @@ import std.conv : to;
 import std.stdio : stderr, writefln, writeln;
 
 private immutable usage = "From the repository:
-studio online NAME/CLASS [PORT] [--loss]     join the local server (default port 7400)
+studio online [--trial] NAME/CLASS [PORT] [--loss]
+                                             join the local server (default port 7400)
+                                             use --trial on both ends for the independent match
                                              --loss adds 100 ms each way and 2% simulated loss
 studio fight MAP X Y Z OUTFIT OTHER          fight against another human
 studio script MAP X Y Z OUTFIT OTHER FILE.png WHAT...
@@ -53,6 +56,9 @@ int main(string[] arguments)
     const command = arguments.length > 1 ? arguments[1] : "";
     const counts = ["fight": 8, "walk": 7, "fly": 6, "picture": 9, "motions": 8, "motion": 9];
     const connected = command == "online";
+    const trial = connected && arguments.length > 2 && arguments[2] == "--trial";
+    if (trial)
+        arguments = arguments[0 .. 2] ~ arguments[3 .. $];
     const loss = connected && arguments[$ - 1] == "--loss";
     const count = arguments.length - loss;
     if (connected ? count < 3 || count > 4 : command == "script" ? arguments.length < 10 : counts.get(command, 0) != arguments.length)
@@ -60,8 +66,13 @@ int main(string[] arguments)
         stderr.writeln(usage);
         return 2;
     }
-    const folder = localSetting(".", "wow");
-    if (folder == "")
+    if (connected && !knownClass(".", trial, arguments[2]))
+    {
+        stderr.writeln("unknown class for this mode, check the ticket and use --trial on both ends for the independent match");
+        return 2;
+    }
+    const folder = trial ? "" : localSetting(".", "wow");
+    if (!trial && folder == "")
     {
         stderr.writeln("write the folder of your 3.3.5a client into local/wow.txt");
         return 1;
@@ -70,27 +81,32 @@ int main(string[] arguments)
     const live = connected || command == "fight" || command == "walk" || command == "fly";
 
     const clock = Clock.started;
-    auto files = clientFiles(name => &new OpenFile(folder ~ "/" ~ name).readAt);
+    auto files = trial ? trialFiles(".") : clientFiles(name => &new OpenFile(folder ~ "/" ~ name).readAt);
     auto window = new Window("studio: " ~ arguments[2], 1600, 900, live ? Window.Shown.yes : Window.Shown.no);
     scope (exit)
         window.close();
     auto gpu = new Gpu(&window.findFunction);
     auto renderer = new Renderer(gpu, 4);
-    const looks = looksIn(".");
-    const place = connected ? showCollision(renderer, buildCollision(arenaIn("."))) : loadPlace(renderer, files, arguments[2]);
+    const looks = looksIn(".", trial);
+    const scene = trial ? trialIn(".") : Trial.init;
+    auto collision = connected ? buildCollision(arenaIn(".", trial)) : null;
+    const place = trial ? court(renderer, files, collision, scene.scenery) :
+        connected ? showCollision(renderer, collision) : loadPlace(renderer, files, arguments[2]);
     const fighter = connected ? Fighter.init :
         loadFighter(renderer, files, looks.motions, looks.outfits, command == "fly" || command == "picture" ? "" : arguments[6]);
-    Frame frame = {camera: Camera(start), sky: skyOf(files), instances: place.instances};
+    Frame frame = {camera: Camera(start), sky: trial ? scene.daylight[0].sky : skyOf(files), instances: place.instances};
 
     if (connected || command == "fight" || command == "script")
     {
-        const rules = new Rules(rulesIn("."));
+        const rules = new Rules(rulesIn(".", trial));
         Side[] sides;
         if (connected)
         {
             // Load before logging in. A spawn or a return from stealth must not block a frame on file reads.
             import std.algorithm : any;
 
+            foreach (ref row; scene.bodies)
+                sides ~= Side(loadBody(renderer, files, looks.motions, row), row.class_, barOf(looks, row.class_));
             foreach (ref row; looks.outfits)
             {
                 if (sides.any!(side => side.class_ == row.class_))
@@ -108,7 +124,7 @@ int main(string[] arguments)
             sides = [Side(&fighter, class_, barOf(looks, class_)), Side(opponent, classOf(looks, arguments[7]))];
         }
         loadPictures(renderer, files, looks);
-        auto hud = hudOf(looks, ".");
+        auto hud = hudOf(looks, ".", trial);
         auto fonts = FontMaker(renderer, files, looks.textStyles);
         fonts.fit(hud, window.width, window.height, connected);
         auto mixer = new Mixer;
@@ -129,7 +145,7 @@ int main(string[] arguments)
         scope (exit)
             if (online)
                 online.close();
-        auto fight = new Fight(&place, rules, sides, spellNamesIn("."), start,
+        auto fight = new Fight(&place, rules, sides, spellNamesIn(".", trial), start,
             () => new Stage(looks.weaponMotions, looks.spellMotions), looksOf(looks), hud, looks.marks[0].picture,
             soundsOf(looks), speaker, online);
         fight.tell = (line) => writeln(line);

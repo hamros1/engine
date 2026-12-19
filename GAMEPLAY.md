@@ -300,3 +300,9 @@ art until that fight is worth playing.
 | C10 | Using faction as a match side | The side the match assigned |
 | C11 | A second copy of a rule in the client: costs, hostility, tooltips, quest experience | The same function in `game` |
 | C12 | Numbered parameters whose meaning depends on a type, in rules, objects, conditions or objectives | A union of structs with named fields |
+
+### Step 4b trial
+
+The development server and Studio can select a separate set of rows in `data/trial`. Its hero has fixed stats,
+no equipment and its own spells. Movement, combat constants and match rules still use the baseline.
+This is the replacement test in the roadmap. The first six heroes and their balance are still open.

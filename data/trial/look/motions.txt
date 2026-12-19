@@ -1,0 +1,202 @@
+# Trial. All choices and numbers here are ours.
+
+# Clip ids in ../import.json. Speeds measured at toe contact in yards/s.
+[idle]
+id = 1
+motion = idle
+clip = 1
+loops = true
+
+[walk]
+id = 2
+motion = walk
+clip = 2
+loops = true
+groundSpeed = 1.07
+
+[run]
+id = 3
+motion = run
+clip = 3
+loops = true
+groundSpeed = 6.45
+
+[back]
+id = 4
+motion = back
+clip = 4
+loops = true
+groundSpeed = 1.07
+
+[runFast]
+id = 5
+motion = runFast
+clip = 5
+loops = true
+groundSpeed = 9.74
+
+[turnLeft]
+id = 6
+motion = turnLeft
+clip = 1
+loops = true
+
+[turnRight]
+id = 7
+motion = turnRight
+clip = 1
+loops = true
+
+[jumpUp]
+id = 8
+motion = jumpUp
+clip = 6
+
+[jumpOn]
+id = 9
+motion = jumpOn
+clip = 7
+loops = true
+
+[fall]
+id = 10
+motion = fall
+clip = 7
+loops = true
+
+[landStanding]
+id = 11
+motion = landStanding
+clip = 8
+
+[landRunning]
+id = 12
+motion = landRunning
+clip = 8
+
+[stunned]
+id = 13
+motion = stunned
+clip = 11
+
+[dead]
+id = 14
+motion = dead
+clip = 13
+
+[readyEmpty]
+id = 15
+motion = readyEmpty
+clip = 1
+loops = true
+
+[readyOneHand]
+id = 16
+motion = readyOneHand
+clip = 1
+loops = true
+
+[strikeEmpty]
+id = 17
+motion = strikeEmpty
+clip = 14
+
+[strikeOneHand]
+id = 18
+motion = strikeOneHand
+clip = 15
+
+[strikeDagger]
+id = 19
+motion = strikeDagger
+clip = 14
+
+[strikeOffHand]
+id = 20
+motion = strikeOffHand
+clip = 15
+
+[strikeOffHandDagger]
+id = 21
+motion = strikeOffHandDagger
+clip = 14
+
+[finisher]
+id = 22
+motion = finisher
+clip = 15
+
+[strikeFoot]
+id = 23
+motion = strikeFoot
+clip = 15
+
+[aimAtOne]
+id = 24
+motion = aimAtOne
+clip = 9
+loops = true
+
+[aimAround]
+id = 25
+motion = aimAround
+clip = 9
+loops = true
+
+[launchAtOne]
+id = 26
+motion = launchAtOne
+clip = 10
+
+[launchAround]
+id = 27
+motion = launchAround
+clip = 10
+
+[channelAtOne]
+id = 28
+motion = channelAtOne
+clip = 9
+loops = true
+
+[channelAround]
+id = 29
+motion = channelAround
+clip = 9
+loops = true
+
+[grip]
+id = 30
+motion = grip
+clip = 1
+loops = true
+
+[parryEmpty]
+id = 31
+motion = parryEmpty
+clip = 11
+
+[parryOneHand]
+id = 32
+motion = parryOneHand
+clip = 11
+
+[dodge]
+id = 33
+motion = dodge
+clip = 11
+
+[flinch]
+id = 34
+motion = flinch
+clip = 11
+
+[flinchFighting]
+id = 35
+motion = flinchFighting
+clip = 11
+
+[flinchCritical]
+id = 36
+motion = flinchCritical
+clip = 12

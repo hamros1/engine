@@ -1,0 +1,128 @@
+/// The little-endian output of apps/cook/import_scene.py. One matte surface and optional rigid joints.
+module engine.assets.cooked;
+
+import engine.assets.animation : Bone, BoneRole, Clip, Marker, Track;
+import engine.assets.model : Model, Part, TextureSlot, TextureUse;
+import engine.assets.texture : PixelFormat, TextureData;
+import engine.core.bytes : ByteReader, WireException;
+import engine.core.math : Quat, Vec3;
+import std.math : isFinite;
+
+struct Mesh
+{
+    Model model;
+    Bone[] bones;
+    Clip[] clips;
+}
+
+private void check(bool valid) @safe
+{
+    if (!valid)
+        throw new WireException("invalid cooked asset");
+}
+
+private float scalar(ref ByteReader input) @safe
+{
+    const value = input.get!float;
+    check(value.isFinite);
+    return value;
+}
+
+private Vec3 vector(ref ByteReader input) @safe
+{
+    return Vec3(scalar(input), scalar(input), scalar(input));
+}
+
+Mesh readMesh(const(ubyte)[] bytes) @safe
+{
+    auto input = ByteReader(bytes);
+    check(input.take(4) == cast(const(ubyte)[]) "MSH1");
+    const vertices = input.get!uint, indices = input.get!uint;
+    const joints = input.get!ushort, actions = input.get!ushort;
+    check(vertices > 0 && vertices <= 1_000_000 && indices > 0 && indices <= 3_000_000 && indices % 3 == 0);
+    check(joints <= 256 && actions <= 256 && (joints != 0 || actions == 0));
+    check(vertices * 32 + indices * 4 <= input.remaining);
+    Mesh mesh;
+    mesh.model.vertices.length = vertices;
+    foreach (ref v; mesh.model.vertices)
+    {
+        v.position = vector(input);
+        v.normal = vector(input);
+        v.bones[] = input.take(4);
+        v.weights[] = input.take(4);
+        uint sum;
+        foreach (i, bone; v.bones)
+        {
+            check(joints ? bone < joints : bone == 0);
+            sum += v.weights[i];
+        }
+        check(sum == (joints ? 255 : 0));
+    }
+    mesh.model.indices.length = indices;
+    foreach (ref index; mesh.model.indices)
+    {
+        index = input.get!uint;
+        check(index < vertices);
+    }
+    Part part = {indexCount: indices};
+    mesh.model.parts = [part];
+    mesh.model.textures = [TextureUse(TextureSlot.other)];
+    mesh.bones.length = joints;
+    foreach (i, ref bone; mesh.bones)
+    {
+        bone.parent = input.get!short;
+        check(bone.parent >= -1 && bone.parent < cast(int) i);
+        bone.pivot = vector(input);
+        bone.role = input.get!BoneRole;
+    }
+    mesh.clips.length = actions;
+    foreach (ref clip; mesh.clips)
+    {
+        clip.number = input.get!ushort;
+        clip.blend = input.get!ushort;
+        clip.weight = 1;
+        const frames = input.get!ushort, steps = input.get!ushort;
+        check(frames >= 2 && steps <= frames && frames * (4 + 28 * joints) + 4 * steps <= input.remaining);
+        uint previous;
+        foreach (_; 0 .. steps)
+        {
+            const at = input.get!uint;
+            check(at >= previous);
+            clip.markers ~= Marker("step", at);
+            previous = at;
+        }
+        auto times = new uint[frames];
+        auto moves = new Vec3[][](joints, frames);
+        auto turns = new Quat[][](joints, frames);
+        foreach (i, ref time; times)
+        {
+            time = input.get!uint;
+            check(i ? time > times[i - 1] : time == 0);
+            foreach (j; 0 .. joints)
+            {
+                moves[j][i] = vector(input);
+                const q = vector(input);
+                turns[j][i] = Quat(q.x, q.y, q.z, scalar(input));
+            }
+        }
+        clip.length = times[$ - 1];
+        check(previous <= clip.length);
+        clip.bones.length = joints;
+        foreach (j, ref track; clip.bones)
+        {
+            track.move = Track!Vec3(times, moves[j]);
+            track.turn = Track!Quat(times, turns[j]);
+        }
+    }
+    check(input.empty);
+    return mesh;
+}
+
+/// A single square RGBA8 level, tightly packed top to bottom.
+TextureData readSquare(const(ubyte)[] bytes) @safe
+{
+    for (uint side = 1; side <= 4096; side *= 2)
+        if (bytes.length == 4 * side * side)
+            return TextureData(PixelFormat.rgba8, side, side, [bytes]);
+    throw new WireException("invalid RGBA picture size");
+}

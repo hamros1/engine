@@ -1,0 +1,73 @@
+# Trial. All choices and numbers here are ours.
+
+[unknownSpell]
+reason = unknownSpell
+text = Unknown ability
+
+[dead]
+reason = dead
+text = Defeated
+
+[stunned]
+reason = stunned
+text = Stunned
+
+[casting]
+reason = casting
+text = Finish the current cast
+
+[globalCooldown]
+reason = globalCooldown
+text = Recovering
+
+[cooldown]
+reason = cooldown
+text = Ability cooling down
+
+[lockedOut]
+reason = lockedOut
+text = School locked
+
+[inCombat]
+reason = inCombat
+text = Already fighting
+
+[needsStealth]
+reason = needsStealth
+text = Requires stealth
+
+[noTarget]
+reason = noTarget
+text = Choose a target
+
+[badTarget]
+reason = badTarget
+text = Choose another target
+
+[targetDead]
+reason = targetDead
+text = Target defeated
+
+[cannotSee]
+reason = cannotSee
+text = Target hidden
+
+[outOfRange]
+reason = outOfRange
+text = Move closer
+
+[notFacing]
+reason = notFacing
+text = Face your target
+
+[notInSight]
+reason = notInSight
+text = Sight blocked
+
+[moving]
+reason = moving
+text = Stand still to cast
+
+[needsComboPoints]
+reason = needsComboPoints
+text = Build combo points

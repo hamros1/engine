@@ -1,7 +1,7 @@
 # Step 4b · Free assets for the first match without WoW
 
 Research on 19 December 2026 against `1a7cf2f`. This is a shortlist for [Step 4b](../ROADMAP.md#4-the-steps).
-[Step 4](../ROADMAP.md#continue-here) still comes first. No art has been adopted, imported into Studio or added to the repository.
+This records the original shortlist. See the [subsequent implementation](step-4b.md) and [files adopted](../../assets/CREDITS.md).
 
 ## The smallest useful set
 
@@ -68,7 +68,7 @@ Library 1 alone is sufficient to test a caster.
 | [Kenney Nature Kit 2.1](https://kenney.nl/assets/nature-kit) | CC0 in the archive. Optional outdoor cover such as `Models/GLTF format/rock_largeA.glb`. Check silhouettes in grey. |
 | [Game-icons.net](https://game-icons.net/about.html) | For distinct ability buttons, Lorc's [Fireball](https://game-icons.net/1x1/lorc/fireball.html), [Ice bolt](https://game-icons.net/1x1/lorc/ice-bolt.html) and [Sword clash](https://game-icons.net/1x1/lorc/sword-clash.html) are [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Keep titles, author, source links, licence, notices and changes in distributed credits. Use text labels initially if avoiding attribution work. |
 
-## What remains in Studio
+## Gaps found before implementation
 
 1. [Studio startup](../../apps/studio/source/engine/apps/studio/main.d#L63) still requires `local/wow.txt`. Even online,
    [skyOf](../../apps/studio/source/engine/apps/studio/world.d#L125) reads light tables. Supply sky, fog and light as our own data.
@@ -106,7 +106,7 @@ If the hash differs, inspect that version again. Keep required notices in the sh
 The Quaternius and Nature ZIPs came from the [Atelier mirror](https://github.com/WaviestSun/atelier-packs).
 The UI ZIP came from the [Kenney 2D mirror](https://github.com/bill2432/kenney-2d-mirror). All five SHA-256 values matched
 their mirror manifests. This checks which files were tested, independently of the creator pages used for permission.
-The Blender and artisticdude archives came directly from their listed sources. No asset files were committed.
+The Blender and artisticdude archives came directly from their listed sources. The shortlist itself contained no media.
 
 | Archive as inspected | SHA-256 |
 |---|---|

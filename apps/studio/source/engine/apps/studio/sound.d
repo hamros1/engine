@@ -1,4 +1,4 @@
-/// The sounds of a fight, from the developer's own WoW files.
+/// The samples for a fight, loaded before it begins.
 module engine.apps.studio.sound;
 
 import engine.apps.studio.tables : LookTables;
