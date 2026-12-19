@@ -473,9 +473,15 @@ unittest // Whole fights through the gate. Every tick is checked once, after its
         const old = MoveInput(one.client.world.own.state.lastInput, one.client.world.lastSnapshot, [Input.init]);
         foreach (_; 0 .. 11 * ticksPerSecond)
         {
-            if (one.client.world.area.matchId == previous)
+            const waiting = one.client.world.area.matchId == previous;
+            if (waiting)
                 one.send(old);
             fight.run();
+            const time = one.client.world.clock.tick(fight.step);
+            two.client.world.clock.tick(fight.step);
+            // EnterArea starts tick zero. Even a batch of later poses can advance the clock only a fraction of a tick.
+            if (waiting && one.client.world.area.matchId != previous)
+                assert(time >= 0 && time < 1);
         }
         const view = &one.client.world;
         assert(one.client.welcome.session == session && view.area.matchId != previous);
@@ -491,6 +497,13 @@ unittest // Whole fights through the gate. Every tick is checked once, after its
             one.send(one.client.move(i < 60 ? Flags!Button(Button.forward) : Flags!Button.init, 0));
             fight.run();
             assert(view.reported.lastInput <= view.own.state.lastInput);
+            const time = two.client.world.clock.tick(fight.step);
+            if (!delayed && i == 59)
+            {
+                // After one second the other player sees 54 steps of running. 7 * 54/60 = 6.3 yards.
+                const shown = two.client.world.units[view.area.you].track.shown(time);
+                assert(abs(shown.position.x - start.x - 6.3) <= 1.0 / 64 + 0.0001);
+            }
         }
         // One second's run followed by half a second at rest, allowing a retry across the transition.
         assert(view.reported.lastInput >= 60 && view.own.state.lastInput == 90);

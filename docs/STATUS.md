@@ -46,6 +46,8 @@ Each movement button is also checked separately in the replay history and the ou
 on the ordered stream (audit 8 §4.5). Both ends need rebuilding because the protocol hash changed. Casts surviving a disconnect now lose their request numbers
 and a snapshot at the tick of a spawn updates the pose used for interpolation. Rehearsal tests exercise running after a delayed rematch, reusing a request
 while a previous cast finishes, jumping out of stealth, replay after a root and bar timing after confirmation.
+The rematch test checks the interpolation clock on entry. With no network delay, the observer sees 6.3 yards of a
+seven-yard run after one second because motion is shown 100 ms behind. Retaining the old clock fails the test.
 
 **Movement after a pause.** The server can guess up to six inputs while a client is paused (audit 14). Prediction now accepts
 a newer snapshot even if it acknowledges more inputs than the client sent. The next press follows the last guess. A rehearsal checks
