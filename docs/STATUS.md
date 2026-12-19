@@ -38,6 +38,8 @@ Rehearsals check names even when logins arrive in reverse order. Each hit, cast 
 to the client's list for that step. The lists must be empty at the start of the next step.
 Three deliberate faults each failed a test. They used unrounded facing, kept a removed unit, or answered the newest press regardless of request number.
 The last fault needed two presses of the same spell a tick apart to expose it.
+A backward jump checks the buttons sent, the local rise of 0.129912 yards before any reply, and replay after only the first
+backward step was acknowledged. Dropping the jump from prediction or the backward button from the packet each fails this test.
 
 **Step 2 review.** A delayed input could start the next match's queue at the previous match's number. The new `AreaReady` reply separates commands
 on the ordered stream (audit 8 §4.5). Both ends need rebuilding because the protocol hash changed. Casts surviving a disconnect now lose their request numbers

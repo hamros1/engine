@@ -1222,3 +1222,31 @@ unittest // A ping reply can bring a newer area tick while the next snapshot is 
     const press = p.client.press(fireball, fight.players[1].you, spell.castMs, spell.globalCooldownMs);
     assert(view.latest == Tick(61) && press.tick == 61);
 }
+
+unittest // Two inputs arrive together. The snapshot acknowledges the backstep but not the jump.
+{
+    auto fight = new Fight;
+    fight.run(2);
+    auto p = fight.players[0];
+    auto view = &p.client.world;
+    const start = view.own.state.body_.position;
+    const back = p.client.move(Flags!Button(Button.back), 0);
+    assert(back.newest == 1 && back.inputs[0].flags == Flags!MoveButton(MoveButton.back));
+    p.send(back);
+    const jump = p.client.move(Flags!Button(Button.back, Button.jump), 0);
+    assert(jump.newest == 2 && jump.inputs[0].flags == Flags!MoveButton(MoveButton.back, MoveButton.jump));
+    p.send(jump);
+
+    // movement.txt gives 4.5 / 60 yards per step and 7.9555 / 60 - 19.2911 / (2 * 60²) yards up.
+    const predicted = view.own.state.body_;
+    assert(predicted.medium == Medium.air && predicted.velocity.x == -4.5f);
+    assert(abs(predicted.position.x - start.x + 0.15) < 0.00001);
+    assert(abs(predicted.position.z - start.z - 0.129912) < 0.00001);
+    fight.run();
+    assert(view.reported.lastInput == 1 && view.reported.body_.medium == Medium.ground);
+    assert(abs(view.reported.body_.position.x - start.x + 0.075) < 0.00001);
+    assert(view.own.state.at == Tick(3) && view.own.state.lastInput == 2);
+    assert(view.own.state.body_ == predicted && view.own.shown == predicted.position);
+    fight.run();
+    assert(fight.matches.stateOf(p.session).units[0].body_ == predicted);
+}
