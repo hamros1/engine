@@ -19,7 +19,7 @@ import engine.client.view.stage : showingOf, Stage;
 import engine.core.input : InputEvent, Key, MouseButton;
 import engine.core.math : length, lerp, Mat4, Vec3;
 import engine.core.time : ticksPerSecond;
-import engine.game.cast_ : mayQueue, timesOf, whyNot;
+import engine.client.predict.feedback : Feedback;
 import wire = engine.protocol.messages;
 import engine.game.auras : hasAura;
 import engine.game.control : moveOf, MoveInput, OwnState, predict;
@@ -43,9 +43,7 @@ final class Fight
     private Online online;
     private Side[ClassId] outfits;
     private ulong localStep;
-    private SpellId aiming;
-    private bool[uint] instant;
-    private uint[uint] launched;            /// accepted instant motions awaiting CastEnded, by spell
+    private Feedback feedback;
     private bool finished;
     private ubyte points;
 
@@ -268,29 +266,19 @@ final class Fight
             give(UseSpell(spell, targeting.target));
             return;
         }
-        const caster = world.unit(own);
-        const reason = whyNot(world, caster, spell, targeting.target, false);
-        // The target of combo points is not on the wire. Let the server check it.
-        const unknownTarget = reason == CastFailure.needsComboPoints && caster.comboPoints;
-        const queued = mayQueue(world, caster, spell, reason);
-        if (reason && !unknownTarget && !queued)
+        wire.CastSpell message;
+        const reason = feedback.press(online.client, world, own, spell, targeting.target, online.view.number(targeting.target), message);
+        if (reason)
         {
             const failed = GameEvent(CastFailed(own, spell, reason));
             sounds.heard([failed]);
             describe(failed);
             return;
         }
-        const times = timesOf(world, caster, rules.spell(spell));
-        // The first bar can already be running while the server's reply is in flight.
-        const waitForStart = queued || online.client.world.casts.shown.spell;
-        const message = online.client.press(spell, online.view.number(targeting.target), times.castMs, times.globalMs, waitForStart);
         online.send(message);
         sounds.press(own, spell);
-        if (!times.castMs && !waitForStart)
-        {
-            instant[message.request] = true;
+        if (feedback.predictInstant(message.request))
             stage.predictInstant(own, spell, message.request);
-        }
         followCast();
         say(text("press ", message.request, " ", names[spell]));
     }
@@ -372,8 +360,7 @@ final class Fight
                 online.entered = false;
                 actions.controls = Controls.init;
                 actions.controls.facing = picture.own.state.body_.facing;
-                instant = null;
-                launched = null;
+                feedback = Feedback.init;
                 finished = false;
                 points = 0;
                 say(text("match ", picture.area.matchId, ", unit ", picture.area.you));
@@ -413,33 +400,12 @@ final class Fight
         foreach (ref answer; online.client.world.answers)
         {
             say(text("answer ", answer.request, " ", names[SpellId(answer.spell)], " ", answer.result));
-            if (instant.remove(answer.request))
-            {
-                if (answer.result == wire.CastResult.done)
-                    ++launched[answer.spell];
-                else
-                    stage.refused(own, answer.request);
-            }
+            if (feedback.refused(answer))
+                stage.refused(own, answer.request);
         }
         foreach (ref event; world.events)
         {
-            bool predicted;
-            event.match!(
-                (const CastLaunched done) {
-                    if (done.caster == own)
-                    {
-                        aiming = SpellId.init;
-                        if (launched.get(done.spell.value, 0))
-                        {
-                            --launched[done.spell.value];
-                            predicted = true;
-                        }
-                    }
-                },
-                (const CastStopped stop) { if (stop.caster == own) aiming = SpellId.init; },
-                (const _) {},
-            );
-            if (!predicted)
+            if (!feedback.predicted(own, event))
                 stage.heard([event]);
             sounds.heard([event], true);
             describe(event);
@@ -483,7 +449,6 @@ final class Fight
                 stage.add(sides[i].fighter.look, unit.body_.facing);
             models = new Models(looks, hud.colourNames);
             sounds = new Sounds(rules, soundTables, bodies, own);
-            aiming = SpellId.init;
             actions.controls.camera = FollowCamera(sides[own.value - 1].fighter.eyes, rules.movement.bodyHeight);
             bar = sides[own.value - 1].bar;
         }
@@ -493,17 +458,17 @@ final class Fight
     private void followCast()
     {
         const spell = online.client.world.casts.shown.spell;
-        if (aiming == spell)
+        SpellId stopped;
+        if (!feedback.followCast(spell, stopped))
             return;
-        if (aiming)
+        if (stopped)
         {
-            stage.heard([GameEvent(CastStopped(own, aiming))]);
+            stage.heard([GameEvent(CastStopped(own, stopped))]);
             sounds.ended(own);
         }
-        aiming = spell;
-        if (aiming)
+        if (spell)
         {
-            const start = GameEvent(CastStarted(own, aiming));
+            const start = GameEvent(CastStarted(own, spell));
             stage.heard([start]);
             sounds.heard([start], true);
         }
