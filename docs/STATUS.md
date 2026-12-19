@@ -37,7 +37,8 @@ an existing connection. The gate accepts development tickets on 127.0.0.1 only. 
 `local/server/fingerprint.txt`. The match starts with the second arrival. Strafe past the pillar and close the distance before using Tab.
 P and R apply only offline. The server puts both players back in the queue ten seconds after the result.
 
-**Step 3, for review.** Online Studio sends the reply returned by `ClientState.read` on each area entry. It waits for the owner's
+**Step 3, `6202780`.** The user approved merging with the existing checks. No independent review was run.
+Online Studio sends the reply returned by `ClientState.read` on each area entry. It waits for the owner's
 movement state before accepting input. It counts elapsed steps through pauses and uses `ClientState.move` for the facing on the wire and in prediction.
 `client/source/engine/client/view/matchview.d` gives the existing controls and displays a dense list of the units still in sight. The online world is never stepped.
 The player's cast bar, pose, sound and global cooldown follow the prediction. A press before the first answer or inside the
@@ -183,7 +184,7 @@ issue found during review predates the client work. A unit disconnected while ru
 
 ## Next
 
-**[ROADMAP.md](ROADMAP.md), "Continue here".** It holds the next task in full, the steps after it, and how work is handed over and reviewed.
+**[Step 4](ROADMAP.md#continue-here).** Play rounds by hand and assess how the fight feels. The commands for both connections are above.
 
 **The bot fights say nothing about balance.** With season 8 gear, poisons and talents the mage wins 17 of 800 against the rogue; before, it won about 95%. The
 mage's bot stands still: it never kites, has no Blink, Deep Freeze or Water Elemental, and nobody has the PvP trinket. Judge balance with people.

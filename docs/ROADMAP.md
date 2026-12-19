@@ -5,11 +5,11 @@ when a step is finished, and what must not happen on the way. It does not repeat
 
 ## Continue here
 
-**Where we are, 19 December 2026.** Step 2 was reviewed and merged locally into `main` at `a31ed1b`.
-Step 3 is on `codex/studio-server` for review. [STATUS.md](STATUS.md) gives the commands, measurements and limits.
-Read section 8 before reviewing. After review and the user's agreement, stop for people to play (step 4).
+**Step 4, 19 December 2026.** Play rounds by hand through the server. Try the direct connection and `--loss`.
+Check movement, targeting, repeated casts, sound and readability. [STATUS.md](STATUS.md) gives the commands and measurements.
+Record what feels wrong and how to reproduce it. The user decides when to move on.
 
-### Step 3 review
+### Step 3 reference for review
 
 Read audits 11 §§4–5, 14 and 8 §§4.5–4.7, ARCHITECTURE §§2–3, GAMEPLAY §4 and LOOK.
 Follow the window loop in Studio's `main.d`, the connection in `online.d`, the controls and presentation in `fight.d`,
@@ -119,7 +119,7 @@ In this order. A step is finished when its proof holds, `tools/check.sh` passes 
 |---|---|---|---|
 | 1 | ~~Finish `net`~~ Done on 19 December 2026: the last message before a close arrives over TLS, 1000 small messages in 100 steps take 186 segments with acknowledgements, and `flush` sends without reading | | |
 | 2 | ~~The client's picture of the world from messages.~~ Merged locally on 19 December 2026. Units, auras, casts, health and cooldowns as the server told them, in `client`, which may not import `platform` | audit 8 §4.4-4.6, audit 14, ARCHITECTURE 3 | A whole fight played through `memoryPair` gives the same picture as the rules, except for what the player may not know |
-| **3, for review** | **The fight on screen, through the server.** Built on `codex/studio-server`. Draw the studio's fight from step 2. The cast bar starts at the press and is taken back when refused. The client rounds its facing as the message does before it predicts | audit 11, audit 14, audit 8 §4.6 | Two windows on one computer fight each other. With 100 ms delay and 2% loss simulated, the own character does not jerk, and a refused cast leaves no trace |
+| 3 | **The fight on screen, through the server.** Done in `6202780`. Studio draws the fight from step 2. The cast bar starts at the press and is taken back when refused. The client rounds its facing as the message does before it predicts | audit 11, audit 14, audit 8 §4.6 | Two windows on one computer fight each other. With 100 ms delay and 2% loss simulated, the own character does not jerk, and a refused cast leaves no trace |
 | 4 | **Stop: is it fun?** People play rounds by hand. Repair what they complain about: feel, sound, readability, missing abilities (Blink, trinket, Water Elemental) | audit 11 §7, the end of LOOK.md | The user says so. No agent decides this |
 | 5 | **The second half of the interface:** mouse on frames, buttons and plates, tooltips, key bindings, settings, text input | audit 10, audit 6 §14-21 | Every key can be changed, and a player needs no manual to find their abilities |
 | 6 | **Storage.** Research first (schema, migrations, pooling, backups) into `docs/audit/audit-15-storage.md`, then `store` and `characters` | SERVER.md §2, §4, §5 | The process is killed in the middle of a save, and nothing is doubled or lost |
