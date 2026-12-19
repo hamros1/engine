@@ -206,6 +206,8 @@ about 3% slower, which nobody sees, and the bar still never waits when full. Wit
 **A press on the first ready tick (ours).** The server handles new commands before it tries the queue (`game.step`). If a newer request starts
 a cast first, show that confirmed bar and global timer ahead of the older queued prediction. Keep the older request until its own answer arrives.
 Pause its bar at the progress shown when the newer key was pressed. Otherwise a longer intervening cast could leave the queued bar full at the start.
+An instant that starts a global cooldown can also keep the older request waiting. Pause the prediction once, even across several such instants.
+An instant outside the global cooldown leaves it alone.
 
 **Several ticks at once (ours).** After a retransmission the same read can bring the start and several later server ticks. Shorten the confirmed bar and global cooldown
 to at most the time left at the newest tick. Keep the filled part. A repeated deadline cannot extend either timer. Leave unanswered presses alone.

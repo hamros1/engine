@@ -102,9 +102,9 @@ struct CastPrediction
                 if (accepted)
                 {
                     confirmed = bar;
-                    // A cast can start before the server tries an older queued press.
+                    // A cast or global cooldown can start before the server tries an older queued press.
                     // Keep the progress that was visible when this key took over.
-                    if (bar.spell)
+                    if (bar.spell || bar.globalEnds > bar.globalFrom)
                         foreach (ref older; waiting[0 .. i])
                         {
                             older.filledFrom = older.filled(bar.from);

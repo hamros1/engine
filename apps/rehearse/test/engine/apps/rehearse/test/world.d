@@ -1469,3 +1469,33 @@ unittest // Time spent casting another spell must not fill a hidden queued bar b
     // After 928 ms the resumed cast should have filled half the remaining part.
     assert(abs(view.casts.shown.filled(p.client.nowMs + 928) - (11.0 / 180 + 169.0 / 360)) < 1e-9);
 }
+
+unittest // A queued cast can wait through several instants on successive global cooldowns.
+{
+    auto fight = new Fight(1, [mage, mage]);
+    fight.run();
+    auto p = fight.players[0];
+    auto view = &p.client.world;
+    p.castSpell(lance, 2);
+    fight.run(68);
+    p.castSpell(bolt, 2);                         // request 2, pressed at 69 and queued at 70
+    fight.run(2);
+    p.castSpell(SpellId(6), 2);                   // Counterspell, outside the global cooldown
+    fight.run(3);
+    assert(p.answers == 2 && view.casts.shown.spell == bolt);
+    foreach (tick; [75, 148, 221])
+    {
+        p.castSpell(lance, 2);
+        fight.run();
+        assert(view.answers.length == 1 && view.answers[0].tick == tick && view.answers[0].result == CastResult.done);
+        assert(abs(view.casts.shown.globalLeft(p.client.nowMs) - 1216) < 1e-9);
+        assert(!view.casts.shown.spell && !view.units[1].casting.spell);
+        fight.run(72);
+    }
+    fight.run();
+    assert(view.answers.length == 1 && view.answers[0].tick == 294 && view.answers[0].request == 2);
+    // Only the five steps before the press at 74 counted towards the predicted three seconds.
+    const bar = view.casts.shown;
+    assert(bar.spell == bolt && abs(bar.filled(p.client.nowMs) - 5.0 / 180) < 1e-9);
+    assert(abs(bar.filled(p.client.nowMs + 928) - (5.0 / 180 + 175.0 / 360)) < 1e-9);
+}
