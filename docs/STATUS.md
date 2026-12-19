@@ -33,6 +33,7 @@ target, then ends. `studio script` plays the same from a list of keys and saves 
 They compare both views against the rules at each server tick once its last packet arrives, including on a seeded line with 100 ms delay each way and 2% loss.
 They also cover stealth and return, replacement login during a cast, and the next match on the same connections.
 A match with 92 players checks that each client receives all 91 other poses when the server splits a snapshot across two packets.
+A gate test checks the welcome rates, two ping replies with the current area tick and removal of both clients' views on server shutdown.
 Three deliberate faults each failed a test. They used unrounded facing, kept a removed unit, or answered the newest press regardless of request number.
 The last fault needed two presses of the same spell a tick apart to expose it.
 
@@ -107,7 +108,7 @@ finish. *No*: at most mentioned. **A subject that is not *yes* gets researched b
 | Camera and mouse | Yes | audit 6 §15, read again in the client and built | Client slice |
 | Sound, spell visuals, what happens at the key press | Yes | audit 11. Sound is built; visuals are not | `audio`, client slice |
 | Prediction and other players' motion | Yes | audit 14, with measurements. Sources mostly as search summaries; no real network tried | done |
-| Opcodes and messages | Yes | audit 8: 23 messages for the slice, 46 for a first public arena. Rates are estimates | `protocol` |
+| Opcodes and messages | Yes | audit 8 §4.5 lists the 26 current messages. The original estimates in §§4.2–4.3 were 23 for the slice and 46 for a first public arena | `protocol` |
 | Authentication | Yes | audit 8. The emulators' login servers were not available to read | `server` |
 | Encryption | Yes | audit 8: TLS 1.3 over TCP with OpenSSL. QUIC was dropped from the plan | `net` |
 | Server structure, services, failures | Yes | SERVER.md | `server` |

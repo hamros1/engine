@@ -590,6 +590,30 @@ private void deliver(T)(ref ClientState client, const T message)
     client.read(messageInfoFor!T.op, writer.bytes);
 }
 
+unittest // The gate answers a ping before advancing the match, then closes both views on shutdown.
+{
+    auto fight = new Fight;
+    foreach (uint second; 1 .. 3)
+    {
+        fight.run(60);
+        foreach (p; fight.players)
+        {
+            assert(p.client.welcome == Welcome(p.session, 0, 60, 20));
+            // At 1000 and 2000 ms the clients send sequences 60 and 120. The gate sees ticks 59 and 119.
+            assert(p.client.pong == Pong(60 * second, 1000 * second, 60 * second - 1));
+            assert(p.client.world.lastSnapshot == 60 * second);
+        }
+    }
+    fight.gate.close();
+    fight.gate.flush();
+    foreach (p; fight.players)
+    {
+        p.collect();
+        assert(p.client.closed && p.client.goodbye.reason == GoodbyeReason.closing);
+        assert(!p.client.world.own && !p.client.world.units.length);
+    }
+}
+
 unittest // The dispatcher enforces session state. A refusal closes the connection.
 {
     import std.exception : assertThrown;
