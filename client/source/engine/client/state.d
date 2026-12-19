@@ -14,7 +14,6 @@ import engine.game.defs : MovementDef, SpellId;
 import engine.game.movement : MoveLimits;
 import engine.game.unit : Body, Medium;
 import engine.protocol;
-import std.algorithm : max;
 
 struct SeenAura
 {
@@ -344,9 +343,13 @@ struct ClientState
     private Tick heard(uint tick)
     {
         const at = Tick(tick);
-        if (world.latest < world.globalEnds && at >= world.globalEnds)
-            world.casts.global(0, nowMs);
-        world.latest = max(world.latest, at);
+        if (at > world.latest)
+        {
+            const own = world.area.you in world.units;
+            const castMs = own ? toMs(own.casting.end - at) : 0;
+            world.casts.limit(toMs(world.globalEnds - at), castMs, nowMs);
+            world.latest = at;
+        }
         world.clock.heard(at, step);
         return at;
     }

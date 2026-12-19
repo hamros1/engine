@@ -2,7 +2,7 @@
 module engine.client.predict.casting;
 
 import engine.game.defs : SpellId;
-import std.algorithm : clamp, max;
+import std.algorithm : clamp, max, min;
 
 /// Times are the client's own, in milliseconds.
 struct CastBar
@@ -113,6 +113,15 @@ struct CastPrediction
         if (confirmed.spell != spell)
             confirmed.press(0, spell, castMs, 0, now);
         confirmed.started(confirmed.request, castMs, now);
+    }
+
+    /// Several server ticks can arrive together. A newer tick can only shorten
+    /// the remaining time on a confirmed timer. Pending presses still run locally.
+    void limit(uint globalMs, uint castMs, double now)
+    {
+        confirmed.globalEnds = min(confirmed.globalEnds, now + globalMs);
+        if (confirmed.spell && now + castMs < confirmed.ends)
+            confirmed.started(confirmed.request, castMs, now);
     }
 
     void delay(uint ms)

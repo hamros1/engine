@@ -203,6 +203,9 @@ Ours also moves at once, but is corrected (SV "Movement").
 **Cast bar: predict, then correct the end, never the start.** On `CastStarted`, keep the filled part and stretch the rest so the bar is full when the launch is due to *arrive*. At 100 ms that makes a 3 s cast
 about 3% slower, which nobody sees, and the bar still never waits when full. Without the stretch it is full one RTT early, and a player who then moves cancels their own spell.
 
+**Several ticks at once (ours).** After a retransmission the same read can bring the start and several later server ticks. Shorten the confirmed bar and global cooldown
+to at most the time left at the newest tick. Keep the filled part. A repeated deadline cannot extend either timer. Leave unanswered presses alone.
+
 **Instant attack: predict the animation and swoosh, never the result.** Start on the next frame if the local check passes.
 - *Answer before contact* (normal): impact sound, flinch and number at contact.
 - *Answer after contact:* the swing finishes without impact; the impact plays when the answer comes.

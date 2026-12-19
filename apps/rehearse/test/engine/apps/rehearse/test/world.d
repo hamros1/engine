@@ -1145,3 +1145,26 @@ unittest // On rejoining, a delayed first snapshot must not allow movement with 
     back.send(back.client.move(Flags!Button(Button.forward), PI));
     assert(view.own.shown == start && view.own.state.body_.facing == 0);
 }
+
+unittest // Loss holds the start and a later refusal until both arrive in the same step.
+{
+    auto fight = new Fight(1, [mage, mage], LinkSimulation(100, 0, 2, 100), 24);
+    auto one = fight.players[0], two = fight.players[1];
+    fight.run(61);
+    one.castSpell(bolt, two.you);
+    two.castSpell(bolt, one.you);
+    fight.run(5);
+    one.castSpell(fireball, two.you);
+    two.castSpell(fireball, one.you);
+    fight.run(13);
+    const view = &two.client.world;
+    assert(view.answers.length == 2 && view.answers[0].tick == 62 && view.answers[0].result == CastResult.done);
+    assert(view.answers[1].tick == 68 && view.answers[1].result == CastResult.casting);
+    assert(view.latest == Tick(68) && view.globalEnds == Tick(135) && view.units[two.you].casting.end == Tick(174));
+    const bar = view.casts.shown;
+    const now = two.client.nowMs;
+    // 67 steps of global cooldown and 106 of cast time remain. The key was pressed 18 steps ago.
+    assert(abs(bar.globalLeft(now) - 1116) < 1e-9);
+    assert(bar.spell == bolt && abs(bar.filled(now) - 18.0 / 180) < 1e-9);
+    assert(bar.filled(now + 1750) < 1 && bar.filled(now + 1767) == 1);
+}
