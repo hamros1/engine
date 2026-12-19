@@ -131,7 +131,9 @@ The match clock is checked at the tick of each result or status. A 90,000-step d
 It measured 7.00001 yards in 60 running inputs, saw an aura on both clients, replaced a connection with the aura and cooldown active, and checked
 that closing the server cleared both views. A second Linux loopback probe reused the rehearsal comparison across 180 matches with
 100 ms delay each way, 20 ms jitter and 2% simulated loss. Clearing consumed samples lowered peak resident memory from 679 to 16 MiB
-for the same 583,824 player ticks. These were manual checks outside the repository.
+for the same 583,824 player ticks. After the changes to power updates, the probe at `22c2b34` checked gains separately
+from regeneration. It passed 180 accelerated matches covering 590,576 player ticks on the same simulated line.
+These were manual checks outside the repository.
 
 **Limits.** The owner receives the number of combo points but the protocol omits their target (audit 8 §4.5).
 After changing targets the HUD will need that identity to know which points to show. The client takes predicted cast times from the caller. Nobody has drawn its picture yet. A separate server
@@ -188,7 +190,8 @@ recordings of the real game. Each report ends with a list of what it did not che
 
 ## Open decisions
 
-**Not enforced yet:** ARCHITECTURE says that `checkdeps` treats the parts of `client` as modules. It does not; there are only two parts so far.
+**Client imports.** ARCHITECTURE requires separate dependency checks for `client.state`, `client.predict`, `client.view` and the
+other parts of `client`. The current `checkdeps` applies one rule to the entire `client` directory.
 
 **Open:** does melee need more reach when both run, as in WoW (audit 14)? Decide with people playing.
 
