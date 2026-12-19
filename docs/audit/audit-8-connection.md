@@ -330,6 +330,12 @@ WC:Object/ObjectClient/Unit_C.cpp:15213-15243 `Packet_SMSG_HEALTH_UPDATE` and `P
 TC:Entities/Unit/Unit.cpp:9338,9398 sets both fields and can send power separately. CM:Entities/Unit.cpp:10738-10747,10792-10802 also sends
 health separately between object updates. Both paths fit the client. Our last tick bypasses the normal intervals because no later step can do it.
 
+**Death during a running match.** WC:Object/ObjectClient/Unit_C.cpp:688-713 `UnitHealthUpdateHandler` updates the active mover's input
+and calls `OnDeath` when health reaches zero. TC:Entities/Unit/Unit.cpp:8668-8706 stops combat, interrupts casts and handles stopping motion.
+CM:Entities/Unit.cpp:9955-9998 also stops movement and distinguishes falling from standing still. Our client takes control away on zero health
+in `Vitals`. The area sends viewers a snapshot on a visible death even between scheduled ticks. The owner corrects immediately to the death
+position and keeps simulating a fall without steering. The ordering and extra snapshot are ours.
+
 In one step the order is: who appeared, what happened, auras, health and power, who went out of sight. So the last act of somebody who vanishes is seen, and the first act of somebody who leaves stealth has an owner.
 
 ### 4.7 The gate

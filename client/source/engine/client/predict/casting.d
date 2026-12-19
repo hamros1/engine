@@ -159,11 +159,11 @@ struct CastPrediction
             confirmed.globalEnds = 0;
     }
 
-    /// The area stops accepting requests when the match ends.
+    /// Death or a match result ends pending predictions.
     void finish()
     {
         waiting = null;
-        confirmed.over();       // no launch will follow the last tick of a match
+        confirmed.over();
     }
 
     CastBar shown() const

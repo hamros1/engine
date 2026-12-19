@@ -280,9 +280,13 @@ final class Area
                         change.stacks, change.remainingMs, change.durationMs));
         if (appeared.canFind(true))
             refresh(who, appeared, events, changes);
-        foreach (ref unit; world.units)
-            if (player.told[unit.id.value - 1].known)
+        bool sawDeath;
+        foreach (i, ref unit; world.units)
+            if (player.told[i].known)
+            {
+                sawDeath |= player.told[i].health != 0 && unit.health == 0;
                 tellVitals(who, unit);
+            }
         if (matchChanged)
             send(who, stateOfMatch());
         foreach (ref unit; world.units)
@@ -292,7 +296,7 @@ final class Area
                 const near = distance(world.unit(who), unit) <= def.sightEnds;
                 send(who, RemoveUnit(now, idOf(unit.id), near ? RemoveReason.hidden : RemoveReason.outOfRange));
             }
-        if (player.rejoining || world.ended || world.now.number % def.sendEvery == 0)
+        if (player.rejoining || sawDeath || world.ended || world.now.number % def.sendEvery == 0)
         {
             sendSnapshot(who);
             player.rejoining = false;

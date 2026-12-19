@@ -94,6 +94,10 @@ against health lost and cover jitter reversing login order or separating the res
 A second press refused during a confirmed cast must restore the first bar with its elapsed time and original cooldown. A deliberate fault
 that erased the bar now fails the rehearsal test.
 
+**Death during a running match.** Zero health ends the owner's steering and cast predictions immediately. Viewers receive a snapshot
+on a visible death even between scheduled ticks. A four-player fight checks death on the ground and during a jump. A late move cannot
+make the body slide after death, and a fall continues without steering.
+
 **Final movement.** The server sends a snapshot on every match's last tick. The result ends input replay and smoothing for the owner.
 Other units show their last pose immediately, without the usual 100 ms delay or extrapolation. Tests check final positions on arrival and two
 seconds later. They also check whether each unit is alive, held, allowed to turn, airborne or in water.
@@ -107,7 +111,8 @@ that closing the server cleared both views. A second Linux loopback probe reused
 100 ms delay each way, 20 ms jitter and 2% simulated loss. Clearing consumed samples lowered peak resident memory from 679 to 16 MiB
 for the same 583,824 player ticks. These were manual checks outside the repository.
 
-**Limits.** The client takes predicted cast times from the caller. Nobody has drawn its picture yet. A separate server
+**Limits.** The owner receives the number of combo points but the protocol omits their target (audit 8 §4.5).
+After changing targets the HUD will need that identity to know which points to show. The client takes predicted cast times from the caller. Nobody has drawn its picture yet. A separate server
 issue found during review predates the client work. A unit disconnected while running can keep moving at its previous speed.
 
 ## Next

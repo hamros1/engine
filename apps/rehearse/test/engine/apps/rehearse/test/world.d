@@ -254,6 +254,12 @@ private final class Player
             if (ready.matchId)
                 send(ready);
             ++received;
+            // Health zero must take effect even if the following snapshot is still in flight.
+            if (packet.op == Opcode.vitals && client.world.own && !client.world.units[you].vitals.health)
+            {
+                assert(!client.world.own.state.alive && !client.world.own.state.mayTurn);
+                assert(!client.world.units[you].flags.has(MoverFlag.alive) && !client.world.casts.shown.spell);
+            }
             if (packet.op == Opcode.matchState && client.world.match.phase == MatchPhase.over)
             {
                 // Even when the last snapshot is delayed, there is nothing left to predict.
@@ -1498,4 +1504,47 @@ unittest // A queued cast can wait through several instants on successive global
     const bar = view.casts.shown;
     assert(bar.spell == bolt && abs(bar.filled(p.client.nowMs) - 5.0 / 180) < 1e-9);
     assert(abs(bar.filled(p.client.nowMs + 928) - (5.0 / 180 + 175.0 / 360)) < 1e-9);
+}
+
+unittest // A teammate survives, so the death between snapshots does not end this match.
+{
+    foreach (jump; [false, true])
+    {
+        auto fight = new Fight(0, [rogue, rogue, rogue, rogue], perSide: 2);
+        fight.run();
+        auto attacker = fight.players[0], victim = fight.players[1];
+        attacker.send(SetAttack(2));
+        foreach (_; 0 .. 43)
+        {
+            attacker.castSpell(strike, 2);
+            fight.run(59);
+            if (fight.step == 2580)
+                victim.send(victim.client.move(jump ? Flags!Button(Button.jump) : Flags!Button.init, PI));
+            fight.run();
+        }
+        auto view = &victim.client.world;
+        assert(view.units[2].vitals.health && view.lastSnapshot == 2580);
+        const start = view.reported.body_.position;
+        attacker.castSpell(strike, 2);
+        fight.run(1, victim);
+        // Input 2 was already guessed on the server. Its late prediction must leave no slide.
+        victim.send(victim.client.move(Flags!Button(Button.forward), 0));
+        victim.collect();
+        assert(view.match.phase == MatchPhase.running && view.match.deaths == [0, 1]);
+        assert(view.units[2].vitals.health == 0 && view.units[2].vitals.tick == 2582);
+        assert(!view.own.state.alive && !view.own.state.mayTurn);
+        foreach (p; fight.players)
+            assert(p.client.world.lastSnapshot == 2582 && !p.client.world.units[2].flags.has(MoverFlag.alive));
+        assert(view.reported.lastInput == 2);
+        // No steering after death. At 2/60 and 3/60 seconds, height is 7.9555 t - 19.2911 t² / 2.
+        const at = view.own.state.body_;
+        assert(at.position.x == start.x && view.own.shown == at.position);
+        assert(abs(at.position.z - start.z - (jump ? 0.254466 : 0)) < 0.00001);
+        victim.send(victim.client.move(Flags!Button(Button.forward, Button.jump), 0));
+        assert(view.own.state.body_.position.x == start.x && view.own.state.body_.facing == at.facing);
+        fight.run();
+        const position = fight.matches.stateOf(victim.session).units[1].body_.position;
+        assert(view.own.shown == position && position.x == start.x);
+        assert(abs(position.z - start.z - (jump ? 0.373661 : 0)) < 0.00001);
+    }
 }

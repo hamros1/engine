@@ -81,9 +81,17 @@ struct Mover
 
         const off = before - now.body_.position;
         slip += off;
-        if (length(slip) > jumps)
+        if (!state.alive || length(slip) > jumps)
             slip = Vec3.init;
         return length(off);
+    }
+
+    /// Vitals can arrive before the death snapshot. A fall continues without steering.
+    void died()
+    {
+        now.alive = now.mayTurn = false;
+        now.body_.direction = Vec3.init;
+        now.body_.jump = false;
     }
 
     /// Stop replaying inputs once the match result rules out any further movement.

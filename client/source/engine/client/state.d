@@ -252,7 +252,19 @@ struct ClientState
     @Handles(State.inArea) void on(in Vitals m)
     {
         heard(m.tick);
-        known(m.unit).vitals = m;
+        auto unit = &known(m.unit);
+        unit.vitals = m;
+        if (!m.health)
+        {
+            unit.flags.remove(MoverFlag.alive);
+            unit.flags.remove(MoverFlag.mayTurn);
+            if (m.unit == world.area.you)
+            {
+                if (world.own)
+                    world.own.died();
+                world.casts.finish();
+            }
+        }
     }
 
     @Handles(State.inArea) void on(in AuraChanged m)
