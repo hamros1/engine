@@ -26,12 +26,15 @@ enum uint noWeapon = 255;
     Motion main, off, ready, parry;
 }
 
+enum AimMarker { none, swing }
+
 /// Idle stands for nothing.
 @Table("spell_motions") struct SpellMotionDef
 {
     @Key @Numbered uint id;
     @Ref!SpellDef SpellId spell;
     Motion aim, launch, flinch;
+    AimMarker aimMarker;
 }
 
 /// What a unit looks like when it moves.
@@ -185,12 +188,20 @@ final class Stage
                 (const Damaged blow) => hear(blow),
                 (const SpellLanded landed) => hear(landed),
                 (const CastStarted cast_) {
-                    const motion = motionsOf(cast_.spell).aim;
-                    if (motion != Motion.idle)
+                    const row = motionsOf(cast_.spell);
+                    if (row.aim == Motion.idle)
+                        return;
+                    auto one = &actor(cast_.caster);
+                    if (row.aimMarker == AimMarker.swing)
                     {
-                        actor(cast_.caster).animator.act(motion);
-                        actor(cast_.caster).aiming = true;
+                        if (one.waits)
+                            results ~= one.blow;
+                        one.waits = false;
+                        one.animator.aimAtMarker(row.aim, cast_.request);
                     }
+                    else
+                        one.animator.act(row.aim);
+                    one.aiming = true;
                 },
                 (const CastStopped cast_) => lower(cast_.caster),
                 (const CastLaunched cast_) {

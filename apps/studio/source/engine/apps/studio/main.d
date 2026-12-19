@@ -17,7 +17,8 @@ import engine.assets.content : Content;
 import engine.client.view.animator : closedFingers;
 import engine.client.view.bodypose : BodyPose, sample, take, toMatrices;
 import engine.client.view.motions : Motion;
-import engine.client.view.stage : Stage;
+import engine.client.view.channel : holdAt;
+import engine.client.view.stage : AimMarker, Stage;
 import engine.core.input : InputEvent, Key, MouseButton;
 import engine.core.math : Mat4, normalized, Vec3;
 import engine.formats.armour : Point;
@@ -123,6 +124,16 @@ int main(string[] arguments)
             *opponent = loadFighter(renderer, files, looks.motions, looks.outfits, arguments[7]);
             sides = [Side(&fighter, class_, barOf(looks, class_)), Side(opponent, classOf(looks, arguments[7]))];
         }
+        // The server can introduce any of these bodies. Check all their clips before joining.
+        const names = content.namesIn("spell_motions");
+        foreach (i, ref row; looks.spellMotions)
+            if (row.aimMarker == AimMarker.swing)
+                foreach (ref side; sides)
+                    foreach (ref clip; side.fighter.motions.entries[row.aim].variations)
+                    {
+                        uint hit;
+                        holdAt(clip, hit, names[i]);
+                    }
         loadPictures(renderer, files, looks);
         auto hud = hudOf(looks, content);
         auto fonts = FontMaker(renderer, files, looks.textStyles);
