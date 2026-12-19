@@ -276,6 +276,9 @@ byte for byte. Offline events reach the animation, model and sound listeners in 
 for each new hit checks the target's drawn head against `flinchCritical` from the contact frame through 200 ms.
 Both sets ran through the server directly and with 100 ms delay each way and 2% simulated loss.
 
+**Impale wind-up, in progress.** The two functions that renumber pending damage when units come
+and go moved unchanged from `client.view.stage` to `client.view.moves` to keep Stage within 500 lines.
+
 ## Next
 
 **Wait for the user's judgement of Beam and Impale** in the [two-window fight](#playing-the-living-weapon).

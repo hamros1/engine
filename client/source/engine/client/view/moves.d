@@ -1,6 +1,7 @@
 /// Units are numbered without gaps among those who are seen, so their numbers change when somebody comes into sight or leaves it.
 module engine.client.view.moves;
 
+import engine.game.events : Damaged;
 import engine.game.unit : UnitId;
 
 struct Moves
@@ -18,6 +19,23 @@ struct Moves
                     return UnitId(cast(uint) i + 1);
         return UnitId.init;
     }
+}
+
+package Damaged[] kept(Damaged[] blows, const Moves moves)
+{
+    Damaged[] result;
+    foreach (blow; blows)
+        if (moved(blow, moves))
+            result ~= blow;
+    return result;
+}
+
+/// Returns whether its target is still there to show it. Who struck may be gone.
+package bool moved(ref Damaged blow, const Moves moves)
+{
+    blow.source = moves.now(blow.source);
+    blow.target = moves.now(blow.target);
+    return blow.target.value != 0;
 }
 
 @safe pure unittest // the first left, and somebody new comes before the old second

@@ -5,7 +5,7 @@ import engine.assets.animation : Bone;
 import engine.client.camera : shortWay;
 import engine.client.view.animator : Animator, Showing;
 import engine.client.view.motions : Motion, MotionSet;
-import engine.client.view.moves : Moves;
+import engine.client.view.moves : kept, moved, Moves;
 import engine.core.math : Mat4;
 import engine.core.table : Key, Numbered, Ref, Table;
 import engine.game.auras : hasAura;
@@ -134,23 +134,6 @@ final class Stage
             if (const now = moves.now(unit))
                 stepped ~= now;
         steps = stepped;
-    }
-
-    private static Damaged[] kept(Damaged[] blows, const Moves moves)
-    {
-        Damaged[] result;
-        foreach (blow; blows)
-            if (moved(blow, moves))
-                result ~= blow;
-        return result;
-    }
-
-    /// Returns whether its target is still there to show it. Who struck may be gone.
-    private static bool moved(ref Damaged blow, const Moves moves)
-    {
-        blow.source = moves.now(blow.source);
-        blow.target = moves.now(blow.target);
-        return blow.target.value != 0;
     }
 
     /// Milliseconds into the strike or cast that it shows, or -1.
