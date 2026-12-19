@@ -1,6 +1,9 @@
 /// Translucent world geometry. No textures, lights or screen-wide filters.
 module engine.client.view.effects;
 
+import engine.client.view.solids : Solids;
+import engine.client.view.sweep : sample, sweep;
+import engine.client.view.shapes : bodyShape, crystal, ring;
 import engine.client.view.attachments : Points;
 import engine.client.view.visuals : Kind, KitEffectDef, Point, Visual, Visuals;
 import engine.core.math : cross, lerp, normalized, Vec3, Vec4;
@@ -12,7 +15,9 @@ private Vec3 anchor(const Points body_, Point point)
 {
     final switch (point)
     {
+        case Point.feet: return body_.feet;
         case Point.chest: return body_.chest;
+        case Point.mainHand: return body_.hand;
         case Point.mainArm: return body_.elbow;
         case Point.mainBlade: return body_.tip;
     }
@@ -27,6 +32,8 @@ private void locate(ref Visual v, const Points owner, const Points other)
         v.direction = normalized(v.origin - other.chest, Vec3(1, 0, 0));
         v.placed = true;
     }
+    if (v.row.kind == Kind.sweep)
+        v.sample(owner);
     if (v.row.kind == Kind.trail)
     {
         const at = anchor(owner, v.row.point);
@@ -46,6 +53,24 @@ EffectVertex[] drawEffects(Visuals visuals, const Camera camera)
             if (row.kit == aim.kit && (!row.darkMs || aim.left > row.darkMs))
                 paint.charge(row, visuals.points[i], aim.progress);
     }
+    Solids solids = {camera: camera};
+    foreach (ref s; visuals.states.items)
+    {
+        const points = &visuals.points[s.target.value - 1];
+        if (s.row.kind == Kind.plates || s.row.kind == Kind.tendrils)
+            solids.add(s, *points);
+        else
+            bodyShape(paint.vertices, s, *points);
+    }
+    solids.draw(paint.vertices);
+    foreach (ref m; visuals.missiles)
+        if (m.speed)
+        {
+            const tail = m.at - m.direction * m.row.length;
+            paint.colours(*m.row, 1);
+            paint.stroke(tail - m.direction * m.row.trailLength, tail, m.row.width, m.fade);
+            crystal(paint.vertices, *m.row, tail, m.direction, 1, 1, m.fade);
+        }
     foreach (ref v; visuals.active)
     {
         const owner = visuals.points[v.owner.value - 1], other = visuals.points[v.other.value - 1];
@@ -73,6 +98,8 @@ private struct Paint
         const intensity = (1 + fraction) / 2;
         final switch (row.point)
         {
+            case Point.feet:
+            case Point.mainHand:
             case Point.chest:
                 const size = row.startSize + (row.endSize - row.startSize) * fraction;
                 // Even the first small light must clear the chest, seen from either side.
@@ -97,9 +124,22 @@ private struct Paint
     {
         const row = v.row;
         const fade = 1 - v.age / row.durationMs;
-        colours(*row, v.light);
+        colours(v.palette ? *v.palette : *row, v.light);
         final switch (row.kind)
         {
+            case Kind.spikes:
+                ring(vertices, v);
+                break;
+            case Kind.whip:
+                const origin = anchor(owner, row.point);
+                const end = other.chest;
+                const wave = camera.up * (row.width * sin(2 * float(PI) * fade));
+                const one = lerp(origin, end, 1f / 3) + wave;
+                const two = lerp(origin, end, 2f / 3) - wave;
+                stroke(origin, one, row.width, fade);
+                stroke(one, two, row.width, fade);
+                stroke(two, end, row.width, fade);
+                break;
             case Kind.ray:
                 stroke(anchor(owner, row.point), other.chest, row.width, sqrt(fade));
                 break;
@@ -109,16 +149,23 @@ private struct Paint
             case Kind.fragments:
                 scatter(v, fade);
                 break;
+            case Kind.sweep:
+                sweep(vertices, v, fade);
+                break;
             case Kind.trail:
                 foreach (i; 1 .. v.path.length)
                 {
                     const share = float(i) / (v.path.length - 1);
-                    stroke(v.path[i - 1], v.path[i], row.width * share, sqrt(fade * share));
-                    disc(v.path[i], row.width * share, sqrt(fade * share));
+                    const width = row.width * v.size;
+                    stroke(v.path[i - 1], v.path[i], width * share, sqrt(fade * share));
+                    disc(v.path[i], width * share, sqrt(fade * share));
                 }
                 break;
+            case Kind.tendrils:
+            case Kind.plates:
+            case Kind.crystal:
             case Kind.glow:
-                break;  // Follows a cast rather than a fixed duration.
+                break;  // Drawn with the cast, missile or aura.
         }
     }
 

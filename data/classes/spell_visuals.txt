@@ -1,4 +1,4 @@
-# The first three moments. Aim and launch belong to the caster, impact to the target.
+# Aim, launch and flight start on the caster. Impact, tick and state belong to the target.
 [living_weapon_beam]
 spell = living_weapon_beam
 aim = beam_aim
@@ -10,3 +10,53 @@ spell = living_weapon_impale
 aim = impale_aim
 launch = impale_launch
 impact = impale_impact
+
+[living_weapon_slash]
+spell = living_weapon_slash
+launch = slash_launch
+impact = slash_impact
+
+[living_weapon_rend]
+spell = living_weapon_rend
+launch = rend_launch
+impact = slash_impact
+tick = rend_tick
+
+[living_weapon_shard]
+spell = living_weapon_shard
+flight = shard_flight
+impact = shard_impact
+
+[living_weapon_infest]
+spell = living_weapon_infest
+state = infest_state
+tick = infest_tick
+stateEnd = infest_end
+
+[living_weapon_burst]
+spell = living_weapon_burst
+launch = burst_launch
+state = burst_state
+
+[living_weapon_pin]
+spell = living_weapon_pin
+state = pin_state
+stateEnd = pin_end
+broken = pin_end
+
+[living_weapon_bind]
+spell = living_weapon_bind
+state = bind_state
+stateEnd = bind_end
+broken = bind_end
+
+[living_weapon_lash]
+spell = living_weapon_lash
+launch = lash_launch
+interrupt = lash_interrupt
+
+[living_weapon_harden]
+spell = living_weapon_harden
+state = harden_state
+broken = harden_broken
+stateEnd = harden_end

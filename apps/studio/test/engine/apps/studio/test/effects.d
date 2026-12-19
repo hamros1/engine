@@ -173,7 +173,7 @@ unittest // First frame, both views of the moving chest, then Lash interrupts th
     other.show(frame, null, 16f / 9);
     assert(frame.effects.length && other.visuals.aims[1].spell == beam);
     pair.key(0, Key.digit5);
-    pair.run(32);
+    pair.run(48); // also let the 300 ms of interrupt fragments finish after the round trip
     foreach (fight; pair.windows)
     {
         fight.show(frame, null, 16f / 9);

@@ -55,6 +55,7 @@ struct Animator
     private float hips_ = 0, spin = 0;
     private float straighten = 0;   /// seconds left to swing back from going sideways
     private BodyPose pose, over;
+    private uint serial, current, queued;
     private uint request, nextRequest;      /// only for predicted strikes
     private bool hasNext;
     private Motion next;            /// waits for the strike that still runs
@@ -82,10 +83,7 @@ struct Animator
     }
 
     /// Where to turn the body, in radians. The spine makes up for the difference to the facing.
-    float hips() const
-    {
-        return hips_;
-    }
+    float hips() const { return hips_; }
 
     private float pause = 0;
     private bool held;
@@ -118,38 +116,37 @@ struct Animator
 
     /// Shows this once, or for as long as it loops until stopAction. The legs go on running if the unit does.
     /// A strike does not cut off another: the first runs at twice its speed and the newest waits.
-    void act(Motion motion, uint number = 0)
+    uint act(Motion motion, uint number = 0)
     {
         if (timed)
-            return;
+            return 0;
         if (acting && isMelee(action.motion) && isMelee(motion) && !action.ended)
         {
             action.rate = 2;
             next = motion;
             nextRequest = number;
             hasNext = true;
-            return;
+            queued = ++serial;
+            return queued;
         }
         begin(motion, number);
+        return current;
+    }
+
+    /// Independent of network requests. A queued strike keeps its number when it begins.
+    uint[2] strikes() const
+    {
+        return [acting ? current : 0, hasNext ? queued : 0];
     }
 
     /// Milliseconds into the strike or cast over the legs, or -1.
-    float intoAction() const
-    {
-        return acting ? action.time : -1;
-    }
+    float intoAction() const { return acting ? action.time : -1; }
 
     /// Milliseconds into what the whole body does.
-    float intoBase() const
-    {
-        return base.time;
-    }
+    float intoBase() const { return base.time; }
 
     /// Is that what it does now?
-    bool shows(Motion motion) const
-    {
-        return acting && action.motion == motion;
-    }
+    bool shows(Motion motion) const { return acting && action.motion == motion; }
 
     /// The rest of the strike at half speed, because it met nothing.
     void swingThrough()
@@ -181,14 +178,15 @@ struct Animator
         if (acting && request == number)
         {
             if (hasNext)
-                begin(next, nextRequest);
+                begin(next, nextRequest, queued);
             else
                 stopAction();
         }
     }
 
-    private void begin(Motion motion, uint number)
+    private void begin(Motion motion, uint number, uint strike = 0)
     {
+        current = strike ? strike : ++serial;
         request = number;
         hasNext = false;
         const entry = &set.entries[motion];
@@ -252,7 +250,7 @@ struct Animator
             if (acting && !held && !action.loops)
                 reached = action.passed;
             if (action.ended && hasNext)
-                begin(next, nextRequest);
+                begin(next, nextRequest, queued);
             else if (action.ended)
                 acting = false;
             const step = seconds * 1000 / max(1, action.clip.blend);

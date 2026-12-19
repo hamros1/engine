@@ -5,34 +5,38 @@ import engine.client.view.animator : Showing;
 import engine.client.view.attachments : Points;
 import engine.client.view.impact : Shake;
 import engine.client.view.moves : Moves;
-import engine.client.view.stage : Stage;
+import engine.client.view.stage : Stage, Strike;
+import engine.client.view.missile : flightSeconds, Missile, retireOverdue;
+import engine.client.view.states : States;
+import engine.client.view.sweep : sample;
 import engine.core.math : Vec3;
-import engine.core.table : Key, Numbered, Ref, Table;
+import engine.core.table : Key, Numbered, Optional, Ref, Table;
 import engine.core.time : toMs;
 import engine.game.defs : SpellDef, SpellId;
 import engine.game.events;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
-import std.algorithm : min;
+import std.algorithm : min, remove, canFind;
 
 @Table("spell_visuals") struct SpellVisualDef
 {
     @Key @Numbered uint id;
     @Ref!SpellDef SpellId spell;
-    @Ref!VisualKitDef uint aim, launch, impact;
+    @Optional @Ref!VisualKitDef uint aim, launch, impact, flight, state, tick, stateEnd, broken, interrupt;
 }
 
 @Table("visual_kits") struct VisualKitDef
 {
     @Key uint id;
     uint swingMs, holdMs;
+    bool atSwing;
     uint freezeMs, shakeMs;
     float shakeYards = 0, shakeHz = 0;
     float criticalSize = 1, criticalLight = 1;
 }
 
-enum Kind { glow, ray, flash, fragments, trail }
-enum Point { chest, mainArm, mainBlade }
+enum Kind { glow, ray, flash, fragments, trail, sweep, crystal, spikes, tendrils, plates, whip }
+enum Point { chest, mainArm, mainBlade, mainHand, feet }
 
 @Table("kit_effects") struct KitEffectDef
 {
@@ -42,7 +46,10 @@ enum Point { chest, mainArm, mainBlade }
     Point point;
     Vec3 colour, edgeColour;    /// RGB bytes
     float startSize = 0, endSize = 0;
-    uint durationMs, darkMs, count;
+    uint durationMs, darkMs, count, riseMs, fallMs;
+    float trailLength = 0, pulseLight = 1, pulseSize = 1;
+    float clearance = 0, travel = 0, relief = 0;
+    bool ragged;
     float speed = 0, spread = 0, length = 0, width = 0;
 }
 
@@ -77,7 +84,10 @@ struct Visual
     bool fresh = true;
     Vec3 origin, direction;
     bool placed;
-    Vec3[] path;
+    Vec3[] path, hands;
+    uint strike;
+    float radius = 0;
+    const(KitEffectDef)* palette;
 }
 
 struct Aim
@@ -101,11 +111,14 @@ final class Visuals
     Aim[] aims;
     Points[] points;
     Visual[] active;
+    Missile[] missiles;
+    States states;
 
     this(VisualTables tables, Stage stage, UnitId own, size_t count)
     {
         this.tables = tables;
         this.stage = stage;
+        states.tables = tables;
         this.own = own;
         aims.length = points.length = count;
     }
@@ -113,30 +126,36 @@ final class Visuals
     void arrange(UnitId own, const Moves moves)
     {
         this.own = own;
-        const old = aims;
-        aims = new Aim[moves.before.length];
-        points = new Points[aims.length];
-        foreach (i, id; moves.before)
-            if (id)
-                aims[i] = old[id.value - 1];
-        size_t kept;
+        aims = moves.arranged(aims);
+        points = moves.arranged(points);
+        states.arrange(moves);
+        missiles = missiles.remove!((ref Missile m) => !m.arrange(moves));
+        foreach (i; 0 .. aims.length)
+        {
+            const id = UnitId(cast(uint)i + 1);
+            foreach (ref s; stage.abilities(id))
+            {
+                if (s.hit.target)
+                {
+                    s.hit.caster = id;
+                    s.hit.target = moves.now(s.hit.target);
+                }
+                s.target = moves.now(s.target);
+            }
+            stage.abilities(id) = stage.abilities(id).remove!(s => s.confirmed && !s.target);
+        }
         foreach (ref v; active)
         {
             v.owner = moves.now(v.owner);
             v.other = moves.now(v.other);
-            if (v.owner && v.other)
-                active[kept++] = v;
         }
-        active.length = kept;
-        kept = 0;
-        foreach (hit; waiting)
+        active = active.remove!(v => !v.owner || !v.other);
+        foreach (ref hit; waiting)
         {
             hit.caster = moves.now(hit.caster);
             hit.target = moves.now(hit.target);
-            if (hit.caster && hit.target)
-                waiting[kept++] = hit;
         }
-        waiting.length = kept;
+        waiting = waiting.remove!(hit => !hit.caster || !hit.target);
     }
 
     void predict(SpellId spell, float progress)
@@ -145,19 +164,54 @@ final class Visuals
         prediction = progress;
     }
 
-    private void start(uint id, UnitId owner, UnitId other, bool critical = false)
+    private void start(uint id, UnitId owner, UnitId other, bool critical = false, uint strike = 0)
     {
         if (!id || !owner || !other)
             return;
         const kit = tables.kit(id);
         foreach (ref effect; tables.effects)
             if (effect.kit == id)
-                active ~= Visual(&effect, owner, other, 0,
+            {
+                auto v = Visual(&effect, owner, other, 0,
                     critical ? kit.criticalSize : 1, critical ? kit.criticalLight : 1);
+                v.strike = strike;
+                if (effect.kind == Kind.sweep)
+                    sample(v, points[owner.value - 1]);
+                active ~= v;
+            }
+    }
+
+    void press(UnitId id, SpellId spell, uint request)
+    {
+        const row = tables.find(spell);
+        if (row.flight || tables.kit(row.launch).atSwing)
+            stage.abilities(id) ~= Strike(spell, stage.instant(id, spell, request), request);
+        else
+            stage.predictInstant(id, spell, request);
+    }
+
+    void refused(UnitId id, uint request)
+    {
+        stage.refused(id, request);
+        auto list = stage.abilities(id);
+        foreach (s; list)
+            if (s.request == request && !s.confirmed)
+                active = active.remove!(v => v.owner == id && v.strike && v.strike == s.number);
+        stage.abilities(id) = list.remove!(s => s.request == request && !s.confirmed);
+    }
+
+    void tick(const Damaged hit)
+    {
+        if (!hit.periodic || !hit.outcome.landed)
+            return;
+        const row = tables.find(hit.spell);
+        start(row.tick, hit.target, hit.source ? hit.source : hit.target, hit.outcome == Outcome.critical);
+        states.pulse(hit);
     }
 
     void begin(const CastStarted cast_)
     {
+        states.begin(cast_.caster);
         const row = tables.find(cast_.spell);
         if (row.aim)
             aims[cast_.caster.value - 1] = Aim(cast_.spell, row.aim, 0, cast_.castMs ? cast_.castMs : uint.max);
@@ -169,14 +223,13 @@ final class Visuals
         if (aim.struck)
         {
             stage.animation(who).stopAction();
-            import std.algorithm : remove;
             active = active.remove!(v => v.owner == who && v.row.kind == Kind.trail);
         }
         *aim = Aim.init;
     }
 
     /// The launch of a timed strike releases its existing action. Do not start it again.
-    bool launch(const CastLaunched done)
+    bool launch(const CastLaunched done, bool predictedAction = false, const World world = null)
     {
         const row = tables.find(done.spell);
         if (!row.id)
@@ -185,9 +238,40 @@ final class Visuals
         auto aim = &aims[done.caster.value - 1];
         const started = aim.struck;
         *aim = Aim.init;
+        if (kit.atSwing || row.flight)
+        {
+            const limit = Stage.longest + (row.flight ? flightSeconds(world, done) : 0);
+            auto list = stage.abilities(done.caster);
+            if (row.flight)
+                retireOverdue(list, done);
+            if (predictedAction)
+                foreach (ref s; list)
+                    if (!s.confirmed && s.spell == done.spell)
+                    {
+                        s.confirmed = true;
+                        if (row.flight)
+                            s.remaining = limit;
+                        s.target = done.target;
+                        return true;
+                    }
+            const n = predictedAction ? 0 : stage.instant(done.caster, done.spell, 0);
+            Strike s = {spell: done.spell, number: n, confirmed: true, target: done.target, remaining: limit};
+            stage.abilities(done.caster) ~= s;
+            return true;
+        }
         if (!kit.swingMs)
         {
-            start(row.launch, done.caster, done.target);
+            if (row.interrupt && !done.target)
+                return false;
+            if (row.interrupt)
+                states.interrupts ~= done;
+            const before = active.length;
+            start(row.launch, done.caster, done.target ? done.target : done.caster);
+            foreach (ref v; active[before .. $])
+                if (v.row.kind == Kind.spikes)
+                    foreach (ref effect; world.rules.effectsOf(done.spell))
+                        if (effect.targets.radius)
+                            v.radius = effect.targets.radius;
             return false;
         }
         if (!started)
@@ -205,6 +289,27 @@ final class Visuals
         const row = tables.find(hit.spell);
         if (!row.id || !hit.caster)
             return false;
+        if (tables.kit(row.launch).atSwing || row.flight)
+        {
+            foreach (ref s; stage.abilities(hit.caster))
+                if (s.confirmed && s.remaining > 0 && s.spell == hit.spell && s.target == hit.target && !s.hit.target)
+                {
+                    s.hit = hit;
+                    if (hit.outcome == Outcome.critical)
+                        foreach (ref v; active)
+                            if (v.owner == hit.caster && v.strike && v.strike == s.number)
+                            {
+                                const kit = tables.kit(v.row.kit);
+                                v.size = kit.criticalSize;
+                                v.light = kit.criticalLight;
+                            }
+                    if (row.flight || !hit.outcome.landed)
+                        break;
+                    return true;
+                }
+        }
+        if (row.state && hit.outcome.landed)
+            states.landed ~= hit;
         if (tables.kit(row.launch).swingMs && stage.animation(hit.caster).timed)
         {
             waiting ~= hit;
@@ -234,12 +339,27 @@ final class Visuals
     {
         import engine.game.cast_ : timesOf;
         shake.advance(seconds);
+        states.advance(world, seconds);
+        active ~= states.ends;
+        states.ends = null;
+        foreach (i; 0 .. aims.length)
+        {
+            const id = UnitId(cast(uint)i + 1);
+            const playing = stage.animation(id).strikes[0];
+            foreach (ref s; stage.abilities(id))
+            {
+                s.playing = s.number && s.number == playing;
+                s.remaining -= seconds;
+            }
+        }
         size_t kept;
         foreach (ref v; active)
         {
             if (!v.fresh)
                 v.age += seconds * 1000;
-            if (v.age < v.row.durationMs)
+            const lifetime = v.row.kind == Kind.spikes ?
+                v.row.riseMs + v.row.durationMs + v.row.fallMs : v.row.durationMs;
+            if (v.age < lifetime)
                 active[kept++] = v;
         }
         active.length = kept;
@@ -277,9 +397,12 @@ final class Visuals
         }
     }
 
-    SpellLanded[] released()
+    SpellLanded[] released(const World scene = null, float step = 0)
     {
         SpellLanded[] now;
+        foreach (i; 0 .. aims.length)
+            markers(UnitId(cast(uint)i + 1), now, scene);
+        missiles = missiles.remove!((ref Missile m) => !m.advance(scene, points, step));
         size_t kept;
         foreach (hit; waiting)
             if (stage.animation(hit.caster).timed)
@@ -296,6 +419,81 @@ final class Visuals
         foreach (ref v; active)
             v.fresh = false;    // All starts get one full frame, including hits released by the marker.
         return now;
+    }
+
+    /// reached belongs to the clip that ran at the start of advance, even if the queue moved on.
+    private void markers(UnitId id, ref SpellLanded[] now, const World scene)
+    {
+        auto anim = &stage.animation(id);
+        auto list = stage.abilities(id);
+        size_t kept;
+        foreach (ref s; list)
+        {
+            const row = tables.find(s.spell);
+            if (s.remaining <= 0 && !s.hit.target)
+            {
+                missiles = missiles.remove!(m => m.follows(id, s));
+                continue;
+            }
+            if (s.playing)
+                foreach (m; anim.reached)
+                {
+                    if (m.name == "swing" && !s.past && !row.flight)
+                        start(row.launch, id, id, s.hit.outcome == Outcome.critical, s.number);
+                    if (m.name == "hit")
+                        s.past = true;
+                    if (m.name == "releaseLeft" || m.name == "releaseRight" || m.name == "releaseChest")
+                        s.release = m.name;
+                }
+            const numbers = anim.strikes;
+            const gone = !s.number || !numbers[].canFind(s.number);
+            if (row.flight)
+            {
+                if (s.confirmed && !flight(id, s, row.flight, gone, scene))
+                    continue;
+            }
+            else
+            {
+                s.past |= gone;
+                if (s.hit.target && s.past)
+                {
+                    if (s.hit.outcome.landed)
+                    {
+                        contact(s.hit);
+                        now ~= s.hit;
+                    }
+                    continue;
+                }
+            }
+            list[kept++] = s;
+        }
+        stage.abilities(id) = list[0 .. kept];
+    }
+
+    private bool flight(UnitId id, ref Strike s, uint kit, bool gone, const World scene)
+    {
+        if (!s.target || scene.ended || !scene.unit(s.target).alive)
+            return false;
+        if (!s.past)
+        {
+            foreach (ref effect; tables.effects)
+                if (effect.kit == kit)
+                    missiles ~= Missile(id, s.target, s.spell, &effect, s.number);
+            s.past = true;
+        }
+        foreach (ref m; missiles)
+            if (m.follows(id, s) && !m.missed)
+            {
+                if (s.release.length || gone)
+                    m.release = s.release.length ? s.release : "releaseRight";
+                if (s.hit.target)
+                {
+                    m.missed = !s.hit.outcome.landed;
+                    if (!m.missed)
+                        m.target = UnitId.init;
+                }
+            }
+        return !s.hit.target;
     }
 
     const(KitEffectDef)[] effects() const { return tables.effects; }

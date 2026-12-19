@@ -191,6 +191,9 @@ private string neutral(string name) pure @safe
 {
     switch (name)
     {
+    case "$CSL": return "releaseLeft";
+    case "$CSR": return "releaseRight";
+    case "$CST": return "releaseChest";
     case "$CPP": return "react";
     case "$CSS": return "swing";
     case "$FSD": return "step";
@@ -243,7 +246,7 @@ version (unittest)
     import std.exception : assertThrown;
 
     /// Two bones and three clips: number 5 inside the file, 6 outside it, and 7, which stands for 5.
-    private immutable(ubyte)[][2] sample()
+    private immutable(ubyte)[][2] sample(string marker = "$HIT")
     {
         ByteWriter data, outside;
         uint here()
@@ -307,7 +310,7 @@ version (unittest)
         const hits = here;
         put(data, [1u, timesInside + 4, 0u, 0u, 0u, 0u]);
         const events = here;
-        data.raw(cast(const(ubyte)[]) "$HIT");
+        data.raw(cast(const(ubyte)[]) marker);
         data.raw(new ubyte[24]);
         put(data, [3u, hits]);
 
@@ -348,6 +351,14 @@ unittest // bones, both kinds of clip, the one that stands for another, and a ma
     assert(clips[2].number == 7 && clips[2].length == 1000 && clips[2].bones[1].move.times == [0, 500]);
     assert(readClips(files[0], [99], null).length == 0);
     assert(clipPathOf("a/man.m2", 17, 1) == "a/man0017-01.anim");
+}
+
+unittest // Translate the release marker while reading the event list.
+{
+    const files = sample("$CSL");
+    const clips = readClips(files[0], [5], null);
+    assert(clips[0].markers == [Marker("releaseLeft", 500)]);
+    assert(neutral("$CSR") == "releaseRight" && neutral("$CST") == "releaseChest");
 }
 
 unittest // shortened and damaged files

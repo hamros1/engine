@@ -108,6 +108,129 @@ or uneven latency separates them. With our `Damaged` event we can join them prop
 **Camera shake** (WC:UIUtil/Camera.cpp:4031-4105). A decaying sine per axis, weaker with distance; only the strongest per direction counts. **None of our 21 spells shakes the camera.**
 WoW makes these fights readable without it, which supports LOOK.
 
+### Living weapon, step 4d1 part 2B
+
+`Unit_C.cpp`, `HandleAnimEvent` and `UpdateDisplay` release missiles on a casting event or on fallback.
+`Missile_C.cpp`, `FireMissiles`, `UpdateImpactPos` and `HitTarget` account for release delay, lead the target
+and play impact. The free clip starts extended. Its left hand reaches 0.772 yards forward at frame 3,
+the first sample after the 90 ms blend, so our release is at 100 ms. WoW keeps its own 200 ms marker.
+Our hit message ends flight even on a moving target. A miss flies on and fades over the crystal and tail length.
+
+`Spell_C.cpp`, `PendingSpellCast::OnSpellGo` plays zero-speed impacts at launch. For ordinary swings
+`UnitCombat_C.cpp`, `HandleCombatAnimEvent` calls `PlayVictimRound` at contact. Our marked abilities
+reserve their own swing and hit by a per-body serial. The earlier of contact and confirmation waits for
+the other for the landing cue, flash and reaction alone. Losing the motion releases a confirmed result.
+`Unit_C.cpp`, `AddAuraEffect` and `RemoveAuraEffect` use the state and state-done kits. The periodic
+message in `UnitCombatLog_C.cpp`, `CombatLog::HandlePeriodicAuraLog` supplies feedback. Our tick flashes
+and crystal lighting use actual periodic hits. All our visual dimensions and times are in the kit rows.
+
+Our launch kit for a ring reads the rule's radius once. Only the affected body's foot crystals scale
+on a critical hit. The client's existing aura slots determine which shapes survive a refresh or an
+arrival in sight. Ten plates close in 200 ms. The existing removal reason chooses 24 fragments for
+a spent shield or a 300 ms fade on expiry. A stop caused by the matching interrupt launch scatters
+20 fragments only if there was a charge kit. They use that charge's colours.
+
+**Revisions after review.** On load, `formats.motion` translates the three missile events in
+`CGUnit_C::HandleAnimEvent` to `releaseLeft`, `releaseRight` and `releaseChest`. The free import
+uses `releaseLeft` at frame 3. Comparing the cooked bytes found only the marker string and its
+length changed. The one-second limit still applies to unanswered predictions and missing melee results.
+For a confirmed missile the client first allows the launch flight time from `game.launch.flightTime`,
+including the five-yard minimum and rounding up to whole ticks. That wait is ours. It never delays a result.
+The last drawn landmarks follow the unit when its number changes, before the next picture fills them again.
+
+The sweep interpolates the hand and tip with four extra points per interval, keeping the blade
+length through the turn. Only the outer edge tears. Both strikes use the same contact flash.
+The 0.8 × 0.24 yard crystal trails 1.2 yards. Attached crystals draw at full light and on each
+tick use 1.5 times the light and 1.2 times the size for 200 ms. These values are ours.
+
+The load-time fit uses the strongest bone weight of each visible vertex, the hand attachment
+chains and the torso roles. It includes the worn shape selection and separate shoulder meshes.
+Both sets supplied all ten parts. Each plate rises 0.02 yards at its centre, comes from 0.5 yards
+out over 200 ms and keeps 0.05 yards of clearance from its measured surface. The five tendrils
+follow the posed ankles and knees, rising over 150 ms and sinking over 200 ms. Plate and segment
+centres sort together by camera depth before flashes. Only front faces go to the renderer.
+
+One six-sided tendril takes 15 × 6 × 6 vertices plus 6 × 3 at the point. Ten bodies with five each,
+ten six-triangle plates each, five upper and three foot crystals each and one tick flash each give
+10 × (2,790 + 180 + 192 + 288) = 34,500 vertices before culling. With three simultaneous sets
+of upper crystals and their tick flashes the count is 42,660. Further ticks can still add flashes.
+
+**After review, ten bodies in both views.** Same free setup as below, alternating the two builds
+over three runs each. The 540 samples per build include four simultaneous auras and one tick flash
+per body in the test driver's snapshot. Before, at `468e603`, median and 95th percentile were
+21.046 and 23.659 ms. After, 22.214 and 24.470 ms. The revised pass submitted 19,800 to 19,965
+effect vertices per view after culling. Slash and Rend were also checked at 30 and 60 frames
+per second. Both views of Beam, Impale, Pin, Burst and Lash matched `468e603` byte for byte in
+both sets, including audio. All 214 Rogue and Mage files still matched.
+
+**Original B2 measurements at `468e603`.** For one set per body we drew 5 × 24 upper crystals, 3 × 24 foot crystals, 5 × 8 × 6 tendril vertices
+and 10 × 6 plate vertices. That makes 492 vertices per body or 4,920 for ten. A simultaneous tick
+adds 32 × 9 per body, for 7,800. If all shields break on the tick, replacing each set of plates with
+24 × 6 fragment vertices gives 8,640. These counts describe the stated combination. Additional
+attackers can add up to two more sets of upper crystals per body and each tick still plays.
+
+**Client checks.** Both Studio views used the gate and matches over the in-memory connection in each
+content set, directly and with 100 ms delay each way and 2% simulated loss. All eleven casts were accepted.
+The 214 Rogue and Mage files matched byte for byte. Both views of Beam and Impale matched `8b49412`
+in both sets, picture and audio. In the full free duel all ability results and the winning step matched.
+Some auto-attack results appeared on different frames around the changed motions and reserved markers.
+The auto-attack outcomes and amounts were the same.
+
+**Original B2 frame time in milliseconds per view, free set.** Release builds on the same private display at
+960 × 540 with four llvmpipe workers. Times include client update, mixing, HUD, rendering and pixel
+readback. The duel uses the clip's inputs, with 2,670 samples from the first press through both views
+of the win. The stress tests add Infest, Bind, Harden and the slow to every visible body in the test
+driver and keep the tick flashes lit. Three runs of 90 frames from two views give 540 samples per case.
+Both measured views contained ten bodies in every ten-player run and drew 7,800 effect vertices each
+after the change. The stress combinations are synthetic. Tail times varied between runs.
+
+| Case | Median at `8b49412` | Median with B | 95th at `8b49412` | 95th with B |
+|---|---:|---:|---:|---:|
+| Full duel | 11.994 | 11.555 | 17.662 | 20.705 |
+| Two players with all four auras | 11.491 | 11.770 | 14.539 | 14.106 |
+| Ten players with all four auras | 21.214 | 22.051 | 34.566 | 24.363 |
+
+#### Receive order and interrupt comparisons
+
+**Accepted 20 December 2026.** WoW's `NETEVENTQUEUE::Poll` visits queued messages in order.
+`NetClient::HandleData` passes each to `ProcessMessage` in `Net/NetClient/NetClient.cpp`. In our
+protocol `CombatHit` and `CastEnded` share the ordered reliable channel. Through `f9cfef6`,
+`MatchView.events` emitted every cast ending before any hit in the same read. Now `ClientState`
+records how many hits precede each ending in `Picture.hitsBeforeEnd` and clears it with `ended`
+at each step. The view emits those hits before that ending and the remaining hits afterwards.
+A sort by tick alone would lose the order within a tick.
+
+At 30 yards Shard takes 48 ticks. The launches in the regression test are at 41 and 117.
+If hit 89 arrives with launch 117, it must finish the first flight before the new launch can
+retire an overdue missile. Otherwise the first hit consumes the new flight. Both views keep the
+second flight through tick 164 and show its impact at 165. With hit 89 omitted, only the second
+impact plays. A separate test interleaves three hits and two endings on one tick and checks the next read.
+
+**Why the interrupt recordings changed.** In `game/launch.d`, `land` emits `SpellLanded` before
+running effects. In `game/effects.d`, `interrupt` calls `stopCast`, which emits `CastStopped`.
+The previous replay showed the stop before the hit. Receive order puts the hit first, as the rules do.
+The landing cue now precedes stopping the cast loop and playing the fizzle. The reviewer independently
+confirmed the same sounds play on the same frame. `Mixer.fill` adds voices into floating-point samples.
+Changing the order of addition changes rounding. The largest absolute sample difference was
+2⁻²³ (−138.47 dBFS, or −138 dBFS rounded). This measurement sets no tolerance.
+
+| Replay | Files that changed from the original in each set | Differing float samples in views 0 and 1 | Peak difference |
+|---|---|---:|---:|
+| Kick against Frostbolt, `free-interrupt/` | `trace`, `0.f32`, `1.f32` | 5,534 and 5,215 | −144.49 dBFS |
+| Kick against Frostbolt, `wow-interrupt/` | `trace`, `0.f32`, `1.f32` | 18,834 and 16,659 | −138.47 dBFS |
+| Lash against Beam, `effects/free-prooflash/` | `0.f32`, `1.f32` | 4,198 and 5,885 | −144.49 dBFS |
+| Lash against Beam, `effects/wow-prooflash/` | `0.f32`, `1.f32` | 15,541 and 18,282 | −138.47 dBFS |
+
+Only frame 86 of each Kick trace changed, in both views. The other 208 of 214 Rogue and Mage files
+matched. All 20 effect picture streams and all 16 audio streams for Beam, Impale, Pin and Burst matched.
+These ten files are the entire accepted difference.
+
+**Separate baseline.** The [receive-order manifest](receive-order.sha256) lists all 214 Rogue and Mage
+files and all 40 effect streams. The local copies are in `local/compare/original-order/` and
+`local/compare/receive-order/`. The original `before/`, `all.sha` and effect manifests are unchanged.
+Compare the full file list and every SHA-256 digest, including both interrupt traces and every audio
+sample. A fresh replay must match exactly. Recordings stay local.
+
 ### Living weapon, step 4d1 part 2A
 
 Read in `Magic/MagicClient/Spell_C.cpp`. `SpellVisualsHandleCastStart` starts the precast kit.

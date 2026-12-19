@@ -55,16 +55,24 @@ Showing showingOf(const World world, const ref Unit unit, Motion ready) @safe
     return showing;
 }
 
+/// Identity survives queuing and belongs to one actor. Only a local prediction has a request.
+package struct Strike
+{
+    SpellId spell;
+    uint number, request;
+    bool playing, past, confirmed;
+    SpellLanded hit;
+    UnitId target;
+    string release;
+    double remaining = Stage.longest;
+}
+
 final class Stage
 {
     /// If the strike never gets to its marker, because something cut it off, the result shows anyway. The time is ours.
-    private enum float longest = 1;
+    package enum float longest = 1;
 
-    private struct Wound
-    {
-        UnitId target;
-        Motion motion;
-    }
+    private struct Wound { UnitId target; Motion motion; }
 
     private struct Actor
     {
@@ -72,6 +80,8 @@ final class Stage
         uint[Hand.max + 1] weapons;
         float facing = 0;
         bool aiming;
+        Strike[] abilities;
+        uint automatic;
         bool waits;                 /// for the marker, to show the blow
         Damaged blow;
         float waited = 0;
@@ -91,10 +101,7 @@ final class Stage
         this.spellMotions = spellMotions;
     }
 
-    Stage newStage() const
-    {
-        return new Stage(weaponMotions, spellMotions);
-    }
+    Stage newStage() const { return new Stage(weaponMotions, spellMotions); }
 
     /// In the order of the units' numbers.
     void add(const Look look, float facing)
@@ -140,16 +147,10 @@ final class Stage
     }
 
     /// Milliseconds into the strike or cast that it shows, or -1.
-    float intoAction(UnitId id) const
-    {
-        return actors[id.value - 1].animator.intoAction;
-    }
+    float intoAction(UnitId id) const { return actors[id.value - 1].animator.intoAction; }
+    float intoBase(UnitId id) const { return actors[id.value - 1].animator.intoBase; }
 
-    /// Milliseconds into what its legs do.
-    float intoBase(UnitId id) const
-    {
-        return actors[id.value - 1].animator.intoBase;
-    }
+    package ref Strike[] abilities(UnitId id) { return actor(id).abilities; }
 
     /// The stance while it attacks: by the main hand, or by the other when that has no weapon.
     Motion readyOf(UnitId id) const
@@ -171,9 +172,13 @@ final class Stage
 
     void predictInstant(UnitId id, SpellId spell, uint request)
     {
+        instant(id, spell, request);
+    }
+
+    package uint instant(UnitId id, SpellId spell, uint request)
+    {
         const motion = motionsOf(spell).launch;
-        if (motion != Motion.idle)
-            actor(id).animator.act(motion, request);
+        return motion == Motion.idle ? 0 : actor(id).animator.act(motion, request);
     }
 
     void refused(UnitId id, uint request)
@@ -206,9 +211,7 @@ final class Stage
                 (const CastStopped cast_) => lower(cast_.caster),
                 (const CastLaunched cast_) {
                     lower(cast_.caster);
-                    const motion = motionsOf(cast_.spell).launch;
-                    if (motion != Motion.idle)
-                        actor(cast_.caster).animator.act(motion);
+                    instant(cast_.caster, cast_.spell, 0);
                 },
                 (const _) {},
             );
@@ -229,14 +232,19 @@ final class Stage
         flinches(units);
         foreach (i, ref one; actors)
         {
+            const playing = one.animator.strikes[0];
             one.animator.advance(units[i], seconds);
             foreach (_; 0 .. one.animator.steps)
                 steps ~= UnitId(cast(uint) i + 1);
+            // Only marker-driven kits reserve their own markers. Other attacks share the original timing.
+            import std.algorithm : any;
+            const reserved = one.abilities.any!(s => s.number == playing && playing != one.automatic);
             foreach (marker; one.animator.reached)
             {
+                if (!one.waits || reserved) break;
                 if (marker.name == "react")
                     react(one, units);
-                else if (marker.name == "swing" && one.waits)
+                else if (marker.name == "swing")
                     swings ~= one.blow;
                 else if (marker.name == "hit")
                     strike(one, units);
@@ -266,10 +274,7 @@ final class Stage
         actor(id).animator.show(unit, matrices);
     }
 
-    private ref Actor actor(UnitId id)
-    {
-        return actors[id.value - 1];
-    }
+    private ref Actor actor(UnitId id) { return actors[id.value - 1]; }
 
     private void hear(const Damaged blow)
     {
@@ -287,7 +292,7 @@ final class Stage
         one.waits = true;
         one.waited = 0;
         const motions = motionsOf(one.weapons[blow.hand]);
-        one.animator.act(blow.hand == Hand.main ? motions.main : motions.off);
+        one.automatic = one.animator.act(blow.hand == Hand.main ? motions.main : motions.off);
     }
 
     private void hear(const SpellLanded landed)

@@ -1,6 +1,6 @@
 # Status
 
-Last updated 19 December 2026. Change this file in the same commit as the work it describes.
+Last updated 20 December 2026. Change this file in the same commit as the work it describes.
 
 ## Playing without WoW's files
 
@@ -39,8 +39,10 @@ Infest, Beam, Burst and Pin. Both have Harden on 6. The bodies, pictures, motion
 [stand-ins](audit/living-weapon-numbers.md#9-what-is-missing). In `free` the caster looks unarmed like the Mage
 but hits with the Mage's dagger. All eleven pictures there are its own, red for melee, blue for the caster and grey for Harden. In `wow` the outfit names for offline play are `melee` and `caster`.
 
-For the two new effects, press 3 on the caster at range, then 3 on the melee within five yards.
+For the two big hits, press 3 on the caster at range, then 3 on the melee within five yards.
 Look for the dark interval before the ray, and the red light moving down the main-hand sword before the thrust.
+At close range press 5 on the melee during Beam to see the charge break. Try 6 before Beam lands
+and again after the cooldown without taking damage to compare a shield breaking and expiring.
 To reduce shake, put a percentage from 0 to 100 in `local/shake.txt` before starting Studio. Without it Studio uses 100.
 
 **Shortcuts are refused now.** `tools/checkdeps` fails on folders of `data` in code, on options, classes, abilities, maps and sets that are not in `tools/approved.txt`, and on
@@ -286,11 +288,43 @@ The two functions that renumber pending damage moved unchanged from `client.view
 Both sets ran through the server directly and with 100 ms each way and 2% simulated loss. All 214 Rogue
 and Mage files match byte for byte. Beam's frames and audio match the merged part 2A in both views of both sets.
 
+**Play test, 19 December 2026.** Hampus played Beam and Impale. Both feel heavy. Keep their style
+and values. The other nine abilities feel slightly useless, partly because nothing shows when they hit.
+
+**Step 4d1 part 2B, merged.** Slash and Rend follow their own swing and contact,
+including while queued. Shard flies from the release marker. Rend and Infest pulse on server ticks.
+Burst takes its ten-yard radius from the targeting data. Infest, Pin, Bind, the slow and Harden follow
+aura slots on re-entry. Lash scatters an interrupted charge in its own colours. An exhausted shield
+breaks, an expired one fades. The [measurements and sources](audit/audit-11-feel.md#living-weapon-step-4d1-part-2b)
+include both views. All 214 Rogue and Mage files and both views of Beam and Impale still match.
+
+**Part 2B review.** Slash and Rend fill the blade sweep, with a torn rim on Rend. Both flash at contact.
+Infest stays bright between ticks. Shard has a larger crystal and tail. Harden fits the dressed model
+when it loads. Bind winds from the ankles to the knees. Both draw front faces in depth order. Unanswered
+predictions and missing melee results retain the one-second limit. Missile release names are translated
+on import. See [measurements](audit/audit-11-feel.md#living-weapon-step-4d1-part-2b).
+
+**Shard review.** Renumbering keeps the last drawn hand and chest of each unit still visible.
+Confirmed missiles get the flight time from `game.launch.flightTime` plus the existing second for
+a missing result. A new matching launch retires an overdue shot, even when the second trip is shorter.
+At 19 yards the release and path match through entry and removal. At 30 yards with `--loss`, both views
+show the crystal on frame 60 and impact on frame 61. The 214 Rogue and Mage files still match.
+
+**Batched delivery.** The client now presents hits and cast endings in receive order, including within
+one server tick. In both views a delayed hit from tick 89 delivered with the next launch at 117 leaves
+the second Shard in flight until tick 165. If the first hit never arrives, only the second impact shows.
+
+**Receive order accepted, 20 December 2026.** Kick and Lash now land before the interrupted cast
+stops on the same frame. [Audit 11](audit/audit-11-feel.md#receive-order-and-interrupt-comparisons)
+records the two changed traces, eight changed audio streams and their cause. The original comparisons
+remain available. The separate receive-order baseline checks all 214 Rogue and Mage files and all
+40 effect streams exactly.
+
 ## Next
 
-**Wait for the user's judgement of Beam and Impale** in the [two-window fight](#playing-the-living-weapon).
-The other nine abilities still use their stand-ins. Part 2B requires approval. See [the order](audit/living-weapon-numbers.md#9-what-is-missing).
-Step 4c still awaits the user's play test of the Rogue. Nobody has judged the feel or the sound of either set by hand.
+Hampus approved the free-set playtest of the melee and caster on 20 December 2026.
+Next is [step 4d1 part 3](audit/living-weapon-numbers.md#9-what-is-missing), both procs, stored
+Shards and Infest spreading on death. Step 4c still awaits the user's play test of the Rogue.
 
 **The bot fights say nothing about balance.** With season 8 gear, poisons and talents the mage wins 17 of 800 against the rogue; before, it won about 95%. The
 mage's bot stands still: it never kites, has no Blink, Deep Freeze or Water Elemental, and nobody has the PvP trinket. Judge balance with people.

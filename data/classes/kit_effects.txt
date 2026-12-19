@@ -86,3 +86,230 @@ spread = 45
 length = 0.18
 width = 0.035
 durationMs = 300
+
+[slash_trail]
+kit = slash_launch
+kind = sweep
+point = mainBlade
+colour = 255, 60, 60
+edgeColour = 190, 0, 30
+width = 0.3
+durationMs = 150
+
+[rend_trail]
+kit = rend_launch
+kind = sweep
+point = mainBlade
+colour = 255, 60, 60
+edgeColour = 190, 0, 30
+width = 0.45
+durationMs = 250
+ragged = true
+
+[slash_flash]
+kit = slash_impact
+kind = flash
+point = chest
+colour = 255, 90, 80
+edgeColour = 190, 0, 30
+startSize = 0.8
+durationMs = 100
+
+[rend_pulse]
+kit = rend_tick
+kind = flash
+point = chest
+colour = 255, 90, 80
+edgeColour = 190, 0, 30
+startSize = 0.6
+durationMs = 150
+
+[rend_splinters]
+kit = rend_tick
+kind = fragments
+point = chest
+colour = 160, 0, 32
+edgeColour = 16, 0, 6
+count = 6
+speed = 7
+spread = 45
+length = 0.18
+width = 0.035
+durationMs = 300
+
+[shard_crystal]
+kit = shard_flight
+kind = crystal
+point = mainHand
+colour = 221, 247, 255
+edgeColour = 105, 207, 255
+length = 0.8
+width = 0.24
+trailLength = 1.2
+
+[shard_fragments]
+kit = shard_impact
+kind = fragments
+point = chest
+colour = 221, 247, 255
+edgeColour = 105, 207, 255
+count = 8
+speed = 7
+spread = 45
+length = 0.18
+width = 0.035
+durationMs = 300
+
+[shard_flash]
+kit = shard_impact
+kind = flash
+point = chest
+colour = 221, 247, 255
+edgeColour = 105, 207, 255
+startSize = 0.7
+durationMs = 100
+
+[infest_crystals]
+kit = infest_state
+kind = crystal
+point = chest
+colour = 221, 247, 255
+edgeColour = 105, 207, 255
+length = 0.45
+width = 0.14
+pulseLight = 1.5
+pulseSize = 1.2
+count = 5
+riseMs = 150
+
+[infest_pulse]
+kit = infest_tick
+kind = flash
+point = chest
+colour = 221, 247, 255
+edgeColour = 105, 207, 255
+startSize = 0.6
+durationMs = 200
+
+[infest_fade]
+kit = infest_end
+kind = crystal
+point = chest
+colour = 221, 247, 255
+edgeColour = 105, 207, 255
+fallMs = 300
+
+[burst_ring]
+kit = burst_launch
+kind = spikes
+point = feet
+colour = 221, 247, 255
+edgeColour = 105, 207, 255
+count = 24
+length = 1.2
+width = 0.3
+riseMs = 100
+durationMs = 300
+fallMs = 400
+
+[burst_crystals]
+kit = burst_state
+kind = crystal
+point = feet
+colour = 221, 247, 255
+edgeColour = 105, 207, 255
+count = 3
+length = 0.25
+width = 0.1
+
+[pin_spike]
+kit = pin_state
+kind = spikes
+point = feet
+colour = 221, 247, 255
+edgeColour = 105, 207, 255
+count = 1
+length = 2
+width = 0.5
+riseMs = 80
+
+[pin_fragments]
+kit = pin_end
+kind = fragments
+point = chest
+colour = 221, 247, 255
+edgeColour = 105, 207, 255
+count = 12
+speed = 7
+spread = 45
+length = 0.18
+width = 0.035
+durationMs = 300
+
+[bind_tendrils]
+kit = bind_state
+kind = tendrils
+point = feet
+colour = 160, 0, 32
+edgeColour = 16, 0, 6
+count = 5
+width = 0.09
+riseMs = 150
+
+[bind_sink]
+kit = bind_end
+kind = tendrils
+point = feet
+fallMs = 200
+
+[lash_whip]
+kit = lash_launch
+kind = whip
+point = mainHand
+colour = 160, 0, 32
+edgeColour = 16, 0, 6
+width = 0.15
+durationMs = 200
+
+[lash_fragments]
+kit = lash_interrupt
+kind = fragments
+point = chest
+count = 20
+speed = 7
+spread = 45
+length = 0.18
+width = 0.035
+durationMs = 300
+
+[harden_plates]
+kit = harden_state
+kind = plates
+point = chest
+colour = 210, 220, 230
+edgeColour = 120, 140, 160
+clearance = 0.05
+travel = 0.5
+relief = 0.02
+riseMs = 200
+
+[harden_fragments]
+kit = harden_broken
+kind = fragments
+point = chest
+colour = 210, 220, 230
+edgeColour = 120, 140, 160
+count = 24
+speed = 7
+spread = 45
+length = 0.18
+width = 0.035
+durationMs = 300
+
+[harden_fade]
+kit = harden_end
+kind = plates
+point = chest
+colour = 210, 220, 230
+edgeColour = 120, 140, 160
+fallMs = 300

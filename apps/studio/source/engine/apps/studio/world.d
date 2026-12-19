@@ -162,6 +162,7 @@ Fighter loadFighter(Renderer renderer, FileSource files, const MotionDef[] defs,
     fighter.fills = fills;
     fighter.attachments = model.attachments;
     fighter.bones = readBones(file);
+    fighter.fit.measure(fighter.bones, model, fighter.shapes, fighter.handPoints);
     foreach (point; model.attachments)
         if (point.id == 17)             // WoW's point for the breath, at the mouth. The rest is WoW's too
             fighter.eyes = point.position.z + 0.0972f;
@@ -179,6 +180,10 @@ Fighter loadFighter(Renderer renderer, FileSource files, const MotionDef[] defs,
         addModel(renderer, name, thing.model, own);
         Instance one = {model: AssetId.of(name), fills: [filled(TextureSlot.item, thing.picture, text("picture ", i), true)]};
         fighter.attach(thing.point, one, thing.model.vertices);
+        if (thing.point == Point.rightShoulder || thing.point == Point.leftShoulder)
+            foreach (ref point; model.attachments)
+                if (point.id == thing.point)
+                    fighter.fit.shoulder(fighter.bones, point, thing.model.vertices);
     }
     return fighter;
 }

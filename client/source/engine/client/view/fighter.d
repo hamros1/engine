@@ -4,6 +4,7 @@ module engine.client.view.fighter;
 import engine.assets.animation : Bone;
 import engine.assets.model : Attachment, Vertex;
 import engine.client.sounds : SoundingBody;
+import engine.client.view.fitting : Fit;
 import engine.client.view.motions : MotionSet;
 import engine.client.view.stage : Look;
 import engine.core.math : Mat4, Quat, Vec3;
@@ -36,6 +37,7 @@ struct Fighter
     float eyes = 0;                 /// the height that the camera looks from
     float circle = 0;               /// the radius of the circle under it
 
+    Fit fit;
     Vec3 bladeTip;
 
     void attach(uint point, Instance item, const(Vertex)[] vertices)

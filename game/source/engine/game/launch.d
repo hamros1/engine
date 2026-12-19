@@ -134,6 +134,13 @@ private bool reaches(const World world, const ref SpellEffectDef effect, const r
     }
 }
 
+/// Time for a projectile between distinct units, measured at launch.
+Ticks flightTime(const World world, const ref SpellDef spell, UnitId caster, UnitId target) @safe
+{
+    const yards = max(distance(world.unit(caster), world.unit(target)), world.rules.combat.projectileDistanceMin);
+    return Ticks(cast(long) ceil(yards / spell.projectileSpeed * ticksPerSecond));
+}
+
 private void send(World world, const ref SpellDef spell, Projectile[] shots, bool triggered) @safe
 {
     foreach (ref shot; shots)
@@ -143,9 +150,7 @@ private void send(World world, const ref SpellDef spell, Projectile[] shots, boo
             land(world, shot, triggered);
             continue;
         }
-        const yards = max(distance(world.unit(shot.caster), world.unit(shot.target)),
-            world.rules.combat.projectileDistanceMin);
-        shot.arrives = world.now + Ticks(cast(long) ceil(yards / spell.projectileSpeed * ticksPerSecond));
+        shot.arrives = world.now + flightTime(world, spell, shot.caster, shot.target);
         world.projectiles ~= shot;
     }
 }

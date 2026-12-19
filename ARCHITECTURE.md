@@ -180,6 +180,12 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.view.channel` | One animation clip, its clock, blend and markers. The animator chooses and combines clips |
 | `client.view.visuals` | Selects kits from spell rows. Tracks the cast already shown, its release and contact feedback |
 | `client.view.attachments`, `client.view.effects` | Resolve points on the posed body and build the shapes in the frame |
+| `client.view.missile` | Releases projectiles from animation markers and tracks flight until the hit message |
+| `client.view.states` | Follows aura slots, ticks and removal reasons for persistent effects |
+| `client.view.shapes` | Builds crystals and spikes from their rows and body points |
+| `client.view.fitting` | Measures the visible dressed mesh once at load time and resolves plate and knee positions from the pose |
+| `client.view.solids` | Culls back faces and orders plates and tendril segments across bodies |
+| `client.view.sweep` | Interpolates the path from hand to blade tip for a filled sweep |
 | `client.view.impact` | The decaying camera offset for the participants |
 | `client.view.fighter` | Prepared bodies and equipment, their positions and scene instances |
 | `client.view.presentation` | Applies events and prediction to the stage, sounds and HUD. Fills the camera, frame and overlay |

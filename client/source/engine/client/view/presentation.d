@@ -106,12 +106,12 @@ final class Presentation
     {
         sounds.press(own, spell);
         if (request)
-            stage.predictInstant(own, spell, request);
+            visuals.press(own, spell, request);
     }
 
     void refused(uint request)
     {
-        stage.refused(own, request);
+        visuals.refused(own, request);
     }
 
     void followCast(SpellId stopped, SpellId spell)
@@ -152,21 +152,29 @@ final class Presentation
     void heard(const ref GameEvent event, bool predicted)
     {
         bool timed;
-        if (deferContact(event, timed))
+        // Aura removal reasons are for the persistent shapes only.
+        if (event.match!((const AuraRemoved e) { visuals.states.removed(e); return true; }, (const _) => false))
+            return;
+        if (deferContact(event, timed, predicted))
             return;
         if (!predicted && !timed)
             stage.heard([event]);
         sounds.heard([event], true);
     }
 
-    private bool deferContact(const ref GameEvent event, out bool timed)
+    private bool deferContact(const ref GameEvent event, out bool timed, bool predicted = false)
     {
         bool waiting;
         event.match!(
             (const CastStarted e) => visuals.begin(e),
-            (const CastStopped e) => visuals.stop(e.caster),
-            (const CastLaunched e) { timed = visuals.launch(e); },
+            (const CastStopped e) {
+                visuals.states.stopped(e);
+                visuals.stop(e.caster);
+            },
+            (const CastLaunched e) { timed = visuals.launch(e, predicted, world); },
             (const SpellLanded e) { waiting = visuals.defer(e); },
+            (const Damaged e) => visuals.tick(e),
+            (const AuraRemoved e) => visuals.states.removed(e),
             (const UnitDied e) => visuals.stop(e.unit),
             (const _) {},
         );
@@ -212,7 +220,7 @@ final class Presentation
     {
         visuals.advance(world, showings, seconds);
         stage.advance(showings, own, seconds);
-        foreach (hit; visuals.released())
+        foreach (hit; visuals.released(world, seconds))
         {
             const event = GameEvent(hit);
             stage.heard([event]);
@@ -299,6 +307,11 @@ final class Presentation
             import engine.core.math : Quat;
             const place = Mat4.transform(feet(id), Quat.around(Vec3(0, 0, 1), stage.hips(id)));
             visuals.points[i] = pointsOf(f.bones, f.attachments, f.handPoints[0], f.handPoints[1], f.bladeTip, place, matrices);
+            auto points = &visuals.points[i];
+            points.plates = f.fit.plates;
+            points.pose = matrices;
+            points.place = place;
+            f.fit.legsAt(f.bones, matrices, place, points.knees, points.ankles);
             // WoW fades the body out from two yards on; until the renderer can, it goes at once
             if (id == own && length(frame.camera.position - (feet(own) + Vec3(0, 0, side.fighter.eyes))) < 1.1f)
                 continue;
