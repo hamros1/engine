@@ -120,6 +120,8 @@ Suggestions by Claude. No agent builds on these before the user has agreed.
    WoW's Thunderstorm does the same: usable while stunned, and it throws back everybody near.
 7. **Harden fills Strain:** absorbed damage counts like lost health, as with WoW's Anti-Magic Shell. From [audit 18](audit/audit-18-modern-spells.md), as is the next one.
 8. **Overgrowth grabs:** the melee pulls back whoever gets more than 8 yards away while it lasts, each opponent once. Its 50% more damage could then come down.
+9. **Shapes on the ground as a warning,** only for attacks with at least 1 s of wind-up and for areas that stay. Tab targeting remains. First test: Open Core as a line
+   that locks its direction for the last second, so that one can step out of it. From WildStar, [audit 19](audit/audit-19-wildstar.md).
 
 ### Sketches of the other three classes
 
@@ -169,7 +171,7 @@ user one class at a time, after the living weapon has been played. **Nothing of 
 | Ultimate | Cursed blade: every hit sets off marks | Domain: a sealed-off area with rules of its own | Return: saves an ally from a killing blow |
 | Weakness | Weak without marks | Slow to set up | Easy to interrupt |
 
-**What WoW's bosses offer for these three,** with an answer to the first two questions below: [audit 17](audit/audit-17-npc-spells.md). Modern WoW's abilities: [audit 18](audit/audit-18-modern-spells.md).
+**What WoW's bosses offer for these three,** with an answer to the first two questions below: [audit 17](audit/audit-17-npc-spells.md). Modern WoW's abilities: [audit 18](audit/audit-18-modern-spells.md). WildStar's: [audit 19](audit/audit-19-wildstar.md).
 
 **Open in these:** how Heat can be both the price of speed and the payment for the ultimate; what the healer's abilities do with marks; what a feint or a decoy means with tab targeting.
 
