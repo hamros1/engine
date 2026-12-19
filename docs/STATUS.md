@@ -32,6 +32,7 @@ target, then ends. `studio script` plays the same from a list of keys and saves 
 **Step 2 checks.** The tests in `apps/rehearse/test/engine/apps/rehearse/test/world.d` play whole fights through `Gate` and `Matches`.
 They compare both views against the rules at each server tick once its last packet arrives, including on a seeded line with 100 ms delay each way and 2% loss.
 They also cover stealth and return, replacement login during a cast, and the next match on the same connections.
+A match with 92 players checks that each client receives all 91 other poses when the server splits a snapshot across two packets.
 Three deliberate faults each failed a test. They used unrounded facing, kept a removed unit, or answered the newest press regardless of request number.
 The last fault needed two presses of the same spell a tick apart to expose it.
 

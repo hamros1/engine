@@ -283,7 +283,8 @@ private final class Fight
     ushort[ulong] seats;
     bool compare;
 
-    this(ulong seed = 1, const ClassId[] roster = [mage, rogue], LinkSimulation line = LinkSimulation.init, ulong lineSeed = 0)
+    this(ulong seed = 1, const ClassId[] roster = [mage, rogue], LinkSimulation line = LinkSimulation.init, ulong lineSeed = 0, uint perSide = 1)
+    in (perSide && roster.length % perSide == 0)
     {
         this.line = line;
         this.lineSeed = lineSeed;
@@ -292,7 +293,8 @@ private final class Fight
         right.position = left.position + Vec3(3, 0, 0);         // within melee reach on the west floor
         auto rules = new Rules(baseline(root));
         plan = MatchPlan(areas(root)[0], rules, buildCollision(places), rules.tables.matchModes[0].id, 1, [left, right]);
-        foreach (i; 2 .. roster.length)
+        plan.perSide = perSide;
+        foreach (i; 2 .. roster.length / perSide)
         {
             // The real sight distance exceeds the arena. Put an observer just outside it.
             auto observer = left;
@@ -593,6 +595,23 @@ unittest // The dispatcher enforces session state. A refusal closes the connecti
     p.client.deliver(Refused(RefusedReason.full, 30));
     assert(p.client.closed && p.client.refusal.retrySeconds == 30);
     assertThrown!WireException(p.client.deliver(Welcome(1, 0, 60, 20)));
+}
+
+unittest // The real server splits 91 other units into 90 and 1 (audit 8, section 4.5).
+{
+    ClassId[92] roster = mage;
+    auto fight = new Fight(roster: roster, perSide: 46);
+    fight.run(2);
+    foreach (p; fight.players)
+        assert(p.client.world.units.length == 92 && !p.client.world.lastSnapshot);
+    fight.run();                                // the first scheduled snapshot, tick 3
+    foreach (p; fight.players)
+    {
+        const view = &p.client.world;
+        assert(view.lastSnapshot == 3);
+        foreach (ref unit; view.units)
+            assert(unit.pose.at == Tick(3) && unit.flags.has(MoverFlag.alive));
+    }
 }
 
 unittest // A split snapshot has one correction, and older poses cannot undo a new one.
