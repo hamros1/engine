@@ -61,7 +61,7 @@ Something alive is part of the body and grows into weapons. Agreed by the user o
 - **Lunge:** a tendril grabs the target. It pulls the melee to it, and the caster away from it.
 - **Dash:** a short burst in the direction of movement.
 - **Harden:** the skin becomes armour that absorbs damage for a moment, also while stunned.
-- **Strain:** fills by dealing and taking damage, and pays for the ultimate.
+- **Strain:** fills by dealing and taking damage, and pays for the ultimate. The body shows it and grows in four steps.
 - **Last stand:** once a round, below 25% health, Strain fills faster for a moment.
 - **Clash:** two heavy attacks that would land together cancel each other and throw both back.
 
@@ -69,7 +69,7 @@ Something alive is part of the body and grows into weapons. Agreed by the user o
 |---|---|---|
 | Look | Blades on the arms, tendrils from the lower back, low stance | Crystals from the shoulders, glowing core in the chest, upright |
 | 1 | **Slash:** fast basic attack | **Shard:** quick shot, usable while moving |
-| 2 | **Rend:** bleeding over time | **Infest:** shards that keep hurting |
+| 2 | **Rend:** bleeding over time | **Infest:** shards that keep hurting. If the target dies, they pass to an ally of theirs close by |
 | 3 | **Impale:** slow, heavy blow with a visible wind-up, throws the target back | **Beam:** strong charged shot that can be interrupted |
 | 4 | **Bind:** tendrils hold the target in place | **Burst:** spikes around you that slow enemies |
 | 5 | **Lash:** interrupts a cast | **Pin:** a spike that briefly stuns |
@@ -84,7 +84,7 @@ Something alive is part of the body and grows into weapons. Agreed by the user o
 |---|---|---|
 | Movement | Lunge has two charges, or slows the target | Lunge can also pull you to an ally, or has two charges |
 | Attack | Impale is faster, or hits harder on bleeding targets | Beam can be charged while moving, or hits harder on infested targets |
-| Defence | Harden heals you a little, or hurts attackers | Harden stops interrupts, or Burst roots instead of slowing |
+| Defence | Harden heals you a little, or, when an opponent breaks it, makes the next Impale ready at once | Harden stops interrupts, or Burst roots instead of slowing |
 
 **First things to test:** whether one spec beats the other too easily, and what happens when three players burst one target.
 
@@ -165,6 +165,8 @@ user one class at a time, after the living weapon has been played. **Nothing of 
 | 5 | Feint: a false attack | Silence: stops casting | Soul thread: shares damage with an ally |
 | Ultimate | Cursed blade: every hit sets off marks | Domain: a sealed-off area with rules of its own | Return: saves an ally from a killing blow |
 | Weakness | Weak without marks | Slow to set up | Easy to interrupt |
+
+**What WoW's bosses offer for these three,** with an answer to the first two questions below: [audit 17](audit/audit-17-npc-spells.md).
 
 **Open in these:** how Heat can be both the price of speed and the payment for the ultimate; what the healer's abilities do with marks; what a feint or a decoy means with tab targeting.
 

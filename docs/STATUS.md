@@ -285,6 +285,7 @@ finish. *No*: at most mentioned. **A subject that is not *yes* gets researched b
 | Privacy, age and legal duties when strangers have accounts | **No** | | Public test |
 | How we judge "fun": who plays, what we measure | Yes | audit 11 §7. The pass lines are guesses | End of the client slice |
 | Hero games: roles, ultimates, objectives, respawn, changing hero, time to die, movement; and what depth remains without aiming | Partly | [Audit 16](audit/audit-16-hero-games.md): builds, readability and the shows behind the living weapon. Missing: objectives, respawn, ultimates, time to die | Roadmap step 4g |
+| NPC spells as ideas for our classes | Yes | [Audit 17](audit/audit-17-npc-spells.md): boss scripts joined with Spell.dbc. Not their looks, and not creatures without a script | Each new class |
 | What WoW changed after 3.3.5a, and why | Yes | audit 13, from public sources, some seen only as search summaries | Tuning |
 
 **Limits of all of it.** The rules come from emulators and a decompiled client, and emulators may share each other's mistakes. Nothing was compared with
