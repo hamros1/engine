@@ -4,7 +4,8 @@ module engine.client.targeting;
 import engine.client.view.moves : Moves;
 import engine.core.math : length, Vec3;
 import engine.game.space : canSee, mayAttack;
-import engine.game.unit : UnitId;
+import engine.game.unit : Unit, UnitId;
+import engine.core.time : ticksPerSecond;
 import engine.game.world : World;
 import std.algorithm : max, min, sort;
 import std.math : atan2, cos, PI, sqrt;
@@ -40,7 +41,39 @@ struct Targeting
     private size_t place;
     private double sortedAt, usedAt = -double.infinity;
 
-@safe:
+@safe pure:
+
+    /// Reports a change separately from finding a candidate, which can be the old target.
+    bool next(const Candidate[] all, const ref Unit unit, double elapsedSteps, bool back, out bool changed)
+    {
+        const old = target;
+        const found = next(all, unit.body_.position, unit.body_.facing, elapsedSteps * 1000 / ticksPerSecond, back);
+        changed = found && old != target;
+        return found;
+    }
+
+    bool select(UnitId id)
+    {
+        if (target == id)
+            return false;
+        target = id;
+        return true;
+    }
+
+    bool hasEnemy(const ref Unit unit, const Unit[] units) const
+    {
+        return target && mayAttack(unit, units[target.value - 1]);
+    }
+
+    /// An attack goes over to the new target, and ends when there is none.
+    bool attack(const ref Unit unit, const Unit[] units, out UnitId id) const
+    {
+        if (!unit.attacking)
+            return false;
+        if (hasEnemy(unit, units))
+            id = target;
+        return true;
+    }
 
     /// The next enemy: those ahead before those around, the nearest first. The order stays while the key is pressed again within three
     /// seconds, so that nobody is passed over because they moved. Returns whether there is one.

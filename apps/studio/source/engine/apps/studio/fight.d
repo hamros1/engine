@@ -26,7 +26,7 @@ import engine.game.control : moveOf, MoveInput, OwnState, predict;
 import engine.game.defs : AuraKind, ClassId, MovementDef, Power, SpellFlag, SpellId, Stat;
 import engine.game.events;
 import engine.game.rules : Rules;
-import engine.game.space : canSee, mayAttack, mayTurn;
+import engine.game.space : canSee, mayTurn;
 import engine.game.step : Command, StartAttack, step, StopAttack, StopCasting, UseSpell;
 import engine.game.unit : Body, Medium, Unit, UnitId;
 import engine.game.world : World;
@@ -216,39 +216,38 @@ final class Fight
 
     private bool next(bool back)
     {
-        const unit = world.unit(own), old = targeting.target;
-        const found = targeting.next(candidatesOf(world, own), unit.body_.position, unit.body_.facing, elapsedSteps * 1000 / ticksPerSecond, back);
-        if (found && old != targeting.target)
+        bool selected;
+        const found = targeting.next(candidatesOf(world, own), world.unit(own), elapsedSteps, back, selected);
+        if (selected)
             changed();
         return found;
     }
 
     private void select(UnitId target)
     {
-        if (target == targeting.target)
-            return;
-        targeting.target = target;
-        changed();
+        if (targeting.select(target))
+            changed();
     }
 
-    /// An attack goes over to the new target, and ends when there is none.
     private void changed()
     {
         if (online)
             online.send(wire.SetTarget(online.view.number(targeting.target)));
         hud.targetChanged();
         sounds.selected(targeting.target.value != 0, hasEnemy);
-        if (!world.unit(own).attacking)
-            return;
-        if (targeting.target && mayAttack(world.unit(own), world.unit(targeting.target)))
-            give(StartAttack(targeting.target));
-        else
-            give(StopAttack());
+        UnitId target;
+        if (targeting.attack(world.unit(own), world.units, target))
+        {
+            if (target)
+                give(StartAttack(target));
+            else
+                give(StopAttack());
+        }
     }
 
     private bool hasEnemy() const
     {
-        return targeting.target && mayAttack(world.unit(own), world.unit(targeting.target));
+        return targeting.hasEnemy(world.unit(own), world.units);
     }
 
     /// As in WoW, whoever attacks nobody gets the nearest enemy.
