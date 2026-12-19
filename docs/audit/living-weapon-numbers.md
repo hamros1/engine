@@ -1,0 +1,164 @@
+# The living weapon: first version
+
+**Agreed by the user on 19 December 2026 as a first version**, to be changed after playing. [DESIGN.md](../DESIGN.md#the-first-class-the-living-weapon) says what the abilities are; this gives their
+numbers and rules. **New** marks what was added after the first agreement. An agent that needs a number or rule that is not here asks.
+
+**Sources.** Cast time, range, cost, cooldown, duration and base damage are read from Spell.dbc and its side tables. Shares of spell power and the speed of a charge are the emulators'
+(TrinityCore, CMaNGOS) or already in `data/baseline`. **Ours** marks a number that is not WoW's.
+
+## 1. The pace: bursts, not a trickle
+
+> Approach, burst, impact, recover. A burst lasts 5 to 8 seconds and takes a fifth to a third of a health bar. A kill takes three to five, and each can be answered.
+
+Fast actions, not fast deaths. If one combination killed, whoever began would win, and nobody could say why they lost.
+
+## 2. Both specs
+
+| Ability | WoW spell | Start with | Ours |
+|---|---|---|---|
+| Lunge | Feral Charge 16979 | 8 to 25 yards, 15 s cooldown, no global cooldown, 42 yards a second | Free. No root and no interrupt. **New:** the caster's pulls it 15 yards *away* from the target |
+| Dash, **new** | Blink 1953 for the 15 s | In the direction of movement. Does not free from stuns | 8 yards in 0.25 s, no global cooldown |
+| Harden | Anti-Magic Shell 48707 for the 5 s; Ice Barrier 43039 for the 30 s cooldown | Absorbs all schools, no global cooldown | 5,700, what Ice Barrier gives our mage. **New:** usable while stunned, as Barkskin 22812 is |
+| Strain | Rage, which also fills from damage dealt and taken | 0 to 100, starts at 0 | 1 for each 1% of the target's maximum health dealt, 1 for each 1% of one's own lost. No decay. The ultimate costs all 100 |
+
+Both have 100 Strain when an even duel is half over. With Dash, a spec has eight buttons and an ultimate. Dash belongs to movement, like the jump, so it gets a key
+there and no place on the bar.
+
+## 3. Melee
+
+**Energy:** 100, and 20 a second. Ours: WoW gives 10. No combo points. **Auto attacks do half of WoW's damage.** Ours: they are a trickle, and the abilities should count.
+
+| Ability | WoW spell | Start with | Ours |
+|---|---|---|---|
+| Slash | Sinister Strike 48638 | 45 energy, weapon damage + 180 | |
+| Rend | Rake 48574 | 40 energy, 176 + 1% of attack power, then 358 every 3 s for 9 s + 18% of attack power over the whole time | |
+| Impale | Slam 47475 | 1.5 s wind-up, weapon damage | 35 energy, + 1,500 instead of + 250. **New:** throws the target back 5 yards |
+| Bind | The root of Feral Charge 45334 | 4 s, melee range | 25 energy, 25 s cooldown |
+| Lash | Kick 1766 | 25 energy, 10 s cooldown, locks the school for 5 s, no global cooldown | |
+| Overgrowth | Bestial Wrath 19574 for + 50% damage; Recklessness 1719 for + 20% damage taken and 12 s | | The combination. Paid with Strain |
+
+**Proc, new:** each Slash on a target with Rend gives a stack for 10 s. At three the next Impale has no wind-up. Like Maelstrom Weapon.
+
+## 4. Caster
+
+**Mana**, as WoW's mage.
+
+| Ability | WoW spell | Start with | Ours |
+|---|---|---|---|
+| Shard | Ice Lance 42914 | Instant, 30 yards, 6% of base mana, 221 to 255 + 0.143 of spell power | Damage times 1.5. Stores 3, one comes back every 3 s |
+| Infest | Corruption 47813 | Instant, 30 yards, 14%, 180 every 3 s for 18 s + 0.2 each time | |
+| Beam | Fireball 42833 | 35 yards, 19%, 888 to 1,132 + 1.0 | 2.5 s cast instead of 3.5, 8 s cooldown. Arrives at once |
+| Burst | Blast Wave 42945 | 10 yards around, 7%, 30 s cooldown, 1,047 to 1,233, slows by 50% for 6 s | Share of spell power 0.193, that of our Frost Nova |
+| Pin | Shadowfury 47847 for range, cost and cooldown; Impact 12355 for the 2 s | Instant, 30 yards, 27%, 20 s cooldown | One target, no damage |
+| Open Core | Pyroblast 42891 | 5 s cast, 35 yards, 1,190 to 1,510 + 1.15 | Damage doubled, paid with Strain when it fires. **New:** throws the target back 10 yards |
+
+**Proc, new:** each Shard on a target with Infest gives a stack for 10 s. At three Beam is ready again and the next one charges twice as fast. Like Hot Streak.
+**Luck, new:** each tick of Infest has a chance of 10% to give a Shard back. Ours.
+
+**Schools.** Beam and Open Core are arcane, the rest nature. Lash then locks the beams and leaves the shards. With one school a single interrupt would silence the caster.
+
+## 5. Stats
+
+- Each spec has fixed stats: those of our season 8 rogue and mage. Nothing is collected.
+- **New:** a critical hit adds 50% for everyone. For spells that is WoW's number; its melee hits add 100%.
+- Choices come from talents. Points for haste, critical hits or health may come later, since they multiply the builds that must be tested.
+
+## 6. Talents
+
+| Talent | WoW spell | Start with |
+|---|---|---|
+| Lunge has two charges | None in 3.3.5a | 2 charges, 15 s each. Ours |
+| Lunge slows | Dazed 50259 | 50% for 3 s |
+| Caster: Lunge to an ally | Intervene 3411 | 8 to 25 yards |
+| Caster: Lunge has two charges, **new** | None in 3.3.5a | In place of "away from an enemy", which it now always does |
+| Impale is faster | Improved Slam 12862 | 0.5 s less |
+| Impale hits harder on bleeding targets | Rend and Tear 51269 | + 20% |
+| Beam can be charged while moving | None in 3.3.5a | Ours |
+| Beam hits harder on infested targets | Fire and Brimstone 47270 | + 10% |
+| Harden heals | None close | 5% of maximum health. Ours |
+| Harden hurts attackers | Thorns 53307 | 300 for each melee hit instead of 73. Ours |
+| Harden stops interrupts | Aura Mastery 31821 | While Harden lasts |
+| Burst roots instead of slowing | Frost Nova 42917 | 8 s, ends after some damage, diminishing returns |
+
+## 7. What it comes to
+
+On paper, after armour and resilience, before misses and critical hits. Melee: 29,434 health, 4,677 attack power. Caster: 26,953 health, 2,984 spell power, 24% haste.
+
+| Burst | Takes | Of the other's health | Answers |
+|---|---|---|---|
+| Lunge, Rend, Slash, Slash, Impale | 4.5 s | 21% | Harden; Dash or Pin during the wind-up |
+| Lunge, Rend, Slash three times, Impale without wind-up | 5 s | 25% | Harden at two stacks |
+| The first one with Overgrowth | 4.5 s | 31% | Keep away for 12 s, or strike back: it takes 20% more |
+| Infest, Pin, Beam, three Shards | 7 s | 21% | Lash the Beam, Harden, a pillar |
+| The same and the Beam that the stacks give | 8 s | 30% | Harden at two stacks |
+| Open Core alone | 4 s | 23% | Lash, Pin, a pillar |
+
+- Harden absorbs about 20% of a health bar, which is one ordinary burst. **The fight is about making the other use it, and bursting again before it is back.**
+- Pin lasts 2 s and Beam takes 2 s, but Beam can only begin 1 s after Pin, so there is a second to answer.
+- Without any answer a kill takes about 30 s for the melee and 27 s for the caster.
+
+## 8. Drama
+
+A big moment needs quiet ones around it. Only big hits shake, freeze or shout. The user chose five on 19 December 2026. The numbers are ours.
+
+| | Rule |
+|---|---|
+| **Hits that move you** | Impale throws the target back 5 yards, Open Core 10. A wall stops it, without extra damage |
+| **Transformation** | Overgrowth changes the body for as long as it lasts |
+| **Last stand** | Once a round, on falling below 25% health and surviving: Strain fills twice as fast for 10 s. No extra damage or health, so it offers a chance and does not turn the fight by itself |
+| **Clash** | When Impale or Beam would land while the target is within 0.25 s of finishing its own against the attacker, both are cancelled and both are thrown back 5 yards. The cooldowns and energy are spent. Open Core breaks through, and an Impale without wind-up does not clash |
+| **A real finish** | The last blow of a round, see below |
+
+The server decides a clash at the moment the first one lands, so nothing has to wait for the other.
+
+**What is seen and heard**
+
+| Moment | What is seen and heard |
+|---|---|
+| Wind-up of Impale, Beam, Open Core | The weapon grows or the core brightens over the whole wind-up. The sound rises and goes silent just before the strike |
+| Stacks | One, two, three parts of the body light up. The opponent can count them |
+| Big hit | Flash, the animation of both stands still for a moment, a small shake for those two players, the body is thrown back |
+| Overgrowth | The body changes within 0.5 s, the ground cracks, everybody near hears it. It stays visible while it lasts |
+| Harden | Plates close over the skin, and break when the absorb is used up |
+| Last stand | The living weapon wakes: a pulse through the whole body and a heartbeat. The opponent sees it too |
+| Clash | A bright flash between both, a metallic crash, both slide back |
+| The last blow | An animation and a sound of its own and a short pause. Only at the end of a round, never during a 6v6 |
+
+**Rules for effects.** They say something about the fight or they are left out. A body stays recognisable behind them. Each spec has its colour; friend or enemy stays with circle and bars.
+Freezing and shaking happen only on the screen: the server and the rules never wait, and control is never taken away. Shaking can be turned down, since it makes some people ill.
+
+Last stand and clash change who wins, so each is added and played alone, last. If one feels unfair, it goes. **Not thought through yet:** an escape from stuns, as
+WoW's PvP trinket, and breakable arenas.
+
+## 9. What is missing
+
+| Needed | For | New |
+|---|---|---|
+| Nothing but rows | Slash, Rend, Impale, Bind, Lash, Infest, Beam, Burst, Pin, Harden; faster Impale; stats | |
+| Effects in the world: glow on a body part, flash, beam, trail, cracks | Section 8 | `scene` and `render` know bodies, pictures on the ground and the interface, and no particles. Rows as WoW's visual kits (audit 11 §3) |
+| A power that fills by damage | Strain | The table `power_gains` of GAMEPLAY §6 |
+| Being moved: pulled, dashing, thrown back | Lunge, Dash, Impale, Open Core | One kind of movement that client and server compute alike. The hardest part, with 100 ms delay |
+| Stored uses; "at three stacks"; making a spell ready | Shard, both procs | Small kinds each |
+| Usable while stunned | Harden | A flag |
+| Something that happens once below a share of health; two casts that cancel each other | Last stand, clash | One kind each |
+| Choosing spec and talents | Both specs | Tables `specs` and `talents`, the choice in the messages, a check by the server |
+| A bleed or an own aura on the target; one spell for another; casting while moving; immunity to interrupts; hurting attackers; healing oneself | Talents, procs | One kind each |
+
+**Order.** It can be played after each step.
+
+1. The abilities that are only rows, with energy, auto attacks and critical hits as above.
+2. Simple effects for wind-up, hit, stacks and Harden.
+3. Strain and both ultimates, with the transformation.
+4. Lunge, Dash and being thrown back.
+5. The procs and stored Shards.
+6. Last stand. Then, after playing with it, the clash.
+7. Specs and talents.
+
+## 10. Not checked
+
+- Nothing was run in the rules; it is worked out on paper.
+- **Several against one.** Three ordinary bursts at once take two thirds of a health bar. Needs its own test in 3v3.
+- How often a clash happens with 100 ms delay, and whether a player can aim for one or it is luck.
+- Whether being thrown back helps or disturbs the melee, which has to get close again.
+- Lunge to an ally does nothing in 1v1.
+- The emulators' speed of a charge has a comment that says it is assumed.

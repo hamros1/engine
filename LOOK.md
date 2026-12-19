@@ -3,7 +3,9 @@
 How the game looks until the gameplay has proved itself. The aim is a plain, ordinary world, like an unpainted
 architect's model: believable shapes and proportions, no style. It must be pleasant enough to play for hours and easy to replace.
 
-**Stand-ins, since 19 December 2026:** the content set `free` uses assets that anyone may use, and `wow` reads the developer's own 3.3.5a client, whose files are never distributed. Spell effects stay off until the fight is fun.
+**Stand-ins, since 19 December 2026:** the content set `free` uses assets that anyone may use, and `wow` reads the developer's own 3.3.5a client, whose files are never distributed.
+
+**Spell effects and glow are allowed** (the user, 19 December 2026), since the fight has to feel dramatic. Bodies and places stay plain until the fight is fun.
 
 ## Characters
 
@@ -37,10 +39,13 @@ reads the same map rows as the server. It has no separate scenery model. The off
 When two Studio windows are tiled, keep the full action bar in each. For this test only, cap the interface scale at
 the width of the window divided by the width of the action bar row (ours).
 
-## Not allowed yet
+## Effects
 
-Particles, glows, trails, flashes, screen shake, bloom, colour grading, animated foliage and stylised shaders. WoW's stand-ins keep their own textures
-and props. Plain distance fog is allowed, because without it the edge of the terrain shows. A missile is a plain grey sphere.
+Particles, glows, trails, flashes and screen shake are allowed where they tell something about the fight: a wind-up, a hit, a buff, a transformation. A body must stay
+recognisable behind them. They belong to the client: the rules never wait for an effect. Their pictures are made by people and credited, as every other asset.
+
+**Not allowed yet:** bloom over the whole picture, colour grading, animated foliage and stylised shaders. WoW's stand-ins keep their own textures
+and props. Plain distance fog is allowed, because without it the edge of the terrain shows.
 
 ## How a fight stays readable
 

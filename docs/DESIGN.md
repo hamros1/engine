@@ -24,13 +24,15 @@ first decided to start with WoW's Rogue on assets that are free to use. That sho
 | Aiming | Tab targeting | Skill has to come from position, timing, movement and the choice of ability and target |
 | Who you play | A **class**, which says where the power comes from, with a **spec**, which says how you fight: melee, caster or healer | The spec sets the abilities, the ultimate and the silhouette |
 | The classes | Four: living weapon, machine body, psychic, curse user. [Below](#the-four-classes) | One at a time. Not every class has every role |
-| Abilities | About 5 to 7 for each spec, and one ultimate | Far fewer than a class in WoW |
+| Abilities | About 5 to 7 for each spec, and one ultimate. Dash is beside them, on a key for movement | Far fewer than a class in WoW |
 | Talents | Three rows for each spec, one of two in each row | Eight builds for each spec. A talent changes how an ability works. The opponent sees the choices before the round |
 | Main mode | Two teams over an objective, with respawn. **First: one control point** | Built from objective kinds in rows, as GAMEPLAY §6 says. An escorted payload can follow as a second kind |
 | Size of the main mode | 6v6. Which roles a team needs is [open](#open-for-the-user) | No rule in the code may assume it |
 | Changing class, spec or talents | During a match, only while dead or at the spawn | A player's unit can change its class. Client, server and messages must allow for it |
 | Smaller mode | Arena: 1v1, 2v2, 3v3, 5v5 | Elimination, as now |
-| Pace | Faster than WoW, by **faster actions, not faster deaths** | Short global cooldown, much movement, little waiting |
+| Pace | Faster than WoW, by **faster actions, not faster deaths**, and in **bursts**: approach, burst, impact, recover | Short global cooldown, much movement, little waiting. One burst takes a fifth to a third of a health bar and can be answered |
+| Drama | Every big hit changes the situation: hits that move you, transformation, last stand, clash, a real finish | Effects and glow are allowed where they tell something. Control is never taken away for a show |
+| Stats | Fixed for each spec. A critical hit adds 50% | Nothing is collected. Choices come from talents |
 | What we do better | **PvP balance** | It decides when two wishes collide |
 | Gear | **Equal for everyone** | Rewards are looks and rank. No trade, vendors, auction or loot |
 | Creatures, large battlegrounds | Maybe later | Not on the roadmap. A unit still need not be a player |
@@ -51,35 +53,39 @@ Order: the living weapon as melee and caster, then its healer, then the machine 
 ## The first class: the living weapon
 
 Something alive is part of the body and grows into weapons. Agreed by the user on 19 December 2026 as a **first version**, to be changed after playing.
+**The numbers, the WoW spell behind each and the rules of the procs and the dramatic moments:** [living weapon](audit/living-weapon-numbers.md).
 
 **Both specs**
 
-- **Lunge:** a tendril grabs the target and pulls you to it.
-- **Harden:** the skin becomes armour that absorbs damage for a moment.
-- **Strain:** fills as you fight and pays for the ultimate.
+- **Lunge:** a tendril grabs the target. It pulls the melee to it, and the caster away from it.
+- **Dash:** a short burst in the direction of movement.
+- **Harden:** the skin becomes armour that absorbs damage for a moment, also while stunned.
+- **Strain:** fills by dealing and taking damage, and pays for the ultimate.
+- **Last stand:** once a round, below 25% health, Strain fills faster for a moment.
+- **Clash:** two heavy attacks that would land together cancel each other and throw both back.
 
 | | Melee | Caster |
 |---|---|---|
 | Look | Blades on the arms, tendrils from the lower back, low stance | Crystals from the shoulders, glowing core in the chest, upright |
 | 1 | **Slash:** fast basic attack | **Shard:** quick shot, usable while moving |
 | 2 | **Rend:** bleeding over time | **Infest:** shards that keep hurting |
-| 3 | **Impale:** slow, heavy blow with a visible wind-up | **Beam:** strong charged shot that can be interrupted |
+| 3 | **Impale:** slow, heavy blow with a visible wind-up, throws the target back | **Beam:** strong charged shot that can be interrupted |
 | 4 | **Bind:** tendrils hold the target in place | **Burst:** spikes around you that slow enemies |
 | 5 | **Lash:** interrupts a cast | **Pin:** a spike that briefly stuns |
-| Ultimate | **Overgrowth:** much more damage, but you also take more | **Open Core:** a huge beam while you stand still |
+| Ultimate | **Overgrowth:** much more damage, but you also take more | **Open Core:** a huge beam while you stand still, throws the target back |
+| Pays with | Energy | Mana |
+| Proc | Three Slashes on a bleeding target: the next Impale has no wind-up | Three Shards on an infested target: Beam is ready again and charges twice as fast. Infest sometimes gives a Shard back |
 | Weakness | Little it can do at range once Lunge is used | Weak up close; its best attacks can be interrupted |
 
 **Talents, one of two in each row**
 
 | | Melee | Caster |
 |---|---|---|
-| Movement | Lunge has two charges, or slows the target | Lunge can also pull you to an ally, or away from an enemy |
+| Movement | Lunge has two charges, or slows the target | Lunge can also pull you to an ally, or has two charges |
 | Attack | Impale is faster, or hits harder on bleeding targets | Beam can be charged while moving, or hits harder on infested targets |
 | Defence | Harden heals you a little, or hurts attackers | Harden stops interrupts, or Burst roots instead of slowing |
 
-**Numbers.** Each ability starts from the closest WoW 3.3.5a spell, named beside it, and changes after playing. The list of those spells and numbers goes to the user before it is built.
-
-**First thing to test:** melee has an interrupt and a root, so it may beat the caster too easily.
+**First things to test:** whether one spec beats the other too easily, and what happens when three players burst one target.
 
 ## The greatest risk
 
@@ -125,7 +131,7 @@ Fast reactions and slow lines work against each other. What a player has to answ
 
 ## Open, for the user
 
-1. What each living weapon spec pays its abilities with, and how fast Strain fills. Needed for step 4d, with the numbers.
+1. An escape from stuns, as WoW's PvP trinket: is there one?
 2. Is there a tank? The first plan had two in a team of six. A fourth spec could be one.
 3. Which roles must a team have, and may two players have the same class and spec?
 4. The real names of the classes and specs.
