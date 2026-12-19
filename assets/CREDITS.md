@@ -35,6 +35,17 @@ The tables, court layout and gameplay are our own. No client archive is needed.
 | sprint.rgba | Lorc, [Sprint](https://game-icons.net/1x1/lorc/sprint.html) | BY, resampled RGBA |
 | dust-cloud.rgba | Lorc, [Dust cloud](https://game-icons.net/1x1/lorc/dust-cloud.html) | BY, resampled RGBA |
 | hood.rgba | Lorc, [Hood](https://game-icons.net/1x1/lorc/hood.html) | BY, resampled RGBA |
+| quick-slash-red.rgba | Lorc, [Quick slash](https://game-icons.net/1x1/lorc/quick-slash.html) | BY, resampled RGBA, recoloured |
+| ragged-wound-red.rgba | Lorc, [Ragged wound](https://game-icons.net/1x1/lorc/ragged-wound.html) | BY, resampled RGBA, recoloured |
+| bloody-sword-red.rgba | Lorc, [Bloody sword](https://game-icons.net/1x1/lorc/bloody-sword.html) | BY, resampled RGBA, recoloured |
+| tentacle-strike-red.rgba | Lorc, [Tentacle strike](https://game-icons.net/1x1/lorc/tentacle-strike.html) | BY, resampled RGBA, recoloured |
+| whiplash-red.rgba | Lorc, [Whiplash](https://game-icons.net/1x1/lorc/whiplash.html) | BY, resampled RGBA, recoloured |
+| frozen-arrow-blue.rgba | Lorc, [Frozen arrow](https://game-icons.net/1x1/lorc/frozen-arrow.html) | BY, resampled RGBA, recoloured |
+| infested-mass-blue.rgba | Lorc, [Infested mass](https://game-icons.net/1x1/lorc/infested-mass.html) | BY, resampled RGBA, recoloured |
+| embrassed-energy-blue.rgba | Lorc, [Embrassed energy](https://game-icons.net/1x1/lorc/embrassed-energy.html) | BY, resampled RGBA, recoloured |
+| spiky-explosion-blue.rgba | Lorc, [Spiky explosion](https://game-icons.net/1x1/lorc/spiky-explosion.html) | BY, resampled RGBA, recoloured |
+| crystal-growth-blue.rgba | Lorc, [Crystal growth](https://game-icons.net/1x1/lorc/crystal-growth.html) | BY, resampled RGBA, recoloured |
+| bolt-shield-grey.rgba | Lorc, [Bolt shield](https://game-icons.net/1x1/lorc/bolt-shield.html) | BY, resampled RGBA, recoloured |
 | atkinson.ttf | Braille Institute of America, Inc., [Atkinson Hyperlegible Regular][font] | SIL OFL 1.1, original TTF under a shorter file name |
 | OFL.txt | Braille Institute of America, Inc., [font licence][font] | SIL OFL 1.1, one trailing space removed |
 | magic1.wav | artisticdude, [RPG Sound Pack][rpg], battle/magic1.wav | CC0 on the download page, converted to PCM |
@@ -110,6 +121,9 @@ ffmpeg -i "$picture" -s 128x128 -pix_fmt rgba -f rawvideo "data/free/files/$name
 ffmpeg -i "$recording" -ac 1 -ar 48000 -c:a pcm_s16le "data/free/files/$name.wav"
 ```
 
+The eleven pictures of the living weapon come from the white-on-black SVG of the same pages. White becomes the first
+colour and black the second, the steps between in proportion. Red is FF5A50 on 1C0508, blue 9FE2FF on 06121C and
+grey D8D8D0 on 141414. The colours are ours, close to those of the abilities' effects.
 
 For the sixteen Step 4c cues, decode each source with FFmpeg using `-ac 1 -ar 48000 -f s16le`.
 Concatenate in the order above for Sprint and Vanish. For each result, scale signed samples by
