@@ -8,6 +8,16 @@ struct Moves
 {
     UnitId[] before;            /// by the new number, from 1: the old one, or none for a newcomer
 
+    /// Keep each survivor's last frame in its new slot. Newcomers start with empty slots.
+    package T[] arranged(T)(T[] values) const
+    {
+        auto result = new T[before.length];
+        foreach (i, id; before)
+            if (id)
+                result[i] = values[id.value - 1];
+        return result;
+    }
+
 @safe pure nothrow @nogc:
 
     /// The new number, or none for whoever left.

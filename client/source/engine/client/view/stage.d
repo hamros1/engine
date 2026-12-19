@@ -64,7 +64,7 @@ package struct Strike
     SpellLanded hit;
     UnitId target;
     string release;
-    double age = 0;
+    double remaining = Stage.longest;
 }
 
 final class Stage

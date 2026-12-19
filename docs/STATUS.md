@@ -301,8 +301,14 @@ include both views. All 214 Rogue and Mage files and both views of Beam and Impa
 **Part 2B review.** Slash and Rend fill the blade sweep, with a torn rim on Rend. Both flash at contact.
 Infest stays bright between ticks. Shard has a larger crystal and tail. Harden fits the dressed model
 when it loads. Bind winds from the ankles to the knees. Both draw front faces in depth order. Unanswered
-predictions and strikes missing a result expire after the existing one-second limit. Missile release names are
-translated on import. See [measurements](audit/audit-11-feel.md#living-weapon-step-4d1-part-2b).
+predictions and missing melee results retain the one-second limit. Missile release names are translated
+on import. See [measurements](audit/audit-11-feel.md#living-weapon-step-4d1-part-2b).
+
+**Shard review.** Renumbering keeps the last drawn hand and chest of each unit still visible.
+Confirmed missiles get the flight time from `game.launch.flightTime` plus the existing second for
+a missing result. A new matching launch retires an overdue shot, even when the second trip is shorter.
+At 19 yards the release and path match through entry and removal. At 30 yards with `--loss`, both views
+show the crystal on frame 60 and impact on frame 61. The 214 Rogue and Mage files still match.
 
 ## Next
 

@@ -6,7 +6,7 @@ import engine.client.view.attachments : Points;
 import engine.client.view.impact : Shake;
 import engine.client.view.moves : Moves;
 import engine.client.view.stage : Stage, Strike;
-import engine.client.view.missile : Missile;
+import engine.client.view.missile : flightSeconds, Missile, retireOverdue;
 import engine.client.view.states : States;
 import engine.client.view.sweep : sample;
 import engine.core.math : Vec3;
@@ -126,12 +126,8 @@ final class Visuals
     void arrange(UnitId own, const Moves moves)
     {
         this.own = own;
-        const old = aims;
-        aims = new Aim[moves.before.length];
-        points = new Points[aims.length];
-        foreach (i, id; moves.before)
-            if (id)
-                aims[i] = old[id.value - 1];
+        aims = moves.arranged(aims);
+        points = moves.arranged(points);
         states.arrange(moves);
         missiles = missiles.remove!((ref Missile m) => !m.arrange(moves));
         foreach (i; 0 .. aims.length)
@@ -244,17 +240,22 @@ final class Visuals
         *aim = Aim.init;
         if (kit.atSwing || row.flight)
         {
+            const limit = Stage.longest + (row.flight ? flightSeconds(world, done) : 0);
             auto list = stage.abilities(done.caster);
+            if (row.flight)
+                retireOverdue(list, done);
             if (predictedAction)
                 foreach (ref s; list)
                     if (!s.confirmed && s.spell == done.spell)
                     {
                         s.confirmed = true;
+                        if (row.flight)
+                            s.remaining = limit;
                         s.target = done.target;
                         return true;
                     }
             const n = predictedAction ? 0 : stage.instant(done.caster, done.spell, 0);
-            Strike s = {spell: done.spell, number: n, confirmed: true, target: done.target};
+            Strike s = {spell: done.spell, number: n, confirmed: true, target: done.target, remaining: limit};
             stage.abilities(done.caster) ~= s;
             return true;
         }
@@ -291,7 +292,7 @@ final class Visuals
         if (tables.kit(row.launch).atSwing || row.flight)
         {
             foreach (ref s; stage.abilities(hit.caster))
-                if (s.confirmed && s.spell == hit.spell && s.target == hit.target && !s.hit.target)
+                if (s.confirmed && s.remaining > 0 && s.spell == hit.spell && s.target == hit.target && !s.hit.target)
                 {
                     s.hit = hit;
                     if (hit.outcome == Outcome.critical)
@@ -348,7 +349,7 @@ final class Visuals
             foreach (ref s; stage.abilities(id))
             {
                 s.playing = s.number && s.number == playing;
-                s.age += seconds;
+                s.remaining -= seconds;
             }
         }
         size_t kept;
@@ -429,7 +430,7 @@ final class Visuals
         foreach (ref s; list)
         {
             const row = tables.find(s.spell);
-            if (s.age >= Stage.longest && !s.hit.target)
+            if (s.remaining <= 0 && !s.hit.target)
             {
                 missiles = missiles.remove!(m => m.follows(id, s));
                 continue;

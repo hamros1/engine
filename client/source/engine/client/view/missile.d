@@ -4,13 +4,34 @@ module engine.client.view.missile;
 import engine.client.view.attachments : Points;
 import engine.client.view.moves : Moves;
 import engine.client.view.visuals : KitEffectDef;
-import engine.client.view.stage : Strike;
+import engine.client.view.stage : Stage, Strike;
+import engine.core.time : ticksPerSecond;
 import engine.game.defs : SpellId;
+import engine.game.events : CastLaunched;
+import engine.game.launch : flightTime;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
 import engine.core.math : Vec3, normalized, length, dot;
 import std.algorithm : max, min;
 import std.math : sqrt;
+
+/// The result deadline uses the game's launch distance. The picture follows the moving target.
+package double flightSeconds(const World world, CastLaunched shot)
+{
+    if (!shot.target || shot.target == shot.caster)
+        return 0;
+    const ticks = flightTime(world, world.rules.spell(shot.spell), shot.caster, shot.target);
+    return double(ticks.count) / ticksPerSecond;
+}
+
+/// Results have no strike number. On the ordered stream a new launch can overtake
+/// an overdue result's grace period, especially when the second trip is shorter.
+package void retireOverdue(Strike[] previous, CastLaunched shot)
+{
+    foreach (ref s; previous)
+        if (s.confirmed && !s.hit.target && s.spell == shot.spell && s.target == shot.target && s.remaining <= Stage.longest)
+            s.remaining = 0;
+}
 
 struct Missile
 {

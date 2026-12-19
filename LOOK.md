@@ -66,6 +66,10 @@ A kit with `atSwing` belongs to the individual strike, even in a queue. Start it
 Wait for both hit marker and confirmation for its landing sound, flash and reaction. If the motion
 is cut off, show the confirmed contact immediately. Damage numbers and health never wait for these kits.
 A missile leaves on the clip's release event and follows the target. Its result comes from the server.
+Keep the last drawn landmarks of units still in sight across a change of numbers. For confirmed missiles,
+allow the game's flight time from launch before counting the existing second for a missing result.
+A new confirmed launch by the same caster of the same spell at the same target retires an overdue
+missile. Its result has no strike number and the second flight can be shorter than the first.
 State kits follow the aura on each target. Refresh keeps the shape. Only periodic damage starts a tick kit.
 Keep the body visible with several sets of crystals by spacing them apart and showing up to three sets.
 

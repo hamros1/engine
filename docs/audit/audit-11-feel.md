@@ -133,8 +133,10 @@ a spent shield or a 300 ms fade on expiry. A stop caused by the matching interru
 **Revisions after review.** On load, `formats.motion` translates the three missile events in
 `CGUnit_C::HandleAnimEvent` to `releaseLeft`, `releaseRight` and `releaseChest`. The free import
 uses `releaseLeft` at frame 3. Comparing the cooked bytes found only the marker string and its
-length changed. The stage forgets a strike still missing its result after the same one second
-as the existing limit, including an unanswered prediction.
+length changed. The one-second limit still applies to unanswered predictions and missing melee results.
+For a confirmed missile the client first allows the launch flight time from `game.launch.flightTime`,
+including the five-yard minimum and rounding up to whole ticks. That wait is ours. It never delays a result.
+The last drawn landmarks follow the unit when its number changes, before the next picture fills them again.
 
 The sweep interpolates the hand and tip with four extra points per interval, keeping the blade
 length through the turn. Only the outer edge tears. Both strikes use the same contact flash.
