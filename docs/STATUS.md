@@ -46,6 +46,10 @@ on the ordered stream (audit 8 §4.5). Both ends need rebuilding because the pro
 and a snapshot at the tick of a spawn updates the pose used for interpolation. Rehearsal tests exercise running after a delayed rematch, reusing a request
 while a previous cast finishes, jumping out of stealth, replay after a root and bar timing after confirmation.
 
+**Movement after a pause.** The server can guess up to six inputs while a client is paused (audit 14). Prediction now accepts
+a newer snapshot even if it acknowledges more inputs than the client sent. The next press follows the last guess. A rehearsal checks
+that the server takes that press immediately and the client smooths the correction without resending guessed inputs.
+
 **Cast timing after packet loss.** When several server ticks arrive together, the newest one limits the time left on the confirmed
 cast bar and global cooldown (audit 11 §5). A rehearsal delivers the start at tick 62 and a refusal at tick 68 together.
 The bar keeps its progress and fills by tick 174. The global cooldown shows 1116 ms left instead of 1216.

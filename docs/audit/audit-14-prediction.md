@@ -26,6 +26,8 @@ games with an authoritative server do it. Read on 18 December 2026, **mostly as 
 
 **Client, `client.predict`.** The same `steer` and `stepBody` as the server, from `game`. After an answer the remaining inputs are replayed. The difference to what was shown
 fades with 15% a step (half in 70 ms). Above 3 yards it jumps. What slows or holds the player comes with the same answer, because it has to be known to replay.
+If the client pauses, the server may already have guessed beyond the newest local input. Take the newer snapshot, smooth the correction as usual
+and start numbering after the last guess. There is nothing to replay or resend across that gap.
 
 **Client, `client.view`.** Others are shown 100 ms behind the newest state, at 20 states a second. Without a newer state they move on for at most 100 ms, then stand.
 

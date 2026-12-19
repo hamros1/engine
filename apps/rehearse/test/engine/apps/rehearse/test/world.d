@@ -343,7 +343,7 @@ private final class Fight
         return p;
     }
 
-    void run(uint count = 1)
+    void run(uint count = 1, Player paused = null)
     {
         foreach (_; 0 .. count)
         {
@@ -351,6 +351,8 @@ private final class Fight
             seconds = step / 60.0;
             foreach (p; players)
             {
+                if (p is paused)
+                    continue;
                 p.client.beginStep(step);
                 assert(!p.client.world.hits.length && !p.client.world.answers.length && !p.client.world.ended.length);
                 if (step % ticksPerSecond == 0 && p.client.state != State.newConnection)
@@ -378,7 +380,8 @@ private final class Fight
                     p.due ~= Sample.take(state, p.you, p.server.statistics.sentPackets, plan.area.sendEvery);
                     p.verify();                             // even a step in which nothing was sent
                 }
-                p.collect();
+                if (p !is paused)
+                    p.collect();
             }
         }
     }
@@ -1249,4 +1252,34 @@ unittest // Two inputs arrive together. The snapshot acknowledges the backstep b
     assert(view.own.state.body_ == predicted && view.own.shown == predicted.position);
     fight.run();
     assert(fight.matches.stateOf(p.session).units[0].body_ == predicted);
+}
+
+unittest // While one client paused the server used six guesses. The next local press must be number 8.
+{
+    auto fight = new Fight;
+    fight.run();
+    auto p = fight.players[1];
+    auto view = &p.client.world;
+    const start = view.own.state.body_.position;
+    p.send(p.client.move(Flags!Button(Button.forward), 0));
+    fight.run();
+    fight.run(6, p);                                // ticks 3 through 8
+    const late = p.client.move(Flags!Button.init, 0);
+    assert(late.newest == 2);
+    p.send(late);
+    fight.run();                                    // tick 9, stopped after the six guesses
+    assert(view.reported.lastInput == 7 && view.reported.at == Tick(9));
+    assert(abs(view.reported.body_.position.x - start.x - 7 * 7.0 / 60) < 0.00001);
+    assert(view.own.state == view.reported);
+    assert(!view.own.recent(8).length);
+    // Show the correction gradually. The local unit had run for just one step before the reply.
+    assert(abs(view.own.shown.x - start.x - 7.0 / 60) < 0.00001);
+    const fresh = p.client.move(Flags!Button(Button.left), 0);
+    assert(fresh.newest == 8 && fresh.lastSnapshot == 9);
+    const recent = view.own.recent(8);
+    assert(recent.length == 1 && recent[0].number == 8);
+    p.send(fresh);
+    fight.run();
+    const position = fight.matches.stateOf(p.session).units[1].body_.position;
+    assert(abs(position.y - start.y - 7.0 / 60) < 0.00001 && view.own.state.body_.position == position);
 }

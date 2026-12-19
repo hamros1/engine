@@ -44,7 +44,13 @@ struct Mover
     MoveInput[] recent(uint count) const
     {
         MoveInput[] result;
-        const first = now.lastInput > count ? now.lastInput - count + 1 : 1;
+        // Only a continuous run of local inputs can be repeated. Guesses have no local entry.
+        auto first = now.lastInput + 1;
+        while (count && first > 1 && inputs[(first - 1) % $].number == first - 1)
+        {
+            --first;
+            --count;
+        }
         foreach (number; first .. now.lastInput + 1)
             result ~= inputs[number % $];
         return result;
@@ -53,10 +59,11 @@ struct Mover
     /// Goes back to what the server says, and does again what it did not know yet. Returns how far off the guess was.
     float answer(const OwnState state)
     {
-        if (state.at <= answeredAt || state.lastInput > now.lastInput)
+        if (state.at <= answeredAt)
             return 0;
         answeredAt = state.at;
-        const newest = now.lastInput;
+        // During a client pause the server may have guessed past the last local input.
+        const newest = max(now.lastInput, state.lastInput);
         const before = now.body_.position;
         now = state;
         const oldest = newest >= inputs.length ? newest - cast(uint) inputs.length + 1 : 1;
