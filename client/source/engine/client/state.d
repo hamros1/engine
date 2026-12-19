@@ -248,7 +248,7 @@ struct ClientState
             unit.pose = Pose(at, vector(position), cast(float) decodeFacing(mover.facing), medium(mover.flags));
             unit.flags = mover.flags;
             unit.track.heard(unit.pose);
-            if (!unit.flags.has(MoverFlag.alive) && unit.pose.medium == Medium.ground)
+            if (!unit.flags.has(MoverFlag.alive))
                 unit.track.stop();
         }
     }
@@ -270,6 +270,8 @@ struct ClientState
                     world.own.died();
                 world.casts.finish();
             }
+            else
+                unit.track.stop();
         }
     }
 

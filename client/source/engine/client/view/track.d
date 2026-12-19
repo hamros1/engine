@@ -70,7 +70,7 @@ struct Track
 
 @safe pure nothrow @nogc:
 
-    /// Interpolate up to the last known pose without projecting motion beyond it.
+    /// Stop extending a run or swim, but keep interpolating and allow a fall to continue.
     void stop()
     {
         stopped = true;
@@ -122,7 +122,7 @@ struct Track
             return poses[0];
         if (after == count)
         {
-            if (count == 1 || stopped)
+            if (count == 1 || stopped && poses[count - 1].medium != Medium.air)
                 return poses[count - 1];
             const until = min(time, poses[count - 1].at.number + cast(double) onwards);
             return between(poses[count - 2], poses[count - 1], until);

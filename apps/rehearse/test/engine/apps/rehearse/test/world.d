@@ -258,6 +258,10 @@ private final class Player
                 foreach (ref unit; client.world.units)
                     assert(unit.flags.has(MoverFlag.alive) == (unit.vitals.health != 0));
             // Health zero must take effect even if the following snapshot is still in flight.
+            if (packet.op == Opcode.vitals)
+                foreach (id, ref unit; client.world.units)
+                    if (id != you && !unit.vitals.health && unit.pose.medium != Medium.air)
+                        assert(unit.track.shown(unit.vitals.tick + 2 * Track.delay).position == unit.pose.position);
             if (client.world.own && !client.world.units[you].vitals.health)
             {
                 assert(!client.world.own.state.alive && !client.world.own.state.mayTurn);
@@ -317,14 +321,17 @@ private final class Fight
     ushort[ulong] seats;
     bool compare;
 
-    this(ulong seed = 1, const ClassId[] roster = [mage, rogue], LinkSimulation line = LinkSimulation.init, ulong lineSeed = 0, uint perSide = 1)
+    this(ulong seed = 1, const ClassId[] roster = [mage, rogue], LinkSimulation line = LinkSimulation.init, ulong lineSeed = 0,
+        uint perSide = 1, bool pool = false)
     in (perSide && roster.length % perSide == 0)
     {
         this.line = line;
         this.lineSeed = lineSeed;
         const places = smallArena(root);
         auto left = standingAt(places, "blue"), right = standingAt(places, "red");
-        right.position = left.position + Vec3(3, 0, 0);         // within melee reach on the west floor
+        if (pool)
+            left.position = Vec3(-1.5f, -20, -2.2f);          // small_arena pool, 1.9 yards below the surface
+        right.position = left.position + Vec3(3, 0, 0);     // within melee reach
         auto rules = new Rules(baseline(root));
         plan = MatchPlan(areas(root)[0], rules, buildCollision(places), rules.tables.matchModes[0].id, 1, [left, right]);
         plan.perSide = perSide;
@@ -1511,26 +1518,34 @@ unittest // A queued cast can wait through several instants on successive global
 
 unittest // A teammate survives, so the death between snapshots does not end this match.
 {
-    foreach (jump; [false, true])
+    foreach (medium; [Medium.ground, Medium.air, Medium.water])
     {
-        auto fight = new Fight(0, [rogue, rogue, rogue, rogue], perSide: 2);
+        const jump = medium == Medium.air;
+        auto fight = new Fight(0, [rogue, rogue, rogue, rogue], perSide: 2, pool: medium == Medium.water);
         fight.run();
         auto attacker = fight.players[0], victim = fight.players[1];
         attacker.send(SetAttack(2));
-        foreach (_; 0 .. 43)
+        foreach (_; 0 .. 42)
         {
             attacker.castSpell(strike, 2);
-            fight.run(59);
-            if (fight.step == 2580)
+            fight.run(60);
+        }
+        attacker.castSpell(strike, 2);
+        fight.run(48);
+        // Keep the victim moving across several snapshots so viewers would normally extrapolate.
+        foreach (tick; 2570 .. 2582)
+        {
+            if (!jump || tick == 2581)
                 victim.send(victim.client.move(jump ? Flags!Button(Button.jump) : Flags!Button(Button.forward), PI));
             fight.run();
         }
+        const previous = attacker.client.world.units[2].pose;
         auto view = &victim.client.world;
         assert(view.units[2].vitals.health && view.lastSnapshot == 2580);
         const start = view.reported.body_.position;
         attacker.castSpell(strike, 2);
         fight.run(1, victim);
-        // Input 2 was already guessed on the server. Its late prediction must leave no slide.
+        // This input was already guessed on the server. Its late prediction must leave no slide.
         victim.send(victim.client.move(Flags!Button(Button.forward), 0));
         victim.collect();
         assert(view.match.phase == MatchPhase.running && view.match.deaths == [0, 1]);
@@ -1538,18 +1553,25 @@ unittest // A teammate survives, so the death between snapshots does not end thi
         assert(!view.own.state.alive && !view.own.state.mayTurn);
         foreach (p; fight.players)
             assert(p.client.world.lastSnapshot == 2582 && !p.client.world.units[2].flags.has(MoverFlag.alive));
-        assert(view.reported.lastInput == 2);
+        assert(view.reported.lastInput == (jump ? 2 : 13));
         // No steering after death. At 2/60 and 3/60 seconds, height is 7.9555 t - 19.2911 t² / 2.
         const at = view.own.state.body_;
-        // Crippling Poison slows by 70%. One running step covers 7 * 0.3 / 60 yards.
-        const x = start.x - (jump ? 0 : 0.035);
+        assert(at.medium == medium);
+        // Crippling Poison slows by 70%. One step covers 7 * 0.3 / 60 running or 4.722 * 0.3 / 60 swimming.
+        const x = start.x - (jump ? 0 : medium == Medium.water ? 0.02361 : 0.035);
         assert(abs(at.position.x - x) < 0.00001 && view.own.shown == at.position);
-        if (!jump)
+        const seen = &attacker.client.world.units[2];
+        assert(seen.pose.at == Tick(2582) && seen.pose.medium == medium);
+        if (jump)
         {
-            const seen = &attacker.client.world.units[2];
-            assert(seen.pose.at == Tick(2582));
-            // The death pose is one 1/32-yard step from the previous one. Interpolate up to it.
-            assert(seen.track.shown(2581 + Track.delay).position.x == start.x - 1.0 / 64);
+            // The first two steps rose 0.254466 yards, rounded to 8/32. Project one step further.
+            assert(seen.track.shown(2583 + Track.delay).position.z == seen.pose.position.z + 4.0 / 32);
+        }
+        else
+        {
+            // Tick 2581 is halfway between the last two reported positions.
+            assert(previous.at == Tick(2580) && previous.position.x > seen.pose.position.x);
+            assert(seen.track.shown(2581 + Track.delay).position.x == (previous.position.x + seen.pose.position.x) / 2);
             assert(seen.track.shown(2582 + 2 * Track.delay).position == seen.pose.position);
         }
         assert(abs(at.position.z - start.z - (jump ? 0.254466 : 0)) < 0.00001);
