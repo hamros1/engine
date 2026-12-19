@@ -106,6 +106,8 @@ struct Track
     Pose shown(double serverTime) const
     in (count > 0)
     {
+        if (finished)
+            return poses[count - 1];
         const time = serverTime - delay;
         size_t after;
         while (after < count && poses[after].at.number <= time)
@@ -114,8 +116,8 @@ struct Track
             return poses[0];
         if (after == count)
         {
-            if (count == 1 || finished)
-                return poses[count - 1];
+            if (count == 1)
+                return poses[0];
             const until = min(time, poses[count - 1].at.number + cast(double) onwards);
             return between(poses[count - 2], poses[count - 1], until);
         }

@@ -57,8 +57,9 @@ against health lost and cover jitter reversing login order or separating the res
 A second press refused during a confirmed cast must restore the first bar with its elapsed time and original cooldown. A deliberate fault
 that erased the bar now fails the rehearsal test.
 
-**Final movement.** The server sends a snapshot on every match's last tick. The result stops replay of unaccepted input, smoothing and
-extrapolation of other units. Tests check the final positions and whether each unit is alive, held, allowed to turn, airborne or in water.
+**Final movement.** The server sends a snapshot on every match's last tick. The result ends input replay and smoothing for the owner.
+Other units show their last pose immediately, without the usual 100 ms delay or extrapolation. Tests check final positions on arrival and two
+seconds later. They also check whether each unit is alive, held, allowed to turn, airborne or in water.
 The last tick also reports all changed health and power, including visible units that nobody selected. A duel with neither player selecting
 a target checks that both know the final values while combo points remain private.
 

@@ -147,7 +147,11 @@ private struct Sample
                     assert(abs(seen.pose.facing - body_.facing) <= PI / 65536 + 0.00001);
                     assert(seen.track.shown(at.number + Track.delay).position == seen.pose.position);
                     if (over)
-                        assert(seen.track.shown(at.number + 2 * ticksPerSecond).position == seen.pose.position);
+                    {
+                        // The normal six-step interpolation delay ends with the result.
+                        assert(seen.track.shown(at.number) == seen.pose);
+                        assert(seen.track.shown(at.number + 2 * ticksPerSecond) == seen.pose);
+                    }
                 }
                 assert(seen.pose.medium == body_.medium);
             }
