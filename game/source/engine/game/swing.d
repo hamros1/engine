@@ -9,7 +9,7 @@ import engine.game.defs;
 import engine.game.events;
 import engine.game.hit : rollSwing;
 import engine.game.launch : weaponDamage;
-import engine.game.modifiers : damageDoneFactor, percentFactor;
+import engine.game.modifiers : criticalDamageFactor, damageDoneFactor, percentFactor;
 import engine.game.procs : runHandProcs;
 import engine.game.space;
 import engine.game.unit;
@@ -75,6 +75,9 @@ private void swing(World world, ref Unit attacker, Hand hand) @safe
         return;
     }
     hit.amount = weaponDamage(world, attacker, hand, false) * damageDoneFactor(world.rules, attacker, schools);
+    hit.amount *= percentFactor(world.rules, attacker, AuraKind.modAutoAttackDamagePercent);
+    if (hit.outcome == Outcome.critical)
+        hit.amount *= criticalDamageFactor(world.rules, attacker, schools);
     if (hand == Hand.off)
         hit.amount *= rules.offHandShare * percentFactor(world.rules, attacker, AuraKind.modOffHandDamagePercent);
     apply(world, hit);
