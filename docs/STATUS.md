@@ -239,7 +239,7 @@ issue found during review predates the client work. A unit disconnected while ru
 ## Next
 
 **[Step 4c](ROADMAP.md#continue-here) awaits play by the user**, and is the last work on WoW's Rogue. Step 4c2 awaits review.
-Step 4d1 starts with a proposal for the user. Nothing from the [living weapon](DESIGN.md#the-first-class-the-living-weapon) is built.
+See [ROADMAP](ROADMAP.md#continue-here) for the next step.
 Nobody has judged the feel or the sound of either set by hand.
 
 **The bot fights say nothing about balance.** With season 8 gear, poisons and talents the mage wins 17 of 800 against the rogue; before, it won about 95%. The
