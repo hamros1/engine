@@ -11,6 +11,7 @@ import engine.core.time : Tick, ticksPerSecond, toMs;
 import engine.game.cast_ : freeFrom;
 import engine.game.control : Button, ownState, OwnState;
 import engine.game.defs : ClassId, SpellId, Stat;
+import engine.game.events : PowerGained;
 import engine.game.mapdata : buildCollision, standingAt;
 import engine.game.rules : Rules;
 import engine.game.space : canSee;
@@ -20,10 +21,11 @@ import engine.net : Connection, LinkSimulation, memoryPair, NetChannel = Channel
 import engine.protocol;
 import engine.server.gate : Admission, FromGate, Gate, GateRules;
 import engine.server.matches : Character, MatchPlan, Matches;
-import std.algorithm : filter;
+import std.algorithm : canFind, filter;
 import std.array : array;
 import std.math : abs, PI;
 import std.conv : to;
+import std.sumtype : match;
 
 private enum root = "../..";
 private enum mage = ClassId(1), rogue = ClassId(2);
@@ -41,7 +43,7 @@ private struct Sample
     struct Saved
     {
         int maxPower;
-        bool mayTurn, held;
+        bool mayTurn, held, gained;
         const Unit unit;                    // only its value fields are used
         const(Aura)[] auras;                // copy the changing elements too
     }
@@ -63,7 +65,6 @@ private struct Sample
         if (s.over)
         {
             import engine.game.events : MatchEnded;
-            import std.sumtype : match;
             foreach (ref event; world.events)
                 event.match!(
                     (const MatchEnded result) { if (!result.draw) s.winner = result.winner; },
@@ -81,7 +82,10 @@ private struct Sample
             if (canSee(world, *viewer, unit))
             {
                 const state = ownState(world, unit.id, 0);
-                s.visible ~= Saved(world.maximumOf(unit, world.rules.class_(unit.class_).power), state.mayTurn, state.limits.held,
+                const power = world.rules.class_(unit.class_).power;
+                const gained = world.events.canFind!((ref event) => event.match!(
+                    (const PowerGained gain) => gain.unit == unit.id && gain.power == power && gain.amount > 0, (const _) => false));
+                s.visible ~= Saved(world.maximumOf(unit, power), state.mayTurn, state.limits.held, gained,
                     unit, unit.auras.filter!(a => !world.rules.isPassive(a.spell)).array);
             }
         foreach (ref row; world.rules.tables.classSpells)
@@ -116,8 +120,8 @@ private struct Sample
             assert(seen.vitals.health == unit.health);
             assert(seen.vitals.comboPoints == (own ? unit.comboPoints : 0));
             const power = unit.powers[rules.class_(unit.class_).power].whole;
-            // Regeneration is sampled at 10 Hz. Spending and damage are immediate.
-            assert(seen.vitals.power == power || (!over && seen.vitals.power < power && at.number - seen.vitals.tick < 6));
+            // Only regeneration can wait for the next 10 Hz report.
+            assert(seen.vitals.power == power || (!over && !saved.gained && seen.vitals.power < power && at.number - seen.vitals.tick < 6));
             assert(seen.casting.spell == unit.cast_.spell.value);
             if (unit.isCasting)
             {
@@ -416,7 +420,7 @@ unittest // Whole fights through the gate. Every tick is checked once, after its
     }
     const loss = LinkSimulation(100, 0, 2, 100);
     const jitter = LinkSimulation(100, 20, 2, 100);
-    foreach (example; [Example.init, Example(1, loss), Example(8, jitter, 80, true), Example(62, jitter, 620, false, true)])
+    foreach (example; [Example.init, Example(1, loss), Example(8, jitter, 80, true), Example(5, jitter, 50, false, true)])
     {
         const delayed = example.line.delayMs > 0;
         auto fight = new Fight(example.seed, line: example.line, lineSeed: example.lineSeed);
@@ -1127,6 +1131,46 @@ unittest // A missile ends the match while the next cast is in progress.
     assert(other.client.world.casts.shown.spell == bolt);
     other.client.deliver(view.match);
     assert(!other.client.world.casts.shown.spell && other.client.world.casts.shown.globalLeft(other.client.nowMs) == 0);
+}
+
+unittest // A spell restores energy between the normal regeneration updates.
+{
+    auto fight = new Fight(3, [rogue, rogue]);
+    auto one = fight.players[0], two = fight.players[1];
+    fight.run();
+    one.castSpell(strike, 2);
+    fight.run();
+    const injured = two.client.world.units[2].vitals.health;
+    assert(injured < one.client.world.units[2].vitals.health);
+    one.send(SetTarget(2));
+    fight.run();
+    assert(one.client.world.units[2].vitals.health == injured);
+
+    // Unit 1 is unselected. The first update is due 15 steps after the spawn at tick 1.
+    fight.run(12);
+    assert(two.client.world.units[1].vitals.power == 100);
+    fight.run();
+    const energy = two.client.world.units[1].vitals;
+    // 45 energy spent, 36 refunded and 15 steps of 12.5 energy per second.
+    assert(energy.tick == 16 && energy.power == 94);
+    two.send(SetTarget(1));
+    fight.run(45);
+    one.castSpell(strike, 2);
+    fight.run(29);
+    const state = fight.matches.stateOf(one.session);
+    const power = state.rules.class_(rogue).power;
+    // Back at 100 before tick 62. After spending 45, 29 steps restore 6.04 energy.
+    assert(state.now == Tick(90) && state.units[0].powers[power].whole == 61);
+    foreach (p; fight.players)
+        assert(p.client.world.units[1].vitals.power == 60);  // one regenerated point is still waiting
+    fight.run();
+    // Combat Potency grants 15 at tick 91. Both viewers must get all 61 + 15 immediately.
+    assert(state.units[0].powers[power].whole == 76);
+    foreach (p; fight.players)
+    {
+        const seen = p.client.world.units[1].vitals;
+        assert(seen.tick == 91 && seen.power == 76);
+    }
 }
 
 unittest // Neither player selects a target. The last hit can land between the usual 15-step updates.

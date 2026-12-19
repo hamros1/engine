@@ -113,6 +113,11 @@ and other players stop extrapolating a run or swim as soon as zero health arrive
 when its snapshot arrives. An observer who loses sight of a jumping player during Vanish gets the airborne pose on the tick
 death reveals that player. Zero health also clears the owner's remaining movement correction before the snapshot arrives.
 
+**Power from effects.** Owners and anyone targeting them now receive power gains from spells and refunds on the same tick.
+Only regeneration may wait six steps for those viewers. A rehearsal checks that Combat Potency raises 61 energy to 76 on tick 91,
+even though the last report was 60 on tick 86. It also checks the first report after 15 steps for an unselected unit and
+the immediate health update on selecting an injured unit. Delaying the first report by one step fails that test.
+
 **Final movement.** The server sends a snapshot on every match's last tick. The result ends input replay and smoothing for the owner.
 Other units show their last pose immediately, without the usual 100 ms delay or extrapolation. Tests check final positions on arrival and two
 seconds later. They also check whether each unit is alive, held, allowed to turn, airborne or in water.

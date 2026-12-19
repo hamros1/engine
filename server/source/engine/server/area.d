@@ -11,7 +11,7 @@ import engine.game.control : moveOf;
 import engine.game.defs : ClassId, Hand, ModeId, SpellId, Stat;
 import Event = engine.game.events;
 import engine.game.events : AuraBlocked, AuraEnd, AuraRemoved, CastFailed, CastFailure, CastLaunched, CastStopped, Damaged, GameEvent, MatchEnded,
-    Outcome, SpellLanded, UnitDied;
+    Outcome, PowerGained, SpellLanded, UnitDied;
 import engine.game.rules : Rules;
 import engine.game.space : canSee, distance, limitsOf, mayTurn;
 import engine.game.step : CancelAuraAction = CancelAura, Command, StartAttack, step, StopAttack, StopCastingAction = StopCasting, UseSpell;
@@ -530,11 +530,19 @@ final class Area
             return;
         const close = unit.id == who || unit.id == player.target;
         const urgent = fresh.health != old.health && (close || fresh.health == 0)
-            || close && (fresh.power < old.power || fresh.comboPoints != old.comboPoints);
+            || close && (fresh.power < old.power || fresh.comboPoints != old.comboPoints || gainedPower(unit));
         if (!world.ended && !urgent && world.now - old.at < (close ? quietOwn : quietOther))
             return;
         *old = fresh;
         send(who, Vitals(now, idOf(unit.id), fresh.health, fresh.power, fresh.comboPoints));
+    }
+
+    /// Only regeneration is sampled. A spell or a refund can also raise the current power.
+    private bool gainedPower(const ref Unit unit) const
+    {
+        const power = world.rules.class_(unit.class_).power;
+        return world.events.canFind!((ref event) => event.match!(
+            (const PowerGained gain) => gain.unit == unit.id && gain.power == power && gain.amount > 0, (const _) => false));
     }
 
     private void sendSnapshot(UnitId who)

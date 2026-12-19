@@ -338,6 +338,12 @@ WC:Object/ObjectClient/Unit_C.cpp:15213-15243 `Packet_SMSG_HEALTH_UPDATE` and `P
 TC:Entities/Unit/Unit.cpp:9338,9398 sets both fields and can send power separately. CM:Entities/Unit.cpp:10738-10747,10792-10802 also sends
 health separately between object updates. Both paths fit the client. Our last tick bypasses the normal intervals because no later step can do it.
 
+**Power from effects.** WC:Object/ObjectClient/Unit_C.cpp:420-441,15229-15242 accepts both a unit field and a separate power update.
+TC:Entities/Unit/Unit.cpp:6386-6391,8379-8409,9398-9416 disables the separate update on spell gains and sends an energize log.
+CM:Entities/Unit.cpp:8147-8154,9410-9439,10783-10802 leaves that update enabled between object updates.
+The client accepts either path. Our rule is to report changed power from an effect or refund immediately to the owner and
+anyone targeting the unit. Only passive regeneration may wait six steps for those viewers. Other viewers keep the 15-step interval.
+
 **Death during a running match.** WC:Object/ObjectClient/Unit_C.cpp:688-713 `UnitHealthUpdateHandler` updates the active mover's input
 and calls `OnDeath` when health reaches zero. TC:Entities/Unit/Unit.cpp:8668-8706 stops combat, interrupts casts and handles stopping motion.
 CM:Entities/Unit.cpp:9955-9998 also stops movement and distinguishes falling from standing still. Our client takes control away on zero health
