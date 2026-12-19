@@ -25,7 +25,7 @@ unarmed hook with Slice and Dice. Use `Olaf/mage` for the other class. Two Rogue
 delayed rounds without the client's files. See [Step 4c measurements and proof](audit/step-4c.md).
 
 **Shortcuts are refused now.** `tools/checkdeps` fails on folders of `data` in code, on options, classes, abilities, maps and sets that are not in `tools/approved.txt`, and on
-files past 500 lines, seven of which are on a list and may only shrink. Run on commit `ba65a3c`, it refuses the invented class, its five abilities and each `--trial`.
+files past 500 lines, six of which are on a list and may only shrink. Run on commit `ba65a3c`, it refuses the invented class, its five abilities and each `--trial`.
 It does not see every shortcut: a new command word without dashes, or a `bool` for a mode, is for the review to find.
 
 ## Where the work stands
@@ -62,6 +62,24 @@ An optional port goes after `--all` and after each ticket, before `--loss`. Use 
 an existing connection. The gate accepts development tickets on 127.0.0.1 only. Studio pins the certificate in
 `local/server/fingerprint.txt`. The match starts with the second arrival. Strafe past the pillar and close the distance before using Tab.
 P and R apply only offline. The server puts both players back in the queue ten seconds after the result.
+
+**Step 4c2.** Studio's `fight.d` went from 799 to 399 lines and is off the long-file list.
+Both paths use `client.play` for actions and selection and `client.view.presentation` for the stage, sounds and HUD.
+Studio supplies the connection to `client.online`, which drives `ClientState` and applies the results of `client.predict.feedback`.
+The app takes commands on the same key press or click. Only notices for reporting wait in a queue.
+A deliberate change of target plays its cue immediately and puts `SetTarget` ahead of dependent commands on the connection.
+The offline test selects a target before each action and counts zero deselection cues on R and one on Escape.
+
+**Still missing from ARCHITECTURE §3.2.** Solo play through the in-memory connection. Studio still steps its own offline world
+with the local opponent, handles P and R and supplies positions between steps. It gives the same presentation the events of each step.
+
+**Comparison with `40e6c6c`.** A temporary harness replayed two offline Nagrand scripts and four two-player fights per content
+set through the in-memory gate and matches. All 214 files matched byte for byte, including 184 pictures, 20 sound files and
+10 traces. The traces include the frame, key, cast prediction, outgoing message bytes, press cue, bar on return and events.
+The delayed runs include a refused Frostbolt after Stealth, repeated presses and an interrupt. The first extraction of
+`Play` sounded a deselection on restart. Recording the player's choice in `changed()` fixed it with the original comparison unchanged.
+Separate live checks used two Studio windows through the local server with each set, directly and with 100 ms each way and
+2% simulated loss. Both windows drew the fight and produced audio in each run. Judging the sound by ear is still open.
 
 **Step 3, `6202780`.** The user approved merging with the existing checks. Reviewed afterwards, on 19 December 2026; see below.
 Online Studio sends the reply returned by `ClientState.read` on each area entry. It waits for the owner's
@@ -220,8 +238,8 @@ issue found during review predates the client work. A unit disconnected while ru
 
 ## Next
 
-**[Step 4c](ROADMAP.md#continue-here) awaits play by the user**, and is the last work on WoW's Rogue. After it come 4c2 and our first own class, the
-[living weapon](DESIGN.md#the-first-class-the-living-weapon). None of it is built.
+**[Step 4c](ROADMAP.md#continue-here) awaits play by the user**, and is the last work on WoW's Rogue. Step 4c2 awaits review.
+Step 4d1 starts with a proposal for the user. Nothing from the [living weapon](DESIGN.md#the-first-class-the-living-weapon) is built.
 Nobody has judged the feel or the sound of either set by hand.
 
 **The bot fights say nothing about balance.** With season 8 gear, poisons and talents the mage wins 17 of 800 against the rogue; before, it won about 95%. The
