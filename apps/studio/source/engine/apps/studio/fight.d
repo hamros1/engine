@@ -3,7 +3,8 @@ module engine.apps.studio.fight;
 
 import engine.apps.studio.online : Online;
 import engine.apps.studio.partner : Partner;
-import engine.apps.studio.world : Fighter, Place;
+import engine.client.view.fighter : Fighter, Side;
+import engine.apps.studio.world : Place;
 import engine.client.camera : FollowCamera;
 import engine.client.hud : Hud, NumberKind;
 import engine.client.input.controls : Controls;
@@ -33,14 +34,6 @@ import engine.scene.frame : AssetId, Frame, GroundMark, Instance;
 import engine.uimodel.views : CastEnd, ScreenView;
 import std.conv : text;
 import std.sumtype : match;
-
-/// Somebody who takes part.
-struct Side
-{
-    const(Fighter)* fighter;
-    ClassId class_;
-    SpellId[12] bar;
-}
 
 final class Fight
 {

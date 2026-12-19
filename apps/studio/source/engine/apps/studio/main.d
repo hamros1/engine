@@ -1,7 +1,7 @@
 /// Inspect maps and models or play a local match.
 module engine.apps.studio.main;
 
-import engine.apps.studio.fight : Fight, Side;
+import engine.apps.studio.fight : Fight;
 import engine.apps.studio.online : localServer, Online;
 import engine.apps.studio.png : toPng;
 import engine.apps.studio.screen : FontMaker, hudOf, loadPictures, looksOf;
@@ -9,7 +9,8 @@ import engine.apps.studio.scenery : loadBody, placeOf, SceneryTables;
 import engine.apps.studio.sound : soundsOf, speakerOf, toWav;
 import engine.apps.studio.tables : barOf, knownClass, LookTables, spellNamesIn;
 import engine.apps.studio.walk : Walk;
-import engine.apps.studio.world : Fighter, loadFighter, loadPlace, Place, showCollision, skyOf;
+import engine.client.view.fighter : Fighter, Side;
+import engine.apps.studio.world : loadFighter, loadPlace, Place, showCollision, skyOf;
 import engine.audio.mixer : Mixer;
 import engine.assets.content : Content;
 import engine.client.view.animator : closedFingers;
