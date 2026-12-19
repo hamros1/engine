@@ -131,13 +131,13 @@ final class Stage
 
     package ref Animator animation(UnitId id) { return actor(id).animator; }
 
-    package void timed(UnitId id, SpellId spell, uint swingMs, uint holdMs)
+    package void timed(UnitId id, SpellId spell, uint swingMs, uint holdMs, uint request = 0)
     {
         auto one = &actor(id);
         if (one.waits)
             results ~= one.blow;
         one.waits = one.aiming = false;
-        one.animator.actTimed(motionsOf(spell).launch, swingMs, holdMs);
+        one.animator.actTimed(motionsOf(spell).launch, swingMs, holdMs, request);
     }
 
     void predictInstant(UnitId id, SpellId spell, uint request)

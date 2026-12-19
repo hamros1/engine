@@ -59,6 +59,31 @@ private bool treatsFrozen(const World world, const ref Aura aura, const ref Spel
     return false;
 }
 
+/// Record the stack series, not the current aura id. A refresh at the cap is still the same bonus.
+uint[] castBonuses(const World world, const ref Unit unit, const ref SpellDef spell) @safe
+{
+    uint[] bonuses;
+    foreach (ref aura; unit.auras)
+        if (aura.series)
+            foreach (ref effect; aura.effects)
+            {
+                const def = world.rules.effect(effect.def);
+                if (def.atMaxStacks && def.property == SpellProperty.castTime && shareTag(def.affects, spell.tags))
+                {
+                    bonuses ~= aura.series;
+                    break;
+                }
+            }
+    return bonuses;
+}
+
+double stackAmount(const ref SpellDef spell, const ref SpellEffectDef effect, double amount, ubyte stacks) @safe
+{
+    if (effect.atMaxStacks)
+        return stacks == spell.maxStacks ? amount : 0;
+    return amount * stacks;
+}
+
 void applyAura(World world, UnitId caster, ref Unit target, const ref SpellDef spell, AuraEffect[] effects,
     ubyte comboPoints) @safe
 {
@@ -79,11 +104,15 @@ void applyAura(World world, UnitId caster, ref Unit target, const ref SpellDef s
     const spellId = spell.id;
     const stacking = spell.maxStacks > 1;
     ubyte stacks = 1;
+    uint series;
     foreach (ref aura; target.auras)
         if (stacking && aura.spell == spellId)
+        {
             stacks = cast(ubyte) min(aura.stacks + 1, spell.maxStacks);
+            series = aura.series;
+        }
     foreach (ref effect; effects)
-        effect.amount *= stacks;
+        effect.amount = stackAmount(spell, world.rules.effect(effect.def), effect.amount, stacks);
     removeAuras(world, target, AuraEnd.replaced,
         (const ref aura) => aura.spell == spellId && (stacking || aura.caster == caster));
     if (spell.flags.has(SpellFlag.clearsImmune))
@@ -98,6 +127,15 @@ void applyAura(World world, UnitId caster, ref Unit target, const ref SpellDef s
         charges: spell.charges,
         effects: effects,
     };
+    if (stacking && stacks == spell.maxStacks)
+    {
+        import engine.game.effects : resetCooldown;
+        aura.series = series ? series : aura.id;
+        if (!series)
+            foreach (ref effect; world.rules.effectsOf(spellId))
+                if (effect.atMaxStacks && effect.kind == EffectKind.resetCooldown)
+                    resetCooldown(world, target, effect);
+    }
     if (duration.count > 0)
     {
         aura.ends = world.now + duration;
@@ -182,6 +220,8 @@ void updateAuras(World world, ref Unit unit) @safe
                 amount: effect.amount,
             };
             apply(world, hit);
+            import engine.game.procs : runPeriodicProcs;
+            runPeriodicProcs(world, aura.caster, aura.spell);
         }
         if (index >= 0 && unit.auras[index].ends <= world.now)
             removeAura(world, unit, id, AuraEnd.expired);

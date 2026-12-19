@@ -138,6 +138,24 @@ the events. Emulators mix the two, so their calculation already uses up shields 
 result); healed; aura applied, changed, removed (with the reason); power changed; unit died; unit spoke; object used; objective changed.
 Procs, the combat log, sounds, visuals, quests and achievements all read it. None of them may change a result.
 
+### Stored uses and conditional effects (ours)
+
+A spell may have `maxUses` and `rechargeMs`. Each unit starts full. One timer runs while below the limit.
+Launch spends a use, including a miss. Only an empty store blocks the spell until the next use. The normal
+queue applies. A gain at full is lost. A gain below full preserves the timer unless it fills the store.
+
+A spell proc can require the attacker's own aura on the victim at contact, before damage. An absorbed hit
+lands. A periodic proc belongs to the ticking aura. Its `restoreUse` effect gives the caster a use of the
+spell named by the proc's trigger. A `resetCooldown` effect clears matching tagged cooldowns on reaching
+the stack limit. These two general operations are approved under C7. Neither changes a school lock.
+An `atMaxStacks` modifier has its listed amount once at the limit and zero below it. A cast records which
+such modifiers changed its cast time at the start. Only launch consumes those bonuses. A refresh keeps
+the same bonus, expiry followed by a new application does not.
+
+An aura with `spreadRadius` moves on death to the nearest living ally in clear sight within that radius.
+Break ties by unit id. Each caster's copy keeps its caster and amounts, starts a new duration and tick
+schedule and replaces that caster's previous copy there. There is no hit roll.
+
 ## 4. A cast, step by step
 
 1. **Check** in a fixed order. The first failure is the answer sent to the player. One function, used by client and server.

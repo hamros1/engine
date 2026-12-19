@@ -41,6 +41,9 @@ const(GameEvent)[] step(World world, const Command[] commands) @safe
     if (world.ended)
         return null;
     world.now = world.now + Ticks(1);
+    import engine.game.uses : recharge;
+    foreach (ref unit; world.units)
+        recharge(world, unit);
     foreach (ref command; commands)
         if (world.exists(command.unit) && world.unit(command.unit).alive)
             obey(world, world.unit(command.unit), command);

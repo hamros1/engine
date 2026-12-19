@@ -30,18 +30,26 @@ void attackOnLaunch(ref Unit caster, const ref SpellDef spell, UnitId target) @s
 }
 
 /// The caster pays, and the spell goes off.
-void launch(World world, ref Unit caster, SpellId id, UnitId target, uint request = 0) @safe
+void launch(World world, ref Unit caster, SpellId id, UnitId target, uint request = 0, const uint[] bonuses = null) @safe
 {
     const spell = world.rules.spell(id);
     const cost = costOf(world, caster, spell);
     const points = spell.flags.has(SpellFlag.finisher) ? caster.comboPoints : ubyte(0);
     spend(world, caster, spell.power, cost);
+    import engine.game.uses : spendUse;
+    spendUse(world, caster, spell);
     startCooldown(world, caster, spell);
     attackOnLaunch(caster, spell, target);
     world.emit(CastLaunched(caster.id, id, target, request));
 
     auto shots = aim(world, caster, spell, target, points);
     useCharges(world, caster, spell);
+    if (bonuses.length)
+    {
+        import engine.game.auras : removeAuras;
+        import std.algorithm : canFind;
+        removeAuras(world, caster, AuraEnd.removed, (const ref aura) => bonuses.canFind(aura.series));
+    }
     bool anyLanded;
     foreach (ref shot; shots)
         anyLanded |= shot.impact.outcome.landed;
@@ -171,12 +179,16 @@ private void land(World world, ref Projectile shot, bool triggered) @safe
     if (!shot.impact.outcome.landed)
         return;
 
+    if (hostile)
+        runSpellProcs(world, *caster, target.id, spell, shot.impact.comboPoints, triggered, true);
     AuraEffect[] auraEffects;
     foreach (i, ref effect; world.rules.effectsOf(spell.id))
     {
         const own = effect.targets.shape == Shape.caster;
         if (own != (caster.id == target.id) || !target.alive)
             continue;
+        if (effect.kind == EffectKind.restoreUse || effect.kind == EffectKind.resetCooldown && effect.atMaxStacks)
+            continue; // dispatched by a tick or a change of stack count
         if (effect.kind == EffectKind.applyAura)
             auraEffects ~= AuraEffect(effect.id, shot.impact.amounts[i]);
         else

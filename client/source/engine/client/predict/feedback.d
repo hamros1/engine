@@ -16,16 +16,26 @@ struct Feedback
     private bool[uint] instant;
     private uint[uint] launched;            /// accepted instant motions awaiting CastEnded, by spell
 
-    CastFailure press(ref ClientState client, const World world, UnitId own, SpellId spell, UnitId target,
+    CastFailure press(ref ClientState client, World world, UnitId own, SpellId spell, UnitId target,
         ushort number, out wire.CastSpell message)
     {
-        const caster = world.unit(own);
+        auto caster = world.unit(own);
         const reason = whyNot(world, caster, spell, target, false);
         // The target of combo points is not on the wire. Let the server check it.
         const unknownTarget = reason == CastFailure.needsComboPoints && caster.comboPoints;
-        const queued = mayQueue(world, caster, spell, reason);
+        bool queued = mayQueue(world, caster, spell, reason);
         if (reason && !unknownTarget && !queued)
             return reason;
+        // A wind-up can become instant. Predict which pose to start when the global
+        // cooldown ends by this input, one step per input since the last snapshot.
+        // Ordinary instant attacks keep their existing queue and strike timing.
+        if (reason == CastFailure.globalCooldown && world.rules.spell(spell).castMs && client.world.own &&
+            caster.globalCooldownEnds.number <= client.world.reported.at.number
+                + client.world.own.state.lastInput - client.world.reported.lastInput)
+        {
+            caster.globalCooldownEnds = world.now;
+            queued = whyNot(world, caster, spell, target, false) != CastFailure.none;
+        }
         const times = timesOf(world, caster, world.rules.spell(spell));
         // The first bar can already be running while the server's reply is in flight.
         const waitForStart = queued || client.world.casts.shown.spell;
@@ -49,6 +59,14 @@ struct Feedback
             return true;
         ++launched[answer.spell];
         return false;
+    }
+
+    bool corrected(SpellId spell)
+    {
+        if (!launched.get(spell.value, 0))
+            return false;
+        --launched[spell.value];
+        return true;
     }
 
     /// The launch of an accepted instant has already been shown once.

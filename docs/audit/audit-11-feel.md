@@ -231,6 +231,16 @@ files and all 40 effect streams. The local copies are in `local/compare/original
 Compare the full file list and every SHA-256 digest, including both interrupt traces and every audio
 sample. A fresh replay must match exactly. Recordings stay local.
 
+#### Stored uses and the connection header
+
+The [rhythm manifest](rhythm.sha256) records the 254 files from the part 3 rules before the display
+change. Adding `uses` and `rechargeMs` to `Cooldown` changes the eight protocol bytes in `Hello`.
+In the old direct, delayed, close and interrupt traces of each set, replacing only bytes 0–7 of both
+`Hello` sends from `53 f9 ba 22 6b e9 a6 db` to `21 29 49 c8 7d 2d 5b dc` reproduces each complete new
+trace's SHA-256. The other 206 files and all 40 freshly recorded effects streams match the receive-order
+manifest exactly. Keep both sets of recordings and manifests. Use the complete new hashes without any
+substitution for future comparisons.
+
 ### Living weapon, step 4d1 part 2A
 
 Read in `Magic/MagicClient/Spell_C.cpp`. `SpellVisualsHandleCastStart` starts the precast kit.

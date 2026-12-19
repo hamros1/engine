@@ -59,3 +59,13 @@ border = debuffMagic
 spell = living_weapon_harden
 title = Harden
 picture = interface/icons/spell_ice_lament
+
+[living_weapon_melee_stacks]
+spell = living_weapon_melee_stacks
+title = Impale
+picture = interface/icons/ability_rogue_eviscerate
+
+[living_weapon_caster_stacks]
+spell = living_weapon_caster_stacks
+title = Beam
+picture = interface/icons/spell_fire_flamebolt

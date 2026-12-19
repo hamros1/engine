@@ -22,7 +22,7 @@ import std.sumtype : match;
 private enum melee = ClassId(3), caster = ClassId(4);
 private enum first = UnitId(1), other = UnitId(2);
 
-private World duel(ClassId attacker, ulong seed = 1, ClassId target = caster, string set = "free")
+package World duel(ClassId attacker, ulong seed = 1, ClassId target = caster, string set = "free")
 {
     const content = Content.named("../..", set);
     const rules = new Rules(content.load!Tables);
@@ -32,18 +32,18 @@ private World duel(ClassId attacker, ulong seed = 1, ClassId target = caster, st
     return world;
 }
 
-private Command order(T)(UnitId who, T action)
+package Command order(T)(UnitId who, T action)
 {
     return Command(who, typeof(Command.action)(action));
 }
 
-private Command use(UnitId who, uint spell)
+package Command use(UnitId who, uint spell)
 {
     return order(who, UseSpell(SpellId(spell), who == first ? other : first));
 }
 
 /// Return only the hits within this many steps. Issue commands on the first step.
-private Damaged[] play(World world, uint steps, Command[] commands...)
+package Damaged[] play(World world, uint steps, Command[] commands...)
 {
     Damaged[] hits;
     foreach (i; 0 .. steps)

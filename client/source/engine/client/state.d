@@ -12,7 +12,7 @@ import engine.game.collision : CollisionMap;
 import engine.game.control : Button, OwnState;
 import engine.game.defs : MovementDef, SpellId;
 import engine.game.movement : MoveLimits;
-import engine.game.unit : Body, Medium;
+import engine.game.unit : Body, Medium, Stored;
 import engine.protocol;
 
 struct SeenAura
@@ -58,6 +58,8 @@ struct Picture
     MatchState match;
     SeenUnit[ushort] units;
     Tick latest, globalEnds;
+    Stored[SpellId] uses;
+    SpellId[uint] corrected;          /// an instant prediction became a cast
     Tick[uint] cooldowns;              /// when each spell is ready, including school locks
     uint lastSnapshot;
     OwnState reported;
@@ -109,6 +111,7 @@ struct ClientState
     {
         this.step = step;
         silentFor++;
+        world.corrected = null;
         world.hits.length = world.answers.length = world.removed.length = 0;
         world.ended.length = world.hitsBeforeEnd.length = 0;
     }
@@ -328,7 +331,8 @@ struct ClientState
         const same = running.spell == next.spell && running.start == next.start && running.end == next.end;
         *running = next;
         if (m.caster == world.area.you && !same)
-            world.casts.started(SpellId(m.spell), m.castMs, nowMs - m.elapsedMs);
+            if (const request = world.casts.started(SpellId(m.spell), m.castMs, nowMs - m.elapsedMs))
+                world.corrected[request] = SpellId(m.spell);
     }
 
     @Handles(State.inArea) void on(in CastDelayed m)
@@ -363,7 +367,11 @@ struct ClientState
         const at = heard(m.tick);
         globalCooldown(at, m.globalMs);
         foreach (entry; m.list)
+        {
             cooldown(entry.spell, at, entry.ms);
+            if (entry.uses || entry.rechargeMs)
+                world.uses[SpellId(entry.spell)] = Stored(entry.uses, entry.rechargeMs ? at + fromMs(entry.rechargeMs) : Tick.init);
+        }
     }
 
     @Handles(State.inArea) void on(in CombatHit m)

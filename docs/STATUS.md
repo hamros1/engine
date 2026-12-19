@@ -6,6 +6,13 @@ Step 4d1 part 3, preparation. The button and aura widgets are in `client.buttons
 in `client.view.motiontables` and `client.view.kits`, and the server's event queries in `server.results`.
 No rule or playback changes in this move.
 
+Part 3 rules. Both training passives can grant stacks. Three give instant Impale or half-time Beam.
+Stored Shards regenerate in series. Infest can pass to another ally on death. See the [five measured
+cases](audit/living-weapon-numbers.md#part-3-measurements-20-december-2026). Rebuild both ends for the
+new cooldown fields. The currently displayed global cooldown can trail the press by a round trip. For a
+spell with a wind-up the client checks the input step since the last acknowledged movement snapshot before
+predicting a bar or an instant. The server still decides when to start and which version to use.
+
 ## Playing without WoW's files
 
 `data/content_sets.txt` lists what the programs load together: `wow` reads pictures, bodies and sounds from the developer's own client, `free` uses what lies in

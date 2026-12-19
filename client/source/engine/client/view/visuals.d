@@ -39,6 +39,7 @@ struct Aim
     float progress = 0;
     uint left;
     bool struck;
+    uint request;
 }
 
 final class Visuals
@@ -126,7 +127,15 @@ final class Visuals
     void press(UnitId id, SpellId spell, uint request)
     {
         const row = tables.find(spell);
-        if (row.flight || tables.kit(row.launch).atSwing)
+        const kit = tables.kit(row.launch);
+        if (kit.swingMs)
+        {
+            // An instant timed strike starts on the press and waits only for contact.
+            stage.timed(id, spell, kit.swingMs, kit.holdMs, request);
+            aims[id.value - 1].request = request;
+            start(kit.id, id, id);
+        }
+        else if (row.flight || kit.atSwing)
             stage.abilities(id) ~= Strike(spell, stage.instant(id, spell, request), request);
         else
             stage.predictInstant(id, spell, request);
@@ -135,6 +144,11 @@ final class Visuals
     void refused(UnitId id, uint request)
     {
         stage.refused(id, request);
+        if (aims[id.value - 1].request == request)
+        {
+            aims[id.value - 1].request = 0;
+            active = active.remove!(v => v.owner == id && v.row.kind == Kind.trail);
+        }
         auto list = stage.abilities(id);
         foreach (s; list)
             if (s.request == request && !s.confirmed)
@@ -178,7 +192,7 @@ final class Visuals
             return false;
         const kit = tables.kit(row.launch);
         auto aim = &aims[done.caster.value - 1];
-        const started = aim.struck;
+        const started = aim.struck || predictedAction && aim.request;
         *aim = Aim.init;
         if (kit.atSwing || row.flight)
         {

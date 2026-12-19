@@ -141,7 +141,9 @@ private void pushBack(World world, ref Unit target) @safe
 
 private void die(World world, ref Unit unit, UnitId killer) @safe
 {
+    import engine.game.spread : spread;
     unit.alive = false;
+    spread(world, unit);
     if (unit.isCasting)
         stopCast(world, unit, killer);
     removeAuras(world, unit, AuraEnd.died, (const ref aura) => !world.rules.isPassive(aura.spell));

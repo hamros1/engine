@@ -49,6 +49,7 @@ struct Aura
     UnitId caster;
     Tick ends = forever;
     double breakDamage = 0; /// how much more damage it survives; 0: any amount
+    uint series;            /// preserved when a full stack bonus is refreshed
     ubyte stacks = 1;
     ubyte charges;          /// 0: not counted
     AuraEffect[] effects;
@@ -65,6 +66,13 @@ struct Cast
     ubyte delays;           /// how often damage has pushed it back
     Ticks length;
     uint request;           /// the player's number for it, or 0
+    uint[] bonuses;         /// full stack bonuses present at the start
+}
+
+struct Stored
+{
+    ubyte count;
+    Tick next;
 }
 
 struct Cooldown
@@ -113,6 +121,7 @@ struct Unit
     Cast queued;                    /// tried again as soon as it can start
     Tick globalCooldownEnds;
     Cooldown[] cooldowns;
+    Stored[SpellId] uses;
     Tick[School.max + 1] lockedUntil;
     Diminishing[] diminishing;
 

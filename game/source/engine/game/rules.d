@@ -149,8 +149,12 @@ final class Rules
             require(layerOf(row.from) < layerOf(row.to),
                 text("stat_conversions: ", row.from, " cannot lead to ", row.to, ", which is not in a later layer"));
         foreach (ref spell; tables.spells)
+        {
+            require((spell.maxUses > 0) == (spell.rechargeMs > 0),
+                text("spell ", spell.id.value, " needs maxUses and rechargeMs together"));
             require(effectsOf(spell.id).length + procsOf(spell.id).length > 0,
                 text("spell ", spell.id.value, " does nothing"));
+        }
         foreach (ref row; tables.effects)
         {
             const spell = this.spell(row.spell);
@@ -162,8 +166,12 @@ final class Rules
             require(row.aura != AuraKind.periodicDamage || row.periodMs > 0 && spell.durationMs >= row.periodMs,
                 where ~ "needs a period no longer than the duration");
             const modifier = row.aura == AuraKind.modifierFlat || row.aura == AuraKind.modifierPercent;
-            require((modifier || row.aura == AuraKind.treatsFrozen) == (row.affects.length > 0),
-                where ~ "modifiers and treatsFrozen, and only they, need affects");
+            require((modifier || row.kind == EffectKind.resetCooldown || row.aura == AuraKind.treatsFrozen) == (row.affects.length > 0),
+                where ~ "modifiers, resetCooldown and treatsFrozen need affects");
+            require(!row.atMaxStacks || spell.maxStacks > 1 && (modifier || row.kind == EffectKind.resetCooldown),
+                where ~ "atMaxStacks needs a stacking modifier or resetCooldown");
+            require(row.kind != EffectKind.restoreUse || procsOf(row.spell).canFind!(p => p.on.has(ProcOn.periodic)),
+                where ~ "restoreUse needs a periodic proc");
             require(row.aura != AuraKind.treatsFrozen || spell.charges > 0, where ~ "treatsFrozen needs charges");
             require(row.against == TargetState.any || modifier
                 && (row.property == SpellProperty.damage || row.property == SpellProperty.critChance),
@@ -173,7 +181,12 @@ final class Rules
         {
             const where = text("spell_procs of spell ", row.spell.value, ": ");
             const hands = row.on.has(ProcOn.mainHand) || row.on.has(ProcOn.offHand);
-            require(hands || row.on.has(ProcOn.spell), where ~ "needs on");
+            if (row.on.has(ProcOn.periodic))
+                require(spell(row.trigger).maxUses && effectsOf(row.spell).canFind!(e => e.kind == EffectKind.restoreUse)
+                    && effectsOf(row.spell).canFind!(e => e.aura == AuraKind.periodicDamage),
+                    where ~ "periodic needs a tick, restoreUse and a spell with stored uses");
+            require(!row.requiresAura || row.on.has(ProcOn.spell), where ~ "requiresAura needs on = spell");
+            require(hands || row.on.has(ProcOn.periodic) || row.on.has(ProcOn.spell), where ~ "needs on");
             require(row.on.has(ProcOn.spell) == (row.tags.length > 0), where ~ "on = spell, and only that, needs tags");
             require(row.perMinute == 0 || hands && !row.on.has(ProcOn.spell), where ~ "perMinute is for weapons");
             require(!row.fromTriggered || spell(row.trigger).tags.length == 0,

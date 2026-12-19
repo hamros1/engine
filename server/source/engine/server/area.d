@@ -6,7 +6,7 @@ import engine.core.bytes : ByteWriter;
 import engine.core.flags : Flags;
 import engine.core.table : Key, Table;
 import engine.core.time : fromMs, Tick, Ticks, ticksPerSecond, toMs;
-import engine.game.cast_ : freeFrom;
+import engine.server.cooldowns : Timers;
 import engine.game.collision : CollisionMap;
 import engine.game.control : moveOf;
 import engine.game.defs : ClassId, Hand, ModeId, SpellId, Stat;
@@ -86,7 +86,7 @@ final class Area
         Request[] open;                     /// not answered yet
         SpellId[] spells;
         Tick globalEnds;                    /// as last told
-        Tick[] freeFrom;                    /// as last told, by spell
+        Timers timers;
         Outgoing[] outgoing;
     }
 
@@ -123,7 +123,6 @@ final class Area
             foreach (ref row; rules.tables.classSpells)
                 if (row.class_ == seat.class_ && row.level <= seat.level && !rules.isPassive(row.spell))
                     players[i].spells ~= row.spell;
-            players[i].freeFrom = new Tick[players[i].spells.length];
         }
         // positions of others are counted from here, and reach 2048 yards
         const middle = seats[0].start.position;
@@ -136,7 +135,7 @@ final class Area
     void enter(UnitId who)
     {
         auto player = &players[who.value - 1];
-        Player empty = {present: true, told: new Told[seats.length], spells: player.spells, freeFrom: new Tick[player.spells.length]};
+        Player empty = {present: true, told: new Told[seats.length], spells: player.spells};
         *player = empty;
         send(who, EnterArea(now, def.id, matchId, rulesNumber, idOf(who), origin));
         send(who, stateOfMatch());
@@ -162,7 +161,7 @@ final class Area
         unit.cast_.request = 0;
         unit.queued.request = 0;
         auto player = &players[who.value - 1];
-        Player empty = {spells: player.spells, freeFrom: player.freeFrom};
+        Player empty = {spells: player.spells};
         *player = empty;
     }
 
@@ -403,12 +402,8 @@ final class Area
         auto player = &players[who.value - 1];
         const unit = &world.unit(who);
         uint cooldownMs;
-        foreach (i, spell; player.spells)
-            if (spell == request.spell)
-            {
-                player.freeFrom[i] = freeFrom(world, *unit, spell);
-                cooldownMs = msUntil(player.freeFrom[i], world.now);
-            }
+        if (player.spells.canFind(request.spell))
+            cooldownMs = player.timers.answer(world, *unit, request.spell);
         player.globalEnds = unit.globalCooldownEnds;
         send(who, CastAnswer(now, request.number, request.spell.value, result, cooldownMs, fitting!ushort(msUntil(unit.globalCooldownEnds, world.now))));
     }
@@ -416,14 +411,7 @@ final class Area
     private void tellCooldowns(UnitId who)
     {
         auto player = &players[who.value - 1];
-        Cooldown[] list;
-        foreach (i, spell; player.spells)
-        {
-            const free = freeFrom(world, world.unit(who), spell);
-            if (free != player.freeFrom[i] && (free > world.now || player.freeFrom[i] > world.now))
-                list ~= Cooldown(spell.value, msUntil(free, world.now));
-            player.freeFrom[i] = free;
-        }
+        auto list = player.timers.changes(world, world.unit(who), player.spells);
         // A queue can start a cast after a reconnect, with no request to answer.
         const global = world.unit(who).globalCooldownEnds;
         const changed = global != player.globalEnds && (global > world.now || player.globalEnds > world.now);
