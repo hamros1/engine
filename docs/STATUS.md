@@ -220,7 +220,8 @@ issue found during review predates the client work. A unit disconnected while ru
 
 ## Next
 
-**[Step 4c](ROADMAP.md#continue-here) awaits play by the user.** Check weapon motion and whether each ability can be recognised by eye and by ear.
+**[Step 4c](ROADMAP.md#continue-here) awaits play by the user**, and is the last work on WoW's Rogue. After it come 4c2 and our first own class, the
+[living weapon](DESIGN.md#the-first-class-the-living-weapon). None of it is built.
 Nobody has judged the feel or the sound of either set by hand.
 
 **The bot fights say nothing about balance.** With season 8 gear, poisons and talents the mage wins 17 of 800 against the rogue; before, it won about 95%. The
@@ -265,7 +266,7 @@ finish. *No*: at most mentioned. **A subject that is not *yes* gets researched b
 | Teaching a new player | Partly | audit 11, half a page | First outside tester |
 | Privacy, age and legal duties when strangers have accounts | **No** | | Public test |
 | How we judge "fun": who plays, what we measure | Yes | audit 11 §7. The pass lines are guesses | End of the client slice |
-| Hero games: roles, ultimates, objectives, respawn, changing hero, time to die, movement; and what depth remains without aiming | **No** | To be `audit-16-hero-games.md` | Roadmap steps 4d and 4e |
+| Hero games: roles, ultimates, objectives, respawn, changing hero, time to die, movement; and what depth remains without aiming | Partly | [Audit 16](audit/audit-16-hero-games.md): builds, readability and the shows behind the living weapon. Missing: objectives, respawn, ultimates, time to die | Roadmap step 4g |
 | What WoW changed after 3.3.5a, and why | Yes | audit 13, from public sources, some seen only as search summaries | Tuning |
 
 **Limits of all of it.** The rules come from emulators and a decompiled client, and emulators may share each other's mistakes. Nothing was compared with
@@ -293,7 +294,8 @@ Older ones are in GAMEPLAY-AUDIT.md, section 5. Audits 7 to 13 each end with sma
 | Transport | Encrypted TCP, as WoW. Audit 14 has measured what it costs on a lossy line; reconsider when testers suffer from it |
 
 **Decided by the user on 19 December 2026:** PostgreSQL; and what our own game will be, in [DESIGN.md](DESIGN.md): like the old Overwatch or Marvel Rivals, with an MMO's tab
-targeting. Heroes in three roles, 6v6 over an objective, equal gear, arena as the smaller mode. We get there from WoW's Rogue, one change at a time, and only the user decides what is changed.
+targeting. 6v6 over an objective, equal gear, arena as the smaller mode. Later that day: our own classes with specs and talents in the style of sci-fi horror anime,
+instead of fixed heroes and instead of starting from WoW's Rogue. The living weapon comes first.
 
 ARCHITECTURE, SERVER, GAMEPLAY §4 and LOOK say the same as the table since 18 December. They still describe large battlegrounds, creatures and item trade, which are not being built.
 

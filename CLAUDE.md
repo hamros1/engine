@@ -1,8 +1,9 @@
 # Working on this repository
 
-A rebuilt WoW 3.3.5a client and server in D, our own code from scratch, to become our own PvP game one change at a time. When a question has no other
-answer, **the answer is what WoW does** (the user, 18 and 19 December 2026). What our own game will be stands in [docs/DESIGN.md](docs/DESIGN.md): it says
-where we are going and what we do not build. It is no permission to invent any of it.
+A rebuilt WoW 3.3.5a client and server in D, our own code from scratch, as the foundation of our own PvP game. When a question about rules has no other
+answer, **the answer is what WoW does** (the user, 18 and 19 December 2026).
+**The characters are our own, not WoW's.** [docs/DESIGN.md](docs/DESIGN.md) says which classes, specs, abilities and talents the user has agreed to. Build those and no others:
+it is no permission to invent more. WoW's Rogue and Mage stay for testing the rules and are not developed further.
 **Read [docs/STATUS.md](docs/STATUS.md) first**: where the work stands, what comes
 next, and which subjects have not been researched yet. Then read "Continue here" in [docs/ROADMAP.md](docs/ROADMAP.md): the next task, and how work is reviewed.
 `AGENTS.md` and `CLAUDE.md` are the same text for different agents. Change both.
@@ -11,7 +12,7 @@ next, and which subjects have not been researched yet. Then read "Continue here"
 
 The user decides these. If a task needs one that is not written down as decided, **stop and ask**. Do not choose something for now, however small.
 
-- A hero, class, ability, map, mode or name, or a number that differs from WoW's. "Provisional" and "trial" are no exception.
+- A class, spec, ability, talent, map, mode or name that DESIGN.md does not list as agreed, or a number that differs from WoW's. "Provisional" and "trial" are no exception.
 - An option on a command line, a setting, a second way of starting or loading, or a copy of a table. There is one path for every mode, and what differs is in rows.
 - A line in `tools/approved.txt`, a change to `tools`, or to this file. Never make a check pass by changing the check.
 - What "Decided" in DESIGN.md says. Merging and pushing.

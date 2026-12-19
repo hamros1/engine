@@ -5,10 +5,12 @@ when a step is finished, and what must not happen on the way. It does not repeat
 
 ## Continue here
 
+**The goal has changed (19 December 2026).** Our characters are new and our own; the first is the living weapon in [DESIGN.md](DESIGN.md#the-first-class-the-living-weapon).
+WoW's Rogue is not developed further. Finish step 4c, then 4c2, then 4d.
+
 **Step 4c, play the Rogue on free assets.** [How to play](STATUS.md#playing-without-wows-files) and
 [what was checked](audit/step-4c.md). Two Rogues completed a round without WoW's files. The sword, dagger,
-strikes, eleven pictures and sounds are in place. The user judges which abilities can be recognised by sight
-and sound and says what to change first. The abilities, names and gameplay numbers stay as in `data/baseline`.
+strikes, eleven pictures and sounds are in place. The user judges response, movement and sound. The abilities, names and gameplay numbers stay as in `data/baseline`.
 
 ### Step 3 reference for review
 
@@ -103,10 +105,11 @@ Then check, before it writes code:
 
 Only the user changes these. The whole list is under "Open decisions" in STATUS.md and in section 5 of [GAMEPLAY-AUDIT.md](GAMEPLAY-AUDIT.md).
 
-- WoW 3.3.5a's model, rules, numbers and names first. Our own game comes later, by changing rows.
+- WoW 3.3.5a's model and rules are the foundation. Our own classes are built on them, in rows.
 - Two teams of six over an objective, with respawn, and arena as the smaller mode. One population. Creatures and large battlegrounds are *maybe later* (19 December 2026).
-- What our own game will be: [DESIGN.md](DESIGN.md): like the old Overwatch or Marvel Rivals, with an MMO's tab targeting. Fixed heroes in three roles, equal gear.
-- **We start from WoW's Rogue on free assets and change one thing at a time.** No agent invents a hero, ability, name, number or map (19 December 2026).
+- What our own game will be: [DESIGN.md](DESIGN.md): like the old Overwatch or Marvel Rivals, with an MMO's tab targeting, in the style of sci-fi horror anime. Four classes with specs and a few talents, equal gear.
+- **Our characters are new, not WoW's Rogue changed step by step.** First the living weapon, melee and caster. No agent adds a class, spec, ability, talent, name, number or map to what
+  DESIGN.md says is decided (19 December 2026).
 - A neutral look. No generated art, no placeholder people made of boxes, no spell glow until the fight is fun.
 - Nothing from the earlier engine or from dmangos.
 - Our choices include showing ready casts and instant attacks on key down and keeping one eligible request up to 400 ms early (`data/tuning`). [Wrath timing evidence](audit/spell-queue-335a.md).
@@ -137,23 +140,26 @@ In this order. A step is finished when its proof holds, `tools/check.sh` passes 
 | 3 | **The fight on screen, through the server.** Done in `6202780`. Studio draws the fight from step 2. The cast bar starts at the press and is taken back when refused. The client rounds its facing as the message does before it predicts | audit 11, audit 14, audit 8 §4.6 | Two windows on one computer fight each other. With 100 ms delay and 2% loss simulated, the own character does not jerk, and a refused cast leaves no trace |
 | 4 | **Stop: does it feel right?** People play rounds by hand, through the server. Repair what concerns every hero later: response, movement, targeting, sound, readability. **No more of WoW's own abilities**, unless something cannot be judged without one | audit 11 §7 | The user says that it responds as it should. No agent decides this |
 | 4b | ~~Can WoW's files be replaced?~~ Done on 19 December 2026: [body, map, pictures and sounds](audit/step-4b.md), as the content set `free`. The class that came with it was nobody's decision and is gone | | |
-| 4c | **The Rogue on free assets.** WoW's abilities and numbers, with weapons in its hands, strikes, pictures and sounds of its own | [DESIGN.md](DESIGN.md), LOOK.md, audit 7, audit 11 | Two Rogues fight a round without WoW's files, and every ability can be told from the others by sight and by ear. **Then the user plays, and says what to change first** |
+| 4c | **The Rogue on free assets.** WoW's abilities and numbers, with weapons in its hands, strikes, pictures and sounds of its own | [DESIGN.md](DESIGN.md), LOOK.md, audit 7, audit 11 | Two Rogues fight a round without WoW's files, and every ability can be told from the others by sight and by ear. **Then the user plays.** It is the last work on the Rogue |
 | 4c2 | **Take the fight out of Studio.** What `apps/studio/.../fight.d` does for every game moves into `client`, as ARCHITECTURE §3 says. Nothing changes on the screen | ARCHITECTURE 2 and 3 | `fight.d` is under 500 lines and off the list in `tools/approved.txt`, and the same tests pass |
-| 4d | **Stop: are two heroes fun?** The user says who they are. Both with 5 to 7 abilities, an ultimate and movement of their own, against each other in plain bodies. **This tests the greatest risk of the whole game** | [DESIGN.md](DESIGN.md); audit 16, which must be written first | The user says so, and the signs of depth in DESIGN.md hold. If not, do not go on |
-| 4e | **Six heroes and one control point:** tank, damage and support, two each; healing, respawn, changing hero at the spawn, 6v6 | [DESIGN.md](DESIGN.md), audit 16, audit 6 §9, GAMEPLAY §6 | A 6v6 is played to its end through the server. The point is rows; a second map or a payload needs no change to it |
-| 5 | **The second half of the interface:** choosing a hero, score and objective, allies' health, mouse on frames, buttons and plates, tooltips, key bindings, settings, text input | audit 10, audit 6 §14-21 | Every key can be changed, and a player needs no manual to find their abilities |
+| 4d1 | **What the living weapon needs from the rules:** being pulled to a target, a resource that fills by fighting, and choosing a spec and talents. **First a list for the user:** the closest WoW spell and the numbers for each ability, and every new kind of effect | [DESIGN.md](DESIGN.md), audit 16, audit 2 §16, audit 3, GAMEPLAY | Each works through the server with 100 ms delay, has tests worked out by hand, and names no class or spell in code |
+| 4d2 | **Stop: is the living weapon fun?** Melee against caster with all abilities, ultimates and talents of DESIGN.md, in plain bodies with simple signs of what each does. **This tests the greatest risk of the whole game** | [DESIGN.md](DESIGN.md), audit 16, audit 11 §7 | The user says so, and the signs of depth in DESIGN.md hold. If not, do not go on |
+| 4e | **Its healer:** healing and help for allies. The user agrees to its abilities first | [DESIGN.md](DESIGN.md), audit 16 | 2v2 with healers is fun, and a healer can be beaten |
+| 4f | **The machine body**, melee and caster. The user agrees to its abilities first | [DESIGN.md](DESIGN.md) | It plays differently from the living weapon, and needed few or no new kinds of effect |
+| 4g | **One control point, 6v6:** respawn, and changing class, spec and talents at the spawn | [DESIGN.md](DESIGN.md), audit 16, audit 6 §9, GAMEPLAY §6 | A 6v6 is played to its end through the server. The point is rows; a second map or a payload needs no change to it |
+| 5 | **The second half of the interface:** choosing class, spec and talents, score and objective, allies' health, mouse on frames, buttons and plates, tooltips, key bindings, settings, text input | audit 10, audit 6 §14-21 | Every key can be changed, and a player needs no manual to find their abilities |
 | 6 | **Storage.** Research first (schema, migrations, pooling, backups) into `docs/audit/audit-15-storage.md`, then `store` and `characters`. With equal gear there is no trade and no loot: accounts, characters, looks, ratings and matches | SERVER.md §2, §4, §5 | The process is killed in the middle of a save, and nothing is doubled or lost |
 | 7 | **Accounts:** `auth` with passwords, sessions and signed tickets instead of `NAME/CLASS` | audit 8 §5 | The tests for tickets at the end of audit 8 pass. **Until then the server listens only on 127.0.0.1** |
 | 8 | **Matches for real players:** many at once, groups, queues by role, rating, chat, report. 6v6 first, then the arena | audit 6 §1-10, 13 | Twelve people play an evening without help |
-| 9 | **More heroes, maps and a payload**, one at a time, and balance from recorded matches | [DESIGN.md](DESIGN.md) | No hero has to be left out of a match to make it fair |
-| 10 | **Our own look:** characters, maps, sounds, names. Before any public release nothing of WoW's is left | LOOK.md | The game is built and played without WoW's files, and a search finds none of its names |
+| 9 | **The other classes, maps and a payload**, one at a time, and balance from recorded matches | [DESIGN.md](DESIGN.md) | No spec has to be left out of a match to make it fair |
+| 10 | **Our own look**, sci-fi horror anime**:** characters, maps, sounds, names. Before any public release nothing of WoW's is left | LOOK.md | The game is built and played without WoW's files, and a search finds none of its names |
 
 **Maybe later:** large battlegrounds, and creatures. The research is kept in audits 4 and 6. Nothing is built for them now, but no rule may shut them out.
 
 Before strangers play, SERVER.md §6 step 5 (separate processes) and the subjects marked *No* in STATUS.md, such as
 privacy and patching, must be done.
 
-**Can be done beside the steps**, since nothing else touches it: **the research on hero games** (`docs/audit/audit-16-hero-games.md`, needed before 4d); the research for step 6; shadows in `render`; a Windows build of `core` and `game`; cooked files in
+**Can be done beside the steps**, since nothing else touches it: **the rest of the research on hero games** ([audit 16](audit/audit-16-hero-games.md), needed before 4g); the research for step 6; shadows in `render`; a Windows build of `core` and `game`; cooked files in
 `assets` and `cook`.
 
 ## 5. How drift looks
@@ -165,7 +171,7 @@ Stop the agent and ask when you see one of these in a change:
 - A document changed afterwards to fit the code, without saying so; or code that contradicts a document, with a promise to change it later.
 - A change to `tools/checkdeps`, a removed test or a changed expected number to make the checks pass. A number in a test changes only with a new calculation by hand.
 - "WoW does it like this" without a file and function. Or only an emulator as the source, where WoW's tables could be asked.
-- **Something new that nobody asked for:** a hero, a name, a mode, an option. Or a `bool` that is handed from function to function to choose between two ways.
+- **Something new that nobody asked for:** a class, a spec, an ability, a name, a mode, an option. Or a `bool` that is handed from function to function to choose between two ways.
 - A copied table or function with small changes, instead of only the difference.
 - A second way to do what a module already does: another timer, another table reader, another random number generator.
 - A step that grows. What is found on the way goes into STATUS.md, not into the same change.

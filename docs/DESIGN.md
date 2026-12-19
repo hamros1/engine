@@ -1,44 +1,97 @@
 # Our game
 
-What this becomes once it stops being WoW. Written on 19 December 2026 from the user's answers. Only the user changes what stands under "Decided".
+What this becomes once it stops being WoW. Written on 19 December 2026 from the user's answers, and changed the same day: our own classes instead of fixed heroes. Only the user changes what stands under "Decided".
 
-> A hero game like the old Overwatch or Marvel Rivals, with the combat of an MMO. Two teams of six fight over an objective. You choose a target instead of aiming, everybody
+> A team game like the old Overwatch or Marvel Rivals, with the combat and the classes of an MMO and the style of sci-fi horror anime. Two teams of six fight over an objective. You choose a target instead of aiming, everybody
 > has equal means, and whoever loses was outplayed and can see why.
 
 ## When this applies
 
 **It shows the direction, and nobody fills it in but the user.** On 19 December 2026 an agent had invented a class with five abilities. The user took it out and
-decided: **start with WoW's Rogue, with its abilities and numbers, on assets that are free to use. Play it, then change one thing at a time.**
-So WoW 3.3.5a stays the answer to every open question. Overwatch and Marvel Rivals are examples of how others solved it.
+first decided to start with WoW's Rogue on assets that are free to use. That showed that the rules, the server and free assets work together, and is finished with step 4c.
+**Then the user decided: our characters are new and our own, not WoW's Rogue changed step by step.** The first is the [living weapon](#the-first-class-the-living-weapon).
+
+- **What is built:** only the classes, specs, abilities and talents that stand here as decided.
+- **What stays WoW's:** how spells, auras, cooldowns, control, talents and targeting work. WoW 3.3.5a is still the answer to every open question about rules.
+- The Rogue and the Mage remain for testing the rules. They get no new abilities.
 
 ## Decided
 
 | Question | Answer | What follows |
 |---|---|---|
-| What it is like | Old Overwatch and Marvel Rivals, MMO-style | Their structure: heroes, roles, objectives, respawn. Names, heroes, maps and art are our own, never theirs |
+| What it is like | Old Overwatch and Marvel Rivals, MMO-style | Their structure: roles, objectives, respawn. Names, characters, maps and art are our own, never theirs |
+| Style | Japanese anime, sci-fi and horror | Shows give moods and principles. No character, name or design of theirs is used |
 | Aiming | Tab targeting | Skill has to come from position, timing, movement and the choice of ability and target |
-| Who you play | Fixed heroes, in three roles: tank, damage, support | Healers exist. A hero is a class in our tables |
-| The first six | Two tanks, two damage dealers, two supports | No seventh before these six are good together |
-| Abilities | About 5 to 7, and one ultimate, for each hero | Far fewer than a class in WoW. No talents like WoW's |
+| Who you play | A **class**, which says where the power comes from, with a **spec**, which says how you fight: melee, caster or healer | The spec sets the abilities, the ultimate and the silhouette |
+| The classes | Four: living weapon, machine body, psychic, curse user. [Below](#the-four-classes) | One at a time. Not every class has every role |
+| Abilities | About 5 to 7 for each spec, and one ultimate | Far fewer than a class in WoW |
+| Talents | Three rows for each spec, one of two in each row | Eight builds for each spec. A talent changes how an ability works. The opponent sees the choices before the round |
 | Main mode | Two teams over an objective, with respawn. **First: one control point** | Built from objective kinds in rows, as GAMEPLAY §6 says. An escorted payload can follow as a second kind |
-| Size of the main mode | 6v6, two of each role | No rule in the code may assume it |
-| Changing hero | During a match, only while dead or at the spawn | A player's unit can change its class. Client, server and messages must allow for it |
+| Size of the main mode | 6v6. Which roles a team needs is [open](#open-for-the-user) | No rule in the code may assume it |
+| Changing class, spec or talents | During a match, only while dead or at the spawn | A player's unit can change its class. Client, server and messages must allow for it |
 | Smaller mode | Arena: 1v1, 2v2, 3v3, 5v5 | Elimination, as now |
 | Pace | Faster than WoW, by **faster actions, not faster deaths** | Short global cooldown, much movement, little waiting |
 | What we do better | **PvP balance** | It decides when two wishes collide |
 | Gear | **Equal for everyone** | Rewards are looks and rank. No trade, vendors, auction or loot |
 | Creatures, large battlegrounds | Maybe later | Not on the roadmap. A unit still need not be a player |
 
+## The four classes
+
+Descriptions, not names. A dash means that the class does not have the role. [Characters to look at](REFERENCES.md) for each.
+
+| Class | Looked at | Melee | Caster or ranged | Healer or support |
+|---|---|---|---|---|
+| **Living weapon** | Tokyo Ghoul, Guyver, Parasyte | Blades, tendrils, armour | Shards, energy beams | Threads that mend allies |
+| **Machine body** | Edgerunners | Extreme speed, arm weapons | Hacking | – |
+| **Psychic** | Akira | – | Telekinesis, crushing, shockwaves | Shields and moving allies |
+| **Curse user** | Jujutsu Kaisen, Naruto | Cursed weapons and fists | Elemental techniques, sealed-off areas | Healing techniques |
+
+Order: the living weapon as melee and caster, then its healer, then the machine body. Only the living weapon's melee and caster are worked out. Nobody fills in the others but the user.
+
+## The first class: the living weapon
+
+Something alive is part of the body and grows into weapons. Agreed by the user on 19 December 2026 as a **first version**, to be changed after playing.
+
+**Both specs**
+
+- **Lunge:** a tendril grabs the target and pulls you to it.
+- **Harden:** the skin becomes armour that absorbs damage for a moment.
+- **Strain:** fills as you fight and pays for the ultimate.
+
+| | Melee | Caster |
+|---|---|---|
+| Look | Blades on the arms, tendrils from the lower back, low stance | Crystals from the shoulders, glowing core in the chest, upright |
+| 1 | **Slash:** fast basic attack | **Shard:** quick shot, usable while moving |
+| 2 | **Rend:** bleeding over time | **Infest:** shards that keep hurting |
+| 3 | **Impale:** slow, heavy blow with a visible wind-up | **Beam:** strong charged shot that can be interrupted |
+| 4 | **Bind:** tendrils hold the target in place | **Burst:** spikes around you that slow enemies |
+| 5 | **Lash:** interrupts a cast | **Pin:** a spike that briefly stuns |
+| Ultimate | **Overgrowth:** much more damage, but you also take more | **Open Core:** a huge beam while you stand still |
+| Weakness | Little it can do at range once Lunge is used | Weak up close; its best attacks can be interrupted |
+
+**Talents, one of two in each row**
+
+| | Melee | Caster |
+|---|---|---|
+| Movement | Lunge has two charges, or slows the target | Lunge can also pull you to an ally, or away from an enemy |
+| Attack | Impale is faster, or hits harder on bleeding targets | Beam can be charged while moving, or hits harder on infested targets |
+| Defence | Harden heals you a little, or hurts attackers | Harden stops interrupts, or Burst roots instead of slowing |
+
+**Numbers.** Each ability starts from the closest WoW 3.3.5a spell, named beside it, and changes after playing. The list of those spells and numbers goes to the user before it is built.
+
+**First thing to test:** melee has an interrupt and a root, so it may beat the caster too easily.
+
 ## The greatest risk
 
-In those games aiming is much of the skill. **With tab targeting and 5 to 7 abilities a fight can become too simple.** Nobody knows yet whether ours does. So two heroes
-are tried against each other first (step 4d), in plain bodies, before anything is built for six. If it is shallow, change the abilities, or bring the question of aiming
-back to the user. Do not cover it with more heroes, effects or rewards.
+In those games aiming is much of the skill. **With tab targeting and 5 to 7 abilities a fight can become too simple.** Nobody knows yet whether ours does. So the melee
+and the caster of the living weapon are tried against each other first (step 4d), in plain bodies, before anything else is built. If it is shallow, change the abilities, or bring the question of aiming
+back to the user. Do not cover it with more classes, effects or rewards.
 
 ## What the rules lack for this
 
 Found on 19 December 2026, in `game`. STATUS.md is right when it differs.
 
+- A choice of spec and talents by the player, checked by the server. Today every unit of a class has the same talents
 - Healing, and help for allies: abilities and targeting that choose a friend
 - A resource that fills by what one does, for the ultimate. Only mana and energy exist
 - Dashes, leaps, flight, knocking others away, as effects of spells, and predicted by the client
@@ -52,7 +105,7 @@ Suggestions by Claude. No agent builds on these before the user has agreed.
 
 1. Every strong attack has an answer which the opponent can see coming and has the time to use.
 2. Balance whole teams in the main mode first. The arena is for fun and practice until then, and 1v1 has no rank.
-3. Each hero has a clear weakness, and at least two heroes that are good against it.
+3. Each spec has a clear weakness, and at least two specs that are good against it.
 4. Small, frequent changes of numbers, based on recorded matches and not on bots.
 5. After a death the player sees what killed them: the last seconds, with the controls and damage that mattered.
 
@@ -62,17 +115,18 @@ Measure WoW's rules first, with people, in step 4, and compare. Targets are set 
 
 | Claim | What to measure |
 |---|---|
-| It has depth | In step 4d the better player wins most rounds with either hero, and still finds new things after 20 rounds |
+| It has depth | In step 4d the better player wins most rounds with either spec, and still finds new things after 20 rounds |
 | Faster actions | Useful key presses a minute for each player; seconds in which a player can do nothing, with time spent dead counted apart |
 | Not faster deaths | Time from full health to death; share of deaths that began less than one reaction before |
-| Balance | Wins of each hero, pair and team at equal rating, and how often each is chosen. With few matches say so, and change nothing |
+| Balance | Wins of each spec, talent, pair and team at equal rating, and how often each is chosen. With few matches say so, and change nothing |
 | "I can see why" | Ask the loser why they lost, then compare with the recording |
 
 Fast reactions and slow lines work against each other. What a player has to answer must be tried with 100 ms delay before it is kept.
 
 ## Open, for the user
 
-1. Who are the first two heroes, and what is each one's weakness? Needed for step 4d. The Rogue is where the first one starts.
-2. May both teams, or two players of one team, have the same hero?
-3. Are two of each role enforced, or only advised?
-4. What world and look does it have? After two heroes are fun, not before.
+1. What each living weapon spec pays its abilities with, and how fast Strain fills. Needed for step 4d, with the numbers.
+2. Is there a tank? The first plan had two in a team of six. A fourth spec could be one.
+3. Which roles must a team have, and may two players have the same class and spec?
+4. The real names of the classes and specs.
+5. The world, and the finished look. After the first two specs are fun, not before.
