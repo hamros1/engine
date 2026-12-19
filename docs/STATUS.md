@@ -40,6 +40,7 @@ Three deliberate faults each failed a test. They used unrounded facing, kept a r
 The last fault needed two presses of the same spell a tick apart to expose it.
 A backward jump checks the buttons sent, the local rise of 0.129912 yards before any reply, and replay after only the first
 backward step was acknowledged. Dropping the jump from prediction or the backward button from the packet each fails this test.
+Each movement button is also checked separately in the replay history and the outgoing packet.
 
 **Step 2 review.** A delayed input could start the next match's queue at the previous match's number. The new `AreaReady` reply separates commands
 on the ordered stream (audit 8 §4.5). Both ends need rebuilding because the protocol hash changed. Casts surviving a disconnect now lose their request numbers
@@ -49,6 +50,8 @@ while a previous cast finishes, jumping out of stealth, replay after a root and 
 **Movement after a pause.** The server can guess up to six inputs while a client is paused (audit 14). Prediction now accepts
 a newer snapshot even if it acknowledges more inputs than the client sent. The next press follows the last guess. A rehearsal checks
 that the server takes that press immediately and the client smooths the correction without resending guessed inputs.
+If only the replies pause, the input ring grows to preserve all pending steps. A three-second run checks that draining 60 snapshots
+together leaves both the predicted and displayed positions 21 yards from the start.
 
 **Cast timing after packet loss.** When several server ticks arrive together, the newest one limits the time left on the confirmed
 cast bar and global cooldown (audit 11 §5). A rehearsal delivers the start at tick 62 and a refusal at tick 68 together.

@@ -1283,3 +1283,50 @@ unittest // While one client paused the server used six guesses. The next local 
     const position = fight.matches.stateOf(p.session).units[1].body_.position;
     assert(abs(position.y - start.y - 7.0 / 60) < 0.00001 && view.own.state.body_.position == position);
 }
+
+unittest // Draining three seconds of snapshots at once should leave a correct prediction in place.
+{
+    auto fight = new Fight;
+    fight.run(3);
+    auto p = fight.players[0];
+    auto view = &p.client.world;
+    const start = view.own.state.body_.position;
+    foreach (_; 0 .. 180)
+    {
+        p.client.beginStep(fight.step + 1);
+        p.send(p.client.move(Flags!Button(Button.forward), 0));
+        fight.run(1, p);                            // the player keeps sending but reads nothing
+    }
+    const predicted = view.own.state.body_.position;
+    assert(abs(predicted.x - start.x - 21) < 0.0001);   // three seconds at 7 yards per second
+    assert(view.lastSnapshot == 3 && view.own.shown == predicted);
+    const pending = view.own.recent(180);
+    assert(pending.length == 180 && pending[0].number == 1 && pending[$ - 1].number == 180);
+    assert(fight.matches.stateOf(p.session).units[0].body_.position == predicted);
+    p.collect();
+    assert(view.lastSnapshot == 183 && view.reported.lastInput == 180);
+    assert(view.own.state.body_.position == predicted && view.own.shown == predicted);
+}
+
+unittest // Each key must reach both the local input history and the packet, even on dry ground.
+{
+    auto fight = new Fight;
+    fight.run();
+    auto p = fight.players[0];
+    const keys = [Button.forward, Button.back, Button.left, Button.right, Button.rise, Button.sink, Button.jump];
+    const wire = [MoveButton.forward, MoveButton.back, MoveButton.left, MoveButton.right, MoveButton.rise, MoveButton.sink, MoveButton.jump];
+    foreach (i, key; keys)
+    {
+        const buttons = Flags!Button(key);
+        const packet = p.client.move(buttons, 0);
+        const saved = p.client.world.own.recent(1);
+        assert(saved.length == 1 && saved[0].number == i + 1 && saved[0].buttons == buttons);
+        assert(packet.newest == i + 1 && packet.inputs[0].flags == Flags!MoveButton(wire[i]));
+        const predicted = p.client.world.own.state.body_;
+        if (key == Button.right)
+            assert(predicted.velocity.y == -7);      // strafe south while facing east
+        p.send(packet);
+        fight.run();
+        assert(fight.matches.stateOf(p.session).units[0].body_ == predicted);
+    }
+}

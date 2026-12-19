@@ -28,6 +28,8 @@ games with an authoritative server do it. Read on 18 December 2026, **mostly as 
 fades with 15% a step (half in 70 ms). Above 3 yards it jumps. What slows or holds the player comes with the same answer, because it has to be known to replay.
 If the client pauses, the server may already have guessed beyond the newest local input. Take the newer snapshot, smooth the correction as usual
 and start numbering after the last guess. There is nothing to replay or resend across that gap.
+If only the replies pause, keep every unacknowledged input. The ring starts at 128 entries (ours) and doubles before overwriting any of them.
+Otherwise a backlog of snapshots can make smoothing show a correction even when the predicted position was right.
 
 **Client, `client.view`.** Others are shown 100 ms behind the newest state, at 20 states a second. Without a newer state they move on for at most 100 ms, then stand.
 

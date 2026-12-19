@@ -7,7 +7,7 @@ import engine.core.time : Tick;
 import engine.game.collision : CollisionMap;
 import engine.game.control : Button, MoveInput, OwnState, predict;
 import engine.game.defs : MovementDef;
-import std.algorithm : max, min;
+import std.algorithm : max;
 
 struct Mover
 {
@@ -16,7 +16,8 @@ struct Mover
 
     private const CollisionMap map;
     private const MovementDef rules;
-    private MoveInput[128] inputs;          /// by number
+    private MoveInput[] inputs;            /// by number
+    private uint acknowledged;
     private OwnState now;
     private Tick answeredAt;
     private Vec3 slip;                      /// from where the unit is to where it is shown
@@ -27,14 +28,22 @@ struct Mover
     {
         this.map = map;
         this.rules = rules;
-        now = start;
-        answeredAt = start.at;
+        inputs = new MoveInput[128];       // our initial capacity
+        reset(start);
     }
 
     /// One step with these buttons held. Send what recent gives.
     void step(Flags!Button buttons, float facing)
     {
         const input = MoveInput(now.lastInput + 1, buttons, facing);
+        if (input.number - acknowledged > inputs.length)
+        {
+            // A backlog of snapshots must not overwrite inputs needed for replay.
+            auto larger = new MoveInput[inputs.length * 2];
+            foreach (ref saved; inputs)
+                larger[saved.number % $] = saved;
+            inputs = larger;
+        }
         inputs[input.number % $] = input;
         predict(map, rules, now, input);
         slip *= fading;
@@ -62,14 +71,13 @@ struct Mover
         if (state.at <= answeredAt)
             return 0;
         answeredAt = state.at;
+        acknowledged = state.lastInput;
         // During a client pause the server may have guessed past the last local input.
         const newest = max(now.lastInput, state.lastInput);
         const before = now.body_.position;
         now = state;
-        const oldest = newest >= inputs.length ? newest - cast(uint) inputs.length + 1 : 1;
-        foreach (number; max(state.lastInput + 1, oldest) .. newest + 1)
+        foreach (number; acknowledged + 1 .. newest + 1)
             predict(map, rules, now, inputs[number % $]);
-        now.lastInput = newest;
 
         const off = before - now.body_.position;
         slip += off;
@@ -83,6 +91,7 @@ struct Mover
     {
         now = state;
         answeredAt = state.at;
+        acknowledged = state.lastInput;
         slip = Vec3.init;
     }
 
