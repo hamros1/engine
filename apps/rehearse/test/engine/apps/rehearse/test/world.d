@@ -1420,3 +1420,52 @@ unittest // Cancelling or replacing a queued press uncovers the confirmed cast u
             assert(!view.answers.length);
     }
 }
+
+unittest // A new press on the first ready tick starts before the spell waiting in the queue.
+{
+    auto fight = new Fight(1, [mage, mage]);
+    fight.run();
+    auto p = fight.players[0];
+    auto view = &p.client.world;
+    p.castSpell(lance, 2);
+    fight.run(62);
+    assert(view.globalEnds == Tick(75));           // started at tick 2, 73 steps of global cooldown
+    p.castSpell(fireball, 2);                      // request 2 reaches the queue at tick 64
+    fight.run(11);
+    assert(p.answers == 1 && view.casts.shown.spell == fireball);
+    p.castSpell(bolt, 2);                          // request 3 arrives exactly on tick 75
+    fight.run();
+    assert(view.answers.length == 1 && view.answers[0].request == 3 && view.answers[0].result == CastResult.done);
+    assert(view.units[1].casting.spell == bolt.value && view.units[1].casting.end == Tick(187));
+    const bar = view.casts.shown;
+    assert(bar.spell == bolt && abs(bar.filled(p.client.nowMs) - 1.0 / 180) < 1e-9);
+    assert(abs(bar.globalLeft(p.client.nowMs) - 1216) < 1e-9);
+    fight.run(111);
+    assert(view.casts.shown.spell == bolt && !view.casts.shown.globalLeft(p.client.nowMs));
+    fight.run();
+    assert(view.answers.length == 1 && view.answers[0].request == 2 && view.answers[0].result == CastResult.done);
+    assert(view.units[1].casting.spell == fireball.value && view.casts.shown.spell == fireball);
+    // 11 steps visible before the newer press, out of 210 steps predicted for Fireball.
+    assert(abs(view.casts.shown.filled(p.client.nowMs) - 11.0 / 210) < 1e-9);
+}
+
+unittest // Time spent casting another spell must not fill a hidden queued bar before it starts.
+{
+    auto fight = new Fight(1, [mage, mage]);
+    fight.run();
+    auto p = fight.players[0];
+    auto view = &p.client.world;
+    p.castSpell(lance, 2);
+    fight.run(62);
+    p.castSpell(bolt, 2);
+    fight.run(11);
+    p.castSpell(fireball, 2);
+    fight.run();
+    assert(view.units[1].casting.end == Tick(245)); // 2824 ms from tick 75, rounded up to 170 steps
+    fight.run(170);
+    assert(view.answers.length == 1 && view.answers[0].request == 2 && view.answers[0].result == CastResult.done);
+    // 182 steps passed since the key press. Only 11 of those steps were visible.
+    assert(view.casts.shown.spell == bolt && abs(view.casts.shown.filled(p.client.nowMs) - 11.0 / 180) < 1e-9);
+    // After 928 ms the resumed cast should have filled half the remaining part.
+    assert(abs(view.casts.shown.filled(p.client.nowMs + 928) - (11.0 / 180 + 169.0 / 360)) < 1e-9);
+}

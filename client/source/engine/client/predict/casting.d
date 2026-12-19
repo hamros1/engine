@@ -9,6 +9,7 @@ struct CastBar
 {
     SpellId spell;                      /// none when there is no bar
     private uint request;
+    private bool paused;
     private double from = 0, ends = 0;
     private double filledFrom = 0;      /// how full it was at from
     private double globalFrom = 0, globalEnds = 0, globalBefore = 0;
@@ -23,6 +24,7 @@ struct CastBar
         from = globalFrom = now;
         ends = now + castMs;
         filledFrom = 0;
+        paused = false;
         globalBefore = globalEnds;
         globalEnds = max(globalEnds, now + globalMs);
     }
@@ -33,6 +35,7 @@ struct CastBar
         if (request != this.request || !spell)
             return;
         filledFrom = filled(now);
+        paused = false;
         from = now;
         ends = now + castMs;
     }
@@ -57,6 +60,8 @@ struct CastBar
     {
         if (!spell)
             return 0;
+        if (paused)
+            return filledFrom;
         return ends > from ? clamp(filledFrom + (1 - filledFrom) * (now - from) / (ends - from), 0, 1) : 1;
     }
 
@@ -95,7 +100,17 @@ struct CastPrediction
             if (bar.request == request)
             {
                 if (accepted)
+                {
                     confirmed = bar;
+                    // A cast can start before the server tries an older queued press.
+                    // Keep the progress that was visible when this key took over.
+                    if (bar.spell)
+                        foreach (ref older; waiting[0 .. i])
+                        {
+                            older.filledFrom = older.filled(bar.from);
+                            older.paused = true;
+                        }
+                }
                 waiting = waiting.remove(i);
                 break;
             }
@@ -156,6 +171,8 @@ struct CastPrediction
         CastBar bar = confirmed;
         foreach (ref pending; waiting)
         {
+            if (pending.paused)
+                continue;
             const until = max(bar.globalEnds, pending.globalEnds);
             if (pending.spell)
                 bar = pending;

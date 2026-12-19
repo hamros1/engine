@@ -203,6 +203,10 @@ Ours also moves at once, but is corrected (SV "Movement").
 **Cast bar: predict, then correct the end, never the start.** On `CastStarted`, keep the filled part and stretch the rest so the bar is full when the launch is due to *arrive*. At 100 ms that makes a 3 s cast
 about 3% slower, which nobody sees, and the bar still never waits when full. Without the stretch it is full one RTT early, and a player who then moves cancels their own spell.
 
+**A press on the first ready tick (ours).** The server handles new commands before it tries the queue (`game.step`). If a newer request starts
+a cast first, show that confirmed bar and global timer ahead of the older queued prediction. Keep the older request until its own answer arrives.
+Pause its bar at the progress shown when the newer key was pressed. Otherwise a longer intervening cast could leave the queued bar full at the start.
+
 **Several ticks at once (ours).** After a retransmission the same read can bring the start and several later server ticks. Shorten the confirmed bar and global cooldown
 to at most the time left at the newest tick. Keep the filled part. A repeated deadline cannot extend either timer. Leave unanswered presses alone.
 Damage can still push the cast back on its launch tick. WoW shifts both times (WC:Object/ObjectClient/Unit_C.cpp:15637, `DelayCast`).

@@ -69,6 +69,11 @@ The eight-second frost lock survives a refused second cast, leaves fire availabl
 **Dropped requests.** Cancelling a queued Fireball or replacing it with Ice Lance must reveal the running Frostbolt at
 its original progress. Both cases check the bar and global timer immediately after the dropped request and the outcome at launch.
 
+**Requests out of order.** A new press can start a cast on the first ready tick before the server tries the older queue.
+The confirmed cast and global timer now take precedence while it runs. A rehearsal checks request 3 starting at tick 75
+and request 2 starting at tick 187. Its bar resumes from the progress visible at the newer press, even if the intervening
+cast ran longer than the entire predicted duration of the older one.
+
 **Queued casts on reconnect.** `Cooldowns` now carries the global time as well. A reconnect gets the time left and learns of a new cooldown if the old
 queue starts a cast or launches an instant. Neither gets a reply with the old request number. The new field changes the protocol hash again.
 
