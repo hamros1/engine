@@ -7,7 +7,11 @@ The tables, court layout and gameplay are our own. No client archive is needed.
 
 | File | Creator and original | Licence and changes |
 |---|---|---|
-| body.mesh | Quaternius, [Universal Animation Library Standard](https://quaternius.itch.io/universal-animation-library), Unreal-Godot/UAL1_Standard.glb | CC0, included License.txt. Mannequin, 65 joints, 14 actions and a reversed walk. Matte material, converted to yards |
+| body.mesh | Quaternius, [Universal Animation Library Standard](https://quaternius.itch.io/universal-animation-library), Unreal-Godot/UAL1_Standard.glb | CC0, included License.txt. Mannequin, 65 joints, two hand sockets, 22 clips including the donors below. Matte material, converted to yards |
+| body.mesh | Quaternius, [Universal Animation Library 2 Standard](https://quaternius.itch.io/universal-animation-library-2), Unreal-Godot/UAL2_Standard.glb | CC0, included License.txt. Sword_Regular_A, Sword_Block and Melee_Hook sampled on the same skeleton |
+| body.mesh | Kay Lousberg, [KayKit Adventurers 1.0, Rogue.glb](https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/blob/672074b73ba276876a19e8816ecdc5241817ab47/addons/kaykit_character_pack_adventures/Characters/gltf/Rogue.glb) | [CC0][adventurers]. Retargeted 1H_Melee_Attack_Stab in both directions and Unarmed_Melee_Attack_Kick |
+| sword_1handed.mesh | Kay Lousberg, [Adventurers, sword_1handed.gltf](https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/blob/672074b73ba276876a19e8816ecdc5241817ab47/addons/kaykit_character_pack_adventures/Assets/gltf/sword_1handed.gltf) | [CC0][adventurers]. Oriented in the grip, scaled, geometry only |
+| dagger.mesh | Kay Lousberg, [Adventurers, dagger.gltf](https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/blob/672074b73ba276876a19e8816ecdc5241817ab47/addons/kaykit_character_pack_adventures/Assets/gltf/dagger.gltf) | [CC0][adventurers]. Oriented in the grip, scaled, geometry only |
 | tile.mesh | Kay Lousberg, [Dungeon Remastered 1.0][kit], floor_tile_large.gltf.glb | [CC0][kay]. Geometry only |
 | wall.mesh | Kay Lousberg, [Dungeon Remastered 1.0][kit], wall.gltf.glb | [CC0][kay]. Geometry only |
 | pillar.mesh | Kay Lousberg, [Dungeon Remastered 1.0][kit], pillar.gltf.glb | [CC0][kay]. Geometry only |
@@ -20,6 +24,17 @@ The tables, court layout and gameplay are our own. No client archive is needed.
 | shield-reflect.rgba | Lorc, [Shield reflect](https://game-icons.net/1x1/lorc/shield-reflect.html) | BY, resampled RGBA |
 | sword-clash.rgba | Lorc, [Sword clash](https://game-icons.net/1x1/lorc/sword-clash.html) | BY, resampled RGBA |
 | vine-whip.rgba | Lorc, [Vine whip](https://game-icons.net/1x1/lorc/vine-whip.html) | BY, resampled RGBA |
+| quick-slash.rgba | Lorc, [Quick slash](https://game-icons.net/1x1/lorc/quick-slash.html) | BY, resampled RGBA |
+| internal-injury.rgba | Lorc, [Internal injury](https://game-icons.net/1x1/lorc/internal-injury.html) | BY, resampled RGBA |
+| kidneys.rgba | Delapouite, [Kidneys](https://game-icons.net/1x1/delapouite/kidneys.html) | BY, resampled RGBA |
+| high-kick.rgba | Delapouite, [High kick](https://game-icons.net/1x1/delapouite/high-kick.html) | BY, resampled RGBA |
+| knocked-out-stars.rgba | Delapouite, [Knocked out stars](https://game-icons.net/1x1/delapouite/knocked-out-stars.html) | BY, resampled RGBA |
+| bleeding-wound.rgba | Lorc, [Bleeding wound](https://game-icons.net/1x1/lorc/bleeding-wound.html) | BY, resampled RGBA |
+| crossed-swords.rgba | Lorc, [Crossed swords](https://game-icons.net/1x1/lorc/crossed-swords.html) | BY, resampled RGBA |
+| dodging.rgba | Lorc, [Dodging](https://game-icons.net/1x1/lorc/dodging.html) | BY, resampled RGBA |
+| sprint.rgba | Lorc, [Sprint](https://game-icons.net/1x1/lorc/sprint.html) | BY, resampled RGBA |
+| dust-cloud.rgba | Lorc, [Dust cloud](https://game-icons.net/1x1/lorc/dust-cloud.html) | BY, resampled RGBA |
+| hood.rgba | Lorc, [Hood](https://game-icons.net/1x1/lorc/hood.html) | BY, resampled RGBA |
 | atkinson.ttf | Braille Institute of America, Inc., [Atkinson Hyperlegible Regular][font] | SIL OFL 1.1, original TTF under a shorter file name |
 | OFL.txt | Braille Institute of America, Inc., [font licence][font] | SIL OFL 1.1, one trailing space removed |
 | magic1.wav | artisticdude, [RPG Sound Pack][rpg], battle/magic1.wav | CC0 on the download page, converted to PCM |
@@ -28,7 +43,26 @@ The tables, court layout and gameplay are our own. No client archive is needed.
 | interface1.wav | artisticdude, [RPG Sound Pack][rpg], interface/interface1.wav | CC0 on the download page, converted to PCM |
 | interface2.wav | artisticdude, [RPG Sound Pack][rpg], interface/interface2.wav | CC0 on the download page, converted to PCM |
 | footstep00.wav | Kenney Vleugels, [RPG Audio](https://kenney.nl/assets/rpg-audio), [footstep00.ogg](https://github.com/Mcamento8/open-game-sfx-index/blob/main/audio/rpg-audio/footstep00.ogg) | [CC0][step]. Decoded to PCM |
+| sinister-strike.wav | Kenney Vleugels, [RPG Audio][audio], [knifeSlice.ogg](https://github.com/Mcamento8/open-game-sfx-index/blob/34bbe8b525b5ceff3804915ea745532af11f6055/audio/rpg-audio/knifeSlice.ogg) | CC0, PCM, peak adjusted |
+| eviscerate.wav | Kenney Vleugels, [RPG Audio][audio], [chop.ogg](https://github.com/Mcamento8/open-game-sfx-index/blob/34bbe8b525b5ceff3804915ea745532af11f6055/audio/rpg-audio/chop.ogg) | CC0, PCM, peak adjusted |
+| kidney-shot.wav | Kenney Vleugels, [Impact Sounds][impact], [impactWood_medium_001.ogg](https://github.com/Mcamento8/open-game-sfx-index/blob/34bbe8b525b5ceff3804915ea745532af11f6055/audio/impact-sounds/impactWood_medium_001.ogg) | CC0, PCM, peak adjusted |
+| kick.wav | Kenney Vleugels, [Impact Sounds][impact], [impactPunch_heavy_001.ogg](https://github.com/Mcamento8/open-game-sfx-index/blob/34bbe8b525b5ceff3804915ea745532af11f6055/audio/impact-sounds/impactPunch_heavy_001.ogg) | CC0, PCM, peak adjusted |
+| cheap-shot.wav | artisticdude, [RPG Sound Pack][rpg], inventory/metal-ringing.wav | CC0, PCM, peak adjusted |
+| rupture.wav | artisticdude, [RPG Sound Pack][rpg], NPC/slime/slime7.wav | CC0, PCM, peak adjusted |
+| slice-and-dice.wav | artisticdude, [RPG Sound Pack][rpg], battle/sword-unsheathe2.wav | CC0, PCM, peak adjusted |
+| evasion.wav | artisticdude, [RPG Sound Pack][rpg], inventory/armor-light.wav | CC0, PCM, peak adjusted |
+| sprint.wav | Kenney Vleugels, [RPG Audio][audio], [footstep03.ogg](https://github.com/Mcamento8/open-game-sfx-index/blob/34bbe8b525b5ceff3804915ea745532af11f6055/audio/rpg-audio/footstep03.ogg), [footstep06.ogg](https://github.com/Mcamento8/open-game-sfx-index/blob/34bbe8b525b5ceff3804915ea745532af11f6055/audio/rpg-audio/footstep06.ogg), [footstep08.ogg](https://github.com/Mcamento8/open-game-sfx-index/blob/34bbe8b525b5ceff3804915ea745532af11f6055/audio/rpg-audio/footstep08.ogg) | CC0, joined, PCM, peak adjusted |
+| vanish.wav | artisticdude, [RPG Sound Pack][rpg], inventory/cloth-heavy.wav, battle/swing3.wav | CC0, joined, PCM, peak adjusted |
+| stealth.wav | Kenney Vleugels, [RPG Audio][audio], [cloth1.ogg](https://github.com/Mcamento8/open-game-sfx-index/blob/34bbe8b525b5ceff3804915ea745532af11f6055/audio/rpg-audio/cloth1.ogg) | CC0, PCM, peak adjusted |
+| sword-swing.wav | artisticdude, [RPG Sound Pack][rpg], battle/swing.wav | CC0, PCM, peak adjusted |
+| dagger-swing.wav | artisticdude, [RPG Sound Pack][rpg], battle/swing2.wav | CC0, PCM, peak adjusted |
+| sword-impact.wav | Kenney Vleugels, [Impact Sounds][impact], [impactPunch_medium_003.ogg](https://github.com/Mcamento8/open-game-sfx-index/blob/34bbe8b525b5ceff3804915ea745532af11f6055/audio/impact-sounds/impactPunch_medium_003.ogg) | CC0, PCM, peak adjusted |
+| dagger-impact.wav | Kenney Vleugels, [RPG Audio][audio], [metalClick.ogg](https://github.com/Mcamento8/open-game-sfx-index/blob/34bbe8b525b5ceff3804915ea745532af11f6055/audio/rpg-audio/metalClick.ogg) | CC0, PCM, peak adjusted |
+| parry.wav | Kenney Vleugels, [Impact Sounds][impact], [impactMetal_light_003.ogg](https://github.com/Mcamento8/open-game-sfx-index/blob/34bbe8b525b5ceff3804915ea745532af11f6055/audio/impact-sounds/impactMetal_light_003.ogg) | CC0, PCM, peak adjusted |
 
+[adventurers]: https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/blob/672074b73ba276876a19e8816ecdc5241817ab47/addons/kaykit_character_pack_adventures/LICENSE.txt
+[audio]: https://kenney.nl/assets/rpg-audio
+[impact]: https://kenney.nl/assets/impact-sounds
 [kit]: https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0/tree/b0ca9bd96a8072ab36a3a5464f00ed1e06a16d07/addons/kaykit_dungeon_remastered/Assets/gltf
 [kay]: https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0/blob/b0ca9bd96a8072ab36a3a5464f00ed1e06a16d07/addons/kaykit_dungeon_remastered/Assets/LICENSE.txt
 [font]: https://github.com/google/fonts/tree/main/ofl/atkinsonhyperlegible
@@ -42,7 +76,26 @@ The step recording's Ogg SHA-256 matches the [independent inventory](https://git
 at `6fe61ef1fc3bcf0e253bf2eb64759db6cb69e2fe452f4d88cc597ecf78a3d601`. That inventory carries the pack licence.
 The RPG Sound Pack archive has no separate licence text. Its creator marked the download CC0.
 
-Place the four GLBs above by their base names in `local/import`. From the repository with Blender 4.5.17 run
+Place the three court GLBs, both Standard animation GLBs (without root motion), Rogue.glb and
+the two Adventurers weapons in `local/import`. Include both .bin files, knight_texture.png and
+rogue_texture.png beside the glTFs. The weapon origins are the grips. Orient the blades in
+the bind hands before conversion. These are our art transforms, as are the scales, socket
+positions and animation markers in [the recipe](../data/free/import.json).
+
+Run this in Python from the repository root.
+
+```python
+import json
+from pathlib import Path
+
+for name in ("sword_1handed", "dagger"):
+    folder = Path("local/import")
+    model = json.loads((folder / (name + ".gltf")).read_text())
+    model["nodes"][0]["rotation"] = [0.5, -0.5, -0.5, 0.5]
+    (folder / (name + "_held.gltf")).write_text(json.dumps(model))
+```
+
+From the repository with Blender 4.5.17 run
 
 ```sh
 blender -b --factory-startup --disable-autoexec --python-exit-code 1 \
@@ -50,9 +103,16 @@ blender -b --factory-startup --disable-autoexec --python-exit-code 1 \
 ```
 
 For each icon use the white-on-black PNG from its page, the Kenney PNG or the white Tabler SVG linked above.
-Use FFmpeg with librsvg for the SVG. The conversion commands for a picture and a sound are
+Use FFmpeg with librsvg for the SVG. The conversion commands for a picture and the original Step 4b sounds are
 
 ```sh
 ffmpeg -i "$picture" -s 128x128 -pix_fmt rgba -f rawvideo "data/free/files/$name.rgba"
 ffmpeg -i "$recording" -ac 1 -ar 48000 -c:a pcm_s16le "data/free/files/$name.wav"
 ```
+
+
+For the sixteen Step 4c cues, decode each source with FFmpeg using `-ac 1 -ar 48000 -f s16le`.
+Concatenate in the order above for Sprint and Vanish. For each result, scale signed samples by
+`32768 × 10^(-4/20) / max(abs(samples))`, round to the nearest integer and write a mono 48 kHz
+16-bit PCM WAV. The −4 dBFS peak is ours, as in the audition files. The gain in the table
+is the existing swing gain. See [measurements and checks](../docs/audit/step-4c.md).

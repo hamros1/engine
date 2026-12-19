@@ -17,3 +17,51 @@ gain = 0.18
 
 [interface2]
 gain = 0.32
+
+[sinister_strike]
+gain = 0.4
+
+[eviscerate]
+gain = 0.4
+
+[kidney_shot]
+gain = 0.4
+
+[kick]
+gain = 0.4
+
+[cheap_shot]
+gain = 0.4
+
+[rupture]
+gain = 0.4
+
+[slice_and_dice]
+gain = 0.4
+
+[evasion]
+gain = 0.4
+
+[sprint]
+gain = 0.4
+
+[vanish]
+gain = 0.4
+
+[stealth]
+gain = 0.4
+
+[sword_swing]
+gain = 0.4
+
+[dagger_swing]
+gain = 0.4
+
+[sword_impact]
+gain = 0.4
+
+[dagger_impact]
+gain = 0.4
+
+[parry]
+gain = 0.4

@@ -11,3 +11,27 @@ chainCritical = footstep00
 plate = footstep00
 plateCritical = footstep00
 parry = swing
+
+[sword]
+kind = 7
+swing = sword_swing
+swingCritical = sword_swing
+flesh = sword_impact
+fleshCritical = sword_impact
+chain = sword_impact
+chainCritical = sword_impact
+plate = sword_impact
+plateCritical = sword_impact
+parry = parry
+
+[dagger]
+kind = 15
+swing = dagger_swing
+swingCritical = dagger_swing
+flesh = dagger_impact
+fleshCritical = dagger_impact
+chain = dagger_impact
+chainCritical = dagger_impact
+plate = dagger_impact
+plateCritical = dagger_impact
+parry = parry

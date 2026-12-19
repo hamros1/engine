@@ -10,10 +10,12 @@ import engine.client.view.motions : MotionDef, MotionSet;
 import engine.client.view.stage : noWeapon;
 import engine.core.math : Mat4, normalized, Quat, Vec3;
 import engine.core.table : Key, MaxLength, Numbered, Ref, Table;
+import engine.formats.armour : Point;
 import engine.game.collision : CollisionMap;
-import engine.game.defs : ClassDef, ClassId;
+import engine.game.defs : ClassDef, ClassId, Hand;
 import engine.render.renderer : Renderer;
 import engine.scene.frame : AssetId, Fill, Instance, Sky;
+import std.algorithm : any;
 import std.conv : text;
 import std.math : PI;
 
@@ -24,6 +26,15 @@ import std.math : PI;
     @MaxLength(80) string mesh;
     float eyes = 0, circle = 0;
     ubyte grey;
+}
+
+@Table("held_items") struct HeldItemDef
+{
+    @Key @Numbered uint id;
+    @Ref!ClassDef ClassId class_;
+    Hand hand;
+    @MaxLength(80) string mesh;
+    uint kind;                 /// WoW weapon subclass, as in weapon_motions
 }
 
 /// A row can lay the same module end to end along either axis, e.g. a floor or wall.
@@ -60,6 +71,7 @@ struct SceneryTables
 {
     ClassDef[] classes;         /// only because the others name their rows
     BodyDef[] bodies;
+    HeldItemDef[] heldItems;
     SceneryDef[] scenery;
     DaylightDef[] daylight;
 }
@@ -93,13 +105,35 @@ Place placeOf(Renderer renderer, FileSource files, CollisionMap collision, const
     return place;
 }
 
-Fighter* loadBody(Renderer renderer, FileSource files, const MotionDef[] motions, const ref BodyDef def)
+Fighter* loadBody(Renderer renderer, FileSource files, const MotionDef[] motions, const ref BodyDef def,
+    const HeldItemDef[] items)
+{
+    return assemble(files, motions, def, items, (name, mesh) => matte(renderer, name, mesh, def.grey));
+}
+
+package Fighter* assemble(FileSource files, const MotionDef[] motions, const ref BodyDef def,
+    const HeldItemDef[] items, scope Fill delegate(string, const Mesh) upload)
 {
     auto mesh = readMesh(files.read(def.mesh));
     auto fighter = new Fighter;
     fighter.model = AssetId.of(def.mesh);
-    fighter.fills = [matte(renderer, def.mesh, mesh, def.grey)];
+    fighter.fills = [upload(def.mesh, mesh)];
+    fighter.attachments = mesh.model.attachments;
     fighter.weapons[] = noWeapon;
+    foreach (ref item; items)
+    {
+        if (item.class_ != def.class_)
+            continue;
+        const point = item.hand == Hand.main ? Point.rightHand : Point.leftHand;
+        if (fighter.holds(point) || !fighter.attachments.any!(a => a.id == point))
+            throw new Exception(text("occupied or missing hand for ", item.mesh));
+        auto weapon = readMesh(files.read(item.mesh));
+        if (weapon.bones.length || item.kind == noWeapon)
+            throw new Exception(text("expected a rigid weapon for ", item.mesh));
+        Instance held = {model: AssetId.of(item.mesh), fills: [upload(item.mesh, weapon)]};
+        fighter.attach(point, held);
+        fighter.weapons[item.hand] = item.kind;
+    }
     fighter.bones = mesh.bones;
     fighter.motions = MotionSet(motions, mesh.clips);
     fighter.eyes = def.eyes;

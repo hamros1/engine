@@ -3,87 +3,57 @@
 [sinister_strike_launch]
 spell = sinister_strike
 moment = launch
-sound = swing
-
-[sinister_strike_land]
-spell = sinister_strike
-moment = land
-sound = magic1
+sound = sinister_strike
 
 [eviscerate_launch]
 spell = eviscerate
 moment = launch
-sound = swing
-
-[eviscerate_land]
-spell = eviscerate
-moment = land
-sound = magic1
+sound = eviscerate
 
 [kidney_shot_launch]
 spell = kidney_shot
 moment = launch
-sound = swing
-
-[kidney_shot_land]
-spell = kidney_shot
-moment = land
-sound = magic1
+sound = kidney_shot
 
 [kick_launch]
 spell = kick
 moment = launch
-sound = swing
-
-[kick_land]
-spell = kick
-moment = land
-sound = magic1
+sound = kick
 
 [cheap_shot_launch]
 spell = cheap_shot
 moment = launch
-sound = swing
-
-[cheap_shot_land]
-spell = cheap_shot
-moment = land
-sound = magic1
+sound = cheap_shot
 
 [rupture_launch]
 spell = rupture
 moment = launch
-sound = swing
-
-[rupture_land]
-spell = rupture
-moment = land
-sound = magic1
+sound = rupture
 
 [slice_and_dice_launch]
 spell = slice_and_dice
 moment = launch
-sound = swing
+sound = slice_and_dice
 
 [evasion_launch]
 spell = evasion
 moment = launch
-sound = swing
+sound = evasion
 
 [sprint_launch]
 spell = sprint
 moment = launch
-sound = swing
+sound = sprint
 
 [vanish_launch]
 spell = vanish
 moment = launch
-sound = swing
+sound = vanish
 
 [stealth_launch]
 spell = stealth
 moment = launch
-sound = swing
+sound = stealth
 
 [frostbolt_aim]
 spell = frostbolt

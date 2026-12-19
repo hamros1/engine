@@ -5,10 +5,10 @@ when a step is finished, and what must not happen on the way. It does not repeat
 
 ## Continue here
 
-**Step 4c, the Rogue on free assets.** Decided by the user on 19 December 2026, after a class that nobody had asked for was taken out again.
-Both classes already fight with the content set `free` ([how to play](STATUS.md#playing-without-wows-files)). Missing for the Rogue:
-a sword and a dagger in its hands, motions for its strikes, a picture for each of its eleven abilities, and sounds that tell them apart.
-The abilities, names and numbers stay WoW's, in `data/baseline`. **Nothing is added to them and nothing is changed.**
+**Step 4c, play the Rogue on free assets.** [How to play](STATUS.md#playing-without-wows-files) and
+[what was checked](audit/step-4c.md). Two Rogues completed a round without WoW's files. The sword, dagger,
+strikes, eleven pictures and sounds are in place. The user judges which abilities can be recognised by sight
+and sound and says what to change first. The abilities, names and gameplay numbers stay as in `data/baseline`.
 
 ### Step 3 reference for review
 

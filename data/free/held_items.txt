@@ -1,0 +1,13 @@
+# WoW weapon subclasses, as in weapon_motions. Each hand has at most one item per class.
+
+[rogue_sword]
+class = rogue
+hand = main
+mesh = sword_1handed.mesh
+kind = 7
+
+[rogue_dagger]
+class = rogue
+hand = off
+mesh = dagger.mesh
+kind = 15

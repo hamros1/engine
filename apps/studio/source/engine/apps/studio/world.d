@@ -135,7 +135,7 @@ struct Fighter
     package AssetId model;
     private const(ushort)[] shapes;
     package const(Fill)[] fills;
-    private const(Attachment)[] attachments;
+    package const(Attachment)[] attachments;
     private Instance[] attached;    /// their places are not used
     private uint[] points;          /// where each of them is, as an attachment
     const(Bone)[] bones;
@@ -144,6 +144,12 @@ struct Fighter
     private uint armour;            /// WoW's number for the material on the chest
     float eyes = 0;                 /// the height that the camera looks from
     float circle = 0;               /// the radius of the circle under it
+
+    package void attach(uint point, Instance item)
+    {
+        points ~= point;
+        attached ~= item;
+    }
 
     bool holds(Point hand) const
     {
@@ -239,8 +245,7 @@ Fighter loadFighter(Renderer renderer, FileSource files, const MotionDef[] defs,
                 own[use.path] = readPicture(files, use.path);
         addModel(renderer, name, thing.model, own);
         Instance one = {model: AssetId.of(name), fills: [filled(TextureSlot.item, thing.picture, text("picture ", i), true)]};
-        fighter.attached ~= one;
-        fighter.points ~= thing.point;
+        fighter.attach(thing.point, one);
     }
     return fighter;
 }

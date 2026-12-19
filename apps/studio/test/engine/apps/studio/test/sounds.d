@@ -103,3 +103,44 @@ unittest // every ability on a bar can be heard
     foreach (i, ref sound; looks.sounds)
         assert(looks.soundFiles.canFind!(row => row.sound == sound.id));
 }
+
+unittest // Each Rogue button has its own pixels and produces a distinct, audible recording.
+{
+    import engine.apps.studio.sound : speakerOf;
+    import engine.audio.mixer : Mixer;
+    import engine.core.math : Vec3;
+    import std.algorithm : any, find;
+    import std.range : front;
+    import std.math : abs;
+
+    const content = Content.named("../..", "free");
+    const looks = content.load!LookTables;
+    auto files = content.files;
+    const rules = new Rules(content.load!Tables);
+    const names = spellNamesIn(content, looks);
+    immutable(ubyte)[][] pictures;
+    float[][] recordings;
+    auto sounds = new Sounds(rules, soundsOf(looks), [SoundingBody([7, 15])], UnitId(1));
+    foreach (ref row; looks.bars)
+    {
+        if (row.class_ != looks.classes[1].id)
+            continue;
+        const icon = looks.spellLooks.find!(s => s.spell == row.spell).front;
+        const pixels = files.read(icon.picture);
+        assert(!pictures.any!(p => p == pixels), names[row.spell]);
+        pictures ~= pixels;
+
+        const own = UnitId(1);
+        sounds.heard([GameEvent(CastLaunched(own, row.spell, own))], true);
+        auto mixer = new Mixer;
+        auto speaker = speakerOf(mixer, files, looks);
+        speaker.play(sounds.cues, own, 0, (UnitId id) @safe => Vec3.init);
+        sounds.cues = null;
+        auto samples = new float[48_000 * 2]; // one second, stereo
+        mixer.fill(samples);
+        assert(samples.any!(s => abs(s) > 0.001), names[row.spell]);
+        assert(!recordings.any!(r => r == samples), names[row.spell]);
+        recordings ~= samples;
+    }
+    assert(recordings.length == 11 && pictures.length == 11);
+}

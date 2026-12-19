@@ -104,7 +104,7 @@ int main(string[] arguments)
             import std.algorithm : any;
 
             foreach (ref row; scene.bodies)
-                sides ~= Side(loadBody(renderer, files, looks.motions, row), row.class_, barOf(looks, row.class_));
+                sides ~= Side(loadBody(renderer, files, looks.motions, row, scene.heldItems), row.class_, barOf(looks, row.class_));
             foreach (ref row; looks.outfits)
             {
                 if (sides.any!(side => side.class_ == row.class_))

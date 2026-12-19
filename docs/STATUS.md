@@ -14,11 +14,13 @@ source ~/dlang/dmd-2.114.0/activate
 (cd apps/studio && dub --skip-registry=all build --build=release)
 apps/server/server --all                    # each of these in its own terminal
 apps/studio/studio online Erna/rogue
-apps/studio/studio online Olaf/mage
+apps/studio/studio online Olaf/rogue
 ```
 
-Both sets have the same Rogue and Mage with WoW's numbers. In `free` both wear the same mannequin without weapons, several abilities share a picture, and all
-strikes sound alike. On 19 December 2026 a round between them was run in hidden windows on a copy without `local/wow.txt`, and its pictures looked at. Nobody has played it by hand.
+Both sets have the same Rogue and Mage with WoW's numbers. In `free` the Rogue holds a sword and a dagger.
+All eleven abilities have individual pictures and launch sounds. The Mage remains unarmed and shares the
+unarmed hook with Slice and Dice. Use `Olaf/mage` for the other class. Two Rogues completed direct and
+delayed rounds without the client's files. See [Step 4c measurements and proof](audit/step-4c.md).
 
 **Shortcuts are refused now.** `tools/checkdeps` fails on folders of `data` in code, on options, classes, abilities, maps and sets that are not in `tools/approved.txt`, and on
 files past 500 lines, seven of which are on a list and may only shrink. Run on commit `ba65a3c`, it refuses the invented class, its five abilities and each `--trial`.
@@ -216,7 +218,7 @@ issue found during review predates the client work. A unit disconnected while ru
 
 ## Next
 
-**[Step 4c](ROADMAP.md#continue-here).** The Rogue on free assets: weapons, strikes, pictures and sounds. Its abilities and numbers stay as they are.
+**[Step 4c](ROADMAP.md#continue-here) awaits play by the user.** Check weapon motion and whether each ability can be recognised by eye and by ear.
 Nobody has judged the feel or the sound of either set by hand.
 
 **The bot fights say nothing about balance.** With season 8 gear, poisons and talents the mage wins 17 of 800 against the rogue; before, it won about 95%. The
@@ -244,7 +246,7 @@ finish. *No*: at most mentioned. **A subject that is not *yes* gets researched b
 | What the interface shows: frames, bars, tooltips, targeting, macros | Yes | audit 6 §14-21 | Client slice |
 | The interface toolkit: layout, text, fonts, input, focus | Yes | audit 10. Text input for East Asian languages and small text are untested | `ui` |
 | Animation: states, blending, upper body while running, timing of hits | Yes | audit 7, measured on the human male, and built. Only single pictures were looked at | `render`, client slice |
-| Assets that are free to use | Yes | [Intake](audit/step-4b-assets.md), [credits](../assets/CREDITS.md) and [proof](audit/step-4b.md). Check each later addition separately | Step 4b |
+| Assets that are free to use | Yes | [Intake](audit/step-4b-assets.md), [credits](../assets/CREDITS.md) and [body and court](audit/step-4b.md), [Rogue](audit/step-4c.md). Check each later addition separately | Step 4c |
 | Rendering and WoW's file formats | Partly | audit 9: enough for a human in Nagrand Arena, and built. Untested: shaders, interiors with portals, water, transparent models, particles | `render` |
 | Camera and mouse | Yes | audit 6 §15, read again in the client and built | Client slice |
 | Sound, spell visuals, what happens at the key press | Yes | audit 11. Sound is built; visuals are not | `audio`, client slice |

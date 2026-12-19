@@ -83,3 +83,13 @@ Then choose the style from references, finish one character and one place, and p
 
 A licensed mannequin, one matte material for each mesh and a tiled court. Where a motion is missing, `data/free/motions.txt` names another,
 such as reversed walking for backpedalling. See [credits](assets/CREDITS.md).
+
+For the free set, Studio loads `held_items` with the bodies. Each row gives the class, hand,
+rigid mesh and WoW weapon kind. The hand selects the same attachment and finger mask as for
+an outfit. The weapon kind selects the ready stance, auto attack, parry and sound. An empty
+hand needs no row. The same mannequin and motion rows serve both classes, including the
+unarmed hook. The two weapons use the body's matte grey.
+
+The offline importer writes MSH2. Attachment points are in the body's bind pose. The grip
+clip supplies the fingers, so a change of action does not release the hilt. Named markers
+in a clip give steps, reaction, swing and contact times. They only affect presentation.

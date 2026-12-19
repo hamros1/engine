@@ -23,3 +23,67 @@ file = interface1.wav
 [interface2]
 sound = interface2
 file = interface2.wav
+
+[sinister_strike]
+sound = sinister_strike
+file = sinister-strike.wav
+
+[eviscerate]
+sound = eviscerate
+file = eviscerate.wav
+
+[kidney_shot]
+sound = kidney_shot
+file = kidney-shot.wav
+
+[kick]
+sound = kick
+file = kick.wav
+
+[cheap_shot]
+sound = cheap_shot
+file = cheap-shot.wav
+
+[rupture]
+sound = rupture
+file = rupture.wav
+
+[slice_and_dice]
+sound = slice_and_dice
+file = slice-and-dice.wav
+
+[evasion]
+sound = evasion
+file = evasion.wav
+
+[sprint]
+sound = sprint
+file = sprint.wav
+
+[vanish]
+sound = vanish
+file = vanish.wav
+
+[stealth]
+sound = stealth
+file = stealth.wav
+
+[sword_swing]
+sound = sword_swing
+file = sword-swing.wav
+
+[dagger_swing]
+sound = dagger_swing
+file = dagger-swing.wav
+
+[sword_impact]
+sound = sword_impact
+file = sword-impact.wav
+
+[dagger_impact]
+sound = dagger_impact
+file = dagger-impact.wav
+
+[parry]
+sound = parry
+file = parry.wav

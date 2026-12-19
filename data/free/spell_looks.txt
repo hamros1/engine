@@ -29,37 +29,37 @@ picture = ice-bolt.rgba
 picture = bolt-shield.rgba
 
 [sinister_strike]
-picture = sword-clash.rgba
+picture = quick-slash.rgba
 
 [eviscerate]
-picture = sword-clash.rgba
+picture = internal-injury.rgba
 
 [rupture]
-picture = sword-clash.rgba
+picture = bleeding-wound.rgba
 
 [kidney_shot]
-picture = sword-clash.rgba
+picture = kidneys.rgba
 
 [cheap_shot]
-picture = sword-clash.rgba
+picture = knocked-out-stars.rgba
 
 [kick]
-picture = sword-clash.rgba
+picture = high-kick.rgba
 
 [stealth]
-picture = sword-clash.rgba
+picture = hood.rgba
 
 [vanish]
-picture = sword-clash.rgba
+picture = dust-cloud.rgba
 
 [sprint]
-picture = sword-clash.rgba
+picture = sprint.rgba
 
 [evasion]
-picture = shield-reflect.rgba
+picture = dodging.rgba
 
 [slice_and_dice]
-picture = sword-clash.rgba
+picture = crossed-swords.rgba
 
 [fingers_of_frost_effect]
 picture = ice-bolt.rgba

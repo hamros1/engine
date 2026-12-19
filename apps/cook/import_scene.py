@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 import bpy
-from mathutils import Matrix
+from mathutils import Matrix, Vector
 
 source, recipe, output = map(Path, sys.argv[sys.argv.index("--") + 1:])
 fps = 30
@@ -26,6 +26,32 @@ def skin_weights(mesh, vertex, indices):
     return [i for _, i in groups] + weights
 
 
+def load_actions(path):
+    before = set(bpy.data.actions)
+    objects = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=str(source / path))
+    rig = next(o for o in bpy.data.objects if o not in objects and o.type == 'ARMATURE')
+    for track in rig.animation_data.nla_tracks:
+        track.mute = True
+    return rig, {a.name: a for a in bpy.data.actions if a not in before}
+
+
+def retarget(donor, bones, mapping, reflected):
+    # The source and destination bind in a T pose, facing -Y. Transfer the change
+    # in absolute orientation, keeping the destination's bone lengths and pivots.
+    mirror = Matrix.Diagonal((-1, 1, 1)) if reflected else Matrix.Identity(3)
+    turns = {}
+    for bone in bones:
+        parent = turns[bone.parent.name] if bone.parent else Matrix.Identity(3)
+        if bone.name in mapping:
+            other = donor.pose.bones[mapping[bone.name]]
+            rotation = (other.matrix @ other.bone.matrix_local.inverted()).to_quaternion()
+            turns[bone.name] = mirror @ rotation.to_matrix() @ mirror
+        else:
+            turns[bone.name] = parent
+        yield parent.transposed() @ turns[bone.name]
+
+
 def convert(item):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
@@ -40,7 +66,7 @@ def convert(item):
     bones = list(rig.data.bones) if rig else []
     indices = {b.name: i for i, b in enumerate(bones)}
     actions = item.get("clips", [])
-    data = bytearray(b"MSH1")
+    data = bytearray(b"MSH2")
 
     def put(fmt, *values):
         data.extend(struct.pack("<" + fmt, *values))
@@ -60,24 +86,49 @@ def convert(item):
             if parent >= i:
                 raise ValueError("parents must precede children")
             put("h3fB", parent, *rest[i].translation, item["roles"].get(bone.name, 0))
+
+    points = item.get("attachments", [])
+    put("H", len(points))
+    for point, bone, position in points:
+        put("IH3f", point, indices[bone], *(basis @ Vector(position)))
+
+    if rig:
         for track in rig.animation_data.nla_tracks:
             track.mute = True
+        sources = {item["file"]: (rig, dict(bpy.data.actions.items()))}
         for clip in actions:
-            action = bpy.data.actions[clip["action"]]
-            rig.animation_data.action = action
-            rig.animation_data.action_slot = action.slots[0]
+            path = clip.get("file", item["file"])
+            if path not in sources:
+                sources[path] = load_actions(path)
+            donor, library = sources[path]
+            action = library[clip["action"]]
+            donor.animation_data.action = action
+            donor.animation_data.action_slot = action.slots[0]
+            mapping = clip.get("roles")
+            if mapping:
+                # The bind poses face -Y. Exchanging sides in the correspondence
+                # reflects the pose across the body's sagittal plane.
+                flipped = sum(rig.data.bones[n].head_local.x * donor.data.bones[m].head_local.x
+                              for n, m in mapping.items()) < 0
+                axes = basis.to_quaternion().to_matrix()
             start, end = map(round, action.frame_range)
             frames = range(start, end + 1)
             if clip.get("reverse"):
                 frames = frames[::-1]
-            steps = clip.get("steps", [])
-            put("HHHH", clip["id"], item["blendMs"], len(frames), len(steps))
-            for step in steps:
-                put("I", round(1000 * step / fps))
+            markers = clip.get("markers", [])
+            put("HHHH", clip["id"], item["blendMs"], len(frames), len(markers))
+            for name, at in markers:
+                encoded = name.encode()
+                put(f"B{len(encoded)}sI", len(encoded), encoded, round(1000 * at / fps))
             for tick, frame in enumerate(frames):
                 scene.frame_set(frame)
                 put("I", round(1000 * tick / fps))
-                skin = [basis @ rig.matrix_world @ rig.pose.bones[b.name].matrix @ rest[i].inverted()
+                if mapping:
+                    for turn in retarget(donor, bones, mapping, flipped):
+                        q = (axes @ turn @ axes.transposed()).to_quaternion()
+                        put("7f", 0, 0, 0, q.x, q.y, q.z, q.w)
+                    continue
+                skin = [basis @ donor.matrix_world @ donor.pose.bones[b.name].matrix @ rest[i].inverted()
                         for i, b in enumerate(bones)]
                 for i, bone in enumerate(bones):
                     # bodypose composes parent skin * T(pivot + move) * R * T(-pivot).

@@ -36,7 +36,7 @@ private Vec3 vector(ref ByteReader input) @safe
 Mesh readMesh(const(ubyte)[] bytes) @safe
 {
     auto input = ByteReader(bytes);
-    check(input.take(4) == cast(const(ubyte)[]) "MSH1");
+    check(input.take(4) == cast(const(ubyte)[]) "MSH2");
     const vertices = input.get!uint, indices = input.get!uint;
     const joints = input.get!ushort, actions = input.get!ushort;
     check(vertices > 0 && vertices <= 1_000_000 && indices > 0 && indices <= 3_000_000 && indices % 3 == 0);
@@ -75,20 +75,34 @@ Mesh readMesh(const(ubyte)[] bytes) @safe
         bone.pivot = vector(input);
         bone.role = input.get!BoneRole;
     }
+    // A point belongs to one bone. Items and bodies share the same bind space.
+    enum pointBytes = uint.sizeof + ushort.sizeof + 3 * float.sizeof;
+    mesh.model.attachments.length = input.count!ushort(ushort.max, pointBytes);
+    bool[uint] seen;
+    foreach (ref point; mesh.model.attachments)
+    {
+        point.id = input.get!uint;
+        check(point.id !in seen);
+        seen[point.id] = true;
+        point.bone = input.get!ushort;
+        check(point.bone < joints);
+        point.position = vector(input);
+    }
     mesh.clips.length = actions;
     foreach (ref clip; mesh.clips)
     {
         clip.number = input.get!ushort;
         clip.blend = input.get!ushort;
         clip.weight = 1;
-        const frames = input.get!ushort, steps = input.get!ushort;
-        check(frames >= 2 && steps <= frames && frames * (4 + 28 * joints) + 4 * steps <= input.remaining);
+        const frames = input.get!ushort, markers = input.get!ushort;
+        check(frames >= 2 && markers <= frames && frames * (4 + 28 * joints) + 6 * markers <= input.remaining);
         uint previous;
-        foreach (_; 0 .. steps)
+        foreach (_; 0 .. markers)
         {
+            const name = input.text!ubyte(ubyte.max);
             const at = input.get!uint;
-            check(at >= previous);
-            clip.markers ~= Marker("step", at);
+            check(name.length && at >= previous);
+            clip.markers ~= Marker(name, at);
             previous = at;
         }
         auto times = new uint[frames];

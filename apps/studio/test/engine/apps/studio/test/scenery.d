@@ -77,3 +77,109 @@ unittest // Files, markers, joints, UI and sound without WoW's files.
     mixer.fill(samples);
     assert(samples.any!(s => abs(s) > 0.001));
 }
+
+unittest // Both hands use the same bone matrices as the skin. A bare body has no items.
+{
+    import engine.apps.studio.scenery : assemble;
+    import engine.assets.animation : Marker;
+    import engine.client.view.animator : closedFingers, Showing;
+    import engine.client.view.stage : noWeapon, Stage;
+    import engine.core.math : length;
+    import engine.game.defs : Hand;
+    import engine.game.events : Damaged, GameEvent, Outcome;
+    import engine.scene.frame : AssetId, Fill;
+    import std.algorithm : count, maxElement;
+
+    const content = Content.named("../..", "free");
+    const looks = content.load!LookTables;
+    const scene = content.load!SceneryTables;
+    auto files = content.files;
+    const mage = assemble(files, looks.motions, scene.bodies[0], scene.heldItems, (path, mesh) => Fill.init);
+    const rogue = assemble(files, looks.motions, scene.bodies[1], scene.heldItems, (path, mesh) => Fill.init);
+    assert(mage.look.holds == [false, false] && mage.sounding.weapons == [noWeapon, noWeapon]);
+    assert(rogue.look.holds == [true, true] && rogue.sounding.weapons == [7, 15]);
+    assert(scene.heldItems.length == 2);
+    // Five fingers on each side, three joints and an end bone apiece.
+    assert(closedFingers(rogue.bones, true, false).count(true) == 5 * 4);
+    assert(closedFingers(rogue.bones, false, true).count(true) == 5 * 4);
+    assertThrown(assemble(files, looks.motions, scene.bodies[1], scene.heldItems ~ scene.heldItems, (p, m) => Fill.init));
+
+    auto body_ = readMesh(files.read(scene.bodies[1].mesh));
+    assert(body_.model.attachments.length == 2);
+    foreach (i, ref point; body_.model.attachments)
+    {
+        // In metres, the two grips are 84.4 cm either side of the centre.
+        const position = Vec3(-0.066f, i ? 0.844f : -0.844f, 1.399f) / 0.9144f;
+        assert(point.id == i + 1 && length(point.position - position) < 0.0001f);
+    }
+
+    auto entries = rogue.motions.entries;
+    // At 30 Hz, contact is at frames 8.55, 7.45, 13, 13, 13, 13 and 10 respectively.
+    foreach (i, at; [285u, 248u, 433u, 433u, 433u, 433u, 333u])
+    {
+        const clip = entries[Motion.strikeEmpty + i].variations[0];
+        assert(clip.markers[$ - 1] == Marker("hit", at));
+    }
+
+    Vec3[2] tips;
+    foreach (i, ref row; scene.heldItems)
+    {
+        const weapon = readMesh(files.read(row.mesh));
+        tips[i] = weapon.model.vertices.maxElement!(v => v.position.x).position;
+        // Tip lengths from the original mesh origins, scaled into yards.
+        assert(abs(tips[i].x - (i ? 0.981 * 0.45 : 1.409 * 0.54) / 0.9144) < 0.001);
+    }
+    const first = UnitId(1), other = UnitId(2);
+    foreach (hand; [Hand.main, Hand.off])
+    {
+        auto stage = new Stage(looks.weaponMotions, looks.spellMotions);
+        stage.add(rogue.look, 0);
+        stage.add(rogue.look, 0);
+        assert(stage.readyOf(first) == Motion.readyOneHand);
+        auto units = [Showing.init, Showing.init];
+        Damaged blow = {source: first, target: other, hand: hand, outcome: Outcome.parry};
+        stage.heard([GameEvent(blow)]);
+        const hit = hand == Hand.main ? 248 : 433;
+        stage.advance(units, first, (hit - 1) / 1000.0f);
+        assert(stage.results.length == 0 && stage.swings.length == 1 && stage.swings[0].hand == hand);
+        stage.advance(units, first, 0.002f);
+        assert(stage.results.length == 1 && stage.results[0].outcome == Outcome.parry);
+        Mat4[] matrices;
+        stage.show(units[0], first, matrices);
+        const instances = rogue.instances(Vec3.init, 0, matrices);
+        assert(instances.length == 3);
+        foreach (i, ref point; body_.model.attachments)
+        {
+            assert(instances[i + 1].model == AssetId.of(scene.heldItems[i].mesh));
+            const held = instances[i + 1].place.transformPoint(Vec3.init);
+            assert(length(held - matrices[point.bone].transformPoint(point.position)) < 0.0001f);
+        }
+        // Blade tips at contact face forward. The striking hand changes, the weapons do not.
+        const tip = instances[1 + hand].place.transformPoint(tips[hand]);
+        assert(tip.x > (hand == Hand.main ? 1.4f : 0.75f));
+        // A parry brings the main blade across the torso, pointing above its hilt.
+        stage.show(units[1], other, matrices);
+        const guard = rogue.instances(Vec3.init, 0, matrices);
+        const hilt = guard[1].place.transformPoint(Vec3.init);
+        const raised = guard[1].place.transformPoint(tips[Hand.main]);
+        assert(hilt.y < 0 && raised.y > 0 && raised.z > hilt.z);
+    }
+}
+
+unittest // The old format, missing joints and duplicate attachment ids are refused.
+{
+    const content = Content.named("../..", "free");
+    auto files = content.files;
+    const bytes = files.read("body.mesh");
+    auto bad = bytes.dup;
+    bad[3] = '1';
+    assertThrown!WireException(readMesh(bad));
+    // Header, vertices, triangle indices, bones and the count of points.
+    enum first = 16 + 8546 * 32 + 13743 * 12 + 65 * 15 + 2;
+    bad = bytes.dup;
+    bad[first + 4] = 65;
+    assertThrown!WireException(readMesh(bad));
+    bad = bytes.dup;
+    bad[first + 18] = bad[first];
+    assertThrown!WireException(readMesh(bad));
+}

@@ -1,4 +1,4 @@
-# The body of each class: a mesh made by apps/cook/import_scene.py. Both wear the same one for now. It cannot hold weapons yet.
+# The mesh and appearance of each body. What it holds is in held_items.
 
 [mage]
 class = mage

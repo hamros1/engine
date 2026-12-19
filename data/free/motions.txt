@@ -52,29 +52,8 @@ clip = 13
 [readyEmpty]
 clip = 1
 
-[readyOneHand]
-clip = 1
-
-[strikeEmpty]
-clip = 14
-
-[strikeOneHand]
-clip = 15
-
-[strikeDagger]
-clip = 14
-
 [strikeOffHand]
-clip = 15
-
-[strikeOffHandDagger]
-clip = 14
-
-[finisher]
-clip = 15
-
-[strikeFoot]
-clip = 15
+clip = 88
 
 [aimAtOne]
 clip = 9
@@ -94,14 +73,7 @@ clip = 9
 [channelAround]
 clip = 9
 
-[grip]
-clip = 1
-loops = true
-
 [parryEmpty]
-clip = 11
-
-[parryOneHand]
 clip = 11
 
 [dodge]
