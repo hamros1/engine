@@ -247,6 +247,7 @@ private final class Player
                 assert(damage.get(id, 0) == unit.maxHealth - unit.vitals.health);
             finished = due[0].over;
             ++checked;
+            due[0] = Sample.init;           // a slice can keep the earlier samples and their arrays alive
             due = due[1 .. $];
         }
     }

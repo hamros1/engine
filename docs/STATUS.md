@@ -65,7 +65,9 @@ a target checks that both know the final values while combo points remain privat
 
 **TLS check.** A separate local probe ran two instances of `ClientState` against `House` on Linux loopback with a temporary development certificate.
 It measured 7.00001 yards in 60 running inputs, saw an aura on both clients, replaced a connection with the aura and cooldown active, and checked
-that closing the server cleared both views. This was a manual check outside the repository.
+that closing the server cleared both views. A second Linux loopback probe reused the rehearsal comparison across 180 matches with
+100 ms delay each way, 20 ms jitter and 2% simulated loss. Clearing consumed samples lowered peak resident memory from 679 to 16 MiB
+for the same 583,824 player ticks. These were manual checks outside the repository.
 
 **Limits.** The client takes predicted cast times from the caller. Nobody has drawn its picture yet. A separate server
 issue found during review predates the client work. A unit disconnected while running can keep moving at its previous speed.
