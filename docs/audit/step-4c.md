@@ -67,8 +67,14 @@ to 1.188 and 0.839 on frame 13. The foot reaches 0.856 yards on frame 10, then
 recoils to 0.822. The finisher reaches 1.672 yards on frame 13. The existing
 animator uses react to start the defender's parry and swing for the weapon sound.
 Ability results still arrive immediately. Their identifying sounds play at launch,
-including when a finisher shares a body motion. Vanish and Evasion share a release.
+including when a finisher shares a body motion. Vanish and Evasion have separate launch sounds.
 Sprint and Stealth retain their existing movement without a new strike.
+
+The free set replaces the whole spell sound table. The first pass omitted six landing
+rows while separating the launches. On a hit, Sinister Strike, Eviscerate, Rupture,
+Kidney Shot and Cheap Shot play `sword_impact` at the target. Kick plays `footstep00`.
+These are our sound choices. The existing SpellLanded handler selects the impact
+when the result arrives. A miss or dodge leaves the launch audible without that impact.
 
 ## Checks
 
@@ -85,3 +91,11 @@ The tests cover the actual body, sockets, both tips at contact, parry, markers, 
 mesh data, the Mage's empty hands, eleven different button images and eleven distinct
 non-silent stereo buffers from the mixer. The listening samples isolate each launch
 in one second of mixer output. A person still needs to judge recognition during combat.
+
+The original test stopped at CastLaunched, so it passed even when all six land rows
+were missing. The regression test now sends CastLaunched and SpellLanded together
+through Sounds and the mixer for each strike. It checks the caster and target of the
+two cues, the impact on normal and critical hits, the separate parry cue and the
+launch alone on misses and dodges. It compares the stereo buffers as well as cue names.
+The test failed against the data from 5517d3e and passed after replacing only
+`free/spell_sounds.txt` with the corrected table.

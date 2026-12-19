@@ -30,9 +30,9 @@ private struct Hearing
 }
 
 /// A mage in cloth with a sword, and a rogue in leather with a sword and a dagger. The player is the mage.
-private Hearing hearing()
+private Hearing hearing(string set = "")
 {
-    const content = Content.named("../..");
+    const content = Content.named("../..", set);
     const looks = content.load!LookTables;
     Hearing one;
     foreach (id, name; spellNamesIn(content, looks))
@@ -143,4 +143,47 @@ unittest // Each Rogue button has its own pixels and produces a distinct, audibl
         recordings ~= samples;
     }
     assert(recordings.length == 11 && pictures.length == 11);
+}
+
+unittest // Free attack sounds distinguish contact from the launch.
+{
+    import engine.apps.studio.sound : speakerOf;
+    import engine.audio.mixer : Mixer;
+    import engine.core.math : Vec3;
+
+    const content = Content.named("../..", "free");
+    const looks = content.load!LookTables;
+    auto files = content.files;
+    auto one = hearing("free");
+
+    // Studio may receive the launch and the result together. Mix both in one frame.
+    float[] play(SpellId spell, Outcome outcome)
+    {
+        one.sounds.heard([GameEvent(CastLaunched(rogue, spell, mage)),
+            GameEvent(SpellLanded(rogue, mage, spell, outcome))], true);
+        auto mixer = new Mixer;
+        auto speaker = speakerOf(mixer, files, looks);
+        speaker.play(one.sounds.cues, mage, 0, (UnitId id) @safe => Vec3.init);
+        auto samples = new float[48_000 * 2];
+        mixer.fill(samples);
+        return samples;
+    }
+
+    foreach (name; ["sinister_strike", "eviscerate", "rupture", "kidney_shot", "cheap_shot", "kick"])
+    {
+        const spell = one.spells[name];
+        const impact = name == "kick" ? "footstep00" : "sword_impact";
+        const miss = play(spell, Outcome.miss);
+        assert(one.take == ["-", name], name);
+        const dodge = play(spell, Outcome.dodge);
+        assert(one.take == ["-", name] && dodge == miss, name);
+        foreach (outcome; [Outcome.hit, Outcome.critical])
+        {
+            const hit = play(spell, outcome);
+            assert(one.sounds.cues[1].at == rogue && one.sounds.cues[$ - 1].at == mage, name);
+            assert(one.take == ["-", name, impact] && hit != miss, name);
+        }
+        const parry = play(spell, Outcome.parry);
+        assert(one.take == ["-", name, "parry"] && parry != miss, name);
+    }
 }

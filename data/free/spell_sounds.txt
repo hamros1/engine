@@ -5,30 +5,60 @@ spell = sinister_strike
 moment = launch
 sound = sinister_strike
 
+[sinister_strike_land]
+spell = sinister_strike
+moment = land
+sound = sword_impact
+
 [eviscerate_launch]
 spell = eviscerate
 moment = launch
 sound = eviscerate
+
+[eviscerate_land]
+spell = eviscerate
+moment = land
+sound = sword_impact
 
 [kidney_shot_launch]
 spell = kidney_shot
 moment = launch
 sound = kidney_shot
 
+[kidney_shot_land]
+spell = kidney_shot
+moment = land
+sound = sword_impact
+
 [kick_launch]
 spell = kick
 moment = launch
 sound = kick
+
+[kick_land]
+spell = kick
+moment = land
+sound = footstep00
 
 [cheap_shot_launch]
 spell = cheap_shot
 moment = launch
 sound = cheap_shot
 
+[cheap_shot_land]
+spell = cheap_shot
+moment = land
+sound = sword_impact
+
 [rupture_launch]
 spell = rupture
 moment = launch
 sound = rupture
+
+[rupture_land]
+spell = rupture
+moment = land
+sound = sword_impact
 
 [slice_and_dice_launch]
 spell = slice_and_dice

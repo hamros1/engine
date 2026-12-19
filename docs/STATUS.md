@@ -18,7 +18,9 @@ apps/studio/studio online Olaf/rogue
 ```
 
 Both sets have the same Rogue and Mage with WoW's numbers. In `free` the Rogue holds a sword and a dagger.
-All eleven abilities have individual pictures and launch sounds. The Mage remains unarmed and shares the
+All eleven abilities have individual pictures and launch sounds. Six strikes also play an impact at the target
+on hits and critical hits. Misses and dodges leave only the launch. Parries add a metallic sound.
+The Mage remains unarmed and shares the
 unarmed hook with Slice and Dice. Use `Olaf/mage` for the other class. Two Rogues completed direct and
 delayed rounds without the client's files. See [Step 4c measurements and proof](audit/step-4c.md).
 
