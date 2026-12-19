@@ -172,11 +172,17 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | Part | Owns |
 |---|---|
 | `client.state` | Login, characters, loading, world |
+| `client.online` | Drives an open connection and the existing client state. Translates commands and messages and advances the match view |
+| `client.play` | Joins actions, targeting and presentation. Returns commands immediately to their caller and queues notices for the app |
 | `client.predict` | The input ring, replay and smoothing; the predicted cast bar, global cooldown and swing of own instant attacks |
+| `client.predict.feedback` | Reports which predicted casts to show, confirm or undo. Has no sound, HUD or animation calls |
 | `client.view` | Interpolated positions of other units, animation choice |
+| `client.view.fighter` | Prepared bodies and equipment, their positions and scene instances |
+| `client.view.presentation` | Applies events and prediction to the stage, sounds and HUD. Fills the camera, frame and overlay |
 | `client.targeting` | Selection, tab order, focus, assist. A pure function of positions, facing and units |
 | `client.camera` | Third-person camera, with collision |
 | `client.input` | Key bindings, action bars, macros |
+| `client.input.actions` | Common fight keys, mouse actions and modifiers. Studio keeps its own shortcuts |
 | `client.models` | Fills the `uimodel` structs |
 | `client.sounds`, `client.speaker` | `GameEvent` and moments of the animation to a list of sounds; plays that list through `audio` |
 | `client.cache` | Names and other player-made data, asked for once |
