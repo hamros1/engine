@@ -256,16 +256,19 @@ struct ClientState
         const at = heard(m.tick);
         world.answers ~= m;
         cooldown(m.spell, at, m.cooldownMs);
-        world.globalEnds = at + fromMs(m.globalMs);
-        world.casts.answer(m.request, m.result == CastResult.done, m.globalMs, nowMs);
+        world.casts.answer(m.request, m.result == CastResult.done);
+        globalCooldown(at, m.globalMs);
     }
 
     @Handles(State.inArea) void on(in CastStarted m)
     {
         const at = heard(m.tick);
-        known(m.caster).casting = SeenCast(m.spell, m.target, at, at + fromMs(m.castMs));
+        if (m.elapsedMs > m.castMs)
+            throw new WireException("cast duration exceeded");
+        const start = at - fromMs(m.elapsedMs);
+        known(m.caster).casting = SeenCast(m.spell, m.target, start, start + fromMs(m.castMs));
         if (m.caster == world.area.you)
-            world.casts.started(SpellId(m.spell), m.castMs, nowMs);
+            world.casts.started(SpellId(m.spell), m.castMs, nowMs - m.elapsedMs);
     }
 
     @Handles(State.inArea) void on(in CastDelayed m)
@@ -273,7 +276,7 @@ struct ClientState
         heard(m.tick);
         auto running = &known(m.caster).casting;
         if (!running.spell)
-            return;                         // entered during the cast
+            return;                         // no start in view
         running.start = running.start + fromMs(m.ms);
         running.end = running.end + fromMs(m.ms);
         if (m.caster == world.area.you)
@@ -297,8 +300,7 @@ struct ClientState
     @Handles(State.inArea) void on(in Cooldowns m)
     {
         const at = heard(m.tick);
-        world.globalEnds = at + fromMs(m.globalMs);
-        world.casts.global(m.globalMs, nowMs);
+        globalCooldown(at, m.globalMs);
         foreach (entry; m.list)
             cooldown(entry.spell, at, entry.ms);
     }
@@ -320,6 +322,8 @@ struct ClientState
     private Tick heard(uint tick)
     {
         const at = Tick(tick);
+        if (world.latest < world.globalEnds && at >= world.globalEnds)
+            world.casts.global(0, nowMs);
         world.latest = max(world.latest, at);
         world.clock.heard(at, step);
         return at;
@@ -331,6 +335,15 @@ struct ClientState
         if (!unit)
             throw new WireException("unknown unit");
         return *unit;
+    }
+
+    private void globalCooldown(Tick at, uint ms)
+    {
+        const end = at + fromMs(ms);
+        if (end == world.globalEnds)
+            return;                         // a late refusal cannot restart the same timer
+        world.globalEnds = end;
+        world.casts.global(toMs(end - world.latest), nowMs);
     }
 
     private void cooldown(uint spell, Tick at, uint ms)

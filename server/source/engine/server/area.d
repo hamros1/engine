@@ -4,7 +4,7 @@ module engine.server.area;
 import engine.core.bytes : ByteWriter;
 import engine.core.flags : Flags;
 import engine.core.table : Key, Table;
-import engine.core.time : fromMs, Tick, Ticks, ticksPerSecond;
+import engine.core.time : fromMs, Tick, Ticks, ticksPerSecond, toMs;
 import engine.game.cast_ : freeFrom;
 import engine.game.collision : CollisionMap;
 import engine.game.control : moveOf;
@@ -137,7 +137,29 @@ final class Area
         *player = empty;
         send(who, EnterArea(now, def.id, matchId, rulesNumber, idOf(who), origin));
         send(who, stateOfMatch());
-        show(who, who);
+        if (!now)
+        {
+            show(who, who);
+            return;
+        }
+
+        // Rejoining a running match. An aura's caster may spawn after its bearer.
+        foreach (i, ref unit; world.units)
+            player.told[i].known = sees(who, unit, def.sight);
+        foreach (i, ref unit; world.units)
+            if (player.told[i].known)
+                show(who, unit.id);
+        const own = player.told[who.value - 1];
+        if (own.comboPoints)
+            send(who, Vitals(now, idOf(who), own.health, own.power, own.comboPoints));
+        foreach (i, ref unit; world.units)
+            if (player.told[i].known && unit.isCasting)
+            {
+                const running = unit.cast_;
+                const elapsed = world.now - (running.ends - running.length);
+                send(who, CastStarted(now, idOf(unit.id), running.spell.value, known(who, running.target),
+                    fitting!ushort(toMs(running.length)), fitting!ushort(toMs(elapsed))));
+            }
     }
 
     /// The unit stays, and stands.

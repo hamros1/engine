@@ -42,7 +42,7 @@ private void verify(T)(T message) pure @safe
             Flags!MoverFlag(MoverFlag.alive, MoverFlag.held)),
             [Mover(22, [128, 160, 192], 0x4000, Flags!MoverFlag(MoverFlag.inAir, MoverFlag.alive))]),
         Vitals(16, 22, 90, 15, 2),
-        CastStarted(16, 22, 116, 19, 1_500),
+        CastStarted(16, 22, 116, 19, 1_500, 250),
         CastEnded(17, 22, 116, 19, CastEnd.interrupted, 19),
         CastAnswer(17, 13, 116, CastResult.outOfRange, 0, 1_500),
         CombatHit(18, 19, 22, 116, 16, HitOutcome.critical, Flags!HitFlag(HitFlag.triggered), 17, 4, 0),

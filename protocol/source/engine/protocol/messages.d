@@ -209,7 +209,7 @@ struct CastStarted
     uint tick;
     ushort caster;
     uint spell;
-    ushort target, castMs;
+    ushort target, castMs, elapsedMs;    /// elapsed on re-entry, zero on a new cast
 }
 
 @ToClient(Opcode.castEnded) @OnChannel(Channel.reliable) @AllowedIn(State.inArea)

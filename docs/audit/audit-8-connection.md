@@ -243,7 +243,7 @@ enum MatchPhase : ubyte { waiting = 1, running = 2, over = 3 }
 | 15 | `RemoveUnit` | C | R | in area | | uint tick, ushort unit, RemoveReason why |
 | 16 | `Snapshot` | C | U | in area | | uint tick, uint lastInput, Self self {float[3] position, float[3] velocity, float forwardSpeed, float backwardSpeed, MoverFlag flags}, Mover[≤90] movers {ushort unit, ushort[3] position, ushort facing, MoverFlag flags} |
 | 17 | `Vitals` | C | R | in area | | uint tick, ushort unit, uint health, ushort power, ubyte comboPoints |
-| 18 | `CastStarted` | C | R | in area | | uint tick, ushort caster, uint spell, ushort target, ushort castMs |
+| 18 | `CastStarted` | C | R | in area | | uint tick, ushort caster, uint spell, ushort target, ushort castMs, ushort elapsedMs |
 | 19 | `CastEnded` | C | R | in area | | uint tick, ushort caster, uint spell, ushort target, CastEnd how, ushort by |
 | 20 | `CastAnswer` | C | R | in area | | uint tick, uint request, uint spell, CastResult result, uint cooldownMs, ushort globalMs |
 | 21 | `CombatHit` | C | R | in area | | uint tick, ushort source, ushort target, uint spell, ubyte schools, HitOutcome outcome, HitFlag flags, uint amount, uint absorbed, uint overkill |
@@ -253,6 +253,13 @@ enum MatchPhase : ubyte { waiting = 1, running = 2, over = 3 }
 | 25 | `Cooldowns` | C | R | in area | | uint tick, Cooldown[≤64] list {uint spell, uint ms}, ushort globalMs |
 | 26 | `AreaReady` | S | R | in area | 4 | uint matchId |
 
+- **A running match on entry.** Work out the whole visible set before filling aura casters, then send all spawns. A caster outside the set remains zero.
+  WC:Object/ObjectClient/Unit_C.cpp:13504 `AuraData::Unpack` and TC:Spells/Auras/SpellAuras.cpp:219 both keep a creator. Ours omits hidden identities.
+  Nonzero combo points follow in owner-only `Vitals`. WC:Ui/GameUI.cpp:6683, TC:Entities/Unit/Unit.cpp:10471 and CM:Entities/Player.cpp:21854
+  agree on sending the owner the count. We still omit its target. After the spawns a visible cast in progress gets a `CastStarted` with its full length and
+  elapsed time since the start adjusted for pushback. Normal starts have zero elapsed. WC:Magic/MagicClient/Spell_C.cpp:5026
+  `Packet_SMSG_UNIT_SPELLCAST_START` handles SMSG_RESUME_CAST_BAR with duration and remaining time. CM:Entities/Player.cpp:22049
+  leaves that message as a TODO. I found no sender in TrinityCore. Reusing the start message with elapsed milliseconds is ours.
 - **Area changes, 19 December 2026.** WC:Client.cpp:893-973, `Packet_SMSG_NEW_WORLD` schedules `LoadNewWorld`, which clears movement, objects and cooldowns,
   loads the map and sends MSG_MOVE_WORLDPORT_ACK. TC:Handlers/MovementHandler.cpp:187-204,405-417 and CM:MotionGenerators/MovementHandler.cpp:48-59,1022
   both ignore movement during transfer and check that a transfer is pending before accepting the acknowledgement. The client and emulators agree.

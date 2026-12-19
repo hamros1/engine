@@ -84,10 +84,12 @@ struct CastPrediction
     }
 
     /// The answer precedes the start (or the launch of an instant spell).
-    void answer(uint request, bool accepted, uint globalMs, double now)
+    void answer(uint request, bool accepted)
     {
         import std.algorithm : remove;
 
+        // The global deadline belongs to the server's timer, independently of this press.
+        const until = confirmed.globalEnds;
         foreach (i, ref bar; waiting)
             if (bar.request == request)
             {
@@ -98,7 +100,7 @@ struct CastPrediction
             }
         if (!accepted)
             confirmed.refused(request);
-        global(globalMs, now);
+        confirmed.globalEnds = until;
     }
 
     void global(uint globalMs, double now)

@@ -23,6 +23,7 @@ import engine.server.matches : Character, MatchPlan, Matches;
 import std.algorithm : filter;
 import std.array : array;
 import std.math : abs, PI;
+import std.conv : to;
 
 private enum root = "../..";
 private enum mage = ClassId(1), rogue = ClassId(2);
@@ -39,6 +40,7 @@ private struct Sample
     OwnState self;
     struct Saved
     {
+        int maxPower;
         const Unit unit;                    // only its value fields are used
         const(Aura)[] auras;                // copy the changing elements too
     }
@@ -58,7 +60,8 @@ private struct Sample
         s.sendEvery = sendEvery;
         foreach (ref unit; world.units)
             if (canSee(world, *viewer, unit))
-                s.visible ~= Saved(unit, unit.auras.filter!(a => !world.rules.isPassive(a.spell)).array);
+                s.visible ~= Saved(world.maximumOf(unit, world.rules.class_(unit.class_).power),
+                    unit, unit.auras.filter!(a => !world.rules.isPassive(a.spell)).array);
         foreach (ref row; world.rules.tables.classSpells)
             if (row.class_ == viewer.class_ && row.level <= viewer.level && !world.rules.isPassive(row.spell))
                 s.ready[row.spell.value] = freeFrom(world, *viewer, row.spell);
@@ -81,6 +84,8 @@ private struct Sample
             const seen = &view.units[id];
             assert(seen.definition == unit.class_.value && seen.side == unit.side && seen.level == unit.level);
             assert(seen.maxHealth == cast(uint) unit.stat(Stat.maxHealth));
+            assert(seen.maxPower == saved.maxPower);
+            assert(seen.powerKind.to!string == rules.class_(unit.class_).power.to!string);
             assert(seen.vitals.health == unit.health);
             assert(seen.vitals.comboPoints == (own ? unit.comboPoints : 0));
             const power = unit.powers[rules.class_(unit.class_).power].whole;
@@ -445,8 +450,9 @@ unittest // Take over a running match. A previous connection's predictions canno
     old.castSpell(barrier, 0);
     fight.run(100);
     old.castSpell(bolt, 2);
-    fight.run();
-    assert(old.client.world.units[1].casting.spell == bolt.value);
+    fight.run(31);          // 30 ticks elapsed, or 500 ms
+    const original = old.client.world.units[1].casting;
+    assert(original.spell == bolt.value);
     const matchId = old.client.world.area.matchId;
     auto back = fight.login(1);
     fight.players[0] = back;
@@ -459,7 +465,9 @@ unittest // Take over a running match. A previous connection's predictions canno
     const state = fight.matches.stateOf(back.session);
     assert(view.cooldownLeft(barrier.value, view.latest) == toMs(freeFrom(state, state.units[0], barrier) - view.latest));
     assert(view.cooldownLeft(barrier.value, view.latest) > 0);
-    assert(!view.units[1].casting.spell && !view.casts.shown.spell);   // no CastStarted on entry
+    assert(view.units[1].casting == original && view.casts.shown.spell == bolt);
+    // 112 steps of duration give 1866 whole milliseconds. Resuming supplies no request number.
+    assert(abs(view.casts.shown.filled(back.client.nowMs) - 500.0 / 1866) < 1e-9 && !back.answers);
     back.send(StopCasting(0));
     fight.run();
     assert(view.ended[0].how == CastEnd.stopped);
@@ -631,4 +639,51 @@ unittest // Both the global cooldown on entry and a new one from the old queue c
         assert(view.globalEnds == Tick(149) && abs(view.casts.shown.globalLeft(back.client.nowMs) - 1216) < 1e-9);
         assert(fight.players[1].client.world.globalEnds == Tick.init);
     }
+}
+
+unittest // On entry the owner retains combo points, and every visible aura caster has an identity.
+{
+    auto fight = new Fight;
+    fight.run(3);
+    auto one = fight.players[0], two = fight.players[1];
+    two.castSpell(strike, 1);
+    fight.run();
+    two.send(SetAttack(0));
+    fight.run(4 * ticksPerSecond);
+    assert(two.client.world.units[2].vitals.comboPoints == 1 && !one.client.world.units[2].vitals.comboPoints);
+    one.castSpell(nova, 0);
+    fight.run();
+    assert(two.client.world.units[2].auras.length);
+    // Rejoin with auras from the opponent, then rejoin the other way round to cover spawn order.
+    auto back = fight.login(2);
+    fight.players[1] = back;
+    fight.run();
+    assert(back.client.world.units[2].vitals.comboPoints == 1);
+    assert(back.client.world.units[2].auras.length);
+    foreach (ref aura; back.client.world.units[2].auras)
+        assert(aura.data.caster == 1);
+    fight.players[0] = fight.login(1);
+    fight.run();
+    assert(!fight.players[0].client.world.units[2].vitals.comboPoints);
+    foreach (ref aura; fight.players[0].client.world.units[2].auras)
+        assert(aura.data.caster == 1);
+}
+
+unittest // An old refusal arrives after the global cooldown ended on the client.
+{
+    auto fight = new Fight;
+    fight.run(3);
+    auto p = fight.players[0];
+    p.castSpell(lance, 2);
+    fight.run();
+    auto view = &p.client.world;
+    assert(view.globalEnds == Tick(77));               // tick 4 + 73 steps
+    fight.run(69);
+    const counter = p.rules.spell(SpellId(6));        // Counterspell, no global cooldown
+    const press = p.client.press(counter.id, 2, counter.castMs, counter.globalCooldownMs);
+    p.client.beginStep(80);
+    assert(view.casts.shown.globalLeft(p.client.nowMs) == 0);
+    // Four steps remained at tick 73. The delayed answer cannot add those 66 ms a second time.
+    p.client.deliver(CastAnswer(73, press.request, counter.id.value, CastResult.cannotSee, 0, 66));
+    assert(view.globalEnds == Tick(77) && view.casts.shown.globalLeft(p.client.nowMs) == 0);
 }
