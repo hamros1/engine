@@ -769,21 +769,32 @@ unittest // An old cast launching cannot answer request 1 of the replacement con
     }
 }
 
-unittest // A jump reveals the unit on snapshot tick 3. The second report supplies the medium.
+unittest // Leaving stealth on a snapshot tick and on the two ticks between snapshots.
 {
-    auto fight = new Fight;
-    fight.run();
-    auto p = fight.players[0], other = fight.players[1];
-    p.send(p.client.move(Flags!Button.init, PI));
-    other.castSpell(stealth, 0);
-    fight.run();
-    assert(2 !in p.client.world.units);
-    other.send(other.client.move(Flags!Button(Button.forward, Button.jump), 0));
-    other.send(CancelAura(stealth.value));
-    fight.run();
-    const seen = &p.client.world.units[2];
-    assert(seen.pose.at == Tick(3) && seen.pose.medium == Medium.air);
-    assert(seen.track.shown(3 + Track.delay) == seen.pose);
+    foreach (swim; [false, true])
+    {
+        foreach (tick; 3 .. 6)
+        {
+            auto fight = new Fight(pool: swim);
+            fight.run();
+            auto p = fight.players[0], other = fight.players[1];
+            p.send(p.client.move(Flags!Button.init, PI));
+            other.castSpell(stealth, 0);
+            fight.run(tick - 2);
+            assert(2 !in p.client.world.units);
+            const keys = swim ? Flags!Button(Button.forward) : Flags!Button(Button.forward, Button.jump);
+            other.send(other.client.move(keys, 0));
+            other.send(CancelAura(stealth.value));
+            fight.run();
+            const seen = &p.client.world.units[2];
+            const expected = swim ? Medium.water : Medium.air;
+            assert(seen.pose.at == Tick(tick) && seen.pose.medium == expected);
+            assert(seen.flags.has(swim ? MoverFlag.inWater : MoverFlag.inAir) && seen.flags.has(MoverFlag.mayTurn));
+            assert(seen.track.shown(tick + Track.delay) == seen.pose);
+            fight.run(6 - tick);
+            assert(p.client.world.units[2].track.shown(tick + Track.delay).medium == expected);
+        }
+    }
 }
 
 unittest // A root arrived after four predicted steps. The server used two. Replay the rest while held.

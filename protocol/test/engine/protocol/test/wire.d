@@ -36,7 +36,8 @@ private void verify(T)(T message) pure @safe
         SetTarget(22),
         EnterArea(14, 559, 17, 18, 19, [1.0f, 2.0f, 3.0f]),
         SpawnUnit(14, 22, UnitKind.player, 23, 0, 1, 80, "blå", [5.0f, 6.0f, 7.0f],
-            0x4000, 100, 120, PowerKind.energy, 20, 100, [AuraState(1, 116, 19, 2, 1_000, 2_000)]),
+            0x4000, 100, 120, PowerKind.energy, 20, 100, Flags!MoverFlag(MoverFlag.alive, MoverFlag.inAir),
+            [AuraState(1, 116, 19, 2, 1_000, 2_000)]),
         RemoveUnit(15, 22, RemoveReason.hidden),
         Snapshot(15, 10, Self([5.0f, 6.0f, 7.0f], [0.0f, 1.0f, 0.0f], 0.5f, 0.75f,
             Flags!MoverFlag(MoverFlag.alive, MoverFlag.held)),
@@ -116,14 +117,14 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
 {
     static assert(messageInfoFor!Hello.maxBodyBytes == 270);
     static assert(messageInfoFor!MoveInput.maxBodyBytes == 57);
-    static assert(messageInfoFor!SpawnUnit.maxBodyBytes == 1_092);
+    static assert(messageInfoFor!SpawnUnit.maxBodyBytes == 1_094);
     static assert(messageInfoFor!Snapshot.maxBodyBytes == 1_125);   // 8 + 32 + 2 + 2 + 1 + 90 * 12
     static assert(messageInfoFor!MatchState.maxBodyBytes == 29);
 
     verify(Hello(protocolHash, 1, new ubyte[256]));
     verify(MoveInput(1, 0, new Input[12]));
     verify(SpawnUnit(1, 2, UnitKind.player, 3, 0, 0, 80, "åååååååååååå", [0.0f, 0.0f, 0.0f],
-        0, 100, 100, PowerKind.mana, 100, 100, new AuraState[64]));
+        0, 100, 100, PowerKind.mana, 100, 100, Flags!MoverFlag.init, new AuraState[64]));
     verify(Snapshot(1, 0, Self([0.0f, 0.0f, 0.0f], [0.0f, 0.0f, 0.0f], 1.0f, 1.0f), new Mover[90]));
     verify(MatchState(1, MatchPhase.running, 10, 255, new ushort[10]));
 }
@@ -142,12 +143,15 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
     input[8 .. 10] = [1, 0x80];
     assertThrown!WireException(decode!MoveInput(input));
 
-    auto spawn = new ubyte[45];
+    auto spawn = new ubyte[47];
     spawn[6] = 1;      // UnitKind.player
     spawn[38] = 1;     // PowerKind.mana when the name is empty
-    spawn[43] = 65;    // aura count
-    assertThrown!WireException(decode!SpawnUnit(spawn[0 .. 44]));
-    spawn[43] = 0;
+    spawn[45] = 65;    // aura count
+    assertThrown!WireException(decode!SpawnUnit(spawn[0 .. 46]));
+    spawn[45] = 0;
+    spawn[44] = 1;     // high byte of flags
+    assertThrown!WireException(decode!SpawnUnit(spawn[0 .. 46]));
+    spawn[44] = 0;
     spawn[15] = 25;    // UTF-8 byte count
     assertThrown!WireException(decode!SpawnUnit(spawn));
     spawn[15 .. 17] = [1, 0xFF];

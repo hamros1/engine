@@ -159,6 +159,7 @@ struct SpawnUnit
     uint health, maxHealth;
     PowerKind powerKind;
     ushort power, maxPower;
+    Flags!MoverFlag flags;
     @MaxLength(64) AuraState[] auras;
 }
 

@@ -89,7 +89,7 @@ struct Track
             place--;
         if (place > 0 && poses[place - 1].at == pose.at)
         {
-            // A snapshot can supply the medium that a spawn at this tick lacked.
+            // A snapshot can round the position of a spawn at this tick.
             poses[place - 1] = pose;
             return;
         }

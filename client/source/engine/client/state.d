@@ -182,18 +182,18 @@ struct ClientState
         const at = heard(m.tick);
         SeenUnit unit = SeenUnit(m.kind, m.definition, m.owner, m.side, m.level, m.name, m.maxHealth, m.powerKind, m.maxPower);
         unit.vitals = Vitals(m.tick, m.unit, m.health, m.power);
-        if (m.health)
-            unit.flags.add(MoverFlag.alive);
+        unit.flags = m.flags;
         foreach (aura; m.auras)
             unit.auras[aura.slot] = SeenAura(aura, at);
-        unit.pose = Pose(at, vector(m.position), cast(float) decodeFacing(m.facing));
+        unit.pose = Pose(at, vector(m.position), cast(float) decodeFacing(m.facing), medium(m.flags));
         if (m.unit != world.area.you)
             unit.track.heard(unit.pose);
         else if (!world.area.tick)
         {
             // Only a new match starts at rest. Re-entry needs velocity and limits from the snapshot.
-            world.reported = OwnState(at, 0, Body(unit.pose.position, unit.pose.facing));
-            world.reported.alive = m.health != 0;
+            Body body_ = {position: unit.pose.position, facing: unit.pose.facing, medium: unit.pose.medium};
+            world.reported = OwnState(at, 0, body_, MoveLimits(m.flags.has(MoverFlag.held)),
+                m.flags.has(MoverFlag.mayTurn), m.flags.has(MoverFlag.alive));
             world.own = new Prediction(map, movement, world.reported);
         }
         world.units[m.unit] = unit;

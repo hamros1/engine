@@ -239,7 +239,7 @@ enum MatchPhase : ubyte { waiting = 1, running = 2, over = 3 }
 | 11 | `CancelAura` | S | R | in area | 10 | uint spell |
 | 12 | `SetTarget` | S | R | in area | 20 | ushort target |
 | 13 | `EnterArea` | C | R | logged in, in area | | uint tick, uint map, uint matchId, uint rules, ushort you, float[3] origin |
-| 14 | `SpawnUnit` | C | R | in area | | uint tick, ushort unit, UnitKind kind, uint definition, ushort owner, ubyte side, ubyte level, string[≤24] name, float[3] position, ushort facing, uint health, uint maxHealth, PowerKind powerKind, ushort power, ushort maxPower, AuraState[≤64] auras {ubyte slot, uint spell, ushort caster, ubyte stacks, uint remainingMs, uint durationMs} |
+| 14 | `SpawnUnit` | C | R | in area | | uint tick, ushort unit, UnitKind kind, uint definition, ushort owner, ubyte side, ubyte level, string[≤24] name, float[3] position, ushort facing, uint health, uint maxHealth, PowerKind powerKind, ushort power, ushort maxPower, MoverFlag flags, AuraState[≤64] auras {ubyte slot, uint spell, ushort caster, ubyte stacks, uint remainingMs, uint durationMs} |
 | 15 | `RemoveUnit` | C | R | in area | | uint tick, ushort unit, RemoveReason why |
 | 16 | `Snapshot` | C | U | in area | | uint tick, uint lastInput, Self self {float[3] position, float[3] velocity, float forwardSpeed, float backwardSpeed, MoverFlag flags, ushort facing}, Mover[≤90] movers {ushort unit, ushort[3] position, ushort facing, MoverFlag flags} |
 | 17 | `Vitals` | C | R | in area | | uint tick, ushort unit, uint health, ushort power, ubyte comboPoints |
@@ -289,7 +289,12 @@ enum MatchPhase : ubyte { waiting = 1, running = 2, over = 3 }
   WC:Object/Movement.cpp:2020 and Object/MovementShared.cpp:1693-1697 put facing in movement status. TC:Server/Packets/MovementPackets.cpp:26
   and CM:Entities/Unit.cpp:194 both write orientation with position. Our server decides whether a turn is allowed. The owner's snapshot therefore
   includes the accepted facing in the same 16 bits as input (ours). A stun can reject a turn before the client knows it is stunned.
-- **`SpawnUnit` has no speed:** others are shown from their positions.
+- **Movement on spawn.** WC:ObjectMgrClient/CClientObjCreate.cpp:80-86 reads movement for a living object.
+  WC:Object/ObjectClient/Unit_C.cpp:9682-9698 applies that movement when creating the unit and checks for falling.
+  TC:Entities/Object/Object.cpp:162-190,279-308 and CM:Entities/Object.cpp:173-181,275-305 both send movement and speeds on creation.
+  Our `SpawnUnit` includes the same two bytes of movement flags as a snapshot so that leaving stealth between snapshots
+  preserves a jump or swim from the first pose. We omit speeds because other units are shown from their positions.
+  The owner still waits for a full snapshot on re-entry. This changes the protocol hash.
 - **`Refused` is frozen** with its layout and the value 1. Its reason is a plain `ubyte`, so that an old client can read a reason it does not know; `RefusedReason` names the values.
 - **Request numbers:** only `CastSpell` has its own, and `CastAnswer` always repeats it. `StopCasting.request` names the `CastSpell` that it stops, so that a late one cannot stop the next cast; 0 stops whatever runs. Its answer is
   `CastEnded`, or nothing when that cast is already over. The others set a state and need no answer.
@@ -333,7 +338,7 @@ health separately between object updates. Both paths fit the client. Our last ti
 **Death during a running match.** WC:Object/ObjectClient/Unit_C.cpp:688-713 `UnitHealthUpdateHandler` updates the active mover's input
 and calls `OnDeath` when health reaches zero. TC:Entities/Unit/Unit.cpp:8668-8706 stops combat, interrupts casts and handles stopping motion.
 CM:Entities/Unit.cpp:9955-9998 also stops movement and distinguishes falling from standing still. Our client takes control away on zero health
-in `Vitals`. On spawn we know the alive flag from health before the first movement snapshot. The area sends viewers a snapshot on a visible death even between scheduled ticks,
+in `Vitals`. The spawn already carries the alive flag before the first movement snapshot. The area sends viewers a snapshot on a visible death even between scheduled ticks,
 including when death reveals the unit. On zero health the owner discards any remaining smoothing offset, then corrects to the death
 position and keeps simulating a fall without steering. A match result that arrives before the final snapshot must retain the death flags
 from the newer health report. On zero health stop extending a run or swim even if the death snapshot is still in flight.

@@ -88,6 +88,10 @@ an expired timer. Both views are checked for power type and maximum as well as c
 the protocol hash. A stop followed by a queued cast in the same step preserves the new global cooldown. When a unit enters sight, the server supplies
 casts already in progress and identifies previously hidden aura sources and cast targets. A third player crossing the sight distance tests both stages.
 
+**Movement on entering sight.** A jump out of stealth between snapshots used to leave a ground pose in the interpolation history.
+`SpawnUnit` now carries the same movement flags as a snapshot, including the alive flag. That adds two bytes and changes the
+protocol hash. A rehearsal checks jumps and swimming on each tick of the snapshot interval and again after the next snapshot.
+
 **Leaving sight and ending a match.** Live aura casters and cast targets become unknown on removal. Past hits keep their participants.
 A match result stops local cast bars, including a confirmed cast still recorded in the final server state. Whole fights now check damage totals
 against health lost and cover jitter reversing login order or separating the result from the last snapshot.
@@ -97,7 +101,7 @@ that erased the bar now fails the rehearsal test.
 **Death during a running match.** Zero health ends the owner's steering and cast predictions immediately. Viewers receive a snapshot
 on a visible death even between scheduled ticks. Four-player fights check death while running, swimming and jumping. A late move cannot
 make the body slide after death, and a fall continues without steering.
-Spawn health supplies the alive flag before the first snapshot. A result that precedes the final snapshot keeps the death flags,
+A result that precedes the final snapshot keeps the death flags,
 and other players stop extrapolating a run or swim as soon as zero health arrives. They still interpolate to the death pose
 when its snapshot arrives. An observer who loses sight of a jumping player during Vanish gets the airborne pose on the tick
 death reveals that player. Zero health also clears the owner's remaining movement correction before the snapshot arrives.
