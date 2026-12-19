@@ -11,6 +11,8 @@ struct InputQueue
     private enum guessesMax = 6;            /// in a row, then the unit stands still
     private enum judgedEvery = 60;          /// steps
     private enum spareMax = 2;              /// waiting at the worst moment
+    private enum lateMax = 15;              /// waiting, then the old ones are dropped: a quarter of a second, ours
+    private enum stallMax = 660;            /// a number further ahead is nonsense: the 10 s of silence that are allowed, and one more
 
     private MoveInput[64] slots;            /// by number; a slot with another number is empty
     private uint next = 1;                  /// the number to use next
@@ -33,6 +35,9 @@ struct InputQueue
                 continue;
             if (!running && input.number >= next && input.number > newest)
                 next = max(next, input.number < spareMax ? 1 : input.number - spareMax + 1);
+            // After a stall of the server everything comes at once. Whoever used it all would walk behind their own keys from then on.
+            if (running && input.number >= next + lateMax && input.number - next < stallMax)
+                next = input.number - spareMax + 1;
             if (input.number >= next + slots.length || input.number + slots.length < next || has(input.number))
                 continue;
             slots[input.number % $] = input;
@@ -212,6 +217,18 @@ version (unittest)
         burst.take();
     }
     assert(burst.newest - burst.lastInput <= 2);
+}
+
+@safe unittest // a stall of five seconds: what is old is dropped, and the player goes on with what they press now
+{
+    InputQueue queue;
+    queue.receive(run(1, 2));
+    queue.take();
+    foreach (number; 3 .. 303)
+        queue.receive(run(number, number));
+    const input = queue.take();
+    assert(input.number <= 302 && input.number > 302 - InputQueue.lateMax);
+    assert(queue.newest == 302 && queue.newest - queue.lastInput < InputQueue.lateMax);
 }
 
 @safe unittest // nonsense is ignored

@@ -7,7 +7,7 @@ import engine.core.time : ticksPerSecond;
 import engine.net : LinkState, NetChannel = Channel, Packet, ServerConnection;
 import engine.protocol;
 import engine.protocol.schema : Channel, Direction, Opcode, State;
-import std.algorithm : remove;
+import std.algorithm : max, min, remove;
 
 /// What somebody's ticket says. Why counts only for those who are not admitted.
 struct Admission
@@ -142,6 +142,11 @@ final class Gate
         Packet packet;
         while (session.waiting.length < packetsAtOnce && session.link.receive(packet))
         {
+            // What was sent during a stall comes at once. Nobody gets more for it than an honest client sends in that time.
+            const silence = min(now - session.heardAt, rules.silentSeconds);
+            if (silence > 1)
+                foreach (ref recent; session.recent)
+                    recent.spare = max(recent.spare, silence);
             session.heardAt = now;
             if (!session.leaving)
                 session.waiting ~= packet;
@@ -153,7 +158,7 @@ final class Gate
         try
         {
             const info = checkIncoming(Direction.toServer, session.state, packet.op, packet.body_.length);
-            if (session.recent[packet.op].isTooMany(now, 2 * info.perSecond))
+            if (session.recent[packet.op].isTooMany(now, info.perSecond))
             {
                 bid(session, GoodbyeReason.tooFast);
                 return;
@@ -274,10 +279,12 @@ private struct Recent
 {
     private double[] times;
     private size_t next;
+    double spare = 0;               /// seconds of messages that may still come late, after a silence
 
-    /// Whether more than most came within the last second, with this one.
-    bool isTooMany(double now, uint most) pure nothrow @safe
+    /// Whether more than twice the rate came within the last second, with this one, and the spare time is used up too.
+    bool isTooMany(double now, uint perSecond) pure nothrow @safe
     {
+        const most = 2 * perSecond;
         if (times.length == 0)
         {
             times = new double[most];
@@ -286,7 +293,10 @@ private struct Recent
         const oldest = times[next];         // as many messages ago as are allowed
         times[next] = now;
         next = (next + 1) % times.length;
-        return now - oldest < 1;
+        if (now - oldest >= 1)
+            return false;
+        spare -= 1.0 / perSecond;
+        return spare < -1e-6;
     }
 }
 
@@ -294,9 +304,13 @@ private struct Recent
 {
     Recent recent;
     foreach (_; 0 .. 4)
-        assert(!recent.isTooMany(10, 4));
-    assert(recent.isTooMany(10.9, 4));
+        assert(!recent.isTooMany(10, 2));
+    assert(recent.isTooMany(10.9, 2));
     Recent other;
     foreach (i; 0 .. 100)
-        assert(!other.isTooMany(i * 0.25, 4));
+        assert(!other.isTooMany(i * 0.25, 2));
+    Recent late = {spare: 3};
+    foreach (_; 0 .. 4 + 3 * 2)                     // two a second for three seconds more
+        assert(!late.isTooMany(10, 2));
+    assert(late.isTooMany(10, 2));
 }

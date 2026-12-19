@@ -252,3 +252,22 @@ unittest // Old commands and an acknowledgement for a different match cannot use
     other.read();
     assert(one.got(Opcode.castAnswer) == 1 && other.got(Opcode.castStarted) == 1);
 }
+
+unittest // After a stall everything comes at once, and nobody is sent away for it. More than fits in that time is still too much.
+{
+    foreach (tooMany; [false, true])
+    {
+        auto house = House.open;
+        auto one = house.login(1), other = house.login(2);
+        house.run(0.1);
+        one.read();
+        other.read();
+        house.run(0.1);
+        house.now += 5;                                                 // the server stands still
+        foreach (uint i; 0 .. tooMany ? 450 : 400)                      // 120 at once, and 60 for each of 5.2 s: 432
+            one.send(MoveInput(i + 1, 0, [Input()]));
+        house.run(0.1);
+        one.read();
+        assert(one.got(Opcode.goodbye) == tooMany);
+    }
+}

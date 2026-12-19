@@ -303,7 +303,7 @@ enum MatchPhase : ubyte { waiting = 1, running = 2, over = 3 }
   `CastEnded`, or nothing when that cast is already over. The others set a state and need no answer.
 - **States** are those of the receiver. A client is *new* until `Welcome`, *logged in* until its first `EnterArea`, and *in area* from then on. Another `EnterArea` moves it and forgets every unit. A server ignores commands with a unit it
   does not know, because they may have been sent before the move.
-- **Rates** are hard limits for what a client sends: more than twice the number within one second closes the connection, since TCP can deliver a second's worth at once. `protocol` only declares them; the gate enforces them.
+- **Rates** are hard limits for what a client sends: more than twice the number within one second closes the connection, since TCP can deliver a second's worth at once. After a silence of more than 1 s, as much as the rate allows for that time may come on top, 10 s at most: what was sent during a stall arrives together. `protocol` only declares them; the gate enforces them.
 - `AuraBlocked` in `game` becomes a `CombatHit` with `immune`.
 - **`CastDelayed`** moves the caster's bar, start and end, by so much: WoW's SMSG_SPELL_DELAYED (WC:Object/ObjectClient/Unit_C.cpp, DelayCast).
 - **`Cooldowns`** reports the player's own spells independently of the global cooldown. Zero is ready. It covers changes outside `CastAnswer`,
@@ -368,7 +368,7 @@ Decided 19 December 2026 after reading TrinityCore's WorldSocket, WorldSession a
 | No login | Waits for the general timeout | Closed 5 s after it connected |
 | Silence | Closed after 60 s in the world, 15 minutes before it (World.cpp:760-761) | `Goodbye` `silent` after 10 s (§5.3). The client pings each second |
 | The same account again | The old connection is cut without a word (World.cpp:334-365) | The new one takes over, and the old one is told `replaced` |
-| Too many messages | Counted by whole seconds of the clock, limits by opcode in code (WorldSession.cpp:1205) | Twice the declared rate within any second: `Goodbye` `tooFast`. Counted before the body is decoded |
+| Too many messages | Counted by whole seconds of the clock, limits by opcode in code (WorldSession.cpp:1205) | Twice the declared rate within any second, and more only after a silence: `Goodbye` `tooFast`. Counted before the body is decoded |
 | Unreadable message, or not allowed in this state | Logged, mostly ignored | `Goodbye` `badMessage` |
 | Full | A queue | `Refused` `full`, and try again after 30 s |
 
