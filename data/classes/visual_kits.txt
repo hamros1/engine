@@ -1,0 +1,32 @@
+# Our IDs and presentation numbers. A new hit restarts the pause.
+[beam_aim]
+id = 1
+
+[beam_launch]
+id = 2
+
+[beam_impact]
+id = 3
+freezeMs = 80
+shakeMs = 150
+shakeYards = 0.05
+shakeHz = 20
+criticalSize = 1.3
+criticalLight = 1.3
+
+[impale_aim]
+id = 4
+
+[impale_launch]
+id = 5
+swingMs = 100
+holdMs = 500
+
+[impale_impact]
+id = 6
+freezeMs = 80
+shakeMs = 150
+shakeYards = 0.05
+shakeHz = 20
+criticalSize = 1.3
+criticalLight = 1.3

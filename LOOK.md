@@ -44,6 +44,17 @@ the width of the window divided by the width of the action bar row (ours).
 Particles, glows, trails, flashes and screen shake are allowed where they tell something about the fight: a wind-up, a hit, a buff, a transformation. A body must stay
 recognisable behind them. They belong to the client: the rules never wait for an effect. Their pictures are made by people and credited, as every other asset.
 
+`spell_visuals` selects `visual_kits` for aim and launch on the caster and impact on the target.
+Each `kit_effects` row places a glow, ray, flash, spray of fragments or trail on the chest, main arm or main blade.
+A ray ends at the target's chest. These are untextured triangles with vertex colours. Keep the target mark and bars.
+Cold white-blue and dark red with black come from the user's description. No reference picture is an asset.
+
+Use the same clock as the displayed cast. A timed strike takes over at the swing marker, holds just before contact
+for at most the row's hold time and passes the hit marker once on confirmation. When it replaces a swing, keep the
+auto attack's result and sound. On a hit, even one fully absorbed, restart the pose pause for both bodies in all
+views. Keep steering and movement live and let stun and death take precedence. Only the participants' cameras shake.
+`local/shake.txt` scales this from 0 to 100 percent, default 100. All effect timings and dimensions in the rows are ours.
+
 **Not allowed yet:** bloom over the whole picture, colour grading, animated foliage and stylised shaders. WoW's stand-ins keep their own textures
 and props. Plain distance fog is allowed, because without it the edge of the terrain shows.
 

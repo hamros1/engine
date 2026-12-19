@@ -5,7 +5,7 @@ import engine.apps.studio.fight : Fight;
 import engine.client.online : Online;
 import engine.apps.studio.screen : hudOf, looksOf;
 import engine.apps.studio.sound : soundsOf;
-import engine.apps.studio.tables : barOf, LookTables, spellNamesIn;
+import engine.apps.studio.tables : barOf, LookTables, spellNamesIn, visualsOf;
 import engine.client.view.fighter : Fighter, Side;
 import engine.apps.studio.world : Place;
 import engine.assets.content : Content;
@@ -34,7 +34,7 @@ private enum root = "../..";
 private enum mage = ClassId(1), rogue = ClassId(2);
 private struct Areas { AreaDef[] areas; }
 
-private final class Pair
+package final class Pair
 {
     Gate gate;
     Matches matches;
@@ -43,35 +43,52 @@ private final class Pair
     double seconds = 0;
     uint steps;
 
-    this(bool delayed)
+    this(bool delayed, ClassId first = rogue, ClassId second = mage, float apart = 32, string set = "")
     {
-        const content = Content.named(root);
+        const content = Content.named(root, set);
         const looks = content.load!LookTables;
         const rules = new Rules(content.load!Tables);
         const places = content.load!MapTables;
         auto place = new Place;
         place.collision = buildCollision(places);
-        auto left = standingAt(places, "blue"), right = standingAt(places, "red");
+        auto left = standingAt(places, places.markers[0].name), right = standingAt(places, places.markers[1].name);
         left.position.y = -3;                                // clear of the pillar
-        right.position = left.position + Vec3(32, 0, 0);    // one yard inside Frostbolt's reach
+        right.position = left.position + Vec3(apart, 0, 0);    // default one yard inside Frostbolt's reach
         const areas = content.load!Areas;
         auto plan = MatchPlan(areas.areas[0], rules, place.collision, rules.tables.matchModes[0].id, 1, [left, right]);
         gate = new Gate(GateRules.init, ticket => Admission(true, ticket[0]));
-        matches = new Matches(plan, account => account == 'A' ? Character("First", rogue, 80) : Character("Second", mage, 80), 1);
+        matches = new Matches(plan, account => account == 'A' ? Character("First", first, 80) : Character("Second", second, 80), 1);
 
         // 498 units on the real actionBar row, even in a tall half-window.
         assert(abs(hudOf(looks, content).fitBar(684) - 684.0 / 498) < 0.00001);
-        Clip[] clips;
-        foreach (ref def; looks.motions)
+        Side[] sides;
+        if (content.hasFiles)
         {
-            Clip clip = {number: def.clip, length: 1000, blend: 150, weight: 1, bones: new BoneMotion[2], markers: [Marker("hit", 400)]};
-            clips ~= clip;
+            import engine.apps.studio.scenery : assemble, SceneryTables;
+            import engine.scene.frame : Fill;
+            const scene = content.load!SceneryTables;
+            auto files = content.files;
+            foreach (ref body_; scene.bodies)
+                if (body_.class_ == first || body_.class_ == second)
+                {
+                    auto fighter = assemble(files, looks.motions, body_, scene.heldItems, (path, mesh) => Fill.init);
+                    sides ~= Side(fighter, body_.class_, barOf(looks, body_.class_));
+                }
         }
-        auto body_ = new Fighter;
-        body_.bones = [Bone(-1, Vec3.init, BoneRole.root), Bone(0, Vec3.init, BoneRole.spine)];
-        body_.motions = MotionSet(looks.motions, clips);
-        body_.eyes = 1.9f;
-        const sides = [Side(body_, mage, barOf(looks, mage)), Side(body_, rogue, barOf(looks, rogue))];
+        else
+        {
+            Clip[] clips;
+            foreach (ref def; looks.motions)
+            {
+                Clip clip = {number: def.clip, length: 1000, blend: 150, weight: 1, bones: new BoneMotion[2], markers: [Marker("hit", 400)]};
+                clips ~= clip;
+            }
+            auto body_ = new Fighter;
+            body_.bones = [Bone(-1, Vec3.init, BoneRole.root), Bone(0, Vec3.init, BoneRole.spine)];
+            body_.motions = MotionSet(looks.motions, clips);
+            body_.eyes = 1.9f;
+            sides = [Side(body_, mage, barOf(looks, mage)), Side(body_, rogue, barOf(looks, rogue))];
+        }
         foreach (i, ref fight; windows)
         {
             auto pair = memoryPair();
@@ -81,7 +98,7 @@ private final class Pair
             auto speaker = new Speaker(new Mixer, looks.sounds, looks.soundGroups, new SoundData[][](looks.sounds.length));
             fight = new Fight(place, rules, sides, spellNamesIn(content, looks), Vec3.init,
                 () => new Stage(looks.weaponMotions, looks.spellMotions), looksOf(looks), hudOf(looks, content),
-                looks.marks[0].picture, soundsOf(looks), speaker, connections[i]);
+                looks.marks[0].picture, soundsOf(looks), speaker, connections[i], visualsOf(looks));
         }
         run(40);
     }

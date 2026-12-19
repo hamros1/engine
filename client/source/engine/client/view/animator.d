@@ -4,7 +4,7 @@ module engine.client.view.animator;
 import engine.assets.animation : Bone, BoneRole, Clip, Marker;
 import engine.client.camera : shortWay;
 import engine.client.view.bodypose : below, BodyPose, mix, sample, take, toMatrices;
-import engine.client.view.channel : Channel;
+import engine.client.view.channel : Channel, stepsIn;
 import engine.client.view.motions : isMelee, isReady, Motion, MotionSet, onFoot;
 import engine.core.math : Mat4, Vec3;
 import engine.core.random : Random;
@@ -37,23 +37,6 @@ bool[] closedFingers(const Bone[] bones, bool right, bool left)
 }
 
 private enum float quarter = PI / 2, eighth = PI / 4;
-
-/// How many feet come down between two moments of a clip, the second included. Again: it began anew between them.
-private uint stepsIn(const ref Clip clip, float from, float to, bool again) pure nothrow @nogc @safe
-{
-    uint steps;
-    foreach (ref marker; clip.markers)
-        if (marker.name == "step")
-            steps += again ? marker.at > from || marker.at <= to : marker.at > from && marker.at <= to;
-    return steps;
-}
-
-@safe unittest // the human's run: 600 ms would be its length, so 267 and 600 are steps
-{
-    Clip clip = {length: 667, markers: [Marker("hit", 100), Marker("step", 267), Marker("step", 600)]};
-    assert(clip.stepsIn(0, 266, false) == 0 && clip.stepsIn(266, 267, false) == 1 && clip.stepsIn(267, 280, false) == 0);
-    assert(clip.stepsIn(590, 10, true) == 1 && clip.stepsIn(610, 270, true) == 1 && clip.stepsIn(610, 10, true) == 0);
-}
 
 struct Animator
 {
@@ -104,10 +87,63 @@ struct Animator
         return hips_;
     }
 
+    private float pause = 0;
+    private uint contact;
+    private double remaining = 0, limit = 0;
+    private bool released;
+
+    bool timed() const { return contact != 0; }
+
+    /// Take over even from a queued strike, retaining the usual transition.
+    void actTimed(Motion motion, uint swingMs, uint holdMs, uint number = 0)
+    {
+        begin(motion, number);
+        action.timeStrike(swingMs, contact);
+        remaining = swingMs;
+        limit = holdMs;
+        released = false;
+    }
+
+    void releaseHit()
+    {
+        released = true;
+    }
+
+    /// Only playback pauses. The unit may still move, turn, be stunned or die.
+    void freeze(uint ms) { pause = ms; }
+
+    private void holdBeforeHit(float seconds, float elapsed)
+    {
+        const left = remaining;
+        remaining = max(0, left - seconds * 1000);
+        action.advance(min(seconds, cast(float)(left / 1000)));
+        import std.math : nextDown;
+        // Rounding six 60 Hz frames must neither report the marker early nor stop short.
+        const beforeHit = nextDown(float(contact));
+        if (remaining > 0)
+        {
+            action.time = min(action.time, beforeHit);
+            return;
+        }
+        action.time = beforeHit;
+        if (released)
+        {
+            action.time = contact;
+            action.rate = 1;
+            contact = 0;
+            return;
+        }
+        limit -= left > 0 ? max(0, seconds * 1000 - left) : elapsed * 1000;
+        if (limit <= 0)
+            stopAction();
+    }
+
     /// Shows this once, or for as long as it loops until stopAction. The legs go on running if the unit does.
     /// A strike does not cut off another: the first runs at twice its speed and the newest waits.
     void act(Motion motion, uint number = 0)
     {
+        if (timed)
+            return;
         if (acting && isMelee(action.motion) && isMelee(motion) && !action.ended)
         {
             action.rate = 2;
@@ -140,7 +176,7 @@ struct Animator
     /// The rest of the strike at half speed, because it met nothing.
     void swingThrough()
     {
-        if (acting && isMelee(action.motion))
+        if (acting && !timed && isMelee(action.motion))
             action.rate = 0.5f;
     }
 
@@ -187,18 +223,33 @@ struct Animator
 
     void stopAction()
     {
+        if (timed)
+            action.rate = 0; // Fade from the cancelled pose without advancing across the marker.
+        contact = 0;
         acting = hasNext = false;
     }
 
     void advance(const Showing unit, float seconds)
     {
         reached = null;
+        const elapsed = seconds;
+        if (!unit.alive || unit.stunned)
+        {
+            stopAction();
+            pause = 0;
+        }
+        if (pause > 0)
+        {
+            const skipped = min(pause, seconds * 1000);
+            pause -= skipped;
+            seconds = max(0, seconds - skipped / 1000);
+        }
         woundTime += seconds * 1000;
         if (wound && woundTime >= wound.length)
             wound = null;
         const vertical = Vec3(unit.velocity.x, unit.velocity.y, 0);
         const speed = sqrt(vertical.x * vertical.x + vertical.y * vertical.y);
-        turnHips(unit, speed, seconds);
+        turnHips(unit, speed, elapsed);
         const motion = chooseBase(unit, speed);
         if (motion != base.motion)
             change(motion);
@@ -211,11 +262,12 @@ struct Animator
             begin(base, Motion.idle, 0);
         inAir = unit.medium == Medium.air;
 
-        if (!unit.alive || unit.stunned)
-            acting = hasNext = false;
         if (action.clip)
         {
-            action.advance(seconds);
+            if (timed)
+                holdBeforeHit(seconds, elapsed);
+            else
+                action.advance(seconds);
             if (acting && !action.loops)
                 reached = action.passed;
             if (action.ended && hasNext)
@@ -379,92 +431,7 @@ struct Animator
 }
 
 version (unittest)
-{
-    import engine.assets.animation : BoneMotion, Track;
-    import engine.client.view.motions : MotionDef;
-    import engine.core.math : length;
-    import std.traits : EnumMembers;
-
-    /// Root, a leg, a spine and a hand. In each clip the leg and the hand stand at the number of the motion, plus the share of the clip.
-    package const(Bone)[] sampleBones()
-    {
-        return [Bone(-1, Vec3.init, BoneRole.root), Bone(0), Bone(0, Vec3.init, BoneRole.spine), Bone(2)];
-    }
-
-    package MotionSet* sampleSet()
-    {
-        MotionDef[] defs;
-        Clip[] clips;
-        foreach (motion; EnumMembers!Motion)
-        {
-            const number = cast(uint) motion;
-            MotionDef def = {motion: motion, clip: number, loops: motion <= Motion.turnRight || motion == Motion.jumpOn};
-            def.groundSpeed = motion == Motion.run ? 7 : motion == Motion.walk ? 2.5 : 0;
-            defs ~= def;
-            Clip clip = {number: number, length: 1000, blend: 100, weight: 1};
-            const line = Track!Vec3([0, 1000], [Vec3(number, 0, 0), Vec3(number + 1, 0, 0)]);
-            clip.bones = [BoneMotion.init, BoneMotion(line), BoneMotion.init, BoneMotion(line)];
-            if (isMelee(motion))
-                clip.markers = [Marker("react", 100), Marker("hit", 400)];
-            clips ~= clip;
-        }
-        return new MotionSet(defs, clips);
-    }
-
-    private enum float frame = 1.0f / 60;
-
-    private Showing running(float speed)
-    {
-        Showing unit = {velocity: Vec3(speed, 0, 0)};
-        return unit;
-    }
-
-    private Mat4[] after(ref Animator animator, const Showing unit, uint frames)
-    {
-        Mat4[] matrices;
-        foreach (i; 0 .. frames)
-            animator.advance(unit, frame);
-        animator.show(unit, matrices);
-        return matrices;
-    }
-
-    private float legOf(const Mat4[] m)
-    {
-        return m[1].at(0, 3);
-    }
-
-    private float handOf(const Mat4[] m)
-    {
-        return m[3].at(0, 3);
-    }
-}
-
-unittest // a strike on the run: the legs run on, and neither starting nor stopping to run makes the strike leap
-{
-    auto animator = Animator(sampleBones, sampleSet, 0, 1);
-    after(animator, running(7), 60);
-    animator.act(Motion.strikeOneHand);
-    auto m = after(animator, running(7), 12);       // 200 ms
-    assert(abs(handOf(m) - (Motion.strikeOneHand + 0.2)) < 0.01);
-    assert(legOf(m) >= Motion.run && legOf(m) <= Motion.run + 1);
-
-    float before = handOf(m);
-    foreach (i; 0 .. 45)
-    {
-        m = after(animator, running(i < 20 ? 0 : 7), 1);
-        if (i < 30)
-        {
-            assert(abs(handOf(m) - before - 1.0 / 60) < 1e-3);
-            before = handOf(m);
-        }
-        if (i == 19)
-            assert(abs(legOf(m) - handOf(m)) < 1e-3);       // standing, the legs take part
-        if (i == 29)
-            assert(legOf(m) <= Motion.run + 1);
-    }
-    m = after(animator, running(7), 20);
-    assert(handOf(m) <= Motion.run + 1);                    // over, and the arms run again
-}
+    import engine.client.view.animatortest : sampleBones, sampleSet, frame, running, after, handOf, legOf;
 
 unittest // Refuse the queued strike, the first strike, or a request that no longer owns either.
 {
@@ -531,18 +498,6 @@ unittest // a flinch begins at three quarters and is gone when its clip ends. On
     assert(animator.wound is null);
 }
 
-unittest // the same foot stays down between walking and running, and the pace follows the speed
-{
-    auto animator = Animator(sampleBones, sampleSet, 0, 1);
-    after(animator, running(7), 75);
-    const ran = legOf(after(animator, running(7), 15)) - Motion.run;
-    const walks = after(animator, running(2.5), 30);            // half a second later
-    const expected = ran + 0.5f - floor(ran + 0.5f);
-    assert(abs(legOf(walks) - Motion.walk - expected) < 0.02);
-    const slowed = legOf(after(animator, running(5), 15)) - Motion.walk;       // twice as fast: half a round in a quarter second
-    assert(abs(shortWay((slowed - expected - 0.5f) * 2 * cast(float) PI)) < 0.15);
-}
-
 unittest // sideways, backwards and standing
 {
     foreach (rate; [30, 150])
@@ -576,22 +531,6 @@ unittest // sideways, backwards and standing
     assert(animator.base.motion == Motion.turnRight);
 }
 
-unittest // running straight the hips do not lag behind a turn; after going sideways they swing back first
-{
-    auto animator = Animator(sampleBones, sampleSet, 0, 1);
-    Showing unit = {velocity: Vec3(0, 7, 0), facing: quarter, steered: true};
-    after(animator, unit, 1);
-    assert(abs(animator.hips - quarter) < 1e-5);
-    unit.velocity = Vec3(7, 0, 0);
-    after(animator, unit, 60);
-    assert(abs(animator.hips) < 1e-3);
-    unit.velocity = Vec3(0, 7, 0);
-    after(animator, unit, 1);
-    assert(animator.hips < quarter / 2);
-    after(animator, unit, 30);
-    assert(abs(animator.hips - quarter) < 1e-5);
-}
-
 unittest // jumping, landing on the run, falling off something, dying
 {
     auto animator = Animator(sampleBones, sampleSet, 0, 1);
@@ -611,26 +550,4 @@ unittest // jumping, landing on the run, falling off something, dying
     assert(animator.base.motion == Motion.landStanding);
     Showing dead = {alive: false};
     assert(abs(legOf(after(animator, dead, 200)) - Motion.dead - 1) < 1e-4);    // and stays down
-}
-
-unittest // the fingers close around what a hand holds, and only those of that hand
-{
-    const bones = sampleBones ~ [Bone(3, Vec3.init, BoneRole.rightFinger), Bone(4), Bone(3, Vec3.init, BoneRole.leftFinger)];
-    assert(closedFingers(bones, true, false) == [false, false, false, false, true, true, false]);
-    assert(closedFingers(bones, false, true) == [false, false, false, false, false, false, true]);
-}
-
-unittest // many changes in a short time never make a bone leap
-{
-    auto animator = Animator(sampleBones, sampleSet, 0, 1);
-    float before = legOf(after(animator, running(0), 30));
-    Random random = Random(3);
-    foreach (i; 0 .. 600)
-    {
-        const speeds = [0f, 2.5f, 7, 12];
-        const now = legOf(after(animator, running(speeds[random.below(4)]), 1));
-        // at most 4 from idle to the fastest run, 1.5 / 100 ms at the steepest of the curve, and the loops begin again at one less
-        assert(abs(now - before) < 4 * 1.5 / 6 + 1.1);
-        before = now;
-    }
 }

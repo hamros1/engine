@@ -1,0 +1,63 @@
+/// World-space landmarks, from the same skin matrices as the body and its held items.
+module engine.client.view.attachments;
+
+import engine.assets.animation : Bone;
+import engine.assets.model : Attachment;
+import engine.core.math : Mat4, Vec3;
+
+struct Points
+{
+    Vec3 chest, shoulder, elbow, hand, tip;
+}
+
+/// The two arms meet at the chest on rigs without WoW attachment 34.
+private int common(const Bone[] bones, int a, int b)
+{
+    while (a != b)
+    {
+        if (a > b)
+            a = bones[a].parent;
+        else
+            b = bones[b].parent;
+    }
+    return a;
+}
+
+Points pointsOf(const Bone[] bones, const Attachment[] points, uint main, uint off,
+    Vec3 tip, const ref Mat4 place, const Mat4[] matrices)
+{
+    Points result;
+    int right = -1, left = -1;
+    bool chest;
+    foreach (ref p; points)
+    {
+        if (p.id == 34)
+        {
+            result.chest = (place * matrices[p.bone]).transformPoint(p.position);
+            chest = true;
+        }
+        if (p.id == off)
+            left = p.bone;
+        if (p.id != main)
+            continue;
+        right = p.bone;
+        const hand = place * matrices[right];
+        result.hand = hand.transformPoint(p.position);
+        result.tip = hand.transformPoint(p.position + tip);
+        const elbow = bones[right].parent;
+        if (elbow >= 0)
+        {
+            result.elbow = (place * matrices[elbow]).transformPoint(bones[elbow].pivot);
+            const shoulder = bones[elbow].parent;
+            if (shoulder >= 0)
+                result.shoulder = (place * matrices[shoulder]).transformPoint(bones[shoulder].pivot);
+        }
+    }
+    if (!chest)
+    {
+        const joint = common(bones, right, left);
+        result.chest = joint < 0 ? place.transformPoint(Vec3.init)
+            : (place * matrices[joint]).transformPoint(bones[joint].pivot);
+    }
+    return result;
+}

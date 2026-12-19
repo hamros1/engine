@@ -8,7 +8,7 @@ import engine.apps.studio.png : toPng;
 import engine.apps.studio.screen : FontMaker, hudOf, loadPictures, looksOf;
 import engine.apps.studio.scenery : loadBody, placeOf, SceneryTables;
 import engine.apps.studio.sound : soundsOf, speakerOf, toWav;
-import engine.apps.studio.tables : barOf, knownClass, LookTables, spellNamesIn;
+import engine.apps.studio.tables : visualsOf, barOf, knownClass, LookTables, spellNamesIn;
 import engine.apps.studio.walk : Walk;
 import engine.client.view.fighter : Fighter, Side;
 import engine.apps.studio.world : loadFighter, loadPlace, Place, showCollision, skyOf;
@@ -147,7 +147,7 @@ int main(string[] arguments)
                 online.close();
         auto fight = new Fight(&place, rules, sides, spellNamesIn(content, looks), start,
             () => new Stage(looks.weaponMotions, looks.spellMotions), looksOf(looks), hud, looks.marks[0].picture,
-            soundsOf(looks), speaker, online);
+            soundsOf(looks), speaker, online, visualsOf(looks), shakeScale());
         fight.tell = (line) => writeln(line);
         writefln("loaded in %.2f seconds", clock.seconds);
         if (command == "script")
@@ -210,6 +210,15 @@ int main(string[] arguments)
         writeln(renderer.draws, " draws");
     }
     return report(gpu) ? 1 : 0;
+}
+
+private float shakeScale()
+{
+    const setting = localSetting(".", "shake");
+    const percent = setting.length ? setting.to!uint : 100;
+    if (percent > 100)
+        throw new Exception("local/shake.txt must be a percentage from 0 to 100");
+    return percent / 100.0f;
 }
 
 /// Null when there is nothing to play on; the fight goes on in silence.

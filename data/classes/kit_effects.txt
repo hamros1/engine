@@ -1,0 +1,88 @@
+# Ours. RGB bytes, yards, yards per second, degrees. Aim lasts for the actual cast.
+[beam_charge]
+kit = beam_aim
+kind = glow
+point = chest
+colour = 221, 247, 255
+edgeColour = 105, 207, 255
+startSize = 0.25
+endSize = 1.1
+darkMs = 100
+
+[beam_ray]
+kit = beam_launch
+kind = ray
+point = chest
+colour = 221, 247, 255
+edgeColour = 105, 207, 255
+width = 0.7
+durationMs = 400
+
+[beam_flash]
+kit = beam_impact
+kind = flash
+point = chest
+colour = 221, 247, 255
+edgeColour = 105, 207, 255
+startSize = 2
+durationMs = 150
+
+[beam_sparks]
+kit = beam_impact
+kind = fragments
+point = chest
+colour = 221, 247, 255
+edgeColour = 105, 207, 255
+count = 20
+speed = 7
+spread = 45
+length = 0.18
+width = 0.035
+durationMs = 300
+
+[impale_arm]
+kit = impale_aim
+kind = glow
+point = mainArm
+colour = 160, 0, 32
+edgeColour = 16, 0, 6
+width = 0.16
+
+[impale_blade]
+kit = impale_aim
+kind = glow
+point = mainBlade
+colour = 160, 0, 32
+edgeColour = 16, 0, 6
+width = 0.16
+
+[impale_trail]
+kit = impale_launch
+kind = trail
+point = mainBlade
+colour = 255, 60, 60
+edgeColour = 16, 0, 6
+width = 0.35
+durationMs = 200
+
+[impale_flash]
+kit = impale_impact
+kind = flash
+point = chest
+colour = 255, 90, 80
+edgeColour = 190, 0, 30
+startSize = 2
+durationMs = 150
+
+[impale_splinters]
+kit = impale_impact
+kind = fragments
+point = chest
+colour = 160, 0, 32
+edgeColour = 16, 0, 6
+count = 20
+speed = 7
+spread = 45
+length = 0.18
+width = 0.035
+durationMs = 300

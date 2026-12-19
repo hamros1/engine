@@ -13,6 +13,7 @@ import engine.client.sounds : Cue, SoundTables;
 import engine.client.speaker : Speaker;
 import engine.client.targeting : Targeting;
 import engine.client.view.presentation : Presentation;
+import engine.client.view.visuals : Visuals, VisualTables;
 import engine.client.view.stage : Stage;
 import engine.core.input : InputEvent, Key;
 import engine.core.math : lerp, Mat4, Vec3;
@@ -53,14 +54,14 @@ final class Fight
 
     this(const(Place)* place, const Rules rules, const(Side)[] sides, const string[SpellId] names, Vec3 start,
         Stage delegate() newStage, const Looks looks, Hud hud, string circle, const SoundTables soundTables, Speaker speaker,
-        Online online = null)
+        Online online = null, VisualTables visuals = VisualTables.init, float shakeScale = 1)
     {
         this.place = place;
         this.rules = rules;
         this.sides = sides;
         this.names = names;
         this.start = start;
-        play = new Play(new Presentation(newStage(), looks, hud, circle, soundTables, speaker));
+        play = new Play(new Presentation(newStage(), looks, hud, circle, soundTables, speaker, visuals, shakeScale));
         tell = (line) {};
         listen = (cues) {};
         this.online = online;
@@ -233,6 +234,8 @@ final class Fight
         return play.own;
     }
 
+    package Visuals visuals() { return play.presentation.visuals; }
+
     package const(Hud) display() const
     {
         return play.presentation.hud;
@@ -256,6 +259,7 @@ final class Fight
     {
         frame.instances = others;
         frame.marks = null;
+        frame.effects = null;
         if (online && !online.ready)
             return;
         play.presentation.show(frame, play.actions.controls, play.targeting.target, aspect);

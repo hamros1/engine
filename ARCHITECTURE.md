@@ -178,6 +178,9 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.predict.feedback` | Reports which predicted casts to show, confirm or undo. Has no sound, HUD or animation calls |
 | `client.view` | Interpolated positions of other units, animation choice |
 | `client.view.channel` | One animation clip, its clock, blend and markers. The animator chooses and combines clips |
+| `client.view.visuals` | Selects kits from spell rows. Tracks the cast already shown, its release and contact feedback |
+| `client.view.attachments`, `client.view.effects` | Resolve points on the posed body and build the shapes in the frame |
+| `client.view.impact` | The decaying camera offset for the participants |
 | `client.view.fighter` | Prepared bodies and equipment, their positions and scene instances |
 | `client.view.presentation` | Applies events and prediction to the stage, sounds and HUD. Fills the camera, frame and overlay |
 | `client.targeting` | Selection, tab order, focus, assist. A pure function of positions, facing and units |
@@ -187,6 +190,9 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.models` | Fills the `uimodel` structs |
 | `client.sounds`, `client.speaker` | `GameEvent` and moments of the animation to a list of sounds; plays that list through `audio` |
 | `client.cache` | Names and other player-made data, asked for once |
+
+`scene.effects` describes coloured vertices in world space. `render.effects` draws them after the world with depth testing,
+before the interface. The renderer knows neither the source of the effect nor its lifetime.
 
 ### Threads
 

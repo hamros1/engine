@@ -172,6 +172,17 @@ final class Stage
         return motionsOf(weapons[Hand.main] != noWeapon ? weapons[Hand.main] : weapons[Hand.off]).ready;
     }
 
+    package ref Animator animation(UnitId id) { return actor(id).animator; }
+
+    package void timed(UnitId id, SpellId spell, uint swingMs, uint holdMs)
+    {
+        auto one = &actor(id);
+        if (one.waits)
+            results ~= one.blow;
+        one.waits = one.aiming = false;
+        one.animator.actTimed(motionsOf(spell).launch, swingMs, holdMs);
+    }
+
     void predictInstant(UnitId id, SpellId spell, uint request)
     {
         const motion = motionsOf(spell).launch;
@@ -221,10 +232,7 @@ final class Stage
                 : shortWay(one.facing + left * (1 - exp2(-60 * seconds)));
             units[i].facing = one.facing;
         }
-        foreach (wound; wounds)
-            if (wound.motion != Motion.idle)
-                actor(wound.target).animator.flinch(wound.motion, units[wound.target.value - 1]);
-        wounds = null;
+        flinches(units);
         foreach (i, ref one; actors)
         {
             one.animator.advance(units[i], seconds);
@@ -245,6 +253,14 @@ final class Stage
         }
     }
 
+    package void flinches(const Showing[] units)
+    {
+        foreach (wound; wounds)
+            if (wound.motion != Motion.idle)
+                actor(wound.target).animator.flinch(wound.motion, units[wound.target.value - 1]);
+        wounds = null;
+    }
+
     float hips(UnitId id) const
     {
         return actors[id.value - 1].animator.hips;
@@ -263,7 +279,9 @@ final class Stage
 
     private void hear(const Damaged blow)
     {
-        if (!blow.source || blow.spell || blow.periodic)
+        if (blow.source && !blow.spell && actor(blow.source).animator.timed)
+            swings ~= blow;
+        if (!blow.source || blow.spell || blow.periodic || actor(blow.source).animator.timed)
         {
             results ~= blow;
             return;
@@ -278,7 +296,6 @@ final class Stage
         one.animator.act(blow.hand == Hand.main ? motions.main : motions.off);
     }
 
-    /// Spells do not wait for a marker.
     private void hear(const SpellLanded landed)
     {
         if (landed.outcome.landed)
@@ -346,7 +363,7 @@ final class Stage
 
 version (unittest)
 {
-    import engine.client.view.animator : sampleBones, sampleSet;
+    import engine.client.view.animatortest : sampleBones, sampleSet;
 
     private enum first = UnitId(1), second = UnitId(2);
 

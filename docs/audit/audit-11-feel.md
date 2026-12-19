@@ -108,6 +108,53 @@ or uneven latency separates them. With our `Damaged` event we can join them prop
 **Camera shake** (WC:UIUtil/Camera.cpp:4031-4105). A decaying sine per axis, weaker with distance; only the strongest per direction counts. **None of our 21 spells shakes the camera.**
 WoW makes these fights readable without it, which supports LOOK.
 
+### Living weapon, step 4d1 part 2A
+
+Read in `Magic/MagicClient/Spell_C.cpp`. `SpellVisualsHandleCastStart` starts the precast kit.
+`HandleSpellFailedOrGo` checks the cast count and spell before `ClearSpellCastState` removes it.
+`PendingSpellCast::OnSpellGo` plays the cast kit and `PlayImpactVisual` picks the caster or target impact kit.
+In `Object/ObjectClient`, `CGObject_C::PlaySpellVisualKit` in `Object_C.cpp` uses chest attachment 34 and
+`CGUnit_C::PlaySpellVisualKit_HandleWeapons` in `Unit_C.cpp` uses 1 for the right weapon.
+`UIUtil/Camera.cpp`, `CGCamera::RunShakes` and `AddShakeOffset`, keep the strongest per axis and decay a sine.
+The user's version confines shake to the two participants and adds the brief animation pause. The client
+does not wait for a marker to change health or accept input. The agreed 100 ms swing and 500 ms maximum hold
+are ours. Attack1HPierce has swing and contact at 200 and 300 ms (audit 7). The free sword thrust
+uses frames 10 and 13 at 30 Hz, or 333 and 433 ms. Both use the sword hand.
+
+The [effect rows](../../data/classes/kit_effects.txt) use the user's colours and our dimensions. Beam grows from
+0.25 to 1.1 yards, goes dark for the last 100 ms and fires a 0.7-yard ray for 400 ms. Impale trails the blade
+for 200 ms at 0.35 yards wide. Both use a two-yard flash for 150 ms and 20 fragments. A critical hit scales
+the impact size and light by 1.3. The [kit rows](../../data/classes/visual_kits.txt) restart an 80 ms pause
+and give both participants 150 ms of shake with a 0.05-yard peak amplitude before decay and local scaling.
+
+A shield leaves the hit event intact. A miss, dodge, parry or immunity shows the attempt alone.
+For a timed strike the marker releases the landing cue, flash and target's flinch together. The
+[Studio checks](../../apps/studio/test/engine/apps/studio/test/effects.d) compare the actual head position
+against the existing critical flinch at contact and on each of the next twelve frames at 60 Hz. At 200 ms
+the target's head must still differ from the idle pose. Offline animation, model and sound keep their
+batch order, including for spells without any kit.
+
+**Frame time, measured on the development machine.** Both clients used a real match over the in-memory
+connection, three runs per build and set. The caster started at step 46, the melee at 78. Beam and a critical
+Impale landed together at step 169. Each sample covers one Studio view, including update, audio mixing,
+HUD, drawing and pixel readback. The renderer used 960 × 540 with four samples and llvmpipe software rendering on
+a private X display with four worker threads. These times describe this test setup. The capture for judging
+timing used the same 60 Hz simulation and omitted the HUD.
+
+Milliseconds per view, before at `641366c` and after with both kits. Full runs include steps 46–225
+(1,080 samples per cell). The 400 ms from impact includes steps 169–192 (144 samples per cell).
+The 95th percentile uses the nearest rank.
+
+| Set and interval | Median before | Median after | 95th before | 95th after |
+|---|---:|---:|---:|---:|
+| free, full | 14.51 | 14.52 | 24.18 | 26.11 |
+| wow, full | 15.49 | 17.72 | 27.04 | 33.48 |
+| free, from impact | 14.62 | 13.97 | 19.20 | 18.22 |
+| wow, from impact | 15.74 | 19.77 | 23.83 | 37.17 |
+
+Keep the slow third `wow` run in the result. Its median was 23.84 ms, compared with 16.16 and
+16.84 ms for the other two after the change. These measurements include machine load and readback.
+
 ### The 21 spells of the slice
 
 All visual kits here have shake 0. Sounds have min 8, cutoff 45 and volume 0.8 unless noted. `a` = animation id, `s` = sound kit, `L` = looping, `×n` = variants. "–" = nothing.
@@ -142,7 +189,7 @@ What the rows teach:
 - **Interrupts sound different from everything else**, and kick is heard furthest. That is worth keeping.
 - Precast pose by kind: a51 with a target, a52 without; release a53 and a54.
 
-**Neutral version.** Keep the kit, with its animation, sound and state pose. Put effects and procedures behind one switch, off. The missile needs a shape, or fireball's 1.5 seconds of flight
+**Original neutral proposal, superseded by LOOK for the living weapon.** Keep the kit, with its animation, sound and state pose. Put effects and procedures behind one switch, off. The missile needs a shape, or fireball's 1.5 seconds of flight
 cannot be seen: one plain grey sphere. Freezing, tinting and opacity stay, because they tell the player a rule.
 
 ## 4. From key press to answer

@@ -1,5 +1,6 @@
 /// Everything the renderer is told about one frame. It asks nobody for more.
 module engine.scene.frame;
+import engine.scene.effects : EffectVertex;
 
 import engine.core.math : cross, Mat4, normalized, Vec3, Vec4;
 import std.math : cos, PI_2, sin, sqrt, tan;
@@ -117,6 +118,7 @@ struct Frame
     Sky sky;
     const(Instance)[] instances;
     const(GroundMark)[] marks;
+    const(EffectVertex)[] effects;
 }
 
 unittest // the middle of the picture, its right side, its top and its depth

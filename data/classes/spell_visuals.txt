@@ -1,0 +1,12 @@
+# The first three moments. Aim and launch belong to the caster, impact to the target.
+[living_weapon_beam]
+spell = living_weapon_beam
+aim = beam_aim
+launch = beam_launch
+impact = beam_impact
+
+[living_weapon_impale]
+spell = living_weapon_impale
+aim = impale_aim
+launch = impale_launch
+impact = impale_impact

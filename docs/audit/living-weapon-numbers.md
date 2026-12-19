@@ -158,7 +158,7 @@ stand-in pictures, motions and sounds, including impacts where present.
 |---|---|---|---|---|
 | 1 | Slash | Sinister Strike | Shard | Ice Lance |
 | 2 | Rend | Rupture | Infest | Ice Lance with the Wound Poison picture |
-| 3 | Impale | Eviscerate with Fireball's wind-up | Beam | Fireball |
+| 3 | Impale | Eviscerate picture, Fireball wind-up, main-hand thrust in part 2A | Beam | Fireball |
 | 4 | Bind | Kidney Shot | Burst | Frost Nova |
 | 5 | Lash | Kick | Pin | Counterspell |
 | 6 | Harden | Ice Barrier | Harden | Ice Barrier |
@@ -180,11 +180,11 @@ Read in the 3.3.5a client, `Object/ObjectClient/Unit_C.cpp`, `CGUnit_C::CheckAnd
 critical hit in `CalculateMeleeDamage` and `CalculateSpellDamageTaken`. `Spells/SpellMgr.cpp` marks bleeds
 to ignore armour, checked in `Unit::IsDamageReducedByArmor`.
 
-Keep throws, stored uses, procs, Strain, movement abilities, ultimates, talents and new visual effects for later.
+Keep throws, stored uses, procs, Strain, movement abilities, ultimates and talents for later. Part 2A adds only Beam and Impale visuals.
 
 | Needed | For | New |
 |---|---|---|
-| Effects in the world: glow on a body part, flash, beam, trail, cracks | Section 8 | `scene` and `render` know bodies, pictures on the ground and the interface, and no particles. Rows as WoW's visual kits (audit 11 §3) |
+| Effects in the world: glow on a body part, flash, beam, trail, cracks | Section 8 | Part 2A draws untextured shapes from [visual kits](audit-11-feel.md#living-weapon-step-4d1-part-2a) for aim, launch and impact |
 | A power that fills by damage | Strain | The table `power_gains` of GAMEPLAY §6 |
 | Being moved: pulled, dashing, thrown back | Lunge, Dash, Impale, Open Core | One kind of movement that client and server compute alike. The hardest part, with 100 ms delay |
 | Stored uses; "at three stacks"; making a spell ready | Shard, both procs | Small kinds each |

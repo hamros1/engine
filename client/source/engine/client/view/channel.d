@@ -40,6 +40,27 @@ package struct Channel
         heardTo = time - 1;
     }
 
+    /// The marker names belong to the imported clip, the duration to the visual kit.
+    void timeStrike(uint duration, out uint contact)
+    {
+        uint swing = uint.max;
+        foreach (marker; clip.markers)
+        {
+            if (marker.name == "swing")
+                swing = marker.at;
+            if (marker.name == "hit")
+            {
+                contact = marker.at;
+                break;
+            }
+        }
+        if (!duration || contact <= swing)
+            throw new Exception("a timed strike needs a swing before its hit");
+        time = swing;
+        heardTo = time - 1;
+        rate = float(contact - swing) / duration;
+    }
+
     /// The markers that were passed since it was last asked. For clips that play once.
     const(Marker)[] passed()
     {
@@ -78,4 +99,21 @@ package struct Channel
         foreach (i, ref joint; pose.joints)
             mix(joint, before.joints[i], away);
     }
+}
+
+/// How many feet come down between two moments of a clip, the second included. Again: it began anew between them.
+package uint stepsIn(const ref Clip clip, float from, float to, bool again) pure nothrow @nogc @safe
+{
+    uint steps;
+    foreach (ref marker; clip.markers)
+        if (marker.name == "step")
+            steps += again ? marker.at > from || marker.at <= to : marker.at > from && marker.at <= to;
+    return steps;
+}
+
+@safe unittest // the human's run: 600 ms would be its length, so 267 and 600 are steps
+{
+    Clip clip = {length: 667, markers: [Marker("hit", 100), Marker("step", 267), Marker("step", 600)]};
+    assert(clip.stepsIn(0, 266, false) == 0 && clip.stepsIn(266, 267, false) == 1 && clip.stepsIn(267, 280, false) == 0);
+    assert(clip.stepsIn(590, 10, true) == 1 && clip.stepsIn(610, 270, true) == 1 && clip.stepsIn(610, 10, true) == 0);
 }
