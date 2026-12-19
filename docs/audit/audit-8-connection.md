@@ -348,6 +348,8 @@ Decided 19 December 2026 after reading TrinityCore's WorldSocket, WorldSession a
 - **The gate decodes only its own messages:** `Hello`, `Ping` and `Goodbye`. Everything else goes on as bytes with the number of the session. It learns that a player is in an area from the `EnterArea` that it passes on.
 - **After `Refused` and `Goodbye`** it goes on reading for up to 1 s, without using what it reads, until the other side has closed. If it closed at once while something of the client was still on its way, TCP would throw the last message away.
 - **`Pong.tick`** is the tick of the player's area, or 0 outside one, since that is what snapshots count in.
+  WoW uses the sequence to measure latency (WC:Net/NetClient/NetClient.cpp:435-465). The tick is ours. Between snapshots the client
+  uses it to update the area clock and limit the time left on confirmed casts and global cooldowns.
 - **Tickets** are checked by whoever runs the gate. Until `auth` exists, `apps/server` takes a development ticket, `NAME/CLASS` as plain text, and therefore listens only on this machine.
 - **Matches** until there is matchmaking: whoever waits longest plays first, and 10 s after the end everybody waits again. Whoever comes back to a running match gets their unit back.
 

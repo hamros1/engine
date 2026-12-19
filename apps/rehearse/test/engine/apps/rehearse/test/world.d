@@ -1203,3 +1203,22 @@ unittest // Damage on or just before the launch tick can still push the cast bac
         assert(view.ended[0].how == CastEnd.launched && !view.casts.shown.spell);
     }
 }
+
+unittest // A ping reply can bring a newer area tick while the next snapshot is still in flight.
+{
+    auto fight = new Fight(1, [mage, mage], LinkSimulation(100, 55, 2, 100), 53);
+    fight.run(52);
+    auto p = fight.players[0];
+    p.castSpell(bolt, fight.players[1].you);
+    fight.run(18);
+    const view = &p.client.world;
+    assert(p.client.pong.tick == 61 && view.lastSnapshot == 60);
+    assert(view.globalEnds == Tick(126) && view.units[p.you].casting.end == Tick(165));
+    // At 60 Hz the global cooldown has 65 steps (1083 ms) left and the cast has 104 (1733 ms).
+    const bar = view.casts.shown;
+    assert(abs(bar.globalLeft(p.client.nowMs) - 1083) < 1e-9);
+    assert(bar.filled(p.client.nowMs + 1716) < 1 && abs(bar.filled(p.client.nowMs + 1733) - 1) < 1e-9);
+    const spell = p.rules.spell(fireball);
+    const press = p.client.press(fireball, fight.players[1].you, spell.castMs, spell.globalCooldownMs);
+    assert(view.latest == Tick(61) && press.tick == 61);
+}

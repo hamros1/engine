@@ -156,6 +156,8 @@ struct ClientState
     @Handles(State.afterLogin) void on(in Pong m)
     {
         pong = m;
+        if (state == State.inArea && m.tick)
+            heard(m.tick);
     }
 
     @Handles(State.all) void on(in Goodbye m)
