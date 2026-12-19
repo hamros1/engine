@@ -241,7 +241,7 @@ enum MatchPhase : ubyte { waiting = 1, running = 2, over = 3 }
 | 13 | `EnterArea` | C | R | logged in, in area | | uint tick, uint map, uint matchId, uint rules, ushort you, float[3] origin |
 | 14 | `SpawnUnit` | C | R | in area | | uint tick, ushort unit, UnitKind kind, uint definition, ushort owner, ubyte side, ubyte level, string[≤24] name, float[3] position, ushort facing, uint health, uint maxHealth, PowerKind powerKind, ushort power, ushort maxPower, AuraState[≤64] auras {ubyte slot, uint spell, ushort caster, ubyte stacks, uint remainingMs, uint durationMs} |
 | 15 | `RemoveUnit` | C | R | in area | | uint tick, ushort unit, RemoveReason why |
-| 16 | `Snapshot` | C | U | in area | | uint tick, uint lastInput, Self self {float[3] position, float[3] velocity, float forwardSpeed, float backwardSpeed, MoverFlag flags}, Mover[≤90] movers {ushort unit, ushort[3] position, ushort facing, MoverFlag flags} |
+| 16 | `Snapshot` | C | U | in area | | uint tick, uint lastInput, Self self {float[3] position, float[3] velocity, float forwardSpeed, float backwardSpeed, MoverFlag flags, ushort facing}, Mover[≤90] movers {ushort unit, ushort[3] position, ushort facing, MoverFlag flags} |
 | 17 | `Vitals` | C | R | in area | | uint tick, ushort unit, uint health, ushort power, ubyte comboPoints |
 | 18 | `CastStarted` | C | R | in area | | uint tick, ushort caster, uint spell, ushort target, ushort castMs, ushort elapsedMs |
 | 19 | `CastEnded` | C | R | in area | | uint tick, ushort caster, uint spell, ushort target, CastEnd how, ushort by |
@@ -260,14 +260,19 @@ enum MatchPhase : ubyte { waiting = 1, running = 2, over = 3 }
   elapsed time since the start adjusted for pushback. Normal starts have zero elapsed. WC:Magic/MagicClient/Spell_C.cpp:5026
   `Packet_SMSG_UNIT_SPELLCAST_START` handles SMSG_RESUME_CAST_BAR with duration and remaining time. CM:Entities/Player.cpp:22049
   leaves that message as a TODO. I found no sender in TrinityCore. Reusing the start message with elapsed milliseconds is ours.
+  The same applies on entering sight during a cast. When a hidden caster or target appears, refresh the affected aura slots and running casts
+  after the events of this tick. A new target id on the same cast leaves the owner's bar alone. These updates are ours.
 - **Area changes, 19 December 2026.** WC:Client.cpp:893-973, `Packet_SMSG_NEW_WORLD` schedules `LoadNewWorld`, which clears movement, objects and cooldowns,
   loads the map and sends MSG_MOVE_WORLDPORT_ACK. TC:Handlers/MovementHandler.cpp:187-204,405-417 and CM:MotionGenerators/MovementHandler.cpp:48-59,1022
   both ignore movement during transfer and check that a transfer is pending before accepting the acknowledgement. The client and emulators agree.
   Our match id and rate are ours. Each `EnterArea` gets an `AreaReady` before the first command. Until it arrives for the current match, the server
   ignores area commands from that session. Both channels use the same TCP stream, so old inputs still on their way cannot start the next match's input queue.
   This changes the generated protocol hash. It would not protect a separate datagram channel.
-- **Snapshot:** without movers its body is 43 bytes, and each mover adds 12: 1,123 at 90. More than that goes in a second one with the same tick. `forwardSpeed` and `backwardSpeed` are factors, and `held` means a root or a stun:
+- **Snapshot:** without movers its body is 45 bytes, and each mover adds 12: 1,125 at 90. More than that goes in a second one with the same tick. `forwardSpeed` and `backwardSpeed` are factors, and `held` means a root or a stun:
   the client needs all three to predict itself (audit 14).
+  WC:Object/Movement.cpp:2020 and Object/MovementShared.cpp:1693-1697 put facing in movement status. TC:Server/Packets/MovementPackets.cpp:26
+  and CM:Entities/Unit.cpp:194 both write orientation with position. Our server decides whether a turn is allowed. The owner's snapshot therefore
+  includes the accepted facing in the same 16 bits as input (ours). A stun can reject a turn before the client knows it is stunned.
 - **`SpawnUnit` has no speed:** others are shown from their positions.
 - **`Refused` is frozen** with its layout and the value 1. Its reason is a plain `ubyte`, so that an old client can read a reason it does not know; `RefusedReason` names the values.
 - **Request numbers:** only `CastSpell` has its own, and `CastAnswer` always repeats it. `StopCasting.request` names the `CastSpell` that it stops, so that a late one cannot stop the next cast; 0 stops whatever runs. Its answer is
@@ -284,6 +289,7 @@ enum MatchPhase : ubyte { waiting = 1, running = 2, over = 3 }
   and Spells/SpellHistory.cpp:238, and CM:Entities/Player.cpp:3456 agree on those fields. None of those login messages has our separate global time.
 - **Each `CastSpell` gets one answer when it begins or is refused.** A cast that fails at its very end gets a second one with the reason. A request in the queue waits for its answer; one that left the queue without being
   tried, because a later press took its place or its target vanished, is answered `dropped`, and the player is told nothing. When one's own cast is stopped or interrupted, the global cooldown ends with it.
+  If a queued cast starts in the same step, the server must report its global cooldown after the stop, even if an earlier answer already included it.
 - A request number that is not higher than the last one is ignored. Within one connection TCP repeats nothing; after a reconnect the numbers begin again.
   In the area the running and queued casts lose their request numbers on disconnect. They may finish but cannot answer or be stopped by a reused number.
 

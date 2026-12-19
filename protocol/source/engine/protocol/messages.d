@@ -175,6 +175,7 @@ struct Self
     float[3] position, velocity;
     float forwardSpeed, backwardSpeed;
     Flags!MoverFlag flags;
+    ushort facing;
 }
 
 struct Mover

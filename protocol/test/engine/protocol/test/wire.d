@@ -101,12 +101,13 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
 @safe pure unittest // IEEE floats, two-byte flags and a nested mover.
 {
     golden(Snapshot(2, 1, Self([1.0f, -2.0f, 0.0f], [0.0f, 0.0f, 0.0f], 1.0f, 0.5f,
-        Flags!MoverFlag(MoverFlag.alive, MoverFlag.mayTurn)),
+        Flags!MoverFlag(MoverFlag.alive, MoverFlag.mayTurn), 0x4321),
         [Mover(0x1234, [0x0102, 0x0304, 0x0506], 0x0708, Flags!MoverFlag(MoverFlag.inAir))]), [
         2, 0, 0, 0, 1, 0, 0, 0,
         0, 0, 0x80, 0x3F, 0, 0, 0, 0xC0, 0, 0, 0, 0,  // position
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,             // velocity
         0, 0, 0x80, 0x3F, 0, 0, 0, 0x3F, 0x0C, 0,      // speeds and flags
+        0x21, 0x43,                                   // accepted facing
         1, 0x34, 0x12, 2, 1, 4, 3, 6, 5, 8, 7, 1, 0     // count and mover
     ]);
 }
@@ -116,7 +117,7 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
     static assert(messageInfoFor!Hello.maxBodyBytes == 270);
     static assert(messageInfoFor!MoveInput.maxBodyBytes == 57);
     static assert(messageInfoFor!SpawnUnit.maxBodyBytes == 1_092);
-    static assert(messageInfoFor!Snapshot.maxBodyBytes == 1_123);
+    static assert(messageInfoFor!Snapshot.maxBodyBytes == 1_125);   // 8 + 32 + 2 + 2 + 1 + 90 * 12
     static assert(messageInfoFor!MatchState.maxBodyBytes == 29);
 
     verify(Hello(protocolHash, 1, new ubyte[256]));
@@ -155,10 +156,11 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
     spawn[39] = 1;     // PowerKind.mana after a one-byte name
     assert(decode!SpawnUnit(spawn).name == "a");
 
-    auto snapshot = new ubyte[43];
+    auto snapshot = new ubyte[45];
     snapshot[41] = 1;  // High byte of self.flags
     assertThrown!WireException(decode!Snapshot(snapshot));
-    snapshot[41 .. 43] = [0, 91];
+    snapshot[41] = 0;
+    snapshot[44] = 91; // mover count
     assertThrown!WireException(decode!Snapshot(snapshot));
 
     auto match = new ubyte[9];

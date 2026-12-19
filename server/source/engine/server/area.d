@@ -143,23 +143,11 @@ final class Area
             return;
         }
 
-        // Rejoining a running match. An aura's caster may spawn after its bearer.
-        foreach (i, ref unit; world.units)
-            player.told[i].known = sees(who, unit, def.sight);
-        foreach (i, ref unit; world.units)
-            if (player.told[i].known)
-                show(who, unit.id);
+        const appeared = showNew(who);
         const own = player.told[who.value - 1];
         if (own.comboPoints)
             send(who, Vitals(now, idOf(who), own.health, own.power, own.comboPoints));
-        foreach (i, ref unit; world.units)
-            if (player.told[i].known && unit.isCasting)
-            {
-                const running = unit.cast_;
-                const elapsed = world.now - (running.ends - running.length);
-                send(who, CastStarted(now, idOf(unit.id), running.spell.value, known(who, running.target),
-                    fitting!ushort(toMs(running.length)), fitting!ushort(toMs(elapsed))));
-            }
+        refresh(who, appeared, null, null);
     }
 
     /// The unit stays, and stands.
@@ -278,23 +266,19 @@ final class Area
     private void tell(UnitId who, const GameEvent[] events, const AuraChanged[][] changes, bool matchChanged)
     {
         auto player = &players[who.value - 1];
-        auto knewBefore = new bool[seats.length];
-        foreach (i, ref told; player.told)
-            knewBefore[i] = told.known;
-        foreach (ref unit; world.units)
-            if (!player.told[unit.id.value - 1].known && sees(who, unit, def.sight))
-                show(who, unit.id);
-
+        const appeared = showNew(who);
         foreach (ref event; events)
             tell(who, events, event);
         answerTheRest(who);
         tellCooldowns(who);
 
         foreach (i, list; changes)
-            if (knewBefore[i])
+            if (player.told[i].known && !appeared[i])
                 foreach (ref change; list)
                     send(who, AuraChanged(now, cast(ushort)(i + 1), change.slot, change.change, change.spell, known(who, UnitId(change.caster)),
                         change.stacks, change.remainingMs, change.durationMs));
+        if (appeared.canFind(true))
+            refresh(who, appeared, events, changes);
         foreach (ref unit; world.units)
             if (player.told[unit.id.value - 1].known)
                 tellVitals(who, unit);
@@ -332,6 +316,8 @@ final class Area
                     send(who, CastEnded(now, idOf(cast_.caster), cast_.spell.value, known(who, cast_.target), CastEnd.launched, 0));
             },
             (const CastStopped cast_) {
+                if (cast_.caster == who)
+                    players[who.value - 1].globalEnds = world.now;  // the stop clears even a timer reported earlier this tick
                 if (knows(who, cast_.caster))
                     send(who, CastEnded(now, idOf(cast_.caster), cast_.spell.value, 0,
                         cast_.by == cast_.caster ? CastEnd.stopped : CastEnd.interrupted, known(who, cast_.by)));
@@ -455,6 +441,47 @@ final class Area
         return knows(who, unit) ? idOf(unit) : 0;
     }
 
+    /// Mark everyone first. An aura's caster can appear in the same step as its bearer.
+    private bool[] showNew(UnitId who)
+    {
+        auto appeared = new bool[seats.length];
+        auto told = players[who.value - 1].told;
+        foreach (i, ref unit; world.units)
+            if (!told[i].known && sees(who, unit, def.sight))
+                appeared[i] = told[i].known = true;
+        foreach (i, ref unit; world.units)
+            if (appeared[i])
+                show(who, unit.id);
+        return appeared;
+    }
+
+    /// A spawn carries auras but no cast. Other units can still refer to the newcomer by zero.
+    private void refresh(UnitId who, const bool[] appeared, const GameEvent[] events, const AuraChanged[][] changes)
+    {
+        foreach (i, ref unit; world.units)
+        {
+            if (!knows(who, unit.id))
+                continue;
+            if (!appeared[i])
+                foreach (aura; auras[i].all(world.now))
+                    if (aura.caster && appeared[aura.caster - 1] && !changes[i].canFind!(change => change.slot == aura.slot))
+                        send(who, AuraChanged(now, idOf(unit.id), aura.slot, AuraChange.applied, aura.spell, aura.caster,
+                            aura.stacks, aura.remainingMs, aura.durationMs));
+
+            if (!unit.isCasting)
+                continue;
+            const running = unit.cast_;
+            if (!appeared[i] && !(running.target && appeared[running.target.value - 1]))
+                continue;
+            if (events.canFind!(event => event.match!(
+                (const Event.CastStarted start) => start.caster == unit.id, (const _) => false)))
+                continue;                       // already told this step
+            const elapsed = world.now - (running.ends - running.length);
+            send(who, CastStarted(now, idOf(unit.id), running.spell.value, known(who, running.target),
+                fitting!ushort(toMs(running.length)), fitting!ushort(toMs(elapsed))));
+        }
+    }
+
     private void show(UnitId who, UnitId id)
     {
         const unit = &world.unit(id);
@@ -462,7 +489,7 @@ final class Area
         const power = world.rules.class_(unit.class_).power;
         const told = vitalsOf(who, *unit);
         auto states = auras[id.value - 1].all(world.now);
-        players[who.value - 1].told[id.value - 1] = told;       // first, so that the unit itself is known as a caster
+        players[who.value - 1].told[id.value - 1] = told;
         foreach (ref state; states)
             state.caster = known(who, UnitId(state.caster));
         const at = unit.body_.position;
@@ -500,7 +527,7 @@ final class Area
         const limits = limitsOf(world, *own);
         const at = own.body_.position, speed = own.body_.velocity;
         Self self = {position: [at.x, at.y, at.z], velocity: [speed.x, speed.y, speed.z], forwardSpeed: limits.forward, backwardSpeed: limits.backward,
-            flags: flagsOf(own.body_, own.alive, mayTurn(world, *own), limits.held)};
+            flags: flagsOf(own.body_, own.alive, mayTurn(world, *own), limits.held), facing: encodeFacing(own.body_.facing)};
         Wire.Mover[] movers;
         foreach (ref unit; world.units)
             if (unit.id != who && knows(who, unit.id))

@@ -212,8 +212,7 @@ struct ClientState
         if (world.own && m.tick > world.lastSnapshot)
         {
             const flags = m.self.flags;
-            // Self has no facing. Keep the local direction when applying a correction.
-            Body body_ = {position: vector(m.self.position), facing: world.own.state.body_.facing,
+            Body body_ = {position: vector(m.self.position), facing: cast(float) decodeFacing(m.self.facing),
                 velocity: vector(m.self.velocity), medium: medium(flags)};
             const limits = MoveLimits(flags.has(MoverFlag.held), m.self.forwardSpeed, m.self.backwardSpeed);
             world.reported = OwnState(at, m.lastInput, body_, limits, flags.has(MoverFlag.mayTurn), flags.has(MoverFlag.alive));
@@ -266,8 +265,11 @@ struct ClientState
         if (m.elapsedMs > m.castMs)
             throw new WireException("cast duration exceeded");
         const start = at - fromMs(m.elapsedMs);
-        known(m.caster).casting = SeenCast(m.spell, m.target, start, start + fromMs(m.castMs));
-        if (m.caster == world.area.you)
+        auto running = &known(m.caster).casting;
+        const next = SeenCast(m.spell, m.target, start, start + fromMs(m.castMs));
+        const same = running.spell == next.spell && running.start == next.start && running.end == next.end;
+        *running = next;
+        if (m.caster == world.area.you && !same)
             world.casts.started(SpellId(m.spell), m.castMs, nowMs - m.elapsedMs);
     }
 

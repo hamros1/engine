@@ -121,6 +121,7 @@ private struct Sample
                 if (own)
                 {
                     assert(view.reported.body_.position == body_.position && view.reported.body_.velocity == body_.velocity);
+                    assert(view.reported.body_.facing == cast(float) decodeFacing(encodeFacing(body_.facing)));
                     assert(view.reported.limits == self.limits && view.reported.mayTurn == self.mayTurn && view.reported.alive == self.alive);
                 }
                 else
@@ -230,7 +231,7 @@ private final class Fight
     bool delayed;
     bool compare;
 
-    this(bool delayed = false)
+    this(bool delayed = false, ulong seed = 1, bool third = false)
     {
         this.delayed = delayed;
         const places = smallArena(root);
@@ -238,9 +239,18 @@ private final class Fight
         right.position = left.position + Vec3(3, 0, 0);         // within melee reach on the west floor
         auto rules = new Rules(baseline(root));
         plan = MatchPlan(areas(root)[0], rules, buildCollision(places), rules.tables.matchModes[0].id, 1, [left, right]);
+        if (third)
+        {
+            // The real sight distance exceeds the arena. Put an observer just outside it.
+            auto observer = left;
+            observer.position.x -= plan.area.sight + 0.3f;
+            plan.starts = [left, right, observer];
+        }
         gate = new Gate(GateRules.init, ticket => Admission(true, ticket[0]));
-        matches = new Matches(plan, account => Character(account == 1 ? "Erna" : "Bo", account == 1 ? mage : rogue, 80), 1);
+        matches = new Matches(plan, account => Character(account == 1 ? "Erna" : "Bo", account == 1 ? mage : rogue, 80), seed);
         players = [login(1), login(2)];
+        if (third)
+            players ~= login(3);
     }
 
     Player login(ubyte account)
@@ -686,4 +696,127 @@ unittest // An old refusal arrives after the global cooldown ended on the client
     // Four steps remained at tick 73. The delayed answer cannot add those 66 ms a second time.
     p.client.deliver(CastAnswer(73, press.request, counter.id.value, CastResult.cannotSee, 0, 66));
     assert(view.globalEnds == Tick(77) && view.casts.shown.globalLeft(p.client.nowMs) == 0);
+}
+
+unittest // The first turn after the stun is predicted before the client learns it must face east.
+{
+    auto fight = new Fight;
+    auto one = fight.players[0], two = fight.players[1];
+    fight.run();
+    two.castSpell(stealth, 0);
+    fight.run(2);
+    two.castSpell(SpellId(20), 1);              // Cheap Shot
+    fight.run();
+    auto view = &one.client.world;
+    foreach (tick; 5 .. 35)
+    {
+        one.send(one.client.move(Flags!Button.init, PI));
+        if (tick == 5)
+            assert(abs(view.own.state.body_.facing - PI) < 0.00001);
+        fight.run();
+        assert(fight.matches.stateOf(one.session).units[0].body_.facing == 0);
+        if (tick >= 6)                          // first snapshot after the stun
+            assert(!view.reported.mayTurn && view.reported.body_.facing == 0 && view.own.state.body_.facing == 0);
+    }
+}
+
+unittest // One refusal, a stop and the old queue starting, all in one step after a reconnect.
+{
+    auto fight = new Fight;
+    fight.run();
+    auto old = fight.players[0];
+    old.castSpell(bolt, 2);
+    fight.run(100);
+    old.castSpell(fireball, 2);
+    fight.run();
+    assert(!old.client.world.answers.length);
+    auto back = fight.login(1);
+    fight.players[0] = back;
+    fight.players[1].castSpell(strike, 1);
+    fight.run();
+    back.castSpell(SpellId(6), 2);              // Counterspell
+    back.send(StopCasting(0));
+    fight.run();
+    const view = &back.client.world;
+    assert(view.answers.length == 1 && view.answers[0].result == CastResult.casting);
+    assert(view.ended[0].how == CastEnd.stopped && view.units[1].casting.spell == fireball.value);
+    // 73 steps from tick 104 are 1216 whole ms, until tick 177.
+    assert(fight.matches.stateOf(back.session).units[0].globalCooldownEnds == Tick(177));
+    assert(view.globalEnds == Tick(177) && abs(view.casts.shown.globalLeft(back.client.nowMs) - 1216) < 1e-9);
+}
+
+unittest // A hidden unit becomes identifiable again after a reconnect, without a new cast or aura.
+{
+    foreach (casting; [false, true])
+    {
+        auto fight = new Fight(false, casting ? 1 : 0);
+        auto one = fight.players[0], two = fight.players[1];
+        fight.run();
+        if (casting)
+            one.castSpell(bolt, 2);
+        else
+        {
+            one.send(one.client.move(Flags!Button.init, PI));
+            two.castSpell(strike, 1);
+        }
+        fight.run();
+        if (casting)
+            one.send(one.client.move(Flags!Button.init, PI));
+        else
+            two.send(SetAttack(0));
+        const hide = casting ? stealth : SpellId(23);     // Vanish
+        two.castSpell(hide, 0);
+        fight.run();
+        assert(2 !in one.client.world.units);
+        auto back = fight.login(1);
+        fight.players[0] = back;
+        fight.run();
+        auto view = &back.client.world;
+        assert(2 !in view.units);
+        const running = view.units[1].casting;
+        if (casting)
+            assert(running.spell == bolt.value && !running.target);
+        else
+            assert(view.units[1].auras[0].data.spell == 48 && !view.units[1].auras[0].data.caster);  // Savage Combat
+        const bar = view.casts.shown;
+        two.send(CancelAura(hide.value));
+        fight.run();
+        assert(2 in view.units);
+        if (casting)
+        {
+            const restored = view.units[1].casting;
+            assert(restored.target == 2 && restored.start == Tick(2) && restored.end == Tick(114));
+            assert(view.casts.shown.filled(back.client.nowMs) == bar.filled(back.client.nowMs));
+        }
+        else
+            assert(view.units[1].auras[0].data.caster == 2);
+    }
+}
+
+unittest // A third player moves into sight after the cast started.
+{
+    auto fight = new Fight(false, 1, true);
+    auto observer = fight.players[2];
+    fight.run();
+    fight.players[0].castSpell(bolt, 2);
+    fight.run();
+    assert(observer.client.world.units.length == 1);
+    // Three steps forward at 7 yards per second cover 0.35 yards, crossing the 0.3 yard gap.
+    foreach (_; 0 .. 3)
+    {
+        observer.send(observer.client.move(Flags!Button(Button.forward), 0));
+        fight.run();
+    }
+    const seen = observer.client.world.units[1].casting;
+    assert(seen.spell == bolt.value && seen.start == Tick(2) && seen.end == Tick(114));
+    assert(!seen.target && 2 !in observer.client.world.units);
+    // 30 steps in all cover 3.5 yards. The target was 3 yards beyond the caster.
+    foreach (_; 3 .. 30)
+    {
+        observer.send(observer.client.move(Flags!Button(Button.forward), 0));
+        fight.run();
+    }
+    const updated = observer.client.world.units[1].casting;
+    assert(2 in observer.client.world.units && updated.target == 2);
+    assert(updated.start == seen.start && updated.end == seen.end);
 }

@@ -22,7 +22,7 @@ Last updated 19 December 2026. Change this file in the same commit as the work i
 | `ui`, `uimodel` | Widgets from rows, WoW's anchors, strata and layers, text with outline and shadow, bars, sweeps. Missing: mouse, focus, text input, templates, Lua. **The rows are for now:** with `uiscript` the layout becomes Lua tables (ARCHITECTURE 3.3) |
 | `protocol` | The 26 messages of the slice (audit 8 §4.5): serializer, hash and dispatch are generated from the structs. The client handles all messages sent to it. The gate enforces the rates |
 | `audio` | Mixes 32 sounds by WoW's curve of distance, with limits for groups and copies; the player's own come first. The fight has clicks, casts, launches, impacts, swings, hits, parries, cries, steps and fizzles, as rows in `data/look` (audit 11 §10). Missing: missiles in flight, music, places, voices for errors, volume settings. **Nobody has judged it by ear yet** |
-| `net` | In-memory and TLS 1.3 connections, stream framing and acceptance limits, batched writes, a last write at close, packet statistics and seeded line simulation. Linux loopback tested with OpenSSL 3.0.13. Development builds support certificate creation and pins. The gate uses it. The client has been exercised through the in-memory pair and simulated line |
+| `net` | In-memory and TLS 1.3 connections, stream framing and acceptance limits, batched writes, a last write at close, packet statistics and seeded line simulation. Linux loopback tested with OpenSSL 3.0.13. Development builds support certificate creation and pins. The gate uses it. The client has been exercised through the in-memory pair, simulated line and Linux TLS loopback |
 
 **To look:** put the folder of a 3.3.5a client in `local/wow.txt`, run `dub --skip-registry=all build --build=release` in `apps/studio`, then from the repository
 `apps/studio/studio fight pvpzone05 4055 2921 14 rogue mage` (yours, then the other's). W, A, S, D, Q, E and space move; the right mouse button turns the body, the left one only the camera; the wheel zooms;
@@ -47,7 +47,15 @@ queue starts a cast or launches an instant. Neither gets a reply with the old re
 has changed. The server determines who is visible before sending aura caster ids. A delayed refusal reporting the same global deadline cannot restart
 an expired timer. Both views are checked for power type and maximum as well as current power.
 
-**Limits.** The client takes predicted cast times from the caller. Nobody has tried this client through TLS or drawn its picture yet. A separate server
+**Corrections after review.** Each snapshot gives the owner the facing accepted by the server, including turns refused during a stun. This changes
+the protocol hash. A stop followed by a queued cast in the same step preserves the new global cooldown. When a unit enters sight, the server supplies
+casts already in progress and identifies previously hidden aura sources and cast targets. A third player crossing the sight distance tests both stages.
+
+**TLS check.** A separate local probe ran two instances of `ClientState` against `House` on Linux loopback with a temporary development certificate.
+It measured 7.00001 yards in 60 running inputs, saw an aura on both clients, replaced a connection with the aura and cooldown active, and checked
+that closing the server cleared both views. This was a manual check outside the repository.
+
+**Limits.** The client takes predicted cast times from the caller. Nobody has drawn its picture yet. A separate server
 issue found during review predates the client work. A unit disconnected while running can keep moving at its previous speed.
 
 ## Next
