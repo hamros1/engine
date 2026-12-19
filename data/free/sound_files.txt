@@ -1,0 +1,25 @@
+# Instead of the shared table (see whole in data/content_sets.txt). The choices are ours.
+
+[spell]
+sound = spell
+file = spell.wav
+
+[magic1]
+sound = magic1
+file = magic1.wav
+
+[swing]
+sound = swing
+file = swing.wav
+
+[footstep00]
+sound = footstep00
+file = footstep00.wav
+
+[interface1]
+sound = interface1
+file = interface1.wav
+
+[interface2]
+sound = interface2
+file = interface2.wav

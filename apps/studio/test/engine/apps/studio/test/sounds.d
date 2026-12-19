@@ -2,10 +2,10 @@
 module engine.apps.studio.test.sounds;
 
 import engine.apps.studio.sound : soundsOf;
-import engine.apps.studio.tables : looksIn, rulesIn, spellNamesIn;
+import engine.apps.studio.tables : LookTables, spellNamesIn;
+import engine.assets.content : Content;
 import engine.client.sounds : Cue, SoundGroup, SoundingBody, Sounds;
-import engine.core.tabletext : rowNames;
-import engine.game.defs : Hand, SpellId;
+import engine.game.defs : Hand, SpellId, Tables;
 import engine.game.events;
 import engine.game.rules : Rules;
 import engine.game.unit : UnitId;
@@ -32,14 +32,14 @@ private struct Hearing
 /// A mage in cloth with a sword, and a rogue in leather with a sword and a dagger. The player is the mage.
 private Hearing hearing()
 {
-    import engine.platform.files : readTextFile;
-
+    const content = Content.named("../..");
+    const looks = content.load!LookTables;
     Hearing one;
-    foreach (id, name; spellNamesIn("../.."))
+    foreach (id, name; spellNamesIn(content, looks))
         one.spells[name] = id;
-    one.names = rowNames("sounds", readTextFile("../../data/look/sounds.txt"));
+    one.names = content.namesIn("sounds");
     const SoundingBody[2] bodies = [SoundingBody([7, 255], 7), SoundingBody([7, 15], 8)];
-    one.sounds = new Sounds(new Rules(rulesIn("../..")), soundsOf(looksIn("../..")), bodies.dup, mage);
+    one.sounds = new Sounds(new Rules(content.load!Tables), soundsOf(looks), bodies.dup, mage);
     return one;
 }
 
@@ -97,7 +97,7 @@ unittest // every ability on a bar can be heard
 {
     import std.algorithm : canFind;
 
-    const looks = looksIn("../..");
+    const looks = Content.named("../..").load!LookTables;
     foreach (ref bar; looks.bars)
         assert(looks.spellSounds.canFind!(row => row.spell == bar.spell));
     foreach (i, ref sound; looks.sounds)

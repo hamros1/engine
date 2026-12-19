@@ -5,8 +5,9 @@ import engine.apps.studio.fight : Fight, Side;
 import engine.apps.studio.online : Online;
 import engine.apps.studio.screen : hudOf, looksOf;
 import engine.apps.studio.sound : soundsOf;
-import engine.apps.studio.tables : arenaIn, barOf, load, looksIn, rulesIn, spellNamesIn;
+import engine.apps.studio.tables : barOf, LookTables, spellNamesIn;
 import engine.apps.studio.world : Fighter, Place;
+import engine.assets.content : Content;
 import engine.assets.animation : Bone, BoneMotion, BoneRole, Clip, Marker;
 import engine.assets.sound : SoundData;
 import engine.audio.mixer : Mixer;
@@ -16,9 +17,9 @@ import engine.client.view.motions : MotionSet;
 import engine.client.view.stage : Stage;
 import engine.core.input : InputEvent, Key;
 import engine.core.math : length, Vec3;
-import engine.game.defs : ClassId, SpellId;
+import engine.game.defs : ClassId, SpellId, Tables;
 import engine.game.events : AuraApplied;
-import engine.game.mapdata : buildCollision, standingAt;
+import engine.game.mapdata : buildCollision, MapTables, standingAt;
 import engine.game.rules : Rules;
 import engine.net : LinkSimulation, memoryPair, simulate;
 import engine.protocol.messages : CastEnd, CastResult;
@@ -43,21 +44,22 @@ private final class Pair
 
     this(bool delayed)
     {
-        const looks = looksIn(root);
-        const rules = new Rules(rulesIn(root));
-        const places = arenaIn(root);
+        const content = Content.named(root);
+        const looks = content.load!LookTables;
+        const rules = new Rules(content.load!Tables);
+        const places = content.load!MapTables;
         auto place = new Place;
         place.collision = buildCollision(places);
         auto left = standingAt(places, "blue"), right = standingAt(places, "red");
         left.position.y = -3;                                // clear of the pillar
         right.position = left.position + Vec3(32, 0, 0);    // one yard inside Frostbolt's reach
-        const areas = load!Areas(root, ["data/server"]);
+        const areas = content.load!Areas;
         auto plan = MatchPlan(areas.areas[0], rules, place.collision, rules.tables.matchModes[0].id, 1, [left, right]);
         gate = new Gate(GateRules.init, ticket => Admission(true, ticket[0]));
         matches = new Matches(plan, account => account == 'A' ? Character("First", rogue, 80) : Character("Second", mage, 80), 1);
 
         // 498 units on the real actionBar row, even in a tall half-window.
-        assert(abs(hudOf(looks, root).fitBar(684) - 684.0 / 498) < 0.00001);
+        assert(abs(hudOf(looks, content).fitBar(684) - 684.0 / 498) < 0.00001);
         Clip[] clips;
         foreach (ref def; looks.motions)
         {
@@ -76,8 +78,8 @@ private final class Pair
             auto link = delayed ? simulate(pair.client, LinkSimulation(100, 0, 2, 100), 31 + i, () => seconds) : pair.client;
             connections[i] = new Online(link, i ? "B" : "A", rules, place.collision);
             auto speaker = new Speaker(new Mixer, looks.sounds, looks.soundGroups, new SoundData[][](looks.sounds.length));
-            fight = new Fight(place, rules, sides, spellNamesIn(root), Vec3.init,
-                () => new Stage(looks.weaponMotions, looks.spellMotions), looksOf(looks), hudOf(looks, root),
+            fight = new Fight(place, rules, sides, spellNamesIn(content, looks), Vec3.init,
+                () => new Stage(looks.weaponMotions, looks.spellMotions), looksOf(looks), hudOf(looks, content),
                 looks.marks[0].picture, soundsOf(looks), speaker, connections[i]);
         }
         run(40);
@@ -375,7 +377,7 @@ unittest // An instant shows at the press and not again with the answer, and its
     {
         auto pair = new Pair(delayed);
         auto fight = pair.windows[1];
-        const looks = looksIn(root);
+        const looks = Content.named(root).load!LookTables;
         SoundId pressed;
         foreach (ref row; looks.eventSounds)
             if (row.event == SoundEvent.pressSpell)

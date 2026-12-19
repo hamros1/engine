@@ -1,6 +1,6 @@
-# Trial assets
+# Free assets
 
-These are the files under `data/trial/files`, checked on 19 December 2026. Keep these credits and the
+These are the files under `data/free/files`, checked on 19 December 2026. Keep these credits and the
 included licence texts with distributions. [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
 means CC0 1.0 Universal. [BY](https://creativecommons.org/licenses/by/3.0/) means CC BY 3.0.
 The tables, court layout and gameplay are our own. No client archive is needed.
@@ -46,13 +46,13 @@ Place the four GLBs above by their base names in `local/import`. From the reposi
 
 ```sh
 blender -b --factory-startup --disable-autoexec --python-exit-code 1 \
-    -P apps/cook/import_scene.py -- local/import data/trial/import.json data/trial/files
+    -P apps/cook/import_scene.py -- local/import data/free/import.json data/free/files
 ```
 
 For each icon use the white-on-black PNG from its page, the Kenney PNG or the white Tabler SVG linked above.
 Use FFmpeg with librsvg for the SVG. The conversion commands for a picture and a sound are
 
 ```sh
-ffmpeg -i "$picture" -s 128x128 -pix_fmt rgba -f rawvideo "data/trial/files/$name.rgba"
-ffmpeg -i "$recording" -ac 1 -ar 48000 -c:a pcm_s16le "data/trial/files/$name.wav"
+ffmpeg -i "$picture" -s 128x128 -pix_fmt rgba -f rawvideo "data/free/files/$name.rgba"
+ffmpeg -i "$recording" -ac 1 -ar 48000 -c:a pcm_s16le "data/free/files/$name.wav"
 ```

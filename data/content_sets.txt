@@ -1,0 +1,11 @@
+# What the programs load together. The line in local/content.txt names one; without that file it is the first.
+# A table is looked for in every folder, in this order. A later file changes fields of the rows before it, or replaces the table if "whole" names it.
+# Files is the folder with pictures, sounds and meshes. Without it they come from the developer's own WoW client.
+
+[wow]
+folders = baseline, tuning, server, maps/small_arena, look, ui
+
+[free]
+folders = baseline, tuning, server, maps/court, look, ui, free
+whole = outfits, sounds, sound_files, sound_groups, spell_sounds, weapon_sounds, armour_sounds, fizzle_sounds, event_sounds
+files = free/files

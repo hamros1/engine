@@ -1,5 +1,0 @@
-# Trial. All choices and numbers here are ours.
-
-[target]
-use = target
-picture = circle.rgba

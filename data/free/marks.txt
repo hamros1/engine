@@ -1,0 +1,5 @@
+# The ring under the target.
+# Only what differs from the shared table. The rest comes from there.
+
+[target]
+picture = circle.rgba

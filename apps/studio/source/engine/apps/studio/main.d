@@ -5,12 +5,13 @@ import engine.apps.studio.fight : Fight, Side;
 import engine.apps.studio.online : localServer, Online;
 import engine.apps.studio.png : toPng;
 import engine.apps.studio.screen : FontMaker, hudOf, loadPictures, looksOf;
+import engine.apps.studio.scenery : loadBody, placeOf, SceneryTables;
 import engine.apps.studio.sound : soundsOf, speakerOf, toWav;
-import engine.apps.studio.tables : arenaIn, barOf, knownClass, LookTables, looksIn, rulesIn, spellNamesIn;
-import engine.apps.studio.trial : court, loadBody, Trial, trialFiles, trialIn;
+import engine.apps.studio.tables : barOf, knownClass, LookTables, spellNamesIn;
 import engine.apps.studio.walk : Walk;
 import engine.apps.studio.world : Fighter, loadFighter, loadPlace, Place, showCollision, skyOf;
 import engine.audio.mixer : Mixer;
+import engine.assets.content : Content;
 import engine.client.view.animator : closedFingers;
 import engine.client.view.bodypose : BodyPose, sample, take, toMatrices;
 import engine.client.view.motions : Motion;
@@ -19,8 +20,8 @@ import engine.core.input : InputEvent, Key, MouseButton;
 import engine.core.math : Mat4, normalized, Vec3;
 import engine.formats.armour : Point;
 import engine.formats.client : clientFiles;
-import engine.game.defs : ClassId, SpellId;
-import engine.game.mapdata : buildCollision;
+import engine.game.defs : ClassId, SpellId, Tables;
+import engine.game.mapdata : buildCollision, MapTables;
 import engine.game.rules : Rules;
 import engine.gpu.gpu : Gpu;
 import engine.platform.audio : AudioDevice, audioRate;
@@ -35,9 +36,7 @@ import std.conv : to;
 import std.stdio : stderr, writefln, writeln;
 
 private immutable usage = "From the repository:
-studio online [--trial] NAME/CLASS [PORT] [--loss]
-                                             join the local server (default port 7400)
-                                             use --trial on both ends for the independent match
+studio online NAME/CLASS [PORT] [--loss]     join the local server (default port 7400)
                                              --loss adds 100 ms each way and 2% simulated loss
 studio fight MAP X Y Z OUTFIT OTHER          fight against another human
 studio script MAP X Y Z OUTFIT OTHER FILE.png WHAT...
@@ -56,9 +55,6 @@ int main(string[] arguments)
     const command = arguments.length > 1 ? arguments[1] : "";
     const counts = ["fight": 8, "walk": 7, "fly": 6, "picture": 9, "motions": 8, "motion": 9];
     const connected = command == "online";
-    const trial = connected && arguments.length > 2 && arguments[2] == "--trial";
-    if (trial)
-        arguments = arguments[0 .. 2] ~ arguments[3 .. $];
     const loss = connected && arguments[$ - 1] == "--loss";
     const count = arguments.length - loss;
     if (connected ? count < 3 || count > 4 : command == "script" ? arguments.length < 10 : counts.get(command, 0) != arguments.length)
@@ -66,13 +62,15 @@ int main(string[] arguments)
         stderr.writeln(usage);
         return 2;
     }
-    if (connected && !knownClass(".", trial, arguments[2]))
+    // the other commands look at WoW's own maps, with the first set
+    const content = connected ? Content.chosen(".") : Content.named(".");
+    if (connected && !knownClass(content, arguments[2]))
     {
-        stderr.writeln("unknown class for this mode, check the ticket and use --trial on both ends for the independent match");
+        stderr.writeln("there is no such class: write NAME/CLASS");
         return 2;
     }
-    const folder = trial ? "" : localSetting(".", "wow");
-    if (!trial && folder == "")
+    const folder = content.hasFiles ? "" : localSetting(".", "wow");
+    if (!content.hasFiles && folder == "")
     {
         stderr.writeln("write the folder of your 3.3.5a client into local/wow.txt");
         return 1;
@@ -81,24 +79,24 @@ int main(string[] arguments)
     const live = connected || command == "fight" || command == "walk" || command == "fly";
 
     const clock = Clock.started;
-    auto files = trial ? trialFiles(".") : clientFiles(name => &new OpenFile(folder ~ "/" ~ name).readAt);
+    auto files = content.hasFiles ? content.files : clientFiles(name => &new OpenFile(folder ~ "/" ~ name).readAt);
     auto window = new Window("studio: " ~ arguments[2], 1600, 900, live ? Window.Shown.yes : Window.Shown.no);
     scope (exit)
         window.close();
     auto gpu = new Gpu(&window.findFunction);
     auto renderer = new Renderer(gpu, 4);
-    const looks = looksIn(".", trial);
-    const scene = trial ? trialIn(".") : Trial.init;
-    auto collision = connected ? buildCollision(arenaIn(".", trial)) : null;
-    const place = trial ? court(renderer, files, collision, scene.scenery) :
+    const looks = content.load!LookTables;
+    const scene = content.load!SceneryTables;
+    auto collision = connected ? buildCollision(content.load!MapTables) : null;
+    const place = scene.scenery.length ? placeOf(renderer, files, collision, scene.scenery) :
         connected ? showCollision(renderer, collision) : loadPlace(renderer, files, arguments[2]);
     const fighter = connected ? Fighter.init :
         loadFighter(renderer, files, looks.motions, looks.outfits, command == "fly" || command == "picture" ? "" : arguments[6]);
-    Frame frame = {camera: Camera(start), sky: trial ? scene.daylight[0].sky : skyOf(files), instances: place.instances};
+    Frame frame = {camera: Camera(start), sky: scene.daylight.length ? scene.daylight[0].sky : skyOf(files), instances: place.instances};
 
     if (connected || command == "fight" || command == "script")
     {
-        const rules = new Rules(rulesIn(".", trial));
+        const rules = new Rules(content.load!Tables);
         Side[] sides;
         if (connected)
         {
@@ -124,7 +122,7 @@ int main(string[] arguments)
             sides = [Side(&fighter, class_, barOf(looks, class_)), Side(opponent, classOf(looks, arguments[7]))];
         }
         loadPictures(renderer, files, looks);
-        auto hud = hudOf(looks, ".", trial);
+        auto hud = hudOf(looks, content);
         auto fonts = FontMaker(renderer, files, looks.textStyles);
         fonts.fit(hud, window.width, window.height, connected);
         auto mixer = new Mixer;
@@ -145,7 +143,7 @@ int main(string[] arguments)
         scope (exit)
             if (online)
                 online.close();
-        auto fight = new Fight(&place, rules, sides, spellNamesIn(".", trial), start,
+        auto fight = new Fight(&place, rules, sides, spellNamesIn(content, looks), start,
             () => new Stage(looks.weaponMotions, looks.spellMotions), looksOf(looks), hud, looks.marks[0].picture,
             soundsOf(looks), speaker, online);
         fight.tell = (line) => writeln(line);
@@ -173,7 +171,7 @@ int main(string[] arguments)
     }
     else if (command == "walk")
     {
-        auto walk = Walk(&place, &fighter, rulesIn(".").movement[0], start);
+        auto walk = Walk(&place, &fighter, content.load!Tables.movement[0], start);
         run(window, gpu, renderer, frame, (event) { walk.handle(event); return event.key != Key.escape; }, (seconds) {
             window.captureMouse(walk.controls.wantsMouse);
             walk.advance(cast(float) seconds);

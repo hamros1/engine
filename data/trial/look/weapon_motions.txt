@@ -1,9 +1,0 @@
-# Trial. All choices and numbers here are ours.
-
-[empty]
-id = 1
-kind = 255
-main = strikeEmpty
-off = strikeOffHand
-ready = readyEmpty
-parry = parryEmpty

@@ -125,9 +125,8 @@ unittest // feet stay where they are put: how fast the planted foot goes back mu
     import engine.client.view.bodypose : BodyPose, sample, toMatrices;
     import engine.client.view.motions : Motion, MotionSet, MotionTables;
     import engine.core.math : Mat4;
-    import engine.core.tabletext : loadTables;
+    import engine.assets.content : Content;
     import engine.formats.motion : clipPathOf, readBones, readClips;
-    import engine.platform.files : readTextFile;
     import std.algorithm : sort;
     import std.array : array;
     import std.math : abs;
@@ -138,7 +137,7 @@ unittest // feet stay where they are put: how fast the planted foot goes back mu
     enum path = "character/human/male/humanmale.m2";
     const file = files.read(path);
     const bones = readBones(file);
-    const defs = loadTables!MotionTables(["motions": readTextFile("../../data/look/motions.txt")]).motions;
+    const defs = Content.named("../..").load!MotionTables.motions;
     const set = MotionSet(defs, readClips(file, defs.map!(def => uint(def.clip)).array,
         (number, variation) => files.read(clipPathOf(path, number, variation))));
     assert(bones.length == 138);

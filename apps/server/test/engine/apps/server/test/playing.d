@@ -4,6 +4,7 @@ module engine.apps.server.test.playing;
 import core.thread : Thread;
 import core.time : msecs;
 import engine.apps.server.house : House;
+import engine.assets.content : Content;
 import engine.core.bytes : ByteWriter;
 import engine.net;
 import engine.platform.clock : Clock;
@@ -48,19 +49,19 @@ private struct Player
     }
 }
 
-unittest
+unittest // with every set of content
 {
-    play(false, "Erna/mage", "Bo/rogue", "Eve/queen");
-    play(true, "Erna/sable", "Bo/sable", "Eve/mage");
+    foreach (set; ["wow", "free"])
+        play(Content.named("../..", set));
 }
 
-private void play(bool trial, string first, string second, string wrong)
+private void play(const Content content)
 {
     auto folder = TemporaryDirectory.create;
     const identity = developmentIdentity(folder.path);
     const pin = certificateFingerprint(identity.certificatePem);
-    auto house = new House("../..", 0, identity, 1, trial);
-    auto one = Player(house.port, pin, first), other = Player(house.port, pin, second), stranger = Player(house.port, pin, wrong);
+    auto house = new House(0, identity, 1, content);
+    auto one = Player(house.port, pin, "Erna/mage"), other = Player(house.port, pin, "Bo/rogue"), stranger = Player(house.port, pin, "Eve/queen");
     const clock = Clock.started;
     bool asked;
     while (clock.seconds < 5 && !one.got(Opcode.castAnswer))

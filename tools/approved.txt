@@ -1,0 +1,83 @@
+# What the user has agreed to. tools/checkdeps fails on anything that is not here.
+#
+# AGENTS: never add a line, or raise a number, on your own. Ask the user first, and name their answer in the commit message.
+# Only lowering the number of a long file, or taking a line away with what it stands for, needs no question.
+
+[options]
+--all               # the server runs every role
+--loss              # Studio simulates a bad line
+
+[content_sets]
+wow
+free
+
+[maps]
+small_arena
+court               # a stand-in, until the user has looked at it
+
+[classes]
+mage
+rogue
+
+[spells]            # all of them from WoW 3.3.5a
+fireball
+frostbolt
+ice_lance
+fire_blast
+frost_nova
+counterspell
+ice_barrier
+arcane_power
+icy_veins
+ice_block
+improved_fireball
+improved_frostbolt
+critical_mass
+piercing_ice
+mage_precision
+sinister_strike
+eviscerate
+rupture
+kidney_shot
+cheap_shot
+kick
+stealth
+vanish
+sprint
+evasion
+slice_and_dice
+malice
+rogue_precision
+aggression
+relentless_strikes
+ruthlessness
+relentless_strikes_effect
+ruthlessness_effect
+ice_shards
+shatter
+fingers_of_frost
+fingers_of_frost_effect
+winters_chill
+winters_chill_effect
+empowered_frostbolt
+ice_lance_frozen
+dual_wield_specialization
+vitality
+combat_potency
+combat_potency_effect
+lightning_reflexes
+savage_combat
+savage_combat_effect
+wound_poison
+wound_poison_effect
+crippling_poison
+crippling_poison_effect
+
+[long files]        # longer than 500 lines. They may only shrink
+apps/rehearse/test/engine/apps/rehearse/test/world.d 1746
+apps/studio/source/engine/apps/studio/fight.d 799
+client/source/engine/client/hud.d 726
+client/source/engine/client/view/animator.d 709
+net/source/engine/net/tls.d 629
+render/source/engine/render/renderer.d 539
+server/source/engine/server/area.d 656

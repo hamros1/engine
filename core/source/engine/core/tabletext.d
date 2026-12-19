@@ -10,7 +10,7 @@ module engine.core.tabletext;
 import engine.core.flags : Flags;
 import engine.core.math : Vector;
 import engine.core.table : isTable, Key, MaxLength, Numbered, Optional, Ref, Table, tableError;
-import std.algorithm : canFind, startsWith;
+import std.algorithm : canFind, countUntil, startsWith;
 import std.array : split;
 import std.conv : ConvException, text, to;
 import std.string : indexOf, lineSplitter, strip, stripRight;
@@ -65,6 +65,42 @@ string[] rowNames(string table, string source) pure @safe
     foreach (row; readRows(table, source))
         names ~= row.name;
     return names;
+}
+
+/// The table with some fields changed: patch has rows of the same names, with only what differs. A name that the table lacks is an error.
+string patched(string table, string source, string patch) pure @safe
+{
+    auto rows = readRows(table, source);
+    foreach (change; readRows(table, patch))
+    {
+        const at = rows.countUntil!(row => row.name == change.name);
+        if (at < 0)
+            throw new TableTextException(table, change.line, "there is no " ~ change.name ~ " to change");
+        foreach (field; change.fields)
+        {
+            const known = rows[at].fields.countUntil!(one => one.name == field.name);
+            if (known < 0)
+                rows[at].fields ~= field;
+            else
+                rows[at].fields[known] = field;
+        }
+    }
+    string result;
+    foreach (row; rows)
+    {
+        result ~= "[" ~ row.name ~ "]\n";
+        foreach (field; row.fields)
+            result ~= field.name ~ " = " ~ field.value ~ "\n";
+    }
+    return result;
+}
+
+@safe unittest
+{
+    import std.exception : collectExceptionMsg;
+
+    assert(patched("t", "[a]\nx = 1\ny = 2\n[b]\nx = 3\n", "[b]   # why\nz = 5\nx = 4\n") == "[a]\nx = 1\ny = 2\n[b]\nx = 4\nz = 5\n");
+    assert(collectExceptionMsg(patched("t", "[a]\n", "\n[c]\nx = 1\n")) == "t:2: there is no c to change");
 }
 
 @safe unittest

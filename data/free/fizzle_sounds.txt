@@ -1,0 +1,25 @@
+# Instead of the shared table (see whole in data/content_sets.txt). The choices are ours.
+
+[holy]
+school = holy
+sound = interface2
+
+[fire]
+school = fire
+sound = interface2
+
+[nature]
+school = nature
+sound = interface2
+
+[frost]
+school = frost
+sound = interface2
+
+[shadow]
+school = shadow
+sound = interface2
+
+[arcane]
+school = arcane
+sound = interface2

@@ -1,0 +1,23 @@
+# Colours of our own.
+# Only what differs from the shared table. The rest comes from there.
+
+[title]
+value = 1, 0.91, 0.70, 1
+
+[grey]
+value = 0.76, 0.80, 0.86, 1
+
+[health]
+value = 0.10, 0.62, 0.44, 1
+
+[energy]
+value = 0.17, 0.44, 0.74, 1
+
+[hostile]
+value = 0.88, 0.22, 0.16, 1
+
+[casting]
+value = 0.89, 0.57, 0.17, 1
+
+[spellDamage]
+value = 1, 0.87, 0.5, 1

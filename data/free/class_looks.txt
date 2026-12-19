@@ -1,0 +1,8 @@
+# The whole of one picture, not a piece of WoW's.
+# Only what differs from the shared table. The rest comes from there.
+
+[mage]
+portrait = 0, 0, 1, 1
+
+[rogue]
+portrait = 0, 0, 1, 1

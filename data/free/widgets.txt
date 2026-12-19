@@ -1,0 +1,181 @@
+# The same screens with plain bars and free pictures. Ours.
+# Only what differs from the shared table. The rest comes from there.
+
+[player_root]
+offset = -38, -4
+
+[player_back]
+size = 119, 43
+
+[player_portrait]
+size = 44, 44
+offset = 58, -21
+picture = bolt-shield.rgba
+
+[player_health]
+picture =
+
+[player_power]
+picture =
+
+[player_border]
+kind = frame
+picture =
+
+[player_level]
+hidden = true
+
+[target_root]
+offset = 221, -4
+
+[target_back]
+size = 119, 43
+
+[target_nameBack]
+alpha = 0.65
+picture =
+
+[target_portrait]
+size = 44, 44
+offset = -58, -21
+picture = bolt-shield.rgba
+
+[target_health]
+picture =
+
+[target_power]
+picture =
+
+[target_border]
+kind = frame
+picture =
+
+[target_level]
+hidden = true
+
+[castBar_root]
+offset = 0, 69
+
+[castBar_bar]
+picture =
+
+[castBar_border]
+kind = frame
+picture =
+
+[castBar_spark]
+size = 2, 14
+picture =
+
+[castBar_flash]
+kind = frame
+picture =
+
+[targetCast_bar]
+picture =
+
+[targetCast_border]
+kind = frame
+picture =
+
+[targetCast_spark]
+size = 2, 14
+picture =
+
+[targetCast_flash]
+kind = frame
+picture =
+
+[actionBar_root]
+offset = 0, 18
+
+[actionButton_icon]
+layer = border
+
+[actionButton_border]
+layer = background
+size = 40, 40
+offset = 0, 0
+alpha = 0.6
+picture = icon_outline_square.rgba
+
+[actionButton_pushed]
+alpha = 0.35
+picture =
+
+[targetAura_icon]
+layer = border
+
+[targetAura_border]
+raise = 0
+layer = background
+picture = icon_outline_square.rgba
+part = 0, 0, 1, 1
+
+[playerAura_icon]
+layer = border
+
+[playerAura_border]
+raise = 0
+layer = background
+picture = icon_outline_square.rgba
+part = 0, 0, 1, 1
+
+[combo_hole1]
+kind = frame
+picture =
+
+[combo_light1]
+picture = circle.rgba
+part = 0, 0, 1, 1
+
+[combo_hole2]
+kind = frame
+picture =
+
+[combo_light2]
+picture = circle.rgba
+part = 0, 0, 1, 1
+
+[combo_hole3]
+kind = frame
+picture =
+
+[combo_light3]
+picture = circle.rgba
+part = 0, 0, 1, 1
+
+[combo_hole4]
+kind = frame
+picture =
+
+[combo_light4]
+picture = circle.rgba
+part = 0, 0, 1, 1
+
+[combo_hole5]
+kind = frame
+picture =
+
+[combo_light5]
+picture = circle.rgba
+part = 0, 0, 1, 1
+
+[plate_health]
+offset = 12.544, 4
+picture =
+
+[plate_border]
+kind = frame
+picture =
+
+[plate_level]
+hidden = true
+
+[plate_castBorder]
+kind = frame
+picture =
+part = 0, 0, 1, 1
+
+[plate_cast]
+picture =

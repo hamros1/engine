@@ -5,6 +5,7 @@ import core.sys.posix.signal : SIGINT, signal, SIGTERM;
 import core.thread : Thread;
 import core.time : usecs;
 import engine.apps.server.house : House;
+import engine.assets.content : Content;
 import engine.core.time : ticksPerSecond;
 import engine.net : developmentIdentity;
 import engine.platform.clock : Clock;
@@ -26,23 +27,21 @@ int main(string[] arguments)
 {
     import core.atomic : atomicLoad;
 
-    const trial = arguments.length > 2 && arguments[2] == "--trial";
-    const count = arguments.length - trial;
     ushort port = usualPort;
     try
     {
-        if (count < 2 || count > 3 || arguments[1] != "--all")
+        if (arguments.length < 2 || arguments.length > 3 || arguments[1] != "--all")
             throw new ConvException("");
-        if (count == 3)
-            port = arguments[$ - 1].to!ushort;
+        if (arguments.length == 3)
+            port = arguments[2].to!ushort;
     }
     catch (ConvException)
     {
-        stderr.writeln("From the repository: server --all [--trial] [PORT]\nIt listens on this machine only. Control and C ends it.");
+        stderr.writeln("From the repository: server --all [PORT]\nIt listens on this machine only. Control and C ends it.");
         return 2;
     }
 
-    auto house = new House(".", port, developmentIdentity("local/server"), unpredictableSeed!ulong, trial);
+    auto house = new House(port, developmentIdentity("local/server"), unpredictableSeed!ulong, Content.chosen("."));
     signal(SIGINT, &end);
     signal(SIGTERM, &end);
     writefln("listening on 127.0.0.1:%s; the certificate's fingerprint is in local/server/fingerprint.txt", house.port);

@@ -1,0 +1,41 @@
+# One free font for all letters.
+# Only what differs from the shared table. The rest comes from there.
+
+[small]
+font = atkinson.ttf
+
+[smallWhite]
+font = atkinson.ttf
+
+[medium]
+font = atkinson.ttf
+
+[barText]
+font = atkinson.ttf
+
+[key]
+font = atkinson.ttf
+
+[count]
+font = atkinson.ttf
+
+[error]
+font = atkinson.ttf
+
+[seconds]
+font = atkinson.ttf
+
+[hit]
+font = atkinson.ttf
+
+[damage]
+font = atkinson.ttf
+
+[hitCritical]
+font = atkinson.ttf
+
+[plateName]
+font = atkinson.ttf
+
+[plateLevel]
+font = atkinson.ttf

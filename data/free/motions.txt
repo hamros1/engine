@@ -1,0 +1,117 @@
+# Clip numbers of import.json. Ground speeds were measured at toe contact, in yards a second (docs/audit/step-4b.md).
+# Only what differs from the shared table. The rest comes from there.
+
+[idle]
+clip = 1
+
+[walk]
+clip = 2
+groundSpeed = 1.07
+
+[run]
+clip = 3
+groundSpeed = 6.45
+
+[back]
+clip = 4
+groundSpeed = 1.07
+
+[runFast]
+clip = 5
+groundSpeed = 9.74
+
+[turnLeft]
+clip = 1
+
+[turnRight]
+clip = 1
+
+[jumpUp]
+clip = 6
+
+[jumpOn]
+clip = 7
+
+[fall]
+clip = 7
+
+[landStanding]
+clip = 8
+
+[landRunning]
+clip = 8
+groundSpeed = 0
+
+[stunned]
+clip = 11
+loops = false
+
+[dead]
+clip = 13
+
+[readyEmpty]
+clip = 1
+
+[readyOneHand]
+clip = 1
+
+[strikeEmpty]
+clip = 14
+
+[strikeOneHand]
+clip = 15
+
+[strikeDagger]
+clip = 14
+
+[strikeOffHand]
+clip = 15
+
+[strikeOffHandDagger]
+clip = 14
+
+[finisher]
+clip = 15
+
+[strikeFoot]
+clip = 15
+
+[aimAtOne]
+clip = 9
+
+[aimAround]
+clip = 9
+
+[launchAtOne]
+clip = 10
+
+[launchAround]
+clip = 10
+
+[channelAtOne]
+clip = 9
+
+[channelAround]
+clip = 9
+
+[grip]
+clip = 1
+loops = true
+
+[parryEmpty]
+clip = 11
+
+[parryOneHand]
+clip = 11
+
+[dodge]
+clip = 11
+
+[flinch]
+clip = 11
+
+[flinchFighting]
+clip = 11
+
+[flinchCritical]
+clip = 12

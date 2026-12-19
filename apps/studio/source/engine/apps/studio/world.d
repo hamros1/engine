@@ -269,12 +269,12 @@ unittest // running from the middle of Nagrand Arena in every direction: nobody 
 {
     import engine.core.flags : Flags;
     import engine.core.math : length;
-    import engine.core.tabletext : loadTables;
+    import engine.assets.content : Content;
     import engine.formats.client : clientFiles;
     import engine.game.control : Button, MoveInput, OwnState, predict;
     import engine.game.defs : MovementDef;
     import engine.game.unit : Medium;
-    import engine.platform.files : localSetting, OpenFile, readTextFile;
+    import engine.platform.files : localSetting, OpenFile;
     import std.math : PI;
     import std.stdio : writeln;
 
@@ -290,7 +290,7 @@ unittest // running from the middle of Nagrand Arena in every direction: nobody 
     }
     const whole = readMap(clientFiles(name => &new OpenFile(folder ~ "/" ~ name).readAt), "pvpzone05");
     const solid = new CollisionMap(solidOf(whole), []);
-    const rules = loadTables!Movement(["movement": readTextFile("../../data/baseline/movement.txt")]).movement[0];
+    const rules = Content.named("../..").load!Movement.movement[0];
     const centre = Vec3(4055, 2921, 14);
     foreach (direction; 0 .. 32)
     {

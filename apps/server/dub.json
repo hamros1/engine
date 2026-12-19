@@ -17,6 +17,9 @@
         "engine-core": {
             "path": "../../core"
         },
+        "engine-assets": {
+            "path": "../../assets"
+        },
         "engine-game": {
             "path": "../../game"
         },

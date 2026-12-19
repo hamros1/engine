@@ -1,0 +1,2 @@
+# Instead of the shared table (see whole in data/content_sets.txt). The choices are ours.
+# None yet.

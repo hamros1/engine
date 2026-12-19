@@ -1,9 +1,23 @@
 # Working on this repository
 
-Our PvP game in D. **From Step 4b, [docs/DESIGN.md](docs/DESIGN.md) comes first.** WoW 3.3.5a remains the reference for the baseline and its tools.
+A rebuilt WoW 3.3.5a client and server in D, our own code from scratch, to become our own PvP game one change at a time. When a question has no other
+answer, **the answer is what WoW does** (the user, 18 and 19 December 2026). What our own game will be stands in [docs/DESIGN.md](docs/DESIGN.md): it says
+where we are going and what we do not build. It is no permission to invent any of it.
 **Read [docs/STATUS.md](docs/STATUS.md) first**: where the work stands, what comes
 next, and which subjects have not been researched yet. Then read "Continue here" in [docs/ROADMAP.md](docs/ROADMAP.md): the next task, and how work is reviewed.
 `AGENTS.md` and `CLAUDE.md` are the same text for different agents. Change both.
+
+## What you may not decide
+
+The user decides these. If a task needs one that is not written down as decided, **stop and ask**. Do not choose something for now, however small.
+
+- A hero, class, ability, map, mode or name, or a number that differs from WoW's. "Provisional" and "trial" are no exception.
+- An option on a command line, a setting, a second way of starting or loading, or a copy of a table. There is one path for every mode, and what differs is in rows.
+- A line in `tools/approved.txt`, a change to `tools`, or to this file. Never make a check pass by changing the check.
+- What "Decided" in DESIGN.md says. Merging and pushing.
+
+First send a short plan and wait for the answer: what WoW does and where you read it, which files change, and **every new name, option, table and exception**.
+The template is in section 1 of [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Before writing code
 
@@ -21,7 +35,9 @@ next, and which subjects have not been researched yet. Then read "Continue here"
 - Content is data. No spell, class, map or coordinate in engine or `game` code. A new spell is rows; a new *kind* of effect is code, with a handler.
 - No special case for one spell, unit, side or class. No rule may assume two units, two sides, or that a unit is a player.
 - `game` is deterministic and imports only `core`. No clock, files, network or global random numbers.
-- Keep WoW 3.3.5a's numbers and names in `data/baseline`, each spell with its WoW id in a comment. Our heroes and maps live separately in data/trial. Label our numbers as ours. Credit every asset in assets/CREDITS.md.
+- WoW 3.3.5a's numbers and names, in `data/baseline`, each spell with its WoW id in a comment. A number of our own is labelled as ours.
+- `data/content_sets.txt` says which folders belong together. Only `assets/content.d` knows folders of `data`, and no code asks which set it is. A set's own file holds only what
+  differs from the shared table. Every asset that is not WoW's is credited in `assets/CREDITS.md`.
 - Nothing from earlier engine attempts. Emulators and the client decompilation may be read, never copied or translated.
 - WoW's models, animations, maps, interface and sounds may stand in until we have our own. They are read from the developer's own 3.3.5a client,
   **never committed, packed or distributed**, and every one must be replaceable through a table. No generated art.
@@ -29,5 +45,6 @@ next, and which subjects have not been researched yet. Then read "Continue here"
 ## Checking
 
 - `source ~/dlang/dmd-2.114.0/activate`, then `tools/check.sh`. It must end with "all checks passed" before anything is called done.
+- `tools/checkdeps` also refuses folders of `data` in code, options and content that the user has not approved, and files that grow past 500 lines.
 - Every rule gets a test with numbers worked out by hand. Test on the real rows in `data/`, not on invented ones.
 - At the end of each piece of work, update STATUS.md in the same change.

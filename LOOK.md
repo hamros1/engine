@@ -3,7 +3,7 @@
 How the game looks until the gameplay has proved itself. The aim is a plain, ordinary world, like an unpainted
 architect's model: believable shapes and proportions, no style. It must be pleasant enough to play for hours and easy to replace.
 
-**From Step 4b** the trial uses licensed stand-ins. Only the baseline tools read the developer's 3.3.5a client. Its files are never distributed. Spell effects stay off until the fight is fun.
+**Stand-ins, since 19 December 2026:** the content set `free` uses assets that anyone may use, and `wow` reads the developer's own 3.3.5a client, whose files are never distributed. Spell effects stay off until the fight is fun.
 
 ## Characters
 
@@ -79,8 +79,7 @@ Final art starts only when all of these hold:
 
 Then choose the style from references, finish one character and one place, and play with them before making more.
 
-### Step 4b
+### The free set
 
-The trial uses a licensed mannequin, one matte material per mesh and a tiled court. The older Studio
-commands retain the locally read stand-ins. Until we have the missing clips, the trial lists substitute
-motions explicitly, including reversed walking for backpedalling. See [credits](assets/CREDITS.md).
+A licensed mannequin, one matte material for each mesh and a tiled court. Where a motion is missing, `data/free/motions.txt` names another,
+such as reversed walking for backpedalling. See [credits](assets/CREDITS.md).

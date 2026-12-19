@@ -18,3 +18,9 @@ for package in */dub.json apps/*/dub.json; do
     (cd "$directory" && $dub test && $dub build --build=release)
 done
 echo "all checks passed"
+
+# Whoever works here may not change what they are checked by without asking. Compared with what is on GitHub.
+if git rev-parse --verify --quiet origin/main > /dev/null; then
+    changed=$(git diff --name-only origin/main -- tools AGENTS.md CLAUDE.md docs/DESIGN.md; git ls-files --others --exclude-standard -- tools)
+    [ -z "$changed" ] || printf 'THE USER MUST AGREE to the changes in:\n%s\n' "$changed"
+fi

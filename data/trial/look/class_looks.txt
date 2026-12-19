@@ -1,6 +1,0 @@
-# Trial. All choices and numbers here are ours.
-
-[sable]
-class = sable
-title = Sable
-portrait = 0, 0, 1, 1

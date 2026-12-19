@@ -1,0 +1,114 @@
+/// The tables and files that belong together. This is the only place in the programs that knows the folders under data.
+module engine.assets.content;
+
+import engine.assets.files : FileSource, MemorySource;
+import engine.core.table : Key, MaxLength, Numbered, Table;
+import engine.core.tabletext : loadTables, patched, rowNames;
+import engine.platform.files : fileExists, filesIn, localSetting, readTextFile;
+import std.algorithm : canFind, countUntil;
+import std.array : join;
+import std.path : buildPath;
+import std.traits : getUDAs;
+
+@Table("content_sets") struct ContentSetDef
+{
+    @Key @Numbered uint id;
+    @MaxLength(16) string[] folders;
+    @MaxLength(32) string[] whole;      /// tables that the last folder replaces instead of changing
+    @MaxLength(80) string files;
+}
+
+/// Nobody may ask which set it is. What differs between sets is in their rows.
+struct Content
+{
+    private string data;
+    private ContentSetDef set;
+
+    /// The one that local/content.txt of this copy of the repository names, or else the first.
+    static Content chosen(string root)
+    {
+        return named(root, localSetting(root, "content"));
+    }
+
+    /// The first, if there is no name.
+    static Content named(string root, string name = "")
+    {
+        struct Sets
+        {
+            ContentSetDef[] sets;
+        }
+
+        const data = buildPath(root, "data");
+        const source = readTextFile(buildPath(data, "content_sets.txt"));
+        const names = rowNames("content_sets", source);
+        const at = name == "" ? 0 : names.countUntil(name);
+        if (at < 0)
+            throw new Exception("local/content.txt says " ~ name ~ ", but there are only these sets: " ~ names.join(", "));
+        return Content(data, loadTables!Sets(["content_sets": source]).sets[at]);
+    }
+
+    /// Fills a struct of tables, as loadTables does.
+    T load(T)() const
+    {
+        string all;
+        return load!T(all);
+    }
+
+    /// Also adds the text of every table that it read to all.
+    T load(T)(ref string all) const
+    {
+        string[string] files;
+        static foreach (i; 0 .. T.tupleof.length)
+        {{
+            enum table = getUDAs!(typeof(T.tupleof[i][0]), Table)[0].name;
+            const source = textOf(table);
+            if (source.length)
+                all ~= files[table] = source;
+        }}
+        return loadTables!T(files);
+    }
+
+    /// The names of a table's rows, in order.
+    string[] namesIn(string table) const
+    {
+        return rowNames(table, textOf(table));
+    }
+
+    /// Whether it brings its own pictures, sounds and meshes.
+    bool hasFiles() const
+    {
+        return set.files.length > 0;
+    }
+
+    FileSource files() const
+    {
+        return new MemorySource(filesIn(buildPath(data, set.files)));
+    }
+
+    private string textOf(string table) const
+    {
+        string result;
+        foreach (folder; set.folders)
+        {
+            const path = buildPath(data, folder, table ~ ".txt");
+            if (!fileExists(path))
+                continue;
+            const source = readTextFile(path);
+            result = result.length && !set.whole.canFind(table) ? patched(table, result, source) : source;
+        }
+        return result;
+    }
+}
+
+unittest // the second set changes the pictures of the first and keeps the words, and has sounds of its own
+{
+    import std.exception : assertThrown;
+
+    const first = Content.named(".."), second = Content.named("..", "free");
+    assert(!first.hasFiles && second.hasFiles && second.files.has("body.mesh"));
+    assert(first.namesIn("widgets") == second.namesIn("widgets") && first.textOf("spells") == second.textOf("spells"));
+    assert(second.textOf("spell_looks").canFind("title = Kidney Shot\npicture = sword-clash.rgba\n"));
+    assert(first.namesIn("outfits").length && !second.namesIn("outfits").length);
+    assert(first.namesIn("map_markers")[0] == "blue" && second.namesIn("map_markers") == ["west", "east"]);
+    assertThrown(Content.named("..", "nobody's"));
+}

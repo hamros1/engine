@@ -1,9 +1,8 @@
 /// The gate and the matches behind one address, with development tickets.
 module engine.apps.server.house;
 
+import engine.assets.content : Content;
 import engine.core.hash : stableHash;
-import engine.core.table : Table;
-import engine.core.tabletext : loadTables, rowNames;
 import engine.game.defs : ClassId, Tables;
 import engine.game.mapdata : buildCollision, MapTables, standingAt;
 import engine.game.rules : Rules;
@@ -14,9 +13,6 @@ import engine.server.gate : Admission, Gate, GateRules;
 import engine.server.matches : Character, Matches, MatchPlan;
 import std.algorithm : all, countUntil, findSplit;
 import std.ascii : isAlpha;
-import std.file : exists, readText;
-import std.path : buildPath;
-import std.traits : getUDAs;
 
 private struct ServerTables
 {
@@ -34,17 +30,14 @@ final class House
     private const Tables tables;
     private Character[ulong] characters;    /// of everybody who has been here
 
-    /// Root is the folder of the repository. Only this machine can connect, since the tickets prove nothing.
-    this(string root, ushort port, TlsIdentity identity, ulong seed, bool trial = false)
+    /// Only this machine can connect, since the tickets prove nothing.
+    this(ushort port, TlsIdentity identity, ulong seed, const Content content)
     {
         string all;
-        auto folders = ["data/baseline", "data/tuning"];
-        if (trial)
-            folders ~= "data/trial/rules";
-        auto rows = load!Tables(root, folders, all);
-        const places = load!MapTables(root, [trial ? "data/trial/map" : "data/maps/small_arena"], all);
-        const areas = load!ServerTables(root, ["data/server"], all).areas;
-        classes = rowNames("classes", readText(buildPath(root, trial ? "data/trial/rules" : "data/baseline", "classes.txt")));
+        auto rows = content.load!Tables(all);
+        const places = content.load!MapTables(all);
+        const areas = content.load!ServerTables(all).areas;
+        classes = content.namesIn("classes");
         tables = rows;
         MatchPlan plan = {area: areas[0], rules: new Rules(rows), map: buildCollision(places), mode: rows.matchModes[0].id,
             rulesNumber: cast(uint) stableHash(all), starts: [standingAt(places, places.markers[0].name), standingAt(places, places.markers[1].name)]};
@@ -84,7 +77,7 @@ final class House
         listener.close();
     }
 
-    /// NAME/CLASS, such as Erna/mage in data/baseline/classes.txt. Whoever gives the same name is the same account.
+    /// NAME/CLASS, such as Erna/mage, with a class from classes.txt. Whoever gives the same name is the same account.
     private Admission check(const(ubyte)[] ticket)
     {
         const parts = (cast(const(char)[]) ticket).findSplit("/");
@@ -95,23 +88,4 @@ final class House
         characters[account] = Character(parts[0].idup, tables.classes[class_].id, highest);
         return Admission(true, account);
     }
-}
-
-private T load(T)(string root, string[] folders, ref string all)
-{
-    string[string] files;
-    static foreach (i; 0 .. T.tupleof.length)
-    {{
-        enum name = getUDAs!(typeof(T.tupleof[i][0]), Table)[0].name;
-        foreach_reverse (folder; folders)
-        {
-            const path = buildPath(root, folder, name ~ ".txt");
-            if (exists(path))
-            {
-                all ~= files[name] = readText(path);
-                break;
-            }
-        }
-    }}
-    return loadTables!T(files);
 }

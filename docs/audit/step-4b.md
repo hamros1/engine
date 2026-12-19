@@ -1,6 +1,10 @@
 # Step 4b · A match without an installed game
 
-19 December 2026. See [running the trial](../STATUS.md#playing-the-trial), [intake](step-4b-assets.md)
+> **Changed later the same day.** The class of this trial, its abilities and its numbers were nobody's decision and are gone. So are `--trial`, `trial.d` and `data/trial`.
+> The body, court, pictures and sounds are the content set `free` now: [how to play](../STATUS.md#playing-without-wows-files). What follows describes commit `ba65a3c`;
+> the measurements of the body still hold.
+
+19 December 2026. See [how to play now](../STATUS.md#playing-without-wows-files), [intake](step-4b-assets.md)
 and [credits and conversion commands](../../assets/CREDITS.md). The trial is a throwaway balance test.
 The user chose the mannequin. The hero, names, figures and court are provisional.
 

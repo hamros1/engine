@@ -1,0 +1,19 @@
+# Instead of the shared table (see whole in data/content_sets.txt). The choices are ours.
+
+[spell]
+gain = 0.25
+
+[magic1]
+gain = 0.32
+
+[swing]
+gain = 0.4
+
+[footstep00]
+gain = 0.42
+
+[interface1]
+gain = 0.18
+
+[interface2]
+gain = 0.32

@@ -5,10 +5,10 @@ when a step is finished, and what must not happen on the way. It does not repeat
 
 ## Continue here
 
-**Step 4b, 19 December 2026.** The user asked to proceed with Quaternius. Run the
-[trial](STATUS.md#playing-the-trial) with and without `--loss`. Check [the replacement test](audit/step-4b.md).
-The user still judges responsiveness and fun. Record any problems and how to reproduce them.
-Next research is audit 16 on hero games, required before Step 4c. Keep the existing baseline tools available.
+**Step 4c, the Rogue on free assets.** Decided by the user on 19 December 2026, after a class that nobody had asked for was taken out again.
+Both classes already fight with the content set `free` ([how to play](STATUS.md#playing-without-wows-files)). Missing for the Rogue:
+a sword and a dagger in its hands, motions for its strikes, a picture for each of its eleven abilities, and sounds that tell them apart.
+The abilities, names and numbers stay WoW's, in `data/baseline`. **Nothing is added to them and nothing is changed.**
 
 ### Step 3 reference for review
 
@@ -77,9 +77,21 @@ In this order. STATUS.md says for each part what is missing.
 
 Give it this, and one step from section 4:
 
-> Read CLAUDE.md, docs/STATUS.md and docs/ROADMAP.md, then the documents they name for this step. Do only step N of the roadmap. Before any code, tell me in a few
-> sentences what WoW does here and where you read it, which document owns the subject, which files you will change, and how you will prove that it works.
-> Wait for my answer. Work on a branch of its own. Do not merge or push.
+> Read CLAUDE.md, docs/STATUS.md and docs/ROADMAP.md, then the documents they name.
+>
+> **Task:** one thing, in one or two sentences.
+> **You may change:** the folders or files.
+> **You may not decide:** what is open here, besides the list in CLAUDE.md.
+> **It is finished when:** what I will see or can measure. A test alone is not enough.
+>
+> Before any code, send me a plan of at most 20 lines and wait for my answer:
+> 1. What WoW does here, and in which file and function you read it.
+> 2. The files you will change, and how you will prove that it works.
+> 3. Every new name, option, setting, table, number of our own and exception. Write "none" if there are none.
+> 4. What is not decided. Ask. Do not choose for me.
+>
+> Work on a branch of its own. If the plan turns out wrong, stop and say so. Do not merge or push.
+> At the end tell me what you invented, what you special-cased and what you copied, also when it is nothing.
 
 Then check, before it writes code:
 
@@ -93,7 +105,8 @@ Only the user changes these. The whole list is under "Open decisions" in STATUS.
 
 - WoW 3.3.5a's model, rules, numbers and names first. Our own game comes later, by changing rows.
 - Two teams of six over an objective, with respawn, and arena as the smaller mode. One population. Creatures and large battlegrounds are *maybe later* (19 December 2026).
-- What our own game will be: [DESIGN.md](DESIGN.md): like the old Overwatch or Marvel Rivals, with an MMO's tab targeting. Fixed heroes in three roles, equal gear. **It applies from step 4b, not before.**
+- What our own game will be: [DESIGN.md](DESIGN.md): like the old Overwatch or Marvel Rivals, with an MMO's tab targeting. Fixed heroes in three roles, equal gear.
+- **We start from WoW's Rogue on free assets and change one thing at a time.** No agent invents a hero, ability, name, number or map (19 December 2026).
 - A neutral look. No generated art, no placeholder people made of boxes, no spell glow until the fight is fun.
 - Nothing from the earlier engine or from dmangos.
 - Our choices include showing ready casts and instant attacks on key down and keeping one eligible request up to 400 ms early (`data/tuning`). [Wrath timing evidence](audit/spell-queue-335a.md).
@@ -123,9 +136,11 @@ In this order. A step is finished when its proof holds, `tools/check.sh` passes 
 | 2 | ~~The client's picture of the world from messages.~~ Merged locally on 19 December 2026. Units, auras, casts, health and cooldowns as the server told them, in `client`, which may not import `platform` | audit 8 §4.4-4.6, audit 14, ARCHITECTURE 3 | A whole fight played through `memoryPair` gives the same picture as the rules, except for what the player may not know |
 | 3 | **The fight on screen, through the server.** Done in `6202780`. Studio draws the fight from step 2. The cast bar starts at the press and is taken back when refused. The client rounds its facing as the message does before it predicts | audit 11, audit 14, audit 8 §4.6 | Two windows on one computer fight each other. With 100 ms delay and 2% loss simulated, the own character does not jerk, and a refused cast leaves no trace |
 | 4 | **Stop: does it feel right?** People play rounds by hand, through the server. Repair what concerns every hero later: response, movement, targeting, sound, readability. **No more of WoW's own abilities**, unless something cannot be judged without one | audit 11 §7 | The user says that it responds as it should. No agent decides this |
-| 4b | ~~Can WoW be replaced?~~ [Played on 19 December 2026](audit/step-4b.md). (a) one hero of our own, from rows alone; (b) one humanoid with a free licence, with a few motions, through an importer of our own; (c) one simple map that is not WoW's | [DESIGN.md](DESIGN.md), LOOK.md, ARCHITECTURE 3 | A match is played with that hero, body and map, on a computer without WoW's files. Each place where code had to change is written down and repaired or explained |
-| 4c | **Stop: are two heroes fun?** A second hero, both with 5 to 7 abilities, an ultimate and movement of their own, against each other in plain bodies. **This tests the greatest risk of the whole game** | [DESIGN.md](DESIGN.md); audit 16, which must be written first | The user says so, and the signs of depth in DESIGN.md hold. If not, do not go on |
-| 4d | **Six heroes and one control point:** tank, damage and support, two each; healing, respawn, changing hero at the spawn, 6v6 | [DESIGN.md](DESIGN.md), audit 16, audit 6 §9, GAMEPLAY §6 | A 6v6 is played to its end through the server. The point is rows; a second map or a payload needs no change to it |
+| 4b | ~~Can WoW's files be replaced?~~ Done on 19 December 2026: [body, map, pictures and sounds](audit/step-4b.md), as the content set `free`. The class that came with it was nobody's decision and is gone | | |
+| 4c | **The Rogue on free assets.** WoW's abilities and numbers, with weapons in its hands, strikes, pictures and sounds of its own | [DESIGN.md](DESIGN.md), LOOK.md, audit 7, audit 11 | Two Rogues fight a round without WoW's files, and every ability can be told from the others by sight and by ear. **Then the user plays, and says what to change first** |
+| 4c2 | **Take the fight out of Studio.** What `apps/studio/.../fight.d` does for every game moves into `client`, as ARCHITECTURE §3 says. Nothing changes on the screen | ARCHITECTURE 2 and 3 | `fight.d` is under 500 lines and off the list in `tools/approved.txt`, and the same tests pass |
+| 4d | **Stop: are two heroes fun?** The user says who they are. Both with 5 to 7 abilities, an ultimate and movement of their own, against each other in plain bodies. **This tests the greatest risk of the whole game** | [DESIGN.md](DESIGN.md); audit 16, which must be written first | The user says so, and the signs of depth in DESIGN.md hold. If not, do not go on |
+| 4e | **Six heroes and one control point:** tank, damage and support, two each; healing, respawn, changing hero at the spawn, 6v6 | [DESIGN.md](DESIGN.md), audit 16, audit 6 §9, GAMEPLAY §6 | A 6v6 is played to its end through the server. The point is rows; a second map or a payload needs no change to it |
 | 5 | **The second half of the interface:** choosing a hero, score and objective, allies' health, mouse on frames, buttons and plates, tooltips, key bindings, settings, text input | audit 10, audit 6 §14-21 | Every key can be changed, and a player needs no manual to find their abilities |
 | 6 | **Storage.** Research first (schema, migrations, pooling, backups) into `docs/audit/audit-15-storage.md`, then `store` and `characters`. With equal gear there is no trade and no loot: accounts, characters, looks, ratings and matches | SERVER.md §2, §4, §5 | The process is killed in the middle of a save, and nothing is doubled or lost |
 | 7 | **Accounts:** `auth` with passwords, sessions and signed tickets instead of `NAME/CLASS` | audit 8 §5 | The tests for tickets at the end of audit 8 pass. **Until then the server listens only on 127.0.0.1** |
@@ -138,7 +153,7 @@ In this order. A step is finished when its proof holds, `tools/check.sh` passes 
 Before strangers play, SERVER.md §6 step 5 (separate processes) and the subjects marked *No* in STATUS.md, such as
 privacy and patching, must be done.
 
-**Can be done beside the steps**, since nothing else touches it: **the research on hero games** (`docs/audit/audit-16-hero-games.md`, needed before 4c); the research for step 6; shadows in `render`; a Windows build of `core` and `game`; cooked files in
+**Can be done beside the steps**, since nothing else touches it: **the research on hero games** (`docs/audit/audit-16-hero-games.md`, needed before 4d); the research for step 6; shadows in `render`; a Windows build of `core` and `game`; cooked files in
 `assets` and `cook`.
 
 ## 5. How drift looks
@@ -150,6 +165,8 @@ Stop the agent and ask when you see one of these in a change:
 - A document changed afterwards to fit the code, without saying so; or code that contradicts a document, with a promise to change it later.
 - A change to `tools/checkdeps`, a removed test or a changed expected number to make the checks pass. A number in a test changes only with a new calculation by hand.
 - "WoW does it like this" without a file and function. Or only an emulator as the source, where WoW's tables could be asked.
+- **Something new that nobody asked for:** a hero, a name, a mode, an option. Or a `bool` that is handed from function to function to choose between two ways.
+- A copied table or function with small changes, instead of only the difference.
 - A second way to do what a module already does: another timer, another table reader, another random number generator.
 - A step that grows. What is found on the way goes into STATUS.md, not into the same change.
 - "Done" without the output of `tools/check.sh`, or without having run the program.
@@ -177,12 +194,14 @@ Stop the agent and ask when you see one of these in a change:
 Whoever wrote a change does not see its faults. **Let a new session review it**, one that has not read the conversation in which it was written, and give it only the
 branch, the task and this section.
 
-1. Read the whole difference from `main`, not the report about it. Compare it with the document that owns the subject, and with section 5.
-2. Open the places in WoW's client or the emulators that it names. Do they say what is claimed?
-3. Run `tools/check.sh` with `local/wow.txt` in place, so that nothing is skipped.
-4. Measure the claim with something other than the author's own tests. This is how three faults were found in `net` although all its tests passed.
+1. Answer three questions first: **What was invented? What was special-cased? What was copied?** Then whether `tools/approved.txt`, `tools` or CLAUDE.md changed, and where the
+   user agreed to it. `tools/check.sh` lists such changes at its end.
+2. Read the whole difference from `main`, not the report about it. Compare it with the document that owns the subject, and with section 5.
+3. Open the places in WoW's client or the emulators that it names. Do they say what is claimed?
+4. Run `tools/check.sh` with `local/wow.txt` in place, so that nothing is skipped.
+5. Measure the claim with something other than the author's own tests. This is how three faults were found in `net` although all its tests passed.
    The program for it is `~/engine-research/netlab`: last message before a close, segments for 1000 messages, time for 80 connections.
-5. Break the code on purpose in two or three places. If no test notices, the tests are not finished.
-6. Report faults first, each with the way to make it happen. Then say what was not checked.
+6. Break the code on purpose in two or three places. If no test notices, the tests are not finished.
+7. Report faults first, each with the way to make it happen. Then say what was not checked.
 
-Merge into `main` only when the review has no open fault and the user agrees. Branches are merged one at a time, with all checks run again after each.
+**Whoever wrote it does not merge it.** Merge into `main` only when the review has no open fault and the user agrees. Branches are merged one at a time, with all checks run again after each.

@@ -1,0 +1,15 @@
+# The body of each class: a mesh made by apps/cook/import_scene.py. Both wear the same one for now. It cannot hold weapons yet.
+
+[mage]
+class = mage
+mesh = body.mesh
+eyes = 1.8
+circle = 1.25
+grey = 190
+
+[rogue]
+class = rogue
+mesh = body.mesh
+eyes = 1.8
+circle = 1.25
+grey = 150

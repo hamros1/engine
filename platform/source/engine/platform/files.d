@@ -31,6 +31,26 @@ string readTextFile(string path)
     return readText(path);
 }
 
+bool fileExists(string path)
+{
+    import std.file : exists;
+
+    return exists(path);
+}
+
+/// Everything in a folder, by file name, without what lies in folders below it.
+immutable(ubyte)[][string] filesIn(string folder)
+{
+    import std.file : dirEntries, read, SpanMode;
+    import std.path : baseName;
+
+    immutable(ubyte)[][string] files;
+    foreach (entry; dirEntries(folder, SpanMode.shallow))
+        if (entry.isFile)
+            files[baseName(entry.name)] = cast(immutable(ubyte)[]) read(entry.name);
+    return files;
+}
+
 /// A setting of this machine: a line of text in the folder "local", which git ignores. Empty when it is not there.
 string localSetting(string root, string name)
 {

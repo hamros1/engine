@@ -2,6 +2,7 @@
 module engine.apps.studio.screen;
 
 import engine.apps.studio.tables : LookTables, numbersIn;
+import engine.assets.content : Content;
 import engine.assets.cooked : readSquare;
 import engine.assets.files : FileSource;
 import engine.assets.texture : PixelFormat, TextureData;
@@ -21,24 +22,24 @@ Looks looksOf(const LookTables tables)
     return Looks(tables.spellLooks, tables.classLooks, tables.powerLooks, tables.failureTexts, tables.outcomeTexts, tables.colours);
 }
 
-Hud hudOf(const LookTables tables, string root, bool trial = false)
+Hud hudOf(const LookTables tables, const Content content)
 {
     static immutable string[12] keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "="];
-    return new Hud(tables.widgets, tables.textStyles, tables.colours, keys, numbersIn!ColourId(root, "colours", trial),
-        numbersIn!TextStyleId(root, "text_styles", trial));
+    return new Hud(tables.widgets, tables.textStyles, tables.colours, keys, numbersIn!ColourId(content, "colours"),
+        numbersIn!TextStyleId(content, "text_styles"));
 }
 
 /// Gives the renderer every picture that the rows name.
 void loadPictures(Renderer renderer, FileSource files, const LookTables tables)
 {
+    import std.algorithm : endsWith;
+
     bool[string] done;
     void add(string path)
     {
         if (path == "" || path in done)
             return;
         done[path] = true;
-        import std.algorithm : endsWith;
-
         const picture = path.endsWith(".rgba") ? readSquare(files.read(path)) : readBlp(files.read(path ~ ".blp"));
         renderer.add(AssetId.of(path), picture, false, false);
     }

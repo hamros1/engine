@@ -1,3 +1,0 @@
-# Trial. All choices and numbers here are ours.
-
-# An empty table replaces the whole baseline table.

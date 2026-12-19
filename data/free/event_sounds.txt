@@ -1,0 +1,29 @@
+# Instead of the shared table (see whole in data/content_sets.txt). The choices are ours.
+
+[step]
+event = step
+sound = footstep00
+
+[pressSpell]
+event = pressSpell
+sound = interface1
+
+[select]
+event = select
+sound = interface1
+
+[deselect]
+event = deselect
+sound = interface1
+
+[miss]
+event = miss
+sound = interface2
+
+[die]
+event = die
+sound = magic1
+
+[absorb]
+event = absorb
+sound = swing

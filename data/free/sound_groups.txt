@@ -1,0 +1,25 @@
+# Instead of the shared table (see whole in data/content_sets.txt). The choices are ours.
+
+[general]
+group = general
+limit = 4
+
+[swing]
+group = swing
+limit = 4
+
+[strike]
+group = strike
+limit = 4
+
+[ownStep]
+group = ownStep
+limit = 4
+
+[otherStep]
+group = otherStep
+limit = 4
+
+[rustle]
+group = rustle
+limit = 4

@@ -735,8 +735,10 @@ unittest // a whole fight in Nagrand Arena: tab, an ability, auto attacks, and s
     import engine.apps.studio.screen : hudOf, looksOf;
     import engine.apps.studio.sound : soundsOf, speakerOf;
     import engine.audio.mixer : Mixer;
-    import engine.apps.studio.tables : looksIn, rulesIn, spellNamesIn;
+    import engine.apps.studio.tables : LookTables, spellNamesIn;
     import engine.apps.studio.world : solidOf;
+    import engine.assets.content : Content;
+    import engine.game.defs : Tables;
     import engine.assets.animation : Bone, BoneMotion, BoneRole, Clip, Marker;
     import engine.client.view.motions : MotionSet;
     import engine.formats.client : clientFiles;
@@ -752,7 +754,8 @@ unittest // a whole fight in Nagrand Arena: tab, an ability, auto attacks, and s
         writeln("SKIPPED: a fight in Nagrand Arena needs the client's folder in local/wow.txt");
         return;
     }
-    const looks = looksIn("../..");
+    const content = Content.named("../..");
+    const looks = content.load!LookTables;
     auto files = clientFiles(name => &new OpenFile(folder ~ "/" ~ name).readAt);
     const map = readMap(files, "pvpzone05");
     Place place = {collision: new CollisionMap(solidOf(map), [])};
@@ -765,8 +768,8 @@ unittest // a whole fight in Nagrand Arena: tab, an ability, auto attacks, and s
     Fighter body_ = {bones: [Bone(-1, Vec3.init, BoneRole.root), Bone(0, Vec3.init, BoneRole.spine)], motions: MotionSet(looks.motions, clips), eyes: 1.9};
     import engine.apps.studio.tables : barOf;
     const sides = [Side(&body_, looks.classes[1].id, barOf(looks, looks.classes[1].id)), Side(&body_, looks.classes[0].id)];
-    auto fight = new Fight(&place, new Rules(rulesIn("../..")), sides, spellNamesIn("../.."), Vec3(4055, 2921, 14),
-        () => new Stage(looks.weaponMotions, looks.spellMotions), looksOf(looks), hudOf(looks, "../.."), looks.marks[0].picture,
+    auto fight = new Fight(&place, new Rules(content.load!Tables), sides, spellNamesIn(content, looks), Vec3(4055, 2921, 14),
+        () => new Stage(looks.weaponMotions, looks.spellMotions), looksOf(looks), hudOf(looks, content), looks.marks[0].picture,
         soundsOf(looks), speakerOf(new Mixer, files, looks));
     string[] told;
     fight.tell = (line) { told ~= line; };

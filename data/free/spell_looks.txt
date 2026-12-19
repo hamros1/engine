@@ -1,0 +1,77 @@
+# Pictures for the buttons. Several abilities share one until each has its own.
+# Only what differs from the shared table. The rest comes from there.
+
+[fireball]
+picture = fireball.rgba
+
+[frostbolt]
+picture = ice-bolt.rgba
+
+[ice_lance]
+picture = ice-bolt.rgba
+
+[fire_blast]
+picture = fireball.rgba
+
+[frost_nova]
+picture = ice-bolt.rgba
+
+[counterspell]
+picture = shield-reflect.rgba
+
+[ice_barrier]
+picture = bolt-shield.rgba
+
+[icy_veins]
+picture = ice-bolt.rgba
+
+[ice_block]
+picture = bolt-shield.rgba
+
+[sinister_strike]
+picture = sword-clash.rgba
+
+[eviscerate]
+picture = sword-clash.rgba
+
+[rupture]
+picture = sword-clash.rgba
+
+[kidney_shot]
+picture = sword-clash.rgba
+
+[cheap_shot]
+picture = sword-clash.rgba
+
+[kick]
+picture = sword-clash.rgba
+
+[stealth]
+picture = sword-clash.rgba
+
+[vanish]
+picture = sword-clash.rgba
+
+[sprint]
+picture = sword-clash.rgba
+
+[evasion]
+picture = shield-reflect.rgba
+
+[slice_and_dice]
+picture = sword-clash.rgba
+
+[fingers_of_frost_effect]
+picture = ice-bolt.rgba
+
+[winters_chill_effect]
+picture = ice-bolt.rgba
+
+[savage_combat_effect]
+picture = sword-clash.rgba
+
+[wound_poison_effect]
+picture = vine-whip.rgba
+
+[crippling_poison_effect]
+picture = vine-whip.rgba

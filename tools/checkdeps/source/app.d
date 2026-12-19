@@ -4,7 +4,9 @@ module app;
 import checkdeps.check : check, SourceFile;
 import checkdeps.names : checkNames, rowNames;
 import checkdeps.rules : readRules;
-import std.algorithm : endsWith, sort, startsWith;
+import checkdeps.shortcuts : checkShortcuts, readApproved;
+import std.algorithm : canFind, endsWith, filter, sort, startsWith;
+import std.array : array;
 import std.file : dirEntries, readText, SpanMode;
 import std.path : baseName, buildPath;
 import std.stdio : stderr, writeln;
@@ -18,7 +20,9 @@ int main(string[] args)
         SourceFile[] files, tables;
         collect(root, "", files, tables);
         files.sort!((a, b) => a.path < b.path);
-        const problems = check(rules, files) ~ checkNames(rowNames(tables), files);
+        const approved = readApproved(readText(buildPath(root, "tools", "approved.txt")));
+        const content = tables.filter!(table => ["spells.txt", "classes.txt"].canFind(baseName(table.path))).array;
+        const problems = check(rules, files) ~ checkNames(rowNames(content), files) ~ checkShortcuts(approved, files, tables);
         foreach (problem; problems)
             writeln(problem);
         if (problems.length > 0)
@@ -33,7 +37,7 @@ int main(string[] args)
     }
 }
 
-/// D files and package files, and the tables of spells and classes. Hidden directories hold build output, and tools are not part of the engine.
+/// D files and package files, and the tables that say which content there is. Hidden directories hold build output, and tools are not part of the engine.
 private void collect(string directory, string prefix, ref SourceFile[] files, ref SourceFile[] tables)
 {
     foreach (entry; dirEntries(directory, SpanMode.shallow))
@@ -46,7 +50,7 @@ private void collect(string directory, string prefix, ref SourceFile[] files, re
         }
         else if (path.endsWith(".d") || path.endsWith(".di") || baseName(path) == "dub.json")
             files ~= SourceFile(path, readText(entry.name));
-        else if (baseName(path) == "spells.txt" || baseName(path) == "classes.txt")
+        else if (["spells.txt", "classes.txt", "content_sets.txt", "map_solids.txt"].canFind(baseName(path)))
             tables ~= SourceFile(path, readText(entry.name));
     }
 }

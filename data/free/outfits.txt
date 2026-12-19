@@ -1,0 +1,1 @@
+# Instead of the shared table: bodies.txt says what everybody looks like.

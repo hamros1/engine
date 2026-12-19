@@ -16,10 +16,17 @@ string[] rowNames(const SourceFile[] tables) pure @safe
 {
     string[] names;
     foreach (table; tables)
-        foreach (line; table.content.lineSplitter)
-            if (line.startsWith("[") && line.canFind(']'))
-                names ~= line[1 .. line.indexOf(']')].strip;
+        names ~= rowsOf(table);
     return names.filter!(name => !general.canFind(name)).array;
+}
+
+string[] rowsOf(const SourceFile table) pure @safe
+{
+    string[] names;
+    foreach (line; table.content.lineSplitter)
+        if (line.startsWith("[") && line.canFind(']'))
+            names ~= line[1 .. line.indexOf(']')].strip;
+    return names;
 }
 
 /// Tests may name content, and scripts in the module "content" are about it.

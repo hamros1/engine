@@ -1,0 +1,46 @@
+# A small court. The layout and the numbers are ours.
+
+[floor]
+kind = box
+centre = 0, 0, -1
+size = 44, 32, 1
+
+[north]
+kind = box
+centre = 0, 16.5, 0
+size = 44, 1, 4
+
+[south]
+kind = box
+centre = 0, -16.5, 0
+size = 44, 1, 4
+
+[west]
+kind = box
+centre = -22.5, 0, 0
+size = 1, 34, 4
+
+[east]
+kind = box
+centre = 22.5, 0, 0
+size = 1, 34, 4
+
+[west_north]
+kind = column
+centre = -6, 6, 0
+size = 3, 3, 8
+
+[west_south]
+kind = column
+centre = -6, -6, 0
+size = 3, 3, 8
+
+[east_north]
+kind = column
+centre = 6, 6, 0
+size = 3, 3, 8
+
+[east_south]
+kind = column
+centre = 6, -6, 0
+size = 3, 3, 8

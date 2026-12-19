@@ -7,7 +7,9 @@ What this becomes once it stops being WoW. Written on 19 December 2026 from the 
 
 ## When this applies
 
-Step 4b began on 19 December 2026 at the user's request. This design comes first. WoW, Overwatch and Marvel Rivals are examples of how others solved it.
+**It shows the direction, and nobody fills it in but the user.** On 19 December 2026 an agent had invented a class with five abilities. The user took it out and
+decided: **start with WoW's Rogue, with its abilities and numbers, on assets that are free to use. Play it, then change one thing at a time.**
+So WoW 3.3.5a stays the answer to every open question. Overwatch and Marvel Rivals are examples of how others solved it.
 
 ## Decided
 
@@ -30,7 +32,7 @@ Step 4b began on 19 December 2026 at the user's request. This design comes first
 ## The greatest risk
 
 In those games aiming is much of the skill. **With tab targeting and 5 to 7 abilities a fight can become too simple.** Nobody knows yet whether ours does. So two heroes
-are tried against each other first (step 4c), in plain bodies, before anything is built for six. If it is shallow, change the abilities, or bring the question of aiming
+are tried against each other first (step 4d), in plain bodies, before anything is built for six. If it is shallow, change the abilities, or bring the question of aiming
 back to the user. Do not cover it with more heroes, effects or rewards.
 
 ## What the rules lack for this
@@ -60,7 +62,7 @@ Measure WoW's rules first, with people, in step 4, and compare. Targets are set 
 
 | Claim | What to measure |
 |---|---|
-| It has depth | In step 4c the better player wins most rounds with either hero, and still finds new things after 20 rounds |
+| It has depth | In step 4d the better player wins most rounds with either hero, and still finds new things after 20 rounds |
 | Faster actions | Useful key presses a minute for each player; seconds in which a player can do nothing, with time spent dead counted apart |
 | Not faster deaths | Time from full health to death; share of deaths that began less than one reaction before |
 | Balance | Wins of each hero, pair and team at equal rating, and how often each is chosen. With few matches say so, and change nothing |
@@ -70,7 +72,7 @@ Fast reactions and slow lines work against each other. What a player has to answ
 
 ## Open, for the user
 
-1. Who are the first two heroes, and what is each one's weakness? Needed for step 4c.
+1. Who are the first two heroes, and what is each one's weakness? Needed for step 4d. The Rogue is where the first one starts.
 2. May both teams, or two players of one team, have the same hero?
 3. Are two of each role enforced, or only advised?
 4. What world and look does it have? After two heroes are fun, not before.

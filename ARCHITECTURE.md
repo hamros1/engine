@@ -292,6 +292,11 @@ const(T)* peek(T)(Handle!T handle);         // null unless ready; valid for this
 `AssetId` is a 64-bit hash of the path, in `core`, so `scene` can name assets without knowing the store.
 `cook` rejects collisions. `render` draws a placeholder for whatever is not ready or has failed.
 
+**Which data.** `assets.content` is the one loader of tables for every program, and the only code that knows folders of `data`. A row of `data/content_sets.txt` names the
+folders that belong together, in order. A file in a later folder changes fields of the rows before it, or replaces the table where the row says so. A mode, map or look
+of its own is therefore a folder and a row, not a branch: nothing can ask a `Content` which set it is. Until there are packs, a set brings loose files that were
+converted offline: meshes by `apps/cook/import_scene.py` from glTF, pictures as RGBA, sounds as WAV, fonts as they are.
+
 **Data tables.** The record type is the schema. `game` declares it. People write rows as text in `data/`, where they name each other, and
 `core.tabletext` reads them for tests and for `cook`. `assets` generates the reader for the cooked form:
 
@@ -598,10 +603,3 @@ Each step runs on both systems before the next begins.
 | Is the UI scripted? | Yes, in Lua 5.4, with layout as Lua tables | Screens change without a rebuild, and Lua is small, portable C |
 | Which GL version? | 4.5 core | Direct state access suits rule R4; also debug output, compute and persistent buffers. Costs GPUs from before about 2012 |
 | Player addons? | Not yet | The contracts in 3.3 allow for them; opening them waits until the game works |
-
-### Step 4b development files
-
-The Blender side of `apps/cook` uses Blender's glTF reader offline. Our importer converts the selected mesh,
-joint hierarchy and sampled actions into the model, bone and track conventions of `assets`. Only these cooked
-bytes go to Studio. The same applies to PNGs converted offline to RGBA. Studio continues to read WAV and
-font files at startup. This loose directory is for development until the shipping pack in §3.
