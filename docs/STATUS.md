@@ -221,6 +221,7 @@ finish. *No*: at most mentioned. **A subject that is not *yes* gets researched b
 | What the interface shows: frames, bars, tooltips, targeting, macros | Yes | audit 6 §14-21 | Client slice |
 | The interface toolkit: layout, text, fonts, input, focus | Yes | audit 10. Text input for East Asian languages and small text are untested | `ui` |
 | Animation: states, blending, upper body while running, timing of hits | Yes | audit 7, measured on the human male, and built. Only single pictures were looked at | `render`, client slice |
+| Free commercial assets for the first independent match | Partly | [Step 4b shortlist](audit/step-4b-assets.md). Two compatible rigs tested in Blender and four converted cues decoded. Check licences on final files, fill missing motions and test in Studio without WoW | Step 4b |
 | Rendering and WoW's file formats | Partly | audit 9: enough for a human in Nagrand Arena, and built. Untested: shaders, interiors with portals, water, transparent models, particles | `render` |
 | Camera and mouse | Yes | audit 6 §15, read again in the client and built | Client slice |
 | Sound, spell visuals, what happens at the key press | Yes | audit 11. Sound is built; visuals are not | `audio`, client slice |
