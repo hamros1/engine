@@ -515,7 +515,7 @@ final class Area
         const close = unit.id == who || unit.id == player.target;
         const urgent = fresh.health != old.health && (close || fresh.health == 0)
             || close && (fresh.power < old.power || fresh.comboPoints != old.comboPoints);
-        if (!urgent && world.now - old.at < (close ? quietOwn : quietOther))
+        if (!world.ended && !urgent && world.now - old.at < (close ? quietOwn : quietOther))
             return;
         *old = fresh;
         send(who, Vitals(now, idOf(unit.id), fresh.health, fresh.power, fresh.comboPoints));

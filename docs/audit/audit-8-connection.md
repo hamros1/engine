@@ -319,7 +319,11 @@ Read on 19 December 2026 in TrinityCore 3.3.5 and CMaNGOS, and checked against t
 | How long auras last | Everybody, also for enemies (TC:Spells/Auras/SpellAuras.cpp:219-249) | The same. Passive ones are never sent (1136) |
 | Place of an aura | The lowest free one; a renewed aura of the same caster keeps its place (60-96) | The same |
 | The number on an aura | Its stacks if it can stack, else its charges (237) | The same |
-| Health and power | On every change, to everybody near | One's own and the target's at once. Regenerating power 10 times a second, others 4 times: ours, to save traffic. Death at once |
+| Health and power | Unit fields and separate updates when needed, to viewers | One's own and the target's at once. Regenerating power 10 times a second, others 4 times (ours). Death at once. On the last tick send every remaining change to viewers |
+
+WC:Object/ObjectClient/Unit_C.cpp:15213-15243 `Packet_SMSG_HEALTH_UPDATE` and `Packet_SMSG_POWER_UPDATE` take new values for a known unit.
+TC:Entities/Unit/Unit.cpp:9338,9398 sets both fields and can send power separately. CM:Entities/Unit.cpp:10738-10747,10792-10802 also sends
+health separately between object updates. Both paths fit the client. Our last tick bypasses the normal intervals because no later step can do it.
 
 In one step the order is: who appeared, what happened, auras, health and power, who went out of sight. So the last act of somebody who vanishes is seen, and the first act of somebody who leaves stealth has an owner.
 

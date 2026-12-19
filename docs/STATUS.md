@@ -59,6 +59,8 @@ that erased the bar now fails the rehearsal test.
 
 **Final movement.** The server sends a snapshot on every match's last tick. The result stops replay of unaccepted input, smoothing and
 extrapolation of other units. Tests check the final positions and whether each unit is alive, held, allowed to turn, airborne or in water.
+The last tick also reports all changed health and power, including visible units that nobody selected. A duel with neither player selecting
+a target checks that both know the final values while combo points remain private.
 
 **TLS check.** A separate local probe ran two instances of `ClientState` against `House` on Linux loopback with a temporary development certificate.
 It measured 7.00001 yards in 60 running inputs, saw an aura on both clients, replaced a connection with the aura and cooldown active, and checked

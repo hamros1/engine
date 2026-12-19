@@ -94,7 +94,7 @@ private struct Sample
             assert(seen.vitals.comboPoints == (own ? unit.comboPoints : 0));
             const power = unit.powers[rules.class_(unit.class_).power].whole;
             // Regeneration is sampled at 10 Hz. Spending and damage are immediate.
-            assert(seen.vitals.power == power || (seen.vitals.power < power && at.number - seen.vitals.tick < 6));
+            assert(seen.vitals.power == power || (!over && seen.vitals.power < power && at.number - seen.vitals.tick < 6));
             assert(seen.casting.spell == unit.cast_.spell.value);
             if (unit.isCasting)
             {
@@ -261,7 +261,7 @@ private final class Fight
     ushort[ulong] seats;
     bool compare;
 
-    this(ulong seed = 1, bool third = false, LinkSimulation line = LinkSimulation.init, ulong lineSeed = 0)
+    this(ulong seed = 1, const ClassId[] roster = [mage, rogue], LinkSimulation line = LinkSimulation.init, ulong lineSeed = 0)
     {
         this.line = line;
         this.lineSeed = lineSeed;
@@ -270,18 +270,17 @@ private final class Fight
         right.position = left.position + Vec3(3, 0, 0);         // within melee reach on the west floor
         auto rules = new Rules(baseline(root));
         plan = MatchPlan(areas(root)[0], rules, buildCollision(places), rules.tables.matchModes[0].id, 1, [left, right]);
-        if (third)
+        foreach (i; 2 .. roster.length)
         {
             // The real sight distance exceeds the arena. Put an observer just outside it.
             auto observer = left;
             observer.position.x -= plan.area.sight + 0.3f;
-            plan.starts = [left, right, observer];
+            plan.starts = plan.starts ~ observer;
         }
         gate = new Gate(GateRules.init, ticket => Admission(true, ticket[0]));
-        matches = new Matches(plan, account => Character(account == 1 ? "Erna" : "Bo", account == 1 ? mage : rogue, 80), seed);
-        players = [login(1), login(2)];
-        if (third)
-            players ~= login(3);
+        matches = new Matches(plan, account => Character("Player" ~ account.to!string, roster[account - 1], 80), seed);
+        foreach (i; 0 .. roster.length)
+            players ~= login(cast(ubyte)(i + 1));
     }
 
     Player login(ubyte account)
@@ -350,7 +349,7 @@ unittest // Whole fights through the gate. Every tick is checked once, after its
     foreach (example; [Example.init, Example(1, loss), Example(8, jitter, 80, true), Example(62, jitter, 620, false, true)])
     {
         const delayed = example.line.delayMs > 0;
-        auto fight = new Fight(example.seed, false, example.line, example.lineSeed);
+        auto fight = new Fight(example.seed, line: example.line, lineSeed: example.lineSeed);
         fight.compare = true;
         auto one = fight.players[0], two = fight.players[1];
         fight.run(60);
@@ -871,7 +870,7 @@ unittest // A hidden unit becomes identifiable again after a reconnect, without 
 
 unittest // A third player moves into sight after the cast started.
 {
-    auto fight = new Fight(1, true);
+    auto fight = new Fight(1, [mage, rogue, rogue]);
     auto observer = fight.players[2];
     fight.run();
     fight.players[0].castSpell(bolt, 2);
@@ -924,4 +923,34 @@ unittest // A missile ends the match while the next cast is in progress.
     assert(other.client.world.casts.shown.spell == bolt);
     other.client.deliver(view.match);
     assert(!other.client.world.casts.shown.spell && other.client.world.casts.shown.globalLeft(other.client.nowMs) == 0);
+}
+
+unittest // Neither player selects a target. The last hit can land between the usual 15-step updates.
+{
+    auto fight = new Fight(70, [rogue, rogue]);
+    auto one = fight.players[0], two = fight.players[1];
+    fight.run(2);
+    one.send(SetAttack(2));
+    two.send(SetAttack(1));
+    foreach (i; 0 .. 60 * ticksPerSecond)
+    {
+        if (i % ticksPerSecond == 0)
+            one.castSpell(strike, 2);
+        if (i % ticksPerSecond == 8)
+            two.castSpell(strike, 1);
+        fight.run();
+        if (one.client.world.match.phase == MatchPhase.over)
+            break;
+    }
+    const state = fight.matches.stateOf(one.session);
+    assert(state.ended);
+    foreach (p; fight.players)
+        foreach (ref unit; state.units)
+        {
+            const seen = p.client.world.units[cast(ushort) unit.id.value].vitals;
+            assert(seen.health == unit.health);
+            assert(seen.health + p.damage[seen.unit] == p.client.world.units[seen.unit].maxHealth);
+            assert(seen.power == unit.powers[state.rules.class_(unit.class_).power].whole);
+            assert(seen.comboPoints == (unit.id.value == p.you ? unit.comboPoints : 0));
+        }
 }
