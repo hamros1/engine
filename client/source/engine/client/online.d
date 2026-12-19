@@ -1,6 +1,10 @@
 /// One ordered connection. The app supplies the open link and elapsed local steps.
 module engine.client.online;
 
+import engine.client.camera : FollowCamera;
+import engine.client.input.controls : Controls;
+import engine.client.targeting : Targeting;
+import engine.client.view.fighter : Side;
 import engine.client.play : Notice, Play;
 import engine.client.predict.feedback : Feedback;
 import engine.client.state : ClientState;
@@ -8,11 +12,12 @@ import engine.client.view.matchview : MatchView;
 import engine.core.bytes : ByteWriter;
 import engine.core.time : ticksPerSecond;
 import engine.game.collision : CollisionMap;
-import engine.game.defs : SpellId;
+import engine.game.defs : ClassId, SpellId;
 import engine.game.events : CastFailed, GameEvent;
 import engine.game.rules : Rules;
 import engine.game.step : StartAttack, StopAttack, UseSpell;
-import engine.game.unit : UnitId;
+import engine.game.unit : Medium, UnitId;
+import engine.uimodel.views : ScreenView;
 import engine.net : Connection, LinkState, NetChannel = Channel, Packet;
 import engine.protocol;
 import wire = engine.protocol.messages;
@@ -24,10 +29,14 @@ final class Online
     private Connection link;
     private ulong nextPing;
     private uint sequence;
-    Feedback feedback;
+    private Feedback feedback;
+    private Side[ClassId] outfits;
+    private ulong localStep;
+    private bool finished;
+    private ubyte points;
     ClientState client;
     MatchView view;
-    bool entered;
+    private bool entered;
     string stopped;
 
     this(Connection link, string ticket, const Rules rules, const CollisionMap map)
@@ -58,7 +67,7 @@ final class Online
     }
 
     /// The simulated transport can consume a packet without delivering one yet.
-    void read(ulong step)
+    private void read(ulong step)
     {
         client.beginStep(step);
         while (!client.closed)
@@ -152,12 +161,134 @@ final class Online
     }
 
     /// The bar, pose and loop all follow the same prediction.
-    void followCast(Play play)
+    private void followCast(Play play)
     {
         const spell = client.world.casts.shown.spell;
         SpellId stopped;
         if (!feedback.followCast(spell, stopped))
             return;
         play.presentation.followCast(stopped, spell);
+    }
+
+    void begin(const(Side)[] sides)
+    {
+        foreach (side; sides)
+            outfits[side.class_] = side;
+    }
+
+    /// Animation time can be capped, but beginStep counts even a pause. Do not
+    /// send a burst of old inputs after the server has already guessed them.
+    bool read(Play play)
+    {
+        const until = cast(ulong) play.elapsedSteps;
+        if (until > localStep + ticksPerSecond / 4)
+            localStep = until - 1;
+        while (localStep < until && !stopped.length)
+        {
+            read(++localStep);
+            if (!ready)
+            {
+                play.presentation.speaker.hush();
+                continue;
+            }
+            if (client.isQuiet)
+                play.presentation.hud.error("The server does not answer");
+            if (entered)
+                play.notices ~= Notice(client.world.area);
+            return true;
+        }
+        return false;
+    }
+
+    /// Apply this step's input and answers before showing the corresponding events.
+    void advance(Play play, float[2] size)
+    {
+        auto picture = &client.world;
+        const changed = view.arrange(*picture);
+        if (entered)
+        {
+            play.actions.controls = Controls.init;
+            play.actions.controls.facing = picture.own.state.body_.facing;
+            feedback = Feedback.init;
+            finished = false;
+            points = 0;
+        }
+        if (playing)
+        {
+            play.actions.controls.pass(1.0f / ticksPerSecond, picture.own.state.body_.medium == Medium.air);
+            if (!picture.own.state.mayTurn)
+                play.actions.controls.facing = picture.own.state.body_.facing;
+            send(client.move(play.actions.controls.take, play.actions.controls.facing));
+        }
+        view.update(*picture, picture.clock.tick(localStep));
+        play.world = view.world;
+        if (entered || changed)
+            arrange(play);
+        entered = false;
+        if (playing)
+        {
+            play.click(size, play.world.unit(play.own).body_.position);
+            give(play);
+        }
+        if (points != play.world.unit(play.own).comboPoints)
+        {
+            // Vitals reports the count but not which target owns it.
+            points = play.world.unit(play.own).comboPoints;
+            play.notices ~= Notice(points);
+        }
+        foreach (ref answer; client.world.answers)
+        {
+            play.notices ~= Notice(answer);
+            if (feedback.refused(answer))
+                play.presentation.refused(answer.request);
+        }
+    }
+
+    void hearServer(Play play)
+    {
+        foreach (ref event; play.world.events)
+        {
+            play.presentation.heard(event, feedback.predicted(play.own, event));
+            play.describe(event);
+        }
+        followCast(play);
+        if (play.world.ended && !finished)
+        {
+            finished = true;
+            play.notices ~= Notice(client.world.match);
+        }
+    }
+
+    /// Somebody came or left, or a match begins. Whoever stays goes on with what they do.
+    private void arrange(Play play)
+    {
+        play.own = view.own;
+        Side[] sides;
+        foreach (ref unit; play.world.units)
+            sides ~= outfits[unit.class_];
+        if (!entered)
+        {
+            const moves = view.moves;
+            const selected = play.targeting.target;
+            play.targeting.renumber(moves);
+            if (selected && !play.targeting.target)
+                play.presentation.hud.targetChanged();
+            play.presentation.arrange(play.own, sides, moves);
+        }
+        else
+        {
+            play.presentation.speaker.hush();
+            play.targeting = Targeting.init;
+            play.presentation.hud.targetChanged();
+            play.presentation.begin(play.world, play.own, sides);
+            play.actions.controls.camera = FollowCamera(sides[play.own.value - 1].fighter.eyes, play.world.rules.movement.bodyHeight);
+            play.bar = sides[play.own.value - 1].bar;
+        }
+    }
+
+    ScreenView screen(Play play)
+    {
+        return play.presentation.models.connected(play.world, play.own, play.targeting.target, play.bar, play.actions.plates,
+            view.names, client.world.casts.shown, client.nowMs);
     }
 }

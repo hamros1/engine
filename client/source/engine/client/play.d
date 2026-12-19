@@ -12,11 +12,11 @@ import engine.game.events;
 import engine.game.step : Command, StartAttack, StopAttack, StopCasting, UseSpell;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
-import engine.protocol.messages : CastSpell;
+import engine.protocol.messages : CastAnswer, CastSpell, EnterArea, MatchState;
 import std.sumtype : match, SumType;
 
 /// The app decides how to report these. Commands never wait on this queue.
-alias Notice = SumType!(bool, CastFailed, UnitDied, Damaged, CastSpell);
+alias Notice = SumType!(bool, CastFailed, UnitDied, Damaged, CastSpell, CastAnswer, EnterArea, MatchState, ubyte);
 
 final class Play
 {
