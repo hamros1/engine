@@ -447,6 +447,18 @@ unittest // The old answer must not take back the next press, even for the same 
     assert(abs(view.casts.shown.filled(p.client.nowMs) - filled) < 1e-9);    // no jump when confirmed
     // Frostbolt with the baseline talents and haste takes 1856 ms. At 928 ms the remaining part is half full.
     assert(abs(view.casts.shown.filled(p.client.nowMs + 928) - (filled + (1 - filled) / 2)) < 1e-9);
+
+    // A later refusal uncovers this confirmed bar, with its original progress and global deadline.
+    const confirmedAt = p.client.nowMs;
+    fight.run(11);
+    p.castSpell(fireball, 2);
+    assert(view.casts.shown.spell == fireball && view.casts.shown.globalLeft(p.client.nowMs) == 1500);
+    fight.run();
+    assert(view.answers.length == 1 && view.answers[0].request == 3 && view.answers[0].result == CastResult.casting);
+    const now = p.client.nowMs;
+    assert(abs(now - confirmedAt - 200) < 1e-9);        // 12 steps
+    assert(view.casts.shown.spell == bolt && abs(view.casts.shown.filled(now) - (filled + (1 - filled) * 200 / 1856)) < 1e-9);
+    assert(abs(view.casts.shown.globalLeft(now) - (1216 - 200)) < 1e-9);
     p.send(StopCasting(next.request));
     fight.run();
     assert(!view.casts.shown.spell && view.casts.shown.globalLeft(p.client.nowMs) == 0);

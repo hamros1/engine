@@ -54,6 +54,8 @@ casts already in progress and identifies previously hidden aura sources and cast
 **Leaving sight and ending a match.** Live aura casters and cast targets become unknown on removal. Past hits keep their participants.
 A match result stops local cast bars, including a confirmed cast still recorded in the final server state. Whole fights now check damage totals
 against health lost and cover jitter reversing login order or separating the result from the last snapshot.
+A second press refused during a confirmed cast must restore the first bar with its elapsed time and original cooldown. A deliberate fault
+that erased the bar now fails the rehearsal test.
 
 **TLS check.** A separate local probe ran two instances of `ClientState` against `House` on Linux loopback with a temporary development certificate.
 It measured 7.00001 yards in 60 running inputs, saw an aura on both clients, replaced a connection with the aura and cooldown active, and checked
