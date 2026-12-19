@@ -23,6 +23,7 @@ final class Hud
     const ColourId[string] colourNames;
     private const TextStyleId[string] styleNames;
     private Vec2 window;
+    private float barWidth;
 
     private UnitFrame player, target;
     private CastBar ownCast, targetCast;
@@ -53,6 +54,7 @@ final class Hud
         targetCast = CastBar(ui, ui.create("targetCast", target.root));
         combo = ui.create("combo", target.root);
         const bar = ui.create("actionBar");
+        barWidth = ui[bar].size.x;
         foreach (i, ref button; buttons)
         {
             button.root = ui.create("actionButton", bar);
@@ -69,11 +71,13 @@ final class Hud
         return ui.colour(colourNames[name]);
     }
 
-    void resize(float width, float height, const Font[] fonts)
+    float fitBar(float width) const { return width / barWidth; }
+
+    void resize(float width, float height, const Font[] fonts, float maxScale = float.infinity)
     {
         window = Vec2(width, height);
         this.fonts = fonts;
-        ui.resize(width, height, fonts);
+        ui.resize(width, height, fonts, maxScale);
     }
 
     /// The button gives way for a moment.

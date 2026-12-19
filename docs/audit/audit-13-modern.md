@@ -7,7 +7,7 @@ through that wiki. **[summary]** = seen only in a search summary, page not opene
 
 ## Summary
 
-1. **Blizzard made the game answer faster, and kept it that way:** a queue for the next ability (2010), actions handled at once instead of in 400 ms groups, casting on key press as default. We should have all three from the start.
+1. **Blizzard changed how the game responds.** Cataclysm extended queuing to the global cooldown after instants. Other changes included shorter batching intervals and casting on key press by default.
 2. **They cut control in PvP again and again**, in 2014 and twice in 2026, each time because players could not act. That is the strongest design signal in this report. It is tuning, so not yet.
 3. **They removed the numbers that only repay a penalty:** hit, expertise, resilience, PvP power. For us this is later, and only in `data/tuning`.
 4. **Midnight lets addons show combat facts but not know them.** The same idea is cheap for us now and very expensive later: scripts bind a bar to a value without being able to read the value.
@@ -20,7 +20,7 @@ through that wiki. **[summary]** = seen only in a search summary, page not opene
 
 | Change | Patch, date | Why, and source |
 |---|---|---|
-| **Queue for the next ability.** A press shortly before the global cooldown ends is kept and runs when it ends | Cataclysm beta 2010; the setting is dated 4.0.3, 2010-11-16 | An addon author says the queue itself came in 4.0.1 (2010-10-12). In the first version a queued press could not be replaced. Blizzard said a newer press should override it, and the length became a setting in milliseconds; "around your ping" was the advice [Queue2010] [QueueAddon] [QueueCVar] |
+| **Queue after instant abilities.** The client can submit a request before the global cooldown ends | Cataclysm beta, 2010 | Wrath already allowed early requests during longer casts. Blizzard discussed waiting for the GCD, adjusting the window and replacing a queued action [Queue2010]. See [timing evidence](spell-queue-335a.md) |
 | Two settings merged into one, `SpellQueueWindow` | 7.2.0, 2017-03-28 | No reason found [QueueOld] |
 | **Cast on key press** is the default; release is the choice | Date not found. Default "on" today | [KeyDown]. 3.3.5a casts on release (audit 10 §6) |
 | Hold the key to keep casting; hold and release for charged spells | 10.0.0, 2022-10-25 | Blizzard said: accessibility, fewer repeated presses [HUD10] [Access10] |
@@ -206,7 +206,7 @@ change events, and **options described by one table** that also feeds search. Bo
 
 | # | Change | When | Reason | Numbers | Touches |
 |---|---|---|---|---|---|
-| 1 | Queue for next ability, 400 ms, **newest press wins** | Start | Takes latency out of the rhythm; Blizzard's first version without replacing failed | Yes | `game`, tuning |
+| 1 | Queue for next ability, 400 ms, **newest eligible queued press wins** | Start | Our choice lets a player change the next spell before it starts | Yes | `game`, tuning |
 | 2 | Cast on key press | Start | Saves the length of a key press each time | No | `platform`, `client` |
 | 3 | No 400 ms groups | Start | Plainly more responsive. Same-tick trades get a rule instead | Yes, a rule | `game`, `server` |
 | 4 | Loss of control banner | Start | Cheap, and answers "why can I not act?" | No | `client`, `uimodel` |
@@ -252,8 +252,8 @@ then applied. Both polymorphs then land, on purpose, and nobody wins by unit num
 
 | Audit | What it says | What I found |
 |---|---|---|
-| 11 §4, point 6 | The queue came in 4.0.3 | The *setting* did. Blizzard discussed the queue in the beta before, and an addon author dates it to 4.0.1. Its conclusion stands: not 3.3.5a, so `queueMs` leaves `data/baseline`. The file even says "queueMs is ours" |
-| 11 §4 | Says nothing about a second press while one waits | It must replace the first. This was Blizzard's own first mistake |
+| 11 §4 | Early casts and the later queue setting | A setting dates the control. [Wrath evidence](spell-queue-335a.md) already shows early casts. Our general 400 ms window stays in `data/tuning` |
+| 11 §5 | Replacing a waiting press | Our server replaces a queued request with a newer eligible queued request. The original Wrath ordering is unknown |
 | 11 §5 | "We never group" | Agreed, but 3.3.5a most likely did. This is a **deliberate difference from 3.3.5a** and should be written down as one. Only the Classic change is confirmed first-hand |
 | 11 §5 and 7 §17.4 | 11: numbers wait for contact, at most 200 ms. 7: up to 700 ms for white swings, ability numbers at once | **They contradict each other.** Modern sources do not settle it. Measurement 3 and 4 will |
 | 7 §17.1 and 11 §13.1 | Own instant attacks start on the key press | Agree with each other. I found nothing on whether modern WoW does it |
@@ -280,7 +280,7 @@ person notes times without knowing what is expected. Twenty repeats each unless 
 | 4 C | Sinister Strike and Eviscerate: the same | Standing and running | Audit 7 §8, audit 11; whether the legs stop |
 | 5 C | Missile: time from hand to target at 10, 20, 30 yards and on a running target | Frame count | Audit 11, the factor of two |
 | 6 C | Speeds: run, back, sideways, turn, jump height and time, falling | Between marked points, 10 repeats | `movement` in baseline, audit 3 |
-| 7 C | Press again and again at the end of the global cooldown: how much is lost? | Gap between casts, 50 each delay | No queue; what our queue gives |
+| 7 C | When does the client send a second action? | Try one input at a time around the GCD and cast end, after an instant and a long cast. Record send, start, refusal and cast ID | Local timing only. Use [historical evidence](spell-queue-335a.md) for the server |
 | 8 S | Diminishing returns: 100, 50, 25, 0 and the real reset (15 s or 15-20?) | Old arena videos with visible timers, at least 30 chains | `diminishing_groups`. Wiki says Classic varies between 15 and 20 s; we use 15 |
 | 9 S | Two controls at once: how often do both land, how far apart? | Old arena videos, frame by frame | The 400 ms groups, decision 2 |
 | 10 S | Miss, dodge, critical hits and damage with known gear | Old logs, at least 2,000 swings; 5% is then known to about 1% either way | Audit 1, `combat_rules`, resilience |
@@ -289,9 +289,9 @@ Start with 1, 3 and 8. The first two cost an evening; the third can change a num
 
 # Part F. Decisions and limits
 
-## Open decisions for the user
+## Decisions and open questions
 
-1. **Move `queueMs` to `data/tuning`, newest press wins?** *Suggestion: yes.*
+1. **Queue policy, implemented.** One request per caster, with `queueMs` in `data/tuning`. Newer queued requests replace older ones.
 2. **No 400 ms groups, and same-tick effects all land?** A stated difference from 3.3.5a. *Suggestion: yes.*
 3. **Show diminishing returns, control banner and wasted interrupts from the first slice?** 3.3.5a shows none of them. *Suggestion: yes; no number changes.*
 4. **Scripts may show secret values but not read them?** *Suggestion: yes, as a rule of `uimodel` now, even though addons are not open.*
@@ -315,7 +315,7 @@ Start with 1, 3 and 8. The first two cost an evening; the third can change a num
 ## Sources
 - [P5.0.4](https://warcraft.wiki.gg/wiki/Patch_5.0.4) · [P5.1.0](https://warcraft.wiki.gg/wiki/Patch_5.1.0) · [P6.0.2](https://warcraft.wiki.gg/wiki/Patch_6.0.2) · [P7.0.3](https://warcraft.wiki.gg/wiki/Patch_7.0.3)
 - [P9.2.5](https://warcraft.wiki.gg/wiki/Patch_9.2.5) · [P12.0.0](https://warcraft.wiki.gg/wiki/Patch_12.0.0) · [P12.1.0](https://warcraft.wiki.gg/wiki/Patch_12.1.0) · [Pushback](https://warcraft.wiki.gg/wiki/Pushback)
-- [Queue2010](https://www.engadget.com/2010/10/08/global-cooldown-rework-in-cataclysm/) · [QueueAddon](https://www.wowinterface.com/downloads/info18801.html) · [QueueCVar](https://warcraft.wiki.gg/wiki/CVar_SpellQueueWindow) · [QueueOld](https://warcraft.wiki.gg/wiki/CVar_maxSpellStartRecoveryoffset)
+- [Queue2010](https://www.engadget.com/2010-10-08-global-cooldown-rework-in-cataclysm.html) · [Kalgan on GCD timing](https://www.mmo-champion.com/content/2007-Custom-Latency-Tolerance-Muffins-Part-3-Camel-Mount-Guild-Cap?page=3) · [QueueOld](https://warcraft.wiki.gg/wiki/CVar_maxSpellStartRecoveryoffset)
 - [KeyDown](https://warcraft.wiki.gg/wiki/CVar_ActionButtonUseKeyDown) · [HUD10](https://worldofwarcraft.blizzard.com/en-us/news/23841481) · [Access10](https://worldofwarcraft.blizzard.com/en-us/news/23876525/) · [Aspect](https://warcraft.wiki.gg/wiki/Animal_Aspects)
 - [GCD8](https://us.forums.blizzard.com/en/wow/t/bfa-alpha-gcd-changes/13035) · [Assist](https://worldofwarcraft.blizzard.com/en-us/news/24205457) · [Counterspell](https://warcraft.wiki.gg/wiki/Counterspell) · [Interrupt](https://warcraft.wiki.gg/wiki/Interrupt)
 - [Reforging](https://warcraft.wiki.gg/wiki/Reforging) · [Versatility](https://warcraft.wiki.gg/wiki/Versatility) · [Resilience](https://warcraft.wiki.gg/wiki/PvP_Resilience) · [Power](https://warcraft.wiki.gg/wiki/PvP_Power)

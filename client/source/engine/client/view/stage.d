@@ -103,6 +103,18 @@ final class Stage
         return motionsOf(weapons[Hand.main] != noWeapon ? weapons[Hand.main] : weapons[Hand.off]).ready;
     }
 
+    void predictInstant(UnitId id, SpellId spell, uint request)
+    {
+        const motion = motionsOf(spell).launch;
+        if (motion != Motion.idle)
+            actor(id).animator.act(motion, request);
+    }
+
+    void refused(UnitId id, uint request)
+    {
+        actor(id).animator.refused(request);
+    }
+
     void heard(const GameEvent[] events)
     {
         foreach (ref event; events)
@@ -182,7 +194,7 @@ final class Stage
 
     private void hear(const Damaged blow)
     {
-        if (blow.spell || blow.periodic)
+        if (!blow.source || blow.spell || blow.periodic)
         {
             results ~= blow;
             return;

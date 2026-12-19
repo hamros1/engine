@@ -22,9 +22,7 @@ void requestCast(World world, ref Unit caster, SpellId spell, UnitId target, uin
         begin(world, caster, spell, target, request);
         return;
     }
-    const waits = reason == CastFailure.casting || reason == CastFailure.globalCooldown
-        || reason == CastFailure.cooldown;
-    if (waits && readyAt(world, caster, spell) <= world.now + fromMs(world.rules.tuning.queueMs))
+    if (mayQueue(world, caster, spell, reason))
     {
         Cast waiting = {spell: spell, target: target, request: request};
         caster.queued = waiting;
@@ -153,19 +151,46 @@ private CastFailure whyTooDear(const World world, const ref Unit caster, const r
     return spell.flags.has(SpellFlag.finisher) && caster.comboPoints == 0 ? CastFailure.needsComboPoints : CastFailure.none;
 }
 
+bool mayQueue(const World world, const ref Unit caster, SpellId spell, CastFailure reason) @safe
+{
+    const waits = reason == CastFailure.casting || reason == CastFailure.globalCooldown || reason == CastFailure.cooldown;
+    return waits && readyAt(world, caster, spell) <= world.now + fromMs(world.rules.tuning.queueMs);
+}
+
+struct CastTimes
+{
+    uint castMs, globalMs;
+}
+
+private double speedOf(const ref Unit caster, const ref SpellDef spell) @safe
+{
+    return spell.defense == Defense.magic ? caster.stat(Stat.castSpeed) / 100 : 1;
+}
+
+/// What the client expects before an answer.
+CastTimes timesOf(const World world, const ref Unit caster, const ref SpellDef spell) @safe
+{
+    return timesOf(world, caster, spell, speedOf(caster, spell));
+}
+
+private CastTimes timesOf(const World world, const ref Unit caster, const ref SpellDef spell, double speed) @safe
+{
+    const floor = world.rules.combat.globalCooldownMinMs;
+    const globalMs = spell.globalCooldownMs ? cast(uint) max(spell.globalCooldownMs / speed, floor) : 0;
+    const castMs = cast(uint) max(0, modified(world.rules, caster, spell, SpellProperty.castTime, spell.castMs) / speed);
+    return CastTimes(castMs, globalMs);
+}
+
 private void begin(World world, ref Unit caster, SpellId id, UnitId target, uint request) @safe
 {
     const spell = world.rules.spell(id);
-    const speed = spell.defense == Defense.magic ? caster.stat(Stat.castSpeed) / 100 : 1;
+    const speed = speedOf(caster, spell);
     if (!spell.flags.has(SpellFlag.keepsStealth))
         breakAuras(world, caster, AuraBreak.casting);
-    if (spell.globalCooldownMs)
-    {
-        const floor = world.rules.combat.globalCooldownMinMs;
-        const ms = max(spell.globalCooldownMs / speed, floor);
-        caster.globalCooldownEnds = world.now + fromMs(cast(uint) ms);
-    }
-    const castMs = cast(uint) max(0, modified(world.rules, caster, spell, SpellProperty.castTime, spell.castMs) / speed);
+    const times = timesOf(world, caster, spell, speed);
+    if (times.globalMs)
+        caster.globalCooldownEnds = world.now + fromMs(times.globalMs);
+    const castMs = times.castMs;
     if (castMs == 0)
     {
         launch(world, caster, id, target, request);

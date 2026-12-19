@@ -206,7 +206,7 @@ means a change. The reports list about 60 in all; the others can wait for their 
 | 5 | Does hilly ground block line of sight? | Yes |
 | 6 | Miss chance against equal-level targets? | Yes, WoW's 5% and 4%; follows from 2 |
 | 7 | Periodic damage: fixed when applied, or following the caster's stats? | Fixed when applied |
-| 8 | Pressing a spell early: allow a short queue? | Yes, up to 400 ms |
+| 8 | Pressing a spell early | Our window is 400 ms. [Wrath timing evidence](audit/spell-queue-335a.md) |
 | 9 | Boss scripts in D, in their own module? | Yes |
 | 10 | Two enemy factions or one population? | **One population**; sides are made per match |
 | 11 | Loot shared or personal? Who owns a kill? | Personal; everyone who helped |

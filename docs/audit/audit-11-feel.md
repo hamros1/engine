@@ -16,7 +16,7 @@ frames and text (17), sounds (22) and visuals (23); this document adds detail an
 3. **A missile never decides anything, but lands on time.** It leaves the hand late, so it flies faster, at most twice as fast.
 4. **A melee number waits for the blade to touch.** Health and the combat log do not.
 5. **Sound is mostly about what is *not* played:** small limits per group, three copies of one sound, no immediate repeats.
-6. **The 400 ms queue in `combat_rules` is not from 3.3.5a.** It came in patch 4.0.3 [W1]. Keep it, but in `data/tuning`.
+6. **Wrath could chain casts.** A second request could reach the server before the first finished. Our 400 ms window is a tuning choice. See [the build 12340 evidence](spell-queue-335a.md).
 
 ## 1. Sound engine
 
@@ -147,7 +147,7 @@ cannot be seen: one plain grey sphere. Freezing, tinting and opacity stay, becau
 
 ## 4. From key press to answer
 
-Time 0 is the press, with RTT 100 ms. "WoW" is what the source does.
+Time 0 is the action, with RTT 100 ms. The default WoW action button acts on key release (audit 10 §6). Studio acts on key down.
 
 | Time | Fireball in WoW | Sinister strike in WoW | Ours, proposed |
 |---|---|---|---|
@@ -159,7 +159,7 @@ Time 0 is the press, with RTT 100 ms. "WoW" is what the source does.
 | 100 + cast | Launch; the missile leaves the hand a little later | | Same |
 | + flight | Missile lands; the number arrives with the packet | | One moment: both together |
 
-**Checks before sending** (Spell_C:8168-8546; Unit_C:15866-16130): alive and in control; the same spell is not already waiting; reagents, combo points, range; then cooldown and global
+**Checks before sending** (Spell_C:8168-8546; Unit_C:15866-16130): alive and in control; a pending repeat can be rejected on cooldown or for specific spell flags; reagents, combo points, range; then cooldown and global
 cooldown, power, stun, silence, fear, movement, form, stealth. **Line of sight and facing are not checked here**; I found only the server's answer for them. Ours has one function for both
 sides, so it can check them too (GP §4).
 
@@ -168,12 +168,15 @@ sides, so it can check them too (GP §4).
 **The server's start** (Spell_C:919-1105). The bar begins when the packet arrives, with the server's duration. It is therefore one RTT late but **ends when the launch arrives**, give or take uneven latency, so it hardly
 ever fills and then waits. **The launch** (1745-2400) starts the cooldown, plays the cast kit, and sets power to the server's value. Between packets, power regenerates locally (Unit_C:17890-17945).
 
-**Refusal** (Spell_C:1638-1676, 6251-6695, 1249-1316). Fizzle, text or voice, global cooldown removed, pose and loop ended. The bar turns red, says "Failed" or "Interrupted", stays
-1 s and fades (FX:castingbarframe.lua). Success turns it green with a short flash.
+**Refusal** (Spell_C:1638–1676, 6251–6695, 1249–1316). A failure can give an error and fizzle. Server refusal can clear the attempted
+spell's start cooldown. The default bar checks the cast ID before showing failure or interruption (FX:CastingBarFrame.lua:119–152).
+A failed follow-up leaves the first bar running. A successful cast ends with a green flash.
 
 **Cancelling by moving** is local: the cast ends at once and the server is told (Spell_C:5600-5615). Pushback sends the new delay, and the bar jumps back.
 
-**No queue.** In 3.3.5a a press during the global cooldown is an error, so players mash the key. The queue came in 4.0.3 [W1].
+**Early requests.** A matching global cooldown can block sending. Once it expires, the client can send another request
+while a longer cast is still running [W1]. A too-early request can fail. The next visible timed cast starts its own bar on the server's start.
+See [the spell queue audit](spell-queue-335a.md) for what Blizzard confirmed, the timing estimates and the later Cataclysm change.
 
 **Auto attack** (Player_C:4599-4675, 8266-8330; Unit_C:17151-17342). Pressing attack, or any melee ability, sends "attack" and selects the target. With no target, the nearest enemy is
 chosen. Nothing swings until the server reports a swing. An enemy that attacks you becomes your target if you have none.
@@ -203,7 +206,13 @@ Ours also moves at once, but is corrected (SV "Movement").
 **Cast bar: predict, then correct the end, never the start.** On `CastStarted`, keep the filled part and stretch the rest so the bar is full when the launch is due to *arrive*. At 100 ms that makes a 3 s cast
 about 3% slower, which nobody sees, and the bar still never waits when full. Without the stretch it is full one RTT early, and a player who then moves cancels their own spell.
 
-**A press on the first ready tick (ours).** The server handles new commands before it tries the queue (`game.step`). If a newer request starts
+**Repeated presses (ours).** In `Spell_C.cpp`, `StartSpellCastVisuals` (919–972) sets the UI cast for a positive cast time on
+the start packet. The check for a pending spell (8358–8370) can discard a repeat during cooldown. Our first bar is visible even
+before that packet. While it runs, send a permitted follow-up with its own request number but wait for acceptance before showing
+it. This also applies to the 400 ms queue. A dropped or refused follow-up leaves the running cast alone.
+
+**A press on the first ready tick (ours).** The server handles new commands before it tries the queue (`game.step`).
+A client can predict a ready press that the server queues because their clocks disagree. If a newer request starts
 a cast first, show that confirmed bar and global timer ahead of the older queued prediction. Keep the older request until its own answer arrives.
 Pause its bar at the progress shown when the newer key was pressed. Otherwise a longer intervening cast could leave the queued bar full at the start.
 An instant that starts a global cooldown can also keep the older request waiting. Pause the prediction once, even across several such instants.
@@ -386,7 +395,7 @@ Speed stays in `SpellDef` because it is a rule. `cook` needs an importer for WAV
 
 1. **Predict the swing of instant attacks?** WoW does not. *Suggestion: yes*, with section 5's refusal rule.
 2. **Predict the cast bar (GP §4)?** WoW does not. *Suggestion: yes*, with a corrected end.
-3. **The 400 ms queue.** *Suggestion: keep; move it to `data/tuning`* as our first deliberate change, so `data/baseline` stays WoW.
+3. **The 400 ms queue.** Kept in `data/tuning` as our choice. The original server window remains unknown.
 4. **A grey sphere for missiles while effects are off?** *Suggestion: yes.* Add it to LOOK, with frozen pose and stealth opacity.
 5. **Sounds in the slice.** LOOK says five plain sounds and also WoW's stand-ins. *Suggestion: use the 35 of section 3* plus swings, impacts, steps, click and fizzle.
 6. **Spoken errors.** *Suggestion: off*; text and fizzle, same 3 s rule.
@@ -401,12 +410,12 @@ Speed stays in `SpellDef` because it is a rule. `cook` needs an importer for WAV
 - The server's batching in 3.3.5a. The public statements are about the years before 2014 and Classic.
 - SI2 vehicles, creature voices, reverb and headphone processing: only seen.
 - The headers of files outside `Sound/Spells`. Whether the client's 1024 × 4 buffer is what a modern system really uses.
-- Web: I opened W2, W3 (a player's repost), W4, W6, W9, W10, W11 and W12. **W1, W5, W7 and W8 are from search summaries.** W1's wiki refused the download.
+- Web: I opened W2, W3 (a player's repost), W4, W6, W9, W10, W11 and W12. **W5, W7 and W8 are from search summaries.** The [spell queue audit](spell-queue-335a.md) lists the sources checked for W1.
 - All thresholds marked [guess], and the licences of any replacement sounds.
 
 ## Sources
 
-- **W1** [Spell queue setting, history](https://warcraft.wiki.gg/wiki/CVar_reducedLagTolerance)
+- **W1** [Slouken on early casts in patch 2.3](https://www.bluetracker.gg/wow/topic/us-en/2856200919-stop-casting-question/), posts 10, 14 and 15
 - **W2** [WoW Classic 1.13.7 patch notes](https://us.forums.blizzard.com/en/wow/t/942908/1)
 - **W3** [Forum thread on the 2014 change](https://us.forums.blizzard.com/en/wow/t/please-find-a-way-to-reintroduce-the-spell-batching-system-that-was-changed-removed-in-2014/25038); the polymorph example: [wowisclassic.com](https://www.wowisclassic.com/en/news/spell-batching-classic-wow-confirmed/) (summary only)
 - **W4** [Claypool, Latency and player actions in online games](https://ftp.cs.wpi.edu/pub/techreports/pdf/06-13.pdf)

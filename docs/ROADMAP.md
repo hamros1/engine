@@ -5,17 +5,21 @@ when a step is finished, and what must not happen on the way. It does not repeat
 
 ## Continue here
 
-**Where we are, 19 December 2026.** Step 2 is on `client-world` for review. The headless client now builds the match from messages in
-`client/source/engine/client/state.d`. The two programs are still separate. Studio runs its own fight and the server runs matches behind the gate.
+**Where we are, 19 December 2026.** Step 2 was reviewed and merged locally into `main` at `a31ed1b`.
+Step 3 is on `codex/studio-server` for review. [STATUS.md](STATUS.md) gives the commands, measurements and limits.
+Read section 8 before reviewing. After review and the user's agreement, stop for people to play (step 4).
 
-**The next task after review is step 3**, the fight on screen through the server (section 4). Use the same `ClientState` as the tests in
-`apps/rehearse/test/engine/apps/rehearse/test/world.d`. The bar at the press, rollback by request number and rounding before prediction are already there.
-Send the `AreaReady` returned by `ClientState.read` for each `EnterArea`. Wait for `world.own` before moving or pressing a spell.
-Pass elapsed local steps to `beginStep`, including time spent paused. The interpolation clock uses the difference between local and server steps.
-On rejoining a running match the spawn can precede the first movement snapshot. Both ends must use the new protocol hash.
-The caller supplies the expected cast and global cooldown times. Nothing has connected this picture to the HUD yet.
+### Step 3 review
 
-### Step 2 review: the client's picture of the world
+Read audits 11 §§4–5, 14 and 8 §§4.5–4.7, ARCHITECTURE §§2–3, GAMEPLAY §4 and LOOK.
+Follow the window loop in Studio's `main.d`, the connection in `online.d`, the controls and presentation in `fight.d`,
+and `client/source/engine/client/view/matchview.d` back to the same `ClientState` used in `apps/rehearse`. Check the first movement snapshot
+on re-entry, the elapsed clock across a pause, visibility changes and the next match on the same connection.
+Try two windows with `--loss`. Have a target enter stealth just before the other window presses a cast.
+Check the bar, cooldown, pose and sound after the refusal, including when a previous cast is still running.
+Check that the offline fight and script still work.
+
+### Step 2 reference for review
 
 Read first:
 
@@ -27,7 +31,7 @@ Read first:
 | What may import what | ARCHITECTURE.md §2 and §3 |
 | What the server sends, and when | `server/source/engine/server/area.d`, `translate.d` |
 | A test client that already reads every message | `server/test/engine/server/test/support.d` |
-| What exists and is to be used again | `client/source/engine/client/predict`; `hud.d` there will later read this picture |
+| What exists and is to be used again | `client/source/engine/client/predict`, `models.d` and `hud.d` |
 | How WoW's client keeps units, auras and cooldowns | `~/wow-dev/WoW/Source/Object/ObjectClient` |
 
 What it must do:
@@ -90,7 +94,7 @@ Only the user changes these. The whole list is under "Open decisions" in STATUS.
 - PvP first: arenas, then battlegrounds, with creatures in them. One population.
 - A neutral look. No generated art, no placeholder people made of boxes, no spell glow until the fight is fun.
 - Nothing from the earlier engine or from dmangos.
-- Our changes to WoW: own casts and instant attacks show at the key press, and a press up to 400 ms early is kept (`data/tuning`).
+- Our choices include showing ready casts and instant attacks on key down and keeping one eligible request up to 400 ms early (`data/tuning`). [Wrath timing evidence](audit/spell-queue-335a.md).
 - Encrypted TCP, not QUIC. PostgreSQL. WoW's widget model, not its interface files.
 
 ## 3. Where things are
@@ -114,8 +118,8 @@ In this order. A step is finished when its proof holds, `tools/check.sh` passes 
 | # | Step | Read first | Finished when |
 |---|---|---|---|
 | 1 | ~~Finish `net`~~ Done on 19 December 2026: the last message before a close arrives over TLS, 1000 small messages in 100 steps take 186 segments with acknowledgements, and `flush` sends without reading | | |
-| 2 | ~~The client's picture of the world from messages.~~ Built on `client-world` for review. Units, auras, casts, health and cooldowns as the server told them, in `client`, which may not import `platform` | audit 8 §4.4-4.6, audit 14, ARCHITECTURE 3 | A whole fight played through `memoryPair` gives the same picture as the rules, except for what the player may not know |
-| **3, next** | **The fight on screen, through the server.** Draw the studio's fight from step 2. The cast bar starts at the press and is taken back when refused. The client rounds its facing as the message does before it predicts | audit 11, audit 14, audit 8 §4.6 | Two windows on one computer fight each other. With 100 ms delay and 2% loss simulated, the own character does not jerk, and a refused cast leaves no trace |
+| 2 | ~~The client's picture of the world from messages.~~ Merged locally on 19 December 2026. Units, auras, casts, health and cooldowns as the server told them, in `client`, which may not import `platform` | audit 8 §4.4-4.6, audit 14, ARCHITECTURE 3 | A whole fight played through `memoryPair` gives the same picture as the rules, except for what the player may not know |
+| **3, for review** | **The fight on screen, through the server.** Built on `codex/studio-server`. Draw the studio's fight from step 2. The cast bar starts at the press and is taken back when refused. The client rounds its facing as the message does before it predicts | audit 11, audit 14, audit 8 §4.6 | Two windows on one computer fight each other. With 100 ms delay and 2% loss simulated, the own character does not jerk, and a refused cast leaves no trace |
 | 4 | **Stop: is it fun?** People play rounds by hand. Repair what they complain about: feel, sound, readability, missing abilities (Blink, trinket, Water Elemental) | audit 11 §7, the end of LOOK.md | The user says so. No agent decides this |
 | 5 | **The second half of the interface:** mouse on frames, buttons and plates, tooltips, key bindings, settings, text input | audit 10, audit 6 §14-21 | Every key can be changed, and a player needs no manual to find their abilities |
 | 6 | **Storage.** Research first (schema, migrations, pooling, backups) into `docs/audit/audit-15-storage.md`, then `store` and `characters` | SERVER.md §2, §4, §5 | The process is killed in the middle of a save, and nothing is doubled or lost |

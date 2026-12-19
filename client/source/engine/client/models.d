@@ -1,6 +1,7 @@
 /// Fills what the screens are told from the state of the game.
 module engine.client.models;
 
+import engine.client.predict.casting : CastBar;
 import engine.core.math : length, Vec4;
 import engine.core.table : Key, MaxLength, Numbered, Optional, Ref, Table;
 import engine.core.time : Tick, ticksPerSecond;
@@ -173,8 +174,38 @@ final class Models
             );
     }
 
+    /// Online, use the bar that already tracks confirmations and refusals by request.
+    ScreenView connected(const World world, UnitId own, UnitId target, const ref SpellId[12] bar,
+        PlateChoice plates, const string[] names, const CastBar shown, double now)
+    {
+        auto screen = view(world, own, target, bar, plates, false);
+        screen.player.name = names[own.value - 1];
+        if (screen.hasTarget)
+            screen.target.name = names[target.value - 1];
+        foreach (ref plate; screen.plates)
+            plate.name = names[plate.unit - 1];
+        screen.player.cast_ = CastView.init;
+        if (shown.spell)
+        {
+            screen.player.cast_ = CastView(true, "", "", cast(float) shown.filled(now), 1);
+            if (const look = looks.spell(shown.spell))
+            {
+                screen.player.cast_.name = look.title;
+                screen.player.cast_.picture = look.picture;
+            }
+        }
+        const global = cast(float) (shown.globalLeft(now) / 1000);
+        foreach (i, id; bar)
+            if (id && world.rules.spell(id).globalCooldownMs && global > screen.slots[i].cooldownLeft)
+            {
+                screen.slots[i].cooldownLeft = global;
+                screen.slots[i].cooldownTotal = cast(float) (shown.globalTotal / 1000);
+            }
+        return screen;
+    }
+
     /// Friends and enemies say whose plates show.
-    ScreenView view(const World world, UnitId own, UnitId target, const ref SpellId[12] bar, PlateChoice plates)
+    ScreenView view(const World world, UnitId own, UnitId target, const ref SpellId[12] bar, PlateChoice plates, bool includeGlobal = true)
     {
         if (spans.length > 500)
             foreach (key; spans.keys)
@@ -194,7 +225,7 @@ final class Models
                 screen.plates ~= plateOf(world, other, unit, target);
         foreach (i, id; bar)
             if (id)
-                screen.slots[i] = slotOf(world, unit, target, id);
+                screen.slots[i] = slotOf(world, unit, target, id, includeGlobal);
         return screen;
     }
 
@@ -215,7 +246,8 @@ final class Models
         view.powerColour = looks.colours[looks.lookOf(power).colour.value - 1].value;
         if (unit.isCasting)
         {
-            const total = castMs.get(unit.id.value, 0) / 1000.0f;
+            const total = unit.cast_.length.count ? unit.cast_.length.count / float(ticksPerSecond)
+                : castMs.get(unit.id.value, 0) / 1000.0f;
             view.cast_ = CastView(true, "", "", 0, total);
             if (const look = looks.spell(unit.cast_.spell))
             {
@@ -237,7 +269,7 @@ final class Models
             if (aura.ends != forever)
             {
                 one.left = secondsTo(world, aura.ends);
-                one.total = remember(world, ulong(1) << 40 | aura.id, aura.ends);
+                one.total = aura.length.count ? aura.length.count / float(ticksPerSecond) : remember(world, ulong(1) << 40 | aura.id, aura.ends);
             }
             view.auras ~= one;
         }
@@ -255,7 +287,7 @@ final class Models
         return plate;
     }
 
-    private SlotView slotOf(const World world, const ref Unit unit, UnitId target, SpellId id)
+    private SlotView slotOf(const World world, const ref Unit unit, UnitId target, SpellId id, bool includeGlobal)
     {
         const spell = world.rules.spell(id);
         SlotView slot = {there: true};
@@ -266,7 +298,7 @@ final class Models
         slot.lacksPower = reason == CastFailure.notEnoughPower;
         if (world.rules.needsTarget(id) && target && world.exists(target) && mayAttack(unit, world.unit(target)))
             slot.tooFar = !inRange(world, unit, world.unit(target), spell);
-        const own = cooldownEnds(unit, spell), shared_ = spell.globalCooldownMs ? unit.globalCooldownEnds : Tick.init;
+        const own = cooldownEnds(unit, spell), shared_ = includeGlobal && spell.globalCooldownMs ? unit.globalCooldownEnds : Tick.init;
         const ends = own > shared_ ? own : shared_;
         if (ends > world.now)
         {

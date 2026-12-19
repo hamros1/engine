@@ -103,7 +103,7 @@ Ours are tables from the start:
 | `Body` | Position, velocity, facing, size, medium (ground, air, water), platform it stands on |
 | `Combat` | One entry per opponent, held by both sides, and threat for creatures |
 | `Aura` | Spell id, **caster id**, stacks, charges, end tick, each effect's computed amount and next period. Owned once, with an **application** on each unit it affects, so one aura can cover a group |
-| `Casting` | Four slots: cast, channel, next swing, auto repeat. Also one queued request **(open)** |
+| `Casting` | One current cast and one queued request per unit. Planned slots include channel, next swing and auto repeat |
 | `PendingHit` | A launched hit under way: caster, target, arrival tick and what was already rolled |
 
 - A unit has a **list** of auras. Two casters' bleeds are two entries, and nothing is a field such as `stunTicks`.
@@ -150,9 +150,17 @@ Procs, the combat log, sounds, visuals, quests and achievements all read it. Non
    through one handler per `EffectKind`.
 8. **Emit** events.
 
-The client runs step 1 to grey out buttons. **On the key press it shows the cast bar, the global cooldown and the swing of an own instant attack at
+**Our queue.** When a cast, applicable global cooldown or spell cooldown blocks a request, the server can keep it if the
+latest of those deadlines is at most `queueMs` away (ours, 400 ms or 24 ticks). A newer request that qualifies for the queue
+replaces the waiting one. On each tick new commands run first. After updating the current cast, the server checks readiness
+again and retries the waiting request through step 1. A target can have disappeared by then.
+[Wrath also allowed early casts](docs/audit/spell-queue-335a.md). Its exact cutoff and replacement policy remain unknown.
+
+The client runs step 1 to grey out buttons. **On a ready key press it shows the cast bar, the global cooldown and the swing of an own instant attack at
 once**, and undoes them when the server refuses that request id. WoW waits for the server with all but the global cooldown; we differ on purpose.
-When the server confirms a cast, the bar keeps its filled part and stretches the rest, so it is full when the launch arrives. The client never
+A press during a predicted or confirmed cast leaves its bar, pose and global timer alone. A queued spell shows its own bar,
+global timer or instant swing only when the server starts it. Time spent waiting in the queue fills none of the next bar.
+When the server confirms a predicted cast, the bar keeps its filled part and stretches the rest, so it is full when the launch arrives. The client never
 predicts a result: damage, auras, a hit or a miss. White swings start with the server's result. Health changes at once; the number, sound and flinch
 of a swing wait for the contact in the animation, at most 0.7 s. The server runs all of it and decides.
 

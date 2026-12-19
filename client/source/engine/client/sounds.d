@@ -133,17 +133,18 @@ final class Sounds
         random = Random(1);
     }
 
-    void heard(const GameEvent[] events)
+    void heard(const GameEvent[] events, bool pressed = false)
     {
         foreach (ref event; events)
             event.match!(
                 (const CastStarted cast_) {
-                    press(cast_.caster, cast_.spell);
+                    if (!pressed)
+                        press(cast_.caster, cast_.spell);
                     casts |= cast_.caster == own;
                     of(cast_.spell, SpellMoment.aim, cast_.caster, true);
                 },
                 (const CastLaunched cast_) {
-                    if (cast_.caster != own || !casts)
+                    if (!pressed && (cast_.caster != own || !casts))
                         press(cast_.caster, cast_.spell);
                     ended(cast_.caster);
                     of(cast_.spell, SpellMoment.launch, cast_.caster);
@@ -159,7 +160,7 @@ final class Sounds
                 (const SpellLanded landed) {
                     if (landed.outcome.landed)
                         of(landed.spell, SpellMoment.land, landed.target);
-                    else if (landed.outcome == Outcome.parry)
+                    else if (landed.caster && landed.outcome == Outcome.parry)
                         parried(landed.caster, Hand.main, landed.target);
                     else if (landed.outcome == Outcome.immune)
                         add(soundOf(SoundEvent.absorb), landed.target);
@@ -185,7 +186,7 @@ final class Sounds
     /// The result of an auto attack is shown. UnitCombat_C.cpp, PlayVictimWorldFeedback and what goes before it.
     void shown(const ref Damaged blow)
     {
-        if (blow.spell || blow.periodic)
+        if (!blow.source || blow.spell || blow.periodic)
             return;
         const nothingLeft = blow.outcome.landed && blow.amount + blow.overkill == 0;
         if (blow.outcome == Outcome.parry)
@@ -216,13 +217,13 @@ final class Sounds
         add(soundOf(!somebody ? SoundEvent.deselect : hostile ? SoundEvent.select : SoundEvent.selectFriend), UnitId.init);
     }
 
-    private void press(UnitId caster, SpellId spell)
+    void press(UnitId caster, SpellId spell)
     {
         if (caster == own)
             add(soundOf(rules.spell(spell).schools.has(School.physical) ? SoundEvent.pressAbility : SoundEvent.pressSpell), UnitId.init);
     }
 
-    private void ended(UnitId caster)
+    void ended(UnitId caster)
     {
         if (caster == own)
             casts = false;

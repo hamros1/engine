@@ -61,6 +61,9 @@ final class CollisionMap
 
 @safe:
 
+    /// Studio's development view draws the triangles tested here.
+    const(Triangle)[] surface() const { return triangles; }
+
     this(Triangle[] triangles, Water[] waters)
     {
         this.triangles = triangles;

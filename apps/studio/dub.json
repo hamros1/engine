@@ -14,6 +14,12 @@
         "requireBoundsCheck"
     ],
     "dependencies": {
+        "engine-net": {
+            "path": "../../net"
+        },
+        "engine-protocol": {
+            "path": "../../protocol"
+        },
         "engine-core": {
             "path": "../../core"
         },
@@ -51,12 +57,20 @@
             "path": "../../uimodel"
         }
     },
+    "subConfigurations": {
+        "engine-net": "development"
+    },
     "configurations": [
         {
             "name": "application"
         },
         {
             "name": "unittest",
+            "dependencies": {
+                "engine-server": {
+                    "path": "../../server"
+                }
+            },
             "sourcePaths": [
                 "source",
                 "test"

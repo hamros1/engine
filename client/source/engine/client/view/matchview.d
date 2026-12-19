@@ -1,0 +1,231 @@
+/// The visible units in the form used by targeting, HUD and the shared cast checks.
+/// Never stepped. Only ClientState advances a body or predicts a cast.
+module engine.client.view.matchview;
+
+import engine.client.state : Picture, SeenUnit;
+import engine.core.time : fromMs, Tick, ticksPerSecond, toMs;
+import engine.game.auras : addPassives;
+import engine.game.collision : CollisionMap;
+import engine.game.defs;
+import engine.game.events;
+import engine.game.launch : attackOnLaunch;
+import engine.game.rules : Rules;
+import engine.game.stats : computeStats;
+import engine.game.unit;
+import engine.game.world : World;
+import wire = engine.protocol.messages;
+import std.algorithm : any, max, sort;
+
+final class MatchView
+{
+    World world;
+    UnitId own;
+    string[] names;
+    private ushort[] ids;
+    private UnitId[ushort] indices;
+    private uint matchId;
+    private ushort attacking;
+
+    this(const Rules rules, const CollisionMap map)
+    {
+        world = new World(rules, map, rules.tables.matchModes[0].id, 1);
+    }
+
+    ushort number(UnitId id) const { return id ? ids[id.value - 1] : 0; }
+    UnitId local(ushort id) const { return indices.get(id, UnitId.init); }
+
+    /// The display lists are dense. A wire number may have gaps, especially in stealth.
+    bool arrange(const ref Picture picture)
+    {
+        const fresh = matchId != picture.area.matchId;
+        if (!fresh && ids.length == picture.units.length)
+        {
+            bool same = true;
+            foreach (id; ids)
+                same &= (id in picture.units) !is null;
+            if (same)
+                return false;
+        }
+        if (fresh)
+        {
+            attacking = 0;
+            matchId = picture.area.matchId;
+        }
+        ids = picture.units.keys.sort.release;
+        indices = null;
+        names = null;
+        world.units = new Unit[ids.length];
+        foreach (i, id; ids)
+        {
+            const seen = &picture.units[id];
+            Unit unit;
+            unit.id = indices[id] = UnitId(cast(uint) i + 1);
+            unit.class_ = ClassId(seen.definition);
+            unit.side = seen.side;
+            unit.level = seen.level;
+            world.units[i] = unit;
+            names ~= seen.name;
+        }
+        own = local(picture.area.you);
+        if (!local(attacking))
+            attacking = 0;
+        return true;
+    }
+
+    void attack(UnitId target)
+    {
+        attacking = number(target);
+        world.unit(own).attacking = target;
+    }
+
+    /// Authoritative values, including aura slots and durations. Reconstruct the
+    /// local spell modifiers from the same class and effect rows as the server.
+    void update(const ref Picture picture, double serverTime)
+    {
+        world.events = null;
+        world.ended = picture.match.phase == wire.MatchPhase.over;
+        world.now = world.ended ? picture.latest : Tick(max(picture.latest.number, cast(long) serverTime));
+        world.lastAuraId = 0;
+        foreach (i, ref unit; world.units)
+        {
+            const seen = &picture.units[ids[i]];
+            const wasAlive = unit.alive;
+            const oldCast = unit.cast_;
+            unit.health = seen.vitals.health;
+            unit.alive = unit.health > 0;
+            if (wasAlive && !unit.alive)
+                world.emit(UnitDied(unit.id));
+            const power = world.rules.class_(unit.class_).power;
+            unit.powers[power].parts = seen.vitals.power * powerUnit;
+            unit.comboPoints = seen.vitals.comboPoints;
+            if (unit.id == own)
+            {
+                unit.body_ = picture.own.state.body_;
+                unit.body_.position = picture.own.shown;
+                unit.cooldowns = null;
+                foreach (spell, until; picture.cooldowns)
+                    unit.cooldowns ~= Cooldown(SpellId(spell), until);
+                unit.globalCooldownEnds = picture.globalEnds;
+                unit.attacking = local(attacking);
+            }
+            else
+            {
+                const pose = seen.track.shown(serverTime);
+                unit.body_.position = pose.position;
+                unit.body_.facing = pose.facing;
+                unit.body_.medium = pose.medium;
+                unit.body_.velocity = (pose.position - seen.track.shown(serverTime - 1).position) * ticksPerSecond;
+            }
+            unit.cast_ = Cast.init;
+            const cast_ = seen.casting;
+            if (cast_.spell && unit.alive && !world.ended)
+            {
+                unit.cast_ = Cast(SpellId(cast_.spell), local(cast_.target), cast_.end, 0, cast_.end - cast_.start);
+                if (unit.id != own && unit.cast_.spell != oldCast.spell)
+                    world.emit(CastStarted(unit.id, unit.cast_.spell, unit.cast_.target,
+                        toMs(unit.cast_.length)));
+            }
+            else if (unit.id != own && oldCast.spell && world.ended &&
+                !picture.ended.any!(end => end.caster == ids[i]))
+                world.emit(CastStopped(unit.id, oldCast.spell));
+            updateAuras(unit, *seen);
+            unit.stats[Stat.maxHealth] = seen.maxHealth;
+            unit.stats[Stat.maxMana] = seen.maxPower;
+        }
+        events(picture);
+        if (attacking && (!world.unit(own).alive || !world.unit(local(attacking)).alive))
+            attack(UnitId.init);
+    }
+
+    private void updateAuras(ref Unit unit, const ref SeenUnit seen)
+    {
+        const previous = unit.auras;
+        unit.auras = null;
+        if (unit.id == own)
+            addPassives(world, unit);
+        foreach (slot; seen.auras.keys.sort)
+        {
+            const at = seen.auras[slot];
+            const data = at.data;
+            Aura aura;
+            aura.id = (number(unit.id) << 8) | slot;
+            aura.spell = SpellId(data.spell);
+            aura.caster = local(data.caster);
+            aura.stacks = data.stacks;
+            if (data.durationMs)
+            {
+                aura.ends = at.at + fromMs(data.remainingMs);
+                aura.length = fromMs(data.durationMs);
+            }
+            foreach (ref effect; world.rules.effectsOf(aura.spell))
+                if (effect.kind == EffectKind.applyAura)
+                    aura.effects ~= AuraEffect(effect.id, effect.min);
+            unit.auras ~= aura;
+            if (!previous.any!(a => a.id == aura.id && a.spell == aura.spell && a.ends == aura.ends))
+                world.emit(AuraApplied(unit.id, aura.caster, aura.spell));
+        }
+        if (unit.id == own)
+            unit.stats = computeStats(world.rules, unit);
+    }
+
+    private void events(const ref Picture picture)
+    {
+        foreach (ref answer; picture.answers)
+            if (answer.result != wire.CastResult.done && answer.result != wire.CastResult.dropped)
+                world.emit(CastFailed(own, SpellId(answer.spell), failureOf(answer.result), answer.request));
+        foreach (ref end; picture.ended)
+        {
+            const caster = local(end.caster), target = local(end.target);
+            if (!caster)
+                continue;
+            const spell = SpellId(end.spell);
+            if (end.how == wire.CastEnd.launched)
+            {
+                world.emit(CastLaunched(caster, spell, target));
+                if (caster == own)
+                {
+                    attackOnLaunch(world.unit(own), world.rules.spell(spell), target);
+                    attacking = number(world.unit(own).attacking);
+                }
+            }
+            else
+                world.emit(CastStopped(caster, spell, local(end.by)));
+        }
+        foreach (ref hit; picture.hits)
+        {
+            const source = local(hit.source), target = local(hit.target);
+            if (!target)
+                continue;
+            const spell = SpellId(hit.spell);
+            const outcome = outcomeOf(hit.outcome);
+            const periodic = hit.flags.has(wire.HitFlag.periodic);
+            if (spell && !periodic)
+                world.emit(SpellLanded(source, target, spell, outcome, 0, hit.flags.has(wire.HitFlag.triggered)));
+            if (!spell || periodic || outcome.landed && (hit.amount || hit.absorbed || hit.overkill))
+            {
+                Schools schools;
+                schools.bits = hit.schools;
+                world.emit(Damaged(source, target, spell, schools, outcome, periodic, hit.amount, hit.absorbed,
+                    hit.overkill, hit.flags.has(wire.HitFlag.offHand) ? Hand.off : Hand.main));
+            }
+        }
+    }
+}
+
+private CastFailure failureOf(wire.CastResult result)
+{
+    static foreach (name; __traits(allMembers, CastFailure))
+        static if (name != "none")
+            if (result == __traits(getMember, wire.CastResult, name))
+                return __traits(getMember, CastFailure, name);
+    assert(0);
+}
+
+private Outcome outcomeOf(wire.HitOutcome result)
+{
+    final switch (result)
+    {
+        static foreach (name; __traits(allMembers, Outcome))
+        case __traits(getMember, wire.HitOutcome, name): return __traits(getMember, Outcome, name);
+    }
+}

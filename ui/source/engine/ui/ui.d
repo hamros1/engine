@@ -7,7 +7,7 @@ import engine.scene.font : Font;
 import engine.scene.frame : AssetId;
 import engine.ui.defs;
 import engine.ui.layout : Anchor, arrange, Box;
-import std.algorithm : clamp, max, sort, SwapStrategy;
+import std.algorithm : clamp, max, min, sort, SwapStrategy;
 import std.math : round;
 
 /// Names a widget. One that was removed is never found again.
@@ -79,18 +79,18 @@ final class Ui
     }
 
     /// Fonts are made for the pixels of the window, so a new size needs new ones.
-    void resize(float width, float height, const Font[] fonts)
+    void resize(float width, float height, const Font[] fonts, float maxScale = float.infinity)
     in (fonts.length == styles.length)
     {
         this.fonts = fonts;
-        pixels = pixelsPerUnit(height);
+        pixels = min(maxScale, pixelsPerUnit(height));
         widgets[0].place = Vec4(0, 0, width, height);
     }
 
     /// The height in pixels that a text style needs now.
-    static uint pixelsOf(const TextStyleDef style, float width, float height)
+    static uint pixelsOf(const TextStyleDef style, float width, float height, float maxScale = float.infinity)
     {
-        return cast(uint) max(1, round(style.height * (style.inWorld ? pixelsInWorld(width, height) : pixelsPerUnit(height))));
+        return cast(uint) max(1, round(style.height * (style.inWorld ? pixelsInWorld(width, height) : min(maxScale, pixelsPerUnit(height)))));
     }
 
     /// Makes a screen, or one copy of something that is shown several times. Without a parent it lies on the whole window. Level lifts it above others

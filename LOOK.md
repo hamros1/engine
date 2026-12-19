@@ -33,6 +33,11 @@ The same rule: ordinary things in their natural shape and size, without surface 
 - The first map has a slope, a wall, a ledge, a pillar and a pool, each in its natural form: a hill, a bank, a column, a pond.
   They exercise height, sight and water from the start.
 
+For the Studio server test, show the small arena's existing collision triangles in plain grey. This development view
+reads the same map rows as the server. It has no separate scenery model. The offline map viewer still uses the client's files.
+When two Studio windows are tiled, keep the full action bar in each. For this test only, cap the interface scale at
+the width of the window divided by the width of the action bar row (ours).
+
 ## Not allowed yet
 
 Particles, glows, trails, flashes, screen shake, bloom, colour grading, animated foliage and stylised shaders. WoW's stand-ins keep their own textures

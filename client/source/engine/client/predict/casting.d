@@ -1,4 +1,4 @@
-/// The cast bar and the global cooldown start on the key press, not with the server's answer.
+/// The cast bar and global cooldown start on a ready press. Queued spells wait for the server.
 module engine.client.predict.casting;
 
 import engine.game.defs : SpellId;
@@ -15,6 +15,10 @@ struct CastBar
     private double globalFrom = 0, globalEnds = 0, globalBefore = 0;
 
 @safe pure nothrow @nogc:
+
+    double globalTotal() const { return max(0.0, globalEnds - globalFrom); }
+
+    uint requestNumber() const { return request; }
 
     /// Only after the client's own check said yes. An instant spell has no bar, but a global cooldown.
     void press(uint request, SpellId spell, uint castMs, uint globalMs, double now)
@@ -82,10 +86,11 @@ struct CastPrediction
 
 @safe:
 
-    void press(uint request, SpellId spell, uint castMs, uint globalMs, double now)
+    void press(uint request, SpellId spell, uint castMs, uint globalMs, double now, bool waitForStart = false)
     {
         CastBar bar;
         bar.press(request, spell, castMs, globalMs, now);
+        bar.paused = waitForStart;  // Keep the request number, with no progress until it starts.
         waiting ~= bar;
     }
 
@@ -121,6 +126,8 @@ struct CastPrediction
 
     void global(uint globalMs, double now)
     {
+        if (confirmed.paused || (confirmed.globalEnds <= now && !confirmed.spell))
+            confirmed.globalFrom = now;
         confirmed.globalEnds = now + globalMs;
     }
 
@@ -174,8 +181,10 @@ struct CastPrediction
             if (pending.paused)
                 continue;
             const until = max(bar.globalEnds, pending.globalEnds);
+            const since = pending.globalEnds > bar.globalEnds ? pending.globalFrom : bar.globalFrom;
             if (pending.spell)
                 bar = pending;
+            bar.globalFrom = since;
             bar.globalEnds = until;
         }
         return bar;

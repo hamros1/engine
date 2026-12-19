@@ -78,11 +78,14 @@ Counts of data come from the real 3.3.5a `Spell.dbc` (49,839 rows). **[guess]** 
    **Channels:** each hit removes 25% of the full duration, at most twice, and shortens the aura on the target too (TC:Spell.cpp:7265-7313). Haste shortens a channel only with a flag (TC:Object.cpp:2437-2458).
    **Slots:** a unit has four current casts: melee, generic, channel, autorepeat. A generic cast breaks a channel; a channel breaks a generic cast; both break a wand but not Auto Shot (TC:Unit.cpp:2968-3042). **Autorepeat** refires when the ranged timer is ready; moving stops a wand and pauses Auto Shot; a 500 ms delay follows (TC:Unit.cpp:2925-2966).
    **Next swing** waits in the melee slot and replaces the next main-hand attack (TC:Unit.cpp:2114).
-   **Queue:** TC has none. AC queues within the last 400 ms by default (AC:World/WorldConfig.cpp:739-740), one request per category, and backdates the global cooldown so latency costs nothing (AC:Entities/Player/PlayerUpdates.cpp:2419-2528). That is an addition; I found no general queue in the 3.3.5 client, only the next-swing marker (WC:Spell_C.cpp:8525). VM can also delay effects to a shared batching interval to mimic 1.12 (VM:Spells/Spell.cpp:829-864).
+   **Early casts.** Wrath could chain ordinary casts. Once local cooldowns allowed it, another request could go out during the current cast.
+   The original server cutoff and replacement policy are unresolved. TC and CM reject conflicting counted casts on the paths checked.
+   AC can queue by spell category with a 400 ms default. See [the build 12340 evidence and emulator comparison](spell-queue-335a.md).
+   VM's shared interval for effects models 1.12 batching, a separate question (VM:Spells/Spell.cpp:829–864).
 2. **Client** draws the bar and cancels on movement; **server** owns the timer.
 3. **Data:** cast time, interrupt flags for cast, aura **and channel** (channel flags set on 118 player rows), 104 channelled, 42 next-swing and 2 autorepeat player rows.
 4. **Flaws.** Auto Shot is tested by spell id 75 seven times in two functions (TC:Unit.cpp:2930-3018). A chef-hat id sits in the cast time formula (TC:Object.cpp:2433).
-5. **Port.** `game/cast`: `Cast` with `CastSlot` {generic, channel, nextSwing, autoRepeat} and an optional queued request. GAMEPLAY has one "current cast" per unit, no slots, no queue and no channel flags: **missing**. Flag "survives other casts" replaces id 75.
+5. **Port.** `game/cast`: `Cast` with `CastSlot` {generic, channel, nextSwing, autoRepeat} and an optional queued request. Our game now has one current cast and one queued request per caster. The other cast slots remain future work. Flag "survives other casts" replaces id 75.
 6. **Needs** sections 2 and 4, attack timers. 7. **M.** 8. **Slice** for cast, pushback, channel and queue (a fight feels bad without a queue); next swing and autorepeat **core**.
 
 ## 4. Cooldowns
@@ -313,7 +316,7 @@ AN is the same design with everything in three files (Spell.cpp 3,834 lines, Spe
 | 1 | Roll at launch (WoW) or at arrival | Launch for hit, critical and amount; arrival for immunity and absorb |
 | 2 | Periodic amounts snapshot or live | Snapshot. Predictable and cheap; live values need recomputing on every change |
 | 3 | Refresh: lose or carry the remaining time | WoW 3.3.5 loses it. Carrying the pending tick is kinder; choose before content |
-| 4 | Spell queue window | Yes, 400 ms as AC, or client-set with that maximum |
+| 4 | Spell queue window | Our choice is 400 ms in `data/tuning`. See [the timing evidence](spell-queue-335a.md) |
 | 5 | Modifier percents: one sum or multiplied | One sum, as the client, TC, CM and VM do; balance stays predictable |
 | 6 | Default for two auras of the same stat | Highest wins within a group, other spells stack; `cook` warns if undeclared |
 | 7 | Ranks or scaling by level | Scaling by level; ranks only for talents. Saves most of the rank rules |

@@ -1,5 +1,5 @@
 # Where we differ from WoW 3.3.5a on purpose. Every number here is ours.
-# queueMs: the ability queue came to WoW after 3.3.5a (audit 13).
+# queueMs is ours. Wrath allowed early casts. Its exact server window is unknown (docs/audit/spell-queue-335a.md).
 
 [tuning]
 id = 1

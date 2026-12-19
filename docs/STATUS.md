@@ -9,7 +9,7 @@ Last updated 19 December 2026. Change this file in the same commit as the work i
 | `core`, `tools/checkdeps`, `tools/check.sh` | Done for what exists. Tested on Linux only; **Windows has never been built** |
 | `game`: fight | Done without graphics: a frost mage and a combat rogue with legal talents, two poisons and season 8 gear, any number of sides. Missing: healing, silence, forms, stack groups, respawn |
 | `game`: movement, collision, line of sight | Done on one small arena: running, jumping, steps, slopes, swimming. Missing: falling damage, doors, moving platforms |
-| `client`: world from messages | `ClientState` follows a match through the generated dispatcher. Visible units, auras by slot, casts, vitals, cooldowns and match results come from the server. The client rounds facing before predicting, replays inputs, tracks others and takes back a refused cast by request number. Studio still runs its own fight |
+| `client`: world from messages | `ClientState` follows a match through the generated dispatcher. Visible units, auras by slot, casts, vitals, cooldowns and match results come from the server. The client rounds facing before predicting, replays inputs, tracks others and takes back a refused cast by request number. Studio's online mode draws that picture. The offline fight and script remain available |
 | `client`: screens | Player and target with health, power, cast bar, auras and combo points; twelve buttons with cooldown, range and power; own auras; error lines; numbers over whoever is hit; nameplates, with the target's cast (V: enemies, Shift+V: friends). Places, sizes and pictures are WoW's, as rows in `data/ui`; names and icons of spells in `data/look`. Missing: mouse-over and clicks on nameplates, tooltips, clicks on frames and buttons, the bar's art, the flash when a cooldown ends, the fade of combo points, the second ring when an attack begins |
 | `client`: animation, camera, keys and mouse | Standing, walking, running, sideways, backwards, jumping, landing, turning on the spot, stun and death; camera and mouse by WoW's numbers; strikes and casts over running legs. `data/look/motions.txt` says which clip shows what. Strikes queue, parries, dodges and flinches come at the marker of the hit. Missing: fidgets in between are by weight only, blocking, two-handed weapons, sheathing, key bindings (the keys are WoW's and fixed) |
 | `client`: targeting | Tab, click, clear, and the nearest enemy for an ability without a target. Missing: friends, assist, focus |
@@ -18,7 +18,7 @@ Last updated 19 December 2026. Change this file in the same commit as the work i
 | `platform` | Window, OpenGL, keyboard and mouse, files, letters from font files (FreeType), loudspeakers (ALSA), TCP sockets (epoll), private files, on Linux with X11. Missing: threads, all of Windows |
 | `gpu`, `scene`, `render` | Nagrand Arena and moving humans in season 8 armour (`data/look/outfits.txt`), with sun, sky and fog, the interface over it and the circle under the target. Missing: shadows |
 | `assets` | The plain structs. Missing: cooked files and loading in the background |
-| `apps/studio` | **A fight against a second human** under the real rules, without a server: the other one stands, or comes and uses what it may at random. What happens is also written in the terminal. Also walks a human through a map with the real rules of movement and real walls, or looks at it, straight from the client's files. `apps/cook` only reads and counts so far |
+| `apps/studio` | Two windows can fight through the local server on the small arena, with optional line simulation. Offline in Nagrand the other human stands, or comes and uses what it may at random. What happens is also written in the terminal. Also walks a human through a map with the real rules of movement and real walls, or looks at it, straight from the client's files. `apps/cook` only reads and counts so far |
 | `ui`, `uimodel` | Widgets from rows, WoW's anchors, strata and layers, text with outline and shadow, bars, sweeps. Missing: mouse, focus, text input, templates, Lua. **The rows are for now:** with `uiscript` the layout becomes Lua tables (ARCHITECTURE 3.3) |
 | `protocol` | The 26 messages of the slice (audit 8 §4.5): serializer, hash and dispatch are generated from the structs. The client handles all messages sent to it. The gate enforces the rates |
 | `audio` | Mixes 32 sounds by WoW's curve of distance, with limits for groups and copies; the player's own come first. The fight has clicks, casts, launches, impacts, swings, hits, parries, cries, steps and fizzles, as rows in `data/look` (audit 11 §10). Missing: missiles in flight, music, places, voices for errors, volume settings. **Nobody has judged it by ear yet** |
@@ -28,6 +28,47 @@ Last updated 19 December 2026. Change this file in the same commit as the work i
 `apps/studio/studio fight pvpzone05 4055 2921 14 rogue mage` (yours, then the other's). W, A, S, D, Q, E and space move; the right mouse button turns the body, the left one only the camera; the wheel zooms;
 1 to 0, - and = use the bar of `data/look/bars.txt`, Tab and clicks select, T attacks, P makes the other one fight, Ctrl+S turns the sound off and on, R begins again, escape stops the cast, then clears the
 target, then ends. `studio script` plays the same from a list of keys and saves pictures and the sound. Started without arguments it lists its other commands. Without that file the tests that need WoW's files are skipped, and say so.
+
+**To play through the server.** Build both programs in this checkout. From the repository, start
+`apps/server/server --all`, then `apps/studio/studio online Erna/mage --loss` and
+`apps/studio/studio online Olaf/rogue --loss` in separate terminals. Omit `--loss` for a direct connection.
+An optional port goes after `--all` and after each ticket, before `--loss`. Use different names, since the same name takes over
+an existing connection. The gate accepts development tickets on 127.0.0.1 only. Studio pins the certificate in
+`local/server/fingerprint.txt`. The match starts with the second arrival. Strafe past the pillar and close the distance before using Tab.
+P and R apply only offline. The server puts both players back in the queue ten seconds after the result.
+
+**Step 3, for review.** Online Studio sends the reply returned by `ClientState.read` on each area entry. It waits for the owner's
+movement state before accepting input. It counts elapsed steps through pauses and uses `ClientState.move` for the facing on the wire and in prediction.
+`client/source/engine/client/view/matchview.d` gives the existing controls and displays a dense list of the units still in sight. The online world is never stepped.
+The player's cast bar, pose, sound and global cooldown follow the prediction. A press before the first answer or inside the
+400 ms queue leaves a running bar alone. The next cast starts at zero when the server starts it. Instant motions are tagged with the request so that
+a refusal can also remove a queued strike. The HUD uses the server's names. In narrow online windows it shrinks to fit the action bar.
+The development view draws the server map's collision surface in one material. It has no water surface or separate scenery.
+
+**Spell queuing, 19 December.** Audits 2, 11 and 13 now distinguish early casts in Wrath from Cataclysm's adjustable
+GCD queue. The original cast bar checks the cast ID on failure. Our one waiting request per caster, 400 ms window
+and replacement by a newer eligible queued request are project choices. The research changed documentation only.
+
+**Checks.** `apps/studio/test/engine/apps/studio/test/online.d` drives two Studio fights through the gate and matches, directly and with
+100 ms delay each way and 2% simulated loss. It checks the first displayed running step, the distance and both views after stopping,
+a paused window, disappearance during a cast request, a refusal while another cast is running, cancellation, haste, damage and cooldowns.
+The direct run covers seven yards in 60 inputs. On the seeded delayed line the server holds one input for an extra step and covers
+61 × 7/60 yards. Deliberately omitting AreaReady, showing an empty cast prediction or sending the whole backlog after a pause each failed a test.
+
+**Two-window check.** A temporary driver outside the repository sent key events to two visible Studio windows on Linux against
+`apps/server` over loopback TLS with `--loss` (100 ms each way, 2% loss and 100 ms retry).
+In a run through death and the next match, the longest observed single running step on either owner was 0.1342 yards.
+The first Frostbolt showed a bar and 1210 ms global cooldown before the answer. Stealth hid the target. The server returned
+`cannotSee` for request 1, and both timers were gone in that sample. Pictures before and after showed the error, no lingering bar or target,
+and unchanged mana. Both players later dealt damage and saw the same winner. A separate refusal with the target still visible
+returned `outOfRange`. The client cleared the pose, sent the stop cue for the loop, and showed the error with the target still selected.
+In another run a replacement login during a cast
+resumed with 58% of the bar filled and the old window received `replaced`. The offline script also produced two pictures and a WAV, with the target losing 2788 health.
+In a separate run with `--loss`, pressing Frostbolt every 100 ms for 43 presses gave three launches and three hits.
+Bar progress never went backwards within a cast across 355 samples. The gate tests also check that replacing a queued Frostbolt
+with Fireball leaves the first Frostbolt's launch on tick 112 after its start, on both connections.
+The Linux run of `tools/check.sh` ended with `all checks passed` without skips. These were scripted runs.
+Nobody has judged the feel or sound of the online fight.
 
 **Step 2 checks.** The tests in `apps/rehearse/test/engine/apps/rehearse/test/world.d` play whole fights through `Gate` and `Matches`.
 They compare both views against the rules at each server tick once its last packet arrives, including on a seeded line with 100 ms delay each way and 2% loss.
@@ -136,7 +177,8 @@ from regeneration. It passed 180 accelerated matches covering 590,576 player tic
 These were manual checks outside the repository.
 
 **Limits.** The owner receives the number of combo points but the protocol omits their target (audit 8 §4.5).
-After changing targets the HUD will need that identity to know which points to show. The client takes predicted cast times from the caller. Nobody has drawn its picture yet. A separate server
+Online Studio prints changes to the count in the owner's terminal. The target frame leaves the points off because it cannot assign them reliably.
+The client takes predicted cast times from the caller. Studio uses the shared calculation in `game/cast_.d` with the current baseline loadout and received auras. A separate server
 issue found during review predates the client work. A unit disconnected while running can keep moving at its previous speed.
 
 ## Next
@@ -158,6 +200,7 @@ finish. *No*: at most mentioned. **A subject that is not *yes* gets researched b
 | Stats, ratings, powers, health | Yes | audit 1 §2-4 | done |
 | Weapons, swing timers, hit tables, armour, resilience | Yes | audit 1 §5-8 | done |
 | Spells, auras, procs, stacking, diminishing returns | Yes | audit 2 | done |
+| Early casts in 3.3.5a | Partly | [Client, timing evidence and emulators](audit/spell-queue-335a.md). Build 12340 can send during a longer cast once local cooldowns allow. The original server cutoff and replacement policy remain unverified | Before claiming exact Wrath timing |
 | Movement, collision, maps, visibility, stealth | Yes | audit 3 | done |
 | Creatures, threat, encounters, quests, loot | Yes | audit 4. Pathfinding only in outline | Creatures |
 | Items, slots, sockets, enchantments, trade, mail, auction | Yes | audit 5 | Items |
@@ -202,7 +245,7 @@ Older ones are in GAMEPLAY-AUDIT.md, section 5. Audits 7 to 13 each end with sma
 | Question | Decision |
 |---|---|
 | Respond at the key press: cast on press, show the cast bar and own instant attacks before the server answers (WoW does neither) | Yes |
-| `queueMs` is not in 3.3.5a. Move it to `data/tuning` | Yes, done |
+| Keep our 400 ms spell queue window in `data/tuning` | Yes, done. [Wrath timing evidence](audit/spell-queue-335a.md) |
 | Season 8 gear, and a frost mage with legal talents | Yes, done |
 | Rogue: combat with a sword, or subtlety with daggers | Combat first |
 | Copy WoW's widget model, or run its interface files | Copy the model |

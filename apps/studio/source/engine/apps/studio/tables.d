@@ -10,6 +10,7 @@ import engine.core.table : Key, MaxLength, Numbered, Ref, Table;
 import engine.core.tabletext : loadTables, rowNames;
 import engine.formats.armour : Slot;
 import engine.game.defs;
+import engine.game.mapdata : MapTables;
 import engine.platform.files : readTextFile;
 import engine.ui.defs : ColourDef, TextStyleDef, WidgetDef;
 import std.path : buildPath;
@@ -64,6 +65,15 @@ struct LookTables
     DiminishingGroupDef[] diminishingGroups;
 }
 
+SpellId[12] barOf(const LookTables looks, ClassId class_)
+{
+    SpellId[12] bar;
+    foreach (ref row; looks.bars)
+        if (row.class_ == class_)
+            bar[row.place - 1] = row.spell;
+    return bar;
+}
+
 Tables rulesIn(string root)
 {
     return load!Tables(root);
@@ -102,7 +112,12 @@ Id[string] numbersIn(Id)(string root, string table)
     return numbers;
 }
 
-private T load(T)(string root)
+MapTables arenaIn(string root)
+{
+    return load!MapTables(root, ["data/maps/small_arena"]);
+}
+
+package T load(T)(string root, string[] folders = ["data/baseline", "data/tuning", "data/look", "data/ui"])
 {
     import std.file : exists;
 
@@ -110,7 +125,7 @@ private T load(T)(string root)
     static foreach (i; 0 .. T.tupleof.length)
     {{
         enum name = getUDAs!(typeof(T.tupleof[i][0]), Table)[0].name;
-        foreach (folder; ["data/baseline", "data/tuning", "data/look", "data/ui"])
+        foreach (folder; folders)
             if (exists(buildPath(root, folder, name ~ ".txt")))
                 files[name] = readTextFile(buildPath(root, folder, name ~ ".txt"));
     }}

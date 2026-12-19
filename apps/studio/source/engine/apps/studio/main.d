@@ -2,12 +2,13 @@
 module engine.apps.studio.main;
 
 import engine.apps.studio.fight : Fight, Side;
+import engine.apps.studio.online : localServer, Online;
 import engine.apps.studio.png : toPng;
 import engine.apps.studio.screen : FontMaker, hudOf, loadPictures, looksOf;
 import engine.apps.studio.sound : soundsOf, speakerOf, toWav;
-import engine.apps.studio.tables : LookTables, looksIn, rulesIn, spellNamesIn;
+import engine.apps.studio.tables : arenaIn, barOf, LookTables, looksIn, rulesIn, spellNamesIn;
 import engine.apps.studio.walk : Walk;
-import engine.apps.studio.world : Fighter, loadFighter, loadPlace, Place, skyOf;
+import engine.apps.studio.world : Fighter, loadFighter, loadPlace, Place, showCollision, skyOf;
 import engine.audio.mixer : Mixer;
 import engine.client.view.animator : closedFingers;
 import engine.client.view.bodypose : BodyPose, sample, take, toMatrices;
@@ -18,6 +19,7 @@ import engine.core.math : Mat4, normalized, Vec3;
 import engine.formats.armour : Point;
 import engine.formats.client : clientFiles;
 import engine.game.defs : ClassId, SpellId;
+import engine.game.mapdata : buildCollision;
 import engine.game.rules : Rules;
 import engine.gpu.gpu : Gpu;
 import engine.platform.audio : AudioDevice, audioRate;
@@ -32,6 +34,8 @@ import std.conv : to;
 import std.stdio : stderr, writefln, writeln;
 
 private immutable usage = "From the repository:
+studio online NAME/CLASS [PORT] [--loss]     join the local server (default port 7400)
+                                             --loss adds 100 ms each way and 2% simulated loss
 studio fight MAP X Y Z OUTFIT OTHER          fight against another human
 studio script MAP X Y Z OUTFIT OTHER FILE.png WHAT...
                                              the same fight without a window, with pictures of it and its sound in FILE.wav. Each WHAT is KEY@SECONDS
@@ -48,7 +52,10 @@ int main(string[] arguments)
 {
     const command = arguments.length > 1 ? arguments[1] : "";
     const counts = ["fight": 8, "walk": 7, "fly": 6, "picture": 9, "motions": 8, "motion": 9];
-    if (command == "script" ? arguments.length < 10 : counts.get(command, 0) != arguments.length)
+    const connected = command == "online";
+    const loss = connected && arguments[$ - 1] == "--loss";
+    const count = arguments.length - loss;
+    if (connected ? count < 3 || count > 4 : command == "script" ? arguments.length < 10 : counts.get(command, 0) != arguments.length)
     {
         stderr.writeln(usage);
         return 2;
@@ -59,8 +66,8 @@ int main(string[] arguments)
         stderr.writeln("write the folder of your 3.3.5a client into local/wow.txt");
         return 1;
     }
-    const start = Vec3(arguments[3].to!float, arguments[4].to!float, arguments[5].to!float);
-    const live = command == "fight" || command == "walk" || command == "fly";
+    const start = connected ? Vec3.init : Vec3(arguments[3].to!float, arguments[4].to!float, arguments[5].to!float);
+    const live = connected || command == "fight" || command == "walk" || command == "fly";
 
     const clock = Clock.started;
     auto files = clientFiles(name => &new OpenFile(folder ~ "/" ~ name).readAt);
@@ -69,25 +76,64 @@ int main(string[] arguments)
         window.close();
     auto gpu = new Gpu(&window.findFunction);
     auto renderer = new Renderer(gpu, 4);
-    const place = loadPlace(renderer, files, arguments[2]);
     const looks = looksIn(".");
-    const fighter = loadFighter(renderer, files, looks.motions, looks.outfits, command == "fly" || command == "picture" ? "" : arguments[6]);
+    const place = connected ? showCollision(renderer, buildCollision(arenaIn("."))) : loadPlace(renderer, files, arguments[2]);
+    const fighter = connected ? Fighter.init :
+        loadFighter(renderer, files, looks.motions, looks.outfits, command == "fly" || command == "picture" ? "" : arguments[6]);
     Frame frame = {camera: Camera(start), sky: skyOf(files), instances: place.instances};
-    writefln("loaded in %.2f seconds", clock.seconds);
 
-    if (command == "fight" || command == "script")
+    if (connected || command == "fight" || command == "script")
     {
-        const opponent = loadFighter(renderer, files, looks.motions, looks.outfits, arguments[7]);
-        const Side[2] sides = [Side(&fighter, classOf(looks, arguments[6])), Side(&opponent, classOf(looks, arguments[7]))];
+        const rules = new Rules(rulesIn("."));
+        Side[] sides;
+        if (connected)
+        {
+            // Load before logging in. A spawn or a return from stealth must not block a frame on file reads.
+            import std.algorithm : any;
+
+            foreach (ref row; looks.outfits)
+            {
+                if (sides.any!(side => side.class_ == row.class_))
+                    continue;
+                auto body_ = new Fighter;
+                *body_ = loadFighter(renderer, files, looks.motions, looks.outfits, row.outfit);
+                sides ~= Side(body_, row.class_, barOf(looks, row.class_));
+            }
+        }
+        else
+        {
+            const class_ = classOf(looks, arguments[6]);
+            auto opponent = new Fighter;
+            *opponent = loadFighter(renderer, files, looks.motions, looks.outfits, arguments[7]);
+            sides = [Side(&fighter, class_, barOf(looks, class_)), Side(opponent, classOf(looks, arguments[7]))];
+        }
         loadPictures(renderer, files, looks);
         auto hud = hudOf(looks, ".");
         auto fonts = FontMaker(renderer, files, looks.textStyles);
-        fonts.fit(hud, window.width, window.height);
+        fonts.fit(hud, window.width, window.height, connected);
         auto mixer = new Mixer;
-        auto fight = new Fight(&place, new Rules(rulesIn(".")), sides, barOf(looks, sides[0].class_), spellNamesIn("."), start,
+        auto speaker = speakerOf(mixer, files, looks);
+        Online online;
+        if (connected)
+        {
+            const port = count == 4 ? arguments[3].to!ushort : ushort(7400);   // apps/server
+            try
+                online = new Online(localServer(port, loss, arguments[2]), arguments[2], rules, place.collision);
+            catch (Exception problem)
+            {
+                stderr.writeln("cannot join the local server: ", problem.msg);
+                return 1;
+            }
+            writeln("waiting for a match", loss ? " (100 ms each way, 2% loss)" : "");
+        }
+        scope (exit)
+            if (online)
+                online.close();
+        auto fight = new Fight(&place, rules, sides, spellNamesIn("."), start,
             () => new Stage(looks.weaponMotions, looks.spellMotions), looksOf(looks), hud, looks.marks[0].picture,
-            soundsOf(looks), speakerOf(mixer, files, looks));
+            soundsOf(looks), speaker, online);
         fight.tell = (line) => writeln(line);
+        writefln("loaded in %.2f seconds", clock.seconds);
         if (command == "script")
         {
             playScript(fight, mixer, arguments[9 .. $], arguments[8], place, window, gpu, renderer, frame);
@@ -99,17 +145,22 @@ int main(string[] arguments)
                 loudspeakers.close();
         run(window, gpu, renderer, frame, (event) => fight.handle(event), (seconds) {
             window.captureMouse(fight.wantsMouse);
-            fonts.fit(hud, window.width, window.height);
+            fonts.fit(hud, window.width, window.height, connected);
             fight.advance(seconds, [window.width, window.height]);
             fight.show(frame, place.instances, float(window.width) / max(window.height, 1));
-        }, () => fight.over(frame.camera.projection(float(window.width) / max(window.height, 1))));
+        }, () => fight.over(frame.camera.projection(float(window.width) / max(window.height, 1))), online);
+        if (online && online.stopped.length)
+        {
+            stderr.writeln(online.stopped);
+            return 1;
+        }
     }
     else if (command == "walk")
     {
         auto walk = Walk(&place, &fighter, rulesIn(".").movement[0], start);
         run(window, gpu, renderer, frame, (event) { walk.handle(event); return event.key != Key.escape; }, (seconds) {
             window.captureMouse(walk.controls.wantsMouse);
-            walk.advance(seconds);
+            walk.advance(cast(float) seconds);
             walk.show(frame, place.instances, float(window.width) / max(window.height, 1));
         });
     }
@@ -118,7 +169,7 @@ int main(string[] arguments)
         Flight flight;
         run(window, gpu, renderer, frame, (event) { flight.handle(event); return event.key != Key.escape; }, (seconds) {
             window.captureMouse(flight.turns);
-            flight.advance(frame.camera, seconds);
+            flight.advance(frame.camera, cast(float) seconds);
         });
     }
     else
@@ -166,15 +217,6 @@ private ClassId classOf(const LookTables looks, string outfit)
     throw new Exception("there is no outfit " ~ outfit);
 }
 
-private SpellId[12] barOf(const LookTables looks, ClassId class_)
-{
-    SpellId[12] bar;
-    foreach (ref row; looks.bars)
-        if (row.class_ == class_)
-            bar[row.place - 1] = row.spell;
-    return bar;
-}
-
 private float radians(float degrees)
 {
     import std.math : PI;
@@ -200,7 +242,7 @@ private bool report(Gpu gpu)
 
 /// Until the window is closed or handle returns false.
 private void run(Window window, Gpu gpu, Renderer renderer, ref Frame frame, scope bool delegate(const InputEvent) handle,
-    scope void delegate(float seconds) advance, scope DrawList delegate() over = null)
+    scope void delegate(double seconds) advance, scope DrawList delegate() over = null, Online online = null)
 {
     window.waitForScreen(true);
     const clock = Clock.started;
@@ -213,7 +255,9 @@ private void run(Window window, Gpu gpu, Renderer renderer, ref Frame frame, sco
                 return;
         }
         const now = clock.seconds;
-        advance(min(cast(float)(now - before), 0.25f));
+        advance(online ? now - before : min(now - before, 0.25));
+        if (online && online.stopped.length)
+            return;
         before = now;
         if (window.width == 0 || window.height == 0)
             continue;

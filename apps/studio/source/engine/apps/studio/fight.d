@@ -1,13 +1,14 @@
-/// The player against one other unit, under the rules of the game, in one program and without a server.
+/// The shared controls and presentation of a Studio fight, local or through the gate.
 module engine.apps.studio.fight;
 
+import engine.apps.studio.online : Online;
 import engine.apps.studio.partner : Partner;
 import engine.apps.studio.world : Fighter, Place;
 import engine.client.camera : FollowCamera;
 import engine.client.hud : Hud, NumberKind;
 import engine.client.input.controls : Controls;
 import engine.client.models : Looks, Models, PlateChoice;
-import engine.client.sounds : Sounds, SoundTables;
+import engine.client.sounds : SoundingBody, Sounds, SoundTables;
 import engine.client.speaker : Speaker;
 import engine.client.targeting : candidatesOf, pick, Targeting;
 import engine.client.view.animator : Showing;
@@ -16,6 +17,8 @@ import engine.client.view.stage : showingOf, Stage;
 import engine.core.input : InputEvent, Key, MouseButton;
 import engine.core.math : length, lerp, Mat4, Vec3;
 import engine.core.time : ticksPerSecond;
+import engine.game.cast_ : mayQueue, timesOf, whyNot;
+import wire = engine.protocol.messages;
 import engine.game.auras : hasAura;
 import engine.game.control : moveOf, MoveInput, OwnState, predict;
 import engine.game.defs : AuraKind, ClassId, MovementDef, Power, SpellFlag, SpellId, Stat;
@@ -27,7 +30,7 @@ import engine.game.unit : Body, Medium, Unit, UnitId;
 import engine.game.world : World;
 import engine.scene.flat : DrawList;
 import engine.scene.frame : AssetId, Frame, GroundMark, Instance;
-import engine.uimodel.views : CastEnd;
+import engine.uimodel.views : CastEnd, ScreenView;
 import std.conv : text;
 import std.sumtype : match;
 
@@ -36,22 +39,32 @@ struct Side
 {
     const(Fighter)* fighter;
     ClassId class_;
+    SpellId[12] bar;
 }
 
 final class Fight
 {
-    private enum own = UnitId(1), other = UnitId(2);
+    private UnitId own;
+    private enum other = UnitId(2);       /// offline partner
+    private Online online;
+    private Side[ClassId] outfits;
+    private ulong localStep;
+    private SpellId aiming;
+    private bool[uint] instant;
+    private uint[uint] launched;            /// accepted instant motions awaiting CastEnded, by spell
+    private bool finished;
+    private ubyte points;
 
     private const(Place)* place;
     private const Rules rules;
-    private const Side[2] sides;
-    private const SpellId[12] bar;
+    private const(Side)[] sides;
+    private SpellId[12] bar;
     private const string[SpellId] names;
     private const Vec3 start;
     private Stage delegate() newStage;
     private const Looks looks;
     private Hud hud;
-    private Vec3[2] heads;         /// where each unit's name belongs, as of the last picture
+    private Vec3[] heads;         /// where each unit's name belongs, as of the last picture
     private PlateChoice plates = {everyDistance: true};     // an arena
     private const string circle;    /// the picture under the target
     private const SoundTables soundTables;
@@ -68,18 +81,18 @@ final class Fight
     private Controls controls;
     private Command[] waiting;      /// for the next step
     private float left = 0;         /// time that did not fill a step yet
-    private double time = 0;        /// seconds
+    private double elapsedSteps = 0;   /// includes the fraction between pictures
     private bool shift, control;
     private string last;            /// what was told last
     void delegate(string) tell;     /// takes a line about what happened
 
-    this(const(Place)* place, const Rules rules, const Side[2] sides, const SpellId[12] bar, const string[SpellId] names, Vec3 start,
-        Stage delegate() newStage, const Looks looks, Hud hud, string circle, const SoundTables soundTables, Speaker speaker)
+    this(const(Place)* place, const Rules rules, const(Side)[] sides, const string[SpellId] names, Vec3 start,
+        Stage delegate() newStage, const Looks looks, Hud hud, string circle, const SoundTables soundTables, Speaker speaker,
+        Online online = null)
     {
         this.place = place;
         this.rules = rules;
         this.sides = sides;
-        this.bar = bar;
         this.names = names;
         this.start = start;
         this.newStage = newStage;
@@ -89,8 +102,19 @@ final class Fight
         this.soundTables = soundTables;
         this.speaker = speaker;
         tell = (line) {};
-        controls.camera = FollowCamera(sides[0].fighter.eyes, rules.movement.bodyHeight);
-        begin();
+        this.online = online;
+        if (online)
+        {
+            foreach (side; sides)
+                outfits[side.class_] = side;
+        }
+        else
+        {
+            own = UnitId(1);
+            bar = sides[0].bar;
+            controls.camera = FollowCamera(sides[0].fighter.eyes, rules.movement.bodyHeight);
+            begin();
+        }
     }
 
     /// A new match, with everybody back where they began.
@@ -98,7 +122,8 @@ final class Fight
     {
         import std.math : PI;
 
-        world = new World(rules, place.collision, rules.tables.matchModes[0].id, cast(ulong)(time * 1000) + 1);
+        world = new World(rules, place.collision, rules.tables.matchModes[0].id, cast(ulong)(elapsedSteps * 1000 / ticksPerSecond) + 1);
+        heads = new Vec3[sides.length];
         stage = newStage();
         models = new Models(looks, hud.colourNames);
         sounds = new Sounds(rules, soundTables, [sides[0].fighter.sounding, sides[1].fighter.sounding], own);
@@ -136,6 +161,8 @@ final class Fight
     /// Returns false when escape had nothing to stop.
     bool handle(const InputEvent event)
     {
+        if (online && !online.playing)
+            return event.kind != InputEvent.Kind.keyDown || event.key != Key.escape;
         if (event.key == Key.leftControl || event.key == Key.rightControl)
             control = event.kind == InputEvent.Kind.keyDown;
         if (event.kind == InputEvent.Kind.focusLost)
@@ -164,6 +191,7 @@ final class Fight
                 attack();
             break;
         case Key.p:
+            if (online) break;
             partner.fights = !partner.fights;
             say(partner.fights ? "the other one fights" : "the other one stands still");
             break;
@@ -173,9 +201,11 @@ final class Fight
             else
                 plates.enemies = !plates.enemies;
             break;
-        case Key.r: begin(); break;
+        case Key.r: if (!online) begin(); break;
         case Key.escape:
-            if (world.unit(own).isCasting)
+            if (online && online.client.world.casts.shown.spell)
+                online.send(wire.StopCasting(online.client.world.casts.shown.requestNumber));
+            else if (!online && world.unit(own).isCasting)
                 give(StopCasting());
             else if (targeting.target)
                 select(UnitId.init);
@@ -189,13 +219,23 @@ final class Fight
 
     private void give(T)(T action)
     {
-        waiting ~= Command(own, typeof(Command.action)(action));
+        if (!online)
+            waiting ~= Command(own, typeof(Command.action)(action));
+        else static if (is(T == StartAttack) || is(T == StopAttack))
+        {
+            static if (is(T == StartAttack))
+                const target = action.target;
+            else
+                const target = UnitId.init;
+            online.view.attack(target);
+            online.send(wire.SetAttack(online.view.number(target)));
+        }
     }
 
     private bool next(bool back)
     {
         const unit = world.unit(own), old = targeting.target;
-        const found = targeting.next(candidatesOf(world, own), unit.body_.position, unit.body_.facing, time * 1000, back);
+        const found = targeting.next(candidatesOf(world, own), unit.body_.position, unit.body_.facing, elapsedSteps * 1000 / ticksPerSecond, back);
         if (found && old != targeting.target)
             changed();
         return found;
@@ -212,6 +252,8 @@ final class Fight
     /// An attack goes over to the new target, and ends when there is none.
     private void changed()
     {
+        if (online)
+            online.send(wire.SetTarget(online.view.number(targeting.target)));
         hud.targetChanged();
         sounds.selected(targeting.target.value != 0, hasEnemy);
         if (!world.unit(own).attacking)
@@ -240,33 +282,53 @@ final class Fight
             return;
         if (rules.spell(spell).flags.has(SpellFlag.startsAttack) && !hasEnemy)
             next(false);
-        give(UseSpell(spell, targeting.target));
+        if (!online)
+        {
+            give(UseSpell(spell, targeting.target));
+            return;
+        }
+        const caster = world.unit(own);
+        const reason = whyNot(world, caster, spell, targeting.target, false);
+        // The target of combo points is not on the wire. Let the server check it.
+        const unknownTarget = reason == CastFailure.needsComboPoints && caster.comboPoints;
+        const queued = mayQueue(world, caster, spell, reason);
+        if (reason && !unknownTarget && !queued)
+        {
+            const failed = GameEvent(CastFailed(own, spell, reason));
+            sounds.heard([failed]);
+            describe(failed);
+            return;
+        }
+        const times = timesOf(world, caster, rules.spell(spell));
+        // The first bar can already be running while the server's reply is in flight.
+        const waitForStart = queued || online.client.world.casts.shown.spell;
+        const message = online.client.press(spell, online.view.number(targeting.target), times.castMs, times.globalMs, waitForStart);
+        online.send(message);
+        sounds.press(own, spell);
+        if (!times.castMs && !waitForStart)
+        {
+            instant[message.request] = true;
+            stage.predictInstant(own, spell, message.request);
+        }
+        followCast();
+        say(text("press ", message.request, " ", names[spell]));
     }
 
     /// Aspect is the width of the window for each height, and size both in points.
-    void advance(float seconds, float[2] size)
+    void advance(double elapsed, float[2] size)
     {
-        time += seconds;
-        controls.pass(seconds, world.unit(own).body_.medium == Medium.air);
-        click(size);
-        enum float stepLength = 1.0f / ticksPerSecond;
-        left += seconds;
-        while (left >= stepLength)
+        import std.algorithm : min;
+
+        elapsedSteps += elapsed * ticksPerSecond;
+        const seconds = cast(float) min(elapsed, 0.25);
+        if (online)
         {
-            left -= stepLength;
-            foreach (i, ref unit; world.units)
-                before[i] = unit.body_.position;
-            const move = Command(own, typeof(Command.action)(moveOf(MoveInput(0, controls.take, controls.facing))));
-            const events = step(world, move ~ waiting ~ partner.think(world, other, own));
-            waiting = null;
-            stage.heard(events);
-            models.heard(events);
-            sounds.heard(events);
-            foreach (ref event; events)
-                describe(event);
-            if (targeting.target && !world.exists(targeting.target))
-                targeting.target = UnitId.init;
+            throughGate(size);
+            if (!online.ready)
+                return;
         }
+        else
+            offline(seconds, size);
         observe();
         stage.advance(showings, own, seconds);
         foreach (ref blow; stage.swings)
@@ -287,7 +349,187 @@ final class Fight
         stage.results = null;
         speaker.play(sounds.cues, own, controls.camera.yaw(controls.facing), id => feet(id));
         sounds.cues = null;
-        hud.show(models.view(world, own, targeting.target, bar, plates), seconds);
+        hud.show(screen(), seconds);
+    }
+
+    package ScreenView screen()
+    {
+        if (online)
+            return models.connected(world, own, targeting.target, bar, plates, online.view.names,
+                online.client.world.casts.shown, online.client.nowMs);
+        return models.view(world, own, targeting.target, bar, plates);
+    }
+
+    /// Animation time can be capped, but beginStep counts even a pause. Do not
+    /// send a burst of old inputs after the server has already guessed them.
+    private void throughGate(float[2] size)
+    {
+        const until = cast(ulong) elapsedSteps;
+        if (until > localStep + ticksPerSecond / 4)
+            localStep = until - 1;
+        while (localStep < until && !online.stopped.length)
+        {
+            online.read(++localStep);
+            if (!online.ready)
+            {
+                speaker.hush();
+                continue;
+            }
+            auto picture = &online.client.world;
+            const entered = online.entered;
+            const target = entered ? 0 : online.view.number(targeting.target);
+            const changed = online.view.arrange(*picture);
+            if (entered)
+            {
+                online.entered = false;
+                controls = Controls.init;
+                controls.facing = picture.own.state.body_.facing;
+                instant = null;
+                launched = null;
+                finished = false;
+                points = 0;
+                say(text("match ", picture.area.matchId, ", unit ", picture.area.you));
+            }
+            if (online.playing)
+            {
+                controls.pass(1.0f / ticksPerSecond, picture.own.state.body_.medium == Medium.air);
+                if (!picture.own.state.mayTurn)
+                    controls.facing = picture.own.state.body_.facing;
+                online.send(online.client.move(controls.take, controls.facing));
+            }
+            online.view.update(*picture, picture.clock.tick(localStep));
+            world = online.view.world;
+            if (entered || changed)
+                arrange(online.view.local(cast(ushort) target), entered);
+            if (online.playing)
+                click(size);
+            if (points != world.unit(own).comboPoints)
+            {
+                // Vitals reports the count but not which target owns it.
+                points = world.unit(own).comboPoints;
+                say(text("combo points ", points));
+            }
+            hearServer();
+            followCast();
+            if (world.ended && !finished)
+            {
+                finished = true;
+                say(text("match over, winning side ", picture.match.winner, ", retries ", online.retries));
+            }
+        }
+        online.flush();
+    }
+
+    private void hearServer()
+    {
+        foreach (ref answer; online.client.world.answers)
+        {
+            say(text("answer ", answer.request, " ", names[SpellId(answer.spell)], " ", answer.result));
+            if (instant.remove(answer.request))
+            {
+                if (answer.result == wire.CastResult.done)
+                    ++launched[answer.spell];
+                else
+                    stage.refused(own, answer.request);
+            }
+        }
+        foreach (ref event; world.events)
+        {
+            bool predicted;
+            event.match!(
+                (const CastLaunched done) {
+                    if (done.caster == own)
+                    {
+                        aiming = SpellId.init;
+                        if (launched.get(done.spell.value, 0))
+                        {
+                            --launched[done.spell.value];
+                            predicted = true;
+                        }
+                    }
+                },
+                (const CastStopped stop) { if (stop.caster == own) aiming = SpellId.init; },
+                (const _) {},
+            );
+            if (!predicted)
+                stage.heard([event]);
+            sounds.heard([event], true);
+            describe(event);
+        }
+    }
+
+    /// Rebuild the display lists on a change of visibility. Preserve the selection by wire id.
+    private void arrange(UnitId target, bool entered)
+    {
+        speaker.hush();
+        own = online.view.own;
+        targeting = Targeting.init;
+        targeting.target = target;
+        hud.targetChanged();
+        heads = new Vec3[world.units.length];
+        stage = newStage();
+        models = new Models(looks, hud.colourNames);
+        Side[] present;
+        SoundingBody[] bodies;
+        foreach (ref unit; world.units)
+        {
+            const side = outfits[unit.class_];
+            present ~= side;
+            bodies ~= side.fighter.sounding;
+            stage.add(side.fighter.look, unit.body_.facing);
+        }
+        sides = present;
+        sounds = new Sounds(rules, soundTables, bodies, own);
+        aiming = SpellId.init;
+        if (entered)
+        {
+            controls.camera = FollowCamera(sides[own.value - 1].fighter.eyes, rules.movement.bodyHeight);
+            bar = sides[own.value - 1].bar;
+        }
+    }
+
+    /// The bar, pose and loop all follow the same prediction.
+    private void followCast()
+    {
+        const spell = online.client.world.casts.shown.spell;
+        if (aiming == spell)
+            return;
+        if (aiming)
+        {
+            stage.heard([GameEvent(CastStopped(own, aiming))]);
+            sounds.ended(own);
+        }
+        aiming = spell;
+        if (aiming)
+        {
+            const start = GameEvent(CastStarted(own, aiming));
+            stage.heard([start]);
+            sounds.heard([start], true);
+        }
+    }
+
+    private void offline(float seconds, float[2] size)
+    {
+        controls.pass(seconds, world.unit(own).body_.medium == Medium.air);
+        click(size);
+        enum float stepLength = 1.0f / ticksPerSecond;
+        left += seconds;
+        while (left >= stepLength)
+        {
+            left -= stepLength;
+            foreach (i, ref unit; world.units)
+                before[i] = unit.body_.position;
+            const move = Command(own, typeof(Command.action)(moveOf(MoveInput(0, controls.take, controls.facing))));
+            const events = step(world, move ~ waiting ~ partner.think(world, other, own));
+            waiting = null;
+            stage.heard(events);
+            models.heard(events);
+            sounds.heard(events);
+            foreach (ref event; events)
+                describe(event);
+            if (targeting.target && !world.exists(targeting.target))
+                targeting.target = UnitId.init;
+        }
     }
 
     /// What the player did flies up over whoever got it, and what they took shows on their portrait.
@@ -309,9 +551,9 @@ final class Fight
         foreach (ref unit; world.units)
             showings ~= showingOf(world, unit, stage.readyOf(unit.id));
         if (mayTurn(world, world.unit(own)))
-            showings[0].facing = controls.facing;
-        showings[0].steered = controls.steers;
-        showings[0].turning = controls.turning;
+            showings[own.value - 1].facing = online ? world.unit(own).body_.facing : controls.facing;
+        showings[own.value - 1].steered = controls.steers;
+        showings[own.value - 1].turning = controls.turning;
     }
 
     private void click(float[2] size)
@@ -332,6 +574,8 @@ final class Fight
 
     private Vec3 feet(UnitId id) const @safe
     {
+        if (online)
+            return world.unit(id).body_.position;
         return lerp(before[id.value - 1], world.unit(id).body_.position, left * ticksPerSecond);
     }
 
@@ -339,6 +583,9 @@ final class Fight
     void show(ref Frame frame, const(Instance)[] others, float aspect)
     {
         frame.instances = others;
+        frame.marks = null;
+        if (online && !online.ready)
+            return;
         frame.marks = marks;
         frame.camera = controls.camera.place(place.collision, feet(own), controls.facing, aspect);
         foreach (i, ref side; sides)
@@ -368,6 +615,8 @@ final class Fight
     /// What lies over the picture that show gave. Projection is that of its camera.
     DrawList over(const Mat4 projection)
     {
+        if (online && !online.ready)
+            return DrawList.init;
         return hud.draw(projection, unit => heads[unit - 1]);
     }
 
@@ -398,8 +647,10 @@ final class Fight
         return text(unit.health, " of ", cast(int) unit.stat(Stat.maxHealth));
     }
 
-    private static string whoIs(UnitId id)
+    private string whoIs(UnitId id) const
     {
+        if (online)
+            return id ? online.view.names[id.value - 1] : "unknown";
         return id == own ? "your" : "the other's";
     }
 
@@ -426,7 +677,7 @@ final class Fight
             },
             (const CastLaunched done) => ended(done.caster, CastEnd.launched),
             (const CastStopped stopped) => ended(stopped.caster, CastEnd.interrupted),
-            (const UnitDied died) => say(died.unit == own ? "you died; R begins again" : "the other one died; R begins again"),
+            (const UnitDied died) => say(online ? whoIs(died.unit) ~ " died" : died.unit == own ? "you died; R begins again" : "the other one died; R begins again"),
             (const _) {},
         );
     }
@@ -465,13 +716,9 @@ unittest // a whole fight in Nagrand Arena: tab, an ability, auto attacks, and s
         clips ~= clip;
     }
     Fighter body_ = {bones: [Bone(-1, Vec3.init, BoneRole.root), Bone(0, Vec3.init, BoneRole.spine)], motions: MotionSet(looks.motions, clips), eyes: 1.9};
-    const fighters = [Side(&body_, looks.classes[1].id), Side(&body_, looks.classes[0].id)];
-    SpellId[12] bar;
-    foreach (ref row; looks.bars)
-        if (row.class_ == looks.classes[1].id)
-            bar[row.place - 1] = row.spell;
-    const Side[2] sides = [fighters[0], fighters[1]];
-    auto fight = new Fight(&place, new Rules(rulesIn("../..")), sides, bar, spellNamesIn("../.."), Vec3(4055, 2921, 14),
+    import engine.apps.studio.tables : barOf;
+    const sides = [Side(&body_, looks.classes[1].id, barOf(looks, looks.classes[1].id)), Side(&body_, looks.classes[0].id)];
+    auto fight = new Fight(&place, new Rules(rulesIn("../..")), sides, spellNamesIn("../.."), Vec3(4055, 2921, 14),
         () => new Stage(looks.weaponMotions, looks.spellMotions), looksOf(looks), hudOf(looks, "../.."), looks.marks[0].picture,
         soundsOf(looks), speakerOf(new Mixer, files, looks));
     string[] told;
@@ -496,7 +743,7 @@ unittest // a whole fight in Nagrand Arena: tab, an ability, auto attacks, and s
         fight.advance(1.0f / 60, [1600, 900]);
     }
     assert(told.canFind!(line => line.canFind("auto attack")) && told.canFind("the other one died; R begins again"));
-    assert(!fight.world.unit(Fight.other).alive && fight.world.unit(Fight.own).alive);
+    assert(!fight.world.unit(Fight.other).alive && fight.world.unit(fight.own).alive);
     press(Key.r);
     assert(fight.world.unit(Fight.other).alive && !fight.targeting.target);
 }

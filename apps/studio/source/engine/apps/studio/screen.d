@@ -62,12 +62,13 @@ struct FontMaker
         this.styles = styles;
     }
 
-    void fit(Hud hud, uint width, uint height)
+    void fit(Hud hud, uint width, uint height, bool fitBar = false)
     {
         if (width == 0 || height == 0 || width == this.width && height == this.height)
             return;
         this.width = width;
         this.height = height;
+        const limit = fitBar ? hud.fitBar(width) : float.infinity;
         dchar[] letters;
         foreach (dchar letter; ' ' .. '~' + 1)
             letters ~= letter;
@@ -76,12 +77,12 @@ struct FontMaker
         {
             if (style.font !in read)
                 read[style.font] = files.read(style.font);
-            const pixels = Ui.pixelsOf(style, width, height);
+            const pixels = Ui.pixelsOf(style, width, height, limit);
             const id = AssetId.of(text("letters ", i));
             Sheet sheet;
             fonts ~= makeFont(drawGlyphs(read[style.font], pixels, letters), pixels, style.outline, id, sheet);
             renderer.add(id, TextureData(PixelFormat.rgba8, sheet.width, sheet.height, [sheet.pixels]), false, false);
         }
-        hud.resize(width, height, fonts);
+        hud.resize(width, height, fonts, limit);
     }
 }

@@ -3,14 +3,14 @@ module engine.apps.studio.world;
 
 import engine.assets.animation : Bone, Clip;
 import engine.assets.files : FileSource;
-import engine.assets.model : Attachment, Model, TextureSlot;
+import engine.assets.model : Attachment, Model, Part, TextureSlot, TextureUse, Vertex;
 import engine.assets.terrain : cellTriangles, TerrainTile;
-import engine.assets.texture : TextureData;
+import engine.assets.texture : PixelFormat, TextureData;
 import engine.client.view.marks : circleRadius;
 import engine.client.view.motions : MotionDef, MotionSet;
 import engine.client.sounds : SoundingBody;
 import engine.client.view.stage : Look;
-import engine.core.math : Mat4, Quat, Vec3;
+import engine.core.math : cross, Mat4, normalized, Quat, Vec3;
 import engine.apps.studio.tables : OutfitDef;
 import engine.formats.armour : Outfit, Point, Slot, Wardrobe;
 import engine.formats.body_ : Looks, readBody;
@@ -49,6 +49,31 @@ struct Place
 {
     Instance[] instances;
     CollisionMap collision;
+}
+
+/// Draw the actual collision surface of a development map, including both sides of walls.
+Place showCollision(Renderer renderer, CollisionMap map)
+{
+    Model model;
+    foreach (ref triangle; map.surface)
+    {
+        const normal = normalized(cross(triangle.b - triangle.a, triangle.c - triangle.a));
+        foreach (p; [triangle.a, triangle.b, triangle.c])
+        {
+            model.indices ~= cast(uint) model.vertices.length;
+            model.vertices ~= Vertex(p, normal);
+        }
+    }
+    Part part = {indexCount: cast(uint) model.indices.length};
+    part.material.twoSided = true;
+    model.parts = [part];
+    model.textures = [TextureUse(TextureSlot.other)];
+    const grey = AssetId.of("collision grey"), surface = AssetId.of("collision surface");
+    // Ours, a single matte material for inspecting collision.
+    renderer.add(grey, TextureData(PixelFormat.rgba8, 1, 1, [cast(ubyte[])[160, 160, 160, 255]]), false, false);
+    renderer.add(surface, model, [grey]);
+    Instance ground = {model: surface, place: Mat4.transform(Vec3.init), fills: [Fill(TextureSlot.other, grey)]};
+    return Place([ground], map);
 }
 
 Place loadPlace(Renderer renderer, FileSource files, string name)

@@ -20,6 +20,15 @@ import std.algorithm : filter, max;
 import std.array : array;
 import std.math : ceil, floor;
 
+/// Also updates the client's attack selection once a launch is confirmed.
+void attackOnLaunch(ref Unit caster, const ref SpellDef spell, UnitId target) @safe
+{
+    if (spell.flags.has(SpellFlag.stopsAttack))
+        caster.attacking = UnitId.init;
+    else if (spell.flags.has(SpellFlag.startsAttack) && !caster.attacking)
+        caster.attacking = target;
+}
+
 /// The caster pays, and the spell goes off.
 void launch(World world, ref Unit caster, SpellId id, UnitId target, uint request = 0) @safe
 {
@@ -28,10 +37,7 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
     const points = spell.flags.has(SpellFlag.finisher) ? caster.comboPoints : ubyte(0);
     spend(world, caster, spell.power, cost);
     startCooldown(world, caster, spell);
-    if (spell.flags.has(SpellFlag.stopsAttack))
-        caster.attacking = UnitId.init;
-    else if (spell.flags.has(SpellFlag.startsAttack) && !caster.attacking)
-        caster.attacking = target;
+    attackOnLaunch(caster, spell, target);
     world.emit(CastLaunched(caster.id, id, target, request));
 
     auto shots = aim(world, caster, spell, target, points);

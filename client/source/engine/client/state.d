@@ -129,10 +129,10 @@ struct ClientState
     }
 
     /// After local checks. The caller supplies the expected times, never a result.
-    CastSpell press(SpellId spell, ushort target, uint castMs, uint globalMs)
+    CastSpell press(SpellId spell, ushort target, uint castMs, uint globalMs, bool waitForStart = false)
     in (world.own !is null && world.match.phase != MatchPhase.over)
     {
-        world.casts.press(++nextRequest, spell, castMs, globalMs, nowMs);
+        world.casts.press(++nextRequest, spell, castMs, globalMs, nowMs, waitForStart);
         return CastSpell(nextRequest, spell.value, target, cast(uint) world.latest.number);
     }
 

@@ -145,6 +145,7 @@ struct Animator
     private float hips_ = 0, spin = 0;
     private float straighten = 0;   /// seconds left to swing back from going sideways
     private BodyPose pose, over;
+    private uint request, nextRequest;      /// only for predicted strikes
     private bool hasNext;
     private Motion next;            /// waits for the strike that still runs
     private const(Clip)* wound;     /// fades over all that is shown
@@ -178,16 +179,17 @@ struct Animator
 
     /// Shows this once, or for as long as it loops until stopAction. The legs go on running if the unit does.
     /// A strike does not cut off another: the first runs at twice its speed and the newest waits.
-    void act(Motion motion)
+    void act(Motion motion, uint number = 0)
     {
         if (acting && isMelee(action.motion) && isMelee(motion) && !action.ended)
         {
             action.rate = 2;
             next = motion;
+            nextRequest = number;
             hasNext = true;
             return;
         }
-        begin(motion);
+        begin(motion, number);
     }
 
     /// Is that what it does now?
@@ -215,8 +217,26 @@ struct Animator
         woundAll = motion == Motion.flinch && stands || !acting && (base.motion == Motion.idle || isReady(base.motion));
     }
 
-    private void begin(Motion motion)
+    /// A refusal must not cancel an intervening action or let a queued strike play later.
+    void refused(uint number)
     {
+        if (hasNext && nextRequest == number)
+        {
+            hasNext = false;
+            action.rate = 1;
+        }
+        if (acting && request == number)
+        {
+            if (hasNext)
+                begin(next, nextRequest);
+            else
+                stopAction();
+        }
+    }
+
+    private void begin(Motion motion, uint number)
+    {
+        request = number;
         hasNext = false;
         const entry = &set.entries[motion];
         const which = random.below(cast(uint) entry.variations.length);
@@ -257,9 +277,10 @@ struct Animator
         if (action.clip)
         {
             action.advance(seconds);
-            reached = action.passed;
+            if (acting && !action.loops)
+                reached = action.passed;
             if (action.ended && hasNext)
-                begin(next);
+                begin(next, nextRequest);
             else if (action.ended)
                 acting = false;
             const step = seconds * 1000 / max(1, action.clip.blend);
@@ -504,6 +525,22 @@ unittest // a strike on the run: the legs run on, and neither starting nor stopp
     }
     m = after(animator, running(7), 20);
     assert(handOf(m) <= Motion.run + 1);                    // over, and the arms run again
+}
+
+unittest // Refuse the queued strike, the first strike, or a request that no longer owns either.
+{
+    auto animator = Animator(sampleBones, sampleSet, 0, 1);
+    animator.act(Motion.strikeOneHand, 1);
+    animator.act(Motion.strikeOffHand, 2);
+    animator.refused(2);
+    assert(animator.shows(Motion.strikeOneHand) && !animator.hasNext && animator.action.rate == 1);
+    animator.act(Motion.strikeOffHand, 3);
+    animator.refused(1);
+    assert(animator.shows(Motion.strikeOffHand) && !animator.hasNext);
+    animator.refused(2);
+    assert(animator.shows(Motion.strikeOffHand));
+    animator.refused(3);
+    assert(!animator.acting);
 }
 
 unittest // a second strike waits while the first hurries; each marker is passed once; a miss ends slowly
