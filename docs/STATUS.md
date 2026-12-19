@@ -117,6 +117,8 @@ death reveals that player. Zero health also clears the owner's remaining movemen
 Only regeneration may wait six steps for those viewers. A rehearsal checks that Combat Potency raises 61 energy to 76 on tick 91,
 even though the last report was 60 on tick 86. It also checks the first report after 15 steps for an unselected unit and
 the immediate health update on selecting an injured unit. Delaying the first report by one step fails that test.
+The area remembers the last gain by unit. A viewer who selects the unit one tick after the gain gets its new power
+on selection, even if the previous report was just three steps ago.
 
 **Final movement.** The server sends a snapshot on every match's last tick. The result ends input replay and smoothing for the owner.
 Other units show their last pose immediately, without the usual 100 ms delay or extrapolation. Tests check final positions on arrival and two

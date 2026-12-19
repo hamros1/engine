@@ -96,6 +96,7 @@ final class Area
     private World world;
     private Player[] players;               /// by unit, from 1
     private AuraPlaces[] auras;             /// likewise
+    private Tick[] lastGain;                /// last spell gain or refund by unit, even for viewers who select it later
     private ushort[] deaths;                /// by side
     private ubyte winner = nobody;
     private enum ubyte nobody = 255;
@@ -112,6 +113,7 @@ final class Area
         world = new World(rules, map, mode, seed);
         players = new Player[seats.length];
         auras = new AuraPlaces[seats.length];
+        lastGain = new Tick[seats.length];
         foreach (i, ref seat; seats)
         {
             world.spawn(seat.class_, seat.level, seat.side, seat.start);
@@ -258,7 +260,7 @@ final class Area
         AuraChanged[][] changes;
         foreach (i, ref unit; world.units)
             changes ~= auras[i].follow(world.rules, unit.auras, world.now, (spell, caster) => endOf(events, unit.id, spell, caster));
-        const matchChanged = count(events) || starts;
+        const matchChanged = recordEvents(events) || starts;
         foreach (i, ref player; players)
             if (player.present)
                 tell(UnitId(cast(uint) i + 1), events, changes, matchChanged);
@@ -530,19 +532,11 @@ final class Area
             return;
         const close = unit.id == who || unit.id == player.target;
         const urgent = fresh.health != old.health && (close || fresh.health == 0)
-            || close && (fresh.power < old.power || fresh.comboPoints != old.comboPoints || gainedPower(unit));
+            || close && (fresh.power < old.power || fresh.comboPoints != old.comboPoints || lastGain[unit.id.value - 1] > old.at);
         if (!world.ended && !urgent && world.now - old.at < (close ? quietOwn : quietOther))
             return;
         *old = fresh;
         send(who, Vitals(now, idOf(unit.id), fresh.health, fresh.power, fresh.comboPoints));
-    }
-
-    /// Only regeneration is sampled. A spell or a refund can also raise the current power.
-    private bool gainedPower(const ref Unit unit) const
-    {
-        const power = world.rules.class_(unit.class_).power;
-        return world.events.canFind!((ref event) => event.match!(
-            (const PowerGained gain) => gain.unit == unit.id && gain.power == power && gain.amount > 0, (const _) => false));
     }
 
     private void sendSnapshot(UnitId who)
@@ -578,12 +572,16 @@ final class Area
 
     // ---- the match
 
-    /// Whether the match changed.
-    private bool count(const GameEvent[] events)
+    /// Remember power gains and deaths. Return whether the match state changed.
+    private bool recordEvents(const GameEvent[] events)
     {
         bool changed;
         foreach (ref event; events)
             event.match!(
+                (const PowerGained gain) {
+                    if (gain.amount > 0 && gain.power == world.rules.class_(world.unit(gain.unit).class_).power)
+                        lastGain[gain.unit.value - 1] = world.now;
+                },
                 (const UnitDied died) {
                     deaths[world.unit(died.unit).side]++;
                     changed = true;

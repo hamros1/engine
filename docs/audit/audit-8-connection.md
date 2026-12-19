@@ -343,6 +343,9 @@ TC:Entities/Unit/Unit.cpp:6386-6391,8379-8409,9398-9416 disables the separate up
 CM:Entities/Unit.cpp:8147-8154,9410-9439,10783-10802 leaves that update enabled between object updates.
 The client accepts either path. Our rule is to report changed power from an effect or refund immediately to the owner and
 anyone targeting the unit. Only passive regeneration may wait six steps for those viewers. Other viewers keep the 15-step interval.
+WC:Ui/GameUI.cpp:2437-2443 sends the selection. TC:Handlers/MiscHandler.cpp:409-436 and CM:Entities/MiscHandler.cpp:391-409
+record it. Neither handler requests a separate power report. Our update rates depend on selection, so if the last report
+predates a spell gain, selecting that unit brings its changed power immediately. Passive regeneration alone can still wait.
 
 **Death during a running match.** WC:Object/ObjectClient/Unit_C.cpp:688-713 `UnitHealthUpdateHandler` updates the active mover's input
 and calls `OnDeath` when health reaches zero. TC:Entities/Unit/Unit.cpp:8668-8706 stops combat, interrupts casts and handles stopping motion.

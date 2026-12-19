@@ -1173,6 +1173,24 @@ unittest // A spell restores energy between the normal regeneration updates.
     }
 }
 
+unittest // A viewer selects a unit one step after a power gain that has yet to reach observers.
+{
+    auto fight = new Fight(3, [rogue, rogue]);
+    auto one = fight.players[0], two = fight.players[1];
+    fight.run(3);
+    one.castSpell(strike, 2);
+    fight.run(60);
+    one.castSpell(strike, 2);
+    fight.run(30);
+    // The same 61 + 15 as above, two ticks later. Unit 2 has only seen the report from tick 91.
+    assert(one.client.world.units[1].vitals.power == 76 && one.client.world.units[1].vitals.tick == 93);
+    assert(two.client.world.units[1].vitals.power == 60 && two.client.world.units[1].vitals.tick == 91);
+    two.send(SetTarget(1));
+    fight.run();
+    const seen = two.client.world.units[1].vitals;
+    assert(seen.power == 76 && seen.tick == 94 && !seen.comboPoints);
+}
+
 unittest // Neither player selects a target. The last hit can land between the usual 15-step updates.
 {
     auto fight = new Fight(70, [rogue, rogue]);
