@@ -1,0 +1,13 @@
+# Level 80, season 8. The same stat_limits as Rogue and Mage, respectively (audit 12).
+
+[living_weapon_melee_dodge]
+class = living_weapon_melee
+stat = dodge
+limit = 145.560408
+k = 0.988
+
+[living_weapon_caster_dodge]
+class = living_weapon_caster
+stat = dodge
+limit = 150.37594
+k = 0.983

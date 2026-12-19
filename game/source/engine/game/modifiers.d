@@ -38,6 +38,12 @@ double damageTakenFactor(const Rules rules, const ref Unit unit, Schools schools
     return schoolFactor(rules, unit, AuraKind.modDamageTakenPercent, schools);
 }
 
+/// Multiplies the whole critical hit. SpellProperty.critBonus changes only the extra damage.
+double criticalDamageFactor(const Rules rules, const ref Unit unit, Schools schools) @safe
+{
+    return schoolFactor(rules, unit, AuraKind.modCritDamagePercent, schools);
+}
+
 /// Percentages of one kind, each on top of the other.
 double percentFactor(const Rules rules, const ref Unit unit, AuraKind kind) @safe
 {

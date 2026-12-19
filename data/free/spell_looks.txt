@@ -75,3 +75,36 @@ picture = vine-whip.rgba
 
 [crippling_poison_effect]
 picture = vine-whip.rgba
+
+[living_weapon_slash]
+picture = quick-slash.rgba
+
+[living_weapon_rend]
+picture = bleeding-wound.rgba
+
+[living_weapon_impale]
+picture = internal-injury.rgba
+
+[living_weapon_bind]
+picture = kidneys.rgba
+
+[living_weapon_lash]
+picture = high-kick.rgba
+
+[living_weapon_shard]
+picture = ice-bolt.rgba
+
+[living_weapon_infest]
+picture = vine-whip.rgba
+
+[living_weapon_beam]
+picture = fireball.rgba
+
+[living_weapon_burst]
+picture = ice-bolt.rgba
+
+[living_weapon_pin]
+picture = shield-reflect.rgba
+
+[living_weapon_harden]
+picture = bolt-shield.rgba

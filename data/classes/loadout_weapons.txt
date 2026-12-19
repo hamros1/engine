@@ -1,0 +1,25 @@
+# Level 80, season 8. The same loadout_weapons as Rogue and Mage, respectively (audit 12).
+
+[living_weapon_melee_sword]   # 51522
+class = living_weapon_melee
+hand = main
+speedMs = 2600
+normalizedSpeedMs = 2400
+damageMin = 521
+damageMax = 782
+
+[living_weapon_melee_dagger]  # 51442
+class = living_weapon_melee
+hand = off
+speedMs = 1400
+normalizedSpeedMs = 1700
+damageMin = 245
+damageMax = 456
+
+[living_weapon_caster_dagger]   # 51398
+class = living_weapon_caster
+hand = main
+speedMs = 1600
+normalizedSpeedMs = 1700
+damageMin = 133
+damageMax = 374

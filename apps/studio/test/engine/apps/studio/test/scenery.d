@@ -88,7 +88,7 @@ unittest // Both hands use the same bone matrices as the skin. A bare body has n
     import engine.game.defs : Hand;
     import engine.game.events : Damaged, GameEvent, Outcome;
     import engine.scene.frame : AssetId, Fill;
-    import std.algorithm : count, maxElement;
+    import std.algorithm : count, filter, maxElement;
 
     const content = Content.named("../..", "free");
     const looks = content.load!LookTables;
@@ -98,7 +98,12 @@ unittest // Both hands use the same bone matrices as the skin. A bare body has n
     const rogue = assemble(files, looks.motions, scene.bodies[1], scene.heldItems, (path, mesh) => Fill.init);
     assert(mage.look.holds == [false, false] && mage.sounding.weapons == [noWeapon, noWeapon]);
     assert(rogue.look.holds == [true, true] && rogue.sounding.weapons == [7, 15]);
-    assert(scene.heldItems.length == 2);
+    const melee = assemble(files, looks.motions, scene.bodies[2], scene.heldItems, (path, mesh) => Fill.init);
+    const caster = assemble(files, looks.motions, scene.bodies[3], scene.heldItems, (path, mesh) => Fill.init);
+    assert(melee.look.holds == rogue.look.holds && melee.sounding.weapons == rogue.sounding.weapons);
+    assert(caster.look.holds == mage.look.holds && caster.sounding.weapons == mage.sounding.weapons);
+    const weapons = scene.heldItems.filter!(row => row.class_ == scene.bodies[1].class_).array;
+    assert(weapons.length == 2);
     // Five fingers on each side, three joints and an end bone apiece.
     assert(closedFingers(rogue.bones, true, false).count(true) == 5 * 4);
     assert(closedFingers(rogue.bones, false, true).count(true) == 5 * 4);
@@ -122,7 +127,7 @@ unittest // Both hands use the same bone matrices as the skin. A bare body has n
     }
 
     Vec3[2] tips;
-    foreach (i, ref row; scene.heldItems)
+    foreach (i, ref row; weapons)
     {
         const weapon = readMesh(files.read(row.mesh));
         tips[i] = weapon.model.vertices.maxElement!(v => v.position.x).position;
@@ -150,7 +155,7 @@ unittest // Both hands use the same bone matrices as the skin. A bare body has n
         assert(instances.length == 3);
         foreach (i, ref point; body_.model.attachments)
         {
-            assert(instances[i + 1].model == AssetId.of(scene.heldItems[i].mesh));
+            assert(instances[i + 1].model == AssetId.of(weapons[i].mesh));
             const held = instances[i + 1].place.transformPoint(Vec3.init);
             assert(length(held - matrices[point.bone].transformPoint(point.position)) < 0.0001f);
         }

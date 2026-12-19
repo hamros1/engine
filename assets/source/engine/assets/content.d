@@ -3,7 +3,7 @@ module engine.assets.content;
 
 import engine.assets.files : FileSource, MemorySource;
 import engine.core.table : Key, MaxLength, Numbered, Table;
-import engine.core.tabletext : loadTables, patched, rowNames;
+import engine.core.tabletext : added, loadTables, patched, rowNames;
 import engine.platform.files : fileExists, filesIn, localSetting, readTextFile;
 import std.algorithm : canFind, countUntil;
 import std.array : join;
@@ -14,6 +14,7 @@ import std.traits : getUDAs;
 {
     @Key @Numbered uint id;
     @MaxLength(16) string[] folders;
+    @MaxLength(16) string[] adds;       /// folders containing only new rows
     @MaxLength(32) string[] whole;      /// tables that the last folder replaces instead of changing
     @MaxLength(80) string files;
 }
@@ -44,7 +45,11 @@ struct Content
         const at = name == "" ? 0 : names.countUntil(name);
         if (at < 0)
             throw new Exception("local/content.txt says " ~ name ~ ", but there are only these sets: " ~ names.join(", "));
-        return Content(data, loadTables!Sets(["content_sets": source]).sets[at]);
+        auto selected = loadTables!Sets(["content_sets": source]).sets[at];
+        foreach (folder; selected.adds)
+            if (!selected.folders.canFind(folder))
+                throw new Exception("content_sets: adds names an unknown folder " ~ folder);
+        return Content(data, selected);
     }
 
     /// Fills a struct of tables, as loadTables does.
@@ -88,13 +93,20 @@ struct Content
     private string textOf(string table) const
     {
         string result;
-        foreach (folder; set.folders)
+        bool found;
+        foreach (i, folder; set.folders)
         {
             const path = buildPath(data, folder, table ~ ".txt");
             if (!fileExists(path))
                 continue;
             const source = readTextFile(path);
-            result = result.length && !set.whole.canFind(table) ? patched(table, result, source) : source;
+            if (set.adds.canFind(folder))
+                result = added(table, result, source);
+            else if (!found || i + 1 == set.folders.length && set.whole.canFind(table))
+                result = source;
+            else
+                result = patched(table, result, source);
+            found = true;
         }
         return result;
     }

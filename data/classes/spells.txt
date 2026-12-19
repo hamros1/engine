@@ -1,0 +1,131 @@
+# Living weapon, first version. Our IDs and schools. See docs/audit/living-weapon-numbers.md §§2–5 and 9.
+
+[living_weapon_slash]  # Sinister Strike 48638, without combo points
+id = 53
+schools = physical
+defense = melee
+power = energy
+globalCooldownMs = 1000
+cost = 45
+flags = meleeRange, facesTarget, refundOnMiss, startsAttack
+
+[living_weapon_rend]  # Rake 48574, without combo points
+id = 54
+schools = physical
+defense = melee
+mechanic = bleed
+power = energy
+globalCooldownMs = 1000
+cost = 40
+durationMs = 9000
+flags = meleeRange, facesTarget, refundOnMiss, startsAttack
+
+[living_weapon_impale]  # Slam 47475 and 50783. Energy cost and normalized damage are ours.
+id = 55
+schools = physical
+defense = melee
+power = energy
+globalCooldownMs = 1500
+cost = 35
+castMs = 1500
+flags = meleeRange, facesTarget, startsAttack
+castBreaks = move
+
+[living_weapon_bind]  # Feral Charge Effect 45334. Cost, cooldown and global cooldown are ours.
+id = 56
+schools = physical
+defense = magic  # 45334 is physical and uses the spell hit roll.
+mechanic = root
+diminishing = root
+power = energy
+globalCooldownMs = 1000
+cost = 25
+cooldownMs = 25000
+durationMs = 4000
+flags = meleeRange, facesTarget
+
+[living_weapon_lash]  # Kick 1766
+id = 57
+schools = physical
+defense = melee
+power = energy
+globalCooldownMs = 0
+cost = 25
+cooldownMs = 10000
+durationMs = 5000
+flags = meleeRange, facesTarget, startsAttack
+
+[living_weapon_infest]  # Corruption 47813
+id = 58
+schools = nature
+defense = magic
+globalCooldownMs = 1500
+costPercent = 14
+range = 30
+durationMs = 18000
+flags = facesTarget, silenceable
+
+[living_weapon_beam]  # Fireball 42833. Cast time, cooldown and instant arrival are ours.
+id = 59
+schools = arcane
+defense = magic
+globalCooldownMs = 1500
+costPercent = 19
+castMs = 2500
+cooldownMs = 8000
+range = 35
+flags = facesTarget, silenceable
+castBreaks = move, damageDelays
+
+[living_weapon_burst]  # Blast Wave 42945, without knockback
+id = 60
+schools = nature
+defense = magic
+mechanic = snare
+globalCooldownMs = 1500
+costPercent = 7
+cooldownMs = 30000
+durationMs = 6000
+flags = silenceable
+
+[living_weapon_pin]  # Shadowfury 47847, Impact 12355. One target and no damage are ours.
+id = 61
+schools = nature
+defense = magic
+mechanic = stun
+diminishing = stun
+globalCooldownMs = 500
+costPercent = 27
+cooldownMs = 20000
+durationMs = 2000
+range = 30
+flags = facesTarget, silenceable
+
+[living_weapon_harden]  # Anti-Magic Shell 48707, Ice Barrier 43039, Barkskin 22812. Free and physical are ours.
+id = 62
+schools = physical
+globalCooldownMs = 0
+cooldownMs = 30000
+durationMs = 5000
+flags = usableWhileStunned
+
+[living_weapon_melee_training]  # Ours, see the three effects
+id = 63
+schools = physical
+flags = passive
+
+[living_weapon_caster_training]  # Ours, only physical critical damage
+id = 64
+schools = physical
+flags = passive
+
+[living_weapon_shard]  # Ice Lance 42914. The 3 s cooldown is ours until we have stored uses.
+id = 65
+schools = nature
+defense = magic
+globalCooldownMs = 1500
+costPercent = 6
+cooldownMs = 3000
+range = 30
+projectileSpeed = 38
+flags = facesTarget, silenceable

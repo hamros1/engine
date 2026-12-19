@@ -11,3 +11,15 @@ class = rogue
 hand = off
 mesh = dagger.mesh
 kind = 15
+
+[living_weapon_melee_sword]
+class = living_weapon_melee
+hand = main
+mesh = sword_1handed.mesh
+kind = 7
+
+[living_weapon_melee_dagger]
+class = living_weapon_melee
+hand = off
+mesh = dagger.mesh
+kind = 15

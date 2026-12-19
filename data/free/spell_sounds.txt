@@ -169,3 +169,118 @@ sound = swing
 spell = fireball
 moment = land
 sound = magic1
+
+[living_weapon_slash_launch]
+spell = living_weapon_slash
+moment = launch
+sound = sinister_strike
+
+[living_weapon_slash_land]
+spell = living_weapon_slash
+moment = land
+sound = sword_impact
+
+[living_weapon_rend_launch]
+spell = living_weapon_rend
+moment = launch
+sound = rupture
+
+[living_weapon_rend_land]
+spell = living_weapon_rend
+moment = land
+sound = sword_impact
+
+[living_weapon_impale_launch]
+spell = living_weapon_impale
+moment = launch
+sound = eviscerate
+
+[living_weapon_impale_land]
+spell = living_weapon_impale
+moment = land
+sound = sword_impact
+
+[living_weapon_impale_aim]
+spell = living_weapon_impale
+moment = aim
+sound = spell
+
+[living_weapon_bind_launch]
+spell = living_weapon_bind
+moment = launch
+sound = kidney_shot
+
+[living_weapon_bind_land]
+spell = living_weapon_bind
+moment = land
+sound = sword_impact
+
+[living_weapon_lash_launch]
+spell = living_weapon_lash
+moment = launch
+sound = kick
+
+[living_weapon_lash_land]
+spell = living_weapon_lash
+moment = land
+sound = footstep00
+
+[living_weapon_shard_launch]
+spell = living_weapon_shard
+moment = launch
+sound = swing
+
+[living_weapon_shard_land]
+spell = living_weapon_shard
+moment = land
+sound = magic1
+
+[living_weapon_infest_launch]
+spell = living_weapon_infest
+moment = launch
+sound = swing
+
+[living_weapon_infest_land]
+spell = living_weapon_infest
+moment = land
+sound = magic1
+
+[living_weapon_beam_aim]
+spell = living_weapon_beam
+moment = aim
+sound = spell
+
+[living_weapon_beam_launch]
+spell = living_weapon_beam
+moment = launch
+sound = swing
+
+[living_weapon_beam_land]
+spell = living_weapon_beam
+moment = land
+sound = magic1
+
+[living_weapon_burst_launch]
+spell = living_weapon_burst
+moment = launch
+sound = swing
+
+[living_weapon_burst_land]
+spell = living_weapon_burst
+moment = land
+sound = magic1
+
+[living_weapon_pin_launch]
+spell = living_weapon_pin
+moment = launch
+sound = swing
+
+[living_weapon_pin_land]
+spell = living_weapon_pin
+moment = land
+sound = magic1
+
+[living_weapon_harden_launch]
+spell = living_weapon_harden
+moment = launch
+sound = swing

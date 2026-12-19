@@ -18,7 +18,7 @@ Fast actions, not fast deaths. If one combination killed, whoever began would wi
 |---|---|---|---|
 | Lunge | Feral Charge 16979 | 8 to 25 yards, 15 s cooldown, no global cooldown, 42 yards a second | Free. No root and no interrupt. **New:** the caster's pulls it 15 yards *away* from the target |
 | Dash, **new** | Blink 1953 for the 15 s | In the direction of movement. Does not free from stuns | 8 yards in 0.25 s, no global cooldown |
-| Harden | Anti-Magic Shell 48707 for the 5 s; Ice Barrier 43039 for the 30 s cooldown | Absorbs all schools, no global cooldown | 5,700, what Ice Barrier gives our mage. **New:** usable while stunned, as Barkskin 22812 is |
+| Harden | Anti-Magic Shell 48707 for the 5 s, Ice Barrier 43039 for the 30 s cooldown, Barkskin 22812 for use while stunned | Absorbs all schools, no global cooldown, usable while stunned | Fixed 5,700 absorb, free, physical school, cannot be silenced |
 | Strain | Rage, which also fills from damage dealt and taken | 0 to 100, starts at 0 | 1 for each 1% of the target's maximum health dealt, 1 for each 1% of one's own lost. No decay. The ultimate costs all 100 |
 
 Both have 100 Strain when an even duel is half over. With Dash, a spec has eight buttons and an ultimate. Dash belongs to movement, like the jump, so it gets a key
@@ -32,8 +32,8 @@ there and no place on the bar.
 |---|---|---|---|
 | Slash | Sinister Strike 48638 | 45 energy, weapon damage + 180 | |
 | Rend | Rake 48574 | 40 energy, 176 + 1% of attack power, then 358 every 3 s for 9 s + 18% of attack power over the whole time | |
-| Impale | Slam 47475 | 1.5 s wind-up, weapon damage | 35 energy, + 1,500 instead of + 250. **New:** throws the target back 5 yards |
-| Bind | The root of Feral Charge 45334 | 4 s, melee range | 25 energy, 25 s cooldown |
+| Impale | Slam 47475 and its hit 50783 | 1.5 s wind-up. Movement stops it, taking damage does not delay it and Lash cannot interrupt it | Normalized weapon damage + 1,500, 35 energy. The 5-yard throw comes later |
+| Bind | The root of Feral Charge 45334 | 4 s, melee range, root diminishing returns. Physical school with the spell hit roll (Spell.dbc, defence type 1) | 25 energy, 25 s cooldown, 1 s global cooldown |
 | Lash | Kick 1766 | 25 energy, 10 s cooldown, locks the school for 5 s, no global cooldown | |
 | Overgrowth | Bestial Wrath 19574 for + 50% damage; Recklessness 1719 for + 20% damage taken and 12 s | | The combination. Paid with Strain |
 
@@ -45,18 +45,19 @@ there and no place on the bar.
 
 | Ability | WoW spell | Start with | Ours |
 |---|---|---|---|
-| Shard | Ice Lance 42914 | Instant, 30 yards, 6% of base mana, 221 to 255 + 0.143 of spell power | Damage times 1.5. Stores 3, one comes back every 3 s |
+| Shard | Ice Lance 42914 | Instant, 30 yards, 6% of base mana | 332 to 383 + 0.2145 of spell power in Shard's own row (Ice Lance times 1.5, rounded). A plain 3 s cooldown until stored uses exist. Then stores 3, one comes back every 3 s |
 | Infest | Corruption 47813 | Instant, 30 yards, 14%, 180 every 3 s for 18 s + 0.2 each time | |
 | Beam | Fireball 42833 | 35 yards, 19%, 888 to 1,132 + 1.0 | 2.5 s cast instead of 3.5, 8 s cooldown. Arrives at once |
 | Burst | Blast Wave 42945 | 10 yards around, 7%, 30 s cooldown, 1,047 to 1,233, slows by 50% for 6 s | Share of spell power 0.193, that of our Frost Nova |
-| Pin | Shadowfury 47847 for range, cost and cooldown; Impact 12355 for the 2 s | Instant, 30 yards, 27%, 20 s cooldown | One target, no damage |
+| Pin | Shadowfury 47847 for range, cost and cooldowns, Impact 12355 for the 2 s | Instant, 30 yards, 27%, 20 s cooldown, stun diminishing returns. The 500 ms global cooldown becomes 1 s at the existing minimum | One target, no damage |
 | Open Core | Pyroblast 42891 | 5 s cast, 35 yards, 1,190 to 1,510 + 1.15 | Damage doubled, paid with Strain when it fires. **New:** throws the target back 10 yards |
 
 **Proc, new:** each Shard on a target with Infest gives a stack for 10 s. At three Beam is ready again and the next one charges twice as fast. Like Hot Streak.
 **After a death, new:** whoever dies with Infest passes it to the nearest of their allies within 10 yards, for the full 18 s. Like Necrotic Plague 70337. The distance is ours.
 **Luck, new:** each tick of Infest has a chance of 10% to give a Shard back. Ours.
 
-**Schools.** Beam and Open Core are arcane, the rest nature. Lash then locks the beams and leaves the shards. With one school a single interrupt would silence the caster.
+**Schools.** The melee abilities and Harden are physical. Beam and Open Core are arcane. Shard, Infest, Burst and Pin are nature.
+Lash then locks the beams and leaves the shards. With one school a single interrupt would silence the caster.
 
 ## 5. Stats
 
@@ -134,21 +135,56 @@ WoW's PvP trinket, and breakable arenas.
 
 ## 9. What is missing
 
+**Step 4d1, first part, agreed on 19 December 2026.** Keep WoW's rows unchanged. Both sets load the new rows from
+`data/classes` using `adds` in `content_sets` ([GAMEPLAY §6](../../GAMEPLAY.md#6-the-tables-around-spells)). Until specs exist,
+`living_weapon_melee` and `living_weapon_caster` are temporary class rows. Use the existing Rogue and Mage bodies
+and equipment respectively. The melee holds the sword and dagger on the free mannequin. Keep the existing Rogue and Mage results.
+
+The approved spell keys have the prefix `living_weapon_` followed by the lower-case ability name.
+Include `living_weapon_shard`. There is no `living_weapon_strikes` tag. The existing buttons supply the
+stand-in pictures, motions and sounds, including impacts where present.
+
+| Key | Melee | Stand-in | Caster | Stand-in |
+|---|---|---|---|---|
+| 1 | Slash | Sinister Strike | Shard | Ice Lance |
+| 2 | Rend | Rupture | Infest | Ice Lance with the Wound Poison picture |
+| 3 | Impale | Eviscerate with Fireball's wind-up | Beam | Fireball |
+| 4 | Bind | Kidney Shot | Burst | Frost Nova |
+| 5 | Lash | Kick | Pin | Counterspell |
+| 6 | Harden | Ice Barrier | Harden | Ice Barrier |
+
+The user chose **two passives**.
+
+- `living_weapon_melee_training` doubles energy regeneration (Vitality 61329's kind, +100% ours), halves both
+  hands' auto attack damage (our percentage aura) and changes physical critical damage.
+- `living_weapon_caster_training` changes only physical critical damage. Its dagger keeps full auto attack damage.
+
+WoW's aura 163 changes total critical damage by school on swings and abilities. Both passives use −25% physical
+so 200% × 0.75 = 150% (ours). Magic already gives 150%. Shard has no passive multiplier.
+[Tests on the real rows](../../apps/studio/test/engine/apps/studio/test/livingweapon.d) check a critical sword swing
+and Slash for melee and a critical dagger hit and Shard for caster.
+Both parts of Rend ignore armour. Harden uses the attribute for casting while stunned.
+
+Read in the 3.3.5a client, `Object/ObjectClient/Unit_C.cpp`, `CGUnit_C::CheckAndReportSpellInhibitFlags`
+(attribute ExE, bit 0x8). For the server, TrinityCore's `Entities/Unit/Unit.cpp` applies aura 163 to the whole
+critical hit in `CalculateMeleeDamage` and `CalculateSpellDamageTaken`. `Spells/SpellMgr.cpp` marks bleeds
+to ignore armour, checked in `Unit::IsDamageReducedByArmor`.
+
+Keep throws, stored uses, procs, Strain, movement abilities, ultimates, talents and new visual effects for later.
+
 | Needed | For | New |
 |---|---|---|
-| Nothing but rows | Slash, Rend, Impale, Bind, Lash, Infest, Beam, Burst, Pin, Harden; faster Impale; stats | |
 | Effects in the world: glow on a body part, flash, beam, trail, cracks | Section 8 | `scene` and `render` know bodies, pictures on the ground and the interface, and no particles. Rows as WoW's visual kits (audit 11 §3) |
 | A power that fills by damage | Strain | The table `power_gains` of GAMEPLAY §6 |
 | Being moved: pulled, dashing, thrown back | Lunge, Dash, Impale, Open Core | One kind of movement that client and server compute alike. The hardest part, with 100 ms delay |
 | Stored uses; "at three stacks"; making a spell ready | Shard, both procs | Small kinds each |
-| Usable while stunned | Harden | A flag |
 | Something that happens once below a share of health; two casts that cancel each other | Last stand, clash | One kind each |
 | Choosing spec and talents | Both specs | Tables `specs` and `talents`, the choice in the messages, a check by the server |
 | A bleed or an own aura on the target; one spell for another; casting while moving; immunity to interrupts; something that happens when an absorb is used up; healing oneself | Talents, procs | One kind each |
 
 **Order.** It can be played after each step.
 
-1. The abilities that are only rows, with energy, auto attacks and critical hits as above.
+1. Built for play testing. Slash, Rend, Impale, Bind, Lash, Shard with a cooldown, Infest, Beam, Burst, Pin, Harden and the two training passives.
 2. Simple effects for wind-up, hit, stacks and Harden.
 3. Strain, with the body that shows it, and both ultimates, with the transformation.
 4. Lunge, Dash and being thrown back.
@@ -158,7 +194,7 @@ WoW's PvP trinket, and breakable arenas.
 
 ## 10. Not checked
 
-- Nothing was run in the rules; it is worked out on paper.
+- The burst estimates in §7 are still on paper. Only the first part of §9 has run in the rules and through the server.
 - **Several against one.** Three ordinary bursts at once take two thirds of a health bar. Needs its own test in 3v3.
 - How often a clash happens with 100 ms delay, and whether a player can aim for one or it is luck.
 - Whether being thrown back helps or disturbs the melee, which has to get close again.

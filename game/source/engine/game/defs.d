@@ -139,6 +139,7 @@ enum SpellFlag : ubyte
     stopsAttack,        /// ends the caster's own auto attack
     clearsImmune,       /// removes harmful auras of the schools it makes immune to
     freezes,            /// a unit that has its aura counts as frozen
+    usableWhileStunned, /// WoW's attributesExE 0x8
 }
 
 enum CastBreak : ubyte { move, damageDelays }
@@ -185,6 +186,8 @@ enum AuraKind : ubyte
     modStat, modStatPercent, modDamageDonePercent, modifierFlat, modifierPercent,
     modDamageTakenPercent, modCritTaken, modOffHandDamagePercent, modPowerRegenPercent,
     treatsFrozen,       /// the next spells in affects find every target frozen. Each uses a charge
+    modAutoAttackDamagePercent,     /// ours, both hands
+    modCritDamagePercent,           /// aura 163, the whole critical hit in the named schools
 }
 
 enum SpellProperty : ubyte
@@ -219,7 +222,7 @@ struct TargetRule
     bool spreadsAttackPower;    /// that share is for the whole duration, not for each period
     uint periodMs;
 
-    Schools schools;            /// absorb, schoolImmunity, modDamageDonePercent, modDamageTakenPercent, modCritTaken
+    Schools schools;            /// absorb, schoolImmunity, modDamageDonePercent, modDamageTakenPercent, modCritTaken, modCritDamagePercent
     Stat stat;                  /// modStat, modStatPercent
     Power power;                /// energize, modPowerRegenPercent
     SpellProperty property;     /// modifierFlat, modifierPercent

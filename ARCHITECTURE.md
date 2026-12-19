@@ -299,7 +299,8 @@ const(T)* peek(T)(Handle!T handle);         // null unless ready; valid for this
 `cook` rejects collisions. `render` draws a placeholder for whatever is not ready or has failed.
 
 **Which data.** `assets.content` is the one loader of tables for every program, and the only code that knows folders of `data`. A row of `data/content_sets.txt` names the
-folders that belong together, in order. A file in a later folder changes fields of the rows before it, or replaces the table where the row says so. A mode, map or look
+folders that belong together, in order. A folder in `adds` contributes only new row names. Other later files change existing
+rows, except that the last folder replaces the tables listed in `whole`. A mode, map or look
 of its own is therefore a folder and a row, not a branch: nothing can ask a `Content` which set it is. Until there are packs, a set brings loose files that were
 converted offline: meshes by `apps/cook/import_scene.py` from glTF, pictures as RGBA, sounds as WAV, fonts as they are.
 

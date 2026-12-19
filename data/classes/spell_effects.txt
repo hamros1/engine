@@ -1,0 +1,133 @@
+# Living weapon. Base amounts at the agreed fixed level, see docs/audit/living-weapon-numbers.md.
+
+[living_weapon_slash_1]  # Sinister Strike 48638
+spell = living_weapon_slash
+kind = weaponDamage
+targets.shape = target
+min = 180
+max = 180
+
+[living_weapon_rend_1]  # Rake 48574
+spell = living_weapon_rend
+kind = schoolDamage
+targets.shape = target
+min = 176
+max = 176
+attackPowerShare = 0.01
+
+[living_weapon_rend_2]  # Rake 48574, 18% over three ticks
+spell = living_weapon_rend
+kind = applyAura
+aura = periodicDamage
+targets.shape = target
+min = 358
+max = 358
+attackPowerShare = 0.06
+periodMs = 3000
+
+[living_weapon_impale_1]  # Slam 47475 and 50783. Normalization and 1,500 are ours.
+spell = living_weapon_impale
+kind = weaponDamage
+targets.shape = target
+min = 1500
+max = 1500
+
+[living_weapon_bind_1]  # Feral Charge Effect 45334
+spell = living_weapon_bind
+kind = applyAura
+aura = root
+targets.shape = target
+
+[living_weapon_lash_1]  # Kick 1766
+spell = living_weapon_lash
+kind = interruptCast
+targets.shape = target
+
+[living_weapon_shard_1]  # Ours: Ice Lance 42914 times 1.5, rounded.
+spell = living_weapon_shard
+kind = schoolDamage
+targets.shape = target
+min = 332
+max = 383
+spellPowerShare = 0.2145
+
+[living_weapon_infest_1]  # Corruption 47813
+spell = living_weapon_infest
+kind = applyAura
+aura = periodicDamage
+targets.shape = target
+min = 180
+max = 180
+spellPowerShare = 0.2
+periodMs = 3000
+
+[living_weapon_beam_1]  # Fireball 42833, direct damage only
+spell = living_weapon_beam
+kind = schoolDamage
+targets.shape = target
+min = 888
+max = 1132
+spellPowerShare = 1
+
+[living_weapon_burst_1]  # Blast Wave 42945. Using Frost Nova 42917's share here is ours.
+spell = living_weapon_burst
+kind = schoolDamage
+targets.shape = circle
+targets.radius = 10
+min = 1047
+max = 1233
+spellPowerShare = 0.193
+
+[living_weapon_burst_2]  # Blast Wave 42945
+spell = living_weapon_burst
+kind = applyAura
+aura = speedDown
+targets.shape = circle
+targets.radius = 10
+min = 50
+max = 50
+
+[living_weapon_pin_1]  # Impact 12355
+spell = living_weapon_pin
+kind = applyAura
+aura = stun
+targets.shape = target
+
+[living_weapon_harden_1]  # Ice Barrier 43039. Fixed amount is ours.
+spell = living_weapon_harden
+kind = applyAura
+aura = absorb
+min = 5700
+max = 5700
+schools = physical, holy, fire, nature, frost, shadow, arcane
+
+[living_weapon_melee_training_1]  # Vitality 61329. Ours doubles 10 energy per second to 20.
+spell = living_weapon_melee_training
+kind = applyAura
+aura = modPowerRegenPercent
+min = 100
+max = 100
+power = energy
+
+[living_weapon_melee_training_2]  # Ours. Both hands, without reducing abilities.
+spell = living_weapon_melee_training
+kind = applyAura
+aura = modAutoAttackDamagePercent
+min = -50
+max = -50
+
+[living_weapon_melee_training_3]  # Aura 163. Ours: 200% times 0.75 gives 150%.
+spell = living_weapon_melee_training
+kind = applyAura
+aura = modCritDamagePercent
+schools = physical
+min = -25
+max = -25
+
+[living_weapon_caster_training_1]  # Aura 163. Ours: the dagger gets 150% too. Magic already has it.
+spell = living_weapon_caster_training
+kind = applyAura
+aura = modCritDamagePercent
+schools = physical
+min = -25
+max = -25

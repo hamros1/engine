@@ -6,7 +6,11 @@ when a step is finished, and what must not happen on the way. It does not repeat
 ## Continue here
 
 **The goal has changed (19 December 2026).** Our characters are new and our own; the first is the living weapon in [DESIGN.md](DESIGN.md#the-first-class-the-living-weapon).
-WoW's Rogue is not developed further. Step 4c awaits the user's play test. Next is step 4d1, beginning with its first part.
+WoW's Rogue is not developed further. Step 4c awaits the user's play test.
+
+**Step 4d1, first part, awaits review and [play](STATUS.md#playing-the-living-weapon).** Both temporary classes,
+their training and eleven active abilities are in both sets. Check the [agreed rows and stand-ins](audit/living-weapon-numbers.md#9-what-is-missing).
+Simple effects come next, in a separate branch after approval.
 
 **Step 4c2, shared fight code in client,** is merged. Read it before step 4d1. See [STATUS](STATUS.md#where-the-work-stands)
 for the comparison and what remains in Studio. Keep two things: only a player choice changes the target with a sound

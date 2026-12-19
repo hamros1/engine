@@ -1,0 +1,68 @@
+# Level 80, season 8. The same stat_conversions as Rogue and Mage, respectively (audit 12).
+
+[living_weapon_melee_agility_attack_power]
+class = living_weapon_melee
+from = agility
+to = attackPower
+perPoint = 1
+
+[living_weapon_melee_agility_crit]
+class = living_weapon_melee
+from = agility
+to = meleeCrit
+perPoint = 0.012
+
+[living_weapon_melee_own_agility_dodge]
+class = living_weapon_melee
+from = agility
+to = dodge
+part = own
+perPoint = 0.02087
+
+[living_weapon_melee_bonus_agility_dodge]
+class = living_weapon_melee
+from = agility
+to = dodge
+part = bonus
+perPoint = 0.02087
+diminished = true
+
+[living_weapon_caster_intellect_mana]
+class = living_weapon_caster
+from = intellect
+to = maxMana
+perPoint = 1
+
+[living_weapon_caster_intellect_mana_above_20]
+class = living_weapon_caster
+from = intellect
+to = maxMana
+above = 20
+perPoint = 14
+
+[living_weapon_caster_agility_crit]
+class = living_weapon_caster
+from = agility
+to = meleeCrit
+perPoint = 0.0196
+
+[living_weapon_caster_intellect_crit]
+class = living_weapon_caster
+from = intellect
+to = spellCrit
+perPoint = 0.006
+
+[living_weapon_caster_own_agility_dodge]
+class = living_weapon_caster
+from = agility
+to = dodge
+part = own
+perPoint = 0.017043
+
+[living_weapon_caster_bonus_agility_dodge]
+class = living_weapon_caster
+from = agility
+to = dodge
+part = bonus
+perPoint = 0.017043
+diminished = true

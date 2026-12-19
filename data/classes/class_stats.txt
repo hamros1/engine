@@ -1,0 +1,151 @@
+# Level 80, season 8. The same class_stats as Rogue and Mage, respectively (audit 12).
+
+[living_weapon_melee_strength]
+class = living_weapon_melee
+level = 80
+stat = strength
+value = 113
+
+[living_weapon_melee_agility]
+class = living_weapon_melee
+level = 80
+stat = agility
+value = 189
+
+[living_weapon_melee_stamina]
+class = living_weapon_melee
+level = 80
+stat = stamina
+value = 109
+
+[living_weapon_melee_intellect]
+class = living_weapon_melee
+level = 80
+stat = intellect
+value = 43
+
+[living_weapon_melee_spirit]
+class = living_weapon_melee
+level = 80
+stat = spirit
+value = 69
+
+[living_weapon_melee_attackPower]
+class = living_weapon_melee
+level = 80
+stat = attackPower
+value = 140
+
+[living_weapon_melee_maxHealth]
+class = living_weapon_melee
+level = 80
+stat = maxHealth
+value = 7604
+
+[living_weapon_melee_meleeCrit]
+class = living_weapon_melee
+level = 80
+stat = meleeCrit
+value = -0.295
+
+[living_weapon_melee_meleeSpeed]
+class = living_weapon_melee
+level = 80
+stat = meleeSpeed
+value = 100
+
+[living_weapon_melee_castSpeed]
+class = living_weapon_melee
+level = 80
+stat = castSpeed
+value = 100
+
+[living_weapon_melee_dodge]
+class = living_weapon_melee
+level = 80
+stat = dodge
+value = 2.0957
+
+[living_weapon_melee_parry]
+class = living_weapon_melee
+level = 80
+stat = parry
+value = 5
+
+[living_weapon_caster_strength]
+class = living_weapon_caster
+level = 80
+stat = strength
+value = 36
+
+[living_weapon_caster_agility]
+class = living_weapon_caster
+level = 80
+stat = agility
+value = 43
+
+[living_weapon_caster_stamina]
+class = living_weapon_caster
+level = 80
+stat = stamina
+value = 59
+
+[living_weapon_caster_intellect]
+class = living_weapon_caster
+level = 80
+stat = intellect
+value = 181
+
+[living_weapon_caster_spirit]
+class = living_weapon_caster
+level = 80
+stat = spirit
+value = 179
+
+[living_weapon_caster_attackPower]
+class = living_weapon_caster
+level = 80
+stat = attackPower
+value = -10
+
+[living_weapon_caster_maxHealth]
+class = living_weapon_caster
+level = 80
+stat = maxHealth
+value = 6963
+
+[living_weapon_caster_maxMana]
+class = living_weapon_caster
+level = 80
+stat = maxMana
+value = 3268
+
+[living_weapon_caster_meleeCrit]
+class = living_weapon_caster
+level = 80
+stat = meleeCrit
+value = 3.454
+
+[living_weapon_caster_spellCrit]
+class = living_weapon_caster
+level = 80
+stat = spellCrit
+value = 0.9075
+
+[living_weapon_caster_meleeSpeed]
+class = living_weapon_caster
+level = 80
+stat = meleeSpeed
+value = 100
+
+[living_weapon_caster_castSpeed]
+class = living_weapon_caster
+level = 80
+stat = castSpeed
+value = 100
+
+[living_weapon_caster_dodge]
+class = living_weapon_caster
+level = 80
+stat = dodge
+value = 3.6587

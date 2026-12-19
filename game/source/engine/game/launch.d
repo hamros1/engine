@@ -9,7 +9,7 @@ import engine.game.defs;
 import engine.game.effects : run;
 import engine.game.events;
 import engine.game.hit : isImmune, rollSpell;
-import engine.game.modifiers : damageDoneFactor, modified;
+import engine.game.modifiers : criticalDamageFactor, damageDoneFactor, modified;
 import engine.game.powers : costOf, gain, spend;
 import engine.game.procs : runHandProcs, runSpellProcs;
 import engine.game.rules : Rules;
@@ -98,7 +98,13 @@ private Projectile[] aim(World world, const ref Unit caster, const ref SpellDef 
         const state = stateOf(world, caster, unit, spell);
         impact.critBonus = modified(world.rules, caster, spell, SpellProperty.critBonus, 100) / 100;
         foreach (ref effect; world.rules.effectsOf(spell.id))
-            impact.amounts ~= amountOf(world, caster, spell, effect, points, state);
+        {
+            auto amount = amountOf(world, caster, spell, effect, points, state);
+            // Snapshot at launch. A critical hit does not change a bleed or a slow that it applies.
+            if (impact.outcome == Outcome.critical && (effect.kind == EffectKind.schoolDamage || effect.kind == EffectKind.weaponDamage))
+                amount *= criticalDamageFactor(world.rules, caster, spell.schools);
+            impact.amounts ~= amount;
+        }
         shots ~= Projectile(caster.id, unit.id, spell.id, impact);
     }
     return shots;

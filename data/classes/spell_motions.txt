@@ -1,0 +1,52 @@
+# Stand-ins for the first two specs. See living-weapon-numbers §9.
+
+[living_weapon_slash]
+spell = living_weapon_slash
+launch = strikeOneHand
+
+[living_weapon_rend]
+spell = living_weapon_rend
+launch = finisher
+
+[living_weapon_impale]
+spell = living_weapon_impale
+aim = aimAtOne
+launch = finisher
+
+[living_weapon_bind]
+spell = living_weapon_bind
+launch = strikeDagger
+
+[living_weapon_lash]
+spell = living_weapon_lash
+launch = strikeFoot
+flinch = flinchCritical
+
+[living_weapon_shard]
+spell = living_weapon_shard
+launch = launchAtOne
+
+[living_weapon_infest]
+spell = living_weapon_infest
+launch = launchAtOne
+
+[living_weapon_beam]
+spell = living_weapon_beam
+aim = aimAtOne
+launch = launchAtOne
+flinch = flinchFighting
+
+[living_weapon_burst]
+spell = living_weapon_burst
+aim = aimAround
+launch = launchAround
+
+[living_weapon_pin]
+spell = living_weapon_pin
+aim = aimAround
+launch = launchAtOne
+
+[living_weapon_harden]
+spell = living_weapon_harden
+aim = aimAround
+launch = launchAround

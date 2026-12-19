@@ -13,3 +13,17 @@ mesh = body.mesh
 eyes = 1.8
 circle = 1.25
 grey = 150
+
+[living_weapon_melee]
+class = living_weapon_melee
+mesh = body.mesh
+eyes = 1.8
+circle = 1.25
+grey = 150
+
+[living_weapon_caster]
+class = living_weapon_caster
+mesh = body.mesh
+eyes = 1.8
+circle = 1.25
+grey = 190

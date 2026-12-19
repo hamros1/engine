@@ -130,7 +130,9 @@ private CastFailure whyHelpless(const World world, const ref Unit caster, SpellI
         return CastFailure.unknownSpell;
     if (!caster.alive)
         return CastFailure.dead;
-    return hasAura(world, caster, AuraKind.stun) ? CastFailure.stunned : CastFailure.none;
+    if (hasAura(world, caster, AuraKind.stun) && !world.rules.spell(id).flags.has(SpellFlag.usableWhileStunned))
+        return CastFailure.stunned;
+    return CastFailure.none;
 }
 
 private CastFailure whyUnfit(const World world, const ref Unit caster, const ref SpellDef spell, bool finishing) @safe
