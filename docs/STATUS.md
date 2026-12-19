@@ -52,6 +52,8 @@ a newer snapshot even if it acknowledges more inputs than the client sent. The n
 that the server takes that press immediately and the client smooths the correction without resending guessed inputs.
 If only the replies pause, the input ring grows to preserve all pending steps. A three-second run checks that draining 60 snapshots
 together leaves both the predicted and displayed positions 21 yards from the start.
+Checks cover the 15% fade each step and corrections just below and above three yards. The updated audit 14 measurements
+show fewer corrections but a larger worst jump at 300 ms ping, 150 ms jitter and 15% loss. The caller must count local steps through pauses.
 
 **Cast timing after packet loss.** When several server ticks arrive together, the newest one limits the time left on the confirmed
 cast bar and global cooldown (audit 11 §5). A rehearsal delivers the start at tick 62 and a refusal at tick 68 together.

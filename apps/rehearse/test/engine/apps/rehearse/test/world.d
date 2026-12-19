@@ -1282,6 +1282,8 @@ unittest // While one client paused the server used six guesses. The next local 
     fight.run();
     const position = fight.matches.stateOf(p.session).units[1].body_.position;
     assert(abs(position.y - start.y - 7.0 / 60) < 0.00001 && view.own.state.body_.position == position);
+    // After one step, 85% of the six guessed steps remains. 6 * 7/60 * 0.85 = 0.595 yards.
+    assert(abs(position.x - view.own.shown.x - 0.595) < 0.00001 && view.own.shown.y == position.y);
 }
 
 unittest // Draining three seconds of snapshots at once should leave a correct prediction in place.
@@ -1328,5 +1330,31 @@ unittest // Each key must reach both the local input history and the packet, eve
         p.send(packet);
         fight.run();
         assert(fight.matches.stateOf(p.session).units[0].body_ == predicted);
+    }
+}
+
+unittest // A root corrects a prediction just below or just above the three-yard smoothing limit.
+{
+    foreach (steps; [25, 26])
+    {
+        auto fight = new Fight;
+        fight.run();
+        auto p = fight.players[1];
+        auto view = &p.client.world;
+        const start = view.own.state.body_.position;
+        fight.players[0].castSpell(nova, 0);
+        fight.run(1, p);
+        foreach (_; 0 .. steps)
+        {
+            p.client.beginStep(fight.step + 1);
+            p.send(p.client.move(Flags!Button(Button.forward), 0));
+            fight.run(1, p);
+        }
+        // 25 steps cover 2.91667 yards, 26 cover 3.03333.
+        const predicted = view.own.shown;
+        assert(abs(predicted.x - start.x - steps * 7.0 / 60) < 0.0001);
+        p.collect();
+        assert(view.own.state.limits.held && view.own.state.body_.position == start);
+        assert(view.own.shown == (steps == 25 ? predicted : start));
     }
 }

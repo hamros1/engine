@@ -11,6 +11,7 @@ when a step is finished, and what must not happen on the way. It does not repeat
 **The next task after review is step 3**, the fight on screen through the server (section 4). Use the same `ClientState` as the tests in
 `apps/rehearse/test/engine/apps/rehearse/test/world.d`. The bar at the press, rollback by request number and rounding before prediction are already there.
 Send the `AreaReady` returned by `ClientState.read` for each `EnterArea`. Wait for `world.own` before moving or pressing a spell.
+Pass elapsed local steps to `beginStep`, including time spent paused. The interpolation clock uses the difference between local and server steps.
 On rejoining a running match the spawn can precede the first movement snapshot. Both ends must use the new protocol hash.
 The caller supplies the expected cast and global cooldown times. Nothing has connected this picture to the HUD yet.
 

@@ -62,20 +62,22 @@ line        ping  jitter  loss | corrections, largest             roughest | ene
 same room      0       0  0.0% |    0 of 5960 ( 0.0%),  0.00 yd    0.22 yd |  100 ms,  0.16 yd,  0.17 yd
 good          40       5  0.1% |   24 of 5960 ( 0.4%),  0.23 yd    0.22 yd |  133 ms,  0.41 yd,  0.49 yd
 ordinary     100      20  1.0% |  238 of 5960 ( 4.0%),  1.91 yd    0.47 yd |  165 ms,  3.38 yd,  3.44 yd
-poor         200      60  5.0% |  214 of 5960 ( 3.6%),  4.84 yd    4.75 yd |  216 ms,  6.32 yd,  6.42 yd
-awful        300     150 15.0% | 2239 of 5970 (37.5%), 22.87 yd   13.62 yd |  306 ms, 31.45 yd, 30.80 yd
+poor         200      60  5.0% |  211 of 5960 ( 3.5%),  4.84 yd    4.75 yd |  216 ms,  6.32 yd,  6.42 yd
+awful        300     150 15.0% |  423 of 5970 ( 7.1%), 18.88 yd   19.00 yd |  306 ms, 31.45 yd, 30.80 yd
 
 TCP. An enemy slows and holds the player, five minutes:
 line        ping  jitter  loss | corrections, largest             roughest | enemy: age, furthest off, roughest   
 same room      0       0  0.0% |   18 of 5960 ( 0.3%),  0.15 yd    0.23 yd |  100 ms,  0.18 yd,  0.20 yd
 good          40       5  0.1% |   38 of 5960 ( 0.6%),  0.70 yd    0.22 yd |  133 ms,  0.32 yd,  0.43 yd
 ordinary     100      20  1.0% |  211 of 5960 ( 3.5%),  1.73 yd    0.34 yd |  165 ms,  2.97 yd,  3.08 yd
-poor         200      60  5.0% |  198 of 5960 ( 3.3%),  7.41 yd    7.41 yd |  216 ms,  6.88 yd,  6.99 yd
-awful        300     150 15.0% | 1774 of 5970 (29.7%), 13.73 yd   13.62 yd |  306 ms, 14.00 yd, 14.00 yd
+poor         200      60  5.0% |  195 of 5960 ( 3.3%),  7.41 yd    7.41 yd |  216 ms,  6.88 yd,  6.99 yd
+awful        300     150 15.0% |  340 of 5970 ( 5.7%), 16.41 yd   16.32 yd |  306 ms, 14.00 yd, 14.00 yd
 
 Roughest: the longest way shown in one step. Running is 0.12 yd, landing after a fall from the ledge 0.22.
 ```
 
+- Repeated 19 December 2026 with the growing input ring. On the worst simulated TCP line without interference the correction count fell from
+  2239 to 423, but the longest displayed step grew from 13.62 to 19.00 yards. The ordinary line was unchanged.
 - With a steady line the guess is never wrong, whatever the delay. What an enemy does cannot be guessed: a slow at 100 ms moves the player back by up to 1.4 yards, spread
   over about a fifth of a second.
 - **TCP costs little on a good line and much on a lossy one.** At 100 ms and 1% loss the enemy stands still and then jumps up to 3.4 yards, against 0.2. These are the worst
