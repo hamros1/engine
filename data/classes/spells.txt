@@ -1,12 +1,12 @@
 # Living weapon, first version. Our IDs and schools. See docs/audit/living-weapon-numbers.md §§2–5 and 9.
 
-[living_weapon_slash]  # Sinister Strike 48638, without combo points
+[living_weapon_slash]  # Sinister Strike 48638, without combo points. WoW's costs 45 energy, 35 is ours.
 id = 53
 schools = physical
 defense = melee
 power = energy
 globalCooldownMs = 1000
-cost = 45
+cost = 35
 flags = meleeRange, facesTarget, refundOnMiss, startsAttack
 
 [living_weapon_rend]  # Rake 48574, without combo points
@@ -119,13 +119,12 @@ id = 64
 schools = physical
 flags = passive
 
-[living_weapon_shard]  # Ice Lance 42914. The 3 s cooldown is ours until we have stored uses.
+[living_weapon_shard]  # Ice Lance 42914. No cooldown until we have stored uses.
 id = 65
 schools = nature
 defense = magic
 globalCooldownMs = 1500
 costPercent = 6
-cooldownMs = 3000
 range = 30
 projectileSpeed = 38
 flags = facesTarget, silenceable

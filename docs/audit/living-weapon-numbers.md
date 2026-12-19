@@ -30,7 +30,7 @@ there and no place on the bar.
 
 | Ability | WoW spell | Start with | Ours |
 |---|---|---|---|
-| Slash | Sinister Strike 48638 | 45 energy, weapon damage + 180 | |
+| Slash | Sinister Strike 48638 | Weapon damage + 180 | 35 energy. WoW's 45 until the first play test |
 | Rend | Rake 48574 | 40 energy, 176 + 1% of attack power, then 358 every 3 s for 9 s + 18% of attack power over the whole time | |
 | Impale | Slam 47475 and its hit 50783 | 1.5 s wind-up. Movement stops it, taking damage does not delay it and Lash cannot interrupt it | Normalized weapon damage + 1,500, 35 energy. The 5-yard throw comes later |
 | Bind | The root of Feral Charge 45334 | 4 s, melee range, root diminishing returns. Physical school with the spell hit roll (Spell.dbc, defence type 1) | 25 energy, 25 s cooldown, 1 s global cooldown |
@@ -45,7 +45,7 @@ there and no place on the bar.
 
 | Ability | WoW spell | Start with | Ours |
 |---|---|---|---|
-| Shard | Ice Lance 42914 | Instant, 30 yards, 6% of base mana | 332 to 383 + 0.2145 of spell power in Shard's own row (Ice Lance times 1.5, rounded). A plain 3 s cooldown until stored uses exist. Then stores 3, one comes back every 3 s |
+| Shard | Ice Lance 42914 | Instant, 30 yards, 6% of base mana | 332 to 383 + 0.2145 of spell power in Shard's own row (Ice Lance times 1.5, rounded). No cooldown until stored uses exist. Then stores 3, one comes back every 3 s |
 | Infest | Corruption 47813 | Instant, 30 yards, 14%, 180 every 3 s for 18 s + 0.2 each time | |
 | Beam | Fireball 42833 | 35 yards, 19%, 888 to 1,132 + 1.0 | 2.5 s cast instead of 3.5, 8 s cooldown. Arrives at once |
 | Burst | Blast Wave 42945 | 10 yards around, 7%, 30 s cooldown, 1,047 to 1,233, slows by 50% for 6 s | Share of spell power 0.193, that of our Frost Nova |
@@ -61,7 +61,8 @@ Lash then locks the beams and leaves the shards. With one school a single interr
 
 ## 5. Stats
 
-- Each spec has fixed stats: those of our season 8 rogue and mage. Nothing is collected.
+- Each spec has fixed stats: those of our season 8 rogue and mage, **without resilience**. Nothing is collected.
+  Resilience took 30% off all damage and cancelled the 50% of critical hits. The user removed it on 19 December 2026 after the first play test.
 - **New:** a critical hit adds 50% for everyone. For spells that is WoW's number; its melee hits add 100%.
 - Choices come from talents. Points for haste, critical hits or health may come later, since they multiply the builds that must be tested.
 
@@ -84,20 +85,28 @@ Lash then locks the beams and leaves the shards. With one school a single interr
 
 ## 7. What it comes to
 
-On paper, after armour and resilience, before misses and critical hits. Melee: 29,434 health, 4,677 attack power. Caster: 26,953 health, 2,984 spell power, 24% haste.
+**After the first play test** ("too slow, nothing does much damage"). On paper, after armour, before misses and critical hits. Melee: 29,434 health, 4,677 attack power. Caster: 26,953 health, 2,984 spell power, 24% haste.
 
 | Burst | Takes | Of the other's health | Answers |
 |---|---|---|---|
-| Lunge, Rend, Slash, Slash, Impale | 4.5 s | 21% | Harden; Dash or Pin during the wind-up |
-| Lunge, Rend, Slash three times, Impale without wind-up | 5 s | 25% | Harden at two stacks |
-| The first one with Overgrowth | 4.5 s | 31% | Keep away for 12 s, or strike back: it takes 20% more |
-| Infest, Pin, Beam, three Shards | 7 s | 21% | Lash the Beam, Harden, a pillar |
-| The same and the Beam that the stacks give | 8 s | 30% | Harden at two stacks |
-| Open Core alone | 4 s | 23% | Lash, Pin, a pillar |
+| Lunge, Rend, Slash, Slash, Impale | 4.5 s | 30% | Harden; Dash or Pin during the wind-up |
+| Lunge, Rend, Slash three times, Impale without wind-up | 5 s | 36% | Harden at two stacks |
+| The first one with Overgrowth | 4.5 s | 44% | Keep away for 12 s, or strike back: it takes 20% more |
+| Infest, Pin, Beam, three Shards | 7 s | 30% | Lash the Beam, Harden, a pillar |
+| The same and the Beam that the stacks give | 8 s | 42% | Harden at two stacks |
+| Open Core alone | 4 s | 32% | Lash, Pin, a pillar |
 
-- Harden absorbs about 20% of a health bar, which is one ordinary burst. **The fight is about making the other use it, and bursting again before it is back.**
+- **The rows with a proc or Overgrowth are above the goal of a third.** Their parts are not built. Lower them, or the damage in general, when they are.
+- Harden absorbs about 20% of a health bar, two thirds of an ordinary burst. **The fight is about making the other use it, and bursting again before it is back.**
 - Pin lasts 2 s and Beam takes 2 s, but Beam can only begin 1 s after Pin, so there is a second to answer.
-- Without any answer a kill takes about 30 s for the melee and 27 s for the caster.
+- **What is built, simulated** on the real rules, 100 fights each, against a target that stays in range and does nothing:
+
+| | Standing still, before | Now | Without Impale or Beam, before | Now |
+|---|---|---|---|---|
+| Melee kills caster | 24 s | 15 s | 37 s | 18 s |
+| Caster kills melee | 42 s | 25 s | 63 s | 29 s |
+
+- Four Impales in a row on a caster take about 57% in 6 s. If that feels unfair, lower Impale first.
 
 ## 8. Drama
 
@@ -184,7 +193,7 @@ Keep throws, stored uses, procs, Strain, movement abilities, ultimates, talents 
 
 **Order.** It can be played after each step.
 
-1. Built for play testing. Slash, Rend, Impale, Bind, Lash, Shard with a cooldown, Infest, Beam, Burst, Pin, Harden and the two training passives.
+1. Built for play testing. Slash, Rend, Impale, Bind, Lash, Shard without stored uses, Infest, Beam, Burst, Pin, Harden and the two training passives.
 2. Simple effects for wind-up, hit, stacks and Harden.
 3. Strain, with the body that shows it, and both ultimates, with the transformation.
 4. Lunge, Dash and being thrown back.

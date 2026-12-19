@@ -66,7 +66,7 @@ unittest // Both sets load the same spells in the same places, without their sta
         foreach (i, id; [53, 54, 55, 56, 57, 62])
         {
             assert(left[i] == SpellId(id));
-            assert(costOf(world, a, world.rules.spell(left[i])) == [45, 40, 35, 25, 25, 0][i]);
+            assert(costOf(world, a, world.rules.spell(left[i])) == [35, 40, 35, 25, 25, 0][i]);
         }
         foreach (i, id; [65, 58, 59, 60, 61, 62])
         {
@@ -79,35 +79,34 @@ unittest // Both sets load the same spells in the same places, without their sta
 
 unittest // Four critical hits rolled on the real tables. The same caster takes each hit.
 {
-    // Armour 2,326 leaves 0.86752855 of physical damage. Resilience 1,411 leaves
-    // 0.70065099 of all damage, and a further factor 0.67071609 for critical hits.
+    // Armour 2,326 leaves 0.86752855 of physical damage. The living weapon has no resilience.
     auto world = duel(melee, 7);
     auto hits = play(world, 13, order(first, StartAttack(other)));
     // Sword roll 651 + 4677 / 14 x 2.6. Half damage, then 1.5x for the critical.
     assert(hits.length == 2 && !hits[0].spell && hits[0].hand == Hand.main);
-    assert(hits[0].outcome == Outcome.critical && hits[0].amount == 464);
+    assert(hits[0].outcome == Outcome.critical && hits[0].amount == 988);
     // Off hand 412 + 4677 / 14 x 1.4, halved for the hand and again for training.
-    assert(hits[1].hand == Hand.off && hits[1].outcome == Outcome.hit && hits[1].amount == 133);
+    assert(hits[1].hand == Hand.off && hits[1].outcome == Outcome.hit && hits[1].amount == 190);
 
     world = duel(melee, 58);
     hits = play(world, 60, use(first, 53), order(first, StopAttack()));
     // Slash (593 + 4677 / 14 x 2.4 + 180) x 1.5 before defences. No auto attack penalty.
     assert(hits.length == 1 && hits[0].spell == SpellId(53));
-    assert(hits[0].outcome == Outcome.critical && hits[0].amount == 963);
-    assert(world.unit(first).comboPoints == 0 && world.unit(first).powers[Power.energy].whole == 75); // 100 - 45 + 20
+    assert(hits[0].outcome == Outcome.critical && hits[0].amount == 2049);
+    assert(world.unit(first).comboPoints == 0 && world.unit(first).powers[Power.energy].whole == 85); // 100 - 35 + 20
 
     world = duel(caster, 206);
     hits = play(world, 1, order(first, StartAttack(other)));
     // Dagger (280 + 26 / 14 x 1.6) x 1.5. Full auto attack damage.
     assert(hits.length == 1 && !hits[0].spell && hits[0].hand == Hand.main);
-    assert(hits[0].outcome == Outcome.critical && hits[0].amount == 173);
+    assert(hits[0].outcome == Outcome.critical && hits[0].amount == 368);
 
     world = duel(caster, 58);
     hits = play(world, 10, use(first, 65));
-    // Shard (346 + 0.2145 x 2984) x 1.5. Only resilience applies to nature.
+    // Shard (346 + 0.2145 x 2984) x 1.5. Nothing reduces nature.
     assert(hits.length == 1 && hits[0].spell == SpellId(65) && hits[0].schools == Schools(School.nature));
-    assert(hits[0].outcome == Outcome.critical && hits[0].amount == 695);
-    assert(world.unit(first).cooldowns[0].ends == world.now + Ticks(171)); // 180 steps after the press
+    assert(hits[0].outcome == Outcome.critical && hits[0].amount == 1479);
+    assert(!world.unit(first).cooldowns.length);
     const shard = world.rules.effectsOf(SpellId(65))[0];
     assert(shard.min == 332 && shard.max == 383 && shard.spellPowerShare == 0.2145f);
 }
@@ -116,13 +115,13 @@ unittest // Both parts of a bleed ignore armour. An opening critical does not in
 {
     auto world = duel(melee, 58);
     auto hits = play(world, 180, use(first, 54), order(first, StopAttack()));
-    // (176 + 46.77) x 1.5 x 0.67071609 x 0.70065099, before any ticks.
-    assert(hits.length == 1 && hits[0].outcome == Outcome.critical && hits[0].amount == 157);
+    // (176 + 46.77) x 1.5, before any ticks.
+    assert(hits.length == 1 && hits[0].outcome == Outcome.critical && hits[0].amount == 334);
     assert(world.unit(first).comboPoints == 0);
     foreach (_; 0 .. 3)
     {
         hits = play(world, 1);
-        assert(hits.length == 1 && hits[0].periodic && hits[0].amount == 447); // (358 + 280.62) x 0.70065099
+        assert(hits.length == 1 && hits[0].periodic && hits[0].amount == 638); // 358 + 280.62
         assert(!play(world, 179).length);
     }
     assert(!hasAura(world, world.unit(other), AuraKind.periodicDamage));
@@ -134,8 +133,8 @@ unittest // Impale: normalized main hand, 90 steps of wind-up. Movement stops it
     assert(!play(world, 90, use(first, 55)).length);
     assert(world.unit(first).isCasting);
     const hits = play(world, 1, order(first, StopAttack()));
-    // (737 + 4677 / 14 x 2.4 + 1500) x 0.86752855 x 0.70065099.
-    assert(hits[0].spell == SpellId(55) && hits[0].amount == 1847);
+    // (737 + 4677 / 14 x 2.4 + 1500) x 1.5 x 0.86752855. A normal hit does 2636.
+    assert(hits[0].spell == SpellId(55) && hits[0].outcome == Outcome.critical && hits[0].amount == 3954);
     assert(world.unit(first).powers[Power.energy].whole == 65);
 
     world = duel(melee);
@@ -183,7 +182,7 @@ unittest // Infest ticks six times. Beam lands on completion. Burst hits only in
     foreach (_; 0 .. 6)
     {
         const tick = play(world, 1);
-        assert(tick.length == 1 && tick[0].periodic && tick[0].amount == 544); // (180 + 596.8) x 0.70065099
+        assert(tick.length == 1 && tick[0].periodic && tick[0].amount == 776); // 180 + 596.8
         assert(!play(world, 179).length);
     }
     assert(!hasAura(world, world.unit(other), AuraKind.periodicDamage));
@@ -191,13 +190,13 @@ unittest // Infest ticks six times. Beam lands on completion. Burst hits only in
     world = duel(caster);
     assert(!play(world, 122, use(first, 59)).length);    // 2500 / 1.2391 = 2017 ms, rounded up to 122 steps
     const beam = play(world, 1);
-    assert(beam.length == 1 && beam[0].amount == 2854 && beam[0].schools == Schools(School.arcane)); // (1090 + 2984) x 0.70065099
+    assert(beam.length == 1 && beam[0].amount == 4074 && beam[0].schools == Schools(School.arcane)); // 1090 + 2984
     assert(!world.projectiles.length && world.unit(first).cooldowns[0].ends == world.now + Ticks(480));
 
     world = duel(caster);
     const far = world.spawn(caster, 80, 1, Body(Vec3(8, -3, 0), PI));
     const burst = play(world, 1, order(first, UseSpell(SpellId(60))));
-    assert(burst.length == 1 && burst[0].target == other && burst[0].amount == 1244); // (1201 + 575.912) x 0.70065099
+    assert(burst.length == 1 && burst[0].target == other && burst[0].amount == 1776); // 1201 + 575.912
     assert(limitsOf(world, world.unit(other)).forward == 0.5 && limitsOf(world, world.unit(far)).forward == 1);
     assert(world.unit(first).cooldowns[0].ends == world.now + Ticks(1800));
     play(world, 360);

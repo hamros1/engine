@@ -1,4 +1,4 @@
-# Level 80, season 8. The same loadout_stats as Rogue and Mage, respectively (audit 12).
+# Level 80, season 8. The same loadout_stats as Rogue and Mage, respectively (audit 12), but without resilience (ours).
 
 [living_weapon_melee_strength]
 class = living_weapon_melee
@@ -24,11 +24,6 @@ value = 147
 class = living_weapon_melee
 stat = critRating
 value = 927
-
-[living_weapon_melee_resilienceRating]
-class = living_weapon_melee
-stat = resilienceRating
-value = 1372
 
 [living_weapon_melee_attackPower]
 class = living_weapon_melee
@@ -64,11 +59,6 @@ value = 529
 class = living_weapon_caster
 stat = hasteRating
 value = 784
-
-[living_weapon_caster_resilienceRating]
-class = living_weapon_caster
-stat = resilienceRating
-value = 1411
 
 [living_weapon_caster_spellPower]
 class = living_weapon_caster

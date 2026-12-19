@@ -254,7 +254,10 @@ issue found during review predates the client work. A unit disconnected while ru
 **Step 4d1, first part.** Both sets load two temporary classes from `data/classes`. A duplicate there fails,
 as does a patch for a nonexistent row. Each class gets its own training passive. Melee regenerates 20 energy
 per second and deals half damage with both auto attacks. Caster keeps full dagger damage. Physical criticals
-add 50% on both, the same bonus spells already had. Shard has its own damage row and a temporary 3 s cooldown.
+add 50% on both, the same bonus spells already had. Shard has its own damage row and no cooldown until stored uses exist.
+
+**First play test, 19 December 2026.** The user found fights too slow and damage too small. Resilience is gone from both specs and Slash costs 35 energy.
+[Why, and what it gives](audit/living-weapon-numbers.md#7-what-it-comes-to). To be played again.
 
 The [tests](../apps/studio/test/engine/apps/studio/test/livingweapon.d) check all eleven abilities and four
 critical hits against the real rows. The Step 4c2 Rogue and Mage comparison still matches all 214 files byte for byte.
