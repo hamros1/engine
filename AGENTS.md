@@ -41,7 +41,7 @@ The template is in section 1 of [docs/ROADMAP.md](docs/ROADMAP.md).
   differs from the shared table. Every asset that is not WoW's is credited in `assets/CREDITS.md`.
 - Nothing from earlier engine attempts. Emulators and the client decompilation may be read, never copied or translated.
 - WoW's models, animations, maps, interface and sounds may stand in until we have our own. They are read from the developer's own 3.3.5a client,
-  **never committed, packed or distributed**, and every one must be replaceable through a table. No generated art.
+  **never committed, packed or distributed**, and every one must be replaceable through a table. No AI-generated art without the user's approval.
 
 ## Checking
 

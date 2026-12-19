@@ -59,7 +59,9 @@ and props. Plain distance fog is allowed, because without it the edge of the ter
 ## Where assets come from
 
 Human-made models and motion under a licence that allows shipping, changing and redistributing them, preferably CC0.
-**No generated models, textures, images or animation, and no characters or scenery modelled in code.**
+**AI-generated models, textures, images or animation only with the user's approval** (the user, 19 December 2026), asked for each one before it is added to the repository or the game.
+An agent asks; it never decides this itself. Its row in `assets/CREDITS.md` says that it is generated and with which tool. **No characters or scenery modelled in code.**
+
 Each file gets a row in `assets/CREDITS.md` with its source, author and licence, checked on the download itself.
 
 Look first at (licences still to be checked): Blender Studio's human base meshes, MakeHuman, and Quaternius's universal animation library.

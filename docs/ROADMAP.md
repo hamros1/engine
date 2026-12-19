@@ -110,7 +110,7 @@ Only the user changes these. The whole list is under "Open decisions" in STATUS.
 - What our own game will be: [DESIGN.md](DESIGN.md): like the old Overwatch or Marvel Rivals, with an MMO's tab targeting, in the style of sci-fi horror anime. Four classes with specs and a few talents, equal gear.
 - **Our characters are new, not WoW's Rogue changed step by step.** First the living weapon, melee and caster. No agent adds a class, spec, ability, talent, name, number or map to what
   DESIGN.md says is decided (19 December 2026).
-- Plain bodies and places until the fight is fun. No generated art, no placeholder people made of boxes. Spell effects and glow are allowed (19 December 2026), see LOOK.
+- Plain bodies and places until the fight is fun. No AI-generated art without the user's approval, no placeholder people made of boxes. Spell effects and glow are allowed (19 December 2026), see LOOK.
 - Nothing from the earlier engine or from dmangos.
 - Our choices include showing ready casts and instant attacks on key down and keeping one eligible request up to 400 ms early (`data/tuning`). [Wrath timing evidence](audit/spell-queue-335a.md).
 - Encrypted TCP, not QUIC. PostgreSQL. WoW's widget model, not its interface files.
