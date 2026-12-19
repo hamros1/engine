@@ -262,6 +262,13 @@ enum MatchPhase : ubyte { waiting = 1, running = 2, over = 3 }
   leaves that message as a TODO. I found no sender in TrinityCore. Reusing the start message with elapsed milliseconds is ours.
   The same applies on entering sight during a cast. When a hidden caster or target appears, refresh the affected aura slots and running casts
   after the events of this tick. A new target id on the same cast leaves the owner's bar alone. These updates are ours.
+- **Leaving sight.** WC:ObjectMgrClient/ObjectMgrClient.cpp:1547 `UpdateOutOfRangeObjects` handles removal and calls
+  WC:Ui/BattlefieldInfo.cpp:1531 `OnArenaUnitOutOfRange` to signal an unseen opponent. Our live cast targets and aura casters become zero
+  when their unit leaves sight, just as on re-entry. Events already received keep their original participants. That distinction is ours.
+- **Match over.** WC:Ui/BattlefieldInfo.cpp:1617 `Packet_MSG_PVP_LOG_DATA` reads completion and winner. It does not stop casts there.
+  TC:Battlegrounds/Battleground.cpp:807 and CM:BattleGround/BattleGround.cpp:869 both stop combat including casts before the wait to leave
+  (TC:Entities/Unit/Unit.cpp:5633-5656 and CM:Entities/Unit.cpp:7429-7458,7507). Our rules freeze the last step. On `MatchState.over`
+  keep that step's cast records and stop both pending and confirmed local bars. A final snapshot can still follow.
 - **Area changes, 19 December 2026.** WC:Client.cpp:893-973, `Packet_SMSG_NEW_WORLD` schedules `LoadNewWorld`, which clears movement, objects and cooldowns,
   loads the map and sends MSG_MOVE_WORLDPORT_ACK. TC:Handlers/MovementHandler.cpp:187-204,405-417 and CM:MotionGenerators/MovementHandler.cpp:48-59,1022
   both ignore movement during transfer and check that a transfer is pending before accepting the acknowledgement. The client and emulators agree.

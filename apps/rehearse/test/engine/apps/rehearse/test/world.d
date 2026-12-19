@@ -157,6 +157,7 @@ private final class Player
     Sample[] due;
     bool finished;
     uint hits, answers, starts;
+    uint[ushort] damage;
 
     this(const ref MatchPlan plan)
     {
@@ -199,6 +200,8 @@ private final class Player
             if (packet.op == Opcode.combatHit)
             {
                 assert(client.world.hits.length && client.world.hits[$ - 1].target in client.world.units);
+                const hit = client.world.hits[$ - 1];
+                damage[hit.target] += hit.amount;
                 ++hits;
             }
             answers += packet.op == Opcode.castAnswer;
@@ -213,6 +216,9 @@ private final class Player
         {
             assert(due[0].through == received);
             due[0].check(client.world, rules, you);
+            // These fights have no healing. Absorbed damage and overkill cost no health.
+            foreach (id, ref unit; client.world.units)
+                assert(damage.get(id, 0) == unit.maxHealth - unit.vitals.health);
             finished = due[0].over;
             ++checked;
             due = due[1 .. $];
@@ -228,12 +234,15 @@ private final class Fight
     Player[] players;
     ulong step;
     double seconds = 0;
-    bool delayed;
+    LinkSimulation line;
+    ulong lineSeed;
+    ushort[ulong] seats;
     bool compare;
 
-    this(bool delayed = false, ulong seed = 1, bool third = false)
+    this(ulong seed = 1, bool third = false, LinkSimulation line = LinkSimulation.init, ulong lineSeed = 0)
     {
-        this.delayed = delayed;
+        this.line = line;
+        this.lineSeed = lineSeed;
         const places = smallArena(root);
         auto left = standingAt(places, "blue"), right = standingAt(places, "red");
         right.position = left.position + Vec3(3, 0, 0);         // within melee reach on the west floor
@@ -258,9 +267,8 @@ private final class Fight
         auto pair = memoryPair();
         gate.connected(pair.server);
         auto p = new Player(plan);
-        p.you = account;
         p.server = pair.server;
-        p.link = delayed ? simulate(pair.client, LinkSimulation(100, 0, 2, 100), account, () => seconds) : pair.client;
+        p.link = line.delayMs ? simulate(pair.client, line, lineSeed + account, () => seconds) : pair.client;
         p.send(Hello(protocolHash, 1, [account]));
         return p;
     }
@@ -281,7 +289,14 @@ private final class Fight
             const events = gate.poll(seconds, &matches.tickOf);
             foreach (ref event; events)
                 if (event.kind == FromGate.Kind.arrived)
-                    players[event.account - 1].session = event.session;
+                {
+                    // Seats follow arrival at the gate. Jitter can reverse two logins.
+                    if (event.account !in seats)
+                        seats[event.account] = cast(ushort)(seats.length + 1);
+                    auto p = players[event.account - 1];
+                    p.you = seats[event.account];
+                    p.session = event.session;
+                }
             matches.step(gate, events, seconds);
             gate.flush();
             foreach (p; players)
@@ -300,36 +315,55 @@ private final class Fight
 
 unittest // Whole fights through the gate. Every tick is checked once, after its last frame arrives.
 {
-    foreach (delayed; [false, true])
+    // Our seeds for two additional delivery orders. The gate assigns seats in login order.
+    struct Example
     {
-        auto fight = new Fight(delayed);
+        ulong seed = 1;
+        LinkSimulation line;
+        ulong lineSeed;
+        bool reversed, split;
+    }
+    const loss = LinkSimulation(100, 0, 2, 100);
+    const jitter = LinkSimulation(100, 20, 2, 100);
+    foreach (example; [Example.init, Example(1, loss), Example(8, jitter, 80, true), Example(62, jitter, 620, false, true)])
+    {
+        const delayed = example.line.delayMs > 0;
+        auto fight = new Fight(example.seed, false, example.line, example.lineSeed);
         fight.compare = true;
         auto one = fight.players[0], two = fight.players[1];
         fight.run(60);
-        one.send(SetTarget(2));
-        two.send(SetTarget(1));
+        one.send(SetTarget(two.you));
+        two.send(SetTarget(one.you));
         fight.run(30);
         one.castSpell(barrier, 0);
         fight.run(100);
-        one.castSpell(bolt, 2);
+        one.castSpell(bolt, two.you);
         fight.run(30);
-        two.castSpell(kick, 1);
-        two.send(SetAttack(1));
+        two.castSpell(kick, one.you);
+        two.send(SetAttack(one.you));
+        bool resultBeforeSnapshot;
         foreach (i; 0 .. 60 * 90)
         {
-            if (!two.finished && i % 75 == 0)
-                two.castSpell(strike, 1);
-            if (!one.finished && i % 120 == 0)
-                one.castSpell(i % 360 ? lance : bolt, 2);
-            if (!one.finished)
-                one.send(one.client.move(Flags!Button.init, 0.12345f));
+            const firstOver = one.client.world.match.phase == MatchPhase.over;
+            const secondOver = two.client.world.match.phase == MatchPhase.over;
+            resultBeforeSnapshot |= firstOver && !one.finished || secondOver && !two.finished;
+            if (!secondOver && i % 75 == 0)
+                two.castSpell(strike, one.you);
+            if (!firstOver && i % 120 == 0)
+                one.castSpell(i % 360 ? lance : bolt, two.you);
+            if (!firstOver)
+                one.send(one.client.move(Flags!Button.init, one.you == 1 ? 0.12345f : PI + 0.12345f));
             // Strafe for six steps (0.7 yards), then return. Positions change during the bad line too.
-            if (!two.finished)
-                two.send(two.client.move(Flags!Button(i % 12 < 6 ? Button.left : Button.right), PI));
+            if (!secondOver)
+                two.send(two.client.move(Flags!Button(i % 12 < 6 ? Button.left : Button.right), two.you == 1 ? 0 : PI));
             fight.run();
             if (one.finished && two.finished)
                 break;
         }
+        if (example.reversed)
+            assert(one.you == 2 && two.you == 1);
+        if (example.split)
+            assert(resultBeforeSnapshot);
         foreach (p; fight.players)
         {
             assert(p.finished && p.checked == p.client.world.match.tick && !p.due.length);
@@ -364,7 +398,7 @@ unittest // Whole fights through the gate. Every tick is checked once, after its
         }
         // One second's run followed by half a second at rest, allowing a retry across the transition.
         assert(view.reported.lastInput >= 60 && view.own.state.lastInput == 90);
-        const travelled = fight.matches.stateOf(one.session).units[0].body_.position.x - start.x;
+        const travelled = fight.matches.stateOf(one.session).units[view.area.you - 1].body_.position.x - start.x;
         assert(abs(travelled - 7) < (delayed ? 0.8 : 0.0001));
         assert(view.own.state.body_.position == view.reported.body_.position);
     }
@@ -749,7 +783,7 @@ unittest // A hidden unit becomes identifiable again after a reconnect, without 
 {
     foreach (casting; [false, true])
     {
-        auto fight = new Fight(false, casting ? 1 : 0);
+        auto fight = new Fight(casting ? 1 : 0);
         auto one = fight.players[0], two = fight.players[1];
         fight.run();
         if (casting)
@@ -768,6 +802,10 @@ unittest // A hidden unit becomes identifiable again after a reconnect, without 
         two.castSpell(hide, 0);
         fight.run();
         assert(2 !in one.client.world.units);
+        if (casting)
+            assert(!one.client.world.units[1].casting.target);
+        else
+            assert(!one.client.world.units[1].auras[0].data.caster);
         auto back = fight.login(1);
         fight.players[0] = back;
         fight.run();
@@ -795,7 +833,7 @@ unittest // A hidden unit becomes identifiable again after a reconnect, without 
 
 unittest // A third player moves into sight after the cast started.
 {
-    auto fight = new Fight(false, 1, true);
+    auto fight = new Fight(1, true);
     auto observer = fight.players[2];
     fight.run();
     fight.players[0].castSpell(bolt, 2);
@@ -819,4 +857,33 @@ unittest // A third player moves into sight after the cast started.
     const updated = observer.client.world.units[1].casting;
     assert(2 in observer.client.world.units && updated.target == 2);
     assert(updated.start == seen.start && updated.end == seen.end);
+}
+
+unittest // A missile ends the match while the next cast is in progress.
+{
+    auto fight = new Fight;
+    fight.run();
+    auto p = fight.players[0];
+    const view = &p.client.world;
+    foreach (i; 0 .. 60 * 60)
+    {
+        if (i % 20 == 0)
+            p.castSpell(bolt, 2);
+        fight.run();
+        if (view.match.phase == MatchPhase.over)
+            break;
+    }
+    assert(view.match.phase == MatchPhase.over && view.units[1].casting.spell == bolt.value);
+    assert(!view.casts.shown.spell);
+    fight.run(5 * ticksPerSecond);              // halfway through the ten-second wait
+    assert(view.match.phase == MatchPhase.over && !view.casts.shown.spell);
+
+    // Replay the result arriving between a press and its answer.
+    auto late = new Fight;
+    late.run();
+    auto other = late.players[0];
+    other.castSpell(bolt, 2);
+    assert(other.client.world.casts.shown.spell == bolt);
+    other.client.deliver(view.match);
+    assert(!other.client.world.casts.shown.spell && other.client.world.casts.shown.globalLeft(other.client.nowMs) == 0);
 }

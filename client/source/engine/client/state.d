@@ -199,6 +199,14 @@ struct ClientState
     {
         heard(m.tick);
         world.units.remove(m.unit);
+        foreach (ref unit; world.units)
+        {
+            if (unit.casting.target == m.unit)
+                unit.casting.target = 0;
+            foreach (ref aura; unit.auras)
+                if (aura.data.caster == m.unit)
+                    aura.data.caster = 0;
+        }
         if (m.unit == world.area.you)
             world.own = null;
     }
@@ -318,7 +326,7 @@ struct ClientState
         heard(m.tick);
         world.match = MatchState(m.tick, m.phase, m.secondsLeft, m.winner, m.deaths.dup);
         if (m.phase == MatchPhase.over)
-            world.casts.forgetWaiting();
+            world.casts.finish();
     }
 
     private Tick heard(uint tick)

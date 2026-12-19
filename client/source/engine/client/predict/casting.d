@@ -132,9 +132,10 @@ struct CastPrediction
     }
 
     /// The area stops accepting requests when the match ends.
-    void forgetWaiting()
+    void finish()
     {
         waiting = null;
+        confirmed.over();       // no launch will follow the last tick of a match
     }
 
     CastBar shown() const
