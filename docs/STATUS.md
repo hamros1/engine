@@ -66,6 +66,9 @@ With simulated jitter and loss a full bar can still wait for a late launch packe
 **Interrupts.** A rehearsal checks that Counterspell immediately clears the interrupted player's cast bar and global cooldown.
 The eight-second frost lock survives a refused second cast, leaves fire available and preserves Ice Barrier's longer cooldown.
 
+**Dropped requests.** Cancelling a queued Fireball or replacing it with Ice Lance must reveal the running Frostbolt at
+its original progress. Both cases check the bar and global timer immediately after the dropped request and the outcome at launch.
+
 **Queued casts on reconnect.** `Cooldowns` now carries the global time as well. A reconnect gets the time left and learns of a new cooldown if the old
 queue starts a cast or launches an instant. Neither gets a reply with the old request number. The new field changes the protocol hash again.
 

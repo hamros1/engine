@@ -1387,3 +1387,36 @@ unittest // An interrupt clears the local bar and global timer immediately. The 
     assert(!view.casts.shown.spell && view.casts.shown.globalLeft(one.client.nowMs) == 0);
     assert(view.cooldowns[bolt.value] == Tick(602));
 }
+
+unittest // Cancelling or replacing a queued press uncovers the confirmed cast underneath it.
+{
+    foreach (replace; [false, true])
+    {
+        auto fight = new Fight;
+        fight.run();
+        auto p = fight.players[0];
+        auto view = &p.client.world;
+        p.castSpell(bolt, 2);
+        fight.run(92);                             // Frostbolt started at 2 and launches at 114
+        p.castSpell(fireball, 2);                  // request 2 enters the queue at tick 94
+        fight.run(5);
+        assert(!view.answers.length && view.casts.shown.spell == fireball);
+        if (replace)
+            p.castSpell(lance, 2);
+        else
+            p.send(StopCasting(2));
+        fight.run();
+        assert(view.answers.length == 1 && view.answers[0].request == 2 && view.answers[0].result == CastResult.dropped);
+        const bar = view.casts.shown;
+        // At tick 99, 97 steps have elapsed since confirmation. Only the replacement can have a global timer.
+        const filled = 1.0 / 180 + (179.0 / 180) * (97 * 1000.0 / 60) / 1856;
+        assert(bar.spell == bolt && abs(bar.filled(p.client.nowMs) - filled) < 1e-9);
+        assert(abs(bar.globalLeft(p.client.nowMs) - (replace ? 1500 - 1000.0 / 60 : 0)) < 1e-9);
+        fight.run(15);
+        assert(!view.casts.shown.spell);
+        if (replace)
+            assert(view.answers.length == 1 && view.answers[0].request == 3 && view.answers[0].result == CastResult.done);
+        else
+            assert(!view.answers.length);
+    }
+}
