@@ -103,12 +103,12 @@ unittest // Four critical hits rolled on the real tables. The same caster takes 
 
     world = duel(caster, 58);
     hits = play(world, 10, use(first, 65));
-    // Shard (346 + 0.2145 x 2984) x 1.5. Nothing reduces nature.
+    // Shard (519 + 0.32175 x 2984) x 1.5. Nothing reduces nature.
     assert(hits.length == 1 && hits[0].spell == SpellId(65) && hits[0].schools == Schools(School.nature));
-    assert(hits[0].outcome == Outcome.critical && hits[0].amount == 1479);
+    assert(hits[0].outcome == Outcome.critical && hits[0].amount == 2218);
     assert(!world.unit(first).cooldowns.length);
     const shard = world.rules.effectsOf(SpellId(65))[0];
-    assert(shard.min == 332 && shard.max == 383 && shard.spellPowerShare == 0.2145f);
+    assert(shard.min == 498 && shard.max == 575 && shard.spellPowerShare == 0.32175f);
 }
 
 unittest // Both parts of a bleed ignore armour. An opening critical does not increase the ticks.
@@ -133,8 +133,9 @@ unittest // Impale: normalized main hand, 90 steps of wind-up. Movement stops it
     assert(!play(world, 90, use(first, 55)).length);
     assert(world.unit(first).isCasting);
     const hits = play(world, 1, order(first, StopAttack()));
-    // (737 + 4677 / 14 x 2.4 + 1500) x 1.5 x 0.86752855. A normal hit does 2636.
-    assert(hits[0].spell == SpellId(55) && hits[0].outcome == Outcome.critical && hits[0].amount == 3954);
+    // (737 + 4677 / 14 x 2.4 + 4500) x 1.5 x 0.86752855. A normal hit does 5238.
+    assert(hits[0].spell == SpellId(55) && hits[0].outcome == Outcome.critical && hits[0].amount == 7858);
+    assert(world.unit(first).cooldowns[0].ends == world.now + Ticks(360));
     assert(world.unit(first).powers[Power.energy].whole == 65);
 
     world = duel(melee);
@@ -182,7 +183,7 @@ unittest // Infest ticks six times. Beam lands on completion. Burst hits only in
     foreach (_; 0 .. 6)
     {
         const tick = play(world, 1);
-        assert(tick.length == 1 && tick[0].periodic && tick[0].amount == 776); // 180 + 596.8
+        assert(tick.length == 1 && tick[0].periodic && tick[0].amount == 1165); // 270 + 895.2
         assert(!play(world, 179).length);
     }
     assert(!hasAura(world, world.unit(other), AuraKind.periodicDamage));
@@ -190,13 +191,13 @@ unittest // Infest ticks six times. Beam lands on completion. Burst hits only in
     world = duel(caster);
     assert(!play(world, 122, use(first, 59)).length);    // 2500 / 1.2391 = 2017 ms, rounded up to 122 steps
     const beam = play(world, 1);
-    assert(beam.length == 1 && beam[0].amount == 4074 && beam[0].schools == Schools(School.arcane)); // 1090 + 2984
+    assert(beam.length == 1 && beam[0].amount == 6110 && beam[0].schools == Schools(School.arcane)); // 1634 + 1.5 x 2984
     assert(!world.projectiles.length && world.unit(first).cooldowns[0].ends == world.now + Ticks(480));
 
     world = duel(caster);
     const far = world.spawn(caster, 80, 1, Body(Vec3(8, -3, 0), PI));
     const burst = play(world, 1, order(first, UseSpell(SpellId(60))));
-    assert(burst.length == 1 && burst[0].target == other && burst[0].amount == 1776); // 1201 + 575.912
+    assert(burst.length == 1 && burst[0].target == other && burst[0].amount == 2664); // 1801 + 0.2895 x 2984
     assert(limitsOf(world, world.unit(other)).forward == 0.5 && limitsOf(world, world.unit(far)).forward == 1);
     assert(world.unit(first).cooldowns[0].ends == world.now + Ticks(1800));
     play(world, 360);

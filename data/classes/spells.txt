@@ -20,12 +20,13 @@ cost = 40
 durationMs = 9000
 flags = meleeRange, facesTarget, refundOnMiss, startsAttack
 
-[living_weapon_impale]  # Slam 47475 and 50783. Energy cost and normalized damage are ours.
+[living_weapon_impale]  # Slam 47475 and 50783. Energy cost, cooldown and normalized damage are ours.
 id = 55
 schools = physical
 defense = melee
 power = energy
 globalCooldownMs = 1500
+cooldownMs = 6000
 cost = 35
 castMs = 1500
 flags = meleeRange, facesTarget, startsAttack

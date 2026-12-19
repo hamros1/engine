@@ -8,9 +8,9 @@ when a step is finished, and what must not happen on the way. It does not repeat
 **The goal has changed (19 December 2026).** Our characters are new and our own; the first is the living weapon in [DESIGN.md](DESIGN.md#the-first-class-the-living-weapon).
 WoW's Rogue is not developed further. Step 4c awaits the user's play test.
 
-**Step 4d1, first part, awaits review and [play](STATUS.md#playing-the-living-weapon).** Both temporary classes,
+**Step 4d1, first part, is merged and has been [played](STATUS.md#playing-the-living-weapon) twice.** Both temporary classes,
 their training and eleven active abilities are in both sets. Check the [agreed rows and stand-ins](audit/living-weapon-numbers.md#9-what-is-missing).
-Simple effects come next, in a separate branch after approval.
+Next are effects that can be seen, then the procs and stored Shards, each on a separate branch from `main` after approval. See the [order](audit/living-weapon-numbers.md#9-what-is-missing).
 
 **Step 4c2, shared fight code in client,** is merged. Read it before step 4d1. See [STATUS](STATUS.md#where-the-work-stands)
 for the comparison and what remains in Studio. Keep two things: only a player choice changes the target with a sound
@@ -150,7 +150,7 @@ In this order. A step is finished when its proof holds, `tools/check.sh` passes 
 | 4b | ~~Can WoW's files be replaced?~~ Done on 19 December 2026: [body, map, pictures and sounds](audit/step-4b.md), as the content set `free`. The class that came with it was nobody's decision and is gone | | |
 | 4c | **The Rogue on free assets.** WoW's abilities and numbers, with weapons in its hands, strikes, pictures and sounds of its own | [DESIGN.md](DESIGN.md), LOOK.md, audit 7, audit 11 | Two Rogues fight a round without WoW's files, and every ability can be told from the others by sight and by ear. **Then the user plays.** It is the last work on the Rogue |
 | 4c2 | ~~Take the fight out of Studio.~~ Done and reviewed on 19 December 2026. Shared code is in `client`. Studio keeps its offline fight and reporting | ARCHITECTURE 2 and 3 | `fight.d` is under 500 lines and off the list in `tools/approved.txt`, and the same tests pass |
-| 4d1 | **Build the living weapon** from the agreed [numbers and rules](audit/living-weapon-numbers.md), in the order of its section 9, one part for each branch: rows; simple effects; Strain and ultimates; Lunge, Dash and being thrown back; procs; last stand, then clash; specs and talents. **The user plays after each** | [DESIGN.md](DESIGN.md), [the numbers](audit/living-weapon-numbers.md), LOOK, audit 2 §16, audit 3, audit 11 §3, GAMEPLAY | Each part works through the server with 100 ms delay, has tests worked out by hand, and names no class or spell in code |
+| 4d1 | **Build the living weapon** from the agreed [numbers and rules](audit/living-weapon-numbers.md), in the order of its section 9, one part for each branch: rows; effects that can be seen; procs and stored Shards; Lunge, Dash and being thrown back; Strain and ultimates; last stand, then clash; specs and talents. **The user plays after each** | [DESIGN.md](DESIGN.md), [the numbers](audit/living-weapon-numbers.md), LOOK, audit 2 §16, audit 3, audit 11 §3, GAMEPLAY | Each part works through the server with 100 ms delay, has tests worked out by hand, and names no class or spell in code |
 | 4d2 | **Stop: is the living weapon fun?** Melee against caster with all abilities, ultimates and talents of DESIGN.md, in plain bodies with simple signs of what each does. **This tests the greatest risk of the whole game** | [DESIGN.md](DESIGN.md), audit 16, audit 11 §7 | The user says so, and the signs of depth in DESIGN.md hold. If not, do not go on |
 | 4e | **Its healer:** healing and help for allies. The user agrees to its abilities first | [DESIGN.md](DESIGN.md), audit 16 | 2v2 with healers is fun, and a healer can be beaten |
 | 4f | **The machine body**, melee and caster. The user agrees to its abilities first | [DESIGN.md](DESIGN.md) | It plays differently from the living weapon, and needed few or no new kinds of effect |

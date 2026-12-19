@@ -25,12 +25,12 @@ max = 358
 attackPowerShare = 0.06
 periodMs = 3000
 
-[living_weapon_impale_1]  # Slam 47475 and 50783. Normalization and 1,500 are ours.
+[living_weapon_impale_1]  # Slam 47475 and 50783. Normalization and 4,500 are ours.
 spell = living_weapon_impale
 kind = weaponDamage
 targets.shape = target
-min = 1500
-max = 1500
+min = 4500
+max = 4500
 
 [living_weapon_bind_1]  # Feral Charge Effect 45334
 spell = living_weapon_bind
@@ -43,40 +43,40 @@ spell = living_weapon_lash
 kind = interruptCast
 targets.shape = target
 
-[living_weapon_shard_1]  # Ours: Ice Lance 42914 times 1.5, rounded.
+[living_weapon_shard_1]  # Ours: Ice Lance 42914 times 2.25, rounded.
 spell = living_weapon_shard
 kind = schoolDamage
 targets.shape = target
-min = 332
-max = 383
-spellPowerShare = 0.2145
+min = 498
+max = 575
+spellPowerShare = 0.32175
 
-[living_weapon_infest_1]  # Corruption 47813
+[living_weapon_infest_1]  # Corruption 47813. Times 1.5, ours.
 spell = living_weapon_infest
 kind = applyAura
 aura = periodicDamage
 targets.shape = target
-min = 180
-max = 180
-spellPowerShare = 0.2
+min = 270
+max = 270
+spellPowerShare = 0.3
 periodMs = 3000
 
-[living_weapon_beam_1]  # Fireball 42833, direct damage only
+[living_weapon_beam_1]  # Fireball 42833, direct damage only. Times 1.5, ours.
 spell = living_weapon_beam
 kind = schoolDamage
 targets.shape = target
-min = 888
-max = 1132
-spellPowerShare = 1
+min = 1332
+max = 1698
+spellPowerShare = 1.5
 
-[living_weapon_burst_1]  # Blast Wave 42945. Using Frost Nova 42917's share here is ours.
+[living_weapon_burst_1]  # Blast Wave 42945. Frost Nova 42917's share and the total times 1.5 are ours.
 spell = living_weapon_burst
 kind = schoolDamage
 targets.shape = circle
 targets.radius = 10
-min = 1047
-max = 1233
-spellPowerShare = 0.193
+min = 1570
+max = 1850
+spellPowerShare = 0.2895
 
 [living_weapon_burst_2]  # Blast Wave 42945
 spell = living_weapon_burst

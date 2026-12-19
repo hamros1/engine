@@ -256,8 +256,9 @@ as does a patch for a nonexistent row. Each class gets its own training passive.
 per second and deals half damage with both auto attacks. Caster keeps full dagger damage. Physical criticals
 add 50% on both, the same bonus spells already had. Shard has its own damage row and no cooldown until stored uses exist.
 
-**First play test, 19 December 2026.** The user found fights too slow and damage too small. Resilience is gone from both specs and Slash costs 35 energy.
-[Why, and what it gives](audit/living-weapon-numbers.md#7-what-it-comes-to). To be played again.
+**Two play tests, 19 December 2026.** The user found fights too slow, damage too small and the fight dead. Resilience is gone from both specs and Slash costs 35 energy.
+Then the caster's damage went up by half, and Impale does twice as much with a 6 s cooldown. [What it gives](audit/living-weapon-numbers.md#7-what-it-comes-to). In the `free` set
+no ability of the caster shows anything but a cast bar, so effects come next, and procs before ultimates.
 
 The [tests](../apps/studio/test/engine/apps/studio/test/livingweapon.d) check all eleven abilities and four
 critical hits against the real rows. The Step 4c2 Rogue and Mage comparison still matches all 214 files byte for byte.
@@ -265,8 +266,8 @@ Two Studio windows played through the server on each set, directly and with 100 
 
 ## Next
 
-**Step 4d1 awaits review and [play by the user](#playing-the-living-weapon).** Only the first part is built.
-[Simple effects](audit/living-weapon-numbers.md#9-what-is-missing) come next on a separate branch after approval.
+**The first part of step 4d1 is merged and [played](#playing-the-living-weapon).** Only that part is built.
+[Effects that can be seen](audit/living-weapon-numbers.md#9-what-is-missing) come next on a separate branch after approval.
 Step 4c still awaits the user's play test of the Rogue. Nobody has judged the feel or the sound of either set by hand.
 
 **The bot fights say nothing about balance.** With season 8 gear, poisons and talents the mage wins 17 of 800 against the rogue; before, it won about 95%. The
