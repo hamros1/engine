@@ -49,6 +49,7 @@ Descriptions, not names. A dash means that the class does not have the role. [Ch
 | **Curse user** | Jujutsu Kaisen, Naruto | Cursed weapons and fists | Elemental techniques, sealed-off areas | Healing techniques |
 
 Order: the living weapon as melee and caster, then its healer, then the machine body. Only the living weapon's melee and caster are worked out. Nobody fills in the others but the user.
+For them there is one agreed idea each, and [sketches](#sketches-of-the-other-three-classes) that are not decided.
 
 ## The first class: the living weapon
 
@@ -116,6 +117,56 @@ Suggestions by Claude. No agent builds on these before the user has agreed.
 5. After a death the player sees what killed them: the last seconds, with the controls and damage that mattered.
 6. **Break free,** an escape from stuns that costs half of Strain: the living weapon lashes out, ends the stun and throws the attacker back. Not in the first version, which has one stun of
    2 s and Harden while stunned. Decide after playing, at the latest before team fights. Each class could have its own way.
+
+### Sketches of the other three classes
+
+On 19 December 2026 the user agreed to the **one idea behind each class: Heat, Space and Marks**. Everything else here is a sketch by Claude, without numbers, to be worked out with the
+user one class at a time, after the living weapon has been played. **Nothing of it is built.** Names are descriptions.
+
+| | Living weapon | Machine body | Psychic | Curse user |
+|---|---|---|---|---|
+| **Own idea** | Grows weapons | **Heat:** the faster you act, the hotter you get. Too hot, and you are slow for some seconds | **Space:** moves people and things | **Marks:** curses that are placed, then set off |
+| Defence | Harden | Reboot: removes slows and roots | Barrier: stops attacks from the front | Decoy: the hit strikes a copy |
+| The ultimate is paid with | Strain | Heat | Pressure | Malice |
+| Feels | Brutal | Fast | Heavy | Cunning |
+
+**Machine body**
+
+| | Melee | Caster |
+|---|---|---|
+| 1 | Strike: very fast hits that build heat | Wire: a whip of light at mid range |
+| 2 | Blur: a dash through the target that leaves afterimages | Virus: damage over time |
+| 3 | Launcher: a heavy arm shot with a wind-up | Overload: sets off the Virus in one hit |
+| 4 | Hamstring: slows the target | Glitch: locks one of the enemy's abilities |
+| 5 | Vent: releases heat and burns everyone near | Blind spot: hard to see for a moment |
+| Ultimate | Overdrive: extreme speed without overheating, then exhaustion | System crash: enemies near cannot use abilities for a moment |
+| Weakness | Helpless when overheated | Fragile, needs time to set up |
+
+**Psychic**
+
+| | Caster | Support |
+|---|---|---|
+| 1 | Debris: throws rubble | Pulse: a small hit that also heals an ally |
+| 2 | Crush: pressure that grows while it is held | Shield: protects an ally |
+| 3 | Throw: hurls the target away | Pull: brings an ally to safety |
+| 4 | Grip: lifts the target so that it cannot move | Calm: removes a harmful effect |
+| 5 | Shockwave: pushes everyone back | Push: knocks an enemy off an ally |
+| Ultimate | Collapse: pulls everyone in, then explodes | Dome: nothing gets in or out for some seconds |
+| Weakness | Slow, hardly any escape | Weak alone |
+
+**Curse user**
+
+| | Melee | Caster | Healer |
+|---|---|---|---|
+| 1 | Cut: places a mark | Hex: places a mark from range | Mend: heals an ally |
+| 2 | Execute: sets off all marks | Detonate: sets off all marks | Ward: heals when the ally is hit |
+| 3 | Chain: pulls the target in | Beast: a shadow creature that chases | Transfer: moves an ally's harm to an enemy |
+| 4 | Guard: blocks and strikes back | Seal: a circle that slows | Cleanse: removes a harmful effect |
+| 5 | Feint: a false attack | Silence: stops casting | Soul thread: shares damage with an ally |
+| Ultimate | Cursed blade: every hit sets off marks | Domain: a sealed-off area with rules of its own | Return: saves an ally from a killing blow |
+| Weakness | Weak without marks | Slow to set up | Easy to interrupt |
+
+**Open in these:** how Heat can be both the price of speed and the payment for the ultimate; what the healer's abilities do with marks; what a feint or a decoy means with tab targeting.
 
 ## How we would know
 
