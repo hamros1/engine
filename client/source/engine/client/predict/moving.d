@@ -71,7 +71,7 @@ struct Mover
         return length(off);
     }
 
-    /// Use the reported pose directly when there is no input to replay on entry or after a result.
+    /// Stop replaying inputs once the match result rules out any further movement.
     void reset(const OwnState state)
     {
         now = state;

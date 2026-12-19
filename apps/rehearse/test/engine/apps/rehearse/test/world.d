@@ -237,8 +237,13 @@ private final class Player
             if (packet.op == Opcode.matchState && client.world.match.phase == MatchPhase.over)
             {
                 // Even when the last snapshot is delayed, there is nothing left to predict.
-                assert(client.world.own.state == client.world.reported);
-                assert(client.world.own.shown == client.world.reported.body_.position);
+                if (client.world.area.tick && !client.world.lastSnapshot)
+                    assert(client.world.own is null);
+                else
+                {
+                    assert(client.world.own.state == client.world.reported);
+                    assert(client.world.own.shown == client.world.reported.body_.position);
+                }
             }
             if (packet.op == Opcode.combatHit)
             {
@@ -1057,4 +1062,36 @@ unittest // Rejoin a jump between scheduled snapshots. The first prediction must
     assert(abs(predicted.z - start - 0.373661) < 0.00001);
     fight.run();
     assert(state.units[0].body_.position == predicted);
+}
+
+unittest // On rejoining, a delayed first snapshot must not allow movement with guessed limits.
+{
+    auto fight = new Fight;
+    fight.run(2);
+    auto two = fight.players[1];
+    two.castSpell(stealth, 0);
+    fight.run();
+    two.castSpell(SpellId(20), 1);              // Cheap Shot
+    fight.run();
+    fight.line = LinkSimulation(100, 0, 2, 100);
+    fight.lineSeed = 17;                        // ours, seed 18 separates spawn and snapshot for account 1
+    auto back = fight.login(1);
+    fight.players[0] = back;
+    auto view = &back.client.world;
+    bool waited;
+    foreach (_; 0 .. ticksPerSecond)
+    {
+        fight.run();
+        if (view.lastSnapshot)
+            break;
+        if (1 in view.units)
+        {
+            waited = true;
+            assert(view.own is null);
+        }
+    }
+    assert(waited && view.own && view.own.state.limits.held && !view.own.state.mayTurn);
+    const start = view.own.shown;
+    back.send(back.client.move(Flags!Button(Button.forward), PI));
+    assert(view.own.shown == start && view.own.state.body_.facing == 0);
 }

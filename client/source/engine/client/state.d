@@ -62,7 +62,7 @@ struct Picture
     Tick[uint] cooldowns;              /// when each spell is ready, including school locks
     uint lastSnapshot;
     OwnState reported;
-    Prediction* own;
+    Prediction* own;                   /// null until the first full movement state on re-entry
     ServerClock clock;
     CastPrediction casts;
     CombatHit[] hits;
@@ -184,14 +184,15 @@ struct ClientState
         foreach (aura; m.auras)
             unit.auras[aura.slot] = SeenAura(aura, at);
         unit.pose = Pose(at, vector(m.position), cast(float) decodeFacing(m.facing));
-        if (m.unit == world.area.you)
+        if (m.unit != world.area.you)
+            unit.track.heard(unit.pose);
+        else if (!world.area.tick)
         {
+            // Only a new match starts at rest. Re-entry needs velocity and limits from the snapshot.
             world.reported = OwnState(at, 0, Body(unit.pose.position, unit.pose.facing));
             world.reported.alive = m.health != 0;
             world.own = new Prediction(map, movement, world.reported);
         }
-        else
-            unit.track.heard(unit.pose);
         world.units[m.unit] = unit;
     }
 
@@ -217,14 +218,16 @@ struct ClientState
             return;
         const at = heard(m.tick);
         // More than one packet can carry the movers of a single tick.
-        if (world.own && m.tick > world.lastSnapshot)
+        if (m.tick > world.lastSnapshot && world.area.you in world.units)
         {
             const flags = m.self.flags;
             Body body_ = {position: vector(m.self.position), facing: cast(float) decodeFacing(m.self.facing),
                 velocity: vector(m.self.velocity), medium: medium(flags)};
             const limits = MoveLimits(flags.has(MoverFlag.held), m.self.forwardSpeed, m.self.backwardSpeed);
             world.reported = OwnState(at, m.lastInput, body_, limits, flags.has(MoverFlag.mayTurn), flags.has(MoverFlag.alive));
-            if (world.match.phase == MatchPhase.over || (!world.lastSnapshot && !world.own.state.lastInput))
+            if (!world.own)
+                world.own = new Prediction(map, movement, world.reported);
+            else if (world.match.phase == MatchPhase.over)
                 world.own.reset(world.reported);
             else
                 world.own.answer(world.reported);
