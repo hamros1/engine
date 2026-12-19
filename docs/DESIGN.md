@@ -114,6 +114,8 @@ Suggestions by Claude. No agent builds on these before the user has agreed.
 3. Each spec has a clear weakness, and at least two specs that are good against it.
 4. Small, frequent changes of numbers, based on recorded matches and not on bots.
 5. After a death the player sees what killed them: the last seconds, with the controls and damage that mattered.
+6. **Break free,** an escape from stuns that costs half of Strain: the living weapon lashes out, ends the stun and throws the attacker back. Not in the first version, which has one stun of
+   2 s and Harden while stunned. Decide after playing, at the latest before team fights. Each class could have its own way.
 
 ## How we would know
 
@@ -131,7 +133,7 @@ Fast reactions and slow lines work against each other. What a player has to answ
 
 ## Open, for the user
 
-1. An escape from stuns, as WoW's PvP trinket: is there one?
+1. An escape from stuns: is Break free, under "Proposed", needed?
 2. Is there a tank? The first plan had two in a team of six. A fourth spec could be one.
 3. Which roles must a team have, and may two players have the same class and spec?
 4. The real names of the classes and specs.
