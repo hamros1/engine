@@ -196,7 +196,7 @@ Keep throws, stored uses, procs, Strain, movement abilities, ultimates and talen
 
 1. Built for play testing. Slash, Rend, Impale, Bind, Lash, Shard without stored uses, Infest, Beam, Burst, Pin, Harden and the two training passives.
 2. Effects that can be seen: shots that fly, a glow while charging, a flash on impact, stacks and Harden.
-3. The rhythm: both procs, stored Shards, and Infest after a death.
+3. The rhythm: both procs, stored Shards, and Infest after a death. Then [ability tooltips](tooltips.md), so that the new rules can be read in the game.
 4. Lunge, Dash and being thrown back.
 5. Strain, with the body that shows it, and both ultimates, with the transformation.
 6. Last stand. Then, after playing with it, the clash.
