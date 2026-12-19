@@ -128,6 +128,25 @@ final class Hud
         (ofTarget ? targetCast : ownCast).end(ui, how, how == CastEnd.launched ? colour("castDone") : colour("castStopped"));
     }
 
+    /// Over which places numbers fly now, the oldest first.
+    Vec3[] numberPlaces() const
+    {
+        Vec3[] places;
+        foreach (ref one; numbers)
+            places ~= one.at;
+        return places;
+    }
+
+    /// The units on the plates have new numbers, 0 for whoever left.
+    void renumber(scope uint delegate(uint unit) now)
+    {
+        PlateState[uint] kept;
+        foreach (unit, state; plateStates)
+            if (const id = now(unit))
+                kept[id] = state;
+        plateStates = kept;
+    }
+
     /// Another target: what the old one did is forgotten.
     void targetChanged()
     {

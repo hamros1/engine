@@ -5,6 +5,7 @@ import engine.assets.animation : Bone;
 import engine.client.camera : shortWay;
 import engine.client.view.animator : Animator, Showing;
 import engine.client.view.motions : Motion, MotionSet;
+import engine.client.view.moves : Moves;
 import engine.core.math : Mat4;
 import engine.core.table : Key, Numbered, Ref, Table;
 import engine.game.auras : hasAura;
@@ -94,6 +95,69 @@ final class Stage
         actor.animator = Animator(look.bones, look.motions, facing, actors.length + 1);
         actor.animator.hold(look.holds[Hand.main], look.holds[Hand.off]);
         actors ~= actor;
+    }
+
+    /// Somebody came or left. Whoever stays goes on with what they do. LookOf and facingOf are asked about newcomers only, by the new number.
+    void arrange(const Moves moves, scope Look delegate(UnitId) lookOf, scope float delegate(UnitId) facingOf)
+    {
+        foreach (i, ref one; actors)
+            if (one.waits && !moves.now(UnitId(cast(uint) i + 1)))
+                results ~= one.blow;            // its marker never comes
+        auto old = actors;
+        actors = null;
+        foreach (i, before; moves.before)
+        {
+            const id = UnitId(cast(uint) i + 1);
+            if (!before)
+            {
+                add(lookOf(id), facingOf(id));
+                continue;
+            }
+            actors ~= old[before.value - 1];
+            auto one = &actors[$ - 1];
+            one.waits = one.waits && moved(one.blow, moves);
+        }
+        results = kept(results, moves);
+        swings = kept(swings, moves);
+        Wound[] wounded;
+        foreach (wound; wounds)
+            if (const target = moves.now(wound.target))
+                wounded ~= Wound(target, wound.motion);
+        wounds = wounded;
+        UnitId[] stepped;
+        foreach (unit; steps)
+            if (const now = moves.now(unit))
+                stepped ~= now;
+        steps = stepped;
+    }
+
+    private static Damaged[] kept(Damaged[] blows, const Moves moves)
+    {
+        Damaged[] result;
+        foreach (blow; blows)
+            if (moved(blow, moves))
+                result ~= blow;
+        return result;
+    }
+
+    /// Returns whether its target is still there to show it. Who struck may be gone.
+    private static bool moved(ref Damaged blow, const Moves moves)
+    {
+        blow.source = moves.now(blow.source);
+        blow.target = moves.now(blow.target);
+        return blow.target.value != 0;
+    }
+
+    /// Milliseconds into the strike or cast that it shows, or -1.
+    float intoAction(UnitId id) const
+    {
+        return actors[id.value - 1].animator.intoAction;
+    }
+
+    /// Milliseconds into what its legs do.
+    float intoBase(UnitId id) const
+    {
+        return actors[id.value - 1].animator.intoBase;
     }
 
     /// The stance while it attacks: by the main hand, or by the other when that has no weapon.
@@ -314,6 +378,30 @@ version (unittest)
         Damaged damaged = {source: first, target: second, outcome: outcome, amount: amount};
         return GameEvent(damaged);
     }
+}
+
+unittest // the second unit becomes the first and goes on with its strike, and what was meant for whoever left is dropped
+{
+    auto stage = twoFighters;
+    Damaged back = {source: second, target: first, amount: 7};
+    stage.heard([GameEvent(back)]);
+    shownAfter(stage, 6);
+    assert(stage.intoAction(second) > 99 && stage.intoAction(second) < 101);
+    Look look(UnitId) => Look(sampleBones, sampleSet, [7, noWeapon]);
+    stage.arrange(Moves([second]), &look, id => 0.0f);
+    assert(stage.intoAction(first) > 99 && stage.intoAction(first) < 101 && !stage.results.length);
+    Showing[1] alone;
+    foreach (_; 0 .. 60)
+        stage.advance(alone, first, 1.0f / 60);
+    assert(!stage.results.length);
+
+    // the striker leaves before the blade arrives: the blow still shows, from nobody
+    stage = twoFighters;
+    stage.heard([blow(Outcome.hit, 10)]);
+    shownAfter(stage, 6);
+    stage.arrange(Moves([second, UnitId.init]), &look, id => 1.5f);
+    assert(stage.results.length == 1 && !stage.results[0].source && stage.results[0].target == first && stage.results[0].amount == 10);
+    assert(stage.intoAction(second) == -1);
 }
 
 unittest // an auto attack shows at its marker, a spell at once, and the next blow pushes the last one out

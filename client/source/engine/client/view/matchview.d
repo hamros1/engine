@@ -3,6 +3,7 @@
 module engine.client.view.matchview;
 
 import engine.client.state : Picture, SeenUnit;
+import engine.client.view.moves : Moves;
 import engine.core.time : fromMs, Tick, ticksPerSecond, toMs;
 import engine.game.auras : addPassives;
 import engine.game.collision : CollisionMap;
@@ -21,6 +22,7 @@ final class MatchView
     World world;
     UnitId own;
     string[] names;
+    Moves moves;                        /// as of the last time that arrange returned true
     private ushort[] ids;
     private UnitId[ushort] indices;
     private uint matchId;
@@ -51,14 +53,22 @@ final class MatchView
             attacking = 0;
             matchId = picture.area.matchId;
         }
+        const old = indices;
+        auto units = world.units;
         ids = picture.units.keys.sort.release;
         indices = null;
         names = null;
+        moves.before = null;
         world.units = new Unit[ids.length];
         foreach (i, id; ids)
         {
             const seen = &picture.units[id];
+            // Whoever stays keeps what update compares with, or all their auras and casts would begin again
+            const before = fresh ? UnitId.init : old.get(id, UnitId.init);
+            moves.before ~= before;
             Unit unit;
+            if (before)
+                unit = units[before.value - 1];
             unit.id = indices[id] = UnitId(cast(uint) i + 1);
             unit.class_ = ClassId(seen.definition);
             unit.side = seen.side;

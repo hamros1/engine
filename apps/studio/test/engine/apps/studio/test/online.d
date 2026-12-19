@@ -10,12 +10,14 @@ import engine.apps.studio.world : Fighter, Place;
 import engine.assets.animation : Bone, BoneMotion, BoneRole, Clip, Marker;
 import engine.assets.sound : SoundData;
 import engine.audio.mixer : Mixer;
+import engine.client.sounds : Cue, SoundEvent, SoundId;
 import engine.client.speaker : Speaker;
 import engine.client.view.motions : MotionSet;
 import engine.client.view.stage : Stage;
 import engine.core.input : InputEvent, Key;
-import engine.core.math : Vec3;
+import engine.core.math : length, Vec3;
 import engine.game.defs : ClassId, SpellId;
+import engine.game.events : AuraApplied;
 import engine.game.mapdata : buildCollision, standingAt;
 import engine.game.rules : Rules;
 import engine.net : LinkSimulation, memoryPair, simulate;
@@ -24,6 +26,7 @@ import engine.server.area : AreaDef;
 import engine.server.gate : Admission, Gate, GateRules;
 import engine.server.matches : Character, MatchPlan, Matches;
 import std.math : abs;
+import std.sumtype : match;
 
 private enum root = "../..";
 private enum mage = ClassId(1), rogue = ClassId(2);
@@ -285,4 +288,157 @@ unittest // Press again in the last 400 ms. Only a launch can hand the bar to th
         pair.run(3);
         assert(fight.screen.player.cast_.done > 0);
     }
+}
+
+private enum float oneStep = 1000.0f / 60;
+
+unittest // The other one vanishes, and the mage becomes unit 1. The cast, the cooldowns and the auras go on as if nothing had happened.
+{
+    auto pair = new Pair(false);
+    auto fight = pair.windows[1];
+    auto view = pair.connections[1].view;
+    pair.key(1, Key.tab);
+    pair.key(1, Key.digit7);                                // Icy Veins, 180 s, without the global cooldown
+    pair.run(3);
+    pair.key(1, Key.digit1);
+    pair.run(20);
+    pair.key(0, Key.minus);
+    auto before = fight.motionOf(fight.self);
+    const total = fight.screen.slots[6].cooldownTotal, number = fight.self;
+    assert(before[0] > 250 && total > 170 && number.value == 2);
+    foreach (_; 0 .. 10)
+    {
+        pair.run(1);
+        const now = fight.motionOf(fight.self);
+        assert(abs(now[0] - before[0] - oneStep) < 0.01 && abs(now[1] - before[1] - oneStep) < 0.01);
+        before = now;
+        foreach (ref event; view.world.events)
+            event.match!((const AuraApplied _) { assert(false, "an old aura begins again"); }, (const _) {});
+    }
+    assert(view.world.units.length == 1 && fight.self.value == 1 && !fight.screen.hasTarget);
+    assert(fight.screen.player.cast_.active && fight.screen.slots[6].cooldownTotal == total);
+}
+
+unittest // Running legs do not stumble either, when somebody vanishes and is found again.
+{
+    auto pair = new Pair(false);
+    auto fight = pair.windows[1];
+    pair.key(1, Key.w);
+    pair.run(12);
+    auto before = fight.motionOf(fight.self)[1];
+    pair.run(1);
+    const each = fight.motionOf(fight.self)[1] - before;      // how fast the clip runs is the table's affair
+    before += each;
+    assert(each > 0);
+    uint seen;
+    foreach (i; 0 .. 270)                                   // 31.5 yards, right up to whoever hides
+    {
+        if (i == 5)
+            pair.key(0, Key.minus);
+        pair.run(1);
+        const now = fight.motionOf(fight.self)[1];
+        assert(abs((now - before + 1000) % 1000 - each) < 0.01);  // the clip is a second long and begins again
+        before = now;
+        seen |= 1 << pair.connections[1].view.world.units.length;
+    }
+    assert(seen & 1 << 1 && pair.connections[1].view.world.units.length == 2);
+}
+
+unittest // Frost Nova shows somebody who was hidden: the number flies over them and not over the middle of the map.
+{
+    auto pair = new Pair(false);
+    auto fight = pair.windows[1];
+    auto view = pair.connections[1].view;
+    pair.key(0, Key.minus);
+    pair.run(5);
+    pair.key(0, Key.w);
+    pair.run(280);                                          // at 70% of 7 yd/s: 9 yards are left
+    pair.key(0, Key.w, false);
+    pair.run(5);
+    assert(view.world.units.length == 1);
+    pair.key(1, Key.digit3);
+    foreach (_; 0 .. 10)
+    {
+        pair.run(1);
+        if (fight.display.numberPlaces.length)
+            break;
+    }
+    const places = fight.display.numberPlaces;
+    assert(places.length == 1 && view.world.units.length == 2);
+    const feet = view.world.units[0].body_.position;
+    assert(abs(feet.x) > 5 && length(places[0] - feet - Vec3(0, 0, 1.9 + 0.4)) < 0.2);
+}
+
+unittest // An instant shows at the press and not again with the answer, and its key is heard once. Both lines.
+{
+    foreach (delayed; [false, true])
+    {
+        auto pair = new Pair(delayed);
+        auto fight = pair.windows[1];
+        const looks = looksIn(root);
+        SoundId pressed;
+        foreach (ref row; looks.eventSounds)
+            if (row.event == SoundEvent.pressSpell)
+                pressed = row.sound;
+        uint presses;
+        fight.listen = (const Cue[] cues) {
+            foreach (ref cue; cues)
+                presses += cue.sound == pressed;
+        };
+        pair.key(1, Key.tab);
+        pair.key(1, Key.digit2);
+        pair.run(1);
+        float before = fight.motionOf(fight.self)[0];
+        assert(abs(before - oneStep) < 0.01);
+        bool launched;
+        foreach (_; 0 .. 40)
+        {
+            pair.run(1);
+            const now = fight.motionOf(fight.self)[0];
+            assert(abs(now - before - oneStep) < 0.01);
+            before = now;
+            foreach (end; pair.connections[1].client.world.ended)
+                launched |= end.how == CastEnd.launched;
+        }
+        assert(launched && presses == 1);
+        pair.key(1, Key.digit1);                            // also one with a bar
+        pair.run(60);
+        assert(presses == 1 || presses == 2);
+    }
+}
+
+unittest // Attacking somebody who vanishes: the attack ends, also when they are seen again.
+{
+    auto pair = new Pair(false);
+    auto fight = pair.windows[1];
+    auto view = pair.connections[1].view;
+    pair.key(1, Key.tab);
+    pair.key(1, Key.t);
+    pair.run(3);
+    assert(view.world.unit(fight.self).attacking);
+    pair.key(0, Key.minus);
+    pair.run(5);
+    assert(view.world.units.length == 1 && !view.world.unit(fight.self).attacking);
+}
+
+unittest // The server says nothing: the player learns it after 3 s, and after 10 s it is over. A pause of one's own does not count.
+{
+    auto pair = new Pair(false);
+    auto fight = pair.windows[1];
+    string last;
+    fight.tell = (line) { last = line; };
+    void alone(uint steps)
+    {
+        foreach (_; 0 .. steps)
+            fight.advance(1.0 / 60, [1600, 900]);
+    }
+    fight.advance(20, [1600, 900]);
+    alone(150);
+    assert(last != "the server does not answer");
+    alone(40);
+    assert(last == "the server does not answer" && !pair.connections[1].stopped.length);
+    alone(400);
+    assert(!pair.connections[1].stopped.length);
+    alone(20);
+    assert(pair.connections[1].stopped == "the server does not answer");
 }

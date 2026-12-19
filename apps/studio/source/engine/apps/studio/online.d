@@ -87,6 +87,12 @@ final class Online
                 : client.closed ? text("goodbye: ", client.goodbye.reason) : "connection closed";
             return;
         }
+        if (client.isLost)
+        {
+            stopped = "the server does not answer";
+            link.close();
+            return;
+        }
         if (client.welcome.session && step >= nextPing)
         {
             send(Ping(++sequence, cast(uint) client.nowMs));

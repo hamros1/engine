@@ -430,7 +430,7 @@ Login: `Login` → (`SecondFactor`) → session and ticket. The gate checks sign
 
 **Reconnect, one way for every cause:** `RenewTicket` with the session → new ticket → `Hello` to any gate → the character is found by account → `EnterArea` and full state again. No password hash, two handshakes, under half a second **[guess]**. If auth is down, people who are playing continue, but nobody can reconnect; hence auth's spare.
 
-**Silence:** warn the player after 3 s, close after 10 s. The character then stands still, can be attacked, and stays for **60 s** as in WoW (SRV says 30). In an arena it stays until the match ends, and the player may return until then. A second login takes over and the first is told why.
+**Silence:** warn the player after 3 s, close after 10 s. The client counts only the steps that it ran itself, so that its own pause is not taken for the server's. The character then stands still, can be attacked, and stays for **60 s** as in WoW (SRV says 30). In an arena it stays until the match ends, and the player may return until then. A second login takes over and the first is told why.
 
 ### 5.4 What auth stores
 

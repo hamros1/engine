@@ -192,6 +192,18 @@ struct Animator
         begin(motion, number);
     }
 
+    /// Milliseconds into the strike or cast over the legs, or -1.
+    float intoAction() const
+    {
+        return acting ? action.time : -1;
+    }
+
+    /// Milliseconds into what the whole body does.
+    float intoBase() const
+    {
+        return base.time;
+    }
+
     /// Is that what it does now?
     bool shows(Motion motion) const
     {

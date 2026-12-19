@@ -8,7 +8,7 @@ import engine.client.camera : FollowCamera;
 import engine.client.hud : Hud, NumberKind;
 import engine.client.input.controls : Controls;
 import engine.client.models : Looks, Models, PlateChoice;
-import engine.client.sounds : SoundingBody, Sounds, SoundTables;
+import engine.client.sounds : Cue, SoundingBody, Sounds, SoundTables;
 import engine.client.speaker : Speaker;
 import engine.client.targeting : candidatesOf, pick, Targeting;
 import engine.client.view.animator : Showing;
@@ -85,6 +85,8 @@ final class Fight
     private bool shift, control;
     private string last;            /// what was told last
     void delegate(string) tell;     /// takes a line about what happened
+    void delegate(const Cue[]) listen;      /// takes what is about to be played
+    private bool quiet;             /// the player was told that the server says nothing
 
     this(const(Place)* place, const Rules rules, const(Side)[] sides, const string[SpellId] names, Vec3 start,
         Stage delegate() newStage, const Looks looks, Hud hud, string circle, const SoundTables soundTables, Speaker speaker,
@@ -102,6 +104,7 @@ final class Fight
         this.soundTables = soundTables;
         this.speaker = speaker;
         tell = (line) {};
+        listen = (cues) {};
         this.online = online;
         if (online)
         {
@@ -347,6 +350,7 @@ final class Fight
                 : text(result.outcome)));
         }
         stage.results = null;
+        listen(sounds.cues);
         speaker.play(sounds.cues, own, controls.camera.yaw(controls.facing), id => feet(id));
         sounds.cues = null;
         hud.show(screen(), seconds);
@@ -375,9 +379,15 @@ final class Fight
                 speaker.hush();
                 continue;
             }
+            if (online.client.isQuiet)
+                hud.error("The server does not answer");
+            if (quiet != online.client.isQuiet)
+            {
+                quiet = !quiet;
+                say(quiet ? "the server does not answer" : "the server answers again");
+            }
             auto picture = &online.client.world;
             const entered = online.entered;
-            const target = entered ? 0 : online.view.number(targeting.target);
             const changed = online.view.arrange(*picture);
             if (entered)
             {
@@ -400,7 +410,7 @@ final class Fight
             online.view.update(*picture, picture.clock.tick(localStep));
             world = online.view.world;
             if (entered || changed)
-                arrange(online.view.local(cast(ushort) target), entered);
+                arrange(entered);
             if (online.playing)
                 click(size);
             if (points != world.unit(own).comboPoints)
@@ -458,17 +468,11 @@ final class Fight
         }
     }
 
-    /// Rebuild the display lists on a change of visibility. Preserve the selection by wire id.
-    private void arrange(UnitId target, bool entered)
+    /// Somebody came or left, or a match begins. Whoever stays goes on with what they do.
+    private void arrange(bool entered)
     {
-        speaker.hush();
         own = online.view.own;
-        targeting = Targeting.init;
-        targeting.target = target;
-        hud.targetChanged();
         heads = new Vec3[world.units.length];
-        stage = newStage();
-        models = new Models(looks, hud.colourNames);
         Side[] present;
         SoundingBody[] bodies;
         foreach (ref unit; world.units)
@@ -476,13 +480,32 @@ final class Fight
             const side = outfits[unit.class_];
             present ~= side;
             bodies ~= side.fighter.sounding;
-            stage.add(side.fighter.look, unit.body_.facing);
         }
         sides = present;
-        sounds = new Sounds(rules, soundTables, bodies, own);
-        aiming = SpellId.init;
-        if (entered)
+        if (!entered)
         {
+            const moves = online.view.moves;
+            const selected = targeting.target;
+            targeting.renumber(moves);
+            if (selected && !targeting.target)
+                hud.targetChanged();
+            stage.arrange(moves, id => sides[id.value - 1].fighter.look, id => world.unit(id).body_.facing);
+            models.arrange(moves);
+            sounds.arrange(moves, bodies, own);
+            speaker.arrange(moves);
+            hud.renumber(unit => moves.now(UnitId(unit)).value);
+        }
+        else
+        {
+            speaker.hush();
+            targeting = Targeting.init;
+            hud.targetChanged();
+            stage = newStage();
+            foreach (i, ref unit; world.units)
+                stage.add(sides[i].fighter.look, unit.body_.facing);
+            models = new Models(looks, hud.colourNames);
+            sounds = new Sounds(rules, soundTables, bodies, own);
+            aiming = SpellId.init;
             controls.camera = FollowCamera(sides[own.value - 1].fighter.eyes, rules.movement.bodyHeight);
             bar = sides[own.value - 1].bar;
         }
@@ -541,7 +564,7 @@ final class Fight
         if (result.target == own)
             hud.struck(what, critical);
         else if (result.source == own)
-            hud.number(heads[result.target.value - 1], what,
+            hud.number(headOf(result.target), what,
                 critical ? NumberKind.critical : isNumber ? NumberKind.damage : NumberKind.word, result.spell.value != 0);
     }
 
@@ -570,6 +593,30 @@ final class Fight
             select(found);
         if (button == MouseButton.right && found && hasEnemy)
             give(StartAttack(found));
+    }
+
+    /// Where the name belongs. Asked of the body itself, since a hit can show somebody who was in no picture yet.
+    package Vec3 headOf(UnitId id)
+    {
+        Mat4[] matrices;
+        stage.show(showings[id.value - 1], id, matrices);
+        return sides[id.value - 1].fighter.nameAt(feet(id), stage.hips(id), matrices);
+    }
+
+    package UnitId self() const
+    {
+        return own;
+    }
+
+    package const(Hud) display() const
+    {
+        return hud;
+    }
+
+    /// For the tests: what its body does, in milliseconds.
+    package float[2] motionOf(UnitId id) const
+    {
+        return [stage.intoAction(id), stage.intoBase(id)];
     }
 
     private Vec3 feet(UnitId id) const @safe

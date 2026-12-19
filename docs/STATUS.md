@@ -50,6 +50,17 @@ The development view draws the server map's collision surface in one material. I
 GCD queue. The original cast bar checks the cast ID on failure. Our one waiting request per caster, 400 ms window
 and replacement by a newer eligible queued request are project choices. The research changed documentation only.
 
+**Review of steps 2 and 3, 19 December 2026.** Eight faults were put in on purpose and five were caught. Found and repaired on `fix-visibility`:
+everybody's animation, sounds, cooldown sweeps and plates began again whenever somebody came into sight or left it, because units are numbered without
+gaps and everything was rebuilt (`client/view/moves.d` now carries it over); a number over somebody whom the hit had just revealed flew over the middle of
+the map; and a server that says nothing was not noticed. The player is now told after 3 s, and it ends after 10 s (audit 8 §5.3). Tests were added for these,
+and for the three faults that nothing had caught.
+
+**Known fault, not repaired: a stall of more than 2 s disconnects the player.** A client goes on sending 60 inputs a second. When the server, or the line, stands
+still for longer than 2 s and then catches up, the gate reads more than its 120 at once and says `tooFast` (`Gate.handle`, audit 8 §4.1), although silence is
+allowed for 10 s. So after "the server does not answer" the player is out in any case. To decide: count by the time that has passed since the last message, or
+stop sending inputs that the server will no longer use. To reproduce: let Studio run alone for 190 steps in `online.d`, then run both.
+
 **Checks.** `apps/studio/test/engine/apps/studio/test/online.d` drives two Studio fights through the gate and matches, directly and with
 100 ms delay each way and 2% simulated loss. It checks the first displayed running step, the distance and both views after stopping,
 a paused window, disappearance during a cast request, a refusal while another cast is running, cancellation, haste, damage and cooldowns.

@@ -2,6 +2,7 @@
 module engine.client.models;
 
 import engine.client.predict.casting : CastBar;
+import engine.client.view.moves : Moves;
 import engine.core.math : length, Vec4;
 import engine.core.table : Key, MaxLength, Numbered, Optional, Ref, Table;
 import engine.core.time : Tick, ticksPerSecond;
@@ -165,6 +166,32 @@ final class Models
         levelColours = [named("levelFar"), named("levelHigh"), named("levelEven"), named("levelLow"), named("levelTrivial")];
     }
 
+    /// Somebody came or left. How long a cast or cooldown was stays known.
+    void arrange(const Moves moves)
+    {
+        uint[uint] casts;
+        foreach (unit, ms; castMs)
+            if (const now = moves.now(UnitId(unit)))
+                casts[now.value] = ms;
+        castMs = casts;
+        Span[ulong] kept;
+        foreach (key, span; spans)
+        {
+            if (key >> 40 != cooldownKey)
+                kept[key] = span;
+            else if (const now = moves.now(UnitId(cast(uint)(key >> 32 & 0xFF))))
+                kept[keyOf(now, SpellId(cast(uint) key))] = span;
+        }
+        spans = kept;
+    }
+
+    private enum ulong cooldownKey = 2;
+
+    private static ulong keyOf(UnitId unit, SpellId spell)
+    {
+        return cooldownKey << 40 | ulong(unit.value & 0xFF) << 32 | spell.value;
+    }
+
     void heard(const GameEvent[] events)
     {
         foreach (ref event; events)
@@ -303,7 +330,7 @@ final class Models
         if (ends > world.now)
         {
             slot.cooldownLeft = secondsTo(world, ends);
-            slot.cooldownTotal = remember(world, ulong(2) << 40 | ulong(unit.id.value) << 32 ^ id.value, ends);
+            slot.cooldownTotal = remember(world, keyOf(unit.id, id), ends);
         }
         return slot;
     }

@@ -1,6 +1,7 @@
 /// Whom the player has selected, and how the next one is found: with a key or by a click.
 module engine.client.targeting;
 
+import engine.client.view.moves : Moves;
 import engine.core.math : length, Vec3;
 import engine.game.space : canSee, mayAttack;
 import engine.game.unit : UnitId;
@@ -71,6 +72,22 @@ struct Targeting
         }
         order = null;
         return false;
+    }
+
+    /// Somebody came or left. Whoever is selected stays so while they are seen, and the keys go on in the same order.
+    void renumber(const Moves moves)
+    {
+        target = moves.now(target);
+        UnitId[] kept;
+        size_t passed;
+        foreach (i, id; order)
+            if (const now = moves.now(id))
+            {
+                kept ~= now;
+                passed += i < place;
+            }
+        order = kept;
+        place = order.length ? passed % order.length : 0;
     }
 
     private void arrange(const Candidate[] all, Vec3 feet, float facing, double now)
@@ -171,6 +188,21 @@ version (unittest)
     assert(player.target.value == 2);
     player.next(all, Vec3.init, 0, 13_400, false);      // three seconds later it begins at the nearest
     assert(player.target.value == 4);
+}
+
+@safe unittest // 4, 3, 2 in that order. 3 is selected when 2 leaves: the others become 2 and 3, and the next is the old 4
+{
+    Targeting player;
+    const all = [enemy(2, 30, 0), enemy(3, 20, 0), enemy(4, 10, 0)];
+    player.next(all, Vec3.init, 0, 0, false);
+    player.next(all, Vec3.init, 0, 100, false);
+    assert(player.target.value == 3);
+    player.renumber(Moves([UnitId(1), UnitId(3), UnitId(4)]));
+    assert(player.target.value == 2);
+    player.next([enemy(2, 20, 0), enemy(3, 10, 0)], Vec3.init, 0, 200, false);
+    assert(player.target.value == 3);
+    player.renumber(Moves([UnitId(1), UnitId(2)]));
+    assert(!player.target);
 }
 
 @safe unittest // the dead and the far are passed over, and the cone is 30 degrees to each side

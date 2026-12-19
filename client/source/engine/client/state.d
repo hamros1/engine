@@ -74,6 +74,9 @@ struct Picture
     }
 }
 
+/// Audit 8, section 5.3. Ours, like the server's.
+enum uint warnsAfter = 3 * ticksPerSecond, givesUpAfter = 10 * ticksPerSecond;
+
 /// One per connection. The app supplies local step numbers and drains packets on the main thread.
 struct ClientState
 {
@@ -81,6 +84,7 @@ struct ClientState
     private MovementDef movement;
     private ulong step;
     private uint nextRequest;
+    private uint silentFor;             /// steps that the app ran. A pause of its own says nothing about the server
     private Input[] inputs;
 
     State state = State.newConnection;
@@ -102,6 +106,7 @@ struct ClientState
     void beginStep(ulong step)
     {
         this.step = step;
+        silentFor++;
         world.hits.length = world.answers.length = world.ended.length = 0;
     }
 
@@ -110,6 +115,7 @@ struct ClientState
     {
         if (closed)
             throw new WireException("message after disconnect");
+        silentFor = 0;
         Dispatcher!(Direction.toClient, ClientState).dispatch(this, state, op, bytes);
         return op == Opcode.enterArea ? AreaReady(world.area.matchId) : AreaReady.init;
     }
@@ -134,6 +140,17 @@ struct ClientState
     {
         world.casts.press(++nextRequest, spell, castMs, globalMs, nowMs, waitForStart);
         return CastSpell(nextRequest, spell.value, target, cast(uint) world.latest.number);
+    }
+
+    /// The server answers every ping, so it has said nothing for too long.
+    bool isQuiet() const
+    {
+        return silentFor > warnsAfter;
+    }
+
+    bool isLost() const
+    {
+        return silentFor > givesUpAfter;
     }
 
     double nowMs() const
@@ -407,4 +424,31 @@ struct ClientState
     {
         return flags.has(MoverFlag.inAir) ? Medium.air : flags.has(MoverFlag.inWater) ? Medium.water : Medium.ground;
     }
+}
+
+unittest // quiet after 3 s of steps and lost after 10. A message ends it, and a leap in the step numbers is a pause of our own
+{
+    import engine.core.bytes : ByteWriter;
+
+    ClientState client;
+    ulong step;
+    void wait(uint steps)
+    {
+        foreach (_; 0 .. steps)
+            client.beginStep(++step);
+    }
+    step = 5000;
+    wait(180);
+    assert(!client.isQuiet);
+    wait(1);
+    assert(client.isQuiet && !client.isLost);
+    ByteWriter writer;
+    const welcome = Welcome(1, 0, 60, 20);
+    encode(writer, welcome);
+    client.read(Opcode.welcome, writer.bytes);
+    assert(!client.isQuiet);
+    wait(600);
+    assert(!client.isLost);
+    wait(1);
+    assert(client.isLost);
 }

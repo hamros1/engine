@@ -1,6 +1,7 @@
 /// Decides what is heard: a list of sounds for what happened. Nothing is played here.
 module engine.client.sounds;
 
+import engine.client.view.moves : Moves;
 import engine.client.view.stage : noWeapon;
 import engine.core.random : Random;
 import engine.core.ids : Id;
@@ -133,6 +134,23 @@ final class Sounds
         random = Random(1);
     }
 
+    /// Somebody came or left.
+    void arrange(const Moves moves, const SoundingBody[] bodies, UnitId own)
+    {
+        this.bodies = bodies;
+        this.own = own;
+        Cue[] kept;
+        foreach (cue; cues)
+        {
+            const placed = cue.at.value != 0;
+            cue.at = moves.now(cue.at);
+            if (!placed || cue.at)
+                kept ~= cue;
+        }
+        cues = kept;
+    }
+
+    /// Pressed says that the sound of the key came with the key.
     void heard(const GameEvent[] events, bool pressed = false)
     {
         foreach (ref event; events)

@@ -6,6 +6,7 @@ import engine.audio.mixer : Listener, Mixer, Play;
 import engine.client.sounds : Cue, SoundDef, SoundGroup, SoundGroupDef, SoundId;
 import engine.core.math : Vec3;
 import engine.core.random : Random;
+import engine.client.view.moves : Moves;
 import engine.game.unit : UnitId;
 import std.math : cos, sin;
 
@@ -91,6 +92,20 @@ final class Speaker
         }
         foreach (unit, id; casting)
             mixer.move(id, where(UnitId(unit)));
+    }
+
+    /// Somebody came or left. What loops goes with its unit, and ends when that is gone.
+    void arrange(const Moves moves)
+    {
+        uint[uint] kept;
+        foreach (unit, id; casting)
+        {
+            if (const now = moves.now(UnitId(unit)))
+                kept[now.value] = id;
+            else
+                stop(id);
+        }
+        casting = kept;
     }
 
     /// Ends what loops.
@@ -192,6 +207,16 @@ unittest // a loop begins with the cast, follows the unit, and ends with it
     speaker.play(null, UnitId(1), 0, &where);
     const left = heard;
     assert(abs(left[0] - 0.1) < 1e-3 && abs(left[1]) < 1e-3);
+    // unit 2 becomes unit 1 and goes on; then it leaves
+    speaker.arrange(Moves([UnitId(2)]));
+    speaker.play(null, UnitId(2), 0, (unit) @safe => unit.value == 1 ? place : Vec3(0, 0, 0));
+    assert(abs(heard[0] - 0.1) < 1e-3);
+    speaker.arrange(Moves([UnitId(2)]));
+    speaker.play(null, UnitId(1), 0, &where);
+    assert(heard == [0, 0]);
+
+    speaker.play([cue], UnitId(1), 0, &where);
+    assert(heard[0] > 0.05);
     Cue quiet = {at: UnitId(2)};
     speaker.play([quiet], UnitId(1), 0, &where);
     assert(heard == [0, 0]);
