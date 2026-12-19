@@ -1,6 +1,7 @@
 /// One place where people play. Runs the rules, and decides what each player is told. Knows nothing of connections.
 module engine.server.area;
 
+import engine.server.results;
 import engine.core.bytes : ByteWriter;
 import engine.core.flags : Flags;
 import engine.core.table : Key, Table;
@@ -624,33 +625,4 @@ final class Area
     {
         return cast(ushort) id.value;
     }
-}
-
-/// Why this aura is gone, from the events of the step.
-private AuraEnd endOf(const GameEvent[] events, UnitId unit, SpellId spell, UnitId caster) @safe
-{
-    auto reason = AuraEnd.removed;
-    foreach (ref event; events)
-        event.match!(
-            (const AuraRemoved gone) {
-                if (gone.target == unit && gone.spell == spell && gone.caster == caster)
-                    reason = gone.reason;
-            },
-            (const _) {},
-        );
-    return reason;
-}
-
-private bool wasTriggered(const GameEvent[] events, const Damaged hit) @safe
-{
-    return events.canFind!((ref event) => event.match!(
-        (const SpellLanded landed) => landed.triggered && landed.caster == hit.source && landed.target == hit.target && landed.spell == hit.spell,
-        (const _) => false));
-}
-
-private bool didDamage(const GameEvent[] events, const SpellLanded landed) @safe
-{
-    return events.canFind!((ref event) => event.match!(
-        (const Damaged hit) => !hit.periodic && hit.source == landed.caster && hit.target == landed.target && hit.spell == landed.spell,
-        (const _) => false));
 }

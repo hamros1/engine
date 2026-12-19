@@ -2,6 +2,10 @@
 
 Last updated 20 December 2026. Change this file in the same commit as the work it describes.
 
+Step 4d1 part 3, preparation. The button and aura widgets are in `client.buttons`, motion and visual rows
+in `client.view.motiontables` and `client.view.kits`, and the server's event queries in `server.results`.
+No rule or playback changes in this move.
+
 ## Playing without WoW's files
 
 `data/content_sets.txt` lists what the programs load together: `wow` reads pictures, bodies and sounds from the developer's own client, `free` uses what lies in

@@ -1,6 +1,7 @@
 /// A spell selects a kit for each moment. A kit may have many shapes and may time a strike.
 module engine.client.view.visuals;
 
+public import engine.client.view.kits;
 import engine.client.view.animator : Showing;
 import engine.client.view.attachments : Points;
 import engine.client.view.impact : Shake;
@@ -10,71 +11,12 @@ import engine.client.view.missile : flightSeconds, Missile, retireOverdue;
 import engine.client.view.states : States;
 import engine.client.view.sweep : sample;
 import engine.core.math : Vec3;
-import engine.core.table : Key, Numbered, Optional, Ref, Table;
 import engine.core.time : toMs;
 import engine.game.defs : SpellDef, SpellId;
 import engine.game.events;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
 import std.algorithm : min, remove, canFind;
-
-@Table("spell_visuals") struct SpellVisualDef
-{
-    @Key @Numbered uint id;
-    @Ref!SpellDef SpellId spell;
-    @Optional @Ref!VisualKitDef uint aim, launch, impact, flight, state, tick, stateEnd, broken, interrupt;
-}
-
-@Table("visual_kits") struct VisualKitDef
-{
-    @Key uint id;
-    uint swingMs, holdMs;
-    bool atSwing;
-    uint freezeMs, shakeMs;
-    float shakeYards = 0, shakeHz = 0;
-    float criticalSize = 1, criticalLight = 1;
-}
-
-enum Kind { glow, ray, flash, fragments, trail, sweep, crystal, spikes, tendrils, plates, whip }
-enum Point { chest, mainArm, mainBlade, mainHand, feet }
-
-@Table("kit_effects") struct KitEffectDef
-{
-    @Key @Numbered uint id;
-    @Ref!VisualKitDef uint kit;
-    Kind kind;
-    Point point;
-    Vec3 colour, edgeColour;    /// RGB bytes
-    float startSize = 0, endSize = 0;
-    uint durationMs, darkMs, count, riseMs, fallMs;
-    float trailLength = 0, pulseLight = 1, pulseSize = 1;
-    float clearance = 0, travel = 0, relief = 0;
-    bool ragged;
-    float speed = 0, spread = 0, length = 0, width = 0;
-}
-
-struct VisualTables
-{
-    const(SpellVisualDef)[] spells;
-    const(VisualKitDef)[] kits;
-    const(KitEffectDef)[] effects;
-
-    SpellVisualDef find(SpellId spell) const
-    {
-        foreach (ref row; spells)
-            if (row.spell == spell)
-                return row;
-        return SpellVisualDef.init;
-    }
-
-    VisualKitDef kit(uint id) const
-    {
-        foreach (ref row; kits)
-            if (row.id == id)
-                return row;
-        return VisualKitDef.init;
-    }
-}
 
 struct Visual
 {

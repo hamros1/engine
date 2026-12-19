@@ -1,13 +1,13 @@
 /// Shows a fight: each event moves the units that it is about, at the moment at which WoW would.
 module engine.client.view.stage;
 
+public import engine.client.view.motiontables;
 import engine.assets.animation : Bone;
 import engine.client.camera : shortWay;
 import engine.client.view.animator : Animator, Showing;
 import engine.client.view.motions : Motion, MotionSet;
 import engine.client.view.moves : kept, moved, Moves;
 import engine.core.math : Mat4;
-import engine.core.table : Key, Numbered, Ref, Table;
 import engine.game.auras : hasAura;
 import engine.game.defs : AuraKind, Hand, SpellDef, SpellId;
 import engine.game.events;
@@ -15,36 +15,6 @@ import engine.game.unit : Unit, UnitId;
 import engine.game.world : World;
 import std.math : exp2;
 import std.sumtype : match;
-
-/// For a hand without a weapon.
-enum uint noWeapon = 255;
-
-@Table("weapon_motions") struct WeaponMotionDef
-{
-    @Key uint id;
-    uint kind;                      /// WoW's number for the kind of weapon, or noWeapon
-    Motion main, off, ready, parry;
-}
-
-enum AimMarker { none, swing }
-
-/// Idle stands for nothing.
-@Table("spell_motions") struct SpellMotionDef
-{
-    @Key @Numbered uint id;
-    @Ref!SpellDef SpellId spell;
-    Motion aim, launch, flinch;
-    AimMarker aimMarker;
-}
-
-/// What a unit looks like when it moves.
-struct Look
-{
-    const(Bone)[] bones;
-    const(MotionSet)* motions;
-    uint[Hand.max + 1] weapons = noWeapon;
-    bool[Hand.max + 1] holds;       /// anything, also a book
-}
 
 /// What the rules say about a unit, as far as it can be seen.
 Showing showingOf(const World world, const ref Unit unit, Motion ready) @safe
