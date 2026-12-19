@@ -63,6 +63,9 @@ confirmation even if the remaining part of the bar has to fill in less than a fr
 A ping reply between snapshots also advances the area clock. Its tick bounds both timers and dates the next press.
 With simulated jitter and loss a full bar can still wait for a late launch packet (up to 150 ms in 336 casts).
 
+**Interrupts.** A rehearsal checks that Counterspell immediately clears the interrupted player's cast bar and global cooldown.
+The eight-second frost lock survives a refused second cast, leaves fire available and preserves Ice Barrier's longer cooldown.
+
 **Queued casts on reconnect.** `Cooldowns` now carries the global time as well. A reconnect gets the time left and learns of a new cooldown if the old
 queue starts a cast or launches an instant. Neither gets a reply with the old request number. The new field changes the protocol hash again.
 

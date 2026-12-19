@@ -1358,3 +1358,32 @@ unittest // A root corrects a prediction just below or just above the three-yard
         assert(view.own.shown == (steps == 25 ? predicted : start));
     }
 }
+
+unittest // An interrupt clears the local bar and global timer immediately. The school stays locked.
+{
+    auto fight = new Fight(1, [mage, mage]);
+    auto one = fight.players[0], two = fight.players[1];
+    const counter = SpellId(6);                       // Counterspell
+    fight.run();
+    one.castSpell(barrier, 0);
+    fight.run(100);
+    auto view = &one.client.world;
+    const barrierEnd = view.cooldowns[barrier.value];
+    one.castSpell(bolt, 2);
+    fight.run(20);                                    // started at tick 102, still casting at 121
+    assert(view.casts.shown.spell == bolt && view.casts.shown.globalLeft(one.client.nowMs) > 0);
+    two.castSpell(counter, 1);
+    fight.run();
+    assert(view.latest == Tick(122) && !view.units[1].casting.spell);
+    assert(!view.casts.shown.spell && view.casts.shown.globalLeft(one.client.nowMs) == 0);
+    // Eight seconds lock frost through tick 601. Fire remains available and the longer barrier timer survives.
+    assert(view.cooldownLeft(bolt.value, view.latest) == 8000 && view.cooldowns[lance.value] == Tick(602));
+    assert(!view.cooldownLeft(fireball.value, view.latest));
+    assert(barrierEnd > Tick(602) && view.cooldowns[barrier.value] == barrierEnd);
+    assert(!two.client.world.cooldownLeft(bolt.value, view.latest));
+    one.castSpell(bolt, 2);
+    fight.run();
+    assert(view.answers.length == 1 && view.answers[0].result == CastResult.lockedOut);
+    assert(!view.casts.shown.spell && view.casts.shown.globalLeft(one.client.nowMs) == 0);
+    assert(view.cooldowns[bolt.value] == Tick(602));
+}
