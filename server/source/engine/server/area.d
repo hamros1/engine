@@ -75,7 +75,7 @@ final class Area
 
     private struct Player
     {
-        bool present, moves, ready;
+        bool present, moves, ready, rejoining;
         InputQueue inputs;
         Command[] commands;
         Told[] told;                        /// by unit
@@ -143,6 +143,7 @@ final class Area
             return;
         }
 
+        player.rejoining = true;
         const appeared = showNew(who);
         const own = player.told[who.value - 1];
         if (own.comboPoints)
@@ -291,8 +292,11 @@ final class Area
                 const near = distance(world.unit(who), unit) <= def.sightEnds;
                 send(who, RemoveUnit(now, idOf(unit.id), near ? RemoveReason.hidden : RemoveReason.outOfRange));
             }
-        if (world.ended || world.now.number % def.sendEvery == 0)
+        if (player.rejoining || world.ended || world.now.number % def.sendEvery == 0)
+        {
             sendSnapshot(who);
+            player.rejoining = false;
+        }
     }
 
     /// Audit 8, section 4.6, says who hears of what. Nobody learns the name of a unit that they cannot see.

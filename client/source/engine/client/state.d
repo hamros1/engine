@@ -224,8 +224,8 @@ struct ClientState
                 velocity: vector(m.self.velocity), medium: medium(flags)};
             const limits = MoveLimits(flags.has(MoverFlag.held), m.self.forwardSpeed, m.self.backwardSpeed);
             world.reported = OwnState(at, m.lastInput, body_, limits, flags.has(MoverFlag.mayTurn), flags.has(MoverFlag.alive));
-            if (world.match.phase == MatchPhase.over)
-                world.own.finish(world.reported);
+            if (world.match.phase == MatchPhase.over || (!world.lastSnapshot && !world.own.state.lastInput))
+                world.own.reset(world.reported);
             else
                 world.own.answer(world.reported);
             auto unit = &known(world.area.you);
@@ -332,7 +332,7 @@ struct ClientState
         {
             world.casts.finish();
             if (world.own)
-                world.own.finish(world.reported);
+                world.own.reset(world.reported);
             foreach (ref unit; world.units)
                 unit.track.finish();
         }

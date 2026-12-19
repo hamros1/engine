@@ -71,8 +71,8 @@ struct Mover
         return length(off);
     }
 
-    /// The match ended. The server will never use inputs still on their way.
-    void finish(const OwnState state)
+    /// Use the reported pose directly when there is no input to replay on entry or after a result.
+    void reset(const OwnState state)
     {
         now = state;
         answeredAt = state.at;

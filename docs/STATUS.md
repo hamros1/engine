@@ -44,7 +44,8 @@ while a previous cast finishes, jumping out of stealth, replay after a root and 
 **Queued casts on reconnect.** `Cooldowns` now carries the global time as well. A reconnect gets the time left and learns of a new cooldown if the old
 queue starts a cast or launches an instant. Neither gets a reply with the old request number. The new field changes the protocol hash again.
 
-**Rejoining a running match.** The server sends the owner's combo points and resumes visible casts with their elapsed time. The `CastStarted` layout
+**Rejoining a running match.** The first step after rejoining sends a movement snapshot even between scheduled updates.
+A replacement connection can continue a jump or respect a stun on its first input. The server sends the owner's combo points and resumes visible casts with their elapsed time. The `CastStarted` layout
 has changed. The server determines who is visible before sending aura caster ids. A delayed refusal reporting the same global deadline cannot restart
 an expired timer. Both views are checked for power type and maximum as well as current power.
 

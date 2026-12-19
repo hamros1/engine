@@ -830,6 +830,17 @@ unittest // The first turn after the stun is predicted before the client learns 
             assert(flags.has(MoverFlag.alive) && flags.has(MoverFlag.held) && !flags.has(MoverFlag.mayTurn));
         }
     }
+
+    // Replace the connection at tick 35, between snapshots 33 and 36.
+    auto back = fight.login(1);
+    fight.players[0] = back;
+    fight.run();
+    const before = back.client.world.own.state.body_.position;
+    assert(back.client.world.lastSnapshot == 35 && back.client.world.own.state.limits.held);
+    back.send(back.client.move(Flags!Button(Button.forward), PI));
+    assert(back.client.world.own.state.body_.position == before && back.client.world.own.state.body_.facing == 0);
+    fight.run();
+    assert(fight.matches.stateOf(back.session).units[0].body_.position == before);
 }
 
 unittest // One refusal, a stop and the old queue starting, all in one step after a reconnect.
@@ -1021,4 +1032,29 @@ unittest // Time runs out with both sides alive. The match clock comes from the 
         const last = Sample.take(state, p.you, p.received, fight.plan.area.sendEvery);
         last.check(*view, p.rules, p.you);
     }
+}
+
+unittest // Rejoin a jump between scheduled snapshots. The first prediction must continue the arc.
+{
+    auto fight = new Fight;
+    fight.run(6);
+    auto old = fight.players[0];
+    const start = old.client.world.own.state.body_.position.z;
+    old.send(old.client.move(Flags!Button(Button.jump), 0));
+    fight.run();
+    auto back = fight.login(1);
+    fight.players[0] = back;
+    fight.run();                                      // tick 8, normally between snapshots 6 and 9
+    auto view = &back.client.world;
+    const state = fight.matches.stateOf(back.session);
+    const body_ = state.units[0].body_;
+    assert(view.lastSnapshot == 8 && view.own.state.body_.medium == Medium.air);
+    assert(view.own.state.body_.velocity == body_.velocity && view.own.shown == body_.position);
+    // data/baseline/movement.txt. Height at 2/60 and 3/60 seconds is 7.9555 t - 19.2911 t² / 2.
+    assert(abs(view.own.shown.z - start - 0.254466) < 0.00001);
+    back.send(back.client.move(Flags!Button.init, 0));
+    const predicted = view.own.state.body_.position;
+    assert(abs(predicted.z - start - 0.373661) < 0.00001);
+    fight.run();
+    assert(state.units[0].body_.position == predicted);
 }

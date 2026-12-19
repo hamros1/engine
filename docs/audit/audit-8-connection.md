@@ -254,6 +254,10 @@ enum MatchPhase : ubyte { waiting = 1, running = 2, over = 3 }
 | 26 | `AreaReady` | S | R | in area | 4 | uint matchId |
 
 - **A running match on entry.** Work out the whole visible set before filling aura casters, then send all spawns. A caster outside the set remains zero.
+  WC:ObjectMgrClient/ObjectMgrClient.cpp:1304 `CreateObject` and ObjectMgrClient/CClientObjCreate.cpp:80 `Get` read movement for flag 0x20.
+  TC:Entities/Object/Object.cpp:187,291 and CM:Entities/Object.cpp:179,282 both send movement and speeds for a living unit during creation.
+  Our spawn has only position and facing. The first step after rejoining sends a snapshot even between scheduled ticks, so the owner can
+  resume a jump with its actual velocity and movement restrictions. With no pending input the first report replaces the spawn pose directly.
   WC:Object/ObjectClient/Unit_C.cpp:13504 `AuraData::Unpack` and TC:Spells/Auras/SpellAuras.cpp:219 both keep a creator. Ours omits hidden identities.
   Nonzero combo points follow in owner-only `Vitals`. WC:Ui/GameUI.cpp:6683, TC:Entities/Unit/Unit.cpp:10471 and CM:Entities/Player.cpp:21854
   agree on sending the owner the count. We still omit its target. After the spawns a visible cast in progress gets a `CastStarted` with its full length and
