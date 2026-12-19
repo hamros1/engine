@@ -73,3 +73,39 @@ criticalLight = 1.3
 
 [infest_end]
 id = 15
+
+[burst_launch]
+id = 16
+
+[burst_state]
+id = 17
+criticalSize = 1.3
+criticalLight = 1.3
+
+[pin_state]
+id = 18
+criticalSize = 1.3
+criticalLight = 1.3
+
+[pin_end]
+id = 19
+
+[bind_state]
+id = 20
+criticalSize = 1.3
+criticalLight = 1.3
+
+[lash_launch]
+id = 21
+
+[lash_interrupt]
+id = 22
+
+[harden_state]
+id = 23
+
+[harden_broken]
+id = 24
+
+[harden_end]
+id = 25

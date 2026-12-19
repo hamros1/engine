@@ -1,7 +1,7 @@
 /// Translucent world geometry. No textures, lights or screen-wide filters.
 module engine.client.view.effects;
 
-import engine.client.view.shapes : bodyShape, crystal;
+import engine.client.view.shapes : bodyShape, crystal, ring;
 import engine.client.view.attachments : Points;
 import engine.client.view.visuals : Kind, KitEffectDef, Point, Visual, Visuals;
 import engine.core.math : cross, lerp, normalized, Vec3, Vec4;
@@ -13,6 +13,7 @@ private Vec3 anchor(const Points body_, Point point)
 {
     final switch (point)
     {
+        case Point.feet: return body_.feet;
         case Point.chest: return body_.chest;
         case Point.mainHand: return body_.hand;
         case Point.mainArm: return body_.elbow;
@@ -85,6 +86,7 @@ private struct Paint
         const intensity = (1 + fraction) / 2;
         final switch (row.point)
         {
+            case Point.feet:
             case Point.mainHand:
             case Point.chest:
                 const size = row.startSize + (row.endSize - row.startSize) * fraction;
@@ -110,9 +112,22 @@ private struct Paint
     {
         const row = v.row;
         const fade = 1 - v.age / row.durationMs;
-        colours(*row, v.light);
+        colours(v.palette ? *v.palette : *row, v.light);
         final switch (row.kind)
         {
+            case Kind.spikes:
+                ring(vertices, v);
+                break;
+            case Kind.whip:
+                const origin = anchor(owner, row.point);
+                const end = other.chest;
+                const wave = camera.up * (row.width * sin(2 * float(PI) * fade));
+                const one = lerp(origin, end, 1f / 3) + wave;
+                const two = lerp(origin, end, 2f / 3) - wave;
+                stroke(origin, one, row.width, fade);
+                stroke(one, two, row.width, fade);
+                stroke(two, end, row.width, fade);
+                break;
             case Kind.ray:
                 stroke(anchor(owner, row.point), other.chest, row.width, sqrt(fade));
                 break;
@@ -139,9 +154,11 @@ private struct Paint
                     disc(v.path[i], width * share, sqrt(fade * share));
                 }
                 break;
+            case Kind.tendrils:
+            case Kind.plates:
             case Kind.crystal:
             case Kind.glow:
-                break;  // Follows a cast rather than a fixed duration.
+                break;  // Drawn with the cast, missile or aura.
         }
     }
 

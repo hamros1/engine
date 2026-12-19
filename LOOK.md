@@ -44,9 +44,10 @@ the width of the window divided by the width of the action bar row (ours).
 Particles, glows, trails, flashes and screen shake are allowed where they tell something about the fight: a wind-up, a hit, a buff, a transformation. A body must stay
 recognisable behind them. They belong to the client: the rules never wait for an effect. Their pictures are made by people and credited, as every other asset.
 
-`spell_visuals` selects `visual_kits` for aim and launch on the caster and impact on the target.
-Each `kit_effects` row places a glow, ray, flash, spray of fragments or trail on the chest, main arm or main blade.
-A ray ends at the target's chest. These are untextured triangles with vertex colours. Keep the target mark and bars.
+`spell_visuals` selects `visual_kits` for aim, launch and flight from the caster, impact and ticks on the
+target, and the aura and its end on the affected body. The interrupt kit plays on the interrupted caster.
+Each `kit_effects` row selects a shape and a point on the chest, main arm, hand, blade or feet.
+Rays and whips end at the target's chest. Use untextured triangles with vertex colours. Keep the target mark and bars.
 Cold white-blue and dark red with black come from the user's description. No reference picture is an asset.
 
 Use the same clock as the displayed cast. An optional `aimMarker = swing` in `spell_motions` blends
@@ -67,6 +68,12 @@ is cut off, show the confirmed contact immediately. Damage numbers and health ne
 A missile leaves on the clip's release event and follows the target. Its result comes from the server.
 State kits follow the aura on each target. Refresh keeps the shape. Only periodic damage starts a tick kit.
 Keep the body visible with several sets of crystals by spacing them apart and showing up to three sets.
+
+Spikes in a ring stay where they started and take their radius from the targeting row. The slow,
+stun, root and shield are separate shapes on the body while their auras are present. The removal
+reason selects a break or an expiry. A successful interrupt can scatter a charge in its own colours.
+A stop for another reason does not scatter it. Only a damaging spell with a big-hit kit pauses clips
+or shakes the camera.
 
 **Not allowed yet:** bloom over the whole picture, colour grading, animated foliage and stylised shaders. WoW's stand-ins keep their own textures
 and props. Plain distance fog is allowed, because without it the edge of the terrain shows.

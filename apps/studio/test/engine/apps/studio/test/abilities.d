@@ -270,3 +270,187 @@ unittest // Missed before reaching the body. Travel past it and fade, without a 
     assert(shot.advance(world, fx.points, 0.06f) && shot.at.x > 1.9f && shot.fade < 1);
     assert(!shot.advance(world, fx.points, 0.02f)); // 3.04 yards clears 1.9 + 0.5 + 0.6
 }
+
+unittest // Both ends of the connection see the interrupt, in the charge's colours, exactly once.
+{
+    foreach (loss; [false, true])
+    foreach (charging; [false, true])
+    {
+        auto pair = new Pair(loss, melee, caster, 3, "free");
+        pair.key(0, Key.tab);
+        pair.key(1, Key.tab);
+        if (charging)
+            pair.key(1, Key.digit3);
+        pair.run(35);
+        pair.key(0, Key.digit5);
+        int[2] whips, pieces;
+        foreach (_; 0 .. 60)
+        {
+            pair.run(1);
+            foreach (i, fight; pair.windows)
+                foreach (ref v; fight.visuals.active)
+                    if (v.age == 0)
+                    {
+                        if (v.row.kind == Kind.whip)
+                        {
+                            assert(v.row.durationMs == 200 && v.row.width == 0.15f);
+                            ++whips[i];
+                        }
+                        if (v.row.kind == Kind.fragments)
+                        {
+                            assert(!fight.visuals.aims[1].spell && v.owner == second);
+                            assert(v.row.count == 20 && v.palette && v.palette.colour.x == 221);
+                            ++pieces[i];
+                        }
+                    }
+        }
+        assert(whips == [1, 1] && pieces == [int(charging), int(charging)]);
+    }
+}
+
+unittest // The launched ring stays at ten yards, independently of the size and duration of the slow.
+{
+    auto pair = new Pair(false, melee, caster, 3, "free");
+    pair.key(1, Key.digit4);
+    pair.run(15);
+    foreach (fight; pair.windows)
+    {
+        Frame frame;
+        fight.show(frame, null, 16f / 9);
+        auto fx = fight.visuals;
+        assert(fx.active.length == 1 && fx.active[0].radius == 10);
+        assert(fx.states.items.length == 1 && fx.states.items[0].target == first);
+        assert(frame.effects.length == 24 * 24 + 3 * 24);
+        fx.states.landed ~= SpellLanded(second, first, SpellId(60), Outcome.critical);
+    }
+    pair.run(1);
+    foreach (fight; pair.windows)
+    {
+        auto fx = fight.visuals;
+        assert(fx.active[0].radius == 10 && fx.active[0].size == 1);
+        assert(fx.states.items[0].size == 1.3f && fx.states.items[0].light == 1.3f);
+    }
+    pair.run(36); // 52 frames, more than 100 + 300 + 400 ms
+    foreach (fight; pair.windows)
+        assert(!fight.visuals.active.length && fight.visuals.states.items.length == 1);
+    pair.run(315);
+    foreach (fight; pair.windows)
+        assert(!fight.visuals.states.items.length);
+}
+
+unittest // The spike follows two seconds of stun, the five coils four seconds of root.
+{
+    foreach (pin; [true, false])
+    {
+        auto pair = new Pair(false, melee, caster, 3, "free");
+        const i = pin ? 1 : 0;
+        pair.key(i, Key.tab);
+        pair.key(i, pin ? Key.digit5 : Key.digit4);
+        pair.run(10);
+        foreach (fight; pair.windows)
+        {
+            Frame frame;
+            fight.show(frame, null, 16f / 9);
+            assert(frame.effects.length == (pin ? 24 : 5 * 8 * 6));
+            const state = fight.visuals.states.items[0];
+            assert(state.growth == 1 && state.target == (pin ? first : second));
+            if (pin)
+                assert(state.row.riseMs == 80 && state.row.length == 2 && state.row.width == 0.5f);
+        }
+        pair.run(pin ? 116 : 236);
+        foreach (fight; pair.windows)
+        {
+            assert(!fight.visuals.states.items.length);
+            assert(fight.visuals.active.any!(v => v.row.count == 12) == pin);
+        }
+    }
+}
+
+unittest // Full consumption scatters plates. At five seconds an unused shield fades instead.
+{
+    foreach (hit; [false, true])
+    {
+        auto pair = new Pair(false, melee, caster, 3, "free");
+        pair.key(0, Key.digit6);
+        pair.run(18);
+        foreach (fight; pair.windows)
+        {
+            Frame frame;
+            fight.show(frame, null, 16f / 9);
+            const state = fight.visuals.states.items[0];
+            assert(state.row.riseMs == 200 && state.growth == 1 && frame.effects.length == 10 * 6);
+        }
+        if (hit)
+        {
+            pair.key(1, Key.tab);
+            pair.key(1, Key.digit3);
+            pair.run(130); // the hasted cast takes 121 frames, 5988 against 5700
+        }
+        else
+            pair.run(291);
+        foreach (fight; pair.windows)
+        {
+            auto fx = fight.visuals;
+            assert(fx.active.any!(v => v.row.kind == Kind.fragments && v.row.count == 24) == hit);
+            if (hit)
+                assert(!fx.states.items.length);
+            else
+                assert(fx.states.items[0].fall == 300 && fx.states.items[0].fade < 1);
+        }
+        pair.run(30);
+        foreach (fight; pair.windows)
+            assert(!fight.visuals.states.items.length && !fight.visuals.active.length);
+    }
+}
+
+unittest // One target in sight with all four shapes, then removal, death and a new view.
+{
+    import engine.client.view.states : States;
+    import engine.client.view.shapes : bodyShape;
+    import engine.client.view.attachments : Points;
+    import engine.scene.effects : EffectVertex;
+    import engine.core.time : Ticks;
+    import engine.game.unit : Aura;
+    auto pair = new Pair(false, melee, caster, 3, "free");
+    auto world = pair.connections[0].view.world;
+    auto states = States(visualsOf(Content.named("../..", "free").load!LookTables));
+    auto target = &world.units[0];
+    target.auras = null;
+    foreach (uint sp; [58u, 56u, 62u, 60u])
+    {
+        Aura a = {id: sp, spell: SpellId(sp), caster: second, length: Ticks(240), ends: world.now + Ticks(120)};
+        target.auras ~= a;
+    }
+    states.advance(world, 0);
+    EffectVertex[] vertices;
+    foreach (ref s; states.items)
+        bodyShape(vertices, s, Points.init);
+    assert(vertices.length == (5 + 3) * 24 + 5 * 8 * 6 + 10 * 6);
+    states.removed(AuraRemoved(first, second, SpellId(62), AuraEnd.removed));
+    target.auras = target.auras[0 .. 2];
+    states.advance(world, 0);
+    assert(states.items.length == 2 && !states.ends.length);
+    target.alive = false;
+    states.advance(world, 0);
+    assert(!states.items.length);
+    target.alive = true;
+    states.advance(world, 0);
+    assert(states.items.length == 2 && states.items[0].growth == 1);
+    // A replacement in the same slot from another caster starts from its own age.
+    target.auras[0].caster = first;
+    target.auras[0].ends = world.now + Ticks(240);
+    states.advance(world, 0);
+    assert(states.items.any!(s => s.spell == infest && s.growth == 0));
+}
+
+unittest // Cancelling one's own charge and stopping a cast without a charge never create fragments.
+{
+    import engine.client.view.states : States;
+    auto states = States(visualsOf(Content.named("../..", "free").load!LookTables));
+    foreach (stop; [CastStopped(second, SpellId(59), second), CastStopped(second, shard, first)])
+    {
+        states.interrupts ~= CastLaunched(first, SpellId(57), second);
+        states.stopped(stop);
+        assert(!states.ends.length && !states.interrupts.length);
+    }
+}

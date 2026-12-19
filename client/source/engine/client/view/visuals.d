@@ -21,7 +21,7 @@ import std.algorithm : min, remove, canFind;
 {
     @Key @Numbered uint id;
     @Ref!SpellDef SpellId spell;
-    @Optional @Ref!VisualKitDef uint aim, launch, impact, flight, state, tick, stateEnd;
+    @Optional @Ref!VisualKitDef uint aim, launch, impact, flight, state, tick, stateEnd, broken, interrupt;
 }
 
 @Table("visual_kits") struct VisualKitDef
@@ -34,8 +34,8 @@ import std.algorithm : min, remove, canFind;
     float criticalSize = 1, criticalLight = 1;
 }
 
-enum Kind { glow, ray, flash, fragments, trail, crystal }
-enum Point { chest, mainArm, mainBlade, mainHand }
+enum Kind { glow, ray, flash, fragments, trail, crystal, spikes, tendrils, plates, whip }
+enum Point { chest, mainArm, mainBlade, mainHand, feet }
 
 @Table("kit_effects") struct KitEffectDef
 {
@@ -84,6 +84,8 @@ struct Visual
     bool placed;
     Vec3[] path;
     uint strike;
+    float radius = 0;
+    const(KitEffectDef)* palette;
 }
 
 struct Aim
@@ -215,6 +217,7 @@ final class Visuals
 
     void begin(const CastStarted cast_)
     {
+        states.begin(cast_.caster);
         const row = tables.find(cast_.spell);
         if (row.aim)
             aims[cast_.caster.value - 1] = Aim(cast_.spell, row.aim, 0, cast_.castMs ? cast_.castMs : uint.max);
@@ -232,7 +235,7 @@ final class Visuals
     }
 
     /// The launch of a timed strike releases its existing action. Do not start it again.
-    bool launch(const CastLaunched done, bool predictedAction = false)
+    bool launch(const CastLaunched done, bool predictedAction = false, const World world = null)
     {
         const row = tables.find(done.spell);
         if (!row.id)
@@ -259,7 +262,19 @@ final class Visuals
         }
         if (!kit.swingMs)
         {
-            start(row.launch, done.caster, done.target);
+            if (row.interrupt)
+            {
+                if (!done.target)
+                    return false;
+                states.interrupts ~= done;
+            }
+            const before = active.length;
+            start(row.launch, done.caster, done.target ? done.target : done.caster);
+            foreach (ref v; active[before .. $])
+                if (v.row.kind == Kind.spikes)
+                    foreach (ref effect; world.rules.effectsOf(done.spell))
+                        if (effect.targets.radius)
+                            v.radius = effect.targets.radius;
             return false;
         }
         if (!started)
@@ -328,6 +343,8 @@ final class Visuals
         import engine.game.cast_ : timesOf;
         shake.advance(seconds);
         states.advance(world, seconds);
+        active ~= states.ends;
+        states.ends = null;
         foreach (i; 0 .. aims.length)
         {
             const id = UnitId(cast(uint)i + 1);
@@ -340,7 +357,9 @@ final class Visuals
         {
             if (!v.fresh)
                 v.age += seconds * 1000;
-            if (v.age < v.row.durationMs)
+            const lifetime = v.row.kind == Kind.spikes ?
+                v.row.riseMs + v.row.durationMs + v.row.fallMs : v.row.durationMs;
+            if (v.age < lifetime)
                 active[kept++] = v;
         }
         active.length = kept;

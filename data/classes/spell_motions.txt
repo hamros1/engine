@@ -20,10 +20,11 @@ flinch = flinchCritical
 [living_weapon_bind]
 spell = living_weapon_bind
 launch = strikeDagger
+flinch = flinchFighting
 
 [living_weapon_lash]
 spell = living_weapon_lash
-launch = strikeFoot
+launch = strikeOneHand
 flinch = flinchCritical
 
 [living_weapon_shard]
@@ -46,11 +47,13 @@ flinch = flinchCritical
 spell = living_weapon_burst
 aim = aimAround
 launch = launchAround
+flinch = flinchFighting
 
 [living_weapon_pin]
 spell = living_weapon_pin
 aim = aimAround
 launch = launchAtOne
+flinch = flinchCritical
 
 [living_weapon_harden]
 spell = living_weapon_harden

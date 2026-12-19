@@ -2,7 +2,7 @@
 module engine.client.view.states;
 
 import engine.client.view.moves : Moves;
-import engine.client.view.visuals : KitEffectDef, VisualTables;
+import engine.client.view.visuals : Kind, KitEffectDef, Visual, VisualTables;
 import engine.core.time : toMs;
 import engine.game.defs : SpellId;
 import engine.game.events;
@@ -31,6 +31,38 @@ struct States
     VisualTables tables;
     State[] items;
     SpellLanded[] landed;
+    Visual[] ends;
+    CastLaunched[] interrupts;
+
+    void begin(UnitId target)
+    {
+        interrupts = interrupts.remove!(launch => launch.target == target);
+    }
+
+    /// The launch identifies the interrupting kit. A confirmed stop supplies the interrupted palette.
+    void stopped(const CastStopped stop)
+    {
+        const aim = tables.find(stop.spell).aim;
+        if (aim && stop.by && stop.by != stop.caster)
+            foreach (ref launch; interrupts)
+                if (launch.caster == stop.by && launch.target == stop.caster)
+                {
+                    const kit = tables.find(launch.spell).interrupt;
+                    foreach (ref charge; tables.effects)
+                        if (charge.kit == aim)
+                        {
+                            foreach (ref row; tables.effects)
+                                if (row.kit == kit)
+                                {
+                                    Visual v = {row: &row, owner: stop.caster, other: stop.by, palette: &charge};
+                                    ends ~= v;
+                                }
+                            break;
+                        }
+                    break;
+                }
+        begin(stop.caster);
+    }
 
     void arrange(const Moves moves)
     {
@@ -40,6 +72,18 @@ struct States
             s.caster = moves.now(s.caster);
         }
         items = items.remove!(s => !s.target);
+        foreach (ref launch; interrupts)
+        {
+            launch.caster = moves.now(launch.caster);
+            launch.target = moves.now(launch.target);
+        }
+        interrupts = interrupts.remove!(l => !l.target || !l.caster);
+        foreach (ref v; ends)
+        {
+            v.owner = moves.now(v.owner);
+            v.other = moves.now(v.other);
+        }
+        ends = ends.remove!(v => !v.owner || !v.other);
     }
 
     void pulse(const Damaged hit)
@@ -56,19 +100,30 @@ struct States
 
     void removed(const AuraRemoved end)
     {
-        if (end.reason != AuraEnd.expired)
+        if (end.reason != AuraEnd.expired && end.reason != AuraEnd.broken)
             return;
-        const kit = tables.find(end.spell).stateEnd;
-        foreach (ref s; items)
-            if (s.spell == end.spell && s.target == end.target && s.caster == end.caster)
-                foreach (ref effect; tables.effects)
-                    if (effect.kit == kit)
-                        s.fall = effect.fallMs;
+        const row = tables.find(end.spell);
+        const kit = end.reason == AuraEnd.broken ? row.broken : row.stateEnd;
+        if (!kit)
+            return;
+        foreach (ref effect; tables.effects)
+            if (effect.kit == kit)
+            {
+                if (effect.kind == Kind.fragments)
+                    ends ~= Visual(&effect, end.target, end.caster ? end.caster : end.target);
+                else
+                    foreach (ref s; items)
+                        if (s.spell == end.spell && s.target == end.target && s.caster == end.caster)
+                            s.fall = effect.fallMs;
+            }
     }
 
     void advance(const World world, float seconds)
     {
         const ms = seconds * 1000;
+        ends = ends.remove!(v => world.ended || !world.unit(v.owner).alive);
+        // The launch and stop arrive in order. Discard attempts against an idle target.
+        interrupts = interrupts.remove!(l => world.ended || !world.unit(l.target).cast_.spell);
         foreach (ref s; items)
         {
             s.seen = false;
@@ -93,7 +148,7 @@ struct States
                     State* found;
                     foreach (ref s; items)
                         if (!s.seen && s.target == unit.id && s.row == &row &&
-                            (s.caster == aura.caster && aura.caster || s.slot == aura.id))
+                            (s.caster && aura.caster ? s.caster == aura.caster : s.slot == aura.id))
                         {
                             found = &s;
                             break;

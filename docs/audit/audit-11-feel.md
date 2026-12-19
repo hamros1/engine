@@ -124,6 +124,39 @@ the other for the landing cue, flash and reaction alone. Losing the motion relea
 message in `UnitCombatLog_C.cpp`, `CombatLog::HandlePeriodicAuraLog` supplies feedback. Our tick flashes
 and crystal lighting use actual periodic hits. All our visual dimensions and times are in the kit rows.
 
+Our launch kit for a ring reads the rule's radius once. Only the affected body's foot crystals scale
+on a critical hit. The client's existing aura slots determine which shapes survive a refresh or an
+arrival in sight. Ten plates close in 200 ms. The existing removal reason chooses 24 fragments for
+a spent shield or a 300 ms fade on expiry. A stop caused by the matching interrupt launch scatters
+20 fragments only if there was a charge kit. They use that charge's colours.
+
+For one set per body we draw 5 × 24 upper crystals, 3 × 24 foot crystals, 5 × 8 × 6 tendril vertices
+and 10 × 6 plate vertices. That makes 492 vertices per body or 4,920 for ten. A simultaneous tick
+adds 32 × 9 per body, for 7,800. If all shields break on the tick, replacing each set of plates with
+24 × 6 fragment vertices gives 8,640. These counts describe the stated combination. Additional
+attackers can add up to two more sets of upper crystals per body and each tick still plays.
+
+**Client checks.** Both Studio views used the gate and matches over the in-memory connection in each
+content set, directly and with 100 ms delay each way and 2% simulated loss. All eleven casts were accepted.
+The 214 Rogue and Mage files matched byte for byte. Both views of Beam and Impale matched `8b49412`
+in both sets, picture and audio. In the full free duel all ability results and the winning step matched.
+Some auto-attack results appeared on different frames around the changed motions and reserved markers.
+The auto-attack outcomes and amounts were the same.
+
+**Frame time in milliseconds per view, free set.** Release builds on the same private display at
+960 × 540 with four llvmpipe workers. Times include client update, mixing, HUD, rendering and pixel
+readback. The duel uses the clip's inputs, with 2,670 samples from the first press through both views
+of the win. The stress tests add Infest, Bind, Harden and the slow to every visible body in the test
+driver and keep the tick flashes lit. Three runs of 90 frames from two views give 540 samples per case.
+Both measured views contained ten bodies in every ten-player run and drew 7,800 effect vertices each
+after the change. The stress combinations are synthetic. Tail times varied between runs.
+
+| Case | Median at `8b49412` | Median with B | 95th at `8b49412` | 95th with B |
+|---|---:|---:|---:|---:|
+| Full duel | 11.994 | 11.555 | 17.662 | 20.705 |
+| Two players with all four auras | 11.491 | 11.770 | 14.539 | 14.106 |
+| Ten players with all four auras | 21.214 | 22.051 | 34.566 | 24.363 |
+
 ### Living weapon, step 4d1 part 2A
 
 Read in `Magic/MagicClient/Spell_C.cpp`. `SpellVisualsHandleCastStart` starts the precast kit.

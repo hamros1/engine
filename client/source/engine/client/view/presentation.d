@@ -167,8 +167,11 @@ final class Presentation
         bool waiting;
         event.match!(
             (const CastStarted e) => visuals.begin(e),
-            (const CastStopped e) => visuals.stop(e.caster),
-            (const CastLaunched e) { timed = visuals.launch(e, predicted); },
+            (const CastStopped e) {
+                visuals.states.stopped(e);
+                visuals.stop(e.caster);
+            },
+            (const CastLaunched e) { timed = visuals.launch(e, predicted, world); },
             (const SpellLanded e) { waiting = visuals.defer(e); },
             (const Damaged e) => visuals.tick(e),
             (const AuraRemoved e) => visuals.states.removed(e),

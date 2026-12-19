@@ -31,3 +31,29 @@ spell = living_weapon_infest
 state = infest_state
 tick = infest_tick
 stateEnd = infest_end
+
+[living_weapon_burst]
+spell = living_weapon_burst
+launch = burst_launch
+state = burst_state
+
+[living_weapon_pin]
+spell = living_weapon_pin
+state = pin_state
+stateEnd = pin_end
+broken = pin_end
+
+[living_weapon_bind]
+spell = living_weapon_bind
+state = bind_state
+
+[living_weapon_lash]
+spell = living_weapon_lash
+launch = lash_launch
+interrupt = lash_interrupt
+
+[living_weapon_harden]
+spell = living_weapon_harden
+state = harden_state
+broken = harden_broken
+stateEnd = harden_end

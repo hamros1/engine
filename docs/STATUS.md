@@ -39,8 +39,10 @@ Infest, Beam, Burst and Pin. Both have Harden on 6. The bodies, pictures, motion
 [stand-ins](audit/living-weapon-numbers.md#9-what-is-missing). In `free` the caster looks unarmed like the Mage
 but hits with the Mage's dagger. In `wow` the outfit names for offline play are `melee` and `caster`.
 
-For the two new effects, press 3 on the caster at range, then 3 on the melee within five yards.
+For the two big hits, press 3 on the caster at range, then 3 on the melee within five yards.
 Look for the dark interval before the ray, and the red light moving down the main-hand sword before the thrust.
+At close range press 5 on the melee during Beam to see the charge break. Try 6 before Beam lands
+and again after the cooldown without taking damage to compare a shield breaking and expiring.
 To reduce shake, put a percentage from 0 to 100 in `local/shake.txt` before starting Studio. Without it Studio uses 100.
 
 **Shortcuts are refused now.** `tools/checkdeps` fails on folders of `data` in code, on options, classes, abilities, maps and sets that are not in `tools/approved.txt`, and on
@@ -289,11 +291,16 @@ and Mage files match byte for byte. Beam's frames and audio match the merged par
 **Play test, 19 December 2026.** Hampus played Beam and Impale. Both feel heavy. Keep their style
 and values. The other nine abilities feel slightly useless, partly because nothing shows when they hit.
 
+**Step 4d1 part 2B, on the effects branch.** Slash and Rend follow their own swing and contact,
+including while queued. Shard flies from the release marker. Rend and Infest pulse on server ticks.
+Burst takes its ten-yard radius from the targeting data. Infest, Pin, Bind, the slow and Harden follow
+aura slots on re-entry. Lash scatters an interrupted charge in its own colours. An exhausted shield
+breaks, an expired one fades. The [measurements and sources](audit/audit-11-feel.md#living-weapon-step-4d1-part-2b)
+include both views. All 214 Rogue and Mage files and both views of Beam and Impale still match.
+
 ## Next
 
-**Step 4d1 part 2B, first four.** Slash and Rend now follow their own swing and contact, including
-while queued. Shard flies from the release marker. Rend and Infest pulse on server ticks. Infest follows
-aura slots on re-entry and fades on expiry. Next are Burst, Pin, Bind, Lash and Harden on the same branch.
+Review and play all nine effects together. The branch starts at `8b49412` and leaves the new icons on main.
 See [the order](audit/living-weapon-numbers.md#9-what-is-missing). Step 4c still awaits the user's play test of the Rogue.
 
 **The bot fights say nothing about balance.** With season 8 gear, poisons and talents the mage wins 17 of 800 against the rogue; before, it won about 95%. The
