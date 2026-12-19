@@ -6,6 +6,9 @@ import engine.client.input.controls : Controls;
 import engine.client.models : Looks, Models;
 import engine.client.sounds : Cue, SoundingBody, Sounds, SoundTables;
 import engine.client.speaker : Speaker;
+import engine.client.view.attachments : pointsOf;
+import engine.client.view.effects : drawEffects;
+import engine.client.view.visuals : Visuals, VisualTables;
 import engine.client.view.animator : Showing;
 import engine.client.view.fighter : Side;
 import engine.client.view.marks : markUnder;
@@ -40,11 +43,17 @@ final class Presentation
     private Sounds sounds;
     private World world;
     private Stage stage;
+    private VisualTables tables;
+    private float shakeScale;
+    Visuals visuals;
     private Showing[] showings;
 
-    this(Stage stage, const Looks looks, Hud hud, string circle, const SoundTables soundTables, Speaker speaker)
+    this(Stage stage, const Looks looks, Hud hud, string circle, const SoundTables soundTables, Speaker speaker,
+        VisualTables tables = VisualTables.init, float shakeScale = 1)
     {
         this.stage = stage;
+        this.tables = tables;
+        this.shakeScale = shakeScale;
         this.looks = looks;
         this.hud = hud;
         this.circle = circle;
@@ -69,6 +78,7 @@ final class Presentation
         this.world = world;
         const sounding = bodies(own, sides);
         stage = stage.newStage();
+        visuals = new Visuals(tables, stage, own, sides.length);
         foreach (i, ref unit; world.units)
             stage.add(sides[i].fighter.look, unit.body_.facing);
         models = new Models(looks, hud.colourNames);
@@ -79,6 +89,7 @@ final class Presentation
     {
         const sounding = bodies(own, sides);
         stage.arrange(moves, id => sides[id.value - 1].fighter.look, id => world.unit(id).body_.facing);
+        visuals.arrange(own, moves);
         models.arrange(moves);
         sounds.arrange(moves, sounding, own);
         speaker.arrange(moves);
@@ -107,12 +118,14 @@ final class Presentation
     {
         if (stopped)
         {
+            visuals.stop(own);
             stage.heard([GameEvent(CastStopped(own, stopped))]);
             sounds.ended(own);
         }
         if (spell)
         {
             const start = GameEvent(CastStarted(own, spell));
+            visuals.begin(CastStarted(own, spell));
             stage.heard([start]);
             sounds.heard([start], true);
         }
@@ -120,16 +133,44 @@ final class Presentation
 
     void heard(const GameEvent[] events)
     {
-        stage.heard(events);
+        // Preserve the step's event order and give each listener its whole batch.
+        const(GameEvent)[] motions, audible;
+        foreach (ref event; events)
+        {
+            bool timed;
+            if (deferContact(event, timed))
+                continue;
+            if (!timed)
+                motions ~= event;
+            audible ~= event;
+        }
+        stage.heard(motions);
         models.heard(events);
-        sounds.heard(events);
+        sounds.heard(audible);
     }
 
     void heard(const ref GameEvent event, bool predicted)
     {
-        if (!predicted)
+        bool timed;
+        if (deferContact(event, timed))
+            return;
+        if (!predicted && !timed)
             stage.heard([event]);
         sounds.heard([event], true);
+    }
+
+    private bool deferContact(const ref GameEvent event, out bool timed)
+    {
+        bool waiting;
+        event.match!(
+            (const CastStarted e) => visuals.begin(e),
+            (const CastStopped e) => visuals.stop(e.caster),
+            (const CastLaunched e) { timed = visuals.launch(e); },
+            (const SpellLanded e) { waiting = visuals.defer(e); },
+            (const UnitDied e) => visuals.stop(e.unit),
+            (const _) {},
+        );
+        return waiting;
     }
 
     void failed(const ref GameEvent event)
@@ -169,7 +210,16 @@ final class Presentation
 
     Damaged[] advance(float seconds)
     {
+        visuals.advance(world, showings, seconds);
         stage.advance(showings, own, seconds);
+        foreach (hit; visuals.released())
+        {
+            const event = GameEvent(hit);
+            stage.heard([event]);
+            sounds.heard([event]);
+        }
+        // A hit released by this frame's marker must show in this frame's pose.
+        stage.flinches(showings);
         foreach (ref blow; stage.swings)
             sounds.swung(blow);
         foreach (unit; stage.steps)
@@ -238,17 +288,23 @@ final class Presentation
     {
         frame.marks = marks(target);
         frame.camera = controls.camera.place(world.map, feet(own), controls.facing, aspect);
+        visuals.shake.apply(frame.camera, shakeScale);
         foreach (i, ref side; sides)
         {
             const id = UnitId(cast(uint) i + 1);
             Mat4[] matrices;
             stage.show(showings[i], id, matrices);
             heads[i] = side.fighter.nameAt(feet(id), stage.hips(id), matrices);
+            const f = side.fighter;
+            import engine.core.math : Quat;
+            const place = Mat4.transform(feet(id), Quat.around(Vec3(0, 0, 1), stage.hips(id)));
+            visuals.points[i] = pointsOf(f.bones, f.attachments, f.handPoints[0], f.handPoints[1], f.bladeTip, place, matrices);
             // WoW fades the body out from two yards on; until the renderer can, it goes at once
             if (id == own && length(frame.camera.position - (feet(own) + Vec3(0, 0, side.fighter.eyes))) < 1.1f)
                 continue;
             frame.instances ~= side.fighter.instances(feet(id), stage.hips(id), matrices);
         }
+        frame.effects = drawEffects(visuals, frame.camera);
     }
 
     /// The circle under the target. As in WoW, one's own unit has none.

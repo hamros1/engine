@@ -11,7 +11,8 @@ launch = finisher
 [living_weapon_impale]
 spell = living_weapon_impale
 aim = aimAtOne
-launch = finisher
+launch = strikeDagger
+flinch = flinchCritical
 
 [living_weapon_bind]
 spell = living_weapon_bind
@@ -34,7 +35,7 @@ launch = launchAtOne
 spell = living_weapon_beam
 aim = aimAtOne
 launch = launchAtOne
-flinch = flinchFighting
+flinch = flinchCritical
 
 [living_weapon_burst]
 spell = living_weapon_burst

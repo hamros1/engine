@@ -163,7 +163,9 @@ final class Online
     /// The bar, pose and loop all follow the same prediction.
     private void followCast(Play play)
     {
-        const spell = client.world.casts.shown.spell;
+        const bar = client.world.casts.shown;
+        const spell = bar.spell;
+        play.presentation.visuals.predict(spell, cast(float) bar.filled(client.nowMs));
         SpellId stopped;
         if (!feedback.followCast(spell, stopped))
             return;

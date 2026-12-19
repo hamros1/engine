@@ -133,7 +133,7 @@ package Fighter* assemble(FileSource files, const MotionDef[] motions, const ref
         if (weapon.bones.length || item.kind == noWeapon)
             throw new Exception(text("expected a rigid weapon for ", item.mesh));
         Instance held = {model: AssetId.of(item.mesh), fills: [upload(item.mesh, weapon)]};
-        fighter.attach(point, held);
+        fighter.attach(point, held, weapon.model.vertices);
         fighter.weapons[item.hand] = item.kind;
     }
     fighter.bones = mesh.bones;

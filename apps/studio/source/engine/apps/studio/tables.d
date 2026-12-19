@@ -6,6 +6,7 @@ import engine.client.models : ClassLookDef, FailureTextDef, OutcomeTextDef, Powe
 import engine.client.sounds : ArmourSoundDef, EventSoundDef, FizzleSoundDef, SoundDef, SoundFileDef, SoundGroupDef, SpellSoundDef, WeaponSoundDef;
 import engine.client.view.marks : MarkDef;
 import engine.client.view.motions : MotionDef;
+import engine.client.view.visuals : VisualTables, SpellVisualDef, VisualKitDef, KitEffectDef;
 import engine.client.view.stage : SpellMotionDef, WeaponMotionDef;
 import engine.core.table : Key, MaxLength, Numbered, Ref, Table;
 import engine.formats.armour : Slot;
@@ -37,6 +38,9 @@ struct LookTables
     BarDef[] bars;
     WeaponMotionDef[] weaponMotions;
     SpellMotionDef[] spellMotions;
+    SpellVisualDef[] spellVisuals;
+    VisualKitDef[] visualKits;
+    KitEffectDef[] kitEffects;
     ColourDef[] colours;
     TextStyleDef[] textStyles;
     WidgetDef[] widgets;
@@ -59,6 +63,11 @@ struct LookTables
     SpellDef[] spells;
     SpellTagDef[] tags;
     DiminishingGroupDef[] diminishingGroups;
+}
+
+VisualTables visualsOf(const LookTables looks)
+{
+    return VisualTables(looks.spellVisuals, looks.visualKits, looks.kitEffects);
 }
 
 SpellId[12] barOf(const LookTables looks, ClassId class_)

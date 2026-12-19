@@ -2,7 +2,7 @@
 module engine.client.view.fighter;
 
 import engine.assets.animation : Bone;
-import engine.assets.model : Attachment;
+import engine.assets.model : Attachment, Vertex;
 import engine.client.sounds : SoundingBody;
 import engine.client.view.motions : MotionSet;
 import engine.client.view.stage : Look;
@@ -36,10 +36,19 @@ struct Fighter
     float eyes = 0;                 /// the height that the camera looks from
     float circle = 0;               /// the radius of the circle under it
 
-    void attach(uint point, Instance item)
+    Vec3 bladeTip;
+
+    void attach(uint point, Instance item, const(Vertex)[] vertices)
     {
         points ~= point;
         attached ~= item;
+        if (point == handPoints[Hand.main])
+        {
+            import engine.core.math : lengthSquared;
+            foreach (ref v; vertices)
+                if (lengthSquared(v.position) > lengthSquared(bladeTip))
+                    bladeTip = v.position;
+        }
     }
 
     bool holds(uint hand) const

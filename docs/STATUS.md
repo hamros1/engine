@@ -39,8 +39,12 @@ Infest, Beam, Burst and Pin. Both have Harden on 6. The bodies, pictures, motion
 [stand-ins](audit/living-weapon-numbers.md#9-what-is-missing). In `free` the caster looks unarmed like the Mage
 but hits with the Mage's dagger. In `wow` the outfit names for offline play are `melee` and `caster`.
 
+For the two new effects, press 3 on the caster at range, then 3 on the melee within five yards.
+Look for the dark interval before the ray, and the red light moving down the main-hand sword before the thrust.
+To reduce shake, put a percentage from 0 to 100 in `local/shake.txt` before starting Studio. Without it Studio uses 100.
+
 **Shortcuts are refused now.** `tools/checkdeps` fails on folders of `data` in code, on options, classes, abilities, maps and sets that are not in `tools/approved.txt`, and on
-files past 500 lines, six of which are on a list and may only shrink. Run on commit `ba65a3c`, it refuses the invented class, its five abilities and each `--trial`.
+files past 500 lines, five of which are on a list and may only shrink. Run on commit `ba65a3c`, it refuses the invented class, its five abilities and each `--trial`.
 It does not see every shortcut: a new command word without dashes, or a `bool` for a mode, is for the review to find.
 
 ## Where the work stands
@@ -257,17 +261,25 @@ per second and deals half damage with both auto attacks. Caster keeps full dagge
 add 50% on both, the same bonus spells already had. Shard has its own damage row and no cooldown until stored uses exist.
 
 **Two play tests, 19 December 2026.** The user found fights too slow, damage too small and the fight dead. Resilience is gone from both specs and Slash costs 35 energy.
-Then the caster's damage went up by half, and Impale does twice as much with a 6 s cooldown. [What it gives](audit/living-weapon-numbers.md#7-what-it-comes-to). In the `free` set
-no ability of the caster shows anything but a cast bar, so effects come next, and procs before ultimates.
+Then the caster's damage went up by half, and Impale does twice as much with a 6 s cooldown. [What it gives](audit/living-weapon-numbers.md#7-what-it-comes-to). At that point in `free` the caster showed only a cast bar. The user asked for visible effects next and procs before ultimates.
 
 The [tests](../apps/studio/test/engine/apps/studio/test/livingweapon.d) check all eleven abilities and four
 critical hits against the real rows. The Step 4c2 Rogue and Mage comparison still matches all 214 files byte for byte.
 Two Studio windows played through the server on each set, directly and with 100 ms delay each way and 2% simulated loss.
 
+**Step 4d1, part 2A, is merged.** Beam and Impale use three tables in `data/classes`.
+The client draws the charge, ray or sword trail and the hit. It pauses only the two bodies' clips and shakes
+only their players' cameras. See [the timings and measurements](audit/audit-11-feel.md#living-weapon-step-4d1-part-2a)
+and [real-row checks](../apps/studio/test/engine/apps/studio/test/effects.d). The server and rules are unchanged.
+Both the separate `client.view.channel` extraction and the completed effects match all 214 Rogue and Mage files
+byte for byte. Offline events reach the animation, model and sound listeners in the original batches. The test
+for each new hit checks the target's drawn head against `flinchCritical` from the contact frame through 200 ms.
+Both sets ran through the server directly and with 100 ms delay each way and 2% simulated loss.
+
 ## Next
 
-**The first part of step 4d1 is merged and [played](#playing-the-living-weapon).** Only that part is built.
-[Effects that can be seen](audit/living-weapon-numbers.md#9-what-is-missing) come next on a separate branch after approval.
+**Wait for the user's judgement of Beam and Impale** in the [two-window fight](#playing-the-living-weapon).
+The other nine abilities still use their stand-ins. Part 2B requires approval. See [the order](audit/living-weapon-numbers.md#9-what-is-missing).
 Step 4c still awaits the user's play test of the Rogue. Nobody has judged the feel or the sound of either set by hand.
 
 **The bot fights say nothing about balance.** With season 8 gear, poisons and talents the mage wins 17 of 800 against the rogue; before, it won about 95%. The
@@ -298,7 +310,7 @@ finish. *No*: at most mentioned. **A subject that is not *yes* gets researched b
 | Assets that are free to use | Yes | [Intake](audit/step-4b-assets.md), [credits](../assets/CREDITS.md) and [body and court](audit/step-4b.md), [Rogue](audit/step-4c.md). Check each later addition separately | Step 4c |
 | Rendering and WoW's file formats | Partly | audit 9: enough for a human in Nagrand Arena, and built. Untested: shaders, interiors with portals, water, transparent models, particles | `render` |
 | Camera and mouse | Yes | audit 6 §15, read again in the client and built | Client slice |
-| Sound, spell visuals, what happens at the key press | Yes | audit 11. Sound is built; visuals are not | `audio`, client slice |
+| Sound, spell visuals, what happens at the key press | Yes | audit 11. Sound is built. Beam and Impale have visuals | `audio`, client slice |
 | Prediction and other players' motion | Yes | audit 14, with measurements. Sources mostly as search summaries; no real network tried | done |
 | Opcodes and messages | Yes | audit 8 §4.5 lists the 26 current messages. The original estimates in §§4.2–4.3 were 23 for the slice and 46 for a first public arena | `protocol` |
 | Authentication | Yes | audit 8. The emulators' login servers were not available to read | `server` |

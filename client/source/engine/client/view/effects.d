@@ -1,0 +1,207 @@
+/// Translucent world geometry. No textures, lights or screen-wide filters.
+module engine.client.view.effects;
+
+import engine.client.view.attachments : Points;
+import engine.client.view.visuals : Kind, KitEffectDef, Point, Visual, Visuals;
+import engine.core.math : cross, lerp, normalized, Vec3, Vec4;
+import engine.scene.effects : EffectVertex;
+import engine.scene.frame : Camera;
+import std.math : cos, PI, sin, sqrt;
+
+private Vec3 anchor(const Points body_, Point point)
+{
+    final switch (point)
+    {
+        case Point.chest: return body_.chest;
+        case Point.mainArm: return body_.elbow;
+        case Point.mainBlade: return body_.tip;
+    }
+}
+
+/// A fragment's trajectory is fixed when the hit is seen. A ribbon remembers the actual tip positions.
+private void locate(ref Visual v, const Points owner, const Points other)
+{
+    if (!v.placed)
+    {
+        v.origin = anchor(owner, v.row.point);
+        v.direction = normalized(v.origin - other.chest, Vec3(1, 0, 0));
+        v.placed = true;
+    }
+    if (v.row.kind == Kind.trail)
+    {
+        const at = anchor(owner, v.row.point);
+        if (!v.path.length || at != v.path[$ - 1])
+            v.path ~= at;
+    }
+}
+
+EffectVertex[] drawEffects(Visuals visuals, const Camera camera)
+{
+    Paint paint = {camera: camera};
+    foreach (i, ref aim; visuals.aims)
+    {
+        if (!aim.kit)
+            continue;
+        foreach (ref row; visuals.effects)
+            if (row.kit == aim.kit && (!row.darkMs || aim.left > row.darkMs))
+                paint.charge(row, visuals.points[i], aim.progress);
+    }
+    foreach (ref v; visuals.active)
+    {
+        const owner = visuals.points[v.owner.value - 1], other = visuals.points[v.other.value - 1];
+        locate(v, owner, other);
+        paint.play(v, owner, other);
+    }
+    return paint.vertices;
+}
+
+private struct Paint
+{
+    Camera camera;
+    EffectVertex[] vertices;
+    Vec3 core, edge;
+
+    void colours(const ref KitEffectDef row, float light)
+    {
+        core = row.colour * (light / 255);
+        edge = row.edgeColour * (light / 255);
+    }
+
+    void charge(const ref KitEffectDef row, const Points body_, float fraction)
+    {
+        colours(row, 1);
+        const intensity = (1 + fraction) / 2;
+        final switch (row.point)
+        {
+            case Point.chest:
+                const size = row.startSize + (row.endSize - row.startSize) * fraction;
+                // Even the first small light must clear the chest, seen from either side.
+                const front = normalized(camera.position - body_.chest);
+                disc(body_.chest + front * ((row.endSize - size) / 2), size, intensity);
+                break;
+            case Point.mainArm:
+                disc(body_.shoulder, row.width, intensity);
+                stroke(body_.shoulder, body_.elbow, row.width, intensity);
+                disc(body_.elbow, row.width, intensity);
+                stroke(body_.elbow, body_.hand, row.width, intensity);
+                break;
+            case Point.mainBlade:
+                const end = lerp(body_.hand, body_.tip, fraction);
+                stroke(body_.hand, end, row.width, intensity);
+                disc(end, row.width, intensity);
+                break;
+        }
+    }
+
+    void play(const ref Visual v, const Points owner, const Points other)
+    {
+        const row = v.row;
+        const fade = 1 - v.age / row.durationMs;
+        colours(*row, v.light);
+        final switch (row.kind)
+        {
+            case Kind.ray:
+                stroke(anchor(owner, row.point), other.chest, row.width, sqrt(fade));
+                break;
+            case Kind.flash:
+                disc(anchor(owner, row.point), row.startSize * v.size, fade);
+                break;
+            case Kind.fragments:
+                scatter(v, fade);
+                break;
+            case Kind.trail:
+                foreach (i; 1 .. v.path.length)
+                {
+                    const share = float(i) / (v.path.length - 1);
+                    stroke(v.path[i - 1], v.path[i], row.width * share, sqrt(fade * share));
+                    disc(v.path[i], row.width * share, sqrt(fade * share));
+                }
+                break;
+            case Kind.glow:
+                break;  // Follows a cast rather than a fixed duration.
+        }
+    }
+
+    private static EffectVertex vertex(Vec3 at, Vec3 colour, float alpha)
+    {
+        return EffectVertex(at, Vec4(colour.x, colour.y, colour.z, alpha));
+    }
+
+    private void quad(EffectVertex a, EffectVertex b, EffectVertex c, EffectVertex d)
+    {
+        vertices ~= a;
+        vertices ~= b;
+        vertices ~= c;
+        vertices ~= c;
+        vertices ~= b;
+        vertices ~= d;
+    }
+
+    /// The near hemisphere puts the centre of the light in front of the surface.
+    private void disc(Vec3 at, float diameter, float light)
+    {
+        enum sides = 32;  // tessellation, ours
+        const radius = diameter / 2;
+        const front = normalized(camera.position - at);
+        const centre = vertex(at + front * radius, core, light);
+        const x = camera.right * radius, y = camera.up * radius;
+        EffectVertex inner, rim;
+        foreach (i; 0 .. sides + 1)
+        {
+            const angle = 2 * float(PI) * i / sides;
+            const d = x * cos(angle) + y * sin(angle);
+            const mid = vertex(at + d / 2 + front * (radius / 2), edge, light / 2);
+            const outer = vertex(at + d, edge, 0);
+            if (i)
+            {
+                vertices ~= centre;
+                vertices ~= inner;
+                vertices ~= mid;
+                quad(inner, rim, mid, outer);
+            }
+            inner = mid;
+            rim = outer;
+        }
+    }
+
+    /// A solid centre and two feathered edges, perpendicular to the line of sight.
+    private void stroke(Vec3 a, Vec3 b, float width, float light)
+    {
+        if (a == b)
+            return;
+        const front = normalized(camera.position - (a + b) / 2);
+        const side = normalized(cross(b - a, front), camera.right) * (width / 2);
+        const near = front * (width / 2);
+        // A narrow spine of light, feathered all the way to both sides.
+        const l = vertex(a + near, core, light), r = vertex(b + near, core, light);
+        foreach (sign; [-1, 1])
+        {
+            const outer = side * sign;
+            const mid = (outer + near) / 2;
+            const x = vertex(a + mid, edge, light / 2), y = vertex(b + mid, edge, light / 2);
+            quad(l, r, x, y);
+            quad(x, y, vertex(a + outer, edge, 0), vertex(b + outer, edge, 0));
+        }
+    }
+
+    /// Spread over the forward cone using the golden angle. No simulation random numbers.
+    private void scatter(const ref Visual v, float fade)
+    {
+        const x = normalized(cross(v.direction, Vec3(0, 0, 1)), Vec3(1, 0, 0));
+        const y = cross(v.direction, x);
+        const row = v.row;
+        foreach (i; 0 .. row.count)
+        {
+            const angle = i * float(PI) * (3 - sqrt(5.0f));
+            const share = (i + 1f) / row.count;
+            const tilt = row.spread * (float(PI) / 180) * sqrt(share);
+            const way = v.direction * cos(tilt) + (x * cos(angle) + y * sin(angle)) * sin(tilt);
+            const end = v.origin + way * (v.age / 1000 * row.speed);
+            const start = end - way * (row.length * v.size);
+            const side = normalized(cross(way, camera.position - end)) * (row.width * v.size / 2);
+            const middle = (start + end) / 2;
+            quad(vertex(start, edge, 0), vertex(middle - side, core, sqrt(fade)),
+                vertex(middle + side, core, sqrt(fade)), vertex(end, core, fade));
+        }
+    }
+}

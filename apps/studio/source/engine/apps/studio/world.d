@@ -178,7 +178,7 @@ Fighter loadFighter(Renderer renderer, FileSource files, const MotionDef[] defs,
                 own[use.path] = readPicture(files, use.path);
         addModel(renderer, name, thing.model, own);
         Instance one = {model: AssetId.of(name), fills: [filled(TextureSlot.item, thing.picture, text("picture ", i), true)]};
-        fighter.attach(thing.point, one);
+        fighter.attach(thing.point, one, thing.model.vertices);
     }
     return fighter;
 }
