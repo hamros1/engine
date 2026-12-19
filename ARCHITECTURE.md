@@ -177,6 +177,7 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.predict` | The input ring, replay and smoothing; the predicted cast bar, global cooldown and swing of own instant attacks |
 | `client.predict.feedback` | Reports which predicted casts to show, confirm or undo. Has no sound, HUD or animation calls |
 | `client.view` | Interpolated positions of other units, animation choice |
+| `client.view.channel` | One animation clip, its clock, blend and markers. The animator chooses and combines clips |
 | `client.view.fighter` | Prepared bodies and equipment, their positions and scene instances |
 | `client.view.presentation` | Applies events and prediction to the stage, sounds and HUD. Fills the camera, frame and overlay |
 | `client.targeting` | Selection, tab order, focus, assist. A pure function of positions, facing and units |

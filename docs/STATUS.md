@@ -264,6 +264,9 @@ The [tests](../apps/studio/test/engine/apps/studio/test/livingweapon.d) check al
 critical hits against the real rows. The Step 4c2 Rogue and Mage comparison still matches all 214 files byte for byte.
 Two Studio windows played through the server on each set, directly and with 100 ms delay each way and 2% simulated loss.
 
+**Step 4d1, second part in progress.** The playback of one animation clip has moved unchanged from
+`client/view/animator.d` to `client/view/channel.d`.
+
 ## Next
 
 **The first part of step 4d1 is merged and [played](#playing-the-living-weapon).** Only that part is built.
