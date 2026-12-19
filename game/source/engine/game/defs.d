@@ -139,6 +139,7 @@ enum SpellFlag : ubyte
     stopsAttack,        /// ends the caster's own auto attack
     clearsImmune,       /// removes harmful auras of the schools it makes immune to
     freezes,            /// a unit that has its aura counts as frozen
+    usableWhileStunned, /// WoW's attributesExE 0x8
 }
 
 enum CastBreak : ubyte { move, damageDelays }

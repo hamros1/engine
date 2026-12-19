@@ -28,6 +28,7 @@ void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell
             Hit hit = {
                 source: caster.id, target: target.id, spell: spell.id, schools: spell.schools,
                 defense: spell.defense, outcome: impact.outcome, amount: amount, critBonus: impact.critBonus,
+                ignoresArmour: spell.mechanic == Mechanic.bleed,
             };
             apply(world, hit);
             break;
