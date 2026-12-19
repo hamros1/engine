@@ -7,8 +7,9 @@ import engine.client.view.fighter : Fighter, Side;
 import engine.apps.studio.world : Place;
 import engine.client.camera : FollowCamera;
 import engine.client.hud : Hud, NumberKind;
+import engine.client.input.actions : Actions;
 import engine.client.input.controls : Controls;
-import engine.client.models : Looks, Models, PlateChoice;
+import engine.client.models : Looks, Models;
 import engine.client.sounds : Cue, SoundingBody, Sounds, SoundTables;
 import engine.client.speaker : Speaker;
 import engine.client.targeting : candidatesOf, pick, Targeting;
@@ -58,7 +59,6 @@ final class Fight
     private const Looks looks;
     private Hud hud;
     private Vec3[] heads;         /// where each unit's name belongs, as of the last picture
-    private PlateChoice plates = {everyDistance: true};     // an arena
     private const string circle;    /// the picture under the target
     private const SoundTables soundTables;
     private Speaker speaker;
@@ -71,11 +71,10 @@ final class Fight
     private Vec3[] before;          /// where each unit was one step ago
     private Targeting targeting;
     private Partner partner;
-    private Controls controls;
+    private Actions actions;
     private Command[] waiting;      /// for the next step
     private float left = 0;         /// time that did not fill a step yet
     private double elapsedSteps = 0;   /// includes the fraction between pictures
-    private bool shift, control;
     private string last;            /// what was told last
     void delegate(string) tell;     /// takes a line about what happened
     void delegate(const Cue[]) listen;      /// takes what is about to be played
@@ -108,7 +107,7 @@ final class Fight
         {
             own = UnitId(1);
             bar = sides[0].bar;
-            controls.camera = FollowCamera(sides[0].fighter.eyes, rules.movement.bodyHeight);
+            actions.controls.camera = FollowCamera(sides[0].fighter.eyes, rules.movement.bodyHeight);
             begin();
         }
     }
@@ -132,7 +131,7 @@ final class Fight
             stage.add(side.fighter.look, body_.facing);
             before ~= body_.position;
         }
-        controls.facing = 0;
+        actions.controls.facing = 0;
         targeting = Targeting.init;
         waiting = null;
         observe();
@@ -151,7 +150,7 @@ final class Fight
 
     bool wantsMouse() const
     {
-        return controls.wantsMouse;
+        return actions.controls.wantsMouse;
     }
 
     /// Returns false when escape had nothing to stop.
@@ -159,46 +158,35 @@ final class Fight
     {
         if (online && !online.playing)
             return event.kind != InputEvent.Kind.keyDown || event.key != Key.escape;
-        if (event.key == Key.leftControl || event.key == Key.rightControl)
-            control = event.kind == InputEvent.Kind.keyDown;
-        if (event.kind == InputEvent.Kind.focusLost)
-            control = shift = false;
-        if (control && event.key == Key.s && event.kind == InputEvent.Kind.keyDown)
+        actions.handle(event);
+        if (!online && event.kind == InputEvent.Kind.keyDown)
         {
-            say(speaker.toggle() ? "sound off" : "sound on");
-            return true;
+            if (event.key == Key.p)
+            {
+                partner.fights = !partner.fights;
+                say(partner.fights ? "the other one fights" : "the other one stands still");
+            }
+            if (event.key == Key.r)
+                begin();
         }
-        controls.handle(event);
-        if (event.key == Key.leftShift || event.key == Key.rightShift)
-            shift = event.kind == InputEvent.Kind.keyDown;
-        if (event.kind != InputEvent.Kind.keyDown)
-            return true;
-        switch (event.key)
+        if (actions.toggle)
+            say(speaker.toggle() ? "sound off" : "sound on");
+        if (actions.press)
         {
-        case Key.digit1: .. case Key.equals:        // the keys 1 to 0, - and = lie side by side
-            hud.press(event.key - Key.digit1);
-            use(bar[event.key - Key.digit1]);
-            break;
-        case Key.tab: next(shift); break;
-        case Key.t:
+            hud.press(actions.slot);
+            use(bar[actions.slot]);
+        }
+        if (actions.next)
+            next(actions.shift);
+        if (actions.attack)
+        {
             if (world.unit(own).attacking)
                 give(StopAttack());
             else
                 attack();
-            break;
-        case Key.p:
-            if (online) break;
-            partner.fights = !partner.fights;
-            say(partner.fights ? "the other one fights" : "the other one stands still");
-            break;
-        case Key.v:
-            if (shift)
-                plates.friends = !plates.friends;
-            else
-                plates.enemies = !plates.enemies;
-            break;
-        case Key.r: if (!online) begin(); break;
-        case Key.escape:
+        }
+        if (actions.escape)
+        {
             if (online && online.client.world.casts.shown.spell)
                 online.send(wire.StopCasting(online.client.world.casts.shown.requestNumber));
             else if (!online && world.unit(own).isCasting)
@@ -207,8 +195,6 @@ final class Fight
                 select(UnitId.init);
             else
                 return false;
-            break;
-        default: break;
         }
         return true;
     }
@@ -344,7 +330,7 @@ final class Fight
         }
         stage.results = null;
         listen(sounds.cues);
-        speaker.play(sounds.cues, own, controls.camera.yaw(controls.facing), id => feet(id));
+        speaker.play(sounds.cues, own, actions.controls.camera.yaw(actions.controls.facing), id => feet(id));
         sounds.cues = null;
         hud.show(screen(), seconds);
     }
@@ -352,9 +338,9 @@ final class Fight
     package ScreenView screen()
     {
         if (online)
-            return models.connected(world, own, targeting.target, bar, plates, online.view.names,
+            return models.connected(world, own, targeting.target, bar, actions.plates, online.view.names,
                 online.client.world.casts.shown, online.client.nowMs);
-        return models.view(world, own, targeting.target, bar, plates);
+        return models.view(world, own, targeting.target, bar, actions.plates);
     }
 
     /// Animation time can be capped, but beginStep counts even a pause. Do not
@@ -385,8 +371,8 @@ final class Fight
             if (entered)
             {
                 online.entered = false;
-                controls = Controls.init;
-                controls.facing = picture.own.state.body_.facing;
+                actions.controls = Controls.init;
+                actions.controls.facing = picture.own.state.body_.facing;
                 instant = null;
                 launched = null;
                 finished = false;
@@ -395,10 +381,10 @@ final class Fight
             }
             if (online.playing)
             {
-                controls.pass(1.0f / ticksPerSecond, picture.own.state.body_.medium == Medium.air);
+                actions.controls.pass(1.0f / ticksPerSecond, picture.own.state.body_.medium == Medium.air);
                 if (!picture.own.state.mayTurn)
-                    controls.facing = picture.own.state.body_.facing;
-                online.send(online.client.move(controls.take, controls.facing));
+                    actions.controls.facing = picture.own.state.body_.facing;
+                online.send(online.client.move(actions.controls.take, actions.controls.facing));
             }
             online.view.update(*picture, picture.clock.tick(localStep));
             world = online.view.world;
@@ -499,7 +485,7 @@ final class Fight
             models = new Models(looks, hud.colourNames);
             sounds = new Sounds(rules, soundTables, bodies, own);
             aiming = SpellId.init;
-            controls.camera = FollowCamera(sides[own.value - 1].fighter.eyes, rules.movement.bodyHeight);
+            actions.controls.camera = FollowCamera(sides[own.value - 1].fighter.eyes, rules.movement.bodyHeight);
             bar = sides[own.value - 1].bar;
         }
     }
@@ -526,7 +512,7 @@ final class Fight
 
     private void offline(float seconds, float[2] size)
     {
-        controls.pass(seconds, world.unit(own).body_.medium == Medium.air);
+        actions.controls.pass(seconds, world.unit(own).body_.medium == Medium.air);
         click(size);
         enum float stepLength = 1.0f / ticksPerSecond;
         left += seconds;
@@ -535,7 +521,7 @@ final class Fight
             left -= stepLength;
             foreach (i, ref unit; world.units)
                 before[i] = unit.body_.position;
-            const move = Command(own, typeof(Command.action)(moveOf(MoveInput(0, controls.take, controls.facing))));
+            const move = Command(own, typeof(Command.action)(moveOf(MoveInput(0, actions.controls.take, actions.controls.facing))));
             const events = step(world, move ~ waiting ~ partner.think(world, other, own));
             waiting = null;
             stage.heard(events);
@@ -567,20 +553,20 @@ final class Fight
         foreach (ref unit; world.units)
             showings ~= showingOf(world, unit, stage.readyOf(unit.id));
         if (mayTurn(world, world.unit(own)))
-            showings[own.value - 1].facing = online ? world.unit(own).body_.facing : controls.facing;
-        showings[own.value - 1].steered = controls.steers;
-        showings[own.value - 1].turning = controls.turning;
+            showings[own.value - 1].facing = online ? world.unit(own).body_.facing : actions.controls.facing;
+        showings[own.value - 1].steered = actions.controls.steers;
+        showings[own.value - 1].turning = actions.controls.turning;
     }
 
     private void click(float[2] size)
     {
         float x, y;
-        const button = controls.takeClick(x, y);
-        if (!button || size[0] <= 0 || size[1] <= 0)
+        const button = actions.click(size, x, y);
+        if (!button)
             return;
         const aspect = size[0] / size[1];
-        const camera = controls.camera.place(place.collision, feet(own), controls.facing, aspect);
-        const found = pick(candidatesOf(world, own), camera.position, camera.towards(x / size[0] * 2 - 1, 1 - y / size[1] * 2, aspect),
+        const camera = actions.controls.camera.place(place.collision, feet(own), actions.controls.facing, aspect);
+        const found = pick(candidatesOf(world, own), camera.position, camera.towards(x, y, aspect),
             rules.movement.bodyHeight, (from, to) => place.collision.isClear(from, to));
         if (button == MouseButton.left || found)
             select(found);
@@ -627,7 +613,7 @@ final class Fight
         if (online && !online.ready)
             return;
         frame.marks = marks;
-        frame.camera = controls.camera.place(place.collision, feet(own), controls.facing, aspect);
+        frame.camera = actions.controls.camera.place(place.collision, feet(own), actions.controls.facing, aspect);
         foreach (i, ref side; sides)
         {
             const id = UnitId(cast(uint) i + 1);
