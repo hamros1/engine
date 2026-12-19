@@ -53,6 +53,7 @@ there and no place on the bar.
 | Open Core | Pyroblast 42891 | 5 s cast, 35 yards, 1,190 to 1,510 + 1.15 | Damage doubled, paid with Strain when it fires. **New:** throws the target back 10 yards |
 
 **Proc, new:** each Shard on a target with Infest gives a stack for 10 s. At three Beam is ready again and the next one charges twice as fast. Like Hot Streak.
+**After a death, new:** whoever dies with Infest passes it to the nearest of their allies within 10 yards, for the full 18 s. Like Necrotic Plague 70337. The distance is ours.
 **Luck, new:** each tick of Infest has a chance of 10% to give a Shard back. Ours.
 
 **Schools.** Beam and Open Core are arcane, the rest nature. Lash then locks the beams and leaves the shards. With one school a single interrupt would silence the caster.
@@ -76,7 +77,7 @@ there and no place on the bar.
 | Beam can be charged while moving | None in 3.3.5a | Ours |
 | Beam hits harder on infested targets | Fire and Brimstone 47270 | + 10% |
 | Harden heals | None close | 5% of maximum health. Ours |
-| Harden hurts attackers | Thorns 53307 | 300 for each melee hit instead of 73. Ours |
+| When an opponent breaks Harden, the next Impale has no wind-up. **Changed on 19 December 2026,** was "hurts attackers", which did nothing against a caster | Shield of Runes 62274, 62277 | Within 10 s, once. Only when the absorb is used up, not when the 5 s are over. Ours |
 | Harden stops interrupts | Aura Mastery 31821 | While Harden lasts |
 | Burst roots instead of slowing | Frost Nova 42917 | 8 s, ends after some damage, diminishing returns |
 
@@ -118,6 +119,7 @@ The server decides a clash at the moment the first one lands, so nothing has to 
 | Wind-up of Impale, Beam, Open Core | The weapon grows or the core brightens over the whole wind-up. The sound rises and goes silent just before the strike |
 | Stacks | One, two, three parts of the body light up. The opponent can count them |
 | Big hit | Flash, the animation of both stands still for a moment, a small shake for those two players, the body is thrown back |
+| Strain at 25, 50, 75 and 100 | The body grows a step: more tendrils or crystals, a little more glow. The opponent reads the ultimate from it. Like Blood Power 72371 |
 | Overgrowth | The body changes within 0.5 s, the ground cracks, everybody near hears it. It stays visible while it lasts |
 | Harden | Plates close over the skin, and break when the absorb is used up |
 | Last stand | The living weapon wakes: a pulse through the whole body and a heartbeat. The opponent sees it too |
@@ -142,15 +144,15 @@ WoW's PvP trinket, and breakable arenas.
 | Usable while stunned | Harden | A flag |
 | Something that happens once below a share of health; two casts that cancel each other | Last stand, clash | One kind each |
 | Choosing spec and talents | Both specs | Tables `specs` and `talents`, the choice in the messages, a check by the server |
-| A bleed or an own aura on the target; one spell for another; casting while moving; immunity to interrupts; hurting attackers; healing oneself | Talents, procs | One kind each |
+| A bleed or an own aura on the target; one spell for another; casting while moving; immunity to interrupts; something that happens when an absorb is used up; healing oneself | Talents, procs | One kind each |
 
 **Order.** It can be played after each step.
 
 1. The abilities that are only rows, with energy, auto attacks and critical hits as above.
 2. Simple effects for wind-up, hit, stacks and Harden.
-3. Strain and both ultimates, with the transformation.
+3. Strain, with the body that shows it, and both ultimates, with the transformation.
 4. Lunge, Dash and being thrown back.
-5. The procs and stored Shards.
+5. The procs, stored Shards, and Infest after a death.
 6. Last stand. Then, after playing with it, the clash.
 7. Specs and talents.
 
