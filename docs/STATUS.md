@@ -236,6 +236,10 @@ Online Studio prints changes to the count in the owner's terminal. The target fr
 The client takes predicted cast times from the caller. Studio uses the shared calculation in `game/cast_.d` with the current baseline loadout and received auras. A separate server
 issue found during review predates the client work. A unit disconnected while running can keep moving at its previous speed.
 
+**Step 4d1, first part in progress.** Both sets have a folder for new rows, `data/classes`. A duplicate there fails,
+as does a patch for a nonexistent row. The [first part's decisions](audit/living-weapon-numbers.md#9-what-is-missing)
+include separate training passives for melee and caster.
+
 ## Next
 
 **[Step 4c](ROADMAP.md#continue-here) awaits play by the user**, and is the last work on WoW's Rogue. Step 4c2 is done. Next is our first own class, the

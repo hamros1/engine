@@ -71,7 +71,7 @@ The count is of markers, so it is approximate: some markers do nothing, and some
 Same meaning, different storage. Effects are rows of their own, so there is no limit of three and no 60 parallel
 columns. Blizzard made the same split in Cataclysm. Flag words become named flags, added when first used.
 
-The records are in [defs.d](game/source/engine/game/defs.d), and the rows in [data/baseline](data/baseline). A field is added when the
+The records are in [defs.d](game/source/engine/game/defs.d). Section 6 says where the rows belong. A field is added when the
 first row needs it, so the records are still much smaller than WoW's. Where they differ in kind:
 
 | WoW | Ours |
@@ -174,6 +174,12 @@ The dispatch table is generated. **`cook` refuses a row whose kind has no handle
 **Auto attacks** are not casts. Each hand has a swing timer; time left over from a late swing carries into the next. One roll on one table
 gives the result: miss, dodge, parry, block, critical or hit.† Damage goes through the same `resolve` and `apply`.
 
+An aura can change the damage of auto attacks on both hands by a percentage (ours). Weapon damage in an ability
+keeps its full value. WoW's aura 163 changes the total damage of a critical hit in the named schools, including
+auto attacks and abilities. It is separate from a spell modifier that changes only the extra damage of a critical hit.
+Both the opening hit and the ticks of a bleed ignore armour. A spell flagged usable while stunned passes the stun
+check for both the button and the cast. The other checks still apply.
+
 **Hostility.** `mayAttack(a, b)` and `mayHelp(a, b)` are the only functions that decide it, for client, server, targeting and creatures. A match
 assigns **sides**, which override factions, so two players of one faction can be opponents. Creatures in a match get a side too: in a battleground like
 Alterac Valley, guards, captains and a general defend their own team and attack the other.
@@ -229,8 +235,12 @@ Every encounter has a headless test that engages, wipes and wins. After a wipe, 
 - **Source, in this order:** the 3.3.5a client tables; then TrinityCore for what only the server knows (†). A number on which the emulators disagree
   gets a comment saying so.
 - **Every number is in a table,** also the ones that are constants in WoW: miss chance, critical multipliers, armour formula, global cooldown, gravity.
-- **Two layers of files.** `data/baseline` holds WoW's numbers under WoW's names and our own ids, and is never tuned. `data/tuning` holds only the rows we changed and
-  wins over it. The difference between them is the full list of our balance changes, and deleting a row undoes one.
+- **Where the rows go.** `data/baseline` holds WoW's numbers under WoW's names and our own ids, and is never tuned.
+  `data/classes` adds our own classes and abilities to both content sets. `data/tuning` changes fields of existing rows.
+  Deleting a tuning row undoes that change.
+- **How tables combine.** Read the folders in `data/content_sets.txt` in order. The first file supplies a table.
+  In a folder listed in `adds`, each row must have a new name. In an ordinary patch, each row must already exist.
+  A duplicate addition and a misspelled patch are both errors. The last folder still replaces the tables named in `whole`.
 - Only rows we use are written into the baseline, by hand. No bulk import of `Spell.dbc`, and no Blizzard descriptions.
 - **So at equal level, as in WoW:** melee abilities miss 5%, spells miss 4%, dual wielding adds 19% to auto attacks.† Ratings convert by level, and resilience exists.
 - Spells use their highest rank at 80. Lower ranks and levelling wait.

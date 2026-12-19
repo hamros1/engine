@@ -67,6 +67,16 @@ string[] rowNames(string table, string source) pure @safe
     return names;
 }
 
+/// Append complete rows. Read the new file separately so a stray field cannot extend the previous row.
+string added(string table, string source, string addition) pure @safe
+{
+    const names = rowNames(table, source);
+    foreach (row; readRows(table, addition))
+        if (names.canFind(row.name))
+            throw new TableTextException(table, row.line, "a second row called " ~ row.name);
+    return source ~ "\n" ~ addition;
+}
+
 /// The table with some fields changed: patch has rows of the same names, with only what differs. A name that the table lacks is an error.
 string patched(string table, string source, string patch) pure @safe
 {
@@ -99,6 +109,9 @@ string patched(string table, string source, string patch) pure @safe
 {
     import std.exception : collectExceptionMsg;
 
+    assert(rowNames("t", added("t", "[a]\nx = 1", "[b]\nx = 2")) == ["a", "b"]);
+    assert(collectExceptionMsg(added("t", "[a]", "[b]\n[a]")) == "t:2: a second row called a");
+    assert(collectExceptionMsg(added("t", "[a]", "x = 1")) == "t:1: a value before the first [name]");
     assert(patched("t", "[a]\nx = 1\ny = 2\n[b]\nx = 3\n", "[b]   # why\nz = 5\nx = 4\n") == "[a]\nx = 1\ny = 2\n[b]\nx = 4\nz = 5\n");
     assert(collectExceptionMsg(patched("t", "[a]\n", "\n[c]\nx = 1\n")) == "t:2: there is no c to change");
 }
