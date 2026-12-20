@@ -151,7 +151,7 @@ The server decides a clash at the moment the first one lands, so nothing has to 
 | Moment | What is seen and heard |
 |---|---|
 | Wind-up of Impale, Beam, Open Core | The weapon grows or the core brightens over the whole wind-up. The sound rises and goes silent just before the strike |
-| Stacks | One, two, three parts of the body light up. The opponent can count them |
+| Stacks | Main hand, both hands, then larger lights on both. At three the owner also sees a gold border on the matching button |
 | Big hit | Flash, the animation of both stands still for a moment, a small shake for those two players, the body is thrown back |
 | Strain at 25, 50, 75 and 100 | The body grows a step: more tendrils or crystals, a little more glow. The opponent reads the ultimate from it. Like Blood Power 72371 |
 | Overgrowth | The body changes within 0.5 s, the ground cracks, everybody near hears it. It stays visible while it lasts |
@@ -244,6 +244,9 @@ initial target selection alone does not establish a jump rule.
   unchanged cost, global cooldown, 6 s cooldown and contact effects. Beam takes half time with haste,
   and reaching three clears its cooldown once. Launch spends a bonus present at cast start even on a
   miss. Cancelling and interrupts keep it. Expiry during the cast does not change its speed.
+- Our lights measure 0.25 yards at one or two stacks and 0.45 at three. The gold border follows the
+  timing of the later client in audit 21. It starts over 0.7 s, loops once per second and stops at
+  once. A refresh at three keeps the loop going. No new picture or sound.
 - Shard starts with three uses. Regain one every 3 s in series and roll 10% at each Infest tick.
   At full, extra gains are lost and the timer stops. Empty uses the normal queue. Even a miss spends one.
 - Each Infest on a dying unit jumps independently, including from dead casters. Nearest living ally of

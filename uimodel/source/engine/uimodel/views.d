@@ -43,6 +43,8 @@ struct SlotView
     bool lacksPower;                /// why it is not usable
     bool tooFar;
     float cooldownLeft = 0, cooldownTotal = 0;
+    bool glows;
+    string uses;                    /// empty when the spell has no store, "0" when spent
 }
 
 /// What hangs over a unit in the world.

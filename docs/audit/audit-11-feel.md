@@ -241,6 +241,13 @@ trace's SHA-256. The other 206 files and all 40 freshly recorded effects streams
 manifest exactly. Keep both sets of recordings and manifests. Use the complete new hashes without any
 substitution for future comparisons.
 
+Printing a whole `SlotView` would change every bar and return line just because the type gained fields.
+The local recorder now writes `there`, `picture`, `usable`, `lacksPower`, `tooFar`, `cooldownLeft` and
+`cooldownTotal` by name in the original order and format. Before adding the guard it reproduced all 214
+files on `a6da852` against `receive-order.sha256`, then all 214 on `6d43f0b` against `rhythm.sha256`.
+For the display run it also checks all twelve slots on every frame in each view. A lit button or a
+non-default stored count on Rogue or Mage stops the recorder. Nothing edits the recorded traces.
+
 ### Living weapon, step 4d1 part 2A
 
 Read in `Magic/MagicClient/Spell_C.cpp`. `SpellVisualsHandleCastStart` starts the precast kit.

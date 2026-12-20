@@ -293,6 +293,7 @@ unittest // 100 ms each way, 2% loss. Give only the predicting view the wrong st
             removeAuras(w, w.unit(first), AuraEnd.removed, (const ref a) => a.spell == instant);
         else
             grant(w, instant, 3);
+        assert(pair.windows[0].screen.slots[2].glows != serverInstant);
         press(pair, Key.digit3, 0);
         assert((fx.aims[0].spell == impale) == serverInstant);
         assert(fx.active.any!(v => v.row.kind == Kind.trail) != serverInstant);
@@ -300,6 +301,7 @@ unittest // 100 ms each way, 2% loss. Give only the predicting view the wrong st
         assert((link.client.world.casts.shown.spell == impale) != serverInstant);
         assert((fx.aims[0].spell == impale) != serverInstant);
         assert(!fx.aims[0].request);
+        assert(!pair.windows[0].screen.slots[2].glows);
         if (!serverInstant)
         {
             assert(!fx.active.any!(v => v.row.kind == Kind.trail));
@@ -328,5 +330,104 @@ unittest // Both views get the stacks. Only the owner learns the serial timer.
             assert(on(view.view.world, first, fast).id);
         pair.run(165);
         assert(stored(link.view.world.unit(first), link.view.world.rules.spell(shard)) == Stored(3));
+    }
+}
+
+unittest // Both stack rows in both sets. Replace the smaller light at three, follow each hand.
+{
+    import engine.client.view.effects : drawEffects;
+    import engine.client.view.visuals : Point;
+    import engine.scene.frame : Camera;
+
+    foreach (set; ["free", "wow"]) foreach (id; [instant, fast])
+    {
+        auto pair = new Pair(false, melee, caster, 3, set);
+        auto w = pair.connections[0].view.world;
+        auto fx = pair.windows[0].visuals;
+        const unit = id == instant ? first : other;
+        auto points = &fx.points[unit.value - 1];
+        foreach (n; 1 .. 4)
+        {
+            trigger(w, w.unit(unit), id, unit);
+            fx.states.advance(w, 0);
+            const size = n == 3 ? 0.45f : 0.25f;
+            const lights = fx.states.items;
+            assert(lights.length == (n == 1 ? 1 : 2));
+            assert(lights.count!(s => s.row.point == Point.mainHand) == 1);
+            assert(lights.count!(s => s.row.point == Point.offHand) == (n == 1 ? 0 : 1));
+            foreach (ref light; lights)
+                assert(light.row.kind == Kind.glow && light.row.startSize == size && light.target == unit);
+            // Each disc has 32 sectors of three triangles. Its centre sits one radius forward.
+            points.hand = Vec3(1,0,0);
+            points.leftHand = Vec3(2,0,0);
+            const mesh = drawEffects(fx, Camera.init);
+            assert(mesh.length == 32 * 9 * lights.length);
+            assert(mesh[0].position == Vec3(1 - size / 2,0,0));
+            if (n > 1)
+                assert(mesh[32 * 9].position == Vec3(2 - size / 2,0,0));
+            points.hand = Vec3(3,0,0);
+            assert(drawEffects(fx, Camera.init)[0].position == Vec3(3 - size / 2,0,0));
+        }
+        removeAuras(w, w.unit(unit), AuraEnd.removed, (const ref a) => a.spell == id);
+        fx.states.advance(w, 0);
+        assert(!fx.states.items.length);
+    }
+}
+
+unittest // Only stored spells have a count, including zero. The first use starts the shared clock.
+{
+    auto pair = new Pair(false, caster, melee, 8, "free");
+    auto w = pair.connections[0].view.world;
+    const spell = w.rules.spell(shard);
+    assert(pair.windows[0].screen.slots[0].uses == "3");
+    assert(!pair.windows[1].screen.slots[0].uses.length);
+    foreach (s; ["2", "1", "0"])
+    {
+        spendUse(w, w.unit(first), spell);
+        assert(pair.windows[0].screen.slots[0].uses == s);
+    }
+    assert(pair.windows[0].screen.slots[0].cooldownLeft == 3);
+    restoreUse(w.unit(first), spell);
+    assert(pair.windows[0].screen.slots[0].uses == "1");
+    assert(pair.windows[0].screen.slots[0].cooldownLeft == 0);
+}
+
+unittest // Both bonuses work without a target and on cooldown. Only their button lights.
+{
+    foreach (id; [instant, fast])
+    {
+        const owner = id == instant ? melee : caster;
+        const spell = id == instant ? impale : beam;
+        auto pair = new Pair(false, owner, owner == melee ? caster : melee, 3, "free");
+        auto w = pair.connections[0].view.world;
+        auto window = pair.windows[0];
+        assert(!window.screen.hasTarget);
+        grant(w, id, 2);
+        assert(!window.screen.slots[2].glows);
+        grant(w, id);
+        assert(window.screen.slots[2].glows && window.screen.slots[].count!(slot => slot.glows) == 1);
+        assert(!pair.windows[1].screen.slots[2].glows);
+        w.unit(first).cooldowns ~= Cooldown(spell, w.now + Ticks(360));
+        assert(window.screen.slots[2].cooldownLeft == 6 && window.screen.slots[2].glows);
+        grant(w, id);
+        assert(window.screen.slots[2].glows);
+        // Advance the same view to one step before expiry, then run its aura update.
+        import engine.game.auras : updateAuras;
+        w.now = w.now + Ticks(599);
+        updateAuras(w, w.unit(first));
+        assert(window.screen.slots[2].glows);
+        w.now = w.now + Ticks(1);
+        updateAuras(w, w.unit(first));
+        assert(!window.screen.slots[2].glows);
+
+        grant(w, id, 3);
+        assert(window.screen.slots[2].glows);
+        play(w, 1, use(first, spell.value));
+        if (spell == beam)
+        {
+            assert(window.screen.slots[2].glows);
+            play(w, 61);
+        }
+        assert(!window.screen.slots[2].glows && !on(w, first, id).id);
     }
 }

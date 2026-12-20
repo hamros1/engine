@@ -57,11 +57,7 @@ final class Hud
         const bar = ui.create("actionBar");
         barWidth = ui[bar].size.x;
         foreach (i, ref button; buttons)
-        {
-            button.root = ui.create("actionButton", bar);
-            ui[button.root].offset = Vec2(i * 42, 0);
-            ui[ui.part(button.root, "key")].text = keys[i];
-        }
+            button.create(ui, bar, i, keys[i]);
         const errorRoot = ui.create("errors");
         foreach (i, ref error; errors)
             error.line = ui.part(errorRoot, text("line", i + 1));
@@ -322,7 +318,7 @@ final class Hud
             one.find(projection, window, font("damage"), numbers);
             one.draw(window, font("damage"), quads);
         }
-        return DrawList(quads ~ ui.draw.quads);
+        return drawButtons(ui, buttons, quads, colour("casting"), colour("white"));
     }
 
     private ref const(Font) font(string style) const

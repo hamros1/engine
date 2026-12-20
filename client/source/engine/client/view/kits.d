@@ -22,7 +22,7 @@ import engine.game.defs : SpellDef, SpellId;
 }
 
 enum Kind { glow, ray, flash, fragments, trail, sweep, crystal, spikes, tendrils, plates, whip }
-enum Point { chest, mainArm, mainBlade, mainHand, feet }
+enum Point { chest, mainArm, mainBlade, mainHand, feet, offHand }
 
 @Table("kit_effects") struct KitEffectDef
 {
@@ -35,6 +35,7 @@ enum Point { chest, mainArm, mainBlade, mainHand, feet }
     uint durationMs, darkMs, count, riseMs, fallMs;
     float trailLength = 0, pulseLight = 1, pulseSize = 1;
     float clearance = 0, travel = 0, relief = 0;
+    ubyte minStacks;
     bool ragged;
     float speed = 0, spread = 0, length = 0, width = 0;
 }

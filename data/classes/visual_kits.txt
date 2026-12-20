@@ -112,3 +112,9 @@ id = 25
 
 [bind_end]
 id = 26
+
+[living_weapon_melee_stacks]
+id = 27
+
+[living_weapon_caster_stacks]
+id = 28

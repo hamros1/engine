@@ -314,10 +314,28 @@ final class Models
         return plate;
     }
 
+    /// The local player's bonus alone lights the button, regardless of readiness or selection.
+    private static bool glows(const World world, const ref Unit unit, const ref SpellDef spell)
+    {
+        import engine.game.modifiers : shareTag;
+        foreach (ref aura; unit.auras)
+            if (aura.stacks == world.rules.spell(aura.spell).maxStacks)
+                foreach (ref effect; world.rules.effectsOf(aura.spell))
+                    if (effect.atMaxStacks && shareTag(effect.affects, spell.tags))
+                        return true;
+        return false;
+    }
+
     private SlotView slotOf(const World world, const ref Unit unit, UnitId target, SpellId id, bool includeGlobal)
     {
         const spell = world.rules.spell(id);
-        SlotView slot = {there: true};
+        SlotView slot = {there: true, glows: glows(world, unit, spell)};
+        if (spell.maxUses)
+        {
+            import engine.game.uses : stored;
+            import std.conv : text;
+            slot.uses = text(stored(unit, spell).count);
+        }
         if (const look = looks.spell(id))
             slot.picture = look.picture;
         const reason = whyUnusable(world, unit, id);

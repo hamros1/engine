@@ -313,3 +313,75 @@ point = chest
 colour = 210, 220, 230
 edgeColour = 120, 140, 160
 fallMs = 300
+
+[living_weapon_melee_stacks_mainhand_1]
+kit = living_weapon_melee_stacks
+kind = glow
+point = mainHand
+colour = 160, 0, 32
+edgeColour = 16, 0, 6
+minStacks = 1
+startSize = 0.25
+
+[living_weapon_melee_stacks_offhand_2]
+kit = living_weapon_melee_stacks
+kind = glow
+point = offHand
+colour = 160, 0, 32
+edgeColour = 16, 0, 6
+minStacks = 2
+startSize = 0.25
+
+[living_weapon_melee_stacks_mainhand_3]
+kit = living_weapon_melee_stacks
+kind = glow
+point = mainHand
+colour = 160, 0, 32
+edgeColour = 16, 0, 6
+minStacks = 3
+startSize = 0.45
+
+[living_weapon_melee_stacks_offhand_3]
+kit = living_weapon_melee_stacks
+kind = glow
+point = offHand
+colour = 160, 0, 32
+edgeColour = 16, 0, 6
+minStacks = 3
+startSize = 0.45
+
+[living_weapon_caster_stacks_mainhand_1]
+kit = living_weapon_caster_stacks
+kind = glow
+point = mainHand
+colour = 221, 247, 255
+edgeColour = 105, 207, 255
+minStacks = 1
+startSize = 0.25
+
+[living_weapon_caster_stacks_offhand_2]
+kit = living_weapon_caster_stacks
+kind = glow
+point = offHand
+colour = 221, 247, 255
+edgeColour = 105, 207, 255
+minStacks = 2
+startSize = 0.25
+
+[living_weapon_caster_stacks_mainhand_3]
+kit = living_weapon_caster_stacks
+kind = glow
+point = mainHand
+colour = 221, 247, 255
+edgeColour = 105, 207, 255
+minStacks = 3
+startSize = 0.45
+
+[living_weapon_caster_stacks_offhand_3]
+kit = living_weapon_caster_stacks
+kind = glow
+point = offHand
+colour = 221, 247, 255
+edgeColour = 105, 207, 255
+minStacks = 3
+startSize = 0.45

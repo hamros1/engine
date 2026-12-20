@@ -15,8 +15,10 @@ their training and eleven active abilities are in both sets. Check the [agreed r
 Part 2B was reviewed, played and merged. See [audit 11 §3](audit/audit-11-feel.md#living-weapon-step-4d1-part-2b)
 for the effects and the [receive-order comparison](audit/audit-11-feel.md#receive-order-and-interrupt-comparisons).
 
-**Next, step 4d1 part 3.** Plan both procs, stored Shards and Infest spreading on death.
-See [the rules and order](audit/living-weapon-numbers.md#9-what-is-missing).
+**Step 4d1 part 3 is ready for review and play.** Both procs, stored Shards and Infest spreading on death.
+Use [the rules and measurements](audit/living-weapon-numbers.md#part-3-decisions-20-december-2026) and
+the [rhythm comparison](audit/audit-11-feel.md#stored-uses-and-the-connection-header). Wait for the play
+result before planning movement in part 4.
 
 **Step 4c2, shared fight code in client,** is merged. Read it before step 4d1. See [STATUS](STATUS.md#where-the-work-stands)
 for the comparison and what remains in Studio. Keep two things: only a player choice changes the target with a sound
