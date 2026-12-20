@@ -214,11 +214,58 @@ be played now from ideas that still need a user decision.
    Record whether a response could finish in time and what ground it cost.
 
 **If the duel fails**, identify the specific failure before changing damage or adding a class.
-If standing casts rarely get an opening, compare a [moving opening with a planted finish](audit/audit-24-living-weapon.md#a-moving-opening)
-on paper against the existing rules. If Bind and Lash always follow the same sequence, review
-the [shared tendril trade](audit/audit-24-living-weapon.md#other-living-weapon-alternatives)
-separately. Neither proposal has passed a player test. Any implementation needs its own
-plan and the user's decision. No new gameplay is scheduled by this review.
+Use the [experimental mechanics](#experimental-gameplay-mechanics) to compare possible answers on paper.
+
+### Experimental gameplay mechanics
+
+**Research only. None of these nine proposals is approved for implementation or prototyping.**
+They add no scheduled work and change no [agreed decisions](DESIGN.md#the-first-class-the-living-weapon).
+For example, the original talent allows charging Beam while moving. Paying a Shard and
+stopping halfway are separate proposals. Each experiment needs its own plan and the user's
+explicit approval before any code is written. Passing a test does not grant that approval.
+
+Start with the problem in the existing game. If a player can already read and counter it,
+keep the simpler rule. The comparisons below describe what would disprove each idea.
+For any future authorised test, change one rule at a time, repeat the same opening with
+roles swapped and follow the [rematch protocol](audit/audit-24-living-weapon.md#rematch-protocol).
+Check both views against the server directly and with simulated delay and loss. If a cue
+or input arrives late, isolate that fault before judging the mechanic.
+
+#### Movement
+
+Compare the [movement sketches](audit/audit-23-ninja-movement.md#smaller-shared-prototype-considered)
+with ordinary jumping. Resolve the [late direction question](audit/movement-investigation.md#review-before-air-steering)
+before interpreting a change in landing position.
+
+| Proposal | Comparison | Reject if |
+|---|---|---|
+| Air steering | Allow a limited turn during a voluntary jump. Try landing beside cover, reversing input and hitting a wall. Compare chasing on foot with repeated jumps. | A turn reverses the launch, restores speed lost on contact, or repeated jumps beat grounded pursuit and escape without sacrificing control. |
+| Wall kicks | Use a fresh press against a blocking wall to redirect one jump. Repeat on a seam, corner, glancing contact and forced knockback. | A scrape or held key triggers a kick, a single jump permits repeated climbing, or a player can routinely erase knockback or bypass cover. |
+
+#### Living Weapon duel
+
+Compare [melee and caster alternatives](audit/audit-24-living-weapon.md#other-living-weapon-alternatives)
+with the agreed kit. If standing casts rarely get an opening, examine the
+[moving opening](audit/audit-24-living-weapon.md#a-moving-opening) first. Keep stored progress
+in reserve as a separate alternative.
+
+| Proposal | Comparison | Reject if |
+|---|---|---|
+| Shared tendril | Bind occupies Lash until release or a Slash on the bound target. Try a real Beam, a fake, Lash before Bind and a second enemy casting. | Lash before Bind sidesteps the trade in every matchup tested, or ordinary attacks repeatedly free a target the player meant to hold. |
+| Partial mobile casting | Spend a stored Shard to move through Beam's opening half, then stand to finish. Compare full, partial and empty stores against a saved interrupt and cover. | The moving start always wins because the shot replenishes before it matters, a saved interrupt cannot threaten the finish, or an unintended moving start spends a shot. |
+| Situational Impale | The wind-up pushes the victim away. The earned instant keeps them close. Compare a chase, a rescue and a wall with Lunge ready and spent. | The same version wins both pursuit and rescue regardless of spacing, or the throw guarantees another engagement even when the victim saves an escape. |
+| Delayed Pin | Warn at the target's position before a crystal erupts, interrupting and rooting a victim still there. Compare an alert runner, a slowed runner and a caster choosing whether to finish. | An alert, free runner cannot clear the warning in live play, or even a slowed target escapes routinely without changing its intended action. |
+| Stored casting progress | Leave a vulnerable crystal after abandoning a partial Beam. Return and spend a Shard for a shorter cast, or let a pursuer crush it. Compare holding ground with relocating. | Repeated cancellations bank progress, camping the crystal always beats moving, or the opponent cannot see and destroy it before reuse. |
+
+#### Ultimates and team defence
+
+Compare [Open Core variants](audit/audit-24-living-weapon.md#other-living-weapon-alternatives)
+separately. Judge the warning and direction lock before adding an ally to the comparison.
+
+| Proposal | Comparison | Reject if |
+|---|---|---|
+| Directional ultimates | Compare targeted Open Core with a visible lane that locks before release. Try a sidestep, cover and an ally holding the victim in place. | The lane follows a dodge after locking, an unrestrained target has no time to leave, or casual movement avoids even a well-prepared shot. |
+| Body interception | Compare the same shot with and without a single ally stepping into its path. Repeat with an accidental crossing, overlapping bodies and cover. | The rescuer cannot tell who will be hit, accidental blocks routinely decide fights, or standing in front protects the team without a meaningful cost. |
 
 ## 5. How drift looks
 
