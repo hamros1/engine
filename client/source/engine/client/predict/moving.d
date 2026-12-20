@@ -2,13 +2,14 @@
 module engine.client.predict.moving;
 
 import engine.client.predict.jumps : Flight, JumpPrediction, PendingJump, Report;
+import engine.core.time : Tick;
 import engine.core.flags : Flags;
 import engine.core.math : length, Vec3;
 import engine.game.collision : CollisionMap;
 import engine.game.control : Button, MoveInput, OwnState, predict;
 import engine.game.defs : MovementDef;
 import engine.game.movement : MoveLimits;
-import engine.game.unit : Medium;
+import engine.game.unit : Medium, Travel;
 import engine.protocol.messages : JumpResult;
 import std.algorithm : max;
 
@@ -25,6 +26,7 @@ struct Mover
         bool mayTurn;
         Medium after;
         uint flight;
+        Travel start;
     }
 
     private const CollisionMap map;
@@ -34,6 +36,9 @@ struct Mover
     private JumpPrediction evidence;
     private Flight flight;
     private OwnState now;
+    private Report anchorReport;
+    private Travel pendingStart;
+    private uint latestTravel, lastPrediction;
     private Vec3 slip;                      /// from where the unit is to where it is shown
 
 @safe:
@@ -46,6 +51,50 @@ struct Mover
         reset(start);
     }
 
+    /// The next fresh input owns this launch. Replays never move its boundary.
+    void submit(Travel start)
+    {
+        if (!pendingStart.remaining)
+        {
+            pendingStart = start;
+            lastPrediction = start.request;
+        }
+    }
+
+    void refused(uint request)
+    {
+        if (!request || request > lastPrediction || !now.alive)
+            return;
+        if (request == pendingStart.request)
+            pendingStart = Travel.init;
+        foreach (ref sample; inputs)
+            if (sample.start.request == request)
+            {
+                sample.start = Travel.init;
+                if (sample.input.number > acknowledged && acknowledged >= retiredThrough)
+                {
+                    const before = now.body_.position;
+                    restore(anchorReport);
+                    now.limits = evidence.latestSnapshot.state.limits;
+                    now.mayTurn = evidence.latestSnapshot.state.mayTurn;
+                    correct(before);
+                }
+                break;
+            }
+    }
+
+    void groundedStart(Tick at, uint serial, uint throughInput)
+    {
+        if (!now.alive || serial <= latestTravel)
+            return;
+        latestTravel = serial;
+        const sample = &inputs[throughInput % $];
+        const displaced = sample.input.number == throughInput ? sample.flight :
+            (throughInput >= acknowledged && jumpInput <= throughInput ? jumpInput : 0);
+        evidence.groundedStart(at, throughInput, displaced);
+        reconcile();
+    }
+
     /// One step with these buttons held. Send what recent gives.
     void step(Flags!Button buttons, float facing)
     {
@@ -53,6 +102,8 @@ struct Mover
         retain(input.number);
         auto sample = &inputs[input.number % $];
         *sample = Sample(input, now.limits, now.mayTurn);
+        sample.start = pendingStart;
+        pendingStart = Travel.init;
         if (now.alive && buttons.has(Button.jump))
         {
             evidence.pending ~= PendingJump(input.number);
@@ -71,6 +122,17 @@ struct Mover
         evidence.retire(retiredThrough);
     }
 
+    /// Only relevant to a grounded launch. A confirmed ordinary jump needs
+    /// no conditional submission while waiting for the next snapshot.
+    bool provisionalFlight() const
+    {
+        if (flight)
+            foreach (ref jump; evidence.pending)
+                if (jump.input == flight.input && !jump.outcome.serial)
+                    return true;
+        return false;
+    }
+
     /// Explicit disputes only. A matching outcome needs no confirmation delay.
     bool movementUncertain() const
     {
@@ -81,6 +143,9 @@ struct Mover
     {
         if (jump)
             jump.before = now;
+        if (sample.start.request > anchorReport.handledRequest && now.alive &&
+            !now.limits.held && now.body_.medium == Medium.ground && !now.body_.travel.remaining)
+            now.body_.travel = sample.start;
         const tookOff = predict(map, rules, now, sample.input);
         if (jump)
             jump.tookOff = tookOff;
@@ -113,7 +178,7 @@ struct Mover
     }
 
     /// Number the next sample after even a guess whose reliable outcome is still in transit.
-    float answer(const OwnState state, uint jumpSerial = 0, uint jumpThrough = 0)
+    float answer(const OwnState state, uint jumpSerial = 0, uint jumpThrough = 0, uint handledRequest = 0)
     {
         if (state.at <= evidence.latestSnapshot.state.at || !now.alive && state.alive)
             return 0;
@@ -135,7 +200,7 @@ struct Mover
             }
         const sample = &inputs[state.lastInput % $];
         const comparable = state.lastInput != 0 && sample.input.number == state.lastInput;
-        evidence.hear(Report(state, jumpSerial, jumpThrough), comparable ? sample.flight : jumpInput,
+        evidence.hear(Report(state, jumpSerial, jumpThrough, handledRequest), comparable ? sample.flight : jumpInput,
             comparable ? sample.after : now.body_.medium);
         if (!state.alive)
             evidence.received = jumpSerial;
@@ -159,6 +224,11 @@ struct Mover
         // A delayed anchor must not bring old turning or movement permissions back.
         now.limits = evidence.latestSnapshot.state.limits;
         now.mayTurn = evidence.latestSnapshot.state.mayTurn;
+        return correct(before);
+    }
+
+    private float correct(Vec3 before)
+    {
         const off = before - now.body_.position;
         slip += off;
         if (!now.alive || length(slip) > jumps)
@@ -180,6 +250,7 @@ struct Mover
         if (!evidence.settle(report, sampled ? anchor.flight : jumpInput, &flightAt, restored))
             return;
 
+        anchorReport = report;
         const newest = now.lastInput;
         now = report.state;
         acknowledged = now.lastInput;
@@ -213,6 +284,12 @@ struct Mover
         evidence = JumpPrediction.init;
         flight = null;
         now.alive = now.mayTurn = false;
+        pendingStart = Travel.init;
+        if (now.body_.travel.remaining)
+        {
+            import engine.game.travel : endTravel;
+            endTravel(now.body_);
+        }
         now.body_.direction = Vec3.init;
         now.body_.jump = false;
         slip = Vec3.init;
@@ -223,6 +300,9 @@ struct Mover
     {
         evidence = JumpPrediction.init;
         evidence.latestSnapshot.state = state;
+        anchorReport = evidence.latestSnapshot;
+        latestTravel = lastPrediction = 0;
+        pendingStart = Travel.init;
         inputs[] = Sample.init;
         retiredThrough = 0;
         flight = null;

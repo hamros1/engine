@@ -163,6 +163,14 @@ final class Online
             return;
         }
         send(message);
+        if (predict)
+            if (auto effect = play.world.rules.displacement(spell))
+            {
+                import engine.game.travel : displace;
+                auto caster = &play.world.unit(play.own);
+                if (displace(play.world, caster.body_, *effect, play.targeting.target, message.request))
+                    client.world.own.submit(caster.body_.travel);
+            }
         if (play.presentation.press(spell, predict ? message.request : 0))
             feedback.shown(message.request, spell);
         followCast(play);

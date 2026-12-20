@@ -255,3 +255,15 @@ resumed movement and jumping disarm it. Feedback sets CastSpell.stopInput only
 for a grounded, movement-sensitive wind-up. Before sampling, a movement refusal
 still submits with press feedback only. A legal cast on the first stopped sample
 keeps its immediate bar. There is no new prediction or cancellation state.
+
+### Grounded self displacement (ours)
+
+Predict an immediate legal launch on the next local step. Retain the launch with that one
+sample. A replay before inspection can apply it once at that boundary. A snapshot through
+the request replaces all speculation about its motion, even while the answer remains open.
+A later queue launch is authoritative. A refusal removes that prediction by request.
+Jump and travel evidence remain separate. A reliable owner start with its server tick and
+throughInput proves that travel began grounded. Only a snapshot covering that boundary
+can displace the predicted flight at that input. The press stays eligible for late recovery.
+A reliable point may follow a snapshot, even after the whole move. Retry settlement against
+retained evidence without waiting for another movement sample. See movement-foundation.

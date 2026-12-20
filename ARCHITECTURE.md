@@ -401,7 +401,7 @@ T decode(T)(const(ubyte)[] body_);          // the whole body or an exception
 connection. No version number to forget. **Frozen forever:** opcode 1 is `Hello` and its first 8 bytes are the hash, opcode 2 is `Refused`. The
 server reads the hash before it decodes the rest, so even a client with another `Hello` is told "update your client".
 
-Further rules, from [audit 8](docs/audit/audit-8-connection.md), which lists the 27 messages of the slice:
+Further rules, from [audit 8](docs/audit/audit-8-connection.md), which lists the 28 messages of the slice:
 
 - The message declares its channel, the session state it is allowed in, its highest rate and its largest size. The call site chooses nothing.
 - Everything the server says about the world carries its tick. The two channels are not ordered against each other.
@@ -656,3 +656,8 @@ Each step runs on both systems before the next begins.
   supplies its existing spatial index, distances and support tests. Ordinary walk is unchanged.
 - Rule rows distinguish a selected direction reference from an effect recipient. A self
   displacement runs at launch. Presentation, server transport and Studio do no path planning.
+
+client.predict.moving owns speculative travel and the single physical replay. The existing
+jump evidence owns disputes. server.snapshots writes the travel boundaries and continuation
+state. Remote travel uses client.view.track with exact server times and no extrapolation
+of a high-speed segment. No extra physics in Studio.

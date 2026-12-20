@@ -1,10 +1,20 @@
 # Status
 
-Both classes now know Lunge on button 7. See [the approved rules](audit/living-weapon-numbers.md#part-4-both-lunges-21-december-2026).
-The shared game step and offline fight have travel. Owner replay and remote transitions follow separately.
+Step 4d1 part 4 is ready for Lunge review on `codex/step-4d1-lunge`.
+Both specs use button 7, with temporary Sprint presentation. See the [rules](audit/living-weapon-numbers.md#part-4-both-lunges-21-december-2026),
+[ground checks](audit/audit-3-world.md#grounded-travel-21-december-2026),
+[owner replay](audit/audit-14-prediction.md#grounded-self-displacement-ours) and
+[duel measurements](audit/movement-foundation.md#first-two-lunge-duels).
+Playtest escaping melee at maximum range and Pin stopping a predicted Lunge.
+With simulated delay Pin produced an 8.836-yard reversal in the owner's picture.
+A reliable stop reaching the owner early waits for a movement snapshot.
+Keep Dash, knockback, landing association, animation and smoothing separate.
 
-Step 4d1 part 4 begins with the shared grounded sweep and travel budget. The inactive path
-is unchanged. See [the world audit](audit/audit-3-world.md#grounded-travel-21-december-2026).
+Against main `5649513`, all 42,000 movement records, 528 timing and 80 ordering
+cases match. Of the 254 comparisons, 246 match directly and eight traces match
+after independently deriving the two Hello prefixes in each. See
+[audit 8](audit/audit-8-connection.md). The 40 effect streams exclude HUD.
+Review the seventh button separately in both sets. Original lists retained.
 
 Last updated 21 December 2026. Change this file in the same commit as the work it describes.
 

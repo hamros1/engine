@@ -51,7 +51,8 @@ private void verify(T)(T message) pure @safe
         MatchState(19, MatchPhase.running, 200, 255, [ushort(0), 2]),
         CastDelayed(20, 22, 500),
         Cooldowns(20, [Cooldown(116, 8_000), Cooldown(120, 0, 2, 3000)], 1216),
-        AreaReady(17), JumpResult(331, 1, 235, 239, JumpResultKind.started)
+        AreaReady(17), JumpResult(331, 1, 235, 239, JumpResultKind.started),
+        TravelPoint(7, 1, Mover(1), [TravelStart(5, 9)])
     );
     static assert(samples.length == Messages.length);
     static foreach (i, T; Messages)
@@ -108,7 +109,7 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
         0, 0, 0x80, 0x3F, 0, 0, 0, 0xC0, 0, 0, 0, 0,  // position
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,             // velocity
         0, 0, 0x80, 0x3F, 0, 0, 0, 0x3F, 0x0C, 0,      // speeds and flags
-        0x21, 0x43,                                   // accepted facing
+        0x21, 0x43, 0, 0, 0, 0, 0,                    // facing, handled request, no travel
         1, 0x34, 0x12, 2, 1, 4, 3, 6, 5, 8, 7, 1, 0,    // count and mover
         3, 0, 0, 0, 1, 0, 0, 0
     ]);
@@ -122,7 +123,8 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
     static assert(messageInfoFor!Hello.maxBodyBytes == 270);
     static assert(messageInfoFor!MoveInput.maxBodyBytes == 57);
     static assert(messageInfoFor!SpawnUnit.maxBodyBytes == 1_094);
-    static assert(messageInfoFor!Snapshot.maxBodyBytes == 1_133);   // 8 + 32 + 2 + 2 + 1 + 90 * 12 + 8
+    static assert(messageInfoFor!Snapshot.maxBodyBytes == 1_146);   // 53 + 25 + 89 * 12
+    static assert(messageInfoFor!TravelPoint.maxBodyBytes == 29);
     static assert(messageInfoFor!JumpResult.maxBodyBytes == 17);
     static assert(messageInfoFor!MatchState.maxBodyBytes == 29);
 
@@ -130,7 +132,7 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
     verify(MoveInput(1, 0, new Input[12]));
     verify(SpawnUnit(1, 2, UnitKind.player, 3, 0, 0, 80, "åååååååååååå", [0.0f, 0.0f, 0.0f],
         0, 100, 100, PowerKind.mana, 100, 100, Flags!MoverFlag.init, new AuraState[64]));
-    verify(Snapshot(1, 0, Self([0.0f, 0.0f, 0.0f], [0.0f, 0.0f, 0.0f], 1.0f, 1.0f), new Mover[90]));
+    verify(Snapshot(1, 0, Self([0.0f, 0.0f, 0.0f], [0.0f, 0.0f, 0.0f], 1.0f, 1.0f, Flags!MoverFlag.init, 0, 1, [TravelState(4, 1, [42f, 0f], 7f)]), new Mover[89]));
     verify(MatchState(1, MatchPhase.running, 10, 255, new ushort[10]));
 }
 
@@ -165,11 +167,14 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
     spawn[39] = 1;     // PowerKind.mana after a one-byte name
     assert(decode!SpawnUnit(spawn).name == "a");
 
-    auto snapshot = new ubyte[53];
+    auto snapshot = new ubyte[58];
     snapshot[41] = 1;  // High byte of self.flags
     assertThrown!WireException(decode!Snapshot(snapshot));
     snapshot[41] = 0;
-    snapshot[44] = 91; // mover count
+    snapshot[48] = 2;
+    assertThrown!WireException(decode!Snapshot(snapshot));
+    snapshot[48] = 0;
+    snapshot[49] = 90; // mover count
     assertThrown!WireException(decode!Snapshot(snapshot));
 
     auto match = new ubyte[9];
@@ -187,10 +192,10 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
 @safe pure unittest // A bounded decoder may accept valid random bodies. Errors are WireException.
 {
     auto random = Random(8);
-    ubyte[1_150] noise;
     static foreach (T; Messages)
     {{
         size_t refused;
+        ubyte[messageInfoFor!T.maxBodyBytes + 8] noise;
         foreach (attempt; 0 .. 2_000)
         {
             const length = random.below(messageInfoFor!T.maxBodyBytes + 8);

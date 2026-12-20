@@ -28,7 +28,7 @@ pure nothrow @nogc @safe:
 
 void endTravel(ref Body body_)
 {
-    body_.travel = Travel(Vec3.init, 0, body_.travel.serial);
+    body_.travel = Travel(Vec3.init, 0, body_.travel.serial, body_.travel.request);
     body_.velocity = Vec3.init;
 }
 

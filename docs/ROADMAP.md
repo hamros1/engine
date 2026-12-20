@@ -22,7 +22,8 @@ the [rhythm comparison](audit/audit-11-feel.md#stored-uses-and-the-connection-he
 
 **Ability tooltips were merged.** See [tooltips](audit/tooltips.md) and [the rows](../data/classes/spell_texts.txt).
 
-Step 4d1 part 4 starts with both [Lunges](audit/living-weapon-numbers.md#part-4-both-lunges-21-december-2026). Play before Dash or knockback.
+Step 4d1 part 4. Review both [Lunges](audit/living-weapon-numbers.md#part-4-both-lunges-21-december-2026) on button 7.
+Check [the long chase and delayed Pin](audit/movement-foundation.md#first-two-lunge-duels) in play before Dash or knockback.
 
 Review [grounded stride](audit/audit-7-animation.md#grounded-stride-in-fights) independently of casting.
 Keep the original recordings. New motions, planted reversals and landing preparation remain separate.

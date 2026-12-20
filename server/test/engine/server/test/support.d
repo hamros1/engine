@@ -179,9 +179,16 @@ struct Client
         jumps ~= m;
     }
 
+    @Handles(messageInfoFor!TravelPoint.states) void on(in TravelPoint m)
+    {
+        mustKnow(m.mover.unit);
+        assert(!m.owner.length || m.mover.unit == area.you);
+    }
+
     @Handles(messageInfoFor!Snapshot.states) void on(in Snapshot m)
     {
-        snapshot = Snapshot(m.tick, m.lastInput, m.self, m.movers.dup, m.jumpSerial, m.jumpThrough);
+        auto own = Self(m.self.tupleof[0 .. $ - 1], m.self.travel.dup);
+        snapshot = Snapshot(m.tick, m.lastInput, own, m.movers.dup, m.jumpSerial, m.jumpThrough);
         foreach (mover; m.movers)
         {
             mustKnow(mover.unit);

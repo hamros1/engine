@@ -937,3 +937,54 @@ both ends against the current Track. Split at samples, medium changes and the ex
 Late information can move the displayed body but never rewinds the consumed time. A gap after
 a stall starts a new interval. A sparse pair of poses cannot reveal a path around a corner,
 a reversal inside that pair or the exact distance travelled. No server counter is sent.
+
+### Grounded travel in part 4
+
+Each move fixes its direction once. Convert yards to fractional simulation ticks once using
+the configured speed. Subtracting 0.7 yards repeatedly in float leaves a positive remainder
+after ten steps of a seven-yard move. Subtracting whole ticks preserves the terminal step
+and a real fractional step. Movement uses the same sweep on admission and replay.
+
+A covered grounded start supersedes only the local flight at the execution boundary.
+Keep other disputed presses, the late window, coalescing, actual jump outcomes and finality.
+A recovered jump during travel is consumed and refused. After travel it can still take off
+if it first becomes eligible then. A repeated last input is ordered by server tick.
+No landing association or change to the running jump limitation.
+
+#### First two Lunge duels
+
+Studio pairs, 60 pictures/s, two actual server seats on memory links. Direct and
+100 ms each way with 2% simulated loss, seeds 31 and 32. In both sets a press at
+step 62 first moved the owner at 62, the server at 63 or 68 and the other view
+at 69 or 80 respectively. Both Lunges from 10 yards left 16.5 yards between the
+players. A target running away from 25 yards was 5.467 yards away when melee stopped
+direct and 5.117 delayed. The delayed target's first server movement came three
+ticks later than the launch. Both distances exceed five yards. A caster running
+into a wall stopped at x = 21.667 on the court and 39.667 in the other arena.
+
+Pin exposed the cost of predicting fast travel. The owner started at x = −9
+and the server stopped at −4.1 after seven steps. The following are observations
+in both sets, in yards. Physical correction is the largest individual restore.
+The last column measures the largest backwards change between rendered frames.
+
+| Link | Server stopped | Owner received end | Snapshot applied | Physical | Displayed reversal |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Direct | 70 | 70 | 72 | 2.100 | 0.315 |
+| Delayed | 75 | 81 | 81 | 9.100 | 8.836 |
+
+On the delayed link the owner was already six ticks ahead at launch. At 75
+a snapshot still showing travel produced a separate +0.7 replay adjustment.
+The fresh step added another +0.7. The physical x went from 0.1 to 1.5 and
+displayed x to 0.905. The trace records positions and byte counts, not the
+individual input numbers responsible for this adjustment. At 80 physical x
+was 5 and displayed x was 4.736. At 81 both went to −4.1. The existing
+three-yard snap threshold discarded the offset. The owner received no earlier
+stop in this run. Waiting for the snapshot added zero ticks here.
+
+The reliable end carries a packed public pose. It has no consumed input, full
+precision owner state or restrictions. It updates remote Track. The owner
+records the tick but only uses the private payload of a start. Direct, this
+left two further predicted steps after notice of the stop. With a missing
+snapshot the owner can continue to the predicted end or until a usable report
+arrives. A reliable end alone cannot restore the complete owner state.
+Consider the early notice separately after playtesting. No change to smoothing.

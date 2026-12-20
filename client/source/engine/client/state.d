@@ -6,7 +6,7 @@ import engine.client.predict.moving : Prediction = Mover;
 import engine.client.view.track : Pose, ServerClock, Track;
 import engine.core.bytes : WireException;
 import engine.core.flags : Flags;
-import engine.client.predict.snapshots : medium, ownerState, vector;
+import engine.client.predict.snapshots : medium, ownerState, vector, remote, boundary;
 import engine.core.time : fromMs, Tick, ticksPerSecond, toMs;
 import engine.game.collision : CollisionMap;
 import engine.game.control : Button, OwnState;
@@ -212,7 +212,7 @@ struct ClientState
         unit.flags = m.flags;
         foreach (aura; m.auras)
             unit.auras[aura.slot] = SeenAura(aura, at);
-        unit.pose = Pose(at, vector(m.position), cast(float) decodeFacing(m.facing), medium(m.flags));
+        unit.pose = Pose(at, vector(m.position), cast(float) decodeFacing(m.facing), medium(m.flags), m.flags.has(MoverFlag.travelling));
         if (m.unit != world.area.you)
             unit.track.heard(unit.pose);
         else if (!world.area.tick)
@@ -256,7 +256,7 @@ struct ClientState
             else if (world.match.phase == MatchPhase.over)
                 world.own.reset(world.reported);
             else
-                world.own.answer(world.reported, m.jumpSerial, m.jumpThrough);
+                world.own.answer(world.reported, m.jumpSerial, m.jumpThrough, m.self.handledRequest);
             auto unit = &known(world.area.you);
             const body_ = &world.reported.body_;
             unit.pose = Pose(at, body_.position, body_.facing, body_.medium);
@@ -264,17 +264,13 @@ struct ClientState
         }
         world.lastSnapshot = m.tick;
         foreach (ref mover; m.movers)
-        {
-            auto unit = mover.unit in world.units;
-            if (!unit || mover.unit == world.area.you || unit.pose.at > at)
-                continue;
-            const position = decodePosition(mover.position, world.area.origin);
-            unit.pose = Pose(at, vector(position), cast(float) decodeFacing(mover.facing), medium(mover.flags));
-            unit.flags = mover.flags;
-            unit.track.heard(unit.pose);
-            if (!unit.flags.has(MoverFlag.alive))
-                unit.track.stop();
-        }
+            remote(world, mover, at);
+    }
+
+    @Handles(State.inArea) void on(in TravelPoint m)
+    {
+        if (m.tick >= world.area.tick && world.match.phase != MatchPhase.over)
+            boundary(world, m, heard(m.tick));
     }
 
     @Handles(State.inArea) void on(in JumpResult m)
@@ -324,6 +320,8 @@ struct ClientState
         world.answers ~= m;
         if (m.result == CastResult.done)
             world.accepted = m;
+        else if (world.own)
+            world.own.refused(m.request);
         cooldown(m.spell, at, m.cooldownMs);
         world.casts.answer(m.request, m.result == CastResult.done);
         globalCooldown(at, m.globalMs);

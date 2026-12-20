@@ -31,7 +31,9 @@ struct Feedback
         // The target of combo points is not on the wire. Let the server check it.
         const unknownTarget = reason == CastFailure.needsComboPoints && caster.comboPoints;
         bool queued = mayQueue(world, caster, spell, reason);
-        const disputed = client.world.own && client.world.own.movementUncertain;
+        const owner = client.world.own;
+        const disputed = owner && (owner.movementUncertain ||
+            (reason == CastFailure.cannotMove && owner.provisionalFlight));
         // A wind-up may reach the server on landing or takeoff. An otherwise
         // queueable global cooldown can also end by this input (see below).
         const boundary = (pendingRelease && !pendingJump && caster.body_.medium == Medium.ground &&
