@@ -723,15 +723,43 @@ They exclude the input device, frame presentation and monitor. All four live
 owners already predicted ground. The [direct in-memory test](audit-14-prediction.md#change-3-predicting-a-cast-near-takeoff-and-landing)
 also exercises a descending owner who waits for the server to start the bar.
 
-Other presses in the same trials reached the server too early. For example, on
-the free delayed link the owner predicted ground, the request arrived on 179
-and the server landed on 180. The server refused it. This is the separate
-cross-step problem. The original uninstrumented Beam recording remains unresolved.
+### Predicted Beam bars before refusal
+
+Of the 19 requests refused as `moving` across the two live sweeps, 11 still
+showed air locally and drew no bar. In the other eight the owner already
+predicted ground and drew Beam before the server refused it. Seven requests
+arrived one tick early, one arrived seven ticks early. The observer drew no
+Beam bar for any of the eight. Request numbers are local to each run.
+
+| Sweep | Set and link | Request | Server refusal tick | Landing tick | Owner draws with Beam | Owner bar ms |
+|---|---|---:|---:|---:|---:|---:|
+| live-exact | free direct | 1 | 157 | 158 | 1 | 19.465 |
+| live-exact | free direct | 2 | 245 | 246 | 1 | 20.117 |
+| live-exact | wow direct | 1 | 434 | 435 | 1 | 37.285 |
+| live-landing | free delayed | 4 | 439 | 440 | 11 | 234.815 |
+| live-exact | free delayed | 1 | 179 | 180 | 10 | 247.856 |
+| live-exact | free delayed | 3 | 396 | 397 | 13 | 245.430 |
+| live-landing | wow delayed | 3 | 614 | 621 | 15 | 245.037 |
+| live-landing | wow delayed | 4 | 709 | 710 | 11 | 382.932 |
+
+In the saved `window-records.zip`, match Bo's `TRY` and `SUBMIT` to the server's
+`REQUEST` and `ANSWER` by run and request. Find first ground after takeoff in
+`END`. Subtract the first owner `DRAW` with Beam from the first subsequent draw
+without it, using the original nanoseconds. Check Alva's target cast over the
+same trial. These intervals measure draw state. In the longest case the server
+answered 121.395 ms after the press check, but the first clear draw was at
+383.075 ms. The interval includes delivery and frame scheduling.
+
+Change 4 must investigate all eight alongside the successful landing ticks
+and the 11 early requests without bars. Measure the cost to legitimate casts
+of avoiding those 19–37 ms direct and 235–383 ms delayed false starts.
+The original uninstrumented Beam recording remains unresolved.
+
+### Offline and comparison checks
 
 An offline Studio probe loaded the two real bodies in each set and pressed Beam
 at four points in a standing jump. With takeoff on step 1, the HUD showed no
 bar for a press on 1 or 49 and showed Beam for a press on 50 or 51.
-
 
 The full Rehearse report matched `e4ac02a` byte for byte. So did all 42,000
 paired movement records and the controlled delivery profiles. The 254 comparisons

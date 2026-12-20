@@ -122,8 +122,10 @@ preserves interrupt order for impossible jumps and leaves instants in command or
 with immediate press feedback. [Prediction](audit/audit-14-prediction.md#change-3-predicting-a-cast-near-takeoff-and-landing)
 still refuses a settled ascent and preserves grounded bars and instant attacks.
 [Live checks](audit/movement-foundation.md#live-cast-timing) admitted Beam on the
-actual landing tick in both sets, directly and with loss. An earlier arrival can
-still fail. Cross-step association and the original Beam recording remain open.
+actual landing tick in both sets, directly and with loss. Change 4 will investigate
+[eight predicted bars before refusal](audit/movement-foundation.md#predicted-beam-bars-before-refusal)
+lasting 19–37 ms directly and 235–383 ms with delay and loss. Cross-step
+association and the original Beam recording remain open.
 The 42,000 server and owner records and controlled profiles matched `e4ac02a`.
 All 254 comparisons passed the existing Hello procedure. No new packets or tuning.
 
