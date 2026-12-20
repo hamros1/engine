@@ -129,6 +129,15 @@ association and the original Beam recording remain open.
 The 42,000 server and owner records and controlled profiles matched `e4ac02a`.
 All 254 comparisons passed the existing Hello procedure. No new packets or tuning.
 
+**Change 4, section 1.** A grounded cast refused locally for movement just
+after the last direction goes up now submits immediately, without a predicted
+bar or cooldown. Pending jumps retain their existing handling. In the
+[release measurements](audit/movement-foundation.md#release-measurements)
+all 48 presses reached the server. Pair started 24 direct casts and refused
+24 with delay and loss. Live, even direct requests could beat the stopped
+input. All eight uncancelled release attempts were refused. All four live
+controls after a sampled stop launched. Landing association remains open.
+
 ## Playing without WoW's files
 
 `data/content_sets.txt` lists what the programs load together: `wow` reads pictures, bodies and sounds from the developer's own client, `free` uses what lies in

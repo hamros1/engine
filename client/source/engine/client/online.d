@@ -151,7 +151,8 @@ final class Online
         wire.CastSpell message;
         bool predict;
         const reason = feedback.press(client, play.world, play.own, spell, play.targeting.target,
-            view.number(play.targeting.target), message, predict, play.actions.controls.pendingJump);
+            view.number(play.targeting.target), message, predict, play.actions.controls.pendingJump,
+            play.actions.controls.pendingRelease);
         if (reason)
         {
             const failed = GameEvent(CastFailed(play.own, spell, reason));

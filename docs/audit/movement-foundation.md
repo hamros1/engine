@@ -765,3 +765,61 @@ The full Rehearse report matched `e4ac02a` byte for byte. So did all 42,000
 paired movement records and the controlled delivery profiles. The 254 comparisons
 passed the [existing Hello procedure](#protocol-comparison). No replacement
 reference files, field exclusions or tolerances were used.
+
+## Change 4, section 1. Releasing movement between samples
+
+WoW's `CGUnit_C::CheckAndReportSpellInhibitFlags` in `Unit_C.cpp` checks
+movement for `Spell_C_CastSpell` in `Spell_C.cpp`. Our input sampling can
+leave that check one sample behind a key release. In the controlled stop case
+the player runs for 12 samples, releases W and presses Beam before the next
+sample. Previously all 48 presses failed locally.
+
+Our client keeps the last sample's effective travel and whether a real key
+or mouse button release has since ended all directional input. Opposing
+keys, a remaining travel binding and focus loss cannot establish that edge.
+The next sample, renewed travel input or focus loss clears it. Casting reads
+the edge without taking an input or consuming a pending jump.
+
+Only a grounded first failure of moving with that edge and no pending jump
+gets the extra permission to submit. Earlier failures keep their priority.
+The usual uncertain request gives immediate button and press feedback and
+retains its own cancellation identity. The cast, resources and timers await
+the server. The server may still see movement and refuse, including when
+the stopped sample has arrived but has yet to run. No retry or server wait.
+This decision leaves landing and cross-step association open.
+
+### Release measurements
+
+Studio Pair used both sets, seeds 31 and 32, and 12 offsets spaced 17 ticks
+apart on each link. The released input and Beam press were consecutive
+events before the next sample. Per content set, 12 direct requests started
+at +2 ticks and launched at +124. Both views first showed the cast at +2.
+With 100 ms each way and 2% simulated loss, 12 reached the server at +7 or
++8 while moving. No starts or bars. The owner received eight refusals at +13,
+two at +14 and two at +15 (median 217 ms, maximum 250 ms at 60 Hz).
+All 48 submissions matched the isolated send experiment exactly. The other
+480 cases and 80 ordering scenarios matched the earlier investigation byte
+for byte. Pair uses dummy presentation clips for the wow timing fixture.
+
+A separate live check used a server and two Studio windows with the real
+content in each set. X11 delivered W-up and Beam in one batch after a run.
+All eight uncancelled presses submitted once. The server refused six direct and two
+delayed requests for movement. The first stationary server step followed
+the decision by one to four ticks. For example, in free the client had input
+128 when it pressed. The server used 126 on tick 128 and stopped on input
+129 at tick 131. Pair's direct schedule happened to process both together.
+A direct connection alone does not ensure this ordering.
+
+From key handling to the owner's answer, the six direct intervals were
+13.9–20.5 ms. Delayed intervals were 240.6 ms in free and 309.4 ms in wow.
+The client queued the press cue within 0.27 ms. Neither window drew
+a cast bar. In four more runs Escape sent one cancellation per request. One
+direct request started and stopped in the same step, three were refused
+and none launched. In four separate controls with a 200 ms pause before
+the key (ours, harness only), all started and launched. The owner drew
+the predicted bar within 0.3 ms. These are instrumented event and draw
+times on one host. They exclude monitor and speaker latency.
+
+The 29 earlier live cases, eight early bars and original unresolved Beam
+recording remain separate. This change cannot settle the order in which
+the server consumes a stop and receives a spell.

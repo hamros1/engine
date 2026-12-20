@@ -23,7 +23,8 @@ struct Feedback
     }
 
     CastFailure press(ref ClientState client, World world, UnitId own, SpellId spell, UnitId target,
-        ushort number, out wire.CastSpell message, out bool predictInstant, bool pendingJump = false)
+        ushort number, out wire.CastSpell message, out bool predictInstant, bool pendingJump = false,
+        bool pendingRelease = false)
     {
         auto caster = world.unit(own);
         const reason = whyNot(world, caster, spell, target, false);
@@ -33,9 +34,10 @@ struct Feedback
         const disputed = client.world.own && client.world.own.movementUncertain;
         // A wind-up may reach the server on landing or takeoff. An otherwise
         // queueable global cooldown can also end by this input (see below).
-        const boundary = needsMovementDecision(world, caster, spell,
-            queued ? CastFailure.none : reason, pendingJump) &&
-            (caster.body_.medium != Medium.air || canLand(world.map, world.rules.movement, caster.body_));
+        const boundary = (pendingRelease && !pendingJump && caster.body_.medium == Medium.ground &&
+                reason == CastFailure.moving) ||
+            (needsMovementDecision(world, caster, spell, queued ? CastFailure.none : reason, pendingJump) &&
+                (caster.body_.medium != Medium.air || canLand(world.map, world.rules.movement, caster.body_)));
         // Preserve the first failure. Only the server can decide what comes after
         // a disputed spatial test (including missing power or combo points).
         if (reason && !unknownTarget && !queued && !boundary && !(disputed && spatial(reason)))
