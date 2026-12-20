@@ -149,6 +149,14 @@ ends with a four-byte stopInput, initially zero. See audit 8 §4 for the byte co
 release now identifies the last sampled direction or the first neutral sample.
 Press feedback, prediction, cancellation and send time are unchanged.
 
+**Change 4, stop admission.** The server can keep a grounded movement refusal
+until one verified neutral input. Command order, cancellation and queue ownership
+are described in [the movement audit](audit/movement-foundation.md#grounded-stop-admission).
+The preserved schedules recovered 40 of 42 delayed movement refusals. In
+both remaining cases the server guessed the named successor before its arrival.
+Live, all eight releases launched. All four matching cancellations prevented
+launch. Landing across steps and the original Beam recording remain unresolved.
+
 ## Playing without WoW's files
 
 `data/content_sets.txt` lists what the programs load together: `wow` reads pictures, bodies and sounds from the developer's own client, `free` uses what lies in

@@ -8,7 +8,6 @@ import engine.core.flags : Flags;
 import engine.core.table : Key, Table;
 import engine.core.time : fromMs, Tick, Ticks, ticksPerSecond, toMs;
 import engine.game.collision : CollisionMap;
-import engine.game.control : moveOf;
 import engine.game.defs : ClassId, Hand, ModeId, SpellId, Stat;
 import Event = engine.game.events;
 import engine.game.events : AuraBlocked, AuraEnd, AuraRemoved, CastFailed, CastFailure, CastLaunched, CastStopped, Damaged, GameEvent, MatchEnded,
@@ -16,7 +15,7 @@ import engine.game.events : AuraBlocked, AuraEnd, AuraRemoved, CastFailed, CastF
 import engine.game.rules : Rules;
 import engine.game.space : canSee, distance;
 import engine.game.step : CancelAuraAction = CancelAura, Command, StartAttack, step, StopAttack, StopCastingAction = StopCasting, UseSpell;
-import engine.game.unit : Body, Unit, UnitId;
+import engine.game.unit : Body, Unit, UnitId, WaitingStop;
 import engine.game.world : World;
 import engine.protocol;
 import Wire = engine.protocol.messages;
@@ -118,6 +117,7 @@ final class Area
         auto unit = &world.unit(who);
         unit.cast_.request = 0;
         unit.queued.request = 0;
+        unit.waitingStop = WaitingStop.init;
         auto player = &players[who.value - 1];
         Player empty = {spells: player.spells};
         *player = empty;
@@ -150,6 +150,8 @@ final class Area
             return;
         player.newestRequest = message.request;
         player.open ~= Request(message.request, SpellId(message.spell));
+        if (message.stopInput)
+            player.stopInputs[message.request] = message.stopInput;
         ask(who, UseSpell(SpellId(message.spell), UnitId(message.target), message.request));
     }
 
@@ -209,10 +211,8 @@ final class Area
         Command[] commands;
         foreach (i, ref player; players)
         {
-            if (player.moves)
-                commands ~= Command(UnitId(cast(uint) i + 1), typeof(Command.action)(moveOf(player.inputs.take())));
-            commands ~= player.commands;
-            player.commands = null;
+            const who = UnitId(cast(uint) i + 1);
+            player.append(commands, world.unit(who));
         }
         const starts = world.now.number == 0;
         const events = step(world, commands);

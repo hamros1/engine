@@ -45,12 +45,14 @@ package bool requestCast(World world, ref Unit caster, SpellId spell, UnitId tar
 {
     if (reason == CastFailure.none)
     {
+        caster.waitingStop = WaitingStop.init;
         begin(world, caster, spell, target, request);
         return false;
     }
     if (mayQueue(world, caster, spell, reason))
     {
         Cast waiting = {spell: spell, target: target, request: request};
+        caster.waitingStop = WaitingStop.init;
         caster.queued = waiting;
         return true;
     }

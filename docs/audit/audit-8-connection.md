@@ -327,7 +327,9 @@ enum MatchPhase : ubyte { waiting = 1, running = 2, over = 3 }
   it carries remaining global time on re-entry and when a spell queued by the previous connection starts. An old request number must never be needed.
   WC:Object/ObjectClient/Player_C.cpp:4198-4225, `Packet_SMSG_INITIAL_SPELLS`, reads remaining spell and category cooldowns. TC:Entities/Player/Player.cpp:2749
   and Spells/SpellHistory.cpp:238, and CM:Entities/Player.cpp:3456 agree on those fields. None of those login messages has our separate global time.
-- **Each `CastSpell` gets one answer when it begins or is refused.** A cast that fails at its very end gets a second one with the reason. A request in the queue waits for its answer; one that left the queue without being
+- **Each `CastSpell` gets one answer when it begins or is refused.** A cast that fails at its very end gets a second one with the reason. A grounded stop wait also keeps its original number open until start,
+  refusal or cancellation. Replacement and cancellation report dropped. Disconnect
+  discards this wait. A request in the queue waits for its answer; one that left the queue without being
   tried, because a later press took its place or its target vanished, is answered `dropped`, and the player is told nothing. When one's own cast is stopped or interrupted, the global cooldown ends with it.
   If a queued cast starts in the same step, the server must report its global cooldown after the stop, even if an earlier answer already included it.
 - A request number that is not higher than the last one is ignored. Within one connection TCP repeats nothing; after a reconnect the numbers begin again.

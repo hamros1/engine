@@ -3,18 +3,21 @@ module engine.server.player;
 
 import engine.core.bytes : ByteWriter;
 import engine.core.time : Tick;
+import engine.game.control : moveOf;
 import engine.game.defs : SpellId;
 import engine.game.events : CastFailure;
-import engine.game.step : Command;
-import engine.game.unit : UnitId;
+import engine.game.step : Command, UseSpell;
+import engine.game.unit : Medium, Unit, UnitId;
 import engine.game.world : World;
 import engine.protocol;
 import engine.protocol.schema : Channel;
 import engine.server.cooldowns : Timers;
 import engine.server.intent : InputQueue;
+import engine.server.stops : StopEvidence;
 import engine.server.translate;
 import std.algorithm : canFind, filter;
 import std.array : array;
+import std.sumtype : match;
 
 /// A message for one player. The unit is the player's own.
 struct Outgoing
@@ -44,6 +47,8 @@ package struct Player
 {
     bool present, moves, ready, rejoining;
     InputQueue inputs;
+    private StopEvidence stops;
+    uint[uint] stopInputs;              /// hints by request, only until this poll is complete
     Command[] commands;
     Told[] told;                        /// by unit
     UnitId target;
@@ -56,6 +61,36 @@ package struct Player
     Outgoing[] outgoing;
 
 @safe:
+
+    /// The last movement packet of a poll may follow its cast. Bind hints
+    /// only now, before passing any command on to the simulation.
+    void append(ref Command[] batch, const ref Unit unit)
+    {
+        if (moves)
+        {
+            const input = inputs.take();
+            stops.observe(inputs, input);
+            batch ~= Command(unit.id, typeof(Command.action)(moveOf(input)));
+        }
+        if (stopInputs.length)
+        {
+            foreach (ref command; commands)
+                command.action.match!(
+                    (ref UseSpell use) { use.stopAt = stops.boundary(inputs, stopInputs.get(use.request, 0)); },
+                    (ref _) {});
+            stopInputs = null;
+        }
+        batch ~= commands;
+        commands = null;
+
+        // A fresh start, reservation or cancellation may supersede this
+        // specific request in the simulation. Never act on its replacement.
+        auto decision = stops.decision(unit.waitingStop);
+        if (unit.waitingStop.request && unit.body_.medium != Medium.ground)
+            decision.request = unit.waitingStop.request;
+        if (decision.request)
+            batch ~= Command(unit.id, typeof(Command.action)(decision));
+    }
 
     // ---- the player's own casts
 
@@ -76,7 +111,8 @@ package struct Player
         Request[] waiting;
         foreach (item; open)
         {
-            if (unit.queued.spell && unit.queued.request == item.number)
+            if ((unit.queued.spell && unit.queued.request == item.number) ||
+                unit.waitingStop.request == item.number)
                 waiting ~= item;
             else
                 sendAnswer(world, who, item, unit.alive ? CastResult.dropped : CastResult.dead);

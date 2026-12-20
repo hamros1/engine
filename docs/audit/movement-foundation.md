@@ -823,3 +823,107 @@ times on one host. They exclude monitor and speaker latency.
 The 29 earlier live cases, eight early bars and original unresolved Beam
 recording remain separate. This change cannot settle the order in which
 the server consumes a stop and receives a spell.
+
+## Grounded stop admission
+
+Change 4 section 2, ours. Reference 47f3a16. The client and emulator movement
+checks described under Change 3 still apply. The input association and ordering
+below are specific to our separately delivered movement and commands.
+
+### What can be established
+
+The client sends immediately. On release the last actual local sample N is
+still moving. On the first sampled stop N is neutral. The server checks its
+own numbered inputs after the poll, including packets delivered after CastSpell.
+A peer can identify an existing buffered transition. Physical key order cannot
+be established from these channels. Ordinary legal actions always run normally.
+An absent, forged or stale hint never changes their admission.
+
+For a new wait the current take must be real movement on the ground. Every
+input from there through the last moving sample must be present and travelling.
+A moving N admits only neutral N+1, which may still be missing. A neutral N
+requires the moving N−1. Opposing directions are not a neutral release. An
+already consumed stop gives no wait. A server hold repeats the cursor and
+consumes nothing. A guess, skip, jump (including recovery), departure from the
+ground or wrong successor invalidates the association. Retransmission cannot
+restore it. There is no new time window. The existing input buffer bounds
+the suffix and only one additional successor may be outstanding.
+
+### Who owns the choice
+
+Only a request reaching the movement failure and passing the remaining cost
+and combo checks can wait. No bar, timer or resource is reserved on the server.
+An ordinary queue entry excludes a wait. Each actor steers and processes
+fresh commands before resolving the surviving old request in that actor's
+slot, before the next actor. A legal instant, a wind-up, another eligible
+wait or an accepted ordinary queue reservation displaces the unstarted
+choice permanently. Immediate rejection leaves it intact. On the stop tick
+Shard can therefore launch before Beam starts. After start the ordinary
+active-cast rules apply. Lash ordered before the start finds nothing to
+interrupt. Ordered after it, Lash can interrupt the new cast.
+
+Queue reservation can precede range validation. In the regression with Pin
+ready at 1503, the queue reserves at 1501. At 34 yards Pin then fails and
+at 33 it passes (30 + twice 1.5). Beam reaches 38. Neither a later failure
+nor cancellation revives Beam. A matching Escape removes the named wait.
+A decision carries the incoming request number, so expiry cannot clear a
+fresh wait. The surviving stop rechecks the original target, costs, cooldowns,
+current cast time and other ordinary requirements once. A failed check ends
+the request without queueing it. Each request gets one initial answer. The
+existing separate failure at completion still applies. Death, match end and
+loss of the connection discard pending stops. Reconnect starts a new identity
+space. This retains the ordered AreaReady dependency from Change 2.
+
+### Controlled measurements
+
+Same Pair seeds 31/32, both sets, direct and 100 ms each way with 2% loss.
+The 48 releases and 48 first stopped samples are separate. Direct starts
+remain at +2 and the owner bar starts at +2 on release or immediately on a
+sampled stop. Of 42 delayed movement refusals, 22 releases and 18 sampled
+stops now launch. In both sets at offset 1 the last moving input was 57.
+The server guessed 58 at +8, and received it at +9. The one refusal arrived
+at +15, two steps later than before. No bar started. All 486 other unchanged
+rows of the 528, including the 432 outside stops, and 80 ordering scenarios
+match the reference exactly. This includes the unresolved landing cases.
+
+Recovered starts only, in 60 Hz steps from press. Ranges include both sets.
+
+| Press | Server start | Extra steps after receipt | Owner bar | Observer bar | Owner answer delay vs refusal |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Release | 8–10 | 1–3 | 14–17 | 14–21 | 1–4 |
+| First stopped sample | 8–9 | 1–2 | 0 | 14–20 | 1–3 |
+
+The wind-up still lasts 122 steps from server start. From first observer
+bar to server launch there were 111–116 steps, before allowing for delivery
+of an interrupt. No elapsed wait is credited to the cast.
+
+### Live measurements
+
+Two Studio windows and a server on one host, private X11 display, both sets.
+Instrumented the key, submission, request, simulation, answer and first draw
+in a disposable copy. The draw times exclude monitor latency. Each cell below
+is the median milliseconds from key-down for four releases, two per set.
+
+| Link | Server start | Owner bar | Observer bar |
+| --- | ---: | ---: | ---: |
+| Direct | 37.6 | 58.6 | 49.3 |
+| 100 ms each way, 2% loss | 188.9 | 320.1 | 322.7 |
+
+All eight submitted in the key handler and launched. The server waited 1–2
+steps direct and 3–5 delayed. The four settled controls (200 ms after release,
+harness only) started at receipt and launched. All four matching Escapes
+dropped the wait with no bar or launch. These are fresh runs. The eight
+historical refusals lack input provenance and remain separate observations.
+
+### Exact comparison
+
+Preserved the original recordings and rhythm.sha256. From the 27 old wire
+layouts, independently computed FNV-1a over the original gate text and then
+over the same text with only stopInput:uint; appended to CastSpell. The
+Hello prefixes in little-endian decimal bytes are 219 28 219 199 76 4 83 113
+and 48 60 180 165 117 238 110 98. Verified the old eight traces against
+the original hashes and the 47f3a16 recordings. Derived expected SHA-256
+values from those old bytes before changing the schema. Each trace changes
+only two Hello prefixes and gains four zero bytes per ordinary CastSpell
+(34 casts in total). Compared complete new files against those hashes.
+No recorder change, ignored fields, tolerance or replacement baseline.

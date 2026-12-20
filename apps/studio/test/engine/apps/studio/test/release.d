@@ -46,26 +46,28 @@ unittest // Direct: stopped input and request together. With seeds 31/32 the req
         assert(client.world.casts.canStop && !client.world.casts.shown.spell);
         assert(!client.world.casts.shown.globalLeft(client.nowMs) && pair.windows[0].screen.player.power == power);
         int answers, launches;
-        // Direct start at +2. 2500 ms with 784 haste gives 2017 ms or 122 ticks.
-        foreach (t; 1 .. 130)
+        // Direct starts at +2. With loss the last moving input is used at +7,
+        // the real stop at +8, and both clients see it at +14. 2017 ms is 122 ticks.
+        foreach (t; 1 .. 139)
         {
             pair.run(1);
-            const casting = !delay && t >= 2 && t < 124;
+            const casting = delay ? t >= 8 && t < 130 : t >= 2 && t < 124;
+            const visible = delay ? t >= 14 && t < 136 : casting;
             assert(w.unit(own).isCasting == casting);
-            assert(!!client.world.casts.shown.spell == casting);
-            assert(!!pair.connections[1].client.world.units[client.world.area.you].casting.spell == casting);
+            assert(!!client.world.casts.shown.spell == visible);
+            assert(!!pair.connections[1].client.world.units[client.world.area.you].casting.spell == visible);
             foreach (answer; client.world.answers)
             {
                 ++answers;
-                assert(answer.request == 1 && answer.tick == step + (delay ? 7 : 2));
-                assert(t == (delay ? 13 : 2) && answer.result == (delay ? CastResult.moving : CastResult.done));
+                assert(answer.request == 1 && answer.tick == step + (delay ? 8 : 2));
+                assert(t == (delay ? 14 : 2) && answer.result == CastResult.done);
             }
             foreach (ref event; w.events)
                 event.match!(
-                    (const CastLaunched e) { assert(e.caster == own && e.request == 1 && t == 124); ++launches; },
+                    (const CastLaunched e) { assert(e.caster == own && e.request == 1 && t == (delay ? 130 : 124)); ++launches; },
                     (const _) {});
         }
-        assert(answers == 1 && launches == !delay && !client.world.casts.canStop);
+        assert(answers == 1 && launches == 1 && !client.world.casts.canStop);
     }
 }
 
@@ -197,5 +199,34 @@ unittest // Only a live ground transition on a movement-sensitive wind-up identi
         assert(message.stopInput == (jump || instant ? 0 : last));
         assert(predicted == instant);
         assert(!!link.client.world.casts.shown.spell == (sampled && !instant && !jump));
+    }
+}
+
+unittest // Offset 1. Press at 57, guess 58 at +8. The real stop arrives at +9, too late.
+{
+    foreach (set; ["free", "wow"])
+    {
+        auto pair = new Pair(true, caster, melee, 12, set);
+        pair.run(17);
+        press(pair, Key.tab);
+        pair.key(0, Key.w);
+        pair.run(12);
+        pair.key(0, Key.w, false);
+        auto client = &pair.connections[0].client;
+        assert(client.world.own.state.lastInput == 57);
+        press(pair, Key.digit3);
+        int answers;
+        foreach (t; 1 .. 36)
+        {
+            pair.run(1);
+            assert(!client.world.casts.shown.spell);
+            assert(!pair.connections[1].client.world.units[client.world.area.you].casting.spell);
+            foreach (answer; client.world.answers)
+            {
+                ++answers;
+                assert(answer.request == 1 && answer.tick == 71 && t == 15 && answer.result == CastResult.moving);
+            }
+        }
+        assert(answers == 1 && !client.world.casts.canStop);
     }
 }

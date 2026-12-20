@@ -93,6 +93,8 @@ private void escape(World world, ref Unit unit) @safe
     {
         if (other.attacking == id)
             other.attacking = UnitId.init;
+        if (other.waitingStop.target == id)
+            other.waitingStop = WaitingStop.init;
         if (other.queued.target == id)
             other.queued = Cast.init;
         if (other.isCasting && other.cast_.target == id)

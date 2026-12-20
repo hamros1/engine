@@ -115,6 +115,12 @@ struct InputQueue
         return next - 1;
     }
 
+    /// Only accepted steering, never a guess or a late jump recovered on a different input.
+    package MoveInput sample(uint number) const
+    {
+        return number && has(number) ? slots[number % $] : MoveInput.init;
+    }
+
     private bool has(uint number) const
     {
         return slots[number % $].number == number;

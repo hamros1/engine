@@ -13,6 +13,7 @@ public import engine.game.movement : Move;
 import engine.game.movement : steer;
 import engine.game.powers : regenerate;
 import engine.game.space : canSee, mayAttack, mayTurn, move;
+import engine.game.stops : resolve, waitForStop;
 import engine.game.swing : updateSwings;
 import engine.game.unit;
 import engine.game.world : World;
@@ -20,7 +21,16 @@ import std.math : isFinite;
 import std.sumtype : match, SumType;
 
 /// The request is the player's number for it, and comes back in the events.
-struct UseSpell { SpellId spell; UnitId target; uint request; }
+struct UseSpell
+{
+    SpellId spell;
+    UnitId target;
+    uint request;
+    uint stopAt;            /// neutral input verified by the server, zero for ordinary admission
+}
+
+/// Resolve only the request carried into this actor's turn.
+struct ResolveStop { uint request; bool reached; }
 
 /// Without a number it stops whatever is cast.
 struct StopCasting { uint request; }
@@ -32,7 +42,7 @@ struct CancelAura { SpellId spell; }
 struct Command
 {
     UnitId unit;
-    SumType!(Move, UseSpell, StopCasting, StartAttack, StopAttack, CancelAura) action;
+    SumType!(Move, UseSpell, ResolveStop, StopCasting, StartAttack, StopAttack, CancelAura) action;
 }
 
 const(GameEvent)[] step(World world, const Command[] commands) @safe
@@ -78,6 +88,9 @@ const(GameEvent)[] step(World world, const Command[] commands) @safe
     inTurn!regenerate(world);
     inTurn!updateCombat(world);
     updateMatch(world);
+    if (world.ended)
+        foreach (ref unit; world.units)
+            unit.waitingStop = WaitingStop.init;
     return world.events;
 }
 
@@ -114,10 +127,16 @@ private void obey(World world, ref Unit unit, const ref Command command, size_t 
             const reason = whyNot(world, unit, use.spell, use.target, false);
             if (needsMovementDecision(world, unit, use.spell, reason, pendingJump))
                 deferred ~= Deferred(unit.id, use, index);
-            else if (requestCast(world, unit, use.spell, use.target, use.request, reason))
+            else if (!waitForStop(world, unit, use, reason, pendingJump) &&
+                requestCast(world, unit, use.spell, use.target, use.request, reason))
                 queuedAt[unit.id] = index;
         },
+        (const ResolveStop decision) {
+            resolve(world, unit, decision, pendingJump);
+        },
         (const StopCasting stop) {
+            if (stop.request && unit.waitingStop.request == stop.request)
+                unit.waitingStop = WaitingStop.init;
             if (stop.request)
                 foreach (ref pending; deferred)
                     if (pending.unit == unit.id && pending.use.request == stop.request)

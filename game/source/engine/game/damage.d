@@ -148,6 +148,7 @@ private void die(World world, ref Unit unit, UnitId killer) @safe
         stopCast(world, unit, killer);
     removeAuras(world, unit, AuraEnd.died, (const ref aura) => !world.rules.isPassive(aura.spell));
     leaveCombat(world, unit);
+    unit.waitingStop = WaitingStop.init;
     unit.queued = Cast.init;
     unit.attacking = UnitId.init;
     unit.comboPoints = 0;
