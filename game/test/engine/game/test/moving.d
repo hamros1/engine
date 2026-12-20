@@ -198,3 +198,50 @@ private bool near(float a, float b, float by = 0.02f) @safe
         assert(walker.body_.medium != Medium.air);      // nobody hangs anywhere
     }
 }
+
+@safe unittest // Baseline: losing all horizontal speed on a wall permits another choice in midair.
+{
+    import engine.core.flags : Flags;
+    import engine.game.control : Button, MoveInput, moveOf, ownState, predict;
+
+    auto world = new World(new Rules(baseline()), buildCollision(smallArena()), elimination, 1);
+    world.spawn(mage, 80, 0, Body(Vec3(-15, 10, 0), 0));
+    world.spawn(rogue, 80, 1, Body(Vec3(-20, 10, 0), PI));
+    auto owner = ownState(world, first, 0);
+    foreach (uint number; 1 .. 61)
+    {
+        auto keys = Flags!Button(number <= 2 ? Button.forward : Button.left);
+        if (number == 1)
+            keys.add(Button.jump);
+        const input = MoveInput(number, keys);
+        predict(world.map, world.rules.movement, owner, input);
+        step(world, [order(first, moveOf(input))]);
+        const body_ = world.unit(first).body_;
+        assert(owner.body_ == body_ && owner.lastInput == number);
+        if (number == 2)
+        {
+            // West face at -14.5, feet one radius short. Height after 2/60 s is 0.254466.
+            assert(near(body_.position.x, -14.833333f, 1e-5f) && near(body_.position.z, 0.254466f, 1e-5f));
+            assert(body_.medium == Medium.air && body_.velocity.x == 0 && body_.velocity.y == 0);
+            owner = ownState(world, first, number);
+        }
+        if (number == 3)
+        {
+            assert(body_.medium == Medium.air && body_.velocity.y == 7);
+            assert(near(body_.position.y, 10 + 7.0f / 60, 1e-5f));
+        }
+    }
+    assert(owner.body_.medium == Medium.ground);
+}
+
+@safe unittest // Baseline: a pending standing jump lets a cast start before movement stops it in the same step.
+{
+    auto world = duel(baseline(), mage, rogue, 5);
+    const events = step(world, [order(first, Move(still, 0, true)), use(first, "fireball", second)]);
+    assert(events.length == 2);
+    assert(events[0 .. 1].only!CastStarted.length == 1);
+    assert(events[1 .. 2].only!CastStopped.length == 1);
+    assert(!world.unit(first).isCasting && world.unit(first).body_.medium == Medium.air);
+    // 7.9555 / 60 - 19.2911 / (2 * 60 * 60)
+    assert(near(world.unit(first).body_.position.z, 0.129912f, 1e-6f));
+}

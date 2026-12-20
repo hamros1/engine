@@ -48,7 +48,15 @@ fit beside it. At 1920×1080 the Stealth button tooltip also fit at bottom right
 World clicks use the coordinates from the button press itself. Focus controls hover visibility
 separately. Two clients in each set confirmed that clicking the enemy selects it and clicking
 empty sky leaves no target, whether the press arrives before or after focus returns.
-The next step is review and play.
+
+**Movement foundation, ready for review.** From the tooltip merge at `71f9dc7`. The only runtime change
+extracts horizontal air input into private `airVelocity` inside the same movement step.
+The [audit](audit/movement-foundation.md) records five baseline cases, current defects and the state
+needed for future movement. No steering, new action, animation, packet or gameplay change.
+Full checks passed before and after. All 254 reference files and all 42,000 server and prediction
+pairs matched their baselines. Twelve players ran in simulation. Two Studio clients ran in both
+sets, direct and with loss. One delayed Beam press after jumping was refused as moving and did
+not repeat on either build. No movement tuning has been approved.
 
 ## Playing without WoW's files
 
@@ -397,7 +405,7 @@ finish. *No*: at most mentioned. **A subject that is not *yes* gets researched b
 | Weapons, swing timers, hit tables, armour, resilience | Yes | audit 1 §5-8 | done |
 | Spells, auras, procs, stacking, diminishing returns | Yes | audit 2 | done |
 | Early casts in 3.3.5a | Partly | [Client, timing evidence and emulators](audit/spell-queue-335a.md). Build 12340 can send during a longer cast once local cooldowns allow. The original server cutoff and replacement policy remain unverified | Before claiming exact Wrath timing |
-| Movement, collision, maps, visibility, stealth | Yes | audit 3 | done |
+| Movement, collision, maps, visibility, stealth | Yes | audit 3, [movement foundation](audit/movement-foundation.md) | baseline only |
 | Creatures, threat, encounters, quests, loot | Yes | audit 4. Pathfinding only in outline | Creatures |
 | Items, slots, sockets, enchantments, trade, mail, auction | Yes | audit 5 | Items |
 | A real set of level 80 PvP gear, as numbers | Yes | audit 12: season 8 totals, in `data/baseline`. Procs of trinkets and enchantments are left out. No 2010 character sheet found to compare with | Balance |

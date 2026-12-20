@@ -79,6 +79,11 @@ One repository, one dub package per module, one directory each.
 | `server` | Sessions, authority, visibility, saving: see [SERVER.md](SERVER.md) | Presentation |
 | `apps` | `main` for `game`, `server`, `cook`, `studio`: creates things, wires them, runs the loop. Also `rehearse`, a tool that plays client and server over a simulated bad connection and measures it | Logic |
 
+The server and offline game call `game.movement.stepBody` through `game.space.move`. Owner prediction and replay
+call it through `game.control.predict`. Inside the air step, private `airVelocity` handles horizontal input before
+`fly` applies gravity and contact response. The collision map is shared. The client never advances a second body
+from animation or from a visual correction. See the [movement audit](docs/audit/movement-foundation.md).
+
 ### Platform backends
 
 Chosen at compile time with `version (linux)` and `version (Windows)`. Both export the same names and a

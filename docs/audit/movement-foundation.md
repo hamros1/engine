@@ -1,0 +1,307 @@
+# Movement foundation
+
+20 December 2026. Base `71f9dc7`, after the tooltip merge. This is the reference for the
+[existing prediction contract](audit-14-prediction.md) and later movement proposals.
+
+The only change to running code is the extraction of private `airVelocity` from `fly` in
+[game.movement](../../game/source/engine/game/movement.d). The branch, assignments and floating-point
+order stay the same. Horizontal input still precedes gravity, displacement, landing and normal
+projection. The existing `stepBody` entry point, data, packet layout, animation and combat stay put.
+There are no new settings, modes, gameplay constants or exceptions. Everything below concerning a
+future action needs its own decision.
+
+## Evidence from WoW
+
+I read the reconstructed 3.3.5a client under `WoW/Source/Object`. Line numbers refer to the local files.
+
+| File and function | What it establishes |
+|---|---|
+| `MovementShared.cpp` 104 `CMovementShared::CalcCurrentSpeed`, 1188 `StartMove`, 1739 `Jump` | Ordinary speed recalculation treats falling specially. A moving jump can defer a new direction. A standing takeoff can still acquire one. Jump tests restrictions and enters falling. This supplies no steering angle or wall kick. |
+| `Movement.cpp` 639 `CMovement_C::RestoreMoveState`, 653 `SaveMoveState` | They preserve movement facts including the anchor, angles, flags, direction, speeds and elapsed fall time. Restoring just feet and facing would lose the continuation. |
+| `Movement.cpp` 5186 `ApplyMovement`, 4228 `CollideRequestMove` | Normal and spline motion share an outer update. The request path can test collision facets. Some spline paths bypass ordinary collision, which would violate our cover requirement. |
+| `ObjectClient/Unit_C.cpp` 7852 `ChooseMovementAnim`, 4460 `PlayBaseAnimation`, 2261 `PlayFallLandAnimation` | Movement state, speed and phase select and time the base cycle and landing. The clip does not authorize travel. |
+
+These functions describe the client. The fixed-step authority and replay policy are ours.
+I also read the local emulator checkouts. They disagree on travel details.
+
+- TrinityCore 3.3.5 `41e42a9` and AzerothCore `ad589e5`, `src/server/game/Handlers/MovementHandler.cpp`,
+  `WorldSession::HandleMovementOpcode` and `HandleMovementOpcodes` respectively, check movement reports
+  from the client and relay movement. In `Spells/SpellEffects.cpp`, `Spell::EffectCharge` (4242 and
+  5149), compare a contact destination with prepared path handling. Trinity's `Movement/MotionMaster.cpp`
+  `MoveCharge` (702) can hand motion to a generator or launch a spline.
+- CMaNGOS WotLK `3d7766e`, `src/game/MotionGenerators/MovementHandler.cpp` (404), `MotionMaster.cpp`
+  `MoveCharge` (548, 561) and `Spells/SpellEffects.cpp` (11264, 11300) also distinguish ordinary reports
+  from charge and knockback. Its charge checks freedom to move and can use a target-directed spline
+  with an extra unit of height and facing toward the target. These choices do not establish an authoritative wall stop for us.
+
+Use WoW's existing movement rows for ordinary speed, jump and gravity. None of these examples gives
+a reason to trust a reported position or adopt a particular charge endpoint. No client or emulator
+implementation was copied or translated.
+
+## Intentional behaviour today
+
+1. `client.input.controls` keeps held keys and a pending jump. Online, `ClientState.move` rounds
+   facing to wire precision before `Mover.step`. `game.control.moveOf` combines axes in that frame.
+   `steer` normalizes the wish, turns if allowed and retains the jump until the step. Offline Studio
+   supplies commands directly. Both paths use the same physical step.
+2. `server.intent.InputQueue` consumes at most one movement step per tick. It can repeat direction
+   without repeating jump for up to six guesses. It also holds, skips or catches up after stalls.
+   A late or skipped jump can travel to a newer input. `lastInput` includes guesses. Acknowledging
+   a number alone says nothing about whether a particular edge fired.
+3. `server.area.Area.advance` groups commands by seat, placing its movement before that seat's
+   queued commands. `game.step` increments time, recharges uses and obeys the command list in order.
+   An instant can resolve here, at the command-time positions. Then come movement, casts, missiles,
+   auras, swings, regeneration, combat and the match result. Rotation of `inTurn` does not reorder
+   the command list. Existing movement-sensitive casts can break before completing.
+4. `game.space.move` and `game.control.predict` call `stepBody`. Ground movement takes effect this
+   tick. Sideways uses forward speed. A facing projection below −0.35 selects backward speed, capped
+   by forward speed. The strongest increase and reduction apply, with no speed increase backwards.
+   `isMoving` sees unheld intent even against a wall, or any air state. A root or stun suppresses
+   horizontal input. Stun also prevents turning. A moving jump carries horizontal speed through a
+   later slow. A fresh choice uses current limits. Water checks depth and has its own surface jump.
+5. The owner restores a newer snapshot and replays newer numbered inputs. A guess past the local
+   head advances numbering. `Mover.shown` carries a picture offset, retaining 85% per step and
+   clearing it on death or above three yards. `Track.shown` samples other units 100 ms behind its
+   estimate of server time and can extend motion for up to 100 ms. Entry gives a pose and flags,
+   rejoin gets a snapshot, death can continue a fall and the final snapshot ends replay.
+   A wall can break sight for a cast without removing selection.
+
+## Five baseline cases
+
+These are observations of the old code, repeated unchanged after extraction. The first two have
+permanent tests in [moving.d](../../game/test/engine/game/test/moving.d). To keep the other layers
+out of the game test package, I ran the remaining cases in a separate local probe using their real
+public entry points. Its output, including the first two cases, matched byte for byte.
+
+| Case and reproduction | Result and interpretation |
+|---|---|
+| Jump east from (−15, 10, 0) in `small_arena`. Keep east for two ticks, then hold north. Restore `ownState` after tick 2. Compare server and owner bodies every step for 60 ticks. | The west wall is at −14.5. After two steps x is −14.833333, z is 0.254466 and both horizontal components are zero. On tick 3 the body gains 7 yd/s north and y becomes 10 + 7/60 while still airborne. Both paths agree through landing. **Existing limitation** of using zero as a proxy for an unchosen direction. |
+| From rest, send jump then a movement-sensitive cast in one step at five yards. | **Existing ordering defect relative to the proposal.** Fireball starts then stops. The probe also saw Beam start (2017 ms) then stop without launch. The first height is 7.9555/60 − 19.2911/(2 × 60²) = 0.129912 yd. The request sees no horizontal wish and the body is still grounded. |
+| Feed `Controls.handle` Space down then `focusLost` before `take`. Read twice. | **Existing input defect.** Held keys clear, but the pending jump survives. The two samples give true then false. |
+| Give `InputQueue` forward 1, take twice, deliver jump 2 twice and left 3, then take twice. | **Intentional late-jump recovery.** Missing 2 is guessed forward and counted. Step 3 gets left and one jump. Step 4 gets left alone. There is no way here to distinguish a late airborne press from a ground jump. |
+| Feed `Track.heard` poses (−14.85, 4, 0) at tick 1 and (−14.5, 3.65, 0) at tick 7. Query `shown(t + Track.delay)` and `map.deepest(capsuleAt(...))` for 1, 4 and 7. | **Existing presentation defect.** Both endpoints are free. The middle (−14.675, 3.825, 0) enters the corner by 0.0858455 yd. These are constructed samples on real geometry. The server did not walk through the wall. |
+
+The extraction preserves all five results.
+
+## Limits before adding movement
+
+### Authority, commands and input
+
+- Offline `Fight` integrates turning by frame and uses the unencoded facing. Online it is per
+  simulation step and quantized. Tiny differences matter at an angle threshold or seam. Equal
+  starting bodies and identical numbered inputs are the right comparison. Matching key times
+  across two windows cannot prove that. The offline path still lacks the in-memory connection.
+- `Controls.take` samples direction and consumes a Boolean press. Two presses can collapse,
+  and a direction released before the sample is lost. For a directional action, capture direction
+  at key-down in the same precision as replay. Decide precedence for multiple edges in a tick.
+  Clear pending input on loss of control, focus or life when approved. A held key or key repeat
+  must never synthesize an edge.
+- `protocol.MoveInput` supports a sequence. Studio sends one sample per step. The separate Rehearse
+  workload that repeats recent samples cannot establish redundancy for Studio. The ordered line
+  simulator delays a lost frame for retry. A truly absent number requires a separate queue test.
+  Guesses, holds, skips, pauses and large catch-ups break any assumed one-to-one relationship
+  between input numbers and world time.
+- A future edge needs one identity scoped to connection, match and input. Repeated copies may
+  recover it before consumption. Once skipped or guessed, expire an unseen directional action or
+  kick. An owner must be able to retire it even when an answer could never have been generated.
+  Resolve acceptance or refusal against its own identity when available. Do not reuse `lateJump`
+  for either action. Distinguish an airborne press from a new ground jump even across landing.
+  Preserve the baseline fighters' ordinary late jump policy.
+- Today `requestCast` can reject while casting, or queue for later. A generic cast packet lacks
+  movement direction and can arrive separately. Sending both a cast and an input would let the
+  same press be charged twice or start with stale direction. Use one numbered action path with
+  shared permission, readiness and spending checks. Reject a generic cast that lacks the matching
+  authorized intent. A key binding alone must grant no permission.
+- Within one unit, a future accepted start has to be known to the same-tick cast check while
+  displacement still occurs exactly once in the movement phase. Preserve instant range and sight
+  at command time, cast completion and swing timing, including move-compatible instants. A refused
+  start must leave unrelated queues intact. Check both actor orders for simultaneous attack and
+  control. A later control cannot rewind an earlier hit. A rule giving movement global priority
+  over all commands would change combat.
+- Two lifecycle risks from inspection deserve isolated tests before changing rules. `die` clears
+  direction while a pending jump can still be set. `stepBody` can move a dead body to continue
+  falling and has no independent alive check. `Area.leave` clears the player, but does not itself
+  clear the body's direction. Check death between command and movement, and disconnect while
+  steering. Do not assume the client clearing its own controls stops server travel.
+
+### Geometry and determinism
+
+`collision.d` tests the capsule against cooked triangles. There is no ordinary unit-to-unit blocker
+here. Selection, line of sight, camera obstruction and physical contact answer different questions.
+`slideAlong` divides a displacement into steps of at most half a radius. At each endpoint it tries
+up to eight overlap resolutions, with 0.0001 yd touching tolerance. `deepest` skips gaps below
+0.000001 yd and keeps the first equal-depth contact visited. A different triangle order can
+therefore choose a different normal. A nearest point near an edge need not give a face normal.
+
+The solver retains four non-floor normals at most. Floor contact is latched during the path.
+An unresolved substep restores position and can retain contacts from its failed trial. The lifted
+step test may choose a different route. Walking uses horizontal push-out against steep surfaces,
+flight projects velocity after displacement. Water is detected at the beginning of a step. None
+of those facts establishes the first blocking time, stable support at the final position, or a
+contact still present on the next step.
+
+For scale only, the unapproved 8 yd in 0.25 s would be 32 yd/s or 8/15 yd per step. On level
+ground that gives four substeps at the current radius. This arithmetic supplies no guarantee
+against tunnelling or climbing. Establish a bound or use a shared sweep before fast travel.
+Exercise thin faces, seams, ledges, stairs, slopes, ceilings, water, grazing approaches, blocked
+exits, inside corners and simultaneous support and wall. A kick would need a deterministic choice
+of valid opposing normal, approach evidence before projection and revalidation when still touching.
+Never infer contact from a camera ray, last frame's cache or a failed step-up. Test restored
+simulation at both sides of contact and on more than one compiler before claiming portability.
+
+### Prediction, observation and animation
+
+`Mover.answer` replays against the latest limits. `predict` advances `lastInput`, while `OwnState.at`
+stays at the report. It cannot age an expiring slow, stun or cooldown exactly across that replay.
+The snapshot also lacks launch history. Zero velocity can mean standing takeoff, a fall, control or
+a wall. Even a small residual horizontal component prevents the fresh choice in `airVelocity`.
+Reconstructing permission from that vector would create free speed after a collision.
+
+`MatchView.update` puts smoothed positions into the world used for display and feedback. Keep that
+world separate from authority and from the next physical step. Both `Mover.shown` and `Track`
+can draw through cover. Remote positions have 1/32 yd precision, medium switches by sample and
+extrapolation can outlast actual travel. A short action can start and stop between reports.
+Clipping a straight interpolation at a wall still loses the corner. Preserve the authoritative
+changes of path and prevent residual visual correction from crossing a solid surface.
+
+Ground velocity can describe requested speed against a wall. Remote velocity comes from successive
+display positions, so interpolation and correction can manufacture apparent speed. Base cadence and
+foot plants should eventually follow physical displacement with corrections excluded. Keep upper
+body actions, hit markers, control and death priority independent. Never replay a footfall, launch
+or landing on confirmation, or use clip phase to move the capsule. Leave camera collision, horizon,
+selection, facing and orbit independent of travel.
+
+The current `Animator.chooseBase` handles locomotion, airborne motion and landings. In `free` both
+turns use idle clip 1, jump starts on 6, continuation and fall share 7, and both landings use 8.
+The WoW mapping uses 11 and 12 for turns, 37 and 38 for jumping, 40 for falling and 39 and 187
+for landing. The current rows promise no distinct wall plant, low dash
+or reversal plant in both sets. Inspect the clips and approve any replacement or fallback before
+committing to a pose. No animation or camera change was made.
+
+## What must survive a correction
+
+These are information requirements for future review. The packet layout stays unchanged.
+
+| Information | Authority and owner replay | Reconnect or return to sight |
+|---|---|---|
+| Physical continuation | Server tick, feet, velocity, facing, ground/air/water, alive, turn and hold limits, speed factors, and any input still needed by the next step | Restore the owner before accepting new local input. Others need public pose and phase only. |
+| Air motion | Cause of takeoff, whether a first heading is still available, reference heading, remaining eligibility, consumed press and expiry, revalidated contact | Restore continuing physical facts. Discard old connection input and keep private permissions off observers. |
+| Active travel | Accepted action identity, fixed direction or validated path, start and progress, remaining duration, speed policy and termination or replacement | Restore current phase without repeating a start. Recover visible start, turn and end with server times and positions even inside one snapshot gap. |
+| Time and decisions | Input watermark plus correlated outcomes, exact control and cooldown boundaries, effective simulation steps through pauses | Reset numbering and local history across connection or match changes. A carried action retains its phase without borrowing a new request. |
+| Presentation | Reconcile immediately, smooth only the picture along legal space. Deduplicate cues by authoritative transition. Never replay combat rolls, cooldown spending or damage. | Remove hidden tracks and cues. A fresh visible pose can seed a continuing action without revealing a hidden source. Death and round end must supersede pending travel. |
+
+Use the existing typed protocol and translations if new facts become necessary. Budget owner and
+observer bytes independently at 6v6. A changed protocol hash also changes recorded connection
+headers and needs explicit comparison review. No such change here.
+
+## How later actions can share the step
+
+Keep ground, air and water as physical conditions. Let a validated effect supply travel to the
+same body for the existing step. Dash would capture the numbered direction, Lunge would derive a
+path or direction from a legal target and stop distance, and knockback would take an authoritative
+impulse from the hit. Forced motion must have an explicit replacement rule so velocities cannot
+accidentally add. Each still goes through one displacement and the same contact calculation.
+Use its result to stop, slide, land or fall according to the agreed rule. No teleport to an unchecked
+endpoint, second cast, Studio controller, per-spell integrator or duplicate cooldown.
+
+Before implementation decide eligibility in data, action binding and HUD, start precedence,
+interruption, slow and backward scaling, support loss, target tracking, expiry and collision
+responses. Validate combinations on load and check the gameplay restrictions on effect kinds.
+Footwork, steering, Dash and a possible later wall jump remain separate play decisions. Neither
+the prototype's proposed order nor its tuning changes the approved ability roadmap here.
+
+## Measurements before and after
+
+Same i9-13900K host, DMD 2.114.0, release builds. The routes, seeds and windows are ours.
+Probes ran in separate copies. No instrumentation is linked into the delivered game. All timing columns are median / 95th percentile, one run per
+case. Small timing differences here are insufficient to claim an improvement or regression.
+
+### Simulation and movement traffic
+
+I used the `Fight` and `Player` harness in `apps/rehearse/test/engine/apps/rehearse/test/world.d`
+with the actual content tables, first area and two map starts. The harness supports `perSide`.
+I ran one and six per side, alternating the two living weapon builds. Allies share a start.
+Each player has its own `ClientState`, decoder and memory connection. Match seed 1, line seed
+32 plus account. Loss means `LinkSimulation(100, 0, 2, 100)`, 100 ms each way, no jitter, 2%
+simulated loss with a 100 ms retry. This tests an ordered delayed stream.
+
+After 90 setup ticks, run 750 steps with input each tick. For the first 720, face 0 or π by
+seat parity, strafe left or right according to the parity of the sum of the step index divided
+by 60 and the zero-based player index divided by two (integer quotients). Jump on indices
+134, 234, 334, 434, 534 and 634. Use the first 120 steps to warm up, measure the next 600
+and drain for 30 with no buttons.
+
+For each step and player I recorded the server body and owner prediction together, before
+any drawing correction. Each body contributed ten floats (position, velocity, facing,
+direction) and two unsigned integers (medium, pending jump). All eight recordings matched
+their own pre-extraction files exactly, **42,000 pairs, 4,032,000 bytes**. This compares
+each timeline with its earlier run. Delayed prediction can differ from authority.
+
+**Calculated** framed movement traffic per player, per second at steady state with full visibility
+
+- Upstream, 4 framing bytes + 8 for newest and last snapshot + 1 count + 4 per input
+  (flags, facing, pitch). One input at 60 Hz gives 17 × 60 = **1,020 B/s**.
+- Downstream, 4 framing + 8 tick and input + 36 self + 1 count + 12 per other mover.
+  At 20 Hz, (49 + 12) × 20 = **1,220 B/s** for two and (49 + 132) × 20 =
+  **3,620 B/s** for twelve.
+
+**Measured** bytes use outgoing serialized movement input and incoming snapshot body lengths
+plus the four-byte frame, divided by ten seconds and player count. They exclude other messages,
+transport headers and retransmission traffic. This is application traffic measured at the two
+ends of the harness. Each row's byte and correction counts were identical before and after.
+The probe counted `Mover.answer` offsets strictly above 0.01 yd before visual smoothing.
+[Rehearse](../../apps/rehearse/source/engine/apps/rehearse/play.d#L107) counts offsets strictly
+above 0.011 yd. The counts below use the probe's threshold. Both record the maximum independently.
+The delayed twelve-player interval received 2,399 snapshots instead of 2,400.
+
+| Set | Players | Link | Measured B/s up / down | Corrections / answers | Maximum yd | Server µs before | Server µs after |
+|---|---:|---|---:|---:|---:|---:|---:|
+| free | 2 | direct | 1020 / 1220 | 0 / 400 | 0 | 8.00 / 14.80 | 6.70 / 14.30 |
+| free | 2 | loss | 1020 / 1220 | 17 / 400 | 3.568186 | 8.55 / 14.50 | 8.70 / 14.70 |
+| free | 12 | direct | 1020 / 3620 | 0 / 2400 | 0 | 62.10 / 106.10 | 62.30 / 105.70 |
+| free | 12 | loss | 1020 / 3618.49 | 89 / 2399 | 3.568186 | 61.70 / 104.30 | 60.80 / 104.60 |
+| wow | 2 | direct | 1020 / 1220 | 0 / 400 | 0 | 6.80 / 12.40 | 6.50 / 12.30 |
+| wow | 2 | loss | 1020 / 1220 | 17 / 400 | 3.568186 | 8.10 / 14.20 | 8.15 / 13.90 |
+| wow | 12 | direct | 1020 / 3620 | 0 / 2400 | 0 | 60.20 / 99.10 | 59.90 / 98.60 |
+| wow | 12 | loss | 1020 / 3618.49 | 88 / 2399 | 3.568186 | 60.00 / 103.30 | 56.85 / 100.90 |
+
+Timing covers `gate.poll`, dispatch, `matches.step` and `gate.flush`. It excludes client work,
+rendering and real socket I/O. There were 12 upward ground-to-air transitions for 12 jump presses
+or 72 for 72 in each corresponding run. These are aggregate counts, without per-press receipts.
+Bodies changed position in 1,200 of 1,200 player steps for two, 7,200 of 7,200 for twelve direct,
+and 7,198 of 7,200 for twelve delayed. The peak delayed correction exceeds the existing three-yard
+visual snap threshold. This needs attention before faster travel.
+
+### Two rendered clients
+
+Separate local server process, two real Studio windows at 960×540 each in a private Xvfb display,
+software GL with three worker threads per client. No twelve-window claim. In `wow` the players
+first strafe sideways for 0.96 s and approach for 2.85 s to clear cover. Tab, then Q, E, E, Q
+in both windows. Press Space 0.21 s into each leg, release direction after another 0.73 s,
+rest for 0.19 s, then repeat. Tab at the end. Frame intervals come from successive Studio
+frame timestamps during this route, before recording video. The clients ran together.
+
+| Set | Link | View | Intervals before / after | Before ms | After ms |
+|---|---|---|---:|---:|---:|
+| free | direct | melee | 325 / 327 | 13.720 / 16.010 | 13.580 / 15.860 |
+| free | direct | caster | 333 / 329 | 13.470 / 15.100 | 13.400 / 16.260 |
+| free | loss | melee | 327 / 330 | 13.720 / 15.350 | 13.625 / 14.810 |
+| free | loss | caster | 320 / 327 | 14.010 / 16.550 | 13.620 / 16.200 |
+| wow | direct | melee | 314 / 316 | 13.895 / 16.540 | 13.915 / 16.210 |
+| wow | direct | caster | 322 / 322 | 13.730 / 15.630 | 13.800 / 15.520 |
+| wow | loss | melee | 301 / 323 | 14.240 / 18.400 | 13.700 / 15.620 |
+| wow | loss | caster | 310 / 321 | 14.085 / 17.060 | 13.800 / 16.430 |
+
+I repeated the route for normal-speed recordings, ending with a Beam press. All four before
+runs and three after runs returned `done`. The delayed `free` after run returned `moving`.
+Repeating that case once on each build returned `done` on both. The real windows were driven
+by elapsed time, without an identical server tick for each key. The precise cause of that
+single refusal is unverified. Keep it as a landing-boundary observation, separate from the
+same-input replay above.
+
+### Reference fights
+
+On both builds `tools/check.sh` ended with `all checks passed`. Both content sets were present.
+The original [rhythm list](rhythm.sha256) verified all 254 files before and all 254 after,
+including the 214 Rogue and Mage files and the 40 picture and sound streams for Beam, Impale,
+Pin, Burst and Lash. No hash, tolerance or reference changed.

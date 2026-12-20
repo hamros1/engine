@@ -134,8 +134,8 @@ private auto groundUnder(const CollisionMap map, const ref MovementDef rules, Ve
     return ground;
 }
 
-/// There is no steering in the air, except that a jump from standing may still choose its direction.
-private void fly(const CollisionMap map, const ref MovementDef rules, ref Body body_, MoveLimits limits)
+/// Zero horizontal speed permits a direction choice, even after a collision.
+private void airVelocity(const ref MovementDef rules, ref Body body_, MoveLimits limits)
 {
     if (limits.held)
         body_.velocity.x = body_.velocity.y = 0;
@@ -145,6 +145,11 @@ private void fly(const CollisionMap map, const ref MovementDef rules, ref Body b
         body_.velocity.x = start.x;
         body_.velocity.y = start.y;
     }
+}
+
+private void fly(const CollisionMap map, const ref MovementDef rules, ref Body body_, MoveLimits limits)
+{
+    airVelocity(rules, body_, limits);
     const before = body_.velocity.z;
     body_.velocity.z = max(before - rules.gravity * stepSeconds, -rules.fallSpeedMax);
     const delta = Vec3(body_.velocity.x, body_.velocity.y, (before + body_.velocity.z) / 2) * stepSeconds;
