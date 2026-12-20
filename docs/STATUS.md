@@ -145,6 +145,10 @@ stop rule is specified in GAMEPLAY §4. This extraction preserves command order.
 **Change 4, stop identification on the wire.** Rebuild both ends. CastSpell now
 ends with a four-byte stopInput, initially zero. See audit 8 §4 for the byte costs.
 
+**Change 4, client.** An eligible wind-up sent during a deliberate grounded
+release now identifies the last sampled direction or the first neutral sample.
+Press feedback, prediction, cancellation and send time are unchanged.
+
 ## Playing without WoW's files
 
 `data/content_sets.txt` lists what the programs load together: `wow` reads pictures, bodies and sounds from the developer's own client, `free` uses what lies in

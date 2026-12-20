@@ -21,6 +21,7 @@ struct Controls
     private bool[256] held;
     private bool left, right, jumps, hasPointer;
     private bool sampledTravel, releasedTravel;
+    bool sampledStop;                    /// the first neutral sample after a deliberate release
     private float[2] pointer = 0, pressedAt = 0, dragged = 0;
     private double time = 0, pressedTime = 0;       /// seconds
     private MouseButton pending, clicked;
@@ -111,15 +112,15 @@ pure nothrow @nogc @safe:
             held[] = false;
             left = right = false;
             jumps = false;
-            sampledTravel = releasedTravel = false;
+            sampledTravel = releasedTravel = sampledStop = false;
             pending = MouseButton.none;
             camera.look(false, facing);
             break;
         default:
             break;
         }
-        if (directions.bits)
-            releasedTravel = false;
+        if (directions.bits || jumps)
+            releasedTravel = sampledStop = false;
         else if ((event.kind == InputEvent.Kind.keyUp || event.kind == InputEvent.Kind.buttonUp) && travels(previous))
             releasedTravel = sampledTravel;
         if (doing != before)
@@ -148,6 +149,7 @@ pure nothrow @nogc @safe:
     Flags!Button take()
     {
         auto buttons = directions;
+        sampledStop = releasedTravel && !jumps;
         sampledTravel = travels(buttons);
         releasedTravel = false;
         if (jumps)
@@ -411,6 +413,15 @@ unittest // Release requires a sampled run and the last source of travel going u
         controls.handle(key(Key.digit3, true));
         controls.handle(key(Key.digit3, false));
         assert(controls.pendingRelease && controls.take.bits == 0 && !controls.pendingRelease);
+        assert(controls.sampledStop);
+        foreach (event; [key(Key.w, true), key(Key.space, true), InputEvent(InputEvent.Kind.focusLost)])
+        {
+            auto changed = controls;
+            changed.handle(event);
+            assert(!changed.sampledStop);
+        }
+        controls.take();
+        assert(!controls.sampledStop);
     }
 }
 

@@ -24,7 +24,7 @@ struct Feedback
 
     CastFailure press(ref ClientState client, World world, UnitId own, SpellId spell, UnitId target,
         ushort number, out wire.CastSpell message, out bool predictInstant, bool pendingJump = false,
-        bool pendingRelease = false)
+        bool pendingRelease = false, uint stopInput = 0)
     {
         auto caster = world.unit(own);
         const reason = whyNot(world, caster, spell, target, false);
@@ -42,6 +42,15 @@ struct Feedback
         // a disputed spatial test (including missing power or combo points).
         if (reason && !unknownTarget && !queued && !boundary && !(disputed && spatial(reason)))
             return reason;
+        // The sample identifies a single transition. It grants no local permission.
+        uint stop;
+        if (stopInput && !pendingJump && caster.body_.medium == Medium.ground &&
+            (pendingRelease ? reason == CastFailure.moving : reason == CastFailure.none))
+        {
+            const row = world.rules.spell(spell);
+            if (row.castBreaks.has(CastBreak.move) && timesOf(world, caster, row).castMs)
+                stop = stopInput;
+        }
         if (disputed || boundary)
         {
             const row = world.rules.spell(spell);
@@ -49,6 +58,7 @@ struct Feedback
                 (row.castBreaks.has(CastBreak.move) && timesOf(world, caster, row).castMs))
             {
                 message = client.press(spell, number, 0, 0, true);
+                message.stopInput = stop;
                 client.world.casts.submitted(message.request);
                 return CastFailure.none;
             }
@@ -67,6 +77,7 @@ struct Feedback
         // The first bar can already be running while the server's reply is in flight.
         const waitForStart = queued || client.world.casts.shown.spell;
         message = client.press(spell, number, times.castMs, times.globalMs, waitForStart);
+        message.stopInput = stop;
         predictInstant = !times.castMs && !waitForStart;
         return CastFailure.none;
     }

@@ -32,6 +32,7 @@ final class Online
     private Feedback feedback;
     private Side[ClassId] outfits;
     private ulong localStep;
+    private uint lastSample;
     private bool finished;
     private ubyte points;
     ClientState client;
@@ -152,7 +153,8 @@ final class Online
         bool predict;
         const reason = feedback.press(client, play.world, play.own, spell, play.targeting.target,
             view.number(play.targeting.target), message, predict, play.actions.controls.pendingJump,
-            play.actions.controls.pendingRelease);
+            play.actions.controls.pendingRelease,
+            play.actions.controls.pendingRelease || play.actions.controls.sampledStop ? lastSample : 0);
         if (reason)
         {
             const failed = GameEvent(CastFailed(play.own, spell, reason));
@@ -219,6 +221,7 @@ final class Online
             play.actions.controls = Controls.init;
             play.actions.controls.facing = picture.own.state.body_.facing;
             feedback = Feedback.init;
+            lastSample = 0;
             finished = false;
             points = 0;
         }
@@ -227,7 +230,10 @@ final class Online
             play.actions.controls.pass(1.0f / ticksPerSecond, picture.own.state.body_.medium == Medium.air);
             if (!picture.own.state.mayTurn)
                 play.actions.controls.facing = picture.own.state.body_.facing;
-            send(client.move(play.actions.controls.take, play.actions.controls.facing));
+            const grounded = picture.own.state.body_.medium == Medium.ground;
+            auto sample = client.move(play.actions.controls.take, play.actions.controls.facing);
+            lastSample = grounded && picture.own.state.body_.medium == Medium.ground ? sample.newest : 0;
+            send(sample);
         }
         view.update(*picture, picture.clock.tick(localStep));
         play.world = view.world;

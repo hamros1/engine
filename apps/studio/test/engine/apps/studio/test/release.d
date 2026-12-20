@@ -172,3 +172,30 @@ unittest // A moving instant and a cast after a sampled stop still predict immed
         assert(!!client.world.casts.shown.spell == !instant);
     }
 }
+
+unittest // Only a live ground transition on a movement-sensitive wind-up identifies a stop.
+{
+    import engine.client.predict.feedback : Feedback;
+    import engine.protocol.messages : CastSpell;
+
+    foreach (sampled; [false, true])
+    foreach (jump; [false, true])
+    foreach (instant; [false, true])
+    {
+        auto pair = running();
+        auto link = pair.connections[0];
+        pair.key(0, Key.w, false);
+        if (sampled)
+            pair.run(1);
+        Feedback feedback;
+        CastSpell message;
+        bool predicted;
+        const id = instant ? SpellId(65) : beam;
+        const last = link.client.world.own.state.lastInput;
+        assert(!feedback.press(link.client, link.view.world, link.view.own, id, link.view.local(2),
+            2, message, predicted, jump, !sampled, last));
+        assert(message.stopInput == (jump || instant ? 0 : last));
+        assert(predicted == instant);
+        assert(!!link.client.world.casts.shown.spell == (sampled && !instant && !jump));
+    }
+}

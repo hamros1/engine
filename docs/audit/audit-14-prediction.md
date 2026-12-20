@@ -245,3 +245,13 @@ predicts ground. Both requests reach tick 91. The direct owner and observer firs
 show the bar on 91. With delay, the owner predicts it at the press on 83 and the
 observer receives it on 98. These are server ticks observed by the test harness.
 See [live timings](movement-foundation.md#live-cast-timing) for the separate window runs.
+
+## Grounded stop identity (ours)
+
+Online saves the number it actually sent with movement. The server can guess past
+it. A later correction cannot supply a release or change the saved number. Controls
+keeps a deliberate release through its first neutral sample only. Focus loss,
+resumed movement and jumping disarm it. Feedback sets CastSpell.stopInput only
+for a grounded, movement-sensitive wind-up. Before sampling, a movement refusal
+still submits with press feedback only. A legal cast on the first stopped sample
+keeps its immediate bar. There is no new prediction or cancellation state.
