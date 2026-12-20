@@ -19,6 +19,7 @@ struct Mover
     private MoveInput[] inputs;            /// by number
     private uint acknowledged;
     private OwnState now;
+    bool movementUncertain;                /// Explicit dispute only. Ordinary inputs in flight stay responsive.
     private Tick answeredAt;
     private Vec3 slip;                      /// from where the unit is to where it is shown
 
@@ -89,6 +90,7 @@ struct Mover
     /// Vitals can arrive before the death snapshot. A fall continues without steering.
     void died()
     {
+        movementUncertain = false;
         now.alive = now.mayTurn = false;
         now.body_.direction = Vec3.init;
         now.body_.jump = false;
@@ -98,6 +100,7 @@ struct Mover
     /// Stop replaying inputs once the match result rules out any further movement.
     void reset(const OwnState state)
     {
+        movementUncertain = false;
         now = state;
         answeredAt = state.at;
         acknowledged = state.lastInput;

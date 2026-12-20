@@ -68,7 +68,10 @@ remains unresolved.
 **Movement preparation.** Snapshot construction moved to `server.snapshots`. The area still decides
 visibility and delivery. `client.predict.snapshots` decodes the owner body and movement limits.
 `client.view.showing` holds the same inputs to the animator.
-The packet format, movement and combat are unchanged.
+The packet format, movement and server combat are unchanged.
+Cast feedback now accepts an explicit indication of uncertain movement. The signal is exercised in tests only
+until reconciliation supplies it. Ordinary input in flight keeps immediate prediction. Escape gives a visible
+cast priority over the outstanding uncertain requests. The original Beam recording remains unresolved.
 
 ## Playing without WoW's files
 

@@ -131,7 +131,10 @@ final class Online
             command.action.match!(
                 (const StartAttack action) => attack(action.target),
                 (const StopAttack _) => attack(UnitId.init),
-                (const StopCasting _) => send(wire.StopCasting(client.world.casts.shown.requestNumber)),
+                (const StopCasting _) {
+                    foreach (request; client.world.casts.cancellations())
+                        send(wire.StopCasting(request));
+                },
                 (const UseSpell action) => use(play, action.spell),
                 (const _) { assert(0); },
             );

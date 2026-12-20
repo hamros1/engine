@@ -45,7 +45,7 @@ final class Play
     }
 
     /// Returns false when escape had nothing to stop.
-    bool handle(const InputEvent event, SpellId casting)
+    bool handle(const InputEvent event, bool canStop)
     {
         actions.handle(event);
         if (actions.toggle)
@@ -66,7 +66,7 @@ final class Play
         }
         if (actions.escape)
         {
-            if (casting)
+            if (canStop)
                 give(StopCasting());
             else if (targeting.target)
                 select(UnitId.init);

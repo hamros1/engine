@@ -178,6 +178,11 @@ The client runs step 1 to grey out buttons. **On a ready key press it shows the 
 once**, and undoes them when the server refuses that request id. WoW waits for the server with all but the global cooldown; we differ on purpose.
 A press during a predicted or confirmed cast leaves its bar, pose and global timer alone. A queued spell shows its own bar,
 global timer or instant swing only when the server starts it. Time spent waiting in the queue fills none of the next bar.
+If movement is unresolved, a press that depends on it goes to the server immediately with button feedback
+and press sound only. The first failure in step 1 still decides. For visibility, range, facing, sight or movement
+the server determines that failure and any lower-priority error. Definite local refusals and queue limits stand.
+Escape cancels the visible bar first. Without a bar it cancels outstanding uncertain requests in submission order,
+once per request, keeping the target until they resolve. An accepted launch always plays.
 When the server confirms a predicted cast, the bar keeps its filled part and stretches the rest, so it is full when the launch arrives. The client never
 predicts a result: damage, auras, a hit or a miss. White swings start with the server's result. Health changes at once; the number, sound and flinch
 of a swing wait for the contact in the animation, at most 0.7 s. The server runs all of it and decides.

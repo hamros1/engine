@@ -122,7 +122,8 @@ final class Fight
     {
         if (online && !online.playing)
             return event.kind != InputEvent.Kind.keyDown || event.key != Key.escape;
-        const handled = play.handle(event, online ? online.client.world.casts.shown.spell : play.world.unit(play.own).cast_.spell);
+        const canStop = online ? online.client.world.casts.canStop : cast(bool) play.world.unit(play.own).cast_.spell;
+        const handled = play.handle(event, canStop);
         if (!online && event.kind == InputEvent.Kind.keyDown)
         {
             if (event.key == Key.p)

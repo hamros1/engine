@@ -3,7 +3,7 @@ module engine.client.predict.feedback;
 
 import engine.client.state : ClientState;
 import engine.game.cast_ : mayQueue, timesOf, whyNot;
-import engine.game.defs : SpellId;
+import engine.game.defs : CastBreak, SpellId;
 import engine.game.events;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
@@ -15,6 +15,12 @@ struct Feedback
     private SpellId aiming;
     private SpellId[uint] instant;       /// motions still awaiting a launch, by request
 
+    private static bool spatial(CastFailure reason) pure @safe
+    {
+        return reason == CastFailure.cannotSee || reason == CastFailure.outOfRange ||
+            reason == CastFailure.notFacing || reason == CastFailure.notInSight || reason == CastFailure.moving;
+    }
+
     CastFailure press(ref ClientState client, World world, UnitId own, SpellId spell, UnitId target,
         ushort number, out wire.CastSpell message, out bool predictInstant)
     {
@@ -23,8 +29,22 @@ struct Feedback
         // The target of combo points is not on the wire. Let the server check it.
         const unknownTarget = reason == CastFailure.needsComboPoints && caster.comboPoints;
         bool queued = mayQueue(world, caster, spell, reason);
-        if (reason && !unknownTarget && !queued)
+        const disputed = client.world.own && client.world.own.movementUncertain;
+        // Preserve the first failure. Only the server can decide what comes after
+        // a disputed spatial test (including missing power or combo points).
+        if (reason && !unknownTarget && !queued && !(disputed && spatial(reason)))
             return reason;
+        if (disputed)
+        {
+            const row = world.rules.spell(spell);
+            if (world.rules.needsTarget(spell) ||
+                (row.castBreaks.has(CastBreak.move) && timesOf(world, caster, row).castMs))
+            {
+                message = client.press(spell, number, 0, 0, true);
+                client.world.casts.submitted(message.request);
+                return CastFailure.none;
+            }
+        }
         // A wind-up can become instant. Predict which pose to start when the global
         // cooldown ends by this input, one step per input since the last snapshot.
         // Ordinary instant attacks keep their existing queue and strike timing.

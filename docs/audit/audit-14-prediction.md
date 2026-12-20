@@ -98,3 +98,13 @@ Roughest: the longest way shown in one step. Running is 0.12 yd, landing after a
 
 No source's own talk or code was read in full. Nothing was tried over a real network: delay, jitter and loss are simulated and independent of each other, while real loss comes in
 bursts. All limits above (6, 3, 15%, 3 yards, 100 ms) are ours and wait for hands on a keyboard.
+
+## A single owner prediction
+
+There is one physical state and a smoothed position for display. An explicit movement dispute can make
+the first spatial failure unreliable, or turn a local success into a refusal. In either case Feedback
+submits with the selected target and withholds prediction. A self action with no movement check keeps
+normal feedback. An earlier definite failure still wins, including cooldowns outside the existing queue.
+An ambiguous spatial failure ahead of power or combo points goes to the server for the whole check.
+There is no retry or extra queue, so each press costs at most one cast request under the same gate limits.
+Unacknowledged movement alone never signals uncertainty. This prerequisite has no jump outcome protocol.

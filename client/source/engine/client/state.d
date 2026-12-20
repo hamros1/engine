@@ -383,7 +383,7 @@ struct ClientState
             world.castRequest = 0;
             if (stopped)
                 world.globalEnds = at;
-            world.casts.over(stopped);
+            world.casts.over(stopped, request);
         }
         world.endRequests ~= request;
         *running = SeenCast.init;

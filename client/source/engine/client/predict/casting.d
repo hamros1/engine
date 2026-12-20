@@ -80,6 +80,13 @@ struct CastBar
 /// separate so that a refusal can uncover the cast that was already running.
 struct CastPrediction
 {
+    // Remain addressable across split delivery of the answer and start or launch.
+    private struct Submission
+    {
+        uint request;
+        bool cancelled;
+    }
+    private Submission[] uncertain;
     private CastBar[] waiting;
     private CastBar confirmed;
     private double fillPerMs = 0;      /// rate at confirmation, before any timing corrections
@@ -92,6 +99,51 @@ struct CastPrediction
         bar.press(request, spell, castMs, globalMs, now);
         bar.paused = waitForStart;  // Keep the request number, with no progress until it starts.
         waiting ~= bar;
+    }
+
+    void submitted(uint request)
+    {
+        assert(request);
+        uncertain ~= Submission(request);
+    }
+
+    bool canStop() const
+    {
+        return shown.spell || uncertain.length;
+    }
+
+    uint[] cancellations()
+    {
+        const bar = shown;
+        uint[] requests;
+        foreach (ref press; uncertain)
+        {
+            if (bar.spell && bar.request != press.request)
+                continue;
+            if (!press.cancelled)
+            {
+                requests ~= press.request;
+                press.cancelled = true;
+            }
+            if (bar.spell)
+                return requests;
+        }
+        // An ordinary visible cast retains its existing cancellation behaviour.
+        if (bar.spell)
+            requests ~= bar.request;
+        return requests;
+    }
+
+    private void resolve(uint request)
+    {
+        import std.algorithm : remove;
+
+        foreach (i, ref press; uncertain)
+            if (press.request == request)
+            {
+                uncertain = uncertain.remove(i);
+                return;
+            }
     }
 
     /// The answer precedes the start (or the launch of an instant spell).
@@ -120,7 +172,10 @@ struct CastPrediction
                 break;
             }
         if (!accepted)
+        {
+            resolve(request);
             confirmed.refused(request);
+        }
         confirmed.globalEnds = until;
     }
 
@@ -169,8 +224,9 @@ struct CastPrediction
         confirmed.ends = max(confirmed.ends, now) + ms;
     }
 
-    void over(bool stopped)
+    void over(bool stopped, uint request)
     {
+        resolve(request);
         confirmed.over();
         if (stopped)
             confirmed.globalEnds = 0;
@@ -179,6 +235,7 @@ struct CastPrediction
     /// Death or a match result ends pending predictions.
     void finish()
     {
+        uncertain = null;
         waiting = null;
         confirmed.over();
     }

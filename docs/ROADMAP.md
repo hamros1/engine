@@ -22,8 +22,9 @@ the [rhythm comparison](audit/audit-11-feel.md#stored-uses-and-the-connection-he
 
 **Ability tooltips were merged.** See [tooltips](audit/tooltips.md) and [the rows](../data/classes/spell_texts.txt).
 
-**Movement foundation reviewed.** Review the [focus loss fix](audit/movement-foundation.md#follow-up-to-the-focus-case)
+**Movement foundation and [focus loss fix](audit/movement-foundation.md#follow-up-to-the-focus-case) reviewed.** Compare movement
 against `eae1f41`. Keep the shared `stepBody` entry point and the unchanged comparison list.
+Review the separation of cast submission and prediction before implementing jump outcomes.
 Jump replay, landing and same-tick casting still need the user's approval.
 
 **Step 4c2, shared fight code in client,** is merged. Read it before step 4d1. See [STATUS](STATUS.md#where-the-work-stands)
