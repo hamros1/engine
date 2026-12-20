@@ -154,3 +154,13 @@ No twelve-client rendering measurement.
 | wow | direct | Bo | 14.26 / 16.89 | 14.405 / 17.46 |
 | wow | loss | Alva | 14.225 / 16.7 | 14.64 / 18.0 |
 | wow | loss | Bo | 14.1 / 17.0 | 14.565 / 17.99 |
+
+### Late inputs and steering slots
+
+At next input 68, unseen input 4 is still recoverable. Both index the same slot of the
+64-entry steering buffer. Writing 4 there used to expire 68's jump and erase its steering.
+A repeat of 68 could not repair this because receipt was already recorded. The same collision
+can occur while 67 is next and 68 is waiting. Record a late input in the receipt history only.
+Carry its jump as usual. Only current and future inputs own steering and pending jump slots.
+At distance 63 or 64 a late press and a live press attempted together use the older identity.
+At 65 the old sample is closed. No window, skip or catch-up rule changes.

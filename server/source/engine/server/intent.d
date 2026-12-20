@@ -46,6 +46,8 @@ struct InputQueue
             if (input.number >= next + slots.length || input.number + slots.length < next || has(input.number)
                 || !jumps.accept(input.number, input.buttons.has(Button.jump), next))
                 continue;
+            if (input.number < next)
+                continue; // Receipt and any recovered press count, but its steering is past.
             slots[input.number % $] = input;
             newest = max(newest, input.number);
         }
@@ -374,4 +376,63 @@ version (unittest)
             assert(result.serial == ++resolved);
     }
     assert(resolved == 720);
+}
+
+@safe unittest // The late window overlaps live steering slots. Only the press can cross the boundary.
+{
+    import engine.protocol.messages : Kind = JumpResultKind;
+
+    foreach (uint live; 67 .. 70)
+    foreach (early; [false, true])
+    foreach (lateJump; [false, true])
+    foreach (lateFirst; [false, true])
+    foreach (repeated; [false, true])
+    {
+        if (early && live != 68)
+            continue;
+        InputQueue queue;
+        const next = early ? live - 1 : live;
+        foreach (uint i; 1 .. next)
+        {
+            if (i != 4)
+                queue.receive([MoveInput(i, ahead, 0.5f)]);
+            assert(queue.take().number == i);
+            assert(!queue.finish(i, false).length);
+        }
+        assert(queue.jumpThrough == (next > 68 ? next - 1 : 3));
+        if (early)
+            queue.receive([MoveInput(67, ahead, 0.25f)]);
+        auto old = MoveInput(4, Flags!Button(Button.back), -1);
+        if (lateJump)
+            old.buttons.add(Button.jump);
+        auto current = MoveInput(live, leap, 1);
+        foreach (input; lateFirst ? [old, current] : [current, old])
+            assert(!queue.receive([input]).length);
+        if (repeated)
+            assert(!queue.receive([current]).length);
+
+        const recovered = lateJump && next <= 68;
+        if (early)
+        {
+            assert(queue.take() == MoveInput(67, recovered ? leap : ahead, 0.25f));
+            auto result = queue.finish(67, recovered);
+            if (recovered)
+                assert(result == [JumpResult(67, 1, 4, 67, Kind.started)]);
+            else
+                assert(!result.length);
+        }
+        assert(queue.take() == current);
+        auto results = queue.finish(live, !(early && recovered));
+        if (!recovered)
+            assert(results == [JumpResult(live, 1, live, live, Kind.started)]);
+        else if (early)
+            assert(results == [JumpResult(68, 2, 68, 68, Kind.refused)]);
+        else
+            assert(results == [JumpResult(live, 1, live, 0, Kind.coalesced),
+                JumpResult(live, 2, 4, live, Kind.started)]);
+        assert(queue.jumpThrough == live);
+        assert(!queue.receive([old, current]).length);
+        assert(queue.take() == MoveInput(live + 1, ahead, 1));
+        assert(!queue.finish(live + 1, false).length);
+    }
 }

@@ -23,12 +23,6 @@ struct JumpHistory(size_t window)
         if (number <= through || received[number % $] == number)
             return false;
         received[number % $] = number;
-        // A late sample can displace an as-yet unused slot at the opposite end of the ring.
-        if (pending[number % $])
-        {
-            resolve(pending[number % $], 0, JumpResultKind.expired);
-            pending[number % $] = 0;
-        }
         if (jump)
         {
             if (number < next)
