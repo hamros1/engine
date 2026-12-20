@@ -429,6 +429,8 @@ finish. *No*: at most mentioned. **A subject that is not *yes* gets researched b
 | How modern WoW makes a hit feel heavy | Partly | [Audit 20](audit/audit-20-modern-hits.md): shake, trails, body and timing from client 12.1.5's tables. Not sounds, and the game was not run | Tuning of effects |
 | Buttons that light up | Partly | [Audit 21](audit/audit-21-button-glow.md): when, how and how long, from client 12.1.5. 90 rows of an unknown type, and the game was not run | Glow on a ready Impale and Beam |
 | WildStar's telegraphs and abilities | Partly | [Audit 19](audit/audit-19-wildstar.md): shapes, warning times and ideas from build 16042. Not tried in our game, later tiers and talents not read | Shapes on the ground; each new class |
+| Anime powers, ninja movement and combat warnings | Partly | [Powers and counterplay](audit/audit-22-anime-powers.md), [movement and WildStar follow-up](audit/audit-23-ninja-movement.md). Research only. No proposal approved. | No work scheduled by these notes |
+| Movement and cast timing | Partly | [Four reproduced cases](audit/movement-investigation.md) against `eae1f41`. Observations only. | No fix approved |
 | What WoW changed after 3.3.5a, and why | Yes | audit 13, from public sources, some seen only as search summaries | Tuning |
 
 **Limits of all of it.** The rules come from emulators and a decompiled client, and emulators may share each other's mistakes. Nothing was compared with
