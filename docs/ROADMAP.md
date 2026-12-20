@@ -165,7 +165,7 @@ In this order. A step is finished when its proof holds, `tools/check.sh` passes 
 | 4c | **The Rogue on free assets.** WoW's abilities and numbers, with weapons in its hands, strikes, pictures and sounds of its own | [DESIGN.md](DESIGN.md), LOOK.md, audit 7, audit 11 | Two Rogues fight a round without WoW's files, and every ability can be told from the others by sight and by ear. **Then the user plays.** It is the last work on the Rogue |
 | 4c2 | ~~Take the fight out of Studio.~~ Done and reviewed on 19 December 2026. Shared code is in `client`. Studio keeps its offline fight and reporting | ARCHITECTURE 2 and 3 | `fight.d` is under 500 lines and off the list in `tools/approved.txt`, and the same tests pass |
 | 4d1 | **Build the living weapon** from the agreed [numbers and rules](audit/living-weapon-numbers.md), in the order of its section 9, one part for each branch: rows; effects that can be seen; procs and stored Shards; [ability tooltips](audit/tooltips.md); Lunge, Dash and being thrown back; Strain and ultimates; last stand, then clash; specs and talents. **The user plays after each** | [DESIGN.md](DESIGN.md), [the numbers](audit/living-weapon-numbers.md), LOOK, audit 2 §16, audit 3, audit 11 §3, GAMEPLAY | Each part works through the server with 100 ms delay, has tests worked out by hand, and names no class or spell in code |
-| 4d2 | **Stop: is the living weapon fun?** Melee against caster with all abilities, ultimates and talents of DESIGN.md, in plain bodies with simple signs of what each does. **This tests the greatest risk of the whole game** | [DESIGN.md](DESIGN.md), audit 16, audit 11 §7 | The user says so, and the signs of depth in DESIGN.md hold. If not, do not go on |
+| 4d2 | **Stop: is the living weapon fun?** Melee against caster with all abilities, ultimates and talents of DESIGN.md, in plain bodies with simple signs of what each does. **This tests the greatest risk of the whole game** | [DESIGN.md](DESIGN.md), [rematches](#living-weapon-playtests), audit 16, audit 11 §7 | The user says so, and the signs of depth in DESIGN.md hold. If not, do not go on |
 | 4e | **Its healer:** healing and help for allies. The user agrees to its abilities first | [DESIGN.md](DESIGN.md), audit 16 | 2v2 with healers is fun, and a healer can be beaten |
 | 4f | **The machine body**, melee and caster. The user agrees to its abilities first | [DESIGN.md](DESIGN.md) | It plays differently from the living weapon, and needed few or no new kinds of effect |
 | 4g | **One control point, 6v6:** respawn, and changing class, spec and talents at the spawn | [DESIGN.md](DESIGN.md), audit 16, audit 6 §9, GAMEPLAY §6 | A 6v6 is played to its end through the server. The point is rows; a second map or a payload needs no change to it |
@@ -183,6 +183,42 @@ privacy and patching, must be done.
 
 **Can be done beside the steps**, since nothing else touches it: **the rest of the research on hero games** ([audit 16](audit/audit-16-hero-games.md), needed before 4g); the research for step 6; shadows in `render`; a Windows build of `core` and `game`; cooked files in
 `assets` and `cook`.
+
+### Living Weapon playtests
+
+These are checks during the existing steps. Keep the agreed kit, numbers and order of work.
+The [design review](audit/audit-24-living-weapon.md#review-verdict) separates tests that can
+be played now from ideas that still need a user decision.
+
+1. **4d1, current duel.** Compare spending instant Impale with holding Energy for Lash.
+   Try a committed Beam, a fake, an early Harden and an escape. Repeat the
+   [nine-yard Court fight](audit/audit-24-living-weapon.md#nine-yards-on-the-court).
+   Change just the route, whether the defender stops, or whether fast Beam is ready.
+   Check what the victim could do during Pin as well as after it.
+2. **4d1, movement.** Separate a bad decision from a refused input or a position correction.
+   Review [landing and casting order](audit/movement-investigation.md#what-changed-on-the-movement-branch)
+   separately from [late jump direction](audit/movement-investigation.md#the-running-jump-at-step-7000)
+   before proposing air steering.
+   For planned travel, check takeoff, landing, facing, contact and loss of sight near a wall.
+   Compare the five-yard throw from two and 4.75 yards. Does it put the victim within
+   Lunge range, or give them an escape? Record how the actual range rules treat both gaps.
+3. **4d1, talents and 4d2.** [Swap one public row](audit/audit-25-classes-and-talents.md#talent-depth)
+   at a time. Compare an experienced player's best routine against a player adapting to the
+   opponent. Swap specs, repeat directly and with 100 ms each way and 2% simulated loss.
+   Keep both views and the server outcome. Ask why the loser lost before showing the replay.
+   Use the [rematch protocol](audit/audit-24-living-weapon.md#rematch-protocol) and the user's
+   [depth criteria](DESIGN.md#how-we-would-know). The user decides whether 4d2 passes.
+4. **4e and 4g, when supported.** Test a real and a feigned target switch, then a late third
+   attacker and overlapping defences. Include [an Infest transfer](audit/audit-24-living-weapon.md#who-inherits-infest)
+   and [a rescue on the point](audit/audit-25-classes-and-talents.md#team-fights-that-could-disprove-the-roster).
+   Record whether a response could finish in time and what ground it cost.
+
+**If the duel fails**, identify the specific failure before changing damage or adding a class.
+If standing casts rarely get an opening, compare a [moving opening with a planted finish](audit/audit-24-living-weapon.md#a-moving-opening)
+on paper against the existing rules. If Bind and Lash always follow the same sequence, review
+the [shared tendril trade](audit/audit-24-living-weapon.md#other-living-weapon-alternatives)
+separately. Neither proposal has passed a player test. Any implementation needs its own
+plan and the user's decision. No new gameplay is scheduled by this review.
 
 ## 5. How drift looks
 

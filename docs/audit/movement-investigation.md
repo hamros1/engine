@@ -1,6 +1,8 @@
 # Movement investigation · Four reproduced cases
 
-20 December 2026 · **Evidence only. No fix or movement rule has been approved.**
+20 December 2026 · **Evidence only.** Sections 1–4 describe the original build.
+See the [subsequent branch work](#what-changed-on-the-movement-branch) and the
+[running jump review](#the-running-jump-at-step-7000) before treating them as current.
 
 The coder instrumented a separate copy of `codex/movement-foundation` at `eae1f41`.
 This note records the results and the checks against the supplied traces and source.
@@ -125,9 +127,116 @@ CMaNGOS also compares current position to cast position during updates. These se
 receive movement reports. They cannot establish how to order our numbered inputs,
 guesses and spell requests.
 
-## What remains open
+## Questions raised by the original investigation
 
 What can an acknowledgement prove about a one-time press? Which movement sample should
 a cast be evaluated against? How should simultaneous requests differ from a jump during
 an existing cast? A proposal needs to account for instant actions, queues and both
 directions of the landing boundary. The traces establish the current behaviour only.
+
+## What changed on the movement branch
+
+These are observations about `codex/movement-foundation` through `e4ac02a`.
+The original checkout for this research is main at `71f9dc7`. The branch's own
+`docs/audit/movement-foundation.md` holds the detailed runs and comparison procedure.
+
+- `da65412` clears an unsampled jump on focus loss and handles keys already held on
+  focus return under X11. Detectable repeat support matters. An action already sampled survives.
+- `b76f144` separates submission from local prediction. A disputed move must not swallow a
+  valid attack. `738a9a8` and `0db10b2` pick the displayed winner at button-down and keep
+  its identity through renumbering. A disappearing target leaves an empty click.
+- `426195b` and `ab102f8` separate consumed movement numbers from actual jump outcomes,
+  bound replay history and retain presentation identity. Input 235 executes on 239. The
+  recorded correction fell from 3.568 to 0.186 yards without a false grounded interval.
+- `62a1241` separates receipt of late presses from live steering storage. `45a712e` applies
+  known restrictions after the input each report covers. `573e4d4` removes empty reliable
+  batches from simulated delivery and separates individual, net and frame movement.
+  At 15% loss with hindrances, the old 7.201-yard event included two large corrections in
+  one client step. Their net was 0.547 yards. Replaying restrictions correctly removed
+  the two large corrections there. The 5% profile now peaks at 1.711 yards physically.
+- `c5e552e` accepts a proven later takeoff at 17,325. Press 17,246 stays eligible for late
+  recovery. The earlier correction increased the 15% hindered maximum to 4.639 yards
+  physically and 4.705 between displayed frames. `e4ac02a` ensures continued flight 54
+  displaces the prediction at 51 without resolving the independent dispute at 1. Slash is
+  sent once. Predicted global cooldown waits for applicable evidence.
+
+The original Beam recording still lacks the timestamps to establish its cause. The
+instrumented landing and standing jump cases remain separate decisions. A candidate is to
+judge a fresh movement-sensitive cast against actual takeoff or legal stationary landing
+within that step. Preserve authoritative modified cast time, instant actions, active
+interrupts, queue order and the priority of other failures. Test both command orders.
+Decide priority among competing requests before any deferral. In the coder's delayed traces,
+waiting for every related movement input could add 50–66.7 ms after landing and 83.3 ms
+after Space. These are sample gaps, not a latency budget. No such wait is agreed.
+
+## The running jump at step 7000
+
+This is the separate **unrestricted** Rehearse case at `e4ac02a`, seed 1, 60 Hz,
+300 ms round trip, 150 ms jitter, 15% loss and independent simulated channels.
+Studio sends one movement input each step over an ordered connection. The Rehearse
+frequency is not an estimate of live player experience.
+
+| Clock | Evidence |
+|---|---|
+| Input 6960 | Owner and authority agree. |
+| Inputs 6961–6962 | The owner jumps forward. Three redundant packets ending at 6962, 6964 and 6966 are lost. The server guesses forward twice without the jump. |
+| Server tick 6983 | The packet ending at 6968 arrives. Result 117 records press 6961 starting on 6963. Forward has been released. The server takes off vertically. |
+| Inputs 6972–6978 | Strafe gives the vertical flight its first horizontal direction. The owner already has momentum and hits the east wall on 6976. The extra integration of 6977 at tick 6998 explains a later one-step difference. |
+| Owner 6991–6996 | A grounded report through 6961 leaves the press disputed. An airborne report through 6964 covers serial 117 before that result arrives. An older report is ignored. |
+| Owner 7000–7001 | Result 117 allows replay from tick 6984 through inputs 6965–7000. The next report adds zero correction. |
+
+**Correction to the original explanation.** The owner's initial horizontal velocity was
+(+5.083489, −4.812290) yd/s. After strafe the server's was (−5.070007, −4.826492).
+The X component reverses. The headings are about **93° apart**, measured by the angle
+between the two vectors. Both continue toward negative Y. The owner's X velocity
+subsequently falls to zero on contact.
+
+On the reviewed branch, `InputQueue.receive` accepts the late jump but discards its
+stale steering. `take` combines the recovered press with the current input. In
+`game/movement.d`, `airVelocity` permits a heading when horizontal velocity is zero.
+This explains the disagreement without a second physics rule. In the reconstructed
+3.3.5a client, `MovementShared.cpp` functions `Jump`, `StopMove` and `StartStrafe`
+distinguish moving and stationary takeoffs. `Movement.cpp` applies deferred changes
+in `HandlePendingActions`. This does not decide how our server should recover a late press.
+
+### Why the smaller correction was worse for longer
+
+In the historical harness an empty reliable batch at 6957 lost two attempts and blocked
+results 117–119. Omitting just that batch moved delivery of 117 forward 54 steps (900 ms).
+The two owner trajectories were 4.669 yards apart by 7012, then converged before the
+historical correction. The current correction is earlier and crosses the existing three-yard
+snap threshold. The visible jump remains a real drawback.
+
+| Schedule | Result 117 | Physical correction | Immediate display shift | Largest frame step | Uncertain steps |
+|---|---:|---:|---:|---:|---:|
+| Historical delivery | 7054 | 2.985037 yd | 0 | 0.342542 yd | 63 |
+| Omit 6957 or use current delivery | 7000 | 3.695047 yd | 3.695018 yd | 3.677939 yd | 9 |
+
+The review covered five supplied trace windows in `measurements.zip` at steps 6940–7070.
+Each had the same 131 server records, 50 upstream deliveries and 36 snapshot deliveries.
+The distances between LOCAL and END, the frame maxima and the uncertainty counts reproduce
+the table. The coder reports a complete 18,000-step comparison. The separate replay
+probe already measures 3.280125 yards at 6995, so delivering
+confirmation with that first covering snapshot alone would still cross the threshold.
+
+The instrumented animation retained identity 6961, one takeoff and one landing. WoW had
+one landing cue and the free clip lacked that marker. Fresh Slash probes sent one request
+each. The speculative global was zero during the dispute and 1,000 ms on resolution.
+These were instrumented samples without live windows.
+
+### Review before air steering
+
+Keep the current behaviour as the reference. Compare it with recovering the original
+quantized direction of the press, including the facing needed to interpret it. Keep current
+steering and facing for subsequent movement. The server owns eligibility, timing, position,
+speed, restrictions and collision. Never accept a destination or velocity from the owner.
+Test a turn, release, reversal, standing press, wall, changed slow, root, stun, intervening
+landing, a repeated packet and two presses coalesced on one step. Measure error over time,
+uncertainty duration, largest physical and displayed correction, and genuinely lost presses.
+
+Discarding guessed jumps loses real presses. More buffering adds wait. Redundancy cannot
+guarantee delivery. Server rollback would also need to restore combat. Smoothing changes
+what a player sees without changing where attacks are legal. None is justified by this case.
+For future Dash, wall contact and Lunge, decide action expiry and target validity separately.
+Two opposite eight-yard travels could end sixteen yards apart on clear ground. Do not silently
+attach a stale action to a new direction, wall or victim. No recovery change is authorised here.
