@@ -20,6 +20,10 @@ void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell
 {
     final switch (effect.kind)
     {
+        case EffectKind.resetCooldown:
+            resetCooldown(world, target, effect);
+            break;
+        case EffectKind.restoreUse: // a periodic proc
         case EffectKind.none:
         case EffectKind.applyAura:
             assert(false, "rules.d and launch.d keep these away");
@@ -94,4 +98,12 @@ private void escape(World world, ref Unit unit) @safe
         if (other.isCasting && other.cast_.target == id)
             stopCast(world, other, id);
     }
+}
+
+void resetCooldown(World world, ref Unit unit, const ref SpellEffectDef effect) @safe
+{
+    import engine.game.modifiers : shareTag;
+    foreach (ref cd; unit.cooldowns)
+        if (shareTag(effect.affects, world.rules.spell(cd.spell).tags))
+            cd.ends = world.now;
 }

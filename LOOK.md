@@ -70,8 +70,18 @@ Keep the last drawn landmarks of units still in sight across a change of numbers
 allow the game's flight time from launch before counting the existing second for a missing result.
 A new confirmed launch by the same caster of the same spell at the same target retires an overdue
 missile. Its result has no strike number and the second flight can be shorter than the first.
+In an aura kit, a row with `minStacks` starts at that count. At a given point and kind, show
+only the highest eligible threshold. A hand glow follows the same attachment as a held item.
+The action button shows stored uses at the bottom right, including zero. The normal cooldown
+sweep counts down to the next use when empty.
+
 State kits follow the aura on each target. Refresh keeps the shape. Only periodic damage starts a tick kit.
 Keep the body visible with several sets of crystals by spacing them apart and showing up to three sets.
+
+A full stack bonus lights the matching buttons for the owner. Match the effect's tags even on cooldown
+and without a target. A pale ring closes in over 0.7 seconds. Light travels around the gold border once
+per second until the bonus goes away. A refresh keeps its phase. Draw this with plain coloured rectangles
+outside the icon in both sets. See audit 21 on the newer client's button alerts.
 
 A sweep fills the blade's path from hand to tip. Smooth both edges between samples and tear only
 the outer edge when the row asks for it. Keep ordinary trails separate. At load time measure plates

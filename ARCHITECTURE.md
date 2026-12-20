@@ -458,6 +458,10 @@ wrong session state is refused before decoding.
 | Glyphs | `platform` rasterises them, `scene` owns the metrics, `render` the atlas |
 | Templates | A Lua function or table with named parts. No global names |
 
+The owner's reliable `Cooldowns` updates include stored uses and time to the next use. A use or timer
+change alone is enough for an update. The client uses the same cast-time modifiers and readiness rules
+as the server. An authoritative start or launch supersedes a wrong prediction in either direction.
+
 Cooldown sweeps and nameplates know the game, so they belong in `client`, built on `ui`.
 
 Screens are written in Lua; widgets, layout and drawing stay in D. Lua tables also describe the layout, so there

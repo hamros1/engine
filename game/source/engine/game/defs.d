@@ -159,6 +159,9 @@ enum AuraBreak : ubyte { casting, attack, damage }
     uint cost;
     float costPercent = 0;      /// of the class's own maximum mana
     uint castMs, cooldownMs, globalCooldownMs;
+    ubyte maxUses;
+    uint rechargeMs;
+    float spreadRadius = 0;
     float range = 0;
     float projectileSpeed = 0;  /// 0: arrives at once
 
@@ -177,7 +180,7 @@ enum AuraBreak : ubyte { casting, attack, damage }
 enum EffectKind : ubyte
 {
     none, schoolDamage, weaponDamage, applyAura, energize, addComboPoints, interruptCast,
-    sanctuary, removeMechanics,
+    sanctuary, removeMechanics, resetCooldown, restoreUse,
 }
 
 enum AuraKind : ubyte
@@ -219,6 +222,7 @@ struct TargetRule
     float perLevel = 0, perComboPoint = 0;
     float spellPowerShare = 0, attackPowerShare = 0;
     float attackPowerPerComboMin = 0, attackPowerPerComboMax = 0;
+    bool atMaxStacks;
     bool spreadsAttackPower;    /// that share is for the whole duration, not for each period
     uint periodMs;
 
@@ -231,7 +235,7 @@ struct TargetRule
     Flags!Mechanic mechanics;   /// removeMechanics
 }
 
-enum ProcOn : ubyte { spell, mainHand, offHand }
+enum ProcOn : ubyte { spell, mainHand, offHand, periodic }
 
 /// While its spell is on a unit, what that unit does may trigger another. An ability of the main hand counts as spell and as mainHand.
 @Table("spell_procs") struct SpellProcDef
@@ -239,6 +243,7 @@ enum ProcOn : ubyte { spell, mainHand, offHand }
     @Key @Numbered uint id;
     @Ref!SpellDef SpellId spell;        /// the aura
     @Ref!SpellDef SpellId trigger;
+    @Optional @Ref!SpellDef SpellId requiresAura;
     Flags!ProcOn on;                    /// when one of these lands
     @Ref!SpellTagDef @Optional @MaxLength(16) TagId[] tags;     /// spell: only one with any of these
     bool fromTriggered;                 /// also when that spell was itself triggered

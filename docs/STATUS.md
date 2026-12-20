@@ -2,6 +2,22 @@
 
 Last updated 20 December 2026. Change this file in the same commit as the work it describes.
 
+Step 4d1 part 3, preparation. The button and aura widgets are in `client.buttons`, motion and visual rows
+in `client.view.motiontables` and `client.view.kits`, and the server's event queries in `server.results`.
+No rule or playback changes in this move.
+
+Part 3 rules. Both training passives can grant stacks. Three give instant Impale or half-time Beam.
+Stored Shards regenerate in series. Infest can pass to another ally on death. See the [five measured
+cases](audit/living-weapon-numbers.md#part-3-measurements-20-december-2026). Rebuild both ends for the
+new cooldown fields. The currently displayed global cooldown can trail the press by a round trip. For a
+spell with a wind-up the client checks the input step since the last acknowledged movement snapshot before
+predicting a bar or an instant. The server still decides when to start and which version to use.
+
+Part 3 display. Both players see the hand lights. At three stacks the owner's matching button also
+lights up, even on cooldown or with no target. A refresh keeps the moving highlights in phase. The
+button goes dark on consumption or expiry. The stored count includes zero. See the [comparison and
+recorder checks](audit/audit-11-feel.md#stored-uses-and-the-connection-header).
+
 ## Playing without WoW's files
 
 `data/content_sets.txt` lists what the programs load together: `wow` reads pictures, bodies and sounds from the developer's own client, `free` uses what lies in
@@ -39,6 +55,12 @@ Infest, Beam, Burst and Pin. Both have Harden on 6. The bodies, pictures, motion
 [stand-ins](audit/living-weapon-numbers.md#9-what-is-missing). In `free` the caster looks unarmed like the Mage
 but hits with the Mage's dagger. All eleven pictures there are its own, red for melee, blue for the caster and grey for Harden. In `wow` the outfit names for offline play are `melee` and `caster`.
 
+To see the procs, select the opponent. On melee press 2, then land 1 three times while Rend is up.
+Press 3 while moving for the instant thrust. On caster press 2, then 3, then land three uses of 1
+while Infest is up. This clears Beam's cooldown. Press 3 again for half the usual cast time.
+Look for the main hand lighting up, then both, then the larger lights. Count Shards at the bottom
+right of button 1. An empty button counts down to the next use. The lights and the aura end at launch.
+
 For the two big hits, press 3 on the caster at range, then 3 on the melee within five yards.
 Look for the dark interval before the ray, and the red light moving down the main-hand sword before the thrust.
 At close range press 5 on the melee during Beam to see the charge break. Try 6 before Beam lands
@@ -57,7 +79,7 @@ It does not see every shortcut: a new command word without dashes, or a `bool` f
 | `game`: fight | Frost mage, combat rogue and the first eleven abilities of the living weapon, with any number of sides. Missing: healing, silence, forms, stack groups, respawn |
 | `game`: movement, collision, line of sight | Done on one small arena: running, jumping, steps, slopes, swimming. Missing: falling damage, doors, moving platforms |
 | `client`: world from messages | `ClientState` follows a match through the generated dispatcher. Visible units, auras by slot, casts, vitals, cooldowns and match results come from the server. The client rounds facing before predicting, replays inputs, tracks others and takes back a refused cast by request number. Studio's online mode draws that picture. The offline fight and script remain available |
-| `client`: screens | Player and target with health, power, cast bar, auras and combo points; twelve buttons with cooldown, range and power; own auras; error lines; numbers over whoever is hit; nameplates, with the target's cast (V: enemies, Shift+V: friends). Places, sizes and pictures are WoW's, as rows in `data/ui`; names and icons of spells in `data/look`. Missing: mouse-over and clicks on nameplates, tooltips, clicks on frames and buttons, the bar's art, the flash when a cooldown ends, the fade of combo points, the second ring when an attack begins |
+| `client`: screens | Player and target with health, power, cast bar, auras and combo points; twelve buttons with cooldown, range, power, stored uses and stack alerts; own auras; error lines; numbers over whoever is hit; nameplates, with the target's cast (V: enemies, Shift+V: friends). Places, sizes and pictures are WoW's, as rows in `data/ui`; names and icons of spells in `data/look`. Missing: mouse-over and clicks on nameplates, tooltips, clicks on frames and buttons, the bar's art, the flash when a cooldown ends, the fade of combo points, the second ring when an attack begins |
 | `client`: animation, camera, keys and mouse | Standing, walking, running, sideways, backwards, jumping, landing, turning on the spot, stun and death; camera and mouse by WoW's numbers; strikes and casts over running legs. `data/look/motions.txt` says which clip shows what. Strikes queue, parries, dodges and flinches come at the marker of the hit. Missing: fidgets in between are by weight only, blocking, two-handed weapons, sheathing, key bindings (the keys are WoW's and fixed) |
 | `client`: targeting | Tab, click, clear, and the nearest enemy for an ability without a target. Missing: friends, assist, focus |
 | `server` | The order of a player's inputs, and the **area**: it runs the rules for a fixed list of players and decides what each is told (audit 8 §4.6): stealth, answers to every press, the queue, interrupts with locked schools, auras in their places, health and power, snapshots, coming back. Whole fights are checked by a client that only reads the messages. **The gate** (audit 8 §4.7): login with a ticket, refusals, states, rates, silence, a second login that takes over; and matches of whoever waits longest. `apps/server` runs all of it behind TLS, for this machine only, with tickets that prove nothing. Missing: `auth` and real tickets, `characters`, taking a leaver out of the match, map rotation |
@@ -260,7 +282,7 @@ issue found during review predates the client work. A unit disconnected while ru
 **Step 4d1, first part.** Both sets load two temporary classes from `data/classes`. A duplicate there fails,
 as does a patch for a nonexistent row. Each class gets its own training passive. Melee regenerates 20 energy
 per second and deals half damage with both auto attacks. Caster keeps full dagger damage. Physical criticals
-add 50% on both, the same bonus spells already had. Shard has its own damage row and no cooldown until stored uses exist.
+add 50% on both, the same bonus spells already had. Shard now has three stored uses in addition to its damage row.
 
 **Two play tests, 19 December 2026.** The user found fights too slow, damage too small and the fight dead. Resilience is gone from both specs and Slash costs 35 energy.
 Then the caster's damage went up by half, and Impale does twice as much with a 6 s cooldown. [What it gives](audit/living-weapon-numbers.md#7-what-it-comes-to). At that point in `free` the caster showed only a cast bar. The user asked for visible effects next and procs before ultimates.
@@ -323,8 +345,9 @@ remain available. The separate receive-order baseline checks all 214 Rogue and M
 ## Next
 
 Hampus approved the free-set playtest of the melee and caster on 20 December 2026.
-Next is [step 4d1 part 3](audit/living-weapon-numbers.md#9-what-is-missing), both procs, stored
-Shards and Infest spreading on death. Step 4c still awaits the user's play test of the Rogue.
+[Step 4d1 part 3](audit/living-weapon-numbers.md#part-3-decisions-20-december-2026) is ready for review
+and a play test. Compare the damage measurements in §7 before changing any numbers. Next in the agreed
+order are Lunge, Dash and knockbacks. Step 4c still awaits the user's play test of the Rogue.
 
 **The bot fights say nothing about balance.** With season 8 gear, poisons and talents the mage wins 17 of 800 against the rogue; before, it won about 95%. The
 mage's bot stands still: it never kites, has no Blink, Deep Freeze or Water Elemental, and nobody has the PvP trinket. Judge balance with people.

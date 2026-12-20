@@ -6,18 +6,23 @@ import engine.game.launch : trigger;
 import engine.game.modifiers : shareTag;
 import engine.game.unit;
 import engine.game.world : World;
-import std.algorithm : map;
+import std.algorithm : any, map;
 import std.array : array;
 
 /// A spell landed. One that was itself triggered sets off only what asks for it.
 void runSpellProcs(World world, ref Unit caster, UnitId target, const ref SpellDef spell, ubyte comboPoints,
-    bool triggered) @safe
+    bool triggered, bool beforeDamage = false) @safe
 {
     foreach (aura; caster.auras.map!(aura => aura.spell).array)
         foreach (ref proc; world.rules.procsOf(aura))
         {
+            if (beforeDamage != (proc.requiresAura.value != 0))
+                continue;
             if (!proc.on.has(ProcOn.spell) || !shareTag(proc.tags, spell.tags) || triggered && !proc.fromTriggered
                 || proc.harmfulOnly && target == caster.id)
+                continue;
+            if (beforeDamage && !world.unit(target).auras.any!(
+                a => a.spell == proc.requiresAura && a.caster == caster.id))
                 continue;
             if (world.random.percent(proc.chance + proc.chancePerComboPoint * comboPoints))
                 trigger(world, caster, proc.trigger, target);
@@ -41,4 +46,15 @@ void runHandProcs(World world, ref Unit attacker, UnitId victim, Hand hand) @saf
 double handChance(const ref SpellProcDef proc, const ref WeaponDef weapon) pure nothrow @nogc @safe
 {
     return proc.perMinute > 0 ? proc.perMinute * weapon.speedMs / 60_000 * 100 : proc.chance;
+}
+
+/// A periodic proc belongs to the ticking aura, even if its owner has since died.
+void runPeriodicProcs(World world, UnitId caster, SpellId spell) @safe
+{
+    import engine.game.uses : restoreUse;
+    foreach (ref proc; world.rules.procsOf(spell))
+        if (proc.on.has(ProcOn.periodic) && world.random.percent(proc.chance))
+            foreach (ref effect; world.rules.effectsOf(spell))
+                if (effect.kind == EffectKind.restoreUse)
+                    restoreUse(world.unit(caster), world.rules.spell(proc.trigger));
 }

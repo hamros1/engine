@@ -45,7 +45,7 @@ there and no place on the bar.
 
 | Ability | WoW spell | Start with | Ours |
 |---|---|---|---|
-| Shard | Ice Lance 42914 | Instant, 30 yards, 6% of base mana | 498 to 575 + 0.32175 of spell power in Shard's own row (Ice Lance times 2.25, rounded). No cooldown until stored uses exist. Then stores 3, one comes back every 3 s |
+| Shard | Ice Lance 42914 | Instant, 30 yards, 6% of base mana | 498 to 575 + 0.32175 of spell power in Shard's own row (Ice Lance times 2.25, rounded). Stores 3, one comes back every 3 s |
 | Infest | Corruption 47813 | Instant, 30 yards, 14%, for 18 s, every 3 s | 270 + 0.3 of spell power each time. WoW's 180 + 0.2, times 1.5 |
 | Beam | Fireball 42833 | 35 yards, 19% | 1,332 to 1,698 + 1.5 of spell power, WoW's times 1.5. 2.5 s cast instead of 3.5, 8 s cooldown. Arrives at once |
 | Burst | Blast Wave 42945 | 10 yards around, 7%, 30 s cooldown, slows by 50% for 6 s | 1,570 to 1,850 + 0.2895 of spell power: WoW's damage and the share of our Frost Nova, times 1.5 |
@@ -109,6 +109,29 @@ Lash then locks the beams and leaves the shards. With one school a single interr
 
 - A normal Impale takes 19% of a caster's health, Beam 20% of a melee's, Shard 5%, a tick of Infest 4%. Critical hits add half of that.
 
+### Part 3 measurements, 20 December 2026
+
+Same driver before (06069dd) and after, 100 fights **per case** on the real free rows, seeds 1–100.
+The earlier measurements above used a different driver. Level 80, first match mode, facing each other
+three yards apart at (−3, −3, 0) and (0, −3, 0). Both stand still. Before each step take the first legal
+action in the following order. No early queue. The rules start auto attacks as usual.
+
+- Melee uses Rend if missing, then Impale, then Slash. Caster uses Infest if missing, then Beam, Burst, Shard.
+- For the two omission runs skip the named ability. In the Lash run the melee asks for Lash on the first
+  step it can while Beam is casting, including the first Beam. Try again on every eligible step. Keep
+  misses, automatic swings, pushback and school locks. In the other runs the target does nothing.
+- Kill time is the median of the two middle step counts divided by 60. Burst is the most health
+  the victim actually lost in any 300 consecutive steps across all 100 fights, excluding absorbs and
+  overkill. These are measurements of the new rules with all damage rows unchanged.
+
+| Attacker | Median seconds before | After | Largest 5 s before | After |
+|---|---:|---:|---:|---:|
+| Melee | 11.633 | 11.533 | 18,625 | 19,449 |
+| Melee without Impale | 18.017 | 17.825 | 14,321 | 13,709 |
+| Caster | 14.117 | 13.683 | 20,829 | 20,414 |
+| Caster against Lash | 16.800 | 18.017 | 18,617 | 18,241 |
+| Caster without Beam | 17.417 | 26.633 | 13,659 | 12,339 |
+
 ## 8. Drama
 
 A big moment needs quiet ones around it. Only big hits shake, freeze or shout. The user chose five on 19 December 2026. The numbers are ours.
@@ -128,7 +151,7 @@ The server decides a clash at the moment the first one lands, so nothing has to 
 | Moment | What is seen and heard |
 |---|---|
 | Wind-up of Impale, Beam, Open Core | The weapon grows or the core brightens over the whole wind-up. The sound rises and goes silent just before the strike |
-| Stacks | One, two, three parts of the body light up. The opponent can count them |
+| Stacks | Main hand, both hands, then larger lights on both. At three the owner also sees a gold border on the matching button |
 | Big hit | Flash, the animation of both stands still for a moment, a small shake for those two players, the body is thrown back |
 | Strain at 25, 50, 75 and 100 | The body grows a step: more tendrils or crystals, a little more glow. The opponent reads the ultimate from it. Like Blood Power 72371 |
 | Overgrowth | The body changes within 0.5 s, the ground cracks, everybody near hears it. It stays visible while it lasts |
@@ -180,14 +203,13 @@ Read in the 3.3.5a client, `Object/ObjectClient/Unit_C.cpp`, `CGUnit_C::CheckAnd
 critical hit in `CalculateMeleeDamage` and `CalculateSpellDamageTaken`. `Spells/SpellMgr.cpp` marks bleeds
 to ignore armour, checked in `Unit::IsDamageReducedByArmor`.
 
-Keep throws, stored uses, procs, Strain, movement abilities, ultimates and talents for later. Part 2A adds only Beam and Impale visuals.
+Keep throws, Strain, movement abilities, ultimates and talents for later. Part 2A adds only Beam and Impale visuals.
 
 | Needed | For | New |
 |---|---|---|
 | Effects in the world: glow on a body part, flash, beam, trail, cracks | Section 8 | Part 2A draws untextured shapes from [visual kits](audit-11-feel.md#living-weapon-step-4d1-part-2a) for aim, launch and impact |
 | A power that fills by damage | Strain | The table `power_gains` of GAMEPLAY §6 |
 | Being moved: pulled, dashing, thrown back | Lunge, Dash, Impale, Open Core | One kind of movement that client and server compute alike. The hardest part, with 100 ms delay |
-| Stored uses; "at three stacks"; making a spell ready | Shard, both procs | Small kinds each |
 | Something that happens once below a share of health; two casts that cancel each other | Last stand, clash | One kind each |
 | Choosing spec and talents | Both specs | Tables `specs` and `talents`, the choice in the messages, a check by the server |
 | A bleed or an own aura on the target; one spell for another; casting while moving; immunity to interrupts; something that happens when an absorb is used up; healing oneself | Talents, procs | One kind each |
@@ -202,9 +224,38 @@ Keep throws, stored uses, procs, Strain, movement abilities, ultimates and talen
 6. Last stand. Then, after playing with it, the clash.
 7. Specs and talents.
 
+### Part 3 decisions, 20 December 2026
+
+All the following rules and numbers are ours. The WoW client reads aura counts in
+`Object/ObjectClient/Unit_C.cpp` (`CGUnit_C::OnAuraUpdate`, `GetAuraStackCount`) and handles a cleared
+cooldown in `Magic/MagicClient/Spell_C.cpp` (`Packet_Group_31`, `Spell_C_ModifyCooldown`).
+`Ui/SpellBookFrame_Scripts.cpp` (`Script_GetSpellCount`) counts reagents. Stored casts are our addition.
+
+Spell.dbc gives Maelstrom Weapon 53817 five 20% steps over 30 s. Hot Streak 48108 gives an instant
+Pyroblast for 10 s after qualifying criticals. See TrinityCore's `SpellAuras.cpp` (`Aura::ModStackAmount`,
+including refresh at the cap), `spell_shaman.cpp` (`spell_sha_maelstrom_weapon::HandleBonus`) and
+`spell_mage.cpp` (`spell_mage_hot_streak::HandleProc`), also AzerothCore for the latter.
+Necrotic Plague 70337 gains strength and can jump on expiry too. CMaNGOS's `boss_the_lich_king.cpp`
+initial target selection alone does not establish a jump rule.
+
+- Slash into own Rend and Shard into own Infest check at contact before damage. A killing or fully
+  absorbed hit counts. Miss, dodge, parry and immunity do not. Each refreshes all stacks to 10 s, even
+  at three. The bonus applies once at three. Impale becomes instant, including while moving, with
+  unchanged cost, global cooldown, 6 s cooldown and contact effects. Beam takes half time with haste,
+  and reaching three clears its cooldown once. Launch spends a bonus present at cast start even on a
+  miss. Cancelling and interrupts keep it. Expiry during the cast does not change its speed.
+- Our lights measure 0.25 yards at one or two stacks and 0.45 at three. The gold border follows the
+  timing of the later client in audit 21. It starts over 0.7 s, loops once per second and stops at
+  once. A refresh at three keeps the loop going. No new picture or sound.
+- Shard starts with three uses. Regain one every 3 s in series and roll 10% at each Infest tick.
+  At full, extra gains are lost and the timer stops. Empty uses the normal queue. Even a miss spends one.
+- Each Infest on a dying unit jumps independently, including from dead casters. Nearest living ally of
+  the victim within 10 yards in clear sight, lowest id on ties. Refresh that caster's copy if present.
+  Keep amounts without rolls. Restart the full 18 s, first tick after 3 s. Further deaths can pass it on.
+
 ## 10. Not checked
 
-- The burst estimates in §7 are still on paper. Only the first part of §9 has run in the rules and through the server.
+- The opening combinations in §7 which need Lunge or ultimates are still on paper. Part 3 has run through the server.
 - **Several against one.** Three ordinary bursts at once take two thirds of a health bar. Needs its own test in 3v3.
 - How often a clash happens with 100 ms delay, and whether a player can aim for one or it is luck.
 - Whether being thrown back helps or disturbs the melee, which has to get close again.

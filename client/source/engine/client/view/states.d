@@ -8,7 +8,7 @@ import engine.game.defs : SpellId;
 import engine.game.events;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
-import std.algorithm : max, min, remove;
+import std.algorithm : any, max, min, remove;
 
 struct State
 {
@@ -148,7 +148,12 @@ struct States
                     continue;
                 foreach (ref row; tables.effects)
                 {
-                    if (row.kit != state)
+                    if (row.kit != state || aura.stacks < row.minStacks)
+                        continue;
+                    // A higher threshold replaces the smaller glow on the same hand.
+                    if (row.minStacks && tables.effects.any!(next => next.kit == state
+                        && next.kind == row.kind && next.point == row.point
+                        && next.minStacks > row.minStacks && next.minStacks <= aura.stacks))
                         continue;
                     State* found;
                     foreach (ref s; items)

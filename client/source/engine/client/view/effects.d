@@ -18,6 +18,7 @@ private Vec3 anchor(const Points body_, Point point)
         case Point.feet: return body_.feet;
         case Point.chest: return body_.chest;
         case Point.mainHand: return body_.hand;
+        case Point.offHand: return body_.leftHand;
         case Point.mainArm: return body_.elbow;
         case Point.mainBlade: return body_.tip;
     }
@@ -57,7 +58,12 @@ EffectVertex[] drawEffects(Visuals visuals, const Camera camera)
     foreach (ref s; visuals.states.items)
     {
         const points = &visuals.points[s.target.value - 1];
-        if (s.row.kind == Kind.plates || s.row.kind == Kind.tendrils)
+        if (s.row.kind == Kind.glow)
+        {
+            paint.colours(*s.row, s.light);
+            paint.disc(anchor(*points, s.row.point), s.row.startSize * s.size, s.fade);
+        }
+        else if (s.row.kind == Kind.plates || s.row.kind == Kind.tendrils)
             solids.add(s, *points);
         else
             bodyShape(paint.vertices, s, *points);
@@ -100,11 +106,13 @@ private struct Paint
         {
             case Point.feet:
             case Point.mainHand:
+            case Point.offHand:
             case Point.chest:
                 const size = row.startSize + (row.endSize - row.startSize) * fraction;
                 // Even the first small light must clear the chest, seen from either side.
-                const front = normalized(camera.position - body_.chest);
-                disc(body_.chest + front * ((row.endSize - size) / 2), size, intensity);
+                const at = anchor(body_, row.point);
+                const front = normalized(camera.position - at);
+                disc(at + front * ((row.endSize - size) / 2), size, intensity);
                 break;
             case Point.mainArm:
                 disc(body_.shoulder, row.width, intensity);

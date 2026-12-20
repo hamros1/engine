@@ -131,12 +131,22 @@ struct CastPrediction
         confirmed.globalEnds = now + globalMs;
     }
 
-    void started(SpellId spell, uint castMs, double now)
+    /// Return the instant motion to undo if the server started a bar instead.
+    uint started(SpellId spell, uint castMs, double now)
     {
+        uint undo;
         if (confirmed.spell != spell)
-            confirmed.press(0, spell, castMs, 0, now);
+        {
+            if (!confirmed.spell && !confirmed.paused)
+                undo = confirmed.request;
+            confirmed.spell = spell;
+            confirmed.from = now;
+            confirmed.ends = now + castMs;
+            confirmed.filledFrom = 0;
+        }
         confirmed.started(confirmed.request, castMs, now);
         fillPerMs = castMs ? (1 - confirmed.filledFrom) / castMs : 0;
+        return undo;
     }
 
     /// Several server ticks can arrive together. A newer tick can only shorten

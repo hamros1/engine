@@ -5,7 +5,7 @@ module engine.client.view.matchview;
 import engine.client.state : Picture, SeenUnit;
 import engine.client.view.moves : Moves;
 import engine.core.time : fromMs, Tick, ticksPerSecond, toMs;
-import engine.game.auras : addPassives;
+import engine.game.auras : addPassives, stackAmount;
 import engine.game.collision : CollisionMap;
 import engine.game.defs;
 import engine.game.events;
@@ -112,6 +112,7 @@ final class MatchView
             {
                 unit.body_ = picture.own.state.body_;
                 unit.body_.position = picture.own.shown;
+                unit.uses = picture.uses.dup;
                 unit.cooldowns = null;
                 foreach (spell, until; picture.cooldowns)
                     unit.cooldowns ~= Cooldown(SpellId(spell), until);
@@ -169,7 +170,8 @@ final class MatchView
             }
             foreach (ref effect; world.rules.effectsOf(aura.spell))
                 if (effect.kind == EffectKind.applyAura)
-                    aura.effects ~= AuraEffect(effect.id, effect.min);
+                    aura.effects ~= AuraEffect(effect.id, effect.atMaxStacks
+                        ? stackAmount(world.rules.spell(aura.spell), effect, effect.min, aura.stacks) : effect.min);
             unit.auras ~= aura;
             if (!previous.any!(a => a.id == aura.id && a.spell == aura.spell && a.ends == aura.ends))
                 world.emit(AuraApplied(unit.id, aura.caster, aura.spell));

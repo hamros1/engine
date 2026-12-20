@@ -279,6 +279,8 @@ struct CastDelayed
 struct Cooldown
 {
     uint spell, ms;     /// 0 ms: it can be used now.
+    ubyte uses;
+    uint rechargeMs;    /// time to the next use, 0 when full
 }
 
 @ToClient(Opcode.cooldowns) @OnChannel(Channel.reliable) @AllowedIn(State.inArea)

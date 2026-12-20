@@ -244,6 +244,9 @@ final class Online
             if (feedback.refused(answer))
                 play.presentation.refused(answer.request);
         }
+        foreach (request, spell; client.world.corrected)
+            if (feedback.corrected(spell))
+                play.presentation.refused(request);
     }
 
     void hearServer(Play play)

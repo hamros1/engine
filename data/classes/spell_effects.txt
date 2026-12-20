@@ -131,3 +131,34 @@ aura = modCritDamagePercent
 schools = physical
 min = -25
 max = -25
+
+[living_weapon_melee_stacks_1]  # Ours
+spell = living_weapon_melee_stacks
+kind = applyAura
+aura = modifierPercent
+property = castTime
+affects = living_weapon_impale
+atMaxStacks = true
+min = -100
+max = -100
+
+[living_weapon_caster_stacks_1]  # Ours
+spell = living_weapon_caster_stacks
+kind = applyAura
+aura = modifierPercent
+property = castTime
+affects = living_weapon_beam
+atMaxStacks = true
+min = -50
+max = -50
+
+[living_weapon_caster_stacks_2]  # Ours
+spell = living_weapon_caster_stacks
+kind = resetCooldown
+affects = living_weapon_beam
+atMaxStacks = true
+
+[living_weapon_infest_2]  # Ours, on the periodic proc
+spell = living_weapon_infest
+kind = restoreUse
+targets.shape = target

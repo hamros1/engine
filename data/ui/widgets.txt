@@ -527,6 +527,17 @@ raise = 3
 point = center
 style = seconds
 
+[actionButton_count]
+screen = actionButton
+name = count
+kind = text
+raise = 3
+layer = overlay
+point = bottomRight
+offset = -2, 2
+style = count
+side = right
+
 [targetAura_root]
 screen = targetAura
 name = root

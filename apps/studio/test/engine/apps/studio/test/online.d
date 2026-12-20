@@ -87,7 +87,7 @@ package final class Pair
             body_.bones = [Bone(-1, Vec3.init, BoneRole.root), Bone(0, Vec3.init, BoneRole.spine)];
             body_.motions = MotionSet(looks.motions, clips);
             body_.eyes = 1.9f;
-            sides = [Side(body_, mage, barOf(looks, mage)), Side(body_, rogue, barOf(looks, rogue))];
+            sides = [Side(body_, first, barOf(looks, first)), Side(body_, second, barOf(looks, second))];
         }
         foreach (i, ref fight; windows)
         {

@@ -1,0 +1,13 @@
+# Ours, for spell procs and cast modifiers.
+
+[living_weapon_slash]
+id = 12
+
+[living_weapon_impale]
+id = 13
+
+[living_weapon_shard]
+id = 14
+
+[living_weapon_beam]
+id = 15

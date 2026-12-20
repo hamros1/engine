@@ -44,7 +44,7 @@ void updateCast(World world, ref Unit caster) @safe
             if (reason == CastFailure.none)
             {
                 caster.cast_ = Cast.init;
-                launch(world, caster, cast_.spell, cast_.target, cast_.request);
+                launch(world, caster, cast_.spell, cast_.target, cast_.request, cast_.bonuses);
             }
             else
             {
@@ -108,7 +108,8 @@ CastFailure whyNot(const World world, const ref Unit caster, SpellId id, UnitId 
         if (spell.flags.has(SpellFlag.finisher) && caster.comboTarget != targetId)
             return CastFailure.needsComboPoints;
     }
-    if (spell.castMs && spell.castBreaks.has(CastBreak.move) && isMoving(world, caster))
+    if (spell.castBreaks.has(CastBreak.move) && isMoving(world, caster)
+        && timesOf(world, caster, spell).castMs)
         return CastFailure.moving;
     return whyTooDear(world, caster, spell);
 }
@@ -192,13 +193,15 @@ private void begin(World world, ref Unit caster, SpellId id, UnitId target, uint
     const times = timesOf(world, caster, spell, speed);
     if (times.globalMs)
         caster.globalCooldownEnds = world.now + fromMs(times.globalMs);
+    import engine.game.auras : castBonuses;
+    auto bonuses = castBonuses(world, caster, spell);
     const castMs = times.castMs;
     if (castMs == 0)
     {
-        launch(world, caster, id, target, request);
+        launch(world, caster, id, target, request, bonuses);
         return;
     }
-    caster.cast_ = Cast(id, target, world.now + fromMs(castMs), 0, fromMs(castMs), request);
+    caster.cast_ = Cast(id, target, world.now + fromMs(castMs), 0, fromMs(castMs), request, bonuses);
     world.emit(CastStarted(caster.id, id, target, castMs, request));
 }
 
@@ -224,7 +227,9 @@ private Tick readyAt(const World world, const ref Unit caster, SpellId id) @safe
 /// Without the global cooldown.
 Tick cooldownEnds(const ref Unit caster, const ref SpellDef spell) @safe
 {
-    Tick ends;
+    import engine.game.uses : stored;
+    const left = stored(caster, spell);
+    Tick ends = left.count ? Tick.init : left.next;
     foreach (ref entry; caster.cooldowns)
         if (entry.spell == spell.id)
             ends = max(ends, entry.ends);

@@ -108,3 +108,9 @@ picture = crystal-growth-blue.rgba
 
 [living_weapon_harden]
 picture = bolt-shield-grey.rgba
+
+[living_weapon_melee_stacks]
+picture = bloody-sword-red.rgba
+
+[living_weapon_caster_stacks]
+picture = embrassed-energy-blue.rgba
