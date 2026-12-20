@@ -44,6 +44,10 @@ through the in-memory server directly and with 100 ms delay each way and 2% loss
 Two Studio clients on the local server verified pointer exit, re-entry and focus changes in both
 sets. At 960×1080 Stealth, Slash and Shard cleared the bar. The shorter Stealth aura tooltip still
 fit beside it. At 1920×1080 the Stealth button tooltip also fit at bottom right.
+
+World clicks use the coordinates from the button press itself. Focus controls hover visibility
+separately. Two clients in each set confirmed that clicking the enemy selects it and clicking
+empty sky leaves no target, whether the press arrives before or after focus returns.
 The next step is review and play.
 
 ## Playing without WoW's files

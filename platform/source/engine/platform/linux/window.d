@@ -162,7 +162,7 @@ final class Window
             break;
         case buttonPress:
         case buttonRelease:
-            button(event.key.detail, event.type == buttonPress);
+            button(event.key, event.type == buttonPress);
             break;
         case enterNotify:
         case motionNotify:
@@ -216,8 +216,9 @@ final class Window
         events ~= result;
     }
 
-    private void button(uint number, bool down)
+    private void button(const ref XKeyEvent key, bool down)
     {
+        const number = key.detail;
         InputEvent event = {kind: down ? InputEvent.Kind.buttonDown : InputEvent.Kind.buttonUp};
         switch (number)
         {
@@ -235,6 +236,12 @@ final class Window
             break;
         default:
             return;
+        }
+        // The press can precede FocusIn. Its coordinates are independent of hover.
+        if (event.kind == InputEvent.Kind.buttonDown)
+        {
+            event.x = key.x;
+            event.y = key.y;
         }
         events ~= event;
     }
@@ -335,4 +342,36 @@ unittest // A crossing need not come with motion. Refocusing outside must not re
     send(leaveNotify);
     send(focusIn);
     assert(!window.events.length);
+}
+
+unittest // Neither activation order can substitute a motion sample for the press itself.
+{
+    foreach (focusFirst; [false, true])
+    {
+        auto window = new Window();
+        XEvent event;
+        event.type = enterNotify;
+        event.motion.x = 30;
+        event.motion.y = 40;
+        window.handle(event);
+        assert(!window.events.length);
+        void focus()
+        {
+            event.type = focusIn;
+            window.handle(event);
+        }
+        if (focusFirst)
+            focus();
+        event.type = buttonPress;
+        event.key.detail = 1;
+        event.key.x = 64;
+        event.key.y = 75;
+        window.handle(event);
+        if (!focusFirst)
+            focus();
+
+        InputEvent hover = {kind: InputEvent.Kind.pointer, x: 30, y: 40};
+        InputEvent press = {kind: InputEvent.Kind.buttonDown, button: MouseButton.left, x: 64, y: 75};
+        assert(window.events == (focusFirst ? [hover, press] : [press, hover]));
+    }
 }
