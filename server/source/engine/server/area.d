@@ -14,18 +14,19 @@ import Event = engine.game.events;
 import engine.game.events : AuraBlocked, AuraEnd, AuraRemoved, CastFailed, CastFailure, CastLaunched, CastStopped, Damaged, GameEvent, MatchEnded,
     Outcome, PowerGained, SpellLanded, UnitDied;
 import engine.game.rules : Rules;
-import engine.game.space : canSee, distance, limitsOf, mayTurn;
+import engine.game.space : canSee, distance;
 import engine.game.step : CancelAuraAction = CancelAura, Command, StartAttack, step, StopAttack, StopCastingAction = StopCasting, UseSpell;
 import engine.game.unit : Body, Unit, UnitId;
 import engine.game.world : World;
 import engine.protocol;
 import Wire = engine.protocol.messages;
 import engine.protocol.schema : Channel;
-import engine.protocol.units : decodePosition, encodeFacing, encodePosition;
+import engine.protocol.units : decodePosition, encodeFacing;
 import engine.server.auraplaces : AuraPlaces;
 import engine.server.intent : InputQueue;
+import engine.server.snapshots : movementFlags, packedPosition, snapshots;
 import engine.server.translate;
-import std.algorithm : all, canFind, clamp, filter;
+import std.algorithm : all, canFind, filter;
 import std.array : array;
 import std.sumtype : match;
 
@@ -299,7 +300,8 @@ final class Area
             }
         if (player.rejoining || sawDeath || world.ended || world.now.number % def.sendEvery == 0)
         {
-            sendSnapshot(who);
+            snapshots(world, who, origin, now, player.inputs.lastInput,
+                id => knows(who, id), message => send(who, message));
             player.rejoining = false;
         }
     }
@@ -494,15 +496,10 @@ final class Area
         // The first two reports must use the same precision or a stationary unit appears to move.
         float[3] position = [at.x, at.y, at.z];
         if (who != id)
-            position = decodePosition(packedPosition(*unit), origin);
+            position = decodePosition(packedPosition(*unit, origin), origin);
         send(who, SpawnUnit(now, idOf(id), UnitKind.player, unit.class_.value, 0, unit.side, unit.level, seat.name, position,
             encodeFacing(unit.body_.facing), told.health, fitting!uint(cast(long) unit.stat(Stat.maxHealth)), kindOf(power), told.power,
-            fitting!ushort(world.maximumOf(*unit, power)), movementFlags(*unit), states));
-    }
-
-    private Flags!MoverFlag movementFlags(const ref Unit unit) const
-    {
-        return flagsOf(unit.body_, unit.alive, mayTurn(world, unit), limitsOf(world, unit).held);
+            fitting!ushort(world.maximumOf(*unit, power)), movementFlags(world, *unit), states));
     }
 
     private Told vitalsOf(UnitId who, const ref Unit unit) const
@@ -526,37 +523,6 @@ final class Area
             return;
         *old = fresh;
         send(who, Vitals(now, idOf(unit.id), fresh.health, fresh.power, fresh.comboPoints));
-    }
-
-    private void sendSnapshot(UnitId who)
-    {
-        const own = &world.unit(who);
-        const limits = limitsOf(world, *own);
-        const at = own.body_.position, speed = own.body_.velocity;
-        Self self = {position: [at.x, at.y, at.z], velocity: [speed.x, speed.y, speed.z], forwardSpeed: limits.forward, backwardSpeed: limits.backward,
-            flags: flagsOf(own.body_, own.alive, mayTurn(world, *own), limits.held), facing: encodeFacing(own.body_.facing)};
-        Wire.Mover[] movers;
-        foreach (ref unit; world.units)
-            if (unit.id != who && knows(who, unit.id))
-                movers ~= Wire.Mover(idOf(unit.id), packedPosition(unit), encodeFacing(unit.body_.facing), movementFlags(unit));
-        enum most = 90;
-        do
-        {
-            const part = movers.length < most ? movers.length : most;
-            send(who, Snapshot(now, players[who.value - 1].inputs.lastInput, self, movers[0 .. part]));
-            movers = movers[part .. $];
-        }
-        while (movers.length);
-    }
-
-    /// Whoever falls out of the world stays at its edge.
-    private ushort[3] packedPosition(const ref Unit unit) const
-    {
-        const at = unit.body_.position;
-        float[3] place = [at.x, at.y, at.z];
-        foreach (i, ref value; place)
-            value = clamp(value, origin[i], origin[i] + 2047);
-        return encodePosition(place, origin);
     }
 
     // ---- the match

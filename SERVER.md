@@ -128,6 +128,9 @@ Nothing in a tick waits: no database, no disk, no reply. An answer arrives as an
 
 ### Movement
 
+The area decides when to send a snapshot and who is visible. `server.snapshots` packs the owner's
+state and the visible movers, splitting the list at the protocol limit. Spawns use the same positions and flags.
+
 The client sends what the player **wants**, never where they are:
 
 1. The client numbers each input, applies it at once and keeps it. The packet carries the newest number and last snapshot.

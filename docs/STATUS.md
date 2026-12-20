@@ -58,12 +58,15 @@ pairs matched their baselines. Twelve players ran in simulation. Two Studio clie
 sets, direct and with loss. One delayed Beam press after jumping was refused as moving and did
 not repeat on either build. No movement tuning has been approved.
 
-**Focus loss, ready for review.** Focus loss discards an unsampled jump. An input already taken
+**Focus loss, reviewed.** Focus loss discards an unsampled jump. An input already taken
 still runs once. On Linux, keys held when focus returns must be released before a new press
 counts. See the [two-window checks and X11 repeat limitation](audit/movement-foundation.md#follow-up-to-the-focus-case).
 Both sets passed directly and with loss. Full checks passed and all 254 files matched
 `rhythm.sha256`. Jump replay and cast ordering are unchanged. The original Beam recording
 remains unresolved.
+
+**Movement preparation.** Snapshot construction moved to `server.snapshots`. The area still decides
+visibility and delivery. The packet format, movement and combat are unchanged.
 
 ## Playing without WoW's files
 
