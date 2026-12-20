@@ -66,7 +66,8 @@ Both sets passed directly and with loss. Full checks passed and all 254 files ma
 remains unresolved.
 
 **Movement preparation.** Snapshot construction moved to `server.snapshots`. The area still decides
-visibility and delivery. The packet format, movement and combat are unchanged.
+visibility and delivery. `client.predict.snapshots` decodes the owner body and movement limits.
+The packet format, movement and combat are unchanged.
 
 ## Playing without WoW's files
 

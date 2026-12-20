@@ -180,6 +180,7 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.online` | Drives an open connection and the existing client state. Translates commands and messages and advances the match view |
 | `client.play` | Joins actions, targeting and presentation. Returns commands immediately to their caller and queues notices for the app |
 | `client.predict` | The input ring, replay and smoothing; the predicted cast bar, global cooldown and swing of own instant attacks |
+| `client.predict.snapshots` | Decodes the owner movement state and the position and medium shared with spawns and remote movers |
 | `client.predict.feedback` | Reports which predicted casts to show, confirm or undo. Has no sound, HUD or animation calls |
 | `client.view` | Interpolated positions of other units, animation choice |
 | `client.view.channel` | One animation clip, its clock, blend and markers. The animator chooses and combines clips |
