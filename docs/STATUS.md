@@ -104,6 +104,12 @@ recovery. With real outcomes at 15% loss the largest physical correction increas
 4.564 to 4.639 yards and displayed frame movement from 4.631 to 4.705. The separate
 3.695-yard running jump remains unchanged. No change to casting or tuning.
 
+**Change 2 review, independent disputes.** A continuation of flight 54 no longer clears
+the earlier dispute at input 1. Slash still goes to the server immediately. Its predicted
+global cooldown waits for applicable evidence. [All 56 cases](audit/movement-foundation.md#independent-jump-disputes)
+cover both sets and both delivery orders. The 42,000 movement records and the controlled
+runs match `c5e552e`. All 254 comparisons passed the existing Hello procedure.
+
 ## Playing without WoW's files
 
 `data/content_sets.txt` lists what the programs load together: `wow` reads pictures, bodies and sounds from the developer's own client, `free` uses what lies in

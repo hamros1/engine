@@ -296,3 +296,140 @@ unittest // A separate refused prediction stays disputed until its own report, i
         }
     }
 }
+
+unittest // Flight 54 supersedes 51. The earlier disagreement at 1 still affects Slash.
+{
+    import engine.protocol : Opcode, decode;
+    import wire = engine.protocol.messages;
+    import std.math : abs;
+    import std.traits : EnumMembers;
+
+    // Each press needs a fresh client so the preceding press cannot start its cooldown.
+    enum Case
+    {
+        first, duplicate, hold, onlyHold, next, onlyNext, sampled, onlySampled, holdThenNext,
+        lastOpen, expired, directExpiry, refused, covered
+    }
+    foreach (set; sets())
+    {
+        auto bodies = Bodies(set);
+        foreach (snapshotFirst; [false, true])
+        foreach (scenario; [EnumMembers!Case])
+        {
+            auto pair = new Pair(false, ClassId(3), ClassId(4), 3, set, bodies.sides);
+            auto link = pair.connections[0];
+            auto picture = &link.client.world;
+            auto owner = picture.own;
+            auto world = link.view.world;
+            const origin = cast(uint) picture.latest.number;
+            OwnState server = owner.state;
+            server.at = Tick(origin);
+            server.lastInput = 0;
+            server.body_.facing = 0;
+            owner.reset(server);
+            pair.key(0, Key.tab);
+            pair.key(0, Key.tab, false);
+
+            void report(uint tick, uint input, uint serial, uint through)
+            {
+                wire.Snapshot m;
+                m.tick = origin + tick;
+                m.lastInput = input;
+                m.jumpSerial = serial;
+                m.jumpThrough = through;
+                const b = server.body_;
+                m.self.position = [b.position.x, b.position.y, b.position.z];
+                m.self.velocity = [b.velocity.x, b.velocity.y, b.velocity.z];
+                m.self.forwardSpeed = m.self.backwardSpeed = 1;
+                m.self.flags = Flags!(wire.MoverFlag)(wire.MoverFlag.alive, wire.MoverFlag.mayTurn);
+                if (b.medium == Medium.air)
+                    m.self.flags.add(wire.MoverFlag.inAir);
+                link.client.on(m);
+            }
+
+            enum leap = Flags!Button(Button.jump);
+            foreach (uint i; 1 .. 55)
+            {
+                const guessed = i == 1 || i == 51;
+                owner.step(guessed || i == 54 ? leap : Flags!Button.init, 0);
+                if (guessed)
+                {
+                    report(i, i, 0, 0);
+                    assert(owner.currentFlight.input == i && owner.movementUncertain);
+                }
+            }
+
+            const start = JumpResult(origin + 54, 1, 54, 54, JumpResultKind.started);
+            if (!snapshotFirst)
+                link.client.on(start);
+            assert(predict(world.map, world.rules.movement, server, MoveInput(54, leap)));
+            const omit = scenario == Case.onlyHold || scenario == Case.onlyNext || scenario == Case.onlySampled;
+            Flight flight;
+            if (!omit)
+            {
+                report(54, 54, 1, 0);
+                if (snapshotFirst)
+                    link.client.on(start);
+                flight = owner.currentFlight;
+                assert(flight.input == 54 && owner.movementUncertain && owner.state.body_ == server.body_);
+            }
+            if (scenario == Case.duplicate)
+                report(54, 54, 1, 0);
+            if (scenario == Case.hold || scenario == Case.onlyHold || scenario == Case.holdThenNext)
+            {
+                predict(world.map, world.rules.movement, server, MoveInput(54));
+                report(55, 54, 1, 0);
+            }
+            if (scenario == Case.sampled || scenario == Case.onlySampled)
+                owner.step(Flags!Button.init, 0);
+            if (scenario != Case.first && scenario != Case.duplicate && scenario != Case.hold
+                && scenario != Case.onlyHold && scenario != Case.directExpiry)
+            {
+                predict(world.map, world.rules.movement, server, MoveInput(55));
+                report(scenario == Case.holdThenNext ? 56 : 55, 55, 1, 0);
+            }
+            if (omit && snapshotFirst)
+                link.client.on(start);
+
+            if (scenario == Case.lastOpen || scenario == Case.expired || scenario == Case.directExpiry)
+            {
+                const end = scenario == Case.lastOpen ? 64u : 65u;
+                foreach (uint i; server.lastInput + 1 .. end + 1)
+                    predict(world.map, world.rules.movement, server, MoveInput(i));
+                report(end, end, 1, end == 65 ? 50 : 0);
+            }
+            if (scenario == Case.refused || scenario == Case.covered)
+            {
+                link.client.on(JumpResult(origin + 56, 2, 1, 56, JumpResultKind.refused));
+                assert(owner.movementUncertain);
+                if (scenario == Case.covered)
+                {
+                    assert(!predict(world.map, world.rules.movement, server, MoveInput(56, leap)));
+                    report(56, 56, 2, 50);
+                }
+            }
+
+            const resolved = scenario == Case.expired || scenario == Case.directExpiry || scenario == Case.covered;
+            const context = text(set, " ", snapshotFirst, " ", scenario);
+            assert(owner.state.at == picture.reported.at && owner.state.lastInput == server.lastInput, context);
+            assert(owner.state.body_ == server.body_, context);
+            assert(owner.currentFlight.input == 54 && (!flight || owner.currentFlight is flight), context);
+            assert(owner.movementUncertain == !resolved, context);
+            link.view.update(*picture, picture.latest.number);
+            pair.key(0, Key.digit1);
+            pair.key(0, Key.digit1, false);
+            link.flush();
+            uint requests;
+            foreach (ref event; pair.gate.poll(pair.seconds, &pair.matches.tickOf))
+                if (event.op == Opcode.castSpell)
+                {
+                    auto m = decode!(wire.CastSpell)(event.body_);
+                    assert(m.request == 1 && m.target == 2 && m.spell == 53, context);
+                    ++requests;
+                }
+            assert(requests == 1, context);
+            const left = picture.casts.shown.globalLeft(link.client.nowMs);
+            assert(resolved ? abs(left - 1000) < 1e-9 : left == 0, context);
+        }
+    }
+}

@@ -120,7 +120,7 @@ package struct JumpPrediction
     }
 
     /// One attempt per consumed input. Late recovery can reverse the order of the presses.
-    bool settle(ref const Report report, uint flight, out Flight restored)
+    bool settle(ref const Report report, uint flight, scope uint delegate(uint) @safe flightAt, out Flight restored)
     {
         bool blocked;
         size_t latest;
@@ -145,20 +145,36 @@ package struct JumpPrediction
             confirmed = pending[latest].identity();
         restored = confirmed;
 
+        // A report may come after landing or cover several starts. Each start
+        // displaces only the prediction running at its execution input.
+        foreach (ref start; pending)
+            if (start.covered(report) && start.outcome.result == JumpResultKind.started)
+            {
+                const number = start.outcome.usedInput;
+                const displaced = blocked && number > flight ? flight : flightAt(number);
+                if (displaced && displaced < number)
+                    supersede(displaced, report.state.at);
+            }
+
         size_t keep;
         foreach (ref jump; pending)
             if (!jump.covered(report))
-            {
-                // Superseding the prediction does not consume the missing press.
-                if (blocked && jump.input == flight)
-                    jump.tookOff = false;
-                if ((!blocked || jump.input == flight) && jump.input <= report.state.lastInput
-                    && report.state.at >= jump.dispute)
-                    jump.dispute = Tick.init;
                 pending[keep++] = jump;
-            }
         pending = pending[0 .. keep];
         return true;
+    }
+
+    /// The press itself remains eligible for late recovery.
+    private void supersede(uint input, Tick at)
+    {
+        foreach (ref jump; pending)
+            if (jump.input == input)
+            {
+                jump.tookOff = false;
+                if (at >= jump.dispute)
+                    jump.dispute = Tick.init;
+                return;
+            }
     }
 
     bool disputed() const

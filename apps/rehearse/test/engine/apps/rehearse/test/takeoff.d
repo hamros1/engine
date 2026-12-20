@@ -195,28 +195,40 @@ unittest // Two provisional flights have separate medium disputes, neither with 
 {
     auto map = buildCollision(smallArena("../.."));
     auto rules = new Rules(baseline("../.."));
-    auto owner = Mover(map, rules.movement, OwnState.init);
-    foreach (uint i; 1 .. 55)
+    foreach (continuations; [false, true])
     {
-        const guessed = i == 1 || i == 51;
-        owner.step(guessed || i == 54 ? leap : still, 0);
-        if (guessed)
+        auto owner = Mover(map, rules.movement, OwnState.init);
+        foreach (uint i; 1 .. 55)
         {
-            owner.answer(OwnState(Tick(i), i));
-            assert(owner.currentFlight.input == i && owner.movementUncertain);
+            const guessed = i == 1 || i == 51;
+            owner.step(guessed || i == 54 ? leap : still, 0);
+            if (guessed)
+            {
+                owner.answer(OwnState(Tick(i), i));
+                assert(owner.currentFlight.input == i && owner.movementUncertain);
+            }
         }
+        OwnState server;
+        server.at = Tick(54);
+        predict(map, rules.movement, server, MoveInput(54, leap));
+        owner.result(JumpResult(54, 1, 54, 54, Kind.started));
+        owner.answer(server, 1);
+        // 54 supersedes the provisional flight at 51. The dispute at 1 is independent.
+        auto newer = owner.currentFlight;
+        assert(newer.input == 54 && owner.movementUncertain);
+        foreach (uint i; 55 .. 66)
+        {
+            predict(map, rules.movement, server, MoveInput(i));
+            if (continuations && i < 65)
+            {
+                server.at = Tick(i);
+                owner.answer(server, 1);
+                assert(owner.currentFlight is newer && owner.state.body_ == server.body_);
+                assert(owner.movementUncertain);
+            }
+        }
+        server.at = Tick(65);
+        owner.answer(server, 1, 50); // Input 1 just expired, 51 is still recoverable.
+        assert(owner.currentFlight is newer && !owner.movementUncertain);
     }
-    OwnState server;
-    server.at = Tick(54);
-    predict(map, rules.movement, server, MoveInput(54, leap));
-    owner.result(JumpResult(54, 1, 54, 54, Kind.started));
-    owner.answer(server, 1);
-    // 54 supersedes the provisional flight at 51. The dispute at 1 is independent.
-    auto newer = owner.currentFlight;
-    assert(newer.input == 54 && owner.movementUncertain);
-    foreach (uint i; 55 .. 66)
-        predict(map, rules.movement, server, MoveInput(i));
-    server.at = Tick(65);
-    owner.answer(server, 1, 50); // Input 1 just expired, 51 is still recoverable.
-    assert(owner.currentFlight is newer && !owner.movementUncertain);
 }

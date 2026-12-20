@@ -166,12 +166,18 @@ struct Mover
         return length(off);
     }
 
+    private uint flightAt(uint number) const
+    {
+        const sample = &inputs[number % $];
+        return sample.input.number == number ? sample.flight : 0;
+    }
+
     private void restore(ref const Report report)
     {
         auto anchor = &inputs[report.state.lastInput % $];
         const sampled = anchor.input.number == report.state.lastInput;
         Flight restored;
-        if (!evidence.settle(report, sampled ? anchor.flight : jumpInput, restored))
+        if (!evidence.settle(report, sampled ? anchor.flight : jumpInput, &flightAt, restored))
             return;
 
         const newest = now.lastInput;

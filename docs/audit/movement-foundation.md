@@ -631,3 +631,26 @@ schedule both results arrive at 17360. The consecutive individual corrections ar
 
 Separately, without hindrances at 15% loss, the running jump recovered without direction
 at 7000 still measures 3.695047 single and net, 3.677939 frame. No steering change.
+
+## Independent jump disputes
+
+The owner predicted takeoffs at 1 and 51. The server guessed both inputs and reported
+ground. Its first result confirms a takeoff at 54, displacing flight 51. The original
+test then went directly to finality at 65. In `c5e552e`, inserting a newer tick through
+54 or a report through 55 cleared the dispute at 1 because the confirmed flight no
+longer blocked restoration. Omitting the first report through 54 left that dispute
+open for exactly the same body, serial and finality.
+
+[Studio](../../apps/studio/test/engine/apps/studio/test/jumps.d) runs 14 sequences
+in both result orders and both sets. Each uses a fresh client, compares the physical
+body with the server and checks flight 54 before pressing Slash. The gate receives
+one request for the selected enemy in every case. The predicted global cooldown is
+zero while disputed and 1,000 ms when resolved. Repeating a report, holding an input
+or skipping the first covering report makes no difference. [Rehearse](../../apps/rehearse/test/engine/apps/rehearse/test/takeoff.d)
+also checks every input from 55 through 64. Finality through 50 at input 65 resolves
+1 while 51 is still eligible. In the late refusal case the owner waits for the
+snapshot covering serial 2 at input 56.
+
+The 42,000 server and owner records and the six controlled profiles matched `c5e552e`
+byte for byte. The [protocol comparison](#protocol-comparison) used the same 254 files.
+The separate running jump at step 7000 remains 3.695047 yards.

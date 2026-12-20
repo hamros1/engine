@@ -131,7 +131,7 @@ synthetic sample for a guess and no second body. Reset clears the samples and th
 
 Uncertainty follows disputed physical outcomes or missing replay history. A matching outcome, ordinary
 inputs in flight, an unrelated serial gap and residual smoothing do not establish it. An actual dispute
-clears with a reconciled continuation or definitive reset. No second predicted body or combat timeline.
+clears with evidence for that press or a definitive reset. No second predicted body or combat timeline.
 
 ### A later takeoff during a provisional flight
 
@@ -147,6 +147,13 @@ before replay. A hold can report that same input again. Only an airborne continu
 gets the confirmed press's presentation identity. A grounded report cannot manufacture
 a historical takeoff or landing. Keep the superseded press eligible for its own outcome
 or finality. Clear only its superseded prediction, preserving separate disputes.
+
+A later report can repeat the confirmed flight without covering any new results.
+That report updates the physical body but settles no other dispute. For each covered
+start, identify the displaced prediction at the execution input. If the provisional
+flight has already landed, the retained sample at that input still identifies it.
+A refusal needs its own covering report. A press without a result retires at finality.
+See the [independent dispute tests](movement-foundation.md#independent-jump-disputes).
 
 ### One flight on screen
 
