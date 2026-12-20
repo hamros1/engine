@@ -184,6 +184,43 @@ privacy and patching, must be done.
 **Can be done beside the steps**, since nothing else touches it: **the rest of the research on hero games** ([audit 16](audit/audit-16-hero-games.md), needed before 4g); the research for step 6; shadows in `render`; a Windows build of `core` and `game`; cooked files in
 `assets` and `cook`.
 
+### Weapon silhouettes and movement
+
+**Before choosing or commissioning final movement animations**, review how each fighter
+carries their weight and where their weapon comes from. The existing movement comparisons
+can continue with stand-ins. This review adds no gameplay step and authorises no asset
+purchase, commission, equipment change or implementation.
+
+**Agreed for the Living Weapon.** [The melee](DESIGN.md#the-first-class-the-living-weapon)
+fights low, with blades on the arms and tendrils from the lower back. The caster stands
+upright with shoulder crystals and a glowing chest core. The Rogue's sword and dagger
+on the [free mannequin](../data/free/held_items.txt) are deliberate [combat test equipment](audit/living-weapon-numbers.md#9-what-is-missing).
+Keep them for the baseline. A sword grip should have no bearing on the final running pose.
+
+**Proposed visual directions for review.** The [four classes](DESIGN.md#the-four-classes)
+have different sources of power. The details below remain open. Reserve a carried sword
+primarily for Curse User melee so players can recognise that threat at a distance.
+
+| Class | Melee | Caster or ranged | Healer or support |
+|---|---|---|---|
+| Living Weapon | Grow and retract forearm blades | Fire shards from the shoulders and Beam from the chest | Mend with living threads |
+| Machine Body | Deploy mechanical blades or strike with reinforced fists | Use a wrist wire or built-in hacking interface | — |
+| Psychic | — | Turn loose objects into projectiles through telekinesis | Shape barriers and move allies with free hands |
+| Curse User | Carry a cursed sword or other tool, or fight with reinforced fists | Work through seals or talismans | Channel healing through the hands |
+
+**First comparison to plan.** Can a player recognise the melee from behind during an
+ordinary run, and can an opponent read the attack in time? Compare a compact arm swing
+with swept-back arms. Watch the blades and tendrils during a strafe, reversal, jump,
+running landing and moving Slash. Try the idea of a short curved edge for Slash and a
+blade extending along the forearm during Impale's wind-up. The instant Impale must
+remain immediate. Reject a pose that needs a sword grip, clips through the body,
+hides a warning or suggests extra reach.
+
+Review the [held-item motions and sounds](../LOOK.md#keeping-it-replaceable) and the
+[`mainBlade` effects](../data/classes/kit_effects.txt) for Slash, Rend and Impale before
+proposing a replacement. Preserve combat equipment stats, reach, hit timing, controls
+and collision. Check both players' views at normal speed and gameplay distance.
+
 ### Living Weapon playtests
 
 These are checks during the existing steps. Keep the agreed kit, numbers and order of work.
@@ -218,8 +255,8 @@ Use the [experimental mechanics](#experimental-gameplay-mechanics) to compare po
 
 ### Experimental gameplay mechanics
 
-**Research only. None of these nine proposals is approved for implementation or prototyping.**
-They add no scheduled work and change no [agreed decisions](DESIGN.md#the-first-class-the-living-weapon).
+**Research only. Nothing in this section is approved for prototyping or implementation.**
+These proposals add no scheduled work and change no [agreed decisions](DESIGN.md#the-first-class-the-living-weapon).
 For example, the original talent allows charging Beam while moving. Paying a Shard and
 stopping halfway are separate proposals. Each experiment needs its own plan and the user's
 explicit approval before any code is written. Passing a test does not grant that approval.
@@ -230,6 +267,30 @@ For any future authorised test, change one rule at a time, repeat the same openi
 roles swapped and follow the [rematch protocol](audit/audit-24-living-weapon.md#rematch-protocol).
 Check both views against the server directly and with simulated delay and loss. If a cue
 or input arrives late, isolate that fault before judging the mechanic.
+
+#### Combat rhythm and impact
+
+The [fight research](audit/audit-26-combat-rhythm.md) asks whether players can read a threat,
+force a commitment and change the outcome on the next exchange. **All of these are unapproved.**
+Compare presentation first, with identical inputs, damage and contact times. Consider changing
+recovery only if players can identify a decision the current timing prevents.
+
+| Proposal | Comparison | Reject if |
+|---|---|---|
+| Readiness and feints | Compare the existing bonus cue with a compact blade at three stacks. Approach, then spend the bonus or hold it to draw Harden. Repeat without enough Energy. Give the ordinary wind-up its own shoulder draw. | Players mistake the bonus for a committed thrust or guaranteed ability to fire, the instant gains a delay, or the feint needs a false bar or hit cue. |
+| Impact and the recipient | Give Slash, Rend and Lash distinct gestures. Compare a clean hit, absorption, armour breaking and an interrupted Beam from both gameplay cameras. Repeat with sound muted and with another enemy casting. | Players still confuse the outcomes, a reaction implies control loss, or the effect hides the next warning, delays an input or masks another interruptible cast. |
+| Light and heavy recovery | Compare the current global cooldown with a shorter recovery after a light attack and a longer one after a heavy attack. Keep the pair's total time fixed. Try repeated lights, a missed heavy, a target switch and a chase. | Repeating lights wins regardless of defence, the same pair always wins, or the new timing changes which inputs work when a different animation plays. |
+| Early Impale | Use an earned instant Impale during the third Slash’s recovery at the usual Energy cost. Add exactly the time saved to recovery after the thrust. Compare an escaping target, a target holding Harden and a caster threatening Beam. | Firing early always wins, no realistic opening can afford it, the time can be borrowed twice, or the next ordinary attack can start sooner. |
+| Planted finish | Compare stationary Beam with a mobile opening at the same total duration. Require a stop to finish, allow Lash throughout and keep the final warning readable on fast Beam. Isolate this from the [stored Shard cost](#living-weapon-duel). | Movement always wins, the game stops the player automatically, or an opponent who saved Lash loses the chance to act because the fast warning arrives too late. |
+
+**Burst test for every timing proposal.** Use the [calculated eight-yard duel](audit/audit-26-combat-rhythm.md#six-seconds-at-eight-yards)
+as a control. Compare holding the third Shard with spending it. Vary the timing, add cover,
+swap sides and let the defender learn the trick. When team play is available, add a second
+attacker, then a late target switch. Measure health lost between real chances to defend,
+including attacks in flight and periodic damage. Reject a change if an informed defender with
+a ready answer cannot make it count even with correct anticipation, or if simultaneous button
+presses reliably beat preparation. A button still locked, out of range or too late on the server
+does not count as an answer. These tests set no new damage or timing targets.
 
 #### Movement
 
@@ -246,8 +307,8 @@ before interpreting a change in landing position.
 
 Compare [melee and caster alternatives](audit/audit-24-living-weapon.md#other-living-weapon-alternatives)
 with the agreed kit. If standing casts rarely get an opening, examine the
-[moving opening](audit/audit-24-living-weapon.md#a-moving-opening) first. Keep stored progress
-in reserve as a separate alternative.
+[planted finish](#combat-rhythm-and-impact) before adding the [Shard cost](audit/audit-24-living-weapon.md#a-moving-opening).
+Keep stored progress in reserve as a separate alternative.
 
 | Proposal | Comparison | Reject if |
 |---|---|---|
@@ -256,6 +317,21 @@ in reserve as a separate alternative.
 | Situational Impale | The wind-up pushes the victim away. The earned instant keeps them close. Compare a chase, a rescue and a wall with Lunge ready and spent. | The same version wins both pursuit and rescue regardless of spacing, or the throw guarantees another engagement even when the victim saves an escape. |
 | Delayed Pin | Warn at the target's position before a crystal erupts, interrupting and rooting a victim still there. Compare an alert runner, a slowed runner and a caster choosing whether to finish. | An alert, free runner cannot clear the warning in live play, or even a slowed target escapes routinely without changing its intended action. |
 | Stored casting progress | Leave a vulnerable crystal after abandoning a partial Beam. Return and spend a Shard for a shorter cast, or let a pursuer crush it. Compare holding ground with relocating. | Repeated cancellations bank progress, camping the crystal always beats moving, or the opponent cannot see and destroy it before reuse. |
+
+#### Living Weapon resources
+
+**Research only. No prototype or implementation approved.** [Audit 27](audit/audit-27-biological-resources.md)
+asks whether seeing what an opponent has spent changes the next exchange. Keep today's Energy,
+Mana, stored Shards and separate control abilities as the comparison. Change one rule at a time.
+Hold damage, movement, cooldowns and Harden fixed. Leave planned Strain and talents alone.
+
+| Proposal | Comparison | Reject if |
+|---|---|---|
+| Caster without Mana costs | Track refusals and voluntary saving in a duel, prolonged pressure and, when available, successive fights with healing. Keep Shard recovery unchanged. | Removing Mana erases a useful reason to conserve, retreat or exhaust the caster, or makes sustained pressure unanswerable. A short duel alone is inconclusive. |
+| Predictable crystal regrowth | Remove only the random Infest refill. Compare a real rush with a feint as the next crystal matures. Repeat with multiple infections and a death transfer. | Forced waiting or a fixed volley replaces target choices, or opponents still cannot judge when to advance. |
+| Pay for Pin | Compare the existing stun with one or two stored Shards spent at launch. Try firing all three shots, holding two for a rush and rescuing an ally. Keep delayed Pin and mobile Beam separate. | The price never changes the next decision, saving two always wins, or firing the last shot leaves no credible answer. Check the [recharge timing](audit/audit-27-biological-resources.md#would-paying-for-pin-change-the-chase). |
+| Redirect Bind into Lash | A Lash launch frees the bound victim and spends the grip's existing investment, even on a missed interrupt. Compare independent buttons and the [earlier Slash retrieval idea](#living-weapon-duel) separately. Try a fake Beam and a second caster in reach. | Lash before Bind always avoids the choice, the saving makes Bind the routine opener, or players cannot tell which victim they freed. |
+| Visible commitments | Show mature shoulder crystals or an occupied tendril, one cue per comparison. Use ordinary cameras, partial cover, another fighter and Pin on cooldown. Ask what the defender changed before revealing the replay. | The cue hides another threat, implies guaranteed readiness, requires counting tiny details or never helps an opponent choose when to act. |
 
 #### Ultimates and team defence
 
