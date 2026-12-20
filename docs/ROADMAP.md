@@ -25,7 +25,10 @@ the [rhythm comparison](audit/audit-11-feel.md#stored-uses-and-the-connection-he
 **Movement foundation and [focus loss fix](audit/movement-foundation.md#follow-up-to-the-focus-case) reviewed.** Compare movement
 against `eae1f41`. Keep the shared `stepBody` entry point and the unchanged comparison list.
 Cast submission and displayed picking passed review. Review the [jump outcomes and presentation](audit/movement-foundation.md#change-2-jump-identity).
-Landing-tick and same-tick casting remain separate decisions. The original Beam recording remains unresolved.
+Review [same-step casting](audit/movement-foundation.md#change-3-cast-admission) and
+[the live timings](audit/movement-foundation.md#live-cast-timing). Associating a press
+with movement in another step remains a separate decision. The original Beam recording
+remains unresolved. Investigate retaining the original jump direction before air steering.
 
 **Step 4c2, shared fight code in client,** is merged. Read it before step 4d1. See [STATUS](STATUS.md#where-the-work-stands)
 for the comparison and what remains in Studio. Keep two things: only a player choice changes the target with a sound

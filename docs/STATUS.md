@@ -118,6 +118,15 @@ An accepted jump refuses a new wind-up and stops an active one, including on com
 [Admission after movement](audit/movement-foundation.md#change-3-cast-admission)
 preserves interrupt order for impossible jumps and leaves instants in command order.
 
+**Change 3, client.** A possible landing or unsampled takeoff sends the wind-up
+with immediate press feedback. [Prediction](audit/audit-14-prediction.md#change-3-predicting-a-cast-near-takeoff-and-landing)
+still refuses a settled ascent and preserves grounded bars and instant attacks.
+[Live checks](audit/movement-foundation.md#live-cast-timing) admitted Beam on the
+actual landing tick in both sets, directly and with loss. An earlier arrival can
+still fail. Cross-step association and the original Beam recording remain open.
+The 42,000 server and owner records and controlled profiles matched `e4ac02a`.
+All 254 comparisons passed the existing Hello procedure. No new packets or tuning.
+
 ## Playing without WoW's files
 
 `data/content_sets.txt` lists what the programs load together: `wow` reads pictures, bodies and sounds from the developer's own client, `free` uses what lies in

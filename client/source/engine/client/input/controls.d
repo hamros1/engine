@@ -26,6 +26,12 @@ struct Controls
 
 pure nothrow @nogc @safe:
 
+    /// A cast key can arrive before take samples this press.
+    bool pendingJump() const
+    {
+        return jumps;
+    }
+
     float[2] pointerPosition() const
     {
         if (!hasPointer || wantsMouse)

@@ -165,11 +165,22 @@ private void airVelocity(const ref MovementDef rules, ref Body body_, MoveLimits
     }
 }
 
+private float afterGravity(const ref MovementDef rules, float before)
+{
+    return max(before - rules.gravity * stepSeconds, -rules.fallSpeedMax);
+}
+
+/// Only a possible end to flight. Actual contact still belongs to stepBody.
+bool canLand(const CollisionMap map, const ref MovementDef rules, const ref Body body_)
+{
+    return afterGravity(rules, body_.velocity.z) <= 0 || map.waterAbove(body_.position) > rules.swimDepth;
+}
+
 private void fly(const CollisionMap map, const ref MovementDef rules, ref Body body_, MoveLimits limits)
 {
     airVelocity(rules, body_, limits);
     const before = body_.velocity.z;
-    body_.velocity.z = max(before - rules.gravity * stepSeconds, -rules.fallSpeedMax);
+    body_.velocity.z = afterGravity(rules, before);
     const delta = Vec3(body_.velocity.x, body_.velocity.y, (before + body_.velocity.z) / 2) * stepSeconds;
     const slide = slideAlong(map, rules, body_.position, delta, false);
     body_.position = slide.end;

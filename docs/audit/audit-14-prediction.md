@@ -218,3 +218,30 @@ Keep the original tables above. Rehearse now also measures the largest net physi
 from just before the first delivery to just after the last in a step. The largest single correction
 still counts each call separately. Roughest is still the distance between displayed positions
 one step apart. All three are in yards. See the [controlled runs](movement-foundation.md#change-2-review).
+
+## Change 3. Predicting a cast near takeoff and landing
+
+Use the single physical body in MatchView. The keys can include an unsampled jump.
+Controls exposes that fact without consuming the key. The game checks the current
+movement restrictions and water depth. An impossible takeoff alone leaves prediction
+alone. A possible one makes a new stationary wind-up uncertain. Once airborne, a
+positive vertical speed after gravity rules out landing this step, except that water
+can end the flight independently. The query shares the calculation in `fly` and
+does not step a second body. The earlier disputed-flight policy still takes priority.
+
+During descent this deliberately permits a request before the floor is reached.
+There is no floor probe, landing prediction window or automatic retry. A possible
+wind-up goes out once with the existing target, request number, button and sound.
+Escape uses the same uncertain-request cancellation list. Only confirmation starts
+the bar and its effects. Once the predicted body has landed, ordinary prediction
+resumes immediately. An instant made possible by a bonus still launches immediately
+if otherwise eligible. No movement uncertainty is added to the owner.
+
+In [the two-window test](../../apps/studio/test/engine/apps/studio/test/admission.d)
+takeoff is on server tick 42 and landing on 91. For both sets a press on frame 48
+reaches tick 90 directly or 89 with delay and loss. Both refuse without a bar.
+On frame 49, the direct owner is still 0.063945 yards up. The delayed owner already
+predicts ground. Both requests reach tick 91. The direct owner and observer first
+show the bar on 91. With delay, the owner predicts it at the press on 83 and the
+observer receives it on 98. These are server ticks observed by the test harness.
+See [live timings](movement-foundation.md#live-cast-timing) for the separate window runs.

@@ -700,3 +700,40 @@ The [game tests](../../game/test/engine/game/test/admission.d) cover landing,
 collision, active casts and queue priority. The [area tests](../../server/test/engine/server/test/admission.d)
 read the owner and observer messages. [Studio tests](../../apps/studio/test/engine/apps/studio/test/admission.d)
 exercise the living weapon rows and their actual cast bonuses.
+
+### Live cast timing
+
+Two real Studio processes and the server on loopback, both content sets. The delayed
+runs used 100 ms each way and 2% simulated loss. A separate probe timed the key
+relative to server takeoff, without changing input delivery or the simulation.
+The table selects a press that reached the actual landing tick in each run.
+Each began casting on that tick. No request waited for a future movement sample.
+
+| Set and link | Takeoff | Landing, request and answer | Submission ms | Server answer ms | Owner ms | Observer ms |
+|---|---:|---:|---:|---:|---:|---:|
+| free direct | 286 | 335 | 0.019 | 10.371 | 0.100 | 25.437 |
+| free delayed | 567 | 616 | 0.022 | 122.426 | 0.150 | 233.397 |
+| wow direct | 477 | 526 | 0.025 | 15.855 | 0.234 | 34.519 |
+| wow delayed | 397 | 446 | 0.022 | 119.994 | 0.148 | 236.756 |
+
+Times are individual observations on the same monotonic clock. Starting just
+after the client's press check, they mark enqueueing the request, issuing the
+answer on the server and the first call to draw with the respective cast state.
+They exclude the input device, frame presentation and monitor. All four live
+owners already predicted ground. The [direct in-memory test](audit-14-prediction.md#change-3-predicting-a-cast-near-takeoff-and-landing)
+also exercises a descending owner who waits for the server to start the bar.
+
+Other presses in the same trials reached the server too early. For example, on
+the free delayed link the owner predicted ground, the request arrived on 179
+and the server landed on 180. The server refused it. This is the separate
+cross-step problem. The original uninstrumented Beam recording remains unresolved.
+
+An offline Studio probe loaded the two real bodies in each set and pressed Beam
+at four points in a standing jump. With takeoff on step 1, the HUD showed no
+bar for a press on 1 or 49 and showed Beam for a press on 50 or 51.
+
+
+The full Rehearse report matched `e4ac02a` byte for byte. So did all 42,000
+paired movement records and the controlled delivery profiles. The 254 comparisons
+passed the [existing Hello procedure](#protocol-comparison). No replacement
+reference files, field exclusions or tolerances were used.

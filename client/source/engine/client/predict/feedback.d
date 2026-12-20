@@ -2,10 +2,11 @@
 module engine.client.predict.feedback;
 
 import engine.client.state : ClientState;
-import engine.game.cast_ : mayQueue, timesOf, whyNot;
+import engine.game.cast_ : mayQueue, needsMovementDecision, timesOf, whyNot;
 import engine.game.defs : CastBreak, SpellId;
 import engine.game.events;
-import engine.game.unit : UnitId;
+import engine.game.movement : canLand;
+import engine.game.unit : Medium, UnitId;
 import engine.game.world : World;
 import wire = engine.protocol.messages;
 import std.sumtype : match;
@@ -22,7 +23,7 @@ struct Feedback
     }
 
     CastFailure press(ref ClientState client, World world, UnitId own, SpellId spell, UnitId target,
-        ushort number, out wire.CastSpell message, out bool predictInstant)
+        ushort number, out wire.CastSpell message, out bool predictInstant, bool pendingJump = false)
     {
         auto caster = world.unit(own);
         const reason = whyNot(world, caster, spell, target, false);
@@ -30,11 +31,16 @@ struct Feedback
         const unknownTarget = reason == CastFailure.needsComboPoints && caster.comboPoints;
         bool queued = mayQueue(world, caster, spell, reason);
         const disputed = client.world.own && client.world.own.movementUncertain;
+        // A wind-up may reach the server on landing or takeoff. An otherwise
+        // queueable global cooldown can also end by this input (see below).
+        const boundary = needsMovementDecision(world, caster, spell,
+            queued ? CastFailure.none : reason, pendingJump) &&
+            (caster.body_.medium != Medium.air || canLand(world.map, world.rules.movement, caster.body_));
         // Preserve the first failure. Only the server can decide what comes after
         // a disputed spatial test (including missing power or combo points).
-        if (reason && !unknownTarget && !queued && !(disputed && spatial(reason)))
+        if (reason && !unknownTarget && !queued && !boundary && !(disputed && spatial(reason)))
             return reason;
-        if (disputed)
+        if (disputed || boundary)
         {
             const row = world.rules.spell(spell);
             if (world.rules.needsTarget(spell) ||

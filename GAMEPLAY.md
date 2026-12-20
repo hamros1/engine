@@ -201,6 +201,11 @@ global timer or instant swing only when the server starts it. Time spent waiting
 If movement is unresolved, a press that depends on it goes to the server immediately with button feedback
 and press sound only. The first failure in step 1 still decides. For visibility, range, facing, sight or movement
 the server determines that failure and any lower-priority error. Definite local refusals and queue limits stand.
+An unsampled possible jump or a possible landing also sends a movement-sensitive
+wind-up immediately with only its press cue. If upward speed will still be positive
+at the floor check and the body cannot enter water, a settled flight still refuses
+locally. A disputed trajectory still goes to the server. An ordinary instant keeps
+its prediction. This changes neither input sampling nor the server's receipt order.
 Escape cancels the visible bar first. Without a bar it cancels outstanding uncertain requests in submission order,
 once per request, keeping the target until they resolve. An accepted launch always plays.
 When the server confirms a predicted cast, the bar keeps its filled part and stretches the rest, so it is full when the launch arrives. The client never
