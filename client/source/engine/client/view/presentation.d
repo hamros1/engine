@@ -17,6 +17,7 @@ import engine.client.view.fighter : Side;
 import engine.client.view.marks : markUnder;
 import engine.client.view.moves : Moves;
 import engine.client.view.stage : showingOf, Stage;
+import engine.client.view.travel : Travel;
 import engine.core.math : length, Mat4, Vec3;
 import engine.game.auras : hasAura;
 import engine.game.defs : AuraKind, SpellId;
@@ -214,6 +215,8 @@ final class Presentation
             (const _) {},
         );
     }
+
+    ref Travel travel(UnitId id) { return stage.travel(id); }
 
     /// Supply the positions used for this frame, including any interpolation.
     void feet(UnitId id, Vec3 position)

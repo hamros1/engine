@@ -927,3 +927,13 @@ values from those old bytes before changing the schema. Each trace changes
 only two Hello prefixes and gains four zero bytes per ordinary CastSpell
 (34 casts in total). Compared complete new files against those hashes.
 No recorder change, ignored fields, tolerance or replacement baseline.
+
+## Travel for the feet
+
+Take the owner's endpoints immediately around the fresh prediction after receiving corrections.
+Replay and the offset in `shown` contribute nothing. Offline, consume the displayed part of each
+step in order, including the remainder of the previous step. For each observer interval, evaluate
+both ends against the current Track. Split at samples, medium changes and the extrapolation cap.
+Late information can move the displayed body but never rewinds the consumed time. A gap after
+a stall starts a new interval. A sparse pair of poses cannot reveal a path around a corner,
+a reversal inside that pair or the exact distance travelled. No server counter is sent.

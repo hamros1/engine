@@ -21,6 +21,15 @@ The base clip owns the feet and the turn of the hips. Its clock and its blend ar
 A strike, cast or flinch keeps its own timing over that base. A change to the stride must preserve
 the choice and timing of combat motions and sounds, including when several sounds compete for space.
 
+For a grounded fight loop, the feet follow the horizontal distance covered after collision.
+A blocked body uses its existing ready or idle stance. With no new movement sample, keep the
+previous direction and stride phase while blending in real time. Each step belongs to its own
+direction, even if a reversal fits inside one picture. Discard distance during a hit pause.
+At takeoff, finish any grounded contacts before showing the airborne pose in the same picture.
+An idle or ready body at a wall reacts to a hit like any other stationary body.
+Air, landings and actions retain their time clocks. The observer estimates distance from the same
+history as the displayed position. A correction to an old position contributes no stride.
+
 ## Environment
 
 The same rule: ordinary things in their natural shape and size, without surface detail.

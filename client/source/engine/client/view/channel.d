@@ -128,16 +128,22 @@ package struct Channel
 
     bool advancePlayback(float milliseconds)
     {
+        return loopsCrossed(milliseconds) != 0;
+    }
+
+    uint loopsCrossed(float milliseconds)
+    {
         time += milliseconds;
         if (time < clip.length)
-            return false;
+            return 0;
         if (!loops)
         {
             time = clip.length;
-            return false;
+            return 0;
         }
-        time -= clip.length * floor(time / clip.length);
-        return true;
+        const wraps = floor(time / clip.length);
+        time -= clip.length * wraps;
+        return cast(uint) wraps;
     }
 
     void evaluate(ref BodyPose pose) const
@@ -151,13 +157,13 @@ package struct Channel
     }
 }
 
-/// How many feet come down between two moments of a clip, the second included. Again: it began anew between them.
-package uint stepsIn(const ref Clip clip, float from, float to, bool again) pure nothrow @nogc @safe
+/// Count contacts in (from, to], including each complete turn of the loop.
+package uint stepsIn(const ref Clip clip, float from, float to, uint loops) pure nothrow @nogc @safe
 {
     uint steps;
     foreach (ref marker; clip.markers)
         if (marker.name == "step")
-            steps += again ? marker.at > from || marker.at <= to : marker.at > from && marker.at <= to;
+            steps += loops + (marker.at <= to) - (marker.at <= from);
     return steps;
 }
 

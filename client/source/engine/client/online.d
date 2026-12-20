@@ -225,6 +225,7 @@ final class Online
             finished = false;
             points = 0;
         }
+        const before = picture.own.state.body_;
         if (playing)
         {
             play.actions.controls.pass(1.0f / ticksPerSecond, picture.own.state.body_.medium == Medium.air);
@@ -235,10 +236,19 @@ final class Online
             lastSample = grounded && picture.own.state.body_.medium == Medium.ground ? sample.newest : 0;
             send(sample);
         }
-        view.update(*picture, picture.clock.tick(localStep));
+        const serverTime = picture.clock.tick(localStep);
+        view.update(*picture, serverTime);
         play.world = view.world;
         if (entered || changed)
             arrange(play);
+        foreach (ref unit; play.world.units)
+        {
+            auto travel = &play.presentation.travel(unit.id);
+            if (unit.id == play.own)
+                travel.grounded(before, unit.body_);
+            else
+                travel.estimated(picture.units[view.number(unit.id)].track, serverTime, localStep);
+        }
         play.presentation.flight = picture.own.currentFlight;
         entered = false;
         if (playing)

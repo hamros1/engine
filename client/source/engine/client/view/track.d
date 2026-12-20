@@ -130,11 +130,50 @@ struct Track
         return between(poses[after - 1], poses[after], time);
     }
 
+    package struct Interval { Vec3 velocity; Medium medium; }
+
+    /// Split on every change of slope or medium on the same timeline as shown().
+    package Interval interval(double from, double until, out double end) const
+    in (count > 0 && from < until)
+    {
+        end = until;
+        bool jump;
+        foreach (i, ref pose; poses[0 .. count])
+        {
+            const at = pose.at.number + delay;
+            if (at <= from)
+                continue;
+            end = min(end, at);
+            if (i)
+            {
+                const earlier = poses[i - 1];
+                const middle = at - (pose.at.number - earlier.at.number) * 0.5;
+                if (pose.medium != earlier.medium && middle > from)
+                    end = min(end, middle);
+                jump = leaps(earlier, pose);
+            }
+            break;
+        }
+        const limit = poses[count - 1].at.number + delay + onwards;
+        if (limit > from)
+            end = min(end, limit);
+        const medium = shown((from + end) / 2).medium;
+        if (jump)
+            return Interval(Vec3.init, medium);
+        const delta = shown(end).position - shown(from).position;
+        return Interval(delta * cast(float)(ticksPerSecond / (end - from)), medium);
+    }
+
+    private static bool leaps(const Pose a, const Pose b)
+    {
+        return length(b.position - a.position) > leap * (b.at.number - a.at.number) / ticksPerSecond;
+    }
+
     private static Pose between(const Pose a, const Pose b, double time)
     {
         const span = b.at.number - a.at.number;
         const share = cast(float)((time - a.at.number) / span);
-        if (length(b.position - a.position) > leap * span / ticksPerSecond)
+        if (leaps(a, b))
             return share < 1 ? a : b;
         Pose pose = share < 0.5f ? a : b;
         pose.position = lerp(a.position, b.position, share);

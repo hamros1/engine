@@ -2,9 +2,14 @@
 
 Last updated 20 December 2026. Change this file in the same commit as the work it describes.
 
-Movement animation, extraction. `client.view.locomotion` owns the base layer. `Channel` separates
-blending from playback. Both still use the same elapsed time. No change to motion selection,
-random draws, events or playback is intended in this step.
+Grounded stride under review. The owner uses fresh horizontal travel after collision, the observer
+estimates travel on Track and offline feet follow the displayed interval. A blocked runner settles
+into ready or idle. A picture containing takeoff keeps the preceding grounded contacts. See
+[travel for the feet](audit/movement-foundation.md#travel-for-the-feet) and
+[the comparison](audit/audit-7-animation.md#grounded-stride-checks).
+Against `fbec893`, extraction `ac917bd` matched all 254 files. The stride change matches 244,
+including all 40 effect streams. Seven pictures and three offline files differ. Both changes
+preserve 42,000 movement records, 528 timing cases and 80 ordering cases. Baselines retained.
 
 Step 4d1 part 3, preparation. The button and aura widgets are in `client.buttons`, motion and visual rows
 in `client.view.motiontables` and `client.view.kits`, and the server's event queries in `server.results`.

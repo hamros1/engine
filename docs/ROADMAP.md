@@ -22,6 +22,9 @@ the [rhythm comparison](audit/audit-11-feel.md#stored-uses-and-the-connection-he
 
 **Ability tooltips were merged.** See [tooltips](audit/tooltips.md) and [the rows](../data/classes/spell_texts.txt).
 
+Review [grounded stride](audit/audit-7-animation.md#grounded-stride-in-fights) independently of casting.
+Keep the original recordings. New motions, planted reversals and landing preparation remain separate.
+
 **Movement foundation and [focus loss fix](audit/movement-foundation.md#follow-up-to-the-focus-case) reviewed.** Compare movement
 against `eae1f41`. Keep the shared `stepBody` entry point and the unchanged comparison list.
 Cast submission and displayed picking passed review. Review the [jump outcomes and presentation](audit/movement-foundation.md#change-2-jump-identity).

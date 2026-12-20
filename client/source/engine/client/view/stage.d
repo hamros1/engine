@@ -7,6 +7,7 @@ import engine.client.camera : shortWay;
 import engine.client.view.animator : Animator, Showing;
 import engine.client.view.motions : Motion, MotionSet;
 import engine.client.view.moves : kept, moved, Moves;
+import engine.client.view.travel : Travel;
 import engine.core.math : Mat4;
 import engine.game.auras : hasAura;
 import engine.game.defs : AuraKind, Hand, SpellDef, SpellId;
@@ -70,6 +71,9 @@ final class Stage
         this.weaponMotions = weaponMotions;
         this.spellMotions = spellMotions;
     }
+
+    /// Fresh intervals for this actor before the next advance.
+    ref Travel travel(UnitId id) { return actors[id.value - 1].animator.travel; }
 
     Stage newStage() const { return new Stage(weaponMotions, spellMotions); }
 
@@ -466,4 +470,23 @@ unittest // others turn half of what is left in a sixtieth of a second, at any f
         }
         assert(abs(stage.actors[1].facing - 0.75) < 1e-4);
     }
+}
+
+unittest // A step between two visibility changes belongs only to the survivor.
+{
+    import engine.game.unit : Body;
+    import engine.core.math : Vec3;
+    auto stage = twoFighters;
+    Look look(UnitId) => Look(sampleBones, sampleSet, [7, noWeapon]);
+    Body a, b;
+    b.position = Vec3(7.0f / 60, 0, 0);
+    stage.travel(second).grounded(a, b);
+    stage.arrange(Moves([second, UnitId.init]), &look, id => 0.0f);
+    shownAfter(stage, 1);
+    assert(stage.actors[0].animator.baseMotion == Motion.run);
+    assert(stage.actors[1].animator.baseMotion == Motion.idle);
+    stage.arrange(Moves([UnitId.init, first]), &look, id => 0.0f);
+    shownAfter(stage, 1);
+    assert(stage.actors[1].animator.baseMotion == Motion.run);
+    assert(stage.actors[1].animator.intoBase > 16 && stage.actors[1].animator.intoBase < 17);
 }

@@ -192,6 +192,7 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.view.showing` | Inputs to the animator for one unit. Associates the owner’s takeoff and landing with one flight across replay |
 | `client.view.channel` | One animation clip, its clock, blend and markers. The animator chooses and combines clips |
 | `client.view.locomotion` | Selects the base clip and variation, carries stride phase, turns the hips and counts foot contacts. Uses the animator's random stream. The animator retains combat playback, hit pauses and layering |
+| `client.view.travel` | Ordered horizontal travel for one visible body. Consumes new steps, fractions of offline steps or estimates from Track. Survives display renumbering with the actor. Never feeds movement or eligibility |
 | `client.view.visuals` | Selects kits from spell rows. Tracks the cast already shown, its release and contact feedback |
 | `client.view.attachments`, `client.view.effects` | Resolve points on the posed body and build the shapes in the frame |
 | `client.view.missile` | Releases projectiles from animation markers and tracks flight until the hit message |

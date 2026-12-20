@@ -8,6 +8,7 @@ import engine.client.view.channel : Channel, holdAt;
 import engine.client.view.locomotion : Locomotion, quarter;
 import engine.client.view.motions : isMelee, isReady, Motion, MotionSet;
 public import engine.client.view.showing : Showing;
+import engine.client.view.travel : Travel;
 import engine.core.math : Mat4, Vec3;
 import engine.core.random : Random;
 import engine.game.unit : Medium;
@@ -36,6 +37,7 @@ struct Animator
     private BodyPose grip;
     private Random random;
     private Locomotion locomotion;
+    package Travel travel;
     private Channel action;         /// a strike or a cast over it
     private float actionShare = 0;  /// how much of the action is shown
     private float legShare = 0;     /// how much of it the legs show: all while standing, nothing on the move
@@ -212,7 +214,7 @@ struct Animator
             wound = null;
         const vertical = Vec3(unit.velocity.x, unit.velocity.y, 0);
         const speed = sqrt(vertical.x * vertical.x + vertical.y * vertical.y);
-        steps = locomotion.advance(unit, speed, seconds, elapsed, random);
+        steps = locomotion.advance(unit, speed, seconds, elapsed, random, travel);
 
         if (action.clip)
         {
@@ -399,4 +401,29 @@ unittest // Holding a variation leaves the legs running. The thrust resumes that
     a.actTimed(Motion.strikeDagger, 100, 500);
     assert(a.random == before); // no second draw even if it would pick the same variation
     assert(a.action.clip is chosen && a.intoAction == 300 && handOf(after(a, running(7), 0)) == handOf(second));
+}
+
+unittest // The blocked stance reacts like standing still. A strike keeps its legs, as does a run.
+{
+    import engine.game.unit : Body;
+    foreach (stance; [Motion.idle, Motion.readyOneHand])
+    {
+        auto body = Animator(sampleBones, sampleSet, 0, 1);
+        auto showing = running(7);
+        showing.atEase = stance;
+        Body a, b;
+        body.travel.grounded(a, a);
+        body.advance(showing, frame);
+        body.flinch(Motion.flinchFighting, showing);
+        assert(body.baseMotion == stance && body.woundAll);
+        body.act(Motion.strikeOneHand);
+        body.flinch(Motion.flinchFighting, showing);
+        assert(!body.woundAll);
+        body.stopAction();
+        b.position.x = 7 * frame;
+        body.travel.grounded(a, b);
+        body.advance(showing, frame);
+        body.flinch(Motion.flinchFighting, showing);
+        assert(body.baseMotion == Motion.run && !body.woundAll);
+    }
 }

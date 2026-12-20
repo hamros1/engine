@@ -44,7 +44,7 @@ final class Fight
     private const(Side)[] sides;
     private const string[SpellId] names;
     private const Vec3 start;
-    private Vec3[] before;          /// where each unit was one step ago
+    private Body[] before;          /// where each unit was one step ago
     private Partner partner;
     private Command[] waiting;      /// for the next step
     private float[2] viewport = 0;
@@ -91,7 +91,7 @@ final class Fight
         {
             Body body_ = {position: floorAt(start + Vec3(i * 10.0f, 0, 0)), facing: i * float(PI)};     // ten yards apart
             play.world.spawn(side.class_, 80, cast(ubyte) i, body_);
-            before ~= body_.position;
+            before ~= body_;
         }
         play.presentation.begin(play.world, play.own, sides);
         play.actions.controls.facing = 0;
@@ -206,12 +206,15 @@ final class Fight
         play.click();
         give();
         enum float stepLength = 1.0f / ticksPerSecond;
+        float shown = left;
         left += seconds;
         while (left >= stepLength)
         {
             left -= stepLength;
+            travel(stepLength - shown);
+            shown = 0;
             foreach (i, ref unit; play.world.units)
-                before[i] = unit.body_.position;
+                before[i] = unit.body_;
             const move = Command(play.own, typeof(Command.action)(moveOf(MoveInput(0, play.actions.controls.take, play.actions.controls.facing))));
             const events = step(play.world, move ~ waiting ~ partner.think(play.world, other, play.own));
             waiting = null;
@@ -222,6 +225,13 @@ final class Fight
             if (play.targeting.target && !play.world.exists(play.targeting.target))
                 play.targeting.target = UnitId.init;
         }
+        travel(left - shown);
+    }
+
+    private void travel(float seconds)
+    {
+        foreach (i, ref unit; play.world.units)
+            play.presentation.travel(unit.id).grounded(before[i], unit.body_, seconds);
     }
 
     package Vec3 headOf(UnitId id)
@@ -251,7 +261,7 @@ final class Fight
     {
         if (online)
             return id == play.own ? online.client.world.own.shown : play.world.unit(id).body_.position;
-        return lerp(before[id.value - 1], play.world.unit(id).body_.position, left * ticksPerSecond);
+        return lerp(before[id.value - 1].position, play.world.unit(id).body_.position, left * ticksPerSecond);
     }
 
     /// Fills in the camera and adds everybody to what stands there.
