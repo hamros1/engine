@@ -8,6 +8,7 @@ import engine.apps.studio.world : Place;
 import engine.client.camera : FollowCamera;
 import engine.client.hud : Hud;
 import engine.client.play : Play;
+import engine.client.tooltips : Tooltips;
 import engine.client.models : Looks;
 import engine.client.sounds : Cue, SoundTables;
 import engine.client.speaker : Speaker;
@@ -62,6 +63,7 @@ final class Fight
         this.names = names;
         this.start = start;
         play = new Play(new Presentation(newStage(), looks, hud, circle, soundTables, speaker, visuals, shakeScale));
+        play.presentation.tooltips = new Tooltips(rules, looks);
         tell = (line) {};
         listen = (cues) {};
         this.online = online;

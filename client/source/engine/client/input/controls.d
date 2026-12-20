@@ -26,6 +26,13 @@ struct Controls
 
 pure nothrow @nogc @safe:
 
+    float[2] pointerPosition() const
+    {
+        if (wantsMouse)
+            return [float.nan, float.nan];
+        return pointer;
+    }
+
     /// Should the pointer be hidden, and the mouse report how far it moves?
     bool wantsMouse() const
     {

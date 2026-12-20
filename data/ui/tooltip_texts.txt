@@ -1,0 +1,60 @@
+# Fixed lines from GlobalStrings.lua. The substitutions use our values.
+[energy]
+line = energy
+text = {cost} Energy
+
+[mana]
+line = mana
+text = {cost} Mana
+
+[meleeRange]
+line = meleeRange
+text = Melee Range
+
+[range]
+line = range
+text = {range} yd range
+
+[instant]
+line = instant
+text = Instant
+
+[instantMana]
+line = instantMana
+text = Instant cast
+
+[castSeconds]
+line = castSeconds
+text = {seconds} sec cast
+
+[cooldownSeconds]
+line = cooldownSeconds
+text = {seconds} sec cooldown
+
+[cooldownMinutes]
+line = cooldownMinutes
+text = {minutes} min cooldown
+
+[remainingSeconds]
+line = remainingSeconds
+text = Cooldown remaining: {seconds} sec
+
+[remainingMinutes]
+line = remainingMinutes
+text = Cooldown remaining: {minutes} min
+
+[auraSecond]
+line = auraSecond
+text = {seconds} second remaining
+
+[auraSeconds]
+line = auraSeconds
+text = {seconds} seconds remaining
+
+[auraMinute]
+line = auraMinute
+text = {minutes} minute remaining
+
+[auraMinutes]
+line = auraMinutes
+text = {minutes} minutes remaining

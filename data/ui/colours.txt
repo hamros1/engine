@@ -80,3 +80,6 @@ value = 0.247, 0.698, 0.247, 1
 
 [levelTrivial]
 value = 0.498, 0.498, 0.498, 1
+
+[tooltipYellow]  # CGTooltip's title colour FFD200, in both sets.
+value = 1, 0.8235294, 0, 1

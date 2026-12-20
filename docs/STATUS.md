@@ -26,6 +26,19 @@ The motion tests use both sets’ real clips. Separate tests check [request iden
 across reads, target refreshes and re-entry.
 All 254 files match `rhythm.sha256`.
 
+**Ability tooltips.** Hover an action button or a player or target aura in either set. The box
+updates in the bottom right, including while the pointer stays still. At three stacks the button
+describes instant Impale or the faster Beam. Interrupting a fast Beam leaves the bonus active.
+Its school lock appears as remaining cooldown. The button rounds seconds up and the tooltip
+uses WoW's whole seconds. Both use the same end time before the global cooldown.
+
+The [text rows](../data/classes/spell_texts.txt) name effects. See the [audit](audit/tooltips.md)
+for how to check the damage of a caster out of sight. Rogue and Mage have fixed lines only.
+There are no packet, movement or balance changes. Full checks passed. All 254 files matched
+`docs/audit/rhythm.sha256` exactly, including the 40 effect streams. Both sets were exercised
+through the in-memory server directly and with 100 ms delay each way and 2% loss.
+The next step is review and play.
+
 ## Playing without WoW's files
 
 `data/content_sets.txt` lists what the programs load together: `wow` reads pictures, bodies and sounds from the developer's own client, `free` uses what lies in

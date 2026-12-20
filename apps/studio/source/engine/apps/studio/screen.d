@@ -19,7 +19,8 @@ import std.conv : text;
 
 Looks looksOf(const LookTables tables)
 {
-    return Looks(tables.spellLooks, tables.classLooks, tables.powerLooks, tables.failureTexts, tables.outcomeTexts, tables.colours);
+    return Looks(tables.spellLooks, tables.classLooks, tables.powerLooks, tables.failureTexts, tables.outcomeTexts, tables.colours,
+        tables.dispelTypes, tables.spellTexts, tables.tooltipTexts);
 }
 
 Hud hudOf(const LookTables tables, const Content content)

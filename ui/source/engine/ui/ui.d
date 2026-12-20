@@ -192,6 +192,18 @@ final class Ui
         return widgets[check(id)].place;
     }
 
+    bool contains(WidgetId id, float[2] pointer) const
+    {
+        const widget = &widgets[check(id)];
+        const p = widget.place;
+        return widget.shown && pointer[0] >= p.x && pointer[0] < p.z && pointer[1] >= p.y && pointer[1] < p.w;
+    }
+
+    ref const(Font) fontOf(WidgetId id) const return
+    {
+        return fonts[widgets[check(id)].def.style.value - 1];
+    }
+
     /// Pixels of one unit.
     float unit() const
     {
@@ -275,14 +287,31 @@ final class Ui
         const place = Vec4(round(widget.place.x), round(widget.place.y), round(widget.place.z), round(widget.place.w));
         if (def.kind == Kind.text)
         {
-            const shadow = styles[def.style.value - 1].shadow;
-            const height = fonts[def.style.value - 1].height, width = fonts[def.style.value - 1].widthOf(widget.text);
-            const x = def.side == Side.left ? place.x : def.side == Side.right ? place.z - width : (place.x + place.z - width) / 2;
-            const at = Vec2(round(x), round((place.y + place.w - height) / 2));
-            if (shadow != Vec2.init)
-                fonts[def.style.value - 1].write(widget.text, at + Vec2(round(shadow.x * pixels), -round(shadow.y * pixels)),
-                    Vec4(0, 0, 0, colour.w), quads);
-            fonts[def.style.value - 1].write(widget.text, at, colour, quads);
+            const font = &fonts[def.style.value - 1];
+            void write(const(char)[] line, float top) @safe
+            {
+                const shadow = styles[def.style.value - 1].shadow;
+                const width = font.widthOf(line);
+                const x = def.side == Side.left ? place.x : def.side == Side.right ? place.z - width : (place.x + place.z - width) / 2;
+                const at = Vec2(round(x), round(top));
+                if (shadow != Vec2.init)
+                    font.write(line, at + Vec2(round(shadow.x * pixels), -round(shadow.y * pixels)),
+                        Vec4(0, 0, 0, colour.w), quads);
+                font.write(line, at, colour, quads);
+            }
+            if (def.wraps)
+            {
+                float top = place.y;
+                const lines = wrapText(*font, widget.text, round(widget.place.z - widget.place.x));
+                const stride = lines.length > 1 ? max(font.height, (place.w - place.y - font.height) / (lines.length - 1)) : font.height;
+                foreach (line; lines)
+                {
+                    write(line, top);
+                    top += stride;
+                }
+            }
+            else
+                write(widget.text, (place.y + place.w - font.height) / 2);
             return;
         }
         Quad quad = {place: place, part: widget.part, colour: colour, picture: widget.picture, adds: widget.adds};
@@ -326,6 +355,27 @@ final class Ui
             return *found;
         throw new Exception((def.screen ~ "." ~ def.name ~ " names " ~ name ~ ", which is not there").idup);
     }
+}
+
+/// Keep words intact. Use the same glyph advances for measuring and painting.
+const(char)[][] wrapText(const ref Font font, const(char)[] value, float width) @safe
+{
+    const(char)[][] lines;
+    size_t start, last;
+    foreach (i; 0 .. value.length + 1)
+    {
+        if (i != value.length && value[i] != ' ')
+            continue;
+        if (last > start && font.widthOf(value[start .. i]) > width)
+        {
+            lines ~= value[start .. last];
+            start = last + 1;
+        }
+        last = i;
+    }
+    if (start < value.length)
+        lines ~= value[start .. $];
+    return lines;
 }
 
 version (unittest)
@@ -404,4 +454,16 @@ version (unittest)
 {
     assert(pixelsPerUnit(768) == 1 && pixelsPerUnit(800) > 0.9999 && pixelsPerUnit(800) < 1.0001);
     assert(pixelsPerUnit(1080) > 1.2655 && pixelsPerUnit(1080) < 1.2657);
+}
+
+@safe unittest // Fit on the word boundary, including the space, using the current font.
+{
+    import engine.scene.font : Letter;
+    Font font;
+    font.letters['a'] = Letter(Vec4.init, 0, 0, 5, 8, 5);
+    font.letters[' '] = Letter(Vec4.init, 0, 0, 0, 0, 2);
+    assert(wrapText(font, "aa a a", 21) == ["aa a", "a"]);
+    assert(wrapText(font, "aa a a", 20) == ["aa", "a a"]);
+    assert(wrapText(font, "aaa aa", 5) == ["aaa", "aa"]);
+    assert(!wrapText(font, "", 10).length);
 }

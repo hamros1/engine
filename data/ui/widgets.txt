@@ -925,3 +925,94 @@ point = center
 to = castBorder
 at = bottomLeft
 offset = 11.776, 9.088
+
+# GameTooltipTemplate. Our backdrop uses plain colours, with a one-unit edge.
+[tooltip_root]
+screen = tooltip
+name = root
+kind = frame
+strata = tooltip
+point = bottomRight
+offset = -13, 0
+
+[tooltip_edge]
+screen = tooltip
+name = edge
+kind = picture
+fill = true
+colour = grey
+
+[tooltip_back]
+screen = tooltip
+name = back
+kind = picture
+point = topLeft
+offset = 1, -1
+point2 = bottomRight
+offset2 = -1, 1
+colour = shade
+
+[tooltip_title]
+screen = tooltip
+name = title
+kind = text
+style = tooltipHeader
+point = topLeft
+side = left
+
+[tooltip_kind]
+screen = tooltip
+name = kind
+kind = text
+style = tooltipHeader
+point = topRight
+side = right
+
+[tooltip_cost]
+screen = tooltip
+name = cost
+kind = text
+style = tooltipText
+point = topLeft
+side = left
+
+[tooltip_range]
+screen = tooltip
+name = range
+kind = text
+style = tooltipText
+point = topRight
+side = right
+
+[tooltip_cast]
+screen = tooltip
+name = cast
+kind = text
+style = tooltipText
+point = topLeft
+side = left
+
+[tooltip_cooldown]
+screen = tooltip
+name = cooldown
+kind = text
+style = tooltipText
+point = topRight
+side = right
+
+[tooltip_remaining]
+screen = tooltip
+name = remaining
+kind = text
+style = tooltipText
+point = topLeft
+side = left
+
+[tooltip_description]
+screen = tooltip
+name = description
+kind = text
+style = tooltipText
+point = topLeft
+side = left
+wraps = true

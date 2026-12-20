@@ -70,3 +70,10 @@ struct ScreenView
 
 /// How a cast came to its end.
 enum CastEnd : ubyte { launched, interrupted }
+
+/// A resolved hover query. Empty strings omit their part of a line.
+struct TooltipView
+{
+    string title, kind, cost, range, cast_, cooldown, remaining, description;
+    bool aura;
+}
