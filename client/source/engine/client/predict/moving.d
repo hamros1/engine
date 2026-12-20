@@ -155,12 +155,7 @@ struct Mover
         const before = now.body_.position;
         Report report;
         if (evidence.ready(report) && report.state.lastInput >= retiredThrough)
-        {
-            const sample = &inputs[report.state.lastInput % $];
-            const atReport = sample.input.number == report.state.lastInput ? sample.flight : jumpInput;
-            if (evidence.canRestore(report, atReport))
-                restore(report);
-        }
+            restore(report);
         // A delayed anchor must not bring old turning or movement permissions back.
         now.limits = evidence.latestSnapshot.state.limits;
         now.mayTurn = evidence.latestSnapshot.state.mayTurn;
@@ -173,10 +168,22 @@ struct Mover
 
     private void restore(ref const Report report)
     {
+        auto anchor = &inputs[report.state.lastInput % $];
+        const sampled = anchor.input.number == report.state.lastInput;
+        Flight restored;
+        if (!evidence.settle(report, sampled ? anchor.flight : jumpInput, restored))
+            return;
+
         const newest = now.lastInput;
         now = report.state;
         acknowledged = now.lastInput;
-        flight = evidence.settle(report);
+        flight = restored;
+        // A hold can report this input again after the result has left the pending list.
+        if (sampled)
+        {
+            anchor.flight = jumpInput;
+            anchor.after = now.body_.medium;
+        }
         size_t next;
         foreach (number; acknowledged + 1 .. newest + 1)
         {

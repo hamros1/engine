@@ -44,7 +44,8 @@ package struct PendingJump
     {
         if (!outcome.serial)
             return input <= report.through;
-        return outcome.serial <= report.serial && outcome.tick <= report.state.at.number;
+        return outcome.serial <= report.serial && outcome.tick <= report.state.at.number
+            && outcome.usedInput <= report.state.lastInput;
     }
 
     bool disagrees() const
@@ -118,42 +119,46 @@ package struct JumpPrediction
             waitingSnapshot = latestSnapshot.state.lastInput >= through ? latestSnapshot : Report.init;
     }
 
-    /// A guess cannot anchor replay in the middle of a still-plausible local flight.
-    bool canRestore(ref const Report report, uint flight) const
+    /// One attempt per consumed input. Late recovery can reverse the order of the presses.
+    bool settle(ref const Report report, uint flight, out Flight restored)
     {
-        foreach (ref jump; pending)
-            if (jump.input == flight && !jump.covered(report))
-                return false;
-        return true;
-    }
-
-    Flight settle(ref const Report report)
-    {
-        // A report may come after a provisional landing, or cover several completed
-        // jumps. Only the latest actual start can own its airborne continuation.
-        size_t keep;
-        uint latest;
-        foreach (ref jump; pending)
-            if (jump.covered(report))
+        bool blocked;
+        size_t latest;
+        uint used;
+        foreach (i, ref jump; pending)
+        {
+            if (!jump.covered(report))
+                blocked |= jump.input == flight;
+            else if (jump.outcome.result == JumpResultKind.started && jump.outcome.usedInput > used)
             {
-                if (jump.outcome.result == JumpResultKind.started && jump.outcome.serial > latest)
-                {
-                    latest = jump.outcome.serial;
-                    confirmed = jump.identity();
-                }
+                latest = i;
+                used = jump.outcome.usedInput;
             }
-            else
+        }
+        // An unresolved local flight survives guesses, but not a proven subsequent takeoff.
+        if (blocked && used <= flight)
+            return false;
+
+        if (report.state.body_.medium != Medium.air)
+            confirmed = null;
+        else if (used)
+            confirmed = pending[latest].identity();
+        restored = confirmed;
+
+        size_t keep;
+        foreach (ref jump; pending)
+            if (!jump.covered(report))
             {
-                // A restored grounded continuation can settle a landing disagreement
-                // while the press itself is still eligible for late recovery.
-                if (jump.input <= report.state.lastInput && report.state.at >= jump.dispute)
+                // Superseding the prediction does not consume the missing press.
+                if (blocked && jump.input == flight)
+                    jump.tookOff = false;
+                if ((!blocked || jump.input == flight) && jump.input <= report.state.lastInput
+                    && report.state.at >= jump.dispute)
                     jump.dispute = Tick.init;
                 pending[keep++] = jump;
             }
         pending = pending[0 .. keep];
-        if (report.state.body_.medium != Medium.air)
-            confirmed = null;
-        return confirmed;
+        return true;
     }
 
     bool disputed() const

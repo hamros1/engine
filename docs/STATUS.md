@@ -98,8 +98,11 @@ With the original Rehearse delivery, the 7.201-yard peak at step 13,910 falls to
 **Change 2 review, Rehearse.** Empty slots consume the same simulated delay draws without
 blocking jump results. The [controlled runs](audit/movement-foundation.md#change-2-review)
 separate individual, net and displayed movement. The previous 4.554-yard event was stale
-replay. At 15% loss all four copies of 17246 were lost. A separate two-step delay in
-accepting the confirmed takeoff of 17292 remains for review. No change to casting or tuning.
+replay. At 15% loss all four copies of 17246 were lost. The [confirmed later takeoff](audit/movement-foundation.md#restoring-the-takeoff-at-17325)
+now restores 17292 at step 17325, two steps earlier. Press 17246 remains eligible for late
+recovery. With real outcomes at 15% loss the largest physical correction increases from
+4.564 to 4.639 yards and displayed frame movement from 4.631 to 4.705. The separate
+3.695-yard running jump remains unchanged. No change to casting or tuning.
 
 ## Playing without WoW's files
 

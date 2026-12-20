@@ -582,3 +582,52 @@ Without hindrances the 15% run also increases from 2.99 to 3.695047 yards. At 70
 result 117 identifies a recovered jump from 6961 on 6963. The original press was running,
 but the server took off with no direction. The two paths acquired different horizontal
 velocities. The new timing exposes that difference. No steering or smoothing change.
+
+## Restoring the takeoff at 17325
+
+The [owner rule](audit-14-prediction.md#a-later-takeoff-during-a-provisional-flight) now
+uses the actual execution input from a covered start. At step 17325, result 287 identifies
+press 17292 executed on 17292 at tick 17310. Its snapshot incorporates serial 287, but
+finality is still only 17244. The local sample at 17292 belongs to provisional flight 17246.
+The later execution proves that continuation wrong. Restore tick 17310, record the new
+identity at the anchor and replay 17293–17325. There are 34 airborne steps including
+takeoff. At 60 Hz the height is 1.410823 yards and vertical speed is −2.976123 yd/s.
+Input 17246 stays open until the report at 17344. Its superseded prediction no longer
+delays an ordinary attack. An independent dispute still prevents predicting the attack.
+
+The [replay tests](../../apps/rehearse/test/engine/apps/rehearse/test/takeoff.d) include both
+delivery orders, a newer tick through 17292, a missing takeoff report, incomplete evidence
+and reversed press order. A shorter interval between presses also exercises both possible
+late recoveries inside the server window. The queue guesses 2, starts 6, then either refuses
+2 at 8 or starts 2 at 57 after landing. When both results are covered together, the last
+execution owns the continuation. A report that first covers an already landed flight
+leaves the owner grounded. [Studio](../../apps/studio/test/engine/apps/studio/test/jumps.d)
+counts actual motion transitions, landing markers and audio cues in both sets. It also checks
+the Slash request at the gate and the predicted cooldown before another local input.
+
+### Same schedules as 573e4d4
+
+All six five-minute profiles use the saved inputs and delivery order. The server steps,
+input packets, delivered results and snapshots match the recorded schedules. As above, all
+three columns are maxima in yards. Single measures each delivery, net the physical change
+across a whole read, frame the distance between displayed positions. The queue, threshold,
+smoothing and simulation are unchanged.
+
+| Delivery with hindrances | Revision | Single | Net | Frame |
+|---|---|---:|---:|---:|
+| 15% real outcomes | 573e4d4 | 4.563993 | 4.563993 | 4.631114 |
+| 15% real outcomes | corrected | 4.638548 | 4.638548 | 4.705165 |
+| 15% original or omit only 13704 | 573e4d4 | 3.928724 | 3.928724 | 3.917925 |
+| 15% original or omit only 13704 | corrected | 3.868452 | 3.928724 | 3.857946 |
+| 5% original or real outcomes | both | 1.711344 | 1.711344 | 0.318636 |
+
+With real outcomes the maximum moves from 17327 to 17325. Before the fix step 17325
+had zero correction and 0.070004 frame movement. Now the earlier correction is larger.
+It exceeds the existing three-yard snap limit. Immediate display displacement is 4.638555
+yards. Movement between frames includes the local step as well. At 17327 result 288
+refuses 17293, with zero further correction and 0.079835 frame movement. On the original
+schedule both results arrive at 17360. The consecutive individual corrections are
+3.868452 and 0.062365 yards, with the same net movement as before.
+
+Separately, without hindrances at 15% loss, the running jump recovered without direction
+at 7000 still measures 3.695047 single and net, 3.677939 frame. No steering change.

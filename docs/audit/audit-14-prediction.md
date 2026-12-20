@@ -133,6 +133,21 @@ Uncertainty follows disputed physical outcomes or missing replay history. A matc
 inputs in flight, an unrelated serial gap and residual smoothing do not establish it. An actual dispute
 clears with a reconciled continuation or definitive reset. No second predicted body or combat timeline.
 
+### A later takeoff during a provisional flight
+
+A guess still cannot displace a provisional jump. A report that covers a known later
+takeoff can. Match each reliable result to its original press. Require its tick, serial
+and executed input to be covered. The server attempts at most one jump per consumed
+input, so the greatest covered started usedInput orders the executions even when an
+older press arrived late. It must follow the provisional takeoff. Neither a different
+press number nor an airborne report proves that.
+
+Restore the reported body and record its actual medium and flight on the anchor sample
+before replay. A hold can report that same input again. Only an airborne continuation
+gets the confirmed press's presentation identity. A grounded report cannot manufacture
+a historical takeoff or landing. Keep the superseded press eligible for its own outcome
+or finality. Clear only its superseded prediction, preserving separate disputes.
+
 ### One flight on screen
 
 The original sampled press owns a small, shared presentation record. Prediction can restore that

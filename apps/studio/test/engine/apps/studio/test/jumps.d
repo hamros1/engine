@@ -158,3 +158,141 @@ unittest // The result and covering snapshot arrive after provisional landing. A
         }
     }
 }
+
+unittest // Observe the actual owner animator and sound cues while delivering reports by hand.
+{
+    foreach (set; sets())
+    {
+        auto bodies = Bodies(set);
+        auto clip = &bodies.sides[0].fighter.motions.entries[Motion.landStanding].variations[0];
+        const steps = clip.markers.count!(m => m.name == "step" && m.at > 0);
+        foreach (uint late; [0, 7, 64]) // already landed when first reported, refused, recovered
+        {
+            auto pair = new Pair(false, ClassId(3), ClassId(4), 3, set, bodies.sides);
+            auto fight = pair.windows[0];
+            auto link = pair.connections[0];
+            auto owner = link.client.world.own;
+            auto world = link.view.world;
+            OwnState server = owner.state;
+            const base = server.lastInput;
+            const tick = cast(uint) link.client.world.latest.number;
+            Transitions run;
+            fight.listen = (const Cue[] cues) {
+                foreach (cue; cues)
+                    if (cue.at == UnitId(1) && cue.group == SoundGroup.ownStep)
+                        ++run.cues;
+            };
+            Flight first, second;
+            foreach (uint i; 1 .. 191)
+            {
+                if (i == 1 || i == 4)
+                {
+                    pair.key(0, Key.space);
+                    pair.key(0, Key.space, false);
+                }
+                fight.advance(1.0f / 60, [1600, 900]);
+                run.see(fight.visuals.animation(UnitId(1)));
+                server.at = Tick(tick + i);
+                const keys = i == 4 || i == late ? Flags!Button(Button.jump) : Flags!Button.init;
+                const started = predict(world.map, world.rules.movement, server, MoveInput(base + i, keys));
+                if (i == 1)
+                {
+                    first = owner.currentFlight;
+                    owner.answer(server, 0, base);
+                    assert(first.takeoffShown && owner.movementUncertain);
+                }
+                if (i == (late ? 4 : 56))
+                {
+                    auto result = JumpResult(tick + 4, 1, base + 4, base + 4, JumpResultKind.started);
+                    owner.answer(server, 1, base);
+                    owner.result(result);
+                    owner.result(result);
+                    second = owner.currentFlight;
+                    if (late)
+                        assert(second !is first && second.input == base + 4);
+                    else
+                        assert(!second && first.landingShown && owner.state.body_.medium == Medium.ground);
+                    assert(owner.state.at == server.at && owner.state.body_ == server.body_);
+                    assert(!owner.movementUncertain);
+                }
+                if (i == late)
+                {
+                    assert(started == (late == 64));
+                    owner.result(JumpResult(tick + i, 2, base + 1, base + i,
+                        started ? JumpResultKind.started : JumpResultKind.refused));
+                    owner.answer(server, 2, base + i);
+                    assert(owner.currentFlight is (started ? first : second));
+                    assert(second.takeoffShown && second.input == base + 4);
+                }
+            }
+            // The late continuation keeps the original takeoff. Only a visible landing emits steps.
+            assert(run.takeoffs == (late ? 2 : 1) && !run.falls, text(set, late, run));
+            assert(run.landings == (late == 64 ? 2 : 1), text(set, late, run));
+            assert(run.markers == steps * run.landings && run.cues == run.markers, text(set, late, run));
+        }
+    }
+}
+
+unittest // A separate refused prediction stays disputed until its own report, including on an attack press.
+{
+    import engine.protocol : Opcode, decode;
+    import engine.protocol.messages : CastSpell;
+    import std.math : abs;
+
+    foreach (independent; [false, true])
+    {
+        auto pair = new Pair(false, ClassId(3), ClassId(4), 3, "free");
+        auto link = pair.connections[0];
+        auto picture = &link.client.world;
+        auto owner = picture.own;
+        auto world = link.view.world;
+        OwnState server = owner.state;
+        const base = server.lastInput;
+        const tick = cast(uint) picture.latest.number;
+        pair.key(0, Key.tab);
+        pair.key(0, Key.tab, false);
+        foreach (uint i; 1 .. (independent ? 55 : 38))
+        {
+            const leap = i == 1 || i == 4 || (independent && i == 54);
+            owner.step(leap ? Flags!Button(Button.jump) : Flags!Button.init, 0);
+            if (i == 1)
+            {
+                server.at = Tick(tick + 1);
+                server.lastInput = base + 1;
+                owner.answer(server, 0, base);
+            }
+        }
+        assert(owner.movementUncertain);
+        server.at = Tick(tick + 4);
+        predict(world.map, world.rules.movement, server, MoveInput(base + 4, Flags!Button(Button.jump)));
+        owner.result(JumpResult(tick + 4, 1, base + 4, base + 4, JumpResultKind.started));
+        if (independent)
+            owner.result(JumpResult(tick + 54, 2, base + 54, base + 54, JumpResultKind.refused));
+        owner.answer(server, 1, base);
+        assert(owner.state.at == server.at && owner.movementUncertain == independent);
+        assert(owner.currentFlight.input == base + (independent ? 54 : 4));
+        link.view.update(*picture, picture.latest.number);
+        pair.key(0, Key.digit1);
+        pair.key(0, Key.digit1, false);
+        link.flush();
+        uint requests;
+        foreach (ref event; pair.gate.poll(pair.seconds, &pair.matches.tickOf))
+            if (event.op == Opcode.castSpell)
+            {
+                auto cast_ = decode!CastSpell(event.body_);
+                assert(cast_.request == 1 && cast_.spell == 53 && cast_.target == 2);
+                requests++;
+            }
+        assert(requests == 1);
+        const remaining = picture.casts.shown.globalLeft(link.client.nowMs);
+        assert(independent ? remaining == 0 : abs(remaining - 1000) < 1e-9);
+        if (independent)
+        {
+            foreach (uint i; 5 .. 55)
+                predict(world.map, world.rules.movement, server, MoveInput(base + i));
+            server.at = Tick(tick + 54);
+            owner.answer(server, 2, base);
+            assert(!owner.movementUncertain && !owner.currentFlight);
+        }
+    }
+}
