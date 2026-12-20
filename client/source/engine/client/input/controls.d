@@ -96,6 +96,7 @@ pure nothrow @nogc @safe:
             hasPointer = false;
             held[] = false;
             left = right = false;
+            jumps = false;
             pending = MouseButton.none;
             camera.look(false, facing);
             break;
@@ -271,6 +272,40 @@ unittest // one jump for each press, and nothing stays held when the window lose
     controls.handle(key(Key.w, true));
     controls.handle(InputEvent(InputEvent.Kind.focusLost));
     assert(controls.take.bits == 0);
+}
+
+unittest // Focus loss discards a jump that has not yet been sampled, even after a short tap.
+{
+    foreach (released; [false, true])
+    {
+        auto controls = fresh;
+        controls.handle(key(Key.space, true));
+        if (released)
+            controls.handle(key(Key.space, false));
+        controls.handle(InputEvent(InputEvent.Kind.focusLost));
+        assert(!controls.take.has(Button.jump));
+        assert(!controls.take.has(Button.jump));
+    }
+}
+
+unittest // A sampled jump belongs to its input, even if the window loses focus before the next step.
+{
+    auto controls = fresh;
+    controls.handle(key(Key.space, true));
+    const sampled = controls.take;
+    controls.handle(InputEvent(InputEvent.Kind.focusLost));
+    assert(sampled.has(Button.jump));
+    assert(!controls.take.has(Button.jump));
+}
+
+unittest // Focus return sends no key event. Only a fresh press jumps.
+{
+    auto controls = fresh;
+    controls.handle(InputEvent(InputEvent.Kind.focusLost));
+    assert(!controls.take.has(Button.jump));
+    controls.handle(key(Key.space, true));
+    assert(controls.take.has(Button.jump));
+    assert(!controls.take.has(Button.jump));
 }
 
 unittest // a click is short or still, and needs one button alone

@@ -49,7 +49,7 @@ World clicks use the coordinates from the button press itself. Focus controls ho
 separately. Two clients in each set confirmed that clicking the enemy selects it and clicking
 empty sky leaves no target, whether the press arrives before or after focus returns.
 
-**Movement foundation, ready for review.** From the tooltip merge at `71f9dc7`. The only runtime change
+**Movement foundation, reviewed.** From the tooltip merge at `71f9dc7`. The foundation commit
 extracts horizontal air input into private `airVelocity` inside the same movement step.
 The [audit](audit/movement-foundation.md) records five baseline cases, current defects and the state
 needed for future movement. No steering, new action, animation, packet or gameplay change.
@@ -57,6 +57,13 @@ Full checks passed before and after. All 254 reference files and all 42,000 serv
 pairs matched their baselines. Twelve players ran in simulation. Two Studio clients ran in both
 sets, direct and with loss. One delayed Beam press after jumping was refused as moving and did
 not repeat on either build. No movement tuning has been approved.
+
+**Focus loss, ready for review.** Focus loss discards an unsampled jump. An input already taken
+still runs once. On Linux, keys held when focus returns must be released before a new press
+counts. See the [two-window checks and X11 repeat limitation](audit/movement-foundation.md#follow-up-to-the-focus-case).
+Both sets passed directly and with loss. Full checks passed and all 254 files matched
+`rhythm.sha256`. Jump replay and cast ordering are unchanged. The original Beam recording
+remains unresolved.
 
 ## Playing without WoW's files
 

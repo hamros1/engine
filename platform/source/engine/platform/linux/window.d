@@ -14,7 +14,9 @@ final class Window
     private GlxContext* context;
     private SwapInterval swapInterval;
     private InputEvent[] events;
-    private bool[256] held;
+    private enum KeyState : ubyte { up, down, heldOnEntry }
+    private KeyState[256] keys;
+    private bool afterFocusIn;
     private int inputExtension = -1;
     private bool captured, focused, inside;
     private int pointerX, pointerY;
@@ -55,7 +57,7 @@ final class Window
         const root = XRootWindow(display, visual.screen);
         XSetWindowAttributes attributes;
         attributes.colormap = colormap = XCreateColormap(display, root, visual.visual, 0);
-        attributes.eventMask = keyMask | buttonMask | motionMask | crossingMask | structureMask | focusMask;
+        attributes.eventMask = keyMask | buttonMask | motionMask | crossingMask | structureMask | focusMask | keymapStateMask;
         window = XCreateWindow(display, root, 0, 0, width, height, 0, visual.depth, inputOutput, visual.visual,
             withBackground | withBorder | withEvents | withColormap, &attributes);
         XStoreName(display, window, title.toStringz);
@@ -148,15 +150,33 @@ final class Window
 
     private void handle(ref XEvent event)
     {
+        // X11 sends a keymap immediately after FocusIn and also after EnterNotify.
+        const focusKeys = afterFocusIn;
+        afterFocusIn = event.type == focusIn;
         switch (event.type)
         {
+        case keymapNotify:
+            if (focusKeys)
+                foreach (code, ref state; keys)
+                    if (state == KeyState.up && (event.keymap.keys[code / 8] & (1 << (code % 8))))
+                        state = KeyState.heldOnEntry;
+            break;
         case keyPress:
         case keyRelease:
             const down = event.type == keyPress;
             const code = event.key.detail;
-            if (code < 8 || code >= held.length || held[code] == down)
+            if (code < 8 || code >= keys.length)
                 break;
-            held[code] = down;
+            if (keys[code] == KeyState.heldOnEntry)
+            {
+                if (!down)
+                    keys[code] = KeyState.up;
+                break;
+            }
+            const state = down ? KeyState.down : KeyState.up;
+            if (keys[code] == state)
+                break;
+            keys[code] = state;
             InputEvent result = {kind: down ? InputEvent.Kind.keyDown : InputEvent.Kind.keyUp, key: cast(Key)(code - 8)};
             events ~= result;
             break;
@@ -193,7 +213,7 @@ final class Window
             break;
         case focusOut:
             focused = false;
-            held[] = false;
+            keys[] = KeyState.up;
             captureMouse(false);
             events ~= InputEvent(InputEvent.Kind.focusLost);
             break;
@@ -373,5 +393,61 @@ unittest // Neither activation order can substitute a motion sample for the pres
         InputEvent hover = {kind: InputEvent.Kind.pointer, x: 30, y: 40};
         InputEvent press = {kind: InputEvent.Kind.buttonDown, button: MouseButton.left, x: 64, y: 75};
         assert(window.events == (focusFirst ? [hover, press] : [press, hover]));
+    }
+}
+
+unittest // A key already down at FocusIn belongs to its original press until released.
+{
+    auto window = new Window();
+    void send(int type, Key key = Key.none, bool held = false)
+    {
+        XEvent event;
+        event.type = type;
+        const code = key + 8;
+        if (type == keymapNotify)
+        {
+            if (held)
+                event.keymap.keys[code / 8] |= 1 << (code % 8);
+        }
+        else
+            event.key.detail = code;
+        window.events.length = 0;
+        window.handle(event);
+    }
+    foreach (key; [Key.space, Key.w, Key.digit1])
+    {
+        send(focusIn);
+        send(keymapNotify, key, true);
+        assert(!window.events.length);
+        send(keyPress, key);
+        assert(!window.events.length);
+        send(keyRelease, key);
+        assert(!window.events.length);
+        send(keyPress, key);
+        assert(window.events == [InputEvent(InputEvent.Kind.keyDown, key)]);
+        send(focusOut);
+        // Release in the other window. The first new press here must work.
+        send(focusIn);
+        send(keymapNotify);
+        send(keyPress, key);
+        assert(window.events == [InputEvent(InputEvent.Kind.keyDown, key)]);
+        // If a press was already delivered, its release must still reach the game.
+        send(focusIn);
+        send(keymapNotify, key, true);
+        send(keyRelease, key);
+        assert(window.events == [InputEvent(InputEvent.Kind.keyUp, key)]);
+        send(keyPress, key);
+        // Crossing the window also sends a keymap. It must not swallow a release or a press.
+        send(enterNotify);
+        send(keymapNotify, key, true);
+        send(keyPress, key);
+        assert(!window.events.length);
+        send(keyRelease, key);
+        assert(window.events == [InputEvent(InputEvent.Kind.keyUp, key)]);
+        send(enterNotify);
+        send(keymapNotify, key, true);
+        send(keyPress, key);
+        assert(window.events == [InputEvent(InputEvent.Kind.keyDown, key)]);
+        send(focusOut);
     }
 }

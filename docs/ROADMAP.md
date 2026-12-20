@@ -22,9 +22,9 @@ the [rhythm comparison](audit/audit-11-feel.md#stored-uses-and-the-connection-he
 
 **Ability tooltips were merged.** See [tooltips](audit/tooltips.md) and [the rows](../data/classes/spell_texts.txt).
 
-**Movement foundation only, ready for review.** Review the [baseline cases and measurements](audit/movement-foundation.md)
-against `71f9dc7`. Keep the shared `stepBody` entry point and the unchanged comparison list.
-The open movement decisions, including the order of later work, still need the user's approval.
+**Movement foundation reviewed.** Review the [focus loss fix](audit/movement-foundation.md#follow-up-to-the-focus-case)
+against `eae1f41`. Keep the shared `stepBody` entry point and the unchanged comparison list.
+Jump replay, landing and same-tick casting still need the user's approval.
 
 **Step 4c2, shared fight code in client,** is merged. Read it before step 4d1. See [STATUS](STATUS.md#where-the-work-stands)
 for the comparison and what remains in Studio. Keep two things: only a player choice changes the target with a sound

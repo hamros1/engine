@@ -83,6 +83,46 @@ public entry points. Its output, including the first two cases, matched byte for
 
 The extraction preserves all five results.
 
+### Follow-up to the focus case
+
+At the foundation commit `eae1f41`, the pending jump survived focus loss. The correction clears
+the pending press in `Controls.handle` on `focusLost`. Space up alone still preserves a tap.
+After `Controls.take`, the jump belongs to the sampled input. Neither that input nor the
+server's recovery of late jumps changes when the window loses focus.
+
+In the 3.3.5a client, `Ui/GameUI.cpp` calls `CGInputControl::OnFocusChange` in
+`UIUtil/InputControl.cpp` (1356). It clears direction flags on focus loss and updates the player.
+`CMovement_C::OnJumpLocal` in `Object/Movement.cpp` (1060) queues a movement event.
+Discarding an unsampled press is our decision for our input model.
+
+Clearing that press alone left a second problem. With keyboard repeat, one held Space produced
+three server takeoffs as focus went from the first Studio window to the second and back
+(ticks 97, 159 and 224). Each window treated the next repeat as a fresh key down.
+
+On Linux, use the [X11 keyboard state event](https://www.x.org/releases/current/doc/libX11/libX11/libX11.html)
+immediately following FocusIn. Ignore repeats of a key held on entry until release. A key
+whose press was already delivered still gets its release. Ignore the keymap after pointer
+entry. It must not disturb held movement. This applies to every key. The existing
+[detectable repeat](https://man.uex.se/3/XkbSetDetectableAutoRepeat) request succeeded and
+read back enabled on the desktop and on the private Xvfb display. A server without that
+support may send release and press pairs for repeat. We cannot distinguish those from fresh
+presses on this path.
+
+I drove two Studio windows with XTest through a local server, in both sets, directly and
+with 100 ms each way and 2% simulated loss. The test display repeated at 25 Hz after 250 ms
+(test settings, ours). I checked input samples, the server's selected input and actual takeoff.
+
+- Space down or a complete tap before focus loss and before sampling gave zero jumps.
+  Changing focus alone gave zero. Holding through both switches gave one jump if sampled
+  and zero otherwise. A fresh press after returning gave one, including release while away.
+- In each run four deliberate W presses gave four separate movement intervals and four
+  presses of 1 gave four Shard launches. The other window had none. Crossing the pointer
+  between windows during the hold left movement continuous. New presses immediately after
+  focus returned worked.
+- Right mouse capture released on focus loss. In both sets the separate two-window checks
+  also passed for tooltip exit and re-entry and for clicking sky or enemy on either side of
+  FocusIn. All 254 files matched the existing rhythm list exactly.
+
 ## Limits before adding movement
 
 ### Authority, commands and input
@@ -94,8 +134,8 @@ The extraction preserves all five results.
 - `Controls.take` samples direction and consumes a Boolean press. Two presses can collapse,
   and a direction released before the sample is lost. For a directional action, capture direction
   at key-down in the same precision as replay. Decide precedence for multiple edges in a tick.
-  Clear pending input on loss of control, focus or life when approved. A held key or key repeat
-  must never synthesize an edge.
+  Focus loss now clears the unsampled jump. Loss of control and life are separate decisions.
+  A held key or key repeat must never synthesize an edge.
 - `protocol.MoveInput` supports a sequence. Studio sends one sample per step. The separate Rehearse
   workload that repeats recent samples cannot establish redundancy for Studio. The ordered line
   simulator delays a lost frame for retry. A truly absent number requires a separate queue test.
