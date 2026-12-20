@@ -379,3 +379,120 @@ match. After F the 246 unaffected files match exactly. For each of eight connect
 copy the original into memory and replace only the first eight bytes of both Hello bodies,
 hex 21 29 49 c8 7d 2d 5b dc with db 1c db c7 4c 04 53 71. Each resulting SHA-256 equals
 the complete new trace's SHA-256. No changed recording, new list, filtering or tolerance.
+
+G repeated the full comparison with the same two substitutions per connection trace and no
+other differences. Both commits ran the complete check script including both sets of clips.
+The script also lists the already approved reductions in tools/approved.txt relative to origin/main.
+Neither commit changes that file.
+
+### Owner trace
+
+Player two on the delayed two-player line. The first column is the recorded step, server tick
+is step + 86. Used includes guesses. Report and anchor are incoming and applied server ticks.
+The owner stays in air at +7 yd/s on every row. The server stays grounded through 244 and
+takes off at 245. The original delivery log and the independently scheduled regression agree.
+
+| Step | Sent | Used | Report | Anchor | Physical Y | Physical Z | Shown Y | Shown Z | Disputed |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 234 | 235 | 229 | – | 312 | -1.633333 | 0.129912 | -1.633333 | 0.129912 | false |
+| 235 | 236 | 230 | 315 | 315 | -1.516666 | 0.254466 | -1.516666 | 0.254466 | false |
+| 236 | 237 | 231 | – | 315 | -1.400000 | 0.373661 | -1.400000 | 0.373661 | false |
+| 237 | 238 | 232 | – | 315 | -1.283333 | 0.487498 | -1.283333 | 0.487498 | false |
+| 238 | 239 | 233 | 318 | 318 | -1.166666 | 0.595975 | -1.166666 | 0.595975 | false |
+| 239 | 240 | 234 | – | 318 | -1.050000 | 0.699095 | -1.050000 | 0.699095 | false |
+| 240 | 241 | 235 | – | 318 | -0.933333 | 0.796855 | -0.933333 | 0.796855 | false |
+| 241 | 242 | 236 | 321 | 321 | -0.816666 | 0.889257 | -0.816666 | 0.889257 | false |
+| 242 | 243 | 237 | – | 321 | -0.700000 | 0.976300 | -0.700000 | 0.976300 | false |
+| 243 | 244 | 238 | – | 321 | -0.583333 | 1.057985 | -0.583333 | 1.057985 | false |
+| 244 | 245 | 238 | 324 | 324 | -0.466666 | 1.134311 | -0.466666 | 1.134311 | false |
+| 245 | 246 | 239 | – | 324 | -0.350000 | 1.205278 | -0.350000 | 1.205278 | false |
+| 246 | 247 | 240 | – | 324 | -0.233333 | 1.270887 | -0.233333 | 1.270887 | false |
+| 247 | 248 | 241 | 327 | 324 | -0.116666 | 1.331137 | -0.116666 | 1.331137 | true |
+| 248 | 249 | 242 | – | 324 | 0.000000 | 1.386028 | 0.000000 | 1.386028 | true |
+| 249 | 250 | 243 | – | 324 | 0.116667 | 1.435561 | 0.116667 | 1.435561 | true |
+| 250 | 251 | 244 | 330 | 324 | 0.233334 | 1.479735 | 0.233334 | 1.479735 | true |
+| 251 | 252 | 245 | – | 324 | 0.350001 | 1.518550 | 0.350001 | 1.518550 | true |
+| 252 | 253 | 246 | – | 324 | 0.466667 | 1.552007 | 0.466667 | 1.552007 | true |
+| 253 | 254 | 247 | 333 | 333 | 0.700000 | 1.435561 | 0.583334 | 1.580105 | false |
+
+### Measured movement
+
+Repeat the foundation workload with both sets. Compare all 48 server bytes in each of 42,000
+paired records against the original. Every server byte matches in F and G. All 42,000 owner
+records also match **between F and G**. Relative to the foundation, 36 owner records differ,
+all on the delayed link. In each set the two-player run differs for player 1 at 247–249 and
+player 2 at 247–252. At twelve it differs for player 2 at 250–252, player 9 at 550–552 and
+player 6 at 691–693. Player 2 keeps the provisional jump. The other three-step shifts follow
+different report arrivals. At those first changed steps the old/new applied ticks for players
+1, 9 and 6 are 321/327, 630/624 and 765/771 respectively. New downstream packets change
+which subsequent packets the same random sequence delays.
+
+Median / 95th percentile / maximum over all delayed owner reports in the ten-second windows
+(5,598 before, 5,596 after). Rows restricted to corrections use the probe’s strict >0.01 yd
+test, 211 before and 203 after. Residual is measured after each client step, 16,800 samples.
+Horizontal velocity is the length of the change in XY velocity at correction. The owner
+reversed Y direction eight times at a report before and zero times after.
+
+| Measurement | Before | After |
+|---|---:|---:|
+| Physical correction, yd | 0 / 0 / 3.568186 | 0 / 0 / 0.700000 |
+| Physical, corrections only, yd | 0.116667 / 0.700000 / 3.568186 | 0.116667 / 0.168764 / 0.700000 |
+| Immediate displayed movement, yd | 0 / 0 / 0.000000238 | 0 / 0 / 0 |
+| Residual smoothing, yd | 0.000159 / 0.071877 / 2.862188 | 0.000149 / 0.071644 / 0.727022 |
+| Absolute vertical correction, yd | 0 / 0 / 1.479735 | 0 / 0 / 0.152791 |
+| Horizontal velocity change, yd/s | 0 / 0 / 14 | 0 / 0 / 0 |
+
+Calculated extra traffic at six outcomes per player in ten seconds is 20 × 8 + 0.6 × 21 =
+172.6 B/s per player downstream, or 345.2 for two and 2,071.2 for twelve. No extra upstream bytes.
+The measured inputs were 1,020 B/s per player in every run. Below are measured framed bytes per
+second per player for snapshots and outcomes separately. Retry counts are whole simulated link
+counts across players, including setup and drain, separate from application traffic. The queue
+test feeds 60 full bundles of 12 distinct presses, 720 identities and exactly 720 outcomes after
+draining. Repeats add none. There is still only one attempt per consuming step.
+
+Server times cover poll through flush as above. Values are median / 95th percentile in µs.
+Before is 0db10b2, after includes presentation. Timing varies with machine load.
+
+| Set | Players | Link | Snapshot B/s | Result B/s | Retries before / after | Corrections / reports | Server before | Server after |
+|---|---:|---|---:|---:|---:|---:|---:|---:|
+| free | 2 | direct | 1380.00 | 12.60 | 0 / 0 | 0 / 400 | 8.550 / 16.200 | 10.500 / 19.500 |
+| free | 2 | loss | 1380.00 | 12.60 | 48 / 48 | 15 / 400 | 9.900 / 18.100 | 9.150 / 16.500 |
+| free | 12 | direct | 3780.00 | 12.60 | 0 / 0 | 0 / 2400 | 65.700 / 116.700 | 64.700 / 115.200 |
+| free | 12 | loss | 3776.85 | 12.60 | 279 / 281 | 87 / 2398 | 74.600 / 127.800 | 83.900 / 140.800 |
+| wow | 2 | direct | 1380.00 | 12.60 | 0 / 0 | 0 / 400 | 9.250 / 16.100 | 7.100 / 14.400 |
+| wow | 2 | loss | 1380.00 | 12.60 | 48 / 48 | 15 / 400 | 12.800 / 21.000 | 9.200 / 15.400 |
+| wow | 12 | direct | 3780.00 | 12.60 | 0 / 0 | 0 / 2400 | 77.700 / 133.300 | 68.350 / 140.200 |
+| wow | 12 | loss | 3776.85 | 12.60 | 279 / 281 | 86 / 2398 | 72.500 / 131.500 | 70.400 / 156.400 |
+
+### Rehearse and presentation
+
+F and G give identical five-minute Rehearse reports, with the original strict >0.011 yd threshold.
+All ordered workloads retain their previous maximum corrections. With no hindrances, independent
+delivery at 300 ms round trip, 150 ms jitter and 15% loss reduces the maximum from 3.18 to 2.99 yd.
+**Some independent-channel cases get worse.** With slows and holds, maximum corrections at
+100/20/1%, 200/60/5% and 300/150/15% rise from 1.41, 2.17 and 3.93 to 1.64, 4.55 and 7.20 yd.
+In the last case the usable anchor advances from 13749 to 13899 in one correction. Movement
+continues while reliable outcomes lag. Applying the new anchor moves Y from 7.944 to 15.141.
+The fixed dependency prevents starvation as results arrive, but cannot eliminate a long delay
+on the reliable line. The original three-yard display snap still applies. Studio uses one ordered stream.
+
+At 60 frames/s on both sets, the two-window combat recordings show requests 1 and 2 per owner.
+Frames count completed local steps at press. The next input is applied on the following simulation step.
+All 16 presses had movementUncertain false and immediate predicted feedback. Each answer was done
+and the owner saw its launch on that same answer frame.
+
+| Ability | Press, send and feedback | Direct answer and launch | Delayed answer and launch |
+|---|---:|---:|---:|
+| Slash | 58, 185 | 60, 187 | 71, 199 |
+| Shard | 69, 193 | 71, 195 | 82, 210 |
+
+The standing jumps in the real-clip tests play one takeoff and one landing per window per jump.
+The free standing landing has no step marker. WoW’s has one and emits one corresponding footstep.
+In the delayed replay, player two starts jumpUp on frame 325, the observer on 349. Owner contact
+starts landStanding on 378. The observer goes directly to walk on 397 as before. Neither restarts
+the takeoff or duplicates a landing sound. The replay uses the recorded packet bodies at their
+delivery steps with the original local inputs. A separate late-result test restores the rising part
+after local landing, in both delivery orders, and then performs a genuinely separate second jump.
+
+[Frame times for both clients](audit-14-prediction.md#two-rendered-clients-after-jump-reconciliation)
+were measured separately from the server and clip recordings.

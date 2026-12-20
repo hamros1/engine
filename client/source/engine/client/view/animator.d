@@ -130,6 +130,8 @@ struct Animator
     /// Milliseconds into the strike or cast over the legs, or -1.
     float intoAction() const { return acting ? action.time : -1; }
 
+    /// The whole-body clip that owns the current foot markers.
+    Motion baseMotion() const { return base.motion; }
     /// Milliseconds into what the whole body does.
     float intoBase() const { return base.time; }
 
@@ -217,6 +219,8 @@ struct Animator
         const motion = chooseBase(unit, speed);
         if (motion != base.motion)
             change(motion);
+        else if (unit.takesOff && motion == Motion.jumpUp)
+            base.start(base.clip, motion, base.loops, 0);
         const pace = set.entries[motion].groundSpeed;
         base.rate = pace > 0 && speed > 0.1f ? speed / pace : 1;
         const from = base.time;
@@ -280,14 +284,10 @@ struct Animator
         if (unit.stunned)
             return Motion.stunned;
         if (unit.medium == Medium.air)
-        {
-            if (!inAir)
-                return unit.velocity.z > 0 ? Motion.jumpUp : Motion.fall;
-            return base.motion == Motion.jumpUp && base.ended ? Motion.jumpOn : base.motion;
-        }
+            return unit.airborne(inAir, base.motion, base.ended);
         const backwards = speed > 0.1f && unit.velocity.x * cos(unit.facing) + unit.velocity.y * sin(unit.facing) < -0.35f * speed;
         const going = onFoot(speed, backwards);
-        if (inAir && (base.motion == Motion.jumpUp || base.motion == Motion.jumpOn || base.motion == Motion.fall))
+        if (unit.lands(inAir, base.motion))
             return going == Motion.idle ? Motion.landStanding : going == Motion.run ? Motion.landRunning : going;
         if (base.motion == Motion.landStanding && going == Motion.idle && !base.ended
             || base.motion == Motion.landRunning && going == Motion.run && !base.ended)

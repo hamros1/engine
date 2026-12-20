@@ -184,7 +184,7 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.predict.snapshots` | Decodes the owner movement state and the position and medium shared with spawns and remote movers |
 | `client.predict.feedback` | Separates submission from prediction. Reports which casts to show, confirm or undo. Has no sound, HUD or animation calls |
 | `client.view` | Interpolated positions of other units, animation choice |
-| `client.view.showing` | Inputs to the animator for one unit |
+| `client.view.showing` | Inputs to the animator for one unit. Associates the owner’s takeoff and landing with one flight across replay |
 | `client.view.channel` | One animation clip, its clock, blend and markers. The animator chooses and combines clips |
 | `client.view.visuals` | Selects kits from spell rows. Tracks the cast already shown, its release and contact feedback |
 | `client.view.attachments`, `client.view.effects` | Resolve points on the posed body and build the shapes in the frame |

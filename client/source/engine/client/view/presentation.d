@@ -1,6 +1,7 @@
 /// Applies the events, poses and positions of a fight to the scene, sounds and HUD.
 module engine.client.view.presentation;
 
+import engine.client.predict.jumps : Flight;
 import engine.client.targeting : Candidate, candidatesOf, PickFrame;
 import engine.client.tooltips : Tooltips;
 import engine.client.hud : Hud, NumberKind;
@@ -52,6 +53,8 @@ final class Presentation
     private float shakeScale;
     Visuals visuals;
     private Showing[] showings;
+    Flight flight;
+    private Flight previousFlight;
 
     this(Stage stage, const Looks looks, Hud hud, string circle, const SoundTables soundTables, Speaker speaker,
         VisualTables tables = VisualTables.init, float shakeScale = 1)
@@ -82,6 +85,7 @@ final class Presentation
     {
         this.world = world;
         displayed = PickFrame.init;
+        previousFlight = flight = null;
         const sounding = bodies(own, sides);
         stage = stage.newStage();
         visuals = new Visuals(tables, stage, own, sides.length);
@@ -280,6 +284,7 @@ final class Presentation
             showings ~= showingOf(world, unit, stage.readyOf(unit.id));
         if (mayTurn(world, world.unit(own)))
             showings[own.value - 1].facing = facing;
+        showings[own.value - 1].follow(flight, previousFlight);
         showings[own.value - 1].steered = controls.steers;
         showings[own.value - 1].turning = controls.turning;
     }

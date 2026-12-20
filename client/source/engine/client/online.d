@@ -232,6 +232,7 @@ final class Online
         play.world = view.world;
         if (entered || changed)
             arrange(play);
+        play.presentation.flight = picture.own.currentFlight;
         entered = false;
         if (playing)
         {

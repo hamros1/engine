@@ -82,6 +82,10 @@ against a report that covers the outcome. Spell checks and button range use the 
 The displayed body, camera, effects and picking retain smoothing. The original Beam recording remains
 unresolved. Casting order, movement rules and the existing queue stay unchanged.
 
+**Change 2 G.** The owner shows a flight’s takeoff and landing once, including a late continuation
+after provisional landing. The two content sets use their existing clips and foot markers.
+See the [jump measurements and comparison](audit/movement-foundation.md#change-2-jump-identity).
+
 ## Playing without WoW's files
 
 `data/content_sets.txt` lists what the programs load together: `wow` reads pictures, bodies and sounds from the developer's own client, `free` uses what lies in

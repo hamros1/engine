@@ -1,7 +1,7 @@
 /// The player's own unit moves at once, and is put right when the server's answer comes.
 module engine.client.predict.moving;
 
-import engine.client.predict.jumps : JumpPrediction, PendingJump, Report;
+import engine.client.predict.jumps : Flight, JumpPrediction, PendingJump, Report;
 import engine.core.flags : Flags;
 import engine.core.math : length, Vec3;
 import engine.game.collision : CollisionMap;
@@ -29,7 +29,7 @@ struct Mover
     private Sample[] inputs;
     private uint acknowledged, retiredThrough;
     private JumpPrediction evidence;
-    private uint flight;
+    private Flight flight;
     private OwnState now;
     private Vec3 slip;                      /// from where the unit is to where it is shown
 
@@ -81,13 +81,17 @@ struct Mover
         const tookOff = predict(map, rules, now, sample.input);
         if (jump)
             jump.tookOff = tookOff;
-        if (tookOff)
-            flight = sample.input.number;
+        if (tookOff && jump)
+            flight = jump.identity();
         if (now.body_.medium != Medium.air)
-            flight = 0;
+            flight = null;
         sample.after = now.body_.medium;
-        sample.flight = flight;
+        sample.flight = jumpInput;
     }
+
+    private uint jumpInput() const { return flight ? flight.input : 0; }
+
+    Flight currentFlight() { return flight; }
 
     /// The newest inputs, the oldest of them first. Each packet repeats some, in case the one before was lost.
     MoveInput[] recent(uint count) const
@@ -116,7 +120,7 @@ struct Mover
         retain(now.lastInput);
         const sample = &inputs[state.lastInput % $];
         const comparable = state.lastInput != 0 && sample.input.number == state.lastInput;
-        evidence.hear(Report(state, jumpSerial, jumpThrough), comparable ? sample.flight : flight,
+        evidence.hear(Report(state, jumpSerial, jumpThrough), comparable ? sample.flight : jumpInput,
             comparable ? sample.after : now.body_.medium);
         if (!state.alive)
             evidence.received = jumpSerial;
@@ -138,9 +142,9 @@ struct Mover
         if (evidence.ready(report) && report.state.lastInput >= retiredThrough)
         {
             const sample = &inputs[report.state.lastInput % $];
-            const atReport = sample.input.number == report.state.lastInput ? sample.flight : flight;
+            const atReport = sample.input.number == report.state.lastInput ? sample.flight : jumpInput;
             if (evidence.canRestore(report, atReport))
-                restore(report, atReport);
+                restore(report);
         }
         // A delayed anchor must not bring old turning or movement permissions back.
         now.limits = evidence.latestSnapshot.state.limits;
@@ -152,13 +156,12 @@ struct Mover
         return length(off);
     }
 
-    private void restore(ref const Report report, uint atReport)
+    private void restore(ref const Report report)
     {
         const newest = now.lastInput;
         now = report.state;
         acknowledged = now.lastInput;
-        flight = now.body_.medium == Medium.air ? atReport : 0;
-        evidence.settle(report);
+        flight = evidence.settle(report);
         size_t next;
         foreach (number; acknowledged + 1 .. newest + 1)
         {
@@ -178,7 +181,7 @@ struct Mover
     void died()
     {
         evidence = JumpPrediction.init;
-        flight = 0;
+        flight = null;
         now.alive = now.mayTurn = false;
         now.body_.direction = Vec3.init;
         now.body_.jump = false;
@@ -191,7 +194,8 @@ struct Mover
         evidence = JumpPrediction.init;
         evidence.latestSnapshot.state = state;
         inputs[] = Sample.init;
-        retiredThrough = flight = 0;
+        retiredThrough = 0;
+        flight = null;
         now = state;
         acknowledged = state.lastInput;
         slip = Vec3.init;

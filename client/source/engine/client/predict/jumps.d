@@ -12,6 +12,16 @@ package struct Report
     uint serial, through;
 }
 
+/// Shared by the speculative and confirmed continuation of one press. Only the view
+/// records which transitions it has shown. This carries no position, velocity or clock.
+final class Flight
+{
+    immutable uint input;
+    bool takeoffShown, landingShown;
+
+    this(uint input) @safe { this.input = input; }
+}
+
 package struct PendingJump
 {
     uint input;
@@ -19,6 +29,14 @@ package struct PendingJump
     bool tookOff;
     JumpResult outcome;
     Tick dispute;
+    private Flight flight;
+
+    Flight identity() @safe
+    {
+        if (!flight)
+            flight = new Flight(input);
+        return flight;
+    }
 
 @safe:
 
@@ -43,6 +61,7 @@ package struct JumpPrediction
 {
     PendingJump[] pending;
     uint received;
+    private Flight confirmed;
     Report waitingSnapshot, latestSnapshot;
 
 @safe:
@@ -108,11 +127,22 @@ package struct JumpPrediction
         return true;
     }
 
-    void settle(ref const Report report)
+    Flight settle(ref const Report report)
     {
+        // A report may come after a provisional landing, or cover several completed
+        // jumps. Only the latest actual start can own its airborne continuation.
         size_t keep;
+        uint latest;
         foreach (ref jump; pending)
-            if (!jump.covered(report))
+            if (jump.covered(report))
+            {
+                if (jump.outcome.result == JumpResultKind.started && jump.outcome.serial > latest)
+                {
+                    latest = jump.outcome.serial;
+                    confirmed = jump.identity();
+                }
+            }
+            else
             {
                 // A restored grounded continuation can settle a landing disagreement
                 // while the press itself is still eligible for late recovery.
@@ -121,6 +151,9 @@ package struct JumpPrediction
                 pending[keep++] = jump;
             }
         pending = pending[0 .. keep];
+        if (report.state.body_.medium != Medium.air)
+            confirmed = null;
+        return confirmed;
     }
 
     bool disputed() const

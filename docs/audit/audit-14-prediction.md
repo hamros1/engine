@@ -127,3 +127,30 @@ apply. Use current limits without inventing aura boundaries between snapshots.
 Uncertainty follows disputed physical outcomes or missing replay history. A matching outcome, ordinary
 inputs in flight, an unrelated serial gap and residual smoothing do not establish it. An actual dispute
 clears with a reconciled continuation or definitive reset. No second predicted body or combat timeline.
+
+### One flight on screen
+
+The original sampled press owns a small, shared presentation record. Prediction can restore that
+same identity after a correction. Only a displayed owner frame marks takeoff or landing as shown.
+If a late report extends a flight after local contact, finish the existing landing clip and its
+footsteps once, continue in the airborne loop if needed, and skip the repeated landing transition.
+A separate press owns a separate record. Observers still animate the existing interpolated track.
+Re-entry inherits airborne motion without a previous connection's flight record.
+
+### Two rendered clients after jump reconciliation
+
+Same [two-window workload](movement-foundation.md#two-rendered-clients) as the foundation,
+in a separate run from the simulation and video recording. Time between frames in milliseconds,
+median / 95th percentile. The standalone server uses its corresponding build. Before is 0db10b2.
+No twelve-client rendering measurement.
+
+| Set | Link | Window | Before | After |
+|---|---|---|---:|---:|
+| free | direct | Alva | 13.78 / 16.68 | 13.85 / 15.9 |
+| free | direct | Bo | 13.6 / 16.51 | 13.605 / 15.6 |
+| free | loss | Alva | 13.97 / 16.55 | 14.31 / 18.51 |
+| free | loss | Bo | 13.83 / 16.41 | 14.26 / 16.7 |
+| wow | direct | Alva | 14.44 / 17.62 | 14.47 / 17.9 |
+| wow | direct | Bo | 14.26 / 16.89 | 14.405 / 17.46 |
+| wow | loss | Alva | 14.225 / 16.7 | 14.64 / 18.0 |
+| wow | loss | Bo | 14.1 / 17.0 | 14.565 / 17.99 |
