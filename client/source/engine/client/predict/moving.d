@@ -7,6 +7,7 @@ import engine.core.math : length, Vec3;
 import engine.game.collision : CollisionMap;
 import engine.game.control : Button, MoveInput, OwnState, predict;
 import engine.game.defs : MovementDef;
+import engine.game.movement : MoveLimits;
 import engine.game.unit : Medium;
 import engine.protocol.messages : JumpResult;
 import std.algorithm : max;
@@ -20,6 +21,8 @@ struct Mover
     private struct Sample
     {
         MoveInput input;
+        MoveLimits limits;
+        bool mayTurn;
         Medium after;
         uint flight;
     }
@@ -49,7 +52,7 @@ struct Mover
         const input = MoveInput(now.lastInput + 1, buttons, facing);
         retain(input.number);
         auto sample = &inputs[input.number % $];
-        sample.input = input;
+        *sample = Sample(input, now.limits, now.mayTurn);
         if (now.alive && buttons.has(Button.jump))
         {
             evidence.pending ~= PendingJump(input.number);
@@ -118,6 +121,18 @@ struct Mover
             died();
         now.lastInput = max(now.lastInput, state.lastInput);
         retain(now.lastInput);
+        // The report covers N. Its permissions govern N+1, even if its body is still blocked.
+        // Ticks arrive here in increasing order, including holds that repeat the same N.
+        if (state.limits != now.limits || state.mayTurn != now.mayTurn)
+            foreach (number; max(retiredThrough, state.lastInput) + 1 .. now.lastInput + 1)
+            {
+                auto later = &inputs[number % $];
+                if (later.input.number == number)
+                {
+                    later.limits = state.limits;
+                    later.mayTurn = state.mayTurn;
+                }
+            }
         const sample = &inputs[state.lastInput % $];
         const comparable = state.lastInput != 0 && sample.input.number == state.lastInput;
         evidence.hear(Report(state, jumpSerial, jumpThrough), comparable ? sample.flight : jumpInput,
@@ -172,6 +187,8 @@ struct Mover
                 ++next;
             auto jump = next < evidence.pending.length && evidence.pending[next].input == number
                 ? &evidence.pending[next] : null;
+            now.limits = sample.limits;
+            now.mayTurn = sample.mayTurn;
             advance(*sample, jump);
         }
         now.lastInput = newest;

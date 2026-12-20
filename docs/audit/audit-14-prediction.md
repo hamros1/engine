@@ -122,7 +122,12 @@ continue once, send 661 and retain 2–661. The newest known input advances even
 A report through zero cannot restore that gap. A report through one can replay from two. Never fill gaps.
 Earlier reports replay through the original press. A contradictory report crossing an unresolved takeoff
 cannot replace that flight with guessed ground movement. Held velocity, turning and speed restrictions still
-apply. Use current limits without inventing aura boundaries between snapshots.
+apply. A snapshot through input N reports the permissions for the next movement. Keep the
+limits and turning permission with each of the 660 samples. A newer restriction change updates
+only retained samples after N, even if the body still awaits a result. The latest tick wins when
+a hold repeats N. Future samples inherit those permissions. Replay reads each sample's own
+permissions before steering and takeoff. There is no inferred change between reports, no
+synthetic sample for a guess and no second body. Reset clears the samples and their permissions.
 
 Uncertainty follows disputed physical outcomes or missing replay history. A matching outcome, ordinary
 inputs in flight, an unrelated serial gap and residual smoothing do not establish it. An actual dispute
@@ -164,3 +169,17 @@ can occur while 67 is next and 68 is waiting. Record a late input in the receipt
 Carry its jump as usual. Only current and future inputs own steering and pending jump slots.
 At distance 63 or 64 a late press and a live press attempted together use the older identity.
 At 65 the old sample is closed. No window, skip or catch-up rule changes.
+
+### Delayed result with newer restrictions
+
+An older report through input 3 waits for serial 1. The next one through 6 waits for serial 2.
+Sample three inputs and deliver only the first result. Previously the final flags were correct
+but the replay used the old report's permissions all the way through input 9. A held standing
+jump could become airborne and suppress Beam. Releasing a hold could do the reverse. A stun
+could also admit a turn. In three steps running covers 0.35 yards, or 0.175 under a 50% slow.
+At 5.25 yards those distances put Slash on opposite sides of its five-yard limit.
+
+The Studio test checks the actual requests at the gate before another local step. It covers
+application and release, including a stun's priority and an undisputed movement state. The
+Rehearse test also changes the limits twice at a single input, rejects an older tick, crosses
+the 660-slot boundary, applies and removes restrictions in one replay and resets the history.

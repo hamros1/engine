@@ -90,6 +90,11 @@ See the [jump measurements and comparison](audit/movement-foundation.md#change-2
 [buffered steering or jumps](audit/audit-14-prediction.md#late-inputs-and-steering-slots).
 Tests cover both arrival orders, repeats and overlapping jumps, including a future input.
 
+**Change 2 review, owner.** A delayed jump result no longer replays a whole turn of movement
+under an old root, stun or slow. The input history keeps [reported restrictions](audit/audit-14-prediction.md#jump-reconciliation).
+Tests inspect physical movement and the actual Beam and Slash requests before another local step.
+With the original Rehearse delivery, the 7.201-yard peak at step 13,910 falls to 0.547 yards.
+
 ## Playing without WoW's files
 
 `data/content_sets.txt` lists what the programs load together: `wow` reads pictures, bodies and sounds from the developer's own client, `free` uses what lies in

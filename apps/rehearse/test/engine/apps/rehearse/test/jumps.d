@@ -443,3 +443,48 @@ unittest // A matched success can precede an unexpected takeoff. One dispute can
     owner.answer(first, 2, 2);
     assert(!owner.movementUncertain);
 }
+
+unittest // One replay crosses a hold, a stun, a slow and release, also across the end of the ring.
+{
+    import engine.game.movement : MoveLimits;
+
+    auto arena = Arena("free");
+    foreach (uint base; [1, 658])
+    {
+        auto owner = arena.owner;
+        foreach (_; 0 .. base)
+            owner.step(still, 0);
+        OwnState server = owner.state;
+        server.at = Tick(1);
+        owner.answer(server, 1, base);
+        // All eight inputs are sampled before the newer reports arrive.
+        foreach (_; 0 .. 8)
+            owner.step(Flags!Button(Button.forward), 0);
+        void report(uint tick, uint through, MoveLimits limits)
+        {
+            server.at = Tick(tick);
+            server.lastInput = base + through;
+            server.limits = limits;
+            server.mayTurn = !limits.held;
+            owner.answer(server, 2, server.lastInput);
+        }
+        report(2, 2, MoveLimits(false, 0.5f, 0.5f));
+        report(4, 2, MoveLimits(true));
+        report(3, 2, MoveLimits.init); // stale even though it covers the same input
+        report(5, 4, MoveLimits(false, 0.5f, 0.5f));
+        report(6, 6, MoveLimits.init);
+        owner.result(JumpResult(1, 1, base, base, Kind.refused));
+        // Two at 7, two at rest, two at 3.5 and two at 7 = 35/60 yards.
+        assert(abs(owner.state.body_.position.x - 35.0 / 60) < 0.00001);
+        assert(owner.state.body_.velocity.x == 7 && owner.state.at == Tick(1));
+        assert(owner.state.mayTurn && !owner.movementUncertain);
+
+        owner.reset(OwnState.init);
+        owner.answer(OwnState(Tick(1), 1), 1, 1);
+        foreach (_; 0 .. 8)
+            owner.step(Flags!Button(Button.forward), 0);
+        owner.result(JumpResult(1, 1, 1, 1, Kind.refused));
+        assert(abs(owner.state.body_.position.x - 56.0 / 60) < 0.00001);
+        assert(!owner.movementUncertain);
+    }
+}
