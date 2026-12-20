@@ -44,9 +44,10 @@ final class Fight
     private const(Side)[] sides;
     private const string[SpellId] names;
     private const Vec3 start;
-    private Vec3[] before;          /// where each unit was one step ago
+    private Body[] before;          /// where each unit was one step ago
     private Partner partner;
     private Command[] waiting;      /// for the next step
+    private float[2] viewport = 0;
     private float left = 0;         /// time that did not fill a step yet
     private string last;            /// what was told last
     void delegate(string) tell;     /// takes a line about what happened
@@ -90,7 +91,7 @@ final class Fight
         {
             Body body_ = {position: floorAt(start + Vec3(i * 10.0f, 0, 0)), facing: i * float(PI)};     // ten yards apart
             play.world.spawn(side.class_, 80, cast(ubyte) i, body_);
-            before ~= body_.position;
+            before ~= body_;
         }
         play.presentation.begin(play.world, play.own, sides);
         play.actions.controls.facing = 0;
@@ -122,7 +123,8 @@ final class Fight
     {
         if (online && !online.playing)
             return event.kind != InputEvent.Kind.keyDown || event.key != Key.escape;
-        const handled = play.handle(event, online ? online.client.world.casts.shown.spell : play.world.unit(play.own).cast_.spell);
+        const canStop = online ? online.client.world.casts.canStop : cast(bool) play.world.unit(play.own).cast_.spell;
+        const handled = play.handle(event, canStop);
         if (!online && event.kind == InputEvent.Kind.keyDown)
         {
             if (event.key == Key.p)
@@ -153,15 +155,16 @@ final class Fight
     /// Aspect is the width of the window for each height, and size both in points.
     void advance(double elapsed, float[2] size)
     {
+        viewport = size;
         const seconds = play.advance(elapsed);
         if (online)
         {
-            throughGate(size);
+            throughGate();
             if (!online.ready)
                 return;
         }
         else
-            offline(seconds, size);
+            offline(seconds);
         foreach (ref unit; play.world.units)
             play.presentation.feet(unit.id, feet(unit.id));
         play.observe(online ? play.world.unit(play.own).body_.facing : play.actions.controls.facing, seconds);
@@ -179,7 +182,7 @@ final class Fight
     }
 
     /// Report notices at their original points within a step.
-    private void throughGate(float[2] size)
+    private void throughGate()
     {
         while (online.read(play))
         {
@@ -189,7 +192,7 @@ final class Fight
                 say(quiet ? "the server does not answer" : "the server answers again");
             }
             drain();
-            online.advance(play, size);
+            online.advance(play);
             drain();
             online.hearServer(play);
             drain();
@@ -197,17 +200,21 @@ final class Fight
         online.flush();
     }
 
-    private void offline(float seconds, float[2] size)
+    private void offline(float seconds)
     {
         play.actions.controls.pass(seconds, play.world.unit(play.own).body_.medium == Medium.air);
-        click(size);
+        play.click();
+        give();
         enum float stepLength = 1.0f / ticksPerSecond;
+        float shown = left;
         left += seconds;
         while (left >= stepLength)
         {
             left -= stepLength;
+            travel(stepLength - shown);
+            shown = 0;
             foreach (i, ref unit; play.world.units)
-                before[i] = unit.body_.position;
+                before[i] = unit.body_;
             const move = Command(play.own, typeof(Command.action)(moveOf(MoveInput(0, play.actions.controls.take, play.actions.controls.facing))));
             const events = step(play.world, move ~ waiting ~ partner.think(play.world, other, play.own));
             waiting = null;
@@ -218,12 +225,13 @@ final class Fight
             if (play.targeting.target && !play.world.exists(play.targeting.target))
                 play.targeting.target = UnitId.init;
         }
+        travel(left - shown);
     }
 
-    private void click(float[2] size)
+    private void travel(float seconds)
     {
-        play.click(size, feet(play.own));
-        give();
+        foreach (i, ref unit; play.world.units)
+            play.presentation.travel(unit.id).grounded(before[i], unit.body_, seconds);
     }
 
     package Vec3 headOf(UnitId id)
@@ -249,11 +257,11 @@ final class Fight
         return play.presentation.motionOf(id);
     }
 
-    private Vec3 feet(UnitId id) const @safe
+    package Vec3 feet(UnitId id) const @safe
     {
         if (online)
-            return play.world.unit(id).body_.position;
-        return lerp(before[id.value - 1], play.world.unit(id).body_.position, left * ticksPerSecond);
+            return id == play.own ? online.client.world.own.shown : play.world.unit(id).body_.position;
+        return lerp(before[id.value - 1].position, play.world.unit(id).body_.position, left * ticksPerSecond);
     }
 
     /// Fills in the camera and adds everybody to what stands there.
@@ -264,7 +272,7 @@ final class Fight
         frame.effects = null;
         if (online && !online.ready)
             return;
-        play.presentation.show(frame, play.actions.controls, play.targeting.target, aspect);
+        play.presentation.show(frame, play.actions.controls, play.targeting.target, aspect, viewport);
     }
 
     DrawList over(const Mat4 projection)

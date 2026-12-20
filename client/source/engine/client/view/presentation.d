@@ -1,6 +1,8 @@
 /// Applies the events, poses and positions of a fight to the scene, sounds and HUD.
 module engine.client.view.presentation;
 
+import engine.client.predict.jumps : Flight;
+import engine.client.targeting : Candidate, candidatesOf, PickFrame;
 import engine.client.tooltips : Tooltips;
 import engine.client.hud : Hud, NumberKind;
 import engine.client.input.controls : Controls;
@@ -15,6 +17,7 @@ import engine.client.view.fighter : Side;
 import engine.client.view.marks : markUnder;
 import engine.client.view.moves : Moves;
 import engine.client.view.stage : showingOf, Stage;
+import engine.client.view.travel : Travel;
 import engine.core.math : length, Mat4, Vec3;
 import engine.game.auras : hasAura;
 import engine.game.defs : AuraKind, SpellId;
@@ -33,6 +36,8 @@ final class Presentation
     private UnitId own;
     private const(Side)[] sides;
     private Vec3[] positions;
+    private Candidate[] candidates;
+    PickFrame displayed;
     private const Looks looks;
     Hud hud;
     private Vec3[] heads;         /// where each unit's name belongs, as of the last picture
@@ -49,6 +54,8 @@ final class Presentation
     private float shakeScale;
     Visuals visuals;
     private Showing[] showings;
+    Flight flight;
+    private Flight previousFlight;
 
     this(Stage stage, const Looks looks, Hud hud, string circle, const SoundTables soundTables, Speaker speaker,
         VisualTables tables = VisualTables.init, float shakeScale = 1)
@@ -78,6 +85,8 @@ final class Presentation
     void begin(World world, UnitId own, const(Side)[] sides)
     {
         this.world = world;
+        displayed = PickFrame.init;
+        previousFlight = flight = null;
         const sounding = bodies(own, sides);
         stage = stage.newStage();
         visuals = new Visuals(tables, stage, own, sides.length);
@@ -90,6 +99,7 @@ final class Presentation
     void arrange(UnitId own, const(Side)[] sides, const Moves moves)
     {
         const sounding = bodies(own, sides);
+        displayed.renumber(moves);
         stage.arrange(moves, id => sides[id.value - 1].fighter.look, id => world.unit(id).body_.facing);
         visuals.arrange(own, moves);
         models.arrange(moves);
@@ -206,6 +216,8 @@ final class Presentation
         );
     }
 
+    ref Travel travel(UnitId id) { return stage.travel(id); }
+
     /// Supply the positions used for this frame, including any interpolation.
     void feet(UnitId id, Vec3 position)
     {
@@ -275,6 +287,7 @@ final class Presentation
             showings ~= showingOf(world, unit, stage.readyOf(unit.id));
         if (mayTurn(world, world.unit(own)))
             showings[own.value - 1].facing = facing;
+        showings[own.value - 1].follow(flight, previousFlight);
         showings[own.value - 1].steered = controls.steers;
         showings[own.value - 1].turning = controls.turning;
     }
@@ -294,11 +307,17 @@ final class Presentation
     }
 
     /// Fills in the camera and adds everybody to what stands there.
-    void show(ref Frame frame, ref Controls controls, UnitId target, float aspect)
+    void show(ref Frame frame, ref Controls controls, UnitId target, float aspect, float[2] size = [0, 0])
     {
         frame.marks = marks(target);
         frame.camera = controls.camera.place(world.map, feet(own), controls.facing, aspect);
         visuals.shake.apply(frame.camera, shakeScale);
+        if (candidates.length < sides.length)
+            candidates.length = sides.length;
+        auto visible = candidatesOf(world, own, candidates);
+        foreach (ref one; visible)
+            one.feet = feet(one.id);
+        displayed = PickFrame(frame.camera, size, aspect, visible);
         foreach (i, ref side; sides)
         {
             const id = UnitId(cast(uint) i + 1);

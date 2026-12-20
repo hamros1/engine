@@ -2,31 +2,28 @@
 module engine.server.area;
 
 import engine.server.results;
-import engine.core.bytes : ByteWriter;
+public import engine.server.player : Outgoing;
+import engine.server.player : Player, Request, Told;
 import engine.core.flags : Flags;
 import engine.core.table : Key, Table;
 import engine.core.time : fromMs, Tick, Ticks, ticksPerSecond, toMs;
-import engine.server.cooldowns : Timers;
 import engine.game.collision : CollisionMap;
-import engine.game.control : moveOf;
 import engine.game.defs : ClassId, Hand, ModeId, SpellId, Stat;
 import Event = engine.game.events;
 import engine.game.events : AuraBlocked, AuraEnd, AuraRemoved, CastFailed, CastFailure, CastLaunched, CastStopped, Damaged, GameEvent, MatchEnded,
     Outcome, PowerGained, SpellLanded, UnitDied;
 import engine.game.rules : Rules;
-import engine.game.space : canSee, distance, limitsOf, mayTurn;
+import engine.game.space : canSee, distance;
 import engine.game.step : CancelAuraAction = CancelAura, Command, StartAttack, step, StopAttack, StopCastingAction = StopCasting, UseSpell;
-import engine.game.unit : Body, Unit, UnitId;
+import engine.game.unit : Body, Unit, UnitId, WaitingStop;
 import engine.game.world : World;
 import engine.protocol;
 import Wire = engine.protocol.messages;
-import engine.protocol.schema : Channel;
-import engine.protocol.units : decodePosition, encodeFacing, encodePosition;
+import engine.protocol.units : decodePosition, encodeFacing;
 import engine.server.auraplaces : AuraPlaces;
-import engine.server.intent : InputQueue;
+import engine.server.snapshots : movementFlags, packedPosition, snapshots;
 import engine.server.translate;
-import std.algorithm : all, canFind, clamp, filter;
-import std.array : array;
+import std.algorithm : all, canFind;
 import std.sumtype : match;
 
 /// For the server only: data/server.
@@ -46,49 +43,9 @@ struct Seat
     Body start;
 }
 
-/// A message for one player. The unit is the player's own.
-struct Outgoing
-{
-    UnitId to;
-    ushort op;
-    Channel channel;
-    immutable(ubyte)[] body_;
-}
-
 final class Area
 {
     private enum quietOwn = Ticks(ticksPerSecond / 10), quietOther = Ticks(ticksPerSecond / 4);
-
-    private struct Told
-    {
-        bool known;                         /// the unit is there for this player
-        uint health;
-        ushort power;
-        ubyte comboPoints;
-        Tick at;
-    }
-
-    private struct Request
-    {
-        uint number;
-        SpellId spell;
-    }
-
-    private struct Player
-    {
-        bool present, moves, ready, rejoining;
-        InputQueue inputs;
-        Command[] commands;
-        Told[] told;                        /// by unit
-        UnitId target;
-        uint newestRequest;
-        uint answered;                      /// the request of the cast that runs now
-        Request[] open;                     /// not answered yet
-        SpellId[] spells;
-        Tick globalEnds;                    /// as last told
-        Timers timers;
-        Outgoing[] outgoing;
-    }
 
     private const AreaDef def;
     private const uint matchId, rulesNumber;
@@ -160,6 +117,7 @@ final class Area
         auto unit = &world.unit(who);
         unit.cast_.request = 0;
         unit.queued.request = 0;
+        unit.waitingStop = WaitingStop.init;
         auto player = &players[who.value - 1];
         Player empty = {spells: player.spells};
         *player = empty;
@@ -179,7 +137,9 @@ final class Area
     void receive(UnitId who, const MoveInput message)
     {
         auto player = &players[who.value - 1];
-        player.inputs.receive(inputsOf(message));
+        // Catch-up and coalescing can settle a press before the next step.
+        foreach (result; player.inputs.receive(inputsOf(message), now))
+            send(who, result);
         player.moves = true;
     }
 
@@ -190,6 +150,8 @@ final class Area
             return;
         player.newestRequest = message.request;
         player.open ~= Request(message.request, SpellId(message.spell));
+        if (message.stopInput)
+            player.stopInputs[message.request] = message.stopInput;
         ask(who, UseSpell(SpellId(message.spell), UnitId(message.target), message.request));
     }
 
@@ -249,10 +211,8 @@ final class Area
         Command[] commands;
         foreach (i, ref player; players)
         {
-            if (player.moves)
-                commands ~= Command(UnitId(cast(uint) i + 1), typeof(Command.action)(moveOf(player.inputs.take())));
-            commands ~= player.commands;
-            player.commands = null;
+            const who = UnitId(cast(uint) i + 1);
+            player.append(commands, world.unit(who));
         }
         const starts = world.now.number == 0;
         const events = step(world, commands);
@@ -269,11 +229,14 @@ final class Area
     private void tell(UnitId who, const GameEvent[] events, const AuraChanged[][] changes, bool matchChanged)
     {
         auto player = &players[who.value - 1];
+        // Settle the attempt before taking this step’s snapshot.
+        foreach (result; player.inputs.finish(now, world.unit(who).tookOff))
+            send(who, result);
         const appeared = showNew(who);
         foreach (ref event; events)
             tell(who, events, event);
-        answerTheRest(who);
-        tellCooldowns(who);
+        player.answerTheRest(world, who);
+        player.tellCooldowns(world, who);
 
         foreach (i, list; changes)
             if (player.told[i].known && !appeared[i])
@@ -299,7 +262,8 @@ final class Area
             }
         if (player.rejoining || sawDeath || world.ended || world.now.number % def.sendEvery == 0)
         {
-            sendSnapshot(who);
+            snapshots(world, who, origin, now, player.inputs,
+                id => knows(who, id), message => send(who, message));
             player.rejoining = false;
         }
     }
@@ -310,7 +274,7 @@ final class Area
         event.match!(
             (const Event.CastStarted cast_) {
                 if (cast_.caster == who)
-                    answer(who, cast_.request, cast_.spell, CastFailure.none);
+                    players[who.value - 1].answer(world, who, cast_.request, cast_.spell, CastFailure.none);
                 if (knows(who, cast_.caster))
                     send(who, CastStarted(now, idOf(cast_.caster), cast_.spell.value, known(who, cast_.target), fitting!ushort(cast_.castMs)));
             },
@@ -320,7 +284,7 @@ final class Area
             },
             (const CastLaunched cast_) {
                 if (cast_.caster == who)
-                    answer(who, cast_.request, cast_.spell, CastFailure.none);
+                    players[who.value - 1].answer(world, who, cast_.request, cast_.spell, CastFailure.none);
                 if (knows(who, cast_.caster))
                     send(who, CastEnded(now, idOf(cast_.caster), cast_.spell.value, known(who, cast_.target), CastEnd.launched, 0));
             },
@@ -333,7 +297,7 @@ final class Area
             },
             (const CastFailed failed) {
                 if (failed.caster == who)
-                    answer(who, failed.request, failed.spell, failed.reason);
+                    players[who.value - 1].answer(world, who, failed.request, failed.spell, failed.reason);
             },
             (const Damaged hit) {
                 if (!knows(who, hit.target))
@@ -366,58 +330,6 @@ final class Area
         if (triggered)
             flags.add(HitFlag.triggered);
         return CombatHit(now, known(who, source), idOf(target), spell.value, cast(ubyte) world.rules.spell(spell).schools.bits, outcomeOf(outcome), flags);
-    }
-
-    // ---- the player's own casts
-
-    private void answer(UnitId who, uint request, SpellId spell, CastFailure reason)
-    {
-        auto player = &players[who.value - 1];
-        if (!request || reason == CastFailure.none && request == player.answered)
-            return;                         // a cast that began was answered then
-        if (reason == CastFailure.none)
-            player.answered = request;
-        player.open = player.open.filter!(open => open.number != request).array;
-        sendAnswer(who, Request(request, spell), resultOf(reason));
-    }
-
-    /// Those that nothing became of: the dead are not asked, and a later press takes the place of one that waits.
-    private void answerTheRest(UnitId who)
-    {
-        auto player = &players[who.value - 1];
-        const unit = &world.unit(who);
-        Request[] waiting;
-        foreach (open; player.open)
-        {
-            if (unit.queued.spell && unit.queued.request == open.number)
-                waiting ~= open;
-            else
-                sendAnswer(who, open, unit.alive ? CastResult.dropped : CastResult.dead);
-        }
-        player.open = waiting;
-    }
-
-    private void sendAnswer(UnitId who, Request request, CastResult result)
-    {
-        auto player = &players[who.value - 1];
-        const unit = &world.unit(who);
-        uint cooldownMs;
-        if (player.spells.canFind(request.spell))
-            cooldownMs = player.timers.answer(world, *unit, request.spell);
-        player.globalEnds = unit.globalCooldownEnds;
-        send(who, CastAnswer(now, request.number, request.spell.value, result, cooldownMs, fitting!ushort(msUntil(unit.globalCooldownEnds, world.now))));
-    }
-
-    private void tellCooldowns(UnitId who)
-    {
-        auto player = &players[who.value - 1];
-        auto list = player.timers.changes(world, world.unit(who), player.spells);
-        // A queue can start a cast after a reconnect, with no request to answer.
-        const global = world.unit(who).globalCooldownEnds;
-        const changed = global != player.globalEnds && (global > world.now || player.globalEnds > world.now);
-        if (list.length || changed)
-            send(who, Cooldowns(now, list, fitting!ushort(msUntil(global, world.now))));
-        player.globalEnds = global;
     }
 
     // ---- what is there
@@ -494,15 +406,10 @@ final class Area
         // The first two reports must use the same precision or a stationary unit appears to move.
         float[3] position = [at.x, at.y, at.z];
         if (who != id)
-            position = decodePosition(packedPosition(*unit), origin);
+            position = decodePosition(packedPosition(*unit, origin), origin);
         send(who, SpawnUnit(now, idOf(id), UnitKind.player, unit.class_.value, 0, unit.side, unit.level, seat.name, position,
             encodeFacing(unit.body_.facing), told.health, fitting!uint(cast(long) unit.stat(Stat.maxHealth)), kindOf(power), told.power,
-            fitting!ushort(world.maximumOf(*unit, power)), movementFlags(*unit), states));
-    }
-
-    private Flags!MoverFlag movementFlags(const ref Unit unit) const
-    {
-        return flagsOf(unit.body_, unit.alive, mayTurn(world, unit), limitsOf(world, unit).held);
+            fitting!ushort(world.maximumOf(*unit, power)), movementFlags(world, *unit), states));
     }
 
     private Told vitalsOf(UnitId who, const ref Unit unit) const
@@ -526,37 +433,6 @@ final class Area
             return;
         *old = fresh;
         send(who, Vitals(now, idOf(unit.id), fresh.health, fresh.power, fresh.comboPoints));
-    }
-
-    private void sendSnapshot(UnitId who)
-    {
-        const own = &world.unit(who);
-        const limits = limitsOf(world, *own);
-        const at = own.body_.position, speed = own.body_.velocity;
-        Self self = {position: [at.x, at.y, at.z], velocity: [speed.x, speed.y, speed.z], forwardSpeed: limits.forward, backwardSpeed: limits.backward,
-            flags: flagsOf(own.body_, own.alive, mayTurn(world, *own), limits.held), facing: encodeFacing(own.body_.facing)};
-        Wire.Mover[] movers;
-        foreach (ref unit; world.units)
-            if (unit.id != who && knows(who, unit.id))
-                movers ~= Wire.Mover(idOf(unit.id), packedPosition(unit), encodeFacing(unit.body_.facing), movementFlags(unit));
-        enum most = 90;
-        do
-        {
-            const part = movers.length < most ? movers.length : most;
-            send(who, Snapshot(now, players[who.value - 1].inputs.lastInput, self, movers[0 .. part]));
-            movers = movers[part .. $];
-        }
-        while (movers.length);
-    }
-
-    /// Whoever falls out of the world stays at its edge.
-    private ushort[3] packedPosition(const ref Unit unit) const
-    {
-        const at = unit.body_.position;
-        float[3] place = [at.x, at.y, at.z];
-        foreach (i, ref value; place)
-            value = clamp(value, origin[i], origin[i] + 2047);
-        return encodePosition(place, origin);
     }
 
     // ---- the match
@@ -603,14 +479,6 @@ final class Area
 
     private void send(T)(UnitId to, const T message)
     {
-        ByteWriter writer;
-        encode(writer, message);
-        enum info = messageInfoFor!T;
-        players[to.value - 1].outgoing ~= Outgoing(to, info.op, info.channel, writer.bytes.idup);
-    }
-
-    private static ushort idOf(UnitId id) pure nothrow @nogc
-    {
-        return cast(ushort) id.value;
+        players[to.value - 1].send(to, message);
     }
 }

@@ -271,3 +271,25 @@ unittest // After a stall everything comes at once, and nobody is sent away for 
         assert(one.got(Opcode.goodbye) == tooMany);
     }
 }
+
+unittest // A stale jump before AreaReady does not claim either the input or its outcome serial.
+{
+    auto house = House.open;
+    auto one = house.login(1), other = house.login(2);
+    house.run(0.1);
+    Input press;
+    press.flags.add(MoveButton.jump);
+    auto jump = MoveInput(1, 0, [press]);
+    one.send(AreaReady(2));
+    one.send(jump);
+    house.run(0.1);
+    one.read();
+    other.read();
+    assert(!one.got(Opcode.jumpResult));
+    one.send(jump);
+    one.send(jump);
+    house.run(0.1);
+    one.read();
+    other.read();
+    assert(one.got(Opcode.jumpResult) == 1 && !other.got(Opcode.jumpResult));
+}

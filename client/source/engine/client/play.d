@@ -2,10 +2,9 @@
 module engine.client.play;
 
 import engine.client.input.actions : Actions;
-import engine.client.targeting : candidatesOf, pick, Targeting;
+import engine.client.targeting : candidatesOf, Targeting;
 import engine.client.view.presentation : Presentation;
 import engine.core.input : InputEvent, MouseButton;
-import engine.core.math : Vec3;
 import engine.core.time : ticksPerSecond;
 import engine.game.defs : SpellFlag, SpellId;
 import engine.game.events;
@@ -45,9 +44,32 @@ final class Play
     }
 
     /// Returns false when escape had nothing to stop.
-    bool handle(const InputEvent event, SpellId casting)
+    bool handle(const InputEvent event, bool canStop)
     {
         actions.handle(event);
+        if (event.kind == InputEvent.Kind.buttonDown &&
+            (event.button == MouseButton.left || event.button == MouseButton.right))
+        {
+            const view = presentation.displayed;
+            targeting.hasPress = view.size[0] > 0 && view.size[1] > 0;
+            if (targeting.hasPress)
+                targeting.pressed = view.at(event.x / view.size[0] * 2 - 1, 1 - event.y / view.size[1] * 2, world);
+        }
+        if (event.kind == InputEvent.Kind.buttonUp)
+        {
+            float x, y;
+            const button = actions.controls.takeClick(x, y);
+            if (button && targeting.hasPress)
+            {
+                targeting.clicked = button;
+                targeting.picked = targeting.pressed;
+            }
+        }
+        if (!actions.controls.wantsMouse)
+        {
+            targeting.hasPress = false;
+            targeting.pressed = UnitId.init;
+        }
         if (actions.toggle)
             notices ~= Notice(presentation.speaker.toggle());
         if (actions.press)
@@ -66,7 +88,7 @@ final class Play
         }
         if (actions.escape)
         {
-            if (casting)
+            if (canStop)
                 give(StopCasting());
             else if (targeting.target)
                 select(UnitId.init);
@@ -141,16 +163,14 @@ final class Play
         give(UseSpell(spell, targeting.target));
     }
 
-    void click(float[2] size, Vec3 feet)
+    void click()
     {
-        float x, y;
-        const button = actions.click(size, x, y);
+        const button = targeting.clicked;
         if (!button)
             return;
-        const aspect = size[0] / size[1];
-        const camera = actions.controls.camera.place(world.map, feet, actions.controls.facing, aspect);
-        const found = pick(candidatesOf(world, own), camera.position, camera.towards(x, y, aspect),
-            world.rules.movement.bodyHeight, (from, to) => world.map.isClear(from, to));
+        const found = targeting.picked;
+        targeting.clicked = MouseButton.none;
+        targeting.picked = UnitId.init;
         if (button == MouseButton.left || found)
             select(found);
         if (button == MouseButton.right && found && hasEnemy)

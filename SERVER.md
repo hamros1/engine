@@ -128,17 +128,34 @@ Nothing in a tick waits: no database, no disk, no reply. An answer arrives as an
 
 ### Movement
 
+The area decides when to send a snapshot and who is visible. `server.snapshots` packs the owner's
+state and the visible movers, splitting the list at the protocol limit. Spawns use the same positions and flags.
+
 The client sends what the player **wants**, never where they are:
 
-1. Each input has a sequence number, tick, buttons and facing. The client applies it at once and keeps it.
-2. The server runs the same `game` movement step and replies with the state and the last input it used.
-3. The client drops the inputs that are confirmed and replays the rest from the server's state. It smooths a small difference and jumps for a large one.
+1. The client numbers each input, applies it at once and keeps it. The packet carries the newest number and last snapshot.
+   The numbers of the samples (buttons, facing and pitch) follow from their order. Studio sends one per step.
+2. The server runs the same `game` movement step and replies with the authoritative tick, state and last input number.
+   That number can include guesses or skips. It does not confirm that a press succeeded.
+3. The server records actual takeoff in the shared step. `server.jumps` tracks jump identity through guesses, skips
+   and late recovery. The oldest of overlapping carried presses represents one attempt. A known discarded press expires.
+   The owner receives reliable outcomes and a snapshot boundary for missing inputs. See audit 8 §4.5.
+   The owner reconciles from a covering report, retaining a provisional jump through unresolved guesses.
+   Spell checks use the predicted body. Camera, picking and effects use the smoothed display.
 4. A visible death also brings a snapshot. Zero health ends steering immediately. A body in the air continues to fall.
+   For a grounded stop, CastSpell can identify the last local movement sample. The server
+   verifies the transition against real numbered inputs in this connection. The number
+   cannot establish physical key order. The server accepts only the moving sample and
+   its immediate neutral successor, with no guess, skip, jump or intervening stop.
+   A hold does not consume an input. An already consumed boundary gives no new wait.
+   The player owns the input evidence and the open answers. Only game decides whether
+   a request may start. A disconnect discards the wait.
 5. The last tick of a match always sends a snapshot. Once the result is known the client shows the final state. No outstanding input can change it.
 
 - The server accepts inputs no faster than time passes, holds a few to even out the network, and repeats the last one briefly if none arrives.
   This limit replaces speed checks: speed, flying and teleport cheats have nothing to send.
-- Roots, snares, stuns and knockbacks change server state at a tick. The client corrects itself, and there is nothing to acknowledge.
+- Roots, snares and stuns change server state at a tick. The next movement state corrects the client.
+  See the [movement audit](docs/audit/movement-foundation.md) for what replay knows today and what forced travel would need.
 - Collision, height and line of sight use one cooked map, the same on both sides.
 - Abilities are judged by the positions the server has when they arrive. No rewinding of time, because abilities choose a target, not a point of aim.
 - Visibility starts at one distance and ends at a slightly larger one, so units at the edge do not flicker. Distances are settings of each zone.

@@ -37,22 +37,38 @@ struct MoveLimits
 
 private enum float stepSeconds = 1.0f / ticksPerSecond;
 
-void stepBody(const CollisionMap map, const ref MovementDef rules, ref Body body_, MoveLimits limits)
+/// Could a jump requested now take off? Resolve only the medium, on a copy.
+bool canTakeOff(const CollisionMap map, const ref MovementDef rules, Body body_, MoveLimits limits)
     pure nothrow @nogc @safe
 {
-    const jumps = body_.jump && !limits.held;
-    body_.jump = false;
-    const depth = map.waterAbove(body_.position);
+    return canTakeOff(map, rules, body_, map.waterAbove(body_.position), !limits.held);
+}
+
+/// Resolve water entry and exit even on steps without a jump.
+private bool canTakeOff(const CollisionMap map, const ref MovementDef rules, ref Body body_, float depth, bool jumps)
+    pure nothrow @nogc @safe
+{
+    enum float atSurface = 0.2f;
     if (depth > rules.swimDepth)
         body_.medium = Medium.water;
     else if (body_.medium == Medium.water && !(jumps && depth > 0))
         land(map, rules, body_);
+    return jumps && (body_.medium == Medium.ground ||
+        (body_.medium == Medium.water && depth < rules.swimDepth + atSurface));
+}
+
+/// True only if this step applied its ground or water jump impulse, even if it immediately collided.
+bool stepBody(const CollisionMap map, const ref MovementDef rules, ref Body body_, MoveLimits limits)
+    pure nothrow @nogc @safe
+{
+    const depth = map.waterAbove(body_.position);
+    const jumps = canTakeOff(map, rules, body_, depth, body_.jump && !limits.held);
+    body_.jump = false;
 
     final switch (body_.medium)
     {
         case Medium.water:
-            swim(map, rules, body_, limits, jumps, depth);
-            break;
+            return swim(map, rules, body_, limits, jumps, depth);
         case Medium.ground:
             body_.velocity = wanted(rules, body_, limits, false);
             if (jumps)
@@ -60,6 +76,7 @@ void stepBody(const CollisionMap map, const ref MovementDef rules, ref Body body
                 body_.velocity.z = rules.jumpSpeed;
                 body_.medium = Medium.air;
                 fly(map, rules, body_, limits);
+                return true;
             }
             else if (body_.velocity != Vec3.init)
                 walk(map, rules, body_);
@@ -68,6 +85,7 @@ void stepBody(const CollisionMap map, const ref MovementDef rules, ref Body body
             fly(map, rules, body_, limits);
             break;
     }
+    return false;
 }
 
 Capsule capsuleAt(const ref MovementDef rules, Vec3 feet) pure nothrow @nogc @safe
@@ -134,8 +152,8 @@ private auto groundUnder(const CollisionMap map, const ref MovementDef rules, Ve
     return ground;
 }
 
-/// There is no steering in the air, except that a jump from standing may still choose its direction.
-private void fly(const CollisionMap map, const ref MovementDef rules, ref Body body_, MoveLimits limits)
+/// Zero horizontal speed permits a direction choice, even after a collision.
+private void airVelocity(const ref MovementDef rules, ref Body body_, MoveLimits limits)
 {
     if (limits.held)
         body_.velocity.x = body_.velocity.y = 0;
@@ -145,8 +163,24 @@ private void fly(const CollisionMap map, const ref MovementDef rules, ref Body b
         body_.velocity.x = start.x;
         body_.velocity.y = start.y;
     }
+}
+
+private float afterGravity(const ref MovementDef rules, float before)
+{
+    return max(before - rules.gravity * stepSeconds, -rules.fallSpeedMax);
+}
+
+/// Only a possible end to flight. Actual contact still belongs to stepBody.
+bool canLand(const CollisionMap map, const ref MovementDef rules, const ref Body body_)
+{
+    return afterGravity(rules, body_.velocity.z) <= 0 || map.waterAbove(body_.position) > rules.swimDepth;
+}
+
+private void fly(const CollisionMap map, const ref MovementDef rules, ref Body body_, MoveLimits limits)
+{
+    airVelocity(rules, body_, limits);
     const before = body_.velocity.z;
-    body_.velocity.z = max(before - rules.gravity * stepSeconds, -rules.fallSpeedMax);
+    body_.velocity.z = afterGravity(rules, before);
     const delta = Vec3(body_.velocity.x, body_.velocity.y, (before + body_.velocity.z) / 2) * stepSeconds;
     const slide = slideAlong(map, rules, body_.position, delta, false);
     body_.position = slide.end;
@@ -164,22 +198,22 @@ private void fly(const CollisionMap map, const ref MovementDef rules, ref Body b
     }
 }
 
-private void swim(const CollisionMap map, const ref MovementDef rules, ref Body body_, MoveLimits limits, bool jumps,
+private bool swim(const CollisionMap map, const ref MovementDef rules, ref Body body_, MoveLimits limits, bool jumps,
     float depth)
 {
-    enum float atSurface = 0.2f;
-    if (jumps && depth < rules.swimDepth + atSurface)
+    if (jumps)
     {
         body_.velocity = wanted(rules, body_, limits, false);
         body_.velocity.z = rules.waterJumpSpeed;
         body_.medium = Medium.air;
         fly(map, rules, body_, limits);
-        return;
+        return true;
     }
     body_.velocity = wanted(rules, body_, limits, true);
     Vec3 delta = body_.velocity * stepSeconds;
     delta.z = min(delta.z, max(0, depth - rules.swimDepth - 0.01f));   // the surface holds it
     body_.position = slideAlong(map, rules, body_.position, delta, false).end;
+    return false;
 }
 
 private float gone(Vec3 from, Vec3 to)

@@ -69,6 +69,14 @@ struct Cast
     uint[] bonuses;         /// full stack bonuses present at the start
 }
 
+/// One unstarted request, bound to one numbered neutral input.
+struct WaitingStop
+{
+    SpellId spell;
+    UnitId target;
+    uint request, input;
+}
+
 struct Stored
 {
     ubyte count;
@@ -112,12 +120,14 @@ struct Unit
     bool alive = true;
 
     Body body_;
+    bool tookOff;                  /// actual impulse this step, before collision
     int health;
     PowerPool[Power.max + 1] powers;
     double[Stat.max + 1] stats = 0;
 
     Aura[] auras;
     Cast cast_;                     /// spell is none when not casting
+    WaitingStop waitingStop;
     Cast queued;                    /// tried again as soon as it can start
     Tick globalCooldownEnds;
     Cooldown[] cooldowns;

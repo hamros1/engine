@@ -19,18 +19,19 @@ void main(string[] arguments)
     foreach (calm; [true, false])
     {
         writeln(inOrder ? "\nTCP. " : "\nUDP. ", calm ? "Nobody interferes, five minutes:" : "An enemy slows and holds the player, five minutes:");
-        writefln("%-10s %5s %7s %5s | %-30s %10s | %-37s", "line", "ping", "jitter", "loss", "corrections, largest",
-            "roughest", "enemy: age, furthest off, roughest");
+        writefln("%-10s %5s %7s %5s | %-30s %8s %10s | %-37s", "line", "ping", "jitter", "loss", "corrections, largest",
+            "net", "roughest", "enemy: age, furthest off, roughest");
         foreach (Quality quality; lines)
         {
             quality.inOrder = inOrder;
             const r = play(tables, places, quality, 300, calm, 1);
-            writefln("%-10s %5.0f %7.0f %4.1f%% | %4d of %4d (%4.1f%%), %5.2f yd %7.2f yd | %4.0f ms, %5.2f yd, %5.2f yd", quality.name,
+            writefln("%-10s %5.0f %7.0f %4.1f%% | %4d of %4d (%4.1f%%), %5.2f yd %5.2f yd %7.2f yd | %4.0f ms, %5.2f yd, %5.2f yd", quality.name,
                 quality.pingMs, quality.jitterMs, quality.loss, r.corrections, r.answers, 100.0 * r.corrections / max1(r.answers),
-                r.largest, r.roughest, r.enemyAgeMs, r.enemyOff, r.enemyRoughest);
+                r.largest, r.largestNet, r.roughest, r.enemyAgeMs, r.enemyOff, r.enemyRoughest);
         }
     }
-    writeln("\nRoughest: the longest way shown in one step. Running is 0.12 yd, landing after a fall from the ledge 0.22.");
+    writeln("\nLargest is one physical correction. Net is the largest physical correction over all deliveries in one step.");
+    writeln("Roughest is the longest distance shown in one step. Running is 0.12 yd, landing after a fall from the ledge 0.22.");
 }
 
 private int max1(int value) @safe pure nothrow @nogc

@@ -2,6 +2,8 @@
 module engine.client.targeting;
 
 import engine.client.view.moves : Moves;
+import engine.core.input : MouseButton;
+import engine.scene.frame : Camera;
 import engine.core.math : length, Vec3;
 import engine.game.space : canSee, mayAttack;
 import engine.game.unit : Unit, UnitId;
@@ -20,14 +22,37 @@ struct Candidate
 }
 
 /// All whom this unit can see.
-Candidate[] candidatesOf(const World world, UnitId self) @safe
+Candidate[] candidatesOf(const World world, UnitId self, Candidate[] storage = null) @safe
 {
-    Candidate[] all;
+    if (storage.length < world.units.length)
+        storage = new Candidate[world.units.length];
+    size_t count;
     const unit = world.unit(self);
     foreach (ref other; world.units)
         if (other.id != self && canSee(world, unit, other))
-            all ~= Candidate(other.id, other.body_.position, other.alive, mayAttack(unit, other));
-    return all;
+            storage[count++] = Candidate(other.id, other.body_.position, other.alive, mayAttack(unit, other));
+    return storage[0 .. count];
+}
+
+/// The last drawn view. Resolve the ray once, at button-down.
+struct PickFrame
+{
+    Camera camera;
+    float[2] size = 0;
+    float aspect;
+    Candidate[] candidates;
+
+    void renumber(const Moves moves) @safe pure
+    {
+        foreach (ref one; candidates)
+            one.id = moves.now(one.id);
+    }
+
+    UnitId at(float x, float y, const World world) const @safe
+    {
+        return pick(candidates, camera.position, camera.towards(x, y, aspect),
+            world.rules.movement.bodyHeight, (from, to) => world.map.isClear(from, to));
+    }
 }
 
 struct Targeting
@@ -37,6 +62,10 @@ struct Targeting
     private enum double forgetsAfter = 3000, sortsAgainAfter = 1000;
 
     UnitId target;
+    bool hasPress;           /// A press in a valid viewport, including empty sky.
+    UnitId pressed;          /// winner at button-down, or none if it has since left
+    MouseButton clicked;
+    UnitId picked;           /// awaiting the command step after button-up
     private UnitId[] order;
     private size_t place;
     private double sortedAt, usedAt = -double.infinity;
@@ -111,6 +140,8 @@ struct Targeting
     void renumber(const Moves moves)
     {
         target = moves.now(target);
+        pressed = moves.now(pressed);
+        picked = moves.now(picked);
         UnitId[] kept;
         size_t passed;
         foreach (i, id; order)
@@ -161,7 +192,8 @@ UnitId pick(const Candidate[] all, Vec3 from, Vec3 way, float height, scope bool
         const at = reach(from - one.feet, way, 0.5f, one.alive ? height : 0.5f);
         if (at < 0 || !isClear(from, from + way * at))
             continue;
-        if (!best || one.alive && !bestAlive || one.alive == bestAlive && at < nearest)
+        // A unit can leave after rendering. Its cylinder still wins the ray with id zero.
+        if (nearest == float.infinity || one.alive && !bestAlive || one.alive == bestAlive && at < nearest)
         {
             best = one.id;
             bestAlive = one.alive;

@@ -6,13 +6,13 @@ import engine.client.predict.moving : Prediction = Mover;
 import engine.client.view.track : Pose, ServerClock, Track;
 import engine.core.bytes : WireException;
 import engine.core.flags : Flags;
-import engine.core.math : Vec3;
+import engine.client.predict.snapshots : medium, ownerState, vector;
 import engine.core.time : fromMs, Tick, ticksPerSecond, toMs;
 import engine.game.collision : CollisionMap;
 import engine.game.control : Button, OwnState;
 import engine.game.defs : MovementDef, SpellId;
 import engine.game.movement : MoveLimits;
-import engine.game.unit : Body, Medium, Stored;
+import engine.game.unit : Body, Stored;
 import engine.protocol;
 
 struct SeenAura
@@ -250,20 +250,17 @@ struct ClientState
         // More than one packet can carry the movers of a single tick.
         if (m.tick > world.lastSnapshot && world.area.you in world.units)
         {
-            const flags = m.self.flags;
-            Body body_ = {position: vector(m.self.position), facing: cast(float) decodeFacing(m.self.facing),
-                velocity: vector(m.self.velocity), medium: medium(flags)};
-            const limits = MoveLimits(flags.has(MoverFlag.held), m.self.forwardSpeed, m.self.backwardSpeed);
-            world.reported = OwnState(at, m.lastInput, body_, limits, flags.has(MoverFlag.mayTurn), flags.has(MoverFlag.alive));
+            world.reported = ownerState(m, at);
             if (!world.own)
                 world.own = new Prediction(map, movement, world.reported);
             else if (world.match.phase == MatchPhase.over)
                 world.own.reset(world.reported);
             else
-                world.own.answer(world.reported);
+                world.own.answer(world.reported, m.jumpSerial, m.jumpThrough);
             auto unit = &known(world.area.you);
+            const body_ = &world.reported.body_;
             unit.pose = Pose(at, body_.position, body_.facing, body_.medium);
-            unit.flags = flags;
+            unit.flags = m.self.flags;
         }
         world.lastSnapshot = m.tick;
         foreach (ref mover; m.movers)
@@ -278,6 +275,12 @@ struct ClientState
             if (!unit.flags.has(MoverFlag.alive))
                 unit.track.stop();
         }
+    }
+
+    @Handles(State.inArea) void on(in JumpResult m)
+    {
+        if (world.own && world.match.phase != MatchPhase.over)
+            world.own.result(m);
     }
 
     @Handles(State.inArea) void on(in Vitals m)
@@ -386,7 +389,7 @@ struct ClientState
             world.castRequest = 0;
             if (stopped)
                 world.globalEnds = at;
-            world.casts.over(stopped);
+            world.casts.over(stopped, request);
         }
         world.endRequests ~= request;
         *running = SeenCast.init;
@@ -461,13 +464,6 @@ struct ClientState
             world.cooldowns[spell] = at + fromMs(ms);
         else
             world.cooldowns.remove(spell);
-    }
-
-    private static Vec3 vector(float[3] v) => Vec3(v[0], v[1], v[2]);
-
-    private static Medium medium(Flags!MoverFlag flags)
-    {
-        return flags.has(MoverFlag.inAir) ? Medium.air : flags.has(MoverFlag.inWater) ? Medium.water : Medium.ground;
     }
 }
 

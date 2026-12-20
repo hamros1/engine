@@ -4,26 +4,16 @@ module engine.client.view.animator;
 import engine.assets.animation : Bone, BoneRole, Clip, Marker;
 import engine.client.camera : shortWay;
 import engine.client.view.bodypose : below, BodyPose, mix, sample, take, toMatrices;
-import engine.client.view.channel : Channel, holdAt, stepsIn;
-import engine.client.view.motions : isMelee, isReady, Motion, MotionSet, onFoot;
+import engine.client.view.channel : Channel, holdAt;
+import engine.client.view.locomotion : Locomotion, quarter;
+import engine.client.view.motions : isMelee, isReady, Motion, MotionSet;
+public import engine.client.view.showing : Showing;
+import engine.client.view.travel : Travel;
 import engine.core.math : Mat4, Vec3;
 import engine.core.random : Random;
 import engine.game.unit : Medium;
 import std.algorithm : clamp, max, min;
-import std.math : abs, atan2, cos, exp, floor, PI, sin, sqrt;
-
-/// What the animation needs to know of a unit. Nothing here is decided by it.
-struct Showing
-{
-    Vec3 velocity;
-    float facing = 0;
-    Medium medium;
-    bool alive = true;
-    bool stunned;
-    Motion atEase = Motion.idle;        /// or a ready stance while it attacks
-    bool steered;                       /// the player turns it right now, so its feet wait
-    int turning;                        /// by the keys: 1 to the left, -1 to the right
-}
+import std.math : abs, exp, PI, sqrt;
 
 /// By bone: a finger of a hand that holds something.
 bool[] closedFingers(const Bone[] bones, bool right, bool left)
@@ -36,7 +26,7 @@ bool[] closedFingers(const Bone[] bones, bool right, bool left)
     return closed;
 }
 
-private enum float quarter = PI / 2, eighth = PI / 4;
+private enum float eighth = PI / 4;
 
 struct Animator
 {
@@ -46,14 +36,12 @@ struct Animator
     private bool[] closed;          /// by bone: a finger around something
     private BodyPose grip;
     private Random random;
-    private Channel base;           /// the whole body
+    private Locomotion locomotion;
+    package Travel travel;
     private Channel action;         /// a strike or a cast over it
     private float actionShare = 0;  /// how much of the action is shown
     private float legShare = 0;     /// how much of it the legs show: all while standing, nothing on the move
-    private bool acting, inAir, turnsLeft;
-    private float turnedFor = 0;    /// seconds for which the feet still show that they turn
-    private float hips_ = 0, spin = 0;
-    private float straighten = 0;   /// seconds left to swing back from going sideways
+    private bool acting;
     private BodyPose pose, over;
     private uint serial, current, queued;
     private uint request, nextRequest;      /// only for predicted strikes
@@ -71,8 +59,7 @@ struct Animator
         this.set = set;
         upper = below(bones, BoneRole.spine);
         random = Random(seed);
-        hips_ = facing;
-        begin(base, Motion.idle, 0);
+        locomotion = Locomotion(set, facing, random);
     }
 
     /// Which hands hold something.
@@ -83,7 +70,7 @@ struct Animator
     }
 
     /// Where to turn the body, in radians. The spine makes up for the difference to the facing.
-    float hips() const { return hips_; }
+    float hips() const { return locomotion.hips; }
 
     private float pause = 0;
     private bool held;
@@ -142,8 +129,10 @@ struct Animator
     /// Milliseconds into the strike or cast over the legs, or -1.
     float intoAction() const { return acting ? action.time : -1; }
 
+    /// The whole-body clip that owns the current foot markers.
+    Motion baseMotion() const { return locomotion.base.motion; }
     /// Milliseconds into what the whole body does.
-    float intoBase() const { return base.time; }
+    float intoBase() const { return locomotion.base.time; }
 
     /// Is that what it does now?
     bool shows(Motion motion) const { return acting && action.motion == motion; }
@@ -164,7 +153,7 @@ struct Animator
         wound = &entry.variations[random.below(cast(uint) entry.variations.length)];
         woundTime = 0;
         const stands = unit.velocity.x == 0 && unit.velocity.y == 0 && unit.medium == Medium.ground;
-        woundAll = motion == Motion.flinch && stands || !acting && (base.motion == Motion.idle || isReady(base.motion));
+        woundAll = motion == Motion.flinch && stands || !acting && (locomotion.base.motion == Motion.idle || isReady(locomotion.base.motion));
     }
 
     /// A refusal must not cancel an intervening action or let a queued strike play later.
@@ -225,18 +214,7 @@ struct Animator
             wound = null;
         const vertical = Vec3(unit.velocity.x, unit.velocity.y, 0);
         const speed = sqrt(vertical.x * vertical.x + vertical.y * vertical.y);
-        turnHips(unit, speed, elapsed);
-        const motion = chooseBase(unit, speed);
-        if (motion != base.motion)
-            change(motion);
-        const pace = set.entries[motion].groundSpeed;
-        base.rate = pace > 0 && speed > 0.1f ? speed / pace : 1;
-        const from = base.time;
-        const again = base.advance(seconds);
-        steps = pace > 0 || motion == Motion.landRunning || motion == Motion.landStanding ? stepsIn(*base.clip, from, base.time, again) : 0;
-        if (again && motion == Motion.idle)
-            begin(base, Motion.idle, 0);
-        inAir = unit.medium == Medium.air;
+        steps = locomotion.advance(unit, speed, seconds, elapsed, random, travel);
 
         if (action.clip)
         {
@@ -255,7 +233,7 @@ struct Animator
                 acting = false;
             const step = seconds * 1000 / max(1, action.clip.blend);
             actionShare = clamp(actionShare + (acting ? step : -step), 0, 1);
-            const still = speed < 0.1f && unit.medium == Medium.ground && turnedFor <= 0;
+            const still = speed < 0.1f && unit.medium == Medium.ground && locomotion.turnedFor <= 0;
             legShare = actionShare <= step ? still : clamp(legShare + (still ? step : -step), 0, 1);
         }
     }
@@ -263,7 +241,7 @@ struct Animator
     /// The matrix of each bone, for a body turned by hips.
     void show(const Showing unit, ref Mat4[] matrices)
     {
-        base.evaluate(pose);
+        locomotion.base.evaluate(pose);
         if (actionShare > 0)
         {
             action.evaluate(over);
@@ -280,132 +258,9 @@ struct Animator
         }
         if (closed.length)
             take(pose, grip, closed);
-        const off = unit.alive ? shortWay(unit.facing - hips_) : 0;
+        const off = unit.alive ? shortWay(unit.facing - locomotion.hips) : 0;
         const spine = clamp(off / 2, -eighth, eighth);      // half for the back, the rest for the head
         toMatrices(bones, pose, spine, clamp(off - spine, -eighth, eighth), matrices);
-    }
-
-    private Motion chooseBase(const Showing unit, float speed)
-    {
-        if (!unit.alive)
-            return Motion.dead;
-        if (unit.stunned)
-            return Motion.stunned;
-        if (unit.medium == Medium.air)
-        {
-            if (!inAir)
-                return unit.velocity.z > 0 ? Motion.jumpUp : Motion.fall;
-            return base.motion == Motion.jumpUp && base.ended ? Motion.jumpOn : base.motion;
-        }
-        const backwards = speed > 0.1f && unit.velocity.x * cos(unit.facing) + unit.velocity.y * sin(unit.facing) < -0.35f * speed;
-        const going = onFoot(speed, backwards);
-        if (inAir && (base.motion == Motion.jumpUp || base.motion == Motion.jumpOn || base.motion == Motion.fall))
-            return going == Motion.idle ? Motion.landStanding : going == Motion.run ? Motion.landRunning : going;
-        if (base.motion == Motion.landStanding && going == Motion.idle && !base.ended
-            || base.motion == Motion.landRunning && going == Motion.run && !base.ended)
-            return base.motion;
-        if (going != Motion.idle)
-            return going;
-        if (turnedFor > 0)
-            return turnsLeft ? Motion.turnLeft : Motion.turnRight;
-        return unit.atEase;
-    }
-
-    /// The same foot stays down between two ways of going.
-    private void change(Motion motion)
-    {
-        const goes = set.entries[motion].groundSpeed > 0 && set.entries[base.motion].groundSpeed > 0 && base.loops;
-        begin(base, motion, goes ? base.time / base.clip.length : 0);
-    }
-
-    private void begin(ref Channel channel, Motion motion, float phase)
-    {
-        const entry = &set.entries[motion];
-        size_t which;
-        if (motion == Motion.idle && channel.clip && channel.motion == Motion.idle)
-            which = pick(entry.variations);
-        const clip = &entry.variations[which];
-        if (channel.clip is clip && channel.motion == motion)
-            return;
-        channel.start(clip, motion, entry.loops, phase * clip.length);
-    }
-
-    private size_t pick(const(Clip)[] variations)
-    {
-        uint all;
-        foreach (ref clip; variations)
-            all += clip.weight;
-        if (all == 0)
-            return 0;
-        uint drawn = random.below(all);
-        foreach (i, ref clip; variations)
-        {
-            if (drawn < clip.weight)
-                return i;
-            drawn -= clip.weight;
-        }
-        assert(0);
-    }
-
-    /// WoW's. Going sideways the hips point the way and the legs run forwards, or backwards when the way leads back. Standing, the
-    /// facing leads by up to a quarter turn while the player turns, and the feet catch up afterwards.
-    private void turnHips(const Showing unit, float speed, float seconds)
-    {
-        turnedFor = max(0, turnedFor - seconds);
-        if (!unit.alive || unit.medium == Medium.water)
-        {
-            hips_ = unit.facing;
-            spin = straighten = 0;
-            return;
-        }
-        const way = shortWay(atan2(unit.velocity.y, unit.velocity.x) - unit.facing);
-        const sideways = speed > 0.1f && abs(sin(way)) > 0.1f;
-        if (sideways)
-        {
-            straighten = 0.4f;
-            swing(unit.facing, shortWay(cos(way) < -0.35f ? way + cast(float) PI : way), seconds);
-        }
-        else if (speed > 0.1f || unit.medium == Medium.air)
-        {
-            straighten -= seconds;
-            if (straighten > 0)
-                swing(unit.facing, 0, seconds);
-            else
-            {
-                hips_ = unit.facing;
-                spin = 0;
-            }
-        }
-
-        const off = shortWay(unit.facing - hips_);
-        float turned = off - clamp(off, -quarter, quarter);
-        if (!sideways && !unit.steered)
-        {
-            enum float catchUp = 35;    // radians a second. WoW's depends on the frame rate; at 60 it takes three frames
-            turned = clamp(off, -max(catchUp * seconds, abs(turned)), max(catchUp * seconds, abs(turned)));
-        }
-        hips_ = shortWay(hips_ + turned);
-        // the mouse reports less often than the screen is drawn, so a turn lasts a little longer than its last step
-        if (abs(turned) > 1e-5f)
-        {
-            turnedFor = 0.1f;
-            turnsLeft = turned > 0;
-        }
-        if (unit.turning)
-        {
-            turnedFor = max(turnedFor, 1e-3f);
-            turnsLeft = unit.turning > 0;
-        }
-    }
-
-    /// A spring without overshoot, towards that angle from the facing.
-    private void swing(float facing, float aside, float seconds)
-    {
-        enum float quickness = 20;      // a second
-        const off = clamp(shortWay(hips_ - facing), -quarter, quarter) - aside;
-        const change = seconds * (spin + quickness * off), fade = exp(-quickness * seconds);
-        hips_ = shortWay(facing + aside + (off + change) * fade);
-        spin = (spin - quickness * change) * fade;
     }
 }
 
@@ -490,24 +345,24 @@ unittest // sideways, backwards and standing
         Showing backLeft = {velocity: Vec3(-3, 3, 0)};
         foreach (i; 0 .. rate)
             animator.advance(backLeft, 1.0f / rate);
-        assert(abs(animator.hips + eighth) < 1e-3 && animator.base.motion == Motion.back);
+        assert(abs(animator.hips + eighth) < 1e-3 && animator.locomotion.base.motion == Motion.back);
     }
     auto animator = Animator(sampleBones, sampleSet, 0, 1);
     Showing looks = {facing: 1.5, steered: true};
     after(animator, looks, 30);
-    assert(animator.hips == 0 && animator.base.motion == Motion.idle);          // the back and the head do it
+    assert(animator.hips == 0 && animator.locomotion.base.motion == Motion.idle);          // the back and the head do it
     looks.facing = 1.7;
     after(animator, looks, 1);
-    assert(abs(animator.hips - (1.7 - quarter)) < 1e-5 && animator.base.motion == Motion.turnLeft);
+    assert(abs(animator.hips - (1.7 - quarter)) < 1e-5 && animator.locomotion.base.motion == Motion.turnLeft);
     looks.steered = false;
     after(animator, looks, 4);
     assert(abs(animator.hips - 1.7) < 1e-4);                                    // let go, and the feet catch up
     after(animator, looks, 10);
-    assert(animator.base.motion == Motion.idle);
+    assert(animator.locomotion.base.motion == Motion.idle);
     looks.turning = -1;
     looks.steered = true;
     after(animator, looks, 1);
-    assert(animator.base.motion == Motion.turnRight);
+    assert(animator.locomotion.base.motion == Motion.turnRight);
 }
 
 unittest // jumping, landing on the run, falling off something, dying
@@ -515,18 +370,18 @@ unittest // jumping, landing on the run, falling off something, dying
     auto animator = Animator(sampleBones, sampleSet, 0, 1);
     Showing air = {velocity: Vec3(7, 0, 5), medium: Medium.air};
     after(animator, air, 1);
-    assert(animator.base.motion == Motion.jumpUp);
+    assert(animator.locomotion.base.motion == Motion.jumpUp);
     after(animator, air, 70);
-    assert(animator.base.motion == Motion.jumpOn);
+    assert(animator.locomotion.base.motion == Motion.jumpOn);
     after(animator, running(7), 1);
-    assert(animator.base.motion == Motion.landRunning);
+    assert(animator.locomotion.base.motion == Motion.landRunning);
     after(animator, running(7), 70);
-    assert(animator.base.motion == Motion.run);
+    assert(animator.locomotion.base.motion == Motion.run);
     air.velocity.z = -1;
     after(animator, air, 1);
-    assert(animator.base.motion == Motion.fall);
+    assert(animator.locomotion.base.motion == Motion.fall);
     after(animator, running(0), 1);
-    assert(animator.base.motion == Motion.landStanding);
+    assert(animator.locomotion.base.motion == Motion.landStanding);
     Showing dead = {alive: false};
     assert(abs(legOf(after(animator, dead, 200)) - Motion.dead - 1) < 1e-4);    // and stays down
 }
@@ -546,4 +401,29 @@ unittest // Holding a variation leaves the legs running. The thrust resumes that
     a.actTimed(Motion.strikeDagger, 100, 500);
     assert(a.random == before); // no second draw even if it would pick the same variation
     assert(a.action.clip is chosen && a.intoAction == 300 && handOf(after(a, running(7), 0)) == handOf(second));
+}
+
+unittest // The blocked stance reacts like standing still. A strike keeps its legs, as does a run.
+{
+    import engine.game.unit : Body;
+    foreach (stance; [Motion.idle, Motion.readyOneHand])
+    {
+        auto body = Animator(sampleBones, sampleSet, 0, 1);
+        auto showing = running(7);
+        showing.atEase = stance;
+        Body a, b;
+        body.travel.grounded(a, a);
+        body.advance(showing, frame);
+        body.flinch(Motion.flinchFighting, showing);
+        assert(body.baseMotion == stance && body.woundAll);
+        body.act(Motion.strikeOneHand);
+        body.flinch(Motion.flinchFighting, showing);
+        assert(!body.woundAll);
+        body.stopAction();
+        b.position.x = 7 * frame;
+        body.travel.grounded(a, b);
+        body.advance(showing, frame);
+        body.flinch(Motion.flinchFighting, showing);
+        assert(body.baseMotion == Motion.run && !body.woundAll);
+    }
 }

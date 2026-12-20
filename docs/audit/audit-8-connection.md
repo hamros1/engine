@@ -145,7 +145,7 @@ R = reliable, U = unreliable. Sizes are bodies plus 4 bytes of frame. "Self" = t
 | `Ping` / `Pong` | S/C | sequence uint, clientTime uint / same + tick uint | Each second; also gives clock offset and loss | U | 12/16 |
 | `Goodbye` | both | reason ubyte | Planned close | R | 5 |
 | `MoveInput` | S | newestTick uint, lastSnapshot uint, inputs[≤12] {buttons ubyte, facing ushort, pitch byte} | 30/s; each repeats the last 6 ticks, so two lost packets cost nothing | U | 37 |
-| `CastSpell` | S | request uint, spell uint, target ushort, tick uint | Key press | R | 18 |
+| `CastSpell` | S | request uint, spell uint, target ushort, tick uint, stopInput uint | Key press | R | 22 |
 | `StopCasting` | S | request uint | Escape, or moving | R | 8 |
 | `SetAttack` | S | target ushort (0 = stop) | Start or stop swinging | R | 6 |
 | `CancelAura` | S | spell uint | Right click | R | 8 |
@@ -157,7 +157,7 @@ R = reliable, U = unreliable. Sizes are bodies plus 4 bytes of frame. "Self" = t
 | `Vitals` | C | tick, unit, health uint, power ushort, combo ubyte | On change, at most 4/s per unit; self at once | R | 17 |
 | `CastStarted` | C | tick, caster, spell, target, castMs ushort | Viewers | R | 18 |
 | `CastEnded` | C | tick, caster, spell, target, how ubyte (launched, stopped, interrupted), by ushort | Viewers | R | 19 |
-| `CastAnswer` | C | request uint, spell uint, result ubyte, cooldownMs uint, globalMs ushort | Self only, always, also on success | R | 19 |
+| `CastAnswer` | C | tick uint, request uint, spell uint, result ubyte, cooldownMs uint, globalMs ushort | Self only, always, also on success | R | 23 |
 | `CombatHit` | C | tick, source, target, spell, schools ubyte, outcome ubyte, flags ubyte, amount uint, absorbed uint, overkill uint | Viewers; far fights under load: only the two sides | R | 31 |
 | `AuraChanged` | C | tick, unit, slot ubyte, change ubyte, spell, caster, stacks ubyte, remaining uint, duration uint | Viewers; enemies' durations are a rules setting | R | 27 |
 | `MatchState` | C | phase ubyte, secondsLeft ushort, winner ubyte, deaths[≤10] ushort | On change | R | 10-28 |
@@ -215,6 +215,7 @@ enum MoverFlag : ubyte { inAir, inWater, alive, mayTurn, held }                 
 enum UnitKind : ubyte { player = 1, creature = 2, pet = 3 }
 enum PowerKind : ubyte { mana = 1, energy = 2, rage = 3 }
 enum RemoveReason : ubyte { outOfRange = 1, hidden = 2, gone = 3 }
+enum JumpResultKind : ubyte { started = 1, refused = 2, coalesced = 3, expired = 4 } // ours
 enum CastEnd : ubyte { launched = 1, stopped = 2, interrupted = 3 }
 enum CastResult : ubyte { done = 0, unknownSpell = 1, dead, stunned, casting, globalCooldown, cooldown, lockedOut, inCombat, needsStealth, noTarget,
     badTarget, targetDead, cannotSee, outOfRange, notFacing, notInSight, moving, notEnoughPower, needsComboPoints, dropped }
@@ -233,7 +234,7 @@ enum MatchPhase : ubyte { waiting = 1, running = 2, over = 3 }
 | 5 | `Pong` | C | U | logged in, in area | | uint sequence, uint clientTime, uint tick |
 | 6 | `Goodbye` | both | R | all | 1 | GoodbyeReason reason |
 | 7 | `MoveInput` | S | U | in area | 60 | uint newest, uint lastSnapshot, Input[≤12] inputs {MoveButton flags, ushort facing, byte pitch}, the oldest first |
-| 8 | `CastSpell` | S | R | in area | 20 | uint request, uint spell, ushort target, uint tick |
+| 8 | `CastSpell` | S | R | in area | 20 | uint request, uint spell, ushort target, uint tick, uint stopInput |
 | 9 | `StopCasting` | S | R | in area | 20 | uint request |
 | 10 | `SetAttack` | S | R | in area | 10 | ushort target |
 | 11 | `CancelAura` | S | R | in area | 10 | uint spell |
@@ -241,7 +242,7 @@ enum MatchPhase : ubyte { waiting = 1, running = 2, over = 3 }
 | 13 | `EnterArea` | C | R | logged in, in area | | uint tick, uint map, uint matchId, uint rules, ushort you, float[3] origin |
 | 14 | `SpawnUnit` | C | R | in area | | uint tick, ushort unit, UnitKind kind, uint definition, ushort owner, ubyte side, ubyte level, string[≤24] name, float[3] position, ushort facing, uint health, uint maxHealth, PowerKind powerKind, ushort power, ushort maxPower, MoverFlag flags, AuraState[≤64] auras {ubyte slot, uint spell, ushort caster, ubyte stacks, uint remainingMs, uint durationMs} |
 | 15 | `RemoveUnit` | C | R | in area | | uint tick, ushort unit, RemoveReason why |
-| 16 | `Snapshot` | C | U | in area | | uint tick, uint lastInput, Self self {float[3] position, float[3] velocity, float forwardSpeed, float backwardSpeed, MoverFlag flags, ushort facing}, Mover[≤90] movers {ushort unit, ushort[3] position, ushort facing, MoverFlag flags} |
+| 16 | `Snapshot` | C | U | in area | | uint tick, uint lastInput, Self self {float[3] position, float[3] velocity, float forwardSpeed, float backwardSpeed, MoverFlag flags, ushort facing}, Mover[≤90] movers {ushort unit, ushort[3] position, ushort facing, MoverFlag flags}, uint jumpSerial, uint jumpThrough |
 | 17 | `Vitals` | C | R | in area | | uint tick, ushort unit, uint health, ushort power, ubyte comboPoints |
 | 18 | `CastStarted` | C | R | in area | | uint tick, ushort caster, uint spell, ushort target, ushort castMs, ushort elapsedMs |
 | 19 | `CastEnded` | C | R | in area | | uint tick, ushort caster, uint spell, ushort target, CastEnd how, ushort by |
@@ -252,6 +253,7 @@ enum MatchPhase : ubyte { waiting = 1, running = 2, over = 3 }
 | 24 | `CastDelayed` | C | R | in area | | uint tick, ushort caster, ushort ms |
 | 25 | `Cooldowns` | C | R | in area | | uint tick, Cooldown[≤64] list {uint spell, uint ms}, ushort globalMs |
 | 26 | `AreaReady` | S | R | in area | 4 | uint matchId |
+| 27 | `JumpResult` | C | R | in area | | uint tick, uint serial, uint input, uint usedInput, JumpResultKind result |
 
 - **A running match on entry.** Work out the whole visible set before filling aura casters, then send all spawns. A caster outside the set remains zero.
   The spawn supplies position, facing and movement flags. See “Movement on spawn” below.
@@ -283,7 +285,13 @@ enum MatchPhase : ubyte { waiting = 1, running = 2, over = 3 }
   Our match id and rate are ours. Each `EnterArea` gets an `AreaReady` before the first command. Until it arrives for the current match, the server
   ignores area commands from that session. Both channels use the same TCP stream, so old inputs still on their way cannot start the next match's input queue.
   This changes the generated protocol hash. It would not protect a separate datagram channel.
-- **Snapshot:** without movers its body is 45 bytes, and each mover adds 12: 1,125 at 90. More than that goes in a second one with the same tick. `forwardSpeed` and `backwardSpeed` are factors, and `held` means a root or a stun:
+- **JumpResult** goes only to the owner. Its 17 bytes plus framing cost 21 bytes. Serials start at one.
+  Input identifies the original press, usedInput the actual attempt (zero if there was none).
+  The result tick records resolution. A retry of an input cannot execute twice. An entirely absent input has no result.
+- Each owner snapshot part carries the same highest incorporated result serial and highest consecutive
+  input through which no jump remains recoverable. Both start at zero. A missing result delays finality,
+  even when the movement report arrives first. The extra eight bytes cost 160 B/s at 20 reports/s without splits.
+- **Snapshot:** without movers its body is 53 bytes, and each mover adds 12: 1,133 at 90. More than that goes in a second one with the same tick. `forwardSpeed` and `backwardSpeed` are factors, and `held` means a root or a stun:
   the client needs all three to predict itself (audit 14).
   WC:Object/Movement.cpp:2020 and Object/MovementShared.cpp:1693-1697 put facing in movement status. TC:Server/Packets/MovementPackets.cpp:26
   and CM:Entities/Unit.cpp:194 both write orientation with position. Our server decides whether a turn is allowed. The owner's snapshot therefore
@@ -299,6 +307,14 @@ enum MatchPhase : ubyte { waiting = 1, running = 2, over = 3 }
   Otherwise our client extrapolates the rounding difference as movement. WC:Object/Movement.cpp:905,6660 uses speeds and
   movement flags instead. Both emulators above supply those speeds.
 - **`Refused` is frozen** with its layout and the value 1. Its reason is a plain `ubyte`, so that an old client can read a reason it does not know; `RefusedReason` names the values.
+- **Grounded stop (ours).** CastSpell.stopInput is the most recent local movement sample
+  at release or the first sampled stop. Zero means no association. The server distinguishes
+  them from the accepted input bits. A moving N names only N+1, a neutral N only itself
+  after a moving N−1. It is never a request to wait for landing. Tick still reports world
+  progress. The reliable payload grows from 14 to 18 bytes, or 18 to 22 framed. Calculated
+  additional upstream bytes/s at one request/player/s are 8 for two players and 48 for twelve.
+  At the declared 20/s those totals are 160 and 960, excluding transport and repeats. The
+  23-byte framed answer already included tick. The old summary omitted it.
 - **Request numbers:** only `CastSpell` has its own, and `CastAnswer` always repeats it. `StopCasting.request` names the `CastSpell` that it stops, so that a late one cannot stop the next cast; 0 stops whatever runs. Its answer is
   `CastEnded`, or nothing when that cast is already over. The others set a state and need no answer.
 - **States** are those of the receiver. A client is *new* until `Welcome`, *logged in* until its first `EnterArea`, and *in area* from then on. Another `EnterArea` moves it and forgets every unit. A server ignores commands with a unit it
@@ -311,7 +327,9 @@ enum MatchPhase : ubyte { waiting = 1, running = 2, over = 3 }
   it carries remaining global time on re-entry and when a spell queued by the previous connection starts. An old request number must never be needed.
   WC:Object/ObjectClient/Player_C.cpp:4198-4225, `Packet_SMSG_INITIAL_SPELLS`, reads remaining spell and category cooldowns. TC:Entities/Player/Player.cpp:2749
   and Spells/SpellHistory.cpp:238, and CM:Entities/Player.cpp:3456 agree on those fields. None of those login messages has our separate global time.
-- **Each `CastSpell` gets one answer when it begins or is refused.** A cast that fails at its very end gets a second one with the reason. A request in the queue waits for its answer; one that left the queue without being
+- **Each `CastSpell` gets one answer when it begins or is refused.** A cast that fails at its very end gets a second one with the reason. A grounded stop wait also keeps its original number open until start,
+  refusal or cancellation. Replacement and cancellation report dropped. Disconnect
+  discards this wait. A request in the queue waits for its answer; one that left the queue without being
   tried, because a later press took its place or its target vanished, is answered `dropped`, and the player is told nothing. When one's own cast is stopped or interrupted, the global cooldown ends with it.
   If a queued cast starts in the same step, the server must report its global cooldown after the stop, even if an earlier answer already included it.
 - A request number that is not higher than the last one is ignored. Within one connection TCP repeats nothing; after a reconnect the numbers begin again.

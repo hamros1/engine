@@ -364,3 +364,62 @@ the start: its share in the legs goes to nothing in 150 ms when the unit runs, s
 - The bow and gun cycle, fishing, emotes, flying, Ice Block's frozen look, and how a Polymorph model swap changes the skeleton.
 - StealthWalk's foot speed is less certain than the others: the two feet gave different results.
 - The cost figure is synthetic. Skinning, upload and memory were not measured.
+
+## Grounded stride in fights
+
+In WoW's `Object/ObjectClient/Unit_C.cpp`, `CGUnit_C::ChooseMovementAnim` chooses the gait,
+`PlayBaseAnimation` relates playback speed to the sequence's ground speed and carries phase
+between gaits (lines 4360–4474). `PreAnimate` turns the hips. `ShouldSplitTorsoAnimation` and
+`FootstepAnimEventHit` distinguish upper-body playback and foot contacts.
+
+Our distance clock is a presentation choice. A loop with a positive ground speed advances by
+horizontal yards divided by that speed. A loop without a speed uses elapsed time. Count each
+step crossed in order, even over multiple loops. Keep time for the blend separate from this
+advance. Existing motion rows supply all clips, speeds, blend times and markers.
+
+A picture can include both the end of a run and takeoff. Finish the grounded intervals in order
+and count the real clip markers before changing the base pose. Only the remaining unfrozen time
+belongs to the jump. The action layer still advances once for the whole unfrozen picture.
+The marker belongs to the interval in which the foot came down. Its sound enters the mixer
+on the first picture that presents that interval, even when the picture ends in the air.
+
+The existing flinch rule uses the displayed stance. A blocked player at rest in idle or ready
+takes a whole-body reaction when no action is running. This includes the blocked owner's
+reaction in the frame 168 review (approved 20 December). Moving and attacking keep their
+existing mask rules.
+
+### Grounded stride checks
+
+Tested against `fbec893` on 20 December 2026. A crossing occurs within a movement interval.
+The mixer gets the contact when the first picture containing that interval is presented.
+Columns below give the last completed input sample at that picture. The irregular schedule
+repeats 7, 17, 6 and 30 units of 1/720 s (ours, test only).
+
+| Last contact before takeoff | Marker in clip | Interval ending at sample | 30 Hz | 60 Hz | 144 Hz | Irregular |
+|---|---|---:|---:|---:|---:|---:|
+| free jump 56, owner | 67 ms | 55 | 56 | 55 | 55 | 55 |
+| wow jump 68, owner | 267 ms | 67 | 68 | 67 | 67 | 67 |
+| wow jump 68, observer | 267 ms | 73 | 74 | 73 | 73 | 75 |
+| free jump 158, owner, running from 51 | 67 ms on third loop | 157 | 158 | 157 | 157 | 157 |
+
+For the observer, the run crosses the marker between Track 66 and 67. The medium changes at
+67.5. The 30 Hz picture ending at Track 68 therefore has only half a tick of jump playback.
+The fifth free contact in the longer run used to be lost at 30 Hz. Across 13 input sequences in
+each set, both views and all four cadences, the mixer admitted all 268 ground contacts and
+56 landing contacts once each. Landing cues matched the control at each cadence. The fifth
+armour rustle in the long wow run was absent in both builds, both views and all cadences.
+
+The unchanged 254-file comparison leaves ten differences. Picture names below omit `.rgba.z`.
+The counts are changed pixels, with no tolerance applied.
+
+| Recording | Change |
+|---|---|
+| free-delayed | 148-0 blending out of movement (14) |
+| free-direct | 148-0 blending out of movement (11), 148-1 running (1) |
+| wow-delayed | 148-0 blending out of movement (238), 148-1 walking (2), 174-1 stopping (5) |
+| wow-direct | 148-0 blending out of movement (237) |
+| wow-offline | `trace`, `offline.f32` and `test.wav` follow the same steps and rustles at frames 22, 42 and 62 instead of 21, 41 and 61, in step with the displayed feet |
+
+The separate blocked-owner check at frame 168 now shows the same whole-body reaction in
+both views. Moving and active-attack checks retained their previous masks. The ten combat
+diagnostic logs matched for action selection, markers, flinches and non-stride audio.

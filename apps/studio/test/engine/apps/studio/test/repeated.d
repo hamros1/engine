@@ -28,7 +28,7 @@ private enum melee = ClassId(3), caster = ClassId(4);
 private enum first = UnitId(1), other = UnitId(2);
 private enum impale = SpellId(55);
 
-private string[] sets()
+package string[] sets()
 {
     if (localSetting("../..", "wow").length)
         return ["free", "wow"];
@@ -37,7 +37,7 @@ private string[] sets()
     return ["free"];
 }
 
-private struct Bodies
+package struct Bodies
 {
     Side[] sides;
     SoundId landing;

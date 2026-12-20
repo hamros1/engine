@@ -18,13 +18,20 @@ for the effects and the [receive-order comparison](audit/audit-11-feel.md#receiv
 **Step 4d1 part 3 was merged.** Both procs, stored Shards and Infest spreading on death.
 The [repeated-press fix](audit/audit-11-feel.md#which-press-owns-a-timed-strike) was merged too.
 Use [the rules and measurements](audit/living-weapon-numbers.md#part-3-decisions-20-december-2026) and
-the [rhythm comparison](audit/audit-11-feel.md#stored-uses-and-the-connection-header). Wait for the play
-result before planning movement in part 4.
+the [rhythm comparison](audit/audit-11-feel.md#stored-uses-and-the-connection-header).
 
-**Ability tooltips are ready for review.** See [tooltips](audit/tooltips.md) and [the rows](../data/classes/spell_texts.txt).
-Try both sets. Keep the pointer over Impale or Beam while building stacks and over Beam when Lash
-interrupts it. Inspect the other player's effects and the remaining time on a refreshed aura.
-Wait for the user's play result before movement work.
+**Ability tooltips were merged.** See [tooltips](audit/tooltips.md) and [the rows](../data/classes/spell_texts.txt).
+
+Review [grounded stride](audit/audit-7-animation.md#grounded-stride-in-fights) independently of casting.
+Keep the original recordings. New motions, planted reversals and landing preparation remain separate.
+
+**Movement foundation and [focus loss fix](audit/movement-foundation.md#follow-up-to-the-focus-case) reviewed.** Compare movement
+against `eae1f41`. Keep the shared `stepBody` entry point and the unchanged comparison list.
+Cast submission and displayed picking passed review. Review the [jump outcomes and presentation](audit/movement-foundation.md#change-2-jump-identity).
+Review [same-step casting](audit/movement-foundation.md#change-3-cast-admission) and
+[the live timings](audit/movement-foundation.md#live-cast-timing). Review [grounded stops](audit/movement-foundation.md#grounded-stop-admission)
+separately. Cross-step landing association is deferred. The original Beam recording
+remains unresolved. Investigate retaining the original jump direction before air steering.
 
 **Step 4c2, shared fight code in client,** is merged. Read it before step 4d1. See [STATUS](STATUS.md#where-the-work-stands)
 for the comparison and what remains in Studio. Keep two things: only a player choice changes the target with a sound
@@ -91,7 +98,7 @@ In this order. STATUS.md says for each part what is missing.
 | Bodies, armour, animation, camera | `client`, `data/look` | Feet measured against the table |
 | The fight on screen: bars, frames, casts, numbers, nameplates, targeting | `apps/studio`, `client/.../hud.d`, `data/ui` | Played by hand a little, and by a list of keys |
 | Sound | `audio`, `client/.../sounds.d` | Recorded and measured; not judged by ear |
-| The 26 messages | `protocol` | Generated from the structs, tested on fixed bytes |
+| The 27 messages | `protocol` | Generated from the structs, tested on fixed bytes |
 | Encrypted connections | `net` | Tests over real TLS, and `netlab` (section 8) |
 | Matches: what the rules do and what each player is told | `server/.../area.d`, `matches.d` | 20 whole fights read by a client that sees only messages |
 | The client's picture of a match | `client/.../state.d`, `predict/casting.d` | `apps/rehearse` checks both views every tick through the gate and matches, directly and on a delayed line |

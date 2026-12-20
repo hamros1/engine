@@ -100,5 +100,5 @@ MoveLimits limitsOf(const World world, const ref Unit unit) @safe
 /// The dead fall too.
 void move(World world, ref Unit unit) @safe
 {
-    stepBody(world.map, world.rules.movement, unit.body_, limitsOf(world, unit));
+    unit.tookOff = stepBody(world.map, world.rules.movement, unit.body_, limitsOf(world, unit));
 }

@@ -93,6 +93,4 @@ living_weapon_caster_stacks
 [long files]        # longer than 500 lines. They may only shrink
 apps/rehearse/test/engine/apps/rehearse/test/world.d 1746
 client/source/engine/client/hud.d 614
-client/source/engine/client/view/animator.d 551
 net/source/engine/net/tls.d 629
-server/source/engine/server/area.d 616

@@ -98,3 +98,160 @@ Roughest: the longest way shown in one step. Running is 0.12 yd, landing after a
 
 No source's own talk or code was read in full. Nothing was tried over a real network: delay, jitter and loss are simulated and independent of each other, while real loss comes in
 bursts. All limits above (6, 3, 15%, 3 yards, 100 ms) are ours and wait for hands on a keyboard.
+
+## A single owner prediction
+
+There is one physical state and a smoothed position for display. An explicit movement dispute can make
+the first spatial failure unreliable, or turn a local success into a refusal. In either case Feedback
+submits with the selected target and withholds prediction. A self action with no movement check keeps
+normal feedback. An earlier definite failure still wins, including cooldowns outside the existing queue.
+An ambiguous spatial failure ahead of power or combo points goes to the server for the whole check.
+There is no retry or extra queue, so each press costs at most one cast request under the same gate limits.
+Unacknowledged movement alone never signals uncertainty. An ordinary matching takeoff awaiting its next snapshot keeps immediate attack prediction.
+
+## Jump reconciliation
+
+A result alone cannot place a body. A usable report has reached the resolution tick and includes the serial.
+Missing presses retire through jumpThrough once all incorporated results are present. Keep the oldest
+blocked report and the newest report. On either arrival use the newest eligible one, otherwise the
+fixed waiting one. Later reports cannot postpone its fixed serial. Authority on life and movement limits
+continues independently. Ignore superseded ticks and repeated results.
+
+Retain one history of 660 numbered samples (ours). At 661 with no usable anchor, retire input 1,
+continue once, send 661 and retain 2–661. The newest known input advances even across server guesses.
+A report through zero cannot restore that gap. A report through one can replay from two. Never fill gaps.
+Earlier reports replay through the original press. A contradictory report crossing an unresolved takeoff
+cannot replace that flight with guessed ground movement. Held velocity, turning and speed restrictions still
+apply. A snapshot through input N reports the permissions for the next movement. Keep the
+limits and turning permission with each of the 660 samples. A newer restriction change updates
+only retained samples after N, even if the body still awaits a result. The latest tick wins when
+a hold repeats N. Future samples inherit those permissions. Replay reads each sample's own
+permissions before steering and takeoff. There is no inferred change between reports, no
+synthetic sample for a guess and no second body. Reset clears the samples and their permissions.
+
+Uncertainty follows disputed physical outcomes or missing replay history. A matching outcome, ordinary
+inputs in flight, an unrelated serial gap and residual smoothing do not establish it. An actual dispute
+clears with evidence for that press or a definitive reset. No second predicted body or combat timeline.
+
+### A later takeoff during a provisional flight
+
+A guess still cannot displace a provisional jump. A report that covers a known later
+takeoff can. Match each reliable result to its original press. Require its tick, serial
+and executed input to be covered. The server attempts at most one jump per consumed
+input, so the greatest covered started usedInput orders the executions even when an
+older press arrived late. It must follow the provisional takeoff. Neither a different
+press number nor an airborne report proves that.
+
+Restore the reported body and record its actual medium and flight on the anchor sample
+before replay. A hold can report that same input again. Only an airborne continuation
+gets the confirmed press's presentation identity. A grounded report cannot manufacture
+a historical takeoff or landing. Keep the superseded press eligible for its own outcome
+or finality. Clear only its superseded prediction, preserving separate disputes.
+
+A later report can repeat the confirmed flight without covering any new results.
+That report updates the physical body but settles no other dispute. For each covered
+start, identify the displaced prediction at the execution input. If the provisional
+flight has already landed, the retained sample at that input still identifies it.
+A refusal needs its own covering report. A press without a result retires at finality.
+See the [independent dispute tests](movement-foundation.md#independent-jump-disputes).
+
+### One flight on screen
+
+The original sampled press owns a small, shared presentation record. Prediction can restore that
+same identity after a correction. Only a displayed owner frame marks takeoff or landing as shown.
+If a late report extends a flight after local contact, finish the existing landing clip and its
+footsteps once, continue in the airborne loop if needed, and skip the repeated landing transition.
+A separate press owns a separate record. Observers still animate the existing interpolated track.
+Re-entry inherits airborne motion without a previous connection's flight record.
+
+### Two rendered clients after jump reconciliation
+
+Same [two-window workload](movement-foundation.md#two-rendered-clients) as the foundation,
+in a separate run from the simulation and video recording. Time between frames in milliseconds,
+median / 95th percentile. The standalone server uses its corresponding build. Before is 0db10b2.
+No twelve-client rendering measurement.
+
+| Set | Link | Window | Before | After |
+|---|---|---|---:|---:|
+| free | direct | Alva | 13.78 / 16.68 | 13.85 / 15.9 |
+| free | direct | Bo | 13.6 / 16.51 | 13.605 / 15.6 |
+| free | loss | Alva | 13.97 / 16.55 | 14.31 / 18.51 |
+| free | loss | Bo | 13.83 / 16.41 | 14.26 / 16.7 |
+| wow | direct | Alva | 14.44 / 17.62 | 14.47 / 17.9 |
+| wow | direct | Bo | 14.26 / 16.89 | 14.405 / 17.46 |
+| wow | loss | Alva | 14.225 / 16.7 | 14.64 / 18.0 |
+| wow | loss | Bo | 14.1 / 17.0 | 14.565 / 17.99 |
+
+### Late inputs and steering slots
+
+At next input 68, unseen input 4 is still recoverable. Both index the same slot of the
+64-entry steering buffer. Writing 4 there used to expire 68's jump and erase its steering.
+A repeat of 68 could not repair this because receipt was already recorded. The same collision
+can occur while 67 is next and 68 is waiting. Record a late input in the receipt history only.
+Carry its jump as usual. Only current and future inputs own steering and pending jump slots.
+At distance 63 or 64 a late press and a live press attempted together use the older identity.
+At 65 the old sample is closed. No window, skip or catch-up rule changes.
+
+### Delayed result with newer restrictions
+
+An older report through input 3 waits for serial 1. The next one through 6 waits for serial 2.
+Sample three inputs and deliver only the first result. Previously the final flags were correct
+but the replay used the old report's permissions all the way through input 9. A held standing
+jump could become airborne and suppress Beam. Releasing a hold could do the reverse. A stun
+could also admit a turn. In three steps running covers 0.35 yards, or 0.175 under a 50% slow.
+At 5.25 yards those distances put Slash on opposite sides of its five-yard limit.
+
+The Studio test checks the actual requests at the gate before another local step. It covers
+application and release, including a stun's priority and an undisputed movement state. The
+Rehearse test also changes the limits twice at a single input, rejects an older tick, crosses
+the 660-slot boundary, applies and removes restrictions in one replay and resets the history.
+
+### Rehearse delivery after Change 2
+
+The independent outcome line uses the snapshot cadence, one slot every three steps. A slot
+without outcomes advances the seeded loss, jitter and retry draws and the time of the last slot.
+It queues nothing and cannot hold a later result. This keeps the original 50 ms interval in
+the retry calculation, even after long silences. Ordered delivery still waits for earlier real
+batches. The ordered workload continues to carry outcomes on the snapshot line.
+
+Keep the original tables above. Rehearse now also measures the largest net physical displacement
+from just before the first delivery to just after the last in a step. The largest single correction
+still counts each call separately. Roughest is still the distance between displayed positions
+one step apart. All three are in yards. See the [controlled runs](movement-foundation.md#change-2-review).
+
+## Change 3. Predicting a cast near takeoff and landing
+
+Use the single physical body in MatchView. The keys can include an unsampled jump.
+Controls exposes that fact without consuming the key. The game checks the current
+movement restrictions and water depth. An impossible takeoff alone leaves prediction
+alone. A possible one makes a new stationary wind-up uncertain. Once airborne, a
+positive vertical speed after gravity rules out landing this step, except that water
+can end the flight independently. The query shares the calculation in `fly` and
+does not step a second body. The earlier disputed-flight policy still takes priority.
+
+During descent this deliberately permits a request before the floor is reached.
+There is no floor probe, landing prediction window or automatic retry. A possible
+wind-up goes out once with the existing target, request number, button and sound.
+Escape uses the same uncertain-request cancellation list. Only confirmation starts
+the bar and its effects. Once the predicted body has landed, ordinary prediction
+resumes immediately. An instant made possible by a bonus still launches immediately
+if otherwise eligible. No movement uncertainty is added to the owner.
+
+In [the two-window test](../../apps/studio/test/engine/apps/studio/test/admission.d)
+takeoff is on server tick 42 and landing on 91. For both sets a press on frame 48
+reaches tick 90 directly or 89 with delay and loss. Both refuse without a bar.
+On frame 49, the direct owner is still 0.063945 yards up. The delayed owner already
+predicts ground. Both requests reach tick 91. The direct owner and observer first
+show the bar on 91. With delay, the owner predicts it at the press on 83 and the
+observer receives it on 98. These are server ticks observed by the test harness.
+See [live timings](movement-foundation.md#live-cast-timing) for the separate window runs.
+
+## Grounded stop identity (ours)
+
+Online saves the number it actually sent with movement. The server can guess past
+it. A later correction cannot supply a release or change the saved number. Controls
+keeps a deliberate release through its first neutral sample only. Focus loss,
+resumed movement and jumping disarm it. Feedback sets CastSpell.stopInput only
+for a grounded, movement-sensitive wind-up. Before sampling, a movement refusal
+still submits with press feedback only. A legal cast on the first stopped sample
+keeps its immediate bar. There is no new prediction or cancellation state.

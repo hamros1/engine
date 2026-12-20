@@ -44,7 +44,7 @@ unittest // Both sides, including a bidirectional message.
     Server server;
     Client client;
     ToGate.dispatch(server, State.inArea, Opcode.castSpell,
-        [1, 0, 0, 0, 116, 0, 0, 0, 22, 0, 3, 0, 0, 0]);
+        [1, 0, 0, 0, 116, 0, 0, 0, 22, 0, 3, 0, 0, 0, 0, 0, 0, 0]);
     assert(server.seen == Opcode.castSpell);
     ToGameClient.dispatch(client, State.newConnection, Opcode.welcome,
         [11, 0, 0, 0, 12, 0, 0, 0, 60, 20]);
@@ -63,6 +63,8 @@ unittest // A valid opcode with a malformed body is first refused for the wrong 
     assertThrown!WireException(ToGate.dispatch(server, State.inArea, Opcode.castSpell, []));
     assertThrown!WireException(ToGate.dispatch(server, State.inArea, Opcode.welcome, []));
     assertThrown!WireException(ToGate.dispatch(server, State.all, Opcode.goodbye, [1]));
+    assertThrown!WireException(ToGate.dispatch(server, State.inArea, Opcode.castSpell,
+        [1, 0, 0, 0, 116, 0, 0, 0, 22, 0, 3, 0, 0, 0]));
     assert(server.handled == 0);
 
     auto random = Random(19);
@@ -105,10 +107,13 @@ unittest // An old Hello reads only the hash. The current schema applies once th
     assert(hello.states == State.newConnection && hello.perSecond == 1 && hello.secret);
     const snapshot = messageInfo(16);
     assert(snapshot.direction == Direction.toClient && snapshot.channel == Channel.unreliable);
-    assert(snapshot.states == State.inArea && snapshot.perSecond == 0 && snapshot.maxBodyBytes == 1_125);
+    assert(snapshot.states == State.inArea && snapshot.perSecond == 0 && snapshot.maxBodyBytes == 1_133);
+    const jump = messageInfo(27);
+    assert(jump.direction == Direction.toClient && jump.channel == Channel.reliable);
+    assert(jump.states == State.inArea && jump.maxBodyBytes == 17);
     assert(messageInfo(6).direction == Direction.both);
     assert(checkIncoming(Direction.toClient, State.inArea, Opcode.enterArea, 30).op == Opcode.enterArea);
     assert(checkIncoming(Direction.toServer, State.newConnection, Opcode.hello, 510).maxBodyBytes == 270);
     assertThrown!WireException(checkIncoming(Direction.toServer, State.newConnection, Opcode.hello, 511));
-    assertThrown!WireException(checkIncoming(Direction.toClient, State.inArea, Opcode.snapshot, 1_126));
+    assertThrown!WireException(checkIncoming(Direction.toClient, State.inArea, Opcode.snapshot, 1_134));
 }

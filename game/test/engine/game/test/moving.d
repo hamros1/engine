@@ -198,3 +198,94 @@ private bool near(float a, float b, float by = 0.02f) @safe
         assert(walker.body_.medium != Medium.air);      // nobody hangs anywhere
     }
 }
+
+@safe unittest // Baseline: losing all horizontal speed on a wall permits another choice in midair.
+{
+    import engine.core.flags : Flags;
+    import engine.game.control : Button, MoveInput, moveOf, ownState, predict;
+
+    auto world = new World(new Rules(baseline()), buildCollision(smallArena()), elimination, 1);
+    world.spawn(mage, 80, 0, Body(Vec3(-15, 10, 0), 0));
+    world.spawn(rogue, 80, 1, Body(Vec3(-20, 10, 0), PI));
+    auto owner = ownState(world, first, 0);
+    foreach (uint number; 1 .. 61)
+    {
+        auto keys = Flags!Button(number <= 2 ? Button.forward : Button.left);
+        if (number == 1)
+            keys.add(Button.jump);
+        const input = MoveInput(number, keys);
+        predict(world.map, world.rules.movement, owner, input);
+        step(world, [order(first, moveOf(input))]);
+        const body_ = world.unit(first).body_;
+        assert(owner.body_ == body_ && owner.lastInput == number);
+        if (number == 2)
+        {
+            // West face at -14.5, feet one radius short. Height after 2/60 s is 0.254466.
+            assert(near(body_.position.x, -14.833333f, 1e-5f) && near(body_.position.z, 0.254466f, 1e-5f));
+            assert(body_.medium == Medium.air && body_.velocity.x == 0 && body_.velocity.y == 0);
+            owner = ownState(world, first, number);
+        }
+        if (number == 3)
+        {
+            assert(body_.medium == Medium.air && body_.velocity.y == 7);
+            assert(near(body_.position.y, 10 + 7.0f / 60, 1e-5f));
+        }
+    }
+    assert(owner.body_.medium == Medium.ground);
+}
+
+@safe unittest // A standing jump refuses a new wind-up without starting and stopping it.
+{
+    auto world = duel(baseline(), mage, rogue, 5);
+    const events = step(world, [order(first, Move(still, 0, true)), use(first, "fireball", second)]);
+    assert(events.length == 1);
+    assert(events.only!CastFailed[0].reason == CastFailure.moving);
+    assert(!world.unit(first).isCasting && world.unit(first).body_.medium == Medium.air);
+    // 7.9555 / 60 - 19.2911 / (2 * 60 * 60)
+    assert(near(world.unit(first).body_.position.z, 0.129912f, 1e-6f));
+}
+
+@safe unittest // The head hits a ceiling after 0.05 yards of the first 0.129912-yard rise.
+{
+    import engine.game.mapdata : MapSolidDef, SolidKind;
+    auto arena = smallArena();
+    auto rules = new Rules(baseline()).movement;
+    arena.solids ~= MapSolidDef(0, SolidKind.box, Vec3(-30, 0, rules.bodyHeight + 0.05f), Vec3(4, 4, 1));
+    auto map = buildCollision(arena);
+    auto body_ = Body(Vec3(-30, 0, 0));
+    body_.jump = true;
+    assert(canTakeOff(map, rules, body_, MoveLimits.init));
+    assert(stepBody(map, rules, body_, MoveLimits.init));
+    // Landing is checked before the ceiling normal cancels the upward speed.
+    assert(body_.medium == Medium.air && near(body_.position.z, 0.05f, 1e-5f));
+    assert(near(body_.velocity.z, 0, 1e-5f) && !canTakeOff(map, rules, body_, MoveLimits.init));
+    // 19.2911 * (4/60)^2 / 2 = 0.04287 yards. The fifth falling step reaches the floor.
+    foreach (i; 1 .. 6)
+    {
+        assert(!stepBody(map, rules, body_, MoveLimits.init));
+        assert(body_.medium == (i == 5 ? Medium.ground : Medium.air));
+    }
+}
+
+@safe unittest // Pool surface at -0.3. Only the top 0.2 yards past swim depth allow a water jump.
+{
+    foreach (z; [-1.75f, -1.9f, -2.1f, -3f])
+    foreach (held; [false, true])
+    {
+        auto w = at(0, -20, z);
+        w.body_.medium = Medium.water;
+        w.body_.jump = true;
+        const limits = MoveLimits(held);
+        const possible = !held && z > -2;
+        assert(canTakeOff(w.map, w.rules, w.body_, limits) == possible);
+        assert(w.body_.medium == Medium.water && w.body_.position.z == z && w.body_.jump);
+        assert(stepBody(w.map, w.rules, w.body_, limits) == possible);
+        if (possible)
+        {
+            assert(w.body_.medium == Medium.air);
+            assert(near(w.body_.velocity.z, 9.0967f - 19.2911f / 60, 1e-5f));
+        }
+        else if (z < -2)
+            assert(w.body_.medium == Medium.water);
+    }
+}

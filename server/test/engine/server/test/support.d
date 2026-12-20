@@ -110,6 +110,7 @@ struct Client
     CombatHit[] hits;
     RemoveUnit[] removed;
     uint[uint] cooldowns;
+    JumpResult[] jumps;
     Snapshot snapshot;
     MatchState match;
     size_t bytes;
@@ -173,9 +174,14 @@ struct Client
         log ~= "RemoveUnit";
     }
 
+    @Handles(messageInfoFor!JumpResult.states) void on(in JumpResult m)
+    {
+        jumps ~= m;
+    }
+
     @Handles(messageInfoFor!Snapshot.states) void on(in Snapshot m)
     {
-        snapshot = Snapshot(m.tick, m.lastInput, m.self, m.movers.dup);
+        snapshot = Snapshot(m.tick, m.lastInput, m.self, m.movers.dup, m.jumpSerial, m.jumpThrough);
         foreach (mover; m.movers)
         {
             mustKnow(mover.unit);

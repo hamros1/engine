@@ -2,10 +2,11 @@
 module engine.client.predict.feedback;
 
 import engine.client.state : ClientState;
-import engine.game.cast_ : mayQueue, timesOf, whyNot;
-import engine.game.defs : SpellId;
+import engine.game.cast_ : mayQueue, needsMovementDecision, timesOf, whyNot;
+import engine.game.defs : CastBreak, SpellId;
 import engine.game.events;
-import engine.game.unit : UnitId;
+import engine.game.movement : canLand;
+import engine.game.unit : Medium, UnitId;
 import engine.game.world : World;
 import wire = engine.protocol.messages;
 import std.sumtype : match;
@@ -15,16 +16,53 @@ struct Feedback
     private SpellId aiming;
     private SpellId[uint] instant;       /// motions still awaiting a launch, by request
 
+    private static bool spatial(CastFailure reason) pure @safe
+    {
+        return reason == CastFailure.cannotSee || reason == CastFailure.outOfRange ||
+            reason == CastFailure.notFacing || reason == CastFailure.notInSight || reason == CastFailure.moving;
+    }
+
     CastFailure press(ref ClientState client, World world, UnitId own, SpellId spell, UnitId target,
-        ushort number, out wire.CastSpell message, out bool predictInstant)
+        ushort number, out wire.CastSpell message, out bool predictInstant, bool pendingJump = false,
+        bool pendingRelease = false, uint stopInput = 0)
     {
         auto caster = world.unit(own);
         const reason = whyNot(world, caster, spell, target, false);
         // The target of combo points is not on the wire. Let the server check it.
         const unknownTarget = reason == CastFailure.needsComboPoints && caster.comboPoints;
         bool queued = mayQueue(world, caster, spell, reason);
-        if (reason && !unknownTarget && !queued)
+        const disputed = client.world.own && client.world.own.movementUncertain;
+        // A wind-up may reach the server on landing or takeoff. An otherwise
+        // queueable global cooldown can also end by this input (see below).
+        const boundary = (pendingRelease && !pendingJump && caster.body_.medium == Medium.ground &&
+                reason == CastFailure.moving) ||
+            (needsMovementDecision(world, caster, spell, queued ? CastFailure.none : reason, pendingJump) &&
+                (caster.body_.medium != Medium.air || canLand(world.map, world.rules.movement, caster.body_)));
+        // Preserve the first failure. Only the server can decide what comes after
+        // a disputed spatial test (including missing power or combo points).
+        if (reason && !unknownTarget && !queued && !boundary && !(disputed && spatial(reason)))
             return reason;
+        // The sample identifies a single transition. It grants no local permission.
+        uint stop;
+        if (stopInput && !pendingJump && caster.body_.medium == Medium.ground &&
+            (pendingRelease ? reason == CastFailure.moving : reason == CastFailure.none))
+        {
+            const row = world.rules.spell(spell);
+            if (row.castBreaks.has(CastBreak.move) && timesOf(world, caster, row).castMs)
+                stop = stopInput;
+        }
+        if (disputed || boundary)
+        {
+            const row = world.rules.spell(spell);
+            if (world.rules.needsTarget(spell) ||
+                (row.castBreaks.has(CastBreak.move) && timesOf(world, caster, row).castMs))
+            {
+                message = client.press(spell, number, 0, 0, true);
+                message.stopInput = stop;
+                client.world.casts.submitted(message.request);
+                return CastFailure.none;
+            }
+        }
         // A wind-up can become instant. Predict which pose to start when the global
         // cooldown ends by this input, one step per input since the last snapshot.
         // Ordinary instant attacks keep their existing queue and strike timing.
@@ -39,6 +77,7 @@ struct Feedback
         // The first bar can already be running while the server's reply is in flight.
         const waitForStart = queued || client.world.casts.shown.spell;
         message = client.press(spell, number, times.castMs, times.globalMs, waitForStart);
+        message.stopInput = stop;
         predictInstant = !times.castMs && !waitForStart;
         return CastFailure.none;
     }

@@ -627,3 +627,12 @@ Speed stays in `SpellDef` because it is a rule. `cook` needs an importer for WAV
 - **W10** [Reducing perceived latency](https://www.codeofhonor.com/blog/reducing-perceived-latency/)
 - **W11** [How many players for a playtest](https://gamesuserresearch.com/how-many-players-do-i-need-for-a-playtest/)
 - **W12** [The impact of tutorials on games of varying complexity](https://grail.cs.washington.edu/projects/game-abtesting/chi2012/)
+
+## Local eligibility and Escape
+
+In MagicClient/Spell_C.cpp, Spell_C_CastSpell and Spell_C_SendPendingCast distinguish local checks
+from sending. Spell_C_CancelSpell and Spell_C_StopCasting handle cancellation. Unit_C.cpp's
+CheckAndReportSpellInhibitFlags handles local failures. Our server owns movement, so our additional
+policy is to play the press sound and submit once if disputed movement can decide eligibility.
+The server answers in its usual order. Escape addresses the visible cast first, otherwise each such
+unresolved submission by its nonzero request number. This never undoes a launch.

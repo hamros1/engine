@@ -174,10 +174,50 @@ replaces the waiting one. On each tick new commands run first. After updating th
 again and retries the waiting request through step 1. A target can have disappeared by then.
 [Wrath also allowed early casts](docs/audit/spell-queue-335a.md). Its exact cutoff and replacement policy remain unknown.
 
+**Movement and cast starts in one step (ours).** Inspect valid movement commands for jump
+intent without turning or moving anyone. At the request, use the actual restrictions and
+modified cast time. Instants, ordinary grounded casts and requests already blocked by
+casting or cooldowns keep their command order. A grounded root or deep water makes
+a jump impossible, so the same cast remains interruptible in the same order with or
+without that jump. If a later action frees the caster, takeoff can stop the cast.
+
+A new movement-sensitive wind-up in air or with a possible takeoff waits only for this
+step's movement. It reserves nothing. Command-time instants can win a conflict. An
+interrupt sees only a cast already running. A matching cancellation removes the waiting
+request. After all bodies move and before updating casts, check each remaining request
+again in command order against the original target and current state. A newer qualifying
+queue choice displaces an older deferred choice even if the newer one was then cancelled.
+Movement alone never buys a queue slot. The decision about a possible takeoff or landing ends in this step.
+
+At this boundary, takeoff or continued movement blocks a movement-sensitive start and
+stops an active wind-up before completion. A stationary landing permits a start. Apply
+the same check to a ready queue retry. A previous step's takeoff has no say. A press on an earlier step can still fail in the air.
+
+**Stopping on the ground (ours).** Only a wind-up otherwise refused for movement
+can wait for the single verified stop named by its request. The client sends at once,
+before sampling the release or on the first stopped sample. A wait holds no resources,
+timer or cast bar on the server. An ordinary queue prevents a wait. A new accepted
+queue reservation, a legal start or another eligible wait permanently replaces it,
+even if cancelled or later refused. Rejected presses leave it alone. Escape matches
+the request number. On the stop step process the actor's fresh commands first,
+including instants, then check the surviving request once against its original
+target and all current rules before the next actor. Interrupts see only started
+casts. A failed check ends the request. There is no retry or wait for landing.
+
 The client runs step 1 to grey out buttons. **On a ready key press it shows the cast bar, the global cooldown and the swing of an own instant attack at
 once**, and undoes them when the server refuses that request id. WoW waits for the server with all but the global cooldown; we differ on purpose.
 A press during a predicted or confirmed cast leaves its bar, pose and global timer alone. A queued spell shows its own bar,
 global timer or instant swing only when the server starts it. Time spent waiting in the queue fills none of the next bar.
+If movement is unresolved, a press that depends on it goes to the server immediately with button feedback
+and press sound only. The first failure in step 1 still decides. For visibility, range, facing, sight or movement
+the server determines that failure and any lower-priority error. Definite local refusals and queue limits stand.
+An unsampled possible jump or a possible landing also sends a movement-sensitive
+wind-up immediately with only its press cue. If upward speed will still be positive
+at the floor check and the body cannot enter water, a settled flight still refuses
+locally. A disputed trajectory still goes to the server. An ordinary instant keeps
+its prediction. This changes neither input sampling nor the server's receipt order.
+Escape cancels the visible bar first. Without a bar it cancels outstanding uncertain requests in submission order,
+once per request, keeping the target until they resolve. An accepted launch always plays.
 When the server confirms a predicted cast, the bar keeps its filled part and stretches the rest, so it is full when the launch arrives. The client never
 predicts a result: damage, auras, a hit or a miss. White swings start with the server's result. Health changes at once; the number, sound and flinch
 of a swing wait for the contact in the animation, at most 0.7 s. The server runs all of it and decides.

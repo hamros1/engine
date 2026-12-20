@@ -79,6 +79,16 @@ One repository, one dub package per module, one directory each.
 | `server` | Sessions, authority, visibility, saving: see [SERVER.md](SERVER.md) | Presentation |
 | `apps` | `main` for `game`, `server`, `cook`, `studio`: creates things, wires them, runs the loop. Also `rehearse`, a tool that plays client and server over a simulated bad connection and measures it | Logic |
 
+The server and offline game call `game.movement.stepBody` through `game.space.move`. Owner prediction and replay
+call it through `game.control.predict`. Inside the air step, private `airVelocity` handles horizontal input before
+`fly` applies gravity and contact response. The collision map is shared. The client never advances a second body
+from animation or from a visual correction. See the [movement audit](docs/audit/movement-foundation.md).
+
+Before deciding whether a new cast needs to wait for movement, the game and client may
+ask `game.movement.canTakeOff` about a requested jump. It shares the medium and takeoff
+checks with `stepBody`. It applies no impulse and advances no trajectory. Only the result
+of the actual step proves takeoff.
+
 ### Platform backends
 
 Chosen at compile time with `version (linux)` and `version (Windows)`. Both export the same names and a
@@ -175,9 +185,14 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.online` | Drives an open connection and the existing client state. Translates commands and messages and advances the match view |
 | `client.play` | Joins actions, targeting and presentation. Returns commands immediately to their caller and queues notices for the app |
 | `client.predict` | The input ring, replay and smoothing; the predicted cast bar, global cooldown and swing of own instant attacks |
-| `client.predict.feedback` | Reports which predicted casts to show, confirm or undo. Has no sound, HUD or animation calls |
+| `client.predict.jumps` | Original sampled jumps, their outcomes and the two owner reports waiting for reliable delivery |
+| `client.predict.snapshots` | Decodes the owner movement state and the position and medium shared with spawns and remote movers |
+| `client.predict.feedback` | Separates submission from prediction. Reports which casts to show, confirm or undo. Has no sound, HUD or animation calls |
 | `client.view` | Interpolated positions of other units, animation choice |
+| `client.view.showing` | Inputs to the animator for one unit. Associates the owner’s takeoff and landing with one flight across replay |
 | `client.view.channel` | One animation clip, its clock, blend and markers. The animator chooses and combines clips |
+| `client.view.locomotion` | Selects the base clip and variation, carries stride phase, turns the hips and counts foot contacts. Uses the animator's random stream. The animator retains combat playback, hit pauses and layering |
+| `client.view.travel` | Ordered horizontal travel for one visible body. Consumes new steps, fractions of offline steps or estimates from Track. Survives display renumbering with the actor. Never feeds movement or eligibility |
 | `client.view.visuals` | Selects kits from spell rows. Tracks the cast already shown, its release and contact feedback |
 | `client.view.attachments`, `client.view.effects` | Resolve points on the posed body and build the shapes in the frame |
 | `client.view.missile` | Releases projectiles from animation markers and tracks flight until the hit message |
@@ -188,8 +203,8 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.view.sweep` | Interpolates the path from hand to blade tip for a filled sweep |
 | `client.view.impact` | The decaying camera offset for the participants |
 | `client.view.fighter` | Prepared bodies and equipment, their positions and scene instances |
-| `client.view.presentation` | Applies events and prediction to the stage, sounds and HUD. Fills the camera, frame and overlay |
-| `client.targeting` | Selection, tab order, focus, assist. A pure function of positions, facing and units |
+| `client.view.presentation` | Applies events and prediction to the stage, sounds and HUD. Fills the camera, frame and overlay. Keeps the displayed view for picking |
+| `client.targeting` | Selection, tab order, focus, assist. World clicks resolve one identity from the displayed view at button-down. Release qualifies the click. Selection depends only on the supplied data |
 | `client.camera` | Third-person camera, with collision |
 | `client.input` | Key bindings, action bars, macros |
 | `client.input.actions` | Common fight keys, mouse actions and modifiers. Clicks use the position on the button press even if focus arrives later. Studio keeps its own shortcuts |
@@ -358,7 +373,7 @@ fields in declaration order. Nobody writes `put` and `get` calls for a message.
 enum Opcode : ushort { hello = 1, refused = 2, castSpell = 8, spawnUnit = 14 }     // all of them: audit 8, section 4.5
 
 @ToServer(Opcode.hello)       struct Hello       { ulong protocol; uint build; @MaxLength(256) ubyte[] ticket; }
-@ToServer(Opcode.castSpell)   struct CastSpell   { uint request; uint spell; ushort target; uint tick; }
+@ToServer(Opcode.castSpell)   struct CastSpell   { uint request; uint spell; ushort target; uint tick; uint stopInput; }
 @ToClient(Opcode.spawnUnit)   struct SpawnUnit
 {
     uint tick;
@@ -386,7 +401,7 @@ T decode(T)(const(ubyte)[] body_);          // the whole body or an exception
 connection. No version number to forget. **Frozen forever:** opcode 1 is `Hello` and its first 8 bytes are the hash, opcode 2 is `Refused`. The
 server reads the hash before it decodes the rest, so even a client with another `Hello` is told "update your client".
 
-Further rules, from [audit 8](docs/audit/audit-8-connection.md), which lists the 26 messages of the slice:
+Further rules, from [audit 8](docs/audit/audit-8-connection.md), which lists the 27 messages of the slice:
 
 - The message declares its channel, the session state it is allowed in, its highest rate and its largest size. The call site chooses nothing.
 - Everything the server says about the world carries its tick. The two channels are not ordered against each other.
@@ -396,6 +411,9 @@ Further rules, from [audit 8](docs/audit/audit-8-connection.md), which lists the
 - The largest size of a message is computed from its fields and limits. An unreliable one above 1,148 bytes, or a `Hello` above 510, does not compile.
 - On the single ordered connection, the client replies to each `EnterArea` with `AreaReady` carrying the match id before sending commands.
   The server ignores area commands until that reply. A future separate channel would need its own way of identifying the match.
+- Owner movement inputs identify jump presses within this connection and match. `JumpResult` is reliable, while
+  `Snapshot` carries a result serial and an input finality boundary on every part. Never infer takeoff from `lastInput`.
+  Independent datagrams would need a session generation on movement and results before they could cross area boundaries.
 - Unit ids on the wire are given out by the area and say nothing about the account, the character or the node.
 
 **Transport** moves opaque frames and never looks inside:

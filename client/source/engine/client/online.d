@@ -32,6 +32,7 @@ final class Online
     private Feedback feedback;
     private Side[ClassId] outfits;
     private ulong localStep;
+    private uint lastSample;
     private bool finished;
     private ubyte points;
     ClientState client;
@@ -131,7 +132,10 @@ final class Online
             command.action.match!(
                 (const StartAttack action) => attack(action.target),
                 (const StopAttack _) => attack(UnitId.init),
-                (const StopCasting _) => send(wire.StopCasting(client.world.casts.shown.requestNumber)),
+                (const StopCasting _) {
+                    foreach (request; client.world.casts.cancellations())
+                        send(wire.StopCasting(request));
+                },
                 (const UseSpell action) => use(play, action.spell),
                 (const _) { assert(0); },
             );
@@ -148,7 +152,9 @@ final class Online
         wire.CastSpell message;
         bool predict;
         const reason = feedback.press(client, play.world, play.own, spell, play.targeting.target,
-            view.number(play.targeting.target), message, predict);
+            view.number(play.targeting.target), message, predict, play.actions.controls.pendingJump,
+            play.actions.controls.pendingRelease,
+            play.actions.controls.pendingRelease || play.actions.controls.sampledStop ? lastSample : 0);
         if (reason)
         {
             const failed = GameEvent(CastFailed(play.own, spell, reason));
@@ -206,7 +212,7 @@ final class Online
     }
 
     /// Apply this step's input and answers before showing the corresponding events.
-    void advance(Play play, float[2] size)
+    void advance(Play play)
     {
         auto picture = &client.world;
         const changed = view.arrange(*picture);
@@ -215,24 +221,39 @@ final class Online
             play.actions.controls = Controls.init;
             play.actions.controls.facing = picture.own.state.body_.facing;
             feedback = Feedback.init;
+            lastSample = 0;
             finished = false;
             points = 0;
         }
+        const before = picture.own.state.body_;
         if (playing)
         {
             play.actions.controls.pass(1.0f / ticksPerSecond, picture.own.state.body_.medium == Medium.air);
             if (!picture.own.state.mayTurn)
                 play.actions.controls.facing = picture.own.state.body_.facing;
-            send(client.move(play.actions.controls.take, play.actions.controls.facing));
+            const grounded = picture.own.state.body_.medium == Medium.ground;
+            auto sample = client.move(play.actions.controls.take, play.actions.controls.facing);
+            lastSample = grounded && picture.own.state.body_.medium == Medium.ground ? sample.newest : 0;
+            send(sample);
         }
-        view.update(*picture, picture.clock.tick(localStep));
+        const serverTime = picture.clock.tick(localStep);
+        view.update(*picture, serverTime);
         play.world = view.world;
         if (entered || changed)
             arrange(play);
+        foreach (ref unit; play.world.units)
+        {
+            auto travel = &play.presentation.travel(unit.id);
+            if (unit.id == play.own)
+                travel.grounded(before, unit.body_);
+            else
+                travel.estimated(picture.units[view.number(unit.id)].track, serverTime, localStep);
+        }
+        play.presentation.flight = picture.own.currentFlight;
         entered = false;
         if (playing)
         {
-            play.click(size, play.world.unit(play.own).body_.position);
+            play.click();
             give(play);
         }
         if (points != play.world.unit(play.own).comboPoints)

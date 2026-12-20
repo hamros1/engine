@@ -143,7 +143,8 @@ private void checkRun(bool delayed, int runningSteps)
         const before = player.client.world.own.shown.x;
         pair.run(1);
         // Even while taking back a guessed input the display moves less than two running steps.
-        const dx = player.view.world.unit(player.view.own).body_.position.x - before;
+        assert(player.view.world.unit(player.view.own).body_.position == player.client.world.own.state.body_.position);
+        const dx = pair.windows[0].feet(player.view.own).x - before;
         assert(dx > 0 && dx < 2 * 7.0 / 60);
     }
     pair.key(0, Key.w, false);

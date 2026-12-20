@@ -2,6 +2,15 @@
 
 Last updated 20 December 2026. Change this file in the same commit as the work it describes.
 
+Grounded stride under review. The owner uses fresh horizontal travel after collision, the observer
+estimates travel on Track and offline feet follow the displayed interval. A blocked runner settles
+into ready or idle. A picture containing takeoff keeps the preceding grounded contacts. See
+[travel for the feet](audit/movement-foundation.md#travel-for-the-feet) and
+[the comparison](audit/audit-7-animation.md#grounded-stride-checks).
+Against `fbec893`, extraction `ac917bd` matched all 254 files. The stride change matches 244,
+including all 40 effect streams. Seven pictures and three offline files differ. Both changes
+preserve 42,000 movement records, 528 timing cases and 80 ordering cases. Baselines retained.
+
 Step 4d1 part 3, preparation. The button and aura widgets are in `client.buttons`, motion and visual rows
 in `client.view.motiontables` and `client.view.kits`, and the server's event queries in `server.results`.
 No rule or playback changes in this move.
@@ -48,7 +57,114 @@ fit beside it. At 1920×1080 the Stealth button tooltip also fit at bottom right
 World clicks use the coordinates from the button press itself. Focus controls hover visibility
 separately. Two clients in each set confirmed that clicking the enemy selects it and clicking
 empty sky leaves no target, whether the press arrives before or after focus returns.
-The next step is review and play.
+
+**Movement foundation, reviewed.** From the tooltip merge at `71f9dc7`. The foundation commit
+extracts horizontal air input into private `airVelocity` inside the same movement step.
+The [audit](audit/movement-foundation.md) records five baseline cases, current defects and the state
+needed for future movement. No steering, new action, animation, packet or gameplay change.
+Full checks passed before and after. All 254 reference files and all 42,000 server and prediction
+pairs matched their baselines. Twelve players ran in simulation. Two Studio clients ran in both
+sets, direct and with loss. One delayed Beam press after jumping was refused as moving and did
+not repeat on either build. No movement tuning has been approved.
+
+**Focus loss, reviewed.** Focus loss discards an unsampled jump. An input already taken
+still runs once. On Linux, keys held when focus returns must be released before a new press
+counts. See the [two-window checks and X11 repeat limitation](audit/movement-foundation.md#follow-up-to-the-focus-case).
+Both sets passed directly and with loss. Full checks passed and all 254 files matched
+`rhythm.sha256`. Jump replay and cast ordering are unchanged. The original Beam recording
+remains unresolved.
+
+**Movement preparation.** Snapshot construction moved to `server.snapshots`. The area still decides
+visibility and delivery. `client.predict.snapshots` decodes the owner body and movement limits.
+`client.view.showing` holds the same inputs to the animator.
+The packet format, movement and server combat are unchanged.
+Cast feedback now accepts an explicit indication of uncertain movement. Jump reconciliation supplies the signal for a disputed flight or exhausted history. Ordinary input in flight keeps immediate prediction. Escape gives a visible
+cast priority over the outstanding uncertain requests. The original Beam recording remains unresolved.
+World clicks use the last rendered camera after shake, viewport and displayed candidate positions at
+button-down. Only a click commits a selection. Renumbering carries the winning unit through release
+and the command step. A vanished winner means no hit, even with another enemy behind it.
+Camera placement and smoothing stay on the ordinary render and update path.
+
+**Change 2 F.** Jump outcomes are owner-only. Rebuild both ends for the new protocol.
+Server and owner share the takeoff decision. The owner retains at most 660 samples and reconciles
+against a report that covers the outcome. Spell checks and button range use the physical prediction.
+The displayed body, camera, effects and picking retain smoothing. The original Beam recording remains
+unresolved. Casting order, movement rules and the existing queue stay unchanged.
+
+**Change 2 G.** The owner shows a flight’s takeoff and landing once, including a late continuation
+after provisional landing. The two content sets use their existing clips and foot markers.
+See the [jump measurements and comparison](audit/movement-foundation.md#change-2-jump-identity).
+
+**Change 2 review, server.** Late inputs keep their recovery window but no longer displace
+[buffered steering or jumps](audit/audit-14-prediction.md#late-inputs-and-steering-slots).
+Tests cover both arrival orders, repeats and overlapping jumps, including a future input.
+
+**Change 2 review, owner.** A delayed jump result no longer replays a whole turn of movement
+under an old root, stun or slow. The input history keeps [reported restrictions](audit/audit-14-prediction.md#jump-reconciliation).
+Tests inspect physical movement and the actual Beam and Slash requests before another local step.
+With the original Rehearse delivery, the 7.201-yard peak at step 13,910 falls to 0.547 yards.
+
+**Change 2 review, Rehearse.** Empty slots consume the same simulated delay draws without
+blocking jump results. The [controlled runs](audit/movement-foundation.md#change-2-review)
+separate individual, net and displayed movement. The previous 4.554-yard event was stale
+replay. At 15% loss all four copies of 17246 were lost. The [confirmed later takeoff](audit/movement-foundation.md#restoring-the-takeoff-at-17325)
+now restores 17292 at step 17325, two steps earlier. Press 17246 remains eligible for late
+recovery. With real outcomes at 15% loss the largest physical correction increases from
+4.564 to 4.639 yards and displayed frame movement from 4.631 to 4.705. The separate
+3.695-yard running jump remains unchanged. No change to casting or tuning.
+
+**Change 2 review, independent disputes.** A continuation of flight 54 no longer clears
+the earlier dispute at input 1. Slash still goes to the server immediately. Its predicted
+global cooldown waits for applicable evidence. [All 56 cases](audit/movement-foundation.md#independent-jump-disputes)
+cover both sets and both delivery orders. The 42,000 movement records and the controlled
+runs match `c5e552e`. All 254 comparisons passed the existing Hello procedure.
+
+**Change 3, takeoff eligibility.** The movement step and the cast eligibility query
+share the ground and water checks. Collision, gravity and jump speeds stay unchanged.
+
+**Change 3, game step.** A legal stationary wind-up can start on the landing tick.
+An accepted jump refuses a new wind-up and stops an active one, including on completion.
+[Admission after movement](audit/movement-foundation.md#change-3-cast-admission)
+preserves interrupt order for impossible jumps and leaves instants in command order.
+
+**Change 3, client.** A possible landing or unsampled takeoff sends the wind-up
+with immediate press feedback. [Prediction](audit/audit-14-prediction.md#change-3-predicting-a-cast-near-takeoff-and-landing)
+still refuses a settled ascent and preserves grounded bars and instant attacks.
+[Live checks](audit/movement-foundation.md#live-cast-timing) admitted Beam on the
+actual landing tick in both sets, directly and with loss. Change 4 will investigate
+[eight predicted bars before refusal](audit/movement-foundation.md#predicted-beam-bars-before-refusal)
+lasting 19–37 ms directly and 235–383 ms with delay and loss. Cross-step
+association and the original Beam recording remain open.
+The 42,000 server and owner records and controlled profiles matched `e4ac02a`.
+All 254 comparisons passed the existing Hello procedure. No new packets or tuning.
+
+**Change 4, section 1.** A grounded cast refused locally for movement just
+after the last direction goes up now submits immediately, without a predicted
+bar or cooldown. Pending jumps retain their existing handling. In the
+[release measurements](audit/movement-foundation.md#release-measurements)
+all 48 presses reached the server. Pair started 24 direct casts and refused
+24 with delay and loss. Live, even direct requests could beat the stopped
+input. All eight uncancelled release attempts were refused. All four live
+controls after a sampled stop launched. Landing association remains open.
+
+**Change 4, section 2, preparation.** Moved the server's per-player state,
+outgoing messages and cast answers from Area into server.player. The grounded
+stop rule is specified in GAMEPLAY §4. This extraction preserves command order.
+
+**Change 4, stop identification on the wire.** Rebuild both ends. CastSpell now
+ends with a four-byte stopInput, initially zero. See audit 8 §4 for the byte costs.
+
+**Change 4, client.** An eligible wind-up sent during a deliberate grounded
+release now identifies the last sampled direction or the first neutral sample.
+Press feedback, prediction, cancellation and send time are unchanged.
+
+**Change 4, stop admission.** The server can keep a grounded movement refusal
+until one verified neutral input. Command order, cancellation and queue ownership
+are described in [the movement audit](audit/movement-foundation.md#grounded-stop-admission).
+The preserved schedules recovered 40 of 42 delayed movement refusals. In
+both remaining cases the server guessed the named successor before its arrival.
+Live, all eight releases launched. All four matching cancellations prevented
+launch. Landing across steps and the original Beam recording remain unresolved.
 
 ## Playing without WoW's files
 
@@ -121,7 +237,7 @@ It does not see every shortcut: a new command word without dashes, or a `bool` f
 | `assets` | Plain structs, a bounded reader for our own meshes, animation and RGBA files. Missing: shipping packs and background loading |
 | `apps/studio` | Two windows can fight through the local server on the small arena, with optional line simulation. Offline in Nagrand the other human stands, or comes and uses what it may at random. What happens is also written in the terminal. Also walks a human through a map with the real rules of movement and real walls, or looks at it, straight from the client's files. `apps/cook/import_scene.py` imports the free meshes offline. The D command still inspects maps |
 | `ui`, `uimodel` | Widgets from rows, WoW's anchors, strata and layers, text with outline and shadow, bars, sweeps. Missing: mouse, focus, text input, templates, Lua. **The rows are for now:** with `uiscript` the layout becomes Lua tables (ARCHITECTURE 3.3) |
-| `protocol` | The 26 messages of the slice (audit 8 §4.5): serializer, hash and dispatch are generated from the structs. The client handles all messages sent to it. The gate enforces the rates |
+| `protocol` | The 27 messages of the slice (audit 8 §4.5): serializer, hash and dispatch are generated from the structs. The client handles all messages sent to it. The gate enforces the rates |
 | `audio` | Mixes 32 sounds by WoW's curve of distance, with limits for groups and copies; the player's own come first. The fight has clicks, casts, launches, impacts, swings, hits, parries, cries, steps and fizzles, as rows in `data/look` (audit 11 §10). Missing: missiles in flight, music, places, voices for errors, volume settings. **Nobody has judged it by ear yet** |
 | `net` | In-memory and TLS 1.3 connections, stream framing and acceptance limits, batched writes, a last write at close, packet statistics and seeded line simulation. Linux loopback tested with OpenSSL 3.0.13. Development builds support certificate creation and pins. The gate uses it. The client has been exercised through the in-memory pair, simulated line and Linux TLS loopback |
 
@@ -397,7 +513,7 @@ finish. *No*: at most mentioned. **A subject that is not *yes* gets researched b
 | Weapons, swing timers, hit tables, armour, resilience | Yes | audit 1 §5-8 | done |
 | Spells, auras, procs, stacking, diminishing returns | Yes | audit 2 | done |
 | Early casts in 3.3.5a | Partly | [Client, timing evidence and emulators](audit/spell-queue-335a.md). Build 12340 can send during a longer cast once local cooldowns allow. The original server cutoff and replacement policy remain unverified | Before claiming exact Wrath timing |
-| Movement, collision, maps, visibility, stealth | Yes | audit 3 | done |
+| Movement, collision, maps, visibility, stealth | Yes | audit 3, [movement foundation](audit/movement-foundation.md) | baseline only |
 | Creatures, threat, encounters, quests, loot | Yes | audit 4. Pathfinding only in outline | Creatures |
 | Items, slots, sockets, enchantments, trade, mail, auction | Yes | audit 5 | Items |
 | A real set of level 80 PvP gear, as numbers | Yes | audit 12: season 8 totals, in `data/baseline`. Procs of trinkets and enchantments are left out. No 2010 character sheet found to compare with | Balance |

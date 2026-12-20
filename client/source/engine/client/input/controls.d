@@ -20,11 +20,25 @@ struct Controls
     float facing = 0;
     private bool[256] held;
     private bool left, right, jumps, hasPointer;
+    private bool sampledTravel, releasedTravel;
+    bool sampledStop;                    /// the first neutral sample after a deliberate release
     private float[2] pointer = 0, pressedAt = 0, dragged = 0;
     private double time = 0, pressedTime = 0;       /// seconds
     private MouseButton pending, clicked;
 
 pure nothrow @nogc @safe:
+
+    /// A cast key can arrive before take samples this press.
+    bool pendingJump() const
+    {
+        return jumps;
+    }
+
+    /// The last travel binding went up since we sampled movement.
+    bool pendingRelease() const
+    {
+        return releasedTravel;
+    }
 
     float[2] pointerPosition() const
     {
@@ -54,6 +68,7 @@ pure nothrow @nogc @safe:
     void handle(const InputEvent event)
     {
         const before = doing;
+        const previous = directions;
         switch (event.kind)
         {
         case InputEvent.Kind.keyDown:
@@ -96,12 +111,18 @@ pure nothrow @nogc @safe:
             hasPointer = false;
             held[] = false;
             left = right = false;
+            jumps = false;
+            sampledTravel = releasedTravel = sampledStop = false;
             pending = MouseButton.none;
             camera.look(false, facing);
             break;
         default:
             break;
         }
+        if (directions.bits || jumps)
+            releasedTravel = sampledStop = false;
+        else if ((event.kind == InputEvent.Kind.keyUp || event.kind == InputEvent.Kind.buttonUp) && travels(previous))
+            releasedTravel = sampledTravel;
         if (doing != before)
             camera.settle((doing & ~lookBits) != 0);
     }
@@ -109,8 +130,7 @@ pure nothrow @nogc @safe:
     void pass(float seconds, bool inAir)
     {
         time += seconds;
-        const buttons = directions;
-        const moves = buttons.has(Button.forward) != buttons.has(Button.back) || buttons.has(Button.left) != buttons.has(Button.right);
+        const moves = travels(directions);
         facing = shortWay(facing + turning * turnSpeed * (moves || inAir ? turnOnTheMove : 1) * seconds);
         camera.pass(seconds);
     }
@@ -129,6 +149,9 @@ pure nothrow @nogc @safe:
     Flags!Button take()
     {
         auto buttons = directions;
+        sampledStop = releasedTravel && !jumps;
+        sampledTravel = travels(buttons);
+        releasedTravel = false;
         if (jumps)
             buttons.add(Button.jump);
         jumps = false;
@@ -171,6 +194,11 @@ pure nothrow @nogc @safe:
                 held[Key.e]].staticArray)
             bits |= on << i;
         return bits;
+    }
+
+    private static bool travels(Flags!Button buttons)
+    {
+        return buttons.has(Button.forward) != buttons.has(Button.back) || buttons.has(Button.left) != buttons.has(Button.right);
     }
 
     private Flags!Button directions() const
@@ -273,6 +301,40 @@ unittest // one jump for each press, and nothing stays held when the window lose
     assert(controls.take.bits == 0);
 }
 
+unittest // Focus loss discards a jump that has not yet been sampled, even after a short tap.
+{
+    foreach (released; [false, true])
+    {
+        auto controls = fresh;
+        controls.handle(key(Key.space, true));
+        if (released)
+            controls.handle(key(Key.space, false));
+        controls.handle(InputEvent(InputEvent.Kind.focusLost));
+        assert(!controls.take.has(Button.jump));
+        assert(!controls.take.has(Button.jump));
+    }
+}
+
+unittest // A sampled jump belongs to its input, even if the window loses focus before the next step.
+{
+    auto controls = fresh;
+    controls.handle(key(Key.space, true));
+    const sampled = controls.take;
+    controls.handle(InputEvent(InputEvent.Kind.focusLost));
+    assert(sampled.has(Button.jump));
+    assert(!controls.take.has(Button.jump));
+}
+
+unittest // Focus return sends no key event. Only a fresh press jumps.
+{
+    auto controls = fresh;
+    controls.handle(InputEvent(InputEvent.Kind.focusLost));
+    assert(!controls.take.has(Button.jump));
+    controls.handle(key(Key.space, true));
+    assert(controls.take.has(Button.jump));
+    assert(!controls.take.has(Button.jump));
+}
+
 unittest // a click is short or still, and needs one button alone
 {
     MouseButton tried(float seconds, float way, bool both = false)
@@ -328,4 +390,99 @@ unittest // Focus may restore hover before or after a press. Motion and release 
         assert(controls.takeClick(x, y) == button && x == 650 && y == 170);
         assert(!controls.takeClick(x, y));
     }
+}
+
+unittest // Release requires a sampled run and the last source of travel going up.
+{
+    foreach (other; [Key.up, Key.e, Key.q])
+    {
+        auto controls = fresh;
+        controls.handle(key(Key.w, true));
+        controls.handle(key(Key.w, false));
+        assert(!controls.pendingRelease);
+        controls.handle(key(Key.w, true));
+        controls.handle(key(other, true));
+        controls.take();
+        controls.handle(key(Key.w, false));
+        assert(!controls.pendingRelease);
+        controls.handle(key(other, false));
+        assert(controls.pendingRelease);
+        controls.handle(key(Key.w, true));
+        assert(!controls.pendingRelease);
+        controls.handle(key(Key.w, false));
+        controls.handle(key(Key.digit3, true));
+        controls.handle(key(Key.digit3, false));
+        assert(controls.pendingRelease && controls.take.bits == 0 && !controls.pendingRelease);
+        assert(controls.sampledStop);
+        foreach (event; [key(Key.w, true), key(Key.space, true), InputEvent(InputEvent.Kind.focusLost)])
+        {
+            auto changed = controls;
+            changed.handle(event);
+            assert(!changed.sampledStop);
+        }
+        controls.take();
+        assert(!controls.sampledStop);
+    }
+}
+
+unittest // Opposed directions are still held. Neither cancellation nor resuming travel is a release.
+{
+    foreach (axis; [[Key.w, Key.s], [Key.q, Key.e]])
+    {
+        auto controls = fresh;
+        controls.handle(key(axis[0], true));
+        controls.take();
+        controls.handle(key(axis[1], true));
+        assert(!controls.pendingRelease);
+        controls.take();
+        controls.handle(key(axis[1], false));
+        assert(!controls.pendingRelease);
+        controls.handle(key(axis[0], false));
+        assert(!controls.pendingRelease);
+    }
+}
+
+unittest // Turning and dragging alone do not release travel. Both-button running and mouse strafing do.
+{
+    foreach (turn; [Key.a, Key.d])
+    {
+        auto controls = fresh;
+        controls.handle(key(Key.w, true));
+        controls.take();
+        controls.handle(mouse(MouseButton.right, true));
+        controls.handle(moved(40));
+        controls.handle(InputEvent(InputEvent.Kind.wheel));
+        controls.handle(mouse(MouseButton.right, false));
+        assert(!controls.pendingRelease);
+        controls.handle(mouse(MouseButton.left, true));
+        controls.handle(mouse(MouseButton.right, true));
+        controls.handle(key(Key.w, false));
+        assert(!controls.pendingRelease);
+        controls.take();
+        controls.handle(mouse(MouseButton.left, false));
+        assert(controls.pendingRelease);
+        controls.handle(key(turn, true));
+        assert(!controls.pendingRelease);
+        controls.take();
+        controls.handle(mouse(MouseButton.right, false));
+        assert(controls.pendingRelease && controls.turning != 0);
+    }
+}
+
+unittest // Focus loss clears both the release and the sample that could arm it.
+{
+    auto controls = fresh;
+    controls.handle(key(Key.w, true));
+    controls.take();
+    controls.handle(key(Key.w, false));
+    assert(controls.pendingRelease);
+    controls.handle(InputEvent(InputEvent.Kind.focusLost));
+    assert(!controls.pendingRelease);
+    controls.handle(key(Key.w, true));
+    controls.handle(key(Key.w, false));
+    assert(!controls.pendingRelease);
+    controls.handle(key(Key.w, true));
+    controls.take();
+    controls.handle(key(Key.w, false));
+    assert(controls.pendingRelease);
 }

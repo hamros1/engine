@@ -51,7 +51,7 @@ private void verify(T)(T message) pure @safe
         MatchState(19, MatchPhase.running, 200, 255, [ushort(0), 2]),
         CastDelayed(20, 22, 500),
         Cooldowns(20, [Cooldown(116, 8_000), Cooldown(120, 0, 2, 3000)], 1216),
-        AreaReady(17)
+        AreaReady(17), JumpResult(331, 1, 235, 239, JumpResultKind.started)
     );
     static assert(samples.length == Messages.length);
     static foreach (i, T; Messages)
@@ -89,9 +89,9 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
 {
     golden(Cooldowns(3, [], 1216), [3, 0, 0, 0, 0, 0xC0, 0x04]);
     golden(AreaReady(0x1234_5678), [0x78, 0x56, 0x34, 0x12]);
-    golden(CastSpell(0x1122_3344, 116, 0x1234, 0x5566_7788), [
+    golden(CastSpell(0x1122_3344, 116, 0x1234, 0x5566_7788, 0x0102_0304), [
         0x44, 0x33, 0x22, 0x11, 0x74, 0x00, 0x00, 0x00,
-        0x34, 0x12, 0x88, 0x77, 0x66, 0x55
+        0x34, 0x12, 0x88, 0x77, 0x66, 0x55, 4, 3, 2, 1
     ]);
     golden(MoveInput(2, 1, [Input(Flags!MoveButton(MoveButton.forward, MoveButton.jump), 0x1234, -2)]), [
         0x02, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00,
@@ -103,13 +103,17 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
 {
     golden(Snapshot(2, 1, Self([1.0f, -2.0f, 0.0f], [0.0f, 0.0f, 0.0f], 1.0f, 0.5f,
         Flags!MoverFlag(MoverFlag.alive, MoverFlag.mayTurn), 0x4321),
-        [Mover(0x1234, [0x0102, 0x0304, 0x0506], 0x0708, Flags!MoverFlag(MoverFlag.inAir))]), [
+        [Mover(0x1234, [0x0102, 0x0304, 0x0506], 0x0708, Flags!MoverFlag(MoverFlag.inAir))], 3, 1), [
         2, 0, 0, 0, 1, 0, 0, 0,
         0, 0, 0x80, 0x3F, 0, 0, 0, 0xC0, 0, 0, 0, 0,  // position
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,             // velocity
         0, 0, 0x80, 0x3F, 0, 0, 0, 0x3F, 0x0C, 0,      // speeds and flags
         0x21, 0x43,                                   // accepted facing
-        1, 0x34, 0x12, 2, 1, 4, 3, 6, 5, 8, 7, 1, 0     // count and mover
+        1, 0x34, 0x12, 2, 1, 4, 3, 6, 5, 8, 7, 1, 0,    // count and mover
+        3, 0, 0, 0, 1, 0, 0, 0
+    ]);
+    golden(JumpResult(331, 1, 235, 239, JumpResultKind.started), [
+        75, 1, 0, 0, 1, 0, 0, 0, 235, 0, 0, 0, 239, 0, 0, 0, 1
     ]);
 }
 
@@ -118,7 +122,8 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
     static assert(messageInfoFor!Hello.maxBodyBytes == 270);
     static assert(messageInfoFor!MoveInput.maxBodyBytes == 57);
     static assert(messageInfoFor!SpawnUnit.maxBodyBytes == 1_094);
-    static assert(messageInfoFor!Snapshot.maxBodyBytes == 1_125);   // 8 + 32 + 2 + 2 + 1 + 90 * 12
+    static assert(messageInfoFor!Snapshot.maxBodyBytes == 1_133);   // 8 + 32 + 2 + 2 + 1 + 90 * 12 + 8
+    static assert(messageInfoFor!JumpResult.maxBodyBytes == 17);
     static assert(messageInfoFor!MatchState.maxBodyBytes == 29);
 
     verify(Hello(protocolHash, 1, new ubyte[256]));
@@ -160,7 +165,7 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
     spawn[39] = 1;     // PowerKind.mana after a one-byte name
     assert(decode!SpawnUnit(spawn).name == "a");
 
-    auto snapshot = new ubyte[45];
+    auto snapshot = new ubyte[53];
     snapshot[41] = 1;  // High byte of self.flags
     assertThrown!WireException(decode!Snapshot(snapshot));
     snapshot[41] = 0;
