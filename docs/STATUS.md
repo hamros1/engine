@@ -138,6 +138,10 @@ all 48 presses reached the server. Pair started 24 direct casts and refused
 input. All eight uncancelled release attempts were refused. All four live
 controls after a sampled stop launched. Landing association remains open.
 
+**Change 4, section 2, preparation.** Moved the server's per-player state,
+outgoing messages and cast answers from Area into server.player. The grounded
+stop rule is specified in GAMEPLAY §4. This extraction preserves command order.
+
 ## Playing without WoW's files
 
 `data/content_sets.txt` lists what the programs load together: `wow` reads pictures, bodies and sounds from the developer's own client, `free` uses what lies in

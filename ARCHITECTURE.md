@@ -371,7 +371,7 @@ fields in declaration order. Nobody writes `put` and `get` calls for a message.
 enum Opcode : ushort { hello = 1, refused = 2, castSpell = 8, spawnUnit = 14 }     // all of them: audit 8, section 4.5
 
 @ToServer(Opcode.hello)       struct Hello       { ulong protocol; uint build; @MaxLength(256) ubyte[] ticket; }
-@ToServer(Opcode.castSpell)   struct CastSpell   { uint request; uint spell; ushort target; uint tick; }
+@ToServer(Opcode.castSpell)   struct CastSpell   { uint request; uint spell; ushort target; uint tick; uint stopInput; }
 @ToClient(Opcode.spawnUnit)   struct SpawnUnit
 {
     uint tick;

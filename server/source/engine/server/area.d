@@ -2,11 +2,11 @@
 module engine.server.area;
 
 import engine.server.results;
-import engine.core.bytes : ByteWriter;
+public import engine.server.player : Outgoing;
+import engine.server.player : Player, Request, Told;
 import engine.core.flags : Flags;
 import engine.core.table : Key, Table;
 import engine.core.time : fromMs, Tick, Ticks, ticksPerSecond, toMs;
-import engine.server.cooldowns : Timers;
 import engine.game.collision : CollisionMap;
 import engine.game.control : moveOf;
 import engine.game.defs : ClassId, Hand, ModeId, SpellId, Stat;
@@ -20,14 +20,11 @@ import engine.game.unit : Body, Unit, UnitId;
 import engine.game.world : World;
 import engine.protocol;
 import Wire = engine.protocol.messages;
-import engine.protocol.schema : Channel;
 import engine.protocol.units : decodePosition, encodeFacing;
 import engine.server.auraplaces : AuraPlaces;
-import engine.server.intent : InputQueue;
 import engine.server.snapshots : movementFlags, packedPosition, snapshots;
 import engine.server.translate;
-import std.algorithm : all, canFind, filter;
-import std.array : array;
+import std.algorithm : all, canFind;
 import std.sumtype : match;
 
 /// For the server only: data/server.
@@ -47,49 +44,9 @@ struct Seat
     Body start;
 }
 
-/// A message for one player. The unit is the player's own.
-struct Outgoing
-{
-    UnitId to;
-    ushort op;
-    Channel channel;
-    immutable(ubyte)[] body_;
-}
-
 final class Area
 {
     private enum quietOwn = Ticks(ticksPerSecond / 10), quietOther = Ticks(ticksPerSecond / 4);
-
-    private struct Told
-    {
-        bool known;                         /// the unit is there for this player
-        uint health;
-        ushort power;
-        ubyte comboPoints;
-        Tick at;
-    }
-
-    private struct Request
-    {
-        uint number;
-        SpellId spell;
-    }
-
-    private struct Player
-    {
-        bool present, moves, ready, rejoining;
-        InputQueue inputs;
-        Command[] commands;
-        Told[] told;                        /// by unit
-        UnitId target;
-        uint newestRequest;
-        uint answered;                      /// the request of the cast that runs now
-        Request[] open;                     /// not answered yet
-        SpellId[] spells;
-        Tick globalEnds;                    /// as last told
-        Timers timers;
-        Outgoing[] outgoing;
-    }
 
     private const AreaDef def;
     private const uint matchId, rulesNumber;
@@ -278,8 +235,8 @@ final class Area
         const appeared = showNew(who);
         foreach (ref event; events)
             tell(who, events, event);
-        answerTheRest(who);
-        tellCooldowns(who);
+        player.answerTheRest(world, who);
+        player.tellCooldowns(world, who);
 
         foreach (i, list; changes)
             if (player.told[i].known && !appeared[i])
@@ -317,7 +274,7 @@ final class Area
         event.match!(
             (const Event.CastStarted cast_) {
                 if (cast_.caster == who)
-                    answer(who, cast_.request, cast_.spell, CastFailure.none);
+                    players[who.value - 1].answer(world, who, cast_.request, cast_.spell, CastFailure.none);
                 if (knows(who, cast_.caster))
                     send(who, CastStarted(now, idOf(cast_.caster), cast_.spell.value, known(who, cast_.target), fitting!ushort(cast_.castMs)));
             },
@@ -327,7 +284,7 @@ final class Area
             },
             (const CastLaunched cast_) {
                 if (cast_.caster == who)
-                    answer(who, cast_.request, cast_.spell, CastFailure.none);
+                    players[who.value - 1].answer(world, who, cast_.request, cast_.spell, CastFailure.none);
                 if (knows(who, cast_.caster))
                     send(who, CastEnded(now, idOf(cast_.caster), cast_.spell.value, known(who, cast_.target), CastEnd.launched, 0));
             },
@@ -340,7 +297,7 @@ final class Area
             },
             (const CastFailed failed) {
                 if (failed.caster == who)
-                    answer(who, failed.request, failed.spell, failed.reason);
+                    players[who.value - 1].answer(world, who, failed.request, failed.spell, failed.reason);
             },
             (const Damaged hit) {
                 if (!knows(who, hit.target))
@@ -373,58 +330,6 @@ final class Area
         if (triggered)
             flags.add(HitFlag.triggered);
         return CombatHit(now, known(who, source), idOf(target), spell.value, cast(ubyte) world.rules.spell(spell).schools.bits, outcomeOf(outcome), flags);
-    }
-
-    // ---- the player's own casts
-
-    private void answer(UnitId who, uint request, SpellId spell, CastFailure reason)
-    {
-        auto player = &players[who.value - 1];
-        if (!request || reason == CastFailure.none && request == player.answered)
-            return;                         // a cast that began was answered then
-        if (reason == CastFailure.none)
-            player.answered = request;
-        player.open = player.open.filter!(open => open.number != request).array;
-        sendAnswer(who, Request(request, spell), resultOf(reason));
-    }
-
-    /// Those that nothing became of: the dead are not asked, and a later press takes the place of one that waits.
-    private void answerTheRest(UnitId who)
-    {
-        auto player = &players[who.value - 1];
-        const unit = &world.unit(who);
-        Request[] waiting;
-        foreach (open; player.open)
-        {
-            if (unit.queued.spell && unit.queued.request == open.number)
-                waiting ~= open;
-            else
-                sendAnswer(who, open, unit.alive ? CastResult.dropped : CastResult.dead);
-        }
-        player.open = waiting;
-    }
-
-    private void sendAnswer(UnitId who, Request request, CastResult result)
-    {
-        auto player = &players[who.value - 1];
-        const unit = &world.unit(who);
-        uint cooldownMs;
-        if (player.spells.canFind(request.spell))
-            cooldownMs = player.timers.answer(world, *unit, request.spell);
-        player.globalEnds = unit.globalCooldownEnds;
-        send(who, CastAnswer(now, request.number, request.spell.value, result, cooldownMs, fitting!ushort(msUntil(unit.globalCooldownEnds, world.now))));
-    }
-
-    private void tellCooldowns(UnitId who)
-    {
-        auto player = &players[who.value - 1];
-        auto list = player.timers.changes(world, world.unit(who), player.spells);
-        // A queue can start a cast after a reconnect, with no request to answer.
-        const global = world.unit(who).globalCooldownEnds;
-        const changed = global != player.globalEnds && (global > world.now || player.globalEnds > world.now);
-        if (list.length || changed)
-            send(who, Cooldowns(now, list, fitting!ushort(msUntil(global, world.now))));
-        player.globalEnds = global;
     }
 
     // ---- what is there
@@ -574,9 +479,6 @@ final class Area
 
     private void send(T)(UnitId to, const T message)
     {
-        ByteWriter writer;
-        encode(writer, message);
-        enum info = messageInfoFor!T;
-        players[to.value - 1].outgoing ~= Outgoing(to, info.op, info.channel, writer.bytes.idup);
+        players[to.value - 1].send(to, message);
     }
 }

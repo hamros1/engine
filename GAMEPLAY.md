@@ -187,12 +187,22 @@ interrupt sees only a cast already running. A matching cancellation removes the 
 request. After all bodies move and before updating casts, check each remaining request
 again in command order against the original target and current state. A newer qualifying
 queue choice displaces an older deferred choice even if the newer one was then cancelled.
-Movement alone never buys a queue slot. Only the ordinary spell queue survives the step.
+Movement alone never buys a queue slot. The decision about a possible takeoff or landing ends in this step.
 
 At this boundary, takeoff or continued movement blocks a movement-sensitive start and
 stops an active wind-up before completion. A stationary landing permits a start. Apply
-the same check to a ready queue retry. A previous step's takeoff has no say. No cast
-waits for a future movement sample. A press on an earlier step can still fail in the air.
+the same check to a ready queue retry. A previous step's takeoff has no say. A press on an earlier step can still fail in the air.
+
+**Stopping on the ground (ours).** Only a wind-up otherwise refused for movement
+can wait for the single verified stop named by its request. The client sends at once,
+before sampling the release or on the first stopped sample. A wait holds no resources,
+timer or cast bar on the server. An ordinary queue prevents a wait. A new accepted
+queue reservation, a legal start or another eligible wait permanently replaces it,
+even if cancelled or later refused. Rejected presses leave it alone. Escape matches
+the request number. On the stop step process the actor's fresh commands first,
+including instants, then check the surviving request once against its original
+target and all current rules before the next actor. Interrupts see only started
+casts. A failed check ends the request. There is no retry or wait for landing.
 
 The client runs step 1 to grey out buttons. **On a ready key press it shows the cast bar, the global cooldown and the swing of an own instant attack at
 once**, and undoes them when the server refuses that request id. WoW waits for the server with all but the global cooldown; we differ on purpose.

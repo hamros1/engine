@@ -143,6 +143,13 @@ The client sends what the player **wants**, never where they are:
    The owner reconciles from a covering report, retaining a provisional jump through unresolved guesses.
    Spell checks use the predicted body. Camera, picking and effects use the smoothed display.
 4. A visible death also brings a snapshot. Zero health ends steering immediately. A body in the air continues to fall.
+   For a grounded stop, CastSpell can identify the last local movement sample. The server
+   verifies the transition against real numbered inputs in this connection. The number
+   cannot establish physical key order. The server accepts only the moving sample and
+   its immediate neutral successor, with no guess, skip, jump or intervening stop.
+   A hold does not consume an input. An already consumed boundary gives no new wait.
+   The player owns the input evidence and the open answers. Only game decides whether
+   a request may start. A disconnect discards the wait.
 5. The last tick of a match always sends a snapshot. Once the result is known the client shows the final state. No outstanding input can change it.
 
 - The server accepts inputs no faster than time passes, holds a few to even out the network, and repeats the last one briefly if none arrives.
