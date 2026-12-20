@@ -90,9 +90,6 @@ See the [jump measurements and comparison](audit/movement-foundation.md#change-2
 [buffered steering or jumps](audit/audit-14-prediction.md#late-inputs-and-steering-slots).
 Tests cover both arrival orders, repeats and overlapping jumps, including a future input.
 
-**Change 3, takeoff eligibility.** The movement step and the cast eligibility query
-share the ground and water checks. Collision, gravity and jump speeds stay unchanged.
-
 **Change 2 review, owner.** A delayed jump result no longer replays a whole turn of movement
 under an old root, stun or slow. The input history keeps [reported restrictions](audit/audit-14-prediction.md#jump-reconciliation).
 Tests inspect physical movement and the actual Beam and Slash requests before another local step.
@@ -112,6 +109,14 @@ the earlier dispute at input 1. Slash still goes to the server immediately. Its 
 global cooldown waits for applicable evidence. [All 56 cases](audit/movement-foundation.md#independent-jump-disputes)
 cover both sets and both delivery orders. The 42,000 movement records and the controlled
 runs match `c5e552e`. All 254 comparisons passed the existing Hello procedure.
+
+**Change 3, takeoff eligibility.** The movement step and the cast eligibility query
+share the ground and water checks. Collision, gravity and jump speeds stay unchanged.
+
+**Change 3, game step.** A legal stationary wind-up can start on the landing tick.
+An accepted jump refuses a new wind-up and stops an active one, including on completion.
+[Admission after movement](audit/movement-foundation.md#change-3-cast-admission)
+preserves interrupt order for impossible jumps and leaves instants in command order.
 
 ## Playing without WoW's files
 

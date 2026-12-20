@@ -3,7 +3,7 @@ module engine.game.step;
 
 import engine.core.time : Ticks;
 import engine.game.auras : removeAuras, updateAuras;
-import engine.game.cast_ : requestCast, stopCast, updateCast;
+import engine.game.cast_ : needsMovementDecision, requestCast, stopCast, updateCast, whyNot;
 import engine.game.combat : updateCombat;
 import engine.game.defs : SpellId;
 import engine.game.events;
@@ -44,11 +44,33 @@ const(GameEvent)[] step(World world, const Command[] commands) @safe
     import engine.game.uses : recharge;
     foreach (ref unit; world.units)
         recharge(world, unit);
+    // A movement command can also follow the cast. Inspect only the jump bit.
+    bool[UnitId] pendingJump;
     foreach (ref command; commands)
+        command.action.match!(
+            (const Move move) {
+                if (move.jump && valid(move) && world.exists(command.unit))
+                    pendingJump[command.unit] = true;
+            },
+            (const _) {});
+
+    Deferred[] deferred;
+    size_t[UnitId] queuedAt;
+    foreach (index, ref command; commands)
         if (world.exists(command.unit) && world.unit(command.unit).alive)
-            obey(world, world.unit(command.unit), command);
+            obey(world, world.unit(command.unit), command, index,
+                (command.unit in pendingJump) !is null, deferred, queuedAt);
 
     inTurn!move(world);
+    foreach (ref pending; deferred)
+    {
+        if (!pending.unit || pending.index < queuedAt.get(pending.unit, 0))
+            continue;
+        auto caster = &world.unit(pending.unit);
+        const use = pending.use;
+        const reason = whyNot(world, *caster, use.spell, use.target, false, true);
+        requestCast(world, *caster, use.spell, use.target, use.request, reason);
+    }
     inTurn!updateCast(world);
     updateProjectiles(world);
     inTurn!updateAuras(world);
@@ -67,17 +89,39 @@ private void inTurn(alias update)(World world) @safe
         update(world, world.units[cast(size_t)((world.now.number + i) % count)]);
 }
 
-private void obey(World world, ref Unit unit, const ref Command command) @safe
+private struct Deferred
+{
+    UnitId unit;
+    UseSpell use;
+    size_t index;
+}
+
+private bool valid(const Move move) @safe
+{
+    const d = move.direction;
+    return isFinite(d.x) && isFinite(d.y) && isFinite(d.z) && isFinite(move.facing);
+}
+
+private void obey(World world, ref Unit unit, const ref Command command, size_t index,
+    bool pendingJump, ref Deferred[] deferred, ref size_t[UnitId] queuedAt) @safe
 {
     command.action.match!(
         (const Move move) {
-            const d = move.direction;
-            if (!isFinite(d.x) || !isFinite(d.y) || !isFinite(d.z) || !isFinite(move.facing))
-                return;
-            steer(unit.body_, move, mayTurn(world, unit));
+            if (valid(move))
+                steer(unit.body_, move, mayTurn(world, unit));
         },
-        (const UseSpell use) => requestCast(world, unit, use.spell, use.target, use.request),
+        (const UseSpell use) {
+            const reason = whyNot(world, unit, use.spell, use.target, false);
+            if (needsMovementDecision(world, unit, use.spell, reason, pendingJump))
+                deferred ~= Deferred(unit.id, use, index);
+            else if (requestCast(world, unit, use.spell, use.target, use.request, reason))
+                queuedAt[unit.id] = index;
+        },
         (const StopCasting stop) {
+            if (stop.request)
+                foreach (ref pending; deferred)
+                    if (pending.unit == unit.id && pending.use.request == stop.request)
+                        pending.unit = UnitId.init;
             if (stop.request && unit.queued.request == stop.request)
                 unit.queued = Cast.init;
             if (unit.isCasting && (!stop.request || unit.cast_.request == stop.request))

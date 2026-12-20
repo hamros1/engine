@@ -234,13 +234,12 @@ private bool near(float a, float b, float by = 0.02f) @safe
     assert(owner.body_.medium == Medium.ground);
 }
 
-@safe unittest // Baseline: a pending standing jump lets a cast start before movement stops it in the same step.
+@safe unittest // A standing jump refuses a new wind-up without starting and stopping it.
 {
     auto world = duel(baseline(), mage, rogue, 5);
     const events = step(world, [order(first, Move(still, 0, true)), use(first, "fireball", second)]);
-    assert(events.length == 2);
-    assert(events[0 .. 1].only!CastStarted.length == 1);
-    assert(events[1 .. 2].only!CastStopped.length == 1);
+    assert(events.length == 1);
+    assert(events.only!CastFailed[0].reason == CastFailure.moving);
     assert(!world.unit(first).isCasting && world.unit(first).body_.medium == Medium.air);
     // 7.9555 / 60 - 19.2911 / (2 * 60 * 60)
     assert(near(world.unit(first).body_.position.z, 0.129912f, 1e-6f));

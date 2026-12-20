@@ -581,7 +581,9 @@ This is a proposal only. No earlier correction magnitude is assumed.
 Without hindrances the 15% run also increases from 2.99 to 3.695047 yards. At 7000
 result 117 identifies a recovered jump from 6961 on 6963. The original press was running,
 but the server took off with no direction. The two paths acquired different horizontal
-velocities. The new timing exposes that difference. No steering or smoothing change.
+velocities, about 93 degrees apart once both were moving. This is a limitation of
+recovering the jump with the later input. Investigate preserving original jump direction
+separately before air steering. No steering or smoothing change.
 
 ## Restoring the takeoff at 17325
 
@@ -654,3 +656,47 @@ snapshot covering serial 2 at input 56.
 The 42,000 server and owner records and the six controlled profiles matched `c5e552e`
 byte for byte. The [protocol comparison](#protocol-comparison) used the same 254 files.
 The separate running jump at step 7000 remains 3.695047 yards.
+
+## Change 3 cast admission
+
+The reconstructed 3.3.5a client checks movement before sending a cast.
+`Magic/MagicClient/Spell_C.cpp` 8447, `Spell_C_CastSpell`, calls
+`Object/ObjectClient/Unit_C.cpp` 16105, `CGUnit_C::CheckAndReportSpellInhibitFlags`.
+For ordinary targeted wind-ups the movement interrupt flag, movement including falling
+and cast time matter. Turning alone does not count. In `Object/Movement.cpp`,
+`UpdatePlayerMovement` 4855 sends the jump event after `Jump` succeeds and
+`FallDown` 3589 calls `StopFalling` on landing.
+
+In their respective `Spell.cpp` files, TrinityCore 41e42a9 checks movement in
+`Spell::prepare` 3221 via `CheckMovement` 6434 and again in `update` 3893.
+AzerothCore ad589e5 checks preparation at 3754 and interruption at 4621.
+CMaNGOS 3d7766e saves the initial position in `SpellStart` 3425 and compares
+coordinates in `update` 4158. I did not establish the same ordinary refusal in
+its preparation path. None establishes Blizzard's within-tick ordering.
+
+Our [ordering](../../GAMEPLAY.md#4-a-cast-step-by-step) uses the command index,
+including for commands without request numbers. Looking ahead at a jump changes
+neither steering nor facing. Both passes reject a nonfinite direction or facing.
+Check the current root and water depth at the request. Lash can interrupt Beam
+in command order if a grounded caster is rooted. If damage then breaks the root
+and the body takes off, movement stops any surviving bar. A request still waiting
+for landing has no bar for Lash to interrupt. An instant can claim the global
+cooldown before a waiting request. Only the normal spell queue can carry over.
+A newer queue entry keeps its precedence even if Escape subsequently removes it.
+The area answers a cancelled or displaced open request once through `answerTheRest`.
+A later launch does not answer an already started request again. Failure on the
+final target check still has its own existing error notification.
+
+With a ceiling 0.05 yards above the head the first step rises 0.05 instead of
+0.129912. The floor check sees positive vertical speed before projection onto
+the ceiling zeroes it. The medium stays air. At rest against that ceiling the
+fall takes five more steps. With the current gravity both initial jump speeds
+remain positive at the floor check. The independent cast test supplies the
+takeoff fact directly to test its precedence over a grounded medium.
+The arena pool permits a jump at 1.6 yards depth and prevents it at 2.7.
+Neither the movement numbers nor the collision calculation changed.
+
+The [game tests](../../game/test/engine/game/test/admission.d) cover landing,
+collision, active casts and queue priority. The [area tests](../../server/test/engine/server/test/admission.d)
+read the owner and observer messages. [Studio tests](../../apps/studio/test/engine/apps/studio/test/admission.d)
+exercise the living weapon rows and their actual cast bonuses.

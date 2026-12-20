@@ -174,6 +174,26 @@ replaces the waiting one. On each tick new commands run first. After updating th
 again and retries the waiting request through step 1. A target can have disappeared by then.
 [Wrath also allowed early casts](docs/audit/spell-queue-335a.md). Its exact cutoff and replacement policy remain unknown.
 
+**Movement and cast starts in one step (ours).** Inspect valid movement commands for jump
+intent without turning or moving anyone. At the request, use the actual restrictions and
+modified cast time. Instants, ordinary grounded casts and requests already blocked by
+casting or cooldowns keep their command order. A grounded root or deep water makes
+a jump impossible, so the same cast remains interruptible in the same order with or
+without that jump. If a later action frees the caster, takeoff can stop the cast.
+
+A new movement-sensitive wind-up in air or with a possible takeoff waits only for this
+step's movement. It reserves nothing. Command-time instants can win a conflict. An
+interrupt sees only a cast already running. A matching cancellation removes the waiting
+request. After all bodies move and before updating casts, check each remaining request
+again in command order against the original target and current state. A newer qualifying
+queue choice displaces an older deferred choice even if the newer one was then cancelled.
+Movement alone never buys a queue slot. Only the ordinary spell queue survives the step.
+
+At this boundary, takeoff or continued movement blocks a movement-sensitive start and
+stops an active wind-up before completion. A stationary landing permits a start. Apply
+the same check to a ready queue retry. A previous step's takeoff has no say. No cast
+waits for a future movement sample. A press on an earlier step can still fail in the air.
+
 The client runs step 1 to grey out buttons. **On a ready key press it shows the cast bar, the global cooldown and the swing of an own instant attack at
 once**, and undoes them when the server refuses that request id. WoW waits for the server with all but the global cooldown; we differ on purpose.
 A press during a predicted or confirmed cast leaves its bar, pose and global timer alone. A queued spell shows its own bar,

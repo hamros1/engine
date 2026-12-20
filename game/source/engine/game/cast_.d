@@ -13,22 +13,49 @@ import engine.game.unit;
 import engine.game.world : World;
 import std.algorithm : max;
 
-/// A player asks for a spell. If it is only a moment too early, it waits.
-void requestCast(World world, ref Unit caster, SpellId spell, UnitId target, uint request = 0) @safe
+/// Only defer checks that this step's movement can change. Casting and
+/// cooldowns still go straight to the ordinary queue decision.
+bool needsMovementDecision(const World world, const ref Unit caster, SpellId id,
+    CastFailure reason, bool pendingJump) @safe
 {
-    const reason = whyNot(world, caster, spell, target, false);
+    import engine.game.movement : canTakeOff;
+    if (caster.body_.medium != Medium.air && !pendingJump)
+        return false;
+    switch (reason)
+    {
+        case CastFailure.none:
+        case CastFailure.cannotSee:
+        case CastFailure.outOfRange:
+        case CastFailure.notFacing:
+        case CastFailure.notInSight:
+        case CastFailure.moving:
+        case CastFailure.notEnoughPower: // movement is tested before cost
+            break;
+        default:
+            return false;
+    }
+    const spell = world.rules.spell(id);
+    return spell.castBreaks.has(CastBreak.move) && timesOf(world, caster, spell).castMs &&
+        (caster.body_.medium == Medium.air || canTakeOff(world.map, world.rules.movement,
+            caster.body_, limitsOf(world, caster)));
+}
+
+/// Apply the check made at admission. True if the request took the queue slot.
+package bool requestCast(World world, ref Unit caster, SpellId spell, UnitId target, uint request, CastFailure reason) @safe
+{
     if (reason == CastFailure.none)
     {
         begin(world, caster, spell, target, request);
-        return;
+        return false;
     }
     if (mayQueue(world, caster, spell, reason))
     {
         Cast waiting = {spell: spell, target: target, request: request};
         caster.queued = waiting;
+        return true;
     }
-    else
-        world.emit(CastFailed(caster.id, spell, reason, request));
+    world.emit(CastFailed(caster.id, spell, reason, request));
+    return false;
 }
 
 void updateCast(World world, ref Unit caster) @safe
@@ -36,7 +63,7 @@ void updateCast(World world, ref Unit caster) @safe
     if (caster.isCasting)
     {
         const cast_ = caster.cast_;
-        if (isMoving(world, caster) && world.rules.spell(cast_.spell).castBreaks.has(CastBreak.move))
+        if ((caster.tookOff || isMoving(world, caster)) && world.rules.spell(cast_.spell).castBreaks.has(CastBreak.move))
             stopCast(world, caster, caster.id);
         else if (cast_.ends <= world.now)
         {
@@ -57,7 +84,8 @@ void updateCast(World world, ref Unit caster) @safe
     {
         const queued = caster.queued;
         caster.queued = Cast.init;
-        requestCast(world, caster, queued.spell, queued.target, queued.request);
+        const reason = whyNot(world, caster, queued.spell, queued.target, false, true);
+        requestCast(world, caster, queued.spell, queued.target, queued.request, reason);
     }
 }
 
@@ -71,7 +99,8 @@ void stopCast(World world, ref Unit caster, UnitId by) @safe
 }
 
 /// Finishing: the cast time is over, so what was asked at the start is not asked again.
-CastFailure whyNot(const World world, const ref Unit caster, SpellId id, UnitId targetId, bool finishing) @safe
+CastFailure whyNot(const World world, const ref Unit caster, SpellId id, UnitId targetId, bool finishing,
+    bool afterMovement = false) @safe
 {
     if (const reason = whyHelpless(world, caster, id))
         return reason;
@@ -108,7 +137,7 @@ CastFailure whyNot(const World world, const ref Unit caster, SpellId id, UnitId 
         if (spell.flags.has(SpellFlag.finisher) && caster.comboTarget != targetId)
             return CastFailure.needsComboPoints;
     }
-    if (spell.castBreaks.has(CastBreak.move) && isMoving(world, caster)
+    if (spell.castBreaks.has(CastBreak.move) && (isMoving(world, caster) || (afterMovement && caster.tookOff))
         && timesOf(world, caster, spell).castMs)
         return CastFailure.moving;
     return whyTooDear(world, caster, spell);
