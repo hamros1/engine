@@ -145,7 +145,7 @@ R = reliable, U = unreliable. Sizes are bodies plus 4 bytes of frame. "Self" = t
 | `Ping` / `Pong` | S/C | sequence uint, clientTime uint / same + tick uint | Each second; also gives clock offset and loss | U | 12/16 |
 | `Goodbye` | both | reason ubyte | Planned close | R | 5 |
 | `MoveInput` | S | newestTick uint, lastSnapshot uint, inputs[≤12] {buttons ubyte, facing ushort, pitch byte} | 30/s; each repeats the last 6 ticks, so two lost packets cost nothing | U | 37 |
-| `CastSpell` | S | request uint, spell uint, target ushort, tick uint | Key press | R | 18 |
+| `CastSpell` | S | request uint, spell uint, target ushort, tick uint, stopInput uint | Key press | R | 22 |
 | `StopCasting` | S | request uint | Escape, or moving | R | 8 |
 | `SetAttack` | S | target ushort (0 = stop) | Start or stop swinging | R | 6 |
 | `CancelAura` | S | spell uint | Right click | R | 8 |
@@ -157,7 +157,7 @@ R = reliable, U = unreliable. Sizes are bodies plus 4 bytes of frame. "Self" = t
 | `Vitals` | C | tick, unit, health uint, power ushort, combo ubyte | On change, at most 4/s per unit; self at once | R | 17 |
 | `CastStarted` | C | tick, caster, spell, target, castMs ushort | Viewers | R | 18 |
 | `CastEnded` | C | tick, caster, spell, target, how ubyte (launched, stopped, interrupted), by ushort | Viewers | R | 19 |
-| `CastAnswer` | C | request uint, spell uint, result ubyte, cooldownMs uint, globalMs ushort | Self only, always, also on success | R | 19 |
+| `CastAnswer` | C | tick uint, request uint, spell uint, result ubyte, cooldownMs uint, globalMs ushort | Self only, always, also on success | R | 23 |
 | `CombatHit` | C | tick, source, target, spell, schools ubyte, outcome ubyte, flags ubyte, amount uint, absorbed uint, overkill uint | Viewers; far fights under load: only the two sides | R | 31 |
 | `AuraChanged` | C | tick, unit, slot ubyte, change ubyte, spell, caster, stacks ubyte, remaining uint, duration uint | Viewers; enemies' durations are a rules setting | R | 27 |
 | `MatchState` | C | phase ubyte, secondsLeft ushort, winner ubyte, deaths[≤10] ushort | On change | R | 10-28 |
@@ -234,7 +234,7 @@ enum MatchPhase : ubyte { waiting = 1, running = 2, over = 3 }
 | 5 | `Pong` | C | U | logged in, in area | | uint sequence, uint clientTime, uint tick |
 | 6 | `Goodbye` | both | R | all | 1 | GoodbyeReason reason |
 | 7 | `MoveInput` | S | U | in area | 60 | uint newest, uint lastSnapshot, Input[≤12] inputs {MoveButton flags, ushort facing, byte pitch}, the oldest first |
-| 8 | `CastSpell` | S | R | in area | 20 | uint request, uint spell, ushort target, uint tick |
+| 8 | `CastSpell` | S | R | in area | 20 | uint request, uint spell, ushort target, uint tick, uint stopInput |
 | 9 | `StopCasting` | S | R | in area | 20 | uint request |
 | 10 | `SetAttack` | S | R | in area | 10 | ushort target |
 | 11 | `CancelAura` | S | R | in area | 10 | uint spell |
@@ -307,6 +307,14 @@ enum MatchPhase : ubyte { waiting = 1, running = 2, over = 3 }
   Otherwise our client extrapolates the rounding difference as movement. WC:Object/Movement.cpp:905,6660 uses speeds and
   movement flags instead. Both emulators above supply those speeds.
 - **`Refused` is frozen** with its layout and the value 1. Its reason is a plain `ubyte`, so that an old client can read a reason it does not know; `RefusedReason` names the values.
+- **Grounded stop (ours).** CastSpell.stopInput is the most recent local movement sample
+  at release or the first sampled stop. Zero means no association. The server distinguishes
+  them from the accepted input bits. A moving N names only N+1, a neutral N only itself
+  after a moving N−1. It is never a request to wait for landing. Tick still reports world
+  progress. The reliable payload grows from 14 to 18 bytes, or 18 to 22 framed. Calculated
+  additional upstream bytes/s at one request/player/s are 8 for two players and 48 for twelve.
+  At the declared 20/s those totals are 160 and 960, excluding transport and repeats. The
+  23-byte framed answer already included tick. The old summary omitted it.
 - **Request numbers:** only `CastSpell` has its own, and `CastAnswer` always repeats it. `StopCasting.request` names the `CastSpell` that it stops, so that a late one cannot stop the next cast; 0 stops whatever runs. Its answer is
   `CastEnded`, or nothing when that cast is already over. The others set a state and need no answer.
 - **States** are those of the receiver. A client is *new* until `Welcome`, *logged in* until its first `EnterArea`, and *in area* from then on. Another `EnterArea` moves it and forgets every unit. A server ignores commands with a unit it

@@ -44,7 +44,7 @@ unittest // Both sides, including a bidirectional message.
     Server server;
     Client client;
     ToGate.dispatch(server, State.inArea, Opcode.castSpell,
-        [1, 0, 0, 0, 116, 0, 0, 0, 22, 0, 3, 0, 0, 0]);
+        [1, 0, 0, 0, 116, 0, 0, 0, 22, 0, 3, 0, 0, 0, 0, 0, 0, 0]);
     assert(server.seen == Opcode.castSpell);
     ToGameClient.dispatch(client, State.newConnection, Opcode.welcome,
         [11, 0, 0, 0, 12, 0, 0, 0, 60, 20]);
@@ -63,6 +63,8 @@ unittest // A valid opcode with a malformed body is first refused for the wrong 
     assertThrown!WireException(ToGate.dispatch(server, State.inArea, Opcode.castSpell, []));
     assertThrown!WireException(ToGate.dispatch(server, State.inArea, Opcode.welcome, []));
     assertThrown!WireException(ToGate.dispatch(server, State.all, Opcode.goodbye, [1]));
+    assertThrown!WireException(ToGate.dispatch(server, State.inArea, Opcode.castSpell,
+        [1, 0, 0, 0, 116, 0, 0, 0, 22, 0, 3, 0, 0, 0]));
     assert(server.handled == 0);
 
     auto random = Random(19);

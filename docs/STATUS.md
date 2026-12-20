@@ -142,6 +142,9 @@ controls after a sampled stop launched. Landing association remains open.
 outgoing messages and cast answers from Area into server.player. The grounded
 stop rule is specified in GAMEPLAY §4. This extraction preserves command order.
 
+**Change 4, stop identification on the wire.** Rebuild both ends. CastSpell now
+ends with a four-byte stopInput, initially zero. See audit 8 §4 for the byte costs.
+
 ## Playing without WoW's files
 
 `data/content_sets.txt` lists what the programs load together: `wow` reads pictures, bodies and sounds from the developer's own client, `free` uses what lies in
