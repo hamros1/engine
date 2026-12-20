@@ -6,24 +6,12 @@ import engine.client.camera : shortWay;
 import engine.client.view.bodypose : below, BodyPose, mix, sample, take, toMatrices;
 import engine.client.view.channel : Channel, holdAt, stepsIn;
 import engine.client.view.motions : isMelee, isReady, Motion, MotionSet, onFoot;
+public import engine.client.view.showing : Showing;
 import engine.core.math : Mat4, Vec3;
 import engine.core.random : Random;
 import engine.game.unit : Medium;
 import std.algorithm : clamp, max, min;
 import std.math : abs, atan2, cos, exp, floor, PI, sin, sqrt;
-
-/// What the animation needs to know of a unit. Nothing here is decided by it.
-struct Showing
-{
-    Vec3 velocity;
-    float facing = 0;
-    Medium medium;
-    bool alive = true;
-    bool stunned;
-    Motion atEase = Motion.idle;        /// or a ready stance while it attacks
-    bool steered;                       /// the player turns it right now, so its feet wait
-    int turning;                        /// by the keys: 1 to the left, -1 to the right
-}
 
 /// By bone: a finger of a hand that holds something.
 bool[] closedFingers(const Bone[] bones, bool right, bool left)

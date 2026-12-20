@@ -67,6 +67,7 @@ remains unresolved.
 
 **Movement preparation.** Snapshot construction moved to `server.snapshots`. The area still decides
 visibility and delivery. `client.predict.snapshots` decodes the owner body and movement limits.
+`client.view.showing` holds the same inputs to the animator.
 The packet format, movement and combat are unchanged.
 
 ## Playing without WoW's files
