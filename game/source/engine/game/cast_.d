@@ -65,7 +65,7 @@ void updateCast(World world, ref Unit caster) @safe
     if (caster.isCasting)
     {
         const cast_ = caster.cast_;
-        if ((caster.tookOff || isMoving(world, caster)) && world.rules.spell(cast_.spell).castBreaks.has(CastBreak.move))
+        if ((caster.tookOff || caster.travelled || isMoving(world, caster)) && world.rules.spell(cast_.spell).castBreaks.has(CastBreak.move))
             stopCast(world, caster, caster.id);
         else if (cast_.ends <= world.now)
         {
@@ -136,10 +136,17 @@ CastFailure whyNot(const World world, const ref Unit caster, SpellId id, UnitId 
             return CastFailure.notFacing;
         if (!isClear(world, caster, target))
             return CastFailure.notInSight;
+        if (auto effect = world.rules.displacement(id))
+        {
+            import engine.game.travel : displace;
+            Body trial = caster.body_;
+            if (!displace(world, trial, *effect, targetId, 0))
+                return CastFailure.cannotMove;
+        }
         if (spell.flags.has(SpellFlag.finisher) && caster.comboTarget != targetId)
             return CastFailure.needsComboPoints;
     }
-    if (spell.castBreaks.has(CastBreak.move) && (isMoving(world, caster) || (afterMovement && caster.tookOff))
+    if (spell.castBreaks.has(CastBreak.move) && (isMoving(world, caster) || (afterMovement && (caster.tookOff || caster.travelled)))
         && timesOf(world, caster, spell).castMs)
         return CastFailure.moving;
     return whyTooDear(world, caster, spell);
@@ -169,6 +176,9 @@ private CastFailure whyHelpless(const World world, const ref Unit caster, SpellI
 
 private CastFailure whyUnfit(const World world, const ref Unit caster, const ref SpellDef spell, bool finishing) @safe
 {
+    if (world.rules.displacement(spell.id) && (caster.body_.travel.remaining ||
+        caster.body_.medium != Medium.ground || limitsOf(world, caster).held))
+        return CastFailure.cannotMove;
     if (spell.flags.has(SpellFlag.silenceable) && lockEnds(caster, spell.schools) > world.now)
         return CastFailure.lockedOut;
     if (spell.flags.has(SpellFlag.outOfCombat) && caster.inCombat)

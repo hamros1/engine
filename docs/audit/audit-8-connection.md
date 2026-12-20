@@ -618,3 +618,6 @@ ARCH 3.2's base is sound: generated serializers, limits that must be declared, w
 - OpenSSL 4.1's DTLS bugs were read about in news articles, not in the release notes. The anti-amplification rule of QUIC was not read in the original. Licences were not read.
 - The weakness of repeated RC4 key streams follows from the code; nobody tried it here.
 - Law on accounts, minors and stored addresses, and protection against large flooding attacks, which needs a hosting provider, are outside this report.
+
+Grounded travel adds CastResult.cannotMove (21, ours) for invalid movement state or
+a blocked path. The existing byte and all earlier values stay in place.

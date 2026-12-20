@@ -128,7 +128,7 @@ unittest // the looks of every set fit the game: each ability on a bar is known 
             if (!looks.spellMotions.canFind!(row => row.spell == bar.spell))
                 quiet ~= names[bar.spell];
         }
-        assert(looks.bars.length == 11 + 9 + 6 + 6 && quiet.length == 3);
+        assert(looks.bars.length == 11 + 9 + 7 + 7 && quiet.length == 5);
         size_t active;
         foreach (ref row; rules.tables.classSpells)
             active += !rules.isPassive(row.spell);

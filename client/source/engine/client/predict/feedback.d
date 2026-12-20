@@ -19,7 +19,7 @@ struct Feedback
     private static bool spatial(CastFailure reason) pure @safe
     {
         return reason == CastFailure.cannotSee || reason == CastFailure.outOfRange ||
-            reason == CastFailure.notFacing || reason == CastFailure.notInSight || reason == CastFailure.moving;
+            reason == CastFailure.cannotMove || reason == CastFailure.notFacing || reason == CastFailure.notInSight || reason == CastFailure.moving;
     }
 
     CastFailure press(ref ClientState client, World world, UnitId own, SpellId spell, UnitId target,

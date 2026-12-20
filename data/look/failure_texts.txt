@@ -71,3 +71,7 @@ text = Can't do that while moving
 [needsComboPoints]
 reason = needsComboPoints
 text = That ability requires combo points
+
+[cannotMove]  # Ours, a blocked path or movement restriction.
+reason = cannotMove
+text = Can't move there

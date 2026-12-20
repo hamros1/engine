@@ -136,6 +136,8 @@ final class Tooltips
             tip.cost = line(text(spell.power), "cost", text(cost));
         if (spell.flags.has(SpellFlag.meleeRange))
             tip.range = lines["meleeRange"];
+        else if (spell.minRange)
+            tip.range = line("range", "range", text(spell.minRange, "–", spell.range));
         else if (spell.range)
             tip.range = line("range", "range", text(spell.range));
         const ms = timesOf(world, *unit, spell).castMs;
@@ -260,6 +262,8 @@ final class Tooltips
                 const field = parts[2];
                 if (field == "period")
                     return seconds(effect.periodMs);
+                if (field == "travelDistance" && effect.travelDistance)
+                    return text(effect.travelDistance, " yards");
                 if (field == "radius" && effect.targets.radius)
                     return text(effect.targets.radius, " yards");
                 const periodic = effect.aura == AuraKind.periodicDamage;

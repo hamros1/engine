@@ -143,6 +143,11 @@ private void die(World world, ref Unit unit, UnitId killer) @safe
 {
     import engine.game.spread : spread;
     unit.alive = false;
+    if (unit.body_.travel.remaining)
+    {
+        import engine.game.travel : endTravel;
+        endTravel(unit.body_);
+    }
     spread(world, unit);
     if (unit.isCasting)
         stopCast(world, unit, killer);

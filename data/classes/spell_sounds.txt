@@ -129,3 +129,13 @@ sound = frostbolt_launch
 spell = living_weapon_harden
 moment = state
 sound = ice_barrier_state
+
+[living_weapon_melee_lunge_launch]
+spell = living_weapon_melee_lunge
+moment = launch
+sound = sprint_launch
+
+[living_weapon_caster_lunge_launch]
+spell = living_weapon_caster_lunge
+moment = launch
+sound = sprint_launch

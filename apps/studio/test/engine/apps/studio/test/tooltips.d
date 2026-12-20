@@ -40,6 +40,8 @@ unittest // AP 4677, SP 2984. Truncate each tick before summing it. Mana costs u
         auto button(uint id) { return tips.buttonTooltip(w, id >= 58 && id != 62 ? other : first, SpellId(id)); }
         auto weapon = weaponRange(w.rules, w.unit(first), Hand.main, true);
         assert(cast(int) weapon.low == 1322 && cast(int) weapon.high == 1583); // 521..782 + 801.77
+        const lunge = tips.buttonTooltip(w, other, SpellId(69));
+        assert(lunge.range.canFind("8–25") && lunge.description.canFind("15 yards"));
         assert(button(53).description.canFind("weapon damage plus 180"));
         assert(button(53).description.canFind("refreshes all stacks to 10 seconds. At 3 stacks"));
         assert(button(54).description.canFind("222 damage and makes it bleed for another 1914 over 9 seconds"));
@@ -327,7 +329,8 @@ unittest // Hit test after layout, including resize, empty slots, hiding the cur
         assert(draw() == blank && draw() == blank);
         assert(look(409, 744) == visible);
     }
-    assert(look(661, 744) == blank); // empty seventh slot
+    assert(look(661, 744).length > blank.length); // seventh spell
+    assert(look(703, 744) == blank); // empty eighth slot
     foreach (ref q; visible[blank.length .. $])
         assert(q.place.x > 1000 && q.place.z <= 1280 && q.place.w <= 768);
     InputEvent down = {kind: InputEvent.Kind.buttonDown, button: MouseButton.right};

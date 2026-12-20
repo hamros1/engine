@@ -140,6 +140,7 @@ enum SpellFlag : ubyte
     clearsImmune,       /// removes harmful auras of the schools it makes immune to
     freezes,            /// a unit that has its aura counts as frozen
     usableWhileStunned, /// WoW's attributesExE 0x8
+    centreRange,       /// ours, compare both ends without adding combat reach
 }
 
 enum CastBreak : ubyte { move, damageDelays }
@@ -163,6 +164,7 @@ enum AuraBreak : ubyte { casting, attack, damage }
     uint rechargeMs;
     float spreadRadius = 0;
     float range = 0;
+    float minRange = 0;
     float projectileSpeed = 0;  /// 0: arrives at once
 
     uint durationMs;            /// 0 on an aura: until removed
@@ -180,7 +182,7 @@ enum AuraBreak : ubyte { casting, attack, damage }
 enum EffectKind : ubyte
 {
     none, schoolDamage, weaponDamage, applyAura, energize, addComboPoints, interruptCast,
-    sanctuary, removeMechanics, resetCooldown, restoreUse,
+    sanctuary, removeMechanics, resetCooldown, restoreUse, displace,
 }
 
 enum AuraKind : ubyte
@@ -204,6 +206,7 @@ enum SpellProperty : ubyte
 enum TargetState : ubyte { any, frozen }
 
 enum Shape : ubyte { caster, target, circle }
+enum DisplaceDirection : ubyte { none, towardTarget, awayFromTarget }
 
 struct TargetRule
 {
@@ -218,6 +221,8 @@ struct TargetRule
     EffectKind kind;
     AuraKind aura;
     TargetRule targets;
+    DisplaceDirection direction;
+    float travelSpeed = 0, travelDistance = 0;
     float min = 0, max = 0;
     float perLevel = 0, perComboPoint = 0;
     float spellPowerShare = 0, attackPowerShare = 0;

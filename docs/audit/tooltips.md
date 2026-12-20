@@ -78,3 +78,6 @@ the viewer's stats, the unscaled effect minimum or damage after a target's defen
   views through the server with and without delay and loss, damaged input rows, resizing and
   the random stream. The [rhythm tests](../../apps/studio/test/engine/apps/studio/test/rhythm.d)
   also inspect a transferred effect and corrections to an incorrectly predicted cast.
+
+A spell with a minimum displays both ends in the range line. The same inRange check drives
+the button and admission. An away displacement reads {1.travelDistance} from its effect row.

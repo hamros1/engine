@@ -1,4 +1,4 @@
-# First six buttons in the agreed order.
+# Buttons in the agreed order.
 
 [living_weapon_melee_1]
 class = living_weapon_melee
@@ -59,3 +59,13 @@ spell = living_weapon_pin
 class = living_weapon_caster
 place = 6
 spell = living_weapon_harden
+
+[living_weapon_melee_7]
+class = living_weapon_melee
+place = 7
+spell = living_weapon_melee_lunge
+
+[living_weapon_caster_7]
+class = living_weapon_caster
+place = 7
+spell = living_weapon_caster_lunge

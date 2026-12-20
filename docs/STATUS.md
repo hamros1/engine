@@ -1,5 +1,8 @@
 # Status
 
+Both classes now know Lunge on button 7. See [the approved rules](audit/living-weapon-numbers.md#part-4-both-lunges-21-december-2026).
+The shared game step and offline fight have travel. Owner replay and remote transitions follow separately.
+
 Step 4d1 part 4 begins with the shared grounded sweep and travel budget. The inactive path
 is unchanged. See [the world audit](audit/audit-3-world.md#grounded-travel-21-december-2026).
 

@@ -10,7 +10,7 @@ alias UnitId = Id!"unit";
 
 enum Medium : ubyte { ground, air, water }
 
-/// Horizontal yards per second and yards left. Zero distance means ordinary movement.
+/// Horizontal yards per second and fractional simulation ticks left. Zero distance means ordinary movement.
 struct Travel
 {
     Vec3 velocity;
@@ -130,6 +130,7 @@ struct Unit
 
     Body body_;
     bool tookOff;                  /// actual impulse this step, before collision
+    bool travelled;               /// includes the last moving step
     int health;
     PowerPool[Power.max + 1] powers;
     double[Stat.max + 1] stats = 0;
