@@ -496,3 +496,89 @@ after local landing, in both delivery orders, and then performs a genuinely sepa
 
 [Frame times for both clients](audit-14-prediction.md#two-rendered-clients-after-jump-reconciliation)
 were measured separately from the server and clip recordings.
+
+## Change 2 review
+
+### Controlled runs
+
+Keep the original F/G tables above. The review found two defects in replay and delivery
+behind the 7.20 figure. The [queue and replay tests](audit-14-prediction.md#late-inputs-and-steering-slots)
+also cover a late input displacing live steering. The queue correction alone leaves all
+five diagnostic runs below byte-identical to G, including the server trajectory.
+
+Run Rehearse with seed 1 for 300 seconds, hindrances on, independent channels. The two line
+profiles below give round trip and jitter in ms, then loss in percent. Compare the original
+at ab102f8, queue only at 62a1241, replay at 45a712e and the revised delivery model.
+Retain the original three-step cadence and random streams in every schedule. For the control,
+calculate every candidate arrival including retries, but omit empty batches before updating
+the ordered arrival time. For the single omission, skip only empty slot 13704 in that same
+place. The new Rehearse line matches the control on every delivery and movement step.
+All 18,000 server steps per profile stayed identical. The time between actual jumps never
+enters the retry calculation.
+
+Maxima are in yards and can occur on different steps. Single counts an individual result or
+snapshot correction. Net measures the physical distance across all deliveries on one step.
+Frame measures the distance between displayed positions on consecutive steps. The count
+uses the unchanged strict 0.011-yard threshold for individual corrections.
+
+| Profile | Replay | Delivery | Count | Single | Net | Frame |
+|---|---|---|---:|---:|---:|---:|
+| 300/150/15 | G | original | 103 | 7.200664 | 4.438566 | 4.501056 |
+| 300/150/15 | G | omit 13704 | 102 | 4.438566 | 4.438566 | 4.501056 |
+| 300/150/15 | G | real only | 110 | 4.563993 | 4.563993 | 4.631114 |
+| 300/150/15 | corrected | original | 99 | 3.928724 | 3.928724 | 3.917925 |
+| 300/150/15 | corrected | omit 13704 | 99 | 3.928724 | 3.928724 | 3.917925 |
+| 300/150/15 | corrected | real only | 109 | 4.563993 | 4.563993 | 4.631114 |
+| 200/60/5 | G | original or real only | 57 | 4.553876 | 2.196642 | 1.110455 |
+| 200/60/5 | corrected | original or real only | 58 | 1.711344 | 1.711344 | 0.318636 |
+
+### Step 13910
+
+The empty slot at 13704 lost three times. Its initial 228672.7 ms plus waits of 450, 900
+and 1800 ms held results 231–234 until 231822.7 ms. Input 13781 should move after the
+root ends at tick 13800. The server takes off on 13787. The owner learns the release at
+step 13814. In G, restoring tick 13749 on receipt of 231 ignored that newer evidence,
+erasing both 13787 and 13863. Corrections of 6.653857 and 7.200664 on the same step
+left 0.547132 net and 0.628036 frame movement. With the restriction fix alone the first
+correction is 0.547132, all remaining deliveries move the body zero and the frame moves
+0.140087. With real batches only, results arrive on 13756, 13817, 13822 and 13895.
+Step 13910 then needs no correction. The largest single and net correction in steps
+13740–13915 is 1.932643 at 13817. The largest frame movement is 0.288081 at 13818.
+
+### Step 8581 at 5% loss
+
+Real result 140 lost twice and held 141. Snapshot 8520, received at 8527, reports a root
+through input 8509. G replayed from 8517 without that root and even took off on 8577.
+The two physical corrections were 3.462070 and 4.553876. Now they are 1.052010 and
+0.058445. Net displacement remains 1.110455 but the displayed position stays still on
+that step. The root was already active during movement on 8509. Its first report tells
+us only to apply it after 8509. That one step at 3.506695 yd/s explains the residual
+0.058445. Do not backdate the root. The new peak at 17408 follows the first report of
+release at tick 17400 through 17388, with 20 inputs to replay. It moves the displayed
+position less than 0.000001 yard immediately. Frame movement peaks on 17409.
+
+### Step 17327 at 15% loss
+
+All four eight-input packets ending at 17246, 17248, 17250 and 17252 were lost. The
+server guesses 17246 at tick 17265 without jumping. The owner learns of the mismatch
+at 17282 but finality is only 17244. The press could still be recovered across a landing.
+The owner is descending at input 17292, while the server is grounded and starts 17292 at
+tick 17310. It refuses 17293. The provisional flight lands at local input 17295.
+
+One delay deserves separate review. At 17325 result 287 and snapshot 17310 already
+identify the new takeoff. The replay guard rejects that report because the local sample
+at 17292 still belongs to unresolved 17246. Snapshot 17313 reaches input 17295, outside
+that provisional flight, and becomes usable with result 288 at 17327. Physical and net
+correction are 4.563993, immediate display displacement 4.563998 and frame movement
+4.631114. Finality for the missing press arrives at 17344. Under the original delivery
+schedule the two results arrived later at 17360, when the trajectories were closer.
+
+The missing input and differing takeoffs explain the divergence. The two extra steps
+after 17325 are a separate consequence of the guard. Investigate accepting a covering
+report for a distinct, proven later takeoff without retiring the earlier unresolved press.
+This is a proposal only. No earlier correction magnitude is assumed.
+
+Without hindrances the 15% run also increases from 2.99 to 3.695047 yards. At 7000
+result 117 identifies a recovered jump from 6961 on 6963. The original press was running,
+but the server took off with no direction. The two paths acquired different horizontal
+velocities. The new timing exposes that difference. No steering or smoothing change.

@@ -183,3 +183,16 @@ The Studio test checks the actual requests at the gate before another local step
 application and release, including a stun's priority and an undisputed movement state. The
 Rehearse test also changes the limits twice at a single input, rejects an older tick, crosses
 the 660-slot boundary, applies and removes restrictions in one replay and resets the history.
+
+### Rehearse delivery after Change 2
+
+The independent outcome line uses the snapshot cadence, one slot every three steps. A slot
+without outcomes advances the seeded loss, jitter and retry draws and the time of the last slot.
+It queues nothing and cannot hold a later result. This keeps the original 50 ms interval in
+the retry calculation, even after long silences. Ordered delivery still waits for earlier real
+batches. The ordered workload continues to carry outcomes on the snapshot line.
+
+Keep the original tables above. Rehearse now also measures the largest net physical displacement
+from just before the first delivery to just after the last in a step. The largest single correction
+still counts each call separately. Roughest is still the distance between displayed positions
+one step apart. All three are in yards. See the [controlled runs](movement-foundation.md#change-2-review).

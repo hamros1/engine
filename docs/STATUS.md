@@ -95,6 +95,12 @@ under an old root, stun or slow. The input history keeps [reported restrictions]
 Tests inspect physical movement and the actual Beam and Slash requests before another local step.
 With the original Rehearse delivery, the 7.201-yard peak at step 13,910 falls to 0.547 yards.
 
+**Change 2 review, Rehearse.** Empty slots consume the same simulated delay draws without
+blocking jump results. The [controlled runs](audit/movement-foundation.md#change-2-review)
+separate individual, net and displayed movement. The previous 4.554-yard event was stale
+replay. At 15% loss all four copies of 17246 were lost. A separate two-step delay in
+accepting the confirmed takeoff of 17292 remains for review. No change to casting or tuning.
+
 ## Playing without WoW's files
 
 `data/content_sets.txt` lists what the programs load together: `wow` reads pictures, bodies and sounds from the developer's own client, `free` uses what lies in

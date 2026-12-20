@@ -26,8 +26,9 @@ import std.math : atan2, PI;
 struct Report
 {
     int answers;                /// that reached the player
-    int corrections;            /// of them, those that were off by more than a centimetre
+    int corrections;            /// individual result or snapshot corrections over 0.011 yards
     double largest = 0;         /// correction, in yards
+    double largestNet = 0;      /// physical displacement over all deliveries in one step
     double roughest = 0;        /// the longest way that the own unit was shown to go in one step, in yards
     double enemyOff = 0;        /// the most that the enemy was shown away from where it had been, in yards
     double enemyRoughest = 0;
@@ -102,7 +103,12 @@ Report play(Tables tables, const MapTables places, Quality quality, uint seconds
                 Pose(world.now, body_.position, body_.facing, body_.medium), queue.jumpSerial, queue.jumpThrough,
                 quality.inOrder ? results : null), ms);
             if (!quality.inOrder)
-                outcomes.send(results, ms);
+            {
+                if (results.length)
+                    outcomes.send(results, ms);
+                else
+                    outcomes.idle(ms);
+            }
             results = null;
         }
 
@@ -115,6 +121,7 @@ Report play(Tables tables, const MapTables places, Quality quality, uint seconds
                 report.largest = max(report.largest, off);
             }
         }
+        const beforeDelivery = mover.state.body_.position;
         foreach (batch; outcomes.receive(ms))
             foreach (result; batch)
                 measure(mover.result(result));
@@ -130,6 +137,8 @@ Report play(Tables tables, const MapTables places, Quality quality, uint seconds
                 continue;
             report.answers++;
         }
+        if (now > warmUp)
+            report.largestNet = max(report.largestNet, length(mover.state.body_.position - beforeDelivery));
         if (!heard)
             continue;
         const time = clock.tick(now);
