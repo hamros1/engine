@@ -2,7 +2,7 @@
 module engine.client.play;
 
 import engine.client.input.actions : Actions;
-import engine.client.targeting : candidatesOf, PickFrame, Targeting;
+import engine.client.targeting : candidatesOf, Targeting;
 import engine.client.view.presentation : Presentation;
 import engine.core.input : InputEvent, MouseButton;
 import engine.core.time : ticksPerSecond;
@@ -49,19 +49,27 @@ final class Play
         actions.handle(event);
         if (event.kind == InputEvent.Kind.buttonDown &&
             (event.button == MouseButton.left || event.button == MouseButton.right))
-            targeting.pressed = presentation.displayed.saved();
+        {
+            const view = presentation.displayed;
+            targeting.hasPress = view.size[0] > 0 && view.size[1] > 0;
+            if (targeting.hasPress)
+                targeting.pressed = view.at(event.x / view.size[0] * 2 - 1, 1 - event.y / view.size[1] * 2, world);
+        }
         if (event.kind == InputEvent.Kind.buttonUp)
         {
             float x, y;
-            const button = actions.click(targeting.pressed.size, x, y);
-            if (button)
+            const button = actions.controls.takeClick(x, y);
+            if (button && targeting.hasPress)
             {
                 targeting.clicked = button;
-                targeting.picked = targeting.pressed.at(x, y, world);
+                targeting.picked = targeting.pressed;
             }
         }
-        if (event.kind == InputEvent.Kind.focusLost || !actions.controls.wantsMouse)
-            targeting.pressed = PickFrame.init;
+        if (!actions.controls.wantsMouse)
+        {
+            targeting.hasPress = false;
+            targeting.pressed = UnitId.init;
+        }
         if (actions.toggle)
             notices ~= Notice(presentation.speaker.toggle());
         if (actions.press)

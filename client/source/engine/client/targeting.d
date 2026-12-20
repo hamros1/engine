@@ -34,18 +34,13 @@ Candidate[] candidatesOf(const World world, UnitId self, Candidate[] storage = n
     return storage[0 .. count];
 }
 
-/// The last drawn view. A press takes a copy so another picture cannot move its candidates.
+/// The last drawn view. Resolve the ray once, at button-down.
 struct PickFrame
 {
     Camera camera;
     float[2] size = 0;
     float aspect;
     Candidate[] candidates;
-
-    PickFrame saved() const @safe
-    {
-        return PickFrame(camera, size, aspect, candidates.dup);
-    }
 
     void renumber(const Moves moves) @safe pure
     {
@@ -67,7 +62,8 @@ struct Targeting
     private enum double forgetsAfter = 3000, sortsAgainAfter = 1000;
 
     UnitId target;
-    PickFrame pressed;
+    bool hasPress;           /// A press in a valid viewport, including empty sky.
+    UnitId pressed;          /// winner at button-down, or none if it has since left
     MouseButton clicked;
     UnitId picked;           /// awaiting the command step after button-up
     private UnitId[] order;
@@ -144,7 +140,7 @@ struct Targeting
     void renumber(const Moves moves)
     {
         target = moves.now(target);
-        pressed.renumber(moves);
+        pressed = moves.now(pressed);
         picked = moves.now(picked);
         UnitId[] kept;
         size_t passed;
@@ -196,7 +192,8 @@ UnitId pick(const Candidate[] all, Vec3 from, Vec3 way, float height, scope bool
         const at = reach(from - one.feet, way, 0.5f, one.alive ? height : 0.5f);
         if (at < 0 || !isClear(from, from + way * at))
             continue;
-        if (!best || one.alive && !bestAlive || one.alive == bestAlive && at < nearest)
+        // A unit can leave after rendering. Its cylinder still wins the ray with id zero.
+        if (nearest == float.infinity || one.alive && !bestAlive || one.alive == bestAlive && at < nearest)
         {
             best = one.id;
             bestAlive = one.alive;

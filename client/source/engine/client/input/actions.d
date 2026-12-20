@@ -3,7 +3,7 @@ module engine.client.input.actions;
 
 import engine.client.input.controls : Controls;
 import engine.client.models : PlateChoice;
-import engine.core.input : InputEvent, Key, MouseButton;
+import engine.core.input : InputEvent, Key;
 
 struct Actions
 {
@@ -49,15 +49,5 @@ struct Actions
             break;
         default: break;
         }
-    }
-
-    MouseButton click(float[2] size, out float x, out float y)
-    {
-        const button = controls.takeClick(x, y);
-        if (!button || size[0] <= 0 || size[1] <= 0)
-            return MouseButton.none;
-        x = x / size[0] * 2 - 1;
-        y = 1 - y / size[1] * 2;
-        return button;
     }
 }

@@ -196,7 +196,7 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.view.impact` | The decaying camera offset for the participants |
 | `client.view.fighter` | Prepared bodies and equipment, their positions and scene instances |
 | `client.view.presentation` | Applies events and prediction to the stage, sounds and HUD. Fills the camera, frame and overlay. Keeps the displayed view for picking |
-| `client.targeting` | Selection, tab order, focus, assist. World clicks use the displayed view at button-down. Selection depends only on the supplied data |
+| `client.targeting` | Selection, tab order, focus, assist. World clicks resolve one identity from the displayed view at button-down. Release qualifies the click. Selection depends only on the supplied data |
 | `client.camera` | Third-person camera, with collision |
 | `client.input` | Key bindings, action bars, macros |
 | `client.input.actions` | Common fight keys, mouse actions and modifiers. Clicks use the position on the button press even if focus arrives later. Studio keeps its own shortcuts |

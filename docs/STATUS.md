@@ -73,8 +73,10 @@ Cast feedback now accepts an explicit indication of uncertain movement. The sign
 until reconciliation supplies it. Ordinary input in flight keeps immediate prediction. Escape gives a visible
 cast priority over the outstanding uncertain requests. The original Beam recording remains unresolved.
 World clicks use the last rendered camera after shake, viewport and displayed candidate positions at
-button-down. Only a click commits a selection. Pending identities follow renumbering. The camera advances
-only through the ordinary update and render path. Stop here for review before any jump protocol.
+button-down. Only a click commits a selection. Renumbering carries the winning unit through release
+and the command step. A vanished winner means no hit, even with another enemy behind it.
+Camera placement and smoothing stay on the ordinary render and update path.
+Stop here for review before any jump protocol.
 
 ## Playing without WoW's files
 

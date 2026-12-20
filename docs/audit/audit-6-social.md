@@ -384,6 +384,8 @@ ground (`cameraPivot`), water, the five saved views, running on by itself, other
 Rechecked UIUtil/InputControl.cpp (SetControlBit and UnsetControlBit) and Camera.cpp
 (GetCameraDistance). Our choice for a server-corrected view is to keep the rendered camera after
 obstruction and shake, with its viewport and the visible bodies at their rendered feet.
-Button-down captures that view. Button-up distinguishes clicking from dragging. Selection and right-click
+Button-down picks the winner from that view once. Only its identity survives the press.
+If it disappears before the command step, the click hits nothing, even with another unit
+behind it or in its old slot. Button-up distinguishes clicking from dragging. Selection and right-click
 attack still enter the normal command step. Picking tests the ray against the map, without another
 camera placement or smoothing step. Renumbering carries surviving identities through both waits.
