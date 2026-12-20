@@ -13,11 +13,10 @@ import std.sumtype : match;
 struct Feedback
 {
     private SpellId aiming;
-    private bool[uint] instant;
-    private uint[uint] launched;            /// accepted instant motions awaiting CastEnded, by spell
+    private SpellId[uint] instant;       /// motions still awaiting a launch, by request
 
     CastFailure press(ref ClientState client, World world, UnitId own, SpellId spell, UnitId target,
-        ushort number, out wire.CastSpell message)
+        ushort number, out wire.CastSpell message, out bool predictInstant)
     {
         auto caster = world.unit(own);
         const reason = whyNot(world, caster, spell, target, false);
@@ -40,55 +39,36 @@ struct Feedback
         // The first bar can already be running while the server's reply is in flight.
         const waitForStart = queued || client.world.casts.shown.spell;
         message = client.press(spell, number, times.castMs, times.globalMs, waitForStart);
-        if (!times.castMs && !waitForStart)
-            instant[message.request] = true;
+        predictInstant = !times.castMs && !waitForStart;
         return CastFailure.none;
     }
 
-    bool predictInstant(uint request) const
+    void shown(uint request, SpellId spell)
     {
-        return instant.get(request, false);
+        instant[request] = spell;
     }
 
-    /// Only undo a motion that actually began on this request.
-    bool refused(const ref wire.CastAnswer answer)
+    /// Take back or confirm only a motion that actually began on this request.
+    bool take(uint request, SpellId spell)
     {
-        if (!instant.remove(answer.request))
-            return false;
-        if (answer.result != wire.CastResult.done)
-            return true;
-        ++launched[answer.spell];
-        return false;
+        return request && instant.get(request, SpellId.init) == spell && instant.remove(request);
     }
 
-    bool corrected(SpellId spell)
+    bool predicted(UnitId own, const ref GameEvent event, uint request)
     {
-        if (!launched.get(spell.value, 0))
-            return false;
-        --launched[spell.value];
-        return true;
-    }
-
-    /// The launch of an accepted instant has already been shown once.
-    bool predicted(UnitId own, const ref GameEvent event)
-    {
-        bool shown;
+        bool played;
         event.match!(
             (const CastLaunched done) {
                 if (done.caster == own)
                 {
                     aiming = SpellId.init;
-                    if (launched.get(done.spell.value, 0))
-                    {
-                        --launched[done.spell.value];
-                        shown = true;
-                    }
+                    played = take(request, done.spell);
                 }
             },
             (const CastStopped stop) { if (stop.caster == own) aiming = SpellId.init; },
             (const _) {},
         );
-        return shown;
+        return played;
     }
 
     bool followCast(SpellId spell, out SpellId ended)

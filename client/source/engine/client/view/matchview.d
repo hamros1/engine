@@ -22,6 +22,7 @@ final class MatchView
     World world;
     UnitId own;
     string[] names;
+    uint[size_t] launchRequests;        /// own requests by event index, outside the shared game events
     Moves moves;                        /// as of the last time that arrange returned true
     private ushort[] ids;
     private UnitId[ushort] indices;
@@ -93,6 +94,7 @@ final class MatchView
     void update(const ref Picture picture, double serverTime)
     {
         world.events = null;
+        launchRequests = null;
         world.ended = picture.match.phase == wire.MatchPhase.over;
         world.now = world.ended ? picture.latest : Tick(max(picture.latest.number, cast(long) serverTime));
         world.lastAuraId = 0;
@@ -208,6 +210,8 @@ final class MatchView
             const spell = SpellId(end.spell);
             if (end.how == wire.CastEnd.launched)
             {
+                if (picture.endRequests[i])
+                    launchRequests[world.events.length] = picture.endRequests[i];
                 world.emit(CastLaunched(caster, spell, target));
                 if (caster == own)
                 {
