@@ -113,7 +113,6 @@ final class MatchView
             if (unit.id == own)
             {
                 unit.body_ = picture.own.state.body_;
-                unit.body_.position = picture.own.shown;
                 unit.uses = picture.uses.dup;
                 unit.cooldowns = null;
                 foreach (spell, until; picture.cooldowns)

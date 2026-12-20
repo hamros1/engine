@@ -180,6 +180,7 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.online` | Drives an open connection and the existing client state. Translates commands and messages and advances the match view |
 | `client.play` | Joins actions, targeting and presentation. Returns commands immediately to their caller and queues notices for the app |
 | `client.predict` | The input ring, replay and smoothing; the predicted cast bar, global cooldown and swing of own instant attacks |
+| `client.predict.jumps` | Original sampled jumps, their outcomes and the two owner reports waiting for reliable delivery |
 | `client.predict.snapshots` | Decodes the owner movement state and the position and medium shared with spawns and remote movers |
 | `client.predict.feedback` | Separates submission from prediction. Reports which casts to show, confirm or undo. Has no sound, HUD or animation calls |
 | `client.view` | Interpolated positions of other units, animation choice |
@@ -393,7 +394,7 @@ T decode(T)(const(ubyte)[] body_);          // the whole body or an exception
 connection. No version number to forget. **Frozen forever:** opcode 1 is `Hello` and its first 8 bytes are the hash, opcode 2 is `Refused`. The
 server reads the hash before it decodes the rest, so even a client with another `Hello` is told "update your client".
 
-Further rules, from [audit 8](docs/audit/audit-8-connection.md), which lists the 26 messages of the slice:
+Further rules, from [audit 8](docs/audit/audit-8-connection.md), which lists the 27 messages of the slice:
 
 - The message declares its channel, the session state it is allowed in, its highest rate and its largest size. The call site chooses nothing.
 - Everything the server says about the world carries its tick. The two channels are not ordered against each other.
@@ -403,6 +404,9 @@ Further rules, from [audit 8](docs/audit/audit-8-connection.md), which lists the
 - The largest size of a message is computed from its fields and limits. An unreliable one above 1,148 bytes, or a `Hello` above 510, does not compile.
 - On the single ordered connection, the client replies to each `EnterArea` with `AreaReady` carrying the match id before sending commands.
   The server ignores area commands until that reply. A future separate channel would need its own way of identifying the match.
+- Owner movement inputs identify jump presses within this connection and match. `JumpResult` is reliable, while
+  `Snapshot` carries a result serial and an input finality boundary on every part. Never infer takeoff from `lastInput`.
+  Independent datagrams would need a session generation on movement and results before they could cross area boundaries.
 - Unit ids on the wire are given out by the area and say nothing about the account, the character or the node.
 
 **Transport** moves opaque frames and never looks inside:

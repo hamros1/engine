@@ -18,6 +18,7 @@ import engine.game.rules : Rules;
 import engine.game.step : Command, Move, step, UseSpell;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
+import engine.protocol.messages : JumpResult;
 import engine.server.intent : InputQueue;
 import std.algorithm : max;
 import std.math : atan2, PI;
@@ -42,6 +43,8 @@ private struct Answer
 {
     OwnState own;
     Pose enemy;
+    uint jumpSerial, jumpThrough;
+    JumpResult[] results;
 }
 
 /// Calm: the enemy does nothing, so that the line is the only cause of trouble.
@@ -59,6 +62,10 @@ Report play(Tables tables, const MapTables places, Quality quality, uint seconds
 
     auto up = Line!(MoveInput[])(quality, seed, 1);
     auto down = Line!Answer(quality, seed, 2);
+    auto reliable = quality;
+    reliable.inOrder = true;
+    auto outcomes = Line!(JumpResult[])(reliable, seed, 5); // ours, independent of movement and keys
+    JumpResult[] results;
     InputQueue queue;
     auto mover = Mover(map, world.rules.movement, ownState(world, own, 0));
     ServerClock clock;
@@ -80,32 +87,48 @@ Report play(Tables tables, const MapTables places, Quality quality, uint seconds
 
         // the server
         foreach (inputs; up.receive(ms))
-            queue.receive(inputs);
+            results ~= queue.receive(inputs, cast(uint) world.now.number);
         const before = world.unit(own).body_.position;
         enemyKeys.next(now);
         step(world, [Command(own, typeof(Command.action)(moveOf(queue.take())))]
             ~ hinder(world, enemy, own, tricks, enemyKeys, now));
+        results ~= queue.finish(cast(uint) world.now.number, world.unit(own).tookOff);
         report.travelled += length(world.unit(own).body_.position - before);
         enemyWas ~= world.unit(enemy).body_.position;
         if (now % sendsStateEvery == 0)
         {
             const body_ = world.unit(enemy).body_;
             down.send(Answer(ownState(world, own, queue.lastInput),
-                Pose(world.now, body_.position, body_.facing, body_.medium)), ms);
+                Pose(world.now, body_.position, body_.facing, body_.medium), queue.jumpSerial, queue.jumpThrough,
+                quality.inOrder ? results : null), ms);
+            if (!quality.inOrder)
+                outcomes.send(results, ms);
+            results = null;
         }
 
         // the client again
+        void measure(float off) @safe
+        {
+            if (now > warmUp)
+            {
+                report.corrections += off > 0.011;
+                report.largest = max(report.largest, off);
+            }
+        }
+        foreach (batch; outcomes.receive(ms))
+            foreach (result; batch)
+                measure(mover.result(result));
         foreach (answer; down.receive(ms))
         {
-            const off = mover.answer(answer.own);
+            foreach (result; answer.results)
+                measure(mover.result(result));
+            measure(mover.answer(answer.own, answer.jumpSerial, answer.jumpThrough));
             clock.heard(answer.own.at, now);
             track.heard(answer.enemy);
             heard = true;
             if (now <= warmUp)
                 continue;
             report.answers++;
-            report.corrections += off > 0.011;
-            report.largest = max(report.largest, off);
         }
         if (!heard)
             continue;

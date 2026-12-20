@@ -137,7 +137,11 @@ The client sends what the player **wants**, never where they are:
    The numbers of the samples (buttons, facing and pitch) follow from their order. Studio sends one per step.
 2. The server runs the same `game` movement step and replies with the authoritative tick, state and last input number.
    That number can include guesses or skips. It does not confirm that a press succeeded.
-3. The client drops inputs through that number and replays the rest from the server's state. It smooths a small difference and jumps for a large one.
+3. The server records actual takeoff in the shared step. `server.jumps` tracks jump identity through guesses, skips
+   and late recovery. The oldest of overlapping carried presses represents one attempt. A known discarded press expires.
+   The owner receives reliable outcomes and a snapshot boundary for missing inputs. See audit 8 §4.5.
+   The owner reconciles from a covering report, retaining a provisional jump through unresolved guesses.
+   Spell checks use the predicted body. Camera, picking and effects use the smoothed display.
 4. A visible death also brings a snapshot. Zero health ends steering immediately. A body in the air continues to fall.
 5. The last tick of a match always sends a snapshot. Once the result is known the client shows the final state. No outstanding input can change it.
 

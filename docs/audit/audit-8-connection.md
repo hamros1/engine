@@ -215,6 +215,7 @@ enum MoverFlag : ubyte { inAir, inWater, alive, mayTurn, held }                 
 enum UnitKind : ubyte { player = 1, creature = 2, pet = 3 }
 enum PowerKind : ubyte { mana = 1, energy = 2, rage = 3 }
 enum RemoveReason : ubyte { outOfRange = 1, hidden = 2, gone = 3 }
+enum JumpResultKind : ubyte { started = 1, refused = 2, coalesced = 3, expired = 4 } // ours
 enum CastEnd : ubyte { launched = 1, stopped = 2, interrupted = 3 }
 enum CastResult : ubyte { done = 0, unknownSpell = 1, dead, stunned, casting, globalCooldown, cooldown, lockedOut, inCombat, needsStealth, noTarget,
     badTarget, targetDead, cannotSee, outOfRange, notFacing, notInSight, moving, notEnoughPower, needsComboPoints, dropped }
@@ -241,7 +242,7 @@ enum MatchPhase : ubyte { waiting = 1, running = 2, over = 3 }
 | 13 | `EnterArea` | C | R | logged in, in area | | uint tick, uint map, uint matchId, uint rules, ushort you, float[3] origin |
 | 14 | `SpawnUnit` | C | R | in area | | uint tick, ushort unit, UnitKind kind, uint definition, ushort owner, ubyte side, ubyte level, string[≤24] name, float[3] position, ushort facing, uint health, uint maxHealth, PowerKind powerKind, ushort power, ushort maxPower, MoverFlag flags, AuraState[≤64] auras {ubyte slot, uint spell, ushort caster, ubyte stacks, uint remainingMs, uint durationMs} |
 | 15 | `RemoveUnit` | C | R | in area | | uint tick, ushort unit, RemoveReason why |
-| 16 | `Snapshot` | C | U | in area | | uint tick, uint lastInput, Self self {float[3] position, float[3] velocity, float forwardSpeed, float backwardSpeed, MoverFlag flags, ushort facing}, Mover[≤90] movers {ushort unit, ushort[3] position, ushort facing, MoverFlag flags} |
+| 16 | `Snapshot` | C | U | in area | | uint tick, uint lastInput, Self self {float[3] position, float[3] velocity, float forwardSpeed, float backwardSpeed, MoverFlag flags, ushort facing}, Mover[≤90] movers {ushort unit, ushort[3] position, ushort facing, MoverFlag flags}, uint jumpSerial, uint jumpThrough |
 | 17 | `Vitals` | C | R | in area | | uint tick, ushort unit, uint health, ushort power, ubyte comboPoints |
 | 18 | `CastStarted` | C | R | in area | | uint tick, ushort caster, uint spell, ushort target, ushort castMs, ushort elapsedMs |
 | 19 | `CastEnded` | C | R | in area | | uint tick, ushort caster, uint spell, ushort target, CastEnd how, ushort by |
@@ -252,6 +253,7 @@ enum MatchPhase : ubyte { waiting = 1, running = 2, over = 3 }
 | 24 | `CastDelayed` | C | R | in area | | uint tick, ushort caster, ushort ms |
 | 25 | `Cooldowns` | C | R | in area | | uint tick, Cooldown[≤64] list {uint spell, uint ms}, ushort globalMs |
 | 26 | `AreaReady` | S | R | in area | 4 | uint matchId |
+| 27 | `JumpResult` | C | R | in area | | uint tick, uint serial, uint input, uint usedInput, JumpResultKind result |
 
 - **A running match on entry.** Work out the whole visible set before filling aura casters, then send all spawns. A caster outside the set remains zero.
   The spawn supplies position, facing and movement flags. See “Movement on spawn” below.
@@ -283,7 +285,13 @@ enum MatchPhase : ubyte { waiting = 1, running = 2, over = 3 }
   Our match id and rate are ours. Each `EnterArea` gets an `AreaReady` before the first command. Until it arrives for the current match, the server
   ignores area commands from that session. Both channels use the same TCP stream, so old inputs still on their way cannot start the next match's input queue.
   This changes the generated protocol hash. It would not protect a separate datagram channel.
-- **Snapshot:** without movers its body is 45 bytes, and each mover adds 12: 1,125 at 90. More than that goes in a second one with the same tick. `forwardSpeed` and `backwardSpeed` are factors, and `held` means a root or a stun:
+- **JumpResult** goes only to the owner. Its 17 bytes plus framing cost 21 bytes. Serials start at one.
+  Input identifies the original press, usedInput the actual attempt (zero if there was none).
+  The result tick records resolution. A retry of an input cannot execute twice. An entirely absent input has no result.
+- Each owner snapshot part carries the same highest incorporated result serial and highest consecutive
+  input through which no jump remains recoverable. Both start at zero. A missing result delays finality,
+  even when the movement report arrives first. The extra eight bytes cost 160 B/s at 20 reports/s without splits.
+- **Snapshot:** without movers its body is 53 bytes, and each mover adds 12: 1,133 at 90. More than that goes in a second one with the same tick. `forwardSpeed` and `backwardSpeed` are factors, and `held` means a root or a stun:
   the client needs all three to predict itself (audit 14).
   WC:Object/Movement.cpp:2020 and Object/MovementShared.cpp:1693-1697 put facing in movement status. TC:Server/Packets/MovementPackets.cpp:26
   and CM:Entities/Unit.cpp:194 both write orientation with position. Our server decides whether a turn is allowed. The owner's snapshot therefore

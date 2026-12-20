@@ -37,7 +37,8 @@ struct MoveLimits
 
 private enum float stepSeconds = 1.0f / ticksPerSecond;
 
-void stepBody(const CollisionMap map, const ref MovementDef rules, ref Body body_, MoveLimits limits)
+/// True only if this step applied its ground or water jump impulse, even if it immediately collided.
+bool stepBody(const CollisionMap map, const ref MovementDef rules, ref Body body_, MoveLimits limits)
     pure nothrow @nogc @safe
 {
     const jumps = body_.jump && !limits.held;
@@ -51,8 +52,7 @@ void stepBody(const CollisionMap map, const ref MovementDef rules, ref Body body
     final switch (body_.medium)
     {
         case Medium.water:
-            swim(map, rules, body_, limits, jumps, depth);
-            break;
+            return swim(map, rules, body_, limits, jumps, depth);
         case Medium.ground:
             body_.velocity = wanted(rules, body_, limits, false);
             if (jumps)
@@ -60,6 +60,7 @@ void stepBody(const CollisionMap map, const ref MovementDef rules, ref Body body
                 body_.velocity.z = rules.jumpSpeed;
                 body_.medium = Medium.air;
                 fly(map, rules, body_, limits);
+                return true;
             }
             else if (body_.velocity != Vec3.init)
                 walk(map, rules, body_);
@@ -68,6 +69,7 @@ void stepBody(const CollisionMap map, const ref MovementDef rules, ref Body body
             fly(map, rules, body_, limits);
             break;
     }
+    return false;
 }
 
 Capsule capsuleAt(const ref MovementDef rules, Vec3 feet) pure nothrow @nogc @safe
@@ -169,7 +171,7 @@ private void fly(const CollisionMap map, const ref MovementDef rules, ref Body b
     }
 }
 
-private void swim(const CollisionMap map, const ref MovementDef rules, ref Body body_, MoveLimits limits, bool jumps,
+private bool swim(const CollisionMap map, const ref MovementDef rules, ref Body body_, MoveLimits limits, bool jumps,
     float depth)
 {
     enum float atSurface = 0.2f;
@@ -179,12 +181,13 @@ private void swim(const CollisionMap map, const ref MovementDef rules, ref Body 
         body_.velocity.z = rules.waterJumpSpeed;
         body_.medium = Medium.air;
         fly(map, rules, body_, limits);
-        return;
+        return true;
     }
     body_.velocity = wanted(rules, body_, limits, true);
     Vec3 delta = body_.velocity * stepSeconds;
     delta.z = min(delta.z, max(0, depth - rules.swimDepth - 0.01f));   // the surface holds it
     body_.position = slideAlong(map, rules, body_.position, delta, false).end;
+    return false;
 }
 
 private float gone(Vec3 from, Vec3 to)

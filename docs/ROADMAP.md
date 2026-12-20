@@ -24,8 +24,8 @@ the [rhythm comparison](audit/audit-11-feel.md#stored-uses-and-the-connection-he
 
 **Movement foundation and [focus loss fix](audit/movement-foundation.md#follow-up-to-the-focus-case) reviewed.** Compare movement
 against `eae1f41`. Keep the shared `stepBody` entry point and the unchanged comparison list.
-Review cast submission and displayed picking before implementing jump outcomes.
-Jump replay, landing and same-tick casting still need the user's approval.
+Cast submission and displayed picking passed review. Verify jump outcomes against the movement foundation.
+Jump reconciliation is approved for implementation. Landing-tick and same-tick casting remain separate decisions.
 
 **Step 4c2, shared fight code in client,** is merged. Read it before step 4d1. See [STATUS](STATUS.md#where-the-work-stands)
 for the comparison and what remains in Studio. Keep two things: only a player choice changes the target with a sound
@@ -92,7 +92,7 @@ In this order. STATUS.md says for each part what is missing.
 | Bodies, armour, animation, camera | `client`, `data/look` | Feet measured against the table |
 | The fight on screen: bars, frames, casts, numbers, nameplates, targeting | `apps/studio`, `client/.../hud.d`, `data/ui` | Played by hand a little, and by a list of keys |
 | Sound | `audio`, `client/.../sounds.d` | Recorded and measured; not judged by ear |
-| The 26 messages | `protocol` | Generated from the structs, tested on fixed bytes |
+| The 27 messages | `protocol` | Generated from the structs, tested on fixed bytes |
 | Encrypted connections | `net` | Tests over real TLS, and `netlab` (section 8) |
 | Matches: what the rules do and what each player is told | `server/.../area.d`, `matches.d` | 20 whole fights read by a client that sees only messages |
 | The client's picture of a match | `client/.../state.d`, `predict/casting.d` | `apps/rehearse` checks both views every tick through the gate and matches, directly and on a delayed line |

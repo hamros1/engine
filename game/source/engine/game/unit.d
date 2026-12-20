@@ -112,6 +112,7 @@ struct Unit
     bool alive = true;
 
     Body body_;
+    bool tookOff;                  /// actual impulse this step, before collision
     int health;
     PowerPool[Power.max + 1] powers;
     double[Stat.max + 1] stats = 0;

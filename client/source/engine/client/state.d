@@ -256,7 +256,7 @@ struct ClientState
             else if (world.match.phase == MatchPhase.over)
                 world.own.reset(world.reported);
             else
-                world.own.answer(world.reported);
+                world.own.answer(world.reported, m.jumpSerial, m.jumpThrough);
             auto unit = &known(world.area.you);
             const body_ = &world.reported.body_;
             unit.pose = Pose(at, body_.position, body_.facing, body_.medium);
@@ -275,6 +275,12 @@ struct ClientState
             if (!unit.flags.has(MoverFlag.alive))
                 unit.track.stop();
         }
+    }
+
+    @Handles(State.inArea) void on(in JumpResult m)
+    {
+        if (world.own && world.match.phase != MatchPhase.over)
+            world.own.result(m);
     }
 
     @Handles(State.inArea) void on(in Vitals m)

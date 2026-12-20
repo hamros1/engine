@@ -180,7 +180,9 @@ final class Area
     void receive(UnitId who, const MoveInput message)
     {
         auto player = &players[who.value - 1];
-        player.inputs.receive(inputsOf(message));
+        // Catch-up and coalescing can settle a press before the next step.
+        foreach (result; player.inputs.receive(inputsOf(message), now))
+            send(who, result);
         player.moves = true;
     }
 
@@ -270,6 +272,9 @@ final class Area
     private void tell(UnitId who, const GameEvent[] events, const AuraChanged[][] changes, bool matchChanged)
     {
         auto player = &players[who.value - 1];
+        // Settle the attempt before taking this step’s snapshot.
+        foreach (result; player.inputs.finish(now, world.unit(who).tookOff))
+            send(who, result);
         const appeared = showNew(who);
         foreach (ref event; events)
             tell(who, events, event);
@@ -300,7 +305,7 @@ final class Area
             }
         if (player.rejoining || sawDeath || world.ended || world.now.number % def.sendEvery == 0)
         {
-            snapshots(world, who, origin, now, player.inputs.lastInput,
+            snapshots(world, who, origin, now, player.inputs,
                 id => knows(who, id), message => send(who, message));
             player.rejoining = false;
         }
@@ -573,10 +578,5 @@ final class Area
         encode(writer, message);
         enum info = messageInfoFor!T;
         players[to.value - 1].outgoing ~= Outgoing(to, info.op, info.channel, writer.bytes.idup);
-    }
-
-    private static ushort idOf(UnitId id) pure nothrow @nogc
-    {
-        return cast(ushort) id.value;
     }
 }

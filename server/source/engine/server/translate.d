@@ -7,13 +7,18 @@ import engine.game.control : Button, GameInput = MoveInput;
 import engine.game.defs : Power;
 import engine.game.events : AuraEnd, CastFailure, Outcome;
 import engine.game.movement : MoveLimits;
-import engine.game.unit : Body, Medium;
+import engine.game.unit : Body, Medium, UnitId;
 import engine.protocol.messages;
 import engine.protocol.units : decodeFacing;
 import std.algorithm : clamp;
 import std.conv : to;
 
 @safe:
+
+ushort idOf(UnitId id) pure nothrow @nogc
+{
+    return cast(ushort) id.value;
+}
 
 CastResult resultOf(CastFailure reason) pure
 {

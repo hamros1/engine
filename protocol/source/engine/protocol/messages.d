@@ -193,6 +193,7 @@ struct Snapshot
     uint tick, lastInput;
     Self self;
     @MaxLength(90) Mover[] movers;
+    uint jumpSerial, jumpThrough;
 }
 
 @ToClient(Opcode.vitals) @OnChannel(Channel.reliable) @AllowedIn(State.inArea)
@@ -298,6 +299,15 @@ struct AreaReady
     uint matchId;
 }
 
+enum JumpResultKind : ubyte { started = 1, refused = 2, coalesced = 3, expired = 4 }
+
+@ToClient(Opcode.jumpResult) @OnChannel(Channel.reliable) @AllowedIn(State.inArea)
+struct JumpResult
+{
+    uint tick, serial, input, usedInput;
+    JumpResultKind result;
+}
+
 alias Messages = AliasSeq!(Hello, Refused, Welcome, Ping, Pong, Goodbye, MoveInput, CastSpell, StopCasting,
     SetAttack, CancelAura, SetTarget, EnterArea, SpawnUnit, RemoveUnit, Snapshot, Vitals, CastStarted,
-    CastEnded, CastAnswer, CombatHit, AuraChanged, MatchState, CastDelayed, Cooldowns, AreaReady);
+    CastEnded, CastAnswer, CombatHit, AuraChanged, MatchState, CastDelayed, Cooldowns, AreaReady, JumpResult);

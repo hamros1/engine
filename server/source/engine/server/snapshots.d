@@ -8,6 +8,7 @@ import engine.game.world : World;
 import engine.protocol.messages : Mover, MoverFlag, Self, Snapshot;
 import engine.protocol.units : encodeFacing, encodePosition;
 import engine.server.translate : flagsOf;
+import engine.server.intent : InputQueue;
 import std.algorithm : clamp;
 
 @safe:
@@ -17,7 +18,7 @@ Flags!MoverFlag movementFlags(const World world, const ref Unit unit)
     return flagsOf(unit.body_, unit.alive, mayTurn(world, unit), limitsOf(world, unit).held);
 }
 
-void snapshots(const World world, UnitId who, const float[3] origin, uint now, uint lastInput,
+void snapshots(const World world, UnitId who, const float[3] origin, uint now, const ref InputQueue queue,
     scope bool delegate(UnitId) @safe knows, scope void delegate(Snapshot) @safe send)
 {
     const own = &world.unit(who);
@@ -33,7 +34,7 @@ void snapshots(const World world, UnitId who, const float[3] origin, uint now, u
     do
     {
         const part = movers.length < most ? movers.length : most;
-        send(Snapshot(now, lastInput, self, movers[0 .. part]));
+        send(Snapshot(now, queue.lastInput, self, movers[0 .. part], queue.jumpSerial, queue.jumpThrough));
         movers = movers[part .. $];
     }
     while (movers.length);

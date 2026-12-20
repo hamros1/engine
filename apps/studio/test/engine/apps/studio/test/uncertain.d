@@ -1,4 +1,4 @@
-/// The movement dispute is supplied explicitly. No guessed network delay makes a cast uncertain.
+/// Use a real missed sample to exercise the movement and combat boundary.
 module engine.apps.studio.test.uncertain;
 
 import engine.apps.studio.test.online : Pair;
@@ -8,6 +8,8 @@ import engine.apps.studio.tables : LookTables;
 import engine.assets.content : Content;
 import engine.core.input : Key;
 import engine.game.cast_ : whyNot;
+import engine.game.control : OwnState;
+import std.math : abs;
 import engine.game.defs : ClassId, Power, SpellId;
 import engine.game.events : CastFailure;
 import engine.game.unit : Medium, UnitId;
@@ -28,7 +30,7 @@ private Pair disputed()
 {
     auto pair = new Pair(false, caster, melee, 12, "free");
     press(pair, Key.tab);
-    pair.connections[0].client.world.own.movementUncertain = true;
+    missed(pair);
     return pair;
 }
 
@@ -83,7 +85,7 @@ unittest // Visible wins, even with an older unresolved submission. Later presse
     auto pair = disputed();
     auto client = &pair.connections[0].client;
     press(pair, Key.digit3);
-    client.world.own.movementUncertain = false;
+    corrected(pair);
     press(pair, Key.digit3);
     assert(client.world.casts.shown.requestNumber == 2);
     press(pair, Key.escape);
@@ -91,7 +93,7 @@ unittest // Visible wins, even with an older unresolved submission. Later presse
     client.on(wire.CastAnswer(41, 2, beam.value, wire.CastResult.moving));
     press(pair, Key.escape);
     expect(pair, [], [1]);
-    client.world.own.movementUncertain = true;
+    missed(pair);
     press(pair, Key.digit1);
     press(pair, Key.escape);
     expect(pair, [3], [3]);
@@ -136,6 +138,7 @@ unittest // A queued request gets no answer until it runs or drops. Cancel befor
     auto client = &pair.connections[0].client;
     press(pair, Key.digit1);
     pair.run(59); // 1500 ms with 784 haste gives 1210 ms or 73 ticks. 14 left, inside the 24 tick queue window.
+    missed(pair); // The earlier flight has landed. Dispute this queued press too.
     press(pair, Key.digit3);
     pair.run(3);
     assert(!client.world.casts.shown.spell && client.world.casts.canStop);
@@ -180,8 +183,8 @@ unittest // First failure wins. Range can hide either missing energy or missing 
         return feedback.press(link.client, world, first, SpellId(id), target, link.view.number(target), message, predict);
     }
 
+    missed(pair);
     unit.powers[Power.energy].parts = 0;
-    link.client.world.own.movementUncertain = true;
     assert(check(16) == CastFailure.notEnoughPower && !message.request);
     assert(check(17) == CastFailure.needsComboPoints && !message.request);
     assert(check(16, UnitId.init) == CastFailure.noTarget && !message.request);
@@ -200,7 +203,8 @@ unittest // First failure wins. Range can hide either missing energy or missing 
     unit.body_.facing = 3;
     assert(whyNot(world, *unit, SpellId(16), other, false) == CastFailure.notFacing);
     assert(check(16) == CastFailure.none && message.target == 2 && !predict);
-    link.client.world.own.movementUncertain = false;
+    corrected(pair);
+    unit.body_.facing = 3;
     assert(check(16) == CastFailure.notFacing && !message.request);
 }
 
@@ -242,7 +246,7 @@ unittest // Cover in the local view, and a real refusal from the server with onl
 
     auto far = new Pair(true, melee, caster, 12, "free");
     auto client = &far.connections[0].client;
-    client.world.own.movementUncertain = true;
+    missed(far);
     press(far, Key.tab);
     press(far, Key.digit1);
     assert(client.world.casts.canStop && !client.world.casts.shown.globalLeft(client.nowMs));
@@ -257,4 +261,198 @@ unittest // Cover in the local view, and a real refusal from the server with onl
         }
     }
     assert(answers == 1 && !client.world.casts.canStop);
+}
+
+private void corrected(Pair pair)
+{
+    auto link = pair.connections[0];
+    auto picture = &link.client.world;
+    OwnState grounded = picture.reported;
+    grounded.lastInput = picture.own.state.lastInput;
+    grounded.at.number = picture.latest.number + 2;
+    picture.own.answer(grounded, 0, grounded.lastInput);
+    assert(!picture.own.movementUncertain);
+    link.view.update(*picture, picture.latest.number);
+}
+
+/// Simulate the missing packet. This press exists only in the owner's history.
+private void missed(Pair pair)
+{
+    import engine.core.flags : Flags;
+    import engine.game.control : Button;
+
+    auto link = pair.connections[0];
+    auto picture = &link.client.world;
+    OwnState guess = picture.own.state;
+    auto message = link.client.move(Flags!Button(Button.jump), guess.body_.facing);
+    guess.lastInput = message.newest;
+    if (picture.latest > guess.at)
+        guess.at = picture.latest;
+    ++guess.at.number;
+    picture.own.answer(guess, 0, message.newest - 1);
+    link.view.update(*picture, picture.latest.number);
+    assert(picture.own.state.body_.medium == Medium.air && picture.own.movementUncertain);
+}
+
+unittest // A missing standing jump must not suppress a legal Beam or predict a visible cast.
+{
+    foreach (set; ["free", "wow"])
+    {
+        auto pair = new Pair(false, caster, melee, 12, set);
+        press(pair, Key.tab);
+        missed(pair);
+        auto client = &pair.connections[0].client;
+        press(pair, Key.digit3);
+        assert(client.world.casts.canStop && !client.world.casts.shown.spell);
+        assert(!client.world.casts.shown.globalLeft(client.nowMs));
+        pair.run(5);
+        assert(client.world.casts.shown.spell == beam && client.world.casts.shown.requestNumber == 1);
+    }
+}
+
+unittest // At 4.75 yards the extra 0.144545 vertical yards cross the five-yard melee limit.
+{
+    import engine.core.math : length;
+
+    foreach (set; ["free", "wow"])
+    foreach (reverse; [false, true])
+    {
+        auto pair = new Pair(false, melee, caster, 4.75, set);
+        press(pair, Key.tab);
+        auto link = pair.connections[0];
+        auto picture = &link.client.world;
+        OwnState at = picture.own.state;
+        const target = link.view.world.unit(other).body_.position;
+        at.body_.medium = Medium.air;
+        at.body_.position.z = target.z + (reverse ? 1.435561f : 1.580106f);
+        picture.own.reset(at);
+        ++at.at.number;
+        at.body_.position.z = target.z + (reverse ? 1.580106f : 1.435561f);
+        picture.own.answer(at);
+        link.view.update(*picture, picture.latest.number);
+        const physical = link.view.world.unit(first).body_.position;
+        const shown = pair.windows[0].feet(first);
+        assert(!picture.own.movementUncertain && physical == at.body_.position && shown == picture.own.shown);
+        assert((length(target - physical) <= 5) == !reverse && (length(target - shown) <= 5) == reverse);
+        assert(pair.windows[0].screen.slots[0].tooFar == reverse);
+        press(pair, Key.digit1);
+        assert(abs(picture.casts.shown.globalLeft(link.client.nowMs) - (reverse ? 0 : 1000)) < 1e-9);
+        expect(pair, reverse ? [] : [1u], []);
+    }
+}
+
+unittest // Attack early, around the acknowledgement, and late in successive ordinary flights.
+{
+    foreach (set; ["free", "wow"])
+    foreach (delayed; [false, true])
+    {
+        auto pair = new Pair(delayed, caster, melee, 12, set);
+        auto link = pair.connections[0];
+        auto picture = &link.client.world;
+        press(pair, Key.tab);
+        uint request;
+        foreach (pressAt; [1, 13, 36])
+        {
+            press(pair, Key.space);
+            uint answers, launches;
+            ++request;
+            foreach (frame; 1 .. 121)
+            {
+                pair.run(1);
+                assert(!picture.own.movementUncertain);
+                if (frame == pressAt)
+                {
+                    assert(picture.own.state.body_.medium == Medium.air);
+                    press(pair, Key.digit1);
+                    assert(abs(picture.casts.shown.globalLeft(link.client.nowMs) - 1210) < 1e-9);
+                }
+                foreach (answer; picture.answers)
+                {
+                    assert(answer.request == request && answer.result == wire.CastResult.done);
+                    ++answers;
+                }
+                foreach (number; picture.endRequests)
+                    if (number == request)
+                        ++launches;
+            }
+            assert(answers == 1 && launches == 1);
+        }
+    }
+}
+
+unittest // Smoothing across a facing boundary or the edge of a pillar cannot decide eligibility.
+{
+    import engine.core.math : Vec3;
+
+    foreach (cover; [false, true])
+    foreach (reverse; [false, true])
+    {
+        auto pair = new Pair(false, cover ? caster : melee, cover ? melee : caster, 3, "free");
+        auto link = pair.connections[0];
+        auto picture = &link.client.world;
+        auto world = link.view.world;
+        OwnState at = picture.own.state;
+        const valid = cover ? Vec3(2, 9, 0) : Vec3(-1, 0, 0);
+        const invalid = cover ? Vec3(2, 6, 0) : Vec3(1, 0, 0);
+        at.body_.position = reverse ? valid : invalid;
+        picture.own.reset(at);
+        ++at.at.number;
+        at.body_.position = reverse ? invalid : valid;
+        picture.own.answer(at);
+        link.view.update(*picture, picture.latest.number);
+        world.unit(other).body_.position = cover ? Vec3(10, 9, 0) : Vec3.init;
+        auto drawn = world.unit(first);
+        drawn.body_.position = pair.windows[0].feet(first);
+        const id = cover ? shard : SpellId(53);
+        const failure = cover ? CastFailure.notInSight : CastFailure.notFacing;
+        assert(whyNot(world, drawn, id, other, false) == (reverse ? CastFailure.none : failure));
+        Feedback feedback;
+        wire.CastSpell message;
+        bool predict;
+        assert(feedback.press(link.client, world, first, id, other, 2, message, predict)
+            == (reverse ? failure : CastFailure.none));
+        assert(predict == !reverse && message.request == (reverse ? 0 : 1));
+    }
+}
+
+unittest // Both modified casts still reach the gate, with no speculative cost, stack use or cooldown.
+{
+    import engine.game.launch : trigger;
+
+    foreach (spec; [melee, caster])
+    {
+        auto pair = new Pair(false, spec, spec == melee ? caster : melee, 3, "free");
+        press(pair, Key.tab);
+        missed(pair);
+        auto link = pair.connections[0];
+        auto world = link.view.world;
+        foreach (_; 0 .. 3)
+            trigger(world, world.unit(first), SpellId(spec == melee ? 66 : 67), first);
+        const before = pair.windows[0].screen;
+        assert(before.slots[2].glows);
+        press(pair, Key.digit3);
+        assert(!link.client.world.casts.shown.spell && !link.client.world.casts.shown.globalLeft(link.client.nowMs));
+        const after = pair.windows[0].screen;
+        assert(after.slots[2].glows && !after.slots[2].cooldownLeft && after.player.power == before.player.power);
+        expect(pair, [1], []);
+    }
+}
+
+unittest // A known target can slip out of local stealth detection. Only the server knows for sure.
+{
+    import engine.game.launch : trigger;
+
+    auto pair = disputed();
+    auto world = pair.connections[0].view.world;
+    trigger(world, world.unit(other), SpellId(22), other);
+    world.unit(first).body_.facing = 3;
+    assert(whyNot(world, world.unit(first), shard, other, false) == CastFailure.cannotSee);
+    const count = pair.windows[0].screen.slots[0].uses;
+    press(pair, Key.digit1);
+    assert(count.length && pair.windows[0].screen.slots[0].uses == count);
+    assert(!pair.windows[0].screen.slots[0].cooldownLeft);
+    assert(!pair.windows[0].screen.hasTarget);
+    auto link = pair.connections[0];
+    link.view.update(link.client.world, link.client.world.latest.number); // The target reappears.
+    expect(pair, [1], []);
 }

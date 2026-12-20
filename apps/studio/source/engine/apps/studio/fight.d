@@ -247,10 +247,10 @@ final class Fight
         return play.presentation.motionOf(id);
     }
 
-    private Vec3 feet(UnitId id) const @safe
+    package Vec3 feet(UnitId id) const @safe
     {
         if (online)
-            return play.world.unit(id).body_.position;
+            return id == play.own ? online.client.world.own.shown : play.world.unit(id).body_.position;
         return lerp(before[id.value - 1], play.world.unit(id).body_.position, left * ticksPerSecond);
     }
 

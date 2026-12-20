@@ -107,4 +107,23 @@ submits with the selected target and withholds prediction. A self action with no
 normal feedback. An earlier definite failure still wins, including cooldowns outside the existing queue.
 An ambiguous spatial failure ahead of power or combo points goes to the server for the whole check.
 There is no retry or extra queue, so each press costs at most one cast request under the same gate limits.
-Unacknowledged movement alone never signals uncertainty. This prerequisite has no jump outcome protocol.
+Unacknowledged movement alone never signals uncertainty. An ordinary matching takeoff awaiting its next snapshot keeps immediate attack prediction.
+
+## Jump reconciliation
+
+A result alone cannot place a body. A usable report has reached the resolution tick and includes the serial.
+Missing presses retire through jumpThrough once all incorporated results are present. Keep the oldest
+blocked report and the newest report. On either arrival use the newest eligible one, otherwise the
+fixed waiting one. Later reports cannot postpone its fixed serial. Authority on life and movement limits
+continues independently. Ignore superseded ticks and repeated results.
+
+Retain one history of 660 numbered samples (ours). At 661 with no usable anchor, retire input 1,
+continue once, send 661 and retain 2–661. The newest known input advances even across server guesses.
+A report through zero cannot restore that gap. A report through one can replay from two. Never fill gaps.
+Earlier reports replay through the original press. A contradictory report crossing an unresolved takeoff
+cannot replace that flight with guessed ground movement. Held velocity, turning and speed restrictions still
+apply. Use current limits without inventing aura boundaries between snapshots.
+
+Uncertainty follows disputed physical outcomes or missing replay history. A matching outcome, ordinary
+inputs in flight, an unrelated serial gap and residual smoothing do not establish it. An actual dispute
+clears with a reconciled continuation or definitive reset. No second predicted body or combat timeline.

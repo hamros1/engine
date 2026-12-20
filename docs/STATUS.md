@@ -69,14 +69,18 @@ remains unresolved.
 visibility and delivery. `client.predict.snapshots` decodes the owner body and movement limits.
 `client.view.showing` holds the same inputs to the animator.
 The packet format, movement and server combat are unchanged.
-Cast feedback now accepts an explicit indication of uncertain movement. The signal is exercised in tests only
-until reconciliation supplies it. Ordinary input in flight keeps immediate prediction. Escape gives a visible
+Cast feedback now accepts an explicit indication of uncertain movement. Jump reconciliation supplies the signal for a disputed flight or exhausted history. Ordinary input in flight keeps immediate prediction. Escape gives a visible
 cast priority over the outstanding uncertain requests. The original Beam recording remains unresolved.
 World clicks use the last rendered camera after shake, viewport and displayed candidate positions at
 button-down. Only a click commits a selection. Renumbering carries the winning unit through release
 and the command step. A vanished winner means no hit, even with another enemy behind it.
 Camera placement and smoothing stay on the ordinary render and update path.
-Stop here for review before any jump protocol.
+
+**Change 2 F.** Jump outcomes are owner-only. Rebuild both ends for the new protocol.
+Server and owner share the takeoff decision. The owner retains at most 660 samples and reconciles
+against a report that covers the outcome. Spell checks and button range use the physical prediction.
+The displayed body, camera, effects and picking retain smoothing. The original Beam recording remains
+unresolved. Casting order, movement rules and the existing queue stay unchanged.
 
 ## Playing without WoW's files
 
@@ -149,7 +153,7 @@ It does not see every shortcut: a new command word without dashes, or a `bool` f
 | `assets` | Plain structs, a bounded reader for our own meshes, animation and RGBA files. Missing: shipping packs and background loading |
 | `apps/studio` | Two windows can fight through the local server on the small arena, with optional line simulation. Offline in Nagrand the other human stands, or comes and uses what it may at random. What happens is also written in the terminal. Also walks a human through a map with the real rules of movement and real walls, or looks at it, straight from the client's files. `apps/cook/import_scene.py` imports the free meshes offline. The D command still inspects maps |
 | `ui`, `uimodel` | Widgets from rows, WoW's anchors, strata and layers, text with outline and shadow, bars, sweeps. Missing: mouse, focus, text input, templates, Lua. **The rows are for now:** with `uiscript` the layout becomes Lua tables (ARCHITECTURE 3.3) |
-| `protocol` | The 26 messages of the slice (audit 8 §4.5): serializer, hash and dispatch are generated from the structs. The client handles all messages sent to it. The gate enforces the rates |
+| `protocol` | The 27 messages of the slice (audit 8 §4.5): serializer, hash and dispatch are generated from the structs. The client handles all messages sent to it. The gate enforces the rates |
 | `audio` | Mixes 32 sounds by WoW's curve of distance, with limits for groups and copies; the player's own come first. The fight has clicks, casts, launches, impacts, swings, hits, parries, cries, steps and fizzles, as rows in `data/look` (audit 11 §10). Missing: missiles in flight, music, places, voices for errors, volume settings. **Nobody has judged it by ear yet** |
 | `net` | In-memory and TLS 1.3 connections, stream framing and acceptance limits, batched writes, a last write at close, packet statistics and seeded line simulation. Linux loopback tested with OpenSSL 3.0.13. Development builds support certificate creation and pins. The gate uses it. The client has been exercised through the in-memory pair, simulated line and Linux TLS loopback |
 

@@ -345,3 +345,37 @@ On both builds `tools/check.sh` ended with `all checks passed`. Both content set
 The original [rhythm list](rhythm.sha256) verified all 254 files before and all 254 after,
 including the 214 Rogue and Mage files and the 40 picture and sound streams for Beam, Impale,
 Pin, Burst and Lash. No hash, tolerance or reference changed.
+
+## Change 2, jump identity
+
+Preserve the measurements above as the original baseline. The numbered input identifies a sampled
+jump. A late press remains eligible across landing. A hold consumes nothing. An ordinary periodic
+skip carries the jump. Startup and backlog discards expire known presses. Resolve at most one attempt
+per step using the original movement code, including water jumps. No cast ordering or steering change.
+See [audit 14](audit-14-prediction.md#jump-reconciliation) for owner replay and [audit 8](audit-8-connection.md)
+for delivery. The earlier unidentified Beam refusal remains unresolved.
+
+### Replaying input 235
+
+The [regression](../../apps/rehearse/test/engine/apps/rehearse/test/jumps.d) uses the recorded
+position, real collision maps, input numbers and the hold at 238. It schedules delivery separately
+from the random link. At step 234 the second player presses jump, then reverses direction on 240.
+The server recovers 235 on input 239 at tick 331. The reports for 327 and 330 cover 236 and 238
+without resolving 235. Neither erases the provisional jump. Only steps 247–252 are uncertain.
+The report for 333 includes the outcome. It covers input 241 and replay ends at 254.
+
+With t in seconds, height is 7.9555 t − 19.2911 t² / 2. At 20 and 16 steps the heights are
+1.580106 and 1.435561 yards. The extra horizontal step during the hold adds 7/60 yard.
+The measured three-dimensional correction is 0.185753 yard with zero immediate display displacement.
+The owner keeps +7 yd/s throughout. The original 3.568186-yard correction reversed that velocity.
+The first residual is 0.157890 yard, after the usual 15% decay. At 4.75 yards horizontally,
+the two heights straddle the five-yard melee limit. Studio tests both orders along with facing
+and sight across a pillar. Button-down picking still uses the rendered frame.
+
+### Protocol comparison
+
+Use the original rhythm manifest and recordings. From the pre-F checkout at 0db10b2 all 254 hashes
+match. After F the 246 unaffected files match exactly. For each of eight connection traces,
+copy the original into memory and replace only the first eight bytes of both Hello bodies,
+hex 21 29 49 c8 7d 2d 5b dc with db 1c db c7 4c 04 53 71. Each resulting SHA-256 equals
+the complete new trace's SHA-256. No changed recording, new list, filtering or tolerance.

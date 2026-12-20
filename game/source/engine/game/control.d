@@ -54,11 +54,11 @@ OwnState ownState(const World world, UnitId id, uint lastInput) @safe
 }
 
 /// One step of one's own unit, as the server will do it if nothing else happens to it.
-void predict(const CollisionMap map, const ref MovementDef rules, ref OwnState state, const MoveInput input)
+bool predict(const CollisionMap map, const ref MovementDef rules, ref OwnState state, const MoveInput input)
     pure nothrow @nogc @safe
 {
     if (state.alive)
         steer(state.body_, moveOf(input), state.mayTurn);
-    stepBody(map, rules, state.body_, state.limits);
     state.lastInput = input.number;
+    return stepBody(map, rules, state.body_, state.limits);
 }
