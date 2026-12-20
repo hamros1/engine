@@ -209,7 +209,7 @@ final class Online
     }
 
     /// Apply this step's input and answers before showing the corresponding events.
-    void advance(Play play, float[2] size)
+    void advance(Play play)
     {
         auto picture = &client.world;
         const changed = view.arrange(*picture);
@@ -235,7 +235,7 @@ final class Online
         entered = false;
         if (playing)
         {
-            play.click(size, play.world.unit(play.own).body_.position);
+            play.click();
             give(play);
         }
         if (points != play.world.unit(play.own).comboPoints)

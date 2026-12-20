@@ -47,6 +47,7 @@ final class Fight
     private Vec3[] before;          /// where each unit was one step ago
     private Partner partner;
     private Command[] waiting;      /// for the next step
+    private float[2] viewport = 0;
     private float left = 0;         /// time that did not fill a step yet
     private string last;            /// what was told last
     void delegate(string) tell;     /// takes a line about what happened
@@ -154,15 +155,16 @@ final class Fight
     /// Aspect is the width of the window for each height, and size both in points.
     void advance(double elapsed, float[2] size)
     {
+        viewport = size;
         const seconds = play.advance(elapsed);
         if (online)
         {
-            throughGate(size);
+            throughGate();
             if (!online.ready)
                 return;
         }
         else
-            offline(seconds, size);
+            offline(seconds);
         foreach (ref unit; play.world.units)
             play.presentation.feet(unit.id, feet(unit.id));
         play.observe(online ? play.world.unit(play.own).body_.facing : play.actions.controls.facing, seconds);
@@ -180,7 +182,7 @@ final class Fight
     }
 
     /// Report notices at their original points within a step.
-    private void throughGate(float[2] size)
+    private void throughGate()
     {
         while (online.read(play))
         {
@@ -190,7 +192,7 @@ final class Fight
                 say(quiet ? "the server does not answer" : "the server answers again");
             }
             drain();
-            online.advance(play, size);
+            online.advance(play);
             drain();
             online.hearServer(play);
             drain();
@@ -198,10 +200,11 @@ final class Fight
         online.flush();
     }
 
-    private void offline(float seconds, float[2] size)
+    private void offline(float seconds)
     {
         play.actions.controls.pass(seconds, play.world.unit(play.own).body_.medium == Medium.air);
-        click(size);
+        play.click();
+        give();
         enum float stepLength = 1.0f / ticksPerSecond;
         left += seconds;
         while (left >= stepLength)
@@ -219,12 +222,6 @@ final class Fight
             if (play.targeting.target && !play.world.exists(play.targeting.target))
                 play.targeting.target = UnitId.init;
         }
-    }
-
-    private void click(float[2] size)
-    {
-        play.click(size, feet(play.own));
-        give();
     }
 
     package Vec3 headOf(UnitId id)
@@ -265,7 +262,7 @@ final class Fight
         frame.effects = null;
         if (online && !online.ready)
             return;
-        play.presentation.show(frame, play.actions.controls, play.targeting.target, aspect);
+        play.presentation.show(frame, play.actions.controls, play.targeting.target, aspect, viewport);
     }
 
     DrawList over(const Mat4 projection)

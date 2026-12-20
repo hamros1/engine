@@ -2,10 +2,9 @@
 module engine.client.play;
 
 import engine.client.input.actions : Actions;
-import engine.client.targeting : candidatesOf, pick, Targeting;
+import engine.client.targeting : candidatesOf, PickFrame, Targeting;
 import engine.client.view.presentation : Presentation;
 import engine.core.input : InputEvent, MouseButton;
-import engine.core.math : Vec3;
 import engine.core.time : ticksPerSecond;
 import engine.game.defs : SpellFlag, SpellId;
 import engine.game.events;
@@ -48,6 +47,21 @@ final class Play
     bool handle(const InputEvent event, bool canStop)
     {
         actions.handle(event);
+        if (event.kind == InputEvent.Kind.buttonDown &&
+            (event.button == MouseButton.left || event.button == MouseButton.right))
+            targeting.pressed = presentation.displayed.saved();
+        if (event.kind == InputEvent.Kind.buttonUp)
+        {
+            float x, y;
+            const button = actions.click(targeting.pressed.size, x, y);
+            if (button)
+            {
+                targeting.clicked = button;
+                targeting.picked = targeting.pressed.at(x, y, world);
+            }
+        }
+        if (event.kind == InputEvent.Kind.focusLost || !actions.controls.wantsMouse)
+            targeting.pressed = PickFrame.init;
         if (actions.toggle)
             notices ~= Notice(presentation.speaker.toggle());
         if (actions.press)
@@ -141,16 +155,14 @@ final class Play
         give(UseSpell(spell, targeting.target));
     }
 
-    void click(float[2] size, Vec3 feet)
+    void click()
     {
-        float x, y;
-        const button = actions.click(size, x, y);
+        const button = targeting.clicked;
         if (!button)
             return;
-        const aspect = size[0] / size[1];
-        const camera = actions.controls.camera.place(world.map, feet, actions.controls.facing, aspect);
-        const found = pick(candidatesOf(world, own), camera.position, camera.towards(x, y, aspect),
-            world.rules.movement.bodyHeight, (from, to) => world.map.isClear(from, to));
+        const found = targeting.picked;
+        targeting.clicked = MouseButton.none;
+        targeting.picked = UnitId.init;
         if (button == MouseButton.left || found)
             select(found);
         if (button == MouseButton.right && found && hasEnemy)

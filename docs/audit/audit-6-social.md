@@ -378,3 +378,12 @@ ground (`cameraPivot`), water, the five saved views, running on by itself, other
 - Not read in depth: guild bank log, calendar packets, vehicle interface, quest tracking on the map, barber and appearance, voice chat, commentator mode, petition screens, realm list sorting, 3D character preview.
 - The Isle of Conquest, Strand and Alterac numbers were read in Trinity only.
 - The script function count is a text search, not an exact figure.
+
+## Picking from the displayed view
+
+Rechecked UIUtil/InputControl.cpp (SetControlBit and UnsetControlBit) and Camera.cpp
+(GetCameraDistance). Our choice for a server-corrected view is to keep the rendered camera after
+obstruction and shake, with its viewport and the visible bodies at their rendered feet.
+Button-down captures that view. Button-up distinguishes clicking from dragging. Selection and right-click
+attack still enter the normal command step. Picking tests the ray against the map, without another
+camera placement or smoothing step. Renumbering carries surviving identities through both waits.

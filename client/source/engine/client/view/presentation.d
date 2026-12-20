@@ -1,6 +1,7 @@
 /// Applies the events, poses and positions of a fight to the scene, sounds and HUD.
 module engine.client.view.presentation;
 
+import engine.client.targeting : Candidate, candidatesOf, PickFrame;
 import engine.client.tooltips : Tooltips;
 import engine.client.hud : Hud, NumberKind;
 import engine.client.input.controls : Controls;
@@ -33,6 +34,8 @@ final class Presentation
     private UnitId own;
     private const(Side)[] sides;
     private Vec3[] positions;
+    private Candidate[] candidates;
+    PickFrame displayed;
     private const Looks looks;
     Hud hud;
     private Vec3[] heads;         /// where each unit's name belongs, as of the last picture
@@ -78,6 +81,7 @@ final class Presentation
     void begin(World world, UnitId own, const(Side)[] sides)
     {
         this.world = world;
+        displayed = PickFrame.init;
         const sounding = bodies(own, sides);
         stage = stage.newStage();
         visuals = new Visuals(tables, stage, own, sides.length);
@@ -90,6 +94,7 @@ final class Presentation
     void arrange(UnitId own, const(Side)[] sides, const Moves moves)
     {
         const sounding = bodies(own, sides);
+        displayed.renumber(moves);
         stage.arrange(moves, id => sides[id.value - 1].fighter.look, id => world.unit(id).body_.facing);
         visuals.arrange(own, moves);
         models.arrange(moves);
@@ -294,11 +299,17 @@ final class Presentation
     }
 
     /// Fills in the camera and adds everybody to what stands there.
-    void show(ref Frame frame, ref Controls controls, UnitId target, float aspect)
+    void show(ref Frame frame, ref Controls controls, UnitId target, float aspect, float[2] size = [0, 0])
     {
         frame.marks = marks(target);
         frame.camera = controls.camera.place(world.map, feet(own), controls.facing, aspect);
         visuals.shake.apply(frame.camera, shakeScale);
+        if (candidates.length < sides.length)
+            candidates.length = sides.length;
+        auto visible = candidatesOf(world, own, candidates);
+        foreach (ref one; visible)
+            one.feet = feet(one.id);
+        displayed = PickFrame(frame.camera, size, aspect, visible);
         foreach (i, ref side; sides)
         {
             const id = UnitId(cast(uint) i + 1);

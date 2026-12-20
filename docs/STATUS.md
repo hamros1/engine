@@ -72,6 +72,9 @@ The packet format, movement and server combat are unchanged.
 Cast feedback now accepts an explicit indication of uncertain movement. The signal is exercised in tests only
 until reconciliation supplies it. Ordinary input in flight keeps immediate prediction. Escape gives a visible
 cast priority over the outstanding uncertain requests. The original Beam recording remains unresolved.
+World clicks use the last rendered camera after shake, viewport and displayed candidate positions at
+button-down. Only a click commits a selection. Pending identities follow renumbering. The camera advances
+only through the ordinary update and render path. Stop here for review before any jump protocol.
 
 ## Playing without WoW's files
 
