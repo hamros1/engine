@@ -270,24 +270,12 @@ unittest // Both ends see the same numeric aura despite different power stats. T
     }
 }
 
-unittest // Hit test after layout, including resize, empty slots, hiding the cursor and
-         // changing the target. An expired or removed aura leaves no stale hover.
+private auto testFonts(const ref LookTables rows)
 {
-    import engine.apps.studio.screen : hudOf;
-    import engine.apps.studio.tables : barOf;
-    import engine.client.models : Models, PlateChoice;
-    import engine.client.input.controls : Controls;
-    import engine.core.input : InputEvent, MouseButton;
-    import engine.core.math : Mat4, Vec3, Vec4;
+    import engine.core.math : Vec4;
     import engine.scene.font : Font, Letter;
     import engine.scene.frame : AssetId;
 
-    const content = Content.named("../..", "free");
-    const rows = content.load!LookTables;
-    auto w = duel(caster, 1, melee);
-    auto hud = hudOf(rows, content);
-    auto models = new Models(looksOf(rows), hud.colourNames, tipsOf(w, "free"), w);
-    const bar = barOf(rows, caster);
     auto fonts = new Font[rows.textStyles.length];
     foreach (i, ref font; fonts)
     {
@@ -296,19 +284,49 @@ unittest // Hit test after layout, including resize, empty slots, hiding the cur
         foreach (dchar c; ' ' .. '~' + 1)
             font.letters[c] = Letter(Vec4.init, 0, 0, 5, 8, 5);
     }
+    return fonts;
+}
+
+unittest // Hit test after layout, including resize, empty slots, hiding the cursor and
+         // changing the target. An expired or removed aura leaves no stale hover.
+{
+    import engine.apps.studio.screen : hudOf;
+    import engine.apps.studio.tables : barOf;
+    import engine.client.models : Models, PlateChoice;
+    import engine.client.input.controls : Controls;
+    import engine.core.input : InputEvent, MouseButton;
+    import engine.core.math : Mat4, Vec3;
+
+    const content = Content.named("../..", "free");
+    const rows = content.load!LookTables;
+    auto w = duel(caster, 1, melee);
+    auto hud = hudOf(rows, content);
+    auto models = new Models(looksOf(rows), hud.colourNames, tipsOf(w, "free"), w);
+    const bar = barOf(rows, caster);
+    auto fonts = testFonts(rows);
     Controls controls;
+    auto draw(UnitId target = other)
+    {
+        hud.pointerPosition = controls.pointerPosition;
+        hud.show(models.view(w, first, target, bar, PlateChoice(false)), 0);
+        return hud.draw(Mat4.init, unit => Vec3.init, models).quads;
+    }
     auto look(float x, float y, UnitId target = other)
     {
         InputEvent e = {kind: InputEvent.Kind.pointer, x: x, y: y};
         controls.handle(e);
-        hud.pointerPosition = controls.pointerPosition;
-        hud.show(models.view(w, first, target, bar, PlateChoice(false)), 0);
-        return hud.draw(Mat4.init, unit => Vec3.init, models).quads;
+        return draw(target);
     }
     hud.resize(1280, 768, fonts);
     const blank = look(0, 0);
     const visible = look(409, 744);
     assert(visible.length > blank.length && visible[0 .. blank.length] == blank);
+    foreach (kind; [InputEvent.Kind.pointerLeft, InputEvent.Kind.focusLost])
+    {
+        controls.handle(InputEvent(kind));
+        assert(draw() == blank && draw() == blank);
+        assert(look(409, 744) == visible);
+    }
     assert(look(661, 744) == blank); // empty seventh slot
     foreach (ref q; visible[blank.length .. $])
         assert(q.place.x > 1000 && q.place.z <= 1280 && q.place.w <= 768);
@@ -322,6 +340,8 @@ unittest // Hit test after layout, including resize, empty slots, hiding the cur
     assert(look(569, 744).length == visible.length);
     trigger(w, w.unit(first), SpellId(58), other);
     const before = look(235, 80);
+    controls.handle(InputEvent(InputEvent.Kind.focusLost));
+    assert(draw() == look(0, 0));
     assert(before.length > look(0, 0).length);
     assert(look(235, 80, UnitId.init) == look(0, 0, UnitId.init));
     assert(models.auraTooltip(true, 0).title == "");
@@ -358,4 +378,43 @@ unittest // A build with a different sole level remains unambiguous. A lower lev
     assert(tips.auraTooltip(w, aura).description.canFind("1195 damage")); // 270 + 0.3 x 3084
     looks.tooltipTexts[0].text = "{unavailable}";
     assert(collectExceptionMsg(new Tooltips(rules, looksOf(looks))).canFind("tooltip_texts"));
+}
+
+unittest // A 960 by 1080 window lifts the tooltip. At the same height a wide window has room beside the bar.
+{
+    import engine.apps.studio.screen : hudOf;
+    import engine.apps.studio.tables : barOf;
+    import engine.client.models : Models, PlateChoice;
+    import engine.core.math : Mat4, Vec3;
+    import std.math : round;
+
+    foreach (set; ["free", "wow"])
+    foreach (who; [ClassId(2), melee, caster])
+    {
+        const content = Content.named("../..", set);
+        const rows = content.load!LookTables;
+        auto w = duel(who, 1, melee, set);
+        auto hud = hudOf(rows, content);
+        auto models = new Models(looksOf(rows), hud.colourNames, tipsOf(w, set), w);
+        const bar = barOf(rows, who);
+        const fonts = testFonts(rows);
+        const slot = who == ClassId(2) ? 10 : 0; // Stealth, Slash or Shard
+        enum scale = 1.265625f; // 1080 / 768 * 0.9
+        const top = 1080 - (36 + (set == "free" ? 18 : 4)) * scale;
+        // Free centres a 40-unit border on the 36-unit icon. WoW centres 66 one unit lower.
+        const borderTop = top - (set == "free" ? 2 : 14) * scale;
+        foreach (width; [960, 1920, 960])
+        {
+            hud.resize(width, 1080, fonts);
+            hud.show(models.view(w, first, other, bar, PlateChoice(false)), 0);
+            hud.pointerPosition = [0, 0];
+            const base = hud.draw(Mat4.init, unit => Vec3.init, models).quads.length;
+            hud.pointerPosition = [width / 2 + (42 * slot + 18 - 249) * scale, top + 18 * scale];
+            const shown = hud.draw(Mat4.init, unit => Vec3.init, models).quads;
+            assert(shown.length > base);
+            const edge = shown[base].place;
+            assert(edge.z == round(width - 13 * scale));
+            assert(edge.w == (width == 960 ? round(borderTop) : 1080));
+        }
+    }
 }

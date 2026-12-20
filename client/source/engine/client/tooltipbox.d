@@ -8,13 +8,14 @@ import engine.scene.flat : DrawList;
 import engine.ui.ui : Ui, WidgetId, wrapText;
 import engine.uimodel.views : TooltipView;
 import std.algorithm : max, min;
-import std.math : floor;
+import std.math : floor, round;
 
 package final class TooltipBox
 {
     Ui ui;
     private WidgetId root, title, kind, cost, range, cast_, cooldown, remaining, description;
     private Vec4 white, yellow;
+    private Vec2 anchor;
 
     this(Ui ui, Vec4 white, Vec4 yellow)
     {
@@ -22,6 +23,7 @@ package final class TooltipBox
         this.white = white;
         this.yellow = yellow;
         root = ui.create("tooltip");
+        anchor = ui[root].offset;
         title = ui.part(root, "title");
         kind = ui.part(root, "kind");
         cost = ui.part(root, "cost");
@@ -32,21 +34,28 @@ package final class TooltipBox
         description = ui.part(root, "description");
     }
 
-    void showTooltip(ref DrawList list, Ui hud, float[2] pointer, Models models, const Button[] buttons,
+    void showTooltip(ref DrawList list, Ui hud, Vec2 window, float[2] pointer, Models models, const Button[] buttons,
         const Aura[] player, const Aura[] target)
     {
+        // Both sets draw borders beyond the bar's frame. Include the two outer edges.
+        Vec4 barBounds()
+        {
+            const left = hud.placeOf(hud.part(buttons[0].root, "border"));
+            const right = hud.placeOf(hud.part(buttons[$ - 1].root, "border"));
+            return Vec4(left.x, left.y, right.z, right.w);
+        }
         foreach (i, ref button; buttons)
             if (hud.contains(button.root, pointer))
-                return draw(list, models.buttonTooltip(i));
+                return draw(list, models.buttonTooltip(i), window, barBounds());
         foreach (ref icon; player)
             if (hud.contains(icon.root, pointer))
-                return draw(list, models.auraTooltip(false, icon.index));
+                return draw(list, models.auraTooltip(false, icon.index), window, barBounds());
         foreach (ref icon; target)
             if (hud.contains(icon.root, pointer))
-                return draw(list, models.auraTooltip(true, icon.index));
+                return draw(list, models.auraTooltip(true, icon.index), window, barBounds());
     }
 
-    private void draw(ref DrawList list, const TooltipView tip)
+    private void draw(ref DrawList list, const TooltipView tip, Vec2 window, Vec4 bounds)
     {
         if (!tip.title.length)
             return;
@@ -94,6 +103,13 @@ package final class TooltipBox
         if (tip.aura)
             pair(remaining, tip.remaining);
         ui[root].size = Vec2(width + 2 * inset, top - gap + inset) * (1 / unit);
+        // Try the row's bottom-right anchor afresh on each hover or resize.
+        ui[root].offset = anchor;
+        const right = window.x + anchor.x * unit, bottom = window.y - anchor.y * unit;
+        const size = ui[root].size * unit;
+        if (round(right - size.x) < round(bounds.z) && round(right) > round(bounds.x) &&
+            round(bottom - size.y) < round(bounds.w) && round(bottom) > round(bounds.y))
+            ui[root].offset.y = (window.y - bounds.y) / unit;
         list.quads ~= ui.draw.quads;
     }
 }

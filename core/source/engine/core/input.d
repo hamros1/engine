@@ -31,7 +31,7 @@ struct InputEvent
         wheel,                  /// y: turns, positive away from the person
         pointer,                /// x, y: place in the window, from the top left
         turn,                   /// x, y: way of the captured mouse, not limited by the screen
-        resized, focusLost, closed,
+        resized, focusLost, closed, pointerLeft,
     }
 
     Kind kind;

@@ -56,6 +56,12 @@ the viewer's stats, the unscaled effect minimum or damage after a target's defen
 
 ## 5. What to check
 
+- `GameTooltip_SetDefaultAnchor` in `gametooltip.lua` places the default tooltip at bottom right.
+  `GameTooltip_Hide` is the handler for leaving the widget. Our window also clears hover on exit
+  or focus loss. Regaining focus restores it only if the pointer is inside. Check with two windows,
+  changing focus without moving the pointer and crossing without changing focus.
+- Our placement rule compares the tooltip and outer button borders in screen pixels. Check Stealth, Slash and Shard
+  in both sets at 960×1080 (above the bar) and 1920×1080 (bottom right).
 - A button reads the current cost, range and modified cast and cooldown times. The remaining
   line follows the same `freeFrom` as the owner timers, including a school lock or the next
   stored use when empty. The later global cooldown overlay on the button is independent.

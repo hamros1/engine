@@ -16,9 +16,12 @@ final class Window
     private InputEvent[] events;
     private bool[256] held;
     private int inputExtension = -1;
-    private bool captured;
+    private bool captured, focused, inside;
     private int pointerX, pointerY;
     private uint currentWidth, currentHeight;
+
+    version (unittest)
+        private this() {} // Exercise event delivery without a display.
 
     this(string title, uint width, uint height, Shown shown)
     {
@@ -52,7 +55,7 @@ final class Window
         const root = XRootWindow(display, visual.screen);
         XSetWindowAttributes attributes;
         attributes.colormap = colormap = XCreateColormap(display, root, visual.visual, 0);
-        attributes.eventMask = keyMask | buttonMask | motionMask | structureMask | focusMask;
+        attributes.eventMask = keyMask | buttonMask | motionMask | crossingMask | structureMask | focusMask;
         window = XCreateWindow(display, root, 0, 0, width, height, 0, visual.depth, inputOutput, visual.visual,
             withBackground | withBorder | withEvents | withColormap, &attributes);
         XStoreName(display, window, title.toStringz);
@@ -161,13 +164,19 @@ final class Window
         case buttonRelease:
             button(event.key.detail, event.type == buttonPress);
             break;
+        case enterNotify:
         case motionNotify:
             if (captured)
                 break;
             pointerX = event.motion.x;
             pointerY = event.motion.y;
-            InputEvent result = {kind: InputEvent.Kind.pointer, x: pointerX, y: pointerY};
-            events ~= result;
+            inside = true;
+            if (focused)
+                reportPointer();
+            break;
+        case leaveNotify:
+            inside = false;
+            events ~= InputEvent(InputEvent.Kind.pointerLeft);
             break;
         case configureNotify:
             const width = event.configure.width, height = event.configure.height;
@@ -177,7 +186,13 @@ final class Window
             currentHeight = height;
             events ~= InputEvent(InputEvent.Kind.resized);
             break;
+        case focusIn:
+            focused = true;
+            if (inside && !captured)
+                reportPointer();
+            break;
         case focusOut:
+            focused = false;
             held[] = false;
             captureMouse(false);
             events ~= InputEvent(InputEvent.Kind.focusLost);
@@ -192,6 +207,13 @@ final class Window
         default:
             break;
         }
+    }
+
+    // A window can gain focus again without any motion since the last crossing.
+    private void reportPointer()
+    {
+        InputEvent result = {kind: InputEvent.Kind.pointer, x: pointerX, y: pointerY};
+        events ~= result;
     }
 
     private void button(uint number, bool down)
@@ -276,4 +298,41 @@ final class Window
         auto mask = XIEventMask(allMasterDevices, bits.length, bits.ptr);
         XISelectEvents(display, root, &mask, 1);
     }
+}
+
+unittest // A crossing need not come with motion. Refocusing outside must not revive the last position.
+{
+    auto window = new Window();
+    void send(int type, int x = 0, int y = 0)
+    {
+        XEvent event;
+        event.type = type;
+        event.motion.x = x;
+        event.motion.y = y;
+        window.events.length = 0;
+        window.handle(event);
+    }
+    void expectPointer(int x, int y)
+    {
+        InputEvent pointer = {kind: InputEvent.Kind.pointer, x: x, y: y};
+        assert(window.events == [pointer]);
+    }
+    send(focusIn);
+    assert(!window.events.length);
+    send(enterNotify, 20, 40);
+    expectPointer(20, 40);
+    send(leaveNotify);
+    assert(window.events == [InputEvent(InputEvent.Kind.pointerLeft)]);
+    send(enterNotify, 30, 60);
+    expectPointer(30, 60);
+    send(focusOut);
+    assert(window.events == [InputEvent(InputEvent.Kind.focusLost)]);
+    send(motionNotify, 45, 70);
+    assert(!window.events.length);
+    send(focusIn);
+    expectPointer(45, 70);
+    send(focusOut);
+    send(leaveNotify);
+    send(focusIn);
+    assert(!window.events.length);
 }

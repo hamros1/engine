@@ -27,8 +27,12 @@ across reads, target refreshes and re-entry.
 All 254 files match `rhythm.sha256`.
 
 **Ability tooltips.** Hover an action button or a player or target aura in either set. The box
-updates in the bottom right, including while the pointer stays still. At three stacks the button
-describes instant Impale or the faster Beam. Interrupting a fast Beam leaves the bonus active.
+updates even while the pointer stays still. It stays at bottom right unless it would cover the
+action bar, in which case it sits just above the bar. Leaving the window or switching focus hides
+it. Returning to the focused window shows the tooltip for the current pointer position.
+
+At three stacks the button describes instant Impale or the faster Beam. Interrupting a fast
+Beam leaves the bonus active.
 Its school lock appears as remaining cooldown. The button rounds seconds up and the tooltip
 uses WoW's whole seconds. Both use the same end time before the global cooldown.
 
@@ -37,6 +41,9 @@ for how to check the damage of a caster out of sight. Rogue and Mage have fixed 
 There are no packet, movement or balance changes. Full checks passed. All 254 files matched
 `docs/audit/rhythm.sha256` exactly, including the 40 effect streams. Both sets were exercised
 through the in-memory server directly and with 100 ms delay each way and 2% loss.
+Two Studio clients on the local server verified pointer exit, re-entry and focus changes in both
+sets. At 960×1080 Stealth, Slash and Shard cleared the bar. The shorter Stealth aura tooltip still
+fit beside it. At 1920×1080 the Stealth button tooltip also fit at bottom right.
 The next step is review and play.
 
 ## Playing without WoW's files
@@ -100,7 +107,7 @@ It does not see every shortcut: a new command word without dashes, or a `bool` f
 | `game`: fight | Frost mage, combat rogue and the first eleven abilities of the living weapon, with any number of sides. Missing: healing, silence, forms, stack groups, respawn |
 | `game`: movement, collision, line of sight | Done on one small arena: running, jumping, steps, slopes, swimming. Missing: falling damage, doors, moving platforms |
 | `client`: world from messages | `ClientState` follows a match through the generated dispatcher. Visible units, auras by slot, casts, vitals, cooldowns and match results come from the server. The client rounds facing before predicting, replays inputs, tracks others and takes back a refused cast by request number. Studio's online mode draws that picture. The offline fight and script remain available |
-| `client`: screens | Player and target with health, power, cast bar, auras and combo points; twelve buttons with cooldown, range, power, stored uses and stack alerts; own auras; error lines; numbers over whoever is hit; nameplates, with the target's cast (V: enemies, Shift+V: friends). Places, sizes and pictures are WoW's, as rows in `data/ui`; names and icons of spells in `data/look`. Missing: mouse-over and clicks on nameplates, tooltips, clicks on frames and buttons, the bar's art, the flash when a cooldown ends, the fade of combo points, the second ring when an attack begins |
+| `client`: screens | Player and target with health, power, cast bar, auras and combo points; twelve buttons with cooldown, range, power, stored uses and stack alerts; own auras; error lines; numbers over whoever is hit; nameplates, with the target's cast (V: enemies, Shift+V: friends). Places, sizes and pictures are WoW's, as rows in `data/ui`; names and icons of spells in `data/look`. Missing: mouse-over and clicks on nameplates, clicks on frames and buttons, the bar's art, the flash when a cooldown ends, the fade of combo points, the second ring when an attack begins |
 | `client`: animation, camera, keys and mouse | Standing, walking, running, sideways, backwards, jumping, landing, turning on the spot, stun and death; camera and mouse by WoW's numbers; strikes and casts over running legs. `data/look/motions.txt` says which clip shows what. Strikes queue, parries, dodges and flinches come at the marker of the hit. Missing: fidgets in between are by weight only, blocking, two-handed weapons, sheathing, key bindings (the keys are WoW's and fixed) |
 | `client`: targeting | Tab, click, clear, and the nearest enemy for an ability without a target. Missing: friends, assist, focus |
 | `server` | The order of a player's inputs, and the **area**: it runs the rules for a fixed list of players and decides what each is told (audit 8 §4.6): stealth, answers to every press, the queue, interrupts with locked schools, auras in their places, health and power, snapshots, coming back. Whole fights are checked by a client that only reads the messages. **The gate** (audit 8 §4.7): login with a ticket, refusals, states, rates, silence, a second login that takes over; and matches of whoever waits longest. `apps/server` runs all of it behind TLS, for this machine only, with tickets that prove nothing. Missing: `auth` and real tickets, `characters`, taking a leaver out of the match, map rotation |

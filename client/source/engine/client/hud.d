@@ -254,7 +254,7 @@ final class Hud
         }
         auto list = drawButtons(ui, buttons, quads, colour("casting"), colour("white"));
         if (models)
-            tooltip.showTooltip(list, ui, pointerPosition, models, buttons, playerAuras, targetAuras);
+            tooltip.showTooltip(list, ui, window, pointerPosition, models, buttons, playerAuras, targetAuras);
         return list;
     }
 

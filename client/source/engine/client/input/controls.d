@@ -19,7 +19,7 @@ struct Controls
     FollowCamera camera;
     float facing = 0;
     private bool[256] held;
-    private bool left, right, jumps;
+    private bool left, right, jumps, hasPointer;
     private float[2] pointer = 0, pressedAt = 0, dragged = 0;
     private double time = 0, pressedTime = 0;       /// seconds
     private MouseButton pending, clicked;
@@ -28,7 +28,7 @@ pure nothrow @nogc @safe:
 
     float[2] pointerPosition() const
     {
-        if (wantsMouse)
+        if (!hasPointer || wantsMouse)
             return [float.nan, float.nan];
         return pointer;
     }
@@ -76,7 +76,11 @@ pure nothrow @nogc @safe:
                 facing = camera.yaw(facing);        // off it runs, to where the camera looks
             break;
         case InputEvent.Kind.pointer:
+            hasPointer = true;
             pointer = [event.x, event.y];
+            break;
+        case InputEvent.Kind.pointerLeft:
+            hasPointer = false;
             break;
         case InputEvent.Kind.turn:
             dragged[0] += abs(event.x);
@@ -89,6 +93,7 @@ pure nothrow @nogc @safe:
             camera.zoom(-event.y * zoomStep);
             break;
         case InputEvent.Kind.focusLost:
+            hasPointer = false;
             held[] = false;
             left = right = false;
             pending = MouseButton.none;
