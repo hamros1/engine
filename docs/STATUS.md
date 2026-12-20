@@ -90,6 +90,9 @@ See the [jump measurements and comparison](audit/movement-foundation.md#change-2
 [buffered steering or jumps](audit/audit-14-prediction.md#late-inputs-and-steering-slots).
 Tests cover both arrival orders, repeats and overlapping jumps, including a future input.
 
+**Change 3, takeoff eligibility.** The movement step and the cast eligibility query
+share the ground and water checks. Collision, gravity and jump speeds stay unchanged.
+
 **Change 2 review, owner.** A delayed jump result no longer replays a whole turn of movement
 under an old root, stun or slow. The input history keeps [reported restrictions](audit/audit-14-prediction.md#jump-reconciliation).
 Tests inspect physical movement and the actual Beam and Slash requests before another local step.

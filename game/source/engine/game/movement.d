@@ -37,17 +37,33 @@ struct MoveLimits
 
 private enum float stepSeconds = 1.0f / ticksPerSecond;
 
-/// True only if this step applied its ground or water jump impulse, even if it immediately collided.
-bool stepBody(const CollisionMap map, const ref MovementDef rules, ref Body body_, MoveLimits limits)
+/// Could a jump requested now take off? Resolve only the medium, on a copy.
+bool canTakeOff(const CollisionMap map, const ref MovementDef rules, Body body_, MoveLimits limits)
     pure nothrow @nogc @safe
 {
-    const jumps = body_.jump && !limits.held;
-    body_.jump = false;
-    const depth = map.waterAbove(body_.position);
+    return canTakeOff(map, rules, body_, map.waterAbove(body_.position), !limits.held);
+}
+
+/// Resolve water entry and exit even on steps without a jump.
+private bool canTakeOff(const CollisionMap map, const ref MovementDef rules, ref Body body_, float depth, bool jumps)
+    pure nothrow @nogc @safe
+{
+    enum float atSurface = 0.2f;
     if (depth > rules.swimDepth)
         body_.medium = Medium.water;
     else if (body_.medium == Medium.water && !(jumps && depth > 0))
         land(map, rules, body_);
+    return jumps && (body_.medium == Medium.ground ||
+        (body_.medium == Medium.water && depth < rules.swimDepth + atSurface));
+}
+
+/// True only if this step applied its ground or water jump impulse, even if it immediately collided.
+bool stepBody(const CollisionMap map, const ref MovementDef rules, ref Body body_, MoveLimits limits)
+    pure nothrow @nogc @safe
+{
+    const depth = map.waterAbove(body_.position);
+    const jumps = canTakeOff(map, rules, body_, depth, body_.jump && !limits.held);
+    body_.jump = false;
 
     final switch (body_.medium)
     {
@@ -174,8 +190,7 @@ private void fly(const CollisionMap map, const ref MovementDef rules, ref Body b
 private bool swim(const CollisionMap map, const ref MovementDef rules, ref Body body_, MoveLimits limits, bool jumps,
     float depth)
 {
-    enum float atSurface = 0.2f;
-    if (jumps && depth < rules.swimDepth + atSurface)
+    if (jumps)
     {
         body_.velocity = wanted(rules, body_, limits, false);
         body_.velocity.z = rules.waterJumpSpeed;

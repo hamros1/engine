@@ -245,3 +245,48 @@ private bool near(float a, float b, float by = 0.02f) @safe
     // 7.9555 / 60 - 19.2911 / (2 * 60 * 60)
     assert(near(world.unit(first).body_.position.z, 0.129912f, 1e-6f));
 }
+
+@safe unittest // The head hits a ceiling after 0.05 yards of the first 0.129912-yard rise.
+{
+    import engine.game.mapdata : MapSolidDef, SolidKind;
+    auto arena = smallArena();
+    auto rules = new Rules(baseline()).movement;
+    arena.solids ~= MapSolidDef(0, SolidKind.box, Vec3(-30, 0, rules.bodyHeight + 0.05f), Vec3(4, 4, 1));
+    auto map = buildCollision(arena);
+    auto body_ = Body(Vec3(-30, 0, 0));
+    body_.jump = true;
+    assert(canTakeOff(map, rules, body_, MoveLimits.init));
+    assert(stepBody(map, rules, body_, MoveLimits.init));
+    // Landing is checked before the ceiling normal cancels the upward speed.
+    assert(body_.medium == Medium.air && near(body_.position.z, 0.05f, 1e-5f));
+    assert(near(body_.velocity.z, 0, 1e-5f) && !canTakeOff(map, rules, body_, MoveLimits.init));
+    // 19.2911 * (4/60)^2 / 2 = 0.04287 yards. The fifth falling step reaches the floor.
+    foreach (i; 1 .. 6)
+    {
+        assert(!stepBody(map, rules, body_, MoveLimits.init));
+        assert(body_.medium == (i == 5 ? Medium.ground : Medium.air));
+    }
+}
+
+@safe unittest // Pool surface at -0.3. Only the top 0.2 yards past swim depth allow a water jump.
+{
+    foreach (z; [-1.75f, -1.9f, -2.1f, -3f])
+    foreach (held; [false, true])
+    {
+        auto w = at(0, -20, z);
+        w.body_.medium = Medium.water;
+        w.body_.jump = true;
+        const limits = MoveLimits(held);
+        const possible = !held && z > -2;
+        assert(canTakeOff(w.map, w.rules, w.body_, limits) == possible);
+        assert(w.body_.medium == Medium.water && w.body_.position.z == z && w.body_.jump);
+        assert(stepBody(w.map, w.rules, w.body_, limits) == possible);
+        if (possible)
+        {
+            assert(w.body_.medium == Medium.air);
+            assert(near(w.body_.velocity.z, 9.0967f - 19.2911f / 60, 1e-5f));
+        }
+        else if (z < -2)
+            assert(w.body_.medium == Medium.water);
+    }
+}

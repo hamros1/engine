@@ -84,6 +84,11 @@ call it through `game.control.predict`. Inside the air step, private `airVelocit
 `fly` applies gravity and contact response. The collision map is shared. The client never advances a second body
 from animation or from a visual correction. See the [movement audit](docs/audit/movement-foundation.md).
 
+Before deciding whether a new cast needs to wait for movement, the game and client may
+ask `game.movement.canTakeOff` about a requested jump. It shares the medium and takeoff
+checks with `stepBody`. It applies no impulse and advances no trajectory. Only the result
+of the actual step proves takeoff.
+
 ### Platform backends
 
 Chosen at compile time with `version (linux)` and `version (Windows)`. Both export the same names and a
