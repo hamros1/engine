@@ -261,3 +261,15 @@ initial target selection alone does not establish a jump rule.
 - Whether being thrown back helps or disturbs the melee, which has to get close again.
 - Lunge to an ally does nothing in 1v1.
 - The emulators' speed of a charge has a comment that says it is assumed.
+
+### Part 4, both Lunges, 21 December 2026
+
+Spell 16979, SpellRange 95 gives 8–25 yards. Cooldown 15 s, global recovery 0.
+The speed field is zero. TrinityCore Spell::CheckCast checks restrictions and a path.
+TrinityCore and AzerothCore Spell::EffectCharge use SPEED_CHARGE (42 yd/s) as a fallback.
+CMaNGOS uses BASE_CHARGE_SPEED 27. Keep the agreed 42 for both. See audit 3 for the client.
+Our rules use centre distances, enemy in front and sight, no cost, no root, no interrupt,
+no attack and no combat entry. Melee stops one existing combat reach (1.5 yd) short of
+the original horizontal position. Caster goes 15 yd away. No tracking, even at 25 yd.
+The 8 yd minimum applies to both. After melee closes, the caster must make space first.
+Button 7 and Sprint placeholders are ours. Dash and throwing a victim remain separate.

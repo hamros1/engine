@@ -647,3 +647,12 @@ Each step runs on both systems before the next begins.
 | Is the UI scripted? | Yes, in Lua 5.4, with layout as Lua tables | Screens change without a rebuild, and Lua is small, portable C |
 | Which GL version? | 4.5 core | Direct state access suits rule R4; also debug output, compute and persistent buffers. Costs GPUs from before about 2012 |
 | Player addons? | Not yet | The contracts in 3.3 allow for them; opening them waits until the game works |
+
+### Grounded travel inside game
+
+- game.travel owns the fixed horizontal velocity and distance budget carried by Body. Only
+  movement.stepBody advances it. The launch check uses the same calculation on a copy.
+- game.sweep follows supporting geometry and sweeps the existing capsule. game.collision
+  supplies its existing spatial index, distances and support tests. Ordinary walk is unchanged.
+- Rule rows distinguish a selected direction reference from an effect recipient. A self
+  displacement runs at launch. Presentation, server transport and Studio do no path planning.

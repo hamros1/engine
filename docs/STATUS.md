@@ -1,6 +1,9 @@
 # Status
 
-Last updated 20 December 2026. Change this file in the same commit as the work it describes.
+Step 4d1 part 4 begins with the shared grounded sweep and travel budget. The inactive path
+is unchanged. See [the world audit](audit/audit-3-world.md#grounded-travel-21-december-2026).
+
+Last updated 21 December 2026. Change this file in the same commit as the work it describes.
 
 Grounded stride under review. The owner uses fresh horizontal travel after collision, the observer
 estimates travel on Track and offline feet follow the displayed interval. A blocked runner settles

@@ -63,6 +63,7 @@ final class CollisionMap
 
     /// Studio's development view draws the triangles tested here.
     const(Triangle)[] surface() const { return triangles; }
+    package const(Water)[] waterBoxes() const pure nothrow @nogc { return waters; }
 
     this(Triangle[] triangles, Water[] waters)
     {
@@ -179,7 +180,7 @@ private Vec3 highOf(const ref Triangle t) pure nothrow @nogc @safe
 }
 
 /// Each triangle whose box touches this box, once.
-private struct Near
+package struct Near
 {
     const CollisionMap map;
     Vec3 low, high;
@@ -220,7 +221,7 @@ pure nothrow @nogc @safe:
 
 /// The shortest way from the triangle to the line from p to q. The line must not go through the triangle:
 /// movement.d takes steps shorter than the radius, so a body never gets that deep.
-private Vec3 fromTriangle(Vec3 p, Vec3 q, const ref Triangle t)
+package Vec3 fromTriangle(Vec3 p, Vec3 q, const ref Triangle t)
 {
     Vec3 best = p - closestOnTriangle(p, t);
     void consider(Vec3 other)
@@ -283,7 +284,7 @@ private bool crosses(Vec3 from, Vec3 to, const ref Triangle t)
     return isOver(from + (to - from) * (start / (start - end)), t, n);
 }
 
-private void restOnTriangle(Vec3 centre, float radius, const ref Triangle t, ref Ground best)
+package void restOnTriangle(Vec3 centre, float radius, const ref Triangle t, ref Ground best)
 {
     Vec3 n = normalized(cross(t.b - t.a, t.c - t.a));
     if (n.z < 0)
