@@ -102,11 +102,10 @@ final class Presentation
         sounds.selected(target.value != 0, enemy);
     }
 
-    void press(SpellId spell, uint request)
+    bool press(SpellId spell, uint request)
     {
         sounds.press(own, spell);
-        if (request)
-            visuals.press(own, spell, request);
+        return request && visuals.press(own, spell, request);
     }
 
     void refused(uint request)
@@ -149,20 +148,20 @@ final class Presentation
         sounds.heard(audible);
     }
 
-    void heard(const ref GameEvent event, bool predicted)
+    void heard(const ref GameEvent event, bool predicted, uint request = 0)
     {
         bool timed;
         // Aura removal reasons are for the persistent shapes only.
         if (event.match!((const AuraRemoved e) { visuals.states.removed(e); return true; }, (const _) => false))
             return;
-        if (deferContact(event, timed, predicted))
+        if (deferContact(event, timed, predicted, request))
             return;
         if (!predicted && !timed)
             stage.heard([event]);
         sounds.heard([event], true);
     }
 
-    private bool deferContact(const ref GameEvent event, out bool timed, bool predicted = false)
+    private bool deferContact(const ref GameEvent event, out bool timed, bool predicted = false, uint request = 0)
     {
         bool waiting;
         event.match!(
@@ -171,7 +170,7 @@ final class Presentation
                 visuals.states.stopped(e);
                 visuals.stop(e.caster);
             },
-            (const CastLaunched e) { timed = visuals.launch(e, predicted, world); },
+            (const CastLaunched e) { timed = visuals.launch(e, predicted, world, request); },
             (const SpellLanded e) { waiting = visuals.defer(e); },
             (const Damaged e) => visuals.tick(e),
             (const AuraRemoved e) => visuals.states.removed(e),

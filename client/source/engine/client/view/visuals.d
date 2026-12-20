@@ -2,7 +2,7 @@
 module engine.client.view.visuals;
 
 public import engine.client.view.kits;
-import engine.client.view.animator : Showing;
+import engine.client.view.animator : Animator, Showing;
 import engine.client.view.attachments : Points;
 import engine.client.view.impact : Shake;
 import engine.client.view.moves : Moves;
@@ -39,7 +39,7 @@ struct Aim
     float progress = 0;
     uint left;
     bool struck;
-    uint request;
+    uint request, strike;
 }
 
 final class Visuals
@@ -124,30 +124,36 @@ final class Visuals
             }
     }
 
-    void press(UnitId id, SpellId spell, uint request)
+    /// Return true only if this request owns a prediction that can be undone.
+    bool press(UnitId id, SpellId spell, uint request)
     {
         const row = tables.find(spell);
         const kit = tables.kit(row.launch);
         if (kit.swingMs)
         {
-            // An instant timed strike starts on the press and waits only for contact.
+            auto aim = &aims[id.value - 1];
+            if (aim.request)
+                return false;
             stage.timed(id, spell, kit.swingMs, kit.holdMs, request);
-            aims[id.value - 1].request = request;
-            start(kit.id, id, id);
+            aim.request = request;
+            aim.strike = stage.animation(id).strikes[0];
+            start(kit.id, id, id, false, aim.strike);
         }
         else if (row.flight || kit.atSwing)
             stage.abilities(id) ~= Strike(spell, stage.instant(id, spell, request), request);
         else
             stage.predictInstant(id, spell, request);
+        return true;
     }
 
     void refused(UnitId id, uint request)
     {
         stage.refused(id, request);
-        if (aims[id.value - 1].request == request)
+        auto aim = &aims[id.value - 1];
+        if (request && aim.request == request)
         {
-            aims[id.value - 1].request = 0;
-            active = active.remove!(v => v.owner == id && v.row.kind == Kind.trail);
+            active = active.remove!(v => v.owner == id && v.strike == aim.strike);
+            *aim = Aim.init;
         }
         auto list = stage.abilities(id);
         foreach (s; list)
@@ -179,21 +185,25 @@ final class Visuals
         if (aim.struck)
         {
             stage.animation(who).stopAction();
-            active = active.remove!(v => v.owner == who && v.row.kind == Kind.trail);
+            active = active.remove!(v => v.owner == who && v.strike == aim.strike);
         }
         *aim = Aim.init;
     }
 
     /// The launch of a timed strike releases its existing action. Do not start it again.
-    bool launch(const CastLaunched done, bool predictedAction = false, const World world = null)
+    bool launch(const CastLaunched done, bool predictedAction = false, const World world = null, uint request = 0)
     {
         const row = tables.find(done.spell);
         if (!row.id)
             return false;
         const kit = tables.kit(row.launch);
         auto aim = &aims[done.caster.value - 1];
-        const started = aim.struck || predictedAction && aim.request;
-        *aim = Aim.init;
+        const matches = predictedAction && request && aim.request == request;
+        const winding = !aim.request && aim.spell == done.spell;
+        const started = matches || (winding && aim.struck);
+        const strike = aim.strike;
+        if (matches || winding)
+            *aim = Aim.init;
         if (kit.atSwing || row.flight)
         {
             const limit = Stage.longest + (row.flight ? flightSeconds(world, done) : 0);
@@ -202,7 +212,7 @@ final class Visuals
                 retireOverdue(list, done);
             if (predictedAction)
                 foreach (ref s; list)
-                    if (!s.confirmed && s.spell == done.spell)
+                    if (!s.confirmed && s.spell == done.spell && (!request || s.request == request))
                     {
                         s.confirmed = true;
                         if (row.flight)
@@ -233,9 +243,11 @@ final class Visuals
         if (!started)
         {
             stage.timed(done.caster, done.spell, kit.swingMs, kit.holdMs);
-            start(kit.id, done.caster, done.target);
+            start(kit.id, done.caster, done.target, false, stage.animation(done.caster).strikes[0]);
         }
-        stage.animation(done.caster).releaseHit();
+        // The original hold may already have expired. Never release a replacement.
+        if (!started || stage.animation(done.caster).strikes[0] == strike)
+            stage.animation(done.caster).releaseHit();
         return true;
     }
 
@@ -348,7 +360,8 @@ final class Visuals
             {
                 aim.struck = true;
                 stage.timed(unit.id, aim.spell, kit.swingMs, kit.holdMs);
-                start(kit.id, unit.id, cast_.target ? cast_.target : unit.id);
+                aim.strike = stage.animation(unit.id).strikes[0];
+                start(kit.id, unit.id, cast_.target ? cast_.target : unit.id, false, aim.strike);
             }
         }
     }
@@ -451,6 +464,9 @@ final class Visuals
             }
         return !s.hit.target;
     }
+
+    /// Read the clip and markers driving the current frame without advancing them.
+    ref const(Animator) animation(UnitId id) { return stage.animation(id); }
 
     const(KitEffectDef)[] effects() const { return tables.effects; }
 }

@@ -68,7 +68,11 @@ struct Picture
     CastPrediction casts;
     CombatHit[] hits;
     CastAnswer[] answers;
+    // tell pairs a success with our next start or instant launch, even across reads.
+    private CastAnswer accepted;
+    uint castRequest;                /// owner only, never inherited with a visible cast
     CastEnded[] ended;
+    uint[] endRequests;
     size_t[] hitsBeforeEnd;            /// Number of hits already received at each cast ending in this step.
     AuraChanged[] removed;
 
@@ -113,7 +117,7 @@ struct ClientState
         silentFor++;
         world.corrected = null;
         world.hits.length = world.answers.length = world.removed.length = 0;
-        world.ended.length = world.hitsBeforeEnd.length = 0;
+        world.ended.length = world.endRequests.length = world.hitsBeforeEnd.length = 0;
     }
 
     /// Send a nonzero reply before any commands for the new match.
@@ -315,9 +319,20 @@ struct ClientState
     {
         const at = heard(m.tick);
         world.answers ~= m;
+        if (m.result == CastResult.done)
+            world.accepted = m;
         cooldown(m.spell, at, m.cooldownMs);
         world.casts.answer(m.request, m.result == CastResult.done);
         globalCooldown(at, m.globalMs);
+    }
+
+    private uint takeAnswer(uint tick, uint spell)
+    {
+        const answer = world.accepted;
+        if (answer.spell != spell || answer.tick != tick)
+            return 0;
+        world.accepted = CastAnswer.init;
+        return answer.request;
     }
 
     @Handles(State.inArea) void on(in CastStarted m)
@@ -327,12 +342,20 @@ struct ClientState
             throw new WireException("cast duration exceeded");
         const start = at - fromMs(m.elapsedMs);
         auto running = &known(m.caster).casting;
-        const next = SeenCast(m.spell, m.target, start, start + fromMs(m.castMs));
-        const same = running.spell == next.spell && running.start == next.start && running.end == next.end;
-        *running = next;
-        if (m.caster == world.area.you && !same)
+        const end = start + fromMs(m.castMs);
+        // A refresh can restore the target of an existing cast without a new answer.
+        if (running.spell == m.spell && running.start == start && running.end == end)
+        {
+            running.target = m.target;
+            return;
+        }
+        *running = SeenCast(m.spell, m.target, start, end);
+        if (m.caster == world.area.you)
+        {
+            world.castRequest = takeAnswer(m.tick, m.spell);
             if (const request = world.casts.started(SpellId(m.spell), m.castMs, nowMs - m.elapsedMs))
                 world.corrected[request] = SpellId(m.spell);
+        }
     }
 
     @Handles(State.inArea) void on(in CastDelayed m)
@@ -352,14 +375,21 @@ struct ClientState
         const at = heard(m.tick);
         world.ended ~= m;
         world.hitsBeforeEnd ~= world.hits.length;
-        known(m.caster).casting = SeenCast.init;
+        auto running = &known(m.caster).casting;
+        uint request;
         if (m.caster == world.area.you)
         {
             const stopped = m.how != CastEnd.launched;
+            request = stopped ? 0 : takeAnswer(m.tick, m.spell);
+            if (!request && running.spell == m.spell)
+                request = world.castRequest;
+            world.castRequest = 0;
             if (stopped)
                 world.globalEnds = at;
             world.casts.over(stopped);
         }
+        world.endRequests ~= request;
+        *running = SeenCast.init;
     }
 
     @Handles(State.inArea) void on(in Cooldowns m)

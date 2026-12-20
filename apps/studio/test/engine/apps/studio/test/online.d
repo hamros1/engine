@@ -43,7 +43,7 @@ package final class Pair
     double seconds = 0;
     uint steps;
 
-    this(bool delayed, ClassId first = rogue, ClassId second = mage, float apart = 32, string set = "")
+    this(bool delayed, ClassId first = rogue, ClassId second = mage, float apart = 32, string set = "", Side[] sides = null)
     {
         const content = Content.named(root, set);
         const looks = content.load!LookTables;
@@ -61,8 +61,7 @@ package final class Pair
 
         // 498 units on the real actionBar row, even in a tall half-window.
         assert(abs(hudOf(looks, content).fitBar(684) - 684.0 / 498) < 0.00001);
-        Side[] sides;
-        if (content.hasFiles)
+        if (!sides.length && content.hasFiles)
         {
             import engine.apps.studio.scenery : assemble, SceneryTables;
             import engine.scene.frame : Fill;
@@ -75,7 +74,7 @@ package final class Pair
                     sides ~= Side(fighter, body_.class_, barOf(looks, body_.class_));
                 }
         }
-        else
+        else if (!sides.length)
         {
             Clip[] clips;
             foreach (ref def; looks.motions)

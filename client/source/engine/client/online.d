@@ -146,7 +146,9 @@ final class Online
     private void use(Play play, SpellId spell)
     {
         wire.CastSpell message;
-        const reason = feedback.press(client, play.world, play.own, spell, play.targeting.target, view.number(play.targeting.target), message);
+        bool predict;
+        const reason = feedback.press(client, play.world, play.own, spell, play.targeting.target,
+            view.number(play.targeting.target), message, predict);
         if (reason)
         {
             const failed = GameEvent(CastFailed(play.own, spell, reason));
@@ -155,7 +157,8 @@ final class Online
             return;
         }
         send(message);
-        play.presentation.press(spell, feedback.predictInstant(message.request) ? message.request : 0);
+        if (play.presentation.press(spell, predict ? message.request : 0))
+            feedback.shown(message.request, spell);
         followCast(play);
         play.notices ~= Notice(message);
     }
@@ -241,19 +244,20 @@ final class Online
         foreach (ref answer; client.world.answers)
         {
             play.notices ~= Notice(answer);
-            if (feedback.refused(answer))
+            if (answer.result != wire.CastResult.done && feedback.take(answer.request, SpellId(answer.spell)))
                 play.presentation.refused(answer.request);
         }
         foreach (request, spell; client.world.corrected)
-            if (feedback.corrected(spell))
+            if (feedback.take(request, spell))
                 play.presentation.refused(request);
     }
 
     void hearServer(Play play)
     {
-        foreach (ref event; play.world.events)
+        foreach (i, ref event; play.world.events)
         {
-            play.presentation.heard(event, feedback.predicted(play.own, event));
+            const request = view.launchRequests.get(i, 0);
+            play.presentation.heard(event, feedback.predicted(play.own, event, request), request);
             play.describe(event);
         }
         followCast(play);

@@ -18,6 +18,14 @@ lights up, even on cooldown or with no target. A refresh keeps the moving highli
 button goes dark on consumption or expiry. The stored count includes zero. See the [comparison and
 recorder checks](audit/audit-11-feel.md#stored-uses-and-the-connection-header).
 
+**Part 3 review, repeated presses.** A second instant press used to restart a pending thrust and
+could cancel it on refusal. Only the original request now owns the animation and trail. The server
+still receives both presses. In both sets with 100 ms delay each way and 2% loss, a second press
+four or eleven ticks later leaves contact on frame 13 for the owner and 18 for the observer.
+The motion tests use both sets’ real clips. Separate tests check [request identity](audit/audit-11-feel.md#which-press-owns-a-timed-strike)
+across reads, target refreshes and re-entry.
+All 254 files match `rhythm.sha256`.
+
 ## Playing without WoW's files
 
 `data/content_sets.txt` lists what the programs load together: `wow` reads pictures, bodies and sounds from the developer's own client, `free` uses what lies in

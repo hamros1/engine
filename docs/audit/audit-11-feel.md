@@ -231,6 +231,19 @@ files and all 40 effect streams. The local copies are in `local/compare/original
 Compare the full file list and every SHA-256 digest, including both interrupt traces and every audio
 sample. A fresh replay must match exactly. Recordings stay local.
 
+#### Which press owns a timed strike
+
+In 3.3.5a `Spell_C.cpp`, `PendingSpellCast::OnSpellGo` calls `HandleSpellFailedOrGo`, which
+checks both cast count and spell before clearing the current cast. Predicting an instant
+strike is ours. Only the press that started the prediction may undo it.
+
+Our `area.d`, `tell` sends the owner's successful answer just before the start or the instant
+launch on the same ordered channel. Associate these on receipt, before separating a batch
+into answers and events. Keep the request on a running cast through a target refresh in
+`refresh`. Re-entry starts with no associations. Inherited casts have request zero.
+A repeated press still reaches the server. It cannot restart a pending timed strike or
+take over its trail. The server alone decides whether the second press gets a launch.
+
 #### Stored uses and the connection header
 
 The [rhythm manifest](rhythm.sha256) records the 254 files from the part 3 rules before the display
