@@ -80,5 +80,6 @@ alias TextStyleId = Id!"text style";
 
     @Optional @Ref!TextStyleDef TextStyleId style;
     Side side;
+    bool wraps;
     @MaxLength(64) string text;
 }

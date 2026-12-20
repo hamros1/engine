@@ -19,12 +19,19 @@ struct Controls
     FollowCamera camera;
     float facing = 0;
     private bool[256] held;
-    private bool left, right, jumps;
+    private bool left, right, jumps, hasPointer;
     private float[2] pointer = 0, pressedAt = 0, dragged = 0;
     private double time = 0, pressedTime = 0;       /// seconds
     private MouseButton pending, clicked;
 
 pure nothrow @nogc @safe:
+
+    float[2] pointerPosition() const
+    {
+        if (!hasPointer || wantsMouse)
+            return [float.nan, float.nan];
+        return pointer;
+    }
 
     /// Should the pointer be hidden, and the mouse report how far it moves?
     bool wantsMouse() const
@@ -59,7 +66,7 @@ pure nothrow @nogc @safe:
         case InputEvent.Kind.buttonDown:
         case InputEvent.Kind.buttonUp:
             const down = event.kind == InputEvent.Kind.buttonDown;
-            click(event.button, down);
+            click(event);
             if (event.button == MouseButton.left)
                 left = down;
             else if (event.button == MouseButton.right)
@@ -69,7 +76,11 @@ pure nothrow @nogc @safe:
                 facing = camera.yaw(facing);        // off it runs, to where the camera looks
             break;
         case InputEvent.Kind.pointer:
+            hasPointer = true;
             pointer = [event.x, event.y];
+            break;
+        case InputEvent.Kind.pointerLeft:
+            hasPointer = false;
             break;
         case InputEvent.Kind.turn:
             dragged[0] += abs(event.x);
@@ -82,6 +93,7 @@ pure nothrow @nogc @safe:
             camera.zoom(-event.y * zoomStep);
             break;
         case InputEvent.Kind.focusLost:
+            hasPointer = false;
             held[] = false;
             left = right = false;
             pending = MouseButton.none;
@@ -124,11 +136,12 @@ pure nothrow @nogc @safe:
     }
 
     /// WoW's: up to 0.2 s always, up to 0.8 s if the mouse moved less than 8 steps, and never with both buttons.
-    private void click(MouseButton button, bool down)
+    private void click(const InputEvent event)
     {
+        const button = event.button;
         if (button != MouseButton.left && button != MouseButton.right)
             return;
-        if (down)
+        if (event.kind == InputEvent.Kind.buttonDown)
         {
             const alone = !left && !right;
             pending = alone ? button : MouseButton.none;
@@ -136,7 +149,7 @@ pure nothrow @nogc @safe:
                 return;
             dragged[] = 0;
             pressedTime = time;
-            pressedAt = pointer;
+            pressedAt = [event.x, event.y];
             return;
         }
         if (button == MouseButton.left ? right : left)
@@ -267,7 +280,10 @@ unittest // a click is short or still, and needs one button alone
         auto controls = fresh;
         InputEvent place = {kind: InputEvent.Kind.pointer, x: 30, y: 40};
         controls.handle(place);
-        controls.handle(mouse(MouseButton.right, true));
+        auto press = mouse(MouseButton.right, true);
+        press.x = place.x;
+        press.y = place.y;
+        controls.handle(press);
         if (both)
         {
             controls.handle(mouse(MouseButton.left, true));
@@ -284,4 +300,32 @@ unittest // a click is short or still, and needs one button alone
     }
     assert(tried(0.1, 50) == MouseButton.right && tried(0.5, 7) == MouseButton.right);
     assert(!tried(0.5, 8) && !tried(0.9, 0) && !tried(0.1, 0, true));
+}
+
+unittest // Focus may restore hover before or after a press. Motion and release cannot move the click.
+{
+    import std.math : isNaN;
+
+    foreach (focusFirst; [false, true])
+    foreach (button; [MouseButton.left, MouseButton.right])
+    {
+        auto controls = fresh;
+        InputEvent old = {kind: InputEvent.Kind.pointer, x: 480, y: 460};
+        InputEvent hover = {kind: InputEvent.Kind.pointer, x: 650, y: 170};
+        InputEvent press = {kind: InputEvent.Kind.buttonDown, button: button, x: 650, y: 170};
+        controls.handle(old);
+        controls.handle(InputEvent(InputEvent.Kind.focusLost));
+        assert(isNaN(controls.pointerPosition[0]));
+        if (focusFirst)
+            controls.handle(hover);
+        controls.handle(press);
+        assert(isNaN(controls.pointerPosition[0]));
+        if (!focusFirst)
+            controls.handle(hover);
+        controls.handle(old);
+        controls.handle(mouse(button, false));
+        float x, y;
+        assert(controls.takeClick(x, y) == button && x == 650 && y == 170);
+        assert(!controls.takeClick(x, y));
+    }
 }

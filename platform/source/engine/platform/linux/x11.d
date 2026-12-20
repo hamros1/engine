@@ -49,6 +49,7 @@ struct XKeyEvent
     int sameScreen;
 }
 
+/// Motion and crossing events share this prefix through the coordinates.
 struct XMotionEvent
 {
     int type;
@@ -133,11 +134,13 @@ struct XColor
 
 enum
 {
-    keyPress = 2, keyRelease = 3, buttonPress = 4, buttonRelease = 5, motionNotify = 6, focusOut = 10, configureNotify = 22,
+    keyPress = 2, keyRelease = 3, buttonPress = 4, buttonRelease = 5, motionNotify = 6,
+    enterNotify = 7, leaveNotify = 8, focusIn = 9, focusOut = 10, configureNotify = 22,
     clientMessage = 33, genericEvent = 35,
 }
 
-enum c_long keyMask = 0b11, buttonMask = 0b1100, motionMask = 1 << 6, structureMask = 1 << 17, focusMask = 1 << 21;
+enum c_long keyMask = 0b11, buttonMask = 0b1100, crossingMask = 1 << 4 | 1 << 5, motionMask = 1 << 6;
+enum c_long structureMask = 1 << 17, focusMask = 1 << 21;
 enum c_ulong withBackground = 1 << 1, withBorder = 1 << 3, withEvents = 1 << 11, withColormap = 1 << 13;
 enum inputOutput = 1, grabAsync = 1, rawMotion = 17, allMasterDevices = 1;
 

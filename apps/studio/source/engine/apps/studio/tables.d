@@ -2,6 +2,7 @@
 module engine.apps.studio.tables;
 
 import engine.assets.content : Content;
+import engine.client.tooltips;
 import engine.client.models : ClassLookDef, FailureTextDef, OutcomeTextDef, PowerLookDef, SpellLookDef;
 import engine.client.sounds : ArmourSoundDef, EventSoundDef, FizzleSoundDef, SoundDef, SoundFileDef, SoundGroupDef, SpellSoundDef, WeaponSoundDef;
 import engine.client.view.marks : MarkDef;
@@ -45,6 +46,9 @@ struct LookTables
     TextStyleDef[] textStyles;
     WidgetDef[] widgets;
     SpellLookDef[] spellLooks;
+    DispelTypeDef[] dispelTypes;
+    SpellTextDef[] spellTexts;
+    TooltipTextDef[] tooltipTexts;
     ClassLookDef[] classLooks;
     PowerLookDef[] powerLooks;
     FailureTextDef[] failureTexts;

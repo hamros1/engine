@@ -36,7 +36,7 @@ picture = interface/icons/spell_frost_frostblast
 spell = living_weapon_infest
 title = Infest
 picture = interface/icons/inv_misc_herb_16
-border = debuffMagic
+dispel = magic
 
 [living_weapon_beam]
 spell = living_weapon_beam
@@ -47,13 +47,13 @@ picture = interface/icons/spell_fire_flamebolt
 spell = living_weapon_burst
 title = Burst
 picture = interface/icons/spell_frost_frostnova
-border = debuffMagic
+dispel = magic
 
 [living_weapon_pin]
 spell = living_weapon_pin
 title = Pin
 picture = interface/icons/spell_frost_iceshock
-border = debuffMagic
+dispel = magic
 
 [living_weapon_harden]
 spell = living_weapon_harden

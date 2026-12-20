@@ -3,6 +3,7 @@ module engine.apps.studio.test.rhythm;
 
 import engine.apps.studio.test.livingweapon : duel, play, order, use;
 import engine.apps.studio.test.online : Pair;
+import engine.apps.studio.test.tooltips : tipsOf;
 import engine.client.view.visuals : Kind;
 import engine.core.input : Key;
 import engine.core.math : Vec3;
@@ -18,7 +19,7 @@ import engine.game.step;
 import engine.game.unit;
 import engine.game.uses : spendUse, stored, restoreUse;
 import engine.game.world : World;
-import std.algorithm : any, count;
+import std.algorithm : any, count, canFind;
 import std.sumtype : match;
 
 private enum melee = ClassId(3), caster = ClassId(4);
@@ -230,6 +231,8 @@ unittest // Two casters, two victims. One caster dies. Replace an existing copy 
     {
         const a = on(w, next, infest, id);
         assert(a.ends == Tick(1140) && a.effects[0].nextPeriod == Tick(240));
+        const tip = tipsOf(w, "free").auraTooltip(w, a);
+        assert(tip.remaining == "18 seconds remaining" && tip.description.canFind("1165 damage"));
         assert(a.effects[0].amount == amount); // compare the entire snapshot before integer damage below
     }
     assert(!play(w, 179).length);
@@ -294,6 +297,8 @@ unittest // 100 ms each way, 2% loss. Give only the predicting view the wrong st
         else
             grant(w, instant, 3);
         assert(pair.windows[0].screen.slots[2].glows != serverInstant);
+        auto tips = tipsOf(w, "free");
+        assert((tips.buttonTooltip(w, first, impale).cast_ == "Instant") != serverInstant);
         press(pair, Key.digit3, 0);
         assert((fx.aims[0].spell == impale) == serverInstant);
         assert(fx.active.any!(v => v.row.kind == Kind.trail) != serverInstant);
@@ -301,6 +306,7 @@ unittest // 100 ms each way, 2% loss. Give only the predicting view the wrong st
         assert((link.client.world.casts.shown.spell == impale) != serverInstant);
         assert((fx.aims[0].spell == impale) != serverInstant);
         assert(!fx.aims[0].request);
+        assert(tips.buttonTooltip(w, first, impale).cast_ == "1.5 sec cast");
         assert(!pair.windows[0].screen.slots[2].glows);
         if (!serverInstant)
         {

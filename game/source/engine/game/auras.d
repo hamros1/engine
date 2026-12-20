@@ -7,6 +7,7 @@ import engine.game.damage : apply, Hit;
 import engine.game.defs;
 import engine.game.events;
 import engine.game.modifiers : shareTag;
+import engine.game.rules : Rules;
 import engine.game.stats : refreshStats;
 import engine.game.unit;
 import engine.game.world : World;
@@ -155,12 +156,17 @@ void applyAura(World world, UnitId caster, ref Unit target, const ref SpellDef s
 /// Talents. They are there from the start, so nobody is told.
 void addPassives(World world, ref Unit unit) @safe
 {
-    foreach (ref row; world.rules.tables.classSpells)
+    addPassives(world.rules, unit, world.lastAuraId);
+}
+
+package void addPassives(const Rules rules, ref Unit unit, ref uint lastAuraId) @safe
+{
+    foreach (ref row; rules.tables.classSpells)
     {
-        if (row.class_ != unit.class_ || row.level > unit.level || !world.rules.isPassive(row.spell))
+        if (row.class_ != unit.class_ || row.level > unit.level || !rules.isPassive(row.spell))
             continue;
-        Aura aura = {id: ++world.lastAuraId, spell: row.spell, caster: unit.id};
-        foreach (ref effect; world.rules.effectsOf(row.spell))
+        Aura aura = {id: ++lastAuraId, spell: row.spell, caster: unit.id};
+        foreach (ref effect; rules.effectsOf(row.spell))
             aura.effects ~= AuraEffect(effect.id, effect.min);
         unit.auras ~= aura;
     }

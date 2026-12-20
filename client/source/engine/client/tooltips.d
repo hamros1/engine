@@ -1,0 +1,289 @@
+/// Answers for the two hover queries. No game state is owned or changed here.
+module engine.client.tooltips;
+
+import engine.client.models : Looks, Models;
+import engine.core.ids : Id;
+import engine.core.table : Key, MaxLength, Numbered, Ref, Table;
+import engine.core.time : toMs;
+import engine.game.amounts : AmountRange, amountRange, cooldownMs, fixedAmount, periods;
+import engine.game.auras : durationMs;
+import engine.game.cast_ : freeFrom, timesOf;
+import engine.game.defs;
+import engine.game.modifiers : shareTag;
+import engine.game.powers : costOf;
+import engine.game.rules : Rules;
+import engine.game.unit : Aura, forever, Unit, UnitId;
+import engine.game.world : World;
+import engine.ui.defs : ColourDef, ColourId;
+import engine.uimodel.views : TooltipView;
+import std.algorithm : countUntil, findSplit;
+import std.array : replace;
+import std.conv : text, to;
+import std.exception : enforce;
+import std.format : format;
+
+alias DispelTypeId = Id!"dispel type";
+
+@Table("dispel_types") struct DispelTypeDef
+{
+    @Key @Numbered DispelTypeId id;
+    @MaxLength(40) string text;
+    @Ref!ColourDef ColourId border;
+}
+
+@Table("spell_texts") struct SpellTextDef
+{
+    @Key @Numbered uint id;
+    @Ref!SpellDef SpellId spell;
+    @MaxLength(512) string text, auraText, readyText, readyAuraText; // ours, maximum bytes per description
+}
+
+@Table("tooltip_texts") struct TooltipTextDef
+{
+    @Key @Numbered uint id;
+    @MaxLength(24) string line;
+    @MaxLength(80) string text;
+}
+
+final class Tooltips
+{
+    private const Rules rules;
+    private const Looks looks;
+    private string[string] lines;
+    private AmountRange[EffectId] fixed;
+
+@safe:
+
+    this(const Rules rules, const Looks looks)
+    {
+        this.rules = rules;
+        this.looks = looks;
+        foreach (ref row; looks.tooltipTexts)
+        {
+            enforce(row.line !in lines, "duplicate tooltip_texts line " ~ row.line);
+            lines[row.line] = row.text;
+        }
+        void check(string marker, string[] names)
+        {
+            foreach (name; names)
+            {
+                enforce(name in lines && lines[name].length, "missing tooltip_texts line " ~ name);
+                const rest = marker.length ? line(name, marker, "") : lines[name];
+                enforce(rest.countUntil('{') < 0 && rest.countUntil('}') < 0
+                    && (!marker.length || rest != lines[name]), "invalid tooltip_texts line " ~ name);
+            }
+        }
+        check("", ["meleeRange", "instant", "instantMana"]);
+        check("cost", ["energy", "mana"]);
+        check("range", ["range"]);
+        check("seconds", ["castSeconds", "cooldownSeconds", "remainingSeconds", "auraSecond", "auraSeconds"]);
+        check("minutes", ["cooldownMinutes", "remainingMinutes", "auraMinute", "auraMinutes"]);
+        Unit empty;
+        foreach (i, ref row; looks.spellTexts)
+        {
+            const look = looks.spell(row.spell);
+            enforce(look, text("spell_texts without spell_looks for ", row.spell.value));
+            enforce(looks.spellTexts[0 .. i].countUntil!(r => r.spell == row.spell) < 0,
+                "duplicate spell_texts for " ~ look.title);
+            const spell = rules.spell(row.spell);
+            try
+            {
+                expand(row.text, spell, empty, false);
+                expand(row.auraText, spell, empty, true);
+                if (row.readyText.length)
+                {
+                    enforce(stacks(spell).maxStacks > 1, "no stack bonus");
+                    expand(row.readyText, spell, empty, false);
+                }
+                if (row.readyAuraText.length)
+                {
+                    enforce(spell.maxStacks > 1, "no maximum stacks");
+                    expand(row.readyAuraText, spell, empty, true);
+                }
+            }
+            catch (Exception problem)
+                throw new Exception(text("spell_texts ", look.title, " (", row.spell.value, "): ", problem.msg));
+        }
+    }
+
+    private string line(string key, string marker, string value)
+    {
+        return lines[key].replace("{" ~ marker ~ "}", value);
+    }
+
+    /// GetDurationString uses whole seconds below a minute, then rounds minutes up.
+    private string remaining(uint ms, bool aura)
+    {
+        const minutes = ms >= 60_000;
+        const count = minutes ? (ms - 1) / 60_000 + 1 : ms / 1000;
+        string key = minutes ? "remainingMinutes" : "remainingSeconds";
+        if (aura)
+            key = (minutes ? "auraMinute" : "auraSecond") ~ (count == 1 ? "" : "s");
+        return line(key, minutes ? "minutes" : "seconds", text(count));
+    }
+
+    TooltipView buttonTooltip(const World world, UnitId own, SpellId id)
+    {
+        const look = looks.spell(id);
+        if (!look)
+            return TooltipView.init;
+        const spell = rules.spell(id);
+        const unit = &world.unit(own);
+        TooltipView tip;
+        tip.title = look.title;
+        const cost = costOf(world, *unit, spell);
+        if (cost)
+            tip.cost = line(text(spell.power), "cost", text(cost));
+        if (spell.flags.has(SpellFlag.meleeRange))
+            tip.range = lines["meleeRange"];
+        else if (spell.range)
+            tip.range = line("range", "range", text(spell.range));
+        const ms = timesOf(world, *unit, spell).castMs;
+        tip.cast_ = ms ? line("castSeconds", "seconds", format!"%.3g"(ms / 1000.0))
+            : lines[spell.power == Power.mana && cost ? "instantMana" : "instant"];
+        const cooldown = cooldownMs(rules, *unit, spell);
+        if (cooldown)
+            tip.cooldown = cooldown >= 60_000 ? line("cooldownMinutes", "minutes", format!"%.3g"(cooldown / 60_000.0))
+                : line("cooldownSeconds", "seconds", format!"%.3g"(cooldown / 1000.0));
+        const left = toMs(freeFrom(world, *unit, id) - world.now);
+        if (left)
+            tip.remaining = remaining(left, false);
+        foreach (ref row; looks.spellTexts)
+            if (row.spell == id)
+                tip.description = expand(row.readyText.length && Models.glows(world, *unit, spell)
+                    ? row.readyText : row.text, spell, *unit, false);
+        return tip;
+    }
+
+    TooltipView auraTooltip(const World world, const ref Aura aura)
+    {
+        const look = looks.spell(aura.spell);
+        if (!look)
+            return TooltipView.init;
+        TooltipView tip;
+        tip.title = look.title;
+        tip.aura = true;
+        if (look.dispel)
+            tip.kind = looks.dispelTypes[look.dispel.value - 1].text;
+        if (aura.ends != forever)
+            tip.remaining = remaining(toMs(aura.ends - world.now), true);
+        const spell = rules.spell(aura.spell);
+        Unit empty;
+        foreach (ref row; looks.spellTexts)
+            if (row.spell == aura.spell)
+                tip.description = expand(row.readyAuraText.length && aura.stacks == spell.maxStacks
+                    ? row.readyAuraText : row.auraText, spell, empty, true);
+        return tip;
+    }
+
+    /// The stack spell itself, a qualifying hit or the recipient of its modifier.
+    private ref const(SpellDef) stacks(const ref SpellDef spell) return
+    {
+        SpellId found;
+        void accept(SpellId id)
+        {
+            enforce(!found || found == id, "ambiguous stack bonus");
+            found = id;
+        }
+        if (spell.maxStacks > 1)
+            accept(spell.id);
+        foreach (ref proc; rules.tables.procs)
+            if (proc.requiresAura && shareTag(proc.tags, spell.tags))
+                accept(proc.trigger);
+        foreach (ref effect; rules.tables.effects)
+            if (effect.atMaxStacks && shareTag(effect.affects, spell.tags))
+                accept(effect.spell);
+        enforce(found && rules.spell(found).maxStacks > 1, "missing stack bonus");
+        return rules.spell(found);
+    }
+
+    private string expand(string source, const ref SpellDef spell, const ref Unit unit, bool aura)
+    {
+        string result;
+        while (source.length)
+        {
+            const part = source.findSplit("{");
+            enforce(part[0].countUntil('}') < 0, "unmatched }");
+            result ~= part[0];
+            if (!part[1].length)
+                break;
+            const token = part[2].findSplit("}");
+            enforce(token[1].length, "unmatched {");
+            result ~= value(token[0], spell, unit, aura);
+            source = token[2];
+        }
+        return result;
+    }
+
+    private static string seconds(uint ms)
+    {
+        enforce(ms, "no duration");
+        return text(ms / 1000.0, ms == 1000 ? " second" : " seconds");
+    }
+
+    private string value(string key, const ref SpellDef spell, const ref Unit unit, bool aura)
+    {
+        const points = spell.flags.has(SpellFlag.finisher) ? unit.comboPoints : ubyte(0);
+        switch (key)
+        {
+            case "duration": return seconds(durationMs(spell, points));
+            case "maxStacks": return text(stacks(spell).maxStacks);
+            case "stackDuration": return seconds(durationMs(stacks(spell), 0));
+            case "maxUses":
+                if (spell.maxUses)
+                    return text(spell.maxUses);
+                break;
+            case "recharge": return seconds(spell.rechargeMs);
+            case "spreadRadius":
+                if (spell.spreadRadius)
+                    return text(spell.spreadRadius, " yards");
+                break;
+            case "restoreChance":
+                foreach (ref effect; rules.effectsOf(spell.id))
+                    if (effect.kind == EffectKind.restoreUse)
+                        foreach (ref proc; rules.procsOf(spell.id))
+                            if (proc.on.has(ProcOn.periodic))
+                                return text(proc.chance);
+                break;
+            case "castReduction":
+                foreach (ref effect; rules.effectsOf(stacks(spell).id))
+                    if (effect.atMaxStacks && effect.property == SpellProperty.castTime && effect.aura == AuraKind.modifierPercent)
+                        return text(-effect.min, "%");
+                break;
+            default:
+                const parts = key.findSplit(".");
+                const effects = rules.effectsOf(spell.id);
+                const index = parts[0].to!uint;
+                enforce(index && index <= effects.length, "missing effect " ~ parts[0]);
+                const effect = effects[index - 1];
+                enforce(!aura || effect.kind == EffectKind.applyAura, "not an aura effect " ~ parts[0]);
+                const field = parts[2];
+                if (field == "period")
+                    return seconds(effect.periodMs);
+                if (field == "radius" && effect.targets.radius)
+                    return text(effect.targets.radius, " yards");
+                const periodic = effect.aura == AuraKind.periodicDamage;
+                if (field == "bonus" && effect.kind == EffectKind.weaponDamage && !aura
+                    || field == "damage" && (periodic || !aura && effect.kind == EffectKind.schoolDamage)
+                    || field == "total" && periodic && effect.periodMs
+                    || field == "amount" && !aura && effect.aura == AuraKind.absorb
+                    || field == "percent" && effect.aura == AuraKind.speedDown)
+                {
+                    AmountRange amount;
+                    if (aura)
+                    {
+                        if (effect.id !in fixed)
+                            fixed[effect.id] = fixedAmount(rules, spell, effect);
+                        amount = fixed[effect.id];
+                    }
+                    else
+                        amount = amountRange(rules, unit, spell, effect, points, TargetState.any, field == "bonus");
+                    const count = field == "total" ? periods(spell, effect, points) : 1;
+                    const low = cast(int) amount.low * count, high = cast(int) amount.high * count;
+                    return text(low, high == low ? "" : text(" to ", high), field == "percent" ? "%" : "");
+                }
+                break;
+        }
+        throw new Exception("unavailable value {" ~ key ~ "}");
+    }
+}

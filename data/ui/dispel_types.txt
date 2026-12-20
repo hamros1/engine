@@ -1,0 +1,8 @@
+# Visible names from SpellDispelType.dbc. The border is used on harmful effects only.
+[magic]
+text = Magic
+border = debuffMagic
+
+[poison]
+text = Poison
+border = debuffPoison

@@ -1,15 +1,16 @@
 /// From leaving the caster to reaching the targets.
 module engine.game.launch;
 
-import engine.core.random : Random;
+import engine.game.amounts : amountOf, cooldownMs;
+public import engine.game.amounts : weaponDamage;
 import engine.core.time : fromMs, Tick, Ticks, ticksPerSecond;
-import engine.game.auras : applyAura, durationMs, stateOf, useCharges;
+import engine.game.auras : applyAura, stateOf, useCharges;
 import engine.game.combat : enterCombat;
 import engine.game.defs;
 import engine.game.effects : run;
 import engine.game.events;
 import engine.game.hit : isImmune, rollSpell;
-import engine.game.modifiers : criticalDamageFactor, damageDoneFactor, modified;
+import engine.game.modifiers : criticalDamageFactor, modified;
 import engine.game.powers : costOf, gain, spend;
 import engine.game.procs : runHandProcs, runSpellProcs;
 import engine.game.rules : Rules;
@@ -18,7 +19,7 @@ import engine.game.unit;
 import engine.game.world : Impact, Projectile, World;
 import std.algorithm : filter, max;
 import std.array : array;
-import std.math : ceil, floor;
+import std.math : ceil;
 
 /// Also updates the client's attack selection once a launch is confirmed.
 void attackOnLaunch(ref Unit caster, const ref SpellDef spell, UnitId target) @safe
@@ -80,7 +81,7 @@ private void startCooldown(World world, ref Unit caster, const ref SpellDef spel
 {
     const now = world.now;
     caster.cooldowns = caster.cooldowns.filter!(entry => entry.ends > now).array;
-    const own = cast(uint) max(0, modified(world.rules, caster, spell, SpellProperty.cooldown, spell.cooldownMs));
+    const own = cooldownMs(world.rules, caster, spell);
     if (own)
         caster.cooldowns ~= Cooldown(spell.id, now + fromMs(own));
 }
@@ -199,57 +200,4 @@ private void land(World world, ref Projectile shot, bool triggered) @safe
     runSpellProcs(world, *caster, target.id, spell, shot.impact.comboPoints, triggered);
     if (!triggered && hostile && spell.defense == Defense.melee)
         runHandProcs(world, *caster, target.id, Hand.main);
-}
-
-/// The amount with everything that the caster adds. What the target takes off comes later.
-private double amountOf(World world, const ref Unit caster, const ref SpellDef spell, const ref SpellEffectDef effect,
-    ubyte points, TargetState state) @safe
-{
-    const rules = world.rules;
-    const levels = max(0, (spell.maxLevel && caster.level > spell.maxLevel ? spell.maxLevel : caster.level) - spell.baseLevel);
-    const attackPower = caster.stat(Stat.attackPower);
-    const periods = effect.periodMs ? durationMs(spell, points) / effect.periodMs : 1;
-    const spread = effect.spreadsAttackPower ? periods : 1;
-    const fixed = floor(effect.perLevel * levels) + effect.perComboPoint * points
-        + spellPowerShare(rules, caster, spell, effect) * caster.stat(Stat.spellPower)
-        + effect.attackPowerShare * attackPower;
-    double amount = fixed + between(world.random,
-        effect.min + attackPower * points * effect.attackPowerPerComboMin / spread,
-        effect.max + attackPower * points * effect.attackPowerPerComboMax / spread);
-
-    const periodic = effect.aura == AuraKind.periodicDamage;
-    if (effect.kind == EffectKind.weaponDamage)
-        amount += weaponDamage(world, caster, Hand.main, true);
-    else if (effect.kind != EffectKind.schoolDamage && !periodic)
-        return amount;
-    amount *= damageDoneFactor(rules, caster, spell.schools);
-    return modified(rules, caster, spell, periodic ? SpellProperty.periodicDamage : SpellProperty.damage, amount, state);
-}
-
-private double spellPowerShare(const Rules rules, const ref Unit caster, const ref SpellDef spell,
-    const ref SpellEffectDef effect) @safe
-{
-    if (effect.kind != EffectKind.schoolDamage || effect.spellPowerShare == 0)
-        return effect.spellPowerShare;
-    return modified(rules, caster, spell, SpellProperty.spellPowerShare, effect.spellPowerShare);
-}
-
-double weaponDamage(World world, const ref Unit unit, Hand hand, bool normalized) @safe
-{
-    const weapon = world.rules.weapon(unit.class_, hand);
-    if (weapon.length == 0)
-        return 0;
-    const speedMs = normalized ? weapon[0].normalizedSpeedMs : weapon[0].speedMs;
-    const rules = world.rules.combat;
-    return between(world.random, weapon[0].damageMin, weapon[0].damageMax)
-        + unit.stat(Stat.attackPower) / rules.attackPowerPerDps * speedMs / 1000;
-}
-
-/// Between whole numbers, every whole number from low to high is equally likely.
-private double between(ref Random random, double low, double high) @safe
-{
-    if (high <= low)
-        return low;
-    const share = random.next() / 4_294_967_296.0;
-    return low + floor((high - low + 1) * share);
 }

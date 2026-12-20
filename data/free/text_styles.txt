@@ -39,3 +39,9 @@ font = atkinson.ttf
 
 [plateLevel]
 font = atkinson.ttf
+
+[tooltipHeader]
+font = atkinson.ttf
+
+[tooltipText]
+font = atkinson.ttf

@@ -279,6 +279,18 @@ A class is an id that other tables point to. It has no code and no type of its o
 WoW's client tests class ids in a few places, such as `Glue/CharacterSelection.cpp:91` for hunters and
 `Ui/ScriptEvents_Scripts.cpp:2891` for rogues and druids. Rule C8 forbids that.
 
+### Button and aura descriptions
+
+`spell_texts` names effects by their position in the spell. A calculation in `game.amounts` takes
+either the combat roll or the low and high ends of the same roll. The client never advances a
+generator. Damage is before critical hits and defences. Round each tick to whole damage before
+adding up the ticks. The readiness line uses `freeFrom` including school lockouts, before the GCD.
+
+Aura packets give no amounts. A numeric damage description requires one eligible class and level
+from `class_spells` and `class_stats`, with fixed equipment and passives, and a single possible amount.
+Reject ambiguity, variable rolls and temporary sources of variation when loading the descriptions.
+The same result applies after transfer, even if the source cannot be seen. See [tooltips](docs/audit/tooltips.md).
+
 ## 7. Proof
 
 These run with the tests:

@@ -1,6 +1,7 @@
 /// Applies the events, poses and positions of a fight to the scene, sounds and HUD.
 module engine.client.view.presentation;
 
+import engine.client.tooltips : Tooltips;
 import engine.client.hud : Hud, NumberKind;
 import engine.client.input.controls : Controls;
 import engine.client.models : Looks, Models;
@@ -40,6 +41,7 @@ final class Presentation
     Speaker speaker;
 
     Models models;
+    Tooltips tooltips;
     private Sounds sounds;
     private World world;
     private Stage stage;
@@ -81,7 +83,7 @@ final class Presentation
         visuals = new Visuals(tables, stage, own, sides.length);
         foreach (i, ref unit; world.units)
             stage.add(sides[i].fighter.look, unit.body_.facing);
-        models = new Models(looks, hud.colourNames);
+        models = new Models(looks, hud.colourNames, tooltips, world);
         sounds = new Sounds(world.rules, soundTables, sounding, own);
     }
 
@@ -248,6 +250,7 @@ final class Presentation
 
     void play(const ref Controls controls)
     {
+        hud.pointerPosition = controls.pointerPosition;
         speaker.play(sounds.cues, own, controls.camera.yaw(controls.facing), id => feet(id));
         sounds.cues = null;
     }
@@ -332,6 +335,6 @@ final class Presentation
     /// What lies over the picture that show gave. Projection is that of its camera.
     DrawList over(const Mat4 projection)
     {
-        return hud.draw(projection, unit => heads[unit - 1]);
+        return hud.draw(projection, unit => heads[unit - 1], models);
     }
 }

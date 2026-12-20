@@ -55,6 +55,7 @@ package struct Button
 package struct Aura
 {
     WidgetId root;
+    size_t index;
 
     WidgetId show(Ui ui, const ref AuraView aura)
     {

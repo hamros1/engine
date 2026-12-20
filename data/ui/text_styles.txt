@@ -78,3 +78,15 @@ height = 11.52
 inWorld = true
 shadow = 1.28, -1.28
 colour = white
+
+[tooltipHeader]
+font = fonts/frizqt__.ttf
+height = 14
+shadow = 1, -1
+colour = white
+
+[tooltipText]
+font = fonts/frizqt__.ttf
+height = 12
+shadow = 1, -1
+colour = white

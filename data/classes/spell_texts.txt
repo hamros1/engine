@@ -1,0 +1,62 @@
+# Our descriptions. Numbers in braces name effects by position, starting at the first.
+[living_weapon_slash]
+spell = living_weapon_slash
+text = Cuts the target for your weapon damage plus {1.bonus}. Each hit against a target affected by your Rend adds a stack and refreshes all stacks to {stackDuration}. At {maxStacks} stacks, your next Impale is instant.
+
+[living_weapon_rend]
+spell = living_weapon_rend
+text = Tears the target open for {1.damage} damage and makes it bleed for another {2.total} over {duration}. Ignores armor.
+auraText = Bleeding for {2.damage} damage every {2.period}.
+
+[living_weapon_impale]
+spell = living_weapon_impale
+text = Draws back the blade, then drives it through the target for your weapon damage plus {1.bonus}. Moving cancels the cast. Instant after {maxStacks} Slash hits against targets affected by your Rend.
+readyText = Drives your blade through the target for your weapon damage plus {1.bonus}. Can be used while moving. Consumes the Impale bonus.
+
+[living_weapon_bind]
+spell = living_weapon_bind
+text = Tendrils hold the target in place for up to {duration}.
+auraText = Cannot move.
+
+[living_weapon_lash]
+spell = living_weapon_lash
+text = Interrupts the target's spell and prevents it from casting spells of that school for {duration}.
+
+[living_weapon_shard]
+spell = living_weapon_shard
+text = Fires a shard that deals {1.damage} damage. Stores up to {maxUses} uses and recovers one every {recharge}. Each hit against a target affected by your Infest adds a stack and refreshes all stacks to {stackDuration}. Reaching {maxStacks} stacks resets Beam's cooldown and halves its next cast time.
+
+[living_weapon_infest]
+spell = living_weapon_infest
+text = Shards grow inside the target and deal {1.total} damage over {duration}. Each tick has a {restoreChance}% chance to restore a use of Shard. If the target dies, Infest spreads to its nearest living ally within {spreadRadius} and in line of sight, starting its full duration again.
+auraText = Taking {1.damage} damage every {1.period}. Spreads to a nearby ally on death.
+
+[living_weapon_beam]
+spell = living_weapon_beam
+text = Gathers light, then fires a beam that hits at once for {1.damage} damage. Moving cancels the cast, and taking damage delays it. At {maxStacks} stacks from Shard, its cooldown resets and its next cast takes half as long.
+readyText = Gathers light twice as fast, then fires a beam that hits at once for {1.damage} damage. Moving cancels the cast, and taking damage delays it. Firing consumes the Beam bonus.
+
+[living_weapon_burst]
+spell = living_weapon_burst
+text = Spikes break out of the ground around you. Enemies within {1.radius} take {1.damage} damage and move {2.percent} slower for {duration}.
+auraText = Moving {2.percent} slower.
+
+[living_weapon_pin]
+spell = living_weapon_pin
+text = A crystal spike pins the target and stuns it for up to {duration}.
+auraText = Stunned.
+
+[living_weapon_harden]
+spell = living_weapon_harden
+text = Hard plates absorb {1.amount} damage for up to {duration}. Can be used while stunned.
+auraText = Absorbs damage.
+
+[living_weapon_melee_stacks]
+spell = living_weapon_melee_stacks
+auraText = At {maxStacks} stacks, the next Impale is instant. Each Slash that hits a target affected by the attacker's own Rend refreshes all stacks to {stackDuration}.
+readyAuraText = The next Impale is instant and can be used while moving. Each qualifying Slash refreshes all stacks to {stackDuration}.
+
+[living_weapon_caster_stacks]
+spell = living_weapon_caster_stacks
+auraText = Reaching {maxStacks} stacks resets Beam's cooldown and halves its next cast time. Each Shard that hits a target affected by the attacker's own Infest refreshes all stacks to {stackDuration}.
+readyAuraText = The next Beam takes half as long to cast. Each qualifying Shard refreshes all stacks to {stackDuration}.

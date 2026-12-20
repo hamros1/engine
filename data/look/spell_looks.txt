@@ -4,13 +4,13 @@
 spell = fireball
 title = Fireball
 picture = interface/icons/spell_fire_flamebolt
-border = debuffMagic
+border = debuffMagic  # Existing border. Spell 42833 has no dispel type.
 
 [frostbolt]
 spell = frostbolt
 title = Frostbolt
 picture = interface/icons/spell_frost_frostbolt02
-border = debuffMagic
+dispel = magic
 
 [ice_lance]
 spell = ice_lance
@@ -26,7 +26,7 @@ picture = interface/icons/spell_fire_fireball
 spell = frost_nova
 title = Frost Nova
 picture = interface/icons/spell_frost_frostnova
-border = debuffMagic
+dispel = magic
 
 [counterspell]
 spell = counterspell
@@ -34,16 +34,19 @@ title = Counterspell
 picture = interface/icons/spell_frost_iceshock
 
 [ice_barrier]
+dispel = magic
 spell = ice_barrier
 title = Ice Barrier
 picture = interface/icons/spell_ice_lament
 
 [icy_veins]
+dispel = magic
 spell = icy_veins
 title = Icy Veins
 picture = interface/icons/spell_frost_coldhearted
 
 [ice_block]
+dispel = magic
 spell = ice_block
 title = Ice Block
 picture = interface/icons/spell_frost_frost
@@ -107,6 +110,7 @@ title = Slice and Dice
 picture = interface/icons/ability_rogue_slicedice
 
 [fingers_of_frost_effect]
+dispel = magic
 spell = fingers_of_frost_effect
 title = Fingers of Frost
 picture = interface/icons/ability_mage_wintersgrasp
@@ -115,7 +119,7 @@ picture = interface/icons/ability_mage_wintersgrasp
 spell = winters_chill_effect
 title = Winter's Chill
 picture = interface/icons/spell_frost_chillingblast
-border = debuffMagic
+dispel = magic
 
 [savage_combat_effect]
 spell = savage_combat_effect
@@ -127,10 +131,10 @@ border = debuffPlain
 spell = wound_poison_effect
 title = Wound Poison
 picture = interface/icons/inv_misc_herb_16
-border = debuffPoison
+dispel = poison
 
 [crippling_poison_effect]
 spell = crippling_poison_effect
 title = Crippling Poison
 picture = interface/icons/ability_poisonsting
-border = debuffPoison
+dispel = poison

@@ -192,8 +192,10 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.targeting` | Selection, tab order, focus, assist. A pure function of positions, facing and units |
 | `client.camera` | Third-person camera, with collision |
 | `client.input` | Key bindings, action bars, macros |
-| `client.input.actions` | Common fight keys, mouse actions and modifiers. Studio keeps its own shortcuts |
+| `client.input.actions` | Common fight keys, mouse actions and modifiers. Clicks use the position on the button press even if focus arrives later. Studio keeps its own shortcuts |
 | `client.models` | Fills the `uimodel` structs |
+| `client.tooltips` | Checks the text rows at load and resolves the hovered button or aura into a `TooltipView` from read-only rules and state |
+| `client.auras`, `client.tooltipbox` | Arrange the icons and the bottom-right tooltip, lifting it above the bar on overlap. Hit test the final rectangles only with the pointer inside the focused window. Wrapping belongs to `ui` |
 | `client.sounds`, `client.speaker` | `GameEvent` and moments of the animation to a list of sounds; plays that list through `audio` |
 | `client.cache` | Names and other player-made data, asked for once |
 

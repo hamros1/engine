@@ -16,13 +16,15 @@ Part 2B was reviewed, played and merged. See [audit 11 §3](audit/audit-11-feel.
 for the effects and the [receive-order comparison](audit/audit-11-feel.md#receive-order-and-interrupt-comparisons).
 
 **Step 4d1 part 3 was merged.** Both procs, stored Shards and Infest spreading on death.
-Review the [repeated-press fix](audit/audit-11-feel.md#which-press-owns-a-timed-strike) and play again.
+The [repeated-press fix](audit/audit-11-feel.md#which-press-owns-a-timed-strike) was merged too.
 Use [the rules and measurements](audit/living-weapon-numbers.md#part-3-decisions-20-december-2026) and
 the [rhythm comparison](audit/audit-11-feel.md#stored-uses-and-the-connection-header). Wait for the play
 result before planning movement in part 4.
 
-**Then ability tooltips,** before Lunge and Dash (the user, 20 December 2026). Action buttons and auras only.
-Read [tooltips](audit/tooltips.md) first. Its texts and names wait for the user's approval.
+**Ability tooltips are ready for review.** See [tooltips](audit/tooltips.md) and [the rows](../data/classes/spell_texts.txt).
+Try both sets. Keep the pointer over Impale or Beam while building stacks and over Beam when Lash
+interrupts it. Inspect the other player's effects and the remaining time on a refreshed aura.
+Wait for the user's play result before movement work.
 
 **Step 4c2, shared fight code in client,** is merged. Read it before step 4d1. See [STATUS](STATUS.md#where-the-work-stands)
 for the comparison and what remains in Studio. Keep two things: only a player choice changes the target with a sound

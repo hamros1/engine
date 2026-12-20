@@ -2,7 +2,7 @@
 
 20 December 2026. Agreed by the user: ability tooltips are built after the rhythm (procs, stored Shards, Infest after a death) and before the test of whether the living weapon is fun.
 WoW's layout, colours and wording for the fixed lines; the box in the bottom right corner; numbers from our rules; a short text of its own for each effect that stays.
-**The texts in section 3 and the names in section 4 wait for the user's approval.**
+The revised descriptions and names were approved on 20 December 2026.
 
 ## 1. What WoW 3.3.5a does
 
@@ -21,7 +21,12 @@ Read in the client, `UIUtil/Tooltip.cpp` (`CGTooltip::SetSpell`, `SetBuff`, `Cal
 - The box is as wide as its widest fixed line, at least as wide as the description up to 230.4 units. Text starts 10 units in, lines are 2 apart, and the two columns at least 40.
 - **Place:** beside the button, or in the bottom right corner with "Enhanced Tooltips".
 - **Buffs and debuffs** show the name in yellow, the kind of dispel on the right, and the *aura description* in white. That is a second text: Rake 48574 has "Bleeding for … damage every … seconds."
-  Without one, the parser uses the ordinary description.
+  SetBuff only adds a description if the aura text is present. The parser itself can fall back to the ordinary description.
+- `UIUtil/Tooltip.cpp:SetTooltipUnitAura` adds a yellow line for a timed aura. `CGTooltip::GetDurationString` truncates seconds below a minute and rounds minutes up.
+  `AuraButton_OnUpdate` in BuffFrame.lua refreshes the tooltip under the pointer. The XML anchors use 10 and 40, the C++ sizing constants 10.24 and 38.4.
+- `SetBuff` uses Spell.dbc and SpellDispelType.dbc, showing the name only when immunity is possible.
+  Ice Barrier 43039, Icy Veins 12472, Ice Block 45438 and Fingers of Frost 44544 are Magic. Stealth 1784 has no visible label.
+  Fireball 42833 has no dispel type. Keep its existing blue border independently.
 - **Numbers.** The text holds variables and whole formulas. Rake's second number is `${$m2*3+$AP*0.18}`: the share of attack power is typed into the text, apart from the rule that deals the damage.
 - Melee texts name the bonus and not the total: Sinister Strike 48638 and Slam 47475 say weapon damage *plus* a number.
 
@@ -31,47 +36,45 @@ Read in the client, `UIUtil/Tooltip.cpp` (`CGTooltip::SetSpell`, `SetBuff`, `Cal
 - Damage is shown before anything on the target's side: armour, resistance, critical hits and absorbs are not in it. WoW does the same.
 - A text that names an effect or a value that its spell does not have fails when the content is loaded.
 
-## 3. The texts
+## 3. Shared rows
 
-Our own words. `{1.damage}` is effect 1 of the spell. A range prints as "X to Y", equal ends as one number.
+The complete wording lives in [spell_texts](../../data/classes/spell_texts.txt), with separate
+`text`, `readyText`, `auraText` and `readyAuraText` for the spell. At maximum stacks the same condition
+as the button glow selects the active wording. Aura descriptions work for either player's effects.
+Rogue and Mage have fixed lines only. The remaining time follows the actual aura, including refreshes
+and diminishing returns. For a button the remaining time includes lockout and excludes global cooldown.
 
-| Ability | On the button | On the effect that stays |
-|---|---|---|
-| Slash | Cuts the target for your weapon damage plus {1.bonus}. | |
-| Rend | Tears the target open for {1.damage} damage and makes it bleed for another {2.total} over {duration}. Ignores armor. | Bleeding for {2.damage} damage every {2.period}. |
-| Impale | Draws back the blade, then drives it through the target for your weapon damage plus {1.bonus}. Moving cancels it. | |
-| Bind | Tendrils hold the target in place for {duration}. | Cannot move. |
-| Lash | Interrupts the target's spell and prevents it from casting spells of that school for {duration}. | |
-| Shard | Fires a shard that deals {1.damage} damage. | |
-| Infest | Shards grow inside the target and deal {1.total} damage over {duration}. | Taking {1.damage} damage every {1.period}. |
-| Beam | Gathers light, then fires a beam that hits at once for {1.damage} damage. Moving cancels it, and taking damage delays it. | |
-| Burst | Spikes break out of the ground around you. Enemies within {1.radius} take {1.damage} damage and move {2.percent} slower for {duration}. | Moving {2.percent} slower. |
-| Pin | A crystal spike pins the target and stuns it for {duration}. | Stunned. |
-| Harden | Hard plates absorb {1.amount} damage for up to {duration}. Can be used while stunned. | Absorbs damage. |
+The two sets share `tooltip_texts` and `dispel_types`. The latter supplies a label and a default
+harmful border. `spell_looks.dispel` names the type. Explicit border overrides remain possible.
+Infest, Burst and Pin show Magic by agreement. This is display information only.
 
-**Added once the rhythm is built.** The plan for the rhythm names the values behind these, so that no number is typed here either.
+## 4. Checking amounts
 
-| Ability | Added sentence |
-|---|---|
-| Slash | Three Slashes on a bleeding target make your next Impale instant. |
-| Impale | Instant after three Slashes on a bleeding target. |
-| Shard | Stores up to 3 uses. Three Shards on an infested target make Beam ready again, and it charges twice as fast. |
-| Infest | If the target dies, the shards pass to its nearest ally within 10 yards. |
+See [GAMEPLAY §6](../../GAMEPLAY.md#button-and-aura-descriptions). The current fixed builds give
+638 per Rend tick and 1165 per Infest tick. The observed caster may be hidden or dead. Never use
+the viewer's stats, the unscaled effect minimum or damage after a target's defences as the amount.
 
-The Rogue and the Mage get the fixed lines and no description, since they are not developed further and WoW's texts are not copied.
+## 5. What to check
 
-## 4. New names
-
-| Name | What |
-|---|---|
-| Table `spell_texts`: `spell`, `text`, `auraText` | Section 3, shared by both sets. Not in `spell_looks`, because `free` has its own rows there and would need a copy |
-| Table `tooltip_texts`: `line`, `text` | The fixed lines of section 1, such as "Instant" and "{seconds} sec cooldown" |
-| Values `damage`, `total`, `bonus`, `amount`, `percent`, `period`, `radius`, `duration` | What a text may ask for |
-| Screen `tooltip` in `widgets` | The box, its edge and its lines, on the strata `tooltip` that exists already |
-| Field `wraps` of `widgets` | A text that breaks between words at its width |
-
-## 5. What is in the way today
-
-- `launch.d`, `amountOf` and `weaponDamage`, rolls the dice inside the calculation. A tooltip needs the lowest and highest amount without touching the random numbers, from the same formula.
-- The interface has no wrapped text, and `hud.d` may only shrink.
-- Nothing on the action bar or among the auras reacts to the pointer.
+- `GameTooltip_SetDefaultAnchor` in `gametooltip.lua` places the default tooltip at bottom right.
+  `GameTooltip_Hide` is the handler for leaving the widget. Our window also clears hover on exit
+  or focus loss. Regaining focus restores it only if the pointer is inside. Check with two windows,
+  changing focus without moving the pointer and crossing without changing focus.
+- Our placement rule compares the tooltip and outer button borders in screen pixels. Check Stealth, Slash and Shard
+  in both sets at 960×1080 (above the bar) and 1920×1080 (bottom right).
+- A button reads the current cost, range and modified cast and cooldown times. The remaining
+  line follows the same `freeFrom` as the owner timers, including a school lock or the next
+  stored use when empty. The later global cooldown overlay on the button is independent.
+  The existing button rounds a fraction up, while the tooltip truncates it as WoW does.
+- `class_spells` supplies the class and minimum level. Distinct eligible levels come from
+  `class_stats`. Require exactly one build. The rules add its passives and calculate the stats
+  from its equipment. Reject a roll, combo scaling, variable stack amount or temporary modifier
+  that could change the snapshot. No level, class, spell or target is assumed by the query.
+- Shared [fixed wording](../../data/ui/tooltip_texts.txt) and [dispel labels](../../data/ui/dispel_types.txt)
+  work in both sets. The numeric references are `damage`, `bonus`, `amount`, `total`, `period`,
+  `radius` and `percent` on an effect, and `duration`, `maxStacks`, `stackDuration`, `castReduction`,
+  `maxUses`, `recharge`, `restoreChance` and `spreadRadius` on the spell or its linked rows.
+- [Studio tests](../../apps/studio/test/engine/apps/studio/test/tooltips.d) exercise the real data, both
+  views through the server with and without delay and loss, damaged input rows, resizing and
+  the random stream. The [rhythm tests](../../apps/studio/test/engine/apps/studio/test/rhythm.d)
+  also inspect a transferred effect and corrections to an incorrectly predicted cast.

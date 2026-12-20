@@ -1,13 +1,14 @@
 /// Fills what the screens are told from the state of the game.
 module engine.client.models;
 
+import engine.client.tooltips;
 import engine.client.predict.casting : CastBar;
 import engine.client.view.moves : Moves;
 import engine.core.math : length, Vec4;
 import engine.core.table : Key, MaxLength, Numbered, Optional, Ref, Table;
 import engine.core.time : Tick, ticksPerSecond;
 import engine.game.auras : hasAura;
-import engine.game.cast_ : cooldownEnds, whyUnusable;
+import engine.game.cast_ : freeFrom, whyUnusable;
 import engine.game.defs;
 import engine.game.events;
 import engine.game.space : canSee, inRange, mayAttack;
@@ -24,6 +25,7 @@ import std.sumtype : match;
     @MaxLength(40) string title;
     @MaxLength(80) string picture;
     @Optional @Ref!ColourDef ColourId border;
+    @Optional @Ref!DispelTypeDef DispelTypeId dispel;
 }
 
 @Table("class_looks") struct ClassLookDef
@@ -65,6 +67,9 @@ struct Looks
     const(FailureTextDef)[] failures;
     const(OutcomeTextDef)[] outcomes;
     const(ColourDef)[] colours;
+    const(DispelTypeDef)[] dispelTypes;
+    const(SpellTextDef)[] spellTexts;
+    const(TooltipTextDef)[] tooltipTexts;
 
 @safe:
 
@@ -148,6 +153,10 @@ final class Models
     }
 
     private const Looks looks;
+    private Tooltips tips;
+    private const(World) current;
+    private UnitId player, selected;
+    private SpellId[12] buttons;
     private const Vec4[2] plateColours;
     private const Vec4[5] levelColours;
     private Span[ulong] spans;
@@ -155,9 +164,11 @@ final class Models
 
 @safe:
 
-    this(const Looks looks, const ColourId[string] names)
+    this(const Looks looks, const ColourId[string] names, Tooltips tips, const World world)
     {
         this.looks = looks;
+        this.tips = tips;
+        current = world;
         Vec4 named(string name) @safe
         {
             return looks.colours[names[name].value - 1].value;
@@ -238,6 +249,9 @@ final class Models
             foreach (key; spans.keys)
                 if (spans[key].ends < world.now)
                     spans.remove(key);
+        player = own;
+        selected = target;
+        buttons = bar;
         ScreenView screen;
         const unit = world.unit(own);
         screen.player = viewOf(world, unit, unit);
@@ -254,6 +268,29 @@ final class Models
             if (id)
                 screen.slots[i] = slotOf(world, unit, target, id, includeGlobal);
         return screen;
+    }
+
+    /// The HUD asks only about the icon under the pointer. The index is in view order,
+    /// before the two frames group their harmful and helpful icons differently.
+    TooltipView buttonTooltip(size_t i)
+    {
+        if (!tips || !current || !buttons[i])
+            return TooltipView.init;
+        return tips.buttonTooltip(current, player, buttons[i]);
+    }
+
+    TooltipView auraTooltip(bool target, size_t i)
+    {
+        const id = target ? selected : player;
+        if (tips && current && current.exists(id))
+            foreach (ref aura; current.unit(id).auras)
+                if (looks.spell(aura.spell))
+                {
+                    if (!i)
+                        return tips.auraTooltip(current, aura);
+                    --i;
+                }
+        return TooltipView.init;
     }
 
     private UnitView viewOf(const World world, const ref Unit unit, const ref Unit viewer)
@@ -291,8 +328,11 @@ final class Models
                 continue;
             AuraView one = {picture: look.picture, stacks: aura.stacks, own: aura.caster == viewer.id};
             one.harmful = !world.exists(aura.caster) || world.unit(aura.caster).side != unit.side;
-            if (look.border)
-                one.border = looks.colours[look.border.value - 1].value;
+            ColourId border = look.border;
+            if (!border && look.dispel && one.harmful)
+                border = looks.dispelTypes[look.dispel.value - 1].border;
+            if (border)
+                one.border = looks.colours[border.value - 1].value;
             if (aura.ends != forever)
             {
                 one.left = secondsTo(world, aura.ends);
@@ -315,7 +355,7 @@ final class Models
     }
 
     /// The local player's bonus alone lights the button, regardless of readiness or selection.
-    private static bool glows(const World world, const ref Unit unit, const ref SpellDef spell)
+    package static bool glows(const World world, const ref Unit unit, const ref SpellDef spell)
     {
         import engine.game.modifiers : shareTag;
         foreach (ref aura; unit.auras)
@@ -343,7 +383,7 @@ final class Models
         slot.lacksPower = reason == CastFailure.notEnoughPower;
         if (world.rules.needsTarget(id) && target && world.exists(target) && mayAttack(unit, world.unit(target)))
             slot.tooFar = !inRange(world, unit, world.unit(target), spell);
-        const own = cooldownEnds(unit, spell), shared_ = includeGlobal && spell.globalCooldownMs ? unit.globalCooldownEnds : Tick.init;
+        const own = freeFrom(world, unit, id), shared_ = includeGlobal && spell.globalCooldownMs ? unit.globalCooldownEnds : Tick.init;
         const ends = own > shared_ ? own : shared_;
         if (ends > world.now)
         {
