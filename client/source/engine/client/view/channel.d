@@ -117,8 +117,18 @@ package struct Channel
     /// Returns whether a loop began again.
     bool advance(float seconds)
     {
+        advanceBlend(seconds);
+        return advancePlayback(seconds * 1000 * rate);
+    }
+
+    void advanceBlend(float seconds)
+    {
         faded = clip.blend ? min(1, faded + seconds * 1000 / clip.blend) : 1;
-        time += seconds * 1000 * rate;
+    }
+
+    bool advancePlayback(float milliseconds)
+    {
+        time += milliseconds;
         if (time < clip.length)
             return false;
         if (!loops)

@@ -2,6 +2,10 @@
 
 Last updated 20 December 2026. Change this file in the same commit as the work it describes.
 
+Movement animation, extraction. `client.view.locomotion` owns the base layer. `Channel` separates
+blending from playback. Both still use the same elapsed time. No change to motion selection,
+random draws, events or playback is intended in this step.
+
 Step 4d1 part 3, preparation. The button and aura widgets are in `client.buttons`, motion and visual rows
 in `client.view.motiontables` and `client.view.kits`, and the server's event queries in `server.results`.
 No rule or playback changes in this move.

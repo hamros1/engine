@@ -15,6 +15,12 @@ architect's model: believable shapes and proportions, no style. It must be pleas
 - Creatures use the same body until a fight needs a different size or way of moving.
 - Who is who comes from the UI: a name and health bar overhead, and a thin ring under the target.
 
+### Playing a movement clip
+
+The base clip owns the feet and the turn of the hips. Its clock and its blend are separate.
+A strike, cast or flinch keeps its own timing over that base. A change to the stride must preserve
+the choice and timing of combat motions and sounds, including when several sounds compete for space.
+
 ## Environment
 
 The same rule: ordinary things in their natural shape and size, without surface detail.
