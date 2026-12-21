@@ -4,7 +4,7 @@ module engine.server.translate;
 import engine.core.flags : Flags;
 import engine.core.time : fromMs, Tick, toMs;
 import engine.game.control : Button, GameInput = MoveInput;
-import engine.game.defs : Power;
+import engine.game.defs : DisplaceDirection, Power, SpellEffectDef;
 import engine.game.events : AuraEnd, CastFailure, Outcome;
 import engine.game.movement : MoveLimits;
 import engine.game.unit : Body, Medium, UnitId;
@@ -70,6 +70,30 @@ Flags!MoverFlag flagsOf(const ref Body body_, bool alive, bool mayTurn, bool hel
     return flags;
 }
 
+/// Only walking gives an input a number. A cast carries a direction, never a step.
+GameInput inputOf(const Input input, uint number = 0) pure
+{
+    Flags!Button buttons;
+    static foreach (name; __traits(allMembers, MoveButton))
+        if (input.flags.has(__traits(getMember, MoveButton, name)))
+            buttons.add(__traits(getMember, Button, name));
+    return GameInput(number, buttons, cast(float) decodeFacing(input.facing));
+}
+
+/// Only directional casts carry an input. It cannot change steering or enqueue a jump.
+bool travelInputOf(const CastSpell message, const(SpellEffectDef)* effect, out GameInput intent) pure
+{
+    if (!effect || effect.direction != DisplaceDirection.fromInput)
+        return !message.travelInput.length;
+    if (message.travelInput.length != 1 || message.target || message.stopInput)
+        return false;
+    const input = message.travelInput[0];
+    if (input.pitch || input.flags.has(MoveButton.jump) || input.flags.has(MoveButton.rise) || input.flags.has(MoveButton.sink))
+        return false;
+    intent = inputOf(input);
+    return true;
+}
+
 /// A packet names only its newest input; the others are the ones just before it.
 GameInput[] inputsOf(const MoveInput packet) pure
 {
@@ -79,11 +103,7 @@ GameInput[] inputsOf(const MoveInput packet) pure
         const back = packet.inputs.length - 1 - i;
         if (packet.newest <= back)
             continue;                       // numbers begin at 1
-        Flags!Button buttons;
-        static foreach (name; __traits(allMembers, MoveButton))
-            if (input.flags.has(__traits(getMember, MoveButton, name)))
-                buttons.add(__traits(getMember, Button, name));
-        inputs ~= GameInput(packet.newest - cast(uint) back, buttons, cast(float) decodeFacing(input.facing));
+        inputs ~= inputOf(input, packet.newest - cast(uint) back);
     }
     return inputs;
 }

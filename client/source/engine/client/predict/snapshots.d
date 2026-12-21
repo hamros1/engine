@@ -1,4 +1,4 @@
-/// Decode movement reports without advancing the owner or the clock.
+/// Translate movement inputs and reports without advancing the owner or the clock.
 module engine.client.predict.snapshots;
 
 import engine.client.state : Picture;
@@ -6,13 +6,22 @@ import engine.client.view.track : Pose;
 import engine.core.flags : Flags;
 import engine.core.math : Vec3;
 import engine.core.time : Tick;
-import engine.game.control : OwnState;
+import engine.game.control : Button, OwnState;
 import engine.game.movement : MoveLimits;
 import engine.game.unit : Body, Medium, Travel;
-import engine.protocol.messages : Mover, MoverFlag, Snapshot, TravelPoint;
-import engine.protocol.units : decodeFacing, decodePosition;
+import engine.protocol.messages : Input, MoveButton, Mover, MoverFlag, Snapshot, TravelPoint;
+import engine.protocol.units : encodeFacing, decodeFacing, decodePosition;
 
 @safe:
+
+Input inputOf(Flags!Button buttons, float facing)
+{
+    Flags!MoveButton flags;
+    static foreach (name; __traits(allMembers, Button))
+        if (buttons.has(__traits(getMember, Button, name)))
+            flags.add(__traits(getMember, MoveButton, name));
+    return Input(flags, encodeFacing(facing));
+}
 
 OwnState ownerState(in Snapshot m, Tick at)
 {

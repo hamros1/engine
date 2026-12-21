@@ -206,7 +206,7 @@ enum SpellProperty : ubyte
 enum TargetState : ubyte { any, frozen }
 
 enum Shape : ubyte { caster, target, circle }
-enum DisplaceDirection : ubyte { none, towardTarget, awayFromTarget }
+enum DisplaceDirection : ubyte { none, towardTarget, awayFromTarget, fromInput }
 
 struct TargetRule
 {

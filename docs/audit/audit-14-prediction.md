@@ -286,3 +286,36 @@ Remember where this notification interrupted local prediction so replay from
 an earlier report cannot run that path through later inputs. Keep the existing
 uncertain submission path until a covering restore resolves a truncated move.
 A normal end after local completion adds no dispute. Jump evidence stays separate.
+
+### Directional Dash
+
+Use the same owner prediction, replay, serial and stop evidence as Lunge. F reads the
+current horizontal buttons and rounded facing without taking a steering sample. A
+press and release of W between samples can give F a direction even when the movement
+stream never contains W.
+It cannot inject a jump. A valid direction with a disputed position still goes to the
+server. A definite absence of direction cannot reserve a queue slot.
+
+Measured in both sets at 60 steps/s, on two clients with an in-memory server, direct
+and with 100 ms each way, 2% simulated loss and line seeds 31 and 32. The figures
+are steps of that run. The server advances before each client's next picture.
+
+- Both press F at 62 in opposite local directions. Both begin locally at 62.
+  First server displacement is 63 direct and 68 delayed. First visible displacement
+  in the other window is 69 and 80. Both travel eight yards in 15 steps.
+- Caster starts Beam at 62, presses S and F then releases both at 177, turns at 178.
+  Reservation at 178 direct and 183 delayed. Launch at 185 and 190 respectively.
+  The original world direction survives the turn. At 171 instead, the delayed
+  client still reported casting. Its estimate was outside the ordinary queue window.
+- A queued cast has no immediate predicted travel. Direct, the owner and server
+  first move at 186. Delayed, the server first moves at 191. The owner knows of the
+  launch at 196, but its first covering snapshot at 199 reports tick 192, input 177,
+  x = 7.06667 with 13 steps left. Replay through 192 consumes all 13. The owner
+  jumps from x = 6 to 14 in one picture. The other player first sees movement at
+  203 and no single step exceeds 0.542 yards. This remains a playtest limitation.
+- Pin pressed at 65 stops a Dash from x = −6 after 1.6 yards. Direct, physical
+  correction is 0.533 yards and the first visible reverse step is 0.080. Delayed,
+  the server stops at 71. A replay at 75 moves the physical owner forward another
+  0.533 to x = 2. At 77 the reliable end arrives after local completion. At 78
+  the owner corrects 6.4 physically and 6.072 visibly to x = −4.4. The earlier
+  Lunge case at 18 yards still gives its own 8.836-yard visible reversal.

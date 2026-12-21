@@ -399,3 +399,13 @@ its last step. Allow turning, consume jumps without takeoff, ignore steering and
 Root, stun and death end it. Use the same stepBody for prediction, replay, offline and server.
 Stop at first obstruction, loss of connected walkable support or swimming depth. No extra
 damage, climbing assistance, sliding, chasing or movement after reaching the budget.
+
+### Direction from the press (ours)
+
+A displacement with direction fromInput needs no unit. Resolve its horizontal direction
+from the press's movement keys and body facing. Opposing keys cancel on each axis. No
+net direction means no cast or reservation. All directions, including backward and
+diagonal, use the row's speed and distance. A normal queue reservation keeps that input
+even through a turn or release. At admission use the current body, restrictions and
+terrain. Then use exactly the same path check, payment, collision and interruption rules
+as for movement relative to an enemy. Travel never changes the selected target.

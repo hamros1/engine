@@ -145,7 +145,7 @@ R = reliable, U = unreliable. Sizes are bodies plus 4 bytes of frame. "Self" = t
 | `Ping` / `Pong` | S/C | sequence uint, clientTime uint / same + tick uint | Each second; also gives clock offset and loss | U | 12/16 |
 | `Goodbye` | both | reason ubyte | Planned close | R | 5 |
 | `MoveInput` | S | newestTick uint, lastSnapshot uint, inputs[≤12] {buttons ubyte, facing ushort, pitch byte} | 30/s; each repeats the last 6 ticks, so two lost packets cost nothing | U | 37 |
-| `CastSpell` | S | request uint, spell uint, target ushort, tick uint, stopInput uint | Key press | R | 22 |
+| `CastSpell` | S | request uint, spell uint, target ushort, tick uint, stopInput uint, travelInput Input[0..1] | Key press | R | 23 or 27 |
 | `StopCasting` | S | request uint | Escape, or moving | R | 8 |
 | `SetAttack` | S | target ushort (0 = stop) | Start or stop swinging | R | 6 |
 | `CancelAura` | S | spell uint | Right click | R | 8 |
@@ -234,7 +234,7 @@ enum MatchPhase : ubyte { waiting = 1, running = 2, over = 3 }
 | 5 | `Pong` | C | U | logged in, in area | | uint sequence, uint clientTime, uint tick |
 | 6 | `Goodbye` | both | R | all | 1 | GoodbyeReason reason |
 | 7 | `MoveInput` | S | U | in area | 60 | uint newest, uint lastSnapshot, Input[≤12] inputs {MoveButton flags, ushort facing, byte pitch}, the oldest first |
-| 8 | `CastSpell` | S | R | in area | 20 | uint request, uint spell, ushort target, uint tick, uint stopInput |
+| 8 | `CastSpell` | S | R | in area | 20 | uint request, uint spell, ushort target, uint tick, uint stopInput, Input[0..1] travelInput |
 | 9 | `StopCasting` | S | R | in area | 20 | uint request |
 | 10 | `SetAttack` | S | R | in area | 10 | ushort target |
 | 11 | `CancelAura` | S | R | in area | 10 | uint spell |
@@ -646,3 +646,18 @@ The first eight bytes of Hello in decimal go from 48 60 180 165 117 238 110 98
 to 22 13 212 30 68 73 102 120. Substituting these into the two Hello lines
 in each old online trace yielded the exact SHA-256 of each new recording.
 The other 246 files matched main, retaining the ten existing stride differences.
+
+### Directional cast check
+
+Directional travel (ours) adds a one-byte count to CastSpell. Only a directional
+displacement sends one Input (one byte of movement flags, two of facing, zero pitch).
+Both target and stopInput must be zero. No extra movement sample, request or boundary.
+The prior 22-byte framed cast becomes 23 bytes normally and 27 for a directional cast.
+
+The preceding protocol ends CastSpell after stopInput. Appending a count and the
+existing Input schema (limit one) changes the eight Hello bytes to
+67 155 78 191 230 250 233 83. For each of the eight reference traces, derive the
+two Hello prefixes and append one zero to each old cast body (34 casts total).
+Require the complete new byte stream and its SHA-256 to match that prediction.
+Against the Lunge reference this passed, as did 206 unchanged recordings and
+all 40 effect streams. The original references remain in use.

@@ -273,3 +273,19 @@ no attack and no combat entry. Melee stops one existing combat reach (1.5 yd) sh
 the original horizontal position. Caster goes 15 yd away. No tracking, even at 25 yd.
 The 8 yd minimum applies to both. After melee closes, the caster must make space first.
 Button 7 and Sprint placeholders are ours. Dash and throwing a victim remain separate.
+
+### Part 4, Dash
+
+Hampus approved F, outside the bar, for both specs. One spell (70, ours), physical,
+free, no global recovery. The 15 s cooldown comes from Blink 1953. Its Spell.dbc
+effect 29 and target 55 give a forward teleport. TrinityCore and AzerothCore
+SpellEffects.cpp Spell::EffectLeap and CMaNGOS Spell::EffectLeapForward use a
+destination teleport. Blink's global recovery and removal of stuns and bonds do
+not apply here. Eight horizontal yards in 0.25 s (32 yd/s), the movement key,
+direction choice and grounded rules are ours. Stationary presses fail. A queued
+press retains its direction. Use Sprint's sound temporarily.
+
+WoW Object/MovementShared.cpp CMovementShared::CalcDirection builds a facing basis.
+Object/Movement.cpp CMovement_C::OnSpline, ApplyMovement and OnSplineStop separate a
+timed path from its execution. Our fixed-step sweep and owner replay remain shared
+with Lunge. No extra speed for diagonal input, no tracking and no steering in travel.

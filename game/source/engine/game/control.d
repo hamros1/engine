@@ -23,6 +23,11 @@ struct MoveInput
     float facing = 0;
 }
 
+bool travels(Flags!Button buttons) pure nothrow @nogc @safe
+{
+    return buttons.has(Button.forward) != buttons.has(Button.back) || buttons.has(Button.left) != buttons.has(Button.right);
+}
+
 Move moveOf(const MoveInput input) pure nothrow @nogc @safe
 {
     float along(Button plus, Button minus)

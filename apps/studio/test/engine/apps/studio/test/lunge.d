@@ -188,9 +188,14 @@ unittest // root, stun, slow and death during a move
 unittest // a caster displacement cannot accidentally become a hostile shot
 {
     import engine.assets.content : Content;
-    auto rows = Content.named("../..", "free").load!Tables;
-    rows.effects[$ - 1].targets.shape = Shape.target;
-    assertThrown!RulesException(new Rules(rows));
+    foreach (id; [68, 69, 70])
+    {
+        auto rows = Content.named("../..", "free").load!Tables;
+        foreach (ref effect; rows.effects)
+            if (effect.spell == SpellId(id))
+                effect.targets.shape = Shape.target;
+        assertThrown!RulesException(new Rules(rows));
+    }
 }
 
 unittest // a stationary wind-up can start on the first step after travel

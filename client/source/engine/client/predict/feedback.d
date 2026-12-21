@@ -3,6 +3,7 @@ module engine.client.predict.feedback;
 
 import engine.client.state : ClientState;
 import engine.game.cast_ : mayQueue, needsMovementDecision, timesOf, whyNot;
+import engine.game.control : MoveInput, travels;
 import engine.game.defs : CastBreak, SpellId;
 import engine.game.events;
 import engine.game.movement : canLand;
@@ -24,10 +25,14 @@ struct Feedback
 
     CastFailure press(ref ClientState client, World world, UnitId own, SpellId spell, UnitId target,
         ushort number, out wire.CastSpell message, out bool predictInstant, bool pendingJump = false,
-        bool pendingRelease = false, uint stopInput = 0)
+        bool pendingRelease = false, uint stopInput = 0,
+        MoveInput travelInput = MoveInput.init)
     {
         auto caster = world.unit(own);
-        const reason = whyNot(world, caster, spell, target, false);
+        const reason = whyNot(world, caster, spell, target, false, false, travelInput);
+        const displacement = world.rules.displacement(spell);
+        if (displacement && !world.rules.needsTarget(spell) && !travels(travelInput.buttons))
+            return reason;
         // The target of combo points is not on the wire. Let the server check it.
         const unknownTarget = reason == CastFailure.needsComboPoints && caster.comboPoints;
         bool queued = mayQueue(world, caster, spell, reason);
@@ -56,7 +61,7 @@ struct Feedback
         if (disputed || boundary)
         {
             const row = world.rules.spell(spell);
-            if (world.rules.needsTarget(spell) ||
+            if (displacement || world.rules.needsTarget(spell) ||
                 (row.castBreaks.has(CastBreak.move) && timesOf(world, caster, row).castMs))
             {
                 message = client.press(spell, number, 0, 0, true);

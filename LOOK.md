@@ -166,3 +166,6 @@ unarmed hook. The two weapons use the body's matte grey.
 The offline importer writes MSH2. Attachment points are in the body's bind pose. The grip
 clip supplies the fingers, so a change of action does not release the hilt. Named markers
 in a clip give steps, reaction, swing and contact times. They only affect presentation.
+
+Dash uses F outside the action bar, the existing grounded movement, refusal messages
+and a temporary Sprint launch sound in each set. No separate cooldown widget or clip.

@@ -5,7 +5,7 @@ module engine.client.input.controls;
 import engine.client.camera : FollowCamera, shortWay;
 import engine.core.flags : Flags;
 import engine.core.input : InputEvent, Key, MouseButton;
-import engine.game.control : Button;
+import engine.game.control : Button, travels;
 import std.math : abs, PI;
 
 struct Controls
@@ -196,12 +196,8 @@ pure nothrow @nogc @safe:
         return bits;
     }
 
-    private static bool travels(Flags!Button buttons)
-    {
-        return buttons.has(Button.forward) != buttons.has(Button.back) || buttons.has(Button.left) != buttons.has(Button.right);
-    }
-
-    private Flags!Button directions() const
+    /// Read at the press without consuming a jump or a deliberate stop.
+    Flags!Button directions() const
     {
         Flags!Button buttons;
         if (held[Key.w] || held[Key.up] || left && right)

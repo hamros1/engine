@@ -5,6 +5,7 @@ import engine.core.time : Ticks;
 import engine.game.auras : removeAuras, updateAuras;
 import engine.game.cast_ : needsMovementDecision, requestCast, stopCast, updateCast, whyNot;
 import engine.game.combat : updateCombat;
+import engine.game.control : MoveInput;
 import engine.game.defs : SpellId;
 import engine.game.events;
 import engine.game.launch : updateProjectiles;
@@ -27,6 +28,7 @@ struct UseSpell
     UnitId target;
     uint request;
     uint stopAt;            /// neutral input verified by the server, zero for ordinary admission
+    MoveInput travelInput;
 }
 
 /// Resolve only the request carried into this actor's turn.
@@ -124,11 +126,11 @@ private void obey(World world, ref Unit unit, const ref Command command, size_t 
                 steer(unit.body_, move, mayTurn(world, unit));
         },
         (const UseSpell use) {
-            const reason = whyNot(world, unit, use.spell, use.target, false);
+            const reason = whyNot(world, unit, use.spell, use.target, false, false, use.travelInput);
             if (needsMovementDecision(world, unit, use.spell, reason, pendingJump))
                 deferred ~= Deferred(unit.id, use, index);
             else if (!waitForStop(world, unit, use, reason, pendingJump) &&
-                requestCast(world, unit, use.spell, use.target, use.request, reason))
+                requestCast(world, unit, use.spell, use.target, use.request, reason, use.travelInput))
                 queuedAt[unit.id] = index;
         },
         (const ResolveStop decision) {

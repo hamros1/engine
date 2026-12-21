@@ -102,6 +102,7 @@ struct CastSpell
     ushort target;
     uint tick;
     uint stopInput;              /// last sample on release or first sampled stop, zero otherwise
+    @MaxLength(1) Input[] travelInput; /// direction at press, never a movement sample
 }
 
 @ToServer(Opcode.stopCasting) @OnChannel(Channel.reliable) @AllowedIn(State.inArea) @Rate(20)

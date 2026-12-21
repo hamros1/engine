@@ -137,9 +137,21 @@ final class Rules
     bool needsTarget(SpellId id) const pure
     {
         foreach (ref effect; effectsOf(id))
-            if (effect.targets.shape == Shape.target || effect.direction != DisplaceDirection.none)
+            if (effect.targets.shape == Shape.target || effect.direction == DisplaceDirection.towardTarget ||
+                effect.direction == DisplaceDirection.awayFromTarget)
                 return true;
         return false;
+    }
+
+    /// The movement key is separate from the bar.
+    SpellId directionalSpell(ClassId owner, ubyte level) const pure
+    {
+        foreach (ref row; tables.classSpells)
+            if (row.class_ == owner && row.level <= level)
+                if (auto effect = displacement(row.spell))
+                    if (effect.direction == DisplaceDirection.fromInput)
+                        return row.spell;
+        return SpellId.init;
     }
 
     /// What the loader cannot see, because each row alone is fine.
@@ -173,8 +185,12 @@ final class Rules
             {
                 import std.math : isFinite;
                 require(row.direction != DisplaceDirection.none && row.travelSpeed > 0 && isFinite(row.travelSpeed)
-                    && isFinite(row.travelDistance) && (row.direction == DisplaceDirection.awayFromTarget
-                        ? row.travelDistance > 0 : row.travelDistance == 0), where ~ "invalid displacement");
+                    && isFinite(row.travelDistance) && (row.direction == DisplaceDirection.towardTarget
+                        ? row.travelDistance == 0 : row.travelDistance > 0), where ~ "invalid displacement");
+                if (row.direction == DisplaceDirection.fromInput)
+                    require(!spell.range && !spell.flags.has(SpellFlag.facesTarget) &&
+                        !spell.flags.has(SpellFlag.centreRange) && !spell.flags.has(SpellFlag.meleeRange)
+                        && !isPassive(row.spell), where ~ "directional travel needs no target");
                 require(row.targets.shape == Shape.caster && effectsOf(row.spell).length == 1
                     && !spell.castMs && !spell.projectileSpeed && !spell.flags.has(SpellFlag.startsAttack)
                     && !spell.flags.has(SpellFlag.stopsAttack) && !spell.flags.has(SpellFlag.finisher)
@@ -218,6 +234,14 @@ final class Rules
             require(!row.fromTriggered || spell(row.trigger).tags.length == 0,
                 where ~ "what a triggered spell triggers may have no tags, or it could go on for ever");
         }
+        bool[ClassId] bound;
+        foreach (ref row; tables.classSpells)
+            if (auto effect = displacement(row.spell))
+                if (effect.direction == DisplaceDirection.fromInput)
+                {
+                    require(row.class_ !in bound, text("multiple directional spells for class ", row.class_.value));
+                    bound[row.class_] = true;
+                }
         foreach (ref class_; tables.classes)
             require(tables.classSpells.canFind!(row => row.class_ == class_.id),
                 text("class ", class_.id.value, " has no spells"));

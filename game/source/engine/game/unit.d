@@ -4,6 +4,7 @@ module engine.game.unit;
 import engine.core.ids : Id;
 import engine.core.math : Vec3;
 import engine.core.time : Tick, Ticks;
+import engine.game.control : MoveInput;
 import engine.game.defs;
 
 alias UnitId = Id!"unit";
@@ -76,6 +77,7 @@ struct Cast
     Ticks length;
     uint request;           /// the player's number for it, or 0
     uint[] bonuses;         /// full stack bonuses present at the start
+    MoveInput travelInput;  /// queued direction, independent of later movement
 }
 
 /// One unstarted request, bound to one numbered neutral input.

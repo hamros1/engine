@@ -340,10 +340,16 @@ Step 6 is worth starting when one machine is measurably not enough. Steps 1 to 5
 
 ### Grounded travel (ours)
 
-CastSpell stays reliable. The player supplies a target and no position, path, velocity or
-distance. A snapshot after command processing reports the newest request inspected, including
+CastSpell stays reliable. The player supplies a target for an anchored cast.
+The server determines position, path, velocity and distance. A snapshot after command processing reports the newest request inspected, including
 a refusal or reservation. Only the reliable answer resolves that request. A travel serial
 belongs to the unit, increases on launch and survives reconnect. Clear the old request on
 disconnect. Track both ends inside a snapshot gap, including a move stopped on its first step.
 The owner alone receives the input boundary of a launch. A newly visible actor starts at its
 current pose. There is no replay of a launch from before it appeared. See audit 8.
+
+Directional casts carry one horizontal input taken at the press, independent of the
+movement stream. The requested direction is a choice. The server cannot prove physical
+key order. Validate its form, use the spell row and current authoritative body for all
+movement and never inject this input into the steering queue. A guessed or skipped
+walking input cannot substitute another direction. No landing or release association.

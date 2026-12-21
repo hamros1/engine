@@ -153,9 +153,12 @@ final class Area
             return;
         player.newestRequest = message.request;
         player.open ~= Request(message.request, SpellId(message.spell));
+        auto use = UseSpell(SpellId(message.spell), UnitId(message.target), message.request);
+        if (!travelInputOf(message, world.rules.displacement(use.spell), use.travelInput))
+            return; // answerTheRest drops malformed combinations without reserving the queue
         if (message.stopInput)
             player.stopInputs[message.request] = message.stopInput;
-        ask(who, UseSpell(SpellId(message.spell), UnitId(message.target), message.request));
+        ask(who, use);
     }
 
     void receive(UnitId who, const Wire.StopCasting message)

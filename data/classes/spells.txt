@@ -166,3 +166,9 @@ range = 25
 cooldownMs = 15000
 globalCooldownMs = 0
 flags = facesTarget, centreRange
+
+[living_weapon_dash]  # Ours, except the 15 s cooldown from Blink 1953.
+id = 70
+schools = physical
+cooldownMs = 15000
+globalCooldownMs = 0

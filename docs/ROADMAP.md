@@ -26,7 +26,9 @@ the [rhythm comparison](audit/audit-11-feel.md#stored-uses-and-the-connection-he
 on [button 7](STATUS.md#playing-the-living-weapon). Hampus played `202100a` and approved the Lunge merge.
 See [the original chase and Pin measurements](audit/movement-foundation.md#first-two-lunge-duels)
 and [the direct stop fix and remaining delayed reversal](audit/movement-foundation.md#owner-interruption-follow-up-to-202100a).
-Dash and knockback are separate work.
+[Directional Dash](audit/living-weapon-numbers.md#part-4-dash) uses F for both specs.
+Play both sets and review [queued travel and interruption under delay](audit/audit-14-prediction.md#directional-dash).
+Knockback remains separate.
 
 [Grounded stride](audit/audit-7-animation.md#grounded-stride-in-fights) merged with the movement foundation in `5649513`.
 Keep the original recordings. New motions, planted reversals and landing preparation remain separate.

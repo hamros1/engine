@@ -4,24 +4,46 @@ module engine.game.travel;
 import engine.core.math : length, Vec3;
 import engine.core.time : ticksPerSecond;
 import engine.game.collision : CollisionMap;
+import engine.game.control : MoveInput, moveOf;
 import engine.game.defs : DisplaceDirection, MovementDef, SpellEffectDef;
 import engine.game.world : World;
 import engine.game.sweep : sweep;
 import engine.game.unit : Body, Medium, Travel, UnitId;
 import std.algorithm : min;
 
-/// Only the selected enemy supplies the direction. The caster receives the effect.
-bool displace(const World world, ref Body body_, const ref SpellEffectDef effect, UnitId anchor, uint request) @safe
+/// Direction comes from the press or a validated anchor. Always move the caster.
+bool displace(const World world, ref Body body_, const ref SpellEffectDef effect, UnitId anchor,
+    uint request, MoveInput travelInput = MoveInput.init) @safe
 {
+    Vec3 velocity;
+    float distance;
+    if (!resolveTravel(world, body_, effect, anchor, travelInput, velocity, distance))
+        return false;
+    return beginTravel(world.map, world.rules.movement, body_, velocity, distance, request, effect.travelSpeed);
+}
+
+private bool resolveTravel(const World world, const ref Body body_, const ref SpellEffectDef effect,
+    UnitId anchor, MoveInput input, out Vec3 velocity, out float distance) @safe
+{
+    if (effect.direction == DisplaceDirection.fromInput)
+    {
+        const direction = moveOf(input).direction;
+        const size = length(direction);
+        if (!(size > 0) || direction.z)
+            return false;
+        velocity = (direction / size) * effect.travelSpeed;
+        distance = effect.travelDistance;
+        return true;
+    }
     const delta = world.unit(anchor).body_.position - body_.position;
     const flat = Vec3(delta.x, delta.y, 0);
     const gap = length(flat);
     if (!gap)
         return false;
     const away = effect.direction == DisplaceDirection.awayFromTarget;
-    const distance = away ? effect.travelDistance : gap - world.rules.combat.combatReach;
-    const velocity = (flat / gap) * (away ? -effect.travelSpeed : effect.travelSpeed);
-    return beginTravel(world.map, world.rules.movement, body_, velocity, distance, request, effect.travelSpeed);
+    distance = away ? effect.travelDistance : gap - world.rules.combat.combatReach;
+    velocity = (flat / gap) * (away ? -effect.travelSpeed : effect.travelSpeed);
+    return true;
 }
 
 pure nothrow @nogc @safe:

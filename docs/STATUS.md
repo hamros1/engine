@@ -1,5 +1,12 @@
 # Status
 
+**Directional Dash in review.** Both Living Weapon specs use F with a movement direction.
+See [the rules](audit/living-weapon-numbers.md#part-4-dash) and
+[the delayed queue and Pin measurements](audit/audit-14-prediction.md#directional-dash).
+Rebuild both ends for CastSpell. Against `d5a833d`, the 42,000 movement records,
+528 timing and 80 ordering cases matched. All 254 comparisons passed with
+[only the calculated wire differences](audit/audit-8-connection.md#directional-cast-check).
+
 **Step 4d1 part 4 adds both Lunges on button 7.** Hampus played `202100a` and approved
 the Lunge merge after the direct stop fix. The [play guide](#playing-the-living-weapon)
 covers both specs and the temporary Sprint picture and sound. See the [rules](audit/living-weapon-numbers.md#part-4-both-lunges-21-december-2026),
@@ -13,7 +20,7 @@ stops local travel when the matching reliable end arrives. Direct Pin corrected
 0.7 yards physically and 0.105 in one picture. With 100 ms delay each way and 2% simulated
 loss, the end and snapshot arrived together. The owner still reversed 8.836 yards in one
 picture. Keep immediate prediction and the existing smoothing.
-Keep Dash, knockback, landing association, animation and smoothing separate.
+Keep knockback, landing association, animation and smoothing separate.
 
 Against main `5649513`, all 42,000 movement records, 528 timing and 80 ordering
 cases match. Of the 254 comparisons, 246 match directly and eight traces match
@@ -222,7 +229,14 @@ apps/studio/studio online Olaf/living_weapon_caster --loss
 Press Tab to select the other player. Keys 1–5 give melee Slash, Rend, Impale, Bind and Lash, and caster Shard,
 Infest, Beam, Burst and Pin. Both have Harden on 6 and **Lunge on 7**.
 
-Stand on solid ground and face a visible enemy 8–25 yards away with clear sight. Press 7.
+To try Dash alone, run the server and both clients above. Leave one window idle.
+In the other window, without selecting anyone, hold W, S, Q or E and tap F.
+Release the movement key to see the endpoint. Try W and Q together after the
+15 s cooldown. Both specs travel 8 yards in 0.25 s on clear ground, even backwards.
+Turning during the move leaves the direction unchanged. A wall or ledge stops it.
+There is no Dash button or cooldown indicator yet. A stationary press fails.
+
+For Lunge, stand on solid ground and face a visible enemy 8–25 yards away with clear sight. Press 7.
 Melee rushes toward the enemy's position at launch, stopping 1.5 yards short. The caster
 springs 15 yards away. Neither follows a moving target. Walls and ledges can stop either
 move early. Both are free, have a 15 s cooldown and use no global cooldown.
@@ -253,7 +267,7 @@ It does not see every shortcut: a new command word without dashes, or a `bool` f
 | Part | State |
 |---|---|
 | `core`, `tools/checkdeps`, `tools/check.sh` | Done for what exists. Tested on Linux only; **Windows has never been built** |
-| `game`: fight | Frost mage, combat rogue and the first eleven abilities of the living weapon, with any number of sides. Missing: healing, silence, forms, stack groups, respawn |
+| `game`: fight | Frost mage, combat rogue and the living weapon's first eleven abilities, both Lunges and Dash, with any number of sides. Missing: healing, silence, forms, stack groups, respawn |
 | `game`: movement, collision, line of sight | Done on one small arena: running, jumping, steps, slopes, swimming. Missing: falling damage, doors, moving platforms |
 | `client`: world from messages | `ClientState` follows a match through the generated dispatcher. Visible units, auras by slot, casts, vitals, cooldowns and match results come from the server. The client rounds facing before predicting, replays inputs, tracks others and takes back a refused cast by request number. Studio's online mode draws that picture. The offline fight and script remain available |
 | `client`: screens | Player and target with health, power, cast bar, auras and combo points; twelve buttons with cooldown, range, power, stored uses and stack alerts; own auras; error lines; numbers over whoever is hit; nameplates, with the target's cast (V: enemies, Shift+V: friends). Places, sizes and pictures are WoW's, as rows in `data/ui`; names and icons of spells in `data/look`. Missing: mouse-over and clicks on nameplates, clicks on frames and buttons, the bar's art, the flash when a cooldown ends, the fade of combo points, the second ring when an attack begins |

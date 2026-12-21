@@ -666,3 +666,10 @@ The owner uses reliable end evidence to stop a matching path before the next
 input. Only a full owner snapshot anchors physical position and acknowledgements.
 Keep the end with local replay in client.predict.moving, including its request
 association. client.predict.snapshots separates the public and owner boundaries.
+
+A directional displacement uses one movement key outside the bar. Rules.directionalSpell
+finds at most one such spell per class from its learned effects. Controls exposes the
+press directions without sampling movement. UseSpell and a queued Cast retain that
+input by value. game.travel.resolveTravel gets velocity and distance from the input or
+enemy. displace passes both to beginTravel. Only stepBody advances a path. A disputed
+position can withhold local travel prediction without withholding a valid request.
