@@ -1143,7 +1143,7 @@ kind = frame
 strata = dialog
 hidden = true
 clickable = true
-size = 195, 120
+size = 195, 154
 point = center
 
 [menu_edge]
@@ -1174,13 +1174,22 @@ offset = 0, -14
 style = medium
 text = Game Menu
 
+[menu_spellbook]
+screen = menu
+name = spellbook
+kind = frame
+size = 144, 24
+point = top
+offset = 0, -42
+text = Spellbook
+
 [menu_keys]
 screen = menu
 name = keys
 kind = frame
 size = 144, 24
 point = top
-offset = 0, -42
+offset = 0, -76
 text = Key bindings
 
 [menu_leave]
@@ -1189,7 +1198,7 @@ name = leave
 kind = frame
 size = 144, 24
 point = top
-offset = 0, -76
+offset = 0, -110
 text = Leave
 
 [keys_root]
@@ -1311,7 +1320,7 @@ screen = keyRow
 name = root
 kind = frame
 strata = dialog
-size = 532, 21
+size = 532, 20
 point = top
 offset = 0, -42
 
@@ -1328,7 +1337,7 @@ side = left
 screen = keyRow
 name = first
 kind = frame
-size = 150, 19
+size = 150, 18
 point = right
 offset = -156, 0
 
@@ -1336,7 +1345,7 @@ offset = -156, 0
 screen = keyRow
 name = second
 kind = frame
-size = 150, 19
+size = 150, 18
 point = right
 
 [option_root]
@@ -1371,3 +1380,124 @@ kind = text
 layer = artwork
 point = center
 style = medium
+
+# The spellbook, two columns of eight, and what hangs on the pointer. Sizes are ours, near SpellBookFrame.xml.
+[spellbook_root]
+screen = spellbook
+name = root
+kind = frame
+strata = high
+hidden = true
+clickable = true
+size = 372, 420
+point = left
+offset = 16, 0
+
+[spellbook_edge]
+screen = spellbook
+name = edge
+kind = picture
+fill = true
+colour = grey
+
+[spellbook_back]
+screen = spellbook
+name = back
+kind = picture
+layer = border
+point = topLeft
+offset = 1, -1
+point2 = bottomRight
+offset2 = -1, 1
+colour = panel
+
+[spellbook_title]
+screen = spellbook
+name = title
+kind = text
+layer = artwork
+point = top
+offset = 0, -14
+style = medium
+text = Spellbook
+
+[spellbook_passive]
+screen = spellbook
+name = passive
+kind = text
+hidden = true
+point = top
+style = small
+text = Passive
+
+[spellbook_ownKey]
+screen = spellbook
+name = ownKey
+kind = text
+hidden = true
+point = top
+style = small
+text = Has its own key
+
+[bookEntry_root]
+screen = bookEntry
+name = root
+kind = frame
+strata = high
+clickable = true
+size = 172, 46
+point = topLeft
+offset = 14, -40
+
+[bookEntry_icon]
+screen = bookEntry
+name = icon
+kind = picture
+size = 36, 36
+point = left
+
+[bookEntry_light]
+screen = bookEntry
+name = light
+kind = picture
+layer = border
+hidden = true
+size = 36, 36
+point = left
+colour = optionLight
+adds = true
+
+[bookEntry_title]
+screen = bookEntry
+name = title
+kind = text
+layer = artwork
+point = topLeft
+offset = 44, -9
+style = medium
+side = left
+
+[bookEntry_note]
+screen = bookEntry
+name = note
+kind = text
+layer = artwork
+point = topLeft
+offset = 44, -25
+style = small
+side = left
+
+[carried_root]
+screen = carried
+name = root
+kind = frame
+strata = tooltip
+hidden = true
+size = 36, 36
+point = topLeft
+
+[carried_icon]
+screen = carried
+name = icon
+kind = picture
+fill = true

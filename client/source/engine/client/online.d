@@ -329,7 +329,7 @@ final class Online
             play.presentation.focused();
             play.presentation.begin(play.world, play.own, sides);
             play.actions.controls.camera = FollowCamera(sides[play.own.value - 1].fighter.eyes, play.world.rules.movement.bodyHeight);
-            play.bar = sides[play.own.value - 1].bar;
+            play.fillBar(sides[play.own.value - 1].bar);
         }
     }
 

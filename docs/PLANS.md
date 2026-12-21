@@ -1,0 +1,361 @@
+# Implementation plans for all liked ideas
+
+Made on 22 December 2026 by reading the code at commit 8056085, for all ideas in [IDEAS.md](IDEAS.md) and [DESIGN.md](DESIGN.md). **A proposal: nothing here is agreed** except what DESIGN.md says. Nothing was built or tried, and claims about the code are checked again when a batch begins.
+
+- **WoW numbers:** they come from `docs/IDEAS.md` and audits 17–18. I did not look them up again.
+- **"Ours":** marks my suggestion. Where no number is given it is a number to decide.
+- **Short names:** LW living weapon, MB machine body, PS psychic, CU curse user.
+- **Approval:** each batch still needs its page, and each new spell name a line in `tools/approved.txt`.
+
+## 1. Review
+
+**Now** means as soon as its block and class exist. **Later** says what is missing.
+
+| Idea | Verdict | Goes to | Why, or what is missing |
+|---|---|---|---|
+| **Zones** | | | |
+| Sigil of Chains 202138 | Now | CU caster | Visible delay, you can walk out. Becomes Seal |
+| Flame Wreath 228257 | Now | CU caster | The enemy chooses: stay or pay |
+| Hole that shrinks while occupied 209168 | Later | CU caster | Needs several enemies |
+| Closing or spreading ring 228877 | Now | PS caster | Becomes Shockwave |
+| Blast you ride 235059 | Now | PS caster | Position decides where you land |
+| Pull that grows, then erupts 328789 | Merge | PS caster | With Collapse |
+| Star that returns 365030 | Now | LW caster | Two chances to dodge |
+| Faster time 209166 | Merge | CU caster | A possible Domain rule. True time change is dropped: it touches every timer |
+| **Walls and wind** | | | |
+| Thrown into a wall 407221, 1220394 | Now | PS caster; try on LW | Best value for the work |
+| Missed charge stuns the attacker 331209 | Merge | MB melee | With the straight rush |
+| Wind and currents 264144, 375749, 1285732 | Now | PS caster | Good, but costly under delay |
+| **Links and marks** | | | |
+| Tether that snaps 1244672 | Now | LW caster | Clear answer: break the distance or stay |
+| Opposite charges 1216911 | Later | CU caster | Needs 2v2 |
+| Marks that cancel or explode 361989 | Merge | CU caster | With opposite charges |
+| Two who must stay together 335300 | Merge | CU caster | With opposite charges |
+| Chains until destroyed 349458 | Merge | LW caster | Tether plus an object with health |
+| Threads that hurt when crossed 418423 | Merge | CU caster | Flame Wreath as a line |
+| Pushed away, then punished for being far 350385 | Drop | – | The victim has no real answer |
+| **Places and single targets** | | | |
+| Phantoms that dash later 436867, 438245 | Now | MB melee | Becomes Blur's afterimages |
+| Transcendence 101643 | Now | PS caster | An escape the enemy can guard |
+| The Hunt 370965 | Merge | LW melee | A talent for Lunge, not a second charge |
+| Touch of Karma 122470 | Now | CU melee | Becomes Guard. Answer: stop hitting |
+| Everybody reeled in 441626, 450129 | Merge | LW melee | With "Overgrowth grabs" |
+| **Read less closely** | | | |
+| Walking walls 363116 | Later | CU caster | Moving zones, larger maps |
+| Missile somebody must stand in 244761 | Later | PS support | Needs teams |
+| Ball that grows 461536 | Merge | PS caster | A moving zone, option for Debris |
+| Wormholes, reverse gravity | Drop | – | Already "tried and dropped" |
+| **Machine body, second search** | | | |
+| Blinding flash 247549 | Now | MB caster | Answer: turn away |
+| Smoke 212182 | Now | MB caster | Becomes Blind spot. Answer: walk in |
+| Oil that is lit 144498 | Now | MB caster | A two-step plan the enemy sees |
+| Hot core to kick 134031 | Later | MB caster | Needs pushable objects |
+| Closed armour cooled by hits 143593 | Merge | MB melee | With Vent |
+| Shared long aim 142948 | Now | MB melee | Becomes Launcher |
+| Shield that ends on touch 1253707 | Now | MB caster | Very clear answer |
+| **Living weapon, second search** | | | |
+| Underground mound 409293 | Now | LW melee | Visible path. A talent for Dash |
+| Removed Infest hatches 218424 | Later | LW caster | Nothing removes Infest today |
+| Broken Harden drops pieces 203783 | Now | LW both | Both sides want the same ground |
+| **Healers and teammates** | | | |
+| Cocoon 142564 | Now | LW healer | Answer: break it in time |
+| Healing becomes armour 142861 | Merge | LW healer | With the armour gift |
+| Health evened out 98008 | Later | PS support | 3v3 or more |
+| Two stored spells 370537 | Drop | – | Hidden from the enemy, adds buttons |
+| Core thrown between allies 263416 | Later | mode | The ball mode |
+| Ally thrown 20 yards 64414 | Now | PS support | Becomes Pull |
+| Ally returns if the killer dies 355614 | Later | CU healer | Needs lives. Joins Return |
+| Spirit after death 40251 | Drop | – | Annoys the winner |
+| **Hardly explored** | | | |
+| Hiding, false signs | Merge | CU melee | With Feint |
+| Commanded creatures | Merge | CU caster | With Beast |
+| Carried objects | Later | mode | Ball mode |
+| Arena that changes between rounds | Later | maps | Rounds do not exist |
+| **Living weapon ideas** | | | |
+| Two layers of talents | Now, then later | LW | Rows first, tree after "is it fun" |
+| Lessons from famous builds | Keep as test | all | A rule for judging, not a mechanic |
+| Patient armour | Now | LW melee | Agreed talent on broken Harden |
+| One great blow, close-range caster, hunter, thrown blades | Later | LW | Builds for the large tree |
+| Harden the body or grow blades | Later | LW melee | Overlaps growths. Judge those first |
+| Talents unlock for both at once | Now | all | Fair and simple |
+| Overgrowth gives reach | Merge | LW melee | With the grab |
+| Open Core as a line | Now | LW caster | First zone to try |
+| Beam that starts while moving | Now | LW caster | A safer form of the agreed talent |
+| Break free | Now, before 2v2 | LW | Answers stun chains |
+| Last stand | Later | LW | Waits by your decision |
+| Fast Beam only on own infested target | Later | LW caster | Only if teams abuse it |
+| **Class seeds** | | | |
+| Healer's thread and armour gift | Now | LW healer | Real cost, visible |
+| Healer's shared ultimate | Now | LW healer | Answer: spread them out |
+| Rush that can brake | Now | MB melee | The class's core move |
+| Speed with cooling owed | Merge | MB melee | With Overdrive |
+| Debris that blocks, then is thrown | Now | PS caster | Same cover for both teams |
+| Collapse after a delay | Now | PS caster | Readable ultimate |
+| Mark spent for a circle under oneself | Now | CU caster | Answer: push him out |
+| Area with one visible rule | Now | CU caster | Is Domain |
+| **Sketches: machine body** | | | |
+| Strike, Hamstring | Now | MB melee | Rows only |
+| Blur, Launcher | Now | MB melee | See above |
+| Vent | Now | MB melee | Opens the body |
+| Overdrive | Now | MB melee | The top of the Heat scale |
+| Reboot | Now | MB both | `removeMechanics` exists |
+| Wire, Virus, Overload | Now | MB caster | Close to rows. Overload spends an aura |
+| Glitch | Now | MB caster | Longer cooldowns, not a full lock |
+| Blind spot | Merge | MB caster | With smoke |
+| System crash | Later | MB caster | A group silence is disliked; needs a long warning |
+| **Sketches: psychic** | | | |
+| Debris, Shockwave, Collapse | Now | PS caster | See above |
+| Crush, Grip | Now | PS caster | Need held casts. Damage frees |
+| Throw | Merge | PS caster | Second press of Grip, plus walls |
+| Barrier | Now | PS both | Answer: go behind |
+| Pulse, Shield, Calm, Push | Now | PS support | Healing block and rows |
+| Dome | Now | PS support | Answer: walk in |
+| **Sketches: curse user** | | | |
+| Cut, Hex, Execute, Detonate | Now | CU melee, caster | The class's basis |
+| Chain | Now | CU melee | A pull |
+| Guard | Merge | CU melee | With Karma |
+| Feint, Decoy | Later | CU | Unclear with tab targeting |
+| Cursed blade | Now | CU melee | Rows on marks |
+| Beast | Later | CU caster | Needs summoning and creature behaviour |
+| Seal | Merge | CU caster | With Sigil |
+| Silence | Now | CU caster | One aura kind |
+| Mend, Ward, Cleanse | Now | CU healer | Healing block |
+| Transfer, Soul thread | Later | CU healer | After simple healing is balanced |
+| Return | Later | CU healer | Needs lives |
+| **Proposed in DESIGN.md** | | | |
+| Harden fills Strain | Now | LW | Small. Rewards good defence |
+| Overgrowth grabs | Now | LW melee | Frightening without more damage |
+| Shapes as warnings | Now | all | It is the zone block |
+| Last seconds after a death | Now | interface | Already in batch 3 |
+| Principles 1–4 | Keep as test | all | Not mechanics |
+
+## 2. Building blocks
+
+**Rules for all blocks**
+
+- **File space.** `server/area.d` has 497 lines, `view/stage.d` 492, `view/visuals.d` 490 and `client/state.d` 486. New work must go in new files.
+- **Changing the list of units.** The step passes `ref Unit` into nested calls. Appending to `World.units` in the middle of a step could leave those pointing at old memory. Births must be queued.
+- **Protocol.** Any new message or field changes `protocolHash` by itself, so client and server must be rebuilt together.
+
+### B1. Moments that trigger a spell (small to medium)
+- **Exists:** `procs.d`, `launch.trigger`, `AuraRemoved` with its reason.
+- **Server:** more values in `ProcOn`: aura broken, expired or removed, wall hit, zone entered, zone erupted, path touched. Causes go into a `World.due` list. It runs at one fixed point after auras; what that adds waits for the next step, so nothing can loop.
+- **Trap:** `reaches` uses `mayAttack`, which needs a living caster. Decide per row what happens after the owner dies.
+- **Client:** nothing new; the triggered spell sends its normal messages. Kits and sounds by spell.
+- **Tests:** broken Harden triggers exactly once; expiry does not.
+- **Files:** `defs`, `rules`, `procs`, `step`, new `moments.d`.
+- **Enables:** nearly everything below.
+
+### B2. Pulls, area throws and wall contact (medium)
+- **Exists:** `force.d` (`prepareForce`, `offerForce`, `settleForces`). `sweep` already reports `contact`, and air force reports `blocked`, but both are thrown away.
+- **Server:** directions toward the caster and to or from a point, stopping at combat reach. Remember who threw and with which spell. Keep "ended against a wall" for one step, and only real contact, not a ledge or water. Run the wall spell right after movement, beside `reach`.
+- **Must change:** `rules.check` allows a throw only as the single effect of a direct targeted spell, and forbids triggering it.
+- **Limit today:** a rooted, stunned or already thrown unit cannot be thrown. So Pin, then a pull, does nothing.
+- **Client:** `ForcedOwner` and `TravelPoint` already carry it. Draw a crack on the wall, shake, and a heavy sound.
+- **Delay:** the known fault that a thrown body is drawn up to 8 yards behind shows more here. Play the wall effect when the drawn body arrives.
+- **Several players:** the first throw in a step wins, as today.
+- **Tests:** Impale's 5 yards beside a court pillar; a ledge gives no wall hit; pull and throw in the same step.
+- **Files:** `force`, `travel`, `movement`, `space`, `unit`, `rules`.
+- **Enables:** walls, Chain, Grip's throw, Shockwave, Overgrowth grab, Collapse, Break free.
+
+### B3. Shapes and zones (large; do it in two halves)
+- **Exists:** `Shape.circle` around the caster, `isClear`, `GroundMark`, `markUnder`.
+- **Server:** a new table `spell_zones`: shape (circle, ring, line, cone), place, sizes at start and end, delay, duration, path, whom it affects. `World.zones` with ids in order. One pure function gives the shape at a tick, used by rules and picture. Update after projectiles and before auras; throws still settle last.
+- **First half:** fixed circles and lines with a delay. **Second half:** growing, moving, crossing an edge, auras while inside.
+- **Messages:** `ZoneAppeared` and `ZoneGone`, both reliable, plus all current zones on re-entry. A regular path needs no more messages. Occupancy that changes the size needs `ZoneChanged`.
+- **Drawing:** circles and rings can use `GroundMark`. A line cannot: `render/ground.d` turns the picture toward the camera and it is square. It needs a direction and a length. Marks also only add light, so a dark hole needs another mode.
+- **Warning:** outline at once, filling until it erupts, with a rising sound. The zone's own danger colour goes in `data/ui/colours`.
+- **Delay:** draw the timer in the time of the player's own predicted body, as `feedback.d` already estimates it for the global cooldown. Drawn in ordinary server time, a player with 100 ms each way who leaves at the last moment is still hit.
+- **Tests:** just inside and just outside by hand; two overlapping zones; owner dies; reconnect in the middle.
+- **Files:** new `game/shapes.d`, `zones.d`, `server/zones.d`, `client/view/zones.d`; also `matchview`, `scene/frame`, `render/ground`.
+- **Enables:** all zones, Open Core line, Launcher, Domain, Dome, smoke, oil, pieces.
+
+### B4. Auras that watch (medium)
+- **Exists:** auras with caster, stacks and charges; `requiresAura`; `Kind.whip` already draws a tendril from an aura's caster to its target.
+- **Server:** aura columns for the distance at which it snaps, and for ending on touch. New effects: spend all stacks for an amount each, and return a share of absorbed damage. A silence aura. A modifier for cooldown length, which the property list already names.
+- **Trap:** auras with more than one stack are shared by all casters. Marks need "each caster has its own".
+- **Client:** aura messages are enough. Draw the line tighter near its limit, marks over the head, a snap sound.
+- **Delay:** the server's distance decides, so start the "nearly snapped" look 2 yards early (ours).
+- **Tests:** snap at the exact distance; two curse users on one victim.
+- **Files:** `auras`, `defs`, `effects`, `damage`, `cast_`.
+- **Enables:** tether, all marks, Karma, touch shield, Glitch, Silence, Overload.
+
+### B5. Paths that touch units (medium)
+- **Exists:** `Travel`, `Reaching`, `displace`, predicted Dash.
+- **Server:** compare each travelling body's step with other bodies, in unit order. The row says pass through or stop. A second press ends the path early.
+- **Must change:** `rules.check` refuses a cast time, extra effects and procs on self movement.
+- **Client:** predict the path and the brake, never the hit. `Mover.travelEnded` can already stop a path early.
+- **Delay:** the enemy is drawn about 100 ms in the past, so a rush can look like a hit and miss. Use a slightly wide body (number to decide).
+- **Tests:** two victims on one path, each hit once; brake on the first and last tick.
+- **Files:** `travel`, `launch`, `step`, `rules`, `predict/moving`, `protocol/messages`.
+- **Enables:** rush, Blur, phantoms, The Hunt, mound.
+
+### B6. Friends and healing (medium to large)
+- **Exists:** `mayHelp`. On the wire, units have a side, and a hit has room for a "heal" flag.
+- **Must change, all found in code:** `whyNot` refuses every unit of the same side. `aim` rolls a miss for everybody but the caster. `land` skips targeted effects when the target is oneself. `isHarmful` calls every non-self spell harmful.
+- **Server:** target rules enemy, friend and any; effects `heal` and periodic heal; event `Healed`.
+- **Client:** a friendly target or self key, ally frames that follow the player rather than a list place, green numbers, a thread from healer to patient.
+- **Several players:** two heals in a step count in turn order and stop at full health.
+- **Tests:** heal to exactly full; dead ally; self.
+- **Files:** `space`, `cast_`, `launch`, `effects`, `rules`, `targeting`, `hud`, `models`, `area` through a new file.
+- **Enables:** every healer and support.
+
+### B7. Held casts (medium)
+- **Exists:** casts, `castBreaks`, cast messages. The audit lists channels as missing.
+- **Server:** pay at the start, tick while held, end by move, interrupt, damage or second press.
+- **Client:** a bar that empties, a constant line to the target, a loop sound. Predict the start, not the ticks.
+- **Tests:** last tick counts; interrupt in the tick's own step.
+- **Files:** `cast_`, `unit`, `state`, `predict/casting`, `castbar`.
+- **Enables:** Crush, Grip, Wire, Beam started while moving (partly).
+
+### B8. Drift: a force while you still run (large)
+- **Exists:** `MoveLimits` goes into `stepBody` and is replayed for each input.
+- **Server:** add a drift vector. Start with the same wind everywhere in a zone. A pull toward a centre depends on position, so prediction must then receive the zones too.
+- **Wire:** by my count a full `Snapshot` is 1,143 bytes of 1,148 allowed. A drift of 8 bytes in `Self` does not compile until `most` and its limit fall from 88 to 87.
+- **Client:** streaks on the ground in the wind's direction, a wind loop. Others are interpolated as today.
+- **Delay:** the start and end come late to the owner. Announce the wind 1 s before (ours), so both sides switch on a known tick.
+- **Decide in rules:** drift alone should not break a cast or count as running for extra reach.
+- **Tests:** replay equals server under 100 ms; wind along a wall; wind plus root.
+- **Files:** `movement`, `space`, `control`, `predict/*`, `snapshots`, `messages`.
+- **Enables:** wind, growing pull, currents.
+
+### B9. Summoned units and cover (large)
+- **Exists:** `SpawnUnit` already has kind and owner.
+- **Missing:** `World.spawn` works only before the first step; the area's arrays are sized by seats; `updateMatch` would count a summoned thing as a living side, and `deaths` would count its death.
+- **Server:** queued births at the end of a step, ids never reused, owner and end time.
+- **Cover:** first block only shots and sight, through `space.isClear`. Bodies walk through, so prediction is untouched. Solid moving cover is a separate large job.
+- **Client:** arrival and removal exist; add bodies, plates and a cracking look.
+- **Tests:** summon in the last step of a match; owner dies; two casters.
+- **Files:** `world`, `match`, `space`, new `server/seats.d`, `matchview`, `online`.
+- **Enables:** Debris, pieces with health, chains, Beast, core.
+
+### B10. Who can be targeted, and from where (small to medium)
+- **Exists:** `faces`, `canSee`, `inRange`.
+- **Server:** one function `mayTarget`, used by the cast check and attacks: underground, or smoke between inside and outside. Conditions "target faces the caster" and "hit comes from the front".
+- **Client:** the same function greys buttons. Turning needs no new input. White flash with a ring that shows who will be blinded.
+- **Delay:** the server's last known facing decides, so give the flash at least 0.8 s of warning (ours).
+- **Tests:** 1 degree on each side; enemy enters smoke during a cast.
+- **Files:** `space`, `cast_`, `step`, `swing`, `damage`.
+- **Enables:** smoke, flash, mound, Barrier, Dome.
+
+### B11. Heat (small to medium)
+- **Exists:** `powers`, `power_gains`, stages shown on the body.
+- **Server:** a power that rises with casts, falls with time, and gives an aura at each step. `addParts` has no lower limit today.
+- **Client:** glow and steam in four steps; secondary bar.
+- **Tests:** cross a step and overheat in one cast.
+- **Enables:** the whole machine body.
+
+### B12. Stored places (small)
+- **Server:** a list of places per unit with spell and end time. Moving there ends any path.
+- **Client:** a ghost at the place that both see. Corrections over 3 yards already jump at once.
+- **Tests:** swap while thrown or rooted; place expires on the press.
+- **Enables:** Transcendence, phantoms.
+
+### B13. Lives (large)
+- **Server:** a life number on units and projectiles, respawn, and a match that waits for pending returns.
+- **Client:** death view, return effect.
+- **Enables:** Return, 355614, control point.
+
+### B14. Chosen talents (medium)
+- **Exists:** talents are passive spells through `class_spells`; `addPassives`.
+- **Server:** tables for rows and options, any number of each. A choice command, checked, and `knows` asks the choice. Tell both players.
+- **Trap:** `MatchView` rebuilds passives only for one's own unit, from the class. It must use the chosen list.
+- **Enables:** Hunt, mound, patient armour, all builds.
+
+## 3. Plan for each kept idea
+
+### Living weapon
+- **Thrown into a wall** (B1, B2). *Rows:* a wall spell on Impale and Open Core; damage and 1 s stun, ours. *Shows:* crack and a stagger. *Counter:* do not stand with your back to a wall. *Risk:* strong on the small court; use stun diminishing returns.
+- **Open Core as a line** (B3). *Rows:* a line locks for the last 1 s, agreed in the sketch; width 3 yards, ours. *Shows:* aim first follows, then snaps still and fills. *Counter:* step aside, or Lash. *Risk:* a casual step always avoids it; then drop it.
+- **Star that returns** (B3, second half). *Rows:* moving circle, one hit each way, back to where it was thrown. *Shows:* bright crystal and its path. *Counter:* step off the line twice. *Risk:* returning to the moving caster would need more messages.
+- **Tether** (B4). *Rows:* snaps at 15 yards, slows meanwhile, both ours. *Shows:* a tendril that thins. *Counter:* Dash away and take the snap, or stay. *Risk:* its own Lunge snaps it at once; that may be a nice combination.
+- **Overgrowth grabs** (B1, B2). *Rows:* pulls whoever is over 8 yards away, each opponent once, while its 12 s last. Lower the 50% damage. *Shows:* tendril reaches 0.5 s before, ours. *Counter:* a pillar. *Risk:* no pull through roots.
+- **The Hunt** (B5, B14). *Rows:* a talent that turns Lunge into a 1 s cast, longer, with a root. *Shows:* crouch and a line. *Counter:* wall, interrupt, sight. *Risk:* taken by everybody.
+- **Mound** (B5, B10, B14). *Rows:* Dash talent, untargetable about 1.5 s, ours, then a small eruption. *Shows:* moving earth for all. *Counter:* walk away or wait. *Risk:* seen 100 ms late.
+- **Harden's pieces** (B1, B3). *Rows:* broken Harden leaves three small zones; the owner gets a growth, the enemy destroys it. Numbers ours. *Shows:* glowing shards. *Counter:* step on them. *Risk:* both arrive in one step: turn order decides.
+- **Patient armour** (B1, B14). *Rows:* broken Harden gives the option DESIGN.md names, Lash's cost back. *Counter:* do not break it.
+- **Harden fills Strain.** *Rows:* an absorbed share in `power_gains`, half, ours. *Code:* `gainFromLoss` also reads absorbed damage. *Counter:* wait it out.
+- **Break free** (B1, B2). *Rows:* usable while stunned, 50 Strain, removes stun, throws near enemies. *Shows:* tendrils burst out. *Counter:* bait it. *Risk:* throw and stun removal in one step.
+- **Beam that starts moving.** *Rows:* a talent lets movement break only the second half. *Shows:* the glow changes when he must stand. *Counter:* pressure at that moment.
+- **Unlocking for both** (B14). In the arena there are no rounds today, so unlock by time: 0, 45 and 90 s, ours.
+
+### Living weapon healer
+- **Thread and armour gift** (B6, B4, B2's stop rules). *Rows:* one patient; gift moves what is left of Harden. *Shows:* a thread, a bare body. *Counter:* hit the healer after the gift. *Risk:* the remaining amount is not sent today; add it to the aura.
+- **Cocoon** (B6, B1). *Rows:* absorb that heals if it expires. *Shows:* shell that closes over time. *Counter:* break it.
+- **Shared ultimate** (B6). *Rows:* a fixed amount divided among the wounded. *Counter:* interrupt or split them.
+
+### Machine body
+- **Strike, Hamstring** (B11). Rows, each adding heat. *Counter:* slow him, wait for overheating.
+- **Rush with brake** (B5, B11, B2). Hits whoever is passed; braking costs heat; a wall stuns him 1 s, ours. *Shows:* line of light, sparks. *Counter:* back against a wall.
+- **Blur's phantoms** (B12, B5). Afterimages strike 1.5 s later, ours. *Shows:* standing copies with lines. *Counter:* leave the lines.
+- **Launcher** (B3, line). Damage is shared by all enemies in the line. *Shows:* a line that narrows. *Counter:* step out, or a friend steps in.
+- **Vent** (B11, B3). Loses heat, burns near, takes more damage; each hit cools. *Counter:* strike then, or leave.
+- **Overdrive** (B11). At full heat on purpose, then helpless for a while. *Counter:* survive it, then attack.
+- **Reboot.** Removes slows and roots; rows.
+- **Wire, Virus, Overload** (B7, B4). Overload spends the Virus. *Counter:* sight, interrupt.
+- **Glitch** (B4). Cooldowns 2–3 s longer. *Shows:* broken icons on the victim's bar. *Counter:* use abilities early.
+- **Flash** (B10). Slow and less hit chance, not a white screen for long. *Counter:* turn.
+- **Smoke** (B3, B10). No targeting in or out. *Counter:* go in.
+- **Oil** (B3, B1). A slow zone that a tagged spell lights. *Counter:* leave before the spark.
+- **Touch shield** (B4). *Counter:* reach him.
+
+### Psychic
+- **Debris** (B9 cover, then a shot). *Rows:* health, 15 s as Ice Wall 352278. *Shows:* the same rock for both teams. *Counter:* break it or walk round. *Risk:* a doorway held for ever.
+- **Crush, Grip and Throw** (B7, B2, B4). Grip lasts up to 5 s as 205630, damage frees; second press throws. *Counter:* interrupt, or an ally hits the victim.
+- **Shockwave and ride** (B3, B2). A ring spreads; a delayed blast throws away from its centre. *Counter:* choose your side.
+- **Collapse** (B3, B2, later B8). One pull, readable delay, blast. *Counter:* keep movement for after the pull.
+- **Wind** (B8). *Counter:* run with it, or hold on behind cover.
+- **Transcendence** (B12). *Counter:* stand at the ghost.
+- **Barrier** (B10). Stops hits from the front. *Counter:* go behind.
+- **Pulse, Shield, Calm, Push, Pull** (B6, B2). Pull moves an ally up to 20 yards; an ally must be able to refuse. *Counter:* hit the support, who is weak alone.
+- **Dome** (B3, B10). 50% less damage from outside, as 354654. *Counter:* enter.
+
+### Curse user
+- **Cut, Hex, Execute, Detonate** (B4). Marks for each caster, spent for an amount each. *Shows:* marks over the head, a flare at full. *Counter:* bait the finisher, Cleanse. *Risk:* burst over a third of health.
+- **Chain** (B2). *Counter:* cover.
+- **Guard** (B4). Absorbs, returns a share over time. *Counter:* stop. *Risk:* returned damage must not trigger another return.
+- **Cursed blade** (B4). Rows on marks. *Counter:* kite.
+- **Sigil** (B3, B2). Pulls to the centre after 2 s. *Counter:* walk out.
+- **Wreath and threads** (B3). Whoever crosses pays. *Risk:* one crossing counts once, also with a Dash across.
+- **Circle under oneself** (B3, B4). Costs a mark; ends when he is pushed out, interrupted or unseen. *Counter:* B2.
+- **Domain** (B3). One aura for all inside. *Counter:* leave, or use the rule yourself.
+- **Silence** (B4). Short. *Counter:* move behind cover first.
+- **Mend, Ward, Cleanse** (B6). Mark an enemy so allies heal by hitting it. *Counter:* protect or hide the marked one.
+
+## 4. Order
+
+| Batch | Contents | What you can play |
+|---|---|---|
+| 1 | Spellbook, bars, macros | As agreed |
+| 2 | B1 and B2 | Wall hits on Impale and Open Core, Overgrowth grab, Harden fills Strain. **Soonest, on today's two specs** |
+| 3 | B3, first half | Open Core as a line, Harden's pieces |
+| 4 | B14, talents | Agreed rows, plus Beam that starts moving and patient armour |
+| 5 | Fight interface | Diminishing returns, casts, "say why" |
+| 6 | B4 and B5, small parts | Tether, The Hunt, Break free |
+| 7 | B11, rest of B5 | **First new class: machine melee** |
+| 8 | 2v2 with computer players, B6 | LW healer, ally frames |
+| 9 | B3 second half, B10 | Star, smoke, flash, oil: machine caster. Mound |
+| 10 | Marks, zones | Curse user melee, then caster |
+| 11 | B7, B9, B12 | Psychic caster, then support |
+| 12 | B13 | Control point, Return, ball mode |
+| 13 | B8 | Wind |
+
+**Changes I propose to the agreed order**
+- **Walls first, zones before talents.** The first gives most for least work. Talents become choices about place rather than numbers, which you asked for.
+- **Fight interface before 2v2,** as agreed.
+- **Machine melee before the healer.** It can be judged in 1v1, while the healer needs friendly targeting, ally frames and 2v2 first.
+
+**Minimum for the first new class:** Strike, Hamstring, rush with brake, Launcher as a simple cast, Vent, Reboot, Overdrive, Dash and Heat. It also needs a stand-in body, icons, sounds and a practice row. Blur's phantoms and talents can follow.
+
+## 5. Decisions for the user
+
+1. **Zones before talents?** Recommend yes.
+2. **Machine melee before the healer?** Recommend yes.
+3. **Must "is the living weapon fun?" be answered before batch 7?** Recommend yes: play after batches 2–4.
+4. **May the living weapon test ideas meant for other classes, such as wall hits?** Recommend yes, removed later if bad.
+5. **Is Heat one scale, where the ultimate is its top?** Recommend yes, as audit 17 suggests.
+6. **Is Break free added before 2v2?** Recommend yes.
+7. **Do zones stay when their owner dies?** Recommend no, except shots already on their way.
+8. **Does cover block only shots and sight at first?** Recommend yes.
+9. **Can an ally refuse to be moved?** Recommend yes, by a setting that is on from the start.
+10. **Do you accept the drops:** spirit after death, two stored spells, punished for being far, true time change? Recommend yes.

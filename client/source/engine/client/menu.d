@@ -2,6 +2,7 @@
 module engine.client.menu;
 
 import engine.client.input.bindings;
+import engine.client.spellbook : SpellBook;
 import engine.core.input : InputEvent, Key;
 import engine.core.math : Vec2, Vec4;
 import engine.ui.ui : Ui, WidgetId;
@@ -9,7 +10,7 @@ import std.array : replace;
 
 final class Menu
 {
-    private enum Does : ubyte { keys, leave, reset, unbind, okay, cancel, field }
+    private enum Does : ubyte { spellbook, keys, leave, reset, unbind, okay, cancel, field }
 
     private struct Option
     {
@@ -21,6 +22,7 @@ final class Menu
     void delegate(string) store;    /// takes the player's own keys when they are to be kept
     bool leaves;                    /// the player wants out
     private Bindings bindings;
+    private SpellBook book;
     private WidgetId menu, keys;
     private WidgetId press, lost, bound;            /// what the line at the bottom says
     private string pressText, lostText;
@@ -29,8 +31,9 @@ final class Menu
     private string before;                          /// the keys when the screen opened
     private enum size_t nobody = size_t.max;
 
-    this(Ui ui, Bindings bindings)
+    this(Ui ui, Bindings bindings, SpellBook book)
     {
+        this.book = book;
         this.bindings = bindings;
         store = (text) {};
         menu = ui.create("menu");
@@ -40,7 +43,7 @@ final class Menu
         bound = ui.part(keys, "bound");
         pressText = ui[press].text.idup;
         lostText = ui[lost].text.idup;
-        options = [option(ui, ui.part(menu, "keys"), Does.keys), option(ui, ui.part(menu, "leave"), Does.leave),
+        options = [option(ui, ui.part(menu, "spellbook"), Does.spellbook), option(ui, ui.part(menu, "keys"), Does.keys), option(ui, ui.part(menu, "leave"), Does.leave),
             option(ui, ui.part(keys, "reset"), Does.reset), option(ui, ui.part(keys, "unbind"), Does.unbind),
             option(ui, ui.part(keys, "okay"), Does.okay), option(ui, ui.part(keys, "cancel"), Does.cancel)];
         foreach (i, ref command; bindings.commands)
@@ -139,6 +142,10 @@ final class Menu
             return;
         final switch (options[number].does)
         {
+        case Does.spellbook:
+            close(ui);
+            book.open(ui, true);
+            break;
         case Does.keys:
             close(ui);
             before = bindings.save;

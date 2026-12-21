@@ -1,7 +1,9 @@
 /// Joins the player's actions, selection and presentation for one view of a fight.
 module engine.client.play;
 
+import engine.client.bars : Bar, Bars;
 import engine.client.input.actions : Actions;
+import engine.client.input.bindings : Modifier;
 import engine.client.hud : Spot;
 import engine.client.targeting : candidatesOf, Targeting;
 import engine.client.view.presentation : Presentation;
@@ -23,7 +25,8 @@ final class Play
 {
     World world;
     UnitId own;
-    SpellId[12] bar;
+    Bar bar;                    /// as the player has it now
+    Bars bars;
     Actions actions;
     Targeting targeting;
     Presentation presentation;
@@ -32,12 +35,15 @@ final class Play
     double elapsedSteps = 0;    /// includes the fraction between pictures
     private Command[] waiting;
     private Spot[MouseButton.max + 1] taken;    /// by the interface, from the press to the release
+    private float[2] pressedAt = 0; /// the left button
+    private bool mayDrag;           /// since then, and an ability is under it
     private bool chose;             /// Only a player selection, including clearing the target.
 
     this(Presentation presentation)
     {
         this.presentation = presentation;
         actions.bindings = presentation.hud.bindings;
+        bars = new Bars;
     }
 
     float advance(double elapsed)
@@ -46,6 +52,13 @@ final class Play
 
         elapsedSteps += elapsed * ticksPerSecond;
         return cast(float) min(elapsed, 0.25);
+    }
+
+    /// The player's own bar, or else this one.
+    void fillBar(const Bar start)
+    {
+        const unit = &world.unit(own);
+        bar = bars.of(unit.class_, unit.level, start, world.rules);
     }
 
     /// Returns false when the player leaves by the menu.
@@ -104,6 +117,8 @@ final class Play
                 give(use);
             }
         }
+        if (actions.book)
+            presentation.hud.toggleBook();
         if (actions.next)
             next(actions.back);
         if (actions.attack)
@@ -115,8 +130,13 @@ final class Play
         }
         if (event.kind == InputEvent.Kind.keyDown && event.key == Key.escape)
         {
-            if (canStop)
+            if (presentation.hud.carried.spell)
+                presentation.hud.carried.spell = 0;     // ours. The order of the rest is WoW's, ToggleGameMenu
+            else if (canStop)
                 give(StopCasting());
+            else if (presentation.hud.closeBook())
+            {
+            }
             else if (targeting.target)
                 select(UnitId.init);
             else
@@ -130,29 +150,94 @@ final class Play
     private bool ofInterface(const InputEvent event)
     {
         if (event.kind == InputEvent.Kind.focusLost)
+        {
             taken[] = Spot.init;
+            mayDrag = false;
+        }
+        if (event.kind == InputEvent.Kind.pointer && mayDrag && presentation.hud.isDrag(pressedAt, [event.x, event.y]))
+            pickUp(taken[MouseButton.left]);
         const down = event.kind == InputEvent.Kind.buttonDown;
         if (!down && event.kind != InputEvent.Kind.buttonUp)
             return false;
         const spot = presentation.hud.spotAt(event.x, event.y);
         if (down)
         {
-            taken[event.button] = actions.controls.wantsMouse ? Spot.init : spot;
+            taken[event.button] = actions.controls.wantsMouse ? Spot.init : presentation.hud.carried.spell ? Spot(Spot.Kind.carried) : spot;
+            if (event.button == MouseButton.left)
+            {
+                pressedAt = [event.x, event.y];
+                mayDrag = spot.kind == Spot.Kind.entry || spot.kind == Spot.Kind.button && actions.holds(Modifier.shift);
+            }
             return taken[event.button].kind != Spot.Kind.none;
         }
         const began = taken[event.button];
         taken[event.button] = Spot.init;
+        if (event.button == MouseButton.left)
+            mayDrag = false;
         if (began.kind == Spot.Kind.none)
             return false;
+        if (began.kind == Spot.Kind.carried)
+        {
+            putDown(spot);
+            return true;
+        }
         if (began != spot)
             return true;
         if (spot.kind == Spot.Kind.button)
             press(spot.slot, actions.wantsFocus);
         else if (spot.kind == Spot.Kind.option)
             presentation.hud.choose(spot.slot);
+        else if (spot.kind == Spot.Kind.entry)
+        {
+            const entry = presentation.hud.book.at(spot.slot);
+            if (entry && entry.movable)
+                use(SpellId(entry.spell), actions.wantsFocus);
+        }
         else if (event.button == MouseButton.left)
             select(spot.frame == FrameOf.player ? own : spot.frame == FrameOf.target ? targeting.target : targeting.focus);
         return true;
+    }
+
+    /// From the book it is a copy, from the bar the ability itself. As in WoW also during a fight.
+    private void pickUp(Spot spot)
+    {
+        mayDrag = false;
+        auto carried = &presentation.hud.carried;
+        if (spot.kind == Spot.Kind.entry)
+        {
+            const entry = presentation.hud.book.at(spot.slot);
+            if (!entry || !entry.movable)
+                return;
+            carried.spell = entry.spell;
+        }
+        else
+        {
+            if (!bar[spot.slot])
+                return;
+            carried.spell = bar[spot.slot].value;
+            place(spot.slot, SpellId.init);
+        }
+        taken[MouseButton.left] = Spot(Spot.Kind.carried);
+    }
+
+    /// What lay in that place hangs on the pointer afterwards (CGActionBar::PutActionInSlot). Anywhere else the ability is gone.
+    private void putDown(Spot spot)
+    {
+        auto carried = &presentation.hud.carried;
+        const spell = SpellId(carried.spell);
+        carried.spell = 0;
+        if (!spell || spot.kind != Spot.Kind.button)
+            return;
+        const old = bar[spot.slot];
+        place(spot.slot, spell);
+        if (old != spell)
+            carried.spell = old.value;
+    }
+
+    private void place(size_t slot, SpellId spell)
+    {
+        bar[slot] = spell;
+        bars.keep(world.unit(own).class_, bar);
     }
 
     private void press(size_t slot, bool atFocus)

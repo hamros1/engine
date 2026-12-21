@@ -6,7 +6,7 @@ import engine.apps.studio.practice : Practice;
 import engine.apps.studio.online : localServer;
 import engine.client.online : Online;
 import engine.apps.studio.png : toPng;
-import engine.apps.studio.screen : bindingsOf, FontMaker, hudOf, loadPictures, looksOf;
+import engine.apps.studio.screen : barsOf, bindingsOf, FontMaker, hudOf, loadPictures, looksOf;
 import engine.apps.studio.scenery : loadBody, placeOf, SceneryTables;
 import engine.apps.studio.sound : soundsOf, speakerOf, toWav;
 import engine.apps.studio.tables : visualsOf, barOf, knownClass, LookTables, spellNamesIn;
@@ -42,7 +42,7 @@ import std.stdio : stderr, writefln, writeln;
 private immutable usage = "From the repository:
 studio online NAME/CLASS [PORT] [--loss]     join the local server (default port 7400)
                                              --loss adds 100 ms each way and 2% simulated loss
-studio fight MAP X Y Z OUTFIT OTHER          fight a local partner. P toggles it, R restarts with the numbers read again
+studio fight MAP X Y Z OUTFIT OTHER          fight a local partner. O toggles it, R restarts with the numbers read again
 studio script MAP X Y Z OUTFIT OTHER FILE.png WHAT...
                                              the same fight without a window, with pictures of it and its sound in FILE.wav. Each WHAT is KEY@SECONDS
                                              to press, KEY-@SECONDS to let go, or picture@SECONDS: w@0 w-@1.2 digit1@1.3 picture@1.5
@@ -201,6 +201,10 @@ int main(string[] arguments)
         catch (Exception problem)
             stderr.writeln("local/keys.txt is not used: ", problem.msg);
         hud.menu.store = (text) => keepSetting(".", "keys", text);
+        auto bars = barsOf(looks, content);
+        bars.load(localSetting(".", "bars"));
+        bars.store = (text) => keepSetting(".", "bars", text);
+        fight.useBars(bars);
         auto loudspeakers = loudspeakersFor(mixer);
         scope (exit)
             if (loudspeakers)

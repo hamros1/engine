@@ -41,11 +41,13 @@ Then each row below is a small batch of its own.
 
 1. The practice opponent, kept small. **Built 21 December 2026**, the user has not played it yet. Not tried with 100 ms delay.
 2. Mouse and keys. **Part A built 22 December 2026, to be played:** clickable buttons and frames, and the **focus**. **Part B built the same day, to be played:** keys changed in the game, two for each command, and a small menu on Escape.
-3. Spellbook, movable action bars and **macros**. Suggested for macros: WoW's limits, not yet agreed.
+3. **Part A built 22 December 2026, to be played:** the spellbook, and abilities that can be moved on the bar. Part B, approved: **macros** in `local/macros.txt`, 36 shared and 18 for a character, 255 characters. Commands `/cast`, `/stopcasting`, `/target`, `/focus`, `/startattack`; conditions `@focus`, `@target`, `@player`, `mod`, `help`, `harm`, `exists`, `dead`. A mistake is refused when saving. Needs text input.
 4. Talents: the window and the three choices during a match.
-5. The fight interface, from the addons in [IDEAS.md](IDEAS.md): frames for allies and enemies, stuns and roots, diminishing returns, casts.
+5. The fight interface, from the addons in [IDEAS.md](IDEAS.md): frames for allies and enemies, stuns and roots, diminishing returns, casts. Here the bar itself also becomes movable (agreed 22 December 2026).
 6. **Ground zones** (added by the user, 22 December 2026): circles, rings and lines that stay, grow or move. Many of the boss mechanics in [IDEAS.md](IDEAS.md) need them. Which ability comes first goes on the page.
 7. 2v2 with computer players.
+
+The user wants all ideas reviewed and built as soon as possible, and bad ones removed later (22 December 2026). [PLANS.md](PLANS.md) reviews each idea, says what server and client need, and proposes a faster order. **The proposed order and its ten decisions are not agreed yet.**
 
 | What | Finished when |
 |---|---|

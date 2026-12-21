@@ -215,7 +215,7 @@ unittest // An unseen opponent cannot be tracked. Losing the target stops this r
     assert(partner.think(w, other, player).length == 0);
 }
 
-unittest // P stops it, and a rematch begins with nothing seen.
+unittest // O stops it, and a rematch begins with nothing seen.
 {
     auto w = duel(melee);
     auto partner = drill(w, 4);
@@ -373,8 +373,8 @@ unittest // R forgets both the visible error and the last notice. The next match
         fight.reread = () => w.rules;
         tap(Key.r);
 
-        // R keeps P engaged. Each time the partner needs its time to react, then acts.
-        tap(Key.p);
+        // R keeps O engaged. Each time the partner needs its time to react, then acts.
+        tap(Key.o);
         foreach (_; 0 .. 2)
         {
             tap(Key.r);
@@ -385,7 +385,7 @@ unittest // R forgets both the visible error and the last notice. The next match
             runFrames(60);
             assert(fight.screen.player.auras.canFind!(aura => aura.harmful));     // Infest
         }
-        tap(Key.p);
+        tap(Key.o);
 
         // Replay four rounds on the same controls. The resting partner gives
         // a fixed origin for measuring the shove and the first pursuit.

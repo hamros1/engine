@@ -12,6 +12,7 @@ import engine.game.auras : hasAura;
 import engine.game.cast_ : freeFrom, whyUnusable;
 import engine.game.defs;
 import engine.game.events;
+import engine.game.rules : Rules;
 import engine.game.space : canSee, distance, inRange, mayAttack;
 import engine.game.unit : forever, powerUnit, Unit, UnitId;
 import engine.game.world : World;
@@ -274,7 +275,20 @@ final class Models
         foreach (i, id; bar)
             if (id)
                 screen.slots[i] = slotOf(world, unit, target, id, includeGlobal);
+        screen.book = bookOf(world.rules, unit.class_, unit.level);
         return screen;
+    }
+
+    /// In the order of the rows. An ability without a look is not shown.
+    private BookView[] bookOf(const Rules rules, ClassId class_, ubyte level)
+    {
+        BookView[] book;
+        foreach (ref row; rules.tables.classSpells)
+            if (row.class_ == class_ && row.level <= level)
+                if (const look = looks.spell(row.spell))
+                    book ~= BookView(row.spell.value, look.title, look.picture, rules.isPassive(row.spell),
+                        rules.directionalSpell(class_, level) == row.spell);
+        return book;
     }
 
     /// The HUD asks only about the icon under the pointer. The index is in view order,
@@ -283,7 +297,12 @@ final class Models
     {
         if (!tips || !current || !buttons[i])
             return TooltipView.init;
-        return tips.buttonTooltip(current, shown[FrameOf.player], buttons[i]);
+        return spellTooltip(buttons[i]);
+    }
+
+    TooltipView spellTooltip(SpellId spell)
+    {
+        return tips && current ? tips.buttonTooltip(current, shown[FrameOf.player], spell) : TooltipView.init;
     }
 
     TooltipView auraTooltip(FrameOf whose, size_t i)

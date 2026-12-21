@@ -11,6 +11,7 @@ import engine.client.menu : Menu;
 import engine.client.models : Models;
 import engine.client.otherframe : OtherFrame;
 import engine.client.tooltipbox : TooltipBox;
+import engine.client.spellbook : Carried, SpellBook;
 import engine.client.unitframe : UnitFrame;
 import engine.client.worldtext : Number, NumberKind;
 import engine.core.input : InputEvent;
@@ -28,10 +29,10 @@ import std.math : abs, ceil, round, sqrt;
 /// Something of the interface that takes a click.
 struct Spot
 {
-    enum Kind : ubyte { none, button, frame, option }
+    enum Kind : ubyte { none, button, frame, option, entry, carried }
 
     Kind kind;
-    size_t slot;            /// of a button, or the number of an option of the menu
+    size_t slot;            /// of a button, or the number of an option of the menu or of an entry in the book
     FrameOf frame;
 }
 
@@ -45,6 +46,8 @@ final class Hud
     const ColourId[string] colourNames;
     Bindings bindings;                      /// the player's keys
     Menu menu;
+    SpellBook book;
+    Carried carried;                        /// the ability on the pointer
     private uint namedKeys = uint.max;      /// the change of the keys that the buttons show
     private const TextStyleId[string] styleNames;
     private Vec2 window;
@@ -90,7 +93,9 @@ final class Hud
         foreach (i, ref button; buttons)
             button.create(ui, bar, i);
         errors = ErrorLines(ui);
-        menu = new Menu(ui, bindings);
+        book = new SpellBook(ui);
+        menu = new Menu(ui, bindings, book);
+        carried = Carried(ui);
     }
 
     Vec4 colour(string name) const
@@ -200,6 +205,26 @@ final class Hud
         menu.open(ui);
     }
 
+    /// WoW begins a drag after a hundredth in its own coordinates, in which the screen is 0.6 high.
+    bool isDrag(float[2] from, float[2] to) const
+    {
+        const x = to[0] - from[0], y = to[1] - from[1];
+        return sqrt(x * x + y * y) >= window.y * 0.01f / 0.6f;
+    }
+
+    /// Says whether it was open.
+    bool closeBook()
+    {
+        const open = book.isOpen;
+        book.open(ui, false);
+        return open;
+    }
+
+    void toggleBook()
+    {
+        book.open(ui, !book.isOpen);
+    }
+
     void choose(size_t option)
     {
         menu.choose(ui, option);
@@ -217,6 +242,8 @@ final class Hud
         size_t option;
         if (menu.find(root, option))
             return Spot(Spot.Kind.option, option);
+        if (book.find(root, option))
+            return Spot(Spot.Kind.entry, option);
         const frame = root == player.root ? FrameOf.player : root == target.root ? FrameOf.target : FrameOf.focus;
         return Spot(Spot.Kind.frame, 0, frame);
     }
@@ -239,6 +266,8 @@ final class Hud
             foreach (i, ref button; buttons)
                 button.name(ui, bindings.slotLabel(i));
         namedKeys = bindings.changes;
+        book.show(ui, view.book, pointerPosition, [colour("white"), colour("title"), colour("grey")]);
+        carried.show(ui, view.book, pointerPosition);
         menu.show(ui, pointerPosition, [colour("white"), colour("title"), colour("grey")]);
         showPlayerAuras(ui, playerAuras, view.player.auras);
         errors.show(ui, seconds);
@@ -316,8 +345,8 @@ final class Hud
             one.draw(window, font("damage"), quads);
         }
         auto list = drawButtons(ui, buttons, quads, colour("casting"), colour("white"));
-        if (models)
-            tooltip.showTooltip(list, ui, window, pointerPosition, models, buttons, playerAuras, target.auras, focus.auras);
+        if (models && !carried.spell)
+            tooltip.showTooltip(list, ui, window, pointerPosition, models, book, buttons, playerAuras, target.auras, focus.auras);
         return list;
     }
 

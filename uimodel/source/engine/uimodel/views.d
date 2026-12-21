@@ -52,6 +52,21 @@ struct SlotView
     string uses;                    /// empty when the spell has no store, "0" when spent
 }
 
+/// One ability in the book.
+struct BookView
+{
+    uint spell;
+    string title, picture;
+    bool passive;                   /// always active
+    bool ownKey;                    /// a command of its own uses it
+
+    /// It can lie on the bar.
+    bool movable() const
+    {
+        return !passive && !ownKey;
+    }
+}
+
 /// What hangs over a unit in the world.
 struct PlateView
 {
@@ -71,6 +86,7 @@ struct ScreenView
     UnitView player, target, focus;
     ubyte comboPoints;              /// of the player on this target
     SlotView[12] slots;
+    BookView[] book;
 }
 
 /// Whose frame it is.

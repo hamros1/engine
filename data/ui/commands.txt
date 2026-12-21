@@ -119,3 +119,7 @@ title = Show Friendly Name Plates
 [sound]
 does = sound
 title = Toggle Sound
+
+[spellbook]
+does = spellbook
+title = Toggle Spellbook

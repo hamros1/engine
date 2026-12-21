@@ -6,6 +6,7 @@ import engine.apps.studio.partner : Partner;
 import engine.apps.studio.practice : Practice;
 import engine.client.view.fighter : Fighter, Side;
 import engine.apps.studio.world : Place;
+import engine.client.bars : Bars;
 import engine.client.camera : FollowCamera;
 import engine.client.hud : Hud;
 import engine.client.play : Play;
@@ -80,10 +81,17 @@ final class Fight
         {
             partner.practice = practice;
             play.own = UnitId(1);
-            play.bar = sides[0].bar;
             play.actions.controls.camera = FollowCamera(sides[0].fighter.eyes, rules.movement.bodyHeight);
             begin();
         }
+    }
+
+    /// The bars that the player made earlier.
+    void useBars(Bars bars)
+    {
+        play.bars = bars;
+        if (!online)
+            play.fillBar(sides[play.own.value - 1].bar);
     }
 
     /// Takes the numbers from the rows again, so that they can be changed while one plays. A mistake in them changes nothing.
@@ -125,6 +133,7 @@ final class Fight
             before ~= body_;
         }
         play.presentation.begin(play.world, play.own, sides);
+        play.fillBar(sides[play.own.value - 1].bar);
         play.actions.controls.facing = 0;
         play.targeting = Targeting.init;
         waiting = null;
@@ -158,7 +167,7 @@ final class Fight
         const handled = play.handle(event, canStop);
         if (!online && play.unused)
         {
-            if (event.key == Key.p)
+            if (event.key == Key.o)
             {
                 partner.fights = !partner.fights;
                 say(partner.fights ? "the other one fights" : "the other one stands still");
@@ -281,6 +290,11 @@ final class Fight
     }
 
     package Visuals visuals() { return play.presentation.visuals; }
+
+    package const(SpellId)[] bar() const
+    {
+        return play.bar[];
+    }
 
     package inout(Hud) display() inout
     {

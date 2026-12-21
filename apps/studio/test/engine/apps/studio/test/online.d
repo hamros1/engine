@@ -3,7 +3,7 @@ module engine.apps.studio.test.online;
 
 import engine.apps.studio.fight : Fight;
 import engine.client.online : Online;
-import engine.apps.studio.screen : hudOf, looksOf;
+import engine.apps.studio.screen : barsOf, hudOf, looksOf;
 import engine.apps.studio.sound : soundsOf;
 import engine.apps.studio.tables : barOf, LookTables, spellNamesIn, visualsOf;
 import engine.client.view.fighter : Fighter, Side;
@@ -55,7 +55,7 @@ package final class Pair
 
     this(bool delayed, ClassId first = rogue, ClassId second = mage, float apart = 32, string set = "", Side[] sides = null,
         ulong battleSeed = 2, bool reverse = false, float rightFacing = float.nan, float leftX = float.nan,
-        bool helloAtZero = false)
+        bool helloAtZero = false, string ownBars = "")
     {
         // Match a recording with the handshake already at the gate at step zero.
         if (helloAtZero)
@@ -121,6 +121,9 @@ package final class Pair
             fight = new Fight(place, rules, sides, spellNamesIn(content, looks), Vec3.init,
                 () => new Stage(looks.weaponMotions, looks.spellMotions), looksOf(looks), hudOf(looks, content),
                 looks.marks[0].picture, soundsOf(looks), speaker, connections[i], visualsOf(looks));
+            auto bars = barsOf(looks, content);
+            bars.load(ownBars);
+            fight.useBars(bars);
         }
         if (helloAtZero)
         {

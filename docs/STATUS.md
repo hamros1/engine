@@ -14,7 +14,7 @@ source ~/dlang/dmd-2.114.0/activate
 apps/studio/studio fight small_arena -5 -3 0 living_weapon_melee living_weapon_caster
 ```
 
-The first class is yours, the second is the opponent. Tab selects, **P** makes the opponent fight, **R** begins again.
+The first class is yours, the second is the opponent. Tab selects, **O** makes the opponent fight, **R** begins again.
 **R also reads the numbers again:** change costs, times, damage or movement in `data/classes` or `data/baseline`, save, press R. A mistake keeps the old numbers and is written in the terminal. Texts, pictures, buttons and body movements need a new start.
 
 | Key | Melee | Caster |
@@ -33,7 +33,9 @@ The first class is yours, the second is the opponent. Tab selects, **P** makes t
 
 **Mouse:** click an ability to use it, or a frame to select who it shows.
 
-**Your own keys:** Escape, when there is nothing to cancel, opens a menu with "Key bindings" and "Leave". Click a field and press a key, also a mouse button or with Shift, Ctrl or Alt. Okay keeps the keys in `local/keys.txt`, Cancel and Escape bring the old ones back. The screen names keys as on an American keyboard. Ctrl+S turns the sound off, also when you walk backwards with Ctrl held, until you give it another key.
+**Your own keys:** Escape, when there is nothing to cancel, opens a menu with "Spellbook", "Key bindings" and "Leave". Click a field and press a key, also a mouse button or with Shift, Ctrl or Alt. Okay keeps the keys in `local/keys.txt`, Cancel and Escape bring the old ones back. The screen names keys as on an American keyboard. Ctrl+S turns the sound off, also when you walk backwards with Ctrl held, until you give it another key.
+
+**Spellbook:** P opens it. Click an ability to use it, or drag it to the bar. With Shift you can also drag from the bar: to another place, or away. What lay there hangs on the pointer until the next click. Each class keeps its own bar in `local/bars.txt`. The two training passives have no name yet, so the book does not show them.
 
 **Growths** are the blades on the forearms or the crystals on the shoulders, four at most. One comes back every 4 s (melee) or 3 s (caster), and a Slash that hits brings the next 1 s closer. Impale costs 2; Bind, Lash, Shard, Burst and Pin cost 1; the rest is free.
 **Strain** begins at 50 and fills by 1 for each percent of a health bar dealt or taken. **Melee:** Rend, then three Slashes, and Impale needs no wind-up. **Caster:** Infest, then three Shards, and Beam is ready again and twice as fast.

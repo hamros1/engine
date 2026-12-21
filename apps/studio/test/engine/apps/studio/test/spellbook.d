@@ -1,0 +1,174 @@
+/// The spellbook and moving abilities, through the same windows as two players.
+module engine.apps.studio.test.spellbook;
+
+import engine.apps.studio.screen : barsOf;
+import engine.apps.studio.tables : barOf, LookTables;
+import engine.apps.studio.test.clicks : slot, Table, unit;
+import engine.apps.studio.test.online : Pair;
+import engine.assets.content : Content;
+import engine.client.bars : Bar, Bars;
+import engine.client.spellbook : SpellBook;
+import engine.core.input : InputEvent, Key, MouseButton;
+import engine.game.defs : ClassId, SpellId, Tables;
+import engine.game.rules : Rules;
+
+private enum melee = ClassId(3), caster = ClassId(4);
+private enum float[2] sky = [800, 60];
+private enum shard = SpellId(65), infest = SpellId(58), beam = SpellId(59);
+
+/// The window is 372 by 420, 16 from the left and in the middle. Entries of 172 by 46 begin at 14 and 40, the icon is their first 36.
+private float[2] entry(int i)
+{
+    return [(16 + 14 + 172 * (i / 8) + 18) * unit, 450 + (-210 + 40 + 46 * (i % 8) + 23) * unit];
+}
+
+private void move(Table t, float[2] at)
+{
+    InputEvent event = {kind: InputEvent.Kind.pointer, x: at[0], y: at[1]};
+    assert(t.fight.handle(event));
+}
+
+private void drag(Table t, float[2] from, float[2] to)
+{
+    t.move(from);
+    t.mouse(true, from);
+    t.move(to);
+    t.run(1);
+    t.mouse(false, to);
+    t.run(1);
+}
+
+unittest // From the book to an empty place. The key belongs to the place, the old one still works, and the change is kept.
+{
+    foreach (delayed; [false, true])
+    {
+        auto t = new Table(delayed);
+        const content = Content.named("../..", "free");
+        auto bars = barsOf(content.load!LookTables, content);
+        string kept;
+        bars.store = (text) { kept = text; };
+        t.fight.useBars(bars);
+        t.tap(Key.p);
+        t.drag(entry(0), slot(9));
+        assert(t.fight.bar[0] == shard && t.fight.bar[9] == shard && !t.fight.display.carried.spell);
+        assert(kept == "living_weapon_caster = living_weapon_shard, living_weapon_infest, living_weapon_beam, living_weapon_burst, living_weapon_pin, "
+            ~ "living_weapon_harden, living_weapon_caster_lunge, living_weapon_open_core, -, living_weapon_shard, -, -\n");
+        t.tap(Key.tab);
+        t.run(3);
+        assert(t.growths == 4);
+        t.tap(Key.digit0);
+        t.run(20);
+        assert(t.growths < 4);
+    }
+}
+
+unittest // Onto a full place: what lay there hangs on the pointer, and the next click puts it down. Nothing is cast on the way.
+{
+    auto t = new Table(false);
+    t.tap(Key.tab);
+    t.tap(Key.p);
+    t.drag(entry(2), slot(0));
+    assert(t.fight.bar[0] == beam && t.fight.display.carried.spell == shard.value);
+    t.click(slot(8));
+    assert(t.fight.bar[8] == shard && !t.fight.display.carried.spell);
+    // The same one onto itself stays, and the pointer is empty.
+    t.drag(entry(2), slot(0));
+    assert(t.fight.bar[0] == beam && !t.fight.display.carried.spell);
+    t.run(20);
+    assert(t.growths == 4 && t.fight.screen.hasTarget && !t.fight.screen.player.cast_.active);
+}
+
+unittest // From the bar only with Shift. In the world it is gone, and that click selects nobody.
+{
+    auto t = new Table(false);
+    t.tap(Key.tab);
+    t.drag(slot(1), sky);
+    assert(t.fight.bar[1] == infest);
+    t.pair.key(0, Key.leftShift);
+    t.drag(slot(1), slot(10));
+    assert(!t.fight.bar[1] && t.fight.bar[10] == infest);
+    t.drag(slot(10), sky);
+    assert(!t.fight.bar[10] && t.fight.screen.hasTarget && !t.fight.wantsMouse);
+    // Shift without moving is a click.
+    t.click(slot(0));
+    t.pair.key(0, Key.leftShift, false);
+    t.run(20);
+    assert(t.growths < 4 && t.fight.bar[0] == shard);
+}
+
+unittest // A click in the book uses the ability. Dash has its own key: it can neither be used nor taken from there.
+{
+    auto t = new Table(false);
+    t.tap(Key.tab);
+    t.tap(Key.p);
+    assert(t.fight.screen.book.length == 9 && t.fight.screen.book[7].title == "Dash" && t.fight.screen.book[7].ownKey);
+    t.drag(entry(7), slot(9));
+    t.click(entry(7));
+    assert(!t.fight.bar[9] && !t.fight.display.carried.spell);
+    t.click(entry(0));
+    t.run(20);
+    assert(t.growths < 4);
+}
+
+unittest // Escape empties the pointer, then closes the book, then clears the target. The menu opens the book too.
+{
+    auto t = new Table(false);
+    bool open() { size_t none; return t.fight.display.spotAt(entry(0)[0], entry(0)[1]).kind != t.fight.display.spotAt(sky[0], sky[1]).kind; }
+    t.tap(Key.tab);
+    t.tap(Key.p);
+    assert(open);
+    t.drag(entry(2), slot(0));
+    t.tap(Key.escape);
+    assert(open && !t.fight.display.carried.spell);
+    t.tap(Key.escape);
+    assert(!open && t.fight.screen.hasTarget);
+    t.tap(Key.escape);
+    assert(!t.fight.screen.hasTarget);
+    t.tap(Key.escape);
+    t.click([800, 450 - 23 * unit]);
+    assert(open);
+    t.tap(Key.p);
+    assert(!open);
+}
+
+unittest // The window loses the keyboard in the middle of a drag. The ability is not lost: the next click puts it down.
+{
+    auto t = new Table(false);
+    t.pair.key(0, Key.leftShift);
+    t.move(slot(1));
+    t.mouse(true, slot(1));
+    t.move(slot(5));
+    t.fight.handle(InputEvent(InputEvent.Kind.focusLost));
+    assert(t.fight.display.carried.spell == infest.value);
+    t.run(1);
+    t.click(slot(10));
+    assert(t.fight.bar[10] == infest && !t.fight.bar[1]);
+}
+
+unittest // The player's own bar is there when a match on the server begins.
+{
+    auto pair = new Pair(false, caster, melee, 10, "free", ownBars: "living_weapon_caster = living_weapon_beam, living_weapon_shard");
+    assert(pair.windows[0].bar[0] == beam && pair.windows[0].bar[1] == shard && !pair.windows[0].bar[2]);
+    assert(pair.windows[1].bar[0] == SpellId(53));
+}
+
+unittest // Every class finds room in the book. Abilities of another class, or that have no place, are left out of a kept bar.
+{
+    import std.algorithm : canFind, count;
+
+    foreach (set; ["wow", "free"])
+    {
+        const content = Content.named("../..", set);
+        const looks = content.load!LookTables;
+        foreach (ref row; looks.classes)
+            assert(content.load!Tables.classSpells.count!(one => one.class_ == row.id && looks.spellLooks.canFind!(look => look.spell == one.spell)) <= SpellBook.rows * SpellBook.columns);
+    }
+    const content = Content.named("../..", "free");
+    const looks = content.load!LookTables;
+    const rules = new Rules(content.load!Tables);
+    auto bars = barsOf(looks, content);
+    bars.load("living_weapon_melee = living_weapon_shard, living_weapon_dash, living_weapon_melee_training, living_weapon_slash");
+    const Bar bar = bars.of(melee, 80, barOf(looks, melee), rules);
+    assert(!bar[0] && !bar[1] && !bar[2] && bar[3] == SpellId(53));
+    assert(bars.of(caster, 80, barOf(looks, caster), rules) == barOf(looks, caster));
+}

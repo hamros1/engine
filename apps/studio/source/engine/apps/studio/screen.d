@@ -6,6 +6,7 @@ import engine.assets.content : Content;
 import engine.assets.cooked : readSquare;
 import engine.assets.files : FileSource;
 import engine.assets.texture : PixelFormat, TextureData;
+import engine.client.bars : Bars;
 import engine.client.hud : Hud;
 import engine.client.input.bindings : Bindings;
 import engine.client.models : Looks;
@@ -22,6 +23,15 @@ Looks looksOf(const LookTables tables)
 {
     return Looks(tables.spellLooks, tables.classLooks, tables.powerLooks, tables.failureTexts, tables.outcomeTexts, tables.colours,
         tables.dispelTypes, tables.spellTexts, tables.tooltipTexts);
+}
+
+/// The bars that the player changes. They too come from a file of this machine.
+Bars barsOf(const LookTables tables, const Content content)
+{
+    import std.algorithm : map;
+    import std.array : array;
+
+    return new Bars(content.namesIn("classes"), content.namesIn("spells"), tables.spells.map!(row => row.id).array);
 }
 
 /// The keys at the start. The player's own come from a file of this machine.

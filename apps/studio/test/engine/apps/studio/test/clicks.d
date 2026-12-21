@@ -22,7 +22,7 @@ private enum float[2] sky = [800, 60];
 private enum float[2] ownFrame = [42 * unit, 47 * unit], targetFrame = [373 * unit, 47 * unit],
     focusFrame = [402 * 0.75f * unit, 283 * 0.75f * unit];
 
-private float[2] slot(int i)
+package float[2] slot(int i)
 {
     return [800 + (42 * i + 18 - 249) * unit, 900 - 36 * unit];
 }
