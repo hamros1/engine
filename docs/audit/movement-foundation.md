@@ -98,6 +98,7 @@ A throw (Impale, Open Core) uses the same path code. It reserves one place per v
 
 - On the ground it follows the rules of travel. **In the air it replaces only the horizontal movement;** gravity goes on. After landing, the rest of the distance is made on the ground.
 - A wall ends the throw, not the fall. A ceiling ends the rise. Deep water ends the throw. If it ends in clear air, the earlier jump's horizontal speed comes back.
+- **The collision solver** (`game/movement.d`, `slideAlong`; numbers ours): moves in steps of at most half the body radius, resolves an overlap at most eight times, counts contact within 0.0001 yards and remembers at most four walls. Floor contact holds for the whole path.
 - If the collision search cannot decide (16 tries per triangle, ours), the throw ends at the last safe point.
 
 In WoW the client gets a direction and two speeds (`Unit_C.cpp` `OnKnockBack`). Effect 98 on Blast Wave 42945, Thunderstorm 59159 and Typhoon 53227 has misc 100, 300 and 150, in tenths of a yard a second, and base 79, 59 and 69. All three emulators skip rooted victims; only AzerothCore also interrupts casts. Ours moves a set distance without lift and does not interrupt by itself, but the movement breaks a wind-up.

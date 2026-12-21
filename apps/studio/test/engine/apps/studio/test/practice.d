@@ -345,6 +345,14 @@ unittest // R forgets both the visible error and the last notice. The next match
         assert(abs(oneSecond() - 5) < 0.1);
         fight.reread = delegate const(Rules)() { throw new Exception("a mistake"); };
         assert(abs(oneSecond() - 5) < 0.1);
+        fight.reread = {
+            auto tables = content.load!Tables;
+            foreach (ref spell; tables.spells)
+                if (spell.id == SpellId(72))    // the texts still name the old id
+                    spell.id = SpellId(99);
+            return cast(const) new Rules(tables);
+        };
+        assert(abs(oneSecond() - 5) < 0.1);
         fight.reread = () => w.rules;
         tap(Key.r);
 

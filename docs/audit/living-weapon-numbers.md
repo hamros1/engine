@@ -180,7 +180,7 @@ Freezing and shaking happen only on the screen: the server never waits, and cont
 
 **Stand-ins.** `living_weapon_melee` and `living_weapon_caster` are temporary class rows until a player can choose a spec. They use the Rogue's and Mage's bodies, stats and weapons. The sword and dagger are test equipment. Pictures and sounds are stand-ins; Lunge and Dash use Sprint's.
 
-**Movements** are in `spell_motions.txt`, so that an opponent can tell the attacks apart. In melee all five attacks differ. **For the caster, Beam and Open Core have the same movement** and differ only in their effects.
+**Movements** are in `spell_motions.txt`, so that an opponent can tell the attacks apart. Within a spec all attacks strike differently: Beam with the left hand, Open Core with the right. **Still alike:** the wind-ups of Beam and Open Core, and Burst and Harden. There the effects tell them apart.
 
 | Needed | For |
 |---|---|

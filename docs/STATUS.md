@@ -15,7 +15,7 @@ apps/studio/studio fight small_arena -5 -3 0 living_weapon_melee living_weapon_c
 ```
 
 The first class is yours, the second is the opponent. Tab selects, **P** makes the opponent fight, **R** begins again.
-**R also reads the numbers again:** change a file in `data/classes` or `data/baseline`, save, press R. A mistake keeps the old numbers and is written in the terminal.
+**R also reads the numbers again:** change costs, times, damage or movement in `data/classes` or `data/baseline`, save, press R. A mistake keeps the old numbers and is written in the terminal. Texts, pictures, buttons and body movements need a new start.
 
 | Key | Melee | Caster |
 |---|---|---|
@@ -63,12 +63,13 @@ Without `local/content.txt` the set is `wow`: WoW's Rogue and Mage with pictures
 | **Two presses in the same step are obeyed in seat order**, so one player always goes first. Instant Impale against Harden gives 7,858 or 2,158 damage by that alone | Run |
 | A player who disconnects while running may run on (`Area.leave`) | Read in the code, not tried |
 | A dead body may still do a jump that was waiting (`die`) | Read in the code, not tried |
-| Under delay a Lunge or Dash stopped by a stun jumps back up to 9 yards in one picture | Measured |
+| Under delay a Lunge or Dash stopped by a stun jumps back up to 9 yards in one picture. At some moments a freely pressed Dash jumps back about 6 yards and glides forward again | Measured, 5 of 40 presses |
+| During a throw under delay the picture is up to 8 yards behind the place that counts for range, for about 0.2 s | Measured |
 | Under delay your own Energy can look higher than it is for a moment after Lash | Recorded once |
 | A click on a button or frame also reaches the world and can clear the target | Read in the code |
 | A match ends when everybody in it is disconnected | Read in the code |
 | After a head-on hit against a wall in the air you may choose a new direction. Not compared with WoW | Read in the code |
-| Beam and Open Core look alike in the body, and so do Lash, Infest and the bare fist | Rows |
+| The wind-ups of Beam and Open Core look alike in the body, and so do Lash, Infest and the bare fist | Rows |
 
 `docs/audit/rhythm.sha256` and `receive-order.sha256` hold recordings from before this branch. Messages and movements have changed since, so new ones are needed before the next comparison.
 

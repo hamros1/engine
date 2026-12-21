@@ -1,4 +1,5 @@
-# Stand-ins for the first two specs. Within a spec each attack has its own movement, so that an opponent can tell them apart.
+# Stand-ins for the first two specs. Within a spec each attack strikes in its own way. The wind-ups of Beam and Open Core still look alike,
+# and Burst moves as Harden does: the free set has too few clips.
 
 [living_weapon_slash]
 spell = living_weapon_slash
@@ -68,5 +69,5 @@ launch = launchAround
 [living_weapon_open_core]
 spell = living_weapon_open_core
 aim = aimAtOne
-launch = strikeOffHand
+launch = strikeDagger
 flinch = flinchCritical

@@ -36,7 +36,7 @@ The user agreed to the direction on 21 December 2026: run faster, a new Lunge, g
 |---|---|
 | **Talents**, the three agreed rows. **One row unlocks at a time during the match** (agreed 21 December 2026). The server checks the choice and the opponent sees it. When exactly, in the arena and in 6v6, goes on the batch page | Each choice changes what a player does, not only a number |
 | **A better practice opponent:** a melee one too, that uses Lunge, Dash and the pillars, reacts as slowly as a person and knows only what it can see. Also with 100 ms delay | It can be beaten by reading it, and not by one trick |
-| **Tell attacks apart:** Beam and Open Core share a movement, and so do Lash, Infest and the bare fist | A viewer names the attack without the interface |
+| **Tell attacks apart:** the wind-ups of Beam and Open Core look alike, and so do Lash, Infest and the bare fist | A viewer names the attack without the interface |
 | **Say why:** a line when you are stunned, rooted or locked; a wasted Lash seen by both; the last ten seconds shown after a loss | The loser can explain the loss |
 
 ### Batch 4: the interface you can click
@@ -74,7 +74,7 @@ Before strangers play: the subjects marked *No* in [STATUS](STATUS.md#research),
 
 1. **One page** to the user: what changes, what WoW does and where it was read, every new name, number, key, table and exception. Wait for the answer.
 2. **Build.** Rows first. `dub test` in each changed module while building. Tests with numbers worked out by hand.
-3. **Full check:** `tools/check.sh`, about half a minute, ends with "all checks passed". Compare with old recordings only when shared movement, messages or animation code has changed.
+3. **Full check:** `tools/check.sh`, under a minute, ends with "all checks passed". Look for SKIPPED above it. Compare with old recordings only when shared movement, messages or animation code has changed.
 4. **Fresh review** by a session that has not seen the work, as below.
 5. **The user plays.** Update STATUS and this file in the same change. Merge and push only when the user says so.
 

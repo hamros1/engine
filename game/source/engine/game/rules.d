@@ -52,7 +52,9 @@ final class Rules
 
     ref const(SpellDef) spell(SpellId id) const pure
     {
-        return tables.spells[spellAt[id]];
+        if (auto at = id in spellAt)
+            return tables.spells[*at];
+        throw new RulesException(text("no spell ", id.value));
     }
 
     const(SpellEffectDef)[] effectsOf(SpellId id) const pure
