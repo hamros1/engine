@@ -1,6 +1,15 @@
 # Status
 
-Last updated 20 December 2026. Change this file in the same commit as the work it describes.
+Last updated 21 December 2026. Change this file in the same commit as the work it describes.
+
+**Gameplay handover.** See the [gameplay TODOs](ROADMAP.md#gameplay-todos) for the builds
+awaiting review and proposed next work. Main has both Lunges. Dash is on its own branch.
+Shared tendril is playable in A’s checkout. Delayed Pin and Impale knockback have separate
+simulation experiments. Neither changes the playable abilities on main.
+
+**4d1 movement review.** The [Dash and Lunge plan](ROADMAP.md#dash-and-lunge) separates
+recognising ninja footwork and tendril movement from deciding which ability to save.
+Repeat the choice after knockback. This is a design check only.
 
 Step 4d1 part 3, preparation. The button and aura widgets are in `client.buttons`, motion and visual rows
 in `client.view.motiontables` and `client.view.kits`, and the server's event queries in `server.results`.
@@ -404,6 +413,7 @@ finish. *No*: at most mentioned. **A subject that is not *yes* gets researched b
 | Queues, matchmaking, battlegrounds, arena rating | Yes | audit 6 §8-10. Alterac, Strand and Isle in one emulator only | Public matches |
 | Chat, groups, guilds, moderation | Yes | audit 6 §1-7, 13 | Public matches |
 | What the interface shows: frames, bars, tooltips, targeting, macros | Yes | audit 6 §14-21 | Client slice |
+| Combat UI, inspection and a social zone between matches | Partly | [Audit 28](audit/audit-28-ui-and-social-hub.md) and [recommended order](ROADMAP.md#combat-ui-and-the-social-zone). Inspection permissions, duel boundaries, reset and transfer rules remain open. | Plan ally selection before healer testing. New proposals await approval. |
 | The interface toolkit: layout, text, fonts, input, focus | Yes | audit 10. Text input for East Asian languages and small text are untested | `ui` |
 | Animation: states, blending, upper body while running, timing of hits | Yes | audit 7, measured on the human male, and built. Only single pictures were looked at | `render`, client slice |
 | Assets that are free to use | Yes | [Intake](audit/step-4b-assets.md), [credits](../assets/CREDITS.md) and [body and court](audit/step-4b.md), [Rogue](audit/step-4c.md). Check each later addition separately | Step 4c |
@@ -433,7 +443,8 @@ finish. *No*: at most mentioned. **A subject that is not *yes* gets researched b
 | Weapon silhouettes and movement | Partly | [Visual directions for all ten specs](ROADMAP.md#weapon-silhouettes-and-movement). The Living Weapon melee's sword and dagger remain test equipment. | Review forearm blades and stance before choosing final animations. No new assets or implementation approved. |
 | Anime fight rhythm, impact and burst | Partly | [Audit 26](audit/audit-26-combat-rhythm.md) covers five scene studies, attack cues, recovery and casting. The eight-yard duel is calculated and awaits replay. | [Comparisons and rejection criteria](ROADMAP.md#combat-rhythm-and-impact). No prototype or implementation approved. |
 | Living Weapon biological resources | Partly | [Audit 27](audit/audit-27-biological-resources.md) compares melee commitments, caster ammunition and what opponents can read. The timing examples are calculated. No variants have been played. | [Experiments and rejection criteria](ROADMAP.md#living-weapon-resources). Energy, Mana and the agreed kits remain unchanged. No prototype or implementation approved. |
-| Experimental gameplay mechanics | Partly | [Proposals and rejection criteria](ROADMAP.md#experimental-gameplay-mechanics) for combat rhythm, movement, duels and team fights. | Research only. No prototype or implementation approved. |
+| Anime scenes, village life, missions and progression | Partly | [Audit 29](audit/audit-29-anime-scenes.md) connects specific scenes to player choices and [rejection criteria](ROADMAP.md#anime-scenes-and-playable-rules). | Design research. No new mode, map or progression system approved. |
+| Experimental gameplay mechanics | Partly | [Proposals and rejection criteria](ROADMAP.md#experimental-gameplay-mechanics) for combat rhythm, movement, duels and team fights. | Only [paid Lash release and isolated delayed Pin simulation](ROADMAP.md#living-weapon-duel) authorised here. |
 | Living Weapon, casting while moving and skill through rematches | Partly | [Duel calculations, alternatives and rejection tests](audit/audit-24-living-weapon.md). No gameplay change. Human comparisons remain open. | [Roadmap playtests](ROADMAP.md#living-weapon-playtests) during 4d1 and 4d2 |
 | Class weaknesses, talent pairs and team play | Partly | [Roster research and source index](audit/audit-25-classes-and-talents.md). Draft kits remain unapproved. | Compare existing choices first, team tests when supported |
 | Movement and cast timing | Partly | [Original investigation](audit/movement-investigation.md) at `eae1f41` and [later branch evidence](audit/movement-investigation.md#the-running-jump-at-step-7000) through `e4ac02a`. | Late direction and casting order are separate open decisions |
