@@ -46,7 +46,7 @@ struct SlotView
     string picture;
     bool usable;                    /// as far as the player alone decides it: not whether a target is right or near
     bool lacksPower;                /// why it is not usable
-    bool tooFar;
+    bool tooFar, tooNear;           /// the target. Never both
     float cooldownLeft = 0, cooldownTotal = 0;
     bool glows;
     string uses;                    /// empty when the spell has no store, "0" when spent

@@ -33,6 +33,8 @@ The first class is yours, the second is the opponent. Tab selects, **P** makes t
 **Strain** begins at 50 and fills by 1 for each percent of a health bar dealt or taken. **Melee:** Rend, then three Slashes, and Impale needs no wind-up. **Caster:** Infest, then three Shards, and Beam is ready again and twice as fast.
 All numbers and the WoW spell behind each: [living weapon](audit/living-weapon-numbers.md).
 
+**Buttons:** pale can be used, red is too far away, dark cannot be used now (too dear, too near, stunned, locked). A gold border means strengthened or a full ultimate, also during a cooldown or out of range.
+
 **Two windows through the server,** each line in its own terminal (build `apps/server` too). `--loss` simulates 100 ms each way and 2% loss:
 
 ```sh

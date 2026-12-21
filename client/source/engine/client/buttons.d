@@ -9,6 +9,28 @@ import std.algorithm : max, clamp;
 import std.conv : text;
 import std.math : ceil;
 
+private enum Look { usable, lacksPower, unusable, tooFar }
+
+/// Too far away counts only for what could be used from nearer.
+private Look lookOf(const ref SlotView slot) pure nothrow @nogc @safe
+{
+    if (!slot.usable)
+        return slot.lacksPower ? Look.lacksPower : Look.unusable;
+    return slot.tooFar ? Look.tooFar : slot.tooNear ? Look.unusable : Look.usable;
+}
+
+unittest // Going nearer does not help whoever cannot pay.
+{
+    foreach (far; [false, true])
+    {
+        SlotView ready = {usable: true, tooFar: far}, dear = {lacksPower: true, tooFar: far}, stunned = {tooFar: far};
+        assert(lookOf(ready) == (far ? Look.tooFar : Look.usable));
+        SlotView close = {usable: true, tooNear: true};
+        assert(lookOf(close) == Look.unusable);
+        assert(lookOf(dear) == Look.lacksPower && lookOf(stunned) == Look.unusable);
+    }
+}
+
 package struct Button
 {
     WidgetId root;
@@ -30,8 +52,8 @@ package struct Button
         lit = active;
     }
 
-    /// Colours: usable, lacks power, unusable, the key, and the key of something too far away.
-    void show(Ui ui, const ref SlotView slot, float seconds, const Vec4[5] colours)
+    /// Colours of the icon in the order of Look, then of the key, near and too far away.
+    void show(Ui ui, const ref SlotView slot, float seconds, const Vec4[6] colours)
     {
         glow(slot.there && slot.glows, seconds);
         pressed = max(0, pressed - seconds);
@@ -41,9 +63,9 @@ package struct Button
         ui[count].text = slot.uses;
         ui[icon].shown = slot.there;
         ui[icon].picture = AssetId.of(slot.picture);
-        ui[icon].colour = colours[slot.usable ? 0 : slot.lacksPower ? 1 : 2];
-        ui[ui.part(root, "border")].colour = colours[slot.there && slot.lacksPower ? 1 : 0];
-        ui[ui.part(root, "key")].colour = colours[slot.tooFar ? 4 : 3];
+        ui[icon].colour = colours[lookOf(slot)];
+        ui[ui.part(root, "border")].colour = colours[slot.there && slot.lacksPower ? Look.lacksPower : Look.usable];
+        ui[ui.part(root, "key")].colour = colours[slot.tooFar ? 5 : 4];
         ui[ui.part(root, "pushed")].shown = pressed > 0;
         ui[sweep].shown = slot.cooldownLeft > 0;
         ui[sweep].share = slot.cooldownTotal > 0 ? clamp(slot.cooldownLeft / slot.cooldownTotal, 0, 1) : 0;
