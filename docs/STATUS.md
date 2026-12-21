@@ -2,8 +2,8 @@
 
 Where the work stands. Change this file in the same commit as the work it describes. What comes next: [ROADMAP.md](ROADMAP.md).
 
-**21 December 2026, branch `batch-2`:** the living weapon is faster, has growths instead of Energy and Mana, a new Lunge and a bar for Strain. Alone against a practice opponent or two windows through the local server.
-Not merged. The user has not played it yet.
+**21 December 2026:** the living weapon is faster, has growths instead of Energy and Mana, a new Lunge and a bar for Strain. Alone against a practice opponent or two windows through the local server.
+The user has not played it yet.
 
 ## How to play
 
@@ -108,7 +108,7 @@ What the game is stands in [DESIGN.md](DESIGN.md). About how it is built:
 | Database | PostgreSQL |
 | Interface | WoW's widget model, not its files |
 | Our own classes | Only in the set `free` (21 December 2026) |
-| How we work | In batches, one builder, played once for each batch (21 December 2026) |
+| How we work | In small batches, one builder, played before the review. The builder chooses first numbers (21 December 2026) |
 
 **Open:** the questions in ROADMAP's batches, at the end of [DESIGN.md](DESIGN.md#open-for-the-user) and in [GAMEPLAY-AUDIT.md](GAMEPLAY-AUDIT.md) §5.
 ARCHITECTURE asks for separate dependency checks inside `client`; `checkdeps` has one rule for the whole folder.

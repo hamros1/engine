@@ -5,16 +5,16 @@ What comes next, in which order, and when it is finished. [STATUS.md](STATUS.md)
 
 ## Continue here
 
-Work goes in **batches**: one page with every name, number and key for the user to approve, then building, then one time of playing. One builder at a time.
+Work goes in **small batches**: a short page for the user to approve, then building, then playing. One builder at a time.
 
 ### Batch 1: the whole living weapon, ready to play
 
-Built on branch `batch-1`: Strain, Overgrowth, Open Core, the caster's Lunge at any distance, a movement for each attack, throws that glide, and R that reads the numbers again.
+Built: Strain, Overgrowth, Open Core, the caster's Lunge at any distance, a movement for each attack, throws that glide, and R that reads the numbers again.
 **The user plays it and says what is fun.** Ask: Do you save Strain or use it at once? Can you see Overgrowth and Open Core coming? Does the caster get away too easily?
 
 ### Batch 2: it should feel like a ninja
 
-**Built on branch `batch-2`, to be played.** The user approved the direction and these numbers on 21 December 2026. They are ours, except the reach.
+**Built, to be played.** The user approved the direction and these numbers on 21 December 2026. They are ours, except the reach.
 Ask: Does running feel right? Is Lunge good now? Do you think about growths, or do you just press? Can you see how many the other one has?
 A round begins with **50 Strain**, because ultimates came too late in a duel (the user, 21 December 2026).
 
@@ -33,6 +33,9 @@ A round begins with **50 Strain**, because ultimates came too late in a duel (th
 | **Repair first** | The order of two presses in one step, the body that runs on after a disconnect, the jump after death ([known faults](STATUS.md#known-faults)) | |
 
 ### Batch 3: more to decide in every match
+
+**First, the tests** (agreed 21 December 2026): one strict test of the numbers for each ability, and all others read them from the rows. Finished when changing the run speed or a cost breaks only the test of that number.
+Then each row below is a small batch of its own.
 
 | What | Finished when |
 |---|---|
@@ -79,11 +82,11 @@ Before strangers play: the subjects marked *No* in [STATUS](STATUS.md#research),
 
 ## How a batch is done
 
-1. **One page** to the user: what changes, what WoW does and where it was read, every new name, number, key, table and exception. Wait for the answer.
+1. **One page** to the user: what changes, what WoW does and where it was read, every new name, key, table and exception. Wait for the answer. The first numbers are the builder's, marked "ours, not tested".
 2. **Build.** Rows first. `dub test` in each changed module while building. Tests with numbers worked out by hand.
 3. **Full check:** `tools/check.sh`, under a minute, ends with "all checks passed". Look for SKIPPED above it. Compare with old recordings only when shared movement, messages or animation code has changed.
-4. **Fresh review** by a session that has not seen the work, as below.
-5. **The user plays.** Update STATUS and this file in the same change. Merge and push only when the user says so.
+4. **The user plays** as soon as it works, before the review.
+5. **Fresh review** by a session that has not seen the work, as below. Update STATUS and this file in the same change. Merge and push only when the user says so.
 
 No new research paper unless a rule needs one. A new idea is a line in IDEAS.md.
 
