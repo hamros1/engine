@@ -190,6 +190,10 @@ For the living weapon, growths are red blades on the forearms (melee) or blue cr
 Overgrowth is a brighter raised fan, even when the stock is empty. The layout and all sizes are ours.
 Keep the centre line clear of the face.
 
+**Buttons.** The icon keeps its own pale colours while the ability can be used. The whole icon is red only when the target
+is too far away, and dark when it cannot be paid or the target is too near. So no icon is red by itself. WoW reddens only the number of the key
+(the user, 21 December 2026). The colours are rows, and the set `wow` keeps WoW's.
+
 An ability that costs the secondary power lights its button when it can be paid. A kit with `leapYards` lifts
 the drawn body in a low arc during its path. The feet for the rules, the ring and the range stay on the ground.
 `flight` in `spell_motions` is the pose held on the way.

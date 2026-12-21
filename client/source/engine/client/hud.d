@@ -172,7 +172,8 @@ final class Hud
             ui[ui.part(combo, text("light", i))].shown = i <= view.comboPoints;
         followPlates(view, seconds);
         foreach (i, ref button; buttons)
-            button.show(ui, view.slots[i], seconds, [colour("white"), colour("buttonLacksPower"), colour("buttonUnusable"), colour("grey"), colour("error")]);
+            button.show(ui, view.slots[i], seconds, [colour("white"), colour("buttonLacksPower"), colour("buttonUnusable"),
+                colour("buttonTooFar"), colour("grey"), colour("error")]);
         showTargetAuras(ui, target.root, targetCast.root, targetAuras, view.target.auras);
         showPlayerAuras(ui, playerAuras, view.player.auras);
         errors.show(ui, seconds);

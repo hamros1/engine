@@ -181,6 +181,20 @@ unittest // The owner sees the next growth on its way, and what fills beside it.
     assert(seen.maxPower == 4 && seen.power == 0 && seen.powerShare == 0 && !seen.secondaryLabel.length);
 }
 
+unittest // The buttons say which way to go: red is too far away, and Lunge goes dark within five yards
+{
+    foreach (gap; [3f, 12f, 30f])
+    {
+        auto pair = new Pair(false, melee, caster, gap, "free");
+        pair.key(0, Key.tab);
+        pair.run(3);
+        const slots = pair.windows[0].screen.slots;
+        assert(slots[0].tooFar == (gap > 5) && !slots[0].tooNear && slots[0].usable);
+        assert(slots[6].tooNear == (gap < 5) && slots[6].tooFar == (gap > 25));
+        assert(!slots[5].tooFar && !slots[5].tooNear);      // Harden needs nobody
+    }
+}
+
 unittest // The same with three: of any two, each goes first every second step
 {
     foreach (wait; [1, 2, 3, 4])

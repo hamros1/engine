@@ -35,11 +35,11 @@ The tables, court layout and gameplay are our own. No client archive is needed.
 | sprint.rgba | Lorc, [Sprint](https://game-icons.net/1x1/lorc/sprint.html) | BY, resampled RGBA |
 | dust-cloud.rgba | Lorc, [Dust cloud](https://game-icons.net/1x1/lorc/dust-cloud.html) | BY, resampled RGBA |
 | hood.rgba | Lorc, [Hood](https://game-icons.net/1x1/lorc/hood.html) | BY, resampled RGBA |
-| quick-slash-red.rgba | Lorc, [Quick slash](https://game-icons.net/1x1/lorc/quick-slash.html) | BY, resampled RGBA, recoloured |
-| ragged-wound-red.rgba | Lorc, [Ragged wound](https://game-icons.net/1x1/lorc/ragged-wound.html) | BY, resampled RGBA, recoloured |
-| bloody-sword-red.rgba | Lorc, [Bloody sword](https://game-icons.net/1x1/lorc/bloody-sword.html) | BY, resampled RGBA, recoloured |
-| tentacle-strike-red.rgba | Lorc, [Tentacle strike](https://game-icons.net/1x1/lorc/tentacle-strike.html) | BY, resampled RGBA, recoloured |
-| whiplash-red.rgba | Lorc, [Whiplash](https://game-icons.net/1x1/lorc/whiplash.html) | BY, resampled RGBA, recoloured |
+| quick-slash-bone.rgba | Lorc, [Quick slash](https://game-icons.net/1x1/lorc/quick-slash.html) | BY, resampled RGBA, recoloured |
+| ragged-wound-bone.rgba | Lorc, [Ragged wound](https://game-icons.net/1x1/lorc/ragged-wound.html) | BY, resampled RGBA, recoloured |
+| bloody-sword-bone.rgba | Lorc, [Bloody sword](https://game-icons.net/1x1/lorc/bloody-sword.html) | BY, resampled RGBA, recoloured |
+| tentacle-strike-bone.rgba | Lorc, [Tentacle strike](https://game-icons.net/1x1/lorc/tentacle-strike.html) | BY, resampled RGBA, recoloured |
+| whiplash-bone.rgba | Lorc, [Whiplash](https://game-icons.net/1x1/lorc/whiplash.html) | BY, resampled RGBA, recoloured |
 | frozen-arrow-blue.rgba | Lorc, [Frozen arrow](https://game-icons.net/1x1/lorc/frozen-arrow.html) | BY, resampled RGBA, recoloured |
 | infested-mass-blue.rgba | Lorc, [Infested mass](https://game-icons.net/1x1/lorc/infested-mass.html) | BY, resampled RGBA, recoloured |
 | embrassed-energy-blue.rgba | Lorc, [Embrassed energy](https://game-icons.net/1x1/lorc/embrassed-energy.html) | BY, resampled RGBA, recoloured |

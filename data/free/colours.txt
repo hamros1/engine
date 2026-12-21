@@ -21,3 +21,10 @@ value = 0.89, 0.57, 0.17, 1
 
 [spellDamage]
 value = 1, 0.87, 0.5, 1
+
+# Red means only one thing on a button: go nearer. What cannot be paid is dark.
+[buttonTooFar]
+value = 1, 0.22, 0.18, 1
+
+[buttonLacksPower]
+value = 0.36, 0.36, 0.40, 1

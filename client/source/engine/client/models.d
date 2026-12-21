@@ -12,7 +12,7 @@ import engine.game.auras : hasAura;
 import engine.game.cast_ : freeFrom, whyUnusable;
 import engine.game.defs;
 import engine.game.events;
-import engine.game.space : canSee, inRange, mayAttack;
+import engine.game.space : canSee, distance, inRange, mayAttack;
 import engine.game.unit : forever, powerUnit, Unit, UnitId;
 import engine.game.world : World;
 import engine.ui.defs : ColourDef, ColourId;
@@ -405,7 +405,11 @@ final class Models
         slot.usable = reason == CastFailure.none;
         slot.lacksPower = reason == CastFailure.notEnoughPower;
         if (world.rules.needsTarget(id) && target && world.exists(target) && mayAttack(unit, world.unit(target)))
-            slot.tooFar = !inRange(world, unit, world.unit(target), spell);
+        {
+            const other = &world.unit(target);
+            slot.tooNear = distance(unit, *other) < spell.minRange;
+            slot.tooFar = !slot.tooNear && !inRange(world, unit, *other, spell);
+        }
         const own = freeFrom(world, unit, id), shared_ = includeGlobal && spell.globalCooldownMs ? unit.globalCooldownEnds : Tick.init;
         const ends = own > shared_ ? own : shared_;
         if (ends > world.now)

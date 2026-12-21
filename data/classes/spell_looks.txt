@@ -3,29 +3,29 @@
 [living_weapon_slash]
 spell = living_weapon_slash
 title = Slash
-picture = quick-slash-red.rgba
+picture = quick-slash-bone.rgba
 
 [living_weapon_rend]
 spell = living_weapon_rend
 title = Rend
-picture = ragged-wound-red.rgba
+picture = ragged-wound-bone.rgba
 border = debuffPlain
 
 [living_weapon_impale]
 spell = living_weapon_impale
 title = Impale
-picture = bloody-sword-red.rgba
+picture = bloody-sword-bone.rgba
 
 [living_weapon_bind]
 spell = living_weapon_bind
 title = Bind
-picture = tentacle-strike-red.rgba
+picture = tentacle-strike-bone.rgba
 border = debuffPlain
 
 [living_weapon_lash]
 spell = living_weapon_lash
 title = Lash
-picture = whiplash-red.rgba
+picture = whiplash-bone.rgba
 
 [living_weapon_shard]
 spell = living_weapon_shard
@@ -63,7 +63,7 @@ picture = bolt-shield-grey.rgba
 [living_weapon_melee_stacks]
 spell = living_weapon_melee_stacks
 title = Impale
-picture = bloody-sword-red.rgba
+picture = bloody-sword-bone.rgba
 
 [living_weapon_caster_stacks]
 spell = living_weapon_caster_stacks

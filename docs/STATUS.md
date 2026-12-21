@@ -33,6 +33,8 @@ The first class is yours, the second is the opponent. Tab selects, **P** makes t
 **Strain** begins at 50 and fills by 1 for each percent of a health bar dealt or taken. **Melee:** Rend, then three Slashes, and Impale needs no wind-up. **Caster:** Infest, then three Shards, and Beam is ready again and twice as fast.
 All numbers and the WoW spell behind each: [living weapon](audit/living-weapon-numbers.md).
 
+**Buttons:** pale is ready, red is too far away, dark cannot be paid or the enemy is too near, a gold border is ready and strong.
+
 **Two windows through the server,** each line in its own terminal (build `apps/server` too). `--loss` simulates 100 ms each way and 2% loss:
 
 ```sh
