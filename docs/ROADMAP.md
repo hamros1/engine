@@ -44,7 +44,8 @@ Then each row below is a small batch of its own.
 3. Spellbook, movable action bars and **macros**. Suggested for macros: WoW's limits, not yet agreed.
 4. Talents: the window and the three choices during a match.
 5. The fight interface, from the addons in [IDEAS.md](IDEAS.md): frames for allies and enemies, stuns and roots, diminishing returns, casts.
-6. 2v2 with computer players.
+6. **Ground zones** (added by the user, 22 December 2026): circles, rings and lines that stay, grow or move. Many of the boss mechanics in [IDEAS.md](IDEAS.md) need them. Which ability comes first goes on the page.
+7. 2v2 with computer players.
 
 | What | Finished when |
 |---|---|

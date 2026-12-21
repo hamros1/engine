@@ -43,6 +43,21 @@ Each has one agreed idea: [Heat, Space and Marks](DESIGN.md#sketches-of-the-othe
 - **Curse user:** spends a mark to open a circle under its own feet. Pushed out, interrupted or out of sight, the circle breaks and the mark is lost. *Punish:* a circle near an edge, a mark spent too soon.
   *Ultimate:* an area with one visible rule, which others can enter to help. Not a prison, no hit that cannot miss.
 
+## Mechanics from modern WoW and its bosses
+
+The user liked all of these on 22 December 2026. Which one is built, for whom and with which numbers goes on a batch page each time; the class beside it is a suggestion. Read in the data of client 12.1.5 (spell ids), in TrinityCore and in raid guides.
+All need an answer that the opponent can see coming.
+
+- **Zones** (circles, rings, lines; [step 6](ROADMAP.md)): Sigil of Chains 202138, pulls to its centre after 2 s (curse user). Flame Wreath 228257, whoever crosses the circle pays (curse user). A hole that shrinks while somebody stands in it 209168 (curse user).
+  A closing or spreading ring 228877 (psychic). A blast you choose your side of and ride 235059 (psychic). A pull that grows, then erupts 328789 (psychic). A star that flies out and returns 365030 (living weapon caster). Faster time for both teams inside 209166 (psychic; touches many rules).
+- **Contact with a wall** after a throw or rush: thrown into it, more damage and a short stun 407221 and 1220394 (psychic). A charge that misses and stuns the attacker 331209 (machine body).
+- **A force while you still run:** wind and currents 264144, 375749, 1285732 (psychic). Hard under delay, since every client must predict it.
+- **Links and marks:** a tether that snaps when stretched 1244672 (psychic or living weapon). Opposite charges that throw each other apart 1216911 (curse user).
+- **Places remembered:** phantoms that dash through their target later 436867 and 438245 (machine body). Leave your spirit and swap with it, Transcendence 101643 (psychic).
+- **One target:** The Hunt 370965, a 1 s cast and a long charge that roots (living weapon melee). Touch of Karma 122470, absorbs and sends back (curse user). Everybody reeled in, then a burst 441626 and 450129 (living weapon melee).
+- *Read less closely:* walking walls of the dead 363116, threads that hurt when crossed 418423, chains that pull until destroyed 349458, two who must stay together 335300, pushed away and then punished for being far 350385,
+  marks that cancel or explode 361989, a missile somebody must stand in 244761, a ball that grows 461536. Wormholes 328437 and reverse gravity 1243577 were liked too, but portals and changed gravity are under "Tried and dropped": ask again first.
+
 ## Around the fight
 
 - **One training yard:** practice alone, duels by agreement, spectators, no queue needed. Later friends, groups and chat meet there. Drop if a lone player has nothing to do.
