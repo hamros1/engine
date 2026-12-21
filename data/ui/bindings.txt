@@ -1,0 +1,122 @@
+# The keys at the start, after WoW's (DefaultBindings.wtf). Ours are Dash and the focus: there F helps the target, and the focus has no key.
+# Key is a place on the keyboard, by its name on an American one.
+
+[w]
+command = forward
+key = w
+
+[up]
+command = forward
+key = up
+
+[s]
+command = back
+key = s
+
+[down]
+command = back
+key = down
+
+[a]
+command = turnLeft
+key = a
+
+[d]
+command = turnRight
+key = d
+
+[q]
+command = left
+key = q
+
+[e]
+command = right
+key = e
+
+[space]
+command = jump
+key = space
+
+[digit1]
+command = slot1
+key = digit1
+
+[digit2]
+command = slot2
+key = digit2
+
+[digit3]
+command = slot3
+key = digit3
+
+[digit4]
+command = slot4
+key = digit4
+
+[digit5]
+command = slot5
+key = digit5
+
+[digit6]
+command = slot6
+key = digit6
+
+[digit7]
+command = slot7
+key = digit7
+
+[digit8]
+command = slot8
+key = digit8
+
+[digit9]
+command = slot9
+key = digit9
+
+[digit0]
+command = slot10
+key = digit0
+
+[minus]
+command = slot11
+key = minus
+
+[equals]
+command = slot12
+key = equals
+
+[f]
+command = dash
+key = f
+
+[tab]
+command = nextEnemy
+key = tab
+
+[shiftTab]
+command = previousEnemy
+key = tab
+shift = true
+
+[t]
+command = attack
+key = t
+
+[shiftF]
+command = focus
+key = f
+shift = true
+
+[v]
+command = enemyPlates
+key = v
+
+[shiftV]
+command = friendlyPlates
+key = v
+shift = true
+
+[controlS]
+command = sound
+key = s
+control = true

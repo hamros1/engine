@@ -92,3 +92,12 @@ value = 0.498, 0.498, 0.498, 1
 
 [tooltipYellow]  # CGTooltip's title colour FFD200, in both sets.
 value = 1, 0.8235294, 0, 1
+
+[panel]   # behind a menu. Ours
+value = 0.05, 0.05, 0.08, 1
+
+[option]   # Ours
+value = 0.18, 0.18, 0.24, 1
+
+[optionLight]   # added while the pointer is on it. Ours
+value = 0.25, 0.22, 0.12, 1

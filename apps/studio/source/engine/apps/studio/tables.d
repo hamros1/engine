@@ -3,6 +3,7 @@ module engine.apps.studio.tables;
 
 import engine.apps.studio.practice : PracticeDef, PracticeMoveDef;
 import engine.assets.content : Content;
+import engine.client.input.bindings : BindingDef, CommandDef;
 import engine.client.tooltips;
 import engine.client.models : ClassLookDef, FailureTextDef, OutcomeTextDef, PowerLookDef, SpellLookDef;
 import engine.client.sounds : ArmourSoundDef, EventSoundDef, FizzleSoundDef, SoundDef, SoundFileDef, SoundGroupDef, SpellSoundDef, WeaponSoundDef;
@@ -45,6 +46,8 @@ struct LookTables
     SpellVisualDef[] spellVisuals;
     VisualKitDef[] visualKits;
     KitEffectDef[] kitEffects;
+    CommandDef[] commands;
+    BindingDef[] bindings;
     ColourDef[] colours;
     TextStyleDef[] textStyles;
     WidgetDef[] widgets;

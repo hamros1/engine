@@ -16,7 +16,7 @@ private enum melee = ClassId(3), caster = ClassId(4);
 private enum me = UnitId(1);
 
 // 1600 by 900 pixels, 900 / 768 * 0.9 pixels a unit.
-private enum float unit = 1.0546875f;
+package enum float unit = 1.0546875f;
 private enum float[2] sky = [800, 60];
 // The middle of the portraits: 232 wide frames at -38, 221 and 250 (the focus, at 0.75), portraits of 44 at 58, 21 from their outer corner.
 private enum float[2] ownFrame = [42 * unit, 47 * unit], targetFrame = [373 * unit, 47 * unit],
@@ -28,7 +28,7 @@ private float[2] slot(int i)
 }
 
 /// The first window has a caster, the other one a melee.
-private final class Table
+package final class Table
 {
     Pair pair;
     Fight fight;

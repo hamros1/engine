@@ -1134,3 +1134,240 @@ style = tooltipText
 point = topLeft
 side = left
 wraps = true
+
+# The menu of Escape and the screen of the keys. Sizes are ours, near GameMenuFrame.xml and Blizzard_BindingUI.xml. A frame's text goes on its option.
+[menu_root]
+screen = menu
+name = root
+kind = frame
+strata = dialog
+hidden = true
+clickable = true
+size = 195, 120
+point = center
+
+[menu_edge]
+screen = menu
+name = edge
+kind = picture
+fill = true
+colour = grey
+
+[menu_back]
+screen = menu
+name = back
+kind = picture
+layer = border
+point = topLeft
+offset = 1, -1
+point2 = bottomRight
+offset2 = -1, 1
+colour = panel
+
+[menu_title]
+screen = menu
+name = title
+kind = text
+layer = artwork
+point = top
+offset = 0, -14
+style = medium
+text = Game Menu
+
+[menu_keys]
+screen = menu
+name = keys
+kind = frame
+size = 144, 24
+point = top
+offset = 0, -42
+text = Key bindings
+
+[menu_leave]
+screen = menu
+name = leave
+kind = frame
+size = 144, 24
+point = top
+offset = 0, -76
+text = Leave
+
+[keys_root]
+screen = keys
+name = root
+kind = frame
+strata = dialog
+hidden = true
+clickable = true
+size = 560, 690
+point = center
+
+[keys_edge]
+screen = keys
+name = edge
+kind = picture
+fill = true
+colour = grey
+
+[keys_back]
+screen = keys
+name = back
+kind = picture
+layer = border
+point = topLeft
+offset = 1, -1
+point2 = bottomRight
+offset2 = -1, 1
+colour = panel
+
+[keys_title]
+screen = keys
+name = title
+kind = text
+layer = artwork
+point = top
+offset = 0, -14
+style = medium
+text = Key bindings
+
+[keys_none]
+screen = keys
+name = none
+kind = text
+hidden = true
+point = top
+style = small
+text = Not bound
+
+[keys_press]
+screen = keys
+name = press
+kind = text
+layer = artwork
+point = bottom
+offset = 0, 50
+style = medium
+text = Press a key for {command}
+
+[keys_lost]
+screen = keys
+name = lost
+kind = text
+layer = artwork
+point = bottom
+offset = 0, 50
+style = medium
+colour = error
+text = {command} lost the key {key}
+
+[keys_bound]
+screen = keys
+name = bound
+kind = text
+layer = artwork
+point = bottom
+offset = 0, 50
+style = medium
+text = The key is set
+
+[keys_reset]
+screen = keys
+name = reset
+kind = frame
+size = 125, 24
+point = bottomLeft
+offset = 14, 14
+text = Reset to default
+
+[keys_unbind]
+screen = keys
+name = unbind
+kind = frame
+size = 125, 24
+point = bottomLeft
+offset = 149, 14
+text = Unbind key
+
+[keys_okay]
+screen = keys
+name = okay
+kind = frame
+size = 125, 24
+point = bottomRight
+offset = -149, 14
+text = Okay
+
+[keys_cancel]
+screen = keys
+name = cancel
+kind = frame
+size = 125, 24
+point = bottomRight
+offset = -14, 14
+text = Cancel
+
+[keyRow_root]
+screen = keyRow
+name = root
+kind = frame
+strata = dialog
+size = 532, 21
+point = top
+offset = 0, -42
+
+[keyRow_title]
+screen = keyRow
+name = title
+kind = text
+point = left
+offset = 4, 0
+style = medium
+side = left
+
+[keyRow_first]
+screen = keyRow
+name = first
+kind = frame
+size = 150, 19
+point = right
+offset = -156, 0
+
+[keyRow_second]
+screen = keyRow
+name = second
+kind = frame
+size = 150, 19
+point = right
+
+[option_root]
+screen = option
+name = root
+kind = frame
+strata = dialog
+clickable = true
+fill = true
+
+[option_back]
+screen = option
+name = back
+kind = picture
+fill = true
+colour = option
+
+[option_light]
+screen = option
+name = light
+kind = picture
+layer = border
+fill = true
+hidden = true
+colour = optionLight
+adds = true
+
+[option_label]
+screen = option
+name = label
+kind = text
+layer = artwork
+point = center
+style = medium

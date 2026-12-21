@@ -62,6 +62,29 @@ string localSetting(string root, string name)
     return exists(path) ? readText(path).strip : "";
 }
 
+/// Keeps it for the next start.
+void keepSetting(string root, string name, string text)
+{
+    import std.file : mkdirRecurse, write;
+    import std.path : buildPath;
+
+    const folder = buildPath(root, "local");
+    mkdirRecurse(folder);
+    write(buildPath(folder, name ~ ".txt"), text);
+}
+
+unittest // what is kept is there at the next start
+{
+    import std.file : deleteme, rmdirRecurse;
+
+    const root = deleteme;
+    scope (exit)
+        rmdirRecurse(root);
+    assert(localSetting(root, "keys") == "");
+    keepSetting(root, "keys", "a = b\n");
+    assert(localSetting(root, "keys") == "a = b");
+}
+
 unittest
 {
     import std.file : deleteme, remove, write;

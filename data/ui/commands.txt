@@ -1,0 +1,121 @@
+# What a key can do, in the order of the screen that shows it. The names are WoW's (GlobalStrings.lua, BINDING_NAME_), except Dash.
+
+[forward]
+does = forward
+title = Move Forward
+
+[back]
+does = back
+title = Move Backward
+
+[turnLeft]
+does = turnLeft
+title = Turn Left
+
+[turnRight]
+does = turnRight
+title = Turn Right
+
+[left]
+does = left
+title = Strafe Left
+
+[right]
+does = right
+title = Strafe Right
+
+[jump]
+does = jump
+title = Jump
+
+[slot1]
+does = slot
+slot = 1
+title = Action Button 1
+
+[slot2]
+does = slot
+slot = 2
+title = Action Button 2
+
+[slot3]
+does = slot
+slot = 3
+title = Action Button 3
+
+[slot4]
+does = slot
+slot = 4
+title = Action Button 4
+
+[slot5]
+does = slot
+slot = 5
+title = Action Button 5
+
+[slot6]
+does = slot
+slot = 6
+title = Action Button 6
+
+[slot7]
+does = slot
+slot = 7
+title = Action Button 7
+
+[slot8]
+does = slot
+slot = 8
+title = Action Button 8
+
+[slot9]
+does = slot
+slot = 9
+title = Action Button 9
+
+[slot10]
+does = slot
+slot = 10
+title = Action Button 10
+
+[slot11]
+does = slot
+slot = 11
+title = Action Button 11
+
+[slot12]
+does = slot
+slot = 12
+title = Action Button 12
+
+[dash]
+does = directional
+title = Dash
+
+[nextEnemy]
+does = next
+title = Target Nearest Enemy
+
+[previousEnemy]
+does = previous
+title = Target Previous Enemy
+
+[attack]
+does = attack
+title = Attack Target
+
+[focus]
+does = focus
+title = Focus Target
+
+[enemyPlates]
+does = enemyPlates
+title = Show Enemy Name Plates
+
+[friendlyPlates]
+does = friendlyPlates
+title = Show Friendly Name Plates
+
+[sound]
+does = sound
+title = Toggle Sound

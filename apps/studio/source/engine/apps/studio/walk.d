@@ -4,6 +4,8 @@ module engine.apps.studio.walk;
 import engine.client.view.fighter : Fighter;
 import engine.apps.studio.world : Place;
 import engine.client.camera : FollowCamera;
+import engine.client.input.actions : Actions;
+import engine.client.input.bindings : Bindings;
 import engine.client.input.controls : Controls;
 import engine.client.view.animator : Animator, Showing;
 import engine.client.view.motions : Motion;
@@ -26,13 +28,14 @@ struct Walk
     private Animator animator;
     private float left = 0;         /// time that did not fill a step yet
     private bool attacks;
-    Controls controls;
+    private Actions actions;
 
-    this(const(Place)* place, const(Fighter)* fighter, const MovementDef rules, Vec3 start)
+    this(const(Place)* place, const(Fighter)* fighter, const MovementDef rules, Vec3 start, Bindings bindings)
     {
         this.place = place;
         this.fighter = fighter;
         this.rules = rules;
+        actions.bindings = bindings;
         state.body_.position = start;
         state.body_.medium = Medium.air;
         foreach (i; 0 .. 10 * ticksPerSecond)       // down to the floor
@@ -47,7 +50,8 @@ struct Walk
     /// The digits show attacks: they hit nobody.
     void handle(const InputEvent event)
     {
-        controls.handle(event);
+        actions.hear(event);
+        actions.handle(event);
         if (event.kind != InputEvent.Kind.keyDown)
             return;
         switch (event.key)
@@ -62,6 +66,11 @@ struct Walk
         case Key.t: attacks = !attacks; break;
         default: break;
         }
+    }
+
+    ref inout(Controls) controls() inout return
+    {
+        return actions.controls;
     }
 
     void advance(float seconds)

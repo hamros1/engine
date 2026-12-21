@@ -38,10 +38,14 @@ package struct Button
     float light = 0;
     bool lit;
 
-    void create(Ui ui, WidgetId bar, size_t i, string key)
+    void create(Ui ui, WidgetId bar, size_t i)
     {
         root = ui.create("actionButton", bar);
         ui[root].offset = Vec2(i * 42, 0);
+    }
+
+    void name(Ui ui, string key)
+    {
         ui[ui.part(root, "key")].text = key;
     }
 

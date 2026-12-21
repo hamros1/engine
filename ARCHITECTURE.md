@@ -206,9 +206,10 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.view.presentation` | Applies events and prediction to the stage, sounds and HUD. Fills the camera, frame and overlay. Keeps the displayed view for picking |
 | `client.targeting` | Selection, tab order, focus, assist. The focus lives only in the client; a cast names its own target, so none of this is a message. World clicks resolve one identity from the displayed view at button-down. Release qualifies the click. Selection depends only on the supplied data |
 | `client.camera` | Third-person camera, with collision |
-| `client.input` | Key bindings, action bars, macros |
+| `client.input.bindings` | Which key does which command. Rows give the commands and the keys at the start (`commands`, `bindings`); `local/keys.txt` has only the player's own changes. As in WoW the whole combination is looked up first, then with fewer of the held Shift, Ctrl and Alt |
+| `client.menu` | The menu of Escape and the key screen. While it is open the key screen has the keyboard, so nothing is cast; releases still reach the game, so nobody keeps running |
 | `client.play` | Turns keys and clicks into commands. **The interface takes a click before the world does** and keeps that mouse button until it is released; while the mouse looks around, clicks belong to the world. Rows say what takes one (`clickable`) |
-| `client.input.actions` | Common fight keys, mouse actions and modifiers. Clicks use the position on the button press even if focus arrives later. Studio keeps its own shortcuts |
+| `client.input.actions` | Turns a press into a command. A key ends what it began, even if it means something else by then. Clicks use the position on the button press even if focus arrives later. Studio keeps its own shortcuts |
 | `client.models` | Fills the `uimodel` structs |
 | `client.tooltips` | Checks the text rows at load and resolves the hovered button or aura into a `TooltipView` from read-only rules and state |
 | `client.otherframe`, `client.castbar` | The frame, cast bar and auras of somebody else. The target and the focus are the same struct |

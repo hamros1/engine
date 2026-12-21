@@ -6,7 +6,7 @@ import engine.apps.studio.practice : Practice;
 import engine.apps.studio.online : localServer;
 import engine.client.online : Online;
 import engine.apps.studio.png : toPng;
-import engine.apps.studio.screen : FontMaker, hudOf, loadPictures, looksOf;
+import engine.apps.studio.screen : bindingsOf, FontMaker, hudOf, loadPictures, looksOf;
 import engine.apps.studio.scenery : loadBody, placeOf, SceneryTables;
 import engine.apps.studio.sound : soundsOf, speakerOf, toWav;
 import engine.apps.studio.tables : visualsOf, barOf, knownClass, LookTables, spellNamesIn;
@@ -30,7 +30,7 @@ import engine.game.rules : Rules;
 import engine.gpu.gpu : Gpu;
 import engine.platform.audio : AudioDevice, audioRate;
 import engine.platform.clock : Clock;
-import engine.platform.files : localSetting, OpenFile;
+import engine.platform.files : keepSetting, localSetting, OpenFile;
 import engine.platform.window : Window;
 import engine.render.renderer : Renderer;
 import engine.scene.flat : DrawList;
@@ -196,6 +196,11 @@ int main(string[] arguments)
             playScript(fight, mixer, arguments[9 .. $], arguments[8], place, window, gpu, renderer, frame);
             return report(gpu) ? 1 : 0;
         }
+        try
+            hud.bindings.load(localSetting(".", "keys"));
+        catch (Exception problem)
+            stderr.writeln("local/keys.txt is not used: ", problem.msg);
+        hud.menu.store = (text) => keepSetting(".", "keys", text);
         auto loudspeakers = loudspeakersFor(mixer);
         scope (exit)
             if (loudspeakers)
@@ -214,7 +219,8 @@ int main(string[] arguments)
     }
     else if (command == "walk")
     {
-        auto walk = Walk(&place, &fighter, content.load!Tables.movement[0], start);
+        auto walk = Walk(&place, &fighter, content.load!Tables.movement[0], start,
+            bindingsOf(content.load!LookTables, content));
         run(window, gpu, renderer, frame, (event) { walk.handle(event); return event.key != Key.escape; }, (seconds) {
             window.captureMouse(walk.controls.wantsMouse);
             walk.advance(cast(float) seconds);

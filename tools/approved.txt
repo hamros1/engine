@@ -97,5 +97,4 @@ living_weapon_open_core
 
 [long files]        # longer than 500 lines. They may only shrink
 apps/rehearse/test/engine/apps/rehearse/test/world.d 1746
-client/source/engine/client/hud.d 528
 net/source/engine/net/tls.d 629

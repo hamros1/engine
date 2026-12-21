@@ -31,7 +31,9 @@ The first class is yours, the second is the opponent. Tab selects, **P** makes t
 | Shift+F | Your target becomes your **focus**: a smaller frame that stays when you select somebody else. Without a target it goes away | the same |
 | Ctrl and an ability | Uses it on the focus and keeps your target | the same |
 
-**Mouse:** click an ability to use it, or a frame to select who it shows. Ctrl+S still turns the sound off, also when you walk backwards with Ctrl held; part B of the roadmap makes keys changeable.
+**Mouse:** click an ability to use it, or a frame to select who it shows.
+
+**Your own keys:** Escape, when there is nothing to cancel, opens a menu with "Key bindings" and "Leave". Click a field and press a key, also a mouse button or with Shift, Ctrl or Alt. Okay keeps the keys in `local/keys.txt`, Cancel and Escape bring the old ones back. The screen names keys as on an American keyboard. Ctrl+S turns the sound off, also when you walk backwards with Ctrl held, until you give it another key.
 
 **Growths** are the blades on the forearms or the crystals on the shoulders, four at most. One comes back every 4 s (melee) or 3 s (caster), and a Slash that hits brings the next 1 s closer. Impale costs 2; Bind, Lash, Shard, Burst and Pin cost 1; the rest is free.
 **Strain** begins at 50 and fills by 1 for each percent of a health bar dealt or taken. **Melee:** Rend, then three Slashes, and Impale needs no wind-up. **Caster:** Infest, then three Shards, and Beam is ready again and twice as fast.
@@ -55,7 +57,7 @@ Without `local/content.txt` the set is `wow`: WoW's Rogue and Mage with pictures
 | Part | State | Missing |
 |---|---|---|
 | `game` | The whole fight for any number of sides: stats, hits, auras, procs, stored uses, Strain, throws, Lunge, Dash, stealth, control with diminishing returns; movement, walls, line of sight | Healing, chosen talents, stacking rules, respawn, falling damage, areas that stay on the ground |
-| `client` | A picture of the match from messages, prediction of movement, casts and travel, targeting, interface, animation, effects, sound | Friendly targets, clicks on plates, key bindings |
+| `client` | A picture of the match from messages, prediction of movement, casts and travel, targeting, interface, animation, effects, sound | Friendly targets, clicks on plates |
 | `server` | Login gate, matches, what each player may know, reconnect | Real accounts, control point, score |
 | `protocol`, `net` | 29 messages, TLS 1.3 over TCP | Measured only on this computer |
 | `ui` | Widgets from rows, text, bars, tooltips, which one a click hits | Keyboard focus, text input |

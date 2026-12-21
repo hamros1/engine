@@ -1,53 +1,163 @@
-/// What one input event asks for. Only movement, modifiers and plate choices persist.
+/// What one input event asks for, by the player's own keys. Only movement, modifiers and plate choices persist.
 module engine.client.input.actions;
 
-import engine.client.input.controls : Controls;
+import engine.client.input.bindings;
+import engine.client.input.controls : Controls, Way;
 import engine.client.models : PlateChoice;
-import engine.core.input : InputEvent, Key;
+import engine.core.input : InputEvent, Key, MouseButton;
 
 struct Actions
 {
     Controls controls;
+    Bindings bindings;
     PlateChoice plates = {everyDistance: true};     // an arena
-    bool shift, control;
+    private ubyte modifiers;                        /// held now
+    private size_t[256] keys;                      /// the command that each held key began, counted from 1
+    private size_t[MouseButton.max + 1] buttons;
 
-    bool toggle, press, next, attack, escape, directional, focus;
+    bool known;                     /// the press belongs to a command
+    bool toggle, press, next, back, attack, directional, focus;
+    bool atFocus;                   /// the ability goes to the focus
     size_t slot;
+
+    /// Control beside a click or a key of an ability, unless the combination itself is a key.
+    bool wantsFocus(ubyte used = 0) const
+    {
+        return (modifiers & ~used & Modifier.control) != 0;
+    }
+
+    /// The combination that this press makes, or none.
+    Chord chordOf(const InputEvent event) const
+    {
+        if (event.kind == InputEvent.Kind.keyDown)
+            return Chord(event.key, MouseButton.none, modifiers);
+        if (event.kind == InputEvent.Kind.buttonDown)
+            return Chord(Key.none, event.button, modifiers);
+        return Chord.init;
+    }
+
+    /// Forgets the last event. Whoever takes the event itself calls only this.
+    void hear(const InputEvent event)
+    {
+        known = toggle = press = next = back = attack = directional = focus = atFocus = false;
+        if (event.kind == InputEvent.Kind.focusLost)
+        {
+            modifiers = 0;
+            keys[] = 0;
+            buttons[] = 0;
+        }
+        const one = modifierOf(event.key);
+        if (event.kind == InputEvent.Kind.keyDown)
+            modifiers |= one;
+        else if (event.kind == InputEvent.Kind.keyUp)
+            modifiers &= ~one;
+    }
 
     void handle(const InputEvent event)
     {
-        toggle = press = next = attack = escape = directional = focus = false;
-        if (event.key == Key.leftControl || event.key == Key.rightControl)
-            control = event.kind == InputEvent.Kind.keyDown;
-        if (event.kind == InputEvent.Kind.focusLost)
-            control = shift = false;
-        if (control && event.key == Key.s && event.kind == InputEvent.Kind.keyDown)
-        {
-            toggle = true;
-            return;
-        }
         controls.handle(event);
-        if (event.key == Key.leftShift || event.key == Key.rightShift)
-            shift = event.kind == InputEvent.Kind.keyDown;
-        if (event.kind != InputEvent.Kind.keyDown)
+        if (event.kind == InputEvent.Kind.keyUp && event.key < keys.length)
+            release(keys[event.key]);
+        else if (event.kind == InputEvent.Kind.buttonUp)
+            release(buttons[event.button]);
+        const chord = chordOf(event);
+        if (!mayBind(chord))
             return;
-        switch (event.key)
+        ubyte used;
+        const found = bindings.find(chord, used);
+        if (found == Bindings.nobody)
+            return;
+        known = true;
+        const command = &bindings.commands[found];
+        final switch (command.does)
         {
-        case Key.digit1: .. case Key.equals:        // the keys 1 to 0, - and = lie side by side
+        case Doing.forward, Doing.back, Doing.left, Doing.right, Doing.turnLeft, Doing.turnRight, Doing.jump:
+            if (chord.key < keys.length)
+            {
+                (chord.button ? buttons[chord.button] : keys[chord.key]) = found + 1;
+                controls.hold(wayOf(command.does), true);
+            }
+            break;
+        case Doing.slot:
             press = true;
-            slot = event.key - Key.digit1;
+            slot = command.slot - 1;
+            atFocus = wantsFocus(used);
             break;
-        case Key.f: (shift ? focus : directional) = true; break;
-        case Key.tab: next = true; break;
-        case Key.t: attack = true; break;
-        case Key.escape: escape = true; break;
-        case Key.v:
-            if (shift)
-                plates.friends = !plates.friends;
-            else
-                plates.enemies = !plates.enemies;
-            break;
-        default: break;
+        case Doing.directional: directional = true; break;
+        case Doing.next: next = true; break;
+        case Doing.previous: next = back = true; break;
+        case Doing.attack: attack = true; break;
+        case Doing.focus: focus = true; break;
+        case Doing.enemyPlates: plates.enemies = !plates.enemies; break;
+        case Doing.friendlyPlates: plates.friends = !plates.friends; break;
+        case Doing.sound: toggle = true; break;
         }
     }
+
+    /// The key ends what it began, also when it has another meaning by now.
+    private void release(ref size_t began)
+    {
+        if (began)
+            controls.hold(wayOf(bindings.commands[began - 1].does), false);
+        began = 0;
+    }
+
+    private static Way wayOf(Doing does)
+    {
+        static assert(cast(int) Doing.jump == cast(int) Way.jump && cast(int) Doing.turnLeft == cast(int) Way.turnLeft);
+        return cast(Way) does;
+    }
+}
+
+version (unittest)
+{
+    private Actions sample()
+    {
+        const commands = [CommandDef(CommandId(1), Doing.slot, 1, "One"), CommandDef(CommandId(2), Doing.slot, 2, "Two"),
+            CommandDef(CommandId(3), Doing.forward, 0, "Forward")];
+        Actions actions;
+        actions.bindings = new Bindings(commands, ["one", "two", "forward"], [BindingDef(1, CommandId(1), Key.digit1), BindingDef(2, CommandId(3), Key.w)]);
+        return actions;
+    }
+
+    private void send(ref Actions actions, Key key, bool down = true)
+    {
+        InputEvent event = {kind: down ? InputEvent.Kind.keyDown : InputEvent.Kind.keyUp, key: key};
+        actions.hear(event);
+        actions.handle(event);
+    }
+}
+
+unittest // Control means the focus, unless control and the key are a key of their own.
+{
+    auto actions = sample;
+    send(actions, Key.digit1);
+    assert(actions.press && actions.slot == 0 && !actions.atFocus);
+    send(actions, Key.leftControl);
+    assert(!actions.press && !actions.known);
+    send(actions, Key.digit1);
+    assert(actions.press && actions.slot == 0 && actions.atFocus);
+    actions.bindings.bind(1, 0, Chord(Key.digit1, MouseButton.none, Modifier.control));
+    send(actions, Key.digit1);
+    assert(actions.press && actions.slot == 1 && !actions.atFocus);
+    send(actions, Key.leftControl, false);
+    send(actions, Key.digit1);
+    assert(actions.slot == 0 && !actions.atFocus);
+}
+
+unittest // A key ends what it began, although shift came to it or it has another command by now. Two keys can hold the same.
+{
+    import engine.game.control : Button;
+
+    auto actions = sample;
+    actions.bindings.bind(2, 1, Chord(Key.up));
+    bool runs() { return actions.controls.directions.has(Button.forward); }
+    send(actions, Key.w);
+    send(actions, Key.up);
+    send(actions, Key.leftShift);
+    send(actions, Key.w, false);
+    assert(runs);
+    actions.bindings.bind(0, 0, Chord(Key.up));
+    send(actions, Key.up, false);
+    assert(!runs);
 }

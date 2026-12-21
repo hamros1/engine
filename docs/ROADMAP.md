@@ -40,7 +40,7 @@ Then each row below is a small batch of its own.
 **The order from here** (the user, 21 December 2026: the interface comes before 2v2). Each step gets its own page first:
 
 1. The practice opponent, kept small. **Built 21 December 2026**, the user has not played it yet. Not tried with 100 ms delay.
-2. Mouse and keys. **Part A built 22 December 2026, to be played:** clickable buttons and frames, and the **focus**. Then part B: keys changed in the game, two for each command, and a small menu on Escape. Approved names: tables `commands` and `bindings`, file `local/keys.txt`.
+2. Mouse and keys. **Part A built 22 December 2026, to be played:** clickable buttons and frames, and the **focus**. **Part B built the same day, to be played:** keys changed in the game, two for each command, and a small menu on Escape.
 3. Spellbook, movable action bars and **macros**. Suggested for macros: WoW's limits, not yet agreed.
 4. Talents: the window and the three choices during a match.
 5. The fight interface, from the addons in [IDEAS.md](IDEAS.md): frames for allies and enemies, stuns and roots, diminishing returns, casts.

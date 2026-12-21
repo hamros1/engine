@@ -1,0 +1,196 @@
+/// The menu that Escape opens, and the screen where the player chooses the keys. After WoW's GameMenuFrame and Blizzard_BindingUI.
+module engine.client.menu;
+
+import engine.client.input.bindings;
+import engine.core.input : InputEvent, Key;
+import engine.core.math : Vec2, Vec4;
+import engine.ui.ui : Ui, WidgetId;
+import std.array : replace;
+
+final class Menu
+{
+    private enum Does : ubyte { keys, leave, reset, unbind, okay, cancel, field }
+
+    private struct Option
+    {
+        WidgetId root, label, light;
+        Does does;
+        size_t command, place;      /// of a field
+    }
+
+    void delegate(string) store;    /// takes the player's own keys when they are to be kept
+    bool leaves;                    /// the player wants out
+    private Bindings bindings;
+    private WidgetId menu, keys;
+    private WidgetId press, lost, bound;            /// what the line at the bottom says
+    private string pressText, lostText;
+    private Option[] options;
+    private size_t selected = nobody;               /// the field that waits for a key
+    private string before;                          /// the keys when the screen opened
+    private enum size_t nobody = size_t.max;
+
+    this(Ui ui, Bindings bindings)
+    {
+        this.bindings = bindings;
+        store = (text) {};
+        menu = ui.create("menu");
+        keys = ui.create("keys");
+        press = ui.part(keys, "press");
+        lost = ui.part(keys, "lost");
+        bound = ui.part(keys, "bound");
+        pressText = ui[press].text.idup;
+        lostText = ui[lost].text.idup;
+        options = [option(ui, ui.part(menu, "keys"), Does.keys), option(ui, ui.part(menu, "leave"), Does.leave),
+            option(ui, ui.part(keys, "reset"), Does.reset), option(ui, ui.part(keys, "unbind"), Does.unbind),
+            option(ui, ui.part(keys, "okay"), Does.okay), option(ui, ui.part(keys, "cancel"), Does.cancel)];
+        foreach (i, ref command; bindings.commands)
+        {
+            const row = ui.create("keyRow", keys);
+            ui[row].offset = ui[row].offset - Vec2(0, i * ui[row].size.y);
+            ui[ui.part(row, "title")].text = command.title;
+            foreach (place, name; ["first", "second"])
+                options ~= option(ui, ui.part(row, name), Does.field, i, place);
+        }
+        close(ui);
+    }
+
+    /// The part of the screen says where it lies and what is on it.
+    private Option option(Ui ui, WidgetId where, Does does, size_t command = 0, size_t place = 0)
+    {
+        const root = ui.create("option", where);
+        ui[ui.part(root, "label")].text = ui[where].text;
+        return Option(root, ui.part(root, "label"), ui.part(root, "light"), does, command, place);
+    }
+
+    void open(Ui ui)
+    {
+        ui[menu].shown = true;
+    }
+
+    private void close(Ui ui)
+    {
+        ui[menu].shown = ui[keys].shown = false;
+        selected = nobody;
+    }
+
+    private void say(Ui ui, WidgetId line = WidgetId.init, string text = null)
+    {
+        foreach (one; [press, lost, bound])
+            ui[one].shown = one == line;
+        if (text)
+            ui[line].text = text;
+    }
+
+    /// Whether the keyboard is the menu's. The key screen takes every key, and while a field waits also the mouse buttons that can be a key.
+    bool takes(Ui ui, const InputEvent event, Chord chord)
+    {
+        const down = event.kind == InputEvent.Kind.keyDown;
+        const escape = down && event.key == Key.escape;
+        if (ui[menu].shown && escape)
+        {
+            close(ui);
+            return true;
+        }
+        if (!ui[keys].shown)
+            return false;
+        if (selected != nobody && mayBind(chord))
+        {
+            const field = &options[selected];
+            const loser = bindings.bind(field.command, field.place, chord);
+            if (loser == Bindings.nobody)
+                say(ui, bound);
+            else
+                say(ui, lost, lostText.replace("{command}", bindings.commands[loser].title).replace("{key}", bindings.label(chord)));
+            selected = nobody;
+            return true;
+        }
+        if (escape && selected != nobody)
+        {
+            selected = nobody;
+            say(ui);
+        }
+        else if (escape)
+            cancel(ui);
+        return down;
+    }
+
+    private void cancel(Ui ui)
+    {
+        bindings.load(before);
+        close(ui);
+    }
+
+    /// The number of the option that this is the root of. Of the panels behind them it is none.
+    bool find(WidgetId root, out size_t number) const
+    {
+        foreach (i, ref one; options)
+            if (one.root == root)
+            {
+                number = i;
+                return true;
+            }
+        number = nobody;
+        return root == menu || root == keys;
+    }
+
+    void choose(Ui ui, size_t number)
+    {
+        if (number == nobody)
+            return;
+        final switch (options[number].does)
+        {
+        case Does.keys:
+            close(ui);
+            before = bindings.save;
+            say(ui);
+            ui[keys].shown = true;
+            break;
+        case Does.leave:
+            leaves = true;
+            break;
+        case Does.reset:
+            selected = nobody;
+            bindings.reset();
+            say(ui);
+            break;
+        case Does.unbind:
+            if (selected == nobody)
+                break;
+            bindings.unbind(options[selected].command, options[selected].place);
+            selected = nobody;
+            say(ui);
+            break;
+        case Does.okay:
+            store(bindings.save);
+            close(ui);
+            break;
+        case Does.cancel:
+            cancel(ui);
+            break;
+        case Does.field:
+            selected = selected == number ? nobody : number;
+            if (selected == nobody)
+                say(ui);
+            else
+                say(ui, press, pressText.replace("{command}", bindings.commands[options[number].command].title));
+            break;
+        }
+    }
+
+    /// Colours are of a label, one that is chosen, and one that has nothing to say or do.
+    void show(Ui ui, float[2] pointer, const Vec4[3] colours)
+    {
+        foreach (i, ref one; options)
+        {
+            const field = one.does == Does.field;
+            if (field)
+            {
+                const label = bindings.label(bindings.at(one.command, one.place));
+                ui[one.label].text = label.length ? label : ui[ui.part(keys, "none")].text;
+            }
+            const dead = field ? !bindings.at(one.command, one.place) : one.does == Does.unbind && selected == nobody;
+            ui[one.label].colour = colours[i == selected ? 1 : dead ? 2 : 0];
+            ui[one.light].shown = i == selected || ui.contains(one.root, pointer);
+        }
+    }
+}

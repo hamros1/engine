@@ -5,7 +5,7 @@ import engine.client.input.actions : Actions;
 import engine.client.hud : Spot;
 import engine.client.targeting : candidatesOf, Targeting;
 import engine.client.view.presentation : Presentation;
-import engine.core.input : InputEvent, MouseButton;
+import engine.core.input : InputEvent, Key, MouseButton;
 import engine.core.time : ticksPerSecond;
 import engine.game.defs : SpellFlag, SpellId;
 import engine.game.events;
@@ -28,6 +28,7 @@ final class Play
     Targeting targeting;
     Presentation presentation;
     Notice[] notices;
+    bool unused;                /// the last press was a key without a command
     double elapsedSteps = 0;    /// includes the fraction between pictures
     private Command[] waiting;
     private Spot[MouseButton.max + 1] taken;    /// by the interface, from the press to the release
@@ -36,6 +37,7 @@ final class Play
     this(Presentation presentation)
     {
         this.presentation = presentation;
+        actions.bindings = presentation.hud.bindings;
     }
 
     float advance(double elapsed)
@@ -46,12 +48,17 @@ final class Play
         return cast(float) min(elapsed, 0.25);
     }
 
-    /// Returns false when escape had nothing to stop.
+    /// Returns false when the player leaves by the menu.
     bool handle(const InputEvent event, bool canStop)
     {
-        if (ofInterface(event))
+        actions.hear(event);
+        unused = false;
+        if (presentation.hud.menuTakes(event, actions.chordOf(event)))
             return true;
+        if (ofInterface(event))
+            return !presentation.hud.menu.leaves;
         actions.handle(event);
+        unused = event.kind == InputEvent.Kind.keyDown && !actions.known;
         if (event.kind == InputEvent.Kind.buttonDown &&
             (event.button == MouseButton.left || event.button == MouseButton.right))
         {
@@ -78,7 +85,7 @@ final class Play
         if (actions.toggle)
             notices ~= Notice(presentation.speaker.toggle());
         if (actions.press)
-            press(actions.slot);
+            press(actions.slot, actions.atFocus);
         if (actions.focus)
         {
             targeting.focus = targeting.target;     // without a target nobody, as in WoW
@@ -98,7 +105,7 @@ final class Play
             }
         }
         if (actions.next)
-            next(actions.shift);
+            next(actions.back);
         if (actions.attack)
         {
             if (world.unit(own).attacking)
@@ -106,14 +113,14 @@ final class Play
             else
                 attack();
         }
-        if (actions.escape)
+        if (event.kind == InputEvent.Kind.keyDown && event.key == Key.escape)
         {
             if (canStop)
                 give(StopCasting());
             else if (targeting.target)
                 select(UnitId.init);
             else
-                return false;
+                presentation.hud.openMenu();
         }
         return true;
     }
@@ -140,16 +147,18 @@ final class Play
         if (began != spot)
             return true;
         if (spot.kind == Spot.Kind.button)
-            press(spot.slot);
+            press(spot.slot, actions.wantsFocus);
+        else if (spot.kind == Spot.Kind.option)
+            presentation.hud.choose(spot.slot);
         else if (event.button == MouseButton.left)
             select(spot.frame == FrameOf.player ? own : spot.frame == FrameOf.target ? targeting.target : targeting.focus);
         return true;
     }
 
-    private void press(size_t slot)
+    private void press(size_t slot, bool atFocus)
     {
         presentation.hud.press(slot);
-        use(bar[slot], actions.control);
+        use(bar[slot], atFocus);
     }
 
     private void give(T)(T action)

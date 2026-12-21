@@ -7,6 +7,7 @@ import engine.assets.cooked : readSquare;
 import engine.assets.files : FileSource;
 import engine.assets.texture : PixelFormat, TextureData;
 import engine.client.hud : Hud;
+import engine.client.input.bindings : Bindings;
 import engine.client.models : Looks;
 import engine.formats.blp : readBlp;
 import engine.platform.fonts : drawGlyphs;
@@ -23,10 +24,15 @@ Looks looksOf(const LookTables tables)
         tables.dispelTypes, tables.spellTexts, tables.tooltipTexts);
 }
 
+/// The keys at the start. The player's own come from a file of this machine.
+Bindings bindingsOf(const LookTables tables, const Content content)
+{
+    return new Bindings(tables.commands, content.namesIn("commands"), tables.bindings);
+}
+
 Hud hudOf(const LookTables tables, const Content content)
 {
-    static immutable string[12] keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "="];
-    return new Hud(tables.widgets, tables.textStyles, tables.colours, keys, numbersIn!ColourId(content, "colours"),
+    return new Hud(tables.widgets, tables.textStyles, tables.colours, bindingsOf(tables, content), numbersIn!ColourId(content, "colours"),
         numbersIn!TextStyleId(content, "text_styles"));
 }
 
