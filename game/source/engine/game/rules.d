@@ -184,7 +184,7 @@ final class Rules
         {
             const def = powers[row.power];
             require(secondary(row.class_) == &tables.powerGains[i] && row.power != class_(row.class_).power &&
-                def.maximum && def.maximum <= ubyte.max && def.maximum % stages == 0 &&
+                def.maximum && def.maximum <= ubyte.max && def.maximum % stages == 0 && row.atStart <= def.maximum &&
                 !def.perSecond && !def.spiritFactor && !def.pointMs,
                 text("invalid secondary power for class ", row.class_.value));
         }

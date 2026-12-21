@@ -375,4 +375,4 @@ See [wire details](docs/audit/audit-8-connection.md#forced-movement).
 Publish whole secondary points to the owner, reached quarters to others who
 already know the unit. Changes in that recipient's value are urgent. Coalesce
 within the step and use the reliable vitals path, including the first picture.
-A return to the same live unit preserves stock, a new match starts empty.
+A return to the same live unit preserves stock, a new match starts with the row's `atStart`.

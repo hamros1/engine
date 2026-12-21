@@ -268,7 +268,7 @@ unittest // The last 100 ms are dark. A single ray and two impact shapes start t
         if (aim.spell && aim.left <= 100)
         {
             own.show(frame, null, 16f / 9);
-            assert(frame.effects.length == (4 + 4) * 24);   // only the growths
+            assert(frame.effects.length == (4 + 4) * 24 + 32 * 9 + 4 * 279);   // only the growths, and half of Strain: a glow and four tendrils
             dark = true;
         }
         if (own.visuals.has(Kind.ray))

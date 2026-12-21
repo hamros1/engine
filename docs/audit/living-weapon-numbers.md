@@ -28,8 +28,8 @@ Fast actions, not fast deaths. If one combination killed, whoever began would wi
 WoW's Blink teleports (effect 29, target 55; `Spell::EffectLeap`, in CMaNGOS `EffectLeapForward`). Our Dash is a path with collision. Without a direction it fails, and a queued press keeps its direction.
 Both need solid ground and stop at walls, ledges and deep water. The rules of travel are in [movement](movement-foundation.md#travel).
 
-**Strain.** 0 to 100, empty at the start and after death. One point for each 1% of an enemy's maximum health dealt and one for each 1% of one's own lost, the same for both specs (`power_gains.txt`). Health really lost counts, also by auto attacks and bleeds.
-What a shield absorbs, overkill and misses give nothing. Fractions are kept, except at 100. No decay. The ultimate costs all 100. Both have 100 when an even duel is half over.
+**Strain.** 0 to 100. **A round begins with 50** (the user, 21 December 2026: in a duel the ultimate came too late), and death empties it. One point for each 1% of an enemy's maximum health dealt and one for each 1% of one's own lost, the same for both specs (`power_gains.txt`). Health really lost counts, also by auto attacks and bleeds.
+What a shield absorbs, overkill and misses give nothing. Fractions are kept, except at 100. No decay. The ultimate costs all 100. Both have 100 when an even duel is a quarter over.
 The owner sees points; others see quarters at 25, 50, 75 and 100, on the body as tendrils or a light in the chest. Key 8 lights up at 100.
 The emulators' `RewardRage` differ on small hits and absorbs, so the formula is ours.
 

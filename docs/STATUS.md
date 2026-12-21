@@ -30,7 +30,7 @@ The first class is yours, the second is the opponent. Tab selects, **P** makes t
 | F and a direction | Dash, 8 yards | the same |
 
 **Growths** are the blades on the forearms or the crystals on the shoulders, four at most. One comes back every 4 s (melee) or 3 s (caster), and a Slash that hits brings the next 1 s closer. Impale costs 2; Bind, Lash, Shard, Burst and Pin cost 1; the rest is free.
-**Strain** fills by 1 for each percent of a health bar dealt or taken. **Melee:** Rend, then three Slashes, and Impale needs no wind-up. **Caster:** Infest, then three Shards, and Beam is ready again and twice as fast.
+**Strain** begins at 50 and fills by 1 for each percent of a health bar dealt or taken. **Melee:** Rend, then three Slashes, and Impale needs no wind-up. **Caster:** Infest, then three Shards, and Beam is ready again and twice as fast.
 All numbers and the WoW spell behind each: [living weapon](audit/living-weapon-numbers.md).
 
 **Two windows through the server,** each line in its own terminal (build `apps/server` too). `--loss` simulates 100 ms each way and 2% loss:

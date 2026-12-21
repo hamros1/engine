@@ -16,13 +16,15 @@ import engine.client.view.visuals : Kind, Visuals;
 import engine.core.input : Key;
 import engine.game.defs : ClassId, Power, SpellId;
 import engine.game.events;
-import engine.game.unit : UnitId;
+import engine.game.unit : PowerPool, UnitId;
 import engine.scene.frame : Frame, Fill;
 import std.algorithm : any, count;
 import std.math : abs;
 
 private enum melee = ClassId(3), caster = ClassId(4);
 private enum first = UnitId(1), second = UnitId(2);
+/// Half of Strain on both, as a round begins: a glow of 32 sectors and four tendrils.
+private enum strain = 32 * 9 + 4 * 279;
 private enum slash = SpellId(53), rend = SpellId(54), infest = SpellId(58), shard = SpellId(65);
 
 private SoundId land(const ref LookTables looks, SpellId spell)
@@ -169,7 +171,7 @@ unittest // The first bleed and crystal ticks come after three seconds. No repea
             assert(!fx.active.any!(v => v.row.kind == Kind.flash));
             Frame frame;
             fight.show(frame, null, 16f / 9);
-            assert(frame.effects.length == (5 + 4 + 4) * 24);    // and four growths on each
+            assert(frame.effects.length == (5 + 4 + 4) * 24 + strain);    // and four growths on each
         }
         pair.run(115);
         bool[2] bled, pulsed;
@@ -231,7 +233,7 @@ unittest // Aura re-entry, refresh, overlapping casters, capped drawings and an 
     auto target = &world.units[0];
     target.auras = null;
     foreach (ref unit; world.units)
-        unit.powers[Power.growths].parts = 0;       // only the auras show
+        unit.powers[Power.growths] = unit.powers[Power.strain] = PowerPool.init;    // only the auras show
     foreach (uint i; 1 .. 5)
     {
         Aura a = {id: i, spell: infest, caster: UnitId(i), length: Ticks(1080), ends: world.now + Ticks(600)};
@@ -328,7 +330,7 @@ unittest // The launched ring stays at ten yards, independently of the size and 
         auto fx = fight.visuals;
         assert(fx.active.length == 1 && fx.active[0].radius == 10);
         assert(fx.ofSpells.length == 1 && fx.ofSpells[0].target == first);
-        assert(frame.effects.length == 24 * 24 + 3 * 24 + (4 + 3) * 24);   // the growths: Burst cost one
+        assert(frame.effects.length == 24 * 24 + 3 * 24 + (4 + 3) * 24 + strain);   // the growths: Burst cost one
         fx.states.landed ~= SpellLanded(second, first, SpellId(60), Outcome.critical);
     }
     pair.run(1);
@@ -360,9 +362,9 @@ unittest // The spike follows two seconds of stun, the five coils four seconds o
             Frame frame;
             fight.show(frame, null, 16f / 9);
             if (pin)
-                assert(frame.effects.length == 24 + (4 + 3) * 24);      // the growths: Pin cost one
+                assert(frame.effects.length == 24 + (4 + 3) * 24 + strain);      // the growths: Pin cost one
             else
-                assert(frame.effects.length && frame.effects.length < 5 * (15 * 6 * 6 + 6 * 3) + (4 + 3) * 24);
+                assert(frame.effects.length && frame.effects.length < 5 * (15 * 6 * 6 + 6 * 3) + (4 + 3) * 24 + strain);
             const state = fight.visuals.ofSpells[0];
             assert(state.growth == 1 && state.target == (pin ? first : second));
             if (pin)
@@ -397,7 +399,7 @@ unittest // Full consumption scatters plates. At five seconds an unused shield f
             const state = fight.visuals.ofSpells[0];
             assert(state.row.riseMs == 200 && state.growth == 1);
             assert(fight.visuals.points[0].plates.length == 10);
-            assert(frame.effects.length && frame.effects.length < 10 * 6 * 3 + 4 * 24);
+            assert(frame.effects.length && frame.effects.length < 10 * 6 * 3 + 4 * 24 + strain);
         }
         if (hit)
         {
@@ -436,7 +438,7 @@ unittest // One target in sight with all four shapes, then removal, death and a 
     auto target = &world.units[0];
     target.auras = null;
     foreach (ref unit; world.units)
-        unit.powers[Power.growths].parts = 0;       // only the auras show
+        unit.powers[Power.growths] = unit.powers[Power.strain] = PowerPool.init;    // only the auras show
     foreach (uint sp; [58u, 56u, 62u, 60u])
     {
         Aura a = {id: sp, spell: SpellId(sp), caster: second, length: Ticks(240), ends: world.now + Ticks(120)};

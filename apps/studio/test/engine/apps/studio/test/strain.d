@@ -19,6 +19,27 @@ private enum melee = ClassId(3), caster = ClassId(4);
 private enum one = UnitId(1), two = UnitId(2);
 private enum transform = SpellId(71);
 
+/// Without the points that a round begins with.
+private World empty(ClassId who, ulong seed = 1, ClassId against = caster)
+{
+    auto world = duel(who, seed, against);
+    foreach (ref unit; world.units)
+        unit.powers[Power.strain] = PowerPool.init;
+    return world;
+}
+
+unittest // A round begins at 50 for both, and everybody can see it.
+{
+    foreach (who; [melee, caster])
+    {
+        auto world = duel(who, 1, caster);
+        foreach (unit; [one, two])
+            assert(stock(world, unit) == 50 && stock(world, unit, false) == 50);
+        lose(world, two, 13_477);   // half of 26,953
+        assert(stock(world, one) == 100 && stock(world, two) == 100);
+    }
+}
+
 private void lose(World world, UnitId victim, int amount)
 {
     Hit hit = {source: victim == one ? two : one, target: victim, amount: amount, schools: Schools(School.nature)};
@@ -32,7 +53,7 @@ private int stock(World world, UnitId who, bool owner = true)
 
 unittest // Whole points for the owner, reached quarters for others. A single point of damage can cross a threshold.
 {
-    auto world = duel(melee, 1, caster);
+    auto world = empty(melee, 1, caster);
     assert(stock(world, one) == 0 && stock(world, two) == 0);
     lose(world, two, 6738);
     assert(stock(world, one) == 24 && stock(world, one, false) == 0);
@@ -74,7 +95,7 @@ unittest // Seed 1's 7,858 critical Impale, with and without a 5,700 shield.
 {
     foreach (shield; [false, true])
     {
-        auto world = duel(melee);
+        auto world = empty(melee);
         play(world, 90, use(one, 55));
         const hits = shield
             ? play(world, 1, use(two, 62), order(one, StopAttack()))
@@ -91,7 +112,7 @@ unittest // Seed 1's 7,858 critical Impale, with and without a 5,700 shield.
 
 unittest // Absorbed and excess damage give no credit. Death clears stock.
 {
-    auto world = duel(melee);
+    auto world = empty(melee);
     play(world, 1, use(two, 62));
     lose(world, two, 5700);
     assert(stock(world, one) == 0 && stock(world, two) == 0);
@@ -105,7 +126,7 @@ unittest // A bleed applied while boosted retains its snapshot after both factor
     import engine.apps.studio.test.tooltips : tipsOf;
     import std.algorithm : canFind;
     {
-        auto world = duel(melee, 1, caster);
+        auto world = empty(melee, 1, caster);
         auto tips = tipsOf(world);
         lose(world, one, 14717);
         lose(world, two, 13477);
@@ -125,7 +146,7 @@ unittest // A bleed applied while boosted retains its snapshot after both factor
 
 unittest // Five opponents losing just over a fifth each can fund a full repeat.
 {
-    auto world = duel(melee);
+    auto world = empty(melee);
     foreach (i; 0 .. 4)
         world.spawn(caster, 80, 1, world.unit(two).body_);
     foreach (round; 0 .. 2)

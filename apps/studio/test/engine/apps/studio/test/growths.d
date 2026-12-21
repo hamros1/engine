@@ -173,7 +173,7 @@ unittest // The owner sees the next growth on its way, and what fills beside it.
     const own = pair.windows[0].screen.player;
     assert(own.maxPower == 4 && own.power == 0 && own.powerLabel == "0 / 4");
     assert(own.powerShare > 0.09f && own.powerShare < 0.14f);      // about two of four seconds, of a quarter
-    assert(own.secondaryLabel == "0 Strain" && own.secondaryShare == 0);
+    assert(own.secondaryLabel == "50 Strain" && own.secondaryShare == 0.5f);
     assert(!pair.windows[0].screen.slots[7].glows);
     pair.key(1, Key.tab);
     pair.run(2);

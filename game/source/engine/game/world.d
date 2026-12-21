@@ -76,6 +76,8 @@ final class World
         unit.health = cast(int) unit.stat(Stat.maxHealth);
         const power = rules.class_(class_).power;
         unit.powers[power].parts = maximumOf(unit, power) * powerUnit;
+        if (auto row = rules.secondary(class_))
+            unit.powers[row.power].parts = row.atStart * powerUnit;
         units ~= unit;
         return unit.id;
     }

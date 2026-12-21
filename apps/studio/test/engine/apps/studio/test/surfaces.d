@@ -16,7 +16,8 @@ import engine.game.events;
 import engine.game.unit : UnitId;
 import engine.scene.effects : EffectVertex;
 import engine.scene.frame : Frame;
-import std.algorithm : any, find;
+import std.algorithm : any, filter, find;
+import std.array : array;
 import std.math : abs;
 
 private enum melee = ClassId(3), caster = ClassId(4);
@@ -103,6 +104,7 @@ unittest // Two bodies, four shapes. Cull faces before blending, even while the 
     Frame frame;
     pair.windows[0].show(frame, null, 16f / 9);
     auto fx = pair.windows[0].visuals;
+    fx.states.items = fx.states.items.filter!(s => s.spell.value != 0).array;   // without Strain and growths
     assert(fx.states.items.length == 2);
     auto camera = frame.camera;
     camera.position = fx.points[0].chest - Vec3(4, 0, 0);

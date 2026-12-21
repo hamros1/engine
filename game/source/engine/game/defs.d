@@ -53,6 +53,7 @@ ubyte layerOf(Stat stat) pure nothrow @nogc @safe
     @Ref!ClassDef ClassId class_;
     Power power;
     ubyte dealt, taken;         /// points per full bar of health
+    ubyte atStart;              /// points in the pool when the round begins
 }
 
 @Table("powers") struct PowerDef

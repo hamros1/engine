@@ -99,7 +99,7 @@ unittest // A real release cannot mask an earlier failure. Movement still preced
     press(pair, Key.digit3);
     assert(!link.client.world.casts.canStop);
     unit.body_.position.x += 40;
-    assert(!unit.powers[Power.strain].whole);
+    assert(unit.powers[Power.strain].whole == 50);
     press(pair, Key.digit8);
     assert(link.client.world.casts.canStop && !link.client.world.casts.shown.spell);
 }

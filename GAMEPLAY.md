@@ -460,7 +460,7 @@ So two presses in one step never favour the same seat twice in a row.
 
 ## Damage-earned power (ours, step 4d1)
 
-A power_gains row grants a secondary pool, empty on spawn. Its dealt and taken
+A power_gains row grants a secondary pool with `atStart` points on spawn. Its dealt and taken
 columns are points per full bar of hostile health lost. Use the victim's maximum
 at impact. Credit each positive loss once, including regular swings and periodic
 ticks. Absorbs, overkill, misses, allies and displacement earn nothing. A dead

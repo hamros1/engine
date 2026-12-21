@@ -16,6 +16,7 @@ If only the effect or the costume of a scene can be recognised, the ability is n
 
 ## The living weapon
 
+- **Two layers of talents** (the user asked on 21 December 2026 whether three rows are too few): a real tree chosen before the match, where a player makes a version of their own, and the three agreed rows as quick choices during it. Every talent changes how one plays. Plan the tree after the stop "is it fun". Until then no code may count on three rows or two choices.
 - **When talents unlock:** for both teams at once, so that the leader does not run away. In the arena after each round, and the loser chooses last.
 - **Overgrowth gives reach** instead of damage, or pulls back whoever runs.
 - **Open Core as a line** that locks its direction for the last second, so that one can step out. Drop if a casual step always avoids it.
@@ -63,13 +64,16 @@ From the user's two studies of 21 December 2026 (forums, patch notes and ladder 
 
 The user asked on 21 December 2026 how to build these in. Everybody gets the same information, settings change only size and place, and the server never sends what a player could not have seen. The body shows it first, icons the rest.
 
+The code of all eight was read on 21 December 2026. They need lists of 130 to 1,000 spells and guess what the game hides; most of their faults are wrong guesses. Our rows and server know both, so four pieces are enough:
+**an importance for each effect** (display only), **the state of diminishing returns**, **how long an interrupt locks**, and **a short history of what was seen**, which also feeds "say why". Check first whether WoW's reset was exactly 15 s or 15 to 20: the addons disagree.
+
 | Addon | For us | When |
 |---|---|---|
 | BigDebuffs, flyPlateBuffs | One large icon with its time for the most important effect, on the frame and over the head | Batch 4 |
 | Diminish | How much shorter the next stun or root is, on both frames | Batch 3 |
-| OmniBar | The opponent's defence, interrupt and stun, counted from the use that was seen. *The user decides:* it takes away the skill of remembering | Batch 4 |
+| OmniBar | The opponent's defence, interrupt and stun, counted from the use that was seen. An unseen use shows nothing, never "ready". *The user decides:* it takes away the skill of remembering. Interrupts alone could be tried first | Batch 4 |
 | Gladius | Clickable frames of all opponents: health, growths, cast, the marks above | Batch 4 |
-| OmniCD | The same row for allies | Healer |
+| OmniCD | The same row for allies, with true times from the server. *The user decides* | Healer |
 | TrufiGCD | The last abilities used, in the review after a loss | Batch 3 |
 | REFlex | Past matches | Storage |
 

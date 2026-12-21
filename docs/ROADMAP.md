@@ -16,7 +16,7 @@ Built on branch `batch-1`: Strain, Overgrowth, Open Core, the caster's Lunge at 
 
 **Built on branch `batch-2`, to be played.** The user approved the direction and these numbers on 21 December 2026. They are ours, except the reach.
 Ask: Does running feel right? Is Lunge good now? Do you think about growths, or do you just press? Can you see how many the other one has?
-**Open:** ultimates come too late in a duel. Start each round with 50 Strain? The user has not answered.
+A round begins with **50 Strain**, because ultimates came too late in a duel (the user, 21 December 2026).
 
 | What | Numbers | Drop or change it if |
 |---|---|---|
@@ -39,7 +39,11 @@ Ask: Does running feel right? Is Lunge good now? Do you think about growths, or 
 | **Talents**, the three agreed rows. **One row unlocks at a time during the match** (agreed 21 December 2026). The server checks the choice and the opponent sees it. When exactly, in the arena and in 6v6, goes on the batch page | Each choice changes what a player does, not only a number |
 | **A better practice opponent:** a melee one too, that uses Lunge, Dash and the pillars, reacts as slowly as a person and knows only what it can see. Also with 100 ms delay | It can be beaten by reading it, and not by one trick |
 | **Tell attacks apart:** the wind-ups of Beam and Open Core look alike, and so do Lash, Infest and the bare fist | A viewer names the attack without the interface |
-| **Say why:** a line when you are stunned, rooted or locked; a wasted Lash seen by both; the last ten seconds shown after a loss | The loser can explain the loss |
+| **Say why:** a line when you are stunned, rooted or locked; a wasted Lash seen by both; the last ten seconds shown after a loss, **from both sides** | The loser can explain the loss |
+| **Show diminishing returns:** a mark on both frames for how much shorter the next stun or root is, and when that resets. First check whether WoW's reset is 15 s or 15 to 20 | Nobody is surprised by a short stun |
+| **No talent that everybody must take.** Check the agreed rows before building: Impale faster or harder is mostly a number | Each side of a row is a real choice |
+
+The user agreed to the last two rows and to "from both sides" on 21 December 2026. Their names and numbers still go on the batch page.
 
 ### Batch 4: the interface you can click
 
