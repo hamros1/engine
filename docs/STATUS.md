@@ -70,7 +70,7 @@ Without `local/content.txt` the set is `wow`: WoW's Rogue and Mage with pictures
 | After a head-on hit against a wall in the air you may choose a new direction. Not compared with WoW | Read in the code |
 | Under delay your own growths can look one higher than they are for a moment after a spend | Recorded once with Energy, not looked for since |
 | The run leans forward but is not low: the importer leaves out how the hips sink ([IDEAS](IDEAS.md)) | Pictures |
-| The practice opponent does not use Lunge or Dash | Code |
+| The practice opponent plays without delay from a network, spends its growths too early to Harden well, and its caster loses most fights against its melee | Code |
 | The wind-ups of Beam and Open Core look alike in the body, and so do Lash, Infest and the bare fist | Rows |
 
 `docs/audit/rhythm.sha256` and `receive-order.sha256` hold recordings from before this branch. Messages and movements have changed since, so new ones are needed before the next comparison.

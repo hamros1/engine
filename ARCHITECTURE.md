@@ -223,8 +223,10 @@ before the interface. The renderer knows neither the source of the effect nor it
 Studio's existing offline fight and script accept a configured area name and class
 names. Reuse the online map, collision, appearance and bar loaders. WoW map names
 still select the original client files and outfits. A practice row supplies an
-input policy for the Studio partner. It reads its own cast and ordinary admission
-checks and follows the visible opponent. It cannot inspect pending human inputs,
+input policy for the Studio partner. The rows of `practice_moves` say what
+it presses, in order, and when. It knows the enemy's place and cast bar and its own
+health `reactMs` late. It reads its own cast and ordinary admission
+checks. Where it runs and hides is found from the map, never from coordinates. It cannot inspect pending human inputs,
 private cooldowns or the combat random stream. It proposes ordinary commands to
 the existing step. No separate fight resolution. The offline harness still lacks
 the in-memory connection described in §3.2.

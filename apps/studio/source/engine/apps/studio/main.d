@@ -141,7 +141,7 @@ int main(string[] arguments)
                     {
                         if (practice)
                             throw new Exception("more than one practice row for " ~ arguments[7]);
-                        practice = new Practice(row, rules, live ? Random(unpredictableSeed!ulong) : Random(7));
+                        practice = new Practice(row, looks.practiceMoves, rules, live ? Random(unpredictableSeed!ulong) : Random(7));
                     }
             }
         }

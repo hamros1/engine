@@ -1,69 +1,102 @@
 /// One Studio partner operating its own controls. It cannot see the human's commands.
 module engine.apps.studio.practice;
 
-import engine.core.math : Vec3;
+import engine.core.math : length, normalized, Vec3;
 import engine.core.random : Random;
 import engine.core.table : Key, Numbered, Ref, Table;
-import engine.core.time : Ticks;
+import engine.core.time : fromMs, Ticks, ticksPerSecond;
 import engine.game.cast_ : whyNot;
 import engine.game.control : Button, MoveInput, moveOf;
-import engine.game.defs : ClassDef, ClassId, SpellDef, SpellId;
+import engine.game.defs : ClassDef, ClassId, DisplaceDirection, SpellDef, SpellFlag, SpellId, Stat;
 import engine.game.events : CastFailure;
 import engine.game.rules : Rules;
-import engine.game.space : canSee, inMeleeReach, isClear, mayAttack;
+import engine.game.space : canSee, limitsOf, mayAttack;
 import engine.game.step : Command, StopCasting, UseSpell;
-import engine.game.unit : Cast, UnitId;
+import engine.game.unit : Unit, UnitId;
 import engine.game.world : World;
-import std.math : atan2;
+import std.algorithm : any, max;
+import std.math : atan2, cos, PI, sin;
 
 @Table("practice") struct PracticeDef
 {
-    @Key @Numbered uint id;
+    @Key uint id;
     @Ref!ClassDef ClassId class_;
-    @Ref!SpellDef SpellId cast_;
-    @Ref!SpellDef SpellId reply;
+    ushort reactMs;                 /// this late it knows what the enemy and its own health do
+    ubyte hurtPercent;              /// of its health, and below
     ubyte feintPercent;
     ubyte cancelFromPercent;
     ubyte cancelToPercent;
+}
 
-    void check(const Rules rules) const
-    {
-        import std.algorithm : any;
-        import std.conv : text;
-        import std.exception : enforce;
+/// Ready: whenever it can. The others also wait for what they name.
+enum When : ubyte { ready, enemyCasts, enemyClose, enemyFar, hurt }
 
-        const name = text("practice row ", id);
-        enforce(feintPercent <= 100 && cancelFromPercent > 0 && cancelFromPercent <= cancelToPercent &&
-            cancelToPercent < 100, name ~ " needs a chance and an interval inside the cast");
-        foreach (spell; [cast_, reply])
-            enforce(rules.tables.classSpells.any!(row => row.class_ == class_ && row.spell == spell)
-                && rules.isHarmful(spell) && rules.needsTarget(spell) && !rules.isPassive(spell),
-                name ~ " needs two attacks the partner knows");
-        enforce(rules.spell(cast_).castMs && !rules.spell(reply).castMs,
-            name ~ " needs a wind-up and an instant reply");
-    }
+@Table("practice_moves") struct PracticeMoveDef
+{
+    @Key @Numbered uint id;
+    @Ref!PracticeDef uint practice;
+    ubyte order;                    /// the lowest that fits is used
+    @Ref!SpellDef SpellId spell;
+    When when;
+}
+
+/// What a person at the screen knows of one moment.
+private struct Seen
+{
+    bool visible;
+    Vec3 position;
+    SpellId spell;                  /// what the enemy winds up, if it can hurt
+    long elapsed, length;           /// of its bar, in steps
+    bool hurt;
 }
 
 final class Practice
 {
     private PracticeDef row;
+    private PracticeMoveDef[] moves;
     private Random random;
     private uint request, attempt;
     private Ticks cancelAt;
-    private bool replyDue;
-    private Command[2] commands; // steering and at most one press
+    private bool feinted;           /// the next press is not another wind-up, if there is a choice
+    private Seen[] past;            /// the oldest first, never more than the reaction needs
+    private bool answering;         /// an enemy's bar is being watched
+    private int answerPercent;
+    private bool hides;
+    private Vec3 shelter;
+    private int turn = 1;           /// the side on which it walks around things
+    private Command[2] commands;    // steering and at most one press
 
-    this(PracticeDef row, const Rules rules, Random random)
+    this(PracticeDef row, const PracticeMoveDef[] all, const Rules rules, Random random)
     {
-        row.check(rules);
+        import std.algorithm : sort;
+
         this.row = row;
         this.random = random;
+        foreach (ref move; all)
+            if (move.practice == row.id)
+                moves ~= move;
+        moves.sort!((a, b) => a.order < b.order);
+        check(rules);
     }
 
-    /// Whether its row still fits the rules.
+    /// Whether its rows still fit the rules.
     void check(const Rules rules) const
     {
-        row.check(rules);
+        import std.conv : text;
+        import std.exception : enforce;
+
+        const name = text("practice row ", row.id);
+        enforce(row.feintPercent <= 100 && row.cancelFromPercent > 0 && row.cancelFromPercent <= row.cancelToPercent
+            && row.cancelToPercent < 100, name ~ " needs a chance and an interval inside the cast");
+        enforce(row.reactMs > 0 && row.reactMs <= 2000 && row.hurtPercent <= 100, name ~ " needs a time to react and a share of health");
+        enforce(moves.any!(move => move.when == When.ready && rules.isHarmful(move.spell) && rules.needsTarget(move.spell)),
+            name ~ " needs an attack that is ready");
+        foreach (i, ref move; moves)
+        {
+            enforce(!i || moves[i - 1].order != move.order, text(name, " has two moves with the order ", move.order));
+            enforce(rules.tables.classSpells.any!(known => known.class_ == row.class_ && known.spell == move.spell)
+                && !rules.isPassive(move.spell), text(name, " does not know the spell of move ", move.order));
+        }
     }
 
     /// Keep the random stream across rematches, never an old plan.
@@ -71,12 +104,135 @@ final class Practice
     {
         request = attempt = 0;
         cancelAt = Ticks.init;
-        replyDue = false;
+        past = null;
+        feinted = answering = hides = false;
+    }
+
+    Command[] think(const World world, UnitId self, UnitId enemy, bool fights)
+    {
+        const unit = world.unit(self);
+        if (!unit.alive)
+            return null;
+        Seen seen;
+        if (fights)
+            seen = remember(world, unit, world.unit(enemy));
+        else
+            past = null;
+        if (!seen.visible)
+        {
+            answering = hides = feinted = false;
+            return unit.isCasting ? press(self, still(unit.body_.facing), StopCasting(unit.cast_.request))
+                : steer(self, still(unit.body_.facing));
+        }
+        const to = seen.position - unit.body_.position;
+        const facing = to.x || to.y ? cast(float) atan2(to.y, to.x) : unit.body_.facing;
+        const gap = length(to);
+        const answers = watch(seen);
+        if (unit.isCasting)
+        {
+            if (!cancels(world, unit))
+                return steer(self, still(facing));
+            feinted = true;
+            return press(self, still(facing), StopCasting(unit.cast_.request));
+        }
+
+        auto movement = walk(world, unit, seen, facing, gap);
+        const wary = hides || flees(world, unit, gap, world.rules.combat.meleeReachMin);
+        // After a fake first look for something without a wind-up.
+        foreach (anything; feinted ? [false, true] : [true])
+            foreach (ref move; moves)
+            {
+                const spell = world.rules.spell(move.spell);
+                if (spell.castMs && (!anything || wary) || !fits(world, unit, enemy, seen, move, gap, answers))
+                    continue;
+                MoveInput travel;
+                if (auto effect = world.rules.displacement(move.spell))
+                    if (effect.direction == DisplaceDirection.fromInput)
+                    {
+                        const ahead = move.when == When.enemyFar;
+                        if (ahead && gap < effect.travelDistance)
+                            continue;       // it would land behind the enemy
+                        travel.facing = facing;
+                        travel.buttons.add(ahead ? Button.forward : Button.back);
+                    }
+                const reason = whyNot(world, unit, move.spell, enemy, false, false, travel);
+                if (reason == CastFailure.moving || reason == CastFailure.notFacing)
+                    return steer(self, still(facing));      // stand and look first
+                if (reason != CastFailure.none)
+                    continue;
+                feinted = false;
+                if (movement.facing != facing)
+                    movement = still(facing);
+                return press(self, movement, UseSpell(move.spell, enemy, ++request, 0, travel));
+            }
+        return steer(self, movement);
+    }
+
+    private static MoveInput still(float facing)
+    {
+        MoveInput input = {facing: facing};
+        return input;
+    }
+
+    private Command[] steer(UnitId self, MoveInput movement)
+    {
+        commands[0] = Command(self, typeof(Command.action)(moveOf(movement)));
+        return commands[0 .. 1];
+    }
+
+    private Command[] press(T)(UnitId self, MoveInput movement, T action)
+    {
+        steer(self, movement);
+        commands[1] = Command(self, typeof(Command.action)(action));
+        return commands[];
+    }
+
+    /// Notes this step and returns the one that has reached the mind by now.
+    private Seen remember(const World world, const ref Unit unit, const ref Unit target)
+    {
+        Seen now = {hurt: unit.health * 100L <= unit.stat(Stat.maxHealth) * row.hurtPercent};
+        now.visible = mayAttack(unit, target) && canSee(world, unit, target);
+        if (now.visible)
+        {
+            now.position = target.body_.position;
+            if (target.isCasting && world.rules.isHarmful(target.cast_.spell))
+            {
+                now.spell = target.cast_.spell;
+                now.length = target.cast_.length.count;
+                now.elapsed = now.length - (target.cast_.ends - world.now).count;
+            }
+        }
+        past ~= now;
+        if (past.length <= fromMs(row.reactMs).count)
+            return Seen.init;
+        const known = past[0];
+        past = past[1 .. $];
+        return known;
+    }
+
+    /// Is it time to answer the enemy's bar? Nobody knows a fake, so the moment is drawn from the part in which it fakes itself.
+    private bool watch(const ref Seen seen)
+    {
+        if (!seen.spell)
+        {
+            answering = hides = false;
+            return false;
+        }
+        if (!answering)
+        {
+            answering = true;
+            answerPercent = random.between(0, row.cancelToPercent);
+        }
+        return seen.elapsed * 100 >= seen.length * answerPercent;
     }
 
     /// Choose once, only on seeing our own actual bar. Count progress after any pushback.
-    private bool cancel(const ref Cast active, Ticks left)
+    private bool cancels(const World world, const ref Unit unit)
     {
+        const active = unit.cast_;
+        if (!active.request || active.request != request)
+            return false;
+        const left = active.ends - world.now;
         if (attempt != active.request)
         {
             attempt = active.request;
@@ -90,60 +246,126 @@ final class Practice
         return cancelAt.count && active.length.count - left.count + 1 >= cancelAt.count;
     }
 
-    Command[] think(const World world, UnitId self, UnitId enemy, bool fights)
+    private bool fits(const World world, const ref Unit unit, UnitId enemy, const ref Seen seen,
+        const ref PracticeMoveDef move, float gap, bool answers) const
     {
-        const unit = world.unit(self);
-        if (!unit.alive)
-            return null;
-        const target = world.unit(enemy);
-        const visible = fights && mayAttack(unit, target) && canSee(world, unit, target);
-        const to = visible ? target.body_.position - unit.body_.position : Vec3.init;
-        const facing = to.x || to.y ? cast(float) atan2(to.y, to.x) : unit.body_.facing;
-        MoveInput movement = {facing: facing};
-        size_t count = 1;
-        void press(T)(T action)
+        const close = gap <= world.rules.combat.meleeReachMin;
+        final switch (move.when)
         {
-            commands[count++] = Command(self, typeof(Command.action)(action));
+            case When.enemyCasts: return answers;
+            case When.enemyClose: return close;
+            case When.enemyFar: return !close;
+            case When.hurt: return seen.hurt;
+            case When.ready:        // not again while the last one still works
+                return !world.unit(enemy).auras.any!(aura => aura.caster == unit.id && aura.spell == move.spell);
         }
+    }
 
-        if (unit.isCasting)
-        {
-            const active = unit.cast_;
-            if (active.request == request && active.request && active.spell == row.cast_ &&
-                (!visible || cancel(active, active.ends - world.now)))
+    /// Does it fight with what only reaches a neighbour?
+    private bool meleeFighter(const Rules rules) const
+    {
+        return moves.any!(move => move.when == When.ready && rules.spell(move.spell).flags.has(SpellFlag.meleeRange));
+    }
+
+    private MoveInput walk(const World world, const ref Unit unit, const ref Seen seen, float facing, float gap)
+    {
+        const at = unit.body_.position;
+        MoveInput stand = {facing: facing};
+        const melee = meleeFighter(world.rules);
+        const reach = world.rules.combat.meleeReachMin;
+        const speed = world.rules.movement.runSpeed;
+        if (seen.spell && !hides && !(melee && gap <= reach) && !world.rules.spell(seen.spell).flags.has(SpellFlag.meleeRange))
+            hides = findShelter(world, at, seen, speed * max(0, seen.length - seen.elapsed - past.length) / ticksPerSecond);
+        if (hides)
+            return length(shelter - at) < speed / ticksPerSecond ? stand : towards(world, at, shelter);
+
+        const eyes = Vec3(0, 0, world.rules.movement.bodyHeight);
+        const clear = world.map.isClear(at + eyes, seen.position + eyes);
+        if (!clear)
+            return towards(world, at, seen.position);
+        if (melee)      // so near that whoever runs is still in reach when it is noticed
+            return gap > max(1.0f, reach - speed * row.reactMs / 1000) ? towards(world, at, seen.position) : stand;
+        if (gap > farthest(world.rules) - reach)
+            return towards(world, at, seen.position);
+        if (flees(world, unit, gap, 2 * reach))
+            return towards(world, at, at + (at - seen.position));
+        return stand;
+    }
+
+    /// Whoever fights from afar runs from a neighbour, unless something holds it.
+    private bool flees(const World world, const ref Unit unit, float gap, float within) const
+    {
+        return gap <= within && !meleeFighter(world.rules) && !limitsOf(world, unit).held;
+    }
+
+    /// From where all its attacks reach.
+    private float farthest(const Rules rules) const
+    {
+        import std.algorithm : min;
+
+        float result = float.max;
+        foreach (ref move; moves)
+            if (move.when == When.ready && rules.needsTarget(move.spell))
+                result = min(result, rules.spell(move.spell).range);
+        return result;
+    }
+
+    /// The nearest place that the enemy's eyes do not reach and that can be reached in time.
+    private bool findShelter(const World world, Vec3 at, const ref Seen seen, float within)
+    {
+        enum directions = 24, spacing = 0.5f;       // ours, how finely it looks around
+        const eyes = Vec3(0, 0, world.rules.movement.bodyHeight);
+        for (float far = 0; far <= within; far += spacing)
+            foreach (i; 0 .. directions)
             {
-                press(StopCasting(active.request));
-                replyDue = visible;
+                const angle = i * 2 * PI / directions;
+                const place = at + Vec3(cos(angle), sin(angle), 0) * far;
+                if (!world.map.isClear(seen.position + eyes, place + eyes) && open(world, at, place))
+                {
+                    shelter = place;
+                    return true;
+                }
             }
-        }
-        else if (!visible)
-        {
-            replyDue = false;
-        }
-        else
-        {
-            const close = inMeleeReach(world, unit, target) && isClear(world, unit, target);
-            const reason = whyNot(world, unit, row.cast_, enemy, false);
-            const waiting = reason == CastFailure.cooldown || reason == CastFailure.globalCooldown ||
-                reason == CastFailure.lockedOut || reason == CastFailure.notEnoughPower;
-            const reply = (replyDue || waiting) &&
-                whyNot(world, unit, row.reply, enemy, false) == CastFailure.none;
-            replyDue = false;
-            if (reply || waiting)
+        return false;
+    }
+
+    /// Straight ahead, or along whatever stands in the way.
+    private MoveInput towards(const World world, Vec3 at, Vec3 goal)
+    {
+        enum look = 3.0f;           // ours, yards
+        Vec3 way = goal - at;
+        way.z = 0;
+        const far = length(way);
+        const heading = cast(float) atan2(way.y, way.x);
+        MoveInput result = {facing: heading};
+        result.buttons.add(Button.forward);
+        const step = far < look ? far : look;
+        foreach (i; 0 .. 7)
+            foreach (side; [turn, -turn])
             {
-                movement.buttons.add(Button.back);
-                if (reply)
-                    press(UseSpell(row.reply, enemy, ++request));
+                const angle = heading + side * i * PI / 8;
+                if (!open(world, at, at + Vec3(cos(angle), sin(angle), 0) * step))
+                    continue;
+                if (i)
+                    turn = side;
+                result.facing = cast(float) angle;
+                return result;
             }
-            else
-            {
-                if (!close)
-                    movement.buttons.add(Button.forward);
-                else if (reason == CastFailure.none)
-                    press(UseSpell(row.cast_, enemy, ++request));
-            }
-        }
-        commands[0] = Command(self, typeof(Command.action)(moveOf(movement)));
-        return commands[0 .. count];
+        return result;
+    }
+
+    /// Room for the body, also along a wall that it touches, above what it can step on.
+    private static bool open(const World world, Vec3 from, Vec3 to)
+    {
+        const rules = world.rules.movement;
+        const way = to - from;
+        if (length(way) < 0.001f)
+            return true;
+        const side = normalized(Vec3(-way.y, way.x, 0)) * (rules.bodyRadius * 0.9f);
+        const up = Vec3(0, 0, rules.stepHeight + 0.1f);
+        foreach (offset; [Vec3.init, side, side * -1])
+            if (!world.map.isClear(from + offset + up, to + offset + up))
+                return false;
+        return true;
     }
 }

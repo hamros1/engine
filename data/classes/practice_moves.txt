@@ -1,0 +1,109 @@
+# What the Studio opponent does, the first that fits. The order is ours and not tested.
+
+[caster_1]
+practice = living_weapon_caster
+order = 1
+spell = living_weapon_harden
+when = hurt
+
+[caster_2]
+practice = living_weapon_caster
+order = 2
+spell = living_weapon_pin
+when = enemyCasts
+
+[caster_3]
+practice = living_weapon_caster
+order = 3
+spell = living_weapon_burst
+when = enemyClose
+
+[caster_4]
+practice = living_weapon_caster
+order = 4
+spell = living_weapon_caster_lunge
+when = enemyClose
+
+[caster_5]
+practice = living_weapon_caster
+order = 5
+spell = living_weapon_dash
+when = enemyClose
+
+[caster_6]
+practice = living_weapon_caster
+order = 6
+spell = living_weapon_open_core
+when = ready
+
+[caster_7]
+practice = living_weapon_caster
+order = 7
+spell = living_weapon_infest
+when = ready
+
+[caster_8]
+practice = living_weapon_caster
+order = 8
+spell = living_weapon_beam
+when = ready
+
+[caster_9]
+practice = living_weapon_caster
+order = 9
+spell = living_weapon_shard
+when = ready
+
+[melee_1]
+practice = living_weapon_melee
+order = 1
+spell = living_weapon_harden
+when = hurt
+
+[melee_2]
+practice = living_weapon_melee
+order = 2
+spell = living_weapon_lash
+when = enemyCasts
+
+[melee_3]
+practice = living_weapon_melee
+order = 3
+spell = living_weapon_melee_lunge
+when = enemyFar
+
+[melee_4]
+practice = living_weapon_melee
+order = 4
+spell = living_weapon_dash
+when = enemyFar
+
+[melee_5]
+practice = living_weapon_melee
+order = 5
+spell = living_weapon_bind
+when = ready
+
+[melee_6]
+practice = living_weapon_melee
+order = 6
+spell = living_weapon_overgrowth
+when = ready
+
+[melee_7]
+practice = living_weapon_melee
+order = 7
+spell = living_weapon_rend
+when = ready
+
+[melee_8]
+practice = living_weapon_melee
+order = 8
+spell = living_weapon_impale
+when = ready
+
+[melee_9]
+practice = living_weapon_melee
+order = 9
+spell = living_weapon_slash
+when = ready

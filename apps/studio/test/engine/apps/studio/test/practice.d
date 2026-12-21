@@ -2,38 +2,34 @@
 module engine.apps.studio.test.practice;
 
 import engine.apps.studio.partner : Partner;
-import engine.apps.studio.practice : Practice, PracticeDef;
+import engine.apps.studio.practice : Practice, PracticeDef, PracticeMoveDef, When;
 import engine.apps.studio.tables : LookTables;
 import engine.apps.studio.test.livingweapon : duel, order, use;
 import engine.assets.content : Content;
-import engine.core.math : Vec3;
+import engine.core.math : length, Vec3;
 import engine.core.random : Random;
-import engine.core.time : Tick, Ticks;
+import engine.core.time : fromMs, Tick;
+import engine.game.auras : hasAura;
 import engine.game.cast_ : cooldownEnds;
-import engine.game.defs : ClassId, Power, School, SpellId;
+import engine.game.defs : AuraKind, ClassId, Power, School, SpellId, Stat;
 import engine.game.events;
 import engine.game.launch : trigger;
 import engine.game.step;
 import engine.game.unit : Cooldown, UnitId;
-import engine.game.uses : stored;
 import engine.game.world : World;
 import std.math : abs;
 import std.sumtype : match;
 
 private enum player = UnitId(1), other = UnitId(2);
 private enum melee = ClassId(3), caster = ClassId(4);
-private enum beam = SpellId(59), shard = SpellId(65);
+private enum beam = SpellId(59), lash = SpellId(57), harden = SpellId(62);
 
-private Partner drill(World w, ulong seed)
+private Partner drill(World w, ulong seed, UnitId who = other)
 {
-    auto rows = Content.named("../..", "free").load!LookTables.practice;
-    foreach (ref row; rows)
-        if (row.class_ == caster)
-        {
-            assert(row.cast_ == beam && row.reply == shard && row.feintPercent == 33);
-            assert(row.cancelFromPercent == 40 && row.cancelToPercent == 70);
-            return Partner(true, new Practice(row, w.rules, Random(seed)));
-        }
+    const rows = Content.named("../..", "free").load!LookTables;
+    foreach (ref row; rows.practice)
+        if (row.class_ == w.unit(who).class_)
+            return Partner(true, new Practice(row, rows.practiceMoves, w.rules, Random(seed)));
     assert(false);
 }
 
@@ -43,215 +39,234 @@ private void run(World w, ref Partner partner, int steps)
         step(w, partner.think(w, other, player));
 }
 
-unittest // Both choices present the same bar until the cancelled attempt. No combat roll for a plan.
+private bool launched(World w, UnitId who, SpellId spell)
 {
-    foreach (feint; [false, true])
-    {
-        auto w = duel(melee, 1, caster);
-        // PCG seed 4 draws 2262 of 10000 and step 56 of [49,85]. Seed 7 draws 4449.
-        auto partner = drill(w, feint ? 4 : 7);
-        const dice = w.random;
-        auto unit = &w.unit(other);
-        run(w, partner, 56);
-        assert(w.random == dice && unit.cast_.spell == beam && unit.cast_.request == 1);
-        assert(unit.cast_.length == Ticks(122) && unit.cast_.ends == Tick(123));
-        assert(unit.powers[Power.growths].whole == 4 && unit.body_.position.x == 0);
-        run(w, partner, 1);
-        if (feint)
-        {
-            assert(!unit.isCasting && w.random == dice);
-            assert(unit.globalCooldownEnds == Tick(57) && cooldownEnds(*unit, w.rules.spell(beam)) <= w.now);
-            assert(!unit.lockedUntil[School.arcane].number && unit.powers[Power.growths].whole == 4);
-            run(w, partner, 1);
-            // Ordinary instant for one growth. Backpedal at 5.5 yards per second.
-            assert(unit.powers[Power.growths].whole == 3);
-            assert(stored(*unit, w.rules.spell(shard)).count == 2);
-            assert(abs(unit.body_.position.x - 0.0916667f) < 0.00001);
-        }
-        else
-        {
-            run(w, partner, 65);
-            assert(unit.isCasting && unit.powers[Power.growths].whole == 4);
-            run(w, partner, 1);
-            // Free, eight seconds starting on the real launch step.
-            assert(!unit.isCasting && unit.powers[Power.growths].whole == 4);
-            assert(cooldownEnds(*unit, w.rules.spell(beam)) == Tick(603));
-            assert(w.unit(player).health < 29434);
-        }
-    }
+    foreach (ref event; w.events)
+        if (event.match!((const CastLaunched go) => go.caster == who && go.spell == spell, (const _) => false))
+            return true;
+    return false;
 }
 
-unittest // A feint is on the current bar, including an earned faster cast or damage pushback.
+unittest // It answers what it saw 300 ms ago, 18 steps, and never sooner. A fake can draw the Lash out.
 {
-    foreach (fast; [false, true])
+    int fooled, late;
+    foreach (seed; 0 .. 12)
+    foreach (fake; [false, true])
+    {
+        auto w = duel(caster, 1, melee);
+        auto partner = drill(w, seed);
+        // Only the answer to a cast is in question here. Nothing else can be paid or is ready.
+        run(w, partner, 30);
+        w.unit(other).cooldowns = null;
+        w.unit(player).auras.length = 1;
+        w.unit(player).cooldowns = null;
+        w.unit(player).globalCooldownEnds = w.now;
+        step(w, [use(player, beam.value)] ~ partner.think(w, other, player));
+        assert(w.unit(player).cast_.spell == beam);
+        const length_ = w.unit(player).cast_.length.count;
+        foreach (i; 1 .. length_ + 60)
+        {
+            Command[] stop;
+            if (fake && i == length_ / 2)
+                stop = [order(player, StopCasting())];
+            const winding = w.unit(player).isCasting;
+            step(w, stop ~ partner.think(w, other, player));
+            if (!launched(w, other, lash))
+                continue;
+            assert(i >= 18);
+            fooled += fake && !winding;
+            late += !fake && winding;
+            break;
+        }
+    }
+    assert(fooled > 0 && fooled < 12 && late > 0);
+}
+
+unittest // Harden comes at half health, one reaction later, and not above it.
+{
+    foreach (hurt; [false, true])
     {
         auto w = duel(melee);
-        auto partner = drill(w, 4);
-        if (fast)
-            foreach (_; 0 .. 3)
-                trigger(w, w.unit(other), SpellId(67), other);
+        auto partner = drill(w, 7);
+        run(w, partner, 30);
         auto unit = &w.unit(other);
-        run(w, partner, 35);
-        if (!fast)
+        const half = cast(int) unit.stat(Stat.maxHealth) / 2;
+        unit.health = hurt ? half : half + 500;
+        unit.cast_ = typeof(unit.cast_).init;
+        int at;
+        foreach (i; 1 .. 40)
         {
-            // A landed Slash on step 36 moves the end from 123 to 153.
-            w.random = Random(1);
-            step(w, [use(player, 53), order(player, StopAttack())] ~ partner.think(w, other, player));
-            assert(unit.cast_.ends == Tick(153));
+            run(w, partner, 1);
+            unit.health = hurt ? half : half + 500;
+            if (!at && launched(w, other, harden))
+                at = i;
         }
-        else
-            assert(unit.cast_.length == Ticks(61));
-        // Seed 4 gives 40 steps in [25,42] on the fast bar, or 56 plus 30 of pushback.
-        run(w, partner, fast ? 5 : 50);
-        assert(unit.isCasting);
-        run(w, partner, 1);
-        assert(!unit.isCasting && !unit.lockedUntil[School.arcane].number);
+        assert(hurt ? at >= 19 && at <= 22 : !at);
     }
 }
 
-unittest // The same command is emitted on either side of the interrupt. Order decides the lock.
+unittest // A fake ends between 40 and 70% of its own bar, costs nothing, and is not followed by another wind-up.
 {
-    foreach (playerFirst; [false, true])
+    int fakes, honest;
+    foreach (seed; 0 .. 16)
     {
-        auto w = duel(melee, 1, caster);
-        auto partner = drill(w, 4);
-        if (playerFirst)
-            step(w, null);      // the first unit goes first in the even steps
-        run(w, partner, 56);
-        auto lash = [use(player, 57), order(player, StopAttack())];
-        auto choice = partner.think(w, other, player);
-        assert(choice.length == 2 && choice[1].action.match!(
-            (StopCasting stop) => stop.request == 1, (const _) => false));
-        step(w, playerFirst ? lash ~ choice : choice ~ lash);
-        assert(!w.unit(other).isCasting && w.unit(player).powers[Power.growths].whole == 3);
-        assert(w.unit(other).lockedUntil[School.arcane] == Tick(playerFirst ? 358 : 0));
-        run(w, partner, 1);
-        assert(stored(w.unit(other), w.rules.spell(shard)).count == 2);
+        auto w = duel(melee);
+        w.unit(player).body_.position.x = -20;
+        auto partner = drill(w, seed);
+        auto unit = &w.unit(other);
+        while (!unit.isCasting)
+            run(w, partner, 1);
+        const bar = unit.cast_, began = w.now;
+        while (unit.isCasting)
+            run(w, partner, 1);
+        const lasted = (w.now - began).count;
+        if (lasted >= bar.length.count)
+        {
+            ++honest;
+            continue;
+        }
+        ++fakes;
+        assert(lasted * 100 >= bar.length.count * 39 && lasted * 100 <= bar.length.count * 71);
+        assert(cooldownEnds(*unit, w.rules.spell(bar.spell)) <= w.now && !unit.lockedUntil[School.arcane].number);
+        bool instant;
+        while (!w.unit(other).isCasting)
+        {
+            run(w, partner, 1);
+            instant |= launched(w, other, SpellId(65)) || launched(w, other, SpellId(58));  // Shard or Infest
+        }
+        assert(instant);
     }
+    assert(fakes > 0 && honest > 0);
 }
 
-unittest // A stopped partner can start again. Reset drops the attempt but keeps the next private draw.
+unittest // Both versions use everything they have. They keep to the ground and nobody is left standing.
 {
-    auto w = duel(melee);
-    auto partner = drill(w, 4);
-    run(w, partner, 5);
-    partner.fights = false;
-    run(w, partner, 1);
-    assert(!w.unit(other).isCasting && w.unit(other).body_.direction == Vec3.init);
-    partner.practice.reset();
-    partner.fights = true;
-    w = duel(melee);
-    run(w, partner, 122);
-    assert(w.unit(other).cast_.request == 1 && w.unit(other).cast_.ends == Tick(123));
-}
-
-unittest // Closing ten yards at 8.5 yd/s takes 36 steps to enter reach. Then stop before casting.
-{
-    auto w = duel(melee);
-    w.unit(other).body_.position.x = 7;
-    auto partner = drill(w, 7);
-    run(w, partner, 36);
-    assert(abs(w.unit(other).body_.position.x - (7 - 36 * 8.5 / 60)) < 0.0001);
-    run(w, partner, 1);
-    assert(!w.unit(other).isCasting && w.unit(other).body_.direction == Vec3.init);
-    run(w, partner, 1);
-    assert(w.unit(other).cast_.spell == beam);
-}
-
-unittest // Hold Lash through a fake, then root and hit the retreat. No private information needed.
-{
-    foreach (seed; [1, 3])
+    bool[SpellId][2] used;
+    foreach (seed; 0 .. 12)
     {
-        auto w = duel(melee, seed, caster);
-        auto partner = drill(w, 4);
-        run(w, partner, 58);
-        const x = w.unit(other).body_.position.x;
-        assert(x > 0 && !w.unit(other).isCasting);
-        step(w, [use(player, 56)] ~ partner.think(w, other, player));
-        assert(w.unit(other).body_.position.x == x);
-        run(w, partner, 59);
-        const before = w.unit(other).health;
-        step(w, [use(player, 53), order(player, StopAttack())] ~ partner.think(w, other, player));
-        // The fifth combat roll is 198 (dodge) or 6003 (hit). The partner never guarantees a hit.
-        bool landed;
-        foreach (ref event; w.events)
-            event.match!((const SpellLanded hit) {
-                assert(hit.spell == SpellId(53));
-                assert(seed == 1 ? hit.outcome == Outcome.dodge : hit.outcome.landed);
-                landed = true;
-            }, (const _) {});
-        assert(landed && w.unit(other).body_.position.x == x);
-        assert((w.unit(other).health < before) == (seed == 3));
-        assert(cooldownEnds(w.unit(player), w.rules.spell(SpellId(57))) <= w.now);
+        auto w = duel(melee, seed + 1);
+        w.unit(player).body_.position.x = -10;
+        w.unit(other).body_.position.x = 10;
+        auto left = drill(w, seed * 2 + 1, player), right = drill(w, seed * 2 + 2);
+        int steps;
+        while (w.unit(player).alive && w.unit(other).alive)
+        {
+            step(w, left.think(w, player, other).dup ~ right.think(w, other, player).dup);
+            foreach (ref event; w.events)
+                event.match!((const CastLaunched go) { used[go.caster.value - 1][go.spell] = true; }, (const _) {});
+            assert(++steps < 60 * 90);
+        }
     }
+    foreach (ref move; Content.named("../..", "free").load!LookTables.practiceMoves)
+        if (move.spell != SpellId(72))      // Open Core takes five seconds, and rarely gets them
+            assert(move.spell in used[move.practice == 2 ? 0 : 1]);
 }
 
-unittest // The player can interrupt a commitment. The opponent pays for the reply, never for the stopped cast.
+unittest // From a Beam it cannot stop it goes behind the nearest column, and comes back afterwards.
 {
-    auto w = duel(melee);
-    auto partner = drill(w, 7);
-    run(w, partner, 70);
-    const before = w.unit(other).powers[Power.growths].whole;
-    step(w, [use(player, 57), order(player, StopAttack())] ~ partner.think(w, other, player));
-    assert(w.unit(other).lockedUntil[School.arcane] == Tick(371));
-    assert(!w.unit(other).isCasting && w.unit(other).powers[Power.growths].whole == before);
-    run(w, partner, 1);
-    assert(w.unit(other).powers[Power.growths].whole == before - 1);
-    assert(w.unit(other).body_.position.x > 0);
+    import engine.game.space : isClear;
+
+    foreach (who; [melee, caster])
+    {
+        auto w = duel(caster, 1, who);
+        w.unit(player).body_.position = Vec3(0, -6, 0);
+        w.unit(other).body_.position = Vec3(12, 0, 0);
+        // Its two jumps and its two interrupts are gone
+        foreach (id; [57, 61, 68, 69, 70])
+            w.unit(other).cooldowns ~= Cooldown(SpellId(id), Tick(3000));
+        auto partner = drill(w, 7);
+        partner.fights = false;
+        step(w, [use(player, beam.value)]);
+        partner.fights = true;
+        assert(w.unit(player).isCasting && isClear(w, w.unit(player), w.unit(other)));
+        const health = w.unit(other).health;
+        while (w.unit(player).isCasting)
+            run(w, partner, 1);
+        assert(!isClear(w, w.unit(player), w.unit(other)) && w.unit(other).health == health);
+        int back;
+        while (!isClear(w, w.unit(player), w.unit(other)))
+        {
+            run(w, partner, 1);
+            assert(++back < 240);
+        }
+    }
 }
 
 unittest // An unseen opponent cannot be tracked. Losing the target stops this request only.
 {
     import engine.game.space : canSee;
+
     auto w = duel(melee);
+    w.unit(player).body_.position.x = -20;
     auto partner = drill(w, 7);
-    run(w, partner, 2);
     auto human = &w.unit(player);
     auto bot = &w.unit(other);
-    human.body_.position.x = 3; // behind the caster
+    while (!bot.isCasting)
+        run(w, partner, 1);
+    human.body_.position = Vec3(3, -3, 0); // behind the caster
     trigger(w, *human, SpellId(22), player);
     assert(!canSee(w, *bot, *human));
+    run(w, partner, 20);
     const facing = bot.body_.facing;
-    run(w, partner, 2);
+    run(w, partner, 5);
     assert(!bot.isCasting && bot.body_.facing == facing && bot.body_.direction == Vec3.init);
     bot.alive = false;
     assert(partner.think(w, other, player).length == 0);
+}
+
+unittest // P stops it, and a rematch begins with nothing seen.
+{
+    auto w = duel(melee);
+    auto partner = drill(w, 4);
+    run(w, partner, 40);
+    partner.fights = false;
+    run(w, partner, 2);
+    assert(!w.unit(other).isCasting && w.unit(other).body_.direction == Vec3.init);
+    partner.practice.reset();
+    partner.fights = true;
+    w = duel(melee);
+    run(w, partner, 18);
+    assert(w.unit(other).body_.position.x == 0 && w.unit(player).auras.length == 1);
 }
 
 unittest // Private differences in the player's state and combat dice cannot change the chosen step.
 {
     auto a = duel(melee, 1);
     auto b = duel(melee, 2);
+    foreach (w; [a, b])
+        w.unit(player).body_.position.x = -20;
     b.unit(player).powers[Power.growths].parts = 0;
-    b.unit(player).cooldowns ~= Cooldown(SpellId(57), Tick(600));
-    auto left = drill(a, 4);
-    auto right = drill(b, 4);
-    foreach (_; 0 .. 57)
+    b.unit(player).cooldowns ~= Cooldown(lash, Tick(600));
+    auto left = drill(a, 4), right = drill(b, 4);
+    foreach (_; 0 .. 100)
     {
-        const one = left.think(a, other, player);
-        const two = right.think(b, other, player);
+        const one = left.think(a, other, player).dup;
+        const two = right.think(b, other, player).dup;
         assert(one == two);
         step(a, one);
         step(b, two);
     }
-    assert(!a.unit(other).isCasting && !b.unit(other).isCasting);
 }
 
 unittest // Refuse inconsistent practice rows on load.
 {
     import std.exception : assertThrown;
-    const rows = Content.named("../..", "free").load!LookTables.practice;
+
+    const rows = Content.named("../..", "free").load!LookTables;
     auto w = duel(melee);
-    PracticeDef row = rows[0];
-    row.check(w.rules);
-    row.cancelFromPercent = 71;
-    assertThrown(row.check(w.rules));
-    row = rows[0];
-    row.reply = beam;
-    assertThrown(row.check(w.rules));
-    row = rows[0];
-    row.class_ = melee;
-    assertThrown(row.check(w.rules));
+    void refused(void delegate(ref PracticeDef, ref PracticeMoveDef[]) spoil)
+    {
+        PracticeDef row = rows.practice[0];
+        auto moves = rows.practiceMoves.dup;
+        new Practice(row, moves, w.rules, Random(1));
+        spoil(row, moves);
+        assertThrown(new Practice(row, moves, w.rules, Random(1)));
+    }
+    refused((ref row, ref moves) { row.cancelFromPercent = 71; });
+    refused((ref row, ref moves) { row.reactMs = 0; });
+    refused((ref row, ref moves) { row.class_ = melee; });
+    refused((ref row, ref moves) { moves[1].order = moves[0].order; });
+    refused((ref row, ref moves) { moves = moves[0 .. 5]; });      // nothing to attack with
 }
 
 unittest // R forgets both the visible error and the last notice. The next match can show the same failure.
@@ -357,17 +372,19 @@ unittest // R forgets both the visible error and the last notice. The next match
         fight.reread = () => w.rules;
         tap(Key.r);
 
-        // The first seed-4 bar feints. R keeps P engaged and the second draw commits.
+        // R keeps P engaged. Each time the partner needs its time to react, then acts.
         tap(Key.p);
-        foreach (feint; [true, false])
+        foreach (_; 0 .. 2)
         {
             tap(Key.r);
             tap(Key.tab);
+            const before = fight.feet(other);
+            runFrames(18);
+            assert(fight.feet(other) == before && !fight.screen.player.auras.canFind!(aura => aura.harmful));
             runFrames(60);
-            assert(fight.screen.target.cast_.active);
-            runFrames(55);
-            assert(fight.screen.target.cast_.active == !feint);
+            assert(fight.screen.player.auras.canFind!(aura => aura.harmful));     // Infest
         }
+        tap(Key.p);
 
         // Replay four rounds on the same controls. The resting partner gives
         // a fixed origin for measuring the shove and the first pursuit.
@@ -447,26 +464,24 @@ unittest // R forgets both the visible error and the last notice. The next match
     }
 }
 
-unittest // At three yards the same retreat tests the order of the two human presses.
+unittest // Bind and Lash in one step, in either order, on a bar and just after a fake.
 {
     import engine.game.space : limitsOf;
 
-    foreach (feint; [false, true])
+    foreach (fake; [false, true])
     foreach (bindFirst; [false, true])
     {
         auto w = duel(melee, 1, caster);
-        auto partner = drill(w, feint ? 4 : 7);
-        run(w, partner, 57); // the fake stopped this tick, the real bar is still up
-        assert(w.unit(other).isCasting == !feint);
-        const bind = use(player, 56);
-        const lash = use(player, 57);
-        auto presses = bindFirst ? [bind, lash] : [lash, bind];
-        step(w, presses ~ partner.think(w, other, player));
+        step(w, [use(other, beam.value)]);
+        foreach (_; 0 .. 56)
+            step(w, null);
+        if (fake)
+            step(w, [order(other, StopCasting())]);
+        assert(w.unit(other).isCasting == !fake);
+        const bind = use(player, 56), kick = use(player, lash.value);
+        step(w, bindFirst ? [bind, kick] : [kick, bind]);
         assert(w.unit(player).powers[Power.growths].whole == 2);
-        assert(w.unit(other).lockedUntil[School.arcane] == Tick(feint ? 0 : 358));
+        assert((w.unit(other).lockedUntil[School.arcane] > w.now) == !fake);
         assert(limitsOf(w, w.unit(other)).held); // Lash leaves Bind alone, in either order
-        // Held, the partner gets nowhere, after a fake as after an interrupt.
-        run(w, partner, 2);
-        assert(abs(w.unit(other).body_.position.x) < 0.00001);
     }
 }
