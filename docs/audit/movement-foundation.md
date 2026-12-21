@@ -988,3 +988,41 @@ left two further predicted steps after notice of the stop. With a missing
 snapshot the owner can continue to the predicted end or until a usable report
 arrives. A reliable end alone cannot restore the complete owner state.
 Consider the early notice separately after playtesting. No change to smoothing.
+
+#### Owner interruption follow-up to 202100a
+
+The same Studio schedules with numbered inputs reproduced every recorded position
+and traffic count in both sets. On the direct link, a matching end now removes
+the remaining velocity and budget on receipt. The owner retains x = −3.4 on
+steps 70 and 71 and restores the precise −4.1 on 72. Its largest single restore
+drops from 2.1 to 0.7 yards and the largest backwards picture change from 0.315
+to 0.105. No position from the remote packing format enters owner physics.
+See [how the owner applies an end](audit-14-prediction.md#a-reliable-end-before-the-owner-snapshot).
+
+The delayed link has a different cause.
+
+| Picture | Authoritative movement | Owner movement |
+| --- | --- | --- |
+| 62 | Input 49 | Starts request 1 on sample 56 |
+| 68 | Starts request 1 on input 55 | Already on 62, six steps ahead |
+| 69 | Guesses 56, second travel step | Samples 63 |
+| 73 | Holds input 59 again, travel advances | Last pre-launch report still places the local start on 56 |
+| 74 | Guesses 60 and reaches −4.1 | Receives start through 55, samples 68 and reaches 0.1 |
+| 75 | Guesses 61. Pin ends travel before movement | Restores tick 69 through 56, replays 57–68 and samples 69 |
+| 78 | Guesses 64 | Restores tick 72 through 59, replays 60–71 and samples 72 |
+| 80 | Input 66, still stunned | Sample 74, physical x = 5, shown x = 4.73599 |
+| 81 | Input 67 | End and snapshot 75 through 61 arrive together. Replays 62–74 held, samples 75 |
+
+At 75 the snapshot includes two steps instead of the one taken locally through
+56. The twelve later samples advance from −7.6 to 0.8. The fresh sample adds
+0.7 to reach 1.5. Request 1 never launches twice. The server's hold at 73
+comes after both active snapshot ticks used here. It cannot explain the earlier
+one-step difference. Skipping a replayed input to compensate would also skip
+steering or a jump and would change how the authoritative path competes with
+later actions. Choosing another time base for travel would need a separate design.
+
+The delayed correction remains 9.1 yards physically and 8.836 displayed. Of
+the physical amount, six steps were the initial lead, six came before end
+evidence reached the owner and one was the realignment above. The client
+has no earlier stop to act upon in this run. No change to lead, timing,
+collision, casting or smoothing.

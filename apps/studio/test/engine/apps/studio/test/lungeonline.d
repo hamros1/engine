@@ -144,6 +144,7 @@ unittest // A reliable grounded start displaces one flight. Its lost press is st
         auto bodies = Bodies(set);
         foreach (snapshotFirst; [false, true])
         foreach (afterEnd; [false, true])
+        foreach (withEnd; [false, true])
         foreach (independent; [false, true])
         {
             auto pair = new Pair(false, melee, caster, 8.5f, set, bodies.sides);
@@ -218,13 +219,19 @@ unittest // A reliable grounded start displaces one flight. Its lost press is st
                 owner.step(still, 0);
                 predict(world.map, world.rules.movement, server, MoveInput(i));
             }
+            void boundaries()
+            {
+                link.client.on(point);
+                if (withEnd && afterEnd)
+                    link.client.on(wire.TravelPoint(origin + start + 9, 1, wire.Mover(1)));
+            }
             if (snapshotFirst)
                 report(covered);
             else
-                link.client.on(point);
+                boundaries();
             assert(owner.currentFlight.input == lost && owner.movementUncertain, context);
             if (snapshotFirst)
-                link.client.on(point);
+                boundaries();
             else
                 report(covered);
             assert(!owner.currentFlight && owner.movementUncertain == independent, context);
@@ -246,6 +253,15 @@ unittest // A reliable grounded start displaces one flight. Its lost press is st
                 report(late, 1);
             assert(owner.state.body_.position == server.body_.position, context);
             assert((owner.currentFlight ? owner.currentFlight.input : 0) == (recovered ? lost : 0), context);
+            if (withEnd && !afterEnd)
+            {
+                const end = origin + start + 9;
+                link.client.on(wire.TravelPoint(end, 1, wire.Mover(1)));
+                assert(owner.movementUncertain && !owner.state.body_.travel.remaining);
+                foreach (i; late + 1 .. start + 10)
+                    predict(world.map, world.rules.movement, server, MoveInput(i));
+                report(start + 9, 1);
+            }
             assert(owner.movementUncertain == independent, context);
         }
     }
@@ -365,7 +381,7 @@ unittest // launch during a hold, or on an input guessed beyond the newest local
         owner.answer(state);
         assert(owner.currentFlight.input == 1 && owner.movementUncertain);
         if (pointFirst)
-            owner.groundedStart(Tick(13), 1, through);
+            owner.groundedStart(Tick(13), 1, through, 21);
         state.at = Tick(12);
         state.lastInput = through;
         owner.answer(state);
@@ -376,7 +392,7 @@ unittest // launch during a hold, or on an input guessed beyond the newest local
         if (!pointFirst)
         {
             assert(owner.currentFlight && owner.movementUncertain);
-            owner.groundedStart(Tick(13), 1, through);
+            owner.groundedStart(Tick(13), 1, through, 21);
         }
         assert(!owner.currentFlight && !owner.movementUncertain && owner.state.body_ == state.body_);
         owner.step(still, 0);

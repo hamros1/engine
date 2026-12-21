@@ -661,3 +661,8 @@ client.predict.moving owns speculative travel and the single physical replay. Th
 jump evidence owns disputes. server.snapshots writes the travel boundaries and continuation
 state. Remote travel uses client.view.track with exact server times and no extrapolation
 of a high-speed segment. No extra physics in Studio.
+
+The owner uses reliable end evidence to stop a matching path before the next
+input. Only a full owner snapshot anchors physical position and acknowledgements.
+Keep the end with local replay in client.predict.moving, including its request
+association. client.predict.snapshots separates the public and owner boundaries.

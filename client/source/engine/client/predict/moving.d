@@ -9,6 +9,7 @@ import engine.game.collision : CollisionMap;
 import engine.game.control : Button, MoveInput, OwnState, predict;
 import engine.game.defs : MovementDef;
 import engine.game.movement : MoveLimits;
+import engine.game.travel : endTravel;
 import engine.game.unit : Medium, Travel;
 import engine.protocol.messages : JumpResult;
 import std.algorithm : max;
@@ -18,6 +19,20 @@ struct Mover
     private enum float fading = 0.85f;      /// of a correction, what is left of it after each step
     private enum float jumps = 3;           /// yards: a greater correction is shown at once
     private enum uint historyLimit = 660;   /// ours, the server's maximum input lead
+
+    private struct TravelEnd
+    {
+        Tick at;
+        uint serial, request, afterInput;
+        bool held, mayTurn;
+
+        bool matches(const ref Travel path) const @safe
+        {
+            // Speculative serials can repeat after idle snapshots. Only an
+            // inherited path (request zero) needs its authoritative serial.
+            return serial && path.remaining && path.request == request && (request || path.serial == serial);
+        }
+    }
 
     private struct Sample
     {
@@ -38,7 +53,9 @@ struct Mover
     private OwnState now;
     private Report anchorReport;
     private Travel pendingStart;
-    private uint latestTravel, lastPrediction;
+    private uint latestTravel, travelRequest, lastPrediction;
+    private Tick startedAt, interruptedAt;
+    private TravelEnd ended;
     private Vec3 slip;                      /// from where the unit is to where it is shown
 
 @safe:
@@ -75,24 +92,65 @@ struct Mover
                 {
                     const before = now.body_.position;
                     restore(anchorReport);
-                    now.limits = evidence.latestSnapshot.state.limits;
-                    now.mayTurn = evidence.latestSnapshot.state.mayTurn;
+                    permissions();
                     correct(before);
                 }
                 break;
             }
     }
 
-    void groundedStart(Tick at, uint serial, uint throughInput)
+    void groundedStart(Tick at, uint serial, uint throughInput, uint request)
     {
         if (!now.alive || serial <= latestTravel)
             return;
         latestTravel = serial;
+        startedAt = at;
+        travelRequest = request;
         const sample = &inputs[throughInput % $];
         const displaced = sample.input.number == throughInput ? sample.flight :
             (throughInput >= acknowledged && jumpInput <= throughInput ? jumpInput : 0);
         evidence.groundedStart(at, throughInput, displaced);
         reconcile();
+    }
+
+    /// Both boundaries are on the same ordered stream. A reconnect
+    /// learns the inherited serial from its first full snapshot instead.
+    void travelEnded(Tick at, uint serial, bool held, bool mayTurn)
+    {
+        if (!now.alive || !serial || serial != latestTravel || serial == ended.serial ||
+            at < startedAt || at <= anchorReport.state.at)
+            return;
+        ended = TravelEnd(at, serial, travelRequest, now.lastInput, held, mayTurn);
+        if (ended.matches(pendingStart))
+        {
+            pendingStart = Travel.init;
+            interruptedAt = at;
+        }
+        stopEnded();
+        permissions();
+    }
+
+    /// The end has no acknowledged input. Reapply it at receipt, between
+    /// the last sampled input and the first one still to be taken.
+    private void stopEnded()
+    {
+        if (now.lastInput >= ended.afterInput && ended.matches(now.body_.travel))
+        {
+            endTravel(now.body_);
+            interruptedAt = ended.at;
+        }
+    }
+
+    private void permissions()
+    {
+        const latest = &evidence.latestSnapshot.state;
+        now.limits = latest.limits;
+        now.mayTurn = latest.mayTurn;
+        if (ended.at > latest.at)
+        {
+            now.limits.held = ended.held;
+            now.mayTurn = ended.mayTurn;
+        }
     }
 
     /// One step with these buttons held. Send what recent gives.
@@ -136,7 +194,7 @@ struct Mover
     /// Explicit disputes only. A matching outcome needs no confirmation delay.
     bool movementUncertain() const
     {
-        return now.alive && (acknowledged < retiredThrough || evidence.disputed());
+        return now.alive && (acknowledged < retiredThrough || evidence.disputed() || interruptedAt > anchorReport.state.at);
     }
 
     private void advance(ref Sample sample, PendingJump* jump)
@@ -188,7 +246,9 @@ struct Mover
         retain(now.lastInput);
         // The report covers N. Its permissions govern N+1, even if its body is still blocked.
         // Ticks arrive here in increasing order, including holds that repeat the same N.
-        if (state.limits != now.limits || state.mayTurn != now.mayTurn)
+        // An end can already have set these permissions locally. Its snapshot
+        // can still move their effective boundary back to an earlier input.
+        if (ended.at.number || state.limits != now.limits || state.mayTurn != now.mayTurn)
             foreach (number; max(retiredThrough, state.lastInput) + 1 .. now.lastInput + 1)
             {
                 auto later = &inputs[number % $];
@@ -196,6 +256,11 @@ struct Mover
                 {
                     later.limits = state.limits;
                     later.mayTurn = state.mayTurn;
+                    if (state.at < ended.at && number > ended.afterInput)
+                    {
+                        later.limits.held = ended.held;
+                        later.mayTurn = ended.mayTurn;
+                    }
                 }
             }
         const sample = &inputs[state.lastInput % $];
@@ -222,8 +287,7 @@ struct Mover
         if (evidence.ready(report) && report.state.lastInput >= retiredThrough)
             restore(report);
         // A delayed anchor must not bring old turning or movement permissions back.
-        now.limits = evidence.latestSnapshot.state.limits;
-        now.mayTurn = evidence.latestSnapshot.state.mayTurn;
+        permissions();
         return correct(before);
     }
 
@@ -251,6 +315,8 @@ struct Mover
             return;
 
         anchorReport = report;
+        if (ended.at <= report.state.at)
+            ended = TravelEnd.init;
         const newest = now.lastInput;
         now = report.state;
         acknowledged = now.lastInput;
@@ -271,11 +337,13 @@ struct Mover
                 ++next;
             auto jump = next < evidence.pending.length && evidence.pending[next].input == number
                 ? &evidence.pending[next] : null;
+            stopEnded();
             now.limits = sample.limits;
             now.mayTurn = sample.mayTurn;
             advance(*sample, jump);
         }
         now.lastInput = newest;
+        stopEnded();
     }
 
     /// Vitals can arrive before the death snapshot. A fall continues without steering.
@@ -286,10 +354,7 @@ struct Mover
         now.alive = now.mayTurn = false;
         pendingStart = Travel.init;
         if (now.body_.travel.remaining)
-        {
-            import engine.game.travel : endTravel;
             endTravel(now.body_);
-        }
         now.body_.direction = Vec3.init;
         now.body_.jump = false;
         slip = Vec3.init;
@@ -301,7 +366,12 @@ struct Mover
         evidence = JumpPrediction.init;
         evidence.latestSnapshot.state = state;
         anchorReport = evidence.latestSnapshot;
-        latestTravel = lastPrediction = 0;
+        latestTravel = state.body_.travel.serial;
+        travelRequest = state.body_.travel.request;
+        startedAt = state.at;
+        interruptedAt = Tick.init;
+        ended = TravelEnd.init;
+        lastPrediction = 0;
         pendingStart = Travel.init;
         inputs[] = Sample.init;
         retiredThrough = 0;

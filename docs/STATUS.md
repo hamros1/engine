@@ -7,7 +7,11 @@ Both specs use button 7, with temporary Sprint presentation. See the [rules](aud
 [duel measurements](audit/movement-foundation.md#first-two-lunge-duels).
 Playtest escaping melee at maximum range and Pin stopping a predicted Lunge.
 With simulated delay Pin produced an 8.836-yard reversal in the owner's picture.
-A reliable stop reaching the owner early waits for a movement snapshot.
+The [interruption follow-up](audit/movement-foundation.md#owner-interruption-follow-up-to-202100a)
+stops local travel when its matching reliable end arrives. Direct Pin now corrects
+0.7 yards physically and 0.105 in one picture. With delay the end arrived together
+with the snapshot. Numbered replay confirmed the one-step launch difference.
+No change to the delayed reversal or smoothing.
 Keep Dash, knockback, landing association, animation and smoothing separate.
 
 Against main `5649513`, all 42,000 movement records, 528 timing and 80 ordering

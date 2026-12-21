@@ -59,6 +59,14 @@ void boundary(ref Picture world, in TravelPoint point, Tick at)
 {
     if (point.mover.unit != world.area.you)
         remote(world, point.mover, at, true);
-    else if (world.own && point.owner.length)
-        world.own.groundedStart(at, point.travelSerial, point.owner[0].throughInput);
+    else if (!world.own)
+    {
+        if (!point.owner.length)
+            world.inheritedEnd = TravelPoint(point.tick, point.travelSerial, point.mover);
+    }
+    else if (point.owner.length)
+        world.own.groundedStart(at, point.travelSerial, point.owner[0].throughInput, point.owner[0].request);
+    else if (!point.mover.flags.has(MoverFlag.travelling))
+        world.own.travelEnded(at, point.travelSerial, point.mover.flags.has(MoverFlag.held),
+            point.mover.flags.has(MoverFlag.mayTurn));
 }

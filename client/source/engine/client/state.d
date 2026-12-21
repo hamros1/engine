@@ -64,6 +64,7 @@ struct Picture
     uint lastSnapshot;
     OwnState reported;
     Prediction* own;                   /// null until the first full movement state on re-entry
+    TravelPoint inheritedEnd;
     ServerClock clock;
     CastPrediction casts;
     CombatHit[] hits;
@@ -252,7 +253,12 @@ struct ClientState
         {
             world.reported = ownerState(m, at);
             if (!world.own)
+            {
                 world.own = new Prediction(map, movement, world.reported);
+                if (world.inheritedEnd.tick > m.tick)
+                    boundary(world, world.inheritedEnd, Tick(world.inheritedEnd.tick));
+                world.inheritedEnd = TravelPoint.init;
+            }
             else if (world.match.phase == MatchPhase.over)
                 world.own.reset(world.reported);
             else
