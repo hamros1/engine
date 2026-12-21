@@ -19,7 +19,7 @@ struct Feedback
     private static bool spatial(CastFailure reason) pure @safe
     {
         return reason == CastFailure.cannotSee || reason == CastFailure.outOfRange ||
-            reason == CastFailure.notFacing || reason == CastFailure.notInSight || reason == CastFailure.moving;
+            reason == CastFailure.cannotMove || reason == CastFailure.notFacing || reason == CastFailure.notInSight || reason == CastFailure.moving;
     }
 
     CastFailure press(ref ClientState client, World world, UnitId own, SpellId spell, UnitId target,
@@ -31,7 +31,9 @@ struct Feedback
         // The target of combo points is not on the wire. Let the server check it.
         const unknownTarget = reason == CastFailure.needsComboPoints && caster.comboPoints;
         bool queued = mayQueue(world, caster, spell, reason);
-        const disputed = client.world.own && client.world.own.movementUncertain;
+        const owner = client.world.own;
+        const disputed = owner && (owner.movementUncertain ||
+            (reason == CastFailure.cannotMove && owner.provisionalFlight));
         // A wind-up may reach the server on landing or takeoff. An otherwise
         // queueable global cooldown can also end by this input (see below).
         const boundary = (pendingRelease && !pendingJump && caster.body_.medium == Medium.ground &&

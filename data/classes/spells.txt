@@ -148,3 +148,21 @@ id = 67
 schools = arcane
 durationMs = 10000
 maxStacks = 3
+
+[living_weapon_melee_lunge]  # Feral Charge 16979. Free, centre distances and no hostile effects are ours.
+id = 68
+schools = physical
+minRange = 8
+range = 25
+cooldownMs = 15000
+globalCooldownMs = 0
+flags = facesTarget, centreRange
+
+[living_weapon_caster_lunge]  # Feral Charge 16979. Free, centre distances and no hostile effects are ours.
+id = 69
+schools = physical
+minRange = 8
+range = 25
+cooldownMs = 15000
+globalCooldownMs = 0
+flags = facesTarget, centreRange

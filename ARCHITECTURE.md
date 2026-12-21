@@ -401,7 +401,7 @@ T decode(T)(const(ubyte)[] body_);          // the whole body or an exception
 connection. No version number to forget. **Frozen forever:** opcode 1 is `Hello` and its first 8 bytes are the hash, opcode 2 is `Refused`. The
 server reads the hash before it decodes the rest, so even a client with another `Hello` is told "update your client".
 
-Further rules, from [audit 8](docs/audit/audit-8-connection.md), which lists the 27 messages of the slice:
+Further rules, from [audit 8](docs/audit/audit-8-connection.md), which lists the 28 messages of the slice:
 
 - The message declares its channel, the session state it is allowed in, its highest rate and its largest size. The call site chooses nothing.
 - Everything the server says about the world carries its tick. The two channels are not ordered against each other.
@@ -647,3 +647,22 @@ Each step runs on both systems before the next begins.
 | Is the UI scripted? | Yes, in Lua 5.4, with layout as Lua tables | Screens change without a rebuild, and Lua is small, portable C |
 | Which GL version? | 4.5 core | Direct state access suits rule R4; also debug output, compute and persistent buffers. Costs GPUs from before about 2012 |
 | Player addons? | Not yet | The contracts in 3.3 allow for them; opening them waits until the game works |
+
+### Grounded travel inside game
+
+- game.travel owns the fixed horizontal velocity and distance budget carried by Body. Only
+  movement.stepBody advances it. The launch check uses the same calculation on a copy.
+- game.sweep follows supporting geometry and sweeps the existing capsule. game.collision
+  supplies its existing spatial index, distances and support tests. Ordinary walk is unchanged.
+- Rule rows distinguish a selected direction reference from an effect recipient. A self
+  displacement runs at launch. Presentation, server transport and Studio do no path planning.
+
+client.predict.moving owns speculative travel and the single physical replay. The existing
+jump evidence owns disputes. server.snapshots writes the travel boundaries and continuation
+state. Remote travel uses client.view.track with exact server times and no extrapolation
+of a high-speed segment. No extra physics in Studio.
+
+The owner uses reliable end evidence to stop a matching path before the next
+input. Only a full owner snapshot anchors physical position and acknowledgements.
+Keep the end with local replay in client.predict.moving, including its request
+association. client.predict.snapshots separates the public and owner boundaries.

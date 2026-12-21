@@ -13,7 +13,7 @@ enum Opcode : ushort
     castSpell = 8, stopCasting = 9, setAttack = 10, cancelAura = 11, setTarget = 12, enterArea = 13,
     spawnUnit = 14, removeUnit = 15, snapshot = 16, vitals = 17, castStarted = 18, castEnded = 19,
     castAnswer = 20, combatHit = 21, auraChanged = 22, matchState = 23,
-    castDelayed = 24, cooldowns = 25, areaReady = 26, jumpResult = 27,
+    castDelayed = 24, cooldowns = 25, areaReady = 26, jumpResult = 27, travelPoint = 28,
 }
 
 enum Direction : ubyte { none = 0, toServer = 1, toClient = 2, both = 3 }

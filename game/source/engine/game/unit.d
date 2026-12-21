@@ -10,6 +10,14 @@ alias UnitId = Id!"unit";
 
 enum Medium : ubyte { ground, air, water }
 
+/// Horizontal yards per second and fractional simulation ticks left. Zero distance means ordinary movement.
+struct Travel
+{
+    Vec3 velocity;
+    float remaining = 0;
+    uint serial, request;
+}
+
 /// Positions are in yards, z points up, and a facing of 0 looks along x and grows counter-clockwise.
 struct Body
 {
@@ -19,6 +27,7 @@ struct Body
     bool jump;          /// wants to, in the next step
     Vec3 velocity;      /// yards per second
     Medium medium;
+    Travel travel;
 }
 
 /// Power is counted in parts this small, so that regeneration at 60 steps a second loses nothing.
@@ -121,6 +130,7 @@ struct Unit
 
     Body body_;
     bool tookOff;                  /// actual impulse this step, before collision
+    bool travelled;               /// includes the last moving step
     int health;
     PowerPool[Power.max + 1] powers;
     double[Stat.max + 1] stats = 0;

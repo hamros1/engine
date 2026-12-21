@@ -114,3 +114,9 @@ picture = bloody-sword-red.rgba
 
 [living_weapon_caster_stacks]
 picture = embrassed-energy-blue.rgba
+
+[living_weapon_melee_lunge]
+picture = sprint.rgba
+
+[living_weapon_caster_lunge]
+picture = sprint.rgba

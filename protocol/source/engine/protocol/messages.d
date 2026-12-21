@@ -22,7 +22,7 @@ enum GoodbyeReason : ubyte
     forward = 0, back = 1, left = 2, right = 3, rise = 4, sink = 5, jump = 6,
 }
 
-@FlagBytes(2) enum MoverFlag : ubyte { inAir = 0, inWater = 1, alive = 2, mayTurn = 3, held = 4 }
+@FlagBytes(2) enum MoverFlag : ubyte { inAir = 0, inWater = 1, alive = 2, mayTurn = 3, held = 4, travelling = 5 }
 enum UnitKind : ubyte { player = 1, creature = 2, pet = 3 }
 enum PowerKind : ubyte { mana = 1, energy = 2, rage = 3 }
 enum RemoveReason : ubyte { outOfRange = 1, hidden = 2, gone = 3 }
@@ -33,7 +33,7 @@ enum CastResult : ubyte
     done = 0, unknownSpell = 1, dead = 2, stunned = 3, casting = 4, globalCooldown = 5, cooldown = 6,
     lockedOut = 7, inCombat = 8, needsStealth = 9, noTarget = 10, badTarget = 11, targetDead = 12,
     cannotSee = 13, outOfRange = 14, notFacing = 15, notInSight = 16, moving = 17, notEnoughPower = 18,
-    needsComboPoints = 19, dropped = 20,
+    needsComboPoints = 19, dropped = 20, cannotMove = 21,
 }
 
 enum HitOutcome : ubyte { hit = 1, critical = 2, miss = 3, dodge = 4, parry = 5, immune = 6 }
@@ -172,12 +172,21 @@ struct RemoveUnit
     RemoveReason why;
 }
 
+struct TravelState
+{
+    uint travelSerial, request;
+    float[2] velocity;
+    float remaining;           /// fractional ticks
+}
+
 struct Self
 {
     float[3] position, velocity;
     float forwardSpeed, backwardSpeed;
     Flags!MoverFlag flags;
     ushort facing;
+    uint handledRequest;
+    @MaxLength(1) TravelState[] travel;
 }
 
 struct Mover
@@ -193,7 +202,7 @@ struct Snapshot
 {
     uint tick, lastInput;
     Self self;
-    @MaxLength(90) Mover[] movers;
+    @MaxLength(89) Mover[] movers;
     uint jumpSerial, jumpThrough;
 }
 
@@ -309,6 +318,19 @@ struct JumpResult
     JumpResultKind result;
 }
 
+struct TravelStart
+{
+    uint request, throughInput;
+}
+
+@ToClient(Opcode.travelPoint) @OnChannel(Channel.reliable) @AllowedIn(State.inArea)
+struct TravelPoint
+{
+    uint tick, travelSerial;
+    Mover mover;
+    @MaxLength(1) TravelStart[] owner;
+}
+
 alias Messages = AliasSeq!(Hello, Refused, Welcome, Ping, Pong, Goodbye, MoveInput, CastSpell, StopCasting,
     SetAttack, CancelAura, SetTarget, EnterArea, SpawnUnit, RemoveUnit, Snapshot, Vitals, CastStarted,
-    CastEnded, CastAnswer, CombatHit, AuraChanged, MatchState, CastDelayed, Cooldowns, AreaReady, JumpResult);
+    CastEnded, CastAnswer, CombatHit, AuraChanged, MatchState, CastDelayed, Cooldowns, AreaReady, JumpResult, TravelPoint);

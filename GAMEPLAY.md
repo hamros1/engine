@@ -380,3 +380,22 @@ art until that fight is worth playing.
 | C10 | Using faction as a match side | The side the match assigned |
 | C11 | A second copy of a rule in the client: costs, hostility, tooltips, quest experience | The same function in `game` |
 | C12 | Numbered parameters whose meaning depends on a type, in rules, objects, conditions or objectives | A union of structs with named fields |
+
+## Grounded travel (ours, step 4d1)
+
+A displacement of the caster can require an enemy as a direction reference. Validate that
+enemy exactly as for a targeted spell. A centre range uses the inclusive three-dimensional
+minimum and maximum without the ordinary reach allowance. At launch lock the horizontal
+direction and budget. A direction needs a nonzero horizontal separation. A self displacement
+is a launch action only. It never rolls, lands, attacks, procs or changes combat links.
+
+Allow only a grounded, living caster free of roots, stuns and active travel. Check the first
+swept movement before paying. No progress refuses the cast. Otherwise the ordinary launch
+pays once even when the path ends early. The first accepted move wins. The ordinary queue,
+casting priority and interruption rules apply. Even off the global cooldown it cannot cancel
+a wind-up. An immediate launch wins over this step's attempted jump in either command order.
+A queued start after movement checks the resulting medium. Travel counts as movement through
+its last step. Allow turning, consume jumps without takeoff, ignore steering and speed changes.
+Root, stun and death end it. Use the same stepBody for prediction, replay, offline and server.
+Stop at first obstruction, loss of connected walkable support or swimming depth. No extra
+damage, climbing assistance, sliding, chasing or movement after reaching the budget.

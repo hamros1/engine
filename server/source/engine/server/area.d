@@ -21,7 +21,7 @@ import engine.protocol;
 import Wire = engine.protocol.messages;
 import engine.protocol.units : decodePosition, encodeFacing;
 import engine.server.auraplaces : AuraPlaces;
-import engine.server.snapshots : movementFlags, packedPosition, snapshots;
+import engine.server.snapshots : Previous, travelPoints, movementFlags, packedPosition, snapshots;
 import engine.server.translate;
 import std.algorithm : all, canFind;
 import std.sumtype : match;
@@ -52,6 +52,7 @@ final class Area
     private const Seat[] seats;
     private const float[3] origin;
     private World world;
+    private Previous[] before;
     private Player[] players;               /// by unit, from 1
     private AuraPlaces[] auras;             /// likewise
     private Tick[] lastGain;                /// last spell gain or refund by unit, even for viewers who select it later
@@ -70,6 +71,7 @@ final class Area
         this.seats = seats;
         world = new World(rules, map, mode, seed);
         players = new Player[seats.length];
+        before = new Previous[seats.length];
         auras = new AuraPlaces[seats.length];
         lastGain = new Tick[seats.length];
         foreach (i, ref seat; seats)
@@ -115,6 +117,7 @@ final class Area
     {
         // Request numbers are local to the old connection. Its casts may still finish.
         auto unit = &world.unit(who);
+        unit.body_.travel.request = 0;
         unit.cast_.request = 0;
         unit.queued.request = 0;
         unit.waitingStop = WaitingStop.init;
@@ -215,6 +218,8 @@ final class Area
             player.append(commands, world.unit(who));
         }
         const starts = world.now.number == 0;
+        foreach (i, ref unit; world.units)
+            before[i] = Previous(unit.body_.position, unit.body_.travel.serial, unit.body_.travel.remaining > 0);
         const events = step(world, commands);
 
         AuraChanged[][] changes;
@@ -260,9 +265,10 @@ final class Area
                 const near = distance(world.unit(who), unit) <= def.sightEnds;
                 send(who, RemoveUnit(now, idOf(unit.id), near ? RemoveReason.hidden : RemoveReason.outOfRange));
             }
+        travelPoints(world, who, origin, now, before, appeared, *player);
         if (player.rejoining || sawDeath || world.ended || world.now.number % def.sendEvery == 0)
         {
-            snapshots(world, who, origin, now, player.inputs,
+            snapshots(world, who, origin, now, player.inputs, player.newestRequest,
                 id => knows(who, id), message => send(who, message));
             player.rejoining = false;
         }

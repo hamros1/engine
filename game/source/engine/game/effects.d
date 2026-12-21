@@ -23,6 +23,7 @@ void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell
         case EffectKind.resetCooldown:
             resetCooldown(world, target, effect);
             break;
+        case EffectKind.displace: // launch only
         case EffectKind.restoreUse: // a periodic proc
         case EffectKind.none:
         case EffectKind.applyAura:

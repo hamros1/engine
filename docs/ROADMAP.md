@@ -22,15 +22,20 @@ the [rhythm comparison](audit/audit-11-feel.md#stored-uses-and-the-connection-he
 
 **Ability tooltips were merged.** See [tooltips](audit/tooltips.md) and [the rows](../data/classes/spell_texts.txt).
 
-Review [grounded stride](audit/audit-7-animation.md#grounded-stride-in-fights) independently of casting.
+**Step 4d1 part 4** adds both [Lunges](audit/living-weapon-numbers.md#part-4-both-lunges-21-december-2026)
+on [button 7](STATUS.md#playing-the-living-weapon). Hampus played `202100a` and approved the Lunge merge.
+See [the original chase and Pin measurements](audit/movement-foundation.md#first-two-lunge-duels)
+and [the direct stop fix and remaining delayed reversal](audit/movement-foundation.md#owner-interruption-follow-up-to-202100a).
+Dash and knockback are separate work.
+
+[Grounded stride](audit/audit-7-animation.md#grounded-stride-in-fights) merged with the movement foundation in `5649513`.
 Keep the original recordings. New motions, planted reversals and landing preparation remain separate.
 
 **Movement foundation and [focus loss fix](audit/movement-foundation.md#follow-up-to-the-focus-case) reviewed.** Compare movement
 against `eae1f41`. Keep the shared `stepBody` entry point and the unchanged comparison list.
-Cast submission and displayed picking passed review. Review the [jump outcomes and presentation](audit/movement-foundation.md#change-2-jump-identity).
-Review [same-step casting](audit/movement-foundation.md#change-3-cast-admission) and
-[the live timings](audit/movement-foundation.md#live-cast-timing). Review [grounded stops](audit/movement-foundation.md#grounded-stop-admission)
-separately. Cross-step landing association is deferred. The original Beam recording
+The foundation includes cast submission, displayed picking, [jump outcomes and presentation](audit/movement-foundation.md#change-2-jump-identity),
+[same-step casting](audit/movement-foundation.md#change-3-cast-admission) and [grounded stops](audit/movement-foundation.md#grounded-stop-admission).
+See [the live timings](audit/movement-foundation.md#live-cast-timing). Cross-step landing association is deferred. The original Beam recording
 remains unresolved. Investigate retaining the original jump direction before air steering.
 
 **Step 4c2, shared fight code in client,** is merged. Read it before step 4d1. See [STATUS](STATUS.md#where-the-work-stands)

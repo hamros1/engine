@@ -45,6 +45,11 @@ bool inMeleeReach(const World world, const ref Unit a, const ref Unit b) @safe
 
 bool inRange(const World world, const ref Unit caster, const ref Unit target, const ref SpellDef spell) @safe
 {
+    if (spell.flags.has(SpellFlag.centreRange))
+    {
+        const gap = distance(caster, target);
+        return gap >= spell.minRange && gap <= spell.range;
+    }
     if (spell.flags.has(SpellFlag.meleeRange))
         return inMeleeReach(world, caster, target);
     return distance(caster, target) <= spell.range + 2 * world.rules.combat.combatReach;
@@ -76,7 +81,7 @@ bool canSee(const World world, const ref Unit viewer, const ref Unit other) @saf
 bool isMoving(const World world, const ref Unit unit) @safe
 {
     const wants = unit.body_.direction != Vec3.init && !limitsOf(world, unit).held;
-    return wants || unit.body_.medium == Medium.air;
+    return wants || unit.body_.medium == Medium.air || unit.body_.travel.remaining > 0;
 }
 
 bool mayTurn(const World world, const ref Unit unit) @safe
@@ -100,5 +105,6 @@ MoveLimits limitsOf(const World world, const ref Unit unit) @safe
 /// The dead fall too.
 void move(World world, ref Unit unit) @safe
 {
+    unit.travelled = unit.body_.travel.remaining > 0;
     unit.tookOff = stepBody(world.map, world.rules.movement, unit.body_, limitsOf(world, unit));
 }

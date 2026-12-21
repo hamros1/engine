@@ -60,3 +60,11 @@ readyAuraText = The next Impale is instant and can be used while moving. Each qu
 spell = living_weapon_caster_stacks
 auraText = Reaching {maxStacks} stacks resets Beam's cooldown and halves its next cast time. Each Shard that hits a target affected by the attacker's own Infest refreshes all stacks to {stackDuration}.
 readyAuraText = The next Beam takes half as long to cast. Each qualifying Shard refreshes all stacks to {stackDuration}.
+
+[living_weapon_melee_lunge]
+spell = living_weapon_melee_lunge
+text = Rush toward the enemy’s current position. Requires solid ground. Stops at obstacles and ledges.
+
+[living_weapon_caster_lunge]
+spell = living_weapon_caster_lunge
+text = Spring {1.travelDistance} away from the enemy. Requires solid ground. Stops at obstacles and ledges.

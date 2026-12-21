@@ -338,3 +338,17 @@ VM's numbers are from measurements listed in its source, for level 1 to 32 (VM:O
 - Instance extension, raid reset broadcast, outdoor PvP, battleground and dungeon-finder code were not read.
 - Emulator numbers marked as unsure by their authors were not compared with retail. The client decompilation may contain errors.
 - WildStar's, Ryzom's and other non-WoW movement models were not studied.
+
+### Grounded travel, 21 December 2026
+
+WC:Object/Movement.cpp CMovement_C::OnSpline (6573) accepts timed points. ApplyMovement
+(5186) follows an active spline. Object/ObjectClient/Unit_C.cpp OnKnockBackLocal (13306)
+reads horizontal and vertical speeds and direction. Movement.cpp OnLaunchLocal (1066)
+and Launch (1846) handle an impulse. Neither mechanism establishes continuous ground support
+for a fixed-distance player move in this game. The grounded sweep is ours.
+
+Use shortest distance from the upright capsule axis to each triangle to bound advancement
+along each straight piece by a separating plane. This includes edges and corners. A floor
+witness on the same triangle at both ends supplies continuous support by convexity. Split
+at changes of supporting triangle or curvature, stopping on the near side of a gap. Test
+water boxes across the piece as well. Use existing body dimensions, slope and swim depth.

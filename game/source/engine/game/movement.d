@@ -41,7 +41,7 @@ private enum float stepSeconds = 1.0f / ticksPerSecond;
 bool canTakeOff(const CollisionMap map, const ref MovementDef rules, Body body_, MoveLimits limits)
     pure nothrow @nogc @safe
 {
-    return canTakeOff(map, rules, body_, map.waterAbove(body_.position), !limits.held);
+    return !body_.travel.remaining && canTakeOff(map, rules, body_, map.waterAbove(body_.position), !limits.held);
 }
 
 /// Resolve water entry and exit even on steps without a jump.
@@ -61,6 +61,16 @@ private bool canTakeOff(const CollisionMap map, const ref MovementDef rules, ref
 bool stepBody(const CollisionMap map, const ref MovementDef rules, ref Body body_, MoveLimits limits)
     pure nothrow @nogc @safe
 {
+    if (body_.travel.remaining)
+    {
+        import engine.game.travel : advanceTravel, endTravel;
+        body_.jump = false;
+        if (limits.held)
+            endTravel(body_);
+        else
+            advanceTravel(map, rules, body_);
+        return false;
+    }
     const depth = map.waterAbove(body_.position);
     const jumps = canTakeOff(map, rules, body_, depth, body_.jump && !limits.held);
     body_.jump = false;

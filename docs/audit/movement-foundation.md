@@ -937,3 +937,103 @@ both ends against the current Track. Split at samples, medium changes and the ex
 Late information can move the displayed body but never rewinds the consumed time. A gap after
 a stall starts a new interval. A sparse pair of poses cannot reveal a path around a corner,
 a reversal inside that pair or the exact distance travelled. No server counter is sent.
+
+### Grounded travel in part 4
+
+Each move fixes its direction once. Convert yards to fractional simulation ticks once using
+the configured speed. Subtracting 0.7 yards repeatedly in float leaves a positive remainder
+after ten steps of a seven-yard move. Subtracting whole ticks preserves the terminal step
+and a real fractional step. Movement uses the same sweep on admission and replay.
+
+A covered grounded start supersedes only the local flight at the execution boundary.
+Keep other disputed presses, the late window, coalescing, actual jump outcomes and finality.
+A recovered jump during travel is consumed and refused. After travel it can still take off
+if it first becomes eligible then. A repeated last input is ordered by server tick.
+No landing association or change to the running jump limitation.
+
+#### First two Lunge duels
+
+**Before the owner stop fix, `202100a`, 21 December 2026.** The table below records
+the original playtest build. See the [follow-up](#owner-interruption-follow-up-to-202100a)
+for the current direct and delayed results.
+
+Studio pairs, 60 pictures/s, two actual server seats on memory links. Direct and
+100 ms each way with 2% simulated loss, seeds 31 and 32. In both sets a press at
+step 62 first moved the owner at 62, the server at 63 or 68 and the other view
+at 69 or 80 respectively. Both Lunges from 10 yards left 16.5 yards between the
+players. A target running away from 25 yards was 5.467 yards away when melee stopped
+direct and 5.117 delayed. The delayed target's first server movement came three
+ticks later than the launch. Both distances exceed five yards. A caster running
+into a wall stopped at x = 21.667 on the court and 39.667 in the other arena.
+
+Pin exposed the cost of predicting fast travel. The owner started at x = −9
+and the server stopped at −4.1 after seven steps. The following are observations
+in both sets, in yards. Physical correction is the largest individual restore.
+The last column measures the largest backwards change between rendered frames.
+
+| Link | Server stopped | Owner received end | Snapshot applied | Physical | Displayed reversal |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Direct | 70 | 70 | 72 | 2.100 | 0.315 |
+| Delayed | 75 | 81 | 81 | 9.100 | 8.836 |
+
+On the delayed link the owner was already six ticks ahead at launch. At 75
+a snapshot still showing travel produced a separate +0.7 replay adjustment.
+The fresh step added another +0.7. The physical x went from 0.1 to 1.5 and
+displayed x to 0.905. This first recording captured positions and byte counts.
+The follow-up traced individual input numbers. At 80 physical x
+was 5 and displayed x was 4.736. At 81 both went to −4.1. The existing
+three-yard snap threshold discarded the offset. The owner received no earlier
+stop in this run. Waiting for the snapshot added zero ticks here.
+
+The reliable end already carried a packed public pose with the `held` and
+`mayTurn` flags. It lacked a consumed input number and a full precision owner
+position. In `202100a` observers updated Track, but the owner recorded the tick
+without stopping its predicted path. Direct, the owner advanced twice after
+receiving the end. If the snapshot was missing, prediction could continue to
+the local endpoint or until a usable report arrived.
+
+#### Owner interruption follow-up to 202100a
+
+**Owner stop fix, `e951ef1`, 21 December 2026.** Repeating the original build's
+Studio schedules with numbered inputs reproduced every recorded position and
+traffic count in both sets before the fix.
+
+The owner now stops the matching path at its predicted position on receipt.
+When the end is newer than the latest snapshot, its `held` and `mayTurn` flags
+govern movement and facing. Replay respects the boundary between inputs already
+sampled at receipt and later controls. A covering snapshot supplies the precise
+position. The wire format and smoothing are unchanged.
+
+On the direct link, the owner retains x = −3.4 on
+steps 70 and 71 and restores the precise −4.1 on 72. Its largest single restore
+drops from 2.1 to 0.7 yards and the largest backwards picture change from 0.315
+to 0.105. No position from the remote packing format enters owner physics.
+See [how the owner applies an end](audit-14-prediction.md#a-reliable-end-before-the-owner-snapshot).
+
+The delayed link has a different cause.
+
+| Picture | Authoritative movement | Owner movement |
+| --- | --- | --- |
+| 62 | Input 49 | Starts request 1 on sample 56 |
+| 68 | Starts request 1 on input 55 | Already on 62, six steps ahead |
+| 69 | Guesses 56, second travel step | Samples 63 |
+| 73 | Holds input 59 again, travel advances | Last pre-launch report still places the local start on 56 |
+| 74 | Guesses 60 and reaches −4.1 | Receives start through 55, samples 68 and reaches 0.1 |
+| 75 | Guesses 61. Pin ends travel before movement | Restores tick 69 through 56, replays 57–68 and samples 69 |
+| 78 | Guesses 64 | Restores tick 72 through 59, replays 60–71 and samples 72 |
+| 80 | Input 66, still stunned | Sample 74, physical x = 5, shown x = 4.73599 |
+| 81 | Input 67 | End and snapshot 75 through 61 arrive together. Replays 62–74 held, samples 75 |
+
+At 75 the snapshot includes two steps instead of the one taken locally through
+56. The twelve later samples advance from −7.6 to 0.8. The fresh sample adds
+0.7 to reach 1.5. Request 1 never launches twice. The server's hold at 73
+comes after both active snapshot ticks used here. It cannot explain the earlier
+one-step difference. Skipping a replayed input to compensate would also skip
+steering or a jump and would change how the authoritative path competes with
+later actions. Choosing another time base for travel would need a separate design.
+
+The delayed correction remains 9.1 yards physically and 8.836 displayed. Of
+the physical amount, six steps were the initial lead, six came before end
+evidence reached the owner and one was the realignment above. The client
+has no earlier stop to act upon in this run. No change to lead, timing,
+collision, casting or smoothing.

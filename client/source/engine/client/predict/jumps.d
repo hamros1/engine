@@ -9,7 +9,7 @@ import engine.protocol.messages : JumpResult, JumpResultKind;
 package struct Report
 {
     OwnState state;
-    uint serial, through;
+    uint serial, through, handledRequest;
 }
 
 /// Shared by the speculative and confirmed continuation of one press. Only the view
@@ -29,6 +29,8 @@ package struct PendingJump
     bool tookOff;
     JumpResult outcome;
     Tick dispute;
+    Tick grounded;
+    uint throughInput;
     private Flight flight;
 
     Flight identity() @safe
@@ -46,6 +48,11 @@ package struct PendingJump
             return input <= report.through;
         return outcome.serial <= report.serial && outcome.tick <= report.state.at.number
             && outcome.usedInput <= report.state.lastInput;
+    }
+
+    bool travelCovered(ref const Report report) const
+    {
+        return grounded.number && report.state.at >= grounded && report.state.lastInput >= throughInput;
     }
 
     bool disagrees() const
@@ -119,16 +126,35 @@ package struct JumpPrediction
             waitingSnapshot = latestSnapshot.state.lastInput >= through ? latestSnapshot : Report.init;
     }
 
+    /// The start establishes ground only at its execution input. A reliable
+    /// start can arrive after a snapshot that was rejected by settle.
+    void groundedStart(Tick at, uint throughInput, uint flight)
+    {
+        foreach (ref jump; pending)
+            if (jump.input == flight && flight <= throughInput)
+            {
+                jump.grounded = at;
+                jump.throughInput = throughInput;
+                if (!waitingSnapshot.state.at.number && latestSnapshot.state.at >= at)
+                    waitingSnapshot = latestSnapshot;
+                break;
+            }
+    }
+
     /// One attempt per consumed input. Late recovery can reverse the order of the presses.
     bool settle(ref const Report report, uint flight, scope uint delegate(uint) @safe flightAt, out Flight restored)
     {
+        foreach (ref jump; pending)
+            if (jump.travelCovered(report))
+                supersede(jump.input, report.state.at);
+
         bool blocked;
         size_t latest;
         uint used;
         foreach (i, ref jump; pending)
         {
             if (!jump.covered(report))
-                blocked |= jump.input == flight;
+                blocked |= jump.input == flight && !jump.travelCovered(report);
             else if (jump.outcome.result == JumpResultKind.started && jump.outcome.usedInput > used)
             {
                 latest = i;

@@ -13,6 +13,7 @@ struct Pose
     Vec3 position;
     float facing = 0;
     Medium medium;
+    bool travelling;
 }
 
 /// Turns the client's steps into the server's time. Packets come early and late, so it goes by the least delayed ones.
@@ -122,7 +123,8 @@ struct Track
             return poses[0];
         if (after == count)
         {
-            if (count == 1 || stopped && poses[count - 1].medium != Medium.air)
+            if (count == 1 || stopped && poses[count - 1].medium != Medium.air ||
+                poses[count - 1].travelling || poses[count - 2].travelling)
                 return poses[count - 1];
             const until = min(time, poses[count - 1].at.number + cast(double) onwards);
             return between(poses[count - 2], poses[count - 1], until);
@@ -231,4 +233,19 @@ struct Track
         before = now;
     }
     assert(before > 1000 + 1999 - 6.01 && before < 1000 + 1999 - 5.99);
+}
+
+@safe unittest // do not extend a fast segment through a wall, even if the boundary arrives late
+{
+    Track track;
+    track.heard(Pose(Tick(100), Vec3(0, 0, 0)));
+    track.heard(Pose(Tick(103), Vec3(2.1f, 0, 0), 0, Medium.ground, true));
+    assert(track.shown(Track.delay + 105).position.x == 2.1f);
+    track.heard(Pose(Tick(104), Vec3(2.5f, 0, 0)));
+    assert(track.shown(Track.delay + 105).position.x == 2.5f);
+    track.heard(Pose(Tick(101), Vec3(0.7f, 0, 0), 0, Medium.ground, true));
+    assert(track.shown(Track.delay + 101).position.x == 0.7f);
+    assert(track.shown(Track.delay + 105).position.x == 2.5f);
+    track.heard(Pose(Tick(106), Vec3(2.75f, 0, 0)));
+    assert(track.shown(Track.delay + 108).position.x == 3);
 }

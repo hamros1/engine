@@ -337,3 +337,13 @@ Step 6 is worth starting when one machine is measurably not enough. Steps 1 to 5
 5. [Engineer's Workshop: Recreating the Ahn'Qiraj War Effort](https://worldofwarcraft.blizzard.com/en-us/news/23504702), Blizzard, 20 August 2020.
 6. [US 10,086,279 B2](https://patents.google.com/patent/US10086279B2), *Cross-realm zones for interactive gameplay*. Analysis in dmangos `docs/research/SERVICES-RESEARCH.md`.
 7. GDC Austin 2009 keynote, reported by [Kotaku](https://kotaku.com/the-numbers-of-warcraft-5362009).
+
+### Grounded travel (ours)
+
+CastSpell stays reliable. The player supplies a target and no position, path, velocity or
+distance. A snapshot after command processing reports the newest request inspected, including
+a refusal or reservation. Only the reliable answer resolves that request. A travel serial
+belongs to the unit, increases on launch and survives reconnect. Clear the old request on
+disconnect. Track both ends inside a snapshot gap, including a move stopped on its first step.
+The owner alone receives the input boundary of a launch. A newly visible actor starts at its
+current pose. There is no replay of a launch from before it appeared. See audit 8.

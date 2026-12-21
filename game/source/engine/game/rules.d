@@ -128,10 +128,16 @@ final class Rules
         return false;
     }
 
+    const(SpellEffectDef)* displacement(SpellId id) const pure @safe
+    {
+        const rows = effectsOf(id);
+        return rows.length && rows[0].kind == EffectKind.displace ? &rows[0] : null;
+    }
+
     bool needsTarget(SpellId id) const pure
     {
         foreach (ref effect; effectsOf(id))
-            if (effect.targets.shape == Shape.target)
+            if (effect.targets.shape == Shape.target || effect.direction != DisplaceDirection.none)
                 return true;
         return false;
     }
@@ -150,6 +156,10 @@ final class Rules
                 text("stat_conversions: ", row.from, " cannot lead to ", row.to, ", which is not in a later layer"));
         foreach (ref spell; tables.spells)
         {
+            require(spell.minRange >= 0 && spell.minRange <= spell.range &&
+                (!spell.minRange || spell.flags.has(SpellFlag.centreRange)) &&
+                !(spell.flags.has(SpellFlag.centreRange) && spell.flags.has(SpellFlag.meleeRange)),
+                text("spell ", spell.id.value, " has an invalid range"));
             require((spell.maxUses > 0) == (spell.rechargeMs > 0),
                 text("spell ", spell.id.value, " needs maxUses and rechargeMs together"));
             require(effectsOf(spell.id).length + procsOf(spell.id).length > 0,
@@ -159,6 +169,21 @@ final class Rules
         {
             const spell = this.spell(row.spell);
             const where = text("spell_effects of spell ", row.spell.value, ": ");
+            if (row.kind == EffectKind.displace)
+            {
+                import std.math : isFinite;
+                require(row.direction != DisplaceDirection.none && row.travelSpeed > 0 && isFinite(row.travelSpeed)
+                    && isFinite(row.travelDistance) && (row.direction == DisplaceDirection.awayFromTarget
+                        ? row.travelDistance > 0 : row.travelDistance == 0), where ~ "invalid displacement");
+                require(row.targets.shape == Shape.caster && effectsOf(row.spell).length == 1
+                    && !spell.castMs && !spell.projectileSpeed && !spell.flags.has(SpellFlag.startsAttack)
+                    && !spell.flags.has(SpellFlag.stopsAttack) && !spell.flags.has(SpellFlag.finisher)
+                    && !spell.flags.has(SpellFlag.refundOnMiss) && !procsOf(row.spell).length,
+                    where ~ "displace requires a single instant self effect without attacks or procs");
+            }
+            else
+                require(row.direction == DisplaceDirection.none && !row.travelSpeed && !row.travelDistance,
+                    where ~ "only displace has travel parameters");
             require(row.kind != EffectKind.none, where ~ "needs a kind");
             require((row.kind == EffectKind.applyAura) == (row.aura != AuraKind.none),
                 where ~ "applyAura, and only that, needs an aura");
@@ -180,6 +205,7 @@ final class Rules
         foreach (ref row; tables.procs)
         {
             const where = text("spell_procs of spell ", row.spell.value, ": ");
+            require(!displacement(row.trigger), where ~ "travel cannot be triggered");
             const hands = row.on.has(ProcOn.mainHand) || row.on.has(ProcOn.offHand);
             if (row.on.has(ProcOn.periodic))
                 require(spell(row.trigger).maxUses && effectsOf(row.spell).canFind!(e => e.kind == EffectKind.restoreUse)

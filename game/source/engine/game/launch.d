@@ -43,6 +43,13 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
     attackOnLaunch(caster, spell, target);
     world.emit(CastLaunched(caster.id, id, target, request));
 
+    if (auto effect = world.rules.displacement(id))
+    {
+        import engine.game.travel : displace;
+        const started = displace(world, caster.body_, *effect, target, request);
+        assert(started); // checked by whyNot at this same position
+        return;
+    }
     auto shots = aim(world, caster, spell, target, points);
     useCharges(world, caster, spell);
     if (bonuses.length)
