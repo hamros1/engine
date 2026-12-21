@@ -27,7 +27,7 @@ struct InputEvent
     enum Kind : ubyte
     {
         keyDown, keyUp,         /// a held key sends one keyDown
-        buttonDown, buttonUp,   /// buttonDown carries its own window x, y even before focus
+        buttonDown, buttonUp,   /// both carry their own window x, y, the press even before focus
         wheel,                  /// y: turns, positive away from the person
         pointer,                /// x, y: place in the window, from the top left
         turn,                   /// x, y: way of the captured mouse, not limited by the screen

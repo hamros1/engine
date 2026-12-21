@@ -257,8 +257,8 @@ final class Window
         default:
             return;
         }
-        // The press can precede FocusIn. Its coordinates are independent of hover.
-        if (event.kind == InputEvent.Kind.buttonDown)
+        // The press can precede FocusIn. Its coordinates are independent of hover. A click also counts where it ends.
+        if (event.kind != InputEvent.Kind.wheel)
         {
             event.x = key.x;
             event.y = key.y;
@@ -394,6 +394,21 @@ unittest // Neither activation order can substitute a motion sample for the pres
         InputEvent press = {kind: InputEvent.Kind.buttonDown, button: MouseButton.left, x: 64, y: 75};
         assert(window.events == (focusFirst ? [hover, press] : [press, hover]));
     }
+}
+
+unittest // A release says where it happened, or no click on the interface ever ends where it began.
+{
+    auto window = new Window();
+    XEvent event;
+    event.type = focusIn;
+    window.handle(event);
+    event.type = buttonRelease;
+    event.key.detail = 1;
+    event.key.x = 64;
+    event.key.y = 75;
+    window.handle(event);
+    InputEvent release = {kind: InputEvent.Kind.buttonUp, button: MouseButton.left, x: 64, y: 75};
+    assert(window.events == [release]);
 }
 
 unittest // A key already down at FocusIn belongs to its original press until released.
