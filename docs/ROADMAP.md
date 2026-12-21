@@ -37,6 +37,15 @@ A round begins with **50 Strain**, because ultimates came too late in a duel (th
 **First, the tests** (agreed 21 December 2026): one strict test of the numbers for each ability, and all others read them from the rows. Finished when changing the run speed or a cost breaks only the test of that number.
 Then each row below is a small batch of its own.
 
+**The order from here** (the user, 21 December 2026: the interface comes before 2v2). Each step gets its own page first:
+
+1. The practice opponent, kept small.
+2. Mouse and keys: clickable buttons and frames, **focus target**, keybindings changed in the game.
+3. Spellbook, movable action bars and **macros**. Suggested for macros: WoW's limits, not yet agreed.
+4. Talents: the window and the three choices during a match.
+5. The fight interface, from the addons in [IDEAS.md](IDEAS.md): frames for allies and enemies, stuns and roots, diminishing returns, casts.
+6. 2v2 with computer players.
+
 | What | Finished when |
 |---|---|
 | **Talents**, the three agreed rows. **One row unlocks at a time during the match** (agreed 21 December 2026). The server checks the choice and the opponent sees it. When exactly, in the arena and in 6v6, goes on the batch page | Each choice changes what a player does, not only a number |

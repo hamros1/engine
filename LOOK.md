@@ -191,7 +191,7 @@ Overgrowth is a brighter raised fan, even when the stock is empty. The layout an
 Keep the centre line clear of the face.
 
 **Buttons.** The icon keeps its own pale colours while the ability can be used. The whole icon is red only when the target
-is too far away, and dark when it cannot be paid or the target is too near. So no icon is red by itself. WoW reddens only the number of the key
+is too far away, and dark when it cannot be used now: too dear, stunned, locked, or the target too near (the last is ours, added by the builder). So no icon is red by itself. WoW reddens only the number of the key
 (the user, 21 December 2026). The colours are rows, and the set `wow` keeps WoW's.
 
 An ability that costs the secondary power lights its button when it can be paid. A kit with `leapYards` lifts
