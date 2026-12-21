@@ -1,0 +1,209 @@
+example,source,case,seed,swap,tick,event,spellOrSlot,info,hpM,hpC,energy,stacksM,stacksC,gap,mx,my,cx,cy
+Timer vs cue,check,m1l-405c0t60g200h280,101,0,300,removed,62,C broken,22275,20495,0,0,3,3,-10,-3,-7,-3
+Timer vs cue,check,m1l-405c0t60g200h280,101,0,300,damage,55,M hit 2954 abs 2305,22275,20495,0,0,3,3,-10,-3,-7,-3
+Timer vs cue,check,m1l-405c0t60g200h280,101,0,300,start,59,1008,22275,20495,0,0,3,3,-10,-3,-7,-3
+Timer vs cue,check,m1l-405c0t60g200h280,101,0,325,pushback,59,416,22275,20221,8,0,3,3,-10,-3,-7,-3
+Timer vs cue,check,m1l-405c0t60g200h280,101,0,386,removed,62,M broken,20810,20221,29,0,0,3,-10,-3,-7,-3
+Timer vs cue,check,m1l-405c0t60g200h280,101,0,386,damage,59,C hit 1465 abs 4535,20810,20221,29,0,0,3,-10,-3,-7,-3
+Timer vs cue,check,m1l-405c0t60g200h280,101,0,387,launch,60,C,18332,20221,29,0,0,3,-10,-3,-7,-3
+Timer vs cue,check,m1l-405c0t60g200h280,101,0,405,launch,57,M,18332,20221,10,0,0,3,-10,-3,-7,-3
+Timer vs cue,check,m1l31c0t60g200h280,101,0,300,removed,62,C broken,22275,20495,0,0,3,3,-10,-3,-7,-3
+Timer vs cue,check,m1l31c0t60g200h280,101,0,300,damage,55,M hit 2954 abs 2305,22275,20495,0,0,3,3,-10,-3,-7,-3
+Timer vs cue,check,m1l31c0t60g200h280,101,0,300,start,59,1008,22275,20495,0,0,3,3,-10,-3,-7,-3
+Timer vs cue,check,m1l31c0t60g200h280,101,0,325,pushback,59,416,22275,20221,8,0,3,3,-10,-3,-7,-3
+Timer vs cue,check,m1l31c0t60g200h280,101,0,375,launch,57,M,22275,20221,0,0,3,3,-10,-3,-7,-3
+Timer vs cue,check,m1l31c0t60g200h280,101,0,375,stop,59,M,22275,20221,0,0,3,3,-10,-3,-7,-3
+Timer vs cue,check,m1l31c0t60g200h280,101,0,378,launch,60,C,22275,20221,1,0,3,3,-10,-3,-7,-3
+Early fake,net,n1r31m1w0p1h200v0,1,0,300,Cpress,3,18278,23757,22510,33,3,3,3,-10,-3,-7,-3
+Early fake,net,n1r31m1w0p1h200v0,1,0,301,Cbar,59,,23757,22510,33,3,3,3,-10,-3,-7,-3
+Early fake,net,n1r31m1w0p1h200v0,1,0,306,start,59,1008,23757,22510,35,3,3,3,-10,-3,-7,-3
+Early fake,net,n1r31m1w0p1h200v0,1,0,310,Cescape,59,true,23757,22510,36,3,3,3,-10,-3,-7,-3
+Early fake,net,n1r31m1w0p1h200v0,1,0,313,MseesBar,59,Beam 1.01667,23757,22510,37,3,3,3,-10,-3,-7,-3
+Early fake,net,n1r31m1w0p1h200v0,1,0,316,stop,59,self,23757,22510,38,3,3,3,-10,-3,-7,-3
+Early fake,net,n1r31m1w0p1h200v0,1,0,323,MbarGone,59,,23757,22510,40,3,3,3,-10,-3,-7,-3
+Early fake,net,n1r31m1w0p1h200v0,1,0,328,Mpress,5,39,23757,22510,42,3,3,3,-10,-3,-7,-3
+Early fake,net,n1r31m1w0p1h200v0,1,0,334,launch,57,M,23757,22510,19,3,3,3,-10,-3,-7,-3
+Early fake,net,n1r31m1w0p1h200v0,1,0,343,Cpress,3,18278,23757,22510,22,3,3,3,-10,-3,-7,-3
+Early fake,net,n1r31m1w0p1h200v0,1,0,351,start,59,1008,23757,22510,25,3,3,3,-10,-3,-7,-3
+Early fake,net,n1r31m1w0p1h200v0,1,0,358,MseesBar,59,Beam 1.01667,23757,22510,27,3,3,3,-10,-3,-7,-3
+Early fake,net,n1r31m1w0p1h200v0,1,0,392,Mpress,3,36,22592,22510,38,3,3,3,-10,-3,-7,-3
+Early fake,net,n1r31m1w0p1h200v0,1,0,398,removed,62,C broken,22592,20055,6,0,3,3,-10,-3,-7,-3
+Early fake,net,n1r31m1w0p1h200v0,1,0,398,damage,55,M hit 2455 abs 2665,22592,20055,6,0,3,3,-10,-3,-7,-3
+Early fake,net,n1r31m1w0p1h200v0,1,0,398,pushback,59,500,22592,20055,6,0,3,3,-10,-3,-7,-3
+Early fake,net,n1r31m1w0p1h200v0,1,0,405,guardGone,62,,22592,20055,8,0,3,3,-10,-3,-7,-3
+Early fake,net,n1r31m1w0p1h200v0,1,0,415,pushback,59,500,22592,19800,11,0,3,3,-10,-3,-7,-3
+Early fake,net,n1r31m1w0p1h200v0,1,0,472,damage,59,C hit 6036 abs 0,16556,19162,30,0,0,3,-10,-3,-7,-3
+Early fake,net,n1r31m1w15p1h200v0,1,0,300,Cpress,3,18278,23757,22510,33,3,3,3,-10,-3,-7,-3
+Early fake,net,n1r31m1w15p1h200v0,1,0,301,Cbar,59,,23757,22510,33,3,3,3,-10,-3,-7,-3
+Early fake,net,n1r31m1w15p1h200v0,1,0,306,start,59,1008,23757,22510,35,3,3,3,-10,-3,-7,-3
+Early fake,net,n1r31m1w15p1h200v0,1,0,310,Cescape,59,true,23757,22510,36,3,3,3,-10,-3,-7,-3
+Early fake,net,n1r31m1w15p1h200v0,1,0,313,MseesBar,59,Beam 1.01667,23757,22510,37,3,3,3,-10,-3,-7,-3
+Early fake,net,n1r31m1w15p1h200v0,1,0,316,stop,59,self,23757,22510,38,3,3,3,-10,-3,-7,-3
+Early fake,net,n1r31m1w15p1h200v0,1,0,323,MbarGone,59,,23757,22510,40,3,3,3,-10,-3,-7,-3
+Early fake,net,n1r31m1w15p1h200v0,1,0,343,Cpress,3,18278,23757,22510,47,3,3,3,-10,-3,-7,-3
+Early fake,net,n1r31m1w15p1h200v0,1,0,351,start,59,1008,23757,22510,50,3,3,3,-10,-3,-7,-3
+Early fake,net,n1r31m1w15p1h200v0,1,0,358,MseesBar,59,Beam 1.01667,23757,22510,52,3,3,3,-10,-3,-7,-3
+Early fake,net,n1r31m1w15p1h200v0,1,0,388,Mpress,5,59,22592,22510,62,3,3,3,-10,-3,-7,-3
+Early fake,net,n1r31m1w15p1h200v0,1,0,394,launch,57,M,22592,22510,39,3,3,3,-10,-3,-7,-3
+Early fake,net,n1r31m1w15p1h200v0,1,0,394,stop,59,M,22592,22510,39,3,3,3,-10,-3,-7,-3
+Early fake,net,n1r31m1w15p1h200v0,1,0,401,MbarGone,59,,22592,22510,41,3,3,3,-10,-3,-7,-3
+Early fake,net,n1r31m1w15p1h200v0,1,0,403,Mpress,3,39,22592,22510,42,3,3,3,-10,-3,-7,-3
+Early fake,net,n1r31m1w15p1h200v0,1,0,409,removed,62,C broken,22592,20284,9,0,3,3,-10,-3,-7,-3
+Early fake,net,n1r31m1w15p1h200v0,1,0,409,damage,55,M hit 2226 abs 2894,22592,20284,9,0,3,3,-10,-3,-7,-3
+Early fake,net,n1r31m1w15p1h200v0,1,0,416,guardGone,62,,22592,20284,11,0,3,3,-10,-3,-7,-3
+Same second key,matchedfake,n1r31m1w30p5h200v0,1,0,300,Cpress,3,18278,23757,22510,33,3,3,3,-10,-3,-7,-3
+Same second key,matchedfake,n1r31m1w30p5h200v0,1,0,301,Cbar,59,,23757,22510,33,3,3,3,-10,-3,-7,-3
+Same second key,matchedfake,n1r31m1w30p5h200v0,1,0,306,start,59,1008,23757,22510,35,3,3,3,-10,-3,-7,-3
+Same second key,matchedfake,n1r31m1w30p5h200v0,1,0,313,MseesBar,59,Beam 1.01667,23757,22510,37,3,3,3,-10,-3,-7,-3
+Same second key,matchedfake,n1r31m1w30p5h200v0,1,0,324,Cescape,59,true,23757,22510,41,3,3,3,-10,-3,-7,-3
+Same second key,matchedfake,n1r31m1w30p5h200v0,1,0,330,stop,59,self,23757,22510,43,3,3,3,-10,-3,-7,-3
+Same second key,matchedfake,n1r31m1w30p5h200v0,1,0,337,MbarGone,59,,23757,22510,45,3,3,3,-10,-3,-7,-3
+Same second key,matchedfake,n1r31m1w30p5h200v0,1,0,370,Cpress,3,18278,22592,22510,56,3,3,3,-10,-3,-7,-3
+Same second key,matchedfake,n1r31m1w30p5h200v0,1,0,380,start,59,1008,22592,22510,60,3,3,3,-10,-3,-7,-3
+Same second key,matchedfake,n1r31m1w30p5h200v0,1,0,387,MseesBar,59,Beam 1.01667,22592,22510,62,3,3,3,-10,-3,-7,-3
+Same second key,matchedfake,n1r31m1w30p5h200v0,1,0,392,Mpress,3,61,22592,22510,63,3,3,3,-10,-3,-7,-3
+Same second key,matchedfake,n1r31m1w30p5h200v0,1,0,398,removed,62,C broken,22592,19844,31,0,3,3,-10,-3,-7,-3
+Same second key,matchedfake,n1r31m1w30p5h200v0,1,0,398,damage,55,M hit 2666 abs 2554,22592,19844,31,0,3,3,-10,-3,-7,-3
+Same second key,matchedfake,n1r31m1w30p5h200v0,1,0,398,pushback,59,300,22592,19844,31,0,3,3,-10,-3,-7,-3
+Same second key,matchedfake,n1r31m1w30p5h200v0,1,0,405,guardGone,62,,22592,19844,33,0,3,3,-10,-3,-7,-3
+Same second key,matchedfake,n1r31m1w30p5h200v0,1,0,432,Mpress,5,39,22592,19206,42,0,3,3,-10,-3,-7,-3
+Same second key,matchedfake,n1r31m1w30p5h200v0,1,0,438,launch,57,M,22592,19206,19,0,3,3,-10,-3,-7,-3
+Same second key,matchedfake,n1r31m1w30p5h200v0,1,0,438,stop,59,M,22592,19206,19,0,3,3,-10,-3,-7,-3
+Same second key,matchedfake,n1r31m1w30p5h200v0,1,0,451,MbarGone,59,,22592,19206,23,0,3,3,-10,-3,-7,-3
+Same second key,latefake,n1r31m1w30p4h200v0,1,0,300,Cpress,3,18278,23757,22510,33,3,3,3,-10,-3,-7,-3
+Same second key,latefake,n1r31m1w30p4h200v0,1,0,301,Cbar,59,,23757,22510,33,3,3,3,-10,-3,-7,-3
+Same second key,latefake,n1r31m1w30p4h200v0,1,0,306,start,59,1008,23757,22510,35,3,3,3,-10,-3,-7,-3
+Same second key,latefake,n1r31m1w30p4h200v0,1,0,313,MseesBar,59,Beam 1.01667,23757,22510,37,3,3,3,-10,-3,-7,-3
+Same second key,latefake,n1r31m1w30p4h200v0,1,0,340,Cescape,59,true,23757,22510,46,3,3,3,-10,-3,-7,-3
+Same second key,latefake,n1r31m1w30p4h200v0,1,0,352,stop,59,self,23757,22510,50,3,3,3,-10,-3,-7,-3
+Same second key,latefake,n1r31m1w30p4h200v0,1,0,358,Mpress,5,49,23757,22510,52,3,3,3,-10,-3,-7,-3
+Same second key,latefake,n1r31m1w30p4h200v0,1,0,359,MbarGone,59,,23757,22510,52,3,3,3,-10,-3,-7,-3
+Same second key,latefake,n1r31m1w30p4h200v0,1,0,364,launch,57,M,23757,22510,29,3,3,3,-10,-3,-7,-3
+Same second key,latefake,n1r31m1w30p4h200v0,1,0,370,Cpress,3,18278,22592,22510,31,3,3,3,-10,-3,-7,-3
+Same second key,latefake,n1r31m1w30p4h200v0,1,0,380,start,59,1008,22592,22510,35,3,3,3,-10,-3,-7,-3
+Same second key,latefake,n1r31m1w30p4h200v0,1,0,387,MseesBar,59,Beam 1.01667,22592,22510,37,3,3,3,-10,-3,-7,-3
+Same second key,latefake,n1r31m1w30p4h200v0,1,0,392,Mpress,3,36,22592,22510,38,3,3,3,-10,-3,-7,-3
+Same second key,latefake,n1r31m1w30p4h200v0,1,0,398,removed,62,C broken,22592,20863,6,0,3,3,-10,-3,-7,-3
+Same second key,latefake,n1r31m1w30p4h200v0,1,0,398,damage,55,M hit 1647 abs 3573,22592,20863,6,0,3,3,-10,-3,-7,-3
+Same second key,latefake,n1r31m1w30p4h200v0,1,0,398,pushback,59,300,22592,20863,6,0,3,3,-10,-3,-7,-3
+Same second key,latefake,n1r31m1w30p4h200v0,1,0,405,guardGone,62,,22592,20863,8,0,3,3,-10,-3,-7,-3
+Same second key,latefake,n1r31m1w30p4h200v0,1,0,459,damage,59,C hit 5910 abs 0,16682,20225,26,0,0,3,-10,-3,-7,-3
+Same second key,latefake,n1r31m1w30p4h200v0,1,0,466,MbarGone,59,,16682,20225,28,0,0,3,-10,-3,-7,-3
+Stale Energy,net,n1r31m1w15p0h200v0,1,1,313,MseesBar,59,Beam 1.01667,23743,22409,36,3,3,3,-10,-3,-7,-3
+Stale Energy,net,n1r31m1w15p0h200v0,1,1,343,Mpress,5,43,23743,22409,46,3,3,3,-10,-3,-7,-3
+Stale Energy,net,n1r31m1w15p0h200v0,1,1,354,launch,57,M,23743,22409,25,3,3,3,-10,-3,-7,-3
+Stale Energy,net,n1r31m1w15p0h200v0,1,1,354,stop,59,M,23743,22409,25,3,3,3,-10,-3,-7,-3
+Stale Energy,net,n1r31m1w15p0h200v0,1,1,358,Mpress,3,49,23743,22409,26,3,3,3,-10,-3,-7,-3
+Stale Energy,net,n1r31m1w15p0h200v0,1,1,361,MbarGone,59,,23743,22409,27,3,3,3,-10,-3,-7,-3
+Stale Energy,net,n1r31m1w15p0h200v0,1,1,364,refused,55,notEnoughPower,23743,22409,28,3,3,3,-10,-3,-7,-3
+Pinned,plus,n1r31m1w0p3h200v2,1,0,300,Cpress,5,18278,23757,22510,33,3,3,3,-10,-3,-7,-3
+Pinned,plus,n1r31m1w0p3h200v2,1,0,306,launch,61,C,23757,22510,35,3,3,3,-10,-3,-7,-3
+Pinned,plus,n1r31m1w0p3h200v2,1,0,313,pinSeen,61,,23757,22510,37,3,3,3,-10,-3,-7,-3
+Pinned,plus,n1r31m1w0p3h200v2,1,0,362,Cpress,3,17396,23757,22510,53,3,3,3,-10,-3,-7,-3
+Pinned,plus,n1r31m1w0p3h200v2,1,0,363,Cbar,59,,23757,22510,54,3,3,3,-10,-3,-7,-3
+Pinned,plus,n1r31m1w0p3h200v2,1,0,368,start,59,1008,22592,22510,56,3,3,3,-10,-3,-7,-3
+Pinned,plus,n1r31m1w0p3h200v2,1,0,375,MseesBar,59,Beam 1.01667,22592,22510,58,3,3,3,-10,-3,-7,-3
+Pinned,plus,n1r31m1w0p3h200v2,1,0,390,Mpress,6,59,22592,22510,63,3,3,3,-10,-3,-7,-3
+Pinned,plus,n1r31m1w0p3h200v2,1,0,392,Mpress,3,61,22592,22510,63,3,3,3,-10,-3,-7,-3
+Pinned,plus,n1r31m1w0p3h200v2,1,0,392,Mlocal,0,55 stunned 0,22592,22510,64,3,3,3,-10,-3,-7,-3
+Pinned,plus,n1r31m1w0p3h200v2,1,0,396,launch,62,M,22592,22510,65,3,3,3,-10,-3,-7,-3
+Pinned,plus,n1r31m1w0p3h200v2,1,0,426,removed,61,M expired,22592,22510,75,3,3,3,-10,-3,-7,-3
+Pinned,plus,n1r31m1w0p3h200v2,1,0,429,removed,62,M broken,22429,22510,76,3,0,3,-10,-3,-7,-3
+Pinned,plus,n1r31m1w0p3h200v2,1,0,429,damage,59,C hit 163 abs 5700,22429,22510,76,3,0,3,-10,-3,-7,-3
+Pinned,plus,n1r31m1w0p3h200v2,1,0,433,Mpress,5,73,22429,22510,77,3,0,3,-10,-3,-7,-3
+Pinned,plus,n1r31m1w0p3h200v2,1,0,436,MbarGone,59,,22429,22510,78,3,0,3,-10,-3,-7,-3
+Pinned,plus,n1r31m1w0p3h200v2,1,0,439,launch,57,M,22429,22510,54,3,0,3,-10,-3,-7,-3
+Overshoot,plus,n1r31m3w-1p7h200v5,1,0,300,Cpress,4,18278,23757,22510,33,3,3,3,-10,-3,-7,-3
+Overshoot,plus,n1r31m3w-1p7h200v5,1,0,300,backpedal,0,,23757,22510,33,3,3,3,-10,-3,-7,-3
+Overshoot,plus,n1r31m3w-1p7h200v5,1,0,306,launch,60,C,21318,22510,35,3,3,3,-10,-3,-7,-3
+Overshoot,plus,n1r31m3w-1p7h200v5,1,0,313,slowSeen,60,,21318,22510,37,3,3,3.075,-10,-3,-6.925,-3
+Overshoot,plus,n1r31m3w-1p7h200v5,1,0,328,chase,0,,21318,22510,42,3,3,4.2,-10,-3,-5.8,-3
+Overshoot,plus,n1r31m3w-1p7h200v5,1,0,328,Mpress,4,39,21318,22510,42,3,3,4.2,-10,-3,-5.8,-3
+Overshoot,plus,n1r31m3w-1p7h200v5,1,0,334,launch,56,M,21318,22510,19,3,3,4.65,-10,-3,-5.35,-3
+Overshoot,plus,n1r31m3w-1p7h200v5,1,0,341,bindSeen,56,,21318,22510,21,3,3,4.41666,-9.76667,-3,-5.35,-3
+Overshoot,plus,n1r31m3w-1p7h200v5,1,0,493,uiRange,55,,20153,22510,72,3,3,4.45001,-0.89999,-3,-5.35,-3
+Overshoot,plus,n1r31m3w-1p7h200v5,1,0,506,removed,62,C expired,20153,22510,77,3,3,5.26668,-0.0833235,-3,-5.35,-3
+Overshoot,plus,n1r31m3w-1p7h200v5,1,0,513,guardGone,62,,20153,22510,79,3,3,5.61668,0.266677,-3,-5.35,-3
+Overshoot,plus,n1r31m3w-1p7h200v5,1,0,528,Mpress,3,80,20153,22510,84,3,3,6.49168,1.14168,-3,-5.35,-3
+Overshoot,plus,n1r31m3w-1p7h200v5,1,0,528,Mlocal,0,55 outOfRange 0,20153,22510,84,3,3,6.55001,1.20001,-3,-5.35,-3
+Stop on Bind,later,n1r31m3w-1p7h200v6,1,0,300,Cpress,4,18278,23757,22510,33,3,3,3,-10,-3,-7,-3
+Stop on Bind,later,n1r31m3w-1p7h200v6,1,0,300,backpedal,0,,23757,22510,33,3,3,3,-10,-3,-7,-3
+Stop on Bind,later,n1r31m3w-1p7h200v6,1,0,306,launch,60,C,21318,22510,35,3,3,3,-10,-3,-7,-3
+Stop on Bind,later,n1r31m3w-1p7h200v6,1,0,313,slowSeen,60,,21318,22510,37,3,3,3.075,-10,-3,-6.925,-3
+Stop on Bind,later,n1r31m3w-1p7h200v6,1,0,328,chase,0,,21318,22510,42,3,3,4.2,-10,-3,-5.8,-3
+Stop on Bind,later,n1r31m3w-1p7h200v6,1,0,328,Mpress,4,39,21318,22510,42,3,3,4.2,-10,-3,-5.8,-3
+Stop on Bind,later,n1r31m3w-1p7h200v6,1,0,334,launch,56,M,21318,22510,19,3,3,4.65,-10,-3,-5.35,-3
+Stop on Bind,later,n1r31m3w-1p7h200v6,1,0,341,bindSeen,56,,21318,22510,21,3,3,4.41666,-9.76667,-3,-5.35,-3
+Stop on Bind,later,n1r31m3w-1p7h200v6,1,0,356,releaseW,0,,21318,22510,26,3,3,3.54166,-8.89167,-3,-5.35,-3
+Stop on Bind,later,n1r31m3w-1p7h200v6,1,0,506,removed,62,C expired,20153,22510,77,3,3,3.07499,-8.425,-3,-5.35,-3
+Stop on Bind,later,n1r31m3w-1p7h200v6,1,0,513,guardGone,62,,20153,22510,79,3,3,3.07499,-8.425,-3,-5.35,-3
+Stop on Bind,later,n1r31m3w-1p7h200v6,1,0,528,Mpress,3,80,20153,22510,84,3,3,3.07499,-8.425,-3,-5.35,-3
+Stop on Bind,later,n1r31m3w-1p7h200v6,1,0,534,damage,55,M critical 7826 abs 0,20153,14684,51,0,3,3.07499,-8.425,-3,-5.35,-3
+Stop on Bind,later,n1r31m3w-1p7h200v6,1,0,574,removed,56,C expired,18988,14017,64,0,3,3.07499,-8.425,-3,-5.35,-3
+Stop on Bind,later,n1r31m3w-1p9h200v6,1,0,300,Cpress,4,18278,23757,22510,33,3,3,3,-10,-3,-7,-3
+Stop on Bind,later,n1r31m3w-1p9h200v6,1,0,300,backpedal,0,,23757,22510,33,3,3,3,-10,-3,-7,-3
+Stop on Bind,later,n1r31m3w-1p9h200v6,1,0,306,launch,60,C,21318,22510,35,3,3,3,-10,-3,-7,-3
+Stop on Bind,later,n1r31m3w-1p9h200v6,1,0,313,slowSeen,60,,21318,22510,37,3,3,3.075,-10,-3,-6.925,-3
+Stop on Bind,later,n1r31m3w-1p9h200v6,1,0,328,chase,0,,21318,22510,42,3,3,4.2,-10,-3,-5.8,-3
+Stop on Bind,later,n1r31m3w-1p9h200v6,1,0,328,Mpress,4,39,21318,22510,42,3,3,4.2,-10,-3,-5.8,-3
+Stop on Bind,later,n1r31m3w-1p9h200v6,1,0,334,launch,56,M,21318,22510,19,3,3,4.65,-10,-3,-5.35,-3
+Stop on Bind,later,n1r31m3w-1p9h200v6,1,0,341,bindSeen,56,,21318,22510,21,3,3,4.41666,-9.76667,-3,-5.35,-3
+Stop on Bind,later,n1r31m3w-1p9h200v6,1,0,356,releaseW,0,,21318,22510,26,3,3,3.54166,-8.89167,-3,-5.35,-3
+Stop on Bind,later,n1r31m3w-1p9h200v6,1,0,450,Cpress,5,18050,20153,22510,58,3,3,3.07499,-8.425,-3,-5.35,-3
+Stop on Bind,later,n1r31m3w-1p9h200v6,1,0,456,launch,61,C,20153,22510,60,3,3,3.07499,-8.425,-3,-5.35,-3
+Stop on Bind,later,n1r31m3w-1p9h200v6,1,0,464,pinSeen,61,,20153,22510,62,3,3,3.07499,-8.425,-3,-5.35,-3
+Stop on Bind,later,n1r31m3w-1p9h200v6,1,0,506,removed,62,C expired,20153,22510,77,3,3,3.07499,-8.425,-3,-5.35,-3
+Stop on Bind,later,n1r31m3w-1p9h200v6,1,0,513,guardGone,62,,20153,22510,79,3,3,3.07499,-8.425,-3,-5.35,-3
+Stop on Bind,later,n1r31m3w-1p9h200v6,1,0,574,removed,56,C expired,18988,22510,99,3,3,3.07499,-8.425,-3,-5.35,-3
+Stop on Bind,later,n1r31m3w-1p9h200v6,1,0,576,removed,61,M expired,18988,21837,100,3,3,3.22499,-8.425,-3,-5.2,-3
+Stop on Bind,later,n1r31m3w-1p9h200v6,1,0,583,Mpress,3,98,18988,21837,100,3,3,3.67499,-8.425,-3,-4.75001,-3
+Stop on Bind,later,n1r31m3w-1p9h200v6,1,0,589,damage,55,M hit 5084 abs 0,18988,16465,65,0,3,4.19999,-8.425,-3,-4.22501,-3
+No slow cue,later,n0r31m3w-1p7h200v6,3,0,300,Cpress,4,18278,22378,22672,34,3,3,3,-10,-3,-7,-3
+No slow cue,later,n0r31m3w-1p7h200v6,3,0,300,backpedal,0,,22378,22672,34,3,3,3,-10,-3,-7,-3
+No slow cue,later,n0r31m3w-1p7h200v6,3,0,301,launch,60,C,22378,22672,35,3,3,3.075,-10,-3,-6.925,-3
+No slow cue,later,n0r31m3w-1p7h200v6,3,0,301,roll,60,miss,22378,22672,35,3,3,3.075,-10,-3,-6.925,-3
+No slow cue,later,n0r31m3w-1p7h200v6,3,0,334,uiRange,55,,22378,22672,46,3,3,5.47499,-10,-3,-4.52501,-3
+No slow cue,later,n0r31m3w-1p7h200v6,3,0,501,removed,62,C expired,21213,22672,100,3,3,18.075,-10,-3,8.07499,-3
+No slow cue,later,n0r31m3w-1p7h200v6,3,0,502,guardGone,62,,21213,22672,100,3,3,18.075,-10,-3,8.07499,-3
+No slow cue,later,n0r31m3w-1p7h200v6,3,0,517,Mpress,3,100,21213,22672,100,3,3,19.2,-10,-3,9.19998,-3
+No slow cue,later,n0r31m3w-1p7h200v6,3,0,517,Mlocal,0,55 outOfRange 0,21213,22672,100,3,3,19.275,-10,-3,9.27498,-3
+Lead vs follow,hunt,route5aim0bind1pin2,1,0,750,position,0,219,24659,26953,100,0,1,1.66211,-5.87183,7.81437,-7.40144,7.16407
+Lead vs follow,hunt,route5aim0bind1pin2,1,0,768,refused,56,notFacing,24659,26953,100,0,1,1.05672,-6.5171,7.73701,-5.80986,8.52216
+Lead vs follow,hunt,route5aim0bind1pin2,1,0,768,launch,62,C,24659,26953,100,0,1,1.05672,-6.5171,7.73701,-5.80986,8.52216
+Lead vs follow,hunt,route5aim0bind1pin2,1,0,768,launch,61,C,24659,26953,100,0,1,1.05672,-6.5171,7.73701,-5.80986,8.52216
+Lead vs follow,hunt,route5aim0bind1pin2,1,0,780,position,0,780,24659,26953,100,0,1,2.42695,-6.5171,7.73701,-4.6026,9.22858
+Lead vs follow,hunt,route5aim0bind1pin2,1,0,810,position,0,810,24659,26953,100,0,0,5.81214,-6.5171,7.73701,-1.26713,10.2308
+Lead vs follow,hunt,route5aim0bind1pin2,1,0,828,launch,65,C,24659,26953,100,0,0,7.7712,-6.5171,7.73701,0.828542,10.2734
+Lead vs follow,hunt,route5aim0bind1pin2,1,0,840,position,0,840,24659,26953,100,0,0,9.03394,-6.5171,7.73701,2.2117,10.0651
+Lead vs follow,hunt,route5aim1bind1pin2,1,0,90,position,0,61,29434,26953,100,0,0,7.48056,-0.778879,4.43087,5.22592,8.89195
+Lead vs follow,hunt,route5aim1bind1pin2,1,0,96,launch,60,C,26989,26953,100,0,0,6.57878,-0.244955,4.78625,4.61058,9.22519
+Lead vs follow,hunt,route5aim1bind1pin2,1,0,120,launch,56,M,26989,26953,75,0,0,4.5344,0.54107,5.83677,2.08214,10.1013
+Lead vs follow,hunt,route5aim1bind1pin2,1,0,120,launch,62,C,26989,26953,75,0,0,4.5344,0.54107,5.83677,2.08214,10.1013
+Lead vs follow,hunt,route5aim1bind1pin2,1,0,120,position,0,120,26989,26953,75,0,0,4.5344,0.54107,5.83677,2.08214,10.1013
+Lead vs follow,hunt,route5aim1bind1pin2,1,0,150,position,0,150,26989,26953,85,0,0,2.79998,1.18131,7.45015,2.08214,10.1013
+Lead vs follow,hunt,route5aim1bind1pin2,1,0,180,launch,62,M,26989,26953,55,0,0,1.10831,1.72557,9.05188,2.08214,10.1013
+Lead vs follow,hunt,route5aim1bind1pin2,1,0,180,launch,54,M,26989,26953,55,0,0,1.10831,1.72557,9.05188,2.08214,10.1013
+Lead vs follow,hunt,route5aim1bind1pin2,1,0,180,launch,61,C,26989,26953,55,0,0,1.10831,1.72557,9.05188,2.08214,10.1013
+Lead vs follow,hunt,route5aim1bind1pin2,1,0,180,position,0,180,26989,26953,55,0,0,1.10831,1.72557,9.05188,2.08214,10.1013
+Nine yards,court,a45f0p2,1,0,73,turn,0,,25753,26953,100,0,2,12.334,-9.74166,1,1.02219,7.02219
+Nine yards,court,a45f0p2,1,0,73,start,59,2017,25753,26953,100,0,2,12.334,-9.74166,1,1.02219,7.02219
+Nine yards,court,a45f0p2,1,0,195,damage,59,C hit 6034 abs 0,18554,26953,100,0,2,10.8194,-9.74166,8.11667,1.02219,7.02219
+Nine yards,court,a45f0p2,1,0,195,nominalEnd,0,,18554,26953,100,0,2,10.8194,-9.74166,8.11667,1.02219,7.02219
+Nine yards,court,a45f0p3,1,0,73,routeRead,0,1,25753,26953,100,0,2,12.334,-9.74166,1,1.02219,7.02219
+Nine yards,court,a45f0p3,1,0,73,turn,0,,25753,26953,100,0,2,12.334,-9.74166,1,1.02219,7.02219
+Nine yards,court,a45f0p3,1,0,73,start,59,2017,25753,26953,100,0,2,12.334,-9.74166,1,1.02219,7.02219
+Nine yards,court,a45f0p3,1,0,195,stop,59,self,24588,26953,100,0,2,10.8107,-9.74166,6.01667,1.02219,7.02219
+Nine yards,court,a45f0p3,1,0,195,refused,59,notInSight,24588,26953,100,0,2,10.8107,-9.74166,6.01667,1.02219,7.02219
+Nine yards,court,a45f0p3,1,0,195,nominalEnd,0,,24588,26953,100,0,2,10.8107,-9.74166,6.01667,1.02219,7.02219
+Nine yards,court,a-60f0p3,1,0,73,routeRead,0,0,25753,26953,100,0,2,11.6362,-9.74166,1,-0.741664,-6.37565
+Nine yards,court,a-60f0p3,1,0,73,turn,0,,25753,26953,100,0,2,11.6362,-9.74166,1,-0.741664,-6.37565
+Nine yards,court,a-60f0p3,1,0,73,start,59,2017,25753,26953,100,0,2,11.5778,-9.69667,0.962867,-0.741664,-6.37565
+Nine yards,court,a-60f0p3,1,0,191,launch,57,M,24588,25945,75,0,2,4.69461,-4.38809,-3.41881,-0.741664,-6.37565
+Nine yards,court,a-60f0p3,1,0,191,stop,59,M,24588,25945,75,0,2,4.69461,-4.38809,-3.41881,-0.741664,-6.37565
+Nine yards,court,a-60f0p3,1,0,195,nominalEnd,0,,24588,25945,76,0,2,4.46128,-4.20814,-3.56734,-0.741664,-6.37565
+Nine yards,court,a-60f1p3,1,0,73,routeRead,0,0,24096,26953,100,0,3,11.6362,-9.74166,1,-0.741664,-6.37565
+Nine yards,court,a-60f1p3,1,0,73,turn,0,,24096,26953,100,0,3,11.6362,-9.74166,1,-0.741664,-6.37565
+Nine yards,court,a-60f1p3,1,0,73,start,59,1008,24096,26953,100,0,3,11.5778,-9.69667,0.962867,-0.741664,-6.37565
+Nine yards,court,a-60f1p3,1,0,134,damage,59,C critical 8889 abs 0,15207,26953,100,0,0,8.01953,-6.95241,-1.30224,-0.741664,-6.37565
+Nine yards,court,a-60f1p3,1,0,134,nominalEnd,0,,15207,26953,100,0,0,8.01953,-6.95241,-1.30224,-0.741664,-6.37565
+Nine yards,court,a-60f1p3,1,0,191,launch,57,M,14042,26953,75,0,0,4.69461,-4.38809,-3.41881,-0.741664,-6.37565

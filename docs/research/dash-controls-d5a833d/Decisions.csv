@@ -1,0 +1,227 @@
+fixture,link,seat,seed,tick,event,slot_or_spell,info,gap,mx,my,cx,cy
+barChase,direct,0,1007,0,Mkey,0,w true,3,-10,-3,-7,-3
+barChase,direct,0,1007,0,Ckey,0,e true,3,-10,-3,-7,-3
+barChase,direct,0,1007,30,Mpress,4,100,3,-6.61666,-3,-3.61666,-3
+barChase,direct,0,1007,30,after,0,true true 0 1.5708,3,-6.5,-3,-3.5,-3
+barChase,direct,0,1007,30,Mlocal,0,56 none 1,3,-6.5,-3,-3.5,-3
+barChase,direct,0,1007,31,launch,56,M,2.88333,-6.38333,-3,-3.5,-3
+barChase,direct,0,1007,31,aura,56,C,2.88333,-6.38333,-3,-3.5,-3
+barChase,direct,0,1007,31,Manswer,0,CastAnswer(117  1  56  done  25000  1000),2.88333,-6.38333,-3,-3.5,-3
+barChase,direct,0,1007,32,bindSeen,56,,2.88333,-6.38333,-3,-3.5,-3
+barChase,direct,0,1007,60,Mkey,0,w false,0.383337,-3.11666,-3,-3.5,-3
+barChase,direct,0,1007,60,Ckey,0,e false,0.383337,-3.11666,-3,-3.5,-3
+barChase,direct,0,1007,60,after,0,true true 0 1.5708,0.500004,-2.99999,-3,-3.5,-3
+barChase,delay,0,1007,0,Mkey,0,w true,3,-10,-3,-7,-3
+barChase,delay,0,1007,0,Ckey,0,e true,3,-10,-3,-7,-3
+barChase,delay,0,1007,30,Mpress,4,100,3,-7.43333,-3,-4.43333,-3
+barChase,delay,0,1007,30,after,0,true true 0 1.5708,3,-7.31666,-3,-4.31666,-3
+barChase,delay,0,1007,30,Mlocal,0,56 none 1,3,-7.31666,-3,-4.31666,-3
+barChase,delay,0,1007,42,launch,56,M,2.88333,-5.91666,-3,-3.03333,-3
+barChase,delay,0,1007,42,aura,56,C,2.88333,-5.91666,-3,-3.03333,-3
+barChase,delay,0,1007,49,Manswer,0,CastAnswer(122  1  56  done  25000  1000),2.06667,-5.09999,-3,-3.03333,-3
+barChase,delay,0,1007,50,bindSeen,56,,2.06667,-5.09999,-3,-3.03333,-3
+barChase,delay,0,1007,60,Mkey,0,w false,0.899998,-3.93333,-3,-3.03333,-3
+barChase,delay,0,1007,60,Ckey,0,e false,0.899998,-3.93333,-3,-3.03333,-3
+barChase,delay,0,1007,60,after,0,true true 0 1.5708,0.783331,-3.81666,-3,-3.03333,-3
+barChase,direct,1,1007,0,Mkey,0,w true,3,-10,-3,-7,-3
+barChase,direct,1,1007,0,Ckey,0,e true,3,-10,-3,-7,-3
+barChase,direct,1,1007,30,Mpress,4,100,3,-6.61666,-3,-3.61666,-3
+barChase,direct,1,1007,30,after,0,true true 0 1.5708,3,-6.5,-3,-3.5,-3
+barChase,direct,1,1007,30,Mlocal,0,56 none 1,3,-6.5,-3,-3.5,-3
+barChase,direct,1,1007,31,launch,56,M,2.88333,-6.38333,-3,-3.5,-3
+barChase,direct,1,1007,31,aura,56,C,2.88333,-6.38333,-3,-3.5,-3
+barChase,direct,1,1007,31,Manswer,0,CastAnswer(117  1  56  done  25000  1000),2.88333,-6.38333,-3,-3.5,-3
+barChase,direct,1,1007,32,bindSeen,56,,2.88333,-6.38333,-3,-3.5,-3
+barChase,direct,1,1007,60,Mkey,0,w false,0.383337,-3.11666,-3,-3.5,-3
+barChase,direct,1,1007,60,Ckey,0,e false,0.383337,-3.11666,-3,-3.5,-3
+barChase,direct,1,1007,60,after,0,true true 0 1.5708,0.500004,-2.99999,-3,-3.5,-3
+barChase,delay,1,1007,0,Mkey,0,w true,3,-10,-3,-7,-3
+barChase,delay,1,1007,0,Ckey,0,e true,3,-10,-3,-7,-3
+barChase,delay,1,1007,30,Mpress,4,100,3,-7.43333,-3,-4.43333,-3
+barChase,delay,1,1007,30,after,0,true true 0 1.5708,3,-7.31666,-3,-4.31666,-3
+barChase,delay,1,1007,30,Mlocal,0,56 none 1,3,-7.31666,-3,-4.31666,-3
+barChase,delay,1,1007,42,launch,56,M,2.88333,-5.91666,-3,-3.03333,-3
+barChase,delay,1,1007,42,aura,56,C,2.88333,-5.91666,-3,-3.03333,-3
+barChase,delay,1,1007,49,Manswer,0,CastAnswer(122  1  56  done  25000  1000),2.06667,-5.09999,-3,-3.03333,-3
+barChase,delay,1,1007,50,bindSeen,56,,2.06667,-5.09999,-3,-3.03333,-3
+barChase,delay,1,1007,60,Mkey,0,w false,0.899998,-3.93333,-3,-3.03333,-3
+barChase,delay,1,1007,60,Ckey,0,e false,0.899998,-3.93333,-3,-3.03333,-3
+barChase,delay,1,1007,60,after,0,true true 0 1.5708,0.783331,-3.81666,-3,-3.03333,-3
+barClose,direct,0,1007,300,Cpress,3,18278,11.3137,10,-2,2,6
+barClose,direct,0,1007,300,Clocal,0,59 none 6,11.3137,10,-2,2,6
+barClose,direct,0,1007,301,Cbar,59,,11.3137,10,-2,2,6
+barClose,direct,0,1007,301,start,59,1008,11.3137,10,-2,2,6
+barClose,direct,0,1007,301,Canswer,0,CastAnswer(387  6  59  done  0  1216),11.3137,10,-2,2,6
+barClose,direct,0,1007,302,MseesBar,59,Beam 1.01667,11.3137,10,-2,2,6
+barClose,direct,0,1007,317,Mkey,0,w true,11.3137,10,-2,2,6
+barClose,direct,0,1007,347,Mpress,5,100,7.93038,7.60763,0.392378,2,6
+barClose,direct,0,1007,347,Mlocal,0,57 outOfRange 0,7.81371,7.52513,0.474874,2,6
+barClose,direct,0,1007,361,damage,58,C hit 1165 abs 0,6.18038,6.37019,1.62982,2,6
+barClose,direct,0,1007,362,launch,59,C,6.06371,6.28769,1.71231,2,6
+barClose,direct,0,1007,362,removed,67,C removed,6.06371,6.28769,1.71231,2,6
+barClose,direct,0,1007,362,damage,59,C hit 5885 abs 0,6.06371,6.28769,1.71231,2,6
+barClose,direct,0,1007,362,after,0,true false 2.35619 5.49779,6.06371,6.28769,1.71231,2,6
+barClose,direct,0,1007,363,MbarGone,59,,6.06371,6.28769,1.71231,2,6
+barClose,direct,0,1007,363,Cgone,59,,6.06371,6.28769,1.71231,2,6
+barClose,direct,0,1007,372,after,0,true true 2.35619 5.49779,4.89705,5.46274,2.53727,2,6
+barClose,direct,0,1007,386,Mkey,0,w false,3.38038,4.39029,3.60971,2,6
+barClose,delay,0,1007,300,Cpress,3,18278,11.3137,10,-2,2,6
+barClose,delay,0,1007,300,Clocal,0,59 none 6,11.3137,10,-2,2,6
+barClose,delay,0,1007,301,Cbar,59,,11.3137,10,-2,2,6
+barClose,delay,0,1007,306,start,59,1008,11.3137,10,-2,2,6
+barClose,delay,0,1007,312,Canswer,0,CastAnswer(386  6  59  done  0  1216),11.3137,10,-2,2,6
+barClose,delay,0,1007,313,MseesBar,59,Beam 1.01667,11.3137,10,-2,2,6
+barClose,delay,0,1007,328,Mkey,0,w true,11.3137,10,-2,2,6
+barClose,delay,0,1007,358,Mpress,5,100,8.86371,8.26759,-0.267588,2,6
+barClose,delay,0,1007,358,Mlocal,0,57 outOfRange 0,8.74704,8.18509,-0.185092,2,6
+barClose,delay,0,1007,367,launch,59,C,7.69704,7.44263,0.55737,2,6
+barClose,delay,0,1007,367,removed,67,C removed,7.69704,7.44263,0.55737,2,6
+barClose,delay,0,1007,367,damage,59,C hit 5822 abs 0,7.69704,7.44263,0.55737,2,6
+barClose,delay,0,1007,367,damage,58,C hit 1165 abs 0,7.69704,7.44263,0.55737,2,6
+barClose,delay,0,1007,367,after,0,true false 2.35619 5.49779,7.69704,7.44263,0.55737,2,6
+barClose,delay,0,1007,374,MbarGone,59,,6.99704,6.94766,1.05234,2,6
+barClose,delay,0,1007,374,Cgone,59,,6.99704,6.94766,1.05234,2,6
+barClose,delay,0,1007,384,after,0,true false 2.35619 5.49779,5.71371,6.04021,1.9598,2,6
+barClose,delay,0,1007,391,after,0,true true 2.35619 5.49779,4.89705,5.46274,2.53727,2,6
+barClose,delay,0,1007,397,Mkey,0,w false,4.31371,5.05026,2.94975,2,6
+barClose,direct,1,1007,300,Cpress,3,18278,11.3137,10,-2,2,6
+barClose,direct,1,1007,300,Clocal,0,59 none 6,11.3137,10,-2,2,6
+barClose,direct,1,1007,301,Cbar,59,,11.3137,10,-2,2,6
+barClose,direct,1,1007,301,start,59,1008,11.3137,10,-2,2,6
+barClose,direct,1,1007,301,Canswer,0,CastAnswer(387  6  59  done  0  1216),11.3137,10,-2,2,6
+barClose,direct,1,1007,302,MseesBar,59,Beam 1.01667,11.3137,10,-2,2,6
+barClose,direct,1,1007,317,Mkey,0,w true,11.3137,10,-2,2,6
+barClose,direct,1,1007,347,Mpress,5,100,7.93038,7.60763,0.392378,2,6
+barClose,direct,1,1007,347,Mlocal,0,57 outOfRange 0,7.81371,7.52513,0.474874,2,6
+barClose,direct,1,1007,361,damage,58,C hit 1165 abs 0,6.18038,6.37019,1.62982,2,6
+barClose,direct,1,1007,362,launch,59,C,6.06371,6.28769,1.71231,2,6
+barClose,direct,1,1007,362,removed,67,C removed,6.06371,6.28769,1.71231,2,6
+barClose,direct,1,1007,362,damage,59,C hit 5885 abs 0,6.06371,6.28769,1.71231,2,6
+barClose,direct,1,1007,362,after,0,true false 2.35619 5.49779,6.06371,6.28769,1.71231,2,6
+barClose,direct,1,1007,363,MbarGone,59,,6.06371,6.28769,1.71231,2,6
+barClose,direct,1,1007,363,Cgone,59,,6.06371,6.28769,1.71231,2,6
+barClose,direct,1,1007,372,after,0,true true 2.35619 5.49779,4.89705,5.46274,2.53727,2,6
+barClose,direct,1,1007,386,Mkey,0,w false,3.38038,4.39029,3.60971,2,6
+barClose,delay,1,1007,300,Cpress,3,18278,11.3137,10,-2,2,6
+barClose,delay,1,1007,300,Clocal,0,59 none 6,11.3137,10,-2,2,6
+barClose,delay,1,1007,301,Cbar,59,,11.3137,10,-2,2,6
+barClose,delay,1,1007,306,start,59,1008,11.3137,10,-2,2,6
+barClose,delay,1,1007,312,Canswer,0,CastAnswer(386  6  59  done  0  1216),11.3137,10,-2,2,6
+barClose,delay,1,1007,313,MseesBar,59,Beam 1.01667,11.3137,10,-2,2,6
+barClose,delay,1,1007,328,Mkey,0,w true,11.3137,10,-2,2,6
+barClose,delay,1,1007,358,Mpress,5,100,8.86371,8.26759,-0.267588,2,6
+barClose,delay,1,1007,358,Mlocal,0,57 outOfRange 0,8.74704,8.18509,-0.185092,2,6
+barClose,delay,1,1007,367,launch,59,C,7.69704,7.44263,0.55737,2,6
+barClose,delay,1,1007,367,removed,67,C removed,7.69704,7.44263,0.55737,2,6
+barClose,delay,1,1007,367,damage,59,C hit 5822 abs 0,7.69704,7.44263,0.55737,2,6
+barClose,delay,1,1007,367,damage,58,C hit 1165 abs 0,7.69704,7.44263,0.55737,2,6
+barClose,delay,1,1007,367,after,0,true false 2.35619 5.49779,7.69704,7.44263,0.55737,2,6
+barClose,delay,1,1007,374,MbarGone,59,,6.99704,6.94766,1.05234,2,6
+barClose,delay,1,1007,374,Cgone,59,,6.99704,6.94766,1.05234,2,6
+barClose,delay,1,1007,384,after,0,true false 2.35619 5.49779,5.71371,6.04021,1.9598,2,6
+barClose,delay,1,1007,391,after,0,true true 2.35619 5.49779,4.89705,5.46274,2.53727,2,6
+barClose,delay,1,1007,397,Mkey,0,w false,4.31371,5.05026,2.94975,2,6
+barNorth,direct,0,1007,300,Cpress,3,18278,11.3137,10,-2,2,6
+barNorth,direct,0,1007,300,Clocal,0,59 none 6,11.3137,10,-2,2,6
+barNorth,direct,0,1007,301,Cbar,59,,11.3137,10,-2,2,6
+barNorth,direct,0,1007,301,start,59,1008,11.3137,10,-2,2,6
+barNorth,direct,0,1007,301,Canswer,0,CastAnswer(387  6  59  done  0  1216),11.3137,10,-2,2,6
+barNorth,direct,0,1007,302,MseesBar,59,Beam 1.01667,11.3137,10,-2,2,6
+barNorth,direct,0,1007,317,Mkey,0,w true,11.3137,10,-2,2,6
+barNorth,direct,0,1007,317,Mkey,0,e true,11.3137,10,-2,2,6
+barNorth,direct,0,1007,358,after,0,false false 2.35619 5.49779,8.62247,10,2.78333,2,6
+barNorth,direct,0,1007,361,damage,58,C hit 1165 abs 0,8.4981,10,3.13333,2,6
+barNorth,direct,0,1007,362,stop,59,self,8.45946,10,3.25,2,6
+barNorth,direct,0,1007,362,refused,59,notInSight,8.45946,10,3.25,2,6
+barNorth,direct,0,1007,362,after,0,false false 2.35619 5.49779,8.45946,10,3.25,2,6
+barNorth,direct,0,1007,362,Canswer,0,CastAnswer(448  6  59  notInSight  0  0),8.45946,10,3.25,2,6
+barNorth,direct,0,1007,363,MbarGone,59,,8.45946,10,3.25,2,6
+barNorth,direct,0,1007,363,Cgone,59,,8.45946,10,3.25,2,6
+barNorth,direct,0,1007,386,Mkey,0,w false,8.00028,10,5.93334,2,6
+barNorth,direct,0,1007,386,Mkey,0,e false,8.00028,10,5.93334,2,6
+barNorth,delay,0,1007,300,Cpress,3,18278,11.3137,10,-2,2,6
+barNorth,delay,0,1007,300,Clocal,0,59 none 6,11.3137,10,-2,2,6
+barNorth,delay,0,1007,301,Cbar,59,,11.3137,10,-2,2,6
+barNorth,delay,0,1007,306,start,59,1008,11.3137,10,-2,2,6
+barNorth,delay,0,1007,312,Canswer,0,CastAnswer(386  6  59  done  0  1216),11.3137,10,-2,2,6
+barNorth,delay,0,1007,313,MseesBar,59,Beam 1.01667,11.3137,10,-2,2,6
+barNorth,delay,0,1007,328,Mkey,0,w true,11.3137,10,-2,2,6
+barNorth,delay,0,1007,328,Mkey,0,e true,11.3137,10,-2,2,6
+barNorth,delay,0,1007,367,launch,59,C,9.12215,10,1.61667,2,6
+barNorth,delay,0,1007,367,removed,67,C removed,9.12215,10,1.61667,2,6
+barNorth,delay,0,1007,367,damage,59,C hit 5822 abs 0,9.12215,10,1.61667,2,6
+barNorth,delay,0,1007,367,damage,58,C hit 1165 abs 0,9.12215,10,1.61667,2,6
+barNorth,delay,0,1007,367,after,0,true false 2.35619 5.49779,9.12215,10,1.61667,2,6
+barNorth,delay,0,1007,374,MbarGone,59,,8.80721,10,2.31667,2,6
+barNorth,delay,0,1007,374,Cgone,59,,8.80721,10,2.31667,2,6
+barNorth,delay,0,1007,377,after,0,false false 2.35619 5.49779,8.62247,10,2.78333,2,6
+barNorth,delay,0,1007,397,Mkey,0,w false,8.06226,10,5,2,6
+barNorth,delay,0,1007,397,Mkey,0,e false,8.06226,10,5,2,6
+barNorth,direct,1,1007,300,Cpress,3,18278,11.3137,10,-2,2,6
+barNorth,direct,1,1007,300,Clocal,0,59 none 6,11.3137,10,-2,2,6
+barNorth,direct,1,1007,301,Cbar,59,,11.3137,10,-2,2,6
+barNorth,direct,1,1007,301,start,59,1008,11.3137,10,-2,2,6
+barNorth,direct,1,1007,301,Canswer,0,CastAnswer(387  6  59  done  0  1216),11.3137,10,-2,2,6
+barNorth,direct,1,1007,302,MseesBar,59,Beam 1.01667,11.3137,10,-2,2,6
+barNorth,direct,1,1007,317,Mkey,0,w true,11.3137,10,-2,2,6
+barNorth,direct,1,1007,317,Mkey,0,e true,11.3137,10,-2,2,6
+barNorth,direct,1,1007,358,after,0,false false 2.35619 5.49779,8.62247,10,2.78333,2,6
+barNorth,direct,1,1007,361,damage,58,C hit 1165 abs 0,8.4981,10,3.13333,2,6
+barNorth,direct,1,1007,362,stop,59,self,8.45946,10,3.25,2,6
+barNorth,direct,1,1007,362,refused,59,notInSight,8.45946,10,3.25,2,6
+barNorth,direct,1,1007,362,after,0,false false 2.35619 5.49779,8.45946,10,3.25,2,6
+barNorth,direct,1,1007,362,Canswer,0,CastAnswer(448  6  59  notInSight  0  0),8.45946,10,3.25,2,6
+barNorth,direct,1,1007,363,MbarGone,59,,8.45946,10,3.25,2,6
+barNorth,direct,1,1007,363,Cgone,59,,8.45946,10,3.25,2,6
+barNorth,direct,1,1007,386,Mkey,0,w false,8.00028,10,5.93334,2,6
+barNorth,direct,1,1007,386,Mkey,0,e false,8.00028,10,5.93334,2,6
+barNorth,delay,1,1007,300,Cpress,3,18278,11.3137,10,-2,2,6
+barNorth,delay,1,1007,300,Clocal,0,59 none 6,11.3137,10,-2,2,6
+barNorth,delay,1,1007,301,Cbar,59,,11.3137,10,-2,2,6
+barNorth,delay,1,1007,306,start,59,1008,11.3137,10,-2,2,6
+barNorth,delay,1,1007,312,Canswer,0,CastAnswer(386  6  59  done  0  1216),11.3137,10,-2,2,6
+barNorth,delay,1,1007,313,MseesBar,59,Beam 1.01667,11.3137,10,-2,2,6
+barNorth,delay,1,1007,328,Mkey,0,w true,11.3137,10,-2,2,6
+barNorth,delay,1,1007,328,Mkey,0,e true,11.3137,10,-2,2,6
+barNorth,delay,1,1007,367,launch,59,C,9.12215,10,1.61667,2,6
+barNorth,delay,1,1007,367,removed,67,C removed,9.12215,10,1.61667,2,6
+barNorth,delay,1,1007,367,damage,59,C hit 5822 abs 0,9.12215,10,1.61667,2,6
+barNorth,delay,1,1007,367,damage,58,C hit 1165 abs 0,9.12215,10,1.61667,2,6
+barNorth,delay,1,1007,367,after,0,true false 2.35619 5.49779,9.12215,10,1.61667,2,6
+barNorth,delay,1,1007,374,MbarGone,59,,8.80721,10,2.31667,2,6
+barNorth,delay,1,1007,374,Cgone,59,,8.80721,10,2.31667,2,6
+barNorth,delay,1,1007,377,after,0,false false 2.35619 5.49779,8.62247,10,2.78333,2,6
+barNorth,delay,1,1007,397,Mkey,0,w false,8.06226,10,5,2,6
+barNorth,delay,1,1007,397,Mkey,0,e false,8.06226,10,5,2,6
+confirm,step,0,801,1218,launch,61,C,3.97852,8.7469,12.2877,5.25663,14.1973
+confirm,step,0,801,1236,damage,54,M hit 638 abs 0,6.04128,8.7469,12.2877,3.23634,14.7637
+confirm,step,0,801,1260,keyC,69,,8.63431,8.7469,12.2877,0.574471,15.0739
+confirm,step,0,801,1260,launch,69,C,9.33431,8.7469,12.2877,-0.088083,15.2997
+confirm,step,0,801,1278,launch,65,C,12.1702,8.7469,12.2877,-3.01143,15.427
+confirm,step,0,801,1298,removed,67,C replaced,14.2186,8.7469,12.2877,-5.25128,14.7817
+confirm,step,0,801,1298,damage,65,C hit 1506 abs 0,14.2186,8.7469,12.2877,-5.25128,14.7817
+confirm,step,0,801,1320,damage,58,C hit 1165 abs 0,16.3838,8.7469,12.2877,-7.57582,13.701
+confirm,step,0,801,1338,removed,61,M expired,18.0741,8.7469,12.2877,-9.32541,12.5426
+confirm,step,0,801,1343,after,0,true false 2.55745 5.37926,17.9493,8.16547,12.2406,-9.78376,12.1818
+confirm,step,0,801,1356,launch,65,C,17.5874,6.66051,12.0542,-10.9041,11.1604
+confirm,step,0,801,1365,after,0,true false -2.95271 5.55857,17.3092,5.62634,11.8732,-11.6193,10.392
+confirm,step,0,801,1366,after,0,true false -2.95271 5.55857,17.2778,5.51175,11.8513,-11.6966,10.3046
+confirm,step,1,801,1218,launch,61,C,3.81143,7.43071,13.1264,3.91826,14.6061
+confirm,step,1,801,1260,keyC,69,,8.47575,7.43071,13.1264,-0.824868,15.0457
+confirm,step,1,801,1260,launch,69,C,9.17575,7.43071,13.1264,-1.50668,15.2042
+confirm,step,1,801,1278,launch,65,C,12.7793,7.43071,13.1264,-5.17856,15.2039
+confirm,step,1,801,1299,removed,67,C replaced,14.8852,7.43071,13.1264,-7.41497,14.2097
+confirm,step,1,801,1299,damage,65,C hit 1510 abs 0,14.8852,7.43071,13.1264,-7.41497,14.2097
+confirm,step,1,801,1320,damage,58,C hit 1165 abs 0,16.9077,7.43071,13.1264,-9.47533,12.889
+confirm,step,1,801,1338,removed,61,M expired,18.5636,7.43071,13.1264,-11.063,11.5169
+confirm,step,1,801,1343,after,0,true false 2.61473 5.50539,18.4297,6.85731,13.0191,-11.4723,11.1013
+confirm,step,1,801,1344,keyM,68,,18.4297,6.85731,13.0191,-11.4723,11.1013
+confirm,step,1,801,1344,launch,68,M,17.8166,6.16111,12.9463,-11.5504,11.0146
+confirm,step,1,801,1356,launch,65,C,10.4812,-2.19328,12.0722,-12.457,9.94853
+confirm,step,1,801,1365,after,0,true false -2.77877 5.68088,5.16333,-8.45907,11.4166,-13.0727,9.09827
+confirm,step,1,801,1366,damage,0,M hit 691 abs 0,4.62076,-9.15527,11.3437,-13.1388,9.00213
+confirm,step,1,801,1366,after,0,true true -2.77877 5.68088,4.62076,-9.15527,11.3437,-13.1388,9.00213
+confirm,step,1,801,1368,launch,54,M,4.09923,-9.98043,11.2574,-13.2667,8.80704
+confirm,step,1,801,1368,damage,54,M hit 222 abs 0,4.09923,-9.98043,11.2574,-13.2667,8.80704
+confirm,step,1,801,1374,removed,67,C replaced,4.08858,-10.6188,10.973,-13.6332,8.21074
+confirm,step,1,801,1374,damage,65,C hit 1504 abs 0,4.08858,-10.6188,10.973,-13.6332,8.21074

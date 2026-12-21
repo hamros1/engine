@@ -1,10 +1,16 @@
 # Status
 
-**Combined solo playtest.** [Start a rematch](#practice-in-one-window). Both Lunges, Dash,
+**Combined solo playtest on main at `2923396`.** [Start a rematch](#practice-in-one-window). Both Lunges, Dash,
 instant Pin, the shared tendril and Impale knockback are active. Both types
 of travel use the same ordered transitions. Camera and smoothing are unchanged.
 
-**Shared tendril experiment for review.** On this branch, launching Lash gives
+See [gameplay TODOs](ROADMAP.md#gameplay-todos), [the research guide](research/guide.md),
+[playtest evidence](research/README.md) and [the technical review](research/technical/README.md#coverage).
+[Strain and Overgrowth](research/Strain.md) have a separate baseline and two isolated comparisons.
+None of those builds ships in this documentation merge. The [Dash and Lunge review](ROADMAP.md#dash-and-lunge)
+separates the tactical choice from the visual treatment.
+
+**Shared tendril in the playtest.** Launching Lash gives
 up the attacker's Bind, even on a miss or against a different enemy. Both still
 cost 25 Energy. Loading now rejects mixed-target holds and a releasing
 spell that refunds on a miss. Compare [the rematches](audit/living-weapon-numbers.md#shared-tendril-at-ordinary-cost)
@@ -36,7 +42,7 @@ The first legal Lunge uses the existing travel submission check, even
 while the displayed target is still too close. At a wall it can stay too
 close in the simulation too. There is no automatic retry.
 
-**Directional Dash in review.** Both Living Weapon specs use F with a movement direction.
+**Directional Dash on main.** Both Living Weapon specs use F with a movement direction.
 See [the rules](audit/living-weapon-numbers.md#part-4-dash) and
 [the delayed queue and Pin measurements](audit/audit-14-prediction.md#directional-dash).
 Rebuild both ends for CastSpell. Against `d5a833d`, the 42,000 movement records,
@@ -611,6 +617,7 @@ finish. *No*: at most mentioned. **A subject that is not *yes* gets researched b
 | Queues, matchmaking, battlegrounds, arena rating | Yes | audit 6 §8-10. Alterac, Strand and Isle in one emulator only | Public matches |
 | Chat, groups, guilds, moderation | Yes | audit 6 §1-7, 13 | Public matches |
 | What the interface shows: frames, bars, tooltips, targeting, macros | Yes | audit 6 §14-21 | Client slice |
+| Combat UI, inspection and a social zone between matches | Partly | [Audit 28](audit/audit-28-ui-and-social-hub.md) and [recommended order](ROADMAP.md#combat-ui-and-the-social-zone). Inspection permissions, duel boundaries, reset and transfer rules remain open. | Plan ally selection before healer testing. New proposals await approval. |
 | The interface toolkit: layout, text, fonts, input, focus | Yes | audit 10. Text input for East Asian languages and small text are untested | `ui` |
 | Animation: states, blending, upper body while running, timing of hits | Yes | audit 7, measured on the human male, and built. Only single pictures were looked at | `render`, client slice |
 | Assets that are free to use | Yes | [Intake](audit/step-4b-assets.md), [credits](../assets/CREDITS.md) and [body and court](audit/step-4b.md), [Rogue](audit/step-4c.md). Check each later addition separately | Step 4c |
@@ -636,10 +643,18 @@ finish. *No*: at most mentioned. **A subject that is not *yes* gets researched b
 | How modern WoW makes a hit feel heavy | Partly | [Audit 20](audit/audit-20-modern-hits.md): shake, trails, body and timing from client 12.1.5's tables. Not sounds, and the game was not run | Tuning of effects |
 | Buttons that light up | Partly | [Audit 21](audit/audit-21-button-glow.md): when, how and how long, from client 12.1.5. 90 rows of an unknown type, and the game was not run | Glow on a ready Impale and Beam |
 | WildStar's telegraphs and abilities | Partly | [Audit 19](audit/audit-19-wildstar.md): shapes, warning times and ideas from build 16042. Not tried in our game, later tiers and talents not read | Shapes on the ground; each new class |
+| Anime powers, ninja movement and combat warnings | Partly | [Powers and counterplay](audit/audit-22-anime-powers.md), [movement and WildStar follow-up](audit/audit-23-ninja-movement.md). Research only. | References for review |
+| Weapon silhouettes and movement | Partly | [Visual directions for all ten specs](ROADMAP.md#weapon-silhouettes-and-movement). The Living Weapon melee's sword and dagger remain test equipment. | Review forearm blades and stance before choosing final animations. No new assets or implementation approved. |
+| Anime fight rhythm, impact and burst | Partly | [Audit 26](audit/audit-26-combat-rhythm.md) covers five scene studies, attack cues, recovery and casting. The eight-yard duel is calculated and awaits replay. | [Comparisons and rejection criteria](ROADMAP.md#combat-rhythm-and-impact). No prototype or implementation approved. |
+| Living Weapon biological resources | Partly | [Audit 27](audit/audit-27-biological-resources.md) compares melee commitments, caster ammunition and what opponents can read. The timing examples are calculated. The Energy waiver differs from the paid release now playable. | [Experiments and rejection criteria](ROADMAP.md#living-weapon-resources). Energy and Mana remain. No primary resource replacement approved. |
+| Anime scenes, village life, missions and progression | Partly | [Audit 29](audit/audit-29-anime-scenes.md) connects specific scenes to player choices and [rejection criteria](ROADMAP.md#anime-scenes-and-playable-rules). | Design research. No new mode, map or progression system approved. |
+| Experimental gameplay mechanics | Partly | [Proposals and rejection criteria](ROADMAP.md#experimental-gameplay-mechanics) for combat rhythm, movement, duels and team fights. | Review [tendril and Pin outcomes](ROADMAP.md#living-weapon-duel) and [isolated Strain comparisons](ROADMAP.md#strain-and-overgrowth). |
+| Living Weapon, casting while moving and skill through rematches | Partly | [Duel calculations, alternatives and rejection tests](audit/audit-24-living-weapon.md). No gameplay change. Human comparisons remain open. | [Roadmap playtests](ROADMAP.md#living-weapon-playtests) during 4d1 and 4d2 |
+| Class weaknesses, talent pairs and team play | Partly | [Roster research and source index](audit/audit-25-classes-and-talents.md). Draft kits remain unapproved. | Compare existing choices first, team tests when supported |
+| Movement and cast timing | Partly | [Original investigation](audit/movement-investigation.md) at `eae1f41` and [later branch evidence](audit/movement-investigation.md#the-running-jump-at-step-7000) through `e4ac02a`. | Same-step casting is merged. Late direction and cross-step association remain separate. |
 | What WoW changed after 3.3.5a, and why | Yes | audit 13, from public sources, some seen only as search summaries | Tuning |
 
-**Limits of all of it.** The rules come from emulators and a decompiled client, and emulators may share each other's mistakes. Nothing was compared with
-recordings of the real game. Each report ends with a list of what it did not check.
+**Limits of the references.** Emulators can share mistakes. The WoW rules research used client data and code without a recording comparison. For our own design, distinguish scene references, calculations, deterministic replays and human experience. Read the limitations in each study.
 
 ## Open decisions
 
