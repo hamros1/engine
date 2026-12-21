@@ -212,7 +212,7 @@ final class Fight
     {
         if (online)
             return online.screen(play);
-        return play.presentation.models.view(play.world, play.own, play.targeting.target, play.bar, play.actions.plates);
+        return play.presentation.models.view(play.world, play.own, play.targeting.target, play.targeting.focus, play.bar, play.actions.plates);
     }
 
     /// Report notices at their original points within a step.
@@ -258,6 +258,8 @@ final class Fight
             drain();
             if (play.targeting.target && !play.world.exists(play.targeting.target))
                 play.targeting.target = UnitId.init;
+            if (play.targeting.focus && !play.world.exists(play.targeting.focus))
+                play.targeting.focus = UnitId.init;
         }
         travel(left - shown);
     }
@@ -280,7 +282,7 @@ final class Fight
 
     package Visuals visuals() { return play.presentation.visuals; }
 
-    package const(Hud) display() const
+    package inout(Hud) display() inout
     {
         return play.presentation.hud;
     }

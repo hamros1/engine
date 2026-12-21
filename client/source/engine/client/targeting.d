@@ -62,6 +62,7 @@ struct Targeting
     private enum double forgetsAfter = 3000, sortsAgainAfter = 1000;
 
     UnitId target;
+    UnitId focus;            /// somebody to keep an eye on, and to cast at without selecting them
     bool hasPress;           /// A press in a valid viewport, including empty sky.
     UnitId pressed;          /// winner at button-down, or none if it has since left
     MouseButton clicked;
@@ -140,6 +141,7 @@ struct Targeting
     void renumber(const Moves moves)
     {
         target = moves.now(target);
+        focus = moves.now(focus);
         pressed = moves.now(pressed);
         picked = moves.now(picked);
         UnitId[] kept;
@@ -262,12 +264,13 @@ version (unittest)
     player.next(all, Vec3.init, 0, 0, false);
     player.next(all, Vec3.init, 0, 100, false);
     assert(player.target.value == 3);
+    player.focus = UnitId(4);
     player.renumber(Moves([UnitId(1), UnitId(3), UnitId(4)]));
-    assert(player.target.value == 2);
+    assert(player.target.value == 2 && player.focus.value == 3);
     player.next([enemy(2, 20, 0), enemy(3, 10, 0)], Vec3.init, 0, 200, false);
     assert(player.target.value == 3);
     player.renumber(Moves([UnitId(1), UnitId(2)]));
-    assert(!player.target);
+    assert(!player.target && !player.focus);
 }
 
 @safe unittest // the dead and the far are passed over, and the cone is 30 degrees to each side

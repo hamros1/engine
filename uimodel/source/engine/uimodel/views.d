@@ -68,10 +68,13 @@ struct ScreenView
 {
     PlateView[] plates;
     bool hasTarget;
-    UnitView player, target;
+    UnitView player, target, focus;
     ubyte comboPoints;              /// of the player on this target
     SlotView[12] slots;
 }
+
+/// Whose frame it is.
+enum FrameOf : ubyte { player, target, focus }
 
 /// How a cast came to its end.
 enum CastEnd : ubyte { launched, interrupted }

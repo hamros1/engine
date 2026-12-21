@@ -21,6 +21,7 @@ size = 119, 41
 point = topLeft
 offset = 106, -22
 colour = backdrop
+clickable = true
 
 [player_portrait]
 screen = player
@@ -31,6 +32,7 @@ size = 64, 64
 point = topLeft
 offset = 42, -12
 picture = interface/targetingframe/ui-classes-circles
+clickable = true
 
 [player_health]
 screen = player
@@ -222,6 +224,7 @@ size = 119, 41
 point = topRight
 offset = -106, -22
 colour = backdrop
+clickable = true
 
 [target_nameBack]
 screen = target
@@ -242,6 +245,7 @@ size = 64, 64
 point = topRight
 offset = -42, -12
 picture = interface/targetingframe/ui-classes-circles
+clickable = true
 
 [target_health]
 screen = target
@@ -371,6 +375,16 @@ point = center
 offset = -50, 3
 style = small
 text = Dead
+
+# Where the smaller copy of the target's screen lies, in the units of that copy.
+[focus_root]
+screen = focus
+name = root
+kind = frame
+strata = low
+size = 232, 100
+point = topLeft
+offset = 250, -240
 
 [castBar_root]
 screen = castBar
@@ -574,6 +588,7 @@ name = root
 kind = frame
 size = 36, 36
 point = bottomLeft
+clickable = true
 
 [actionButton_icon]
 screen = actionButton

@@ -5,10 +5,12 @@ import engine.client.buttons : Aura, Button;
 import engine.client.models : Models;
 import engine.core.math : Vec2, Vec4;
 import engine.scene.flat : DrawList;
-import engine.ui.ui : Ui, WidgetId, wrapText;
-import engine.uimodel.views : TooltipView;
+import engine.ui.ui : Ui, WidgetId;
+import engine.ui.wrap : wrapText;
+import engine.uimodel.views : FrameOf, TooltipView;
 import std.algorithm : max, min;
 import std.math : floor, round;
+import std.traits : EnumMembers;
 
 package final class TooltipBox
 {
@@ -35,7 +37,7 @@ package final class TooltipBox
     }
 
     void showTooltip(ref DrawList list, Ui hud, Vec2 window, float[2] pointer, Models models, const Button[] buttons,
-        const Aura[] player, const Aura[] target)
+        const Aura[] player, const Aura[] target, const Aura[] focus)
     {
         // Both sets draw borders beyond the bar's frame. Include the two outer edges.
         Vec4 barBounds()
@@ -47,12 +49,10 @@ package final class TooltipBox
         foreach (i, ref button; buttons)
             if (hud.contains(button.root, pointer))
                 return draw(list, models.buttonTooltip(i), window, barBounds());
-        foreach (ref icon; player)
-            if (hud.contains(icon.root, pointer))
-                return draw(list, models.auraTooltip(false, icon.index), window, barBounds());
-        foreach (ref icon; target)
-            if (hud.contains(icon.root, pointer))
-                return draw(list, models.auraTooltip(true, icon.index), window, barBounds());
+        foreach (whose; [EnumMembers!FrameOf])
+            foreach (ref icon; whose == FrameOf.player ? player : whose == FrameOf.target ? target : focus)
+                if (hud.contains(icon.root, pointer))
+                    return draw(list, models.auraTooltip(whose, icon.index), window, barBounds());
     }
 
     private void draw(ref DrawList list, const TooltipView tip, Vec2 window, Vec4 bounds)

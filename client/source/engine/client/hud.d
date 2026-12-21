@@ -2,10 +2,12 @@
 /// those of WoW's interface files and WorldText.cpp, unless they say otherwise.
 module engine.client.hud;
 
-import engine.client.auras : showPlayerAuras, showTargetAuras;
+import engine.client.auras : showPlayerAuras;
 import engine.client.buttons;
+import engine.client.castbar : CastBar;
 import engine.client.errorlines : ErrorLines;
 import engine.client.models : Models;
+import engine.client.otherframe : OtherFrame;
 import engine.client.tooltipbox : TooltipBox;
 import engine.client.unitframe : UnitFrame;
 import engine.core.math : Mat4, Vec2, Vec3, Vec4;
@@ -21,6 +23,16 @@ import std.math : abs, ceil, round, sqrt;
 
 enum NumberKind : ubyte { damage, critical, word }
 
+/// Something of the interface that takes a click.
+struct Spot
+{
+    enum Kind : ubyte { none, button, frame }
+
+    Kind kind;
+    size_t slot;            /// of a button
+    FrameOf frame;
+}
+
 final class Hud
 {
     private Ui ui;
@@ -33,12 +45,14 @@ final class Hud
     private Vec2 window;
     private float barWidth;
 
-    private UnitFrame player, target;
-    private CastBar ownCast, targetCast;
+    private enum float focusScale = 0.75f;  // TargetFrame.lua:17
+    private UnitFrame player;
+    private CastBar ownCast;
+    private OtherFrame target, focus;
     private Button[12] buttons;
     private WidgetId combo;
     private WidgetId[2] hit;                /// plain and critical
-    private Aura[] playerAuras, targetAuras;
+    private Aura[] playerAuras;
     private ErrorLines errors;
     private Number[] numbers;
     private Plate[] plates;                 /// each above the one before it
@@ -57,10 +71,13 @@ final class Hud
         ui = new Ui(widgets, styles, colours);
         tooltip = new TooltipBox(new Ui(widgets, styles, colours), colour("white"), colour("tooltipYellow"));
         player = UnitFrame(ui, ui.create("player"));
-        target = UnitFrame(ui, ui.create("target"));
+        target = OtherFrame(ui, ui.create("target"));
+        const place = ui.create("focus");
+        ui[place].scale = focusScale;
+        focus = OtherFrame(ui, ui.create("target", place));
+        ui[focus.root].offset = Vec2.init;
         hit = [ui.part(player.root, "hit"), ui.part(player.root, "hitCritical")];
         ownCast = CastBar(ui, ui.create("castBar"));
-        targetCast = CastBar(ui, ui.create("targetCast", target.root));
         combo = ui.create("combo", target.root);
         const bar = ui.create("actionBar");
         barWidth = ui[bar].size.x;
@@ -102,7 +119,7 @@ final class Hud
         numbers = null;
         foreach (part; hit)
             ui[part].text = null;
-        ownCast.state = targetCast.state = CastBar.State.idle;
+        ownCast.state = target.cast_.state = focus.cast_.state = CastBar.State.idle;
         plateStates = null;
         plateViews = null;
         foreach (ref button; buttons)
@@ -126,13 +143,14 @@ final class Hud
         hitAge = 0;
     }
 
-    void castEnded(bool ofTarget, CastEnd how)
+    void castEnded(FrameOf whose, CastEnd how)
     {
-        if (ofTarget)
+        if (whose == FrameOf.target)
             foreach (ref plate; plateViews)
                 if (plate.isTarget && how == CastEnd.launched && plate.unit in plateStates)
                     plateStates[plate.unit].castDone();
-        (ofTarget ? targetCast : ownCast).end(ui, how, how == CastEnd.launched ? colour("castDone") : colour("castStopped"));
+        auto bar = whose == FrameOf.player ? &ownCast : whose == FrameOf.target ? &target.cast_ : &focus.cast_;
+        bar.end(ui, how, how == CastEnd.launched ? colour("castDone") : colour("castStopped"));
     }
 
     /// Over which places numbers fly now, the oldest first.
@@ -157,15 +175,33 @@ final class Hud
     /// Another target: what the old one did is forgotten.
     void targetChanged()
     {
-        targetCast.state = CastBar.State.idle;
+        target.cast_.state = CastBar.State.idle;
+    }
+
+    void focusChanged()
+    {
+        focus.cast_.state = CastBar.State.idle;
+    }
+
+    /// What takes a click at this place in the window, as of the last picture.
+    Spot spotAt(float x, float y) const
+    {
+        const root = ui.clickableAt([x, y]);
+        if (!root)
+            return Spot.init;
+        foreach (i, ref button; buttons)
+            if (button.root == root)
+                return Spot(Spot.Kind.button, i);
+        const frame = root == player.root ? FrameOf.player : root == target.root ? FrameOf.target : FrameOf.focus;
+        return Spot(Spot.Kind.frame, 0, frame);
     }
 
     void show(const ScreenView view, float seconds)
     {
         player.show(ui, view.player, colour("hostile"), colour("friendly"));
-        target.show(ui, view.target, colour("hostile"), colour("friendly"));
+        target.show(ui, view.target, seconds, colour("hostile"), colour("friendly"), colour("casting"));
+        focus.show(ui, view.focus, seconds, colour("hostile"), colour("friendly"), colour("casting"));
         ownCast.show(ui, view.player.cast_, seconds, colour("casting"));
-        targetCast.show(ui, view.target.cast_, seconds, colour("casting"));
 
         ui[combo].shown = view.comboPoints > 0;
         foreach (i; 1 .. 6)
@@ -174,7 +210,6 @@ final class Hud
         foreach (i, ref button; buttons)
             button.show(ui, view.slots[i], seconds, [colour("white"), colour("buttonLacksPower"), colour("buttonUnusable"),
                 colour("buttonTooFar"), colour("grey"), colour("error")]);
-        showTargetAuras(ui, target.root, targetCast.root, targetAuras, view.target.auras);
         showPlayerAuras(ui, playerAuras, view.player.auras);
         errors.show(ui, seconds);
         hitAge += seconds;
@@ -252,85 +287,13 @@ final class Hud
         }
         auto list = drawButtons(ui, buttons, quads, colour("casting"), colour("white"));
         if (models)
-            tooltip.showTooltip(list, ui, window, pointerPosition, models, buttons, playerAuras, targetAuras);
+            tooltip.showTooltip(list, ui, window, pointerPosition, models, buttons, playerAuras, target.auras, focus.auras);
         return list;
     }
 
     private ref const(Font) font(string style) const
     {
         return fonts[styleNames[style].value - 1];
-    }
-}
-
-private struct CastBar
-{
-    enum State : ubyte { idle, casting, over }
-
-    WidgetId root;
-    State state;
-    private WidgetId bar, name, stopped, icon, spark, flash;
-    private float hold = 0, shine = 0, alpha = 1;
-    private bool shines;
-
-    this(Ui ui, WidgetId root)
-    {
-        this.root = root;
-        bar = ui.part(root, "bar");
-        name = ui.part(root, "text");
-        static foreach (part; ["stopped", "icon", "spark", "flash"])
-            mixin(part) = ui.part(root, part);
-    }
-
-    /// Green and a flash, or red for a second. Then it fades.
-    void end(Ui ui, CastEnd how, Vec4 colour)
-    {
-        if (state != State.casting)
-            return;
-        state = State.over;
-        shines = how == CastEnd.launched;
-        hold = shines ? 0 : 1;
-        shine = 0;
-        alpha = 1;
-        ui[bar].share = 1;
-        ui[bar].colour = colour;
-        ui[spark].shown = false;
-        ui[name].shown = shines;
-        ui[stopped].shown = !shines;
-    }
-
-    void show(Ui ui, const ref CastView cast_, float seconds, Vec4 colour)
-    {
-        if (cast_.active)
-        {
-            state = State.casting;
-            const share = cast_.total > 0 ? clamp(cast_.done / cast_.total, 0, 1) : 1;
-            ui[bar].share = share;
-            ui[bar].colour = colour;
-            ui[name].text = cast_.name;
-            ui[icon].picture = AssetId.of(cast_.picture);
-            ui[spark].offset = Vec2(share * ui[root].size.x, 2);
-            ui[spark].shown = ui[name].shown = true;
-            ui[stopped].shown = false;
-            shine = 0;
-            alpha = 1;
-        }
-        else if (state == State.casting)
-            state = State.idle;
-        else if (state == State.over)
-        {
-            // WoW counts in frames, a fifth and a twentieth in each; this is the same at 60 a second
-            if (hold > 0)
-                hold -= seconds;
-            else if (shines && shine < 1)
-                shine = min(1, shine + 12 * seconds);
-            else
-                alpha -= 3 * seconds;
-            if (alpha <= 0)
-                state = State.idle;
-        }
-        ui[root].shown = state != State.idle;
-        ui[root].alpha = max(0, alpha);
-        ui[flash].alpha = shine;
     }
 }
 

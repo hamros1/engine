@@ -313,10 +313,12 @@ final class Online
         if (!entered)
         {
             const moves = view.moves;
-            const selected = play.targeting.target;
+            const selected = play.targeting.target, focus = play.targeting.focus;
             play.targeting.renumber(moves);
             if (selected && !play.targeting.target)
                 play.presentation.hud.targetChanged();
+            if (focus && !play.targeting.focus)
+                play.presentation.focused();
             play.presentation.arrange(play.own, sides, moves);
         }
         else
@@ -324,6 +326,7 @@ final class Online
             play.presentation.speaker.hush();
             play.targeting = Targeting.init;
             play.presentation.hud.targetChanged();
+            play.presentation.focused();
             play.presentation.begin(play.world, play.own, sides);
             play.actions.controls.camera = FollowCamera(sides[play.own.value - 1].fighter.eyes, play.world.rules.movement.bodyHeight);
             play.bar = sides[play.own.value - 1].bar;
@@ -332,7 +335,7 @@ final class Online
 
     ScreenView screen(Play play)
     {
-        return play.presentation.models.connected(play.world, play.own, play.targeting.target, play.bar, play.actions.plates,
+        return play.presentation.models.connected(play.world, play.own, play.targeting.target, play.targeting.focus, play.bar, play.actions.plates,
             view.names, client.world.casts.shown, client.nowMs);
     }
 }

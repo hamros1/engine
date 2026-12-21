@@ -28,7 +28,7 @@ import engine.game.unit : UnitId;
 import engine.game.world : World;
 import engine.scene.flat : DrawList;
 import engine.scene.frame : AssetId, Frame, GroundMark, Instance;
-import engine.uimodel.views : CastEnd;
+import engine.uimodel.views : CastEnd, FrameOf;
 import std.conv : text;
 import std.sumtype : match;
 
@@ -113,6 +113,11 @@ final class Presentation
     {
         hud.targetChanged();
         sounds.selected(target.value != 0, enemy);
+    }
+
+    void focused()
+    {
+        hud.focusChanged();
     }
 
     bool press(SpellId spell, UnitId target, uint request)
@@ -204,12 +209,13 @@ final class Presentation
         sounds.heard([event]);
     }
 
-    void describe(const ref GameEvent event, UnitId target)
+    void describe(const ref GameEvent event, UnitId target, UnitId focus)
     {
         void ended(UnitId caster, CastEnd how)
         {
-            if (caster == own || caster == target)
-                hud.castEnded(caster != own, how);
+            foreach (i, unit; [own, target, focus])
+                if (caster == unit)
+                    hud.castEnded(cast(FrameOf) i, how);
         }
 
         event.match!(

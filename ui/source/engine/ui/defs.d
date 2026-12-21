@@ -59,6 +59,7 @@ alias TextStyleId = Id!"text style";
     ubyte raise;                        /// levels above its parent, beside the one that a frame always has
     Layer layer;
     bool hidden;
+    bool clickable;                     /// takes a click for its screen
 
     Vec2 size;
     bool fill;                          /// covers its parent. Otherwise it needs at least one anchor

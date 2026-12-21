@@ -7,6 +7,7 @@ import engine.scene.font : Font;
 import engine.scene.frame : AssetId;
 import engine.ui.defs;
 import engine.ui.layout : Anchor, arrange, Box;
+import engine.ui.wrap : wrapText;
 import std.algorithm : clamp, max, min, sort, SwapStrategy;
 import std.math : round;
 
@@ -41,6 +42,7 @@ struct Widget
     private uint age, level;
     private bool used;
     private Vec4 place;
+    private float letters = 1;      /// times the size that its font was made for
 }
 
 /// Units to the pixels of a window that is this high: WoW's automatic scale, at least 0.9 of the height. A player's own choice comes with the settings.
@@ -199,6 +201,35 @@ final class Ui
         return widget.shown && pointer[0] >= p.x && pointer[0] < p.z && pointer[1] >= p.y && pointer[1] < p.w;
     }
 
+    /// The root of the screen that takes a click here: the one on top, as of the last draw.
+    WidgetId clickableAt(float[2] pointer) const
+    {
+        uint best;
+        foreach (i; 1 .. cast(uint) widgets.length)
+            if (widgets[i].used && widgets[i].def.clickable && isShown(i) && contains(WidgetId(i, widgets[i].age), pointer)
+                && (!best || rank(i) >= rank(best)))
+                best = i;
+        if (!best)
+            return WidgetId.init;
+        const root = widgets[best].root;
+        return WidgetId(root, widgets[root].age);
+    }
+
+    private bool isShown(uint index) const
+    {
+        for (; index; index = widgets[index].parent)
+            if (!widgets[index].shown)
+                return false;
+        return true;
+    }
+
+    /// WoW's order: strata, level, layer, and text above pictures. What is left has no order in WoW; here it is that of the rows.
+    private uint rank(uint index) const
+    {
+        const def = widgets[index].def;
+        return widgets[widgets[index].root].def.strata << 24 | widgets[index].level << 8 | def.layer << 4 | (def.kind == Kind.text);
+    }
+
     ref const(Font) fontOf(WidgetId id) const return
     {
         return fonts[widgets[check(id)].def.style.value - 1];
@@ -237,7 +268,9 @@ final class Ui
             Box box = {name: def.name, size: widget.size, scale: boxes[above].scale * widget.scale};
             if (def.kind == Kind.text)
             {
-                const height = fonts[def.style.value - 1].height, width = fonts[def.style.value - 1].widthOf(widget.text);
+                const letters = styles[def.style.value - 1].inWorld ? 1 : box.scale / pixels;     // those in the world are made for their size
+                widgets[index].letters = letters;
+                const height = fonts[def.style.value - 1].height * letters, width = fonts[def.style.value - 1].widthOf(widget.text) * letters;
                 if (box.size.x == 0)
                     box.size.x = width / box.scale;
                 if (box.size.y == 0)
@@ -266,12 +299,6 @@ final class Ui
         foreach (i; 1 .. widgets.length)
             widgets[i].place = boxes[i].place;
 
-        // WoW's order: strata, level, layer, and text above pictures. What is left has no order in WoW; here it is that of the rows
-        uint rank(uint index) @safe
-        {
-            const def = widgets[index].def;
-            return widgets[widgets[index].root].def.strata << 24 | widgets[index].level << 8 | def.layer << 4 | (def.kind == Kind.text);
-        }
         order.sort!((a, b) => rank(a) < rank(b), SwapStrategy.stable);
         Quad[] quads;
         foreach (index; order)
@@ -288,22 +315,28 @@ final class Ui
         if (def.kind == Kind.text)
         {
             const font = &fonts[def.style.value - 1];
+            const letters = widget.letters, height = font.height * letters;
             void write(const(char)[] line, float top) @safe
             {
                 const shadow = styles[def.style.value - 1].shadow;
-                const width = font.widthOf(line);
+                const width = font.widthOf(line) * letters;
                 const x = def.side == Side.left ? place.x : def.side == Side.right ? place.z - width : (place.x + place.z - width) / 2;
                 const at = Vec2(round(x), round(top));
+                const first = quads.length;
                 if (shadow != Vec2.init)
                     font.write(line, at + Vec2(round(shadow.x * pixels), -round(shadow.y * pixels)),
                         Vec4(0, 0, 0, colour.w), quads);
                 font.write(line, at, colour, quads);
+                if (letters != 1)
+                    foreach (ref quad; quads[first .. $])
+                        quad.place = Vec4(at.x + (quad.place.x - at.x) * letters, at.y + (quad.place.y - at.y) * letters,
+                            at.x + (quad.place.z - at.x) * letters, at.y + (quad.place.w - at.y) * letters);
             }
             if (def.wraps)
             {
                 float top = place.y;
-                const lines = wrapText(*font, widget.text, round(widget.place.z - widget.place.x));
-                const stride = lines.length > 1 ? max(font.height, (place.w - place.y - font.height) / (lines.length - 1)) : font.height;
+                const lines = wrapText(*font, widget.text, round((widget.place.z - widget.place.x) / letters));
+                const stride = lines.length > 1 ? max(height, (place.w - place.y - height) / (lines.length - 1)) : height;
                 foreach (line; lines)
                 {
                     write(line, top);
@@ -311,7 +344,7 @@ final class Ui
                 }
             }
             else
-                write(widget.text, (place.y + place.w - font.height) / 2);
+                write(widget.text, (place.y + place.w - height) / 2);
             return;
         }
         Quad quad = {place: place, part: widget.part, colour: colour, picture: widget.picture, adds: widget.adds};
@@ -357,27 +390,6 @@ final class Ui
     }
 }
 
-/// Keep words intact. Use the same glyph advances for measuring and painting.
-const(char)[][] wrapText(const ref Font font, const(char)[] value, float width) @safe
-{
-    const(char)[][] lines;
-    size_t start, last;
-    foreach (i; 0 .. value.length + 1)
-    {
-        if (i != value.length && value[i] != ' ')
-            continue;
-        if (last > start && font.widthOf(value[start .. i]) > width)
-        {
-            lines ~= value[start .. last];
-            start = last + 1;
-        }
-        last = i;
-    }
-    if (start < value.length)
-        lines ~= value[start .. $];
-    return lines;
-}
-
 version (unittest)
 {
     private Ui sample(const WidgetDef[] defs) @safe
@@ -413,6 +425,34 @@ version (unittest)
     assert(ui.draw.quads[4].colour.w == 0.5);
     ui[top].shown = false;
     assert(ui.draw.quads.length == 1);
+}
+
+@safe unittest // Letters shrink with their screen: 5 by 8 pixels and 6 apart, 2 below the top of a line of 10, at half the size.
+{
+    WidgetDef root = {screen: "s", name: "root", size: Vec2(100, 100), point: Point.topLeft};
+    WidgetDef line = {screen: "s", name: "line", kind: Kind.text, point: Point.topLeft, text: "aa", style: TextStyleId(1)};
+    auto ui = sample([root, line]);
+    const id = ui.create("s");
+    ui[id].scale = 0.5;
+    const quads = ui.draw.quads;
+    assert(quads[2].place == Vec4(0, 1, 2.5, 5) && quads[3].place == Vec4(3, 1, 5.5, 5));
+}
+
+@safe unittest // The one on top takes the click, for its whole screen. Not what is hidden, also inside something hidden, nor what takes none.
+{
+    WidgetDef holder = {screen: "holder", name: "holder", size: Vec2(200, 100), point: Point.topLeft};
+    WidgetDef root = {screen: "s", name: "root", size: Vec2(100, 100), point: Point.topLeft};
+    WidgetDef part = {screen: "s", name: "part", kind: Kind.picture, size: Vec2(50, 50), point: Point.topLeft, clickable: true};
+    WidgetDef cover = {screen: "cover", name: "cover", kind: Kind.picture, strata: Strata.tooltip, size: Vec2(200, 200), point: Point.topLeft};
+    auto ui = sample([holder, root, part, cover]);
+    const under = ui.create("s"), inside = ui.create("holder"), over = ui.create("s", inside);
+    ui.create("cover");
+    ui.draw();
+    assert(ui.clickableAt([10, 10]) == over && !ui.clickableAt([60, 60]) && !ui.clickableAt([float.nan, 10]));
+    ui[inside].shown = false;
+    assert(ui.clickableAt([10, 10]) == under);
+    ui[under].shown = false;
+    assert(!ui.clickableAt([10, 10]));
 }
 
 @safe unittest // a bar shows its share, also of its picture, and a copy lies in its parent
@@ -454,16 +494,4 @@ version (unittest)
 {
     assert(pixelsPerUnit(768) == 1 && pixelsPerUnit(800) > 0.9999 && pixelsPerUnit(800) < 1.0001);
     assert(pixelsPerUnit(1080) > 1.2655 && pixelsPerUnit(1080) < 1.2657);
-}
-
-@safe unittest // Fit on the word boundary, including the space, using the current font.
-{
-    import engine.scene.font : Letter;
-    Font font;
-    font.letters['a'] = Letter(Vec4.init, 0, 0, 5, 8, 5);
-    font.letters[' '] = Letter(Vec4.init, 0, 0, 0, 0, 2);
-    assert(wrapText(font, "aa a a", 21) == ["aa a", "a"]);
-    assert(wrapText(font, "aa a a", 20) == ["aa", "a a"]);
-    assert(wrapText(font, "aaa aa", 5) == ["aaa", "aa"]);
-    assert(!wrapText(font, "", 10).length);
 }

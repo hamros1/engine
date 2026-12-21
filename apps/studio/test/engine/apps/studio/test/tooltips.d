@@ -19,6 +19,7 @@ import engine.game.step : step, StopAttack;
 import engine.game.unit;
 import engine.game.uses : spendUse, restoreUse;
 import engine.game.world : World;
+import engine.uimodel.views : FrameOf;
 import std.algorithm : canFind;
 import std.conv : text;
 import std.exception : collectExceptionMsg;
@@ -319,7 +320,7 @@ unittest // Hit test after layout, including resize, empty slots, hiding the cur
     auto draw(UnitId target = other)
     {
         hud.pointerPosition = controls.pointerPosition;
-        hud.show(models.view(w, first, target, bar, PlateChoice(false)), 0);
+        hud.show(models.view(w, first, target, UnitId.init, bar, PlateChoice(false)), 0);
         return hud.draw(Mat4.init, unit => Vec3.init, models).quads;
     }
     auto look(float x, float y, UnitId target = other)
@@ -357,12 +358,12 @@ unittest // Hit test after layout, including resize, empty slots, hiding the cur
     assert(draw() == look(0, 0));
     assert(before.length > look(0, 0).length);
     assert(look(235, 80, UnitId.init) == look(0, 0, UnitId.init));
-    assert(models.auraTooltip(true, 0).title == "");
+    assert(models.auraTooltip(FrameOf.target, 0).title == "");
     assert(look(235, 80) == before);
-    assert(models.auraTooltip(true, 0).remaining == "18 seconds remaining");
+    assert(models.auraTooltip(FrameOf.target, 0).remaining == "18 seconds remaining");
     play(w, 60);
     look(235, 80);
-    assert(models.auraTooltip(true, 0).remaining == "17 seconds remaining");
+    assert(models.auraTooltip(FrameOf.target, 0).remaining == "17 seconds remaining");
     play(w, 1020);
     assert(look(235, 80) == look(0, 0));
 }
@@ -418,7 +419,7 @@ unittest // A 960 by 1080 window lifts the tooltip. At the same height a wide wi
         foreach (width; [960, 1920, 960])
         {
             hud.resize(width, 1080, fonts);
-            hud.show(models.view(w, first, other, bar, PlateChoice(false)), 0);
+            hud.show(models.view(w, first, other, UnitId.init, bar, PlateChoice(false)), 0);
             hud.pointerPosition = [0, 0];
             const base = hud.draw(Mat4.init, unit => Vec3.init, models).quads.length;
             hud.pointerPosition = [width / 2 + (42 * slot + 18 - 249) * scale, top + 18 * scale];

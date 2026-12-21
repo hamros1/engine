@@ -28,6 +28,10 @@ The first class is yours, the second is the opponent. Tab selects, **P** makes t
 | 7 | Lunge to the enemy, from 5 to 25 yards, and hold them until you land | Lunge 15 yards away from the enemy, up to 25 yards |
 | 8 | **Overgrowth**, 100 Strain: 12 s of 50% more damage dealt and 20% more taken | **Open Core**, 100 Strain: a 5 s cast that hits very hard and throws 10 yards back |
 | F and a direction | Dash, 8 yards | the same |
+| Shift+F | Your target becomes your **focus**: a smaller frame that stays when you select somebody else. Without a target it goes away | the same |
+| Ctrl and an ability | Uses it on the focus and keeps your target | the same |
+
+**Mouse:** click an ability to use it, or a frame to select who it shows. Ctrl+S still turns the sound off, also when you walk backwards with Ctrl held; part B of the roadmap makes keys changeable.
 
 **Growths** are the blades on the forearms or the crystals on the shoulders, four at most. One comes back every 4 s (melee) or 3 s (caster), and a Slash that hits brings the next 1 s closer. Impale costs 2; Bind, Lash, Shard, Burst and Pin cost 1; the rest is free.
 **Strain** begins at 50 and fills by 1 for each percent of a health bar dealt or taken. **Melee:** Rend, then three Slashes, and Impale needs no wind-up. **Caster:** Infest, then three Shards, and Beam is ready again and twice as fast.
@@ -51,10 +55,10 @@ Without `local/content.txt` the set is `wow`: WoW's Rogue and Mage with pictures
 | Part | State | Missing |
 |---|---|---|
 | `game` | The whole fight for any number of sides: stats, hits, auras, procs, stored uses, Strain, throws, Lunge, Dash, stealth, control with diminishing returns; movement, walls, line of sight | Healing, chosen talents, stacking rules, respawn, falling damage, areas that stay on the ground |
-| `client` | A picture of the match from messages, prediction of movement, casts and travel, targeting, interface, animation, effects, sound | Friendly targets, focus, clicks on frames and plates, key bindings |
+| `client` | A picture of the match from messages, prediction of movement, casts and travel, targeting, interface, animation, effects, sound | Friendly targets, clicks on plates, key bindings |
 | `server` | Login gate, matches, what each player may know, reconnect | Real accounts, control point, score |
 | `protocol`, `net` | 29 messages, TLS 1.3 over TCP | Measured only on this computer |
-| `ui` | Widgets from rows, text, bars, tooltips | Mouse, focus, text input |
+| `ui` | Widgets from rows, text, bars, tooltips, which one a click hits | Keyboard focus, text input |
 | `render`, `formats`, `audio` | Our small arena and WoW's own files; 32 sounds at once | Shadows, water, particles. Nobody has judged the sound by ear for long |
 | `apps/studio` | Fights, scripts with pictures, looks at maps and movements | Two computers |
 | Windows | | Never built |
@@ -65,7 +69,7 @@ Without `local/content.txt` the set is `wow`: WoW's Rogue and Mage with pictures
 |---|---|
 | Under delay a Lunge or Dash stopped by a stun jumps back up to 9 yards in one picture. At some moments a freely pressed Dash jumps back about 6 yards and glides forward again | Measured, 5 of 40 presses |
 | During a throw under delay the picture is up to 8 yards behind the place that counts for range, for about 0.2 s | Measured |
-| A click on a button or frame also reaches the world and can clear the target | Read in the code |
+| Online, health and growths on the focus frame can be up to 0.25 s late when it is not also the target | Read in the code |
 | A match ends when everybody in it is disconnected | Read in the code |
 | After a head-on hit against a wall in the air you may choose a new direction. Not compared with WoW | Read in the code |
 | Under delay your own growths can look one higher than they are for a moment after a spend | Recorded once with Energy, not looked for since |

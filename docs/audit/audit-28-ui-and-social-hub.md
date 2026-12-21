@@ -6,7 +6,9 @@ Every item needs the user's approval before code. When each is due is in the [ro
 
 ## 1. Clickable target, focus and ally frames
 
-**Today.** Every mouse press goes straight to the world (`client/play.d`, `handle`). A left click on a frame or a button therefore hits whatever lies behind it, and on empty ground it clears the target and stops the attack.
+**Built 22 December 2026,** except frames for allies and faster news about the focus. Ours beside WoW: the clickable part of a frame is its portrait and bars, not WoW's rectangle with insets.
+
+**Before that.** Every mouse press went straight to the world (`client/play.d`, `handle`). A left click on a frame or a button therefore hits whatever lies behind it, and on empty ground it clears the target and stops the attack.
 
 **Needs**
 

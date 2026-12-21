@@ -204,12 +204,14 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.view.impact` | The decaying camera offset for the participants |
 | `client.view.fighter` | Prepared bodies and equipment, their positions and scene instances |
 | `client.view.presentation` | Applies events and prediction to the stage, sounds and HUD. Fills the camera, frame and overlay. Keeps the displayed view for picking |
-| `client.targeting` | Selection, tab order, focus, assist. World clicks resolve one identity from the displayed view at button-down. Release qualifies the click. Selection depends only on the supplied data |
+| `client.targeting` | Selection, tab order, focus, assist. The focus lives only in the client; a cast names its own target, so none of this is a message. World clicks resolve one identity from the displayed view at button-down. Release qualifies the click. Selection depends only on the supplied data |
 | `client.camera` | Third-person camera, with collision |
 | `client.input` | Key bindings, action bars, macros |
+| `client.play` | Turns keys and clicks into commands. **The interface takes a click before the world does** and keeps that mouse button until it is released; while the mouse looks around, clicks belong to the world. Rows say what takes one (`clickable`) |
 | `client.input.actions` | Common fight keys, mouse actions and modifiers. Clicks use the position on the button press even if focus arrives later. Studio keeps its own shortcuts |
 | `client.models` | Fills the `uimodel` structs |
 | `client.tooltips` | Checks the text rows at load and resolves the hovered button or aura into a `TooltipView` from read-only rules and state |
+| `client.otherframe`, `client.castbar` | The frame, cast bar and auras of somebody else. The target and the focus are the same struct |
 | `client.errorlines` | Owns the HUD's short-lived errors, their order, repeat and fade |
 | `client.auras`, `client.tooltipbox` | Arrange the icons and the bottom-right tooltip, lifting it above the bar on overlap. Hit test the final rectangles only with the pointer inside the focused window. Wrapping belongs to `ui` |
 | `client.sounds`, `client.speaker` | `GameEvent` and moments of the animation to a list of sounds; plays that list through `audio` |
@@ -490,6 +492,7 @@ wrong session state is refused before decoding.
 |---|---|
 | Draw order | WoW's nine strata, levels and five layers; inside a layer the order of creation. Batching never reorders |
 | Layout | WoW's nine anchor points, to the parent or a sibling, several at once. Solved once a frame at a fixed place. A loop is an error that names both widgets |
+| Copies | A screen can be made several times, inside another and at another scale, text included: the focus is the target's screen at 0.75 |
 | Size | A virtual screen 768 high, times the player's scale. Borders and text snap to pixels |
 | Input | One focus object. The game's bindings listen last. Lost focus releases every held key. **Spells cast on the press**; release is a setting |
 | Text | Named styles, text ids from the first day, colours by meaning (`hostile`, `mana`) so that a player can change them. A free font |

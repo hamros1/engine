@@ -2,6 +2,7 @@
 module engine.client.play;
 
 import engine.client.input.actions : Actions;
+import engine.client.hud : Spot;
 import engine.client.targeting : candidatesOf, Targeting;
 import engine.client.view.presentation : Presentation;
 import engine.core.input : InputEvent, MouseButton;
@@ -12,6 +13,7 @@ import engine.game.step : Command, StartAttack, StopAttack, StopCasting, UseSpel
 import engine.game.unit : UnitId;
 import engine.game.world : World;
 import engine.protocol.messages : CastAnswer, CastSpell, EnterArea, MatchState;
+import engine.uimodel.views : FrameOf;
 import std.sumtype : match, SumType;
 
 /// The app decides how to report these. Commands never wait on this queue.
@@ -28,6 +30,7 @@ final class Play
     Notice[] notices;
     double elapsedSteps = 0;    /// includes the fraction between pictures
     private Command[] waiting;
+    private Spot[MouseButton.max + 1] taken;    /// by the interface, from the press to the release
     private bool chose;             /// Only a player selection, including clearing the target.
 
     this(Presentation presentation)
@@ -46,6 +49,8 @@ final class Play
     /// Returns false when escape had nothing to stop.
     bool handle(const InputEvent event, bool canStop)
     {
+        if (ofInterface(event))
+            return true;
         actions.handle(event);
         if (event.kind == InputEvent.Kind.buttonDown &&
             (event.button == MouseButton.left || event.button == MouseButton.right))
@@ -73,9 +78,11 @@ final class Play
         if (actions.toggle)
             notices ~= Notice(presentation.speaker.toggle());
         if (actions.press)
+            press(actions.slot);
+        if (actions.focus)
         {
-            presentation.hud.press(actions.slot);
-            use(bar[actions.slot]);
+            targeting.focus = targeting.target;     // without a target nobody, as in WoW
+            presentation.focused();
         }
         if (actions.directional)
         {
@@ -109,6 +116,40 @@ final class Play
                 return false;
         }
         return true;
+    }
+
+    /// The interface takes a click before the world does, and keeps the button until it is released. While the mouse looks around it has no
+    /// pointer to click with. A click counts where it began and ended, as in WoW.
+    private bool ofInterface(const InputEvent event)
+    {
+        if (event.kind == InputEvent.Kind.focusLost)
+            taken[] = Spot.init;
+        const down = event.kind == InputEvent.Kind.buttonDown;
+        if (!down && event.kind != InputEvent.Kind.buttonUp)
+            return false;
+        const spot = presentation.hud.spotAt(event.x, event.y);
+        if (down)
+        {
+            taken[event.button] = actions.controls.wantsMouse ? Spot.init : spot;
+            return taken[event.button].kind != Spot.Kind.none;
+        }
+        const began = taken[event.button];
+        taken[event.button] = Spot.init;
+        if (began.kind == Spot.Kind.none)
+            return false;
+        if (began != spot)
+            return true;
+        if (spot.kind == Spot.Kind.button)
+            press(spot.slot);
+        else if (event.button == MouseButton.left)
+            select(spot.frame == FrameOf.player ? own : spot.frame == FrameOf.target ? targeting.target : targeting.focus);
+        return true;
+    }
+
+    private void press(size_t slot)
+    {
+        presentation.hud.press(slot);
+        use(bar[slot], actions.control);
     }
 
     private void give(T)(T action)
@@ -167,13 +208,14 @@ final class Play
             give(StartAttack(targeting.target));
     }
 
-    private void use(SpellId spell)
+    /// At the focus the target stays, and without a focus the spell has nobody to go to.
+    private void use(SpellId spell, bool atFocus)
     {
         if (!spell)
             return;
-        if (world.rules.spell(spell).flags.has(SpellFlag.startsAttack) && !hasEnemy)
+        if (world.rules.spell(spell).flags.has(SpellFlag.startsAttack) && !atFocus && !hasEnemy)
             next(false);
-        give(UseSpell(spell, targeting.target));
+        give(UseSpell(spell, atFocus ? targeting.focus : targeting.target));
     }
 
     void click()
@@ -192,7 +234,7 @@ final class Play
 
     void describe(const ref GameEvent event)
     {
-        presentation.describe(event, targeting.target);
+        presentation.describe(event, targeting.target, targeting.focus);
         event.match!(
             (const CastFailed failed) {
                 if (failed.caster == own)

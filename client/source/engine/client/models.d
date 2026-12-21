@@ -158,7 +158,7 @@ final class Models
     private const Looks looks;
     private Tooltips tips;
     private const(World) current;
-    private UnitId player, selected;
+    private UnitId[FrameOf.max + 1] shown;      /// whose frames were asked for last
     private SpellId[12] buttons;
     private const Vec4[2] plateColours;
     private const Vec4[5] levelColours;
@@ -216,13 +216,15 @@ final class Models
     }
 
     /// Online, use the bar that already tracks confirmations and refusals by request.
-    ScreenView connected(const World world, UnitId own, UnitId target, const ref SpellId[12] bar,
+    ScreenView connected(const World world, UnitId own, UnitId target, UnitId focus, const ref SpellId[12] bar,
         PlateChoice plates, const string[] names, const CastBar shown, double now)
     {
-        auto screen = view(world, own, target, bar, plates, false);
+        auto screen = view(world, own, target, focus, bar, plates, false);
         screen.player.name = names[own.value - 1];
         if (screen.hasTarget)
             screen.target.name = names[target.value - 1];
+        if (screen.focus.there)
+            screen.focus.name = names[focus.value - 1];
         foreach (ref plate; screen.plates)
             plate.name = names[plate.unit - 1];
         screen.player.cast_ = CastView.init;
@@ -246,14 +248,14 @@ final class Models
     }
 
     /// Friends and enemies say whose plates show.
-    ScreenView view(const World world, UnitId own, UnitId target, const ref SpellId[12] bar, PlateChoice plates, bool includeGlobal = true)
+    ScreenView view(const World world, UnitId own, UnitId target, UnitId focus, const ref SpellId[12] bar, PlateChoice plates,
+        bool includeGlobal = true)
     {
         if (spans.length > 500)
             foreach (key; spans.keys)
                 if (spans[key].ends < world.now)
                     spans.remove(key);
-        player = own;
-        selected = target;
+        this.shown = [own, target, focus];
         buttons = bar;
         ScreenView screen;
         const unit = world.unit(own);
@@ -264,6 +266,8 @@ final class Models
             screen.comboPoints = unit.comboTarget == target ? unit.comboPoints : 0;
         }
         screen.hasTarget = screen.target.there;
+        if (focus && world.exists(focus) && canSee(world, unit, world.unit(focus)))
+            screen.focus = viewOf(world, world.unit(focus), unit);
         foreach (ref other; world.units)
             if (other.id != own && showsPlate(world, unit, other, plates))
                 screen.plates ~= plateOf(world, other, unit, target);
@@ -279,12 +283,12 @@ final class Models
     {
         if (!tips || !current || !buttons[i])
             return TooltipView.init;
-        return tips.buttonTooltip(current, player, buttons[i]);
+        return tips.buttonTooltip(current, shown[FrameOf.player], buttons[i]);
     }
 
-    TooltipView auraTooltip(bool target, size_t i)
+    TooltipView auraTooltip(FrameOf whose, size_t i)
     {
-        const id = target ? selected : player;
+        const id = shown[whose];
         if (tips && current && current.exists(id))
             foreach (ref aura; current.unit(id).auras)
                 if (looks.spell(aura.spell))
