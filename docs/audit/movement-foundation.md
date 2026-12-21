@@ -953,6 +953,10 @@ No landing association or change to the running jump limitation.
 
 #### First two Lunge duels
 
+**Before the owner stop fix, `202100a`, 21 December 2026.** The table below records
+the original playtest build. See the [follow-up](#owner-interruption-follow-up-to-202100a)
+for the current direct and delayed results.
+
 Studio pairs, 60 pictures/s, two actual server seats on memory links. Direct and
 100 ms each way with 2% simulated loss, seeds 31 and 32. In both sets a press at
 step 62 first moved the owner at 62, the server at 63 or 68 and the other view
@@ -975,25 +979,32 @@ The last column measures the largest backwards change between rendered frames.
 On the delayed link the owner was already six ticks ahead at launch. At 75
 a snapshot still showing travel produced a separate +0.7 replay adjustment.
 The fresh step added another +0.7. The physical x went from 0.1 to 1.5 and
-displayed x to 0.905. The trace records positions and byte counts, not the
-individual input numbers responsible for this adjustment. At 80 physical x
+displayed x to 0.905. This first recording captured positions and byte counts.
+The follow-up traced individual input numbers. At 80 physical x
 was 5 and displayed x was 4.736. At 81 both went to −4.1. The existing
 three-yard snap threshold discarded the offset. The owner received no earlier
 stop in this run. Waiting for the snapshot added zero ticks here.
 
-The reliable end carries a packed public pose. It has no consumed input, full
-precision owner state or restrictions. It updates remote Track. The owner
-records the tick but only uses the private payload of a start. Direct, this
-left two further predicted steps after notice of the stop. With a missing
-snapshot the owner can continue to the predicted end or until a usable report
-arrives. A reliable end alone cannot restore the complete owner state.
-Consider the early notice separately after playtesting. No change to smoothing.
+The reliable end already carried a packed public pose with the `held` and
+`mayTurn` flags. It lacked a consumed input number and a full precision owner
+position. In `202100a` observers updated Track, but the owner recorded the tick
+without stopping its predicted path. Direct, the owner advanced twice after
+receiving the end. If the snapshot was missing, prediction could continue to
+the local endpoint or until a usable report arrived.
 
 #### Owner interruption follow-up to 202100a
 
-The same Studio schedules with numbered inputs reproduced every recorded position
-and traffic count in both sets. On the direct link, a matching end now removes
-the remaining velocity and budget on receipt. The owner retains x = −3.4 on
+**Owner stop fix, `e951ef1`, 21 December 2026.** Repeating the original build's
+Studio schedules with numbered inputs reproduced every recorded position and
+traffic count in both sets before the fix.
+
+The owner now stops the matching path at its predicted position on receipt.
+When the end is newer than the latest snapshot, its `held` and `mayTurn` flags
+govern movement and facing. Replay respects the boundary between inputs already
+sampled at receipt and later controls. A covering snapshot supplies the precise
+position. The wire format and smoothing are unchanged.
+
+On the direct link, the owner retains x = −3.4 on
 steps 70 and 71 and restores the precise −4.1 on 72. Its largest single restore
 drops from 2.1 to 0.7 yards and the largest backwards picture change from 0.315
 to 0.105. No position from the remote packing format enters owner physics.

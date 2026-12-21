@@ -1,28 +1,29 @@
 # Status
 
-Step 4d1 part 4 is ready for Lunge review on `codex/step-4d1-lunge`.
-Both specs use button 7, with temporary Sprint presentation. See the [rules](audit/living-weapon-numbers.md#part-4-both-lunges-21-december-2026),
+**Step 4d1 part 4 adds both Lunges on button 7.** Hampus played `202100a` and approved
+the Lunge merge after the direct stop fix. The [play guide](#playing-the-living-weapon)
+covers both specs and the temporary Sprint picture and sound. See the [rules](audit/living-weapon-numbers.md#part-4-both-lunges-21-december-2026),
 [ground checks](audit/audit-3-world.md#grounded-travel-21-december-2026),
 [owner replay](audit/audit-14-prediction.md#grounded-self-displacement-ours) and
-[duel measurements](audit/movement-foundation.md#first-two-lunge-duels).
-Playtest escaping melee at maximum range and Pin stopping a predicted Lunge.
-With simulated delay Pin produced an 8.836-yard reversal in the owner's picture.
-The [interruption follow-up](audit/movement-foundation.md#owner-interruption-follow-up-to-202100a)
-stops local travel when its matching reliable end arrives. Direct Pin now corrects
-0.7 yards physically and 0.105 in one picture. With delay the end arrived together
-with the snapshot. Numbered replay confirmed the one-step launch difference.
-No change to the delayed reversal or smoothing.
+[original duel measurements](audit/movement-foundation.md#first-two-lunge-duels).
+A target running away from 25 yards can still escape melee range.
+
+The [interruption fix in `e951ef1`](audit/movement-foundation.md#owner-interruption-follow-up-to-202100a)
+stops local travel when the matching reliable end arrives. Direct Pin corrected
+0.7 yards physically and 0.105 in one picture. With 100 ms delay each way and 2% simulated
+loss, the end and snapshot arrived together. The owner still reversed 8.836 yards in one
+picture. Keep immediate prediction and the existing smoothing.
 Keep Dash, knockback, landing association, animation and smoothing separate.
 
 Against main `5649513`, all 42,000 movement records, 528 timing and 80 ordering
 cases match. Of the 254 comparisons, 246 match directly and eight traces match
 after independently deriving the two Hello prefixes in each. See
 [audit 8](audit/audit-8-connection.md). The 40 effect streams exclude HUD.
-Review the seventh button separately in both sets. Original lists retained.
+The seventh button was checked separately in both sets. Original lists retained.
 
 Last updated 21 December 2026. Change this file in the same commit as the work it describes.
 
-Grounded stride under review. The owner uses fresh horizontal travel after collision, the observer
+**Grounded stride merged in `5649513`.** The owner uses fresh horizontal travel after collision, the observer
 estimates travel on Track and offline feet follow the displayed interval. A blocked runner settles
 into ready or idle. A picture containing takeoff keeps the preceding grounded contacts. See
 [travel for the feet](audit/movement-foundation.md#travel-for-the-feet) and
@@ -31,7 +32,7 @@ Against `fbec893`, extraction `ac917bd` matched all 254 files. The stride change
 including all 40 effect streams. Seven pictures and three offline files differ. Both changes
 preserve 42,000 movement records, 528 timing cases and 80 ordering cases. Baselines retained.
 
-Step 4d1 part 3, preparation. The button and aura widgets are in `client.buttons`, motion and visual rows
+**Step 4d1 part 3 is merged.** The button and aura widgets are in `client.buttons`, motion and visual rows
 in `client.view.motiontables` and `client.view.kits`, and the server's event queries in `server.results`.
 No rule or playback changes in this move.
 
@@ -53,7 +54,7 @@ still receives both presses. In both sets with 100 ms delay each way and 2% loss
 four or eleven ticks later leaves contact on frame 13 for the owner and 18 for the observer.
 The motion tests use both sets’ real clips. Separate tests check [request identity](audit/audit-11-feel.md#which-press-owns-a-timed-strike)
 across reads, target refreshes and re-entry.
-All 254 files match `rhythm.sha256`.
+At the part 3 review all 254 files matched `rhythm.sha256`.
 
 **Ability tooltips.** Hover an action button or a player or target aura in either set. The box
 updates even while the pointer stays still. It stays at bottom right unless it would cover the
@@ -219,9 +220,17 @@ apps/studio/studio online Olaf/living_weapon_caster --loss
 ```
 
 Press Tab to select the other player. Keys 1–5 give melee Slash, Rend, Impale, Bind and Lash, and caster Shard,
-Infest, Beam, Burst and Pin. Both have Harden on 6. The bodies, pictures, motions and sounds are
+Infest, Beam, Burst and Pin. Both have Harden on 6 and **Lunge on 7**.
+
+Stand on solid ground and face a visible enemy 8–25 yards away with clear sight. Press 7.
+Melee rushes toward the enemy's position at launch, stopping 1.5 yards short. The caster
+springs 15 yards away. Neither follows a moving target. Walls and ledges can stop either
+move early. Both are free, have a 15 s cooldown and use no global cooldown.
+
+Both Lunges temporarily use Sprint's picture and launch sound. See the other
 [stand-ins](audit/living-weapon-numbers.md#9-what-is-missing). In `free` the caster looks unarmed like the Mage
-but hits with the Mage's dagger. All eleven pictures there are its own, red for melee, blue for the caster and grey for Harden. In `wow` the outfit names for offline play are `melee` and `caster`.
+but hits with the Mage's dagger. The original eleven abilities have their own pictures, red for melee,
+blue for the caster and grey for Harden. In `wow` the outfit names for offline play are `melee` and `caster`.
 
 To see the procs, select the opponent. On melee press 2, then land 1 three times while Rend is up.
 Press 3 while moving for the instant thrust. On caster press 2, then 3, then land three uses of 1
@@ -513,9 +522,11 @@ remain available. The separate receive-order baseline checks all 214 Rogue and M
 ## Next
 
 Hampus approved the free-set playtest of the melee and caster on 20 December 2026.
-[Step 4d1 part 3](audit/living-weapon-numbers.md#part-3-decisions-20-december-2026) is ready for review
-and a play test. Compare the damage measurements in §7 before changing any numbers. Next in the agreed
-order are Lunge, Dash and knockbacks. Step 4c still awaits the user's play test of the Rogue.
+[Part 3](audit/living-weapon-numbers.md#part-3-decisions-20-december-2026) is merged.
+The [two Lunges](audit/living-weapon-numbers.md#part-4-both-lunges-21-december-2026) are the first
+piece of part 4. Hampus approved their merge. Dash and knockbacks remain separate work
+requiring approval. Compare the damage measurements in §7 before changing any numbers.
+Step 4c still awaits the user's play test of the Rogue.
 
 **The bot fights say nothing about balance.** With season 8 gear, poisons and talents the mage wins 17 of 800 against the rogue; before, it won about 95%. The
 mage's bot stands still: it never kites, has no Blink, Deep Freeze or Water Elemental, and nobody has the PvP trinket. Judge balance with people.
