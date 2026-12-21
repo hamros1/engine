@@ -103,10 +103,9 @@ MoveLimits limitsOf(const World world, const ref Unit unit) @safe
 {
     const up = strongest(world, unit, AuraKind.speedUp), down = strongest(world, unit, AuraKind.speedDown);
     const slow = 1 - min(down, 100) / 100;
-    const moved = unit.body_.travel.remaining || unit.body_.medium == Medium.air;
     MoveLimits limits = {
         held: hasAura(world, unit, AuraKind.stun) || hasAura(world, unit, AuraKind.root)
-            || !moved && hasAura(world, unit, AuraKind.hold),
+            || !unit.body_.travel.remaining && hasAura(world, unit, AuraKind.hold),
         forward: (1 + up / 100) * slow,
         backward: slow,
     };

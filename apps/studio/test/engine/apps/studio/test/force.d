@@ -238,8 +238,8 @@ unittest // First hit wins. Two melee attack from opposite sides, one travel and
         prepare(w, third);
         auto a = use(first, 55);
         auto b = order(third, UseSpell(impale, other));
-        // Of three units the first goes first in every third step, and the third before it in the one after next.
-        play(w, reverse ? 0 : 2);
+        // From first to last in the even steps, from last to first in the odd ones.
+        play(w, reverse ? 0 : 1);
         w.random = Random(2);
         auto hits = play(w, 1, a, b,
             order(first, StopAttack()), order(third, StopAttack()));
@@ -399,7 +399,7 @@ unittest // Held on the impact step, in either order. Damage still lands.
     }
 }
 
-unittest // On tick 9: Dash and a fresh wind-up in either order, then Bind.
+unittest // On tick 10, an even one: Dash and a fresh wind-up in either order, then Bind.
 {
     import engine.game.space : limitsOf;
     foreach (dashFirst; [true, false])
@@ -412,16 +412,16 @@ unittest // On tick 9: Dash and a fresh wind-up in either order, then Bind.
         auto b = &w.unit(runner), a = &w.unit(striker);
         b.body_ = Body(Vec3(x, -3, 0), PI);
         a.body_ = Body(Vec3(x - 3, -3, 0), 0);
-        b.cooldowns ~= Cooldown(dash, Tick(9));
-        a.globalCooldownEnds = w.unit(binder).globalCooldownEnds = Tick(9);
+        b.cooldowns ~= Cooldown(dash, Tick(10));
+        a.globalCooldownEnds = w.unit(binder).globalCooldownEnds = Tick(10);
         const bind = SpellId(56);
-        play(w, 8, burst(runner), use(striker, 55), order(binder, UseSpell(bind, runner, 8)));
+        play(w, 9, burst(runner), use(striker, 55), order(binder, UseSpell(bind, runner, 8)));
         assert(b.queued.request == 7 && a.queued.spell == impale && w.unit(binder).queued.request == 8);
         w.random = Random(2);
         play(w, 1);
-        assert(a.cast_.spell == impale && a.cast_.ends == Tick(99));
+        assert(a.cast_.spell == impale && a.cast_.ends == Tick(100));
         assert(limitsOf(w, *b).held && !b.body_.travel.remaining);
-        assert(cooldownEnds(*b, w.rules.spell(dash)) == Tick(909));
+        assert(cooldownEnds(*b, w.rules.spell(dash)) == Tick(910));
         assert(b.travelStarts.length == 1 && b.body_.travel.serial == 1);
         assert(!events!CastFailed(w).length && !events!Damaged(w).length);
         const launched = events!CastLaunched(w);

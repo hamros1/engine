@@ -44,6 +44,7 @@ A round begins with **50 Strain**, because ultimates came too late in a duel (th
 | **No talent that everybody must take.** Check the agreed rows before building: Impale faster or harder is mostly a number | Each side of a row is a real choice |
 
 The user agreed to the last two rows and to "from both sides" on 21 December 2026. Their names and numbers still go on the batch page.
+Three rows are the start: later a larger tree is chosen before the match ([two layers](IDEAS.md#the-living-weapon), agreed the same day). So no code may count on three rows or two choices.
 
 ### Batch 4: the interface you can click
 

@@ -57,8 +57,8 @@ unittest // Removing the root later in the command list permits actual takeoff t
     auto third = w.spawn(ClassId(1), 80, 1, w.unit(other).body_);
     trigger(w, w.unit(other), SpellId(5), first);
     assert(limitsOf(w, w.unit(first)).held);
-    // Of three units the first goes first in every third step.
-    play(w, 2);
+    // The first unit goes first in the even steps.
+    play(w, 1);
     auto events = step(w, [order(first, leap), use(first, 59), use(other, 4), use(third, 4)]);
     bool started, stopped;
     foreach (ref event; events)

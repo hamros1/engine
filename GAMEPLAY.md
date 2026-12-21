@@ -401,7 +401,8 @@ its last step. Allow turning, consume jumps without takeoff, ignore steering and
 Root, stun and death end it. Use the same stepBody for prediction, replay, offline and server.
 A path can wait before it moves and start slower or faster than it ends. It can hold its enemy from
 the end of the wait until it is over. The hold is no root: no diminishing returns, and it does not
-stop a path already under way. See [wait and easing](docs/audit/movement-foundation.md#wait-and-easing).
+stop a path already under way. Otherwise it holds like one: no jump, no travel of one's own, no throw, and
+whoever is in the air falls straight down. See [wait and easing](docs/audit/movement-foundation.md#wait-and-easing).
 Stop at first obstruction, loss of connected walkable support or swimming depth. No extra
 damage, climbing assistance, sliding, chasing or movement after reaching the budget.
 
@@ -455,8 +456,8 @@ gone towards the next one is kept. A `hastenPower` effect of a hit that lands br
 with `usesAllPower` spends every whole point, needs at least its cost, and an effect with `perPowerPoint` is multiplied
 by the points spent. Growths are such a power. Rows only: `powers`, `spells`, `spell_effects`.
 
-**Who goes first in a step** changes with the step: units are obeyed in turn, beginning with number `now % count`.
-So two presses in one step never favour the same seat twice in a row.
+**Who goes first in a step** turns round with every step: first to last, then last to first. So of any two units,
+however many there are, each goes before the other every second time.
 
 ## Damage-earned power (ours, step 4d1)
 

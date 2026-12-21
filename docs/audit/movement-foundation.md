@@ -91,9 +91,9 @@ Lunge and Dash move the caster along one straight line that is fixed at launch.
 
 **What owner and server agree on.** The owner predicts a legal press at once. A queued launch comes from the server alone. Start and end are reliable messages with a serial. An end stops the owner's path where it is predicted to be; the next full report gives the exact place, because positions of others are packed to 1/32 yard.
 <a id="wait-and-easing"></a>
-**Wait and easing (ours).** Three columns of `spell_effects`: `travelWaitMs`, `travelStart` and `targetAura`.
+**Wait and easing (ours).** Two columns of `spell_effects`: `travelWaitMs` and `travelStart`. The hold is a second effect of the same spell, with `aura = hold`.
 
-- The melee Lunge waits 9 steps while the tendril reaches out. The path is fixed at the press. A root, a stun or death during the wait ends it, and it counts as movement for casts. The hold is applied at the end of the wait and removed at the landing. It ends no path that is already under way.
+- The melee Lunge waits 9 steps while the tendril reaches out. The path is fixed at the press. A root, a stun or death during the wait ends it, and it counts as movement for casts. The hold is applied at the end of the wait and removed at the landing. It ends no Lunge, Dash or throw that is already under way. A jump is no way out: the body falls straight down.
 - After the share u of its steps a path has covered `s·u + (1 − s)·u²` of its way, where s is `travelStart`: 0.5 for the melee (slow, then fast), 1.8 for the caster (fast, then slow), 1 for everything else. The number of steps is the same as without it.
 - The low leap is only a picture (`client/view/leap.d`): 1.2 yards for the melee and 0.9 for the caster. The body stays on the ground for all rules.
 

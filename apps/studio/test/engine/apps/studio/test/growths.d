@@ -180,3 +180,78 @@ unittest // The owner sees the next growth on its way, and what fills beside it.
     const seen = pair.windows[1].screen.target;
     assert(seen.maxPower == 4 && seen.power == 0 && seen.powerShare == 0 && !seen.secondaryLabel.length);
 }
+
+unittest // The same with three: of any two, each goes first every second step
+{
+    foreach (wait; [1, 2, 3, 4])
+    {
+        auto w = duel(melee, 58);
+        w.spawn(caster, 80, 1, Body(Vec3(0, -4, 0), PI));
+        play(w, wait);
+        foreach (late; [2u, 3u])
+        {
+            auto copy = duel(melee, 58);
+            copy.spawn(caster, 80, 1, Body(Vec3(0, -4, 0), PI));
+            play(copy, wait);
+            Command strike = use(first, 53);
+            strike.action = UseSpell(slash, UnitId(late));
+            const hits = play(copy, 1, strike, order(first, StopAttack()), use(UnitId(late), 62));
+            assert(hits.length == 1 && (hits[0].absorbed == 0) == (wait % 2 == 1));
+        }
+    }
+}
+
+unittest // A jump is no way out of the tendril: whoever is in the air falls straight down
+{
+    foreach (when; [0, 5, 8])
+    {
+        auto w = duel(melee);
+        w.unit(first).body_.position = Vec3(-12, -3, 0);
+        w.unit(other).body_.position = Vec3(0, -3, 0);
+        const east = Vec3(1, 0, 0);
+        play(w, 1, use(first, 68), order(other, Move(east, 0, when == 0)));
+        foreach (i; 1 .. 9)
+            play(w, 1, order(other, Move(east, 0, when == i)));
+        const held = w.unit(other).body_.position;
+        assert(w.unit(other).body_.medium == Medium.air);
+        while (w.unit(first).body_.travel.remaining)
+        {
+            assert(w.unit(other).body_.position.x == held.x);
+            play(w, 1, order(other, Move(east, 0)));
+        }
+        // 1.5 short of where it stood, and nine steps of 8.5 / 60 yards that it ran
+        assert(abs(w.unit(other).body_.position.x - w.unit(first).body_.position.x - 2.775f) < 0.15f);
+        assert(inMeleeReach(w, w.unit(first), w.unit(other)));
+    }
+}
+
+unittest // The time to the next growth is told to its owner and to nobody else
+{
+    import engine.protocol : decode, Opcode;
+    import engine.server.area : Area, AreaDef, Seat;
+    import wire = engine.protocol.messages;
+
+    auto w = duel(melee);
+    const seats = [Seat("A", melee, 80, 0, Body(Vec3(-2, -3, 0))), Seat("B", caster, 80, 1, Body(Vec3(0, -3, 0), PI))];
+    auto area = new Area(AreaDef(1, 533, 543, 3), w.rules, w.map, w.rules.tables.matchModes[0].id, 1, 1, seats, 1);
+    foreach (who; [first, other])
+        area.enter(who);
+    area.advance();
+    area.receive(first, wire.CastSpell(1, 62));
+    foreach (_; 0 .. 30)
+        area.advance();
+    foreach (who; [first, other])
+    {
+        uint told;
+        foreach (event; area.take(who))
+            if (event.op == Opcode.vitals)
+            {
+                const m = decode!(wire.Vitals)(event.body_);
+                if (m.unit != 1)
+                    continue;
+                assert(m.power == 0 && (m.nextPowerMs > 0) == (who == first));
+                told++;
+            }
+        assert(told);
+    }
+}

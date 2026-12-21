@@ -121,12 +121,12 @@ const(GameEvent)[] step(World world, const Command[] commands) @safe
     return world.events;
 }
 
-/// Another unit goes first in every step, so that no place in the list is an advantage.
+/// The order turns round in every step. So of any two units, each goes before the other every second time.
 private void inTurn(alias update)(World world) @safe
 {
     const count = world.units.length;
     foreach (i; 0 .. count)
-        update(world, world.units[cast(size_t)((world.now.number + i) % count)]);
+        update(world, world.units[world.now.number % 2 ? count - 1 - i : i]);
 }
 
 private struct DeferredTravel

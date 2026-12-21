@@ -16,7 +16,8 @@ If only the effect or the costume of a scene can be recognised, the ability is n
 
 ## The living weapon
 
-- **Two layers of talents** (the user asked on 21 December 2026 whether three rows are too few): a real tree chosen before the match, where a player makes a version of their own, and the three agreed rows as quick choices during it. Every talent changes how one plays. Plan the tree after the stop "is it fun". Until then no code may count on three rows or two choices.
+- **Two layers of talents** (**the user agreed to this direction on 21 December 2026**; its talents are not chosen): a real tree chosen before the match, where a player makes a version of their own, and the three agreed rows as quick choices during it. The test for each talent: does it change a decision for you, a teammate or the opponent, and can its price be said in one sentence? A little of the other spec may be taken, for a price, or everybody takes the best defence of both. Plan the tree after the stop "is it fun". Until then no code may count on three rows or two choices.
+- **Harden the body or grow blades:** a form to switch between under pressure, like the stances and Presences that WoW's players miss. Less damage while it protects, and the opponent sees it. A new ability, so only with a yes.
 - **When talents unlock:** for both teams at once, so that the leader does not run away. In the arena after each round, and the loser chooses last.
 - **Overgrowth gives reach** instead of damage, or pulls back whoever runs.
 - **Open Core as a line** that locks its direction for the last second, so that one can step out. Drop if a casual step always avoids it.
@@ -47,7 +48,7 @@ Each has one agreed idea: [Heat, Space and Marks](DESIGN.md#sketches-of-the-othe
 
 ## What WoW's PvP players ask for
 
-From the user's two studies of 21 December 2026 (forums, patch notes and ladder data from 2004 to 2026; requests, not a poll). Equal gear, small teams over an objective and talents with a price are already ours.
+From the user's three studies of 21 December 2026 (forums, patch notes and ladder data from 2004 to 2026; requests, not a poll). Equal gear, small teams over an objective and talents with a price are already ours.
 
 - **Why did I lose?** The last seconds from both sides: controls, interrupts, and the defence that was not used. Belongs to "Say why" in batch 3.
 - **Show how much shorter the next stun or root is**, on both players' frames. WoW's diminishing returns stay; no Resolve meter, which a small stun could fill and so spoil a planned one.
@@ -58,7 +59,7 @@ From the user's two studies of 21 December 2026 (forums, patch notes and ladder 
 - **Queues:** one match for each queue, "stay together" after a good one, groups against groups of similar size, and the place among all players beside the rating.
 - **A ball to carry and pass** as the second mode after the control point: throws, Lunge and Dash decide it. Drop if the fastest class always wins.
 - **Weekend cups** for ordinary teams, with spectators, once there are enough teams.
-- *Not for us now:* a permanent war over territory or armies in lanes (need a large population), one shared limit for all control, stats of one's own choice (choices come from talents), extra talent slots or trees, tracks of rewards.
+- *Not for us now:* a permanent war over territory or armies in lanes (need a large population), one shared limit for all control, stats of one's own choice and reforging (choices come from talents), draining the resource of others, extra talent slots or trees, tracks of rewards.
 
 ## What WoW's players needed addons for
 

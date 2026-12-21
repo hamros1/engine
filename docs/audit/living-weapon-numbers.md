@@ -18,7 +18,7 @@ Fast actions, not fast deaths. If one combination killed, whoever began would wi
 
 | Ability | Key | WoW spell | From WoW | Ours |
 |---|---|---|---|---|
-| Lunge | 7 | Feral Charge 16979 | Up to 25 yards, 15 s cooldown, no global cooldown | Free, no damage or interrupt. Melee: **from 5 yards**, waits 0.15 s for the tendril, then holds the enemy until the landing, 1.5 yards short of where the target stood. Caster: **no minimum**, 15 yards straight away from the target in 0.45 s, holds nobody |
+| Lunge | 7 | Feral Charge 16979 | Up to 25 yards, 15 s cooldown, no global cooldown | Free, no damage or interrupt. Melee: **from 5 yards**, waits 0.15 s for the tendril, then holds the enemy until the landing, also out of a jump, 1.5 yards short of where the target stood. Caster: **no minimum**, 15 yards straight away from the target in 0.45 s, holds nobody |
 | Dash | F | Blink 1953 for the 15 s | 15 s cooldown | 8 yards in 0.25 s (32 yards a second) in the direction of the movement keys. Free, physical, no global cooldown. Does not free from stuns or roots |
 | Harden | 6 | Anti-Magic Shell 48707 for the 5 s, Ice Barrier 43039 for the 30 s cooldown, Barkskin 22812 for use while stunned | Absorbs all schools, usable while stunned | **1,425 for each growth left, and uses them all**: 5,700 with four. Needs one. No global cooldown, physical, so it cannot be silenced |
 | Strain | | Rage, which also fills from damage dealt and taken | | See below |
@@ -94,7 +94,7 @@ If a queued Dash or Lunge and a hit that throws are due in the same step, the hi
 - Each spec has fixed stats: those of our season 8 rogue and mage, **without resilience**. Resilience took 30% off all damage and cancelled the 50% of critical hits. The user removed it on 19 December 2026.
 - Melee: 29,434 health, 4,677 attack power. Caster: 26,953 health, 2,984 spell power, 24% haste.
 - **Ours:** a critical hit adds 50% for everyone. For spells that is WoW's number; its melee hits add 100%. Aura 163 with − 25% physical does it: 200% × 0.75 = 150%.
-- Two passives, chosen by the user. `living_weapon_melee_training`: auto attacks of both hands − 50%, critical damage. `living_weapon_caster_training`: critical damage only, for its dagger.
+- Two passives, chosen by the user. `living_weapon_melee_training`: growths come back a quarter slower than the caster's (4 s, not 3), auto attacks of both hands − 50%, critical damage. `living_weapon_caster_training`: critical damage only, for its dagger.
 - Choices come from talents. Points for haste, critical hits or health may come later.
 
 ## 6. Talents

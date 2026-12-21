@@ -66,6 +66,7 @@ Without `local/content.txt` the set is `wow`: WoW's Rogue and Mage with pictures
 | A click on a button or frame also reaches the world and can clear the target | Read in the code |
 | A match ends when everybody in it is disconnected | Read in the code |
 | After a head-on hit against a wall in the air you may choose a new direction. Not compared with WoW | Read in the code |
+| Under delay your own growths can look one higher than they are for a moment after a spend | Recorded once with Energy, not looked for since |
 | The run leans forward but is not low: the importer leaves out how the hips sink ([IDEAS](IDEAS.md)) | Pictures |
 | The practice opponent does not use Lunge or Dash | Code |
 | The wind-ups of Beam and Open Core look alike in the body, and so do Lash, Infest and the bare fist | Rows |

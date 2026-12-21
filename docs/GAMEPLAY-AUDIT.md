@@ -50,7 +50,7 @@ Reports: [1 combat](audit/audit-1-combat.md) · [2 spells](audit/audit-2-spells.
 |---|---|---|---|
 | Unit, and who is told what | `game.unit`, `server.area`, `server.translate` | | 1 §1 |
 | Stats in layers, ratings | `game.stats`; `stat_conversions`, `stat_limits`, `class_stats` | Levels other than 80 | 1 §2, 3 |
-| Powers: mana, energy, and Strain from damage | `game.powers`; `powers`, `power_gains` | Rage and runes, not needed | 1 §4 |
+| Powers: mana, energy, growths, and Strain from damage | `game.powers`; `powers`, `power_gains` | Rage and runes, not needed | 1 §4 |
 | Auto attack | `game.swing`; `loadout_weapons` | | 1 §5 |
 | Hit, critical, armour | `game.hit`, `game.damage`; `combat_rules` | **Healing** (step 4e) | 1 §6–9, 14 |
 | Combat state, death | `game.combat`, `game.damage` | **Respawn** (4g) | 1 §10, 11 |
