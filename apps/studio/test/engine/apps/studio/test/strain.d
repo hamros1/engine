@@ -48,10 +48,10 @@ unittest // Whole points for the owner, reached quarters for others. A single po
     assert(stock(world, one) == 100 && stock(world, two) == 100);
     assert(stock(world, one, false) == 100);
     assert(whyNot(world, world.unit(two), transform, one, false) == CastFailure.unknownSpell);
-    const energy = world.unit(one).powers[Power.energy].parts;
+    const growths = world.unit(one).powers[Power.growths].parts;
     play(world, 1, use(one, 71), use(one, 71));
     assert(stock(world, one) == 0 && stock(world, two) == 100);
-    assert(world.unit(one).powers[Power.energy].parts == energy);
+    assert(world.unit(one).powers[Power.growths].parts == growths);
     assert(world.unit(one).globalCooldownEnds == world.now + Ticks(90));
     assert(world.unit(one).auras.length == 2);
     assert(world.unit(one).auras[$-1].ends == world.now + Ticks(720));

@@ -73,7 +73,7 @@ unittest // Check the packet itself before another client step, in both directio
         const held = !removed && effect != slow;
         const stunned = !removed && effect == stun;
         const airborne = casting && !held;
-        const speed = casting || held ? 0 : removed ? 7 : 3.5;
+        const speed = casting || held ? 0 : removed ? 8.5 : 4.25;
         assert(body_.medium == (airborne ? Medium.air : Medium.ground));
         assert((owner.currentFlight !is null) == airborne);
         assert(body_.facing == (casting && !stunned ? 1 : 0));

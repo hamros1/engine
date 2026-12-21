@@ -55,6 +55,73 @@ point = topLeft
 offset = 106, -52
 picture = interface/targetingframe/ui-statusbar
 
+# Ours: the lines between a few whole points, and what health lost fills.
+
+[player_mark1]
+screen = player
+name = mark1
+parent = power
+kind = picture
+raise = 1
+layer = overlay
+size = 2, 12
+point = top
+at = topLeft
+colour = backdrop
+
+[player_mark2]
+screen = player
+name = mark2
+parent = power
+kind = picture
+raise = 1
+layer = overlay
+size = 2, 12
+point = top
+at = topLeft
+colour = backdrop
+
+[player_mark3]
+screen = player
+name = mark3
+parent = power
+kind = picture
+raise = 1
+layer = overlay
+size = 2, 12
+point = top
+at = topLeft
+colour = backdrop
+
+[player_secondary]
+screen = player
+name = secondary
+kind = bar
+raise = 1
+layer = artwork
+size = 119, 10
+point = topLeft
+offset = 106, -66
+picture = interface/targetingframe/ui-statusbar
+
+[player_secondaryBack]
+screen = player
+name = secondaryBack
+parent = secondary
+kind = picture
+layer = background
+fill = true
+colour = backdrop
+
+[player_secondaryText]
+screen = player
+name = secondaryText
+parent = secondary
+kind = text
+layer = overlay
+point = center
+style = barText
+
 [player_over]
 screen = player
 name = over
@@ -198,6 +265,42 @@ size = 119, 12
 point = topRight
 offset = -106, -52
 picture = interface/targetingframe/ui-statusbar
+
+[target_mark1]
+screen = target
+name = mark1
+parent = power
+kind = picture
+raise = 1
+layer = overlay
+size = 2, 12
+point = top
+at = topLeft
+colour = backdrop
+
+[target_mark2]
+screen = target
+name = mark2
+parent = power
+kind = picture
+raise = 1
+layer = overlay
+size = 2, 12
+point = top
+at = topLeft
+colour = backdrop
+
+[target_mark3]
+screen = target
+name = mark3
+parent = power
+kind = picture
+raise = 1
+layer = overlay
+size = 2, 12
+point = top
+at = topLeft
+colour = backdrop
 
 [target_over]
 screen = target

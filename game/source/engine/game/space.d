@@ -4,7 +4,7 @@ module engine.game.space;
 import engine.core.math : dot, length, normalized, Vec3;
 import engine.game.auras : hasAura, strongest;
 import engine.game.defs;
-import engine.game.movement : MoveLimits, stepBody;
+import engine.game.movement : leadsBack, MoveLimits, stepBody;
 import engine.game.unit;
 import engine.game.world : World;
 import std.algorithm : max, min;
@@ -37,10 +37,19 @@ bool faces(const ref Unit unit, const ref Unit other, float arc) @safe
     return dot(normalized(to), forward) >= cos(arc / 2 * PI / 180) - 1e-5f;
 }
 
-bool inMeleeReach(const World world, const ref Unit a, const ref Unit b) @safe
+bool inMeleeReach(const World world, const ref Unit a, const ref Unit b, float more = 0) @safe
 {
     const rules = world.rules.combat;
-    return distance(a, b) <= max(rules.meleeReachMin, 2 * rules.combatReach + rules.meleeReachExtra);
+    return distance(a, b) <= max(rules.meleeReachMin, 2 * rules.combatReach + rules.meleeReachExtra) + more;
+}
+
+/// Forwards, sideways or through the air, as it really moved last. Not backwards. WoW: Spell_C_GetMinMaxRange, movement flags 0x100D.
+private bool isRunning(const ref Unit unit) @safe
+{
+    if (unit.body_.medium == Medium.air)
+        return true;
+    const speed = Vec3(unit.body_.velocity.x, unit.body_.velocity.y, 0);
+    return length(speed) > 0.1f && !leadsBack(normalized(speed), unit.body_.facing);
 }
 
 bool inRange(const World world, const ref Unit caster, const ref Unit target, const ref SpellDef spell) @safe
@@ -51,7 +60,7 @@ bool inRange(const World world, const ref Unit caster, const ref Unit target, co
         return gap >= spell.minRange && gap <= spell.range;
     }
     if (spell.flags.has(SpellFlag.meleeRange))
-        return inMeleeReach(world, caster, target);
+        return inMeleeReach(world, caster, target, isRunning(caster) && isRunning(target) ? world.rules.combat.runningReach : 0);
     return distance(caster, target) <= spell.range + 2 * world.rules.combat.combatReach;
 }
 
@@ -94,8 +103,10 @@ MoveLimits limitsOf(const World world, const ref Unit unit) @safe
 {
     const up = strongest(world, unit, AuraKind.speedUp), down = strongest(world, unit, AuraKind.speedDown);
     const slow = 1 - min(down, 100) / 100;
+    const moved = unit.body_.travel.remaining || unit.body_.medium == Medium.air;
     MoveLimits limits = {
-        held: hasAura(world, unit, AuraKind.stun) || hasAura(world, unit, AuraKind.root),
+        held: hasAura(world, unit, AuraKind.stun) || hasAura(world, unit, AuraKind.root)
+            || !moved && hasAura(world, unit, AuraKind.hold),
         forward: (1 + up / 100) * slow,
         backward: slow,
     };

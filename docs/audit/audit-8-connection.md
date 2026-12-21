@@ -136,8 +136,8 @@ Framed bytes before TLS and TCP. Snapshots go out 20 times a second.
 
 | | Bytes a second |
 |---|---|
-| Snapshots down, for each player | (58 + 12 × other units + 4) × 20: 1,480 for two players, 2,680 for six, **3,880 for twelve**. The first and last were measured |
-| While the player itself travels (Dash, Lunge) | 20 bytes more in each snapshot |
+| Snapshots down, for each player | (58 + 12 × other units + 4) × 20: 1,480 for two players, 2,680 for six, **3,880 for twelve** |
+| While the player itself travels (Dash, Lunge) | 29 bytes more in each snapshot |
 | Inputs up | 1,020, one input in each of 60 messages |
 | Combat events | About 200 for each fighter in view **[guess]**: 0.7 casts, 2.5 hits, misses or heals, 0.5 auras gained and lost, 4 vitals a second. With this the first estimate was 4,300 in all for six players |
 
@@ -161,7 +161,7 @@ enum GoodbyeReason : ubyte { leaving = 1, closing = 2, replaced = 3, tooFast = 4
 enum MoveButton : ubyte { forward, back, left, right, rise, sink, jump }                    // flags in one byte, forward is bit 0
 enum MoverFlag : ubyte { inAir, inWater, alive, mayTurn, held, travelling, forced }         // flags in two bytes; neither inAir nor inWater: on the ground
 enum UnitKind : ubyte { player = 1, creature = 2, pet = 3 }                                 // only players today
-enum PowerKind : ubyte { mana = 1, energy = 2, rage = 3, strain = 4 }
+enum PowerKind : ubyte { mana = 1, energy = 2, rage = 3, strain = 4, growths = 5 }
 enum RemoveReason : ubyte { outOfRange = 1, hidden = 2, gone = 3 }                          // sent today: 1, 2
 enum JumpResultKind : ubyte { started = 1, refused = 2, coalesced = 3, expired = 4 }
 enum CastEnd : ubyte { launched = 1, stopped = 2, interrupted = 3 }
@@ -192,8 +192,8 @@ S = to the server, C = to the client. R = reliable, U = unreliable. "Bytes" is t
 | 13 | `EnterArea` | C | R | logged in, in area | | 30 | uint tick, uint map, uint matchId, uint rules, ushort you, float[3] origin |
 | 14 | `SpawnUnit` | C | R | in area | | 47 + name + 20 each | uint tick, ushort unit, UnitKind kind, uint definition, ushort owner, ubyte side, ubyte level, string[≤24] name, float[3] position, ushort facing, uint health, uint maxHealth, PowerKind powerKind, ushort power, ushort maxPower, MoverFlag flags, AuraState[≤64] auras {ubyte slot, uint spell, ushort caster, ubyte stacks, uint remainingMs, uint durationMs, uint tickDamage}, ubyte secondary |
 | 15 | `RemoveUnit` | C | R | in area | | 7 | uint tick, ushort unit, RemoveReason why |
-| 16 | `Snapshot` | C | U | in area | | 58, 78 in travel, + 12 each | uint tick, uint lastInput, Self self {float[3] position, float[3] velocity, float forwardSpeed, float backwardSpeed, MoverFlag flags, ushort facing, uint handledRequest, TravelState[≤1] travel {uint travelSerial, uint request, float[2] velocity, float remaining}}, Mover[≤89] movers {ushort unit, ushort[3] position, ushort facing, MoverFlag flags}, uint jumpSerial, uint jumpThrough |
-| 17 | `Vitals` | C | R | in area | | 14 | uint tick, ushort unit, uint health, ushort power, ubyte comboPoints, ubyte secondary |
+| 16 | `Snapshot` | C | U | in area | | 58, 87 in travel, + 12 each | uint tick, uint lastInput, Self self {float[3] position, float[3] velocity, float forwardSpeed, float backwardSpeed, MoverFlag flags, ushort facing, uint handledRequest, TravelState[≤1] travel {uint travelSerial, uint request, float[2] velocity, float remaining}}, Mover[≤88] movers {ushort unit, ushort[3] position, ushort facing, MoverFlag flags}, uint jumpSerial, uint jumpThrough |
+| 17 | `Vitals` | C | R | in area | | 16 | uint tick, ushort unit, uint health, ushort power, ubyte comboPoints, ubyte secondary, ushort nextPowerMs |
 | 18 | `CastStarted` | C | R | in area | | 16 | uint tick, ushort caster, uint spell, ushort target, ushort castMs, ushort elapsedMs |
 | 19 | `CastEnded` | C | R | in area | | 15 | uint tick, ushort caster, uint spell, ushort target, CastEnd how, ushort by |
 | 20 | `CastAnswer` | C | R | in area | | 19 | uint tick, uint request, uint spell, CastResult result, uint cooldownMs, ushort globalMs |
@@ -205,7 +205,7 @@ S = to the server, C = to the client. R = reliable, U = unreliable. "Bytes" is t
 | 26 | `AreaReady` | S | R | in area | 4 | 4 | uint matchId |
 | 27 | `JumpResult` | C | R | in area | | 17 | uint tick, uint serial, uint input, uint usedInput, JumpResultKind result |
 | 28 | `TravelPoint` | C | R | in area | | 21 or 29 | uint tick, uint travelSerial, Mover mover, TravelStart[≤1] owner {uint request, uint throughInput} |
-| 29 | `ForcedOwner` | C | R | in area | | 61 or 81 | uint tick, uint travelSerial, uint lastInput, uint jumpSerial, uint jumpThrough, Self self |
+| 29 | `ForcedOwner` | C | R | in area | | 61 or 90 | uint tick, uint travelSerial, uint lastInput, uint jumpSerial, uint jumpThrough, Self self |
 
 **Session**
 
@@ -221,6 +221,7 @@ S = to the server, C = to the client. R = reliable, U = unreliable. "Bytes" is t
   When a hidden caster or target appears later, the affected auras and running casts are sent again.
 - **Movement on spawn.** WoW and both emulators send movement and speeds on creation (WC:ObjectMgrClient/ObjectMgrClient.cpp:1304; Unit_C.cpp:9682-9698; TC:Entities/Object/Object.cpp:162-190, 279-308; CM:Entities/Object.cpp:173-181, 275-305). Ours sends the flags, so a unit that leaves stealth in mid jump is drawn right, but no speeds: others are shown from their positions.
   The position of others is rounded to the same 1/32 yard as in snapshots, or a standing unit seems to move.
+- **`nextPowerMs`** goes to the owner only: the time until the next whole growth, 0 when full or when the power has no whole points of its own time. A changed end (a Slash that hits) is sent at once. Others see whole growths, which are on the body anyway.
 - **`secondary`** is Strain now. The owner gets whole points, 0 to 100. Everybody else gets only the quarter reached: 0, 25, 50, 75 or 100 (`game/powers.d`, `secondaryOf`). A class without a second power sends 0. A changed value is sent at once.
 - **`tickDamage`** is the whole damage of one tick as fixed when the aura was applied, before the target's defences; 0 for an aura without periodic damage. The tooltip needs it because Overgrowth changes it and the caster may be gone ([tooltips](tooltips.md)).
 - **Combo points** go to the owner only, as in WoW and both emulators (WC:Ui/GameUI.cpp:6683; TC:Entities/Unit/Unit.cpp:10471; CM:Entities/Player.cpp:21854). We leave out which target they are on.
@@ -240,10 +241,10 @@ S = to the server, C = to the client. R = reliable, U = unreliable. "Bytes" is t
 **The player's own movement**
 
 - The client sends one input for each step. The limit of 12 leaves room for repeating them, which TCP does not need.
-- **`Snapshot`** with more than 89 movers goes on in a second one of the same tick. The speeds are factors, and `held` means a root or stun; the client needs all of it to predict itself (audit 14). Facing is the *accepted* one, since a stun can refuse a turn before the client knows (WoW also puts facing in movement status: WC:Object/Movement.cpp:2020, MovementShared.cpp:1693-1697).
+- **`Snapshot`** with more than 88 movers goes on in a second one of the same tick. The speeds are factors, and `held` means a root or stun; the client needs all of it to predict itself (audit 14). Facing is the *accepted* one, since a stun can refuse a turn before the client knows (WoW also puts facing in movement status: WC:Object/Movement.cpp:2020, MovementShared.cpp:1693-1697).
 - After rejoining, the first step sends a snapshot even between scheduled ones, and the client predicts only from then on.
 - **`JumpResult`** goes to the owner. Serials start at 1. `input` is the press, `usedInput` the step that tried it, 0 for none. Every snapshot carries the highest result included and the highest input through which no jump is still open. Never infer a take-off from `lastInput`.
-- **`TravelState`** lets the owner go on with a path: velocity in yards a second, `remaining` in steps with a fraction, request 0 for a path inherited over a reconnect. **`TravelPoint`** gives the pose at each start and end. The travel serial belongs to the unit. Only the owner learns the request, and uses a start only together with a snapshot that covers it.
+- **`TravelState`** lets the owner go on with a path: velocity in yards a second, `remaining` in steps with a fraction, `wait` the steps before it moves, `length` all its steps, `start` the share of its speed at the beginning ([easing](movement-foundation.md#wait-and-easing)), request 0 for a path inherited over a reconnect. **`TravelPoint`** gives the pose at each start and end. The travel serial belongs to the unit. Only the owner learns the request, and uses a start only together with a snapshot that covers it.
 
 **The end of a match.** WoW's client reads completion and winner and does not stop casts there (WC:Ui/BattlefieldInfo.cpp:1617). Both emulators stop combat and take control away (TC:Battlegrounds/Battleground.cpp:807, 828; CM:BattleGround/BattleGround.cpp:869, 1280).
 Ours freezes the last step: all remaining vitals and one final snapshot are sent on the last tick, and the client ends prediction, smoothing and its own cast bars.

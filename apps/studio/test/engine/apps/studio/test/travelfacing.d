@@ -25,7 +25,7 @@ private void tap(Pair pair, size_t i, Key key)
     pair.key(i, key, false);
 }
 
-unittest // Both players run east from a three-yard gap. Keep each link seed with its player.
+unittest // Both players run east from a three and a half yard gap. Keep each link seed with its player.
 {
     auto bodies = Bodies.load();
     foreach (reverse; [false, true])
@@ -35,7 +35,7 @@ unittest // Both players run east from a three-yard gap. Keep each link seed wit
     {
         const m = reverse ? 1 : 0, c = 1 - m;
         auto pair = new Pair(delay, reverse ? caster : melee, reverse ? melee : caster,
-            3, "free", bodies.sides, 1007, reverse, cast(float)(PI / 2));
+            3.5, "free", bodies.sides, 1007, reverse, cast(float)(PI / 2));
         pair.run(35);
         tap(pair, 0, Key.tab);
         tap(pair, 1, Key.tab);
@@ -63,17 +63,34 @@ unittest // Both players run east from a three-yard gap. Keep each link seed wit
         if (conflict)
         {
             // At key-down, view time 103 - 6 = 97. The newer travelling point
-            // is 0.071 yd ahead. The reliable end at 101 has not arrived.
+            // is 0.171 yd ahead. The reliable end at 101 has not arrived.
             const pose = picture.units[target].pose;
             assert(world.now.number == 103 && picture.lastSnapshot == 99);
-            assert(pose.travelling && pose.at.number == 99 && pose.position.x == start + 9.9375f);
-            assert(abs(self.body_.position.x - start - (8 + 16 * 7.0 / 60)) < 0.00001);
-            assert(world.unit(id).body_.position.x == start + 8.875f && reason == CastFailure.notFacing);
+            assert(pose.travelling && pose.at.number == 99 && pose.position.x == start + 10.4375f);
+            assert(abs(self.body_.position.x - start - (8 + 16 * 8.5 / 60)) < 0.00001);
+            assert(world.unit(id).body_.position.x == start + 9.375f && reason == CastFailure.notFacing);
         }
         else if (expected)
             assert(!reason);
         else
-            assert(reason == (moveM && !delay ? CastFailure.notFacing : CastFailure.outOfRange));
+        {
+            // Both run, so Bind reaches 5 + 8/3 yards. Behind counts before too far.
+            const late = delay && moveC;    // 5.125 yards in this view, 8.4 on the server
+            assert(reason == (moveM ? CastFailure.notFacing : late ? CastFailure.none : CastFailure.outOfRange));
+            if (late)
+            {
+                tap(pair, m, Key.digit4);
+                uint refusals;
+                foreach (_; 0 .. 30)
+                {
+                    pair.run(1);
+                    foreach (answer; picture.answers)
+                        refusals += answer.spell == bind.value && answer.result == wire.CastResult.outOfRange;
+                }
+                assert(refusals == 1);
+                continue;
+            }
+        }
 
         const power = pair.windows[m].screen.player.power;
         tap(pair, m, Key.digit4);
@@ -83,7 +100,7 @@ unittest // Both players run east from a three-yard gap. Keep each link seed wit
         if (conflict)
         {
             assert(!picture.casts.shown.spell && !pair.windows[m].screen.slots[3].cooldownLeft);
-            assert(pair.windows[m].screen.player.power == power && world.unit(id).body_.position.x == start + 8.875f);
+            assert(pair.windows[m].screen.player.power == power && world.unit(id).body_.position.x == start + 9.375f);
         }
 
         // The server checks at 117 direct, 121 delayed with Dash, 122 delayed walking.

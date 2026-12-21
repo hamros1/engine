@@ -177,7 +177,7 @@ final class Online
                 if (displace(play.world, caster.body_, *effect, action.target, message.request, action.travelInput))
                     client.world.own.submit(caster.body_.travel);
             }
-        if (play.presentation.press(spell, predict ? message.request : 0))
+        if (play.presentation.press(spell, action.target, predict ? message.request : 0))
             feedback.shown(message.request, spell);
         followCast(play);
         play.notices ~= Notice(message);

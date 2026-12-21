@@ -59,18 +59,17 @@ unittest // The spells and their places on the bar, without the stand-ins' talen
     const a = world.unit(first), b = world.unit(other);
     assert(a.health == 29434 && a.stat(Stat.attackPower) == 4677 && a.auras.length == 1);
     assert(b.health == 26953 && b.stat(Stat.spellPower) == 2984 && b.auras.length == 1);
-    assert(a.powers[Power.energy].whole == 100 && b.powers[Power.mana].whole == 19323);
+    assert(a.powers[Power.growths].whole == 4 && b.powers[Power.growths].whole == 4);
     const left = barOf(looks, melee), right = barOf(looks, caster);
     foreach (i, id; [53, 54, 55, 56, 57, 62])
     {
         assert(left[i] == SpellId(id));
-        assert(costOf(world, a, world.rules.spell(left[i])) == [35, 40, 35, 25, 25, 0][i]);
+        assert(costOf(world, a, world.rules.spell(left[i])) == [0, 0, 2, 1, 1, 4][i]);     // Harden takes all
     }
     foreach (i, id; [65, 58, 59, 60, 61, 62])
     {
         assert(right[i] == SpellId(id));
-        // Percentages of 3,268 base mana, rounded down.
-        assert(costOf(world, b, world.rules.spell(right[i])) == [196, 457, 620, 228, 882, 0][i]);
+        assert(costOf(world, b, world.rules.spell(right[i])) == [1, 0, 0, 1, 1, 4][i]);
     }
 }
 
@@ -90,7 +89,7 @@ unittest // Four critical hits rolled on the real tables. The same caster takes 
     // Slash (593 + 4677 / 14 x 2.4 + 180) x 1.5 before defences. No auto attack penalty.
     assert(hits.length == 1 && hits[0].spell == SpellId(53));
     assert(hits[0].outcome == Outcome.critical && hits[0].amount == 2049);
-    assert(world.unit(first).comboPoints == 0 && world.unit(first).powers[Power.energy].whole == 85); // 100 - 35 + 20
+    assert(world.unit(first).comboPoints == 0 && world.unit(first).powers[Power.growths].whole == 4);
 
     world = duel(caster, 206);
     hits = play(world, 1, order(first, StartAttack(other)));
@@ -133,12 +132,12 @@ unittest // Impale: normalized main hand, 90 steps of wind-up. Movement stops it
     // (737 + 4677 / 14 x 2.4 + 4500) x 1.5 x 0.86752855. A normal hit does 5238.
     assert(hits[0].spell == SpellId(55) && hits[0].outcome == Outcome.critical && hits[0].amount == 7858);
     assert(world.unit(first).cooldowns[0].ends == world.now + Ticks(360));
-    assert(world.unit(first).powers[Power.energy].whole == 65);
+    assert(world.unit(first).powers[Power.growths].whole == 2);
 
     world = duel(melee);
     play(world, 1, use(first, 55));
     play(world, 1, order(first, Move(Vec3(1, 0, 0))));
-    assert(!world.unit(first).isCasting && world.unit(first).powers[Power.energy].whole == 100);
+    assert(!world.unit(first).isCasting && world.unit(first).powers[Power.growths].whole == 4);
 
     world = duel(melee, 1, melee);
     play(world, 20, use(first, 55));
@@ -215,7 +214,7 @@ unittest // Pin does no damage. During the stun both the action bar and the cast
     play(world, 1, use(other, 62));
     assert(hasAura(world, world.unit(other), AuraKind.stun) && hasAura(world, world.unit(other), AuraKind.absorb));
     assert(world.unit(other).cooldowns[0].ends == world.now + Ticks(1800));
-    assert(world.unit(other).globalCooldownEnds <= world.now && world.unit(other).powers[Power.energy].whole == 100);
+    assert(world.unit(other).globalCooldownEnds <= world.now && world.unit(other).powers[Power.growths].whole == 0);
     play(world, 118);
     assert(hasAura(world, world.unit(other), AuraKind.stun));
     play(world, 1);
@@ -233,6 +232,7 @@ unittest // Harden on the caster works through the global cooldown and absorbs p
 {
     auto world = duel(melee);
     play(world, 1, use(other, 58));
+    play(world, 1);     // the second unit goes first in the odd steps
     const global = world.unit(other).globalCooldownEnds;
     assert(global > world.now);
     const hits = play(world, 1, use(other, 62), use(first, 53), order(first, StopAttack()));

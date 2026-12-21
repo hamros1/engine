@@ -15,7 +15,7 @@ alias ModeId = Id!"match mode";
 enum School : ubyte { physical, holy, fire, nature, frost, shadow, arcane }
 alias Schools = Flags!School;
 
-enum Power : ubyte { mana, energy, strain }
+enum Power : ubyte { mana, energy, strain, growths }
 
 /// What can avoid a spell.
 enum Defense : ubyte { none, magic, melee }
@@ -61,6 +61,7 @@ ubyte layerOf(Stat stat) pure nothrow @nogc @safe
     Power power;
     uint maximum;               /// 0: the stat maxMana
     float perSecond = 0;
+    uint pointMs;               /// ours, instead of perSecond: one whole point comes back this often
     float spiritFactor = 0;     /// per second: this times spirit times the root of intellect
     uint pauseAfterSpendMs;     /// the part from spirit stops for this long after spending
 }
@@ -150,6 +151,7 @@ enum SpellFlag : ubyte
     cannotCancel,       /// the caster cannot remove its own aura by command
     usableWhileStunned, /// WoW's attributesExE 0x8
     centreRange,       /// ours, compare both ends without adding combat reach
+    usesAllPower,       /// pays all there is, and at least its cost. WoW's Execute does so with rage
 }
 
 enum CastBreak : ubyte { move, damageDelays }
@@ -192,6 +194,7 @@ enum EffectKind : ubyte
 {
     none, schoolDamage, weaponDamage, applyAura, energize, addComboPoints, interruptCast,
     sanctuary, removeMechanics, resetCooldown, restoreUse, displace,
+    hastenPower,        /// ours: the caster's next point comes this many milliseconds sooner
 }
 
 enum AuraKind : ubyte
@@ -201,6 +204,7 @@ enum AuraKind : ubyte
     modDamageTakenPercent, modCritTaken, modOffHandDamagePercent, modPowerRegenPercent,
     treatsFrozen,       /// the next spells in affects find every target frozen. Each uses a charge
     modAutoAttackDamagePercent,     /// ours, both hands
+    hold,                           /// ours: no step of its own, but what moves it already goes on. Not a root
     modCritDamagePercent,           /// aura 163, the whole critical hit in the named schools
 }
 
@@ -232,8 +236,11 @@ struct TargetRule
     TargetRule targets;
     DisplaceDirection direction;
     float travelSpeed = 0, travelDistance = 0;
+    float travelStart = 1;      /// ours, the speed at the start as a share of the average. It changes evenly to 2 minus this
+    ushort travelWaitMs;        /// ours, stands this long first. Then the spell's other effects reach the target
     float min = 0, max = 0;
     float perLevel = 0, perComboPoint = 0;
+    float perPowerPoint = 0;    /// for each point of its power that the caster has at the launch
     float spellPowerShare = 0, attackPowerShare = 0;
     float attackPowerPerComboMin = 0, attackPowerPerComboMax = 0;
     bool atMaxStacks;
@@ -242,7 +249,7 @@ struct TargetRule
 
     Schools schools;            /// absorb, schoolImmunity, modDamageDonePercent, modDamageTakenPercent, modCritTaken, modCritDamagePercent
     Stat stat;                  /// modStat, modStatPercent
-    Power power;                /// energize, modPowerRegenPercent
+    Power power;                /// energize, hastenPower, modPowerRegenPercent
     SpellProperty property;     /// modifierFlat, modifierPercent
     TargetState against;        /// modifiers of damage and critChance: only when the target is this
     @Ref!SpellTagDef @Optional @MaxLength(16) TagId[] affects;  /// modifiers, treatsFrozen: spells with any of these
@@ -281,6 +288,7 @@ enum ProcOn : ubyte { spell, mainHand, offHand, periodic }
     @Key uint id;
     float combatReach = 0;              /// of one unit
     float meleeReachExtra = 0, meleeReachMin = 0;
+    float runningReach = 0;             /// more for melee spells while caster and target both run
     float swingArc = 0, castArc = 0;    /// in degrees, the attacker facing the victim
     uint swingGapMs;                    /// between the two hands
 

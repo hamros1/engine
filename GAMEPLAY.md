@@ -399,6 +399,9 @@ a wind-up. An immediate launch wins over this step's attempted jump in either co
 A queued start after movement checks the resulting medium. Travel counts as movement through
 its last step. Allow turning, consume jumps without takeoff, ignore steering and speed changes.
 Root, stun and death end it. Use the same stepBody for prediction, replay, offline and server.
+A path can wait before it moves and start slower or faster than it ends. It can hold its enemy from
+the end of the wait until it is over. The hold is no root: no diminishing returns, and it does not
+stop a path already under way. See [wait and easing](docs/audit/movement-foundation.md#wait-and-easing).
 Stop at first obstruction, loss of connected walkable support or swimming depth. No extra
 damage, climbing assistance, sliding, chasing or movement after reaching the budget.
 
@@ -444,6 +447,16 @@ The last forced step includes a full-length step ending exactly against
 a blocking wall. Retain the attained position and release horizontal control
 at contact. Allow an otherwise legal cast or jump on the next step. A surface
 parallel to travel, ordinary ground support and movement away do not block it.
+
+## Power in whole points (ours)
+
+A power with `pointMs` comes back one whole point at a time. Only whole points can be spent, and the time already
+gone towards the next one is kept. A `hastenPower` effect of a hit that lands brings the next point closer. A spell
+with `usesAllPower` spends every whole point, needs at least its cost, and an effect with `perPowerPoint` is multiplied
+by the points spent. Growths are such a power. Rows only: `powers`, `spells`, `spell_effects`.
+
+**Who goes first in a step** changes with the step: units are obeyed in turn, beginning with number `now % count`.
+So two presses in one step never favour the same seat twice in a row.
 
 ## Damage-earned power (ours, step 4d1)
 

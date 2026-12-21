@@ -20,10 +20,11 @@ import engine.game.defs : SpellDef, SpellId;
     uint freezeMs, shakeMs;
     float shakeYards = 0, shakeHz = 0;
     float criticalSize = 1, criticalLight = 1;
+    float leapYards = 0;        /// on launch: how high the body rises over its path. Only a picture
 }
 
 enum Kind { glow, ray, flash, fragments, trail, sweep, crystal, spikes, tendrils, plates, whip }
-enum Point { chest, mainArm, mainBlade, mainHand, feet, offHand, lowerBack, shoulders }
+enum Point { chest, mainArm, mainBlade, mainHand, feet, offHand, lowerBack, shoulders, forearms }
 
 @Table("kit_effects") struct KitEffectDef
 {

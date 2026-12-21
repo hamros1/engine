@@ -7,6 +7,7 @@ import engine.client.buttons;
 import engine.client.errorlines : ErrorLines;
 import engine.client.models : Models;
 import engine.client.tooltipbox : TooltipBox;
+import engine.client.unitframe : UnitFrame;
 import engine.core.math : Mat4, Vec2, Vec3, Vec4;
 import engine.scene.flat : DrawList, Quad;
 import engine.scene.font : Font;
@@ -257,46 +258,6 @@ final class Hud
     private ref const(Font) font(string style) const
     {
         return fonts[styleNames[style].value - 1];
-    }
-}
-
-private struct UnitFrame
-{
-    WidgetId root;
-    private WidgetId portrait, health, power, name, level, healthText, powerText, nameBack, dead;
-    private bool mirrored;
-
-    this(Ui ui, WidgetId root)
-    {
-        this.root = root;
-        static foreach (part; ["portrait", "health", "power", "name", "level", "healthText", "powerText"])
-            mixin(part) = ui.part(root, part);
-        mirrored = ui.has(root, "nameBack");
-        if (mirrored)
-        {
-            nameBack = ui.part(root, "nameBack");
-            dead = ui.part(root, "dead");
-        }
-    }
-
-    void show(Ui ui, const ref UnitView unit, Vec4 hostile, Vec4 friendly)
-    {
-        ui[root].shown = unit.there;
-        if (!unit.there)
-            return;
-        ui[portrait].part = unit.portrait;
-        ui[name].text = unit.name;
-        ui[level].text = text(unit.level);
-        ui[health].share = unit.maxHealth ? clamp(float(unit.health) / unit.maxHealth, 0, 1) : 0;
-        ui[power].share = unit.maxPower ? clamp(float(unit.power) / unit.maxPower, 0, 1) : 0;
-        ui[power].colour = unit.powerColour;
-        ui[healthText].text = mirrored && !unit.alive ? "" : text(unit.health, " / ", unit.maxHealth);
-        ui[powerText].text = unit.powerLabel;
-        if (mirrored)
-        {
-            ui[nameBack].colour = unit.hostile ? hostile : friendly;
-            ui[dead].shown = !unit.alive;
-        }
     }
 }
 

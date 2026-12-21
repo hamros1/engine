@@ -3,3 +3,10 @@
 id = 3
 power = strain
 maximum = 100
+
+# Ours. A few whole points, one coming back after the other. The caster's time; the melee's training makes it a quarter slower.
+[growths]
+id = 4
+power = growths
+maximum = 4
+pointMs = 3000

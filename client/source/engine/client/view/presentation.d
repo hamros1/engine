@@ -14,6 +14,7 @@ import engine.client.view.effects : drawEffects;
 import engine.client.view.visuals : Visuals, VisualTables;
 import engine.client.view.animator : Showing;
 import engine.client.view.fighter : Side;
+import engine.client.view.leap : carry;
 import engine.client.view.marks : markUnder;
 import engine.client.view.moves : Moves;
 import engine.client.view.stage : showingOf, Stage;
@@ -114,9 +115,11 @@ final class Presentation
         sounds.selected(target.value != 0, enemy);
     }
 
-    bool press(SpellId spell, uint request)
+    bool press(SpellId spell, UnitId target, uint request)
     {
         sounds.press(own, spell);
+        if (request)
+            visuals.leap(world, own, spell, target, feet(own), request);
         return request && visuals.press(own, spell, request);
     }
 
@@ -182,7 +185,11 @@ final class Presentation
                 visuals.states.stopped(e);
                 visuals.stop(e.caster);
             },
-            (const CastLaunched e) { timed = visuals.launch(e, predicted, world, request); },
+            (const CastLaunched e) {
+                if (!predicted)
+                    visuals.leap(world, e.caster, e.spell, e.target, feet(e.caster));
+                timed = visuals.launch(e, predicted, world, request);
+            },
             (const SpellLanded e) { waiting = visuals.defer(e); },
             (const Damaged e) => visuals.tick(e),
             (const AuraRemoved e) => visuals.states.removed(e),
@@ -229,8 +236,15 @@ final class Presentation
         return positions[id.value - 1];
     }
 
+    /// Where the body is drawn, which a leap lifts over the place that counts.
+    private Vec3 drawn(UnitId id) const @safe
+    {
+        return feet(id) + Vec3(0, 0, visuals.leaps[id.value - 1].lift);
+    }
+
     Damaged[] advance(float seconds)
     {
+        carry(visuals.leaps, stage, world, positions, showings, seconds);
         visuals.advance(world, showings, seconds);
         stage.advance(showings, own, seconds);
         foreach (hit; visuals.released(world, seconds))
@@ -297,7 +311,7 @@ final class Presentation
     {
         Mat4[] matrices;
         stage.show(showings[id.value - 1], id, matrices);
-        return sides[id.value - 1].fighter.nameAt(feet(id), stage.hips(id), matrices);
+        return sides[id.value - 1].fighter.nameAt(drawn(id), stage.hips(id), matrices);
     }
 
     /// For the tests: what its body does, in milliseconds.
@@ -323,10 +337,10 @@ final class Presentation
             const id = UnitId(cast(uint) i + 1);
             Mat4[] matrices;
             stage.show(showings[i], id, matrices);
-            heads[i] = side.fighter.nameAt(feet(id), stage.hips(id), matrices);
+            heads[i] = side.fighter.nameAt(drawn(id), stage.hips(id), matrices);
             const f = side.fighter;
             import engine.core.math : Quat;
-            const place = Mat4.transform(feet(id), Quat.around(Vec3(0, 0, 1), stage.hips(id)));
+            const place = Mat4.transform(drawn(id), Quat.around(Vec3(0, 0, 1), stage.hips(id)));
             visuals.points[i] = pointsOf(f.bones, f.attachments, f.handPoints[0], f.handPoints[1], f.bladeTip, place, matrices);
             auto points = &visuals.points[i];
             points.plates = f.fit.plates;
@@ -336,7 +350,7 @@ final class Presentation
             // WoW fades the body out from two yards on; until the renderer can, it goes at once
             if (id == own && length(frame.camera.position - (feet(own) + Vec3(0, 0, side.fighter.eyes))) < 1.1f)
                 continue;
-            frame.instances ~= side.fighter.instances(feet(id), stage.hips(id), matrices);
+            frame.instances ~= side.fighter.instances(drawn(id), stage.hips(id), matrices);
         }
         frame.effects = drawEffects(visuals, frame.camera);
     }

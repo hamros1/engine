@@ -71,3 +71,12 @@ spell = living_weapon_open_core
 aim = aimAtOne
 launch = strikeDagger
 flinch = flinchCritical
+
+[living_weapon_melee_lunge]
+spell = living_weapon_melee_lunge
+launch = launchAtOne
+flight = strikeOneHand
+
+[living_weapon_caster_lunge]
+spell = living_weapon_caster_lunge
+launch = launchAround

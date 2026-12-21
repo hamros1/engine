@@ -36,7 +36,8 @@ private Self selfOf(const World world, UnitId who, uint handledRequest)
         flags: movementFlags(world, *own), facing: encodeFacing(own.body_.facing), handledRequest: handledRequest};
     const path = own.body_.travel;
     if (self.flags.has(MoverFlag.travelling))
-        self.travel = [TravelState(path.serial, path.request, [path.velocity.x, path.velocity.y], path.remaining)];
+        self.travel = [TravelState(path.serial, path.request, [path.velocity.x, path.velocity.y], path.remaining,
+            path.wait, path.length, path.start)];
     return self;
 }
 
@@ -48,7 +49,7 @@ void snapshots(const World world, UnitId who, const float[3] origin, uint now, c
     foreach (ref unit; world.units)
         if (unit.id != who && knows(unit.id))
             movers ~= Mover(cast(ushort) unit.id.value, packedPosition(unit, origin), encodeFacing(unit.body_.facing), movementFlags(world, unit));
-    enum most = 89;
+    enum most = 88;
     do
     {
         const part = movers.length < most ? movers.length : most;

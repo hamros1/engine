@@ -14,13 +14,14 @@ import std.sumtype : match;
 
 private enum caster = ClassId(4), melee = ClassId(3);
 private enum one = UnitId(1), two = UnitId(2);
-private enum beam = SpellId(59), shard = SpellId(65), pin = SpellId(61), lash = SpellId(57);
+private enum beam = SpellId(59), shard = SpellId(65), pin = SpellId(61), lash = SpellId(57), core = SpellId(72);
 private enum run = Move(Vec3(1, 0, 0)), still = Move.init;
 
-private World waiting()
+private World waiting(SpellId spell = beam)
 {
     auto w = duel(caster, 1, melee);
-    step(w, [order(one, run), order(one, UseSpell(beam, two, 1, 42))]);
+    w.unit(one).powers[Power.strain].parts = 100 * powerUnit;
+    step(w, [order(one, run), order(one, UseSpell(spell, two, 1, 42))]);
     assert(w.unit(one).waitingStop.request == 1 && !w.unit(one).isCasting);
     assert(w.unit(one).globalCooldownEnds == Tick.init && !w.unit(one).cooldowns.length);
     return w;
@@ -100,6 +101,8 @@ unittest // Lash before the caster sees no cast. Lash after the start interrupts
     foreach (first; [true, false])
     {
         auto w = waiting();
+        if (first)
+            step(w, [order(one, run)]);     // the second unit goes first in the odd steps
         const interrupt = order(two, UseSpell(lash, one, 2));
         const stop = [order(one, still), order(one, ResolveStop(1, true))];
         step(w, first ? [interrupt] ~ stop : stop ~ [interrupt]);
@@ -117,10 +120,10 @@ unittest // Current power, target, cooldown and cast-time bonus decide once, wit
 {
     foreach (change; ["power", "range", "cooldown", "fast"])
     {
-        auto w = waiting();
+        auto w = waiting(change == "power" ? core : beam);
         auto a = &w.unit(one);
         if (change == "power")
-            a.powers[Power.mana].parts = 0;
+            a.powers[Power.strain].parts = 0;
         if (change == "range")
             w.unit(two).body_.position.x += 40;
         if (change == "cooldown")
@@ -160,11 +163,11 @@ unittest // A movement failure preceding an insufficient-power failure cannot re
 {
     auto w = waiting();
     auto a = &w.unit(one);
-    const saved = a.powers[Power.mana];
-    a.powers[Power.mana].parts = 0;
-    step(w, [order(one, run), order(one, UseSpell(beam, two, 2, 43))]);
+    const saved = a.powers[Power.strain];
+    a.powers[Power.strain].parts = 0;
+    step(w, [order(one, run), order(one, UseSpell(core, two, 2, 43))]);
     assert(count!CastFailed(w, 2) == 1 && a.waitingStop.request == 1);
-    a.powers[Power.mana] = saved;
+    a.powers[Power.strain] = saved;
     step(w, [order(one, still), order(one, ResolveStop(1, true))]);
     assert(count!CastStarted(w, 1) == 1);
 }

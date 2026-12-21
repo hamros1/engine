@@ -185,9 +185,11 @@ is distinct from a full stack proc and from an active transformation. Derive
 sustained signs from the latest visible state, including on entry. Only actual
 launch plays a one-shot. No change to gait, travel, camera, scale or reach.
 
-For the first Living Weapon slice use the existing Slice and Dice picture
-and launch sound, plus a short flash at the feet. No dedicated crack.
-Four pairs can grow from the posed waist or shoulders. The red lower fan
-and blue shoulder crystals mark stock. A brighter raised fan with a chest
-light marks the active commitment even when stock is empty. The attachment
-layout and kit dimensions are ours. Keep the centre line clear of the face.
+For the living weapon, growths are red blades on the forearms (melee) or blue crystals on the shoulders
+(caster), one for each that is left. Strain is tendrils from the waist or a light in the chest, by quarters.
+Overgrowth is a brighter raised fan, even when the stock is empty. The layout and all sizes are ours.
+Keep the centre line clear of the face.
+
+An ability that costs the secondary power lights its button when it can be paid. A kit with `leapYards` lifts
+the drawn body in a low arc during its path. The feet for the rules, the ring and the range stay on the ground.
+`flight` in `spell_motions` is the pose held on the way.

@@ -40,7 +40,8 @@ struct Partner
         float reach = 0;                // of its farthest harmful spell
         foreach (ref row; world.rules.tables.classSpells)
         {
-            if (row.class_ != unit.class_ || world.rules.isPassive(row.spell) || !world.rules.isHarmful(row.spell))
+            if (row.class_ != unit.class_ || world.rules.isPassive(row.spell) || !world.rules.isHarmful(row.spell)
+                || world.rules.displacement(row.spell))      // it walks up by itself
                 continue;
             const spell = world.rules.spell(row.spell);
             if (!spell.flags.has(SpellFlag.meleeRange) && spell.range > reach)

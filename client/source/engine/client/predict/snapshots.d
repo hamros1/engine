@@ -74,10 +74,13 @@ private OwnState ownerState(T)(in T m, Tick at)
     {
         const path = m.self.travel[0];
         import std.math : isFinite;
+        if (!(path.length >= path.remaining) || !isFinite(path.length) || !(path.start > 0 && path.start < 2))
+            throw new WireException("invalid path");
         if (forced && (!path.travelSerial || path.request || !(path.remaining > 0) || !isFinite(path.remaining)
             || !isFinite(path.velocity[0]) || !isFinite(path.velocity[1])))
             throw new WireException("invalid forced path");
-        body_.travel = Travel(Vec3(path.velocity[0], path.velocity[1], 0), path.remaining, path.travelSerial, path.request, forced);
+        body_.travel = Travel(Vec3(path.velocity[0], path.velocity[1], 0), path.remaining, path.travelSerial, path.request, forced,
+            path.wait, path.length, path.start);
     }
     const limits = MoveLimits(flags.has(MoverFlag.held), m.self.forwardSpeed, m.self.backwardSpeed);
     return OwnState(at, m.lastInput, body_, limits, flags.has(MoverFlag.mayTurn), flags.has(MoverFlag.alive));

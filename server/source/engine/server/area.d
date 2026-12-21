@@ -23,6 +23,7 @@ import engine.protocol.units : decodePosition, encodeFacing;
 import engine.server.auraplaces : AuraPlaces;
 import engine.server.snapshots : travelPoints, movementFlags, packedPosition, snapshots;
 import engine.server.translate;
+import engine.server.vitals : vitalsOf;
 import std.algorithm : all, canFind;
 import std.sumtype : match;
 
@@ -107,8 +108,8 @@ final class Area
         player.rejoining = true;
         const appeared = showNew(who);
         const own = player.told[who.value - 1];
-        if (own.comboPoints)
-            send(who, Vitals(now, idOf(who), own.health, own.power, own.comboPoints, own.secondary));
+        if (own.comboPoints || own.nextPower.number)
+            sendVitals(who, who, own);
         refresh(who, appeared, null, null);
     }
 
@@ -118,6 +119,8 @@ final class Area
         // Request numbers are local to the old connection. Its casts may still finish.
         auto unit = &world.unit(who);
         unit.body_.travel.request = 0;
+        unit.body_.direction = typeof(unit.body_.direction).init;
+        unit.body_.jump = false;
         unit.cast_.request = 0;
         unit.queued.request = 0;
         unit.waitingStop = WaitingStop.init;
@@ -406,7 +409,7 @@ final class Area
         const unit = &world.unit(id);
         const seat = &seats[id.value - 1];
         const power = world.rules.class_(unit.class_).power;
-        const told = vitalsOf(who, *unit);
+        const told = vitalsOf(world, who, *unit);
         auto states = auras[id.value - 1].all(world.now);
         players[who.value - 1].told[id.value - 1] = told;
         foreach (ref state; states)
@@ -421,30 +424,28 @@ final class Area
             fitting!ushort(world.maximumOf(*unit, power)), movementFlags(world, *unit), states, told.secondary));
     }
 
-    private Told vitalsOf(UnitId who, const ref Unit unit) const
-    {
-        const power = world.rules.class_(unit.class_).power;
-        import engine.game.powers : secondaryOf;
-        return Told(true, fitting!uint(unit.health), fitting!ushort(unit.powers[power].whole),
-            unit.id == who ? unit.comboPoints : 0, secondaryOf(world, unit, unit.id == who), world.now);
-    }
-
     /// Death and a changed visible stage are urgent even for an untargeted unit.
     private void tellVitals(UnitId who, const ref Unit unit)
     {
         auto player = &players[who.value - 1];
         auto old = &player.told[unit.id.value - 1];
-        const fresh = vitalsOf(who, unit);
+        const fresh = vitalsOf(world, who, unit);
         if (fresh.health == old.health && fresh.power == old.power && fresh.comboPoints == old.comboPoints
-            && fresh.secondary == old.secondary)
+            && fresh.secondary == old.secondary && fresh.nextPower == old.nextPower)
             return;
         const close = unit.id == who || unit.id == player.target;
-        const urgent = fresh.secondary != old.secondary || fresh.health != old.health && (close || fresh.health == 0)
+        const urgent = fresh.secondary != old.secondary || fresh.nextPower != old.nextPower || fresh.health != old.health && (close || fresh.health == 0)
             || close && (fresh.power < old.power || fresh.comboPoints != old.comboPoints || lastGain[unit.id.value - 1] > old.at);
         if (!world.ended && !urgent && world.now - old.at < (close ? quietOwn : quietOther))
             return;
         *old = fresh;
-        send(who, Vitals(now, idOf(unit.id), fresh.health, fresh.power, fresh.comboPoints, fresh.secondary));
+        sendVitals(who, unit.id, fresh);
+    }
+
+    private void sendVitals(UnitId who, UnitId of, const Told told)
+    {
+        const next = told.nextPower.number ? msUntil(told.nextPower, world.now) : 0;
+        send(who, Vitals(now, idOf(of), told.health, told.power, told.comboPoints, told.secondary, fitting!ushort(next)));
     }
 
     // ---- the match

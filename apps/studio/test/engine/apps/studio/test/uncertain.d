@@ -215,7 +215,6 @@ unittest // A disputed moving refusal can be legal on the server. An unrelated s
     auto world = link.view.world;
     auto unit = &world.unit(first);
     unit.body_.medium = Medium.air;
-    unit.powers[Power.mana].parts = 0;
     assert(whyNot(world, *unit, beam, other, false) == CastFailure.moving);
     press(pair, Key.digit3);
     assert(link.client.world.casts.canStop && !link.client.world.casts.shown.spell);

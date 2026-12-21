@@ -13,7 +13,7 @@ import engine.game.cast_ : freeFrom, whyUnusable;
 import engine.game.defs;
 import engine.game.events;
 import engine.game.space : canSee, inRange, mayAttack;
-import engine.game.unit : forever, Unit, UnitId;
+import engine.game.unit : forever, powerUnit, Unit, UnitId;
 import engine.game.world : World;
 import engine.ui.defs : ColourDef, ColourId;
 import engine.uimodel.views;
@@ -34,7 +34,8 @@ import std.sumtype : match;
     @Key @Numbered uint id;
     @Ref!ClassDef ClassId class_;
     @MaxLength(40) string title;
-    @Optional @Ref!VisualKitDef uint growthKit;
+    /// On the body: one level for each point of its power, and one for each quarter of the other that health lost fills.
+    @Optional @Ref!VisualKitDef uint powerKit, secondaryKit;
     Vec4 portrait;
 }
 
@@ -310,11 +311,16 @@ final class Models
         view.power = unit.powers[power].whole;
         view.maxPower = world.maximumOf(unit, power);
         import std.conv : text;
+        view.powerShare = view.maxPower ? float(unit.powers[power].parts) / (view.maxPower * powerUnit) : 0;
         view.powerLabel = text(view.power, " / ", view.maxPower);
         if (unit.id == viewer.id && tips)
             if (auto row = world.rules.secondary(unit.class_))
-                view.powerLabel = text(view.power, "/", view.maxPower, "  ",
-                    tips.powerText(row.power, unit.powers[row.power].whole));
+            {
+                const points = unit.powers[row.power].whole;
+                view.secondaryShare = float(points) / world.maximumOf(unit, row.power);
+                view.secondaryLabel = tips.powerText(row.power, points);
+                view.secondaryColour = looks.colours[looks.lookOf(row.power).colour.value - 1].value;
+            }
         view.powerColour = looks.colours[looks.lookOf(power).colour.value - 1].value;
         if (unit.isCasting)
         {
@@ -362,7 +368,16 @@ final class Models
         return plate;
     }
 
-    /// The local player's bonus alone lights the button, regardless of readiness or selection.
+    /// A full bonus, or enough of what health lost fills. Regardless of readiness or selection.
+    private static bool lit(const World world, const ref Unit unit, const ref SpellDef spell)
+    {
+        import engine.game.powers : costOf;
+        const row = world.rules.secondary(unit.class_);
+        return row && spell.power == row.power && spell.cost && unit.powers[row.power].whole >= costOf(world, unit, spell)
+            || glows(world, unit, spell);
+    }
+
+    /// The local player's bonus alone.
     package static bool glows(const World world, const ref Unit unit, const ref SpellDef spell)
     {
         import engine.game.modifiers : shareTag;
@@ -377,7 +392,7 @@ final class Models
     private SlotView slotOf(const World world, const ref Unit unit, UnitId target, SpellId id, bool includeGlobal)
     {
         const spell = world.rules.spell(id);
-        SlotView slot = {there: true, glows: glows(world, unit, spell)};
+        SlotView slot = {there: true, glows: lit(world, unit, spell)};
         if (spell.maxUses)
         {
             import engine.game.uses : stored;

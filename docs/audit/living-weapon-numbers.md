@@ -18,9 +18,9 @@ Fast actions, not fast deaths. If one combination killed, whoever began would wi
 
 | Ability | Key | WoW spell | From WoW | Ours |
 |---|---|---|---|---|
-| Lunge | 7 | Feral Charge 16979 | Up to 25 yards, 15 s cooldown, no global cooldown | Free. No root, interrupt, damage or combat. Melee: from 8 yards (WoW's minimum), stops 1.5 yards short of where the target stood. Caster: **no minimum**, 15 yards straight away from the target |
+| Lunge | 7 | Feral Charge 16979 | Up to 25 yards, 15 s cooldown, no global cooldown | Free, no damage or interrupt. Melee: **from 5 yards**, waits 0.15 s for the tendril, then holds the enemy until the landing, 1.5 yards short of where the target stood. Caster: **no minimum**, 15 yards straight away from the target in 0.45 s, holds nobody |
 | Dash | F | Blink 1953 for the 15 s | 15 s cooldown | 8 yards in 0.25 s (32 yards a second) in the direction of the movement keys. Free, physical, no global cooldown. Does not free from stuns or roots |
-| Harden | 6 | Anti-Magic Shell 48707 for the 5 s, Ice Barrier 43039 for the 30 s cooldown, Barkskin 22812 for use while stunned | Absorbs all schools, usable while stunned | 5,700 absorb, free, no global cooldown, physical, so it cannot be silenced |
+| Harden | 6 | Anti-Magic Shell 48707 for the 5 s, Ice Barrier 43039 for the 30 s cooldown, Barkskin 22812 for use while stunned | Absorbs all schools, usable while stunned | **1,425 for each growth left, and uses them all**: 5,700 with four. Needs one. No global cooldown, physical, so it cannot be silenced |
 | Strain | | Rage, which also fills from damage dealt and taken | | See below |
 
 <a id="part-4-both-lunges-21-december-2026"></a><a id="part-4-dash"></a>
@@ -30,38 +30,38 @@ Both need solid ground and stop at walls, ledges and deep water. The rules of tr
 
 **Strain.** 0 to 100, empty at the start and after death. One point for each 1% of an enemy's maximum health dealt and one for each 1% of one's own lost, the same for both specs (`power_gains.txt`). Health really lost counts, also by auto attacks and bleeds.
 What a shield absorbs, overkill and misses give nothing. Fractions are kept, except at 100. No decay. The ultimate costs all 100. Both have 100 when an even duel is half over.
-The owner sees points; others see quarters at 25, 50, 75 and 100, on the body as tendrils or crystals.
+The owner sees points; others see quarters at 25, 50, 75 and 100, on the body as tendrils or a light in the chest. Key 8 lights up at 100.
 The emulators' `RewardRage` differ on small hits and absorbs, so the formula is ours.
 
 ## 3. Melee
 
-**Energy:** 100, and 20 a second. Ours: WoW gives 10. No combo points. **Auto attacks do half of WoW's damage.** Ours: they are a trickle, and the abilities should count.
+**Growths** (ours, working name): 4, one back every 4 s. A Slash that hits brings the next 1 s closer. No combo points. **Auto attacks do half of WoW's damage.** Ours: they are a trickle, and the abilities should count.
 
 | Key | Ability | WoW spell | From WoW | Ours |
 |---|---|---|---|---|
-| 1 | Slash | Sinister Strike 48638 | Weapon damage + 180, 1 s global cooldown | 35 energy, not 45 |
-| 2 | Rend | Rake 48574 | 40 energy, 176 + 1% of attack power, then 358 + 6% of attack power every 3 s for 9 s. Ignores armour | |
-| 3 | Impale | Slam 47475 and its hit 50783 | 1.5 s wind-up and global cooldown. Movement stops it; damage does not delay it and Lash cannot stop it | Normalized weapon damage + 4,500, 35 energy, 6 s cooldown, throws the target back 5 yards |
-| 4 | Bind | The root of Feral Charge, 45334 | 4 s root, melee range, root diminishing returns, physical with the spell hit roll | 25 energy, 25 s cooldown, 1 s global cooldown |
-| 5 | Lash | Kick 1766 | 25 energy, 10 s cooldown, locks the school for 5 s, no global cooldown | |
+| 1 | Slash | Sinister Strike 48638 | Weapon damage + 180, 1 s global cooldown | Free |
+| 2 | Rend | Rake 48574 | 176 + 1% of attack power, then 358 + 6% of attack power every 3 s for 9 s. Ignores armour | Free |
+| 3 | Impale | Slam 47475 and its hit 50783 | 1.5 s wind-up and global cooldown. Movement stops it; damage does not delay it and Lash cannot stop it | Normalized weapon damage + 4,500, 2 growths, 6 s cooldown, throws the target back 5 yards |
+| 4 | Bind | The root of Feral Charge, 45334 | 4 s root, melee range, root diminishing returns, physical with the spell hit roll | 1 growth, 25 s cooldown, 1 s global cooldown |
+| 5 | Lash | Kick 1766 | 10 s cooldown, locks the school for 5 s, no global cooldown | 1 growth |
 | 8 | Overgrowth | Bestial Wrath 19574 (aura 79) for + 50% damage; Recklessness 1719 (aura 87) for + 20% damage taken, 12 s and the 1.5 s global cooldown | | The combination, for all schools. Costs 100 Strain, no cooldown |
 
-- Slash and Rend give back 80% of their energy on a miss, dodge or parry. Impale, Bind and Lash do not.
+- A growth that was spent does not come back on a miss, dodge or parry.
 - **Bind and Lash are independent.** Lash does not release Bind.
 - **Overgrowth** is instant and cannot be cancelled. A second one replaces the first. A Rend that already runs keeps its damage. No immunity to stuns.
 - **Proc, ours:** each Slash on a target with one's own Rend gives a stack for 10 s. At three the next Impale has no wind-up, also while moving. Like Maelstrom Weapon 53817.
 
 ## 4. Caster
 
-**Mana**, as WoW's mage.
+**Growths,** as the melee, but one back every 3 s. Shard, Burst and Pin cost 1. Infest and Beam are free.
 
 | Key | Ability | WoW spell | From WoW | Ours |
 |---|---|---|---|---|
-| 1 | Shard | Ice Lance 42914 | Instant, 30 yards, 6% of base mana, flies 38 yards a second | 498 to 575 + 0.32175 of spell power (Ice Lance times 2.25). Stores 3, one comes back every 3 s |
-| 2 | Infest | Corruption 47813 | Instant, 30 yards, 14%, for 18 s, every 3 s | 270 + 0.3 of spell power each time (WoW's 180 + 0.2, times 1.5) |
-| 3 | Beam | Fireball 42833 | 35 yards, 19% | 1,332 to 1,698 + 1.5 of spell power (times 1.5). 2.5 s cast instead of 3.5, 8 s cooldown, arrives at once |
-| 4 | Burst | Blast Wave 42945 | 10 yards around, 7%, 30 s cooldown, slows by 50% for 6 s | 1,570 to 1,850 + 0.2895 of spell power: WoW's damage and Frost Nova 42917's share, times 1.5. No knockback |
-| 5 | Pin | Shadowfury 47847 for range, cost and cooldown, Impact 12355 for the 2 s | Instant, 30 yards, 27%, 20 s cooldown, stun diminishing returns. Its 0.5 s global cooldown becomes 1 s, our minimum | One target, no damage |
+| 1 | Shard | Ice Lance 42914 | Instant, 30 yards, flies 38 yards a second | 498 to 575 + 0.32175 of spell power (Ice Lance times 2.25). Stores 3, one comes back every 3 s |
+| 2 | Infest | Corruption 47813 | Instant, 30 yards, for 18 s, every 3 s | 270 + 0.3 of spell power each time (WoW's 180 + 0.2, times 1.5) |
+| 3 | Beam | Fireball 42833 | 35 yards | 1,332 to 1,698 + 1.5 of spell power (times 1.5). 2.5 s cast instead of 3.5, 8 s cooldown, arrives at once |
+| 4 | Burst | Blast Wave 42945 | 10 yards around, 30 s cooldown, slows by 50% for 6 s | 1,570 to 1,850 + 0.2895 of spell power: WoW's damage and Frost Nova 42917's share, times 1.5. No knockback |
+| 5 | Pin | Shadowfury 47847 for range, cost and cooldown, Impact 12355 for the 2 s | Instant, 30 yards, 20 s cooldown, stun diminishing returns. Its 0.5 s global cooldown becomes 1 s, our minimum | One target, no damage |
 | 8 | Open Core | Pyroblast 42891 | 5 s cast, 35 yards | 2,380 to 3,020 + 2.3 of spell power, **twice** WoW's 1,190 to 1,510 + 1.15, without its burn. Arcane, 100 Strain, no cooldown, arrives at once, throws the target back 10 yards |
 
 - **Open Core** pays when it fires. Moving or Lash ends it, and so does a target out of sight or range at the end. The Strain then stays. Lash also locks arcane, so Beam too. Damage delays the cast.
@@ -84,7 +84,7 @@ The emulators' `RewardRage` differ on small hits and absorbs, so the formula is 
 ### Being thrown back (ours)
 
 Impale throws up to 5 yards and Open Core up to 10, straight away from the attacker at 30 yards a second. No lift, and no damage from a wall. A fully absorbed hit still throws. A miss, a rooted or stunned victim, or a wall right behind gives no throw. A jump does not prevent it.
-From 2 yards Impale leaves a gap of 7, too short for the melee's Lunge. From 4.75 it leaves 9.75. WoW's Slam throws nobody. See [forced movement](movement-foundation.md#forced-movement-in-existing-flight) and [GAMEPLAY.md](../../GAMEPLAY.md#forced-movement-on-direct-damage-ours).
+From 2 yards Impale leaves a gap of 7, from 4.75 it leaves 9.75. The melee can Lunge after both, since Lunge starts at 5. WoW's Slam throws nobody. See [forced movement](movement-foundation.md#forced-movement-in-existing-flight) and [GAMEPLAY.md](../../GAMEPLAY.md#forced-movement-on-direct-damage-ours).
 
 <a id="same-step-cast-order"></a>
 If a queued Dash or Lunge and a hit that throws are due in the same step, the hit is decided first and the Dash is checked again before it is paid. An Impale that only starts its wind-up in that step does not hold back a Dash.
@@ -94,7 +94,7 @@ If a queued Dash or Lunge and a hit that throws are due in the same step, the hi
 - Each spec has fixed stats: those of our season 8 rogue and mage, **without resilience**. Resilience took 30% off all damage and cancelled the 50% of critical hits. The user removed it on 19 December 2026.
 - Melee: 29,434 health, 4,677 attack power. Caster: 26,953 health, 2,984 spell power, 24% haste.
 - **Ours:** a critical hit adds 50% for everyone. For spells that is WoW's number; its melee hits add 100%. Aura 163 with − 25% physical does it: 200% × 0.75 = 150%.
-- Two passives, chosen by the user. `living_weapon_melee_training`: energy + 100% (the kind of Vitality 61329), auto attacks of both hands − 50%, critical damage. `living_weapon_caster_training`: critical damage only, for its dagger.
+- Two passives, chosen by the user. `living_weapon_melee_training`: auto attacks of both hands − 50%, critical damage. `living_weapon_caster_training`: critical damage only, for its dagger.
 - Choices come from talents. Points for haste, critical hits or health may come later.
 
 ## 6. Talents
@@ -115,7 +115,7 @@ If a queued Dash or Lunge and a hit that throws are due in the same step, the hi
 | Caster: Harden stops interrupts | Aura Mastery 31821 | While Harden lasts |
 | Caster: Burst roots instead of slowing | Frost Nova 42917 | 8 s, ends after some damage, diminishing returns |
 
-**Open:** Lunge to an ally does nothing in 1v1. If Energy goes ([ROADMAP](../ROADMAP.md#batch-2-it-should-feel-like-a-ninja)), the Harden talent needs a new answer.
+**Open:** Lunge to an ally does nothing in 1v1. Energy is gone, so the Harden talent needs a new answer: one growth instead of 25 Energy?
 
 ## 7. What it comes to
 

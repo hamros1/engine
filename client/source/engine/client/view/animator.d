@@ -73,7 +73,7 @@ struct Animator
     float hips() const { return locomotion.hips; }
 
     private float pause = 0;
-    private bool held;
+    private bool held, poised;
 
     bool timed() const { return held || action.contact != 0; }
 
@@ -85,6 +85,24 @@ struct Animator
         uint hit;
         action.time = holdAt(*action.clip, hit);
         action.rate = 0;
+    }
+
+    /// Draws back for a strike and stays so, until it does something else or stops.
+    void poise(Motion motion)
+    {
+        if (timed)
+            return;
+        begin(motion, 0);
+        uint hit;
+        action.time = holdAt(*action.clip, hit);
+        action.rate = 0;
+        poised = true;
+    }
+
+    void unpoise()
+    {
+        if (poised)
+            stopAction();
     }
 
     /// Resume the chosen variation in place. A launch without a wind-up still takes over immediately.
@@ -107,7 +125,7 @@ struct Animator
     {
         if (timed)
             return 0;
-        if (acting && isMelee(action.motion) && isMelee(motion) && !action.ended)
+        if (acting && !poised && isMelee(action.motion) && isMelee(motion) && !action.ended)
         {
             action.rate = 2;
             next = motion;
@@ -177,7 +195,7 @@ struct Animator
     {
         current = strike ? strike : ++serial;
         request = number;
-        hasNext = false;
+        poised = hasNext = false;
         const entry = &set.entries[motion];
         const which = random.below(cast(uint) entry.variations.length);
         if (actionShare <= 0)
@@ -191,7 +209,7 @@ struct Animator
         if (timed)
             action.rate = 0; // Fade from the cancelled pose without advancing across the marker.
         action.contact = 0;
-        held = acting = hasNext = false;
+        held = poised = acting = hasNext = false;
     }
 
     void advance(Showing unit, float seconds)

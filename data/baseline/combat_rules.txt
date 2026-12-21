@@ -1,5 +1,6 @@
 # WoW 3.3.5a, as public server emulators have measured it.
 # armourConstant is 400 + 85 x (80 + 4.5 x 21), for an attacker of level 80.
+# runningReach is the client's own, Spell_C_GetMinMaxRange. Not for auto attacks.
 # stealthDetection is 30 + 5 for each of the 79 levels above the first.
 
 [rules]
@@ -7,6 +8,7 @@ id = 1
 combatReach = 1.5
 meleeReachExtra = 1.333333
 meleeReachMin = 5
+runningReach = 2.666667
 swingArc = 120
 castArc = 180
 swingGapMs = 200

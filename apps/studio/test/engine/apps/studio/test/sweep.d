@@ -7,6 +7,7 @@ import engine.core.input : Key;
 import engine.game.defs : ClassId;
 import engine.game.unit : UnitId;
 import engine.protocol.messages : CastResult;
+import std.conv : text;
 import std.math : abs;
 
 private void tap(Pair pair, Key key)
@@ -91,9 +92,8 @@ unittest // Both answers can describe the new global cooldown before the queued 
         // Pair creates the match on connection, six pictures later on this link.
         const release = delay ? 128 : 123;
         const launch = delay ? 122 : 123;
-        // With seeds 31/32 the batch reaches the owner four or six ticks
-        // past the launch. At 60 Hz this leaves 933 or 900 ms respectively.
-        const receipt = !delay ? 123 : press == 121 ? 139 : 140;
+        // With seeds 31/32 the answer reaches the owner twelve frames past the launch.
+        const receipt = delay ? 134 : 123;
         const expires = delay ? 194 : 183;
         tap(pair, Key.tab);
         uint answers;
@@ -155,8 +155,7 @@ unittest // Both answers can describe the new global cooldown before the queued 
                 assert(abs(slot.cooldownTotal - slot.cooldownLeft - elapsed) < 0.000001);
                 if (frame == receipt)
                 {
-                    const expected = !delay ? 1.0 : press == 121 ? 0.933 : 0.900;
-                    assert(abs(slot.cooldownTotal - expected) < 0.000001);
+                    assert(abs(slot.cooldownTotal - 1) < 0.000001);
                 }
             }
         }

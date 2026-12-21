@@ -57,7 +57,7 @@ unittest // Both directions. Dash ends up to eight yards from the point of relea
         // the retreat is already complete and 26 + 8 exceeds 30 + 2 * 1.5.
         const legal = recording || inward;
         const tick = recording ? 203 : 202;
-        const power = server.unit(who).powers[Power.mana].whole;
+        const power = server.unit(who).powers[Power.growths].whole;
         tap(pair, c, Key.digit1);
         assert(!picture.casts.shown.spell && !picture.casts.shown.globalLeft(link.client.nowMs));
         assert(!pair.windows[c].screen.slots[0].cooldownLeft && picture.casts.canStop);
@@ -91,7 +91,7 @@ unittest // Both directions. Dash ends up to eight yards from the point of relea
                 }
         }
         assert(requests == 1 && launches == legal && answers == 1 && !picture.own.awaitingTravel, context);
-        assert((server.unit(who).powers[Power.mana].whole < power) == legal);
+        assert((server.unit(who).powers[Power.growths].whole < power) == legal);
     }
 }
 

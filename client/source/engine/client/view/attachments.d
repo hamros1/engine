@@ -10,7 +10,7 @@ struct Points
 {
     Vec3 chest, shoulder, elbow, hand, tip, leftHand, feet;
     Vec3[2] knees, ankles;
-    Vec3 waist, leftShoulder;
+    Vec3 waist, leftShoulder, leftElbow;
     bool backFound, shouldersFound;
     const(Plate)[] plates;
     const(Mat4)[] pose;
@@ -72,7 +72,8 @@ Points pointsOf(const Bone[] bones, const Attachment[] points, uint main, uint o
     }
     if (left >= 0 && right >= 0 && bones[left].parent >= 0 && bones[right].parent >= 0)
     {
-        const joint = bones[bones[left].parent].parent;
+        const lower = bones[left].parent, joint = bones[lower].parent;
+        result.leftElbow = (place * matrices[lower]).transformPoint(bones[lower].pivot);
         if (joint >= 0 && bones[bones[right].parent].parent >= 0)
         {
             result.leftShoulder = (place * matrices[joint]).transformPoint(bones[joint].pivot);

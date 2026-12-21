@@ -23,6 +23,7 @@ enum AimMarker { none, swing }
     @Key @Numbered uint id;
     @Ref!SpellDef SpellId spell;
     Motion aim, launch, flinch;
+    Motion flight;                  /// drawn back for this strike while the spell carries the body
     AimMarker aimMarker;
 }
 

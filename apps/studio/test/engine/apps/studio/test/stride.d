@@ -31,7 +31,7 @@ private void run(const Look look, int start, int jump, int[] crossings, int[] ca
             tick++;
             const before = body;
             if (tick >= start)
-                body.velocity.x = 7;
+                body.velocity.x = 8.5;
             if (tick == jump)
             {
                 body.medium = Medium.air;
@@ -62,12 +62,12 @@ unittest
     auto look = bodies.sides[0].fighter.look;
     foreach (cadence; [[24], [12], [5], [7, 17, 6, 30]])
     {
-        // At 7 yd/s and 6.45 clip speed, step 4 passes 67 ms, step 30
-        // passes 533. Step 107 passes 2 * 933 + 67 = 1933 ms.
-        run(look, 52, 55, [], cadence);
-        run(look, 52, 56, [55], cadence);
-        run(look, 52, 57, [55], cadence);
-        run(look, 52, 82, [55, 81], cadence);
-        run(look, 51, 158, [54, 80, 106, 132, 157], cadence);
+        // At 8.5 yd/s and 9.74 clip speed a step is 14.545 ms: step 5 passes 67 ms, step 28
+        // passes 400. Step 97 passes 2 * 667 + 67 = 1401 ms.
+        run(look, 52, 56, [], cadence);
+        run(look, 52, 57, [56], cadence);
+        run(look, 52, 58, [56], cadence);
+        run(look, 52, 80, [56, 79], cadence);
+        run(look, 51, 148, [55, 78, 101, 124, 147], cadence);
     }
 }

@@ -2,7 +2,7 @@
 module engine.apps.studio.test.rhythm;
 
 import engine.apps.studio.test.livingweapon : duel, play, order, use;
-import engine.apps.studio.test.online : Pair;
+import engine.apps.studio.test.online : ofSpells, Pair;
 import engine.apps.studio.test.tooltips : tipsOf;
 import engine.client.view.visuals : Kind;
 import engine.core.input : Key;
@@ -137,7 +137,7 @@ unittest // Only a launched cast that started with the bonus consumes that serie
     assert(result(w, beam) == Outcome.miss && !on(w, first, fast).id);
 }
 
-unittest // The instant costs 35 and keeps 1.5 s global and 6 s own cooldowns, even moving.
+unittest // The instant costs two growths and keeps 1.5 s global and 6 s own cooldowns, even moving.
 {
     auto w = duel(melee);
     auto a = &w.unit(first);
@@ -147,7 +147,7 @@ unittest // The instant costs 35 and keeps 1.5 s global and 6 s own cooldowns, e
     grant(w, instant);
     assert(whyNot(w, *a, impale, other, false) == CastFailure.none);
     play(w, 1, use(first, 55));
-    assert(!a.isCasting && !on(w, first, instant).id && a.powers[Power.energy].whole == 65);
+    assert(!a.isCasting && !on(w, first, instant).id && a.powers[Power.growths].whole == 2);
     assert(a.globalCooldownEnds == Tick(91) && cooldownEnds(*a, w.rules.spell(impale)) == Tick(361));
 }
 
@@ -357,6 +357,7 @@ unittest // Both stack rows. Replace the smaller light at three, follow each han
             trigger(w, w.unit(unit), id, unit);
             fx.states.advance(w, 0);
             const size = n == 3 ? 0.45f : 0.25f;
+            fx.states.items = fx.ofSpells;
             const lights = fx.states.items;
             assert(lights.length == (n == 1 ? 1 : 2));
             assert(lights.count!(s => s.row.point == Point.mainHand) == 1);
@@ -376,7 +377,7 @@ unittest // Both stack rows. Replace the smaller light at three, follow each han
         }
         removeAuras(w, w.unit(unit), AuraEnd.removed, (const ref a) => a.spell == id);
         fx.states.advance(w, 0);
-        assert(!fx.states.items.length);
+        assert(!fx.ofSpells.length);
     }
 }
 

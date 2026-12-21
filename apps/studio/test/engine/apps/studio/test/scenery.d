@@ -1,5 +1,6 @@
 /// Our own meshes, pictures and sounds, with the rows that use them.
 module engine.apps.studio.test.scenery;
+import std.conv : text;
 
 import engine.apps.studio.scenery : SceneryTables;
 import engine.apps.studio.sound : speakerOf;
@@ -49,7 +50,7 @@ unittest // Files, markers, joints, UI and sound without WoW's files.
     assertThrown!WireException(readMesh(invalid));
     const set = MotionSet(looks.motions, mesh.clips);
     const run = set.entries[Motion.run].variations[0];
-    assert(run.length == 933 && run.markers[0].at == 67 && run.markers[1].at == 533);
+    assert(run.length == 667 && run.markers[0].at == 67 && run.markers[1].at == 400, text(run));
     const head = find(mesh.bones, BoneRole.head);
     assert(head > 0 && find(mesh.bones, BoneRole.spine) > 0);
     assert(abs(mesh.bones[head].pivot.z - 1.569 / 0.9144) < 0.001);

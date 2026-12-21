@@ -71,7 +71,7 @@ unittest // Lunge at 63/64/65, backward Dash 886 ticks later, Lunge queued at +8
                 {
                     const track = &observer.world.units[cast(ushort)who.value].track;
                     assert(track.shown(tick).position.x == -3.5f);
-                    assert(track.shown(tick - 1).position.x > -3.5f && track.shown(tick + 1).position.x > -3.5f);
+                    assert(track.shown(tick - 1).position.x > -3.5f && track.shown(tick + 1).position.x == -3.5f);
                 }
             }
         }

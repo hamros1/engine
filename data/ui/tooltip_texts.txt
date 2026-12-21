@@ -7,6 +7,18 @@ text = {cost} Energy
 line = mana
 text = {cost} Mana
 
+[growths]  # Ours
+line = growths
+text = {cost} Growths
+
+[growthsOne]
+line = growthsOne
+text = {cost} Growth
+
+[growthsAll]
+line = growthsAll
+text = All your Growths
+
 [meleeRange]
 line = meleeRange
 text = Melee Range

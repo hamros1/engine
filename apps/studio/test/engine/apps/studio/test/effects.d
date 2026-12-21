@@ -177,7 +177,7 @@ unittest // First frame, both views of the moving chest, then Lash interrupts th
     foreach (fight; pair.windows)
     {
         fight.show(frame, null, 16f / 9);
-        assert(!frame.effects.length && !fight.visuals.aims[1].spell);
+        assert(!fight.visuals.active.length && !fight.visuals.aims[1].spell);
     }
 }
 
@@ -268,7 +268,7 @@ unittest // The last 100 ms are dark. A single ray and two impact shapes start t
         if (aim.spell && aim.left <= 100)
         {
             own.show(frame, null, 16f / 9);
-            assert(!frame.effects.length);
+            assert(frame.effects.length == (4 + 4) * 24);   // only the growths
             dark = true;
         }
         if (own.visuals.has(Kind.ray))

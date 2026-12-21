@@ -1,7 +1,7 @@
 # Our descriptions. Numbers in braces name effects by position, starting at the first.
 [living_weapon_slash]
 spell = living_weapon_slash
-text = Cuts the target for your weapon damage plus {1.bonus}. Each hit against a target affected by your Rend adds a stack and refreshes all stacks to {stackDuration}. At {maxStacks} stacks, your next Impale is instant.
+text = Cuts the target for your weapon damage plus {1.bonus}. Each hit brings your next Growth {2.sooner} sooner. Each hit against a target affected by your Rend adds a stack and refreshes all stacks to {stackDuration}. At {maxStacks} stacks, your next Impale is instant.
 
 [living_weapon_rend]
 spell = living_weapon_rend
@@ -48,7 +48,7 @@ auraText = Stunned.
 
 [living_weapon_harden]
 spell = living_weapon_harden
-text = Hard plates absorb {1.amount} damage for up to {duration}. Can be used while stunned.
+text = Uses all your Growths. For each of them, hard plates absorb {1.each} damage, for up to {duration}. Can be used while stunned.
 auraText = Absorbs damage.
 
 [living_weapon_melee_stacks]
@@ -63,11 +63,12 @@ readyAuraText = The next Beam takes half as long to cast. Each qualifying Shard 
 
 [living_weapon_melee_lunge]
 spell = living_weapon_melee_lunge
-text = Rush toward the enemy’s current position. Requires solid ground. Stops at obstacles and ledges.
+text = A tendril shoots out and holds the enemy in place while you leap at them. Requires solid ground. Stops at obstacles and ledges.
+auraText = Held by a tendril.
 
 [living_weapon_caster_lunge]
 spell = living_weapon_caster_lunge
-text = Spring {1.travelDistance} away from the enemy. Requires solid ground. Stops at obstacles and ledges.
+text = Push off and spring {1.travelDistance} away from the enemy. Requires solid ground. Stops at obstacles and ledges.
 
 [living_weapon_overgrowth]
 spell = living_weapon_overgrowth

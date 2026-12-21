@@ -8,7 +8,7 @@ import engine.game.combat : leaveCombat;
 import engine.game.damage : apply, Hit;
 import engine.game.defs;
 import engine.game.events;
-import engine.game.powers : gain;
+import engine.game.powers : gain, hasten;
 import engine.game.unit;
 import engine.game.world : Impact, World;
 import std.algorithm : filter, max, min;
@@ -45,6 +45,9 @@ void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell
             break;
         case EffectKind.energize:
             gain(world, target, effect.power, cast(int) amount);
+            break;
+        case EffectKind.hastenPower:
+            hasten(world, caster, effect.power, amount);
             break;
         case EffectKind.addComboPoints:
             addComboPoints(world, caster, target.id, cast(uint) amount);

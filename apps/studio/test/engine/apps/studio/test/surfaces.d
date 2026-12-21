@@ -16,7 +16,7 @@ import engine.game.events;
 import engine.game.unit : UnitId;
 import engine.scene.effects : EffectVertex;
 import engine.scene.frame : Frame;
-import std.algorithm : any;
+import std.algorithm : any, find;
 import std.math : abs;
 
 private enum melee = ClassId(3), caster = ClassId(4);
@@ -87,7 +87,7 @@ unittest // Full light between ticks, 1.5 times the light and 1.2 times the size
     {
         fx.states.advance(world, elapsed);
         EffectVertex[] vertices;
-        bodyShape(vertices, fx.states.items[0], points);
+        bodyShape(vertices, fx.states.items.find!(s => s.spell == SpellId(58))[0], points);
         const lit = elapsed == 0.199f;
         assert(abs(length(vertices[5].position - points.chest) - (lit ? 0.54f : 0.45f)) < 0.0001f);
         assert(vertices[5].colour.z == (lit ? 1.5f : 1));
@@ -109,7 +109,7 @@ unittest // Two bodies, four shapes. Cull faces before blending, even while the 
     camera.yaw = camera.pitch = 0;
     const tables = visualsOf(Content.named("../..", "free").load!LookTables);
     foreach (ref row; tables.effects)
-        if (row.kind == Kind.tendrils && row.point == Point.feet && row.riseMs)
+        if (row.kind == Kind.tendrils && row.point == Point.feet && row.count == 5)
             foreach (id; [first, second])
             {
                 State coil = {row: &row, age: 150, target: id};

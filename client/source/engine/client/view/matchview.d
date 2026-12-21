@@ -10,6 +10,7 @@ import engine.game.collision : CollisionMap;
 import engine.game.defs;
 import engine.game.events;
 import engine.game.launch : attackOnLaunch;
+import engine.game.powers : tellPoints;
 import engine.game.rules : Rules;
 import engine.game.stats : computeStats;
 import engine.game.unit;
@@ -107,8 +108,6 @@ final class MatchView
             unit.alive = unit.health > 0;
             if (wasAlive && !unit.alive)
                 world.emit(UnitDied(unit.id));
-            const power = world.rules.class_(unit.class_).power;
-            unit.powers[power].parts = seen.vitals.power * powerUnit;
             if (auto row = world.rules.secondary(unit.class_))
                 unit.powers[row.power].parts = seen.vitals.secondary * powerUnit;
             unit.comboPoints = seen.vitals.comboPoints;
@@ -143,6 +142,8 @@ final class MatchView
                 !picture.ended.any!(end => end.caster == ids[i]))
                 world.emit(CastStopped(unit.id, oldCast.spell));
             updateAuras(unit, *seen);
+            tellPoints(world, unit, world.rules.class_(unit.class_).power, seen.vitals.power, unit.id == own && seen.vitals.nextPowerMs
+                ? Tick(seen.vitals.tick) + fromMs(seen.vitals.nextPowerMs) : Tick.init);
             unit.stats[Stat.maxHealth] = seen.maxHealth;
             unit.stats[Stat.maxMana] = seen.maxPower;
         }

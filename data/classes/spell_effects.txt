@@ -96,21 +96,20 @@ kind = applyAura
 aura = stun
 targets.shape = target
 
-[living_weapon_harden_1]  # Ice Barrier 43039. Fixed amount is ours.
+[living_weapon_harden_1]  # Ice Barrier 43039. 1,425 for each growth is ours.
 spell = living_weapon_harden
 kind = applyAura
 aura = absorb
-min = 5700
-max = 5700
+perPowerPoint = 1425
 schools = physical, holy, fire, nature, frost, shadow, arcane
 
-[living_weapon_melee_training_1]  # Vitality 61329. Ours doubles 10 energy per second to 20.
+[living_weapon_melee_training_1]  # Ours. A growth every 4 s instead of 3.
 spell = living_weapon_melee_training
 kind = applyAura
 aura = modPowerRegenPercent
-min = 100
-max = 100
-power = energy
+min = -25
+max = -25
+power = growths
 
 [living_weapon_melee_training_2]  # Ours. Both hands, without reducing abilities.
 spell = living_weapon_melee_training
@@ -171,14 +170,17 @@ spell = living_weapon_melee_lunge
 kind = displace
 targets.shape = caster
 direction = towardTarget
-travelSpeed = 42  # Agreed TrinityCore and AzerothCore fallback for 16979
+travelSpeed = 42  # On average. Agreed TrinityCore and AzerothCore fallback for 16979
+travelStart = 0.5  # Ours, half of that at first and half as fast again at the end
+travelWaitMs = 150  # Ours, until the tendril is there
 
 [living_weapon_caster_lunge_1]
 spell = living_weapon_caster_lunge
 kind = displace
 targets.shape = caster
 direction = awayFromTarget
-travelSpeed = 42  # Agreed TrinityCore and AzerothCore fallback for 16979
+travelSpeed = 33.33334  # Ours, 15 yards in 27 ticks, 0.45 s. Rounded up, so that no crumb of a 28th is left
+travelStart = 1.8  # Ours, fast at first
 travelDistance = 15  # Ours
 
 [living_weapon_dash_1]
@@ -215,3 +217,17 @@ targets.shape = target
 min = 2380
 max = 3020
 spellPowerShare = 2.3
+
+[living_weapon_slash_2]  # Ours, a hit brings the next growth 1 s closer
+spell = living_weapon_slash
+kind = hastenPower
+targets.shape = target
+power = growths
+min = 1000
+max = 1000
+
+[living_weapon_melee_lunge_2]  # Ours, while the attacker flies. Not a root, and without diminishing returns
+spell = living_weapon_melee_lunge
+kind = applyAura
+aura = hold
+targets.shape = target

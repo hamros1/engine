@@ -9,7 +9,7 @@ import engine.game.control : MoveInput;
 import engine.game.defs : SpellFlag, SpellId;
 import engine.game.events;
 import engine.game.force : settleForces;
-import engine.game.launch : updateProjectiles;
+import engine.game.launch : reach, updateProjectiles;
 import engine.game.match : updateMatch;
 public import engine.game.movement : Move;
 import engine.game.movement : steer;
@@ -73,12 +73,17 @@ const(GameEvent)[] step(World world, const Command[] commands) @safe
 
     Deferred[] deferred;
     size_t[UnitId] queuedAt;
-    foreach (index, ref command; commands)
-        if (world.exists(command.unit) && world.unit(command.unit).alive)
-            obey(world, world.unit(command.unit), command, index,
-                (command.unit in pendingJump) !is null, deferred, queuedAt);
+    void follow(World current, ref Unit unit) @safe
+    {
+        foreach (index, ref command; commands)
+            if (command.unit == unit.id && unit.alive)
+                obey(current, unit, command, index, (unit.id in pendingJump) !is null, deferred, queuedAt);
+    }
+    // Two presses in one step: whoever goes first changes with every step, and not with the seat.
+    inTurn!follow(world);
 
     inTurn!move(world);
+    inTurn!reach(world);
     foreach (ref pending; deferred)
     {
         if (!pending.unit || pending.index < queuedAt.get(pending.unit, 0))

@@ -29,8 +29,12 @@ struct UnitView
     Vec4 portrait;                  /// the piece of the picture with all classes
     int health, maxHealth;
     int power, maxPower;
+    float powerShare = 0;           /// of the maximum, with the part of a point that is still on its way
     string powerLabel;
     Vec4 powerColour;
+    float secondaryShare = 0;
+    string secondaryLabel;          /// empty without such a power, and for everybody but the player
+    Vec4 secondaryColour;
     CastView cast_;
     AuraView[] auras;
 }

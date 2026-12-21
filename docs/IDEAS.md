@@ -44,6 +44,35 @@ Each has one agreed idea: [Heat, Space and Marks](DESIGN.md#sketches-of-the-othe
 - **Simpler effects in crowded fights**, so that the dangerous thing stays visible in 6v6.
 - **Village, missions, rank exams, monsters:** only after 6v6 is fun. *Naruto* for village life, *World Trigger* for squads.
 
+## What WoW's PvP players ask for
+
+From the user's two studies of 21 December 2026 (forums, patch notes and ladder data from 2004 to 2026; requests, not a poll). Equal gear, small teams over an objective and talents with a price are already ours.
+
+- **Why did I lose?** The last seconds from both sides: controls, interrupts, and the defence that was not used. Belongs to "Say why" in batch 3.
+- **Show how much shorter the next stun or root is**, on both players' frames. WoW's diminishing returns stay; no Resolve meter, which a small stun could fill and so spoil a planned one.
+- **No talent that everybody takes.** If one side of a row is nearly always chosen, it belongs to the ability. To check first: Impale faster or harder is mostly a number. Best are talents that change where it is safe to stand.
+- **A reward for baiting an interrupt:** whoever makes the other one waste Lash gets something small. Drop if faking becomes the only way to cast.
+- **Test every reward:** would two opponents both gain by ignoring each other? WoW failed this in Alterac Valley, Tol Barad and Ashran. A defender may end without a kill, so show time on the point and attacks stopped, but never pay for them.
+- **A healer who can win a match**, with attacks and ways to set up a kill, not only delay a loss. No healing that fades in the main mode: the objective ends it.
+- **Queues:** one match for each queue, "stay together" after a good one, groups against groups of similar size, and the place among all players beside the rating.
+- **A ball to carry and pass** as the second mode after the control point: throws, Lunge and Dash decide it. Drop if the fastest class always wins.
+- **Weekend cups** for ordinary teams, with spectators, once there are enough teams.
+- *Not for us now:* a permanent war over territory or armies in lanes (need a large population), one shared limit for all control, stats of one's own choice (choices come from talents), extra talent slots or trees, tracks of rewards.
+
+## What WoW's players needed addons for
+
+The user asked on 21 December 2026 how to build these in. Everybody gets the same information, settings change only size and place, and the server never sends what a player could not have seen. The body shows it first, icons the rest.
+
+| Addon | For us | When |
+|---|---|---|
+| BigDebuffs, flyPlateBuffs | One large icon with its time for the most important effect, on the frame and over the head | Batch 4 |
+| Diminish | How much shorter the next stun or root is, on both frames | Batch 3 |
+| OmniBar | The opponent's defence, interrupt and stun, counted from the use that was seen. *The user decides:* it takes away the skill of remembering | Batch 4 |
+| Gladius | Clickable frames of all opponents: health, growths, cast, the marks above | Batch 4 |
+| OmniCD | The same row for allies | Healer |
+| TrufiGCD | The last abilities used, in the review after a loss | Batch 3 |
+| REFlex | Past matches | Storage |
+
 ## Movements and assets we could buy
 
 Prices from 20 December 2026. Nothing was bought and no licence was read again. Files from a shop never go into the repository.

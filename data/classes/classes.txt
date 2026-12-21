@@ -2,8 +2,8 @@
 
 [living_weapon_melee]
 id = 3
-power = energy
+power = growths
 
 [living_weapon_caster]
 id = 4
-power = mana
+power = growths

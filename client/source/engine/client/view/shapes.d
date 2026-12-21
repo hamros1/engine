@@ -4,7 +4,7 @@ module engine.client.view.shapes;
 import engine.client.view.attachments : Points;
 import engine.client.view.states : State;
 import engine.client.view.visuals : Kind, KitEffectDef, Point, Visual;
-import engine.core.math : cross, normalized, Vec3, Vec4;
+import engine.core.math : cross, lerp, normalized, Vec3, Vec4;
 import engine.scene.effects : EffectVertex;
 import std.math : cos, sin, PI;
 
@@ -51,14 +51,29 @@ void bodyShape(ref EffectVertex[] vertices, const ref State s, const Points poin
     {
         if (!points.shouldersFound)
             return;
+        // One after the other on each side, so that a single one also shows.
         const across = normalized(points.leftShoulder - points.shoulder, Vec3(0, 1, 0));
-        foreach (side, origin; [points.shoulder, points.leftShoulder])
-            foreach (i; 0 .. row.count)
-            {
-                const outward = across * (side ? 1f : -1f);
-                const axis = normalized(outward * (i + 1) + up * (row.count - i));
-                crystal(vertices, *row, origin, axis, scale, s.light, s.fade);
-            }
+        const each = (row.count + 1) / 2;
+        foreach (i; 0 .. row.count)
+        {
+            const outward = across * (i % 2 ? 1f : -1f);
+            const axis = normalized(outward * (i / 2 + 1) + up * (each - i / 2));
+            crystal(vertices, *row, i % 2 ? points.leftShoulder : points.shoulder, axis, scale, s.light, s.fade);
+        }
+    }
+    else if (row.kind == Kind.crystal && row.point == Point.forearms)
+    {
+        if (!points.shouldersFound)
+            return;
+        // Blades along the outside of the arm that lean back towards the elbow, one after the other on each side.
+        const across = normalized(points.leftShoulder - points.shoulder, Vec3(0, 1, 0));
+        foreach (i; 0 .. row.count)
+        {
+            const elbow = i % 2 ? points.leftElbow : points.elbow, hand = i % 2 ? points.leftHand : points.hand;
+            const base = lerp(hand, elbow, (1 + i / 2) / 3f);
+            const axis = normalized(normalized(elbow - hand, up) + across * (i % 2 ? 1f : -1f));
+            crystal(vertices, *row, base, axis, scale, s.light, s.fade);
+        }
     }
     else if (row.kind == Kind.crystal && row.point == Point.feet)
     {

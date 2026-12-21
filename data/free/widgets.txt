@@ -18,6 +18,9 @@ picture =
 [player_power]
 picture =
 
+[player_secondary]
+picture =
+
 [player_border]
 kind = frame
 picture =

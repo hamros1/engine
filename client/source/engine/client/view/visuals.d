@@ -5,6 +5,7 @@ public import engine.client.view.kits;
 import engine.client.view.animator : Animator, Showing;
 import engine.client.view.attachments : Points;
 import engine.client.view.impact : Shake;
+import engine.client.view.leap : Leap, refuse;
 import engine.client.view.moves : Moves;
 import engine.client.view.stage : Stage, Strike;
 import engine.client.view.missile : flightSeconds, Missile, retireOverdue;
@@ -14,6 +15,7 @@ import engine.core.math : Vec3;
 import engine.core.time : toMs;
 import engine.game.defs : SpellDef, SpellId;
 import engine.game.events;
+import engine.game.travel : pathLength;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
 import std.algorithm : min, remove, canFind;
@@ -53,6 +55,7 @@ final class Visuals
     Shake shake;
     Aim[] aims;
     Points[] points;
+    Leap[] leaps;
     Visual[] active;
     Missile[] missiles;
     States states;
@@ -63,7 +66,7 @@ final class Visuals
         this.stage = stage;
         states.tables = tables;
         this.own = own;
-        aims.length = points.length = count;
+        aims.length = points.length = leaps.length = count;
     }
 
     void arrange(UnitId own, const Moves moves)
@@ -71,6 +74,7 @@ final class Visuals
         this.own = own;
         aims = moves.arranged(aims);
         points = moves.arranged(points);
+        leaps = moves.arranged(leaps);
         states.arrange(moves);
         missiles = missiles.remove!((ref Missile m) => !m.arrange(moves));
         foreach (i; 0 .. aims.length)
@@ -124,6 +128,19 @@ final class Visuals
             }
     }
 
+    /// Predicted at the press, or told by the launch.
+    void leap(const World world, UnitId id, SpellId spell, UnitId target, Vec3 at, uint request = 0)
+    {
+        const height = tables.kit(tables.find(spell).launch).leapYards;
+        auto effect = world.rules.displacement(spell);
+        if (!height || !effect || leaps[id.value - 1].height)
+            return;
+        // The answer to a prediction finds the launch already shown.
+        if (request)
+            start(tables.find(spell).launch, id, target ? target : id);
+        leaps[id.value - 1] = Leap(height, spell, at, pathLength(world, world.unit(id), *effect, target), request);
+    }
+
     /// Return true only if this request owns a prediction that can be undone.
     bool press(UnitId id, SpellId spell, uint request)
     {
@@ -149,6 +166,7 @@ final class Visuals
     void refused(UnitId id, uint request)
     {
         stage.refused(id, request);
+        refuse(leaps[id.value - 1], stage, id, request);
         auto aim = &aims[id.value - 1];
         if (request && aim.request == request)
         {
@@ -227,7 +245,7 @@ final class Visuals
         }
         if (!kit.swingMs)
         {
-            if (row.interrupt && !done.target)
+            if (row.interrupt && !done.target || kit.leapYards && predictedAction)
                 return false;
             if (row.interrupt)
                 states.interrupts ~= done;

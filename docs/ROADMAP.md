@@ -14,7 +14,9 @@ Built on branch `batch-1`: Strain, Overgrowth, Open Core, the caster's Lunge at 
 
 ### Batch 2: it should feel like a ninja
 
-The user agreed to the direction on 21 December 2026: run faster, a new Lunge, growths instead of Energy and Mana. **The user approved the numbers below the same day.** They are ours, except the reach. Built after the review of batch 1.
+**Built on branch `batch-2`, to be played.** The user approved the direction and these numbers on 21 December 2026. They are ours, except the reach.
+Ask: Does running feel right? Is Lunge good now? Do you think about growths, or do you just press? Can you see how many the other one has?
+**Open:** ultimates come too late in a duel. Start each round with 50 Strain? The user has not answered.
 
 | What | Numbers | Drop or change it if |
 |---|---|---|

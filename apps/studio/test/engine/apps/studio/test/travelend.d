@@ -36,18 +36,19 @@ unittest // Both links, Pin on the seventh step. No additional advance after not
         auto link = pair.connections[0];
         auto owner = link.client.world.own;
         const x = owner.state.body_.position.x;
+        // 16.5 yards in 23.571 ticks. After k of them 16.5 x (0.5 u + 0.5 u^2), with u = k / 23.571.
         pair.run(5);
         foreach (i; 0 .. 2)
             press(pair, i, Key.tab);
         pair.run(16);
         press(pair, 0, Key.digit7);
-        pair.run(7);
+        pair.run(9 + 7);     // the tendril, and seven steps on the way
         press(pair, 1, Key.digit5);
         pair.run(1);
         if (!delay)
         {
             const before = owner.state.body_.position;
-            assert(abs(before.x - x - 5.6f) < 0.001f);
+            assert(abs(before.x - x - 3.750303f) < 0.001f);
             pair.key(0, Key.w);
             foreach (_; 0 .. 2)
             {
@@ -61,16 +62,16 @@ unittest // Both links, Pin on the seventh step. No additional advance after not
         else
         {
             pair.run(5);
-            assert(abs(owner.state.body_.position.x - x - 9.1f) < 0.001f);
-            pair.run(1); // active report 69 through input 56, plus inputs 57..69
-            assert(abs(owner.state.body_.position.x - x - 10.5f) < 0.001f);
+            assert(abs(owner.state.body_.position.x - x - 7.810303f) < 0.001f);     // 14 ticks
+            pair.run(1); // active report 78 through input 65, plus inputs 66..78
+            assert(abs(owner.state.body_.position.x - x - 8.590909f) < 0.001f);     // 15
             pair.run(5);
-            assert(abs(owner.state.body_.position.x - x - 14) < 0.001f);
+            assert(abs(owner.state.body_.position.x - x - 13.898182f) < 0.001f);    // 21
         }
-        pair.run(1);
+        pair.run(delay ? 4 : 1);
         const server = pair.matches.stateOf(link.client.welcome.session);
         const stop = server.unit(UnitId(1)).body_.position;
-        assert(abs(stop.x - x - 4.9f) < 0.001f);
+        assert(abs(stop.x - x - (delay ? 3.750303f : 3.177580f)) < 0.001f);     // 8 ticks or 7
         assert(owner.state.body_.position == stop && !owner.movementUncertain);
         assert(!owner.state.body_.travel.remaining && owner.state.limits.held);
         pair.run(20);
@@ -107,7 +108,7 @@ unittest // A late pre-end snapshot replays only the historical part. Later ordi
         const keys = leap ? jump : forward;
         owner.step(keys, 0);
         auto later = owner.state.body_;
-        assert(abs(later.position.x - before.x - (leap || held ? 0 : 7f / 60)) < 0.0001f);
+        assert(abs(later.position.x - before.x - (leap || held ? 0 : 8.5f / 60)) < 0.0001f);
         assert((later.medium == Medium.air) == (leap && !held));
         owner.travelEnded(Tick(12), 9, !held, held);
         owner.answer(active, 0, 0, 41);
@@ -187,7 +188,7 @@ unittest // On re-entry an inherited path has no request and can end before the 
         m.self.flags = spawn.flags;
         m.self.forwardSpeed = m.self.backwardSpeed = 1;
         m.self.position = [0.012345f, -3f, 0f];
-        m.self.travel = [wire.TravelState(7, 0, [42f, 0f], 8)];
+        m.self.travel = [wire.TravelState(7, 0, [42f, 0f], 8, 0, 10, 1)];
         client.on(m);
         if (when == 1)
             client.on(point);
@@ -214,20 +215,21 @@ unittest // Both buttons submit at once. Only full evidence permits speculative 
         const base = owner.state.lastInput;
         press(pair, 0, Key.tab);
         press(pair, 0, Key.digit7);
-        foreach (i; 0 .. 7)
+        const steps = class_ == melee ? 17 : 7;     // the caster has a wall behind it
+        foreach (i; 0 .. steps)
             owner.step(still, 0);
         assert(owner.state.body_.travel.request == 1 && owner.state.body_.travel.remaining);
         link.client.on(wire.TravelPoint(origin + 1, 8, wire.Mover(1), [wire.TravelStart(1, base + 1)]));
-        auto point = wire.TravelPoint(origin + 7, 8, wire.Mover(1));
+        auto point = wire.TravelPoint(origin + steps, 8, wire.Mover(1));
         point.mover.flags = Flags!(wire.MoverFlag)(wire.MoverFlag.alive, wire.MoverFlag.mayTurn);
         link.client.on(point);
         assert(owner.movementUncertain && !owner.state.body_.travel.remaining);
-        // Melee still sees 5.1 yd from prediction. A report at 4.9 yd is inside reach.
+        // Melee still sees 5.36 yd from prediction, after 9 ticks of waiting and 8 of flight. A report at 4.9 yd is inside reach.
         if (covered)
         {
             wire.Snapshot m;
-            m.tick = origin + 7;
-            m.lastInput = base + 7;
+            m.tick = origin + steps;
+            m.lastInput = base + steps;
             m.self.handledRequest = 1;
             m.self.flags = point.mover.flags;
             m.self.forwardSpeed = m.self.backwardSpeed = 1;

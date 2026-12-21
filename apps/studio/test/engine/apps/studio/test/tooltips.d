@@ -31,7 +31,7 @@ package Tooltips tipsOf(const World w)
     return new Tooltips(w.rules, looksOf(Content.named("../..", "free").load!LookTables));
 }
 
-unittest // AP 4677, SP 2984. Truncate each tick before summing it. Mana costs use 3268.
+unittest // AP 4677, SP 2984. Truncate each tick before summing it.
 {
     auto w = duel(melee, 1, caster);
     auto tips = tipsOf(w);
@@ -53,15 +53,15 @@ unittest // AP 4677, SP 2984. Truncate each tick before summing it. Mana costs u
     assert(button(59).description.canFind("5808 to 6174"));
     assert(button(60).description.canFind("within 10 yards take 2433 to 2713 damage and move 50% slower for 6 seconds"));
     assert(button(61).description.canFind("up to 2 seconds"));
-    assert(button(62).description.canFind("5700 damage for up to 5 seconds"));
+    assert(button(62).description.canFind("For each of them, hard plates absorb 1425 damage, for up to 5 seconds"));
     foreach (i, id; [53u,54,55,56,57,65,58,59,60,61,62])
     {
         const tip = button(id);
-        assert(tip.cost == ["35 Energy","40 Energy","35 Energy","25 Energy","25 Energy",
-            "196 Mana","457 Mana","620 Mana","228 Mana","882 Mana",""][i]);
+        assert(tip.cost == ["","","2 Growths","1 Growth","1 Growth",
+            "1 Growth","","","1 Growth","1 Growth","All your Growths"][i]);
         assert(tip.range == (i < 5 ? "Melee Range" : ["30 yd range","30 yd range","35 yd range","","30 yd range",""][i-5]));
         assert(tip.cast_ == (id == 55 ? "1.5 sec cast" : id == 59 ? "2.02 sec cast"
-            : i < 5 || id == 62 ? "Instant" : "Instant cast"));
+            : "Instant"));
         const cd = [0,0,6,25,10,0,0,8,30,20,30][i];
         assert(tip.cooldown == (cd ? text(cd, " sec cooldown") : "") && !tip.remaining.length);
     }

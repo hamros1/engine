@@ -2,12 +2,14 @@
 
 [living_weapon_melee]
 class = living_weapon_melee
-growthKit = strain_tendrils
+powerKit = growth_blades
+secondaryKit = strain_tendrils
 title = Living weapon (melee)
 portrait = 0.49609375, 0, 0.7421875, 0.25
 
 [living_weapon_caster]
 class = living_weapon_caster
-growthKit = strain_crystals
+powerKit = growth_crystals
+secondaryKit = strain_core
 title = Living weapon (caster)
 portrait = 0.25, 0, 0.49609375, 0.25

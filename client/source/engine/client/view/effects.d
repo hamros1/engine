@@ -9,6 +9,7 @@ import engine.client.view.visuals : Kind, KitEffectDef, Point, Visual, Visuals;
 import engine.core.math : cross, lerp, normalized, Vec3, Vec4;
 import engine.scene.effects : EffectVertex;
 import engine.scene.frame : Camera;
+import std.algorithm : min;
 import std.math : cos, PI, sin, sqrt;
 
 private Vec3 anchor(const Points body_, Point point)
@@ -17,6 +18,7 @@ private Vec3 anchor(const Points body_, Point point)
     {
         case Point.lowerBack: return body_.waist;
         case Point.shoulders: return (body_.shoulder + body_.leftShoulder) / 2;
+        case Point.forearms: return (body_.elbow + body_.leftElbow) / 2;
         case Point.feet: return body_.feet;
         case Point.chest: return body_.chest;
         case Point.mainHand: return body_.hand;
@@ -65,6 +67,12 @@ EffectVertex[] drawEffects(Visuals visuals, const Camera camera)
             paint.colours(*s.row, s.light);
             paint.disc(anchor(*points, s.row.point), s.row.startSize * s.size, s.fade);
         }
+        else if (s.row.kind == Kind.whip)
+        {
+            // From whoever holds to whoever is held, if both are in sight.
+            if (s.caster)
+                paint.whip(*s.row, anchor(visuals.points[s.caster.value - 1], s.row.point), points.chest, s.light, 0, s.fade);
+        }
         else if (s.row.kind == Kind.plates || s.row.kind == Kind.tendrils)
             solids.add(s, *points);
         else
@@ -108,6 +116,7 @@ private struct Paint
         {
             case Point.lowerBack:
             case Point.shoulders:
+            case Point.forearms:
             case Point.feet:
             case Point.mainHand:
             case Point.offHand:
@@ -143,14 +152,10 @@ private struct Paint
                 ring(vertices, v);
                 break;
             case Kind.whip:
+                // One that grows reaches out at full strength. The other is there at once and fades.
                 const origin = anchor(owner, row.point);
-                const end = other.chest;
-                const wave = camera.up * (row.width * sin(2 * float(PI) * fade));
-                const one = lerp(origin, end, 1f / 3) + wave;
-                const two = lerp(origin, end, 2f / 3) - wave;
-                stroke(origin, one, row.width, fade);
-                stroke(one, two, row.width, fade);
-                stroke(two, end, row.width, fade);
+                const grown = row.riseMs ? min(1, v.age / row.riseMs) : 1;
+                whip(*row, origin, lerp(origin, other.chest, grown), v.light, sin(2 * float(PI) * fade), row.riseMs ? 1 : fade);
                 break;
             case Kind.ray:
                 stroke(anchor(owner, row.point), other.chest, row.width, sqrt(fade));
@@ -179,6 +184,16 @@ private struct Paint
             case Kind.glow:
                 break;  // Drawn with the cast, missile or aura.
         }
+    }
+
+    void whip(const ref KitEffectDef row, Vec3 origin, Vec3 end, float light, float swing, float fade)
+    {
+        colours(row, light);
+        const wave = camera.up * (row.width * swing);
+        const one = lerp(origin, end, 1f / 3) + wave, two = lerp(origin, end, 2f / 3) - wave;
+        stroke(origin, one, row.width, fade);
+        stroke(one, two, row.width, fade);
+        stroke(two, end, row.width, fade);
     }
 
     private static EffectVertex vertex(Vec3 at, Vec3 colour, float alpha)

@@ -79,3 +79,12 @@ spell = living_weapon_open_core
 aim = open_core_aim
 launch = open_core_launch
 impact = open_core_impact
+
+[living_weapon_melee_lunge]
+spell = living_weapon_melee_lunge
+launch = lunge_launch
+state = lunge_held
+
+[living_weapon_caster_lunge]
+spell = living_weapon_caster_lunge
+launch = caster_lunge_launch

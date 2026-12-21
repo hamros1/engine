@@ -29,13 +29,13 @@ unittest // 99 is not enough. A full pool is spent on firing, not on starting.
     auto world = charged(99);
     assert(whyNot(world, world.unit(first), core, other, false) == CastFailure.notEnoughPower);
     world = charged;
-    const mana = world.unit(first).powers[Power.mana].whole;
+    const growths = world.unit(first).powers[Power.growths].whole;
     auto hits = play(world, steps, use(first, 72));
     assert(!hits.length && world.unit(first).isCasting);
     assert(world.unit(first).powers[Power.strain].whole == 100);
     hits = play(world, 1);
     assert(!world.unit(first).isCasting && hits.length == 1 && hits[0].spell == core);
-    assert(world.unit(first).powers[Power.mana].whole >= mana);
+    assert(world.unit(first).powers[Power.growths].whole >= growths);
     // 2,380 to 3,020 + 2.3 x 2,984 spell power, and half as much again on a critical hit.
     const usual = hits[0].amount >= 9243 && hits[0].amount <= 9883;
     const critical = hits[0].amount >= 13_864 && hits[0].amount <= 14_825;

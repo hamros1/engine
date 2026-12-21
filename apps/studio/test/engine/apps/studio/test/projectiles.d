@@ -51,7 +51,7 @@ unittest // At 19 yards, compare an uninterrupted flight with entry or removal o
         view.begin(world, second, sides);
         Controls controls;
         controls.facing = world.unit(second).body_.facing;
-        view.press(shard, 1);
+        view.press(shard, UnitId.init, 1);
         const event = GameEvent(CastLaunched(second, shard, first));
         view.heard(event, true);
         auto fx = view.visuals;

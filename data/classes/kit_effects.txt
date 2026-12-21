@@ -386,7 +386,7 @@ edgeColour = 105, 207, 255
 minStacks = 3
 startSize = 0.45
 
-# Ours. Separate growth on the back and shoulders. The raised fan marks commitment.
+# Ours. The melee's Strain grows from the back. The raised fan marks commitment.
 
 [strain_tendrils_1]
 kit = strain_tendrils
@@ -432,49 +432,133 @@ count = 8
 width = 0.09
 length = 0.65
 
-[strain_crystals_1]
-kit = strain_crystals
+# Ours. Growths, one shape for each that is left.
+
+[growth_crystals_1]
+kit = growth_crystals
 kind = crystal
 point = shoulders
 colour = 221, 247, 255
 edgeColour = 105, 207, 255
 minStacks = 1
 count = 1
-width = 0.15
-length = 0.45
+width = 0.17
+length = 0.55
 
-[strain_crystals_2]
-kit = strain_crystals
+[growth_crystals_2]
+kit = growth_crystals
 kind = crystal
 point = shoulders
 colour = 221, 247, 255
 edgeColour = 105, 207, 255
 minStacks = 2
 count = 2
-width = 0.15
-length = 0.45
+width = 0.17
+length = 0.55
 
-[strain_crystals_3]
-kit = strain_crystals
+[growth_crystals_3]
+kit = growth_crystals
 kind = crystal
 point = shoulders
 colour = 221, 247, 255
 edgeColour = 105, 207, 255
 minStacks = 3
 count = 3
-width = 0.15
-length = 0.45
+width = 0.17
+length = 0.55
 
-[strain_crystals_4]
-kit = strain_crystals
+[growth_crystals_4]
+kit = growth_crystals
 kind = crystal
 point = shoulders
 colour = 221, 247, 255
 edgeColour = 105, 207, 255
 minStacks = 4
 count = 4
-width = 0.15
-length = 0.45
+width = 0.17
+length = 0.55
+
+[growth_blades_1]
+kit = growth_blades
+kind = crystal
+point = forearms
+colour = 255, 60, 60
+edgeColour = 120, 0, 24
+minStacks = 1
+count = 1
+width = 0.1
+length = 0.55
+
+[growth_blades_2]
+kit = growth_blades
+kind = crystal
+point = forearms
+colour = 255, 60, 60
+edgeColour = 120, 0, 24
+minStacks = 2
+count = 2
+width = 0.1
+length = 0.55
+
+[growth_blades_3]
+kit = growth_blades
+kind = crystal
+point = forearms
+colour = 255, 60, 60
+edgeColour = 120, 0, 24
+minStacks = 3
+count = 3
+width = 0.1
+length = 0.55
+
+[growth_blades_4]
+kit = growth_blades
+kind = crystal
+point = forearms
+colour = 255, 60, 60
+edgeColour = 120, 0, 24
+minStacks = 4
+count = 4
+width = 0.1
+length = 0.55
+
+# Ours. The caster's Strain glows in the chest, larger with each quarter.
+
+[strain_core_1]
+kit = strain_core
+kind = glow
+point = chest
+colour = 221, 247, 255
+edgeColour = 105, 207, 255
+minStacks = 1
+startSize = 0.2
+
+[strain_core_2]
+kit = strain_core
+kind = glow
+point = chest
+colour = 221, 247, 255
+edgeColour = 105, 207, 255
+minStacks = 2
+startSize = 0.32
+
+[strain_core_3]
+kit = strain_core
+kind = glow
+point = chest
+colour = 221, 247, 255
+edgeColour = 105, 207, 255
+minStacks = 3
+startSize = 0.46
+
+[strain_core_4]
+kit = strain_core
+kind = glow
+point = chest
+colour = 221, 247, 255
+edgeColour = 105, 207, 255
+minStacks = 4
+startSize = 0.65
 
 [overgrowth_state]
 kit = overgrowth_state
@@ -523,7 +607,7 @@ kind = crystal
 point = shoulders
 colour = 221, 247, 255
 edgeColour = 105, 207, 255
-count = 4
+count = 8
 width = 0.22
 length = 0.8
 
@@ -557,3 +641,42 @@ spread = 60
 length = 0.25
 width = 0.05
 durationMs = 450
+
+# Ours. The tendril reaches out for as long as Lunge waits, and holds for as long as the flight lasts.
+
+[lunge_tendril]
+kit = lunge_launch
+kind = whip
+point = offHand
+colour = 160, 0, 32
+edgeColour = 16, 0, 6
+width = 0.18
+riseMs = 150
+durationMs = 170
+
+[lunge_tether]
+kit = lunge_held
+kind = whip
+point = offHand
+colour = 160, 0, 32
+edgeColour = 16, 0, 6
+width = 0.18
+
+[lunge_coils]
+kit = lunge_held
+kind = tendrils
+point = feet
+colour = 160, 0, 32
+edgeColour = 16, 0, 6
+count = 3
+width = 0.07
+riseMs = 80
+
+[caster_lunge_push]
+kit = caster_lunge_launch
+kind = flash
+point = feet
+colour = 221, 247, 255
+edgeColour = 105, 207, 255
+startSize = 1.6
+durationMs = 200

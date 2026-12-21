@@ -184,7 +184,7 @@ unittest // A paid Dash moves first. Its stop and the force start share an attai
                 {
                     const m = decode!(wire.ForcedOwner)(event.body_);
                     assert(id == other && m.self.flags.has(wire.MoverFlag.forced));
-                    assert(m.self.travel == [wire.TravelState(serial, 0, [30f, 0f], 10)]);
+                    assert(m.self.travel == [wire.TravelState(serial, 0, [30f, 0f], 10, 0, 10, 1)]);
                     assert(near(m.self.position[0], start));
                     assert(m.self.handledRequest == (when ? 1 : 0));
                     ticks ~= m.tick;

@@ -20,7 +20,7 @@ The simulation runs 60 steps a second. "Ours" marks what is not WoW's.
 
 ## Walking, jumping, swimming
 
-WoW's numbers are in `data/baseline/movement.txt`: run 7 yards a second, back 4.5, swim 4.722 and 2.5, gravity 19.2911, jump 7.9555, water jump 9.0967. Ours: water deeper than 1.5 yards means swimming.
+WoW's numbers are in `data/baseline/movement.txt`: run 7 yards a second, back 4.5, swim 4.722 and 2.5, gravity 19.2911, jump 7.9555, water jump 9.0967. Ours: water deeper than 1.5 yards means swimming. **Our own characters run 8.5 and 5.5 backwards** (`data/free/movement.txt`, the user, 21 December 2026).
 
 - Sideways uses forward speed. More than about 110° away from the facing (a projection below − 0.35, ours) counts as backward. Nothing speeds up walking backward.
 - Only the strongest speed increase and the strongest slow count. A root or stun stops horizontal movement. A stun also stops turning.
@@ -90,6 +90,13 @@ Lunge and Dash move the caster along one straight line that is fixed at launch.
 - The feet follow the way the body really went, never the correction of the picture.
 
 **What owner and server agree on.** The owner predicts a legal press at once. A queued launch comes from the server alone. Start and end are reliable messages with a serial. An end stops the owner's path where it is predicted to be; the next full report gives the exact place, because positions of others are packed to 1/32 yard.
+<a id="wait-and-easing"></a>
+**Wait and easing (ours).** Three columns of `spell_effects`: `travelWaitMs`, `travelStart` and `targetAura`.
+
+- The melee Lunge waits 9 steps while the tendril reaches out. The path is fixed at the press. A root, a stun or death during the wait ends it, and it counts as movement for casts. The hold is applied at the end of the wait and removed at the landing. It ends no path that is already under way.
+- After the share u of its steps a path has covered `s·u + (1 − s)·u²` of its way, where s is `travelStart`: 0.5 for the melee (slow, then fast), 1.8 for the caster (fast, then slow), 1 for everything else. The number of steps is the same as without it.
+- The low leap is only a picture (`client/view/leap.d`): 1.2 yards for the melee and 0.9 for the caster. The body stays on the ground for all rules.
+
 WoW's client also ties a path to an identity: `Movement.cpp` `OnSpline`, `OnSplineStop`. The emulators' charges can end at an unchecked place or bypass collision, so we did not take their end points.
 
 ## Forced movement in existing flight
@@ -117,9 +124,7 @@ At 30 yards a second one step is 0.5 yards. A wall 0.49 or 0.50 yards away ends 
 | 4 | <a id="predicted-beam-bars-before-refusal"></a>**A cast pressed just before landing is refused,** although the own screen already shows ground. The bar may appear and vanish | 8 of 19 refusals drew a false bar, for 19–37 ms directly and 235–383 ms delayed. 7 of the 8 came one step early. The first Beam refusal ever recorded is unexplained | Beam 48–50 steps after a jump |
 | 5 | **A body stopped by a wall in the air may choose a new direction,** because no horizontal speed looks like a standing jump | Kept by a test as today's behaviour | `moving.d`, "Baseline" |
 | 6 | **The picture can pass through walls.** Smoothing and the line between two reports do not test the map | Both ends free, the middle 0.086 yards inside a corner | `Track.shown` |
-| 7 | **A player who disconnects with a key held may run on.** `Area.leave` clears the player but not `body_.direction`, though its comment says the unit stands | Read in the code, not run. No test found | Leave while running, watch the unit |
-| 8 | **A dead body may jump.** `die` clears the direction but not a jump of the same step, and `stepBody` does not ask who is alive | Read in the code, not run | Kill with an instant in the step of a jump |
-| 9 | **The owner cannot foresee the end of a slow or root.** Reports carry the limits, not when they end | 0.06 yards in one traced case | |
+| 7 | **The owner cannot foresee the end of a slow or root.** Reports carry the limits, not when they end | 0.06 yards in one traced case | |
 
 For 3, the plan is to compare today's rule with one that keeps the direction and facing of the press, and decide **before** any steering in the air. Test a turn, a release, a wall, a slow, a root and two presses at once. The server must never take a position or speed from the owner.
 Dropping late jumps loses real presses, and a larger store of inputs delays everybody.

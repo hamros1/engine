@@ -24,6 +24,12 @@ value = 0, 0, 1, 1
 [energy]
 value = 1, 1, 0, 1
 
+[growth]   # Ours
+value = 0.72, 0.16, 0.32, 1
+
+[strain]   # Ours
+value = 0.80, 0.45, 0.10, 1
+
 [hostile]
 value = 1, 0, 0, 1
 

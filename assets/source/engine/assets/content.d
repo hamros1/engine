@@ -118,7 +118,7 @@ unittest // the second set changes the pictures of the first and keeps the words
 
     const first = Content.named(".."), second = Content.named("..", "free");
     assert(!first.hasFiles && second.hasFiles && second.files.has("body.mesh"));
-    assert(first.namesIn("widgets") == second.namesIn("widgets") && first.textOf("movement") == second.textOf("movement"));
+    assert(first.namesIn("widgets") == second.namesIn("widgets") && first.textOf("diminishing_groups") == second.textOf("diminishing_groups"));
     assert(second.textOf("spell_looks").canFind("title = Kidney Shot\npicture = kidneys.rgba\n"));
     assert(first.namesIn("outfits").length && !second.namesIn("outfits").length);
     assert(first.namesIn("map_markers")[0] == "blue" && second.namesIn("map_markers") == ["west", "east"]);

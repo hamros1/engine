@@ -169,7 +169,7 @@ unittest // both share a single travel slot but have separate cooldowns
         auto lunge = use(first, 68);
         step(w, firstDash ? [press(back), lunge] : [lunge, press(back)]);
         assert(a.cooldowns.length == 1 && a.body_.travel.serial == 1);
-        assert(abs(a.body_.position.x + 3 - (firstDash ? -32f / 60 : 0.7f)) < 0.0001);
+        assert(abs(a.body_.position.x + 3 - (firstDash ? -32f / 60 : 0)) < 0.0001);
     }
 }
 

@@ -35,6 +35,7 @@ package struct Told
     ushort power;
     ubyte comboPoints, secondary;
     Tick at;
+    Tick nextPower;                     /// the owner's next whole point
 }
 
 package struct Request

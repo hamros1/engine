@@ -18,6 +18,18 @@ struct Travel
     float remaining = 0;
     uint serial, request;
     bool forced;
+    ubyte wait;             /// whole ticks that it stands before the first of the rest
+    float length = 0;       /// ticks of the whole path, for the change of speed
+    float start = 1;        /// share of the average speed at its start, 2 minus this at its end
+}
+
+/// What the spell of a path does to its target once the wait is over, and for no longer than the path.
+struct Reaching
+{
+    SpellId spell;
+    UnitId target;
+    uint serial;            /// of the path
+    bool arrived;
 }
 
 /// A committed path, even if replaced before the next snapshot.
@@ -47,7 +59,8 @@ struct Body
 }
 
 /// Power is counted in parts this small, so that regeneration at 60 steps a second loses nothing.
-enum long powerUnit = 60_000;
+/// Three seconds for a point must also come out even.
+enum long powerUnit = 180_000;
 
 struct PowerPool
 {
@@ -153,6 +166,7 @@ struct Unit
     uint movingSerial;            /// zero if no path entered movement
     TravelCommit[] travelStarts;    /// this step, in commit order
     PendingForce pendingForce;
+    Reaching reaching;
 
     void recordStart() @safe
     {

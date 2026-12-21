@@ -325,7 +325,7 @@ final class Stage
         throw new Exception("no row in weapon_motions for this kind of weapon");
     }
 
-    private SpellMotionDef motionsOf(SpellId spell) const
+    package SpellMotionDef motionsOf(SpellId spell) const
     {
         foreach (ref row; spellMotions)
             if (row.spell == spell)

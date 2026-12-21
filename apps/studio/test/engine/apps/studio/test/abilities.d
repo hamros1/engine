@@ -5,7 +5,7 @@ import engine.apps.studio.scenery : assemble, SceneryTables;
 import engine.apps.studio.screen : hudOf, looksOf;
 import engine.apps.studio.sound : soundsOf;
 import engine.apps.studio.tables : LookTables, visualsOf;
-import engine.apps.studio.test.online : Pair;
+import engine.apps.studio.test.online : ofSpells, Pair;
 import engine.assets.content : Content;
 import engine.client.input.controls : Controls;
 import engine.client.sounds : SoundId, SoundGroup, SpellMoment;
@@ -14,7 +14,7 @@ import engine.client.view.presentation : Presentation;
 import engine.client.view.stage : Stage;
 import engine.client.view.visuals : Kind, Visuals;
 import engine.core.input : Key;
-import engine.game.defs : ClassId, SpellId;
+import engine.game.defs : ClassId, Power, SpellId;
 import engine.game.events;
 import engine.game.unit : UnitId;
 import engine.scene.frame : Frame, Fill;
@@ -56,7 +56,7 @@ unittest // Both views. The auto and both abilities use clip 17. Swing 6/30 s, h
         void ability(SpellId spell, uint request, bool refuse = false)
         {
             if (own == first)
-                view.press(spell, request);
+                view.press(spell, UnitId.init, request);
             if (refuse)
             {
                 if (own == first)
@@ -165,11 +165,11 @@ unittest // The first bleed and crystal ticks come after three seconds. No repea
         foreach (fight; pair.windows)
         {
             auto fx = fight.visuals;
-            assert(fx.states.items.length == 1 && fx.states.items[0].row.count == 5);
+            assert(fx.ofSpells.length == 1 && fx.ofSpells[0].row.count == 5);
             assert(!fx.active.any!(v => v.row.kind == Kind.flash));
             Frame frame;
             fight.show(frame, null, 16f / 9);
-            assert(frame.effects.length == 5 * 24);
+            assert(frame.effects.length == (5 + 4 + 4) * 24);    // and four growths on each
         }
         pair.run(115);
         bool[2] bled, pulsed;
@@ -180,7 +180,7 @@ unittest // The first bleed and crystal ticks come after three seconds. No repea
             {
                 auto fx = fight.visuals;
                 bled[i] |= fx.active.any!(v => v.row.kind == Kind.fragments && v.row.count == 6);
-                pulsed[i] |= fx.states.items[0].pulse > 0;
+                pulsed[i] |= fx.ofSpells[0].pulse > 0;
             }
         }
         assert(bled[0] && bled[1] && pulsed[0] && pulsed[1]);
@@ -197,7 +197,7 @@ unittest // On the same server step the second roll misses. Nothing grows on tha
     }
     pair.run(45);
     foreach (fight; pair.windows)
-        assert(!fight.visuals.states.items.length);
+        assert(!fight.visuals.ofSpells.length);
 }
 
 unittest // At 30 Hz the free hand release is frame 3. Movement and the target's slot can change in flight.
@@ -230,6 +230,8 @@ unittest // Aura re-entry, refresh, overlapping casters, capped drawings and an 
     auto states = States(visualsOf(Content.named("../..", "free").load!LookTables));
     auto target = &world.units[0];
     target.auras = null;
+    foreach (ref unit; world.units)
+        unit.powers[Power.growths].parts = 0;       // only the auras show
     foreach (uint i; 1 .. 5)
     {
         Aura a = {id: i, spell: infest, caster: UnitId(i), length: Ticks(1080), ends: world.now + Ticks(600)};
@@ -325,8 +327,8 @@ unittest // The launched ring stays at ten yards, independently of the size and 
         fight.show(frame, null, 16f / 9);
         auto fx = fight.visuals;
         assert(fx.active.length == 1 && fx.active[0].radius == 10);
-        assert(fx.states.items.length == 1 && fx.states.items[0].target == first);
-        assert(frame.effects.length == 24 * 24 + 3 * 24);
+        assert(fx.ofSpells.length == 1 && fx.ofSpells[0].target == first);
+        assert(frame.effects.length == 24 * 24 + 3 * 24 + (4 + 3) * 24);   // the growths: Burst cost one
         fx.states.landed ~= SpellLanded(second, first, SpellId(60), Outcome.critical);
     }
     pair.run(1);
@@ -334,14 +336,14 @@ unittest // The launched ring stays at ten yards, independently of the size and 
     {
         auto fx = fight.visuals;
         assert(fx.active[0].radius == 10 && fx.active[0].size == 1);
-        assert(fx.states.items[0].size == 1.3f && fx.states.items[0].light == 1.3f);
+        assert(fx.ofSpells[0].size == 1.3f && fx.ofSpells[0].light == 1.3f);
     }
     pair.run(36); // 52 frames, more than 100 + 300 + 400 ms
     foreach (fight; pair.windows)
-        assert(!fight.visuals.active.length && fight.visuals.states.items.length == 1);
+        assert(!fight.visuals.active.length && fight.visuals.ofSpells.length == 1);
     pair.run(315);
     foreach (fight; pair.windows)
-        assert(!fight.visuals.states.items.length);
+        assert(!fight.visuals.ofSpells.length);
 }
 
 unittest // The spike follows two seconds of stun, the five coils four seconds of root.
@@ -358,10 +360,10 @@ unittest // The spike follows two seconds of stun, the five coils four seconds o
             Frame frame;
             fight.show(frame, null, 16f / 9);
             if (pin)
-                assert(frame.effects.length == 24);
+                assert(frame.effects.length == 24 + (4 + 3) * 24);      // the growths: Pin cost one
             else
-                assert(frame.effects.length && frame.effects.length < 5 * (15 * 6 * 6 + 6 * 3));
-            const state = fight.visuals.states.items[0];
+                assert(frame.effects.length && frame.effects.length < 5 * (15 * 6 * 6 + 6 * 3) + (4 + 3) * 24);
+            const state = fight.visuals.ofSpells[0];
             assert(state.growth == 1 && state.target == (pin ? first : second));
             if (pin)
                 assert(state.row.riseMs == 80 && state.row.length == 2 && state.row.width == 0.5f);
@@ -370,14 +372,14 @@ unittest // The spike follows two seconds of stun, the five coils four seconds o
         foreach (fight; pair.windows)
         {
             if (pin)
-                assert(!fight.visuals.states.items.length);
+                assert(!fight.visuals.ofSpells.length);
             else
-                assert(fight.visuals.states.items[0].fall == 200);
+                assert(fight.visuals.ofSpells[0].fall == 200);
             assert(fight.visuals.active.any!(v => v.row.count == 12) == pin);
         }
         pair.run(12);
         foreach (fight; pair.windows)
-            assert(!fight.visuals.states.items.length);
+            assert(!fight.visuals.ofSpells.length);
     }
 }
 
@@ -392,10 +394,10 @@ unittest // Full consumption scatters plates. At five seconds an unused shield f
         {
             Frame frame;
             fight.show(frame, null, 16f / 9);
-            const state = fight.visuals.states.items[0];
+            const state = fight.visuals.ofSpells[0];
             assert(state.row.riseMs == 200 && state.growth == 1);
             assert(fight.visuals.points[0].plates.length == 10);
-            assert(frame.effects.length && frame.effects.length < 10 * 6 * 3);
+            assert(frame.effects.length && frame.effects.length < 10 * 6 * 3 + 4 * 24);
         }
         if (hit)
         {
@@ -410,13 +412,13 @@ unittest // Full consumption scatters plates. At five seconds an unused shield f
             auto fx = fight.visuals;
             assert(fx.active.any!(v => v.row.kind == Kind.fragments && v.row.count == 24) == hit);
             if (hit)
-                assert(!fx.states.items.length);
+                assert(!fx.ofSpells.length);
             else
-                assert(fx.states.items[0].fall == 300 && fx.states.items[0].fade < 1);
+                assert(fx.ofSpells[0].fall == 300 && fx.ofSpells[0].fade < 1);
         }
         pair.run(30);
         foreach (fight; pair.windows)
-            assert(!fight.visuals.states.items.length && !fight.visuals.active.length);
+            assert(!fight.visuals.ofSpells.length && !fight.visuals.active.length);
     }
 }
 
@@ -433,6 +435,8 @@ unittest // One target in sight with all four shapes, then removal, death and a 
     auto states = States(visualsOf(Content.named("../..", "free").load!LookTables));
     auto target = &world.units[0];
     target.auras = null;
+    foreach (ref unit; world.units)
+        unit.powers[Power.growths].parts = 0;       // only the auras show
     foreach (uint sp; [58u, 56u, 62u, 60u])
     {
         Aura a = {id: sp, spell: SpellId(sp), caster: second, length: Ticks(240), ends: world.now + Ticks(120)};

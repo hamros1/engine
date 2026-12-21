@@ -185,9 +185,12 @@ final class Rules
             const def = powers[row.power];
             require(secondary(row.class_) == &tables.powerGains[i] && row.power != class_(row.class_).power &&
                 def.maximum && def.maximum <= ubyte.max && def.maximum % stages == 0 &&
-                !def.perSecond && !def.spiritFactor,
+                !def.perSecond && !def.spiritFactor && !def.pointMs,
                 text("invalid secondary power for class ", row.class_.value));
         }
+        foreach (ref row; tables.powers)
+            require(!row.pointMs || row.maximum && !row.perSecond && !row.spiritFactor,
+                text("powers: ", row.power, " comes back in points or by the second, not both"));
         foreach (ref row; tables.statConversions)
             require(layerOf(row.from) < layerOf(row.to),
                 text("stat_conversions: ", row.from, " cannot lead to ", row.to, ", which is not in a later layer"));
@@ -197,6 +200,8 @@ final class Rules
                 (!spell.minRange || spell.flags.has(SpellFlag.centreRange)) &&
                 !(spell.flags.has(SpellFlag.centreRange) && spell.flags.has(SpellFlag.meleeRange)),
                 text("spell ", spell.id.value, " has an invalid range"));
+            require(!spell.flags.has(SpellFlag.usesAllPower) || spell.cost,
+                text("spell ", spell.id.value, " uses all power and needs a least cost"));
             require((spell.maxUses > 0) == (spell.rechargeMs > 0),
                 text("spell ", spell.id.value, " needs maxUses and rechargeMs together"));
             require(effectsOf(spell.id).length + procsOf(spell.id).length > 0,
@@ -210,7 +215,7 @@ final class Rules
             {
                 import std.math : isFinite;
                 require((row.kind == EffectKind.weaponDamage || row.kind == EffectKind.schoolDamage)
-                    && row.targets.shape == Shape.target && effectsOf(row.spell).length == 1
+                    && row.targets.shape == Shape.target && row.travelStart == 1 && !row.travelWaitMs && effectsOf(row.spell).length == 1
                     && !spell.projectileSpeed && !isPassive(row.spell)
                     && row.travelSpeed > 0 && isFinite(row.travelSpeed)
                     && row.travelDistance > 0 && isFinite(row.travelDistance),
@@ -221,20 +226,28 @@ final class Rules
                 import std.math : isFinite;
                 require(row.direction != DisplaceDirection.none && row.travelSpeed > 0 && isFinite(row.travelSpeed)
                     && isFinite(row.travelDistance) && (row.direction == DisplaceDirection.towardTarget
-                        ? row.travelDistance == 0 : row.travelDistance > 0), where ~ "invalid displacement");
+                        ? row.travelDistance == 0 : row.travelDistance > 0)
+                    && row.travelStart > 0 && row.travelStart < 2 && row.travelWaitMs <= 1000, where ~ "invalid displacement");
                 if (row.direction == DisplaceDirection.fromInput)
                     require(!spell.range && !spell.flags.has(SpellFlag.facesTarget) &&
                         !spell.flags.has(SpellFlag.centreRange) && !spell.flags.has(SpellFlag.meleeRange)
                         && !isPassive(row.spell), where ~ "directional travel needs no target");
-                require(row.targets.shape == Shape.caster && effectsOf(row.spell).length == 1
+                // Only a held target may follow, once the path has waited.
+                const rows = effectsOf(row.spell);
+                require(rows.length == 1 || rows.length == 2 && row.travelWaitMs && rows[1].aura == AuraKind.hold
+                    && rows[1].targets.shape == Shape.target && spell.durationMs, where ~ "a path can only hold its target");
+                require(row.targets.shape == Shape.caster
                     && !spell.castMs && !spell.projectileSpeed && !spell.flags.has(SpellFlag.startsAttack)
                     && !spell.flags.has(SpellFlag.stopsAttack) && !spell.flags.has(SpellFlag.finisher)
                     && !spell.flags.has(SpellFlag.refundOnMiss) && !procsOf(row.spell).length,
-                    where ~ "displace requires a single instant self effect without attacks or procs");
+                    where ~ "displace requires an instant self effect without attacks or procs");
             }
             else
-                require(row.direction == DisplaceDirection.none && !row.travelSpeed && !row.travelDistance,
+                require(row.direction == DisplaceDirection.none && !row.travelSpeed && !row.travelDistance
+                    && row.travelStart == 1 && !row.travelWaitMs && (row.aura != AuraKind.hold || displacement(row.spell)),
                     where ~ "unexpected travel parameters");
+            require(row.kind != EffectKind.hastenPower || powers[row.power].pointMs && row.targets.shape == Shape.target,
+                where ~ "hastenPower needs a target and a power that comes in points");
             require(row.kind != EffectKind.none, where ~ "needs a kind");
             require((row.kind == EffectKind.applyAura) == (row.aura != AuraKind.none),
                 where ~ "applyAura, and only that, needs an aura");

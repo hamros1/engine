@@ -16,6 +16,8 @@ import engine.client.sounds : Cue, SoundEvent, SoundId;
 import engine.client.speaker : Speaker;
 import engine.client.view.motions : MotionSet;
 import engine.client.view.stage : Stage;
+import engine.client.view.states : State;
+import engine.client.view.visuals : Visuals;
 import engine.core.input : InputEvent, Key;
 import engine.core.math : length, Vec3;
 import engine.game.defs : ClassId, SpellId, Tables;
@@ -27,12 +29,20 @@ import engine.protocol.messages : CastEnd, CastResult;
 import engine.server.area : AreaDef;
 import engine.server.gate : Admission, FromGate, Gate, GateRules;
 import engine.server.matches : Character, MatchPlan, Matches;
+import std.algorithm : filter;
+import std.array : array;
 import std.math : abs;
 import std.sumtype : match;
 
 private enum root = "../..";
 private enum mage = ClassId(1), rogue = ClassId(2);
 private struct Areas { AreaDef[] areas; }
+
+/// What spells left on the bodies, without the growths and the Strain that always show.
+package State[] ofSpells(Visuals visuals)
+{
+    return visuals.states.items.filter!(s => s.spell).array;
+}
 
 package final class Pair
 {

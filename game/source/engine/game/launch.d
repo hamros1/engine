@@ -38,6 +38,9 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
     const spell = world.rules.spell(id);
     const cost = costOf(world, caster, spell);
     const points = spell.flags.has(SpellFlag.finisher) ? caster.comboPoints : ubyte(0);
+    const displaced = world.rules.displacement(id);
+    // Before paying: an amount can depend on what there is to pay with.
+    auto shots = displaced ? null : aim(world, caster, spell, target, points);
     spend(world, caster, spell.power, cost);
     import engine.game.uses : spendUse;
     spendUse(world, caster, spell);
@@ -45,15 +48,16 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
     attackOnLaunch(caster, spell, target);
     world.emit(CastLaunched(caster.id, id, target, request));
 
-    if (auto effect = world.rules.displacement(id))
+    if (displaced)
     {
         import engine.game.travel : displace;
-        const started = displace(world, caster.body_, *effect, target, request, travelInput);
+        const started = displace(world, caster.body_, *displaced, target, request, travelInput);
         assert(started); // checked by whyNot at this same position
         caster.recordStart();
+        if (world.rules.effectsOf(id).length > 1)
+            caster.reaching = Reaching(id, target, caster.body_.travel.serial);
         return;
     }
-    auto shots = aim(world, caster, spell, target, points);
     useCharges(world, caster, spell);
     if (bonuses.length)
     {
@@ -75,6 +79,29 @@ void trigger(World world, ref Unit caster, SpellId id, UnitId target) @safe
 {
     const spell = world.rules.spell(id);
     send(world, spell, aim(world, caster, spell, target, 0), true);
+}
+
+/// The other effects of a path's spell arrive when its wait is over, and end with the path.
+void reach(World world, ref Unit caster) @safe
+{
+    auto on = &caster.reaching;
+    if (!on.spell)
+        return;
+    const path = caster.body_.travel;
+    const goes = caster.alive && path.remaining && path.serial == on.serial;
+    if (goes && (on.arrived || path.wait))
+        return;
+    if (goes)
+    {
+        on.arrived = true;
+        const spell = world.rules.spell(on.spell);
+        if (mayAttack(caster, world.unit(on.target)))
+            send(world, spell, aim(world, caster, spell, on.target, 0).filter!(shot => shot.target != caster.id).array, false);
+        return;
+    }
+    const spell = on.spell, from = caster.id;
+    removeAuras(world, world.unit(on.target), AuraEnd.removed, (const ref aura) => aura.spell == spell && aura.caster == from);
+    *on = Reaching.init;
 }
 
 void updateProjectiles(World world) @safe

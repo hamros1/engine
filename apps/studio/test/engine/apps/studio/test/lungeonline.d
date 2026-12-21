@@ -44,7 +44,8 @@ unittest // launch on the next step from both ends of a duel, then settle and st
         foreach (i, link; pair.connections)
         {
             auto p = &link.client.world;
-            assert(abs(p.own.state.body_.position.x - x - 10 * i - 0.7f) < 0.001f);
+            assert(abs(p.own.state.body_.position.x - x - (i ? 10.983539f : 0)) < 0.001f);     // the melee waits for its tendril
+            assert(i || p.own.state.body_.travel.wait == 8);
             assert(p.own.state.body_.travel.request == 1);
         }
         pair.run(64);
@@ -56,7 +57,7 @@ unittest // launch on the next step from both ends of a duel, then settle and st
             const self = server.unit(UnitId(p.area.you));
             assert(abs(self.body_.position.x - end) < 0.001f);
             assert(p.own.state.body_.position == self.body_.position && !p.own.movementUncertain);
-            assert(!p.own.state.body_.travel.remaining && !self.inCombat && !self.attacking);
+            assert(!p.own.state.body_.travel.remaining && self.inCombat && !self.attacking);
             auto observer = pair.connections[1 - i];
             const visible = observer.view.world.unit(observer.view.local(p.area.you));
             assert(abs(visible.body_.position.x - end) <= 0.032f);
@@ -175,7 +176,7 @@ unittest // A reliable grounded start displaces one flight. Its lost press is st
                 if (input >= start)
                     m.self.handledRequest = 1;
                 if (b.travel.remaining)
-                    m.self.travel = [wire.TravelState(1, 1, [42f, 0f], b.travel.remaining)];
+                    m.self.travel = [wire.TravelState(1, 1, [42f, 0f], b.travel.remaining, b.travel.wait, b.travel.length, b.travel.start)];
                 link.client.on(m);
             }
 
@@ -209,7 +210,7 @@ unittest // A reliable grounded start displaces one flight. Its lost press is st
             submit(Key.digit7, 1, 68);
             assert(displace(world, server.body_, *world.rules.displacement(SpellId(68)), other, 1));
             const point = wire.TravelPoint(origin + start, 1, wire.Mover(1), [wire.TravelStart(1, start)]);
-            const covered = start + (afterEnd ? 10 : 6);
+            const covered = start + (afterEnd ? 19 : 15);
             foreach (i; start .. covered + 1)
             {
                 owner.step(still, 0);
@@ -219,7 +220,7 @@ unittest // A reliable grounded start displaces one flight. Its lost press is st
             {
                 link.client.on(point);
                 if (withEnd && afterEnd)
-                    link.client.on(wire.TravelPoint(origin + start + 9, 1, wire.Mover(1)));
+                    link.client.on(wire.TravelPoint(origin + start + 18, 1, wire.Mover(1)));
             }
             if (snapshotFirst)
                 report(covered);
@@ -251,12 +252,12 @@ unittest // A reliable grounded start displaces one flight. Its lost press is st
             assert((owner.currentFlight ? owner.currentFlight.input : 0) == (recovered ? lost : 0), context);
             if (withEnd && !afterEnd)
             {
-                const end = origin + start + 9;
+                const end = origin + start + 18;
                 link.client.on(wire.TravelPoint(end, 1, wire.Mover(1)));
                 assert(owner.movementUncertain && !owner.state.body_.travel.remaining);
-                foreach (i; late + 1 .. start + 10)
+                foreach (i; late + 1 .. start + 19)
                     predict(world.map, world.rules.movement, server, MoveInput(i));
-                report(start + 9, 1);
+                report(start + 18, 1);
             }
             assert(owner.movementUncertain == independent, context);
         }

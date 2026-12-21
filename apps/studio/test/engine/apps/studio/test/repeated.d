@@ -148,8 +148,10 @@ private Sample[][2] delayed(Bodies bodies, uint repeat)
     return seen;
 }
 
-private void checkContact(const Sample[] side, Bodies bodies, size_t start, size_t contact)
+private void checkContact(const Sample[] side, Bodies bodies, size_t start, size_t contact, size_t landed = 0)
 {
+    if (!landed)
+        landed = contact;
     const strike = side[start - 1].strike;
     assert(strike && side[start - 1].trailAge == 0);
     assert(side.count!(s => s.trailAge == 0) == 1);
@@ -163,19 +165,20 @@ private void checkContact(const Sample[] side, Bodies bodies, size_t start, size
         if (frame == contact)
             assert(sample.time == bodies.hit);
         assert(sample.hits == (frame == contact));
-        assert(sample.flashes == (frame == contact));
-        assert(sample.sounds == (frame >= contact));
+        assert(sample.flashes == (frame == landed));
+        assert(sample.sounds == (frame >= landed));
     }
     // The target's head moves when the flinch starts, even though its base clip pauses.
-    assert(side[contact-1].target != side[contact-2].target);
+    assert(side[landed-1].target != side[landed-2].target);
 }
 
 unittest // Loss, 100 ms each way. A repeat during the thrust or while held cannot take it over.
 {
     auto bodies = Bodies.load();
     const once = delayed(bodies, 0);
-    checkContact(once[0], bodies, 1, 13);
-    checkContact(once[1], bodies, 13, 18);
+    checkContact(once[0], bodies, 1, 17);
+    // The lost packets split this step: its observer hears of the hit one frame after the swing arrives.
+    checkContact(once[1], bodies, 13, 18, 19);
     foreach (repeat; [4u, 11u])
     {
         const twice = delayed(bodies, repeat);

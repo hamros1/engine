@@ -1,7 +1,7 @@
 /// Cast admission and interrupt priority with both living weapon builds.
 module engine.apps.studio.test.admission;
 
-import engine.apps.studio.test.livingweapon : duel, order, use;
+import engine.apps.studio.test.livingweapon : duel, order, play, use;
 import engine.apps.studio.test.online : Pair;
 import engine.core.input : Key;
 import engine.core.math : Vec3;
@@ -32,6 +32,9 @@ unittest // A rooted caster cannot hide from Lash by asking for an impossible ju
         if (jump)
             commands = order(first, leap) ~ commands;
         auto lash = use(other, 57);
+        // Whoever goes first changes with every step: the first unit in the even ones.
+        if (casterFirst)
+            step(w, null);
         auto events = step(w, casterFirst ? commands ~ lash : lash ~ commands);
         int starts, stops;
         foreach (ref event; events)
@@ -42,8 +45,8 @@ unittest // A rooted caster cannot hide from Lash by asking for an impossible ju
         const unit = w.unit(first);
         assert(!unit.tookOff && unit.body_.medium == Medium.ground);
         assert(starts == 1 && stops == casterFirst && unit.isCasting == !casterFirst);
-        // Lash locks the school for 5000 ms, starting on tick 1.
-        assert(unit.lockedUntil[School.arcane] == Tick(casterFirst ? 301 : 0));
+        // Lash locks the school for 5000 ms, starting on tick 2.
+        assert(unit.lockedUntil[School.arcane] == Tick(casterFirst ? 302 : 0));
     }
 }
 
@@ -54,6 +57,8 @@ unittest // Removing the root later in the command list permits actual takeoff t
     auto third = w.spawn(ClassId(1), 80, 1, w.unit(other).body_);
     trigger(w, w.unit(other), SpellId(5), first);
     assert(limitsOf(w, w.unit(first)).held);
+    // Of three units the first goes first in every third step.
+    play(w, 2);
     auto events = step(w, [order(first, leap), use(first, 59), use(other, 4), use(third, 4)]);
     bool started, stopped;
     foreach (ref event; events)

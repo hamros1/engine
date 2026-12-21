@@ -12,5 +12,10 @@ lacking = Not enough energy
 
 [strain]
 power = strain
-colour = title
+colour = strain
 lacking = Not enough Strain
+
+[growths]
+power = growths
+colour = growth
+lacking = Not enough Growths

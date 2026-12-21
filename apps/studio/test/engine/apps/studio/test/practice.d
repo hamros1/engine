@@ -52,30 +52,29 @@ unittest // Both choices present the same bar until the cancelled attempt. No co
         auto partner = drill(w, feint ? 4 : 7);
         const dice = w.random;
         auto unit = &w.unit(other);
-        const mana = unit.powers[Power.mana].whole;
         run(w, partner, 56);
         assert(w.random == dice && unit.cast_.spell == beam && unit.cast_.request == 1);
         assert(unit.cast_.length == Ticks(122) && unit.cast_.ends == Tick(123));
-        assert(unit.powers[Power.mana].whole == mana && unit.body_.position.x == 0);
+        assert(unit.powers[Power.growths].whole == 4 && unit.body_.position.x == 0);
         run(w, partner, 1);
         if (feint)
         {
             assert(!unit.isCasting && w.random == dice);
             assert(unit.globalCooldownEnds == Tick(57) && cooldownEnds(*unit, w.rules.spell(beam)) <= w.now);
-            assert(!unit.lockedUntil[School.arcane].number && unit.powers[Power.mana].whole == mana);
+            assert(!unit.lockedUntil[School.arcane].number && unit.powers[Power.growths].whole == 4);
             run(w, partner, 1);
-            // Ordinary instant, 6% of 3268 base mana. Backpedal at 4.5 yards per second.
-            assert(unit.powers[Power.mana].whole == mana - 196);
+            // Ordinary instant for one growth. Backpedal at 5.5 yards per second.
+            assert(unit.powers[Power.growths].whole == 3);
             assert(stored(*unit, w.rules.spell(shard)).count == 2);
-            assert(abs(unit.body_.position.x - 0.075f) < 0.00001);
+            assert(abs(unit.body_.position.x - 0.0916667f) < 0.00001);
         }
         else
         {
             run(w, partner, 65);
-            assert(unit.isCasting && unit.powers[Power.mana].whole == mana);
+            assert(unit.isCasting && unit.powers[Power.growths].whole == 4);
             run(w, partner, 1);
-            // 19% of 3268, eight seconds starting on the real launch step.
-            assert(!unit.isCasting && unit.powers[Power.mana].whole == mana - 620);
+            // Free, eight seconds starting on the real launch step.
+            assert(!unit.isCasting && unit.powers[Power.growths].whole == 4);
             assert(cooldownEnds(*unit, w.rules.spell(beam)) == Tick(603));
             assert(w.unit(player).health < 29434);
         }
@@ -116,14 +115,16 @@ unittest // The same command is emitted on either side of the interrupt. Order d
     {
         auto w = duel(melee, 1, caster);
         auto partner = drill(w, 4);
+        if (playerFirst)
+            step(w, null);      // the first unit goes first in the even steps
         run(w, partner, 56);
         auto lash = [use(player, 57), order(player, StopAttack())];
         auto choice = partner.think(w, other, player);
         assert(choice.length == 2 && choice[1].action.match!(
             (StopCasting stop) => stop.request == 1, (const _) => false));
         step(w, playerFirst ? lash ~ choice : choice ~ lash);
-        assert(!w.unit(other).isCasting && w.unit(player).powers[Power.energy].whole == 75);
-        assert(w.unit(other).lockedUntil[School.arcane] == Tick(playerFirst ? 357 : 0));
+        assert(!w.unit(other).isCasting && w.unit(player).powers[Power.growths].whole == 3);
+        assert(w.unit(other).lockedUntil[School.arcane] == Tick(playerFirst ? 358 : 0));
         run(w, partner, 1);
         assert(stored(w.unit(other), w.rules.spell(shard)).count == 2);
     }
@@ -144,13 +145,13 @@ unittest // A stopped partner can start again. Reset drops the attempt but keeps
     assert(w.unit(other).cast_.request == 1 && w.unit(other).cast_.ends == Tick(123));
 }
 
-unittest // Closing ten yards at 7 yd/s takes 43 steps to enter reach. Then stop before casting.
+unittest // Closing ten yards at 8.5 yd/s takes 36 steps to enter reach. Then stop before casting.
 {
     auto w = duel(melee);
     w.unit(other).body_.position.x = 7;
     auto partner = drill(w, 7);
-    run(w, partner, 43);
-    assert(abs(w.unit(other).body_.position.x - (7 - 43 * 7.0 / 60)) < 0.0001);
+    run(w, partner, 36);
+    assert(abs(w.unit(other).body_.position.x - (7 - 36 * 8.5 / 60)) < 0.0001);
     run(w, partner, 1);
     assert(!w.unit(other).isCasting && w.unit(other).body_.direction == Vec3.init);
     run(w, partner, 1);
@@ -190,12 +191,12 @@ unittest // The player can interrupt a commitment. The opponent pays for the rep
     auto w = duel(melee);
     auto partner = drill(w, 7);
     run(w, partner, 70);
-    const before = w.unit(other).powers[Power.mana].whole;
+    const before = w.unit(other).powers[Power.growths].whole;
     step(w, [use(player, 57), order(player, StopAttack())] ~ partner.think(w, other, player));
     assert(w.unit(other).lockedUntil[School.arcane] == Tick(371));
-    assert(!w.unit(other).isCasting && w.unit(other).powers[Power.mana].whole == before);
+    assert(!w.unit(other).isCasting && w.unit(other).powers[Power.growths].whole == before);
     run(w, partner, 1);
-    assert(w.unit(other).powers[Power.mana].whole == before - 196);
+    assert(w.unit(other).powers[Power.growths].whole == before - 1);
     assert(w.unit(other).body_.position.x > 0);
 }
 
@@ -221,7 +222,7 @@ unittest // Private differences in the player's state and combat dice cannot cha
 {
     auto a = duel(melee, 1);
     auto b = duel(melee, 2);
-    b.unit(player).powers[Power.energy].parts = 0;
+    b.unit(player).powers[Power.growths].parts = 0;
     b.unit(player).cooldowns ~= Cooldown(SpellId(57), Tick(600));
     auto left = drill(a, 4);
     auto right = drill(b, 4);
@@ -400,7 +401,7 @@ unittest // R forgets both the visible error and the last notice. The next match
                 assert(!fight.screen.slots[2].glows);
                 InputEvent walk = {kind: InputEvent.Kind.keyDown, key: Key.w};
                 fight.handle(walk);
-                through(base + 48); // 45 * 7 / 60 = 5.25 yards, gap 4.75
+                through(base + 40); // 37 * 8.5 / 60 = 5.242 yards, gap 4.758
                 walk.kind = InputEvent.Kind.keyUp;
                 fight.handle(walk);
                 through(base + 56);
@@ -438,8 +439,8 @@ unittest // R forgets both the visible error and the last notice. The next match
                 assert(abs(fight.feet(other).x - x - (held ? 0 : room)) < 0.0001f);
                 tap(Key.digit7);
                 through(hit + 36);
-                // Only 9.75 yards passes the 8-yard minimum, closing to 1.5.
-                const end = !wall && !held ? x + room - 1.5f : x - 4.75f;
+                // Below the 5-yard minimum it does nothing. Else it closes to 1.5.
+                const end = held ? x - 4.758333f : x + room - 1.5f;
                 assert(abs(fight.feet(player).x - end) < 0.0001f);
             }
         }
@@ -461,7 +462,7 @@ unittest // At three yards the same retreat tests the order of the two human pre
         const lash = use(player, 57);
         auto presses = bindFirst ? [bind, lash] : [lash, bind];
         step(w, presses ~ partner.think(w, other, player));
-        assert(w.unit(player).powers[Power.energy].whole == 50);
+        assert(w.unit(player).powers[Power.growths].whole == 2);
         assert(w.unit(other).lockedUntil[School.arcane] == Tick(feint ? 0 : 358));
         assert(limitsOf(w, w.unit(other)).held); // Lash leaves Bind alone, in either order
         // Held, the partner gets nowhere, after a fake as after an interrupt.

@@ -56,6 +56,7 @@ unittest // Second owner, steps 234–253. Tick 330 holds 238. Only tick 331 con
     foreach (resultFirst; [false, true])
     {
         auto arena = Arena(set);
+        const speed = arena.rules.movement.runSpeed;    // 8.5 for ours and 7 for WoW's
         InputQueue queue;
         // Put the next buffer review on the 60th step, after five guesses.
         foreach (uint step; 1 .. 235)
@@ -115,12 +116,12 @@ unittest // Second owner, steps 234–253. Tick 330 holds 238. Only tick 331 con
             }
             if (step >= 234)
             {
-                assert(owner.state.body_.medium == Medium.air && owner.state.body_.velocity.y == 7);
+                assert(owner.state.body_.medium == Medium.air && owner.state.body_.velocity.y == speed);
                 assert(owner.movementUncertain == (step >= 247));
             }
         }
         const before = owner.state.body_.position;
-        assert(abs(before.z - 1.580106) < 0.000001 && abs(before.y - 0.583334) < 0.000001);
+        assert(abs(before.z - 1.580106) < 0.000001 && abs(before.y - (speed * 21 / 60 - 1.866666)) < 0.000001);
         assert(reports[2].lastInput == 241 && through[2] == 239);
         if (resultFirst)
             assert(owner.result(outcome) == 0);
@@ -131,8 +132,8 @@ unittest // Second owner, steps 234–253. Tick 330 holds 238. Only tick 331 con
         const after = owner.state.body_.position;
         // One extra horizontal step and 16 instead of 20 vertical steps.
         assert(abs(after.z - 1.435561) < 0.000001 && abs(before.z - after.z - 0.144545) < 0.000001);
-        assert(abs(after.y - 0.7000004) < 0.000001 && off == length(after - before));
-        assert(owner.shown == before && owner.state.body_.velocity.y == 7 && !owner.movementUncertain);
+        assert(abs(after.y - (speed * 22 / 60 - 1.866666)) < 0.000001 && off == length(after - before));
+        assert(owner.shown == before && owner.state.body_.velocity.y == speed && !owner.movementUncertain);
         assert(owner.result(outcome) == 0 && owner.answer(reports[0]) == 0);
         owner.step(still, PI);
         assert(abs(owner.shown.z - owner.state.body_.position.z - 0.144545 * 0.85) < 0.000001);
@@ -261,7 +262,7 @@ unittest // Earlier corrections replay through the original press. Newer limits 
     start.body_.position.y = 1;
     start.limits.forward = 0.5;
     owner.answer(start);
-    assert(!owner.movementUncertain && owner.state.body_.velocity.x == 3.5 && owner.state.body_.position.y == 1);
+    assert(!owner.movementUncertain && owner.state.body_.velocity.x == 4.25 && owner.state.body_.position.y == 1);
     OwnState inAir = owner.state;
     inAir.at = Tick(2);
     owner.answer(inAir, 1, 1);
@@ -474,9 +475,9 @@ unittest // One replay crosses a hold, a stun, a slow and release, also across t
         report(5, 4, MoveLimits(false, 0.5f, 0.5f));
         report(6, 6, MoveLimits.init);
         owner.result(JumpResult(1, 1, base, base, Kind.refused));
-        // Two at 7, two at rest, two at 3.5 and two at 7 = 35/60 yards.
-        assert(abs(owner.state.body_.position.x - 35.0 / 60) < 0.00001);
-        assert(owner.state.body_.velocity.x == 7 && owner.state.at == Tick(1));
+        // Two at 8.5, two at rest, two at 4.25 and two at 8.5 = 42.5/60 yards.
+        assert(abs(owner.state.body_.position.x - 42.5 / 60) < 0.00001);
+        assert(owner.state.body_.velocity.x == 8.5 && owner.state.at == Tick(1));
         assert(owner.state.mayTurn && !owner.movementUncertain);
 
         owner.reset(OwnState.init);
@@ -484,7 +485,7 @@ unittest // One replay crosses a hold, a stun, a slow and release, also across t
         foreach (_; 0 .. 8)
             owner.step(Flags!Button(Button.forward), 0);
         owner.result(JumpResult(1, 1, 1, 1, Kind.refused));
-        assert(abs(owner.state.body_.position.x - 56.0 / 60) < 0.00001);
+        assert(abs(owner.state.body_.position.x - 68.0 / 60) < 0.00001);
         assert(!owner.movementUncertain);
     }
 }

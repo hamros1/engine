@@ -12,7 +12,7 @@ import engine.game.defs;
 import engine.game.events;
 import engine.game.launch : trigger;
 import engine.game.rules : Rules, RulesException;
-import engine.game.space : inMeleeReach;
+import engine.game.space : inMeleeReach, limitsOf;
 import engine.game.step;
 import engine.game.unit;
 import engine.game.world : World;
@@ -31,36 +31,106 @@ private World arena(float gap, ClassId who = melee)
     return w;
 }
 
-unittest // immunity and procs, costs, combat, and random draws
+/// Yards after this many of so many ticks. The speed changes evenly from the first share to 2 minus it.
+private float along(float way, float ticks, float length, float start)
 {
-    foreach (id; [68, 69])
+    const u = ticks / length;
+    return way * (start * u + (1 - start) * u * u);
+}
+
+unittest // The caster's touches nobody: immunity, costs, combat and random draws
+{
+    auto w = arena(10, caster);
+    auto a = &w.unit(first), b = &w.unit(other);
+    trigger(w, *b, SpellId(10), other); // Ice Block
+    const random = w.random;
+    const powers = a.powers;
+    const count = a.auras.length;
+    const spell = SpellId(69);
+    assert(w.rules.needsTarget(spell) && !w.rules.isHarmful(spell));
+    auto events = step(w, [use(first, 69)]);
+    assert(events.length == 1 && events[0].match!((CastLaunched e) =>
+        e.target == other && e.spell == spell, (const _) => false));
+    assert(a.powers == powers && !a.attacking && a.globalCooldownEnds == Tick.init);
+    assert(!a.inCombat && !b.inCombat && a.auras.length == count && w.random == random);
+    assert(cooldownEnds(*a, w.rules.spell(spell)) == w.now + Ticks(900));
+    // 15 yards in 27 ticks. The first at 1.8 - 0.8 / 27 of the average 5/9 yard.
+    assert(abs(a.body_.position.x + 5.983539f) < 0.0001f);
+    assert(b.body_.position.x == 5);
+    b.body_.position.y = 5; // no tracking
+    play(w, 12);
+    assert(abs(a.body_.position.x + 5 + along(15, 13, 27, 1.8f)) < 0.001f);
+    play(w, 13);
+    assert(a.body_.travel.remaining);
+    play(w, 1);
+    assert(abs(a.body_.position.x + 20) < 0.001f);
+    assert(a.body_.position.y == -3 && !a.body_.travel.remaining);
+}
+
+unittest // The melee's: 9 ticks for the tendril, then 8.5 yards in 8.5 / 0.7 = 12.14 ticks
+{
+    auto w = arena(10);
+    auto a = &w.unit(first), b = &w.unit(other);
+    const powers = a.powers;
+    assert(w.rules.needsTarget(SpellId(68)) && w.rules.isHarmful(SpellId(68)));
+    auto run = order(other, Move(Vec3(0, 1, 0), PI));
+    play(w, 1, use(first, 68), run);
+    assert(a.powers == powers && !a.attacking && a.globalCooldownEnds == Tick.init);
+    assert(cooldownEnds(*a, w.rules.spell(SpellId(68))) == w.now + Ticks(900));
+    play(w, 7);
+    assert(!limitsOf(w, *b).held && a.body_.position.x == -5 && a.body_.travel.wait == 1);
+    play(w, 1);
+    // Nine steps at 8.5 yards a second before it holds. No root, so nothing diminishes.
+    assert(limitsOf(w, *b).held && a.body_.position.x == -5 && !b.diminishing.length);
+    assert(abs(b.body_.position.y + 3 - 9 * 8.5f / 60) < 0.0001f);
+    assert(a.inCombat && b.inCombat);
+    const held = b.body_.position;
+    play(w, 1);
+    assert(abs(a.body_.position.x + 4.621176f) < 0.0001f);     // 8.5 x (0.5 / 12.142857 + 0.5 / 12.142857^2)
+    play(w, 11);
+    assert(a.body_.travel.remaining && limitsOf(w, *b).held && b.body_.position == held);
+    play(w, 1);
+    // It aims where the enemy stood at the press.
+    assert(!a.body_.travel.remaining && abs(a.body_.position.x - 3.5f) < 0.001f && a.body_.position.y == -3);
+    assert(!limitsOf(w, *b).held);
+    play(w, 1);
+    assert(b.body_.position.y > held.y);
+}
+
+unittest // A stun during the wait holds nobody. One in flight lets go at once.
+{
+    foreach (steps; [5, 12])
     {
-        auto w = arena(10, id == 68 ? melee : caster);
+        auto w = arena(20);
         auto a = &w.unit(first), b = &w.unit(other);
-        trigger(w, *b, SpellId(10), other); // Ice Block
-        const random = w.random;
-        const powers = a.powers;
-        const count = a.auras.length;
-        const spell = SpellId(id);
-        assert(w.rules.needsTarget(spell) && !w.rules.isHarmful(spell));
-        auto events = step(w, [use(first, id)]);
-        assert(events.length == 1 && events[0].match!((CastLaunched e) =>
-            e.target == other && e.spell == spell, (const _) => false));
-        assert(a.powers == powers && !a.attacking && a.globalCooldownEnds == Tick.init);
-        assert(!a.inCombat && !b.inCombat && a.auras.length == count && w.random == random);
-        assert(cooldownEnds(*a, w.rules.spell(spell)) == w.now + Ticks(900));
-        assert(abs(a.body_.position.x - (id == 68 ? -4.3f : -5.7f)) < 0.0001f);
-        assert(b.body_.position.x == 5);
-        b.body_.position.y = 5; // no tracking
-        play(w, 22);
-        assert(abs(a.body_.position.x - (id == 68 ? 3.5f : -20f)) < 0.001f);
-        assert(a.body_.position.y == -3 && !a.body_.travel.remaining);
+        play(w, steps, use(first, 68));
+        assert(limitsOf(w, *b).held == (steps == 12));
+        trigger(w, *b, SpellId(61), first);
+        assert(!a.body_.travel.remaining);
+        const at = a.body_.position;
+        play(w, 1);
+        assert(!limitsOf(w, *b).held && a.body_.position == at);
+        play(w, 20);
+        assert(!limitsOf(w, *b).held);
     }
-    auto w = arena(8);
-    enterCombat(w, first, other);
-    const ends = w.unit(first).combat[0].ends;
-    play(w, 1, use(first, 68));
-    assert(w.unit(first).combat[0].ends == ends);
+}
+
+unittest // It does not stop a Dash that is under way, but holds from its end
+{
+    import engine.game.control : Button, MoveInput;
+    import engine.core.flags : Flags;
+
+    auto w = arena(20);
+    auto b = &w.unit(other);
+    play(w, 1, use(first, 68), order(other, Move(Vec3(0, 1, 0), PI)));
+    play(w, 2, order(other, UseSpell(SpellId(70), UnitId.init, 7, 0, MoveInput(0, Flags!Button(Button.left), PI / 2))));
+    const x = b.body_.position.x;
+    play(w, 13);
+    assert(b.body_.travel.remaining == 0 && abs(b.body_.position.x - (x - 32f / 60 * 13)) < 0.001f);
+    const stop = b.body_.position;
+    assert(limitsOf(w, *b).held);
+    play(w, 3);
+    assert(b.body_.position == stop);
 }
 
 unittest // inclusive centre distances, ordinary range unchanged, and sight
@@ -68,18 +138,18 @@ unittest // inclusive centre distances, ordinary range unchanged, and sight
     auto w = arena(8);
     auto a = &w.unit(first), b = &w.unit(other);
     CastFailure check() { return whyNot(w, *a, SpellId(68), other, false); }
-    foreach (gap; [7.999f, 8f, 25f, 25.001f])
+    foreach (gap; [4.999f, 5f, 25f, 25.001f])
     {
         a.body_.position.x = -gap / 2;
         b.body_.position.x = gap / 2;
-        assert(check() == (gap < 8 || gap > 25 ? CastFailure.outOfRange : CastFailure.none));
+        assert(check() == (gap < 5 || gap > 25 ? CastFailure.outOfRange : CastFailure.none));
         assert(whyNot(w, *b, SpellId(69), first, false) == (gap > 25 ? CastFailure.outOfRange : CastFailure.none));
     }
     // The caster's is an escape: it also works with the enemy in melee range.
     a.body_.position.x = 0;
     b.body_.position.x = 1;
     assert(whyNot(w, *b, SpellId(69), first, false) == CastFailure.none);
-    play(w, 23, use(other, 69));
+    play(w, 27, use(other, 69));
     assert(abs(b.body_.position.x - 16) < 0.001f);
     a.body_.position = Vec3(-12, 6, 0);
     b.body_.position = Vec3(0, 6, 0);
@@ -110,13 +180,13 @@ unittest // no positive distance, no payment. A later obstruction consumes the l
 unittest // a launch moves before takeoff in either command order. Rejection leaves the jump.
 {
     foreach (reverse; [false, true])
-    foreach (gap; [7, 8])
+    foreach (gap; [4, 5])
     {
         auto w = arena(gap);
         auto jump = order(first, Move(Vec3.init, 0, true)), cast_ = use(first, 68);
         step(w, reverse ? [cast_, jump] : [jump, cast_]);
-        assert(w.unit(first).tookOff == (gap == 7));
-        assert((w.unit(first).body_.travel.remaining > 0) == (gap == 8));
+        assert(w.unit(first).tookOff == (gap == 4));
+        assert((w.unit(first).body_.travel.remaining > 0) == (gap == 5));
         assert(!w.unit(first).body_.jump);
     }
 }
@@ -129,7 +199,7 @@ unittest // exact and partial final steps. The first free input can take off.
         const gap = ticks * 0.7f + 1.5f + extra;
         auto w = arena(gap);
         auto a = &w.unit(first);
-        const steps = ticks + (extra > 0);
+        const steps = 9 + ticks + (extra > 0);     // 9 for the tendril
         play(w, steps - 1, use(first, 68));
         assert(a.body_.travel.remaining);
         auto jump = order(first, Move(Vec3.init, 0, true));
@@ -141,14 +211,14 @@ unittest // exact and partial final steps. The first free input can take off.
     }
 }
 
-unittest // at 25 yards the fleeing victim has run 34 * 7 / 60 yards. 5.467 is outside melee.
+unittest // at 25 yards the fleeing victim runs 9 * 8.5 / 60 yards before it is held: 2.775 away at the end
 {
     auto w = arena(25);
-    play(w, 34, use(first, 68), order(other, Move(Vec3(1, 0, 0), 0)));
+    play(w, 43, use(first, 68), order(other, Move(Vec3(1, 0, 0), 0)));
     assert(abs(w.unit(first).body_.position.x - 11) < 0.001);
-    assert(!inMeleeReach(w, w.unit(first), w.unit(other)));
+    assert(abs(w.unit(other).body_.position.x - 13.775f) < 0.001 && inMeleeReach(w, w.unit(first), w.unit(other)));
     w = arena(12);
-    play(w, 22, use(first, 68), use(other, 69));
+    play(w, 27, use(first, 68), use(other, 69));
     assert(abs(w.unit(first).body_.position.x - 4.5f) < 0.001);
     assert(abs(w.unit(other).body_.position.x - 21) < 0.001);
 }
@@ -166,7 +236,7 @@ unittest // a cast in progress keeps priority, including the ordinary queue wind
     play(w, 9);
     assert(!a.isCasting && !a.queued.spell && a.body_.travel.remaining && a.body_.position.x == -5);
     play(w, 1);
-    assert(a.body_.position.x == -5.7f);
+    assert(abs(a.body_.position.x + 5.983539f) < 0.0001f);
 }
 
 unittest // root, stun, slow and death during a move
@@ -175,13 +245,13 @@ unittest // root, stun, slow and death during a move
     {
         auto w = arena(10);
         auto a = &w.unit(first);
-        play(w, 1, use(first, 68));
+        play(w, 10, use(first, 68));
         const spell = w.rules.spell(SpellId(id));
         const effect = w.rules.effectsOf(spell.id)[$ - 1];
         applyAura(w, other, *a, spell, [AuraEffect(effect.id, effect.min)], 0);
         assert((a.body_.travel.remaining > 0) == (id == 60));
         play(w, 1);
-        assert(abs(a.body_.position.x - (id == 60 ? -3.6f : -4.3f)) < 0.0001);
+        assert(abs(a.body_.position.x - (id == 60 ? -4.184706f : -4.621176f)) < 0.0001);
     }
     auto w = arena(10);
     play(w, 1, use(first, 68));
@@ -206,7 +276,7 @@ unittest // a caster displacement cannot accidentally become a hostile shot
 unittest // a stationary wind-up can start on the first step after travel
 {
     auto w = arena(10, caster);
-    play(w, 21, use(first, 69));
+    play(w, 26, use(first, 69));
     play(w, 1, use(first, 59));
     assert(!w.unit(first).isCasting && w.unit(first).travelled);
     play(w, 1, use(first, 59));

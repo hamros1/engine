@@ -8,9 +8,9 @@ clip = 1
 clip = 2
 groundSpeed = 1.07
 
-[run]
-clip = 3
-groundSpeed = 6.45
+[run]  # The sprint: it leans forward, and at 8.5 yards a second it runs at its own pace
+clip = 5
+groundSpeed = 9.74
 
 [back]
 clip = 4

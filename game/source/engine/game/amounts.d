@@ -64,6 +64,7 @@ private double amountOf(const Rules rules, const ref Unit caster, const ref Spel
     const attackPower = caster.stat(Stat.attackPower);
     const spread = effect.spreadsAttackPower ? periods(spell, effect, points) : 1;
     const fixed = floor(effect.perLevel * levels) + effect.perComboPoint * points
+        + effect.perPowerPoint * caster.powers[spell.power].whole
         + spellPowerShare(rules, caster, spell, effect) * caster.stat(Stat.spellPower)
         + effect.attackPowerShare * attackPower;
     double amount = fixed + roll(
@@ -135,7 +136,7 @@ AmountRange baseAuraAmount(const Rules rules, const ref SpellDef spell, const re
     uint last;
     addPassives(rules, source, last);
     source.stats = computeStats(rules, source);
-    enforce(!effect.perComboPoint && !effect.attackPowerPerComboMin && !effect.attackPowerPerComboMax
+    enforce(!effect.perComboPoint && !effect.perPowerPoint && !effect.attackPowerPerComboMin && !effect.attackPowerPerComboMax
         && spell.maxStacks == 1 && effect.min == effect.max, "variable aura amount");
 
     // Follow every stat conversion backwards from the powers used by this effect.

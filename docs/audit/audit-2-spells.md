@@ -93,8 +93,8 @@ Players need the target in the front 180 degrees (6546).
 **Avoid:** two spell ids in the stun check (TC:Spell.cpp:6243), and a failed movement check that finishes as a success because an error enum goes into a boolean (TC:Spell.cpp:3239, Spell.h:320).
 
 **Ours:** one function `whyNot` in `game/cast_.d` for client and server. Order: known, alive, stunned; casting, global cooldown, cooldown; movement ability allowed, school lock, combat, stealth; target, range, facing, sight; moving; power, combo points.
-**Two differences from WoW, neither written down as a choice:** `inRange` in `game/space.d` gives no bonus when both run, so our melee reach in a chase is 5 yd where WoW's is 7.67; and it
-is just as strict at the end of a cast as at the start, so one step past the limit loses the Beam.
+**Both running** is in our rules since 21 December 2026: `inRange` in `game/space.d` adds `combat_rules.runningReach` (8/3 yd) to melee abilities when both run or fall. Not to ranged spells, where WoW adds it too, and not to auto attacks.
+**One difference from WoW, not written down as a choice:** the range is just as strict at the end of a cast as at the start, so one step past the limit loses the Beam.
 
 ## 3. Cast time, pushback, channels, autorepeat, next swing, queue
 

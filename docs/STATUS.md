@@ -2,8 +2,8 @@
 
 Where the work stands. Change this file in the same commit as the work it describes. What comes next: [ROADMAP.md](ROADMAP.md).
 
-**21 December 2026, branch `batch-1`:** the whole living weapon, melee and caster, can be played alone against a practice opponent or by two windows through the local server.
-Not merged. The user has not yet played Strain, Overgrowth, Open Core or the caster's new Lunge.
+**21 December 2026, branch `batch-2`:** the living weapon is faster, has growths instead of Energy and Mana, a new Lunge and a bar for Strain. Alone against a practice opponent or two windows through the local server.
+Not merged. The user has not played it yet.
 
 ## How to play
 
@@ -24,11 +24,12 @@ The first class is yours, the second is the opponent. Tab selects, **P** makes t
 | 3 | Impale, throws 5 yards back | Beam |
 | 4 | Bind, holds in place | Burst, slows around you |
 | 5 | Lash, interrupts | Pin, stuns 2 s |
-| 6 | Harden, absorbs, also while stunned | the same |
-| 7 | Lunge to the enemy, from 8 to 25 yards | Lunge 15 yards away from the enemy, up to 25 yards |
+| 6 | Harden, uses **all** growths and absorbs 1,425 for each, also while stunned | the same |
+| 7 | Lunge to the enemy, from 5 to 25 yards, and hold them until you land | Lunge 15 yards away from the enemy, up to 25 yards |
 | 8 | **Overgrowth**, 100 Strain: 12 s of 50% more damage dealt and 20% more taken | **Open Core**, 100 Strain: a 5 s cast that hits very hard and throws 10 yards back |
 | F and a direction | Dash, 8 yards | the same |
 
+**Growths** are the blades on the forearms or the crystals on the shoulders, four at most. One comes back every 4 s (melee) or 3 s (caster), and a Slash that hits brings the next 1 s closer. Impale costs 2; Bind, Lash, Shard, Burst and Pin cost 1; the rest is free.
 **Strain** fills by 1 for each percent of a health bar dealt or taken. **Melee:** Rend, then three Slashes, and Impale needs no wind-up. **Caster:** Infest, then three Shards, and Beam is ready again and twice as fast.
 All numbers and the WoW spell behind each: [living weapon](audit/living-weapon-numbers.md).
 
@@ -60,15 +61,13 @@ Without `local/content.txt` the set is `wow`: WoW's Rogue and Mage with pictures
 
 | Fault | How it is known |
 |---|---|
-| **Two presses in the same step are obeyed in seat order**, so one player always goes first. Instant Impale against Harden gives 7,858 or 2,158 damage by that alone | Run |
-| A player who disconnects while running may run on (`Area.leave`) | Read in the code, not tried |
-| A dead body may still do a jump that was waiting (`die`) | Read in the code, not tried |
 | Under delay a Lunge or Dash stopped by a stun jumps back up to 9 yards in one picture. At some moments a freely pressed Dash jumps back about 6 yards and glides forward again | Measured, 5 of 40 presses |
 | During a throw under delay the picture is up to 8 yards behind the place that counts for range, for about 0.2 s | Measured |
-| Under delay your own Energy can look higher than it is for a moment after Lash | Recorded once |
 | A click on a button or frame also reaches the world and can clear the target | Read in the code |
 | A match ends when everybody in it is disconnected | Read in the code |
 | After a head-on hit against a wall in the air you may choose a new direction. Not compared with WoW | Read in the code |
+| The run leans forward but is not low: the importer leaves out how the hips sink ([IDEAS](IDEAS.md)) | Pictures |
+| The practice opponent does not use Lunge or Dash | Code |
 | The wind-ups of Beam and Open Core look alike in the body, and so do Lash, Infest and the bare fist | Rows |
 
 `docs/audit/rhythm.sha256` and `receive-order.sha256` hold recordings from before this branch. Messages and movements have changed since, so new ones are needed before the next comparison.

@@ -1,7 +1,7 @@
 /// Spending, regeneration and power from health lost.
 module engine.game.powers;
 
-import engine.core.time : fromMs, ticksPerSecond;
+import engine.core.time : fromMs, Tick, Ticks, ticksPerSecond;
 import engine.game.defs;
 import engine.game.events : PowerGained;
 import engine.game.modifiers : modified;
@@ -14,7 +14,8 @@ import std.math : sqrt;
 int costOf(const World world, const ref Unit unit, const ref SpellDef spell) @safe
 {
     const share = world.rules.classStat(unit.class_, unit.level, Stat.maxMana) * spell.costPercent / 100;
-    return cast(int) max(0, modified(world.rules, unit, spell, SpellProperty.cost, spell.cost + cast(int) share));
+    const cost = cast(int) max(0, modified(world.rules, unit, spell, SpellProperty.cost, spell.cost + cast(int) share));
+    return spell.flags.has(SpellFlag.usesAllPower) ? max(cost, unit.powers[spell.power].whole) : cost;
 }
 
 void spend(World world, ref Unit unit, Power power, int amount) @safe
@@ -104,11 +105,50 @@ void regenerate(World world, ref Unit unit) @safe
         return;
     const power = world.rules.class_(unit.class_).power;
     const def = world.rules.powers[power];
+    if (def.pointMs)
+    {
+        addParts(world, unit, power, partsIn(world, unit, power, 1000.0 / ticksPerSecond));
+        return;
+    }
     double perSecond = def.perSecond;
     if (unit.powers[power].spentAt + fromMs(def.pauseAfterSpendMs) <= world.now)
         perSecond += def.spiritFactor * unit.stat(Stat.spirit) * sqrt(unit.stat(Stat.intellect));
     perSecond *= regenFactor(world.rules, unit, power);
     addParts(world, unit, power, cast(long)(perSecond * powerUnit / ticksPerSecond));
+}
+
+/// What comes back in this time. The small part makes up for a fraction like a third.
+private long partsIn(const World world, const ref Unit unit, Power power, double ms) @safe
+{
+    return cast(long)(ms * powerUnit / world.rules.powers[power].pointMs * regenFactor(world.rules, unit, power) + 1e-6);
+}
+
+/// The next point comes this much sooner. At the maximum nothing is on its way.
+void hasten(World world, ref Unit unit, Power power, double ms) @safe
+{
+    const before = unit.powers[power].whole;
+    addParts(world, unit, power, partsIn(world, unit, power, ms));
+    if (unit.powers[power].whole > before)
+        world.emit(PowerGained(unit.id, power, unit.powers[power].whole - before));
+}
+
+/// When the next point is there, or 0 at the maximum and for a power that does not come in points.
+Tick nextPoint(const World world, const ref Unit unit, Power power) @safe
+{
+    const parts = unit.powers[power].parts;
+    if (!world.rules.powers[power].pointMs || !unit.alive || parts >= world.maximumOf(unit, power) * powerUnit)
+        return Tick.init;
+    const each = partsIn(world, unit, power, 1000.0 / ticksPerSecond);
+    const left = powerUnit - parts % powerUnit;
+    return world.now + Ticks((left + each - 1) / each);
+}
+
+/// The same from the other side: how full the pool is when the next point comes at that time.
+void tellPoints(const World world, ref Unit unit, Power power, int whole, Tick next) @safe
+{
+    unit.powers[power].parts = whole * powerUnit;
+    if (next > world.now && world.rules.powers[power].pointMs)
+        unit.powers[power].parts += max(0, powerUnit - partsIn(world, unit, power, 1000.0 / ticksPerSecond) * (next - world.now).count);
 }
 
 private double regenFactor(const Rules rules, const ref Unit unit, Power power) @safe

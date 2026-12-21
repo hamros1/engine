@@ -73,8 +73,8 @@ final class Tooltips
                     && (!marker.length || rest != lines[name]), "invalid tooltip_texts line " ~ name);
             }
         }
-        check("", ["meleeRange", "instant", "instantMana"]);
-        check("cost", ["energy", "mana", "strain"]);
+        check("", ["meleeRange", "instant", "instantMana", "growthsAll"]);
+        check("cost", ["energy", "mana", "strain", "growths", "growthsOne"]);
         check("range", ["range"]);
         check("seconds", ["castSeconds", "cooldownSeconds", "remainingSeconds", "auraSecond", "auraSeconds"]);
         check("minutes", ["cooldownMinutes", "remainingMinutes", "auraMinute", "auraMinutes"]);
@@ -108,7 +108,8 @@ final class Tooltips
 
     string powerText(Power power, int value)
     {
-        return line(text(power), "cost", text(value));
+        const one = text(power, "One");
+        return line(value == 1 && one in lines ? one : text(power), "cost", text(value));
     }
 
     private string line(string key, string marker, string value)
@@ -138,7 +139,7 @@ final class Tooltips
         tip.title = look.title;
         const cost = costOf(world, *unit, spell);
         if (cost)
-            tip.cost = powerText(spell.power, cost);
+            tip.cost = spell.flags.has(SpellFlag.usesAllPower) ? lines[text(spell.power, "All")] : powerText(spell.power, cost);
         if (spell.flags.has(SpellFlag.meleeRange))
             tip.range = lines["meleeRange"];
         else if (spell.minRange)
@@ -269,6 +270,10 @@ final class Tooltips
                     return seconds(effect.periodMs);
                 if (field == "travelDistance" && effect.travelDistance)
                     return text(effect.travelDistance, " yards");
+                if (field == "sooner" && effect.kind == EffectKind.hastenPower)
+                    return seconds(cast(uint) effect.min);
+                if (field == "each" && effect.perPowerPoint)
+                    return text(effect.perPowerPoint);
                 if (field == "radius" && effect.targets.radius)
                     return text(effect.targets.radius, " yards");
                 const periodic = effect.aura == AuraKind.periodicDamage;

@@ -42,7 +42,7 @@ private void verify(T)(T message) pure @safe
         Snapshot(15, 10, Self([5.0f, 6.0f, 7.0f], [0.0f, 1.0f, 0.0f], 0.5f, 0.75f,
             Flags!MoverFlag(MoverFlag.alive, MoverFlag.held)),
             [Mover(22, [128, 160, 192], 0x4000, Flags!MoverFlag(MoverFlag.inAir, MoverFlag.alive))]),
-        Vitals(16, 22, 90, 15, 2, 75),
+        Vitals(16, 22, 90, 15, 2, 75, 1_500),
         CastStarted(16, 22, 116, 19, 1_500, 250),
         CastEnded(17, 22, 116, 19, CastEnd.interrupted, 19),
         CastAnswer(17, 13, 116, CastResult.outOfRange, 0, 1_500),
@@ -54,7 +54,7 @@ private void verify(T)(T message) pure @safe
         AreaReady(17), JumpResult(331, 1, 235, 239, JumpResultKind.started),
         TravelPoint(7, 1, Mover(1), [TravelStart(5, 9)]),
         ForcedOwner(7, 1, 9, 1, 8, Self([5f, 6f, 0f], [0f, 0f, 0f], 1f, 1f,
-            Flags!MoverFlag(MoverFlag.alive, MoverFlag.travelling, MoverFlag.forced), 0, 0, [TravelState(1, 0, [30f, 0f], 10f)]))
+            Flags!MoverFlag(MoverFlag.alive, MoverFlag.travelling, MoverFlag.forced), 0, 0, [TravelState(1, 0, [30f, 0f], 10f, 9, 12f, 0.5f)]))
     );
     static assert(samples.length == Messages.length);
     static foreach (i, T; Messages)
@@ -128,9 +128,9 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
     static assert(messageInfoFor!Hello.maxBodyBytes == 270);
     static assert(messageInfoFor!MoveInput.maxBodyBytes == 57);
     static assert(messageInfoFor!SpawnUnit.maxBodyBytes == 1_351);
-    static assert(messageInfoFor!Vitals.maxBodyBytes == 14);
-    static assert(messageInfoFor!Snapshot.maxBodyBytes == 1_146);   // 53 + 25 + 89 * 12
-    static assert(messageInfoFor!ForcedOwner.maxBodyBytes == 81);
+    static assert(messageInfoFor!Vitals.maxBodyBytes == 16);
+    static assert(messageInfoFor!Snapshot.maxBodyBytes == 1_143);   // 53 + 34 + 88 * 12
+    static assert(messageInfoFor!ForcedOwner.maxBodyBytes == 90);
     static assert(messageInfoFor!TravelPoint.maxBodyBytes == 29);
     static assert(messageInfoFor!JumpResult.maxBodyBytes == 17);
     static assert(messageInfoFor!MatchState.maxBodyBytes == 29);
@@ -139,7 +139,7 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
     verify(MoveInput(1, 0, new Input[12]));
     verify(SpawnUnit(1, 2, UnitKind.player, 3, 0, 0, 80, "åååååååååååå", [0.0f, 0.0f, 0.0f],
         0, 100, 100, PowerKind.mana, 100, 100, Flags!MoverFlag.init, new AuraState[64]));
-    verify(Snapshot(1, 0, Self([0.0f, 0.0f, 0.0f], [0.0f, 0.0f, 0.0f], 1.0f, 1.0f, Flags!MoverFlag.init, 0, 1, [TravelState(4, 1, [42f, 0f], 7f)]), new Mover[89]));
+    verify(Snapshot(1, 0, Self([0.0f, 0.0f, 0.0f], [0.0f, 0.0f, 0.0f], 1.0f, 1.0f, Flags!MoverFlag.init, 0, 1, [TravelState(4, 1, [42f, 0f], 7f, 0, 7f, 1f)]), new Mover[88]));
     verify(MatchState(1, MatchPhase.running, 10, 255, new ushort[10]));
 }
 

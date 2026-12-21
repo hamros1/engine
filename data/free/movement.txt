@@ -1,0 +1,4 @@
+# Ours, where our characters move differently from WoW's 7 and 4.5 yards a second (the user, 21 December 2026).
+[movement]
+runSpeed = 8.5
+backSpeed = 5.5

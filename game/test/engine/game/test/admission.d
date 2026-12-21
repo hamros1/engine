@@ -57,6 +57,7 @@ private World falling() @safe
         Move(Vec3(0, 0, -float.infinity), 2, true), Move(Vec3(1, 0, 0), float.nan, true)])
     {
         auto w = duel(withoutLuck(), mage, rogue, 4);
+        step(w, null); // in every even step the first unit goes first
         auto events = step(w, [ask(1), order(first, invalid), use(second, "kick", first)]);
         assert(events.only!CastStarted.length == 1 && events.only!CastStopped[0].by == second);
         assert(!w.unit(first).tookOff && w.unit(first).body_ == Body.init);

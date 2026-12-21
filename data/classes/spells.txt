@@ -1,35 +1,31 @@
 # Living weapon, first version. Our IDs and schools. See docs/audit/living-weapon-numbers.md §§2–5 and 9.
 
-[living_weapon_slash]  # Sinister Strike 48638, without combo points. WoW's costs 45 energy, 35 is ours.
+[living_weapon_slash]  # Sinister Strike 48638, without combo points. WoW's costs 45 energy. Free is ours.
 tags = living_weapon_slash
 id = 53
 schools = physical
 defense = melee
-power = energy
 globalCooldownMs = 1000
-cost = 35
-flags = meleeRange, facesTarget, refundOnMiss, startsAttack
+flags = meleeRange, facesTarget, startsAttack
 
-[living_weapon_rend]  # Rake 48574, without combo points
+[living_weapon_rend]  # Rake 48574, without combo points. Free is ours
 id = 54
 schools = physical
 defense = melee
 mechanic = bleed
-power = energy
 globalCooldownMs = 1000
-cost = 40
 durationMs = 9000
-flags = meleeRange, facesTarget, refundOnMiss, startsAttack
+flags = meleeRange, facesTarget, startsAttack
 
-[living_weapon_impale]  # Slam 47475 and 50783. Energy cost, cooldown and normalized damage are ours.
+[living_weapon_impale]  # Slam 47475 and 50783. Cost, cooldown and normalized damage are ours.
 tags = living_weapon_impale
 id = 55
 schools = physical
 defense = melee
-power = energy
+power = growths
 globalCooldownMs = 1500
 cooldownMs = 6000
-cost = 35
+cost = 2
 castMs = 1500
 flags = meleeRange, facesTarget, startsAttack
 castBreaks = move
@@ -40,79 +36,81 @@ schools = physical
 defense = magic  # 45334 is physical and uses the spell hit roll.
 mechanic = root
 diminishing = root
-power = energy
+power = growths
 globalCooldownMs = 1000
-cost = 25
+cost = 1
 cooldownMs = 25000
 durationMs = 4000
 flags = meleeRange, facesTarget
 
-[living_weapon_lash]  # Kick 1766
+[living_weapon_lash]  # Kick 1766. The cost is ours.
 id = 57
 schools = physical
 defense = melee
-power = energy
+power = growths
 globalCooldownMs = 0
-cost = 25
+cost = 1
 cooldownMs = 10000
 durationMs = 5000
 flags = meleeRange, facesTarget, startsAttack
 
-[living_weapon_infest]  # Corruption 47813
+[living_weapon_infest]  # Corruption 47813. Free is ours.
 id = 58
 spreadRadius = 10  # Ours, on death
 schools = nature
 defense = magic
 globalCooldownMs = 1500
-costPercent = 14
 range = 30
 durationMs = 18000
 flags = facesTarget, silenceable
 
-[living_weapon_beam]  # Fireball 42833. Cast time, cooldown and instant arrival are ours.
+[living_weapon_beam]  # Fireball 42833. Free, cast time, cooldown and instant arrival are ours.
 tags = living_weapon_beam
 id = 59
 schools = arcane
 defense = magic
 globalCooldownMs = 1500
-costPercent = 19
 castMs = 2500
 cooldownMs = 8000
 range = 35
 flags = facesTarget, silenceable
 castBreaks = move, damageDelays
 
-[living_weapon_burst]  # Blast Wave 42945, without knockback
+[living_weapon_burst]  # Blast Wave 42945, without knockback. The cost is ours
 id = 60
 schools = nature
 defense = magic
 mechanic = snare
+power = growths
+cost = 1
 globalCooldownMs = 1500
-costPercent = 7
 cooldownMs = 30000
 durationMs = 6000
 flags = silenceable
 
-[living_weapon_pin]  # Shadowfury 47847, Impact 12355. One target and no damage are ours.
+[living_weapon_pin]  # Shadowfury 47847, Impact 12355. One target, no damage and the cost are ours.
 id = 61
 schools = nature
 defense = magic
 mechanic = stun
 diminishing = stun
+power = growths
+cost = 1
 globalCooldownMs = 500
-costPercent = 27
 cooldownMs = 20000
 durationMs = 2000
 range = 30
 flags = facesTarget, silenceable
 
-[living_weapon_harden]  # Anti-Magic Shell 48707, Ice Barrier 43039, Barkskin 22812. Free and physical are ours.
+[living_weapon_harden]  # Anti-Magic Shell 48707, Ice Barrier 43039, Barkskin 22812. Physical and the cost, all there is, are ours.
 id = 62
 schools = physical
+power = growths
+cost = 1
 globalCooldownMs = 0
 cooldownMs = 30000
 durationMs = 5000
-flags = usableWhileStunned
+flags = usableWhileStunned, usesAllPower
 
 [living_weapon_melee_training]  # Ours, see the three effects
 id = 63
@@ -124,15 +122,16 @@ id = 64
 schools = physical
 flags = passive
 
-[living_weapon_shard]  # Ice Lance 42914. Stored uses and recharge are ours.
+[living_weapon_shard]  # Ice Lance 42914. Stored uses, recharge and the cost are ours.
 tags = living_weapon_shard
 id = 65
 maxUses = 3
 rechargeMs = 3000
 schools = nature
 defense = magic
+power = growths
+cost = 1
 globalCooldownMs = 1500
-costPercent = 6
 range = 30
 projectileSpeed = 38
 flags = facesTarget, silenceable
@@ -149,13 +148,14 @@ schools = arcane
 durationMs = 10000
 maxStacks = 3
 
-[living_weapon_melee_lunge]  # Feral Charge 16979. Free, centre distances and no hostile effects are ours.
+[living_weapon_melee_lunge]  # Feral Charge 16979. Free, centre distances and the hold instead of its root are ours.
 id = 68
 schools = physical
-minRange = 8
+minRange = 5
 range = 25
 cooldownMs = 15000
 globalCooldownMs = 0
+durationMs = 600  # Ours, the longest flight. The hold ends when the path does
 flags = facesTarget, centreRange
 
 [living_weapon_caster_lunge]  # Feral Charge 16979. Free, centre distances and no hostile effects are ours.

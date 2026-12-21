@@ -111,6 +111,12 @@ Capsule capsuleAt(const ref MovementDef rules, Vec3 feet) pure nothrow @nogc @sa
 
 pure nothrow @nogc @safe:
 
+/// Does this direction, of length 1, lead backwards?
+bool leadsBack(Vec3 direction, float facing)
+{
+    return direction.x * cos(facing) + direction.y * sin(facing) < -0.35f;
+}
+
 /// Backward is slower, and nothing speeds it up. Sideways counts as forward.
 private Vec3 wanted(const ref MovementDef rules, const ref Body body_, MoveLimits limits, bool swims)
 {
@@ -120,7 +126,7 @@ private Vec3 wanted(const ref MovementDef rules, const ref Body body_, MoveLimit
     if (limits.held || lengthSquared(direction) < 1e-6f)
         return Vec3.init;
     direction = normalized(direction);
-    const back = direction.x * cos(body_.facing) + direction.y * sin(body_.facing) < -0.35f;
+    const back = leadsBack(direction, body_.facing);
     const forwardSpeed = (swims ? rules.swimSpeed : rules.runSpeed) * limits.forward;
     const backSpeed = (swims ? rules.swimBackSpeed : rules.backSpeed) * limits.backward;
     return direction * (back ? min(backSpeed, forwardSpeed) : forwardSpeed);

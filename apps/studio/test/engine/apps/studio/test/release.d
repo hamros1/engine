@@ -87,7 +87,7 @@ unittest // Two actual presses before one sample. Escape stops both by identity,
     assert(!pair.matches.stateOf(client.welcome.session).unit(UnitId(client.world.area.you)).isCasting);
 }
 
-unittest // A real release cannot mask an earlier failure. Movement still precedes mana.
+unittest // A real release cannot mask an earlier failure. Movement still precedes Strain.
 {
     auto pair = running();
     auto link = pair.connections[0];
@@ -99,8 +99,8 @@ unittest // A real release cannot mask an earlier failure. Movement still preced
     press(pair, Key.digit3);
     assert(!link.client.world.casts.canStop);
     unit.body_.position.x += 40;
-    unit.powers[Power.mana].parts = 0;
-    press(pair, Key.digit3);
+    assert(!unit.powers[Power.strain].whole);
+    press(pair, Key.digit8);
     assert(link.client.world.casts.canStop && !link.client.world.casts.shown.spell);
 }
 

@@ -145,10 +145,12 @@ struct States
             if (auto row = world.rules.secondary(unit.class_))
             {
                 const level = stageOf(unit.powers[row.power].whole, world.maximumOf(unit, row.power));
-                if (level)
-                    foreach (ref look; tables.classes)
-                        if (look.class_ == unit.class_ && look.growthKit)
-                            show(look.growthKit, unit.id, unit.id, SpellId.init, 0, level, 0);
+                foreach (ref look; tables.classes)
+                    if (look.class_ == unit.class_)
+                    {
+                        grow(look.powerKit, unit.id, unit.powers[world.rules.class_(unit.class_).power].whole);
+                        grow(look.secondaryKit, unit.id, level);
+                    }
             }
             foreach (ref aura; unit.auras)
             {
@@ -168,6 +170,12 @@ struct States
                 if (other.target == s.target && other.row == s.row)
                     ++s.place;
         }
+    }
+
+    private void grow(uint kit, UnitId unit, int level)
+    {
+        if (kit && level)
+            show(kit, unit, unit, SpellId.init, 0, level, 0);
     }
 
     private void show(uint state, UnitId target, UnitId caster, SpellId spell, uint slot, int level, float age)
