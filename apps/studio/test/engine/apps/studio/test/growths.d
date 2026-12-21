@@ -3,6 +3,7 @@ module engine.apps.studio.test.growths;
 
 import engine.apps.studio.test.livingweapon : duel, order, play, use;
 import engine.apps.studio.test.online : Pair;
+import engine.apps.studio.test.rows : ran, stepsOf, strainAtStart;
 import engine.core.input : Key;
 import engine.core.math : Vec3;
 import engine.core.random : Random;
@@ -16,11 +17,18 @@ import engine.game.space : inMeleeReach;
 import engine.game.step;
 import engine.game.unit;
 import engine.game.world : World;
+import std.conv : text;
 import std.math : abs, PI;
 
 private enum melee = ClassId(3), caster = ClassId(4);
 private enum first = UnitId(1), other = UnitId(2);
 private enum slash = SpellId(53), bind = SpellId(56), harden = SpellId(62);
+
+/// One growth of the melee's. Its training makes the caster's time a third longer.
+private uint growthSteps(const World w)
+{
+    return stepsOf(w.rules.powers[Power.growths].pointMs) * 4 / 3;
+}
 
 private int whole(World w, UnitId id = first)
 {
@@ -55,7 +63,7 @@ unittest // A Slash that lands brings the next one a second closer. One that mis
         w.unit(first).powers[Power.growths].parts = 0;
         play(w, 1);
         const before = nextPoint(w, w.unit(first), Power.growths);
-        assert(before == w.now + Ticks(239));
+        assert(before == w.now + Ticks(growthSteps(w) - 1));
         w.random = Random(miss ? 644 : 58);
         play(w, 1, use(first, 53), order(first, StopAttack()));
         assert(nextPoint(w, w.unit(first), Power.growths) == before - Ticks(miss ? 0 : 60));
@@ -172,8 +180,11 @@ unittest // The owner sees the next growth on its way, and what fills beside it.
     pair.run(125);
     const own = pair.windows[0].screen.player;
     assert(own.maxPower == 4 && own.power == 0 && own.powerLabel == "0 / 4");
-    assert(own.powerShare > 0.09f && own.powerShare < 0.14f);      // about two of four seconds, of a quarter
-    assert(own.secondaryLabel == "50 Strain" && own.secondaryShare == 0.5f);
+    // About two seconds of the first growth, of a quarter. At four seconds a growth this is 0.09 to 0.14.
+    const w = pair.connections[0].view.world, grown = 125f / growthSteps(w) / 4;
+    assert(own.powerShare > grown * 0.7f && own.powerShare < grown * 1.075f);
+    const strain = strainAtStart(w);
+    assert(own.secondaryLabel == text(strain, " Strain") && own.secondaryShare == strain / 100f);
     assert(!pair.windows[0].screen.slots[7].glows);
     pair.key(1, Key.tab);
     pair.run(2);
@@ -219,8 +230,8 @@ unittest // A jump is no way out of the tendril: whoever is in the air falls str
             assert(w.unit(other).body_.position.x == held.x);
             play(w, 1, order(other, Move(east, 0)));
         }
-        // 1.5 short of where it stood, and nine steps of 8.5 / 60 yards that it ran
-        assert(abs(w.unit(other).body_.position.x - w.unit(first).body_.position.x - 2.775f) < 0.15f);
+        // 1.5 short of where it stood, and the nine steps that it ran
+        assert(abs(w.unit(other).body_.position.x - w.unit(first).body_.position.x - 1.5f - ran(w, 9)) < 0.15f);
         assert(inMeleeReach(w, w.unit(first), w.unit(other)));
     }
 }

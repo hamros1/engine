@@ -2,6 +2,7 @@
 module engine.apps.studio.test.stops;
 
 import engine.apps.studio.test.livingweapon : duel, order;
+import engine.apps.studio.test.rows : castMs, stepsOf;
 import engine.core.math : Vec3;
 import engine.core.time : Tick, Ticks;
 import engine.game.defs : ClassId, Power, SpellId;
@@ -122,6 +123,7 @@ unittest // Current power, target, cooldown and cast-time bonus decide once, wit
     {
         auto w = waiting(change == "power" ? core : beam);
         auto a = &w.unit(one);
+        const slow = castMs(w, one, beam);
         if (change == "power")
             a.powers[Power.strain].parts = 0;
         if (change == "range")
@@ -134,7 +136,7 @@ unittest // Current power, target, cooldown and cast-time bonus decide once, wit
         step(w, [order(one, still), order(one, ResolveStop(1, true))]);
         assert(!a.waitingStop.request && !a.queued.spell);
         if (change == "fast")
-            assert(a.cast_.request == 1 && a.cast_.ends == Tick(63)); // 1008 ms rounds up to 61 steps
+            assert(a.cast_.request == 1 && a.cast_.ends == Tick(2 + stepsOf(slow / 2)));
         else
         {
             assert(!a.isCasting && count!CastFailed(w, 1) == 1);

@@ -5,6 +5,7 @@ import engine.apps.studio.screen : looksOf;
 import engine.apps.studio.tables : LookTables;
 import engine.apps.studio.test.livingweapon : duel, play, use, order;
 import engine.apps.studio.test.online : Pair;
+import engine.apps.studio.test.rows : castMs, lastingSteps, stepsOf;
 import engine.assets.content : Content;
 import engine.client.tooltips : Tooltips;
 import engine.core.input : Key;
@@ -25,6 +26,13 @@ import std.exception : collectExceptionMsg;
 private enum melee = ClassId(3), caster = ClassId(4);
 private enum first = UnitId(1), other = UnitId(2);
 private enum beam = SpellId(59), fast = SpellId(67), impale = SpellId(55), instant = SpellId(66);
+
+/// The line for a wind-up, in seconds with three digits.
+package string castLine(uint ms)
+{
+    import std.format : format;
+    return format!"%.3g sec cast"(ms / 1000.0);
+}
 
 package Tooltips tipsOf(const World w)
 {
@@ -73,12 +81,14 @@ unittest // Two stacks, three, another at the cap, interrupt, school lock, and f
     auto tips = tipsOf(w);
     auto button() { return tips.buttonTooltip(w, first, beam); }
     auto a = &w.unit(first);
+    const ms = castMs(w, first, beam), slow = castLine(ms), half = castLine(ms / 2);
+    assert(castLine(2017) == "2.02 sec cast" && castLine(1008) == "1.01 sec cast");
     foreach (_; 0 .. 2)
         trigger(w, *a, fast, first);
-    assert(button.cast_ == "2.02 sec cast" && button.description.canFind("At 3 stacks"));
+    assert(button.cast_ == slow && button.description.canFind("At 3 stacks"));
     a.cooldowns ~= Cooldown(beam, Tick(480));
     trigger(w, *a, fast, first);
-    assert(button.cast_ == "1.01 sec cast" && !button.remaining.length);
+    assert(button.cast_ == half && !button.remaining.length);
     a.cooldowns ~= Cooldown(beam, Tick(480));
     play(w, 60);
     trigger(w, *a, fast, first);
@@ -88,12 +98,14 @@ unittest // Two stacks, three, another at the cap, interrupt, school lock, and f
     play(w, 1, use(first, 59));
     assert(!button.remaining.length && a.globalCooldownEnds > w.now);
     play(w, 1, use(other, 57));
-    assert(!a.isCasting && !a.cooldowns.length && button.remaining == "Cooldown remaining: 5 sec");
-    assert(button.cast_ == "1.01 sec cast" && button.description.canFind("twice as fast"));
-    play(w, 300, order(other, StopAttack()));    // isolate the next cast from auto attack pushback
-    assert(!button.remaining.length && button.cast_ == "1.01 sec cast");
-    play(w, 62, use(first, 59));
-    assert(button.cast_ == "2.02 sec cast" && button.remaining == "Cooldown remaining: 8 sec");
+    assert(!a.isCasting && !a.cooldowns.length);
+    assert(button.remaining == text("Cooldown remaining: ", w.rules.spell(SpellId(57)).durationMs / 1000, " sec"));
+    assert(button.cast_ == half && button.description.canFind("twice as fast"));
+    play(w, lastingSteps(w, SpellId(57)), order(other, StopAttack()));    // isolate the next cast from auto attack pushback
+    assert(!button.remaining.length && button.cast_ == half);
+    play(w, stepsOf(ms / 2) + 1, use(first, 59));
+    assert(button.cast_ == slow);
+    assert(button.remaining == text("Cooldown remaining: ", w.rules.spell(beam).cooldownMs / 1000, " sec"));
 }
 
 unittest // Instant, neutral descriptions on another player's aura, expiry and empty stores.
@@ -118,8 +130,8 @@ unittest // Instant, neutral descriptions on another player's aura, expiry and e
         }
     }
     play(w, 600);
-    assert(tips.buttonTooltip(w, first, impale).cast_ == "1.5 sec cast");
-    assert(tips.buttonTooltip(w, other, beam).cast_ == "2.02 sec cast");
+    assert(tips.buttonTooltip(w, first, impale).cast_ == castLine(castMs(w, first, impale)));
+    assert(tips.buttonTooltip(w, other, beam).cast_ == castLine(castMs(w, other, beam)));
     const shard = w.rules.spell(SpellId(65));
     foreach (_; 0 .. 3)
     {
@@ -251,16 +263,17 @@ unittest // Both ends see the same numeric aura despite different power stats. T
             assert(aura.effects[0].amount == 1165); // actual snapshot includes spell power
             assert(tips.auraTooltip(w, aura).description.canFind("1165 damage every 3 seconds"));
         }
+        const half = castLine(castMs(world, first, beam) / 2);
         foreach (_; 0 .. 3)
             press(0, Key.digit1, 84);
-        assert(tips.buttonTooltip(world, first, beam).cast_ == "1.01 sec cast");
+        assert(tips.buttonTooltip(world, first, beam).cast_ == half);
         press(0, Key.digit3, 18);
         assert(pair.windows[0].screen.player.cast_.active);
         press(1, Key.digit5, 24);
         const slot = pair.windows[0].screen.slots[2];
         const locked = tips.buttonTooltip(world, first, beam);
         assert(!pair.windows[0].screen.player.cast_.active && slot.glows);
-        assert(slot.cooldownLeft > 4 && slot.cooldownLeft <= 5 && locked.cast_ == "1.01 sec cast");
+        assert(slot.cooldownLeft > 4 && slot.cooldownLeft <= 5 && locked.cast_ == half);
         assert(locked.remaining == text("Cooldown remaining: ", cast(int) slot.cooldownLeft, " sec"));
         assert(!tips.buttonTooltip(world, first, SpellId(65)).remaining.length);
         pair.run(300);

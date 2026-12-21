@@ -5,6 +5,7 @@ import engine.apps.studio.partner : Partner;
 import engine.apps.studio.practice : Practice, PracticeDef;
 import engine.apps.studio.tables : LookTables;
 import engine.apps.studio.test.livingweapon : duel, order, use;
+import engine.apps.studio.test.rows : castMs, castSteps, cooldownSteps, growthsLeft, lastingSteps, ran, stepsOf;
 import engine.assets.content : Content;
 import engine.core.math : Vec3;
 import engine.core.random : Random;
@@ -22,7 +23,7 @@ import std.sumtype : match;
 
 private enum player = UnitId(1), other = UnitId(2);
 private enum melee = ClassId(3), caster = ClassId(4);
-private enum beam = SpellId(59), shard = SpellId(65);
+private enum beam = SpellId(59), shard = SpellId(65), bind = SpellId(56), lash = SpellId(57);
 
 private Partner drill(World w, ulong seed)
 {
@@ -37,6 +38,19 @@ private Partner drill(World w, ulong seed)
     assert(false);
 }
 
+/// The step in which seed 4 gives up a cast of this length: its second draw, from 40 to 70% of the bar.
+private int givesUp(uint length)
+{
+    auto dice = Random(4);
+    assert(dice.percent(33)); // 2262 of 10000. Seed 7 draws 4449.
+    return dice.between((length * 40 + 99) / 100, length * 70 / 100);
+}
+
+unittest // [49,85] of 122 steps, and [25,42] of 61
+{
+    assert(givesUp(122) == 56 && givesUp(61) == 40);
+}
+
 private void run(World w, ref Partner partner, int steps)
 {
     foreach (_; 0 .. steps)
@@ -48,35 +62,35 @@ unittest // Both choices present the same bar until the cancelled attempt. No co
     foreach (feint; [false, true])
     {
         auto w = duel(melee, 1, caster);
-        // PCG seed 4 draws 2262 of 10000 and step 56 of [49,85]. Seed 7 draws 4449.
         auto partner = drill(w, feint ? 4 : 7);
         const dice = w.random;
         auto unit = &w.unit(other);
-        run(w, partner, 56);
+        const length = castSteps(w, other, beam), stop = givesUp(length), full = w.unit(player).health;
+        run(w, partner, stop);
         assert(w.random == dice && unit.cast_.spell == beam && unit.cast_.request == 1);
-        assert(unit.cast_.length == Ticks(122) && unit.cast_.ends == Tick(123));
+        assert(unit.cast_.length == Ticks(length) && unit.cast_.ends == Tick(length + 1));
         assert(unit.powers[Power.growths].whole == 4 && unit.body_.position.x == 0);
         run(w, partner, 1);
         if (feint)
         {
             assert(!unit.isCasting && w.random == dice);
-            assert(unit.globalCooldownEnds == Tick(57) && cooldownEnds(*unit, w.rules.spell(beam)) <= w.now);
+            assert(unit.globalCooldownEnds == Tick(stop + 1) && cooldownEnds(*unit, w.rules.spell(beam)) <= w.now);
             assert(!unit.lockedUntil[School.arcane].number && unit.powers[Power.growths].whole == 4);
             run(w, partner, 1);
-            // Ordinary instant for one growth. Backpedal at 5.5 yards per second.
-            assert(unit.powers[Power.growths].whole == 3);
+            // An ordinary instant at its ordinary cost, and a step backwards.
+            assert(unit.powers[Power.growths].whole == growthsLeft(w, shard));
             assert(stored(*unit, w.rules.spell(shard)).count == 2);
-            assert(abs(unit.body_.position.x - 0.0916667f) < 0.00001);
+            assert(abs(unit.body_.position.x - w.rules.movement.backSpeed / 60) < 0.00001);
         }
         else
         {
-            run(w, partner, 65);
+            run(w, partner, length - stop - 1);
             assert(unit.isCasting && unit.powers[Power.growths].whole == 4);
             run(w, partner, 1);
-            // Free, eight seconds starting on the real launch step.
+            // Free, and the cooldown starts on the real launch step.
             assert(!unit.isCasting && unit.powers[Power.growths].whole == 4);
-            assert(cooldownEnds(*unit, w.rules.spell(beam)) == Tick(603));
-            assert(w.unit(player).health < 29434);
+            assert(cooldownEnds(*unit, w.rules.spell(beam)) == Tick(length + 1 + cooldownSteps(w, beam)));
+            assert(w.unit(player).health < full);
         }
     }
 }
@@ -87,23 +101,24 @@ unittest // A feint is on the current bar, including an earned faster cast or da
     {
         auto w = duel(melee);
         auto partner = drill(w, 4);
+        const slow = castMs(w, other, beam);
         if (fast)
             foreach (_; 0 .. 3)
                 trigger(w, w.unit(other), SpellId(67), other);
         auto unit = &w.unit(other);
-        run(w, partner, 35);
+        const length = stepsOf(fast ? slow / 2 : slow);
+        int left = givesUp(length);
         if (!fast)
         {
-            // A landed Slash on step 36 moves the end from 123 to 153.
+            // A landed Slash on step 36 moves the end by half a second.
+            run(w, partner, 35);
             w.random = Random(1);
             step(w, [use(player, 53), order(player, StopAttack())] ~ partner.think(w, other, player));
-            assert(unit.cast_.ends == Tick(153));
+            assert(unit.cast_.ends == Tick(length + 1 + 30));
+            left += 30 - 36;
         }
-        else
-            assert(unit.cast_.length == Ticks(61));
-        // Seed 4 gives 40 steps in [25,42] on the fast bar, or 56 plus 30 of pushback.
-        run(w, partner, fast ? 5 : 50);
-        assert(unit.isCasting);
+        run(w, partner, left);
+        assert(unit.isCasting && unit.cast_.length == Ticks(length));
         run(w, partner, 1);
         assert(!unit.isCasting && !unit.lockedUntil[School.arcane].number);
     }
@@ -115,16 +130,18 @@ unittest // The same command is emitted on either side of the interrupt. Order d
     {
         auto w = duel(melee, 1, caster);
         auto partner = drill(w, 4);
-        if (playerFirst)
-            step(w, null);      // the first unit goes first in the even steps
-        run(w, partner, 56);
-        auto lash = [use(player, 57), order(player, StopAttack())];
+        const stop = givesUp(castSteps(w, other, beam));
+        const late = (stop % 2 == 0) == playerFirst;    // the first unit goes first in the even steps
+        if (late)
+            step(w, null);
+        run(w, partner, stop);
+        auto interrupt = [use(player, 57), order(player, StopAttack())];
         auto choice = partner.think(w, other, player);
         assert(choice.length == 2 && choice[1].action.match!(
             (StopCasting stop) => stop.request == 1, (const _) => false));
-        step(w, playerFirst ? lash ~ choice : choice ~ lash);
-        assert(!w.unit(other).isCasting && w.unit(player).powers[Power.growths].whole == 3);
-        assert(w.unit(other).lockedUntil[School.arcane] == Tick(playerFirst ? 358 : 0));
+        step(w, playerFirst ? interrupt ~ choice : choice ~ interrupt);
+        assert(!w.unit(other).isCasting && w.unit(player).powers[Power.growths].whole == growthsLeft(w, lash));
+        assert(w.unit(other).lockedUntil[School.arcane] == Tick(playerFirst ? late + stop + 1 + lastingSteps(w, lash) : 0));
         run(w, partner, 1);
         assert(stored(w.unit(other), w.rules.spell(shard)).count == 2);
     }
@@ -141,17 +158,21 @@ unittest // A stopped partner can start again. Reset drops the attempt but keeps
     partner.practice.reset();
     partner.fights = true;
     w = duel(melee);
-    run(w, partner, 122);
-    assert(w.unit(other).cast_.request == 1 && w.unit(other).cast_.ends == Tick(123));
+    const length = castSteps(w, other, beam);
+    run(w, partner, length);
+    assert(w.unit(other).cast_.request == 1 && w.unit(other).cast_.ends == Tick(length + 1));
 }
 
-unittest // Closing ten yards at 8.5 yd/s takes 36 steps to enter reach. Then stop before casting.
+unittest // Ten yards away it runs five to enter reach. Then it stops before casting.
 {
+    import std.math : ceil;
+
     auto w = duel(melee);
     w.unit(other).body_.position.x = 7;
     auto partner = drill(w, 7);
-    run(w, partner, 36);
-    assert(abs(w.unit(other).body_.position.x - (7 - 36 * 8.5 / 60)) < 0.0001);
+    const steps = cast(int) ceil(5 / ran(w, 1));
+    run(w, partner, steps);
+    assert(abs(w.unit(other).body_.position.x - (7 - ran(w, steps))) < 0.0001);
     run(w, partner, 1);
     assert(!w.unit(other).isCasting && w.unit(other).body_.direction == Vec3.init);
     run(w, partner, 1);
@@ -164,7 +185,7 @@ unittest // Hold Lash through a fake, then root and hit the retreat. No private 
     {
         auto w = duel(melee, seed, caster);
         auto partner = drill(w, 4);
-        run(w, partner, 58);
+        run(w, partner, givesUp(castSteps(w, other, beam)) + 2);
         const x = w.unit(other).body_.position.x;
         assert(x > 0 && !w.unit(other).isCasting);
         step(w, [use(player, 56)] ~ partner.think(w, other, player));
@@ -193,10 +214,10 @@ unittest // The player can interrupt a commitment. The opponent pays for the rep
     run(w, partner, 70);
     const before = w.unit(other).powers[Power.growths].whole;
     step(w, [use(player, 57), order(player, StopAttack())] ~ partner.think(w, other, player));
-    assert(w.unit(other).lockedUntil[School.arcane] == Tick(371));
+    assert(w.unit(other).lockedUntil[School.arcane] == Tick(71 + lastingSteps(w, lash)));
     assert(!w.unit(other).isCasting && w.unit(other).powers[Power.growths].whole == before);
     run(w, partner, 1);
-    assert(w.unit(other).powers[Power.growths].whole == before - 1);
+    assert(w.unit(other).powers[Power.growths].whole == before - w.rules.spell(shard).cost);
     assert(w.unit(other).body_.position.x > 0);
 }
 
@@ -226,7 +247,7 @@ unittest // Private differences in the player's state and combat dice cannot cha
     b.unit(player).cooldowns ~= Cooldown(SpellId(57), Tick(600));
     auto left = drill(a, 4);
     auto right = drill(b, 4);
-    foreach (_; 0 .. 57)
+    foreach (_; 0 .. givesUp(castSteps(a, other, beam)) + 1)
     {
         const one = left.think(a, other, player);
         const two = right.think(b, other, player);
@@ -273,6 +294,7 @@ unittest // R forgets both the visible error and the last notice. The next match
     import engine.game.mapdata : MapTables, buildCollision;
     import engine.game.rules : Rules;
     import std.algorithm : canFind;
+    import std.math : ceil;
 
     {
         const content = Content.named("../..", "free");
@@ -363,9 +385,10 @@ unittest // R forgets both the visible error and the last notice. The next match
         {
             tap(Key.r);
             tap(Key.tab);
-            runFrames(60);
+            // It runs five yards first, and then the attempt lasts until just before the step in which seed 4 gives up.
+            runFrames(cast(int) ceil(5 / ran(w, 1)) + givesUp(castSteps(w, other, beam)));
             assert(fight.screen.target.cast_.active);
-            runFrames(55);
+            runFrames(5);
             assert(fight.screen.target.cast_.active == !feint);
         }
 
@@ -381,6 +404,9 @@ unittest // R forgets both the visible error and the last notice. The next match
             // playScript runs through frame t before a key at (t - 0.5) / 60.
             // R seeds the next fight from elapsedSteps, including that frame.
             int frame;
+            // Just over 5.2 of the ten yards: inside melee reach, and below Lunge's minimum of five.
+            const paces = cast(int) ceil(5.2f / ran(w, 1));
+            const windUp = castSteps(w, player, SpellId(55));
             void through(int next)
             {
                 assert(next > frame);
@@ -401,7 +427,7 @@ unittest // R forgets both the visible error and the last notice. The next match
                 assert(!fight.screen.slots[2].glows);
                 InputEvent walk = {kind: InputEvent.Kind.keyDown, key: Key.w};
                 fight.handle(walk);
-                through(base + 40); // 37 * 8.5 / 60 = 5.242 yards, gap 4.758
+                through(base + 3 + paces);
                 walk.kind = InputEvent.Kind.keyUp;
                 fight.handle(walk);
                 through(base + 56);
@@ -427,7 +453,7 @@ unittest // R forgets both the visible error and the last notice. The next match
                     tap(Key.digit4);
                     through(base + 118);
                 }
-                const hit = frame + 1 + (instant ? 0 : 90);
+                const hit = frame + 1 + (instant ? 0 : windUp);
                 tap(Key.digit3);
                 through(frame + 4);
                 assert(fight.screen.player.cast_.active == !instant);
@@ -440,7 +466,7 @@ unittest // R forgets both the visible error and the last notice. The next match
                 tap(Key.digit7);
                 through(hit + 36);
                 // Below the 5-yard minimum it does nothing. Else it closes to 1.5.
-                const end = held ? x - 4.758333f : x + room - 1.5f;
+                const end = held ? start + ran(w, paces) : x + room - 1.5f;
                 assert(abs(fight.feet(player).x - end) < 0.0001f);
             }
         }
@@ -456,14 +482,14 @@ unittest // At three yards the same retreat tests the order of the two human pre
     {
         auto w = duel(melee, 1, caster);
         auto partner = drill(w, feint ? 4 : 7);
-        run(w, partner, 57); // the fake stopped this tick, the real bar is still up
+        const stop = givesUp(castSteps(w, other, beam));
+        run(w, partner, stop + 1); // the fake stopped this tick, the real bar is still up
         assert(w.unit(other).isCasting == !feint);
-        const bind = use(player, 56);
-        const lash = use(player, 57);
-        auto presses = bindFirst ? [bind, lash] : [lash, bind];
+        const hold = use(player, 56), interrupt = use(player, 57);
+        auto presses = bindFirst ? [hold, interrupt] : [interrupt, hold];
         step(w, presses ~ partner.think(w, other, player));
-        assert(w.unit(player).powers[Power.growths].whole == 2);
-        assert(w.unit(other).lockedUntil[School.arcane] == Tick(feint ? 0 : 358));
+        assert(w.unit(player).powers[Power.growths].whole == growthsLeft(w, bind, lash));
+        assert(w.unit(other).lockedUntil[School.arcane] == Tick(feint ? 0 : stop + 2 + lastingSteps(w, lash)));
         assert(limitsOf(w, w.unit(other)).held); // Lash leaves Bind alone, in either order
         // Held, the partner gets nowhere, after a fake as after an interrupt.
         run(w, partner, 2);

@@ -2,6 +2,7 @@
 module engine.apps.studio.test.force;
 
 import engine.apps.studio.test.livingweapon : order, play, use;
+import engine.apps.studio.test.rows : castSteps, cooldownSteps, dashStep, growthsLeft, impaleHit, ran, stepsOf;
 import engine.assets.content : Content;
 import engine.core.flags : Flags;
 import engine.core.math : Vec3;
@@ -60,7 +61,7 @@ private T[] events(T)(World w)
 
 private bool near(float x, float expected) => abs(x - expected) < 0.0001f;
 
-unittest // Both timings. One critical for 7858, including on the primary hit of an instant.
+unittest // Both timings. One critical hit, including on the primary hit of an instant.
 {
     foreach (quick; [true, false])
     foreach (gap; [2f, 4.75f])
@@ -74,11 +75,13 @@ unittest // Both timings. One critical for 7858, including on the primary hit of
             prepare(w);
         assert(w.rules.forcesTarget(impale) && !w.rules.displacement(impale));
         assert(w.rules.effectsOf(impale).length == 1);
-        play(w, quick ? 1 : 91, use(first, 55));
+        const due = 1 + castSteps(w, first, impale);    // with the stacks it is an instant
+        const ready = 1 + stepsOf(w.rules.spell(impale).globalCooldownMs);
+        play(w, due, use(first, 55));
         assert(events!CastLaunched(w).length == 1 && events!SpellLanded(w).length == 1);
-        assert(events!Damaged(w)[0].amount == 7858 && events!Damaged(w)[0].spell == impale);
-        assert(a.powers[Power.growths].whole == 2 && a.globalCooldownEnds == Tick(91));
-        assert(cooldownEnds(*a, w.rules.spell(impale)) == w.now + Ticks(360));
+        assert(events!Damaged(w)[0].amount == impaleHit(w, 737, true) && events!Damaged(w)[0].spell == impale);
+        assert(a.powers[Power.growths].whole == growthsLeft(w, impale) && a.globalCooldownEnds == Tick(ready));
+        assert(cooldownEnds(*a, w.rules.spell(impale)) == w.now + Ticks(cooldownSteps(w, impale)));
         assert(b.body_.position.x == x && b.body_.travel.remaining == 10 && b.body_.travel.forced);
         assert(!b.travelled && !b.pendingForce.distance);
         play(w, 1, order(first, StopAttack()));
@@ -88,7 +91,7 @@ unittest // Both timings. One critical for 7858, including on the primary hit of
         assert(whyNot(w, *a, SpellId(68), other, false) == CastFailure.none);   // 7 and 9.75 yards, at least 5
         assert(whyNot(w, *b, SpellId(69), first, false) == CastFailure.none); // the caster's has no minimum
         play(w, 1, order(other, Move(Vec3(0, 1, 0), PI)));
-        assert(!b.forcedStep && near(b.body_.position.y, -3 + 8.5f / 60));
+        assert(!b.forcedStep && near(b.body_.position.y, -3 + ran(w, 1)));
     }
 }
 
@@ -113,11 +116,11 @@ unittest // A hit and a shielded hit use the same dice whether or not the victim
             w.random = Random(seed);
             auto hits = play(w, 1, use(first, 55), order(first, StopAttack()));
             assert(hits.length == 1 && hits[0].spell == impale);
-            // Seed 2 rolls 649 instead of 737. (649 + 4677 / 14 x 2.4 + 4500) x 0.86752855.
-            const amount = seed == 1 ? 7858 : 5162;
+            // Seed 2 rolls 649 instead of 737, and no critical hit.
+            const amount = seed == 1 ? impaleHit(w, 737, true) : impaleHit(w, 649, false);
             assert(hits[0].amount + hits[0].absorbed + hits[0].overkill == amount);
             if (mode == "shield")
-                assert(hits[0].absorbed == (seed == 1 ? 5700 : 5162));
+                assert(hits[0].absorbed == (amount < 5700 ? amount : 5700));
             assert(b.body_.travel.forced == (mode == "ordinary" || mode == "shield"));
             assert(w.random == control);
         }
@@ -136,7 +139,7 @@ unittest // Dodge, miss and school immunity all leave the victim in place.
         const outcome = mode == "dodge" ? Outcome.dodge : mode == "miss" ? Outcome.miss : Outcome.immune;
         assert(events!SpellLanded(w)[0].outcome == outcome);
         assert(!events!Damaged(w).length && !w.unit(other).body_.travel.serial);
-        assert(w.unit(first).powers[Power.growths].whole == 2);
+        assert(w.unit(first).powers[Power.growths].whole == growthsLeft(w, impale));
     }
 }
 
@@ -145,16 +148,17 @@ private Command burst(UnitId who = other)
     return order(who, UseSpell(dash, UnitId.init, 7, 0, MoveInput(0, Flags!Button(Button.left), 0)));
 }
 
-unittest // The due queue comes first on 91, last on 92. Either the hit wins before payment or the Dash launches on time.
+unittest // The due queue comes first in odd steps, last in even ones. Either the hit wins before payment or the Dash launches on time.
 {
     foreach (offset; [0, 1])
     foreach (miss; [false, true])
     {
         auto w = duel(melee);
         auto b = &w.unit(other);
+        const length = castSteps(w, first, impale);
         play(w, offset);
-        b.cooldowns ~= Cooldown(dash, Tick(91 + offset));
-        play(w, 80, use(first, 55));
+        b.cooldowns ~= Cooldown(dash, Tick(1 + length + offset));
+        play(w, length - 10, use(first, 55));
         play(w, 10, burst());
         assert(b.queued.request == 7 && !b.body_.travel.remaining);
         w.random = Random(miss ? 644 : 1);
@@ -168,10 +172,10 @@ unittest // The due queue comes first on 91, last on 92. Either the hit wins bef
             const refusal = events!CastFailed(w)[0];
             assert(refusal.request == 7 && refusal.reason == CastFailure.cannotMove);
         }
-        assert(cooldownEnds(*b, w.rules.spell(dash)) == w.now + Ticks(miss ? 900 : 0));
+        assert(cooldownEnds(*b, w.rules.spell(dash)) == w.now + Ticks(miss ? cooldownSteps(w, dash) : 0));
         play(w, 1);
         assert(near(b.body_.position.x, miss ? 0 : 0.5f));
-        assert(near(b.body_.position.y, miss ? -3 + 32f / 60 : -3));
+        assert(near(b.body_.position.y, miss ? -3 + dashStep(w) : -3));
     }
 }
 
@@ -182,9 +186,9 @@ unittest // Pre-movement launch keeps its one step and payment. The new axis sta
     play(w, 1, burst(), use(first, 55));
     auto b = &w.unit(other);
     assert(b.body_.travel.forced && b.body_.travel.serial == 2 && b.body_.travel.velocity == Vec3(30, 0, 0));
-    assert(cooldownEnds(*b, w.rules.spell(dash)) == Tick(901));
+    assert(cooldownEnds(*b, w.rules.spell(dash)) == Tick(1 + cooldownSteps(w, dash)));
     play(w, 10);
-    assert(near(b.body_.position.x, 5) && near(b.body_.position.y, -3 + 32f / 60));
+    assert(near(b.body_.position.x, 5) && near(b.body_.position.y, -3 + dashStep(w)));
 }
 
 unittest // A jump on impact and an existing flight must both carry the full horizontal shove.
@@ -339,7 +343,7 @@ unittest // A queued instant can arrive after either spec's competing Lunge retr
         w.random = Random(miss ? 644 : 1);
         play(w, 1);
         assert(!b.queued.spell && b.body_.travel.serial == 1 && b.body_.travel.forced == !miss);
-        assert(cooldownEnds(*b, w.rules.spell(lunge)) == due + Ticks(miss ? 900 : 0));
+        assert(cooldownEnds(*b, w.rules.spell(lunge)) == due + Ticks(miss ? cooldownSteps(w, lunge) : 0));
         assert(events!CastFailed(w).length == (miss ? 0 : 1));
         assert(b.body_.position.x == 0);
         play(w, 1);
@@ -357,7 +361,7 @@ unittest // Existing Lunge continues its current step, then the hit wins. No ref
     assert(near(b.body_.position.x, 0.983539f) && b.body_.travel.request == 12);
     play(w, 1, use(first, 55));
     assert(near(b.body_.position.x, 1.934156f) && b.body_.travel.forced && b.body_.travel.serial == 2);
-    assert(cooldownEnds(*b, w.rules.spell(SpellId(69))) == Tick(901));
+    assert(cooldownEnds(*b, w.rules.spell(SpellId(69))) == Tick(1 + cooldownSteps(w, SpellId(69))));
     play(w, 10);
     assert(near(b.body_.position.x, 6.934156f));
 }
@@ -370,16 +374,17 @@ unittest // A flush wall blocks the throw and leaves the queued escape legal.
         auto b = &w.unit(other);
         b.body_.position.x = 22 - w.rules.movement.bodyRadius;
         w.unit(first).body_.position.x = b.body_.position.x - 3;
+        const length = castSteps(w, first, impale);
         play(w, offset);
-        b.cooldowns ~= Cooldown(dash, Tick(91 + offset));
-        play(w, 80, use(first, 55));
+        b.cooldowns ~= Cooldown(dash, Tick(1 + length + offset));
+        play(w, length - 10, use(first, 55));
         play(w, 10, burst());
         assert(b.queued.request == 7);
         play(w, 1);
-        assert(events!Damaged(w)[0].amount == 7858 && b.body_.travel.request == 7);
+        assert(events!Damaged(w)[0].amount == impaleHit(w, 737, true) && b.body_.travel.request == 7);
         assert(!b.body_.travel.forced && b.body_.travel.serial == 1);
         play(w, 1);
-        assert(near(b.body_.position.y, -3 + 32f / 60));
+        assert(near(b.body_.position.y, -3 + dashStep(w)));
     }
 }
 
@@ -419,14 +424,14 @@ unittest // On tick 10, an even one: Dash and a fresh wind-up in either order, t
         assert(b.queued.request == 7 && a.queued.spell == impale && w.unit(binder).queued.request == 8);
         w.random = Random(2);
         play(w, 1);
-        assert(a.cast_.spell == impale && a.cast_.ends == Tick(100));
+        assert(a.cast_.spell == impale && a.cast_.ends == Tick(10 + castSteps(w, striker, impale)));
         assert(limitsOf(w, *b).held && !b.body_.travel.remaining);
-        assert(cooldownEnds(*b, w.rules.spell(dash)) == Tick(910));
+        assert(cooldownEnds(*b, w.rules.spell(dash)) == Tick(10 + cooldownSteps(w, dash)));
         assert(b.travelStarts.length == 1 && b.body_.travel.serial == 1);
         assert(!events!CastFailed(w).length && !events!Damaged(w).length);
         const launched = events!CastLaunched(w);
         assert(launched.length == 2 && launched[0].spell == dash && launched[1].spell == bind);
-        assert(a.powers[Power.growths].whole == 4 && w.unit(binder).powers[Power.growths].whole == 3);
+        assert(a.powers[Power.growths].whole == 4 && w.unit(binder).powers[Power.growths].whole == growthsLeft(w, bind));
     }
 }
 
@@ -442,11 +447,12 @@ unittest // Both rotations, one attack roll and one payment for an actual due im
         a.body_.position.x = x - 3;
         b.body_.position.x = x;
         play(w, offset);
-        const due = Tick(91 + offset);
+        const length = castSteps(w, first, impale);
+        const due = Tick(1 + length + offset);
         b.cooldowns ~= Cooldown(dash, due);
         if (quick)
         {
-            play(w, 80);
+            play(w, length - 10);
             prepare(w);
             a.globalCooldownEnds = due;
             play(w, 10, use(first, 55), burst());
@@ -454,7 +460,7 @@ unittest // Both rotations, one attack roll and one payment for an actual due im
         }
         else
         {
-            play(w, 80, use(first, 55));
+            play(w, length - 10, use(first, 55));
             play(w, 10, burst());
             assert(a.isCasting && a.cast_.ends == due);
         }
@@ -472,9 +478,10 @@ unittest // Both rotations, one attack roll and one payment for an actual due im
         assert(w.now == due && !b.queued.request && !a.queued.spell && !a.isCasting);
         assert(landed.length == 1 && landed[0].outcome == (miss ? Outcome.miss : Outcome.critical));
         assert(events!Damaged(w).length == !miss && w.random == expected);
-        assert(a.powers[Power.growths].whole == 2 && cooldownEnds(*a, w.rules.spell(impale)) == due + Ticks(360));
+        assert(a.powers[Power.growths].whole == growthsLeft(w, impale));
+        assert(cooldownEnds(*a, w.rules.spell(impale)) == due + Ticks(cooldownSteps(w, impale)));
         assert(events!CastLaunched(w).length == (miss ? 2 : 1) && events!CastFailed(w).length == !miss);
         assert(b.body_.travel.serial == 1 && b.body_.travel.forced == !miss);
-        assert(cooldownEnds(*b, w.rules.spell(dash)) == due + Ticks(miss ? 900 : 0));
+        assert(cooldownEnds(*b, w.rules.spell(dash)) == due + Ticks(miss ? cooldownSteps(w, dash) : 0));
     }
 }

@@ -2,10 +2,11 @@
 module engine.apps.studio.test.travelorder;
 
 import engine.apps.studio.test.online : Pair;
+import engine.apps.studio.test.rows : cooldownSteps, dashSteps;
 import engine.client.view.track : Track;
 import engine.core.flags : Flags;
 import engine.core.math : Vec3;
-import engine.game.defs : ClassId;
+import engine.game.defs : ClassId, SpellId;
 import engine.game.unit : Body, UnitId;
 import engine.protocol : Opcode, decode;
 import engine.protocol.units : decodePosition;
@@ -13,7 +14,7 @@ import engine.server.area : Area, AreaDef, Seat;
 import wire = engine.protocol.messages;
 import std.math : abs, PI;
 
-unittest // Lunge at 63/64/65, backward Dash 886 ticks later, Lunge queued at +887.
+unittest // Lunge at 63/64/65, then a backward Dash that ends as Lunge is ready, with Lunge queued on its second tick.
 {
     const melee = ClassId(3), caster = ClassId(4);
     {
@@ -29,13 +30,13 @@ unittest // Lunge at 63/64/65, backward Dash 886 ticks later, Lunge queued at +8
                 1, 1, reverse ? [b,a] : [a,b], 1);
             foreach (id; [who, enemy])
                 area.enter(id);
-            const turn = first + 900;
+            const turn = first + cooldownSteps(w, SpellId(68)), away = turn - dashSteps(w) + 1;
             auto observer = &pair.connections[1].client;
             foreach (tick; 1 .. turn + 8)
             {
-                if (tick == first || tick == first + 887)
+                if (tick == first || tick == away + 1)
                     area.receive(who, wire.CastSpell(tick == first ? 1 : 3, 68, cast(ushort)enemy.value));
-                if (tick == first + 886)
+                if (tick == away)
                 {
                     auto back = wire.Input(Flags!(wire.MoveButton)(wire.MoveButton.back), 0);
                     area.receive(who, wire.CastSpell(2, 70, 0, 0, 0, [back]));

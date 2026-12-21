@@ -262,7 +262,7 @@ unittest // Earlier corrections replay through the original press. Newer limits 
     start.body_.position.y = 1;
     start.limits.forward = 0.5;
     owner.answer(start);
-    assert(!owner.movementUncertain && owner.state.body_.velocity.x == 4.25 && owner.state.body_.position.y == 1);
+    assert(!owner.movementUncertain && owner.state.body_.velocity.x == arena.rules.movement.runSpeed / 2 && owner.state.body_.position.y == 1);
     OwnState inAir = owner.state;
     inAir.at = Tick(2);
     owner.answer(inAir, 1, 1);
@@ -475,9 +475,10 @@ unittest // One replay crosses a hold, a stun, a slow and release, also across t
         report(5, 4, MoveLimits(false, 0.5f, 0.5f));
         report(6, 6, MoveLimits.init);
         owner.result(JumpResult(1, 1, base, base, Kind.refused));
-        // Two at 8.5, two at rest, two at 4.25 and two at 8.5 = 42.5/60 yards.
-        assert(abs(owner.state.body_.position.x - 42.5 / 60) < 0.00001);
-        assert(owner.state.body_.velocity.x == 8.5 && owner.state.at == Tick(1));
+        // Two running, two at rest, two at half speed and two running make five steps.
+        const speed = arena.rules.movement.runSpeed;
+        assert(abs(owner.state.body_.position.x - 5 * speed / 60) < 0.00001);
+        assert(owner.state.body_.velocity.x == speed && owner.state.at == Tick(1));
         assert(owner.state.mayTurn && !owner.movementUncertain);
 
         owner.reset(OwnState.init);
@@ -485,7 +486,7 @@ unittest // One replay crosses a hold, a stun, a slow and release, also across t
         foreach (_; 0 .. 8)
             owner.step(Flags!Button(Button.forward), 0);
         owner.result(JumpResult(1, 1, 1, 1, Kind.refused));
-        assert(abs(owner.state.body_.position.x - 68.0 / 60) < 0.00001);
+        assert(abs(owner.state.body_.position.x - 8 * speed / 60) < 0.00001);
         assert(!owner.movementUncertain);
     }
 }

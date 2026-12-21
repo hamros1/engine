@@ -2,6 +2,7 @@
 module engine.apps.studio.test.release;
 
 import engine.apps.studio.test.online : Pair;
+import engine.apps.studio.test.rows : castSteps, strainAtStart;
 import engine.core.input : InputEvent, Key;
 import engine.game.defs : ClassId, Power, SpellId;
 import engine.game.events : CastLaunched;
@@ -46,15 +47,22 @@ unittest // Direct: stopped input and request together. With seeds 31/32 the req
         assert(!client.world.casts.shown.globalLeft(client.nowMs) && pair.windows[0].screen.player.power == power);
         int answers, launches;
         // Direct starts at +2. With loss the last moving input is used at +7,
-        // the real stop at +8, and both clients see it at +14. 2017 ms is 122 ticks.
-        foreach (t; 1 .. 139)
+        // the real stop at +8, and both clients see it at +14.
+        const length = castSteps(w, own, beam);
+        // With 122 steps this link loses nothing at the end. At another length the end can be lost once and sent again,
+        // so that a client sees it up to six steps later.
+        const again = delay && length != 122 ? 6 : 0;
+        foreach (t; 1 .. length + 17 + again)
         {
             pair.run(1);
-            const casting = delay ? t >= 8 && t < 130 : t >= 2 && t < 124;
-            const visible = delay ? t >= 14 && t < 136 : casting;
+            const casting = delay ? t >= 8 && t < 8 + length : t >= 2 && t < 2 + length;
+            const visible = delay ? t >= 14 && t < 14 + length : casting;
             assert(w.unit(own).isCasting == casting);
-            assert(!!client.world.casts.shown.spell == visible);
-            assert(!!pair.connections[1].client.world.units[client.world.area.you].casting.spell == visible);
+            if (t < 14 + length || t >= 14 + length + again)
+            {
+                assert(!!client.world.casts.shown.spell == visible);
+                assert(!!pair.connections[1].client.world.units[client.world.area.you].casting.spell == visible);
+            }
             foreach (answer; client.world.answers)
             {
                 ++answers;
@@ -63,7 +71,7 @@ unittest // Direct: stopped input and request together. With seeds 31/32 the req
             }
             foreach (ref event; w.events)
                 event.match!(
-                    (const CastLaunched e) { assert(e.caster == own && e.request == 1 && t == (delay ? 130 : 124)); ++launches; },
+                    (const CastLaunched e) { assert(e.caster == own && e.request == 1 && t == (delay ? 8 : 2) + length); ++launches; },
                     (const _) {});
         }
         assert(answers == 1 && launches == 1 && !client.world.casts.canStop);
@@ -99,7 +107,7 @@ unittest // A real release cannot mask an earlier failure. Movement still preced
     press(pair, Key.digit3);
     assert(!link.client.world.casts.canStop);
     unit.body_.position.x += 40;
-    assert(unit.powers[Power.strain].whole == 50);
+    assert(unit.powers[Power.strain].whole == strainAtStart(link.view.world));
     press(pair, Key.digit8);
     assert(link.client.world.casts.canStop && !link.client.world.casts.shown.spell);
 }
@@ -169,7 +177,8 @@ unittest // A moving instant and a cast after a sampled stop still predict immed
             pair.run(1);
         press(pair, instant ? Key.digit1 : Key.digit3);
         auto client = &pair.connections[0].client;
-        assert(client.world.casts.shown.globalLeft(client.nowMs) == 1210);
+        const now = client.nowMs;
+        assert(client.world.casts.shown.globalLeft(now) == (now + 1210) - now); // the clock's own rounding
         assert(!!client.world.casts.shown.spell == !instant);
     }
 }

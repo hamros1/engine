@@ -3,6 +3,7 @@ module engine.apps.studio.test.travelpress;
 
 import engine.apps.studio.test.online : Pair;
 import engine.apps.studio.test.repeated : Bodies;
+import engine.apps.studio.test.rows : castSteps, dashStep;
 import engine.core.input : Key;
 import engine.game.defs : ClassId, Power, SpellId;
 import engine.game.events : CastLaunched;
@@ -40,9 +41,11 @@ unittest // Both directions. Dash ends up to eight yards from the point of relea
         pair.run(5);
         tap(pair, 0, Key.tab);
         tap(pair, 1, Key.tab);
-        pair.run(16);
+        // Beam ends seven steps after the press of Dash.
+        const length = castSteps(link.view.world, link.view.own, SpellId(59));
+        pair.run(length < 138 ? 138 - length : 0);
         tap(pair, c, Key.digit3);
-        pair.run(115);
+        pair.run(length - 7);
         const direction = inward ? Key.w : Key.s;
         pair.key(c, direction);
         tap(pair, c, Key.f);
@@ -52,7 +55,7 @@ unittest // Both directions. Dash ends up to eight yards from the point of relea
         const who = UnitId(picture.area.you);
         const actual = server.unit(who).body_.position.x;
         assert(pair.steps == 196 && picture.own.awaitingTravel, context);
-        assert(abs(now - gap / 2) < 0.0001 && abs(actual - now - (inward ? -3.2f : 3.2f)) < 0.0001);
+        assert(abs(now - gap / 2) < 0.0001 && abs(actual - now - (inward ? -6 : 6) * dashStep(link.view.world)) < 0.0001);
         // The later connection also loses an outgoing packet. At delivery
         // the retreat is already complete and 26 + 8 exceeds 30 + 2 * 1.5.
         const legal = recording || inward;
@@ -91,7 +94,7 @@ unittest // Both directions. Dash ends up to eight yards from the point of relea
                 }
         }
         assert(requests == 1 && launches == legal && answers == 1 && !picture.own.awaitingTravel, context);
-        assert((server.unit(who).powers[Power.growths].whole < power) == legal);
+        assert(server.unit(who).powers[Power.growths].whole == power - (legal ? server.rules.spell(SpellId(65)).cost : 0));
     }
 }
 

@@ -3,6 +3,7 @@ module engine.apps.studio.test.travelend;
 
 import engine.apps.studio.test.online : Pair;
 import engine.apps.studio.test.repeated : Bodies;
+import engine.apps.studio.test.rows : ran;
 import engine.client.predict.moving : Mover;
 import engine.core.flags : Flags;
 import engine.core.input : Key;
@@ -108,7 +109,7 @@ unittest // A late pre-end snapshot replays only the historical part. Later ordi
         const keys = leap ? jump : forward;
         owner.step(keys, 0);
         auto later = owner.state.body_;
-        assert(abs(later.position.x - before.x - (leap || held ? 0 : 8.5f / 60)) < 0.0001f);
+        assert(abs(later.position.x - before.x - (leap || held ? 0 : ran(w, 1))) < 0.0001f);
         assert((later.medium == Medium.air) == (leap && !held));
         owner.travelEnded(Tick(12), 9, !held, held);
         owner.answer(active, 0, 0, 41);

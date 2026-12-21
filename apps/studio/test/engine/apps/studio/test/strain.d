@@ -3,6 +3,7 @@
 module engine.apps.studio.test.strain;
 
 import engine.apps.studio.test.livingweapon : duel, order, play, use;
+import engine.apps.studio.test.rows : castSteps, hardenFull, impaleHit;
 import engine.core.time : Ticks;
 import engine.game.cast_ : whyNot;
 import engine.game.damage : apply, Hit;
@@ -91,21 +92,21 @@ unittest // Whole points for the owner, reached quarters for others. A single po
     assert(damageTakenFactor(world.rules, world.unit(one), schools) == 1);
 }
 
-unittest // Seed 1's 7,858 critical Impale, with and without a 5,700 shield.
+unittest // Seed 1's critical Impale, with and without a full Harden. Only what gets through counts.
 {
     foreach (shield; [false, true])
     {
         auto world = empty(melee);
-        play(world, 90, use(one, 55));
+        play(world, castSteps(world, one, SpellId(55)), use(one, 55));
         const hits = shield
             ? play(world, 1, use(two, 62), order(one, StopAttack()))
             : play(world, 1, order(one, StopAttack()));
-        const impale = shield ? 2158 : 7858;
+        const impale = impaleHit(world, 737, true) - (shield ? hardenFull(world) : 0);
         assert(hits[0].spell == SpellId(55) && hits[0].amount == impale, text(hits));
         // Launch also starts an ordinary swing in reach.
         assert(hits.length == 2 && !hits[1].spell && hits[1].amount == 995, text(hits));
         assert(world.unit(two).health == 26953 - impale - 995);
-        assert(stock(world, one) == (shield ? 11 : 32));
+        assert(stock(world, one) == (impale + 995) * 100 / 26953);
         assert(stock(world, two) == stock(world, one));
     }
 }
@@ -114,7 +115,7 @@ unittest // Absorbed and excess damage give no credit. Death clears stock.
 {
     auto world = empty(melee);
     play(world, 1, use(two, 62));
-    lose(world, two, 5700);
+    lose(world, two, hardenFull(world));
     assert(stock(world, one) == 0 && stock(world, two) == 0);
     world.unit(two).health = 300;
     lose(world, two, 4000);

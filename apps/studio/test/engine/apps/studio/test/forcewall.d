@@ -2,6 +2,7 @@
 module engine.apps.studio.test.forcewall;
 
 import engine.apps.studio.test.livingweapon : duel, order, play, use;
+import engine.apps.studio.test.rows : impaleHit;
 import engine.core.math : Vec3;
 import engine.game.cast_ : whyNot;
 import engine.game.defs : ClassId, SpellId;
@@ -31,9 +32,9 @@ unittest // On the same contact fixture try the first jump and the first cast in
         b.body_.position.x = start;
         foreach (_; 0 .. 3)
             trigger(w, w.unit(attacker), SpellId(66), attacker);
-        const hp = b.health;
+        const hp = b.health, blow = impaleHit(w, 737, true);
         auto hits = play(w, 1, use(attacker, 55), order(attacker, StopAttack()));
-        assert(hits.length == 1 && hits[0].amount == 7858 && b.health == hp - 7858, context);
+        assert(hits.length == 1 && hits[0].amount == blow && b.health == hp - blow, context);
         assert(b.body_.position.x == start && b.body_.travel.serial == (room > 0), context);
 
         // Room 0.51 needs two steps. The unobstructed five yards need ten.
@@ -43,7 +44,7 @@ unittest // On the same contact fixture try the first jump and the first cast in
             assert(b.body_.travel.forced && b.body_.travel.remaining == 11 - step, context);
             assert(!canTakeOff(w.map, w.rules.movement, b.body_, MoveLimits.init));
             assert(whyNot(w, *b, beam, attacker, false) == CastFailure.moving, context);
-            assert(!play(w, 1).length && b.health == hp - 7858);
+            assert(!play(w, 1).length && b.health == hp - blow);
             assert(abs(b.body_.position.x - (start + min(room, step * 0.5f))) < 0.0001f, context);
         }
         assert(!b.body_.travel.remaining && !b.body_.travel.forced, context);
@@ -59,6 +60,6 @@ unittest // On the same contact fixture try the first jump and the first cast in
             play(w, 1, use(victim, 59));
             assert(b.isCasting && b.cast_.spell == beam && b.cast_.target == attacker, context);
         }
-        assert(w.now.number == count + 2 && b.health == hp - 7858, context);
+        assert(w.now.number == count + 2 && b.health == hp - blow, context);
     }
 }
