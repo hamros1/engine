@@ -91,8 +91,8 @@ That is for development and private tests only.
 
 **Any server open to the public runs at least three processes:** auth, gate, and one with the remaining roles. Auth and gate
 face the internet and auth handles passwords, so a flaw in one must not expose the game or the database. They run as
-separate system users, and only auth can read the account tables. `--all` refuses to listen on anything but loopback
-unless `--insecure-lan` is given. Further splits wait for a measured need: area nodes first, then `characters` and services.
+separate system users, and only auth can read the account tables. `--all` listens only on
+loopback. Further splits wait for a measured need: area nodes first, then `characters` and services.
 
 **Boundaries hold even in one process.** Roles share no mutable state and reach each other only through their declared
 calls, whose arguments and results are plain message structs. A direct call saves the encoding, not the discipline.
@@ -265,7 +265,7 @@ it has a name. AI, combat, loot and inventory rules belong to the area.
 | Lost | What happens |
 |---|---|
 | Area node | Its areas restart elsewhere; players reload from `characters`. A match in progress is void: no rating change, no penalty, back to the front of the queue. A dungeon continues from its last finished boss |
-| Gate | Clients get a new ticket from auth with their session and reconnect through another gate. The character waits in the world for 60 seconds, in an arena until the match ends |
+| Gate | Clients get a new ticket from auth with their session and reconnect through another gate. The character waits in the match. **Not built:** today a match ends when everybody in it is gone |
 | Service | Placed on another node, state from its last save; calls wait meanwhile |
 | `characters` or the database | Play continues briefly on queued changes; everything that moves items or currency, and area changes, pause; then logins stop |
 | Coordinator | Nothing visible: nodes keep their table. No new placement until the standby takes over |
@@ -277,7 +277,7 @@ it has a name. AI, combat, loot and inventory rules belong to the area.
   The session is a random value that auth stores as a hash and can revoke; it only buys tickets. A ticket is signed, names one gate, lasts 60 seconds and
   works once.
 - Passwords are stored with Argon2id. Keys and secrets are files that one system user can read, never in the repository or a log.
-- Connections are encrypted in development too; `--insecure-lan` allows an address, not plain text.
+- Connections are encrypted in development too.
 - Only auth and gate have public addresses. Internal links authenticate each other.
 - The gate limits rate and size per message type before anything is decoded.
 - Movement is simulated from inputs, as section 2 describes, so there is no position to check. Hidden enemies are not sent to the client at all, and
@@ -369,3 +369,10 @@ the old stop before the new start, after resolving commands and jump results.
 Only currently known observers get public TravelPoint transitions. A new spawn
 already gives the current pose. No source, vector or input crosses that boundary.
 See [wire details](docs/audit/audit-8-connection.md#forced-movement).
+
+## Secondary stock
+
+Publish whole secondary points to the owner, reached quarters to others who
+already know the unit. Changes in that recipient's value are urgent. Coalesce
+within the step and use the reliable vitals path, including the first picture.
+A return to the same live unit preserves stock, a new match starts empty.

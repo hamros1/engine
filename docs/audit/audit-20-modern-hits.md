@@ -1,17 +1,17 @@
 # Audit 20: how modern WoW makes a hit feel heavy
 
-19 December 2026. Audit 11 describes how 3.3.5a responds to a key press and a hit. This one looks at the same thing in the client 12.1.5.70961 (Midnight).
-**These are proposals and not decisions.** WoW 3.3.5a stays the base for rules and numbers, and nothing here may be built before the user has agreed to it.
+What the visual tables of WoW 12.1.5 say about camera shake, trails, body and timing, compared with ours. Our kits are in `data/classes/visual_kits.txt` and `kit_effects.txt`; none of the proposals 1 to 3 is built.
+**They are proposals and not decisions.** [Audit 11](audit-11-feel.md) covers 3.3.5a.
 
 **Sources.** The visual tables of the client on the developer's machine, read with a script of our own and the public field definitions and event names of WoWDBDefs. I followed 17 abilities from spell to kit in detail
-and counted over 1,015 active player abilities, each with the spells it triggers directly. The decompiled code was hardly used: it has almost no names. Nothing is copied, and no file or picture of Blizzard's is used.
+and counted over 1,015 active player abilities, each with the spells it triggers directly.
 An ability often has several visuals, for different specs and talents. An ability counts here if any of them has the feature.
 
 ## Summary
 
 1. **Our big hits already do more than modern WoW's.** We have a short pause at contact. I found none in its data.
 2. **Melee shakes the camera, casters do not.** 59 of 1,015 abilities shake it, none of them a mage's, warlock's, priest's or evoker's.
-3. **Sword trails are short and always smoothed.** This confirms the correction to Slash and Rend in step 4d1 part 2B.
+3. **Sword trails are short and always smoothed,** as ours are.
 4. **The flinch is still the one from 3.3.5a.** There is no better stagger to learn from here.
 5. **Instant spells wait for the hand.** A third of the abilities that show a model at the cast delay one, usually by 0.1 to 0.2 s.
 
@@ -32,8 +32,8 @@ Two patterns cover most of them:
 
 The long one is shorter than it sounds. Its fast part has lost 90% of its strength after 0.12 s. Ambush is the strongest ordinary strike, 0.308 for 0.25 s.
 
-**Ours:** Beam and Impale push by 0.05 yards for 0.15 s at 20 swings a second. Same length as Execute, a larger push, and no turning. Our 3.3.5a audit found no shake in any of the 21 spells we ported.
-So it is modern WoW, not 3.3.5a, that shakes the camera at *ordinary* melee strikes.
+**Ours:** Beam and Impale push by 0.05 yards for 0.15 s at 20 swings a second. Same length as Execute, a larger push, and no turning. Open Core pushes by 0.09 yards for 0.25 s.
+In 3.3.5a none of the 21 spells we use shakes. It is modern WoW that shakes the camera at *ordinary* melee strikes.
 
 ## 2. Sword trails
 
@@ -46,7 +46,7 @@ So it is modern WoW, not 3.3.5a, that shakes the camera at *ordinary* melee stri
 
 Every trail has its own start delay, so that it begins with the blade's fast movement and not with the key press. The name of the last field says that the client adds points on a curve where the blade turns. I have not read that code.
 
-**Ours:** Slash 0.15 s and Rend 0.25 s on the branch for part 2B, from the swing marker, with extra points on a curve. The same idea and the same size. Nothing to change.
+**Ours:** Slash 0.15 s and Rend 0.25 s, from the swing marker, with extra points on a curve (`sweep.d`). Nothing to change.
 
 ## 3. The body
 
@@ -65,16 +65,17 @@ Every trail has its own start delay, so that it begins with the blade's fast mov
 
 Kits have a simpler stand-in for two lower settings of spell density: 332 of the 2,551 kits that these abilities use have one for the lowest and 293 for the middle setting. Weapon trails also have distances
 for each clutter level, mostly between 20 and 60 yards, which look like the range in which they disappear.
+
 ## 6. Proposals
 
 | | Proposal | Why | When |
 |---|---|---|---|
-| 1 | **Try a faint shake when Slash and Lash land,** well below Impale's: 0.015 yards for 0.1 s (ours) | Modern WoW does it at Sinister Strike and Pummel. It may answer "the other abilities feel slightly useless". Today only big hits may shake, so **this changes a decision** | After the play test of part 2B, if they still feel weak |
-| 2 | **Try 0.1 to 0.15 s between the gesture and the ring of Burst** (ours) | The ring should come out of the movement. Damage and rules stay instant | The same test |
+| 1 | **Try a faint shake when Slash and Lash land,** well below Impale's: 0.015 yards for 0.1 s (ours) | Modern WoW does it at Sinister Strike and Pummel. Today only big hits may shake, so **this changes a decision** | If they still feel weak when played |
+| 2 | **Try 0.1 to 0.15 s between the gesture and the ring of Burst** (ours) | The ring should come out of the movement. Today it starts with the launch and rises in 0.1 s. Damage and rules stay instant | The same test |
 | 3 | **A simpler version of each effect for crowded fights** | 5 against 5 must stay readable | Before 3 against 3 is played |
-| 4 | **Keep the 80 ms pause, the shake of Beam and the trails as they are** | The user calls both big hits heavy. Modern WoW gives no reason to change them | Now |
 | 5 | **Look elsewhere for a real stagger** | Modern WoW has only the small flinch. A heavier one needs another animation, from a source with a licence we can use | When animations are chosen |
 
+Keep the 80 ms pause, Beam's shake and the trails: the user calls both big hits heavy.
 Proposal 1 has a price: if every strike shakes, Impale stands out less. Test it with Slash alone first.
 
 ## 7. Not checked
@@ -84,4 +85,3 @@ Proposal 1 has a price: if every strike shakes, Impale stands out less. Test it 
 - The meaning of the conditions that end an animation part is my reading of their values. The same goes for the clutter distances.
 - A pause at the hit could be in the code rather than the tables. One effect that 75 abilities use at the impact, type 30, has no known meaning.
 - Encrypted rows were skipped, from none to a few hundred per table. Sounds were not studied, and they matter as much for weight.
-- My table reader got some small integers wrong. It is corrected here. Checked against [audit 18](audit-18-modern-spells.md)'s main spell tables, only the proc chance had been affected, and no number there uses it.

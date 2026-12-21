@@ -156,16 +156,6 @@ An aura with `spreadRadius` moves on death to the nearest living ally in clear s
 Break ties by unit id. Each caster's copy keeps its caster and amounts, starts a new duration and tick
 schedule and replaces that caster's previous copy there. There is no hit roll.
 
-### Releasing a hold at launch (our shared tendril experiment)
-
-An active spell can name an active, single-target, nonstacking aura with
-`releasesAura`. At load time every effect of that distinct spell must use
-the single target, and at least one must apply an aura. A releasing spell
-cannot refund on a miss. The current aura instances and their casters establish ownership.
-No separate resource or reservation stores the hold. Removal uses the ordinary
-aura path, including diminishing returns. Another source's copy stays. Death
-clears the victim's auras as before. A source's death does not clear other units.
-
 ## 4. A cast, step by step
 
 1. **Check** in a fixed order. The first failure is the answer sent to the player. One function, used by client and server.
@@ -177,12 +167,6 @@ clears the victim's auras as before. A source's death does not clear other units
 7. **Impact.** Test what belongs to the target at this moment: alive, immune, diminishing returns, shields. Then run each effect in order
    through one handler per `EffectKind`.
 8. **Emit** events.
-
-For `releasesAura`, after payment and the launch event but before the roll,
-remove all matching auras applied by this caster, whoever bears them. They end
-even on a miss or when there is no cast to interrupt. No refund. A refusal,
-a reservation alone, a cancellation before launch or a triggered effect releases
-nothing. A release only affects movement that has yet to run.
 
 **Our queue.** When a cast, applicable global cooldown or spell cooldown blocks a request, the server can keep it if the
 latest of those deadlines is at most `queueMs` away (ours, 400 ms or 24 ticks). A newer request that qualifies for the queue
@@ -310,7 +294,7 @@ Every encounter has a headless test that engages, wipes and wins. After a wipe, 
   gets a comment saying so.
 - **Every number is in a table,** also the ones that are constants in WoW: miss chance, critical multipliers, armour formula, global cooldown, gravity.
 - **Where the rows go.** `data/baseline` holds WoW's numbers under WoW's names and our own ids, and is never tuned.
-  `data/classes` adds our own classes and abilities to both content sets. `data/tuning` changes fields of existing rows.
+  `data/classes` adds our own classes and abilities, only in the set `free`. `data/tuning` changes fields of existing rows.
   Deleting a tuning row undoes that change.
 - **How tables combine.** Read the folders in `data/content_sets.txt` in order. The first file supplies a table.
   In a folder listed in `adds`, each row must have a new name. In an ordinary patch, each row must already exist.
@@ -342,10 +326,12 @@ either the combat roll or the low and high ends of the same roll. The client nev
 generator. Damage is before critical hits and defences. Round each tick to whole damage before
 adding up the ticks. The readiness line uses `freeFrom` including school lockouts, before the GCD.
 
-Aura packets give no amounts. A numeric damage description requires one eligible class and level
-from `class_spells` and `class_stats`, with fixed equipment and passives, and a single possible amount.
-Reject ambiguity, variable rolls and temporary sources of variation when loading the descriptions.
-The same result applies after transfer, even if the source cannot be seen. See [tooltips](docs/audit/tooltips.md).
+Check numeric aura descriptions against a unique fixed base build. Reject
+ambiguous sources, rolls, stats and stack variation. A temporary school modifier
+can change periodic damage at launch. In this case only the original tick snapshot
+can describe a running effect. Use the actual amount even after the caster's
+buff expires, transfer or sight loss. A numeric periodic description requires
+one periodic damage effect in its aura. See [tooltips](docs/audit/tooltips.md).
 
 ## 7. Proof
 
@@ -458,3 +444,15 @@ The last forced step includes a full-length step ending exactly against
 a blocking wall. Retain the attained position and release horizontal control
 at contact. Allow an otherwise legal cast or jump on the next step. A surface
 parallel to travel, ordinary ground support and movement away do not block it.
+
+## Damage-earned power (ours, step 4d1)
+
+A power_gains row grants a secondary pool, empty on spawn. Its dealt and taken
+columns are points per full bar of hostile health lost. Use the victim's maximum
+at impact. Credit each positive loss once, including regular swings and periodic
+ticks. Absorbs, overkill, misses, allies and displacement earn nothing. A dead
+source cannot refill. Clear secondary stock on death. Keep fractional credit
+between hits. At cap discard overflow including fractions. Passive regeneration
+still touches only the primary. A spell spends its selected pool on launch.
+A cannotCancel aura survives its owner's cancel command. Replacement, expiry and
+death follow ordinary aura rules.

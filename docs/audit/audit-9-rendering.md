@@ -1,15 +1,11 @@
 # Audit 9: rendering and world file formats
 
-Written 18 December 2026. Subject: how the 3.3.5a client builds a picture, which files it reads, and how we do the same in our modules.
+What it answers: how the 3.3.5a client builds a picture, which files it reads, byte by byte, and what one arena costs.
+**Used today:** `formats` reads the parts of these files that a still, dry outdoor scene and its bodies need, and `render` draws Nagrand Arena with humans in armour, sky, fog, ground circles and spell effects (9b). **Not built:** shadows, water, particles, interiors with portals, light by place, loading in the background.
+Which of it our game uses is in [LOOK.md](../../LOOK.md) and [ARCHITECTURE.md](../../ARCHITECTURE.md).
 
-Sources: the client decompilation (paths are under its root; `WC/` = `WoW/Source/WorldClient/`, `M2/` = `Engine/Source/Model2/`,
-`CC/` = `WoW/Common/ComponentCore/`, `Unit_C.cpp` is in `WoW/Source/Object/ObjectClient/`), the DBC files, and real files from the
-developer's client, parsed with our own Python reader. **Measured** = counted or drawn from real files. **Guess** = not confirmed.
-Everything else was read in the decompilation.
-
-**Proof.** A small software renderer built on the descriptions in section 3 drew Nagrand Arena with its terrain, building and props, and two
-human males inside it: one in underwear, one in plate, both with hair, beard and a sword. Textures, scale, placement and back-face culling
-looked right. The figures stand in the bind pose; animation is audit 7. The pictures contain Blizzard art, so they are not in the repository.
+**Sources.** The client decompilation (`WC/` = `WoW/Source/WorldClient/`, `M2/` = `Engine/Source/Model2/`, `CC/` = `WoW/Common/ComponentCore/`, `Unit_C.cpp` is in `WoW/Source/Object/ObjectClient/`), the DBC files, and real files from the developer's client.
+**Measured** = counted or drawn from real files. **Guess** = not confirmed. Everything else was read in the decompilation. Sections 8, 10 and 11, a port plan and settled questions, were removed.
 
 ## 1. Budget: what one arena costs (measured)
 
@@ -46,8 +42,7 @@ textures, skin and hair, so two draws are enough. The one-handed sword tested ha
 | Merged by material, props instanced, terrain textures in one array: 1 + 12 + 14 + 10 × (2 + 3) | about 77 |
 | Shadow pass on top of the second row | about 40 (estimate) |
 
-About 36,000 triangles are in view. Any GPU that runs OpenGL 4.5 does this without effort. **No level of detail, occlusion or streaming is
-needed for an arena.** The largest memory user will be our own shadow map (2048², 32 bit: 16 MB), not WoW's data. A composed character skin,
+About 36,000 triangles are in view. **No level of detail, occlusion or streaming is needed for an arena.** A shadow map of 2048² at 32 bit would take 16 MB. A composed character skin,
 512² with mips, is 0.17 MB as BC1 or 1.33 MB as RGBA8. Alpha maps as RGBA8, 64² per chunk: 1 MB near the arena, 9.7 MB for the whole map.
 
 ## 2. Coordinates, units, winding
@@ -66,17 +61,12 @@ needed for an arena.** The largest memory user will be our own shadow map (2048�
 | Front face | Counter-clockwise seen from outside, in terrain, WMO and M2 | Agrees with stored normals: terrain 36 of 36, WMO 98.5–99.9 %, human 98.5 % |
 | Texture origin | u right, v down, first row on top. Upload rows as stored; do not flip | Picture |
 
-Importers therefore need **no axis conversion**, only the placement formulas. Triangles keep their file order. Use a view matrix that is a
-proper rotation and OpenGL's default front face. The client's own view space is left-handed with +z forward
-(`Engine/Source/Gxu/Gxu.cpp:331`), which we need not copy.
+So importers need **no axis conversion**, only the placement formulas, and triangles keep their file order. The client's own view space is left-handed with +z forward (`Engine/Source/Gxu/Gxu.cpp:331`); we do not copy that.
 
 ## 3. The formats we must read
 
-To show a human male standing in an arena: **MPQ, DBC, BLP, WDT, ADT, WMO (root and group), M2 with its skin file**. Nothing else. WDL
-(distant mountains), `.anim` (audit 7), liquids and lights come later.
-
 All are little-endian. Chunked files (WDT, ADT, WMO) repeat: 4-byte tag stored **reversed** (`REVM` = MVER), u32 size, data.
-Offsets and counts must be checked against the file; the client trusts them (our rule A2).
+The client trusts offsets and counts; ours are checked against the file.
 
 ### 3.1 DBC
 
@@ -189,7 +179,7 @@ Header `MD20`, version 264. Lists are {u32 count, u32 offset in the file}:
 
 | Offset | List | Element |
 |---:|---|---|
-| 0x1C, 0x2C | Sequences, bones | Audit 7 |
+| 0x1C, 0x2C | Sequences, bones | [Audit 7](audit-7-animation.md) |
 | 0x3C | Vertices | 48 bytes: float3 position, 4 × u8 weight (sum 255), 4 × u8 bone, float3 normal, 2 × float2 uv |
 | 0x44 | Number of skin files (a count only) | |
 | 0x48, 0x58, 0x60 | Colours, transparency, texture movement | Animated tracks |
@@ -199,7 +189,7 @@ Header `MD20`, version 264. Lists are {u32 count, u32 offset in the file}:
 | 0xA0, 0xBC | Boxes for drawing; for collision | float6 + float radius |
 | 0xD8, 0xE0 | Collision indices, points | u16, float3 |
 | 0xF0 | Attachments | 40 bytes: u32 id, u16 bone, u16, float3 position, track |
-| 0x108, 0x120, 0x128 | Lights, ribbons, particles | Later (audit 11) |
+| 0x108, 0x120, 0x128 | Lights, ribbons, particles | [Audit 11](audit-11-feel.md) |
 
 Texture type 0 uses the name; the game fills in every other type: **1 body skin, 2 cape or weapon texture, 6 hair, 8 extra skin, 11–13 creature skins**.
 
@@ -276,8 +266,6 @@ and others); that is normal.
 6. A helm hides by `HelmetGeosetVisData`, named in columns 13 (male) and 14 (female) of the item: columns 1–7 are masks of races (bit = race
    number) for hair, beard, sideburns, moustache, ears, jewellery and eyes. What is hidden gets its plain section: 1, 101, 201, 301, 701, 1601, 1701 (`:3843`).
 
-A request is mixed and, if the setting is on, BC1-compressed on one worker thread, and only changed regions are uploaded.
-
 **Attached models** (`CharacterComponent.cpp:460-531, 2125`): folder `Item/ObjectComponents/` + `Weapon`, `Shield`, `Shoulder` or `Head`, model in columns
 1–2, texture in 3–4 (type 2). Helms add `_` + race prefix + sex letter. Points: 1 right hand, 2 left hand, 0 shield, 11 helm; shoulders 6 (left, first
 model and texture) and 5 (right, second; `:4049`); sheathed 26/27, back 30/31, hip 32/33, shield 28. World matrix = body × bone × move to the point. A weapon in the
@@ -337,115 +325,33 @@ ready skips its draw. The loading screen loops four times, because files name fu
 
 ## 6. Flaws to avoid
 
-| Flaw | Where | We do |
-|---|---|---|
-| Parsing and uploading on the main thread, up to 100 ms | `AsyncFile.cpp` | Decode on workers; the main thread uploads within a fixed budget of 1 to 2 ms |
-| A blocking wait if something is needed now | `AsyncFileReadWait` | No such function; placeholder |
-| Dependencies are found only after parsing | `Map.cpp:2303` | `cook` writes the full list per map; the loading bar is exact |
-| Render state inherited between draws | `GxRsSet` everywhere | Complete pipelines (R4) |
-| One draw per chunk, section and prop | | Merge, instance, texture arrays |
-| Entity code draws its own selection circle | `Unit_C.cpp:23180` | `scene.Frame` has a list of ground marks |
-| Body regions, section groups and arena plates fixed in C++ | Section 4, `Unit_C.cpp:20417` | Tables |
+- **Parsing and uploading on the main thread**, up to 100 ms, and a blocking wait when something is needed now (`AsyncFile.cpp`, `AsyncFileReadWait`). Ours should decode on workers and upload within a fixed time.
+- **Files name further files only once they are parsed** (`Map.cpp:2303`). A complete list for each map makes an exact loading bar.
+- Render state inherited between draws (`GxRsSet`); one draw for each chunk, section and prop.
+- Entity code that draws its own selection circle (`Unit_C.cpp:23180`). Ours is a list in the frame.
 
 ## 7. What OpenGL 4.5 should do differently
 
-- **Textures:** upload BC1/BC2/BC3 directly. Ground textures in one texture array; measured, all of them in the two arenas are 256² DXT1.
-- **Terrain:** one vertex buffer per tile and one indirect draw; alpha maps in an array, one layer per chunk; mix four layers in one pass.
-- **Skinning** in the vertex shader from one buffer with all bones of the frame, so one draw per material.
-- **Character:** one index list per visible set of sections, sorted by material. Compose the skin in a worker, which can be tested without a window.
-- **Sun shadow:** one 2048² map fitted to about 60 yd round the camera, soft edges. Cascades only when maps grow.
-- **Ground circles:** WoW's way (changed 18 December 2026; before, the plan was to project from the depth buffer). `client` takes the few solid triangles round the unit and puts them
-  in `scene.Frame.marks`; `render` draws them again with the picture laid over them. Units are never painted, samples stay smooth and no depth has to be copied.
-  The numbers: half the diagonal of the box in CreatureModelData times the scale, and the root of that, is the radius (`Unit_C.cpp:8403`), 0.85 yd for a human man. The box is as
-  high as it is wide, and the circle fades in the outer sixths of its height (`shadow.cpp:96`, `ProjectTex.cpp:9`). It turns with the camera, and is added to what is behind it.
-- **Depth:** 32-bit float, reversed, near plane 0.2.
-- **Colour:** I believe WoW lights, blends and fogs stored values without gamma correction (*guess*; its shaders were not read). Start that way to look the same.
+Built: BC1 to BC3 uploaded directly; all bones of the frame in one buffer and skinning in the vertex shader; props and bodies in instanced batches; alpha maps in an array; reversed 32-bit depth with the near plane at 0.2 and no far plane; colours without gamma correction, as WoW is believed to do (*guess*; its shaders were not read).
+**Not built, for when it is slow:** ground chunks are still one draw each with four separate textures. All ground textures of the two arenas are 256² DXT1 (*measured*), so one array and one indirect draw would do.
 
-## 8. Port plan by module
+**Ground circles** follow WoW. `client` takes the solid triangles round the unit, `render` draws them again with the picture laid over them, so units are never painted. The radius is the root of half the diagonal of the box in CreatureModelData times the scale (`Unit_C.cpp:8403`), 0.85 yd for a human man.
+The box is as high as it is wide, and the circle fades in the outer sixths of its height (`shadow.cpp:96`, `ProjectTex.cpp:9`). It turns with the camera, and is added to what is behind it.
 
-| Module | Work | Size (lines, guess) |
-|---|---|---:|
-| `formats` | `mpq` (a `FileSource`), `dbc`, `blp`, `wdt`/`adt`, `wmo`, `m2`/`skin`: each a pure function from bytes to our structs | 2,000 |
-| `assets` | `TextureData` (format, mips), `MeshData` (vertices, indices, parts with material and section id), `SkeletonData`, `TerrainData` per tile, `MapData` (placements, dependency list), `CollisionData` | 900 |
-| `cook` | Follows map → tiles → buildings → props → textures; makes loose files; writes collision; joins look tables | 600 |
-| `gpu` | Buffers, BC textures, arrays, pipelines, indirect draws, GPU timing | 1,200 |
-| `scene` | `Frame`: camera, sun and fog values, instances with a part mask and bones, ground marks, 2D lists | 200 |
-| `render` | Passes: shadow, opaque, alpha test, sky, ground marks, transparent, 2D; frustum culling; GPU asset cache | 1,800 |
-| `client` | From a unit's look ids to sections, skin request and attachments; plates; light curve lookup | 700 |
+## 9b. What our readers and renderer confirmed
 
-- WoW's formats end in `formats`. After import there are only our structs and tables, which is what makes the files replaceable.
-- Skin regions, section groups and the order of armour belong to WoW's body and stay inside `formats` (`body_.d`, `armour.d`). Changed on 18 December
-  2026: the plan was a table `body_layout`. Nothing after `formats` knows them, so our own body, with another layout, replaces the reader and not the engine.
-- Collision: terrain triangles (minus holes), WMO by the flag rule, and props' own collision meshes, as `Triangle{a, b, c, blocksSight}`. Leave out
-  what lies outside the playable area: most of Blade's Edge's 87,000 prop triangles are distant rock. Our 4-yard grid (audit 3) can hold the rest.
-- `render` gets the skin as a finished texture and never learns what armour is.
+The tests in `apps/cook` repeat the counts of section 1 for Nagrand and the human, and all agree. A ray straight down at (4055.5, 2935.0) hits the floor at 13.57. For Blade's Edge the reader finds 60 textures instead of 66: some are one name in two spellings, the rest was not looked into.
 
-**Order of work**
-1. `formats`: MPQ, DBC, BLP, with tests.
-2. M2 and skin → a still human with one section set, one texture, the sun (build step 3).
-3. Skin composition, hair, a sword in the hand.
-4. WMO → the Nagrand building and its props.
-5. WDT and ADT → ground, holes, alpha layers; collision data to `game`.
-6. `cook`, dependency list, loading on workers (build step 4).
-7. Shadow, sky colours, fog, ground circles. Then animation (audit 7).
-8. Later: water, transparent sorting and particles, light curves, Blade's Edge, interiors with portals, streaming, WDL.
-
-**Depends on:** audit 7 (bones; without it there are only statues), audit 10 (2D pass, plates), audit 12 (gear → display ids), audit 3 (collision map).
-
-## 9. Tests that need no window
-
-| Test | Expected |
-|---|---|
-| Counts in section 1, for both arenas and the human | Exact numbers; run only when the developer's client is present |
-| Small hand-made files of each format, kept in the repository | Every field; every shortened file gives an error, never a crash |
-| Placement formula | WMO box after the transform = the box in MODF, within 0.01 |
-| Winding | Over 98 % of triangles agree with their normals; terrain 100 % |
-| Alpha | Packed maps give 4,096 values; edges of neighbouring chunks match |
-| BLP | Sizes add up; one block of each kind against values worked out by hand |
-| Skin composition | Each region on its rectangle; armour over skin in the right order |
-| Sections | Human without gear shows 11 sections and 1,110 triangles |
-| Floor | A ray down at (4055.5, 2935.0) in Nagrand hits 13.57 |
-| Culling, sorting, draw list | `render` builds the list without GL: 12 building draws, 14 prop draws |
-
-## 9b. Built on 18 December 2026
-
-`formats`, `gpu`, `render` and the viewer `studio` draw Nagrand Arena and humans in season 8 armour. Steps 1 to 5 of section 8 are done. The tests in `apps/cook` repeat the counts of section 1 for Nagrand and the human with the new
-readers: all agree. For Blade's Edge the new reader finds 60 textures instead of 66; some of those 66 are one name in two spellings, the rest was not checked.
-
-- **The gaps in the ground beside the walls are in WoW's data.** Holes are squares of 8 1/3 yards under a round building, so some stick out. Nagrand's water lies
-  elsewhere, outside the arena.
-- **Sunlight does not come from the sun's disc.** Its direction is always diagonal, towards +x +y, 37 degrees above the horizon at noon and midnight, 20 at six and
-  eighteen o'clock (`WC/DayNight.cpp:1184`).
+- **`cook` only reads a map and prints what it found.** It writes no files; Studio reads the client's own files each time it starts.
+- **The gaps in the ground beside the walls are in WoW's data.** Holes are squares of 8 1/3 yards under a round building, so some stick out.
+- **Sunlight does not come from the sun's disc.** It is always diagonal, towards +x +y, 37 degrees above the horizon at noon and midnight, 20 at six and eighteen o'clock (`WC/DayNight.cpp:1184`).
 - **Sky:** colour bands 2 to 7 lie at 0, 0.17, 0.2, 0.23, 0.24 and 0.25 of a full circle from straight above (`DayNight.cpp:185`).
-- All files needed so far are packed with zlib and none is encrypted.
-- Arenas draw in about 120 to 270 draws. Ground chunks are drawn one by one for now.
-
-## 10. Contradictions with our documents
-
-1. **ARCHITECTURE.md section 3.1** calls WoW formats "useful test input". They are now the main source; section 5, steps 3 to 6, still speaks of the grey
-   human and glTF. Both need changing. glTF stays for our own art.
-2. **CLAUDE.md** says WoW files are never *packed*, while ARCHITECTURE.md has the game load cooked packs. Resolve: `cook` writes loose cooked files to
-   a folder outside the repository, read through the directory source; the pack step refuses anything marked as imported from WoW.
-3. **LOOK.md** wants metres for bodies and yards for maps. All WoW files are in yards; converting one of them puts two scales in one scene.
-4. **LOOK.md** forbids fog. Without it the end of the terrain shows: in Nagrand 1,679 of 2,304 chunks are empty.
-5. **LOOK.md** says collision never comes from a model. WoW's collision shapes are inside the WMO and M2 files, though separate from what is drawn.
-   Say "never from the *drawn* mesh".
-
-## 11. Open decisions
-
-| Question | Suggestion |
-|---|---|
-| Unit in `scene`, `render` and assets | **Yards everywhere.** Convert our own later art on import |
-| Plain distance fog now? | **Yes**, as part of the world, not as an effect; colour from light 1 |
-| Where do cooked WoW files go? | A folder named in a local setting, outside the repository |
-| Colour handling | WoW's way first, so errors are visible by comparison; decide again with our own art |
-| First map | **Nagrand Arena**: one building, no portals, 35 props |
-| Particles on torches and the like | Leave them out until step 8 |
-| WoW's horizon buffer, distance lists, skin files for few bones | Leave them out |
+- We use light 1 at noon everywhere. Fog starts at a share of its end distance: end = band 0 / 36, start = end × band 1.
+- All files needed so far are packed with zlib and none is encrypted. Arenas draw in about 120 to 270 draws.
 
 ## 12. Not checked
 
-- **No comparison with the running client.** The pictures were judged by eye. Their light was invented, so colours from the tables are untested.
+- **No comparison with the running client.** The pictures were judged by eye.
 - Ground texture repeat (one per cell) is a guess. The shader files were not read: specular, window and reflection materials are unknown.
 - M2: transparent batches, second texture layers, colour and transparency tracks, billboards, particles and ribbons were read but not drawn. The
   section's "level" (believed to extend the first index past 65,535) is unverified; the human does not use it.
@@ -453,7 +359,7 @@ readers: all agree. For Blade's Edge the new reader finds 60 textures instead of
   Orgrimmar and Lordaeron were only listed.
 - Water was not drawn. Nagrand has old-style water in 14 chunks; where it lies was not looked at. MH2O was only parsed.
 - Prop rotation inside WMOs was judged from the picture only. `Light.dbc` positions were not compared with a known place.
-- Armour: one mixed plate set; no robe, cape, helm, shoulders, tabard or shaped gloves. Only the human male was parsed.
-- Glow, weather, grass, world text and most of the shadow code were skimmed. Line counts and the shadow draw count are estimates.
+- Bodies: only the human male was counted here.
+- Glow, weather, grass, world text and most of the shadow code were skimmed. The shadow draw count is an estimate.
 - The decompilation may contain errors: 4-bit alpha in armour is indexed there (`CharacterComponent.cpp:1021`) in a way that looks wrong. The client used
   is a repack; its map and model files are presumed original.

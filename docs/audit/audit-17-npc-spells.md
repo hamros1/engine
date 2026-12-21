@@ -1,11 +1,11 @@
 # Audit 17: what our classes can learn from WoW's NPC spells
 
-19 December 2026. Bosses and creatures use the same kind of spell as players (audit 2), but theirs are made to be seen and answered. This lists the ones worth borrowing from.
-**These are ideas and not decisions. Nothing here may be built before the user has put it into [DESIGN.md](../DESIGN.md).** The changes to the living weapon in section 2 are in
-DESIGN.md already, because the user asked for that.
+Which spells of bosses and creatures are worth borrowing from. Used so far: Strain that shows on the body, and Infest that passes on after a death.
+The talent on a broken Harden is agreed, but not built.
+**The rest are ideas and not decisions. Nothing here may be built before the user has put it into [DESIGN.md](../DESIGN.md).**
 
 **Sources.** The spell ids in the 563 scripts of bosses and areas in CMaNGOS (5,559 different spells that exist), joined with name, cast time, effects and text from WoW 3.3.5a's own
-Spell.dbc, which has 49,839. Generic ones such as Cleave were dropped by a script and the remaining 1,050 or so read as one line each. Where a spell only shows a dummy effect, its
+Spell.dbc, which has 49,839. Generic ones were dropped by a script and the remaining 1,050 or so read as one line each. Where a spell only shows a dummy effect, its
 tooltip is the source. What is marked **[memory]** was not looked up. Damage is never taken over: it is made for 10 to 40 players.
 
 ## 1. What they do better than player spells
@@ -18,15 +18,15 @@ tooltip is the source. What is marked **[memory]** was not looked up. Damage is 
 5. **The opponent gets a choice.** Break the shield and make him stronger, or wait (Shield of Runes 62274).
 
 **What not to take:** stuns of 5 to 10 s, taking control of a player, fear, silence for a whole group, and killing at once. They suit a fight that a group practises for weeks. Against a person they
-only take the game away. DESIGN.md already says that control is never taken away for a show.
+only take the game away.
 
 ## 2. Living weapon: three changes
 
 | Change | From | Why |
 |---|---|---|
-| **Strain shows on the body:** it grows in four steps, at 25, 50, 75 and 100 | Blood Power 72371: Saurfang grows with each point | The opponent sees an ultimate coming without a number. It changes no rule |
-| **Talent, melee:** when an opponent breaks Harden, the next Impale within 10 s needs no wind-up. Instead of "hurts attackers" | Shield of Runes 62274: absorbed completely, it gives the caster more damage (62277) | Hurting attackers did nothing against a caster. Now both opponents have a choice: break it, or wait 5 s |
-| **Infest goes on after a death:** whoever dies with it passes it to the nearest of their allies within 10 yards | Necrotic Plague 70337 jumps when its target dies | Horror, and a reason to keep apart. It does nothing in 1v1 |
+| **Strain shows on the body:** it grows in four steps, at 25, 50, 75 and 100 | Blood Power 72371: Saurfang grows with each point | The opponent sees an ultimate coming without a number. It changes no rule. Built |
+| **Talent, melee:** when an opponent breaks Harden, the next Impale within 10 s needs no wind-up. Instead of "hurts attackers" | Shield of Runes 62274: absorbed completely, it gives the caster more damage (62277) | Hurting attackers did nothing against a caster. Now both opponents have a choice: break it, or wait 5 s. Not built |
+| **Infest goes on after a death:** whoever dies with it passes it to the nearest of their allies within 10 yards | Necrotic Plague 70337 jumps when its target dies | Horror, and a reason to keep apart. It does nothing in 1v1. Built |
 
 **Looked at and left out**
 
@@ -35,7 +35,6 @@ only take the game away. DESIGN.md already says that control is never taken away
 | Pin holds the target on a spike until allies break it | Bone Spike Graveyard 69057, 69065 | Pin lasts 2 s, too short for anybody to help. Good for a later class or healer |
 | Open Core as a beam that sweeps the ground | Dark Glare 26029, Focused Eyebeam 63346 | That is aiming at a place, and we chose tab targeting |
 | Overgrowth costs health each second | Burning Adrenaline 18173 | It already makes you take 20% more. Two prices are hard to read |
-| Crystals break out of the ground one after another | Crystal Spikes 47958, Pursuing Spikes 65920 | Good as the *look* of Burst, when effects are made |
 
 ## 3. Machine body: Heat
 
@@ -64,14 +63,12 @@ and afterwards you are Brittle. Who reaches the top by accident only gets Brittl
 |---|---|---|---|
 | Gravity Bomb 63024 | XT-002 | After 9 s the marked one draws everybody near into them | **Collapse.** The mark gives time to run from the target |
 | Gravity Well 47756 | Telestra | For 6 s it pulls all near to the caster | Collapse as something held, that can be interrupted |
-| Black Hole 46282 | M'uru | A hole that draws in what comes near | The look of it |
 | Suspension 31719 | Black Stalker | The target floats. Any damage frees it | **Grip.** Good for a 2v2: one is out, as long as nobody hits them |
 | Squeeze 64125, Stone Grip 62166 | Yogg-Saron, Kologarn | Holds somebody in the air until allies have done enough damage to the arm | Crush. **Allies can answer it,** which fits team modes |
 | Shock Vortex 72037 | Prince Valanar **[memory]** | 1.5 s later a place throws everybody away | Shockwave at a place |
 | Kinetic Bomb 72053 | The same | A ball sinks, and every hit lifts it again. On the ground it explodes | A tug of war over one thing. An objective, more than an ability |
 | Throw Saronite 68788 | Garfrost | Throws a block. It stays, and one can hide behind it **[memory]** | **Debris that leaves cover.** Space in the truest sense, for both sides |
 | Repelling Wave 74509 | Baltharus | Throws everybody far back after 1 s | Shockwave |
-| Gravity Lapse 39432 | Kael'thas | Everybody floats | Too much for PvP, except as a map |
 | Brain Link 63802 | Yogg-Saron | Two enemies are hurt while they are more than 20 yards apart | Ties two opponents. Strong idea for 2v2 and more |
 | Protective Bubble 54306 | Ichoron | 99% less damage, and each hit takes a charge away | **Shield** for the support: many small hits break it, one big hit does not |
 
@@ -97,7 +94,7 @@ The richest. Marks that are set off later are what bosses do most.
 **An answer to the open question** what the healer does with marks: it marks an *enemy*, and allies who hit the marked one are healed. Rune of Blood 72410 does that for Saurfang. The healer then has to
 look at the enemy team as well, can be read by it, and has a reason to be near the fight. Tab targeting needs no second target for it.
 
-## 6. My recommendation
+## 6. Recommendation
 
 | Class | Take first |
 |---|---|

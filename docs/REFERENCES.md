@@ -1,7 +1,7 @@
 # Pictures to look for
 
-Characters whose look or powers inspire our four classes, noted for the user on 19 December 2026. The descriptions are from memory and were not checked against
-pictures. Some results are gory or contain spoilers. The classes and abilities are in [DESIGN.md](DESIGN.md#the-four-classes).
+Characters whose look or powers inspire our four classes, noted for the user on 19 December 2026. For whoever designs a body, weapon or effect; nothing in the code uses this file.
+**The descriptions are from memory and were not checked against pictures.** Some results are gory or contain spoilers. The classes are in [DESIGN.md](DESIGN.md#the-four-classes). What the scenes teach about a fight is in [IDEAS.md](IDEAS.md#what-anime-teaches-about-a-fight).
 
 **How to use them.** Take a principle from each, such as where a weapon grows, how an attack warns, or a mood, and mix several. Our characters must not be recognisable as
 one of these: no copied face, costume, emblem, name or model. Keep collected pictures outside the repository; they belong to others and are never committed or shipped.

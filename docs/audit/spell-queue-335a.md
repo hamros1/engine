@@ -1,16 +1,16 @@
 # Spell queuing in WoW 3.3.5a
 
-19 December 2026 · Build 12340 · Supplement to [audit 2 §3](audit-2-spells.md#3-cast-time-pushback-channels-autorepeat-next-swing-queue)
+What build 12340 does when a spell is pressed before the last one is finished, and what is known of the original server. It is the evidence behind our 400 ms window
+(`queueMs` in `data/tuning/tuning.txt`, `game/cast_.d`). See also [audit 2 §3](audit-2-spells.md#3-cast-time-pushback-channels-autorepeat-next-swing-queue)
 and [audit 11 §4](audit-11-feel.md#4-from-key-press-to-answer).
 
 **A second Frostbolt could follow the first without a gap.** Once the local cooldown allowed it, the client could send the second
-request while the first bar was still filling. A refusal of the second request left the first cast running. Wrath players called
-this queuing. The surviving evidence establishes the client behaviour much more precisely than the original server's timing.
+request while the first bar was still filling. A refusal of the second request left the first cast running. The client's
+behaviour is well established, the original server's timing is not.
 
 ## What happens when you press again
 
-The examples assume an ordinary player spell, a valid target, sufficient mana and no movement or interruption.
-The default action button acts on **key release** (`Interface/FrameXML/ActionButton.lua` lines 15–43). Times below refer to that action.
+For an ordinary spell with a valid target and enough mana. The default action button acts on **key release** (`Interface/FrameXML/ActionButton.lua` lines 15–43).
 
 | Situation | Build 12340 |
 |---|---|
@@ -21,9 +21,8 @@ The default action button acts on **key release** (`Interface/FrameXML/ActionBut
 
 ### Two clocks in a Frostbolt
 
-I read the enUS client archives in patch order using `~/engine-research/tools/mpq.py`. These are **base** values from
-`DBFilesClient/Spell.dbc` (49,839 rows) and `SpellCastTimes.dbc`, before talents and haste. The last column is the start
-recovery category and duration, the global cooldown (GCD). A spell's own category is a separate field.
+Base values from `Spell.dbc` and `SpellCastTimes.dbc`, before talents and haste. The last column is the start
+recovery category and duration, the global cooldown (GCD).
 
 | Spell ID | Cast time row | Cast time | GCD |
 |---|---:|---:|---:|
@@ -39,7 +38,6 @@ starts on receipt of the start packet. A key pressed with 300 ms left on the bar
 
 After **Ice Lance** there is no long cast extending past its GCD. A second ordinary spell sharing category 133 must
 pass the local cooldown check. **Counterspell** has no such start recovery, but still has its own restrictions.
-These examples do not describe channel clipping, auto-repeat, next-swing attacks or explicit cancellation.
 
 ## Client evidence
 
@@ -94,10 +92,6 @@ how many follow-ups were retained, or which of two eligible follow-ups won. Back
 a held request from one arriving just after completion. The GCD allowance, batching of combat events and a spell queue
 are three different mechanisms. A later setting's introduction date cannot date the first early cast.
 
-To test a historical claim, look for a timed record of **one** early input, its send, and the first spell's completion
-and next start or refusal. For replacement, look for two distinct follow-ups sent before the first launch, with no further
-input. Exact server cutoffs require server timing or equivalent evidence. Replaying a modern emulator tests its own policy.
-
 ## Server implementations compared
 
 Paths are under `~/engine-research/emulators`. These sources disagree.
@@ -113,7 +107,5 @@ For AzerothCore see `World/WorldConfig.cpp` 739–740, `Handlers/SpellHandler.cp
 
 ## Our rule
 
-[GAMEPLAY §4](../../GAMEPLAY.md#4-a-cast-step-by-step) describes our **400 ms** choice. At 60 ticks per second that is
-24 ticks, inclusive. Our server can hold one request per caster behind a cast, GCD or spell cooldown. A newer eligible
-queued request replaces it. A ready command can run before the queue is retried. Studio shows the first predicted bar
-immediately and keeps it through repeated presses. This research changes no timer, packet or game rule.
+[GAMEPLAY §4](../../GAMEPLAY.md#4-a-cast-step-by-step) describes it. The window is **400 ms** (ours), 24 ticks inclusive. The server holds one request for each caster behind a cast, GCD or spell cooldown,
+and a newer eligible request replaces it. A ready command can run before the queue is tried. The first predicted bar shows at once and stays through repeated presses.

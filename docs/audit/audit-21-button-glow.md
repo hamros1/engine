@@ -1,6 +1,7 @@
 # Audit 21: buttons that light up
 
-20 December 2026. The user asked how later WoW lights up a button when an ability gets a bonus. Nothing here is decided.
+How later WoW lights up a button when an ability gets a bonus, and what ours does. Built: `client/buttons.d` draws it and `Models.glows` in `client/models.d` decides it.
+It shows for Impale and Beam at three stacks. [LOOK](../../LOOK.md#effects) describes the picture.
 
 Read in the user's own Midnight client (12.1.5.70961): `Ui/SpellActivationOverlay.cpp` in the decompilation, the table
 `SpellActivationOverlay`, and the interface files `Blizzard_ActionBar/Shared/ActionButtonSpellAlerts` (Lua and XML),
@@ -46,13 +47,10 @@ The icon stays readable in the middle. All buttons have the same colour and the 
 134 of the 923 rows also show a picture around the middle of the screen, with a sound. It fades in over 0.2 s, pulses by
 8% once a second and fades out over 0.1 s. The player can turn it off or make it fainter. Most procs use the button alone.
 
-## Proposal, ours
+## Ours
 
-- Impale glows at three stacks, and Beam at three stacks. Nothing at one or two: the lights on the hands show those.
-- No new table. A button glows while the player has an aura at its maximum whose `atMaxStacks` effect names one of the
-  spell's tags in `affects`. The rows of the rhythm already say this.
-- It follows WoW on cooldown, and in starting in 0.7 s, repeating each second and ending at once.
-- Only the player sees it. The opponent reads the hands.
-- Our own drawing in both sets. WoW's pictures are from a later client than the 3.3.5a one we may read stand-ins from.
-- No picture in the middle of the screen. In PvP the opponent has to be seen there.
-- A Shard that comes back does not glow. That would be most of the fight.
+- No table of its own. A button glows while the player has an aura at its maximum whose `atMaxStacks` effect names one of the spell's tags in `affects`.
+- As WoW, it glows on cooldown and without a target, starts in 0.7 s, repeats each second and ends at once. A refresh keeps its phase.
+- Nothing at one or two stacks: the lights on the hands show those. The opponent reads the hands, and only the owner sees the button.
+- Our own drawing, a gold edge with two lights that run around it.
+- No picture in the middle of the screen, where the opponent has to be seen. A Shard that comes back does not glow, because that would be most of the fight.

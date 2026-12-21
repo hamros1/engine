@@ -1,18 +1,17 @@
 # Audit 19: WildStar's telegraphs and abilities
 
-19 December 2026. The user asked whether telegraphs, shapes on the ground that show where an attack hits, suit our game.
-**These are ideas and not decisions. Nothing here may be built before the user has put it into [DESIGN.md](../DESIGN.md).** WoW 3.3.5a stays the base for rules and numbers.
+Do telegraphs, shapes on the ground that show where an attack hits, suit our game? Yes as a warning for a few heavy attacks and for areas, no as the way of aiming.
+None is in our code: Open Core is a beam at the target, and Burst a ring that shows its true radius. A line for Open Core is proposed in [DESIGN.md](../DESIGN.md#proposed-not-decided), not decided.
+**Nothing here may be built before the user has put it into DESIGN.md.**
 
 **Sources.** The game tables and English texts of client build 16042 on the developer's machine, read with a script of our own. The same client in Ghidra, for the function that builds the shapes.
-NexusForever, a server emulator, for when a hit is decided. All were read, and nothing was copied. The 192 class abilities are those in the table `SpellLevel`, at their first tier. Lengths are WildStar's metres.
+NexusForever, a server emulator, for when a hit is decided. The 192 class abilities are those in the table `SpellLevel`, at their first tier. Lengths are WildStar's metres.
 
 ## 1. Answer
 
-**Yes for a few heavy attacks and for areas. No as the way of aiming.** Tab targeting stays as decided.
-
 - In WildStar the shape *is* the aiming: 190 of the 192 class abilities have one. Taking that over would be another game, and would undo a decision.
 - As a *warning* it fits us well. It gives a strong attack an answer that the opponent can see, which is the first proposal in DESIGN.md, and it is dramatic.
-- [LOOK.md](../../LOOK.md) already says that area attacks get a thin outline on the ground at their true size. This is the next step from there.
+- [LOOK.md](../../LOOK.md) already asks for a thin outline on the ground for area attacks.
 
 ## 2. What WildStar does
 
@@ -50,7 +49,7 @@ The article itself could only be read in part, so this is not confirmed. WildSta
 | The other classes' areas | Circles that stay | Places on the ground are the psychic's whole idea |
 
 **Cost.** The rules know the caster, the target and a circle around the caster. New are a line, perhaps a cone, a place on the ground, and a shape that stays. The client must draw outlines that follow
-the terrain. That belongs after the first simple effects (step 2 in the [order](living-weapon-numbers.md#9-what-is-missing)), and not in step 4d1.
+the terrain. That does not belong in step 4d1.
 
 ## 4. Ideas from the abilities
 
@@ -72,12 +71,10 @@ the terrain. That belongs after the first simple effects (step 2 in the [order](
 
 ## 5. Recommendation
 
-Agree to the two uses in section 3 and try **Open Core as a line** when the ultimates are built. If players dodge it sometimes and not always, the idea works.
-Until then nothing changes in the running step.
+Agree to the two uses in section 3 and try **Open Core as a line** after the targeted beam has been played. If players dodge it sometimes and not always, the idea works.
 
 ## 6. Not checked
 
 - Nobody has tried a shape in our game. The 1 s is an estimate from the delay, and not a measurement.
 - When the real server decided a hit is known only from the emulator. The client's drawing was read in one function, not followed to the screen.
 - Later tiers and the AMP talents of WildStar's classes were not read.
-- Damage numbers were not compared. WildStar's health and gear are on another scale.

@@ -1,8 +1,7 @@
 # Ability tooltips: what WoW does, and our texts
 
-20 December 2026. Agreed by the user: ability tooltips are built after the rhythm (procs, stored Shards, Infest after a death) and before the test of whether the living weapon is fun.
-WoW's layout, colours and wording for the fixed lines; the box in the bottom right corner; numbers from our rules; a short text of its own for each effect that stays.
-The revised descriptions and names were approved on 20 December 2026.
+How WoW 3.3.5a builds a tooltip, and what ours does differently. Built: `client/tooltips.d` (texts and values) and `client/tooltipbox.d` (layout), with rows in `data/classes/spell_texts.txt`,
+`data/ui/tooltip_texts.txt` and `data/ui/dispel_types.txt`. Descriptions and names were approved by the user on 20 December 2026. The rules for amounts are in [GAMEPLAY §6](../../GAMEPLAY.md#button-and-aura-descriptions).
 
 ## 1. What WoW 3.3.5a does
 
@@ -25,59 +24,38 @@ Read in the client, `UIUtil/Tooltip.cpp` (`CGTooltip::SetSpell`, `SetBuff`, `Cal
 - `UIUtil/Tooltip.cpp:SetTooltipUnitAura` adds a yellow line for a timed aura. `CGTooltip::GetDurationString` truncates seconds below a minute and rounds minutes up.
   `AuraButton_OnUpdate` in BuffFrame.lua refreshes the tooltip under the pointer. The XML anchors use 10 and 40, the C++ sizing constants 10.24 and 38.4.
 - `SetBuff` uses Spell.dbc and SpellDispelType.dbc, showing the name only when immunity is possible.
-  Ice Barrier 43039, Icy Veins 12472, Ice Block 45438 and Fingers of Frost 44544 are Magic. Stealth 1784 has no visible label.
-  Fireball 42833 has no dispel type. Keep its existing blue border independently.
+  Ice Barrier, Icy Veins, Ice Block and Fingers of Frost are Magic. Stealth has no visible label, and Fireball 42833 has no dispel type.
 - **Numbers.** The text holds variables and whole formulas. Rake's second number is `${$m2*3+$AP*0.18}`: the share of attack power is typed into the text, apart from the rule that deals the damage.
 - Melee texts name the bonus and not the total: Sinister Strike 48638 and Slam 47475 say weapon damage *plus* a number.
 
 ## 2. What we do differently
 
 - The text names an effect and what to show, never a formula or a number. The value comes from the function that the rule itself uses.
-- Damage is shown before anything on the target's side: armour, resistance, critical hits and absorbs are not in it. WoW does the same.
+- Damage is shown before anything on the target's side, as in WoW: armour, resistance, critical hits and absorbs are not in it.
 - A text that names an effect or a value that its spell does not have fails when the content is loaded.
+- The box sits at the bottom right, or just above the bar if it would cover it.
+- The button rounds a fraction of a second up. The tooltip cuts it off, as WoW does.
 
-## 3. Shared rows
+## 3. The rows
 
-The complete wording lives in [spell_texts](../../data/classes/spell_texts.txt), with separate
-`text`, `readyText`, `auraText` and `readyAuraText` for the spell. At maximum stacks the same condition
-as the button glow selects the active wording. Aura descriptions work for either player's effects.
-Rogue and Mage have fixed lines only. The remaining time follows the actual aura, including refreshes
-and diminishing returns. For a button the remaining time includes lockout and excludes global cooldown.
+- A spell has `text`, `readyText`, `auraText` and `readyAuraText`. The "ready" ones are used under the same condition as the [button glow](audit-21-button-glow.md).
+- An aura text works for either player's effects. Rogue and Mage have fixed lines only.
+- Values of an effect, by its position: `damage`, `bonus`, `amount`, `total`, `period`, `radius`, `percent`, `travelDistance`. Values of the spell: `duration`, `maxStacks`, `stackDuration`, `castReduction`,
+  `maxUses`, `recharge`, `restoreChance`, `spreadRadius`.
+- `dispel_types` gives a label and a border for harmful effects, and `spell_looks.dispel` names the type. Infest, Burst and Pin show Magic by agreement. This is display only.
+- The remaining time follows the actual aura, including refreshes and diminishing returns. For a button it includes a school lock or the next stored use, and leaves out the global cooldown.
 
-The two sets share `tooltip_texts` and `dispel_types`. The latter supplies a label and a default
-harmful border. `spell_looks.dispel` names the type. Explicit border overrides remain possible.
-Infest, Burst and Pin show Magic by agreement. This is display information only.
+## 4. Amounts of somebody else's effect
 
-## 4. Checking amounts
+The caster can be hidden or dead, so never use the viewer's stats, the unscaled minimum of the effect or damage after the target's defences.
 
-See [GAMEPLAY §6](../../GAMEPLAY.md#button-and-aura-descriptions). The current fixed builds give
-638 per Rend tick and 1165 per Infest tick. The observed caster may be hidden or dead. Never use
-the viewer's stats, the unscaled effect minimum or damage after a target's defences as the amount.
+- Without a live aura the text shows the base amount, 638 for a tick of Rend and 1,165 for one of Infest. That needs exactly one build for the class and level. Loading refuses a roll, combo scaling
+  or a stack amount that could change it.
+- **A live aura shows its recorded tick amount** from the reliable aura message, because Overgrowth can change it at launch.
+- A spell with a minimum range shows both ends, from the same `inRange` as the button and the server.
 
-## 5. What to check
+## 5. What to check by hand
 
-- `GameTooltip_SetDefaultAnchor` in `gametooltip.lua` places the default tooltip at bottom right.
-  `GameTooltip_Hide` is the handler for leaving the widget. Our window also clears hover on exit
-  or focus loss. Regaining focus restores it only if the pointer is inside. Check with two windows,
-  changing focus without moving the pointer and crossing without changing focus.
-- Our placement rule compares the tooltip and outer button borders in screen pixels. Check Stealth, Slash and Shard
-  in both sets at 960×1080 (above the bar) and 1920×1080 (bottom right).
-- A button reads the current cost, range and modified cast and cooldown times. The remaining
-  line follows the same `freeFrom` as the owner timers, including a school lock or the next
-  stored use when empty. The later global cooldown overlay on the button is independent.
-  The existing button rounds a fraction up, while the tooltip truncates it as WoW does.
-- `class_spells` supplies the class and minimum level. Distinct eligible levels come from
-  `class_stats`. Require exactly one build. The rules add its passives and calculate the stats
-  from its equipment. Reject a roll, combo scaling, variable stack amount or temporary modifier
-  that could change the snapshot. No level, class, spell or target is assumed by the query.
-- Shared [fixed wording](../../data/ui/tooltip_texts.txt) and [dispel labels](../../data/ui/dispel_types.txt)
-  work in both sets. The numeric references are `damage`, `bonus`, `amount`, `total`, `period`,
-  `radius` and `percent` on an effect, and `duration`, `maxStacks`, `stackDuration`, `castReduction`,
-  `maxUses`, `recharge`, `restoreChance` and `spreadRadius` on the spell or its linked rows.
-- [Studio tests](../../apps/studio/test/engine/apps/studio/test/tooltips.d) exercise the real data, both
-  views through the server with and without delay and loss, damaged input rows, resizing and
-  the random stream. The [rhythm tests](../../apps/studio/test/engine/apps/studio/test/rhythm.d)
-  also inspect a transferred effect and corrections to an incorrectly predicted cast.
-
-A spell with a minimum displays both ends in the range line. The same inRange check drives
-the button and admission. An away displacement reads {1.travelDistance} from its effect row.
+- Two windows: change focus without moving the pointer, and leave and re-enter without changing focus. Leaving or losing focus hides the box; it returns only if the pointer is inside.
+- At 960×1080 (above the bar) and 1920×1080 (bottom right), in both sets: Stealth with the Rogue, Slash and Shard with the living weapon in `free`.
+- Automatic tests: [tooltips.d](../../apps/studio/test/engine/apps/studio/test/tooltips.d) and [rhythm.d](../../apps/studio/test/engine/apps/studio/test/rhythm.d).

@@ -254,7 +254,7 @@ interpolation, `ui`, finish a bounded number of GPU uploads, `render`, swap.
    `platform` unnoticed through `gpu`. A small tool, `tools/checkdeps`, must read the table above, scan
    `import` lines and fail on anything not listed. Run it with the tests. It also compares each
    `dub.json` with the table and enforces P1 and the import part of G5.
-4. **One command.** `tools/check.sh` runs the import check, every test and a release build of each module.
+4. **One command.** `tools/check.sh` runs the import check, every test and a release build of each module, all modules at once.
 5. **The server build.** It links no GL, X11 or audio library. If it needs one, a layer has leaked.
 
 ## 3. Data contracts
@@ -417,7 +417,7 @@ T decode(T)(const(ubyte)[] body_);          // the whole body or an exception
 connection. No version number to forget. **Frozen forever:** opcode 1 is `Hello` and its first 8 bytes are the hash, opcode 2 is `Refused`. The
 server reads the hash before it decodes the rest, so even a client with another `Hello` is told "update your client".
 
-Further rules, from [audit 8](docs/audit/audit-8-connection.md), which lists the 28 messages of the slice:
+Further rules, from [audit 8](docs/audit/audit-8-connection.md), which lists the 29 messages:
 
 - The message declares its channel, the session state it is allowed in, its highest rate and its largest size. The call site chooses nothing.
 - Everything the server says about the world carries its tick. The two channels are not ordered against each other.
@@ -464,7 +464,7 @@ returns when the socket would block. `receive` continues pending writes while po
 and frames already given to the transport remain available to the peer. On failure the connection closes immediately. See [audit 8](docs/audit/audit-8-connection.md),
 section 6.4.
 
-**Encryption.** TLS 1.3 over TCP with OpenSSL 3.5, for `auth` and for the gate, both channels in one connection, with the delay algorithm off. WoW,
+**Encryption.** TLS 1.3 over TCP with OpenSSL (tested with 3.0.13), for `auth` and for the gate, both channels in one connection, with the delay algorithm off. WoW,
 Guild Wars 2 and Final Fantasy XIV use TCP too. The price is known: one lost packet delays everything behind it, and at 100 ms ping with 1% loss an enemy is then
 shown to jump up to 3.4 yards ([audit 14](docs/audit/audit-14-prediction.md)). If testers suffer from it, `unreliable` moves to QUIC or DTLS behind the same
 interface. No cryptography of our own, and no plain text mode, also not in development.
@@ -736,3 +736,18 @@ client.predict.snapshots accepts the freshest owner report separately from the
 snapshot acknowledgement. Both use the same jump-aware client.predict.moving
 replay and game.control.predict. Public positions stay on view.track. Only the
 origin tag of an interval affects stride. No second clock or solver.
+
+## Secondary power from damage
+
+The optional class rule in power_gains selects a distinct fixed pool. Game owns
+earning, thresholds and affordability. The area projects the same pool for each
+recipient. SpawnUnit and Vitals append one byte named secondary. Reconstruct the
+selected pool on entry and update alongside the primary without predicting hits.
+Only actual aura state represents a transformation. No movement snapshot changes.
+
+PowerKind also names strain (next wire id 4) so the exhaustive game-to-wire
+translation still holds. Existing primary tags and their values stay intact.
+
+AuraState and AuraChanged also carry tickDamage, the whole outgoing periodic
+snapshot before defences. Four reliable bytes per aura raise the largest
+SpawnUnit body to 1,351 bytes. Re-entry and ordinary updates use the same value.

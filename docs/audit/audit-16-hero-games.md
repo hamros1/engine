@@ -1,10 +1,9 @@
 # Audit 16: builds and readability, and the living weapon
 
-19 December 2026. **Partly done.** Covers how PvP games let players choose a build, what makes fighters readable, and how three series show a weapon that is
-alive. Not covered: objectives, respawn, ultimates, time to die.
+How PvP games let players choose a build, what makes fighters readable, and how three series show a living weapon. It stands behind the talents and silhouettes in [DESIGN.md](../DESIGN.md);
+no talent can be chosen in our code yet. **Partly done:** objectives, respawn, ultimates and time to die are not covered, and are needed before 6v6 (step 4g).
 
-**Limits.** Read from web pages by two research agents; the pages were not checked a second time. The details of the series come from fan wikis and Wikipedia,
-not from the originals. "Summary" means that only a search summary was seen.
+**Limits.** Read from web pages on 19 December 2026 and not checked a second time. The details of the series come from fan wikis and Wikipedia. "Summary" means that only a search summary was seen.
 
 ## 1. How others let players choose
 
@@ -37,8 +36,8 @@ Principles only. No character, name or design of theirs is used.
 
 ## 3. What our rules have for it
 
-Read in `game/source/engine/game/defs.d` (`EffectKind`, `AuraKind`, `Power`).
+Read in `game/source/engine/game/defs.d` (`EffectKind`, `AuraKind`, `TargetState`).
 
-- **There:** weapon and spell damage, damage over time, stun, root, slow, absorb, interrupt, more damage done and taken, casts that can be interrupted, circles around the caster.
-- **Missing:** being pulled to a target or an ally, a resource that fills by fighting, healing, hurting attackers, charging while moving, more charges of one ability,
-  "hits harder on a target with my bleeding" (only *frozen* exists), protection from interrupts, choosing a spec and talents.
+- **There:** weapon and spell damage, damage over time, stun, root, slow, absorb, interrupt, more damage done and taken, circles around the caster, being moved to or from a target,
+  a resource that fills by fighting (`power_gains`), stored uses of one ability.
+- **Missing for the agreed talents:** choosing a talent, charging while moving, "hits harder on a target with my bleeding" (only *frozen* exists), protection from interrupts, healing, and an effect when an opponent breaks a shield.

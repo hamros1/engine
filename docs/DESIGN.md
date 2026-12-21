@@ -25,13 +25,13 @@ first decided to start with WoW's Rogue on assets that are free to use. That sho
 | Who you play | A **class**, which says where the power comes from, with a **spec**, which says how you fight: melee, caster or healer | The spec sets the abilities, the ultimate and the silhouette |
 | The classes | Four: living weapon, machine body, psychic, curse user. [Below](#the-four-classes) | One at a time. Not every class has every role |
 | Abilities | About 5 to 7 for each spec, and one ultimate. Dash is beside them, on a key for movement | Far fewer than a class in WoW |
-| Talents | Three rows for each spec, one of two in each row | Eight builds for each spec. A talent changes how an ability works. The opponent sees the choices before the round |
+| Talents | Three rows for each spec, one of two in each row | Eight builds for each spec. A talent changes how an ability works. The opponent sees the choices. They unlock one row at a time during the match (21 December 2026) |
 | Main mode | Two teams over an objective, with respawn. **First: one control point** | Built from objective kinds in rows, as GAMEPLAY §6 says. An escorted payload can follow as a second kind |
 | Size of the main mode | 6v6. Which roles a team needs is [open](#open-for-the-user) | No rule in the code may assume it |
 | Changing class, spec or talents | During a match, only while dead or at the spawn | A player's unit can change its class. Client, server and messages must allow for it |
 | Smaller mode | Arena: 1v1, 2v2, 3v3, 5v5 | Elimination, as now |
 | Pace | Faster than WoW, by **faster actions, not faster deaths**, and in **bursts**: approach, burst, impact, recover | Short global cooldown, much movement, little waiting. One burst takes a fifth to a third of a health bar and can be answered |
-| Drama | Every big hit changes the situation: hits that move you, transformation, last stand, clash, a real finish | Effects and glow are allowed where they tell something. Control is never taken away for a show |
+| Drama | Every big hit changes the situation: hits that move you, transformation, last stand, a real finish | Effects and glow are allowed where they tell something. Control is never taken away for a show |
 | Stats | Fixed for each spec. A critical hit adds 50% | Nothing is collected. Choices come from talents |
 | What we do better | **PvP balance** | It decides when two wishes collide |
 | Gear | **Equal for everyone** | Rewards are looks and rank. No trade, vendors, auction or loot |
@@ -62,8 +62,7 @@ Something alive is part of the body and grows into weapons. Agreed by the user o
 - **Dash:** a short burst in the direction of movement.
 - **Harden:** the skin becomes armour that absorbs damage for a moment, also while stunned.
 - **Strain:** fills by dealing and taking damage, and pays for the ultimate. The body shows it and grows in four steps.
-- **Last stand:** once a round, below 25% health, Strain fills faster for a moment.
-- **Clash:** two heavy attacks that would land together cancel each other and throw both back.
+- **Last stand:** once a round, below 25% health, Strain fills faster for a moment. **Waits** until the user has played with Strain (21 December 2026).
 
 | | Melee | Caster |
 |---|---|---|
@@ -84,7 +83,14 @@ Something alive is part of the body and grows into weapons. Agreed by the user o
 |---|---|---|
 | Movement | Lunge has two charges, or slows the target | Lunge can also pull you to an ally, or has two charges |
 | Attack | Impale is faster, or hits harder on bleeding targets | Beam can be charged while moving, or hits harder on infested targets |
-| Defence | Harden heals you a little, or, when an opponent breaks it, makes the next Impale ready at once | Harden stops interrupts, or Burst roots instead of slowing |
+| Defence | Harden heals you a little, or, when an opponent breaks it, gives back the Energy that Lash costs | Harden stops interrupts, or Burst roots instead of slowing |
+
+**What the user wants changed,** said on 21 December 2026. The user agreed to these directions the same day; the approved numbers are in [ROADMAP](ROADMAP.md#batch-2-it-should-feel-like-a-ninja).
+
+- A ninja runs fast: faster than WoW, with a low run.
+- A new Lunge: the tendril hooks the enemy, a leap, a landing in a strike pose. Dash is fine.
+- Energy and Mana go. **Growths** on the body (a working name) are spent on strong moves or kept for Harden, and the opponent sees them. The other classes get systems of their own.
+- More powers as the match goes on: the talent rows unlock one at a time.
 
 **First things to test:** whether one spec beats the other too easily, and what happens when three players burst one target.
 
@@ -96,12 +102,11 @@ back to the user. Do not cover it with more classes, effects or rewards.
 
 ## What the rules lack for this
 
-Found on 19 December 2026, in `game`. STATUS.md is right when it differs.
+In `game`, on 21 December 2026. STATUS.md is right when it differs.
 
 - A choice of spec and talents by the player, checked by the server. Today every unit of a class has the same talents
 - Healing, and help for allies: abilities and targeting that choose a friend
-- A resource that fills by what one does, for the ultimate. Only mana and energy exist
-- Dashes, leaps, flight, knocking others away, as effects of spells, and predicted by the client
+- Leaps and flight
 - Respawn, objectives, score, overtime. Only elimination exists
 - Changing class during a match
 - Areas that stay on the ground, walls and shields that stop what others cast

@@ -1,22 +1,14 @@
 # Audit 10: the interface toolkit and its screens
 
-How WoW 3.3.5a's interface is built: widgets, layout, drawing, input, text, templates, scripts, settings. Then what our own toolkit needs. What the interface
-*shows* (targeting, bars, frames, macros, tooltips, addon limits) is in [audit 6](audit-6-social.md) parts C and D and is not repeated.
+What it answers: how WoW 3.3.5a's interface is built (widgets, layout, drawing, input, text, templates, scripts, settings), how much of it is really used, and what our toolkit takes from it.
+**Used today:** `ui` has WoW's strata, levels, layers, nine anchor points, two-anchor stretch and 768 unit scale, with screens as rows in `data/ui`. **Not built:** mouse input, focus, text input, templates, scripts, key bindings, settings (section 18).
+What the interface *shows* (targeting, bars, frames, macros, tooltips) is in [audit 6](audit-6-social.md) part C. The next work is in [audit 28](audit-28-ui-and-social-hub.md).
 
 **Sources.** `WE:` is `Engine/Source/` and `WC:` is `WoW/Source/` in the client decompilation, which says 90% of its functions are ported and may contain errors.
-`FX:` is `Interface/FrameXML/`, `AO:` is `Interface/AddOns/`, `GX:` is `Interface/GlueXML/`, read from the developer's 3.3.5a client.
-That client is a repack: its custom patch Z was left out, but another change by the packer would not be noticed. Counts are from our own scripts over those files and are
-text searches unless stated. **[guess]** marks a conclusion without a source.
+`FX:` is `Interface/FrameXML/`, `AO:` is `Interface/AddOns/`, `GX:` is `Interface/GlueXML/`, read from the developer's 3.3.5a client. That client is a repack: its custom patch Z was left out, but another change by the packer would not be noticed.
+Counts are from our own scripts over those files and are text searches unless stated. **[guess]** marks a conclusion without a source.
 
-## Summary
-
-1. WoW's toolkit is **small**: 13 general widget types and about 560 widget script methods. The screens on it are **large**: about 229,000 lines, calling 1,739 engine functions.
-   The toolkit is worth copying in full. The screens are where the cost is.
-2. **Recommendation: copy WoW's widget model and names exactly, keep writing screens as Lua tables, and do not run FrameXML.** An offline, local importer may turn the *layout*
-   part of FrameXML (sizes, anchors, textures, fonts, templates) into our tables as a stand-in. The behaviour part is rewritten against view models.
-3. ARCHITECTURE 3.3 has the right contracts towards the game, but almost nothing about the toolkit itself: no strata, levels, layers, templates, scale, focus, text or input rules.
-4. WoW action keys cast on key **release**. For PvP we should cast on the press.
-5. Accessibility in 3.3.5a is one switch that adds words to some screens. We must design our own.
+**The main finding.** WoW's toolkit is small: 13 general widget types and about 560 methods. Its screens are large: about 229,000 lines that call 1,739 engine functions. So copy the toolkit, not the screens.
 
 # Part A. How WoW does it
 ## 1. Widget types
@@ -151,7 +143,7 @@ Animations came late: the files contain only 16 animation groups, while 185 `OnU
 
 ## 11. Secure actions
 
-Rules are in audit 6 §19. What the toolkit itself needed for them:
+The rules are in [audit 6](audit-6-social.md) §19. What the toolkit itself needed for them:
 - A changed Lua that carries the name of the addon with every value and function; it appears in frame loading, templates, attributes and even the history lines of edit boxes.
 - **Protection spreads through layout.** A protected button also protects its parents and every region it is anchored to (CLayoutFrame.cpp:509-518, 656-701), or an addon could move it by moving an anchor.
 - **Attributes:** typed values on a frame that D or protected script reads at click time. Choice by modifier and mouse button. 16 action kinds (FX:securetemplates.lua:284 on).
@@ -212,7 +204,7 @@ under 10 each of all others. Regions: Texture 2,188, FontString 1,396, button te
 |---|---|---|
 | Anchors for each region | 1: 6,312; 2: 478; 3 or 4: 27 | Layout is simple; a general constraint solver is not needed |
 | Point used | TOPLEFT 40%, LEFT 14%, TOP 10%, the rest 36% | All nine are used |
-| Anchored to | another named region 52%, the parent 48% | Sibling anchors are essential; parent-only layout would not do |
+| Anchored to | another named region 52%, the parent 48% | Sibling anchors are essential |
 | Relative sizes | 0 | Never used. Offsets and sizes in units are enough |
 | Frames that inherit a template | 3,406 of about 4,700; 463 virtual frames | Templates are the main tool |
 | Layers | background 618, artwork 491, overlay 210, border 138, highlight 4 | Five layers are enough |
@@ -224,122 +216,63 @@ under 10 each of all others. Regions: Texture 2,188, FontString 1,396, button te
 **Rare, can wait or be dropped:** SimpleHTML, ColorSelect, MovieFrame, Path animation, control points, tabard and dress-up models.
 
 # Part C. Our design
-## 18. What ARCHITECTURE 3.3 lacks
+## 18. What we have, and what is missing
 
-The contracts to the game (view model, event, keyed view, query, action, live widget, condition) are right, and cure real faults: WoW's bars poll range five times a second for each button (FX:actionbutton.lua:465-488).
+The contracts between interface and game (view model, event, action, live widget, condition) are in [ARCHITECTURE 3.3](../../ARCHITECTURE.md#33-ui-scripts). They avoid a real fault: WoW's bars poll the range five times a second for each button (FX:actionbutton.lua:465-488).
 
-| Missing | What breaks without it | Proposal |
+| Subject | Today | Still missing |
 |---|---|---|
-| Draw order: strata, level, layer | Tooltips behind windows; overlap decided by chance | WoW's nine strata, levels, five layers. Plus a **stable** order inside a layer: order of creation |
-| Anchors to siblings, several anchors, stretch | 52% of WoW's layout cannot be written. The example has only parent, point and offset | WoW's nine points, with the same solving rule |
-| Templates and parts by key | Every button restates its textures | A template is a Lua function or table with parts: `button.parts.icon`. No global names |
-| Unit, scale, pixel snapping | Different size on each screen | 768 units, WoW's scale; borders and text snapped to pixels |
-| Focus and key routing | Typing in chat also casts | Section 6 as it is, plus a real focus order for Tab |
-| Text rules: styles, codes, wrap, cut off, measure | Each screen invents its own | Named text styles; coloured spans and links as **data**, not only codes in text |
-| Edit box and IME | No chat, no names, no login | Full widget; IME through `platform` |
-| Player-set colours | The minimum accessibility need | Semantic colours: a script names `hostile`, `mana`, `debuff.magic`, never a number |
-| Text ids | 10,000 strings by hand later | `text("id", values)` with plural and gender, from day one |
-| Window management | Windows overlap, Escape does nothing | One D service: open, close, Escape order, left, centre and right places |
-| Lists | Thousands of rows as widgets | A `List` widget that reuses its rows |
-| Dirty rules | Order of layout and scripts is undefined | Fixed order for a frame, section 20 |
-| Bindings with script bodies | 273 little scripts | Bindings name an **action** or a client command. No script needed |
-| Model in a frame | No portrait or character preview | Later; a `scene` view inside a 2D list |
+| Draw order | Nine strata, levels, five layers, and inside a layer the order of the rows | Levels that follow the parent, raising a window |
+| Layout | Nine points, at most two anchors, to the parent or a sibling, stretch. A loop or a missing anchor is an error that names the widget | Clamping to the screen |
+| Scale | 768 units and WoW's automatic scale; whole pixels | A scale and a text scale chosen by the player |
+| Widgets | Frame, picture, text, bar, sweep | Button, check box, slider, scrolling, list, edit box |
+| Text | Named styles with outline and shadow, wrapping at spaces. FreeType makes the glyphs when the program runs | Coloured spans, wrapping in East Asian text, text ids for translation |
+| Colours | Named rows in `colours`; scripts and code never write a number | The player's own choice for each |
+| Mouse | `contains`, used for tooltips only | Hit test, capture, enter and leave |
+| Keys | Physical keys; all are released when the window loses focus | Bindings, focus, characters and IME as separate streams |
+| Templates, scripts, animations, windows | None | All. Animations as WoW's set: alpha, move, scale, rotate, in ordered steps |
 
-**Wrong or in conflict**
-1. ARCHITECTURE says Lua 5.4. FrameXML needs 5.1 plus Blizzard's changes (`setfenv`, `newproxy`, `table.getn`, the `%` rules of `string.format`). Fine for us, but it alone rules out running the files unchanged.
-2. Build step 8 makes the slice in D and step 9 remakes it in Lua. Do it once: the toolkit and the live widgets in D, but the screen *descriptions* as plain data from the start, so step 9 adds only handlers.
-3. S4 forbids per-frame scripts, but nothing names the animation set. Use WoW's: alpha, move, scale, rotate, in ordered steps, with delay, easing, repeat and bounce.
-4. U5 forbids engine widgets that know a game screen. Cooldown and nameplate belong in `client`, built on `ui`, not in `ui`. ARCHITECTURE's module table names neither.
-5. `scene` owns "2D draw lists, font metrics", `ui` owns layout, but nobody owns **rasterising glyphs**. See section 22.
-6. STATUS.md lists accessibility and this toolkit as open. With this report: toolkit *yes*, accessibility *partly*.
+The table of ARCHITECTURE applies: `ui` knows no game word; cooldown, cast bar and nameplate are put together in `client`.
 
 ## 19. Should we load FrameXML?
 
-The user wants everything from WoW first and a client to change later. Three ways:
+**Decided: no.** We copy WoW's widget model and names, and write our own screens.
 
-| | A. Lua tables, our own model | B. Run FrameXML as it is | **C. WoW's model, our tables, layout importer** |
-|---|---|---|---|
-| Toolkit | Smaller | All 13 types and about 560 methods, exactly, including the faults | All common types, WoW's names and rules, cleaned |
-| Language | Lua 5.4 | Lua 5.1 with tracking of tainted values, or remove protection | Lua 5.4 |
-| Game functions | About 30 view models | **At least 371 for the slice alone**; 1,739 for all. Each answers *now* from game state | About 30 view models, about 60 for a full game **[guess]** |
-| Size pulled in by the slice | Our own, perhaps 2,000 lines | About 8,500 lines of start files, which reach functions in 54 files, and their secure templates | 2,000 lines, with imported layout |
-| Look | Ours | WoW at once | WoW's positions and textures as stand-ins |
-| Existing addons | No | Partly | No |
-| Rules broken | None | U1, U4, S3, S4, and no-globals; every screen polls | None |
-| Can be shipped | Yes | **No**: the files are Blizzard's. All must be replaced before anybody else plays | Yes, after replacing the imported layout |
-| Port size | M + L | XL, then the same work again to replace it | M + L, importer S |
-
-**Recommendation: C.** "Take everything from WoW" is served by taking its *model*: strata, anchors, templates, event meaning, positions, bindings, texts of behaviour. B ties us to 1,739 functions with loose
-types and to a script engine from 2006, gives nothing we may publish, and makes the client hard to change, which is the opposite of the aim.
-
-What B would truly give: the whole interface at once and something to compare with. We get the second by looking at the files and by running the original client.
-
-**The importer** is an offline tool in `formats`, like the other MPQ readers: FrameXML layout in, our layout tables out, into the local folder that is never committed. It handles sizes, anchors, layers, textures, coordinates, font
-styles, backdrops and templates, and lists the handlers it dropped. It is optional. The slice does not need it. If the user still wants B, build it as a separate state *on top of* C; nothing in C prevents that.
+- Running the files needs at least 371 engine functions for bars and frames alone and 1,739 for all, Lua 5.1 with Blizzard's changes (`setfenv`, `newproxy`, `table.getn`), and screens that poll. We may not ship them, so all would have to be replaced.
+- An offline tool could still turn FrameXML's *layout* (sizes, anchors, textures, templates) into rows as a local stand-in. It is not built, and nothing needs it.
 
 ## 20. Rules for our toolkit
 
-**Order in each frame:** input → actions and bindings → view models and events → script handlers → live widgets and animations → layout → hit test again if anything moved → draw list. Layout runs once, at a known place. A script that asks for a size before that gets it solved at once, as in WoW.
+**Order in each frame:** input → actions and bindings → view models and events → script handlers → live widgets and animations → layout → hit test again if anything moved → draw list. Layout runs once, at a known place.
 
-- A layout loop or a missing anchor target is an **error naming both widgets**, not silence. Unknown events, styles, colours, text ids and properties are errors too.
+- Unknown events, styles, colours, text ids and properties are errors, not silence.
 - One focus object for keys and text. The game's bindings are the last listener. If focus is lost, the window deactivates or a screen closes, every held key is released.
-- **Cast on press**, with a setting for release. The action carries the press time and the target at that moment.
+- **Cast on press** (built), unlike WoW.
 - Bindings use the physical key and show the name from the player's keyboard layout. Combinations, mouse buttons and wheel count as keys.
-- Draw list: quads with texture, blend, clip rectangle and colour, in final order. Batching may merge neighbours only; it may not reorder. Clipping by rectangle in the shader or scissor, so scroll frames batch too.
+- Batching may merge neighbours only; it may not reorder.
 - Nothing is created for a screen before it is first opened.
-- Time-based motion always uses elapsed time, never a step for each frame.
+- Motion uses elapsed time, never a step for each frame.
 
 # Part D. What to build
-## 21. First slice, and later
+## 21. Order
 
-| Widget or feature | Slice | Needed for |
-|---|---|---|
-| Root, 768 units, scale, pixel snapping, window resize | yes | everything |
-| `Frame`, `Texture` (file, colour, coordinates, tint, blend, grey), `FontString` | yes | everything |
-| Nine anchors, sibling anchors, two-anchor stretch, show and hide, alpha | yes | everything |
-| Strata, levels, five layers | yes | tooltip over frames, text over bars |
-| `Button` with normal, pushed, highlight, disabled; icon, key text, count | yes | action bar, settings |
-| `StatusBar`, with a spark and optional smoothing | yes | health, power, cast bar |
-| `Cooldown` sweep with number of seconds (WoW has no number; addons add it) | yes | action bar |
-| Nameplate: follows a point in the world; name, bar, cast bar, target mark | yes | nameplates, target |
-| Floating text: pool of lines, rises and fades, larger for critical | yes | combat text |
-| `MessageFrame`, with repeats merged and a limit | yes | error text |
-| `CheckButton`, `Slider`, `ScrollFrame`, simple menu, plain tooltip | yes | settings |
-| Key capture, conflict message, two keys for a command, reset, save | yes | key remapping |
-| Semantic colours, with a choice from a fixed palette for each | yes | colours |
-| Alpha and move animations; text styles; text ids | yes | feedback, later languages |
-| Outline and shadow on text | yes | reading over the world |
-| Unit frames: player, target, target's target, party of 3 to 5; aura icons with time and stacks | yes | 3v3 and 3v5 |
-| Text input | one line, no IME | server address and name |
-| Moving frames by the player | later | a layout editor |
-| Edit box in full, IME, scrolling messages, links | later | chat |
-| Lists with reuse, windows, dialogs, drag and drop, item buttons | later | bags, score board |
-| Minimap, model view, portraits, rich text, colour wheel, gamepad, addon state | later | |
+The next five pieces are in [audit 28](audit-28-ui-and-social-hub.md): clicks, plates, keys, talents, settings. Then text input with IME and links for chat, lists that reuse their rows for the score board, movable frames, minimap, portraits.
 
-## 22. Port plan by module
+## 22. Settings and keys as data
 
-- **`ui` (L).** Widget tree in D structs with generational handles. Submodules: `layout` (pure: rectangles from anchors), `order`, `input` (hit test, capture, focus), `text` (spans, wrapping, measuring, editing), `anim`, `widgets`. Imports
-  `core` and `scene`. No game words.
-- **Text.** Own TrueType reader and rasteriser, or a bundled library? WoW uses FreeType. Suggest the cook tool makes **distance-field glyph sheets** offline for the characters we use, so run time needs no font library, size is free and
-  outline is a shader. Glyphs beyond the sheet (chat in Chinese) need run-time rasterising later. Small sizes of distance fields can look soft: test at 10 to 14 units at 1080 lines first; if poor, cook exact sizes instead.
-- **`render` (S).** One 2D pass: blend, clip, grey, text with outline.
-- **`platform` (M).** Physical key, character and later IME events as three streams; clipboard; cursor; focus lost. On Linux IME means XIM or IBus **[guess: not studied]**.
-- **`uimodel` (S).** `UnitView`, `AuraView`, `SlotView`, `CastView`, `CooldownView`, `ErrorText`, `SettingView`, `BindingView`. Imports only `core`.
-- **`client` (M).** Live widgets bound to the game: cooldown, cast bar, nameplate, floating text (a new part, `client.hud`). Bindings and settings in `client.input` and a new `client.settings`.
-- **`script` and `uiscript` (M + L).** Lua 5.4; generated bindings; one table description for widgets; templates; handlers; actions. Comes after the fun test.
-- **`formats` (S, optional).** The layout importer.
-
-**Settings** are D structs with typed, named fields, a default, a range, a scope (computer, account, character) and a version; not text variables. The options screen is **generated from them**: a check box for a bool, a slider for a range.
-That replaces about 17,700 lines.
+**Settings** are D structs with typed, named fields, a default, a range, a scope (computer, account, character) and a version; not text variables. The options screen is **generated from them**: a check box for a bool, a slider for a range. WoW needs about 17,700 lines for that.
+IME on Linux means XIM or IBus **[guess: not studied]**.
 
 ## 23. Accessibility minimum for the slice
+
+Our proposal; only the fixed outline, shadow and cooldown numbers exist today.
 
 1. Every command can be rebound, including mouse buttons and modifiers; two keys each; no fixed keys except Escape.
 2. Colour is never the only sign. Friend or foe also has a different name style or mark; debuff type has a letter or border shape; a cast that cannot be interrupted has a shield.
 3. Chosen colours for friend, foe, own, each power, each debuff type and each class; three ready sets for red-green and blue-yellow blindness.
 4. Interface scale 0.64 to 1.5, and a **separate text scale**. No text under 12 pixels on screen.
 5. Switches: less motion (shake, flashes), fewer floating numbers, hold or toggle for held actions. No flashing above 3 times a second.
-6. All text goes through text ids and styles, so a screen reader can be added later. Also later: gamepad, sound cues for events, dyslexia-friendly font.
+6. All text goes through text ids and styles, so a screen reader can be added later.
 
 ## 24. Flaws in WoW to avoid
 
@@ -354,38 +287,20 @@ That replaces about 17,700 lines.
 9. Text in fixed boxes: translation then needs code for single languages. Let boxes grow or cut off with dots, and test with text 40% longer.
 10. Glyphs capped at 32 pixels.
 
-## 25. Tests without a window
+## 25. Tests still to write
 
-- **Layout:** tables of anchors with rectangles worked out by hand: each of the nine points, stretch, size from one side, centre, clamp, nested scale, loop, removed anchor target. Property test: solving twice gives the same; order of creation does not matter.
 - **Input:** a list of events in, a list of calls out: top frame wins, capture on press, release outside, key held while focus closes, window focus lost, double click at 299 and 301 ms.
 - **Bindings:** conflict, fallback from `SHIFT-1` to `1`, save and load, unknown command refused.
-- **Text:** wrapping with a fake font of fixed widths; codes cut in half; spans; UTF-8 errors; plural rules for each language.
-- **Draw list:** compare as text, sorted as drawn. The same screen at 720, 1080, 1440 and 2160 lines, 4:3 to 32:9: nothing outside the screen, no text cut off, borders on whole pixels.
-- **Screens:** run each with recorded view models; every colour and text id must exist; run once with long text and once for each colour set.
-- **Cost:** 10 nameplates, 5 party frames and 40 auras changed in each frame, with no GC allocation. Set the time limit when measured.
-
-## 26. Dependencies and size
-
-| Piece | Needs | Size | When |
-|---|---|---|---|
-| `ui`: layout, order, input, base widgets | `core`, `scene` | L | slice; can start now, headless |
-| Glyph sheets and text | cook tool, one free font | M | slice |
-| 2D pass | `gpu`, `render` | S | slice |
-| Live widgets and slice screens | `GameEvent`, `UnitView`, targeting | M | slice |
-| Settings, bindings, colours | local settings file | M | slice |
-| Lua screens | `script`, `uiscript` | L | after the fun test |
-| Edit box, IME, chat widgets | `platform` | L | core |
-| Importer | MPQ reader in `formats` | S | optional |
+- **Screens:** the same screen at 720, 1080, 1440 and 2160 lines, 4:3 to 32:9: nothing outside, no text cut off. Once with long text and once for each colour set.
+- **Cost:** plates for twelve players, team frames and 40 auras changed in each frame, with no GC allocation.
 
 # Part E. Decisions and limits
 ## 27. Open decisions for the user
 
-1. **Run FrameXML, or copy its model?** Suggest: copy the model (C), with the optional local importer.
-2. **Cast on press or release?** Suggest: press by default, release as a setting. This departs from 3.3.5a.
-3. **Slice screens first in D data, Lua after the fun test?** Suggest: yes.
-4. **Font.** WoW's Friz Quadrata is licensed and cannot ship. Suggest: a free font from the first day, such as Noto Sans or Inter; WoW's only as a local choice.
-5. **Languages.** Suggest: English only, but text ids from the start and Latin, Cyrillic and East Asian text possible; right-to-left languages not planned.
-6. **Seconds on cooldowns, and class colours on nameplates, on by default?** Suggest: yes to both; PvP players add them anyway **[guess]**.
+1. **Font.** WoW's Friz Quadrata is licensed and cannot ship. Suggest a free one, such as Noto Sans or Inter.
+2. **Languages.** Suggest English only, with text ids from the start, so that Latin, Cyrillic and East Asian text stay possible. Right-to-left languages not planned.
+3. **Class colours on nameplates by default?** Suggest yes; PvP players add them anyway **[guess]**.
+4. **Casting on release as a setting?** Suggest yes.
 
 ## 28. Not checked
 
@@ -393,7 +308,7 @@ That replaces about 17,700 lines.
 - Read in detail: layout, strata, mouse and key routing, templates, bindings, the frame and status bar classes. Read in part: text, edit box, animation, button, models, cooldown. Only listed: HTML, colour wheel, movie, message frames, tooltip layout, minimap, portraits.
 - Text width rules for mixed pictures and links, the two versions of text scaling, and how a font change spreads were not followed to the end.
 - Function and event counts are text searches over the decompilation. The grouping by subject is ours; a few names appear in two groups. Addon functions are not included.
-- 371 engine functions for the slice in B is a **lower** limit: calls through tables, strings and templates were not followed.
+- 371 engine functions for bars and frames is a **lower** limit: calls through tables, strings and templates were not followed.
 - IME, clipboard and keyboard layout code in the OS layer, joystick bindings, stereo display code. Other languages: only the English files exist in this client. Right-to-left and shaping needs are general knowledge, not from a source.
 - The contrast, flash and text-size numbers in section 23 are from general accessibility practice **[guess]**; no guideline was opened for this report.
-- Distance-field text quality at small sizes, and the cost of our draw list, are untested. Newer WoW interface code was not looked at.
+- The cost of our draw list with twelve plates was not measured. Newer WoW interface code was not looked at.

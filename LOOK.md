@@ -96,7 +96,7 @@ Keep the body visible with several sets of crystals by spacing them apart and sh
 A full stack bonus lights the matching buttons for the owner. Match the effect's tags even on cooldown
 and without a target. A pale ring closes in over 0.7 seconds. Light travels around the gold border once
 per second until the bonus goes away. A refresh keeps its phase. Draw this with plain coloured rectangles
-outside the icon in both sets. See audit 21 on the newer client's button alerts.
+outside the icon. See audit 21 on the newer client's button alerts.
 
 A sweep fills the blade's path from hand to tip. Smooth both edges between samples and tear only
 the outer edge when the row asks for it. Keep ordinary trails separate. At load time measure plates
@@ -177,3 +177,17 @@ adds a wound. On forced travel keep the stationary support under the existing
 reaction or action. Ignore horizontal displacement for gait, foot sounds and
 hip turn. Keep a real jump and landing. Use the actual sampled interval on the
 existing clock. A correction has no steps of its own.
+
+## Stored power and transformation
+
+Show confirmed secondary stock separately from the primary. A resource stage
+is distinct from a full stack proc and from an active transformation. Derive
+sustained signs from the latest visible state, including on entry. Only actual
+launch plays a one-shot. No change to gait, travel, camera, scale or reach.
+
+For the first Living Weapon slice use the existing Slice and Dice picture
+and launch sound, plus a short flash at the feet. No dedicated crack.
+Four pairs can grow from the posed waist or shoulders. The red lower fan
+and blue shoulder crystals mark stock. A brighter raised fan with a chest
+light marks the active commitment even when stock is empty. The attachment
+layout and kit dimensions are ours. Keep the centre line clear of the face.

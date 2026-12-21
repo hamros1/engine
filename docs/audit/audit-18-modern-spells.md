@@ -1,7 +1,7 @@
 # Audit 18: what our classes can learn from modern WoW's abilities
 
-19 December 2026. Audit 13 is about what Blizzard changed in the rules. This one is about the abilities themselves.
-**These are ideas and not decisions. Nothing here may be built before the user has put it into [DESIGN.md](../DESIGN.md).** WoW 3.3.5a stays the base for rules and numbers.
+Which abilities and numbers of WoW 12.1.5 are worth borrowing from. Nothing of it is in our code. Two proposals, Harden fills Strain and Overgrowth grabs, wait in [DESIGN.md](../DESIGN.md#proposed-not-decided).
+**These are ideas and not decisions. Nothing here may be built before the user has put it into DESIGN.md.** [Audit 13](audit-13-modern.md) is about changed rules.
 
 **Sources.** The spell tables of the client 12.1.5.70961 on the developer's machine, read with a script of our own and the public field definitions of WoWDBDefs. The 1,028 active abilities of the
 thirteen classes and the talents made only for PvP were read as one line each, without pets called, portals and the like. 3.3.5a numbers are from its Spell.dbc. The client keeps old abilities too. *Old* below marks one
@@ -29,7 +29,7 @@ That is our "faster actions, not faster deaths". Beam with 2.5 s and Open Core w
 | Mind Freeze, Pummel | 4 s, 10 s | 3 s, 15 s |
 | Counterspell | 8 s, 24 s | 5 s, 25 s |
 
-Our Lash has Kick's old numbers. Keep them for the first test. If the caster can do nothing against the melee, this is the first place to look.
+Our Lash has Kick's old numbers. If the caster can do nothing against the melee, this is the first place to look.
 
 **PvP has numbers of its own.** 127 of the 1,028 have a multiplier for PvP on an effect, 75 a duration of their own, 196 at least one of both. Two directions stand out:
 
@@ -37,18 +37,16 @@ Our Lash has Kick's old numbers. Keep them for the first test. If the caster can
 - **Casts that can be interrupted are made stronger:** Fireball 259%, Chaos Bolt 228%, Arcane Blast 183%, Pyroblast 149%, Wrath 146%.
 
 So who stands still and casts is paid for the risk. Our Impale and Beam follow that already.
-**Overgrowth's 50% more damage is far above this.** Avatar, Avenging Wrath and Bestial Wrath give 20% today, Avatar in effect 15% in PvP. Our 50% is agreed and stays for the first test, but it is the first number to lower.
+**Overgrowth's 50% more damage is far above this.** Avatar, Avenging Wrath and Bestial Wrath give 20% today, Avatar in effect 15% in PvP. Our 50% is agreed and in the rows, but it is the first number to lower.
 
 **Modern WoW helps tab targeting.** Blizzard, Flamestrike, Rain of Fire and Earthquake each have a second version that is cast at the target and not at a place (1248829, 1254851, 1214467, 462620).
 Wherever an idea below needs a place, we can do the same.
 
 ## 2. Living weapon: proposals
 
-**None is in the design yet.** The user decides.
-
 | Proposal | From | What it would be |
 |---|---|---|
-| **Harden fills Strain** | Anti-Magic Shell 48707, **also in 3.3.5a**: absorbed damage becomes power | Absorbed damage counts like lost health. Without this, defending well delays your own ultimate |
+| **Harden fills Strain** | Anti-Magic Shell 48707, **also in 3.3.5a**: absorbed damage becomes power | Absorbed damage counts like lost health. Today only health really lost counts (`gainFromLoss` in `game/powers.d`), so defending well delays your own ultimate |
 | **Overgrowth grabs** | Abomination Limb 1263569: for 12 s an extra limb pulls in one enemy each second who is more than 8 yards away | Melee: for its 12 s, whoever gets more than 8 yards away is pulled back, each opponent once. It makes the ultimate frightening without more damage, so its 50% could come down |
 | **Break free has a model** | Thunderstorm 59159, **in 3.3.5a**: usable while stunned, throws back all who are near | Already in DESIGN.md as a proposal. WoW had the same idea, on a 45 s cooldown |
 
@@ -94,7 +92,7 @@ Serrated Bone Spike 328547 (*old*) is Rend with other words.
 
 **Which of the two healer ideas?** The mark on an enemy from audit 17. Atonement has no fixed enemy to look at, and the opponents cannot see where the healing comes from.
 
-## 6. My recommendation
+## 6. Recommendation
 
 | Class | From audits 17 and 18 together |
 |---|---|
@@ -106,8 +104,7 @@ Serrated Bone Spike 328547 (*old*) is Rend with other words.
 
 ## 7. Not checked
 
-- How anything feels or looks. No modern game was started for this.
+- How anything feels or looks.
 - Whether a multiplier also applies in the open world or only in arenas, and changes that Blizzard makes on its servers without changing the client.
 - Passive talents that are not for PvP were only searched for single words.
-- What players think of these abilities.
 - Encrypted rows: a few hundred in all the tables, probably unreleased things.

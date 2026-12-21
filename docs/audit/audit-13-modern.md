@@ -1,18 +1,18 @@
 # Audit 13: what WoW changed after 3.3.5a, and what we should adopt
 
-Written 2026-12-18. The newest client then was 12.1.7 (Midnight, build 71535). 3.3.5 came out on 2010-06-22.
+Which rules, screens and services Blizzard changed between 2010 and patch 12.1.7 (August 2026), why, and which of it fits our game.
+Used today: queueing up to 400 ms early, casting on key press, no 400 ms groups and equal gear. Part C says what is built and what is not.
 
 **How to read this.** Labels such as [P6.0.2] are links in the list at the end; "P" is a patch page on warcraft.wiki.gg, which quotes Blizzard's notes. **Blizzard said** = their own words, read by me, sometimes
-through that wiki. **[summary]** = seen only in a search summary, page not opened. **[guess]** = my conclusion. Sources are public pages and Blizzard's exported interface files. No game was started and no executable was studied.
+through that wiki. **[summary]** = seen only in a search summary, page not opened. **[guess]** = my conclusion. No game was started.
 
 ## Summary
 
-1. **Blizzard changed how the game responds.** Cataclysm extended queuing to the global cooldown after instants. Other changes included shorter batching intervals and casting on key press by default.
-2. **They cut control in PvP again and again**, in 2014 and twice in 2026, each time because players could not act. That is the strongest design signal in this report. It is tuning, so not yet.
-3. **They removed the numbers that only repay a penalty:** hit, expertise, resilience, PvP power. For us this is later, and only in `data/tuning`.
-4. **Midnight lets addons show combat facts but not know them.** The same idea is cheap for us now and very expensive later: scripts bind a bar to a value without being able to read the value.
-5. **Modern interface code is 3.7 times larger** than in 3.3.5a. It moved from names and XML to shared templates, parts by key, data sources and reusing lists. Audit 10's plan already points that way.
-6. **Pushback was not removed.** I found no patch that did it; the 3.0.2 rule is still described as current [Pushback].
+1. **They cut control in PvP again and again**, in 2014 and twice in 2026, each time because players could not act. That is the strongest design signal in this report.
+2. **They made the game answer sooner:** queueing after instants, shorter batching, casting on key press.
+3. **They removed the numbers that only repay a penalty:** hit, expertise, resilience, PvP power.
+4. **The game itself now shows what addons used to:** loss of control, diminishing returns, wasted interrupts, dangerous casts.
+5. **Pushback was not removed.** The 3.0.2 rule is still described as current [Pushback].
 
 # Part A. What changed
 
@@ -73,11 +73,8 @@ Newer start values differ between sources [summary].
 
 ## 4. Gear in PvP
 
-1. **5.3.0: a ceiling.** Better gear is scaled down in PvP areas. Blizzard said trying PvP should be easier [PvPGear].
-2. **6.0.2: a floor, and PvP items that become stronger when a fight with players starts** [PvPGear].
-3. **7.0.3 (2016-07-19): templates.** Gear stats off; each specialisation gets fixed stats. One item level gives 0.1%, so 25 levels mean 2.5% instead of 25%. Blizzard said: an even field, and PvP can be balanced by itself [LegionPvP].
-4. **8.0.1: templates dropped, scaling back.** A player's thread from 2019 asks why [Template]; **I found no reason in Blizzard's own words.** Forum users say gear had lost its meaning [summary].
-5. Today notes still say "does not affect PvP combat" dozens of times in one patch, and a PvP trinket set adds main stat and health [P12.0.0] [P12.1.0].
+Blizzard tried a ceiling (5.3.0), a floor with items that become stronger in PvP (6.0.2) and fixed templates for each specialisation (7.0.3), where one item level gave 0.1% [PvPGear] [LegionPvP].
+8.0.1 dropped the templates. **I found no reason in Blizzard's own words**; forum users say gear had lost its meaning [Template] [summary]. We have equal gear, so only looks and rank can be rewards.
 
 ## 5. Resources, and lessons from rogue and mage
 
@@ -94,10 +91,8 @@ Newer start values differ between sources [summary].
   players' posts about an archived developer post [Batch2014]. So the original 3.3.5a most likely had these groups **[guess]**.
 - **What players missed afterwards** was the two-sided trade: both stunned, both polymorphed [Batch2014]. An effect of rounding had become loved gameplay.
 - **Tick rate:** I found no number from Blizzard for the modern server.
-- **Other:** a switch against packet collecting and a low latency mode with NVIDIA Reflex exist in the options [Mirror]; Reflex came in early 2023 [summary].
 - **Load.** For 1,500 players in one place Blizzard dropped facing updates, sent movement less often and sent auras in groups [AhnQiraj]. SERVER.md has this already.
 - **Launch of 2022:** a hidden-data feature marked its records as changed when they were not, and the server redid the work over a hundred times a second [Launch10]. *Lesson:* count how often each recalculation runs, and alarm on it.
-- **Between servers** a generator writes the message code, with negotiation of versions [JAM]. ARCHITECTURE 3.2 does the same except for negotiation, which we do not need while all servers are deployed together.
 - **Sharing players:** cross-realm zones against empty areas (5.0.4) [CRZ]; shards against full ones (6.0.2), first built in three days during the launch [Shard]. Mixed-faction groups in rated PvP: 9.2.5, 2022-05-31 [P9.2.5].
 
 ## 7. Screens, settings and teaching
@@ -107,15 +102,11 @@ Newer start values differ between sources [summary].
 | **Banner for loss of control:** what, and how long | 5.1.0, 2012-11-27 | [P5.1.0] |
 | Colour filters for three kinds of colour blindness, with strength | 6.1.0, 2015-02-24 | [Colour] |
 | Nameplates rebuilt; own resource under the character; better attack animation, effects and sound | 7.0.3 | [P7.0.3] |
-| Chat read aloud | 9.1.0, 2021-06-29 | [summary] [Speech] |
 | **Edit mode:** move and size nearly everything, layouts per specialisation, share as text. Interact key, automatic target in front of you, narrower field of view against motion sickness | 10.0.0 and 10.0.2, 2022 | Blizzard said: less clutter, fits each player, accessible; many never install addons [HUD10] [Access10] |
 | Cooldown manager | 11.1.5, 2025-04-22; arranged freely 11.2.5 | [Cooldowns] |
 | Damage meter counted on the server; nameplates that mark dangerous casts and control; own resource bar free from the nameplate | 12.0.0 and 12.0.1, 2026 | Blizzard said the game, not an addon, should tell you this [UI12] [Nameplates] |
 | Spoken combat alerts (health, resource, target) | 12.0.0 | Blizzard said: accessibility addons must not lose out [Addons12] |
-| Starting island that teaches the basics | Shadowlands, 2020 | [Exile] |
 | **Practice battlegrounds against bots;** 3v3 arena against bots | 12.0.0; 12.1.0 | Blizzard said: learn the maps and how classes work in them without meeting veterans [Training] [P12.1.0] |
-
-**Combat text** has hardly changed as code: 665 lines in 3.3.5a, 766 today [Mirror]. The modern files also contain a swing timer, and a screen that offers new players keys for strafing instead of turning [Mirror].
 
 ## 8. Queues, rating and rewards
 
@@ -132,137 +123,64 @@ Newer start values differ between sources [summary].
 
 ## 9. Addons in Midnight
 
-**Aim.** Blizzard said addons shall not give an advantage in combat, but may still change how everything looks. They had to design fights around addons, which made the game worse without them [Philosophy].
-
-**How.** A function may return a *secret*: an addon may store it and hand it to a widget, but not compare it, calculate with it, or use it as a key. A widget that received one answers with secrets too, and so do widgets anchored to it [Secret].
-
-**What an addon can no longer know** (version 12.1.7, from the function documentation [Mirror] and [Secret]):
-
-| Subject | When |
-|---|---|
-| Health, missing health, shields, expected healing; arena opponent's specialisation; what has stunned or silenced you | Always |
-| Others' casts; normal powers such as mana, energy and rage | Always, with single spells and powers exempt |
-| Auras and cooldowns, also your own | In combat and in the whole PvP match, with single spells exempt |
-| Scoreboard of players; chat lines; sending messages between addons | While a PvP match runs |
-| Combat log | Gone as data. The text window remains, unreadable to code |
-| Creature names, ids and health limits | In instances, or when the unit is not a player |
-
-**Still open:** own casts, combo points and similar, players' names in PvP, highest health and power of players, sizes, colours, places, textures [Secret] [Addons12].
-The 6,681 documented functions contain 19 that always return secrets and 240 that do so on a condition (our text count).
-
-**What Blizzard built instead:** cooldown manager, damage meter, boss timeline and warnings, marked casts on nameplates, diminishing returns on arena frames, raid frames in three layouts, spoken alerts, and widgets that draw a bar, a timer or a colour curve from a secret value [Philosophy] [Addons12] [Notes12].
+Blizzard said addons shall not give an advantage in combat, but may still change how everything looks [Philosophy]. A function may return a *secret*: an addon may hand it to a widget,
+but not compare it, calculate with it or read it back [Secret]. Health, others' casts, auras and cooldowns in a PvP match are secret; own casts, combo points and names are open. The combat log is gone as data.
 
 **The limit of it [guess]:** this only stops addons. A modified client still reads everything the server sent. What a player must not know may never be sent.
 
-## 10. Engine, as far as told
-
-| Area | Patch, date | What Blizzard said |
-|---|---|---|
-| File storage CASC replaced MPQ | 6.0.2 | MPQ was far beyond its purpose. Files found by content: no duplicates, self-repair, patches without double space, data fixed while running, streaming [CASC] |
-| Player models redone | 6.0.2 | Fit newer races while keeping character [Models]. Press: gnome 956 to 5,408 polygons, 130 to 196 bones [summary]. Faces adjusted again in 6.1.0 |
-| DirectX 12; drawing prepared by several threads | 8.0.1; 8.1.0 (2018-12-11); DirectX 11 too in 8.1.5 (2019-03-12) | The old path with one thread was kept for compatibility and is called the slowest [Graphics]. Press measured up to 25% on a test server [summary] |
-| Flying with momentum (dragonriding, then skyriding) | 10.0 | Speed from diving and turning, as a movement mode of its own [Skyriding] |
-
-Not told publicly, as far as I found: how animation is blended today, how game logic is split over threads, or the server's tick.
-
 # Part B. The modern interface code, measured
 
-No `BlizzardInterfaceCode` folder exists on this machine, so I used a public mirror of the export [Mirror] and counted with my own script. "Modern" = retail and shared files, without the Classic versions and without generated documentation.
-Folders without a version name are counted as retail, so the total is slightly too high. 3.3.5a numbers are from audit 10 §10 and §16.
-
-| | 3.3.5a | 12.1.7 | |
-|---|---:|---:|---|
-| Lua + XML lines | 228,739 | about 855,500 | 3.7 times |
-| XML share | 47% | 25% | Layout moves into code and templates |
-| Parts (folders) | FrameXML, GlueXML, some addons | 353 | Nearly all is split into small units with dependencies |
-| Engine functions / events | 2,911 / 606 | 6,681 / 1,821 documented | Counted differently |
-| Per-frame handlers | about 270 | 831 places in the text | Still there, less per line |
-
-| Lines | 3.3.5a | 12.1.7 | | Lines | 12.1.7 only |
-|---|---:|---:|---|---|---:|
-| Action bars | 3,166 | 10,024 | | Gamepad | 22,492 |
-| Unit frames, buffs | 6,149 | 27,116 | | Tutorials | 19,692 |
-| Combat text | 665 | 766 | | Edit mode | 14,576 |
-| Options | 17,725 | 18,786 | | Cooldown manager | 9,898 |
-| PvP windows | 7,655 | 7,338 | | Nameplates | 4,432 |
-| Chat | 12,208 | 20,292 | | Damage meter | 3,368 |
-
-**What they reorganised**
-1. **Behaviour as mixins.** About 3,700 named tables of functions (all versions) are copied into widgets. XML names the mixin, and handlers name a method: 6,150 by method against 2,251 with code inside the XML.
-2. **Parts by key.** 18,234 parts are reached through their parent; 9,405 elements have a name. In 3.3.5a joined global names were the rule.
-3. **Shared library.** About 65,000 lines of common templates and helpers, used by both login and game. Audit 10's flaw 8, two copies, is gone.
-4. **Lists.** A data source holds rows and announces changes; the scroll box creates only visible rows and reuses them; list, grid and tree are separate views. About 7,800 lines in all.
-5. **Own events** between screens through a registry with named events, beside the engine's.
-6. **Settings as definitions.** Category, setting, type, text. Same size as before, but only 1,740 lines are XML, and one screen serves keyboard, graphics and accessibility.
-7. **Security:** 15 parts (shop, aura widgets, combat log and others) run in a separate script world. The restricted language for addons is about as large as in 2010: 4,821 lines. Secrets came on top.
-8. **Work moved from script into the engine:** smooth bars, timer bars and number formatting in 2025 [Notes12], rounding to pixels and number helpers in 12.1.5 [Notes1215].
-
-**What this says about our plan [guess].** Points 1 to 4, 6 and 8 confirm audit 10: parts by key, live widgets in D, reusing lists, settings as data. Two things are missing there: **a data source separate from the list widget**, with sorting and
-change events, and **options described by one table** that also feeds search. Both are small now.
+About 855,500 lines of Lua and XML against 228,739 in 3.3.5a, counted in a public mirror [Mirror]. What it confirms for our own interface: parts reached by key and not by global name,
+lists with a data source that is separate from the list widget and reuses rows, options described by one table, and smooth bars and timers done in the engine and not in script.
 
 # Part C. What we should adopt
 
-"Numbers" = would it change 3.3.5a numbers or rules? If yes it goes to `data/tuning`, never `data/baseline`. "Prepare" = build so that a later change is one row; the baseline value stays 3.3.5a.
+"Numbers" = would it change 3.3.5a numbers or rules? If yes it goes to `data/tuning`, never `data/baseline`, and the user decides.
 
-| # | Change | When | Reason | Numbers | Touches |
-|---|---|---|---|---|---|
-| 1 | Queue for next ability, 400 ms, **newest eligible queued press wins** | Start | Our choice lets a player change the next spell before it starts | Yes | `game`, tuning |
-| 2 | Cast on key press | Start | Saves the length of a key press each time | No | `platform`, `client` |
-| 3 | No 400 ms groups | Start | Plainly more responsive. Same-tick trades get a rule instead | Yes, a rule | `game`, `server` |
-| 4 | Loss of control banner | Start | Cheap, and answers "why can I not act?" | No | `client`, `uimodel` |
-| 5 | Diminishing returns visible | Start | Fairness: a hidden rule both sides must know. The client has the table | No | `uimodel`, `client` |
-| 6 | Wasted interrupt visible | Start | One event; needed for the fight test too | No | `game` events, `client` |
-| 7 | Scripts bind values without reading them | Start | Cheap in the first version of `uimodel`, impossible once addons exist | No | `uimodel`, `uiscript` |
-| 8 | Data source for lists; options as one table | Start | Every later screen uses them | No | `ui`, `client` |
-| 9 | Positions of screens as data | Start; editor later | An edit mode is then only an editor | No | `ui`, `client` |
-| 10 | Colours by meaning, chosen by the player | Start | Audit 10 §23; filters on top later | No | `ui` |
-| 11 | Teams not tied to faction | Start | Half the queue time problem disappears | No | `game`, `server` |
-| 12 | Personal rating, hidden value shown after the match | First public arena | Works for people without a fixed team; openness costs nothing | Yes, a rule | `server`, `store` |
-| 13 | Leaving costs full rating; others are scored for finished rounds | First public arena | Blizzard needed two tries | Yes, a rule | `server` |
-| 14 | Equal gear in arena | Start, as our loadouts | We have fixed loadouts already. Do not add gear differences before the fight is fun | No | `content` |
-| 15 | Practice against bots | After the slice | Needed for teaching, and for testing with few players | No | `game`, `apps` |
-| 16 | No snapshotting | Prepare; change later | One flag for each periodic effect. Today: fixed at application | Yes | `game` |
-| 17 | Combo points on the rogue | Prepare; change later | One value: held by target or self. Likely the first change players would thank us for | Yes | `game`, `uimodel` |
-| 18 | Interrupts always hit | Later, early on the list | Luck in the most timed action. With gear at the hit cap the gain is small | Yes | tuning |
-| 19 | Immune after 2 controls; 20 s reset; fewer groups | Later | Strongest evidence of all, but first measure our own rounds (audit 11 §7) | Yes | tuning: steps, groups, reset |
-| 20 | Weaker slows | Later | Same; one number for each spell | Yes | tuning |
-| 21 | Hit and expertise removed | Later | Fits audit 1's question about ratings; pointless with fixed loadouts | Yes | tuning |
-| 22 | Resilience replaced by one rule for all | Later | See section 2; decide together with gear | Yes | tuning |
-| 23 | Dampening | Later, with healers | Useless before healing exists. Make it an aura given by the match mode | Yes | `match_modes` in tuning |
-| 24 | Precognition, reward for faking a cast | Later | Good counterplay, but a new mechanic | Yes | tuning |
-| 25 | Big cooldowns on the global cooldown | No, for now | Players disliked the slower feel [summary], and the 3.3.5a kits are built without it | Yes | - |
-| 26 | Solo queue | Later, **without required roles** | Healer shortage decides the queue time; one population makes it worse | No | `server` |
-| 27 | Small fast battleground (8v8) | Later | Fits a small population better than 40v40. Copy the size, not special rules for single maps | Yes | `match_modes` |
-| 28 | Titles at fixed rating | Later | First let rating settle, or use share of players instead of fixed lines | Yes | `server` |
-| 29 | Damage meter, cooldown manager, own resource bar | Later | All can be built from events we already send | No | `client` |
-| 30 | Interact key, target in front of you, spoken alerts, filters | Later | Good accessibility, each stands alone | No | `client` |
-| 31 | Low latency mode, drawing prepared by several threads | Later | Measure first; belongs to audit 9 | No | `gpu`, `render` |
-| 32 | Content found by hash | With the patcher | Solves duplicates and repair; useless before we ship updates | No | `assets` |
-| 33 | One-button rotation | No; highlight later for practice | In a PvP game it plays the game for you | No | - |
-| 34 | PvP-only talents and "in PvP" numbers | No | Our game is PvP; the plain number is the PvP number. Creatures get the exception | - | - |
-| 35 | Shards and cross-realm zones | No | One population, and matches are separate areas already | - | - |
-| 36 | Flying with momentum, boss timeline, reforging, PvP power | No | Nothing in arenas or battlegrounds needs them | - | - |
+**Built**
 
-**If only three things are done now:** 1 (with replacing), 5 and 7.
+| # | Change | Where |
+|---|---|---|
+| 1 | Queue for the next ability, 400 ms, the newest eligible press wins | `queueMs` in `data/tuning`, `game/cast_.d` |
+| 2 | Cast on key press | `client/input/actions.d` |
+| 3 | No 400 ms groups. Within a tick another unit goes first each time | `inTurn` in `game/step.d` |
+| 14 | Equal gear | Fixed loadouts for each class |
+| 15 | Practice against a partner that casts and feints. No real bots yet | `apps/studio/practice.d` |
 
-**Rule for same-tick trades (3).** With 60 ticks a second two controls rarely meet, and one will win by order. Suggestion: effects from different units in one tick are all worked out from the state at the start of the tick,
-then applied. Both polymorphs then land, on purpose, and nobody wins by unit number. Audit 11 §5 asks for a fair order; this is one.
+**Not built, small, and it concerns the fight now**
+
+| # | Change | Reason | Numbers |
+|---|---|---|---|
+| 4 | Loss of control banner | Answers "why can I not act?" | No |
+| 5 | Diminishing returns visible | A hidden rule both sides must know. Today only a fully blocked control shows "Immune" | No |
+| 6 | Wasted interrupt visible | An interrupt that hits nobody casting shows nothing special today | No |
+
+**Later**
+
+| # | Change | When, and why | Numbers |
+|---|---|---|---|
+| 7 | Scripts bind values without reading them | Before any addon exists; very expensive afterwards | No |
+| 8, 9 | Data source for lists, options as one table, positions of screens as data | With the interface of step 5 | No |
+| 10, 30 | Colours by meaning, chosen by the player; filters, spoken alerts | Step 5 | No |
+| 12 | Personal rating, hidden value shown after the match | First public arena | Yes, a rule |
+| 13 | Leaving costs full rating; others are scored for finished rounds | First public arena. Blizzard needed two tries | Yes, a rule |
+| 18 | Interrupts always hit | Lash is a melee ability here, so it can miss, be dodged or parried. Luck in the most timed action | Yes |
+| 19 | Immune after 2 controls; 20 s reset; fewer groups | Strongest evidence of all, but first measure our own rounds ([audit 11 §7](audit-11-feel.md#7-is-the-fight-fun)) | Yes |
+| 20 | Weaker slows | Same; one number for each spell | Yes |
+| 23 | Dampening | Useless before healing exists | Yes |
+| 24 | Precognition, a reward for faking a cast | Good counterplay, but a new mechanic | Yes |
+| 26 | Solo queue **without required roles** | A shortage of healers decides the queue time | No |
+| 28 | Titles at a share of players instead of fixed ratings | Fixed lines need a stable scale | Yes |
+| 29 | Damage meter, cooldown manager | Built from events we already send | No |
+
+**No:** big cooldowns on the global cooldown (25, players disliked it [summary]), a one-button rotation (33), PvP-only numbers (34, our plain number is the PvP number), shards (35), flying (36).
+Snapshotting (16) and combo points on the player (17) concern only WoW's Rogue and Mage, which are not developed further, unless one of our periodic effects needs a rule.
 
 # Part D. Against our other audits
 
-| Audit | What it says | What I found |
-|---|---|---|
-| 11 §4 | Early casts and the later queue setting | A setting dates the control. [Wrath evidence](spell-queue-335a.md) already shows early casts. Our general 400 ms window stays in `data/tuning` |
-| 11 §5 | Replacing a waiting press | Our server replaces a queued request with a newer eligible queued request. The original Wrath ordering is unknown |
-| 11 §5 | "We never group" | Agreed, but 3.3.5a most likely did. This is a **deliberate difference from 3.3.5a** and should be written down as one. Only the Classic change is confirmed first-hand |
-| 11 §5 and 7 §17.4 | 11: numbers wait for contact, at most 200 ms. 7: up to 700 ms for white swings, ability numbers at once | **They contradict each other.** Modern sources do not settle it. Measurement 3 and 4 will |
-| 7 §17.1 and 11 §13.1 | Own instant attacks start on the key press | Agree with each other. I found nothing on whether modern WoW does it |
-| 7 | Nothing on newer animation | 7.0.3 redid attack animation, effects and sound as a goal of its own. The 3.3.5a clips are a floor, not a target |
-| 10 §6, §27.2 | 3.3.5a casts on release; choose press | Modern default is press |
-| 10 §15 | One colour-blind switch | Still exists beside the filters of 6.1.0; both are used together |
-| 10 §18, §28 | Newer code not looked at | Part B. The plan holds; add data sources and options as a table |
-| 8 §4.2 | `AuraChanged` carries enemies' durations as a rules setting | Modern WoW shows them to the player and hides them from addons. Suggest the same. Diminishing returns need no message if the client works them out from the same table |
-| 8 §7.4 | One version check for each kind of connection | Same direction as JAM's negotiation; no conflict |
+- **Batching.** 3.3.5a most likely grouped actions in 400 ms [guess]. Not doing so is a **deliberate difference**.
+- **When the number shows.** Settled: white swings wait for the marker, ability numbers show at once ([audit 7 §17](audit-7-animation.md#17-decisions)).
+- **Diminishing returns** need no message of their own if the client works them out from the same table and the controls it saw [guess].
 
 # Part E. Measuring the real 3.3.5a
 
@@ -276,7 +194,7 @@ person notes times without knowing what is expected. Twenty repeats each unless 
 |---|---|---|---|
 | 1 C | From key down and from key up: when do the button, click sound, global cooldown, pose and cast bar change? | Fireball, at each delay | Audit 11 §4, audit 10 (release) |
 | 2 C | Does the cast bar start late and end at launch? | Compare bar with the log line, at each delay | Audit 11 §4-5; our predicted bar |
-| 3 C | White swing: log time, health change, contact, number, sound | 50 swings, slow and fast weapon | Audit 7 (0.30-0.67 s), the contradiction above |
+| 3 C | White swing: log time, health change, contact, number, sound | 50 swings, slow and fast weapon | Audit 7 (0.30-0.67 s) |
 | 4 C | Sinister Strike and Eviscerate: the same | Standing and running | Audit 7 §8, audit 11; whether the legs stop |
 | 5 C | Missile: time from hand to target at 10, 20, 30 yards and on a running target | Frame count | Audit 11, the factor of two |
 | 6 C | Speeds: run, back, sideways, turn, jump height and time, falling | Between marked points, 10 repeats | `movement` in baseline, audit 3 |
@@ -291,42 +209,33 @@ Start with 1, 3 and 8. The first two cost an evening; the third can change a num
 
 ## Decisions and open questions
 
-1. **Queue policy, implemented.** One request per caster, with `queueMs` in `data/tuning`. Newer queued requests replace older ones.
-2. **No 400 ms groups, and same-tick effects all land?** A stated difference from 3.3.5a. *Suggestion: yes.*
-3. **Show diminishing returns, control banner and wasted interrupts from the first slice?** 3.3.5a shows none of them. *Suggestion: yes; no number changes.*
-4. **Scripts may show secret values but not read them?** *Suggestion: yes, as a rule of `uimodel` now, even though addons are not open.*
-5. **Prepare combo points and snapshotting as switches, with 3.3.5a values?** *Suggestion: yes. Change neither before the fun test.*
-6. **What is the first tuning package after the fun test?** *Suggestion: interrupts that always hit, combo points on the rogue, immune after two controls; one at a time, measured.*
-7. **Who plays and records measurements 1, 3 and 8?** *Suggestion: one evening, two people.*
+1. **Show diminishing returns, a control banner and wasted interrupts?** 3.3.5a shows none of them. *Suggestion: yes; no number changes.*
+2. **What is the first tuning package after the fun test?** *Suggestion: interrupts that always hit, then immune after two controls; one at a time, measured.*
+3. **Who plays and records measurements 1, 3 and 8?** *Suggestion: one evening, two people.*
 
 ## Not checked
 
 - No client was run; every statement about feel is Blizzard's, a player's or mine, and marked.
 - **Patch notes are mostly read through warcraft.wiki.gg,** which players edit. Patch dates are for North America. Posts on Discord are quoted from that wiki.
-- **[summary] lines** were not opened: reasons for the 8.0.1 global cooldown, hunters casting while moving, polygon counts, the 25%, Reflex, chat read aloud, the healer rating gap, newer dampening values.
-- **Not found:** why templates were dropped, when cast on press became the default, the modern tick rate, modern animation blending, a developer's own text on the 2014 batching change, 3v3 dampening today.
-- The GDC talks on JAM and on the servers: only their descriptions. The talks were not seen.
+- **[summary] lines** were not opened: reasons for the 8.0.1 global cooldown, hunters casting while moving, the healer rating gap, newer dampening values.
+- **Not found:** why templates were dropped, when cast on press became the default, the modern tick rate, a developer's own text on the 2014 batching change, 3v3 dampening today.
 - The interface mirror is run by a private person. I trusted it without comparing it with a client. Counts are text searches; "retail" was decided by folder names. I read structure, not every file.
-- What addons cannot read changes in nearly every patch. This is 12.1.7.
-- Audits 9 (rendering) and 12 (gear) were being written at the same time and were not compared. Audits 1 to 6 only by text search.
 - Emulators' 15 s reset against the wiki's "15 to 20 s" for Classic is open. That sentence is about Classic, perhaps not about 3.3.5a.
 - Whether any of this is fun in *our* game. Blizzard's reasons come from a game with 13 classes, healers and raids.
 
 ## Sources
 - [P5.0.4](https://warcraft.wiki.gg/wiki/Patch_5.0.4) · [P5.1.0](https://warcraft.wiki.gg/wiki/Patch_5.1.0) · [P6.0.2](https://warcraft.wiki.gg/wiki/Patch_6.0.2) · [P7.0.3](https://warcraft.wiki.gg/wiki/Patch_7.0.3)
 - [P9.2.5](https://warcraft.wiki.gg/wiki/Patch_9.2.5) · [P12.0.0](https://warcraft.wiki.gg/wiki/Patch_12.0.0) · [P12.1.0](https://warcraft.wiki.gg/wiki/Patch_12.1.0) · [Pushback](https://warcraft.wiki.gg/wiki/Pushback)
-- [Queue2010](https://www.engadget.com/2010-10-08-global-cooldown-rework-in-cataclysm.html) · [Kalgan on GCD timing](https://www.mmo-champion.com/content/2007-Custom-Latency-Tolerance-Muffins-Part-3-Camel-Mount-Guild-Cap?page=3) · [QueueOld](https://warcraft.wiki.gg/wiki/CVar_maxSpellStartRecoveryoffset)
-- [KeyDown](https://warcraft.wiki.gg/wiki/CVar_ActionButtonUseKeyDown) · [HUD10](https://worldofwarcraft.blizzard.com/en-us/news/23841481) · [Access10](https://worldofwarcraft.blizzard.com/en-us/news/23876525/) · [Aspect](https://warcraft.wiki.gg/wiki/Animal_Aspects)
-- [GCD8](https://us.forums.blizzard.com/en/wow/t/bfa-alpha-gcd-changes/13035) · [Assist](https://worldofwarcraft.blizzard.com/en-us/news/24205457) · [Counterspell](https://warcraft.wiki.gg/wiki/Counterspell) · [Interrupt](https://warcraft.wiki.gg/wiki/Interrupt)
-- [Reforging](https://warcraft.wiki.gg/wiki/Reforging) · [Versatility](https://warcraft.wiki.gg/wiki/Versatility) · [Resilience](https://warcraft.wiki.gg/wiki/PvP_Resilience) · [Power](https://warcraft.wiki.gg/wiki/PvP_Power)
-- [DR](https://warcraft.wiki.gg/wiki/Diminishing_returns) · [Precog](https://warcraft.wiki.gg/wiki/Precognition) · [PvPTalent](https://warcraft.wiki.gg/wiki/PvP_talent) · [Dampening](https://warcraft.wiki.gg/wiki/Dampening)
-- [PvPGear](https://warcraft.wiki.gg/wiki/PvP_item_level) · [LegionPvP](https://worldofwarcraft.blizzard.com/en-us/news/19994381) · [Template](https://us.forums.blizzard.com/en/wow/t/why-was-stat-normalization-removed/149926) · [Combo](https://warcraft.wiki.gg/wiki/Combo_point)
-- [Vanish](https://warcraft.wiki.gg/wiki/Vanish) · [PoM](https://warcraft.wiki.gg/wiki/Presence_of_Mind) · [CheapShot](https://warcraft.wiki.gg/wiki/Cheap_Shot) · [Batch](https://us.forums.blizzard.com/en/wow/t/942908/1)
-- [Batch2014](https://us.forums.blizzard.com/en/wow/t/25038) · [AhnQiraj](https://worldofwarcraft.blizzard.com/en-us/news/23504702) · [Launch10](https://www.wowhead.com/news=330386) · [JAM](https://gdcvault.com/play/1017733/)
-- [CRZ](https://warcraft.wiki.gg/wiki/Cross-realm_zones) · [Shard](https://warcraft.wiki.gg/wiki/Sharding_%28term%29) · [Colour](https://worldofwarcraft.blizzard.com/news/17964863) · [Speech](https://worldofwarcraft.blizzard.com/en-us/news/23691035/)
+- [Queue2010](https://www.engadget.com/2010-10-08-global-cooldown-rework-in-cataclysm.html) · [QueueOld](https://warcraft.wiki.gg/wiki/CVar_maxSpellStartRecoveryoffset) · [KeyDown](https://warcraft.wiki.gg/wiki/CVar_ActionButtonUseKeyDown) · [HUD10](https://worldofwarcraft.blizzard.com/en-us/news/23841481)
+- [Access10](https://worldofwarcraft.blizzard.com/en-us/news/23876525/) · [Aspect](https://warcraft.wiki.gg/wiki/Animal_Aspects) · [GCD8](https://us.forums.blizzard.com/en/wow/t/bfa-alpha-gcd-changes/13035) · [Assist](https://worldofwarcraft.blizzard.com/en-us/news/24205457)
+- [Counterspell](https://warcraft.wiki.gg/wiki/Counterspell) · [Interrupt](https://warcraft.wiki.gg/wiki/Interrupt) · [Reforging](https://warcraft.wiki.gg/wiki/Reforging) · [Versatility](https://warcraft.wiki.gg/wiki/Versatility)
+- [Resilience](https://warcraft.wiki.gg/wiki/PvP_Resilience) · [Power](https://warcraft.wiki.gg/wiki/PvP_Power) · [DR](https://warcraft.wiki.gg/wiki/Diminishing_returns) · [Precog](https://warcraft.wiki.gg/wiki/Precognition)
+- [PvPTalent](https://warcraft.wiki.gg/wiki/PvP_talent) · [Dampening](https://warcraft.wiki.gg/wiki/Dampening) · [PvPGear](https://warcraft.wiki.gg/wiki/PvP_item_level) · [LegionPvP](https://worldofwarcraft.blizzard.com/en-us/news/19994381)
+- [Template](https://us.forums.blizzard.com/en/wow/t/why-was-stat-normalization-removed/149926) · [Combo](https://warcraft.wiki.gg/wiki/Combo_point) · [Vanish](https://warcraft.wiki.gg/wiki/Vanish) · [PoM](https://warcraft.wiki.gg/wiki/Presence_of_Mind)
+- [CheapShot](https://warcraft.wiki.gg/wiki/Cheap_Shot) · [Batch](https://us.forums.blizzard.com/en/wow/t/942908/1) · [Batch2014](https://us.forums.blizzard.com/en/wow/t/25038) · [AhnQiraj](https://worldofwarcraft.blizzard.com/en-us/news/23504702)
+- [Launch10](https://www.wowhead.com/news=330386) · [CRZ](https://warcraft.wiki.gg/wiki/Cross-realm_zones) · [Shard](https://warcraft.wiki.gg/wiki/Sharding_%28term%29) · [Colour](https://worldofwarcraft.blizzard.com/news/17964863)
 - [Cooldowns](https://warcraft.wiki.gg/wiki/Cooldown_Manager) · [UI12](https://worldofwarcraft.blizzard.com/news/24223311) · [Nameplates](https://warcraft.wiki.gg/wiki/Nameplates) · [Addons12](https://worldofwarcraft.blizzard.com/en-us/news/24244638)
-- [Exile](https://warcraft.wiki.gg/wiki/Exile%27s_Reach) · [Training](https://warcraft.wiki.gg/wiki/Training_Grounds) · [Shuffle](https://warcraft.wiki.gg/wiki/Solo_Shuffle) · [ShuffleDec](https://us.forums.blizzard.com/en/wow/t/solo-shuffle-update-december-16/1450825)
-- [ShuffleJan](https://eu.forums.blizzard.com/en/wow/t/solo-shuffle-update-6-january/420159/1) · [Blitz](https://warcraft.wiki.gg/wiki/Battleground_Blitz) · [RatingDec](https://us.forums.blizzard.com/en/wow/t/1743224) · [RatingOct](https://us.forums.blizzard.com/en/wow/t/1990291/1)
-- [Hot12](https://worldofwarcraft.blizzard.com/en-us/news/24276957) · [Rating8](https://worldofwarcraft.blizzard.com/en-us/news/21881588) · [RBG](https://warcraft.wiki.gg/wiki/Rated_battlegrounds) · [Philosophy](https://worldofwarcraft.blizzard.com/en-us/news/24246290)
-- [Secret](https://warcraft.wiki.gg/wiki/Secret_Values) · [Notes12](https://warcraft.wiki.gg/wiki/Patch_12.0.0/API_changes/notes) · [Notes1215](https://warcraft.wiki.gg/wiki/Patch_12.1.5/API_changes/notes) · [CASC](https://worldofwarcraft.blizzard.com/en-us/news/13645405)
-- [Models](https://warcraft.wiki.gg/wiki/Player_character_revamp) · [Graphics](https://us.forums.blizzard.com/en/wow/t/121541) · [Skyriding](https://warcraft.wiki.gg/wiki/Skyriding) · [Mirror](https://github.com/Gethe/wow-ui-source)
+- [Training](https://warcraft.wiki.gg/wiki/Training_Grounds) · [Shuffle](https://warcraft.wiki.gg/wiki/Solo_Shuffle) · [ShuffleDec](https://us.forums.blizzard.com/en/wow/t/solo-shuffle-update-december-16/1450825) · [ShuffleJan](https://eu.forums.blizzard.com/en/wow/t/solo-shuffle-update-6-january/420159/1)
+- [Blitz](https://warcraft.wiki.gg/wiki/Battleground_Blitz) · [RatingDec](https://us.forums.blizzard.com/en/wow/t/1743224) · [RatingOct](https://us.forums.blizzard.com/en/wow/t/1990291/1) · [Hot12](https://worldofwarcraft.blizzard.com/en-us/news/24276957)
+- [Rating8](https://worldofwarcraft.blizzard.com/en-us/news/21881588) · [RBG](https://warcraft.wiki.gg/wiki/Rated_battlegrounds) · [Philosophy](https://worldofwarcraft.blizzard.com/en-us/news/24246290) · [Secret](https://warcraft.wiki.gg/wiki/Secret_Values)
+- [Mirror](https://github.com/Gethe/wow-ui-source)

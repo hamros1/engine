@@ -5,7 +5,7 @@ answer, **the answer is what WoW does** (the user, 18 and 19 December 2026).
 **The characters are our own, not WoW's.** [docs/DESIGN.md](docs/DESIGN.md) says which classes, specs, abilities and talents the user has agreed to. Build those and no others:
 it is no permission to invent more. WoW's Rogue and Mage stay for testing the rules and are not developed further.
 **Read [docs/STATUS.md](docs/STATUS.md) first**: where the work stands, what comes
-next, and which subjects have not been researched yet. Then read "Continue here" in [docs/ROADMAP.md](docs/ROADMAP.md): the next task, and how work is reviewed.
+next, and which subjects have not been researched yet. Then read "Continue here" in [docs/ROADMAP.md](docs/ROADMAP.md): the next batch, and how work is reviewed.
 `AGENTS.md` and `CLAUDE.md` are the same text for different agents. Change both.
 
 ## What you may not decide
@@ -17,14 +17,14 @@ The user decides these. If a task needs one that is not written down as decided,
 - A line in `tools/approved.txt`, a change to `tools`, or to this file. Never make a check pass by changing the check.
 - What "Decided" in DESIGN.md says. Merging and pushing.
 
-First send a short plan and wait for the answer: what WoW does and where you read it, which files change, and **every new name, option, table and exception**.
-The template is in section 1 of [docs/ROADMAP.md](docs/ROADMAP.md).
+Work goes in **batches**. First send one page for the whole batch and wait for the answer: what WoW does and where you read it, what changes, and **every new name, number, key, option,
+table and exception**. Then build all of it, and the user plays once. See "How a batch is done" in [docs/ROADMAP.md](docs/ROADMAP.md). One builder at a time.
 
 ## Before writing code
 
 1. Read the document that owns the subject: [ARCHITECTURE.md](ARCHITECTURE.md) (modules, data, packets, UI), [GAMEPLAY.md](GAMEPLAY.md) (rules),
    [SERVER.md](SERVER.md), [LOOK.md](LOOK.md). The lists of prohibited patterns in them are binding.
-2. Look the subject up in "Research" in STATUS.md. If it says *partly* or *no*, do that research first and write it down in `docs/audit/`.
+2. Look the subject up in "Research" in STATUS.md. If it says *partly* or *no*, do that research first and write it down in `docs/audit/`, briefly. No new paper unless a rule needs one: an idea is a line in `docs/IDEAS.md`.
    Do not fill a gap from memory.
    For behaviour taken from WoW, also read the client's own function before writing ours, not only the audit. A number that is not from there says "ours" beside it.
    For WoW server behaviour, read how the emulators do it first, check it against WoW's own data, and note where they disagree. WoW's data wins: emulators can
@@ -45,7 +45,10 @@ The template is in section 1 of [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Checking
 
-- `source ~/dlang/dmd-2.114.0/activate`, then `tools/check.sh`. It must end with "all checks passed" before anything is called done.
+- While building: `source ~/dlang/dmd-2.114.0/activate`, then `dub --skip-registry=all test` in the modules you changed.
+- Before anything is called done or merged: `tools/check.sh`, about half a minute. It must end with "all checks passed". Then one review by a session that has not seen the work.
+- Compare with old recordings only when shared movement, messages or animation code has changed.
+- Our own classes are only in the set `free`, and are tested there. `wow` keeps WoW's Rogue and Mage for testing the rules.
 - `tools/checkdeps` also refuses folders of `data` in code, options and content that the user has not approved, and files that grow past 500 lines.
 - Every rule gets a test with numbers worked out by hand. Test on the real rows in `data/`, not on invented ones.
-- At the end of each piece of work, update STATUS.md in the same change.
+- At the end of each batch, update STATUS.md and ROADMAP.md in the same change. Each stays at about two pages: replace what is old, do not add a diary.
