@@ -58,6 +58,15 @@ All need an answer that the opponent can see coming.
 - *Read less closely:* walking walls of the dead 363116, threads that hurt when crossed 418423, chains that pull until destroyed 349458, two who must stay together 335300, pushed away and then punished for being far 350385,
   marks that cancel or explode 361989, a missile somebody must stand in 244761, a ball that grows 461536. Wormholes 328437 and reverse gravity 1243577 were liked too, but portals and changed gravity are under "Tried and dropped": ask again first.
 
+**From the second search, all liked by the user on 22 December 2026** (read in client data only, not seen in play):
+
+- *Machine body:* a flash that blinds whoever faces it 247549. Smoke that nobody can target into or out of 212182. Oil that heat or an ally's Beam lights 144498. A hot core that anyone can kick, and that interrupts 134031. Closed armour that each hit cools 143593.
+  A long aim whose hit a teammate can share by stepping in 142948. A shield that ends when the enemy touches you 1253707.
+- *Living weapon:* underground as a mound that everybody sees, then up under someone 409293. A removed Infest hatches and looks for a new host 218424. A broken Harden drops pieces to collect or crush 203783.
+- *Healers and supports:* a cocoon that heals if it is not broken in time 142564. Healing that becomes armour 142861. Teammates' health evened out 98008. Two helpful spells stored and released together 370537.
+- *Between teammates:* a core thrown to each other that enemies can take 263416. A willing ally thrown 20 yards 64414. The ally returns if the killer dies in time 355614. A few seconds as a spirit after death 40251 (risky: may annoy the winner).
+- *Hardly explored:* hiding and false signs, creatures one commands, carried objects, an arena that changes between rounds.
+
 ## Around the fight
 
 - **One training yard:** practice alone, duels by agreement, spectators, no queue needed. Later friends, groups and chat meet there. Drop if a lone player has nothing to do.
