@@ -3,6 +3,7 @@ module engine.apps.studio.test.admission;
 
 import engine.apps.studio.test.livingweapon : duel, order, play, use;
 import engine.apps.studio.test.online : Pair;
+import engine.apps.studio.test.rows : castMs, lastingSteps, stepsOf;
 import engine.core.input : Key;
 import engine.core.math : Vec3;
 import engine.core.time : Tick;
@@ -45,8 +46,8 @@ unittest // A rooted caster cannot hide from Lash by asking for an impossible ju
         const unit = w.unit(first);
         assert(!unit.tookOff && unit.body_.medium == Medium.ground);
         assert(starts == 1 && stops == casterFirst && unit.isCasting == !casterFirst);
-        // Lash locks the school for 5000 ms, starting on tick 2.
-        assert(unit.lockedUntil[School.arcane] == Tick(casterFirst ? 302 : 0));
+        // Lash locks the school from tick 2.
+        assert(unit.lockedUntil[School.arcane] == Tick(casterFirst ? 2 + lastingSteps(w, SpellId(57)) : 0));
     }
 }
 
@@ -101,6 +102,7 @@ unittest // A bonus present at the request can be removed before the landing dec
     foreach (remove; [false, true])
     {
         auto w = duel(caster, 1, melee);
+        const slow = castMs(w, first, SpellId(59));
         step(w, [order(first, leap)]);
         foreach (_; 1 .. 49)
             step(w, null);
@@ -112,8 +114,7 @@ unittest // A bonus present at the request can be removed before the landing dec
         step(w, commands);
         auto running = w.unit(first).cast_;
         assert(w.unit(first).body_.medium == Medium.ground && running.spell == SpellId(59));
-        // Haste 1.2391 gives 2017 or 1008 ms. Round up at 60 ticks per second.
-        assert(running.bonuses.length == !remove && running.length.count == (remove ? 122 : 61));
+        assert(running.bonuses.length == !remove && running.length.count == stepsOf(remove ? slow : slow / 2));
     }
 }
 

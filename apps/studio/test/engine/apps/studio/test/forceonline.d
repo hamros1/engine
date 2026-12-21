@@ -3,12 +3,13 @@ module engine.apps.studio.test.forceonline;
 
 import engine.apps.studio.test.online : Pair;
 import engine.apps.studio.test.repeated : Bodies;
+import engine.apps.studio.test.rows : castSteps, dashStep;
 import engine.client.sounds : Cue, SoundGroup;
 import engine.client.view.motions : Motion;
 import engine.core.flags : Flags;
 import engine.core.input : Key;
 import engine.core.math : Vec3;
-import engine.game.defs : ClassId, School;
+import engine.game.defs : ClassId, School, SpellId;
 import engine.game.unit : Body, Medium, UnitId;
 import engine.protocol : Opcode, decode;
 import wire = engine.protocol.messages;
@@ -148,9 +149,10 @@ unittest // A paid Dash moves first. Its stop and the force start share an attai
         area.enter(other);
         area.advance();
         area.receive(first, wire.CastSpell(1, 55, 2));
-        foreach (step; 2 .. 92)
+        const hit = 2 + castSteps(area.state, first, SpellId(55));     // begun in step 2
+        foreach (step; 2 .. hit)
         {
-            if (when == 2 && step == 91)
+            if (when == 2 && step == hit - 1)
                 area.receive(other, dash());
             area.advance();
         }
@@ -160,9 +162,9 @@ unittest // A paid Dash moves first. Its stop and the force start share an attai
             area.receive(other, dash());
         area.advance();
         const body_ = &area.state.unit(other).body_;
-        const start = -2 + when * 32f / 60;
+        const start = -2 + when * dashStep(world);
         const serial = when ? 2 : 1;
-        assert(area.now == 92 && near(body_.position.x, start) && body_.travel.forced);
+        assert(area.now == hit && near(body_.position.x, start) && body_.travel.forced);
         foreach (id; [first, other])
         {
             uint[] ticks, ids;
@@ -192,7 +194,7 @@ unittest // A paid Dash moves first. Its stop and the force start share an attai
                 }
             }
             assert(ids == (!when ? [1] : when == 1 ? [1, 1, 2] : [1, 2]));
-            assert(ticks == (!when ? [92] : when == 1 ? [id == other ? 92 : 91, 92, 92] : [92, 92]));
+            assert(ticks == (!when ? [hit] : when == 1 ? [id == other ? hit : hit - 1, hit, hit] : [hit, hit]));
         }
 
         if (interrupt)
@@ -243,7 +245,7 @@ unittest // A paid Dash moves first. Its stop and the force start share an attai
                 const m = decode!(wire.ForcedOwner)(event.body_);
                 assert(!m.self.travel.length && !m.self.flags.has(wire.MoverFlag.forced));
                 assert(m.self.flags.has(wire.MoverFlag.held) == interrupt);
-                assert(m.tick == (interrupt ? 93 : 102) && m.travelSerial == serial);
+                assert(m.tick == hit + (interrupt ? 1 : 10) && m.travelSerial == serial);
                 assert(near(m.self.position[0], start + (interrupt ? 0 : 5)));
                 ++ends;
             }

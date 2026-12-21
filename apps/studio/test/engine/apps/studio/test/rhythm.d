@@ -3,7 +3,8 @@ module engine.apps.studio.test.rhythm;
 
 import engine.apps.studio.test.livingweapon : duel, play, order, use;
 import engine.apps.studio.test.online : ofSpells, Pair;
-import engine.apps.studio.test.tooltips : tipsOf;
+import engine.apps.studio.test.rows : castMs, castSteps, cooldownSteps, growthsLeft, stepsOf;
+import engine.apps.studio.test.tooltips : castLine, tipsOf;
 import engine.client.view.visuals : Kind;
 import engine.core.input : Key;
 import engine.core.math : Vec3;
@@ -87,16 +88,17 @@ unittest // A missile checks the aura at impact. A foreign copy does not count.
     }
 }
 
-unittest // 2500 / 1.2391, then 1250 / 1.2391. The same 784 haste rating as the mage.
+unittest // The row's time / 1.2391, then half of that. The same 784 haste rating as the mage.
 {
     auto w = duel(caster, 1, melee);
     auto a = &w.unit(first);
     const spell = w.rules.spell(beam);
+    const slow = cast(uint)(spell.castMs / 1.2391);
     grant(w, fast, 2);
-    assert(timesOf(w, *a, spell).castMs == 2017);
+    assert(timesOf(w, *a, spell).castMs == slow);
     a.cooldowns ~= Cooldown(beam, Tick(480));
     grant(w, fast);
-    assert(timesOf(w, *a, spell).castMs == 1008);
+    assert(timesOf(w, *a, spell).castMs == slow / 2);
     assert(cooldownEnds(*a, spell) == w.now);
     a.cooldowns ~= Cooldown(beam, Tick(480));
     play(w, 30);
@@ -105,7 +107,7 @@ unittest // 2500 / 1.2391, then 1250 / 1.2391. The same 784 haste rating as the 
     assert(on(w, first, fast).ends == Tick(630));
     a.cooldowns = null;
     play(w, 1, use(first, 59));
-    assert(a.cast_.ends == Tick(92)); // ceil(60 x 1.008) = 61
+    assert(a.cast_.ends == Tick(31 + stepsOf(slow / 2)));
     play(w, 1, use(other, 57));
     assert(!a.isCasting && on(w, first, fast).stacks == 3 && !a.cooldowns.length);
     assert(whyNot(w, *a, beam, other, false) == CastFailure.lockedOut);
@@ -114,9 +116,10 @@ unittest // 2500 / 1.2391, then 1250 / 1.2391. The same 784 haste rating as the 
 unittest // Only a launched cast that started with the bonus consumes that series.
 {
     auto w = duel(caster);
+    const slow = castMs(w, first, beam), half = stepsOf(slow / 2);
     play(w, 1, use(first, 59));
     grant(w, fast, 3);
-    play(w, 122);
+    play(w, stepsOf(slow));
     assert(on(w, first, fast).stacks == 3);
     w = duel(caster);
     grant(w, fast, 3);
@@ -125,19 +128,19 @@ unittest // Only a launched cast that started with the bonus consumes that serie
     assert(on(w, first, fast).stacks == 3);
     play(w, 597);
     play(w, 1, use(first, 59)); // the last tick of the old bonus
-    assert(!on(w, first, fast).id && w.unit(first).cast_.ends == Tick(661));
+    assert(!on(w, first, fast).id && w.unit(first).cast_.ends == Tick(600 + half));
     grant(w, fast, 3);
-    assert(play(w, 61).length == 1 && on(w, first, fast).id);
+    assert(play(w, half).length == 1 && on(w, first, fast).id);
     w = duel(caster);
     grant(w, fast, 3);
     play(w, 1, use(first, 59));
     grant(w, fast);
     w.random = Random(644); // 0.02% misses
-    play(w, 61);
+    play(w, half);
     assert(result(w, beam) == Outcome.miss && !on(w, first, fast).id);
 }
 
-unittest // The instant costs two growths and keeps 1.5 s global and 6 s own cooldowns, even moving.
+unittest // The instant keeps its cost, 1.5 s global and its own cooldown, even moving.
 {
     auto w = duel(melee);
     auto a = &w.unit(first);
@@ -147,8 +150,9 @@ unittest // The instant costs two growths and keeps 1.5 s global and 6 s own coo
     grant(w, instant);
     assert(whyNot(w, *a, impale, other, false) == CastFailure.none);
     play(w, 1, use(first, 55));
-    assert(!a.isCasting && !on(w, first, instant).id && a.powers[Power.growths].whole == 2);
-    assert(a.globalCooldownEnds == Tick(91) && cooldownEnds(*a, w.rules.spell(impale)) == Tick(361));
+    assert(!a.isCasting && !on(w, first, instant).id && a.powers[Power.growths].whole == growthsLeft(w, impale));
+    assert(a.globalCooldownEnds == Tick(91));
+    assert(cooldownEnds(*a, w.rules.spell(impale)) == Tick(1 + cooldownSteps(w, impale)));
 }
 
 unittest // Three uses. Serial 180-tick recharge. With 24 ticks to go a queue is legal.
@@ -306,7 +310,7 @@ unittest // 100 ms each way, 2% loss. Give only the predicting view the wrong st
         assert((link.client.world.casts.shown.spell == impale) != serverInstant);
         assert((fx.aims[0].spell == impale) != serverInstant);
         assert(!fx.aims[0].request);
-        assert(tips.buttonTooltip(w, first, impale).cast_ == "1.5 sec cast");
+        assert(tips.buttonTooltip(w, first, impale).cast_ == castLine(castMs(w, first, impale)));
         assert(!pair.windows[0].screen.slots[2].glows);
         if (!serverInstant)
         {
@@ -429,11 +433,12 @@ unittest // Both bonuses work without a target and on cooldown. Only their butto
 
         grant(w, id, 3);
         assert(window.screen.slots[2].glows);
+        const length = castSteps(w, first, spell);
         play(w, 1, use(first, spell.value));
         if (spell == beam)
         {
             assert(window.screen.slots[2].glows);
-            play(w, 61);
+            play(w, length);
         }
         assert(!window.screen.slots[2].glows && !on(w, first, id).id);
     }

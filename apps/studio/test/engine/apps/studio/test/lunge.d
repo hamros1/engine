@@ -2,6 +2,7 @@
 module engine.apps.studio.test.lunge;
 
 import engine.apps.studio.test.livingweapon : duel, order, play, use;
+import engine.apps.studio.test.rows : castSteps, dashStep, dashSteps, ran;
 import engine.core.math : Vec3;
 import engine.core.time : Tick, Ticks;
 import engine.game.auras : applyAura;
@@ -67,7 +68,7 @@ unittest // The caster's touches nobody: immunity, costs, combat and random draw
     assert(a.body_.position.y == -3 && !a.body_.travel.remaining);
 }
 
-unittest // The melee's: 9 ticks for the tendril, then 8.5 yards in 8.5 / 0.7 = 12.14 ticks
+unittest // The melee's: 9 ticks for the tendril, then 8.5 yards at 0.7 a tick = 12.14 ticks
 {
     auto w = arena(10);
     auto a = &w.unit(first), b = &w.unit(other);
@@ -80,9 +81,9 @@ unittest // The melee's: 9 ticks for the tendril, then 8.5 yards in 8.5 / 0.7 = 
     play(w, 7);
     assert(!limitsOf(w, *b).held && a.body_.position.x == -5 && a.body_.travel.wait == 1);
     play(w, 1);
-    // Nine steps at 8.5 yards a second before it holds. No root, so nothing diminishes.
+    // Nine steps of running before it holds. No root, so nothing diminishes.
     assert(limitsOf(w, *b).held && a.body_.position.x == -5 && !b.diminishing.length);
-    assert(abs(b.body_.position.y + 3 - 9 * 8.5f / 60) < 0.0001f);
+    assert(abs(b.body_.position.y + 3 - ran(w, 9)) < 0.0001f);
     assert(a.inCombat && b.inCombat);
     const held = b.body_.position;
     play(w, 1);
@@ -125,8 +126,8 @@ unittest // It does not stop a Dash that is under way, but holds from its end
     play(w, 1, use(first, 68), order(other, Move(Vec3(0, 1, 0), PI)));
     play(w, 2, order(other, UseSpell(SpellId(70), UnitId.init, 7, 0, MoveInput(0, Flags!Button(Button.left), PI / 2))));
     const x = b.body_.position.x;
-    play(w, 13);
-    assert(b.body_.travel.remaining == 0 && abs(b.body_.position.x - (x - 32f / 60 * 13)) < 0.001f);
+    play(w, dashSteps(w) - 2);
+    assert(b.body_.travel.remaining == 0 && abs(b.body_.position.x - (x - (8 - 2 * dashStep(w)))) < 0.001f);
     const stop = b.body_.position;
     assert(limitsOf(w, *b).held);
     play(w, 3);
@@ -211,12 +212,12 @@ unittest // exact and partial final steps. The first free input can take off.
     }
 }
 
-unittest // at 25 yards the fleeing victim runs 9 * 8.5 / 60 yards before it is held: 2.775 away at the end
+unittest // at 25 yards the fleeing victim runs for 9 steps before it is held, and is 1.5 yards further away at the end
 {
     auto w = arena(25);
     play(w, 43, use(first, 68), order(other, Move(Vec3(1, 0, 0), 0)));
     assert(abs(w.unit(first).body_.position.x - 11) < 0.001);
-    assert(abs(w.unit(other).body_.position.x - 13.775f) < 0.001 && inMeleeReach(w, w.unit(first), w.unit(other)));
+    assert(abs(w.unit(other).body_.position.x - 12.5f - ran(w, 9)) < 0.001 && inMeleeReach(w, w.unit(first), w.unit(other)));
     w = arena(12);
     play(w, 27, use(first, 68), use(other, 69));
     assert(abs(w.unit(first).body_.position.x - 4.5f) < 0.001);
@@ -229,7 +230,8 @@ unittest // a cast in progress keeps priority, including the ordinary queue wind
     auto a = &w.unit(first);
     play(w, 1, use(first, 59));
     assert(a.isCasting && whyNot(w, *a, SpellId(69), other, false) == CastFailure.casting);
-    play(w, 112, use(first, 69)); // 2017 ms with haste, ends at tick 123
+    const length = castSteps(w, first, SpellId(59));    // it ends on the step after these
+    play(w, length - 10, use(first, 69));
     assert(a.isCasting && !a.queued.spell && !a.body_.travel.remaining);
     play(w, 1, use(first, 69));
     assert(a.queued.spell == SpellId(69));

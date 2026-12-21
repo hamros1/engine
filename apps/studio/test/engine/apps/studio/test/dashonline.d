@@ -3,6 +3,7 @@ module engine.apps.studio.test.dashonline;
 
 import engine.apps.studio.test.online : Pair;
 import engine.apps.studio.test.repeated : Bodies;
+import engine.apps.studio.test.rows : dashStep, dashSteps;
 import engine.core.flags : Flags;
 import engine.core.input : InputEvent, Key, MouseButton;
 import engine.core.math : Vec3;
@@ -42,9 +43,9 @@ unittest // Both press and release between samples, without a target. Both see b
         pair.run(1);
         foreach (i, link; pair.connections)
         {
-            const b = link.client.world.own.state.body_;
-            assert(abs(b.position.x - x[i] - 32f / 60) < 0.0001);
-            assert(b.travel.request == 1 && b.travel.remaining == 14);
+            const b = link.client.world.own.state.body_, w = link.view.world;
+            assert(abs(b.position.x - x[i] - dashStep(w)) < 0.0001);
+            assert(b.travel.request == 1 && abs(b.travel.remaining - (8 / dashStep(w) - 1)) < 0.0001);
         }
         pair.run(64);
         foreach (i, link; pair.connections)

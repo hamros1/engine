@@ -2,6 +2,7 @@
 module engine.apps.studio.test.livingweapon;
 
 import engine.apps.studio.tables : barOf, LookTables;
+import engine.apps.studio.test.rows : hardenFull;
 import engine.assets.content : Content;
 import engine.core.math : Vec3;
 import engine.core.time : Ticks;
@@ -196,7 +197,9 @@ unittest // Infest ticks six times. Beam lands on completion. Burst hits only in
     assert(burst.length == 1 && burst[0].target == other && burst[0].amount == 2664); // 1801 + 0.2895 x 2984
     assert(limitsOf(world, world.unit(other)).forward == 0.5 && limitsOf(world, world.unit(far)).forward == 1);
     assert(world.unit(first).cooldowns[0].ends == world.now + Ticks(1800));
-    play(world, 360);
+    play(world, 359);
+    assert(limitsOf(world, world.unit(other)).forward == 0.5);
+    play(world, 1);
     assert(limitsOf(world, world.unit(other)).forward == 1);
 }
 
@@ -221,7 +224,7 @@ unittest // Pin does no damage. During the stun both the action bar and the cast
     assert(!hasAura(world, world.unit(other), AuraKind.stun));
     auto hits = play(world, 10, use(first, 65));
     assert(hits.length == 1 && hits[0].amount == 0 && hits[0].absorbed > 0);
-    assert(world.unit(other).auras[$-1].effects[0].amount == 5700 - hits[0].absorbed);
+    assert(world.unit(other).auras[$-1].effects[0].amount == hardenFull(world) - hits[0].absorbed);
     play(world, 170);
     assert(hasAura(world, world.unit(other), AuraKind.absorb));
     play(world, 1);
@@ -238,5 +241,5 @@ unittest // Harden on the caster works through the global cooldown and absorbs p
     const hits = play(world, 1, use(other, 62), use(first, 53), order(first, StopAttack()));
     assert(world.unit(other).globalCooldownEnds == global);
     assert(hits.length == 1 && hits[0].amount == 0 && hits[0].absorbed > 0);
-    assert(world.unit(other).auras[$-1].effects[0].amount == 5700 - hits[0].absorbed);
+    assert(world.unit(other).auras[$-1].effects[0].amount == hardenFull(world) - hits[0].absorbed);
 }

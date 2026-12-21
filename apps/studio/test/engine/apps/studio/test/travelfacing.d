@@ -3,6 +3,7 @@ module engine.apps.studio.test.travelfacing;
 
 import engine.apps.studio.test.online : Pair;
 import engine.apps.studio.test.repeated : Bodies;
+import engine.apps.studio.test.rows : dashSteps, ran;
 import engine.client.predict.feedback : Feedback;
 import engine.core.input : Key;
 import engine.game.cast_ : whyNot;
@@ -40,6 +41,8 @@ unittest // Both players run east from a three and a half yard gap. Keep each li
         tap(pair, 0, Key.tab);
         tap(pair, 1, Key.tab);
         pair.run(10);
+        // The views contradict each other only between two reports of a Dash of just this length, on this recorded link.
+        assert(dashSteps(pair.connections[m].view.world) == 15, "The moments below need a Dash of 15 steps");
         const start = pair.connections[m].client.world.own.state.body_.position.x;
         pair.key(m, Key.w);
         pair.key(c, Key.e);
@@ -63,11 +66,11 @@ unittest // Both players run east from a three and a half yard gap. Keep each li
         if (conflict)
         {
             // At key-down, view time 103 - 6 = 97. The newer travelling point
-            // is 0.171 yd ahead. The reliable end at 101 has not arrived.
+            // is a little ahead of us. The reliable end at 101 has not arrived.
             const pose = picture.units[target].pose;
             assert(world.now.number == 103 && picture.lastSnapshot == 99);
             assert(pose.travelling && pose.at.number == 99 && pose.position.x == start + 10.4375f);
-            assert(abs(self.body_.position.x - start - (8 + 16 * 8.5 / 60)) < 0.00001);
+            assert(abs(self.body_.position.x - start - (8 + ran(world, 16))) < 0.00001);
             assert(world.unit(id).body_.position.x == start + 9.375f && reason == CastFailure.notFacing);
         }
         else if (expected)

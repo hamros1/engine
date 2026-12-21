@@ -4,6 +4,7 @@ module engine.apps.studio.test.effects;
 import engine.apps.studio.scenery : assemble, SceneryTables;
 import engine.apps.studio.tables : LookTables, visualsOf;
 import engine.apps.studio.test.online : Pair;
+import engine.apps.studio.test.rows : castSteps, drawnAtRest;
 import engine.assets.content : Content;
 import engine.client.view.animator : Animator, Showing;
 import engine.client.view.fighter : Fighter;
@@ -20,9 +21,7 @@ import engine.scene.frame : Camera, Fill, Frame;
 import std.algorithm : any;
 import std.math : abs, nextDown;
 
-private enum melee = ClassId(3), caster = ClassId(4);
-private enum impale = SpellId(55), beam = SpellId(59);
-private enum first = UnitId(1), second = UnitId(2);
+private enum melee = ClassId(3), caster = ClassId(4), first = UnitId(1), second = UnitId(2), impale = SpellId(55), beam = SpellId(59);
 
 private Fighter* armed()
 {
@@ -256,11 +255,12 @@ unittest // At 100 ms each way and 2% loss the local sword waits for confirmatio
 unittest // The last 100 ms are dark. A single ray and two impact shapes start together, all gone by 400 ms.
 {
     auto pair = new Pair(false, melee, caster, 6, "free");
+    const rest = drawnAtRest(pair, 1);
     pair.key(1, Key.tab);
     pair.key(1, Key.digit3);
     Frame frame;
     bool dark, launched;
-    foreach (_; 0 .. 145)
+    foreach (_; 0 .. castSteps(pair.connections[1].view.world, pair.connections[1].view.own, beam) + 23)
     {
         pair.run(1);
         auto own = pair.windows[1];
@@ -268,7 +268,7 @@ unittest // The last 100 ms are dark. A single ray and two impact shapes start t
         if (aim.spell && aim.left <= 100)
         {
             own.show(frame, null, 16f / 9);
-            assert(frame.effects.length == (4 + 4) * 24 + 32 * 9 + 4 * 279);   // only the growths, and half of Strain: a glow and four tendrils
+            assert(frame.effects.length == rest);   // only the growths and the Strain
             dark = true;
         }
         if (own.visuals.has(Kind.ray))
@@ -423,14 +423,13 @@ unittest // Check the drawn head against the real critical flinch at contact, th
         auto pair = new Pair(false, melee, caster, 3, "free", null, 2, false, float.nan, left);
         auto fight = pair.windows[attacker];
         const victim = attacker == 0 ? second : first;
+        const view = pair.connections[attacker].view, windUp = castSteps(view.world, view.own, attacker ? beam : impale);
+        pair.run(windUp < 122 ? 122 - windUp : 0); // land just after the idle clip began again, not just before
         pair.key(attacker, Key.tab);
         pair.key(attacker, Key.digit3);
-        foreach (_; 0 .. 145)
-        {
-            pair.run(1);
-            if (fight.visuals.has(Kind.flash))
-                break;
-        }
+        foreach (_; 0 .. windUp + 23)
+            if (!fight.visuals.has(Kind.flash))
+                pair.run(1);
         assert(fight.visuals.has(Kind.flash));
         const start = fight.motionOf(victim)[1];
         // An idle body and the same body starting its flinch on this frame.

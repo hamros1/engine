@@ -6,6 +6,7 @@ import engine.apps.studio.screen : hudOf, looksOf;
 import engine.apps.studio.sound : soundsOf;
 import engine.apps.studio.tables : LookTables, visualsOf;
 import engine.apps.studio.test.online : ofSpells, Pair;
+import engine.apps.studio.test.rows : castSteps, drawnAtRest, growthsLeft, lastingSteps;
 import engine.assets.content : Content;
 import engine.client.input.controls : Controls;
 import engine.client.sounds : SoundId, SoundGroup, SpellMoment;
@@ -23,9 +24,8 @@ import std.math : abs;
 
 private enum melee = ClassId(3), caster = ClassId(4);
 private enum first = UnitId(1), second = UnitId(2);
-/// Half of Strain on both, as a round begins: a glow of 32 sectors and four tendrils.
-private enum strain = 32 * 9 + 4 * 279;
-private enum slash = SpellId(53), rend = SpellId(54), infest = SpellId(58), shard = SpellId(65);
+private enum slash = SpellId(53), rend = SpellId(54), bind = SpellId(56), infest = SpellId(58), beam = SpellId(59),
+    burst = SpellId(60), pinned = SpellId(61), harden = SpellId(62), shard = SpellId(65);
 
 private SoundId land(const ref LookTables looks, SpellId spell)
 {
@@ -158,6 +158,7 @@ unittest // The first bleed and crystal ticks come after three seconds. No repea
     foreach (loss; [false, true])
     {
         auto pair = new Pair(loss, melee, caster, 3, "free");
+        const rest = drawnAtRest(pair);
         pair.key(1, Key.tab);
         pair.key(1, Key.digit2);
         pair.run(20);
@@ -171,7 +172,7 @@ unittest // The first bleed and crystal ticks come after three seconds. No repea
             assert(!fx.active.any!(v => v.row.kind == Kind.flash));
             Frame frame;
             fight.show(frame, null, 16f / 9);
-            assert(frame.effects.length == (5 + 4 + 4) * 24 + strain);    // and four growths on each
+            assert(frame.effects.length == 5 * 24 + rest);
         }
         pair.run(115);
         bool[2] bled, pulsed;
@@ -321,6 +322,8 @@ unittest // Both ends of the connection see the interrupt, in the charge's colou
 unittest // The launched ring stays at ten yards, independently of the size and duration of the slow.
 {
     auto pair = new Pair(false, melee, caster, 3, "free");
+    const rest = drawnAtRest(pair), w = pair.connections[0].view.world;
+    const paid = growthsLeft(w) - growthsLeft(w, burst);
     pair.key(1, Key.digit4);
     pair.run(15);
     foreach (fight; pair.windows)
@@ -330,7 +333,7 @@ unittest // The launched ring stays at ten yards, independently of the size and 
         auto fx = fight.visuals;
         assert(fx.active.length == 1 && fx.active[0].radius == 10);
         assert(fx.ofSpells.length == 1 && fx.ofSpells[0].target == first);
-        assert(frame.effects.length == 24 * 24 + 3 * 24 + (4 + 3) * 24 + strain);   // the growths: Burst cost one
+        assert(frame.effects.length == 24 * 24 + 3 * 24 + rest - paid * 24);   // the growths that Burst cost are gone
         fx.states.landed ~= SpellLanded(second, first, SpellId(60), Outcome.critical);
     }
     pair.run(1);
@@ -343,17 +346,19 @@ unittest // The launched ring stays at ten yards, independently of the size and 
     pair.run(36); // 52 frames, more than 100 + 300 + 400 ms
     foreach (fight; pair.windows)
         assert(!fight.visuals.active.length && fight.visuals.ofSpells.length == 1);
-    pair.run(315);
+    pair.run(lastingSteps(w, burst) - 45);
     foreach (fight; pair.windows)
         assert(!fight.visuals.ofSpells.length);
 }
 
-unittest // The spike follows two seconds of stun, the five coils four seconds of root.
+unittest // The spike follows the stun, the five coils the root.
 {
     foreach (pin; [true, false])
     {
         auto pair = new Pair(false, melee, caster, 3, "free");
         const i = pin ? 1 : 0;
+        const rest = drawnAtRest(pair), w = pair.connections[0].view.world, spell = pin ? pinned : bind;
+        const left = rest - (growthsLeft(w) - growthsLeft(w, spell)) * 24;      // without the growths it cost
         pair.key(i, Key.tab);
         pair.key(i, pin ? Key.digit5 : Key.digit4);
         pair.run(14);
@@ -362,15 +367,15 @@ unittest // The spike follows two seconds of stun, the five coils four seconds o
             Frame frame;
             fight.show(frame, null, 16f / 9);
             if (pin)
-                assert(frame.effects.length == 24 + (4 + 3) * 24 + strain);      // the growths: Pin cost one
+                assert(frame.effects.length == 24 + left);
             else
-                assert(frame.effects.length && frame.effects.length < 5 * (15 * 6 * 6 + 6 * 3) + (4 + 3) * 24 + strain);
+                assert(frame.effects.length && frame.effects.length < 5 * (15 * 6 * 6 + 6 * 3) + left);
             const state = fight.visuals.ofSpells[0];
             assert(state.growth == 1 && state.target == (pin ? first : second));
             if (pin)
                 assert(state.row.riseMs == 80 && state.row.length == 2 && state.row.width == 0.5f);
         }
-        pair.run(pin ? 112 : 232);
+        pair.run(lastingSteps(w, spell) - 8);     // six steps past the end, in both views
         foreach (fight; pair.windows)
         {
             if (pin)
@@ -385,11 +390,12 @@ unittest // The spike follows two seconds of stun, the five coils four seconds o
     }
 }
 
-unittest // Full consumption scatters plates. At five seconds an unused shield fades instead.
+unittest // Full consumption scatters plates. An unused shield fades at its end instead.
 {
     foreach (hit; [false, true])
     {
         auto pair = new Pair(false, melee, caster, 3, "free");
+        const rest = drawnAtRest(pair), w = pair.connections[0].view.world;
         pair.key(0, Key.digit6);
         pair.run(18);
         foreach (fight; pair.windows)
@@ -399,16 +405,22 @@ unittest // Full consumption scatters plates. At five seconds an unused shield f
             const state = fight.visuals.ofSpells[0];
             assert(state.row.riseMs == 200 && state.growth == 1);
             assert(fight.visuals.points[0].plates.length == 10);
-            assert(frame.effects.length && frame.effects.length < 10 * 6 * 3 + 4 * 24 + strain);
+            assert(frame.effects.length && frame.effects.length < 10 * 6 * 3 + rest - 4 * 24);    // Harden takes all four
         }
         if (hit)
         {
+            // Shard first, so that Beam goes through whatever is left.
+            const view = pair.connections[1].view;
             pair.key(1, Key.tab);
+            pair.key(1, Key.digit1);
+            pair.run(92);
+            foreach (fight; pair.windows)
+                assert(fight.visuals.ofSpells.length == 1);
             pair.key(1, Key.digit3);
-            pair.run(130); // the hasted cast takes 121 frames, 5988 against 5700
+            pair.run(castSteps(view.world, view.own, beam) + 8);
         }
         else
-            pair.run(291);
+            pair.run(lastingSteps(w, harden) - 9);
         foreach (fight; pair.windows)
         {
             auto fx = fight.visuals;

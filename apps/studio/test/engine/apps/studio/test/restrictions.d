@@ -2,6 +2,7 @@
 module engine.apps.studio.test.restrictions;
 
 import engine.apps.studio.test.online : Pair;
+import engine.apps.studio.test.rows : ran;
 import engine.core.flags : Flags;
 import engine.core.input : Key;
 import engine.core.math : length, Vec3;
@@ -73,7 +74,7 @@ unittest // Check the packet itself before another client step, in both directio
         const held = !removed && effect != slow;
         const stunned = !removed && effect == stun;
         const airborne = casting && !held;
-        const speed = casting || held ? 0 : removed ? 8.5 : 4.25;
+        const speed = casting || held ? 0 : ran(link.view.world, 60) * (removed ? 1 : 0.5);
         assert(body_.medium == (airborne ? Medium.air : Medium.ground));
         assert((owner.currentFlight !is null) == airborne);
         assert(body_.facing == (casting && !stunned ? 1 : 0));

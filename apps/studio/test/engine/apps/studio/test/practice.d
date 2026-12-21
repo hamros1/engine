@@ -5,6 +5,7 @@ import engine.apps.studio.partner : Partner;
 import engine.apps.studio.practice : Practice, PracticeDef, PracticeMoveDef, When;
 import engine.apps.studio.tables : LookTables;
 import engine.apps.studio.test.livingweapon : duel, order, use;
+import engine.apps.studio.test.rows : castSteps, ran;
 import engine.assets.content : Content;
 import engine.core.math : length, Vec3;
 import engine.core.random : Random;
@@ -17,7 +18,7 @@ import engine.game.launch : trigger;
 import engine.game.step;
 import engine.game.unit : Cooldown, UnitId;
 import engine.game.world : World;
-import std.math : abs;
+import std.math : abs, ceil;
 import std.sumtype : match;
 
 private enum player = UnitId(1), other = UnitId(2);
@@ -398,6 +399,9 @@ unittest // R forgets both the visible error and the last notice. The next match
             // playScript runs through frame t before a key at (t - 0.5) / 60.
             // R seeds the next fight from elapsedSteps, including that frame.
             int frame;
+            // Just over 5.2 of the ten yards: inside melee reach, and below Lunge's minimum of five.
+            const paces = cast(int) ceil(5.2f / ran(w, 1));
+            const windUp = castSteps(w, player, SpellId(55));
             void through(int next)
             {
                 assert(next > frame);
@@ -418,7 +422,7 @@ unittest // R forgets both the visible error and the last notice. The next match
                 assert(!fight.screen.slots[2].glows);
                 InputEvent walk = {kind: InputEvent.Kind.keyDown, key: Key.w};
                 fight.handle(walk);
-                through(base + 40); // 37 * 8.5 / 60 = 5.242 yards, gap 4.758
+                through(base + 3 + paces);
                 walk.kind = InputEvent.Kind.keyUp;
                 fight.handle(walk);
                 through(base + 56);
@@ -444,7 +448,7 @@ unittest // R forgets both the visible error and the last notice. The next match
                     tap(Key.digit4);
                     through(base + 118);
                 }
-                const hit = frame + 1 + (instant ? 0 : 90);
+                const hit = frame + 1 + (instant ? 0 : windUp);
                 tap(Key.digit3);
                 through(frame + 4);
                 assert(fight.screen.player.cast_.active == !instant);
@@ -457,7 +461,7 @@ unittest // R forgets both the visible error and the last notice. The next match
                 tap(Key.digit7);
                 through(hit + 36);
                 // Below the 5-yard minimum it does nothing. Else it closes to 1.5.
-                const end = held ? x - 4.758333f : x + room - 1.5f;
+                const end = held ? start + ran(w, paces) : x + room - 1.5f;
                 assert(abs(fight.feet(player).x - end) < 0.0001f);
             }
         }
