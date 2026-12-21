@@ -26,6 +26,9 @@ attackPowerShare = 0.06
 periodMs = 3000
 
 [living_weapon_impale_1]  # Slam 47475 and 50783. Normalization and 4,500 are ours.
+direction = awayFromCaster
+travelDistance = 5  # Ours, both versions
+travelSpeed = 30  # Ours, horizontal only
 spell = living_weapon_impale
 kind = weaponDamage
 targets.shape = target

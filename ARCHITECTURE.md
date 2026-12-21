@@ -210,12 +210,28 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.input.actions` | Common fight keys, mouse actions and modifiers. Clicks use the position on the button press even if focus arrives later. Studio keeps its own shortcuts |
 | `client.models` | Fills the `uimodel` structs |
 | `client.tooltips` | Checks the text rows at load and resolves the hovered button or aura into a `TooltipView` from read-only rules and state |
+| `client.errorlines` | Owns the HUD's short-lived errors, their order, repeat and fade |
 | `client.auras`, `client.tooltipbox` | Arrange the icons and the bottom-right tooltip, lifting it above the bar on overlap. Hit test the final rectangles only with the pointer inside the focused window. Wrapping belongs to `ui` |
 | `client.sounds`, `client.speaker` | `GameEvent` and moments of the animation to a list of sounds; plays that list through `audio` |
 | `client.cache` | Names and other player-made data, asked for once |
 
 `scene.effects` describes coloured vertices in world space. `render.effects` draws them after the world with depth testing,
 before the interface. The renderer knows neither the source of the effect nor its lifetime.
+
+### Studio practice
+
+Studio's existing offline fight and script accept a configured area name and class
+names. Reuse the online map, collision, appearance and bar loaders. WoW map names
+still select the original client files and outfits. A practice row supplies an
+input policy for the Studio partner. It reads its own cast and ordinary admission
+checks and follows the visible opponent. It cannot inspect pending human inputs,
+private cooldowns or the combat random stream. It proposes ordinary commands to
+the existing step. No separate fight resolution. The offline harness still lacks
+the in-memory connection described in §3.2.
+
+A Studio rematch discards the old notices and transient HUD feedback before
+the first new command. Reuse the loaded widgets and their layout. The opponent
+stays engaged if P was on and uses the next draw from its own stream.
 
 ### Threads
 
@@ -679,3 +695,44 @@ visible enemy's newer travelling position against the physical owner. Permit
 uncertain submission only if the owner faces that position and it remains
 in range. Never replace the interpolated target in MatchView or predict a
 cast on this evidence.
+
+### Travel boundaries at replacement
+
+Keep each committed start in Unit.travelStarts until the next step. Capture
+Unit.movingSerial at movement entry. These are execution facts, never inferred
+from the serial at the end of the step. The server sends transitions in order,
+using each launch's own position, serial and request. No new packets or input rules.
+
+### Position uncertainty after an accepted move
+
+For a target-dependent press while a confirmed unpredicted owner move is ahead
+of the accepted body, submit the uncertain range test once. Do not start a local
+cast or pay for it. A ranged displacement can also disagree at its near limit
+while an enemy is crossing that boundary on Track. Require evidence from that
+same currently visible mover. Preserve ordinary target, refusal and server rules.
+
+### Forced movement in game
+
+- game.effects uses the contact result of game.damage.apply. A validated damage row
+  can also supply direction awayFromCaster, distance and speed. It stays on the hit path.
+- game.force checks and settles one pending force per Unit. game.cast_ revalidates
+  competing queued self movement before launch. The simulation owns the order.
+- game.sweep reports the attained endpoint, reach and closing wall contact.
+  Geometry never receives the cause of motion. game.travel and game.movement
+  decide when to end travel, including after landing.
+- Body.travel carries the forced origin. game.movement.stepBody advances it on the
+  same path for simulation and replay. game.sweep queries first contact against the
+  existing capsule and triangles. In forced flight Body.velocity retains ordinary air
+  momentum, Travel.velocity supplies horizontal displacement. No extra jump.
+- Do not use a zero
+  request to infer forced origin on the network.
+
+### Movement after contact
+
+The game records each committed path and the serial that entered movement on this
+step. Trial bodies record nothing. server.snapshots consumes those starts with the
+previous and final path. Self extraction is shared by Snapshot and ForcedOwner.
+client.predict.snapshots accepts the freshest owner report separately from the
+snapshot acknowledgement. Both use the same jump-aware client.predict.moving
+replay and game.control.predict. Public positions stay on view.track. Only the
+origin tag of an interval affects stride. No second clock or solver.

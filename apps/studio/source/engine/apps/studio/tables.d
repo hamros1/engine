@@ -1,6 +1,7 @@
 /// The tables of how the game looks.
 module engine.apps.studio.tables;
 
+import engine.apps.studio.practice : PracticeDef;
 import engine.assets.content : Content;
 import engine.client.tooltips;
 import engine.client.models : ClassLookDef, FailureTextDef, OutcomeTextDef, PowerLookDef, SpellLookDef;
@@ -37,6 +38,7 @@ struct LookTables
     MotionDef[] motions;
     OutfitDef[] outfits;
     BarDef[] bars;
+    PracticeDef[] practice;
     WeaponMotionDef[] weaponMotions;
     SpellMotionDef[] spellMotions;
     SpellVisualDef[] spellVisuals;

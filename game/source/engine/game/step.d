@@ -8,6 +8,7 @@ import engine.game.combat : updateCombat;
 import engine.game.control : MoveInput;
 import engine.game.defs : SpellId;
 import engine.game.events;
+import engine.game.force : settleForces;
 import engine.game.launch : updateProjectiles;
 import engine.game.match : updateMatch;
 public import engine.game.movement : Move;
@@ -55,7 +56,11 @@ const(GameEvent)[] step(World world, const Command[] commands) @safe
     world.now = world.now + Ticks(1);
     import engine.game.uses : recharge;
     foreach (ref unit; world.units)
+    {
+        unit.forcedStep = false;
+        unit.travelStarts = null;
         recharge(world, unit);
+    }
     // A movement command can also follow the cast. Inspect only the jump bit.
     bool[UnitId] pendingJump;
     foreach (ref command; commands)
@@ -83,13 +88,28 @@ const(GameEvent)[] step(World world, const Command[] commands) @safe
         const reason = whyNot(world, *caster, use.spell, use.target, false, true);
         requestCast(world, *caster, use.spell, use.target, use.request, reason);
     }
-    inTurn!updateCast(world);
+    DeferredTravel[] contested;
+    void finish(World current, ref Unit unit) @safe
+    {
+        auto queued = updateCast(current, unit);
+        if (queued.spell)
+            contested ~= DeferredTravel(unit.id, queued);
+    }
+    inTurn!finish(world);
+    foreach (ref pending; contested)
+    {
+        auto caster = &world.unit(pending.unit);
+        const use = pending.cast_;
+        const reason = whyNot(world, *caster, use.spell, use.target, false, true, use.travelInput);
+        requestCast(world, *caster, use.spell, use.target, use.request, reason, use.travelInput);
+    }
     updateProjectiles(world);
     inTurn!updateAuras(world);
     inTurn!updateSwings(world);
     inTurn!regenerate(world);
     inTurn!updateCombat(world);
     updateMatch(world);
+    settleForces(world);
     if (world.ended)
         foreach (ref unit; world.units)
             unit.waitingStop = WaitingStop.init;
@@ -102,6 +122,12 @@ private void inTurn(alias update)(World world) @safe
     const count = world.units.length;
     foreach (i; 0 .. count)
         update(world, world.units[cast(size_t)((world.now.number + i) % count)]);
+}
+
+private struct DeferredTravel
+{
+    UnitId unit;
+    Cast cast_;
 }
 
 private struct Deferred

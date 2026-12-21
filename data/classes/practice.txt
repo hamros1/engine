@@ -1,0 +1,8 @@
+# Our Studio drill. Choose a fraction of the actual bar, including haste.
+[living_weapon_caster]
+class = living_weapon_caster
+cast = living_weapon_beam
+reply = living_weapon_shard
+feintPercent = 33
+cancelFromPercent = 40
+cancelToPercent = 70

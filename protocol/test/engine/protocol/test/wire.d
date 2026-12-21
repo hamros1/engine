@@ -52,7 +52,9 @@ private void verify(T)(T message) pure @safe
         CastDelayed(20, 22, 500),
         Cooldowns(20, [Cooldown(116, 8_000), Cooldown(120, 0, 2, 3000)], 1216),
         AreaReady(17), JumpResult(331, 1, 235, 239, JumpResultKind.started),
-        TravelPoint(7, 1, Mover(1), [TravelStart(5, 9)])
+        TravelPoint(7, 1, Mover(1), [TravelStart(5, 9)]),
+        ForcedOwner(7, 1, 9, 1, 8, Self([5f, 6f, 0f], [0f, 0f, 0f], 1f, 1f,
+            Flags!MoverFlag(MoverFlag.alive, MoverFlag.travelling, MoverFlag.forced), 0, 0, [TravelState(1, 0, [30f, 0f], 10f)]))
     );
     static assert(samples.length == Messages.length);
     static foreach (i, T; Messages)
@@ -127,6 +129,7 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
     static assert(messageInfoFor!MoveInput.maxBodyBytes == 57);
     static assert(messageInfoFor!SpawnUnit.maxBodyBytes == 1_094);
     static assert(messageInfoFor!Snapshot.maxBodyBytes == 1_146);   // 53 + 25 + 89 * 12
+    static assert(messageInfoFor!ForcedOwner.maxBodyBytes == 81);
     static assert(messageInfoFor!TravelPoint.maxBodyBytes == 29);
     static assert(messageInfoFor!JumpResult.maxBodyBytes == 17);
     static assert(messageInfoFor!MatchState.maxBodyBytes == 29);

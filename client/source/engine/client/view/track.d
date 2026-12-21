@@ -14,6 +14,7 @@ struct Pose
     float facing = 0;
     Medium medium;
     bool travelling;
+    bool forced;
 }
 
 /// Turns the client's steps into the server's time. Packets come early and late, so it goes by the least delayed ones.
@@ -132,7 +133,7 @@ struct Track
         return between(poses[after - 1], poses[after], time);
     }
 
-    package struct Interval { Vec3 velocity; Medium medium; }
+    package struct Interval { Vec3 velocity; Medium medium; bool forced; }
 
     /// Split on every change of slope or medium on the same timeline as shown().
     package Interval interval(double from, double until, out double end) const
@@ -159,11 +160,12 @@ struct Track
         const limit = poses[count - 1].at.number + delay + onwards;
         if (limit > from)
             end = min(end, limit);
-        const medium = shown((from + end) / 2).medium;
+        const sample = shown((from + end) / 2);
+        const medium = sample.medium;
         if (jump)
-            return Interval(Vec3.init, medium);
+            return Interval(Vec3.init, medium, sample.forced);
         const delta = shown(end).position - shown(from).position;
-        return Interval(delta * cast(float)(ticksPerSecond / (end - from)), medium);
+        return Interval(delta * cast(float)(ticksPerSecond / (end - from)), medium, sample.forced);
     }
 
     private static bool leaps(const Pose a, const Pose b)
@@ -178,6 +180,9 @@ struct Track
         if (leaps(a, b))
             return share < 1 ? a : b;
         Pose pose = share < 0.5f ? a : b;
+        // The start governs the entire interval to the next position, including
+        // the final partial step into a wall. Do not switch at the midpoint.
+        pose.forced = a.forced && share < 1;
         pose.position = lerp(a.position, b.position, share);
         pose.facing = a.facing + shortWay(b.facing - a.facing) * min(share, 1);
         return pose;

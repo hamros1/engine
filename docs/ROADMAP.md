@@ -5,6 +5,11 @@ when a step is finished, and what must not happen on the way. It does not repeat
 
 ## Continue here
 
+**Solo rematch.** Try [Studio practice](STATUS.md#practice-in-one-window).
+Let a fake go through, interrupt the next commitment and try again with R.
+Try Bind first and either hold Lash or spend it, then reverse the order.
+Only a launched Lash releases the attacker's existing Bind.
+
 **The goal has changed (19 December 2026).** Our characters are new and our own; the first is the living weapon in [DESIGN.md](DESIGN.md#the-first-class-the-living-weapon).
 WoW's Rogue is not developed further. Step 4c awaits the user's play test.
 
@@ -28,7 +33,14 @@ See [the original chase and Pin measurements](audit/movement-foundation.md#first
 and [the direct stop fix and remaining delayed reversal](audit/movement-foundation.md#owner-interruption-follow-up-to-202100a).
 [Directional Dash](audit/living-weapon-numbers.md#part-4-dash) uses F for both specs.
 Play both sets and review [queued travel and interruption under delay](audit/audit-14-prediction.md#directional-dash).
-Knockback remains separate.
+[Impale knockback](audit/living-weapon-numbers.md#part-4-impale-knockback-in-shared-simulation)
+shares that movement path in the combined playtest. Check the first Lunge after a
+clear shove and the shorter gap at a wall. The delayed victim can still see the
+whole shove in one picture.
+
+**Tendril control.** Compare [ordinary-cost shared tendril](audit/living-weapon-numbers.md#shared-tendril-at-ordinary-cost)
+with independent Bind and Lash on `b556010`. Review the fake, the held interrupt
+and Lash first before deciding whether to keep it. Leave Pin unchanged.
 
 [Grounded stride](audit/audit-7-animation.md#grounded-stride-in-fights) merged with the movement foundation in `5649513`.
 Keep the original recordings. New motions, planted reversals and landing preparation remain separate.

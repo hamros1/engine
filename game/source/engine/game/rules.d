@@ -2,7 +2,7 @@
 module engine.game.rules;
 
 import engine.game.defs;
-import std.algorithm : canFind;
+import std.algorithm : all, any, canFind;
 import std.conv : text;
 
 /// The tables contradict themselves.
@@ -134,6 +134,12 @@ final class Rules
         return rows.length && rows[0].kind == EffectKind.displace ? &rows[0] : null;
     }
 
+    bool forcesTarget(SpellId id) const pure @safe
+    {
+        const rows = effectsOf(id);
+        return rows.length && rows[0].direction == DisplaceDirection.awayFromCaster;
+    }
+
     bool needsTarget(SpellId id) const pure
     {
         foreach (ref effect; effectsOf(id))
@@ -174,6 +180,17 @@ final class Rules
                 text("spell ", spell.id.value, " has an invalid range"));
             require((spell.maxUses > 0) == (spell.rechargeMs > 0),
                 text("spell ", spell.id.value, " needs maxUses and rechargeMs together"));
+            if (const id = spell.releasesAura)
+            {
+                const where = text("spell ", spell.id.value, " releasesAura ", id.value, ": ");
+                require(id != spell.id, where ~ "cannot release itself");
+                require(!isPassive(spell.id) && !isPassive(id), where ~ "cannot link passive spells");
+                require(!spell.flags.has(SpellFlag.refundOnMiss), where ~ "cannot combine with refundOnMiss");
+                require(this.spell(id).maxStacks == 1, where ~ "cannot release a stacking aura");
+                const effects = effectsOf(id);
+                require(effects.any!(e => e.kind == EffectKind.applyAura), where ~ "requires an aura");
+                require(effects.all!(e => e.targets.shape == Shape.target), where ~ "requires a single target for every effect");
+            }
             require(effectsOf(spell.id).length + procsOf(spell.id).length > 0,
                 text("spell ", spell.id.value, " does nothing"));
         }
@@ -181,7 +198,17 @@ final class Rules
         {
             const spell = this.spell(row.spell);
             const where = text("spell_effects of spell ", row.spell.value, ": ");
-            if (row.kind == EffectKind.displace)
+            if (row.direction == DisplaceDirection.awayFromCaster)
+            {
+                import std.math : isFinite;
+                require((row.kind == EffectKind.weaponDamage || row.kind == EffectKind.schoolDamage)
+                    && row.targets.shape == Shape.target && effectsOf(row.spell).length == 1
+                    && !spell.projectileSpeed && !isPassive(row.spell)
+                    && row.travelSpeed > 0 && isFinite(row.travelSpeed)
+                    && row.travelDistance > 0 && isFinite(row.travelDistance),
+                    where ~ "forced movement needs a single direct targeted damage effect");
+            }
+            else if (row.kind == EffectKind.displace)
             {
                 import std.math : isFinite;
                 require(row.direction != DisplaceDirection.none && row.travelSpeed > 0 && isFinite(row.travelSpeed)
@@ -199,7 +226,7 @@ final class Rules
             }
             else
                 require(row.direction == DisplaceDirection.none && !row.travelSpeed && !row.travelDistance,
-                    where ~ "only displace has travel parameters");
+                    where ~ "unexpected travel parameters");
             require(row.kind != EffectKind.none, where ~ "needs a kind");
             require((row.kind == EffectKind.applyAura) == (row.aura != AuraKind.none),
                 where ~ "applyAura, and only that, needs an aura");
@@ -221,7 +248,7 @@ final class Rules
         foreach (ref row; tables.procs)
         {
             const where = text("spell_procs of spell ", row.spell.value, ": ");
-            require(!displacement(row.trigger), where ~ "travel cannot be triggered");
+            require(!displacement(row.trigger) && !forcesTarget(row.trigger), where ~ "travel cannot be triggered");
             const hands = row.on.has(ProcOn.mainHand) || row.on.has(ProcOn.offHand);
             if (row.on.has(ProcOn.periodic))
                 require(spell(row.trigger).maxUses && effectsOf(row.spell).canFind!(e => e.kind == EffectKind.restoreUse)

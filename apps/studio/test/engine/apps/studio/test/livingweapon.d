@@ -170,7 +170,11 @@ unittest // Bind holds for 4 s at melee range. Lash works during the global cool
     assert(whyUnusable(world, b, SpellId(59)) == CastFailure.lockedOut);
     assert(whyUnusable(world, b, SpellId(65)) == CastFailure.none);
     assert(world.unit(first).cooldowns[1].ends == world.now + Ticks(600));
-    play(world, 238);
+    assert(!limitsOf(world, b).held);
+
+    // Keep the full duration control independent of the interrupt.
+    world = duel(melee);
+    play(world, 240, use(first, 56));
     assert(limitsOf(world, world.unit(other)).held);
     play(world, 1);
     assert(!limitsOf(world, world.unit(other)).held);

@@ -1037,3 +1037,50 @@ the physical amount, six steps were the initial lead, six came before end
 evidence reached the owner and one was the realignment above. The client
 has no earlier stop to act upon in this run. No change to lead, timing,
 collision, casting or smoothing.
+
+## Forced movement in existing flight
+
+Simulation contract, ours. In the 3.3.5a client, ObjectClient/Unit_C.cpp
+CGUnit_C::OnKnockBack and OnKnockBackLocal receive a direction and two speeds.
+Movement.cpp CMovement_C::OnLaunchLocal and Launch can start falling and defer a root.
+That handles an incoming launch. It does not decide which victims the server accepts.
+
+Spell.dbc effect 98 on Blast Wave 42945, Thunderstorm 59159 and Typhoon 53227 has
+misc 100, 300 and 150 and base 79, 59 and 69 with die sides 1. In SpellEffects.cpp,
+EffectKnockBack in TrinityCore 41e42a9, AzerothCore ad589e5 and CMaNGOS 3d7766e
+uses tenths for horizontal and vertical speeds and excludes rooted victims. AzerothCore
+explicitly interrupts non-melee casting here. The other two handlers do not. In Unit.cpp
+the servers distinguish the controlling client from server movement. Slam 47475 and
+50783 have no such effect. Our impact moves a set distance without adding lift.
+
+On a forced step in air, keep the same vertical chord as fly, using the average of
+before and after gravity with the same terminal speed. Sweep the combined chord
+through Near using fromTriangle and a separating plane. Ours, up to 16 advances per
+triangle, two passes to collect ties within the existing sweep precision. If progress
+cannot be proved stop forcing at the last safe point. A side blocks even on a floor tie.
+A descending walkable contact requires support under the bottom ball. Use only remaining
+horizontal time in the grounded sweep. At a wall consume the remaining vertical chord,
+including a possible landing. A ceiling removes upward speed and leaves only the
+remaining time for gravity. Clear blocked run velocity. Only clean expiry in air can
+retain unobstructed ordinary momentum. Water ends the force at entry to swimming depth.
+
+Example at 60 Hz with the baseline jump. After step 49 height is 0.06394568,
+vertical speed −7.798898. Step 50 would end at −8.120417 yd/s and descend 0.132661 yd.
+The floor meets the chord at 0.482023 of the step. At 30 yd/s use 0.241012 yd in
+air and 0.258988 yd on support. A wall with 0.125 yd clearance stops the shove
+before landing. A wall at 0.4 stops it after. Both should finish grounded.
+
+### Forced endpoint contact
+
+At 30 yd/s a full step covers 0.50 yd. With 0.49 or 0.50 yd to a wall the
+victim reaches it on the first step after impact and can act on the following
+step. With 0.51 yd room that first step must leave the path active. Count a
+blocking endpoint only when the capsule is closing against a non-walkable
+surface within the existing sweep precision. Carry the rule across a landing
+on the same step. Keep aerial gravity, voluntary travel and ordinary sliding
+unchanged. This is our forced movement contract.
+
+One sweep for all supported travel returns the achieved point, whether it
+reached the horizontal goal and whether a closing contact was confirmed
+there. A truncated path also retains the last supported point. The motion
+caller decides whether a full step against a wall ends travel immediately.

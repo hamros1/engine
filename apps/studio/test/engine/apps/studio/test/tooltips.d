@@ -46,6 +46,7 @@ unittest // AP 4677, SP 2984. Truncate each tick before summing it. Mana costs u
         assert(button(53).description.canFind("refreshes all stacks to 10 seconds. At 3 stacks"));
         assert(button(54).description.canFind("222 damage and makes it bleed for another 1914 over 9 seconds"));
         assert(button(55).description.canFind("plus 4500. Moving cancels"));
+        assert(button(55).description.canFind("Knocks the target back up to 5 yards."));
         assert(button(56).description.canFind("up to 4 seconds"));
         assert(button(57).description.canFind("school for 5 seconds"));
         assert(button(65).description.canFind("1458 to 1535 damage. Stores up to 3 uses and recovers one every 3 seconds"));
@@ -272,7 +273,7 @@ unittest // Both ends see the same numeric aura despite different power stats. T
     }
 }
 
-private auto testFonts(const ref LookTables rows)
+package auto testFonts(const ref LookTables rows)
 {
     import engine.core.math : Vec4;
     import engine.scene.font : Font, Letter;

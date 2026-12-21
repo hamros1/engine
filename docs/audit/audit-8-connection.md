@@ -661,3 +661,30 @@ two Hello prefixes and append one zero to each old cast body (34 casts total).
 Require the complete new byte stream and its SHA-256 to match that prediction.
 Against the Lunge reference this passed, as did 206 unchanged recordings and
 all 40 effect streams. The original references remain in use.
+
+### Same-step replacement
+
+Ours. In the 12-yard Court rematch, melee Lunge east from −6 stops at 4.5.
+Backward Dash at launch +886 steps ends 15 movements later at −3.5, counting
+its launch. Lunge queued one step after Dash becomes available on exactly that
+last step. A test of only the final serial lost the Dash end and used the old
+movement to date the new start a step early. The six-step observer missed the
+turn by 0, 0.82292 or 0.60938 yd depending on snapshot phase. Preserve the
+two ordered points at the actual turn, even when a snapshot happens to cover it.
+
+### Forced movement
+
+Our protocol. WoW Unit_C.cpp CGUnit_C::OnKnockBack and OnKnockBackLocal
+distinguish remote movement from impulse on the active mover. Movement.cpp
+CMovement_C::Launch starts a fall. Our horizontal displacement retains existing
+flight only. See [the rule and references](living-weapon-numbers.md#part-4-impale-knockback-in-shared-simulation).
+
+Bit 6 of MoverFlag distinguishes active force on both paths. A public TravelPoint
+end retains that bit but clears travelling. The owner receives reliable in-area
+ForcedOwner (29) instead of those two points. Five uints (tick, travelSerial,
+lastInput, jumpSerial, jumpThrough) and the standard Self. Active force matching
+the named serial means start, otherwise stop. Always describe final Self, even
+if the old serial just ended. No proof of launch from a hit or zero request.
+Body 81 bytes active and 61 idle. With four-byte framing, 150 per ordinary pair
+to the owner and 50 per visible observer. A new active path on stop adds 20.
+No change to the maximum Snapshot size. Rebuild both ends.

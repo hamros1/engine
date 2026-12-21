@@ -149,10 +149,13 @@ void applyAura(World world, UnitId caster, ref Unit target, const ref SpellDef s
         countUse(target, spell.diminishing);
     refreshStats(world.rules, target);
     world.emit(AuraApplied(target.id, caster, spell.id));
-    if (target.body_.travel.remaining && (hasAura(world, target, AuraKind.stun) || hasAura(world, target, AuraKind.root)))
+    if ((target.body_.travel.remaining || target.pendingForce.distance)
+        && (hasAura(world, target, AuraKind.stun) || hasAura(world, target, AuraKind.root)))
     {
         import engine.game.travel : endTravel;
-        endTravel(target.body_);
+        target.pendingForce = PendingForce.init;
+        if (target.body_.travel.remaining)
+            endTravel(target.body_);
     }
     if (target.isCasting && hasAura(world, target, AuraKind.stun))
         stopCast(world, target, caster);

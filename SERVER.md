@@ -353,3 +353,19 @@ movement stream. The requested direction is a choice. The server cannot prove ph
 key order. Validate its form, use the spell row and current authoritative body for all
 movement and never inject this input into the steering queue. A guessed or skipped
 walking input cannot substitute another direction. No landing or release association.
+
+A movement serial can end in the same step that another starts. Announce both
+transitions in order at the attained position. Only a start which actually
+entered movement on this step has the preceding observer tick. A queued start
+after movement has this tick on both connections. Owner step coverage and the
+private request still belong to that start. A fresh spawn sees only its current pose.
+
+### Forced movement (ours)
+
+A confirmed displacement belongs to the victim. The owner needs no cast request.
+Report the final Self, input, jump coverage and handled request reliably at each
+forced boundary. Normal snapshots carry the same state. At a shared tick deliver
+the old stop before the new start, after resolving commands and jump results.
+Only currently known observers get public TravelPoint transitions. A new spawn
+already gives the current pose. No source, vector or input crosses that boundary.
+See [wire details](docs/audit/audit-8-connection.md#forced-movement).

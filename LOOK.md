@@ -169,3 +169,11 @@ in a clip give steps, reaction, swing and contact times. They only affect presen
 
 Dash uses F outside the action bar, the existing grounded movement, refusal messages
 and a temporary Sprint launch sound in each set. No separate cooldown widget or clip.
+
+### Movement after a hit
+
+The wound and its freeze belong to the hit, even at a wall. Movement alone never
+adds a wound. On forced travel keep the stationary support under the existing
+reaction or action. Ignore horizontal displacement for gait, foot sounds and
+hip turn. Keep a real jump and landing. Use the actual sampled interval on the
+existing clock. A correction has no steps of its own.

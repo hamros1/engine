@@ -5,7 +5,7 @@ import engine.client.state : ClientState, Picture;
 import engine.client.view.track : Track;
 import engine.game.cast_ : mayQueue, needsMovementDecision, timesOf, whyNot;
 import engine.game.control : MoveInput, travels;
-import engine.game.defs : CastBreak, SpellId;
+import engine.game.defs : CastBreak, SpellFlag, SpellId;
 import engine.game.events;
 import engine.game.movement : canLand;
 import engine.game.space : faces, inRange;
@@ -41,6 +41,27 @@ struct Feedback
             inRange(world, caster, enemy, world.rules.spell(spell));
     }
 
+    /// The displayed target can be inside the minimum after the server
+    /// has already pushed it away. Never place it at a guessed endpoint.
+    private static bool rangeDisputed(const ref Picture picture, World world, const ref Unit caster,
+        SpellId spell, UnitId target, ushort number)
+    {
+        const row = world.rules.spell(spell);
+        if (!row.flags.has(SpellFlag.centreRange))
+            return false;
+        const seen = number in picture.units;
+        if (!seen || number == picture.area.you || !seen.vitals.health || !seen.flags.has(wire.MoverFlag.alive) ||
+            seen.pose.at.number < picture.lastSnapshot || seen.pose.at.number <= world.now.number - Track.delay)
+            return false;
+        if (seen.pose.travelling)
+            return true;
+        if (!seen.track.shown(world.now.number).travelling)
+            return false;
+        auto enemy = world.unit(target);
+        enemy.body_.position = seen.pose.position;
+        return inRange(world, caster, enemy, row);
+    }
+
     CastFailure press(ref ClientState client, World world, UnitId own, SpellId spell, UnitId target,
         ushort number, out wire.CastSpell message, out bool predictInstant, bool pendingJump = false,
         bool pendingRelease = false, uint stopInput = 0,
@@ -56,6 +77,8 @@ struct Feedback
         bool queued = mayQueue(world, caster, spell, reason);
         const owner = client.world.own;
         const disputed = owner && (owner.movementUncertain ||
+            ((!reason || reason == CastFailure.outOfRange) && world.rules.needsTarget(spell) && owner.awaitingTravel) ||
+            (reason == CastFailure.outOfRange && rangeDisputed(client.world, world, caster, spell, target, number)) ||
             (reason == CastFailure.cannotMove && owner.provisionalFlight) ||
             (reason == CastFailure.notFacing && facingDisputed(client.world, world, caster, spell, target, number)));
         // A wind-up may reach the server on landing or takeoff. An otherwise

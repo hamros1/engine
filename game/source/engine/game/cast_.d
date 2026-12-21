@@ -62,7 +62,28 @@ package bool requestCast(World world, ref Unit caster, SpellId spell, UnitId tar
     return false;
 }
 
-void updateCast(World world, ref Unit caster) @safe
+/// Only a queued launch after movement can pay and be replaced before its first step.
+/// Look at actions still due in this pass. A possible hit never rolls here.
+private bool competingHit(const World world, UnitId target) @safe
+{
+    foreach (ref other; world.units)
+    {
+        if (other.isCasting && other.cast_.target == target && other.cast_.ends <= world.now
+            && world.rules.forcesTarget(other.cast_.spell))
+            return true;
+        // Ready to start a wind-up is not due to hit. Apply the same cast
+        // modifiers as begin without consuming a bonus or rolling an outcome.
+        const queued = other.queued;
+        if (queued.spell && queued.target == target && world.rules.forcesTarget(queued.spell)
+            && readyAt(world, other, queued.spell) <= world.now
+            && !timesOf(world, other, world.rules.spell(queued.spell)).castMs)
+            return true;
+    }
+    return false;
+}
+
+/// Returns a contested voluntary start for revalidation at the end of the cast pass.
+Cast updateCast(World world, ref Unit caster) @safe
 {
     if (caster.isCasting)
     {
@@ -86,11 +107,14 @@ void updateCast(World world, ref Unit caster) @safe
     }
     if (caster.queued.spell && readyAt(world, caster, caster.queued.spell) <= world.now)
     {
-        const queued = caster.queued;
+        auto queued = caster.queued;
         caster.queued = Cast.init;
         const reason = whyNot(world, caster, queued.spell, queued.target, false, true, queued.travelInput);
+        if (reason == CastFailure.none && world.rules.displacement(queued.spell) && competingHit(world, caster.id))
+            return queued;
         requestCast(world, caster, queued.spell, queued.target, queued.request, reason, queued.travelInput);
     }
+    return Cast.init;
 }
 
 /// Also ends the global cooldown that the cast started.
@@ -182,7 +206,7 @@ private CastFailure whyHelpless(const World world, const ref Unit caster, SpellI
 
 private CastFailure whyUnfit(const World world, const ref Unit caster, const ref SpellDef spell, bool finishing) @safe
 {
-    if (world.rules.displacement(spell.id) && (caster.body_.travel.remaining ||
+    if (world.rules.displacement(spell.id) && (caster.pendingForce.distance || caster.body_.travel.remaining ||
         caster.body_.medium != Medium.ground || limitsOf(world, caster).held))
         return CastFailure.cannotMove;
     if (spell.flags.has(SpellFlag.silenceable) && lockEnds(caster, spell.schools) > world.now)

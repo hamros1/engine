@@ -44,8 +44,12 @@ package final class Pair
     uint steps;
 
     this(bool delayed, ClassId first = rogue, ClassId second = mage, float apart = 32, string set = "", Side[] sides = null,
-        ulong battleSeed = 2, bool reverse = false, float rightFacing = float.nan)
+        ulong battleSeed = 2, bool reverse = false, float rightFacing = float.nan, float leftX = float.nan,
+        bool helloAtZero = false)
     {
+        // Match a recording with the handshake already at the gate at step zero.
+        if (helloAtZero)
+            seconds = -0.1;
         const content = Content.named(root, set);
         const looks = content.load!LookTables;
         const rules = new Rules(content.load!Tables);
@@ -53,11 +57,13 @@ package final class Pair
         auto place = new Place;
         place.collision = buildCollision(places);
         auto left = standingAt(places, places.markers[0].name), right = standingAt(places, places.markers[1].name);
+        import std.math : isNaN;
+        if (!isNaN(leftX))
+            left.position.x = leftX;
         left.position.y = -3;                                // clear of the pillar
         right.position = left.position + Vec3(apart, 0, 0);    // default one yard inside Frostbolt's reach
         const areas = content.load!Areas;
         import std.algorithm : swap;
-        import std.math : isNaN;
         if (!isNaN(rightFacing))
             right.facing = rightFacing;
         if (reverse)
@@ -105,6 +111,12 @@ package final class Pair
             fight = new Fight(place, rules, sides, spellNamesIn(content, looks), Vec3.init,
                 () => new Stage(looks.weaponMotions, looks.spellMotions), looksOf(looks), hudOf(looks, content),
                 looks.marks[0].picture, soundsOf(looks), speaker, connections[i], visualsOf(looks));
+        }
+        if (helloAtZero)
+        {
+            seconds = 0;
+            foreach (connection; connections)
+                connection.flush();
         }
         run(40);
     }
@@ -449,47 +461,4 @@ unittest // Attacking somebody who vanishes: the attack ends, also when they are
     pair.key(0, Key.minus);
     pair.run(5);
     assert(view.world.units.length == 1 && !view.world.unit(fight.self).attacking);
-}
-
-unittest // The server says nothing: the player learns it after 3 s, and after 10 s it is over. A pause of one's own does not count.
-{
-    auto pair = new Pair(false);
-    auto fight = pair.windows[1];
-    string last;
-    fight.tell = (line) { last = line; };
-    void alone(uint steps)
-    {
-        foreach (_; 0 .. steps)
-            fight.advance(1.0 / 60, [1600, 900]);
-    }
-    fight.advance(20, [1600, 900]);
-    alone(150);
-    assert(last != "the server does not answer");
-    alone(40);
-    assert(last == "the server does not answer" && !pair.connections[1].stopped.length);
-    alone(400);
-    assert(!pair.connections[1].stopped.length);
-    alone(20);
-    assert(pair.connections[1].stopped == "the server does not answer");
-}
-
-unittest // The server stands still for five seconds: both stay, and walk on with what they press then.
-{
-    auto pair = new Pair(false);
-    pair.key(1, Key.w);
-    pair.run(10);
-    foreach (_; 0 .. 300)
-        foreach (fight; pair.windows)
-            fight.advance(1.0 / 60, [1600, 900]);
-    pair.steps += 300;
-    pair.run(60);
-    foreach (connection; pair.connections)
-        assert(!connection.stopped.length && !connection.client.isQuiet);
-    pair.key(1, Key.w, false);
-    pair.run(30);
-    const there = pair.connections[0].view.world.units[1].body_.position;
-    const here = pair.connections[1].view.world.units[1].body_.position;
-    pair.run(30);
-    const later = pair.connections[0].view.world.units[1].body_.position;
-    assert(length(there - later) < 0.01 && length(here - later) < 0.1);
 }

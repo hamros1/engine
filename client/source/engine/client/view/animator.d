@@ -152,7 +152,7 @@ struct Animator
         const entry = &set.entries[motion];
         wound = &entry.variations[random.below(cast(uint) entry.variations.length)];
         woundTime = 0;
-        const stands = unit.velocity.x == 0 && unit.velocity.y == 0 && unit.medium == Medium.ground;
+        const stands = (travel.forced || unit.velocity.x == 0 && unit.velocity.y == 0) && unit.medium == Medium.ground;
         woundAll = motion == Motion.flinch && stands || !acting && (locomotion.base.motion == Motion.idle || isReady(locomotion.base.motion));
     }
 
@@ -194,7 +194,7 @@ struct Animator
         held = acting = hasNext = false;
     }
 
-    void advance(const Showing unit, float seconds)
+    void advance(Showing unit, float seconds)
     {
         reached = null;
         const elapsed = seconds;
@@ -212,6 +212,10 @@ struct Animator
         woundTime += seconds * 1000;
         if (wound && woundTime >= wound.length)
             wound = null;
+        // Being carried across the ground has no gait. Preserve vertical
+        // motion for an actual takeoff or landing and keep action ownership.
+        if (travel.forced)
+            unit.velocity.x = unit.velocity.y = 0;
         const vertical = Vec3(unit.velocity.x, unit.velocity.y, 0);
         const speed = sqrt(vertical.x * vertical.x + vertical.y * vertical.y);
         steps = locomotion.advance(unit, speed, seconds, elapsed, random, travel);

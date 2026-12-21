@@ -345,3 +345,102 @@ checked a three-yard gap and launched at fixture tick 41. The root applied
 then, the owner received the answer at 47 and the recorded HUD showed the
 root at 48. Direct play predicted normally. Either Dash alone still failed
 locally. See Studio's travelfacing tests for the two sets and both seats.
+
+### A press behind confirmed travel
+
+A reliable owner point proves launch and coverage. It carries no path to
+simulate. A gap of 34 yd can already be closing while the caster still sees 34.
+After Beam, a Dash confirmed at frame 196 precedes the first full active
+report at 199. Shard pressed on 197 can reach the server on 203. In the
+reverse 26-yard case the old picture can still be in reach. In either case
+ask once through normal CastSpell without predicted action, cost or impact.
+The relevant owner uncertainty ends with a covering restore or the path end.
+
+For a centre-range press use the same permission to ask if the selected
+enemy is travelling on a newer report or is still travelling in the delayed
+view and a newer pose contradicts it. The server alone knows intervening
+controls, collision and position at execution. No new direction, range,
+request retry or extension of acceptance.
+
+The recorded link has Hello at the gate at zero. At frame 197 both
+directions arrive on 203. Check the retreat at 26 + 12 × 8/15 = 32.4
+yards before movement. Starting the simulated link at zero instead shifts
+login and retry alignment. Delivery on frame 208 then finds 34 yards,
+rightly out of range. Test both schedules with seats swapped independently.
+
+## The global cooldown sweep across other actions
+
+In the 3.3.5a client, `Ui/ActionBarFrame.cpp` (`CGActionBar::GetCooldown`)
+asks for the start and duration together. `Ui/CGCooldown.cpp`
+(`SetCooldown`, `OnLayerUpdate`) measures elapsed time from that start.
+Our button also needs both ends of the interval. The server reports time
+remaining. A reply with the same end tick carries no new starting time.
+
+At three yards on b556010, Slash on frame 62 started a one-second sweep.
+Dash or Harden on 92 left 0.5333 seconds visible at the press. Accepting
+the action replaced the start in `CastPrediction.answer` but retained the
+deadline. Frame 94 showed 0.4833 out of 0.5333 instead of 0.4833 out of 1.
+Keep the earlier origin across a press without a global cooldown. Keep
+normal confirmation, server tick limits and pending predictions independent.
+
+Two replies can describe the same new global cooldown. At three yards, press
+Slash on 62 and 107, then Harden or backward Dash on 122. On tick 123 the
+off-global answer already carries tick 183 as the deadline. The queued Slash
+answer follows. Its paused prediction has no running sweep to restore. Keep
+the reported interval, even when the newer action was answered first. At
+input 127 the last picture has 57 of 60 ticks left. Using the queued key time
+as the origin had added 17 ticks to the total.
+
+On the delayed control, frame 107 is outside the local queue window. Keep
+that refusal and repeat with 114 to exercise the queue. Tick 128 starts
+Slash, both answers arrive on frame 135 and the reported deadline is 188.
+The existing clock sees one tick already elapsed and shows 983 ms, as it
+does for either adjacent press. No clock or queue rule changes.
+
+The Studio Pair regression uses a separate schedule. Pair creates its delayed
+match six frames into the session. The same release on frame 128 is tick 122
+in that match. For the simultaneous replies the owner learns the result at
+frame 140 with tick 128 already known, leaving 54 ticks or 900 ms. The timer
+must be visible from that reply through frame 193 and expire at 194.
+
+### Forced movement
+
+Use a full report even without a request. Jump results precede reliable boundaries.
+A forced ground start can resolve a disputed grounded sample. An airborne start
+cannot. Preserve the flight's identity and residual fall during owner replay.
+Only newer reports can restore position. A late start can still supply historical
+jump evidence. Use the reported tick for owner freshness and lastSnapshot only for
+movement acknowledgements and snapshot pages. Area changes reset both histories.
+No interpolation of the owner for cast validation and no new range exception.
+
+In the isolated force build before combining the input work, Studio Pair
+started 4.75 yards apart at x = −5 and −0.25. The delayed
+victim went directly to x = 4.75 in frame 102 (first frame after the press
+numbered zero). Before 103 the server was at 2.75, owner body and picture
+at 4.75 and observer at −0.25. Beam on 103 reached the server on 114. At
+the partial wall the same press worked from x = 21.6667 with the owner still
+shown at 20.6042. The attacker's first Lunge after open server settlement
+failed locally even direct, with a displayed gap of 6.75 and physical 9.75.
+Under delay the displayed gap was 4.75. No packet in either case in that build.
+
+In the combined build the existing travel evidence permits a single
+submission for that disputed minimum range. Check the first key through
+receipt, answer and final position in forceonline. There is no retry or
+extra displacement clock. The late picture can still skip the visible shove.
+
+### Combined playtest controls
+
+Against b556010 the 42,000 server movement records, 528 submission cases and
+80 ordering cases match. Of 254 file controls, 238 match byte for byte.
+Eight traces match after substituting just the independently calculated
+eight layout bytes in each of two Hello messages. The two offline rematch
+changes are the old text and fourth picture after R, identical to the
+separate practice correction. For each set both picture streams of Impale
+and the victim's audio change with the shove, matching the isolated force
+recordings. The other 34 streams are identical. Keep the original references.
+
+In Studio script, an event at (t − 0.5) / 60 follows t complete frames.
+The rematch test resets on frames 280, 560 and 840. The last reset at
+840 gives a dodge on the third Slash. The next one lands and lights the
+button. Resetting at 839 would seed a different round. The test also
+checks a paid Lash before the wind-up and a refused Lash during it.

@@ -49,6 +49,7 @@ flags = meleeRange, facesTarget
 
 [living_weapon_lash]  # Kick 1766
 id = 57
+releasesAura = living_weapon_bind  # Our shared tendril experiment. Normal cost, even on a miss.
 schools = physical
 defense = melee
 power = energy

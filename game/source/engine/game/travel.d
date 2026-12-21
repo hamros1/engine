@@ -50,8 +50,9 @@ pure nothrow @nogc @safe:
 
 void endTravel(ref Body body_)
 {
+    const falling = body_.travel.forced && body_.medium == Medium.air;
     body_.travel = Travel(Vec3.init, 0, body_.travel.serial, body_.travel.request);
-    body_.velocity = Vec3.init;
+    body_.velocity = Vec3(0, 0, falling ? body_.velocity.z : 0);
 }
 
 void advanceTravel(const CollisionMap map, const ref MovementDef rules, ref Body body_)
@@ -62,24 +63,28 @@ void advanceTravel(const CollisionMap map, const ref MovementDef rules, ref Body
     const goal = body_.position + path.velocity / ticksPerSecond * fraction;
     body_.velocity = path.velocity;
     path.remaining -= fraction;
-    if (!sweep(map, rules, body_.position, goal) || path.remaining <= 0)
+    const result = sweep(map, rules, body_.position, goal);
+    body_.position = result.end;
+    if (!result.reached || (path.forced && result.contact) || path.remaining <= 0)
         endTravel(body_);
 }
 
 /// Try the first tick on a copy. A refusal must leave even a pending jump untouched.
 bool beginTravel(const CollisionMap map, const ref MovementDef rules, ref Body body_,
-    Vec3 velocity, float distance, uint request, float speed = 0)
+    Vec3 velocity, float distance, uint request, float speed = 0, bool forced = false)
 {
-    if (body_.medium != Medium.ground || body_.travel.remaining || distance <= 0
+    if ((body_.medium != Medium.ground && !(forced && body_.medium == Medium.air))
+        || body_.travel.remaining || distance <= 0
         || !length(velocity) || map.waterAbove(body_.position) > rules.swimDepth)
         return false;
     Body test = body_;
     if (!speed)
         speed = length(velocity);
     const ticks = cast(float)(cast(double) distance * ticksPerSecond / speed);
-    const path = Travel(velocity, ticks, body_.travel.serial + 1, request);
+    const path = Travel(velocity, ticks, body_.travel.serial + 1, request, forced);
     test.travel = path;
-    advanceTravel(map, rules, test);
+    import engine.game.movement : stepBody, MoveLimits;
+    stepBody(map, rules, test, MoveLimits.init);
     if (test.position.x == body_.position.x && test.position.y == body_.position.y)
         return false;
     body_.travel = path;

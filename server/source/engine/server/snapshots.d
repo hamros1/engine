@@ -5,9 +5,9 @@ import engine.core.math : Vec3;
 import engine.server.player : Player;
 import engine.core.flags : Flags;
 import engine.game.space : limitsOf, mayTurn;
-import engine.game.unit : Unit, UnitId;
+import engine.game.unit : Travel, Unit, UnitId;
 import engine.game.world : World;
-import engine.protocol.messages : Mover, MoverFlag, Self, Snapshot, TravelPoint, TravelStart, TravelState;
+import engine.protocol.messages : ForcedOwner, Mover, MoverFlag, Self, Snapshot, TravelPoint, TravelStart, TravelState;
 import engine.protocol.units : encodeFacing, encodePosition;
 import engine.server.translate : flagsOf;
 import engine.server.intent : InputQueue;
@@ -19,12 +19,15 @@ Flags!MoverFlag movementFlags(const World world, const ref Unit unit)
 {
     auto flags = flagsOf(unit.body_, unit.alive, mayTurn(world, unit), limitsOf(world, unit).held);
     if (unit.body_.travel.remaining && !world.ended)
+    {
         flags.add(MoverFlag.travelling);
+        if (unit.body_.travel.forced)
+            flags.add(MoverFlag.forced);
+    }
     return flags;
 }
 
-void snapshots(const World world, UnitId who, const float[3] origin, uint now, const ref InputQueue queue, uint handledRequest,
-    scope bool delegate(UnitId) @safe knows, scope void delegate(Snapshot) @safe send)
+private Self selfOf(const World world, UnitId who, uint handledRequest)
 {
     const own = &world.unit(who);
     const limits = limitsOf(world, *own);
@@ -34,6 +37,13 @@ void snapshots(const World world, UnitId who, const float[3] origin, uint now, c
     const path = own.body_.travel;
     if (self.flags.has(MoverFlag.travelling))
         self.travel = [TravelState(path.serial, path.request, [path.velocity.x, path.velocity.y], path.remaining)];
+    return self;
+}
+
+void snapshots(const World world, UnitId who, const float[3] origin, uint now, const ref InputQueue queue, uint handledRequest,
+    scope bool delegate(UnitId) @safe knows, scope void delegate(Snapshot) @safe send)
+{
+    auto self = selfOf(world, who, handledRequest);
     Mover[] movers;
     foreach (ref unit; world.units)
         if (unit.id != who && knows(unit.id))
@@ -62,44 +72,55 @@ private ushort[3] packed(Vec3 at, const float[3] origin)
     return encodePosition(place, origin);
 }
 
-package struct Previous
+/// One private report per forced boundary, always carrying the final body.
+/// Public points contain only a pose. Each voluntary start retains its own request.
+private void point(const World world, UnitId who, const ref Unit unit, const float[3] origin,
+    uint now, ref Player player, Travel path, bool start, Vec3 position)
 {
-    Vec3 position;
-    uint serial;
-    bool active;
+    if (path.forced && who == unit.id)
+    {
+        const queue = &player.inputs;
+        player.send(who, ForcedOwner(now, path.serial, queue.lastInput, queue.jumpSerial,
+            queue.jumpThrough, selfOf(world, who, player.newestRequest)));
+        return;
+    }
+    auto flags = movementFlags(world, unit);
+    flags.remove(MoverFlag.travelling);
+    flags.remove(MoverFlag.forced);
+    if (start)
+        flags.add(MoverFlag.travelling);
+    if (path.forced)
+        flags.add(MoverFlag.forced);
+    auto mover = Mover(cast(ushort) unit.id.value, packed(position, origin), encodeFacing(unit.body_.facing), flags);
+    auto report = TravelPoint(now, path.serial, mover);
+    if (start && who == unit.id)
+    {
+        report.owner = [TravelStart(path.request, player.inputs.lastInput)];
+        report.mover.position = packedPosition(unit, origin);
+    }
+    else if (start && unit.movingSerial == path.serial)
+        report.tick--;
+    player.send(who, report);
 }
 
 /// Only transitions in sight. A spawn already carries the current pose.
-/// For observers the start of a pre-move launch is the preceding tick's
-/// position. For the owner the proof covers the input consumed this step.
 package void travelPoints(const World world, UnitId who, const float[3] origin, uint now,
-    const Previous[] before, const bool[] appeared, ref Player player)
+    const Travel[] before, const bool[] appeared, ref Player player)
 {
     foreach (i, ref unit; world.units)
     {
         if (!player.told[i].known || appeared[i])
             continue;
-        const path = unit.body_.travel;
-        const started = before[i].serial != path.serial;
-        const ended = (before[i].active || started) && (!path.remaining || world.ended);
-        if (!started && !ended)
-            continue;
-        auto mover = Mover(cast(ushort) unit.id.value, packedPosition(unit, origin),
-            encodeFacing(unit.body_.facing), movementFlags(world, unit));
-        if (started)
+        Travel previous = before[i];
+        foreach (ref launch; unit.travelStarts)
         {
-            TravelPoint point = {tick: now, travelSerial: path.serial, mover: mover};
-            point.mover.flags.add(MoverFlag.travelling);
-            if (who == unit.id)
-                point.owner = [TravelStart(path.request, player.inputs.lastInput)];
-            else if (unit.travelled)
-            {
-                point.tick--;
-                point.mover.position = packed(before[i].position, origin);
-            }
-            player.send(who, point);
+            // The old path reached the new start before the handoff.
+            if (previous.remaining)
+                point(world, who, unit, origin, now, player, previous, false, launch.position);
+            point(world, who, unit, origin, now, player, launch.path, true, launch.position);
+            previous = launch.path;
         }
-        if (ended)
-            player.send(who, TravelPoint(now, path.serial, mover));
+        if (previous.remaining && (!unit.body_.travel.remaining || world.ended))
+            point(world, who, unit, origin, now, player, previous, false, unit.body_.position);
     }
 }
