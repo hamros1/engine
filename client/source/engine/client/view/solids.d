@@ -4,7 +4,7 @@ module engine.client.view.solids;
 
 import engine.client.view.attachments : Points;
 import engine.client.view.states : State;
-import engine.client.view.visuals : Kind;
+import engine.client.view.visuals : Kind, Point;
 import engine.core.math : cross, dot, lerp, normalized, Vec3, Vec4;
 import engine.scene.effects : EffectVertex;
 import engine.scene.frame : Camera;
@@ -98,7 +98,8 @@ struct Solids
         const radius = width + width / 2; // keep the inside of the tube a width from the shin axis
         const base = (points.ankles[0] + points.ankles[1]) / 2;
         const rise = (points.knees[0] + points.knees[1]) / 2 - base;
-        if (rise.z <= 0)
+        const back = s.row.point == Point.lowerBack;
+        if (back ? !points.backFound : rise.z <= 0)
             return;
         const offset = Vec3(0, 0, rise.z * (1 - s.growth * s.fade));
         foreach (i; 0 .. s.row.count)
@@ -108,14 +109,31 @@ struct Solids
             foreach (j; 0 .. segments + 1)
             {
                 const t = float(j) / segments;
-                const way = radial(float(i) / s.row.count + t);
-                // Stretch the turn along the line between the two posed shins.
-                auto span = lerp(points.ankles[0] - points.ankles[1], points.knees[0] - points.knees[1], t) / 2;
-                span.z = 0;
-                const line = normalized(span);
-                const at = base + rise * t + way * radius + span * dot(way, line) - offset;
-                const turn = Vec3(-way.y, way.x, 0);
-                const tangent = normalized(rise + (turn * radius + span * dot(turn, line)) * (2 * float(PI)));
+                Vec3 way, at, tangent;
+                if (back)
+                {
+                    const rear = normalized(points.feet - points.place.transformPoint(Vec3(1, 0, 0)), Vec3(-1, 0, 0));
+                    const up = normalized(points.chest - points.waist, Vec3(0, 0, 1));
+                    const across = normalized(cross(rear, up)) * (i % 2 ? 1f : -1f);
+                    const lift = s.row.relief + float(i / 2) / s.row.count;
+                    const centre = across + up * lift;
+                    const curl = rear - up;
+                    const u = t * s.growth;
+                    at = points.waist + (centre * u + curl * (u * (1 - u)) + rear / 2 * u) * s.row.length;
+                    tangent = normalized(centre + curl * (1 - 2 * u) + rear / 2);
+                    way = rear;
+                }
+                else
+                {
+                    way = radial(float(i) / s.row.count + t);
+                    // Stretch the turn along the line between the two posed shins.
+                    auto span = lerp(points.ankles[0] - points.ankles[1], points.knees[0] - points.knees[1], t) / 2;
+                    span.z = 0;
+                    const line = normalized(span);
+                    at = base + rise * t + way * radius + span * dot(way, line) - offset;
+                    const turn = Vec3(-way.y, way.x, 0);
+                    tangent = normalized(rise + (turn * radius + span * dot(turn, line)) * (2 * float(PI)));
+                }
                 const y = normalized(cross(tangent, way)), x = cross(y, tangent);
                 EffectVertex[sides] ring;
                 foreach (k, ref v; ring)

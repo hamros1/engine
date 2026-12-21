@@ -1,0 +1,5 @@
+# Ours. Filled by health lost, with no passive regeneration.
+[strain]
+id = 3
+power = strain
+maximum = 100

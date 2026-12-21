@@ -291,7 +291,7 @@ private struct UnitFrame
         ui[power].share = unit.maxPower ? clamp(float(unit.power) / unit.maxPower, 0, 1) : 0;
         ui[power].colour = unit.powerColour;
         ui[healthText].text = mirrored && !unit.alive ? "" : text(unit.health, " / ", unit.maxHealth);
-        ui[powerText].text = text(unit.power, " / ", unit.maxPower);
+        ui[powerText].text = unit.powerLabel;
         if (mirrored)
         {
             ui[nameBack].colour = unit.hostile ? hostile : friendly;

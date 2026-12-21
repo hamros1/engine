@@ -1,0 +1,12 @@
+# Ours. Points per full bar of hostile health actually lost.
+[living_weapon_melee]
+class = living_weapon_melee
+power = strain
+dealt = 100
+taken = 100
+
+[living_weapon_caster]
+class = living_weapon_caster
+power = strain
+dealt = 100
+taken = 100

@@ -15,7 +15,7 @@ alias ModeId = Id!"match mode";
 enum School : ubyte { physical, holy, fire, nature, frost, shadow, arcane }
 alias Schools = Flags!School;
 
-enum Power : ubyte { mana, energy }
+enum Power : ubyte { mana, energy, strain }
 
 /// What can avoid a spell.
 enum Defense : ubyte { none, magic, melee }
@@ -45,6 +45,14 @@ ubyte layerOf(Stat stat) pure nothrow @nogc @safe
 {
     @Key ClassId id;
     Power power;
+}
+
+@Table("power_gains") struct PowerGainDef
+{
+    @Key @Numbered uint id;
+    @Ref!ClassDef ClassId class_;
+    Power power;
+    ubyte dealt, taken;         /// points per full bar of health
 }
 
 @Table("powers") struct PowerDef
@@ -139,6 +147,7 @@ enum SpellFlag : ubyte
     stopsAttack,        /// ends the caster's own auto attack
     clearsImmune,       /// removes harmful auras of the schools it makes immune to
     freezes,            /// a unit that has its aura counts as frozen
+    cannotCancel,       /// the caster cannot remove its own aura by command
     usableWhileStunned, /// WoW's attributesExE 0x8
     centreRange,       /// ours, compare both ends without adding combat reach
 }
@@ -150,7 +159,6 @@ enum AuraBreak : ubyte { casting, attack, damage }
 @Table("spells") struct SpellDef
 {
     @Key SpellId id;
-    @Optional @Ref!SpellDef SpellId releasesAura;  /// this caster’s applications, at launch
     Schools schools;
     Defense defense;
     Mechanic mechanic;
@@ -324,6 +332,7 @@ struct Tables
 {
     ClassDef[] classes;
     PowerDef[] powers;
+    PowerGainDef[] powerGains;
     ClassStatDef[] classStats;
     StatConversionDef[] statConversions;
     StatLimitDef[] statLimits;

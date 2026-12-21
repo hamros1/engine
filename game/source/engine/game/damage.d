@@ -8,6 +8,7 @@ import engine.game.combat : enterCombat, leaveCombat;
 import engine.game.defs;
 import engine.game.events;
 import engine.game.hit : isImmune;
+import engine.game.powers : gainFromLoss;
 import engine.game.modifiers : damageTakenFactor, modified;
 import engine.game.unit;
 import engine.game.world : World;
@@ -73,6 +74,8 @@ DamageResult apply(World world, Hit hit) @safe
     target.health -= lost;
     world.emit(Damaged(hit.source, hit.target, hit.spell, hit.schools, hit.outcome, hit.periodic, lost, absorbed,
         full - absorbed - lost, hit.hand));
+    if (lost > 0 && world.exists(hit.source))
+        gainFromLoss(world, world.unit(hit.source), *target, lost);
     if (target.health == 0)
     {
         die(world, *target, hit.source);
@@ -151,6 +154,8 @@ private void die(World world, ref Unit unit, UnitId killer) @safe
     import engine.game.spread : spread;
     unit.alive = false;
     unit.pendingForce = PendingForce.init;
+    if (auto row = world.rules.secondary(unit.class_))
+        unit.powers[row.power] = PowerPool.init;
     if (unit.body_.travel.remaining)
     {
         import engine.game.travel : endTravel;

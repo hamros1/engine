@@ -118,3 +118,30 @@ id = 27
 
 [living_weapon_caster_stacks]
 id = 28
+
+[strain_tendrils]
+id = 29
+
+[strain_crystals]
+id = 30
+
+[overgrowth_state]
+id = 31
+
+[overgrowth_launch]
+id = 32
+
+[open_core_aim]
+id = 33
+
+[open_core_launch]
+id = 34
+
+[open_core_impact]  # Stronger than Beam's
+id = 35
+freezeMs = 120
+shakeMs = 250
+shakeYards = 0.09
+shakeHz = 20
+criticalSize = 1.3
+criticalLight = 1.3

@@ -26,54 +26,51 @@ private enum melee = ClassId(3), caster = ClassId(4);
 private enum first = UnitId(1), other = UnitId(2);
 private enum beam = SpellId(59), fast = SpellId(67), impale = SpellId(55), instant = SpellId(66);
 
-package Tooltips tipsOf(const World w, string set)
+package Tooltips tipsOf(const World w)
 {
-    return new Tooltips(w.rules, looksOf(Content.named("../..", set).load!LookTables));
+    return new Tooltips(w.rules, looksOf(Content.named("../..", "free").load!LookTables));
 }
 
 unittest // AP 4677, SP 2984. Truncate each tick before summing it. Mana costs use 3268.
 {
-    foreach (set; ["free", "wow"])
+    auto w = duel(melee, 1, caster);
+    auto tips = tipsOf(w);
+    auto button(uint id) { return tips.buttonTooltip(w, id >= 58 && id != 62 ? other : first, SpellId(id)); }
+    auto weapon = weaponRange(w.rules, w.unit(first), Hand.main, true);
+    assert(cast(int) weapon.low == 1322 && cast(int) weapon.high == 1583); // 521..782 + 801.77
+    const lunge = tips.buttonTooltip(w, other, SpellId(69));
+    assert(lunge.range == "25 yd range" && lunge.description.canFind("15 yards"));
+    assert(button(53).description.canFind("weapon damage plus 180"));
+    assert(button(53).description.canFind("refreshes all stacks to 10 seconds. At 3 stacks"));
+    assert(button(54).description.canFind("222 damage and makes it bleed for another 1914 over 9 seconds"));
+    assert(button(55).description.canFind("plus 4500. Moving cancels"));
+    assert(button(55).description.canFind("Knocks the target back up to 5 yards."));
+    assert(button(56).description.canFind("up to 4 seconds"));
+    assert(button(57).description.canFind("school for 5 seconds"));
+    assert(button(65).description.canFind("1458 to 1535 damage. Stores up to 3 uses and recovers one every 3 seconds"));
+    assert(button(58).description.canFind("6990 damage over 18 seconds. Each tick has a 10% chance"));
+    assert(button(58).description.canFind("nearest living ally within 10 yards and in line of sight"));
+    assert(button(59).description.canFind("5808 to 6174"));
+    assert(button(60).description.canFind("within 10 yards take 2433 to 2713 damage and move 50% slower for 6 seconds"));
+    assert(button(61).description.canFind("up to 2 seconds"));
+    assert(button(62).description.canFind("5700 damage for up to 5 seconds"));
+    foreach (i, id; [53u,54,55,56,57,65,58,59,60,61,62])
     {
-        auto w = duel(melee, 1, caster, set);
-        auto tips = tipsOf(w, set);
-        auto button(uint id) { return tips.buttonTooltip(w, id >= 58 && id != 62 ? other : first, SpellId(id)); }
-        auto weapon = weaponRange(w.rules, w.unit(first), Hand.main, true);
-        assert(cast(int) weapon.low == 1322 && cast(int) weapon.high == 1583); // 521..782 + 801.77
-        const lunge = tips.buttonTooltip(w, other, SpellId(69));
-        assert(lunge.range.canFind("8–25") && lunge.description.canFind("15 yards"));
-        assert(button(53).description.canFind("weapon damage plus 180"));
-        assert(button(53).description.canFind("refreshes all stacks to 10 seconds. At 3 stacks"));
-        assert(button(54).description.canFind("222 damage and makes it bleed for another 1914 over 9 seconds"));
-        assert(button(55).description.canFind("plus 4500. Moving cancels"));
-        assert(button(55).description.canFind("Knocks the target back up to 5 yards."));
-        assert(button(56).description.canFind("up to 4 seconds"));
-        assert(button(57).description.canFind("school for 5 seconds"));
-        assert(button(65).description.canFind("1458 to 1535 damage. Stores up to 3 uses and recovers one every 3 seconds"));
-        assert(button(58).description.canFind("6990 damage over 18 seconds. Each tick has a 10% chance"));
-        assert(button(58).description.canFind("nearest living ally within 10 yards and in line of sight"));
-        assert(button(59).description.canFind("5808 to 6174"));
-        assert(button(60).description.canFind("within 10 yards take 2433 to 2713 damage and move 50% slower for 6 seconds"));
-        assert(button(61).description.canFind("up to 2 seconds"));
-        assert(button(62).description.canFind("5700 damage for up to 5 seconds"));
-        foreach (i, id; [53u,54,55,56,57,65,58,59,60,61,62])
-        {
-            const tip = button(id);
-            assert(tip.cost == ["35 Energy","40 Energy","35 Energy","25 Energy","25 Energy",
-                "196 Mana","457 Mana","620 Mana","228 Mana","882 Mana",""][i]);
-            assert(tip.range == (i < 5 ? "Melee Range" : ["30 yd range","30 yd range","35 yd range","","30 yd range",""][i-5]));
-            assert(tip.cast_ == (id == 55 ? "1.5 sec cast" : id == 59 ? "2.02 sec cast"
-                : i < 5 || id == 62 ? "Instant" : "Instant cast"));
-            const cd = [0,0,6,25,10,0,0,8,30,20,30][i];
-            assert(tip.cooldown == (cd ? text(cd, " sec cooldown") : "") && !tip.remaining.length);
-        }
+        const tip = button(id);
+        assert(tip.cost == ["35 Energy","40 Energy","35 Energy","25 Energy","25 Energy",
+            "196 Mana","457 Mana","620 Mana","228 Mana","882 Mana",""][i]);
+        assert(tip.range == (i < 5 ? "Melee Range" : ["30 yd range","30 yd range","35 yd range","","30 yd range",""][i-5]));
+        assert(tip.cast_ == (id == 55 ? "1.5 sec cast" : id == 59 ? "2.02 sec cast"
+            : i < 5 || id == 62 ? "Instant" : "Instant cast"));
+        const cd = [0,0,6,25,10,0,0,8,30,20,30][i];
+        assert(tip.cooldown == (cd ? text(cd, " sec cooldown") : "") && !tip.remaining.length);
     }
 }
 
 unittest // Two stacks, three, another at the cap, interrupt, school lock, and finally launch.
 {
     auto w = duel(caster, 1, melee);
-    auto tips = tipsOf(w, "free");
+    auto tips = tipsOf(w);
     auto button() { return tips.buttonTooltip(w, first, beam); }
     auto a = &w.unit(first);
     foreach (_; 0 .. 2)
@@ -102,7 +99,7 @@ unittest // Two stacks, three, another at the cap, interrupt, school lock, and f
 unittest // Instant, neutral descriptions on another player's aura, expiry and empty stores.
 {
     auto w = duel(melee);
-    auto tips = tipsOf(w, "free");
+    auto tips = tipsOf(w);
     foreach (id; [instant, fast])
     {
         const owner = id == instant ? first : other;
@@ -136,37 +133,34 @@ unittest // Instant, neutral descriptions on another player's aura, expiry and e
 
 unittest // No observation of source or amount required, even on first sight.
 {
-    foreach (set; ["free","wow"])
+    auto w = duel(caster, 1, melee);
+    auto tips = tipsOf(w);
+    Aura aura;
+    auto inspect(uint id)
     {
-        auto w = duel(caster, 1, melee, set);
-        auto tips = tipsOf(w, set);
-        Aura aura;
-        auto inspect(uint id)
-        {
-            aura.spell = SpellId(id);
-            return tips.auraTooltip(w, aura);
-        }
-        assert(inspect(54).description == "Bleeding for 638 damage every 3 seconds.");
-        assert(inspect(58).description.canFind("Taking 1165 damage every 3 seconds."));
-        assert(inspect(60).description == "Moving 50% slower.");
-        assert(inspect(56).description == "Cannot move." && inspect(61).description == "Stunned.");
-        assert(inspect(62).description == "Absorbs damage.");
-        foreach (id; [7u,9,10,37,58,60,61])
-            assert(inspect(id).kind == "Magic");
-        assert(inspect(50).kind == "Poison" && !inspect(1).kind.length);
-        assert(!inspect(22).remaining.length && !inspect(22).kind.length);
-        aura.ends = Tick(3600);
-        assert(inspect(7).remaining == "1 minute remaining");
-        w.now = Tick(1);
-        assert(inspect(7).remaining == "59 seconds remaining");
-        w.now = Tick(3540);
-        assert(inspect(7).remaining == "1 second remaining");
-        w.now = Tick(3541);
-        assert(inspect(7).remaining == "0 seconds remaining");
-        assert(!inspect(7).description.length);
-        assert(!tips.buttonTooltip(w, first, SpellId(1)).description.length);
-        assert(!tips.buttonTooltip(w, other, SpellId(16)).description.length);
+        aura.spell = SpellId(id);
+        return tips.auraTooltip(w, aura);
     }
+    assert(inspect(54).description == "Bleeding for 638 damage every 3 seconds.");
+    assert(inspect(58).description.canFind("Taking 1165 damage every 3 seconds."));
+    assert(inspect(60).description == "Moving 50% slower.");
+    assert(inspect(56).description == "Cannot move." && inspect(61).description == "Stunned.");
+    assert(inspect(62).description == "Absorbs damage.");
+    foreach (id; [7u,9,10,37,58,60,61])
+        assert(inspect(id).kind == "Magic");
+    assert(inspect(50).kind == "Poison" && !inspect(1).kind.length);
+    assert(!inspect(22).remaining.length && !inspect(22).kind.length);
+    aura.ends = Tick(3600);
+    assert(inspect(7).remaining == "1 minute remaining");
+    w.now = Tick(1);
+    assert(inspect(7).remaining == "59 seconds remaining");
+    w.now = Tick(3540);
+    assert(inspect(7).remaining == "1 second remaining");
+    w.now = Tick(3541);
+    assert(inspect(7).remaining == "0 seconds remaining");
+    assert(!inspect(7).description.length);
+    assert(!tips.buttonTooltip(w, first, SpellId(1)).description.length);
+    assert(!tips.buttonTooltip(w, other, SpellId(16)).description.length);
 }
 
 unittest // Corrupt one real row at a time. Reject even two levels producing the same answer.
@@ -213,7 +207,7 @@ unittest // Same launch, rolls, tick events, health, and next random value, even
     foreach (owner; [melee, caster])
     {
         auto w = duel(owner), control = duel(owner);
-        auto tips = tipsOf(w, "free");
+        auto tips = tipsOf(w);
         foreach (frame; 0 .. 390)
         {
             foreach (ref row; w.rules.tables.classSpells)
@@ -235,9 +229,9 @@ unittest // Same launch, rolls, tick events, health, and next random value, even
 unittest // Both ends see the same numeric aura despite different power stats. The
          // server reports a school lock in the existing readiness timer, also with loss.
 {
-    foreach (loss; [false, true]) foreach (set; ["wow", "free"])
+    foreach (loss; [false, true])
     {
-        auto pair = new Pair(loss, caster, melee, 3, set);
+        auto pair = new Pair(loss, caster, melee, 3, "free");
         void press(size_t player, Key key, uint frames)
         {
             pair.key(player, key);
@@ -248,12 +242,13 @@ unittest // Both ends see the same numeric aura despite different power stats. T
         press(1, Key.tab, 2);
         press(0, Key.digit2, 85);
         auto world = pair.connections[0].view.world;
-        auto tips = tipsOf(world, set);
+        auto tips = tipsOf(world);
         foreach (link; pair.connections)
         {
             auto w = link.view.world;
             const aura = w.unit(other).auras[$-1];
-            assert(aura.spell == SpellId(58) && aura.effects[0].amount == 270);
+            assert(aura.spell == SpellId(58) && w.rules.effect(aura.effects[0].def).min == 270);
+            assert(aura.effects[0].amount == 1165); // actual snapshot includes spell power
             assert(tips.auraTooltip(w, aura).description.canFind("1165 damage every 3 seconds"));
         }
         foreach (_; 0 .. 3)
@@ -304,7 +299,7 @@ unittest // Hit test after layout, including resize, empty slots, hiding the cur
     const rows = content.load!LookTables;
     auto w = duel(caster, 1, melee);
     auto hud = hudOf(rows, content);
-    auto models = new Models(looksOf(rows), hud.colourNames, tipsOf(w, "free"), w);
+    auto models = new Models(looksOf(rows), hud.colourNames, tipsOf(w), w);
     const bar = barOf(rows, caster);
     auto fonts = testFonts(rows);
     Controls controls;
@@ -331,7 +326,8 @@ unittest // Hit test after layout, including resize, empty slots, hiding the cur
         assert(look(409, 744) == visible);
     }
     assert(look(661, 744).length > blank.length); // seventh spell
-    assert(look(703, 744) == blank); // empty eighth slot
+    assert(look(703, 744).length > blank.length); // the ultimate
+    assert(look(745, 744) == blank); // empty ninth slot
     foreach (ref q; visible[blank.length .. $])
         assert(q.place.x > 1000 && q.place.z <= 1280 && q.place.w <= 768);
     InputEvent down = {kind: InputEvent.Kind.buttonDown, button: MouseButton.right};
@@ -392,21 +388,20 @@ unittest // A 960 by 1080 window lifts the tooltip. At the same height a wide wi
     import engine.core.math : Mat4, Vec3;
     import std.math : round;
 
-    foreach (set; ["free", "wow"])
     foreach (who; [ClassId(2), melee, caster])
     {
-        const content = Content.named("../..", set);
+        const content = Content.named("../..", "free");
         const rows = content.load!LookTables;
-        auto w = duel(who, 1, melee, set);
+        auto w = duel(who, 1, melee);
         auto hud = hudOf(rows, content);
-        auto models = new Models(looksOf(rows), hud.colourNames, tipsOf(w, set), w);
+        auto models = new Models(looksOf(rows), hud.colourNames, tipsOf(w), w);
         const bar = barOf(rows, who);
         const fonts = testFonts(rows);
         const slot = who == ClassId(2) ? 10 : 0; // Stealth, Slash or Shard
         enum scale = 1.265625f; // 1080 / 768 * 0.9
-        const top = 1080 - (36 + (set == "free" ? 18 : 4)) * scale;
+        const top = 1080 - (36 + 18) * scale;
         // Free centres a 40-unit border on the 36-unit icon. WoW centres 66 one unit lower.
-        const borderTop = top - (set == "free" ? 2 : 14) * scale;
+        const borderTop = top - 2 * scale;
         foreach (width; [960, 1920, 960])
         {
             hud.resize(width, 1080, fonts);

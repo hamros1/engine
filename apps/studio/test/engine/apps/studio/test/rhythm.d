@@ -231,7 +231,7 @@ unittest // Two casters, two victims. One caster dies. Replace an existing copy 
     {
         const a = on(w, next, infest, id);
         assert(a.ends == Tick(1140) && a.effects[0].nextPeriod == Tick(240));
-        const tip = tipsOf(w, "free").auraTooltip(w, a);
+        const tip = tipsOf(w).auraTooltip(w, a);
         assert(tip.remaining == "18 seconds remaining" && tip.description.canFind("1165 damage"));
         assert(a.effects[0].amount == amount); // compare the entire snapshot before integer damage below
     }
@@ -297,7 +297,7 @@ unittest // 100 ms each way, 2% loss. Give only the predicting view the wrong st
         else
             grant(w, instant, 3);
         assert(pair.windows[0].screen.slots[2].glows != serverInstant);
-        auto tips = tipsOf(w, "free");
+        auto tips = tipsOf(w);
         assert((tips.buttonTooltip(w, first, impale).cast_ == "Instant") != serverInstant);
         press(pair, Key.digit3, 0);
         assert((fx.aims[0].spell == impale) == serverInstant);
@@ -322,9 +322,9 @@ unittest // 100 ms each way, 2% loss. Give only the predicting view the wrong st
 
 unittest // Both views get the stacks. Only the owner learns the serial timer.
 {
-    foreach (loss; [false, true]) foreach (set; ["free", "wow"])
+    foreach (loss; [false, true])
     {
-        auto pair = new Pair(loss, caster, melee, 8, set);
+        auto pair = new Pair(loss, caster, melee, 8, "free");
         press(pair, Key.tab, 2);
         press(pair, Key.digit2, 82);
         press(pair, Key.digit1, 42);
@@ -339,15 +339,15 @@ unittest // Both views get the stacks. Only the owner learns the serial timer.
     }
 }
 
-unittest // Both stack rows in both sets. Replace the smaller light at three, follow each hand.
+unittest // Both stack rows. Replace the smaller light at three, follow each hand.
 {
     import engine.client.view.effects : drawEffects;
     import engine.client.view.visuals : Point;
     import engine.scene.frame : Camera;
 
-    foreach (set; ["free", "wow"]) foreach (id; [instant, fast])
+    foreach (id; [instant, fast])
     {
-        auto pair = new Pair(false, melee, caster, 3, set);
+        auto pair = new Pair(false, melee, caster, 3, "free");
         auto w = pair.connections[0].view.world;
         auto fx = pair.windows[0].visuals;
         const unit = id == instant ? first : other;

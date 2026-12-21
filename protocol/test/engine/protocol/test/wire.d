@@ -42,7 +42,7 @@ private void verify(T)(T message) pure @safe
         Snapshot(15, 10, Self([5.0f, 6.0f, 7.0f], [0.0f, 1.0f, 0.0f], 0.5f, 0.75f,
             Flags!MoverFlag(MoverFlag.alive, MoverFlag.held)),
             [Mover(22, [128, 160, 192], 0x4000, Flags!MoverFlag(MoverFlag.inAir, MoverFlag.alive))]),
-        Vitals(16, 22, 90, 15, 2),
+        Vitals(16, 22, 90, 15, 2, 75),
         CastStarted(16, 22, 116, 19, 1_500, 250),
         CastEnded(17, 22, 116, 19, CastEnd.interrupted, 19),
         CastAnswer(17, 13, 116, CastResult.outOfRange, 0, 1_500),
@@ -127,7 +127,8 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
 {
     static assert(messageInfoFor!Hello.maxBodyBytes == 270);
     static assert(messageInfoFor!MoveInput.maxBodyBytes == 57);
-    static assert(messageInfoFor!SpawnUnit.maxBodyBytes == 1_094);
+    static assert(messageInfoFor!SpawnUnit.maxBodyBytes == 1_351);
+    static assert(messageInfoFor!Vitals.maxBodyBytes == 14);
     static assert(messageInfoFor!Snapshot.maxBodyBytes == 1_146);   // 53 + 25 + 89 * 12
     static assert(messageInfoFor!ForcedOwner.maxBodyBytes == 81);
     static assert(messageInfoFor!TravelPoint.maxBodyBytes == 29);
@@ -156,14 +157,14 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
     input[8 .. 10] = [1, 0x80];
     assertThrown!WireException(decode!MoveInput(input));
 
-    auto spawn = new ubyte[47];
+    auto spawn = new ubyte[48];
     spawn[6] = 1;      // UnitKind.player
     spawn[38] = 1;     // PowerKind.mana when the name is empty
     spawn[45] = 65;    // aura count
-    assertThrown!WireException(decode!SpawnUnit(spawn[0 .. 46]));
+    assertThrown!WireException(decode!SpawnUnit(spawn[0 .. 47]));
     spawn[45] = 0;
     spawn[44] = 1;     // high byte of flags
-    assertThrown!WireException(decode!SpawnUnit(spawn[0 .. 46]));
+    assertThrown!WireException(decode!SpawnUnit(spawn[0 .. 47]));
     spawn[44] = 0;
     spawn[15] = 25;    // UTF-8 byte count
     assertThrown!WireException(decode!SpawnUnit(spawn));
@@ -171,6 +172,9 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
     assertThrown!WireException(decode!SpawnUnit(spawn));
     spawn[16] = 'a';
     spawn[39] = 1;     // PowerKind.mana after a one-byte name
+    assertThrown!WireException(decode!SpawnUnit(spawn[0 .. 47]));
+    spawn[47] = 100;
+    assert(decode!SpawnUnit(spawn).secondary == 100);
     assert(decode!SpawnUnit(spawn).name == "a");
 
     auto snapshot = new ubyte[58];

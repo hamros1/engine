@@ -73,7 +73,7 @@ struct LookTables
 
 VisualTables visualsOf(const LookTables looks)
 {
-    return VisualTables(looks.spellVisuals, looks.visualKits, looks.kitEffects);
+    return VisualTables(looks.spellVisuals, looks.visualKits, looks.kitEffects, looks.classLooks);
 }
 
 SpellId[12] barOf(const LookTables looks, ClassId class_)
@@ -130,7 +130,9 @@ unittest // the looks of every set fit the game: each ability on a bar is known 
             if (!looks.spellMotions.canFind!(row => row.spell == bar.spell))
                 quiet ~= names[bar.spell];
         }
-        assert(looks.bars.length == 11 + 9 + 7 + 7 && quiet.length == 5);
+        const ours = set == "free";
+        assert(looks.bars.length == 11 + 9 + (ours ? 8 + 8 : 0));
+        assert(quiet.length == (ours ? 5 : 3));
         size_t active, directional;
         foreach (ref row; rules.tables.classSpells)
         {
@@ -142,6 +144,6 @@ unittest // the looks of every set fit the game: each ability on a bar is known 
             directional += bound;
             active++;
         }
-        assert(directional == 2 && active == looks.bars.length + directional);
+        assert(directional == (ours ? 2 : 0) && active == looks.bars.length + directional);
     }
 }

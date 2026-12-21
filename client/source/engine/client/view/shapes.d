@@ -47,6 +47,19 @@ void bodyShape(ref EffectVertex[] vertices, const ref State s, const Points poin
         const height = row.length * scale;
         crystal(vertices, *row, points.feet - up * (row.length - height), up, s.size, s.light, s.fade);
     }
+    else if (row.kind == Kind.crystal && row.point == Point.shoulders)
+    {
+        if (!points.shouldersFound)
+            return;
+        const across = normalized(points.leftShoulder - points.shoulder, Vec3(0, 1, 0));
+        foreach (side, origin; [points.shoulder, points.leftShoulder])
+            foreach (i; 0 .. row.count)
+            {
+                const outward = across * (side ? 1f : -1f);
+                const axis = normalized(outward * (i + 1) + up * (row.count - i));
+                crystal(vertices, *row, origin, axis, scale, s.light, s.fade);
+            }
+    }
     else if (row.kind == Kind.crystal && row.point == Point.feet)
     {
         foreach (i; 0 .. row.count)

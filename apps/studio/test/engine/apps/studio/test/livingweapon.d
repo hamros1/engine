@@ -22,9 +22,9 @@ import std.sumtype : match;
 private enum melee = ClassId(3), caster = ClassId(4);
 private enum first = UnitId(1), other = UnitId(2);
 
-package World duel(ClassId attacker, ulong seed = 1, ClassId target = caster, string set = "free")
+package World duel(ClassId attacker, ulong seed = 1, ClassId target = caster)
 {
-    const content = Content.named("../..", set);
+    const content = Content.named("../..", "free");
     const rules = new Rules(content.load!Tables);
     auto world = new World(rules, buildCollision(content.load!MapTables), rules.tables.matchModes[0].id, seed);
     world.spawn(attacker, 80, 0, Body(Vec3(-3, -3, 0), 0));
@@ -52,28 +52,25 @@ package Damaged[] play(World world, uint steps, Command[] commands...)
     return hits;
 }
 
-unittest // Both sets load the same spells in the same places, without their stand-ins' talents.
+unittest // The spells and their places on the bar, without the stand-ins' talents.
 {
-    foreach (set; ["wow", "free"])
+    const looks = Content.named("../..", "free").load!LookTables;
+    auto world = duel(melee, 1, caster);
+    const a = world.unit(first), b = world.unit(other);
+    assert(a.health == 29434 && a.stat(Stat.attackPower) == 4677 && a.auras.length == 1);
+    assert(b.health == 26953 && b.stat(Stat.spellPower) == 2984 && b.auras.length == 1);
+    assert(a.powers[Power.energy].whole == 100 && b.powers[Power.mana].whole == 19323);
+    const left = barOf(looks, melee), right = barOf(looks, caster);
+    foreach (i, id; [53, 54, 55, 56, 57, 62])
     {
-        const looks = Content.named("../..", set).load!LookTables;
-        auto world = duel(melee, 1, caster, set);
-        const a = world.unit(first), b = world.unit(other);
-        assert(a.health == 29434 && a.stat(Stat.attackPower) == 4677 && a.auras.length == 1);
-        assert(b.health == 26953 && b.stat(Stat.spellPower) == 2984 && b.auras.length == 1);
-        assert(a.powers[Power.energy].whole == 100 && b.powers[Power.mana].whole == 19323);
-        const left = barOf(looks, melee), right = barOf(looks, caster);
-        foreach (i, id; [53, 54, 55, 56, 57, 62])
-        {
-            assert(left[i] == SpellId(id));
-            assert(costOf(world, a, world.rules.spell(left[i])) == [35, 40, 35, 25, 25, 0][i]);
-        }
-        foreach (i, id; [65, 58, 59, 60, 61, 62])
-        {
-            assert(right[i] == SpellId(id));
-            // Percentages of 3,268 base mana, rounded down.
-            assert(costOf(world, b, world.rules.spell(right[i])) == [196, 457, 620, 228, 882, 0][i]);
-        }
+        assert(left[i] == SpellId(id));
+        assert(costOf(world, a, world.rules.spell(left[i])) == [35, 40, 35, 25, 25, 0][i]);
+    }
+    foreach (i, id; [65, 58, 59, 60, 61, 62])
+    {
+        assert(right[i] == SpellId(id));
+        // Percentages of 3,268 base mana, rounded down.
+        assert(costOf(world, b, world.rules.spell(right[i])) == [196, 457, 620, 228, 882, 0][i]);
     }
 }
 
@@ -170,11 +167,7 @@ unittest // Bind holds for 4 s at melee range. Lash works during the global cool
     assert(whyUnusable(world, b, SpellId(59)) == CastFailure.lockedOut);
     assert(whyUnusable(world, b, SpellId(65)) == CastFailure.none);
     assert(world.unit(first).cooldowns[1].ends == world.now + Ticks(600));
-    assert(!limitsOf(world, b).held);
-
-    // Keep the full duration control independent of the interrupt.
-    world = duel(melee);
-    play(world, 240, use(first, 56));
+    play(world, 238);
     assert(limitsOf(world, world.unit(other)).held);
     play(world, 1);
     assert(!limitsOf(world, world.unit(other)).held);

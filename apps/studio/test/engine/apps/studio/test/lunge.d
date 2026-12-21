@@ -23,9 +23,9 @@ import std.sumtype : match;
 private enum melee = ClassId(3), caster = ClassId(4);
 private enum first = UnitId(1), other = UnitId(2);
 
-private World arena(float gap, ClassId who = melee, string set = "free")
+private World arena(float gap, ClassId who = melee)
 {
-    auto w = duel(who, 1, caster, set);
+    auto w = duel(who, 1, caster);
     w.unit(first).body_.position.x = -gap / 2;
     w.unit(other).body_.position.x = gap / 2;
     return w;
@@ -33,10 +33,9 @@ private World arena(float gap, ClassId who = melee, string set = "free")
 
 unittest // immunity and procs, costs, combat, and random draws
 {
-    foreach (set; ["free", "wow"])
     foreach (id; [68, 69])
     {
-        auto w = arena(10, id == 68 ? melee : caster, set);
+        auto w = arena(10, id == 68 ? melee : caster);
         auto a = &w.unit(first), b = &w.unit(other);
         trigger(w, *b, SpellId(10), other); // Ice Block
         const random = w.random;
@@ -73,9 +72,15 @@ unittest // inclusive centre distances, ordinary range unchanged, and sight
     {
         a.body_.position.x = -gap / 2;
         b.body_.position.x = gap / 2;
-        const answer = gap < 8 || gap > 25 ? CastFailure.outOfRange : CastFailure.none;
-        assert(check() == answer && whyNot(w, *b, SpellId(69), first, false) == answer);
+        assert(check() == (gap < 8 || gap > 25 ? CastFailure.outOfRange : CastFailure.none));
+        assert(whyNot(w, *b, SpellId(69), first, false) == (gap > 25 ? CastFailure.outOfRange : CastFailure.none));
     }
+    // The caster's is an escape: it also works with the enemy in melee range.
+    a.body_.position.x = 0;
+    b.body_.position.x = 1;
+    assert(whyNot(w, *b, SpellId(69), first, false) == CastFailure.none);
+    play(w, 23, use(other, 69));
+    assert(abs(b.body_.position.x - 16) < 0.001f);
     a.body_.position = Vec3(-12, 6, 0);
     b.body_.position = Vec3(0, 6, 0);
     assert(check() == CastFailure.notInSight);

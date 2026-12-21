@@ -1,10 +1,10 @@
 # What the programs load together. The line in local/content.txt names one; without that file it is the first.
 # "adds" folders supply new rows only. Other later files patch existing rows. The last folder replaces tables listed in "whole".
+# [wow] holds WoW's Rogue and Mage, to test the rules. Our own classes are in [free] only.
 # Files is the folder with pictures, sounds and meshes. Without it they come from the developer's own WoW client.
 
 [wow]
-folders = baseline, tuning, server, maps/small_arena, look, ui, classes
-adds = classes
+folders = baseline, tuning, server, maps/small_arena, look, ui
 
 [free]
 folders = baseline, tuning, server, maps/court, look, ui, classes, free

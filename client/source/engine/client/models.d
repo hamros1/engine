@@ -3,6 +3,7 @@ module engine.client.models;
 
 import engine.client.tooltips;
 import engine.client.predict.casting : CastBar;
+import engine.client.view.kits : VisualKitDef;
 import engine.client.view.moves : Moves;
 import engine.core.math : length, Vec4;
 import engine.core.table : Key, MaxLength, Numbered, Optional, Ref, Table;
@@ -33,6 +34,7 @@ import std.sumtype : match;
     @Key @Numbered uint id;
     @Ref!ClassDef ClassId class_;
     @MaxLength(40) string title;
+    @Optional @Ref!VisualKitDef uint growthKit;
     Vec4 portrait;
 }
 
@@ -307,6 +309,12 @@ final class Models
         const power = world.rules.class_(unit.class_).power;
         view.power = unit.powers[power].whole;
         view.maxPower = world.maximumOf(unit, power);
+        import std.conv : text;
+        view.powerLabel = text(view.power, " / ", view.maxPower);
+        if (unit.id == viewer.id && tips)
+            if (auto row = world.rules.secondary(unit.class_))
+                view.powerLabel = text(view.power, "/", view.maxPower, "  ",
+                    tips.powerText(row.power, unit.powers[row.power].whole));
         view.powerColour = looks.colours[looks.lookOf(power).colour.value - 1].value;
         if (unit.isCasting)
         {

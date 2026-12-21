@@ -2,7 +2,7 @@
 module engine.apps.studio.test.travelend;
 
 import engine.apps.studio.test.online : Pair;
-import engine.apps.studio.test.repeated : Bodies, sets;
+import engine.apps.studio.test.repeated : Bodies;
 import engine.client.predict.moving : Mover;
 import engine.core.flags : Flags;
 import engine.core.input : Key;
@@ -29,56 +29,53 @@ private void press(Pair pair, size_t i, Key key)
 
 unittest // Both links, Pin on the seventh step. No additional advance after notice.
 {
-    foreach (set; sets())
+    auto bodies = Bodies.load();
+    foreach (delay; [false, true])
     {
-        auto bodies = Bodies(set);
-        foreach (delay; [false, true])
+        auto pair = new Pair(delay, melee, caster, 18, "free", bodies.sides);
+        auto link = pair.connections[0];
+        auto owner = link.client.world.own;
+        const x = owner.state.body_.position.x;
+        pair.run(5);
+        foreach (i; 0 .. 2)
+            press(pair, i, Key.tab);
+        pair.run(16);
+        press(pair, 0, Key.digit7);
+        pair.run(7);
+        press(pair, 1, Key.digit5);
+        pair.run(1);
+        if (!delay)
         {
-            auto pair = new Pair(delay, melee, caster, 18, set, bodies.sides);
-            auto link = pair.connections[0];
-            auto owner = link.client.world.own;
-            const x = owner.state.body_.position.x;
-            pair.run(5);
-            foreach (i; 0 .. 2)
-                press(pair, i, Key.tab);
-            pair.run(16);
-            press(pair, 0, Key.digit7);
-            pair.run(7);
-            press(pair, 1, Key.digit5);
-            pair.run(1);
-            if (!delay)
+            const before = owner.state.body_.position;
+            assert(abs(before.x - x - 5.6f) < 0.001f);
+            pair.key(0, Key.w);
+            foreach (_; 0 .. 2)
             {
-                const before = owner.state.body_.position;
-                assert(abs(before.x - x - 5.6f) < 0.001f);
-                pair.key(0, Key.w);
-                foreach (_; 0 .. 2)
-                {
-                    pair.run(1);
-                    assert(owner.state.body_.position == before && owner.state.body_.velocity == Vec3.init);
-                    assert(owner.movementUncertain && !owner.state.body_.travel.remaining);
-                    assert(owner.state.limits.held && !owner.state.mayTurn);
-                }
-                pair.key(0, Key.w, false);
+                pair.run(1);
+                assert(owner.state.body_.position == before && owner.state.body_.velocity == Vec3.init);
+                assert(owner.movementUncertain && !owner.state.body_.travel.remaining);
+                assert(owner.state.limits.held && !owner.state.mayTurn);
             }
-            else
-            {
-                pair.run(5);
-                assert(abs(owner.state.body_.position.x - x - 9.1f) < 0.001f);
-                pair.run(1); // active report 69 through input 56, plus inputs 57..69
-                assert(abs(owner.state.body_.position.x - x - 10.5f) < 0.001f);
-                pair.run(5);
-                assert(abs(owner.state.body_.position.x - x - 14) < 0.001f);
-            }
-            pair.run(1);
-            const server = pair.matches.stateOf(link.client.welcome.session);
-            const stop = server.unit(UnitId(1)).body_.position;
-            assert(abs(stop.x - x - 4.9f) < 0.001f);
-            assert(owner.state.body_.position == stop && !owner.movementUncertain);
-            assert(!owner.state.body_.travel.remaining && owner.state.limits.held);
-            pair.run(20);
-            const other = pair.connections[1].view;
-            assert(abs(other.world.unit(other.local(1)).body_.position.x - stop.x) < 0.032f);
+            pair.key(0, Key.w, false);
         }
+        else
+        {
+            pair.run(5);
+            assert(abs(owner.state.body_.position.x - x - 9.1f) < 0.001f);
+            pair.run(1); // active report 69 through input 56, plus inputs 57..69
+            assert(abs(owner.state.body_.position.x - x - 10.5f) < 0.001f);
+            pair.run(5);
+            assert(abs(owner.state.body_.position.x - x - 14) < 0.001f);
+        }
+        pair.run(1);
+        const server = pair.matches.stateOf(link.client.welcome.session);
+        const stop = server.unit(UnitId(1)).body_.position;
+        assert(abs(stop.x - x - 4.9f) < 0.001f);
+        assert(owner.state.body_.position == stop && !owner.movementUncertain);
+        assert(!owner.state.body_.travel.remaining && owner.state.limits.held);
+        pair.run(20);
+        const other = pair.connections[1].view;
+        assert(abs(other.world.unit(other.local(1)).body_.position.x - stop.x) < 0.032f);
     }
 }
 

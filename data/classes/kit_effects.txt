@@ -385,3 +385,175 @@ colour = 221, 247, 255
 edgeColour = 105, 207, 255
 minStacks = 3
 startSize = 0.45
+
+# Ours. Separate growth on the back and shoulders. The raised fan marks commitment.
+
+[strain_tendrils_1]
+kit = strain_tendrils
+kind = tendrils
+point = lowerBack
+colour = 160, 0, 32
+edgeColour = 16, 0, 6
+minStacks = 1
+count = 2
+width = 0.09
+length = 0.65
+
+[strain_tendrils_2]
+kit = strain_tendrils
+kind = tendrils
+point = lowerBack
+colour = 160, 0, 32
+edgeColour = 16, 0, 6
+minStacks = 2
+count = 4
+width = 0.09
+length = 0.65
+
+[strain_tendrils_3]
+kit = strain_tendrils
+kind = tendrils
+point = lowerBack
+colour = 160, 0, 32
+edgeColour = 16, 0, 6
+minStacks = 3
+count = 6
+width = 0.09
+length = 0.65
+
+[strain_tendrils_4]
+kit = strain_tendrils
+kind = tendrils
+point = lowerBack
+colour = 160, 0, 32
+edgeColour = 16, 0, 6
+minStacks = 4
+count = 8
+width = 0.09
+length = 0.65
+
+[strain_crystals_1]
+kit = strain_crystals
+kind = crystal
+point = shoulders
+colour = 221, 247, 255
+edgeColour = 105, 207, 255
+minStacks = 1
+count = 1
+width = 0.15
+length = 0.45
+
+[strain_crystals_2]
+kit = strain_crystals
+kind = crystal
+point = shoulders
+colour = 221, 247, 255
+edgeColour = 105, 207, 255
+minStacks = 2
+count = 2
+width = 0.15
+length = 0.45
+
+[strain_crystals_3]
+kit = strain_crystals
+kind = crystal
+point = shoulders
+colour = 221, 247, 255
+edgeColour = 105, 207, 255
+minStacks = 3
+count = 3
+width = 0.15
+length = 0.45
+
+[strain_crystals_4]
+kit = strain_crystals
+kind = crystal
+point = shoulders
+colour = 221, 247, 255
+edgeColour = 105, 207, 255
+minStacks = 4
+count = 4
+width = 0.15
+length = 0.45
+
+[overgrowth_state]
+kit = overgrowth_state
+kind = tendrils
+point = lowerBack
+colour = 255, 90, 80
+edgeColour = 160, 0, 32
+count = 6
+width = 0.15
+length = 0.8
+relief = 1
+riseMs = 300
+
+[overgrowth_chest]
+kit = overgrowth_state
+kind = glow
+point = chest
+colour = 255, 90, 80
+edgeColour = 190, 0, 30
+startSize = 0.45
+
+[overgrowth_launch]
+kit = overgrowth_launch
+kind = flash
+point = feet
+colour = 255, 90, 80
+edgeColour = 190, 0, 30
+startSize = 2
+durationMs = 150
+
+# Ours. Open Core is Beam's light at about twice the size, with crystals opening around the caster.
+
+[open_core_charge]
+kit = open_core_aim
+kind = glow
+point = chest
+colour = 221, 247, 255
+edgeColour = 105, 207, 255
+startSize = 0.4
+endSize = 2.4
+darkMs = 150
+
+[open_core_crystals]
+kit = open_core_aim
+kind = crystal
+point = shoulders
+colour = 221, 247, 255
+edgeColour = 105, 207, 255
+count = 4
+width = 0.22
+length = 0.8
+
+[open_core_ray]
+kit = open_core_launch
+kind = ray
+point = chest
+colour = 221, 247, 255
+edgeColour = 105, 207, 255
+width = 1.6
+durationMs = 600
+
+[open_core_flash]
+kit = open_core_impact
+kind = flash
+point = chest
+colour = 221, 247, 255
+edgeColour = 105, 207, 255
+startSize = 3.5
+durationMs = 250
+
+[open_core_sparks]
+kit = open_core_impact
+kind = fragments
+point = chest
+colour = 221, 247, 255
+edgeColour = 105, 207, 255
+count = 40
+speed = 10
+spread = 60
+length = 0.25
+width = 0.05
+durationMs = 450

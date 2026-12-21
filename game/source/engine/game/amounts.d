@@ -111,9 +111,9 @@ private double between(ref Random random, double low, double high) @safe
     return low + floor((high - low + 1) * share);
 }
 
-/// Resolve a snapshot even when its caster is unknown. A distinct teaching class or
+/// Validate the base amount without temporary school bonuses. A distinct teaching class or
 /// level is ambiguous, including when two builds happen to have the same stat today.
-AmountRange fixedAmount(const Rules rules, const ref SpellDef spell, const ref SpellEffectDef effect)
+AmountRange baseAuraAmount(const Rules rules, const ref SpellDef spell, const ref SpellEffectDef effect)
 {
     import engine.game.auras : addPassives;
     import engine.game.modifiers : shareTag;
@@ -156,8 +156,6 @@ AmountRange fixedAmount(const Rules rules, const ref SpellDef spell, const ref S
             enforce(rules.isPassive(other.spell) && other.against == TargetState.any, "variable periodic modifier");
         if (rules.isPassive(other.spell))
             continue;
-        if (other.aura == AuraKind.modDamageDonePercent && other.schools.hasAny(spell.schools))
-            throw new Exception("variable school modifier");
         if (other.aura == AuraKind.modStat || other.aura == AuraKind.modStatPercent)
             enforce(!(effect.attackPowerShare && depends(other.stat, Stat.attackPower))
                 && !(effect.spellPowerShare && depends(other.stat, Stat.spellPower)), "variable caster power");

@@ -2,7 +2,7 @@
 module engine.apps.studio.test.jumps;
 
 import engine.apps.studio.test.online : Pair;
-import engine.apps.studio.test.repeated : Bodies, sets;
+import engine.apps.studio.test.repeated : Bodies;
 import engine.assets.content : Content;
 import engine.client.predict.jumps : Flight;
 import engine.client.predict.moving : Mover;
@@ -46,190 +46,181 @@ private struct Transitions
 
 unittest // Both windows. The owner gets one takeoff, the observer uses its own interpolated track.
 {
-    foreach (set; sets())
+    auto bodies = Bodies.load();
+    auto clip = &bodies.sides[0].fighter.motions.entries[Motion.landStanding].variations[0];
+    const steps = clip.markers.count!(m => m.name == "step" && m.at > 0);
+    foreach (loss; [false, true])
     {
-        auto bodies = Bodies(set);
-        auto clip = &bodies.sides[0].fighter.motions.entries[Motion.landStanding].variations[0];
-        const steps = clip.markers.count!(m => m.name == "step" && m.at > 0);
-        foreach (loss; [false, true])
+        auto pair = new Pair(loss, ClassId(3), ClassId(4), 3, "free", bodies.sides);
+        Transitions[2] runs;
+        void watch(size_t i)
         {
-            auto pair = new Pair(loss, ClassId(3), ClassId(4), 3, set, bodies.sides);
-            Transitions[2] runs;
-            void watch(size_t i)
+            pair.windows[i].listen = (const Cue[] cues) {
+                foreach (cue; cues)
+                    if (cue.at == UnitId(1) && cue.group == (i == 0 ? SoundGroup.ownStep : SoundGroup.otherStep))
+                        ++runs[i].cues;
+            };
+        }
+        watch(0);
+        watch(1);
+        foreach (jump; 1 .. 3)
+        {
+            pair.key(0, Key.space);
+            pair.key(0, Key.space, false);
+            foreach (_; 0 .. 150)
             {
-                pair.windows[i].listen = (const Cue[] cues) {
-                    foreach (cue; cues)
-                        if (cue.at == UnitId(1) && cue.group == (i == 0 ? SoundGroup.ownStep : SoundGroup.otherStep))
-                            ++runs[i].cues;
-                };
+                pair.run(1);
+                foreach (i, fight; pair.windows)
+                    runs[i].see(fight.visuals.animation(UnitId(1)));
             }
-            watch(0);
-            watch(1);
-            foreach (jump; 1 .. 3)
+            foreach (i, run; runs)
             {
-                pair.key(0, Key.space);
-                pair.key(0, Key.space, false);
-                foreach (_; 0 .. 150)
-                {
-                    pair.run(1);
-                    foreach (i, fight; pair.windows)
-                        runs[i].see(fight.visuals.animation(UnitId(1)));
-                }
-                foreach (i, run; runs)
-                {
-                    assert(run.takeoffs + run.falls == jump && run.landings == jump, text(set, loss, i, run));
-                    assert(run.markers == jump * steps && run.cues == run.markers, text(set, loss, i, run, steps));
-                }
-                assert(runs[0].takeoffs == jump);
+                assert(run.takeoffs + run.falls == jump && run.landings == jump, text(loss, i, run));
+                assert(run.markers == jump * steps && run.cues == run.markers, text(loss, i, run, steps));
             }
+            assert(runs[0].takeoffs == jump);
         }
     }
 }
 
 unittest // The result and covering snapshot arrive after provisional landing. A new press still plays.
 {
-    foreach (set; sets())
+    auto bodies = Bodies.load();
+    auto fighter = bodies.sides[0].fighter;
+    auto content = Content.named("../..", "free");
+    auto map = buildCollision(content.load!MapTables);
+    auto rules = new Rules(content.load!Tables);
+    auto clip = &fighter.motions.entries[Motion.landStanding].variations[0];
+    const markers = clip.markers.count!(m => m.name == "step" && m.at > 0);
+    foreach (late; [false, true])
     {
-        auto bodies = Bodies(set);
-        auto fighter = bodies.sides[0].fighter;
-        auto content = Content.named("../..", set);
-        auto map = buildCollision(content.load!MapTables);
-        auto rules = new Rules(content.load!Tables);
-        auto clip = &fighter.motions.entries[Motion.landStanding].variations[0];
-        const markers = clip.markers.count!(m => m.name == "step" && m.at > 0);
-        foreach (late; [false, true])
+        auto owner = Mover(map, rules.movement, OwnState.init);
+        auto animator = Animator(fighter.bones, &fighter.motions, 0, 1);
+        Transitions run;
+        Flight last;
+        void frame()
         {
-            auto owner = Mover(map, rules.movement, OwnState.init);
-            auto animator = Animator(fighter.bones, &fighter.motions, 0, 1);
-            Transitions run;
-            Flight last;
-            void frame()
-            {
-                const b = owner.state.body_;
-                Showing showing = {velocity: b.velocity, medium: b.medium};
-                showing.follow(owner.currentFlight, last);
-                animator.advance(showing, 1.0f / 60);
-                run.see(animator);
-            }
-            enum leap = Flags!Button(Button.jump);
-            OwnState server;
-            // Authority is 40 steps behind the first press. After 51 local steps
-            // the predicted landing has begun but the real jump is still rising.
-            foreach (uint i; 1 .. 52)
-            {
-                owner.step(i == 1 ? leap : Flags!Button.init, 0);
-                frame();
-                predict(map, rules.movement, server, MoveInput(i, i == 41 ? leap : Flags!Button.init));
-                if (i == 2)
-                    owner.answer(OwnState(Tick(2), 2));
-            }
-            assert(run.takeoffs == 1 && run.landings == 1 && owner.state.body_.medium == Medium.ground);
-            server.at = Tick(51);
-            auto result = JumpResult(41, 1, 1, 41, JumpResultKind.started);
-            if (late)
-            {
-                owner.answer(server, 1, 51);
-                owner.result(result);
-            }
-            else
-            {
-                owner.result(result);
-                owner.answer(server, 1, 51);
-            }
-            assert(owner.state.body_.medium == Medium.air && owner.state.body_.velocity.z > 0);
-            assert(owner.currentFlight.takeoffShown && owner.currentFlight.landingShown);
-            owner.result(result);
-            frame();
-            foreach (_; 0 .. 120)
-            {
-                owner.step(Flags!Button.init, 0);
-                frame();
-            }
-            assert(run.takeoffs == 1 && run.falls == 0 && run.landings == 1 && run.markers == markers, text(set, run));
-            owner.step(leap, 0);
-            frame();
-            assert(run.takeoffs == 2);
-            foreach (_; 0 .. 120)
-            {
-                owner.step(Flags!Button.init, 0);
-                frame();
-            }
-            assert(run.landings == 2 && run.markers == 2 * markers);
+            const b = owner.state.body_;
+            Showing showing = {velocity: b.velocity, medium: b.medium};
+            showing.follow(owner.currentFlight, last);
+            animator.advance(showing, 1.0f / 60);
+            run.see(animator);
         }
+        enum leap = Flags!Button(Button.jump);
+        OwnState server;
+        // Authority is 40 steps behind the first press. After 51 local steps
+        // the predicted landing has begun but the real jump is still rising.
+        foreach (uint i; 1 .. 52)
+        {
+            owner.step(i == 1 ? leap : Flags!Button.init, 0);
+            frame();
+            predict(map, rules.movement, server, MoveInput(i, i == 41 ? leap : Flags!Button.init));
+            if (i == 2)
+                owner.answer(OwnState(Tick(2), 2));
+        }
+        assert(run.takeoffs == 1 && run.landings == 1 && owner.state.body_.medium == Medium.ground);
+        server.at = Tick(51);
+        auto result = JumpResult(41, 1, 1, 41, JumpResultKind.started);
+        if (late)
+        {
+            owner.answer(server, 1, 51);
+            owner.result(result);
+        }
+        else
+        {
+            owner.result(result);
+            owner.answer(server, 1, 51);
+        }
+        assert(owner.state.body_.medium == Medium.air && owner.state.body_.velocity.z > 0);
+        assert(owner.currentFlight.takeoffShown && owner.currentFlight.landingShown);
+        owner.result(result);
+        frame();
+        foreach (_; 0 .. 120)
+        {
+            owner.step(Flags!Button.init, 0);
+            frame();
+        }
+        assert(run.takeoffs == 1 && run.falls == 0 && run.landings == 1 && run.markers == markers, text(run));
+        owner.step(leap, 0);
+        frame();
+        assert(run.takeoffs == 2);
+        foreach (_; 0 .. 120)
+        {
+            owner.step(Flags!Button.init, 0);
+            frame();
+        }
+        assert(run.landings == 2 && run.markers == 2 * markers);
     }
 }
 
 unittest // Observe the actual owner animator and sound cues while delivering reports by hand.
 {
-    foreach (set; sets())
+    auto bodies = Bodies.load();
+    auto clip = &bodies.sides[0].fighter.motions.entries[Motion.landStanding].variations[0];
+    const steps = clip.markers.count!(m => m.name == "step" && m.at > 0);
+    foreach (uint late; [0, 7, 64]) // already landed when first reported, refused, recovered
     {
-        auto bodies = Bodies(set);
-        auto clip = &bodies.sides[0].fighter.motions.entries[Motion.landStanding].variations[0];
-        const steps = clip.markers.count!(m => m.name == "step" && m.at > 0);
-        foreach (uint late; [0, 7, 64]) // already landed when first reported, refused, recovered
+        auto pair = new Pair(false, ClassId(3), ClassId(4), 3, "free", bodies.sides);
+        auto fight = pair.windows[0];
+        auto link = pair.connections[0];
+        auto owner = link.client.world.own;
+        auto world = link.view.world;
+        OwnState server = owner.state;
+        const base = server.lastInput;
+        const tick = cast(uint) link.client.world.latest.number;
+        Transitions run;
+        fight.listen = (const Cue[] cues) {
+            foreach (cue; cues)
+                if (cue.at == UnitId(1) && cue.group == SoundGroup.ownStep)
+                    ++run.cues;
+        };
+        Flight first, second;
+        foreach (uint i; 1 .. 191)
         {
-            auto pair = new Pair(false, ClassId(3), ClassId(4), 3, set, bodies.sides);
-            auto fight = pair.windows[0];
-            auto link = pair.connections[0];
-            auto owner = link.client.world.own;
-            auto world = link.view.world;
-            OwnState server = owner.state;
-            const base = server.lastInput;
-            const tick = cast(uint) link.client.world.latest.number;
-            Transitions run;
-            fight.listen = (const Cue[] cues) {
-                foreach (cue; cues)
-                    if (cue.at == UnitId(1) && cue.group == SoundGroup.ownStep)
-                        ++run.cues;
-            };
-            Flight first, second;
-            foreach (uint i; 1 .. 191)
+            if (i == 1 || i == 4)
             {
-                if (i == 1 || i == 4)
-                {
-                    pair.key(0, Key.space);
-                    pair.key(0, Key.space, false);
-                }
-                fight.advance(1.0f / 60, [1600, 900]);
-                run.see(fight.visuals.animation(UnitId(1)));
-                server.at = Tick(tick + i);
-                const keys = i == 4 || i == late ? Flags!Button(Button.jump) : Flags!Button.init;
-                const started = predict(world.map, world.rules.movement, server, MoveInput(base + i, keys));
-                if (i == 1)
-                {
-                    first = owner.currentFlight;
-                    owner.answer(server, 0, base);
-                    assert(first.takeoffShown && owner.movementUncertain);
-                }
-                if (i == (late ? 4 : 56))
-                {
-                    auto result = JumpResult(tick + 4, 1, base + 4, base + 4, JumpResultKind.started);
-                    owner.answer(server, 1, base);
-                    owner.result(result);
-                    owner.result(result);
-                    second = owner.currentFlight;
-                    if (late)
-                        assert(second !is first && second.input == base + 4);
-                    else
-                        assert(!second && first.landingShown && owner.state.body_.medium == Medium.ground);
-                    assert(owner.state.at == server.at && owner.state.body_ == server.body_);
-                    assert(!owner.movementUncertain);
-                }
-                if (i == late)
-                {
-                    assert(started == (late == 64));
-                    owner.result(JumpResult(tick + i, 2, base + 1, base + i,
-                        started ? JumpResultKind.started : JumpResultKind.refused));
-                    owner.answer(server, 2, base + i);
-                    assert(owner.currentFlight is (started ? first : second));
-                    assert(second.takeoffShown && second.input == base + 4);
-                }
+                pair.key(0, Key.space);
+                pair.key(0, Key.space, false);
             }
-            // The late continuation keeps the original takeoff. Only a visible landing emits steps.
-            assert(run.takeoffs == (late ? 2 : 1) && !run.falls, text(set, late, run));
-            assert(run.landings == (late == 64 ? 2 : 1), text(set, late, run));
-            assert(run.markers == steps * run.landings && run.cues == run.markers, text(set, late, run));
+            fight.advance(1.0f / 60, [1600, 900]);
+            run.see(fight.visuals.animation(UnitId(1)));
+            server.at = Tick(tick + i);
+            const keys = i == 4 || i == late ? Flags!Button(Button.jump) : Flags!Button.init;
+            const started = predict(world.map, world.rules.movement, server, MoveInput(base + i, keys));
+            if (i == 1)
+            {
+                first = owner.currentFlight;
+                owner.answer(server, 0, base);
+                assert(first.takeoffShown && owner.movementUncertain);
+            }
+            if (i == (late ? 4 : 56))
+            {
+                auto result = JumpResult(tick + 4, 1, base + 4, base + 4, JumpResultKind.started);
+                owner.answer(server, 1, base);
+                owner.result(result);
+                owner.result(result);
+                second = owner.currentFlight;
+                if (late)
+                    assert(second !is first && second.input == base + 4);
+                else
+                    assert(!second && first.landingShown && owner.state.body_.medium == Medium.ground);
+                assert(owner.state.at == server.at && owner.state.body_ == server.body_);
+                assert(!owner.movementUncertain);
+            }
+            if (i == late)
+            {
+                assert(started == (late == 64));
+                owner.result(JumpResult(tick + i, 2, base + 1, base + i,
+                    started ? JumpResultKind.started : JumpResultKind.refused));
+                owner.answer(server, 2, base + i);
+                assert(owner.currentFlight is (started ? first : second));
+                assert(second.takeoffShown && second.input == base + 4);
+            }
         }
+        // The late continuation keeps the original takeoff. Only a visible landing emits steps.
+        assert(run.takeoffs == (late ? 2 : 1) && !run.falls, text(late, run));
+        assert(run.landings == (late == 64 ? 2 : 1), text(late, run));
+        assert(run.markers == steps * run.landings && run.cues == run.markers, text(late, run));
     }
 }
 
@@ -310,13 +301,12 @@ unittest // Flight 54 supersedes 51. The earlier disagreement at 1 still affects
         first, duplicate, hold, onlyHold, next, onlyNext, sampled, onlySampled, holdThenNext,
         lastOpen, expired, directExpiry, refused, covered
     }
-    foreach (set; sets())
     {
-        auto bodies = Bodies(set);
+        auto bodies = Bodies.load();
         foreach (snapshotFirst; [false, true])
         foreach (scenario; [EnumMembers!Case])
         {
-            auto pair = new Pair(false, ClassId(3), ClassId(4), 3, set, bodies.sides);
+            auto pair = new Pair(false, ClassId(3), ClassId(4), 3, "free", bodies.sides);
             auto link = pair.connections[0];
             auto picture = &link.client.world;
             auto owner = picture.own;
@@ -410,7 +400,7 @@ unittest // Flight 54 supersedes 51. The earlier disagreement at 1 still affects
             }
 
             const resolved = scenario == Case.expired || scenario == Case.directExpiry || scenario == Case.covered;
-            const context = text(set, " ", snapshotFirst, " ", scenario);
+            const context = text(snapshotFirst, " ", scenario);
             assert(owner.state.at == picture.reported.at && owner.state.lastInput == server.lastInput, context);
             assert(owner.state.body_ == server.body_, context);
             assert(owner.currentFlight.input == 54 && (!flight || owner.currentFlight is flight), context);

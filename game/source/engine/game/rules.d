@@ -149,6 +149,14 @@ final class Rules
         return false;
     }
 
+    const(PowerGainDef)* secondary(ClassId owner) const pure
+    {
+        foreach (i, ref row; tables.powerGains)
+            if (row.class_ == owner)
+                return &tables.powerGains[i];
+        return null;
+    }
+
     /// The movement key is separate from the bar.
     SpellId directionalSpell(ClassId owner, ubyte level) const pure
     {
@@ -169,6 +177,15 @@ final class Rules
                 throw new RulesException(message);
         }
 
+        import engine.game.powers : stages;
+        foreach (i, ref row; tables.powerGains)
+        {
+            const def = powers[row.power];
+            require(secondary(row.class_) == &tables.powerGains[i] && row.power != class_(row.class_).power &&
+                def.maximum && def.maximum <= ubyte.max && def.maximum % stages == 0 &&
+                !def.perSecond && !def.spiritFactor,
+                text("invalid secondary power for class ", row.class_.value));
+        }
         foreach (ref row; tables.statConversions)
             require(layerOf(row.from) < layerOf(row.to),
                 text("stat_conversions: ", row.from, " cannot lead to ", row.to, ", which is not in a later layer"));
@@ -180,17 +197,6 @@ final class Rules
                 text("spell ", spell.id.value, " has an invalid range"));
             require((spell.maxUses > 0) == (spell.rechargeMs > 0),
                 text("spell ", spell.id.value, " needs maxUses and rechargeMs together"));
-            if (const id = spell.releasesAura)
-            {
-                const where = text("spell ", spell.id.value, " releasesAura ", id.value, ": ");
-                require(id != spell.id, where ~ "cannot release itself");
-                require(!isPassive(spell.id) && !isPassive(id), where ~ "cannot link passive spells");
-                require(!spell.flags.has(SpellFlag.refundOnMiss), where ~ "cannot combine with refundOnMiss");
-                require(this.spell(id).maxStacks == 1, where ~ "cannot release a stacking aura");
-                const effects = effectsOf(id);
-                require(effects.any!(e => e.kind == EffectKind.applyAura), where ~ "requires an aura");
-                require(effects.all!(e => e.targets.shape == Shape.target), where ~ "requires a single target for every effect");
-            }
             require(effectsOf(spell.id).length + procsOf(spell.id).length > 0,
                 text("spell ", spell.id.value, " does nothing"));
         }

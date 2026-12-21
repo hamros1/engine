@@ -45,12 +45,6 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
     attackOnLaunch(caster, spell, target);
     world.emit(CastLaunched(caster.id, id, target, request));
 
-    // Commitment releases the caster's hold, even on a different target or a miss.
-    if (spell.releasesAura)
-        foreach (ref bearer; world.units)
-            removeAuras(world, bearer, AuraEnd.removed, (const ref aura) =>
-                aura.caster == caster.id && aura.spell == spell.releasesAura);
-
     if (auto effect = world.rules.displacement(id))
     {
         import engine.game.travel : displace;

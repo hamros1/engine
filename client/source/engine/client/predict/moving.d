@@ -57,6 +57,8 @@ struct Mover
     private Tick startedAt, interruptedAt;
     private TravelEnd ended;
     private Vec3 slip;                      /// from where the unit is to where it is shown
+    private float leeway = 0;               /// more slip than usual, for a path the server began
+    private uint shownTravel;               /// the last such path, by its serial
 
 @safe:
 
@@ -170,6 +172,7 @@ struct Mover
         else
             advance(*sample, null);
         slip *= fading;
+        leeway *= fading;
     }
 
     private void retain(uint newest)
@@ -303,7 +306,15 @@ struct Mover
     {
         const off = before - now.body_.position;
         slip += off;
-        if (!now.alive || length(slip) > jumps)
+        // A throw, or a queued Dash, reaches us with most of its way already gone. That is a path
+        // and no mistake: let the picture catch up along it instead of jumping to its end.
+        const path = &anchorReport.state.body_.travel;
+        if (path.remaining && path.serial != shownTravel)
+        {
+            shownTravel = path.serial;
+            leeway = length(off);
+        }
+        if (!now.alive || length(slip) > jumps + leeway)
             slip = Vec3.init;
         return length(off);
     }
@@ -387,6 +398,8 @@ struct Mover
         now = state;
         acknowledged = state.lastInput;
         slip = Vec3.init;
+        leeway = 0;
+        shownTravel = state.body_.travel.serial;
     }
 
     /// Where to draw it.

@@ -24,9 +24,9 @@ private enum player = UnitId(1), other = UnitId(2);
 private enum melee = ClassId(3), caster = ClassId(4);
 private enum beam = SpellId(59), shard = SpellId(65);
 
-private Partner drill(World w, string set, ulong seed)
+private Partner drill(World w, ulong seed)
 {
-    auto rows = Content.named("../..", set).load!LookTables.practice;
+    auto rows = Content.named("../..", "free").load!LookTables.practice;
     foreach (ref row; rows)
         if (row.class_ == caster)
         {
@@ -45,12 +45,11 @@ private void run(World w, ref Partner partner, int steps)
 
 unittest // Both choices present the same bar until the cancelled attempt. No combat roll for a plan.
 {
-    foreach (set; ["free", "wow"])
     foreach (feint; [false, true])
     {
-        auto w = duel(melee, 1, caster, set);
+        auto w = duel(melee, 1, caster);
         // PCG seed 4 draws 2262 of 10000 and step 56 of [49,85]. Seed 7 draws 4449.
-        auto partner = drill(w, set, feint ? 4 : 7);
+        auto partner = drill(w, feint ? 4 : 7);
         const dice = w.random;
         auto unit = &w.unit(other);
         const mana = unit.powers[Power.mana].whole;
@@ -88,7 +87,7 @@ unittest // A feint is on the current bar, including an earned faster cast or da
     foreach (fast; [false, true])
     {
         auto w = duel(melee);
-        auto partner = drill(w, "free", 4);
+        auto partner = drill(w, 4);
         if (fast)
             foreach (_; 0 .. 3)
                 trigger(w, w.unit(other), SpellId(67), other);
@@ -113,11 +112,10 @@ unittest // A feint is on the current bar, including an earned faster cast or da
 
 unittest // The same command is emitted on either side of the interrupt. Order decides the lock.
 {
-    foreach (set; ["free", "wow"])
     foreach (playerFirst; [false, true])
     {
-        auto w = duel(melee, 1, caster, set);
-        auto partner = drill(w, set, 4);
+        auto w = duel(melee, 1, caster);
+        auto partner = drill(w, 4);
         run(w, partner, 56);
         auto lash = [use(player, 57), order(player, StopAttack())];
         auto choice = partner.think(w, other, player);
@@ -134,7 +132,7 @@ unittest // The same command is emitted on either side of the interrupt. Order d
 unittest // A stopped partner can start again. Reset drops the attempt but keeps the next private draw.
 {
     auto w = duel(melee);
-    auto partner = drill(w, "free", 4);
+    auto partner = drill(w, 4);
     run(w, partner, 5);
     partner.fights = false;
     run(w, partner, 1);
@@ -150,7 +148,7 @@ unittest // Closing ten yards at 7 yd/s takes 43 steps to enter reach. Then stop
 {
     auto w = duel(melee);
     w.unit(other).body_.position.x = 7;
-    auto partner = drill(w, "free", 7);
+    auto partner = drill(w, 7);
     run(w, partner, 43);
     assert(abs(w.unit(other).body_.position.x - (7 - 43 * 7.0 / 60)) < 0.0001);
     run(w, partner, 1);
@@ -161,11 +159,10 @@ unittest // Closing ten yards at 7 yd/s takes 43 steps to enter reach. Then stop
 
 unittest // Hold Lash through a fake, then root and hit the retreat. No private information needed.
 {
-    foreach (set; ["free", "wow"])
     foreach (seed; [1, 3])
     {
-        auto w = duel(melee, seed, caster, set);
-        auto partner = drill(w, set, 4);
+        auto w = duel(melee, seed, caster);
+        auto partner = drill(w, 4);
         run(w, partner, 58);
         const x = w.unit(other).body_.position.x;
         assert(x > 0 && !w.unit(other).isCasting);
@@ -191,7 +188,7 @@ unittest // Hold Lash through a fake, then root and hit the retreat. No private 
 unittest // The player can interrupt a commitment. The opponent pays for the reply, never for the stopped cast.
 {
     auto w = duel(melee);
-    auto partner = drill(w, "free", 7);
+    auto partner = drill(w, 7);
     run(w, partner, 70);
     const before = w.unit(other).powers[Power.mana].whole;
     step(w, [use(player, 57), order(player, StopAttack())] ~ partner.think(w, other, player));
@@ -206,7 +203,7 @@ unittest // An unseen opponent cannot be tracked. Losing the target stops this r
 {
     import engine.game.space : canSee;
     auto w = duel(melee);
-    auto partner = drill(w, "free", 7);
+    auto partner = drill(w, 7);
     run(w, partner, 2);
     auto human = &w.unit(player);
     auto bot = &w.unit(other);
@@ -226,8 +223,8 @@ unittest // Private differences in the player's state and combat dice cannot cha
     auto b = duel(melee, 2);
     b.unit(player).powers[Power.energy].parts = 0;
     b.unit(player).cooldowns ~= Cooldown(SpellId(57), Tick(600));
-    auto left = drill(a, "free", 4);
-    auto right = drill(b, "free", 4);
+    auto left = drill(a, 4);
+    auto right = drill(b, 4);
     foreach (_; 0 .. 57)
     {
         const one = left.think(a, other, player);
@@ -262,7 +259,7 @@ unittest // R forgets both the visible error and the last notice. The next match
     import engine.apps.studio.screen : hudOf, looksOf;
     import engine.apps.studio.sound : soundsOf;
     import engine.apps.studio.tables : spellNamesIn, visualsOf;
-    import engine.apps.studio.test.repeated : Bodies, sets;
+    import engine.apps.studio.test.repeated : Bodies;
     import engine.apps.studio.test.tooltips : testFonts;
     import engine.apps.studio.world : Place;
     import engine.assets.sound : SoundData;
@@ -271,20 +268,21 @@ unittest // R forgets both the visible error and the last notice. The next match
     import engine.client.view.stage : Stage;
     import engine.core.input : InputEvent, Key;
     import engine.core.math : Mat4;
+    import engine.game.defs : Tables;
     import engine.game.mapdata : MapTables, buildCollision;
+    import engine.game.rules : Rules;
     import std.algorithm : canFind;
 
-    foreach (set; sets())
     {
-        const content = Content.named("../..", set);
+        const content = Content.named("../..", "free");
         const rows = content.load!LookTables;
-        auto w = duel(melee, 1, caster, set);
-        auto practice = drill(w, set, 4).practice;
+        auto w = duel(melee, 1, caster);
+        auto practice = drill(w, 4).practice;
         auto hud = hudOf(rows, content);
         hud.resize(1280, 768, testFonts(rows));
         auto speaker = new Speaker(new Mixer, rows.sounds, rows.soundGroups, new SoundData[][](rows.sounds.length));
         Place place = {collision: buildCollision(content.load!MapTables)};
-        auto bodies = Bodies(set);
+        auto bodies = Bodies.load();
         Fight makeFight(float x)
         {
             return new Fight(&place, w.rules, bodies.sides, spellNamesIn(content, rows), Vec3(x, -3, 0),
@@ -327,6 +325,29 @@ unittest // R forgets both the visible error and the last notice. The next match
             assert(fight.state == initial);
         }
 
+        // R takes the rows as they are now. A mistake in them keeps the numbers of before.
+        float oneSecond()
+        {
+            tap(Key.r);
+            InputEvent forward = {kind: InputEvent.Kind.keyDown, key: Key.w};
+            fight.handle(forward);
+            const from = fight.feet(UnitId(1)).x;
+            runFrames(60);
+            forward.kind = InputEvent.Kind.keyUp;
+            fight.handle(forward);
+            return fight.feet(UnitId(1)).x - from;
+        }
+        fight.reread = {
+            auto tables = content.load!Tables;
+            tables.movement[0].runSpeed = 5;
+            return cast(const) new Rules(tables);
+        };
+        assert(abs(oneSecond() - 5) < 0.1);
+        fight.reread = delegate const(Rules)() { throw new Exception("a mistake"); };
+        assert(abs(oneSecond() - 5) < 0.1);
+        fight.reread = () => w.rules;
+        tap(Key.r);
+
         // The first seed-4 bar feints. R keeps P engaged and the second draw commits.
         tap(Key.p);
         foreach (feint; [true, false])
@@ -342,10 +363,9 @@ unittest // R forgets both the visible error and the last notice. The next match
         // Replay four rounds on the same controls. The resting partner gives
         // a fixed origin for measuring the shove and the first pursuit.
         foreach (wall; [false, true])
-        foreach (release; [false, true])
         {
             const room = wall ? 1.25f : 5f;
-            const start = wall ? (set == "free" ? 22 : 40) - 1f / 3 - room - 10 : -5f;
+            const start = wall ? 22 - 1f / 3 - room - 10 : -5f;
             fight = makeFight(start);
             bool dodged;
             fight.tell = (line) { if (line == "your living_weapon_slash: dodge") dodged = true; };
@@ -396,22 +416,17 @@ unittest // R forgets both the visible error and the last notice. The next match
                 else if (round)
                 {
                     tap(Key.digit4);
-                    if (round == 2 && release)
-                    {
-                        through(base + 116);
-                        tap(Key.digit5);
-                    }
                     through(base + 118);
                 }
                 const hit = frame + 1 + (instant ? 0 : 90);
                 tap(Key.digit3);
                 through(frame + 4);
                 assert(fight.screen.player.cast_.active == !instant);
-                if (round == 2 && !release)
-                    tap(Key.digit5); // Refused while winding up, so the root stays.
+                if (round == 2)
+                    tap(Key.digit5); // Refused while winding up.
                 through(hit + 11); // ten half-yard steps, one tick of picture interpolation
                 assert(!fight.screen.player.cast_.active && !fight.screen.slots[2].glows);
-                const held = round == 1 || (round == 2 && !release);
+                const held = round == 1 || round == 2;
                 assert(abs(fight.feet(other).x - x - (held ? 0 : room)) < 0.0001f);
                 tap(Key.digit7);
                 through(hit + 36);
@@ -427,12 +442,11 @@ unittest // At three yards the same retreat tests the order of the two human pre
 {
     import engine.game.space : limitsOf;
 
-    foreach (set; ["free", "wow"])
     foreach (feint; [false, true])
     foreach (bindFirst; [false, true])
     {
-        auto w = duel(melee, 1, caster, set);
-        auto partner = drill(w, set, feint ? 4 : 7);
+        auto w = duel(melee, 1, caster);
+        auto partner = drill(w, feint ? 4 : 7);
         run(w, partner, 57); // the fake stopped this tick, the real bar is still up
         assert(w.unit(other).isCasting == !feint);
         const bind = use(player, 56);
@@ -441,12 +455,9 @@ unittest // At three yards the same retreat tests the order of the two human pre
         step(w, presses ~ partner.think(w, other, player));
         assert(w.unit(player).powers[Power.energy].whole == 50);
         assert(w.unit(other).lockedUntil[School.arcane] == Tick(feint ? 0 : 358));
-        assert(limitsOf(w, w.unit(other)).held == !bindFirst);
-        // The partner can back away immediately after a fake. A real interrupt
-        // changes its next decision. Backpedalling is 4.5 / 60 yards per step.
-        const firstStep = bindFirst && feint ? 0.075f : 0;
-        assert(abs(w.unit(other).body_.position.x - firstStep) < 0.00001);
-        run(w, partner, 1);
-        assert(abs(w.unit(other).body_.position.x - firstStep - (bindFirst ? 0.075f : 0)) < 0.00001);
+        assert(limitsOf(w, w.unit(other)).held); // Lash leaves Bind alone, in either order
+        // Held, the partner gets nowhere, after a fake as after an interrupt.
+        run(w, partner, 2);
+        assert(abs(w.unit(other).body_.position.x) < 0.00001);
     }
 }

@@ -1,5 +1,6 @@
 module engine.client.view.kits;
 
+import engine.client.models : ClassLookDef;
 import engine.core.math : Vec3;
 import engine.core.table : Key, Numbered, Optional, Ref, Table;
 import engine.game.defs : SpellDef, SpellId;
@@ -22,7 +23,7 @@ import engine.game.defs : SpellDef, SpellId;
 }
 
 enum Kind { glow, ray, flash, fragments, trail, sweep, crystal, spikes, tendrils, plates, whip }
-enum Point { chest, mainArm, mainBlade, mainHand, feet, offHand }
+enum Point { chest, mainArm, mainBlade, mainHand, feet, offHand, lowerBack, shoulders }
 
 @Table("kit_effects") struct KitEffectDef
 {
@@ -45,6 +46,7 @@ struct VisualTables
     const(SpellVisualDef)[] spells;
     const(VisualKitDef)[] kits;
     const(KitEffectDef)[] effects;
+    const(ClassLookDef)[] classes;
 
     SpellVisualDef find(SpellId spell) const
     {

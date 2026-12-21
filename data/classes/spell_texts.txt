@@ -15,12 +15,12 @@ readyText = Drives your blade through the target for your weapon damage plus {1.
 
 [living_weapon_bind]
 spell = living_weapon_bind
-text = Tendrils hold the target in place for up to {duration}. Using Lash releases your Bind, even against another enemy.
+text = Tendrils hold the target in place for up to {duration}.
 auraText = Cannot move.
 
 [living_weapon_lash]
 spell = living_weapon_lash
-text = Releases your Bind even if Lash misses. Interrupts a spell being cast and prevents spells of that school for {duration}.
+text = Interrupts the target's spell and prevents it from casting spells of that school for {duration}.
 
 [living_weapon_shard]
 spell = living_weapon_shard
@@ -68,3 +68,12 @@ text = Rush toward the enemy’s current position. Requires solid ground. Stops 
 [living_weapon_caster_lunge]
 spell = living_weapon_caster_lunge
 text = Spring {1.travelDistance} away from the enemy. Requires solid ground. Stops at obstacles and ledges.
+
+[living_weapon_overgrowth]
+spell = living_weapon_overgrowth
+text = Deal {1.percent} more damage and take {2.percent} more damage for {duration}. Cannot be cancelled.
+auraText = Dealing {1.percent} more damage and taking {2.percent} more damage.
+
+[living_weapon_open_core]
+spell = living_weapon_open_core
+text = After a long charge, a huge beam deals {1.damage} damage and throws the enemy back up to {1.travelDistance}. Strain is spent only when it fires. Moving cancels it.

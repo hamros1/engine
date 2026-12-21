@@ -42,7 +42,7 @@ import std.stdio : stderr, writefln, writeln;
 private immutable usage = "From the repository:
 studio online NAME/CLASS [PORT] [--loss]     join the local server (default port 7400)
                                              --loss adds 100 ms each way and 2% simulated loss
-studio fight MAP X Y Z OUTFIT OTHER          fight a local partner. P toggles it, R restarts
+studio fight MAP X Y Z OUTFIT OTHER          fight a local partner. P toggles it, R restarts with the numbers read again
 studio script MAP X Y Z OUTFIT OTHER FILE.png WHAT...
                                              the same fight without a window, with pictures of it and its sound in FILE.wav. Each WHAT is KEY@SECONDS
                                              to press, KEY-@SECONDS to let go, or picture@SECONDS: w@0 w-@1.2 digit1@1.3 picture@1.5
@@ -188,6 +188,8 @@ int main(string[] arguments)
             () => new Stage(looks.weaponMotions, looks.spellMotions), looksOf(looks), hud, looks.marks[0].picture,
             soundsOf(looks), speaker, online, visualsOf(looks), shakeScale(), practice);
         fight.tell = (line) => writeln(line);
+        if (!connected)
+            fight.reread = () => new Rules((arena ? Content.chosen(".") : Content.named(".")).load!Tables);
         writefln("loaded in %.2f seconds", clock.seconds);
         if (command == "script")
         {

@@ -6,7 +6,7 @@ import engine.game.auras : removeAuras, updateAuras;
 import engine.game.cast_ : needsMovementDecision, requestCast, stopCast, updateCast, whyNot;
 import engine.game.combat : updateCombat;
 import engine.game.control : MoveInput;
-import engine.game.defs : SpellId;
+import engine.game.defs : SpellFlag, SpellId;
 import engine.game.events;
 import engine.game.force : settleForces;
 import engine.game.launch : updateProjectiles;
@@ -183,7 +183,8 @@ private void obey(World world, ref Unit unit, const ref Command command, size_t 
         (const CancelAura cancel) {
             const id = unit.id;
             removeAuras(world, unit, AuraEnd.removed, (const ref aura) =>
-                aura.caster == id && aura.spell == cancel.spell && !world.rules.isPassive(aura.spell));
+                aura.caster == id && aura.spell == cancel.spell && !world.rules.isPassive(aura.spell)
+                    && !world.rules.spell(aura.spell).flags.has(SpellFlag.cannotCancel));
         },
     );
 }

@@ -2,7 +2,7 @@
 module engine.apps.studio.test.dashonline;
 
 import engine.apps.studio.test.online : Pair;
-import engine.apps.studio.test.repeated : Bodies, sets;
+import engine.apps.studio.test.repeated : Bodies;
 import engine.core.flags : Flags;
 import engine.core.input : InputEvent, Key, MouseButton;
 import engine.core.math : Vec3;
@@ -26,42 +26,39 @@ private void tap(Pair pair, size_t i, Key key)
 
 unittest // Both press and release between samples, without a target. Both see both moves.
 {
-    foreach (set; sets())
+    auto bodies = Bodies.load();
+    foreach (delay; [false, true])
     {
-        auto bodies = Bodies(set);
-        foreach (delay; [false, true])
+        auto pair = new Pair(delay, melee, caster, 10, "free", bodies.sides);
+        float[2] x;
+        foreach (i, link; pair.connections)
         {
-            auto pair = new Pair(delay, melee, caster, 10, set, bodies.sides);
-            float[2] x;
-            foreach (i, link; pair.connections)
-            {
-                x[i] = link.client.world.own.state.body_.position.x;
-                const key = i ? Key.s : Key.w;
-                pair.key(i, key);
-                tap(pair, i, Key.f);
-                pair.key(i, key, false);
-            }
-            pair.run(1);
-            foreach (i, link; pair.connections)
-            {
-                const b = link.client.world.own.state.body_;
-                assert(abs(b.position.x - x[i] - 32f / 60) < 0.0001);
-                assert(b.travel.request == 1 && b.travel.remaining == 14);
-            }
-            pair.run(64);
-            foreach (i, link; pair.connections)
-            {
-                auto p = &link.client.world;
-                const server = pair.matches.stateOf(link.client.welcome.session);
-                const self = server.unit(UnitId(p.area.you));
-                assert(abs(self.body_.position.x - x[i] - 8) < 0.0001);
-                assert(self.body_.travel.serial == 1 && !self.body_.travel.remaining);
-                assert(!self.attacking && !self.inCombat && !p.own.movementUncertain);
-                assert(p.own.state.body_.position == self.body_.position);
-                auto observer = pair.connections[1 - i];
-                const visible = observer.view.world.unit(observer.view.local(p.area.you));
-                assert(abs(visible.body_.position.x - x[i] - 8) <= 0.032);
-            }
+            x[i] = link.client.world.own.state.body_.position.x;
+            const key = i ? Key.s : Key.w;
+            pair.key(i, key);
+            tap(pair, i, Key.f);
+            pair.key(i, key, false);
+        }
+        pair.run(1);
+        foreach (i, link; pair.connections)
+        {
+            const b = link.client.world.own.state.body_;
+            assert(abs(b.position.x - x[i] - 32f / 60) < 0.0001);
+            assert(b.travel.request == 1 && b.travel.remaining == 14);
+        }
+        pair.run(64);
+        foreach (i, link; pair.connections)
+        {
+            auto p = &link.client.world;
+            const server = pair.matches.stateOf(link.client.welcome.session);
+            const self = server.unit(UnitId(p.area.you));
+            assert(abs(self.body_.position.x - x[i] - 8) < 0.0001);
+            assert(self.body_.travel.serial == 1 && !self.body_.travel.remaining);
+            assert(!self.attacking && !self.inCombat && !p.own.movementUncertain);
+            assert(p.own.state.body_.position == self.body_.position);
+            auto observer = pair.connections[1 - i];
+            const visible = observer.view.world.unit(observer.view.local(p.area.you));
+            assert(abs(visible.body_.position.x - x[i] - 8) <= 0.032);
         }
     }
 }

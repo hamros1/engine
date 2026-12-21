@@ -2,7 +2,6 @@
 module engine.apps.studio.test.travelorder;
 
 import engine.apps.studio.test.online : Pair;
-import engine.apps.studio.test.repeated : sets;
 import engine.client.view.track : Track;
 import engine.core.flags : Flags;
 import engine.core.math : Vec3;
@@ -17,9 +16,8 @@ import std.math : abs, PI;
 unittest // Lunge at 63/64/65, backward Dash 886 ticks later, Lunge queued at +887.
 {
     const melee = ClassId(3), caster = ClassId(4);
-    foreach (set; sets())
     {
-        auto pair = new Pair(false, melee, caster, 12, set);
+        auto pair = new Pair(false, melee, caster, 12, "free");
         auto w = pair.connections[0].view.world;
         foreach (reverse; [false, true])
         foreach (first; 63 .. 66)

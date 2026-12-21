@@ -2,7 +2,7 @@
 module engine.apps.studio.test.lungeonline;
 
 import engine.apps.studio.test.online : Pair;
-import engine.apps.studio.test.repeated : Bodies, sets;
+import engine.apps.studio.test.repeated : Bodies;
 import engine.client.predict.moving : Mover;
 import engine.core.flags : Flags;
 import engine.core.input : Key;
@@ -29,40 +29,37 @@ private void press(Pair pair, size_t i, Key key)
 
 unittest // launch on the next step from both ends of a duel, then settle and stop
 {
-    foreach (set; sets())
+    auto bodies = Bodies.load();
+    foreach (delay; [false, true])
     {
-        auto bodies = Bodies(set);
-        foreach (delay; [false, true])
+        auto pair = new Pair(delay, melee, caster, 10, "free", bodies.sides);
+        auto left = pair.connections[0], right = pair.connections[1];
+        const x = left.client.world.own.state.body_.position.x;
+        foreach (i; 0 .. 2)
         {
-            auto pair = new Pair(delay, melee, caster, 10, set, bodies.sides);
-            auto left = pair.connections[0], right = pair.connections[1];
-            const x = left.client.world.own.state.body_.position.x;
-            foreach (i; 0 .. 2)
-            {
-                press(pair, i, Key.tab);
-                press(pair, i, Key.digit7);
-            }
-            pair.run(1);
-            foreach (i, link; pair.connections)
-            {
-                auto p = &link.client.world;
-                assert(abs(p.own.state.body_.position.x - x - 10 * i - 0.7f) < 0.001f);
-                assert(p.own.state.body_.travel.request == 1);
-            }
-            pair.run(64);
-            const server = pair.matches.stateOf(left.client.welcome.session);
-            foreach (i, link; pair.connections)
-            {
-                auto p = &link.client.world;
-                const end = x + (i ? 25 : 8.5f);
-                const self = server.unit(UnitId(p.area.you));
-                assert(abs(self.body_.position.x - end) < 0.001f);
-                assert(p.own.state.body_.position == self.body_.position && !p.own.movementUncertain);
-                assert(!p.own.state.body_.travel.remaining && !self.inCombat && !self.attacking);
-                auto observer = pair.connections[1 - i];
-                const visible = observer.view.world.unit(observer.view.local(p.area.you));
-                assert(abs(visible.body_.position.x - end) <= 0.032f);
-            }
+            press(pair, i, Key.tab);
+            press(pair, i, Key.digit7);
+        }
+        pair.run(1);
+        foreach (i, link; pair.connections)
+        {
+            auto p = &link.client.world;
+            assert(abs(p.own.state.body_.position.x - x - 10 * i - 0.7f) < 0.001f);
+            assert(p.own.state.body_.travel.request == 1);
+        }
+        pair.run(64);
+        const server = pair.matches.stateOf(left.client.welcome.session);
+        foreach (i, link; pair.connections)
+        {
+            auto p = &link.client.world;
+            const end = x + (i ? 25 : 8.5f);
+            const self = server.unit(UnitId(p.area.you));
+            assert(abs(self.body_.position.x - end) < 0.001f);
+            assert(p.own.state.body_.position == self.body_.position && !p.own.movementUncertain);
+            assert(!p.own.state.body_.travel.remaining && !self.inCombat && !self.attacking);
+            auto observer = pair.connections[1 - i];
+            const visible = observer.view.world.unit(observer.view.local(p.area.you));
+            assert(abs(visible.body_.position.x - end) <= 0.032f);
         }
     }
 }
@@ -139,15 +136,14 @@ unittest // A reliable grounded start displaces one flight. Its lost press is st
     import engine.game.travel : displace;
     import engine.protocol.messages : JumpResult, JumpResultKind;
 
-    foreach (set; sets())
     {
-        auto bodies = Bodies(set);
+        auto bodies = Bodies.load();
         foreach (snapshotFirst; [false, true])
         foreach (afterEnd; [false, true])
         foreach (withEnd; [false, true])
         foreach (independent; [false, true])
         {
-            auto pair = new Pair(false, melee, caster, 8.5f, set, bodies.sides);
+            auto pair = new Pair(false, melee, caster, 8.5f, "free", bodies.sides);
             auto link = pair.connections[0];
             auto picture = &link.client.world;
             auto owner = picture.own;
@@ -161,7 +157,7 @@ unittest // A reliable grounded start displaces one flight. Its lost press is st
             press(pair, 0, Key.tab);
             const lost = independent ? 51u : 1u;
             const start = lost + 1;
-            const context = text(set, " ", snapshotFirst, " ", afterEnd, " ", independent);
+            const context = text(snapshotFirst, " ", afterEnd, " ", independent);
 
             void report(uint input, uint serial = 0)
             {

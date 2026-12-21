@@ -1,4 +1,4 @@
-/// Shared simulation only, on the two combined sets used by Studio and the gate.
+/// Shared simulation only, on the rows used by Studio and the gate.
 module engine.apps.studio.test.force;
 
 import engine.apps.studio.test.livingweapon : order, play, use;
@@ -26,9 +26,9 @@ private enum melee = ClassId(3), caster = ClassId(4);
 private enum first = UnitId(1), other = UnitId(2);
 private enum impale = SpellId(55), instant = SpellId(66), dash = SpellId(70);
 
-private World duel(ClassId attacker, ulong seed = 1, ClassId target = caster, string set = "free")
+private World duel(ClassId attacker, ulong seed = 1, ClassId target = caster)
 {
-    const content = Content.named("../..", set);
+    const content = Content.named("../..", "free");
     const rules = new Rules(content.load!Tables);
     auto world = new World(rules, buildCollision(content.load!MapTables), rules.tables.matchModes[0].id, seed);
     world.spawn(attacker, 80, 0, Body(Vec3(-3, -3, 0), 0));
@@ -61,13 +61,12 @@ private bool near(float x, float expected) => abs(x - expected) < 0.0001f;
 
 unittest // Both timings. One critical for 7858, including on the primary hit of an instant.
 {
-    foreach (set; ["free", "wow"])
     foreach (quick; [true, false])
     foreach (gap; [2f, 4.75f])
     {
-        auto w = duel(melee, 1, caster, set);
+        auto w = duel(melee, 1, caster);
         auto a = &w.unit(first), b = &w.unit(other);
-        const x = set == "free" ? 0f : -24f;
+        const x = 0f;
         a.body_.position.x = x - gap;
         b.body_.position.x = x;
         if (quick)
@@ -87,7 +86,7 @@ unittest // Both timings. One critical for 7858, including on the primary hit of
         assert(near(b.body_.position.x, x + 5) && !b.body_.travel.remaining && b.forcedStep);
         const reason = gap == 2 ? CastFailure.outOfRange : CastFailure.none;
         assert(whyNot(w, *a, SpellId(68), other, false) == reason);
-        assert(whyNot(w, *b, SpellId(69), first, false) == reason);
+        assert(whyNot(w, *b, SpellId(69), first, false) == CastFailure.none); // the caster's has no minimum
         play(w, 1, order(other, Move(Vec3(0, 1, 0), PI)));
         assert(!b.forcedStep && near(b.body_.position.y, -3 + 7f / 60));
     }
@@ -401,13 +400,12 @@ unittest // Held on the impact step, in either order. Damage still lands.
 unittest // On tick 9: Dash and a fresh wind-up in either order, then Bind.
 {
     import engine.game.space : limitsOf;
-    foreach (set; ["free", "wow"])
     foreach (dashFirst; [true, false])
     {
-        auto w = duel(dashFirst ? caster : melee, 1, dashFirst ? melee : caster, set);
+        auto w = duel(dashFirst ? caster : melee, 1, dashFirst ? melee : caster);
         const runner = dashFirst ? first : other;
         const striker = dashFirst ? other : first;
-        const x = set == "free" ? 0f : -24f;
+        const x = 0f;
         const binder = w.spawn(melee, 80, dashFirst ? 1 : 0, Body(Vec3(x - 2, -3, 0), 0));
         auto b = &w.unit(runner), a = &w.unit(striker);
         b.body_ = Body(Vec3(x, -3, 0), PI);
@@ -432,14 +430,13 @@ unittest // On tick 9: Dash and a fresh wind-up in either order, then Bind.
 
 unittest // Both rotations, one attack roll and one payment for an actual due impact.
 {
-    foreach (set; ["free", "wow"])
     foreach (quick; [true, false])
     foreach (offset; [0, 1])
     foreach (miss; [false, true])
     {
-        auto w = duel(melee, 1, caster, set);
+        auto w = duel(melee, 1, caster);
         auto a = &w.unit(first), b = &w.unit(other);
-        const x = set == "free" ? 0f : -24f;
+        const x = 0f;
         a.body_.position.x = x - 3;
         b.body_.position.x = x;
         play(w, offset);

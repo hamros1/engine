@@ -24,7 +24,7 @@ enum GoodbyeReason : ubyte
 
 @FlagBytes(2) enum MoverFlag : ubyte { inAir = 0, inWater = 1, alive = 2, mayTurn = 3, held = 4, travelling = 5, forced = 6 }
 enum UnitKind : ubyte { player = 1, creature = 2, pet = 3 }
-enum PowerKind : ubyte { mana = 1, energy = 2, rage = 3 }
+enum PowerKind : ubyte { mana = 1, energy = 2, rage = 3, strain = 4 }
 enum RemoveReason : ubyte { outOfRange = 1, hidden = 2, gone = 3 }
 enum CastEnd : ubyte { launched = 1, stopped = 2, interrupted = 3 }
 
@@ -143,7 +143,7 @@ struct AuraState
     uint spell;
     ushort caster;
     ubyte stacks;
-    uint remainingMs, durationMs;
+    uint remainingMs, durationMs, tickDamage;
 }
 
 @ToClient(Opcode.spawnUnit) @OnChannel(Channel.reliable) @AllowedIn(State.inArea)
@@ -163,6 +163,7 @@ struct SpawnUnit
     ushort power, maxPower;
     Flags!MoverFlag flags;
     @MaxLength(64) AuraState[] auras;
+    ubyte secondary;
 }
 
 @ToClient(Opcode.removeUnit) @OnChannel(Channel.reliable) @AllowedIn(State.inArea)
@@ -214,7 +215,7 @@ struct Vitals
     ushort unit;
     uint health;
     ushort power;
-    ubyte comboPoints;
+    ubyte comboPoints, secondary;
 }
 
 @ToClient(Opcode.castStarted) @OnChannel(Channel.reliable) @AllowedIn(State.inArea)
@@ -268,7 +269,7 @@ struct AuraChanged
     uint spell;
     ushort caster;
     ubyte stacks;
-    uint remainingMs, durationMs;
+    uint remainingMs, durationMs, tickDamage;
 }
 
 @ToClient(Opcode.matchState) @OnChannel(Channel.reliable) @AllowedIn(State.inArea)

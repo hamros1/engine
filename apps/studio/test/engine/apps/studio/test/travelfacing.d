@@ -2,7 +2,7 @@
 module engine.apps.studio.test.travelfacing;
 
 import engine.apps.studio.test.online : Pair;
-import engine.apps.studio.test.repeated : Bodies, sets;
+import engine.apps.studio.test.repeated : Bodies;
 import engine.client.predict.feedback : Feedback;
 import engine.core.input : Key;
 import engine.game.cast_ : whyNot;
@@ -27,109 +27,106 @@ private void tap(Pair pair, size_t i, Key key)
 
 unittest // Both players run east from a three-yard gap. Keep each link seed with its player.
 {
-    foreach (set; sets())
+    auto bodies = Bodies.load();
+    foreach (reverse; [false, true])
+    foreach (delay; [true, false])
+    foreach (moveM; [true, false])
+    foreach (moveC; [true, false])
     {
-        auto bodies = Bodies(set);
-        foreach (reverse; [false, true])
-        foreach (delay; [true, false])
-        foreach (moveM; [true, false])
-        foreach (moveC; [true, false])
+        const m = reverse ? 1 : 0, c = 1 - m;
+        auto pair = new Pair(delay, reverse ? caster : melee, reverse ? melee : caster,
+            3, "free", bodies.sides, 1007, reverse, cast(float)(PI / 2));
+        pair.run(35);
+        tap(pair, 0, Key.tab);
+        tap(pair, 1, Key.tab);
+        pair.run(10);
+        const start = pair.connections[m].client.world.own.state.body_.position.x;
+        pair.key(m, Key.w);
+        pair.key(c, Key.e);
+        if (moveM)
+            tap(pair, m, Key.f);
+        if (moveC)
+            tap(pair, c, Key.f);
+        pair.run(30);
+
+        auto link = pair.connections[m];
+        auto picture = &link.client.world;
+        auto world = link.view.world;
+        const target = pair.connections[c].client.world.area.you;
+        const id = link.view.local(target);
+        const self = world.unit(link.view.own);
+        const reason = whyNot(world, self, bind, id, false);
+        const conflict = delay && moveM && moveC;
+        const expected = moveM == moveC ? 1 : 0;
+        const request = moveM ? 2 : 1;
+        assert(!picture.own.movementUncertain);
+        if (conflict)
         {
-            const m = reverse ? 1 : 0, c = 1 - m;
-            auto pair = new Pair(delay, reverse ? caster : melee, reverse ? melee : caster,
-                3, set, bodies.sides, 1007, reverse, cast(float)(PI / 2));
-            pair.run(35);
-            tap(pair, 0, Key.tab);
-            tap(pair, 1, Key.tab);
-            pair.run(10);
-            const start = pair.connections[m].client.world.own.state.body_.position.x;
-            pair.key(m, Key.w);
-            pair.key(c, Key.e);
-            if (moveM)
-                tap(pair, m, Key.f);
-            if (moveC)
-                tap(pair, c, Key.f);
-            pair.run(30);
+            // At key-down, view time 103 - 6 = 97. The newer travelling point
+            // is 0.071 yd ahead. The reliable end at 101 has not arrived.
+            const pose = picture.units[target].pose;
+            assert(world.now.number == 103 && picture.lastSnapshot == 99);
+            assert(pose.travelling && pose.at.number == 99 && pose.position.x == start + 9.9375f);
+            assert(abs(self.body_.position.x - start - (8 + 16 * 7.0 / 60)) < 0.00001);
+            assert(world.unit(id).body_.position.x == start + 8.875f && reason == CastFailure.notFacing);
+        }
+        else if (expected)
+            assert(!reason);
+        else
+            assert(reason == (moveM && !delay ? CastFailure.notFacing : CastFailure.outOfRange));
 
-            auto link = pair.connections[m];
-            auto picture = &link.client.world;
-            auto world = link.view.world;
-            const target = pair.connections[c].client.world.area.you;
-            const id = link.view.local(target);
-            const self = world.unit(link.view.own);
-            const reason = whyNot(world, self, bind, id, false);
-            const conflict = delay && moveM && moveC;
-            const expected = moveM == moveC ? 1 : 0;
-            const request = moveM ? 2 : 1;
-            assert(!picture.own.movementUncertain);
-            if (conflict)
-            {
-                // At key-down, view time 103 - 6 = 97. The newer travelling point
-                // is 0.071 yd ahead. The reliable end at 101 has not arrived.
-                const pose = picture.units[target].pose;
-                assert(world.now.number == 103 && picture.lastSnapshot == 99);
-                assert(pose.travelling && pose.at.number == 99 && pose.position.x == start + 9.9375f);
-                assert(abs(self.body_.position.x - start - (8 + 16 * 7.0 / 60)) < 0.00001);
-                assert(world.unit(id).body_.position.x == start + 8.875f && reason == CastFailure.notFacing);
-            }
-            else if (expected)
-                assert(!reason);
-            else
-                assert(reason == (moveM && !delay ? CastFailure.notFacing : CastFailure.outOfRange));
+        const power = pair.windows[m].screen.player.power;
+        tap(pair, m, Key.digit4);
+        assert(picture.casts.canStop == conflict);
+        const now = link.client.nowMs;
+        assert(picture.casts.shown.globalLeft(now) == (expected && !conflict ? (now + 1000) - now : 0));
+        if (conflict)
+        {
+            assert(!picture.casts.shown.spell && !pair.windows[m].screen.slots[3].cooldownLeft);
+            assert(pair.windows[m].screen.player.power == power && world.unit(id).body_.position.x == start + 8.875f);
+        }
 
-            const power = pair.windows[m].screen.player.power;
-            tap(pair, m, Key.digit4);
-            assert(picture.casts.canStop == conflict);
-            const now = link.client.nowMs;
-            assert(picture.casts.shown.globalLeft(now) == (expected && !conflict ? (now + 1000) - now : 0));
-            if (conflict)
+        // The server checks at 117 direct, 121 delayed with Dash, 122 delayed walking.
+        const decision = delay ? (moveM ? 121 : 122) : 117;
+        const server = pair.matches.stateOf(link.client.welcome.session);
+        int received, launched, answered;
+        foreach (t; 30 .. 60)
+        {
+            pair.run(1, (batch) {
+                foreach (ref event; batch)
+                    if (event.op == Opcode.castSpell)
+                    {
+                        const cast_ = decode!(wire.CastSpell)(event.body_);
+                        assert(event.session == link.client.welcome.session && cast_.spell == bind.value);
+                        assert(cast_.request == request && cast_.target == target && server.now.number + 1 == decision);
+                        ++received;
+                    }
+            });
+            foreach (ref event; server.events)
+                event.match!(
+                    (const CastLaunched cast_) {
+                        assert(cast_.spell == bind && cast_.request == request && server.now.number == decision);
+                        assert(cast_.target == UnitId(target) && cast_.caster == UnitId(picture.area.you));
+                        ++launched;
+                    },
+                    (const _) {},
+                );
+            foreach (answer; picture.answers)
             {
-                assert(!picture.casts.shown.spell && !pair.windows[m].screen.slots[3].cooldownLeft);
-                assert(pair.windows[m].screen.player.power == power && world.unit(id).body_.position.x == start + 8.875f);
+                assert(answer.spell == bind.value && answer.request == request && answer.tick == decision);
+                assert(answer.result == wire.CastResult.done && t == (delay ? (moveM ? 47 : 49) : 31));
+                ++answered;
             }
-
-            // The server checks at 117 direct, 121 delayed with Dash, 122 delayed walking.
-            const decision = delay ? (moveM ? 121 : 122) : 117;
-            const server = pair.matches.stateOf(link.client.welcome.session);
-            int received, launched, answered;
-            foreach (t; 30 .. 60)
-            {
-                pair.run(1, (batch) {
-                    foreach (ref event; batch)
-                        if (event.op == Opcode.castSpell)
-                        {
-                            const cast_ = decode!(wire.CastSpell)(event.body_);
-                            assert(event.session == link.client.welcome.session && cast_.spell == bind.value);
-                            assert(cast_.request == request && cast_.target == target && server.now.number + 1 == decision);
-                            ++received;
-                        }
-                });
-                foreach (ref event; server.events)
-                    event.match!(
-                        (const CastLaunched cast_) {
-                            assert(cast_.spell == bind && cast_.request == request && server.now.number == decision);
-                            assert(cast_.target == UnitId(target) && cast_.caster == UnitId(picture.area.you));
-                            ++launched;
-                        },
-                        (const _) {},
-                    );
-                foreach (answer; picture.answers)
-                {
-                    assert(answer.spell == bind.value && answer.request == request && answer.tick == decision);
-                    assert(answer.result == wire.CastResult.done && t == (delay ? (moveM ? 47 : 49) : 31));
-                    ++answered;
-                }
-            }
-            assert(received == expected && launched == expected && answered == expected);
-            assert(!picture.casts.canStop);
-            foreach (observer; pair.connections)
-            {
-                int roots;
-                foreach (aura; observer.client.world.units[target].auras)
-                    if (aura.data.spell == bind.value && aura.data.caster == picture.area.you)
-                        ++roots;
-                assert(roots == expected);
-            }
+        }
+        assert(received == expected && launched == expected && answered == expected);
+        assert(!picture.casts.canStop);
+        foreach (observer; pair.connections)
+        {
+            int roots;
+            foreach (aura; observer.client.world.units[target].auras)
+                if (aura.data.spell == bind.value && aura.data.caster == picture.area.you)
+                    ++roots;
+            assert(roots == expected);
         }
     }
 }

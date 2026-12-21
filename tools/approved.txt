@@ -92,6 +92,8 @@ living_weapon_caster_stacks
 living_weapon_melee_lunge
 living_weapon_caster_lunge
 living_weapon_dash
+living_weapon_overgrowth
+living_weapon_open_core
 
 [long files]        # longer than 500 lines. They may only shrink
 apps/rehearse/test/engine/apps/rehearse/test/world.d 1746

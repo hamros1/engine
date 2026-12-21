@@ -296,28 +296,24 @@ private void missed(Pair pair)
 
 unittest // A missing standing jump must not suppress a legal Beam or predict a visible cast.
 {
-    foreach (set; ["free", "wow"])
-    {
-        auto pair = new Pair(false, caster, melee, 12, set);
-        press(pair, Key.tab);
-        missed(pair);
-        auto client = &pair.connections[0].client;
-        press(pair, Key.digit3);
-        assert(client.world.casts.canStop && !client.world.casts.shown.spell);
-        assert(!client.world.casts.shown.globalLeft(client.nowMs));
-        pair.run(5);
-        assert(client.world.casts.shown.spell == beam && client.world.casts.shown.requestNumber == 1);
-    }
+    auto pair = new Pair(false, caster, melee, 12, "free");
+    press(pair, Key.tab);
+    missed(pair);
+    auto client = &pair.connections[0].client;
+    press(pair, Key.digit3);
+    assert(client.world.casts.canStop && !client.world.casts.shown.spell);
+    assert(!client.world.casts.shown.globalLeft(client.nowMs));
+    pair.run(5);
+    assert(client.world.casts.shown.spell == beam && client.world.casts.shown.requestNumber == 1);
 }
 
 unittest // At 4.75 yards the extra 0.144545 vertical yards cross the five-yard melee limit.
 {
     import engine.core.math : length;
 
-    foreach (set; ["free", "wow"])
     foreach (reverse; [false, true])
     {
-        auto pair = new Pair(false, melee, caster, 4.75, set);
+        auto pair = new Pair(false, melee, caster, 4.75, "free");
         press(pair, Key.tab);
         auto link = pair.connections[0];
         auto picture = &link.client.world;
@@ -343,10 +339,9 @@ unittest // At 4.75 yards the extra 0.144545 vertical yards cross the five-yard 
 
 unittest // Attack early, around the acknowledgement, and late in successive ordinary flights.
 {
-    foreach (set; ["free", "wow"])
     foreach (delayed; [false, true])
     {
-        auto pair = new Pair(delayed, caster, melee, 12, set);
+        auto pair = new Pair(delayed, caster, melee, 12, "free");
         auto link = pair.connections[0];
         auto picture = &link.client.world;
         press(pair, Key.tab);

@@ -19,13 +19,12 @@ private enum beam = SpellId(59);
 
 unittest // On the same contact fixture try the first jump and the first cast independently.
 {
-    foreach (set; ["free", "wow"])
     foreach (room; [0.49f, 0.5f, 0.51f, 1f, 1.25f, 0f, 6f])
     foreach (jump; [true, false])
     {
-        const context = text(set, " room ", room, " jump ", jump);
-        auto w = duel(ClassId(3), 1, ClassId(4), set);
-        const limit = (set == "free" ? 22 : 40) - w.rules.movement.bodyRadius;
+        const context = text(" room ", room, " jump ", jump);
+        auto w = duel(ClassId(3), 1, ClassId(4));
+        const limit = 22 - w.rules.movement.bodyRadius;
         const start = limit - room;
         w.unit(attacker).body_.position.x = start - 3;
         auto b = &w.unit(victim);

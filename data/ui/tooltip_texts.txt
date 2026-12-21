@@ -58,3 +58,7 @@ text = {minutes} minute remaining
 [auraMinutes]
 line = auraMinutes
 text = {minutes} minutes remaining
+
+[strain]
+line = strain
+text = {cost} Strain

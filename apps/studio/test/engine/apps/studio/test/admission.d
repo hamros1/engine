@@ -6,7 +6,7 @@ import engine.apps.studio.test.online : Pair;
 import engine.core.input : Key;
 import engine.core.math : Vec3;
 import engine.core.time : Tick;
-import engine.game.defs : ClassId, Power, School, SpellId;
+import engine.game.defs : ClassId, School, SpellId;
 import engine.game.events;
 import engine.game.launch : trigger;
 import engine.game.space : limitsOf;
@@ -22,14 +22,11 @@ private enum leap = Move(Vec3.init, 0, true);
 
 unittest // A rooted caster cannot hide from Lash by asking for an impossible jump.
 {
-    foreach (set; ["free", "wow"])
     foreach (casterFirst; [false, true])
     foreach (jump; [false, true])
     {
-        auto w = duel(caster, 1, melee, set);
-        // A different fighter's Bind still makes this jump impossible.
-        const holder = w.spawn(melee, 80, 1, w.unit(other).body_);
-        trigger(w, w.unit(holder), bind, first);
+        auto w = duel(caster, 1, melee);
+        trigger(w, w.unit(other), bind, first);
         assert(limitsOf(w, w.unit(first)).held);
         auto commands = [use(first, 59)];
         if (jump)
@@ -46,39 +43,6 @@ unittest // A rooted caster cannot hide from Lash by asking for an impossible ju
         assert(!unit.tookOff && unit.body_.medium == Medium.ground);
         assert(starts == 1 && stops == casterFirst && unit.isCasting == !casterFirst);
         // Lash locks the school for 5000 ms, starting on tick 1.
-        assert(unit.lockedUntil[School.arcane] == Tick(casterFirst ? 301 : 0));
-    }
-}
-
-unittest // The interrupting fighter releases its own Bind before movement.
-{
-    foreach (set; ["free", "wow"])
-    foreach (casterFirst; [false, true])
-    foreach (jump; [false, true])
-    {
-        auto w = duel(caster, 1, melee, set);
-        trigger(w, w.unit(other), bind, first);
-        assert(limitsOf(w, w.unit(first)).held);
-        auto commands = [use(first, 59)];
-        if (jump)
-            commands = order(first, leap) ~ commands;
-        auto lash = use(other, 57);
-        int launches, releases, starts, stops, refusals;
-        foreach (ref event; step(w, casterFirst ? commands ~ lash : lash ~ commands))
-            event.match!(
-                (const CastLaunched e) { assert(e.caster == other && e.spell == SpellId(57)); ++launches; },
-                (const AuraRemoved e) { assert(e.caster == other && e.spell == bind); ++releases; },
-                (const CastStarted e) { assert(e.caster == first); ++starts; },
-                (const CastStopped e) { assert(e.by == other); ++stops; },
-                (const CastFailed e) { assert(e.caster == first && e.reason == CastFailure.moving); ++refusals; },
-                (const _) {});
-        const unit = w.unit(first);
-        assert(launches == 1 && releases == 1 && w.unit(other).powers[Power.energy].whole == 75);
-        assert(!limitsOf(w, unit).held && unit.tookOff == jump);
-        assert(unit.body_.medium == (jump ? Medium.air : Medium.ground));
-        // Beam first starts while held. Lash first permits the jump to defer Beam.
-        assert(starts == (casterFirst || !jump) && stops == casterFirst);
-        assert(refusals == (!casterFirst && jump) && unit.isCasting == (!casterFirst && !jump));
         assert(unit.lockedUntil[School.arcane] == Tick(casterFirst ? 301 : 0));
     }
 }
@@ -102,11 +66,10 @@ unittest // Removing the root later in the command list permits actual takeoff t
 
 unittest // Both command orders use the actual modified cast time.
 {
-    foreach (set; ["free", "wow"])
     foreach (jumpFirst; [false, true])
     foreach (isInstant; [false, true])
     {
-        auto w = duel(isInstant ? melee : caster, 1, caster, set);
+        auto w = duel(isInstant ? melee : caster, 1, caster);
         auto bonus = isInstant ? instant : fast;
         foreach (_; 0 .. 3)
             trigger(w, w.unit(first), bonus, first);
@@ -157,10 +120,9 @@ private void press(Pair pair, Key key)
 
 unittest // An unsampled jump changes only wind-up prediction. Both requests leave in the key frame.
 {
-    foreach (set; ["free", "wow"])
     foreach (attack; [false, true])
     {
-        auto pair = new Pair(false, caster, melee, 12, set);
+        auto pair = new Pair(false, caster, melee, 12, "free");
         press(pair, Key.tab);
         auto client = &pair.connections[0].client;
         press(pair, Key.space);
@@ -183,11 +145,10 @@ unittest // An unsampled jump changes only wind-up prediction. Both requests lea
 
 unittest // Time the key relative to actual takeoff. Read the authority and both views separately.
 {
-    foreach (set; ["free", "wow"])
     foreach (delay; [false, true])
     foreach (frame; [48, 49, 56])
     {
-        auto pair = new Pair(delay, caster, melee, 12, set);
+        auto pair = new Pair(delay, caster, melee, 12, "free");
         auto client = &pair.connections[0].client;
         auto w = pair.matches.stateOf(client.welcome.session);
         auto own = UnitId(client.world.area.you);

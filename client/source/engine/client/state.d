@@ -205,7 +205,7 @@ struct ClientState
             throw new WireException("invalid spawn");
         const at = heard(m.tick);
         SeenUnit unit = SeenUnit(m.kind, m.definition, m.owner, m.side, m.level, m.name, m.maxHealth, m.powerKind, m.maxPower);
-        unit.vitals = Vitals(m.tick, m.unit, m.health, m.power);
+        unit.vitals = Vitals(m.tick, m.unit, m.health, m.power, 0, m.secondary);
         unit.flags = m.flags;
         foreach (aura; m.auras)
             unit.auras[aura.slot] = SeenAura(aura, at);
@@ -299,7 +299,7 @@ struct ClientState
         const at = heard(m.tick);
         auto unit = &known(m.unit);
         if (m.change == AuraChange.applied)
-            unit.auras[m.slot] = SeenAura(AuraState(m.slot, m.spell, m.caster, m.stacks, m.remainingMs, m.durationMs), at);
+            unit.auras[m.slot] = SeenAura(AuraState(m.slot, m.spell, m.caster, m.stacks, m.remainingMs, m.durationMs, m.tickDamage), at);
         else
         {
             world.removed ~= m;

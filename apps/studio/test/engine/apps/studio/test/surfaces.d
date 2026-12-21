@@ -8,7 +8,7 @@ import engine.client.view.effects : drawEffects;
 import engine.client.view.shapes : bodyShape;
 import engine.client.view.states : State;
 import engine.client.view.sweep : sweep;
-import engine.client.view.visuals : Kind, Visual;
+import engine.client.view.visuals : Kind, Point, Visual;
 import engine.core.input : Key;
 import engine.core.math : cross, dot, length, Vec3;
 import engine.game.defs : ClassId, SpellId;
@@ -109,12 +109,13 @@ unittest // Two bodies, four shapes. Cull faces before blending, even while the 
     camera.yaw = camera.pitch = 0;
     const tables = visualsOf(Content.named("../..", "free").load!LookTables);
     foreach (ref row; tables.effects)
-        if (row.kind == Kind.tendrils && row.riseMs)
+        if (row.kind == Kind.tendrils && row.point == Point.feet && row.riseMs)
             foreach (id; [first, second])
             {
                 State coil = {row: &row, age: 150, target: id};
                 fx.states.items ~= coil;
             }
+    assert(fx.states.items.length == 4); // two shields and two coils around the shins
     const vertices = drawEffects(fx, camera);
     assert(vertices.length > 2 * 10 * 18 && vertices.length < 2 * (2790 + 180));
     bool other;

@@ -52,6 +52,7 @@ enum long powerUnit = 60_000;
 struct PowerPool
 {
     long parts;
+    long remainder, divisor = 1;    /// fraction of a part from damage to different health pools
     Tick spentAt = Tick(long.min / 2);
 
     int whole() const pure nothrow @nogc @safe

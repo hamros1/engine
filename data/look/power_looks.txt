@@ -9,3 +9,8 @@ lacking = Not enough mana
 power = energy
 colour = energy
 lacking = Not enough energy
+
+[strain]
+power = strain
+colour = title
+lacking = Not enough Strain

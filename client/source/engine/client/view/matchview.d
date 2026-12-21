@@ -109,6 +109,8 @@ final class MatchView
                 world.emit(UnitDied(unit.id));
             const power = world.rules.class_(unit.class_).power;
             unit.powers[power].parts = seen.vitals.power * powerUnit;
+            if (auto row = world.rules.secondary(unit.class_))
+                unit.powers[row.power].parts = seen.vitals.secondary * powerUnit;
             unit.comboPoints = seen.vitals.comboPoints;
             if (unit.id == own)
             {
@@ -171,7 +173,8 @@ final class MatchView
             }
             foreach (ref effect; world.rules.effectsOf(aura.spell))
                 if (effect.kind == EffectKind.applyAura)
-                    aura.effects ~= AuraEffect(effect.id, effect.atMaxStacks
+                    aura.effects ~= AuraEffect(effect.id, effect.aura == AuraKind.periodicDamage
+                        ? data.tickDamage : effect.atMaxStacks
                         ? stackAmount(world.rules.spell(aura.spell), effect, effect.min, aura.stacks) : effect.min);
             unit.auras ~= aura;
             if (!previous.any!(a => a.id == aura.id && a.spell == aura.spell && a.ends == aura.ends))

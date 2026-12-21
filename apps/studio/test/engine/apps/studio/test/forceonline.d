@@ -2,7 +2,7 @@
 module engine.apps.studio.test.forceonline;
 
 import engine.apps.studio.test.online : Pair;
-import engine.apps.studio.test.repeated : Bodies, sets;
+import engine.apps.studio.test.repeated : Bodies;
 import engine.client.sounds : Cue, SoundGroup;
 import engine.client.view.motions : Motion;
 import engine.core.flags : Flags;
@@ -29,109 +29,106 @@ private bool near(float actual, float expected) => abs(actual - expected) < 0.00
 
 unittest // Both clients. No gait on the shove, one real landing, and ordinary steps afterwards.
 {
-    foreach (set; sets())
+    auto bodies = Bodies.load();
+    foreach (delay; [false, true])
+    foreach (scenario; ["open", "jump", "wall", "flush", "close"])
     {
-        auto bodies = Bodies(set);
-        foreach (delay; [false, true])
-        foreach (scenario; ["open", "jump", "wall", "flush", "close"])
+        const flush = scenario == "flush", wall = scenario == "wall", jump = scenario == "jump";
+        const gap = scenario == "close" ? 2f : wall || jump ? 3f : 4.75f;
+        const room = flush ? 0f : wall ? 1.25f : 5f;
+        const left = wall || flush ? 22 - 1f / 3 - room - gap : -5f;
+        const start = left + gap;
+        auto pair = new Pair(delay, melee, caster, gap, "free", bodies.sides, 2, false, float.nan, left);
+        const server = pair.matches.stateOf(pair.connections[0].client.welcome.session);
+        const context = text(delay, " ", scenario);
+        uint[2] steps, heard, blows, lands;
+        Motion[2] prior;
+        void watch(size_t i)
         {
-            const flush = scenario == "flush", wall = scenario == "wall", jump = scenario == "jump";
-            const gap = scenario == "close" ? 2f : wall || jump ? 3f : 4.75f;
-            const room = flush ? 0f : wall ? 1.25f : 5f;
-            const left = wall || flush ? (set == "free" ? 22 : 40) - 1f / 3 - room - gap : -5f;
-            const start = left + gap;
-            auto pair = new Pair(delay, melee, caster, gap, set, bodies.sides, 2, false, float.nan, left);
-            const server = pair.matches.stateOf(pair.connections[0].client.welcome.session);
-            const context = text(set, " ", delay, " ", scenario);
-            uint[2] steps, heard, blows, lands;
-            Motion[2] prior;
-            void watch(size_t i)
+            pair.windows[i].listen = (const Cue[] cues) {
+                foreach (cue; cues)
+                    if (cue.at == other)
+                    {
+                        if (cue.sound == bodies.landing && cue.group == SoundGroup.general) ++blows[i];
+                        if (cue.group == SoundGroup.ownStep || cue.group == SoundGroup.otherStep)
+                            ++heard[i];
+                    }
+            };
+        }
+        watch(0);
+        watch(1);
+        press(pair, 0, Key.tab);
+        press(pair, 1, Key.tab);
+        press(pair, 0, Key.digit3);
+        int contact = -1;
+        int[2] firstMoved = -1, settled = -1;
+        foreach (int i; 0 .. 183)
+        {
+            if (jump && i == 66)
+                press(pair, 1, Key.space);
+            pair.run(1);
+            const victim = &server.unit(other);
+            const path = victim.body_.travel;
+            if (contact < 0 && path.forced)
             {
-                pair.windows[i].listen = (const Cue[] cues) {
-                    foreach (cue; cues)
-                        if (cue.at == other)
-                        {
-                            if (cue.sound == bodies.landing && cue.group == SoundGroup.general) ++blows[i];
-                            if (cue.group == SoundGroup.ownStep || cue.group == SoundGroup.otherStep)
-                                ++heard[i];
-                        }
-                };
+                assert(path.remaining == 10 && !path.request && (victim.body_.medium == Medium.air) == jump, context);
+                contact = i;
             }
-            watch(0);
-            watch(1);
-            press(pair, 0, Key.tab);
-            press(pair, 1, Key.tab);
-            press(pair, 0, Key.digit3);
-            int contact = -1;
-            int[2] firstMoved = -1, settled = -1;
-            foreach (int i; 0 .. 183)
+            if (contact >= 0)
             {
-                if (jump && i == 66)
-                    press(pair, 1, Key.space);
-                pair.run(1);
-                const victim = &server.unit(other);
-                const path = victim.body_.travel;
-                if (contact < 0 && path.forced)
-                {
-                    assert(path.remaining == 10 && !path.request && (victim.body_.medium == Medium.air) == jump, context);
-                    contact = i;
-                }
-                if (contact >= 0)
-                {
-                    import std.algorithm : min;
-                    const x = start + min(room, 0.5f * (i - contact));
-                    assert(near(victim.body_.position.x, x), text(context, i, victim.body_, x));
-                }
-                foreach (view, fight; pair.windows)
-                {
-                    const x = fight.feet(other).x;
-                    if (firstMoved[view] < 0 && abs(x - start) > 0.032f)
-                        firstMoved[view] = i;
-                    if (settled[view] < 0 && abs(x - start - room) < 0.032f)
-                        settled[view] = i;
-                    const anim = &fight.visuals.animation(other);
-                    const motion = anim.baseMotion;
-                    if (motion != prior[view] && (motion == Motion.landStanding || motion == Motion.landRunning))
-                        ++lands[view];
-                    prior[view] = motion;
-                    steps[view] += anim.steps;
-                }
+                import std.algorithm : min;
+                const x = start + min(room, 0.5f * (i - contact));
+                assert(near(victim.body_.position.x, x), text(context, i, victim.body_, x));
             }
-            const own = &pair.connections[1].client.world;
-            const actor = &server.unit(other);
-            assert((contact < 0) == flush && actor.body_.travel.serial == !flush, context);
-            assert(near(actor.body_.position.x, start + room) && own.own.state.body_.position == actor.body_.position, context);
-            assert(!own.own.movementUncertain && !own.own.state.body_.travel.remaining);
-            foreach (i, fight; pair.windows)
+            foreach (view, fight; pair.windows)
             {
-                assert(abs(fight.feet(other).x - start - room) < 0.032 && settled[i] >= 0, context);
-                assert(blows[i] == 1 && lands[i] == jump && steps[i] == heard[i], context);
-                assert(jump || !steps[i], context);
-                assert((firstMoved[i] < 0) == flush, context);
+                const x = fight.feet(other).x;
+                if (firstMoved[view] < 0 && abs(x - start) > 0.032f)
+                    firstMoved[view] = i;
+                if (settled[view] < 0 && abs(x - start - room) < 0.032f)
+                    settled[view] = i;
+                const anim = &fight.visuals.animation(other);
+                const motion = anim.baseMotion;
+                if (motion != prior[view] && (motion == Motion.landStanding || motion == Motion.landRunning))
+                    ++lands[view];
+                prior[view] = motion;
+                steps[view] += anim.steps;
             }
-            if (scenario == "open")
-            {
-                press(pair, 0, Key.digit7);
-                pair.run(50);
-                assert(near(server.unit(first).body_.position.x, start + room - 1.5f), context);
-                assert(!server.unit(first).body_.travel.remaining);
-            }
-            if (wall)
-            {
-                press(pair, 1, Key.digit3);
-                pair.run(22);
-                assert(actor.isCasting, context);
-                press(pair, 0, Key.digit5);
-                pair.run(22);
-                assert(!actor.isCasting && actor.lockedUntil[School.arcane] > server.now, context);
-            }
-            if (!wall && !flush)
-            {
-                pair.key(1, Key.w);
-                pair.run(60);
-                foreach (i; 0 .. 2)
-                    assert(heard[i] > steps[i], context);
-            }
+        }
+        const own = &pair.connections[1].client.world;
+        const actor = &server.unit(other);
+        assert((contact < 0) == flush && actor.body_.travel.serial == !flush, context);
+        assert(near(actor.body_.position.x, start + room) && own.own.state.body_.position == actor.body_.position, context);
+        assert(!own.own.movementUncertain && !own.own.state.body_.travel.remaining);
+        foreach (i, fight; pair.windows)
+        {
+            assert(abs(fight.feet(other).x - start - room) < 0.032 && settled[i] >= 0, context);
+            assert(blows[i] == 1 && lands[i] == jump && steps[i] == heard[i], context);
+            assert(jump || !steps[i], context);
+            assert((firstMoved[i] < 0) == flush, context);
+        }
+        if (scenario == "open")
+        {
+            press(pair, 0, Key.digit7);
+            pair.run(50);
+            assert(near(server.unit(first).body_.position.x, start + room - 1.5f), context);
+            assert(!server.unit(first).body_.travel.remaining);
+        }
+        if (wall)
+        {
+            press(pair, 1, Key.digit3);
+            pair.run(22);
+            assert(actor.isCasting, context);
+            press(pair, 0, Key.digit5);
+            pair.run(22);
+            assert(!actor.isCasting && actor.lockedUntil[School.arcane] > server.now, context);
+        }
+        if (!wall && !flush)
+        {
+            pair.key(1, Key.w);
+            pair.run(60);
+            foreach (i; 0 .. 2)
+                assert(heard[i] > steps[i], context);
         }
     }
 }
@@ -262,64 +259,61 @@ private wire.CastSpell dash()
 
 unittest // First physical release. The picture, authoritative body and input receipt can disagree.
 {
-    foreach (set; sets())
+    auto bodies = Bodies.load();
+    foreach (delay; [false, true])
+    foreach (wall; [false, true])
+    foreach (who; [0, 1])
     {
-        auto bodies = Bodies(set);
-        foreach (delay; [false, true])
-        foreach (wall; [false, true])
-        foreach (who; [0, 1])
+        const gap = wall ? 3f : 4.75f;
+        const left = wall ? 22 - 1f / 3 - 1.25f - gap : -5f;
+        auto pair = new Pair(delay, melee, caster, gap, "free", bodies.sides, 2, false, float.nan, left);
+        auto attacker = pair.connections[0], victim = pair.connections[1];
+        const server = pair.matches.stateOf(attacker.client.welcome.session);
+        auto own = victim.client.world.own;
+        press(pair, 0, Key.tab);
+        press(pair, 1, Key.tab);
+        press(pair, 0, Key.digit3);
+        int hit = -1, key = -1, got = -1, answer = -1;
+        wire.CastResult result;
+        foreach (int i; 0 .. 146)
         {
-            const gap = wall ? 3f : 4.75f;
-            const left = wall ? (set == "free" ? 22 : 40) - 1f / 3 - 1.25f - gap : -5f;
-            auto pair = new Pair(delay, melee, caster, gap, set, bodies.sides, 2, false, float.nan, left);
-            auto attacker = pair.connections[0], victim = pair.connections[1];
-            const server = pair.matches.stateOf(attacker.client.welcome.session);
-            auto own = victim.client.world.own;
-            press(pair, 0, Key.tab);
-            press(pair, 1, Key.tab);
-            press(pair, 0, Key.digit3);
-            int hit = -1, key = -1, got = -1, answer = -1;
-            wire.CastResult result;
-            foreach (int i; 0 .. 146)
+            const b = &server.unit(other).body_;
+            const physical = own.state.body_.position.x;
+            const released = who ? physical > left + gap && !own.state.body_.travel.remaining :
+                b.travel.serial && !b.travel.remaining;
+            if (key < 0 && released)
             {
-                const b = &server.unit(other).body_;
-                const physical = own.state.body_.position.x;
-                const released = who ? physical > left + gap && !own.state.body_.travel.remaining :
-                    b.travel.serial && !b.travel.remaining;
-                if (key < 0 && released)
-                {
-                    key = i;
-                    press(pair, who, who ? Key.digit3 : wall ? Key.digit5 : Key.digit7);
-                }
-                pair.run(1, (batch) {
-                    if (key >= 0)
-                        foreach (ref event; batch)
-                            if (event.op == Opcode.castSpell)
-                            {
-                                assert(got < 0 && event.session == pair.connections[who].client.welcome.session);
-                                got = i;
-                            }
-                });
-                if (hit < 0 && b.travel.forced)
-                    hit = i;
+                key = i;
+                press(pair, who, who ? Key.digit3 : wall ? Key.digit5 : Key.digit7);
+            }
+            pair.run(1, (batch) {
                 if (key >= 0)
-                    foreach (ref reply; pair.connections[who].client.world.answers)
-                        if (reply.spell != 55)
+                    foreach (ref event; batch)
+                        if (event.op == Opcode.castSpell)
                         {
-                            assert(answer < 0);
-                            answer = i;
-                            result = reply.result;
+                            assert(got < 0 && event.session == pair.connections[who].client.welcome.session);
+                            got = i;
                         }
-            }
-            assert(hit > 0 && key > hit && (got >= 0) == (answer >= 0));
-            // A public forced transition can explain the apparent shortfall
-            // at the near limit. Check the original press through both ends.
-            assert(got >= key && answer >= got && result == wire.CastResult.done);
-            if (!who && !wall)
-            {
-                assert(server.unit(first).body_.travel.serial == 1);
-                assert(near(server.unit(first).body_.position.x, left + gap + 5 - 1.5f));
-            }
+            });
+            if (hit < 0 && b.travel.forced)
+                hit = i;
+            if (key >= 0)
+                foreach (ref reply; pair.connections[who].client.world.answers)
+                    if (reply.spell != 55)
+                    {
+                        assert(answer < 0);
+                        answer = i;
+                        result = reply.result;
+                    }
+        }
+        assert(hit > 0 && key > hit && (got >= 0) == (answer >= 0));
+        // A public forced transition can explain the apparent shortfall
+        // at the near limit. Check the original press through both ends.
+        assert(got >= key && answer >= got && result == wire.CastResult.done);
+        if (!who && !wall)
+        {
+            assert(server.unit(first).body_.travel.serial == 1);
+            assert(near(server.unit(first).body_.position.x, left + gap + 5 - 1.5f));
         }
     }
 }

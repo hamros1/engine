@@ -60,6 +60,12 @@ final class Practice
         this.random = random;
     }
 
+    /// Whether its row still fits the rules.
+    void check(const Rules rules) const
+    {
+        row.check(rules);
+    }
+
     /// Keep the random stream across rematches, never an old plan.
     void reset()
     {

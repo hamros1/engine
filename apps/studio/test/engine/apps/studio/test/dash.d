@@ -29,10 +29,9 @@ private Command press(Keys keys = ahead, float facing = 0, uint request = 1)
 
 unittest // eight equal distances. No target, combat, cost, global cooldown or random draw.
 {
-    foreach (set; ["free", "wow"])
     foreach (who; [melee, caster])
     {
-        auto w = duel(who, 1, caster, set);
+        auto w = duel(who, 1, caster);
         assert(w.rules.directionalSpell(who, 80) == dash && !w.rules.needsTarget(dash));
         assert(!w.rules.directionalSpell(ClassId(1), 80) && !w.rules.directionalSpell(ClassId(2), 80));
         foreach (x; -1 .. 2)
@@ -46,7 +45,7 @@ unittest // eight equal distances. No target, combat, cost, global cooldown or r
             if (y)
                 keys.add(y > 0 ? Button.left : Button.right);
             auto a = &w.unit(first);
-            const start = set == "free" ? 0f : -24f;
+            const start = 0f;
             a.body_ = Body(Vec3(start, -3, 0));
             a.cooldowns = null;
             const powers = a.powers;

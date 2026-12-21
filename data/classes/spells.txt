@@ -49,7 +49,6 @@ flags = meleeRange, facesTarget
 
 [living_weapon_lash]  # Kick 1766
 id = 57
-releasesAura = living_weapon_bind  # Our shared tendril experiment. Normal cost, even on a miss.
 schools = physical
 defense = melee
 power = energy
@@ -162,7 +161,6 @@ flags = facesTarget, centreRange
 [living_weapon_caster_lunge]  # Feral Charge 16979. Free, centre distances and no hostile effects are ours.
 id = 69
 schools = physical
-minRange = 8
 range = 25
 cooldownMs = 15000
 globalCooldownMs = 0
@@ -173,3 +171,24 @@ id = 70
 schools = physical
 cooldownMs = 15000
 globalCooldownMs = 0
+
+[living_weapon_overgrowth]  # Recklessness 1719. Ours combines it with 19574 and commits for the full duration.
+id = 71
+schools = physical
+power = strain
+cost = 100
+globalCooldownMs = 1500
+durationMs = 12000
+flags = cannotCancel
+
+[living_weapon_open_core]  # Pyroblast 42891. Paid with Strain on launch, no cooldown and instant arrival are ours.
+id = 72
+schools = arcane
+defense = magic
+power = strain
+cost = 100
+globalCooldownMs = 1500
+castMs = 5000
+range = 35
+flags = facesTarget, silenceable
+castBreaks = move, damageDelays

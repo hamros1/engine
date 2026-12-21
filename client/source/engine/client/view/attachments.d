@@ -2,7 +2,7 @@
 module engine.client.view.attachments;
 
 import engine.client.view.fitting : Plate;
-import engine.assets.animation : Bone;
+import engine.assets.animation : Bone, BoneRole, find;
 import engine.assets.model : Attachment;
 import engine.core.math : Mat4, Vec3;
 
@@ -10,6 +10,8 @@ struct Points
 {
     Vec3 chest, shoulder, elbow, hand, tip, leftHand, feet;
     Vec3[2] knees, ankles;
+    Vec3 waist, leftShoulder;
+    bool backFound, shouldersFound;
     const(Plate)[] plates;
     const(Mat4)[] pose;
     Mat4 place;
@@ -60,6 +62,21 @@ Points pointsOf(const Bone[] bones, const Attachment[] points, uint main, uint o
             const shoulder = bones[elbow].parent;
             if (shoulder >= 0)
                 result.shoulder = (place * matrices[shoulder]).transformPoint(bones[shoulder].pivot);
+        }
+    }
+    const waist = bones.find(BoneRole.waist);
+    if (waist >= 0)
+    {
+        result.waist = (place * matrices[waist]).transformPoint(bones[waist].pivot);
+        result.backFound = true;
+    }
+    if (left >= 0 && right >= 0 && bones[left].parent >= 0 && bones[right].parent >= 0)
+    {
+        const joint = bones[bones[left].parent].parent;
+        if (joint >= 0 && bones[bones[right].parent].parent >= 0)
+        {
+            result.leftShoulder = (place * matrices[joint]).transformPoint(bones[joint].pivot);
+            result.shouldersFound = true;
         }
     }
     if (!chest)

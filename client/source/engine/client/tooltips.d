@@ -5,14 +5,14 @@ import engine.client.models : Looks, Models;
 import engine.core.ids : Id;
 import engine.core.table : Key, MaxLength, Numbered, Ref, Table;
 import engine.core.time : toMs;
-import engine.game.amounts : AmountRange, amountRange, cooldownMs, fixedAmount, periods;
+import engine.game.amounts : AmountRange, amountRange, cooldownMs, baseAuraAmount, periods;
 import engine.game.auras : durationMs;
 import engine.game.cast_ : freeFrom, timesOf;
 import engine.game.defs;
 import engine.game.modifiers : shareTag;
 import engine.game.powers : costOf;
 import engine.game.rules : Rules;
-import engine.game.unit : Aura, forever, Unit, UnitId;
+import engine.game.unit : Aura, AuraEffect, forever, Unit, UnitId;
 import engine.game.world : World;
 import engine.ui.defs : ColourDef, ColourId;
 import engine.uimodel.views : TooltipView;
@@ -74,7 +74,7 @@ final class Tooltips
             }
         }
         check("", ["meleeRange", "instant", "instantMana"]);
-        check("cost", ["energy", "mana"]);
+        check("cost", ["energy", "mana", "strain"]);
         check("range", ["range"]);
         check("seconds", ["castSeconds", "cooldownSeconds", "remainingSeconds", "auraSecond", "auraSeconds"]);
         check("minutes", ["cooldownMinutes", "remainingMinutes", "auraMinute", "auraMinutes"]);
@@ -106,6 +106,11 @@ final class Tooltips
         }
     }
 
+    string powerText(Power power, int value)
+    {
+        return line(text(power), "cost", text(value));
+    }
+
     private string line(string key, string marker, string value)
     {
         return lines[key].replace("{" ~ marker ~ "}", value);
@@ -133,7 +138,7 @@ final class Tooltips
         tip.title = look.title;
         const cost = costOf(world, *unit, spell);
         if (cost)
-            tip.cost = line(text(spell.power), "cost", text(cost));
+            tip.cost = powerText(spell.power, cost);
         if (spell.flags.has(SpellFlag.meleeRange))
             tip.range = lines["meleeRange"];
         else if (spell.minRange)
@@ -174,7 +179,7 @@ final class Tooltips
         foreach (ref row; looks.spellTexts)
             if (row.spell == aura.spell)
                 tip.description = expand(row.readyAuraText.length && aura.stacks == spell.maxStacks
-                    ? row.readyAuraText : row.auraText, spell, empty, true);
+                    ? row.readyAuraText : row.auraText, spell, empty, true, aura.effects);
         return tip;
     }
 
@@ -199,7 +204,7 @@ final class Tooltips
         return rules.spell(found);
     }
 
-    private string expand(string source, const ref SpellDef spell, const ref Unit unit, bool aura)
+    private string expand(string source, const ref SpellDef spell, const ref Unit unit, bool aura, const(AuraEffect)[] applied = null)
     {
         string result;
         while (source.length)
@@ -211,7 +216,7 @@ final class Tooltips
                 break;
             const token = part[2].findSplit("}");
             enforce(token[1].length, "unmatched {");
-            result ~= value(token[0], spell, unit, aura);
+            result ~= value(token[0], spell, unit, aura, applied);
             source = token[2];
         }
         return result;
@@ -223,7 +228,7 @@ final class Tooltips
         return text(ms / 1000.0, ms == 1000 ? " second" : " seconds");
     }
 
-    private string value(string key, const ref SpellDef spell, const ref Unit unit, bool aura)
+    private string value(string key, const ref SpellDef spell, const ref Unit unit, bool aura, const(AuraEffect)[] applied = null)
     {
         const points = spell.flags.has(SpellFlag.finisher) ? unit.comboPoints : ubyte(0);
         switch (key)
@@ -271,14 +276,24 @@ final class Tooltips
                     || field == "damage" && (periodic || !aura && effect.kind == EffectKind.schoolDamage)
                     || field == "total" && periodic && effect.periodMs
                     || field == "amount" && !aura && effect.aura == AuraKind.absorb
-                    || field == "percent" && effect.aura == AuraKind.speedDown)
+                    || field == "percent" && (effect.aura == AuraKind.speedDown
+                        || effect.aura == AuraKind.modDamageDonePercent || effect.aura == AuraKind.modDamageTakenPercent))
                 {
                     AmountRange amount;
                     if (aura)
                     {
                         if (effect.id !in fixed)
-                            fixed[effect.id] = fixedAmount(rules, spell, effect);
+                            fixed[effect.id] = baseAuraAmount(rules, spell, effect);
                         amount = fixed[effect.id];
+                        if (periodic)
+                        {
+                            import std.algorithm : count;
+                            enforce(rules.effectsOf(spell.id).count!(e => e.aura == AuraKind.periodicDamage) == 1,
+                                "ambiguous periodic amount");
+                            foreach (ref actual; applied)
+                                if (actual.def == effect.id)
+                                    amount = AmountRange(actual.amount, actual.amount);
+                        }
                     }
                     else
                         amount = amountRange(rules, unit, spell, effect, points, TargetState.any, field == "bonus");

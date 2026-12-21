@@ -299,3 +299,23 @@ sound = sprint
 spell = living_weapon_dash
 moment = launch
 sound = sprint
+
+[living_weapon_overgrowth_launch]
+spell = living_weapon_overgrowth
+moment = launch
+sound = slice_and_dice
+
+[living_weapon_open_core_aim]
+spell = living_weapon_open_core
+moment = aim
+sound = spell
+
+[living_weapon_open_core_launch]
+spell = living_weapon_open_core
+moment = launch
+sound = swing
+
+[living_weapon_open_core_land]
+spell = living_weapon_open_core
+moment = land
+sound = magic1

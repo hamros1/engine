@@ -15,6 +15,8 @@ private Vec3 anchor(const Points body_, Point point)
 {
     final switch (point)
     {
+        case Point.lowerBack: return body_.waist;
+        case Point.shoulders: return (body_.shoulder + body_.leftShoulder) / 2;
         case Point.feet: return body_.feet;
         case Point.chest: return body_.chest;
         case Point.mainHand: return body_.hand;
@@ -104,6 +106,8 @@ private struct Paint
         const intensity = (1 + fraction) / 2;
         final switch (row.point)
         {
+            case Point.lowerBack:
+            case Point.shoulders:
             case Point.feet:
             case Point.mainHand:
             case Point.offHand:

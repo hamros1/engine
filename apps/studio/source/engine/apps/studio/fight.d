@@ -33,6 +33,7 @@ import engine.scene.frame : Frame, Instance;
 import engine.uimodel.views : ScreenView;
 import std.conv : text;
 import std.sumtype : match;
+import std.typecons : Rebindable;
 
 final class Fight
 {
@@ -41,7 +42,8 @@ final class Fight
     private Online online;
 
     private const(Place)* place;
-    private const Rules rules;
+    private Rebindable!(const Rules) rules;
+    private const Looks looks;
     private const(Side)[] sides;
     private const string[SpellId] names;
     private const Vec3 start;
@@ -52,6 +54,7 @@ final class Fight
     private float left = 0;         /// time that did not fill a step yet
     private string last;            /// what was told last
     void delegate(string) tell;     /// takes a line about what happened
+    const(Rules) delegate() reread; /// the rows as they are on disk now, for the next match
     void delegate(const Cue[]) listen;      /// takes what is about to be played
     private bool quiet;             /// the player was told that the server says nothing
 
@@ -62,6 +65,7 @@ final class Fight
     {
         this.place = place;
         this.rules = rules;
+        this.looks = looks;
         this.sides = sides;
         this.names = names;
         this.start = start;
@@ -80,6 +84,25 @@ final class Fight
             play.actions.controls.camera = FollowCamera(sides[0].fighter.eyes, rules.movement.bodyHeight);
             begin();
         }
+    }
+
+    /// Takes the numbers from the rows again, so that they can be changed while one plays. A mistake in them changes nothing.
+    private void renew()
+    {
+        if (!reread)
+            return;
+        try
+        {
+            const fresh = reread();
+            auto tooltips = new Tooltips(fresh, looks);
+            if (partner.practice)
+                partner.practice.check(fresh);
+            play.presentation.tooltips = tooltips;
+            rules = fresh;
+            say("read the numbers again");
+        }
+        catch (Exception problem)
+            say("kept the old numbers: " ~ problem.msg);
     }
 
     /// A new match, with everybody back where they began.
@@ -141,7 +164,10 @@ final class Fight
                 say(partner.fights ? "the other one fights" : "the other one stands still");
             }
             if (event.key == Key.r)
+            {
+                renew();
                 begin();
+            }
         }
         give();
         drain();

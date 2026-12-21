@@ -108,7 +108,7 @@ final class Area
         const appeared = showNew(who);
         const own = player.told[who.value - 1];
         if (own.comboPoints)
-            send(who, Vitals(now, idOf(who), own.health, own.power, own.comboPoints));
+            send(who, Vitals(now, idOf(who), own.health, own.power, own.comboPoints, own.secondary));
         refresh(who, appeared, null, null);
     }
 
@@ -250,7 +250,7 @@ final class Area
             if (player.told[i].known && !appeared[i])
                 foreach (ref change; list)
                     send(who, AuraChanged(now, cast(ushort)(i + 1), change.slot, change.change, change.spell, known(who, UnitId(change.caster)),
-                        change.stacks, change.remainingMs, change.durationMs));
+                        change.stacks, change.remainingMs, change.durationMs, change.tickDamage));
         if (appeared.canFind(true))
             refresh(who, appeared, events, changes);
         // Death can reveal a hidden unit. Its spawn already reported zero health.
@@ -385,7 +385,7 @@ final class Area
                 foreach (aura; auras[i].all(world.now))
                     if (aura.caster && appeared[aura.caster - 1] && !changes[i].canFind!(change => change.slot == aura.slot))
                         send(who, AuraChanged(now, idOf(unit.id), aura.slot, AuraChange.applied, aura.spell, aura.caster,
-                            aura.stacks, aura.remainingMs, aura.durationMs));
+                            aura.stacks, aura.remainingMs, aura.durationMs, aura.tickDamage));
 
             if (!unit.isCasting)
                 continue;
@@ -418,30 +418,33 @@ final class Area
             position = decodePosition(packedPosition(*unit, origin), origin);
         send(who, SpawnUnit(now, idOf(id), UnitKind.player, unit.class_.value, 0, unit.side, unit.level, seat.name, position,
             encodeFacing(unit.body_.facing), told.health, fitting!uint(cast(long) unit.stat(Stat.maxHealth)), kindOf(power), told.power,
-            fitting!ushort(world.maximumOf(*unit, power)), movementFlags(world, *unit), states));
+            fitting!ushort(world.maximumOf(*unit, power)), movementFlags(world, *unit), states, told.secondary));
     }
 
     private Told vitalsOf(UnitId who, const ref Unit unit) const
     {
         const power = world.rules.class_(unit.class_).power;
-        return Told(true, fitting!uint(unit.health), fitting!ushort(unit.powers[power].whole), unit.id == who ? unit.comboPoints : 0, world.now);
+        import engine.game.powers : secondaryOf;
+        return Told(true, fitting!uint(unit.health), fitting!ushort(unit.powers[power].whole),
+            unit.id == who ? unit.comboPoints : 0, secondaryOf(world, unit, unit.id == who), world.now);
     }
 
-    /// One's own and the target's at once, except power that only grows back; of others only death.
+    /// Death and a changed visible stage are urgent even for an untargeted unit.
     private void tellVitals(UnitId who, const ref Unit unit)
     {
         auto player = &players[who.value - 1];
         auto old = &player.told[unit.id.value - 1];
         const fresh = vitalsOf(who, unit);
-        if (fresh.health == old.health && fresh.power == old.power && fresh.comboPoints == old.comboPoints)
+        if (fresh.health == old.health && fresh.power == old.power && fresh.comboPoints == old.comboPoints
+            && fresh.secondary == old.secondary)
             return;
         const close = unit.id == who || unit.id == player.target;
-        const urgent = fresh.health != old.health && (close || fresh.health == 0)
+        const urgent = fresh.secondary != old.secondary || fresh.health != old.health && (close || fresh.health == 0)
             || close && (fresh.power < old.power || fresh.comboPoints != old.comboPoints || lastGain[unit.id.value - 1] > old.at);
         if (!world.ended && !urgent && world.now - old.at < (close ? quietOwn : quietOther))
             return;
         *old = fresh;
-        send(who, Vitals(now, idOf(unit.id), fresh.health, fresh.power, fresh.comboPoints));
+        send(who, Vitals(now, idOf(unit.id), fresh.health, fresh.power, fresh.comboPoints, fresh.secondary));
     }
 
     // ---- the match

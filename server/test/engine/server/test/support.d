@@ -158,8 +158,8 @@ struct Client
     @Handles(messageInfoFor!SpawnUnit.states) void on(in SpawnUnit m)
     {
         assert(m.unit !in units);
-        Seen seen = {vitals: Vitals(m.tick, m.unit, m.health, m.power)};
-        seen.spawned = SpawnUnit(m.tupleof[0 .. $ - 1]);
+        Seen seen = {vitals: Vitals(m.tick, m.unit, m.health, m.power, 0, m.secondary)};
+        seen.spawned = SpawnUnit(m.tupleof[0 .. $ - 2], null, m.secondary);
         foreach (aura; m.auras)
             seen.auras[aura.slot] = aura;
         units[m.unit] = seen;
@@ -261,7 +261,7 @@ struct Client
         mustKnow(m.caster);
         auto auras = &units[m.unit].auras;
         if (m.change == AuraChange.applied)
-            (*auras)[m.slot] = AuraState(m.slot, m.spell, m.caster, m.stacks, m.remainingMs, m.durationMs);
+            (*auras)[m.slot] = AuraState(m.slot, m.spell, m.caster, m.stacks, m.remainingMs, m.durationMs, m.tickDamage);
         else
         {
             assert(m.slot in *auras && (*auras)[m.slot].spell == m.spell);

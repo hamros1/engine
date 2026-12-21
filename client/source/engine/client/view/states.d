@@ -7,6 +7,7 @@ import engine.core.time : toMs;
 import engine.game.defs : SpellId;
 import engine.game.events;
 import engine.game.unit : UnitId;
+import engine.game.powers : stageOf;
 import engine.game.world : World;
 import std.algorithm : any, max, min, remove;
 
@@ -141,49 +142,20 @@ struct States
         {
             if (world.ended || !unit.alive)
                 continue;
+            if (auto row = world.rules.secondary(unit.class_))
+            {
+                const level = stageOf(unit.powers[row.power].whole, world.maximumOf(unit, row.power));
+                if (level)
+                    foreach (ref look; tables.classes)
+                        if (look.class_ == unit.class_ && look.growthKit)
+                            show(look.growthKit, unit.id, unit.id, SpellId.init, 0, level, 0);
+            }
             foreach (ref aura; unit.auras)
             {
                 const state = tables.find(aura.spell).state;
-                if (!state)
-                    continue;
-                foreach (ref row; tables.effects)
-                {
-                    if (row.kit != state || aura.stacks < row.minStacks)
-                        continue;
-                    // A higher threshold replaces the smaller glow on the same hand.
-                    if (row.minStacks && tables.effects.any!(next => next.kit == state
-                        && next.kind == row.kind && next.point == row.point
-                        && next.minStacks > row.minStacks && next.minStacks <= aura.stacks))
-                        continue;
-                    State* found;
-                    foreach (ref s; items)
-                        if (!s.seen && s.target == unit.id && s.row == &row &&
-                            (s.caster && aura.caster ? s.caster == aura.caster : s.slot == aura.id))
-                        {
-                            found = &s;
-                            break;
-                        }
-                    if (!found)
-                    {
-                        State s = {target: unit.id, spell: aura.spell, row: &row};
-                        // A player entering sight may already be near the end of the aura.
-                        s.age = toMs(aura.length - (aura.ends - world.now));
-                        items ~= s;
-                        found = &items[$ - 1];
-                    }
-                    found.seen = true;
-                    found.caster = aura.caster;
-                    found.slot = aura.id;
-                    found.fall = 0;
-                    found.fade = 1;
-                    foreach (hit; landed)
-                        if (hit.target == unit.id && hit.caster == aura.caster && hit.spell == aura.spell)
-                        {
-                            const kit = tables.kit(state);
-                            found.size = hit.outcome == Outcome.critical ? kit.criticalSize : 1;
-                            found.light = hit.outcome == Outcome.critical ? kit.criticalLight : 1;
-                        }
-                }
+                if (state)
+                    show(state, unit.id, aura.caster, aura.spell, aura.id, aura.stacks,
+                        toMs(aura.length - (aura.ends - world.now)));
             }
         }
         landed = null;
@@ -195,6 +167,48 @@ struct States
             foreach (ref other; items[0 .. i])
                 if (other.target == s.target && other.row == s.row)
                     ++s.place;
+        }
+    }
+
+    private void show(uint state, UnitId target, UnitId caster, SpellId spell, uint slot, int level, float age)
+    {
+        foreach (ref row; tables.effects)
+        {
+            if (row.kit != state || level < row.minStacks)
+                continue;
+            // A higher threshold replaces the smaller glow on the same hand.
+            if (row.minStacks && tables.effects.any!(next => next.kit == state
+                && next.kind == row.kind && next.point == row.point
+                && next.minStacks > row.minStacks && next.minStacks <= level))
+                continue;
+            State* found;
+            foreach (ref s; items)
+                if (!s.seen && s.target == target && s.row == &row &&
+                    (s.caster && caster ? s.caster == caster : s.slot == slot))
+                {
+                    found = &s;
+                    break;
+                }
+            if (!found)
+            {
+                State s = {target: target, spell: spell, row: &row};
+                // A player entering sight may already be near the end of the aura.
+                s.age = age;
+                items ~= s;
+                found = &items[$ - 1];
+            }
+            found.seen = true;
+            found.caster = caster;
+            found.slot = slot;
+            found.fall = 0;
+            found.fade = 1;
+            foreach (hit; landed)
+                if (hit.target == target && hit.caster == caster && hit.spell == spell)
+                {
+                    const kit = tables.kit(state);
+                    found.size = hit.outcome == Outcome.critical ? kit.criticalSize : 1;
+                    found.light = hit.outcome == Outcome.critical ? kit.criticalLight : 1;
+                }
         }
     }
 }

@@ -33,7 +33,7 @@ package struct Told
     bool known;                         /// the unit is there for this player
     uint health;
     ushort power;
-    ubyte comboPoints;
+    ubyte comboPoints, secondary;
     Tick at;
 }
 

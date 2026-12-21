@@ -28,15 +28,6 @@ private enum melee = ClassId(3), caster = ClassId(4);
 private enum first = UnitId(1), other = UnitId(2);
 private enum impale = SpellId(55);
 
-package string[] sets()
-{
-    if (localSetting("../..", "wow").length)
-        return ["free", "wow"];
-    import std.stdio : writeln;
-    writeln("SKIPPED: testing repeated presses with WoW clips needs local/wow.txt");
-    return ["free"];
-}
-
 package struct Bodies
 {
     Side[] sides;
@@ -44,45 +35,28 @@ package struct Bodies
     uint swing, hit;
     size_t head;
 
-    this(string set)
+    static Bodies load()
     {
-        const content = Content.named("../..", set);
+        Bodies result;
+        const content = Content.named("../..", "free");
         const looks = content.load!LookTables;
         foreach (row; looks.spellSounds)
             if (row.spell == impale && row.moment == SpellMoment.land)
-                landing = row.sound;
-        assert(landing);
-        if (content.hasFiles)
+                result.landing = row.sound;
+        assert(result.landing);
+        const scene = content.load!SceneryTables;
+        foreach (ref row; scene.bodies)
+            if (row.class_ == melee || row.class_ == caster)
+                result.sides ~= Side(assemble(content.files, looks.motions, row, scene.heldItems,
+                    (path, mesh) => Fill.init), row.class_, barOf(looks, row.class_));
+        assert(result.sides.length == 2 && result.sides[0].class_ == melee);
+        result.head = find(result.sides[1].fighter.bones, BoneRole.head);
+        foreach (ref clip; result.sides[0].fighter.motions.entries[Motion.strikeDagger].variations)
         {
-            const scene = content.load!SceneryTables;
-            foreach (ref row; scene.bodies)
-                if (row.class_ == melee || row.class_ == caster)
-                    sides ~= Side(assemble(content.files, looks.motions, row, scene.heldItems,
-                        (path, mesh) => Fill.init), row.class_, barOf(looks, row.class_));
+            result.swing = holdAt(clip, result.hit);
+            assert(result.swing == 333 && result.hit == 433);
         }
-        else
-        {
-            // The skeleton and every variation from world.loadFighter, without a renderer.
-            const folder = localSetting("../..", "wow");
-            assert(folder.length);
-            auto files = clientFiles(name => &new OpenFile(folder ~ "/" ~ name).readAt);
-            enum path = "character/human/male/humanmale.m2";
-            const file = files.read(path);
-            const clips = readClips(file, looks.motions.map!(def => uint(def.clip)).array,
-                (number, variation) => files.read(clipPathOf(path, number, variation)));
-            auto body_ = new Fighter;
-            body_.bones = readBones(file);
-            body_.motions = MotionSet(looks.motions, clips);
-            foreach (id; [melee, caster])
-                sides ~= Side(body_, id, barOf(looks, id));
-        }
-        assert(sides.length == 2 && sides[0].class_ == melee);
-        head = find(sides[1].fighter.bones, BoneRole.head);
-        foreach (ref clip; sides[0].fighter.motions.entries[Motion.strikeDagger].variations)
-        {
-            swing = holdAt(clip, hit);
-            assert(swing == (set == "free" ? 333 : 200) && hit == (set == "free" ? 433 : 300));
-        }
+        return result;
     }
 }
 
@@ -93,9 +67,9 @@ private void press(Pair pair, Key key, uint ticks = 0)
     pair.run(ticks);
 }
 
-private Pair ready(string set, Bodies bodies)
+private Pair ready(Bodies bodies)
 {
-    auto pair = new Pair(true, melee, caster, 3, set, bodies.sides);
+    auto pair = new Pair(true, melee, caster, 3, "free", bodies.sides);
     press(pair, Key.tab, 2);
     press(pair, Key.digit2, 70);
     foreach (_; 0 .. 3)
@@ -156,9 +130,9 @@ private Sample[][2] observe(Pair pair, Bodies bodies, void delegate(uint) advanc
     return samples;
 }
 
-private Sample[][2] delayed(string set, Bodies bodies, uint repeat)
+private Sample[][2] delayed(Bodies bodies, uint repeat)
 {
-    auto pair = ready(set, bodies);
+    auto pair = ready(bodies);
     press(pair, Key.digit3);
     wire.CastAnswer[] answers;
     auto seen = observe(pair, bodies, (step) {
@@ -198,19 +172,16 @@ private void checkContact(const Sample[] side, Bodies bodies, size_t start, size
 
 unittest // Loss, 100 ms each way. A repeat during the thrust or while held cannot take it over.
 {
-    foreach (set; sets())
+    auto bodies = Bodies.load();
+    const once = delayed(bodies, 0);
+    checkContact(once[0], bodies, 1, 13);
+    checkContact(once[1], bodies, 13, 18);
+    foreach (repeat; [4u, 11u])
     {
-        auto bodies = Bodies(set);
-        const once = delayed(set, bodies, 0);
-        checkContact(once[0], bodies, 1, 13);
-        checkContact(once[1], bodies, 13, 18);
-        foreach (repeat; [4u, 11u])
-        {
-            const twice = delayed(set, bodies, repeat);
-            foreach (i, side; twice)
-                foreach (frame, ref sample; side)
-                    assert(sample == once[i][frame], text(set, " repeat ", repeat, " view ", i, " frame ", frame + 1));
-        }
+        const twice = delayed(bodies, repeat);
+        foreach (i, side; twice)
+            foreach (frame, ref sample; side)
+                assert(sample == once[i][frame], text(" repeat ", repeat, " view ", i, " frame ", frame + 1));
     }
 }
 
@@ -233,11 +204,11 @@ private void send(T)(Pair pair, T message)
 
 private enum Replies { serverOnly, firstRefused, bothRefused, secondRefused }
 
-private Sample[][2] replay(string set, Bodies bodies, Replies replies, bool split)
+private Sample[][2] replay(Bodies bodies, Replies replies, bool split)
 {
     import engine.game.launch : trigger;
 
-    auto pair = new Pair(false, melee, caster, 3, set, bodies.sides);
+    auto pair = new Pair(false, melee, caster, 3, "free", bodies.sides);
     press(pair, Key.tab);
     void predict()
     {
@@ -278,35 +249,32 @@ private Sample[][2] replay(string set, Bodies bodies, Replies replies, bool spli
 
 unittest // Refusals on either side of an acceptance, both in one read and across a read boundary.
 {
-    foreach (set; sets())
+    auto bodies = Bodies.load();
+    foreach (split; [false, true])
     {
-        auto bodies = Bodies(set);
-        foreach (split; [false, true])
+        const control = replay(bodies, Replies.serverOnly, split);
+        const second = replay(bodies, Replies.firstRefused, split);
+        const firstAccepted = replay(bodies, Replies.secondRefused, split);
+        const neither = replay(bodies, Replies.bothRefused, split);
+        const launch = split ? 9 : 8;
+        foreach (i; 0 .. 2)
         {
-            const control = replay(set, bodies, Replies.serverOnly, split);
-            const second = replay(set, bodies, Replies.firstRefused, split);
-            const firstAccepted = replay(set, bodies, Replies.secondRefused, split);
-            const neither = replay(set, bodies, Replies.bothRefused, split);
-            const launch = split ? 9 : 8;
-            foreach (i; 0 .. 2)
+            checkContact(control[i], bodies, launch, launch + 5);
+            checkContact(firstAccepted[i], bodies, i ? launch : 1, i ? launch + 5 : launch);
+            foreach (j, ref sample; second[i])
             {
-                checkContact(control[i], bodies, launch, launch + 5);
-                checkContact(firstAccepted[i], bodies, i ? launch : 1, i ? launch + 5 : launch);
-                foreach (j, ref sample; second[i])
+                if (j + 1 >= launch)
                 {
-                    if (j + 1 >= launch)
-                    {
-                        const expected = control[i][j];
-                        // Only the owner used an additional local strike number before the refusal.
-                        assert(sample.time == expected.time && sample.trailAge == expected.trailAge);
-                        assert(sample.hits == expected.hits);
-                        assert(sample.sounds == expected.sounds && sample.flashes == expected.flashes);
-                        assert(sample.target == expected.target);
-                    }
-                    assert(!neither[i][j].hits && !neither[i][j].sounds && !neither[i][j].flashes);
-                    if (i || j + 1 >= 8)
-                        assert(!neither[i][j].strike && neither[i][j].time == -1);
+                    const expected = control[i][j];
+                    // Only the owner used an additional local strike number before the refusal.
+                    assert(sample.time == expected.time && sample.trailAge == expected.trailAge);
+                    assert(sample.hits == expected.hits);
+                    assert(sample.sounds == expected.sounds && sample.flashes == expected.flashes);
+                    assert(sample.target == expected.target);
                 }
+                assert(!neither[i][j].hits && !neither[i][j].sounds && !neither[i][j].flashes);
+                if (i || j + 1 >= 8)
+                    assert(!neither[i][j].strike && neither[i][j].time == -1);
             }
         }
     }

@@ -2,7 +2,7 @@
 module engine.server.auraplaces;
 
 import engine.core.time : Tick, toMs;
-import engine.game.defs : SpellId;
+import engine.game.defs : AuraKind, SpellId;
 import engine.game.events : AuraEnd;
 import engine.game.rules : Rules;
 import engine.game.unit : Aura, forever, UnitId;
@@ -22,7 +22,7 @@ struct AuraPlaces
         UnitId caster;
         ubyte number;
         Tick ends;
-        uint lengthMs;
+        uint lengthMs, tickDamage;
     }
 
     private Place[most] places;
@@ -79,7 +79,7 @@ struct AuraPlaces
         AuraState[] states;
         foreach (slot, ref place; places)
             if (place.id)
-                states ~= AuraState(cast(ubyte) slot, place.spell.value, fitting!ushort(place.caster.value), place.number, remaining(place, now), place.lengthMs);
+                states ~= AuraState(cast(ubyte) slot, place.spell.value, fitting!ushort(place.caster.value), place.number, remaining(place, now), place.lengthMs, place.tickDamage);
         return states;
     }
 
@@ -87,7 +87,7 @@ struct AuraPlaces
     {
         const place = &places[slot];
         AuraChanged message = {slot: cast(ubyte) slot, change: change, spell: place.spell.value, caster: fitting!ushort(place.caster.value),
-            stacks: place.number, remainingMs: remaining(*place, now), durationMs: place.lengthMs};
+            stacks: place.number, remainingMs: remaining(*place, now), durationMs: place.lengthMs, tickDamage: place.tickDamage};
         return message;
     }
 
@@ -100,7 +100,11 @@ struct AuraPlaces
     private static bool fill(ref Place place, const Rules rules, const ref Aura aura)
     {
         const number = rules.spell(aura.spell).maxStacks > 1 ? aura.stacks : aura.charges;
-        const next = Place(aura.id, aura.spell, aura.caster, number, aura.ends, toMs(aura.length));
+        uint tickDamage;
+        foreach (ref effect; aura.effects)
+            if (rules.effect(effect.def).aura == AuraKind.periodicDamage)
+                tickDamage = cast(uint) effect.amount;
+        const next = Place(aura.id, aura.spell, aura.caster, number, aura.ends, toMs(aura.length), tickDamage);
         if (place == next)
             return false;
         place = next;

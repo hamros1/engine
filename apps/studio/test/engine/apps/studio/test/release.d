@@ -19,9 +19,9 @@ private void press(Pair pair, Key key)
     pair.key(0, key, false);
 }
 
-private Pair running(bool delayed = false, string set = "free")
+private Pair running(bool delayed = false)
 {
-    auto pair = new Pair(delayed, caster, melee, 12, set);
+    auto pair = new Pair(delayed, caster, melee, 12, "free");
     press(pair, Key.tab);
     pair.key(0, Key.w);
     pair.run(12);
@@ -30,10 +30,9 @@ private Pair running(bool delayed = false, string set = "free")
 
 unittest // Direct: stopped input and request together. With seeds 31/32 the request arrives one tick early.
 {
-    foreach (set; ["free", "wow"])
     foreach (delay; [false, true])
     {
-        auto pair = running(delay, set);
+        auto pair = running(delay);
         auto client = &pair.connections[0].client;
         auto w = pair.matches.stateOf(client.welcome.session);
         auto own = UnitId(client.world.area.you);
@@ -204,29 +203,26 @@ unittest // Only a live ground transition on a movement-sensitive wind-up identi
 
 unittest // Offset 1. Press at 57, guess 58 at +8. The real stop arrives at +9, too late.
 {
-    foreach (set; ["free", "wow"])
+    auto pair = new Pair(true, caster, melee, 12, "free");
+    pair.run(17);
+    press(pair, Key.tab);
+    pair.key(0, Key.w);
+    pair.run(12);
+    pair.key(0, Key.w, false);
+    auto client = &pair.connections[0].client;
+    assert(client.world.own.state.lastInput == 57);
+    press(pair, Key.digit3);
+    int answers;
+    foreach (t; 1 .. 36)
     {
-        auto pair = new Pair(true, caster, melee, 12, set);
-        pair.run(17);
-        press(pair, Key.tab);
-        pair.key(0, Key.w);
-        pair.run(12);
-        pair.key(0, Key.w, false);
-        auto client = &pair.connections[0].client;
-        assert(client.world.own.state.lastInput == 57);
-        press(pair, Key.digit3);
-        int answers;
-        foreach (t; 1 .. 36)
+        pair.run(1);
+        assert(!client.world.casts.shown.spell);
+        assert(!pair.connections[1].client.world.units[client.world.area.you].casting.spell);
+        foreach (answer; client.world.answers)
         {
-            pair.run(1);
-            assert(!client.world.casts.shown.spell);
-            assert(!pair.connections[1].client.world.units[client.world.area.you].casting.spell);
-            foreach (answer; client.world.answers)
-            {
-                ++answers;
-                assert(answer.request == 1 && answer.tick == 71 && t == 15 && answer.result == CastResult.moving);
-            }
+            ++answers;
+            assert(answer.request == 1 && answer.tick == 71 && t == 15 && answer.result == CastResult.moving);
         }
-        assert(answers == 1 && !client.world.casts.canStop);
     }
+    assert(answers == 1 && !client.world.casts.canStop);
 }

@@ -29,6 +29,7 @@ struct UnitView
     Vec4 portrait;                  /// the piece of the picture with all classes
     int health, maxHealth;
     int power, maxPower;
+    string powerLabel;
     Vec4 powerColour;
     CastView cast_;
     AuraView[] auras;
