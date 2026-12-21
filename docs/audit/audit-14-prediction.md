@@ -319,3 +319,29 @@ are steps of that run. The server advances before each client's next picture.
   0.533 to x = 2. At 77 the reliable end arrives after local completion. At 78
   the owner corrects 6.4 physically and 6.072 visibly to x = −4.4. The earlier
   Lunge case at 18 yards still gives its own 8.836-yard visible reversal.
+
+### Facing during remote travel
+
+Our rule. Online.use passes the selected unit's wire number from MatchView
+at the key press. Only if whyNot first returns notFacing, Feedback.facingDisputed
+checks that unit's latest public pose. Require a living enemy still in the
+picture, travelling, with a report at least as recent as the last snapshot
+and newer than the delayed view time. Use the existing Track delay and the
+match clock. Compare the same physical owner with that position using faces
+and inRange. Do not extrapolate or consult later messages.
+
+If both tests pass, submit once as uncertain. Keep the press feedback and
+request number for Escape. Wait for authority before predicting any outcome.
+Visibility, range and earlier failures retain their priority. The server
+still checks sight, resources and combo points after facing, and owns queue
+admission. An ordinary local success still predicts immediately.
+
+In the Court chase (seed 1007, lines 31 and 32, both seats), the tick 30
+Bind press saw the enemy at x = −1.125 and the owner physically at −0.133332.
+At view tick 97 the client already had the enemy's travelling tick 99 report
+at −0.0625. The reliable end at 101 was still absent. The old client sent
+nothing. Request 2 now reached the gate before server step 121. The server
+checked a three-yard gap and launched at fixture tick 41. The root applied
+then, the owner received the answer at 47 and the recorded HUD showed the
+root at 48. Direct play predicted normally. Either Dash alone still failed
+locally. See Studio's travelfacing tests for the two sets and both seats.

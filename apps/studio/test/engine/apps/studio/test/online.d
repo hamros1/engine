@@ -25,7 +25,7 @@ import engine.game.rules : Rules;
 import engine.net : LinkSimulation, memoryPair, simulate;
 import engine.protocol.messages : CastEnd, CastResult;
 import engine.server.area : AreaDef;
-import engine.server.gate : Admission, Gate, GateRules;
+import engine.server.gate : Admission, FromGate, Gate, GateRules;
 import engine.server.matches : Character, MatchPlan, Matches;
 import std.math : abs;
 import std.sumtype : match;
@@ -43,7 +43,8 @@ package final class Pair
     double seconds = 0;
     uint steps;
 
-    this(bool delayed, ClassId first = rogue, ClassId second = mage, float apart = 32, string set = "", Side[] sides = null)
+    this(bool delayed, ClassId first = rogue, ClassId second = mage, float apart = 32, string set = "", Side[] sides = null,
+        ulong battleSeed = 2, bool reverse = false, float rightFacing = float.nan)
     {
         const content = Content.named(root, set);
         const looks = content.load!LookTables;
@@ -55,9 +56,15 @@ package final class Pair
         left.position.y = -3;                                // clear of the pillar
         right.position = left.position + Vec3(apart, 0, 0);    // default one yard inside Frostbolt's reach
         const areas = content.load!Areas;
+        import std.algorithm : swap;
+        import std.math : isNaN;
+        if (!isNaN(rightFacing))
+            right.facing = rightFacing;
+        if (reverse)
+            swap(left, right);
         auto plan = MatchPlan(areas.areas[0], rules, place.collision, rules.tables.matchModes[0].id, 1, [left, right]);
         gate = new Gate(GateRules.init, ticket => Admission(true, ticket[0]));
-        matches = new Matches(plan, account => account == 'A' ? Character("First", first, 80) : Character("Second", second, 80), 1);
+        matches = new Matches(plan, account => account == 'A' ? Character("First", first, 80) : Character("Second", second, 80), battleSeed - 1);
 
         // 498 units on the real actionBar row, even in a tall half-window.
         assert(abs(hudOf(looks, content).fitBar(684) - 684.0 / 498) < 0.00001);
@@ -92,7 +99,7 @@ package final class Pair
         {
             auto pair = memoryPair();
             gate.connected(pair.server);
-            auto link = delayed ? simulate(pair.client, LinkSimulation(100, 0, 2, 100), 31 + i, () => seconds) : pair.client;
+            auto link = delayed ? simulate(pair.client, LinkSimulation(100, 0, 2, 100), 31 + (reverse ? 1 - i : i), () => seconds) : pair.client;
             connections[i] = new Online(link, i ? "B" : "A", rules, place.collision);
             auto speaker = new Speaker(new Mixer, looks.sounds, looks.soundGroups, new SoundData[][](looks.sounds.length));
             fight = new Fight(place, rules, sides, spellNamesIn(content, looks), Vec3.init,
@@ -102,12 +109,15 @@ package final class Pair
         run(40);
     }
 
-    void run(uint count)
+    void run(uint count, scope void delegate(const FromGate[]) inspect = null)
     {
         foreach (_; 0 .. count)
         {
             seconds = ++steps / 60.0;
-            matches.step(gate, gate.poll(seconds, &matches.tickOf), seconds);
+            auto batch = gate.poll(seconds, &matches.tickOf);
+            if (inspect)
+                inspect(batch);
+            matches.step(gate, batch, seconds);
             gate.flush();
             foreach (fight; windows)
                 fight.advance(1.0f / 60, [1600, 900]);

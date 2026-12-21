@@ -673,3 +673,9 @@ press directions without sampling movement. UseSpell and a queued Cast retain th
 input by value. game.travel.resolveTravel gets velocity and distance from the input or
 enemy. displace passes both to beginTravel. Only stepBody advances a path. A disputed
 position can withhold local travel prediction without withholding a valid request.
+
+For a local facing refusal only, client.predict.feedback can check the same
+visible enemy's newer travelling position against the physical owner. Permit
+uncertain submission only if the owner faces that position and it remains
+in range. Never replace the interpolated target in MatchView or predict a
+cast on this evidence.

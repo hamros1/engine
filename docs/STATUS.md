@@ -6,6 +6,7 @@ See [the rules](audit/living-weapon-numbers.md#part-4-dash) and
 Rebuild both ends for CastSpell. Against `d5a833d`, the 42,000 movement records,
 528 timing and 80 ordering cases matched. All 254 comparisons passed with
 [only the calculated wire differences](audit/audit-8-connection.md#directional-cast-check).
+See also [facing during remote travel](audit/audit-14-prediction.md#facing-during-remote-travel) for the narrow exception to local refusal.
 
 **Step 4d1 part 4 adds both Lunges on button 7.** Hampus played `202100a` and approved
 the Lunge merge after the direct stop fix. The [play guide](#playing-the-living-weapon)
