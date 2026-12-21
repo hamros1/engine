@@ -17,6 +17,10 @@ If only the effect or the costume of a scene can be recognised, the ability is n
 ## The living weapon
 
 - **Two layers of talents** (**the user agreed to this direction on 21 December 2026**; its talents are not chosen): a real tree chosen before the match, where a player makes a version of their own, and the three agreed rows as quick choices during it. The test for each talent: does it change a decision for you, a teammate or the opponent, and can its price be said in one sentence? A little of the other spec may be taken, for a price, or everybody takes the best defence of both. Plan the tree after the stop "is it fun". Until then no code may count on three rows or two choices.
+- **What the famous builds of WoW teach** (eleven read on 21 December 2026). Loved: one planned moment (Presence of Mind and Pyroblast), hard timing (Shatter), saving up what hurts you (Reckoning), an unexpected role (Shockadin). Hated by whoever faced them: random stuns, drained mana, no weakness.
+  So: a talent changes the plan; its price is felt in the same fight; the opponent sees it and has an answer; luck gives a chance and never a stun; never strong survival, damage and escape together.
+- **Ways to play it, not agreed:** *patient armour* (let Harden be broken, strike back; answer: do not hit it), *one great blow* (all for one fast Beam; little left for Harden), *close-range caster* (Burst and a late Lunge), *the hunter* (always near, holds worse), *thrown blades* (a melee with Shard; answer: count the growths).
+  Suspect: two charges of Lunge may be what everybody takes.
 - **Harden the body or grow blades:** a form to switch between under pressure, like the stances and Presences that WoW's players miss. Less damage while it protects, and the opponent sees it. A new ability, so only with a yes.
 - **When talents unlock:** for both teams at once, so that the leader does not run away. In the arena after each round, and the loser chooses last.
 - **Overgrowth gives reach** instead of damage, or pulls back whoever runs.
