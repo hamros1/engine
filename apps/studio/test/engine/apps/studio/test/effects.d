@@ -417,9 +417,10 @@ unittest // Check the drawn head against the real critical flinch at contact, th
     auto fighter = armed();
     const head = find(fighter.bones, BoneRole.head);
     const pivot = fighter.bones[head].pivot;
-    foreach (attacker; 0 .. 2)
+    foreach (trial; 0 .. 3) // Open Impale, Beam, then stationary Impale against the east wall.
     {
-        auto pair = new Pair(false, melee, caster, 3, "free");
+        const attacker = trial % 2, left = trial == 2 ? 22 - 1f / 3 - 3 : float.nan;
+        auto pair = new Pair(false, melee, caster, 3, "free", null, 2, false, float.nan, left);
         auto fight = pair.windows[attacker];
         const victim = attacker == 0 ? second : first;
         pair.key(attacker, Key.tab);

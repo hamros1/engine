@@ -1,12 +1,15 @@
 /// What to show for a local cast while the server's answers and events arrive.
 module engine.client.predict.feedback;
 
-import engine.client.state : ClientState;
+import engine.client.state : ClientState, Picture;
+import engine.client.view.track : Track;
 import engine.game.cast_ : mayQueue, needsMovementDecision, timesOf, whyNot;
-import engine.game.defs : CastBreak, SpellId;
+import engine.game.control : MoveInput, travels;
+import engine.game.defs : CastBreak, SpellFlag, SpellId;
 import engine.game.events;
 import engine.game.movement : canLand;
-import engine.game.unit : Medium, UnitId;
+import engine.game.space : faces, inRange;
+import engine.game.unit : Medium, Unit, UnitId;
 import engine.game.world : World;
 import wire = engine.protocol.messages;
 import std.sumtype : match;
@@ -22,18 +25,62 @@ struct Feedback
             reason == CastFailure.cannotMove || reason == CastFailure.notFacing || reason == CastFailure.notInSight || reason == CastFailure.moving;
     }
 
+    // whyNot already checked this enemy at the interpolated position. The
+    // latest report can contradict that facing test without predicting a hit.
+    private static bool facingDisputed(const ref Picture picture, World world, const ref Unit caster,
+        SpellId spell, UnitId target, ushort number)
+    {
+        const seen = number in picture.units;
+        if (!seen || number == picture.area.you || !seen.vitals.health || !seen.flags.has(wire.MoverFlag.alive) ||
+            !seen.pose.travelling || seen.pose.at.number < picture.lastSnapshot ||
+            seen.pose.at.number <= world.now.number - Track.delay)
+            return false;
+        auto enemy = world.unit(target);
+        enemy.body_.position = seen.pose.position;
+        return faces(caster, enemy, world.rules.combat.castArc) &&
+            inRange(world, caster, enemy, world.rules.spell(spell));
+    }
+
+    /// The displayed target can be inside the minimum after the server
+    /// has already pushed it away. Never place it at a guessed endpoint.
+    private static bool rangeDisputed(const ref Picture picture, World world, const ref Unit caster,
+        SpellId spell, UnitId target, ushort number)
+    {
+        const row = world.rules.spell(spell);
+        if (!row.flags.has(SpellFlag.centreRange))
+            return false;
+        const seen = number in picture.units;
+        if (!seen || number == picture.area.you || !seen.vitals.health || !seen.flags.has(wire.MoverFlag.alive) ||
+            seen.pose.at.number < picture.lastSnapshot || seen.pose.at.number <= world.now.number - Track.delay)
+            return false;
+        if (seen.pose.travelling)
+            return true;
+        if (!seen.track.shown(world.now.number).travelling)
+            return false;
+        auto enemy = world.unit(target);
+        enemy.body_.position = seen.pose.position;
+        return inRange(world, caster, enemy, row);
+    }
+
     CastFailure press(ref ClientState client, World world, UnitId own, SpellId spell, UnitId target,
         ushort number, out wire.CastSpell message, out bool predictInstant, bool pendingJump = false,
-        bool pendingRelease = false, uint stopInput = 0)
+        bool pendingRelease = false, uint stopInput = 0,
+        MoveInput travelInput = MoveInput.init)
     {
         auto caster = world.unit(own);
-        const reason = whyNot(world, caster, spell, target, false);
+        const reason = whyNot(world, caster, spell, target, false, false, travelInput);
+        const displacement = world.rules.displacement(spell);
+        if (displacement && !world.rules.needsTarget(spell) && !travels(travelInput.buttons))
+            return reason;
         // The target of combo points is not on the wire. Let the server check it.
         const unknownTarget = reason == CastFailure.needsComboPoints && caster.comboPoints;
         bool queued = mayQueue(world, caster, spell, reason);
         const owner = client.world.own;
         const disputed = owner && (owner.movementUncertain ||
-            (reason == CastFailure.cannotMove && owner.provisionalFlight));
+            ((!reason || reason == CastFailure.outOfRange) && world.rules.needsTarget(spell) && owner.awaitingTravel) ||
+            (reason == CastFailure.outOfRange && rangeDisputed(client.world, world, caster, spell, target, number)) ||
+            (reason == CastFailure.cannotMove && owner.provisionalFlight) ||
+            (reason == CastFailure.notFacing && facingDisputed(client.world, world, caster, spell, target, number)));
         // A wind-up may reach the server on landing or takeoff. An otherwise
         // queueable global cooldown can also end by this input (see below).
         const boundary = (pendingRelease && !pendingJump && caster.body_.medium == Medium.ground &&
@@ -56,7 +103,7 @@ struct Feedback
         if (disputed || boundary)
         {
             const row = world.rules.spell(spell);
-            if (world.rules.needsTarget(spell) ||
+            if (displacement || world.rules.needsTarget(spell) ||
                 (row.castBreaks.has(CastBreak.move) && timesOf(world, caster, row).castMs))
             {
                 message = client.press(spell, number, 0, 0, true);

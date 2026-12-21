@@ -120,3 +120,6 @@ picture = sprint.rgba
 
 [living_weapon_caster_lunge]
 picture = sprint.rgba
+
+[living_weapon_dash]
+picture = sprint.rgba

@@ -12,12 +12,12 @@ struct Actions
     bool shift;
     private bool control;
 
-    bool toggle, press, next, attack, escape;
+    bool toggle, press, next, attack, escape, directional;
     size_t slot;
 
     void handle(const InputEvent event)
     {
-        toggle = press = next = attack = escape = false;
+        toggle = press = next = attack = escape = directional = false;
         if (event.key == Key.leftControl || event.key == Key.rightControl)
             control = event.kind == InputEvent.Kind.keyDown;
         if (event.kind == InputEvent.Kind.focusLost)
@@ -38,6 +38,7 @@ struct Actions
             press = true;
             slot = event.key - Key.digit1;
             break;
+        case Key.f: directional = true; break;
         case Key.tab: next = true; break;
         case Key.t: attack = true; break;
         case Key.escape: escape = true; break;

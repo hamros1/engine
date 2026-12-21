@@ -4,6 +4,7 @@ module engine.game.unit;
 import engine.core.ids : Id;
 import engine.core.math : Vec3;
 import engine.core.time : Tick, Ticks;
+import engine.game.control : MoveInput;
 import engine.game.defs;
 
 alias UnitId = Id!"unit";
@@ -16,6 +17,21 @@ struct Travel
     Vec3 velocity;
     float remaining = 0;
     uint serial, request;
+    bool forced;
+}
+
+/// A committed path, even if replaced before the next snapshot.
+struct TravelCommit
+{
+    Travel path;
+    Vec3 position;
+}
+
+/// Reserved by a hit until the end of this step. No source tracking.
+struct PendingForce
+{
+    Vec3 velocity;
+    float distance = 0, speed = 0;
 }
 
 /// Positions are in yards, z points up, and a facing of 0 looks along x and grows counter-clockwise.
@@ -25,7 +41,7 @@ struct Body
     float facing = 0;
     Vec3 direction;     /// where it wants to go: length 1, or 0 to stand
     bool jump;          /// wants to, in the next step
-    Vec3 velocity;      /// yards per second
+    Vec3 velocity;      /// in forced flight XY retains ordinary momentum and Z is the actual vertical speed
     Medium medium;
     Travel travel;
 }
@@ -76,6 +92,7 @@ struct Cast
     Ticks length;
     uint request;           /// the player's number for it, or 0
     uint[] bonuses;         /// full stack bonuses present at the start
+    MoveInput travelInput;  /// queued direction, independent of later movement
 }
 
 /// One unstarted request, bound to one numbered neutral input.
@@ -131,6 +148,16 @@ struct Unit
     Body body_;
     bool tookOff;                  /// actual impulse this step, before collision
     bool travelled;               /// includes the last moving step
+    bool forcedStep;              /// includes the last forced step
+    uint movingSerial;            /// zero if no path entered movement
+    TravelCommit[] travelStarts;    /// this step, in commit order
+    PendingForce pendingForce;
+
+    void recordStart() @safe
+    {
+        travelStarts ~= TravelCommit(body_.travel, body_.position);
+    }
+
     int health;
     PowerPool[Power.max + 1] powers;
     double[Stat.max + 1] stats = 0;

@@ -191,6 +191,14 @@ struct Mover
         return false;
     }
 
+    /// A real launch ahead of the restored owner position. A reservation
+    /// alone, an inherited path and a move predicted at press do not qualify.
+    bool awaitingTravel() const
+    {
+        return now.alive && travelRequest > lastPrediction && latestTravel != ended.serial &&
+            startedAt > anchorReport.state.at;
+    }
+
     /// Explicit disputes only. A matching outcome needs no confirmation delay.
     bool movementUncertain() const
     {

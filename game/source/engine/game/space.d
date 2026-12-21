@@ -106,5 +106,7 @@ MoveLimits limitsOf(const World world, const ref Unit unit) @safe
 void move(World world, ref Unit unit) @safe
 {
     unit.travelled = unit.body_.travel.remaining > 0;
+    unit.movingSerial = unit.travelled ? unit.body_.travel.serial : 0;
+    unit.forcedStep = unit.travelled && unit.body_.travel.forced;
     unit.tookOff = stepBody(world.map, world.rules.movement, unit.body_, limitsOf(world, unit));
 }

@@ -3,6 +3,7 @@ module engine.apps.studio.fight;
 
 import engine.client.online : Online;
 import engine.apps.studio.partner : Partner;
+import engine.apps.studio.practice : Practice;
 import engine.client.view.fighter : Fighter, Side;
 import engine.apps.studio.world : Place;
 import engine.client.camera : FollowCamera;
@@ -56,7 +57,8 @@ final class Fight
 
     this(const(Place)* place, const Rules rules, const(Side)[] sides, const string[SpellId] names, Vec3 start,
         Stage delegate() newStage, const Looks looks, Hud hud, string circle, const SoundTables soundTables, Speaker speaker,
-        Online online = null, VisualTables visuals = VisualTables.init, float shakeScale = 1)
+        Online online = null, VisualTables visuals = VisualTables.init, float shakeScale = 1,
+        Practice practice = null)
     {
         this.place = place;
         this.rules = rules;
@@ -72,6 +74,7 @@ final class Fight
             online.begin(sides);
         else
         {
+            partner.practice = practice;
             play.own = UnitId(1);
             play.bar = sides[0].bar;
             play.actions.controls.camera = FollowCamera(sides[0].fighter.eyes, rules.movement.bodyHeight);
@@ -84,6 +87,11 @@ final class Fight
     {
         import std.math : PI;
 
+        last = null;
+        play.notices = null;
+        play.presentation.hud.clearFeedback();
+        if (partner.practice)
+            partner.practice.reset();
         play.world = new World(rules, place.collision, rules.tables.matchModes[0].id, cast(ulong)(play.elapsedSteps * 1000 / ticksPerSecond) + 1);
         play.presentation.speaker.hush();
         before = null;

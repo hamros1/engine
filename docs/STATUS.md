@@ -1,5 +1,49 @@
 # Status
 
+**Combined solo playtest.** [Start a rematch](#practice-in-one-window). Both Lunges, Dash,
+instant Pin, the shared tendril and Impale knockback are active. Both types
+of travel use the same ordered transitions. Camera and smoothing are unchanged.
+
+**Shared tendril experiment for review.** On this branch, launching Lash gives
+up the attacker's Bind, even on a miss or against a different enemy. Both still
+cost 25 Energy. Loading now rejects mixed-target holds and a releasing
+spell that refunds on a miss. Compare [the rematches](audit/living-weapon-numbers.md#shared-tendril-at-ordinary-cost)
+with `b556010`. A scripted exchange cannot settle whether this choice is fun.
+
+**Action bar.** An accepted action outside the global cooldown keeps the
+running [sweep](audit/audit-14-prediction.md#the-global-cooldown-sweep-across-other-actions)
+on its original interval, including when both answers arrive together for
+a queued cast. Server timers and submission are unchanged.
+
+**Travel review on b556010.** The server keeps both serials at a same-step turnaround.
+A confirmed move can send a disputed range check to the server once without
+predicting a hit. See [the timing case](audit/audit-14-prediction.md#a-press-behind-confirmed-travel).
+
+See [the three alignments](audit/audit-8-connection.md#same-step-replacement).
+
+**Impale review.** Count queued direct force only at zero effective cast time.
+See [same-step order](audit/living-weapon-numbers.md#same-step-cast-order).
+Ground sweeps report geometry only. Travel and landing decide how to respond.
+[Exact wall contact](audit/movement-foundation.md#forced-endpoint-contact) releases force on the contact step.
+
+**Impale in the combined playtest.** Rebuild both ends. See
+[the instructions](#playing-the-living-weapon), [rules](audit/living-weapon-numbers.md#part-4-impale-knockback-in-shared-simulation),
+[wire](audit/audit-8-connection.md#forced-movement) and [both views](../apps/studio/test/engine/apps/studio/test/forceonline.d).
+Both versions move the victim up to five yards. The original Pin stays.
+Under simulated loss the victim can see the whole shove in a single picture.
+After an open shove from 4.75 yards, try 7 as soon as the target stops.
+The first legal Lunge uses the existing travel submission check, even
+while the displayed target is still too close. At a wall it can stay too
+close in the simulation too. There is no automatic retry.
+
+**Directional Dash in review.** Both Living Weapon specs use F with a movement direction.
+See [the rules](audit/living-weapon-numbers.md#part-4-dash) and
+[the delayed queue and Pin measurements](audit/audit-14-prediction.md#directional-dash).
+Rebuild both ends for CastSpell. Against `d5a833d`, the 42,000 movement records,
+528 timing and 80 ordering cases matched. All 254 comparisons passed with
+[only the calculated wire differences](audit/audit-8-connection.md#directional-cast-check).
+See also [facing during remote travel](audit/audit-14-prediction.md#facing-during-remote-travel) for the narrow exception to local refusal.
+
 **Step 4d1 part 4 adds both Lunges on button 7.** Hampus played `202100a` and approved
 the Lunge merge after the direct stop fix. The [play guide](#playing-the-living-weapon)
 covers both specs and the temporary Sprint picture and sound. See the [rules](audit/living-weapon-numbers.md#part-4-both-lunges-21-december-2026),
@@ -13,7 +57,7 @@ stops local travel when the matching reliable end arrives. Direct Pin corrected
 0.7 yards physically and 0.105 in one picture. With 100 ms delay each way and 2% simulated
 loss, the end and snapshot arrived together. The owner still reversed 8.836 yards in one
 picture. Keep immediate prediction and the existing smoothing.
-Keep Dash, knockback, landing association, animation and smoothing separate.
+Landing association, animation experiments and smoothing changes remain separate.
 
 Against main `5649513`, all 42,000 movement records, 528 timing and 80 ordering
 cases match. Of the 254 comparisons, 246 match directly and eight traces match
@@ -222,7 +266,23 @@ apps/studio/studio online Olaf/living_weapon_caster --loss
 Press Tab to select the other player. Keys 1–5 give melee Slash, Rend, Impale, Bind and Lash, and caster Shard,
 Infest, Beam, Burst and Pin. Both have Harden on 6 and **Lunge on 7**.
 
-Stand on solid ground and face a visible enemy 8–25 yards away with clear sight. Press 7.
+To try Impale, start facing a stationary enemy just inside melee reach. Press
+3. The cast lasts 1.5 s. On an open hit from 4.75 yards the new gap is 9.75.
+Try 7 once as the shove ends. From two yards the new
+gap is seven. Try backing the victim against the wall, then 3 and 5 against a
+new Beam. Repeat during an actual jump. For an earned instant use Rend and
+three qualifying Slashes before 3. Your own Rend must still be active
+when each Slash lands. A dodge gives no stack. Look for the lit button
+on your own bar.
+
+To try Dash alone, run the server and both clients above. Leave one window idle.
+In the other window, without selecting anyone, hold W, S, Q or E and tap F.
+Release the movement key to see the endpoint. Try W and Q together after the
+15 s cooldown. Both specs travel 8 yards in 0.25 s on clear ground, even backwards.
+Turning during the move leaves the direction unchanged. A wall or ledge stops it.
+There is no Dash button or cooldown indicator yet. A stationary press fails.
+
+For Lunge, stand on solid ground and face a visible enemy 8–25 yards away with clear sight. Press 7.
 Melee rushes toward the enemy's position at launch, stopping 1.5 yards short. The caster
 springs 15 yards away. Neither follows a moving target. Walls and ledges can stop either
 move early. Both are free, have a 15 s cooldown and use no global cooldown.
@@ -253,7 +313,7 @@ It does not see every shortcut: a new command word without dashes, or a `bool` f
 | Part | State |
 |---|---|
 | `core`, `tools/checkdeps`, `tools/check.sh` | Done for what exists. Tested on Linux only; **Windows has never been built** |
-| `game`: fight | Frost mage, combat rogue and the first eleven abilities of the living weapon, with any number of sides. Missing: healing, silence, forms, stack groups, respawn |
+| `game`: fight | Frost mage, combat rogue and the living weapon's first eleven abilities, both Lunges and Dash, with any number of sides. Missing: healing, silence, forms, stack groups, respawn |
 | `game`: movement, collision, line of sight | Done on one small arena: running, jumping, steps, slopes, swimming. Missing: falling damage, doors, moving platforms |
 | `client`: world from messages | `ClientState` follows a match through the generated dispatcher. Visible units, auras by slot, casts, vitals, cooldowns and match results come from the server. The client rounds facing before predicting, replays inputs, tracks others and takes back a refused cast by request number. Studio's online mode draws that picture. The offline fight and script remain available |
 | `client`: screens | Player and target with health, power, cast bar, auras and combo points; twelve buttons with cooldown, range, power, stored uses and stack alerts; own auras; error lines; numbers over whoever is hit; nameplates, with the target's cast (V: enemies, Shift+V: friends). Places, sizes and pictures are WoW's, as rows in `data/ui`; names and icons of spells in `data/look`. Missing: mouse-over and clicks on nameplates, clicks on frames and buttons, the bar's art, the flash when a cooldown ends, the fade of combo points, the second ring when an attack begins |
@@ -524,8 +584,8 @@ remain available. The separate receive-order baseline checks all 214 Rogue and M
 Hampus approved the free-set playtest of the melee and caster on 20 December 2026.
 [Part 3](audit/living-weapon-numbers.md#part-3-decisions-20-december-2026) is merged.
 The [two Lunges](audit/living-weapon-numbers.md#part-4-both-lunges-21-december-2026) are the first
-piece of part 4. Hampus approved their merge. Dash and knockbacks remain separate work
-requiring approval. Compare the damage measurements in §7 before changing any numbers.
+piece of part 4. Hampus approved their merge. Try Dash and both versions of Impale
+in the combined playtest. Compare the damage measurements in §7 before changing any numbers.
 Step 4c still awaits the user's play test of the Rogue.
 
 **The bot fights say nothing about balance.** With season 8 gear, poisons and talents the mage wins 17 of 800 against the rogue; before, it won about 95%. The
@@ -609,3 +669,33 @@ instead of fixed heroes and instead of starting from WoW's Rogue. The living wea
 ARCHITECTURE, SERVER, GAMEPLAY §4 and LOOK say the same as the table since 18 December. They still describe large battlegrounds, creatures and item trade, which are not being built.
 
 **Where the audits disagree:** audit 11 lets a damage number wait 200 ms, a guess; audit 7 measured the hit at 266 to 900 ms into the clip. Use audit 7.
+
+## Practice in one window
+
+From this checkout, build Studio and run the existing fight command.
+
+```sh
+source ~/dlang/dmd-2.114.0/activate
+(cd apps/studio && dub build --build=release --skip-registry=all)
+apps/studio/studio fight small_arena -5 -3 0 living_weapon_melee living_weapon_caster
+```
+
+Use Tab to select the caster and P to start. Try 5 to interrupt a committed
+cast. If the bar disappears early, keep your interrupt and follow the retreat
+with W. Once in reach, press 4 to root and 1 to strike. R rematches in the same
+window and clears the previous errors and notices. Press Tab again. P turns the opponent off and on. There is no advance
+warning of a feint. The [practice row](../data/classes/practice.txt) and
+[decision timing](audit/living-weapon-numbers.md#studio-practice-opponent)
+belong only to the Studio partner. Launching Lash releases your existing
+Bind. Try the reverse order too. Each costs 25 Energy.
+
+For a configured area, fight and script use the set in local/content.txt and
+take class names. Original WoW maps still take outfits as before. Practice
+uses local steps with ordinary commands. It does not simulate network delay.
+
+For a controlled shove, leave P off and walk forward until just inside
+melee reach. Compare 3 alone, 4 then 3 while rooted, and 4 then 5 then 3.
+Lash must launch before the wind-up to free the target. For a wall
+comparison start at x = 10.42 in free or 28.42 in wow, keeping y = −3
+and z = 0. The caster starts about 1.25 yards from the wall. The shorter
+gap after impact keeps Lunge out of range.

@@ -49,16 +49,22 @@ int resolve(const World world, const ref Hit hit) @safe
     return cast(int) max(0, amount);
 }
 
-void apply(World world, Hit hit) @safe
+struct DamageResult
+{
+    bool landed;
+    int lost, absorbed;
+}
+
+DamageResult apply(World world, Hit hit) @safe
 {
     auto target = &world.units[hit.target.value - 1];
     if (!target.alive)
-        return;
+        return DamageResult.init;
     enterCombat(world, hit.source, hit.target);
     if (isImmune(world, *target, hit.schools))
     {
         world.emit(Damaged(hit.source, hit.target, hit.spell, hit.schools, Outcome.immune, hit.periodic, 0, 0, 0, hit.hand));
-        return;
+        return DamageResult.init;
     }
 
     const full = resolve(world, hit);
@@ -70,7 +76,7 @@ void apply(World world, Hit hit) @safe
     if (target.health == 0)
     {
         die(world, *target, hit.source);
-        return;
+        return DamageResult(true, lost, absorbed);
     }
     if (full > 0)
         breakAuras(world, *target, AuraBreak.damage);
@@ -80,6 +86,7 @@ void apply(World world, Hit hit) @safe
         if (!hit.periodic)
             pushBack(world, *target);
     }
+    return DamageResult(true, lost, absorbed);
 }
 
 /// The oldest shield goes first.
@@ -143,6 +150,7 @@ private void die(World world, ref Unit unit, UnitId killer) @safe
 {
     import engine.game.spread : spread;
     unit.alive = false;
+    unit.pendingForce = PendingForce.init;
     if (unit.body_.travel.remaining)
     {
         import engine.game.travel : endTravel;

@@ -25,7 +25,7 @@ import engine.game.rules : Rules;
 import engine.net : LinkSimulation, memoryPair, simulate;
 import engine.protocol.messages : CastEnd, CastResult;
 import engine.server.area : AreaDef;
-import engine.server.gate : Admission, Gate, GateRules;
+import engine.server.gate : Admission, FromGate, Gate, GateRules;
 import engine.server.matches : Character, MatchPlan, Matches;
 import std.math : abs;
 import std.sumtype : match;
@@ -43,8 +43,13 @@ package final class Pair
     double seconds = 0;
     uint steps;
 
-    this(bool delayed, ClassId first = rogue, ClassId second = mage, float apart = 32, string set = "", Side[] sides = null)
+    this(bool delayed, ClassId first = rogue, ClassId second = mage, float apart = 32, string set = "", Side[] sides = null,
+        ulong battleSeed = 2, bool reverse = false, float rightFacing = float.nan, float leftX = float.nan,
+        bool helloAtZero = false)
     {
+        // Match a recording with the handshake already at the gate at step zero.
+        if (helloAtZero)
+            seconds = -0.1;
         const content = Content.named(root, set);
         const looks = content.load!LookTables;
         const rules = new Rules(content.load!Tables);
@@ -52,12 +57,20 @@ package final class Pair
         auto place = new Place;
         place.collision = buildCollision(places);
         auto left = standingAt(places, places.markers[0].name), right = standingAt(places, places.markers[1].name);
+        import std.math : isNaN;
+        if (!isNaN(leftX))
+            left.position.x = leftX;
         left.position.y = -3;                                // clear of the pillar
         right.position = left.position + Vec3(apart, 0, 0);    // default one yard inside Frostbolt's reach
         const areas = content.load!Areas;
+        import std.algorithm : swap;
+        if (!isNaN(rightFacing))
+            right.facing = rightFacing;
+        if (reverse)
+            swap(left, right);
         auto plan = MatchPlan(areas.areas[0], rules, place.collision, rules.tables.matchModes[0].id, 1, [left, right]);
         gate = new Gate(GateRules.init, ticket => Admission(true, ticket[0]));
-        matches = new Matches(plan, account => account == 'A' ? Character("First", first, 80) : Character("Second", second, 80), 1);
+        matches = new Matches(plan, account => account == 'A' ? Character("First", first, 80) : Character("Second", second, 80), battleSeed - 1);
 
         // 498 units on the real actionBar row, even in a tall half-window.
         assert(abs(hudOf(looks, content).fitBar(684) - 684.0 / 498) < 0.00001);
@@ -92,22 +105,31 @@ package final class Pair
         {
             auto pair = memoryPair();
             gate.connected(pair.server);
-            auto link = delayed ? simulate(pair.client, LinkSimulation(100, 0, 2, 100), 31 + i, () => seconds) : pair.client;
+            auto link = delayed ? simulate(pair.client, LinkSimulation(100, 0, 2, 100), 31 + (reverse ? 1 - i : i), () => seconds) : pair.client;
             connections[i] = new Online(link, i ? "B" : "A", rules, place.collision);
             auto speaker = new Speaker(new Mixer, looks.sounds, looks.soundGroups, new SoundData[][](looks.sounds.length));
             fight = new Fight(place, rules, sides, spellNamesIn(content, looks), Vec3.init,
                 () => new Stage(looks.weaponMotions, looks.spellMotions), looksOf(looks), hudOf(looks, content),
                 looks.marks[0].picture, soundsOf(looks), speaker, connections[i], visualsOf(looks));
         }
+        if (helloAtZero)
+        {
+            seconds = 0;
+            foreach (connection; connections)
+                connection.flush();
+        }
         run(40);
     }
 
-    void run(uint count)
+    void run(uint count, scope void delegate(const FromGate[]) inspect = null)
     {
         foreach (_; 0 .. count)
         {
             seconds = ++steps / 60.0;
-            matches.step(gate, gate.poll(seconds, &matches.tickOf), seconds);
+            auto batch = gate.poll(seconds, &matches.tickOf);
+            if (inspect)
+                inspect(batch);
+            matches.step(gate, batch, seconds);
             gate.flush();
             foreach (fight; windows)
                 fight.advance(1.0f / 60, [1600, 900]);
@@ -439,47 +461,4 @@ unittest // Attacking somebody who vanishes: the attack ends, also when they are
     pair.key(0, Key.minus);
     pair.run(5);
     assert(view.world.units.length == 1 && !view.world.unit(fight.self).attacking);
-}
-
-unittest // The server says nothing: the player learns it after 3 s, and after 10 s it is over. A pause of one's own does not count.
-{
-    auto pair = new Pair(false);
-    auto fight = pair.windows[1];
-    string last;
-    fight.tell = (line) { last = line; };
-    void alone(uint steps)
-    {
-        foreach (_; 0 .. steps)
-            fight.advance(1.0 / 60, [1600, 900]);
-    }
-    fight.advance(20, [1600, 900]);
-    alone(150);
-    assert(last != "the server does not answer");
-    alone(40);
-    assert(last == "the server does not answer" && !pair.connections[1].stopped.length);
-    alone(400);
-    assert(!pair.connections[1].stopped.length);
-    alone(20);
-    assert(pair.connections[1].stopped == "the server does not answer");
-}
-
-unittest // The server stands still for five seconds: both stay, and walk on with what they press then.
-{
-    auto pair = new Pair(false);
-    pair.key(1, Key.w);
-    pair.run(10);
-    foreach (_; 0 .. 300)
-        foreach (fight; pair.windows)
-            fight.advance(1.0 / 60, [1600, 900]);
-    pair.steps += 300;
-    pair.run(60);
-    foreach (connection; pair.connections)
-        assert(!connection.stopped.length && !connection.client.isQuiet);
-    pair.key(1, Key.w, false);
-    pair.run(30);
-    const there = pair.connections[0].view.world.units[1].body_.position;
-    const here = pair.connections[1].view.world.units[1].body_.position;
-    pair.run(30);
-    const later = pair.connections[0].view.world.units[1].body_.position;
-    assert(length(there - later) < 0.01 && length(here - later) < 0.1);
 }

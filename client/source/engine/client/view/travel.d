@@ -23,14 +23,14 @@ struct Travel
     private double consumedThrough;
     private ulong lastStep;
     private float partial = 0, paused = 0;
-    package bool active;
+    package bool active, forced;
     package Vec3 direction;
 
     /// A complete prediction or the newly displayed part of an offline interval.
     void grounded(const ref Body before, const ref Body after, float seconds = 1.0f / ticksPerSecond)
     {
         const ground = before.medium == Medium.ground && after.medium == Medium.ground;
-        record((after.position - before.position) * ticksPerSecond, seconds, ground);
+        record((after.position - before.position) * ticksPerSecond, seconds, ground, before.travel.forced);
     }
 
     /// The observer has positions, not the intervening collision path. Never join an
@@ -46,23 +46,27 @@ struct Travel
                 double end;
                 const part = track.interval(from, now, end);
                 const seconds = cast(float)((end - from) / (now - consumedThrough) / ticksPerSecond);
-                record(part.velocity * cast(float)(now - consumedThrough), seconds, part.medium == Medium.ground);
+                record(part.velocity * cast(float)(now - consumedThrough), seconds, part.medium == Medium.ground, part.forced);
                 from = end;
             }
         }
         else
+        {
+            forced = false;
             direction = Vec3.init;
+        }
         lastStep = step;
         consumedThrough = now;
     }
 
-    private void record(Vec3 velocity, float seconds, bool ground)
+    private void record(Vec3 velocity, float seconds, bool ground, bool displaced)
     {
         active = true;
         if (seconds <= 0)
             return;
         velocity.z = 0;
-        direction = ground ? velocity : Vec3.init;
+        forced = displaced;
+        direction = ground && !forced ? velocity : Vec3.init;
         if (count == buffer.length)
             buffer ~= TravelSegment.init;
         buffer[count++] = TravelSegment(direction, seconds, ground);

@@ -66,7 +66,13 @@ bool stepBody(const CollisionMap map, const ref MovementDef rules, ref Body body
         import engine.game.travel : advanceTravel, endTravel;
         body_.jump = false;
         if (limits.held)
+        {
             endTravel(body_);
+            if (body_.medium == Medium.air)
+                fly(map, rules, body_, limits);
+        }
+        else if (body_.medium == Medium.air && body_.travel.forced)
+            advanceAirForce(map, rules, body_);
         else
             advanceTravel(map, rules, body_);
         return false;
@@ -192,6 +198,11 @@ private void fly(const CollisionMap map, const ref MovementDef rules, ref Body b
     const before = body_.velocity.z;
     body_.velocity.z = afterGravity(rules, before);
     const delta = Vec3(body_.velocity.x, body_.velocity.y, (before + body_.velocity.z) / 2) * stepSeconds;
+    flightContact(map, rules, body_, delta);
+}
+
+private void flightContact(const CollisionMap map, const ref MovementDef rules, ref Body body_, Vec3 delta)
+{
     const slide = slideAlong(map, rules, body_.position, delta, false);
     body_.position = slide.end;
     if (slide.floor && body_.velocity.z <= 0)
@@ -286,4 +297,63 @@ private Slide slideAlong(const CollisionMap map, const ref MovementDef rules, Ve
         }
     }
     return slide;
+}
+
+/// Replace XY only. The vertical chord and end speed are the same as in fly.
+private void advanceAirForce(const CollisionMap map, const ref MovementDef rules, ref Body body_)
+{
+    import engine.game.sweep : firstContact, sweep;
+    import engine.game.travel : endTravel;
+
+    const before = body_.velocity.z;
+    const after = afterGravity(rules, before);
+    const dz = (before + after) / 2 * stepSeconds;
+    const horizontal = body_.travel.velocity / ticksPerSecond;
+    const budget = min(body_.travel.remaining, 1f);
+    const chord = Vec3(horizontal.x, horizontal.y, dz) * budget;
+    const hit = firstContact(map, rules, capsuleAt(rules, body_.position), chord);
+    const used = budget * hit.fraction;
+    body_.position += chord * hit.fraction;
+    body_.travel.remaining -= budget;
+    if (hit.floor)
+    {
+        body_.position.z -= hit.drop;
+        body_.medium = Medium.ground;
+        body_.velocity = body_.travel.velocity;
+        if (hit.blocked)
+            return endTravel(body_);
+        const goal = body_.position + horizontal * (budget - used);
+        const result = sweep(map, rules, body_.position, goal);
+        body_.position = result.end;
+        if (!result.reached || result.contact || body_.travel.remaining <= 0)
+            endTravel(body_);
+        return;
+    }
+    body_.velocity.z = after;
+    if (!hit.blocked && body_.travel.remaining > 0)
+        return;
+
+    const carry = Vec3(body_.velocity.x, body_.velocity.y, 0);
+    endTravel(body_);
+    // No second steering decision. A side stops the shove, not the fall.
+    auto residual = Vec3(0, 0, dz * (1 - used));
+    const atContact = before + (after - before) * used;
+    if (atContact * hit.normal.z < 0)
+    {
+        const time = (1 - used) * stepSeconds;
+        auto tangent = Vec3(0, 0, atContact) - hit.normal * (atContact * hit.normal.z);
+        body_.velocity = tangent;
+        body_.velocity.z = max(tangent.z - rules.gravity * time, -rules.fallSpeedMax);
+        tangent.z = (tangent.z + body_.velocity.z) / 2;
+        residual = tangent * time;
+    }
+    if (used < 1)
+        flightContact(map, rules, body_, residual);
+    if (!hit.blocked && body_.medium == Medium.air && carry != Vec3.init)
+    {
+        const nextZ = (body_.velocity.z + afterGravity(rules, body_.velocity.z)) / 2;
+        const next = Vec3(carry.x, carry.y, nextZ) * stepSeconds;
+        if (!firstContact(map, rules, capsuleAt(rules, body_.position), next).blocked)
+            body_.velocity += carry;
+    }
 }

@@ -150,6 +150,7 @@ enum AuraBreak : ubyte { casting, attack, damage }
 @Table("spells") struct SpellDef
 {
     @Key SpellId id;
+    @Optional @Ref!SpellDef SpellId releasesAura;  /// this caster’s applications, at launch
     Schools schools;
     Defense defense;
     Mechanic mechanic;
@@ -206,7 +207,7 @@ enum SpellProperty : ubyte
 enum TargetState : ubyte { any, frozen }
 
 enum Shape : ubyte { caster, target, circle }
-enum DisplaceDirection : ubyte { none, towardTarget, awayFromTarget }
+enum DisplaceDirection : ubyte { none, towardTarget, awayFromTarget, fromInput, awayFromCaster }
 
 struct TargetRule
 {

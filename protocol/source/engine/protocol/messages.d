@@ -22,7 +22,7 @@ enum GoodbyeReason : ubyte
     forward = 0, back = 1, left = 2, right = 3, rise = 4, sink = 5, jump = 6,
 }
 
-@FlagBytes(2) enum MoverFlag : ubyte { inAir = 0, inWater = 1, alive = 2, mayTurn = 3, held = 4, travelling = 5 }
+@FlagBytes(2) enum MoverFlag : ubyte { inAir = 0, inWater = 1, alive = 2, mayTurn = 3, held = 4, travelling = 5, forced = 6 }
 enum UnitKind : ubyte { player = 1, creature = 2, pet = 3 }
 enum PowerKind : ubyte { mana = 1, energy = 2, rage = 3 }
 enum RemoveReason : ubyte { outOfRange = 1, hidden = 2, gone = 3 }
@@ -102,6 +102,7 @@ struct CastSpell
     ushort target;
     uint tick;
     uint stopInput;              /// last sample on release or first sampled stop, zero otherwise
+    @MaxLength(1) Input[] travelInput; /// direction at press, never a movement sample
 }
 
 @ToServer(Opcode.stopCasting) @OnChannel(Channel.reliable) @AllowedIn(State.inArea) @Rate(20)
@@ -331,6 +332,14 @@ struct TravelPoint
     @MaxLength(1) TravelStart[] owner;
 }
 
+/// Reliable final self state at a forced boundary. No owner cast request.
+@ToClient(Opcode.forcedOwner) @OnChannel(Channel.reliable) @AllowedIn(State.inArea)
+struct ForcedOwner
+{
+    uint tick, travelSerial, lastInput, jumpSerial, jumpThrough;
+    Self self;
+}
+
 alias Messages = AliasSeq!(Hello, Refused, Welcome, Ping, Pong, Goodbye, MoveInput, CastSpell, StopCasting,
     SetAttack, CancelAura, SetTarget, EnterArea, SpawnUnit, RemoveUnit, Snapshot, Vitals, CastStarted,
-    CastEnded, CastAnswer, CombatHit, AuraChanged, MatchState, CastDelayed, Cooldowns, AreaReady, JumpResult, TravelPoint);
+    CastEnded, CastAnswer, CombatHit, AuraChanged, MatchState, CastDelayed, Cooldowns, AreaReady, JumpResult, TravelPoint, ForcedOwner);

@@ -4,8 +4,9 @@ module engine.game.launch;
 import engine.game.amounts : amountOf, cooldownMs;
 public import engine.game.amounts : weaponDamage;
 import engine.core.time : fromMs, Tick, Ticks, ticksPerSecond;
-import engine.game.auras : applyAura, stateOf, useCharges;
+import engine.game.auras : applyAura, removeAuras, stateOf, useCharges;
 import engine.game.combat : enterCombat;
+import engine.game.control : MoveInput;
 import engine.game.defs;
 import engine.game.effects : run;
 import engine.game.events;
@@ -31,7 +32,8 @@ void attackOnLaunch(ref Unit caster, const ref SpellDef spell, UnitId target) @s
 }
 
 /// The caster pays, and the spell goes off.
-void launch(World world, ref Unit caster, SpellId id, UnitId target, uint request = 0, const uint[] bonuses = null) @safe
+void launch(World world, ref Unit caster, SpellId id, UnitId target, uint request = 0, const uint[] bonuses = null,
+    MoveInput travelInput = MoveInput.init) @safe
 {
     const spell = world.rules.spell(id);
     const cost = costOf(world, caster, spell);
@@ -43,18 +45,24 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
     attackOnLaunch(caster, spell, target);
     world.emit(CastLaunched(caster.id, id, target, request));
 
+    // Commitment releases the caster's hold, even on a different target or a miss.
+    if (spell.releasesAura)
+        foreach (ref bearer; world.units)
+            removeAuras(world, bearer, AuraEnd.removed, (const ref aura) =>
+                aura.caster == caster.id && aura.spell == spell.releasesAura);
+
     if (auto effect = world.rules.displacement(id))
     {
         import engine.game.travel : displace;
-        const started = displace(world, caster.body_, *effect, target, request);
+        const started = displace(world, caster.body_, *effect, target, request, travelInput);
         assert(started); // checked by whyNot at this same position
+        caster.recordStart();
         return;
     }
     auto shots = aim(world, caster, spell, target, points);
     useCharges(world, caster, spell);
     if (bonuses.length)
     {
-        import engine.game.auras : removeAuras;
         import std.algorithm : canFind;
         removeAuras(world, caster, AuraEnd.removed, (const ref aura) => bonuses.canFind(aura.series));
     }

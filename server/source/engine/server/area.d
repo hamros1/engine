@@ -15,13 +15,13 @@ import engine.game.events : AuraBlocked, AuraEnd, AuraRemoved, CastFailed, CastF
 import engine.game.rules : Rules;
 import engine.game.space : canSee, distance;
 import engine.game.step : CancelAuraAction = CancelAura, Command, StartAttack, step, StopAttack, StopCastingAction = StopCasting, UseSpell;
-import engine.game.unit : Body, Unit, UnitId, WaitingStop;
+import engine.game.unit : Travel, Body, Unit, UnitId, WaitingStop;
 import engine.game.world : World;
 import engine.protocol;
 import Wire = engine.protocol.messages;
 import engine.protocol.units : decodePosition, encodeFacing;
 import engine.server.auraplaces : AuraPlaces;
-import engine.server.snapshots : Previous, travelPoints, movementFlags, packedPosition, snapshots;
+import engine.server.snapshots : travelPoints, movementFlags, packedPosition, snapshots;
 import engine.server.translate;
 import std.algorithm : all, canFind;
 import std.sumtype : match;
@@ -52,7 +52,7 @@ final class Area
     private const Seat[] seats;
     private const float[3] origin;
     private World world;
-    private Previous[] before;
+    private Travel[] before;
     private Player[] players;               /// by unit, from 1
     private AuraPlaces[] auras;             /// likewise
     private Tick[] lastGain;                /// last spell gain or refund by unit, even for viewers who select it later
@@ -71,7 +71,7 @@ final class Area
         this.seats = seats;
         world = new World(rules, map, mode, seed);
         players = new Player[seats.length];
-        before = new Previous[seats.length];
+        before = new Travel[seats.length];
         auras = new AuraPlaces[seats.length];
         lastGain = new Tick[seats.length];
         foreach (i, ref seat; seats)
@@ -153,9 +153,12 @@ final class Area
             return;
         player.newestRequest = message.request;
         player.open ~= Request(message.request, SpellId(message.spell));
+        auto use = UseSpell(SpellId(message.spell), UnitId(message.target), message.request);
+        if (!travelInputOf(message, world.rules.displacement(use.spell), use.travelInput))
+            return; // answerTheRest drops malformed combinations without reserving the queue
         if (message.stopInput)
             player.stopInputs[message.request] = message.stopInput;
-        ask(who, UseSpell(SpellId(message.spell), UnitId(message.target), message.request));
+        ask(who, use);
     }
 
     void receive(UnitId who, const Wire.StopCasting message)
@@ -219,7 +222,7 @@ final class Area
         }
         const starts = world.now.number == 0;
         foreach (i, ref unit; world.units)
-            before[i] = Previous(unit.body_.position, unit.body_.travel.serial, unit.body_.travel.remaining > 0);
+            before[i] = unit.body_.travel;
         const events = step(world, commands);
 
         AuraChanged[][] changes;

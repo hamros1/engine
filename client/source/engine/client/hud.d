@@ -4,6 +4,7 @@ module engine.client.hud;
 
 import engine.client.auras : showPlayerAuras, showTargetAuras;
 import engine.client.buttons;
+import engine.client.errorlines : ErrorLines;
 import engine.client.models : Models;
 import engine.client.tooltipbox : TooltipBox;
 import engine.core.math : Mat4, Vec2, Vec3, Vec4;
@@ -37,7 +38,7 @@ final class Hud
     private WidgetId combo;
     private WidgetId[2] hit;                /// plain and critical
     private Aura[] playerAuras, targetAuras;
-    private Error[3] errors;                /// the newest first
+    private ErrorLines errors;
     private Number[] numbers;
     private Plate[] plates;                 /// each above the one before it
     private PlateState[uint] plateStates;   /// by unit
@@ -64,9 +65,7 @@ final class Hud
         barWidth = ui[bar].size.x;
         foreach (i, ref button; buttons)
             button.create(ui, bar, i, keys[i]);
-        const errorRoot = ui.create("errors");
-        foreach (i, ref error; errors)
-            error.line = ui.part(errorRoot, text("line", i + 1));
+        errors = ErrorLines(ui);
     }
 
     Vec4 colour(string name) const
@@ -92,22 +91,25 @@ final class Hud
 
     void error(string line)
     {
-        foreach (i, ref one; errors)
-            if (one.text == line && one.left > 0)
-            {
-                one.left = errorSeconds;        // ours: the same again does not fill the screen
-                return;
-            }
-        foreach_reverse (i; 1 .. errors.length)
-        {
-            errors[i].text = errors[i - 1].text;
-            errors[i].left = errors[i - 1].left;
-        }
-        errors[0].text = line;
-        errors[0].left = errorSeconds;
+        errors.add(line);
     }
 
-    private enum float errorSeconds = 5;
+    /// The next match reuses the loaded interface and its layout.
+    void clearFeedback()
+    {
+        errors.clear();
+        numbers = null;
+        foreach (part; hit)
+            ui[part].text = null;
+        ownCast.state = targetCast.state = CastBar.State.idle;
+        plateStates = null;
+        plateViews = null;
+        foreach (ref button; buttons)
+        {
+            button.pressed = 0;
+            button.glow(false, 0);
+        }
+    }
 
     /// Something that flies up over a place in the world.
     void number(Vec3 at, string what, NumberKind kind, bool bySpell)
@@ -172,13 +174,7 @@ final class Hud
             button.show(ui, view.slots[i], seconds, [colour("white"), colour("buttonLacksPower"), colour("buttonUnusable"), colour("grey"), colour("error")]);
         showTargetAuras(ui, target.root, targetCast.root, targetAuras, view.target.auras);
         showPlayerAuras(ui, playerAuras, view.player.auras);
-        foreach (ref error; errors)
-        {
-            error.left = max(0, error.left - seconds);
-            ui[error.line].shown = error.left > 0;
-            ui[error.line].text = error.text;
-            ui[error.line].alpha = min(1, error.left);      // ours: the last second fades
-        }
+        errors.show(ui, seconds);
         hitAge += seconds;
         ui[hit[0]].alpha = ui[hit[1]].alpha = hitAge < 0.2f ? hitAge / 0.2f : hitAge < 0.9f ? 1 : max(0, 1 - (hitAge - 0.9f) / 0.3f);
         Number[] flying;
@@ -477,13 +473,6 @@ unittest // a plate: red for five seconds after a wound, and a cast that fades w
     view.cast_.active = false;
     state.pass(view, 0.1);
     assert(state.castAlpha == 0);
-}
-
-private struct Error
-{
-    WidgetId line;
-    string text;
-    float left = 0;
 }
 
 /// WorldText.cpp. Heights are parts of the window's diagonal, as in WoW.

@@ -10,17 +10,17 @@ auraText = Bleeding for {2.damage} damage every {2.period}.
 
 [living_weapon_impale]
 spell = living_weapon_impale
-text = Draws back the blade, then drives it through the target for your weapon damage plus {1.bonus}. Moving cancels the cast. Instant after {maxStacks} Slash hits against targets affected by your Rend.
-readyText = Drives your blade through the target for your weapon damage plus {1.bonus}. Can be used while moving. Consumes the Impale bonus.
+text = Draws back the blade, then drives it through the target for your weapon damage plus {1.bonus}. Moving cancels the cast. Instant after {maxStacks} Slash hits against targets affected by your Rend. Knocks the target back up to {1.travelDistance}.
+readyText = Drives your blade through the target for your weapon damage plus {1.bonus}. Can be used while moving. Consumes the Impale bonus. Knocks the target back up to {1.travelDistance}.
 
 [living_weapon_bind]
 spell = living_weapon_bind
-text = Tendrils hold the target in place for up to {duration}.
+text = Tendrils hold the target in place for up to {duration}. Using Lash releases your Bind, even against another enemy.
 auraText = Cannot move.
 
 [living_weapon_lash]
 spell = living_weapon_lash
-text = Interrupts the target's spell and prevents it from casting spells of that school for {duration}.
+text = Releases your Bind even if Lash misses. Interrupts a spell being cast and prevents spells of that school for {duration}.
 
 [living_weapon_shard]
 spell = living_weapon_shard

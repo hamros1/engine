@@ -136,7 +136,7 @@ final class Online
                     foreach (request; client.world.casts.cancellations())
                         send(wire.StopCasting(request));
                 },
-                (const UseSpell action) => use(play, action.spell),
+                (const UseSpell action) => use(play, action),
                 (const _) { assert(0); },
             );
     }
@@ -147,14 +147,15 @@ final class Online
         send(wire.SetAttack(view.number(target)));
     }
 
-    private void use(Play play, SpellId spell)
+    private void use(Play play, const UseSpell action)
     {
+        const spell = action.spell;
         wire.CastSpell message;
         bool predict;
-        const reason = feedback.press(client, play.world, play.own, spell, play.targeting.target,
-            view.number(play.targeting.target), message, predict, play.actions.controls.pendingJump,
+        const reason = feedback.press(client, play.world, play.own, spell, action.target,
+            view.number(action.target), message, predict, play.actions.controls.pendingJump,
             play.actions.controls.pendingRelease,
-            play.actions.controls.pendingRelease || play.actions.controls.sampledStop ? lastSample : 0);
+            play.actions.controls.pendingRelease || play.actions.controls.sampledStop ? lastSample : 0, action.travelInput);
         if (reason)
         {
             const failed = GameEvent(CastFailed(play.own, spell, reason));
@@ -162,13 +163,18 @@ final class Online
             play.describe(failed);
             return;
         }
+        if (action.travelInput.buttons.bits)
+        {
+            import engine.client.predict.snapshots : inputOf;
+            message.travelInput = [inputOf(action.travelInput.buttons, action.travelInput.facing)];
+        }
         send(message);
         if (predict)
             if (auto effect = play.world.rules.displacement(spell))
             {
                 import engine.game.travel : displace;
                 auto caster = &play.world.unit(play.own);
-                if (displace(play.world, caster.body_, *effect, play.targeting.target, message.request))
+                if (displace(play.world, caster.body_, *effect, action.target, message.request, action.travelInput))
                     client.world.own.submit(caster.body_.travel);
             }
         if (play.presentation.press(spell, predict ? message.request : 0))

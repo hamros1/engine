@@ -1,6 +1,7 @@
-/// Somebody to fight with. No opponent worth the name: it walks up and uses whatever its rules allow, now and then.
+/// The local opponent. Without a practice row it walks up and tries a random legal attack.
 module engine.apps.studio.partner;
 
+import engine.apps.studio.practice : Practice;
 import engine.core.math : length, Vec3;
 import engine.core.random : Random;
 import engine.game.cast_ : whyNot;
@@ -15,11 +16,14 @@ import std.math : atan2;
 struct Partner
 {
     bool fights;                        /// otherwise it only stands there
+    Practice practice;
     private Random random = Random(7);
 
     /// What it does in this step.
     Command[] think(const World world, UnitId self, UnitId enemy)
     {
+        if (practice)
+            return practice.think(world, self, enemy, fights);
         const unit = world.unit(self), other = world.unit(enemy);
         if (!unit.alive)
             return null;

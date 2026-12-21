@@ -49,6 +49,7 @@ flags = meleeRange, facesTarget
 
 [living_weapon_lash]  # Kick 1766
 id = 57
+releasesAura = living_weapon_bind  # Our shared tendril experiment. Normal cost, even on a miss.
 schools = physical
 defense = melee
 power = energy
@@ -166,3 +167,9 @@ range = 25
 cooldownMs = 15000
 globalCooldownMs = 0
 flags = facesTarget, centreRange
+
+[living_weapon_dash]  # Ours, except the 15 s cooldown from Blink 1953.
+id = 70
+schools = physical
+cooldownMs = 15000
+globalCooldownMs = 0

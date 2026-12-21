@@ -77,6 +77,19 @@ final class Play
             presentation.hud.press(actions.slot);
             use(bar[actions.slot]);
         }
+        if (actions.directional)
+        {
+            import engine.game.control : MoveInput;
+            import engine.protocol.units : encodeFacing, decodeFacing;
+            const unit = &world.unit(own);
+            const spell = world.rules.directionalSpell(unit.class_, unit.level);
+            if (spell)
+            {
+                const facing = cast(float) decodeFacing(encodeFacing(actions.controls.facing));
+                UseSpell use = {spell: spell, travelInput: MoveInput(0, actions.controls.directions, facing)};
+                give(use);
+            }
+        }
         if (actions.next)
             next(actions.shift);
         if (actions.attack)

@@ -35,7 +35,13 @@ void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell
                 defense: spell.defense, outcome: impact.outcome, amount: amount, critBonus: impact.critBonus,
                 ignoresArmour: spell.mechanic == Mechanic.bleed,
             };
-            apply(world, hit);
+            import engine.game.force : offerForce, prepareForce;
+            PendingForce force;
+            if (effect.direction == DisplaceDirection.awayFromCaster)
+                force = prepareForce(world, caster, target, effect);
+            const result = apply(world, hit);
+            if (result.landed && force.distance && target.alive)
+                offerForce(world, target, force);
             break;
         case EffectKind.energize:
             gain(world, target, effect.power, cast(int) amount);

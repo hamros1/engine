@@ -2,7 +2,7 @@
 module engine.game.rules;
 
 import engine.game.defs;
-import std.algorithm : canFind;
+import std.algorithm : all, any, canFind;
 import std.conv : text;
 
 /// The tables contradict themselves.
@@ -134,12 +134,30 @@ final class Rules
         return rows.length && rows[0].kind == EffectKind.displace ? &rows[0] : null;
     }
 
+    bool forcesTarget(SpellId id) const pure @safe
+    {
+        const rows = effectsOf(id);
+        return rows.length && rows[0].direction == DisplaceDirection.awayFromCaster;
+    }
+
     bool needsTarget(SpellId id) const pure
     {
         foreach (ref effect; effectsOf(id))
-            if (effect.targets.shape == Shape.target || effect.direction != DisplaceDirection.none)
+            if (effect.targets.shape == Shape.target || effect.direction == DisplaceDirection.towardTarget ||
+                effect.direction == DisplaceDirection.awayFromTarget)
                 return true;
         return false;
+    }
+
+    /// The movement key is separate from the bar.
+    SpellId directionalSpell(ClassId owner, ubyte level) const pure
+    {
+        foreach (ref row; tables.classSpells)
+            if (row.class_ == owner && row.level <= level)
+                if (auto effect = displacement(row.spell))
+                    if (effect.direction == DisplaceDirection.fromInput)
+                        return row.spell;
+        return SpellId.init;
     }
 
     /// What the loader cannot see, because each row alone is fine.
@@ -162,6 +180,17 @@ final class Rules
                 text("spell ", spell.id.value, " has an invalid range"));
             require((spell.maxUses > 0) == (spell.rechargeMs > 0),
                 text("spell ", spell.id.value, " needs maxUses and rechargeMs together"));
+            if (const id = spell.releasesAura)
+            {
+                const where = text("spell ", spell.id.value, " releasesAura ", id.value, ": ");
+                require(id != spell.id, where ~ "cannot release itself");
+                require(!isPassive(spell.id) && !isPassive(id), where ~ "cannot link passive spells");
+                require(!spell.flags.has(SpellFlag.refundOnMiss), where ~ "cannot combine with refundOnMiss");
+                require(this.spell(id).maxStacks == 1, where ~ "cannot release a stacking aura");
+                const effects = effectsOf(id);
+                require(effects.any!(e => e.kind == EffectKind.applyAura), where ~ "requires an aura");
+                require(effects.all!(e => e.targets.shape == Shape.target), where ~ "requires a single target for every effect");
+            }
             require(effectsOf(spell.id).length + procsOf(spell.id).length > 0,
                 text("spell ", spell.id.value, " does nothing"));
         }
@@ -169,12 +198,26 @@ final class Rules
         {
             const spell = this.spell(row.spell);
             const where = text("spell_effects of spell ", row.spell.value, ": ");
-            if (row.kind == EffectKind.displace)
+            if (row.direction == DisplaceDirection.awayFromCaster)
+            {
+                import std.math : isFinite;
+                require((row.kind == EffectKind.weaponDamage || row.kind == EffectKind.schoolDamage)
+                    && row.targets.shape == Shape.target && effectsOf(row.spell).length == 1
+                    && !spell.projectileSpeed && !isPassive(row.spell)
+                    && row.travelSpeed > 0 && isFinite(row.travelSpeed)
+                    && row.travelDistance > 0 && isFinite(row.travelDistance),
+                    where ~ "forced movement needs a single direct targeted damage effect");
+            }
+            else if (row.kind == EffectKind.displace)
             {
                 import std.math : isFinite;
                 require(row.direction != DisplaceDirection.none && row.travelSpeed > 0 && isFinite(row.travelSpeed)
-                    && isFinite(row.travelDistance) && (row.direction == DisplaceDirection.awayFromTarget
-                        ? row.travelDistance > 0 : row.travelDistance == 0), where ~ "invalid displacement");
+                    && isFinite(row.travelDistance) && (row.direction == DisplaceDirection.towardTarget
+                        ? row.travelDistance == 0 : row.travelDistance > 0), where ~ "invalid displacement");
+                if (row.direction == DisplaceDirection.fromInput)
+                    require(!spell.range && !spell.flags.has(SpellFlag.facesTarget) &&
+                        !spell.flags.has(SpellFlag.centreRange) && !spell.flags.has(SpellFlag.meleeRange)
+                        && !isPassive(row.spell), where ~ "directional travel needs no target");
                 require(row.targets.shape == Shape.caster && effectsOf(row.spell).length == 1
                     && !spell.castMs && !spell.projectileSpeed && !spell.flags.has(SpellFlag.startsAttack)
                     && !spell.flags.has(SpellFlag.stopsAttack) && !spell.flags.has(SpellFlag.finisher)
@@ -183,7 +226,7 @@ final class Rules
             }
             else
                 require(row.direction == DisplaceDirection.none && !row.travelSpeed && !row.travelDistance,
-                    where ~ "only displace has travel parameters");
+                    where ~ "unexpected travel parameters");
             require(row.kind != EffectKind.none, where ~ "needs a kind");
             require((row.kind == EffectKind.applyAura) == (row.aura != AuraKind.none),
                 where ~ "applyAura, and only that, needs an aura");
@@ -205,7 +248,7 @@ final class Rules
         foreach (ref row; tables.procs)
         {
             const where = text("spell_procs of spell ", row.spell.value, ": ");
-            require(!displacement(row.trigger), where ~ "travel cannot be triggered");
+            require(!displacement(row.trigger) && !forcesTarget(row.trigger), where ~ "travel cannot be triggered");
             const hands = row.on.has(ProcOn.mainHand) || row.on.has(ProcOn.offHand);
             if (row.on.has(ProcOn.periodic))
                 require(spell(row.trigger).maxUses && effectsOf(row.spell).canFind!(e => e.kind == EffectKind.restoreUse)
@@ -218,6 +261,14 @@ final class Rules
             require(!row.fromTriggered || spell(row.trigger).tags.length == 0,
                 where ~ "what a triggered spell triggers may have no tags, or it could go on for ever");
         }
+        bool[ClassId] bound;
+        foreach (ref row; tables.classSpells)
+            if (auto effect = displacement(row.spell))
+                if (effect.direction == DisplaceDirection.fromInput)
+                {
+                    require(row.class_ !in bound, text("multiple directional spells for class ", row.class_.value));
+                    bound[row.class_] = true;
+                }
         foreach (ref class_; tables.classes)
             require(tables.classSpells.canFind!(row => row.class_ == class_.id),
                 text("class ", class_.id.value, " has no spells"));

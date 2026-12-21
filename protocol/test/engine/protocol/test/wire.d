@@ -52,7 +52,9 @@ private void verify(T)(T message) pure @safe
         CastDelayed(20, 22, 500),
         Cooldowns(20, [Cooldown(116, 8_000), Cooldown(120, 0, 2, 3000)], 1216),
         AreaReady(17), JumpResult(331, 1, 235, 239, JumpResultKind.started),
-        TravelPoint(7, 1, Mover(1), [TravelStart(5, 9)])
+        TravelPoint(7, 1, Mover(1), [TravelStart(5, 9)]),
+        ForcedOwner(7, 1, 9, 1, 8, Self([5f, 6f, 0f], [0f, 0f, 0f], 1f, 1f,
+            Flags!MoverFlag(MoverFlag.alive, MoverFlag.travelling, MoverFlag.forced), 0, 0, [TravelState(1, 0, [30f, 0f], 10f)]))
     );
     static assert(samples.length == Messages.length);
     static foreach (i, T; Messages)
@@ -92,7 +94,10 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
     golden(AreaReady(0x1234_5678), [0x78, 0x56, 0x34, 0x12]);
     golden(CastSpell(0x1122_3344, 116, 0x1234, 0x5566_7788, 0x0102_0304), [
         0x44, 0x33, 0x22, 0x11, 0x74, 0x00, 0x00, 0x00,
-        0x34, 0x12, 0x88, 0x77, 0x66, 0x55, 4, 3, 2, 1
+        0x34, 0x12, 0x88, 0x77, 0x66, 0x55, 4, 3, 2, 1, 0
+    ]);
+    golden(CastSpell(1, 70, 0, 7, 0, [Input(Flags!MoveButton(MoveButton.forward, MoveButton.right), 0x4000)]), [
+        1, 0, 0, 0, 70, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 1, 9, 0, 0x40, 0
     ]);
     golden(MoveInput(2, 1, [Input(Flags!MoveButton(MoveButton.forward, MoveButton.jump), 0x1234, -2)]), [
         0x02, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00,
@@ -124,6 +129,7 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
     static assert(messageInfoFor!MoveInput.maxBodyBytes == 57);
     static assert(messageInfoFor!SpawnUnit.maxBodyBytes == 1_094);
     static assert(messageInfoFor!Snapshot.maxBodyBytes == 1_146);   // 53 + 25 + 89 * 12
+    static assert(messageInfoFor!ForcedOwner.maxBodyBytes == 81);
     static assert(messageInfoFor!TravelPoint.maxBodyBytes == 29);
     static assert(messageInfoFor!JumpResult.maxBodyBytes == 17);
     static assert(messageInfoFor!MatchState.maxBodyBytes == 29);

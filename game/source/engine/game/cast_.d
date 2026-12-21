@@ -3,6 +3,7 @@ module engine.game.cast_;
 
 import engine.core.time : fromMs, Tick;
 import engine.game.auras : breakAuras, hasAura;
+import engine.game.control : MoveInput, travels;
 import engine.game.defs;
 import engine.game.events;
 import engine.game.launch : launch;
@@ -41,17 +42,18 @@ bool needsMovementDecision(const World world, const ref Unit caster, SpellId id,
 }
 
 /// Apply the check made at admission. True if the request took the queue slot.
-package bool requestCast(World world, ref Unit caster, SpellId spell, UnitId target, uint request, CastFailure reason) @safe
+package bool requestCast(World world, ref Unit caster, SpellId spell, UnitId target, uint request, CastFailure reason,
+    MoveInput travelInput = MoveInput.init) @safe
 {
     if (reason == CastFailure.none)
     {
         caster.waitingStop = WaitingStop.init;
-        begin(world, caster, spell, target, request);
+        begin(world, caster, spell, target, request, travelInput);
         return false;
     }
     if (mayQueue(world, caster, spell, reason))
     {
-        Cast waiting = {spell: spell, target: target, request: request};
+        Cast waiting = {spell: spell, target: target, request: request, travelInput: travelInput};
         caster.waitingStop = WaitingStop.init;
         caster.queued = waiting;
         return true;
@@ -60,7 +62,28 @@ package bool requestCast(World world, ref Unit caster, SpellId spell, UnitId tar
     return false;
 }
 
-void updateCast(World world, ref Unit caster) @safe
+/// Only a queued launch after movement can pay and be replaced before its first step.
+/// Look at actions still due in this pass. A possible hit never rolls here.
+private bool competingHit(const World world, UnitId target) @safe
+{
+    foreach (ref other; world.units)
+    {
+        if (other.isCasting && other.cast_.target == target && other.cast_.ends <= world.now
+            && world.rules.forcesTarget(other.cast_.spell))
+            return true;
+        // Ready to start a wind-up is not due to hit. Apply the same cast
+        // modifiers as begin without consuming a bonus or rolling an outcome.
+        const queued = other.queued;
+        if (queued.spell && queued.target == target && world.rules.forcesTarget(queued.spell)
+            && readyAt(world, other, queued.spell) <= world.now
+            && !timesOf(world, other, world.rules.spell(queued.spell)).castMs)
+            return true;
+    }
+    return false;
+}
+
+/// Returns a contested voluntary start for revalidation at the end of the cast pass.
+Cast updateCast(World world, ref Unit caster) @safe
 {
     if (caster.isCasting)
     {
@@ -84,11 +107,14 @@ void updateCast(World world, ref Unit caster) @safe
     }
     if (caster.queued.spell && readyAt(world, caster, caster.queued.spell) <= world.now)
     {
-        const queued = caster.queued;
+        auto queued = caster.queued;
         caster.queued = Cast.init;
-        const reason = whyNot(world, caster, queued.spell, queued.target, false, true);
-        requestCast(world, caster, queued.spell, queued.target, queued.request, reason);
+        const reason = whyNot(world, caster, queued.spell, queued.target, false, true, queued.travelInput);
+        if (reason == CastFailure.none && world.rules.displacement(queued.spell) && competingHit(world, caster.id))
+            return queued;
+        requestCast(world, caster, queued.spell, queued.target, queued.request, reason, queued.travelInput);
     }
+    return Cast.init;
 }
 
 /// Also ends the global cooldown that the cast started.
@@ -102,11 +128,15 @@ void stopCast(World world, ref Unit caster, UnitId by) @safe
 
 /// Finishing: the cast time is over, so what was asked at the start is not asked again.
 CastFailure whyNot(const World world, const ref Unit caster, SpellId id, UnitId targetId, bool finishing,
-    bool afterMovement = false) @safe
+    bool afterMovement = false, MoveInput travelInput = MoveInput.init) @safe
 {
     if (const reason = whyHelpless(world, caster, id))
         return reason;
     const spell = world.rules.spell(id);
+    // A missing direction cannot reserve a queue slot, even on cooldown.
+    if (auto effect = world.rules.displacement(id))
+        if (effect.direction == DisplaceDirection.fromInput && !travels(travelInput.buttons))
+            return CastFailure.cannotMove;
     if (!finishing)
     {
         if (caster.isCasting)
@@ -136,15 +166,15 @@ CastFailure whyNot(const World world, const ref Unit caster, SpellId id, UnitId 
             return CastFailure.notFacing;
         if (!isClear(world, caster, target))
             return CastFailure.notInSight;
-        if (auto effect = world.rules.displacement(id))
-        {
-            import engine.game.travel : displace;
-            Body trial = caster.body_;
-            if (!displace(world, trial, *effect, targetId, 0))
-                return CastFailure.cannotMove;
-        }
         if (spell.flags.has(SpellFlag.finisher) && caster.comboTarget != targetId)
             return CastFailure.needsComboPoints;
+    }
+    if (auto effect = world.rules.displacement(id))
+    {
+        import engine.game.travel : displace;
+        Body trial = caster.body_;
+        if (!displace(world, trial, *effect, targetId, 0, travelInput))
+            return CastFailure.cannotMove;
     }
     if (spell.castBreaks.has(CastBreak.move) && (isMoving(world, caster) || (afterMovement && (caster.tookOff || caster.travelled)))
         && timesOf(world, caster, spell).castMs)
@@ -176,7 +206,7 @@ private CastFailure whyHelpless(const World world, const ref Unit caster, SpellI
 
 private CastFailure whyUnfit(const World world, const ref Unit caster, const ref SpellDef spell, bool finishing) @safe
 {
-    if (world.rules.displacement(spell.id) && (caster.body_.travel.remaining ||
+    if (world.rules.displacement(spell.id) && (caster.pendingForce.distance || caster.body_.travel.remaining ||
         caster.body_.medium != Medium.ground || limitsOf(world, caster).held))
         return CastFailure.cannotMove;
     if (spell.flags.has(SpellFlag.silenceable) && lockEnds(caster, spell.schools) > world.now)
@@ -225,7 +255,7 @@ private CastTimes timesOf(const World world, const ref Unit caster, const ref Sp
     return CastTimes(castMs, globalMs);
 }
 
-private void begin(World world, ref Unit caster, SpellId id, UnitId target, uint request) @safe
+private void begin(World world, ref Unit caster, SpellId id, UnitId target, uint request, MoveInput travelInput) @safe
 {
     const spell = world.rules.spell(id);
     const speed = speedOf(caster, spell);
@@ -239,7 +269,7 @@ private void begin(World world, ref Unit caster, SpellId id, UnitId target, uint
     const castMs = times.castMs;
     if (castMs == 0)
     {
-        launch(world, caster, id, target, request, bonuses);
+        launch(world, caster, id, target, request, bonuses, travelInput);
         return;
     }
     caster.cast_ = Cast(id, target, world.now + fromMs(castMs), 0, fromMs(castMs), request, bonuses);

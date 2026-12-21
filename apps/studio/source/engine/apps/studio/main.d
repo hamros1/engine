@@ -2,6 +2,7 @@
 module engine.apps.studio.main;
 
 import engine.apps.studio.fight : Fight;
+import engine.apps.studio.practice : Practice;
 import engine.apps.studio.online : localServer;
 import engine.client.online : Online;
 import engine.apps.studio.png : toPng;
@@ -34,14 +35,14 @@ import engine.platform.window : Window;
 import engine.render.renderer : Renderer;
 import engine.scene.flat : DrawList;
 import engine.scene.frame : Camera, Frame, Instance;
-import std.algorithm : clamp, max, min;
+import std.algorithm : canFind, clamp, max, min;
 import std.conv : to;
 import std.stdio : stderr, writefln, writeln;
 
 private immutable usage = "From the repository:
 studio online NAME/CLASS [PORT] [--loss]     join the local server (default port 7400)
                                              --loss adds 100 ms each way and 2% simulated loss
-studio fight MAP X Y Z OUTFIT OTHER          fight against another human
+studio fight MAP X Y Z OUTFIT OTHER          fight a local partner. P toggles it, R restarts
 studio script MAP X Y Z OUTFIT OTHER FILE.png WHAT...
                                              the same fight without a window, with pictures of it and its sound in FILE.wav. Each WHAT is KEY@SECONDS
                                              to press, KEY-@SECONDS to let go, or picture@SECONDS: w@0 w-@1.2 digit1@1.3 picture@1.5
@@ -50,7 +51,7 @@ studio fly MAP X Y Z                         look around without a body
 studio picture MAP X Y Z YAW PITCH FILE.png  save one picture; the angles are in degrees
 studio motions MAP X Y Z OUTFIT FILE.png     save a picture of every motion, at four moments each
 studio motion MAP X Y Z OUTFIT NAME FILE.png save a picture of one motion, at six moments
-The outfits are in data/look/outfits.txt; any other word is nobody's, and bare.
+For a configured area use class names instead of outfits. WoW maps use outfits.
 Nagrand Arena: studio fight pvpzone05 4055 2921 14 OUTFIT OTHER";
 
 int main(string[] arguments)
@@ -65,8 +66,10 @@ int main(string[] arguments)
         stderr.writeln(usage);
         return 2;
     }
-    // the other commands look at WoW's own maps, with the first set
-    const content = connected ? Content.chosen(".") : Content.named(".");
+    // WoW map inspection always uses the first set. Configured arenas use the online assets.
+    const arena = connected || ((command == "fight" || command == "script")
+        && Content.named(".").namesIn("areas").canFind(arguments[2]));
+    const content = arena ? Content.chosen(".") : Content.named(".");
     if (connected && !knownClass(content, arguments[2]))
     {
         stderr.writeln("there is no such class: write NAME/CLASS");
@@ -90,10 +93,10 @@ int main(string[] arguments)
     auto renderer = new Renderer(gpu, 4);
     const looks = content.load!LookTables;
     const scene = content.load!SceneryTables;
-    auto collision = connected ? buildCollision(content.load!MapTables) : null;
+    auto collision = arena ? buildCollision(content.load!MapTables) : null;
     const place = scene.scenery.length ? placeOf(renderer, files, collision, scene.scenery) :
-        connected ? showCollision(renderer, collision) : loadPlace(renderer, files, arguments[2]);
-    const fighter = connected ? Fighter.init :
+        arena ? showCollision(renderer, collision) : loadPlace(renderer, files, arguments[2]);
+    const fighter = arena ? Fighter.init :
         loadFighter(renderer, files, looks.motions, looks.outfits, command == "fly" || command == "picture" ? "" : arguments[6]);
     Frame frame = {camera: Camera(start), sky: scene.daylight.length ? scene.daylight[0].sky : skyOf(files), instances: place.instances};
 
@@ -101,7 +104,8 @@ int main(string[] arguments)
     {
         const rules = new Rules(content.load!Tables);
         Side[] sides;
-        if (connected)
+        Practice practice;
+        if (arena)
         {
             // Load before logging in. A spawn or a return from stealth must not block a frame on file reads.
             import std.algorithm : any;
@@ -115,6 +119,30 @@ int main(string[] arguments)
                 auto body_ = new Fighter;
                 *body_ = loadFighter(renderer, files, looks.motions, looks.outfits, row.outfit);
                 sides ~= Side(body_, row.class_, barOf(looks, row.class_));
+            }
+            if (!connected)
+            {
+                import engine.core.random : Random;
+                import std.random : unpredictableSeed;
+
+                const classes = content.namesIn("classes");
+                Side sideFor(string name)
+                {
+                    foreach (i, label; classes)
+                        if (label == name)
+                            foreach (side; sides)
+                                if (side.class_ == looks.classes[i].id)
+                                    return side;
+                    throw new Exception("there is no fighter for " ~ name);
+                }
+                sides = [sideFor(arguments[6]), sideFor(arguments[7])];
+                foreach (ref row; looks.practice)
+                    if (row.class_ == sides[1].class_)
+                    {
+                        if (practice)
+                            throw new Exception("more than one practice row for " ~ arguments[7]);
+                        practice = new Practice(row, rules, live ? Random(unpredictableSeed!ulong) : Random(7));
+                    }
             }
         }
         else
@@ -158,7 +186,7 @@ int main(string[] arguments)
                 online.close();
         auto fight = new Fight(&place, rules, sides, spellNamesIn(content, looks), start,
             () => new Stage(looks.weaponMotions, looks.spellMotions), looksOf(looks), hud, looks.marks[0].picture,
-            soundsOf(looks), speaker, online, visualsOf(looks), shakeScale());
+            soundsOf(looks), speaker, online, visualsOf(looks), shakeScale(), practice);
         fight.tell = (line) => writeln(line);
         writefln("loaded in %.2f seconds", clock.seconds);
         if (command == "script")

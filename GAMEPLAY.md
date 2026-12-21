@@ -156,6 +156,16 @@ An aura with `spreadRadius` moves on death to the nearest living ally in clear s
 Break ties by unit id. Each caster's copy keeps its caster and amounts, starts a new duration and tick
 schedule and replaces that caster's previous copy there. There is no hit roll.
 
+### Releasing a hold at launch (our shared tendril experiment)
+
+An active spell can name an active, single-target, nonstacking aura with
+`releasesAura`. At load time every effect of that distinct spell must use
+the single target, and at least one must apply an aura. A releasing spell
+cannot refund on a miss. The current aura instances and their casters establish ownership.
+No separate resource or reservation stores the hold. Removal uses the ordinary
+aura path, including diminishing returns. Another source's copy stays. Death
+clears the victim's auras as before. A source's death does not clear other units.
+
 ## 4. A cast, step by step
 
 1. **Check** in a fixed order. The first failure is the answer sent to the player. One function, used by client and server.
@@ -167,6 +177,12 @@ schedule and replaces that caster's previous copy there. There is no hit roll.
 7. **Impact.** Test what belongs to the target at this moment: alive, immune, diminishing returns, shields. Then run each effect in order
    through one handler per `EffectKind`.
 8. **Emit** events.
+
+For `releasesAura`, after payment and the launch event but before the roll,
+remove all matching auras applied by this caster, whoever bears them. They end
+even on a miss or when there is no cast to interrupt. No refund. A refusal,
+a reservation alone, a cancellation before launch or a triggered effect releases
+nothing. A release only affects movement that has yet to run.
 
 **Our queue.** When a cast, applicable global cooldown or spell cooldown blocks a request, the server can keep it if the
 latest of those deadlines is at most `queueMs` away (ours, 400 ms or 24 ticks). A newer request that qualifies for the queue
@@ -399,3 +415,46 @@ its last step. Allow turning, consume jumps without takeoff, ignore steering and
 Root, stun and death end it. Use the same stepBody for prediction, replay, offline and server.
 Stop at first obstruction, loss of connected walkable support or swimming depth. No extra
 damage, climbing assistance, sliding, chasing or movement after reaching the budget.
+
+### Direction from the press (ours)
+
+A displacement with direction fromInput needs no unit. Resolve its horizontal direction
+from the press's movement keys and body facing. Opposing keys cancel on each axis. No
+net direction means no cast or reservation. All directions, including backward and
+diagonal, use the row's speed and distance. A normal queue reservation keeps that input
+even through a turn or release. At admission use the current body, restrictions and
+terrain. Then use exactly the same path check, payment, collision and interruption rules
+as for movement relative to an enemy. Travel never changes the selected target.
+
+## Forced movement on direct damage (ours)
+
+A single targeted direct damage effect can also displace its victim away from the caster.
+Freeze the horizontal axis when applying the hit. Pay, roll, consume bonuses and process
+damage and procs exactly once. A fully absorbed hit qualifies. Miss, dodge, parry, immunity,
+death, zero axis, root, stun or no first-step progress give no path. No new interrupt.
+Movement breaks stationary casts when the body actually moves, under the usual cast rules.
+
+Reserve the first eligible hit per victim in event order. Keep the impact step's movement,
+including any takeoff. Recheck after the match update. Install only on a surviving, free
+body with a valid first step. Start moving next step, whether the hit was an immediate
+instant, queue retry or completed wind-up. Already launched travel keeps its cost.
+A reservation blocks later voluntary starts. Hold only an otherwise legal queued self
+displacement competing with a direct hit due on its unit in the rotating cast pass.
+Recheck it once after the pass, before projectiles. Refuse before payment if reserved.
+Never refund or retry a refusal. Ignore further pushes through the last forced step.
+
+Walk supported ground as for self travel. In existing flight override horizontal motion
+only. Consume one tick of gravity and at most one tick of travel across landing. A wall
+stops horizontal force without damage. Root, stun or death ends it without suspending a
+fall. Keep the ordinary rules for turning, jump attempts and resuming movement.
+See [first contact and examples](docs/audit/movement-foundation.md#forced-movement-in-existing-flight).
+
+A queued attack contributes a possible impact to this pass only when its
+effective cast time is zero. Use the same modifiers as at cast start. Starting
+a wind-up cannot hold back another unit's voluntary movement. A wind-up
+already due to finish still competes. Eligibility never rolls the attack.
+
+The last forced step includes a full-length step ending exactly against
+a blocking wall. Retain the attained position and release horizontal control
+at contact. Allow an otherwise legal cast or jump on the next step. A surface
+parallel to travel, ordinary ground support and movement away do not block it.

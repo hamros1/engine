@@ -253,6 +253,33 @@ initial target selection alone does not establish a jump rule.
   the victim within 10 yards in clear sight, lowest id on ties. Refresh that caster's copy if present.
   Keep amounts without rolls. Restart the full 18 s, first tick after 3 s. Further deaths can pass it on.
 
+### Shared tendril at ordinary cost
+
+Experiment of 21 December 2026. Compare with `b556010`, where both actions are independent. In this experiment
+Bind and Lash each still cost 25 Energy. Launching Lash releases the attacker's
+own Bind even against another opponent, after a fake or on a miss. It does
+not release other roots. An actual interruption still needs a landed Lash on a
+live, silenceable cast. Slash, Lunge, Pin and the two cooldowns stay unchanged.
+No free interrupt, retrieval by Slash or delayed Pin here.
+
+WoW's Spell.dbc supplies the root from 45334 and the interrupt from 1766 (§3).
+In Magic/MagicClient/Spell_C.cpp, Packet_SMSG_SPELL_FAILURE and
+PendingSpellCast::OnSpellGo separate failure from launch with hit and miss lists.
+Object/ObjectClient/Unit_C.cpp CGUnit_C::OnAuraUpdate processes slot changes.
+TrinityCore and AzerothCore check the running spell in Spells/SpellEffects.cpp
+Spell::EffectInterruptCast and can filter removal by source in Entities/Unit/Unit.cpp
+Unit::RemoveAurasDueToSpell. The link between abilities and its launch timing are ours.
+
+A fresh Lash before movement can free a step or a jump on that tick. With
+Space and Beam together, Beam first starts while rooted and can be interrupted
+before takeoff. Lash first frees the jump and Beam then fails for movement.
+Another fighter's root still prevents takeoff. A queued Lash that starts after
+movement can first free the next step. No commands were reordered.
+
+Try cancelling Beam before Lash, finishing Beam if the attacker keeps the hold,
+and using Lash first then Bind in the same step. Reject the idea if reversing
+the order always avoids the decision or players cannot tell who was released.
+
 ## 10. Not checked
 
 - The opening combinations in §7 which need Lunge or ultimates are still on paper. Part 3 has run through the server.
@@ -273,3 +300,60 @@ no attack and no combat entry. Melee stops one existing combat reach (1.5 yd) sh
 the original horizontal position. Caster goes 15 yd away. No tracking, even at 25 yd.
 The 8 yd minimum applies to both. After melee closes, the caster must make space first.
 Button 7 and Sprint placeholders are ours. Dash and throwing a victim remain separate.
+
+### Part 4, Dash
+
+Hampus approved F, outside the bar, for both specs. One spell (70, ours), physical,
+free, no global recovery. The 15 s cooldown comes from Blink 1953. Its Spell.dbc
+effect 29 and target 55 give a forward teleport. TrinityCore and AzerothCore
+SpellEffects.cpp Spell::EffectLeap and CMaNGOS Spell::EffectLeapForward use a
+destination teleport. Blink's global recovery and removal of stuns and bonds do
+not apply here. Eight horizontal yards in 0.25 s (32 yd/s), the movement key,
+direction choice and grounded rules are ours. Stationary presses fail. A queued
+press retains its direction. Use Sprint's sound temporarily.
+
+WoW Object/MovementShared.cpp CMovementShared::CalcDirection builds a facing basis.
+Object/Movement.cpp CMovement_C::OnSpline, ApplyMovement and OnSplineStop separate a
+timed path from its execution. Our fixed-step sweep and owner replay remain shared
+with Lunge. No extra speed for diagonal input, no tracking and no steering in travel.
+
+
+### Studio practice opponent
+
+Studio drill approved on 21 December 2026. The ordinary caster tries to draw an
+interrupt in melee reach. Pick a feint for 33% of started casts. For a feint,
+choose a step between 40% and 70% inclusive. Both are our practice
+values, in the practice row. Use the actual cast length after haste and bonuses.
+Check progress against the current end each step, so pushback moves the cue.
+The partner can back away and answer with its ordinary instant during downtime.
+Its own random stream continues across rematches and never advances the combat
+stream. Reset the attempt with the match. Live starts vary and scripts repeat.
+
+In the 3.3.5a client, Magic/MagicClient/Spell_C.cpp Spell_C_StopCasting asks
+to cancel the active cast. In Handlers/SpellHandler.cpp, TrinityCore and
+AzerothCore WorldSession::HandleCancelCastOpcode both check a running spell.
+AzerothCore also clears its queue. Studio uses our existing StopCasting with
+the actual request number. The opponent has no way to change the queue, end
+the other player's cast directly or force a hit. The feint policy is ours.
+
+### Part 4, Impale knockback in shared simulation
+
+Both versions retain one normalized strike, 35 Energy, 1.5 s global cooldown and
+6 s personal cooldown. On surviving contact the existing weapon damage row also
+moves the victim up to 5 yd away. Ours, 30 yd/s horizontally, half a yard per
+step for ten steps on clear ground. No lift or wall damage. At 2 yd the final
+gap of 7 yd is short of Lunge. At 4.75 it reaches 9.75. An uninterrupted shielded
+contact still pushes. Root or stun blocks it. A jump does not.
+See [the movement rule](../../GAMEPLAY.md#forced-movement-on-direct-damage-ours).
+Both sets load these three fields on living_weapon_impale_1. Studio force.d
+uses those rows directly. The flinch comparison in effects.d covers the
+open hit, Beam and a flush wall. forceonline.d checks positions, footsteps,
+landing, control and follow-ups through both connections.
+
+#### Same-step cast order
+
+On tick 9 three actors retry Dash, ordinary Impale against that actor and
+Bind against the same actor. Dash pays on 9 through tick 909. Bind ends the
+path on 9. The 1,500 ms wind-up ends on 99, so its possible force cannot
+reorder the earlier retries. Three stacks instead give an effective zero
+cast time. Only a genuine competing impact can defer the travel decision.

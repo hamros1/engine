@@ -1,6 +1,7 @@
 /// The tables of how the game looks.
 module engine.apps.studio.tables;
 
+import engine.apps.studio.practice : PracticeDef;
 import engine.assets.content : Content;
 import engine.client.tooltips;
 import engine.client.models : ClassLookDef, FailureTextDef, OutcomeTextDef, PowerLookDef, SpellLookDef;
@@ -37,6 +38,7 @@ struct LookTables
     MotionDef[] motions;
     OutfitDef[] outfits;
     BarDef[] bars;
+    PracticeDef[] practice;
     WeaponMotionDef[] weaponMotions;
     SpellMotionDef[] spellMotions;
     SpellVisualDef[] spellVisuals;
@@ -129,9 +131,17 @@ unittest // the looks of every set fit the game: each ability on a bar is known 
                 quiet ~= names[bar.spell];
         }
         assert(looks.bars.length == 11 + 9 + 7 + 7 && quiet.length == 5);
-        size_t active;
+        size_t active, directional;
         foreach (ref row; rules.tables.classSpells)
-            active += !rules.isPassive(row.spell);
-        assert(active == looks.bars.length);
+        {
+            if (rules.isPassive(row.spell))
+                continue;
+            const bound = rules.directionalSpell(row.class_, row.level) == row.spell;
+            const onBar = looks.bars.canFind!(bar => bar.class_ == row.class_ && bar.spell == row.spell);
+            assert(bound != onBar);
+            directional += bound;
+            active++;
+        }
+        assert(directional == 2 && active == looks.bars.length + directional);
     }
 }

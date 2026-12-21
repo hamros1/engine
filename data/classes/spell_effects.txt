@@ -26,6 +26,9 @@ attackPowerShare = 0.06
 periodMs = 3000
 
 [living_weapon_impale_1]  # Slam 47475 and 50783. Normalization and 4,500 are ours.
+direction = awayFromCaster
+travelDistance = 5  # Ours, both versions
+travelSpeed = 30  # Ours, horizontal only
 spell = living_weapon_impale
 kind = weaponDamage
 targets.shape = target
@@ -177,3 +180,11 @@ targets.shape = caster
 direction = awayFromTarget
 travelSpeed = 42  # Agreed TrinityCore and AzerothCore fallback for 16979
 travelDistance = 15  # Ours
+
+[living_weapon_dash_1]
+spell = living_weapon_dash
+kind = displace
+targets.shape = caster
+direction = fromInput
+travelSpeed = 32  # Ours, 8 yards in 0.25 s
+travelDistance = 8  # Ours

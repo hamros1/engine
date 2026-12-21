@@ -179,6 +179,12 @@ struct Client
         jumps ~= m;
     }
 
+    @Handles(messageInfoFor!ForcedOwner.states) void on(in ForcedOwner m)
+    {
+        mustKnow(area.you);
+        assert(m.travelSerial);
+    }
+
     @Handles(messageInfoFor!TravelPoint.states) void on(in TravelPoint m)
     {
         mustKnow(m.mover.unit);

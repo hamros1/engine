@@ -158,7 +158,12 @@ struct CastPrediction
             {
                 if (accepted)
                 {
+                    // Only a running prediction has its own sweep origin. A queued press
+                    // may share the new deadline already reported by another answer.
+                    const since = confirmed.globalFrom;
                     confirmed = bar;
+                    if (bar.paused || bar.globalEnds == bar.globalFrom)
+                        confirmed.globalFrom = since;
                     // A cast or global cooldown can start before the server tries an older queued press.
                     // Keep the progress that was visible when this key took over.
                     if (bar.spell || bar.globalEnds > bar.globalFrom)

@@ -6,7 +6,7 @@ import engine.client.predict.moving : Prediction = Mover;
 import engine.client.view.track : Pose, ServerClock, Track;
 import engine.core.bytes : WireException;
 import engine.core.flags : Flags;
-import engine.client.predict.snapshots : medium, ownerState, vector, remote, boundary;
+import engine.client.predict.snapshots : inputOf, medium, receiveOwner, vector, remote, boundary;
 import engine.core.time : fromMs, Tick, ticksPerSecond, toMs;
 import engine.game.collision : CollisionMap;
 import engine.game.control : Button, OwnState;
@@ -49,6 +49,7 @@ struct SeenUnit
     Pose pose;                         /// last received, before interpolation
     Flags!MoverFlag flags;
     Track track;
+    Tick appeared;
 }
 
 /// Replaced as a whole on every EnterArea, even on the same connection.
@@ -135,13 +136,8 @@ struct ClientState
     MoveInput move(Flags!Button buttons, float facing)
     in (world.own !is null && world.match.phase != MatchPhase.over)
     {
-        const angle = encodeFacing(facing);
-        world.own.step(buttons, cast(float) decodeFacing(angle));
-        Flags!MoveButton flags;
-        static foreach (name; __traits(allMembers, Button))
-            if (buttons.has(__traits(getMember, Button, name)))
-                flags.add(__traits(getMember, MoveButton, name));
-        inputs[0] = Input(flags, angle);
+        inputs[0] = inputOf(buttons, facing);
+        world.own.step(buttons, cast(float) decodeFacing(inputs[0].facing));
         return MoveInput(world.own.state.lastInput, world.lastSnapshot, inputs);
     }
 
@@ -213,7 +209,9 @@ struct ClientState
         unit.flags = m.flags;
         foreach (aura; m.auras)
             unit.auras[aura.slot] = SeenAura(aura, at);
-        unit.pose = Pose(at, vector(m.position), cast(float) decodeFacing(m.facing), medium(m.flags), m.flags.has(MoverFlag.travelling));
+        unit.appeared = at;
+        unit.pose = Pose(at, vector(m.position), cast(float) decodeFacing(m.facing), medium(m.flags),
+            m.flags.has(MoverFlag.travelling), m.flags.has(MoverFlag.forced));
         if (m.unit != world.area.you)
             unit.track.heard(unit.pose);
         else if (!world.area.tick)
@@ -249,28 +247,17 @@ struct ClientState
             return;
         const at = heard(m.tick);
         // More than one packet can carry the movers of a single tick.
-        if (m.tick > world.lastSnapshot && world.area.you in world.units)
-        {
-            world.reported = ownerState(m, at);
-            if (!world.own)
-            {
-                world.own = new Prediction(map, movement, world.reported);
-                if (world.inheritedEnd.tick > m.tick)
-                    boundary(world, world.inheritedEnd, Tick(world.inheritedEnd.tick));
-                world.inheritedEnd = TravelPoint.init;
-            }
-            else if (world.match.phase == MatchPhase.over)
-                world.own.reset(world.reported);
-            else
-                world.own.answer(world.reported, m.jumpSerial, m.jumpThrough, m.self.handledRequest);
-            auto unit = &known(world.area.you);
-            const body_ = &world.reported.body_;
-            unit.pose = Pose(at, body_.position, body_.facing, body_.medium);
-            unit.flags = m.self.flags;
-        }
+        if (m.tick > world.lastSnapshot)
+            receiveOwner(world, m, at, map, movement);
         world.lastSnapshot = m.tick;
         foreach (ref mover; m.movers)
             remote(world, mover, at);
+    }
+
+    @Handles(State.inArea) void on(in ForcedOwner m)
+    {
+        if (m.tick >= world.area.tick && world.match.phase != MatchPhase.over)
+            receiveOwner(world, m, heard(m.tick), map, movement);
     }
 
     @Handles(State.inArea) void on(in TravelPoint m)
