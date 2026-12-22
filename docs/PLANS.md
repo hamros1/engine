@@ -598,3 +598,33 @@ Client: the mark on the button, the limb on the ground, a cut that flies, the pi
 **How we see that it works.** After ten matches each of the eight was chosen at least once, and an opponent can say which two you had.
 **Drop one if** it is always taken, never taken, or nobody notices it. **Drop all if** people choose once and never change. Then it is only a longer menu.
 **If the page is too much at once,** the first four would be Flying Slash, Severed Limb, Devour and Anchor: they change most, and answer casters who run.
+
+## 10. Page: animation and drama (proposal, not agreed)
+
+22 December 2026, after the user's "Animation and drama needs work". Slash, Impale, Strike, Debris and Shard were looked at in eight pictures each, 0.08 to 0.25 s apart. **Every number here is ours and waits for a yes.** Only the picture changes: no rule, damage or time.
+
+**What is wrong**
+
+- **Impale's wind-up is one frozen pose.** Six pictures over a whole second are the same. Nothing builds up.
+- **Whoever is hit hardly reacts.** A rock for 33,000 and an Impale for 44,000 leave them standing upright.
+- **The blow has no end pose.** After a Slash the body is back in its ordinary stance within about 0.3 s. Strike can hardly be seen from behind at all.
+- **26 abilities share one arm movement** (`launchAtOne` and `launchAround` are the same clip), Shard, Virus, Silence and the Dome among them.
+- **The camera and the world do nothing** but shake.
+
+**What changes**
+
+| Part | Numbers |
+|---|---|
+| **1. Tension.** During a wind-up the body sinks, twists back and trembles at the end | Hips down by up to 0.25 yards, shoulders up to 35 degrees back, trembling in the last fifth. For every cast of 0.5 s or more |
+| **2. Snap and hold.** The strike goes through faster, then the end pose stands still for a moment, as in anime | Strike twice as fast. End pose held 0.15 s, 0.3 s for ultimates. Running or the next ability ends it at once |
+| **3. Being hit,** by how much of all health one blow takes | Under 5%: the upper body snaps away from the blow. 5 to 10%: a stumble, bent over. Over 10%: folded in two and slid back 0.5 yards in the picture only |
+| **4. Movements of their own** for the 26 | At least eight different ones, from the libraries we have. Nothing is bought |
+| **5. A stance for each of the four** | Living weapon low with its arms wide, machine with its fists up, psychic upright with an open hand, curse user bent forward |
+| **6. Camera** | Closer by 10% while your ultimate winds up. The view widens by 6 degrees for 0.15 s when a blow over 10% lands. Only for the two involved |
+| **7. Impact frame:** for a moment the world is black and the two fighters are white, as anime draws its greatest blows | 0.08 s, only ultimates and critical hits over 10%, at most once in 3 s. Off when `local/shake.txt` is 0, for people who cannot bear flashes |
+
+**What it needs.** Client only. The importer must keep how the hips move, which it leaves out today: without it nobody can crouch. Then a small layer that bends the finished pose, with rows for how much. New table `body_strains` (sink, twist, tremble, hold), new columns for the camera in `visual_kits`.
+
+**Order.** First parts 1 to 3 on Slash, Impale, Strike and Debris only. The user looks at them before the rest is made.
+**Drop a part if** one can no longer see what the enemy is doing, a held pose makes an answer feel late, or it tires the eyes after ten minutes.
+**What this does not solve:** the grey dummies. Bodies and clothes of our own are a separate decision.
