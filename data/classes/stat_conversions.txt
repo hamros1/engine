@@ -179,3 +179,74 @@ to = dodge
 part = bonus
 perPoint = 0.017043
 diminished = true
+
+# The curse user's melee has the same as the living weapon's.
+
+[curse_melee_agility_attack_power]
+class = curse_melee
+from = agility
+to = attackPower
+perPoint = 1
+
+[curse_melee_agility_crit]
+class = curse_melee
+from = agility
+to = meleeCrit
+perPoint = 0.012
+
+[curse_melee_own_agility_dodge]
+class = curse_melee
+from = agility
+to = dodge
+part = own
+perPoint = 0.02087
+
+[curse_melee_bonus_agility_dodge]
+class = curse_melee
+from = agility
+to = dodge
+part = bonus
+perPoint = 0.02087
+diminished = true
+
+# The curse user's caster has the same as the living weapon's.
+
+[curse_caster_intellect_mana]
+class = curse_caster
+from = intellect
+to = maxMana
+perPoint = 1
+
+[curse_caster_intellect_mana_above_20]
+class = curse_caster
+from = intellect
+to = maxMana
+above = 20
+perPoint = 14
+
+[curse_caster_agility_crit]
+class = curse_caster
+from = agility
+to = meleeCrit
+perPoint = 0.0196
+
+[curse_caster_intellect_crit]
+class = curse_caster
+from = intellect
+to = spellCrit
+perPoint = 0.006
+
+[curse_caster_own_agility_dodge]
+class = curse_caster
+from = agility
+to = dodge
+part = own
+perPoint = 0.017043
+
+[curse_caster_bonus_agility_dodge]
+class = curse_caster
+from = agility
+to = dodge
+part = bonus
+perPoint = 0.017043
+diminished = true

@@ -529,3 +529,88 @@ sound = spell
 spell = machine_crash
 moment = launch
 sound = magic1
+
+[curse_cut_launch]
+spell = curse_cut
+moment = launch
+sound = swing
+
+[curse_execute_launch]
+spell = curse_execute
+moment = launch
+sound = swing
+
+[curse_execute_land]
+spell = curse_execute
+moment = land
+sound = kidney_shot
+
+[curse_chain_launch]
+spell = curse_chain
+moment = launch
+sound = spell
+
+[curse_guard_launch]
+spell = curse_guard
+moment = launch
+sound = evasion
+
+[curse_sigil_launch]
+spell = curse_sigil
+moment = launch
+sound = spell
+
+[curse_sigil_chains_land]
+spell = curse_sigil_chains
+moment = land
+sound = magic1
+
+[curse_blade_launch]
+spell = curse_blade
+moment = launch
+sound = slice_and_dice
+
+[curse_hex_launch]
+spell = curse_hex
+moment = launch
+sound = spell
+
+[curse_detonate_launch]
+spell = curse_detonate
+moment = launch
+sound = spell
+
+[curse_detonate_land]
+spell = curse_detonate
+moment = land
+sound = magic1
+
+[curse_circle_launch]
+spell = curse_circle
+moment = launch
+sound = evasion
+
+[curse_silence_launch]
+spell = curse_silence
+moment = launch
+sound = magic1
+
+[curse_wreath_launch]
+spell = curse_wreath
+moment = launch
+sound = spell
+
+[curse_wreath_burn_land]
+spell = curse_wreath_burn
+moment = land
+sound = magic1
+
+[curse_domain_aim]
+spell = curse_domain
+moment = aim
+sound = spell
+
+[curse_domain_launch]
+spell = curse_domain
+moment = launch
+sound = magic1

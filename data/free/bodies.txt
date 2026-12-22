@@ -48,3 +48,17 @@ mesh = body.mesh
 eyes = 1.8
 circle = 1.25
 grey = 140
+
+[curse_melee]
+class = curse_melee
+mesh = body.mesh
+eyes = 1.8
+circle = 1.25
+grey = 60
+
+[curse_caster]
+class = curse_caster
+mesh = body.mesh
+eyes = 1.8
+circle = 1.25
+grey = 185

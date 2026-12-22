@@ -330,3 +330,62 @@ id = 85
 
 [smoke_launch]
 id = 86
+
+# The curse user. Ours
+
+[mark_state]
+id = 87
+
+[cut_launch]
+id = 88
+
+[cut_impact]
+id = 89
+
+[execute_launch]
+id = 90
+
+[execute_impact]
+id = 91
+
+[chain_impact]
+id = 92
+
+[guard_state]
+id = 93
+
+[guard_impact]
+id = 94
+
+[seal_impact]
+id = 95
+
+[blade_launch]
+id = 96
+
+[blade_state]
+id = 97
+
+[hex_impact]
+id = 98
+
+[detonate_impact]
+id = 99
+
+[circle_state]
+id = 100
+
+[silence_state]
+id = 101
+
+[wreath_impact]
+id = 102
+
+[domain_aim]
+id = 103
+
+[domain_launch]
+id = 104
+
+[price_impact]
+id = 105

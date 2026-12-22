@@ -180,3 +180,77 @@ value = 2984
 class = machine_caster
 stat = armour
 value = 2240
+
+# The curse user's melee has the same as the living weapon's.
+
+[curse_melee_strength]
+class = curse_melee
+stat = strength
+value = 20
+
+[curse_melee_agility]
+class = curse_melee
+stat = agility
+value = 1178
+
+[curse_melee_stamina]
+class = curse_melee
+stat = stamina
+value = 2092
+
+[curse_melee_hitRating]
+class = curse_melee
+stat = hitRating
+value = 147
+
+[curse_melee_critRating]
+class = curse_melee
+stat = critRating
+value = 927
+
+[curse_melee_attackPower]
+class = curse_melee
+stat = attackPower
+value = 3037
+
+[curse_melee_armour]
+class = curse_melee
+stat = armour
+value = 4055
+
+# The curse user's caster has the same as the living weapon's.
+
+[curse_caster_stamina]
+class = curse_caster
+stat = stamina
+value = 1958
+
+[curse_caster_intellect]
+class = curse_caster
+stat = intellect
+value = 908
+
+[curse_caster_hitRating]
+class = curse_caster
+stat = hitRating
+value = 51
+
+[curse_caster_critRating]
+class = curse_caster
+stat = critRating
+value = 529
+
+[curse_caster_hasteRating]
+class = curse_caster
+stat = hasteRating
+value = 784
+
+[curse_caster_spellPower]
+class = curse_caster
+stat = spellPower
+value = 2984
+
+[curse_caster_armour]
+class = curse_caster
+stat = armour
+value = 2240

@@ -61,6 +61,20 @@ The tables, court layout and gameplay are our own. No client archive is needed.
 | shield-echoes-mint.rgba | Lorc, [Shield echoes](https://game-icons.net/1x1/lorc/shield-echoes.html) | BY, resampled RGBA, recoloured |
 | sprint-mint.rgba | Lorc, [Sprint](https://game-icons.net/1x1/lorc/sprint.html) | BY, resampled RGBA, recoloured |
 | beams-aura-mint.rgba | Lorc, [Beams aura](https://game-icons.net/1x1/lorc/beams-aura.html) | BY, resampled RGBA, recoloured |
+| triple-scratches-hex.rgba | Lorc, [Triple scratches](https://game-icons.net/1x1/lorc/triple-scratches.html) | BY, resampled RGBA, recoloured |
+| guillotine-hex.rgba | Lorc, [Guillotine](https://game-icons.net/1x1/lorc/guillotine.html) | BY, resampled RGBA, recoloured |
+| meat-hook-hex.rgba | Lorc, [Meat hook](https://game-icons.net/1x1/lorc/meat-hook.html) | BY, resampled RGBA, recoloured |
+| pentagram-rose-hex.rgba | Lorc, [Pentagram rose](https://game-icons.net/1x1/lorc/pentagram-rose.html) | BY, resampled RGBA, recoloured |
+| crossed-chains-hex.rgba | Lorc, [Crossed chains](https://game-icons.net/1x1/lorc/crossed-chains.html) | BY, resampled RGBA, recoloured |
+| spiked-shell-hex.rgba | Lorc, [Spiked shell](https://game-icons.net/1x1/lorc/spiked-shell.html) | BY, resampled RGBA, recoloured |
+| rune-sword-hex.rgba | Lorc, [Rune sword](https://game-icons.net/1x1/lorc/rune-sword.html) | BY, resampled RGBA, recoloured |
+| voodoo-doll-hex.rgba | Lorc, [Voodoo doll](https://game-icons.net/1x1/lorc/voodoo-doll.html) | BY, resampled RGBA, recoloured |
+| skull-crack-hex.rgba | Lorc, [Skull crack](https://game-icons.net/1x1/lorc/skull-crack.html) | BY, resampled RGBA, recoloured |
+| cursed-star-hex.rgba | Lorc, [Cursed star](https://game-icons.net/1x1/lorc/cursed-star.html) | BY, resampled RGBA, recoloured |
+| silenced-hex.rgba | Delapouite, [Silenced](https://game-icons.net/1x1/delapouite/silenced.html) | BY, resampled RGBA, recoloured |
+| fire-ring-hex.rgba | Lorc, [Fire ring](https://game-icons.net/1x1/lorc/fire-ring.html) | BY, resampled RGBA, recoloured |
+| evil-moon-hex.rgba | Lorc, [Evil moon](https://game-icons.net/1x1/lorc/evil-moon.html) | BY, resampled RGBA, recoloured |
+| bleeding-eye-hex.rgba | Lorc, [Bleeding eye](https://game-icons.net/1x1/lorc/bleeding-eye.html) | BY, resampled RGBA, recoloured |
 | lightning-arc-volt.rgba | Lorc, [Lightning arc](https://game-icons.net/1x1/lorc/lightning-arc.html) | BY, resampled RGBA, recoloured |
 | virus-volt.rgba | Lorc, [Virus](https://game-icons.net/1x1/lorc/virus.html) | BY, resampled RGBA, recoloured |
 | power-lightning-volt.rgba | Lorc, [Power lightning](https://game-icons.net/1x1/lorc/power-lightning.html) | BY, resampled RGBA, recoloured |

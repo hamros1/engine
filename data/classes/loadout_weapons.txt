@@ -61,3 +61,31 @@ speedMs = 1600
 normalizedSpeedMs = 1700
 damageMin = 133
 damageMax = 374
+
+# The curse user's melee has the same as the living weapon's.
+
+[curse_melee_sword]   # 51522
+class = curse_melee
+hand = main
+speedMs = 2600
+normalizedSpeedMs = 2400
+damageMin = 521
+damageMax = 782
+
+[curse_melee_dagger]  # 51442
+class = curse_melee
+hand = off
+speedMs = 1400
+normalizedSpeedMs = 1700
+damageMin = 245
+damageMax = 456
+
+# The curse user's caster has the same as the living weapon's.
+
+[curse_caster_dagger]   # 51398
+class = curse_caster
+hand = main
+speedMs = 1600
+normalizedSpeedMs = 1700
+damageMin = 133
+damageMax = 374

@@ -12,7 +12,7 @@ import engine.game.powers : gainFromLoss;
 import engine.game.modifiers : damageTakenFactor, modified;
 import engine.game.unit;
 import engine.game.world : World;
-import std.algorithm : max, min;
+import std.algorithm : canFind, max, min;
 
 struct Hit
 {
@@ -69,13 +69,16 @@ DamageResult apply(World world, Hit hit) @safe
     }
 
     const full = resolve(world, hit);
-    const absorbed = absorb(world, *target, hit.schools, full);
+    SpellId[] back;
+    const absorbed = absorb(world, *target, hit.schools, full, back);
     const lost = min(full - absorbed, target.health);
     target.health -= lost;
     world.emit(Damaged(hit.source, hit.target, hit.spell, hit.schools, hit.outcome, hit.periodic, lost, absorbed,
         full - absorbed - lost, hit.hand));
     if (lost + absorbed > 0 && world.exists(hit.source))
         gainFromLoss(world, world.unit(hit.source), *target, lost, absorbed);
+    scope (success)
+        strikeBack(world, *target, hit, back);
     if (target.health == 0)
     {
         die(world, *target, hit.source);
@@ -93,7 +96,7 @@ DamageResult apply(World world, Hit hit) @safe
 }
 
 /// The oldest shield goes first.
-private int absorb(World world, ref Unit target, Schools schools, int amount) @safe
+private int absorb(World world, ref Unit target, Schools schools, int amount, ref SpellId[] back) @safe
 {
     int absorbed;
     uint[] empty;
@@ -105,6 +108,8 @@ private int absorb(World world, ref Unit target, Schools schools, int amount) @s
                 continue;
             const part = min(amount - absorbed, cast(int) effect.amount);
             absorbed += part;
+            if (part && def.triggerSpell)
+                back ~= def.triggerSpell;
             effect.amount -= part;
             if (effect.amount < 1)
                 empty ~= aura.id;
@@ -112,6 +117,17 @@ private int absorb(World world, ref Unit target, Schools schools, int amount) @s
     foreach (id; empty)
         removeAura(world, target, id, AuraEnd.broken);
     return absorbed;
+}
+
+/// A shield answers each direct hit, but never the answer of another shield, or two of them would go on for ever.
+private void strikeBack(World world, ref Unit unit, const ref Hit hit, const SpellId[] back) @safe
+{
+    import engine.game.launch : trigger;
+    if (!back.length || !unit.alive || hit.periodic || !world.exists(hit.source) || !world.unit(hit.source).alive
+        || world.rules.tables.effects.canFind!((ref row) => row.aura == AuraKind.absorb && row.triggerSpell && row.triggerSpell == hit.spell))
+        return;
+    foreach (spell; back)
+        trigger(world, unit, spell, hit.source);
 }
 
 private void wearOutAuras(World world, ref Unit target, int lost) @safe

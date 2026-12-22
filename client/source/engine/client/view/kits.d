@@ -42,12 +42,31 @@ enum Point { chest, mainArm, mainBlade, mainHand, feet, offHand, lowerBack, shou
     float speed = 0, spread = 0, length = 0, width = 0;
 }
 
+/// How a place on the ground looks beyond its edge, which says whose it is.
+@Table("zone_looks") struct ZoneLookDef
+{
+    @Key @Numbered uint id;
+    @Ref!SpellDef SpellId spell;
+    Vec3 colour;                /// RGB bytes
+    ubyte walls;                /// rising from the ground, one inside the other. The last stands on the edge
+    float height = 0;
+}
+
 struct VisualTables
 {
     const(SpellVisualDef)[] spells;
     const(VisualKitDef)[] kits;
     const(KitEffectDef)[] effects;
     const(ClassLookDef)[] classes;
+    const(ZoneLookDef)[] zones;
+
+    ZoneLookDef zone(SpellId spell) const
+    {
+        foreach (ref row; zones)
+            if (row.spell == spell)
+                return row;
+        return ZoneLookDef.init;
+    }
 
     SpellVisualDef find(SpellId spell) const
     {

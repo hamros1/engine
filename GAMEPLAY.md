@@ -547,6 +547,18 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
 - **Zones:** `start = launched` lays it down at once, at the caster or the target. `hides` stops sight between somebody inside and somebody outside. `enemySpell` goes off on each enemy
   inside every `periodMs`. A zone with `litBy` burns once with `litSpell` on everybody inside, and is gone, when its owner's spell with that tag hits somebody who stands in it.
 
+## Marks, and what a place does to somebody (ours)
+
+- **A mark** is an aura with the effect `mark` and the flag `ownStacks`: each caster stacks their own on the same victim. `marks.d` is the only place that counts and spends them.
+- **`marks = n`** on a spell: it needs one of the caster's marks on its target (`needsMarks`), counts up to n of them like combo points (`perComboPoint`), and uses them up if it hits.
+  With `keepsMarks` it only counts. `gainsPerMark` pays the caster. Such a spell has no wind-up and no flight, so the count at the press is the count that hits.
+- **A shield with `triggerSpell`** answers each direct hit that it takes on the attacker. Ticks are not answered, nor the answer of another shield, or two of them would go on for ever.
+- **`silence`** (WoW's aura 27) keeps back every spell that is `silenceable`, stops one under way and tears a held one.
+- **Places:** `endSpell` goes off on every enemy inside when time is up, and `pullSpeed` pulls those to the middle, unless something holds them. `crossSpell` goes off on an enemy each
+  time they are on the other side of the edge than in the step before. `useSpell` goes off on an enemy inside after each ability that they use. `bound` ends the place, and the aura of
+  its spell, as soon as its owner is outside. A wall between the middle and the unit protects from `enemySpell`, `litSpell` and `endSpell`.
+- **How a place looks** stands in `zone_looks`. Its edge always has the colour of its side.
+
 ## Damage-earned power (ours, step 4d1)
 
 A power_gains row grants a secondary pool with `atStart` points on spawn. Its dealt and taken

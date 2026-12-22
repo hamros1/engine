@@ -9,6 +9,7 @@ import engine.client.looks : ClassLookDef, DiminishingLookDef, FailureTextDef, O
 import engine.client.sounds : ArmourSoundDef, EventSoundDef, FizzleSoundDef, SoundDef, SoundFileDef, SoundGroupDef, SpellSoundDef, WeaponSoundDef;
 import engine.client.view.marks : MarkDef;
 import engine.client.view.motions : MotionDef;
+import engine.client.view.kits : ZoneLookDef;
 import engine.client.view.visuals : VisualTables, SpellVisualDef, VisualKitDef, KitEffectDef;
 import engine.client.view.stage : SpellMotionDef, WeaponMotionDef;
 import engine.core.table : Key, MaxLength, Numbered, Ref, Table;
@@ -46,6 +47,7 @@ struct LookTables
     SpellVisualDef[] spellVisuals;
     VisualKitDef[] visualKits;
     KitEffectDef[] kitEffects;
+    ZoneLookDef[] zoneLooks;
     CommandDef[] commands;
     BindingDef[] bindings;
     ColourDef[] colours;
@@ -78,7 +80,7 @@ struct LookTables
 
 VisualTables visualsOf(const LookTables looks)
 {
-    return VisualTables(looks.spellVisuals, looks.visualKits, looks.kitEffects, looks.classLooks);
+    return VisualTables(looks.spellVisuals, looks.visualKits, looks.kitEffects, looks.classLooks, looks.zoneLooks);
 }
 
 SpellId[12] barOf(const LookTables looks, ClassId class_)
@@ -136,7 +138,7 @@ unittest // the looks of every set fit the game: each ability on a bar is known 
                 quiet ~= names[bar.spell];
         }
         const ours = set == "free";
-        assert(looks.bars.length == 11 + 9 + (ours ? 9 + 10 + 7 + 10 + 10 : 0));
+        assert(looks.bars.length == 11 + 9 + (ours ? 9 + 10 + 7 + 10 + 10 + 6 + 8 : 0));
         assert(quiet.length == (ours ? 5 : 3));     // Rush and the healer's Lunge, too: the trail and the blow at its end say it
         size_t active, directional;
         foreach (ref row; rules.tables.classSpells)
@@ -149,6 +151,6 @@ unittest // the looks of every set fit the game: each ability on a bar is known 
             directional += bound;
             active++;
         }
-        assert(directional == (ours ? 5 : 0) && active == looks.bars.length + directional);
+        assert(directional == (ours ? 7 : 0) && active == looks.bars.length + directional);
     }
 }

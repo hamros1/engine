@@ -12,13 +12,14 @@ import engine.game.defs : AuraKind, EffectKind, ClassDef, ClassId, DisplaceDirec
 import engine.game.events : CastFailure;
 import engine.game.rules : Rules;
 import engine.game.channel : heldBy;
+import engine.game.marks : marksOn;
 import engine.game.sight : isSmoked;
 import engine.game.space : canSee, distance, limitsOf, mayAttack, mayHelp;
 import engine.game.step : ChooseTalent, Command, StopCasting, UseSpell;
 import engine.game.unit : Unit, UnitId;
 import engine.game.world : World;
 import engine.game.zones : inside;
-import std.algorithm : any, filter, max;
+import std.algorithm : any, filter, max, min;
 import std.array : array;
 import std.math : atan2, cos, PI, sin;
 
@@ -240,8 +241,16 @@ final class Practice
         foreach (ref zone; world.zones)
         {
             const def = world.rules.zone(zone.def);
-            if (def.shape != ZoneShape.line || zone.side == unit.side || world.now - zone.begins < fromMs(row.reactMs))
+            if (def.shape != ZoneShape.line && !def.endSpell || zone.side == unit.side || world.now - zone.begins < fromMs(row.reactMs))
                 continue;
+            if (def.endSpell)
+            {
+                const way = Vec3(at.x - zone.at.x, at.y - zone.at.y, 0);
+                aside = zone.at + (length(way) > 0 ? way / length(way) : Vec3(1, 0, 0)) * (def.radius + margin);
+                if (inside(def, zone, at) && open(world, at, aside))
+                    return true;
+                continue;
+            }
             aside = at;
             if (!inside(def, zone, at))
                 return true;
@@ -352,6 +361,9 @@ final class Practice
                 return (alone ? seen.friendPercent : seen.weakestPercent) < (move.when == When.friendHurt ? hurt : inDanger)
                     && !world.unit(whom).auras.any!(aura => aura.caster == unit.id && aura.spell == move.spell);
             case When.primed:
+                enum enough = 4;                    // ours, marks
+                if (const wanted = world.rules.spell(move.spell).marks)
+                    return marksOn(world, unit.id, world.unit(enemy)) >= min(enough, wanted);
                 import engine.game.modifiers : shareTag;
                 foreach (ref effect; world.rules.effectsOf(move.spell))
                     if (effect.kind == EffectKind.spendAura)
@@ -408,7 +420,6 @@ final class Practice
     /// From where all its attacks reach.
     private float farthest(const Rules rules) const
     {
-        import std.algorithm : min;
 
         float result = float.max;
         foreach (ref move; moves)

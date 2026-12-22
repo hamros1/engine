@@ -32,3 +32,13 @@ class = machine_caster
 powerKit = heat_glow
 title = Machine body (caster)
 portrait = 0.25, 0, 0.49609375, 0.25
+
+[curse_melee]
+class = curse_melee
+title = Curse user (melee)
+portrait = 0.49609375, 0, 0.7421875, 0.25
+
+[curse_caster]
+class = curse_caster
+title = Curse user (caster)
+portrait = 0.25, 0, 0.49609375, 0.25

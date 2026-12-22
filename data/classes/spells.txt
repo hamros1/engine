@@ -639,3 +639,170 @@ cooldownMs = 45000
 durationMs = 3000
 flags = usesAllPower, silenceable
 castBreaks = move
+
+# The curse user. Ours
+
+[curse_training]
+id = 128
+flags = passive
+
+[curse_mark]
+id = 129
+schools = shadow
+defense = magic
+durationMs = 20000
+maxStacks = 5
+flags = ownStacks
+
+[curse_cut]
+id = 130
+tags = curse_marking, curse_cut
+schools = physical
+defense = melee
+globalCooldownMs = 1500
+flags = meleeRange, facesTarget, startsAttack
+
+[curse_execute]
+id = 131
+schools = shadow
+defense = melee
+power = spite
+marks = 5
+gainsPerMark = 15
+globalCooldownMs = 1500
+cooldownMs = 6000
+flags = meleeRange, facesTarget, startsAttack
+
+[curse_chain]
+id = 132
+tags = curse_marking
+schools = shadow
+defense = magic
+globalCooldownMs = 1500
+cooldownMs = 20000
+minRange = 8
+range = 25
+flags = facesTarget, centreRange
+
+[curse_guard]
+id = 133
+schools = shadow
+globalCooldownMs = 0
+cooldownMs = 20000
+durationMs = 4000
+
+[curse_guard_strike]
+id = 134
+tags = curse_marking
+schools = shadow
+defense = magic
+
+[curse_sigil]
+id = 135
+tags = curse_marking
+schools = shadow
+defense = magic
+globalCooldownMs = 1500
+cooldownMs = 20000
+range = 25
+flags = facesTarget, silenceable
+
+[curse_sigil_chains]
+id = 136
+tags = curse_marking
+schools = shadow
+defense = magic
+mechanic = snare
+durationMs = 3000
+
+[curse_blade]
+id = 137
+schools = shadow
+power = spite
+cost = 100
+globalCooldownMs = 0
+durationMs = 8000
+
+[curse_blade_hit]
+id = 138
+schools = shadow
+defense = magic
+marks = 5
+flags = keepsMarks
+
+[curse_hex]
+id = 139
+tags = curse_marking
+schools = shadow
+defense = magic
+globalCooldownMs = 1500
+range = 30
+flags = facesTarget, silenceable
+
+[curse_detonate]
+id = 140
+schools = shadow
+defense = magic
+power = spite
+marks = 5
+gainsPerMark = 15
+globalCooldownMs = 1500
+cooldownMs = 6000
+range = 30
+flags = facesTarget, silenceable
+
+[curse_circle]
+id = 141
+schools = shadow
+defense = magic
+power = spite
+marks = 1
+gainsPerMark = 15
+globalCooldownMs = 0
+cooldownMs = 15000
+range = 30
+durationMs = 8000
+flags = silenceable
+
+[curse_silence]
+id = 142
+schools = shadow
+defense = magic
+globalCooldownMs = 0
+cooldownMs = 25000
+range = 30
+durationMs = 3000
+flags = facesTarget, silenceable
+
+[curse_wreath]
+id = 143
+tags = curse_marking
+schools = fire
+defense = magic
+globalCooldownMs = 1500
+cooldownMs = 25000
+range = 30
+flags = facesTarget, silenceable
+
+[curse_wreath_burn]
+id = 144
+tags = curse_marking
+schools = fire
+defense = magic
+
+[curse_domain]
+id = 145
+schools = shadow
+defense = magic
+power = spite
+cost = 100
+castMs = 1500
+globalCooldownMs = 1500
+flags = silenceable
+castBreaks = move
+
+[curse_domain_price]
+id = 146
+tags = curse_marking
+schools = shadow
+defense = magic

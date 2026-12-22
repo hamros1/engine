@@ -24,7 +24,7 @@ enum GoodbyeReason : ubyte
 
 @FlagBytes(2) enum MoverFlag : ubyte { inAir = 0, inWater = 1, alive = 2, mayTurn = 3, held = 4, travelling = 5, forced = 6 }
 enum UnitKind : ubyte { player = 1, creature = 2, pet = 3 }
-enum PowerKind : ubyte { mana = 1, energy = 2, rage = 3, strain = 4, growths = 5, heat = 6 }
+enum PowerKind : ubyte { mana = 1, energy = 2, rage = 3, strain = 4, growths = 5, heat = 6, spite = 7 }
 enum RemoveReason : ubyte { outOfRange = 1, hidden = 2, gone = 3 }
 enum CastEnd : ubyte { launched = 1, stopped = 2, interrupted = 3 }
 
@@ -33,7 +33,7 @@ enum CastResult : ubyte
     done = 0, unknownSpell = 1, dead = 2, stunned = 3, casting = 4, globalCooldown = 5, cooldown = 6,
     lockedOut = 7, inCombat = 8, needsStealth = 9, noTarget = 10, badTarget = 11, targetDead = 12,
     cannotSee = 13, outOfRange = 14, notFacing = 15, notInSight = 16, moving = 17, notEnoughPower = 18,
-    needsComboPoints = 19, dropped = 20, cannotMove = 21, needsShield = 22,
+    needsComboPoints = 19, dropped = 20, cannotMove = 21, needsShield = 22, needsMarks = 23,
 }
 
 enum HitOutcome : ubyte { hit = 1, critical = 2, miss = 3, dodge = 4, parry = 5, immune = 6 }

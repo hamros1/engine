@@ -397,3 +397,100 @@ importance = 5
 spell = machine_overload_burst
 title = Overload
 picture = power-lightning-volt.rgba
+
+[curse_cut]
+spell = curse_cut
+title = Cut
+picture = triple-scratches-hex.rgba
+
+[curse_execute]
+spell = curse_execute
+title = Execute
+picture = guillotine-hex.rgba
+
+[curse_chain]
+spell = curse_chain
+title = Chain
+picture = meat-hook-hex.rgba
+
+[curse_sigil]
+spell = curse_sigil
+title = Seal
+picture = pentagram-rose-hex.rgba
+
+[curse_sigil_chains]
+spell = curse_sigil_chains
+title = Seal
+picture = crossed-chains-hex.rgba
+border = debuffPlain
+
+[curse_guard]
+spell = curse_guard
+title = Guard
+picture = spiked-shell-hex.rgba
+importance = 3
+
+[curse_guard_strike]
+spell = curse_guard_strike
+title = Guard
+picture = spiked-shell-hex.rgba
+
+[curse_blade]
+spell = curse_blade
+title = Cursed Blade
+picture = rune-sword-hex.rgba
+importance = 2
+
+[curse_blade_hit]
+spell = curse_blade_hit
+title = Cursed Blade
+picture = rune-sword-hex.rgba
+
+[curse_hex]
+spell = curse_hex
+title = Hex
+picture = voodoo-doll-hex.rgba
+
+[curse_detonate]
+spell = curse_detonate
+title = Detonate
+picture = skull-crack-hex.rgba
+
+[curse_circle]
+spell = curse_circle
+title = Circle
+picture = cursed-star-hex.rgba
+importance = 2
+
+[curse_silence]
+spell = curse_silence
+title = Silence
+picture = silenced-hex.rgba
+border = debuffPlain
+importance = 4
+
+[curse_wreath]
+spell = curse_wreath
+title = Wreath
+picture = fire-ring-hex.rgba
+
+[curse_wreath_burn]
+spell = curse_wreath_burn
+title = Wreath
+picture = fire-ring-hex.rgba
+
+[curse_domain]
+spell = curse_domain
+title = Domain
+picture = evil-moon-hex.rgba
+
+[curse_domain_price]
+spell = curse_domain_price
+title = Domain
+picture = evil-moon-hex.rgba
+
+[curse_mark]
+spell = curse_mark
+title = Mark
+picture = bleeding-eye-hex.rgba
+border = debuffPlain

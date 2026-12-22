@@ -265,6 +265,8 @@ final class Rules
                 text("stat_conversions: ", row.from, " cannot lead to ", row.to, ", which is not in a later layer"));
         foreach (ref spell; tables.spells)
         {
+            require(!spell.marks && !spell.gainsPerMark && !spell.flags.has(SpellFlag.keepsMarks) || spell.marks && needsTarget(spell.id) && !spell.flags.has(SpellFlag.finisher) && !spell.projectileSpeed && !spell.castMs,
+                text("spell ", spell.id.value, " can only use up marks at once, on a target"));
             require(spell.minRange >= 0 && spell.minRange <= spell.range &&
                 (!spell.minRange || spell.flags.has(SpellFlag.centreRange)) &&
                 !(spell.flags.has(SpellFlag.centreRange) && spell.flags.has(SpellFlag.meleeRange)),
@@ -303,8 +305,8 @@ final class Rules
             {
                 import std.math : isFinite;
                 require(row.direction == DisplaceDirection.towardCaster && row.targets.shape != Shape.caster && row.travelStart == 1
-                    && !row.travelWaitMs && !row.travelDistance && effectsOf(row.spell).length == 1 && !isPassive(row.spell)
-                    && row.travelSpeed > 0 && isFinite(row.travelSpeed), where ~ "a pull needs a speed, and only that");
+                    && !row.travelWaitMs && !row.travelDistance && effectsOf(row.spell)[$ - 1].id == row.id && !isPassive(row.spell)
+                    && row.travelSpeed > 0 && isFinite(row.travelSpeed), where ~ "a pull needs a speed, and comes last");
             }
             else if (row.kind == EffectKind.displace)
             {
@@ -347,6 +349,9 @@ final class Rules
             require(row.targets.shape != Shape.circle && row.targets.shape != Shape.allies || row.targets.radius > 0, where ~ "a circle needs a radius");
             require(!helps(row.spell) || !isHarmful(row.spell), where ~ "a spell is for a friend or for an enemy");
             require(!row.divided || row.targets.shape == Shape.allies && row.kind == EffectKind.heal, where ~ "only healing for all allies can be shared");
+            require(row.aura != AuraKind.absorb || !row.triggerSpell || isHarmful(row.triggerSpell) && !displacement(row.triggerSpell) && !forcesTarget(row.triggerSpell),
+                where ~ "a shield strikes back with something for one enemy");
+            require((row.aura != AuraKind.mark && row.aura != AuraKind.silence) || row.targets.shape == Shape.target, where ~ "marks and silence are for one enemy");
             require(row.kind != EffectKind.moveShield || row.targets.shape == Shape.ally && row.triggerSpell && row.affects.length
                 && spell.flags.has(SpellFlag.othersOnly) && row.min >= 0 && !isHarmful(row.triggerSpell)
                 && effectsOf(row.triggerSpell).canFind!(e => e.aura == AuraKind.absorb), where ~ "moveShield gives another unit the aura of triggerSpell");
@@ -361,9 +366,9 @@ final class Rules
                 where ~ "a tether snaps beyond its range, ends by itself and sets something off");
             if (row.triggerSpell)
             {
-                require(triggers || ties || row.kind == EffectKind.moveShield || row.kind == EffectKind.spendAura || row.direction == DisplaceDirection.awayFromCaster, where ~ "nothing sets off triggerSpell");
-                // What is set off sets off nothing more, so nothing can go on for ever.
-                require(!displacement(row.triggerSpell) && !forcesTarget(row.triggerSpell) && !this.spell(row.triggerSpell).tags.length
+                require(triggers || ties || row.aura == AuraKind.absorb || row.kind == EffectKind.moveShield || row.kind == EffectKind.spendAura || row.direction == DisplaceDirection.awayFromCaster, where ~ "nothing sets off triggerSpell");
+                // What is set off sets off nothing more, so nothing can go on for ever. A shield ends when it is used up.
+                require(!displacement(row.triggerSpell) && !forcesTarget(row.triggerSpell) && (!this.spell(row.triggerSpell).tags.length || row.aura == AuraKind.absorb)
                     && !effectsOf(row.triggerSpell).canFind!(e => e.triggerSpell || !triggers && e.kind == EffectKind.pull || e.kind == EffectKind.knockBack),
                     where ~ "triggerSpell must end there");
             }
@@ -394,11 +399,15 @@ final class Rules
             const stays = row.start == ZoneStart.launched;
             require(stays ? row.shape == ZoneShape.circle && row.count == 1 && !row.away && row.durationMs && !row.restMs && !row.leadMs && !row.ownerSpell
                 && (row.place == ZonePlace.caster || needsTarget(row.spell)) && (row.enemySpell ? row.periodMs > 0 : !row.periodMs) && (row.litBy.length > 0) == (row.litSpell.value > 0)
-                && (row.hides || row.enemySpell) : row.place == ZonePlace.caster && !row.hides && !row.enemySpell && !row.periodMs && !row.litBy.length && !row.litSpell,
+                && (row.hides || row.enemySpell || row.endSpell || row.crossSpell || row.useSpell || row.bound) && (!row.pullSpeed || row.endSpell && row.pullSpeed > 0) : row.place == ZonePlace.caster && !row.hides && !row.enemySpell && !row.periodMs && !row.litBy.length && !row.litSpell
+                    && !row.endSpell && !row.crossSpell && !row.useSpell && !row.bound && !row.pullSpeed,
                 where ~ "launched is a circle that stays, and only that hides, touches enemies and can be lit");
             foreach (set; [row.enemySpell, row.litSpell])
                 require(!set || !displacement(set) && !this.spell(set).tags.length && !effectsOf(set).canFind!(e => e.targets.shape != Shape.target || e.triggerSpell),
                     where ~ "what a place sets off is for one enemy, and sets off nothing more");
+            foreach (set; [row.endSpell, row.crossSpell, row.useSpell])
+                require(!set || !displacement(set) && !forcesTarget(set) && !effectsOf(set).canFind!(e => e.targets.shape != Shape.target || e.triggerSpell),
+                    where ~ "what a place does to somebody is for one enemy");
             if (stays)
                 continue;
             require(casts == (row.shape == ZoneShape.line) && (!casts || spell.castMs && row.leadMs && row.leadMs <= spell.castMs && zonesOf(row.spell).length == 1

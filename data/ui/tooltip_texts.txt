@@ -86,3 +86,15 @@ text = All your Heat
 [heatGain]
 line = heatGain
 text = Adds {cost} Heat
+
+[spite]  # Ours
+line = spite
+text = {cost} Malice
+
+[marks]  # Ours
+line = marks
+text = Uses up your marks
+
+[marksOne]  # Ours
+line = marksOne
+text = Uses up 1 of your marks

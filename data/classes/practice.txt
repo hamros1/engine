@@ -43,3 +43,21 @@ hurtPercent = 50
 feintPercent = 10
 cancelFromPercent = 40
 cancelToPercent = 70
+
+[curse_melee]
+id = 6
+class = curse_melee
+reactMs = 300
+hurtPercent = 50
+feintPercent = 33
+cancelFromPercent = 40
+cancelToPercent = 70
+
+[curse_caster]
+id = 7
+class = curse_caster
+reactMs = 300
+hurtPercent = 50
+feintPercent = 10
+cancelFromPercent = 40
+cancelToPercent = 70

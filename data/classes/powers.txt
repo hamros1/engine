@@ -18,3 +18,10 @@ power = heat
 maximum = 100
 perSecond = -5
 startsEmpty = true
+
+# Ours. Comes only from marks that are set off, and stays.
+[spite]  # Shown as Malice, which is the name of a talent in the Rogue rows
+id = 6
+power = spite
+maximum = 100
+startsEmpty = true

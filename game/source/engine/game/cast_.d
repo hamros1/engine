@@ -7,6 +7,7 @@ import engine.game.control : MoveInput, travels;
 import engine.game.defs;
 import engine.game.events;
 import engine.game.launch : launch;
+import engine.game.marks : marksOn;
 import engine.game.modifiers : modified;
 import engine.game.powers : costOf;
 import engine.game.space;
@@ -174,6 +175,8 @@ CastFailure whyNot(const World world, const ref Unit caster, SpellId id, UnitId 
             return CastFailure.notInSight;
         if (spell.flags.has(SpellFlag.finisher) && caster.comboTarget != targetId)
             return CastFailure.needsComboPoints;
+        if (spell.marks && !marksOn(world, caster.id, target))
+            return CastFailure.needsMarks;
     }
     if (auto effect = world.rules.displacement(id))
     {
@@ -239,7 +242,7 @@ private CastFailure whyUnfit(const World world, const ref Unit caster, const ref
         caster.body_.medium != Medium.ground || limitsOf(world, caster).held))
         return CastFailure.cannotMove;
     if (hasAura(world, caster, AuraKind.pacifySilence)
-        || spell.flags.has(SpellFlag.silenceable) && lockEnds(caster, spell.schools) > world.now)
+        || spell.flags.has(SpellFlag.silenceable) && (lockEnds(caster, spell.schools) > world.now || hasAura(world, caster, AuraKind.silence)))
         return CastFailure.lockedOut;
     if (hasNothingToGive(world, caster, spell))
         return CastFailure.needsShield;

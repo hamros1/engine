@@ -1,0 +1,35 @@
+# Ours. What stands on the ground in a place that a spell lays down. The edge has the colour of its side.
+
+[machine_smoke]
+spell = machine_smoke
+colour = 158, 163, 173
+walls = 5
+height = 3.2
+
+[machine_oil]
+spell = machine_oil
+colour = 40, 26, 10
+
+[curse_sigil]
+spell = curse_sigil
+colour = 150, 60, 220
+walls = 1
+height = 0.5
+
+[curse_wreath]
+spell = curse_wreath
+colour = 255, 110, 30
+walls = 1
+height = 1.3
+
+[curse_circle]
+spell = curse_circle
+colour = 190, 90, 255
+walls = 1
+height = 0.8
+
+[curse_domain]
+spell = curse_domain
+colour = 60, 20, 90
+walls = 4
+height = 4.5

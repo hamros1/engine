@@ -50,7 +50,8 @@ Then each row below is a small batch of its own.
 9. **Built 22 December 2026, to be played:** Heat, and with it the first new character: the machine body, melee (`machine_melee`).
 10. **Built 22 December 2026, to be played:** healing, the living weapon's healer (`living_weapon_healer`) and 2v2 with computer players. Small frames for both sides, F1 to F5. The caster's Lunge to an ally is possible now, but needs a talent that swaps an ability.
 11. **Built 22 December 2026, to be played:** the machine body's caster (`machine_caster`): a held wire, smoke, oil, a flash and a jammed ability. Not built from this step: the star that returns, the mound, Blur's phantoms.
-12. The rest, in the order of [PLANS.md](PLANS.md): the curse user, the psychic, control point, wind.
+12. **Built 22 December 2026, to be played:** the curse user, melee (`curse_melee`) and caster (`curse_caster`): marks that are placed and then set off, a seal, a ring of fire, a domain. Not built: the healer, Beast, Feint and Decoy, opposite charges.
+13. The rest, in the order of [PLANS.md](PLANS.md): the psychic, control point, wind.
 
 The user wants all ideas reviewed and built as soon as possible, and bad ones removed later. [PLANS.md](PLANS.md) says for each idea what server and client need. **The user agreed to this order and to its four drops on 22 December 2026,** and the same day asked Claude to work on alone, deciding, building and pushing. What was chosen without asking stands in [PLANS.md](PLANS.md#6-chosen-while-the-user-was-away), to be looked through afterwards.
 

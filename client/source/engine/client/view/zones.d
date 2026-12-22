@@ -1,7 +1,7 @@
 /// Places on the ground: a line that fills until it goes off, and pieces to pick up or tread on. Only a picture, the rules are in game.zones.
 module engine.client.view.zones;
 
-import engine.client.view.kits : VisualTables;
+import engine.client.view.kits : VisualTables, ZoneLookDef;
 import engine.client.view.shapes : crystal;
 import engine.client.view.visuals : Kind, Visuals;
 import engine.core.math : length, lerp, normalized, Vec3, Vec4;
@@ -21,7 +21,6 @@ private enum lanes = 5;                 /// lines along a line. Each ends where 
 private enum float lift = 0.05f;        /// yards over the ground
 private enum float rim = 0.12f;         /// yards, of the bright edge
 private enum float fadeSeconds = 0.18f;
-private enum Vec4 smoke = Vec4(0.62f, 0.64f, 0.68f, 1);
 private enum float hurrySeconds = 2;    /// so long before its end a piece begins to blink
 
 private struct Shown
@@ -90,10 +89,16 @@ final class GroundZones
             const share = total > 0 ? min(1f, float((world.now - one.zone.begins).count) / total) : 1;
             if (def.shape == ZoneShape.line)
                 line(vertices, one, def.width, one.there ? share : 1, colour, alpha);
-            else if (def.hides)
-                fog(vertices, one, def.radius, colour, alpha);
             else
-                piece(vertices, world, one, def, tables, colour, alpha);
+            {
+                const look = tables.zone(def.spell);
+                const own_ = look.id ? Vec4(look.colour.x / 255, look.colour.y / 255, look.colour.z / 255, 1) : colour;
+                // A place that takes hold at its end fills up to its edge until then.
+                if (def.endSpell)
+                    disc(vertices, one.zone.at, def.radius * share, own_, alpha * 0.35f);
+                piece(vertices, world, one, def, tables, own_, colour, alpha);
+                walls(vertices, one, def.radius, look, own_, alpha);
+            }
         }
         foreach (ref unit; world.units)
             foreach (ref def; world.rules.zonesOf(unit.cast_.spell))
@@ -132,37 +137,41 @@ final class GroundZones
             }
     }
 
-    /// Walls of smoke, one inside the other, that turn against each other and thin out upwards. The edge on the ground says whose it is.
-    private void fog(ref EffectVertex[] vertices, const ref Shown one, float radius, Vec4 colour, float alpha)
+    /// Walls, one inside the other, that turn against each other and thin out upwards.
+    private void walls(ref EffectVertex[] vertices, const ref Shown one, float radius, ZoneLookDef look, Vec4 colour, float alpha)
     {
-        enum sides = 24, walls = 5;
-        enum float height = 3.2f;
+        enum sides = 24, turning = 5;
         const centre = one.zone.at + Vec3(0, 0, lift);
-        foreach (wall; 0 .. walls)
+        foreach (n; 0 .. look.walls)
         {
-            const wide = radius * (wall + 1) / walls, turn = clock * (wall % 2 ? 0.25f : -0.2f) + wall;
+            const wall = turning - look.walls + n;      // fewer stand further out
+            const wide = radius * (wall + 1) / turning, turn = clock * (wall % 2 ? 0.25f : -0.2f) + wall;
             Vec3 around(size_t i, float up)
             {
                 const angle = 2 * PI * i / sides + turn, bulge = 1 + 0.06f * sin(5 * (angle - turn) + clock * 1.3f + wall);
-                return centre + Vec3(cos(angle), sin(angle), 0) * (wide * bulge * (1 - 0.25f * up)) + Vec3(0, 0, up * height);
+                return centre + Vec3(cos(angle), sin(angle), 0) * (wide * bulge * (1 - 0.25f * up)) + Vec3(0, 0, up * look.height);
             }
             foreach (i; 0 .. sides)
             {
                 enum layers = 3;
                 foreach (layer; 0 .. layers)
                     quad(vertices, around(i, float(layer) / layers), around(i + 1, float(layer) / layers), around(i, float(layer + 1) / layers),
-                        around(i + 1, float(layer + 1) / layers), smoke, alpha * 0.2f * (layers - layer) / layers);
+                        around(i + 1, float(layer + 1) / layers), colour, alpha * 0.2f * (layers - layer) / layers);
             }
-        }
-        foreach (i; 0 .. sides)
-        {
-            const a = Vec3(cos(2 * PI * i / sides), sin(2 * PI * i / sides), 0), b = Vec3(cos(2 * PI * (i + 1) / sides), sin(2 * PI * (i + 1) / sides), 0);
-            quad(vertices, centre + a * (radius - rim), centre + b * (radius - rim), centre + a * radius, centre + b * radius, colour, alpha * 0.8f);
         }
     }
 
+    private static void disc(ref EffectVertex[] vertices, Vec3 at, float radius, Vec4 colour, float alpha)
+    {
+        enum sides = 24;
+        const centre = at + Vec3(0, 0, lift);
+        Vec3 around(size_t i) => centre + Vec3(cos(2 * PI * i / sides), sin(2 * PI * i / sides), 0) * radius;
+        foreach (i; 0 .. sides)
+            quad(vertices, centre, centre, around(i), around(i + 1), colour, alpha);
+    }
+
     private void piece(ref EffectVertex[] vertices, const World world, const ref Shown one, const ref SpellZoneDef def,
-        const VisualTables tables, Vec4 colour, float alpha)
+        const VisualTables tables, Vec4 inner, Vec4 colour, float alpha)
     {
         enum sides = 24;
         const left = (one.zone.ends - world.now).count, hurries = left < fromMs(cast(uint)(hurrySeconds * 1000)).count;
@@ -172,7 +181,7 @@ final class GroundZones
         foreach (i; 0 .. sides)
         {
             const a = around(i, def.radius), b = around(i + 1, def.radius);
-            quad(vertices, centre, centre, a, b, colour, alpha * beat * 0.12f);
+            quad(vertices, centre, centre, a, b, inner, alpha * beat * (inner == colour ? 0.12f : 0.3f));
             quad(vertices, around(i, def.radius - rim), around(i + 1, def.radius - rim), a, b, colour, alpha * beat * 0.7f);
         }
         const kit = tables.find(def.spell).ground;

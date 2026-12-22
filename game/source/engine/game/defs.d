@@ -18,7 +18,7 @@ alias TalentRowId = Id!"talent row";
 enum School : ubyte { physical, holy, fire, nature, frost, shadow, arcane }
 alias Schools = Flags!School;
 
-enum Power : ubyte { mana, energy, strain, growths, heat }
+enum Power : ubyte { mana, energy, strain, growths, heat, spite }
 
 /// What can avoid a spell.
 enum Defense : ubyte { none, magic, melee }
@@ -171,6 +171,8 @@ enum SpellFlag : ubyte
     onePatient,         /// the aura is on one unit at a time. WoW's attributesExE 0x20, SINGLE_TARGET_SPELL
     channelled,         /// its aura on the target lasts only while the caster holds it. WoW's attributesEx 0x44
     endsWhenTouched,    /// ours: its aura is broken by an enemy in melee reach
+    ownStacks,          /// each caster stacks an aura of its own, instead of all together
+    keepsMarks,         /// ours: counts the marks and leaves them
     usesAllPower,       /// pays all there is, and at least its cost. WoW's Execute does so with rage
 }
 
@@ -190,6 +192,8 @@ enum AuraBreak : ubyte { casting, attack, damage }
     Power power;
     uint cost;
     float costPercent = 0;      /// of the class's own maximum mana
+    ubyte marks;                /// ours: counts up to so many of the caster's marks on its target like combo points, needs one and uses them up
+    uint gainsPerMark;          /// ours: so much of its power for each that it uses up
     uint gains;                 /// ours, so much of its power comes at the launch, instead of a cost
     uint castMs, cooldownMs, globalCooldownMs;
     ubyte maxUses;
@@ -241,6 +245,8 @@ enum AuraKind : ubyte
     periodicHeal,                   /// aura 8
     pacifySilence,                  /// aura 60: no ability and no auto attack
     blind,                          /// ours: its unit reaches nobody further away than this, with anything
+    mark,                           /// ours: stacks that a spell with marks counts
+    silence,                        /// aura 27: no spell that can be silenced
     stillPower,                     /// ours: the named power neither rises nor falls
 }
 
@@ -338,6 +344,11 @@ enum ZoneShape : ubyte { circle, line }
     uint periodMs;
     @Ref!SpellTagDef @Optional @MaxLength(16) TagId[] litBy;    /// launched: its owner's spell with one of these, on somebody inside, uses it up
     @Optional @Ref!SpellDef SpellId litSpell;       /// and sets this off on every enemy inside
+    @Optional @Ref!SpellDef SpellId endSpell;       /// launched: goes off on every enemy inside when its time is over
+    float pullSpeed = 0;        /// launched: and those are pulled to its middle, yards a second
+    @Optional @Ref!SpellDef SpellId crossSpell;     /// launched: goes off on an enemy each time they step over its edge
+    @Optional @Ref!SpellDef SpellId useSpell;       /// launched: goes off on an enemy inside each time they use an ability
+    bool bound;                 /// launched: gone when its owner is outside, with the aura that its spell gave them
     uint durationMs, restMs;    /// not beforeLaunch: how long it stays, and lies there before anybody can take it
     @Optional @Ref!SpellDef SpellId ownerSpell;     /// broken: the first to step in takes it. Its owner sets this off, an enemy nothing
 }

@@ -229,3 +229,73 @@ spell = machine_flash
 class = machine_caster
 place = 10
 spell = machine_field
+
+[curse_melee_1]
+class = curse_melee
+place = 1
+spell = curse_cut
+
+[curse_melee_2]
+class = curse_melee
+place = 2
+spell = curse_execute
+
+[curse_melee_3]
+class = curse_melee
+place = 3
+spell = curse_chain
+
+[curse_melee_4]
+class = curse_melee
+place = 4
+spell = curse_sigil
+
+[curse_melee_6]
+class = curse_melee
+place = 6
+spell = curse_guard
+
+[curse_melee_8]
+class = curse_melee
+place = 8
+spell = curse_blade
+
+[curse_caster_1]
+class = curse_caster
+place = 1
+spell = curse_hex
+
+[curse_caster_2]
+class = curse_caster
+place = 2
+spell = curse_detonate
+
+[curse_caster_3]
+class = curse_caster
+place = 3
+spell = curse_circle
+
+[curse_caster_4]
+class = curse_caster
+place = 4
+spell = curse_sigil
+
+[curse_caster_5]
+class = curse_caster
+place = 5
+spell = curse_silence
+
+[curse_caster_6]
+class = curse_caster
+place = 6
+spell = curse_guard
+
+[curse_caster_7]
+class = curse_caster
+place = 7
+spell = curse_wreath
+
+[curse_caster_8]
+class = curse_caster
+place = 8
+spell = curse_domain

@@ -286,3 +286,63 @@ auraText = Absorbs damage until an enemy comes close.
 spell = machine_crash
 text = Needs 75 Heat and uses it all. After the cast every enemy within {1.radius} can use no ability and no attack for {duration}.
 auraText = No abilities and no attacks.
+
+[curse_mark]
+spell = curse_mark
+auraText = Hurts every 3 seconds, more with each mark. The curse user can set all marks off at once.
+
+[curse_cut]
+spell = curse_cut
+text = Weapon damage, and a mark on the enemy. There can be five.
+
+[curse_execute]
+spell = curse_execute
+text = Sets off up to five marks: {1.damage} damage and {1.mark} more for each. Every mark gives {marks.gain} Malice.
+
+[curse_chain]
+spell = curse_chain
+text = {1.damage} damage and a mark. Pulls the enemy to you.
+
+[curse_sigil]
+spell = curse_sigil
+text = {1.damage} damage and a mark, and a seal on the ground, {zone.radius} to each side. After {zone.duration} whoever is still inside is pulled to its middle, marked again and slowed.
+
+[curse_sigil_chains]
+spell = curse_sigil_chains
+auraText = Slowed by chains.
+
+[curse_guard]
+spell = curse_guard
+text = Absorbs {1.amount} damage for {duration}. Each direct hit that it takes is answered with {1.triggers.1.damage} damage and a mark.
+auraText = Absorbs damage. Each direct hit is answered with a mark.
+
+[curse_blade]
+spell = curse_blade
+text = For {duration} you deal {1.percent} more damage, and every Cut also makes each mark hurt, without using it up.
+auraText = More damage, and every Cut makes the marks hurt.
+
+[curse_hex]
+spell = curse_hex
+text = {1.damage} damage and a mark on the enemy. There can be five.
+
+[curse_detonate]
+spell = curse_detonate
+text = Sets off up to five marks: {1.damage} damage and {1.mark} more for each. Every mark gives {marks.gain} Malice.
+
+[curse_circle]
+spell = curse_circle
+text = Uses up a mark for {1.damage} damage and a circle under your feet, {zone.radius} to each side. While you stand in it you deal {2.percent} more damage, for up to {duration}. Outside it is gone.
+auraText = More damage, as long as you stand in your circle.
+
+[curse_silence]
+spell = curse_silence
+text = No spells for {duration}. Attacks and blows still work.
+auraText = No spells.
+
+[curse_wreath]
+spell = curse_wreath
+text = {1.damage} damage and a mark, and a ring of fire around the enemy for {zone.duration}, {zone.radius} to each side. It burns an enemy for {zone.cross.1.damage} damage and marks them each time they step over its edge.
+
+[curse_domain]
+spell = curse_domain
+text = A closed area around you for {zone.duration}, {zone.radius} to each side. Nobody can aim in or out. Every ability that an enemy uses inside costs them {zone.use.1.damage} damage and a mark.

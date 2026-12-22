@@ -38,3 +38,42 @@ periodMs = 1000
 litBy = machine_spark
 litSpell = machine_oil_fire
 durationMs = 10000
+
+# The curse user: a place that takes hold after two seconds (Sigil of Chains 202138), one whose edge burns (Flame Wreath 228257), one that lasts while
+# its owner stands in it, and one in which every ability has its price
+
+[curse_sigil]
+spell = curse_sigil
+start = launched
+shape = circle
+place = target
+radius = 6
+durationMs = 2000
+endSpell = curse_sigil_chains
+pullSpeed = 20
+
+[curse_wreath]
+spell = curse_wreath
+start = launched
+shape = circle
+place = target
+radius = 7
+durationMs = 8000
+crossSpell = curse_wreath_burn
+
+[curse_circle]
+spell = curse_circle
+start = launched
+shape = circle
+radius = 4
+durationMs = 8000
+bound = true
+
+[curse_domain]
+spell = curse_domain
+start = launched
+shape = circle
+radius = 12
+hides = true
+durationMs = 8000
+useSpell = curse_domain_price

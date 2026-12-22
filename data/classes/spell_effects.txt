@@ -790,3 +790,163 @@ kind = applyAura
 aura = pacifySilence
 targets.shape = circle
 targets.radius = 12
+
+# The curse user. Ours
+
+[curse_mark_1]
+spell = curse_mark
+kind = applyAura
+aura = periodicDamage
+targets.shape = target
+periodMs = 3000
+min = 70
+max = 70
+
+[curse_mark_2]
+spell = curse_mark
+kind = applyAura
+aura = mark
+targets.shape = target
+
+[curse_cut_1]
+spell = curse_cut
+kind = weaponDamage
+targets.shape = target
+min = 0
+max = 0
+
+[curse_execute_1]
+spell = curse_execute
+kind = schoolDamage
+targets.shape = target
+min = 300
+max = 400
+perComboPoint = 450
+attackPowerShare = 0.15
+
+[curse_chain_1]
+spell = curse_chain
+kind = schoolDamage
+targets.shape = target
+min = 300
+max = 300
+
+[curse_chain_2]
+spell = curse_chain
+kind = pull
+targets.shape = target
+direction = towardCaster
+travelSpeed = 30
+
+[curse_guard_1]
+spell = curse_guard
+kind = applyAura
+aura = absorb
+min = 2500
+max = 2500
+schools = physical, holy, fire, nature, frost, shadow, arcane
+triggerSpell = curse_guard_strike
+
+[curse_guard_strike_1]
+spell = curse_guard_strike
+kind = schoolDamage
+targets.shape = target
+min = 300
+max = 300
+
+[curse_sigil_1]
+spell = curse_sigil
+kind = schoolDamage
+targets.shape = target
+min = 300
+max = 300
+
+[curse_sigil_chains_1]
+spell = curse_sigil_chains
+kind = schoolDamage
+targets.shape = target
+min = 500
+max = 500
+
+[curse_sigil_chains_2]
+spell = curse_sigil_chains
+kind = applyAura
+aura = speedDown
+targets.shape = target
+min = 70
+max = 70
+
+[curse_blade_1]
+spell = curse_blade
+kind = applyAura
+aura = modDamageDonePercent
+min = 10
+max = 10
+schools = physical, shadow
+
+[curse_blade_hit_1]
+spell = curse_blade_hit
+kind = schoolDamage
+targets.shape = target
+perComboPoint = 250
+
+[curse_hex_1]
+spell = curse_hex
+kind = schoolDamage
+targets.shape = target
+min = 350
+max = 450
+spellPowerShare = 0.3
+
+[curse_detonate_1]
+spell = curse_detonate
+kind = schoolDamage
+targets.shape = target
+min = 500
+max = 600
+perComboPoint = 700
+spellPowerShare = 0.3
+
+[curse_circle_1]
+spell = curse_circle
+kind = schoolDamage
+targets.shape = target
+min = 300
+max = 300
+
+[curse_circle_2]
+spell = curse_circle
+kind = applyAura
+aura = modDamageDonePercent
+min = 25
+max = 25
+schools = physical, fire, shadow
+
+[curse_silence_1]
+spell = curse_silence
+kind = applyAura
+aura = silence
+targets.shape = target
+
+[curse_wreath_1]
+spell = curse_wreath
+kind = schoolDamage
+targets.shape = target
+min = 300
+max = 300
+
+[curse_wreath_burn_1]
+spell = curse_wreath_burn
+kind = schoolDamage
+targets.shape = target
+min = 2000
+max = 2400
+spellPowerShare = 0.3
+
+[curse_domain_price_1]
+spell = curse_domain_price
+kind = schoolDamage
+targets.shape = target
+min = 700
+max = 700
+spellPowerShare = 0.1

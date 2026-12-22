@@ -247,3 +247,80 @@ spell = machine_crash
 aim = crash_aim
 launch = crash_launch
 state = crash_state
+
+[curse_mark]
+spell = curse_mark
+state = mark_state
+
+[curse_cut]
+spell = curse_cut
+launch = cut_launch
+impact = cut_impact
+
+[curse_execute]
+spell = curse_execute
+launch = execute_launch
+impact = execute_impact
+
+[curse_chain]
+spell = curse_chain
+impact = chain_impact
+
+[curse_guard]
+spell = curse_guard
+state = guard_state
+broken = harden_broken
+
+[curse_guard_strike]
+spell = curse_guard_strike
+impact = guard_impact
+
+[curse_sigil]
+spell = curse_sigil
+impact = seal_impact
+
+[curse_sigil_chains]
+spell = curse_sigil_chains
+impact = chain_impact
+
+[curse_blade]
+spell = curse_blade
+launch = blade_launch
+state = blade_state
+
+[curse_blade_hit]
+spell = curse_blade_hit
+impact = guard_impact
+
+[curse_hex]
+spell = curse_hex
+impact = hex_impact
+
+[curse_detonate]
+spell = curse_detonate
+impact = detonate_impact
+
+[curse_circle]
+spell = curse_circle
+state = circle_state
+
+[curse_silence]
+spell = curse_silence
+state = silence_state
+
+[curse_wreath]
+spell = curse_wreath
+impact = wreath_impact
+
+[curse_wreath_burn]
+spell = curse_wreath_burn
+impact = wreath_impact
+
+[curse_domain]
+spell = curse_domain
+aim = domain_aim
+launch = domain_launch
+
+[curse_domain_price]
+spell = curse_domain_price
+impact = price_impact

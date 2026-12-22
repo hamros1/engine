@@ -116,3 +116,6 @@ value = 1, 0.30, 0.08, 1
 
 [castShielded]   # a cast that no interrupt stops. Ours
 value = 0.62, 0.62, 0.68, 1
+
+[spite]   # Ours
+value = 0.62, 0.20, 0.85, 1

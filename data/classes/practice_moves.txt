@@ -299,3 +299,99 @@ practice = machine_caster
 order = 11
 spell = machine_wire
 when = ready
+
+[curse_melee_1]
+practice = curse_melee
+order = 1
+spell = curse_guard
+when = hurt
+
+[curse_melee_2]
+practice = curse_melee
+order = 2
+spell = curse_chain
+when = enemyFar
+
+[curse_melee_3]
+practice = curse_melee
+order = 3
+spell = living_weapon_dash
+when = enemyFar
+
+[curse_melee_4]
+practice = curse_melee
+order = 4
+spell = curse_blade
+when = enemyClose
+
+[curse_melee_5]
+practice = curse_melee
+order = 5
+spell = curse_execute
+when = primed
+
+[curse_melee_6]
+practice = curse_melee
+order = 6
+spell = curse_sigil
+when = ready
+
+[curse_melee_7]
+practice = curse_melee
+order = 7
+spell = curse_cut
+when = ready
+
+[curse_caster_1]
+practice = curse_caster
+order = 1
+spell = curse_silence
+when = enemyCasts
+
+[curse_caster_2]
+practice = curse_caster
+order = 2
+spell = curse_guard
+when = hurt
+
+[curse_caster_3]
+practice = curse_caster
+order = 3
+spell = living_weapon_dash
+when = enemyClose
+
+[curse_caster_4]
+practice = curse_caster
+order = 4
+spell = curse_domain
+when = enemyClose
+
+[curse_caster_5]
+practice = curse_caster
+order = 5
+spell = curse_detonate
+when = primed
+
+[curse_caster_6]
+practice = curse_caster
+order = 6
+spell = curse_circle
+when = primed
+
+[curse_caster_7]
+practice = curse_caster
+order = 7
+spell = curse_sigil
+when = ready
+
+[curse_caster_8]
+practice = curse_caster
+order = 8
+spell = curse_wreath
+when = ready
+
+[curse_caster_9]
+practice = curse_caster
+order = 9
+spell = curse_hex
+when = ready

@@ -19,3 +19,11 @@ power = growths
 [machine_caster]
 id = 7
 power = heat
+
+[curse_melee]
+id = 8
+power = spite
+
+[curse_caster]
+id = 9
+power = spite

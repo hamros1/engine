@@ -435,6 +435,18 @@ The caster has only Twin Lunge in the last row until Lunge can go to an ally. Ea
 - **Not built from this step:** the star that comes back, the mound, and Blur's phantoms.
 - **Lines in `tools/approved.txt`:** the class `machine_caster`, and `machine_` with `wire`, `virus`, `overload`, `overload_burst`, `glitch`, `smoke`, `oil`, `oil_slow`, `oil_fire`, `flash`, `field`, `crash`.
 
+**Curse user** (`curse_melee`, `curse_caster`, step 12). The names and numbers are proposals. Health and stats are the living weapon's. SP is spell power, 2,984.
+
+- **Malice** is called `spite` in code and rows, because a Rogue talent already has that name.
+- **Marks:** up to 5, 20 s, 70 damage every 3 s for each. Each caster has their own. **Malice:** 0 to 100, 15 for each mark that is used up. It does not fade. Both ultimates cost 100.
+- **Melee.** Cut (1): weapon damage, 1.5 s global cooldown. Execute (2): 300 to 400, 15% attack power and 450 for each mark, 6 s cooldown. Chain (3): 300 damage, 8 to 25 yards, 20 s. Cursed Blade (8): 8 s, 10% more damage, and 250 for each mark with every Cut.
+- **Caster.** Hex (1): 350 to 450 + 30% SP, 30 yards. Detonate (2): 500 to 600 + 30% SP and 700 for each mark, 6 s cooldown. Circle (3): one mark, 300 damage, 4 yards, 8 s, 15 s cooldown. Silence (5): 3 s, 30 yards, 25 s cooldown, no shorter the second time. WoW shortens it. Wreath (7): 7 yards, 8 s, 300 at once, 2,000 to 2,400 + 30% SP at the edge, 25 s cooldown. Domain (8): 1.5 s cast, 12 yards, 8 s, 700 + 10% SP for each ability.
+- **Both.** Seal (4): 6 yards, 25 yards away, 300 at once, after 2 s 500 and 70% slower for 3 s, 20 s cooldown. Guard (6): 2,500 for 4 s, answers with 300, 20 s cooldown. Dash. No talents yet.
+- **My choices where the sketch left it open:** both have Seal and Guard, though the sketch gives one to each. The Domain's rule is that every ability has a price.
+- **Fights between computers:** my first numbers won 38 of 40. After three rounds of lowering, the melee won 5 of 10 against the living weapon and all 10 against the machine body. The caster won 9 of 10 against the living weapon and about half against the machine body. **Still strong. Judge it when you play.**
+- **Not built:** the healer (Mend, Ward, Cleanse), Beast, Feint, Decoy, opposite charges, a hole that shrinks.
+- **Lines in `tools/approved.txt`:** the classes `curse_melee` and `curse_caster`, and `curse_` with `training`, `mark`, `cut`, `execute`, `chain`, `guard`, `guard_strike`, `sigil`, `sigil_chains`, `blade`, `blade_hit`, `hex`, `detonate`, `circle`, `silence`, `wreath`, `wreath_burn`, `domain`, `domain_price`.
+
 **Said too little about before,** found by the review: Hamstring also does weapon damage and 200. Heat comes with the press, so a miss heats too. Reboot and Overdrive have no global cooldown. Lunge holds for at most 0.9 s instead of 0.6, and is refused while your physical school is locked. The pieces of a Harden, and Rush, count only within 2 yards of height.
 
 **Changed after the review:** Open Core's 35 yards are now measured from middle to middle, as long as its line. A key without a name on the American keyboard can be bound. One damaged line in a file in `local` no longer costs the rest, and parts of the interface cannot be lost outside the window. The key screen has two columns.

@@ -2,7 +2,7 @@
 
 Where the work stands. Change this file in the same commit as the work it describes. What comes next: [ROADMAP.md](ROADMAP.md).
 
-**22 December 2026:** five characters: the living weapon as melee, caster and healer, and the machine body as melee and caster. Alone or **two against two** with computer players, or two windows through the local server.
+**22 December 2026:** seven characters: the living weapon as melee, caster and healer, and the machine body and the curse user as melee and caster. Alone or **two against two** with computer players, or two windows through the local server.
 The user has not played what was built since 21 December.
 
 ## How to play
@@ -14,7 +14,7 @@ source ~/dlang/dmd-2.114.0/activate
 apps/studio/studio fight small_arena -5 -3 0 living_weapon_melee living_weapon_caster
 ```
 
-The first class is yours, the second is the opponent. There are `living_weapon_melee`, `living_weapon_caster`, `living_weapon_healer`, `machine_melee` and `machine_caster`. **Two against two:** put `+` between the classes of a side, and the first is you:
+The first class is yours, the second is the opponent. There are `living_weapon_melee`, `living_weapon_caster`, `living_weapon_healer`, `machine_melee`, `machine_caster`, `curse_melee` and `curse_caster`. **Two against two:** put `+` between the classes of a side, and the first is you:
 
 ```sh
 apps/studio/studio fight small_arena -8 0 0 living_weapon_healer+living_weapon_melee machine_melee+living_weapon_caster
@@ -73,6 +73,20 @@ apps/studio/studio fight small_arena -8 0 0 living_weapon_healer+living_weapon_m
 | 0 | Field: absorbs 4,500 for 8 s, gone when an enemy comes within reach | +10 |
 | 6, F | Reboot and Dash, as the melee | |
 
+**Curse user:** abilities leave **marks** on the enemy, up to five, for 20 s. They hurt a little by themselves, and one ability sets them all off. Each mark that is used up gives 15 **Malice**, and 100 pay for the ultimate.
+
+| Key | Curse user, melee | Curse user, caster |
+|---|---|---|
+| 1 | Cut: a mark | Hex: a mark, up to 30 yards |
+| 2 | **Execute:** sets off all marks | **Detonate:** the same from 30 yards |
+| 3 | Chain, 8 to 25 yards: pulls the enemy to you, a mark | Circle, uses up a mark: 25% more damage while you stand in it |
+| 4 | Seal under the enemy: after 2 s it pulls whoever is still inside to its middle, slows and marks | the same |
+| 5 | | Silence, 3 s |
+| 6 | Guard, 4 s: absorbs 2,500 and answers each hit with a mark | the same |
+| 7 | | Wreath, a ring of fire for 8 s: whoever steps over its edge burns and gets a mark |
+| 8 | **Cursed Blade**, 100 Malice, 8 s: every Cut makes the marks hurt without using them up | **Domain**, 100 Malice, 1.5 s cast, 12 yards, 8 s: nobody aims in or out, and every ability costs an enemy inside damage and a mark |
+| F | Dash | the same |
+
 | Key | Living weapon, healer | Cost |
 |---|---|---|
 | 1, 5, 6, 9, F | Shard, Pin, Harden, Break Free and Dash, as the caster | |
@@ -126,7 +140,7 @@ Without `local/content.txt` the set is `wow`: WoW's Rogue and Mage with pictures
 | After a head-on hit against a wall in the air you may choose a new direction. Not compared with WoW | Read in the code |
 | Under delay your own growths can look one higher than they are for a moment after a spend | Recorded once with Energy, not looked for since |
 | The run leans forward but is not low: the importer leaves out how the hips sink ([IDEAS](IDEAS.md)) | Pictures |
-| The practice opponent plays without delay from a network, spends its growths too early to Harden well, never gets to use System Crash, and its caster loses most fights against its melee | Code |
+| The practice opponent plays without delay from a network, spends its growths too early to Harden well, hardly ever gets to use System Crash or Domain, and its caster loses most fights against its melee | Code |
 | The wind-ups of Beam and Open Core look alike in the body, and so do Lash, Infest and the bare fist | Rows |
 
 `docs/audit/rhythm.sha256` and `receive-order.sha256` hold recordings from before this branch. Messages and movements have changed since, so new ones are needed before the next comparison.

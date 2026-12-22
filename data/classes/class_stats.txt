@@ -383,3 +383,157 @@ class = machine_caster
 level = 80
 stat = dodge
 value = 3.6587
+
+# The curse user's melee has the same as the living weapon's.
+
+[curse_melee_strength]
+class = curse_melee
+level = 80
+stat = strength
+value = 113
+
+[curse_melee_agility]
+class = curse_melee
+level = 80
+stat = agility
+value = 189
+
+[curse_melee_stamina]
+class = curse_melee
+level = 80
+stat = stamina
+value = 109
+
+[curse_melee_intellect]
+class = curse_melee
+level = 80
+stat = intellect
+value = 43
+
+[curse_melee_spirit]
+class = curse_melee
+level = 80
+stat = spirit
+value = 69
+
+[curse_melee_attackPower]
+class = curse_melee
+level = 80
+stat = attackPower
+value = 140
+
+[curse_melee_maxHealth]
+class = curse_melee
+level = 80
+stat = maxHealth
+value = 7604
+
+[curse_melee_meleeCrit]
+class = curse_melee
+level = 80
+stat = meleeCrit
+value = -0.295
+
+[curse_melee_meleeSpeed]
+class = curse_melee
+level = 80
+stat = meleeSpeed
+value = 100
+
+[curse_melee_castSpeed]
+class = curse_melee
+level = 80
+stat = castSpeed
+value = 100
+
+[curse_melee_dodge]
+class = curse_melee
+level = 80
+stat = dodge
+value = 2.0957
+
+[curse_melee_parry]
+class = curse_melee
+level = 80
+stat = parry
+value = 5
+
+# The curse user's caster has the same as the living weapon's.
+
+[curse_caster_strength]
+class = curse_caster
+level = 80
+stat = strength
+value = 36
+
+[curse_caster_agility]
+class = curse_caster
+level = 80
+stat = agility
+value = 43
+
+[curse_caster_stamina]
+class = curse_caster
+level = 80
+stat = stamina
+value = 59
+
+[curse_caster_intellect]
+class = curse_caster
+level = 80
+stat = intellect
+value = 181
+
+[curse_caster_spirit]
+class = curse_caster
+level = 80
+stat = spirit
+value = 179
+
+[curse_caster_attackPower]
+class = curse_caster
+level = 80
+stat = attackPower
+value = -10
+
+[curse_caster_maxHealth]
+class = curse_caster
+level = 80
+stat = maxHealth
+value = 6963
+
+[curse_caster_maxMana]
+class = curse_caster
+level = 80
+stat = maxMana
+value = 3268
+
+[curse_caster_meleeCrit]
+class = curse_caster
+level = 80
+stat = meleeCrit
+value = 3.454
+
+[curse_caster_spellCrit]
+class = curse_caster
+level = 80
+stat = spellCrit
+value = 0.9075
+
+[curse_caster_meleeSpeed]
+class = curse_caster
+level = 80
+stat = meleeSpeed
+value = 100
+
+[curse_caster_castSpeed]
+class = curse_caster
+level = 80
+stat = castSpeed
+value = 100
+
+[curse_caster_dodge]
+class = curse_caster
+level = 80
+stat = dodge
+value = 3.6587

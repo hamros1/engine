@@ -76,8 +76,8 @@ final class Tooltips
                     && (!marker.length || rest != lines[name]), "invalid tooltip_texts line " ~ name);
             }
         }
-        check("", ["meleeRange", "instant", "instantMana", "growthsAll", "heatAll"]);
-        check("cost", ["energy", "mana", "strain", "growths", "growthsOne", "heat", "heatGain"]);
+        check("", ["meleeRange", "instant", "instantMana", "growthsAll", "heatAll", "marks", "marksOne"]);
+        check("cost", ["energy", "mana", "strain", "growths", "growthsOne", "heat", "heatGain", "spite"]);
         check("range", ["range"]);
         check("seconds", ["castSeconds", "cooldownSeconds", "remainingSeconds", "auraSecond", "auraSeconds"]);
         check("minutes", ["cooldownMinutes", "remainingMinutes", "auraMinute", "auraMinutes"]);
@@ -143,6 +143,8 @@ final class Tooltips
         const cost = costOf(world, *unit, spell);
         if (cost)
             tip.cost = spell.flags.has(SpellFlag.usesAllPower) ? lines[text(spell.power, "All")] : powerText(spell.power, cost);
+        if (spell.marks && !spell.flags.has(SpellFlag.keepsMarks))
+            tip.cost = lines[spell.marks == 1 ? "marksOne" : "marks"];
         if (spell.gains)
             tip.cost = line(text(spell.power, "Gain"), "cost", text(spell.gains));
         if (spell.flags.has(SpellFlag.meleeRange))
@@ -247,6 +249,9 @@ final class Tooltips
                 enforce(zones.length == 1, "no zone");
                 return key == "zone.lead" ? seconds(zones[0].leadMs) : key == "zone.duration" ? seconds(zones[0].durationMs)
                     : key == "zone.width" ? text(zones[0].width, " yards") : text(zones[0].count);
+            case "marks.gain":
+                enforce(spell.gainsPerMark > 0, "gives nothing for marks");
+                return text(spell.gainsPerMark);
             case "zone.radius":
                 foreach (ref zone; rules.zonesOf(spell.id))
                     return text(zone.radius, " yards");
@@ -284,6 +289,14 @@ final class Tooltips
                     enforce(rules.zonesOf(spell.id).length == 1 && rules.zonesOf(spell.id)[0].litSpell, "nothing is lit");
                     return value(key[9 .. $], rules.spell(rules.zonesOf(spell.id)[0].litSpell), unit, false);
                 }
+                foreach (way; ["zone.cross.", "zone.use."])
+                    if (key.length > way.length && key[0 .. way.length] == way)
+                    {
+                        const zones = rules.zonesOf(spell.id);
+                        const set = zones.length != 1 ? SpellId.init : way == "zone.use." ? zones[0].useSpell : zones[0].crossSpell;
+                        enforce(set, "nothing for " ~ way);
+                        return value(key[way.length .. $], rules.spell(set), unit, false);
+                    }
                 if (parts[0] == "path")         // what it does to whom it passes
                 {
                     enforce(rules.pathOf(spell.id), "no path");
@@ -317,6 +330,8 @@ final class Tooltips
                     return seconds(cast(uint) effect.min);
                 if (field == "time" && effect.kind == EffectKind.jamLast)
                     return seconds(cast(uint) effect.min);
+                if (field == "mark" && spell.marks && effect.perComboPoint)
+                    return text(effect.perComboPoint);
                 if (field == "each" && effect.perPowerPoint)
                     return text(effect.perPowerPoint);
                 if (field == "radius" && effect.targets.radius)

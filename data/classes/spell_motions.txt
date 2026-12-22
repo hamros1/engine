@@ -194,3 +194,66 @@ launch = launchAround
 spell = machine_crash
 aim = aimAtOne
 launch = launchAround
+
+[curse_cut]
+spell = curse_cut
+launch = strikeEmpty
+flinch = flinchFighting
+
+[curse_execute]
+spell = curse_execute
+launch = strikeOffHand
+flinch = flinchCritical
+
+[curse_chain]
+spell = curse_chain
+launch = launchAtOne
+flinch = flinchCritical
+
+[curse_guard]
+spell = curse_guard
+launch = launchAround
+
+[curse_sigil]
+spell = curse_sigil
+launch = launchAtOne
+
+[curse_sigil_chains]
+spell = curse_sigil_chains
+flinch = flinchCritical
+
+[curse_blade]
+spell = curse_blade
+launch = launchAround
+
+[curse_hex]
+spell = curse_hex
+launch = strikeOffHand
+flinch = flinchFighting
+
+[curse_detonate]
+spell = curse_detonate
+launch = launchAtOne
+flinch = flinchCritical
+
+[curse_circle]
+spell = curse_circle
+launch = launchAround
+
+[curse_silence]
+spell = curse_silence
+launch = launchAtOne
+
+[curse_wreath]
+spell = curse_wreath
+launch = launchAtOne
+flinch = flinchFighting
+
+[curse_wreath_burn]
+spell = curse_wreath_burn
+flinch = flinchCritical
+
+[curse_domain]
+spell = curse_domain
+aim = aimAtOne
+launch = launchAround

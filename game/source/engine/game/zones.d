@@ -10,7 +10,7 @@ import engine.game.launch : trigger;
 import engine.game.sweep : sweep;
 import engine.game.unit;
 import engine.game.world : World;
-import std.algorithm : filter, remove;
+import std.algorithm : canFind, filter, remove;
 import std.array : array;
 import std.math : atan2, cos, PI, sin;
 
@@ -23,6 +23,7 @@ struct Zone
     Vec3 at;                /// the middle of a circle, the beginning of a line
     float facing = 0;       /// of a line
     Tick begins, ends;      /// a cast that is delayed moves the end
+    immutable(UnitId)[] within;     /// enemies inside after the last step, where somebody asks who steps over the edge
 }
 
 @safe:
@@ -102,7 +103,11 @@ void dropPieces(World world, const ref Unit owner, SpellId spell)
 void updateZones(World world)
 {
     const now = world.now;
+    auto over = world.zones.filter!(zone => zone.ends <= now && world.unit(zone.owner).alive).array;
     world.zones = world.zones.filter!(zone => zone.ends > now && world.unit(zone.owner).alive).array;
+    foreach (zone; over)
+        spring(world, zone);
+    leaveBound(world);
     foreach (ref unit; world.units)
         if (unit.isCasting)
             followCast(world, unit);
@@ -113,6 +118,7 @@ void updateZones(World world)
         if (def.enemySpell && (now - zone.begins).count % fromMs(def.periodMs).count == 0)
             onEnemies(world, zone, def, def.enemySpell);
     }
+    watchEdges(world);
 
     const count = world.units.length;
     foreach (n; 0 .. count)
@@ -145,8 +151,84 @@ void layDown(World world, const ref Unit caster, SpellId spell, UnitId target)
             Zone zone = {id: ++world.lastZoneId, def: def.id, owner: caster.id, side: caster.side,
                 at: def.place == ZonePlace.target ? world.unit(target).body_.position : caster.body_.position,
                 begins: world.now, ends: world.now + fromMs(def.durationMs)};
+            zone.within = enemiesIn(world, zone);
             world.zones ~= zone;
         }
+}
+
+private immutable(UnitId)[] enemiesIn(const World world, const ref Zone zone)
+{
+    immutable(UnitId)[] found;
+    const def = world.rules.zone(zone.def);
+    if (def.crossSpell)
+        foreach (ref unit; world.units)
+            if (unit.alive && unit.side != zone.side && inside(def, zone, unit.body_.position))
+                found ~= unit.id;
+    return found;
+}
+
+/// Time is up: it takes hold of whoever is still inside.
+private void spring(World world, const Zone zone)
+{
+    import engine.game.force : offerForce;
+    import engine.game.hit : isImmune;
+    const def = world.rules.zone(zone.def);
+    if (!def.endSpell)
+        return;
+    if (def.pullSpeed)
+        foreach (ref unit; world.units)
+        {
+            const way = Vec3(zone.at.x - unit.body_.position.x, zone.at.y - unit.body_.position.y, 0);
+            const far = length(way);
+            if (unit.side != zone.side && far > 0 && isCaught(world, zone, def, unit) && !isImmune(world, unit, world.rules.spell(def.endSpell).schools))
+                offerForce(world, unit, PendingForce(way / far * def.pullSpeed, far, def.pullSpeed, zone.owner));
+        }
+    onEnemies(world, zone, def, def.endSpell);
+}
+
+/// Some places last only while their owner stands in them.
+private void leaveBound(World world)
+{
+    import engine.game.auras : removeAuras;
+    import engine.game.events : AuraEnd;
+    foreach (zone; world.zones.dup)
+    {
+        const def = world.rules.zone(zone.def);
+        if (!def.bound || inside(def, zone, world.unit(zone.owner).body_.position))
+            continue;
+        world.zones = world.zones.filter!(one => one.id != zone.id).array;
+        removeAuras(world, world.unit(zone.owner), AuraEnd.removed, (const ref aura) => aura.spell == def.spell && aura.caster == zone.owner);
+    }
+}
+
+/// Whoever was inside and is not, or the other way round, has stepped over the edge.
+private void watchEdges(World world)
+{
+    foreach (i; 0 .. world.zones.length)
+    {
+        const def = world.rules.zone(world.zones[i].def);
+        if (!def.crossSpell)
+            continue;
+        const before = world.zones[i].within, now = enemiesIn(world, world.zones[i]), owner = world.zones[i].owner;
+        world.zones[i].within = now;
+        foreach (id; 1 .. world.units.length + 1)
+        {
+            const who = UnitId(cast(uint) id);
+            if (before.canFind(who) != now.canFind(who) && world.unit(who).alive)
+                trigger(world, world.unit(owner), def.crossSpell, who);
+        }
+    }
+}
+
+/// This unit has just used an ability. Some places make their owner's enemies pay for that.
+void usedInside(World world, ref Unit unit)
+{
+    foreach (zone; world.zones.dup)
+    {
+        const def = world.rules.zone(zone.def);
+        if (def.useSpell && unit.alive && unit.side != zone.side && inside(def, zone, unit.body_.position))
+            trigger(world, world.unit(zone.owner), def.useSpell, unit.id);
+    }
 }
 
 /// The target stands in something of the caster's that this spell lights.
@@ -168,10 +250,15 @@ void light(World world, ref Unit caster, const ref SpellDef spell, UnitId target
 /// Nobody is hit through a wall.
 private void onEnemies(World world, const Zone zone, const ref SpellZoneDef def, SpellId spell)
 {
-    const up = Vec3(0, 0, world.rules.movement.bodyHeight);
     foreach (ref unit; world.units)
-        if (unit.alive && unit.side != zone.side && inside(def, zone, unit.body_.position) && world.map.isClear(zone.at + up, unit.body_.position + up))
+        if (unit.side != zone.side && isCaught(world, zone, def, unit))
             trigger(world, world.unit(zone.owner), spell, unit.id);
+}
+
+private bool isCaught(const World world, const ref Zone zone, const ref SpellZoneDef def, const ref Unit unit)
+{
+    const up = Vec3(0, 0, world.rules.movement.bodyHeight);
+    return unit.alive && inside(def, zone, unit.body_.position) && world.map.isClear(zone.at + up, unit.body_.position + up);
 }
 
 private bool mayTake(const World world, const ref Unit unit, const ref Zone zone, const ref SpellZoneDef def)

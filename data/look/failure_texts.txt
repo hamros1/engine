@@ -79,3 +79,7 @@ text = Can't move there
 [needsShield]  # Ours
 reason = needsShield
 text = You have no armour to give
+
+[needsMarks]  # Ours
+reason = needsMarks
+text = No mark of yours on that target

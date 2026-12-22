@@ -29,3 +29,9 @@ id = 20
 
 [machine_spark]  # Lights oil
 id = 21
+
+[curse_marking]  # Leaves a mark on whom it hits
+id = 22
+
+[curse_cut]
+id = 23

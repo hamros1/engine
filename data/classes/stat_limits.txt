@@ -35,3 +35,19 @@ class = machine_caster
 stat = dodge
 limit = 150.37594
 k = 0.983
+
+# The curse user's melee has the same as the living weapon's.
+
+[curse_melee_dodge]
+class = curse_melee
+stat = dodge
+limit = 145.560408
+k = 0.988
+
+# The curse user's caster has the same as the living weapon's.
+
+[curse_caster_dodge]
+class = curse_caster
+stat = dodge
+limit = 150.37594
+k = 0.983

@@ -12,13 +12,14 @@ import engine.game.defs;
 import engine.game.effects : run;
 import engine.game.events;
 import engine.game.hit : isImmune, rollHelp, rollSpell;
+import engine.game.marks : pointsFor, spendMarks;
 import engine.game.modifiers : criticalDamageFactor, modified;
 import engine.game.powers : costOf, gain, spend;
 import engine.game.procs : runHandProcs, runSpellProcs;
 import engine.game.rules : Rules;
 import engine.game.space : distance, faces, isClear, mayAttack, mayHelp;
 import engine.game.unit;
-import engine.game.zones : layDown, light;
+import engine.game.zones : layDown, light, usedInside;
 import engine.game.world : Impact, Projectile, World;
 import std.algorithm : count, filter, max;
 import std.array : array;
@@ -39,7 +40,7 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
 {
     const spell = world.rules.spell(id);
     const cost = costOf(world, caster, spell);
-    const points = spell.flags.has(SpellFlag.finisher) ? caster.comboPoints : ubyte(0);
+    const points = pointsFor(world, caster, spell, target);
     const displaced = world.rules.displacement(id);
     if (spell.globalCooldownMs)         // as in WoW: whoever does something else lets go
         letGo(world, caster.id);
@@ -65,6 +66,7 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
             caster.rush = Rush(id, caster.body_.travel, caster.body_.position);
         if (world.rules.effectsOf(id).length > 1)
             caster.reaching = Reaching(id, target, caster.body_.travel.serial);
+        usedInside(world, caster);
         return;
     }
     layDown(world, caster, id, target);
@@ -77,19 +79,22 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
     bool anyLanded;
     foreach (ref shot; shots)
         anyLanded |= shot.impact.outcome.landed;
-    if (anyLanded && points)
+    if (anyLanded && points && spell.marks && !spell.flags.has(SpellFlag.keepsMarks))
+        spendMarks(world, caster, world.unit(target), spell, points);
+    else if (anyLanded && points && spell.flags.has(SpellFlag.finisher))
         clearComboPoints(world, caster);
     if (!anyLanded && spell.flags.has(SpellFlag.refundOnMiss))
         gain(world, caster, spell.power, cast(int)(cost * world.rules.combat.refundShare));
     send(world, spell, shots, false);
     light(world, caster, spell, target);
+    usedInside(world, caster);
 }
 
 /// A spell that something else sets off: no cost, no cooldown.
 void trigger(World world, ref Unit caster, SpellId id, UnitId target) @safe
 {
     const spell = world.rules.spell(id);
-    send(world, spell, aim(world, caster, spell, target, 0), true);
+    send(world, spell, aim(world, caster, spell, target, pointsFor(world, caster, spell, target)), true);
 }
 
 /// The same around the caster, but nobody twice and nobody whom it could not move.

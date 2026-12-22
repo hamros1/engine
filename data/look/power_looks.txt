@@ -24,3 +24,8 @@ lacking = Not enough Growths
 power = heat
 colour = heat
 lacking = Not enough Heat
+
+[spite]  # Shown as Malice, which is the name of a talent in the Rogue rows
+power = spite
+colour = spite
+lacking = Not enough Malice

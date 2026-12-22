@@ -70,3 +70,21 @@ spell = living_weapon_cocoon
 on = expired
 trigger = living_weapon_cocoon_heal
 chance = 100
+
+# The curse user
+
+[curse_marks]
+spell = curse_training
+on = spell
+tags = curse_marking
+trigger = curse_mark
+fromTriggered = true
+harmfulOnly = true
+chance = 100
+
+[curse_blade]
+spell = curse_blade
+on = spell
+tags = curse_cut
+trigger = curse_blade_hit
+chance = 100

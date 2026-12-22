@@ -46,6 +46,7 @@ void updateHeld(World world, ref Unit unit)
         const target = &world.unit(heldBy(world, unit.id).target);
         if (!unit.alive || !target.alive || unit.isCasting || isMoving(world, unit) || unit.tookOff || unit.travelled
             || hasAura(world, unit, AuraKind.stun) || hasAura(world, unit, AuraKind.pacifySilence)
+            || hasAura(world, unit, AuraKind.silence) && spell.flags.has(SpellFlag.silenceable)
             || !canSee(world, unit, *target) || !isClear(world, unit, *target)
             || distance(unit, *target) > rangeOf(world, unit, spell) + 2 * world.rules.combat.combatReach + slack)
             letGo(world, unit.id);

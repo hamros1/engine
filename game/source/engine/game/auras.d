@@ -108,11 +108,11 @@ void applyAura(World world, UnitId caster, ref Unit target, const ref SpellDef s
     }
 
     const spellId = spell.id;
-    const stacking = spell.maxStacks > 1;
+    const stacking = spell.maxStacks > 1, ownStacks = spell.flags.has(SpellFlag.ownStacks);
     ubyte stacks = 1;
     uint series;
     foreach (ref aura; target.auras)
-        if (stacking && aura.spell == spellId)
+        if (stacking && aura.spell == spellId && (!ownStacks || aura.caster == caster))
         {
             stacks = cast(ubyte) min(aura.stacks + 1, spell.maxStacks);
             series = aura.series;
@@ -120,7 +120,7 @@ void applyAura(World world, UnitId caster, ref Unit target, const ref SpellDef s
     foreach (ref effect; effects)
         effect.amount = stackAmount(spell, world.rules.effect(effect.def), effect.amount, stacks);
     removeAuras(world, target, AuraEnd.replaced,
-        (const ref aura) => aura.spell == spellId && (stacking || aura.caster == caster));
+        (const ref aura) => aura.spell == spellId && (stacking && !ownStacks || aura.caster == caster));
     if (spell.flags.has(SpellFlag.onePatient))
         foreach (ref other; world.units)
             if (other.id != target.id)
@@ -166,7 +166,8 @@ void applyAura(World world, UnitId caster, ref Unit target, const ref SpellDef s
         if (target.body_.travel.remaining)
             endTravel(target.body_);
     }
-    if (target.isCasting && hasAura(world, target, AuraKind.stun))
+    if (target.isCasting && (hasAura(world, target, AuraKind.stun)
+        || hasAura(world, target, AuraKind.silence) && world.rules.spell(target.cast_.spell).flags.has(SpellFlag.silenceable)))
         stopCast(world, target, caster);
 }
 
