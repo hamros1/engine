@@ -464,7 +464,7 @@ The caster has only Twin Lunge in the last row until Lunge can go to an ally. Ea
 - **Pulse** (1): 700 to 900 + 25% SP, and 1,600 shared by the wounded within 30 yards. **Shield** (2): 3,000 for 8 s, 6 s cooldown. **Pull** (3): 5 to 20 yards, 20 s cooldown.
 - **Push** (5): 400 and 10 yards, 15 s cooldown. **Dome** (8): 100 Pressure, 8 yards, 8 s, 50%. DESIGN.md says "nothing gets in or out"; the approved plan says half.
 - **Not built:** a friend cannot refuse Pull, which the plan asks for. Transfer, Soul thread.
-- Fights of two against two between computers, each with a living weapon's melee, against the machine's melee and a living weapon's caster: the curse healer won 1 of 4, the support 3 of 4. Too few to say much.
+- Fights of two against two between computers, each with a living weapon's melee, against the machine's melee and a living weapon's caster: the curse healer won 4 of 10, the support 7 of 10, and the living weapon's healer 3 of 10. They lasted 17 to 65 s, and up to 124 s with the living weapon's healer.
 - **Lines in `tools/approved.txt`:** the classes `curse_healer` and `psychic_support`, `curse_` with `mend`, `ward`, `tithe`, `cleanse`, `return`, and `psychic_` with `pulse`, `shield`, `rescue`, `calm`, `push`, `dome`.
 
 **A third review,** of the psychic and the two who help, found six faults and no crash. All are repaired: Shockwave and Collapse moved enemies who were held. Cleanse and Calm went by the wrong
