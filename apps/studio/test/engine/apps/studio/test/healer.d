@@ -206,7 +206,7 @@ unittest // Two at the same step for the same wound: the second finds it closed.
 
 unittest // Two against two by the computer alone. The healer uses all it has. At most 2 of the 12 fights do not end in ten minutes, see STATUS.
 {
-    import engine.apps.studio.partner : Partner;
+    import engine.game.partner : Partner;
     import engine.apps.studio.tables : LookTables;
     import engine.apps.studio.test.practice : drill;
 

@@ -242,8 +242,12 @@ before the interface. The renderer knows neither the source of the effect nor it
 
 Studio's existing offline fight and script accept a configured area name and class
 names. Reuse the online map, collision, appearance and bar loaders. WoW map names
-still select the original client files and outfits. A practice row supplies an
-input policy for the Studio partner. The rows of `practice_moves` say what
+still select the original client files and outfits. The opponent's mind belongs to
+`game`, so that Studio, a server and later a boss use the same one: `game.partner`
+chooses the enemy, `game.practice` decides what to press, `game.practiceways` reads
+the ground and the spells. `game` declares the rows, and whoever runs the fight loads
+them and gives each mind its own seeded random numbers. A practice row supplies the
+input policy. The rows of `practice_moves` say what
 it presses, in order, and when. It knows the enemy's place and cast bar and its own
 health `reactMs` late. It reads its own cast and ordinary admission
 checks. Where it runs and hides is found from the map, never from coordinates. It cannot inspect pending human inputs,

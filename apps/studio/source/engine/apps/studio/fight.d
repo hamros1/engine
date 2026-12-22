@@ -2,8 +2,8 @@
 module engine.apps.studio.fight;
 
 import engine.client.online : Online;
-import engine.apps.studio.partner : Partner;
-import engine.apps.studio.practice : Practice;
+import engine.game.partner : Partner;
+import engine.game.practice : Practice;
 import engine.client.view.fighter : Fighter, Side;
 import engine.apps.studio.world : Place;
 import engine.client.bars : Bar, Bars;

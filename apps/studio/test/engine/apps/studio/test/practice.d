@@ -1,8 +1,8 @@
 /// The partner's decisions enter the same command list as the human's.
 module engine.apps.studio.test.practice;
 
-import engine.apps.studio.partner : Partner;
-import engine.apps.studio.practice : Practice, PracticeDef, PracticeMoveDef, When;
+import engine.game.partner : Partner;
+import engine.game.practice : Practice, PracticeDef, PracticeMoveDef, When;
 import engine.apps.studio.tables : LookTables;
 import engine.apps.studio.test.livingweapon : duel, order, use;
 import engine.apps.studio.test.rows : castSteps, ran;

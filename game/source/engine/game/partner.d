@@ -1,7 +1,7 @@
-/// The local opponent. Without a practice row it walks up and tries a random legal attack.
-module engine.apps.studio.partner;
+/// A unit that the computer plays: whom it fights, and how. Without a practice row it walks up and tries a random legal attack.
+module engine.game.partner;
 
-import engine.apps.studio.practice : Practice;
+import engine.game.practice : Practice;
 import engine.core.math : length, Vec3;
 import engine.core.random : Random;
 import engine.game.cast_ : whyNot;

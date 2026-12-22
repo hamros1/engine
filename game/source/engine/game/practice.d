@@ -1,7 +1,7 @@
-/// One Studio partner operating its own controls. It cannot see the human's commands.
-module engine.apps.studio.practice;
+/// One computer opponent operating its own controls. It gives the same commands as a player and cannot see anybody else's.
+module engine.game.practice;
 
-import engine.apps.studio.practiceways : breaksByStep, counters, leftBehind, open, reachOf, seesLine;
+import engine.game.practiceways : breaksByStep, counters, leftBehind, open, reachOf, seesLine;
 import engine.core.math : length, Vec3;
 import engine.core.random : Random;
 import engine.core.table : Key, Numbered, Ref, Table;
