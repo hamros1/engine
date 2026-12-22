@@ -313,7 +313,7 @@ screen = actionBar
 name = root
 kind = frame
 strata = medium
-size = 548, 42
+size = 548, 88
 point = bottom
 offset = 0, 18
 text = Action bar
@@ -963,7 +963,7 @@ kind = frame
 strata = dialog
 hidden = true
 clickable = true
-size = 1108, 560
+size = 1108, 600
 point = center
 
 [keys_edge]
@@ -1144,7 +1144,7 @@ kind = frame
 strata = high
 hidden = true
 clickable = true
-size = 372, 420
+size = 372, 512
 point = left
 offset = 16, 0
 

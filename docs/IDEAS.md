@@ -131,6 +131,8 @@ From [audit 19](audit/audit-19-wildstar.md), section 7, each with its counterpar
 
 - **What matters, near the character** (the user, 22 December 2026, after WeakAuras): procs beside the character, the big cooldowns and the counter in an arc under it, timers for the big abilities one has seen an enemy use, and "track this" on any ability. No scripts, and nothing that says what to press. With the rework of the bars, after the stats. Needs a page first.
 
+- **A class's power on both sides of the character** (the user, 22 December 2026, after WeakAuras), drawn by code, not agreed: bone blades with an eye (living weapon, *Parasyte*), cooling fins and red warning panels (machine, *Evangelion*), cracks, rubble and a percentage (psychic, *Akira*, *Mob Psycho 100*), a spreading mark and paper charms (curse user, *Naruto*, *Jujutsu Kaisen*). The sources are from memory: look them up first.
+
 ## Tried and dropped
 
 Do not bring these back without a new reason: Lash that lets go of Bind; Pin that erupts later (a running target leaves it without noticing); Overgrowth for 8 seconds and Strain that favours the attacker

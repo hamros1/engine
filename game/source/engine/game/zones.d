@@ -6,13 +6,14 @@ import engine.core.time : fromMs, Tick;
 import engine.game.cast_ : stopCast, whyNot;
 import engine.game.defs;
 import engine.game.events : CastFailed, ZoneTaken;
+import engine.game.forms : baseOf;
 import engine.game.launch : startCooldown, trigger;
 import engine.game.sweep : sweep;
 import engine.game.unit;
 import engine.game.world : World;
-import std.algorithm : canFind, filter, remove;
+import std.algorithm : canFind, filter, max, min, remove;
 import std.array : array;
-import std.math : atan2, cos, PI, sin;
+import std.math : abs, atan2, cos, PI, sin;
 
 struct Zone
 {
@@ -22,6 +23,7 @@ struct Zone
     ubyte side;             /// of the owner
     Vec3 at;                /// the middle of a circle, the beginning of a line
     float facing = 0;       /// of a line
+    Vec3 to;                /// the end of a path
     Tick begins, ends;      /// a cast that is delayed moves the end
     ubyte misses, wins;     /// in a row, of its owner's luck
     immutable(UnitId)[] within;     /// enemies inside after the last step, where somebody asks who steps over the edge
@@ -33,6 +35,16 @@ struct Zone
 /// who may stand higher, and only a wall stops it.
 package enum float reach = 2;
 
+/// From the point to the nearest part of the line, seen from above. Infinite for somebody above or below.
+float beside(Vec3 from, Vec3 to, Vec3 point) pure nothrow @nogc
+{
+    const way = Vec3(to.x - from.x, to.y - from.y, 0), there = Vec3(point.x - from.x, point.y - from.y, 0);
+    const squared = dot(way, way);
+    const share = squared > 0 ? max(0f, min(1f, dot(there, way) / squared)) : 0;
+    const up = point.z - from.z - (to.z - from.z) * share;
+    return abs(up) <= reach ? length(there - way * share) : float.infinity;
+}
+
 bool inside(const ref SpellZoneDef def, const ref Zone zone, Vec3 feet) pure nothrow @nogc
 {
     const way = Vec3(feet.x - zone.at.x, feet.y - zone.at.y, 0);
@@ -42,6 +54,8 @@ bool inside(const ref SpellZoneDef def, const ref Zone zone, Vec3 feet) pure not
             const up = feet.z - zone.at.z;
             return length(way) <= def.radius && up <= reach && up >= -reach;
         case ZoneShape.line:
+            if (def.place == ZonePlace.path)
+                return beside(zone.at, zone.to, feet) <= def.width / 2;
             const forward = Vec3(cos(zone.facing), sin(zone.facing), 0);
             const along = dot(way, forward), across = way.x * -forward.y + way.y * forward.x;
             const over = feet.z - zone.at.z;
@@ -178,6 +192,18 @@ void layDown(World world, const ref Unit caster, SpellId spell, UnitId target)
         }
 }
 
+/// The way that a spell has carried its caster is over.
+void layTrail(World world, const ref Unit owner, SpellId spell, Vec3 from, Vec3 to)
+{
+    foreach (ref def; world.rules.zonesOf(spell))
+        if (def.place == ZonePlace.path)
+        {
+            Zone zone = {id: ++world.lastZoneId, def: def.id, owner: owner.id, side: owner.side, at: from, to: to,
+                facing: atan2(to.y - from.y, to.x - from.x), begins: world.now, ends: world.now + fromMs(def.durationMs)};
+            world.zones ~= zone;
+        }
+}
+
 /// Through the place of the target, the first one straight from the caster. Behind a wall a line is only a picture, see isCaught.
 private void layLines(World world, const ref Unit caster, const ref SpellZoneDef def, const Zone middle)
 {
@@ -301,12 +327,12 @@ private void giveBack(World world, ref Unit unit, const ref SpellDef spell, int 
     import engine.game.powers : gain;
     import engine.game.uses : restoreUse;
     foreach (ref entry; unit.cooldowns)
-        if (entry.spell == spell.id)
+        if (entry.spell == baseOf(spell))
             entry.ends = world.now;
     if (spell.globalCooldownMs)
         unit.globalCooldownEnds = world.now;
     if (spell.maxUses)
-        restoreUse(unit, spell);
+        restoreUse(unit, spell, spell.takesUses);
     if (cost)
         gain(world, unit, spell.power, cost);
 }
@@ -338,7 +364,7 @@ private void onEnemies(World world, const Zone zone, const ref SpellZoneDef def,
 private bool isCaught(const World world, const ref Zone zone, const ref SpellZoneDef def, const ref Unit unit)
 {
     const up = Vec3(0, 0, world.rules.movement.bodyHeight);
-    const middle = def.shape == ZoneShape.line ? zone.at + Vec3(cos(zone.facing), sin(zone.facing), 0) * (def.length / 2) : zone.at;
+    const middle = def.place == ZonePlace.path ? (zone.at + zone.to) / 2 : def.shape == ZoneShape.line ? zone.at + Vec3(cos(zone.facing), sin(zone.facing), 0) * (def.length / 2) : zone.at;
     return unit.alive && inside(def, zone, unit.body_.position) && world.map.isClear(middle + up, unit.body_.position + up);
 }
 

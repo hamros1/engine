@@ -8,7 +8,7 @@ import engine.scene.flat : FlatVertex, Quad;
 import engine.scene.frame : AssetId;
 import engine.ui.ui : Ui, WidgetId;
 import engine.ui.wrap : cutText;
-import engine.uimodel.views : SlotView, AuraView;
+import engine.uimodel.views : barRow, SlotView, AuraView;
 import std.algorithm : clamp, max, min;
 import std.conv : text;
 import std.math : ceil, round, sin;
@@ -49,13 +49,19 @@ package struct Button
     private float clock = 0, step = 0;                   /// step: seconds since the last stroke
     private float stamp = 0;                            /// what is left of the moment in which it is ready again
     private uint seed;
+    private bool shown = true;
 
     void create(Ui ui, WidgetId bar, size_t i)
     {
         root = ui.create("actionButton", bar);
-        ui[root].offset = Vec2(i * 46, 0);
+        ui[root].offset = Vec2(i % barRow * 46, i / barRow * 46);
         icon = ui.part(root, "icon");
         seed = cast(uint) i * 1009 + 5;
+    }
+
+    void shows(Ui ui, bool there)
+    {
+        ui[root].shown = shown = there;
     }
 
     void name(Ui ui, string key)
@@ -90,7 +96,8 @@ package struct Button
     {
         clock += seconds;
         step = now.steps != slot.steps ? 0 : step + seconds;
-        stamp = isLong(slot) && !isLong(now) && now.there && now.picture == slot.picture ? stamps : max(0, stamp - seconds);
+        const ready = isLong(slot) && !isLong(now) && now.there && now.picture == slot.picture, turned = now.changed && slot.there && !slot.changed;
+        stamp = ready || turned ? stamps : max(0, stamp - seconds);
         slot = now;
     }
 
@@ -257,10 +264,11 @@ package struct Aura
 package void drawButtons(Ui ui, const Button[] buttons, ref FlatVertex[] paint, ref Quad[] quads, Vec4 gold, Vec4 alarm, float unquiet)
 {
     foreach (ref button; buttons)
-        button.drawBehind(ui, paint, gold, alarm, unquiet);
+        if (button.shown)
+            button.drawBehind(ui, paint, gold, alarm, unquiet);
     foreach (loose; [false, true])          // what calls lies over its neighbours
         foreach (ref button; buttons)
-            if (loose == (button.lit || button.slot.answers))
+            if (button.shown && loose == (button.lit || button.slot.answers))
                 button.draw(ui, paint, quads, gold, alarm, unquiet);
 }
 
@@ -292,6 +300,18 @@ unittest // A picture 40 high, half recovered: far above the middle all is dark,
     assert(all[0].place.x > 4.8f && all[$ - 1].place.x < -4.8f);
     foreach (ref quad; all)
         assert(quad.place.y >= 18 && quad.place.y < 22 || (quad.colour.x == 1) == (quad.place.y >= 20));
+}
+
+unittest // A button that becomes another flashes, and not when it goes back.
+{
+    Button button;
+    SlotView plain = {there: true, picture: "x"}, form = {there: true, picture: "y", changed: true};
+    button.follow(plain, 0.1f);
+    button.follow(form, 0.1f);
+    assert(button.stamp > 0);
+    button.follow(form, 1);
+    button.follow(plain, 0.1f);
+    assert(button.stamp == 0);
 }
 
 unittest // The stamp comes when a cooldown of its own ends, not after the global one.

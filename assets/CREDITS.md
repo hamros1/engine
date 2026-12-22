@@ -116,6 +116,25 @@ The tables, court layout and gameplay are our own. No client archive is needed.
 | rocket-thruster-amber.rgba | Delapouite, [Rocket thruster](https://game-icons.net/1x1/delapouite/rocket-thruster.html) | BY, resampled RGBA, recoloured |
 | fulguro-punch-amber.rgba | Lorc, [Fulguro punch](https://game-icons.net/1x1/lorc/fulguro-punch.html) | BY, resampled RGBA, recoloured |
 | shining-claw-bone.rgba | Lorc, [Shining claw](https://game-icons.net/1x1/lorc/shining-claw.html) | BY, resampled RGBA, recoloured |
+| high-punch-amber.rgba | Delapouite, [High punch](https://game-icons.net/1x1/delapouite/high-punch.html) | BY, resampled RGBA, recoloured |
+| magnet-amber.rgba | Lorc, [Magnet](https://game-icons.net/1x1/lorc/magnet.html) | BY, resampled RGBA, recoloured |
+| palm-amber.rgba | Lorc, [Palm](https://game-icons.net/1x1/lorc/palm.html) | BY, resampled RGBA, recoloured |
+| fission-amber.rgba | Lorc, [Fission](https://game-icons.net/1x1/lorc/fission.html) | BY, resampled RGBA, recoloured |
+| fire-wave-amber.rgba | Lorc, [Fire wave](https://game-icons.net/1x1/lorc/fire-wave.html) | BY, resampled RGBA, recoloured |
+| burning-dot-amber.rgba | Lorc, [Burning dot](https://game-icons.net/1x1/lorc/burning-dot.html) | BY, resampled RGBA, recoloured |
+| mushroom-cloud-amber.rgba | Lorc, [Mushroom cloud](https://game-icons.net/1x1/lorc/mushroom-cloud.html) | BY, resampled RGBA, recoloured |
+| laser-blast-amber.rgba | Lorc, [Laser blast](https://game-icons.net/1x1/lorc/laser-blast.html) | BY, resampled RGBA, recoloured |
+| missile-swarm-amber.rgba | Lorc, [Missile swarm](https://game-icons.net/1x1/lorc/missile-swarm.html) | BY, resampled RGBA, recoloured |
+| drill-amber.rgba | Lorc, [Drill](https://game-icons.net/1x1/lorc/drill.html) | BY, resampled RGBA, recoloured |
+| grapple-amber.rgba | Lorc, [Grapple](https://game-icons.net/1x1/lorc/grapple.html) | BY, resampled RGBA, recoloured |
+| minigun-amber.rgba | Lorc, [Minigun](https://game-icons.net/1x1/lorc/minigun.html) | BY, resampled RGBA, recoloured |
+| laser-precision-amber.rgba | Lorc, [Laser precision](https://game-icons.net/1x1/lorc/laser-precision.html) | BY, resampled RGBA, recoloured |
+| breastplate-amber.rgba | Lorc, [Breastplate](https://game-icons.net/1x1/lorc/breastplate.html) | BY, resampled RGBA, recoloured |
+| lightning-shield-amber.rgba | Lorc, [Lightning shield](https://game-icons.net/1x1/lorc/lightning-shield.html) | BY, resampled RGBA, recoloured |
+| supersonic-bullet-amber.rgba | Lorc, [Supersonic bullet](https://game-icons.net/1x1/lorc/supersonic-bullet.html) | BY, resampled RGBA, recoloured |
+| robot-grab-amber.rgba | Delapouite, [Robot grab](https://game-icons.net/1x1/delapouite/robot-grab.html) | BY, resampled RGBA, recoloured |
+| hazard-sign-amber.rgba | Lorc, [Hazard sign](https://game-icons.net/1x1/lorc/hazard-sign.html) | BY, resampled RGBA, recoloured |
+| cracked-disc-amber.rgba | Lorc, [Cracked disc](https://game-icons.net/1x1/lorc/cracked-disc.html) | BY, resampled RGBA, recoloured |
 | triple-scratches-bone.rgba | Lorc, [Triple scratches](https://game-icons.net/1x1/lorc/triple-scratches.html) | BY, resampled RGBA, recoloured |
 | lightning-arc-hex.rgba | Lorc, [Lightning arc](https://game-icons.net/1x1/lorc/lightning-arc.html) | BY, resampled RGBA, recoloured |
 | spiral-thrust-hex.rgba | Lorc, [Spiral thrust](https://game-icons.net/1x1/lorc/spiral-thrust.html) | BY, resampled RGBA, recoloured |
@@ -197,6 +216,9 @@ ffmpeg -i "$recording" -ac 1 -ar 48000 -c:a pcm_s16le "data/free/files/$name.wav
 The eleven pictures of the living weapon come from the white-on-black SVG of the same pages. White becomes the first
 colour and black the second, the steps between in proportion. Red is FF5A50 on 1C0508, blue 9FE2FF on 06121C and
 grey D8D8D0 on 141414. The colours are ours, close to those of the abilities' effects.
+
+`alarm.wav` and `shutdown.wav` are ours, made by a few lines of code: a horn of the odd partials 1, 3, 5 and 7, each at one part in its number.
+The alarm changes between 880 and 660 Hz every quarter of a second for 2 s. The other falls from 420 Hz at a rate of 2.2 a second and fades at 1.6 a second over 1.4 s.
 
 For the sixteen Step 4c cues, decode each source with FFmpeg using `-ac 1 -ar 48000 -f s16le`.
 Concatenate in the order above for Sprint and Vanish. For each result, scale signed samples by

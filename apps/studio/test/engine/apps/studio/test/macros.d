@@ -179,9 +179,9 @@ unittest // Both could be used, but the second one neither now nor after the glo
     assert(t.fight.screen.target.auras.length == 1 && t.growths >= before - 1 && t.fight.screen.target.health == health);
 }
 
-unittest // Conditions: with Shift at the focus, which the target survives. A stopped cast makes way for another in the same press.
+unittest // Conditions: with Control at the focus, which the target survives. A stopped cast makes way for another in the same press.
 {
-    enum text = "[shared 1]\nname = a\ntext = /cast [mod:shift,@focus,harm] Shard; [nomod] Beam\n"
+    enum text = "[shared 1]\nname = a\ntext = /cast [mod:ctrl,@focus,harm] Shard; [nomod] Beam\n"
         ~ "[shared 2]\nname = b\ntext = /stopcasting\ntext = /cast Harden\n[shared 3]\nname = c\ntext = /focus\ntext = /target player\n"
         ~ "[shared 4]\nname = d\ntext = /target [@focus]\n";
     enum bars = "living_weapon_caster = macro 1, macro 2, macro 3, macro 4";
@@ -199,11 +199,11 @@ unittest // Conditions: with Shift at the focus, which the target survives. A st
         const beam = fight.screen.slots[0].picture;
         tap(Key.digit3);
         assert(!fight.screen.target.hostile && fight.screen.focus.hostile);
-        pair.key(0, Key.leftShift);
+        pair.key(0, Key.leftControl);
         assert(fight.screen.slots[0].picture != beam);
         const health = fight.screen.focus.health;
         tap(Key.digit1);
-        pair.key(0, Key.leftShift, false);
+        pair.key(0, Key.leftControl, false);
         t.run(90);
         assert(fight.screen.focus.health < health && !fight.screen.target.hostile);
         tap(Key.digit4);

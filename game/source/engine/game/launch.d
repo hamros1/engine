@@ -3,6 +3,7 @@ module engine.game.launch;
 
 import engine.game.amounts : amountOf, cooldownMs;
 public import engine.game.amounts : weaponDamage;
+import engine.core.math : Vec3;
 import engine.core.time : fromMs, Tick, Ticks, ticksPerSecond;
 import engine.game.auras : applyAura, hasAura, removeAuras, stateOf, useCharges;
 import engine.game.combat : enterCombat;
@@ -11,6 +12,7 @@ import engine.game.control : MoveInput;
 import engine.game.defs;
 import engine.game.effects : run;
 import engine.game.events;
+import engine.game.forms : baseOf;
 import engine.game.hit : isImmune, rollHelp, rollSpell;
 import engine.game.marks : pointsFor, spendMarks;
 import engine.game.modifiers : criticalDamageFactor, modified;
@@ -49,7 +51,7 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
     if (!spell.flags.has(SpellFlag.oncePerMatch))       // it could not be used again anyway, and would hide the one before
         caster.lastUsed = id;
     // Before paying: an amount can depend on what there is to pay with.
-    auto shots = displaced ? null : aim(world, caster, spell, target, points);
+    auto shots = displaced ? null : volley(world, caster, spell, target, points);
     spend(world, caster, spell.power, cost);
     const place = placeOf(world, caster.id, id);
     if (!place)                         // coming back belongs to the same use
@@ -76,7 +78,7 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
         assert(started); // checked by whyNot at this same position
         caster.recordStart();
         if (world.rules.pathOf(id))
-            caster.rush = Rush(id, caster.body_.travel, caster.body_.position);
+            caster.rush = Rush(id, caster.body_.travel, caster.body_.position, caster.body_.position);
         if (world.rules.effectsOf(id).length > 1)
             caster.reaching = Reaching(id, target, caster.body_.travel.serial);
         usedInside(world, caster, spell, cost);
@@ -170,7 +172,12 @@ void updateProjectiles(World world) @safe
     auto arrived = world.projectiles.filter!(p => p.arrives <= now).array;
     world.projectiles = world.projectiles.filter!(p => p.arrives > now).array;
     foreach (ref shot; arrived)
+    {
+        const up = Vec3(0, 0, world.rules.movement.bodyHeight);
+        if (world.rules.spell(shot.spell).missiles && !world.map.isClear(shot.from + up, world.unit(shot.target).body_.position + up))
+            shot.impact.outcome = Outcome.miss;
         land(world, shot, false);
+    }
 }
 
 package void startCooldown(World world, ref Unit caster, const ref SpellDef spell) @safe
@@ -179,9 +186,9 @@ package void startCooldown(World world, ref Unit caster, const ref SpellDef spel
     caster.cooldowns = caster.cooldowns.filter!(entry => entry.ends > now).array;
     const own = cooldownMs(world.rules, caster, spell);
     if (spell.flags.has(SpellFlag.oncePerMatch))
-        caster.cooldowns ~= Cooldown(spell.id, forever);
+        caster.cooldowns ~= Cooldown(baseOf(spell), forever);
     else if (own)
-        caster.cooldowns ~= Cooldown(spell.id, now + fromMs(own));
+        caster.cooldowns ~= Cooldown(baseOf(spell), now + fromMs(own));
 }
 
 /// The price of a spell that does nothing.
@@ -207,6 +214,45 @@ private void clearComboPoints(World world, ref Unit caster) @safe
 {
     caster.comboPoints = 0;
     world.emit(ComboPointsChanged(caster.id, caster.comboTarget, 0));
+}
+
+/// Of several missiles each goes to the next of those whom the spell reaches, and has dice of its own.
+private Projectile[] volley(World world, const ref Unit caster, const ref SpellDef spell, UnitId target, ubyte points) @safe
+{
+    if (!spell.missiles)
+        return aim(world, caster, spell, target, points);
+    Projectile[] all;
+    foreach (i; 0 .. spell.missiles)
+    {
+        auto shots = aim(world, caster, spell, target, points);
+        if (!shots.length)
+            break;
+        auto shot = shots[i % $];
+        shot.waits = fromMs(spell.missileGapMs * cast(uint) i);
+        shot.from = caster.body_.position;
+        all ~= shot;
+    }
+    return all;
+}
+
+/// Would it find anybody but its caster now?
+package bool reachesSomebody(const World world, const ref Unit caster, const ref SpellDef spell) @safe
+{
+    return reachedBy(world, caster, spell).length > 0;
+}
+
+/// Whom a spell without a target finds from here, besides its caster. Several missiles go to them in this order.
+UnitId[] reachedBy(const World world, const ref Unit caster, const ref SpellDef spell) @safe
+{
+    UnitId[] found;
+    foreach (ref unit; world.units)
+        foreach (ref effect; world.rules.effectsOf(spell.id))
+            if (unit.id != caster.id && reaches(world, effect, caster, UnitId.init, unit))
+            {
+                found ~= unit.id;
+                break;
+            }
+    return found;
 }
 
 /// One shot for each unit that the spell touches, with the dice already rolled.
@@ -266,6 +312,9 @@ private bool reaches(const World world, const ref SpellEffectDef effect, const r
         case Shape.zone:
             import engine.game.zones : inZoneOf;
             return mayAttack(caster, unit) && inZoneOf(world, caster.id, effect.spell, unit) && isClear(world, caster, unit);
+        case Shape.ahead:
+            return mayAttack(caster, unit) && distance(caster, unit) <= min(effect.targets.radius, sightOf(world, caster))
+                && faces(caster, unit, world.rules.combat.castArc) && isClear(world, caster, unit);
         case Shape.circle:
             const gap = distance(caster, unit);
             return mayAttack(caster, unit) && (!effect.targets.looking || faces(unit, caster, world.rules.combat.castArc))
@@ -290,7 +339,7 @@ private void send(World world, const ref SpellDef spell, Projectile[] shots, boo
             land(world, shot, triggered);
             continue;
         }
-        shot.arrives = world.now + flightTime(world, spell, shot.caster, shot.target);
+        shot.arrives = world.now + shot.waits + flightTime(world, spell, shot.caster, shot.target);
         world.projectiles ~= shot;
     }
 }
@@ -310,6 +359,8 @@ private void land(World world, ref Projectile shot, bool triggered) @safe
     const answer = hostile && !triggered && rolled.landed ? takeCounter(world, *target) : Counter.init;
     if (answer.gives)
         shot.impact.outcome = Outcome.countered;
+    if (answer.locksMs)
+        caster.cooldowns ~= Cooldown(baseOf(spell), world.now + fromMs(answer.locksMs));
     if (hostile)
         enterCombat(world, caster.id, target.id);
     world.emit(SpellLanded(caster.id, target.id, spell.id, shot.impact.outcome, shot.impact.comboPoints, triggered));

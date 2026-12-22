@@ -6,6 +6,7 @@ import engine.core.time : fromMs, Tick, ticksPerSecond;
 import engine.game.auras : hasAura;
 import engine.game.cast_ : whyUnusable;
 import engine.game.defs;
+import engine.game.forms : buttonsOf, current;
 import engine.game.events;
 import engine.game.unit : Unit, UnitId;
 import engine.game.world : World;
@@ -119,9 +120,12 @@ struct Recap
         const unit = &world.unit(own);
         if (over || !unit.alive)
             return;
-        foreach (ref row; world.rules.tables.classSpells)
-            if (row.class_ == unit.class_ && row.level <= unit.level && defends(world, row.spell) && whyUnusable(world, *unit, row.spell) == CastFailure.none)
-                ready[row.spell] = world.now;
+        foreach (button; buttonsOf(world.rules, unit.class_, unit.level))
+        {
+            const spell = current(world, *unit, button);
+            if (defends(world, spell) && whyUnusable(world, *unit, spell) == CastFailure.none)
+                ready[spell] = world.now;
+        }
     }
 
     bool isOver() const pure

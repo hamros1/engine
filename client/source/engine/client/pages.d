@@ -1,0 +1,74 @@
+/// What the windows show: the spellbook, the talents and the stats.
+module engine.client.pages;
+
+import engine.client.looks : Looks;
+import engine.core.time : ticksPerSecond;
+import engine.game.defs;
+import engine.game.forms : buttonsOf;
+import engine.game.rules : Rules;
+import engine.game.unit : Unit;
+import engine.game.world : World;
+import engine.uimodel.views : BookView, StatView, TalentRowView, TalentView;
+import std.uni : sicmp;
+
+@safe:
+
+/// In the order of the rows. The buttons of talents come last. An ability without a look is not shown.
+package BookView[] bookOf(const Looks looks, const Rules rules, ClassId class_, ubyte level)
+{
+    BookView[] book;
+    foreach (ref row; rules.tables.classSpells)
+        if (row.class_ == class_ && row.level <= level)
+            if (const look = looks.spell(row.spell))
+                book ~= BookView(row.spell.value, look.title, look.picture, rules.isPassive(row.spell),
+                    rules.directionalSpell(class_, level) == row.spell);
+    foreach (ref row; rules.tables.talents)
+        if (row.class_ == class_ && !rules.isPassive(row.spell))
+            if (const look = looks.spell(row.spell))
+                book ~= BookView(row.spell.value, look.title, look.picture);
+    return book;
+}
+
+/// Those that count around an ordinary value. The rest of a class's stats concern no player.
+package StatView[] statsOf(const Rules rules, const ref Unit unit)
+{
+    import std.algorithm : any;
+    import std.conv : text;
+    StatView[] stats;
+    foreach (ref row; rules.tables.classStats)
+        if (row.class_ == unit.class_ && row.level == unit.level && rules.tables.statConversions.any!(c => c.from == row.stat && c.around))
+            stats ~= StatView(text(row.stat), cast(int) row.value);
+    return stats;
+}
+
+package TalentRowView[] talentsOf(const Looks looks, const World world, const ref Unit unit)
+{
+    import engine.game.talents : isFor, opensAt;
+    import std.algorithm : canFind;
+    TalentRowView[] rows;
+    if (world.ended)
+        return rows;
+    foreach (ref row; world.rules.tables.talentRows)
+    {
+        const opens = opensAt(world.rules, row.id);
+        TalentRowView view = {opensIn: opens > world.now ? (opens - world.now).count / float(ticksPerSecond) : 0, mayStayEmpty: row.beforeFighting, closed: row.beforeFighting && unit.hasFought};
+        foreach (ref talent; world.rules.tables.talents)
+            if (isFor(talent, unit.class_) && talent.row == row.id)
+                if (const look = looks.spell(talent.spell))
+                    view.options ~= TalentView(talent.id.value, talent.spell.value, look.title, look.picture,
+                        unit.talents.canFind(talent.id), unit.planned.canFind(talent.id));
+        if (view.options.length)
+            rows ~= view;
+    }
+    return rows;
+}
+
+/// The ability that this class calls so. Large and small letters are the same, as in WoW.
+package SpellId named(const Looks looks, const Rules rules, ClassId class_, const(char)[] title)
+{
+    foreach (id; buttonsOf(rules, class_, ubyte.max))
+        if (const look = looks.spell(id))
+            if (!sicmp(look.title, title))
+                return id;
+    return SpellId.init;
+}

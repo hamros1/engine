@@ -87,3 +87,11 @@ file = dagger-impact.wav
 [parry]
 sound = parry
 file = parry.wav
+
+[alarm]
+sound = alarm
+file = alarm.wav
+
+[shutdown]
+sound = shutdown
+file = shutdown.wav

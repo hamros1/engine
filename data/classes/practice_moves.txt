@@ -126,48 +126,6 @@ order = 10
 spell = living_weapon_slash
 when = ready
 
-[machine_1]
-practice = machine_melee
-order = 1
-spell = machine_reboot
-when = slowed
-
-[machine_2]
-practice = machine_melee
-order = 3
-spell = machine_overdrive
-when = ready
-
-[machine_3]
-practice = machine_melee
-order = 4
-spell = machine_vent
-when = hot
-
-[machine_4]
-practice = machine_melee
-order = 5
-spell = machine_rush
-when = enemyFar
-
-[machine_5]
-practice = machine_melee
-order = 7
-spell = machine_launcher
-when = ready
-
-[machine_6]
-practice = machine_melee
-order = 8
-spell = machine_hamstring
-when = ready
-
-[machine_7]
-practice = machine_melee
-order = 9
-spell = machine_strike
-when = ready
-
 [living_weapon_healer_1]
 practice = living_weapon_healer
 order = 1
@@ -548,18 +506,6 @@ when = ready
 
 # The trial. A counter in time, and a way out left behind while the enemy is still far
 
-[machine_sink]
-practice = machine_melee
-order = 2
-spell = machine_sink
-when = enemyCasts
-
-[machine_blur]
-practice = machine_melee
-order = 6
-spell = machine_blur
-when = ready
-
 [psychic_ghost]
 practice = psychic_caster
 order = 2
@@ -582,12 +528,6 @@ when = ready
 
 [living_weapon_melee_release]
 practice = living_weapon_melee
-order = 0
-spell = full_release
-when = ready
-
-[machine_melee_release]
-practice = machine_melee
 order = 0
 spell = full_release
 when = ready
@@ -632,4 +572,114 @@ when = ready
 practice = psychic_support
 order = 0
 spell = full_release
+when = ready
+
+# The machine body, melee. The spells are its buttons, whatever they are at that Heat
+
+[machine_melee_release]
+practice = machine_melee
+order = 0
+spell = full_release
+when = ready
+
+[machine_melee_1]
+practice = machine_melee
+order = 1
+spell = machine_reboot
+when = slowed
+
+[machine_melee_2]
+practice = machine_melee
+order = 2
+spell = machine_sink
+when = enemyCasts
+
+[machine_melee_3]
+practice = machine_melee
+order = 3
+spell = machine_vent
+when = full
+
+[machine_melee_4]
+practice = machine_melee
+order = 4
+spell = machine_core_shot
+when = full
+
+[machine_melee_5]
+practice = machine_melee
+order = 5
+spell = machine_overdrive
+when = enemyFar
+
+[machine_melee_6]
+practice = machine_melee
+order = 6
+spell = machine_grapple
+when = hurt
+
+[machine_melee_7]
+practice = machine_melee
+order = 7
+spell = machine_shed_armour
+when = enemyClose
+
+[machine_melee_8]
+practice = machine_melee
+order = 8
+spell = machine_full_burst
+when = hot
+
+[machine_melee_9]
+practice = machine_melee
+order = 9
+spell = machine_core_shot
+when = hot
+
+[machine_melee_10]
+practice = machine_melee
+order = 10
+spell = machine_afterburner
+when = enemyFar
+
+[machine_melee_11]
+practice = machine_melee
+order = 11
+spell = machine_rush
+when = enemyFar
+
+[machine_melee_12]
+practice = machine_melee
+order = 12
+spell = machine_pile_bunker
+when = ready
+
+[machine_melee_13]
+practice = machine_melee
+order = 13
+spell = machine_blur
+when = ready
+
+[machine_melee_14]
+practice = machine_melee
+order = 14
+spell = machine_missiles
+when = ready
+
+[machine_melee_15]
+practice = machine_melee
+order = 15
+spell = machine_launcher
+when = ready
+
+[machine_melee_16]
+practice = machine_melee
+order = 16
+spell = machine_hamstring
+when = ready
+
+[machine_melee_17]
+practice = machine_melee
+order = 17
+spell = machine_strike
 when = ready

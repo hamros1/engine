@@ -5,7 +5,7 @@ import engine.client.state : ClientState, Picture;
 import engine.client.view.track : Track;
 import engine.game.cast_ : mustStand, mayQueue, needsMovementDecision, timesOf, whyNot;
 import engine.game.control : MoveInput, travels;
-import engine.game.defs : CastBreak, SpellFlag, SpellId;
+import engine.game.defs : CastBreak, DisplaceDirection, SpellFlag, SpellId;
 import engine.game.events;
 import engine.game.movement : canLand;
 import engine.game.space : faces, inRange;
@@ -77,7 +77,7 @@ struct Feedback
         }
         const reason = whyNot(world, caster, spell, target, false, false, travelInput);
         const displacement = world.rules.displacement(spell);
-        if (displacement && !world.rules.needsTarget(spell) && !travels(travelInput.buttons))
+        if (displacement && displacement.direction == DisplaceDirection.fromInput && !travels(travelInput.buttons))
             return reason;
         // The target of combo points is not on the wire. Let the server check it.
         const unknownTarget = reason == CastFailure.needsComboPoints && caster.comboPoints;

@@ -392,3 +392,73 @@ flinch = flinchThrown
 [full_release]
 spell = full_release
 launch = castRise
+
+# The machine melee made again. Ours
+
+[machine_barrage_blow]
+spell = machine_barrage_blow
+launch = strikeDouble
+flinch = flinchFighting
+
+[machine_reel]
+spell = machine_reel
+launch = strikeEmpty
+flinch = flinchCritical
+
+[machine_shock_palm]
+spell = machine_shock_palm
+launch = castPalm
+flinch = flinchThrown
+
+[machine_shock_burst]
+spell = machine_shock_burst
+flinch = flinchThrown
+
+[machine_meltdown]
+spell = machine_meltdown
+launch = castBurst
+flinch = flinchThrown
+
+[machine_core_shot]
+spell = machine_core_shot
+aim = aimWide
+launch = pushBoth
+flinch = flinchThrown
+
+[machine_twin_core_shot]
+spell = machine_twin_core_shot
+aim = aimWide
+launch = pushBoth
+flinch = flinchThrown
+
+[machine_missiles]
+spell = machine_missiles
+launch = castWide
+flinch = flinchFighting
+
+[machine_pile_bunker]
+spell = machine_pile_bunker
+aim = aimAtOne
+launch = strikeSmash
+flinch = flinchThrown
+
+[machine_grapple]
+spell = machine_grapple
+launch = hurl
+
+[machine_full_burst]
+spell = machine_full_burst
+launch = launchAround
+flinch = flinchCritical
+
+[machine_shed_armour]
+spell = machine_shed_armour
+launch = castClutch
+
+[machine_locking_sink]
+spell = machine_locking_sink
+launch = castKneel
+
+[machine_afterburner]
+spell = machine_afterburner
+launch = castRoll

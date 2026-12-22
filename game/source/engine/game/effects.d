@@ -8,8 +8,9 @@ import engine.game.combat : leaveCombat;
 import engine.game.damage : apply, Hit;
 import engine.game.defs;
 import engine.game.events;
+import engine.game.forms : baseOf;
 import engine.game.heal : heal, moveShield;
-import engine.game.powers : gain, hasten;
+import engine.game.powers : gain, hasten, spend;
 import engine.game.unit;
 import engine.game.world : Impact, World;
 import std.algorithm : canFind, filter, max, min;
@@ -50,7 +51,11 @@ void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell
             offerForce(world, target, prepareForce(world, caster, target, effect));
             break;
         case EffectKind.energize:
-            gain(world, target, effect.power, cast(int) amount);
+            // Less than nothing takes away, also from a power that is held where it is.
+            if (amount < 0)
+                spend(world, target, effect.power, min(cast(int) -amount, target.powers[effect.power].whole));
+            else
+                gain(world, target, effect.power, cast(int) amount);
             break;
         case EffectKind.healPercent:
             heal(world, caster.id, target, spell.id, target.stat(Stat.maxHealth) * amount / 100, Outcome.hit, false);
@@ -71,7 +76,10 @@ void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell
             break;
         case EffectKind.jamLast:
             if (target.lastUsed)
-                target.cooldowns ~= Cooldown(target.lastUsed, world.now + fromMs(cast(uint) amount));
+                target.cooldowns ~= Cooldown(baseOf(world.rules.spell(target.lastUsed)), world.now + fromMs(cast(uint) amount));
+            break;
+        case EffectKind.breakShields:
+            removeAuras(world, target, AuraEnd.broken, (const ref aura) => aura.effects.canFind!((ref const e) => world.rules.effect(e.def).aura == AuraKind.absorb));
             break;
         case EffectKind.spendAura:
             spendAura(world, caster, target, effect);

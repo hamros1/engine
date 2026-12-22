@@ -6,3 +6,10 @@ width = 2  # Somewhat wider than two bodies, because an enemy is drawn about 0.1
 hits = machine_rush_hit
 braked = machine_rush_brake
 wall = machine_rush_wall
+
+[machine_burning_rush]
+spell = machine_burning_rush
+width = 2
+hits = machine_rush_hit
+braked = machine_rush_brake
+wall = machine_rush_wall

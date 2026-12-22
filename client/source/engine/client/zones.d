@@ -24,7 +24,7 @@ Zone[] zonesIn(const ref Picture picture, Tick now, scope UnitId delegate(ushort
         const ends = Tick(seen.tick) + fromMs(seen.remainingMs);
         const shown = now + (ends - next);
         zones ~= Zone(id, ZoneDefId(seen.definition), local(seen.owner), seen.side, Vec3(seen.position[0], seen.position[1], seen.position[2]),
-            cast(float) decodeFacing(seen.facing), shown - fromMs(seen.durationMs), shown);
+            cast(float) decodeFacing(seen.facing), Vec3(seen.end[0], seen.end[1], seen.end[2]), shown - fromMs(seen.durationMs), shown);
     }
     return zones;
 }

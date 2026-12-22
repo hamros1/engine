@@ -65,3 +65,10 @@ gain = 0.4
 
 [parry]
 gain = 0.4
+
+# Ours, made by a few lines of code. See CREDITS
+[alarm]
+gain = 0.3
+
+[shutdown]
+gain = 0.4

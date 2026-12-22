@@ -342,6 +342,8 @@ defense = melee
 power = heat
 gains = 14
 globalCooldownMs = 1000
+maxUses = 3
+rechargeMs = 3000
 flags = meleeRange, facesTarget, startsAttack
 leapsFrom = 8
 
@@ -386,7 +388,7 @@ globalCooldownMs = 1000
 range = 20
 flags = facesTarget, startsAttack, silenceable
 
-[machine_hamstring]  # Hamstring 1715, with 8 s instead of 15
+[machine_hamstring]  # Hamstring 1715, with 8 s instead of 15, and a cooldown of its own
 tags = machine_all
 id = 100
 schools = physical
@@ -395,6 +397,7 @@ mechanic = snare
 power = heat
 gains = 10
 globalCooldownMs = 1000
+cooldownMs = 6000
 durationMs = 8000
 flags = meleeRange, facesTarget, startsAttack
 
@@ -1248,4 +1251,211 @@ flags = passive
 id = 202
 schools = physical
 durationMs = 1500
+flags = cannotCancel
+
+# The machine melee made again, PLANS.md 12: buttons that become others at 50 Heat, an alarm at 100, and five new ones. All numbers are ours
+
+[machine_barrage]  # Strike from 50 Heat on
+id = 203
+formOf = machine_strike
+tags = machine_all
+schools = physical
+defense = melee
+power = heat
+gains = 20
+globalCooldownMs = 1000
+maxUses = 3
+rechargeMs = 3000
+takesUses = 2
+durationMs = 1500
+flags = cannotCancel
+auraBreaks = helpless
+
+[machine_barrage_blow]
+id = 204
+schools = physical
+defense = melee
+
+[machine_reel]  # Launcher from 50 Heat on
+id = 205
+formOf = machine_launcher
+tags = machine_all, machine_launcher
+schools = physical
+defense = melee
+power = heat
+gains = 25
+globalCooldownMs = 1000
+cooldownMs = 8000
+flags = meleeRange, facesTarget, startsAttack
+leapsFrom = 20
+
+[machine_shock_palm]  # Hamstring from 50 Heat on. Its aura is the wave
+id = 206
+formOf = machine_hamstring
+tags = machine_all, machine_wave
+schools = physical
+defense = melee
+power = heat
+gains = 10
+globalCooldownMs = 1000
+cooldownMs = 10000
+durationMs = 6000
+flags = meleeRange, facesTarget, startsAttack
+
+[machine_shock_burst]
+id = 207
+schools = physical
+defense = melee
+
+[machine_burning_rush]  # Rush from 50 Heat on. See spell_paths and spell_zones
+id = 208
+formOf = machine_rush
+tags = machine_all
+schools = physical
+power = heat
+gains = 20
+minRange = 5
+range = 20
+cooldownMs = 15000
+globalCooldownMs = 0
+flags = facesTarget, centreRange
+
+[machine_burning]  # What lies on its path
+id = 209
+schools = fire
+defense = magic
+
+[machine_meltdown]  # Vent during the alarm
+id = 210
+formOf = machine_vent
+tags = machine_all
+schools = fire
+defense = magic
+power = heat
+cost = 25
+cooldownMs = 10000
+globalCooldownMs = 1000
+flags = usesAllPower
+
+[machine_core_shot]  # Its own aura is the empty core
+id = 211
+tags = machine_all
+schools = fire
+defense = magic
+power = heat
+cost = 50
+castMs = 1500
+globalCooldownMs = 1000
+cooldownMs = 15000
+range = 30
+durationMs = 3000
+flags = facesTarget, silenceable, usesAllPower, cannotCancel
+
+[machine_missiles]
+id = 212
+tags = machine_all
+schools = fire
+defense = magic
+power = heat
+gains = 15
+globalCooldownMs = 1000
+cooldownMs = 14000
+missiles = 6
+missileGapMs = 150
+projectileSpeed = 22
+flags = needsSomebody
+
+[machine_pile_bunker]
+id = 213
+tags = machine_all
+schools = physical
+defense = melee
+power = heat
+gains = 20
+castMs = 1000
+globalCooldownMs = 1000
+cooldownMs = 12000
+flags = meleeRange, facesTarget, startsAttack, silenceable
+
+[machine_grapple]  # Shown as Wire, which is the name of the caster's spell in these rows
+id = 214
+tags = machine_grapple
+schools = physical
+globalCooldownMs = 0
+maxUses = 1
+rechargeMs = 18000
+
+[machine_full_burst]
+id = 215
+tags = machine_all
+schools = fire
+defense = magic
+power = heat
+cost = 50
+globalCooldownMs = 1000
+cooldownMs = 30000
+flags = usesAllPower, needsSomebody
+
+[machine_both_fists]
+id = 216
+flags = passive
+
+[machine_twin_core_shot]  # Core Shot with Both Fists
+id = 217
+formOf = machine_core_shot
+tags = machine_all
+schools = fire
+defense = magic
+power = heat
+cost = 50
+castMs = 2500
+globalCooldownMs = 1000
+cooldownMs = 15000
+range = 30
+durationMs = 3000
+flags = facesTarget, centreRange, silenceable, usesAllPower, cannotCancel
+
+[machine_shed_armour]
+id = 218
+tags = machine_all
+schools = physical
+globalCooldownMs = 0
+cooldownMs = 30000
+durationMs = 6000
+flags = cannotCancel
+
+[machine_attack_barrier]
+id = 219
+flags = passive
+
+[machine_locking_sink]  # Sink with Attack Barrier
+id = 220
+formOf = machine_sink
+schools = fire
+globalCooldownMs = 0
+cooldownMs = 12000
+durationMs = 1000
+
+[machine_afterburner]
+id = 221
+tags = machine_all
+schools = physical
+globalCooldownMs = 0
+cooldownMs = 20000
+
+[machine_two_wires]
+id = 222
+flags = passive
+
+[machine_alarm]  # As fast as glowing, and the heat stands still
+id = 223
+schools = physical
+durationMs = 2000
+flags = cannotCancel
+
+[machine_shutdown]
+id = 224
+schools = physical
+mechanic = stun
+durationMs = 2000
 flags = cannotCancel

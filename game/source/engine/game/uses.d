@@ -3,6 +3,7 @@ module engine.game.uses;
 
 import engine.core.time : fromMs, Tick, Ticks;
 import engine.game.defs;
+import engine.game.forms : baseOf;
 import engine.game.modifiers : modified;
 import engine.game.rules : Rules;
 import engine.game.unit : Stored, Unit;
@@ -13,14 +14,14 @@ import engine.game.world : World;
 /// How many the unit can store. Like its stats this is worked out again when an aura comes or goes.
 ubyte mostUses(const ref Unit unit, const ref SpellDef spell)
 {
-    return cast(ubyte)(spell.maxUses + unit.moreUses.get(spell.id, ubyte(0)));
+    return cast(ubyte)(spell.maxUses + unit.moreUses.get(baseOf(spell), ubyte(0)));
 }
 
 ubyte[SpellId] countMoreUses(const Rules rules, const ref Unit unit)
 {
     ubyte[SpellId] more;
     foreach (ref spell; rules.tables.spells)
-        if (spell.maxUses && spell.tags.length)
+        if (spell.maxUses && spell.tags.length && !spell.formOf)
             if (const extra = cast(ubyte) modified(rules, unit, spell, SpellProperty.maxUses, 0))
                 more[spell.id] = extra;
     return more;
@@ -28,7 +29,7 @@ ubyte[SpellId] countMoreUses(const Rules rules, const ref Unit unit)
 
 Stored stored(const ref Unit unit, const ref SpellDef spell)
 {
-    return unit.uses.get(spell.id, Stored(mostUses(unit, spell)));
+    return unit.uses.get(baseOf(spell), Stored(mostUses(unit, spell)));
 }
 
 private Ticks rechargeOf(const World world, const ref Unit unit, const ref SpellDef spell)
@@ -41,20 +42,21 @@ void spendUse(World world, ref Unit unit, const ref SpellDef spell)
     if (!spell.maxUses)
         return;
     auto left = stored(unit, spell);
-    assert(left.count);
+    assert(left.count >= spell.takesUses);
     if (left.count == mostUses(unit, spell))
         left.next = world.now + rechargeOf(world, unit, spell);
-    --left.count;
-    unit.uses[spell.id] = left;
+    left.count -= spell.takesUses;
+    unit.uses[baseOf(spell)] = left;
 }
 
 /// An extra use leaves a running timer alone unless it fills the store.
-void restoreUse(ref Unit unit, const ref SpellDef spell)
+void restoreUse(ref Unit unit, const ref SpellDef spell, uint number = 1)
 {
     const most = mostUses(unit, spell);
-    if (auto left = spell.id in unit.uses)
-        if (left.count < most && ++left.count == most)
-            left.next = Tick.init;
+    if (auto left = baseOf(spell) in unit.uses)
+        foreach (_; 0 .. number)
+            if (left.count < most && ++left.count == most)
+                left.next = Tick.init;
 }
 
 /// Before this tick's commands, like an ordinary cooldown ending now.

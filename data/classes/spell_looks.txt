@@ -727,3 +727,124 @@ spell = machine_overdrive_spent
 title = Burnt out
 picture = afterburn-amber.rgba
 importance = 3
+
+# The machine melee made again. Ours
+
+[machine_barrage]
+spell = machine_barrage
+title = Barrage
+picture = high-punch-amber.rgba
+
+[machine_barrage_blow]
+spell = machine_barrage_blow
+title = Barrage
+picture = high-punch-amber.rgba
+
+[machine_reel]
+spell = machine_reel
+title = Reel
+picture = magnet-amber.rgba
+
+[machine_shock_palm]
+spell = machine_shock_palm
+title = Shock Palm
+picture = palm-amber.rgba
+border = debuffPlain
+importance = 3
+
+[machine_shock_burst]
+spell = machine_shock_burst
+title = Shock wave
+picture = fission-amber.rgba
+
+[machine_burning_rush]
+spell = machine_burning_rush
+title = Burning Rush
+picture = fire-wave-amber.rgba
+
+[machine_burning]
+spell = machine_burning
+title = Burning path
+picture = burning-dot-amber.rgba
+
+[machine_meltdown]
+spell = machine_meltdown
+title = Meltdown
+picture = mushroom-cloud-amber.rgba
+
+[machine_core_shot]
+spell = machine_core_shot
+title = Core Shot
+picture = laser-blast-amber.rgba
+importance = 2
+
+[machine_missiles]
+spell = machine_missiles
+title = Missile Swarm
+picture = missile-swarm-amber.rgba
+
+[machine_pile_bunker]
+spell = machine_pile_bunker
+title = Pile Bunker
+picture = drill-amber.rgba
+
+[machine_grapple]
+spell = machine_grapple
+title = Wire
+picture = grapple-amber.rgba
+
+[machine_full_burst]
+spell = machine_full_burst
+title = Full Burst
+picture = minigun-amber.rgba
+
+[machine_both_fists]
+spell = machine_both_fists
+title = Both Fists
+picture = laser-precision-amber.rgba
+
+[machine_twin_core_shot]
+spell = machine_twin_core_shot
+title = Core Shot
+picture = laser-precision-amber.rgba
+importance = 2
+
+[machine_shed_armour]
+spell = machine_shed_armour
+title = Shed Armour
+picture = breastplate-amber.rgba
+importance = 3
+
+[machine_attack_barrier]
+spell = machine_attack_barrier
+title = Attack Barrier
+picture = lightning-shield-amber.rgba
+
+[machine_locking_sink]
+spell = machine_locking_sink
+title = Heat Sink
+picture = lightning-shield-amber.rgba
+importance = 3
+
+[machine_afterburner]
+spell = machine_afterburner
+title = Afterburner
+picture = supersonic-bullet-amber.rgba
+
+[machine_two_wires]
+spell = machine_two_wires
+title = Two Wires
+picture = robot-grab-amber.rgba
+
+[machine_alarm]
+spell = machine_alarm
+title = ALARM
+picture = hazard-sign-amber.rgba
+importance = 5
+
+[machine_shutdown]
+spell = machine_shutdown
+title = Shut down
+picture = cracked-disc-amber.rgba
+border = debuffPlain
+importance = 5

@@ -190,7 +190,8 @@ final class MatchView
         if (unit.id == own)
             addPassives(world, unit);
         foreach (id; unit.talents)
-            addPassive(world.rules, unit, spellOf(world.rules, id, world.now), world.lastAuraId);
+            if (world.rules.isPassive(world.rules.talent(id).spell))
+                addPassive(world.rules, unit, spellOf(world.rules, id, world.now), world.lastAuraId);
         foreach (slot; seen.auras.keys.sort)
         {
             const at = seen.auras[slot];

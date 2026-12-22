@@ -1,0 +1,67 @@
+/// Ours, after OVERRIDE_ACTIONBAR_SPELLS, aura 332 of later versions: one button that is another spell from so much power on, or by a talent.
+/// Whoever presses it names the button. What it is now is asked when it is tried, and again when it has waited.
+module engine.game.forms;
+
+import engine.game.defs;
+import engine.game.rules : Rules;
+import engine.game.unit : Unit;
+import engine.game.world : World;
+
+@safe:
+
+/// The spell on the button: the one that cooldowns and stored uses belong to.
+SpellId baseOf(const ref SpellDef spell) pure nothrow @nogc
+{
+    return spell.formOf ? spell.formOf : spell.id;
+}
+
+/// What the button of this spell is for the unit now. The form that needs the most power wins.
+SpellId current(const World world, const ref Unit unit, SpellId id)
+{
+    const rules = world.rules;
+    if (!rules.exists(id))
+        return id;
+    const base = baseOf(rules.spell(id));
+    const whole = unit.powers[rules.class_(unit.class_).power].whole;
+    SpellId best = base;
+    uint from;
+    foreach (ref aura; unit.auras)
+        foreach (ref effect; aura.effects)
+        {
+            const def = rules.effect(effect.def);
+            if (def.aura == AuraKind.overrides && whole >= def.needsPower && def.needsPower >= from && rules.spell(def.triggerSpell).formOf == base)
+            {
+                best = def.triggerSpell;
+                from = def.needsPower;
+            }
+        }
+    return best;
+}
+
+/// Does the unit have this button, from its class or from a talent?
+bool hasButton(const World world, const ref Unit unit, SpellId base)
+{
+    const rules = world.rules;
+    if (!rules.exists(base) || rules.isPassive(base))
+        return false;
+    foreach (ref row; rules.tables.classSpells)
+        if (row.class_ == unit.class_ && row.spell == base && row.level <= unit.level)
+            return true;
+    foreach (id; unit.talents)
+        if (rules.talent(id).spell == base)
+            return true;
+    return false;
+}
+
+/// Every button that a unit of this class can ever have. Those of talents come last.
+SpellId[] buttonsOf(const Rules rules, ClassId class_, ubyte level) pure
+{
+    SpellId[] all;
+    foreach (ref row; rules.tables.classSpells)
+        if (row.class_ == class_ && row.level <= level && !rules.isPassive(row.spell))
+            all ~= row.spell;
+    foreach (ref row; rules.tables.talents)
+        if ((!row.class_ || row.class_ == class_) && !rules.isPassive(row.spell))
+            all ~= row.spell;
+    return all;
+}

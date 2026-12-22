@@ -14,6 +14,7 @@ import engine.game.auras : hasAura;
 import engine.game.cast_ : cooldownEnds;
 import engine.game.defs : AuraKind, ClassId, Power, School, SpellId, Stat;
 import engine.game.events;
+import engine.game.forms : baseOf;
 import engine.game.launch : trigger;
 import engine.game.step;
 import engine.game.unit : Cooldown, UnitId;
@@ -157,12 +158,12 @@ unittest // Every version uses everything it has. They keep to the ground and no
         {
             step(w, left.think(w, player, other).dup ~ right.think(w, other, player).dup);
             foreach (ref event; w.events)
-                event.match!((const CastLaunched go) { used[w.unit(go.caster).class_][go.spell] = true; }, (const _) {});
+                event.match!((const CastLaunched go) { used[w.unit(go.caster).class_][baseOf(w.rules.spell(go.spell))] = true; }, (const _) {});
             assert(++steps < 60 * 90);
         }
     }
     foreach (ref move; Content.named("../..", "free").load!LookTables.practiceMoves)
-        if (move.spell != SpellId(72))      // Open Core takes five seconds, and rarely gets them
+        if (move.spell != SpellId(72) && move.spell != SpellId(221))    // Open Core takes five seconds, and rarely gets them. Few fights last until the movement talents
             assert(move.practice >= 4 || move.spell in used[[caster, melee, machine][move.practice - 1]], text(move.spell));       // for the others see healer.d and hacker.d
 }
 

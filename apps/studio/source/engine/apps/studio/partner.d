@@ -7,6 +7,7 @@ import engine.core.random : Random;
 import engine.game.cast_ : whyNot;
 import engine.game.defs : SpellFlag, SpellId;
 import engine.game.events : CastFailure;
+import engine.game.forms : current;
 import engine.game.space : canSee, distance, inMeleeReach, isClear, mayAttack;
 import engine.game.step : Command, Move, StartAttack, StopAttack, UseSpell;
 import engine.game.unit : UnitId;
@@ -72,11 +73,12 @@ struct Partner
             if (row.class_ != unit.class_ || world.rules.isPassive(row.spell) || !world.rules.isHarmful(row.spell)
                 || world.rules.displacement(row.spell))      // it walks up by itself
                 continue;
-            const spell = world.rules.spell(row.spell);
+            const id = current(world, unit, row.spell);
+            const spell = world.rules.spell(id);
             if (!spell.flags.has(SpellFlag.meleeRange) && spell.range > reach)
                 reach = spell.range;
-            if (whyNot(world, unit, row.spell, enemy, false) == CastFailure.none)
-                possible ~= row.spell;
+            if (whyNot(world, unit, id, enemy, false) == CastFailure.none)
+                possible ~= id;
         }
         const near = isClear(world, unit, other)
             && (reach > 0 ? distance(unit, other) < reach - 5 : inMeleeReach(world, unit, other) && distance(unit, other) < 3);

@@ -12,15 +12,16 @@ import engine.client.spellbook : SpellBook;
 import engine.core.input : InputEvent, Key, MouseButton;
 import engine.game.defs : ClassId, SpellId, Tables;
 import engine.game.rules : Rules;
+import std.array : replicate;
 
 private enum melee = ClassId(3), caster = ClassId(4);
 private enum float[2] sky = [800, 60];
 private enum shard = SpellId(65), infest = SpellId(58), beam = SpellId(59);
 
-/// The window is 372 by 420, 16 from the left and in the middle. Entries of 172 by 46 begin at 14 and 40, the icon is their first 36.
+/// The window is 372 by 512, 16 from the left and in the middle. Entries of 172 by 46 begin at 14 and 40, the icon is their first 36.
 private float[2] entry(int i)
 {
-    return [(16 + 14 + 172 * (i / 8) + 18) * unit, 450 + (-210 + 40 + 46 * (i % 8) + 23) * unit];
+    return [(16 + 14 + 172 * (i / 10) + 18) * unit, 450 + (-256 + 40 + 46 * (i % 10) + 23) * unit];
 }
 
 private void move(Table t, float[2] at)
@@ -53,7 +54,7 @@ unittest // From the book to an empty place. The key belongs to the place, the o
         t.drag(entry(0), slot(11));
         assert(t.fight.bar[0].spell == shard && t.fight.bar[11].spell == shard && !t.fight.display.carried.what.spell);
         assert(kept == "living_weapon_caster = living_weapon_shard, living_weapon_infest, living_weapon_beam, living_weapon_burst, living_weapon_pin, "
-            ~ "living_weapon_harden, living_weapon_caster_lunge, living_weapon_open_core, living_weapon_break_free, living_weapon_tether, full_release, living_weapon_shard\n");
+            ~ "living_weapon_harden, living_weapon_caster_lunge, living_weapon_open_core, living_weapon_break_free, living_weapon_tether, full_release, living_weapon_shard" ~ ", -".replicate(12) ~ "\n");
         t.tap(Key.tab);
         t.run(3);
         assert(t.growths == 4);

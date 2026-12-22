@@ -277,6 +277,10 @@ final class Tooltips
                 if (spell.maxUses)
                     return text(spell.maxUses);
                 break;
+            case "missiles":
+                if (spell.missiles)
+                    return text(spell.missiles);
+                break;
             case "recharge": return seconds(spell.rechargeMs);
             case "belowHealth":
                 enforce(spell.belowHealth > 0, "at any health");
@@ -315,6 +319,18 @@ final class Tooltips
                 {
                     enforce(rules.zonesOf(spell.id).length == 1 && rules.zonesOf(spell.id)[0].litSpell, "nothing is lit");
                     return value(key[9 .. $], rules.spell(rules.zonesOf(spell.id)[0].litSpell), unit, false);
+                }
+                if (parts[0] == "bursts")       // what another spell makes of its aura
+                {
+                    foreach (ref other; rules.tables.effects)
+                        if (other.kind == EffectKind.spendAura && other.triggerSpell && shareTag(other.affects, spell.tags))
+                            return value(parts[2], rules.spell(other.triggerSpell), unit, false);
+                    throw new Exception("nothing sets it off");
+                }
+                if (key.length > 11 && key[0 .. 11] == "zone.harms.")
+                {
+                    enforce(rules.zonesOf(spell.id).length == 1 && rules.zonesOf(spell.id)[0].enemySpell, "harms nobody");
+                    return value(key[11 .. $], rules.spell(rules.zonesOf(spell.id)[0].enemySpell), unit, false);
                 }
                 foreach (way; ["zone.cross.", "zone.use.", "zone.end.", "zone.touch."])
                     if (key.length > way.length && key[0 .. way.length] == way)
@@ -360,6 +376,8 @@ final class Tooltips
                     return seconds(cast(uint) effect.min);
                 if (field == "count" && effect.kind == EffectKind.dispel)
                     return text(effect.min);
+                if (field == "locks" && effect.locksMs)
+                    return seconds(effect.locksMs);
                 if (field == "gain" && effect.kind == EffectKind.energize)
                     return text(effect.min);
                 if (field == "grows" && effect.grows)

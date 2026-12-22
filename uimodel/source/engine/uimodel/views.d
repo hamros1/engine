@@ -67,6 +67,7 @@ struct SlotView
     bool answers;                   /// used now it stops a cast
     string uses;                    /// empty when the spell has no store, "0" when spent
     string name;                    /// of a macro
+    bool changed;                   /// it is another form of its button
 }
 
 /// One macro in its window. Without a name there is none.
@@ -156,6 +157,9 @@ struct StatView
     int value;
 }
 
+/// On the action bar, in rows of barRow.
+enum size_t barPlaces = 24, barRow = 12;
+
 struct ScreenView
 {
     PlateView[] plates;
@@ -164,7 +168,7 @@ struct ScreenView
     UnitView[] friends;             /// all of one's own side but the player
     UnitView[] enemies;             /// all whom the player can see, if there is more than one of them
     ubyte comboPoints;              /// of the player on this target
-    SlotView[12] slots;
+    SlotView[barPlaces] slots;
     BookView[] book;
     TalentRowView[] talents;
     StatView[] stats;               /// empty for a class of WoW's

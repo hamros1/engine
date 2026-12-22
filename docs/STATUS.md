@@ -7,6 +7,7 @@ Where the work stands. Change this file in the same commit as the work it descri
 **The newest:** Second Impact, Jackpot, Stored Blows and Hot Shells, a Lash that eats spells, blades that grow from the forearms, and a machine melee whose Heat pays off ([PLANS §8 and §11](PLANS.md#11-the-bite-and-the-machine-melees-heat-agreed-on-22-december-2026)).
 **The fight interface is our own, drawn by code:** leaning ink panels, frames left and right of the bar, health that breaks ([LOOK.md](../LOOK.md)).
 Hit numbers of our own, drawn by code: a blow's share of all health decides how large, red and violent it is ([LOOK.md](../LOOK.md)).
+**Machine melee made again** ([PLANS §12](PLANS.md#12-page-machine-melee-and-psychic-caster-made-again-agreed-on-22-december-2026)): from 50 Heat five buttons become others, at 100 an alarm, four new abilities, six talents of which three are buttons, and a second row on the bar. To be played.
 **New features rest** (the user, 22 December 2026) until two specs are fun: see [ROADMAP](ROADMAP.md#continue-here).
 
 ## How to play
@@ -53,20 +54,25 @@ apps/studio/studio fight small_arena -8 0 0 living_weapon_healer+living_weapon_m
 
 **Macros:** click an empty place, write a name and the text, Save, and drag it to the bar. One line for each command: `/cast`, `/stopcasting`, `/target`, `/focus`, `/startattack`. Conditions as in WoW: `/cast [mod:shift,@focus,harm] Shard; Beam` uses Shard on the focus with Shift, and otherwise Beam. There are `mod`, `help`, `harm`, `exists` and `dead`, each also with `no` in front, and `@target`, `@focus`, `@player`. One press uses one ability that shares the global cooldown. They are kept in `local/macros.txt`.
 
-**Machine body** (`machine_melee`): almost everything makes **Heat**, and it cools by 5 a second, for the melee only after 4 s without making any. From 25, 50 and 75 Heat you run, strike and act 10, 20 and 30% faster, and the body glows. **At 100 you overheat:** 3 s without abilities or attacks, at half speed.
+**Machine body** (`machine_melee`): almost everything makes **Heat**, and it cools by 5 a second, for the melee only after 4 s without making any. From 25, 50 and 75 Heat you run, strike and act 10, 20 and 30% faster, and the body glows.
+**The caster overheats at 100:** 3 s without abilities or attacks, at half speed. **For the melee an alarm sounds for 2 s:** use Vent, Core Shot or Overdrive in time, or you shut down, 2 s stunned and empty.
+The second row of the bar is Shift and 1 to =. A macro with `mod:shift` on 1 to = needs that key taken away first.
 
-| Key | Machine body, melee | Heat |
-|---|---|---|
-| 1 | Strike, leaps from 8 yards. Every third one goes off like a shell | +14 |
-| 2 | Rush, 5 to 20 yards: straight through the enemy to 6 yards behind. Steer against it (S) to stop early, for 15 more Heat. A wall in the way stuns you for 1 s | +20 |
-| 3 | Launcher, 20 yards, a 1.5 s cast that you can walk with. The fist drags the enemy to you | +25 |
-| 4 | Hamstring, 50% slower for 8 s | +10 |
-| 5 | Vent: 900 damage for each Heat to everybody within 8 yards, and from 75 Heat it throws them 8 yards back. **Hot Shells:** three images stay for 4 s, and an enemy who touches one takes 8,000 | all, at least 25 |
-| 6 | Reboot, ends slows and roots | |
-| 7 | **Blur**, 20 yards: three lines cross under the enemy. After 1.5 s your afterimages strike along them. Leave the lines | +20 |
-| 9 | **Heat Sink:** for 1 s the next ability on you does nothing and becomes 30 Heat. Launcher is ready again | +30 if it works |
-| 8 | **Overdrive:** 8 s of 50% more speed and no Heat. Then 1.5 s without abilities | all, at least 50 |
-| F | Dash | |
+| Key | Machine body, melee, under 50 Heat | From 50 Heat | Heat |
+|---|---|---|---|
+| 1 | Strike, leaps from 8 yards, three stored. Every third one goes off like a shell | **Barrage:** five blows in 1.5 s on everybody in front. Uses two | +14, +20 |
+| 2 | Rush, 5 to 20 yards: through the enemy to 6 yards behind. S stops early, for 15 more Heat. A wall stuns you | **Burning Rush:** the path burns for 4 s | +20 |
+| 3 | Launcher, 20 yards, a 1.5 s cast that you can walk with. Drags the enemy to you | **Reel:** at once, and pulls you to them | +25 |
+| 4 | Hamstring, 50% slower for 8 s | **Shock Palm:** the next Launcher, Reel, Pile Bunker or Core Shot hits for 20,000 more | +10 |
+| 5 | Vent: 900 for each Heat within 8 yards. Leaves three Hot Shells | throws back 8 yards. **At 100 Meltdown:** 1,200 for each within 10 yards | all, at least 25 |
+| 6, 9, F | Reboot, Heat Sink and Dash | the same | Sink +30 if it works |
+| 7 | **Blur**, 20 yards: three lines cross under the enemy. After 1.5 s your afterimages strike along them | the same | +20 |
+| 8 | | **Overdrive:** 8 s of 50% more speed and no Heat. Then 1.5 s without abilities | all |
+| 0 | **Pile Bunker**, a 1 s wind-up: 45,000, and any shield is gone first | the same | +20 |
+| = | | **Core Shot**, 30 yards, a 1.5 s cast that you can walk with: 900 for each Heat. Then no Heat for 3 s | all |
+| Shift+1 | **Missile Swarm:** six missiles at everybody in sight within 30 yards | the same | +15 |
+| Shift+2 | **Wire:** to the first wall within 25 yards of where you run | the same | |
+| Shift+3 to 5 | From talents: **Full Burst**, **Shed Armour**, **Afterburner** | | Full Burst: all |
 
 | Key | Machine body, caster | Heat |
 |---|---|---|

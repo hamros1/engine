@@ -10,6 +10,7 @@ import engine.client.view.stage : Look;
 import engine.core.math : Mat4, Quat, Vec3;
 import engine.game.defs : ClassId, Hand, SpellId;
 import engine.scene.frame : AssetId, Fill, Instance;
+import engine.uimodel.views : barPlaces;
 import std.algorithm : canFind;
 
 /// Somebody who takes part.
@@ -17,7 +18,7 @@ struct Side
 {
     const(Fighter)* fighter;
     ClassId class_;
-    SpellId[12] bar;
+    SpellId[barPlaces] bar;
 }
 
 /// What carries an item, and how it sits there.

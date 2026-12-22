@@ -190,6 +190,8 @@ void applyAura(World world, UnitId caster, ref Unit target, const ref SpellDef s
         if (target.body_.travel.remaining)
             endTravel(target.body_);
     }
+    if (aura.effects.any!((ref const e) => world.rules.effect(e.def).aura == AuraKind.stun || world.rules.effect(e.def).aura == AuraKind.pacifySilence))
+        breakAuras(world, target, AuraBreak.helpless);
     if (target.isCasting)
         foreach (kind; [AuraKind.stun, AuraKind.pacifySilence, AuraKind.silence])
             if (hasAura(world, target, kind) && endsCast(kind, world.rules.spell(target.cast_.spell)))

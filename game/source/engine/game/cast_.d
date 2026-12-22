@@ -7,7 +7,8 @@ import engine.game.control : MoveInput, travels;
 import engine.game.defs;
 import engine.game.events;
 import engine.game.force : canBeForced;
-import engine.game.launch : launch;
+import engine.game.forms : baseOf, current, hasButton;
+import engine.game.launch : launch, reachesSomebody;
 import engine.game.marks : marksOn;
 import engine.game.modifiers : modified;
 import engine.game.places : whyNoPlace;
@@ -113,6 +114,8 @@ Cast updateCast(World world, ref Unit caster) @safe
             }
         }
     }
+    if (caster.queued.spell)
+        caster.queued.spell = current(world, caster, caster.queued.spell);
     if (caster.queued.spell && readyAt(world, caster, caster.queued.spell) <= world.now)
     {
         auto queued = caster.queued;
@@ -151,7 +154,7 @@ void stopCast(World world, ref Unit caster, UnitId by) @safe
 CastFailure whyNot(const World world, const ref Unit caster, SpellId id, UnitId targetId, bool finishing,
     bool afterMovement = false, MoveInput travelInput = MoveInput.init) @safe
 {
-    if (const reason = whyHelpless(world, caster, id))
+    if (const reason = whyHelpless(world, caster, id, finishing))
         return reason;
     const spell = world.rules.spell(id);
     // A missing direction cannot reserve a queue slot, even on cooldown.
@@ -196,6 +199,8 @@ CastFailure whyNot(const World world, const ref Unit caster, SpellId id, UnitId 
         if (spell.marks && !marksOn(world, caster.id, target))
             return CastFailure.needsMarks;
     }
+    if (!finishing && spell.flags.has(SpellFlag.needsSomebody) && !reachesSomebody(world, caster, spell))
+        return CastFailure.noTarget;
     if (auto effect = world.rules.displacement(id))
     {
         import engine.game.travel : displace;
@@ -261,9 +266,10 @@ CastFailure whyUnusable(const World world, const ref Unit caster, SpellId id) @s
     return whyTooDear(world, caster, spell);
 }
 
-private CastFailure whyHelpless(const World world, const ref Unit caster, SpellId id) @safe
+/// A cast that has begun may finish as what it was, though its button is something else by now.
+private CastFailure whyHelpless(const World world, const ref Unit caster, SpellId id, bool finishing = false) @safe
 {
-    if (!knows(world, caster, id))
+    if (!world.rules.exists(id) || !hasButton(world, caster, baseOf(world.rules.spell(id))) || !finishing && current(world, caster, id) != id)
         return CastFailure.unknownSpell;
     if (!caster.alive)
         return CastFailure.dead;
@@ -293,9 +299,10 @@ private bool pulls(const World world, SpellId id) @safe
 
 private CastFailure whyUnfit(const World world, const ref Unit caster, const ref SpellDef spell, bool finishing) @safe
 {
-    if (world.rules.displacement(spell.id) && (caster.pendingForce.distance || caster.body_.travel.remaining ||
-        caster.body_.medium != Medium.ground || limitsOf(world, caster).held))
-        return CastFailure.cannotMove;
+    if (const path = world.rules.displacement(spell.id))
+        if (caster.pendingForce.distance || caster.body_.travel.remaining || limitsOf(world, caster).held
+            || caster.body_.medium != Medium.ground && !(path.fromAir && caster.body_.medium == Medium.air))
+            return CastFailure.cannotMove;
     if (hasAura(world, caster, AuraKind.pacifySilence)
         || spell.flags.has(SpellFlag.silenceable) && (lockEnds(caster, spell.schools) > world.now || hasAura(world, caster, AuraKind.silence)))
         return CastFailure.lockedOut;
@@ -392,14 +399,6 @@ private void begin(World world, ref Unit caster, SpellId id, UnitId target, uint
     world.emit(CastStarted(caster.id, id, target, castMs, request));
 }
 
-private bool knows(const World world, const ref Unit unit, SpellId spell) @safe
-{
-    foreach (ref row; world.rules.tables.classSpells)
-        if (row.class_ == unit.class_ && row.spell == spell && row.level <= unit.level)
-            return !world.rules.isPassive(spell);
-    return false;
-}
-
 private Tick readyAt(const World world, const ref Unit caster, SpellId id) @safe
 {
     const spell = world.rules.spell(id);
@@ -416,9 +415,10 @@ Tick cooldownEnds(const ref Unit caster, const ref SpellDef spell) @safe
 {
     import engine.game.uses : stored;
     const left = stored(caster, spell);
-    Tick ends = left.count ? Tick.init : left.next;
+    const missing = spell.maxUses ? spell.takesUses - left.count : 0;
+    Tick ends = missing > 0 ? left.next + fromMs(spell.rechargeMs * (missing - 1)) : Tick.init;
     foreach (ref entry; caster.cooldowns)
-        if (entry.spell == spell.id)
+        if (entry.spell == baseOf(spell))
             ends = max(ends, entry.ends);
     return ends;
 }

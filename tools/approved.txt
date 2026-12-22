@@ -232,6 +232,30 @@ machine_shell
 machine_melee_training
 machine_overdrive_spent
 curse_jackpot
+machine_barrage
+machine_barrage_blow
+machine_reel
+machine_shock_palm
+importance = 3
+machine_shock_burst
+machine_burning_rush
+machine_burning
+machine_meltdown
+machine_core_shot
+machine_missiles
+machine_pile_bunker
+machine_grapple
+machine_full_burst
+machine_both_fists
+machine_twin_core_shot
+machine_shed_armour
+machine_attack_barrier
+machine_locking_sink
+machine_afterburner
+machine_two_wires
+machine_alarm
+machine_shutdown
+importance = 5
 
 [long files]        # longer than 500 lines. They may only shrink
 apps/rehearse/test/engine/apps/rehearse/test/world.d 1746

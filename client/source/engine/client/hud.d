@@ -70,7 +70,7 @@ final class Hud
     private CastBar ownCast;
     private OtherFrame target, focus;
     private Members friends, enemies;
-    private Button[12] buttons;
+    private Button[barPlaces] buttons;
     private WidgetId combo;
     private WidgetId[2] hit;                /// plain and critical
     private Aura[] playerAuras;
@@ -343,8 +343,12 @@ final class Hud
         ownEffect.show(ui, view.player.important);
         ownControls.show(ui, view.player.controls, controlColours);
         foreach (i, ref button; buttons)
+        {
+            // The second row is there for whoever has something in it, or carries something to it.
+            button.shows(ui, i < barRow || view.slots[i].there || carried.what);
             button.show(ui, view.slots[i], seconds, [colour("white"), colour("buttonLacksPower"), colour("buttonUnusable"),
                 colour("buttonTooFar"), colour("grey"), colour("error")]);
+        }
         if (namedKeys != bindings.changes)
             foreach (i, ref button; buttons)
                 button.name(ui, bindings.slotLabel(i));

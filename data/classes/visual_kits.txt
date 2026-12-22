@@ -735,3 +735,176 @@ shakeHz = 18
 
 [fed_state]
 id = 167
+
+# The machine melee made again. Ours
+
+[barrage_blow]
+id = 168
+shakeMs = 110
+shakeYards = 0.05
+shakeHz = 22
+
+[barrage_state]
+id = 169
+
+[palm_impact]
+id = 170
+freezeMs = 120
+shakeMs = 300
+shakeYards = 0.12
+shakeHz = 16
+
+[palm_state]
+id = 171
+
+[shock_burst]
+id = 172
+freezeMs = 150
+shakeMs = 480
+shakeYards = 0.2
+shakeHz = 15
+blackMs = 80
+
+[burning_place]
+id = 173
+
+[burning_impact]
+id = 174
+
+[meltdown_launch]
+id = 175
+shakeMs = 900
+shakeYards = 0.3
+shakeHz = 13
+widen = 20
+widenMs = 600
+blackMs = 160
+
+[meltdown_impact]
+id = 176
+freezeMs = 180
+shakeMs = 300
+shakeYards = 0.15
+shakeHz = 15
+
+[core_aim]
+id = 177
+closer = 10
+
+[core_launch]
+id = 178
+shakeMs = 500
+shakeYards = 0.2
+shakeHz = 14
+widen = 12
+widenMs = 350
+blackMs = 90
+
+[twin_launch]
+id = 179
+shakeMs = 650
+shakeYards = 0.24
+shakeHz = 14
+widen = 16
+widenMs = 420
+blackMs = 110
+
+[core_impact]
+id = 180
+freezeMs = 130
+shakeMs = 500
+shakeYards = 0.2
+shakeHz = 14
+criticalSize = 1.3
+criticalLight = 1.3
+
+[core_state]
+id = 181
+
+[missiles_launch]
+id = 182
+shakeMs = 500
+shakeYards = 0.07
+shakeHz = 24
+
+[missile_flight]
+id = 183
+
+[missile_impact]
+id = 184
+freezeMs = 25
+shakeMs = 140
+shakeYards = 0.08
+shakeHz = 18
+
+[bunker_aim]
+id = 185
+closer = 12
+
+[bunker_impact]
+id = 186
+freezeMs = 220
+shakeMs = 620
+shakeYards = 0.28
+shakeHz = 15
+widen = 10
+widenMs = 300
+blackMs = 120
+criticalSize = 1.3
+criticalLight = 1.3
+
+[grapple_launch]
+id = 187
+shakeMs = 120
+shakeYards = 0.04
+shakeHz = 20
+
+[full_burst_launch]
+id = 188
+shakeMs = 900
+shakeYards = 0.26
+shakeHz = 18
+widen = 18
+widenMs = 600
+blackMs = 140
+
+[full_burst_impact]
+id = 189
+freezeMs = 100
+shakeMs = 400
+shakeYards = 0.18
+shakeHz = 15
+
+[shed_launch]
+id = 190
+shakeMs = 200
+shakeYards = 0.08
+shakeHz = 18
+
+[shed_state]
+id = 191
+
+[afterburner_launch]
+id = 192
+shakeMs = 200
+shakeYards = 0.08
+shakeHz = 18
+
+[alarm_state]
+id = 193
+
+[alarm_impact]
+id = 194
+shakeMs = 300
+shakeYards = 0.07
+shakeHz = 24
+blackMs = 70
+
+[shutdown_impact]
+id = 195
+shakeMs = 400
+shakeYards = 0.16
+shakeHz = 13
+
+[shutdown_state]
+id = 196

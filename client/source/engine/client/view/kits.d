@@ -12,6 +12,7 @@ import engine.game.defs : ClassDef, ClassId, SpellDef, SpellId;
     @Ref!SpellDef SpellId spell;
     @Optional @Ref!ClassDef ClassId class_;     /// only on them, before the row for everybody. Read for `state`
     @Optional @Ref!VisualKitDef uint aim, launch, impact, flight, state, tick, stateEnd, broken, interrupt, ground;
+    @Optional @Ref!VisualKitDef uint swarm;     /// each of several missiles from one launch
 }
 
 @Table("visual_kits") struct VisualKitDef

@@ -1,4 +1,5 @@
-/// Ours. What a class's power does to its unit by itself. Heat makes it faster step by step, and then too hot.
+/// Ours. What a class's power does to its unit by itself. Heat makes it faster step by step, and then too hot. A step that has a time of its own is an
+/// alarm: what its aura leaves behind when it runs out is in spell_procs, and whoever spends the power before that gets away.
 module engine.game.powersteps;
 
 import engine.game.auras : removeAuras;
@@ -14,15 +15,16 @@ import std.algorithm : any;
 /// After all that adds to the power, and before it falls by itself.
 void updatePowerSteps(World world, ref Unit unit)
 {
-    const power = world.rules.class_(unit.class_).power;
-    if (!unit.alive || !world.rules.tables.powerSteps.any!(row => row.power == power))
+    const steps = world.rules.stepsOf(unit.class_);
+    if (!unit.alive || !steps.length)
         return;
+    const power = steps[0].power;
     const whole = unit.powers[power].whole;
     SpellId spell;
     uint from;
     bool empties;
-    foreach (ref row; world.rules.tables.powerSteps)
-        if (row.power == power && whole >= row.from && row.from >= from)
+    foreach (ref row; steps)
+        if (whole >= row.from && row.from >= from)
         {
             spell = row.spell;
             from = row.from;
@@ -35,7 +37,7 @@ void updatePowerSteps(World world, ref Unit unit)
         spell = SpellId.init;
     }
     removeAuras(world, unit, AuraEnd.removed, (const ref aura) => aura.spell != spell
-        && world.rules.tables.powerSteps.any!(row => row.spell == aura.spell && row.power == power && !row.empties));
+        && steps.any!(row => row.spell == aura.spell && !row.empties));
     if (spell && !unit.auras.any!(aura => aura.spell == spell))
         trigger(world, unit, spell, unit.id);
 }

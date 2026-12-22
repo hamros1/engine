@@ -14,7 +14,7 @@ import engine.core.time : ticksPerSecond;
 import engine.game.collision : CollisionMap;
 import engine.game.defs : ClassId, SpellId;
 import engine.game.events : CastFailed, GameEvent;
-import engine.game.rules : Rules;
+import engine.game.rules : isSteered, Rules;
 import engine.game.step : StartAttack, StopAttack, UseSpell;
 import engine.game.unit : Medium, UnitId;
 import engine.uimodel.views : ScreenView;
@@ -164,7 +164,7 @@ final class Online
             play.describe(failed);
             return;
         }
-        if (action.travelInput.buttons.bits)
+        if (isSteered(play.world.rules.displacement(spell)))
         {
             import engine.client.predict.snapshots : inputOf;
             message.travelInput = [inputOf(action.travelInput.buttons, action.travelInput.facing)];

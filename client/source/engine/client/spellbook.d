@@ -9,7 +9,7 @@ import engine.uimodel.views : BookView;
 
 final class SpellBook
 {
-    enum size_t rows = 8, columns = 2;
+    enum size_t rows = 10, columns = 2;
     bool isOpen;
     private WidgetId root;
     private WidgetId[rows * columns] entries;

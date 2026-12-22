@@ -203,3 +203,9 @@ spell = full_release
 on = expired
 trigger = release_spent
 chance = 100
+
+[machine_alarm]  # Nobody spent it in time
+spell = machine_alarm
+on = expired
+trigger = machine_shutdown
+chance = 100

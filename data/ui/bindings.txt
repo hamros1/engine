@@ -85,6 +85,66 @@ key = minus
 command = slot12
 key = equals
 
+[shiftDigit1]
+command = slot13
+key = digit1
+shift = true
+
+[shiftDigit2]
+command = slot14
+key = digit2
+shift = true
+
+[shiftDigit3]
+command = slot15
+key = digit3
+shift = true
+
+[shiftDigit4]
+command = slot16
+key = digit4
+shift = true
+
+[shiftDigit5]
+command = slot17
+key = digit5
+shift = true
+
+[shiftDigit6]
+command = slot18
+key = digit6
+shift = true
+
+[shiftDigit7]
+command = slot19
+key = digit7
+shift = true
+
+[shiftDigit8]
+command = slot20
+key = digit8
+shift = true
+
+[shiftDigit9]
+command = slot21
+key = digit9
+shift = true
+
+[shiftDigit0]
+command = slot22
+key = digit0
+shift = true
+
+[shiftMinus]
+command = slot23
+key = minus
+shift = true
+
+[shiftEquals]
+command = slot24
+key = equals
+shift = true
+
 [f]
 command = dash
 key = f

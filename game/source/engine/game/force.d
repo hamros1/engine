@@ -64,9 +64,14 @@ void offerForce(const World world, ref Unit victim, PendingForce force)
 /// Does it touch something solid in that direction, too high to walk over? A steep slope begins further away up there, so it is no wall.
 bool atWall(const World world, const ref Unit unit, Vec3 direction)
 {
+    return atWall(world, unit.body_.position, direction);
+}
+
+bool atWall(const World world, Vec3 feet, Vec3 direction)
+{
     enum float near = 0.05f, touching = 1e-4f;      // ours, yards
     const rules = world.rules.movement;
-    const there = unit.body_.position + normalized(direction) * near + Vec3(0, 0, rules.stepHeight);
+    const there = feet + normalized(direction) * near + Vec3(0, 0, rules.stepHeight);
     const contact = world.map.deepest(capsuleAt(rules, there));
     return contact.depth > touching && contact.normal.z < rules.slopeCosine;
 }

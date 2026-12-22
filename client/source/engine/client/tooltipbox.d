@@ -42,14 +42,19 @@ package final class TooltipBox
     {
         Vec4 barBounds()
         {
-            const left = hud.placeOf(buttons[0].root);
-            const right = hud.placeOf(buttons[$ - 1].root);
-            return Vec4(left.x, left.y, right.z, right.w);
+            Vec4 all = hud.placeOf(buttons[0].root);
+            foreach (ref button; buttons)
+                if (hud[button.root].shown)
+                {
+                    const one = hud.placeOf(button.root);
+                    all = Vec4(min(all.x, one.x), min(all.y, one.y), max(all.z, one.z), max(all.w, one.w));
+                }
+            return all;
         }
         if (entry || talent)
             return draw(list, models.spellTooltip(SpellId(entry ? entry.spell : talent)), window, barBounds());
         foreach (i, ref button; buttons)
-            if (hud.contains(button.root, pointer))
+            if (hud[button.root].shown && hud.contains(button.root, pointer))
                 return draw(list, models.buttonTooltip(i), window, barBounds());
         foreach (whose; [EnumMembers!FrameOf])
             foreach (ref icon; whose == FrameOf.player ? player : whose == FrameOf.target ? target : focus)

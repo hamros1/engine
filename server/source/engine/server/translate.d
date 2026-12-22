@@ -4,9 +4,10 @@ module engine.server.translate;
 import engine.core.flags : Flags;
 import engine.core.time : fromMs, Tick, toMs;
 import engine.game.control : Button, GameInput = MoveInput;
-import engine.game.defs : DisplaceDirection, Power, SpellEffectDef;
+import engine.game.defs : Power, SpellEffectDef;
 import engine.game.events : AuraEnd, CastFailure, Outcome;
 import engine.game.movement : MoveLimits;
+import engine.game.rules : isSteered;
 import engine.game.unit : Body, Medium, UnitId;
 import engine.protocol.messages;
 import engine.protocol.units : decodeFacing;
@@ -83,7 +84,7 @@ GameInput inputOf(const Input input, uint number = 0) pure
 /// Only directional casts carry an input. It cannot change steering or enqueue a jump.
 bool travelInputOf(const CastSpell message, const(SpellEffectDef)* effect, out GameInput intent) pure
 {
-    if (!effect || effect.direction != DisplaceDirection.fromInput)
+    if (!isSteered(effect))
         return !message.travelInput.length;
     if (message.travelInput.length != 1 || message.target || message.stopInput)
         return false;

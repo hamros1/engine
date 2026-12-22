@@ -16,11 +16,13 @@ import engine.core.input : InputEvent, Key, MouseButton;
 import engine.core.time : ticksPerSecond;
 import engine.game.defs : SpellFlag, SpellId, TalentId;
 import engine.game.events;
+import engine.game.forms : current;
+import engine.game.rules : isSteered;
 import engine.game.step : ChooseTalent, Command, StartAttack, StopAttack, StopCasting, UseSpell;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
 import engine.protocol.messages : CastAnswer, CastSpell, EnterArea, MatchState;
-import engine.uimodel.views : FrameOf;
+import engine.uimodel.views : barPlaces, FrameOf;
 import std.algorithm : filter;
 import std.array : array;
 import std.sumtype : match, SumType;
@@ -75,7 +77,7 @@ final class Play
     }
 
     /// The player's own bar, or else this one.
-    void fillBar(const SpellId[12] start)
+    void fillBar(const SpellId[barPlaces] start)
     {
         const unit = &world.unit(own);
         bar = bars.of(unit.class_, unit.level, start, world.rules, macros);
@@ -143,16 +145,10 @@ final class Play
         }
         if (actions.directional)
         {
-            import engine.game.control : MoveInput;
-            import engine.protocol.units : encodeFacing, decodeFacing;
             const unit = &world.unit(own);
             const spell = world.rules.directionalSpell(unit.class_, unit.level);
             if (spell)
-            {
-                const facing = cast(float) decodeFacing(encodeFacing(actions.controls.facing));
-                UseSpell use = {spell: spell, travelInput: MoveInput(0, actions.controls.directions, facing)};
-                give(use);
-            }
+                use(spell, UnitId.init, false);
         }
         if (actions.book)
             presentation.hud.toggleBook();
@@ -404,8 +400,18 @@ final class Play
             use(spell, atFocus ? targeting.focus : targeting.target, !atFocus);
     }
 
-    package void use(SpellId spell, UnitId at, bool atTarget)
+    /// What the button is now. The server asks the same again.
+    package void use(SpellId button, UnitId at, bool atTarget)
     {
+        const spell = current(world, world.unit(own), button);
+        if (isSteered(world.rules.displacement(spell)))
+        {
+            import engine.game.control : MoveInput;
+            import engine.protocol.units : encodeFacing, decodeFacing;
+            const facing = cast(float) decodeFacing(encodeFacing(actions.controls.facing));
+            UseSpell steered = {spell: spell, travelInput: MoveInput(0, actions.controls.directions, facing)};
+            return give(steered);
+        }
         if (atTarget && world.rules.spell(spell).flags.has(SpellFlag.startsAttack) && !hasEnemy)
             next(false);
         give(UseSpell(spell, recipientOf(world, own, atTarget ? targeting.target : at, spell)));

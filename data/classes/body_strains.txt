@@ -980,3 +980,142 @@ lean = -14
 riseMs = 80
 holdMs = 560
 fallMs = 260
+
+# The machine melee made again. Ours
+
+[machine_barrage_blow_strike]
+effort = strike
+spell = machine_barrage_blow
+speed = 2
+poseMs = 120
+sink = 0.18
+twist = 44
+lean = 20
+riseMs = 50
+holdMs = 90
+fallMs = 100
+
+[machine_reel_strike]
+effort = strike
+spell = machine_reel
+speed = 2
+poseMs = 200
+sink = 0.24
+twist = 38
+lean = 24
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[machine_shock_palm_strike]
+effort = strike
+spell = machine_shock_palm
+speed = 2
+poseMs = 200
+sink = 0.24
+twist = 38
+lean = 24
+riseMs = 80
+holdMs = 340
+fallMs = 260
+
+[machine_meltdown_strike]
+effort = strike
+spell = machine_meltdown
+speed = 2
+poseMs = 300
+sink = 0.34
+lean = -26
+riseMs = 80
+holdMs = 460
+fallMs = 320
+
+[machine_core_shot_strike]
+effort = strike
+spell = machine_core_shot
+speed = 2
+poseMs = 300
+sink = 0.34
+lean = -26
+riseMs = 80
+holdMs = 460
+fallMs = 320
+
+[machine_twin_core_shot_strike]
+effort = strike
+spell = machine_twin_core_shot
+speed = 2
+poseMs = 300
+sink = 0.34
+lean = -26
+riseMs = 80
+holdMs = 460
+fallMs = 320
+
+[machine_missiles_strike]
+effort = strike
+spell = machine_missiles
+speed = 2
+poseMs = 300
+sink = 0.42
+lean = 26
+riseMs = 80
+holdMs = 700
+fallMs = 260
+
+[machine_pile_bunker_strike]
+effort = strike
+spell = machine_pile_bunker
+speed = 2
+poseMs = 260
+sink = 0.4
+twist = 58
+lean = 34
+riseMs = 60
+holdMs = 420
+fallMs = 320
+
+[machine_grapple_strike]
+effort = strike
+spell = machine_grapple
+speed = 2
+poseMs = 200
+sink = 0.24
+twist = 38
+lean = 24
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[machine_full_burst_strike]
+effort = strike
+spell = machine_full_burst
+speed = 2
+poseMs = 300
+sink = 0.34
+lean = -26
+riseMs = 80
+holdMs = 620
+fallMs = 320
+
+[machine_core_shot_wind]
+effort = windUp
+spell = machine_core_shot
+sink = 0.34
+lean = -16
+tremble = 4.5
+
+[machine_twin_core_shot_wind]
+effort = windUp
+spell = machine_twin_core_shot
+sink = 0.42
+lean = -20
+tremble = 6
+
+[machine_pile_bunker_wind]
+effort = windUp
+spell = machine_pile_bunker
+sink = 0.34
+twist = -62
+lean = -14
+tremble = 4

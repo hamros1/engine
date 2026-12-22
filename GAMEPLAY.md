@@ -520,7 +520,7 @@ a line that is full can no longer be left, whatever the delay.
 
 - **A power that starts empty** (`startsEmpty` in `powers`): abilities add to it at their launch with `gains` instead of costing it, and it may fall by itself.
   Aura `stillPower` holds it where it is.
-- **`power_steps`:** from so much power on, its unit has the aura of a spell. Only the highest step that is reached counts. A row with `empties`
+- **`power_steps`:** from so much power on, its unit has the aura of a spell. Only the highest step that is reached counts. A row with `empties` (the machine's caster)
   sets its spell off once and takes all of the power. This is checked before the power falls by itself, or it would never be seen full.
 - **Aura `pacifySilence`** (WoW's 60): no ability at all and no auto attack. Moving is still possible.
 - **Proc `expired`:** an aura that runs out leaves another on its own unit. Not when it is removed or its unit dies.
@@ -528,6 +528,18 @@ a line that is full can no longer be left, whatever the delay.
 - **`spell_paths`, direction `throughTarget`:** a straight path that ends `travelDistance` behind the target. Whoever stands within `width` of what
   was run in a step is hit, each once, if in sight. From the sixth step on, steering against the path stops it. The client foresees that by the same rule,
   and `Travel.brakes` in the owner's part of a snapshot tells it. The server alone sets off `braked`, or `wall` when a wall ended the path. A throw, a hold or the path's own end sets off neither.
+
+## Buttons that change, alarms and the machine's new tools (ours)
+
+- **`formOf`:** a spell that is another button under some condition. The aura `overrides` (WoW's 332 of later versions) puts its `triggerSpell` on the button of that spell's `formOf`,
+  from `needsPower` on. The highest that is reached counts. `game.forms` answers what a button is now; it is asked when a press is tried, and again when it has waited.
+  A client may name either. **Cooldowns, stored uses and locks belong to the button**, so all forms share them. `takesUses` is how many stored uses a form needs.
+- **`power_steps` with a `class`:** that class has steps of its own instead of those of its power. A step whose aura has a duration is an **alarm**: when it runs out, a proc `expired` may set off what happens to whoever did not spend the power. A negative `energize` takes power.
+- **Talents may be active spells.** The button is there while the talent is. A passive one is an aura, as before.
+- **`missiles`** from one launch, `missileGapMs` apart, go in turn to everybody whom the spell reaches. A wall at arrival makes one miss. `needsSomebody`: it cannot be used without anybody to reach.
+- **`breakShields`** removes every absorbing aura, before the damage that is listed after it. **Shape `ahead`:** within `radius` and in front. **`unslowed`:** no slow counts; a root still holds.
+- **Directions `asRunning` and `toWall`:** the way the player steers, or ahead. The second needs a wall within `travelDistance` and ends there; without one the spell cannot be used. `fromAir` also works in a jump.
+- **Zones with `place = path`** lie between where their caster set out and where they arrived. `auraBreaks = helpless` ends an aura when its unit is stunned or silenced and disarmed. `locksMs` on a counter: the swallowed ability cannot be used for so long.
 
 ## Healing and friends
 

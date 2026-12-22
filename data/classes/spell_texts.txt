@@ -181,7 +181,7 @@ auraText = Moving {2.percent} slower.
 
 [machine_vent]
 spell = machine_vent
-text = Lets all Heat out. Each point deals {1.each} Fire damage to every enemy within {1.radius}. {zone.count} hot images stay around you for {zone.duration}. The first enemy to touch one takes {zone.touch.1.damage} damage, and it is gone. From 75 Heat it also throws them back.
+text = Lets all Heat out. Each point deals {1.each} Fire damage to every enemy within {1.radius}. {zone.count} hot images stay around you for {zone.duration}. The first enemy to touch one takes {zone.touch.1.damage} damage, and it is gone. From 50 Heat it also throws them back.
 
 [machine_reboot]
 spell = machine_reboot
@@ -522,3 +522,87 @@ auraText = Your next Impale needs no wind-up.
 [machine_overdrive_spent]
 spell = machine_overdrive_spent
 auraText = No abilities and no attacks. Moving {2.change} slower.
+
+# The machine melee made again. Ours
+
+[machine_barrage]
+spell = machine_barrage
+text = Five blows while you walk. Each deals {1.triggers.1.damage} damage to every enemy within {1.triggers.1.radius} in front of you. Uses two stored blows.
+auraText = Striking everybody in front.
+
+[machine_reel]
+spell = machine_reel
+text = {1.damage} damage at once. Your fist grabs the target from afar and pulls you to them.
+
+[machine_shock_palm]
+spell = machine_shock_palm
+text = {1.damage} damage, and a wave stays inside the target for {duration}. Your next Launcher, Reel, Pile Bunker or Core Shot sets it off for {bursts.1.damage} more.
+auraText = A wave is caught inside. The next heavy blow of the machine sets it off.
+
+[machine_burning_rush]
+spell = machine_burning_rush
+text = Runs through the target like Rush, and the path burns for {zone.duration}: {zone.harms.1.damage} Fire damage every half second to every enemy on it.
+
+[machine_meltdown]
+spell = machine_meltdown
+text = Only during the alarm. Lets everything out at once: each point of Heat deals {1.each} Fire damage to every enemy within {1.radius} and throws them back.
+
+[machine_core_shot]
+spell = machine_core_shot
+text = Opens your chest and fires all Heat. Each point deals {1.each} Fire damage. You can walk while you aim. You gain no Heat for {duration} afterwards.
+auraText = The core is empty: no Heat comes in.
+
+[machine_twin_core_shot]
+spell = machine_twin_core_shot
+text = Both arms fire all Heat along a line of 30 yards. Each point deals {1.each} Fire damage to every enemy on it. You can walk while you aim. You gain no Heat for {duration} afterwards.
+auraText = The core is empty: no Heat comes in.
+
+[machine_missiles]
+spell = machine_missiles
+text = {missiles} missiles, spread over every enemy within {1.radius}. Each deals {1.damage} Fire damage. A wall stops them.
+
+[machine_pile_bunker]
+spell = machine_pile_bunker
+text = Drives a steel stake through the target: it breaks a shield first, then deals {2.damage} damage. You can walk while you aim.
+
+[machine_grapple]
+spell = machine_grapple
+text = Shoots a wire ahead and pulls you to the first wall within {1.travelDistance}. Nothing happens without a wall.
+
+[machine_full_burst]
+spell = machine_full_burst
+text = Everything opens fire. Uses all Heat, and each point deals {1.each} Fire damage to every enemy within {1.radius} in sight.
+
+[machine_both_fists]
+spell = machine_both_fists
+text = Core Shot takes 2.5 seconds, fires from both arms along a line and hits every enemy on it for 40% more.
+
+[machine_shed_armour]
+spell = machine_shed_armour
+text = For {duration} you are {1.change} faster and nothing slows you, but you take {3.change} more damage.
+auraText = {1.change} faster and never slowed. Taking {3.change} more damage.
+
+[machine_attack_barrier]
+spell = machine_attack_barrier
+text = The ability that your Heat Sink swallows is also locked for 3 seconds.
+
+[machine_locking_sink]
+spell = machine_locking_sink
+text = For {duration} the next ability that would hit you does nothing and becomes {1.triggers.1.gain} Heat instead. Its owner cannot use it for {1.locks}. That also makes Launcher ready at once.
+auraText = The next ability becomes Heat and is locked.
+
+[machine_afterburner]
+spell = machine_afterburner
+text = A burst of {1.travelDistance} the way you are running, also in the air.
+
+[machine_two_wires]
+spell = machine_two_wires
+text = Wire can be stored twice.
+
+[machine_alarm]
+spell = machine_alarm
+auraText = Vent, Core Shot or Overdrive, now! At the end the machine shuts down.
+
+[machine_shutdown]
+spell = machine_shutdown
+auraText = Everything has stopped.

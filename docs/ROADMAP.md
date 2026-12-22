@@ -10,6 +10,8 @@ Work goes in **small batches**: a short page for the user to approve, then build
 ### Now: two specs that are fun
 
 **The user, 22 December 2026:** the game feels too much like WoW, a little annoying and too strict, as if one had to follow a rotation, and talents that are only passive are boring. Agreed: **no new features until this is right.**
+**Machine melee is built, to be played.** Ask: Can you write down one best order of buttons after an evening? Which ability did you not use in ten fights? Do you let the alarm come on purpose? Did the enemy have a way out of Shock Palm, Pile Bunker and Meltdown? **Next:** a page for the living weapon's melee, then the psychic caster.
+
 1. One page with the whole rework of **machine melee** (gears: from 50 Heat each button does something else) and **psychic caster**: about 14 to 16 abilities each, many for a certain situation; great blows ready more often, with pauses between them; talents of which about half give a button or change one.
 2. The user says yes or no to it. Then it is built, with the living weapon's melee to compare with.
 3. The user plays a few evenings. Only what would be missed stays, and is copied to the others.
@@ -17,7 +19,7 @@ Work goes in **small batches**: a short page for the user to approve, then build
 The interface, the control point, extensions, rubble, burrowing, the star and the beast wait for that.
 
 **Then the interface, drawn by code** (the user, 22 December 2026: "completely reworked but through coding rather than generated assets", with the same connection to the game as to anime). **Built, for the user to look at:** health, bar of abilities, ultimate and cast bars ([LOOK.md](../LOOK.md)). Then focus, small frames, plates, auras and windows.
-**The page for step 1:** [PLANS §12](PLANS.md#12-page-machine-melee-and-psychic-caster-made-again-agreed-on-22-december-2026). Agreed, and next to build.
+**The page for step 1:** [PLANS §12](PLANS.md#12-page-machine-melee-and-psychic-caster-made-again-agreed-on-22-december-2026). Agreed. Machine melee is built, the psychic caster is not.
 
 ### Batch 1: the whole living weapon, ready to play
 

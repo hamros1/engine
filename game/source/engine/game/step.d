@@ -10,6 +10,7 @@ import engine.game.control : MoveInput;
 import engine.game.defs : SpellFlag, SpellId, TalentId;
 import engine.game.events;
 import engine.game.force : settleForces, strikeWall;
+import engine.game.forms : current;
 import engine.game.launch : reach, updateProjectiles;
 import engine.game.match : updateMatch;
 public import engine.game.movement : Move;
@@ -101,7 +102,8 @@ const(GameEvent)[] step(World world, const Command[] commands) @safe
         if (!pending.unit || pending.index < queuedAt.get(pending.unit, 0))
             continue;
         auto caster = &world.unit(pending.unit);
-        const use = pending.use;
+        auto use = pending.use;
+        use.spell = current(world, *caster, use.spell);
         const reason = whyNot(world, *caster, use.spell, use.target, false, true);
         requestCast(world, *caster, use.spell, use.target, use.request, reason);
     }
@@ -116,7 +118,8 @@ const(GameEvent)[] step(World world, const Command[] commands) @safe
     foreach (ref pending; contested)
     {
         auto caster = &world.unit(pending.unit);
-        const use = pending.cast_;
+        auto use = pending.cast_;
+        use.spell = current(world, *caster, use.spell);
         const reason = whyNot(world, *caster, use.spell, use.target, false, true, use.travelInput);
         requestCast(world, *caster, use.spell, use.target, use.request, reason, use.travelInput);
     }
@@ -171,7 +174,9 @@ private void obey(World world, ref Unit unit, const ref Command command, size_t 
             if (valid(move))
                 steer(unit.body_, move, mayTurn(world, unit));
         },
-        (const UseSpell use) {
+        (const UseSpell pressed) {
+            UseSpell use = pressed;
+            use.spell = current(world, unit, pressed.spell);
             const reason = whyNot(world, unit, use.spell, use.target, false, false, use.travelInput);
             if (needsMovementDecision(world, unit, use.spell, reason, pendingJump))
                 deferred ~= Deferred(unit.id, use, index);

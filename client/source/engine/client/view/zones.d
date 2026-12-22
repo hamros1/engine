@@ -101,7 +101,7 @@ final class GroundZones
             }
             images(matter, one, def, tables, colour, alpha, share);
             if (def.shape == ZoneShape.line)
-                line(vertices, one, def.width, one.there ? share : 1, colour, alpha);
+                line(vertices, one, def.width, one.there && def.place != ZonePlace.path ? share : 1, colour, alpha);
             else
             {
                 const look = tables.zone(def.spell);
@@ -128,7 +128,10 @@ final class GroundZones
             if (kit && row.kit == kit && row.kind.isMatter)
             {
                 const at = one.zone.at, middle = at + Vec3(0, 0, row.clearance);
-                if (row.kind != Kind.afterimage)
+                if (def.place == ZonePlace.path)        // all along it
+                    foreach (i, ref across; one.rows)
+                        matter.standing(row, across[lanes / 2] + Vec3(0, 0, row.clearance), across[lanes / 2], 1, 1, alpha, clock + i);
+                else if (row.kind != Kind.afterimage)
                     matter.standing(row, middle, at, share, 1, alpha, clock);
                 else if (one.owner.length)
                 {
@@ -247,7 +250,9 @@ private Shown surveyed(const World world, const Zone zone)
     if (def.shape != ZoneShape.line)
         return one;
     const forward = Vec3(cos(zone.facing), sin(zone.facing), 0), left = Vec3(-forward.y, forward.x, 0);
-    const steps = cast(size_t) ceil(def.length);
+    const onPath = def.place == ZonePlace.path;
+    const whole = onPath ? length(Vec3(zone.to.x - zone.at.x, zone.to.y - zone.at.y, 0)) : def.length;
+    const steps = max(1, cast(size_t) ceil(whole));
     const head = Vec3(0, 0, world.rules.movement.bodyHeight);
     one.rows = new Vec3[lanes][steps + 1];
     one.clear[] = one.rows.length;
@@ -256,9 +261,10 @@ private Shown surveyed(const World world, const Zone zone)
         foreach (j, ref place; row)
         {
             const across = def.width * (float(j) / (lanes - 1) - 0.5f);
-            place = zone.at + forward * min(float(i), def.length) + left * across;
-            place.z = level[j] = groundAt(world.map, Vec3(place.x, place.y, level[j]));
-            if (one.clear[j] > i && !world.map.isClear(zone.at + head, place + head))
+            place = zone.at + forward * min(float(i), whole) + left * across;
+            const near = onPath ? zone.at.z + (zone.to.z - zone.at.z) * i / steps : level[j];
+            place.z = level[j] = groundAt(world.map, Vec3(place.x, place.y, near));
+            if (!onPath && one.clear[j] > i && !world.map.isClear(zone.at + head, place + head))
                 one.clear[j] = i;
             place.z += lift;
         }

@@ -88,6 +88,68 @@ does = slot
 slot = 12
 title = Action Button 12
 
+# Ours: a second row over the first
+
+[slot13]
+does = slot
+slot = 13
+title = Second Row Button 1
+
+[slot14]
+does = slot
+slot = 14
+title = Second Row Button 2
+
+[slot15]
+does = slot
+slot = 15
+title = Second Row Button 3
+
+[slot16]
+does = slot
+slot = 16
+title = Second Row Button 4
+
+[slot17]
+does = slot
+slot = 17
+title = Second Row Button 5
+
+[slot18]
+does = slot
+slot = 18
+title = Second Row Button 6
+
+[slot19]
+does = slot
+slot = 19
+title = Second Row Button 7
+
+[slot20]
+does = slot
+slot = 20
+title = Second Row Button 8
+
+[slot21]
+does = slot
+slot = 21
+title = Second Row Button 9
+
+[slot22]
+does = slot
+slot = 22
+title = Second Row Button 10
+
+[slot23]
+does = slot
+slot = 23
+title = Second Row Button 11
+
+[slot24]
+does = slot
+slot = 24
+title = Second Row Button 12
+
 [dash]
 does = directional
 title = Dash

@@ -361,6 +361,7 @@ struct ZoneAppeared
     ubyte side;
     float[3] position;
     ushort facing;
+    float[3] end;              /// of one that lies on a path, else nothing
     uint remainingMs, durationMs;
 }
 

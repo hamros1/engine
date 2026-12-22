@@ -45,7 +45,7 @@ struct ZoneNews
         const now = world.now;
         foreach (ref zone; everything ? told : fresh)
             appeared(ZoneAppeared(cast(uint) now.number, zone.id, zone.def.value, known(zone.owner), zone.side,
-                [zone.at.x, zone.at.y, zone.at.z], encodeFacing(zone.facing), toMs(zone.ends - now), toMs(zone.ends - zone.begins)));
+                [zone.at.x, zone.at.y, zone.at.z], encodeFacing(zone.facing), [zone.to.x, zone.to.y, zone.to.z], toMs(zone.ends - now), toMs(zone.ends - zone.begins)));
         if (!everything)
             foreach (message; gone)
                 vanished(ZoneGone(message.tick, message.zone, known(UnitId(message.by))));

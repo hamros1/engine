@@ -3,17 +3,17 @@ module engine.client.view.missile;
 
 import engine.client.view.attachments : Points;
 import engine.client.view.moves : Moves;
-import engine.client.view.visuals : KitEffectDef;
+import engine.client.view.visuals : KitEffectDef, VisualTables;
 import engine.client.view.stage : Stage, Strike;
 import engine.core.time : ticksPerSecond;
 import engine.game.defs : SpellId;
 import engine.game.events : CastLaunched;
-import engine.game.launch : flightTime;
+import engine.game.launch : flightTime, reachedBy;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
-import engine.core.math : Vec3, normalized, length, dot;
+import engine.core.math : cross, dot, length, normalized, Vec3;
 import std.algorithm : max, min;
-import std.math : sqrt;
+import std.math : cos, sin, sqrt;
 
 /// The result deadline uses the game's launch distance. The picture follows the moving target.
 package double flightSeconds(const World world, CastLaunched shot)
@@ -33,6 +33,21 @@ package void retireOverdue(Strike[] previous, CastLaunched shot)
             s.remaining = 0;
 }
 
+/// Several missiles from one launch, each on a way of its own. What they do comes from the server as they arrive.
+package Missile[] swarmOf(const World world, CastLaunched done, const VisualTables tables)
+{
+    const spell = world.rules.spell(done.spell);
+    const targets = spell.missiles ? reachedBy(world, world.unit(done.caster), spell) : null;
+    const kit = tables.find(done.spell).swarm;
+    Missile[] all;
+    if (targets.length && kit)
+        foreach (i; 0 .. spell.missiles)
+            foreach (ref effect; tables.effects)
+                if (effect.kit == kit)
+                    all ~= Missile(done.caster, targets[i % $], done.spell, &effect, 0, "releaseChest", waits: spell.missileGapMs * i / 1000f, turn: 2.4f * i, alone: true);
+    return all;
+}
+
 struct Missile
 {
     UnitId source, target;
@@ -44,6 +59,9 @@ struct Missile
     float speed = 0, elapsed = 0, fade = 1;
     bool missed;
     private float past = 0;
+    private float waits = 0;            /// seconds until it leaves
+    private float turn = 0;             /// the side to which it swings out
+    private bool alone;                 /// one of a swarm: it is over where it arrives, or at a wall
 
     bool follows(UnitId id, const ref Strike s) const
     {
@@ -62,6 +80,11 @@ struct Missile
         if (!target || world.ended || !world.unit(target).alive)
             return false;
         const to = points[target.value - 1].chest;
+        if (waits > 0)
+        {
+            waits -= seconds;
+            return true;
+        }
         if (!speed)
         {
             elapsed += seconds;
@@ -77,6 +100,19 @@ struct Missile
             return true;
         }
         const travel = seconds * speed;
+        if (alone)
+        {
+            // It swings out wide and comes back to its mark, as swarms of missiles do in anime.
+            const straight = to - at, left = length(straight);
+            if (left <= travel || !world.map.isClear(at, at + direction * travel))
+                return false;
+            elapsed += seconds;
+            const ahead = straight / left, side = normalized(cross(ahead, Vec3(0, 0, 1)), Vec3(1, 0, 0)), high = cross(side, ahead);
+            const swing = min(1, max(0, left - 3) / 12) * cos(elapsed * 5);
+            direction = normalized(ahead + (side * cos(turn) + high * max(0.2f, sin(turn))) * swing);
+            at += direction * travel;
+            return true;
+        }
         if (missed)
         {
             // The result can arrive well before contact. Clear the target before fading.

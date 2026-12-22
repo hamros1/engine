@@ -9,11 +9,11 @@ import engine.client.view.impact : Drama, Shake;
 import engine.client.view.leap : Leap, refuse;
 import engine.client.view.moves : Moves;
 import engine.client.view.stage : Stage, Strike;
-import engine.client.view.missile : flightSeconds, Missile, retireOverdue;
+import engine.client.view.missile : flightSeconds, Missile, retireOverdue, swarmOf;
 import engine.client.view.states : States;
 import engine.client.view.sweep : sample;
 import engine.core.math : Vec3;
-import engine.core.time : toMs;
+import engine.core.time : ticksPerSecond, toMs;
 import engine.game.defs : SpellDef, SpellId;
 import engine.game.events;
 import engine.game.travel : pathLength;
@@ -200,6 +200,8 @@ final class Visuals
         if (!row.id)
             return false;
         const kit = tables.kit(row.launch);
+        if (row.swarm && world)
+            missiles ~= swarmOf(world, done, tables);
         auto aim = &aims[done.caster.value - 1];
         const matches = predictedAction && request && aim.request == request;
         const winding = !aim.request && aim.spell == done.spell;
@@ -237,7 +239,12 @@ final class Visuals
             const before = active.length;
             start(row.launch, done.caster, done.target ? done.target : done.caster);
             foreach (ref v; active[before .. $])
-                if (v.row.kind == Kind.spikes)
+                if (v.row.kind == Kind.ray && !done.target)         // a wire, to where it pulls
+                {
+                    v.aimed = true;
+                    v.end = points[done.caster.value - 1].chest + world.unit(done.caster).body_.travel.velocity * (world.unit(done.caster).body_.travel.remaining / ticksPerSecond);
+                }
+                else if (v.row.kind == Kind.spikes)
                     foreach (ref effect; world.rules.effectsOf(done.spell))
                         if (effect.targets.radius)
                             v.radius = effect.targets.radius;

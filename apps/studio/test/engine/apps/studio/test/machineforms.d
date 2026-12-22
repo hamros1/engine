@@ -1,0 +1,309 @@
+/// The machine body, melee, made again: buttons that change, the new ones and its talents. Amounts and steps are worked out by hand.
+/// Force 6 makes all damage 4% more.
+module engine.apps.studio.test.machineforms;
+
+import engine.apps.studio.test.livingweapon : duel, order, play, use;
+import engine.apps.studio.test.talents : with_;
+import engine.core.math : length, Vec3;
+import engine.core.time : Tick, Ticks;
+import engine.game.auras : hasAura;
+import engine.game.cast_ : whyNot;
+import engine.game.control : Button, MoveInput;
+import engine.game.defs;
+import engine.game.events;
+import engine.game.forms : buttonsOf, current, hasButton;
+import engine.game.launch : trigger;
+import engine.game.powers : gain;
+import engine.game.space : limitsOf;
+import engine.game.step;
+import engine.game.unit;
+import engine.game.uses : mostUses, stored;
+import engine.game.world : World;
+import std.algorithm : all, any, canFind, count, filter, map, sum;
+import std.array : array;
+import std.conv : text;
+import std.math : abs, PI;
+
+private enum machine = ClassId(5), melee = ClassId(3), caster = ClassId(4);
+private enum one = UnitId(1), two = UnitId(2);
+private enum strike = SpellId(94), rush = SpellId(95), launcher = SpellId(99), hamstring = SpellId(100), vent = SpellId(101);
+private enum barrage = SpellId(203), blow = SpellId(204), reel = SpellId(205), palm = SpellId(206), burst = SpellId(207), burningRush = SpellId(208),
+    burning = SpellId(209), meltdown = SpellId(210), core = SpellId(211), missiles = SpellId(212), bunker = SpellId(213), wire = SpellId(214),
+    fullBurst = SpellId(215), bothFists = SpellId(216), twin = SpellId(217), shed = SpellId(218), barrier = SpellId(219), sink = SpellId(220),
+    afterburner = SpellId(221), twoWires = SpellId(222);
+
+private int heat(World w) => w.unit(one).powers[Power.heat].whole;
+private bool has(World w, UnitId who, SpellId spell) => w.unit(who).auras.any!(a => a.spell == spell);
+private Damaged[] of(Damaged[] hits, SpellId spell) => hits.filter!(h => h.spell == spell).array;
+
+/// A critical hit is half as much again.
+private bool each(Damaged[] hits, int amount)
+{
+    return hits.all!(h => abs(h.amount - (h.outcome == Outcome.critical ? amount * 3 / 2 : amount)) <= 1);
+}
+
+private World ready(int points = 0, float apart = 3, ClassId other = melee)
+{
+    auto w = duel(machine, 5, other);
+    w.unit(two).body_.position.x = w.unit(one).body_.position.x + apart;
+    if (points)
+        gain(w, w.unit(one), Power.heat, points);
+    return w;
+}
+
+/// With a talent that is a button.
+private World taught(SpellId spell, int points = 0, float apart = 3)
+{
+    auto w = ready(0, apart);
+    foreach (ref row; w.rules.tables.talents)
+        if (row.class_ == machine && row.spell == spell)
+        {
+            w.now = Tick(2400);
+            assert(!hasButton(w, w.unit(one), spell));
+            play(w, 1, order(one, ChooseTalent(row.id)));
+            assert(hasButton(w, w.unit(one), spell) && !has(w, one, spell));
+        }
+    if (points)
+        gain(w, w.unit(one), Power.heat, points);
+    return w;
+}
+
+private Command steered(SpellId spell, float facing)
+{
+    MoveInput input = {facing: facing};
+    input.buttons.add(Button.forward);
+    return order(one, UseSpell(spell, UnitId.init, 0, 0, input));
+}
+
+unittest // Five buttons change at 50, and Vent again at 100. Whoever names either gets what the button is now.
+{
+    foreach (points, vents; [49: vent, 50: vent, 99: vent, 100: meltdown])
+    {
+        auto w = ready(points);
+        const hot = points >= 50;
+        foreach (base, form; [strike: barrage, launcher: reel, hamstring: palm, rush: burningRush])
+            assert(current(w, w.unit(one), base) == (hot ? form : base) && current(w, w.unit(one), form) == (hot ? form : base));
+        assert(current(w, w.unit(one), vent) == vents);
+    }
+    // The fight has no talents yet: the buttons of the talents are not there.
+    auto w = ready();
+    assert(hasButton(w, w.unit(one), bunker) && !hasButton(w, w.unit(one), shed) && !hasButton(w, w.unit(one), bothFists));
+    assert(buttonsOf(w.rules, machine, 80).canFind(shed) && !buttonsOf(w.rules, machine, 80).canFind(bothFists));
+}
+
+unittest // Three Strikes are stored and one comes back in 180 steps. A Barrage takes two of them.
+{
+    auto w = ready();
+    foreach (left; [2, 1, 0])
+    {
+        play(w, 57, use(one, strike.value));        // 55 steps of the global cooldown
+        assert(stored(w.unit(one), w.rules.spell(strike)).count == left, text(left));
+    }
+    assert(whyNot(w, w.unit(one), strike, two, false) == CastFailure.cooldown);
+    play(w, 180 - 3 * 57 + 1);
+    assert(stored(w.unit(one), w.rules.spell(strike)).count == 1);
+
+    auto hot = ready(50);
+    play(hot, 1, use(one, strike.value));
+    assert(has(hot, one, barrage) && stored(hot.unit(one), hot.rules.spell(strike)).count == 1);
+    play(hot, 100);
+    assert(whyNot(hot, hot.unit(one), barrage, two, false) == CastFailure.cooldown);
+    play(hot, 80);
+    assert(whyNot(hot, hot.unit(one), barrage, two, false) == CastFailure.none);
+}
+
+unittest // Barrage: five blows of 8,320 in 90 steps, on the move, to everybody ahead within 8 yards. Nobody behind.
+{
+    auto w = ready(50);
+    w.spawn(melee, 80, 1, Body(w.unit(one).body_.position + Vec3(7, 1, 0)));
+    w.spawn(melee, 80, 1, Body(w.unit(one).body_.position + Vec3(-3, 0, 0)));
+    w.spawn(melee, 80, 1, Body(w.unit(one).body_.position + Vec3(9.5f, 0, 0)));
+    const hits = of(play(w, 95, use(one, strike.value), order(one, StopAttack())), blow);
+    assert(hits.count!(h => h.target == two) == 5 && hits.count!(h => h.target == UnitId(3)) == 5 && hits.length == 10 && each(hits.dup, 8320), text(hits));
+    assert(!has(w, one, barrage) && heat(w) == 70);
+
+    // A stun ends it.
+    auto stopped = ready(50);
+    play(stopped, 20, use(one, strike.value));
+    trigger(stopped, stopped.unit(two), SpellId(61), one);
+    assert(!has(stopped, one, barrage));
+}
+
+unittest // Reel at once: 40,040, and he is with them. It shares the 480 steps of Launcher.
+{
+    auto w = ready(50, 15);
+    const from = w.unit(two).body_.position;
+    const hits = of(play(w, 30, use(one, launcher.value), order(one, StopAttack())), reel);
+    assert(hits.length == 1 && each(hits.dup, 40_040));
+    assert(length(w.unit(one).body_.position - from) < 5.01f && length(w.unit(two).body_.position - from) < 0.01f);
+    play(w, 60);
+    w.unit(one).powers[Power.heat].parts = 0;
+    assert(whyNot(w, w.unit(one), launcher, two, false) == CastFailure.cooldown);
+}
+
+unittest // Shock Palm 14,560, and the wave waits 360 steps. The next heavy blow sets it off for 20,800, once.
+{
+    auto w = ready(50);
+    assert(each(of(play(w, 60, use(one, hamstring.value), order(one, StopAttack())), palm), 14_560) && has(w, two, palm));
+    auto hits = play(w, 75, use(one, bunker.value), order(one, StopAttack()));
+    assert(of(hits, burst).length == 1 && each(of(hits, burst), 20_800) && !has(w, two, palm));
+
+    auto late = ready(50);
+    play(late, 361, use(one, hamstring.value), order(one, StopAttack()));
+    assert(!has(late, two, palm));
+}
+
+unittest // Pile Bunker: 45,000 x 1.04 on the move, and a shield is gone before, not worn down.
+{
+    auto w = ready();
+    trigger(w, w.unit(two), SpellId(62), two);       // Harden
+    assert(hasAura(w, w.unit(two), AuraKind.absorb));
+    play(w, 1, use(one, bunker.value), order(one, StopAttack()));
+    assert(w.unit(one).isCasting);
+    const hits = of(play(w, 10, order(one, Move(Vec3(0, 1, 0), 0))) ~ play(w, 60, order(one, Move(Vec3.init, 0))), bunker);
+    assert(hits.length == 1 && each(hits.dup, 46_800) && !hasAura(w, w.unit(two), AuraKind.absorb), text(hits));
+}
+
+unittest // Core Shot: 900 for each of 60, walking, and for 180 steps no heat comes in.
+{
+    auto cold = ready(49);
+    assert(whyNot(cold, cold.unit(one), core, two, false) == CastFailure.notEnoughPower);
+    auto w = ready(60, 15);
+    play(w, 1, use(one, core.value));
+    play(w, 20, order(one, Move(Vec3(0, 1, 0), 0)));
+    assert(w.unit(one).isCasting);
+    const hits = of(play(w, 90, order(one, Move(Vec3.init, 0))), core);
+    assert(hits.length == 1 && each(hits.dup, 56_160) && heat(w) == 0 && has(w, one, core), text(hits));
+    gain(w, w.unit(one), Power.heat, 30);
+    assert(heat(w) == 0);
+    play(w, 180);
+    gain(w, w.unit(one), Power.heat, 30);
+    assert(heat(w) == 30);
+}
+
+unittest // Six missiles of 5,200: all at one, or three each at two. None through a wall, and none without anybody to find.
+{
+    foreach (others; [1, 2])
+    {
+        auto w = ready(0, 10);
+        if (others == 2)
+            w.spawn(melee, 80, 1, Body(w.unit(one).body_.position + Vec3(0, 10, 0)));
+        const hits = of(play(w, 120, use(one, missiles.value), order(one, StopAttack())), missiles);
+        foreach (i; 0 .. others)
+            assert(hits.count!(h => h.target == UnitId(2 + i)) == 6 / others, text(hits));
+        assert(hits.length == 6 && each(hits.dup, 5200) && heat(w) <= 15);
+    }
+    auto alone = ready(0, 10);
+    alone.unit(two).alive = false;
+    const reason = whyNot(alone, alone.unit(one), missiles, UnitId.init, false);
+    assert(reason == CastFailure.noTarget, text(reason));
+}
+
+unittest // Meltdown only at a hundred: 1,200 each within 10 yards, and they fly 8. That is 124,800, and it ends the alarm.
+{
+    auto w = ready(100, 9);
+    play(w, 1);
+    assert(has(w, one, SpellId(223)));
+    const from = w.unit(two).body_.position.x;
+    const hits = of(play(w, 40, use(one, vent.value), order(one, StopAttack())), meltdown);
+    assert(hits.length == 1 && each(hits.dup, 124_800) && abs(w.unit(two).body_.position.x - from - 8) < 0.05f, text(hits));
+    assert(heat(w) == 0 && !has(w, one, SpellId(223)));
+    play(w, 130);
+    assert(!has(w, one, SpellId(224)));
+}
+
+unittest // The path of a Burning Rush: 3,120 every 30 steps to whoever stands on it, for 240 steps, and nothing beside it.
+{
+    auto w = ready(50, 10);
+    w.spawn(melee, 80, 1, Body(w.unit(one).body_.position + Vec3(5, 4, 0)));
+    const hits = of(play(w, 300, use(one, rush.value), order(one, StopAttack())), burning);
+    assert(hits.length >= 7 && hits.length <= 8 && each(hits.dup, 3120) && hits.all!(h => h.target == two), text(hits.length));
+    assert(!w.zones.length);
+}
+
+unittest // Wire: to the first wall within 25 yards of where he steers. Without a wall nothing happens, and nothing is spent.
+{
+    foreach (facing; [0f, PI / 2, PI, -PI / 2])
+    {
+        auto w = ready();
+        const from = w.unit(one).body_.position;
+        play(w, 1, steered(wire, facing));
+        const flies = w.unit(one).body_.travel.remaining > 0;
+        assert(stored(w.unit(one), w.rules.spell(wire)).count == !flies);
+        play(w, 60);
+        const way = length(w.unit(one).body_.position - from);
+        assert(flies ? way > 1 && way < 25.01f : way < 0.01f, text(facing, " ", way));
+    }
+}
+
+unittest // Two Wires: a second one is stored.
+{
+    auto w = with_(machine, twoWires);
+    assert(mostUses(w.unit(one), w.rules.spell(wire)) == 2);
+}
+
+unittest // Full Burst: 500 for each of 60 at 29 yards, and it empties him.
+{
+    auto w = taught(fullBurst, 60, 14);
+    const hits = of(play(w, 20, use(one, fullBurst.value), order(one, StopAttack())), fullBurst);
+    assert(hits.length == 1 && each(hits.dup, 31_200) && heat(w) == 0, text(hits));
+}
+
+unittest // Both Fists: 1,260 each for everybody on a line of 30 yards. The line lies still for the last 42 steps.
+{
+    auto w = ready(0, 8);
+    w.spawn(melee, 80, 1, Body(w.unit(one).body_.position + Vec3(12, 1, 0)));
+    w.spawn(melee, 80, 1, Body(w.unit(one).body_.position + Vec3(8, 5, 0)));
+    play(w, 1, order(one, ChooseTalent(TalentId(18))));
+    gain(w, w.unit(one), Power.heat, 60);
+    assert(has(w, one, bothFists) && current(w, w.unit(one), core) == twin);
+    const hits = of(play(w, 160, use(one, core.value), order(one, StopAttack())), twin);
+    assert(hits.length == 2 && each(hits.dup, 78_624) && !hits.any!(h => h.target == UnitId(4)), text(hits));
+}
+
+unittest // Shed Armour: 30% faster for 360 steps, no slow counts, and he takes 15% more.
+{
+    auto w = taught(shed);
+    trigger(w, w.unit(two), hamstring, one);
+    assert(limitsOf(w, w.unit(one)).forward < 1);
+    play(w, 1, use(one, shed.value));
+    assert(abs(limitsOf(w, w.unit(one)).forward - 1.06f * 1.3f) < 0.07f, text(limitsOf(w, w.unit(one)).forward));
+    int[2] taken;
+    foreach (i; 0 .. 2)
+    {
+        auto hit = i ? w : taught(shed);
+        foreach (h; play(hit, 1, order(one, StopAttack()), use(two, 53)))
+            if (h.target == one && h.spell == SpellId(53))
+                taken[i] = h.outcome == Outcome.critical ? h.amount * 2 / 3 : h.amount;
+    }
+    assert(abs(taken[1] - taken[0] * 1.15) <= 2 && taken[0] > 0, text(taken));
+}
+
+unittest // Attack Barrier: the swallowed ability is locked for 180 steps.
+{
+    auto w = with_(machine, barrier, caster);
+    play(w, 1, order(one, UseSpell(SpellId(172), one)));
+    assert(w.unit(one).auras.any!(a => a.spell == sink), text(w.unit(one).auras.map!(a => a.spell.value)));
+    w.unit(two).body_.position.x = w.unit(one).body_.position.x + 8;
+    play(w, 40, use(two, 65));
+    assert(!has(w, one, sink) && whyNot(w, w.unit(two), SpellId(65), one, false) != CastFailure.none);
+    play(w, 185);
+    assert(whyNot(w, w.unit(two), SpellId(65), one, false) == CastFailure.none);
+}
+
+unittest // Afterburner: 15 yards the way he runs, also from the air.
+{
+    foreach (jumps; [false, true])
+    {
+        auto w = taught(afterburner, 0, 3);
+        if (jumps)
+        {
+            w.unit(one).body_.position.z += 4;
+            w.unit(one).body_.medium = Medium.air;
+        }
+        const from = w.unit(one).body_.position;
+        play(w, 60, steered(afterburner, PI / 2));
+        const way = w.unit(one).body_.position - from;
+        assert(abs(way.y - 15) < 0.6f && abs(way.x) < 0.1f, text(jumps, way));
+    }
+}

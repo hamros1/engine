@@ -229,6 +229,8 @@ strips, strokes, stars and cracks, and no picture is used but the symbol of an a
 | Ready again | One white flash |
 | Pressed | The panel is punched in and black ink splashes |
 
+- **Two rows of twelve.** An empty place of the second is only there while you carry something. A button that becomes another is stamped, as one that is ready again. One that needs a full power is lit when it is full.
+- **`swarm`** in `spell_visuals` is the look of each of several missiles: they swing out wide and close in on their mark. What they do comes from the server as they arrive.
 - **Your frame is left of the bar and the target's is right of it, mirrored**, as in a fighting game: health is lost from the outer ends towards the middle. No portraits, no level.
 - **Health breaks.** What is struck off turns white, tears loose and falls. A blow of 10% or more cracks the bar for 3 s. Edges get rougher as health goes. Under 25% it is red, cracked and trembles.
 - **Points of a power** up to four are separate pieces. **What fills beside it** (Strain, Heat, Pressure, Malice) is a star in which ink rises, and it bursts open when it is full.

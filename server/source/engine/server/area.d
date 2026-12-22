@@ -12,6 +12,7 @@ import engine.game.defs : ClassId, ModeId, SpellId, Stat, TalentId;
 import Event = engine.game.events;
 import engine.game.events : AuraBlocked, AuraEnd, AuraRemoved, CastFailed, CastFailure, CastLaunched, CastStopped, Damaged, GameEvent, Healed, MatchEnded,
     Outcome, PowerGained, SpellLanded, UnitDied;
+import engine.game.forms : buttonsOf;
 import engine.game.rules : Rules;
 import engine.game.space : canSee, distance;
 import engine.game.step : CancelAuraAction = CancelAura, ChooseTalentAction = ChooseTalent, Command, StartAttack, step, StopAttack, StopCastingAction = StopCasting, UseSpell;
@@ -82,9 +83,7 @@ final class Area
             world.spawn(seat.class_, seat.level, seat.side, seat.start);
             if (deaths.length <= seat.side)
                 deaths.length = seat.side + 1;
-            foreach (ref row; rules.tables.classSpells)
-                if (row.class_ == seat.class_ && row.level <= seat.level && !rules.isPassive(row.spell))
-                    players[i].spells ~= row.spell;
+            players[i].spells = buttonsOf(rules, seat.class_, seat.level);
         }
         // positions of others are counted from here, and reach 2048 yards
         const middle = seats[0].start.position;

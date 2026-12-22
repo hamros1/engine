@@ -4,6 +4,7 @@ module engine.client.models;
 import engine.client.control : controlsOf, importantOf;
 import engine.client.helping : recipientOf;
 import engine.client.looks;
+import engine.client.pages;
 import engine.client.tooltips;
 import engine.client.predict.casting : CastBar;
 import engine.client.view.moves : Moves;
@@ -14,6 +15,7 @@ import engine.game.cast_ : cooldownEnds, freeFrom, movingShare, whyUnusable;
 import engine.game.defs;
 import engine.game.effects : stops, uninterrupted;
 import engine.game.events;
+import engine.game.forms : baseOf, buttonsOf, formNow = current, hasButton;
 import engine.game.rules : Rules;
 import engine.game.space : canSee, distance, inRange, mayAttack, mayHelp;
 import engine.game.unit : forever, powerUnit, Unit, UnitId;
@@ -21,7 +23,6 @@ import engine.game.world : World;
 import engine.ui.defs : ColourId;
 import engine.uimodel.views;
 import std.sumtype : match;
-import std.uni : sicmp;
 
 /// Whose plates the player wants to see.
 struct PlateChoice
@@ -68,7 +69,7 @@ final class Models
     private Tooltips tips;
     private const(World) current;
     private UnitId[FrameOf.max + 1] shown;      /// whose frames were asked for last
-    private SpellId[12] buttons;
+    private SpellId[barPlaces] buttons;
     private const Vec4[2] plateColours;
     private const Vec4[5] levelColours;
     private Span[ulong] spans;
@@ -125,7 +126,7 @@ final class Models
     }
 
     /// Online, use the bar that already tracks confirmations and refusals by request.
-    ScreenView connected(const World world, UnitId own, UnitId target, UnitId focus, const ref SpellId[12] bar,
+    ScreenView connected(const World world, UnitId own, UnitId target, UnitId focus, const ref SpellId[barPlaces] bar,
         PlateChoice plates, const string[] names, const CastBar shown, double now, const UnitId[] targets = null)
     {
         auto screen = view(world, own, target, focus, bar, plates, false, targets);
@@ -153,7 +154,7 @@ final class Models
         else
             screen.player.cast_ = heldView(world, world.unit(own));
         const global = cast(float) (shown.globalLeft(now) / 1000);
-        foreach (i, id; bar)
+        foreach (i, id; buttons)
             if (id && world.rules.spell(id).globalCooldownMs && global > screen.slots[i].cooldownLeft)
             {
                 screen.slots[i].cooldownLeft = global;
@@ -163,7 +164,7 @@ final class Models
     }
 
     /// Friends and enemies say whose plates show. Targets are those of each place on the bar, when they are not all the same.
-    ScreenView view(const World world, UnitId own, UnitId target, UnitId focus, const ref SpellId[12] bar, PlateChoice plates,
+    ScreenView view(const World world, UnitId own, UnitId target, UnitId focus, const ref SpellId[barPlaces] bar, PlateChoice plates,
         bool includeGlobal = true, const UnitId[] targets = null)
     {
         if (spans.length > 500)
@@ -171,7 +172,6 @@ final class Models
                 if (spans[key].ends < world.now)
                     spans.remove(key);
         this.shown = [own, target, focus];
-        buttons = bar;
         ScreenView screen;
         const unit = world.unit(own);
         screen.player = viewOf(world, unit, unit);
@@ -195,70 +195,22 @@ final class Models
         foreach (ref other; world.units)
             if (other.id != own && showsPlate(world, unit, other, plates))
                 screen.plates ~= plateOf(world, other, unit, target);
-        foreach (i, id; bar)
-            if (id)
+        foreach (i, base; bar)
+        {
+            // What a talent teaches is not there before it is learned.
+            buttons[i] = hasButton(world, unit, base) ? formNow(world, unit, base) : SpellId.init;
+            if (const id = buttons[i])
                 screen.slots[i] = slotOf(world, unit, recipientOf(world, own, targets.length ? targets[i] : target, id), id, includeGlobal);
-        screen.book = bookOf(world.rules, unit.class_, unit.level);
-        screen.talents = talentsOf(world, unit);
+        }
+        screen.book = bookOf(looks, world.rules, unit.class_, unit.level);
+        screen.talents = talentsOf(looks, world, unit);
         screen.stats = statsOf(world.rules, unit);
         return screen;
     }
 
-    /// In the order of the rows. An ability without a look is not shown.
-    private BookView[] bookOf(const Rules rules, ClassId class_, ubyte level)
-    {
-        BookView[] book;
-        foreach (ref row; rules.tables.classSpells)
-            if (row.class_ == class_ && row.level <= level)
-                if (const look = looks.spell(row.spell))
-                    book ~= BookView(row.spell.value, look.title, look.picture, rules.isPassive(row.spell),
-                        rules.directionalSpell(class_, level) == row.spell);
-        return book;
-    }
-
-    /// Those that count around an ordinary value. The rest of a class's stats concern no player.
-    private StatView[] statsOf(const Rules rules, const ref Unit unit)
-    {
-        import std.algorithm : any;
-        import std.conv : text;
-        StatView[] stats;
-        foreach (ref row; rules.tables.classStats)
-            if (row.class_ == unit.class_ && row.level == unit.level && rules.tables.statConversions.any!(c => c.from == row.stat && c.around))
-                stats ~= StatView(text(row.stat), cast(int) row.value);
-        return stats;
-    }
-
-    private TalentRowView[] talentsOf(const World world, const ref Unit unit)
-    {
-        import engine.game.talents : isFor, opensAt;
-        import std.algorithm : canFind;
-        TalentRowView[] rows;
-        if (world.ended)
-            return rows;
-        foreach (ref row; world.rules.tables.talentRows)
-        {
-            const opens = opensAt(world.rules, row.id);
-            TalentRowView view = {opensIn: opens > world.now ? secondsTo(world, opens) : 0, mayStayEmpty: row.beforeFighting, closed: row.beforeFighting && unit.hasFought};
-            foreach (ref talent; world.rules.tables.talents)
-                if (isFor(talent, unit.class_) && talent.row == row.id)
-                    if (const look = looks.spell(talent.spell))
-                        view.options ~= TalentView(talent.id.value, talent.spell.value, look.title, look.picture,
-                            unit.talents.canFind(talent.id), unit.planned.canFind(talent.id));
-            if (view.options.length)
-                rows ~= view;
-        }
-        return rows;
-    }
-
-    /// The ability that this class calls so. Large and small letters are the same, as in WoW.
     SpellId named(const Rules rules, ClassId class_, const(char)[] title) const
     {
-        foreach (ref row; rules.tables.classSpells)
-            if (row.class_ == class_)
-                if (const look = looks.spell(row.spell))
-                    if (!sicmp(look.title, title))
-                        return row.spell;
-        return SpellId.init;
+        return .named(looks, rules, class_, title);
     }
 
     string pictureOf(SpellId spell) const
@@ -396,7 +348,18 @@ final class Models
         const row = world.rules.secondary(unit.class_);
         const waits = spell.flags.has(SpellFlag.usableWhileStunned) && !hasAura(world, unit, AuraKind.stun);
         return row && !waits && spell.power == row.power && spell.cost && unit.powers[row.power].whole >= costOf(world, unit, spell)
-            || glows(world, unit, spell);
+            || glows(world, unit, spell) || needsAll(world, unit, spell);
+    }
+
+    /// A form that is only there while the power is full.
+    private static bool needsAll(const World world, const ref Unit unit, const ref SpellDef spell)
+    {
+        if (spell.formOf)
+            foreach (ref aura; unit.auras)
+                foreach (ref effect; world.rules.effectsOf(aura.spell))
+                    if (effect.triggerSpell == spell.id && effect.needsPower)
+                        return effect.needsPower >= world.maximumOf(unit, world.rules.class_(unit.class_).power);
+        return false;
     }
 
     /// The local player's bonus alone.
@@ -421,7 +384,7 @@ final class Models
     private SlotView slotOf(const World world, const ref Unit unit, UnitId target, SpellId id, bool includeGlobal)
     {
         const spell = world.rules.spell(id);
-        SlotView slot = {there: true, glows: lit(world, unit, spell)};
+        SlotView slot = {there: true, glows: lit(world, unit, spell), changed: spell.formOf.value > 0};
         const built = stepsTo(world, unit, spell);
         slot.steps = built[0];
         slot.stepsOf = built[1];
@@ -449,7 +412,7 @@ final class Models
         if (ends > world.now && reason != CastFailure.usedUp)
         {
             slot.cooldownLeft = secondsTo(world, ends);
-            slot.cooldownTotal = remember(world, keyOf(unit.id, id), ends);
+            slot.cooldownTotal = remember(world, keyOf(unit.id, baseOf(spell)), ends);
         }
         return slot;
     }
@@ -463,13 +426,13 @@ final class Models
         ControlView[] views;
         if (!hasAura(world, unit, AuraKind.revealed))
             return views;
-        foreach (ref row; world.rules.tables.classSpells)
-            if (row.class_ == unit.class_ && !world.rules.spell(row.spell).flags.has(SpellFlag.oncePerMatch))
-                if (const look = looks.spell(row.spell))
+        foreach (id; buttonsOf(world.rules, unit.class_, unit.level))
+            if (!world.rules.spell(id).flags.has(SpellFlag.oncePerMatch))
+                if (const look = looks.spell(id))
                 {
-                    const ends = cooldownEnds(unit, world.rules.spell(row.spell));
+                    const ends = cooldownEnds(unit, world.rules.spell(id));
                     if (ends > world.now)
-                        views ~= ControlView(look.picture, text(cast(int) ceil(secondsTo(world, ends))), 0, secondsTo(world, ends), remember(world, keyOf(unit.id, row.spell), ends));
+                        views ~= ControlView(look.picture, text(cast(int) ceil(secondsTo(world, ends))), 0, secondsTo(world, ends), remember(world, keyOf(unit.id, id), ends));
                 }
         views.sort!((a, b) => a.left < b.left);
         return views;

@@ -10,11 +10,11 @@ import engine.game.defs;
 import engine.game.events;
 import engine.game.launch : trigger;
 import engine.game.powers : gain;
-import engine.game.rush : beside;
 import engine.game.space : limitsOf;
 import engine.game.step : Move, StopAttack;
 import engine.game.unit;
 import engine.game.world : World;
+import engine.game.zones : beside;
 import std.algorithm : any, count, filter;
 import std.array : array;
 import std.conv : text;
@@ -23,7 +23,7 @@ import std.math : abs, PI;
 private enum machine = ClassId(5), melee = ClassId(3);
 private enum one = UnitId(1), two = UnitId(2);
 private enum strike = SpellId(94), rush = SpellId(95), rushHit = SpellId(96), wall = SpellId(97), launcher = SpellId(99), hamstring = SpellId(100),
-    vent = SpellId(101), reboot = SpellId(102), overdrive = SpellId(103), overheated = SpellId(104), spent = SpellId(202);
+    vent = SpellId(101), reboot = SpellId(102), overdrive = SpellId(103), alarm = SpellId(223), shutdown = SpellId(224), spent = SpellId(202);
 
 private int heat(World w) => w.unit(one).powers[Power.heat].whole;
 private bool has(World w, UnitId who, SpellId spell) => w.unit(who).auras.any!(a => a.spell == spell);
@@ -69,17 +69,23 @@ unittest // A step at 25, 50 and 75: a tenth faster each. Only the highest count
     assert(!has(w, one, SpellId(105)));
 }
 
-unittest // At a hundred: empty, half as fast and helpless for 180 steps, also with the fists. Reboot is no way out.
+unittest // At a hundred the alarm: 120 steps as fast as glowing, and the heat stays. Nobody answers it: empty and stunned for 120 steps. Reboot is no way out.
 {
     auto w = ready(95);
-    play(w, 1, use(one, strike.value));
-    assert(heat(w) == 0 && has(w, one, overheated) && abs(limitsOf(w, w.unit(one)).forward - 0.53f) < 1e-5);
+    play(w, 1, use(one, launcher.value), order(one, StopAttack()));
+    gain(w, w.unit(one), Power.heat, 10);
+    play(w, 1);
+    assert(heat(w) == 100 && has(w, one, alarm) && !has(w, one, SpellId(107)) && abs(limitsOf(w, w.unit(one)).forward - 1.06f * 1.3f) < 1e-5);
+    play(w, 118);
+    assert(heat(w) == 100 && has(w, one, alarm) && !has(w, one, shutdown));
+    play(w, 3);
+    assert(heat(w) == 0 && !has(w, one, alarm) && has(w, one, shutdown) && limitsOf(w, w.unit(one)).held);
     foreach (id; [strike, vent, reboot, SpellId(70)])
         assert(whyNot(w, w.unit(one), id, two, false) != CastFailure.none);
-    assert(whyNot(w, w.unit(one), reboot, two, false) == CastFailure.lockedOut);
-    assert(!play(w, 179).any!(h => h.source == one) && has(w, one, overheated));
-    play(w, 1);
-    assert(!has(w, one, overheated) && whyNot(w, w.unit(one), reboot, two, false) == CastFailure.none);
+    play(w, 116);
+    assert(has(w, one, shutdown));
+    play(w, 5);
+    assert(!has(w, one, shutdown) && whyNot(w, w.unit(one), reboot, two, false) == CastFailure.none);
 }
 
 unittest // Overdrive takes 50 or more. 480 steps without heat, half as fast again, and then the price: 90 steps.
@@ -95,13 +101,13 @@ unittest // Overdrive takes 50 or more. 480 steps without heat, half as fast aga
     play(w, 478);
     assert(has(w, one, overdrive) && !has(w, one, spent));
     play(w, 1);
-    assert(!has(w, one, overdrive) && has(w, one, spent) && !has(w, one, overheated));
+    assert(!has(w, one, overdrive) && has(w, one, spent));
     assert(whyNot(w, w.unit(one), strike, two, false) == CastFailure.lockedOut);
     play(w, 90);
     assert(!has(w, one, spent) && whyNot(w, w.unit(one), strike, two, false) == CastFailure.none);
 }
 
-unittest // Vent: 900 for each point, within 8 yards. From 75 on it throws whoever it hits back 8 yards.
+unittest // Vent: 900 for each point, within 8 yards. From 50 on it throws whoever it hits back 8 yards.
 {
     double[2] dealt = 0;
     foreach (i, points; [30, 60])
@@ -113,12 +119,12 @@ unittest // Vent: 900 for each point, within 8 yards. From 75 on it throws whoev
         assert(heat(w) == 0 && !has(w, one, vent));
     }
     assert(dealt == [28_080, 56_160], text(dealt));          // x 1.04
-    foreach (points; [74, 75])
+    foreach (points; [49, 50])
     {
         auto near = ready(points);
         const from = near.unit(two).body_.position.x;
         play(near, 40, use(one, vent.value), order(one, StopAttack()));
-        assert(abs(near.unit(two).body_.position.x - from - (points < 75 ? 0 : 8)) < 0.01f, text(points));
+        assert(abs(near.unit(two).body_.position.x - from - (points < 50 ? 0 : 8)) < 0.01f, text(points));
     }
     auto w = ready(60, 8.1f);
     assert(!play(w, 1, use(one, vent.value)).length);

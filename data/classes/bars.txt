@@ -479,3 +479,38 @@ spell = full_release
 class = psychic_support
 place = 11
 spell = full_release
+
+[machine_melee_at_10]
+class = machine_melee
+place = 10
+spell = machine_pile_bunker
+
+[machine_melee_at_12]
+class = machine_melee
+place = 12
+spell = machine_core_shot
+
+[machine_melee_at_13]
+class = machine_melee
+place = 13
+spell = machine_missiles
+
+[machine_melee_at_14]
+class = machine_melee
+place = 14
+spell = machine_grapple
+
+[machine_melee_at_15]
+class = machine_melee
+place = 15
+spell = machine_full_burst
+
+[machine_melee_at_16]
+class = machine_melee
+place = 16
+spell = machine_shed_armour
+
+[machine_melee_at_17]
+class = machine_melee
+place = 17
+spell = machine_afterburner

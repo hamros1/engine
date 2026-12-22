@@ -397,8 +397,8 @@ travelDistance = 8
 spell = machine_strike
 kind = schoolDamage
 targets.shape = target
-min = 11500
-max = 11500
+min = 16000
+max = 16000
 
 [machine_rush_1]
 spell = machine_rush
@@ -434,6 +434,13 @@ targets.shape = target
 min = 38500
 max = 38500
 
+[machine_launcher_wave]  # Before the pull, which comes last
+spell = machine_launcher
+kind = spendAura
+targets.shape = target
+affects = machine_wave
+triggerSpell = machine_shock_burst
+
 [machine_hamstring_1]
 spell = machine_hamstring
 kind = schoolDamage
@@ -456,7 +463,7 @@ targets.shape = circle
 targets.radius = 8
 perPowerPoint = 900
 
-[machine_vent_2]  # From 75 Heat on
+[machine_vent_2]  # From 50 Heat on
 spell = machine_vent
 kind = knockBack
 targets.shape = circle
@@ -464,7 +471,7 @@ targets.radius = 8
 direction = awayFromCaster
 travelSpeed = 30
 travelDistance = 8
-needsPower = 75
+needsPower = 50
 
 [machine_reboot_1]
 spell = machine_reboot
@@ -1419,3 +1426,300 @@ kind = applyAura
 aura = speedDown
 min = 50
 max = 50
+
+# The machine melee made again. Ours
+
+[machine_melee_training_2]
+spell = machine_melee_training
+kind = applyAura
+aura = overrides
+triggerSpell = machine_barrage
+needsPower = 50
+
+[machine_melee_training_3]
+spell = machine_melee_training
+kind = applyAura
+aura = overrides
+triggerSpell = machine_reel
+needsPower = 50
+
+[machine_melee_training_4]
+spell = machine_melee_training
+kind = applyAura
+aura = overrides
+triggerSpell = machine_shock_palm
+needsPower = 50
+
+[machine_melee_training_5]
+spell = machine_melee_training
+kind = applyAura
+aura = overrides
+triggerSpell = machine_burning_rush
+needsPower = 50
+
+[machine_melee_training_6]
+spell = machine_melee_training
+kind = applyAura
+aura = overrides
+triggerSpell = machine_meltdown
+needsPower = 100
+
+[machine_both_fists_1]
+spell = machine_both_fists
+kind = applyAura
+aura = overrides
+triggerSpell = machine_twin_core_shot
+
+[machine_attack_barrier_1]
+spell = machine_attack_barrier
+kind = applyAura
+aura = overrides
+triggerSpell = machine_locking_sink
+
+[machine_barrage_1]
+spell = machine_barrage
+kind = applyAura
+aura = periodicTrigger
+periodMs = 300
+triggerSpell = machine_barrage_blow
+
+[machine_barrage_blow_1]
+spell = machine_barrage_blow
+kind = schoolDamage
+targets.shape = ahead
+min = 8000
+max = 8000
+targets.radius = 8
+
+[machine_reel_1]
+spell = machine_reel
+kind = schoolDamage
+targets.shape = target
+min = 38500
+max = 38500
+
+[machine_reel_2]
+spell = machine_reel
+kind = spendAura
+targets.shape = target
+affects = machine_wave
+triggerSpell = machine_shock_burst
+
+[machine_shock_palm_1]
+spell = machine_shock_palm
+kind = schoolDamage
+targets.shape = target
+min = 14000
+max = 14000
+
+[machine_shock_palm_2]
+spell = machine_shock_palm
+kind = applyAura
+aura = counts
+targets.shape = target
+
+[machine_shock_burst_1]
+spell = machine_shock_burst
+kind = schoolDamage
+targets.shape = target
+min = 20000
+max = 20000
+
+[machine_burning_rush_1]
+spell = machine_burning_rush
+kind = displace
+targets.shape = caster
+direction = throughTarget
+travelSpeed = 40
+travelDistance = 6
+
+[machine_burning_1]
+spell = machine_burning
+kind = schoolDamage
+targets.shape = target
+min = 3000
+max = 3000
+
+[machine_meltdown_1]
+spell = machine_meltdown
+kind = schoolDamage
+targets.shape = circle
+targets.radius = 10
+perPowerPoint = 1200
+
+[machine_meltdown_2]
+spell = machine_meltdown
+kind = knockBack
+targets.shape = circle
+targets.radius = 10
+direction = awayFromCaster
+travelSpeed = 30
+travelDistance = 8
+
+[machine_core_shot_1]
+spell = machine_core_shot
+kind = schoolDamage
+targets.shape = target
+perPowerPoint = 900
+
+[machine_core_shot_2]
+spell = machine_core_shot
+kind = spendAura
+targets.shape = target
+affects = machine_wave
+triggerSpell = machine_shock_burst
+
+[machine_core_shot_3]
+spell = machine_core_shot
+kind = applyAura
+aura = stillPower
+power = heat
+
+[machine_twin_core_shot_1]
+spell = machine_twin_core_shot
+kind = schoolDamage
+targets.shape = zone
+perPowerPoint = 1260
+
+[machine_twin_core_shot_2]
+spell = machine_twin_core_shot
+kind = spendAura
+targets.shape = zone
+affects = machine_wave
+triggerSpell = machine_shock_burst
+
+[machine_twin_core_shot_3]
+spell = machine_twin_core_shot
+kind = applyAura
+aura = stillPower
+power = heat
+
+[machine_missiles_1]
+spell = machine_missiles
+kind = schoolDamage
+targets.shape = circle
+min = 5000
+max = 5000
+targets.radius = 30
+
+[machine_pile_bunker_1]
+spell = machine_pile_bunker
+kind = breakShields
+targets.shape = target
+
+[machine_pile_bunker_2]
+spell = machine_pile_bunker
+kind = schoolDamage
+targets.shape = target
+min = 45000
+max = 45000
+
+[machine_pile_bunker_3]
+spell = machine_pile_bunker
+kind = spendAura
+targets.shape = target
+affects = machine_wave
+triggerSpell = machine_shock_burst
+
+[machine_grapple_1]
+spell = machine_grapple
+kind = displace
+targets.shape = caster
+direction = toWall
+travelSpeed = 45
+travelDistance = 25
+
+[machine_full_burst_1]
+spell = machine_full_burst
+kind = schoolDamage
+targets.shape = circle
+targets.radius = 30
+perPowerPoint = 500
+
+[machine_shed_armour_1]
+spell = machine_shed_armour
+kind = applyAura
+aura = modStat
+stat = runBonus
+min = 30
+max = 30
+
+[machine_shed_armour_2]
+spell = machine_shed_armour
+kind = applyAura
+aura = unslowed
+
+[machine_shed_armour_3]
+spell = machine_shed_armour
+kind = applyAura
+aura = modDamageTakenPercent
+schools = physical, holy, fire, nature, frost, shadow, arcane
+min = 15
+max = 15
+
+[machine_locking_sink_1]
+spell = machine_locking_sink
+kind = applyAura
+aura = counter
+triggerSpell = machine_sunk
+locksMs = 3000
+
+[machine_afterburner_1]
+spell = machine_afterburner
+kind = displace
+targets.shape = caster
+direction = asRunning
+travelSpeed = 35
+travelDistance = 15
+fromAir = true
+
+[machine_two_wires_1]
+spell = machine_two_wires
+kind = applyAura
+aura = modifierFlat
+property = maxUses
+affects = machine_grapple
+min = 1
+max = 1
+
+[machine_alarm_1]
+spell = machine_alarm
+kind = applyAura
+aura = stillPower
+power = heat
+
+[machine_alarm_2]
+spell = machine_alarm
+kind = applyAura
+aura = speedUp
+min = 30
+max = 30
+
+[machine_alarm_3]
+spell = machine_alarm
+kind = applyAura
+aura = modifierPercent
+property = globalCooldown
+affects = machine_all
+min = -30
+max = -30
+
+[machine_alarm_4]
+spell = machine_alarm
+kind = applyAura
+aura = modStatPercent
+stat = meleeSpeed
+min = 30
+max = 30
+
+[machine_shutdown_1]
+spell = machine_shutdown
+kind = applyAura
+aura = stun
+
+[machine_shutdown_2]
+spell = machine_shutdown
+kind = energize
+power = heat
+min = -100
+max = -100

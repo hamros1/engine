@@ -16,6 +16,7 @@ import engine.core.table : Key, MaxLength, Numbered, Ref, Table;
 import engine.formats.armour : Slot;
 import engine.game.defs;
 import engine.ui.defs : ColourDef, TextStyleDef, WidgetDef;
+import engine.uimodel.views : barPlaces;
 
 /// One thing that an outfit consists of, by its number in WoW.
 @Table("outfits") struct OutfitDef
@@ -31,7 +32,7 @@ import engine.ui.defs : ColourDef, TextStyleDef, WidgetDef;
 {
     @Key @Numbered uint id;
     @Ref!ClassDef ClassId class_;
-    ubyte place;                    /// from 1 to 12
+    ubyte place;                    /// from 1. 13 is the first of the second row
     @Ref!SpellDef SpellId spell;
 }
 
@@ -84,9 +85,9 @@ VisualTables visualsOf(const LookTables looks)
     return VisualTables(looks.spellVisuals, looks.visualKits, looks.kitEffects, looks.classLooks, looks.zoneLooks);
 }
 
-SpellId[12] barOf(const LookTables looks, ClassId class_)
+SpellId[barPlaces] barOf(const LookTables looks, ClassId class_)
 {
-    SpellId[12] bar;
+    SpellId[barPlaces] bar;
     foreach (ref row; looks.bars)
         if (row.class_ == class_)
             bar[row.place - 1] = row.spell;
@@ -121,6 +122,7 @@ Id[string] numbersIn(Id)(const Content content, string table)
 
 unittest // the looks of every set fit the game: each ability on a bar is known to its class and moves it, unless it is meant to be quiet
 {
+    import engine.game.forms : buttonsOf;
     import engine.game.rules : Rules;
     import std.algorithm : canFind;
 
@@ -133,25 +135,24 @@ unittest // the looks of every set fit the game: each ability on a bar is known 
         string[] quiet;
         foreach (ref bar; looks.bars)
         {
-            assert(bar.place >= 1 && bar.place <= 12);
-            assert(rules.tables.classSpells.canFind!(row => row.class_ == bar.class_ && row.spell == bar.spell));
+            assert(bar.place >= 1 && bar.place <= barPlaces);
+            assert(buttonsOf(rules, bar.class_, 80).canFind(bar.spell));
             if (!looks.spellMotions.canFind!(row => row.spell == bar.spell))
                 quiet ~= names[bar.spell];
         }
         const ours = set == "free";
-        assert(looks.bars.length == 11 + 9 + (ours ? 9 + 10 + 9 + 10 + 10 + 6 + 8 + 9 + 8 + 7 + 10 : 0));
+        assert(looks.bars.length == 11 + 9 + (ours ? 9 + 10 + 9 + 17 + 10 + 6 + 8 + 9 + 8 + 7 + 10 : 0));
         assert(quiet.length == (ours ? 5 : 3));     // Rush and the healer's Lunge, too: the trail and the blow at its end say it
         size_t active, directional;
-        foreach (ref row; rules.tables.classSpells)
-        {
-            if (rules.isPassive(row.spell))
-                continue;
-            const bound = rules.directionalSpell(row.class_, row.level) == row.spell;
-            const onBar = looks.bars.canFind!(bar => bar.class_ == row.class_ && bar.spell == row.spell);
-            assert(bound != onBar);
-            directional += bound;
-            active++;
-        }
+        foreach (ref row; rules.tables.classes)
+            foreach (spell; buttonsOf(rules, row.id, 80))
+            {
+                const bound = rules.directionalSpell(row.id, 80) == spell;
+                const onBar = looks.bars.canFind!(bar => bar.class_ == row.id && bar.spell == spell);
+                assert(bound != onBar);
+                directional += bound;
+                active++;
+            }
         assert(directional == (ours ? 10 : 0) && active == looks.bars.length + directional);
     }
 }

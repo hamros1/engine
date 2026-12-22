@@ -4,12 +4,14 @@ module engine.game.travel;
 import engine.core.math : dot, length, Vec3;
 import engine.core.time : fromMs, ticksPerSecond;
 import engine.game.collision : CollisionMap;
-import engine.game.control : MoveInput, moveOf;
+import engine.game.control : MoveInput, moveOf, travels;
 import engine.game.defs : DisplaceDirection, MovementDef, SpellEffectDef;
+import engine.game.rules : isSteered;
 import engine.game.world : World;
 import engine.game.sweep : sweep;
 import engine.game.unit : Body, Medium, Travel, Unit, UnitId;
 import std.algorithm : min;
+import std.math : cos, sin;
 
 /// Direction comes from the press or a validated anchor. Always move the caster.
 bool displace(const World world, ref Body body_, const ref SpellEffectDef effect, UnitId anchor,
@@ -20,7 +22,7 @@ bool displace(const World world, ref Body body_, const ref SpellEffectDef effect
     if (!resolveTravel(world, body_, effect, anchor, travelInput, velocity, distance))
         return false;
     if (!beginTravel(world.map, world.rules.movement, body_, velocity, distance, request, effect.travelSpeed, false,
-        cast(ubyte) fromMs(effect.travelWaitMs).count, effect.travelStart))
+        cast(ubyte) fromMs(effect.travelWaitMs).count, effect.travelStart, effect.fromAir))
         return false;
     body_.travel.brakes = world.rules.pathOf(effect.spell) !is null;
     return true;
@@ -31,7 +33,7 @@ float pathLength(const World world, const ref Unit unit, const ref SpellEffectDe
 {
     Vec3 velocity;
     float distance = effect.travelDistance;
-    if (effect.direction != DisplaceDirection.fromInput && world.exists(anchor))
+    if (!isSteered(effect.direction) && world.exists(anchor))
         resolveTravel(world, unit.body_, effect, anchor, MoveInput.init, velocity, distance);
     return distance;
 }
@@ -39,15 +41,17 @@ float pathLength(const World world, const ref Unit unit, const ref SpellEffectDe
 private bool resolveTravel(const World world, const ref Body body_, const ref SpellEffectDef effect,
     UnitId anchor, MoveInput input, out Vec3 velocity, out float distance) @safe
 {
-    if (effect.direction == DisplaceDirection.fromInput)
+    if (isSteered(effect.direction))
     {
-        const direction = moveOf(input).direction;
+        auto direction = moveOf(input).direction;
+        if (effect.direction != DisplaceDirection.fromInput && !travels(input.buttons))
+            direction = Vec3(cos(body_.facing), sin(body_.facing), 0);
         const size = length(direction);
         if (!(size > 0) || direction.z)
             return false;
         velocity = (direction / size) * effect.travelSpeed;
         distance = effect.travelDistance;
-        return true;
+        return effect.direction != DisplaceDirection.toWall || findWall(world, body_, velocity, distance);
     }
     const delta = world.unit(anchor).body_.position - body_.position;
     const flat = Vec3(delta.x, delta.y, 0);
@@ -61,6 +65,17 @@ private bool resolveTravel(const World world, const ref Body body_, const ref Sp
     return true;
 }
 
+/// The first wall in this direction, no further than distance, which becomes the way to it.
+private bool findWall(const World world, const ref Body body_, Vec3 velocity, ref float distance) @safe
+{
+    import engine.game.force : atWall;
+    const goal = body_.position + velocity / length(velocity) * distance;
+    const there = sweep(world.map, world.rules.movement, body_.position, goal);
+    const way = there.end - body_.position;
+    distance = length(Vec3(way.x, way.y, 0));
+    return !(there.reached && !there.contact) && atWall(world, there.end, velocity);
+}
+
 pure nothrow @nogc @safe:
 
 /// Does the unit stop this path by steering against it? Not in its first steps, when the key may still be down from before.
@@ -72,7 +87,7 @@ bool braked(const Vec3 direction, const ref Travel path)
 
 void endTravel(ref Body body_)
 {
-    const falling = body_.travel.forced && body_.medium == Medium.air;
+    const falling = body_.medium == Medium.air;
     body_.travel = Travel(Vec3.init, 0, body_.travel.serial, body_.travel.request);
     body_.velocity = Vec3(0, 0, falling ? body_.velocity.z : 0);
 }
@@ -110,9 +125,9 @@ private float paceOf(const Travel path, float ticks)
 /// Try the first tick on a copy. A refusal must leave even a pending jump untouched.
 bool beginTravel(const CollisionMap map, const ref MovementDef rules, ref Body body_,
     Vec3 velocity, float distance, uint request, float speed = 0, bool forced = false,
-    ubyte wait = 0, float start = 1)
+    ubyte wait = 0, float start = 1, bool fromAir = false)
 {
-    if ((body_.medium != Medium.ground && !(forced && body_.medium == Medium.air))
+    if ((body_.medium != Medium.ground && !((forced || fromAir) && body_.medium == Medium.air))
         || body_.travel.remaining || distance <= 0
         || !length(velocity) || map.waterAbove(body_.position) > rules.swimDepth)
         return false;

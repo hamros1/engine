@@ -1,4 +1,4 @@
-/// What a player chooses during a match. A talent is a passive spell, as in WoW. The rows open for everybody at once.
+/// What a player chooses during a match. A talent is a passive spell or a new button, as in WoW. The rows open for everybody at once.
 module engine.game.talents;
 
 import engine.core.time : fromMs, Tick;
@@ -28,7 +28,7 @@ TalentId inRow(const Rules rules, const TalentId[] from, TalentRowId row) pure
     return TalentId.init;
 }
 
-/// The passive spell that this talent is now.
+/// The spell that this talent is now.
 SpellId spellOf(const Rules rules, TalentId id, Tick now) pure
 {
     const def = rules.talent(id);
@@ -64,7 +64,9 @@ void openRows(World world, ref Unit unit)
             continue;
         unit.planned = unit.planned.filter!(other => other != id).array;
         unit.talents ~= id;
-        addPassive(world.rules, unit, spellOf(world.rules, id, world.now), world.lastAuraId);
+        const spell = spellOf(world.rules, id, world.now);
+        if (world.rules.isPassive(spell))
+            addPassive(world.rules, unit, spell, world.lastAuraId);
         refreshStats(world.rules, unit);
         world.emit(TalentGained(unit.id, id));
     }

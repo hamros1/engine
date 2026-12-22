@@ -465,3 +465,19 @@ spell = full_release
 [machine_melee_own_training]
 class = machine_melee
 spell = machine_melee_training
+
+[machine_melee_core_shot]
+class = machine_melee
+spell = machine_core_shot
+
+[machine_melee_missiles]
+class = machine_melee
+spell = machine_missiles
+
+[machine_melee_pile_bunker]
+class = machine_melee
+spell = machine_pile_bunker
+
+[machine_melee_grapple]
+class = machine_melee
+spell = machine_grapple

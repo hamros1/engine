@@ -73,7 +73,7 @@ bool stepBody(const CollisionMap map, const ref MovementDef rules, ref Body body
             if (body_.medium == Medium.air)
                 fly(map, rules, body_, limits);
         }
-        else if (body_.medium == Medium.air && body_.travel.forced)
+        else if (body_.medium == Medium.air)
             advanceAirForce(map, rules, body_);
         else
             advanceTravel(map, rules, body_);

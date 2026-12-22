@@ -62,6 +62,7 @@ enum Flows : ubyte { never, gained, cooling }
 @Table("power_steps") struct PowerStepDef
 {
     @Key @Numbered uint id;
+    @Optional @Ref!ClassDef ClassId class_;     /// only for this class, which then has none of the others
     Power power;
     uint from;
     @Ref!SpellDef SpellId spell;
@@ -119,17 +120,21 @@ enum SpellFlag : ubyte
     keepsMarks,         /// ours: counts the marks and leaves them
     usesAllPower,       /// pays all there is, and at least its cost. WoW's Execute does so with rage
     oncePerMatch,       /// ours: used up for good by its first use
+    needsSomebody,      /// ours: refused when nobody stands where it would reach
 }
 
 enum CastBreak : ubyte { move, damageDelays }
 
-enum AuraBreak : ubyte { casting, attack, damage }
+/// helpless is ours: a stun, or whatever else keeps its unit from acting.
+enum AuraBreak : ubyte { casting, attack, damage, helpless }
 /// What kind of effect it is for whoever wants to take it away. Of WoW's SpellDispelType only the kinds that we use, in the order of `dispel_types`.
 enum DispelType : ubyte { none, magic, poison }
 
 @Table("spells") struct SpellDef
 {
     @Key SpellId id;
+    /// Ours: another form of that spell's button, see forms.d. Both share the cooldown and the stored uses, which have the id of that spell.
+    @Optional @Ref!SpellDef SpellId formOf;
     Schools schools;
     Defense defense;
     Mechanic mechanic;
@@ -146,6 +151,9 @@ enum DispelType : ubyte { none, magic, poison }
     uint castMs, cooldownMs, globalCooldownMs;
     ubyte maxUses;
     uint rechargeMs;
+    ubyte takesUses = 1;        /// ours, with maxUses: so many at once
+    ubyte missiles;             /// ours: so many are shared evenly among all whom it reaches, and a wall stops each
+    uint missileGapMs;          /// between one and the next
     float spreadRadius = 0;
     float range = 0;
     float minRange = 0;
@@ -180,6 +188,7 @@ enum EffectKind : ubyte
     jamLast,            /// ours: the ability that the target used last is not ready for this many milliseconds
     spendAura,          /// ours: the caster's own aura with a tag in affects goes from the target and sets off triggerSpell
     knockBack,          /// effect 98, KNOCK_BACK: away from the caster, without damage
+    breakShields,       /// ours: uses up every absorb on the target, as if by damage
 }
 
 enum AuraKind : ubyte
@@ -212,6 +221,8 @@ enum AuraKind : ubyte
     stores,                         /// ours: what its unit's shield with a tag in affects takes becomes stacks of triggerSpell, this share of it
     eats,                           /// ours: the next spell of its unit that a silence would stop does nothing but cost, and its caster gets triggerSpell. Up to snapsAt
     counter,                        /// ours: the next ability that an enemy lands does nothing, ends it and sets off triggerSpell on its unit
+    overrides,                      /// aura 332, OVERRIDE_ACTIONBAR_SPELLS: the button of the spell that triggerSpell is a form of becomes triggerSpell. Ours: from needsPower on
+    unslowed,                       /// ours: nothing slows its unit, and a slow that is on it waits
 }
 
 enum SpellProperty : ubyte
@@ -230,8 +241,11 @@ enum SpellProperty : ubyte
 enum TargetState : ubyte { any, frozen, bleeding, infested }
 
 /// ally: whoever of one's own side is chosen, also oneself (WoW's target 21). allies: all of them in the circle, with the caster (30).
-enum Shape : ubyte { caster, target, circle, zone, ally, allies }
-enum DisplaceDirection : ubyte { none, towardTarget, awayFromTarget, fromInput, awayFromCaster, towardCaster, throughTarget, towardAlly }
+/// ahead: every enemy in the circle whom the caster has before it (24, a cone of combat_rules.castArc).
+enum Shape : ubyte { caster, target, circle, zone, ally, allies, ahead }
+/// fromInput needs a direction from the player. asRunning and toWall take that one, or else the way the caster looks. toWall ends at the first wall,
+/// and there must be one within travelDistance.
+enum DisplaceDirection : ubyte { none, towardTarget, awayFromTarget, fromInput, awayFromCaster, towardCaster, throughTarget, towardAlly, asRunning, toWall }
 
 struct TargetRule
 {
@@ -252,12 +266,14 @@ struct TargetRule
     float travelSpeed = 0, travelDistance = 0;
     float snapsAt = 0;          /// ours, tether and eats: further than this from its caster it breaks. A tether then sets off triggerSpell
     float travelStart = 1;      /// ours, the speed at the start as a share of the average. It changes evenly to 2 minus this
+    bool fromAir;               /// ours, displace: also during a jump or a fall
     ushort travelWaitMs;        /// ours, stands this long first. Then the spell's other effects reach the target
     float min = 0, max = 0;
     bool divided;               /// ours, allies: the amount is divided evenly among the wounded, and nobody else gets any
     float perLevel = 0, perComboPoint = 0;
     float perPowerPoint = 0;    /// for each point of its power that the caster has at the launch
-    uint needsPower;            /// ours: this effect only happens if the caster has so much of the spell's power at the launch
+    /// Ours: this effect only happens if the caster has so much of the spell's power at the launch. overrides: only while its unit has so much of its class's power.
+    uint needsPower;
     float spellPowerShare = 0, attackPowerShare = 0;
     float attackPowerPerComboMin = 0, attackPowerPerComboMax = 0;
     bool atMaxStacks;
@@ -265,6 +281,7 @@ struct TargetRule
     float grows = 0;            /// ours, periodicDamage: each tick is so much stronger than the one before
     bool frontOnly;             /// ours, absorb: only what comes from in front of its unit
     bool sendsBack;             /// ours, counter: and the ability strikes whoever used it. After Spell Reflection 23920
+    uint locksMs;               /// ours, counter: what it took is not ready for its owner for this long
     uint periodMs;
     /// What it sets off: periodicTrigger in every period. Ours: awayFromCaster when a wall stops the thrown one, tether when it snaps, counter when it is used up.
     @Optional @Ref!SpellDef SpellId triggerSpell;
@@ -291,7 +308,8 @@ struct TargetRule
 }
 
 enum ZoneStart : ubyte { beforeLaunch, broken, launched }
-enum ZonePlace : ubyte { caster, target }
+/// path: along the way that its spell has carried its owner, a line that is laid down when that ends.
+enum ZonePlace : ubyte { caster, target, path }
 enum ZoneShape : ubyte { circle, line }
 
 /// Ours. A place on the ground that belongs to a spell. Whose feet are inside, is inside.
@@ -363,14 +381,14 @@ enum ProcOn : ubyte { spell, mainHand, offHand, periodic, broken, expired, full 
     bool beforeFighting;        /// may stay empty, and closes for a unit once that has fought or used an ability
 }
 
-/// A passive spell that a unit has only when its player chose it. One in each row.
+/// A spell that a unit has only when its player chose it. One in each row. A passive works at once, and any other gets a button.
 @Table("talents") struct TalentDef
 {
     @Key TalentId id;
     @Optional @Ref!ClassDef ClassId class_;     /// none: every class can choose it
     @Ref!TalentRowDef TalentRowId row;
     @Ref!SpellDef SpellId spell;
-    uint laterMs;               /// this long after the match began laterSpell takes the place of spell
+    uint laterMs;               /// this long after the match began laterSpell takes the place of spell. Both are passive
     @Optional @Ref!SpellDef SpellId laterSpell;
 }
 

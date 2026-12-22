@@ -20,3 +20,29 @@ power = heat
 from = 100
 spell = machine_overheated
 empties = true
+
+# The melee has steps of its own: nothing empties it but an alarm that nobody answered
+
+[machine_melee_warm]
+class = machine_melee
+power = heat
+from = 25
+spell = machine_warm
+
+[machine_melee_hot]
+class = machine_melee
+power = heat
+from = 50
+spell = machine_hot
+
+[machine_melee_glowing]
+class = machine_melee
+power = heat
+from = 75
+spell = machine_glowing
+
+[machine_melee_alarm]
+class = machine_melee
+power = heat
+from = 100
+spell = machine_alarm

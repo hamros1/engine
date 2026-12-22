@@ -1,17 +1,18 @@
 /// One Studio partner operating its own controls. It cannot see the human's commands.
 module engine.apps.studio.practice;
 
-import engine.apps.studio.practiceways : breaksByStep, counters, leftBehind, open;
-import engine.core.math : dot, length, normalized, Vec3;
+import engine.apps.studio.practiceways : breaksByStep, counters, leftBehind, open, reachOf, seesLine;
+import engine.core.math : length, Vec3;
 import engine.core.random : Random;
 import engine.core.table : Key, Numbered, Ref, Table;
 import engine.core.time : fromMs, Ticks, ticksPerSecond;
 import engine.game.auras : hasAura;
 import engine.game.cast_ : whyNot;
 import engine.game.control : Button, MoveInput, moveOf;
-import engine.game.defs : AuraKind, EffectKind, ClassDef, ClassId, DisplaceDirection, SpellDef, SpellFlag, SpellId, Stat, ZoneShape, ZoneStart;
+import engine.game.defs : AuraKind, ClassDef, ClassId, EffectKind, SpellDef, SpellFlag, SpellId, Stat;
 import engine.game.events : CastFailure;
-import engine.game.rules : Rules;
+import engine.game.forms : buttonsOf, current;
+import engine.game.rules : isSteered, Rules;
 import engine.game.channel : heldBy;
 import engine.game.marks : marksOn;
 import engine.game.sight : isSmoked;
@@ -20,8 +21,7 @@ import engine.game.step : ChooseTalent, Command, StopCasting, UseSpell;
 import engine.game.talents : isFor;
 import engine.game.unit : Unit, UnitId;
 import engine.game.world : World;
-import engine.game.zones : inside;
-import std.algorithm : any, filter, max, min;
+import std.algorithm : any, canFind, filter, max, min;
 import std.array : array;
 import std.math : atan2, cos, PI, sin;
 
@@ -38,6 +38,7 @@ import std.math : atan2, cos, PI, sin;
 
 /// Ready: whenever it can. The others also wait for what they name.
 enum When : ubyte { ready, enemyCasts, enemyClose, enemyFar, hurt, stunned, slowed, hot,
+    full,                           /// no more of its power fits in, and the enemy is within reach of the move
     primed,                         /// what the move spends is on the enemy
     friendHurt, friendInDanger }   /// oneself too, if the spell allows that
 
@@ -57,7 +58,7 @@ private struct Seen
     Vec3 position;
     SpellId spell;                  /// what the enemy winds up, if it can hurt
     long elapsed, length;           /// of its bar, in steps
-    bool hurt, stunned, slowed, hot;    /// of its own body. hot: at least 60% of its power
+    bool hurt, stunned, slowed, hot, full;  /// of its own body. hot: at least 60% of its power, full: all of it
     UnitId weakest, weakestFriend;  /// on its side, with the least health, and the same without itself
     int weakestPercent = 100, friendPercent = 100;
 }
@@ -107,8 +108,7 @@ final class Practice
         foreach (i, ref move; moves)
         {
             enforce(!i || moves[i - 1].order != move.order, text(name, " has two moves with the order ", move.order));
-            enforce(rules.tables.classSpells.any!(known => known.class_ == row.class_ && known.spell == move.spell)
-                && !rules.isPassive(move.spell), text(name, " does not know the spell of move ", move.order));
+            enforce(buttonsOf(rules, row.class_, 80).canFind(move.spell), text(name, " does not know the spell of move ", move.order));
         }
     }
 
@@ -160,7 +160,7 @@ final class Practice
         const to = seen.position - unit.body_.position;
         const facing = to.x || to.y ? cast(float) atan2(to.y, to.x) : unit.body_.facing;
         Vec3 aside;
-        if (seesLine(world, unit, aside))
+        if (seesLine(world, unit, row.reactMs, aside))
             return steer(self, aside == unit.body_.position ? still(facing) : towards(world, unit.body_.position, aside));
         const gap = length(to);
         const answers = watch(seen);
@@ -179,14 +179,15 @@ final class Practice
         const wary = hides || flees(world, unit, gap, world.rules.combat.meleeReachMin);
         // After a fake first look for something without a wind-up.
         foreach (anything; feinted ? [false, true] : [true])
-            foreach (ref move; moves)
+            foreach (known; moves)
             {
+                const move = PracticeMoveDef(known.id, known.practice, known.order, current(world, unit, known.spell), known.when);
                 const spell = world.rules.spell(move.spell);
                 if (spell.castMs && (!anything || wary && breaksByStep(world.rules, move.spell)) || !fits(world, unit, enemy, seen, move, gap, answers))
                     continue;
                 MoveInput travel;
                 if (auto effect = world.rules.displacement(move.spell))
-                    if (effect.direction == DisplaceDirection.fromInput)
+                    if (isSteered(effect.direction))
                     {
                         const ahead = move.when == When.enemyFar;
                         if (ahead && gap < effect.travelDistance)
@@ -250,44 +251,6 @@ final class Practice
         return commands[];
     }
 
-    /// Does an enemy's line lie there, and has it had the time to see that? Then the nearest way out, or this place until it is over.
-    private bool seesLine(const World world, const ref Unit unit, out Vec3 aside) const
-    {
-        enum float margin = 0.5f;       // ours, yards beyond the edge
-        const at = unit.body_.position;
-        foreach (ref zone; world.zones)
-        {
-            const def = world.rules.zone(zone.def);
-            if (def.shape != ZoneShape.line && !def.endSpell || zone.side == unit.side || world.now - zone.begins < fromMs(row.reactMs))
-                continue;
-            if (def.shape != ZoneShape.line)
-            {
-                const way = Vec3(at.x - zone.at.x, at.y - zone.at.y, 0);
-                aside = zone.at + (length(way) > 0 ? way / length(way) : Vec3(1, 0, 0)) * (def.radius + margin);
-                if (inside(def, zone, at) && open(world, at, aside))
-                    return true;
-                continue;
-            }
-            aside = at;
-            if (!inside(def, zone, at))
-            {
-                if (def.start == ZoneStart.launched)
-                    continue;       // it stays where it is
-                return true;
-            }
-            const left = Vec3(-sin(zone.facing), cos(zone.facing), 0);
-            const across = dot(at - zone.at, left);
-            foreach (sign; across < 0 ? [-1, 1] : [1, -1])
-            {
-                aside = at + left * (sign * (def.width / 2 + margin) - across);
-                if (open(world, at, aside))
-                    return true;
-            }
-            return true;
-        }
-        return false;
-    }
-
     /// Notes this step and returns the one that has reached the mind by now.
     private Seen remember(const World world, const ref Unit unit, const ref Unit target)
     {
@@ -295,6 +258,7 @@ final class Practice
             slowed: hasAura(world, unit, AuraKind.speedDown) || hasAura(world, unit, AuraKind.root)};
         const power = world.rules.class_(unit.class_).power;
         now.hot = unit.powers[power].whole * 5 >= world.maximumOf(unit, power) * 3;
+        now.full = unit.powers[power].whole >= world.maximumOf(unit, power);
         foreach (ref friend; world.units)
             if (mayHelp(unit, friend))
             {
@@ -397,6 +361,7 @@ final class Practice
                 return false;
             case When.slowed: return seen.slowed;
             case When.hot: return seen.hot;
+            case When.full: return seen.full && gap <= reachOf(world.rules, move.spell);
             case When.stunned: return seen.stunned && hasAura(world, unit, AuraKind.stun);
             case When.ready:        // not again while the last one still works
                 return !world.unit(enemy).auras.any!(aura => aura.caster == unit.id && aura.spell == move.spell);

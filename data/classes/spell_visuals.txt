@@ -587,3 +587,99 @@ state = fed_state
 [machine_overdrive_spent]
 spell = machine_overdrive_spent
 state = overheated_state
+
+# The machine melee made again. Ours
+
+[machine_barrage]
+spell = machine_barrage
+state = barrage_state
+
+[machine_barrage_blow]
+spell = machine_barrage_blow
+launch = barrage_blow
+impact = strike_impact
+
+[machine_reel]
+spell = machine_reel
+launch = launcher_launch
+impact = launcher_impact
+
+[machine_shock_palm]
+spell = machine_shock_palm
+impact = palm_impact
+state = palm_state
+
+[machine_shock_burst]
+spell = machine_shock_burst
+impact = shock_burst
+
+[machine_burning_rush]
+spell = machine_burning_rush
+launch = rush_launch
+ground = burning_place
+
+[machine_burning]
+spell = machine_burning
+impact = burning_impact
+
+[machine_meltdown]
+spell = machine_meltdown
+launch = meltdown_launch
+impact = meltdown_impact
+
+[machine_core_shot]
+spell = machine_core_shot
+aim = core_aim
+launch = core_launch
+impact = core_impact
+state = core_state
+
+[machine_twin_core_shot]
+spell = machine_twin_core_shot
+aim = core_aim
+launch = twin_launch
+impact = core_impact
+state = core_state
+
+[machine_missiles]
+spell = machine_missiles
+launch = missiles_launch
+impact = missile_impact
+swarm = missile_flight
+
+[machine_pile_bunker]
+spell = machine_pile_bunker
+aim = bunker_aim
+impact = bunker_impact
+
+[machine_grapple]
+spell = machine_grapple
+launch = grapple_launch
+
+[machine_full_burst]
+spell = machine_full_burst
+launch = full_burst_launch
+impact = full_burst_impact
+
+[machine_shed_armour]
+spell = machine_shed_armour
+launch = shed_launch
+state = shed_state
+
+[machine_locking_sink]
+spell = machine_locking_sink
+state = sink_state
+
+[machine_afterburner]
+spell = machine_afterburner
+launch = afterburner_launch
+
+[machine_alarm]
+spell = machine_alarm
+impact = alarm_impact
+state = alarm_state
+
+[machine_shutdown]
+spell = machine_shutdown
+impact = shutdown_impact
+state = shutdown_state

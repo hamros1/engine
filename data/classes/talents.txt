@@ -95,3 +95,41 @@ laterSpell = late_vow_kept
 id = 16
 row = vow
 spell = blood_vow
+
+# The machine body, melee. Of each two, one is a new button
+
+[machine_melee_full_burst]
+id = 17
+class = machine_melee
+row = attack
+spell = machine_full_burst
+
+[machine_melee_both_fists]
+id = 18
+class = machine_melee
+row = attack
+spell = machine_both_fists
+
+[machine_melee_shed_armour]
+id = 19
+class = machine_melee
+row = defence
+spell = machine_shed_armour
+
+[machine_melee_attack_barrier]
+id = 20
+class = machine_melee
+row = defence
+spell = machine_attack_barrier
+
+[machine_melee_afterburner]
+id = 21
+class = machine_melee
+row = movement
+spell = machine_afterburner
+
+[machine_melee_two_wires]
+id = 22
+class = machine_melee
+row = movement
+spell = machine_two_wires

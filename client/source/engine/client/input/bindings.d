@@ -5,6 +5,7 @@ import engine.core.ids : Id;
 import engine.core.input : InputEvent, Key, MouseButton;
 import engine.core.table : MaxLength, Numbered, Ref, Table;
 import row = engine.core.table;
+import engine.uimodel.views : barPlaces;
 import std.conv : text, to;
 
 alias CommandId = Id!"command";
@@ -21,7 +22,7 @@ enum Doing : ubyte
 {
     @(row.Key) @Numbered CommandId id;
     Doing does;
-    ubyte slot;                     /// from 1 to 12, for Doing.slot. Member: 1 is the player, and then their side
+    ubyte slot;                     /// from 1, for Doing.slot. 13 is the first of the second row. Member: 1 is the player, and then their side
     @MaxLength(40) string title;
 }
 
@@ -86,8 +87,8 @@ final class Bindings
         this.commands = commands;
         this.names = names;
         foreach (ref command; commands)
-            if ((command.does == Doing.slot || command.does == Doing.member) != (command.slot >= 1 && command.slot <= 12))
-                throw new Exception("commands: " ~ command.title ~ " needs a slot from 1 to 12, or none");
+            if ((command.does == Doing.slot || command.does == Doing.member) != (command.slot >= 1 && command.slot <= barPlaces))
+                throw new Exception("commands: " ~ command.title ~ " needs a slot, or none");
         chords.length = commands.length;
         foreach (ref row; defaults)
         {
@@ -225,7 +226,7 @@ final class Bindings
     string slotLabel(size_t slot) const
     {
         foreach (i, ref command; commands)
-            if (command.slot == slot + 1)
+            if (command.does == Doing.slot && command.slot == slot + 1)
                 return label(chords[i][0], true);
         return "";
     }

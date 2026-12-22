@@ -113,7 +113,7 @@ bool mayTurn(const World world, const ref Unit unit) @safe
 /// Of several changes of speed only the strongest increase and the strongest decrease count.
 MoveLimits limitsOf(const World world, const ref Unit unit) @safe
 {
-    const up = strongest(world, unit, AuraKind.speedUp), down = strongest(world, unit, AuraKind.speedDown);
+    const up = strongest(world, unit, AuraKind.speedUp), down = hasAura(world, unit, AuraKind.unslowed) ? 0 : strongest(world, unit, AuraKind.speedDown);
     const slow = 1 - min(down, 100) / 100;
     MoveLimits limits = {
         held: hasAura(world, unit, AuraKind.stun) || hasAura(world, unit, AuraKind.root)

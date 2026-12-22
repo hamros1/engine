@@ -61,3 +61,7 @@ height = 3.4
 [machine_vent]
 spell = machine_vent
 colour = 255, 120, 30
+
+[machine_burning_rush]
+spell = machine_burning_rush
+colour = 255, 110, 20

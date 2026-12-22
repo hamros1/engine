@@ -8,10 +8,11 @@ import engine.client.play : Play;
 import engine.game.cast_ : mayQueue, whyNot;
 import engine.game.defs : SpellId;
 import engine.game.events : CastFailure;
+import engine.game.forms : current;
 import engine.game.space : mayAttack;
 import engine.game.step : StartAttack, StopCasting;
 import engine.game.unit : UnitId;
-import engine.uimodel.views : MacroView, ScreenView;
+import engine.uimodel.views : barPlaces, MacroView, ScreenView;
 
 final class MacroUse
 {
@@ -61,9 +62,10 @@ final class MacroUse
                 break;
             case Does.cast_:
                 const unit = &play.world.unit(play.own);
-                const spell = play.presentation.models.named(play.world.rules, unit.class_, title);
-                if (!spell)
+                const button = play.presentation.models.named(play.world.rules, unit.class_, title);
+                if (!button)
                     break;              // of another class
+                const spell = current(play.world, *unit, button);
                 const global = play.world.rules.spell(spell).globalCooldownMs > 0;
                 if (global && usedGlobal)
                     break;
@@ -142,11 +144,11 @@ final class MacroUse
     }
 
     /// View makes the picture of the fight for these abilities, each with its own target. The macros around them are added here.
-    ScreenView screen(scope ScreenView delegate(const ref SpellId[12] abilities, const UnitId[] targets) view)
+    ScreenView screen(scope ScreenView delegate(const ref SpellId[barPlaces] abilities, const UnitId[] targets) view)
     {
         const class_ = play.world.unit(play.own).class_;
-        SpellId[12] abilities;
-        UnitId[12] targets = play.targeting.target;
+        SpellId[barPlaces] abilities;
+        UnitId[barPlaces] targets = play.targeting.target;
         foreach (i, place; play.bar)
             abilities[i] = place.macro_ ? abilityOf(play.macros.at(class_, place.macro_), targets[i]) : place.spell;
         auto screen = view(abilities, targets);

@@ -149,3 +149,21 @@ count = 3
 away = 3.5
 durationMs = 4000
 touchSpell = machine_shell
+
+[machine_burning_rush]
+spell = machine_burning_rush
+start = launched
+shape = line
+place = path
+width = 4
+enemySpell = machine_burning
+periodMs = 500
+durationMs = 4000
+
+[machine_twin_core_shot]
+spell = machine_twin_core_shot
+start = beforeLaunch
+leadMs = 700
+shape = line
+length = 30
+width = 4

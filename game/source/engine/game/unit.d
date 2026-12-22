@@ -40,6 +40,7 @@ struct Rush
     SpellId spell;
     Travel path;            /// as it was after the last step
     Vec3 from;              /// where the unit was then
+    Vec3 start;
     UnitId[] passed;
 }
 

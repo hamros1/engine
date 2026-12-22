@@ -2,7 +2,8 @@
 module engine.game.world;
 
 import engine.core.random : Random;
-import engine.core.time : Tick;
+import engine.core.math : Vec3;
+import engine.core.time : Tick, Ticks;
 import engine.game.auras : addPassives;
 import engine.game.collision : CollisionMap;
 import engine.game.defs;
@@ -28,6 +29,8 @@ struct Projectile
     SpellId spell;
     Impact impact;
     Tick arrives;
+    Ticks waits;            /// of several missiles: this long behind the first
+    Vec3 from;              /// likewise: where its caster stood
 }
 
 final class World

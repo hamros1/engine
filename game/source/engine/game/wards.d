@@ -37,6 +37,7 @@ struct Counter
 {
     SpellId gives;
     bool sendsBack;
+    uint locksMs;
 }
 
 Counter takeCounter(World world, ref Unit target)
@@ -48,7 +49,7 @@ Counter takeCounter(World world, ref Unit target)
             if (def.aura != AuraKind.counter)
                 continue;
             removeAura(world, target, aura.id, AuraEnd.broken);
-            return Counter(def.triggerSpell, def.sendsBack);
+            return Counter(def.triggerSpell, def.sendsBack, def.locksMs);
         }
     return Counter.init;
 }

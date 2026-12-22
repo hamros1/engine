@@ -811,3 +811,138 @@ sound = magic1
 spell = curse_jackpot
 moment = land
 sound = slice_and_dice
+
+[machine_barrage_blow_launch]
+spell = machine_barrage_blow
+moment = launch
+sound = swing
+
+[machine_barrage_blow_land]
+spell = machine_barrage_blow
+moment = land
+sound = kick
+
+[machine_reel_launch]
+spell = machine_reel
+moment = launch
+sound = magic1
+
+[machine_reel_land]
+spell = machine_reel
+moment = land
+sound = kidney_shot
+
+[machine_shock_palm_launch]
+spell = machine_shock_palm
+moment = launch
+sound = swing
+
+[machine_shock_palm_land]
+spell = machine_shock_palm
+moment = land
+sound = kidney_shot
+
+[machine_shock_burst_land]
+spell = machine_shock_burst
+moment = land
+sound = magic1
+
+[machine_burning_rush_launch]
+spell = machine_burning_rush
+moment = launch
+sound = sprint
+
+[machine_meltdown_launch]
+spell = machine_meltdown
+moment = launch
+sound = magic1
+
+[machine_core_shot_aim]
+spell = machine_core_shot
+moment = aim
+sound = spell
+
+[machine_core_shot_launch]
+spell = machine_core_shot
+moment = launch
+sound = magic1
+
+[machine_core_shot_land]
+spell = machine_core_shot
+moment = land
+sound = kidney_shot
+
+[machine_twin_core_shot_aim]
+spell = machine_twin_core_shot
+moment = aim
+sound = spell
+
+[machine_twin_core_shot_launch]
+spell = machine_twin_core_shot
+moment = launch
+sound = magic1
+
+[machine_twin_core_shot_land]
+spell = machine_twin_core_shot
+moment = land
+sound = kidney_shot
+
+[machine_missiles_launch]
+spell = machine_missiles
+moment = launch
+sound = slice_and_dice
+
+[machine_missiles_land]
+spell = machine_missiles
+moment = land
+sound = kick
+
+[machine_pile_bunker_aim]
+spell = machine_pile_bunker
+moment = aim
+sound = spell
+
+[machine_pile_bunker_land]
+spell = machine_pile_bunker
+moment = land
+sound = kidney_shot
+
+[machine_grapple_launch]
+spell = machine_grapple
+moment = launch
+sound = evasion
+
+[machine_full_burst_launch]
+spell = machine_full_burst
+moment = launch
+sound = magic1
+
+[machine_full_burst_land]
+spell = machine_full_burst
+moment = land
+sound = kidney_shot
+
+[machine_shed_armour_launch]
+spell = machine_shed_armour
+moment = launch
+sound = evasion
+
+[machine_locking_sink_launch]
+spell = machine_locking_sink
+moment = launch
+sound = evasion
+
+[machine_afterburner_launch]
+spell = machine_afterburner
+moment = launch
+sound = sprint
+
+[machine_alarm_land]
+spell = machine_alarm
+moment = land
+sound = alarm
+
+[machine_shutdown_land]
+spell = machine_shutdown
+moment = land
+sound = shutdown
