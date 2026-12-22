@@ -498,3 +498,63 @@ property, so the root of Burst stayed and Bind came off. Tithe paid nothing for 
 **Said too little about before,** found by the review: Hamstring also does weapon damage and 200. Heat comes with the press, so a miss heats too. Reboot and Overdrive have no global cooldown. Lunge holds for at most 0.9 s instead of 0.6, and is refused while your physical school is locked. The pieces of a Harden, and Rush, count only within 2 yards of height.
 
 **Changed after the review:** Open Core's 35 yards are now measured from middle to middle, as long as its line. A key without a name on the American keyboard can be bound. One damaged line in a file in `local` no longer costs the rest, and parts of the interface cannot be lost outside the window. The key screen has two columns.
+
+## 7. Page: our own stats, Vows and Release (PROPOSAL, not agreed)
+
+22 December 2026. The user agreed to the direction; every name and number here waits for a yes. **Now:** each class has a WoW rogue's or mage's level 80 with season 8 gear: 23 stats, of which a player sees none.
+A melee fighter avoids about a third of all blows from the front by luck, and more than a third of their own are critical. WoW does it so because gear has to be worth collecting. Here gear is equal for everyone.
+
+**Five stats, 1 to 10. 5 is ordinary, and each spec has 25 in all.** In anime: the ratings of the fighters in *Naruto*'s data books. That comparison still has to be read up before building.
+
+| Stat | One point more or less than 5 |
+|---|---|
+| **Body** | 20,000 health. At 5: 300,000 |
+| **Force** | 4% damage and healing |
+| **Speed** | 2% faster running, 3% faster attacks and shorter global cooldown of melee |
+| **Control** | Casts 3% shorter; stuns, roots, slows and silences on you 3% shorter |
+| **Spirit** | Strain, Heat's cooling, Pressure and Malice 6% faster |
+
+| Spec | Body | Force | Speed | Control | Spirit |
+|---|---|---|---|---|---|
+| Living weapon, melee | 6 | 6 | 6 | 3 | 4 |
+| Living weapon, caster | 5 | 6 | 4 | 6 | 4 |
+| Living weapon, healer | 6 | 4 | 4 | 6 | 5 |
+| Machine body, melee | 5 | 6 | 8 | 3 | 3 |
+| Machine body, caster | 4 | 5 | 6 | 6 | 4 |
+| Curse user, melee | 6 | 6 | 5 | 3 | 5 |
+| Curse user, caster | 4 | 6 | 4 | 5 | 6 |
+| Curse user, healer | 5 | 4 | 4 | 6 | 6 |
+| Psychic, caster | 3 | 7 | 3 | 7 | 5 |
+| Psychic, support | 5 | 4 | 4 | 7 | 5 |
+
+**No luck in who is hit.** No misses, dodges, parries, armour or resilience. Walls, reach, facing, shields, counters and dashes remain.
+**Critical hits are earned:** a direct hit is critical, 50% more, when the target is stunned, thrown through the air or held against a wall, and otherwise never. In anime: Black Flash (*Jujutsu Kaisen*) is a hit at the perfect moment.
+**Numbers ten times larger.** Each ability gets one plain number: what it does now on average, with its critical hits and what armour and avoidance took off, times ten. Each hit varies by 5%. Fights should last as long as today, and the measured fights must show it.
+
+**Vows,** one or none, chosen before the match and shown on the frame. In anime: the vows of *Hunter x Hunter* and *Jujutsu Kaisen*.
+
+| Vow | The limit | What it gives | After |
+|---|---|---|---|
+| **Rooted Vow** | No Dash | 15% more damage and healing | Chain Jail (*Hunter x Hunter*): the harsher the limit, the stronger |
+| **Open Vow** | The enemy sees your cooldowns | Your cooldowns are 10% shorter | Revealing one's hand (*Jujutsu Kaisen*) |
+| **Late Vow** | 10% less damage in the first 30 s of a round | 15% more after that | Overtime (*Jujutsu Kaisen*) |
+| **Blood Vow** | Each ability with a cooldown costs 2% of your health; it cannot kill you | Class power comes 30% faster | Emperor Time (*Hunter x Hunter*) |
+
+**Release,** key G, once in a match, only at half health or less. **8 s:** 20% more damage and healing, 15% faster, class power twice as fast. **Then 6 s spent:** 30% less damage, 20% slower, no class power. Nothing ends it early, and it does not free from stuns.
+The answer to it: get away or counter for 8 s, then strike. On the body: armour grows over the living weapon (*Tokyo Ghoul*, Kakuja), the machine burns red and leaves a trail (*Gundam 00*, Trans-Am), the psychic's hair and stones rise (*Mob Psycho 100*), signs creep over the curse user's skin (*Naruto*, the cursed seal).
+
+**In the code:** five stats beside WoW's, and conversions in rows. The set `wow` keeps WoW's stats for testing the rules. New rows for vows; Release is an ordinary spell. New names: `body`, `force`, `speed`, `control`, `vows`, `release`, `spent`.
+**Drop it if:** a Vow is always or never taken; Release only helps whoever is already winning; nobody can tell the specs apart by their stats.
+
+## 8. Page: the ideas from anime, first four (PROPOSAL, not agreed)
+
+The user approved the ideas for now (22 December 2026). These are their names and numbers, already ten times larger. Built after section 7.
+
+| Name | What it does | After |
+|---|---|---|
+| **Second Impact** (curse user, melee) | Every Cut strikes the same place again after 0.5 s for 40%, seen as a black flash. **Replaces "every third Cut",** which has no counterpart | Divergent Fist |
+| **Jackpot** (curse user, caster) | In the Domain each of your abilities has 1 chance in 4 to come back at once and for free. After three failures the fourth always does. At most three in a row | Idle Death Gamble |
+| **Stored Blows** (living weapon) | Harden keeps 40% of what it takes, up to 25,000. The next Impale within 6 s adds it. The plates glow brighter the more is inside | Fat Absorption |
+| **Hot Shells** (machine, melee) | Vent leaves three hot images around you for 4 s. Whoever touches one takes 8,000 and it is gone | M.E.P.E., *Gundam F91* |
+
+Later, each with its own page: marks that make the enemy heavier, the circle of shared wounds, the wound-up Impale, and breaking Collapse's ball, which needs something on the ground that can be hit.

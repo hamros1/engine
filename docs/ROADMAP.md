@@ -56,6 +56,7 @@ Then each row below is a small batch of its own.
 15. **Built 22 December 2026 on the branch `trial`, to be played:** counters, Ghost, Blur, leaps, third blows, lucky moments, casting on the move, heavier movements and effects. Ask: Can you answer a blow in time? Does a caster still get away? Do you see it when somebody is lucky? Which effect hides too much?
     **The user's rule from now on:** whatever is borrowed needs a direct version of itself in anime ([audit 23](audit/audit-23-talents-and-anime.md)).
 16. **After the trial, the user's order (22 December 2026):** first the stats, redesigned away from WoW's and towards ninja anime, on a page of their own before anything is built. **Bigger numbers, about ten times, are wanted:** the user calls them what was missing to make it fun. Then rubble as cover, burrowing, the star that returns and the beast.
+    The page is written and waits for the user: [PLANS](PLANS.md#7-page-our-own-stats-vows-and-release-proposal-not-agreed).
 17. **Then, needs answers first:** the control point. [Audit 22](audit/audit-22-objectives.md) has the research, a proposal and three questions.
 18. **The ideas from audit 23,** approved for now (22 December 2026): [IDEAS](IDEAS.md#from-wows-talents-with-a-counterpart-in-anime). Their place in the order is open; after the stats, so that their numbers are made once.
 19. Wind, and what was left out above.
