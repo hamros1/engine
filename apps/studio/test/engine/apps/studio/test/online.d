@@ -51,12 +51,14 @@ package final class Pair
     Matches matches;
     Online[2] connections;
     Fight[2] windows;
+    private Online[] standing;
     double seconds = 0;
     uint steps;
 
     this(bool delayed, ClassId first = rogue, ClassId second = mage, float apart = 32, string set = "", Side[] sides = null,
         ulong battleSeed = 2, bool reverse = false, float rightFacing = float.nan, float leftX = float.nan,
-        bool helloAtZero = false, string ownBars = "", string ownMacros = "")
+        bool helloAtZero = false, string ownBars = "", string ownMacros = "", ClassId[] others = null)
+    in (others.length % 2 == 0)     // a friend of the first, a friend of the second, and so on. They log in and only stand there
     {
         // Match a recording with the handshake already at the gate at step zero.
         if (helloAtZero)
@@ -80,8 +82,10 @@ package final class Pair
         if (reverse)
             swap(left, right);
         auto plan = MatchPlan(areas.areas[0], rules, place.collision, rules.tables.matchModes[0].id, 1, [left, right]);
+        plan.perSide = cast(uint)(1 + others.length / 2);
         gate = new Gate(GateRules.init, ticket => Admission(true, ticket[0]));
-        matches = new Matches(plan, account => account == 'A' ? Character("First", first, 80) : Character("Second", second, 80), battleSeed - 1);
+        matches = new Matches(plan, account => account >= 'C' ? Character("Other", others[cast(size_t) account - 'C'], 80)
+            : account == 'A' ? Character("First", first, 80) : Character("Second", second, 80), battleSeed - 1);
 
         // 498 units on the real actionBar row, even in a tall half-window.
         assert(abs(hudOf(looks, content).fitBar(684) - 684.0 / 498) < 0.00001);
@@ -135,6 +139,13 @@ package final class Pair
             seconds = 0;
             foreach (connection; connections)
                 connection.flush();
+        }
+        foreach (i, class_; others)
+        {
+            auto pair = memoryPair();
+            gate.connected(pair.server);
+            standing ~= new Online(pair.client, [cast(char)('C' + i)].idup, rules, place.collision);
+            standing[$ - 1].flush();
         }
         run(40);
     }

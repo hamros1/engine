@@ -163,7 +163,7 @@ unittest // Every version uses everything it has. They keep to the ground and no
     }
     foreach (ref move; Content.named("../..", "free").load!LookTables.practiceMoves)
         if (move.spell != SpellId(72))      // Open Core takes five seconds, and rarely gets them
-            assert(move.spell in used[[caster, melee, machine][move.practice - 1]], text(move.spell));
+            assert(move.practice == 4 || move.spell in used[[caster, melee, machine][move.practice - 1]], text(move.spell));       // for the healer see healer.d
 }
 
 unittest // From a Beam it cannot stop it goes behind the nearest column, and comes back afterwards.
@@ -307,7 +307,7 @@ unittest // R forgets both the visible error and the last notice. The next match
         {
             return new Fight(&place, w.rules, bodies.sides, spellNamesIn(content, rows), Vec3(x, -3, 0),
                 () => new Stage(rows.weaponMotions, rows.spellMotions), looksOf(rows), hud, rows.marks[0].picture,
-                soundsOf(rows), speaker, null, visualsOf(rows), 1, practice);
+                soundsOf(rows), speaker, null, visualsOf(rows), 1, [practice]);
         }
         auto fight = makeFight(-5);
         void tap(Key key)

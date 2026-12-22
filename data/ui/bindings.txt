@@ -128,3 +128,23 @@ key = p
 [n]
 command = talents
 key = n
+
+[f1]
+command = self
+key = f1
+
+[f2]
+command = friend1
+key = f2
+
+[f3]
+command = friend2
+key = f3
+
+[f4]
+command = friend3
+key = f4
+
+[f5]
+command = friend4
+key = f5

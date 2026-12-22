@@ -69,6 +69,9 @@ value = 0.2, 0.6, 1, 1
 [debuffPoison]
 value = 0, 0.6, 0, 1
 
+[healing]   # CombatFeedback.lua
+value = 0, 1, 0, 1
+
 [spellDamage]   # WC:Object/ObjectClient/Unit_C.cpp:370
 value = 1, 0.871, 0, 1
 

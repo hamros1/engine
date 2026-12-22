@@ -10,6 +10,7 @@ import engine.client.errorlines : ErrorLines;
 import engine.client.input.bindings : Bindings, Chord;
 import engine.client.macros : Macros;
 import engine.client.macrowindow : MacroWindow;
+import engine.client.members : Members;
 import engine.client.menu : Menu;
 import engine.client.models : Models;
 import engine.client.otherframe : OtherFrame;
@@ -37,10 +38,10 @@ import std.math : abs, ceil, round, sqrt;
 /// Something of the interface that takes a click.
 struct Spot
 {
-    enum Kind : ubyte { none, button, frame, option, entry, carried, macro_, talent }
+    enum Kind : ubyte { none, button, frame, member, option, entry, carried, macro_, talent }
 
     Kind kind;
-    size_t slot;            /// of a button, or the number of an option of the menu, an entry in the book or something in the window for macros
+    size_t slot;            /// of a button, the unit of a member's frame, or the number of an option of the menu, an entry in the book or something in the window for macros
     FrameOf frame;
 }
 
@@ -69,6 +70,7 @@ final class Hud
     private UnitFrame player;
     private CastBar ownCast;
     private OtherFrame target, focus;
+    private Members friends, enemies;
     private Button[12] buttons;
     private WidgetId combo;
     private WidgetId[2] hit;                /// plain and critical
@@ -96,6 +98,8 @@ final class Hud
         ui[place].scale = focusScale;
         focus = OtherFrame(ui, ui.create("target", place));
         ui[focus.root].offset = Vec2.init;
+        friends = Members(ui, "friends");
+        enemies = Members(ui, "enemies");
         hit = [ui.part(player.root, "hit"), ui.part(player.root, "hitCritical")];
         ownCast = CastBar(ui, ui.create("castBar"));
         ownEffect = BigEffect(ui, ui.part(player.root, "effect"));
@@ -110,7 +114,8 @@ final class Hud
         macros = new MacroWindow(ui, new Macros);
         talents = new TalentWindow(ui);
         recap = new RecapWindow(ui);
-        places = new Places(ui, ["player", "target", "focus", "castBar", "actionBar"], [player.root, target.root, place, ownCast.root, bar]);
+        places = new Places(ui, ["player", "target", "focus", "castBar", "actionBar", "friends", "enemies"],
+            [player.root, target.root, place, ownCast.root, bar, friends.root, enemies.root]);
         menu = new Menu(ui, bindings, book, macros, talents, places);
         carried = Carried(ui);
     }
@@ -151,6 +156,8 @@ final class Hud
             ui[part].text = null;
         ownCast.state = target.cast_.state = focus.cast_.state = CastBar.State.idle;
         plates.clear();
+        friends.clear();
+        enemies.clear();
         foreach (ref button; buttons)
         {
             button.pressed = 0;
@@ -165,10 +172,13 @@ final class Hud
     }
 
     /// What the player took, on the portrait.
-    void struck(string what, bool critical)
+    void struck(string what, bool critical, bool healing = false)
     {
         foreach (i, part; hit)
+        {
             ui[part].text = i == critical ? what : "";
+            ui[part].colour = colour(healing ? "healing" : "white");
+        }
         hitAge = 0;
     }
 
@@ -193,9 +203,19 @@ final class Hud
         plates.renumber(now);
     }
 
-    void plateCastDone(uint unit)
+    /// On the plate, and on the small frame.
+    void unitCastEnded(uint unit, CastEnd how)
     {
-        plates.castDone(unit);
+        if (how == CastEnd.launched)
+            plates.castDone(unit);
+        foreach (list; [&friends, &enemies])
+            list.castEnded(ui, unit, how, how == CastEnd.launched ? colour("castDone") : colour("castStopped"));
+    }
+
+    /// Health that came back, over somebody's head in WoW's green.
+    void healed(Vec3 at, int amount, bool critical)
+    {
+        numbers ~= Number(at, text("+", amount), colour("healing"), critical ? NumberKind.critical : NumberKind.damage);
     }
 
     /// Another target: what the old one did is forgotten.
@@ -291,6 +311,8 @@ final class Hud
             return Spot(Spot.Kind.talent, option);
         if (macros.find(ui, root, [x, y], option))
             return Spot(Spot.Kind.macro_, option);
+        if (const unit = max(friends.unitAt(root), enemies.unitAt(root)))
+            return Spot(Spot.Kind.member, unit);
         const frame = root == player.root ? FrameOf.player : root == target.root ? FrameOf.target : FrameOf.focus;
         return Spot(Spot.Kind.frame, 0, frame);
     }
@@ -302,6 +324,8 @@ final class Hud
         Vec4 castColour(const ref UnitView of) { return colour(of.cast_.shielded ? "castShielded" : "casting"); }
         target.show(ui, view.target, seconds, colour("hostile"), colour("friendly"), castColour(view.target), controlColours);
         focus.show(ui, view.focus, seconds, colour("hostile"), colour("friendly"), castColour(view.focus), controlColours);
+        friends.show(ui, view.friends, seconds, colour("hostile"), colour("friendly"), &castColour, controlColours);
+        enemies.show(ui, view.enemies, seconds, colour("hostile"), colour("friendly"), &castColour, controlColours);
         ownCast.show(ui, view.player.cast_, seconds, castColour(view.player));
 
         ui[combo].shown = view.comboPoints > 0;
@@ -323,7 +347,7 @@ final class Hud
         carried.show(ui, view.book, pointerPosition);
         menu.show(ui, pointerPosition, [colour("white"), colour("title"), colour("grey")]);
         showPlayerAuras(ui, playerAuras, view.player.auras);
-        places.show(ui);
+        places.show(ui, window);
         errors.show(ui, seconds);
         hitAge += seconds;
         ui[hit[0]].alpha = ui[hit[1]].alpha = hitAge < 0.2f ? hitAge / 0.2f : hitAge < 0.9f ? 1 : max(0, 1 - (hitAge - 0.9f) / 0.3f);

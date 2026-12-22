@@ -419,3 +419,48 @@ sound = evasion
 spell = machine_overdrive
 moment = launch
 sound = slice_and_dice
+
+[living_weapon_graft_aim]
+spell = living_weapon_graft
+moment = aim
+sound = spell
+
+[living_weapon_graft_land]
+spell = living_weapon_graft
+moment = land
+sound = magic1
+
+[living_weapon_thread_launch]
+spell = living_weapon_thread
+moment = launch
+sound = magic1
+
+[living_weapon_cocoon_launch]
+spell = living_weapon_cocoon
+moment = launch
+sound = evasion
+
+[living_weapon_cocoon_heal_land]
+spell = living_weapon_cocoon_heal
+moment = land
+sound = magic1
+
+[living_weapon_armour_gift_launch]
+spell = living_weapon_armour_gift
+moment = launch
+sound = evasion
+
+[living_weapon_healer_lunge_launch]
+spell = living_weapon_healer_lunge
+moment = launch
+sound = sprint
+
+[living_weapon_overflow_aim]
+spell = living_weapon_overflow
+moment = aim
+sound = spell
+
+[living_weapon_overflow_land]
+spell = living_weapon_overflow
+moment = land
+sound = magic1

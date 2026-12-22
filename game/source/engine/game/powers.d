@@ -65,23 +65,30 @@ void gainFromLoss(World world, ref Unit source, ref Unit victim, int lost, int a
     if (source.side == victim.side)
         return;
     const health = cast(int) victim.stat(Stat.maxHealth);
-    void award(ref Unit unit, const ref PowerGainDef row, long points)
-    {
-        auto pool = &unit.powers[row.power];
-        const before = pool.whole;
-        const cap = world.maximumOf(unit, row.power) * powerUnit;
-        if (points && pool.parts < cap)
-        {
-            *pool = credited(*pool, points, health, cap);
-            if (pool.whole > before)
-                world.emit(PowerGained(unit.id, row.power, pool.whole - before));
-        }
-    }
     if (source.alive)
         if (auto row = world.rules.secondary(source.class_))
-            award(source, *row, cast(long) lost * row.dealt);
+            award(world, source, row.power, cast(long) lost * row.dealt, health);
     if (auto row = world.rules.secondary(victim.class_))
-        award(victim, *row, cast(long) lost * row.taken + cast(long) absorbed * row.absorbed);
+        award(world, victim, row.power, cast(long) lost * row.taken + cast(long) absorbed * row.absorbed, health);
+}
+
+void gainFromHealing(World world, ref Unit source, const ref Unit patient, int healed) @safe
+{
+    if (source.alive && source.side == patient.side)
+        if (auto row = world.rules.secondary(source.class_))
+            award(world, source, row.power, cast(long) healed * row.healed, cast(int) patient.stat(Stat.maxHealth));
+}
+
+private void award(World world, ref Unit unit, Power power, long points, int health) @safe
+{
+    auto pool = &unit.powers[power];
+    const before = pool.whole;
+    const cap = world.maximumOf(unit, power) * powerUnit;
+    if (!points || pool.parts >= cap)
+        return;
+    *pool = credited(*pool, points, health, cap);
+    if (pool.whole > before)
+        world.emit(PowerGained(unit.id, power, pool.whole - before));
 }
 
 /// All four visible quarters use the same thresholds as the observer's stock.

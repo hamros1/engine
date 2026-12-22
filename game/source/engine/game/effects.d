@@ -8,6 +8,7 @@ import engine.game.combat : leaveCombat;
 import engine.game.damage : apply, Hit;
 import engine.game.defs;
 import engine.game.events;
+import engine.game.heal : heal, moveShield;
 import engine.game.powers : gain, hasten;
 import engine.game.unit;
 import engine.game.world : Impact, World;
@@ -52,10 +53,14 @@ void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell
             gain(world, target, effect.power, cast(int) amount);
             break;
         case EffectKind.healPercent:
-            const maximum = cast(int) target.stat(Stat.maxHealth);
-            const healed = min(cast(int)(maximum * amount / 100), maximum - target.health);
-            target.health += healed;
-            world.emit(Healed(caster.id, target.id, spell.id, healed));
+            heal(world, caster.id, target, spell.id, target.stat(Stat.maxHealth) * amount / 100, Outcome.hit, false);
+            break;
+        case EffectKind.heal:
+            const critical = impact.outcome == Outcome.critical ? world.rules.combat.spellCritFactor : 1;
+            heal(world, caster.id, target, spell.id, amount * critical, impact.outcome, false);
+            break;
+        case EffectKind.moveShield:
+            moveShield(world, caster, target, effect, amount);
             break;
         case EffectKind.hastenPower:
             hasten(world, caster, effect.power, amount);

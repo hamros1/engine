@@ -27,8 +27,9 @@ struct Zone
 
 @safe:
 
-/// Ours: so far above or below still counts, so that nobody on a wall takes what lies at its foot.
-private enum float reach = 2;
+/// Ours: so far above or below still counts, so that nobody on a wall takes what lies at its foot. A line has no such limit: it goes to its target,
+/// who may stand higher, and only a wall stops it.
+package enum float reach = 2;
 
 bool inside(const ref SpellZoneDef def, const ref Zone zone, Vec3 feet) pure nothrow @nogc
 {

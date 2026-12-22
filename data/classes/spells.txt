@@ -199,7 +199,7 @@ cost = 100
 globalCooldownMs = 1500
 castMs = 4000  # Ours, 5,000 until 22 December 2026. The line can be stepped out of
 range = 35
-flags = facesTarget, silenceable
+flags = facesTarget, silenceable, centreRange  # the line is as long, from middle to middle
 castBreaks = move, damageDelays
 
 [living_weapon_wall_hit]  # Ours. What Impale and Open Core do when a wall stops the throw. Nothing avoids it.
@@ -358,6 +358,7 @@ id = 97
 schools = physical
 mechanic = stun
 durationMs = 1000
+flags = cannotCancel
 
 [machine_rush_brake]
 id = 98
@@ -399,7 +400,7 @@ cost = 25
 cooldownMs = 10000
 globalCooldownMs = 1500
 durationMs = 2000
-flags = usesAllPower
+flags = usesAllPower, cannotCancel
 
 [machine_reboot]  # Ours
 tags = machine_all
@@ -439,3 +440,78 @@ flags = cannotCancel
 id = 107
 schools = physical
 flags = cannotCancel
+
+# The living weapon's healer. IDEAS.md and PLANS.md have the plan. All numbers are ours.
+
+[living_weapon_graft]
+id = 108
+schools = nature
+defense = magic
+power = growths
+cost = 1
+castMs = 1500
+globalCooldownMs = 1500
+range = 30
+flags = silenceable
+castBreaks = move, damageDelays
+
+[living_weapon_thread]  # One patient, as with Beacon of Light 53563. It tears when they get too far apart
+id = 109
+schools = nature
+defense = magic
+power = growths
+cost = 1
+globalCooldownMs = 1500
+durationMs = 10000
+range = 25
+flags = othersOnly, onePatient, centreRange
+
+[living_weapon_cocoon]  # After Life Cocoon 142564 and 116849
+id = 110
+schools = nature
+defense = magic
+power = growths
+cost = 2
+cooldownMs = 20000
+globalCooldownMs = 1500
+durationMs = 5000
+range = 30
+
+[living_weapon_cocoon_heal]
+id = 111
+schools = nature
+
+[living_weapon_armour_gift]  # The caster stands bare afterwards
+id = 112
+schools = physical
+cooldownMs = 10000
+globalCooldownMs = 0
+range = 30
+flags = othersOnly
+
+[living_weapon_given_armour]
+id = 113
+schools = physical
+durationMs = 8000
+
+[living_weapon_healer_lunge]  # Intervene 3411
+tags = living_weapon_lunge
+id = 114
+schools = physical
+minRange = 5
+range = 30
+maxUses = 1
+rechargeMs = 15000
+globalCooldownMs = 0
+flags = facesTarget, centreRange, othersOnly
+
+[living_weapon_overflow]  # Ours
+id = 115
+schools = nature
+defense = magic
+power = strain
+cost = 100
+castMs = 2000
+globalCooldownMs = 1500
+flags = silenceable
+castBreaks = move

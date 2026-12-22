@@ -20,6 +20,7 @@ mage
 rogue
 living_weapon_melee
 living_weapon_caster
+living_weapon_healer
 machine_melee
 
 [spells]            # all of them from WoW 3.3.5a
@@ -116,6 +117,14 @@ living_weapon_tether_snap
 living_weapon_the_hunt
 living_weapon_hunt_root
 living_weapon_break_free
+living_weapon_graft
+living_weapon_thread
+living_weapon_cocoon
+living_weapon_cocoon_heal
+living_weapon_armour_gift
+living_weapon_given_armour
+living_weapon_healer_lunge
+living_weapon_overflow
 machine_strike
 machine_rush
 machine_rush_hit

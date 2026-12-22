@@ -48,7 +48,7 @@ Then each row below is a small batch of its own.
 7. **Built 22 December 2026, to be played:** the fight interface. Stuns, roots and locks large on portrait and plate, how much shorter the next one is, casts on every plate, the last ten seconds at the end, and parts that can be moved (Escape menu). Frames for allies and all enemies wait for 2v2.
 8. **Built 22 December 2026, to be played:** tethers and charges. Tether (caster, key 0), Break Free (both, key 9) and the talent The Hunt (melee).
 9. **Built 22 December 2026, to be played:** Heat, and with it the first new character: the machine body, melee (`machine_melee`).
-10. Healing, the living weapon's healer and 2v2 with computer players.
+10. **Built 22 December 2026, to be played:** healing, the living weapon's healer (`living_weapon_healer`) and 2v2 with computer players. Small frames for both sides, F1 to F5. The caster's Lunge to an ally is possible now, but needs a talent that swaps an ability.
 11. The rest, in the order of [PLANS.md](PLANS.md): the machine's caster, the curse user, the psychic, control point, wind.
 
 The user wants all ideas reviewed and built as soon as possible, and bad ones removed later. [PLANS.md](PLANS.md) says for each idea what server and client need. **The user agreed to this order and to its four drops on 22 December 2026,** and the same day asked Claude to work on alone, deciding, building and pushing. What was chosen without asking stands in [PLANS.md](PLANS.md#6-chosen-while-the-user-was-away), to be looked through afterwards.
@@ -84,7 +84,7 @@ In the order of [audit 28](audit/audit-28-ui-and-social-hub.md): the interface t
 
 | Step | What | What must be solved first | Finished when |
 |---|---|---|---|
-| **Healer** of the living weapon | Healing and help for allies. The user agrees to the abilities | Every ability refuses friends today. Healing is an effect of its own, not negative damage. Frames follow the player, not a place in a list. How damage bonuses from several players add up | 2v2 with healers is fun, and a healer can be beaten |
+| **Healer** of the living weapon | Built, see 10 above. The user looks through the abilities | How damage bonuses from several players add up. A healer alone against one opponent can last two minutes | 2v2 with healers is fun, and a healer can be beaten |
 | **Machine body** | Melee and caster, with Heat | How Heat is both the danger and the payment for the ultimate. A rush that can be stopped early is new shared movement | It plays differently and needed few new kinds of effect |
 | **Control point, 6v6** | One point, respawn, changing class and talents at the spawn | After a respawn an old shot must not hit the new life: a unit needs a life number. Count who stands on the point once a step, after deaths. The match must survive that everybody disconnects | A 6v6 is played to its end through the server; a second map is only rows |
 | **Interface, complete** | Score, class and talent choice, settings, text input | [audit 10](audit/audit-10-interface.md), [audit 6](audit/audit-6-social.md) §14–21 | A player needs no manual |

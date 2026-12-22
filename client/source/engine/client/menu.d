@@ -59,7 +59,8 @@ final class Menu
         foreach (i, ref command; bindings.commands)
         {
             const row = ui.create("keyRow", keys);
-            ui[row].offset = ui[row].offset - Vec2(0, i * ui[row].size.y);
+            enum perColumn = 22;                // ours: two columns, for all to fit
+            ui[row].offset = ui[row].offset + Vec2(i / perColumn * (ui[row].size.x + 16), i % perColumn * -ui[row].size.y);
             ui[ui.part(row, "title")].text = command.title;
             foreach (place, name; ["first", "second"])
                 options ~= option(ui, ui.part(row, name), Does.field, i, place);

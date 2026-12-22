@@ -127,3 +127,28 @@ title = Toggle Spellbook
 [talents]
 does = talents
 title = Toggle Talents
+
+[self]
+does = member
+slot = 1
+title = Target Self
+
+[friend1]
+does = member
+slot = 2
+title = Target Party Member 1
+
+[friend2]
+does = member
+slot = 3
+title = Target Party Member 2
+
+[friend3]
+does = member
+slot = 4
+title = Target Party Member 3
+
+[friend4]
+does = member
+slot = 5
+title = Target Party Member 4

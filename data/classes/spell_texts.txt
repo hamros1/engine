@@ -211,3 +211,33 @@ auraText = Moving {1.change} faster. Attacks and abilities follow each other {3.
 [machine_glowing]
 spell = machine_glowing
 auraText = Moving {1.change} faster. Attacks and abilities follow each other {3.change} faster.
+
+[living_weapon_graft]
+spell = living_weapon_graft
+text = Heals a friend or yourself for {1.heal}. Moving cancels the cast.
+
+[living_weapon_thread]
+spell = living_weapon_thread
+text = Ties you to one friend and heals them for {1.total} over {duration}. It tears when you are more than {2.snapsAt} apart.
+auraText = Healed for {1.heal} every second.
+
+[living_weapon_cocoon]
+spell = living_weapon_cocoon
+text = Closes a friend or yourself in a shell that absorbs {1.amount} damage for {duration}. If nobody breaks it, it heals for {sets.1.heal}.
+auraText = A shell. If nobody breaks it, it heals.
+
+[living_weapon_armour_gift]
+spell = living_weapon_armour_gift
+text = Tears what is left of your Harden off your body and wraps it around a friend for 8 sec. You stand bare.
+
+[living_weapon_given_armour]
+spell = living_weapon_given_armour
+auraText = Wrapped in somebody else's armour.
+
+[living_weapon_healer_lunge]
+spell = living_weapon_healer_lunge
+text = Leaps to a friend.
+
+[living_weapon_overflow]
+spell = living_weapon_overflow
+text = Uses 100 Strain. {1.heal} health is divided evenly among all wounded on your side within {1.radius}, also yourself.

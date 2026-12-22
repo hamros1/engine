@@ -34,6 +34,7 @@ struct ControlView
 struct UnitView
 {
     bool there;
+    uint unit;                      /// whose it is, for a click
     string name;
     ubyte level;
     bool alive, hostile;
@@ -149,6 +150,8 @@ struct ScreenView
     PlateView[] plates;
     bool hasTarget;
     UnitView player, target, focus;
+    UnitView[] friends;             /// all of one's own side but the player
+    UnitView[] enemies;             /// all whom the player can see, if there is more than one of them
     ubyte comboPoints;              /// of the player on this target
     SlotView[12] slots;
     BookView[] book;

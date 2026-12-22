@@ -518,6 +518,22 @@ a line that is full can no longer be left, whatever the delay.
   was run in a step is hit, each once, if in sight. From the sixth step on, steering against the path stops it. The client foresees that by the same rule,
   and `Travel.brakes` in the owner's part of a snapshot tells it. The server alone sets off `braked`, or `wall` when a wall ended the path. A throw, a hold or the path's own end sets off neither.
 
+## Healing and friends
+
+As WoW does it, unless marked ours. `heal.d` is the only place that gives health back.
+
+- **Whom:** a target shape `ally` or `allies` makes a spell helpful (`Rules.helps`). It takes oneself and friends, never an enemy and never the dead. One spell does not both
+  help and harm its target. Without a friend selected a helpful spell goes to oneself (WoW's autoSelfCast). With `othersOnly` it goes to the only other friend, if there
+  is just one (ours). The client decides that before it sends the press, so the server sees an ordinary target.
+- **How much:** a direct heal can be critical, 1.5 times. It cannot miss, and resilience and armour do nothing. A periodic one is never critical, as in 3.3.5. Never beyond full
+  health: `Healed` says what came back and what was too much. On the wire it is a `CombatHit` with the flag `heal`, where overkill holds what was too much.
+- **`divided` (ours):** the amount is shared evenly among the wounded within the radius. Who is whole takes no share.
+- **`onePatient`:** a new one ends the caster's old one on anybody else, as Beacon of Light 53563.
+- **`moveShield` (ours):** what is left of the caster's own shield goes over to the friend as the aura of `triggerSpell`. With none the cast is refused.
+- **Strain (ours):** `healed` in `power_gains`, points for a whole life given back. What was too much gives nothing.
+- **A unit cannot take off what harms it:** a stun or more damage taken that a spell puts on its own caster needs `cannotCancel`, unless the spell also makes immune, as Ice Block.
+  `Rules` refuses such a row.
+
 ## Damage-earned power (ours, step 4d1)
 
 A power_gains row grants a secondary pool with `atStart` points on spawn. Its dealt and taken

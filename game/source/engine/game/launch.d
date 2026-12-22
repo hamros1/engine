@@ -10,15 +10,15 @@ import engine.game.control : MoveInput;
 import engine.game.defs;
 import engine.game.effects : run;
 import engine.game.events;
-import engine.game.hit : isImmune, rollSpell;
+import engine.game.hit : isImmune, rollHelp, rollSpell;
 import engine.game.modifiers : criticalDamageFactor, modified;
 import engine.game.powers : costOf, gain, spend;
 import engine.game.procs : runHandProcs, runSpellProcs;
 import engine.game.rules : Rules;
-import engine.game.space : distance, isClear, mayAttack;
+import engine.game.space : distance, isClear, mayAttack, mayHelp;
 import engine.game.unit;
 import engine.game.world : Impact, Projectile, World;
-import std.algorithm : filter, max;
+import std.algorithm : count, filter, max;
 import std.array : array;
 import std.math : ceil;
 
@@ -151,18 +151,31 @@ private Projectile[] aim(World world, const ref Unit caster, const ref SpellDef 
     ubyte points) @safe
 {
     Projectile[] shots;
+    const effects = world.rules.effectsOf(spell.id);
     foreach (ref unit; world.units)
     {
-        if (!touches(world, caster, spell, target, unit))
-            continue;
         Impact impact = {comboPoints: points};
-        if (unit.id != caster.id)
+        bool touches, helps;
+        foreach (ref effect; effects)
+        {
+            const reached = reaches(world, effect, caster, target, unit);
+            impact.reached ~= reached;
+            touches |= reached;
+            helps |= reached && (effect.targets.shape == Shape.ally || effect.targets.shape == Shape.allies);
+        }
+        if (!touches)
+            continue;
+        if (helps)
+            impact.outcome = rollHelp(world, caster, unit, spell);
+        else if (unit.id != caster.id)
             impact.outcome = rollSpell(world, caster, unit, spell);
         const state = stateOf(world, caster, unit, spell);
         impact.critBonus = modified(world.rules, caster, spell, SpellProperty.critBonus, 100) / 100;
-        foreach (ref effect; world.rules.effectsOf(spell.id))
+        foreach (ref effect; effects)
         {
             auto amount = amountOf(world, caster, spell, effect, points, state);
+            if (effect.divided)
+                amount /= max(1, world.units.count!(other => reaches(world, effect, caster, target, other)));
             // Snapshot at launch. A critical hit does not change a bleed or a slow that it applies.
             if (impact.outcome == Outcome.critical && (effect.kind == EffectKind.schoolDamage || effect.kind == EffectKind.weaponDamage))
                 amount *= criticalDamageFactor(world.rules, caster, spell.schools);
@@ -171,15 +184,6 @@ private Projectile[] aim(World world, const ref Unit caster, const ref SpellDef 
         shots ~= Projectile(caster.id, unit.id, spell.id, impact);
     }
     return shots;
-}
-
-private bool touches(const World world, const ref Unit caster, const ref SpellDef spell, UnitId target,
-    const ref Unit unit) @safe
-{
-    foreach (ref effect; world.rules.effectsOf(spell.id))
-        if (reaches(world, effect, caster, target, unit))
-            return true;
-    return false;
 }
 
 private bool reaches(const World world, const ref SpellEffectDef effect, const ref Unit caster, UnitId target,
@@ -191,6 +195,11 @@ private bool reaches(const World world, const ref SpellEffectDef effect, const r
             return unit.id == caster.id;
         case Shape.target:
             return unit.id == target && mayAttack(caster, unit);
+        case Shape.ally:
+            return unit.id == target && mayHelp(caster, unit);
+        case Shape.allies:
+            return mayHelp(caster, unit) && distance(caster, unit) <= effect.targets.radius && isClear(world, caster, unit)
+                && !(effect.divided && unit.health >= cast(int) unit.stat(Stat.maxHealth));
         case Shape.zone:
             import engine.game.zones : inZoneOf;
             return mayAttack(caster, unit) && inZoneOf(world, caster.id, effect.spell, unit) && isClear(world, caster, unit);
@@ -243,8 +252,7 @@ private void land(World world, ref Projectile shot, bool triggered) @safe
     AuraEffect[] auraEffects;
     foreach (i, ref effect; world.rules.effectsOf(spell.id))
     {
-        const own = effect.targets.shape == Shape.caster;
-        if (own != (caster.id == target.id) || !target.alive)
+        if (!shot.impact.reached[i] || !target.alive)
             continue;
         if (effect.kind == EffectKind.restoreUse || effect.kind == EffectKind.resetCooldown && effect.atMaxStacks)
             continue; // dispatched by a tick or a change of stack count

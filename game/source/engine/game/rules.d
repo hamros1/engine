@@ -174,7 +174,16 @@ final class Rules
     bool isHarmful(SpellId id) const pure
     {
         foreach (ref effect; effectsOf(id))
-            if (effect.targets.shape != Shape.caster)
+            if (effect.targets.shape == Shape.target || effect.targets.shape == Shape.circle || effect.targets.shape == Shape.zone)
+                return true;
+        return false;
+    }
+
+    /// Is it for a chosen friend?
+    bool helps(SpellId id) const pure
+    {
+        foreach (ref effect; effectsOf(id))
+            if (effect.targets.shape == Shape.ally || effect.direction == DisplaceDirection.towardAlly)
                 return true;
         return false;
     }
@@ -194,8 +203,8 @@ final class Rules
     bool needsTarget(SpellId id) const pure
     {
         foreach (ref effect; effectsOf(id))
-            if (effect.targets.shape == Shape.target || effect.targets.shape == Shape.zone || effect.direction == DisplaceDirection.towardTarget ||
-                effect.direction == DisplaceDirection.throughTarget ||
+            if (effect.targets.shape == Shape.target || effect.targets.shape == Shape.ally || effect.targets.shape == Shape.zone || effect.direction == DisplaceDirection.towardTarget ||
+                effect.direction == DisplaceDirection.throughTarget || effect.direction == DisplaceDirection.towardAlly ||
                 effect.direction == DisplaceDirection.awayFromTarget)
                 return true;
         return false;
@@ -301,7 +310,7 @@ final class Rules
             {
                 import std.math : isFinite;
                 require(row.direction != DisplaceDirection.none && row.direction != DisplaceDirection.towardCaster && row.travelSpeed > 0 && isFinite(row.travelSpeed)
-                    && isFinite(row.travelDistance) && (row.direction == DisplaceDirection.towardTarget
+                    && isFinite(row.travelDistance) && (row.direction == DisplaceDirection.towardTarget || row.direction == DisplaceDirection.towardAlly
                         ? row.travelDistance == 0 : row.travelDistance > 0)
                     && row.travelStart > 0 && row.travelStart < 2 && row.travelWaitMs <= 1000, where ~ "invalid displacement");
                 if (row.direction == DisplaceDirection.fromInput)
@@ -329,7 +338,12 @@ final class Rules
             require(row.kind != EffectKind.none, where ~ "needs a kind");
             require((row.kind == EffectKind.applyAura) == (row.aura != AuraKind.none),
                 where ~ "applyAura, and only that, needs an aura");
-            require(row.targets.shape != Shape.circle || row.targets.radius > 0, where ~ "a circle needs a radius");
+            require(row.targets.shape != Shape.circle && row.targets.shape != Shape.allies || row.targets.radius > 0, where ~ "a circle needs a radius");
+            require(!helps(row.spell) || !isHarmful(row.spell), where ~ "a spell is for a friend or for an enemy");
+            require(!row.divided || row.targets.shape == Shape.allies && row.kind == EffectKind.heal, where ~ "only healing for all allies can be shared");
+            require(row.kind != EffectKind.moveShield || row.targets.shape == Shape.ally && row.triggerSpell && row.affects.length
+                && spell.flags.has(SpellFlag.othersOnly) && row.min >= 0 && !isHarmful(row.triggerSpell)
+                && effectsOf(row.triggerSpell).canFind!(e => e.aura == AuraKind.absorb), where ~ "moveShield gives another unit the aura of triggerSpell");
             require(row.targets.innerRadius >= 0 && (!row.targets.innerRadius || row.targets.innerRadius < row.targets.radius),
                 where ~ "an inner radius lies inside the circle");
             const triggers = row.aura == AuraKind.periodicTrigger;
@@ -337,26 +351,29 @@ final class Rules
                 where ~ "periodicTrigger sits on the caster and needs a spell and a period");
             require(!row.onceEach || triggers, where ~ "onceEach is for periodicTrigger");
             const ties = row.aura == AuraKind.tether;
-            require(ties ? row.snapsAt > spell.range && row.triggerSpell && row.targets.shape == Shape.target && spell.durationMs : !row.snapsAt,
+            require(ties ? row.snapsAt > spell.range && (row.triggerSpell && row.targets.shape == Shape.target || !row.triggerSpell && row.targets.shape == Shape.ally) && spell.durationMs : !row.snapsAt,
                 where ~ "a tether snaps beyond its range, ends by itself and sets something off");
             if (row.triggerSpell)
             {
-                require(triggers || ties || row.direction == DisplaceDirection.awayFromCaster, where ~ "nothing sets off triggerSpell");
+                require(triggers || ties || row.kind == EffectKind.moveShield || row.direction == DisplaceDirection.awayFromCaster, where ~ "nothing sets off triggerSpell");
                 // What is set off sets off nothing more, so nothing can go on for ever.
                 require(!displacement(row.triggerSpell) && !forcesTarget(row.triggerSpell) && !this.spell(row.triggerSpell).tags.length
                     && !effectsOf(row.triggerSpell).canFind!(e => e.triggerSpell || !triggers && e.kind == EffectKind.pull || e.kind == EffectKind.knockBack),
                     where ~ "triggerSpell must end there");
             }
-            require(row.aura != AuraKind.periodicDamage || row.periodMs > 0 && spell.durationMs >= row.periodMs,
+            require(row.aura != AuraKind.periodicDamage && row.aura != AuraKind.periodicHeal || row.periodMs > 0 && spell.durationMs >= row.periodMs,
                 where ~ "needs a period no longer than the duration");
             const modifier = row.aura == AuraKind.modifierFlat || row.aura == AuraKind.modifierPercent;
-            require((modifier || row.kind == EffectKind.resetCooldown || row.aura == AuraKind.treatsFrozen || row.aura == AuraKind.uninterrupted) == (row.affects.length > 0),
-                where ~ "modifiers, resetCooldown, treatsFrozen and uninterrupted need affects");
+            require((modifier || row.kind == EffectKind.resetCooldown || row.kind == EffectKind.moveShield || row.aura == AuraKind.treatsFrozen || row.aura == AuraKind.uninterrupted) == (row.affects.length > 0),
+                where ~ "modifiers, resetCooldown, moveShield, treatsFrozen and uninterrupted need affects");
             require(!row.atMaxStacks || spell.maxStacks > 1 && (modifier || row.kind == EffectKind.resetCooldown),
                 where ~ "atMaxStacks needs a stacking modifier or resetCooldown");
             require(row.kind != EffectKind.restoreUse || procsOf(row.spell).canFind!(p => p.on.has(ProcOn.periodic)),
                 where ~ "restoreUse needs a periodic proc");
             require(row.aura != AuraKind.treatsFrozen || spell.charges > 0, where ~ "treatsFrozen needs charges");
+            require(row.targets.shape != Shape.caster || row.aura != AuraKind.stun && !(row.aura == AuraKind.modDamageTakenPercent && row.max > 0)
+                || spell.flags.has(SpellFlag.cannotCancel) || effectsOf(row.spell).canFind!(e => e.aura == AuraKind.schoolImmunity),
+                where ~ "what harms the caster and does not protect it needs cannotCancel");
             require(row.against == TargetState.any || modifier
                 && (row.property == SpellProperty.damage || row.property == SpellProperty.critChance),
                 where ~ "only modifiers of damage and critChance can ask about the target");
@@ -370,6 +387,7 @@ final class Rules
                 where ~ "a circle needs a radius, and a line a length and a width");
             require(casts == (row.shape == ZoneShape.line) && (!casts || spell.castMs && row.leadMs && row.leadMs <= spell.castMs && zonesOf(row.spell).length == 1
                 && effectsOf(row.spell).canFind!(e => e.targets.shape == Shape.zone)), where ~ "beforeLaunch needs one line, a cast, a lead and an effect inside");
+            require(!casts || spell.flags.has(SpellFlag.centreRange) && spell.range <= row.length, where ~ "the line must be as long as the range, from centre to centre");
             require(casts ? row.count == 1 && !row.away && !row.durationMs && !row.restMs && !row.ownerSpell
                 : row.count && row.away >= 0 && row.durationMs > row.restMs && !row.leadMs && row.ownerSpell, where ~ "columns of the other kind of start");
             require(casts || !effectsOf(row.ownerSpell).canFind!(e => e.targets.shape != Shape.caster) && !displacement(row.ownerSpell)

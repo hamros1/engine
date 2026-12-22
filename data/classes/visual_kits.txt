@@ -254,3 +254,32 @@ id = 61
 
 [brake_impact]
 id = 62
+
+# The living weapon's healer. Ours
+
+[graft_aim]
+id = 63
+
+[graft_impact]
+id = 64
+
+[thread_state]
+id = 65
+
+[cocoon_state]
+id = 66
+
+[cocoon_end]
+id = 67
+
+[cocoon_heal]
+id = 68
+
+[overflow_aim]
+id = 69
+
+[overflow_impact]
+id = 70
+
+[healer_lunge_launch]
+id = 71

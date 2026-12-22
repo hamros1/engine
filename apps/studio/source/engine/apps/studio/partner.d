@@ -7,7 +7,7 @@ import engine.core.random : Random;
 import engine.game.cast_ : whyNot;
 import engine.game.defs : SpellFlag, SpellId;
 import engine.game.events : CastFailure;
-import engine.game.space : canSee, distance, inMeleeReach, isClear;
+import engine.game.space : canSee, distance, inMeleeReach, isClear, mayAttack;
 import engine.game.step : Command, Move, StartAttack, StopAttack, UseSpell;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
@@ -19,7 +19,36 @@ struct Partner
     Practice practice;
     private Random random = Random(7);
 
-    /// What it does in this step.
+    private UnitId enemy;
+
+    /// For the next match.
+    void reset()
+    {
+        enemy = UnitId.init;
+        if (practice)
+            practice.reset();
+    }
+
+    /// What it does in this step, against whom it finds. It stays with that one until somebody else is less than half as far.
+    Command[] think(const World world, UnitId self)
+    {
+        const unit = &world.unit(self);
+        UnitId near;
+        float gap = float.infinity;
+        foreach (ref other; world.units)
+            if (mayAttack(*unit, other) && canSee(world, *unit, other) && distance(*unit, other) < gap)
+            {
+                near = other.id;
+                gap = distance(*unit, other);
+            }
+        if (!enemy || near && (!mayAttack(*unit, world.unit(enemy)) || !canSee(world, *unit, world.unit(enemy)) || 2 * gap < distance(*unit, world.unit(enemy))))
+            enemy = near;
+        if (enemy)
+            return think(world, self, enemy);
+        return unit.alive ? [Command(self, typeof(Command.action)(Move(Vec3.init, unit.body_.facing)))] : null;
+    }
+
+    /// The same against this enemy.
     Command[] think(const World world, UnitId self, UnitId enemy)
     {
         if (practice)

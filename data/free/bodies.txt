@@ -34,3 +34,10 @@ mesh = body.mesh
 eyes = 1.8
 circle = 1.25
 grey = 95
+
+[living_weapon_healer]
+class = living_weapon_healer
+mesh = body.mesh
+eyes = 1.8
+circle = 1.25
+grey = 235

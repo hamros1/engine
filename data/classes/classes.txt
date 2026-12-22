@@ -11,3 +11,7 @@ power = growths
 [machine_melee]
 id = 5
 power = heat
+
+[living_weapon_healer]
+id = 6
+power = growths

@@ -106,3 +106,40 @@ value = 3037
 class = machine_melee
 stat = armour
 value = 4055
+
+# The living weapon's healer has the same as its caster.
+
+[living_weapon_healer_stamina]
+class = living_weapon_healer
+stat = stamina
+value = 1958
+
+[living_weapon_healer_intellect]
+class = living_weapon_healer
+stat = intellect
+value = 908
+
+[living_weapon_healer_hitRating]
+class = living_weapon_healer
+stat = hitRating
+value = 51
+
+[living_weapon_healer_critRating]
+class = living_weapon_healer
+stat = critRating
+value = 529
+
+[living_weapon_healer_hasteRating]
+class = living_weapon_healer
+stat = hasteRating
+value = 784
+
+[living_weapon_healer_spellPower]
+class = living_weapon_healer
+stat = spellPower
+value = 2984
+
+[living_weapon_healer_armour]
+class = living_weapon_healer
+stat = armour
+value = 2240

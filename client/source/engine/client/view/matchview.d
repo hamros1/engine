@@ -272,7 +272,9 @@ final class MatchView
             const periodic = hit.flags.has(wire.HitFlag.periodic);
             if (spell && !periodic)
                 world.emit(SpellLanded(source, target, spell, outcome, 0, hit.flags.has(wire.HitFlag.triggered)));
-            if (!spell || periodic || outcome.landed && (hit.amount || hit.absorbed || hit.overkill))
+            if (hit.flags.has(wire.HitFlag.heal))
+                world.emit(Healed(source, target, spell, hit.amount, hit.overkill, outcome, periodic));
+            else if (!spell || periodic || outcome.landed && (hit.amount || hit.absorbed || hit.overkill))
             {
                 Schools schools;
                 schools.bits = hit.schools;

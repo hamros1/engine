@@ -25,3 +25,12 @@ hurtPercent = 50
 feintPercent = 33
 cancelFromPercent = 40
 cancelToPercent = 70
+
+[living_weapon_healer]
+id = 4
+class = living_weapon_healer
+reactMs = 300
+hurtPercent = 60
+feintPercent = 10
+cancelFromPercent = 40
+cancelToPercent = 70

@@ -35,7 +35,8 @@ void updateTethers(World world, ref Unit unit)
         else if (unit.alive && distance(*caster, unit) > row.snapsAt)
         {
             removeAura(world, unit, aura.id, AuraEnd.broken);
-            trigger(world, *caster, row.triggerSpell, unit.id);
+            if (row.triggerSpell)
+                trigger(world, *caster, row.triggerSpell, unit.id);
         }
     }
 }

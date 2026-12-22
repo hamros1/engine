@@ -17,6 +17,7 @@ struct Actions
 
     bool known;                     /// the press belongs to a command
     bool toggle, press, next, back, attack, directional, focus, book, talents;
+    size_t member;                  /// of one's own side, from 1, to select
     bool atFocus;                   /// the ability goes to the focus
     size_t slot;
 
@@ -45,6 +46,7 @@ struct Actions
     void hear(const InputEvent event)
     {
         known = toggle = press = next = back = attack = directional = focus = atFocus = book = talents = false;
+        member = 0;
         if (event.kind == InputEvent.Kind.focusLost)
         {
             modifiers = 0;
@@ -98,6 +100,7 @@ struct Actions
         case Doing.sound: toggle = true; break;
         case Doing.spellbook: book = true; break;
         case Doing.talents: talents = true; break;
+        case Doing.member: member = command.slot; break;
         }
     }
 

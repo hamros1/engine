@@ -159,7 +159,8 @@ CastFailure whyNot(const World world, const ref Unit caster, SpellId id, UnitId 
         if (!world.exists(targetId))
             return CastFailure.noTarget;
         const target = world.unit(targetId);
-        if (target.side == caster.side)
+        const helps = world.rules.helps(id);
+        if ((target.side == caster.side) != helps || targetId == caster.id && spell.flags.has(SpellFlag.othersOnly))
             return CastFailure.badTarget;
         if (!target.alive)
             return CastFailure.targetDead;
@@ -239,11 +240,23 @@ private CastFailure whyUnfit(const World world, const ref Unit caster, const ref
     if (hasAura(world, caster, AuraKind.pacifySilence)
         || spell.flags.has(SpellFlag.silenceable) && lockEnds(caster, spell.schools) > world.now)
         return CastFailure.lockedOut;
+    if (hasNothingToGive(world, caster, spell))
+        return CastFailure.needsShield;
     if (spell.flags.has(SpellFlag.outOfCombat) && caster.inCombat)
         return CastFailure.inCombat;
     if (!finishing && spell.flags.has(SpellFlag.needsStealth) && !hasAura(world, caster, AuraKind.stealth))
         return CastFailure.needsStealth;
     return CastFailure.none;
+}
+
+/// A shield to give away, if the spell does that.
+private bool hasNothingToGive(const World world, const ref Unit caster, const ref SpellDef spell) @safe
+{
+    import engine.game.heal : hasShield;
+    foreach (ref effect; world.rules.effectsOf(spell.id))
+        if (effect.kind == EffectKind.moveShield)
+            return !hasShield(world, caster, effect.affects);
+    return false;
 }
 
 private CastFailure whyTooDear(const World world, const ref Unit caster, const ref SpellDef spell) @safe

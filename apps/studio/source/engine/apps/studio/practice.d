@@ -11,7 +11,7 @@ import engine.game.control : Button, MoveInput, moveOf;
 import engine.game.defs : AuraKind, ClassDef, ClassId, DisplaceDirection, SpellDef, SpellFlag, SpellId, Stat, ZoneShape;
 import engine.game.events : CastFailure;
 import engine.game.rules : Rules;
-import engine.game.space : canSee, limitsOf, mayAttack;
+import engine.game.space : canSee, distance, limitsOf, mayAttack, mayHelp;
 import engine.game.step : ChooseTalent, Command, StopCasting, UseSpell;
 import engine.game.unit : Unit, UnitId;
 import engine.game.world : World;
@@ -32,7 +32,8 @@ import std.math : atan2, cos, PI, sin;
 }
 
 /// Ready: whenever it can. The others also wait for what they name.
-enum When : ubyte { ready, enemyCasts, enemyClose, enemyFar, hurt, stunned, slowed, hot }
+enum When : ubyte { ready, enemyCasts, enemyClose, enemyFar, hurt, stunned, slowed, hot,
+    friendHurt, friendInDanger }   /// oneself too, if the spell allows that
 
 @Table("practice_moves") struct PracticeMoveDef
 {
@@ -51,6 +52,8 @@ private struct Seen
     SpellId spell;                  /// what the enemy winds up, if it can hurt
     long elapsed, length;           /// of its bar, in steps
     bool hurt, stunned, slowed, hot;    /// of its own body. hot: at least 60% of its power
+    UnitId weakest, weakestFriend;  /// on its side, with the least health, and the same without itself
+    int weakestPercent = 100, friendPercent = 100;
 }
 
 final class Practice
@@ -179,15 +182,28 @@ final class Practice
                         travel.facing = facing;
                         travel.buttons.add(ahead ? Button.forward : Button.back);
                     }
-                const reason = whyNot(world, unit, move.spell, enemy, false, false, travel);
+                UnitId whom = enemy;
+                float look = facing;
+                if (world.rules.helps(move.spell))
+                {
+                    whom = spell.flags.has(SpellFlag.othersOnly) ? seen.weakestFriend : seen.weakest;
+                    if (!whom || !world.unit(whom).alive)
+                        continue;
+                    const way = world.unit(whom).body_.position - unit.body_.position;
+                    if (whom != self)
+                        look = cast(float) atan2(way.y, way.x);
+                }
+                const reason = whyNot(world, unit, move.spell, whom, false, false, travel);
                 if (reason == CastFailure.moving || reason == CastFailure.notFacing)
-                    return steer(self, still(facing));      // stand and look first
+                    return steer(self, still(look));        // stand and look first
+                if (whom != enemy && (reason == CastFailure.outOfRange || reason == CastFailure.notInSight) && distance(unit, world.unit(whom)) > spell.minRange)
+                    return steer(self, towards(world, unit.body_.position, world.unit(whom).body_.position));
                 if (reason != CastFailure.none)
                     continue;
                 feinted = false;
-                if (movement.facing != facing)
-                    movement = still(facing);
-                return press(self, movement, UseSpell(move.spell, enemy, ++request, 0, travel));
+                if (movement.facing != look)
+                    movement = still(look);
+                return press(self, movement, UseSpell(move.spell, whom, ++request, 0, travel));
             }
         return steer(self, movement);
     }
@@ -244,6 +260,21 @@ final class Practice
             slowed: hasAura(world, unit, AuraKind.speedDown) || hasAura(world, unit, AuraKind.root)};
         const power = world.rules.class_(unit.class_).power;
         now.hot = unit.powers[power].whole * 5 >= world.maximumOf(unit, power) * 3;
+        foreach (ref friend; world.units)
+            if (mayHelp(unit, friend))
+            {
+                const percent = cast(int)(friend.health * 100L / cast(long) friend.stat(Stat.maxHealth));
+                if (!now.weakest || percent < now.weakestPercent)
+                {
+                    now.weakest = friend.id;
+                    now.weakestPercent = percent;
+                }
+                if (friend.id != unit.id && (!now.weakestFriend || percent < now.friendPercent))
+                {
+                    now.weakestFriend = friend.id;
+                    now.friendPercent = percent;
+                }
+            }
         now.visible = mayAttack(unit, target) && canSee(world, unit, target);
         if (now.visible)
         {
@@ -309,6 +340,12 @@ final class Practice
             case When.enemyClose: return close;
             case When.enemyFar: return !close;
             case When.hurt: return seen.hurt;
+            case When.friendHurt, When.friendInDanger:
+                enum hurt = 80, inDanger = 50;      // ours, percent of health
+                const alone = world.rules.spell(move.spell).flags.has(SpellFlag.othersOnly);
+                const whom = alone ? seen.weakestFriend : seen.weakest;
+                return (alone ? seen.friendPercent : seen.weakestPercent) < (move.when == When.friendHurt ? hurt : inDanger)
+                    && !world.unit(whom).auras.any!(aura => aura.caster == unit.id && aura.spell == move.spell);
             case When.slowed: return seen.slowed;
             case When.hot: return seen.hot;
             case When.stunned: return seen.stunned && hasAura(world, unit, AuraKind.stun);
@@ -331,7 +368,10 @@ final class Practice
         const reach = world.rules.combat.meleeReachMin;
         const speed = world.rules.movement.runSpeed;
         if (seen.spell && !hides && !(melee && gap <= reach) && !world.rules.spell(seen.spell).flags.has(SpellFlag.meleeRange))
-            hides = findShelter(world, at, seen, speed * max(0, seen.length - seen.elapsed - past.length) / ticksPerSecond);
+        {
+            const spent = seen.elapsed + past.length;       // a cast that was delayed can be over its first length
+            hides = findShelter(world, at, seen, spent < seen.length ? speed * (seen.length - spent) / ticksPerSecond : 0);
+        }
         if (hides)
             return length(shelter - at) < speed / ticksPerSecond ? stand : towards(world, at, shelter);
 

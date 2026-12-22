@@ -41,3 +41,13 @@ speedMs = 1400
 normalizedSpeedMs = 1700
 damageMin = 245
 damageMax = 456
+
+# The living weapon's healer has the same as its caster.
+
+[living_weapon_healer_dagger]   # 51398
+class = living_weapon_healer
+hand = main
+speedMs = 1600
+normalizedSpeedMs = 1700
+damageMin = 133
+damageMax = 374

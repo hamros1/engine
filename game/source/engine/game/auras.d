@@ -121,6 +121,10 @@ void applyAura(World world, UnitId caster, ref Unit target, const ref SpellDef s
         effect.amount = stackAmount(spell, world.rules.effect(effect.def), effect.amount, stacks);
     removeAuras(world, target, AuraEnd.replaced,
         (const ref aura) => aura.spell == spellId && (stacking || aura.caster == caster));
+    if (spell.flags.has(SpellFlag.onePatient))
+        foreach (ref other; world.units)
+            if (other.id != target.id)
+                removeAuras(world, other, AuraEnd.removed, (const ref aura) => aura.spell == spellId && aura.caster == caster);
     if (spell.flags.has(SpellFlag.clearsImmune))
         clearImmune(world, target, effects);
 
@@ -245,7 +249,8 @@ void updateAuras(World world, ref Unit unit) @safe
             auto effect = &unit.auras[index].effects[i];
             const def = world.rules.effect(effect.def);
             const triggers = def.aura == AuraKind.periodicTrigger;
-            if (!triggers && def.aura != AuraKind.periodicDamage || effect.nextPeriod > world.now)
+            const heals = def.aura == AuraKind.periodicHeal;
+            if (!triggers && !heals && def.aura != AuraKind.periodicDamage || effect.nextPeriod > world.now)
                 continue;
             effect.nextPeriod = effect.nextPeriod + fromMs(def.periodMs);
             if (triggers)
@@ -254,6 +259,12 @@ void updateAuras(World world, ref Unit unit) @safe
                 continue;
             }
             const aura = unit.auras[index];
+            if (heals)
+            {
+                import engine.game.heal : heal;
+                heal(world, aura.caster, unit, aura.spell, effect.amount, Outcome.hit, true);
+                continue;
+            }
             const spell = world.rules.spell(aura.spell);
             Hit hit = {
                 source: aura.caster, target: unit.id, spell: spell.id, schools: spell.schools,

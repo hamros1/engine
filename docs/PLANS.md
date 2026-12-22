@@ -401,12 +401,27 @@ The caster has only Twin Lunge in the last row until Lunge can go to an ally. Ea
 **Machine body, melee** (`machine_melee`, step 9 of the order). DESIGN says that only you fill in the other classes. You approved the order and gave me a free hand, so I filled this one in from its sketch. **All its names and numbers are proposals.** Health, stats and weapon numbers are copies of the living weapon's melee.
 
 - **Heat:** 0 to 100, cools by 5 a second. From 25, 50 and 75: 10, 20 and 30% faster running, auto attacks and global cooldown (never under 1 s). At 100: Overheated for 3 s, half speed, no abilities, no attacks, and the Heat is gone.
-- **Strike** (1): weapon damage and 1,750. 20 Heat. **Hamstring** (4): 50% slower for 8 s, 10 Heat.
+- **Strike** (1): weapon damage and 1,100. 20 Heat. **Hamstring** (4): 50% slower for 8 s, 10 Heat.
 - **Rush** (2): 5 to 20 yards, 40 yards a second, 6 yards past the target, 2 yards to each side, weapon damage and 1,200, 15 s cooldown, 20 Heat. Steering against it stops it after the first 0.1 s for 15 more Heat. A wall stuns the machine for 1 s.
-- **Launcher** (3): 1.5 s, 20 yards, weapon damage and 4,500, 8 s cooldown, 25 Heat. It can be interrupted.
+- **Launcher** (3): 1.5 s, 20 yards, weapon damage and 3,000, 8 s cooldown, 25 Heat. It can be interrupted.
 - **Vent** (5): all Heat, at least 25. 30 Fire damage for each within 8 yards, 10 s cooldown, and 20% more damage taken for 2 s.
 - **Reboot** (6): ends slows and roots, 25 s cooldown. Not usable while stunned or overheated.
 - **Overdrive** (8): all Heat, at least 75. 8 s of 50% more speed in everything without Heat, 45 s cooldown, then Overheated.
-- **No talents yet**, and nothing that interrupts, stuns or shields. In 24 fights between computers it won 9 of 12 against the caster and 4 of 12 against the melee. That says nothing about people.
+- **No talents yet**, and nothing that interrupts, stuns or shields. In 24 fights between computers it won 9 of 12 against the caster and 8 of 12 against the melee. That says nothing about people. It first had no rows for what its stats give (attack power, critical hits, dodging). With them Strike and Launcher were too strong and went down from 1,750 and 4,500.
 - **Stand-ins:** the same body in dark grey, bare fists, old sounds, and the picture of the Rogue in the set `wow`.
 - **Lines in `tools/approved.txt`:** the class `machine_melee`, and `machine_` with `strike`, `rush`, `rush_hit`, `rush_wall`, `rush_brake`, `launcher`, `hamstring`, `vent`, `reboot`, `overdrive`, `overheated`, `warm`, `hot`, `glowing`.
+
+**Living weapon, healer** (`living_weapon_healer`, step 10). The names and numbers are proposals. Health and stats are the caster's.
+
+- **Graft** (2): 1.5 s, 30 yards, 3,300 to 3,700, 1 growth. **Thread** (3): 450 a second for 10 s on one friend, 25 yards, tears beyond 30, 1 growth.
+- **Cocoon** (4): absorbs 3,000 for 5 s, and heals 4,000 if it was not broken. 30 yards, 2 growths, 20 s cooldown. **Give Armour** (0): what is left of Harden, for 8 s, 30 yards, 10 s cooldown.
+- **Lunge** (7): to a friend, 5 to 30 yards, 45 yards a second, one use in 15 s. **Overflow** (8): 100 Strain, 2 s, 12,000 divided among the wounded within 40 yards. It was 16,000, and then nobody could kill a healer alone.
+- Shard, Pin, Harden, Break Free, Dash and the training are the caster's. Healing gives Strain like damage: 100 for a whole life. No talents yet.
+- **F1 to F5** select you and your friends, as in WoW. The small frames are the target's frame at 80%.
+- **Two against two** is typed with `+` between classes. Everybody but you is a computer player. O starts and stops all of them. A computer player stays with its opponent until another is less than half as far.
+- In 16 fights between computers the side with the healer won 7 of 12 against a side without one. The longest took 130 s, a healer alone against a caster. **If that is too long:** WoW's arenas slowly weaken all healing (Dampening). It is not built.
+- **Lines in `tools/approved.txt`:** the class `living_weapon_healer`, and `living_weapon_` with `graft`, `thread`, `cocoon`, `cocoon_heal`, `armour_gift`, `given_armour`, `healer_lunge`, `overflow`.
+
+**Said too little about before,** found by the review: Hamstring also does weapon damage and 200. Heat comes with the press, so a miss heats too. Reboot and Overdrive have no global cooldown. Lunge holds for at most 0.9 s instead of 0.6, and is refused while your physical school is locked. The pieces of a Harden, and Rush, count only within 2 yards of height.
+
+**Changed after the review:** Open Core's 35 yards are now measured from middle to middle, as long as its line. A key without a name on the American keyboard can be bound. One damaged line in a file in `local` no longer costs the rest, and parts of the interface cannot be lost outside the window. The key screen has two columns.

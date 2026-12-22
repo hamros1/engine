@@ -1113,3 +1113,138 @@ spread = 50
 length = 0.26
 width = 0.04
 durationMs = 380
+
+# The living weapon's healer. Ours
+
+[graft_right]
+kit = graft_aim
+kind = glow
+point = mainHand
+colour = 190, 255, 220
+edgeColour = 20, 130, 90
+startSize = 0.15
+endSize = 0.5
+
+[graft_left]
+kit = graft_aim
+kind = glow
+point = offHand
+colour = 190, 255, 220
+edgeColour = 20, 130, 90
+startSize = 0.15
+endSize = 0.5
+
+[graft_flash]
+kit = graft_impact
+kind = flash
+point = chest
+colour = 190, 255, 220
+edgeColour = 20, 130, 90
+startSize = 1.6
+durationMs = 320
+
+[graft_threads]
+kit = graft_impact
+kind = fragments
+point = chest
+colour = 190, 255, 220
+edgeColour = 20, 130, 90
+count = 14
+speed = 2.5
+spread = 80
+length = 0.3
+width = 0.03
+durationMs = 480
+
+[thread_line]
+kit = thread_state
+kind = whip
+point = offHand
+colour = 190, 255, 220
+edgeColour = 20, 130, 90
+width = 0.14
+riseMs = 120
+
+[thread_heart]
+kit = thread_state
+kind = glow
+point = chest
+colour = 190, 255, 220
+edgeColour = 20, 130, 90
+startSize = 0.45
+
+[cocoon_shell]
+kit = cocoon_state
+kind = plates
+point = chest
+colour = 190, 255, 220
+edgeColour = 20, 130, 90
+clearance = 0.16
+travel = 0.6
+relief = 0.03
+riseMs = 350
+
+[cocoon_light]
+kit = cocoon_state
+kind = glow
+point = chest
+colour = 190, 255, 220
+edgeColour = 20, 130, 90
+startSize = 1.2
+
+[cocoon_fade]
+kit = cocoon_end
+kind = plates
+point = chest
+colour = 190, 255, 220
+edgeColour = 20, 130, 90
+fallMs = 300
+
+[cocoon_flash]
+kit = cocoon_heal
+kind = flash
+point = chest
+colour = 190, 255, 220
+edgeColour = 20, 130, 90
+startSize = 2.4
+durationMs = 420
+
+[overflow_core]
+kit = overflow_aim
+kind = glow
+point = chest
+colour = 190, 255, 220
+edgeColour = 20, 130, 90
+startSize = 0.3
+endSize = 1.6
+
+[overflow_flash]
+kit = overflow_impact
+kind = flash
+point = chest
+colour = 190, 255, 220
+edgeColour = 20, 130, 90
+startSize = 2.8
+durationMs = 460
+
+[overflow_rain]
+kit = overflow_impact
+kind = fragments
+point = chest
+colour = 190, 255, 220
+edgeColour = 20, 130, 90
+count = 34
+speed = 4
+spread = 85
+length = 0.4
+width = 0.05
+durationMs = 620
+
+[healer_lunge_trail]
+kit = healer_lunge_launch
+kind = trail
+point = chest
+colour = 190, 255, 220
+edgeColour = 20, 130, 90
+width = 0.4
+durationMs = 500

@@ -223,3 +223,83 @@ class = machine_melee
 level = 80
 stat = parry
 value = 5
+
+# The living weapon's healer has the same as its caster.
+
+[living_weapon_healer_strength]
+class = living_weapon_healer
+level = 80
+stat = strength
+value = 36
+
+[living_weapon_healer_agility]
+class = living_weapon_healer
+level = 80
+stat = agility
+value = 43
+
+[living_weapon_healer_stamina]
+class = living_weapon_healer
+level = 80
+stat = stamina
+value = 59
+
+[living_weapon_healer_intellect]
+class = living_weapon_healer
+level = 80
+stat = intellect
+value = 181
+
+[living_weapon_healer_spirit]
+class = living_weapon_healer
+level = 80
+stat = spirit
+value = 179
+
+[living_weapon_healer_attackPower]
+class = living_weapon_healer
+level = 80
+stat = attackPower
+value = -10
+
+[living_weapon_healer_maxHealth]
+class = living_weapon_healer
+level = 80
+stat = maxHealth
+value = 6963
+
+[living_weapon_healer_maxMana]
+class = living_weapon_healer
+level = 80
+stat = maxMana
+value = 3268
+
+[living_weapon_healer_meleeCrit]
+class = living_weapon_healer
+level = 80
+stat = meleeCrit
+value = 3.454
+
+[living_weapon_healer_spellCrit]
+class = living_weapon_healer
+level = 80
+stat = spellCrit
+value = 0.9075
+
+[living_weapon_healer_meleeSpeed]
+class = living_weapon_healer
+level = 80
+stat = meleeSpeed
+value = 100
+
+[living_weapon_healer_castSpeed]
+class = living_weapon_healer
+level = 80
+stat = castSpeed
+value = 100
+
+[living_weapon_healer_dodge]
+class = living_weapon_healer
+level = 80
+stat = dodge
+value = 3.6587

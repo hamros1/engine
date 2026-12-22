@@ -167,3 +167,69 @@ practice = machine_melee
 order = 7
 spell = machine_strike
 when = ready
+
+[living_weapon_healer_1]
+practice = living_weapon_healer
+order = 1
+spell = living_weapon_break_free
+when = stunned
+
+[living_weapon_healer_2]
+practice = living_weapon_healer
+order = 2
+spell = living_weapon_harden
+when = friendInDanger
+
+[living_weapon_healer_3]
+practice = living_weapon_healer
+order = 3
+spell = living_weapon_armour_gift
+when = friendInDanger
+
+[living_weapon_healer_4]
+practice = living_weapon_healer
+order = 4
+spell = living_weapon_overflow
+when = friendInDanger
+
+[living_weapon_healer_5]
+practice = living_weapon_healer
+order = 5
+spell = living_weapon_cocoon
+when = friendInDanger
+
+[living_weapon_healer_6]
+practice = living_weapon_healer
+order = 6
+spell = living_weapon_graft
+when = friendHurt
+
+[living_weapon_healer_7]
+practice = living_weapon_healer
+order = 7
+spell = living_weapon_thread
+when = friendHurt
+
+[living_weapon_healer_8]
+practice = living_weapon_healer
+order = 8
+spell = living_weapon_healer_lunge
+when = enemyClose
+
+[living_weapon_healer_9]
+practice = living_weapon_healer
+order = 9
+spell = living_weapon_dash
+when = enemyClose
+
+[living_weapon_healer_10]
+practice = living_weapon_healer
+order = 10
+spell = living_weapon_pin
+when = enemyCasts
+
+[living_weapon_healer_11]
+practice = living_weapon_healer
+order = 11
+spell = living_weapon_shard
+when = ready

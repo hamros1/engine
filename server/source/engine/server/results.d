@@ -2,8 +2,8 @@ module engine.server.results;
 
 import engine.core.flags : Flags;
 import engine.core.time : fromMs, Tick;
-import engine.game.defs : SpellId;
-import engine.game.events : AuraEnd, AuraRemoved, Damaged, GameEvent, Outcome, SpellLanded;
+import engine.game.defs : Hand, SpellId;
+import engine.game.events : AuraEnd, AuraRemoved, Damaged, GameEvent, Healed, Outcome, SpellLanded;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
 import engine.protocol : CombatHit, HitFlag, MatchPhase;
@@ -26,7 +26,8 @@ package AuraEnd endOf(const GameEvent[] events, UnitId unit, SpellId spell, Unit
     return reason;
 }
 
-package bool wasTriggered(const GameEvent[] events, const Damaged hit) @safe
+/// Of what hurt or healed: did something else set it off?
+package bool wasTriggered(T)(const GameEvent[] events, const T hit) @safe
 {
     return events.canFind!((ref event) => event.match!(
         (const SpellLanded landed) => landed.triggered && landed.caster == hit.source && landed.target == hit.target && landed.spell == hit.spell,
@@ -37,7 +38,34 @@ package bool didDamage(const GameEvent[] events, const SpellLanded landed) @safe
 {
     return events.canFind!((ref event) => event.match!(
         (const Damaged hit) => !hit.periodic && hit.source == landed.caster && hit.target == landed.target && hit.spell == landed.spell,
+        (const Healed help) => !help.periodic && help.source == landed.caster && help.target == landed.target && help.spell == landed.spell,
         (const _) => false));
+}
+
+package CombatHit damage(uint now, ushort source, const Damaged hit, bool triggered) @safe
+{
+    Flags!HitFlag flags;
+    if (hit.periodic)
+        flags.add(HitFlag.periodic);
+    if (hit.hand == Hand.off)
+        flags.add(HitFlag.offHand);
+    if (hit.spell && !hit.periodic && triggered)
+        flags.add(HitFlag.triggered);
+    return CombatHit(now, source, idOf(hit.target), hit.spell.value, cast(ubyte) hit.schools.bits, outcomeOf(hit.outcome), flags,
+        fitting!uint(hit.amount), fitting!uint(hit.absorbed), fitting!uint(hit.overkill));
+}
+
+/// Health that came back. What was too much stands where a hit has what went beyond death.
+package CombatHit healing(const World world, ushort source, const Healed help, bool triggered) @safe
+{
+    Flags!HitFlag flags;
+    flags.add(HitFlag.heal);
+    if (help.periodic)
+        flags.add(HitFlag.periodic);
+    else if (triggered)
+        flags.add(HitFlag.triggered);
+    return CombatHit(cast(uint) world.now.number, source, idOf(help.target), help.spell.value, cast(ubyte) world.rules.spell(help.spell).schools.bits,
+        outcomeOf(help.outcome), flags, help.amount, 0, help.tooMuch);
 }
 
 /// A hit that did no damage. The source is what the player may know of it.

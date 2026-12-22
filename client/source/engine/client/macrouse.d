@@ -2,6 +2,7 @@
 module engine.client.macrouse;
 
 import engine.client.input.bindings : Modifier;
+import engine.client.helping : recipientOf;
 import engine.client.macros;
 import engine.client.play : Play;
 import engine.game.cast_ : mayQueue, whyNot;
@@ -66,7 +67,7 @@ final class MacroUse
                 const global = play.world.rules.spell(spell).globalCooldownMs > 0;
                 if (global && usedGlobal)
                     break;
-                const reason = whyNot(play.world, *unit, spell, at, false);
+                const reason = whyNot(play.world, *unit, spell, recipientOf(play.world, play.own, at, spell), false);
                 const freed = stopped && (reason == CastFailure.casting || reason == CastFailure.globalCooldown);
                 if (reason && !freed && !mayQueue(play.world, *unit, spell, reason))
                 {

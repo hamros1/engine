@@ -40,7 +40,7 @@ import std.typecons : Rebindable;
 final class Fight
 {
     private Play play;
-    private enum other = UnitId(2);       /// offline partner
+    private enum other = UnitId(2);       /// offline, without a team the one across
     private Online online;
 
     private const(Place)* place;
@@ -50,7 +50,8 @@ final class Fight
     private const string[SpellId] names;
     private const Vec3 start;
     private Body[] before;          /// where each unit was one step ago
-    private Partner partner;
+    private Partner[] partners;     /// everybody but the player, from unit 2
+    private const size_t ours;      /// the first of the units are on the player's side
     private Command[] waiting;      /// for the next step
     private float[2] viewport = 0;
     private float left = 0;         /// time that did not fill a step yet
@@ -63,8 +64,10 @@ final class Fight
     this(const(Place)* place, const Rules rules, const(Side)[] sides, const string[SpellId] names, Vec3 start,
         Stage delegate() newStage, const Looks looks, Hud hud, string circle, const SoundTables soundTables, Speaker speaker,
         Online online = null, VisualTables visuals = VisualTables.init, float shakeScale = 1,
-        Practice practice = null)
+        Practice[] practice = null, size_t ours = 1)
+    in (ours && ours <= sides.length)
     {
+        this.ours = ours;
         this.place = place;
         this.rules = rules;
         this.looks = looks;
@@ -80,7 +83,8 @@ final class Fight
             online.begin(sides);
         else
         {
-            partner.practice = practice;
+            foreach (i; 1 .. sides.length)
+                partners ~= Partner(false, i <= practice.length ? practice[i - 1] : null);
             play.own = UnitId(1);
             play.actions.controls.camera = FollowCamera(sides[0].fighter.eyes, rules.movement.bodyHeight);
             begin();
@@ -105,8 +109,9 @@ final class Fight
         {
             const fresh = reread();
             auto tooltips = new Tooltips(fresh, looks);
-            if (partner.practice)
-                partner.practice.check(fresh);
+            foreach (ref partner; partners)
+                if (partner.practice)
+                    partner.practice.check(fresh);
             play.presentation.tooltips = tooltips;
             rules = fresh;
             say("read the numbers again");
@@ -123,15 +128,17 @@ final class Fight
         last = null;
         play.notices = null;
         play.presentation.hud.clearFeedback();
-        if (partner.practice)
-            partner.practice.reset();
+        foreach (ref partner; partners)
+            partner.reset();
         play.world = new World(rules, place.collision, rules.tables.matchModes[0].id, cast(ulong)(play.elapsedSteps * 1000 / ticksPerSecond) + 1);
         play.presentation.speaker.hush();
         before = null;
         foreach (i, ref side; sides)
         {
-            Body body_ = {position: floorAt(start + Vec3(i * 10.0f, 0, 0)), facing: i * float(PI)};     // ten yards apart
-            play.world.spawn(side.class_, 80, cast(ubyte) i, body_);
+            const theirs = i >= ours;
+            const place = theirs ? i - ours : i;        // ten yards apart, and three beside a friend
+            Body body_ = {position: floorAt(start + Vec3(theirs * 10.0f, place * 3.0f, 0)), facing: theirs * float(PI)};
+            play.world.spawn(side.class_, 80, theirs, body_);
             before ~= body_;
         }
         play.presentation.begin(play.world, play.own, sides);
@@ -164,15 +171,16 @@ final class Fight
     bool handle(const InputEvent event)
     {
         if (online && !online.playing)
-            return event.kind != InputEvent.Kind.keyDown || event.key != Key.escape;
+            return play.waits(event);
         const canStop = online ? online.client.world.casts.canStop : cast(bool) play.world.unit(play.own).cast_.spell;
         const handled = play.handle(event, canStop);
         if (!online && play.unused)
         {
             if (event.key == Key.o)
             {
-                partner.fights = !partner.fights;
-                say(partner.fights ? "the other one fights" : "the other one stands still");
+                foreach (ref partner; partners)
+                    partner.fights = !partner.fights;
+                say(partners[0].fights ? "the other one fights" : "the other one stands still");
             }
             if (event.key == Key.r)
             {
@@ -262,7 +270,10 @@ final class Fight
             foreach (i, ref unit; play.world.units)
                 before[i] = unit.body_;
             const move = Command(play.own, typeof(Command.action)(moveOf(MoveInput(0, play.actions.controls.take, play.actions.controls.facing))));
-            const events = step(play.world, move ~ waiting ~ partner.think(play.world, other, play.own));
+            auto commands = move ~ waiting;
+            foreach (i, ref partner; partners)
+                commands ~= partner.think(play.world, UnitId(cast(uint) i + 2));
+            const events = step(play.world, commands);
             waiting = null;
             play.presentation.heard(events);
             foreach (ref event; events)

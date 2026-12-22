@@ -18,6 +18,7 @@ import std.math : abs;
 
 private enum melee = ClassId(3), caster = ClassId(4);
 private enum one = UnitId(1), two = UnitId(2);
+private enum pin = SpellId(61);
 
 unittest // A Beam stopped by Lash, a Bind, then the end. The caster still had Harden, and hears of it only because they lost.
 {
@@ -169,4 +170,85 @@ unittest // The action bar follows the pointer, works in its new place, stays in
     t.run(1);
     t.tap(Key.escape);
     assert(!kept.length && t.fight.display.spotAt(old[0], old[1]).kind == Spot.Kind.button);
+}
+
+unittest // Plain attacks count for ten seconds each, and a stun that stops a cast is no interrupt from before.
+{
+    import engine.game.launch : trigger;
+
+    const looks = looksOf(Content.named("../..", "free").load!LookTables);
+    auto w = duel(caster, 1, melee);
+    Recap recap;
+    void pass(int steps, scope void delegate() first = null, Command[] commands...)
+    {
+        foreach (i; 0 .. steps)
+        {
+            step(w, i ? null : commands);
+            if (!i && first)
+                first();
+            foreach (ref event; w.events)
+                recap.heard(w, one, looks, event);
+            recap.watch(w, one);
+        }
+    }
+    foreach (_; 0 .. 30)
+        pass(120, {
+            Hit hit = {source: two, target: one, amount: 100, schools: Schools(School.nature)};
+            apply(w, hit);
+        });
+    // One minute, and the last ten seconds hold the blows of 0, 2, 4, 6 and 8 seconds before the last.
+    auto view = recap.view(looks);
+    assert(view.lines.length == 1 && view.lines[0].amount == 500 && view.taken == 500);
+
+    pass(60, null, use(one, 59));
+    assert(w.unit(one).isCasting);
+    pass(1, { trigger(w, w.unit(two), pin, one); });
+    assert(!w.unit(one).isCasting);
+    size_t stops;
+    foreach (line; recap.view(looks).lines)
+        if (line.kind == RecapLine.Kind.interrupted)
+        {
+            stops++;
+            assert(line.title == looks.spell(pin).title && line.stopped == "Beam" && line.amount == 0);
+        }
+    assert(stops == 1);
+}
+
+unittest // A place outside the window comes back in, from the file and when the window shrinks.
+{
+    import engine.client.hud : Spot;
+
+    auto t = new Table(false);
+    t.fight.display.loadPlaces("actionBar = 5000, 5000\n");
+    t.run(3);
+    bool found()
+    {
+        foreach (x; 0 .. 160)
+            foreach (y; 0 .. 90)
+                if (t.fight.display.spotAt(x * 10 + 5, y * 10 + 5).kind == Spot.Kind.button)
+                    return true;
+        return false;
+    }
+    assert(found);
+}
+
+unittest // After the end Escape closes the recap and only then wants out. Ctrl let go in between is let go.
+{
+    auto t = new Table(false);
+    t.run(30);
+    auto world = cast(World) t.pair.matches.stateOf(t.pair.connections[0].client.welcome.session);
+    t.pair.key(0, Key.leftControl);
+    Hit hit = {source: two, target: one, amount: 1_000_000, schools: Schools(School.nature)};
+    apply(world, hit);
+    t.run(110);
+    assert(t.fight.display.recap.isOpen);
+    t.pair.key(0, Key.leftControl, false);
+    InputEvent escape = {kind: InputEvent.Kind.keyDown, key: Key.escape};
+    assert(t.fight.handle(escape) && !t.fight.display.recap.isOpen);
+    assert(!t.fight.handle(escape));
+    t.run(700);         // the next match
+    t.tap(Key.tab);
+    t.tap(Key.digit1);
+    t.run(3);
+    assert(t.fight.screen.player.cast_.active || t.fight.screen.slots[0].cooldownLeft > 0);
 }

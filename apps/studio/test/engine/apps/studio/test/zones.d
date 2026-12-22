@@ -213,3 +213,17 @@ unittest // It walks out of Open Core's line, one reaction after it lies still. 
     }
     assert(!w.zones.length && w.unit(two).health == full);
 }
+
+unittest // Open Core reaches as far as its line: 34.9 yards from middle to middle, and not 36.
+{
+    foreach (yards, reaches; [34.9f: true, 36f: false])
+    {
+        auto w = duel(ClassId(4), 1, ClassId(3));
+        w.unit(UnitId(1)).body_.position = Vec3(-18, -3, 0);
+        w.unit(UnitId(2)).body_.position = Vec3(-18 + yards, -3, 0);
+        w.unit(UnitId(1)).powers[Power.strain].parts = 100 * powerUnit;
+        const hits = play(w, 60 * 5, use(UnitId(1), 72));
+        assert((hits.length > 0) == reaches);
+        assert(w.unit(UnitId(1)).powers[Power.strain].whole >= 100 || reaches);
+    }
+}

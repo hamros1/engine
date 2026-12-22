@@ -56,6 +56,7 @@ ubyte layerOf(Stat stat) pure nothrow @nogc @safe
     @Ref!ClassDef ClassId class_;
     Power power;
     ubyte dealt, taken;         /// points per full bar of health
+    ubyte healed;               /// the same for health given back to anybody of one's own side
     ubyte absorbed;             /// the same for what the unit's own shields take
     ubyte atStart;              /// points in the pool when the round begins
 }
@@ -166,6 +167,8 @@ enum SpellFlag : ubyte
     cannotCancel,       /// the caster cannot remove its own aura by command
     usableWhileStunned, /// WoW's attributesExE 0x8
     centreRange,       /// ours, compare both ends without adding combat reach
+    othersOnly,         /// not on the caster. WoW's attributesEx 0x80000, CANT_TARGET_SELF
+    onePatient,         /// the aura is on one unit at a time. WoW's attributesExE 0x20, SINGLE_TARGET_SPELL
     usesAllPower,       /// pays all there is, and at least its cost. WoW's Execute does so with rage
 }
 
@@ -214,6 +217,8 @@ enum EffectKind : ubyte
     hastenPower,        /// ours: the caster's next point comes this many milliseconds sooner
     pull,               /// effect 124, PULL_TOWARDS: to the caster, as far as the caster's reach
     healPercent,        /// effect 136, HEAL_PCT: this much of the target's maximum health
+    heal,               /// effect 10
+    moveShield,         /// ours: what is left of the caster's shield with a tag in affects goes to the target as triggerSpell
     knockBack,          /// effect 98, KNOCK_BACK: away from the caster, without damage
 }
 
@@ -229,6 +234,7 @@ enum AuraKind : ubyte
     periodicTrigger,                /// aura 23: its unit sets off triggerSpell in every period
     uninterrupted,                  /// ours: no interrupt stops its unit while that has an aura with a tag in affects
     tether,                         /// ours: ties its unit to its caster, up to snapsAt
+    periodicHeal,                   /// aura 8
     pacifySilence,                  /// aura 60: no ability and no auto attack
     stillPower,                     /// ours: the named power neither rises nor falls
 }
@@ -248,8 +254,9 @@ enum SpellProperty : ubyte
 /// What a modifier may ask of the target. A unit can be several at once.
 enum TargetState : ubyte { any, frozen, bleeding, infested }
 
-enum Shape : ubyte { caster, target, circle, zone }
-enum DisplaceDirection : ubyte { none, towardTarget, awayFromTarget, fromInput, awayFromCaster, towardCaster, throughTarget }
+/// ally: whoever of one's own side is chosen, also oneself (WoW's target 21). allies: all of them in the circle, with the caster (30).
+enum Shape : ubyte { caster, target, circle, zone, ally, allies }
+enum DisplaceDirection : ubyte { none, towardTarget, awayFromTarget, fromInput, awayFromCaster, towardCaster, throughTarget, towardAlly }
 
 struct TargetRule
 {
@@ -271,6 +278,7 @@ struct TargetRule
     float travelStart = 1;      /// ours, the speed at the start as a share of the average. It changes evenly to 2 minus this
     ushort travelWaitMs;        /// ours, stands this long first. Then the spell's other effects reach the target
     float min = 0, max = 0;
+    bool divided;               /// ours, allies: the amount is divided evenly among the wounded, and nobody else gets any
     float perLevel = 0, perComboPoint = 0;
     float perPowerPoint = 0;    /// for each point of its power that the caster has at the launch
     float spellPowerShare = 0, attackPowerShare = 0;

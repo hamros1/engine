@@ -4,6 +4,7 @@ module engine.client.play;
 import engine.client.bars : Bar, Bars, Placed;
 import engine.client.input.actions : Actions;
 import engine.client.input.bindings : Modifier;
+import engine.client.helping : recipientOf;
 import engine.client.hud : Spot;
 import engine.client.macros : Macros;
 import engine.client.macrouse : MacroUse;
@@ -157,6 +158,16 @@ final class Play
             presentation.hud.toggleBook();
         if (actions.talents)
             presentation.hud.toggleTalents();
+        if (actions.member)
+        {
+            size_t place = 1;
+            foreach (ref unit; world.units)
+                if (unit.id == own ? actions.member == 1 : unit.side == world.unit(own).side && ++place == actions.member)
+                {
+                    select(unit.id);
+                    break;
+                }
+        }
         if (actions.next)
             next(actions.back);
         if (actions.attack)
@@ -185,6 +196,14 @@ final class Play
 
     /// The interface takes a click before the world does, and keeps the button until it is released. While the mouse looks around it has no
     /// pointer to click with. A click counts where it began and ended, as in WoW.
+    /// Between two matches there is only the interface. False when the player wants out.
+    bool waits(const InputEvent event)
+    {
+        actions.hear(event);
+        const escape = event.kind == InputEvent.Kind.keyDown && event.key == Key.escape;
+        return !escape || presentation.hud.closeWindows();
+    }
+
     private bool ofInterface(const InputEvent event)
     {
         if (event.kind == InputEvent.Kind.focusLost)
@@ -237,6 +256,11 @@ final class Play
             wish(spot.slot);
         else if (spot.kind == Spot.Kind.macro_)
             presentation.hud.clickMacros(spot.slot, [event.x, event.y]);
+        else if (spot.kind == Spot.Kind.member)
+        {
+            if (event.button == MouseButton.left)
+                select(UnitId(cast(uint) spot.slot));
+        }
         else if (event.button == MouseButton.left)
             select(spot.frame == FrameOf.player ? own : spot.frame == FrameOf.target ? targeting.target : targeting.focus);
         return true;
@@ -384,7 +408,7 @@ final class Play
     {
         if (atTarget && world.rules.spell(spell).flags.has(SpellFlag.startsAttack) && !hasEnemy)
             next(false);
-        give(UseSpell(spell, atTarget ? targeting.target : at));
+        give(UseSpell(spell, recipientOf(world, own, atTarget ? targeting.target : at, spell)));
     }
 
     void click()

@@ -75,3 +75,7 @@ text = That ability requires combo points
 [cannotMove]  # Ours, a blocked path or movement restriction.
 reason = cannotMove
 text = Can't move there
+
+[needsShield]  # Ours
+reason = needsShield
+text = You have no armour to give

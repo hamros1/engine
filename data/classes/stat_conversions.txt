@@ -66,3 +66,74 @@ to = dodge
 part = bonus
 perPoint = 0.017043
 diminished = true
+
+# The machine body has the same as the living weapon's melee.
+
+[machine_melee_agility_attack_power]
+class = machine_melee
+from = agility
+to = attackPower
+perPoint = 1
+
+[machine_melee_agility_crit]
+class = machine_melee
+from = agility
+to = meleeCrit
+perPoint = 0.012
+
+[machine_melee_own_agility_dodge]
+class = machine_melee
+from = agility
+to = dodge
+part = own
+perPoint = 0.02087
+
+[machine_melee_bonus_agility_dodge]
+class = machine_melee
+from = agility
+to = dodge
+part = bonus
+perPoint = 0.02087
+diminished = true
+
+# The living weapon's healer has the same as its caster.
+
+[living_weapon_healer_intellect_mana]
+class = living_weapon_healer
+from = intellect
+to = maxMana
+perPoint = 1
+
+[living_weapon_healer_intellect_mana_above_20]
+class = living_weapon_healer
+from = intellect
+to = maxMana
+above = 20
+perPoint = 14
+
+[living_weapon_healer_agility_crit]
+class = living_weapon_healer
+from = agility
+to = meleeCrit
+perPoint = 0.0196
+
+[living_weapon_healer_intellect_crit]
+class = living_weapon_healer
+from = intellect
+to = spellCrit
+perPoint = 0.006
+
+[living_weapon_healer_own_agility_dodge]
+class = living_weapon_healer
+from = agility
+to = dodge
+part = own
+perPoint = 0.017043
+
+[living_weapon_healer_bonus_agility_dodge]
+class = living_weapon_healer
+from = agility
+to = dodge
+part = bonus
+perPoint = 0.017043
+diminished = true

@@ -92,6 +92,18 @@ private double critTaken(const World world, const ref Unit target, Schools schoo
     return sum;
 }
 
+/// For a friend there is only the question whether it is critical, and only for what heals at once. WoW: resilience does nothing here.
+Outcome rollHelp(World world, const ref Unit caster, const ref Unit target, const ref SpellDef spell) @safe
+{
+    foreach (ref effect; world.rules.effectsOf(spell.id))
+        if (effect.kind == EffectKind.heal)
+        {
+            const chance = modified(world.rules, caster, spell, SpellProperty.critChance, caster.stat(Stat.spellCrit), stateOf(world, caster, target, spell));
+            return world.random.percent(cast(float) chance) ? Outcome.critical : Outcome.hit;
+        }
+    return Outcome.hit;
+}
+
 private bool isCritical(World world, const ref Unit caster, const ref Unit target, const ref SpellDef spell) @safe
 {
     bool damages;

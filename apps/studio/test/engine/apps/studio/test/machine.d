@@ -116,7 +116,8 @@ unittest // Vent: 30 for each point, within 8 yards, and two seconds of a fifth 
 
 unittest // The nearest part of a line, from above.
 {
-    assert(beside(Vec3(0, 0, 0), Vec3(10, 0, 5), Vec3(5, 2, -3)) == 2);
+    assert(beside(Vec3(0, 0, 0), Vec3(10, 0, 5), Vec3(5, 2, 1)) == 2);      // the path is 2.5 up there
+    assert(beside(Vec3(0, 0, 0), Vec3(10, 0, 0), Vec3(5, 0, 2.1f)) == float.infinity);
     assert(beside(Vec3(0, 0, 0), Vec3(10, 0, 0), Vec3(13, 4, 0)) == 5);
     assert(beside(Vec3(1, 1, 0), Vec3(1, 1, 0), Vec3(4, 5, 0)) == 5);
 }
@@ -183,4 +184,18 @@ unittest // Reboot takes slows and roots away, and leaves a stun.
     auto other = ready();
     trigger(other, other.unit(two), SpellId(61), one);
     assert(whyNot(other, other.unit(one), reboot, two, false) == CastFailure.stunned);
+}
+
+unittest // Nobody ends what they brought on themselves: the stun at the wall and the open body after Vent.
+{
+    import engine.game.step : CancelAura;
+
+    foreach (spell; [wall, vent])
+    {
+        auto w = ready(50);
+        trigger(w, w.unit(one), spell, one);
+        assert(has(w, one, spell));
+        play(w, 1, order(one, CancelAura(spell)));
+        assert(has(w, one, spell), text(spell));
+    }
 }

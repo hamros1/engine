@@ -163,3 +163,38 @@ state = overdrive_state
 [machine_overheated]
 spell = machine_overheated
 state = overheated_state
+
+[living_weapon_graft]
+spell = living_weapon_graft
+aim = graft_aim
+impact = graft_impact
+
+[living_weapon_thread]
+spell = living_weapon_thread
+impact = graft_impact
+state = thread_state
+
+[living_weapon_cocoon]
+spell = living_weapon_cocoon
+state = cocoon_state
+broken = harden_broken
+stateEnd = cocoon_end
+
+[living_weapon_cocoon_heal]
+spell = living_weapon_cocoon_heal
+impact = cocoon_heal
+
+[living_weapon_given_armour]
+spell = living_weapon_given_armour
+state = harden_state
+broken = harden_broken
+stateEnd = harden_end
+
+[living_weapon_healer_lunge]
+spell = living_weapon_healer_lunge
+launch = healer_lunge_launch
+
+[living_weapon_overflow]
+spell = living_weapon_overflow
+aim = overflow_aim
+impact = overflow_impact

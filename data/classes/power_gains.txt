@@ -14,3 +14,12 @@ dealt = 100
 taken = 100
 absorbed = 50
 atStart = 50
+
+[living_weapon_healer]
+class = living_weapon_healer
+power = strain
+dealt = 100
+taken = 100
+healed = 100
+absorbed = 50
+atStart = 50

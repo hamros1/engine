@@ -312,9 +312,10 @@ final class Tooltips
                     return text(effect.targets.radius, " yards");
                 if (field == "innerRadius" && effect.targets.innerRadius)
                     return text(effect.targets.innerRadius, " yards");
-                const periodic = effect.aura == AuraKind.periodicDamage;
+                const heals = effect.kind == EffectKind.heal || effect.aura == AuraKind.periodicHeal;
+                const periodic = effect.aura == AuraKind.periodicDamage || effect.aura == AuraKind.periodicHeal;
                 if (field == "bonus" && effect.kind == EffectKind.weaponDamage && !aura
-                    || field == "damage" && (periodic || !aura && effect.kind == EffectKind.schoolDamage)
+                    || field == "heal" && heals || field == "damage" && !heals && (periodic || !aura && effect.kind == EffectKind.schoolDamage)
                     || field == "total" && periodic && effect.periodMs
                     || field == "amount" && !aura && effect.aura == AuraKind.absorb
                     || field == "percent" && (effect.aura == AuraKind.speedDown
@@ -329,7 +330,7 @@ final class Tooltips
                         if (periodic)
                         {
                             import std.algorithm : count;
-                            enforce(rules.effectsOf(spell.id).count!(e => e.aura == AuraKind.periodicDamage) == 1,
+                            enforce(rules.effectsOf(spell.id).count!(e => e.aura == AuraKind.periodicDamage || e.aura == AuraKind.periodicHeal) == 1,
                                 "ambiguous periodic amount");
                             foreach (ref actual; applied)
                                 if (actual.def == effect.id)

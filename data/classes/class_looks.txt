@@ -19,3 +19,10 @@ class = machine_melee
 powerKit = heat_glow
 title = Machine body (melee)
 portrait = 0.49609375, 0, 0.7421875, 0.25
+
+[living_weapon_healer]
+class = living_weapon_healer
+powerKit = growth_crystals
+secondaryKit = strain_core
+title = Living weapon (healer)
+portrait = 0.25, 0, 0.49609375, 0.25

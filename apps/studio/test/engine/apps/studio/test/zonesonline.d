@@ -94,3 +94,37 @@ unittest // Pieces are the same three for both, and who takes one is told to bot
             assert(connection.view.world.zones.length == 2);
     }
 }
+
+unittest // Whoever cannot be seen is not named as the owner of what lies on the ground.
+{
+    import engine.game.launch : trigger;
+    import engine.game.space : canSee;
+
+    auto bodies = Bodies.load();
+    auto pair = new Pair(false, melee, caster, 20, "free", bodies.sides, 2, false, float.nan, -10);
+    auto world = worldOf(pair);
+    press(pair, 0, Key.digit6);
+    pair.run(20);
+    trigger(world, world.unit(one), SpellId(22), one);
+    pair.run(2);
+    assert(!canSee(world, world.unit(two), world.unit(one)));
+    foreach (ref aura; world.unit(one).auras)
+        if (aura.spell == SpellId(62))
+        {
+            import engine.game.zones : dropPieces;
+            dropPieces(world, world.unit(one), aura.spell);
+            break;
+        }
+    assert(world.zones.length == 3);
+    pair.run(20);
+    assert(!canSee(world, world.unit(two), world.unit(one)));
+    foreach (i, connection; pair.connections)
+    {
+        const zones = connection.view.world.zones;
+        assert(zones.length == 3);
+        foreach (ref zone; zones)
+            assert(zone.owner == (i ? UnitId.init : one), text(i, " ", zone.owner));
+        foreach (ref message; connection.client.world.zones)
+            assert((message.owner == 0) == (i == 1));       // the client itself would have hidden the mistake
+    }
+}

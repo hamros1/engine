@@ -55,6 +55,12 @@ The tables, court layout and gameplay are our own. No client archive is needed.
 | overdrive-amber.rgba | Lorc, [Overdrive](https://game-icons.net/1x1/lorc/overdrive.html) | BY, resampled RGBA, recoloured |
 | thermometer-hot-amber.rgba | Delapouite, [Thermometer hot](https://game-icons.net/1x1/delapouite/thermometer-hot.html) | BY, resampled RGBA, recoloured |
 | speedometer-amber.rgba | Delapouite, [Speedometer](https://game-icons.net/1x1/delapouite/speedometer.html) | BY, resampled RGBA, recoloured |
+| stitched-wound-mint.rgba | Lorc, [Stitched wound](https://game-icons.net/1x1/lorc/stitched-wound.html) | BY, resampled RGBA, recoloured |
+| sewing-needle-mint.rgba | Lorc, [Sewing needle](https://game-icons.net/1x1/lorc/sewing-needle.html) | BY, resampled RGBA, recoloured |
+| spiral-bloom-mint.rgba | Lorc, [Spiral bloom](https://game-icons.net/1x1/lorc/spiral-bloom.html) | BY, resampled RGBA, recoloured |
+| shield-echoes-mint.rgba | Lorc, [Shield echoes](https://game-icons.net/1x1/lorc/shield-echoes.html) | BY, resampled RGBA, recoloured |
+| sprint-mint.rgba | Lorc, [Sprint](https://game-icons.net/1x1/lorc/sprint.html) | BY, resampled RGBA, recoloured |
+| beams-aura-mint.rgba | Lorc, [Beams aura](https://game-icons.net/1x1/lorc/beams-aura.html) | BY, resampled RGBA, recoloured |
 | spiky-explosion-blue.rgba | Lorc, [Spiky explosion](https://game-icons.net/1x1/lorc/spiky-explosion.html) | BY, resampled RGBA, recoloured |
 | crystal-growth-blue.rgba | Lorc, [Crystal growth](https://game-icons.net/1x1/lorc/crystal-growth.html) | BY, resampled RGBA, recoloured |
 | bolt-shield-grey.rgba | Lorc, [Bolt shield](https://game-icons.net/1x1/lorc/bolt-shield.html) | BY, resampled RGBA, recoloured |

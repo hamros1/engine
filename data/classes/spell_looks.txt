@@ -287,3 +287,45 @@ picture = speedometer-amber.rgba
 spell = machine_glowing
 title = Glowing
 picture = speedometer-amber.rgba
+
+[living_weapon_graft]
+spell = living_weapon_graft
+title = Graft
+picture = stitched-wound-mint.rgba
+
+[living_weapon_thread]
+spell = living_weapon_thread
+title = Thread
+picture = sewing-needle-mint.rgba
+
+[living_weapon_cocoon]
+spell = living_weapon_cocoon
+title = Cocoon
+picture = spiral-bloom-mint.rgba
+importance = 3
+
+[living_weapon_cocoon_heal]
+spell = living_weapon_cocoon_heal
+title = Cocoon
+picture = spiral-bloom-mint.rgba
+
+[living_weapon_armour_gift]
+spell = living_weapon_armour_gift
+title = Give Armour
+picture = shield-echoes-mint.rgba
+
+[living_weapon_given_armour]
+spell = living_weapon_given_armour
+title = Given Armour
+picture = shield-echoes-mint.rgba
+importance = 3
+
+[living_weapon_healer_lunge]
+spell = living_weapon_healer_lunge
+title = Lunge
+picture = sprint-mint.rgba
+
+[living_weapon_overflow]
+spell = living_weapon_overflow
+title = Overflow
+picture = beams-aura-mint.rgba

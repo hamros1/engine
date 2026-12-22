@@ -51,7 +51,7 @@ studio fly MAP X Y Z                         look around without a body
 studio picture MAP X Y Z YAW PITCH FILE.png  save one picture; the angles are in degrees
 studio motions MAP X Y Z OUTFIT FILE.png     save a picture of every motion, at four moments each
 studio motion MAP X Y Z OUTFIT NAME FILE.png save a picture of one motion, at six moments
-For a configured area use class names instead of outfits. WoW maps use outfits.
+For a configured area use class names instead of outfits, and + between them for more on a side: OUTFIT+FRIEND. WoW maps use outfits.
 Nagrand Arena: studio fight pvpzone05 4055 2921 14 OUTFIT OTHER";
 
 int main(string[] arguments)
@@ -104,7 +104,8 @@ int main(string[] arguments)
     {
         const rules = new Rules(content.load!Tables);
         Side[] sides;
-        Practice practice;
+        size_t ours = 1;
+        Practice[] practice;            // for everybody but the player, in the order of the units
         if (arena)
         {
             // Load before logging in. A spawn or a return from stealth must not block a frame on file reads.
@@ -135,14 +136,18 @@ int main(string[] arguments)
                                     return side;
                     throw new Exception("there is no fighter for " ~ name);
                 }
-                sides = [sideFor(arguments[6]), sideFor(arguments[7])];
-                foreach (ref row; looks.practice)
-                    if (row.class_ == sides[1].class_)
-                    {
-                        if (practice)
-                            throw new Exception("more than one practice row for " ~ arguments[7]);
-                        practice = new Practice(row, looks.practiceMoves, rules, live ? Random(unpredictableSeed!ulong) : Random(7));
-                    }
+                import std.algorithm : countUntil, map;
+                import std.array : array, split;
+                const own = arguments[6].split("+"), others = arguments[7].split("+");
+                ours = own.length;
+                auto all = sides;
+                sides = (own ~ others).map!sideFor.array;
+                foreach (i, ref side; sides[1 .. $])
+                {
+                    const found = looks.practice.countUntil!(row => row.class_ == side.class_);
+                    practice ~= found < 0 ? null : new Practice(looks.practice[found], looks.practiceMoves, rules,
+                        live ? Random(unpredictableSeed!ulong) : Random(7 + i));
+                }
             }
         }
         else
@@ -186,7 +191,7 @@ int main(string[] arguments)
                 online.close();
         auto fight = new Fight(&place, rules, sides, spellNamesIn(content, looks), start,
             () => new Stage(looks.weaponMotions, looks.spellMotions), looksOf(looks), hud, looks.marks[0].picture,
-            soundsOf(looks), speaker, online, visualsOf(looks), shakeScale(), practice);
+            soundsOf(looks), speaker, online, visualsOf(looks), shakeScale(), practice, ours);
         fight.tell = (line) => writeln(line);
         if (!connected)
             fight.reread = () => new Rules((arena ? Content.chosen(".") : Content.named(".")).load!Tables);
@@ -196,18 +201,26 @@ int main(string[] arguments)
             playScript(fight, mixer, arguments[9 .. $], arguments[8], place, window, gpu, renderer, frame);
             return report(gpu) ? 1 : 0;
         }
-        try
-            hud.bindings.load(localSetting(".", "keys"));
-        catch (Exception problem)
-            stderr.writeln("local/keys.txt is not used: ", problem.msg);
+        // The player's own files. One that is damaged costs only itself.
+        void own(string name, scope void delegate(string) take)
+        {
+            try
+                take(localSetting(".", name));
+            catch (Exception problem)
+                stderr.writeln("local/", name, ".txt is not used: ", problem.msg);
+        }
+        own("keys", (text) {
+            foreach (line; hud.bindings.load(text))
+                stderr.writeln("local/keys.txt: ", line);
+        });
         hud.menu.store = (text) => keepSetting(".", "keys", text);
         auto bars = barsOf(looks, content);
-        bars.load(localSetting(".", "bars"));
+        own("bars", &bars.load);
         bars.store = (text) => keepSetting(".", "bars", text);
-        hud.loadPlaces(localSetting(".", "places"));
+        own("places", &hud.loadPlaces);
         hud.places.store = (text) => keepSetting(".", "places", text);
         auto macros = macrosOf(looks, content);
-        macros.load(localSetting(".", "macros"));
+        own("macros", &macros.load);
         macros.store = (text) => keepSetting(".", "macros", text);
         fight.useBars(bars, macros);
         auto loudspeakers = loudspeakersFor(mixer);

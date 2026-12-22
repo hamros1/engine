@@ -2,8 +2,8 @@
 
 Where the work stands. Change this file in the same commit as the work it describes. What comes next: [ROADMAP.md](ROADMAP.md).
 
-**21 December 2026:** the living weapon is faster, has growths instead of Energy and Mana, a new Lunge and a bar for Strain. Alone against a practice opponent or two windows through the local server.
-The user has not played it yet.
+**22 December 2026:** four characters: the living weapon as melee, caster and healer, and the machine body as melee. Alone or **two against two** with computer players, or two windows through the local server.
+The user has not played what was built since 21 December.
 
 ## How to play
 
@@ -14,7 +14,13 @@ source ~/dlang/dmd-2.114.0/activate
 apps/studio/studio fight small_arena -5 -3 0 living_weapon_melee living_weapon_caster
 ```
 
-The first class is yours, the second is the opponent. There are `living_weapon_melee`, `living_weapon_caster` and `machine_melee`. Tab selects, **O** makes the opponent fight, **R** begins again.
+The first class is yours, the second is the opponent. There are `living_weapon_melee`, `living_weapon_caster`, `living_weapon_healer` and `machine_melee`. **Two against two:** put `+` between the classes of a side, and the first is you:
+
+```sh
+apps/studio/studio fight small_arena -8 0 0 living_weapon_healer+living_weapon_melee machine_melee+living_weapon_caster
+```
+
+ Tab selects, **O** makes the opponent fight, **R** begins again.
 **R also reads the numbers again:** change costs, times, damage or movement in `data/classes` or `data/baseline`, save, press R. A mistake keeps the old numbers and is written in the terminal. Texts, pictures, buttons and body movements need a new start.
 
 | Key | Melee | Caster |
@@ -54,6 +60,18 @@ The first class is yours, the second is the opponent. There are `living_weapon_m
 | 8 | **Overdrive:** 8 s of 50% more speed and no Heat. Then you are overheated | all, at least 75 |
 | F | Dash | |
 
+| Key | Living weapon, healer | Cost |
+|---|---|---|
+| 1, 5, 6, 9, F | Shard, Pin, Harden, Break Free and Dash, as the caster | |
+| 2 | Graft, a 1.5 s cast: heals 3,300 to 3,700 | 1 growth |
+| 3 | Thread, on somebody else: 450 a second for 10 s. Tears beyond 30 yards, one patient at a time | 1 growth |
+| 4 | Cocoon: absorbs 3,000 for 5 s. If nobody breaks it, it heals 4,000 | 2 growths |
+| 7 | Lunge to a friend, 5 to 30 yards | |
+| 8 | **Overflow**, a 2 s cast: 12,000 shared by all wounded on your side within 40 yards | 100 Strain |
+| 0 | Give Armour: what is left of your Harden goes to a friend for 8 s | |
+
+**F1** selects you, **F2 to F5** your friends. The small frames on both sides can be clicked. A heal goes to the friend you have selected, otherwise to yourself.
+
 **Growths** are the blades on the forearms or the crystals on the shoulders, four at most. One comes back every 4 s (melee) or 3 s (caster), and a Slash that hits brings the next 1 s closer. Impale costs 2; Bind, Lash, Shard, Burst and Pin cost 1; the rest is free.
 **Strain** begins at 50 and fills by 1 for each percent of a health bar dealt or taken, and by half of that for what your Harden takes. **Melee:** Rend, then three Slashes, and Impale needs no wind-up. **Caster:** Infest, then three Shards, and Beam is ready again and twice as fast.
 All numbers and the WoW spell behind each: [living weapon](audit/living-weapon-numbers.md).
@@ -75,13 +93,13 @@ Without `local/content.txt` the set is `wow`: WoW's Rogue and Mage with pictures
 
 | Part | State | Missing |
 |---|---|---|
-| `game` | The whole fight for any number of sides: stats, hits, auras, procs, stored uses, Strain, throws, Lunge, Dash, stealth, talents chosen during the match, control with diminishing returns; movement, walls, line of sight | Healing others, stacking rules, respawn, falling damage, areas on the ground that hurt or slow |
-| `client` | A picture of the match from messages, prediction of movement, casts and travel, targeting, interface, animation, effects, sound | Friendly targets, clicks on plates |
+| `game` | The whole fight for any number of sides: stats, hits, auras, procs, stored uses, Strain, throws, Lunge, Dash, stealth, talents chosen during the match, control with diminishing returns; movement, walls, line of sight | Stacking rules, respawn, falling damage, areas on the ground that hurt or slow |
+| `client` | A picture of the match from messages, prediction of movement, casts and travel, targeting, interface, animation, effects, sound | Clicks on plates |
 | `server` | Login gate, matches, what each player may know, reconnect | Real accounts, control point, score |
 | `protocol`, `net` | 34 messages, TLS 1.3 over TCP | Measured only on this computer |
 | `ui` | Widgets from rows, text, bars, tooltips, which one a click hits, writing text, parts that the player moves | Copy and paste, letters made of two keys |
 | `render`, `formats`, `audio` | Our small arena and WoW's own files; 32 sounds at once | Shadows, water, particles. Nobody has judged the sound by ear for long |
-| `apps/studio` | Fights, scripts with pictures, looks at maps and movements | Two computers |
+| `apps/studio` | Fights, scripts with pictures, looks at maps and movements | Two computers. Two against two through the server is only tested, not offered: `apps/server` makes pairs |
 | Windows | | Never built |
 
 ## Known faults

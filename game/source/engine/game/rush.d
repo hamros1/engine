@@ -9,17 +9,20 @@ import engine.game.space : isClear, limitsOf, mayAttack;
 import engine.game.travel : braked;
 import engine.game.unit;
 import engine.game.world : World;
+import engine.game.zones : reach;
 import std.algorithm : canFind, max, min;
+import std.math : abs;
 
 @safe:
 
-/// From the point to the nearest part of the line, seen from above.
+/// From the point to the nearest part of the line, seen from above. Infinite for somebody above or below, as with pieces on the ground.
 float beside(Vec3 from, Vec3 to, Vec3 point) pure nothrow @nogc
 {
     const way = Vec3(to.x - from.x, to.y - from.y, 0), there = Vec3(point.x - from.x, point.y - from.y, 0);
     const squared = dot(way, way);
     const share = squared > 0 ? max(0f, min(1f, dot(there, way) / squared)) : 0;
-    return length(there - way * share);
+    const up = point.z - from.z - (to.z - from.z) * share;
+    return abs(up) <= reach ? length(there - way * share) : float.infinity;
 }
 
 /// Right after the unit has moved.

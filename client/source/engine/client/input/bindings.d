@@ -13,7 +13,7 @@ alias CommandId = Id!"command";
 enum Doing : ubyte
 {
     forward, back, left, right, turnLeft, turnRight, jump,
-    slot, directional, next, previous, attack, focus, enemyPlates, friendlyPlates, sound, spellbook, talents,
+    slot, directional, next, previous, attack, focus, enemyPlates, friendlyPlates, sound, spellbook, talents, member,
 }
 
 /// In the order of the screen that shows them.
@@ -21,7 +21,7 @@ enum Doing : ubyte
 {
     @(row.Key) @Numbered CommandId id;
     Doing does;
-    ubyte slot;                     /// from 1 to 12, for Doing.slot
+    ubyte slot;                     /// from 1 to 12, for Doing.slot. Member: 1 is the player, and then their side
     @MaxLength(40) string title;
 }
 
@@ -86,7 +86,7 @@ final class Bindings
         this.commands = commands;
         this.names = names;
         foreach (ref command; commands)
-            if ((command.does == Doing.slot) != (command.slot >= 1 && command.slot <= 12))
+            if ((command.does == Doing.slot || command.does == Doing.member) != (command.slot >= 1 && command.slot <= 12))
                 throw new Exception("commands: " ~ command.title ~ " needs a slot from 1 to 12, or none");
         chords.length = commands.length;
         foreach (ref row; defaults)
@@ -166,15 +166,13 @@ final class Bindings
         return lines;
     }
 
-    /// Takes what save gave. A mistake in it changes nothing. A command that is not in it has the keys of the start, unless they are taken.
-    void load(string source)
+    /// Takes what save gave, and gives back what in it cannot be used. A command that is not in it has the keys of the start, unless they are taken.
+    string[] load(string source)
     {
         import std.algorithm : canFind, countUntil, findSplit, splitter;
         import std.string : lineSplitter, strip;
 
-        auto old = chords.dup;
-        scope (failure)
-            chords = old;
+        string[] wrong;
         chords[] = (Chord[places]).init;
         bool[] told = new bool[commands.length];
         foreach (line; source.lineSplitter)
@@ -187,9 +185,14 @@ final class Bindings
             foreach (word; parts[2].splitter(","))
                 if (word.strip.length)
                 {
-                    const chord = chordOf(word.strip);
-                    if (owner(chord) != nobody || !add(command, chord))
-                        throw new Exception("too many keys for " ~ names[command] ~ ", or one that is taken: " ~ word.strip);
+                    try
+                    {
+                        const chord = chordOf(word.strip);
+                        if (owner(chord) != nobody || !add(command, chord))
+                            wrong ~= text(names[command], ": too many keys, or one that is taken: ", word.strip);
+                    }
+                    catch (Exception problem)
+                        wrong ~= text(names[command], ": ", problem.msg);
                 }
         }
         foreach (command, ref both; initial)
@@ -198,6 +201,7 @@ final class Bindings
                     if (chord && owner(chord) == nobody)
                         add(command, chord);
         changes++;
+        return wrong;
     }
 
     /// What the player reads. Small is for the corner of a button.
@@ -277,7 +281,7 @@ private string wordOf(Chord chord)
     static foreach (name; __traits(allMembers, Modifier))
         if (chord.modifiers & __traits(getMember, Modifier, name))
             word ~= name ~ "+";
-    return word ~ (chord.button ? "mouse " ~ text(chord.button) : text(chord.key));
+    return word ~ (chord.button ? "mouse " ~ text(chord.button) : text(chord.key)[0] == 'c' && text(chord.key).length > 5 ? "key " ~ text(cast(int) chord.key) : text(chord.key));
 }
 
 private Chord chordOf(string word)
@@ -292,6 +296,8 @@ private Chord chordOf(string word)
     }
     if (word.startsWith("mouse "))
         chord.button = word["mouse ".length .. $].to!MouseButton;
+    else if (word.startsWith("key "))       // one that has no name here
+        chord.key = cast(Key) word["key ".length .. $].to!ushort;
     else
         chord.key = word.to!Key;
     if (!mayBind(chord))
@@ -375,8 +381,6 @@ unittest // A key has one owner. The one that loses it is named, and its other k
 
 unittest // What is saved comes back, also an empty place. A command that is not in it keeps its key unless that is taken.
 {
-    import std.exception : assertThrown;
-
     auto keys = sample;
     keys.bind(0, 1, Chord(Key.minus, MouseButton.none, Modifier.alt | Modifier.shift));
     keys.unbind(1, 0);
@@ -388,8 +392,13 @@ unittest // What is saved comes back, also an empty place. A command that is not
     other.load("focus = f\nsomething = g\n");
     assert(other.save == "dash =\nfocus = f\n");
     foreach (wrong; ["one = nothing", "one = escape", "one = leftShift", "one = mouse left", "one = g\ndash = g", "one = a, b, c"])
-        assertThrown(other.load(wrong));
-    assert(other.save == "dash =\nfocus = f\n");
+        assert(other.load(wrong).length == 1, wrong);
+    // One mistake costs only itself.
+    assert(other.load("one = nothing, a\ndash = b\n").length == 1 && other.at(0, 0) == Chord(Key.a) && other.at(1, 0) == Chord(Key.b));
+    // A key without a name here, as the one beside the left Shift in Europe.
+    other.bind(0, 0, Chord(cast(Key) 86));
+    const odd = other.save;
+    assert(!other.load(odd).length && other.at(0, 0) == Chord(cast(Key) 86) && other.save == odd);
 }
 
 unittest

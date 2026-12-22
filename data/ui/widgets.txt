@@ -428,6 +428,27 @@ point = topLeft
 offset = 250, -240
 text = Focus
 
+# Where the small frames of both sides begin. Ours
+[friends_root]
+screen = friends
+name = root
+kind = frame
+strata = low
+size = 232, 100
+point = topLeft
+offset = 6, -340
+text = Your side
+
+[enemies_root]
+screen = enemies
+name = root
+kind = frame
+strata = low
+size = 232, 100
+point = topRight
+offset = -40, -340
+text = The other side
+
 [castBar_root]
 screen = castBar
 name = root
@@ -1324,7 +1345,7 @@ kind = frame
 strata = dialog
 hidden = true
 clickable = true
-size = 560, 710
+size = 1108, 560
 point = center
 
 [keys_edge]
@@ -1438,7 +1459,7 @@ kind = frame
 strata = dialog
 size = 532, 20
 point = top
-offset = 0, -42
+offset = -274, -42
 
 [keyRow_title]
 screen = keyRow

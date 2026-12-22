@@ -10,7 +10,7 @@ import engine.game.events;
 import engine.game.unit : Unit, UnitId;
 import engine.game.world : World;
 import engine.uimodel.views : RecapLine, RecapView;
-import std.algorithm : filter, remove;
+import std.algorithm : any, filter, map, sum;
 import std.array : array;
 import std.sumtype : match;
 
@@ -54,16 +54,7 @@ struct Recap
             }
             if (const other = looks.spell(stopped))
                 line.stopped = other.title;
-            const sums = periodic || !spell;            // ticks and plain attacks are one line each
-            if (sums)
-                foreach (i, ref old; entries)
-                    if (old.sums && old.spell == spell && old.target == target)
-                    {
-                        line.amount += old.line.amount;
-                        entries = entries.remove(i);    // the sum stands where it hurt last
-                        break;
-                    }
-            entries ~= Entry(world.now, line, spell, target, sums);
+            entries ~= Entry(world.now, line, spell, target, periodic || !spell && kind != RecapLine.Kind.interrupted);
         }
 
         event.match!(
@@ -78,13 +69,17 @@ struct Recap
                     {
                         foreach (ref one; world.unit(aura.target).auras)
                             if (one.spell == aura.spell && one.caster == aura.caster)
+                            {
+                                if (effect.aura == AuraKind.stun)
+                                    blame(world.now, aura.target, looks, aura.spell);
                                 add(aura.spell, aura.target, aura.caster, RecapLine.Kind.held, one.length.count / float(ticksPerSecond));
+                            }
                         return;
                     }
             },
             (const CastStopped stop) {
                 if (stop.by && stop.by != stop.caster)
-                    add(world.unit(stop.caster).lockedBy, stop.caster, stop.by, RecapLine.Kind.interrupted, 0, false, stop.spell);
+                    add(stopper(world, stop), stop.caster, stop.by, RecapLine.Kind.interrupted, 0, false, stop.spell);
             },
             (const MatchEnded end) {
                 over = true;
@@ -96,6 +91,19 @@ struct Recap
         );
         if (over)
             forget(world.now);
+    }
+
+    /// The stun came after the end of the cast that it stopped.
+    private void blame(Tick now, UnitId target, const Looks looks, SpellId spell)
+    {
+        const look = looks.spell(spell);
+        foreach (ref one; entries)
+            if (look && one.line.kind == RecapLine.Kind.interrupted && one.at == now && one.target == target)
+            {
+                one.spell = spell;
+                one.line.title = look.title;
+                one.line.picture = look.picture;
+            }
     }
 
     private void forget(Tick now)
@@ -124,12 +132,22 @@ struct Recap
     RecapView view(const Looks looks) const
     {
         RecapView result = {won: won, draw: draw, seconds: seconds};
-        foreach (ref entry; entries[entries.length > most ? $ - most : 0 .. $])
+        // Ticks and plain attacks are one line each, which stands where it hurt last.
+        foreach (i, ref entry; entries)
         {
+            bool same(const ref Entry one)
+            {
+                return one.sums && one.spell == entry.spell && one.target == entry.target && one.line.kind == entry.line.kind && one.line.mine == entry.line.mine;
+            }
+            if (entry.sums && entries[i + 1 .. $].any!same)
+                continue;
             RecapLine line = entry.line;
             line.before = (ended - entry.at).count / float(ticksPerSecond);
+            if (entry.sums)
+                line.amount = entries[0 .. i + 1].filter!same.map!(one => one.line.amount).sum;
             result.lines ~= line;
         }
+        result.lines = result.lines[result.lines.length > most ? $ - most : 0 .. $];
         foreach (ref entry; entries)
             if (entry.line.kind == RecapLine.Kind.damage)
                 (entry.line.mine ? result.dealt : result.taken) += cast(int) entry.line.amount;
@@ -140,6 +158,18 @@ struct Recap
                         result.unused ~= look.title;
         return result;
     }
+}
+
+/// What ended a cast: a stun by the one who did it, else the last interrupt.
+private SpellId stopper(const World world, const CastStopped stop) @safe
+{
+    const unit = &world.unit(stop.caster);
+    foreach (ref aura; unit.auras)
+        if (aura.caster == stop.by)
+            foreach (ref effect; world.rules.effectsOf(aura.spell))
+                if (effect.aura == AuraKind.stun)
+                    return aura.spell;
+    return unit.lockedUntil[].any!(until => until > world.now) ? unit.lockedBy : SpellId.init;
 }
 
 /// Something that takes damage in its owner's place.

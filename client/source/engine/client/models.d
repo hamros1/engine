@@ -2,6 +2,7 @@
 module engine.client.models;
 
 import engine.client.control : controlsOf, importantOf;
+import engine.client.helping : recipientOf;
 import engine.client.looks;
 import engine.client.tooltips;
 import engine.client.predict.casting : CastBar;
@@ -14,7 +15,7 @@ import engine.game.defs;
 import engine.game.effects : uninterrupted;
 import engine.game.events;
 import engine.game.rules : Rules;
-import engine.game.space : canSee, distance, inRange, mayAttack;
+import engine.game.space : canSee, distance, inRange, mayAttack, mayHelp;
 import engine.game.unit : forever, powerUnit, Unit, UnitId;
 import engine.game.world : World;
 import engine.ui.defs : ColourId;
@@ -133,6 +134,9 @@ final class Models
             screen.target.name = names[target.value - 1];
         if (screen.focus.there)
             screen.focus.name = names[focus.value - 1];
+        foreach (list; [screen.friends, screen.enemies])
+            foreach (ref one; list)
+                one.name = names[one.unit - 1];
         foreach (ref plate; screen.plates)
             plate.name = names[plate.unit - 1];
         screen.player.cast_ = CastView.init;
@@ -177,12 +181,21 @@ final class Models
         screen.hasTarget = screen.target.there;
         if (focus && world.exists(focus) && canSee(world, unit, world.unit(focus)))
             screen.focus = viewOf(world, world.unit(focus), unit);
+        size_t enemies;
+        foreach (ref other; world.units)
+        {
+            enemies += other.side != unit.side;
+            if (other.id != own && canSee(world, unit, other))
+                (other.side == unit.side ? screen.friends : screen.enemies) ~= viewOf(world, other, unit);
+        }
+        if (enemies < 2)            // the target's frame is enough
+            screen.enemies = null;
         foreach (ref other; world.units)
             if (other.id != own && showsPlate(world, unit, other, plates))
                 screen.plates ~= plateOf(world, other, unit, target);
         foreach (i, id; bar)
             if (id)
-                screen.slots[i] = slotOf(world, unit, targets.length ? targets[i] : target, id, includeGlobal);
+                screen.slots[i] = slotOf(world, unit, recipientOf(world, own, targets.length ? targets[i] : target, id), id, includeGlobal);
         screen.book = bookOf(world.rules, unit.class_, unit.level);
         screen.talents = talentsOf(world, unit);
         return screen;
@@ -269,7 +282,7 @@ final class Models
 
     private UnitView viewOf(const World world, const ref Unit unit, const ref Unit viewer)
     {
-        UnitView view = {there: true, level: unit.level, alive: unit.alive, hostile: unit.side != viewer.side};
+        UnitView view = {there: true, unit: unit.id.value, level: unit.level, alive: unit.alive, hostile: unit.side != viewer.side};
         foreach (ref row; looks.classes)
             if (row.class_ == unit.class_)
             {
@@ -383,7 +396,8 @@ final class Models
         const reason = whyUnusable(world, unit, id);
         slot.usable = reason == CastFailure.none;
         slot.lacksPower = reason == CastFailure.notEnoughPower;
-        if (world.rules.needsTarget(id) && target && world.exists(target) && mayAttack(unit, world.unit(target)))
+        if (world.rules.needsTarget(id) && target && world.exists(target)
+            && (world.rules.helps(id) ? mayHelp(unit, world.unit(target)) : mayAttack(unit, world.unit(target))))
         {
             const other = &world.unit(target);
             slot.tooNear = distance(unit, *other) < spell.minRange;

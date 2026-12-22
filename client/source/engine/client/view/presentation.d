@@ -222,8 +222,7 @@ final class Presentation
             foreach (i, unit; [own, target, focus])
                 if (caster == unit)
                     hud.castEnded(cast(FrameOf) i, how);
-            if (how == CastEnd.launched)
-                hud.plateCastDone(caster.value);
+            hud.unitCastEnded(caster.value, how);
         }
 
         event.match!(
@@ -233,6 +232,14 @@ final class Presentation
             },
             (const CastLaunched done) => ended(done.caster, CastEnd.launched),
             (const CastStopped stopped) => ended(stopped.caster, CastEnd.interrupted),
+            (const Healed result) {
+                if (!result.amount)
+                    return;
+                if (result.target == own)
+                    hud.struck(text("+", result.amount), result.outcome == Outcome.critical, true);
+                else if (result.source == own)
+                    hud.healed(headOf(result.target), result.amount, result.outcome == Outcome.critical);
+            },
             (const _) {},
         );
     }

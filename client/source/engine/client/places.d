@@ -7,6 +7,7 @@ import engine.ui.ui : Ui, WidgetId;
 import std.algorithm : clamp, max;
 import std.array : array;
 import std.conv : ConvException, text, to;
+import std.math : abs;
 
 final class Places
 {
@@ -100,16 +101,23 @@ final class Places
     private static void drag(Ui ui, ref Part part, Vec2 by, Vec2 window)
     {
         const now = ui.placeOf(part.root);
+        if (window.x <= 0 || now.z <= now.x)        // no picture of it yet
+            return;
         const x = clamp(now.x + by.x, 0, max(0, window.x - (now.z - now.x))) - now.x;
         const y = clamp(now.y + by.y, 0, max(0, window.y - (now.w - now.y))) - now.y;
+        if (abs(x) < 0.5f && abs(y) < 0.5f)
+            return;
         const pixels = ui.unit * ui[part.root].scale;
         ui[part.root].offset += Vec2(x, -y) * (1 / pixels);
         ui.draw();                          // two moves can come before the next picture
     }
 
     /// The covers lie over what they move, which is shown for that time even when it has nothing to show.
-    void show(Ui ui)
+    void show(Ui ui, Vec2 window)
     {
+        foreach (ref part; parts)
+            if (ui[part.root].offset != part.start)
+                drag(ui, part, Vec2.init, window);      // the file or a smaller window put it outside
         if (!isOpen)
             return;
         foreach (ref part; parts)

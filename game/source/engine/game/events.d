@@ -17,6 +17,7 @@ enum CastFailure : ubyte
 {
     none, unknownSpell, dead, stunned, casting, globalCooldown, cooldown, lockedOut, inCombat, needsStealth,
     noTarget, badTarget, targetDead, cannotSee, outOfRange, notFacing, notInSight, moving, notEnoughPower, needsComboPoints, cannotMove,
+    needsShield,        /// ours: there is none to give away
 }
 
 /// The request is the number that the player gave to what was asked for; 0 for everything else.
@@ -48,7 +49,15 @@ struct AuraBlocked { UnitId target; UnitId caster; SpellId spell; }
 enum AuraEnd : ubyte { expired, replaced, broken, removed, died }
 struct AuraRemoved { UnitId target; UnitId caster; SpellId spell; AuraEnd reason; }
 /// Amount is what the health bar gained.
-struct Healed { UnitId source; UnitId target; SpellId spell; int amount; }
+struct Healed
+{
+    UnitId source, target;
+    SpellId spell;
+    int amount, tooMuch;
+    Outcome outcome;
+    bool periodic;
+}
+
 struct TalentGained { UnitId unit; TalentId talent; }
 struct PowerGained { UnitId unit; Power power; int amount; }
 struct ComboPointsChanged { UnitId unit; UnitId target; ubyte points; }

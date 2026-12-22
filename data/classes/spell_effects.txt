@@ -424,8 +424,8 @@ travelDistance = 8
 spell = machine_strike
 kind = weaponDamage
 targets.shape = target
-min = 1750
-max = 1750
+min = 1100
+max = 1100
 
 [machine_rush_1]
 spell = machine_rush
@@ -458,8 +458,8 @@ max = 15
 spell = machine_launcher
 kind = weaponDamage
 targets.shape = target
-min = 4500
-max = 4500
+min = 3000
+max = 3000
 
 [machine_hamstring_1]
 spell = machine_hamstring
@@ -609,3 +609,76 @@ aura = modStatPercent
 stat = meleeSpeed
 min = 50
 max = 50
+
+# The living weapon's healer. Ours
+
+[living_weapon_graft_1]
+spell = living_weapon_graft
+kind = heal
+targets.shape = ally
+min = 3300
+max = 3700
+
+[living_weapon_thread_1]
+spell = living_weapon_thread
+kind = applyAura
+aura = periodicHeal
+targets.shape = ally
+periodMs = 1000
+min = 450
+max = 450
+
+[living_weapon_thread_2]
+spell = living_weapon_thread
+kind = applyAura
+aura = tether
+targets.shape = ally
+snapsAt = 30
+
+[living_weapon_cocoon_1]
+spell = living_weapon_cocoon
+kind = applyAura
+aura = absorb
+targets.shape = ally
+min = 3000
+max = 3000
+schools = physical, holy, fire, nature, frost, shadow, arcane
+
+[living_weapon_cocoon_heal_1]
+spell = living_weapon_cocoon_heal
+kind = heal
+targets.shape = caster
+min = 4000
+max = 4000
+
+[living_weapon_armour_gift_1]
+spell = living_weapon_armour_gift
+kind = moveShield
+targets.shape = ally
+min = 100
+max = 100
+affects = living_weapon_harden
+triggerSpell = living_weapon_given_armour
+
+[living_weapon_given_armour_1]
+spell = living_weapon_given_armour
+kind = applyAura
+aura = absorb
+targets.shape = ally
+schools = physical, holy, fire, nature, frost, shadow, arcane
+
+[living_weapon_healer_lunge_1]
+spell = living_weapon_healer_lunge
+kind = displace
+targets.shape = caster
+direction = towardAlly
+travelSpeed = 45
+
+[living_weapon_overflow_1]
+spell = living_weapon_overflow
+kind = heal
+targets.shape = allies
+targets.radius = 40
+min = 12000
+max = 12000
+divided = true

@@ -8,9 +8,9 @@ import engine.core.flags : Flags;
 import engine.core.table : Key, Table;
 import engine.core.time : fromMs, Tick, Ticks, ticksPerSecond, toMs;
 import engine.game.collision : CollisionMap;
-import engine.game.defs : ClassId, Hand, ModeId, SpellId, Stat, TalentId;
+import engine.game.defs : ClassId, ModeId, SpellId, Stat, TalentId;
 import Event = engine.game.events;
-import engine.game.events : AuraBlocked, AuraEnd, AuraRemoved, CastFailed, CastFailure, CastLaunched, CastStopped, Damaged, GameEvent, MatchEnded,
+import engine.game.events : AuraBlocked, AuraEnd, AuraRemoved, CastFailed, CastFailure, CastLaunched, CastStopped, Damaged, GameEvent, Healed, MatchEnded,
     Outcome, PowerGained, SpellLanded, UnitDied;
 import engine.game.rules : Rules;
 import engine.game.space : canSee, distance;
@@ -326,17 +326,12 @@ final class Area
                     players[who.value - 1].answer(world, who, failed.request, failed.spell, failed.reason);
             },
             (const Damaged hit) {
-                if (!knows(who, hit.target))
-                    return;
-                Flags!HitFlag flags;
-                if (hit.periodic)
-                    flags.add(HitFlag.periodic);
-                if (hit.hand == Hand.off)
-                    flags.add(HitFlag.offHand);
-                if (hit.spell && !hit.periodic && wasTriggered(events, hit))
-                    flags.add(HitFlag.triggered);
-                send(who, CombatHit(now, known(who, hit.source), idOf(hit.target), hit.spell.value, cast(ubyte) hit.schools.bits, outcomeOf(hit.outcome), flags,
-                    fitting!uint(hit.amount), fitting!uint(hit.absorbed), fitting!uint(hit.overkill)));
+                if (knows(who, hit.target))
+                    send(who, damage(now, known(who, hit.source), hit, wasTriggered(events, hit)));
+            },
+            (const Healed help) {
+                if (knows(who, help.target))
+                    send(who, healing(world, known(who, help.source), help, wasTriggered(events, help)));
             },
             (const SpellLanded landed) {
                 if (knows(who, landed.target) && !didDamage(events, landed))

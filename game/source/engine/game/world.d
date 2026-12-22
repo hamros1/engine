@@ -18,6 +18,7 @@ struct Impact
     Outcome outcome;
     ubyte comboPoints;
     double[] amounts;       /// one for each effect of the spell
+    bool[] reached;         /// whether that effect is for this unit
     double critBonus = 1;   /// times what a critical hit normally adds
 }
 

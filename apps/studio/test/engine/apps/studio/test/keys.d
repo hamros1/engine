@@ -9,18 +9,18 @@ private enum me = UnitId(1);
 
 // Both panels lie around the middle of 1600 by 900 pixels. The menu is 256 units high, with six options of 24, 34 apart, from 42 below its top.
 private enum float[2] toKeys = [800, 450 + 28 * unit], leave = [800, 450 + 96 * unit];
-// The key screen is 560 by 710, with its buttons of 125 by 24 at 14 from the bottom.
-private enum float low = 450 + 329 * unit;
-private enum float[2] reset = [800 - 203.5f * unit, low], unbind = [800 - 68.5f * unit, low], okay = [800 + 68.5f * unit, low],
-    cancel = [800 + 203.5f * unit, low];
+// The key screen is 1108 by 560, with its buttons of 125 by 24 at 14 from the bottom.
+private enum float low = 450 + 254 * unit;
+private enum float[2] reset = [800 - 477.5f * unit, low], unbind = [800 - 342.5f * unit, low], okay = [800 + 342.5f * unit, low],
+    cancel = [800 + 477.5f * unit, low];
 
 // The order of commands.txt.
 private enum { forward = 0, firstSlot = 7, dash = 19 }
 
-/// Rows of 20 from 42 below the top. Of each the last 150 units are the second key, and the 150 before a gap of 6 the first.
+/// Two columns, 548 apart, of 22 rows of 20 from 42 below the top. Of each the last 150 units are the second key, and the 150 before a gap of 6 the first.
 private float[2] field(int command, int place)
 {
-    return [800 + (place ? 191 : 35) * unit, 450 + (-355 + 42 + 10 + 20 * command) * unit];
+    return [800 + (-274 + 548 * (command / 22) + (place ? 191 : 35)) * unit, 450 + (-280 + 42 + 10 + 20 * (command % 22)) * unit];
 }
 
 private void open(Table t)
@@ -127,7 +127,7 @@ unittest // Escape stops the waiting and leaves the screen open. The same field 
     t.tap(Key.g);
     assert(t.first(dash) == "F");
     t.click(field(dash, 0));
-    t.click([800, 450 - 330 * unit], MouseButton.right);        // the panel itself
+    t.click([800, 450 - 260 * unit], MouseButton.right);        // the panel itself
     assert(t.first(dash) == "F");
     t.pair.key(0, Key.leftShift);
     t.click(field(firstSlot, 1), MouseButton.back);             // on another field it is still a key

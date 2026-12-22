@@ -123,3 +123,51 @@ spell = machine_overdrive
 [machine_dash]
 class = machine_melee
 spell = living_weapon_dash
+
+[living_weapon_healer_shard]
+class = living_weapon_healer
+spell = living_weapon_shard
+
+[living_weapon_healer_graft]
+class = living_weapon_healer
+spell = living_weapon_graft
+
+[living_weapon_healer_thread]
+class = living_weapon_healer
+spell = living_weapon_thread
+
+[living_weapon_healer_cocoon]
+class = living_weapon_healer
+spell = living_weapon_cocoon
+
+[living_weapon_healer_pin]
+class = living_weapon_healer
+spell = living_weapon_pin
+
+[living_weapon_healer_harden]
+class = living_weapon_healer
+spell = living_weapon_harden
+
+[living_weapon_healer_healer_lunge]
+class = living_weapon_healer
+spell = living_weapon_healer_lunge
+
+[living_weapon_healer_overflow]
+class = living_weapon_healer
+spell = living_weapon_overflow
+
+[living_weapon_healer_break_free]
+class = living_weapon_healer
+spell = living_weapon_break_free
+
+[living_weapon_healer_armour_gift]
+class = living_weapon_healer
+spell = living_weapon_armour_gift
+
+[living_weapon_healer_dash]
+class = living_weapon_healer
+spell = living_weapon_dash
+
+[living_weapon_healer_caster_training]
+class = living_weapon_healer
+spell = living_weapon_caster_training

@@ -128,3 +128,25 @@ launch = launchAround
 [machine_overdrive]
 spell = machine_overdrive
 launch = launchAround
+
+[living_weapon_graft]
+spell = living_weapon_graft
+aim = aimAtOne
+launch = launchAtOne
+
+[living_weapon_thread]
+spell = living_weapon_thread
+launch = strikeOffHand
+
+[living_weapon_cocoon]
+spell = living_weapon_cocoon
+launch = launchAtOne
+
+[living_weapon_armour_gift]
+spell = living_weapon_armour_gift
+launch = launchAtOne
+
+[living_weapon_overflow]
+spell = living_weapon_overflow
+aim = aimAtOne
+launch = launchAround
