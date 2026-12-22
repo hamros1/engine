@@ -16,7 +16,7 @@ import engine.game.space;
 import engine.game.unit;
 import engine.game.world : World;
 import engine.game.zones : clearCastZones, inZoneOf, zoneOf;
-import std.algorithm : max;
+import std.algorithm : any, max;
 
 /// Only defer checks that this step's movement can change. Casting and
 /// cooldowns still go straight to the ordinary queue decision.
@@ -103,7 +103,7 @@ Cast updateCast(World world, ref Unit caster) @safe
             if (reason == CastFailure.none)
             {
                 caster.cast_ = Cast.init;
-                launch(world, caster, cast_.spell, cast_.target, cast_.request, cast_.bonuses);
+                launch(world, caster, cast_.spell, cast_.target, cast_.request, cast_.bonuses, MoveInput.init, cast_.begins);
                 clearCastZones(world, caster.id);
             }
             else
@@ -126,9 +126,12 @@ Cast updateCast(World world, ref Unit caster) @safe
 }
 
 /// Late enough in its cast, and with the target in sight: from then on the target cannot hide behind a wall.
+/// A cast that lays down a place has its own moment for that.
 private void lockOn(const World world, ref Unit caster) @safe
 {
     auto on = &caster.cast_;
+    if (world.rules.zonesOf(on.spell).any!(def => def.start == ZoneStart.beforeLaunch))
+        return;
     const left = on.ends - world.now;
     if (!on.locked && left.count * 100 <= on.length.count * (100 - world.rules.tuning.lockPercent) && world.exists(on.target))
         on.locked = isClear(world, caster, world.unit(on.target));
@@ -364,7 +367,7 @@ private void begin(World world, ref Unit caster, SpellId id, UnitId target, uint
         launch(world, caster, id, target, request, bonuses, travelInput);
         return;
     }
-    caster.cast_ = Cast(id, target, world.now + fromMs(castMs), 0, fromMs(castMs), request, false, bonuses);
+    caster.cast_ = Cast(id, target, world.now + fromMs(castMs), 0, fromMs(castMs), request, false, bonuses, MoveInput.init, world.now);
     world.emit(CastStarted(caster.id, id, target, castMs, request));
 }
 

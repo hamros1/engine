@@ -34,7 +34,7 @@ and many pages reached us as summaries. **Look a rule up in the work itself befo
 | Marks that slow and then finish (Fatality 383703) | Wabisuke (*Bleach*): each hit doubles the weight; who cannot stand is finished | Curse user, melee |
 | Shared fate (Death Chain 203173) | Hidan's ritual (*Naruto*): his wounds appear on the enemy while he stands in his circle | Curse user, caster |
 
-None of these is agreed. Each goes on a page of its own.
+The user approved the ideas for now on 22 December 2026, as they stand in [IDEAS](../IDEAS.md). Names and numbers go on a page before building.
 
 ## What has none
 

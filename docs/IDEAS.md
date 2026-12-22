@@ -117,7 +117,7 @@ Prices from 20 December 2026. Nothing was bought and no licence was read again. 
 
 ## From WoW's talents, with a counterpart in anime
 
-From [audit 23](audit/audit-23-talents-and-anime.md), none agreed. In the order I would try them:
+From [audit 23](audit/audit-23-talents-and-anime.md), **approved for now by the user on 22 December 2026**. Names and numbers go on a page before building. In the order I would try them:
 
 - **Curse user:** a blow whose second impact comes a moment later; a gamble in the Domain whose success feeds the next; marks that make the enemy heavier until they cannot run; a circle in which the curse user's own wounds appear on the enemy.
 - **Living weapon:** Harden keeps what it took and gives it back in one blow; Impale that is wound up longer.

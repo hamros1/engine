@@ -143,7 +143,7 @@ apps/studio/studio fight small_arena -8 0 0 living_weapon_healer+living_weapon_m
 **Strain** begins at 50 and fills by 1 for each percent of a health bar dealt or taken, and by half of that for what your Harden takes. **Melee:** Rend, then three Slashes, and Impale needs no wind-up. **Caster:** Infest, then three Shards, and Beam is ready again and twice as fast.
 All numbers and the WoW spell behind each: [living weapon](audit/living-weapon-numbers.md).
 
-**Lucky moments,** 1 in 20 for each basic attack, all seen on the body: **Frenzy** (living weapon: blades from the back repeat your attacks), **Second Engine** (machine: blue fire from the back, faster and no Heat), **Weightless** (psychic: floats, two Debris without a cast), **Ruin** (curse user: black lightning and two marks).
+**Lucky moments,** 1 in 20 for each basic attack (for the machine each ability that harms), all seen on the body: **Frenzy** (living weapon: blades from the back repeat your attacks), **Second Engine** (machine: blue fire from the back, faster and no Heat), **Weightless** (psychic: floats, two Debris without a cast), **Ruin** (curse user: black lightning and two marks).
 **Moving and casting:** Debris, Crush and Wire always; Beam, Graft and Mend in the first half. From half of a cast on, hiding behind a wall no longer saves.
 
 **Buttons:** pale can be used, red is too far away, dark cannot be used now (too dear, too near, stunned, locked). A gold border means strengthened or a full ultimate, also during a cooldown or out of range.

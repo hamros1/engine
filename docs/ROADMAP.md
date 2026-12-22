@@ -57,7 +57,8 @@ Then each row below is a small batch of its own.
     **The user's rule from now on:** whatever is borrowed needs a direct version of itself in anime ([audit 23](audit/audit-23-talents-and-anime.md)).
 16. **After the trial, the user's order (22 December 2026):** first the stats, redesigned away from WoW's and towards ninja anime, on a page of their own before anything is built. **Bigger numbers, about ten times, are wanted:** the user calls them what was missing to make it fun. Then rubble as cover, burrowing, the star that returns and the beast.
 17. **Then, needs answers first:** the control point. [Audit 22](audit/audit-22-objectives.md) has the research, a proposal and three questions.
-18. Wind, and what was left out above.
+18. **The ideas from audit 23,** approved for now (22 December 2026): [IDEAS](IDEAS.md#from-wows-talents-with-a-counterpart-in-anime). Their place in the order is open; after the stats, so that their numbers are made once.
+19. Wind, and what was left out above.
 
 The user wants all ideas reviewed and built as soon as possible, and bad ones removed later. [PLANS.md](PLANS.md) says for each idea what server and client need. **The user agreed to this order and to its four drops on 22 December 2026,** and the same day asked Claude to work on alone, deciding, building and pushing. What was chosen without asking stands in [PLANS.md](PLANS.md#6-chosen-while-the-user-was-away), to be looked through afterwards.
 

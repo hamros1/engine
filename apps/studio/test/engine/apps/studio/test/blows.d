@@ -67,6 +67,29 @@ unittest // The third counted blow uses the count up and bursts: 600 x 0.8675285
     assert(blows >= 5 && bursts == blows / 3, text(blows, " ", bursts));
 }
 
+unittest // The third one from 7.5 yards sweeps from where the leap ends, so it reaches the enemy as well.
+{
+    int bursts, blows;
+    foreach (seed; 1 .. 13)
+    {
+        auto w = pair(weapon, 7.5f, caster, seed);
+        trigger(w, w.unit(one), stack, one);
+        trigger(w, w.unit(one), stack, one);
+        const hits = play(w, 1, use(one, slash.value));
+        blows += hits.any!(h => h.spell == slash && h.outcome.landed);
+        bursts += hits.any!(h => h.spell == burst);
+    }
+    assert(blows > 8 && bursts >= blows - 2, text(blows, " ", bursts));     // the sweep can miss by itself
+}
+
+unittest // Whoever is rooted has only the normal reach.
+{
+    auto w = pair(caster, 7, weapon);
+    assert(whyNot(w, w.unit(two), slash, one, false) == CastFailure.none);
+    trigger(w, w.unit(one), SpellId(56), two);
+    assert(whyNot(w, w.unit(two), slash, one, false) == CastFailure.outOfRange);
+}
+
 unittest // Frenzy repeats a blow for 400 x 0.86752855 = 347, for eight seconds.
 {
     auto w = pair(weapon, 3);
@@ -113,6 +136,17 @@ unittest // Weightless: two Debris without a wind-up, and the third takes its ti
         step(w, [use(one, debris.value)]);
         assert(w.unit(one).isCasting == (n == 2) && on(w, one, weightless).length == (n == 0), text(n));
     }
+}
+
+unittest // One that comes during a cast has not made it faster, so it keeps both uses.
+{
+    auto w = pair(mind, 10, machine);
+    step(w, [use(one, debris.value)]);
+    play(w, 20);
+    trigger(w, w.unit(one), weightless, one);
+    while (w.unit(one).isCasting)
+        step(w, []);
+    assert(on(w, one, weightless).length == 1 && on(w, one, weightless)[0].charges == 2);
 }
 
 unittest // Ruin: 400 + 0.075 x 4677 = 750 for the blades, who have no spell power, and two marks beside.

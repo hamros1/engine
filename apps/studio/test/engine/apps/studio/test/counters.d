@@ -9,6 +9,7 @@ import engine.game.cast_ : cooldownEnds, whyNot;
 import engine.game.defs;
 import engine.game.events;
 import engine.game.launch : trigger;
+import engine.game.marks : marksOn;
 import engine.game.step : Move, step;
 import engine.game.unit;
 import engine.game.world : World;
@@ -47,6 +48,39 @@ unittest // Heat Sink lasts 60 steps. A Beam in time does nothing, gives 30 Heat
         const heat = w.unit(two).powers[Power.heat].whole;
         assert(early ? !heat : heat >= 28 && heat <= 30, text(heat));       // it falls by a twelfth a step
         assert((cooldownEnds(w.unit(two), w.rules.spell(launcher)) <= w.now) == !early);
+    }
+}
+
+unittest // A Detonate that is countered keeps its marks. One that misses does not use the counter up.
+{
+    int misses;
+    foreach (seed; 1 .. 200)
+    {
+        auto w = pair(ClassId(9), machine, 10, seed);
+        foreach (_; 0 .. 12)
+            trigger(w, w.unit(one), SpellId(129), two);
+        const before = marksOn(w, one, w.unit(two));
+        assert(before > 0);
+        play(w, 1, use(two, sink.value));
+        step(w, [use(one, 140)]);
+        assert(w.unit(one).lastUsed == SpellId(140));
+        assert(marksOn(w, one, w.unit(two)) == before && !w.unit(one).powers[Power.spite].whole);
+        if (!up(w, two, sink))
+            continue;
+        ++misses;
+    }
+    assert(misses > 0 && misses < 40, text(misses));
+}
+
+unittest // The ghost calls back from 40 yards and not from 41.
+{
+    foreach (far; [39.9f, 41])
+    {
+        auto w = pair(mind, machine);
+        step(w, [use(one, ghost.value)]);
+        play(w, 31);
+        w.unit(one).body_.position.x += far;
+        assert(whyNot(w, w.unit(one), ghost, one, false) == (far < 40 ? CastFailure.none : CastFailure.outOfRange));
     }
 }
 

@@ -169,7 +169,7 @@ void layDown(World world, const ref Unit caster, SpellId spell, UnitId target)
         }
 }
 
-/// Through the place of the target, the first one straight from the caster. A wall shortens where a line begins.
+/// Through the place of the target, the first one straight from the caster. Behind a wall a line is only a picture, see isCaught.
 private void layLines(World world, const ref Unit caster, const ref SpellZoneDef def, const Zone middle)
 {
     const way = middle.at - caster.body_.position;
@@ -180,8 +180,7 @@ private void layLines(World world, const ref Unit caster, const ref SpellZoneDef
         if (i)
             zone.id = ++world.lastZoneId;
         zone.facing = first + cast(float) PI * i / def.count;
-        const goal = middle.at - Vec3(cos(zone.facing), sin(zone.facing), 0) * (def.length / 2);
-        zone.at = sweep(world.map, world.rules.movement, middle.at, goal).end;
+        zone.at = middle.at - Vec3(cos(zone.facing), sin(zone.facing), 0) * (def.length / 2);
         world.zones ~= zone;
     }
 }
@@ -294,7 +293,8 @@ private void onEnemies(World world, const Zone zone, const ref SpellZoneDef def,
 private bool isCaught(const World world, const ref Zone zone, const ref SpellZoneDef def, const ref Unit unit)
 {
     const up = Vec3(0, 0, world.rules.movement.bodyHeight);
-    return unit.alive && inside(def, zone, unit.body_.position) && world.map.isClear(zone.at + up, unit.body_.position + up);
+    const middle = def.shape == ZoneShape.line ? zone.at + Vec3(cos(zone.facing), sin(zone.facing), 0) * (def.length / 2) : zone.at;
+    return unit.alive && inside(def, zone, unit.body_.position) && world.map.isClear(middle + up, unit.body_.position + up);
 }
 
 private bool mayTake(const World world, const ref Unit unit, const ref Zone zone, const ref SpellZoneDef def)

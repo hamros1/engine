@@ -568,12 +568,14 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
 ## Counters, leaps, counts and images (ours, the trial)
 
 - **`counter`** (after Spell Reflection 23920): the next ability that an enemy lands on this unit, not a triggered one, has the outcome `countered` and does nothing. The aura is used up and sets off its `triggerSpell`.
+  It also uses up no marks and lights nothing.
   With `sendsBack` the ability strikes its caster with the outcome that was rolled. It then counts as triggered, so it is never thrown twice. A held spell is only stopped.
 - **`leapsFrom`**, with `meleeRange`: it may be used from so far, measured as reach is, and carries its caster to the target like Lunge.
+  Whoever is held or rooted has only the normal reach. What the blow sets off around its caster is measured from where the leap ends.
 - **`counts`** is an aura that does nothing but stack. When it is given its last stack it is used up, and a proc with `on = full` sets off its spell on the unit that was struck.
 - **`movingShare`** percent of a cast may be walked. A jump, a dash or a throw still breaks it. A spell whose `castBreaks` lack `move` can always be walked with; a held one then needs its caster to keep facing the target.
-- **`lockPercent`** (tuning): after so much of a cast, whoever is in sight then can no longer be saved by a wall. 100 is WoW's rule, 50 is ours.
-- **Zones with `start = launched`** may be `count` lines, evenly turned, with their middle under the target; `endSpell` strikes whoever is on a line at the end, once for each line. With `returns` the zone is a place
+- **`lockPercent`** (tuning): after so much of a cast, whoever is in sight then can no longer be saved by a wall. 100 is WoW's rule, 50 is ours. A cast that lays a line before its launch asks at that moment instead.
+- **Zones with `start = launched`** may be `count` lines, evenly turned, with their middle under the target; `endSpell` strikes whoever is on a line at the end, once for each line, unless a wall stands between them and its middle. With `returns` the zone is a place
   that the same spell brings its owner back to, from so many yards. The cooldown begins with the return, or when the zone runs out.
 
 ## Damage-earned power (ours, step 4d1)

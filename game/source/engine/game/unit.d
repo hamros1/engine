@@ -130,6 +130,7 @@ struct Cast
     bool locked;            /// a wall no longer saves the target
     uint[] bonuses;         /// full stack bonuses present at the start
     MoveInput travelInput;  /// queued direction, independent of later movement
+    Tick begins;
 }
 
 /// One unstarted request, bound to one numbered neutral input.

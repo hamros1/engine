@@ -4,7 +4,7 @@ module engine.game.launch;
 import engine.game.amounts : amountOf, cooldownMs;
 public import engine.game.amounts : weaponDamage;
 import engine.core.time : fromMs, Tick, Ticks, ticksPerSecond;
-import engine.game.auras : applyAura, removeAuras, stateOf, useCharges;
+import engine.game.auras : applyAura, hasAura, removeAuras, stateOf, useCharges;
 import engine.game.combat : enterCombat;
 import engine.game.channel : letGo;
 import engine.game.control : MoveInput;
@@ -38,7 +38,7 @@ void attackOnLaunch(ref Unit caster, const ref SpellDef spell, UnitId target) @s
 
 /// The caster pays, and the spell goes off.
 void launch(World world, ref Unit caster, SpellId id, UnitId target, uint request = 0, const uint[] bonuses = null,
-    MoveInput travelInput = MoveInput.init) @safe
+    MoveInput travelInput = MoveInput.init, Tick began = forever) @safe
 {
     const spell = world.rules.spell(id);
     const whole = costOf(world, caster, spell), cost = spell.flags.has(SpellFlag.usesAllPower) ? min(whole, caster.powers[spell.power].whole) : whole;
@@ -82,7 +82,7 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
         goBack(world, caster, place.id);
     else
         layDown(world, caster, id, target);
-    useCharges(world, caster, spell);
+    useCharges(world, caster, spell, began);
     if (bonuses.length)
     {
         import std.algorithm : canFind;
@@ -94,6 +94,8 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
         anyLanded |= shot.impact.outcome.landed;
         hitTarget |= shot.target == target && shot.impact.outcome.landed && !isImmune(world, world.unit(target), spell.schools);
     }
+    if (hitTarget && !spell.projectileSpeed && hasAura(world, world.unit(target), AuraKind.counter))
+        hitTarget = false;      // it is about to be countered, and then it does nothing here either
     if (hitTarget && points && spell.marks && !spell.flags.has(SpellFlag.keepsMarks))
         spendMarks(world, caster, world.unit(target), spell, points);
     if (anyLanded && points && spell.flags.has(SpellFlag.finisher))
@@ -109,8 +111,11 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
 /// A spell that something else sets off: no cost, no cooldown. Did it land on the target?
 bool trigger(World world, ref Unit caster, SpellId id, UnitId target) @safe
 {
-    const spell = world.rules.spell(id);
+    import engine.game.force : landingOf;
+    const spell = world.rules.spell(id), stands = caster.body_.position;
+    caster.body_.position = landingOf(caster);     // the blow at the end of a leap happens where the leap ends
     auto shots = aim(world, caster, spell, target, pointsFor(world, caster, spell, target));
+    caster.body_.position = stands;
     send(world, spell, shots, true);
     foreach (ref shot; shots)
         if (shot.target == target)

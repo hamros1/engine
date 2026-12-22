@@ -400,7 +400,7 @@ The caster has only Twin Lunge in the last row until Lunge can go to an ally. Ea
 
 **Machine body, melee** (`machine_melee`, step 9 of the order). DESIGN says that only you fill in the other classes. You approved the order and gave me a free hand, so I filled this one in from its sketch. **All its names and numbers are proposals.** Health, stats and weapon numbers are copies of the living weapon's melee.
 
-- **Heat:** 0 to 100, cools by 5 a second. From 25, 50 and 75: 10, 20 and 30% faster running, auto attacks and global cooldown (never under 1 s). At 100: Overheated for 3 s, half speed, no abilities, no attacks, and the Heat is gone.
+- **Heat:** 0 to 100, cools by 5 a second. From 25, 50 and 75: 10, 20 and 30% faster running, auto attacks and global cooldown (never under 1 s, since the trial 0.7). At 100: Overheated for 3 s, half speed, no abilities, no attacks, and the Heat is gone.
 - **Strike** (1): weapon damage and 1,100. 20 Heat. **Hamstring** (4): 50% slower for 8 s, 10 Heat.
 - **Rush** (2): 5 to 20 yards, 40 yards a second, 6 yards past the target, 2 yards to each side, weapon damage and 1,200, 15 s cooldown, 20 Heat. Steering against it stops it after the first 0.1 s for 15 more Heat. A wall stuns the machine for 1 s.
 - **Launcher** (3): 1.5 s, 20 yards, weapon damage and 3,000, 8 s cooldown, 25 Heat. It can be interrupted.
@@ -479,9 +479,11 @@ The caster has only Twin Lunge in the last row until Lunge can go to an ally. Ea
 | **Frenzy** (living weapon) | 1 in 20 for each Slash or Shard: for 8 s each is repeated for 400 or 500 |
 | **Second Engine** (machine) | 1 in 20: 6 s, 30% faster, no Heat |
 | **Weightless** (psychic) | 1 in 20 for each Debris: the next two need no cast, within 12 s |
-| **Ruin** (curse user) | 1 in 20 for each Cut, Hex, Execute or Detonate: 400, 7.5% AP and 30% SP, and two marks |
+| **Ruin** (curse user) | 1 in 20 for each Cut or Hex: 400, 7.5% AP and 30% SP, and two marks |
 | **Casting on the move** | Always: Debris, Crush, Wire. First half: Beam, Graft, Mend. Never: Grip and the ultimates |
-| **Walls** | From half of a cast on, hiding no longer saves |
+| **Walls** | From half of a cast on, hiding no longer saves. Not for Open Core: its line asks when it locks |
+| **Shortest global cooldown** | 0.7 s for all our classes instead of 1.0, so that Heat still quickens attacks of 1 s. Pin rests 0.7 s instead of 1.0 |
+| **Rooted** | No leap: only the normal reach |
 
 Thirty fights between computers for each pair, on `main` and now: they last 14 to 20 s, where many took 20 to 40. The curse user's melee and the living weapon's melee now win all 30 against the living weapon's caster (14 and 26 before),
 and the living weapon's melee all 30 against the psychic (24 before). The psychic wins 9 instead of 2 of 30 against the curse user's melee. **The leaps make it hard for a caster to get away. Look at that first when you play.**

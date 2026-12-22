@@ -259,6 +259,12 @@ final class Tooltips
             case "zone.softens":
                 enforce(rules.zonesOf(spell.id).length && rules.zonesOf(spell.id)[0].softens, "softens nothing");
                 return text(rules.zonesOf(spell.id)[0].softens, "%");
+            case "leapsFrom":
+                enforce(spell.leapsFrom > 0, "does not leap");
+                return text(spell.leapsFrom, " yards");
+            case "zone.returns":
+                enforce(rules.zonesOf(spell.id).length && rules.zonesOf(spell.id)[0].returns, "no way back");
+                return text(rules.zonesOf(spell.id)[0].returns, " yards");
             case "zone.radius":
                 foreach (ref zone; rules.zonesOf(spell.id))
                     return text(zone.radius, " yards");

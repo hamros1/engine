@@ -300,7 +300,7 @@ struct Matter
             foreach (i; 0 .. slices + 1)
             {
                 const t = float(i) / slices;
-                const wide = width * (inner ? 0.35f : 0.8f) * sqrt(sin(float(PI) * (0.12f + 0.88f * t))) * (1 - 0.5f * t);
+                const wide = width * (inner ? 0.35f : 0.8f) * sqrt(max(0f, sin(float(PI) * (0.12f + 0.88f * t)))) * (1 - 0.5f * t);
                 const place = at + up * (high * (inner ? 0.6f : 1) * t) + lean * (t * t) + camera.right * (0.06f * width * sin(beat * 1.7f + 7 * t));
                 const s = vertex(place, tint, (inner ? 0.85f : 0.7f) * (1 - t)), l = vertex(place - camera.right * wide, tint, 0), r = vertex(place + camera.right * wide, tint, 0);
                 if (i)

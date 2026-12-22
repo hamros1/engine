@@ -43,23 +43,23 @@ Flags!TargetState stateOf(const World world, const ref Unit caster, const ref Un
     return states;
 }
 
-/// A spell that went off uses up one charge of every aura that changed it.
-void useCharges(World world, ref Unit caster, const ref SpellDef spell) @safe
+/// A spell that went off uses up one charge of every aura that changed it. What came after its cast began has not made it faster.
+void useCharges(World world, ref Unit caster, const ref SpellDef spell, Tick began = forever) @safe
 {
     uint[] empty;
     foreach (ref aura; caster.auras)
-        if (aura.charges && usesUp(world, aura, spell) && --aura.charges == 0)
+        if (aura.charges && usesUp(world, aura, spell, began) && --aura.charges == 0)
             empty ~= aura.id;
     foreach (id; empty)
         removeAura(world, caster, id, AuraEnd.expired);
 }
 
-private bool usesUp(const World world, const ref Aura aura, const ref SpellDef spell) @safe
+private bool usesUp(const World world, const ref Aura aura, const ref SpellDef spell, Tick began) @safe
 {
     foreach (ref effect; aura.effects)
     {
         const def = world.rules.effect(effect.def);
-        if (def.property == SpellProperty.castTime && shareTag(def.affects, spell.tags))
+        if (def.property == SpellProperty.castTime && shareTag(def.affects, spell.tags) && !(aura.length.count && aura.ends - aura.length > began))
             return true;
     }
     return treatsFrozen(world, aura, spell);

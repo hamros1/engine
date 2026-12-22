@@ -1,7 +1,7 @@
 # Our descriptions. Numbers in braces name effects by position, starting at the first.
 [living_weapon_slash]
 spell = living_weapon_slash
-text = Cuts the target from up to 8 yards away, and leaps there, a little below your weapon damage. Every third one sweeps everybody around you. Each hit brings your next Growth {2.sooner} sooner. Each hit against a target affected by your Rend adds a stack and refreshes all stacks to {stackDuration}. At {maxStacks} stacks, your next Impale is instant.
+text = Cuts the target from up to {leapsFrom} away, and leaps there, a little below your weapon damage. Every third one sweeps everybody around you. Each hit brings your next Growth {2.sooner} sooner. Each hit against a target affected by your Rend adds a stack and refreshes all stacks to {stackDuration}. At {maxStacks} stacks, your next Impale is instant.
 
 [living_weapon_rend]
 spell = living_weapon_rend
@@ -163,7 +163,7 @@ text = Ends a stun on you and throws everybody within {2.radius} back {2.travelD
 
 [machine_strike]
 spell = machine_strike
-text = Leaps up to 8 yards and strikes a little below your weapon damage. Every third one goes off like a shell.
+text = Leaps up to {leapsFrom} and strikes a little below your weapon damage. Every third one goes off like a shell.
 
 [machine_rush]
 spell = machine_rush
@@ -293,7 +293,7 @@ auraText = Hurts every 3 seconds, more with each mark. The curse user can set al
 
 [curse_cut]
 spell = curse_cut
-text = Leaps up to 8 yards for half your weapon damage, and leaves a mark on the enemy. There can be five. Every third one tears open.
+text = Leaps up to {leapsFrom} for half your weapon damage, and leaves a mark on the enemy. There can be five. Every third one tears open.
 
 [curse_execute]
 spell = curse_execute
@@ -439,7 +439,7 @@ auraText = Catches the next ability and throws it back.
 
 [psychic_ghost]
 spell = psychic_ghost
-text = Leaves your ghost where you stand for {zone.duration}. Use it again within 40 yards and you are back there. An enemy can wait for you at the ghost.
+text = Leaves your ghost where you stand for {zone.duration}. Use it again within {zone.returns} and you are back there. An enemy can wait for you at the ghost.
 
 [machine_sink]
 spell = machine_sink

@@ -82,7 +82,7 @@ void strikeWall(World world, ref Unit unit)
         trigger(world, world.unit(thrown.by), thrown.onWall, unit.id);
 }
 
-/// Ours. A blow from further away carries its caster there. Whoever is held strikes from where they stand.
+/// Ours. A blow from further away carries its caster there. Whoever is held cannot leap, and reaches only their neighbour, see inRange.
 void leapIn(const World world, ref Unit unit, const ref Unit target)
 {
     enum float beside = 3, speed = 40;      // ours, yards from middle to middle, and yards a second
@@ -91,6 +91,13 @@ void leapIn(const World world, ref Unit unit, const ref Unit target)
     const gap = length(way);
     if (gap > beside && !unit.body_.travel.remaining && canBeForced(world, unit))
         offerForce(world, unit, PendingForce(way / gap * speed, gap - beside, speed, unit.id));
+}
+
+/// Where a leap that begins at the end of this step will end, or where the unit stands.
+Vec3 landingOf(const ref Unit unit)
+{
+    const leap = unit.pendingForce;
+    return leap.distance && leap.by == unit.id ? unit.body_.position + leap.velocity / leap.speed * leap.distance : unit.body_.position;
 }
 
 void settleForces(World world)
