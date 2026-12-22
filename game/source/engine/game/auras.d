@@ -155,7 +155,7 @@ void applyAura(World world, UnitId caster, ref Unit target, const ref SpellDef s
         (const ref aura) => aura.spell == spellId && (stacking && !ownStacks || aura.caster == caster));
     if (spell.flags.has(SpellFlag.onePatient))
         foreach (ref other; world.units)
-            if (other.id != target.id)
+            if (other.id != target.id && !other.gone)
                 removeAuras(world, other, AuraEnd.removed, (const ref aura) => aura.spell == spellId && aura.caster == caster);
     if (spell.flags.has(SpellFlag.clearsImmune))
         clearImmune(world, target, effects);

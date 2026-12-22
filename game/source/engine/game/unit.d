@@ -214,6 +214,8 @@ struct Unit
     ubyte side;
     ubyte level;
     bool alive = true;
+    bool gone;                      /// has left, and is only a record of who they were
+    Tick leftAt;                    /// valid while gone
     bool hasFought;                 /// or used an ability, in this match
 
     Body body_;

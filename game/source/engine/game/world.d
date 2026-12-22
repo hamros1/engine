@@ -4,12 +4,10 @@ module engine.game.world;
 import engine.core.random : Random;
 import engine.core.math : Vec3;
 import engine.core.time : Tick, Ticks;
-import engine.game.auras : addPassives;
 import engine.game.collision : CollisionMap;
 import engine.game.defs;
 import engine.game.events;
 import engine.game.rules : Rules;
-import engine.game.stats : refreshStats;
 import engine.game.unit;
 import engine.game.zones : Zone;
 
@@ -42,9 +40,10 @@ final class World
     const ModeId mode;
     Tick now;
     Random random;
-    Unit[] units;               /// by place, see UnitId
+    Unit[] units;               /// by place, see UnitId. Whoever has left stays until the place is given again
     Projectile[] projectiles;
     GameEvent[] events;         /// of the latest step
+    package GameEvent[] unheard;    /// from after it, when somebody left or came back to life
     uint lastAuraId, lastZoneId;
     Zone[] zones;               /// in the order in which they came
     bool ended;
@@ -59,13 +58,14 @@ final class World
         random = Random(seed);
     }
 
+    /// Also one who has left, for as long as an aura names them.
     ref inout(Unit) unit(UnitId id) inout
     in (id.place && units[id.place - 1].id == id)
     {
         return units[id.place - 1];
     }
 
-    /// This one, and not another who has or had the same place.
+    /// This one, not gone, and not another who has or had the same place.
     bool exists(UnitId id) const
     {
         return id && at(id.place) == id;
@@ -74,28 +74,27 @@ final class World
     /// Whoever is in this place now, or nobody. For a number from outside, which knows no lives.
     UnitId at(ushort place) const
     {
-        return place && place <= units.length ? units[place - 1].id : UnitId.init;
+        return place && place <= units.length && !units[place - 1].gone ? units[place - 1].id : UnitId.init;
     }
 
-    /// Only before the first step.
+    /// These three between two steps, at any time.
     UnitId spawn(ClassId class_, ubyte level, ubyte side, Body body_)
-    in (now == Tick.init)
     {
-        Unit unit;
-        unit.id = unitId(cast(uint) units.length + 1, 0);
-        unit.class_ = class_;
-        unit.level = level;
-        unit.side = side;
-        unit.body_ = body_;
-        addPassives(this, unit);
-        refreshStats(rules, unit);
-        unit.health = cast(int) unit.stat(Stat.maxHealth);
-        const power = rules.class_(class_).power;
-        unit.powers[power].parts = rules.powers[power].startsEmpty ? 0 : maximumOf(unit, power) * powerUnit;
-        if (auto row = rules.secondary(class_))
-            unit.powers[row.power].parts = row.atStart * powerUnit;
-        units ~= unit;
-        return unit.id;
+        import engine.game.presence : spawn;
+        return spawn(this, class_, level, side, body_);
+    }
+
+    void leave(UnitId id)
+    {
+        import engine.game.presence : leave;
+        leave(this, id);
+    }
+
+    /// Back to how the unit began, at this place.
+    void restore(UnitId id, Body body_)
+    {
+        import engine.game.presence : restore;
+        restore(this, id, body_);
     }
 
     int maximumOf(const ref Unit unit, Power power) const

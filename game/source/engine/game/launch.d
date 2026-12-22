@@ -123,10 +123,12 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
         openWounds(world, caster);
 }
 
-/// A spell that something else sets off: no cost, no cooldown. Did it land on the target?
+/// A spell that something else sets off: no cost, no cooldown. Did it land on the target? Whoever has left sets nothing off any more.
 bool trigger(World world, ref Unit caster, SpellId id, UnitId target) @safe
 {
     import engine.game.force : landingOf;
+    if (caster.gone)
+        return false;
     const spell = world.rules.spell(id), stands = caster.body_.position;
     caster.body_.position = landingOf(caster);     // the blow at the end of a leap happens where the leap ends
     auto shots = aim(world, caster, spell, target, pointsFor(world, caster, spell, target));

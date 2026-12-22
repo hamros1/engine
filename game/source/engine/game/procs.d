@@ -87,10 +87,12 @@ double handChance(const ref SpellProcDef proc, const ref WeaponDef weapon) pure 
     return proc.perMinute > 0 ? proc.perMinute * weapon.speedMs / 60_000 * 100 : proc.chance;
 }
 
-/// A periodic proc belongs to the ticking aura, even if its owner has since died.
+/// A periodic proc belongs to the ticking aura, even if its owner has since died. For one who has left there is none.
 void runPeriodicProcs(World world, UnitId caster, SpellId spell) @safe
 {
     import engine.game.uses : restoreUse;
+    if (!world.exists(caster))
+        return;
     foreach (ref proc; world.rules.procsOf(spell))
         if (proc.on.has(ProcOn.periodic) && world.random.percent(proc.chance))
             foreach (ref effect; world.rules.effectsOf(spell))

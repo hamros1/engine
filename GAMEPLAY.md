@@ -567,6 +567,20 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
 - **A unit cannot take off what harms it:** a stun or more damage taken that a spell puts on its own caster needs `cannotCancel`, unless the spell also makes immune, as Ice Block.
   `Rules` refuses such a row.
 
+## Coming, leaving and coming back
+
+`presence.d`. All three happen between two steps, and what they emit is told first in the next one.
+
+- **`World.spawn`** works at any time. **`World.leave`** takes a unit out: nobody dies, and its record stays, marked `gone`. `exists` is false from then on.
+- **At once:** its cast, press, attack, places and missiles are gone, and so are missiles, casts, presses, attacks and combo points aimed at it, and combat on both sides. A cast
+  whose line lies there already goes on, since it no longer asks for its target. As WoW: `Unit::CleanupBeforeRemoveFromMap`, `Spell::update` in the emulators.
+- **What it has left on others** runs to its end with the numbers that it had, and gives it nothing any more: no power, no proc, no combat. TrinityCore does so for damage and healing,
+  CMaNGOS only for damage, VMaNGOS for neither. Gone at once are tethers, held spells, `onePatient` and auras without an end.
+- **Its place** is given again after 30 s (ours) and once no aura names it, with the next *life* in the id. So an old id never means the newcomer.
+- **`World.restore`** is coming back to life: the same person with the same id, full health, the power that they started with and no auras. As in WoW, talents and cooldowns stay, and
+  nothing that was aimed at them before hits them now. When it happens is not decided here.
+- **A match still ends** when only one side has somebody living, also when the others have left.
+
 ## Held spells, smoke and what lights (ours, except the channel)
 
 - **`channelled`:** the aura on the target is the whole channel (`channel.d`). It ends when the caster moves, casts, launches something on the global cooldown, is stunned or silenced,
