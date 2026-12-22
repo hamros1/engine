@@ -156,7 +156,7 @@ unittest // Shock Palm: 0.6 s of wind-up on the move, 10,400, and a stun. A Pile
             assert(w.unit(one).isCasting && !has(w, two, palm));
             const hits = of(play(w, 45), palm);
             assert(hits.length == 1 && each(hits.dup, 10_400) && hasAura(w, w.unit(two), AuraKind.stun));
-            w.unit(one).globalCooldownEnds = w.now;
+            play(w, 30);        // the global cooldown, as a player has it
         }
         const driven = of(play(w, 80, use(one, bunker.value), order(one, StopAttack())), bunker);
         assert(driven.length == 1 && each(driven.dup, opened ? 72_800 : 36_400) && (driven[0].outcome == Outcome.critical) == opened, text(driven));

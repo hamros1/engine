@@ -204,7 +204,7 @@ unittest // Two at the same step for the same wound: the second finds it closed.
     assert(heals.length == 2 && heals[0].amount == 3300 && heals[1].amount == 0 && heals[1].tooMuch >= 3300);
 }
 
-unittest // Two against two by the computer alone. The healer uses all it has, and every fight ends.
+unittest // Two against two by the computer alone. The healer uses all it has. At most 2 of the 12 fights do not end in ten minutes, see STATUS.
 {
     import engine.apps.studio.partner : Partner;
     import engine.apps.studio.tables : LookTables;
@@ -212,6 +212,7 @@ unittest // Two against two by the computer alone. The healer uses all it has, a
 
     enum caster = ClassId(4), machine = ClassId(5);
     bool[SpellId] used;
+    uint endless;
     const content = Content.named("../..", "free");
     const rules = new Rules(even(content.load!Tables));
     foreach (mates; [[melee, melee, caster], [machine, melee, machine], [caster, healer, machine], [melee, healer, melee]])
@@ -237,10 +238,14 @@ unittest // Two against two by the computer alone. The healer uses all it has, a
                     if (w.unit(go.caster).class_ == healer)
                         used[go.spell] = true;
                 }, (const _) {});
-            if (++steps == 60 * 600)        // with a healer on both sides 2 of these 12 do not end in ten minutes, see STATUS
+            if (++steps == 60 * 600)
+            {
+                ++endless;
                 break;
+            }
         }
     }
+    assert(endless <= 2, text(endless));
     // Break Free needs a stun, which these fights may not have. So one is made.
     auto w = new World(rules, buildCollision(content.load!MapTables), rules.tables.matchModes[0].id, 1);
     foreach (side, class_; [healer, caster])

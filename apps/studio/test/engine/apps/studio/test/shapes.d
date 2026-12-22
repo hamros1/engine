@@ -213,6 +213,31 @@ unittest // Bone Forest: 0.7 s of warning, 15,000 within 10 yards, and a way beh
     assert(why(w, forest) == CastFailure.cooldown);
 }
 
+unittest // Impale fits into the stun of Bone Forest, at the pace a player has: (25,000 + 4 x 5,000) x 1.04, and twice that.
+{
+    foreach (opened; [false, true])
+    {
+        auto w = shaped(0);
+        if (opened)
+            amounts(w, 61, forest, bone);
+        w.unit(one).powers[Power.growths].parts = 4 * powerUnit;
+        const hits = amounts(w, 100, impale, impale);
+        assert(hits == [opened ? 93_600 : 46_800], text(opened, hits));
+    }
+}
+
+unittest // The third Slash is a small blow: 4,500 x 1.04, also on somebody who is stunned.
+{
+    enum third = SpellId(176), pin = SpellId(61);
+    auto w = shaped(0);
+    amounts(w, 61, slash, third);
+    amounts(w, 61, slash, third);
+    trigger(w, w.unit(one), pin, two);
+    assert(hasAura(w, w.unit(two), AuraKind.stun));
+    const hits = amounts(w, 10, slash, third);
+    assert(hits == [4680], text(hits));
+}
+
 unittest // Shed Skin: no root, no slow, no bleeding, and the next thing aimed at it hits a skin. The one after that hits.
 {
     auto w = with_(weapon, skin, weapon);

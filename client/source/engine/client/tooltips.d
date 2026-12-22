@@ -254,6 +254,9 @@ final class Tooltips
             case "marks.gain":
                 enforce(spell.gainsPerMark > 0, "gives nothing for marks");
                 return text(spell.gainsPerMark);
+            case "openFactor":
+                enforce(spell.openFactor > 1, "no more on an opening");
+                return text(spell.openFactor);
             case "reach":
                 enforce(spell.range > 0, "no reach");
                 return text(spell.range, " yards");

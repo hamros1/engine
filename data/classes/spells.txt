@@ -1038,6 +1038,7 @@ schools = fire
 id = 176
 schools = physical
 defense = melee
+openFactor = 1
 
 [living_weapon_count]
 id = 177

@@ -136,7 +136,7 @@ user one class at a time, after the living weapon has been played. **Nothing of 
 | | Living weapon | Machine body | Psychic | Curse user |
 |---|---|---|---|---|
 | **Own idea** | Grows weapons | **Heat:** the faster you act, the hotter you get. Too hot, and you are slow for some seconds | **Space:** moves people and things | **Marks:** curses that are placed, then set off |
-| Defence | Harden | Reboot: removes slows and roots | Barrier: stops attacks from the front | Decoy: the hit strikes a copy |
+| Defence | Harden | Reboot: ends stuns, slows and roots | Barrier: stops attacks from the front | Decoy: the hit strikes a copy |
 | The ultimate is paid with | Strain | Heat | Pressure | Malice |
 | Feels | Brutal | Fast | Heavy | Cunning |
 
@@ -145,9 +145,9 @@ user one class at a time, after the living weapon has been played. **Nothing of 
 | | Melee | Caster |
 |---|---|---|
 | 1 | Strike: very fast hits that build heat | Wire: a whip of light at mid range |
-| 2 | Blur: a dash through the target that leaves afterimages | Virus: damage over time |
+| 2 | Rush: a dash to the target | Virus: damage over time |
 | 3 | Launcher: a heavy arm shot with a wind-up | Overload: sets off the Virus in one hit |
-| 4 | Hamstring: slows the target | Glitch: locks one of the enemy's abilities |
+| 4 | Hamstring: slows the target. From 50 Heat Shock Palm: a wind-up, then a stun | Glitch: locks one of the enemy's abilities |
 | 5 | Vent: releases heat and burns everyone near | Blind spot: hard to see for a moment |
 | Ultimate | Overdrive: extreme speed without overheating, then exhaustion | System crash: enemies near cannot use abilities for a moment |
 | Weakness | Helpless when overheated | Fragile, needs time to set up |

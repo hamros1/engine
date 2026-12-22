@@ -1028,4 +1028,51 @@ So a setup takes about four tenths of a health bar, and between two of them ther
 - With it, DESIGN.md gets the present melee instead of the old one.
 
 **Chosen while building:** Reboot does not end the machine's own shutdown or its stun at a wall, since nobody ends what they brought on themselves. Bone Forest stands on 4 and Core Shot on 7. The black frame has its own column in `visual_kits` (`openBlackMs`), and a heavy blow by itself no longer makes one, for no class. Reel and Launcher (20,000) no longer break the root of a Burst. The computer opponents save the great blow for an opening (`enemyOpen` in `practice_moves`).
+**Found by the review:** the machine's setup from 70 Heat on is about **156,000**, not 130,000, because button 5 is Meltdown by then (10,000 + 70,000 + 70,000, with stats). Bore held to its end lands after the stun of Bone Forest: let go as soon as it is ripe, about 94,000. With 100 Strain, Overgrowth and Last Bite in one stun the living weapon reaches about 256,000 of 300,000. From 3 yards nobody walks out of Bone Forest in time, only a dash helps; from 5 yards walking is enough. A Shock Palm that is evaded costs no cooldown. The computer opponents seldom play the setup. All of this waits for the page about cooldowns.
 **Found, and not on the page:** automatic swings are over 40% of the machine's damage and a fifth of the living weapon's.
+
+## 17. Page: trading cooldowns, and longer duels (proposal, not agreed)
+
+The user, 22 December 2026: fights should turn on cooldowns that are traded, and may last longer. **Nothing here is built. Every number and name is ours.**
+In WoW the one certain answer is the trinket (42292): it ends any loss of control, every 2 minutes ([audit 13](audit/audit-13-modern.md)). Our fights last half a minute, so our cooldowns are shorter, and the answers belong to the classes.
+
+**The rule:** a setup is ready every 20 to 25 s. The **certain answer** ends a stun, every 40 s. So it stops every second setup, and the one between must be avoided with a **timed answer** (every 12 to 15 s), or it lands.
+
+### All ten side by side
+
+| | Setup | Certain answer: now | Proposed | Timed answer | Shield |
+|---|---|---|---|---|---|
+| Living weapon, melee | Bone Forest 20 s | Break Free, 50 Strain, no cooldown | 50 Strain **and 40 s** | Dash 15 s; Shed Skin 30 s (talent) | Harden 30 s |
+| Living weapon, caster and healer | Pin 20 s, 2 s of stun | the same | the same | Dash 15 s | Harden 30 s; healer also Cocoon 20 s |
+| Machine, melee | Shock Palm 20 s | Reboot 25 s | **40 s** | Dash 15 s, Heat Sink 12 s | none |
+| Machine, caster | Crash 45 s, 75 Heat | Reboot 25 s | **40 s** | Dash 15 s, Smoke 25 s | Field 25 s |
+| Psychic, caster | Grip 25 s, 4 s of stun | none | **Ghost, 40 s** | Dash 15 s, Catch 12 s | Barrier 25 s |
+| Psychic, support | none | none | **Ghost, 40 s** (new for it) | Dash 15 s | Barrier 25 s |
+| Curse user, all three | none; caster: Silence 25 s | none | **Decoy, 40 s** (new) | Dash 15 s | Guard 20 s |
+
+- **Ghost** can be used to go back while stunned, and that ends the stun. It must have been left there before, and the enemy sees it and can wait at it. After Perona, whose spirit leaves her body (*One Piece*; fan pages, B). Going back is ours.
+- **Decoy** is on the agreed list in DESIGN.md, but unbuilt because its use with tab targeting was unclear. Here it is clear: use it while stunned, a paper doll stays where you stood, and you are free 8 yards further back. After the body replacement of *Naruto* (B).
+- **Shields go before the blow, not into the stun:** Harden, Guard and Barrier can no longer be used while stunned. Guard and Barrier only got that until these classes had an answer.
+- **A Shock Palm that is dodged goes on cooldown.** Today it costs nothing, so dodging wins nothing.
+- **For the psychic's page:** Grip's 4 s is far longer than the melees' 2.5 s. The curse user's page needs a setup.
+
+### Seeing what the enemy has left
+
+Up to **three marks at the enemy's frame**: certain answer, shield, setup. A mark goes dark when you see it used, and fills again until it is ready. It shows only what was used in your sight; nothing hidden is told. The certain answer also gets a flash and a sound of its own. Drawn by code. Open Vow still shows all cooldowns.
+
+### Longer duels
+
+| Computer fights, 16 against each of ten classes | Living weapon melee | Machine melee |
+|---|---|---|
+| Now, with weaker automatic swings for the machine | 27 s | 23 s |
+| The same, and 50% more health | 37 s | 32 s |
+
+- **Health 300,000 becomes 450,000** for all ten. A setup of 130,000 to 156,000 is then about a third instead of a half, and a fight sees two or three of them from each side. Shields and heals keep their numbers, so they count for less.
+- **Automatic swings:** the machine's from 11,500 and 3,100 to **4,800 and 1,300**. Their share of its damage falls from over 40% to 23%, as the living weapon's 22%. The curse user's melee has the same swings and gets the same cut.
+- **What it costs:** the machine then wins only 35 of 160 computer fights. The computer opponent hardly plays its setup, so this says little about a person, but it has to learn it in the same batch.
+
+### What it needs, and how we judge it
+
+- **New:** the ability Decoy, Ghost for the support, a column that says which cooldowns are marked at the frame, and a rule for a cast that is dodged. The rest is rows, texts, tests, and computer opponents that save their answers for the second setup.
+- **Keep it if** you wait for the enemy's certain answer before your great setup. **Change it if** the best play is only to count seconds.
+- **Before the psychic's page (§12):** its abilities are cut and priced by this table.

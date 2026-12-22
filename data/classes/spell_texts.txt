@@ -10,7 +10,7 @@ auraText = Bleeding for {2.damage} damage every {2.period}.
 
 [living_weapon_impale]
 spell = living_weapon_impale
-text = Uses all your Growths. Draws back the blade while you walk, then drives it through the target: {1.damage} damage with what you have now, and {1.each} of it for each Growth. Knocks the target back up to {1.travelDistance}. {1.triggers.1.damage} more damage and a stun of {1.triggers.duration} if a wall stops it.
+text = Uses all your Growths. Draws back the blade while you walk, then drives it through the target: {1.damage} damage with what you have now, and {1.each} of it for each Growth. It deals {openFactor} times as much to an enemy who is stunned or thrown. Knocks the target back up to {1.travelDistance}. {1.triggers.1.damage} more damage and a stun of {1.triggers.duration} if a wall stops it.
 
 [living_weapon_lash]
 spell = living_weapon_lash
@@ -496,12 +496,12 @@ text = Only during the alarm. Lets everything out at once: each point of Heat de
 
 [machine_core_shot]
 spell = machine_core_shot
-text = Opens your chest and fires all Heat. Each point deals {1.each} Fire damage. You can walk while you aim. You gain no Heat for {duration} afterwards.
+text = Opens your chest and fires all Heat. Each point deals {1.each} Fire damage. It deals {openFactor} times as much to an enemy who is stunned or thrown. You can walk while you aim. You gain no Heat for {duration} afterwards.
 auraText = The core is empty: no Heat comes in.
 
 [machine_twin_core_shot]
 spell = machine_twin_core_shot
-text = Both arms fire all Heat along a line of 30 yards. Each point deals {1.each} Fire damage to every enemy on it. You can walk while you aim. You gain no Heat for {duration} afterwards.
+text = Both arms fire all Heat along a line of 30 yards. Each point deals {1.each} Fire damage to every enemy on it. It deals {openFactor} times as much to an enemy who is stunned or thrown. You can walk while you aim. You gain no Heat for {duration} afterwards.
 auraText = The core is empty: no Heat comes in.
 
 [machine_missiles]
@@ -510,7 +510,7 @@ text = {missiles} missiles, spread over every enemy within {1.radius}. Each deal
 
 [machine_pile_bunker]
 spell = machine_pile_bunker
-text = Drives a steel stake through the target: it breaks a shield first, then deals {2.damage} damage. You can walk while you aim.
+text = Drives a steel stake through the target: it breaks a shield first, then deals {2.damage} damage. It deals {openFactor} times as much to an enemy who is stunned or thrown. You can walk while you aim.
 
 [machine_grapple]
 spell = machine_grapple
@@ -585,11 +585,11 @@ text = Everything that is left of your bleeding on the target comes out at once,
 
 [living_weapon_reap]
 spell = living_weapon_reap
-text = Uses all your Growths. Swings once all around while you walk: {1.damage} damage with what you have now, {1.each} of it for each Growth, to everybody within {1.radius}.
+text = Uses all your Growths. Swings once all around while you walk: {1.damage} damage with what you have now, {1.each} of it for each Growth, to everybody within {1.radius}. It deals {openFactor} times as much to an enemy who is stunned or thrown.
 
 [living_weapon_bore]
 spell = living_weapon_bore
-text = Uses all your Growths. Breaks any shield first, then deals {2.damage} damage with what you have now, {2.each} of it for each Growth. Keep winding for up to {2.held} longer for up to {2.most} more. Press again to let go.
+text = Uses all your Growths. Breaks any shield first, then deals {2.damage} damage with what you have now, {2.each} of it for each Growth. Keep winding for up to {2.held} longer for up to {2.most} more. Press again to let go. It deals {openFactor} times as much to an enemy who is stunned or thrown.
 
 [living_weapon_bone_forest]
 spell = living_weapon_bone_forest
@@ -607,7 +607,7 @@ auraText = The next ability aimed at you hits an empty skin.
 
 [living_weapon_last_bite]
 spell = living_weapon_last_bite
-text = Ends Overgrowth. {1.each} damage for each Strain that is left, and half of it heals you.
+text = Ends Overgrowth. {1.each} damage for each Strain that is left, and half of it heals you. It deals {openFactor} times as much to an enemy who is stunned or thrown.
 
 [living_weapon_flying_cuts]
 spell = living_weapon_flying_cuts
