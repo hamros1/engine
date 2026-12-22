@@ -14,6 +14,7 @@ import engine.client.targeting : candidatesOf, Targeting;
 import engine.client.view.presentation : Presentation;
 import engine.core.input : InputEvent, Key, MouseButton;
 import engine.core.time : ticksPerSecond;
+import engine.game.control : MoveInput;
 import engine.game.defs : SpellFlag, SpellId, TalentId;
 import engine.game.events;
 import engine.game.forms : current;
@@ -400,16 +401,22 @@ final class Play
             use(spell, atFocus ? targeting.focus : targeting.target, !atFocus);
     }
 
+    /// Where a spell that is steered would go now. Nothing for any other.
+    package MoveInput steering(SpellId spell) const
+    {
+        import engine.protocol.units : encodeFacing, decodeFacing;
+        if (!isSteered(world.rules.displacement(spell)))
+            return MoveInput.init;
+        return MoveInput(0, actions.controls.directions, cast(float) decodeFacing(encodeFacing(actions.controls.facing)));
+    }
+
     /// What the button is now. The server asks the same again.
     package void use(SpellId button, UnitId at, bool atTarget)
     {
         const spell = current(world, world.unit(own), button);
         if (isSteered(world.rules.displacement(spell)))
         {
-            import engine.game.control : MoveInput;
-            import engine.protocol.units : encodeFacing, decodeFacing;
-            const facing = cast(float) decodeFacing(encodeFacing(actions.controls.facing));
-            UseSpell steered = {spell: spell, travelInput: MoveInput(0, actions.controls.directions, facing)};
+            UseSpell steered = {spell: spell, travelInput: steering(spell)};
             return give(steered);
         }
         if (atTarget && world.rules.spell(spell).flags.has(SpellFlag.startsAttack) && !hasEnemy)

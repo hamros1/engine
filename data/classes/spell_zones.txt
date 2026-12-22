@@ -150,6 +150,16 @@ away = 3.5
 durationMs = 4000
 touchSpell = machine_shell
 
+[machine_meltdown]  # Vent with more heat, so the same images
+spell = machine_meltdown
+start = launched
+shape = circle
+radius = 1.2
+count = 3
+away = 3.5
+durationMs = 4000
+touchSpell = machine_shell
+
 [machine_burning_rush]
 spell = machine_burning_rush
 start = launched

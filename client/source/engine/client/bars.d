@@ -64,11 +64,27 @@ final class Bars
         {
             const known = told.get(class_, bar.length);
             bar[0 .. known] = (*mine)[0 .. known];
+            if (known < bar.length)
+                addNew(bar, start[0 .. known]);
         }
         foreach (ref place; bar)
             if (place.macro_ ? !macros.at(class_, place.macro_).name.length : place.spell && !fitsBar(rules, class_, level, place.spell))
                 place = Placed.init;
         return bar;
+    }
+
+    /// The file is older than what these places begin with now. What it does not have goes to its own place, or to the first that is free.
+    private static void addNew(ref Bar bar, const SpellId[] start)
+    {
+        import std.algorithm : any, countUntil;
+
+        foreach (i, spell; start)
+            if (spell && !bar[].any!(place => place.spell == spell))
+            {
+                const ptrdiff_t free = bar[i] ? bar[0 .. start.length].countUntil!(place => !place) : cast(ptrdiff_t) i;
+                if (free >= 0)
+                    bar[free].spell = spell;
+            }
     }
 
     /// A macro is gone. One for everybody may lie on the bar of every class.

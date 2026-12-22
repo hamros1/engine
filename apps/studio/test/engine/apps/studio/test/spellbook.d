@@ -147,10 +147,10 @@ unittest // The window loses the keyboard in the middle of a drag. The ability i
     assert(t.fight.bar[10].spell == infest && !t.fight.bar[1].spell);
 }
 
-unittest // The player's own bar is there when a match on the server begins.
+unittest // The player's own bar is there when a match on the server begins. It is older than the second row, so what it lacks is added: Infest, whose place is taken, in the first free one.
 {
     auto pair = new Pair(false, caster, melee, 10, "free", ownBars: "living_weapon_caster = living_weapon_beam, living_weapon_shard");
-    assert(pair.windows[0].bar[0].spell == beam && pair.windows[0].bar[1].spell == shard && !pair.windows[0].bar[2].spell);
+    assert(pair.windows[0].bar[0].spell == beam && pair.windows[0].bar[1].spell == shard && pair.windows[0].bar[2].spell == infest);
     assert(pair.windows[1].bar[0].spell == SpellId(53));
 }
 

@@ -280,11 +280,16 @@ final class Online
         foreach (ref answer; client.world.answers)
         {
             play.notices ~= Notice(answer);
-            if (answer.result != wire.CastResult.done && feedback.take(answer.request, SpellId(answer.spell)))
-                play.presentation.refused(answer.request);
+            const accepted = answer.result == wire.CastResult.done;
+            if (!feedback.wasWrong(answer.request, SpellId(answer.spell), accepted))
+                continue;
+            play.presentation.refused(answer.request);
+            // It is another spell there, and that one carries nobody.
+            if (accepted && !play.world.rules.displacement(SpellId(answer.spell)))
+                client.world.own.refused(answer.request);
         }
         foreach (request, spell; client.world.corrected)
-            if (feedback.take(request, spell))
+            if (feedback.wasWrong(request, spell, false))
                 play.presentation.refused(request);
     }
 

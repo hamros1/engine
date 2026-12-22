@@ -108,6 +108,12 @@ struct CastPrediction
         uncertain ~= Submission(request);
     }
 
+    /// The server has not answered every press.
+    bool isAsking() const
+    {
+        return waiting.length > 0;
+    }
+
     bool canStop() const
     {
         return shown.spell || uncertain.length;

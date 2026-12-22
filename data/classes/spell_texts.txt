@@ -601,7 +601,7 @@ text = Wire can be stored twice.
 
 [machine_alarm]
 spell = machine_alarm
-auraText = Vent, Core Shot or Overdrive, now! At the end the machine shuts down.
+auraText = Spend the Heat now: Vent, Overdrive, or a great shot that is done in time. At the end the machine shuts down.
 
 [machine_shutdown]
 spell = machine_shutdown

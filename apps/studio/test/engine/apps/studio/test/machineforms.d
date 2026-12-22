@@ -193,6 +193,14 @@ unittest // Six missiles of 5,200: all at one, or three each at two. None throug
             assert(hits.count!(h => h.target == UnitId(2 + i)) == 6 / others, text(hits));
         assert(hits.length == 6 && each(hits.dup, 5200) && heat(w) <= 15);
     }
+    // The pillar of three yards at (6, 6) between them, then not.
+    foreach (hidden; [true, false])
+    {
+        auto w = ready(0, 10);
+        w.unit(one).body_.position = Vec3(6, 3, 0);
+        w.unit(two).body_.position = hidden ? Vec3(6, 9, 0) : Vec3(12, 3, 0);
+        assert(of(play(w, 120, use(one, missiles.value), order(one, StopAttack())), missiles).length == (hidden ? 0 : 6));
+    }
     auto alone = ready(0, 10);
     alone.unit(two).alive = false;
     const reason = whyNot(alone, alone.unit(one), missiles, UnitId.init, false);
@@ -208,6 +216,7 @@ unittest // Meltdown only at a hundred: 1,200 each within 10 yards, and they fly
     const hits = of(play(w, 40, use(one, vent.value), order(one, StopAttack())), meltdown);
     assert(hits.length == 1 && each(hits.dup, 124_800) && abs(w.unit(two).body_.position.x - from - 8) < 0.05f, text(hits));
     assert(heat(w) == 0 && !has(w, one, SpellId(223)));
+    assert(w.zones.count!(z => w.rules.zone(z.def).spell == meltdown) == 3, text(w.zones.length));        // Hot Shells, as after a Vent
     play(w, 130);
     assert(!has(w, one, SpellId(224)));
 }
@@ -217,22 +226,22 @@ unittest // The path of a Burning Rush: 3,120 every 30 steps to whoever stands o
     auto w = ready(50, 10);
     w.spawn(melee, 80, 1, Body(w.unit(one).body_.position + Vec3(5, 4, 0)));
     const hits = of(play(w, 300, use(one, rush.value), order(one, StopAttack())), burning);
-    assert(hits.length >= 7 && hits.length <= 8 && each(hits.dup, 3120) && hits.all!(h => h.target == two), text(hits.length));
+    assert(hits.length == 8 && each(hits.dup, 3120) && hits.all!(h => h.target == two), text(hits.length));
     assert(!w.zones.length);
 }
 
-unittest // Wire: to the first wall within 25 yards of where he steers. Without a wall nothing happens, and nothing is spent.
+unittest // Wire: to the wall within 25 yards of where he steers. The outer walls stand 22 yards from the middle, so from x = -14 it is 8 yards one way and 36 the other: nothing happens there, and nothing is spent.
 {
-    foreach (facing; [0f, PI / 2, PI, -PI / 2])
+    foreach (flies; [true, false])
     {
         auto w = ready();
+        w.unit(one).body_.position.x = -14;
         const from = w.unit(one).body_.position;
-        play(w, 1, steered(wire, facing));
-        const flies = w.unit(one).body_.travel.remaining > 0;
-        assert(stored(w.unit(one), w.rules.spell(wire)).count == !flies);
+        play(w, 1, steered(wire, flies ? PI : 0));
+        assert((w.unit(one).body_.travel.remaining > 0) == flies && stored(w.unit(one), w.rules.spell(wire)).count == !flies);
         play(w, 60);
-        const way = length(w.unit(one).body_.position - from);
-        assert(flies ? way > 1 && way < 25.01f : way < 0.01f, text(facing, " ", way));
+        const way = from.x - w.unit(one).body_.position.x;
+        assert(flies ? way > 6 && way <= 8 : abs(way) < 0.01f, text(way));
     }
 }
 
@@ -244,9 +253,15 @@ unittest // Two Wires: a second one is stored.
 
 unittest // Full Burst: 500 for each of 60 at 29 yards, and it empties him.
 {
-    auto w = taught(fullBurst, 60, 14);
+    auto w = taught(fullBurst, 60);
+    w.unit(one).body_.position.x = -15;
+    w.unit(two).body_.position.x = 14;
     const hits = of(play(w, 20, use(one, fullBurst.value), order(one, StopAttack())), fullBurst);
     assert(hits.length == 1 && each(hits.dup, 31_200) && heat(w) == 0, text(hits));
+    auto far = taught(fullBurst, 60);
+    far.unit(one).body_.position.x = -17;
+    far.unit(two).body_.position.x = 16;
+    assert(!of(play(far, 20, use(one, fullBurst.value)), fullBurst).length && heat(far) > 50);
 }
 
 unittest // Both Fists: 1,260 each for everybody on a line of 30 yards. The line lies still for the last 42 steps.

@@ -1,0 +1,106 @@
+/// A button that has become another on the server, while the client still shows the old one, on the real rows.
+module engine.apps.studio.test.formsonline;
+
+import engine.apps.studio.test.online : Pair;
+import engine.client.bars : Bar, Bars;
+import engine.client.macros : Macros;
+import engine.client.predict.feedback : Feedback;
+import engine.core.input : Key;
+import engine.game.defs;
+import engine.game.powers : gain;
+import engine.game.unit : UnitId;
+import engine.game.uses : stored;
+import engine.game.world : World;
+import engine.uimodel.views : barPlaces;
+import std.conv : text;
+
+private enum machine = ClassId(5), melee = ClassId(3);
+private enum one = UnitId(1);
+private enum strike = SpellId(94), launcher = SpellId(99), barrage = SpellId(203), reel = SpellId(205);
+
+private void press(Pair pair, Key key)
+{
+    pair.key(0, key);
+    pair.key(0, key, false);
+}
+
+/// 100 ms each way, 60 Heat, and so many Strikes used.
+private Pair hot(uint strikes, out World server)
+{
+    auto pair = new Pair(true, machine, melee, 3, "free");
+    server = cast(World) pair.matches.stateOf(pair.connections[0].client.welcome.session);     // to give the heat at once
+    press(pair, Key.tab);
+    pair.run(15);
+    foreach (_; 0 .. strikes)
+    {
+        press(pair, Key.digit1);
+        pair.run(58);
+    }
+    gain(server, server.unit(one), Power.heat, 60 - server.unit(one).powers[Power.heat].whole);
+    pair.run(20);
+    assert(pair.windows[0].screen.player.power >= 58, pair.windows[0].screen.player.powerLabel);
+    return pair;
+}
+
+unittest // One Strike is left, too few for a Barrage. Overdrive takes the heat, so three steps later it is a Strike again, and the server is asked
+{
+    World server;
+    auto pair = hot(2, server);
+    const row = server.rules.spell(strike);
+    const left = stored(server.unit(one), row).count;
+    assert(left == 1, text(left));
+    press(pair, Key.digit8);
+    pair.run(3);
+    press(pair, Key.digit1);
+    pair.run(25);
+    assert(server.unit(one).powers[Power.heat].whole == 0 && stored(server.unit(one), row).count == 0, text(stored(server.unit(one), row).count));
+}
+
+unittest // Reel is shown at once, but it was Launcher: its bar runs, and nobody is carried
+{
+    World server;
+    auto pair = hot(0, server);
+    press(pair, Key.digit8);
+    pair.run(3);
+    press(pair, Key.digit3);
+    pair.run(40);
+    assert(server.unit(one).cast_.spell == launcher);
+    const own = pair.windows[0].screen.player;
+    assert(own.cast_.active && own.cast_.name == "Launcher", own.cast_.name);
+    const view = pair.connections[0].view;
+    assert(!view.world.unit(view.own).body_.travel.remaining);
+}
+
+unittest // Taken back when it is refused, or accepted as another spell, and only once
+{
+    Feedback feedback;
+    feedback.shown(1, reel);
+    assert(!feedback.wasWrong(1, reel, true) && feedback.wasWrong(1, launcher, true) && !feedback.wasWrong(1, launcher, true));
+    feedback.shown(2, barrage);
+    assert(feedback.wasWrong(2, strike, false) && !feedback.wasWrong(3, strike, false));
+}
+
+unittest // A bar from before there was a second row gets what is new: in its own place, or in the first free one. A newer bar is left as it is
+{
+    import engine.apps.studio.tables : LookTables;
+    import engine.apps.studio.test.livingweapon : duel;
+    import engine.apps.studio.tables : barOf;
+    import engine.assets.content : Content;
+
+    const start = barOf(Content.named("../..", "free").load!LookTables, machine);
+    const rules = duel(machine, 5, melee).rules;
+    string[] classes = ["a", "b", "c", "d", "machine"], names = ["rush", "strike", "launcher"];
+    auto bars = new Bars(classes, names, [SpellId(95), strike, launcher]);
+    bars.load("machine = rush, -, launcher, strike, -, -, -, -, -, -, -, -");
+    const bar = bars.of(machine, 80, start, rules, new Macros);
+    assert(bar[0].spell == SpellId(95) && bar[2].spell == launcher && bar[3].spell == strike);
+    // Hamstring belongs on 4, where Strike lies now, so it goes to 2. The rest is where it always is.
+    assert(start[3] == SpellId(100) && bar[1].spell == SpellId(100));
+    foreach (i; 4 .. barPlaces)
+        assert(bar[i].spell == start[i], text(i));
+
+    Bar mine;
+    mine[1].spell = strike;
+    bars.keep(machine, mine);
+    assert(bars.of(machine, 80, start, rules, new Macros) == mine);
+}

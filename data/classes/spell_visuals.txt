@@ -626,6 +626,7 @@ impact = burning_impact
 spell = machine_meltdown
 launch = meltdown_launch
 impact = meltdown_impact
+ground = shell_place
 
 [machine_core_shot]
 spell = machine_core_shot

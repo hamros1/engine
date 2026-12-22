@@ -38,6 +38,33 @@ SpellId current(const World world, const ref Unit unit, SpellId id)
     return best;
 }
 
+/// What a button can be, and the least power for it.
+struct Form
+{
+    SpellId spell;
+    uint from;
+}
+
+/// The other spells that this button can be for the unit, with more or less power than it has now.
+Form[] othersOf(const World world, const ref Unit unit, SpellId id)
+{
+    const rules = world.rules;
+    if (!rules.exists(id))
+        return null;
+    const base = baseOf(rules.spell(id));
+    Form[] all;
+    foreach (ref aura; unit.auras)
+        foreach (ref effect; aura.effects)
+        {
+            const def = rules.effect(effect.def);
+            if (def.aura == AuraKind.overrides && rules.spell(def.triggerSpell).formOf == base && def.triggerSpell != id)
+                all ~= Form(def.triggerSpell, def.needsPower);
+        }
+    if (base != id)
+        all ~= Form(base);
+    return all;
+}
+
 /// Does the unit have this button, from its class or from a talent?
 bool hasButton(const World world, const ref Unit unit, SpellId base)
 {

@@ -7,11 +7,13 @@ import engine.game.cast_ : mustStand, mayQueue, needsMovementDecision, timesOf, 
 import engine.game.control : MoveInput, travels;
 import engine.game.defs : CastBreak, DisplaceDirection, SpellFlag, SpellId;
 import engine.game.events;
+import engine.game.forms : Form, othersOf;
 import engine.game.movement : canLand;
 import engine.game.space : faces, inRange;
-import engine.game.unit : Medium, Unit, UnitId;
+import engine.game.unit : Medium, powerUnit, Unit, UnitId;
 import engine.game.world : World;
 import wire = engine.protocol.messages;
+import std.algorithm : any;
 import std.sumtype : match;
 
 struct Feedback
@@ -94,6 +96,19 @@ struct Feedback
                 reason == CastFailure.moving) ||
             (needsMovementDecision(world, caster, spell, queued ? CastFailure.none : reason, pendingJump) &&
                 (caster.body_.medium != Medium.air || canLand(world.map, world.rules.movement, caster.body_)));
+        // An earlier press has no answer yet, and may have spent or made power. Then the button may be another spell on the server, one that can be used.
+        bool fitsAs(Form form)
+        {
+            auto trial = caster;
+            trial.powers[world.rules.class_(caster.class_).power].parts = form.from * powerUnit;
+            return whyNot(world, trial, form.spell, target, false, false, travelInput) == CastFailure.none;
+        }
+        if (reason && !unknownTarget && !queued && !boundary && client.world.casts.isAsking && othersOf(world, caster, spell).any!fitsAs)
+        {
+            message = client.press(spell, number, 0, 0, true);
+            client.world.casts.submitted(message.request);
+            return CastFailure.none;
+        }
         // Preserve the first failure. Only the server can decide what comes after
         // a disputed spatial test (including missing power or combo points).
         if (reason && !unknownTarget && !queued && !boundary && !(disputed && spatial(reason)))
@@ -143,10 +158,17 @@ struct Feedback
         instant[request] = spell;
     }
 
-    /// Take back or confirm only a motion that actually began on this request.
+    /// Confirm only a motion that actually began on this request.
     bool take(uint request, SpellId spell)
     {
         return request && instant.get(request, SpellId.init) == spell && instant.remove(request);
+    }
+
+    /// The answer to a motion that began on this request. Is it to be taken back? The button can have been another spell on the server.
+    bool wasWrong(uint request, SpellId spell, bool accepted)
+    {
+        const played = instant.get(request, SpellId.init);
+        return played && !(accepted && played == spell) && instant.remove(request);
     }
 
     bool predicted(UnitId own, const ref GameEvent event, uint request)

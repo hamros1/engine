@@ -52,10 +52,10 @@ apps/studio/studio fight small_arena -8 0 0 living_weapon_healer+living_weapon_m
 
 **Spellbook:** P opens it. Click an ability to use it, or drag it to the bar. With Shift you can also drag from the bar: to another place, or away. What lay there hangs on the pointer until the next click. Each class keeps its own bar in `local/bars.txt`. The two training passives have no name yet, so the book does not show them.
 
-**Macros:** click an empty place, write a name and the text, Save, and drag it to the bar. One line for each command: `/cast`, `/stopcasting`, `/target`, `/focus`, `/startattack`. Conditions as in WoW: `/cast [mod:shift,@focus,harm] Shard; Beam` uses Shard on the focus with Shift, and otherwise Beam. There are `mod`, `help`, `harm`, `exists` and `dead`, each also with `no` in front, and `@target`, `@focus`, `@player`. One press uses one ability that shares the global cooldown. They are kept in `local/macros.txt`.
+**Macros:** click an empty place, write a name and the text, Save, and drag it to the bar. One line for each command: `/cast`, `/stopcasting`, `/target`, `/focus`, `/startattack`. Conditions as in WoW: `/cast [mod:alt,@focus,harm] Shard; Beam` uses Shard on the focus with Alt, and otherwise Beam. There are `mod`, `help`, `harm`, `exists` and `dead`, each also with `no` in front, and `@target`, `@focus`, `@player`. One press uses one ability that shares the global cooldown. They are kept in `local/macros.txt`.
 
 **Machine body** (`machine_melee`): almost everything makes **Heat**, and it cools by 5 a second, for the melee only after 4 s without making any. From 25, 50 and 75 Heat you run, strike and act 10, 20 and 30% faster, and the body glows.
-**The caster overheats at 100:** 3 s without abilities or attacks, at half speed. **For the melee an alarm sounds for 2 s:** use Vent, Core Shot or Overdrive in time, or you shut down, 2 s stunned and empty.
+**The caster overheats at 100:** 3 s without abilities or attacks, at half speed. **For the melee an alarm sounds for 2 s:** use Vent or Overdrive, or a Core Shot in its first half second, or you shut down, 2 s stunned and empty.
 The second row of the bar is Shift and 1 to =. A macro with `mod:shift` on 1 to = needs that key taken away first.
 
 | Key | Machine body, melee, under 50 Heat | From 50 Heat | Heat |

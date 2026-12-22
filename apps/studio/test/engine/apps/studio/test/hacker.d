@@ -260,3 +260,19 @@ unittest // The computer uses all of it, and every fight ends.
         if (move.spell != crash)        // needs 75 Heat and two seconds beside an enemy, and rarely gets both
             assert(move.practice != 5 || move.spell in used, text(move.spell));
 }
+
+unittest // At a hundred the caster overheats: empty, half as fast and helpless for 180 steps. No alarm, and Reboot is no way out.
+{
+    enum overheated = SpellId(104), alarm = SpellId(223), reboot = SpellId(102);
+    auto w = pair;
+    gain(w, w.unit(one), Power.heat, 100);
+    play(w, 1);
+    const me = w.unit(one);
+    assert(me.powers[Power.heat].whole == 0 && has(w, one, overheated) && !has(w, one, alarm));
+    foreach (id; [wire, reboot])
+        assert(why(w, id) == CastFailure.lockedOut);
+    play(w, 178);
+    assert(has(w, one, overheated));
+    play(w, 3);
+    assert(!has(w, one, overheated) && why(w, reboot) == CastFailure.none);
+}
