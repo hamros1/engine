@@ -944,3 +944,85 @@ All three were checked through search summaries, not by watching the episodes. H
 3. **The trial comes after the psychic and before the village.**
 
 It still gets its own page with every name, number and table before it is built.
+
+## 16. Page: both melees, setup and then burst (proposal, direction agreed on 22 December 2026)
+
+After playing, the user said: "too much to press", and "too easy", because the rotations "revolve around keeping uptime with damage rather than doing setups with CC to land big burst". They agreed to the direction: fewer buttons, weaker small attacks, one real stun for each melee, great blows that need a setup.
+**Every name and number is a proposal and ours.** A melee has about 300,000 health. What is not named stays as it is. It changes sections 12 and 13.
+
+### What was wrong
+
+- A stunned or thrown enemy already takes 50% more. But neither melee has a stun to count on: the living weapon's needs a wall, and the machine's melee has none.
+- The living weapon has 14 buttons and the machine 15, before talents.
+- Small attacks do about as much as great blows, so there is no reason to wait.
+
+### The rule for both
+
+| | Now | New |
+|---|---|---|
+| Small attack on a stunned or thrown enemy | 1.5 times | **no more than usual** |
+| **Great blow** on one | 1.5 times | **2 times** |
+| Great blows | Impale, Reap, Bore, Last Bite; Pile Bunker, Core Shot | the same |
+
+In the rows this is one column for each ability (`openFactor`), so the other classes stay as they are until their own turn. The great blow that finds an opening gets the black impact frame, and no other.
+
+### Living weapon: 11 buttons instead of 14
+
+**The setup is Bone Forest.** Whoever still stands in it after its 0.7 s of warning takes 15,000 and is **stunned for 2.5 s**. You step out behind them, and the great blow lands before they wake. 20 s instead of 25.
+
+| Ability | Now | New |
+|---|---|---|
+| Slash, Crack, Grind | 16,000 / 13,000 / 5 x 5,000 | **9,000 / 8,000 / 5 x 2,500** |
+| Impale | 30,000 and 10,000 for each Growth: 70,000 with four | 25,000 and 5,000: **45,000, or 90,000 on an opening** |
+| Reap | 20,000 and 7,000: 48,000 | 14,000 and 4,000: **30,000, or 60,000** |
+| Bore | 30,000 and 10,000, up to 25,000 for holding | 25,000 and 5,000, up to 15,000 for holding: **45,000 to 60,000, or 90,000 to 120,000** |
+| Bone Forest | 30,000, no stun | **15,000 and the stun** |
+| Last Bite | 600 for each Strain | **400: 40,000, or 80,000**, and 30% more from Overgrowth as now |
+
+- **Stays:** Slash, Rend, Impale (with their three shapes), Change Shape, Bone Forest, Lunge, Lash, Harden, Break Free, Overgrowth, Dash.
+- **Goes:** **Bind**, since Bone Forest holds better. **Release**, since Overgrowth is already the great moment.
+- **Shed Skin becomes a talent** instead of Severed Limb, which goes.
+
+### Machine: 11 buttons instead of 15
+
+**The setup is Shock Palm,** Hamstring's button from 50 Heat on. It gets a wind-up of 0.6 s while walking, and the wave inside **stuns for 2.5 s**. 20 s instead of 10. The 20,000 of the wave go, because the great blow counts twice instead.
+
+| Ability | Now | New |
+|---|---|---|
+| Strike, every third | 16,000, and 13,000 more | **9,000**, and **8,000** more |
+| Barrage | 5 x 8,000 | **5 x 4,000** |
+| Rush | 23,000 | **12,000** |
+| Launcher, Reel | 38,500 | **20,000** |
+| Hamstring, Shock Palm | 10,000, 14,000 | **6,000, 10,000 and the stun** |
+| Pile Bunker | 45,000 | **35,000, or 70,000 on an opening** |
+| Core Shot | 900 for each Heat | **500: at 100 Heat 50,000, or 100,000** |
+| Vent, Meltdown | 900, 1,200 for each Heat | **500, 700.** They hit all around, so they are not great blows |
+
+- **Stays:** Strike, Rush, Launcher, Hamstring, Pile Bunker, Core Shot, Vent, Sink, Reboot, Overdrive, Dash.
+- **Goes:** **Blur**, **Release**, and the talents **Full Burst** and **Two Wires**.
+- **Become talents:** **Missile Swarm** (attack, 6 x 4,000 instead of 5,000) and **Wire** (movement), in their places.
+- Both Fists makes Core Shot 2.5 s long, so it no longer fits into one stun without help. It stays 40% stronger and hits a line: a choice for several enemies.
+
+### The way out
+
+- **Before it lands:** run or dash out of the red ground; dash away from the raised palm, or Sink, Catch and Shed Skin.
+- **During the stun:** Break Free, and Harden. **Reboot also ends a stun now, and works during one.** Today it does not.
+- **The curse user and the psychic have no way out of a stun.** Until their own pages, Guard and Barrier can be used while stunned, as Harden can.
+- A second stun within 15 s lasts half as long, a third a quarter, as in WoW.
+
+### What it comes to (worked out by hand, without stats)
+
+| | A full setup, four Growths or 80 Heat | Without a setup |
+|---|---|---|
+| Living weapon | Rend, Bone Forest 15,000, Bore 90,000, Rupture up to 23,400: **about 130,000** | Bore 45,000 |
+| Machine | Shock Palm 10,000, Pile Bunker 70,000, then Vent with about 100 Heat 50,000: **about 130,000** | Pile Bunker 35,000 |
+
+So a setup takes about four tenths of a health bar, and between two of them there is time to breathe. Two or three good ones win. Slash and Strike alone do 3,000 a second instead of 5,300.
+
+### What it needs, and how we judge it
+
+- **New in the rules:** the column `openFactor`, and Reboot during a stun. The rest is rows, texts, talents, the computer opponents and the tests. The free keys stay free.
+- **Measured first:** computer players fight all classes before and after. The other classes keep their numbers, so the melees may be too weak against them at first.
+- **Keep it if** you wait with your great blow for an opening, and the enemy's Break Free or Reboot decides fights. **Change it if** every fight is the same setup every 20 s: then each class needs a second one.
+- **Next:** the psychic's 16 abilities are cut to about 11 by the same rule, and you see that page before it is built.
+- With it, DESIGN.md gets the present melee instead of the old one.
