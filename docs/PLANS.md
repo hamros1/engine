@@ -546,8 +546,8 @@ The answer to it: get away or counter for 8 s, then strike. On the body: armour 
 **In the code:** five stats beside WoW's, and conversions in rows. The set `wow` keeps WoW's stats for testing the rules. New rows for vows; Release is an ordinary spell. New names: `body`, `force`, `speed`, `control`, `vows`, `release`, `spent`.
 **As built** (22 December 2026). In the rows the last two are called `full_release` and `release_spent`, because "release" and "spent" are everyday words in the code. Chosen by me where the page is silent:
 
-- A Vow can be chosen until you first use an ability or are in a fight, since a match has no time before it yet. The Late Vow counts 30 s of the match.
-- Release's and Spent's speed is for running only. Release has no global cooldown and cannot be used while stunned. The Blood Vow takes nothing for it.
+- A Vow can be chosen until you first use an ability or are in a fight, since a match has no time before it yet. The Late Vow counts 30 s of the match, and can only be chosen in them.
+- Release's and Spent's speed is for running only. Release has no global cooldown and cannot be used while stunned. The Blood Vow takes nothing for it. Together they give 2.3 times the class power, not 2.6: bonuses are added up.
 - The Open Vow shows icons with seconds beside your frame on the enemy's screen, only while they see you. Release is not among them.
 - A bar that you changed before has no Release on it: key P, drag it there.
 - The psychic's hair does not rise, because our bodies have no hair that moves. Stones rise, the body floats and a pale fire stands around it.

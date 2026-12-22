@@ -2,9 +2,9 @@
 module engine.server.cooldowns;
 
 import engine.core.time : Tick;
-import engine.game.cast_ : freeFrom;
+import engine.game.cast_ : cooldownEnds, freeFrom;
 import engine.game.auras : hasAura;
-import engine.game.defs : AuraKind, SpellId;
+import engine.game.defs : AuraKind, SpellFlag, SpellId;
 import engine.game.unit : Stored, Unit, UnitId;
 import engine.game.uses : mostUses, stored;
 import engine.game.world : World;
@@ -22,15 +22,18 @@ package struct Timers
         return msUntil(ready[spell], world.now);
     }
 
-    Cooldown[] changes(const World world, const ref Unit unit, const SpellId[] spells) @safe
+    /// An enemy is told cooldowns only: not when a locked school is free again, nor what is used up for the match.
+    Cooldown[] changes(const World world, const ref Unit unit, const SpellId[] spells, bool toEnemy = false) @safe
     {
         Cooldown[] list;
         foreach (id; spells)
         {
-            const free = freeFrom(world, unit, id);
+            const spell = world.rules.spell(id);
+            if (toEnemy && spell.flags.has(SpellFlag.oncePerMatch))
+                continue;
+            const free = toEnemy ? cooldownEnds(unit, spell) : freeFrom(world, unit, id);
             const old = ready.get(id, Tick.init);
             const changed = old != free && (free > world.now || old > world.now);
-            const spell = world.rules.spell(id);
             const left = stored(unit, spell);
             // Of a single use that was never spent there is nothing to say.
             const news = id in uses ? uses[id] != left : left.count != 1 || mostUses(unit, spell) != 1;
@@ -63,7 +66,7 @@ package struct OpenTimers
                 continue;
             }
             auto timers = number in told ? told[number] : Timers.init;
-            const list = timers.changes(world, unit, spellsOf(unit.id));
+            const list = timers.changes(world, unit, spellsOf(unit.id), true);
             told[number] = timers;
             if (list.length)
                 news ~= OpenCooldowns(cast(uint) world.now.number, cast(ushort) number, list.dup);

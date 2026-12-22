@@ -381,6 +381,7 @@ private void begin(World world, ref Unit caster, SpellId id, UnitId target, uint
         return;
     }
     caster.cast_ = Cast(id, target, world.now + fromMs(castMs), 0, fromMs(castMs), request, false, bonuses, MoveInput.init, world.now);
+    caster.hasFought = true;
     world.emit(CastStarted(caster.id, id, target, castMs, request));
 }
 

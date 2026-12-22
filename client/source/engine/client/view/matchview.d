@@ -165,7 +165,7 @@ final class MatchView
         world.zones = zonesIn(picture, world.now, id => local(id));
         events(picture);
         foreach (ref event; world.events)
-            event.match!((const CastLaunched it) { world.unit(it.caster).hasFought = true; }, (const Damaged it) { world.unit(it.target).hasFought = true; }, (const _) {});
+            event.match!((const CastStarted it) { world.unit(it.caster).hasFought = true; }, (const CastLaunched it) { world.unit(it.caster).hasFought = true; }, (const Damaged it) { world.unit(it.target).hasFought = true; }, (const _) {});
         if (world.ended && !wasOver)
             world.emit(MatchEnded(picture.match.winner, picture.match.winner >= picture.match.deaths.length));
         if (attacking && (!world.unit(own).alive || !world.unit(local(attacking)).alive))

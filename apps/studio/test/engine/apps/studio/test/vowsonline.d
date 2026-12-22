@@ -34,7 +34,15 @@ unittest // Whoever is watched learns nothing. The other sees Harden count down 
             const shown = t.fight.screen.target.cooldowns;
             assert(shown.length == (vow == 191), text(delay, vow));
             if (vow == 191)
+            {
+                server.unit(other).cooldowns ~= Cooldown(SpellId(195), server.now + fromMs(60_000));
+                server.unit(other).lockedUntil[] = server.now + fromMs(5000);
+                t.run(delay ? 30 : 6);
+                assert(t.fight.screen.target.cooldowns.length == 1);
+                foreach (ref unit; t.pair.connections[0].client.world.units)
+                    assert(195 !in unit.cooldowns);
                 assert(shown[0].left < harden.cooldownMs * 0.9 / 1000 && shown[0].left > harden.cooldownMs * 0.9 / 1000 - 1);
+            }
         }
 }
 

@@ -46,6 +46,8 @@ void choose(World world, ref Unit unit, TalentId id)
     const def = world.rules.findTalent(id);
     if (!def || !isFor(*def, unit.class_) || world.rules.talentRow(def.row).beforeFighting && unit.hasFought || inRow(world.rules, unit.talents, def.row))
         return;
+    if (def.laterSpell && world.now >= Tick.init + fromMs(def.laterMs))     // nobody gets what comes later without what comes before
+        return;
     const row = def.row;
     unit.planned = unit.planned.filter!(other => world.rules.talent(other).row != row).array ~ id;
 }

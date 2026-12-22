@@ -86,7 +86,7 @@ unittest // Any class can swear any one of the four. One is enough, and it is fo
 
 unittest // Too late for whoever has used an ability, or has been hit. Standing around does not matter.
 {
-    foreach (mode; ["waited", "struck", "was hit", "dashed"])
+    foreach (mode; ["waited", "struck", "was hit", "dashed", "casts"])
     {
         auto w = duel(ClassId(3));
         if (mode == "waited")
@@ -95,6 +95,12 @@ unittest // Too late for whoever has used an ability, or has been hit. Standing 
             play(w, 1, use(one, slash));
         if (mode == "was hit")
             trigger(w, w.unit(two), slash, one);
+        if (mode == "casts")
+        {
+            w.unit(one).powers[Power.growths].parts = 4 * powerUnit;
+            step(w, [use(one, SpellId(55))]);
+            assert(w.unit(one).isCasting);
+        }
         if (mode == "dashed")
             step(w, [order(one, dashes)]);
         step(w, [swear(w, rooted)]);
@@ -135,11 +141,13 @@ unittest // Late Vow: a tenth less until step 1800, 15% more from then on, for d
     assert(isClose(damageDoneFactor(w.rules, w.unit(one), physical), 1.04 * 1.15) && !has(w, one, late) && has(w, one, kept));
     assert(isClose(healingDoneFactor(w.rules, w.unit(one)), 1.04));
 
-    auto after = duel(ClassId(3));      // sworn late, it is ripe at once
-    while (after.now.number < 2000)
+    auto after = duel(ClassId(3));      // too late for this one, and in time for another
+    while (after.now.number < 1800)
         step(after, null);
     step(after, [swear(after, late)]);
-    assert(has(after, one, kept) && !has(after, one, late));
+    assert(!has(after, one, kept) && !has(after, one, late) && !after.unit(one).planned.length);
+    step(after, [swear(after, rooted)]);
+    assert(has(after, one, rooted));
 }
 
 unittest // Blood Vow: Dash costs 6,400 of 320,000 and Slash nothing. The last point of health stays. Strain comes 24% faster instead of 6% slower.
@@ -189,6 +197,20 @@ unittest // Release: only at half health, once, for eight seconds, and then six 
     unit.health = 1000;
     step(w, [use(one, release)]);
     assert(eventsOf!CastFailed(w)[0].reason == CastFailure.usedUp && !w.unit(one).queued.spell);
+}
+
+unittest // Ghost under the Blood Vow costs 5,200 of 260,000 once, for leaving and coming back. Release costs nothing, and is not what Glitch jams.
+{
+    auto w = sworn(blood, 10);
+    const id = w.rules.tables.spells.find!(row => row.id.value && w.rules.zonesOf(row.id).any!(z => z.returns > 0))[0].id;
+    step(w, [order(one, UseSpell(id, one))]);
+    assert(w.unit(one).health == 260_000 - 5200 && w.unit(one).lastUsed == id);
+    play(w, 60);
+    step(w, [order(one, UseSpell(id, one))]);
+    assert(eventsOf!CastLaunched(w).length == 1 && w.unit(one).health == 260_000 - 5200);
+    w.unit(one).health = 100_000;
+    step(w, [use(one, release)]);
+    assert(has(w, one, release) && w.unit(one).health == 100_000 && w.unit(one).lastUsed == id);
 }
 
 unittest // It does not free from a stun, cannot be pressed in one, and nobody can take it back.

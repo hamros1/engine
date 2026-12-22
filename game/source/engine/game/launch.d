@@ -46,17 +46,19 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
     const displaced = world.rules.displacement(id);
     if (spell.globalCooldownMs)         // as in WoW: whoever does something else lets go
         letGo(world, caster.id);
-    caster.lastUsed = id;
+    if (!spell.flags.has(SpellFlag.oncePerMatch))       // it could not be used again anyway, and would hide the one before
+        caster.lastUsed = id;
     // Before paying: an amount can depend on what there is to pay with.
     auto shots = displaced ? null : aim(world, caster, spell, target, points);
     spend(world, caster, spell.power, cost);
-    payHealth(world, caster, spell);
+    const place = placeOf(world, caster.id, id);
+    if (!place)                         // coming back belongs to the same use
+        payHealth(world, caster, spell);
     caster.hasFought = true;
     if (spell.gains)
         gain(world, caster, spell.power, spell.gains);
     import engine.game.uses : spendUse;
     spendUse(world, caster, spell);
-    const place = placeOf(world, caster.id, id);
     if (place || !leavesPlace(world.rules, id))
         startCooldown(world, caster, spell);
     attackOnLaunch(caster, spell, target);
