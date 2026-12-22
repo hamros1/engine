@@ -29,7 +29,7 @@ private bool has(World w, UnitId who, SpellId spell) => w.unit(who).auras.any!(a
 
 private World ready(int points = 0, float apart = 3)
 {
-    auto w = duel(machine, 1, melee);
+    auto w = duel(machine, 2, melee);      // no Second Engine with this seed
     w.unit(two).body_.position.x = w.unit(one).body_.position.x + apart;
     assert(heat(w) == 0);
     if (points)
@@ -37,13 +37,13 @@ private World ready(int points = 0, float apart = 3)
     return w;
 }
 
-unittest // Twenty for a Strike, and five a second go away again. Never below nothing.
+unittest // Fourteen for a Strike, and five a second go away again. Never below nothing.
 {
     auto w = ready();
     play(w, 1, use(one, strike.value), order(one, StopAttack()));
-    assert(heat(w) == 19);              // 20 less a twelfth
+    assert(heat(w) == 13);              // 14 less a twelfth
     play(w, 59);
-    assert(heat(w) == 15);
+    assert(heat(w) == 9);
     play(w, 60 * 4);
     assert(heat(w) == 0 && w.unit(one).powers[Power.heat].parts == 0);
 }
@@ -55,7 +55,7 @@ unittest // A step at 25, 50 and 75: a tenth faster each. Only the highest count
         auto w = ready(points);
         play(w, 1);
         assert(abs(limitsOf(w, w.unit(one)).forward - (1 + share / 100f)) < 1e-6, text(points));
-        assert(timesOf(w, w.unit(one), w.rules.spell(strike)).globalMs == 1500 - 15 * share);
+        assert(timesOf(w, w.unit(one), w.rules.spell(strike)).globalMs == 1000 - 10 * share);
         assert(abs(w.unit(one).stat(Stat.meleeSpeed) - 100 - share) < 1e-3);
         assert(w.unit(one).auras.count!(a => a.spell.value >= 105 && a.spell.value <= 107) == (share > 0));
     }
@@ -86,7 +86,7 @@ unittest // Overdrive takes 75 or more. 480 steps without heat, half as fast aga
     gain(w, w.unit(one), Power.heat, 10);
     play(w, 1, use(one, overdrive.value));
     assert(heat(w) == 0 && abs(limitsOf(w, w.unit(one)).forward - 1.5f) < 1e-6);
-    assert(timesOf(w, w.unit(one), w.rules.spell(strike)).globalMs == 1000);       // 750, but never under WoW's one second
+    assert(timesOf(w, w.unit(one), w.rules.spell(strike)).globalMs == 700);        // half of a second, but never under 0.7 s
     play(w, 1, use(one, strike.value));
     assert(heat(w) == 0);
     play(w, 478);

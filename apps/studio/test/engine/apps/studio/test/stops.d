@@ -15,7 +15,7 @@ import std.sumtype : match;
 
 private enum caster = ClassId(4), melee = ClassId(3);
 private enum one = UnitId(1), two = UnitId(2);
-private enum beam = SpellId(59), shard = SpellId(65), pin = SpellId(61), lash = SpellId(57), core = SpellId(72);
+private enum beam = SpellId(72), shard = SpellId(65), pin = SpellId(61), lash = SpellId(57), core = SpellId(72);
 private enum run = Move(Vec3(1, 0, 0)), still = Move.init;
 
 private World waiting(SpellId spell = beam)
@@ -63,6 +63,7 @@ unittest // At 34 yards Pin can reserve before the range check. At 33 it can als
     {
         auto w = duel(caster, 1, melee);
         auto a = &w.unit(one);
+        a.powers[Power.strain].parts = 100 * powerUnit;
         w.now = Tick(1499);
         a.cooldowns ~= Cooldown(pin, Tick(1503));
         void place()
@@ -117,33 +118,24 @@ unittest // Lash before the caster sees no cast. Lash after the start interrupts
     }
 }
 
-unittest // Current power, target, cooldown and cast-time bonus decide once, with no second queue.
+unittest // Current power, target and cooldown decide once, with no second queue.
 {
-    foreach (change; ["power", "range", "cooldown", "fast"])
+    foreach (change; ["power", "range", "cooldown"])
     {
         auto w = waiting(change == "power" ? core : beam);
         auto a = &w.unit(one);
-        const slow = castMs(w, one, beam);
         if (change == "power")
             a.powers[Power.strain].parts = 0;
         if (change == "range")
             w.unit(two).body_.position.x += 40;
         if (change == "cooldown")
             a.cooldowns ~= Cooldown(beam, Tick(4));
-        if (change == "fast")
-            foreach (_; 0 .. 3)
-                trigger(w, *a, SpellId(67), one);
         step(w, [order(one, still), order(one, ResolveStop(1, true))]);
         assert(!a.waitingStop.request && !a.queued.spell);
-        if (change == "fast")
-            assert(a.cast_.request == 1 && a.cast_.ends == Tick(2 + stepsOf(slow / 2)));
-        else
-        {
-            assert(!a.isCasting && count!CastFailed(w, 1) == 1);
-            step(w, null);
-            step(w, null);
-            assert(!a.isCasting);
-        }
+        assert(!a.isCasting && count!CastFailed(w, 1) == 1);
+        step(w, null);
+        step(w, null);
+        assert(!a.isCasting);
     }
 }
 

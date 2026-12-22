@@ -25,8 +25,27 @@ void runSpellProcs(World world, ref Unit caster, UnitId target, const ref SpellD
                 a => a.spell == proc.requiresAura && a.caster == caster.id))
                 continue;
             if (world.random.percent(proc.chance + proc.chancePerComboPoint * comboPoints))
+            {
                 trigger(world, caster, proc.trigger, target);
+                runFullProcs(world, caster, target, proc.trigger);
+            }
         }
+}
+
+/// The last stack of what only counts sets off something on the enemy who was struck.
+private void runFullProcs(World world, ref Unit owner, UnitId target, SpellId counted) @safe
+{
+    import engine.game.auras : removeAura;
+    import engine.game.events : AuraEnd;
+    foreach (ref proc; world.rules.procsOf(counted))
+        if (proc.on.has(ProcOn.full))
+            foreach (ref aura; owner.auras)
+                if (aura.spell == counted && aura.stacks == world.rules.spell(counted).maxStacks)
+                {
+                    removeAura(world, owner, aura.id, AuraEnd.removed);
+                    trigger(world, owner, proc.trigger, target);
+                    break;
+                }
 }
 
 /// A weapon landed, by itself or through an ability.

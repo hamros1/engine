@@ -1,6 +1,7 @@
 /// Translucent world geometry. No textures, lights or screen-wide filters.
 module engine.client.view.effects;
 
+import engine.client.view.matter : Burst, isMatter, Matter;
 import engine.client.view.solids : Solids;
 import engine.client.view.sweep : sample, sweep;
 import engine.client.view.shapes : bodyShape, crystal, ring;
@@ -34,8 +35,20 @@ private void locate(ref Visual v, const Points owner, const Points other)
     if (!v.placed)
     {
         v.origin = anchor(owner, v.row.point);
-        v.direction = normalized(v.origin - other.chest, Vec3(1, 0, 0));
+        v.direction = v.row.point == Point.feet ? Vec3(0, 0, 1) : normalized(v.origin - other.chest, Vec3(1, 0, 0));
+        v.ground = owner.feet.z;
+        if (v.row.kind == Kind.afterimage)
+        {
+            v.body_ = [owner];
+            v.body_[0].pose = null;
+            v.body_[0].plates = null;
+        }
         v.placed = true;
+    }
+    if (v.row.kind == Kind.smoke && v.row.trailLength && (!v.path.length || length(owner.feet - v.path[$ - 1]) > v.row.trailLength))
+    {
+        v.path ~= owner.feet;
+        v.hands ~= Vec3(v.age, 0, 0);
     }
     if (v.row.kind == Kind.sweep)
         v.sample(owner);
@@ -50,6 +63,7 @@ private void locate(ref Visual v, const Points owner, const Points other)
 EffectVertex[] drawEffects(Visuals visuals, const Camera camera)
 {
     Paint paint = {camera: camera};
+    Matter matter = {camera: camera};
     foreach (i, ref aim; visuals.aims)
     {
         if (!aim.kit)
@@ -57,7 +71,9 @@ EffectVertex[] drawEffects(Visuals visuals, const Camera camera)
         foreach (ref row; visuals.effects)
             if (row.kit == aim.kit && (!row.darkMs || aim.left > row.darkMs))
             {
-                if (row.kind != Kind.whip)
+                if (row.kind.isMatter)
+                    matter.standing(row, anchor(visuals.points[i], row.point), visuals.points[i].feet, aim.progress, 1, 1, visuals.clock, &visuals.points[i]);
+                else if (row.kind != Kind.whip)
                     paint.charge(row, visuals.points[i], aim.progress);
                 else if (aim.target)     // a line that creeps to whom it is meant for
                 {
@@ -70,10 +86,15 @@ EffectVertex[] drawEffects(Visuals visuals, const Camera camera)
     foreach (ref s; visuals.states.items)
     {
         const points = &visuals.points[s.target.value - 1];
-        if (s.row.kind == Kind.glow)
+        if (s.row.kind.isMatter)
+        {
+            if (s.row.kind != Kind.afterimage)      // those are left behind, see States
+                matter.standing(*s.row, anchor(*points, s.row.point), points.feet, s.growth, s.light, s.fade, visuals.clock);
+        }
+        else if (s.row.kind == Kind.glow)
         {
             paint.colours(*s.row, s.light);
-            paint.disc(anchor(*points, s.row.point), s.row.startSize * s.size, s.fade);
+            paint.disc(anchor(*points, s.row.point), s.row.startSize * s.size * s.beat, s.fade);
         }
         else if (s.row.kind == Kind.whip)
         {
@@ -99,7 +120,9 @@ EffectVertex[] drawEffects(Visuals visuals, const Camera camera)
     }
     solids.draw(paint.vertices);
     foreach (ref m; visuals.missiles)
-        if (m.speed)
+        if (m.speed && m.row.kind == Kind.rocks)
+            matter.hurled(*m.row, m.at, m.direction, m.fade, visuals.clock);
+        else if (m.speed)
         {
             const tail = m.at - m.direction * m.row.length;
             paint.colours(*m.row, 1);
@@ -110,9 +133,12 @@ EffectVertex[] drawEffects(Visuals visuals, const Camera camera)
     {
         const owner = visuals.points[v.owner.value - 1], other = visuals.points[v.other.value - 1];
         locate(v, owner, other);
-        paint.play(v, owner, other);
+        if (v.row.kind.isMatter)
+            matter.bursting(v.palette ? *v.palette : *v.row, Burst(v.origin, v.direction, v.ground, v.age, v.size, v.light, v.path, v.hands, v.body_.length ? &v.body_[0] : null));
+        else
+            paint.play(v, owner, other);
     }
-    return paint.vertices;
+    return matter.solid ~ paint.vertices ~ matter.loose;
 }
 
 private struct Paint
@@ -202,6 +228,9 @@ private struct Paint
             case Kind.crystal:
             case Kind.glow:
                 break;  // Drawn with the cast, missile or aura.
+            case Kind.rocks: case Kind.smoke: case Kind.flames: case Kind.cracks:
+            case Kind.wave: case Kind.orb: case Kind.bolts: case Kind.afterimage:
+                assert(false, "drawn by Matter");
         }
     }
 

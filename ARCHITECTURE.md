@@ -199,6 +199,7 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.zones`, `client.view.zones` | What the server says about the ground, with the time left for the player's next step; its picture |
 | `client.view.states` | Follows aura slots, ticks and removal reasons for persistent effects |
 | `client.view.shapes` | Builds crystals and spikes from their rows and body points |
+| `client.view.matter` | Rocks, smoke, flames, cracks, waves, balls, bolts and afterimages, from a row, a place and an age |
 | `client.view.fitting` | Measures the visible dressed mesh once at load time and resolves plate and knee positions from the pose |
 | `client.view.solids` | Culls back faces and orders plates and tendril segments across bodies |
 | `client.view.sweep` | Interpolates the path from hand to blade tip for a filled sweep |

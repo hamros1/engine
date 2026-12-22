@@ -21,9 +21,11 @@ import engine.game.defs : SpellDef, SpellId;
     float shakeYards = 0, shakeHz = 0;
     float criticalSize = 1, criticalLight = 1;
     float leapYards = 0;        /// on launch: how high the body rises over its path. Only a picture
+    float hoverYards = 0;       /// of a state: how high the body floats meanwhile. Only a picture
 }
 
-enum Kind { glow, ray, flash, fragments, trail, sweep, crystal, spikes, tendrils, plates, whip }
+enum Kind { glow, ray, flash, fragments, trail, sweep, crystal, spikes, tendrils, plates, whip,
+    rocks, smoke, flames, cracks, wave, orb, bolts, afterimage }        /// these are in matter.d
 enum Point { chest, mainArm, mainBlade, mainHand, feet, offHand, lowerBack, shoulders, forearms }
 
 @Table("kit_effects") struct KitEffectDef
@@ -39,7 +41,7 @@ enum Point { chest, mainArm, mainBlade, mainHand, feet, offHand, lowerBack, shou
     float clearance = 0, travel = 0, relief = 0;
     ubyte minStacks;
     bool ragged;
-    float speed = 0, spread = 0, length = 0, width = 0;
+    float speed = 0, spread = 0, length = 0, width = 0;     /// of a lasting glow or blade: speed is beats a second
 }
 
 /// How a place on the ground looks beyond its edge, which says whose it is.

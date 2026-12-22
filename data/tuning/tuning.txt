@@ -4,3 +4,4 @@
 [tuning]
 id = 1
 queueMs = 400
+lockPercent = 100

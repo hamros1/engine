@@ -8,6 +8,7 @@ import engine.apps.studio.test.rows : castSteps, drawnAtRest;
 import engine.assets.content : Content;
 import engine.client.view.animator : Animator, Showing;
 import engine.client.view.fighter : Fighter;
+import engine.client.view.matter : isMatter;
 import engine.client.view.motions : Motion;
 import engine.client.view.stage : Stage;
 import engine.client.view.visuals : Kind, Visuals;
@@ -252,7 +253,7 @@ unittest // At 100 ms each way and 2% loss the local sword waits for confirmatio
         assert(!fight.visuals.active.length && !fight.visuals.aims[0].spell);
 }
 
-unittest // The last 100 ms are dark. A single ray and two impact shapes start together, all gone by 400 ms.
+unittest // The last 100 ms are dark. A single ray and the lights of the impact start together, all gone by 400 ms. Only stones and air stay longer.
 {
     auto pair = new Pair(false, melee, caster, 6, "free");
     const rest = drawnAtRest(pair, 1);
@@ -285,7 +286,7 @@ unittest // The last 100 ms are dark. A single ray and two impact shapes start t
         assert(fight.visuals.has(Kind.ray) && !fight.visuals.has(Kind.flash) && fight.visuals.has(Kind.fragments));
     pair.run(13);
     foreach (fight; pair.windows)
-        assert(!fight.visuals.active.length);
+        assert(!fight.visuals.active.any!(v => !v.row.kind.isMatter));
 }
 
 unittest // An auto attack during the hold still supplies the swing sound and the number.
@@ -380,7 +381,7 @@ unittest // Contact is SpellLanded, also when a shield takes all the damage. Onl
         {
             Damaged absorbed = {source: second, target: first, spell: beam, outcome: result, absorbed: 3000};
             stage.heard([GameEvent(absorbed)]);
-            assert(stage.results == [absorbed] && fx.active.length == 3);
+            assert(stage.results == [absorbed] && fx.active.length == 5);      // with a ring of air and stones
             foreach (ref v; fx.active)
                 if (v.row.kind != Kind.ray)
                 {
@@ -395,13 +396,13 @@ unittest // Contact is SpellLanded, also when a shield takes all the damage. Onl
         assert(stage.intoBase(first) == (result.landed ? 0 : 50));
         assert(stage.intoBase(second) == stage.intoBase(first) && stage.intoBase(UnitId(3)) == 50);
         Camera camera;
-        fx.shake.advance(0.0125f); // quarter of one 20 Hz period, 137.5 / 150 of the amplitude left
+        fx.shake.advance(1 / 60f); // quarter of one 15 Hz period, 243.33 / 260 of the amplitude left
         fx.shake.apply(camera, 0);
         assert(camera.position == Vec3.init);
         fx.shake.apply(camera, 0.5f);
-        const displacement = viewer.value <= 2 && result.landed ? 0.025 * 137.5 / 150 : 0;
+        const displacement = viewer.value <= 2 && result.landed ? 0.045 * 243.3333 / 260 : 0;
         assert(abs(camera.position.z - displacement) < 0.000001);
-        fx.shake.advance(0.15f);
+        fx.shake.advance(0.25f);
         const after = camera.position;
         fx.shake.apply(camera, 1);
         assert(camera.position == after);
@@ -445,8 +446,8 @@ unittest // Check the drawn head against the real critical flinch at contact, th
             const played = fight.motionOf(victim)[1] - start;
             if (step <= 3) // 50 ms
                 assert(played == 0);
-            if (step == 12) // 200 ms minus 80 ms, within one frame of when contact was received
-                assert(played >= 119 && played < 137);
+            if (step == 12) // 200 ms less the freeze, 130 for Impale and 110 for Beam, within one frame of when contact was received
+                assert(played >= (attacker ? 89 : 69) && played < (attacker ? 107 : 87));
             idle.advance(unit, (played - previous) / 1000);
             hurt.advance(unit, (played - previous) / 1000);
             previous = played;

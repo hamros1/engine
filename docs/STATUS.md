@@ -3,7 +3,7 @@
 Where the work stands. Change this file in the same commit as the work it describes. What comes next: [ROADMAP.md](ROADMAP.md).
 
 **22 December 2026:** ten characters: the living weapon and the curse user as melee, caster and healer, the machine body as melee and caster, and the psychic as caster and support. Alone or **two against two** with computer players, or two windows through the local server.
-The user has not played what was built since 21 December.
+**On the branch `trial`:** counters, a ghost to return to, Blur, leaping attacks, every third blow, four lucky moments, casting on the move, twelve new body movements and effects of rock, smoke, fire and air. To be played, then the user decides. [All numbers](PLANS.md#6-chosen-while-the-user-was-away).
 
 ## How to play
 
@@ -25,7 +25,7 @@ apps/studio/studio fight small_arena -8 0 0 living_weapon_healer+living_weapon_m
 
 | Key | Melee | Caster |
 |---|---|---|
-| 1 | Slash | Shard, three stored, usable while moving |
+| 1 | Slash, leaps from 8 yards. Every third one sweeps everybody within 6 yards | Shard, three stored, usable while moving |
 | 2 | Rend, bleeds | Infest, passes on at death |
 | 3 | Impale, throws 5 yards back. A wall in the way: 1,200 more damage and a stun of 1 s | Beam |
 | 4 | Bind, holds in place | Burst, slows around you |
@@ -51,12 +51,14 @@ apps/studio/studio fight small_arena -8 0 0 living_weapon_healer+living_weapon_m
 
 | Key | Machine body, melee | Heat |
 |---|---|---|
-| 1 | Strike | +20 |
+| 1 | Strike, leaps from 8 yards. Every third one goes off like a shell | +14 |
 | 2 | Rush, 5 to 20 yards: straight through the enemy to 6 yards behind. Steer against it (S) to stop early, for 15 more Heat. A wall in the way stuns you for 1 s | +20 |
 | 3 | Launcher, 20 yards, a 1.5 s cast standing still | +25 |
 | 4 | Hamstring, 50% slower for 8 s | +10 |
 | 5 | Vent: about 30 damage for each Heat to everybody within 8 yards. You take 20% more damage for 2 s | all, at least 25 |
 | 6 | Reboot, ends slows and roots | |
+| 7 | **Blur**, 20 yards: three lines cross under the enemy. After 1.5 s your afterimages strike along them. Leave the lines | +20 |
+| 9 | **Heat Sink:** for 1 s the next ability on you does nothing and becomes 30 Heat. Launcher is ready again | +30 if it works |
 | 8 | **Overdrive:** 8 s of 50% more speed and no Heat. Then you are overheated | all, at least 75 |
 | F | Dash | |
 
@@ -77,7 +79,7 @@ apps/studio/studio fight small_arena -8 0 0 living_weapon_healer+living_weapon_m
 
 | Key | Curse user, melee | Curse user, caster |
 |---|---|---|
-| 1 | Cut: a mark | Hex: a mark, up to 30 yards |
+| 1 | Cut: leaps from 8 yards, a mark. Every third one tears open | Hex: a mark, up to 30 yards |
 | 2 | **Execute:** sets off all marks | **Detonate:** the same from 30 yards |
 | 3 | Chain, 8 to 25 yards: pulls the enemy to you, a mark | Circle, uses up a mark: 25% more damage while you stand in it |
 | 4 | Seal under the enemy: after 2 s it pulls whoever is still inside to its middle, slows and marks | the same |
@@ -97,6 +99,8 @@ apps/studio/studio fight small_arena -8 0 0 living_weapon_healer+living_weapon_m
 | 4 | Grip, held for up to 4 s: the enemy hangs in the air until something hurts them. Throw works on them | +10 |
 | 5 | Shockwave: a second later everybody within 9 yards of that place flies 12 yards away from its middle, **you too** if you have stepped off it | +10 |
 | 6 | Barrier, 6 s: absorbs 6,000 from the front only | |
+| 7 | **Ghost:** stays where you stand for 10 s. Press again within 40 yards and you are back there | |
+| 9 | **Catch:** for 1 s the next ability on you is thrown back. Crush is ready again | |
 | 8 | **Collapse:** after 1 s everybody within 12 yards of the enemy is pulled in, after 2 s the middle bursts | 100 |
 | F | Dash | |
 
@@ -139,6 +143,9 @@ apps/studio/studio fight small_arena -8 0 0 living_weapon_healer+living_weapon_m
 **Strain** begins at 50 and fills by 1 for each percent of a health bar dealt or taken, and by half of that for what your Harden takes. **Melee:** Rend, then three Slashes, and Impale needs no wind-up. **Caster:** Infest, then three Shards, and Beam is ready again and twice as fast.
 All numbers and the WoW spell behind each: [living weapon](audit/living-weapon-numbers.md).
 
+**Lucky moments,** 1 in 20 for each basic attack, all seen on the body: **Frenzy** (living weapon: blades from the back repeat your attacks), **Second Engine** (machine: blue fire from the back, faster and no Heat), **Weightless** (psychic: floats, two Debris without a cast), **Ruin** (curse user: black lightning and two marks).
+**Moving and casting:** Debris, Crush and Wire always; Beam, Graft and Mend in the first half. From half of a cast on, hiding behind a wall no longer saves.
+
 **Buttons:** pale can be used, red is too far away, dark cannot be used now (too dear, too near, stunned, locked). A gold border means strengthened or a full ultimate, also during a cooldown or out of range.
 
 **Two windows through the server,** each line in its own terminal (build `apps/server` too). `--loss` simulates 100 ms each way and 2% loss:
@@ -156,7 +163,7 @@ Without `local/content.txt` the set is `wow`: WoW's Rogue and Mage with pictures
 
 | Part | State | Missing |
 |---|---|---|
-| `game` | The whole fight for any number of sides: stats, hits, auras, procs, stored uses, Strain, throws, Lunge, Dash, stealth, talents chosen during the match, control with diminishing returns; movement, walls, line of sight | Stacking rules, respawn, falling damage, areas on the ground that hurt or slow |
+| `game` | The whole fight for any number of sides: stats, hits, auras, procs, stored uses, counters, Strain, throws, Lunge, Dash, stealth, talents chosen during the match, control with diminishing returns; movement, walls, line of sight | Stacking rules, respawn, falling damage, areas on the ground that hurt or slow |
 | `client` | A picture of the match from messages, prediction of movement, casts and travel, targeting, interface, animation, effects, sound | Clicks on plates |
 | `server` | Login gate, matches, what each player may know, reconnect | Real accounts, control point, score |
 | `protocol`, `net` | 34 messages, TLS 1.3 over TCP | Measured only on this computer |
@@ -199,6 +206,7 @@ Each audit begins with what it answers. **Read the audit before writing code for
 | What WoW changed later | [13](audit/audit-13-modern.md), [18](audit/audit-18-modern-spells.md) | Yes |
 | Prediction and delay | [14](audit/audit-14-prediction.md) | Yes, without a real network |
 | Hero games; WildStar; bosses as ideas | [16](audit/audit-16-hero-games.md), [19](audit/audit-19-wildstar.md), [17](audit/audit-17-npc-spells.md) | Yes for builds. How often ultimates come: only by playing |
+| The talents of modern WoW, and what anime has of them | [23](audit/audit-23-talents-and-anime.md) | Yes for ideas. Rules from anime only from secondary pages |
 | Objectives, coming back to life | [22](audit/audit-22-objectives.md) | Yes. **Its proposal needs the user's answer before the control point** |
 | Free assets | [4b](audit/step-4b.md), [list](audit/step-4b-assets.md), [4c](audit/step-4c.md) | Yes |
 | Storage: tables, migrations, backups | SERVER.md | Partly. **Do before storage** |

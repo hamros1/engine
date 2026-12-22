@@ -87,9 +87,9 @@ unittest // Four critical hits rolled on the real tables. The same caster takes 
 
     world = duel(melee, 58);
     hits = play(world, 60, use(first, 53), order(first, StopAttack()));
-    // Slash (593 + 4677 / 14 x 2.4 + 180) x 1.5 before defences. No auto attack penalty.
+    // Slash (593 + 4677 / 14 x 2.4 - 120) x 1.5 before defences. No auto attack penalty.
     assert(hits.length == 1 && hits[0].spell == SpellId(53));
-    assert(hits[0].outcome == Outcome.critical && hits[0].amount == 2049);
+    assert(hits[0].outcome == Outcome.critical && hits[0].amount == 1658);
     assert(world.unit(first).comboPoints == 0 && world.unit(first).powers[Power.growths].whole == 4);
 
     world = duel(caster, 206);
@@ -210,7 +210,7 @@ unittest // Pin does no damage. During the stun both the action bar and the cast
     assert(world.rules.spell(pin).globalCooldownMs == 500);
     assert(!play(world, 1, use(first, 61)).length);
     assert(world.unit(other).diminishing[0].group == DiminishingId(1)); // stun
-    assert(world.unit(first).globalCooldownEnds == world.now + Ticks(60));
+    assert(world.unit(first).globalCooldownEnds == world.now + Ticks(42));   // never under 0.7 s
     assert(world.unit(first).cooldowns[0].ends == world.now + Ticks(1200));
     assert(whyUnusable(world, world.unit(other), SpellId(53)) == CastFailure.stunned);
     assert(whyUnusable(world, world.unit(other), harden) == CastFailure.none);

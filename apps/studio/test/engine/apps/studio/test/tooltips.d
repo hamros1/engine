@@ -49,7 +49,7 @@ unittest // AP 4677, SP 2984. Truncate each tick before summing it.
     assert(cast(int) weapon.low == 1322 && cast(int) weapon.high == 1583); // 521..782 + 801.77
     const lunge = tips.buttonTooltip(w, other, SpellId(69));
     assert(lunge.range == "25 yd range" && lunge.description.canFind("15 yards"));
-    assert(button(53).description.canFind("weapon damage plus 180"));
+    assert(button(53).description.canFind("a little below your weapon damage"));
     assert(button(53).description.canFind("refreshes all stacks to 10 seconds. At 3 stacks"));
     assert(button(54).description.canFind("222 damage and makes it bleed for another 1914 over 9 seconds"));
     assert(button(55).description.canFind("plus 4500. Moving cancels"));

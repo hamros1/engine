@@ -409,3 +409,23 @@ spell = psychic_barrier
 class = psychic_support
 place = 8
 spell = psychic_dome
+
+[psychic_caster_at_7]
+class = psychic_caster
+place = 7
+spell = psychic_ghost
+
+[psychic_caster_at_9]
+class = psychic_caster
+place = 9
+spell = psychic_catch
+
+[machine_melee_at_7]
+class = machine_melee
+place = 7
+spell = machine_blur
+
+[machine_melee_at_9]
+class = machine_melee
+place = 9
+spell = machine_sink

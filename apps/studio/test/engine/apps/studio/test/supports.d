@@ -249,7 +249,7 @@ unittest // Two against two between computers: they use what they have, and ever
     const content = Content.named("../..", "free");
     const rules = new Rules(content.load!Tables);
     foreach (helper; [healer, support])
-    foreach (seed; 0 .. 4)
+    foreach (seed; 0 .. 8)
     {
         auto w = new World(rules, buildCollision(content.load!MapTables), rules.tables.matchModes[0].id, seed + 1);
         w.spawn(helper, 80, 0, Body(Vec3(-12, -3, 0), 0));

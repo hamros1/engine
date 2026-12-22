@@ -36,7 +36,7 @@ height = 4.5
 
 [psychic_wave]
 spell = psychic_wave
-colour = 200, 215, 255
+colour = 80, 95, 125
 walls = 1
 height = 0.6
 
@@ -45,6 +45,12 @@ spell = psychic_collapse
 colour = 200, 40, 50
 walls = 1
 height = 0.9
+
+[psychic_ghost]
+spell = psychic_ghost
+colour = 200, 215, 255
+walls = 1
+height = 0.4
 
 [psychic_dome]
 spell = psychic_dome

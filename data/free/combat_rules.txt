@@ -1,0 +1,3 @@
+# Ours. The blows of a melee have WoW's shortest global cooldown already, and Heat must still make them faster.
+[rules]
+globalCooldownMinMs = 700

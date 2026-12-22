@@ -205,6 +205,8 @@ enum DispelType : ubyte { none, magic, poison }
     float range = 0;
     float minRange = 0;
     float projectileSpeed = 0;  /// 0: arrives at once
+    float leapsFrom = 0;        /// ours, meleeRange: it reaches so far, and carries its caster to the target
+    float movingShare = 0;      /// ours, in percent: for so much of its cast a step does not break it
 
     uint durationMs;            /// 0 on an aura: until removed
     uint durationMaxMs;         /// with 5 combo points
@@ -255,6 +257,8 @@ enum AuraKind : ubyte
     mark,                           /// ours: stacks that a spell with marks counts
     silence,                        /// aura 27: no spell that can be silenced
     stillPower,                     /// ours: the named power neither rises nor falls
+    counts,                         /// ours: does nothing. Its stacks are the count
+    counter,                        /// ours: the next ability that an enemy lands does nothing, ends it and sets off triggerSpell on its unit
 }
 
 enum SpellProperty : ubyte
@@ -306,8 +310,9 @@ struct TargetRule
     bool spreadsAttackPower;    /// that share is for the whole duration, not for each period
     float grows = 0;            /// ours, periodicDamage: each tick is so much stronger than the one before
     bool frontOnly;             /// ours, absorb: only what comes from in front of its unit
+    bool sendsBack;             /// ours, counter: and the ability strikes whoever used it. After Spell Reflection 23920
     uint periodMs;
-    /// What it sets off: periodicTrigger in every period. Ours: awayFromCaster when a wall stops the thrown one, tether when it snaps.
+    /// What it sets off: periodicTrigger in every period. Ours: awayFromCaster when a wall stops the thrown one, tether when it snaps, counter when it is used up.
     @Optional @Ref!SpellDef SpellId triggerSpell;
     bool onceEach;              /// ours, periodicTrigger: nobody twice while the aura lasts
 
@@ -344,9 +349,9 @@ enum ZoneShape : ubyte { circle, line }
     uint leadMs;                /// beforeLaunch: lies still this long before the cast ends, whatever the target does then
     ZoneShape shape;
     float radius = 0;           /// of a circle
-    float length = 0, width = 0;    /// of a line that begins at the caster's feet
+    float length = 0, width = 0;    /// of a line. beforeLaunch: it begins at the caster's feet. launched: its middle is under the target
     ZonePlace place;            /// launched: under whose feet
-    ubyte count = 1;            /// broken: so many, evenly around the owner
+    ubyte count = 1;            /// broken: so many, evenly around the owner. launched: so many lines, evenly turned
     float away = 0;             /// broken: yards from the owner
     bool hides;                 /// launched: nobody sees or reaches from the inside to the outside, or the other way
     @Optional @Ref!SpellDef SpellId enemySpell;     /// launched: goes off on every enemy inside, at once and then every periodMs
@@ -359,14 +364,15 @@ enum ZoneShape : ubyte { circle, line }
     @Optional @Ref!SpellDef SpellId crossSpell;     /// launched: goes off on an enemy each time they step over its edge
     @Optional @Ref!SpellDef SpellId useSpell;       /// launched: goes off on an enemy inside each time they use an ability
     float softens = 0;          /// launched: who is inside takes so much less from outside, in percent. Only its own side
+    float returns = 0;          /// launched: from so many yards the same spell brings its owner back once. Its cooldown waits for that
     bool bound;                 /// launched: gone when its owner is outside, with the aura that its spell gave them
     uint durationMs, restMs;    /// not beforeLaunch: how long it stays, and lies there before anybody can take it
     @Optional @Ref!SpellDef SpellId ownerSpell;     /// broken: the first to step in takes it. Its owner sets this off, an enemy nothing
 }
 
 /// broken: a shield of the unit itself is used up, as with WoW's Shield of Runes.
-/// expired: the aura itself has run out.
-enum ProcOn : ubyte { spell, mainHand, offHand, periodic, broken, expired }
+/// expired: the aura itself has run out. full: it was given its last stack, which uses it up, and strikes the same target.
+enum ProcOn : ubyte { spell, mainHand, offHand, periodic, broken, expired, full }
 
 /// While its spell is on a unit, what that unit does may trigger another. An ability of the main hand counts as spell and as mainHand.
 @Table("spell_procs") struct SpellProcDef
@@ -441,6 +447,7 @@ enum ProcOn : ubyte { spell, mainHand, offHand, periodic, broken, expired }
 {
     @Key uint id;
     uint queueMs;                       /// how early a button may be pressed. The newest press counts
+    ubyte lockPercent;                  /// after so much of a cast a wall no longer saves whoever is in sight then. 100: as in WoW
 }
 
 /// One row. Yards and seconds.

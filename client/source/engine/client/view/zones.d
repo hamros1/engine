@@ -1,7 +1,9 @@
 /// Places on the ground: a line that fills until it goes off, and pieces to pick up or tread on. Only a picture, the rules are in game.zones.
 module engine.client.view.zones;
 
+import engine.client.view.attachments : Points;
 import engine.client.view.kits : VisualTables, ZoneLookDef;
+import engine.client.view.matter : isMatter, Matter;
 import engine.client.view.shapes : crystal;
 import engine.client.view.visuals : Kind, Visuals;
 import engine.core.math : length, lerp, normalized, Vec3, Vec4;
@@ -13,6 +15,7 @@ import engine.game.unit : Unit, UnitId;
 import engine.game.world : World;
 import engine.game.zones : Zone;
 import engine.scene.effects : EffectVertex;
+import engine.scene.frame : Camera;
 import std.algorithm : canFind, max, min, remove;
 import std.math : ceil, cos, PI, sin;
 
@@ -21,6 +24,7 @@ private enum lanes = 5;                 /// lines along a line. Each ends where 
 private enum float lift = 0.05f;        /// yards over the ground
 private enum float rim = 0.12f;         /// yards, of the bright edge
 private enum float fadeSeconds = 0.18f;
+private enum float dashSeconds = 0.3f;  /// so long an image runs along a line that strikes at its end
 private enum float hurrySeconds = 2;    /// so long before its end a piece begins to blink
 
 private struct Shown
@@ -30,6 +34,7 @@ private struct Shown
     size_t[lanes] clear;                /// rows that the caster can see
     float gone = 0;                     /// seconds since it went
     bool there = true;
+    Points[] owner;                     /// one: how whoever laid it down stood then
 }
 
 final class GroundZones
@@ -52,7 +57,7 @@ final class GroundZones
             if (!one.there)
                 one.gone += seconds;
         }
-        shown = shown.remove!(one => one.gone > fadeSeconds);
+        shown = shown.remove!(one => one.gone > (one.rows.length && world.rules.zone(one.zone.def).endSpell ? dashSeconds : fadeSeconds));
         foreach (ref zone; world.zones)
             if (!shown.canFind!(one => one.zone.id == zone.id))
                 shown ~= surveyed(world, zone);
@@ -76,17 +81,25 @@ final class GroundZones
         }
     }
 
-    EffectVertex[] draw(const World world, UnitId own, const VisualTables tables, Vec4 friendly, Vec4 hostile)
+    EffectVertex[] draw(const World world, UnitId own, const VisualTables tables, const Visuals visuals, const Camera camera, Vec4 friendly, Vec4 hostile)
     {
         EffectVertex[] vertices;
+        Matter matter = {camera: camera};
         const side = world.unit(own).side;
         foreach (ref one; shown)
         {
             const def = world.rules.zone(one.zone.def);
             const colour = one.zone.side == side ? friendly : hostile;
-            const alpha = 1 - one.gone / fadeSeconds;
+            const alpha = max(0, 1 - one.gone / fadeSeconds);
             const total = (one.zone.ends - one.zone.begins).count;
             const share = total > 0 ? min(1f, float((world.now - one.zone.begins).count) / total) : 1;
+            if (!one.owner.length && one.zone.owner)
+            {
+                one.owner = [visuals.points[one.zone.owner.value - 1]];
+                one.owner[0].pose = null;
+                one.owner[0].plates = null;
+            }
+            images(matter, one, def, tables, colour, alpha, share);
             if (def.shape == ZoneShape.line)
                 line(vertices, one, def.width, one.there ? share : 1, colour, alpha);
             else
@@ -104,7 +117,29 @@ final class GroundZones
             foreach (ref def; world.rules.zonesOf(unit.cast_.spell))
                 if (def.shape == ZoneShape.line && !shown.canFind!(one => one.there && one.zone.owner == unit.id && one.zone.def == def.id))
                     follow(vertices, world, unit, def, unit.side == side ? friendly : hostile);
-        return vertices;
+        return matter.solid ~ vertices ~ matter.loose;
+    }
+
+    /// What the kit of a place puts there. A line that strikes at its end holds an image of its owner, which then runs along it.
+    private void images(ref Matter matter, const ref Shown one, const ref SpellZoneDef def, const VisualTables tables, Vec4 side, float alpha, float share)
+    {
+        const kit = tables.find(def.spell).ground;
+        foreach (ref row; tables.effects)
+            if (kit && row.kit == kit && row.kind.isMatter)
+            {
+                const at = one.zone.at, middle = at + Vec3(0, 0, row.clearance);
+                if (row.kind != Kind.afterimage)
+                    matter.standing(row, middle, at, share, 1, alpha, clock);
+                else if (one.owner.length)
+                {
+                    Vec3 moved = at - one.owner[0].feet;
+                    const runs = one.rows.length && !one.there;
+                    if (runs)
+                        moved += (one.rows[$ - 1][lanes / 2] - one.rows[0][lanes / 2]) * min(1, one.gone / dashSeconds);
+                    matter.standing(row, middle, at, 1, 1, 0, clock);       // its colours
+                    matter.silhouette(one.owner[0], moved, runs ? 0.9f : 0.6f + 0.15f * sin(clock * 5));
+                }
+            }
     }
 
     /// Until the line lies still it follows the target, and is only an outline.

@@ -54,7 +54,7 @@ unittest // Interrupted, walked out of or without sight at the end: the Strain s
     foreach (how; ["lash", "move", "pillar"])
     {
         auto world = charged;
-        play(world, 120, use(first, 72));
+        play(world, how == "pillar" ? 80 : 120, use(first, 72));     // of 193. In the second half a pillar no longer helps
         assert(world.unit(first).isCasting);
         if (how == "lash")
             play(world, 1, use(other, 57), order(other, StopAttack()));
@@ -64,7 +64,7 @@ unittest // Interrupted, walked out of or without sight at the end: the Strain s
         {
             world.unit(other).body_.position = Vec3(12, 6, 0);
             world.unit(first).body_.position = Vec3(0, 6, 0);
-            play(world, 20);        // the line must be drawn 60 steps before the end, and there is nobody to see
+            play(world, 60);        // the line must be drawn 60 steps before the end, and there is nobody to see
         }
         assert(!world.unit(first).isCasting, how);
         assert(world.unit(first).powers[Power.strain].whole >= 100, how);

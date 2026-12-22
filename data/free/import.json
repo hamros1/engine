@@ -43,6 +43,21 @@
          "upperarm_r":"upperarm.r","lowerarm_r":"lowerarm.r","hand_r":"hand.r","thigh_r":"upperleg.r","calf_r":"lowerleg.r","foot_r":"foot.r","ball_r":"toes.r",
          "upperarm_l":"upperarm.l","lowerarm_l":"lowerarm.l","hand_l":"hand.l","thigh_l":"upperleg.l","calf_l":"lowerleg.l","foot_l":"foot.l","ball_l":"toes.l"},
        "markers":[["react",0],["swing",8],["hit",10]]},
+      {"id":40,"action":"Sword_Regular_B","file":"UAL2_Standard.glb","markers":[["react",3],["swing",5],["hit",7]]},
+      {"id":41,"action":"Sword_Regular_C","file":"UAL2_Standard.glb","frames":[11,45],"markers":[["react",0],["swing",6],["hit",9]]},
+      {"id":42,"action":"Sword_Heavy_Combo","file":"UAL2_Standard.glb","frames":[40,66],"markers":[["react",0],["swing",5],["hit",8]]},
+      {"id":43,"action":"Sword_Heavy_Combo","file":"UAL2_Standard.glb","frames":[69,112],"markers":[["react",0],["swing",6],["hit",9]]},
+      {"id":44,"action":"Zombie_Scratch","file":"UAL2_Standard.glb","frames":[8,45],"markers":[["react",0],["swing",7],["hit",10]]},
+      {"id":45,"action":"Sword_Dash","file":"UAL2_Standard.glb","frames":[2,47],"markers":[["react",0],["swing",5],["hit",7]]},
+      {"id":46,"action":"Punch_Cross","frames":[2,30],"markers":[["react",0],["swing",2],["hit",6]]},
+      {"id":47,"action":"Shield_Dash","file":"UAL2_Standard.glb","frames":[0,33],"markers":[["react",0],["swing",1],["hit",3]]},
+      {"id":48,"action":"OverhandThrow","file":"UAL2_Standard.glb","frames":[4,40],"markers":[["react",0],["swing",4],["releaseRight",7],["hit",7]]},
+      {"id":49,"action":"Hit_Knockback","file":"UAL2_Standard.glb","frames":[0,16]},
+      {"id":51,"action":"Push_Loop","frames":[22,29]},
+      {"id":50,"action":"Spellcast_Raise","file":"Rogue.glb","roles":{
+         "pelvis":"hips","spine_01":"spine","spine_03":"chest","Head":"head",
+         "upperarm_r":"upperarm.r","lowerarm_r":"lowerarm.r","hand_r":"hand.r","thigh_r":"upperleg.r","calf_r":"lowerleg.r","foot_r":"foot.r","ball_r":"toes.r",
+         "upperarm_l":"upperarm.l","lowerarm_l":"lowerarm.l","hand_l":"hand.l","thigh_l":"upperleg.l","calf_l":"lowerleg.l","foot_l":"foot.l","ball_l":"toes.l"},"frames":[6,46]},
       {"id":26,"action":"Sword_Idle"},
       {"id":21,"action":"Sword_Block","file":"UAL2_Standard.glb"}
    ]}

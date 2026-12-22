@@ -260,7 +260,7 @@ final class Presentation
     /// Where the body is drawn, which a leap lifts over the place that counts.
     private Vec3 drawn(UnitId id) const @safe
     {
-        return feet(id) + Vec3(0, 0, visuals.leaps[id.value - 1].lift);
+        return feet(id) + Vec3(0, 0, visuals.leaps[id.value - 1].lift + visuals.states.hover(id));
     }
 
     Damaged[] advance(float seconds)
@@ -374,7 +374,7 @@ final class Presentation
                 continue;
             frame.instances ~= side.fighter.instances(drawn(id), stage.hips(id), matrices);
         }
-        frame.effects = ground.draw(world, own, tables, hud.colour("zoneOwn"), hud.colour("zoneEnemy")) ~ drawEffects(visuals, frame.camera);
+        frame.effects = ground.draw(world, own, tables, visuals, frame.camera, hud.colour("zoneOwn"), hud.colour("zoneEnemy")) ~ drawEffects(visuals, frame.camera);
     }
 
     /// The circle under the target. As in WoW, one's own unit has none.

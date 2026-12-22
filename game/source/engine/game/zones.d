@@ -6,7 +6,7 @@ import engine.core.time : fromMs, Tick;
 import engine.game.cast_ : stopCast, whyNot;
 import engine.game.defs;
 import engine.game.events : CastFailed, ZoneTaken;
-import engine.game.launch : trigger;
+import engine.game.launch : startCooldown, trigger;
 import engine.game.sweep : sweep;
 import engine.game.unit;
 import engine.game.world : World;
@@ -28,7 +28,7 @@ struct Zone
 
 @safe:
 
-/// Ours: so far above or below still counts, so that nobody on a wall takes what lies at its foot. A line has no such limit: it goes to its target,
+/// Ours: so far above or below still counts, so that nobody on a wall takes what lies at its foot. The line of a cast has no such limit: it goes to its target,
 /// who may stand higher, and only a wall stops it.
 package enum float reach = 2;
 
@@ -43,6 +43,9 @@ bool inside(const ref SpellZoneDef def, const ref Zone zone, Vec3 feet) pure not
         case ZoneShape.line:
             const forward = Vec3(cos(zone.facing), sin(zone.facing), 0);
             const along = dot(way, forward), across = way.x * -forward.y + way.y * forward.x;
+            const over = feet.z - zone.at.z;
+            if (def.start == ZoneStart.launched && (over > reach || over < -reach))
+                return false;
             return along >= 0 && along <= def.length && across <= def.width / 2 && across >= -def.width / 2;
     }
 }
@@ -106,7 +109,12 @@ void updateZones(World world)
     auto over = world.zones.filter!(zone => zone.ends <= now && world.unit(zone.owner).alive).array;
     world.zones = world.zones.filter!(zone => zone.ends > now && world.unit(zone.owner).alive).array;
     foreach (zone; over)
+    {
         spring(world, zone);
+        const def = world.rules.zone(zone.def);
+        if (def.returns)                // nobody came back to it
+            startCooldown(world, world.unit(zone.owner), world.rules.spell(def.spell));
+    }
     leaveBound(world);
     foreach (ref unit; world.units)
         if (unit.isCasting)
@@ -151,9 +159,31 @@ void layDown(World world, const ref Unit caster, SpellId spell, UnitId target)
             Zone zone = {id: ++world.lastZoneId, def: def.id, owner: caster.id, side: caster.side,
                 at: def.place == ZonePlace.target ? world.unit(target).body_.position : caster.body_.position,
                 begins: world.now, ends: world.now + fromMs(def.durationMs)};
+            if (def.shape == ZoneShape.line)
+            {
+                layLines(world, caster, def, zone);
+                continue;
+            }
             zone.within = enemiesIn(world, zone);
             world.zones ~= zone;
         }
+}
+
+/// Through the place of the target, the first one straight from the caster. A wall shortens where a line begins.
+private void layLines(World world, const ref Unit caster, const ref SpellZoneDef def, const Zone middle)
+{
+    const way = middle.at - caster.body_.position;
+    const first = way.x || way.y ? atan2(way.y, way.x) : caster.body_.facing;
+    foreach (i; 0 .. def.count)
+    {
+        Zone zone = middle;
+        if (i)
+            zone.id = ++world.lastZoneId;
+        zone.facing = first + cast(float) PI * i / def.count;
+        const goal = middle.at - Vec3(cos(zone.facing), sin(zone.facing), 0) * (def.length / 2);
+        zone.at = sweep(world.map, world.rules.movement, middle.at, goal).end;
+        world.zones ~= zone;
+    }
 }
 
 private immutable(UnitId)[] enemiesIn(const World world, const ref Zone zone)

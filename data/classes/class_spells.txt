@@ -391,3 +391,31 @@ spell = psychic_dome
 [psychic_support_dash]
 class = psychic_support
 spell = living_weapon_dash
+
+[psychic_caster_catch]
+class = psychic_caster
+spell = psychic_catch
+
+[psychic_caster_ghost]
+class = psychic_caster
+spell = psychic_ghost
+
+[psychic_caster_training]
+class = psychic_caster
+spell = psychic_training
+
+[machine_melee_sink]
+class = machine_melee
+spell = machine_sink
+
+[machine_melee_blur]
+class = machine_melee
+spell = machine_blur
+
+[machine_melee_training]
+class = machine_melee
+spell = machine_training
+
+[machine_caster_training]
+class = machine_caster
+spell = machine_training

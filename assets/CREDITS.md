@@ -7,9 +7,9 @@ The tables, court layout and gameplay are our own. No client archive is needed.
 
 | File | Creator and original | Licence and changes |
 |---|---|---|
-| body.mesh | Quaternius, [Universal Animation Library Standard](https://quaternius.itch.io/universal-animation-library), Unreal-Godot/UAL1_Standard.glb | CC0, included License.txt. Mannequin, 65 joints, two hand sockets, 22 clips including the donors below. Matte material, converted to yards |
-| body.mesh | Quaternius, [Universal Animation Library 2 Standard](https://quaternius.itch.io/universal-animation-library-2), Unreal-Godot/UAL2_Standard.glb | CC0, included License.txt. Sword_Regular_A, Sword_Block and Melee_Hook sampled on the same skeleton |
-| body.mesh | Kay Lousberg, [KayKit Adventurers 1.0, Rogue.glb](https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/blob/672074b73ba276876a19e8816ecdc5241817ab47/addons/kaykit_character_pack_adventures/Characters/gltf/Rogue.glb) | [CC0][adventurers]. Retargeted 1H_Melee_Attack_Stab in both directions and Unarmed_Melee_Attack_Kick |
+| body.mesh | Quaternius, [Universal Animation Library Standard](https://quaternius.itch.io/universal-animation-library), Unreal-Godot/UAL1_Standard.glb | CC0, included License.txt. Mannequin, 65 joints, two hand sockets, 34 clips including the donors below. The parts used of each are in data/free/import.json. Matte material, converted to yards |
+| body.mesh | Quaternius, [Universal Animation Library 2 Standard](https://quaternius.itch.io/universal-animation-library-2), Unreal-Godot/UAL2_Standard.glb | CC0, included License.txt. Sword_Regular_A, B and C, Sword_Heavy_Combo, Sword_Dash, Sword_Block, Shield_Dash, Zombie_Scratch, OverhandThrow, Hit_Knockback and Melee_Hook sampled on the same skeleton |
+| body.mesh | Kay Lousberg, [KayKit Adventurers 1.0, Rogue.glb](https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/blob/672074b73ba276876a19e8816ecdc5241817ab47/addons/kaykit_character_pack_adventures/Characters/gltf/Rogue.glb) | [CC0][adventurers]. Retargeted 1H_Melee_Attack_Stab in both directions, Unarmed_Melee_Attack_Kick and Spellcast_Raise |
 | sword_1handed.mesh | Kay Lousberg, [Adventurers, sword_1handed.gltf](https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/blob/672074b73ba276876a19e8816ecdc5241817ab47/addons/kaykit_character_pack_adventures/Assets/gltf/sword_1handed.gltf) | [CC0][adventurers]. Oriented in the grip, scaled, geometry only |
 | dagger.mesh | Kay Lousberg, [Adventurers, dagger.gltf](https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/blob/672074b73ba276876a19e8816ecdc5241817ab47/addons/kaykit_character_pack_adventures/Assets/gltf/dagger.gltf) | [CC0][adventurers]. Oriented in the grip, scaled, geometry only |
 | tile.mesh | Kay Lousberg, [Dungeon Remastered 1.0][kit], floor_tile_large.gltf.glb | [CC0][kay]. Geometry only |
@@ -107,6 +107,17 @@ The tables, court layout and gameplay are our own. No client archive is needed.
 | spiky-explosion-blue.rgba | Lorc, [Spiky explosion](https://game-icons.net/1x1/lorc/spiky-explosion.html) | BY, resampled RGBA, recoloured |
 | crystal-growth-blue.rgba | Lorc, [Crystal growth](https://game-icons.net/1x1/lorc/crystal-growth.html) | BY, resampled RGBA, recoloured |
 | bolt-shield-grey.rgba | Lorc, [Bolt shield](https://game-icons.net/1x1/lorc/bolt-shield.html) | BY, resampled RGBA, recoloured |
+| snatch-pale.rgba | Lorc, [Snatch](https://game-icons.net/1x1/lorc/snatch.html) | BY, resampled RGBA, recoloured |
+| ghost-pale.rgba | Lorc, [Ghost](https://game-icons.net/1x1/lorc/ghost.html) | BY, resampled RGBA, recoloured |
+| feather-pale.rgba | Lorc, [Feather](https://game-icons.net/1x1/lorc/feather.html) | BY, resampled RGBA, recoloured |
+| fire-shield-amber.rgba | Lorc, [Fire shield](https://game-icons.net/1x1/lorc/fire-shield.html) | BY, resampled RGBA, recoloured |
+| fire-dash-amber.rgba | Lorc, [Fire dash](https://game-icons.net/1x1/lorc/fire-dash.html) | BY, resampled RGBA, recoloured |
+| rocket-thruster-amber.rgba | Delapouite, [Rocket thruster](https://game-icons.net/1x1/delapouite/rocket-thruster.html) | BY, resampled RGBA, recoloured |
+| fulguro-punch-amber.rgba | Lorc, [Fulguro punch](https://game-icons.net/1x1/lorc/fulguro-punch.html) | BY, resampled RGBA, recoloured |
+| shining-claw-bone.rgba | Lorc, [Shining claw](https://game-icons.net/1x1/lorc/shining-claw.html) | BY, resampled RGBA, recoloured |
+| triple-scratches-bone.rgba | Lorc, [Triple scratches](https://game-icons.net/1x1/lorc/triple-scratches.html) | BY, resampled RGBA, recoloured |
+| lightning-arc-hex.rgba | Lorc, [Lightning arc](https://game-icons.net/1x1/lorc/lightning-arc.html) | BY, resampled RGBA, recoloured |
+| spiral-thrust-hex.rgba | Lorc, [Spiral thrust](https://game-icons.net/1x1/lorc/spiral-thrust.html) | BY, resampled RGBA, recoloured |
 | atkinson.ttf | Braille Institute of America, Inc., [Atkinson Hyperlegible Regular][font] | SIL OFL 1.1, original TTF under a shorter file name |
 | OFL.txt | Braille Institute of America, Inc., [font licence][font] | SIL OFL 1.1, one trailing space removed |
 | magic1.wav | artisticdude, [RPG Sound Pack][rpg], battle/magic1.wav | CC0 on the download page, converted to PCM |

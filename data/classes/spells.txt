@@ -7,6 +7,7 @@ schools = physical
 defense = melee
 globalCooldownMs = 1000
 flags = meleeRange, facesTarget, startsAttack
+leapsFrom = 8
 
 [living_weapon_rend]  # Rake 48574, without combo points. Free is ours
 state = bleeding
@@ -24,7 +25,7 @@ id = 55
 schools = physical
 defense = melee
 power = growths
-globalCooldownMs = 1500
+globalCooldownMs = 1000
 cooldownMs = 6000
 cost = 2
 castMs = 1500
@@ -78,6 +79,7 @@ cooldownMs = 8000
 range = 35
 flags = facesTarget, silenceable
 castBreaks = move, damageDelays
+movingShare = 50
 
 [living_weapon_burst]  # Blast Wave 42945, without knockback. The cost is ours
 tags = living_weapon_burst
@@ -332,14 +334,15 @@ flags = usableWhileStunned
 # The machine body, melee. DESIGN.md has the sketch and PLANS.md the plan. All numbers without a WoW spell are ours.
 
 [machine_strike]  # Ours. Quick blows that build heat
-tags = machine_all
+tags = machine_all, machine_strike
 id = 94
 schools = physical
 defense = melee
 power = heat
-gains = 20
-globalCooldownMs = 1500
+gains = 14
+globalCooldownMs = 1000
 flags = meleeRange, facesTarget, startsAttack
+leapsFrom = 8
 
 [machine_rush]  # Ours, after Fel Rush 195072 of later versions. See spell_paths
 tags = machine_all
@@ -370,7 +373,7 @@ id = 98
 schools = physical
 
 [machine_launcher]  # Ours
-tags = machine_all
+tags = machine_all, machine_launcher
 id = 99
 schools = physical
 defense = melee
@@ -378,7 +381,7 @@ power = heat
 gains = 25
 castMs = 1500
 cooldownMs = 8000
-globalCooldownMs = 1500
+globalCooldownMs = 1000
 range = 20
 flags = facesTarget, startsAttack, silenceable
 castBreaks = move
@@ -391,7 +394,7 @@ defense = melee
 mechanic = snare
 power = heat
 gains = 10
-globalCooldownMs = 1500
+globalCooldownMs = 1000
 durationMs = 8000
 flags = meleeRange, facesTarget, startsAttack
 
@@ -403,7 +406,7 @@ defense = magic
 power = heat
 cost = 25
 cooldownMs = 10000
-globalCooldownMs = 1500
+globalCooldownMs = 1000
 durationMs = 2000
 flags = usesAllPower, cannotCancel
 
@@ -459,6 +462,7 @@ globalCooldownMs = 1500
 range = 30
 flags = silenceable
 castBreaks = move, damageDelays
+movingShare = 50
 
 [living_weapon_thread]  # One patient, as with Beacon of Light 53563. It tears when they get too far apart
 id = 109
@@ -534,7 +538,6 @@ globalCooldownMs = 1500
 range = 25
 durationMs = 3000
 flags = facesTarget, silenceable, channelled
-castBreaks = move
 
 [machine_virus]
 id = 117
@@ -665,11 +668,12 @@ dispel = magic
 
 [curse_cut]
 id = 130
-tags = curse_marking, curse_cut
+tags = curse_marking, curse_cut, curse_ruining
 schools = physical
 defense = melee
-globalCooldownMs = 1500
+globalCooldownMs = 1000
 flags = meleeRange, facesTarget, startsAttack
+leapsFrom = 8
 
 [curse_execute]
 id = 131
@@ -678,7 +682,7 @@ defense = melee
 power = spite
 marks = 5
 gainsPerMark = 15
-globalCooldownMs = 1500
+globalCooldownMs = 1000
 cooldownMs = 6000
 flags = meleeRange, facesTarget, startsAttack
 
@@ -687,7 +691,7 @@ id = 132
 tags = curse_marking
 schools = shadow
 defense = magic
-globalCooldownMs = 1500
+globalCooldownMs = 1000
 cooldownMs = 20000
 minRange = 8
 range = 25
@@ -742,7 +746,7 @@ flags = keepsMarks
 
 [curse_hex]
 id = 139
-tags = curse_marking
+tags = curse_marking, curse_ruining
 schools = shadow
 defense = magic
 globalCooldownMs = 1500
@@ -832,7 +836,8 @@ globalCooldownMs = 1500
 range = 30
 projectileSpeed = 32
 flags = facesTarget, silenceable
-castBreaks = move, damageDelays
+castBreaks = damageDelays
+tags = psychic_debris
 
 [psychic_crush]
 id = 148
@@ -845,7 +850,7 @@ cooldownMs = 10000
 range = 25
 durationMs = 4000
 flags = facesTarget, silenceable, channelled
-castBreaks = move
+tags = psychic_crush
 
 [psychic_throw]
 id = 149
@@ -937,6 +942,7 @@ globalCooldownMs = 1500
 range = 30
 flags = silenceable
 castBreaks = move, damageDelays
+movingShare = 50
 
 [curse_ward]
 id = 159
@@ -1048,3 +1054,123 @@ defense = magic
 power = pressure
 cost = 100
 globalCooldownMs = 1500
+
+# The trial: a place to return to, afterimages, counters, third blows and lucky blows. Ours, as are all their numbers
+
+[psychic_catch]
+id = 169
+schools = arcane
+globalCooldownMs = 0
+cooldownMs = 12000
+durationMs = 1000
+
+[psychic_caught]
+id = 170
+schools = arcane
+
+[psychic_ghost]
+id = 171
+schools = arcane
+globalCooldownMs = 0
+cooldownMs = 25000
+
+[machine_sink]
+id = 172
+schools = fire
+globalCooldownMs = 0
+cooldownMs = 12000
+durationMs = 1000
+
+[machine_sunk]
+id = 173
+schools = fire
+
+[machine_blur]
+id = 174
+tags = machine_all
+schools = physical
+defense = melee
+power = heat
+gains = 20
+globalCooldownMs = 1000
+cooldownMs = 18000
+range = 20
+flags = facesTarget, startsAttack
+
+[machine_blur_hit]
+id = 175
+schools = physical
+defense = melee
+
+[living_weapon_third]
+id = 176
+schools = physical
+defense = melee
+
+[living_weapon_count]
+id = 177
+schools = physical
+durationMs = 6000
+maxStacks = 3
+
+[machine_training]
+id = 178
+flags = passive
+
+[machine_count]
+id = 179
+schools = physical
+durationMs = 6000
+maxStacks = 3
+
+[machine_third]
+id = 180
+schools = fire
+defense = magic
+
+[curse_count]
+id = 181
+schools = shadow
+durationMs = 6000
+maxStacks = 3
+
+[curse_third]
+id = 182
+schools = shadow
+defense = magic
+
+[living_weapon_frenzy]
+id = 183
+schools = physical
+durationMs = 8000
+
+[living_weapon_frenzy_blade]
+id = 184
+schools = physical
+defense = melee
+
+[machine_second_engine]
+id = 185
+schools = fire
+durationMs = 6000
+
+[psychic_training]
+id = 186
+flags = passive
+
+[psychic_weightless]
+id = 187
+schools = arcane
+durationMs = 12000
+charges = 2
+
+[curse_ruin]
+id = 188
+tags = curse_ruin
+schools = shadow
+defense = magic
+
+[living_weapon_frenzy_shard]
+id = 189
+schools = nature
+defense = magic

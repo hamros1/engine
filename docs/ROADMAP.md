@@ -53,8 +53,11 @@ Then each row below is a small batch of its own.
 12. **Built 22 December 2026, to be played:** the curse user, melee (`curse_melee`) and caster (`curse_caster`): marks that are placed and then set off, a seal, a ring of fire, a domain. Not built: the healer, Beast, Feint and Decoy, opposite charges.
 13. **Built 22 December 2026, to be played:** the psychic, caster (`psychic_caster`). Not built: rubble as cover, a ghost to return to, wind.
 14. **Built 22 December 2026, to be played:** the curse user's healer (`curse_healer`) and the psychic's support (`psychic_support`). Not built: a friend cannot refuse Pull yet.
-15. **Next, needs answers first:** the control point. [Audit 22](audit/audit-22-objectives.md) has the research, a proposal and three questions.
-16. Wind, and what was left out above.
+15. **Built 22 December 2026 on the branch `trial`, to be played:** counters, Ghost, Blur, leaps, third blows, lucky moments, casting on the move, heavier movements and effects. Ask: Can you answer a blow in time? Does a caster still get away? Do you see it when somebody is lucky? Which effect hides too much?
+    **The user's rule from now on:** whatever is borrowed needs a direct version of itself in anime ([audit 23](audit/audit-23-talents-and-anime.md)).
+16. **After the trial, the user's order (22 December 2026):** first the stats, redesigned away from WoW's and towards ninja anime, on a page of their own before anything is built. **Bigger numbers, about ten times, are wanted:** the user calls them what was missing to make it fun. Then rubble as cover, burrowing, the star that returns and the beast.
+17. **Then, needs answers first:** the control point. [Audit 22](audit/audit-22-objectives.md) has the research, a proposal and three questions.
+18. Wind, and what was left out above.
 
 The user wants all ideas reviewed and built as soon as possible, and bad ones removed later. [PLANS.md](PLANS.md) says for each idea what server and client need. **The user agreed to this order and to its four drops on 22 December 2026,** and the same day asked Claude to work on alone, deciding, building and pushing. What was chosen without asking stands in [PLANS.md](PLANS.md#6-chosen-while-the-user-was-away), to be looked through afterwards.
 

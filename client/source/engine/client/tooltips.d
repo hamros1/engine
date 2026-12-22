@@ -340,6 +340,8 @@ final class Tooltips
                     return seconds(cast(uint) effect.min);
                 if (field == "count" && effect.kind == EffectKind.dispel)
                     return text(effect.min);
+                if (field == "gain" && effect.kind == EffectKind.energize)
+                    return text(effect.min);
                 if (field == "grows" && effect.grows)
                     return text(effect.grows);
                 if (field == "mark" && spell.marks && effect.perComboPoint)

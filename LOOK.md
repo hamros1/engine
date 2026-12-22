@@ -104,6 +104,10 @@ against the selected body shapes and attached armour. Omit a plate if its part i
 Follow each joint in the pose. Draw only the front faces of plates and round tendrils, farthest
 plate or segment first across all bodies, before the flashes. Leave other effects in their original order.
 
+`client.view.matter` draws what is loose: rocks, smoke, flames, cracks, air waves, a dark ball, lightning and afterimages. A piece's place comes only from its number and
+the age of its effect, so that every viewer sees the same and nothing is stored. `hoverYards` lifts a body in the picture only.
+What glows says something about a unit; stones and dust may stay a second longer than the hit.
+
 Spikes in a ring stay where they started and take their radius from the targeting row. The slow,
 stun, root and shield are separate shapes on the body while their auras are present. The removal
 reason selects a break or an expiry. A successful interrupt can scatter a charge in its own colours.

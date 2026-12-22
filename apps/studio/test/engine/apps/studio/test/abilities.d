@@ -10,6 +10,7 @@ import engine.apps.studio.test.rows : castSteps, drawnAtRest, growthsLeft, lasti
 import engine.assets.content : Content;
 import engine.client.input.controls : Controls;
 import engine.client.sounds : SoundId, SoundGroup, SpellMoment;
+import engine.client.view.matter : isMatter;
 import engine.client.view.fighter : Side;
 import engine.client.view.presentation : Presentation;
 import engine.client.view.stage : Stage;
@@ -115,8 +116,9 @@ unittest // Both views. The auto and both abilities use clip 17. Swing 6/30 s, h
         assert(trails == (order != 3) && flashes == trails);
         if (order == 0)
             assert(firstTrail > 12 && firstFlash == firstTrail + 3);
+        // Twice the rate for the first strike. Its contact holds both for 45 ms, so that the second one comes 3 steps later.
         if (order == 1 || order == 2)
-            assert(firstTrail == 6 && firstFlash == 8); // twice the rate for the first strike
+            assert(firstTrail == (order == 1 ? 6 : 9) && firstFlash == firstTrail + 2);
     }
 }
 
@@ -432,7 +434,7 @@ unittest // Full consumption scatters plates. An unused shield fades at its end 
         }
         pair.run(30);
         foreach (fight; pair.windows)
-            assert(!fight.visuals.ofSpells.length && !fight.visuals.active.length);
+            assert(!fight.visuals.ofSpells.length && !fight.visuals.active.any!(v => !v.row.kind.isMatter));
     }
 }
 

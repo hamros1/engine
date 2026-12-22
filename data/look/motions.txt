@@ -199,3 +199,67 @@ clip = 9
 id = 36
 motion = flinchCritical
 clip = 10
+
+# For our own classes. No spell of WoW asks for them, so its nearest clip above stands here.
+
+[strikeWide]
+id = 37
+motion = strikeWide
+clip = 57
+
+[strikeOverhead]
+id = 38
+motion = strikeOverhead
+clip = 57
+
+[strikeSpin]
+id = 39
+motion = strikeSpin
+clip = 57
+
+[strikeSmash]
+id = 40
+motion = strikeSmash
+clip = 57
+
+[strikeClaw]
+id = 41
+motion = strikeClaw
+clip = 17
+
+[strikeDash]
+id = 42
+motion = strikeDash
+clip = 85
+
+[strikeCross]
+id = 43
+motion = strikeCross
+clip = 16
+
+[strikeShove]
+id = 44
+motion = strikeShove
+clip = 95
+
+[hurl]
+id = 45
+motion = hurl
+clip = 53
+
+[flinchThrown]
+id = 46
+motion = flinchThrown
+clip = 10
+
+[raiseHand]
+id = 47
+motion = raiseHand
+clip = 52
+loops = true
+
+[pushBoth]
+id = 48
+motion = pushBoth
+clip = 124
+loops = true

@@ -10,6 +10,7 @@ import engine.game.force : canBeForced;
 import engine.game.launch : launch;
 import engine.game.marks : marksOn;
 import engine.game.modifiers : modified;
+import engine.game.places : whyNoPlace;
 import engine.game.powers : costOf;
 import engine.game.space;
 import engine.game.unit;
@@ -39,7 +40,7 @@ bool needsMovementDecision(const World world, const ref Unit caster, SpellId id,
             return false;
     }
     const spell = world.rules.spell(id);
-    return mustStand(world, caster, spell) &&
+    return breaksByMoving(world, caster, spell) &&
         (caster.body_.medium == Medium.air || canTakeOff(world.map, world.rules.movement,
             caster.body_, limitsOf(world, caster)));
 }
@@ -91,8 +92,10 @@ Cast updateCast(World world, ref Unit caster) @safe
 {
     if (caster.isCasting)
     {
+        lockOn(world, caster);
         const cast_ = caster.cast_;
-        if ((caster.tookOff || caster.travelled || isMoving(world, caster)) && standsNow(world, caster))
+        if ((caster.tookOff || caster.travelled || isCarried(caster)) && world.rules.spell(cast_.spell).castBreaks.has(CastBreak.move)
+            || isMoving(world, caster) && standsNow(world, caster))
             stopCast(world, caster, caster.id);
         else if (cast_.ends <= world.now)
         {
@@ -120,6 +123,15 @@ Cast updateCast(World world, ref Unit caster) @safe
         requestCast(world, caster, queued.spell, queued.target, queued.request, reason, queued.travelInput);
     }
     return Cast.init;
+}
+
+/// Late enough in its cast, and with the target in sight: from then on the target cannot hide behind a wall.
+private void lockOn(const World world, ref Unit caster) @safe
+{
+    auto on = &caster.cast_;
+    const left = on.ends - world.now;
+    if (!on.locked && left.count * 100 <= on.length.count * (100 - world.rules.tuning.lockPercent) && world.exists(on.target))
+        on.locked = isClear(world, caster, world.unit(on.target));
 }
 
 /// Also ends the global cooldown that the cast started.
@@ -174,7 +186,7 @@ CastFailure whyNot(const World world, const ref Unit caster, SpellId id, UnitId 
             return CastFailure.outOfRange;
         if (spell.flags.has(SpellFlag.facesTarget) && !faces(caster, target, world.rules.combat.castArc))
             return CastFailure.notFacing;
-        if (!isClear(world, caster, target))
+        if (!(finishing && caster.cast_.locked) && !isClear(world, caster, target))
             return CastFailure.notInSight;
         if (spell.flags.has(SpellFlag.finisher) && caster.comboTarget != targetId)
             return CastFailure.needsComboPoints;
@@ -189,7 +201,8 @@ CastFailure whyNot(const World world, const ref Unit caster, SpellId id, UnitId 
             return CastFailure.cannotMove;
     }
     if (finishing ? isMoving(world, caster) && standsNow(world, caster)
-        : (isMoving(world, caster) || afterMovement && (caster.tookOff || caster.travelled)) && mustStand(world, caster, spell))
+        : isMoving(world, caster) && mustStand(world, caster, spell)
+            || (isCarried(caster) || jumpsNow(world, caster) || afterMovement && (caster.tookOff || caster.travelled)) && breaksByMoving(world, caster, spell))
         return CastFailure.moving;
     return whyTooDear(world, caster, spell, finishing);
 }
@@ -197,14 +210,31 @@ CastFailure whyNot(const World world, const ref Unit caster, SpellId id, UnitId 
 /// Does this spell have a wind-up that one must stand still for from its first moment?
 bool mustStand(const World world, const ref Unit caster, const ref SpellDef spell) @safe
 {
-    return spell.castBreaks.has(CastBreak.move) && movingShare(world, caster, spell) <= 0 
+    return movingShare(world, caster, spell) <= 0 && breaksByMoving(world, caster, spell);
+}
+
+/// A step may be free for a while, but never a jump, a dash or being thrown.
+private bool breaksByMoving(const World world, const ref Unit caster, const ref SpellDef spell) @safe
+{
+    return spell.castBreaks.has(CastBreak.move)
         && (spell.flags.has(SpellFlag.channelled) || timesOf(world, caster, spell).castMs);
+}
+
+private bool isCarried(const ref Unit unit) pure nothrow @nogc @safe
+{
+    return unit.body_.medium == Medium.air || unit.body_.travel.remaining > 0;
+}
+
+private bool jumpsNow(const World world, const ref Unit caster) @safe
+{
+    import engine.game.movement : canTakeOff;
+    return caster.body_.jump && canTakeOff(world.map, world.rules.movement, caster.body_, limitsOf(world, caster));
 }
 
 /// How much of the cast allows steps, in percent.
 double movingShare(const World world, const ref Unit caster, const ref SpellDef spell) @safe
 {
-    return modified(world.rules, caster, spell, SpellProperty.movingShare, 0);
+    return modified(world.rules, caster, spell, SpellProperty.movingShare, spell.movingShare);
 }
 
 /// Has the running cast come to the part that a step breaks?
@@ -213,8 +243,8 @@ bool standsNow(const World world, const ref Unit caster) @safe
     const spell = world.rules.spell(caster.cast_.spell);
     if (!spell.castBreaks.has(CastBreak.move))
         return false;
-    const left = caster.cast_.ends - world.now;
-    return left.count * 100 <= caster.cast_.length.count * (100 - movingShare(world, caster, spell));
+    const left = caster.cast_.ends - world.now, share = movingShare(world, caster, spell);
+    return share < 100 && left.count * 100 <= caster.cast_.length.count * (100 - share);
 }
 
 /// What the caster alone stands in the way with, whatever the target, the cooldowns and a cast that still runs. For the look of a button.
@@ -256,6 +286,8 @@ private CastFailure whyUnfit(const World world, const ref Unit caster, const ref
     if (hasAura(world, caster, AuraKind.pacifySilence)
         || spell.flags.has(SpellFlag.silenceable) && (lockEnds(caster, spell.schools) > world.now || hasAura(world, caster, AuraKind.silence)))
         return CastFailure.lockedOut;
+    if (const reason = whyNoPlace(world, caster, spell.id))
+        return reason;
     if (hasNothingToGive(world, caster, spell))
         return CastFailure.needsShield;
     if (spell.flags.has(SpellFlag.outOfCombat) && caster.inCombat)
@@ -332,7 +364,7 @@ private void begin(World world, ref Unit caster, SpellId id, UnitId target, uint
         launch(world, caster, id, target, request, bonuses, travelInput);
         return;
     }
-    caster.cast_ = Cast(id, target, world.now + fromMs(castMs), 0, fromMs(castMs), request, bonuses);
+    caster.cast_ = Cast(id, target, world.now + fromMs(castMs), 0, fromMs(castMs), request, false, bonuses);
     world.emit(CastStarted(caster.id, id, target, castMs, request));
 }
 

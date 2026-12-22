@@ -75,6 +75,23 @@ void bodyShape(ref EffectVertex[] vertices, const ref State s, const Points poin
             crystal(vertices, *row, base, axis, scale, s.light, s.fade);
         }
     }
+    else if (row.kind == Kind.crystal && row.point == Point.mainBlade)      // the blade itself grows
+        crystal(vertices, *row, points.hand, normalized(points.tip - points.hand, up), s.growth * s.beat, s.light, s.fade);
+    else if (row.kind == Kind.crystal && row.point == Point.lowerBack)
+    {
+        // Blades that burst out of the back and stand like wings.
+        if (!points.backFound || !points.shouldersFound)
+            return;
+        const rear = normalized(points.feet - points.place.transformPoint(Vec3(1, 0, 0)), Vec3(-1, 0, 0));
+        const across = normalized(points.leftShoulder - points.shoulder, Vec3(0, 1, 0));
+        const high = (points.shoulder + points.leftShoulder) / 2;
+        foreach (i; 0 .. row.count)
+        {
+            const step = float(i / 2) / ((row.count + 1) / 2);
+            const axis = normalized(across * ((i % 2 ? 1f : -1f) * (1 - 0.3f * step)) + rear * 0.6f + up * (1 - 1.4f * step));
+            crystal(vertices, *row, lerp(high, points.waist, step) + rear * 0.15f, axis, scale * s.beat, s.light, s.fade);
+        }
+    }
     else if (row.kind == Kind.crystal && row.point == Point.feet)
     {
         foreach (i; 0 .. row.count)

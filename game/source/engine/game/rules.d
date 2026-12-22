@@ -275,9 +275,12 @@ final class Rules
                 text("spell ", spell.id.value, " uses all power and needs a least cost"));
             require(!spell.gains || !spell.cost && powers[spell.power].startsEmpty && spell.gains <= powers[spell.power].maximum,
                 text("spell ", spell.id.value, " can only add to a power that starts empty, and not cost it too"));
+            require(!spell.leapsFrom || spell.flags.has(SpellFlag.meleeRange) && !spell.castMs && !displacement(spell.id), text("spell ", spell.id.value, " can only leap to a neighbour, at once"));
+            require(spell.movingShare >= 0 && spell.movingShare < 100 && (!spell.movingShare || spell.castMs && spell.castBreaks.has(CastBreak.move)),
+                text("spell ", spell.id.value, " needs a cast that a step breaks"));
             require((spell.maxUses > 0) == (spell.rechargeMs > 0),
                 text("spell ", spell.id.value, " needs maxUses and rechargeMs together"));
-            require(effectsOf(spell.id).length + procsOf(spell.id).length > 0 || zonesOf(spell.id).canFind!(z => z.hides || z.endSpell || z.softens),
+            require(effectsOf(spell.id).length + procsOf(spell.id).length > 0 || zonesOf(spell.id).canFind!(z => z.hides || z.endSpell || z.softens || z.returns),
                 text("spell ", spell.id.value, " does nothing"));
         }
         foreach (ref row; tables.effects)
@@ -341,7 +344,8 @@ final class Rules
             require(row.kind != EffectKind.jamLast || row.targets.shape == Shape.target && row.min > 0, where ~ "jamLast needs a target and a time");
             require(row.kind != EffectKind.spendAura || row.targets.shape == Shape.target && row.affects.length && row.triggerSpell, where ~ "spendAura needs a target, tags and something to set off");
             require(!spell.flags.has(SpellFlag.channelled) || row.targets.shape == Shape.target && row.kind == EffectKind.applyAura && spell.durationMs && !spell.castMs
-                && spell.castBreaks.has(CastBreak.move) && spell.globalCooldownMs, where ~ "a held spell is only an aura on one enemy, with a duration, and a step breaks it");
+                && (spell.castBreaks.has(CastBreak.move) || spell.flags.has(SpellFlag.facesTarget)) && spell.globalCooldownMs,
+                where ~ "a held spell is only an aura on one enemy, with a duration, and ends with a step or a look away");
             require(!spell.flags.has(SpellFlag.endsWhenTouched) || row.targets.shape == Shape.caster, where ~ "endsWhenTouched is for the caster's own aura");
             require(row.kind != EffectKind.none, where ~ "needs a kind");
             require((row.kind == EffectKind.applyAura) == (row.aura != AuraKind.none),
@@ -353,6 +357,8 @@ final class Rules
                 where ~ "wards, rescue and cleansing are for a friend");
             require(row.aura != AuraKind.leech || row.targets.shape == Shape.target, where ~ "leech lies on an enemy");
             require(!row.grows || row.aura == AuraKind.periodicDamage, where ~ "only ticks of damage grow");
+            require(row.aura == AuraKind.counter ? row.targets.shape == Shape.caster && row.triggerSpell && !isHarmful(row.triggerSpell)
+                && spell.durationMs && effectsOf(row.spell).length == 1 : !row.sendsBack, where ~ "a counter is alone on the caster, ends by itself and gives something");
             require(!row.frontOnly || row.aura == AuraKind.absorb, where ~ "only a shield has a front");
             require(row.aura != AuraKind.absorb || !row.triggerSpell || isHarmful(row.triggerSpell) && !displacement(row.triggerSpell) && !forcesTarget(row.triggerSpell),
                 where ~ "a shield strikes back with something for one enemy");
@@ -371,7 +377,7 @@ final class Rules
                 where ~ "a tether snaps beyond its range, ends by itself and sets something off");
             if (row.triggerSpell)
             {
-                require(triggers || ties || row.aura == AuraKind.absorb || row.kind == EffectKind.moveShield || row.kind == EffectKind.spendAura || row.direction == DisplaceDirection.awayFromCaster, where ~ "nothing sets off triggerSpell");
+                require(triggers || ties || row.aura == AuraKind.absorb || row.aura == AuraKind.counter || row.kind == EffectKind.moveShield || row.kind == EffectKind.spendAura || row.direction == DisplaceDirection.awayFromCaster, where ~ "nothing sets off triggerSpell");
                 // What is set off sets off nothing more, so nothing can go on for ever. A shield ends when it is used up.
                 require(!displacement(row.triggerSpell) && !forcesTarget(row.triggerSpell) && (!this.spell(row.triggerSpell).tags.length || row.aura == AuraKind.absorb)
                     && !effectsOf(row.triggerSpell).canFind!(e => e.triggerSpell || !triggers && e.kind == EffectKind.pull || e.kind == EffectKind.knockBack),
@@ -402,12 +408,14 @@ final class Rules
             require(row.shape == ZoneShape.circle ? row.radius > 0 && !row.length && !row.width : !row.radius && row.length > 0 && row.width > 0,
                 where ~ "a circle needs a radius, and a line a length and a width");
             const stays = row.start == ZoneStart.launched;
-            require(stays ? row.shape == ZoneShape.circle && row.count == 1 && !row.away && row.durationMs && !row.restMs && !row.leadMs && !row.ownerSpell
+            require(stays ? (row.shape == ZoneShape.circle ? row.count == 1 : row.count && row.endSpell && row.place == ZonePlace.target && !row.hides && !row.enemySpell
+                    && !row.litSpell && !row.crossSpell && !row.useSpell && !row.bound && !row.softens && !row.pullSpeed && !row.pushSpeed && !row.returns)
+                && !row.away && row.durationMs && (!row.restMs || row.returns && row.restMs < row.durationMs) && !row.leadMs && !row.ownerSpell
                 && (row.place == ZonePlace.caster || needsTarget(row.spell)) && (row.enemySpell ? row.periodMs > 0 : !row.periodMs) && (row.litBy.length > 0) == (row.litSpell.value > 0)
-                && (row.hides || row.enemySpell || row.endSpell || row.crossSpell || row.useSpell || row.bound || row.softens) && row.softens >= 0 && row.softens <= 100 && (!row.pullSpeed || row.endSpell && row.pullSpeed > 0) &&
+                && (row.hides || row.enemySpell || row.endSpell || row.crossSpell || row.useSpell || row.bound || row.softens || row.returns) && row.returns >= 0 && (!row.returns || row.place == ZonePlace.caster) && row.softens >= 0 && row.softens <= 100 && (!row.pullSpeed || row.endSpell && row.pullSpeed > 0) &&
                 (row.pushSpeed > 0) == (row.pushYards > 0) && (!row.pushSpeed || row.endSpell && !row.pullSpeed) : row.place == ZonePlace.caster && !row.hides && !row.enemySpell && !row.periodMs && !row.litBy.length && !row.litSpell
-                    && !row.endSpell && !row.crossSpell && !row.useSpell && !row.bound && !row.pullSpeed && !row.pushSpeed && !row.pushYards && !row.softens,
-                where ~ "launched is a circle that stays, and only that hides, touches enemies and can be lit");
+                    && !row.endSpell && !row.crossSpell && !row.useSpell && !row.bound && !row.pullSpeed && !row.pushSpeed && !row.pushYards && !row.softens && !row.returns,
+                where ~ "launched is a circle that stays, or lines that strike at their end. Only that hides, touches enemies, can be lit and brings back");
             foreach (set; [row.enemySpell, row.litSpell])
                 require(!set || !displacement(set) && !this.spell(set).tags.length && !effectsOf(set).canFind!(e => e.targets.shape != Shape.target || e.triggerSpell),
                     where ~ "what a place sets off is for one enemy, and sets off nothing more");
@@ -440,7 +448,8 @@ final class Rules
                 where ~ "a broken shield sets off only what its owner gets");
             require(!row.requiresAura || row.on.has(ProcOn.spell), where ~ "requiresAura needs on = spell");
             require(!row.on.has(ProcOn.expired) || !isHarmful(row.trigger) && spell(row.spell).durationMs, where ~ "what runs out leaves something on its own unit");
-            require(hands || row.on.has(ProcOn.expired) || row.on.has(ProcOn.periodic) || row.on.has(ProcOn.spell) || row.on.has(ProcOn.broken), where ~ "needs on");
+            require(!row.on.has(ProcOn.full) || spell(row.spell).maxStacks > 1 && !spell(row.trigger).tags.length && row.chance == 100, where ~ "full needs stacks, and sets off something without tags");
+            require(hands || row.on.has(ProcOn.full) || row.on.has(ProcOn.expired) || row.on.has(ProcOn.periodic) || row.on.has(ProcOn.spell) || row.on.has(ProcOn.broken), where ~ "needs on");
             require((row.on.has(ProcOn.spell) || row.on.has(ProcOn.broken)) == (row.tags.length > 0), where ~ "on = spell or broken, and only that, needs tags");
             require(row.perMinute == 0 || hands && !row.on.has(ProcOn.spell), where ~ "perMinute is for weapons");
             require(!row.fromTriggered || spell(row.trigger).tags.length == 0,

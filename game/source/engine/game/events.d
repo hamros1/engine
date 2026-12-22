@@ -5,7 +5,7 @@ import engine.game.defs : AuraKind, Hand, Power, School, Schools, SpellId, Talen
 import engine.game.unit : UnitId;
 import std.sumtype : SumType;
 
-enum Outcome : ubyte { hit, critical, miss, dodge, parry, immune }
+enum Outcome : ubyte { hit, critical, miss, dodge, parry, immune, countered }
 
 bool landed(Outcome outcome) pure nothrow @nogc @safe
 {

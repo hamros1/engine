@@ -32,6 +32,27 @@ void answerHit(World world, ref Unit target, const ref Hit hit, int lost)
         }
 }
 
+/// What a counter that was up in time gives, or nothing. It is used up.
+struct Counter
+{
+    SpellId gives;
+    bool sendsBack;
+}
+
+Counter takeCounter(World world, ref Unit target)
+{
+    foreach (ref aura; target.auras)
+        foreach (ref effect; aura.effects)
+        {
+            const def = world.rules.effect(effect.def);
+            if (def.aura != AuraKind.counter)
+                continue;
+            removeAura(world, target, aura.id, AuraEnd.broken);
+            return Counter(def.triggerSpell, def.sendsBack);
+        }
+    return Counter.init;
+}
+
 /// Marks of the striker's own side heal the striker, also when the blow kills. Healing the striker touches none of the target's auras.
 void payLeech(World world, const ref Unit target, const ref Hit hit, int lost)
 {

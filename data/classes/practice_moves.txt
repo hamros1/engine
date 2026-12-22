@@ -134,37 +134,37 @@ when = slowed
 
 [machine_2]
 practice = machine_melee
-order = 2
+order = 3
 spell = machine_overdrive
 when = ready
 
 [machine_3]
 practice = machine_melee
-order = 3
+order = 4
 spell = machine_vent
 when = hot
 
 [machine_4]
 practice = machine_melee
-order = 4
+order = 5
 spell = machine_rush
 when = enemyFar
 
 [machine_5]
 practice = machine_melee
-order = 5
+order = 7
 spell = machine_launcher
 when = ready
 
 [machine_6]
 practice = machine_melee
-order = 6
+order = 8
 spell = machine_hamstring
 when = ready
 
 [machine_7]
 practice = machine_melee
-order = 7
+order = 9
 spell = machine_strike
 when = ready
 
@@ -404,43 +404,43 @@ when = hurt
 
 [psychic_caster_2]
 practice = psychic_caster
-order = 2
+order = 3
 spell = psychic_collapse
 when = ready
 
 [psychic_caster_3]
 practice = psychic_caster
-order = 3
+order = 5
 spell = psychic_throw
 when = enemyClose
 
 [psychic_caster_4]
 practice = psychic_caster
-order = 4
+order = 6
 spell = psychic_grip
 when = enemyCasts
 
 [psychic_caster_5]
 practice = psychic_caster
-order = 5
+order = 7
 spell = psychic_wave
 when = enemyClose
 
 [psychic_caster_6]
 practice = psychic_caster
-order = 6
+order = 8
 spell = living_weapon_dash
 when = enemyClose
 
 [psychic_caster_7]
 practice = psychic_caster
-order = 7
+order = 9
 spell = psychic_crush
 when = ready
 
 [psychic_caster_8]
 practice = psychic_caster
-order = 8
+order = 10
 spell = psychic_debris
 when = ready
 
@@ -545,3 +545,29 @@ practice = psychic_support
 order = 8
 spell = psychic_pulse
 when = ready
+
+# The trial. A counter in time, and a way out left behind while the enemy is still far
+
+[machine_sink]
+practice = machine_melee
+order = 2
+spell = machine_sink
+when = enemyCasts
+
+[machine_blur]
+practice = machine_melee
+order = 6
+spell = machine_blur
+when = ready
+
+[psychic_ghost]
+practice = psychic_caster
+order = 2
+spell = psychic_ghost
+when = enemyFar
+
+[psychic_catch]
+practice = psychic_caster
+order = 4
+spell = psychic_catch
+when = enemyCasts

@@ -180,7 +180,7 @@ final class Sounds
                         of(landed.spell, SpellMoment.land, landed.target);
                     else if (landed.caster && landed.outcome == Outcome.parry)
                         parried(landed.caster, Hand.main, landed.target);
-                    else if (landed.outcome == Outcome.immune)
+                    else if (landed.outcome == Outcome.immune || landed.outcome == Outcome.countered)
                         add(soundOf(SoundEvent.absorb), landed.target);
                 },
                 (const AuraApplied aura) => of(aura.spell, SpellMoment.state, aura.target),

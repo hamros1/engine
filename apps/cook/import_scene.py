@@ -111,7 +111,7 @@ def convert(item):
                 flipped = sum(rig.data.bones[n].head_local.x * donor.data.bones[m].head_local.x
                               for n, m in mapping.items()) < 0
                 axes = basis.to_quaternion().to_matrix()
-            start, end = map(round, action.frame_range)
+            start, end = clip.get("frames") or map(round, action.frame_range)
             frames = range(start, end + 1)
             if clip.get("reverse"):
                 frames = frames[::-1]

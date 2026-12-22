@@ -34,10 +34,8 @@ unittest
         const held = own.screen.player.cast_, seen = other.screen.target.cast_;
         assert(held.active && held.name == "Wire" && held.done > 1.5f && held.done < 2.3f && held.total == 3, text(delay, held));
         assert(seen.active && seen.name == "Wire" && seen.done > 1.5f && seen.done < 2.6f, text(delay, seen));
-        tap(0, Key.w);                      // one step
-        pair.key(0, Key.w);
-        pair.run(3);
-        pair.key(0, Key.w, false);
+        pair.run(40);                       // the global cooldown
+        tap(0, Key.digit2);                 // another ability
         pair.run(2 * wait);
         assert(!own.screen.player.cast_.active && !other.screen.target.cast_.active, text(delay));
 

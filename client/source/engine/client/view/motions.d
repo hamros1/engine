@@ -11,10 +11,13 @@ enum Motion : ubyte
     stunned, dead,
     readyEmpty, readyOneHand,
     strikeEmpty, strikeOneHand, strikeDagger, strikeOffHand, strikeOffHandDagger, finisher, strikeFoot,
+    strikeWide, strikeOverhead, strikeSpin, strikeSmash, strikeClaw, strikeDash, strikeCross, strikeShove,
     parryEmpty, parryOneHand, dodge,
     flinch, flinchFighting, flinchCritical,
+    flinchThrown,       /// the whole body, while something carries it away
     grip,               /// only the fingers of a hand that holds something
-    aimAtOne, aimAround, launchAtOne, launchAround, channelAtOne, channelAround,
+    aimAtOne, aimAround, launchAtOne, launchAround, hurl, channelAtOne, channelAround,
+    raiseHand, pushBoth,
 }
 
 @Table("motions") struct MotionDef

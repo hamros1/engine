@@ -4,8 +4,8 @@
 spell = living_weapon_slash
 kind = weaponDamage
 targets.shape = target
-min = 180
-max = 180
+min = -120
+max = -120
 
 [living_weapon_rend_1]  # Rake 48574
 spell = living_weapon_rend
@@ -424,8 +424,8 @@ travelDistance = 8
 spell = machine_strike
 kind = weaponDamage
 targets.shape = target
-min = 1100
-max = 1100
+min = -150
+max = -150
 
 [machine_rush_1]
 spell = machine_rush
@@ -465,8 +465,8 @@ max = 3000
 spell = machine_hamstring
 kind = weaponDamage
 targets.shape = target
-min = 200
-max = 200
+min = -300
+max = -300
 
 [machine_hamstring_2]  # Hamstring 1715
 spell = machine_hamstring
@@ -812,8 +812,8 @@ targets.shape = target
 spell = curse_cut
 kind = weaponDamage
 targets.shape = target
-min = 0
-max = 0
+min = -700
+max = -700
 
 [curse_execute_1]
 spell = curse_execute
@@ -821,7 +821,7 @@ kind = schoolDamage
 targets.shape = target
 min = 300
 max = 400
-perComboPoint = 450
+perComboPoint = 400
 attackPowerShare = 0.15
 
 [curse_chain_1]
@@ -1132,3 +1132,136 @@ max = 400
 direction = awayFromCaster
 travelSpeed = 30
 travelDistance = 10
+
+# The trial. Ours
+
+[psychic_catch_1]
+spell = psychic_catch
+kind = applyAura
+aura = counter
+triggerSpell = psychic_caught
+sendsBack = true
+
+[psychic_caught_1]
+spell = psychic_caught
+kind = resetCooldown
+affects = psychic_crush
+
+[machine_sink_1]
+spell = machine_sink
+kind = applyAura
+aura = counter
+triggerSpell = machine_sunk
+
+[machine_sunk_1]
+spell = machine_sunk
+kind = energize
+power = heat
+min = 30
+max = 30
+
+[machine_sunk_2]
+spell = machine_sunk
+kind = resetCooldown
+affects = machine_launcher
+
+[machine_blur_1]
+spell = machine_blur
+kind = schoolDamage
+targets.shape = target
+min = 300
+max = 300
+
+[machine_blur_hit_1]
+spell = machine_blur_hit
+kind = schoolDamage
+targets.shape = target
+min = 1100
+max = 1100
+
+[living_weapon_third_1]
+spell = living_weapon_third
+kind = schoolDamage
+targets.shape = circle
+targets.radius = 6
+min = 600
+max = 600
+
+[living_weapon_count_1]
+spell = living_weapon_count
+kind = applyAura
+aura = counts
+
+[machine_count_1]
+spell = machine_count
+kind = applyAura
+aura = counts
+
+[curse_count_1]
+spell = curse_count
+kind = applyAura
+aura = counts
+
+[machine_third_1]
+spell = machine_third
+kind = schoolDamage
+targets.shape = target
+min = 1200
+max = 1200
+
+[curse_third_1]
+spell = curse_third
+kind = schoolDamage
+targets.shape = target
+min = 650
+max = 650
+
+[living_weapon_frenzy_1]
+spell = living_weapon_frenzy
+kind = applyAura
+aura = counts
+
+[living_weapon_frenzy_blade_1]
+spell = living_weapon_frenzy_blade
+kind = schoolDamage
+targets.shape = target
+min = 400
+max = 400
+
+[living_weapon_frenzy_shard_1]
+spell = living_weapon_frenzy_shard
+kind = schoolDamage
+targets.shape = target
+min = 500
+max = 500
+
+[machine_second_engine_1]
+spell = machine_second_engine
+kind = applyAura
+aura = speedUp
+min = 30
+max = 30
+
+[machine_second_engine_2]
+spell = machine_second_engine
+kind = applyAura
+aura = stillPower
+power = heat
+
+[psychic_weightless_1]
+spell = psychic_weightless
+kind = applyAura
+aura = modifierPercent
+property = castTime
+affects = psychic_debris
+min = -100
+max = -100
+
+[curse_ruin_1]
+spell = curse_ruin
+kind = schoolDamage
+targets.shape = target
+min = 400
+max = 400
+attackPowerShare = 0.075
+spellPowerShare = 0.3

@@ -14,6 +14,7 @@ import engine.game.events;
 import engine.game.hit : isImmune, rollHelp, rollSpell;
 import engine.game.marks : pointsFor, spendMarks;
 import engine.game.modifiers : criticalDamageFactor, modified;
+import engine.game.places : goBack, leavesPlace, placeOf;
 import engine.game.powers : costOf, gain, spend;
 import engine.game.procs : runHandProcs, runSpellProcs;
 import engine.game.rules : Rules;
@@ -53,10 +54,17 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
         gain(world, caster, spell.power, spell.gains);
     import engine.game.uses : spendUse;
     spendUse(world, caster, spell);
-    startCooldown(world, caster, spell);
+    const place = placeOf(world, caster.id, id);
+    if (place || !leavesPlace(world.rules, id))
+        startCooldown(world, caster, spell);
     attackOnLaunch(caster, spell, target);
     world.emit(CastLaunched(caster.id, id, target, request));
 
+    if (spell.leapsFrom)
+    {
+        import engine.game.force : leapIn;
+        leapIn(world, caster, world.unit(target));
+    }
     if (displaced)
     {
         import engine.game.travel : displace;
@@ -70,7 +78,10 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
         usedInside(world, caster);
         return;
     }
-    layDown(world, caster, id, target);
+    if (place)
+        goBack(world, caster, place.id);
+    else
+        layDown(world, caster, id, target);
     useCharges(world, caster, spell);
     if (bonuses.length)
     {
@@ -153,7 +164,7 @@ void updateProjectiles(World world) @safe
         land(world, shot, false);
 }
 
-private void startCooldown(World world, ref Unit caster, const ref SpellDef spell) @safe
+package void startCooldown(World world, ref Unit caster, const ref SpellDef spell) @safe
 {
     const now = world.now;
     caster.cooldowns = caster.cooldowns.filter!(entry => entry.ends > now).array;
@@ -264,9 +275,25 @@ private void land(World world, ref Projectile shot, bool triggered) @safe
     const hostile = caster.side != target.side;
     if (hostile && shot.impact.outcome.landed && isImmune(world, *target, spell.schools))
         shot.impact.outcome = Outcome.immune;
+    import engine.game.wards : Counter, takeCounter;
+    const rolled = shot.impact.outcome;
+    const answer = hostile && !triggered && rolled.landed ? takeCounter(world, *target) : Counter.init;
+    if (answer.gives)
+        shot.impact.outcome = Outcome.countered;
     if (hostile)
         enterCombat(world, caster.id, target.id);
     world.emit(SpellLanded(caster.id, target.id, spell.id, shot.impact.outcome, shot.impact.comboPoints, triggered));
+    if (answer.gives)
+    {
+        trigger(world, *target, answer.gives, target.id);
+        // As it was rolled. It counts as set off by something else, so two counters cannot throw it to and fro. A hold is only stopped.
+        if (answer.sendsBack && !spell.flags.has(SpellFlag.channelled))
+        {
+            auto back = Projectile(target.id, caster.id, spell.id, shot.impact);
+            back.impact.outcome = rolled;
+            land(world, back, true);
+        }
+    }
     if (!shot.impact.outcome.landed)
         return;
 

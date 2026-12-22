@@ -34,6 +34,8 @@ struct Visual
     bool aimed;     /// a ray that goes to a place and not to the other body
     Vec3 end;
     const(KitEffectDef)* palette;
+    float ground = 0;
+    Points[] body_;     /// one, of an afterimage
 }
 
 struct Aim
@@ -55,6 +57,7 @@ final class Visuals
     private SpellLanded[] waiting;
     private float prediction = 0;
     private SpellId predicted;
+    float clock = 0;    /// seconds, for what never stands still
     Shake shake;
     Aim[] aims;
     Points[] points;
@@ -327,8 +330,10 @@ final class Visuals
     void advance(const World world, const Showing[] units, float seconds)
     {
         import engine.game.cast_ : timesOf;
+        clock += seconds;
         shake.advance(seconds);
         states.advance(world, seconds);
+        states.leaveBehind(points);
         active ~= states.ends;
         states.ends = null;
         foreach (i; 0 .. aims.length)

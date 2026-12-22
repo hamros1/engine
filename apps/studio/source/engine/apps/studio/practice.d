@@ -1,6 +1,7 @@
 /// One Studio partner operating its own controls. It cannot see the human's commands.
 module engine.apps.studio.practice;
 
+import engine.apps.studio.practiceways : breaksByStep, counters, leftBehind, open;
 import engine.core.math : dot, length, normalized, Vec3;
 import engine.core.random : Random;
 import engine.core.table : Key, Numbered, Ref, Table;
@@ -8,7 +9,7 @@ import engine.core.time : fromMs, Ticks, ticksPerSecond;
 import engine.game.auras : hasAura;
 import engine.game.cast_ : whyNot;
 import engine.game.control : Button, MoveInput, moveOf;
-import engine.game.defs : AuraKind, EffectKind, ClassDef, ClassId, DisplaceDirection, SpellDef, SpellFlag, SpellId, Stat, ZoneShape;
+import engine.game.defs : AuraKind, EffectKind, ClassDef, ClassId, DisplaceDirection, SpellDef, SpellFlag, SpellId, Stat, ZoneShape, ZoneStart;
 import engine.game.events : CastFailure;
 import engine.game.rules : Rules;
 import engine.game.channel : heldBy;
@@ -162,13 +163,14 @@ final class Practice
         if (unit.isCasting)
         {
             if (!cancels(world, unit))
-                return steer(self, still(facing));
+                return steer(self, kite(world, unit, unit.cast_.spell, facing, gap));
             feinted = true;
             return press(self, still(facing), StopCasting(unit.cast_.request));
         }
 
-        if (heldBy(world, self).spell && !seen.hurt && !answers)
-            return steer(self, still(facing));
+        if (const held = heldBy(world, self).spell)
+            if (!seen.hurt && !answers)
+                return steer(self, kite(world, unit, held, facing, gap));
         auto movement = walk(world, unit, seen, facing, gap);
         const wary = hides || flees(world, unit, gap, world.rules.combat.meleeReachMin);
         // After a fake first look for something without a wind-up.
@@ -176,7 +178,7 @@ final class Practice
             foreach (ref move; moves)
             {
                 const spell = world.rules.spell(move.spell);
-                if (spell.castMs && (!anything || wary) || !fits(world, unit, enemy, seen, move, gap, answers))
+                if (spell.castMs && (!anything || wary && breaksByStep(world.rules, move.spell)) || !fits(world, unit, enemy, seen, move, gap, answers))
                     continue;
                 MoveInput travel;
                 if (auto effect = world.rules.displacement(move.spell))
@@ -220,6 +222,17 @@ final class Practice
         return input;
     }
 
+    /// Whatever may be cast on the move is cast backing away.
+    private MoveInput kite(const World world, const ref Unit unit, SpellId spell, float facing, float gap) const
+    {
+        enum float enough = 20, look = 2;   // ours, yards
+        MoveInput input = {facing: facing};
+        const behind = unit.body_.position - Vec3(cos(facing), sin(facing), 0) * look;
+        if (!breaksByStep(world.rules, spell) && !meleeFighter(world.rules) && gap < enough && open(world, unit.body_.position, behind))
+            input.buttons.add(Button.back);
+        return input;
+    }
+
     private Command[] steer(UnitId self, MoveInput movement)
     {
         commands[0] = Command(self, typeof(Command.action)(moveOf(movement)));
@@ -243,7 +256,7 @@ final class Practice
             const def = world.rules.zone(zone.def);
             if (def.shape != ZoneShape.line && !def.endSpell || zone.side == unit.side || world.now - zone.begins < fromMs(row.reactMs))
                 continue;
-            if (def.endSpell)
+            if (def.shape != ZoneShape.line)
             {
                 const way = Vec3(at.x - zone.at.x, at.y - zone.at.y, 0);
                 aside = zone.at + (length(way) > 0 ? way / length(way) : Vec3(1, 0, 0)) * (def.radius + margin);
@@ -253,7 +266,11 @@ final class Practice
             }
             aside = at;
             if (!inside(def, zone, at))
+            {
+                if (def.start == ZoneStart.launched)
+                    continue;       // it stays where it is
                 return true;
+            }
             const left = Vec3(-sin(zone.facing), cos(zone.facing), 0);
             const across = dot(at - zone.at, left);
             foreach (sign; across < 0 ? [-1, 1] : [1, -1])
@@ -348,9 +365,14 @@ final class Practice
         const ref PracticeMoveDef move, float gap, bool answers) const
     {
         const close = gap <= world.rules.combat.meleeReachMin;
+        Vec3 left;
+        if (leftBehind(world, unit, move.spell, left))      // go back when it helps
+            return (close || seen.hurt) && length(left - unit.body_.position) > 8;     // ours, yards
         final switch (move.when)
         {
-            case When.enemyCasts: return answers;
+            case When.enemyCasts:   // a counter lasts only so long
+                return answers && (!counters(world.rules, move.spell)
+                    || seen.length - seen.elapsed - fromMs(row.reactMs).count <= fromMs(world.rules.spell(move.spell).durationMs).count * 3 / 4);
             case When.enemyClose: return close;
             case When.enemyFar: return !close;
             case When.hurt: return seen.hurt;
@@ -470,20 +492,5 @@ final class Practice
                 return result;
             }
         return result;
-    }
-
-    /// Room for the body, also along a wall that it touches, above what it can step on.
-    private static bool open(const World world, Vec3 from, Vec3 to)
-    {
-        const rules = world.rules.movement;
-        const way = to - from;
-        if (length(way) < 0.001f)
-            return true;
-        const side = normalized(Vec3(-way.y, way.x, 0)) * (rules.bodyRadius * 0.9f);
-        const up = Vec3(0, 0, rules.stepHeight + 0.1f);
-        foreach (offset; [Vec3.init, side, side * -1])
-            if (!world.map.isClear(from + offset + up, to + offset + up))
-                return false;
-        return true;
     }
 }

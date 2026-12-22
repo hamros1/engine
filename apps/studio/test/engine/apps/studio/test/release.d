@@ -7,12 +7,13 @@ import engine.core.input : InputEvent, Key;
 import engine.game.defs : ClassId, Power, SpellId;
 import engine.game.events : CastLaunched;
 import engine.game.launch : trigger;
-import engine.game.unit : Medium, UnitId;
+import engine.game.unit : Medium, powerUnit, UnitId;
+import engine.game.world : World;
 import engine.protocol.messages : CastResult;
 import std.sumtype : match;
 
 private enum caster = ClassId(4), melee = ClassId(3);
-private enum beam = SpellId(59), bind = SpellId(56), pin = SpellId(61);
+private enum beam = SpellId(72), bind = SpellId(56), pin = SpellId(61);
 
 private void press(Pair pair, Key key)
 {
@@ -20,9 +21,19 @@ private void press(Pair pair, Key key)
     pair.key(0, key, false);
 }
 
-private Pair running(bool delayed = false)
+private void charge(Pair pair)
 {
+    auto link = pair.connections[0];
+    auto w = cast(World) pair.matches.stateOf(link.client.welcome.session);
+    w.unit(UnitId(link.client.world.area.you)).powers[Power.strain].parts = 100 * powerUnit;
+}
+
+private Pair running(bool delayed = false, bool charged = true)
+{
+    // Beam may begin on the run. Open Core must stand.
     auto pair = new Pair(delayed, caster, melee, 12, "free");
+    if (charged)
+        charge(pair);
     press(pair, Key.tab);
     pair.key(0, Key.w);
     pair.run(12);
@@ -41,7 +52,7 @@ unittest // Direct: stopped input and request together. With seeds 31/32 the req
         const power = pair.windows[0].screen.player.power;
         const step = w.now.number;
         pair.key(0, Key.w, false);
-        press(pair, Key.digit3);
+        press(pair, Key.digit8);
         assert(client.world.own.state.lastInput == before && !client.world.own.movementUncertain);
         assert(client.world.casts.canStop && !client.world.casts.shown.spell);
         assert(!client.world.casts.shown.globalLeft(client.nowMs) && pair.windows[0].screen.player.power == power);
@@ -83,8 +94,8 @@ unittest // Two actual presses before one sample. Escape stops both by identity,
     auto pair = running();
     auto client = &pair.connections[0].client;
     pair.key(0, Key.w, false);
-    press(pair, Key.digit3);
-    press(pair, Key.digit3);
+    press(pair, Key.digit8);
+    press(pair, Key.digit8);
     press(pair, Key.escape);
     press(pair, Key.escape);
     assert(pair.windows[0].screen.hasTarget);
@@ -97,14 +108,14 @@ unittest // Two actual presses before one sample. Escape stops both by identity,
 
 unittest // A real release cannot mask an earlier failure. Movement still precedes Strain.
 {
-    auto pair = running();
+    auto pair = running(false, false);
     auto link = pair.connections[0];
     auto unit = &link.view.world.unit(link.view.own);
-    press(pair, Key.digit3);
+    press(pair, Key.digit8);
     assert(!link.client.world.casts.canStop);
     pair.key(0, Key.w, false);
     unit.body_.position.x -= 40;
-    press(pair, Key.digit3);
+    press(pair, Key.digit8);
     assert(!link.client.world.casts.canStop);
     unit.body_.position.x += 40;
     assert(unit.powers[Power.strain].whole == strainAtStart(link.view.world));
@@ -125,7 +136,7 @@ unittest // No extra permission when movement resumes, focus is lost or the owne
             pair.run(3);
         if (alternative != Key.s)
             pair.key(0, Key.w, false);
-        press(pair, Key.digit3);
+        press(pair, Key.digit8);
         assert(!pair.connections[0].client.world.casts.canStop);
     }
 }
@@ -141,7 +152,7 @@ unittest // Pending takeoff keeps priority in either input order. The jump still
         pair.key(0, Key.w, false);
         if (!jumpFirst)
             press(pair, Key.space);
-        press(pair, Key.digit3);
+        press(pair, Key.digit8);
         assert(client.world.casts.canStop && !client.world.casts.shown.spell);
         pair.run(2);
         assert(client.world.answers.length == 1 && client.world.answers[0].result == CastResult.moving);
@@ -161,7 +172,7 @@ unittest // A root makes the jump impossible. A stun also prevents casting.
         trigger(w, w.unit(link.view.local(2)), restriction, link.view.own);
         pair.key(0, Key.w, false);
         press(pair, Key.space);
-        press(pair, Key.digit3);
+        press(pair, Key.digit8);
         assert(link.client.world.casts.shown.spell == (restriction == bind ? beam : SpellId.init));
         assert(link.client.world.casts.canStop == (restriction == bind));
     }
@@ -175,7 +186,7 @@ unittest // A moving instant and a cast after a sampled stop still predict immed
         pair.key(0, Key.w, false);
         if (!instant)
             pair.run(1);
-        press(pair, instant ? Key.digit1 : Key.digit3);
+        press(pair, instant ? Key.digit1 : Key.digit8);
         auto client = &pair.connections[0].client;
         const now = client.nowMs;
         assert(client.world.casts.shown.globalLeft(now) == (now + 1210) - now); // the clock's own rounding
@@ -213,6 +224,7 @@ unittest // Only a live ground transition on a movement-sensitive wind-up identi
 unittest // Offset 1. Press at 57, guess 58 at +8. The real stop arrives at +9, too late.
 {
     auto pair = new Pair(true, caster, melee, 12, "free");
+    charge(pair);
     pair.run(17);
     press(pair, Key.tab);
     pair.key(0, Key.w);
@@ -220,7 +232,7 @@ unittest // Offset 1. Press at 57, guess 58 at +8. The real stop arrives at +9, 
     pair.key(0, Key.w, false);
     auto client = &pair.connections[0].client;
     assert(client.world.own.state.lastInput == 57);
-    press(pair, Key.digit3);
+    press(pair, Key.digit8);
     int answers;
     foreach (t; 1 .. 36)
     {

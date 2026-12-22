@@ -16,6 +16,10 @@ text = Parry
 outcome = immune
 text = Immune
 
+[countered]
+outcome = countered
+text = Countered
+
 [absorb]
 absorbed = true
 text = Absorb

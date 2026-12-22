@@ -82,6 +82,17 @@ void strikeWall(World world, ref Unit unit)
         trigger(world, world.unit(thrown.by), thrown.onWall, unit.id);
 }
 
+/// Ours. A blow from further away carries its caster there. Whoever is held strikes from where they stand.
+void leapIn(const World world, ref Unit unit, const ref Unit target)
+{
+    enum float beside = 3, speed = 40;      // ours, yards from middle to middle, and yards a second
+    Vec3 way = target.body_.position - unit.body_.position;
+    way.z = 0;
+    const gap = length(way);
+    if (gap > beside && !unit.body_.travel.remaining && canBeForced(world, unit))
+        offerForce(world, unit, PendingForce(way / gap * speed, gap - beside, speed, unit.id));
+}
+
 void settleForces(World world)
 {
     foreach (ref unit; world.units)

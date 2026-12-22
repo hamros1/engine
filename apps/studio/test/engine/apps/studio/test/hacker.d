@@ -45,7 +45,7 @@ unittest // The wire: six ticks of 250 + 0.12 x 2984 = 608 in three seconds. Nev
     assert(!heldBy(w, one).spell && !has(w, two, wire));
 }
 
-unittest // It ends with a step, another ability, a wall, too many yards, a stun, and an interrupt, which locks the school as well.
+unittest // It ends with a look away, another ability, a wall, too many yards, a stun, and an interrupt, which locks the school as well.
 {
     void ends(string how, scope void delegate(World) does, Command[] commands = null)
     {
@@ -58,8 +58,8 @@ unittest // It ends with a step, another ability, a wall, too many yards, a stun
     }
     void nothing(World w) {}
 
-    const walk = Move(Vec3(1, 0, 0), 0);
-    ends("step", &nothing, [order(one, walk)]);
+    const walk = Move(Vec3(1, 0, 0), 0), away = Move(Vec3.init, PI);
+    ends("away", &nothing, [order(one, away)]);
     ends("range", (w) { w.unit(two).body_.position.x = -5 + 25 + 3 + 5 + 0.5f; });
     ends("wall", (w) { w.unit(one).body_.position = Vec3(6, 3, 0); w.unit(two).body_.position = Vec3(6, 9, 0); });
     ends("stun", (w) { import engine.game.launch : trigger; trigger(w, w.unit(two), SpellId(73), one); });
@@ -75,10 +75,10 @@ unittest // It ends with a step, another ability, a wall, too many yards, a stun
     play(w, 40, use(one, wire.value));
     play(w, 2, use(one, field.value));
     assert(heldBy(w, one).spell == wire && has(w, one, field));
-    // And it cannot begin on the run.
+    // And it can begin on the run.
     w = pair;
     play(w, 3, order(one, walk));
-    assert(why(w, wire) == CastFailure.moving);
+    assert(why(w, wire) == CastFailure.none);
 }
 
 unittest // Overload: without the Virus one hit, with it a second, and the Virus is gone. Only one's own.

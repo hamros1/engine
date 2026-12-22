@@ -115,6 +115,18 @@ Prices from 20 December 2026. Nothing was bought and no licence was read again. 
 - Our importer drops the movement of the hips, so a low run loses its crouch. Repair that first.
 - Tried and not good: a crouch played faster, home-made turns, guessing a queued Dash.
 
+## From WoW's talents, with a counterpart in anime
+
+From [audit 23](audit/audit-23-talents-and-anime.md), none agreed. In the order I would try them:
+
+- **Curse user:** a blow whose second impact comes a moment later; a gamble in the Domain whose success feeds the next; marks that make the enemy heavier until they cannot run; a circle in which the curse user's own wounds appear on the enemy.
+- **Living weapon:** Harden keeps what it took and gives it back in one blow; Impale that is wound up longer.
+- **Machine body:** Vent leaves hot images behind. **Psychic:** a hard enough blow on Collapse's ball ends it.
+
+## The interface
+
+- **What matters, near the character** (the user, 22 December 2026, after WeakAuras): procs beside the character, the big cooldowns and the counter in an arc under it, timers for the big abilities one has seen an enemy use, and "track this" on any ability. No scripts, and nothing that says what to press. With the rework of the bars, after the stats. Needs a page first.
+
 ## Tried and dropped
 
 Do not bring these back without a new reason: Lash that lets go of Bind; Pin that erupts later (a running target leaves it without noticing); Overgrowth for 8 seconds and Strain that favours the attacker

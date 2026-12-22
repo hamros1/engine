@@ -599,3 +599,65 @@ picture = wind-hole-pale.rgba
 spell = psychic_dome
 title = Dome
 picture = aura-pale.rgba
+
+# The trial. Ours
+
+[psychic_catch]
+spell = psychic_catch
+title = Catch
+picture = snatch-pale.rgba
+importance = 3
+
+[psychic_ghost]
+spell = psychic_ghost
+title = Ghost
+picture = ghost-pale.rgba
+
+[machine_sink]
+spell = machine_sink
+title = Heat Sink
+picture = fire-shield-amber.rgba
+importance = 3
+
+[machine_blur]
+spell = machine_blur
+title = Blur
+picture = fire-dash-amber.rgba
+
+[living_weapon_count]
+spell = living_weapon_count
+title = Third blow
+picture = triple-scratches-bone.rgba
+
+[machine_count]
+spell = machine_count
+title = Third blow
+picture = fulguro-punch-amber.rgba
+
+[curse_count]
+spell = curse_count
+title = Third blow
+picture = spiral-thrust-hex.rgba
+
+[living_weapon_frenzy]
+spell = living_weapon_frenzy
+title = Frenzy
+picture = shining-claw-bone.rgba
+importance = 2
+
+[machine_second_engine]
+spell = machine_second_engine
+title = Second Engine
+picture = rocket-thruster-amber.rgba
+importance = 2
+
+[psychic_weightless]
+spell = psychic_weightless
+title = Weightless
+picture = feather-pale.rgba
+importance = 2
+
+[curse_ruin]
+spell = curse_ruin
+title = Ruin
+picture = lightning-arc-hex.rgba

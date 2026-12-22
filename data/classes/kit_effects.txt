@@ -1039,19 +1039,6 @@ edgeColour = 150, 40, 0
 startSize = 3.5
 durationMs = 320
 
-[vent_ring]
-kit = vent_launch
-kind = spikes
-point = feet
-colour = 255, 170, 70
-edgeColour = 150, 40, 0
-count = 28
-length = 1.1
-width = 0.3
-riseMs = 90
-durationMs = 160
-fallMs = 360
-
 [overdrive_body]
 kit = overdrive_state
 kind = glow
@@ -1722,11 +1709,13 @@ endSize = 0.7
 
 [debris_rock]
 kit = debris_flight
-kind = glow
+kind = rocks
 point = chest
-colour = 190, 180, 170
-edgeColour = 90, 84, 80
-startSize = 0.7
+colour = 176, 164, 150
+edgeColour = 62, 56, 52
+startSize = 0.75
+count = 7
+trailLength = 1
 
 [debris_flash]
 kit = debris_impact
@@ -1810,15 +1799,6 @@ clearance = 0.3
 travel = 0.3
 relief = 0.02
 riseMs = 120
-
-[wave_gather]
-kit = wave_launch
-kind = flash
-point = feet
-colour = 235, 240, 255
-edgeColour = 120, 140, 210
-startSize = 2
-durationMs = 500
 
 [wave_blow]
 kit = wave_impact
@@ -1995,3 +1975,1308 @@ colour = 235, 240, 255
 edgeColour = 120, 140, 210
 startSize = 5
 durationMs = 420
+
+# The trial: solid and loose matter, see matter.d. Ours
+
+[impale_burst_smoke]
+kit = impale_impact
+kind = bolts
+point = chest
+colour = 255, 60, 60
+edgeColour = 120, 0, 24
+count = 9
+length = 1.7
+width = 0.05
+durationMs = 240
+
+[impale_ring]
+kit = impale_impact
+kind = wave
+point = chest
+colour = 255, 60, 60
+edgeColour = 120, 0, 24
+count = 2
+startSize = 0.6
+endSize = 4
+width = 0.35
+travel = 1.5
+durationMs = 320
+
+[beam_ring]
+kit = beam_impact
+kind = wave
+point = chest
+colour = 221, 247, 255
+edgeColour = 105, 207, 255
+count = 3
+startSize = 0.6
+endSize = 4.4
+width = 0.4
+travel = 2
+durationMs = 420
+
+[beam_ground]
+kit = beam_impact
+kind = rocks
+point = feet
+colour = 176, 164, 150
+edgeColour = 62, 56, 52
+count = 10
+startSize = 0.2
+speed = 6
+spread = 50
+durationMs = 900
+
+[beam_wind]
+kit = beam_aim
+kind = smoke
+point = feet
+colour = 221, 247, 255
+edgeColour = 105, 207, 255
+count = 10
+startSize = 0.3
+endSize = 0.9
+travel = 1.4
+clearance = 1.1
+durationMs = 700
+darkMs = 100
+
+[open_core_cracks]
+kit = open_core_aim
+kind = cracks
+point = feet
+colour = 221, 247, 255
+edgeColour = 105, 207, 255
+count = 9
+length = 3.4
+width = 0.16
+startSize = 0.25
+
+[open_core_stones]
+kit = open_core_aim
+kind = rocks
+point = feet
+colour = 176, 164, 150
+edgeColour = 62, 56, 52
+count = 12
+startSize = 0.24
+length = 2.2
+travel = 2.6
+
+[open_core_ring]
+kit = open_core_impact
+kind = wave
+point = chest
+colour = 221, 247, 255
+edgeColour = 105, 207, 255
+count = 4
+startSize = 1
+endSize = 8
+width = 0.7
+travel = 3
+durationMs = 600
+
+[open_core_debris]
+kit = open_core_impact
+kind = rocks
+point = feet
+colour = 176, 164, 150
+edgeColour = 62, 56, 52
+count = 26
+startSize = 0.32
+speed = 10
+spread = 60
+durationMs = 1300
+
+[open_core_dust]
+kit = open_core_impact
+kind = smoke
+point = feet
+colour = 178, 166, 148
+edgeColour = 92, 84, 76
+count = 18
+startSize = 0.8
+endSize = 2.6
+speed = 12
+travel = 1.4
+durationMs = 900
+
+[lunge_dust]
+kit = lunge_launch
+kind = smoke
+point = feet
+colour = 178, 166, 148
+edgeColour = 92, 84, 76
+count = 10
+startSize = 0.4
+endSize = 1.4
+speed = 6
+travel = 0.6
+durationMs = 550
+
+[rend_blood]
+kit = slash_impact
+kind = bolts
+point = chest
+colour = 255, 60, 60
+edgeColour = 120, 0, 24
+count = 3
+length = 0.9
+width = 0.03
+durationMs = 130
+
+[wall_rocks]
+kit = wall_impact
+kind = rocks
+point = chest
+colour = 176, 164, 150
+edgeColour = 62, 56, 52
+count = 16
+startSize = 0.26
+speed = 6
+spread = 85
+durationMs = 1100
+
+[wall_dust]
+kit = wall_impact
+kind = smoke
+point = chest
+colour = 178, 166, 148
+edgeColour = 92, 84, 76
+count = 12
+startSize = 0.7
+endSize = 2.2
+speed = 6
+travel = 0.5
+durationMs = 800
+
+[overgrowth_ground]
+kit = overgrowth_launch
+kind = cracks
+point = feet
+colour = 255, 60, 60
+edgeColour = 120, 0, 24
+count = 9
+length = 3
+width = 0.16
+startSize = 0.22
+riseMs = 120
+durationMs = 1200
+
+[ready_blade]
+kit = living_weapon_melee_stacks
+kind = crystal
+point = mainBlade
+colour = 255, 60, 60
+edgeColour = 120, 0, 24
+minStacks = 3
+length = 2.1
+width = 0.2
+speed = 2.2
+
+[ready_core]
+kit = living_weapon_caster_stacks
+kind = bolts
+point = chest
+colour = 221, 247, 255
+edgeColour = 105, 207, 255
+minStacks = 3
+count = 3
+length = 0.9
+width = 0.025
+
+[count_1]
+kit = living_weapon_count_state
+kind = crystal
+point = lowerBack
+colour = 255, 60, 60
+edgeColour = 120, 0, 24
+minStacks = 1
+count = 2
+length = 0.45
+width = 0.09
+riseMs = 80
+
+[count_2]
+kit = living_weapon_count_state
+kind = crystal
+point = lowerBack
+colour = 255, 60, 60
+edgeColour = 120, 0, 24
+minStacks = 2
+count = 4
+length = 0.75
+width = 0.11
+riseMs = 80
+speed = 2
+
+[third_ring]
+kit = third_impact
+kind = wave
+point = feet
+colour = 255, 60, 60
+edgeColour = 120, 0, 24
+startSize = 1
+speed = 17
+length = 1.1
+width = 1.2
+durationMs = 330
+
+[third_spikes]
+kit = third_impact
+kind = bolts
+point = chest
+colour = 255, 60, 60
+edgeColour = 120, 0, 24
+count = 12
+length = 2.2
+width = 0.06
+durationMs = 260
+
+[frenzy_wings]
+kit = frenzy_state
+kind = crystal
+point = lowerBack
+colour = 255, 60, 60
+edgeColour = 120, 0, 24
+count = 8
+length = 1.7
+width = 0.17
+riseMs = 120
+speed = 1.6
+
+[frenzy_glow]
+kit = frenzy_state
+kind = glow
+point = chest
+colour = 255, 60, 60
+edgeColour = 120, 0, 24
+startSize = 0.9
+speed = 1.6
+
+[frenzy_cut]
+kit = frenzy_impact
+kind = bolts
+point = chest
+colour = 255, 60, 60
+edgeColour = 120, 0, 24
+count = 5
+length = 1.3
+width = 0.05
+durationMs = 170
+
+[strike_metal]
+kit = strike_impact
+kind = flash
+point = chest
+colour = 255, 255, 255
+edgeColour = 190, 215, 255
+startSize = 0.7
+durationMs = 70
+
+[strike_air]
+kit = strike_impact
+kind = wave
+point = chest
+colour = 255, 236, 190
+edgeColour = 255, 110, 20
+count = 1
+startSize = 0.3
+endSize = 2
+width = 0.22
+travel = 0.6
+durationMs = 180
+
+[low_flash]
+kit = low_impact
+kind = flash
+point = feet
+colour = 255, 255, 255
+edgeColour = 190, 215, 255
+startSize = 1.1
+durationMs = 90
+
+[low_sparks]
+kit = low_impact
+kind = fragments
+point = feet
+colour = 255, 236, 190
+edgeColour = 255, 110, 20
+count = 22
+speed = 9
+spread = 80
+length = 0.3
+width = 0.035
+durationMs = 320
+
+[low_dust]
+kit = low_impact
+kind = smoke
+point = feet
+colour = 178, 166, 148
+edgeColour = 92, 84, 76
+count = 8
+startSize = 0.3
+endSize = 1.1
+speed = 5
+travel = 0.3
+durationMs = 450
+
+[heat_steam]
+kit = heat_glow
+kind = smoke
+point = shoulders
+colour = 225, 230, 235
+edgeColour = 150, 150, 155
+minStacks = 50
+count = 5
+startSize = 0.2
+endSize = 0.8
+travel = 1.3
+clearance = 0.25
+durationMs = 900
+
+[heat_fire]
+kit = heat_glow
+kind = flames
+point = shoulders
+colour = 255, 232, 160
+edgeColour = 240, 80, 10
+minStacks = 85
+count = 5
+length = 0.75
+width = 0.28
+clearance = 0.28
+
+[heat_fire_arms]
+kit = heat_glow
+kind = flames
+point = forearms
+colour = 255, 232, 160
+edgeColour = 240, 80, 10
+minStacks = 85
+count = 3
+length = 0.5
+width = 0.2
+clearance = 0.2
+
+[vent_wall]
+kit = vent_launch
+kind = flames
+point = feet
+colour = 255, 232, 160
+edgeColour = 240, 80, 10
+count = 34
+startSize = 1.6
+speed = 11
+length = 2.8
+width = 0.9
+durationMs = 650
+
+[vent_smoke]
+kit = vent_launch
+kind = smoke
+point = feet
+colour = 90, 84, 80
+edgeColour = 34, 30, 30
+count = 22
+startSize = 0.8
+endSize = 3
+speed = 16
+travel = 2.6
+durationMs = 1200
+
+[vent_wave]
+kit = vent_launch
+kind = wave
+point = feet
+colour = 255, 236, 190
+edgeColour = 255, 110, 20
+startSize = 1
+speed = 16
+length = 1
+width = 0.9
+durationMs = 380
+
+[launcher_cone]
+kit = launcher_launch
+kind = wave
+point = mainHand
+colour = 255, 236, 190
+edgeColour = 255, 110, 20
+count = 3
+startSize = 0.4
+endSize = 2.4
+width = 0.25
+travel = -1.2
+durationMs = 300
+
+[launcher_backblast]
+kit = launcher_launch
+kind = smoke
+point = feet
+colour = 178, 166, 148
+edgeColour = 92, 84, 76
+count = 12
+startSize = 0.4
+endSize = 1.7
+speed = 8
+travel = 0.6
+durationMs = 650
+
+[launcher_fireball]
+kit = launcher_impact
+kind = flames
+point = feet
+colour = 255, 232, 160
+edgeColour = 240, 80, 10
+count = 18
+startSize = 0.6
+speed = 6
+length = 2.2
+width = 0.8
+durationMs = 480
+
+[launcher_smoke]
+kit = launcher_impact
+kind = smoke
+point = chest
+colour = 90, 84, 80
+edgeColour = 34, 30, 30
+count = 14
+startSize = 0.7
+endSize = 2.4
+speed = 5
+travel = 2
+durationMs = 1100
+
+[launcher_stones]
+kit = launcher_impact
+kind = rocks
+point = feet
+colour = 176, 164, 150
+edgeColour = 62, 56, 52
+count = 14
+startSize = 0.24
+speed = 9
+spread = 55
+durationMs = 1200
+
+[overdrive_images]
+kit = overdrive_state
+kind = afterimage
+point = chest
+colour = 255, 236, 190
+edgeColour = 255, 110, 20
+length = 1.5
+durationMs = 380
+
+[overdrive_fire]
+kit = overdrive_state
+kind = flames
+point = lowerBack
+colour = 255, 232, 160
+edgeColour = 240, 80, 10
+count = 7
+length = 1.3
+width = 0.4
+clearance = 0.3
+
+[rush_images]
+kit = rush_launch
+kind = smoke
+point = feet
+colour = 178, 166, 148
+edgeColour = 92, 84, 76
+count = 1
+startSize = 0.4
+endSize = 1.6
+travel = 0.7
+trailLength = 0.7
+durationMs = 900
+
+[rush_wave]
+kit = rush_impact
+kind = wave
+point = chest
+colour = 255, 236, 190
+edgeColour = 255, 110, 20
+count = 2
+startSize = 0.6
+endSize = 3.6
+width = 0.4
+travel = 1.6
+durationMs = 300
+
+[machine_count_1]
+kit = machine_count_state
+kind = glow
+point = mainHand
+colour = 255, 255, 255
+edgeColour = 190, 215, 255
+minStacks = 1
+startSize = 0.35
+
+[machine_count_2]
+kit = machine_count_state
+kind = glow
+point = mainHand
+colour = 255, 255, 255
+edgeColour = 190, 215, 255
+minStacks = 2
+startSize = 0.6
+speed = 3
+
+[machine_count_sparks]
+kit = machine_count_state
+kind = bolts
+point = mainHand
+colour = 255, 236, 190
+edgeColour = 255, 110, 20
+minStacks = 2
+count = 2
+length = 0.6
+width = 0.02
+
+[machine_third_wave]
+kit = machine_third_impact
+kind = wave
+point = chest
+colour = 255, 236, 190
+edgeColour = 255, 110, 20
+count = 3
+startSize = 0.8
+endSize = 5
+width = 0.5
+travel = 2.6
+durationMs = 420
+
+[machine_third_fire]
+kit = machine_third_impact
+kind = flames
+point = chest
+colour = 255, 232, 160
+edgeColour = 240, 80, 10
+count = 12
+startSize = 0.4
+speed = 5
+length = 1.6
+width = 0.6
+durationMs = 360
+
+[machine_third_flash]
+kit = machine_third_impact
+kind = flash
+point = chest
+colour = 255, 236, 190
+edgeColour = 255, 110, 20
+startSize = 2.4
+durationMs = 160
+
+[engine_low]
+kit = engine_state
+kind = flames
+point = lowerBack
+colour = 215, 240, 255
+edgeColour = 30, 90, 255
+count = 4
+length = 1.2
+width = 0.34
+clearance = 0.12
+
+[engine_high]
+kit = engine_state
+kind = flames
+point = shoulders
+colour = 215, 240, 255
+edgeColour = 30, 90, 255
+count = 4
+length = 1.5
+width = 0.36
+clearance = 0.14
+
+[engine_images]
+kit = engine_state
+kind = afterimage
+point = chest
+colour = 215, 240, 255
+edgeColour = 30, 90, 255
+length = 1.6
+durationMs = 350
+
+[sink_shell]
+kit = sink_state
+kind = plates
+point = chest
+colour = 255, 236, 190
+edgeColour = 255, 110, 20
+clearance = 0.12
+travel = 0.5
+relief = 0.03
+riseMs = 80
+
+[sink_heat]
+kit = sink_state
+kind = orb
+point = chest
+colour = 255, 232, 160
+edgeColour = 240, 80, 10
+count = 16
+startSize = 0.2
+endSize = 0.45
+length = 2.2
+width = 0.06
+riseMs = 100
+
+[sunk_flash]
+kit = sunk_impact
+kind = flash
+point = chest
+colour = 255, 255, 255
+edgeColour = 190, 215, 255
+startSize = 2.6
+durationMs = 260
+
+[sunk_shoulders]
+kit = sunk_impact
+kind = flash
+point = shoulders
+colour = 255, 255, 255
+edgeColour = 190, 215, 255
+startSize = 1.4
+durationMs = 420
+
+[sunk_arms]
+kit = sunk_impact
+kind = flash
+point = forearms
+colour = 255, 255, 255
+edgeColour = 190, 215, 255
+startSize = 1.2
+durationMs = 420
+
+[sunk_ring]
+kit = sunk_impact
+kind = wave
+point = feet
+colour = 255, 236, 190
+edgeColour = 255, 110, 20
+startSize = 0.8
+speed = 10
+length = 0.8
+width = 0.8
+durationMs = 320
+
+[blur_images]
+kit = blur_launch
+kind = afterimage
+point = chest
+colour = 255, 236, 190
+edgeColour = 255, 110, 20
+durationMs = 500
+
+[blur_dust]
+kit = blur_launch
+kind = smoke
+point = feet
+colour = 178, 166, 148
+edgeColour = 92, 84, 76
+count = 12
+startSize = 0.4
+endSize = 1.6
+speed = 9
+travel = 0.5
+durationMs = 600
+
+[blur_place]
+kit = blur_place
+kind = afterimage
+point = chest
+colour = 255, 236, 190
+edgeColour = 255, 110, 20
+
+[blur_flash]
+kit = blur_impact
+kind = flash
+point = chest
+colour = 255, 255, 255
+edgeColour = 190, 215, 255
+startSize = 1.5
+durationMs = 110
+
+[blur_sparks]
+kit = blur_impact
+kind = fragments
+point = chest
+colour = 255, 236, 190
+edgeColour = 255, 110, 20
+count = 26
+speed = 12
+spread = 60
+length = 0.4
+width = 0.04
+durationMs = 360
+
+[debris_ground]
+kit = debris_aim
+kind = cracks
+point = feet
+colour = 176, 164, 150
+edgeColour = 62, 56, 52
+count = 7
+length = 1.7
+width = 0.12
+startSize = 0.2
+
+[debris_rise]
+kit = debris_aim
+kind = rocks
+point = feet
+colour = 176, 164, 150
+edgeColour = 62, 56, 52
+count = 11
+startSize = 0.3
+length = 1.5
+travel = 2.2
+
+[debris_dust]
+kit = debris_aim
+kind = smoke
+point = feet
+colour = 178, 166, 148
+edgeColour = 92, 84, 76
+count = 6
+startSize = 0.3
+endSize = 1
+travel = 0.7
+clearance = 1.5
+durationMs = 900
+
+[debris_shatter]
+kit = debris_impact
+kind = rocks
+point = chest
+colour = 176, 164, 150
+edgeColour = 62, 56, 52
+count = 18
+startSize = 0.26
+speed = 7
+spread = 85
+durationMs = 1100
+
+[debris_cloud]
+kit = debris_impact
+kind = smoke
+point = chest
+colour = 178, 166, 148
+edgeColour = 92, 84, 76
+count = 10
+startSize = 0.6
+endSize = 2
+speed = 5
+travel = 0.4
+durationMs = 750
+
+[crush_ground]
+kit = crush_state
+kind = cracks
+point = feet
+colour = 255, 120, 110
+edgeColour = 150, 20, 30
+count = 13
+length = 3.6
+width = 0.24
+startSize = 0.32
+riseMs = 3500
+
+[crush_stones]
+kit = crush_state
+kind = rocks
+point = feet
+colour = 255, 150, 120
+edgeColour = 50, 34, 34
+count = 14
+startSize = 0.24
+length = 1.9
+travel = 1.3
+riseMs = 2500
+
+[throw_rings]
+kit = throw_impact
+kind = wave
+point = chest
+colour = 235, 245, 255
+edgeColour = 150, 175, 215
+count = 4
+startSize = 0.8
+endSize = 4.6
+width = 0.4
+travel = 4
+durationMs = 450
+
+[throw_trail]
+kit = throw_impact
+kind = smoke
+point = feet
+colour = 178, 166, 148
+edgeColour = 92, 84, 76
+count = 1
+startSize = 0.5
+endSize = 1.8
+travel = 0.9
+trailLength = 0.6
+durationMs = 1100
+
+[throw_stones]
+kit = throw_impact
+kind = rocks
+point = feet
+colour = 176, 164, 150
+edgeColour = 62, 56, 52
+count = 12
+startSize = 0.2
+speed = 6
+spread = 55
+durationMs = 1000
+
+[wave_ring]
+kit = wave_launch
+kind = wave
+point = feet
+colour = 235, 245, 255
+edgeColour = 150, 175, 215
+startSize = 1
+speed = 20
+length = 1.6
+width = 1.1
+durationMs = 520
+
+[wave_dust]
+kit = wave_launch
+kind = smoke
+point = feet
+colour = 178, 166, 148
+edgeColour = 92, 84, 76
+count = 20
+startSize = 0.6
+endSize = 2.2
+speed = 22
+travel = 0.8
+durationMs = 900
+
+[wave_cracks]
+kit = wave_launch
+kind = cracks
+point = feet
+colour = 176, 164, 150
+edgeColour = 62, 56, 52
+count = 10
+length = 3.6
+width = 0.16
+startSize = 0.22
+riseMs = 120
+durationMs = 1300
+
+[wave_trail]
+kit = wave_impact
+kind = smoke
+point = feet
+colour = 178, 166, 148
+edgeColour = 92, 84, 76
+count = 1
+startSize = 0.4
+endSize = 1.5
+travel = 0.7
+trailLength = 0.7
+durationMs = 900
+
+[collapse_ball]
+kit = collapse_place
+kind = orb
+point = chest
+colour = 255, 120, 110
+edgeColour = 150, 20, 30
+count = 46
+startSize = 0.3
+endSize = 2.6
+length = 6
+width = 0.09
+clearance = 1.8
+
+[collapse_rocks]
+kit = collapse_place
+kind = rocks
+point = feet
+colour = 255, 150, 120
+edgeColour = 50, 34, 34
+count = 20
+startSize = 0.34
+length = 2.6
+travel = 3
+
+[collapse_cracks]
+kit = collapse_place
+kind = cracks
+point = feet
+colour = 255, 120, 110
+edgeColour = 150, 20, 30
+count = 13
+length = 5
+width = 0.22
+startSize = 0.3
+
+[collapse_burst_rocks]
+kit = collapse_burst
+kind = rocks
+point = feet
+colour = 176, 164, 150
+edgeColour = 62, 56, 52
+count = 26
+startSize = 0.4
+speed = 11
+spread = 70
+durationMs = 1500
+
+[collapse_burst_wave]
+kit = collapse_burst
+kind = wave
+point = feet
+colour = 255, 120, 110
+edgeColour = 150, 20, 30
+startSize = 1.5
+speed = 22
+length = 2
+width = 2.4
+durationMs = 480
+
+[collapse_burst_dust]
+kit = collapse_burst
+kind = smoke
+point = feet
+colour = 178, 166, 148
+edgeColour = 92, 84, 76
+count = 18
+startSize = 1
+endSize = 3.2
+speed = 14
+travel = 2
+durationMs = 1200
+
+[psychic_wall_rocks]
+kit = psychic_wall_impact
+kind = rocks
+point = chest
+colour = 176, 164, 150
+edgeColour = 62, 56, 52
+count = 18
+startSize = 0.28
+speed = 6
+spread = 85
+durationMs = 1200
+
+[psychic_wall_dust]
+kit = psychic_wall_impact
+kind = smoke
+point = chest
+colour = 178, 166, 148
+edgeColour = 92, 84, 76
+count = 12
+startSize = 0.8
+endSize = 2.4
+speed = 6
+travel = 0.6
+durationMs = 900
+
+[catch_shell]
+kit = catch_state
+kind = glow
+point = mainHand
+colour = 235, 245, 255
+edgeColour = 150, 175, 215
+startSize = 1.1
+riseMs = 120
+speed = 3
+
+[catch_ring]
+kit = catch_state
+kind = glow
+point = offHand
+colour = 235, 245, 255
+edgeColour = 150, 175, 215
+startSize = 0.7
+speed = 4
+
+[caught_wave]
+kit = caught_impact
+kind = wave
+point = feet
+colour = 235, 245, 255
+edgeColour = 150, 175, 215
+startSize = 0.8
+speed = 16
+length = 1.4
+width = 1.4
+durationMs = 380
+
+[caught_flash]
+kit = caught_impact
+kind = flash
+point = mainHand
+colour = 255, 255, 255
+edgeColour = 190, 215, 255
+startSize = 2.2
+durationMs = 220
+
+[ghost_image]
+kit = ghost_place
+kind = afterimage
+point = chest
+colour = 235, 245, 255
+edgeColour = 150, 175, 215
+
+[ghost_smoke]
+kit = ghost_place
+kind = smoke
+point = feet
+colour = 235, 245, 255
+edgeColour = 150, 175, 215
+count = 7
+startSize = 0.3
+endSize = 0.9
+travel = 1.8
+clearance = 0.5
+durationMs = 1500
+
+[ghost_leave]
+kit = ghost_launch
+kind = wave
+point = feet
+colour = 235, 245, 255
+edgeColour = 150, 175, 215
+startSize = 0.4
+speed = 9
+length = 1.6
+width = 0.9
+durationMs = 380
+
+[ghost_leave_image]
+kit = ghost_launch
+kind = afterimage
+point = chest
+colour = 235, 245, 255
+edgeColour = 150, 175, 215
+durationMs = 600
+
+[weightless_rocks]
+kit = weightless_state
+kind = rocks
+point = feet
+colour = 176, 164, 150
+edgeColour = 62, 56, 52
+count = 12
+startSize = 0.26
+length = 1.4
+travel = 2.6
+riseMs = 500
+
+[weightless_light]
+kit = weightless_state
+kind = glow
+point = chest
+colour = 235, 245, 255
+edgeColour = 150, 175, 215
+startSize = 0.8
+speed = 1.2
+
+[weightless_cracks]
+kit = weightless_state
+kind = cracks
+point = feet
+colour = 235, 245, 255
+edgeColour = 150, 175, 215
+count = 8
+length = 1.6
+width = 0.1
+startSize = 0
+riseMs = 400
+
+[cut_shock]
+kit = cut_impact
+kind = bolts
+point = chest
+colour = 215, 130, 255
+edgeColour = 90, 10, 160
+count = 4
+length = 1
+width = 0.035
+durationMs = 150
+
+[execute_ring]
+kit = execute_impact
+kind = wave
+point = chest
+colour = 215, 130, 255
+edgeColour = 90, 10, 160
+count = 3
+startSize = 0.6
+endSize = 4.6
+width = 0.4
+travel = 2
+durationMs = 400
+
+[execute_bolts]
+kit = execute_impact
+kind = bolts
+point = chest
+colour = 215, 130, 255
+edgeColour = 90, 10, 160
+count = 10
+length = 2
+width = 0.06
+durationMs = 260
+
+[detonate_bolts]
+kit = detonate_impact
+kind = bolts
+point = chest
+colour = 215, 130, 255
+edgeColour = 90, 10, 160
+count = 14
+length = 3
+width = 0.07
+durationMs = 380
+
+[detonate_smoke]
+kit = detonate_impact
+kind = smoke
+point = chest
+colour = 90, 84, 80
+edgeColour = 34, 30, 30
+count = 12
+startSize = 0.7
+endSize = 2.4
+speed = 7
+travel = 1.2
+durationMs = 900
+
+[domain_cracks]
+kit = domain_launch
+kind = cracks
+point = feet
+colour = 215, 130, 255
+edgeColour = 90, 10, 160
+count = 15
+length = 7
+width = 0.26
+startSize = 0.35
+riseMs = 250
+durationMs = 2200
+
+[domain_wave]
+kit = domain_launch
+kind = wave
+point = feet
+colour = 215, 130, 255
+edgeColour = 90, 10, 160
+startSize = 1
+speed = 18
+length = 3
+width = 2.6
+durationMs = 600
+
+[curse_count_1]
+kit = curse_count_state
+kind = flames
+point = mainHand
+colour = 215, 130, 255
+edgeColour = 90, 10, 160
+minStacks = 1
+count = 3
+length = 0.5
+width = 0.18
+clearance = 0.08
+
+[curse_count_2]
+kit = curse_count_state
+kind = flames
+point = mainHand
+colour = 215, 130, 255
+edgeColour = 90, 10, 160
+minStacks = 2
+count = 5
+length = 0.95
+width = 0.26
+clearance = 0.12
+
+[curse_third_bolts]
+kit = curse_third_impact
+kind = bolts
+point = chest
+colour = 215, 130, 255
+edgeColour = 90, 10, 160
+count = 9
+length = 1.9
+width = 0.06
+durationMs = 240
+
+[curse_third_ring]
+kit = curse_third_impact
+kind = wave
+point = chest
+colour = 215, 130, 255
+edgeColour = 90, 10, 160
+count = 2
+startSize = 0.5
+endSize = 3.6
+width = 0.4
+travel = 1.4
+durationMs = 320
+
+[ruin_bolts]
+kit = ruin_impact
+kind = bolts
+point = chest
+colour = 8, 0, 6
+edgeColour = 230, 0, 34
+count = 16
+length = 3.6
+width = 0.1
+durationMs = 480
+
+[ruin_flash]
+kit = ruin_impact
+kind = orb
+point = chest
+colour = 8, 0, 6
+edgeColour = 230, 0, 34
+count = 0
+startSize = 0.4
+endSize = 2.4
+length = 1
+width = 0.1
+durationMs = 220
+
+[ruin_ring]
+kit = ruin_impact
+kind = wave
+point = feet
+colour = 8, 0, 6
+edgeColour = 230, 0, 34
+startSize = 0.8
+speed = 19
+length = 1.6
+width = 1.8
+durationMs = 420
+
+[ruin_cracks]
+kit = ruin_impact
+kind = cracks
+point = feet
+colour = 8, 0, 6
+edgeColour = 230, 0, 34
+count = 10
+length = 3
+width = 0.18
+startSize = 0.22
+riseMs = 80
+durationMs = 1200

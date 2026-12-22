@@ -88,3 +88,110 @@ on = spell
 tags = curse_cut
 trigger = curse_blade_hit
 chance = 100
+
+# The trial. Every third basic blow does more, and one in twenty is lucky. Ours
+
+[living_weapon_counts]
+spell = living_weapon_melee_training
+on = spell
+tags = living_weapon_slash
+trigger = living_weapon_count
+chance = 100
+
+[living_weapon_third]
+spell = living_weapon_count
+on = full
+trigger = living_weapon_third
+chance = 100
+
+[machine_counts]
+spell = machine_training
+on = spell
+tags = machine_strike
+trigger = machine_count
+chance = 100
+
+[machine_third]
+spell = machine_count
+on = full
+trigger = machine_third
+chance = 100
+
+[curse_counts]
+spell = curse_training
+on = spell
+tags = curse_cut
+trigger = curse_count
+chance = 100
+
+[curse_third]
+spell = curse_count
+on = full
+trigger = curse_third
+chance = 100
+
+[living_weapon_melee_frenzy]
+spell = living_weapon_melee_training
+on = spell
+tags = living_weapon_slash
+trigger = living_weapon_frenzy
+chance = 5
+
+[living_weapon_caster_frenzy]
+spell = living_weapon_caster_training
+on = spell
+tags = living_weapon_shard
+trigger = living_weapon_frenzy
+chance = 5
+
+[living_weapon_frenzy_blade]
+spell = living_weapon_frenzy
+on = spell
+tags = living_weapon_slash
+trigger = living_weapon_frenzy_blade
+chance = 100
+
+[living_weapon_frenzy_shard]
+spell = living_weapon_frenzy
+on = spell
+tags = living_weapon_shard
+trigger = living_weapon_frenzy_shard
+chance = 100
+
+[machine_second_engine]
+spell = machine_training
+on = spell
+tags = machine_all
+trigger = machine_second_engine
+harmfulOnly = true
+chance = 5
+
+[psychic_weightless]
+spell = psychic_training
+on = spell
+tags = psychic_debris
+trigger = psychic_weightless
+chance = 5
+
+[curse_ruin]
+spell = curse_training
+on = spell
+tags = curse_ruining
+trigger = curse_ruin
+chance = 5
+
+[curse_ruin_mark_1]
+spell = curse_training
+on = spell
+tags = curse_ruin
+trigger = curse_mark
+fromTriggered = true
+chance = 100
+
+[curse_ruin_mark_2]
+spell = curse_training
+on = spell
+tags = curse_ruin
+trigger = curse_mark
+fromTriggered = true
+chance = 100

@@ -1,7 +1,7 @@
 # Our descriptions. Numbers in braces name effects by position, starting at the first.
 [living_weapon_slash]
 spell = living_weapon_slash
-text = Cuts the target for your weapon damage plus {1.bonus}. Each hit brings your next Growth {2.sooner} sooner. Each hit against a target affected by your Rend adds a stack and refreshes all stacks to {stackDuration}. At {maxStacks} stacks, your next Impale is instant.
+text = Cuts the target from up to 8 yards away, and leaps there, a little below your weapon damage. Every third one sweeps everybody around you. Each hit brings your next Growth {2.sooner} sooner. Each hit against a target affected by your Rend adds a stack and refreshes all stacks to {stackDuration}. At {maxStacks} stacks, your next Impale is instant.
 
 [living_weapon_rend]
 spell = living_weapon_rend
@@ -33,8 +33,8 @@ auraText = Taking {1.damage} damage every {1.period}. Spreads to a nearby ally o
 
 [living_weapon_beam]
 spell = living_weapon_beam
-text = Gathers light, then fires a beam that hits at once for {1.damage} damage. Moving cancels the cast, and taking damage delays it. At {maxStacks} stacks from Shard, its cooldown resets and its next cast takes half as long.
-readyText = Gathers light twice as fast, then fires a beam that hits at once for {1.damage} damage. Moving cancels the cast, and taking damage delays it. Firing consumes the Beam bonus.
+text = Gathers light, then fires a beam that hits at once for {1.damage} damage. Moving in the second half cancels the cast, and taking damage delays it. At {maxStacks} stacks from Shard, its cooldown resets and its next cast takes half as long.
+readyText = Gathers light twice as fast, then fires a beam that hits at once for {1.damage} damage. Moving in the second half cancels the cast, and taking damage delays it. Firing consumes the Beam bonus.
 
 [living_weapon_burst]
 spell = living_weapon_burst
@@ -117,8 +117,8 @@ auraText = You get back a Growth when an enemy breaks your Harden.
 
 [living_weapon_walking_beam]
 spell = living_weapon_walking_beam
-text = You can move during the first {1.change} of Beam. Stand still for the rest.
-auraText = You can move during the first {1.change} of Beam. Stand still for the rest.
+text = You can move during all of Beam, not only its first half.
+auraText = You can move during all of Beam, not only its first half.
 
 [living_weapon_hungry_beam]
 spell = living_weapon_hungry_beam
@@ -163,7 +163,7 @@ text = Ends a stun on you and throws everybody within {2.radius} back {2.travelD
 
 [machine_strike]
 spell = machine_strike
-text = Strikes for your weapon damage plus {1.bonus}.
+text = Leaps up to 8 yards and strikes a little below your weapon damage. Every third one goes off like a shell.
 
 [machine_rush]
 spell = machine_rush
@@ -175,7 +175,7 @@ text = Fires your arm at the target for your weapon damage plus {1.bonus}. Movin
 
 [machine_hamstring]
 spell = machine_hamstring
-text = Your weapon damage plus {1.bonus}, and the target is slowed by {2.percent} for {duration}.
+text = A low kick below your weapon damage, and the target is slowed by {2.percent} for {duration}.
 auraText = Moving {2.percent} slower.
 
 [machine_vent]
@@ -214,7 +214,7 @@ auraText = Moving {1.change} faster. Attacks and abilities follow each other {3.
 
 [living_weapon_graft]
 spell = living_weapon_graft
-text = Heals a friend or yourself for {1.heal}. Moving cancels the cast.
+text = Heals a friend or yourself for {1.heal}. Moving in the second half cancels the cast.
 
 [living_weapon_thread]
 spell = living_weapon_thread
@@ -244,7 +244,7 @@ text = Uses 100 Strain. {1.heal} health is divided evenly among all wounded on y
 
 [machine_wire]
 spell = machine_wire
-text = Holds a burning wire on the enemy: {1.total} damage over {duration}, and they are {2.percent} slower. Moving, another ability or a wall lets go.
+text = Holds a burning wire on the enemy: {1.total} damage over {duration}, and they are {2.percent} slower. Turning away, another ability or a wall lets go.
 auraText = {1.damage} damage every half second, and slower. It ends when the machine lets go.
 
 [machine_virus]
@@ -293,7 +293,7 @@ auraText = Hurts every 3 seconds, more with each mark. The curse user can set al
 
 [curse_cut]
 spell = curse_cut
-text = Weapon damage, and a mark on the enemy. There can be five.
+text = Leaps up to 8 yards for half your weapon damage, and leaves a mark on the enemy. There can be five. Every third one tears open.
 
 [curse_execute]
 spell = curse_execute
@@ -353,7 +353,7 @@ text = Tears rubble out of the ground and throws it: {1.damage} damage.
 
 [psychic_crush]
 spell = psychic_crush
-text = Holds the enemy under growing pressure for {duration}. The first second hurts for {1.damage}, and each one after it for {1.grows} more. Moving, another ability or a wall lets go.
+text = Holds the enemy under growing pressure for {duration}. The first second hurts for {1.damage}, and each one after it for {1.grows} more. Turning away, another ability or a wall lets go.
 auraText = Under growing pressure. It ends when the psychic lets go.
 
 [psychic_throw]
@@ -384,7 +384,7 @@ text = {1.damage} damage, and space gives way at the enemy's feet. After a secon
 
 [curse_mend]
 spell = curse_mend
-text = Heals a friend or yourself for {1.heal}. Moving cancels the cast.
+text = Heals a friend or yourself for {1.heal}. Moving in the second half cancels the cast.
 
 [curse_ward]
 spell = curse_ward
@@ -429,3 +429,47 @@ text = {1.damage} damage, and pushes the enemy up to {1.travelDistance} away.
 [psychic_dome]
 spell = psychic_dome
 text = A dome around you for {zone.duration}, {zone.radius} to each side. Whoever of your side stands in it takes {zone.softens} less damage from everybody outside.
+
+# The trial. Ours
+
+[psychic_catch]
+spell = psychic_catch
+text = For {duration} you catch the next ability that would hit you and throw it back. A catch also makes Crush ready at once. Nothing to catch, and it is wasted.
+auraText = Catches the next ability and throws it back.
+
+[psychic_ghost]
+spell = psychic_ghost
+text = Leaves your ghost where you stand for {zone.duration}. Use it again within 40 yards and you are back there. An enemy can wait for you at the ghost.
+
+[machine_sink]
+spell = machine_sink
+text = For {duration} the next ability that would hit you does nothing and becomes {1.triggers.1.gain} Heat instead. That also makes Launcher ready at once. Too hot already, and you overheat.
+auraText = The next ability becomes Heat.
+
+[machine_blur]
+spell = machine_blur
+text = {1.damage} damage, and three lines cross under the enemy. After {zone.duration} your afterimages rush along them, and each deals {zone.end.1.damage} damage to whoever is still on its line.
+
+[living_weapon_count]
+spell = living_weapon_count
+auraText = The third Slash sweeps everybody around you.
+
+[machine_count]
+spell = machine_count
+auraText = The third Strike goes off like a shell.
+
+[curse_count]
+spell = curse_count
+auraText = The third Cut tears open.
+
+[living_weapon_frenzy]
+spell = living_weapon_frenzy
+auraText = Extra blades repeat every Slash and Shard, more weakly.
+
+[machine_second_engine]
+spell = machine_second_engine
+auraText = Moving {1.change} faster, and nothing builds Heat.
+
+[psychic_weightless]
+spell = psychic_weightless
+auraText = The next Debris needs no time.

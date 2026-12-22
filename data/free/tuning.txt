@@ -1,0 +1,3 @@
+# Ours (the user, 22 December 2026): hiding behind a pillar stops a cast only during its first half.
+[tuning]
+lockPercent = 50

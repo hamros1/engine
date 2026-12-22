@@ -87,3 +87,41 @@ clip = 11
 
 [flinchCritical]
 clip = 12
+
+# Ours: larger movements, cut from the same libraries (see import.json).
+
+[strikeWide]
+clip = 40
+
+[strikeOverhead]
+clip = 41
+
+[strikeSpin]
+clip = 42
+
+[strikeSmash]
+clip = 43
+
+[strikeClaw]
+clip = 44
+
+[strikeDash]
+clip = 45
+
+[strikeCross]
+clip = 46
+
+[strikeShove]
+clip = 47
+
+[hurl]
+clip = 48
+
+[flinchThrown]
+clip = 49
+
+[pushBoth]
+clip = 51
+
+[raiseHand]
+clip = 50

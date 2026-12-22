@@ -198,6 +198,27 @@ psychic_rescue
 psychic_calm
 psychic_push
 psychic_dome
+psychic_catch
+psychic_caught
+psychic_ghost
+machine_sink
+machine_sunk
+machine_blur
+machine_blur_hit
+living_weapon_third
+living_weapon_count
+machine_training
+machine_count
+machine_third
+curse_count
+curse_third
+living_weapon_frenzy
+living_weapon_frenzy_blade
+machine_second_engine
+psychic_training
+psychic_weightless
+curse_ruin
+living_weapon_frenzy_shard
 
 [long files]        # longer than 500 lines. They may only shrink
 apps/rehearse/test/engine/apps/rehearse/test/world.d 1746

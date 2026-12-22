@@ -724,3 +724,75 @@ sound = spell
 spell = psychic_dome
 moment = launch
 sound = evasion
+
+# The trial. The choices are ours
+
+[living_weapon_third_land]
+spell = living_weapon_third
+moment = land
+sound = kidney_shot
+
+[living_weapon_frenzy_launch]
+spell = living_weapon_frenzy
+moment = launch
+sound = magic1
+
+[machine_third_land]
+spell = machine_third
+moment = land
+sound = kidney_shot
+
+[machine_second_engine_launch]
+spell = machine_second_engine
+moment = launch
+sound = spell
+
+[machine_sink_launch]
+spell = machine_sink
+moment = launch
+sound = evasion
+
+[machine_blur_launch]
+spell = machine_blur
+moment = launch
+sound = evasion
+
+[machine_blur_hit_land]
+spell = machine_blur_hit
+moment = land
+sound = kick
+
+[psychic_catch_launch]
+spell = psychic_catch
+moment = launch
+sound = evasion
+
+[psychic_ghost_launch]
+spell = psychic_ghost
+moment = launch
+sound = evasion
+
+[psychic_weightless_launch]
+spell = psychic_weightless
+moment = launch
+sound = magic1
+
+[curse_third_land]
+spell = curse_third
+moment = land
+sound = kidney_shot
+
+[curse_ruin_land]
+spell = curse_ruin
+moment = land
+sound = magic1
+
+[machine_sunk_land]
+spell = machine_sunk
+moment = land
+sound = magic1
+
+[psychic_caught_land]
+spell = psychic_caught
+moment = land
+sound = magic1

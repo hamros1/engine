@@ -44,7 +44,10 @@ void updateHeld(World world, ref Unit unit)
     {
         const spell = world.rules.spell(held);
         const target = &world.unit(heldBy(world, unit.id).target);
-        if (!unit.alive || !target.alive || unit.isCasting || isMoving(world, unit) || unit.tookOff || unit.travelled
+        // Ours: whoever may walk while holding must keep looking there.
+        const slipped = spell.castBreaks.has(CastBreak.move) ? isMoving(world, unit) || unit.tookOff || unit.travelled
+            : spell.flags.has(SpellFlag.facesTarget) && !faces(unit, *target, world.rules.combat.castArc);
+        if (!unit.alive || !target.alive || unit.isCasting || slipped
             || hasAura(world, unit, AuraKind.stun) || hasAura(world, unit, AuraKind.pacifySilence)
             || hasAura(world, unit, AuraKind.silence) && spell.flags.has(SpellFlag.silenceable)
             || !canSee(world, unit, *target) || !isClear(world, unit, *target)

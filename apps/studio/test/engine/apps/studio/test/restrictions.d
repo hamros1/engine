@@ -31,7 +31,7 @@ unittest // Check the packet itself before another client step, in both directio
     foreach (spell; [beam, slash])
     {
         const casting = spell == beam;
-        auto pair = new Pair(false, ClassId(casting ? 4 : 3), ClassId(casting ? 3 : 4), 5.25, "free");
+        auto pair = new Pair(false, ClassId(casting ? 4 : 3), ClassId(casting ? 3 : 4), casting ? 5.25 : 8.25, "free");
         press(pair, Key.tab);
         auto link = pair.connections[0];
         auto picture = &link.client.world;

@@ -159,31 +159,25 @@ unittest // Crippling Lunge: half speed for 3 s from the moment the tendril is t
     assert(from >= 8 && from <= 11 && until - from == 180);
 }
 
-unittest // Walking Beam: steps are free in the first half of 2.5 s / 1.24, 122 steps, and break the second.
+unittest // Steps are free in the first half of 2.5 s / 1.24, 122 steps, and break the second. With Walking Beam they are free in all of it.
 {
+    foreach (talent; [false, true])
     foreach (until; [59, 62])
     {
-        auto w = with_(caster, SpellId(85));
+        auto w = talent ? with_(caster, SpellId(85)) : duel(caster, 1, melee);
         Move walk = {direction: Vec3(0, 1, 0)}, stand;
         play(w, 1, order(one, walk));
         play(w, 1, order(one, walk), use(one, 59));
         assert(w.unit(one).isCasting && w.unit(one).cast_.length == Ticks(122));
         foreach (i; 0 .. until)
             play(w, 1, order(one, walk));
-        assert(w.unit(one).isCasting == (until == 59));
+        assert(w.unit(one).isCasting == (talent || until == 59));
         const at = w.unit(one).body_.position;
         play(w, 1, order(one, stand));
         play(w, 80);
-        assert(!w.unit(one).isCasting && (w.unit(two).health < w.unit(two).stat(Stat.maxHealth)) == (until == 59), "the Beam");
+        assert(!w.unit(one).isCasting && (w.unit(two).health < w.unit(two).stat(Stat.maxHealth)) == (talent || until == 59), "the Beam");
         assert(at.y > 5);
     }
-    // Without the talent the first step breaks it.
-    auto w = duel(caster, 1, melee);
-    Move walk = {direction: Vec3(0, 1, 0)};
-    play(w, 1, use(one, 59));
-    assert(w.unit(one).isCasting);
-    play(w, 1, order(one, walk));
-    assert(!w.unit(one).isCasting);
 }
 
 unittest // Hungry Beam: a tenth more on whoever carries Infest.

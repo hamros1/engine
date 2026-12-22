@@ -36,7 +36,7 @@ enum CastResult : ubyte
     needsComboPoints = 19, dropped = 20, cannotMove = 21, needsShield = 22, needsMarks = 23,
 }
 
-enum HitOutcome : ubyte { hit = 1, critical = 2, miss = 3, dodge = 4, parry = 5, immune = 6 }
+enum HitOutcome : ubyte { hit = 1, critical = 2, miss = 3, dodge = 4, parry = 5, immune = 6, countered = 7 }
 @FlagBytes(1) enum HitFlag : ubyte { periodic = 0, offHand = 1, triggered = 2, heal = 3 }
 enum AuraChange : ubyte { applied = 1, expired = 2, replaced = 3, broken = 4, removed = 5, died = 6 }
 enum MatchPhase : ubyte { waiting = 1, running = 2, over = 3 }

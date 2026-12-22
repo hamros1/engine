@@ -467,6 +467,26 @@ The caster has only Twin Lunge in the last row until Lunge can go to an ally. Ea
 - Fights of two against two between computers, each with a living weapon's melee, against the machine's melee and a living weapon's caster: the curse healer won 4 of 10, the support 7 of 10, and the living weapon's healer 3 of 10. They lasted 17 to 65 s, and up to 124 s with the living weapon's healer.
 - **Lines in `tools/approved.txt`:** the classes `curse_healer` and `psychic_support`, `curse_` with `mend`, `ward`, `tithe`, `cleanse`, `return`, and `psychic_` with `pulse`, `shield`, `rescue`, `calm`, `push`, `dome`.
 
+**The trial** (22 December 2026). The user approved its contents ("Proceed", "I approve the new proc designs"). Names and numbers are mine; AP is attack power, SP spell power.
+
+| New | Numbers |
+|---|---|
+| **Ghost** (psychic, 7) | 10 s, back from up to 40 yards after half a second, 25 s cooldown from the return on. No global cooldown |
+| **Catch** (psychic, 9), **Heat Sink** (machine melee, 9) | Up for 1 s, 12 s cooldown. Catch throws the ability back and makes Crush ready. Heat Sink turns it into 30 Heat and makes Launcher ready |
+| **Blur** (machine melee, 7) | 20 yards, 300, then after 1.5 s 1,100 on each of three lines, 14 yards long and 2 wide. 18 s cooldown, 20 Heat |
+| **Leap** of Slash, Strike and Cut | From 8 yards. Global cooldown 1 s for the melee attacks. Weapon damage less 120, 150 and 700; Hamstring less 300 |
+| **Every third** of them | Living weapon 600 within 6 yards, machine 1,200, curse user 650 |
+| **Frenzy** (living weapon) | 1 in 20 for each Slash or Shard: for 8 s each is repeated for 400 or 500 |
+| **Second Engine** (machine) | 1 in 20: 6 s, 30% faster, no Heat |
+| **Weightless** (psychic) | 1 in 20 for each Debris: the next two need no cast, within 12 s |
+| **Ruin** (curse user) | 1 in 20 for each Cut, Hex, Execute or Detonate: 400, 7.5% AP and 30% SP, and two marks |
+| **Casting on the move** | Always: Debris, Crush, Wire. First half: Beam, Graft, Mend. Never: Grip and the ultimates |
+| **Walls** | From half of a cast on, hiding no longer saves |
+
+Thirty fights between computers for each pair, on `main` and now: they last 14 to 20 s, where many took 20 to 40. The curse user's melee and the living weapon's melee now win all 30 against the living weapon's caster (14 and 26 before),
+and the living weapon's melee all 30 against the psychic (24 before). The psychic wins 9 instead of 2 of 30 against the curse user's melee. **The leaps make it hard for a caster to get away. Look at that first when you play.**
+**Lines in `tools/approved.txt`:** `psychic_` with `catch`, `caught`, `ghost`, `training`, `weightless`; `machine_` with `sink`, `sunk`, `blur`, `blur_hit`, `training`, `count`, `third`, `second_engine`; `living_weapon_` with `third`, `count`, `frenzy`, `frenzy_blade`, `frenzy_shard`; `curse_` with `count`, `third`, `ruin`.
+
 **A third review,** of the psychic and the two who help, found six faults and no crash. All are repaired: Shockwave and Collapse moved enemies who were held. Cleanse and Calm went by the wrong
 property, so the root of Burst stayed and Bind came off. Tithe paid nothing for the blow that kills. Pull on a friend who is held was wasted, and is refused now (my choice). Shockwave's description did not say that you must step off its middle. No test checked that the Dome helps only its own side.
 **New key:** `dispel` on a spell, moved there from `spell_looks`. Magic, by my choice: Infest, Burst and its root, Pin, Tether, Virus, Flash, System Crash, the curse marks, Seal's chains, Silence, Tithe, Grip. **New group:** repeated silences get shorter, as in WoW.

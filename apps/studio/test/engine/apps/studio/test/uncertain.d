@@ -306,13 +306,13 @@ unittest // A missing standing jump must not suppress a legal Beam or predict a 
     assert(client.world.casts.shown.spell == beam && client.world.casts.shown.requestNumber == 1);
 }
 
-unittest // At 4.75 yards the extra 0.144545 vertical yards cross the five-yard melee limit.
+unittest // At 7.8566 yards the extra 0.144545 vertical yards cross the eight yards of Slash.
 {
     import engine.core.math : length;
 
     foreach (reverse; [false, true])
     {
-        auto pair = new Pair(false, melee, caster, 4.75, "free");
+        auto pair = new Pair(false, melee, caster, 7.8566, "free");
         press(pair, Key.tab);
         auto link = pair.connections[0];
         auto picture = &link.client.world;
@@ -328,7 +328,7 @@ unittest // At 4.75 yards the extra 0.144545 vertical yards cross the five-yard 
         const physical = link.view.world.unit(first).body_.position;
         const shown = pair.windows[0].feet(first);
         assert(!picture.own.movementUncertain && physical == at.body_.position && shown == picture.own.shown);
-        assert((length(target - physical) <= 5) == !reverse && (length(target - shown) <= 5) == reverse);
+        assert((length(target - physical) <= 8) == !reverse && (length(target - shown) <= 8) == reverse);
         assert(pair.windows[0].screen.slots[0].tooFar == reverse);
         press(pair, Key.digit1);
         assert(abs(picture.casts.shown.globalLeft(link.client.nowMs) - (reverse ? 0 : 1000)) < 1e-9);

@@ -35,3 +35,23 @@ id = 22
 
 [curse_cut]
 id = 23
+
+# The trial. Ours
+
+[machine_strike]
+id = 24
+
+[machine_launcher]
+id = 25
+
+[psychic_crush]
+id = 26
+
+[psychic_debris]
+id = 27
+
+[curse_ruining]
+id = 28
+
+[curse_ruin]
+id = 29

@@ -48,7 +48,7 @@ Descriptions, not names. A dash means that the class does not have the role. [Ch
 | **Psychic** | Akira | – | Telekinesis, crushing, shockwaves | Shields and moving allies |
 | **Curse user** | Jujutsu Kaisen, Naruto | Cursed weapons and fists | Elemental techniques, sealed-off areas | Healing techniques |
 
-Order: the living weapon as melee and caster, then its healer, then the machine body. Only the living weapon's melee and caster are worked out. Nobody fills in the others but the user.
+Order: the living weapon as melee and caster, then its healer, then the machine body. Only the living weapon's melee and caster are worked out. Claude proposes the others, and the user approves them (the user, 22 December 2026).
 For them there is one agreed idea each, and [sketches](#sketches-of-the-other-three-classes) that are not decided.
 
 ## The first class: the living weapon

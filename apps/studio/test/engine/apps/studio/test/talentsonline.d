@@ -74,7 +74,7 @@ unittest // A Beam that starts while walking: the press goes through at once, fo
         const from = server.unit(me).body_.position.y;
         t.run(delay ? 30 : 10);
         assert(server.unit(me).cast_.spell == SpellId(59) && abs(server.unit(me).body_.position.y - from) > 0.5f);
-        assert(t.fight.screen.player.cast_.active && t.fight.screen.player.cast_.standFrom == 0.5f);
+        assert(t.fight.screen.player.cast_.active && t.fight.screen.player.cast_.standFrom == 1);
         t.pair.key(0, Key.q, false);
         int steps;
         while (server.unit(me).isCasting && ++steps < 200)

@@ -145,7 +145,7 @@ impact = launcher_impact
 
 [machine_hamstring]
 spell = machine_hamstring
-impact = strike_impact
+impact = low_impact
 
 [machine_vent]
 spell = machine_vent
@@ -363,6 +363,7 @@ broken = harden_broken
 [psychic_collapse]
 spell = psychic_collapse
 impact = collapse_impact
+ground = collapse_place
 
 [psychic_collapse_pull]
 spell = psychic_collapse_pull
@@ -418,3 +419,84 @@ impact = throw_impact
 [psychic_dome]
 spell = psychic_dome
 launch = dome_launch
+
+# The trial. Ours
+
+[living_weapon_count]
+spell = living_weapon_count
+state = living_weapon_count_state
+
+[living_weapon_third]
+spell = living_weapon_third
+impact = third_impact
+
+[living_weapon_frenzy]
+spell = living_weapon_frenzy
+state = frenzy_state
+
+[living_weapon_frenzy_blade]
+spell = living_weapon_frenzy_blade
+impact = frenzy_impact
+
+[living_weapon_frenzy_shard]
+spell = living_weapon_frenzy_shard
+impact = shard_impact
+
+[machine_count]
+spell = machine_count
+state = machine_count_state
+
+[machine_third]
+spell = machine_third
+impact = machine_third_impact
+
+[machine_second_engine]
+spell = machine_second_engine
+state = engine_state
+
+[machine_sink]
+spell = machine_sink
+state = sink_state
+
+[machine_sunk]
+spell = machine_sunk
+impact = sunk_impact
+
+[machine_blur]
+spell = machine_blur
+launch = blur_launch
+impact = strike_impact
+ground = blur_place
+
+[machine_blur_hit]
+spell = machine_blur_hit
+impact = blur_impact
+
+[psychic_catch]
+spell = psychic_catch
+state = catch_state
+
+[psychic_caught]
+spell = psychic_caught
+impact = caught_impact
+
+[psychic_ghost]
+spell = psychic_ghost
+launch = ghost_launch
+ground = ghost_place
+
+[psychic_weightless]
+spell = psychic_weightless
+state = weightless_state
+
+[curse_count]
+spell = curse_count
+state = curse_count_state
+
+[curse_third]
+spell = curse_third
+impact = curse_third_impact
+
+[curse_ruin]
+spell = curse_ruin
+impact = ruin_impact

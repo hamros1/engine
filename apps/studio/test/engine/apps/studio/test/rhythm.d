@@ -20,7 +20,8 @@ import engine.game.step;
 import engine.game.unit;
 import engine.game.uses : spendUse, stored, restoreUse;
 import engine.game.world : World;
-import std.algorithm : any, count, canFind;
+import std.algorithm : any, count, canFind, filter;
+import std.array : array;
 import std.sumtype : match;
 
 private enum melee = ClassId(3), caster = ClassId(4);
@@ -140,7 +141,7 @@ unittest // Only a launched cast that started with the bonus consumes that serie
     assert(result(w, beam) == Outcome.miss && !on(w, first, fast).id);
 }
 
-unittest // The instant keeps its cost, 1.5 s global and its own cooldown, even moving.
+unittest // The instant keeps its cost, 1 s global and its own cooldown, even moving.
 {
     auto w = duel(melee);
     auto a = &w.unit(first);
@@ -151,7 +152,7 @@ unittest // The instant keeps its cost, 1.5 s global and its own cooldown, even 
     assert(whyNot(w, *a, impale, other, false) == CastFailure.none);
     play(w, 1, use(first, 55));
     assert(!a.isCasting && !on(w, first, instant).id && a.powers[Power.growths].whole == growthsLeft(w, impale));
-    assert(a.globalCooldownEnds == Tick(91));
+    assert(a.globalCooldownEnds == Tick(61));
     assert(cooldownEnds(*a, w.rules.spell(impale)) == Tick(1 + cooldownSteps(w, impale)));
 }
 
@@ -361,7 +362,7 @@ unittest // Both stack rows. Replace the smaller light at three, follow each han
             trigger(w, w.unit(unit), id, unit);
             fx.states.advance(w, 0);
             const size = n == 3 ? 0.45f : 0.25f;
-            fx.states.items = fx.ofSpells;
+            fx.states.items = fx.ofSpells.filter!(s => s.row.kind == Kind.glow).array;       // the ready blade is a shape of its own
             const lights = fx.states.items;
             assert(lights.length == (n == 1 ? 1 : 2));
             assert(lights.count!(s => s.row.point == Point.mainHand) == 1);

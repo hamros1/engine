@@ -74,6 +74,7 @@ private Pair ready(Bodies bodies)
     press(pair, Key.digit2, 70);
     foreach (_; 0 .. 3)
         press(pair, Key.digit1, 70);
+    pair.run(40);                       // the last blow has to land and let go
     assert(pair.windows[0].screen.slots[2].glows);
     return pair;
 }
@@ -176,9 +177,8 @@ unittest // Loss, 100 ms each way. A repeat during the thrust or while held cann
 {
     auto bodies = Bodies.load();
     const once = delayed(bodies, 0);
-    checkContact(once[0], bodies, 1, 17);
-    // The lost packets split this step: its observer hears of the hit one frame after the swing arrives.
-    checkContact(once[1], bodies, 13, 18, 19);
+    checkContact(once[0], bodies, 1, 13);
+    checkContact(once[1], bodies, 13, 18);
     foreach (repeat; [4u, 11u])
     {
         const twice = delayed(bodies, repeat);

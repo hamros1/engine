@@ -1,7 +1,9 @@
 /// Persistent kits come from the current aura list, including a full picture on entry.
 module engine.client.view.states;
 
+import engine.client.view.attachments : Points;
 import engine.client.view.moves : Moves;
+import engine.core.math : length, Vec3;
 import engine.client.view.visuals : Kind, KitEffectDef, Visual, VisualTables;
 import engine.core.time : toMs;
 import engine.game.defs : SpellId;
@@ -11,6 +13,7 @@ import engine.game.unit : UnitId;
 import engine.game.powers : stageOf;
 import engine.game.world : World;
 import std.algorithm : any, max, min, remove;
+import std.math : PI, sin;
 
 struct State
 {
@@ -22,6 +25,13 @@ struct State
     float snapsAt = 0;          /// of a tether, yards from its caster
     uint fall;
     bool seen, lit;
+    Vec3 last;                  /// where it left its last afterimage
+
+    /// Around 1, for what beats.
+    float beat() const
+    {
+        return row.speed ? 1 + 0.18f * sin(2 * float(PI) * row.speed * age / 1000) : 1;
+    }
 
     float growth() const
     {
@@ -36,6 +46,27 @@ struct States
     SpellLanded[] landed;
     Visual[] ends;
     CastLaunched[] interrupts;
+    private float[] hovers;     /// yards, of every body
+
+    float hover(UnitId id) const @safe
+    {
+        return id.value <= hovers.length ? hovers[id.value - 1] : 0;
+    }
+
+    /// Whoever moves fast enough leaves a picture of itself every few steps.
+    void leaveBehind(const Points[] points)
+    {
+        foreach (ref s; items)
+            if (s.row.kind == Kind.afterimage)
+            {
+                const at = points[s.target.value - 1].feet;
+                if (length(at - s.last) < s.row.length)
+                    continue;
+                if (s.last != Vec3.init)
+                    ends ~= Visual(s.row, s.target, s.target);
+                s.last = at;
+            }
+    }
 
     void begin(UnitId target)
     {
@@ -69,6 +100,7 @@ struct States
 
     void arrange(const Moves moves)
     {
+        hovers = null;
         foreach (ref s; items)
         {
             s.target = moves.now(s.target);
@@ -163,6 +195,16 @@ struct States
                         if (s.target == unit.id && s.slot == aura.id)
                             s.snapsAt = tie.snapsAt;
             }
+        }
+        hovers.length = world.units.length;
+        foreach (i, ref height; hovers)
+        {
+            enum float climbs = 2.5f;       // ours, yards a second
+            float wanted = 0;
+            foreach (ref s; items)
+                if (s.target == world.units[i].id && s.seen)
+                    wanted = max(wanted, tables.kit(s.row.kit).hoverYards);
+            height = wanted > height ? min(wanted, height + climbs * seconds) : max(wanted, height - climbs * seconds);
         }
         landed = null;
         items = items.remove!(s => world.ended || !world.unit(s.target).alive ||

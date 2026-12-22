@@ -7,10 +7,10 @@ id = 2
 
 [beam_impact]
 id = 3
-freezeMs = 80
-shakeMs = 150
-shakeYards = 0.05
-shakeHz = 20
+freezeMs = 110
+shakeMs = 260
+shakeYards = 0.09
+shakeHz = 15
 criticalSize = 1.3
 criticalLight = 1.3
 
@@ -24,10 +24,10 @@ holdMs = 500
 
 [impale_impact]
 id = 6
-freezeMs = 80
-shakeMs = 150
-shakeYards = 0.05
-shakeHz = 20
+freezeMs = 130
+shakeMs = 260
+shakeYards = 0.09
+shakeHz = 15
 criticalSize = 1.3
 criticalLight = 1.3
 
@@ -41,6 +41,10 @@ criticalLight = 1.3
 id = 8
 criticalSize = 1.3
 criticalLight = 1.3
+freezeMs = 45
+shakeMs = 90
+shakeYards = 0.025
+shakeHz = 20
 
 [rend_launch]
 id = 9
@@ -209,16 +213,19 @@ id = 51
 
 [strike_impact]
 id = 52
-freezeMs = 30
+freezeMs = 50
+shakeMs = 90
+shakeYards = 0.03
+shakeHz = 20
 
 [rush_launch]
 id = 53
 
 [rush_impact]
 id = 54
-freezeMs = 50
-shakeMs = 140
-shakeYards = 0.05
+freezeMs = 90
+shakeMs = 200
+shakeYards = 0.07
 shakeHz = 18
 
 [launcher_aim]
@@ -232,15 +239,15 @@ shakeHz = 16
 
 [launcher_impact]
 id = 57
-freezeMs = 60
-shakeMs = 220
-shakeYards = 0.08
-shakeHz = 16
+freezeMs = 110
+shakeMs = 320
+shakeYards = 0.11
+shakeHz = 14
 
 [vent_launch]
 id = 58
-shakeMs = 200
-shakeYards = 0.06
+shakeMs = 320
+shakeYards = 0.1
 shakeHz = 14
 
 [overdrive_state]
@@ -341,12 +348,20 @@ id = 88
 
 [cut_impact]
 id = 89
+freezeMs = 45
+shakeMs = 90
+shakeYards = 0.025
+shakeHz = 20
 
 [execute_launch]
 id = 90
 
 [execute_impact]
 id = 91
+freezeMs = 130
+shakeMs = 260
+shakeYards = 0.09
+shakeHz = 15
 
 [chain_impact]
 id = 92
@@ -371,6 +386,10 @@ id = 98
 
 [detonate_impact]
 id = 99
+freezeMs = 90
+shakeMs = 260
+shakeYards = 0.08
+shakeHz = 15
 
 [circle_state]
 id = 100
@@ -400,21 +419,35 @@ id = 107
 
 [debris_impact]
 id = 108
+freezeMs = 50
+shakeMs = 140
+shakeYards = 0.045
+shakeHz = 18
 
 [crush_state]
 id = 109
 
 [throw_impact]
 id = 110
+freezeMs = 60
+shakeMs = 220
+shakeYards = 0.07
+shakeHz = 16
 
 [psychic_wall_impact]
 id = 111
+shakeMs = 260
+shakeYards = 0.09
+shakeHz = 15
 
 [grip_state]
 id = 112
 
 [wave_launch]
 id = 113
+shakeMs = 240
+shakeYards = 0.06
+shakeHz = 14
 
 [wave_impact]
 id = 114
@@ -427,6 +460,10 @@ id = 116
 
 [collapse_burst]
 id = 117
+freezeMs = 90
+shakeMs = 460
+shakeYards = 0.14
+shakeHz = 12
 
 # The two who help. Ours
 
@@ -462,3 +499,105 @@ id = 127
 
 [dome_launch]
 id = 128
+
+# The trial. A hit holds both for a moment, and the heavier it is the longer. Ours
+
+[living_weapon_count_state]
+id = 129
+
+[third_impact]
+id = 130
+freezeMs = 120
+shakeMs = 260
+shakeYards = 0.09
+shakeHz = 15
+
+[frenzy_state]
+id = 131
+
+[frenzy_impact]
+id = 132
+freezeMs = 20
+
+[low_impact]
+id = 133
+freezeMs = 40
+shakeMs = 90
+shakeYards = 0.03
+shakeHz = 20
+
+[machine_count_state]
+id = 134
+
+[machine_third_impact]
+id = 135
+freezeMs = 120
+shakeMs = 260
+shakeYards = 0.09
+shakeHz = 15
+
+[engine_state]
+id = 136
+
+[sink_state]
+id = 137
+
+[sunk_impact]
+id = 138
+freezeMs = 90
+shakeMs = 160
+shakeYards = 0.05
+shakeHz = 18
+
+[blur_launch]
+id = 139
+
+[blur_place]
+id = 140
+
+[blur_impact]
+id = 141
+freezeMs = 70
+shakeMs = 180
+shakeYards = 0.06
+shakeHz = 18
+
+[collapse_place]
+id = 142
+
+[catch_state]
+id = 143
+
+[caught_impact]
+id = 144
+freezeMs = 90
+shakeMs = 160
+shakeYards = 0.05
+shakeHz = 18
+
+[ghost_place]
+id = 145
+
+[ghost_launch]
+id = 146
+
+[weightless_state]
+id = 147
+hoverYards = 0.7
+
+[curse_count_state]
+id = 148
+
+[curse_third_impact]
+id = 149
+freezeMs = 120
+shakeMs = 260
+shakeYards = 0.09
+shakeHz = 15
+
+[ruin_impact]
+id = 150
+freezeMs = 160
+shakeMs = 380
+shakeYards = 0.13
+shakeHz = 13

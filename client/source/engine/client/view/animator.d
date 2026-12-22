@@ -171,7 +171,7 @@ struct Animator
         wound = &entry.variations[random.below(cast(uint) entry.variations.length)];
         woundTime = 0;
         const stands = (travel.forced || unit.velocity.x == 0 && unit.velocity.y == 0) && unit.medium == Medium.ground;
-        woundAll = motion == Motion.flinch && stands || !acting && (locomotion.base.motion == Motion.idle || isReady(locomotion.base.motion));
+        woundAll = motion == Motion.flinch && stands || motion == Motion.flinchThrown || !acting && (locomotion.base.motion == Motion.idle || isReady(locomotion.base.motion));
     }
 
     /// A refusal must not cancel an intervening action or let a queued strike play later.

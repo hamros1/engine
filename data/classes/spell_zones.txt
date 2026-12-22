@@ -116,3 +116,23 @@ shape = circle
 radius = 8
 softens = 50  # As 354654
 durationMs = 8000
+
+[psychic_ghost]
+spell = psychic_ghost
+start = launched
+shape = circle
+radius = 1
+returns = 40
+restMs = 500
+durationMs = 10000
+
+[machine_blur]
+spell = machine_blur
+start = launched
+shape = line
+place = target
+length = 14
+width = 2
+count = 3
+durationMs = 1500
+endSpell = machine_blur_hit
