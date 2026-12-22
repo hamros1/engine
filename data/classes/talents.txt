@@ -71,3 +71,27 @@ id = 12
 class = living_weapon_melee
 row = movement
 spell = living_weapon_the_hunt
+
+# Vows, for every class
+
+[rooted_vow]
+id = 13
+row = vow
+spell = rooted_vow
+
+[open_vow]
+id = 14
+row = vow
+spell = open_vow
+
+[late_vow]
+id = 15
+row = vow
+spell = late_vow
+laterMs = 30000
+laterSpell = late_vow_kept
+
+[blood_vow]
+id = 16
+row = vow
+spell = blood_vow

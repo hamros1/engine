@@ -69,16 +69,16 @@ unittest // An ability gets a new key. While the field waits nothing is cast, an
         t.tap(Key.tab);
         assert(!t.fight.screen.hasTarget);          // the screen has the keyboard
         t.click(field(firstSlot, 0));
-        t.tap(Key.g);
+        t.tap(Key.h);
         t.click(okay);
-        assert(kept == "slot1 = g\n" && t.first(firstSlot) == "G");
+        assert(kept == "slot1 = h\n" && t.first(firstSlot) == "H");
         t.tap(Key.tab);
         t.run(3);
         assert(t.fight.screen.hasTarget && t.growths == 4);
         t.tap(Key.digit1);
         t.run(20);
         assert(t.growths == 4);
-        t.tap(Key.g);
+        t.tap(Key.h);
         t.run(20);
         assert(t.growths < 4);
     }

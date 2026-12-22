@@ -269,6 +269,15 @@ offset = -42, -12
 picture = interface/targetingframe/ui-classes-circles
 clickable = true
 
+# Beside it, under each other: the cooldowns of an enemy who shows them. Ours
+[target_cooldowns]
+screen = target
+name = cooldowns
+kind = frame
+size = 20, 20
+point = topLeft
+offset = 240, -18
+
 [target_controls]
 screen = target
 name = controls
@@ -2082,7 +2091,7 @@ kind = frame
 strata = high
 hidden = true
 clickable = true
-size = 372, 40
+size = 372, 56
 point = right
 offset = -16, 0
 
@@ -2113,6 +2122,17 @@ point = top
 offset = 0, -14
 style = medium
 text = Talents
+
+# The five stats of the class, 5 is ordinary
+[talents_stats]
+screen = talents
+name = stats
+kind = text
+layer = artwork
+point = top
+offset = 0, -34
+style = small
+text = {name} {value}
 
 [talents_choose]
 screen = talents
@@ -2158,6 +2178,24 @@ hidden = true
 point = top
 style = small
 text = Waits for its row
+
+[talents_perhaps]
+screen = talents
+name = perhaps
+kind = text
+hidden = true
+point = top
+style = small
+text = A vow, or none. Until you first fight
+
+[talents_missed]
+screen = talents
+name = missed
+kind = text
+hidden = true
+point = top
+style = small
+text = No vow in this match
 
 [talentHead_root]
 screen = talentHead

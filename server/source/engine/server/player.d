@@ -12,7 +12,7 @@ import engine.game.world : World;
 import engine.protocol;
 import engine.protocol.schema : Channel;
 import engine.server.controls : ControlNews;
-import engine.server.cooldowns : Timers;
+import engine.server.cooldowns : OpenTimers, Timers;
 import engine.server.intent : InputQueue;
 import engine.server.stops : StopEvidence;
 import engine.server.talents : TalentNews;
@@ -62,6 +62,7 @@ package struct Player
     Tick globalEnds;                    /// as last told
     Timers timers;
     TalentNews talents;
+    OpenTimers opened;                  /// of enemies who show theirs
     ControlNews controls;
     Outgoing[] outgoing;
 

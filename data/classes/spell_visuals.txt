@@ -500,3 +500,63 @@ impact = curse_third_impact
 [curse_ruin]
 spell = curse_ruin
 impact = ruin_impact
+
+# Release looks like what each of the four is. The state is chosen by the class it is on. Ours
+
+[full_release]
+spell = full_release
+launch = release_launch
+
+[release_living_weapon_melee]
+spell = full_release
+class = living_weapon_melee
+state = release_living_weapon
+
+[release_living_weapon_caster]
+spell = full_release
+class = living_weapon_caster
+state = release_living_weapon
+
+[release_living_weapon_healer]
+spell = full_release
+class = living_weapon_healer
+state = release_living_weapon
+
+[release_machine_melee]
+spell = full_release
+class = machine_melee
+state = release_machine
+
+[release_machine_caster]
+spell = full_release
+class = machine_caster
+state = release_machine
+
+[release_psychic_caster]
+spell = full_release
+class = psychic_caster
+state = release_psychic
+
+[release_psychic_support]
+spell = full_release
+class = psychic_support
+state = release_psychic
+
+[release_curse_melee]
+spell = full_release
+class = curse_melee
+state = release_curse
+
+[release_curse_caster]
+spell = full_release
+class = curse_caster
+state = release_curse
+
+[release_curse_healer]
+spell = full_release
+class = curse_healer
+state = release_curse
+
+[release_spent]
+spell = release_spent
+state = spent_state

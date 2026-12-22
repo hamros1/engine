@@ -17,6 +17,7 @@ import engine.game.marks : marksOn;
 import engine.game.sight : isSmoked;
 import engine.game.space : canSee, distance, limitsOf, mayAttack, mayHelp;
 import engine.game.step : ChooseTalent, Command, StopCasting, UseSpell;
+import engine.game.talents : isFor;
 import engine.game.unit : Unit, UnitId;
 import engine.game.world : World;
 import engine.game.zones : inside;
@@ -128,9 +129,12 @@ final class Practice
         Command[] choices;
         foreach (ref row; world.rules.tables.talentRows)
         {
-            auto options = world.rules.tables.talents.filter!(talent => talent.class_ == unit.class_ && talent.row == row.id).array;
-            if (options.length)
-                choices ~= Command(unit.id, typeof(Command.action)(ChooseTalent(options[dice.below(cast(uint) options.length)].id)));
+            auto options = world.rules.tables.talents.filter!(talent => isFor(talent, unit.class_) && talent.row == row.id).array;
+            if (!options.length)
+                continue;
+            const pick = dice.below(cast(uint) options.length + row.beforeFighting);      // what may stay empty sometimes does
+            if (pick < options.length)
+                choices ~= Command(unit.id, typeof(Command.action)(ChooseTalent(options[pick].id)));
         }
         return choices;
     }

@@ -3,11 +3,12 @@ module engine.server.cooldowns;
 
 import engine.core.time : Tick;
 import engine.game.cast_ : freeFrom;
-import engine.game.defs : SpellId;
-import engine.game.unit : Stored, Unit;
+import engine.game.auras : hasAura;
+import engine.game.defs : AuraKind, SpellId;
+import engine.game.unit : Stored, Unit, UnitId;
 import engine.game.uses : mostUses, stored;
 import engine.game.world : World;
-import engine.protocol.messages : Cooldown;
+import engine.protocol.messages : Cooldown, OpenCooldowns;
 import engine.server.translate : msUntil;
 
 package struct Timers
@@ -41,5 +42,32 @@ package struct Timers
             ready[id] = free;
         }
         return list;
+    }
+}
+
+/// The cooldowns of enemies who show theirs. Whoever is out of sight is told anew when they come back.
+package struct OpenTimers
+{
+    private Timers[uint] told;      /// by unit
+
+    OpenCooldowns[] changes(const World world, UnitId who, scope bool delegate(UnitId) @safe knows,
+        scope const(SpellId)[] delegate(UnitId) @safe spellsOf) @safe
+    {
+        OpenCooldowns[] news;
+        foreach (ref unit; world.units)
+        {
+            uint number = unit.id.value;
+            if (unit.side == world.unit(who).side || !knows(unit.id) || !hasAura(world, unit, AuraKind.revealed))
+            {
+                told.remove(number);
+                continue;
+            }
+            auto timers = number in told ? told[number] : Timers.init;
+            const list = timers.changes(world, unit, spellsOf(unit.id));
+            told[number] = timers;
+            if (list.length)
+                news ~= OpenCooldowns(cast(uint) world.now.number, cast(ushort) number, list.dup);
+        }
+        return news;
     }
 }

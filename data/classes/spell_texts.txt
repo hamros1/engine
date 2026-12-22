@@ -473,3 +473,36 @@ auraText = Moving {1.change} faster, and nothing builds Heat.
 [psychic_weightless]
 spell = psychic_weightless
 auraText = The next Debris needs no time.
+
+[rooted_vow]
+spell = rooted_vow
+text = You cannot Dash in this match. You deal {1.change} more damage and heal {2.change} more.
+auraText = Cannot Dash. Deals {1.change} more damage and heals {2.change} more.
+
+[open_vow]
+spell = open_vow
+text = Your enemies see your cooldowns, which are {1.change} shorter.
+auraText = Enemies see the cooldowns, which are {1.change} shorter.
+
+[late_vow]
+spell = late_vow
+text = You deal {1.change} less damage in the first {later.time} of the match, and {later.1.change} more after that.
+auraText = Dealing {1.change} less damage. After the first {later.time} of the match, {later.1.change} more.
+
+[late_vow_kept]
+spell = late_vow_kept
+auraText = Dealing {1.change} more damage.
+
+[blood_vow]
+spell = blood_vow
+text = Each ability with a cooldown costs you {1.change} of your health, but never your life. Your class power comes {2.change} faster.
+auraText = Each ability with a cooldown costs {1.change} of all health. Class power comes {2.change} faster.
+
+[full_release]
+spell = full_release
+text = Only at {belowHealth} of your health or less, and once in a match. For {duration} you deal {1.change} more damage, heal {2.change} more, run {3.change} faster and get {4.change} more of your class power. Then you are spent for {sets.duration}: {sets.1.change} less damage, {sets.2.change} slower, and no class power.
+auraText = Dealing {1.change} more damage, healing {2.change} more and running {3.change} faster, with {4.change} more class power. Spent afterwards.
+
+[release_spent]
+spell = release_spent
+auraText = Dealing {1.change} less damage and running {2.change} slower. No class power.

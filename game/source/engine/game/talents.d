@@ -2,9 +2,9 @@
 module engine.game.talents;
 
 import engine.core.time : fromMs, Tick;
-import engine.game.auras : addPassive;
+import engine.game.auras : addPassive, removeAuras;
 import engine.game.defs;
-import engine.game.events : TalentGained;
+import engine.game.events : AuraEnd, TalentGained;
 import engine.game.rules : Rules;
 import engine.game.stats : refreshStats;
 import engine.game.unit : Unit;
@@ -28,11 +28,23 @@ TalentId inRow(const Rules rules, const TalentId[] from, TalentRowId row) pure
     return TalentId.init;
 }
 
+/// The passive spell that this talent is now.
+SpellId spellOf(const Rules rules, TalentId id, Tick now) pure
+{
+    const def = rules.talent(id);
+    return def.laterSpell && now >= Tick.init + fromMs(def.laterMs) ? def.laterSpell : def.spell;
+}
+
+bool isFor(const ref TalentDef def, ClassId class_) pure
+{
+    return !def.class_ || def.class_ == class_;
+}
+
 /// From a player, so nothing in it is trusted. While the row is closed the choice is only a plan and can change. Then it is final.
 void choose(World world, ref Unit unit, TalentId id)
 {
     const def = world.rules.findTalent(id);
-    if (!def || def.class_ != unit.class_ || inRow(world.rules, unit.talents, def.row))
+    if (!def || !isFor(*def, unit.class_) || world.rules.talentRow(def.row).beforeFighting && unit.hasFought || inRow(world.rules, unit.talents, def.row))
         return;
     const row = def.row;
     unit.planned = unit.planned.filter!(other => world.rules.talent(other).row != row).array ~ id;
@@ -50,8 +62,23 @@ void openRows(World world, ref Unit unit)
             continue;
         unit.planned = unit.planned.filter!(other => other != id).array;
         unit.talents ~= id;
-        addPassive(world.rules, unit, world.rules.talent(id).spell, world.lastAuraId);
+        addPassive(world.rules, unit, spellOf(world.rules, id, world.now), world.lastAuraId);
         refreshStats(world.rules, unit);
         world.emit(TalentGained(unit.id, id));
+    }
+}
+
+/// A talent that becomes another passive does so in the step when its time comes.
+void ripen(World world, ref Unit unit)
+{
+    foreach (id; unit.talents)
+    {
+        const def = world.rules.talent(id);
+        if (!def.laterSpell || world.now != Tick.init + fromMs(def.laterMs))
+            continue;
+        const old = def.spell;
+        removeAuras(world, unit, AuraEnd.replaced, (const ref aura) => aura.spell == old);
+        addPassive(world.rules, unit, def.laterSpell, world.lastAuraId);
+        refreshStats(world.rules, unit);
     }
 }

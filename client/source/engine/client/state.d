@@ -3,6 +3,7 @@ module engine.client.state;
 
 import engine.client.predict.casting : CastPrediction;
 import engine.client.predict.moving : Prediction = Mover;
+public import engine.client.seen : SeenAura, SeenCast, SeenUnit;
 import engine.client.view.track : Pose, ServerClock, Track;
 import engine.core.bytes : WireException;
 import engine.core.flags : Flags;
@@ -14,45 +15,6 @@ import engine.game.defs : MovementDef, SpellId;
 import engine.game.movement : MoveLimits;
 import engine.game.unit : Body, Stored;
 import engine.protocol;
-
-struct SeenAura
-{
-    AuraState data;
-    Tick at;
-
-    uint remaining(Tick now) const
-    {
-        return toMs(at + fromMs(data.remainingMs) - now);
-    }
-}
-
-struct SeenCast
-{
-    uint spell;
-    ushort target;
-    Tick start, end;
-}
-
-struct SeenUnit
-{
-    UnitKind kind;
-    uint definition;
-    ushort owner;
-    ubyte side, level;
-    string name;
-    uint maxHealth;
-    PowerKind powerKind;
-    ushort maxPower;
-    Vitals vitals;
-    SeenAura[ubyte] auras;             /// by the server's slot
-    SeenCast casting;
-    Pose pose;                         /// last received, before interpolation
-    Flags!MoverFlag flags;
-    Track track;
-    Tick appeared;
-    ControlState controls;
-    uint[] talents, planned;           /// in force, and for one's own unit what waits for its row
-}
 
 /// Replaced as a whole on every EnterArea, even on the same connection.
 struct Picture
@@ -423,6 +385,14 @@ struct ClientState
             unit.talents = m.active.dup;
             unit.planned = m.planned.dup;
         }
+    }
+
+    @Handles(State.inArea) void on(in OpenCooldowns m)
+    {
+        const at = heard(m.tick);
+        if (auto unit = m.unit in world.units)
+            foreach (entry; m.list)
+                unit.cooldowns[entry.spell] = at + fromMs(entry.ms);
     }
 
     @Handles(State.inArea) void on(in ZoneAppeared m)

@@ -118,6 +118,7 @@ enum SpellFlag : ubyte
     ownStacks,          /// each caster stacks an aura of its own, instead of all together
     keepsMarks,         /// ours: counts the marks and leaves them
     usesAllPower,       /// pays all there is, and at least its cost. WoW's Execute does so with rage
+    oncePerMatch,       /// ours: used up for good by its first use
 }
 
 enum CastBreak : ubyte { move, damageDelays }
@@ -151,6 +152,7 @@ enum DispelType : ubyte { none, magic, poison }
     float projectileSpeed = 0;  /// 0: arrives at once
     float leapsFrom = 0;        /// ours, meleeRange: it reaches so far, and carries its caster to the target
     float movingShare = 0;      /// ours, in percent: for so much of its cast a step does not break it
+    ubyte belowHealth;          /// ours, in percent: the caster must have no more health than this. 0: does not matter
 
     uint durationMs;            /// 0 on an aura: until removed
     uint durationMaxMs;         /// with 5 combo points
@@ -203,6 +205,9 @@ enum AuraKind : ubyte
     silence,                        /// aura 27: no spell that can be silenced
     stillPower,                     /// ours: the named power neither rises nor falls
     counts,                         /// ours: does nothing. Its stacks are the count
+    forbids,                        /// ours: its unit can use no spell with a tag in affects
+    revealed,                       /// ours: enemies are told the cooldowns of its unit
+    paysHealth,                     /// ours: each ability with a cooldown costs its unit this much of all its health, but never the last point
     counter,                        /// ours: the next ability that an enemy lands does nothing, ends it and sets off triggerSpell on its unit
 }
 
@@ -266,7 +271,7 @@ struct TargetRule
     Power power;                /// energize, hastenPower, modPowerRegenPercent
     SpellProperty property;     /// modifierFlat, modifierPercent
     TargetState against;        /// modifiers of damage and critChance: only when the target is this
-    @Ref!SpellTagDef @Optional @MaxLength(16) TagId[] affects;  /// modifiers, treatsFrozen: spells with any of these
+    @Ref!SpellTagDef @Optional @MaxLength(16) TagId[] affects;  /// modifiers, treatsFrozen, forbids: spells with any of these. A modifier of cooldown without any: every spell
     Flags!Mechanic mechanics;   /// removeMechanics
 }
 
@@ -348,15 +353,18 @@ enum ProcOn : ubyte { spell, mainHand, offHand, periodic, broken, expired, full 
 {
     @Key TalentRowId id;
     uint opensMs;               /// after the match began
+    bool beforeFighting;        /// may stay empty, and closes for a unit once that has fought or used an ability
 }
 
 /// A passive spell that a unit has only when its player chose it. One in each row.
 @Table("talents") struct TalentDef
 {
     @Key TalentId id;
-    @Ref!ClassDef ClassId class_;
+    @Optional @Ref!ClassDef ClassId class_;     /// none: every class can choose it
     @Ref!TalentRowDef TalentRowId row;
     @Ref!SpellDef SpellId spell;
+    uint laterMs;               /// this long after the match began laterSpell takes the place of spell
+    @Optional @Ref!SpellDef SpellId laterSpell;
 }
 
 /// One row: the numbers that are constants in WoW's code.

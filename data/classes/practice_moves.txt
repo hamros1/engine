@@ -571,3 +571,65 @@ practice = psychic_caster
 order = 4
 spell = psychic_catch
 when = enemyCasts
+
+# Release before everything else, once it is hurt enough
+
+[living_weapon_caster_release]
+practice = living_weapon_caster
+order = 0
+spell = full_release
+when = ready
+
+[living_weapon_melee_release]
+practice = living_weapon_melee
+order = 0
+spell = full_release
+when = ready
+
+[machine_melee_release]
+practice = machine_melee
+order = 0
+spell = full_release
+when = ready
+
+[living_weapon_healer_release]
+practice = living_weapon_healer
+order = 0
+spell = full_release
+when = ready
+
+[machine_caster_release]
+practice = machine_caster
+order = 0
+spell = full_release
+when = ready
+
+[curse_melee_release]
+practice = curse_melee
+order = 0
+spell = full_release
+when = ready
+
+[curse_caster_release]
+practice = curse_caster
+order = 0
+spell = full_release
+when = ready
+
+[psychic_caster_release]
+practice = psychic_caster
+order = 0
+spell = full_release
+when = ready
+
+[curse_healer_release]
+practice = curse_healer
+order = 0
+spell = full_release
+when = ready
+
+[psychic_support_release]
+practice = psychic_support
+order = 0
+spell = full_release
+when = ready

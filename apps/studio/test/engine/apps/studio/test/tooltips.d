@@ -343,7 +343,8 @@ unittest // Hit test after layout, including resize, empty slots, hiding the cur
     assert(look(661, 744).length > blank.length); // seventh spell
     assert(look(703, 744).length > blank.length); // the ultimate
     assert(look(787, 744).length > blank.length); // tether, the tenth
-    assert(look(829, 744) == blank); // empty eleventh slot
+    assert(look(829, 744).length > blank.length); // Release, the eleventh
+    assert(look(871, 744) == blank); // empty twelfth slot
     foreach (ref q; visible[blank.length .. $])
         assert(q.place.x > 1000 && q.place.z <= 1280 && q.place.w <= 768);
     InputEvent down = {kind: InputEvent.Kind.buttonDown, button: MouseButton.right};

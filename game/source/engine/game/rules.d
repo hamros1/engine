@@ -278,6 +278,7 @@ final class Rules
             require(!spell.leapsFrom || spell.flags.has(SpellFlag.meleeRange) && !spell.castMs && !displacement(spell.id), text("spell ", spell.id.value, " can only leap to a neighbour, at once"));
             require(spell.movingShare >= 0 && spell.movingShare < 100 && (!spell.movingShare || spell.castMs && spell.castBreaks.has(CastBreak.move)),
                 text("spell ", spell.id.value, " needs a cast that a step breaks"));
+            require(!spell.flags.has(SpellFlag.oncePerMatch) || !spell.cooldownMs && !spell.maxUses, text("spell ", spell.id.value, ": what is used once has no cooldown"));
             require((spell.maxUses > 0) == (spell.rechargeMs > 0),
                 text("spell ", spell.id.value, " needs maxUses and rechargeMs together"));
             require(effectsOf(spell.id).length + procsOf(spell.id).length > 0 || zonesOf(spell.id).canFind!(z => z.hides || z.endSpell || z.softens || z.returns),
@@ -386,8 +387,8 @@ final class Rules
             require(row.aura != AuraKind.periodicDamage && row.aura != AuraKind.periodicHeal || row.periodMs > 0 && spell.durationMs >= row.periodMs,
                 where ~ "needs a period no longer than the duration");
             const modifier = row.aura == AuraKind.modifierFlat || row.aura == AuraKind.modifierPercent;
-            require((modifier || row.kind == EffectKind.resetCooldown || row.kind == EffectKind.moveShield || row.kind == EffectKind.spendAura || row.aura == AuraKind.treatsFrozen || row.aura == AuraKind.uninterrupted) == (row.affects.length > 0),
-                where ~ "modifiers, resetCooldown, moveShield, spendAura, treatsFrozen and uninterrupted need affects");
+            require((modifier || row.kind == EffectKind.resetCooldown || row.kind == EffectKind.moveShield || row.kind == EffectKind.spendAura || row.aura == AuraKind.treatsFrozen || row.aura == AuraKind.uninterrupted || row.aura == AuraKind.forbids) == (row.affects.length > 0)
+                || modifier && row.property == SpellProperty.cooldown, where ~ "modifiers, resetCooldown, moveShield, spendAura, treatsFrozen, uninterrupted and forbids need affects");
             require(!row.atMaxStacks || spell.maxStacks > 1 && (modifier || row.kind == EffectKind.resetCooldown),
                 where ~ "atMaxStacks needs a stacking modifier or resetCooldown");
             require(row.kind != EffectKind.restoreUse || procsOf(row.spell).canFind!(p => p.on.has(ProcOn.periodic)),
@@ -456,7 +457,7 @@ final class Rules
                 where ~ "what a triggered spell triggers may have no tags, or it could go on for ever");
         }
         foreach (ref row; tables.talents)
-            require(isPassive(row.spell) && talentRow(row.row).id && !tables.classSpells.canFind!(known => known.spell == row.spell),
+            require(isPassive(row.spell) && (row.laterMs > 0) == (row.laterSpell.value > 0) && (!row.laterSpell || isPassive(row.laterSpell)) && talentRow(row.row).id && !tables.classSpells.canFind!(known => known.spell == row.spell),
                 text("talent ", row.id.value, " needs a passive spell that nobody has already"));
         bool[ClassId] bound;
         foreach (ref row; tables.classSpells)

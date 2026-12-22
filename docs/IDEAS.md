@@ -125,7 +125,7 @@ From [audit 23](audit/audit-23-talents-and-anime.md), **approved for now by the 
 
 ## From WildStar, not agreed
 
-From [audit 19](audit/audit-19-wildstar.md), section 7, each with its counterpart in anime there: **extensions**, two of your abilities chosen in a changed version before the match (a candidate for the larger talents above); a long cast that is interrupted leaves the caster open; whoever is thrown can Dash as they land; 3v3 with shared lives.
+From [audit 19](audit/audit-19-wildstar.md), section 7, each with its counterpart in anime there: **extensions**, two of your abilities chosen in a changed version before the match (a candidate for the larger talents above, now [a page](PLANS.md#9-page-extensions-for-the-living-weapons-melee-proposal-not-agreed) that waits for an answer); a long cast that is interrupted leaves the caster open; whoever is thrown can Dash as they land; 3v3 with shared lives.
 
 ## The interface
 

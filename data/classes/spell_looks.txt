@@ -661,3 +661,40 @@ importance = 2
 spell = curse_ruin
 title = Ruin
 picture = lightning-arc-hex.rgba
+
+[rooted_vow]
+spell = rooted_vow
+title = Rooted Vow
+picture = vine-whip.rgba
+
+[open_vow]
+spell = open_vow
+title = Open Vow
+picture = psychic-waves-pale.rgba
+
+[late_vow]
+spell = late_vow
+title = Late Vow
+picture = evil-moon-hex.rgba
+
+[late_vow_kept]
+spell = late_vow_kept
+title = Late Vow
+picture = sun-radiations-volt.rgba
+
+[blood_vow]
+spell = blood_vow
+title = Blood Vow
+picture = bleeding-wound.rgba
+
+[full_release]
+spell = full_release
+title = Release
+picture = power-lightning-volt.rgba
+importance = 2
+
+[release_spent]
+spell = release_spent
+title = Spent
+picture = knocked-out-stars.rgba
+importance = 1

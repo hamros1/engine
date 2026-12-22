@@ -50,6 +50,8 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
     // Before paying: an amount can depend on what there is to pay with.
     auto shots = displaced ? null : aim(world, caster, spell, target, points);
     spend(world, caster, spell.power, cost);
+    payHealth(world, caster, spell);
+    caster.hasFought = true;
     if (spell.gains)
         gain(world, caster, spell.power, spell.gains);
     import engine.game.uses : spendUse;
@@ -174,8 +176,19 @@ package void startCooldown(World world, ref Unit caster, const ref SpellDef spel
     const now = world.now;
     caster.cooldowns = caster.cooldowns.filter!(entry => entry.ends > now).array;
     const own = cooldownMs(world.rules, caster, spell);
-    if (own)
+    if (spell.flags.has(SpellFlag.oncePerMatch))
+        caster.cooldowns ~= Cooldown(spell.id, forever);
+    else if (own)
         caster.cooldowns ~= Cooldown(spell.id, now + fromMs(own));
+}
+
+/// Not damage: nothing takes it off, and nobody gains power from it.
+private void payHealth(const World world, ref Unit caster, const ref SpellDef spell) @safe
+{
+    import engine.game.auras : strongest;
+    const share = spell.cooldownMs || spell.rechargeMs ? strongest(world, caster, AuraKind.paysHealth) : 0;
+    if (share)
+        caster.health = max(1, caster.health - cast(int)(caster.stat(Stat.maxHealth) * share / 100));
 }
 
 private void clearComboPoints(World world, ref Unit caster) @safe

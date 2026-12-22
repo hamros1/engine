@@ -3,12 +3,13 @@ module engine.client.view.kits;
 import engine.client.looks : ClassLookDef;
 import engine.core.math : Vec3;
 import engine.core.table : Key, Numbered, Optional, Ref, Table;
-import engine.game.defs : SpellDef, SpellId;
+import engine.game.defs : ClassDef, ClassId, SpellDef, SpellId;
 
 @Table("spell_visuals") struct SpellVisualDef
 {
     @Key @Numbered uint id;
     @Ref!SpellDef SpellId spell;
+    @Optional @Ref!ClassDef ClassId class_;     /// only on them, before the row for everybody. Read for `state`
     @Optional @Ref!VisualKitDef uint aim, launch, impact, flight, state, tick, stateEnd, broken, interrupt, ground;
 }
 
@@ -70,12 +71,19 @@ struct VisualTables
         return ZoneLookDef.init;
     }
 
-    SpellVisualDef find(SpellId spell) const
+    /// The row for everybody, or with a class first the one for that class.
+    SpellVisualDef find(SpellId spell, ClassId on = ClassId.init) const
     {
+        SpellVisualDef found;
         foreach (ref row; spells)
             if (row.spell == spell)
-                return row;
-        return SpellVisualDef.init;
+            {
+                if (on && row.class_ == on)
+                    return row;
+                if (!row.class_)
+                    found = row;
+            }
+        return found;
     }
 
     VisualKitDef kit(uint id) const

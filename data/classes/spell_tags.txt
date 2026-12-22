@@ -55,3 +55,6 @@ id = 28
 
 [curse_ruin]
 id = 29
+
+[living_weapon_dash]
+id = 30

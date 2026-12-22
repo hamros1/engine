@@ -16,7 +16,7 @@ double modified(const Rules rules, const ref Unit unit, const ref SpellDef spell
         foreach (ref effect; aura.effects)
         {
             const def = rules.effect(effect.def);
-            if (def.property != property || !shareTag(def.affects, spell.tags))
+            if (def.property != property || !concerns(def, spell))
                 continue;
             if (def.against != TargetState.any && !target.has(def.against))
                 continue;
@@ -72,6 +72,12 @@ private double schoolFactor(const Rules rules, const ref Unit unit, AuraKind kin
                 factor *= 1 + effect.amount / 100;
         }
     return factor;
+}
+
+/// Without tags a modifier is for every spell. rules.d allows that only for cooldowns.
+private bool concerns(const ref SpellEffectDef modifier, const ref SpellDef spell) pure @safe
+{
+    return !modifier.affects.length || shareTag(modifier.affects, spell.tags);
 }
 
 bool shareTag(const TagId[] a, const TagId[] b) pure @safe

@@ -51,6 +51,7 @@ struct UnitView
     AuraView[] auras;
     AuraView important;             /// shown large. Without a picture there is none
     ControlView[] controls;
+    ControlView[] cooldowns;        /// of an enemy who shows them, the next one to end first. The share is seconds
 }
 
 /// One place on the action bar.
@@ -122,6 +123,8 @@ struct TalentRowView
 {
     TalentView[] options;
     float opensIn = 0;              /// 0: it is open
+    bool mayStayEmpty;              /// nobody is reminded of it
+    bool closed;                    /// too late for a first choice
 
     bool decided() const
     {
@@ -145,6 +148,13 @@ struct PlateView
     AuraView important;
 }
 
+/// One of the few stats by which our own specs differ.
+struct StatView
+{
+    string name;                    /// as in the rows
+    int value;
+}
+
 struct ScreenView
 {
     PlateView[] plates;
@@ -156,6 +166,7 @@ struct ScreenView
     SlotView[12] slots;
     BookView[] book;
     TalentRowView[] talents;
+    StatView[] stats;               /// empty for a class of WoW's
     MacroView[] macros;             /// only while their window is open
 }
 

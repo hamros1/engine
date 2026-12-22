@@ -61,6 +61,7 @@ recognisable behind them. They belong to the client: the rules never wait for an
 
 `spell_visuals` selects `visual_kits` for aim, launch and flight from the caster, impact and ticks on the
 target, and the aura and its end on the affected body. The interrupt kit plays on the interrupted caster.
+A row of `spell_visuals` with a class counts only on that class, and only for `state`: Release is one spell and looks like four.
 Each `kit_effects` row selects a shape and a point on the chest, main arm, hand, blade or feet.
 Rays and whips end at the target's chest. Use untextured triangles with vertex colours. Keep the target mark and bars.
 Cold white-blue and dark red with black come from the user's description. No reference picture is an asset.

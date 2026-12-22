@@ -182,6 +182,7 @@ struct Unit
     ubyte side;
     ubyte level;
     bool alive = true;
+    bool hasFought;                 /// or used an ability, in this match
 
     Body body_;
     bool tookOff;                  /// actual impulse this step, before collision

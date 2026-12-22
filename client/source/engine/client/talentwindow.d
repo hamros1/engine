@@ -4,10 +4,11 @@ module engine.client.talentwindow;
 import engine.core.math : Vec2, Vec4;
 import engine.scene.frame : AssetId;
 import engine.ui.ui : Ui, WidgetId;
-import engine.uimodel.views : TalentRowView, TalentView;
+import engine.uimodel.views : StatView, TalentRowView, TalentView;
 import std.array : replace;
 import std.conv : text;
 import std.math : ceil;
+import std.string : capitalize;
 
 final class TalentWindow
 {
@@ -16,7 +17,7 @@ final class TalentWindow
     private WidgetId root, call;
     private WidgetId[] heads, entries;      /// by row, and all choices one after the other
     private const(TalentView)[] choices;
-    private string choose, opens, done, chosen, planned;
+    private string choose, opens, done, chosen, planned, perhaps, missed, numbers;
     private float top;                      /// of the first row, below the title
 
     this(Ui ui)
@@ -29,6 +30,9 @@ final class TalentWindow
         done = wording("done");
         chosen = wording("chosen");
         planned = wording("planned");
+        perhaps = wording("perhaps");
+        missed = wording("missed");
+        numbers = wording("stats");
         top = ui[root].size.y;              // the row in the table is as high as the empty window
     }
 
@@ -67,12 +71,16 @@ final class TalentWindow
     }
 
     /// Colours are of what can be chosen, of what is, and of what no longer can.
-    void show(Ui ui, const TalentRowView[] rows, float[2] pointer, const Vec4[3] colours)
+    void show(Ui ui, const TalentRowView[] rows, const StatView[] stats, float[2] pointer, const Vec4[3] colours)
     {
         bool waits;
         foreach (ref row; rows)
-            waits |= row.opensIn <= 0 && !row.decided;
+            waits |= row.opensIn <= 0 && !row.decided && !row.mayStayEmpty;
         ui[call].shown = waits && !isOpen;
+        string line;
+        foreach (ref stat; stats)
+            line ~= (line.length ? "   " : "") ~ numbers.replace("{name}", stat.name.capitalize).replace("{value}", text(stat.value));
+        ui[ui.part(root, "stats")].text = line;
         choices = null;
         float y = top;
         foreach (r, ref row; rows)
@@ -82,7 +90,8 @@ final class TalentWindow
             const head = heads[r];
             ui[head].shown = true;
             ui[head].offset = Vec2(ui[head].offset.x, -y);
-            ui[ui.part(head, "line")].text = row.decided ? done : row.opensIn > 0 ? opens.replace("%s", text(cast(int) ceil(row.opensIn))) : choose;
+            const over = row.decided || row.closed;
+            ui[ui.part(head, "line")].text = row.decided ? done : row.closed ? missed : row.mayStayEmpty ? perhaps : row.opensIn > 0 ? opens.replace("%s", text(cast(int) ceil(row.opensIn))) : choose;
             y += ui[head].size.y;
             float lowest = 0;
             foreach (i, ref one; row.options)
@@ -98,12 +107,12 @@ final class TalentWindow
                 lowest = (i / 2 + 1) * size.y;
                 const title = ui.part(entry, "title"), note = ui.part(entry, "note");
                 ui[ui.part(entry, "icon")].picture = AssetId.of(one.picture);
-                ui[ui.part(entry, "icon")].alpha = row.decided && !one.chosen ? 0.35f : 1;
+                ui[ui.part(entry, "icon")].alpha = over && !one.chosen ? 0.35f : 1;
                 ui[title].text = one.title;
-                ui[title].colour = colours[one.chosen || one.planned ? 1 : row.decided ? 2 : 0];
+                ui[title].colour = colours[one.chosen || one.planned ? 1 : over ? 2 : 0];
                 ui[note].text = one.chosen ? chosen : one.planned ? planned : "";
                 ui[note].colour = colours[2];
-                ui[ui.part(entry, "light")].shown = !row.decided && ui.contains(entry, pointer);
+                ui[ui.part(entry, "light")].shown = !over && ui.contains(entry, pointer);
             }
             y += lowest;
         }

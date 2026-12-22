@@ -15,7 +15,7 @@ enum Opcode : ushort
     castAnswer = 20, combatHit = 21, auraChanged = 22, matchState = 23,
     castDelayed = 24, cooldowns = 25, areaReady = 26, jumpResult = 27, travelPoint = 28, forcedOwner = 29,
     zoneAppeared = 30, zoneGone = 31,
-    chooseTalent = 32, talents = 33, controlState = 34,
+    chooseTalent = 32, talents = 33, controlState = 34, openCooldowns = 35,
 }
 
 enum Direction : ubyte { none = 0, toServer = 1, toClient = 2, both = 3 }

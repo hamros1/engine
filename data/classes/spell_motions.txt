@@ -388,3 +388,7 @@ flinch = flinchCritical
 [curse_ruin]
 spell = curse_ruin
 flinch = flinchThrown
+
+[full_release]
+spell = full_release
+launch = strikeSmash

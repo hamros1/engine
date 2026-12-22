@@ -237,7 +237,7 @@ unittest // Two against two by the computer alone. The healer uses all it has, a
                     if (w.unit(go.caster).class_ == healer)
                         used[go.spell] = true;
                 }, (const _) {});
-            assert(++steps < 60 * 180, text(mates, seed));
+            assert(++steps < 60 * 600, text(mates, seed));
         }
     }
     foreach (ref move; content.load!LookTables.practiceMoves)

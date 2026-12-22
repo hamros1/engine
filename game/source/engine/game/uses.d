@@ -1,7 +1,7 @@
 /// Stored spell uses are independent of charges on auras. No entry means a full store.
 module engine.game.uses;
 
-import engine.core.time : fromMs, Tick;
+import engine.core.time : fromMs, Tick, Ticks;
 import engine.game.defs;
 import engine.game.modifiers : modified;
 import engine.game.rules : Rules;
@@ -31,6 +31,11 @@ Stored stored(const ref Unit unit, const ref SpellDef spell)
     return unit.uses.get(spell.id, Stored(mostUses(unit, spell)));
 }
 
+private Ticks rechargeOf(const World world, const ref Unit unit, const ref SpellDef spell)
+{
+    return fromMs(cast(uint) modified(world.rules, unit, spell, SpellProperty.cooldown, spell.rechargeMs));
+}
+
 void spendUse(World world, ref Unit unit, const ref SpellDef spell)
 {
     if (!spell.maxUses)
@@ -38,7 +43,7 @@ void spendUse(World world, ref Unit unit, const ref SpellDef spell)
     auto left = stored(unit, spell);
     assert(left.count);
     if (left.count == mostUses(unit, spell))
-        left.next = world.now + fromMs(spell.rechargeMs);
+        left.next = world.now + rechargeOf(world, unit, spell);
     --left.count;
     unit.uses[spell.id] = left;
 }
@@ -60,8 +65,8 @@ void recharge(World world, ref Unit unit)
         const spell = world.rules.spell(id);
         const most = mostUses(unit, spell);
         if (left.next.number && left.next <= world.now)
-            left.next = ++left.count == most ? Tick.init : left.next + fromMs(spell.rechargeMs);
+            left.next = ++left.count == most ? Tick.init : left.next + rechargeOf(world, unit, spell);
         else if (!left.next.number && left.count < most)
-            left.next = world.now + fromMs(spell.rechargeMs);       // there is room for more than before
+            left.next = world.now + rechargeOf(world, unit, spell);       // there is room for more than before
     }
 }

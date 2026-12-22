@@ -115,6 +115,7 @@ struct Client
     ZoneGone[] zonesGone;
     Talents[] talents;
     ControlState[] controls;
+    OpenCooldowns[] opened;
     Snapshot snapshot;
     MatchState match;
     size_t bytes;
@@ -192,6 +193,12 @@ struct Client
     {
         mustKnow(m.unit);
         controls ~= ControlState(m.tick, m.unit, m.groups.dup, m.lockedBy, m.lockedSchools, m.lockedMs);
+    }
+
+    @Handles(messageInfoFor!OpenCooldowns.states) void on(in OpenCooldowns m)
+    {
+        mustKnow(m.unit);
+        opened ~= OpenCooldowns(m.tick, m.unit, m.list.dup);
     }
 
     @Handles(messageInfoFor!Talents.states) void on(in Talents m)

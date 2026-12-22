@@ -269,7 +269,17 @@ private CastFailure whyHelpless(const World world, const ref Unit caster, SpellI
         return CastFailure.dead;
     if (hasAura(world, caster, AuraKind.stun) && !world.rules.spell(id).flags.has(SpellFlag.usableWhileStunned))
         return CastFailure.stunned;
-    return CastFailure.none;
+    const spell = world.rules.spell(id);
+    if (spell.flags.has(SpellFlag.oncePerMatch) && cooldownEnds(caster, spell) > world.now)
+        return CastFailure.usedUp;
+    return isForbidden(world, caster, spell) ? CastFailure.forbidden : CastFailure.none;
+}
+
+private bool isForbidden(const World world, const ref Unit caster, const ref SpellDef spell) @safe
+{
+    import engine.game.modifiers : shareTag;
+    return caster.auras.any!((ref aura) => aura.effects.any!((ref effect) => world.rules.effect(effect.def).aura == AuraKind.forbids
+        && shareTag(world.rules.effect(effect.def).affects, spell.tags)));
 }
 
 /// A friend who is held would not move, and the press would be wasted. An enemy is hit all the same.
@@ -289,6 +299,8 @@ private CastFailure whyUnfit(const World world, const ref Unit caster, const ref
     if (hasAura(world, caster, AuraKind.pacifySilence)
         || spell.flags.has(SpellFlag.silenceable) && (lockEnds(caster, spell.schools) > world.now || hasAura(world, caster, AuraKind.silence)))
         return CastFailure.lockedOut;
+    if (spell.belowHealth && caster.health > caster.stat(Stat.maxHealth) * spell.belowHealth / 100)
+        return CastFailure.tooHealthy;
     if (const reason = whyNoPlace(world, caster, spell.id))
         return reason;
     if (hasNothingToGive(world, caster, spell))

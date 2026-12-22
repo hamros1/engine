@@ -275,6 +275,9 @@ final class Tooltips
                     return text(spell.maxUses);
                 break;
             case "recharge": return seconds(spell.rechargeMs);
+            case "belowHealth":
+                enforce(spell.belowHealth > 0, "at any health");
+                return text(spell.belowHealth, "%");
             case "spreadRadius":
                 if (spell.spreadRadius)
                     return text(spell.spreadRadius, " yards");
@@ -297,6 +300,13 @@ final class Tooltips
                 {
                     enforce(rules.procsOf(spell.id).length == 1, "no proc");
                     return value(parts[2], rules.spell(rules.procsOf(spell.id)[0].trigger), unit, false);
+                }
+                if (parts[0] == "later")        // what a talent turns into
+                {
+                    foreach (ref talent; rules.tables.talents)
+                        if (talent.spell == spell.id && talent.laterSpell)
+                            return parts[2] == "time" ? seconds(talent.laterMs) : value(parts[2], rules.spell(talent.laterSpell), unit, false);
+                    throw new Exception("nothing later");
                 }
                 if (key.length > 9 && key[0 .. 9] == "zone.lit.")
                 {

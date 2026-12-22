@@ -20,7 +20,7 @@ import engine.game.rush : updateRush;
 import engine.game.space : canSee, mayAttack, mayTurn, move;
 import engine.game.stops : resolve, waitForStop;
 import engine.game.swing : updateSwings;
-import engine.game.talents : choose, openRows;
+import engine.game.talents : choose, openRows, ripen;
 import engine.game.tether : updateTethers;
 import engine.game.unit;
 import engine.game.world : World;
@@ -89,6 +89,7 @@ const(GameEvent)[] step(World world, const Command[] commands) @safe
     // Two presses in one step: whoever goes first changes with every step, and not with the seat.
     inTurn!follow(world);
 
+    inTurn!ripen(world);
     inTurn!openRows(world);
     inTurn!move(world);
     inTurn!strikeWall(world);

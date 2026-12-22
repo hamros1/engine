@@ -83,14 +83,14 @@ unittest // Written, saved, dragged to the bar and used by its key. While one wr
         assert(!t.fight.display.book.isOpen && t.growths == 4);
         t.write(1, "One", "/cast Shard");
         assert(kept == "[shared 1]\nname = One\ntext = /cast Shard\n");
-        t.drag(cell(1), slot(10));
-        assert(t.fight.bar[10].macro_ == 1 && t.fight.screen.slots[10].name == "One");
-        assert(t.fight.screen.slots[10].picture == t.fight.screen.slots[0].picture);
+        t.drag(cell(1), slot(11));
+        assert(t.fight.bar[11].macro_ == 1 && t.fight.screen.slots[11].name == "One");
+        assert(t.fight.screen.slots[11].picture == t.fight.screen.slots[0].picture);
         t.click(close);
         assert(!t.fight.display.macros.isOpen);
         t.tap(Key.tab);
         t.run(3);
-        t.tap(Key.minus);
+        t.tap(Key.equals);
         t.run(20);
         assert(t.growths < 4);
     }
@@ -137,14 +137,14 @@ unittest // Escape leaves the field, then closes the window. A deleted macro lea
     t.fight.useBars(bars, macrosOf(looks, content));
     t.open();
     t.write(5, "Gone", "/cast Shard");
-    t.drag(cell(5), slot(10));
+    t.drag(cell(5), slot(11));
     t.click(textField);
     t.tap(Key.escape);
     assert(t.fight.display.macros.isOpen);
     t.click(cell(5));
     assert(kept.canFind("macro 5"));
     t.click(remove);
-    assert(!t.fight.bar[10] && kept.length && !kept.canFind("macro 5"));
+    assert(!t.fight.bar[11] && kept.length && !kept.canFind("macro 5"));
     t.tap(Key.escape);
     assert(!t.fight.display.macros.isOpen);
 }

@@ -3280,3 +3280,171 @@ width = 0.18
 startSize = 0.22
 riseMs = 80
 durationMs = 1200
+
+# Release. The living weapon grows armour, the machine burns red and leaves itself behind, stones rise around the psychic,
+# and black signs lie over the skin of the curse user. Ours
+
+[release_flash]
+kit = release_launch
+kind = flash
+point = chest
+colour = 255, 255, 255
+edgeColour = 200, 200, 220
+startSize = 2.2
+durationMs = 160
+
+[release_wave]
+kit = release_launch
+kind = wave
+point = feet
+colour = 255, 255, 255
+edgeColour = 200, 200, 220
+startSize = 0.6
+speed = 14
+length = 1.2
+width = 1.2
+durationMs = 420
+
+[release_cracks]
+kit = release_launch
+kind = cracks
+point = feet
+colour = 255, 255, 255
+edgeColour = 120, 120, 140
+count = 9
+length = 2.6
+width = 0.14
+startSize = 0.2
+riseMs = 80
+durationMs = 1100
+
+[release_armour]
+kit = release_living_weapon
+kind = plates
+point = chest
+colour = 214, 205, 190
+edgeColour = 150, 20, 30
+clearance = 0.09
+travel = 0.5
+relief = 0.06
+riseMs = 500
+
+[release_spines]
+kit = release_living_weapon
+kind = crystal
+point = lowerBack
+colour = 214, 205, 190
+edgeColour = 150, 20, 30
+count = 9
+length = 1.5
+width = 0.16
+riseMs = 500
+speed = 1
+
+[release_blood]
+kit = release_living_weapon
+kind = glow
+point = chest
+colour = 255, 70, 50
+edgeColour = 170, 0, 16
+startSize = 0.7
+speed = 1.4
+
+[release_burning]
+kit = release_machine
+kind = glow
+point = chest
+colour = 255, 70, 50
+edgeColour = 170, 0, 16
+startSize = 1.5
+
+[release_images]
+kit = release_machine
+kind = afterimage
+point = chest
+colour = 255, 70, 50
+edgeColour = 170, 0, 16
+length = 2.2
+durationMs = 520
+
+[release_fire]
+kit = release_machine
+kind = flames
+point = lowerBack
+colour = 255, 200, 170
+edgeColour = 230, 10, 20
+count = 7
+length = 1.4
+width = 0.4
+clearance = 0.3
+
+[release_stones]
+kit = release_psychic
+kind = rocks
+point = feet
+colour = 176, 164, 150
+edgeColour = 62, 56, 52
+count = 18
+startSize = 0.32
+length = 1.9
+travel = 3.4
+riseMs = 500
+
+[release_aura]
+kit = release_psychic
+kind = flames
+point = feet
+colour = 235, 245, 255
+edgeColour = 150, 175, 215
+count = 9
+length = 2.4
+width = 0.5
+clearance = 0.45
+
+[release_mind]
+kit = release_psychic
+kind = glow
+point = chest
+colour = 235, 245, 255
+edgeColour = 150, 175, 215
+startSize = 1.2
+speed = 1.6
+
+[release_signs]
+kit = release_curse
+kind = plates
+point = chest
+colour = 24, 4, 34
+edgeColour = 190, 70, 255
+clearance = 0.015
+travel = 0.9
+relief = 0
+riseMs = 900
+
+[release_dark]
+kit = release_curse
+kind = flames
+point = shoulders
+colour = 24, 4, 34
+edgeColour = 190, 70, 255
+count = 5
+length = 1.1
+width = 0.34
+clearance = 0.12
+
+[release_hex]
+kit = release_curse
+kind = glow
+point = chest
+colour = 210, 120, 255
+edgeColour = 90, 10, 160
+startSize = 1
+speed = 1.2
+
+[spent_smoke]
+kit = spent_state
+kind = glow
+point = chest
+colour = 70, 74, 84
+edgeColour = 20, 20, 26
+startSize = 0.8

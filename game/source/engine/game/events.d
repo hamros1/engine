@@ -19,6 +19,9 @@ enum CastFailure : ubyte
     noTarget, badTarget, targetDead, cannotSee, outOfRange, notFacing, notInSight, moving, notEnoughPower, needsComboPoints, cannotMove,
     needsShield,        /// ours: there is none to give away
     needsMarks,         /// ours: none of the caster's on the target
+    usedUp,             /// ours: once in a match, and that was it
+    tooHealthy,         /// ours: only for whoever is hurt enough
+    forbidden,          /// ours: something on the caster rules this ability out
 }
 
 /// The request is the number that the player gave to what was asked for; 0 for everything else.

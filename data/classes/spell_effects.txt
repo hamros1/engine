@@ -91,7 +91,7 @@ kind = applyAura
 aura = stun
 targets.shape = target
 
-[living_weapon_harden_1]  # Ice Barrier 43039. 1,425 for each growth is ours.
+[living_weapon_harden_1]  # Ice Barrier 43039. The amount for each growth is ours.
 spell = living_weapon_harden
 kind = applyAura
 aura = absorb
@@ -1218,3 +1218,123 @@ kind = schoolDamage
 targets.shape = target
 min = 11000
 max = 11000
+
+[rooted_vow_1]
+spell = rooted_vow
+kind = applyAura
+aura = modDamageDonePercent
+min = 15
+max = 15
+schools = physical, holy, fire, nature, frost, shadow, arcane
+
+[rooted_vow_2]
+spell = rooted_vow
+kind = applyAura
+aura = modHealingDonePercent
+min = 15
+max = 15
+
+[rooted_vow_3]
+spell = rooted_vow
+kind = applyAura
+aura = forbids
+affects = living_weapon_dash
+
+[open_vow_1]
+spell = open_vow
+kind = applyAura
+aura = modifierPercent
+property = cooldown
+min = -10
+max = -10
+
+[open_vow_2]
+spell = open_vow
+kind = applyAura
+aura = revealed
+
+[late_vow_1]
+spell = late_vow
+kind = applyAura
+aura = modDamageDonePercent
+min = -10
+max = -10
+schools = physical, holy, fire, nature, frost, shadow, arcane
+
+[late_vow_kept_1]
+spell = late_vow_kept
+kind = applyAura
+aura = modDamageDonePercent
+min = 15
+max = 15
+schools = physical, holy, fire, nature, frost, shadow, arcane
+
+[blood_vow_1]
+spell = blood_vow
+kind = applyAura
+aura = paysHealth
+min = 2
+max = 2
+
+[blood_vow_2]
+spell = blood_vow
+kind = applyAura
+aura = modStat
+stat = powerBonus
+min = 30
+max = 30
+
+[release_1]
+spell = full_release
+kind = applyAura
+aura = modDamageDonePercent
+min = 20
+max = 20
+schools = physical, holy, fire, nature, frost, shadow, arcane
+
+[release_2]
+spell = full_release
+kind = applyAura
+aura = modHealingDonePercent
+min = 20
+max = 20
+
+[release_3]
+spell = full_release
+kind = applyAura
+aura = modStat
+stat = runBonus
+min = 15
+max = 15
+
+[release_4]
+spell = full_release
+kind = applyAura
+aura = modStat
+stat = powerBonus
+min = 100
+max = 100
+
+[spent_1]
+spell = release_spent
+kind = applyAura
+aura = modDamageDonePercent
+min = -30
+max = -30
+schools = physical, holy, fire, nature, frost, shadow, arcane
+
+[spent_2]
+spell = release_spent
+kind = applyAura
+aura = modStat
+stat = runBonus
+min = -20
+max = -20
+
+[spent_3]  # so far below nothing that no other bonus brings any back
+spell = release_spent
+kind = applyAura
+aura = modStat
+stat = powerBonus
+min = -300
+max = -300

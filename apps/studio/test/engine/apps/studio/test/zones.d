@@ -9,13 +9,16 @@ import engine.core.math : length, Vec3;
 import engine.core.time : Ticks;
 import engine.game.damage : apply, Hit;
 import engine.game.defs;
+import engine.game.events : Damaged;
 import engine.game.rules : Rules, RulesException;
 import engine.game.step : Move, step, StopAttack;
 import engine.game.unit;
 import engine.game.world : World;
 import engine.game.zones : inside, Zone;
 import std.exception : assertThrown;
+import std.conv : text;
 import std.math : abs, PI;
+import std.sumtype : match;
 
 private enum melee = ClassId(3), caster = ClassId(4);
 private enum one = UnitId(1), two = UnitId(2);
@@ -205,14 +208,14 @@ unittest // It walks out of Open Core's line, one reaction after it lies still. 
     assert(w.unit(one).cast_.spell == SpellId(72));
     while (!w.zones.length)
         step(w, null);
-    const full = w.unit(two).health;
     foreach (i; 0 .. 70)
     {
         const before = w.unit(two).body_.position;
-        step(w, partner.think(w, two, one));
+        foreach (ref event; step(w, partner.think(w, two, one)))
+            event.match!((const Damaged hit) { assert(hit.target != two, text(hit)); }, (const _) {});
         assert(i >= 17 || w.unit(two).body_.position.y == before.y);
     }
-    assert(!w.zones.length && w.unit(two).health == full);
+    assert(!w.zones.length);
 }
 
 unittest // Open Core reaches as far as its line: 34.9 yards from middle to middle, and not 36.

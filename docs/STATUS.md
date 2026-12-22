@@ -5,6 +5,8 @@ Where the work stands. Change this file in the same commit as the work it descri
 **22 December 2026:** ten characters: the living weapon and the curse user as melee, caster and healer, the machine body as melee and caster, and the psychic as caster and support. Alone or **two against two** with computer players, or two windows through the local server.
 **On the branch `trial`:** counters, a ghost to return to, Blur, leaping attacks, every third blow, four lucky moments, casting on the move, twelve new body movements and effects of rock, smoke, fire and air. To be played, then the user decides. [All numbers](PLANS.md#6-chosen-while-the-user-was-away).
 
+**On the branch `stats`, on top of it:** five stats of our own, no luck in who is hit, critical hits that are earned, numbers ten times larger, four Vows and Release. To be played. [The page](PLANS.md#7-page-our-own-stats-vows-and-release-agreed-on-22-december-2026).
+
 ## How to play
 
 ```sh
@@ -27,17 +29,19 @@ apps/studio/studio fight small_arena -8 0 0 living_weapon_healer+living_weapon_m
 |---|---|---|
 | 1 | Slash, leaps from 8 yards. Every third one sweeps everybody within 6 yards | Shard, three stored, usable while moving |
 | 2 | Rend, bleeds | Infest, passes on at death |
-| 3 | Impale, throws 5 yards back. A wall in the way: 1,200 more damage and a stun of 1 s | Beam |
+| 3 | Impale, throws 5 yards back. A wall in the way: 9,600 more damage and a stun of 1 s | Beam |
 | 4 | Bind, holds in place | Burst, slows around you |
 | 5 | Lash, interrupts | Pin, stuns 2 s |
-| 6 | Harden, uses **all** growths and absorbs 1,425 for each, also while stunned. If it is broken, three pieces lie on the ground for 8 s: each gives you back a growth, and an enemy can tread on it first | the same |
+| 6 | Harden, uses **all** growths and absorbs 14,500 for each, also while stunned. If it is broken, three pieces lie on the ground for 8 s: each gives you back a growth, and an enemy can tread on it first | the same |
 | 7 | Lunge to the enemy, from 5 to 25 yards, and hold them until you land | Lunge 15 yards away from the enemy, up to 25 yards |
 | 8 | **Overgrowth**, 100 Strain: 12 s of 30% more damage dealt and 20% more taken. Tendrils pull back whoever gets 8 to 20 yards away, each once | **Open Core**, 100 Strain: a 4 s cast. In its last second the line on the ground lies still, 4 yards wide and 35 long. Everybody inside is hit very hard and thrown 10 yards back, against a wall as Impale |
 | 9 | **Break Free**, 50 Strain: ends a stun on you and throws everybody within 8 yards 8 yards back | the same |
-| 0 | | **Tether**, up to 12 yards: 30% slower for 8 s. More than 15 yards apart it snaps for about 2,000 damage |
+| 0 | | **Tether**, up to 12 yards: 30% slower for 8 s. More than 15 yards apart it snaps for 20,500 damage |
 | F and a direction | Dash, 8 yards | the same |
 | Shift+F | Your target becomes your **focus**: a smaller frame that stays when you select somebody else. Without a target it goes away | the same |
 | Ctrl and an ability | Uses it on the focus and keeps your target | the same |
+
+**Every class:** key **G** is **Release**, once in a match and only at half health or less: 8 s stronger and faster, then 6 s spent. In the window of talents (N) you can also choose one **Vow**, or none, until you first fight; your five stats stand at its top.
 
 **Mouse:** click an ability to use it, or a frame to select who it shows.
 
@@ -55,7 +59,7 @@ apps/studio/studio fight small_arena -8 0 0 living_weapon_healer+living_weapon_m
 | 2 | Rush, 5 to 20 yards: straight through the enemy to 6 yards behind. Steer against it (S) to stop early, for 15 more Heat. A wall in the way stuns you for 1 s | +20 |
 | 3 | Launcher, 20 yards, a 1.5 s cast standing still | +25 |
 | 4 | Hamstring, 50% slower for 8 s | +10 |
-| 5 | Vent: about 30 damage for each Heat to everybody within 8 yards. You take 20% more damage for 2 s | all, at least 25 |
+| 5 | Vent: 350 damage for each Heat to everybody within 8 yards. You take 20% more damage for 2 s | all, at least 25 |
 | 6 | Reboot, ends slows and roots | |
 | 7 | **Blur**, 20 yards: three lines cross under the enemy. After 1.5 s your afterimages strike along them. Leave the lines | +20 |
 | 9 | **Heat Sink:** for 1 s the next ability on you does nothing and becomes 30 Heat. Launcher is ready again | +30 if it works |
@@ -72,7 +76,7 @@ apps/studio/studio fight small_arena -8 0 0 living_weapon_healer+living_weapon_m
 | 7 | Oil under the enemy for 10 s: slows 40%, and burns once when lit | +10 |
 | 8 | **System Crash**, a 2 s cast: nobody within 12 yards can act for 3 s | all, at least 75 |
 | 9 | Flash, 15 yards: who looks at you reaches only 8 yards for 4 s. Turn away from it | +10 |
-| 0 | Field: absorbs 4,500 for 8 s, gone when an enemy comes within reach | +10 |
+| 0 | Field: absorbs 45,000 for 8 s, gone when an enemy comes within reach | +10 |
 | 6, F | Reboot and Dash, as the melee | |
 
 **Curse user:** abilities leave **marks** on the enemy, up to five, for 20 s. They hurt a little by themselves, and one ability sets them all off. Each mark that is used up gives 15 **Malice**, and 100 pay for the ultimate.
@@ -84,7 +88,7 @@ apps/studio/studio fight small_arena -8 0 0 living_weapon_healer+living_weapon_m
 | 3 | Chain, 8 to 25 yards: pulls the enemy to you, a mark | Circle, uses up a mark: 25% more damage while you stand in it |
 | 4 | Seal under the enemy: after 2 s it pulls whoever is still inside to its middle, slows and marks | the same |
 | 5 | | Silence, 3 s |
-| 6 | Guard, 4 s: absorbs 2,500 and answers each hit with a mark | the same |
+| 6 | Guard, 4 s: absorbs 25,000 and answers each hit with a mark | the same |
 | 7 | | Wreath, a ring of fire for 8 s: whoever steps over its edge burns and gets a mark |
 | 8 | **Cursed Blade**, 100 Malice, 8 s: every Cut makes the marks hurt without using them up | **Domain**, 100 Malice, 1.5 s cast, 12 yards, 8 s: nobody aims in or out, and every ability costs an enemy inside damage and a mark |
 | F | Dash | the same |
@@ -98,7 +102,7 @@ apps/studio/studio fight small_arena -8 0 0 living_weapon_healer+living_weapon_m
 | 3 | Throw: 15 yards away. A wall stops them with a stun of 1.5 s | +15 |
 | 4 | Grip, held for up to 4 s: the enemy hangs in the air until something hurts them. Throw works on them | +10 |
 | 5 | Shockwave: a second later everybody within 9 yards of that place flies 12 yards away from its middle, **you too** if you have stepped off it | +10 |
-| 6 | Barrier, 6 s: absorbs 6,000 from the front only | |
+| 6 | Barrier, 6 s: absorbs 60,000 from the front only | |
 | 7 | **Ghost:** stays where you stand for 10 s. Press again within 40 yards and you are back there | |
 | 9 | **Catch:** for 1 s the next ability on you is thrown back. Crush is ready again | |
 | 8 | **Collapse:** after 1 s everybody within 12 yards of the enemy is pulled in, after 2 s the middle bursts | 100 |
@@ -107,7 +111,7 @@ apps/studio/studio fight small_arena -8 0 0 living_weapon_healer+living_weapon_m
 | Key | Psychic, support | Pressure |
 |---|---|---|
 | 1 | Pulse: a small hit that also heals the wounded of your side | +8 |
-| 2 | Shield on a friend or you: absorbs 3,000 for 8 s | +8 |
+| 2 | Shield on a friend or you: absorbs 30,000 for 8 s | +8 |
 | 3 | Pull a friend to you, 5 to 20 yards | +10 |
 | 4 | Calm: takes two magic effects off | |
 | 5 | Push an enemy 10 yards away | +10 |
@@ -130,11 +134,11 @@ apps/studio/studio fight small_arena -8 0 0 living_weapon_healer+living_weapon_m
 | Key | Living weapon, healer | Cost |
 |---|---|---|
 | 1, 5, 6, 9, F | Shard, Pin, Harden, Break Free and Dash, as the caster | |
-| 2 | Graft, a 1.5 s cast: heals 3,300 to 3,700 | 1 growth |
-| 3 | Thread, on somebody else: 450 a second for 10 s. Tears beyond 30 yards, one patient at a time | 1 growth |
-| 4 | Cocoon: absorbs 3,000 for 5 s. If nobody breaks it, it heals 4,000 | 2 growths |
+| 2 | Graft, a 1.5 s cast: heals 34,000 | 1 growth |
+| 3 | Thread, on somebody else: 4,000 a second for 10 s. Tears beyond 30 yards, one patient at a time | 1 growth |
+| 4 | Cocoon: absorbs 30,000 for 5 s. If nobody breaks it, it heals 39,000 | 2 growths |
 | 7 | Lunge to a friend, 5 to 30 yards | |
-| 8 | **Overflow**, a 2 s cast: 12,000 shared by all wounded on your side within 40 yards | 100 Strain |
+| 8 | **Overflow**, a 2 s cast: 118,000 shared by all wounded on your side within 40 yards | 100 Strain |
 | 0 | Give Armour: what is left of your Harden goes to a friend for 8 s | |
 
 **F1** selects you, **F2 to F5** your friends. The small frames on both sides can be clicked. A heal goes to the friend you have selected, otherwise to yourself.
@@ -163,10 +167,10 @@ Without `local/content.txt` the set is `wow`: WoW's Rogue and Mage with pictures
 
 | Part | State | Missing |
 |---|---|---|
-| `game` | The whole fight for any number of sides: stats, hits, auras, procs, stored uses, counters, Strain, throws, Lunge, Dash, stealth, talents chosen during the match, control with diminishing returns; movement, walls, line of sight | Stacking rules, respawn, falling damage, areas on the ground that hurt or slow |
+| `game` | The whole fight for any number of sides: stats, hits, auras, procs, stored uses, counters, Strain, throws, Lunge, Dash, stealth, talents chosen during the match, vows, control with diminishing returns; movement, walls, line of sight | Stacking rules, respawn, falling damage, areas on the ground that hurt or slow |
 | `client` | A picture of the match from messages, prediction of movement, casts and travel, targeting, interface, animation, effects, sound | Clicks on plates |
 | `server` | Login gate, matches, what each player may know, reconnect | Real accounts, control point, score |
-| `protocol`, `net` | 34 messages, TLS 1.3 over TCP | Measured only on this computer |
+| `protocol`, `net` | 35 messages, TLS 1.3 over TCP | Measured only on this computer |
 | `ui` | Widgets from rows, text, bars, tooltips, which one a click hits, writing text, parts that the player moves | Copy and paste, letters made of two keys |
 | `render`, `formats`, `audio` | Our small arena and WoW's own files; 32 sounds at once | Shadows, water, particles. Nobody has judged the sound by ear for long |
 | `apps/studio` | Fights, scripts with pictures, looks at maps and movements | Two computers. Two against two through the server is only tested, not offered: `apps/server` makes pairs |

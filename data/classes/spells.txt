@@ -185,6 +185,7 @@ id = 70
 schools = physical
 cooldownMs = 15000
 globalCooldownMs = 0
+tags = living_weapon_dash
 
 [living_weapon_overgrowth]  # Recklessness 1719. Ours combines it with 19574 and commits for the full duration.
 id = 71
@@ -1175,3 +1176,44 @@ defense = magic
 id = 189
 schools = nature
 defense = magic
+
+# Vows, one or none for each player, and Release. Ours, agreed on 22 December 2026 (docs/PLANS.md, section 7).
+
+[rooted_vow]
+id = 190
+schools = physical
+flags = passive
+
+[open_vow]
+id = 191
+schools = physical
+flags = passive
+
+[late_vow]
+id = 192
+schools = physical
+flags = passive
+
+[late_vow_kept]
+id = 193
+schools = physical
+flags = passive
+
+[blood_vow]
+id = 194
+schools = physical
+flags = passive
+
+[full_release]
+id = 195
+schools = physical
+belowHealth = 50
+globalCooldownMs = 0
+durationMs = 8000
+flags = cannotCancel, oncePerMatch
+
+[release_spent]
+id = 196
+schools = physical
+durationMs = 6000
+flags = cannotCancel

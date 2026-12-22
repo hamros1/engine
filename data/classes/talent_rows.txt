@@ -11,3 +11,8 @@ opensMs = 20000
 [movement]
 id = 3
 opensMs = 40000
+
+[vow]
+id = 4
+opensMs = 0
+beforeFighting = true

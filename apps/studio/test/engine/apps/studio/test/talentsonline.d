@@ -11,10 +11,10 @@ import std.math : abs;
 
 private enum me = UnitId(1), other = UnitId(2);
 
-// 372 wide, 16 from the right edge, and 40 + 3 * (24 + 46) + 10 = 260 high around the middle. Two columns of 172 from 14.
+// 372 wide, 16 from the right edge, and 56 + 3 * (24 + 46) + 24 + 2 * 46 + 10 = 392 high around the middle. Two columns of 172 from 14.
 private float[2] choice(int row, int column)
 {
-    return [1600 - (388 - 14 - 172 * column - 86) * unit, 450 + (-130 + 40 + 70 * row + 24 + 23) * unit];
+    return [1600 - (388 - 14 - 172 * column - 86) * unit, 450 + (-196 + 56 + 70 * row + 24 + 23) * unit];
 }
 // 170 by 26, 150 over the bottom.
 private enum float[2] reminder = [800, 900 - 163 * unit];
@@ -27,7 +27,9 @@ unittest // The reminder opens the window. A click decides an open row and plans
         t.run(delay ? 20 : 2);
         const server = t.pair.matches.stateOf(t.pair.connections[0].client.welcome.session);
         auto rows() => t.fight.screen.talents;
-        assert(rows.length == 3 && rows[0].options.length == 2 && rows[2].options.length == 1 && !rows[0].opensIn && rows[1].opensIn > 18);
+        import engine.uimodel.views : StatView;
+        assert(t.fight.screen.stats == [StatView("body", 5), StatView("force", 6), StatView("speed", 4), StatView("control", 6), StatView("spirit", 4)]);
+        assert(rows.length == 4 && rows[3].mayStayEmpty && !rows[3].closed && rows[3].options.length == 4 && rows[0].options.length == 2 && rows[2].options.length == 1 && !rows[0].opensIn && rows[1].opensIn > 18);
         assert(t.fight.display.spotAt(reminder[0], reminder[1]).kind == Spot.Kind.talent);
         t.click(reminder);
         assert(t.fight.display.talents.isOpen);

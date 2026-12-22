@@ -796,3 +796,8 @@ sound = magic1
 spell = psychic_caught
 moment = land
 sound = magic1
+
+[release_launch]
+spell = full_release
+moment = launch
+sound = slice_and_dice

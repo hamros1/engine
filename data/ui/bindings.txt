@@ -148,3 +148,7 @@ key = f4
 [f5]
 command = friend4
 key = f5
+
+[g]
+command = slot11
+key = g

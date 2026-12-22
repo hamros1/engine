@@ -59,7 +59,8 @@ private void verify(T)(T message) pure @safe
         ZoneGone(22, 3, 19),
         ChooseTalent(5),
         Talents(23, 22, [2, 4], [5]),
-        ControlState(24, 22, [Diminished(1, 2, 14_990)], 57, 16, 3000)
+        ControlState(24, 22, [Diminished(1, 2, 14_990)], 57, 16, 3000),
+        OpenCooldowns(24, 22, [Cooldown(55, 9000, 1, 0)])
     );
     static assert(samples.length == Messages.length);
     static foreach (i, T; Messages)

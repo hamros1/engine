@@ -1,0 +1,47 @@
+/// One unit as this player last heard of it.
+module engine.client.seen;
+
+import engine.client.view.track : Pose, Track;
+import engine.core.flags : Flags;
+import engine.core.time : fromMs, Tick, toMs;
+import engine.protocol;
+
+struct SeenAura
+{
+    AuraState data;
+    Tick at;
+
+    uint remaining(Tick now) const
+    {
+        return toMs(at + fromMs(data.remainingMs) - now);
+    }
+}
+
+struct SeenCast
+{
+    uint spell;
+    ushort target;
+    Tick start, end;
+}
+
+struct SeenUnit
+{
+    UnitKind kind;
+    uint definition;
+    ushort owner;
+    ubyte side, level;
+    string name;
+    uint maxHealth;
+    PowerKind powerKind;
+    ushort maxPower;
+    Vitals vitals;
+    SeenAura[ubyte] auras;             /// by the server's slot
+    SeenCast casting;
+    Pose pose;                         /// last received, before interpolation
+    Flags!MoverFlag flags;
+    Track track;
+    Tick appeared;
+    ControlState controls;
+    Tick[uint] cooldowns;              /// if it lets everybody see them
+    uint[] talents, planned;           /// in force, and for one's own unit what waits for its row
+}

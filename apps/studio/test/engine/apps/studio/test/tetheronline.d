@@ -60,7 +60,7 @@ unittest // The caster ties and leaps away. Both see the tendril come and tear, 
 }
 
 // The window of a melee is 46 higher: the third choice of the last row stands on a line of its own.
-private enum float[2] theHunt = [1600 - (388 - 14 - 86) * unit, 450 + (-153 + 40 + 70 * 2 + 24 + 46 + 23) * unit];
+private enum float[2] theHunt = [1600 - (388 - 14 - 86) * unit, 450 + (-219 + 56 + 70 * 2 + 24 + 46 + 23) * unit];
 
 unittest // Chosen with the mouse, planned until 40 s. Then a wind-up, a leap over 30 yards that nobody predicted, and one landing.
 {

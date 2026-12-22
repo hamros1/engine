@@ -14,12 +14,14 @@ import engine.game.launch : attackOnLaunch;
 import engine.game.powers : tellPoints;
 import engine.game.rules : Rules;
 import engine.game.stats : computeStats;
+import engine.game.talents : spellOf;
 import engine.game.unit;
 import engine.game.uses : countMoreUses;
 import engine.game.world : World;
 import wire = engine.protocol.messages;
 import std.algorithm : any, map, max, sort;
 import std.array : array;
+import std.sumtype : match;
 import std.traits : EnumMembers;
 
 final class MatchView
@@ -128,6 +130,9 @@ final class MatchView
             }
             else
             {
+                unit.cooldowns = null;
+                foreach (spell, until; seen.cooldowns)
+                    unit.cooldowns ~= Cooldown(SpellId(spell), until);
                 const pose = seen.track.shown(serverTime);
                 unit.body_.position = pose.position;
                 unit.body_.facing = pose.facing;
@@ -159,6 +164,8 @@ final class MatchView
         }
         world.zones = zonesIn(picture, world.now, id => local(id));
         events(picture);
+        foreach (ref event; world.events)
+            event.match!((const CastLaunched it) { world.unit(it.caster).hasFought = true; }, (const Damaged it) { world.unit(it.target).hasFought = true; }, (const _) {});
         if (world.ended && !wasOver)
             world.emit(MatchEnded(picture.match.winner, picture.match.winner >= picture.match.deaths.length));
         if (attacking && (!world.unit(own).alive || !world.unit(local(attacking)).alive))
@@ -183,7 +190,7 @@ final class MatchView
         if (unit.id == own)
             addPassives(world, unit);
         foreach (id; unit.talents)
-            addPassive(world.rules, unit, world.rules.talent(id).spell, world.lastAuraId);
+            addPassive(world.rules, unit, spellOf(world.rules, id, world.now), world.lastAuraId);
         foreach (slot; seen.auras.keys.sort)
         {
             const at = seen.auras[slot];

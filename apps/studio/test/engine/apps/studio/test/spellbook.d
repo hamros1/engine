@@ -50,14 +50,14 @@ unittest // From the book to an empty place. The key belongs to the place, the o
         bars.store = (text) { kept = text; };
         t.fight.useBars(bars, new Macros);
         t.tap(Key.p);
-        t.drag(entry(0), slot(10));
-        assert(t.fight.bar[0].spell == shard && t.fight.bar[10].spell == shard && !t.fight.display.carried.what.spell);
+        t.drag(entry(0), slot(11));
+        assert(t.fight.bar[0].spell == shard && t.fight.bar[11].spell == shard && !t.fight.display.carried.what.spell);
         assert(kept == "living_weapon_caster = living_weapon_shard, living_weapon_infest, living_weapon_beam, living_weapon_burst, living_weapon_pin, "
-            ~ "living_weapon_harden, living_weapon_caster_lunge, living_weapon_open_core, living_weapon_break_free, living_weapon_tether, living_weapon_shard, -\n");
+            ~ "living_weapon_harden, living_weapon_caster_lunge, living_weapon_open_core, living_weapon_break_free, living_weapon_tether, full_release, living_weapon_shard\n");
         t.tap(Key.tab);
         t.run(3);
         assert(t.growths == 4);
-        t.tap(Key.minus);
+        t.tap(Key.equals);
         t.run(20);
         assert(t.growths < 4);
     }
@@ -86,10 +86,10 @@ unittest // From the bar only with Shift. In the world it is gone, and that clic
     t.drag(slot(1), sky);
     assert(t.fight.bar[1].spell == infest);
     t.pair.key(0, Key.leftShift);
-    t.drag(slot(1), slot(10));
-    assert(!t.fight.bar[1].spell && t.fight.bar[10].spell == infest);
-    t.drag(slot(10), sky);
-    assert(!t.fight.bar[10].spell && t.fight.screen.hasTarget && !t.fight.wantsMouse);
+    t.drag(slot(1), slot(11));
+    assert(!t.fight.bar[1].spell && t.fight.bar[11].spell == infest);
+    t.drag(slot(11), sky);
+    assert(!t.fight.bar[11].spell && t.fight.screen.hasTarget && !t.fight.wantsMouse);
     // Shift without moving is a click.
     t.click(slot(0));
     t.pair.key(0, Key.leftShift, false);
@@ -102,10 +102,10 @@ unittest // A click in the book uses the ability. Dash has its own key: it can n
     auto t = new Table(false);
     t.tap(Key.tab);
     t.tap(Key.p);
-    assert(t.fight.screen.book.length == 11 && t.fight.screen.book[7].title == "Dash" && t.fight.screen.book[7].ownKey);
-    t.drag(entry(7), slot(10));
+    assert(t.fight.screen.book.length == 12 && t.fight.screen.book[7].title == "Dash" && t.fight.screen.book[7].ownKey);
+    t.drag(entry(7), slot(11));
     t.click(entry(7));
-    assert(!t.fight.bar[10].spell && !t.fight.display.carried.what.spell);
+    assert(!t.fight.bar[11].spell && !t.fight.display.carried.what.spell);
     t.click(entry(0));
     t.run(20);
     assert(t.growths < 4);

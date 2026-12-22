@@ -10,7 +10,7 @@ import engine.client.view.moves : Moves;
 import engine.core.math : length, Vec4;
 import engine.core.time : Tick, ticksPerSecond;
 import engine.game.auras : hasAura;
-import engine.game.cast_ : freeFrom, movingShare, whyUnusable;
+import engine.game.cast_ : cooldownEnds, freeFrom, movingShare, whyUnusable;
 import engine.game.defs;
 import engine.game.effects : uninterrupted;
 import engine.game.events;
@@ -200,6 +200,7 @@ final class Models
                 screen.slots[i] = slotOf(world, unit, recipientOf(world, own, targets.length ? targets[i] : target, id), id, includeGlobal);
         screen.book = bookOf(world.rules, unit.class_, unit.level);
         screen.talents = talentsOf(world, unit);
+        screen.stats = statsOf(world.rules, unit);
         return screen;
     }
 
@@ -215,9 +216,21 @@ final class Models
         return book;
     }
 
+    /// Those that count around an ordinary value. The rest of a class's stats concern no player.
+    private StatView[] statsOf(const Rules rules, const ref Unit unit)
+    {
+        import std.algorithm : any;
+        import std.conv : text;
+        StatView[] stats;
+        foreach (ref row; rules.tables.classStats)
+            if (row.class_ == unit.class_ && row.level == unit.level && rules.tables.statConversions.any!(c => c.from == row.stat && c.around))
+                stats ~= StatView(text(row.stat), cast(int) row.value);
+        return stats;
+    }
+
     private TalentRowView[] talentsOf(const World world, const ref Unit unit)
     {
-        import engine.game.talents : opensAt;
+        import engine.game.talents : isFor, opensAt;
         import std.algorithm : canFind;
         TalentRowView[] rows;
         if (world.ended)
@@ -225,9 +238,9 @@ final class Models
         foreach (ref row; world.rules.tables.talentRows)
         {
             const opens = opensAt(world.rules, row.id);
-            TalentRowView view = {opensIn: opens > world.now ? secondsTo(world, opens) : 0};
+            TalentRowView view = {opensIn: opens > world.now ? secondsTo(world, opens) : 0, mayStayEmpty: row.beforeFighting, closed: row.beforeFighting && unit.hasFought};
             foreach (ref talent; world.rules.tables.talents)
-                if (talent.class_ == unit.class_ && talent.row == row.id)
+                if (isFor(talent, unit.class_) && talent.row == row.id)
                     if (const look = looks.spell(talent.spell))
                         view.options ~= TalentView(talent.id.value, talent.spell.value, look.title, look.picture,
                             unit.talents.canFind(talent.id), unit.planned.canFind(talent.id));
@@ -340,6 +353,8 @@ final class Models
             view.cast_ = heldView(world, unit);
         view.controls = controlsOf(world, unit, looks);
         view.important = importantOf(world, unit, looks);
+        if (view.hostile)
+            view.cooldowns = cooldownsOf(world, unit);
         foreach (ref aura; unit.auras)
         {
             const look = looks.spell(aura.spell);
@@ -423,12 +438,33 @@ final class Models
         }
         const own = freeFrom(world, unit, id), shared_ = includeGlobal && spell.globalCooldownMs ? unit.globalCooldownEnds : Tick.init;
         const ends = own > shared_ ? own : shared_;
-        if (ends > world.now)
+        if (ends > world.now && reason != CastFailure.usedUp)
         {
             slot.cooldownLeft = secondsTo(world, ends);
             slot.cooldownTotal = remember(world, keyOf(unit.id, id), ends);
         }
         return slot;
+    }
+
+    /// Only of somebody who shows them. What is used up for the match does not come back.
+    private ControlView[] cooldownsOf(const World world, const ref Unit unit)
+    {
+        import std.algorithm : sort;
+        import std.conv : text;
+        import std.math : ceil;
+        ControlView[] views;
+        if (!hasAura(world, unit, AuraKind.revealed))
+            return views;
+        foreach (ref row; world.rules.tables.classSpells)
+            if (row.class_ == unit.class_ && !world.rules.spell(row.spell).flags.has(SpellFlag.oncePerMatch))
+                if (const look = looks.spell(row.spell))
+                {
+                    const ends = cooldownEnds(unit, world.rules.spell(row.spell));
+                    if (ends > world.now)
+                        views ~= ControlView(look.picture, text(cast(int) ceil(secondsTo(world, ends))), 0, secondsTo(world, ends), remember(world, keyOf(unit.id, row.spell), ends));
+                }
+        views.sort!((a, b) => a.left < b.left);
+        return views;
     }
 
     private float remember(const World world, ulong key, Tick ends)

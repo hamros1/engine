@@ -601,3 +601,28 @@ freezeMs = 160
 shakeMs = 380
 shakeYards = 0.13
 shakeHz = 13
+
+# Release, and what comes after it. Ours
+
+[release_launch]
+id = 151
+freezeMs = 120
+shakeMs = 380
+shakeYards = 0.12
+shakeHz = 13
+
+[release_living_weapon]
+id = 152
+
+[release_machine]
+id = 153
+
+[release_psychic]
+id = 154
+hoverYards = 0.45
+
+[release_curse]
+id = 155
+
+[spent_state]
+id = 156

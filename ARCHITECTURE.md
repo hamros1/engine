@@ -220,6 +220,7 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.menu` | The menu of Escape and the key screen. While it is open the key screen has the keyboard, so nothing is cast; releases still reach the game, so nobody keeps running |
 | `client.play` | Turns keys and clicks into commands. **The interface takes a click before the world does** and keeps that mouse button until it is released; while the mouse looks around, clicks belong to the world. Rows say what takes one (`clickable`) |
 | `client.input.actions` | Turns a press into a command. A key ends what it began, even if it means something else by then. Clicks use the position on the button press even if focus arrives later. Studio keeps its own shortcuts |
+| `client.seen` | One unit as this player last heard of it: auras, cast, control, talents, and cooldowns if its vow shows them |
 | `client.models` | Fills the `uimodel` structs |
 | `client.tooltips` | Checks the text rows at load and resolves the hovered button or aura into a `TooltipView` from read-only rules and state |
 | `client.otherframe`, `client.castbar` | The frame, cast bar and auras of somebody else. The target and the focus are the same struct |

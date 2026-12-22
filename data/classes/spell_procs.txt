@@ -195,3 +195,11 @@ tags = curse_ruin
 trigger = curse_mark
 fromTriggered = true
 chance = 100
+
+# Every class
+
+[full_release]
+spell = full_release
+on = expired
+trigger = release_spent
+chance = 100

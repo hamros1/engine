@@ -429,3 +429,53 @@ spell = machine_blur
 class = machine_melee
 place = 9
 spell = machine_sink
+
+[living_weapon_melee_11]
+class = living_weapon_melee
+place = 11
+spell = full_release
+
+[living_weapon_caster_11]
+class = living_weapon_caster
+place = 11
+spell = full_release
+
+[living_weapon_healer_11]
+class = living_weapon_healer
+place = 11
+spell = full_release
+
+[machine_melee_11]
+class = machine_melee
+place = 11
+spell = full_release
+
+[machine_caster_11]
+class = machine_caster
+place = 11
+spell = full_release
+
+[curse_melee_11]
+class = curse_melee
+place = 11
+spell = full_release
+
+[curse_caster_11]
+class = curse_caster
+place = 11
+spell = full_release
+
+[curse_healer_11]
+class = curse_healer
+place = 11
+spell = full_release
+
+[psychic_caster_11]
+class = psychic_caster
+place = 11
+spell = full_release
+
+[psychic_support_11]
+class = psychic_support
+place = 11
+spell = full_release

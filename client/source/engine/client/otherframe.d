@@ -16,7 +16,7 @@ package struct OtherFrame
     CastBar cast_;
     Aura[] auras;
     private BigEffect effect;
-    private ControlMarks controls;
+    private ControlMarks controls, cooldowns;
 
     this(Ui ui, WidgetId root)
     {
@@ -24,6 +24,7 @@ package struct OtherFrame
         cast_ = CastBar(ui, ui.create("targetCast", root));
         effect = BigEffect(ui, ui.part(root, "effect"));
         controls = ControlMarks(ui.part(root, "controls"));
+        cooldowns = ControlMarks(ui.part(root, "cooldowns"));
     }
 
     WidgetId root() const
@@ -38,6 +39,7 @@ package struct OtherFrame
         cast_.show(ui, view.cast_, seconds, casting);
         effect.show(ui, view.important);
         controls.show(ui, view.controls, controlColours);
+        cooldowns.show(ui, view.cooldowns, controlColours);
         showTargetAuras(ui, root, cast_.root, auras, view.auras);
     }
 }

@@ -504,7 +504,7 @@ property, so the root of Burst stayed and Bind came off. Tithe paid nothing for 
 22 December 2026. The user agreed to the direction; every name and number here waits for a yes. **Now:** each class has a WoW rogue's or mage's level 80 with season 8 gear: 23 stats, of which a player sees none.
 A melee fighter avoids about a third of all blows from the front by luck, and more than a third of their own are critical. WoW does it so because gear has to be worth collecting. Here gear is equal for everyone.
 
-**Five stats, 1 to 10. 5 is ordinary, and each spec has 25 in all.** In anime: the ratings of the fighters in *Naruto*'s data books. That comparison still has to be read up before building.
+**Five stats, 1 to 10. 5 is ordinary, and each spec has 25 in all.** In anime: the ratings of the fighters in *Naruto*'s data books. Read up on 22 December 2026, from secondary pages only: the data books rate every ninja in eight things (ninjutsu, taijutsu, genjutsu, intelligence, strength, speed, stamina, hand signs) from 1 to 5 in half steps. Ours is the same scale with whole numbers, and five things instead of eight.
 
 | Stat | One point more or less than 5 |
 |---|---|
@@ -544,6 +544,17 @@ A melee fighter avoids about a third of all blows from the front by luck, and mo
 The answer to it: get away or counter for 8 s, then strike. On the body: armour grows over the living weapon (*Tokyo Ghoul*, Kakuja), the machine burns red and leaves a trail (*Gundam 00*, Trans-Am), the psychic's hair and stones rise (*Mob Psycho 100*), signs creep over the curse user's skin (*Naruto*, the cursed seal).
 
 **In the code:** five stats beside WoW's, and conversions in rows. The set `wow` keeps WoW's stats for testing the rules. New rows for vows; Release is an ordinary spell. New names: `body`, `force`, `speed`, `control`, `vows`, `release`, `spent`.
+**As built** (22 December 2026). In the rows the last two are called `full_release` and `release_spent`, because "release" and "spent" are everyday words in the code. Chosen by me where the page is silent:
+
+- A Vow can be chosen until you first use an ability or are in a fight, since a match has no time before it yet. The Late Vow counts 30 s of the match.
+- Release's and Spent's speed is for running only. Release has no global cooldown and cannot be used while stunned. The Blood Vow takes nothing for it.
+- The Open Vow shows icons with seconds beside your frame on the enemy's screen, only while they see you. Release is not among them.
+- A bar that you changed before has no Release on it: key P, drag it there.
+- The psychic's hair does not rise, because our bodies have no hair that moves. Stones rise, the body floats and a pale fire stands around it.
+- The practice opponent takes a Vow or none by chance and uses Release as soon as it can.
+- **Lines in `tools/approved.txt`:** `rooted_vow`, `open_vow`, `late_vow`, `late_vow_kept`, `blood_vow`, `full_release`, `release_spent`.
+- **Measured** between computers, which says little about people. One against one, 30 fights for each of ten pairs: 12 to 22 s in the middle for nine of them, 33 s for the psychic against the living weapon's caster. Four pairs are won by the same side every time.
+  Two against two, 12 fights for each of six pairs: 15 to 23 s in the middle with one healer, 40 to 46 s with a healer on each side and a melee beside them, 84 to 90 s with casters beside them. **Two of these 72 fights took 5 and 8 minutes.** WoW's arenas slowly weaken all healing against that (Dampening). Yours to decide; it is not built.
 **Drop it if:** a Vow is always or never taken; Release only helps whoever is already winning; nobody can tell the specs apart by their stats.
 
 ## 8. Page: the ideas from anime, first four (agreed on 22 December 2026)
@@ -558,3 +569,32 @@ The user approved the ideas for now (22 December 2026). These are their names an
 | **Hot Shells** (machine, melee) | Vent leaves three hot images around you for 4 s. Whoever touches one takes 8,000 and it is gone | M.E.P.E., *Gundam F91* |
 
 Later, each with its own page: marks that make the enemy heavier, the circle of shared wounds, the wound-up Impale, and breaking Collapse's ball, which needs something on the ground that can be hit.
+
+## 9. Page: extensions for the living weapon's melee (proposal, not agreed)
+
+22 December 2026. The user agreed to have this page written, not to building it. **Every name and number here is ours and waits for a yes.** The idea is WildStar's ability tiers ([audit 19 §7](audit/audit-19-wildstar.md)): the same button, but it does something else.
+In anime: *Jujutsu Kaisen*'s extension techniques, where a fighter turns their own technique into something new.
+
+**The rule.** Before the match you choose **two** of the eight, in the window of the Vow and until you first fight. None or one is allowed. The button, key and place on the bar stay, the picture gets a mark, and your enemy sees both on your frame.
+An extension **replaces** what the ability does. Each has a price, and none is only more damage.
+
+| Ability | Extension | What changes | The price, and the answer to it | After |
+|---|---|---|---|---|
+| Slash | **Flying Slash** | Cuts the air up to 15 yards away. Counts for the third blow | It no longer leaps, and beyond 5 yards it does 60%. A wall stops it | Zoro's flying slashes, *One Piece* |
+| Rend | **Open Vein** | When the bleeding enemy uses Dash or leaps, all that is left of the bleeding comes at once | The first bite of 2,200 is gone. Walk instead, or wait 9 s | Choso's blood, *Jujutsu Kaisen* |
+| Impale | **Over the Shoulder** | Throws the enemy 5 yards **behind you** instead of away. A wall there counts as now | You must stand with your back to the wall, so everybody sees it coming | Kagune that throw people about, *Tokyo Ghoul*. The weakest comparison of the eight |
+| Bind | **Severed Limb** | The limb comes off and lies in wait where you stand, for 10 s. The first enemy within 2 yards is held for 4 s | It can be seen, and walked around. It does not hold at once | Migi, who fights apart from the body, *Parasyte* |
+| Lash | **Devour** | Stopping a cast gives back 2 growths and 15 Strain | If it stops nothing, its cooldown is 15 s instead of 10. So fake a cast | Samehada, the sword that eats chakra, *Naruto* |
+| Lunge | **Anchor** | Without a target it pulls you to the wall or pillar in front of you, up to 25 yards | On an enemy it no longer holds them while you fly | The hooks of *Attack on Titan* |
+| Harden | **Shed Skin** | Ends slows and roots on you at once | Absorbs half: 7,250 for each growth | Orochimaru sheds his skin, *Naruto* |
+| Overgrowth | **Half Mask** | Ready from 50 Strain, for 5 s | The tendrils pull nobody back, and you still take 20% more damage | The Hollow mask that only lasts seconds, *Bleach* |
+
+**How it fits the rest.** The talents during the match stay: they tune an ability, an extension changes it. Three meetings need a rule: The Hunt (Lunge with a wind-up) works only on an enemy, so with Anchor it changes nothing without a target.
+Stored Blows (section 8) keeps 40% of what a Shed Skin takes, so it stores less. Swift and Cruel Impale work with Over the Shoulder.
+
+**What it needs.** Server: a row of talents that allows two choices; a talent that puts one spell in the place of another; a leap to a wall instead of a unit; the rest of a bleeding at once. Laying a place on the ground, throwing in another direction, conditions on a hit and ending roots exist.
+Client: the mark on the button, the limb on the ground, a cut that flies, the picture of a half mask. New rows: eight spells and their talents. New names: the eight above and `extensions`.
+
+**How we see that it works.** After ten matches each of the eight was chosen at least once, and an opponent can say which two you had.
+**Drop one if** it is always taken, never taken, or nobody notices it. **Drop all if** people choose once and never change. Then it is only a longer menu.
+**If the page is too much at once,** the first four would be Flying Slash, Severed Limb, Devour and Anchor: they change most, and answer casters who run.
