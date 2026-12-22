@@ -90,6 +90,7 @@ struct Animator
     }
 
     private enum follow = 120;          // ours, ms of the clip from the hit to its end pose
+    private enum patience = 150;        // ours, ms that an ordinary attack waits for one, however long it is
 
     private void pace(float seconds, bool runs)
     {
@@ -100,7 +101,7 @@ struct Animator
             action.rate = max(action.rate, snap.speed);
         else if (since < follow)
             action.rate = hasNext ? 2 : 1;
-        else if (hasNext && (nextUrgent || runs || posed >= snap.poseMs))
+        else if (hasNext && (nextUrgent || runs || posed >= min(snap.poseMs, patience)))
         {
             action.rate = 0;
             poseOver = true;        // the next begins once the markers of this frame are told

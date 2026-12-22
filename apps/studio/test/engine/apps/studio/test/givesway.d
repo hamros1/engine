@@ -25,7 +25,7 @@ unittest // Check the drawn head against the real critical flinch at contact, th
 {
     import engine.assets.animation : BoneRole, find;
     import engine.core.math : length, Mat4, Vec3;
-    import std.algorithm : filter;
+    import std.algorithm : all, count, filter;
     import std.range : drop;
     auto fighter = armed();
     const head = find(fighter.bones, BoneRole.head);
@@ -72,6 +72,8 @@ unittest // Check the drawn head against the real critical flinch at contact, th
             Frame frame;
             fight.show(frame, null, 16f / 9);
             auto bodies = frame.instances.filter!(instance => instance.bones.length);
+            if (step == 3)              // both blows take over 10%: 90 ms of black, with everybody white
+                assert(frame.black && bodies.count == 2 && bodies.all!(instance => instance.white));
             const actual = bodies.drop(victim.value - 1).front.bones[head].transformPoint(pivot);
             assert(length(actual - expected[head].transformPoint(pivot)) < 0.0001f);
             const shift = length(flinched[head].transformPoint(pivot) - normal[head].transformPoint(pivot));
@@ -116,7 +118,7 @@ unittest // The real skeleton has both legs. With each row at its most, both ank
         const waist = fighter.bones[legs.waist].pivot;
         assert(abs(plain[legs.waist].transformPoint(waist).z - bent[legs.waist].transformPoint(waist).z - row.sink) < 1e-3);
     }
-    assert(winds > 10);
+    assert(winds == 15);
 }
 
 unittest // Slash: nobody gives way before the frame of the contact. Its striker stands straight again after the attack that follows.

@@ -2,8 +2,6 @@
 module engine.client.view.impact;
 
 import engine.core.math : lerp, Vec3;
-import engine.client.view.moves : Moves;
-import engine.game.unit : UnitId;
 import engine.scene.frame : Camera;
 import std.algorithm : max, min;
 import std.math : exp2, PI, sin;
@@ -41,7 +39,6 @@ struct Drama
     enum float blackEveryMs = 3000;
 
     float wanted = 0;           /// percent nearer, set anew in every frame
-    UnitId[2] fighters;
     uint drawing;               /// of the speed lines, twelve new ones a second as anime is drawn
     private float nearer = 0, degrees = 0, age = 0, length = 0, sinceDrawing = 0;
     private float blackFor = 0, sinceBlack = blackEveryMs;
@@ -55,13 +52,12 @@ struct Drama
         age = 0;
     }
 
-    void blacken(uint ms, UnitId a, UnitId b)
+    void blacken(uint ms)
     {
         if (!ms || sinceBlack < blackEveryMs)
             return;
         blackFor = ms;
         sinceBlack = 0;
-        fighters = [a, b];
     }
 
     bool black(float scale) const { return scale > 0 && sinceBlack < blackFor; }
@@ -73,10 +69,11 @@ struct Drama
         return min(1, max(wide, nearer / 2) / 14) * scale;
     }
 
-    void arrange(const Moves moves)
+    /// For a new match. The time since the last flash goes on.
+    Drama renewed() const
     {
-        foreach (ref one; fighters)
-            one = moves.now(one);
+        Drama result = {sinceBlack: sinceBlack};
+        return result;
     }
 
     void advance(float seconds)
@@ -105,7 +102,7 @@ unittest // Half the way in 67 ms, six degrees down to three in half the time, a
     camera.position = Vec3(-10, 0, 0);
     drama.wanted = 20;
     drama.widen(6, 200);
-    drama.blacken(100, UnitId(1), UnitId(2));
+    drama.blacken(100);
     assert(drama.black(1) && !drama.black(0));
     drama.advance(1 / 15f);
     assert(drama.black(1));
@@ -118,9 +115,10 @@ unittest // Half the way in 67 ms, six degrees down to three in half the time, a
     assert(abs(drama.lines(1) - 5 / 14f) < 1e-4 && drama.lines(0) == 0);               // half of 10 percent nearer is more than 4 degrees
     drama.advance(0.05);
     assert(!drama.black(1));
-    drama.blacken(100, UnitId(1), UnitId(2));
-    assert(!drama.black(1));
+    drama = drama.renewed;
+    drama.blacken(100);
+    assert(!drama.black(1) && drama.lines(1) == 0);
     drama.advance(3);
-    drama.blacken(100, UnitId(1), UnitId(2));
+    drama.blacken(100);
     assert(drama.black(1));
 }

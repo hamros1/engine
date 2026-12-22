@@ -18,6 +18,7 @@ import engine.client.view.visuals : Visuals, VisualTables;
 import engine.client.view.animator : Showing;
 import engine.client.view.fighter : Side;
 import engine.client.view.leap : carry;
+import engine.client.view.impact : Drama;
 import engine.client.view.marks : markUnder;
 import engine.client.view.moves : Moves;
 import engine.client.view.showing : showingOf;
@@ -98,7 +99,9 @@ final class Presentation
         previousFlight = flight = null;
         const sounding = bodies(own, sides);
         stage = stage.newStage();
+        const before = visuals ? visuals.drama : Drama.init;
         visuals = new Visuals(tables, stage, own, sides.length);
+        visuals.drama = before.renewed;
         ground = new GroundZones;
         foreach (i, ref unit; world.units)
             stage.add(sides[i].fighter.look, unit.body_.facing);
@@ -300,7 +303,7 @@ final class Presentation
                 if (!row || own != blow.source && own != blow.target)
                     continue;
                 visuals.drama.widen(row.widen, row.widenMs);
-                visuals.drama.blacken(row.blackMs, blow.source, blow.target);
+                visuals.drama.blacken(row.blackMs);
             }
         auto results = stage.results;
         stage.results = null;
@@ -393,7 +396,7 @@ final class Presentation
             if (id == own && length(frame.camera.position - (feet(own) + Vec3(0, 0, side.fighter.eyes))) < 1.1f)
                 continue;
             auto body_ = side.fighter.instances(drawn(id), stage.hips(id), matrices);
-            if (frame.black && (id == visuals.drama.fighters[0] || id == visuals.drama.fighters[1]))
+            if (frame.black)
                 foreach (ref part; body_)
                     part.white = true;
             frame.instances ~= body_;

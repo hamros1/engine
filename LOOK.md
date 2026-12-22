@@ -8,7 +8,7 @@ This replaces the plain grey world for the set `free`. The shapes are still stan
 - **Sky.** A burning evening, a huge sun low over the wall, and clouds in two flat tones with a black edge.
 - **Effects** in flat steps with hard edges, brightest in the middle.
 - **Speed lines** from the edges of the picture while your own great blow winds up and when a heavy one lands. Twelve new drawings a second. They stay out of the middle, where the fight is.
-- **Impact frame.** For 0.09 to 0.12 s all is black and the two fighters white. For ultimates and blows of 10% of all health or more, at most once in 3 s.
+- **Impact frame.** For 0.09 to 0.12 s all is black and everybody in the fight white, for those who take part in the blow. For ultimates and blows of 10% of all health or more, at most once in 3 s.
 
 `ink` in `daylight` turns the first four on. Without it the light is ordinary, as for the set `wow`. Lines, camera and impact frame follow `local/shake.txt`: at 0 there are none, for people who cannot bear flashes.
 
@@ -83,9 +83,9 @@ The legs keep following movement. Cancellation clears the pose and glow without 
 
 **Effort and blows bend the finished pose** (`body_strains`, all numbers ours, agreed on 22 December 2026). A row belongs to a wind-up, a strike or a blow. The hips sink and the feet
 stay, so the knees bend; the shoulders draw back and tremble in the last fifth. A strike may go faster until it lands and then stands still in its end pose; running or the next ability ends
-that at once, an ordinary attack waits for it, and its number and sound with it (up to 0.15 s). Whoever is hit gives way in the direction of the blow, by how much of all their health it took. The slide is in the picture only: target circle, range and collision stay.
+that at once, an ordinary attack waits for it, and its number and sound with it (0.15 s at most, however long the pose). Whoever is hit gives way in the direction of the blow, by how much of all their health it took. The slide is in the picture only: target circle, range and collision stay.
 They do so at the contact, also when the damage was known earlier. A freeze at contact holds all of it. A bend never leaps: a new one begins from where the last one has the body, and
-a cancelled strike lets go from there. Every ability has rows. A blow of 5% makes a stumble, 10% a fold and 18% throws the body 1.6 yards in the picture. The same rows widen the view and make the impact frame.
+a cancelled strike lets go from there. Every ability that has a strike of its own has rows. A blow of 5% makes a stumble, 10% a fold and 18% throws the body 1.6 yards in the picture. The same rows widen the view and make the impact frame.
 
 **Every class stands in its own way** (`stance` in `class_looks`): living weapon low, machine with its fists up, psychic calm, curse user bent forward. Within a spec each ability has a movement of its own; only Release rises as the ultimates do.
 **The camera** comes closer while your own ultimate or great blow winds up (`closer` in `visual_kits`, percent) and widens when it lands (`widen`, `widenMs`). `blackMs` is the impact frame.
@@ -130,10 +130,10 @@ What glows says something about a unit; stones and dust may stay a second longer
 Spikes in a ring stay where they started and take their radius from the targeting row. The slow,
 stun, root and shield are separate shapes on the body while their auras are present. The removal
 reason selects a break or an expiry. A successful interrupt can scatter a charge in its own colours.
-A stop for another reason does not scatter it. Only a damaging spell with a big-hit kit pauses clips
-or shakes the camera.
+A stop for another reason does not scatter it. Only a damaging spell with a big-hit kit pauses clips.
+A launch may shake the camera too, by its kit, for those who take part.
 
-**Not allowed yet:** bloom over the whole picture, colour grading, animated foliage and stylised shaders. WoW's stand-ins keep their own textures
+**Not allowed yet:** bloom over the whole picture, colour grading, and animated foliage. WoW's stand-ins keep their own textures
 and props. Plain distance fog is allowed, because without it the edge of the terrain shows.
 
 ## How a fight stays readable
@@ -177,14 +177,14 @@ Then choose the style from references, finish one character and one place, and p
 
 ### The free set
 
-A licensed mannequin, one matte material for each mesh and a tiled court. Where a motion is missing, `data/free/motions.txt` names another,
+A licensed mannequin, one flat colour for each mesh and a tiled court. Where a motion is missing, `data/free/motions.txt` names another,
 such as reversed walking for backpedalling. See [credits](assets/CREDITS.md).
 
 For the free set, Studio loads `held_items` with the bodies. Each row gives the class, hand,
 rigid mesh and WoW weapon kind. The hand selects the same attachment and finger mask as for
 an outfit. The weapon kind selects the ready stance, auto attack, parry and sound. An empty
 hand needs no row. The same mannequin and motion rows serve both classes, including the
-unarmed hook. The two weapons use the body's matte grey.
+unarmed hook. Each weapon has a `colour` of its own.
 
 The offline importer writes MSH2. Attachment points are in the body's bind pose. The grip
 clip supplies the fingers, so a change of action does not release the hilt. Named markers

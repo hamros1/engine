@@ -657,7 +657,6 @@ id = 151
 widen = 14
 widenMs = 380
 blackMs = 120
-freezeMs = 120
 shakeMs = 530
 shakeYards = 0.216
 shakeHz = 13
@@ -681,6 +680,24 @@ id = 156
 [overdrive_launch]  # The vapour of Vent, with the view of an ultimate
 id = 158
 shakeMs = 350
+shakeYards = 0.16
+shakeHz = 14
+widen = 14
+widenMs = 380
+blackMs = 120
+
+[overflow_launch]
+id = 159
+shakeMs = 420
+shakeYards = 0.16
+shakeHz = 14
+widen = 14
+widenMs = 380
+blackMs = 120
+
+[return_launch]
+id = 160
+shakeMs = 420
 shakeYards = 0.16
 shakeHz = 14
 widen = 14

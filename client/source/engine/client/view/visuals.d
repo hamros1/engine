@@ -55,7 +55,6 @@ final class Visuals
         points = moves.arranged(points);
         leaps = moves.arranged(leaps);
         states.arrange(moves);
-        drama.arrange(moves);
         missiles = missiles.remove!((ref Missile m) => !m.arrange(moves));
         foreach (i; 0 .. aims.length)
         {
@@ -100,7 +99,7 @@ final class Visuals
         {
             shake.start(kit.shakeMs, kit.shakeYards, kit.shakeHz);
             drama.widen(kit.widen, kit.widenMs);
-            drama.blacken(kit.blackMs, owner, other);
+            drama.blacken(kit.blackMs);
         }
         foreach (ref effect; tables.effects)
             if (effect.kit == id)

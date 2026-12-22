@@ -629,8 +629,8 @@ Client: the mark on the button, the limb on the ground, a cut that flies, the pi
 **As built** (parts 1 to 3 on Slash, Impale, Strike and Debris): the importer did not have to change, the knees are worked out instead. Impale's thrust already took 0.1 s and is not made faster. Only
 blows of these four bend anybody yet. The table also has `effort`, `share`, `lean`, `back`, `speed`, `poseMs`, `riseMs`, `holdMs` and `fallMs`. Strike has a launch kit of its own (`strike_launch`), so that its
 flash waits for the fist. No ultimate has a row yet, so the 0.3 s is not in use.
-**Parts 4 to 7, and all abilities** (the user, 22 December 2026: "Take the animations and drama to the extreme. Let me look later. We will adjust"). As built, numbers ours and beyond the table above: 23 more clips from the same two free libraries,
-`stance` in `class_looks`; `closer`, `widen`, `widenMs` and `blackMs` in `visual_kits`, the last three also in `body_strains`; the row `shatter` for 18% and more; the kit `overdrive_launch`. Shaking is 1.8 times stronger.
+**Parts 4 to 7, and all abilities** (the user, 22 December 2026: "Take the animations and drama to the extreme. Let me look later. We will adjust"). As built, numbers ours and beyond the table above: 23 more clips from the same three free packs,
+`stance` in `class_looks`; `closer`, `widen`, `widenMs` and `blackMs` in `visual_kits`, the last three also in `body_strains`; the row `shatter` for 18% and more; the kits `overdrive_launch`, `overflow_launch` and `return_launch`. Shaking is 1.8 times stronger.
 The impact frame comes for every blow of 10% or more, not only critical ones. **Then the whole picture** ("Everything. Straight out of anime"): [LOOK.md](../LOOK.md). New: `ink` in `daylight`, `colour` in `bodies` and `held_items` instead of `grey`.
 **Drop a part if** one can no longer see what the enemy is doing, a held pose makes an answer feel late, or it tires the eyes after ten minutes.
 **What this does not solve:** the grey dummies. Bodies and clothes of our own are a separate decision.

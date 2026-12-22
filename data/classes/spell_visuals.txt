@@ -198,6 +198,7 @@ launch = healer_lunge_launch
 [living_weapon_overflow]
 spell = living_weapon_overflow
 aim = overflow_aim
+launch = overflow_launch
 impact = overflow_impact
 
 [machine_wire]
@@ -393,6 +394,7 @@ impact = cleanse_impact
 
 [curse_return]
 spell = curse_return
+launch = return_launch
 state = return_state
 stateEnd = return_end
 
