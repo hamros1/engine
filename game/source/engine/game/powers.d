@@ -1,4 +1,4 @@
-/// Spending, regeneration and power from health lost.
+/// Spending, regeneration and power from health lost or shielded.
 module engine.game.powers;
 
 import engine.core.time : fromMs, Tick, Ticks, ticksPerSecond;
@@ -36,10 +36,10 @@ void gain(World world, ref Unit unit, Power power, int amount) @safe
 /// Keep the fraction of a part across hits, including when the victim changes.
 /// Reduce before combining. With the current fixed health pools the product
 /// of the denominators fits easily in a long.
-private PowerPool credited(PowerPool pool, int lost, int health, ubyte rate, long cap) @safe
+private PowerPool credited(PowerPool pool, long points, int health, long cap) @safe
 {
     import std.numeric : gcd;
-    const earned = lost * powerUnit * rate;
+    const earned = points * powerUnit;
     pool.parts += earned / health;
     const common = gcd(pool.divisor, health);
     const scale = health / common;
@@ -58,28 +58,28 @@ private PowerPool credited(PowerPool pool, int lost, int health, ubyte rate, lon
     return pool;
 }
 
-void gainFromLoss(World world, ref Unit source, ref Unit victim, int lost) @safe
+void gainFromLoss(World world, ref Unit source, ref Unit victim, int lost, int absorbed = 0) @safe
 {
     if (source.side == victim.side)
         return;
     const health = cast(int) victim.stat(Stat.maxHealth);
-    void award(ref Unit unit, const ref PowerGainDef row, ubyte rate)
+    void award(ref Unit unit, const ref PowerGainDef row, long points)
     {
         auto pool = &unit.powers[row.power];
         const before = pool.whole;
         const cap = world.maximumOf(unit, row.power) * powerUnit;
-        if (rate && pool.parts < cap)
+        if (points && pool.parts < cap)
         {
-            *pool = credited(*pool, lost, health, rate, cap);
+            *pool = credited(*pool, points, health, cap);
             if (pool.whole > before)
                 world.emit(PowerGained(unit.id, row.power, pool.whole - before));
         }
     }
     if (source.alive)
         if (auto row = world.rules.secondary(source.class_))
-            award(source, *row, row.dealt);
+            award(source, *row, cast(long) lost * row.dealt);
     if (auto row = world.rules.secondary(victim.class_))
-        award(victim, *row, row.taken);
+        award(victim, *row, cast(long) lost * row.taken + cast(long) absorbed * row.absorbed);
 }
 
 /// All four visible quarters use the same thresholds as the observer's stock.

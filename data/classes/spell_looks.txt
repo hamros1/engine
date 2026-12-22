@@ -94,3 +94,13 @@ picture = crossed-swords.rgba
 spell = living_weapon_open_core
 title = Open Core
 picture = embrassed-energy-blue.rgba
+
+[living_weapon_wall_hit]
+spell = living_weapon_wall_hit
+title = Slammed
+picture = knocked-out-stars.rgba
+
+[living_weapon_grab]
+spell = living_weapon_grab
+title = Overgrowth
+picture = crossed-swords.rgba

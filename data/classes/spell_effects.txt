@@ -28,6 +28,7 @@ periodMs = 3000
 [living_weapon_impale_1]  # Slam 47475 and 50783. Normalization and 4,500 are ours.
 direction = awayFromCaster
 travelDistance = 5  # Ours, both versions
+triggerSpell = living_weapon_wall_hit  # Ours
 travelSpeed = 30  # Ours, horizontal only
 spell = living_weapon_impale
 kind = weaponDamage
@@ -195,8 +196,8 @@ travelDistance = 8  # Ours
 spell = living_weapon_overgrowth
 kind = applyAura
 aura = modDamageDonePercent
-min = 50
-max = 50
+min = 30  # Ours
+max = 30
 schools = physical, holy, fire, nature, frost, shadow, arcane
 
 [living_weapon_overgrowth_2]  # Recklessness 1719, aura 87
@@ -210,6 +211,7 @@ schools = physical, holy, fire, nature, frost, shadow, arcane
 [living_weapon_open_core_1]  # Pyroblast 42891, direct damage only. Times 2 and the throw are ours.
 direction = awayFromCaster
 travelDistance = 10  # Ours
+triggerSpell = living_weapon_wall_hit  # Ours
 travelSpeed = 30  # Ours, as Impale's
 spell = living_weapon_open_core
 kind = schoolDamage
@@ -231,3 +233,33 @@ spell = living_weapon_melee_lunge
 kind = applyAura
 aura = hold
 targets.shape = target
+
+[living_weapon_overgrowth_3]  # Ours. Whoever gets more than 8 yards away is pulled back, each once
+spell = living_weapon_overgrowth
+kind = applyAura
+aura = periodicTrigger
+periodMs = 100
+triggerSpell = living_weapon_grab
+onceEach = true
+
+[living_weapon_wall_hit_1]  # Ours, about 4% of a health bar after armour
+spell = living_weapon_wall_hit
+kind = schoolDamage
+targets.shape = target
+min = 1200
+max = 1200
+
+[living_weapon_wall_hit_2]  # Ours
+spell = living_weapon_wall_hit
+kind = applyAura
+aura = stun
+targets.shape = target
+
+[living_weapon_grab_1]  # Ours
+spell = living_weapon_grab
+kind = pull
+direction = towardCaster
+travelSpeed = 30  # As Impale's throw
+targets.shape = circle
+targets.innerRadius = 8
+targets.radius = 20

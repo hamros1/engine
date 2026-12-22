@@ -53,6 +53,7 @@ ubyte layerOf(Stat stat) pure nothrow @nogc @safe
     @Ref!ClassDef ClassId class_;
     Power power;
     ubyte dealt, taken;         /// points per full bar of health
+    ubyte absorbed;             /// the same for what the unit's own shields take
     ubyte atStart;              /// points in the pool when the round begins
 }
 
@@ -196,6 +197,7 @@ enum EffectKind : ubyte
     none, schoolDamage, weaponDamage, applyAura, energize, addComboPoints, interruptCast,
     sanctuary, removeMechanics, resetCooldown, restoreUse, displace,
     hastenPower,        /// ours: the caster's next point comes this many milliseconds sooner
+    pull,               /// effect 124, PULL_TOWARDS: to the caster, as far as the caster's reach
 }
 
 enum AuraKind : ubyte
@@ -207,6 +209,7 @@ enum AuraKind : ubyte
     modAutoAttackDamagePercent,     /// ours, both hands
     hold,                           /// ours: no step of its own, but what moves it already goes on. Not a root
     modCritDamagePercent,           /// aura 163, the whole critical hit in the named schools
+    periodicTrigger,                /// aura 23: its unit sets off triggerSpell in every period
 }
 
 enum SpellProperty : ubyte
@@ -220,12 +223,13 @@ enum SpellProperty : ubyte
 enum TargetState : ubyte { any, frozen }
 
 enum Shape : ubyte { caster, target, circle }
-enum DisplaceDirection : ubyte { none, towardTarget, awayFromTarget, fromInput, awayFromCaster }
+enum DisplaceDirection : ubyte { none, towardTarget, awayFromTarget, fromInput, awayFromCaster, towardCaster }
 
 struct TargetRule
 {
     Shape shape;
     float radius = 0;           /// of a circle around the caster, which takes every enemy
+    float innerRadius = 0;      /// ours: but nobody this near
 }
 
 @Table("spell_effects") struct SpellEffectDef
@@ -247,6 +251,9 @@ struct TargetRule
     bool atMaxStacks;
     bool spreadsAttackPower;    /// that share is for the whole duration, not for each period
     uint periodMs;
+    /// What it sets off: periodicTrigger in every period. Ours: awayFromCaster when a wall stops the thrown one.
+    @Optional @Ref!SpellDef SpellId triggerSpell;
+    bool onceEach;              /// ours, periodicTrigger: nobody twice while the aura lasts
 
     Schools schools;            /// absorb, schoolImmunity, modDamageDonePercent, modDamageTakenPercent, modCritTaken, modCritDamagePercent
     Stat stat;                  /// modStat, modStatPercent

@@ -192,3 +192,14 @@ castMs = 5000
 range = 35
 flags = facesTarget, silenceable
 castBreaks = move, damageDelays
+
+[living_weapon_wall_hit]  # Ours. What Impale and Open Core do when a wall stops the throw. Nothing avoids it.
+id = 73
+schools = physical
+mechanic = stun
+diminishing = stun
+durationMs = 1000
+
+[living_weapon_grab]  # Ours, after Death Grip 49576. Overgrowth sets it off.
+id = 74
+schools = physical

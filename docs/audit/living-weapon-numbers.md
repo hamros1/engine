@@ -29,7 +29,7 @@ WoW's Blink teleports (effect 29, target 55; `Spell::EffectLeap`, in CMaNGOS `Ef
 Both need solid ground and stop at walls, ledges and deep water. The rules of travel are in [movement](movement-foundation.md#travel).
 
 **Strain.** 0 to 100. **A round begins with 50** (the user, 21 December 2026: in a duel the ultimate came too late), and death empties it. One point for each 1% of an enemy's maximum health dealt and one for each 1% of one's own lost, the same for both specs (`power_gains.txt`). Health really lost counts, also by auto attacks and bleeds.
-What a shield absorbs, overkill and misses give nothing. Fractions are kept, except at 100. No decay. The ultimate costs all 100. Both have 100 when an even duel is a quarter over.
+What one's own shield absorbs counts half, for its owner only (ours, 22 December 2026; WoW's Anti-Magic Shell fills runic power so). Overkill and misses give nothing. Fractions are kept, except at 100. No decay. The ultimate costs all 100. Both have 100 when an even duel is a quarter over.
 The owner sees points; others see quarters at 25, 50, 75 and 100, on the body as tendrils or a light in the chest. Key 8 lights up at 100.
 The emulators' `RewardRage` differ on small hits and absorbs, so the formula is ours.
 
@@ -41,10 +41,10 @@ The emulators' `RewardRage` differ on small hits and absorbs, so the formula is 
 |---|---|---|---|---|
 | 1 | Slash | Sinister Strike 48638 | Weapon damage + 180, 1 s global cooldown | Free |
 | 2 | Rend | Rake 48574 | 176 + 1% of attack power, then 358 + 6% of attack power every 3 s for 9 s. Ignores armour | Free |
-| 3 | Impale | Slam 47475 and its hit 50783 | 1.5 s wind-up and global cooldown. Movement stops it; damage does not delay it and Lash cannot stop it | Normalized weapon damage + 4,500, 2 growths, 6 s cooldown, throws the target back 5 yards |
+| 3 | Impale | Slam 47475 and its hit 50783 | 1.5 s wind-up and global cooldown. Movement stops it; damage does not delay it and Lash cannot stop it | Normalized weapon damage + 4,500, 2 growths, 6 s cooldown, throws the target back 5 yards. **Against a wall** 1,200 physical damage and 1 s stun, in the stun's diminishing returns |
 | 4 | Bind | The root of Feral Charge, 45334 | 4 s root, melee range, root diminishing returns, physical with the spell hit roll | 1 growth, 25 s cooldown, 1 s global cooldown |
 | 5 | Lash | Kick 1766 | 10 s cooldown, locks the school for 5 s, no global cooldown | 1 growth |
-| 8 | Overgrowth | Bestial Wrath 19574 (aura 79) for + 50% damage; Recklessness 1719 (aura 87) for + 20% damage taken, 12 s and the 1.5 s global cooldown | | The combination, for all schools. Costs 100 Strain, no cooldown |
+| 8 | Overgrowth | Bestial Wrath 19574 (aura 79) for more damage, there 50%; Recklessness 1719 (aura 87) for + 20% damage taken, 12 s and the 1.5 s global cooldown | | The combination, for all schools, with 30% (50% until 22 December 2026). Costs 100 Strain, no cooldown. **Grabs** whoever is 8 to 20 yards away and in sight, each opponent once, looked for every 0.1 s, at 30 yards a second, up to 1.5 yards. Death Grip 49576 pulls with effect 124 |
 
 - A growth that was spent does not come back on a miss, dodge or parry.
 - **Bind and Lash are independent.** Lash does not release Bind.
@@ -125,7 +125,7 @@ On paper, after armour, before misses and critical hits:
 |---|---|---|---|
 | Lunge, Rend, Slash, Slash, Impale | 4.5 s | 39% | Harden; Dash or Pin during the wind-up |
 | Lunge, Rend, Slash three times, Impale without wind-up | 5 s | 46% | Harden at two stacks |
-| The first one with Overgrowth already running | 4.5 s | 58% | Keep away for 12 s, or strike back: it takes 20% more |
+| The first one with Overgrowth already running | 4.5 s | 51% | A pillar between you, or strike back: it takes 20% more. Keeping away works once |
 | Infest, Pin, Beam, three Shards | 7 s | 45% | Lash the Beam, Harden, a pillar |
 | The same and the Beam that the stacks give | 8 s | 63% | Harden at two stacks |
 | Open Core alone | 4 s | 32% | Lash, Pin, a pillar |
@@ -154,7 +154,7 @@ A big moment needs quiet ones around it. Only big hits shake, freeze or shout. T
 
 | | Rule | State |
 |---|---|---|
-| **Hits that move you** | Impale throws the target back 5 yards, Open Core 10. A wall stops it, without extra damage | Built |
+| **Hits that move you** | Impale throws the target back 5 yards, Open Core 10. A wall stops it with 1,200 damage and a stun of 1 s | Built |
 | **Transformation** | Overgrowth changes the body for as long as it lasts | Built with simple shapes |
 | **Last stand** | Once a round, on falling below 25% health and surviving: Strain fills twice as fast for 10 s. No extra damage or health | **Not built** |
 | **A real finish** | The last blow of a round has an animation and a sound of its own and a short pause. Never during a 6v6 | **Not built** |

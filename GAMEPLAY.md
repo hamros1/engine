@@ -433,9 +433,16 @@ displacement competing with a direct hit due on its unit in the rotating cast pa
 Recheck it once after the pass, before projectiles. Refuse before payment if reserved.
 Never refund or retry a refusal. Ignore further pushes through the last forced step.
 
+The effect can name a spell for the wall (`triggerSpell`). The thrower sets it off right after
+the step in which the throw ends against something solid and higher than a step, also when the
+victim stood against it already. A ledge, water, a stun or a dead thrower sets off nothing.
+A `pull` (effect 124) is the same path towards the caster, as far as the caster's reach.
+`periodicTrigger` (aura 23) sets off a spell in every period, with `onceEach` once for each unit
+it could move. What such a spell sets off can set off nothing more.
+
 Walk supported ground as for self travel. In existing flight override horizontal motion
 only. Consume one tick of gravity and at most one tick of travel across landing. A wall
-stops horizontal force without damage. Root, stun or death ends it without suspending a
+stops horizontal force. Root, stun or death ends it without suspending a
 fall. Keep the ordinary rules for turning, jump attempts and resuming movement.
 See [first contact and examples](docs/audit/movement-foundation.md#forced-movement-in-existing-flight).
 

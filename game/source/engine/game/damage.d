@@ -74,8 +74,8 @@ DamageResult apply(World world, Hit hit) @safe
     target.health -= lost;
     world.emit(Damaged(hit.source, hit.target, hit.spell, hit.schools, hit.outcome, hit.periodic, lost, absorbed,
         full - absorbed - lost, hit.hand));
-    if (lost > 0 && world.exists(hit.source))
-        gainFromLoss(world, world.unit(hit.source), *target, lost);
+    if (lost + absorbed > 0 && world.exists(hit.source))
+        gainFromLoss(world, world.unit(hit.source), *target, lost, absorbed);
     if (target.health == 0)
     {
         die(world, *target, hit.source);
@@ -154,6 +154,7 @@ private void die(World world, ref Unit unit, UnitId killer) @safe
     import engine.game.spread : spread;
     unit.alive = false;
     unit.pendingForce = PendingForce.init;
+    unit.thrown = Thrown.init;
     unit.body_.jump = false;
     if (auto row = world.rules.secondary(unit.class_))
         unit.powers[row.power] = PowerPool.init;

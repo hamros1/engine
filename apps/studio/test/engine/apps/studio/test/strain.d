@@ -79,14 +79,14 @@ unittest // Whole points for the owner, reached quarters for others. A single po
     assert(world.unit(one).auras[$-1].ends == world.now + Ticks(720));
     play(world, 1, order(one, CancelAura(transform)));
     const schools = Schools(School.physical);
-    assert(damageDoneFactor(world.rules, world.unit(one), schools) == 1.5);
+    assert(damageDoneFactor(world.rules, world.unit(one), schools) == 1.3);
     assert(damageTakenFactor(world.rules, world.unit(one), schools) == 1.2);
     const before = world.unit(one).health;
     lose(world, one, 1000);
     assert(world.unit(one).health == before - 1200);
     assert(stock(world, one) == 4); // 1200 / 29,434
     play(world, 718);
-    assert(damageDoneFactor(world.rules, world.unit(one), schools) == 1.5);
+    assert(damageDoneFactor(world.rules, world.unit(one), schools) == 1.3);
     play(world, 1);
     assert(damageDoneFactor(world.rules, world.unit(one), schools) == 1);
     assert(damageTakenFactor(world.rules, world.unit(one), schools) == 1);
@@ -107,16 +107,17 @@ unittest // Seed 1's critical Impale, with and without a full Harden. Only what 
         assert(hits.length == 2 && !hits[1].spell && hits[1].amount == 995, text(hits));
         assert(world.unit(two).health == 26953 - impale - 995);
         assert(stock(world, one) == (impale + 995) * 100 / 26953);
-        assert(stock(world, two) == stock(world, one));
+        // The shield's 5,700 count half.
+        assert(stock(world, two) == ((impale + 995) * 100 + (shield ? hardenFull(world) * 50 : 0)) / 26953);
     }
 }
 
-unittest // Absorbed and excess damage give no credit. Death clears stock.
+unittest // What a shield takes counts half for its owner and not for the attacker. Excess damage gives nothing. Death clears stock.
 {
     auto world = empty(melee);
     play(world, 1, use(two, 62));
     lose(world, two, hardenFull(world));
-    assert(stock(world, one) == 0 && stock(world, two) == 0);
+    assert(stock(world, one) == 0 && stock(world, two) == 10);     // 5,700 x 50 / 26,953 = 10.57
     world.unit(two).health = 300;
     lose(world, two, 4000);
     assert(stock(world, one) == 1 && stock(world, two) == 0);
@@ -136,12 +137,12 @@ unittest // A bleed applied while boosted retains its snapshot after both factor
         play(world, 1, use(one, 54), order(one, StopAttack()));
         const actual = world.unit(two).auras[$-1];
         assert(actual.spell == SpellId(54));
-        // (358 + 4677 x 0.06) x 1.5 = 957.93 per tick before defences.
-        assert(tips.auraTooltip(world, actual).description.canFind("957 damage"));
+        // (358 + 4677 x 0.06) x 1.3 = 830.21 per tick before defences.
+        assert(tips.auraTooltip(world, actual).description.canFind("830 damage"));
         play(world, 359);
         const hits = play(world, 1);
-        assert(hits.length == 1 && hits[0].periodic && hits[0].amount == 957);
-        assert(tips.auraTooltip(world, world.unit(two).auras[$-1]).description.canFind("957 damage"));
+        assert(hits.length == 1 && hits[0].periodic && hits[0].amount == 830);
+        assert(tips.auraTooltip(world, world.unit(two).auras[$-1]).description.canFind("830 damage"));
     }
 }
 

@@ -8,7 +8,7 @@ import engine.game.combat : updateCombat;
 import engine.game.control : MoveInput;
 import engine.game.defs : SpellFlag, SpellId;
 import engine.game.events;
-import engine.game.force : settleForces;
+import engine.game.force : settleForces, strikeWall;
 import engine.game.launch : reach, updateProjectiles;
 import engine.game.match : updateMatch;
 public import engine.game.movement : Move;
@@ -83,6 +83,7 @@ const(GameEvent)[] step(World world, const Command[] commands) @safe
     inTurn!follow(world);
 
     inTurn!move(world);
+    inTurn!strikeWall(world);
     inTurn!reach(world);
     foreach (ref pending; deferred)
     {

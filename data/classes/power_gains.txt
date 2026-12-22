@@ -1,9 +1,10 @@
-# Ours. Points per full bar of hostile health actually lost, and those that a round begins with.
+# Ours. Points per full bar of hostile health actually lost or taken by a shield of one's own, and those that a round begins with.
 [living_weapon_melee]
 class = living_weapon_melee
 power = strain
 dealt = 100
 taken = 100
+absorbed = 50
 atStart = 50
 
 [living_weapon_caster]
@@ -11,4 +12,5 @@ class = living_weapon_caster
 power = strain
 dealt = 100
 taken = 100
+absorbed = 50
 atStart = 50

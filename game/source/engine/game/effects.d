@@ -43,6 +43,10 @@ void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell
             if (result.landed && force.distance && target.alive)
                 offerForce(world, target, force);
             break;
+        case EffectKind.pull:
+            import engine.game.force : offerForce, prepareForce;
+            offerForce(world, target, prepareForce(world, caster, target, effect));
+            break;
         case EffectKind.energize:
             gain(world, target, effect.power, cast(int) amount);
             break;

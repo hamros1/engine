@@ -319,3 +319,13 @@ sound = swing
 spell = living_weapon_open_core
 moment = land
 sound = magic1
+
+[living_weapon_wall_hit_land]
+spell = living_weapon_wall_hit
+moment = land
+sound = kidney_shot
+
+[living_weapon_grab_land]
+spell = living_weapon_grab
+moment = land
+sound = swing

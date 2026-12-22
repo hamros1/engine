@@ -1,28 +1,42 @@
 /// A landed hit reserves one victim. The path begins after this step's ordinary movement.
 module engine.game.force;
 
-import engine.core.math : length, Vec3;
-import engine.game.defs : SpellEffectDef;
+import engine.core.math : length, normalized, Vec3;
+import engine.game.defs : DisplaceDirection, SpellEffectDef;
+import engine.game.launch : trigger;
+import engine.game.movement : capsuleAt;
 import engine.game.space : limitsOf;
 import engine.game.travel : beginTravel, endTravel;
-import engine.game.unit : Body, PendingForce, Unit;
+import engine.game.unit : Body, PendingForce, Thrown, Unit;
 import engine.game.world : World;
 
 @safe:
+
+/// Nothing holds the unit, and nobody has thrown it already.
+bool canBeForced(const World world, const ref Unit victim)
+{
+    return !victim.pendingForce.distance && !victim.forcedStep && !victim.body_.travel.forced && !victim.thrown.onWall
+        && !limitsOf(world, victim).held;
+}
 
 /// Capture eligibility before damage can remove a root or break a shield.
 PendingForce prepareForce(const World world, const ref Unit source, const ref Unit victim,
     const ref SpellEffectDef effect)
 {
-    if (victim.pendingForce.distance || victim.forcedStep || victim.body_.travel.forced
-        || limitsOf(world, victim).held)
+    if (!canBeForced(world, victim))
         return PendingForce.init;
     auto delta = victim.body_.position - source.body_.position;
     delta.z = 0;
     const distance = length(delta);
     if (!distance)
         return PendingForce.init;
-    return PendingForce(delta / distance * effect.travelSpeed, effect.travelDistance, effect.travelSpeed);
+    const away = delta / distance * effect.travelSpeed;
+    if (effect.direction == DisplaceDirection.towardCaster)
+    {
+        const way = distance - world.rules.combat.combatReach;
+        return way > 0 ? PendingForce(away * -1, way, effect.travelSpeed, source.id) : PendingForce.init;
+    }
+    return PendingForce(away, effect.travelDistance, effect.travelSpeed, source.id, effect.triggerSpell);
 }
 
 /// Try the replacement on a copy. A blocked shove never stops an existing path.
@@ -39,8 +53,33 @@ private bool eligible(const World world, const ref Unit victim, PendingForce for
 void offerForce(const World world, ref Unit victim, PendingForce force)
 {
     Body trial;
-    if (!victim.pendingForce.distance && eligible(world, victim, force, trial))
+    if (victim.pendingForce.distance)
+        return;
+    if (eligible(world, victim, force, trial))
         victim.pendingForce = force;
+    else if (force.onWall && canBeForced(world, victim) && atWall(world, victim, force.velocity))
+        victim.thrown = Thrown(force.onWall, force.by, force.velocity, true);
+}
+
+/// Does it touch something solid in that direction, too high to walk over? A steep slope begins further away up there, so it is no wall.
+private bool atWall(const World world, const ref Unit unit, Vec3 direction)
+{
+    enum float near = 0.05f, touching = 1e-4f;      // ours, yards
+    const rules = world.rules.movement;
+    const there = unit.body_.position + normalized(direction) * near + Vec3(0, 0, rules.stepHeight);
+    const contact = world.map.deepest(capsuleAt(rules, there));
+    return contact.depth > touching && contact.normal.z < rules.slopeCosine;
+}
+
+/// Right after the unit has moved: a throw that a wall has stopped. A ledge, a stun or the end of the way are none.
+void strikeWall(World world, ref Unit unit)
+{
+    const thrown = unit.thrown;
+    if (!thrown.onWall || !thrown.atWall && unit.body_.travel.forced && unit.body_.travel.remaining > 0)
+        return;
+    unit.thrown = Thrown.init;
+    if (unit.alive && (thrown.atWall || unit.forcedStep) && atWall(world, unit, thrown.direction))
+        trigger(world, world.unit(thrown.by), thrown.onWall, unit.id);
 }
 
 void settleForces(World world)
@@ -55,6 +94,7 @@ void settleForces(World world)
         if (!world.ended && eligible(world, unit, force, trial))
         {
             unit.body_ = trial;
+            unit.thrown = force.onWall ? Thrown(force.onWall, force.by, force.velocity) : Thrown.init;
             unit.recordStart();
         }
     }

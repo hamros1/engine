@@ -365,3 +365,11 @@ Made on 22 December 2026 by reading the code at commit 8056085, for all ideas in
 On 22 December 2026 the user asked Claude to decide and build alone for some hours. Everything here can be changed or removed. **Look through it.**
 
 **Macros.** `no` in front of a condition, `mod:shift/ctrl/alt` and lines that begin with `-` or `#`, all as in WoW. `/target` and `/focus` take `target`, `focus` or `player`, no names of players. A macro without a chosen picture shows the ability that it would use now. Of several abilities that share the global cooldown one press uses only the first that can be used.
+
+**Walls.** Impale and Open Core against a wall: 1,200 physical damage (1,041 after a caster's armour, 4% of a health bar) and a stun of 1 s that shares its diminishing returns with Pin. It cannot miss. Whoever stands against the wall already is hit too. A step of up to one yard is no wall.
+
+**Overgrowth.** It grabs from 8 to 20 yards, only in sight, each opponent once, at 30 yards a second. A root only delays it. Its extra damage went from 50% to 30%.
+
+**Harden.** What it absorbs gives half as much Strain as lost health: a full one gives 10.
+
+**Lines in `tools/approved.txt`,** for this order: `living_weapon_wall_hit`, `living_weapon_grab`.

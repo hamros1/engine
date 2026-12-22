@@ -21,12 +21,12 @@ The first class is yours, the second is the opponent. Tab selects, **O** makes t
 |---|---|---|
 | 1 | Slash | Shard, three stored, usable while moving |
 | 2 | Rend, bleeds | Infest, passes on at death |
-| 3 | Impale, throws 5 yards back | Beam |
+| 3 | Impale, throws 5 yards back. A wall in the way: 1,200 more damage and a stun of 1 s | Beam |
 | 4 | Bind, holds in place | Burst, slows around you |
 | 5 | Lash, interrupts | Pin, stuns 2 s |
 | 6 | Harden, uses **all** growths and absorbs 1,425 for each, also while stunned | the same |
 | 7 | Lunge to the enemy, from 5 to 25 yards, and hold them until you land | Lunge 15 yards away from the enemy, up to 25 yards |
-| 8 | **Overgrowth**, 100 Strain: 12 s of 50% more damage dealt and 20% more taken | **Open Core**, 100 Strain: a 5 s cast that hits very hard and throws 10 yards back |
+| 8 | **Overgrowth**, 100 Strain: 12 s of 30% more damage dealt and 20% more taken. Tendrils pull back whoever gets 8 to 20 yards away, each once | **Open Core**, 100 Strain: a 5 s cast that hits very hard and throws 10 yards back, against a wall as Impale |
 | F and a direction | Dash, 8 yards | the same |
 | Shift+F | Your target becomes your **focus**: a smaller frame that stays when you select somebody else. Without a target it goes away | the same |
 | Ctrl and an ability | Uses it on the focus and keeps your target | the same |
@@ -40,7 +40,7 @@ The first class is yours, the second is the opponent. Tab selects, **O** makes t
 **Macros:** click an empty place, write a name and the text, Save, and drag it to the bar. One line for each command: `/cast`, `/stopcasting`, `/target`, `/focus`, `/startattack`. Conditions as in WoW: `/cast [mod:shift,@focus,harm] Shard; Beam` uses Shard on the focus with Shift, and otherwise Beam. There are `mod`, `help`, `harm`, `exists` and `dead`, each also with `no` in front, and `@target`, `@focus`, `@player`. One press uses one ability that shares the global cooldown. They are kept in `local/macros.txt`.
 
 **Growths** are the blades on the forearms or the crystals on the shoulders, four at most. One comes back every 4 s (melee) or 3 s (caster), and a Slash that hits brings the next 1 s closer. Impale costs 2; Bind, Lash, Shard, Burst and Pin cost 1; the rest is free.
-**Strain** begins at 50 and fills by 1 for each percent of a health bar dealt or taken. **Melee:** Rend, then three Slashes, and Impale needs no wind-up. **Caster:** Infest, then three Shards, and Beam is ready again and twice as fast.
+**Strain** begins at 50 and fills by 1 for each percent of a health bar dealt or taken, and by half of that for what your Harden takes. **Melee:** Rend, then three Slashes, and Impale needs no wind-up. **Caster:** Infest, then three Shards, and Beam is ready again and twice as fast.
 All numbers and the WoW spell behind each: [living weapon](audit/living-weapon-numbers.md).
 
 **Buttons:** pale can be used, red is too far away, dark cannot be used now (too dear, too near, stunned, locked). A gold border means strengthened or a full ultimate, also during a cooldown or out of range.

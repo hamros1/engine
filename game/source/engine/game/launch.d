@@ -81,6 +81,20 @@ void trigger(World world, ref Unit caster, SpellId id, UnitId target) @safe
     send(world, spell, aim(world, caster, spell, target, 0), true);
 }
 
+/// The same around the caster, but nobody twice and nobody whom it could not move.
+void triggerOnce(World world, ref Unit caster, SpellId id, ref UnitId[] touched) @safe
+{
+    import engine.game.force : canBeForced;
+    import std.algorithm : canFind;
+    const spell = world.rules.spell(id);
+    const before = touched;
+    auto shots = aim(world, caster, spell, UnitId.init, 0).filter!(shot => !before.canFind(shot.target)
+        && canBeForced(world, world.unit(shot.target))).array;
+    foreach (ref shot; shots)
+        touched ~= shot.target;
+    send(world, spell, shots, true);
+}
+
 /// The other effects of a path's spell arrive when its wait is over, and end with the path.
 void reach(World world, ref Unit caster) @safe
 {
@@ -174,7 +188,8 @@ private bool reaches(const World world, const ref SpellEffectDef effect, const r
         case Shape.target:
             return unit.id == target && mayAttack(caster, unit);
         case Shape.circle:
-            return mayAttack(caster, unit) && distance(caster, unit) <= effect.targets.radius
+            const gap = distance(caster, unit);
+            return mayAttack(caster, unit) && gap <= effect.targets.radius && gap >= effect.targets.innerRadius
                 && isClear(world, caster, unit);
     }
 }

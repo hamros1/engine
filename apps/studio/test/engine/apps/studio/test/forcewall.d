@@ -17,6 +17,7 @@ import std.math : abs, ceil, PI;
 
 private enum attacker = UnitId(1), victim = UnitId(2);
 private enum beam = SpellId(59);
+private enum slam = 1041;       // 1,200 x 0.86752855
 
 unittest // On the same contact fixture try the first jump and the first cast independently.
 {
@@ -34,20 +35,31 @@ unittest // On the same contact fixture try the first jump and the first cast in
             trigger(w, w.unit(attacker), SpellId(66), attacker);
         const hp = b.health, blow = impaleHit(w, 737, true);
         auto hits = play(w, 1, use(attacker, 55), order(attacker, StopAttack()));
-        assert(hits.length == 1 && hits[0].amount == blow && b.health == hp - blow, context);
+        const at = room ? 0 : slam;     // flush against it the wall answers in the same step
+        assert(hits.length == 1 + !room && hits[0].amount == blow && b.health == hp - blow - at, context);
         assert(b.body_.position.x == start && b.body_.travel.serial == (room > 0), context);
 
         // Room 0.51 needs two steps. The unobstructed five yards need ten.
         const count = cast(int) ceil(min(room, 5f) * 2);
+        const slams = room < 5;
         foreach (step; 1 .. count + 1)
         {
             assert(b.body_.travel.forced && b.body_.travel.remaining == 11 - step, context);
             assert(!canTakeOff(w.map, w.rules.movement, b.body_, MoveLimits.init));
             assert(whyNot(w, *b, beam, attacker, false) == CastFailure.moving, context);
-            assert(!play(w, 1).length && b.health == hp - blow);
+            hits = play(w, 1);
+            assert(hits.length == (slams && step == count) && b.health == hp - blow - (hits.length ? slam : 0), context);
             assert(abs(b.body_.position.x - (start + min(room, step * 0.5f))) < 0.0001f, context);
         }
         assert(!b.body_.travel.remaining && !b.body_.travel.forced, context);
+        if (slams)
+        {
+            // The stun lasts 60 steps, and then the first press counts.
+            hits = play(w, 59);
+            assert(!hits.length && b.health == hp - blow - slam, context);
+            assert(whyNot(w, *b, beam, attacker, false) == CastFailure.stunned, context);
+            play(w, 1);
+        }
         assert(canTakeOff(w.map, w.rules.movement, b.body_, MoveLimits.init));
         assert(whyNot(w, *b, beam, attacker, false) == CastFailure.none, context);
         if (jump)
@@ -60,6 +72,6 @@ unittest // On the same contact fixture try the first jump and the first cast in
             play(w, 1, use(victim, 59));
             assert(b.isCasting && b.cast_.spell == beam && b.cast_.target == attacker, context);
         }
-        assert(w.now.number == count + 2 && b.health == hp - blow, context);
+        assert(w.now.number == count + 2 + (slams ? 60 : 0) && b.health == hp - blow - (slams ? slam : 0), context);
     }
 }

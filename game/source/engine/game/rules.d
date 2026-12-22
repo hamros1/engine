@@ -221,10 +221,17 @@ final class Rules
                     && row.travelDistance > 0 && isFinite(row.travelDistance),
                     where ~ "forced movement needs a single direct targeted damage effect");
             }
+            else if (row.kind == EffectKind.pull)
+            {
+                import std.math : isFinite;
+                require(row.direction == DisplaceDirection.towardCaster && row.targets.shape != Shape.caster && row.travelStart == 1
+                    && !row.travelWaitMs && !row.travelDistance && effectsOf(row.spell).length == 1 && !isPassive(row.spell)
+                    && row.travelSpeed > 0 && isFinite(row.travelSpeed), where ~ "a pull needs a speed, and only that");
+            }
             else if (row.kind == EffectKind.displace)
             {
                 import std.math : isFinite;
-                require(row.direction != DisplaceDirection.none && row.travelSpeed > 0 && isFinite(row.travelSpeed)
+                require(row.direction != DisplaceDirection.none && row.direction != DisplaceDirection.towardCaster && row.travelSpeed > 0 && isFinite(row.travelSpeed)
                     && isFinite(row.travelDistance) && (row.direction == DisplaceDirection.towardTarget
                         ? row.travelDistance == 0 : row.travelDistance > 0)
                     && row.travelStart > 0 && row.travelStart < 2 && row.travelWaitMs <= 1000, where ~ "invalid displacement");
@@ -252,6 +259,20 @@ final class Rules
             require((row.kind == EffectKind.applyAura) == (row.aura != AuraKind.none),
                 where ~ "applyAura, and only that, needs an aura");
             require(row.targets.shape != Shape.circle || row.targets.radius > 0, where ~ "a circle needs a radius");
+            require(row.targets.innerRadius >= 0 && (!row.targets.innerRadius || row.targets.innerRadius < row.targets.radius),
+                where ~ "an inner radius lies inside the circle");
+            const triggers = row.aura == AuraKind.periodicTrigger;
+            require(!triggers || row.triggerSpell && row.periodMs > 0 && row.targets.shape == Shape.caster,
+                where ~ "periodicTrigger sits on the caster and needs a spell and a period");
+            require(!row.onceEach || triggers, where ~ "onceEach is for periodicTrigger");
+            if (row.triggerSpell)
+            {
+                require(triggers || row.direction == DisplaceDirection.awayFromCaster, where ~ "nothing sets off triggerSpell");
+                // What is set off sets off nothing more, so nothing can go on for ever.
+                require(!displacement(row.triggerSpell) && !forcesTarget(row.triggerSpell) && !this.spell(row.triggerSpell).tags.length
+                    && !effectsOf(row.triggerSpell).canFind!(e => e.triggerSpell || !triggers && e.kind == EffectKind.pull),
+                    where ~ "triggerSpell must end there");
+            }
             require(row.aura != AuraKind.periodicDamage || row.periodMs > 0 && spell.durationMs >= row.periodMs,
                 where ~ "needs a period no longer than the duration");
             const modifier = row.aura == AuraKind.modifierFlat || row.aura == AuraKind.modifierPercent;
@@ -269,7 +290,8 @@ final class Rules
         foreach (ref row; tables.procs)
         {
             const where = text("spell_procs of spell ", row.spell.value, ": ");
-            require(!displacement(row.trigger) && !forcesTarget(row.trigger), where ~ "travel cannot be triggered");
+            require(!displacement(row.trigger) && !forcesTarget(row.trigger)
+                && !effectsOf(row.trigger).canFind!(e => e.kind == EffectKind.pull || e.triggerSpell), where ~ "travel cannot be triggered");
             const hands = row.on.has(ProcOn.mainHand) || row.on.has(ProcOn.offHand);
             if (row.on.has(ProcOn.periodic))
                 require(spell(row.trigger).maxUses && effectsOf(row.spell).canFind!(e => e.kind == EffectKind.restoreUse)

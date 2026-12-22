@@ -680,3 +680,37 @@ colour = 221, 247, 255
 edgeColour = 105, 207, 255
 startSize = 1.6
 durationMs = 200
+
+# Ours. Stone breaks off where somebody hits a wall. The grab reaches from the melee's back.
+
+[wall_flash]
+kit = wall_impact
+kind = flash
+point = chest
+colour = 235, 230, 215
+edgeColour = 130, 120, 105
+startSize = 1.8
+durationMs = 180
+
+[wall_stones]
+kit = wall_impact
+kind = fragments
+point = chest
+colour = 190, 182, 168
+edgeColour = 84, 78, 70
+count = 34
+speed = 6
+spread = 75
+length = 0.22
+width = 0.07
+durationMs = 550
+
+[grab_tendril]
+kit = grab_impact
+kind = whip
+point = chest
+colour = 200, 20, 48
+edgeColour = 60, 0, 16
+width = 0.24
+riseMs = 60
+durationMs = 420

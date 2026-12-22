@@ -42,7 +42,7 @@ Then each row below is a small batch of its own.
 1. The practice opponent, kept small. **Built 21 December 2026**, the user has not played it yet. Not tried with 100 ms delay.
 2. Mouse and keys. **Part A built 22 December 2026, to be played:** clickable buttons and frames, and the **focus**. **Part B built the same day, to be played:** keys changed in the game, two for each command, and a small menu on Escape.
 3. **Part A built 22 December 2026, to be played:** the spellbook, and abilities that can be moved on the bar. **Part B built, to be played:** macros, with a window from the Escape menu.
-4. **Pulls and wall hits.** Impale and Open Core against a wall, Overgrowth grabs, Harden fills Strain.
+4. **Built 22 December 2026, to be played:** Impale and Open Core against a wall, Overgrowth grabs, Harden fills Strain.
 5. **Ground zones, first half:** circles and lines with a delay. Open Core as a line, the pieces of a broken Harden.
 6. Talents: the window and the choices during a match, with a Beam that starts while moving and patient armour.
 7. The fight interface, from the addons in [IDEAS.md](IDEAS.md): frames for allies and enemies, stuns and roots, diminishing returns, casts. Here the bar itself also becomes movable.

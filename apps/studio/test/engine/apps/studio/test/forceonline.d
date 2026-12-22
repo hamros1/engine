@@ -14,6 +14,7 @@ import engine.game.unit : Body, Medium, UnitId;
 import engine.protocol : Opcode, decode;
 import wire = engine.protocol.messages;
 import engine.server.area : Area, AreaDef, Seat;
+import std.algorithm : any;
 import std.conv : text;
 import std.math : abs, PI;
 
@@ -276,12 +277,16 @@ unittest // First physical release. The picture, authoritative body and input re
         press(pair, 1, Key.tab);
         press(pair, 0, Key.digit3);
         int hit = -1, key = -1, got = -1, answer = -1;
+        bool slammed;
         wire.CastResult result;
-        foreach (int i; 0 .. 146)
+        foreach (int i; 0 .. 220)
         {
             const b = &server.unit(other).body_;
             const physical = own.state.body_.position.x;
-            const released = who ? physical > left + gap && !own.state.body_.travel.remaining :
+            // The wall stuns for a second. The first press after that must count.
+            const stunned = victim.view.world.unit(victim.view.own).auras.any!(aura => aura.spell == SpellId(73));
+            slammed |= stunned;
+            const released = who ? physical > left + gap && !own.state.body_.travel.remaining && slammed == wall && !stunned :
                 b.travel.serial && !b.travel.remaining;
             if (key < 0 && released)
             {
@@ -308,6 +313,7 @@ unittest // First physical release. The picture, authoritative body and input re
                         result = reply.result;
                     }
         }
+        assert(slammed == wall);
         assert(hit > 0 && key > hit && (got >= 0) == (answer >= 0));
         // A public forced transition can explain the apparent shortfall
         // at the near limit. Check the original press through both ends.

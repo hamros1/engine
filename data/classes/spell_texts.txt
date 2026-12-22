@@ -10,8 +10,8 @@ auraText = Bleeding for {2.damage} damage every {2.period}.
 
 [living_weapon_impale]
 spell = living_weapon_impale
-text = Draws back the blade, then drives it through the target for your weapon damage plus {1.bonus}. Moving cancels the cast. Instant after {maxStacks} Slash hits against targets affected by your Rend. Knocks the target back up to {1.travelDistance}.
-readyText = Drives your blade through the target for your weapon damage plus {1.bonus}. Can be used while moving. Consumes the Impale bonus. Knocks the target back up to {1.travelDistance}.
+text = Draws back the blade, then drives it through the target for your weapon damage plus {1.bonus}. Moving cancels the cast. Instant after {maxStacks} Slash hits against targets affected by your Rend. Knocks the target back up to {1.travelDistance}. {1.triggers.1.damage} more damage and a stun of {1.triggers.duration} if a wall stops it.
+readyText = Drives your blade through the target for your weapon damage plus {1.bonus}. Can be used while moving. Consumes the Impale bonus. Knocks the target back up to {1.travelDistance}. {1.triggers.1.damage} more damage and a stun of {1.triggers.duration} if a wall stops it.
 
 [living_weapon_bind]
 spell = living_weapon_bind
@@ -72,9 +72,13 @@ text = Push off and spring {1.travelDistance} away from the enemy. Requires soli
 
 [living_weapon_overgrowth]
 spell = living_weapon_overgrowth
-text = Deal {1.percent} more damage and take {2.percent} more damage for {duration}. Cannot be cancelled.
+text = Deal {1.percent} more damage and take {2.percent} more damage for {duration}. Tendrils pull back each enemy who gets more than {3.triggers.1.innerRadius} away, once, up to {3.triggers.1.radius}. Cannot be cancelled.
 auraText = Dealing {1.percent} more damage and taking {2.percent} more damage.
 
 [living_weapon_open_core]
 spell = living_weapon_open_core
-text = After a long charge, a huge beam deals {1.damage} damage and throws the enemy back up to {1.travelDistance}. Strain is spent only when it fires. Moving cancels it.
+text = After a long charge, a huge beam deals {1.damage} damage and throws the enemy back up to {1.travelDistance}. {1.triggers.1.damage} more damage and a stun of {1.triggers.duration} if a wall stops them. Strain is spent only when it fires. Moving cancels it.
+
+[living_weapon_wall_hit]
+spell = living_weapon_wall_hit
+auraText = Stunned by the wall.

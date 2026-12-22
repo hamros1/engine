@@ -255,7 +255,7 @@ unittest // First hit wins. Two melee attack from opposite sides, one travel and
     }
 }
 
-unittest // The first wall wins, with no second damage event. At a flush wall no motion is installed.
+unittest // The first wall wins, and hits once. At a flush wall no motion is installed, but the wall is as hard.
 {
     foreach (room; [0f, 1.25f])
     {
@@ -267,7 +267,8 @@ unittest // The first wall wins, with no second damage event. At a flush wall no
         prepare(w);
         const hp = b.health;
         auto hits = play(w, 11, use(first, 55), order(first, StopAttack()));
-        assert(hits.length == 1 && b.health == hp - hits[0].amount);
+        // 1,200 x 0.86752855
+        assert(hits.length == 2 && hits[1].spell == SpellId(73) && hits[1].amount == 1041 && b.health == hp - hits[0].amount - 1041);
         assert(near(b.body_.position.x, limit) && !b.body_.travel.remaining);
         assert(b.body_.travel.serial == (room ? 1 : 0));
     }

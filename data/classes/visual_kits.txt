@@ -162,3 +162,13 @@ id = 39
 [caster_lunge_launch]  # Ours
 id = 40
 leapYards = 0.9
+
+[wall_impact]  # Ours. The heaviest shake after Open Core
+id = 41
+freezeMs = 60
+shakeMs = 250
+shakeYards = 0.1
+shakeHz = 18
+
+[grab_impact]  # Ours
+id = 42

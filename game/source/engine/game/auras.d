@@ -223,9 +223,15 @@ void updateAuras(World world, ref Unit unit) @safe
                 break;
             auto effect = &unit.auras[index].effects[i];
             const def = world.rules.effect(effect.def);
-            if (def.aura != AuraKind.periodicDamage || effect.nextPeriod > world.now)
+            const triggers = def.aura == AuraKind.periodicTrigger;
+            if (!triggers && def.aura != AuraKind.periodicDamage || effect.nextPeriod > world.now)
                 continue;
             effect.nextPeriod = effect.nextPeriod + fromMs(def.periodMs);
+            if (triggers)
+            {
+                triggerPeriod(world, unit, id, def);
+                continue;
+            }
             const aura = unit.auras[index];
             const spell = world.rules.spell(aura.spell);
             Hit hit = {
@@ -240,6 +246,19 @@ void updateAuras(World world, ref Unit unit) @safe
         if (index >= 0 && unit.auras[index].ends <= world.now)
             removeAura(world, unit, id, AuraEnd.expired);
     }
+}
+
+private void triggerPeriod(World world, ref Unit unit, uint id, const ref SpellEffectDef effect) @safe
+{
+    import engine.game.launch : trigger, triggerOnce;
+    if (!effect.onceEach)
+        return trigger(world, unit, effect.triggerSpell, UnitId.init);
+    const index = unit.auras.countUntil!(aura => aura.id == id);
+    auto touched = unit.auras[index].touched.dup;       // what it sets off can change the auras
+    triggerOnce(world, unit, effect.triggerSpell, touched);
+    foreach (ref aura; unit.auras)
+        if (aura.id == id)
+            aura.touched = touched;
 }
 
 uint durationMs(const ref SpellDef spell, ubyte comboPoints) pure nothrow @nogc @safe

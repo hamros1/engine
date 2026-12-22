@@ -266,6 +266,10 @@ final class Tooltips
                 const effect = effects[index - 1];
                 enforce(!aura || effect.kind == EffectKind.applyAura, "not an aura effect " ~ parts[0]);
                 const field = parts[2];
+                import std.algorithm : skipOver;
+                string inner = field;
+                if (inner.skipOver("triggers.") && effect.triggerSpell)
+                    return value(inner, rules.spell(effect.triggerSpell), unit, false);
                 if (field == "period")
                     return seconds(effect.periodMs);
                 if (field == "travelDistance" && effect.travelDistance)
@@ -276,6 +280,8 @@ final class Tooltips
                     return text(effect.perPowerPoint);
                 if (field == "radius" && effect.targets.radius)
                     return text(effect.targets.radius, " yards");
+                if (field == "innerRadius" && effect.targets.innerRadius)
+                    return text(effect.targets.innerRadius, " yards");
                 const periodic = effect.aura == AuraKind.periodicDamage;
                 if (field == "bonus" && effect.kind == EffectKind.weaponDamage && !aura
                     || field == "damage" && (periodic || !aura && effect.kind == EffectKind.schoolDamage)

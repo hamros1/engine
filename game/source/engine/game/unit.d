@@ -44,6 +44,17 @@ struct PendingForce
 {
     Vec3 velocity;
     float distance = 0, speed = 0;
+    UnitId by;
+    SpellId onWall;         /// what the thrower does to the thrown one at a wall
+}
+
+/// Somebody is on the way to a wall, perhaps. Lasts as long as the forced path.
+struct Thrown
+{
+    SpellId onWall;
+    UnitId by;
+    Vec3 direction;
+    bool atWall;            /// stood against it already, so there is no path
 }
 
 /// Positions are in yards, z points up, and a facing of 0 looks along x and grows counter-clockwise.
@@ -93,6 +104,7 @@ struct Aura
     ubyte charges;          /// 0: not counted
     AuraEffect[] effects;
     Ticks length;           /// from the beginning to the end, or 0 without an end
+    UnitId[] touched;       /// whom its onceEach effect has reached
 }
 
 enum forever = Tick(long.max / 2);
@@ -166,6 +178,7 @@ struct Unit
     uint movingSerial;            /// zero if no path entered movement
     TravelCommit[] travelStarts;    /// this step, in commit order
     PendingForce pendingForce;
+    Thrown thrown;
     Reaching reaching;
 
     void recordStart() @safe
