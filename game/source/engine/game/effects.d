@@ -65,6 +65,10 @@ void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell
         case EffectKind.hastenPower:
             hasten(world, caster, effect.power, amount);
             break;
+        case EffectKind.dispel:
+            import engine.game.wards : dispel;
+            dispel(world, target, cast(int) amount);
+            break;
         case EffectKind.jamLast:
             if (target.lastUsed)
                 target.cooldowns ~= Cooldown(target.lastUsed, world.now + fromMs(cast(uint) amount));

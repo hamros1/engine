@@ -225,6 +225,7 @@ enum EffectKind : ubyte
     healPercent,        /// effect 136, HEAL_PCT: this much of the target's maximum health
     heal,               /// effect 10
     moveShield,         /// ours: what is left of the caster's shield with a tag in affects goes to the target as triggerSpell
+    dispel,             /// effect 38: takes so many magic auras of enemies away, the newest first
     jamLast,            /// ours: the ability that the target used last is not ready for this many milliseconds
     spendAura,          /// ours: the caster's own aura with a tag in affects goes from the target and sets off triggerSpell
     knockBack,          /// effect 98, KNOCK_BACK: away from the caster, without damage
@@ -245,6 +246,9 @@ enum AuraKind : ubyte
     periodicHeal,                   /// aura 8
     pacifySilence,                  /// aura 60: no ability and no auto attack
     blind,                          /// ours: its unit reaches nobody further away than this, with anything
+    healWhenHit,                    /// ours: a direct hit on its unit heals it, and uses a charge
+    leech,                          /// ours: whoever strikes its unit is healed by this share, if on the caster's side
+    savesFromDeath,                 /// as Guardian Spirit 47788: instead of dying, this share of all health
     mark,                           /// ours: stacks that a spell with marks counts
     silence,                        /// aura 27: no spell that can be silenced
     stillPower,                     /// ours: the named power neither rises nor falls
@@ -351,6 +355,7 @@ enum ZoneShape : ubyte { circle, line }
     float pushSpeed = 0, pushYards = 0; /// launched: or they are thrown away from its middle, and its owner with them
     @Optional @Ref!SpellDef SpellId crossSpell;     /// launched: goes off on an enemy each time they step over its edge
     @Optional @Ref!SpellDef SpellId useSpell;       /// launched: goes off on an enemy inside each time they use an ability
+    float softens = 0;          /// launched: who is inside takes so much less from outside, in percent. Only its own side
     bool bound;                 /// launched: gone when its owner is outside, with the aura that its spell gave them
     uint durationMs, restMs;    /// not beforeLaunch: how long it stays, and lies there before anybody can take it
     @Optional @Ref!SpellDef SpellId ownerSpell;     /// broken: the first to step in takes it. Its owner sets this off, an enemy nothing

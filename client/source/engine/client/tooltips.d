@@ -253,6 +253,12 @@ final class Tooltips
             case "marks.gain":
                 enforce(spell.gainsPerMark > 0, "gives nothing for marks");
                 return text(spell.gainsPerMark);
+            case "charges":
+                enforce(spell.charges > 0, "no charges");
+                return text(spell.charges);
+            case "zone.softens":
+                enforce(rules.zonesOf(spell.id).length && rules.zonesOf(spell.id)[0].softens, "softens nothing");
+                return text(rules.zonesOf(spell.id)[0].softens, "%");
             case "zone.radius":
                 foreach (ref zone; rules.zonesOf(spell.id))
                     return text(zone.radius, " yards");
@@ -332,6 +338,8 @@ final class Tooltips
                     return seconds(cast(uint) effect.min);
                 if (field == "time" && effect.kind == EffectKind.jamLast)
                     return seconds(cast(uint) effect.min);
+                if (field == "count" && effect.kind == EffectKind.dispel)
+                    return text(effect.min);
                 if (field == "grows" && effect.grows)
                     return text(effect.grows);
                 if (field == "mark" && spell.marks && effect.perComboPoint)
@@ -350,8 +358,8 @@ final class Tooltips
                 if (field == "bonus" && effect.kind == EffectKind.weaponDamage && !aura
                     || field == "heal" && heals || field == "damage" && !heals && (periodic || !aura && effect.kind == EffectKind.schoolDamage)
                     || field == "total" && periodic && effect.periodMs
-                    || field == "amount" && !aura && effect.aura == AuraKind.absorb
-                    || field == "percent" && (effect.aura == AuraKind.speedDown
+                    || field == "amount" && !aura && (effect.aura == AuraKind.absorb || effect.aura == AuraKind.healWhenHit)
+                    || field == "percent" && (effect.aura == AuraKind.speedDown || effect.aura == AuraKind.leech || effect.aura == AuraKind.savesFromDeath
                         || effect.aura == AuraKind.modDamageDonePercent || effect.aura == AuraKind.modDamageTakenPercent))
                 {
                     AmountRange amount;

@@ -910,3 +910,127 @@ defense = magic
 id = 157
 schools = arcane
 defense = magic
+
+# The curse user, healer. Ours
+
+[curse_mend]
+id = 158
+schools = shadow
+defense = magic
+castMs = 1800
+power = spite
+gains = 10
+globalCooldownMs = 1500
+range = 30
+flags = silenceable
+castBreaks = move, damageDelays
+
+[curse_ward]
+id = 159
+schools = shadow
+defense = magic
+power = spite
+gains = 10
+globalCooldownMs = 1500
+cooldownMs = 8000
+range = 30
+durationMs = 12000
+charges = 4
+flags = silenceable
+
+[curse_tithe]
+id = 160
+tags = curse_marking
+schools = shadow
+defense = magic
+power = spite
+gains = 15
+globalCooldownMs = 1500
+cooldownMs = 20000
+range = 30
+durationMs = 8000
+flags = facesTarget, silenceable
+
+[curse_cleanse]
+id = 161
+schools = shadow
+defense = magic
+globalCooldownMs = 1500
+cooldownMs = 8000
+range = 30
+flags = silenceable
+
+[curse_return]
+id = 162
+schools = shadow
+defense = magic
+power = spite
+cost = 100
+globalCooldownMs = 0
+range = 30
+durationMs = 10000
+flags = othersOnly
+
+# The psychic, support. Ours
+
+[psychic_pulse]
+id = 163
+schools = arcane
+defense = magic
+power = pressure
+gains = 8
+globalCooldownMs = 1500
+range = 30
+flags = facesTarget, silenceable
+
+[psychic_shield]
+id = 164
+schools = arcane
+defense = magic
+power = pressure
+gains = 8
+globalCooldownMs = 1500
+cooldownMs = 6000
+range = 30
+durationMs = 8000
+flags = silenceable
+
+[psychic_rescue]
+id = 165
+schools = arcane
+defense = magic
+power = pressure
+gains = 10
+globalCooldownMs = 0
+cooldownMs = 20000
+minRange = 5
+range = 20
+flags = othersOnly, centreRange
+
+[psychic_calm]
+id = 166
+schools = arcane
+defense = magic
+globalCooldownMs = 1500
+cooldownMs = 8000
+range = 30
+flags = silenceable
+
+[psychic_push]
+id = 167
+schools = arcane
+defense = magic
+power = pressure
+gains = 10
+globalCooldownMs = 1500
+cooldownMs = 15000
+range = 25
+flags = facesTarget, silenceable
+
+[psychic_dome]
+id = 168
+schools = arcane
+defense = magic
+power = pressure
+cost = 100
+globalCooldownMs = 1500

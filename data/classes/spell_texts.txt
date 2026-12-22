@@ -381,3 +381,51 @@ auraText = Absorbs damage from the front.
 [psychic_collapse]
 spell = psychic_collapse
 text = {1.damage} damage, and space gives way at the enemy's feet. After a second everybody within {zone.radius} is pulled in. A second later it bursts for {zone.end.1.damage} damage in the middle.
+
+[curse_mend]
+spell = curse_mend
+text = Heals a friend or yourself for {1.heal}. Moving cancels the cast.
+
+[curse_ward]
+spell = curse_ward
+text = For {duration} a friend or you are healed for {1.amount} at each direct hit, up to {charges} times.
+auraText = Healed at each direct hit.
+
+[curse_tithe]
+spell = curse_tithe
+text = Leaves a mark on the enemy. For {duration} everybody on your side who strikes them is healed for {1.percent} of the damage.
+auraText = Whoever strikes you is healed by a part of it.
+
+[curse_cleanse]
+spell = curse_cleanse
+text = Takes up to {1.count} magic effects of the enemy off a friend or you, the newest first.
+
+[curse_return]
+spell = curse_return
+text = For {duration} the blow that would kill a friend does not. They get up with {1.percent} of their health instead.
+auraText = The blow that would kill you gives you {1.percent} of your health instead.
+
+[psychic_pulse]
+spell = psychic_pulse
+text = {1.damage} damage, and {2.heal} healing shared by all the wounded of your side within {2.radius}.
+
+[psychic_shield]
+spell = psychic_shield
+text = Absorbs {1.amount} damage on a friend or you for {duration}.
+auraText = Absorbs damage.
+
+[psychic_rescue]
+spell = psychic_rescue
+text = Pulls a friend to you.
+
+[psychic_calm]
+spell = psychic_calm
+text = Takes up to {1.count} magic effects of the enemy off a friend or you, the newest first.
+
+[psychic_push]
+spell = psychic_push
+text = {1.damage} damage, and pushes the enemy up to {1.travelDistance} away.
+
+[psychic_dome]
+spell = psychic_dome
+text = A dome around you for {zone.duration}, {zone.radius} to each side. Whoever of your side stands in it takes {zone.softens} less damage from everybody outside.

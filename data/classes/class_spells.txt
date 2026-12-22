@@ -319,3 +319,75 @@ spell = psychic_collapse
 [psychic_caster_dash]
 class = psychic_caster
 spell = living_weapon_dash
+
+[curse_healer_training]
+class = curse_healer
+spell = curse_training
+
+[curse_healer_hex]
+class = curse_healer
+spell = curse_hex
+
+[curse_healer_mend]
+class = curse_healer
+spell = curse_mend
+
+[curse_healer_ward]
+class = curse_healer
+spell = curse_ward
+
+[curse_healer_tithe]
+class = curse_healer
+spell = curse_tithe
+
+[curse_healer_cleanse]
+class = curse_healer
+spell = curse_cleanse
+
+[curse_healer_guard]
+class = curse_healer
+spell = curse_guard
+
+[curse_healer_detonate]
+class = curse_healer
+spell = curse_detonate
+
+[curse_healer_return]
+class = curse_healer
+spell = curse_return
+
+[curse_healer_dash]
+class = curse_healer
+spell = living_weapon_dash
+
+[psychic_support_pulse]
+class = psychic_support
+spell = psychic_pulse
+
+[psychic_support_shield]
+class = psychic_support
+spell = psychic_shield
+
+[psychic_support_rescue]
+class = psychic_support
+spell = psychic_rescue
+
+[psychic_support_calm]
+class = psychic_support
+spell = psychic_calm
+
+[psychic_support_push]
+class = psychic_support
+spell = psychic_push
+
+[psychic_support_barrier]
+class = psychic_support
+spell = psychic_barrier
+
+[psychic_support_dome]
+class = psychic_support
+spell = psychic_dome
+
+[psychic_support_dash]
+class = psychic_support
+spell = living_weapon_dash

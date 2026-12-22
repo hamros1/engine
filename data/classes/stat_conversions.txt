@@ -292,3 +292,87 @@ to = dodge
 part = bonus
 perPoint = 0.017043
 diminished = true
+
+# The same as the living weapon's caster has.
+
+[curse_healer_intellect_mana]
+class = curse_healer
+from = intellect
+to = maxMana
+perPoint = 1
+
+[curse_healer_intellect_mana_above_20]
+class = curse_healer
+from = intellect
+to = maxMana
+above = 20
+perPoint = 14
+
+[curse_healer_agility_crit]
+class = curse_healer
+from = agility
+to = meleeCrit
+perPoint = 0.0196
+
+[curse_healer_intellect_crit]
+class = curse_healer
+from = intellect
+to = spellCrit
+perPoint = 0.006
+
+[curse_healer_own_agility_dodge]
+class = curse_healer
+from = agility
+to = dodge
+part = own
+perPoint = 0.017043
+
+[curse_healer_bonus_agility_dodge]
+class = curse_healer
+from = agility
+to = dodge
+part = bonus
+perPoint = 0.017043
+diminished = true
+
+# The same as the living weapon's caster has.
+
+[psychic_support_intellect_mana]
+class = psychic_support
+from = intellect
+to = maxMana
+perPoint = 1
+
+[psychic_support_intellect_mana_above_20]
+class = psychic_support
+from = intellect
+to = maxMana
+above = 20
+perPoint = 14
+
+[psychic_support_agility_crit]
+class = psychic_support
+from = agility
+to = meleeCrit
+perPoint = 0.0196
+
+[psychic_support_intellect_crit]
+class = psychic_support
+from = intellect
+to = spellCrit
+perPoint = 0.006
+
+[psychic_support_own_agility_dodge]
+class = psychic_support
+from = agility
+to = dodge
+part = own
+perPoint = 0.017043
+
+[psychic_support_bonus_agility_dodge]
+class = psychic_support
+from = agility
+to = dodge
+part = bonus
+perPoint = 0.017043
+diminished = true

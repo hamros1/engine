@@ -617,3 +617,163 @@ class = psychic_caster
 level = 80
 stat = dodge
 value = 3.6587
+
+# The same as the living weapon's caster has.
+
+[curse_healer_strength]
+class = curse_healer
+level = 80
+stat = strength
+value = 36
+
+[curse_healer_agility]
+class = curse_healer
+level = 80
+stat = agility
+value = 43
+
+[curse_healer_stamina]
+class = curse_healer
+level = 80
+stat = stamina
+value = 59
+
+[curse_healer_intellect]
+class = curse_healer
+level = 80
+stat = intellect
+value = 181
+
+[curse_healer_spirit]
+class = curse_healer
+level = 80
+stat = spirit
+value = 179
+
+[curse_healer_attackPower]
+class = curse_healer
+level = 80
+stat = attackPower
+value = -10
+
+[curse_healer_maxHealth]
+class = curse_healer
+level = 80
+stat = maxHealth
+value = 6963
+
+[curse_healer_maxMana]
+class = curse_healer
+level = 80
+stat = maxMana
+value = 3268
+
+[curse_healer_meleeCrit]
+class = curse_healer
+level = 80
+stat = meleeCrit
+value = 3.454
+
+[curse_healer_spellCrit]
+class = curse_healer
+level = 80
+stat = spellCrit
+value = 0.9075
+
+[curse_healer_meleeSpeed]
+class = curse_healer
+level = 80
+stat = meleeSpeed
+value = 100
+
+[curse_healer_castSpeed]
+class = curse_healer
+level = 80
+stat = castSpeed
+value = 100
+
+[curse_healer_dodge]
+class = curse_healer
+level = 80
+stat = dodge
+value = 3.6587
+
+# The same as the living weapon's caster has.
+
+[psychic_support_strength]
+class = psychic_support
+level = 80
+stat = strength
+value = 36
+
+[psychic_support_agility]
+class = psychic_support
+level = 80
+stat = agility
+value = 43
+
+[psychic_support_stamina]
+class = psychic_support
+level = 80
+stat = stamina
+value = 59
+
+[psychic_support_intellect]
+class = psychic_support
+level = 80
+stat = intellect
+value = 181
+
+[psychic_support_spirit]
+class = psychic_support
+level = 80
+stat = spirit
+value = 179
+
+[psychic_support_attackPower]
+class = psychic_support
+level = 80
+stat = attackPower
+value = -10
+
+[psychic_support_maxHealth]
+class = psychic_support
+level = 80
+stat = maxHealth
+value = 6963
+
+[psychic_support_maxMana]
+class = psychic_support
+level = 80
+stat = maxMana
+value = 3268
+
+[psychic_support_meleeCrit]
+class = psychic_support
+level = 80
+stat = meleeCrit
+value = 3.454
+
+[psychic_support_spellCrit]
+class = psychic_support
+level = 80
+stat = spellCrit
+value = 0.9075
+
+[psychic_support_meleeSpeed]
+class = psychic_support
+level = 80
+stat = meleeSpeed
+value = 100
+
+[psychic_support_castSpeed]
+class = psychic_support
+level = 80
+stat = castSpeed
+value = 100
+
+[psychic_support_dodge]
+class = psychic_support
+level = 80
+stat = dodge
+value = 3.6587

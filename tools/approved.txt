@@ -26,6 +26,8 @@ machine_caster
 curse_melee
 curse_caster
 psychic_caster
+curse_healer
+psychic_support
 
 [spells]            # all of them from WoW 3.3.5a
 fireball
@@ -185,6 +187,17 @@ psychic_barrier
 psychic_collapse
 psychic_collapse_pull
 psychic_collapse_blast
+curse_mend
+curse_ward
+curse_tithe
+curse_cleanse
+curse_return
+psychic_pulse
+psychic_shield
+psychic_rescue
+psychic_calm
+psychic_push
+psychic_dome
 
 [long files]        # longer than 500 lines. They may only shrink
 apps/rehearse/test/engine/apps/rehearse/test/world.d 1746

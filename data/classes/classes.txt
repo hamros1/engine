@@ -31,3 +31,11 @@ power = spite
 [psychic_caster]
 id = 10
 power = pressure
+
+[curse_healer]
+id = 11
+power = spite
+
+[psychic_support]
+id = 12
+power = pressure

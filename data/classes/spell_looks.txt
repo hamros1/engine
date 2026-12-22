@@ -555,3 +555,60 @@ picture = implosion-pale.rgba
 spell = psychic_collapse_blast
 title = Collapse
 picture = implosion-pale.rgba
+
+[curse_mend]
+spell = curse_mend
+title = Mend
+picture = sewing-needle-hex.rgba
+
+[curse_ward]
+spell = curse_ward
+title = Ward
+picture = candle-light-hex.rgba
+
+[curse_tithe]
+spell = curse_tithe
+title = Tithe
+picture = life-tap-hex.rgba
+border = debuffPlain
+
+[curse_cleanse]
+spell = curse_cleanse
+title = Cleanse
+picture = lotus-hex.rgba
+
+[curse_return]
+spell = curse_return
+title = Return
+picture = ankh-hex.rgba
+importance = 4
+
+[psychic_pulse]
+spell = psychic_pulse
+title = Pulse
+picture = psychic-waves-pale.rgba
+
+[psychic_shield]
+spell = psychic_shield
+title = Shield
+picture = surrounded-shield-pale.rgba
+
+[psychic_rescue]
+spell = psychic_rescue
+title = Pull
+picture = pull-pale.rgba
+
+[psychic_calm]
+spell = psychic_calm
+title = Calm
+picture = meditation-pale.rgba
+
+[psychic_push]
+spell = psychic_push
+title = Push
+picture = wind-hole-pale.rgba
+
+[psychic_dome]
+spell = psychic_dome
+title = Dome
+picture = aura-pale.rgba

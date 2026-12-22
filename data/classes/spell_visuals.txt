@@ -371,3 +371,50 @@ impact = collapse_impact
 [psychic_collapse_blast]
 spell = psychic_collapse_blast
 impact = collapse_burst
+
+[curse_mend]
+spell = curse_mend
+aim = mend_aim
+impact = mend_impact
+
+[curse_ward]
+spell = curse_ward
+state = ward_state
+
+[curse_tithe]
+spell = curse_tithe
+state = tithe_state
+
+[curse_cleanse]
+spell = curse_cleanse
+impact = cleanse_impact
+
+[curse_return]
+spell = curse_return
+state = return_state
+stateEnd = return_end
+
+[psychic_pulse]
+spell = psychic_pulse
+impact = pulse_impact
+
+[psychic_shield]
+spell = psychic_shield
+state = shield_state
+broken = harden_broken
+
+[psychic_rescue]
+spell = psychic_rescue
+launch = rescue_launch
+
+[psychic_calm]
+spell = psychic_calm
+impact = cleanse_impact
+
+[psychic_push]
+spell = psychic_push
+impact = throw_impact
+
+[psychic_dome]
+spell = psychic_dome
+launch = dome_launch

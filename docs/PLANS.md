@@ -457,6 +457,16 @@ The caster has only Twin Lunge in the last row until Lunge can go to an ally. Ea
 - **Not built:** rubble that blocks, the ghost to return to (Transcendence), wind.
 - **Lines in `tools/approved.txt`:** the class `psychic_caster`, and `psychic_` with `debris`, `crush`, `throw`, `wall_hit`, `grip`, `wave`, `wave_hit`, `barrier`, `collapse`, `collapse_pull`, `collapse_blast`.
 
+**Curse user, healer** (`curse_healer`) **and psychic, support** (`psychic_support`, step 14). The names and numbers are proposals. Health and stats are the living weapon's caster's.
+
+- **Mend** (2): 1.8 s, 30 yards, 3,000 to 3,400. **Ward** (3): 12 s, four times 900, 8 s cooldown. **Tithe** (4): a mark, 8 s, 25%, 20 s cooldown. The plan described it without a name; the name is mine.
+- **Cleanse** (5) and **Calm** (4): two effects, 8 s cooldown. **Return** (8): 100 Malice, 10 s, 40%. The table above said "needs lives", but as DESIGN.md describes it, it does not.
+- **Pulse** (1): 700 to 900 + 25% SP, and 1,600 shared by the wounded within 30 yards. **Shield** (2): 3,000 for 8 s, 6 s cooldown. **Pull** (3): 5 to 20 yards, 20 s cooldown.
+- **Push** (5): 400 and 10 yards, 15 s cooldown. **Dome** (8): 100 Pressure, 8 yards, 8 s, 50%. DESIGN.md says "nothing gets in or out"; the approved plan says half.
+- **Not built:** a friend cannot refuse Pull, which the plan asks for. Transfer, Soul thread.
+- Fights of two against two between computers, each with a living weapon's melee, against the machine's melee and a living weapon's caster: the curse healer won 1 of 4, the support 3 of 4. Too few to say much.
+- **Lines in `tools/approved.txt`:** the classes `curse_healer` and `psychic_support`, `curse_` with `mend`, `ward`, `tithe`, `cleanse`, `return`, and `psychic_` with `pulse`, `shield`, `rescue`, `calm`, `push`, `dome`.
+
 **A second review** of the machine's caster and the curse user found eight faults. All are repaired: System Crash failed when it began near 75 Heat. New marks put off the damage of the old ones for ever. An Overload that missed lit the oil, a Circle that missed used up a mark, and a Seal that missed still pulled. The damage for each mark in the description left out bonuses. Blinded units reached too far with abilities that go all around. Field broke through walls.
 
 **Said too little about before,** found by the review: Hamstring also does weapon damage and 200. Heat comes with the press, so a miss heats too. Reboot and Overdrive have no global cooldown. Lunge holds for at most 0.9 s instead of 0.6, and is refused while your physical school is locked. The pieces of a Harden, and Rush, count only within 2 yards of height.

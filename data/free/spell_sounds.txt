@@ -669,3 +669,58 @@ sound = spell
 spell = psychic_collapse_blast
 moment = land
 sound = magic1
+
+[curse_mend_aim]
+spell = curse_mend
+moment = aim
+sound = spell
+
+[curse_ward_launch]
+spell = curse_ward
+moment = launch
+sound = evasion
+
+[curse_tithe_launch]
+spell = curse_tithe
+moment = launch
+sound = magic1
+
+[curse_cleanse_launch]
+spell = curse_cleanse
+moment = launch
+sound = evasion
+
+[curse_return_launch]
+spell = curse_return
+moment = launch
+sound = evasion
+
+[psychic_pulse_launch]
+spell = psychic_pulse
+moment = launch
+sound = magic1
+
+[psychic_shield_launch]
+spell = psychic_shield
+moment = launch
+sound = evasion
+
+[psychic_rescue_launch]
+spell = psychic_rescue
+moment = launch
+sound = spell
+
+[psychic_calm_launch]
+spell = psychic_calm
+moment = launch
+sound = evasion
+
+[psychic_push_launch]
+spell = psychic_push
+moment = launch
+sound = spell
+
+[psychic_dome_launch]
+spell = psychic_dome
+moment = launch
+sound = evasion

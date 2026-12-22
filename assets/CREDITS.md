@@ -61,6 +61,17 @@ The tables, court layout and gameplay are our own. No client archive is needed.
 | shield-echoes-mint.rgba | Lorc, [Shield echoes](https://game-icons.net/1x1/lorc/shield-echoes.html) | BY, resampled RGBA, recoloured |
 | sprint-mint.rgba | Lorc, [Sprint](https://game-icons.net/1x1/lorc/sprint.html) | BY, resampled RGBA, recoloured |
 | beams-aura-mint.rgba | Lorc, [Beams aura](https://game-icons.net/1x1/lorc/beams-aura.html) | BY, resampled RGBA, recoloured |
+| psychic-waves-pale.rgba | Lorc, [Psychic waves](https://game-icons.net/1x1/lorc/psychic-waves.html) | BY, resampled RGBA, recoloured |
+| surrounded-shield-pale.rgba | Lorc, [Surrounded shield](https://game-icons.net/1x1/lorc/surrounded-shield.html) | BY, resampled RGBA, recoloured |
+| pull-pale.rgba | Delapouite, [Pull](https://game-icons.net/1x1/delapouite/pull.html) | BY, resampled RGBA, recoloured |
+| meditation-pale.rgba | Lorc, [Meditation](https://game-icons.net/1x1/lorc/meditation.html) | BY, resampled RGBA, recoloured |
+| wind-hole-pale.rgba | Lorc, [Wind hole](https://game-icons.net/1x1/lorc/wind-hole.html) | BY, resampled RGBA, recoloured |
+| aura-pale.rgba | Lorc, [Aura](https://game-icons.net/1x1/lorc/aura.html) | BY, resampled RGBA, recoloured |
+| sewing-needle-hex.rgba | Lorc, [Sewing needle](https://game-icons.net/1x1/lorc/sewing-needle.html) | BY, resampled RGBA, recoloured |
+| candle-light-hex.rgba | Lorc, [Candle light](https://game-icons.net/1x1/lorc/candle-light.html) | BY, resampled RGBA, recoloured |
+| life-tap-hex.rgba | Lorc, [Life tap](https://game-icons.net/1x1/lorc/life-tap.html) | BY, resampled RGBA, recoloured |
+| lotus-hex.rgba | Lorc, [Lotus](https://game-icons.net/1x1/lorc/lotus.html) | BY, resampled RGBA, recoloured |
+| ankh-hex.rgba | Lorc, [Ankh](https://game-icons.net/1x1/lorc/ankh.html) | BY, resampled RGBA, recoloured |
 | fragmented-meteor-pale.rgba | Lorc, [Fragmented meteor](https://game-icons.net/1x1/lorc/fragmented-meteor.html) | BY, resampled RGBA, recoloured |
 | fist-pale.rgba | Lorc, [Fist](https://game-icons.net/1x1/lorc/fist.html) | BY, resampled RGBA, recoloured |
 | wind-slap-pale.rgba | Lorc, [Wind slap](https://game-icons.net/1x1/lorc/wind-slap.html) | BY, resampled RGBA, recoloured |

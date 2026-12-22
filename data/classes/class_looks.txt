@@ -47,3 +47,13 @@ portrait = 0.25, 0, 0.49609375, 0.25
 class = psychic_caster
 title = Psychic (caster)
 portrait = 0.25, 0, 0.49609375, 0.25
+
+[curse_healer]
+class = curse_healer
+title = Curse user (healer)
+portrait = 0.49609375, 0.25, 0.7421875, 0.5
+
+[psychic_support]
+class = psychic_support
+title = Psychic (support)
+portrait = 0.49609375, 0.25, 0.7421875, 0.5

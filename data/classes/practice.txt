@@ -70,3 +70,21 @@ hurtPercent = 50
 feintPercent = 10
 cancelFromPercent = 40
 cancelToPercent = 70
+
+[curse_healer]
+id = 9
+class = curse_healer
+reactMs = 300
+hurtPercent = 50
+feintPercent = 10
+cancelFromPercent = 40
+cancelToPercent = 70
+
+[psychic_support]
+id = 10
+class = psychic_support
+reactMs = 300
+hurtPercent = 50
+feintPercent = 10
+cancelFromPercent = 40
+cancelToPercent = 70

@@ -52,7 +52,8 @@ Then each row below is a small batch of its own.
 11. **Built 22 December 2026, to be played:** the machine body's caster (`machine_caster`): a held wire, smoke, oil, a flash and a jammed ability. Not built from this step: the star that returns, the mound, Blur's phantoms.
 12. **Built 22 December 2026, to be played:** the curse user, melee (`curse_melee`) and caster (`curse_caster`): marks that are placed and then set off, a seal, a ring of fire, a domain. Not built: the healer, Beast, Feint and Decoy, opposite charges.
 13. **Built 22 December 2026, to be played:** the psychic, caster (`psychic_caster`). Not built: rubble as cover, a ghost to return to, wind.
-14. The rest, in the order of [PLANS.md](PLANS.md): the psychic, control point, wind.
+14. **Built 22 December 2026, to be played:** the curse user's healer (`curse_healer`) and the psychic's support (`psychic_support`). Not built: a friend cannot refuse Pull yet.
+15. The rest, in the order of [PLANS.md](PLANS.md): control point, wind.
 
 The user wants all ideas reviewed and built as soon as possible, and bad ones removed later. [PLANS.md](PLANS.md) says for each idea what server and client need. **The user agreed to this order and to its four drops on 22 December 2026,** and the same day asked Claude to work on alone, deciding, building and pushing. What was chosen without asking stands in [PLANS.md](PLANS.md#6-chosen-while-the-user-was-away), to be looked through afterwards.
 

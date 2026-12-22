@@ -45,3 +45,9 @@ spell = psychic_collapse
 colour = 200, 40, 50
 walls = 1
 height = 0.9
+
+[psychic_dome]
+spell = psychic_dome
+colour = 215, 225, 255
+walls = 1
+height = 3.4

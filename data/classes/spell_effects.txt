@@ -1040,3 +1040,95 @@ targets.shape = target
 min = 3500
 max = 4000
 spellPowerShare = 0.6
+
+# The curse user, healer. Ours
+
+[curse_mend_1]
+spell = curse_mend
+kind = heal
+targets.shape = ally
+min = 3000
+max = 3400
+
+[curse_ward_1]
+spell = curse_ward
+kind = applyAura
+aura = healWhenHit
+targets.shape = ally
+min = 900
+max = 900
+
+[curse_tithe_1]
+spell = curse_tithe
+kind = applyAura
+aura = leech
+targets.shape = target
+min = 25
+max = 25
+
+[curse_cleanse_1]
+spell = curse_cleanse
+kind = dispel
+targets.shape = ally
+min = 2
+max = 2
+
+[curse_return_1]
+spell = curse_return
+kind = applyAura
+aura = savesFromDeath
+targets.shape = ally
+min = 40
+max = 40
+
+# The psychic, support. Ours
+
+[psychic_pulse_1]
+spell = psychic_pulse
+kind = schoolDamage
+targets.shape = target
+min = 700
+max = 900
+spellPowerShare = 0.25
+
+[psychic_pulse_2]
+spell = psychic_pulse
+kind = heal
+targets.shape = allies
+targets.radius = 30
+divided = true
+min = 1600
+max = 1600
+
+[psychic_shield_1]
+spell = psychic_shield
+kind = applyAura
+aura = absorb
+targets.shape = ally
+min = 3000
+max = 3000
+schools = physical, holy, fire, nature, frost, shadow, arcane
+
+[psychic_rescue_1]
+spell = psychic_rescue
+kind = pull
+targets.shape = ally
+direction = towardCaster
+travelSpeed = 30
+
+[psychic_calm_1]
+spell = psychic_calm
+kind = dispel
+targets.shape = ally
+min = 2
+max = 2
+
+[psychic_push_1]
+spell = psychic_push
+kind = schoolDamage
+targets.shape = target
+min = 400
+max = 400
+direction = awayFromCaster
+travelSpeed = 30
+travelDistance = 10

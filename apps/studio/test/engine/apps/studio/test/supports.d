@@ -1,0 +1,234 @@
+/// The curse user's healer and the psychic's support on the real rows. Worked out by hand.
+module engine.apps.studio.test.supports;
+
+import engine.apps.studio.test.livingweapon : order, use;
+import engine.assets.content : Content;
+import engine.core.math : length, Vec3;
+import engine.game.cast_ : whyNot;
+import engine.game.defs;
+import engine.game.events;
+import engine.game.launch : trigger;
+import engine.game.mapdata : buildCollision, MapTables;
+import engine.game.powers : gain;
+import engine.game.rules : Rules;
+import engine.game.step : Command, step, StopAttack, UseSpell;
+import engine.game.unit;
+import engine.game.world : World;
+import std.algorithm : any, count, filter, map, sum;
+import std.array : array;
+import std.conv : text;
+import std.math : abs, PI;
+import std.sumtype : match;
+
+private enum healer = ClassId(11), support = ClassId(12), melee = ClassId(3);
+private enum me = UnitId(1), friend = UnitId(2), enemy = UnitId(3);
+private enum mark = SpellId(129), mend = SpellId(158), ward = SpellId(159), tithe = SpellId(160), cleanse = SpellId(161), return_ = SpellId(162),
+    pulse = SpellId(163), shield = SpellId(164), rescue = SpellId(165), calm = SpellId(166), push = SpellId(167), dome = SpellId(168);
+private enum bolt = SpellId(153);      // 700 to 900 + 0.2 x 2984: a plain spell that hits one enemy
+private enum rend = SpellId(54), hamstring = SpellId(100);
+
+/// The helper, a melee three yards beside, and somebody ten yards away.
+private World team(ClassId first, ulong seed = 3)
+{
+    const content = Content.named("../..", "free");
+    const rules = new Rules(content.load!Tables);
+    auto w = new World(rules, buildCollision(content.load!MapTables), rules.tables.matchModes[0].id, seed);
+    w.spawn(first, 80, 0, Body(Vec3(-5, -3, 0), 0));
+    w.spawn(melee, 80, 0, Body(Vec3(-2, -3, 0), 0));
+    w.spawn(melee, 80, 1, Body(Vec3(5, -3, 0), PI));
+    return w;
+}
+
+private int most(World w, UnitId who) => cast(int) w.unit(who).stat(Stat.maxHealth);
+private bool has(World w, UnitId who, SpellId spell) => w.unit(who).auras.any!(a => a.spell == spell);
+
+private Healed[] run(World w, int steps, Command[] commands...)
+{
+    Healed[] all;
+    foreach (_; 0 .. steps)
+    {
+        step(w, commands);
+        commands = null;
+        foreach (ref event; w.events)
+            event.match!((const Healed h) { all ~= h; }, (const _) {});
+    }
+    return all;
+}
+
+private Command on(UnitId whom, SpellId spell) => order(me, UseSpell(spell, whom));
+
+/// What this hit takes, and what was healed at that moment.
+private Healed[] strike(World w, UnitId by, UnitId whom, SpellId with_ = bolt)
+{
+    w.events.length = 0;
+    trigger(w, w.unit(by), with_, whom);
+    Healed[] all;
+    foreach (ref event; w.events)
+        event.match!((const Healed h) { all ~= h; }, (const _) {});
+    return all;
+}
+
+unittest // Ward: 900 at each direct hit, four times, and then it is gone.
+{
+    auto w = team(healer);
+    run(w, 1, on(friend, ward));
+    assert(has(w, friend, ward));
+    int healed;
+    foreach (_; 0 .. 40)
+        foreach (ref h; strike(w, enemy, friend))
+        {
+            assert(h.target == friend && h.spell == ward && h.amount + h.tooMuch <= 900, text(h));
+            healed++;
+        }
+    assert(healed == 4 && !has(w, friend, ward), text(healed));
+}
+
+unittest // Tithe: who strikes the marked enemy gets a quarter of the damage back. The enemy gets nothing, and neither does a tick.
+{
+    auto w = team(healer);
+    run(w, 1, on(enemy, tithe));
+    assert(has(w, enemy, tithe) && has(w, enemy, mark));
+    w.unit(friend).health = 10_000;
+    const before = w.unit(enemy).health;
+    Healed[] got;
+    foreach (_; 0 .. 20)            // some miss
+        if (!got.length)
+            got = strike(w, friend, enemy);
+    const lost = before - w.unit(enemy).health;
+    assert(got.length == 1 && got[0].target == friend && abs(got[0].amount - lost / 4) <= 1, text(got, lost));
+    assert(!run(w, 200).length);    // the mark ticks
+}
+
+unittest // Return: the blow that would kill gives 40% of all health instead, once.
+{
+    auto w = team(healer);
+    assert(whyNot(w, w.unit(me), return_, friend, false) == CastFailure.notEnoughPower);
+    gain(w, w.unit(me), Power.spite, 100);
+    run(w, 1, on(friend, return_));
+    assert(has(w, friend, return_));
+    foreach (_; 0 .. 20)
+        if (has(w, friend, return_))
+        {
+            w.unit(friend).health = 1;
+            strike(w, enemy, friend);
+        }
+    assert(w.unit(friend).alive && abs(w.unit(friend).health - most(w, friend) * 0.4) <= 1, text(w.unit(friend).health));
+    foreach (_; 0 .. 20)
+    {
+        w.unit(friend).health = 1;
+        strike(w, enemy, friend);
+    }
+    assert(!w.unit(friend).alive);
+}
+
+unittest // Cleanse and Calm take two magic effects of enemies, the newest first. A bleed stays, and so does help from friends.
+{
+    foreach (which; [cleanse, calm])
+    {
+        auto w = team(which == cleanse ? healer : support);
+        trigger(w, w.unit(friend), ward, friend);
+        foreach (spell; [rend, SpellId(117), SpellId(58), SpellId(142)])        // Rend, Virus, Infest, Silence
+            foreach (_; 0 .. 20)
+                if (!has(w, friend, spell))
+                    trigger(w, w.unit(enemy), spell, friend);
+        run(w, 1, on(friend, which));
+        assert(!has(w, friend, SpellId(142)) && !has(w, friend, SpellId(58)));
+        assert(has(w, friend, SpellId(117)) && has(w, friend, rend) && has(w, friend, ward));
+    }
+}
+
+unittest // Pulse heals 1,600, shared by the wounded. Who is whole takes no share.
+{
+    foreach (wounded; [1, 2])
+    {
+        auto w = team(support);
+        w.unit(friend).health -= 5000;
+        if (wounded == 2)
+            w.unit(me).health -= 5000;
+        const got = run(w, 1, on(enemy, pulse));
+        assert(got.length == wounded, text(got));
+        foreach (ref h; got)
+            assert(h.amount == 1600 / wounded || h.outcome == Outcome.critical && h.amount == 2400 / wounded, text(h));
+    }
+}
+
+unittest // Pull brings a friend to arm's length, and Push sends an enemy ten yards back.
+{
+    auto w = team(support);
+    w.unit(friend).body_.position = Vec3(12, -3, 0);
+    run(w, 1, on(friend, rescue));
+    run(w, 60);
+    assert(length(w.unit(friend).body_.position - w.unit(me).body_.position) < 3, text(w.unit(friend).body_.position));
+    run(w, 1, on(enemy, push));
+    run(w, 60);
+    assert(abs(w.unit(enemy).body_.position.x - 15) < 0.1f, text(w.unit(enemy).body_.position));
+}
+
+unittest // The dome: half from outside, all from inside, and only for its own side.
+{
+    int loss(bool enemyInside, bool friendInside)
+    {
+        auto w = team(support, 5);
+        gain(w, w.unit(me), Power.pressure, 100);
+        run(w, 1, order(me, UseSpell(dome)));
+        assert(w.zones.length == 1);
+        w.unit(enemy).body_.position.x = enemyInside ? 0 : 5;       // eight yards from -5 is 3
+        w.unit(friend).body_.position.x = friendInside ? 2 : 4;
+        const before = w.unit(friend).health;
+        w.random = typeof(w.random)(7);
+        strike(w, enemy, friend);
+        return before - w.unit(friend).health;
+    }
+    const full = loss(true, true);
+    assert(full > 0 && abs(loss(false, true) - full / 2) <= 1 && loss(false, false) == full, text(full, " ", loss(false, true), " ", loss(false, false)));
+}
+
+unittest // Two against two between computers: they use what they have, and every fight ends.
+{
+    import engine.apps.studio.tables : LookTables;
+    import engine.apps.studio.test.practice : drill;
+
+    bool[SpellId] used;
+    const content = Content.named("../..", "free");
+    const rules = new Rules(content.load!Tables);
+    foreach (helper; [healer, support])
+    foreach (seed; 0 .. 4)
+    {
+        auto w = new World(rules, buildCollision(content.load!MapTables), rules.tables.matchModes[0].id, seed + 1);
+        w.spawn(helper, 80, 0, Body(Vec3(-12, -3, 0), 0));
+        w.spawn(melee, 80, 0, Body(Vec3(-10, 0, 0), 0));
+        w.spawn(ClassId(5), 80, 1, Body(Vec3(10, 0, 0), PI));
+        w.spawn(ClassId(4), 80, 1, Body(Vec3(12, -3, 0), PI));
+        typeof(drill(w, 1, me))[] minds;
+        foreach (i; 1 .. 5)
+            minds ~= drill(w, seed * 7 + i, UnitId(i));
+        int steps;
+        bool stands(int side) => w.units.any!(u => u.side == side && u.alive);
+        while (stands(0) && stands(1))
+        {
+            Command[] all;
+            foreach (i, ref mind; minds)
+            {
+                const self = &w.units[i];
+                if (!self.alive)
+                    continue;
+                UnitId target;
+                float near = float.infinity;
+                foreach (ref other; w.units)
+                    if (other.alive && other.side != self.side && length(other.body_.position - self.body_.position) < near)
+                    {
+                        near = length(other.body_.position - self.body_.position);
+                        target = other.id;
+                    }
+                all ~= mind.think(w, self.id, target).dup;
+            }
+            step(w, all);
+            foreach (ref event; w.events)
+                event.match!((const CastLaunched go) { if (go.caster == me) used[go.spell] = true; }, (const _) {});
+            assert(++steps < 60 * 240, text(helper, " ", seed));
+        }
+    }
+    foreach (ref move; content.load!LookTables.practiceMoves)
+        if (move.practice >= 9)
+            assert(move.spell in used, text(move.spell));
+}

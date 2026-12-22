@@ -108,3 +108,11 @@ place = target
 radius = 5
 durationMs = 2000
 endSpell = psychic_collapse_blast
+
+[psychic_dome]
+spell = psychic_dome
+start = launched
+shape = circle
+radius = 8
+softens = 50  # As 354654
+durationMs = 8000

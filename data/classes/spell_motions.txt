@@ -302,3 +302,50 @@ flinch = flinchFighting
 [psychic_collapse_blast]
 spell = psychic_collapse_blast
 flinch = flinchCritical
+
+[curse_mend]
+spell = curse_mend
+aim = aimAtOne
+launch = launchAtOne
+
+[curse_ward]
+spell = curse_ward
+launch = launchAtOne
+
+[curse_tithe]
+spell = curse_tithe
+launch = launchAtOne
+
+[curse_cleanse]
+spell = curse_cleanse
+launch = launchAtOne
+
+[curse_return]
+spell = curse_return
+launch = launchAround
+
+[psychic_pulse]
+spell = psychic_pulse
+launch = strikeOffHand
+flinch = flinchFighting
+
+[psychic_shield]
+spell = psychic_shield
+launch = launchAtOne
+
+[psychic_rescue]
+spell = psychic_rescue
+launch = strikeOffHand
+
+[psychic_calm]
+spell = psychic_calm
+launch = launchAtOne
+
+[psychic_push]
+spell = psychic_push
+launch = launchAtOne
+flinch = flinchCritical
+
+[psychic_dome]
+spell = psychic_dome
+launch = launchAround

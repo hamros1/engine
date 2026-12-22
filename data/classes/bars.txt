@@ -334,3 +334,78 @@ spell = psychic_barrier
 class = psychic_caster
 place = 8
 spell = psychic_collapse
+
+[curse_healer_1]
+class = curse_healer
+place = 1
+spell = curse_hex
+
+[curse_healer_2]
+class = curse_healer
+place = 2
+spell = curse_mend
+
+[curse_healer_3]
+class = curse_healer
+place = 3
+spell = curse_ward
+
+[curse_healer_4]
+class = curse_healer
+place = 4
+spell = curse_tithe
+
+[curse_healer_5]
+class = curse_healer
+place = 5
+spell = curse_cleanse
+
+[curse_healer_6]
+class = curse_healer
+place = 6
+spell = curse_guard
+
+[curse_healer_7]
+class = curse_healer
+place = 7
+spell = curse_detonate
+
+[curse_healer_8]
+class = curse_healer
+place = 8
+spell = curse_return
+
+[psychic_support_1]
+class = psychic_support
+place = 1
+spell = psychic_pulse
+
+[psychic_support_2]
+class = psychic_support
+place = 2
+spell = psychic_shield
+
+[psychic_support_3]
+class = psychic_support
+place = 3
+spell = psychic_rescue
+
+[psychic_support_4]
+class = psychic_support
+place = 4
+spell = psychic_calm
+
+[psychic_support_5]
+class = psychic_support
+place = 5
+spell = psychic_push
+
+[psychic_support_6]
+class = psychic_support
+place = 6
+spell = psychic_barrier
+
+[psychic_support_8]
+class = psychic_support
+place = 8
+spell = psychic_dome

@@ -69,3 +69,17 @@ mesh = body.mesh
 eyes = 1.8
 circle = 1.25
 grey = 215
+
+[curse_healer]
+class = curse_healer
+mesh = body.mesh
+eyes = 1.8
+circle = 1.25
+grey = 120
+
+[psychic_support]
+class = psychic_support
+mesh = body.mesh
+eyes = 1.8
+circle = 1.25
+grey = 245

@@ -555,6 +555,9 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
 - **A shield with `triggerSpell`** answers each direct hit that it takes on the attacker. Ticks are not answered, nor the answer of another shield, or two of them would go on for ever.
 - **`usesAllPower`** with a cast asks for its least only when the cast begins, because Heat cools meanwhile.
 - **`grows`:** each tick of damage is that much stronger than the one before. **`frontOnly`:** the shield takes only what comes from in front of its unit, and no ticks.
+- **Help at the moment of a hit** (`wards.d`). `healWhenHit` heals its unit at each direct hit that costs health, and uses a charge. `leech` lies on an enemy and heals
+  whoever of the caster's side strikes it by a share of the health lost. Ticks set off neither. `savesFromDeath` (as Guardian Spirit 47788) is used up by the blow that would kill.
+- **`dispel`** (WoW's effect 38) takes magic auras of enemies away, the newest first. WoW picks them at random. **`softens`** on a place: its side takes so much less inside, from everybody outside. The strongest counts.
 - **`silence`** (WoW's aura 27) keeps back every spell that is `silenceable`, stops one under way and tears a held one. So does `pacifySilence`, for every ability.
 - **Places:** `endSpell` goes off on every enemy inside when time is up, and `pullSpeed` pulls those that it hits to the middle, unless something holds them. `pushSpeed` and `pushYards` throw them away from it instead, and the
   owner of the place with them. `crossSpell` goes off on an enemy each

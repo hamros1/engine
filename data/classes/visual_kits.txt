@@ -427,3 +427,38 @@ id = 116
 
 [collapse_burst]
 id = 117
+
+# The two who help. Ours
+
+[mend_aim]
+id = 118
+
+[mend_impact]
+id = 119
+
+[ward_state]
+id = 120
+
+[tithe_state]
+id = 121
+
+[cleanse_impact]
+id = 122
+
+[return_state]
+id = 123
+
+[return_end]
+id = 124
+
+[pulse_impact]
+id = 125
+
+[shield_state]
+id = 126
+
+[rescue_launch]
+id = 127
+
+[dome_launch]
+id = 128

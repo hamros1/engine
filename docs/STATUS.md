@@ -2,7 +2,7 @@
 
 Where the work stands. Change this file in the same commit as the work it describes. What comes next: [ROADMAP.md](ROADMAP.md).
 
-**22 December 2026:** eight characters: the living weapon as melee, caster and healer, the machine body and the curse user as melee and caster, and the psychic as caster. Alone or **two against two** with computer players, or two windows through the local server.
+**22 December 2026:** ten characters: the living weapon and the curse user as melee, caster and healer, the machine body as melee and caster, and the psychic as caster and support. Alone or **two against two** with computer players, or two windows through the local server.
 The user has not played what was built since 21 December.
 
 ## How to play
@@ -14,7 +14,7 @@ source ~/dlang/dmd-2.114.0/activate
 apps/studio/studio fight small_arena -5 -3 0 living_weapon_melee living_weapon_caster
 ```
 
-The first class is yours, the second is the opponent. There are `living_weapon_melee`, `living_weapon_caster`, `living_weapon_healer`, `machine_melee`, `machine_caster`, `curse_melee`, `curse_caster` and `psychic_caster`. **Two against two:** put `+` between the classes of a side, and the first is you:
+The first class is yours, the second is the opponent. There are `living_weapon_melee`, `living_weapon_caster`, `living_weapon_healer`, `machine_melee`, `machine_caster`, `curse_melee`, `curse_caster`, `curse_healer`, `psychic_caster` and `psychic_support`. **Two against two:** put `+` between the classes of a side, and the first is you:
 
 ```sh
 apps/studio/studio fight small_arena -8 0 0 living_weapon_healer+living_weapon_melee machine_melee+living_weapon_caster
@@ -98,6 +98,29 @@ apps/studio/studio fight small_arena -8 0 0 living_weapon_healer+living_weapon_m
 | 5 | Shockwave: a second later everybody within 9 yards of that place flies 12 yards away from its middle, **you too** | +10 |
 | 6 | Barrier, 6 s: absorbs 6,000 from the front only | |
 | 8 | **Collapse:** after 1 s everybody within 12 yards of the enemy is pulled in, after 2 s the middle bursts | 100 |
+| F | Dash | |
+
+| Key | Psychic, support | Pressure |
+|---|---|---|
+| 1 | Pulse: a small hit that also heals the wounded of your side | +8 |
+| 2 | Shield on a friend or you: absorbs 3,000 for 8 s | +8 |
+| 3 | Pull a friend to you, 5 to 20 yards | +10 |
+| 4 | Calm: takes two magic effects off | |
+| 5 | Push an enemy 10 yards away | +10 |
+| 6 | Barrier, as the caster's | |
+| 8 | **Dome**, 8 s: your side takes half damage inside from everybody outside | 100 |
+| F | Dash | |
+
+| Key | Curse user, healer | Malice |
+|---|---|---|
+| 1 | Hex: a mark from a distance | |
+| 2 | Mend, a 1.8 s cast | +10 |
+| 3 | Ward, 12 s: heals at each of the next four direct hits | +10 |
+| 4 | Tithe, 8 s: whoever of your side strikes that enemy is healed by a quarter of it | +15 |
+| 5 | Cleanse: takes two magic effects off | |
+| 6 | Guard, as the melee's | |
+| 7 | Detonate, as the caster's | +15 for each mark |
+| 8 | **Return**, on a friend, 10 s: the blow that would kill gives 40% of all health instead | 100 |
 | F | Dash | |
 
 | Key | Living weapon, healer | Cost |

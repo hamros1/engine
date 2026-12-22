@@ -99,3 +99,23 @@ speedMs = 1600
 normalizedSpeedMs = 1700
 damageMin = 133
 damageMax = 374
+
+# The same as the living weapon's caster has.
+
+[curse_healer_dagger]   # 51398
+class = curse_healer
+hand = main
+speedMs = 1600
+normalizedSpeedMs = 1700
+damageMin = 133
+damageMax = 374
+
+# The same as the living weapon's caster has.
+
+[psychic_support_dagger]   # 51398
+class = psychic_support
+hand = main
+speedMs = 1600
+normalizedSpeedMs = 1700
+damageMin = 133
+damageMax = 374

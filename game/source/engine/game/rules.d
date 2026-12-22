@@ -277,7 +277,7 @@ final class Rules
                 text("spell ", spell.id.value, " can only add to a power that starts empty, and not cost it too"));
             require((spell.maxUses > 0) == (spell.rechargeMs > 0),
                 text("spell ", spell.id.value, " needs maxUses and rechargeMs together"));
-            require(effectsOf(spell.id).length + procsOf(spell.id).length > 0 || zonesOf(spell.id).canFind!(z => z.hides || z.endSpell),
+            require(effectsOf(spell.id).length + procsOf(spell.id).length > 0 || zonesOf(spell.id).canFind!(z => z.hides || z.endSpell || z.softens),
                 text("spell ", spell.id.value, " does nothing"));
         }
         foreach (ref row; tables.effects)
@@ -349,6 +349,9 @@ final class Rules
             require(row.targets.shape != Shape.circle && row.targets.shape != Shape.allies || row.targets.radius > 0, where ~ "a circle needs a radius");
             require(!helps(row.spell) || !isHarmful(row.spell), where ~ "a spell is for a friend or for an enemy");
             require(!row.divided || row.targets.shape == Shape.allies && row.kind == EffectKind.heal, where ~ "only healing for all allies can be shared");
+            require(row.kind != EffectKind.dispel && row.aura != AuraKind.healWhenHit && row.aura != AuraKind.savesFromDeath || row.targets.shape == Shape.ally,
+                where ~ "wards, rescue and cleansing are for a friend");
+            require(row.aura != AuraKind.leech || row.targets.shape == Shape.target, where ~ "leech lies on an enemy");
             require(!row.grows || row.aura == AuraKind.periodicDamage, where ~ "only ticks of damage grow");
             require(!row.frontOnly || row.aura == AuraKind.absorb, where ~ "only a shield has a front");
             require(row.aura != AuraKind.absorb || !row.triggerSpell || isHarmful(row.triggerSpell) && !displacement(row.triggerSpell) && !forcesTarget(row.triggerSpell),
@@ -401,9 +404,9 @@ final class Rules
             const stays = row.start == ZoneStart.launched;
             require(stays ? row.shape == ZoneShape.circle && row.count == 1 && !row.away && row.durationMs && !row.restMs && !row.leadMs && !row.ownerSpell
                 && (row.place == ZonePlace.caster || needsTarget(row.spell)) && (row.enemySpell ? row.periodMs > 0 : !row.periodMs) && (row.litBy.length > 0) == (row.litSpell.value > 0)
-                && (row.hides || row.enemySpell || row.endSpell || row.crossSpell || row.useSpell || row.bound) && (!row.pullSpeed || row.endSpell && row.pullSpeed > 0) &&
+                && (row.hides || row.enemySpell || row.endSpell || row.crossSpell || row.useSpell || row.bound || row.softens) && row.softens >= 0 && row.softens <= 100 && (!row.pullSpeed || row.endSpell && row.pullSpeed > 0) &&
                 (row.pushSpeed > 0) == (row.pushYards > 0) && (!row.pushSpeed || row.endSpell && !row.pullSpeed) : row.place == ZonePlace.caster && !row.hides && !row.enemySpell && !row.periodMs && !row.litBy.length && !row.litSpell
-                    && !row.endSpell && !row.crossSpell && !row.useSpell && !row.bound && !row.pullSpeed && !row.pushSpeed && !row.pushYards,
+                    && !row.endSpell && !row.crossSpell && !row.useSpell && !row.bound && !row.pullSpeed && !row.pushSpeed && !row.pushYards && !row.softens,
                 where ~ "launched is a circle that stays, and only that hides, touches enemies and can be lit");
             foreach (set; [row.enemySpell, row.litSpell])
                 require(!set || !displacement(set) && !this.spell(set).tags.length && !effectsOf(set).canFind!(e => e.targets.shape != Shape.target || e.triggerSpell),

@@ -291,3 +291,77 @@ value = 2984
 class = psychic_caster
 stat = armour
 value = 2240
+
+# The same as the living weapon's caster has.
+
+[curse_healer_stamina]
+class = curse_healer
+stat = stamina
+value = 1958
+
+[curse_healer_intellect]
+class = curse_healer
+stat = intellect
+value = 908
+
+[curse_healer_hitRating]
+class = curse_healer
+stat = hitRating
+value = 51
+
+[curse_healer_critRating]
+class = curse_healer
+stat = critRating
+value = 529
+
+[curse_healer_hasteRating]
+class = curse_healer
+stat = hasteRating
+value = 784
+
+[curse_healer_spellPower]
+class = curse_healer
+stat = spellPower
+value = 2984
+
+[curse_healer_armour]
+class = curse_healer
+stat = armour
+value = 2240
+
+# The same as the living weapon's caster has.
+
+[psychic_support_stamina]
+class = psychic_support
+stat = stamina
+value = 1958
+
+[psychic_support_intellect]
+class = psychic_support
+stat = intellect
+value = 908
+
+[psychic_support_hitRating]
+class = psychic_support
+stat = hitRating
+value = 51
+
+[psychic_support_critRating]
+class = psychic_support
+stat = critRating
+value = 529
+
+[psychic_support_hasteRating]
+class = psychic_support
+stat = hasteRating
+value = 784
+
+[psychic_support_spellPower]
+class = psychic_support
+stat = spellPower
+value = 2984
+
+[psychic_support_armour]
+class = psychic_support
+stat = armour
+value = 2240

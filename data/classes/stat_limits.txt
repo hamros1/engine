@@ -59,3 +59,19 @@ class = psychic_caster
 stat = dodge
 limit = 150.37594
 k = 0.983
+
+# The same as the living weapon's caster has.
+
+[curse_healer_dodge]
+class = curse_healer
+stat = dodge
+limit = 150.37594
+k = 0.983
+
+# The same as the living weapon's caster has.
+
+[psychic_support_dodge]
+class = psychic_support
+stat = dodge
+limit = 150.37594
+k = 0.983

@@ -443,3 +443,105 @@ practice = psychic_caster
 order = 8
 spell = psychic_debris
 when = ready
+
+[curse_healer_1]
+practice = curse_healer
+order = 1
+spell = curse_return
+when = friendInDanger
+
+[curse_healer_2]
+practice = curse_healer
+order = 2
+spell = curse_guard
+when = hurt
+
+[curse_healer_3]
+practice = curse_healer
+order = 3
+spell = curse_ward
+when = friendHurt
+
+[curse_healer_4]
+practice = curse_healer
+order = 4
+spell = curse_mend
+when = friendHurt
+
+[curse_healer_5]
+practice = curse_healer
+order = 5
+spell = curse_tithe
+when = ready
+
+[curse_healer_6]
+practice = curse_healer
+order = 6
+spell = curse_cleanse
+when = slowed
+
+[curse_healer_7]
+practice = curse_healer
+order = 7
+spell = living_weapon_dash
+when = enemyClose
+
+[curse_healer_8]
+practice = curse_healer
+order = 8
+spell = curse_detonate
+when = primed
+
+[curse_healer_9]
+practice = curse_healer
+order = 9
+spell = curse_hex
+when = ready
+
+[psychic_support_1]
+practice = psychic_support
+order = 1
+spell = psychic_dome
+when = friendInDanger
+
+[psychic_support_2]
+practice = psychic_support
+order = 2
+spell = psychic_barrier
+when = hurt
+
+[psychic_support_3]
+practice = psychic_support
+order = 3
+spell = psychic_shield
+when = friendHurt
+
+[psychic_support_4]
+practice = psychic_support
+order = 4
+spell = psychic_rescue
+when = friendInDanger
+
+[psychic_support_5]
+practice = psychic_support
+order = 5
+spell = psychic_push
+when = enemyClose
+
+[psychic_support_6]
+practice = psychic_support
+order = 6
+spell = psychic_calm
+when = slowed
+
+[psychic_support_7]
+practice = psychic_support
+order = 7
+spell = living_weapon_dash
+when = enemyClose
+
+[psychic_support_8]
+practice = psychic_support
+order = 8
+spell = psychic_pulse
+when = ready
