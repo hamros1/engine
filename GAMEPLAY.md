@@ -534,6 +534,19 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
 - **A unit cannot take off what harms it:** a stun or more damage taken that a spell puts on its own caster needs `cannotCancel`, unless the spell also makes immune, as Ice Block.
   `Rules` refuses such a row.
 
+## Held spells, smoke and what lights (ours, except the channel)
+
+- **`channelled`:** the aura on the target is the whole channel (`channel.d`). It ends when the caster moves, casts, launches something on the global cooldown, is stunned or silenced,
+  loses sight, or is more than 5 yards beyond the range (ours). What has no global cooldown does not end it. An interrupt ends it and locks its school, as in WoW. Clients derive the
+  cast bar from the aura, and it empties. **One held spell for each caster.**
+- **`endsWhenTouched`:** the aura ends as soon as an enemy stands within melee reach.
+- **`jamLast`:** the spell that the target launched last gets a cooldown of `min` ms. A longer one that already runs stays. Triggered spells do not count.
+- **`spendAura`:** takes the caster's own aura with the tag `affects` off the target and launches `triggerSpell`. Without one nothing happens.
+- **`looking`:** the effect takes only those who have the caster in front of them, by the arc that casts use.
+- **`blind`:** the unit's own range is at most `min` yards. Everything that asks `inRange` obeys it, so the client refuses the press too.
+- **Zones:** `start = launched` lays it down at once, at the caster or the target. `hides` stops sight between somebody inside and somebody outside. `enemySpell` goes off on each enemy
+  inside every `periodMs`. A zone with `litBy` burns once with `litSpell` on everybody inside, and is gone, when its owner's spell with that tag hits somebody who stands in it.
+
 ## Damage-earned power (ours, step 4d1)
 
 A power_gains row grants a secondary pool with `atStart` points on spawn. Its dealt and taken

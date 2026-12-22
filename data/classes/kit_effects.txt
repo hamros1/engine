@@ -1248,3 +1248,205 @@ colour = 190, 255, 220
 edgeColour = 20, 130, 90
 width = 0.4
 durationMs = 500
+
+# The machine body's caster. Ours
+
+[wire_line]
+kit = wire_state
+kind = whip
+point = offHand
+colour = 255, 236, 130
+edgeColour = 190, 120, 10
+width = 0.2
+riseMs = 60
+
+[wire_burn]
+kit = wire_state
+kind = glow
+point = chest
+colour = 255, 236, 130
+edgeColour = 190, 120, 10
+startSize = 0.7
+
+[virus_glow]
+kit = virus_state
+kind = glow
+point = chest
+colour = 200, 255, 90
+edgeColour = 70, 140, 0
+startSize = 0.6
+
+[overload_flash]
+kit = overload_impact
+kind = flash
+point = chest
+colour = 255, 236, 130
+edgeColour = 190, 120, 10
+startSize = 1.6
+durationMs = 240
+
+[overload_sparks]
+kit = overload_impact
+kind = fragments
+point = chest
+colour = 255, 236, 130
+edgeColour = 190, 120, 10
+count = 14
+speed = 6
+spread = 70
+length = 0.25
+width = 0.03
+durationMs = 260
+
+[burst_flash]
+kit = burst_impact
+kind = flash
+point = chest
+colour = 200, 255, 90
+edgeColour = 70, 140, 0
+startSize = 3
+durationMs = 380
+
+[burst_drops]
+kit = burst_impact
+kind = fragments
+point = chest
+colour = 200, 255, 90
+edgeColour = 70, 140, 0
+count = 34
+speed = 8
+spread = 85
+length = 0.3
+width = 0.05
+durationMs = 420
+
+[glitch_sparks]
+kit = glitch_impact
+kind = fragments
+point = chest
+colour = 255, 236, 130
+edgeColour = 190, 120, 10
+count = 20
+speed = 3
+spread = 85
+length = 0.12
+width = 0.06
+durationMs = 450
+
+[oil_drops]
+kit = oil_impact
+kind = fragments
+point = chest
+colour = 120, 90, 40
+edgeColour = 60, 40, 10
+count = 18
+speed = 4
+spread = 80
+length = 0.2
+width = 0.05
+durationMs = 400
+
+[oil_fire_flash]
+kit = oil_fire_impact
+kind = flash
+point = feet
+colour = 255, 190, 90
+edgeColour = 230, 60, 0
+startSize = 5
+durationMs = 520
+
+[oil_fire_sparks]
+kit = oil_fire_impact
+kind = fragments
+point = feet
+colour = 255, 190, 90
+edgeColour = 230, 60, 0
+count = 44
+speed = 9
+spread = 60
+length = 0.45
+width = 0.06
+durationMs = 620
+
+[flash_burst]
+kit = flash_launch
+kind = flash
+point = chest
+colour = 255, 255, 245
+edgeColour = 200, 200, 170
+startSize = 7
+durationMs = 320
+
+[flash_blind]
+kit = flash_state
+kind = glow
+point = shoulders
+colour = 255, 255, 245
+edgeColour = 200, 200, 170
+startSize = 0.8
+
+[field_shell]
+kit = field_state
+kind = plates
+point = chest
+colour = 255, 236, 130
+edgeColour = 190, 120, 10
+clearance = 0.3
+travel = 0.5
+relief = 0.02
+riseMs = 200
+
+[field_light]
+kit = field_state
+kind = glow
+point = chest
+colour = 255, 236, 130
+edgeColour = 190, 120, 10
+startSize = 1.6
+
+[field_fade]
+kit = field_end
+kind = plates
+point = chest
+colour = 255, 236, 130
+edgeColour = 190, 120, 10
+fallMs = 250
+
+[crash_core]
+kit = crash_aim
+kind = glow
+point = chest
+colour = 255, 236, 130
+edgeColour = 190, 120, 10
+startSize = 0.3
+endSize = 2.2
+
+[crash_flash]
+kit = crash_launch
+kind = flash
+point = chest
+colour = 255, 236, 130
+edgeColour = 190, 120, 10
+startSize = 8
+durationMs = 480
+
+[crash_dead]
+kit = crash_state
+kind = glow
+point = shoulders
+colour = 255, 236, 130
+edgeColour = 190, 120, 10
+startSize = 0.6
+
+[smoke_puff]
+kit = smoke_launch
+kind = fragments
+point = feet
+colour = 190, 190, 200
+edgeColour = 110, 110, 120
+count = 30
+speed = 5
+spread = 85
+length = 0.3
+width = 0.14
+durationMs = 500

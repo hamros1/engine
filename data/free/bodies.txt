@@ -41,3 +41,10 @@ mesh = body.mesh
 eyes = 1.8
 circle = 1.25
 grey = 235
+
+[machine_caster]
+class = machine_caster
+mesh = body.mesh
+eyes = 1.8
+circle = 1.25
+grey = 140

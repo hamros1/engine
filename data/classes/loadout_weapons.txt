@@ -51,3 +51,13 @@ speedMs = 1600
 normalizedSpeedMs = 1700
 damageMin = 133
 damageMax = 374
+
+# The machine body's caster has the same as the living weapon's.
+
+[machine_caster_dagger]   # 51398
+class = machine_caster
+hand = main
+speedMs = 1600
+normalizedSpeedMs = 1700
+damageMin = 133
+damageMax = 374

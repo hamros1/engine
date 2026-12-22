@@ -34,3 +34,12 @@ hurtPercent = 60
 feintPercent = 10
 cancelFromPercent = 40
 cancelToPercent = 70
+
+[machine_caster]
+id = 5
+class = machine_caster
+reactMs = 300
+hurtPercent = 50
+feintPercent = 10
+cancelFromPercent = 40
+cancelToPercent = 70

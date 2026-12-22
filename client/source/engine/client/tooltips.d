@@ -247,6 +247,10 @@ final class Tooltips
                 enforce(zones.length == 1, "no zone");
                 return key == "zone.lead" ? seconds(zones[0].leadMs) : key == "zone.duration" ? seconds(zones[0].durationMs)
                     : key == "zone.width" ? text(zones[0].width, " yards") : text(zones[0].count);
+            case "zone.radius":
+                foreach (ref zone; rules.zonesOf(spell.id))
+                    return text(zone.radius, " yards");
+                break;
             case "maxUses":
                 if (spell.maxUses)
                     return text(spell.maxUses);
@@ -274,6 +278,11 @@ final class Tooltips
                 {
                     enforce(rules.procsOf(spell.id).length == 1, "no proc");
                     return value(parts[2], rules.spell(rules.procsOf(spell.id)[0].trigger), unit, false);
+                }
+                if (key.length > 9 && key[0 .. 9] == "zone.lit.")
+                {
+                    enforce(rules.zonesOf(spell.id).length == 1 && rules.zonesOf(spell.id)[0].litSpell, "nothing is lit");
+                    return value(key[9 .. $], rules.spell(rules.zonesOf(spell.id)[0].litSpell), unit, false);
                 }
                 if (parts[0] == "path")         // what it does to whom it passes
                 {
@@ -305,6 +314,8 @@ final class Tooltips
                 if (field == "snapsAt" && effect.snapsAt)
                     return text(effect.snapsAt, " yards");
                 if (field == "sooner" && effect.kind == EffectKind.hastenPower)
+                    return seconds(cast(uint) effect.min);
+                if (field == "time" && effect.kind == EffectKind.jamLast)
                     return seconds(cast(uint) effect.min);
                 if (field == "each" && effect.perPowerPoint)
                     return text(effect.perPowerPoint);

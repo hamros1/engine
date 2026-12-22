@@ -198,3 +198,52 @@ launch = healer_lunge_launch
 spell = living_weapon_overflow
 aim = overflow_aim
 impact = overflow_impact
+
+[machine_wire]
+spell = machine_wire
+state = wire_state
+
+[machine_virus]
+spell = machine_virus
+state = virus_state
+
+[machine_overload]
+spell = machine_overload
+impact = overload_impact
+
+[machine_overload_burst]
+spell = machine_overload_burst
+impact = burst_impact
+
+[machine_glitch]
+spell = machine_glitch
+impact = glitch_impact
+
+[machine_smoke]
+spell = machine_smoke
+launch = smoke_launch
+
+[machine_oil]
+spell = machine_oil
+impact = oil_impact
+
+[machine_oil_fire]
+spell = machine_oil_fire
+impact = oil_fire_impact
+
+[machine_flash]
+spell = machine_flash
+launch = flash_launch
+state = flash_state
+
+[machine_field]
+spell = machine_field
+state = field_state
+broken = harden_broken
+stateEnd = field_end
+
+[machine_crash]
+spell = machine_crash
+aim = crash_aim
+launch = crash_launch
+state = crash_state

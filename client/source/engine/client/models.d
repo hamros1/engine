@@ -150,6 +150,8 @@ final class Models
                 screen.player.cast_.picture = look.picture;
             }
         }
+        else
+            screen.player.cast_ = heldView(world, world.unit(own));
         const global = cast(float) (shown.globalLeft(now) / 1000);
         foreach (i, id; bar)
             if (id && world.rules.spell(id).globalCooldownMs && global > screen.slots[i].cooldownLeft)
@@ -280,6 +282,19 @@ final class Models
         return TooltipView.init;
     }
 
+    /// What it holds on somebody: a bar that empties, as in WoW.
+    private CastView heldView(const World world, const ref Unit unit)
+    {
+        import engine.game.channel : heldBy;
+        const held = heldBy(world, unit.id);
+        if (held.spell)
+            foreach (ref aura; world.unit(held.target).auras)
+                if (aura.id == held.aura)
+                    if (const look = looks.spell(held.spell))
+                        return CastView(true, look.title, look.picture, secondsTo(world, aura.ends), aura.length.count / float(ticksPerSecond), 0, uninterrupted(world, unit));
+        return CastView.init;
+    }
+
     private UnitView viewOf(const World world, const ref Unit unit, const ref Unit viewer)
     {
         UnitView view = {there: true, unit: unit.id.value, level: unit.level, alive: unit.alive, hostile: unit.side != viewer.side};
@@ -321,6 +336,8 @@ final class Models
             view.cast_.standFrom = movingShare(world, unit, world.rules.spell(unit.cast_.spell)) / 100;
             view.cast_.shielded = uninterrupted(world, unit);
         }
+        else
+            view.cast_ = heldView(world, unit);
         view.controls = controlsOf(world, unit, looks);
         view.important = importantOf(world, unit, looks);
         foreach (ref aura; unit.auras)

@@ -682,3 +682,111 @@ targets.radius = 40
 min = 12000
 max = 12000
 divided = true
+
+# The machine body, caster. Ours
+
+[machine_wire_1]
+spell = machine_wire
+kind = applyAura
+aura = periodicDamage
+targets.shape = target
+periodMs = 500
+min = 250
+max = 250
+spellPowerShare = 0.12
+
+[machine_wire_2]
+spell = machine_wire
+kind = applyAura
+aura = speedDown
+targets.shape = target
+min = 30
+max = 30
+
+[machine_virus_1]
+spell = machine_virus
+kind = applyAura
+aura = periodicDamage
+targets.shape = target
+periodMs = 3000
+min = 400
+max = 400
+spellPowerShare = 0.15
+
+[machine_overload_1]
+spell = machine_overload
+kind = schoolDamage
+targets.shape = target
+min = 1200
+max = 1400
+spellPowerShare = 0.3
+
+[machine_overload_2]
+spell = machine_overload
+kind = spendAura
+targets.shape = target
+affects = machine_virus
+triggerSpell = machine_overload_burst
+
+[machine_overload_burst_1]
+spell = machine_overload_burst
+kind = schoolDamage
+targets.shape = target
+min = 2400
+max = 2600
+spellPowerShare = 0.5
+
+[machine_glitch_1]
+spell = machine_glitch
+kind = jamLast
+targets.shape = target
+min = 5000
+max = 5000
+
+[machine_oil_1]
+spell = machine_oil
+kind = schoolDamage
+targets.shape = target
+min = 300
+max = 300
+
+[machine_oil_slow_1]
+spell = machine_oil_slow
+kind = applyAura
+aura = speedDown
+targets.shape = target
+min = 40
+max = 40
+
+[machine_oil_fire_1]
+spell = machine_oil_fire
+kind = schoolDamage
+targets.shape = target
+min = 2800
+max = 3200
+spellPowerShare = 0.4
+
+[machine_flash_1]
+spell = machine_flash
+kind = applyAura
+aura = blind
+targets.shape = circle
+targets.radius = 15
+targets.looking = true
+min = 8
+max = 8
+
+[machine_field_1]
+spell = machine_field
+kind = applyAura
+aura = absorb
+min = 4500
+max = 4500
+schools = physical, holy, fire, nature, frost, shadow, arcane
+
+[machine_crash_1]
+spell = machine_crash
+kind = applyAura
+aura = pacifySilence
+targets.shape = circle
+targets.radius = 12

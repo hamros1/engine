@@ -18,3 +18,23 @@ away = 3.5
 durationMs = 8000
 restMs = 500
 ownerSpell = living_weapon_piece
+
+[machine_smoke]  # Nobody aims in or out. After 212182. Whoever walks in can fight there
+spell = machine_smoke
+start = launched
+shape = circle
+radius = 6
+hides = true
+durationMs = 6000
+
+[machine_oil]  # Slows, and burns when its owner's Overload hits somebody who stands in it. After 144498
+spell = machine_oil
+start = launched
+place = target
+shape = circle
+radius = 6
+enemySpell = machine_oil_slow
+periodMs = 1000
+litBy = machine_spark
+litSpell = machine_oil_fire
+durationMs = 10000

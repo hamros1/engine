@@ -241,3 +241,48 @@ text = Leaps to a friend.
 [living_weapon_overflow]
 spell = living_weapon_overflow
 text = Uses 100 Strain. {1.heal} health is divided evenly among all wounded on your side within {1.radius}, also yourself.
+
+[machine_wire]
+spell = machine_wire
+text = Holds a burning wire on the enemy: {1.total} damage over {duration}, and they are {2.percent} slower. Moving, another ability or a wall lets go.
+auraText = {1.damage} damage every half second, and slower. It ends when the machine lets go.
+
+[machine_virus]
+spell = machine_virus
+text = {1.total} damage over {duration}. Overload spends it.
+auraText = {1.damage} damage every 3 seconds. Overload makes it burst.
+
+[machine_overload]
+spell = machine_overload
+text = {1.damage} damage. Uses up your Virus on the enemy for {2.triggers.1.damage} more, and lights your oil if they stand in it.
+
+[machine_glitch]
+spell = machine_glitch
+text = The ability that the enemy used last cannot be used for {1.time}.
+
+[machine_smoke]
+spell = machine_smoke
+text = Smoke around you, {zone.radius} wide to each side, for {zone.duration}. Nobody can aim into it or out of it. Whoever walks in can fight you there.
+
+[machine_oil]
+spell = machine_oil
+text = {1.damage} damage, and oil under the enemy for {zone.duration}. Enemies inside are slowed. When your Overload hits somebody inside, it burns once for {zone.lit.1.damage} damage.
+
+[machine_oil_slow]
+spell = machine_oil_slow
+auraText = Slowed by oil.
+
+[machine_flash]
+spell = machine_flash
+text = Whoever is within {1.radius} and looks at you is blinded for {duration}: they reach nobody further away than 8 yards.
+auraText = Blinded. You reach nobody further away than 8 yards.
+
+[machine_field]
+spell = machine_field
+text = Absorbs {1.amount} damage for {duration}. It ends when an enemy comes close enough to strike you.
+auraText = Absorbs damage until an enemy comes close.
+
+[machine_crash]
+spell = machine_crash
+text = Needs 75 Heat and uses it all. After the cast every enemy within {1.radius} can use no ability and no attack for {duration}.
+auraText = No abilities and no attacks.

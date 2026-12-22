@@ -8,9 +8,11 @@ import engine.core.time : fromMs, Ticks, ticksPerSecond;
 import engine.game.auras : hasAura;
 import engine.game.cast_ : whyNot;
 import engine.game.control : Button, MoveInput, moveOf;
-import engine.game.defs : AuraKind, ClassDef, ClassId, DisplaceDirection, SpellDef, SpellFlag, SpellId, Stat, ZoneShape;
+import engine.game.defs : AuraKind, EffectKind, ClassDef, ClassId, DisplaceDirection, SpellDef, SpellFlag, SpellId, Stat, ZoneShape;
 import engine.game.events : CastFailure;
 import engine.game.rules : Rules;
+import engine.game.channel : heldBy;
+import engine.game.sight : isSmoked;
 import engine.game.space : canSee, distance, limitsOf, mayAttack, mayHelp;
 import engine.game.step : ChooseTalent, Command, StopCasting, UseSpell;
 import engine.game.unit : Unit, UnitId;
@@ -33,6 +35,7 @@ import std.math : atan2, cos, PI, sin;
 
 /// Ready: whenever it can. The others also wait for what they name.
 enum When : ubyte { ready, enemyCasts, enemyClose, enemyFar, hurt, stunned, slowed, hot,
+    primed,                         /// what the move spends is on the enemy
     friendHurt, friendInDanger }   /// oneself too, if the spell allows that
 
 @Table("practice_moves") struct PracticeMoveDef
@@ -163,6 +166,8 @@ final class Practice
             return press(self, still(facing), StopCasting(unit.cast_.request));
         }
 
+        if (heldBy(world, self).spell && !seen.hurt && !answers)
+            return steer(self, still(facing));
         auto movement = walk(world, unit, seen, facing, gap);
         const wary = hides || flees(world, unit, gap, world.rules.combat.meleeReachMin);
         // After a fake first look for something without a wind-up.
@@ -346,6 +351,12 @@ final class Practice
                 const whom = alone ? seen.weakestFriend : seen.weakest;
                 return (alone ? seen.friendPercent : seen.weakestPercent) < (move.when == When.friendHurt ? hurt : inDanger)
                     && !world.unit(whom).auras.any!(aura => aura.caster == unit.id && aura.spell == move.spell);
+            case When.primed:
+                import engine.game.modifiers : shareTag;
+                foreach (ref effect; world.rules.effectsOf(move.spell))
+                    if (effect.kind == EffectKind.spendAura)
+                        return world.unit(enemy).auras.any!(aura => aura.caster == unit.id && shareTag(effect.affects, world.rules.spell(aura.spell).tags));
+                return false;
             case When.slowed: return seen.slowed;
             case When.hot: return seen.hot;
             case When.stunned: return seen.stunned && hasAura(world, unit, AuraKind.stun);
@@ -376,7 +387,7 @@ final class Practice
             return length(shelter - at) < speed / ticksPerSecond ? stand : towards(world, at, shelter);
 
         const eyes = Vec3(0, 0, world.rules.movement.bodyHeight);
-        const clear = world.map.isClear(at + eyes, seen.position + eyes);
+        const clear = world.map.isClear(at + eyes, seen.position + eyes) && !isSmoked(world, at, seen.position);
         if (!clear)
             return towards(world, at, seen.position);
         if (melee)      // so near that whoever runs is still in reach when it is noticed

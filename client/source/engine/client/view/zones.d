@@ -21,6 +21,7 @@ private enum lanes = 5;                 /// lines along a line. Each ends where 
 private enum float lift = 0.05f;        /// yards over the ground
 private enum float rim = 0.12f;         /// yards, of the bright edge
 private enum float fadeSeconds = 0.18f;
+private enum Vec4 smoke = Vec4(0.62f, 0.64f, 0.68f, 1);
 private enum float hurrySeconds = 2;    /// so long before its end a piece begins to blink
 
 private struct Shown
@@ -89,6 +90,8 @@ final class GroundZones
             const share = total > 0 ? min(1f, float((world.now - one.zone.begins).count) / total) : 1;
             if (def.shape == ZoneShape.line)
                 line(vertices, one, def.width, one.there ? share : 1, colour, alpha);
+            else if (def.hides)
+                fog(vertices, one, def.radius, colour, alpha);
             else
                 piece(vertices, world, one, def, tables, colour, alpha);
         }
@@ -127,6 +130,35 @@ final class GroundZones
                 if (j == lanes - 2)
                     quad(vertices, lerp(b, a, inward), b, lerp(d, c, inward), d, colour, alpha * 0.9f);
             }
+    }
+
+    /// Walls of smoke, one inside the other, that turn against each other and thin out upwards. The edge on the ground says whose it is.
+    private void fog(ref EffectVertex[] vertices, const ref Shown one, float radius, Vec4 colour, float alpha)
+    {
+        enum sides = 24, walls = 5;
+        enum float height = 3.2f;
+        const centre = one.zone.at + Vec3(0, 0, lift);
+        foreach (wall; 0 .. walls)
+        {
+            const wide = radius * (wall + 1) / walls, turn = clock * (wall % 2 ? 0.25f : -0.2f) + wall;
+            Vec3 around(size_t i, float up)
+            {
+                const angle = 2 * PI * i / sides + turn, bulge = 1 + 0.06f * sin(5 * (angle - turn) + clock * 1.3f + wall);
+                return centre + Vec3(cos(angle), sin(angle), 0) * (wide * bulge * (1 - 0.25f * up)) + Vec3(0, 0, up * height);
+            }
+            foreach (i; 0 .. sides)
+            {
+                enum layers = 3;
+                foreach (layer; 0 .. layers)
+                    quad(vertices, around(i, float(layer) / layers), around(i + 1, float(layer) / layers), around(i, float(layer + 1) / layers),
+                        around(i + 1, float(layer + 1) / layers), smoke, alpha * 0.2f * (layers - layer) / layers);
+            }
+        }
+        foreach (i; 0 .. sides)
+        {
+            const a = Vec3(cos(2 * PI * i / sides), sin(2 * PI * i / sides), 0), b = Vec3(cos(2 * PI * (i + 1) / sides), sin(2 * PI * (i + 1) / sides), 0);
+            quad(vertices, centre + a * (radius - rim), centre + b * (radius - rim), centre + a * radius, centre + b * radius, colour, alpha * 0.8f);
+        }
     }
 
     private void piece(ref EffectVertex[] vertices, const World world, const ref Shown one, const ref SpellZoneDef def,

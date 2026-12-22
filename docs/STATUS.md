@@ -2,7 +2,7 @@
 
 Where the work stands. Change this file in the same commit as the work it describes. What comes next: [ROADMAP.md](ROADMAP.md).
 
-**22 December 2026:** four characters: the living weapon as melee, caster and healer, and the machine body as melee. Alone or **two against two** with computer players, or two windows through the local server.
+**22 December 2026:** five characters: the living weapon as melee, caster and healer, and the machine body as melee and caster. Alone or **two against two** with computer players, or two windows through the local server.
 The user has not played what was built since 21 December.
 
 ## How to play
@@ -14,7 +14,7 @@ source ~/dlang/dmd-2.114.0/activate
 apps/studio/studio fight small_arena -5 -3 0 living_weapon_melee living_weapon_caster
 ```
 
-The first class is yours, the second is the opponent. There are `living_weapon_melee`, `living_weapon_caster`, `living_weapon_healer` and `machine_melee`. **Two against two:** put `+` between the classes of a side, and the first is you:
+The first class is yours, the second is the opponent. There are `living_weapon_melee`, `living_weapon_caster`, `living_weapon_healer`, `machine_melee` and `machine_caster`. **Two against two:** put `+` between the classes of a side, and the first is you:
 
 ```sh
 apps/studio/studio fight small_arena -8 0 0 living_weapon_healer+living_weapon_melee machine_melee+living_weapon_caster
@@ -59,6 +59,19 @@ apps/studio/studio fight small_arena -8 0 0 living_weapon_healer+living_weapon_m
 | 6 | Reboot, ends slows and roots | |
 | 8 | **Overdrive:** 8 s of 50% more speed and no Heat. Then you are overheated | all, at least 75 |
 | F | Dash | |
+
+| Key | Machine body, caster | Heat |
+|---|---|---|
+| 1 | Wire, up to 25 yards: hurts twice a second for 3 s and slows 30%. Moving, another ability, a wall or an interrupt ends it | +15 |
+| 2 | Virus, 15 s | +10 |
+| 3 | Overload: uses up your Virus for a second, bigger hit, and lights your oil under the enemy | +20 |
+| 4 | Glitch: the ability that the enemy used last is jammed for 5 s | +10 |
+| 5 | Smoke around you for 6 s. Nobody can aim in or out, so they have to walk in | +5 |
+| 7 | Oil under the enemy for 10 s: slows 40%, and burns once when lit | +10 |
+| 8 | **System Crash**, a 2 s cast: nobody within 12 yards can act for 3 s | all, at least 75 |
+| 9 | Flash, 15 yards: who looks at you reaches only 8 yards for 4 s. Turn away from it | +10 |
+| 0 | Field: absorbs 4,500 for 8 s, gone when an enemy comes within reach | +10 |
+| 6, F | Reboot and Dash, as the melee | |
 
 | Key | Living weapon, healer | Cost |
 |---|---|---|
@@ -113,7 +126,7 @@ Without `local/content.txt` the set is `wow`: WoW's Rogue and Mage with pictures
 | After a head-on hit against a wall in the air you may choose a new direction. Not compared with WoW | Read in the code |
 | Under delay your own growths can look one higher than they are for a moment after a spend | Recorded once with Energy, not looked for since |
 | The run leans forward but is not low: the importer leaves out how the hips sink ([IDEAS](IDEAS.md)) | Pictures |
-| The practice opponent plays without delay from a network, spends its growths too early to Harden well, and its caster loses most fights against its melee | Code |
+| The practice opponent plays without delay from a network, spends its growths too early to Harden well, never gets to use System Crash, and its caster loses most fights against its melee | Code |
 | The wind-ups of Beam and Open Core look alike in the body, and so do Lash, Infest and the bare fist | Rows |
 
 `docs/audit/rhythm.sha256` and `receive-order.sha256` hold recordings from before this branch. Messages and movements have changed since, so new ones are needed before the next comparison.

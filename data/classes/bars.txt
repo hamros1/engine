@@ -179,3 +179,53 @@ spell = living_weapon_break_free
 class = living_weapon_healer
 place = 10
 spell = living_weapon_armour_gift
+
+[machine_caster_1]
+class = machine_caster
+place = 1
+spell = machine_wire
+
+[machine_caster_2]
+class = machine_caster
+place = 2
+spell = machine_virus
+
+[machine_caster_3]
+class = machine_caster
+place = 3
+spell = machine_overload
+
+[machine_caster_4]
+class = machine_caster
+place = 4
+spell = machine_glitch
+
+[machine_caster_5]
+class = machine_caster
+place = 5
+spell = machine_smoke
+
+[machine_caster_6]
+class = machine_caster
+place = 6
+spell = machine_reboot
+
+[machine_caster_7]
+class = machine_caster
+place = 7
+spell = machine_oil
+
+[machine_caster_8]
+class = machine_caster
+place = 8
+spell = machine_crash
+
+[machine_caster_9]
+class = machine_caster
+place = 9
+spell = machine_flash
+
+[machine_caster_10]
+class = machine_caster
+place = 10
+spell = machine_field

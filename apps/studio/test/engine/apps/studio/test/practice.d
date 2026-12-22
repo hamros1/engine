@@ -163,7 +163,7 @@ unittest // Every version uses everything it has. They keep to the ground and no
     }
     foreach (ref move; Content.named("../..", "free").load!LookTables.practiceMoves)
         if (move.spell != SpellId(72))      // Open Core takes five seconds, and rarely gets them
-            assert(move.practice == 4 || move.spell in used[[caster, melee, machine][move.practice - 1]], text(move.spell));       // for the healer see healer.d
+            assert(move.practice >= 4 || move.spell in used[[caster, melee, machine][move.practice - 1]], text(move.spell));       // for the others see healer.d and hacker.d
 }
 
 unittest // From a Beam it cannot stop it goes behind the nearest column, and comes back afterwards.

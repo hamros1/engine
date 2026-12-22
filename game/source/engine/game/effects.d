@@ -2,7 +2,7 @@
 module engine.game.effects;
 
 import engine.core.time : fromMs;
-import engine.game.auras : removeAuras;
+import engine.game.auras : removeAura, removeAuras;
 import engine.game.cast_ : stopCast;
 import engine.game.combat : leaveCombat;
 import engine.game.damage : apply, Hit;
@@ -65,6 +65,13 @@ void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell
         case EffectKind.hastenPower:
             hasten(world, caster, effect.power, amount);
             break;
+        case EffectKind.jamLast:
+            if (target.lastUsed)
+                target.cooldowns ~= Cooldown(target.lastUsed, world.now + fromMs(cast(uint) amount));
+            break;
+        case EffectKind.spendAura:
+            spendAura(world, caster, target, effect);
+            break;
         case EffectKind.addComboPoints:
             addComboPoints(world, caster, target.id, cast(uint) amount);
             break;
@@ -80,6 +87,20 @@ void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell
                 (const ref aura) => mechanics.has(world.rules.spell(aura.spell).mechanic));
             break;
     }
+}
+
+private void spendAura(World world, ref Unit caster, ref Unit target, const ref SpellEffectDef effect) @safe
+{
+    import engine.game.launch : trigger;
+    import engine.game.modifiers : shareTag;
+    const from = caster.id;
+    foreach (ref aura; target.auras)
+        if (aura.caster == from && shareTag(effect.affects, world.rules.spell(aura.spell).tags))
+        {
+            removeAura(world, target, aura.id, AuraEnd.removed);
+            trigger(world, caster, effect.triggerSpell, target.id);
+            return;
+        }
 }
 
 private void addComboPoints(World world, ref Unit caster, UnitId target, uint amount) @safe
@@ -98,9 +119,11 @@ private void addComboPoints(World world, ref Unit caster, UnitId target, uint am
 /// Stops a cast and locks its schools for as long as the interrupting spell lasts.
 private void interrupt(World world, ref Unit caster, ref Unit target, const ref SpellDef by) @safe
 {
-    if (!target.isCasting)
+    import engine.game.channel : heldBy, letGo;
+    const running = target.isCasting ? target.cast_.spell : heldBy(world, target.id).spell;
+    if (!running)
         return;
-    const stopped = world.rules.spell(target.cast_.spell);
+    const stopped = world.rules.spell(running);
     if (!stopped.flags.has(SpellFlag.silenceable))
         return;
     if (uninterrupted(world, target))
@@ -108,7 +131,10 @@ private void interrupt(World world, ref Unit caster, ref Unit target, const ref 
         world.emit(AuraBlocked(target.id, caster.id, by.id));
         return;
     }
-    stopCast(world, target, caster.id);
+    if (target.isCasting)
+        stopCast(world, target, caster.id);
+    else
+        letGo(world, target.id);
     target.lockedBy = by.id;
     foreach (school; EnumMembers!School)
         if (stopped.schools.has(school))

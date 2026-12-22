@@ -15,3 +15,7 @@ power = heat
 [living_weapon_healer]
 id = 6
 power = growths
+
+[machine_caster]
+id = 7
+power = heat

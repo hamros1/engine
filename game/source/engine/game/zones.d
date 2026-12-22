@@ -107,6 +107,13 @@ void updateZones(World world)
         if (unit.isCasting)
             followCast(world, unit);
 
+    foreach (zone; world.zones.dup)
+    {
+        const def = world.rules.zone(zone.def);
+        if (def.enemySpell && (now - zone.begins).count % fromMs(def.periodMs).count == 0)
+            onEnemies(world, zone, def, def.enemySpell);
+    }
+
     const count = world.units.length;
     foreach (n; 0 .. count)
     {
@@ -127,6 +134,44 @@ void updateZones(World world)
                 trigger(world, *unit, def.ownerSpell, unit.id);
         }
     }
+}
+
+/// A spell went off that leaves something on the ground.
+void layDown(World world, const ref Unit caster, SpellId spell, UnitId target)
+{
+    foreach (ref def; world.rules.zonesOf(spell))
+        if (def.start == ZoneStart.launched)
+        {
+            Zone zone = {id: ++world.lastZoneId, def: def.id, owner: caster.id, side: caster.side,
+                at: def.place == ZonePlace.target ? world.unit(target).body_.position : caster.body_.position,
+                begins: world.now, ends: world.now + fromMs(def.durationMs)};
+            world.zones ~= zone;
+        }
+}
+
+/// The target stands in something of the caster's that this spell lights.
+void light(World world, ref Unit caster, const ref SpellDef spell, UnitId target)
+{
+    import engine.game.modifiers : shareTag;
+    if (!spell.tags.length || !target)
+        return;
+    foreach (zone; world.zones.dup)
+    {
+        const def = world.rules.zone(zone.def);
+        if (zone.owner != caster.id || !shareTag(def.litBy, spell.tags) || !inside(def, zone, world.unit(target).body_.position))
+            continue;
+        world.zones = world.zones.filter!(one => one.id != zone.id).array;
+        onEnemies(world, zone, def, def.litSpell);
+    }
+}
+
+/// Nobody is hit through a wall.
+private void onEnemies(World world, const Zone zone, const ref SpellZoneDef def, SpellId spell)
+{
+    const up = Vec3(0, 0, world.rules.movement.bodyHeight);
+    foreach (ref unit; world.units)
+        if (unit.alive && unit.side != zone.side && inside(def, zone, unit.body_.position) && world.map.isClear(zone.at + up, unit.body_.position + up))
+            trigger(world, world.unit(zone.owner), spell, unit.id);
 }
 
 private bool mayTake(const World world, const ref Unit unit, const ref Zone zone, const ref SpellZoneDef def)

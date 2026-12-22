@@ -22,6 +22,7 @@ living_weapon_melee
 living_weapon_caster
 living_weapon_healer
 machine_melee
+machine_caster
 
 [spells]            # all of them from WoW 3.3.5a
 fireball
@@ -139,6 +140,18 @@ machine_overheated
 machine_warm
 machine_hot
 machine_glowing
+machine_wire
+machine_virus
+machine_overload
+machine_overload_burst
+machine_glitch
+machine_smoke
+machine_oil
+machine_oil_slow
+machine_oil_fire
+machine_flash
+machine_field
+machine_crash
 
 [long files]        # longer than 500 lines. They may only shrink
 apps/rehearse/test/engine/apps/rehearse/test/world.d 1746

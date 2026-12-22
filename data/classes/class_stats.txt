@@ -303,3 +303,83 @@ class = living_weapon_healer
 level = 80
 stat = dodge
 value = 3.6587
+
+# The machine body's caster has the same as the living weapon's.
+
+[machine_caster_strength]
+class = machine_caster
+level = 80
+stat = strength
+value = 36
+
+[machine_caster_agility]
+class = machine_caster
+level = 80
+stat = agility
+value = 43
+
+[machine_caster_stamina]
+class = machine_caster
+level = 80
+stat = stamina
+value = 59
+
+[machine_caster_intellect]
+class = machine_caster
+level = 80
+stat = intellect
+value = 181
+
+[machine_caster_spirit]
+class = machine_caster
+level = 80
+stat = spirit
+value = 179
+
+[machine_caster_attackPower]
+class = machine_caster
+level = 80
+stat = attackPower
+value = -10
+
+[machine_caster_maxHealth]
+class = machine_caster
+level = 80
+stat = maxHealth
+value = 6963
+
+[machine_caster_maxMana]
+class = machine_caster
+level = 80
+stat = maxMana
+value = 3268
+
+[machine_caster_meleeCrit]
+class = machine_caster
+level = 80
+stat = meleeCrit
+value = 3.454
+
+[machine_caster_spellCrit]
+class = machine_caster
+level = 80
+stat = spellCrit
+value = 0.9075
+
+[machine_caster_meleeSpeed]
+class = machine_caster
+level = 80
+stat = meleeSpeed
+value = 100
+
+[machine_caster_castSpeed]
+class = machine_caster
+level = 80
+stat = castSpeed
+value = 100
+
+[machine_caster_dodge]
+class = machine_caster
+level = 80
+stat = dodge
+value = 3.6587

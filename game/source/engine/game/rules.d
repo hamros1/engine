@@ -275,7 +275,7 @@ final class Rules
                 text("spell ", spell.id.value, " can only add to a power that starts empty, and not cost it too"));
             require((spell.maxUses > 0) == (spell.rechargeMs > 0),
                 text("spell ", spell.id.value, " needs maxUses and rechargeMs together"));
-            require(effectsOf(spell.id).length + procsOf(spell.id).length > 0,
+            require(effectsOf(spell.id).length + procsOf(spell.id).length > 0 || zonesOf(spell.id).canFind!(z => z.hides),
                 text("spell ", spell.id.value, " does nothing"));
         }
         foreach (ref row; tables.effects)
@@ -335,6 +335,12 @@ final class Rules
                 where ~ "hastenPower needs a target and a power that comes in points");
             require(row.targets.shape != Shape.zone || zonesOf(row.spell).canFind!(z => z.start == ZoneStart.beforeLaunch),
                 where ~ "needs a zone before the launch");
+            require(!row.targets.looking || row.targets.shape == Shape.circle, where ~ "only a circle can ask who looks");
+            require(row.kind != EffectKind.jamLast || row.targets.shape == Shape.target && row.min > 0, where ~ "jamLast needs a target and a time");
+            require(row.kind != EffectKind.spendAura || row.targets.shape == Shape.target && row.affects.length && row.triggerSpell, where ~ "spendAura needs a target, tags and something to set off");
+            require(!spell.flags.has(SpellFlag.channelled) || row.targets.shape == Shape.target && row.kind == EffectKind.applyAura && spell.durationMs && !spell.castMs
+                && spell.castBreaks.has(CastBreak.move) && spell.globalCooldownMs, where ~ "a held spell is only an aura on one enemy, with a duration, and a step breaks it");
+            require(!spell.flags.has(SpellFlag.endsWhenTouched) || row.targets.shape == Shape.caster, where ~ "endsWhenTouched is for the caster's own aura");
             require(row.kind != EffectKind.none, where ~ "needs a kind");
             require((row.kind == EffectKind.applyAura) == (row.aura != AuraKind.none),
                 where ~ "applyAura, and only that, needs an aura");
@@ -355,7 +361,7 @@ final class Rules
                 where ~ "a tether snaps beyond its range, ends by itself and sets something off");
             if (row.triggerSpell)
             {
-                require(triggers || ties || row.kind == EffectKind.moveShield || row.direction == DisplaceDirection.awayFromCaster, where ~ "nothing sets off triggerSpell");
+                require(triggers || ties || row.kind == EffectKind.moveShield || row.kind == EffectKind.spendAura || row.direction == DisplaceDirection.awayFromCaster, where ~ "nothing sets off triggerSpell");
                 // What is set off sets off nothing more, so nothing can go on for ever.
                 require(!displacement(row.triggerSpell) && !forcesTarget(row.triggerSpell) && !this.spell(row.triggerSpell).tags.length
                     && !effectsOf(row.triggerSpell).canFind!(e => e.triggerSpell || !triggers && e.kind == EffectKind.pull || e.kind == EffectKind.knockBack),
@@ -364,8 +370,8 @@ final class Rules
             require(row.aura != AuraKind.periodicDamage && row.aura != AuraKind.periodicHeal || row.periodMs > 0 && spell.durationMs >= row.periodMs,
                 where ~ "needs a period no longer than the duration");
             const modifier = row.aura == AuraKind.modifierFlat || row.aura == AuraKind.modifierPercent;
-            require((modifier || row.kind == EffectKind.resetCooldown || row.kind == EffectKind.moveShield || row.aura == AuraKind.treatsFrozen || row.aura == AuraKind.uninterrupted) == (row.affects.length > 0),
-                where ~ "modifiers, resetCooldown, moveShield, treatsFrozen and uninterrupted need affects");
+            require((modifier || row.kind == EffectKind.resetCooldown || row.kind == EffectKind.moveShield || row.kind == EffectKind.spendAura || row.aura == AuraKind.treatsFrozen || row.aura == AuraKind.uninterrupted) == (row.affects.length > 0),
+                where ~ "modifiers, resetCooldown, moveShield, spendAura, treatsFrozen and uninterrupted need affects");
             require(!row.atMaxStacks || spell.maxStacks > 1 && (modifier || row.kind == EffectKind.resetCooldown),
                 where ~ "atMaxStacks needs a stacking modifier or resetCooldown");
             require(row.kind != EffectKind.restoreUse || procsOf(row.spell).canFind!(p => p.on.has(ProcOn.periodic)),
@@ -385,6 +391,16 @@ final class Rules
             const casts = row.start == ZoneStart.beforeLaunch;
             require(row.shape == ZoneShape.circle ? row.radius > 0 && !row.length && !row.width : !row.radius && row.length > 0 && row.width > 0,
                 where ~ "a circle needs a radius, and a line a length and a width");
+            const stays = row.start == ZoneStart.launched;
+            require(stays ? row.shape == ZoneShape.circle && row.count == 1 && !row.away && row.durationMs && !row.restMs && !row.leadMs && !row.ownerSpell
+                && (row.place == ZonePlace.caster || needsTarget(row.spell)) && (row.enemySpell ? row.periodMs > 0 : !row.periodMs) && (row.litBy.length > 0) == (row.litSpell.value > 0)
+                && (row.hides || row.enemySpell) : row.place == ZonePlace.caster && !row.hides && !row.enemySpell && !row.periodMs && !row.litBy.length && !row.litSpell,
+                where ~ "launched is a circle that stays, and only that hides, touches enemies and can be lit");
+            foreach (set; [row.enemySpell, row.litSpell])
+                require(!set || !displacement(set) && !this.spell(set).tags.length && !effectsOf(set).canFind!(e => e.targets.shape != Shape.target || e.triggerSpell),
+                    where ~ "what a place sets off is for one enemy, and sets off nothing more");
+            if (stays)
+                continue;
             require(casts == (row.shape == ZoneShape.line) && (!casts || spell.castMs && row.leadMs && row.leadMs <= spell.castMs && zonesOf(row.spell).length == 1
                 && effectsOf(row.spell).canFind!(e => e.targets.shape == Shape.zone)), where ~ "beforeLaunch needs one line, a cast, a lead and an effect inside");
             require(!casts || spell.flags.has(SpellFlag.centreRange) && spell.range <= row.length, where ~ "the line must be as long as the range, from centre to centre");

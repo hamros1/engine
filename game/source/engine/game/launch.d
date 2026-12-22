@@ -6,6 +6,7 @@ public import engine.game.amounts : weaponDamage;
 import engine.core.time : fromMs, Tick, Ticks, ticksPerSecond;
 import engine.game.auras : applyAura, removeAuras, stateOf, useCharges;
 import engine.game.combat : enterCombat;
+import engine.game.channel : letGo;
 import engine.game.control : MoveInput;
 import engine.game.defs;
 import engine.game.effects : run;
@@ -15,8 +16,9 @@ import engine.game.modifiers : criticalDamageFactor, modified;
 import engine.game.powers : costOf, gain, spend;
 import engine.game.procs : runHandProcs, runSpellProcs;
 import engine.game.rules : Rules;
-import engine.game.space : distance, isClear, mayAttack, mayHelp;
+import engine.game.space : distance, faces, isClear, mayAttack, mayHelp;
 import engine.game.unit;
+import engine.game.zones : layDown, light;
 import engine.game.world : Impact, Projectile, World;
 import std.algorithm : count, filter, max;
 import std.array : array;
@@ -39,6 +41,9 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
     const cost = costOf(world, caster, spell);
     const points = spell.flags.has(SpellFlag.finisher) ? caster.comboPoints : ubyte(0);
     const displaced = world.rules.displacement(id);
+    if (spell.globalCooldownMs)         // as in WoW: whoever does something else lets go
+        letGo(world, caster.id);
+    caster.lastUsed = id;
     // Before paying: an amount can depend on what there is to pay with.
     auto shots = displaced ? null : aim(world, caster, spell, target, points);
     spend(world, caster, spell.power, cost);
@@ -62,6 +67,7 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
             caster.reaching = Reaching(id, target, caster.body_.travel.serial);
         return;
     }
+    layDown(world, caster, id, target);
     useCharges(world, caster, spell);
     if (bonuses.length)
     {
@@ -76,6 +82,7 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
     if (!anyLanded && spell.flags.has(SpellFlag.refundOnMiss))
         gain(world, caster, spell.power, cast(int)(cost * world.rules.combat.refundShare));
     send(world, spell, shots, false);
+    light(world, caster, spell, target);
 }
 
 /// A spell that something else sets off: no cost, no cooldown.
@@ -205,7 +212,8 @@ private bool reaches(const World world, const ref SpellEffectDef effect, const r
             return mayAttack(caster, unit) && inZoneOf(world, caster.id, effect.spell, unit) && isClear(world, caster, unit);
         case Shape.circle:
             const gap = distance(caster, unit);
-            return mayAttack(caster, unit) && gap <= effect.targets.radius && gap >= effect.targets.innerRadius
+            return mayAttack(caster, unit) && (!effect.targets.looking || faces(unit, caster, world.rules.combat.castArc))
+                && gap <= effect.targets.radius && gap >= effect.targets.innerRadius
                 && isClear(world, caster, unit);
     }
 }

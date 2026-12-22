@@ -464,3 +464,68 @@ sound = spell
 spell = living_weapon_overflow
 moment = land
 sound = magic1
+
+[machine_wire_launch]
+spell = machine_wire
+moment = launch
+sound = magic1
+
+[machine_virus_launch]
+spell = machine_virus
+moment = launch
+sound = spell
+
+[machine_overload_launch]
+spell = machine_overload
+moment = launch
+sound = spell
+
+[machine_overload_land]
+spell = machine_overload
+moment = land
+sound = magic1
+
+[machine_overload_burst_land]
+spell = machine_overload_burst
+moment = land
+sound = magic1
+
+[machine_glitch_launch]
+spell = machine_glitch
+moment = launch
+sound = magic1
+
+[machine_smoke_launch]
+spell = machine_smoke
+moment = launch
+sound = evasion
+
+[machine_oil_launch]
+spell = machine_oil
+moment = launch
+sound = evasion
+
+[machine_oil_fire_land]
+spell = machine_oil_fire
+moment = land
+sound = magic1
+
+[machine_flash_launch]
+spell = machine_flash
+moment = launch
+sound = magic1
+
+[machine_field_launch]
+spell = machine_field
+moment = launch
+sound = evasion
+
+[machine_crash_aim]
+spell = machine_crash
+moment = aim
+sound = spell
+
+[machine_crash_launch]
+spell = machine_crash
+moment = launch
+sound = magic1

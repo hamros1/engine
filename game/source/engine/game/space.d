@@ -61,6 +61,9 @@ float rangeOf(const World world, const ref Unit caster, const ref SpellDef spell
 
 bool inRange(const World world, const ref Unit caster, const ref Unit target, const ref SpellDef spell) @safe
 {
+    import engine.game.sight : sightOf;
+    if (caster.id != target.id && distance(caster, target) > sightOf(world, caster))
+        return false;
     if (spell.flags.has(SpellFlag.centreRange))
     {
         const gap = distance(caster, target);
@@ -71,11 +74,12 @@ bool inRange(const World world, const ref Unit caster, const ref Unit target, co
     return distance(caster, target) <= rangeOf(world, caster, spell) + 2 * world.rules.combat.combatReach;
 }
 
-/// Is nothing solid between them? Asked from head to head, so the answer is the same both ways.
+/// Is nothing solid between them, and no smoke? Asked from head to head, so the answer is the same both ways.
 bool isClear(const World world, const ref Unit a, const ref Unit b) @safe
 {
     const up = Vec3(0, 0, world.rules.movement.bodyHeight);
-    return world.map.isClear(a.body_.position + up, b.body_.position + up);
+    import engine.game.sight : isSmoked;
+    return world.map.isClear(a.body_.position + up, b.body_.position + up) && !isSmoked(world, a.body_.position, b.body_.position);
 }
 
 /// Only stealth hides. A wall stops spells, see isClear, but as in WoW a unit behind it can be a target.

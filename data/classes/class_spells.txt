@@ -171,3 +171,47 @@ spell = living_weapon_dash
 [living_weapon_healer_caster_training]
 class = living_weapon_healer
 spell = living_weapon_caster_training
+
+[machine_caster_wire]
+class = machine_caster
+spell = machine_wire
+
+[machine_caster_virus]
+class = machine_caster
+spell = machine_virus
+
+[machine_caster_overload]
+class = machine_caster
+spell = machine_overload
+
+[machine_caster_glitch]
+class = machine_caster
+spell = machine_glitch
+
+[machine_caster_smoke]
+class = machine_caster
+spell = machine_smoke
+
+[machine_caster_reboot]
+class = machine_caster
+spell = machine_reboot
+
+[machine_caster_oil]
+class = machine_caster
+spell = machine_oil
+
+[machine_caster_crash]
+class = machine_caster
+spell = machine_crash
+
+[machine_caster_flash]
+class = machine_caster
+spell = machine_flash
+
+[machine_caster_field]
+class = machine_caster
+spell = machine_field
+
+[machine_caster_dash]
+class = machine_caster
+spell = living_weapon_dash

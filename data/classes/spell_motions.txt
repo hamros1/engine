@@ -150,3 +150,47 @@ launch = launchAtOne
 spell = living_weapon_overflow
 aim = aimAtOne
 launch = launchAround
+
+[machine_wire]
+spell = machine_wire
+launch = strikeOffHand
+flinch = flinchFighting
+
+[machine_virus]
+spell = machine_virus
+launch = launchAtOne
+
+[machine_overload]
+spell = machine_overload
+launch = launchAtOne
+flinch = flinchCritical
+
+[machine_glitch]
+spell = machine_glitch
+launch = strikeOffHand
+
+[machine_smoke]
+spell = machine_smoke
+launch = launchAround
+
+[machine_oil]
+spell = machine_oil
+launch = launchAtOne
+flinch = flinchFighting
+
+[machine_oil_fire]
+spell = machine_oil_fire
+flinch = flinchCritical
+
+[machine_flash]
+spell = machine_flash
+launch = launchAround
+
+[machine_field]
+spell = machine_field
+launch = launchAround
+
+[machine_crash]
+spell = machine_crash
+aim = aimAtOne
+launch = launchAround

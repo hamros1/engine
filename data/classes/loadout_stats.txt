@@ -143,3 +143,40 @@ value = 2984
 class = living_weapon_healer
 stat = armour
 value = 2240
+
+# The machine body's caster has the same as the living weapon's.
+
+[machine_caster_stamina]
+class = machine_caster
+stat = stamina
+value = 1958
+
+[machine_caster_intellect]
+class = machine_caster
+stat = intellect
+value = 908
+
+[machine_caster_hitRating]
+class = machine_caster
+stat = hitRating
+value = 51
+
+[machine_caster_critRating]
+class = machine_caster
+stat = critRating
+value = 529
+
+[machine_caster_hasteRating]
+class = machine_caster
+stat = hasteRating
+value = 784
+
+[machine_caster_spellPower]
+class = machine_caster
+stat = spellPower
+value = 2984
+
+[machine_caster_armour]
+class = machine_caster
+stat = armour
+value = 2240

@@ -26,3 +26,9 @@ powerKit = growth_crystals
 secondaryKit = strain_core
 title = Living weapon (healer)
 portrait = 0.25, 0, 0.49609375, 0.25
+
+[machine_caster]
+class = machine_caster
+powerKit = heat_glow
+title = Machine body (caster)
+portrait = 0.25, 0, 0.49609375, 0.25

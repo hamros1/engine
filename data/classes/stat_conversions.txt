@@ -137,3 +137,45 @@ to = dodge
 part = bonus
 perPoint = 0.017043
 diminished = true
+
+# The machine body's caster has the same as the living weapon's.
+
+[machine_caster_intellect_mana]
+class = machine_caster
+from = intellect
+to = maxMana
+perPoint = 1
+
+[machine_caster_intellect_mana_above_20]
+class = machine_caster
+from = intellect
+to = maxMana
+above = 20
+perPoint = 14
+
+[machine_caster_agility_crit]
+class = machine_caster
+from = agility
+to = meleeCrit
+perPoint = 0.0196
+
+[machine_caster_intellect_crit]
+class = machine_caster
+from = intellect
+to = spellCrit
+perPoint = 0.006
+
+[machine_caster_own_agility_dodge]
+class = machine_caster
+from = agility
+to = dodge
+part = own
+perPoint = 0.017043
+
+[machine_caster_bonus_agility_dodge]
+class = machine_caster
+from = agility
+to = dodge
+part = bonus
+perPoint = 0.017043
+diminished = true

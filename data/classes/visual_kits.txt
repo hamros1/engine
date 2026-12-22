@@ -283,3 +283,50 @@ id = 70
 
 [healer_lunge_launch]
 id = 71
+
+# The machine body's caster. Ours
+
+[wire_state]
+id = 72
+
+[virus_state]
+id = 73
+
+[overload_impact]
+id = 74
+
+[burst_impact]
+id = 75
+
+[glitch_impact]
+id = 76
+
+[oil_impact]
+id = 77
+
+[oil_fire_impact]
+id = 78
+
+[flash_launch]
+id = 79
+
+[flash_state]
+id = 80
+
+[field_state]
+id = 81
+
+[field_end]
+id = 82
+
+[crash_aim]
+id = 83
+
+[crash_launch]
+id = 84
+
+[crash_state]
+id = 85
+
+[smoke_launch]
+id = 86

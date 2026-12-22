@@ -422,6 +422,19 @@ The caster has only Twin Lunge in the last row until Lunge can go to an ally. Ea
 - In 16 fights between computers the side with the healer won 7 of 12 against a side without one. The longest took 130 s, a healer alone against a caster. **If that is too long:** WoW's arenas slowly weaken all healing (Dampening). It is not built.
 - **Lines in `tools/approved.txt`:** the class `living_weapon_healer`, and `living_weapon_` with `graft`, `thread`, `cocoon`, `cocoon_heal`, `armour_gift`, `given_armour`, `healer_lunge`, `overflow`.
 
+**Machine body, caster** (`machine_caster`, step 11). The names and numbers are proposals. Health and stats are the living weapon's caster's, Heat is the melee's. SP is spell power, 2,984.
+
+- **Wire** (1): 3 s, 250 + 12% SP every half second, 30% slower, 25 yards, 15 Heat. **Virus** (2): 15 s, 400 + 15% SP every 3 s, 30 yards, 10 Heat.
+- **Overload** (3): 1,200 to 1,400 + 30% SP, 30 yards, 8 s cooldown, 20 Heat. With Virus on the target 2,400 to 2,600 + 50% SP more.
+- **Glitch** (4): 5 s, 30 yards, 15 s cooldown, 10 Heat. **Smoke** (5): 6 yards for 6 s, 25 s cooldown, 5 Heat.
+- **Oil** (7): 6 yards for 10 s, 300 damage at once, 40% slower, 25 yards, 15 s cooldown, 10 Heat. Lit by Overload: 2,800 to 3,200 + 40% SP, once.
+- **System Crash** (8): all Heat, at least 75. 2 s cast, 12 yards, 3 s without abilities and attacks, 45 s cooldown. **Flash** (9): 15 yards, 4 s, 8 yards of reach, 20 s cooldown, 10 Heat.
+- **Field** (0): 4,500 for 8 s, 25 s cooldown, 10 Heat. Reboot and Dash are the melee's. No talents yet.
+- **Strong together:** Virus, Oil and Overload took 12,000 of 29,000 health in one press in a picture test. Look at this first when you play.
+- In 18 fights between computers it won 2 of 6 against the living weapon's melee, **6 of 6 against its caster**, which does not know what to do about smoke, and 1 of 6 against the machine's melee.
+- **Not built from this step:** the star that comes back, the mound, and Blur's phantoms.
+- **Lines in `tools/approved.txt`:** the class `machine_caster`, and `machine_` with `wire`, `virus`, `overload`, `overload_burst`, `glitch`, `smoke`, `oil`, `oil_slow`, `oil_fire`, `flash`, `field`, `crash`.
+
 **Said too little about before,** found by the review: Hamstring also does weapon damage and 200. Heat comes with the press, so a miss heats too. Reboot and Overdrive have no global cooldown. Lunge holds for at most 0.9 s instead of 0.6, and is refused while your physical school is locked. The pieces of a Harden, and Rush, count only within 2 yards of height.
 
 **Changed after the review:** Open Core's 35 yards are now measured from middle to middle, as long as its line. A key without a name on the American keyboard can be bound. One damaged line in a file in `local` no longer costs the rest, and parts of the interface cannot be lost outside the window. The key screen has two columns.

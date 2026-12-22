@@ -3,6 +3,7 @@ module engine.game.step;
 
 import engine.core.time : Ticks;
 import engine.game.auras : removeAuras, updateAuras;
+import engine.game.channel : updateHeld;
 import engine.game.cast_ : needsMovementDecision, requestCast, stopCast, updateCast, whyNot;
 import engine.game.combat : updateCombat;
 import engine.game.control : MoveInput;
@@ -118,6 +119,7 @@ const(GameEvent)[] step(World world, const Command[] commands) @safe
         const reason = whyNot(world, *caster, use.spell, use.target, false, true, use.travelInput);
         requestCast(world, *caster, use.spell, use.target, use.request, reason, use.travelInput);
     }
+    inTurn!updateHeld(world);
     updateProjectiles(world);
     updateZones(world);
     inTurn!updateAuras(world);

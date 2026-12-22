@@ -212,6 +212,7 @@ struct Unit
     TalentId[] talents;             /// in the order in which they came into force
     TalentId[] planned;             /// chosen for rows that are still closed
     Tick[School.max + 1] lockedUntil;
+    SpellId lastUsed;               /// the last ability of its own that went off
     SpellId lockedBy;               /// the last interrupt, for the picture
     Diminishing[] diminishing;
 

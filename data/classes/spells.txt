@@ -515,3 +515,127 @@ castMs = 2000
 globalCooldownMs = 1500
 flags = silenceable
 castBreaks = move
+
+# The machine body, caster. Ours
+
+[machine_wire]
+id = 116
+tags = machine_all
+schools = arcane
+defense = magic
+power = heat
+gains = 15
+globalCooldownMs = 1500
+range = 25
+durationMs = 3000
+flags = facesTarget, silenceable, channelled
+castBreaks = move
+
+[machine_virus]
+id = 117
+tags = machine_all, machine_virus
+schools = nature
+defense = magic
+power = heat
+gains = 10
+globalCooldownMs = 1500
+range = 30
+durationMs = 15000
+flags = facesTarget, silenceable
+
+[machine_overload]
+id = 118
+tags = machine_all, machine_spark
+schools = arcane
+defense = magic
+power = heat
+gains = 20
+globalCooldownMs = 1500
+cooldownMs = 8000
+range = 30
+flags = facesTarget, silenceable
+
+[machine_overload_burst]
+id = 119
+schools = arcane
+defense = magic
+
+[machine_glitch]
+id = 120
+tags = machine_all
+schools = arcane
+defense = magic
+power = heat
+gains = 10
+globalCooldownMs = 0
+cooldownMs = 15000
+range = 30
+flags = facesTarget, silenceable
+
+[machine_smoke]
+id = 121
+tags = machine_all
+schools = physical
+power = heat
+gains = 5
+globalCooldownMs = 0
+cooldownMs = 25000
+
+[machine_oil]
+id = 122
+tags = machine_all
+schools = physical
+power = heat
+gains = 10
+globalCooldownMs = 1500
+cooldownMs = 15000
+range = 25
+flags = facesTarget
+
+[machine_oil_slow]
+id = 123
+schools = physical
+mechanic = snare
+durationMs = 1500
+
+[machine_oil_fire]
+id = 124
+schools = fire
+defense = magic
+
+[machine_flash]
+id = 125
+tags = machine_all
+schools = holy
+defense = magic
+power = heat
+gains = 10
+globalCooldownMs = 1500
+cooldownMs = 20000
+durationMs = 4000
+
+[machine_field]
+id = 126
+tags = machine_all
+schools = arcane
+defense = magic
+power = heat
+gains = 10
+globalCooldownMs = 0
+cooldownMs = 25000
+durationMs = 8000
+flags = endsWhenTouched
+
+[machine_crash]
+id = 127
+tags = machine_all
+schools = arcane
+defense = magic
+power = heat
+cost = 75
+globalCooldownMs = 1500
+castMs = 2000
+cooldownMs = 45000
+durationMs = 3000
+flags = usesAllPower, silenceable
+castBreaks = move

@@ -61,6 +61,16 @@ The tables, court layout and gameplay are our own. No client archive is needed.
 | shield-echoes-mint.rgba | Lorc, [Shield echoes](https://game-icons.net/1x1/lorc/shield-echoes.html) | BY, resampled RGBA, recoloured |
 | sprint-mint.rgba | Lorc, [Sprint](https://game-icons.net/1x1/lorc/sprint.html) | BY, resampled RGBA, recoloured |
 | beams-aura-mint.rgba | Lorc, [Beams aura](https://game-icons.net/1x1/lorc/beams-aura.html) | BY, resampled RGBA, recoloured |
+| lightning-arc-volt.rgba | Lorc, [Lightning arc](https://game-icons.net/1x1/lorc/lightning-arc.html) | BY, resampled RGBA, recoloured |
+| virus-volt.rgba | Lorc, [Virus](https://game-icons.net/1x1/lorc/virus.html) | BY, resampled RGBA, recoloured |
+| power-lightning-volt.rgba | Lorc, [Power lightning](https://game-icons.net/1x1/lorc/power-lightning.html) | BY, resampled RGBA, recoloured |
+| interdiction-volt.rgba | Lorc, [Interdiction](https://game-icons.net/1x1/lorc/interdiction.html) | BY, resampled RGBA, recoloured |
+| smoking-orb-volt.rgba | Lorc, [Smoking orb](https://game-icons.net/1x1/lorc/smoking-orb.html) | BY, resampled RGBA, recoloured |
+| spill-volt.rgba | Lorc, [Spill](https://game-icons.net/1x1/lorc/spill.html) | BY, resampled RGBA, recoloured |
+| bright-explosion-volt.rgba | Lorc, [Bright explosion](https://game-icons.net/1x1/lorc/bright-explosion.html) | BY, resampled RGBA, recoloured |
+| sun-radiations-volt.rgba | Lorc, [Sun radiations](https://game-icons.net/1x1/lorc/sun-radiations.html) | BY, resampled RGBA, recoloured |
+| energy-shield-volt.rgba | Lorc, [Energy shield](https://game-icons.net/1x1/lorc/energy-shield.html) | BY, resampled RGBA, recoloured |
+| circuitry-volt.rgba | Lorc, [Circuitry](https://game-icons.net/1x1/lorc/circuitry.html) | BY, resampled RGBA, recoloured |
 | spiky-explosion-blue.rgba | Lorc, [Spiky explosion](https://game-icons.net/1x1/lorc/spiky-explosion.html) | BY, resampled RGBA, recoloured |
 | crystal-growth-blue.rgba | Lorc, [Crystal growth](https://game-icons.net/1x1/lorc/crystal-growth.html) | BY, resampled RGBA, recoloured |
 | bolt-shield-grey.rgba | Lorc, [Bolt shield](https://game-icons.net/1x1/lorc/bolt-shield.html) | BY, resampled RGBA, recoloured |

@@ -233,3 +233,69 @@ practice = living_weapon_healer
 order = 11
 spell = living_weapon_shard
 when = ready
+
+[machine_caster_1]
+practice = machine_caster
+order = 1
+spell = machine_reboot
+when = slowed
+
+[machine_caster_2]
+practice = machine_caster
+order = 2
+spell = machine_field
+when = hurt
+
+[machine_caster_3]
+practice = machine_caster
+order = 3
+spell = machine_smoke
+when = hurt
+
+[machine_caster_4]
+practice = machine_caster
+order = 4
+spell = machine_crash
+when = enemyClose
+
+[machine_caster_5]
+practice = machine_caster
+order = 5
+spell = machine_flash
+when = enemyClose
+
+[machine_caster_6]
+practice = machine_caster
+order = 6
+spell = living_weapon_dash
+when = enemyClose
+
+[machine_caster_7]
+practice = machine_caster
+order = 7
+spell = machine_glitch
+when = ready
+
+[machine_caster_8]
+practice = machine_caster
+order = 8
+spell = machine_oil
+when = ready
+
+[machine_caster_9]
+practice = machine_caster
+order = 9
+spell = machine_overload
+when = primed
+
+[machine_caster_10]
+practice = machine_caster
+order = 10
+spell = machine_virus
+when = ready
+
+[machine_caster_11]
+practice = machine_caster
+order = 11
+spell = machine_wire
+when = ready

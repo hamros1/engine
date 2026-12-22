@@ -23,3 +23,9 @@ id = 18
 
 [machine_all]
 id = 19
+
+[machine_virus]
+id = 20
+
+[machine_spark]  # Lights oil
+id = 21

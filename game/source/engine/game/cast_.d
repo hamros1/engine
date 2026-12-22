@@ -191,7 +191,8 @@ CastFailure whyNot(const World world, const ref Unit caster, SpellId id, UnitId 
 /// Does this spell have a wind-up that one must stand still for from its first moment?
 bool mustStand(const World world, const ref Unit caster, const ref SpellDef spell) @safe
 {
-    return spell.castBreaks.has(CastBreak.move) && movingShare(world, caster, spell) <= 0 && timesOf(world, caster, spell).castMs;
+    return spell.castBreaks.has(CastBreak.move) && movingShare(world, caster, spell) <= 0 
+        && (spell.flags.has(SpellFlag.channelled) || timesOf(world, caster, spell).castMs);
 }
 
 /// How much of the cast allows steps, in percent.

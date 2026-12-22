@@ -169,6 +169,8 @@ enum SpellFlag : ubyte
     centreRange,       /// ours, compare both ends without adding combat reach
     othersOnly,         /// not on the caster. WoW's attributesEx 0x80000, CANT_TARGET_SELF
     onePatient,         /// the aura is on one unit at a time. WoW's attributesExE 0x20, SINGLE_TARGET_SPELL
+    channelled,         /// its aura on the target lasts only while the caster holds it. WoW's attributesEx 0x44
+    endsWhenTouched,    /// ours: its aura is broken by an enemy in melee reach
     usesAllPower,       /// pays all there is, and at least its cost. WoW's Execute does so with rage
 }
 
@@ -219,6 +221,8 @@ enum EffectKind : ubyte
     healPercent,        /// effect 136, HEAL_PCT: this much of the target's maximum health
     heal,               /// effect 10
     moveShield,         /// ours: what is left of the caster's shield with a tag in affects goes to the target as triggerSpell
+    jamLast,            /// ours: the ability that the target used last is not ready for this many milliseconds
+    spendAura,          /// ours: the caster's own aura with a tag in affects goes from the target and sets off triggerSpell
     knockBack,          /// effect 98, KNOCK_BACK: away from the caster, without damage
 }
 
@@ -236,6 +240,7 @@ enum AuraKind : ubyte
     tether,                         /// ours: ties its unit to its caster, up to snapsAt
     periodicHeal,                   /// aura 8
     pacifySilence,                  /// aura 60: no ability and no auto attack
+    blind,                          /// ours: its unit reaches nobody further away than this, with anything
     stillPower,                     /// ours: the named power neither rises nor falls
 }
 
@@ -263,6 +268,7 @@ struct TargetRule
     Shape shape;                /// zone: every enemy inside the one that the spell has laid down
     float radius = 0;           /// of a circle around the caster, which takes every enemy
     float innerRadius = 0;      /// ours: but nobody this near
+    bool looking;               /// ours, circle: only who has the caster before their eyes
 }
 
 @Table("spell_effects") struct SpellEffectDef
@@ -310,7 +316,8 @@ struct TargetRule
     @Ref!SpellDef SpellId wall;         /// on the caster whom a wall stops
 }
 
-enum ZoneStart : ubyte { beforeLaunch, broken }
+enum ZoneStart : ubyte { beforeLaunch, broken, launched }
+enum ZonePlace : ubyte { caster, target }
 enum ZoneShape : ubyte { circle, line }
 
 /// Ours. A place on the ground that belongs to a spell. Whose feet are inside, is inside.
@@ -323,9 +330,15 @@ enum ZoneShape : ubyte { circle, line }
     ZoneShape shape;
     float radius = 0;           /// of a circle
     float length = 0, width = 0;    /// of a line that begins at the caster's feet
+    ZonePlace place;            /// launched: under whose feet
     ubyte count = 1;            /// broken: so many, evenly around the owner
     float away = 0;             /// broken: yards from the owner
-    uint durationMs, restMs;    /// broken: how long it stays, and lies there before anybody can take it
+    bool hides;                 /// launched: nobody sees or reaches from the inside to the outside, or the other way
+    @Optional @Ref!SpellDef SpellId enemySpell;     /// launched: goes off on every enemy inside, at once and then every periodMs
+    uint periodMs;
+    @Ref!SpellTagDef @Optional @MaxLength(16) TagId[] litBy;    /// launched: its owner's spell with one of these, on somebody inside, uses it up
+    @Optional @Ref!SpellDef SpellId litSpell;       /// and sets this off on every enemy inside
+    uint durationMs, restMs;    /// not beforeLaunch: how long it stays, and lies there before anybody can take it
     @Optional @Ref!SpellDef SpellId ownerSpell;     /// broken: the first to step in takes it. Its owner sets this off, an enemy nothing
 }
 

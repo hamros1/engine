@@ -18,3 +18,6 @@ portrait = 0, 0, 1, 1
 
 [living_weapon_healer]
 portrait = 0, 0, 1, 1
+
+[machine_caster]
+portrait = 0, 0, 1, 1

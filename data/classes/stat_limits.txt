@@ -27,3 +27,11 @@ class = living_weapon_healer
 stat = dodge
 limit = 150.37594
 k = 0.983
+
+# The machine body's caster has the same as the living weapon's.
+
+[machine_caster_dodge]
+class = machine_caster
+stat = dodge
+limit = 150.37594
+k = 0.983
