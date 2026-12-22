@@ -101,3 +101,9 @@ value = 0.18, 0.18, 0.24, 1
 
 [optionLight]   # added while the pointer is on it. Ours
 value = 0.25, 0.22, 0.12, 1
+
+[zoneOwn]   # Ours: what lies on the ground for one's own side
+value = 0.35, 0.80, 1, 1
+
+[zoneEnemy]   # Ours: get out of it
+value = 1, 0.30, 0.08, 1

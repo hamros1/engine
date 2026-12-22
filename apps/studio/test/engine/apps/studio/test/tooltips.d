@@ -63,6 +63,7 @@ unittest // AP 4677, SP 2984. Truncate each tick before summing it.
     assert(button(60).description.canFind("within 10 yards take 2433 to 2713 damage and move 50% slower for 6 seconds"));
     assert(button(61).description.canFind("up to 2 seconds"));
     assert(button(62).description.canFind("For each of them, hard plates absorb 1425 damage, for up to 5 seconds"));
+    assert(button(62).description.canFind("3 pieces fall to the ground for 8 seconds"));
     foreach (i, id; [53u,54,55,56,57,65,58,59,60,61,62])
     {
         const tip = button(id);
@@ -158,7 +159,7 @@ unittest // No observation of source or amount required, even on first sight.
     assert(inspect(58).description.canFind("Taking 1165 damage every 3 seconds."));
     assert(inspect(60).description == "Moving 50% slower.");
     assert(inspect(56).description == "Cannot move." && inspect(61).description == "Stunned.");
-    assert(inspect(62).description == "Absorbs damage.");
+    assert(inspect(62).description == "Absorbs damage. Leaves pieces on the ground if it is broken.");
     foreach (id; [7u,9,10,37,58,60,61])
         assert(inspect(id).kind == "Magic");
     assert(inspect(50).kind == "Poison" && !inspect(1).kind.length);

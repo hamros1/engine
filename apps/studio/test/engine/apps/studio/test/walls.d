@@ -120,9 +120,9 @@ unittest // Open Core does the same.
     auto w = duel(caster, 1, melee);
     w.unit(two).body_.position = Vec3(-10, 6, 0);
     w.unit(one).body_.position = Vec3(-18, 6, 0);
-    trigger(w, w.unit(one), SpellId(72), two);
-    play(w, 1);
-    assert(w.unit(two).body_.travel.forced || w.unit(two).pendingForce.distance);
+    w.unit(one).powers[Power.strain].parts = 100 * powerUnit;
+    play(w, 196, use(one, 72));
+    assert(w.unit(two).body_.travel.forced);
     const hits = play(w, 8);
     assert(hits.length == 1 && hits[0].spell == wall && stunned(w));
 }

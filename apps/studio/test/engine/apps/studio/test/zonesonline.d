@@ -1,0 +1,96 @@
+/// The ground as two clients see it, with and without delay.
+module engine.apps.studio.test.zonesonline;
+
+import engine.apps.studio.test.online : Pair;
+import engine.apps.studio.test.repeated : Bodies;
+import engine.core.input : Key;
+import engine.core.math : length;
+import engine.game.damage : apply, Hit;
+import engine.game.defs : ClassId, Power, School, Schools, SpellId, Stat;
+import engine.game.unit : powerUnit, UnitId;
+import engine.game.world : World;
+import engine.scene.frame : Frame;
+import std.conv : text;
+
+private enum melee = ClassId(3), caster = ClassId(4);
+private enum one = UnitId(1), two = UnitId(2);
+
+private void press(Pair pair, size_t i, Key key)
+{
+    pair.key(i, key);
+    pair.key(i, key, false);
+}
+
+/// A test may reach into the server's world to begin where it wants.
+private World worldOf(Pair pair) => cast(World) pair.matches.stateOf(pair.connections[0].client.welcome.session);
+
+unittest // The edge is two yards away, 15 steps at 8.5 yards a second. Whoever sees 25 steps left gets out, with 8 they do not, whatever the delay.
+{
+    auto bodies = Bodies.load();
+    foreach (delay; [false, true])
+    foreach (left; [25, 8])
+    {
+        const context = text(delay, " ", left);
+        auto pair = new Pair(delay, caster, melee, 10, "free", bodies.sides, 2, false, float.nan, -5);
+        auto world = worldOf(pair);
+        world.unit(one).powers[Power.strain].parts = 100 * powerUnit;
+        pair.run(20);
+        press(pair, 0, Key.tab);
+        press(pair, 0, Key.digit8);
+        bool walked, seen;
+        foreach (i; 0 .. 260)
+        {
+            pair.run(1);
+            foreach (seat, connection; pair.connections)
+            {
+                const zones = connection.view.world.zones;
+                assert(zones.length <= 1, context);
+                if (!zones.length)
+                    continue;
+                assert(zones[0].side == 0 && zones[0].owner == one && length(zones[0].at - world.unit(one).body_.position) < 0.01f, context);
+                Frame frame;
+                pair.windows[seat].show(frame, null, 16f / 9);
+                assert(frame.effects.length > 35 * 4 * 6, context);     // 35 rows of four, two triangles each
+                if (seat && !walked && (zones[0].ends - connection.view.world.now).count <= left)
+                {
+                    walked = true;
+                    pair.key(1, Key.q);
+                }
+            }
+            seen |= world.zones.length == 1;
+        }
+        assert(seen && walked && !world.zones.length && !world.unit(one).isCasting, context);
+        const hurt = world.unit(two).health < world.unit(two).stat(Stat.maxHealth);
+        assert(hurt == (left == 8), context);
+        foreach (connection; pair.connections)
+            assert(!connection.view.world.zones.length, context);
+    }
+}
+
+unittest // Pieces are the same three for both, and who takes one is told to both. Somebody who comes back sees those that are left.
+{
+    auto bodies = Bodies.load();
+    foreach (delay; [false, true])
+    {
+        auto pair = new Pair(delay, melee, caster, 20, "free", bodies.sides, 2, false, float.nan, -10);
+        auto world = worldOf(pair);
+        press(pair, 0, Key.digit6);
+        pair.run(20);
+        Hit hit = {source: two, target: one, amount: 5700, schools: Schools(School.nature)};
+        apply(world, hit);
+        assert(world.zones.length == 3);
+        pair.run(40);
+        foreach (connection; pair.connections)
+        {
+            const zones = connection.view.world.zones;
+            assert(zones.length == 3);
+            foreach (i, ref zone; zones)
+                assert(zone.id == world.zones[i].id && zone.at == world.zones[i].at && zone.owner == one);
+        }
+        world.unit(two).body_.position = world.zones[1].at;
+        pair.run(20);
+        assert(world.zones.length == 2);
+        foreach (connection; pair.connections)
+            assert(connection.view.world.zones.length == 2);
+    }
+}

@@ -1,0 +1,211 @@
+/// Places on the ground: a line that fills until it goes off, and pieces to pick up or tread on. Only a picture, the rules are in game.zones.
+module engine.client.view.zones;
+
+import engine.client.view.kits : VisualTables;
+import engine.client.view.shapes : crystal;
+import engine.client.view.visuals : Kind, Visuals;
+import engine.core.math : length, lerp, normalized, Vec3, Vec4;
+import engine.core.time : fromMs, Ticks;
+import engine.game.collision : CollisionMap;
+import engine.game.defs;
+import engine.game.events : CastLaunched;
+import engine.game.unit : Unit, UnitId;
+import engine.game.world : World;
+import engine.game.zones : Zone;
+import engine.scene.effects : EffectVertex;
+import std.algorithm : canFind, max, min, remove;
+import std.math : ceil, cos, PI, sin;
+
+// All of these are ours.
+private enum lanes = 5;                 /// lines along a line. Each ends where the caster's sight does
+private enum float lift = 0.05f;        /// yards over the ground
+private enum float rim = 0.12f;         /// yards, of the bright edge
+private enum float fadeSeconds = 0.18f;
+private enum float hurrySeconds = 2;    /// so long before its end a piece begins to blink
+
+private struct Shown
+{
+    Zone zone;
+    Vec3[lanes][] rows;                 /// of a line: the ground across it, a yard apart
+    size_t[lanes] clear;                /// rows that the caster can see
+    float gone = 0;                     /// seconds since it went
+    bool there = true;
+}
+
+final class GroundZones
+{
+    private Shown[] shown;
+    private float clock = 0;
+
+    void advance(const World world, float seconds)
+    {
+        clock += seconds;
+        foreach (ref one; shown)
+        {
+            one.there = false;
+            foreach (ref zone; world.zones)
+                if (zone.id == one.zone.id)
+                {
+                    one.zone = zone;
+                    one.there = true;
+                }
+            if (!one.there)
+                one.gone += seconds;
+        }
+        shown = shown.remove!(one => one.gone > fadeSeconds);
+        foreach (ref zone; world.zones)
+            if (!shown.canFind!(one => one.zone.id == zone.id))
+                shown ~= surveyed(world, zone);
+    }
+
+    /// What fires along a line flies along it, whether somebody stands there or not.
+    void launched(Visuals visuals, const CastLaunched done, const World world)
+    {
+        foreach (ref one; shown)
+        {
+            const def = world.rules.zone(one.zone.def);
+            if (one.zone.owner != done.caster || def.spell != done.spell || def.shape != ZoneShape.line)
+                continue;
+            const last = one.clear[lanes / 2];
+            foreach (ref v; visuals.active)
+                if (v.owner == done.caster && v.row.kind == Kind.ray && !v.aimed && !v.age)
+                {
+                    v.aimed = true;
+                    v.end = one.rows[last ? last - 1 : 0][lanes / 2] + Vec3(0, 0, world.rules.movement.bodyHeight / 2);
+                }
+        }
+    }
+
+    EffectVertex[] draw(const World world, UnitId own, const VisualTables tables, Vec4 friendly, Vec4 hostile)
+    {
+        EffectVertex[] vertices;
+        const side = world.unit(own).side;
+        foreach (ref one; shown)
+        {
+            const def = world.rules.zone(one.zone.def);
+            const colour = one.zone.side == side ? friendly : hostile;
+            const alpha = 1 - one.gone / fadeSeconds;
+            const total = (one.zone.ends - one.zone.begins).count;
+            const share = total > 0 ? min(1f, float((world.now - one.zone.begins).count) / total) : 1;
+            if (def.shape == ZoneShape.line)
+                line(vertices, one, def.width, one.there ? share : 1, colour, alpha);
+            else
+                piece(vertices, world, one, def, tables, colour, alpha);
+        }
+        foreach (ref unit; world.units)
+            foreach (ref def; world.rules.zonesOf(unit.cast_.spell))
+                if (def.shape == ZoneShape.line && !shown.canFind!(one => one.there && one.zone.owner == unit.id && one.zone.def == def.id))
+                    follow(vertices, world, unit, def, unit.side == side ? friendly : hostile);
+        return vertices;
+    }
+
+    /// Until the line lies still it follows the target, and is only an outline.
+    private void follow(ref EffectVertex[] vertices, const World world, const ref Unit caster, const ref SpellZoneDef def, Vec4 colour)
+    {
+        import std.math : atan2;
+        if (!world.exists(caster.cast_.target))
+            return;
+        const way = world.unit(caster.cast_.target).body_.position - caster.body_.position;
+        Zone zone = {def: def.id, owner: caster.id, at: caster.body_.position, facing: atan2(way.y, way.x)};
+        const one = surveyed(world, zone);
+        line(vertices, one, def.width, 0, colour, 0.35f);
+    }
+
+    private static void line(ref EffectVertex[] vertices, const ref Shown one, float width, float share, Vec4 colour, float alpha)
+    {
+        const inward = rim / (width / (lanes - 1));
+        foreach (i; 1 .. one.rows.length)
+            foreach (j; 0 .. lanes - 1)
+            {
+                if (i >= min(one.clear[j], one.clear[j + 1]))
+                    continue;
+                const a = one.rows[i - 1][j], b = one.rows[i - 1][j + 1], c = one.rows[i][j], d = one.rows[i][j + 1];
+                const filled = share * (one.rows.length - 1) >= i;
+                quad(vertices, a, b, c, d, colour, alpha * (filled ? 0.42f : 0.13f));
+                if (j == 0)
+                    quad(vertices, a, lerp(a, b, inward), c, lerp(c, d, inward), colour, alpha * 0.9f);
+                if (j == lanes - 2)
+                    quad(vertices, lerp(b, a, inward), b, lerp(d, c, inward), d, colour, alpha * 0.9f);
+            }
+    }
+
+    private void piece(ref EffectVertex[] vertices, const World world, const ref Shown one, const ref SpellZoneDef def,
+        const VisualTables tables, Vec4 colour, float alpha)
+    {
+        enum sides = 24;
+        const left = (one.zone.ends - world.now).count, hurries = left < fromMs(cast(uint)(hurrySeconds * 1000)).count;
+        const beat = hurries ? 0.55f + 0.45f * sin(clock * 14) : 1;
+        const centre = one.zone.at + Vec3(0, 0, lift);
+        Vec3 around(size_t i, float radius) => centre + Vec3(cos(2 * PI * i / sides), sin(2 * PI * i / sides), 0) * radius;
+        foreach (i; 0 .. sides)
+        {
+            const a = around(i, def.radius), b = around(i + 1, def.radius);
+            quad(vertices, centre, centre, a, b, colour, alpha * beat * 0.12f);
+            quad(vertices, around(i, def.radius - rim), around(i + 1, def.radius - rim), a, b, colour, alpha * beat * 0.7f);
+        }
+        const kit = tables.find(def.spell).ground;
+        foreach (ref row; tables.effects)
+            if (kit && row.kit == kit && row.kind == Kind.crystal)
+                foreach (i; 0 .. row.count)
+                {
+                    // Broken plates that stick in the ground, each leaning its own way.
+                    const angle = 2 * PI * i / row.count + one.zone.id;
+                    const lean = Vec3(cos(angle), sin(angle), 0);
+                    crystal(vertices, row, one.zone.at + lean * (row.width * 0.9f), normalized(Vec3(0, 0, 1) + lean * 0.45f), 1, 1, alpha * beat);
+                }
+    }
+}
+
+private void quad(ref EffectVertex[] vertices, Vec3 a, Vec3 b, Vec3 c, Vec3 d, Vec4 colour, float alpha)
+{
+    const tint = Vec4(colour.x, colour.y, colour.z, colour.w * alpha);
+    foreach (corner; [a, b, c, c, b, d])
+        vertices ~= EffectVertex(corner, tint);
+}
+
+/// The ground under a line, measured once.
+private Shown surveyed(const World world, const Zone zone)
+{
+    Shown one = {zone: zone};
+    const def = world.rules.zone(zone.def);
+    if (def.shape != ZoneShape.line)
+        return one;
+    const forward = Vec3(cos(zone.facing), sin(zone.facing), 0), left = Vec3(-forward.y, forward.x, 0);
+    const steps = cast(size_t) ceil(def.length);
+    const head = Vec3(0, 0, world.rules.movement.bodyHeight);
+    one.rows = new Vec3[lanes][steps + 1];
+    one.clear[] = one.rows.length;
+    float[lanes] level = zone.at.z;
+    foreach (i, ref row; one.rows)
+        foreach (j, ref place; row)
+        {
+            const across = def.width * (float(j) / (lanes - 1) - 0.5f);
+            place = zone.at + forward * min(float(i), def.length) + left * across;
+            place.z = level[j] = groundAt(world.map, Vec3(place.x, place.y, level[j]));
+            if (one.clear[j] > i && !world.map.isClear(zone.at + head, place + head))
+                one.clear[j] = i;
+            place.z += lift;
+        }
+    return one;
+}
+
+/// The height of the floor here, near the last one that was found.
+private float groundAt(const CollisionMap map, Vec3 place)
+{
+    enum float ball = 0.05f, up = 1.5f, down = 4;
+    const ground = map.below(place + Vec3(0, 0, up), ball, up + down);
+    return ground.found ? place.z + up - ground.drop - ball : place.z;
+}
+
+unittest // The floor is found from a little above or below, and a block that stands on it counts as floor when it is low.
+{
+    import engine.game.mapdata : buildCollision, MapSolidDef, MapTables, SolidKind;
+    import std.math : abs;
+
+    MapTables map;
+    map.solids = [MapSolidDef(1, SolidKind.box, Vec3(0, 0, -1), Vec3(100, 100, 1)), MapSolidDef(2, SolidKind.box, Vec3(10, 2, 0), Vec3(2, 2, 0.8f))];
+    CollisionMap collision = buildCollision(map);
+    foreach (from; [-0.5f, 0, 0.4f])
+        assert(abs(groundAt(collision, Vec3(3, 0, from))) < 0.001f);
+    assert(abs(groundAt(collision, Vec3(10, 2, 0)) - 0.8f) < 0.001f);
+}

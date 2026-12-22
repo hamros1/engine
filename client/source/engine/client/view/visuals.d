@@ -31,6 +31,8 @@ struct Visual
     Vec3[] path, hands;
     uint strike;
     float radius = 0;
+    bool aimed;     /// a ray that goes to a place and not to the other body
+    Vec3 end;
     const(KitEffectDef)* palette;
 }
 

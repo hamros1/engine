@@ -9,7 +9,7 @@ import engine.game.defs : SpellDef, SpellId;
 {
     @Key @Numbered uint id;
     @Ref!SpellDef SpellId spell;
-    @Optional @Ref!VisualKitDef uint aim, launch, impact, flight, state, tick, stateEnd, broken, interrupt;
+    @Optional @Ref!VisualKitDef uint aim, launch, impact, flight, state, tick, stateEnd, broken, interrupt, ground;
 }
 
 @Table("visual_kits") struct VisualKitDef

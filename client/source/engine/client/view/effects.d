@@ -158,7 +158,7 @@ private struct Paint
                 whip(*row, origin, lerp(origin, other.chest, grown), v.light, sin(2 * float(PI) * fade), row.riseMs ? 1 : fade);
                 break;
             case Kind.ray:
-                stroke(anchor(owner, row.point), other.chest, row.width, sqrt(fade));
+                stroke(anchor(owner, row.point), v.aimed ? v.end : other.chest, row.width, sqrt(fade));
                 break;
             case Kind.flash:
                 disc(anchor(owner, row.point), row.startSize * v.size, fade);

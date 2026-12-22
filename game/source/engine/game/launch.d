@@ -187,6 +187,9 @@ private bool reaches(const World world, const ref SpellEffectDef effect, const r
             return unit.id == caster.id;
         case Shape.target:
             return unit.id == target && mayAttack(caster, unit);
+        case Shape.zone:
+            import engine.game.zones : inZoneOf;
+            return mayAttack(caster, unit) && inZoneOf(world, caster.id, effect.spell, unit) && isClear(world, caster, unit);
         case Shape.circle:
             const gap = distance(caster, unit);
             return mayAttack(caster, unit) && gap <= effect.targets.radius && gap >= effect.targets.innerRadius

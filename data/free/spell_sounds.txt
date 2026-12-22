@@ -329,3 +329,8 @@ sound = kidney_shot
 spell = living_weapon_grab
 moment = land
 sound = swing
+
+[living_weapon_piece_land]
+spell = living_weapon_piece
+moment = land
+sound = interface2

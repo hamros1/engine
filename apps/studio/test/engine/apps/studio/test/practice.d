@@ -25,7 +25,7 @@ private enum player = UnitId(1), other = UnitId(2);
 private enum melee = ClassId(3), caster = ClassId(4);
 private enum beam = SpellId(59), lash = SpellId(57), harden = SpellId(62);
 
-private Partner drill(World w, ulong seed, UnitId who = other)
+package Partner drill(World w, ulong seed, UnitId who = other)
 {
     const rows = Content.named("../..", "free").load!LookTables;
     foreach (ref row; rows.practice)

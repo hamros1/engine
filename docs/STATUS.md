@@ -24,9 +24,9 @@ The first class is yours, the second is the opponent. Tab selects, **O** makes t
 | 3 | Impale, throws 5 yards back. A wall in the way: 1,200 more damage and a stun of 1 s | Beam |
 | 4 | Bind, holds in place | Burst, slows around you |
 | 5 | Lash, interrupts | Pin, stuns 2 s |
-| 6 | Harden, uses **all** growths and absorbs 1,425 for each, also while stunned | the same |
+| 6 | Harden, uses **all** growths and absorbs 1,425 for each, also while stunned. If it is broken, three pieces lie on the ground for 8 s: each gives you back a growth, and an enemy can tread on it first | the same |
 | 7 | Lunge to the enemy, from 5 to 25 yards, and hold them until you land | Lunge 15 yards away from the enemy, up to 25 yards |
-| 8 | **Overgrowth**, 100 Strain: 12 s of 30% more damage dealt and 20% more taken. Tendrils pull back whoever gets 8 to 20 yards away, each once | **Open Core**, 100 Strain: a 5 s cast that hits very hard and throws 10 yards back, against a wall as Impale |
+| 8 | **Overgrowth**, 100 Strain: 12 s of 30% more damage dealt and 20% more taken. Tendrils pull back whoever gets 8 to 20 yards away, each once | **Open Core**, 100 Strain: a 4 s cast. In its last second the line on the ground lies still, 4 yards wide and 35 long. Everybody inside is hit very hard and thrown 10 yards back, against a wall as Impale |
 | F and a direction | Dash, 8 yards | the same |
 | Shift+F | Your target becomes your **focus**: a smaller frame that stays when you select somebody else. Without a target it goes away | the same |
 | Ctrl and an ability | Uses it on the focus and keeps your target | the same |
@@ -60,10 +60,10 @@ Without `local/content.txt` the set is `wow`: WoW's Rogue and Mage with pictures
 
 | Part | State | Missing |
 |---|---|---|
-| `game` | The whole fight for any number of sides: stats, hits, auras, procs, stored uses, Strain, throws, Lunge, Dash, stealth, control with diminishing returns; movement, walls, line of sight | Healing, chosen talents, stacking rules, respawn, falling damage, areas that stay on the ground |
+| `game` | The whole fight for any number of sides: stats, hits, auras, procs, stored uses, Strain, throws, Lunge, Dash, stealth, control with diminishing returns; movement, walls, line of sight | Healing, chosen talents, stacking rules, respawn, falling damage, areas on the ground that hurt or slow |
 | `client` | A picture of the match from messages, prediction of movement, casts and travel, targeting, interface, animation, effects, sound | Friendly targets, clicks on plates |
 | `server` | Login gate, matches, what each player may know, reconnect | Real accounts, control point, score |
-| `protocol`, `net` | 29 messages, TLS 1.3 over TCP | Measured only on this computer |
+| `protocol`, `net` | 31 messages, TLS 1.3 over TCP | Measured only on this computer |
 | `ui` | Widgets from rows, text, bars, tooltips, which one a click hits, writing text | Copy and paste, letters made of two keys |
 | `render`, `formats`, `audio` | Our small arena and WoW's own files; 32 sounds at once | Shadows, water, particles. Nobody has judged the sound by ear for long |
 | `apps/studio` | Fights, scripts with pictures, looks at maps and movements | Two computers |

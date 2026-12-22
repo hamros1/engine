@@ -1,19 +1,20 @@
 /// One Studio partner operating its own controls. It cannot see the human's commands.
 module engine.apps.studio.practice;
 
-import engine.core.math : length, normalized, Vec3;
+import engine.core.math : dot, length, normalized, Vec3;
 import engine.core.random : Random;
 import engine.core.table : Key, Numbered, Ref, Table;
 import engine.core.time : fromMs, Ticks, ticksPerSecond;
 import engine.game.cast_ : whyNot;
 import engine.game.control : Button, MoveInput, moveOf;
-import engine.game.defs : ClassDef, ClassId, DisplaceDirection, SpellDef, SpellFlag, SpellId, Stat;
+import engine.game.defs : ClassDef, ClassId, DisplaceDirection, SpellDef, SpellFlag, SpellId, Stat, ZoneShape;
 import engine.game.events : CastFailure;
 import engine.game.rules : Rules;
 import engine.game.space : canSee, limitsOf, mayAttack;
 import engine.game.step : Command, StopCasting, UseSpell;
 import engine.game.unit : Unit, UnitId;
 import engine.game.world : World;
+import engine.game.zones : inside;
 import std.algorithm : any, max;
 import std.math : atan2, cos, PI, sin;
 
@@ -126,6 +127,9 @@ final class Practice
         }
         const to = seen.position - unit.body_.position;
         const facing = to.x || to.y ? cast(float) atan2(to.y, to.x) : unit.body_.facing;
+        Vec3 aside;
+        if (seesLine(world, unit, aside))
+            return steer(self, aside == unit.body_.position ? still(facing) : towards(world, unit.body_.position, aside));
         const gap = length(to);
         const answers = watch(seen);
         if (unit.isCasting)
@@ -185,6 +189,32 @@ final class Practice
         steer(self, movement);
         commands[1] = Command(self, typeof(Command.action)(action));
         return commands[];
+    }
+
+    /// Does an enemy's line lie there, and has it had the time to see that? Then the nearest way out, or this place until it is over.
+    private bool seesLine(const World world, const ref Unit unit, out Vec3 aside) const
+    {
+        enum float margin = 0.5f;       // ours, yards beyond the edge
+        const at = unit.body_.position;
+        foreach (ref zone; world.zones)
+        {
+            const def = world.rules.zone(zone.def);
+            if (def.shape != ZoneShape.line || zone.side == unit.side || world.now - zone.begins < fromMs(row.reactMs))
+                continue;
+            aside = at;
+            if (!inside(def, zone, at))
+                return true;
+            const left = Vec3(-sin(zone.facing), cos(zone.facing), 0);
+            const across = dot(at - zone.at, left);
+            foreach (sign; across < 0 ? [-1, 1] : [1, -1])
+            {
+                aside = at + left * (sign * (def.width / 2 + margin) - across);
+                if (open(world, at, aside))
+                    return true;
+            }
+            return true;
+        }
+        return false;
     }
 
     /// Notes this step and returns the one that has reached the mind by now.

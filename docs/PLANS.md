@@ -372,4 +372,8 @@ On 22 December 2026 the user asked Claude to decide and build alone for some hou
 
 **Harden.** What it absorbs gives half as much Strain as lost health: a full one gives 10.
 
-**Lines in `tools/approved.txt`,** for this order: `living_weapon_wall_hit`, `living_weapon_grab`.
+**Open Core.** The cast went from 5 to 4 s. The line lies still for the last second and is 4 yards wide and 35 long. The target must be in reach and in sight when it locks, not when it fires. The practice opponent steps out after its 300 ms and waits outside.
+
+**Pieces of a broken Harden.** Three, 3.5 yards away, 1.2 yards in radius, for 8 s. They can be taken after 0.5 s. Each gives one growth. One's own side sees zones in blue, the other in red.
+
+**Lines in `tools/approved.txt`,** for this order: `living_weapon_wall_hit`, `living_weapon_grab`, `living_weapon_piece`.

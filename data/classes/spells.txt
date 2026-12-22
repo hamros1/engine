@@ -188,7 +188,7 @@ defense = magic
 power = strain
 cost = 100
 globalCooldownMs = 1500
-castMs = 5000
+castMs = 4000  # Ours, 5,000 until 22 December 2026. The line can be stepped out of
 range = 35
 flags = facesTarget, silenceable
 castBreaks = move, damageDelays
@@ -202,4 +202,8 @@ durationMs = 1000
 
 [living_weapon_grab]  # Ours, after Death Grip 49576. Overgrowth sets it off.
 id = 74
+schools = physical
+
+[living_weapon_piece]  # Ours. What a piece of a broken Harden gives to its owner.
+id = 75
 schools = physical

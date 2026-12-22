@@ -714,3 +714,24 @@ edgeColour = 60, 0, 16
 width = 0.24
 riseMs = 60
 durationMs = 420
+
+# Ours. A piece of the broken plates in the ground, and the light when its owner takes it back.
+
+[harden_piece_shards]
+kit = harden_piece
+kind = crystal
+point = feet
+colour = 210, 220, 230
+edgeColour = 120, 140, 160
+count = 3
+length = 0.75
+width = 0.26
+
+[piece_taken_flash]
+kit = piece_taken
+kind = flash
+point = feet
+colour = 210, 220, 230
+edgeColour = 120, 140, 160
+startSize = 1.6
+durationMs = 260

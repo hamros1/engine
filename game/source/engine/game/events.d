@@ -49,8 +49,10 @@ enum AuraEnd : ubyte { expired, replaced, broken, removed, died }
 struct AuraRemoved { UnitId target; UnitId caster; SpellId spell; AuraEnd reason; }
 struct PowerGained { UnitId unit; Power power; int amount; }
 struct ComboPointsChanged { UnitId unit; UnitId target; ubyte points; }
+/// Somebody stepped on what a spell had left on the ground.
+struct ZoneTaken { uint zone; UnitId by; }
 struct UnitDied { UnitId unit; UnitId killer; }
 struct MatchEnded { ubyte winner; bool draw; }
 
 alias GameEvent = SumType!(CastStarted, CastDelayed, CastStopped, CastFailed, CastLaunched, SpellLanded, Damaged, AuraApplied,
-    AuraBlocked, AuraRemoved, PowerGained, ComboPointsChanged, UnitDied, MatchEnded);
+    AuraBlocked, AuraRemoved, PowerGained, ComboPointsChanged, ZoneTaken, UnitDied, MatchEnded);

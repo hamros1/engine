@@ -10,6 +10,7 @@ import engine.game.events;
 import engine.game.rules : Rules;
 import engine.game.stats : refreshStats;
 import engine.game.unit;
+import engine.game.zones : Zone;
 
 /// What a spell will do to one target, rolled when it leaves the caster.
 struct Impact
@@ -38,7 +39,8 @@ final class World
     Unit[] units;               /// a unit's id is its place here, from 1. Units are never removed
     Projectile[] projectiles;
     GameEvent[] events;         /// of the latest step
-    uint lastAuraId;
+    uint lastAuraId, lastZoneId;
+    Zone[] zones;               /// in the order in which they came
     bool ended;
 
 @safe:

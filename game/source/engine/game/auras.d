@@ -11,6 +11,7 @@ import engine.game.rules : Rules;
 import engine.game.stats : refreshStats;
 import engine.game.unit;
 import engine.game.world : World;
+import engine.game.zones : dropPieces;
 import std.algorithm : any, canFind, countUntil, map, max, min, remove;
 import std.array : array;
 
@@ -192,6 +193,8 @@ void removeAura(World world, ref Unit unit, uint id, AuraEnd reason) @safe
         endUse(world, unit, group);
     refreshStats(world.rules, unit);
     world.emit(AuraRemoved(unit.id, aura.caster, aura.spell, reason));
+    if (reason == AuraEnd.broken)
+        dropPieces(world, unit, aura.spell);
 }
 
 void removeAuras(World world, ref Unit unit, AuraEnd reason, scope bool delegate(const ref Aura) @safe which) @safe

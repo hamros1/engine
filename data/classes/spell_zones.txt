@@ -1,0 +1,20 @@
+# Ours. Places on the ground that a spell lays down. Yards and milliseconds.
+
+[living_weapon_open_core]  # A line that lies still for the last second, so that one can step out of it
+spell = living_weapon_open_core
+start = beforeLaunch
+leadMs = 1000
+shape = line
+length = 35  # Its range
+width = 4
+
+[living_weapon_harden]  # Three pieces of the broken plates. Each gives its owner a growth, and an enemy can tread on it
+spell = living_weapon_harden
+start = broken
+shape = circle
+radius = 1.2
+count = 3
+away = 3.5
+durationMs = 8000
+restMs = 500
+ownerSpell = living_weapon_piece

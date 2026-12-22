@@ -96,6 +96,7 @@ living_weapon_overgrowth
 living_weapon_open_core
 living_weapon_wall_hit
 living_weapon_grab
+living_weapon_piece
 
 [long files]        # longer than 500 lines. They may only shrink
 apps/rehearse/test/engine/apps/rehearse/test/world.d 1746

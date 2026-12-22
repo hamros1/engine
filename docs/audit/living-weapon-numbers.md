@@ -20,7 +20,7 @@ Fast actions, not fast deaths. If one combination killed, whoever began would wi
 |---|---|---|---|---|
 | Lunge | 7 | Feral Charge 16979 | Up to 25 yards, 15 s cooldown, no global cooldown | Free, no damage or interrupt. Melee: **from 5 yards**, waits 0.15 s for the tendril, then holds the enemy until the landing, also out of a jump, 1.5 yards short of where the target stood. Caster: **no minimum**, 15 yards straight away from the target in 0.45 s, holds nobody |
 | Dash | F | Blink 1953 for the 15 s | 15 s cooldown | 8 yards in 0.25 s (32 yards a second) in the direction of the movement keys. Free, physical, no global cooldown. Does not free from stuns or roots |
-| Harden | 6 | Anti-Magic Shell 48707 for the 5 s, Ice Barrier 43039 for the 30 s cooldown, Barkskin 22812 for use while stunned | Absorbs all schools, usable while stunned | **1,425 for each growth left, and uses them all**: 5,700 with four. Needs one. No global cooldown, physical, so it cannot be silenced |
+| Harden | 6 | Anti-Magic Shell 48707 for the 5 s, Ice Barrier 43039 for the 30 s cooldown, Barkskin 22812 for use while stunned | Absorbs all schools, usable while stunned | **1,425 for each growth left, and uses them all**: 5,700 with four. Needs one. No global cooldown, physical, so it cannot be silenced. **Broken, it leaves three pieces** 3.5 yards away for 8 s: a growth for the owner, nothing for an enemy who treads on them |
 | Strain | | Rage, which also fills from damage dealt and taken | | See below |
 
 <a id="part-4-both-lunges-21-december-2026"></a><a id="part-4-dash"></a>
@@ -62,9 +62,9 @@ The emulators' `RewardRage` differ on small hits and absorbs, so the formula is 
 | 3 | Beam | Fireball 42833 | 35 yards | 1,332 to 1,698 + 1.5 of spell power (times 1.5). 2.5 s cast instead of 3.5, 8 s cooldown, arrives at once |
 | 4 | Burst | Blast Wave 42945 | 10 yards around, 30 s cooldown, slows by 50% for 6 s | 1,570 to 1,850 + 0.2895 of spell power: WoW's damage and Frost Nova 42917's share, times 1.5. No knockback |
 | 5 | Pin | Shadowfury 47847 for range, cost and cooldown, Impact 12355 for the 2 s | Instant, 30 yards, 20 s cooldown, stun diminishing returns. Its 0.5 s global cooldown becomes 1 s, our minimum | One target, no damage |
-| 8 | Open Core | Pyroblast 42891 | 5 s cast, 35 yards | 2,380 to 3,020 + 2.3 of spell power, **twice** WoW's 1,190 to 1,510 + 1.15, without its burn. Arcane, 100 Strain, no cooldown, arrives at once, throws the target back 10 yards |
+| 8 | Open Core | Pyroblast 42891 | 4 s cast (WoW's 5), the target within 35 yards when the line locks | 2,380 to 3,020 + 2.3 of spell power, **twice** WoW's 1,190 to 1,510 + 1.15, without its burn. Arcane, 100 Strain, no cooldown, arrives at once, throws back 10 yards. Hits **every enemy in a line** 4 yards wide and 35 long, which lies still for the last second |
 
-- **Open Core** pays when it fires. Moving or Lash ends it, and so does a target out of sight or range at the end. The Strain then stays. Lash also locks arcane, so Beam too. Damage delays the cast.
+- **Open Core** pays when it fires. Moving or Lash ends it, and so does a target out of sight or range when the line locks, one second before the end. The Strain then stays. Lash also locks arcane, so Beam too. Damage delays the cast.
 - **Proc, ours:** each Shard on a target with one's own Infest gives a stack for 10 s. At three Beam is ready again and the next one charges twice as fast. Like Hot Streak 48108.
 - **After a death, ours:** whoever dies with Infest passes it to the nearest of their allies within 10 yards. Like Necrotic Plague 70337, but always and for the full 18 s.
 - **Luck, ours:** each tick of Infest has a chance of 10% to give a Shard back.

@@ -1,8 +1,12 @@
 module engine.server.results;
 
+import engine.core.flags : Flags;
 import engine.game.defs : SpellId;
-import engine.game.events : AuraEnd, AuraRemoved, Damaged, GameEvent, SpellLanded;
+import engine.game.events : AuraEnd, AuraRemoved, Damaged, GameEvent, Outcome, SpellLanded;
 import engine.game.unit : UnitId;
+import engine.game.world : World;
+import engine.protocol : CombatHit, HitFlag;
+import engine.server.translate : idOf, outcomeOf;
 import std.algorithm : canFind;
 import std.sumtype : match;
 
@@ -33,4 +37,13 @@ package bool didDamage(const GameEvent[] events, const SpellLanded landed) @safe
     return events.canFind!((ref event) => event.match!(
         (const Damaged hit) => !hit.periodic && hit.source == landed.caster && hit.target == landed.target && hit.spell == landed.spell,
         (const _) => false));
+}
+
+/// A hit that did no damage. The source is what the player may know of it.
+package CombatHit hitWithout(const World world, ushort source, UnitId target, SpellId spell, Outcome outcome, bool triggered) @safe
+{
+    Flags!HitFlag flags;
+    if (triggered)
+        flags.add(HitFlag.triggered);
+    return CombatHit(cast(uint) world.now.number, source, idOf(target), spell.value, cast(ubyte) world.rules.spell(spell).schools.bits, outcomeOf(outcome), flags);
 }

@@ -20,6 +20,7 @@ import engine.client.view.marks : markUnder;
 import engine.client.view.moves : Moves;
 import engine.client.view.stage : showingOf, Stage;
 import engine.client.view.travel : Travel;
+import engine.client.view.zones : GroundZones;
 import engine.core.math : length, Mat4, Vec3;
 import engine.game.auras : hasAura;
 import engine.game.defs : AuraKind, SpellId;
@@ -55,6 +56,7 @@ final class Presentation
     private VisualTables tables;
     private float shakeScale;
     Visuals visuals;
+    GroundZones ground;
     private Showing[] showings;
     Flight flight;
     private Flight previousFlight;
@@ -92,6 +94,7 @@ final class Presentation
         const sounding = bodies(own, sides);
         stage = stage.newStage();
         visuals = new Visuals(tables, stage, own, sides.length);
+        ground = new GroundZones;
         foreach (i, ref unit; world.units)
             stage.add(sides[i].fighter.look, unit.body_.facing);
         models = new Models(looks, hud.colourNames, tooltips, world);
@@ -195,6 +198,7 @@ final class Presentation
                 if (!predicted)
                     visuals.leap(world, e.caster, e.spell, e.target, feet(e.caster));
                 timed = visuals.launch(e, predicted, world, request);
+                ground.launched(visuals, e, world);
             },
             (const SpellLanded e) { waiting = visuals.defer(e); },
             (const Damaged e) => visuals.tick(e),
@@ -253,6 +257,7 @@ final class Presentation
     {
         carry(visuals.leaps, stage, world, positions, showings, seconds);
         visuals.advance(world, showings, seconds);
+        ground.advance(world, seconds);
         stage.advance(showings, own, seconds);
         foreach (hit; visuals.released(world, seconds))
         {
@@ -359,7 +364,7 @@ final class Presentation
                 continue;
             frame.instances ~= side.fighter.instances(drawn(id), stage.hips(id), matrices);
         }
-        frame.effects = drawEffects(visuals, frame.camera);
+        frame.effects = ground.draw(world, own, tables, hud.colour("zoneOwn"), hud.colour("zoneEnemy")) ~ drawEffects(visuals, frame.camera);
     }
 
     /// The circle under the target. As in WoW, one's own unit has none.

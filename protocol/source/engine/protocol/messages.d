@@ -344,6 +344,25 @@ struct ForcedOwner
     Self self;
 }
 
+/// Something lies on the ground. Sent again under the same number when its end moves.
+@ToClient(Opcode.zoneAppeared) @OnChannel(Channel.reliable) @AllowedIn(State.inArea)
+struct ZoneAppeared
+{
+    uint tick, zone, definition;
+    ushort owner;              /// 0 when the player cannot see them
+    ubyte side;
+    float[3] position;
+    ushort facing;
+    uint remainingMs, durationMs;
+}
+
+@ToClient(Opcode.zoneGone) @OnChannel(Channel.reliable) @AllowedIn(State.inArea)
+struct ZoneGone
+{
+    uint tick, zone;
+    ushort by;                 /// who took it, or 0
+}
+
 alias Messages = AliasSeq!(Hello, Refused, Welcome, Ping, Pong, Goodbye, MoveInput, CastSpell, StopCasting,
     SetAttack, CancelAura, SetTarget, EnterArea, SpawnUnit, RemoveUnit, Snapshot, Vitals, CastStarted,
-    CastEnded, CastAnswer, CombatHit, AuraChanged, MatchState, CastDelayed, Cooldowns, AreaReady, JumpResult, TravelPoint, ForcedOwner);
+    CastEnded, CastAnswer, CombatHit, AuraChanged, MatchState, CastDelayed, Cooldowns, AreaReady, JumpResult, TravelPoint, ForcedOwner, ZoneAppeared, ZoneGone);

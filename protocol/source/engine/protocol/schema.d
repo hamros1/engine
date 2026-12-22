@@ -14,6 +14,7 @@ enum Opcode : ushort
     spawnUnit = 14, removeUnit = 15, snapshot = 16, vitals = 17, castStarted = 18, castEnded = 19,
     castAnswer = 20, combatHit = 21, auraChanged = 22, matchState = 23,
     castDelayed = 24, cooldowns = 25, areaReady = 26, jumpResult = 27, travelPoint = 28, forcedOwner = 29,
+    zoneAppeared = 30, zoneGone = 31,
 }
 
 enum Direction : ubyte { none = 0, toServer = 1, toClient = 2, both = 3 }

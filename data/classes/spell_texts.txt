@@ -48,8 +48,8 @@ auraText = Stunned.
 
 [living_weapon_harden]
 spell = living_weapon_harden
-text = Uses all your Growths. For each of them, hard plates absorb {1.each} damage, for up to {duration}. Can be used while stunned.
-auraText = Absorbs damage.
+text = Uses all your Growths. For each of them, hard plates absorb {1.each} damage, for up to {duration}. Can be used while stunned. If they are broken, {zone.count} pieces fall to the ground for {zone.duration}. Each gives you back a Growth when you step on it, and an enemy can tread on it first.
+auraText = Absorbs damage. Leaves pieces on the ground if it is broken.
 
 [living_weapon_melee_stacks]
 spell = living_weapon_melee_stacks
@@ -77,7 +77,7 @@ auraText = Dealing {1.percent} more damage and taking {2.percent} more damage.
 
 [living_weapon_open_core]
 spell = living_weapon_open_core
-text = After a long charge, a huge beam deals {1.damage} damage and throws the enemy back up to {1.travelDistance}. {1.triggers.1.damage} more damage and a stun of {1.triggers.duration} if a wall stops them. Strain is spent only when it fires. Moving cancels it.
+text = Charges a huge beam. {zone.lead} before it fires, its line lies still on the ground, {zone.width} wide. It deals {1.damage} damage to every enemy inside and throws them back up to {1.travelDistance}. {1.triggers.1.damage} more damage and a stun of {1.triggers.duration} if a wall stops them. Strain is spent only when it fires. Moving cancels it.
 
 [living_weapon_wall_hit]
 spell = living_weapon_wall_hit

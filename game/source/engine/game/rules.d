@@ -24,6 +24,7 @@ final class Rules
     private size_t[SpellId] spellAt;
     private SpellEffectDef[][SpellId] effectsBySpell;
     private SpellProcDef[][SpellId] procsBySpell;
+    private SpellZoneDef[][SpellId] zonesBySpell;
 
     this(Tables tables) @safe
     {
@@ -34,6 +35,8 @@ final class Rules
             effectsBySpell[effect.spell] ~= effect;
         foreach (proc; tables.procs)
             procsBySpell[proc.spell] ~= proc;
+        foreach (zone; tables.zones)
+            zonesBySpell[zone.spell] ~= zone;
         if (tables.combatRules.length != 1)
             throw new RulesException("combat_rules must have exactly one row");
         combat = tables.combatRules[0];
@@ -73,6 +76,19 @@ final class Rules
     const(SpellProcDef)[] procsOf(SpellId id) const pure
     {
         if (auto found = id in procsBySpell)
+            return *found;
+        return null;
+    }
+
+    /// Rows are numbered from 1 in order.
+    ref const(SpellZoneDef) zone(ZoneDefId id) const pure
+    {
+        return tables.zones[id.value - 1];
+    }
+
+    const(SpellZoneDef)[] zonesOf(SpellId id) const pure
+    {
+        if (auto found = id in zonesBySpell)
             return *found;
         return null;
     }
@@ -145,7 +161,7 @@ final class Rules
     bool needsTarget(SpellId id) const pure
     {
         foreach (ref effect; effectsOf(id))
-            if (effect.targets.shape == Shape.target || effect.direction == DisplaceDirection.towardTarget ||
+            if (effect.targets.shape == Shape.target || effect.targets.shape == Shape.zone || effect.direction == DisplaceDirection.towardTarget ||
                 effect.direction == DisplaceDirection.awayFromTarget)
                 return true;
         return false;
@@ -215,7 +231,7 @@ final class Rules
             {
                 import std.math : isFinite;
                 require((row.kind == EffectKind.weaponDamage || row.kind == EffectKind.schoolDamage)
-                    && row.targets.shape == Shape.target && row.travelStart == 1 && !row.travelWaitMs && effectsOf(row.spell).length == 1
+                    && (row.targets.shape == Shape.target || row.targets.shape == Shape.zone) && row.travelStart == 1 && !row.travelWaitMs && effectsOf(row.spell).length == 1
                     && !spell.projectileSpeed && !isPassive(row.spell)
                     && row.travelSpeed > 0 && isFinite(row.travelSpeed)
                     && row.travelDistance > 0 && isFinite(row.travelDistance),
@@ -255,6 +271,8 @@ final class Rules
                     where ~ "unexpected travel parameters");
             require(row.kind != EffectKind.hastenPower || powers[row.power].pointMs && row.targets.shape == Shape.target,
                 where ~ "hastenPower needs a target and a power that comes in points");
+            require(row.targets.shape != Shape.zone || zonesOf(row.spell).canFind!(z => z.start == ZoneStart.beforeLaunch),
+                where ~ "needs a zone before the launch");
             require(row.kind != EffectKind.none, where ~ "needs a kind");
             require((row.kind == EffectKind.applyAura) == (row.aura != AuraKind.none),
                 where ~ "applyAura, and only that, needs an aura");
@@ -286,6 +304,20 @@ final class Rules
             require(row.against == TargetState.any || modifier
                 && (row.property == SpellProperty.damage || row.property == SpellProperty.critChance),
                 where ~ "only modifiers of damage and critChance can ask about the target");
+        }
+        foreach (i, ref row; tables.zones)
+        {
+            const spell = this.spell(row.spell);
+            const where = text("spell_zones of spell ", row.spell.value, ": ");
+            const casts = row.start == ZoneStart.beforeLaunch;
+            require(row.shape == ZoneShape.circle ? row.radius > 0 && !row.length && !row.width : !row.radius && row.length > 0 && row.width > 0,
+                where ~ "a circle needs a radius, and a line a length and a width");
+            require(casts == (row.shape == ZoneShape.line) && (!casts || spell.castMs && row.leadMs && row.leadMs <= spell.castMs && zonesOf(row.spell).length == 1
+                && effectsOf(row.spell).canFind!(e => e.targets.shape == Shape.zone)), where ~ "beforeLaunch needs one line, a cast, a lead and an effect inside");
+            require(casts ? row.count == 1 && !row.away && !row.durationMs && !row.restMs && !row.ownerSpell
+                : row.count && row.away >= 0 && row.durationMs > row.restMs && !row.leadMs && row.ownerSpell, where ~ "columns of the other kind of start");
+            require(casts || !effectsOf(row.ownerSpell).canFind!(e => e.targets.shape != Shape.caster) && !displacement(row.ownerSpell)
+                && effectsOf(row.ownerSpell).length, where ~ "ownerSpell is only for the owner");
         }
         foreach (ref row; tables.procs)
         {

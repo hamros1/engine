@@ -24,6 +24,7 @@ import engine.server.auraplaces : AuraPlaces;
 import engine.server.snapshots : travelPoints, movementFlags, packedPosition, snapshots;
 import engine.server.translate;
 import engine.server.vitals : vitalsOf;
+import engine.server.zones : ZoneNews;
 import std.algorithm : all, canFind;
 import std.sumtype : match;
 
@@ -54,6 +55,7 @@ final class Area
     private const float[3] origin;
     private World world;
     private Travel[] before;
+    private ZoneNews ground;
     private Player[] players;               /// by unit, from 1
     private AuraPlaces[] auras;             /// likewise
     private Tick[] lastGain;                /// last spell gain or refund by unit, even for viewers who select it later
@@ -111,6 +113,12 @@ final class Area
         if (own.comboPoints || own.nextPower.number)
             sendVitals(who, who, own);
         refresh(who, appeared, null, null);
+        tellGround(who, true);
+    }
+
+    private void tellGround(UnitId who, bool everything)
+    {
+        ground.tell(everything, world, (unit) => known(who, unit), (message) => send(who, message), (message) => send(who, message));
     }
 
     /// The unit stays, and stands.
@@ -232,6 +240,7 @@ final class Area
         foreach (i, ref unit; world.units)
             changes ~= auras[i].follow(world.rules, unit.auras, world.now, (spell, caster) => endOf(events, unit.id, spell, caster));
         const matchChanged = recordEvents(events) || starts;
+        ground.follow(world, events);
         foreach (i, ref player; players)
             if (player.present)
                 tell(UnitId(cast(uint) i + 1), events, changes, matchChanged);
@@ -256,6 +265,7 @@ final class Area
                         change.stacks, change.remainingMs, change.durationMs, change.tickDamage));
         if (appeared.canFind(true))
             refresh(who, appeared, events, changes);
+        tellGround(who, false);
         // Death can reveal a hidden unit. Its spawn already reported zero health.
         const sawDeath = matchChanged && events.canFind!((ref event) => event.match!(
             (const UnitDied died) => knows(who, died.unit), (const _) => false));
@@ -326,22 +336,14 @@ final class Area
             },
             (const SpellLanded landed) {
                 if (knows(who, landed.target) && !didDamage(events, landed))
-                    send(who, hitWithout(who, landed.caster, landed.target, landed.spell, landed.outcome, landed.triggered));
+                    send(who, hitWithout(world, known(who, landed.caster), landed.target, landed.spell, landed.outcome, landed.triggered));
             },
             (const AuraBlocked blocked) {
                 if (knows(who, blocked.target))
-                    send(who, hitWithout(who, blocked.caster, blocked.target, blocked.spell, Outcome.immune, false));
+                    send(who, hitWithout(world, known(who, blocked.caster), blocked.target, blocked.spell, Outcome.immune, false));
             },
             (const _) {},                   // auras, power, health and points are compared instead
         );
-    }
-
-    private CombatHit hitWithout(UnitId who, UnitId source, UnitId target, SpellId spell, Outcome outcome, bool triggered)
-    {
-        Flags!HitFlag flags;
-        if (triggered)
-            flags.add(HitFlag.triggered);
-        return CombatHit(now, known(who, source), idOf(target), spell.value, cast(ubyte) world.rules.spell(spell).schools.bits, outcomeOf(outcome), flags);
     }
 
     // ---- what is there

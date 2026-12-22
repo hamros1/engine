@@ -19,6 +19,7 @@ import engine.game.stops : resolve, waitForStop;
 import engine.game.swing : updateSwings;
 import engine.game.unit;
 import engine.game.world : World;
+import engine.game.zones : updateZones;
 import std.math : isFinite;
 import std.sumtype : match, SumType;
 
@@ -110,6 +111,7 @@ const(GameEvent)[] step(World world, const Command[] commands) @safe
         requestCast(world, *caster, use.spell, use.target, use.request, reason, use.travelInput);
     }
     updateProjectiles(world);
+    updateZones(world);
     inTurn!updateAuras(world);
     inTurn!updateSwings(world);
     inTurn!regenerate(world);

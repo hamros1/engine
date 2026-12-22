@@ -215,7 +215,7 @@ triggerSpell = living_weapon_wall_hit  # Ours
 travelSpeed = 30  # Ours, as Impale's
 spell = living_weapon_open_core
 kind = schoolDamage
-targets.shape = target
+targets.shape = zone  # Ours, everybody in its line
 min = 2380
 max = 3020
 spellPowerShare = 2.3
@@ -263,3 +263,10 @@ travelSpeed = 30  # As Impale's throw
 targets.shape = circle
 targets.innerRadius = 8
 targets.radius = 20
+
+[living_weapon_piece_1]  # Ours
+spell = living_weapon_piece
+kind = energize
+power = growths
+min = 1
+max = 1

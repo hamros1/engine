@@ -466,12 +466,28 @@ by the points spent. Growths are such a power. Rows only: `powers`, `spells`, `s
 **Who goes first in a step** turns round with every step: first to last, then last to first. So of any two units,
 however many there are, each goes before the other every second time.
 
+## Places on the ground (ours)
+
+A `spell_zones` row lays down a circle or a line. WoW has areas that stay but no warnings, so both ways to begin are ours.
+
+- `beforeLaunch`: `leadMs` before a cast ends, every condition of the launch is checked for the last time and the line is
+  laid from the caster towards the target. If a condition fails, the cast stops and costs nothing. From then on the target
+  may go anywhere. Its effects have `shape = zone`: they hit every enemy inside whom the caster can see. A cast that is
+  pushed back moves the end of its zone too, and one that stops takes the zone away.
+- `broken`: when an aura's shield is used up, but not when it runs out, `count` pieces fall `away` yards from the unit, on the
+  ground and on this side of a wall. After `restMs` the owner gets `ownerSpell` by stepping on one, and an enemy destroys it.
+  A friend cannot take it. If two arrive in the same step, the turn order of the step decides.
+
+A unit is inside when the middle of its feet is. All zones of a unit go when it dies. Everybody in the area is told about
+every zone, but not who laid it if they cannot see that unit. The client counts the time left for the player's *next step*, so
+a line that is full can no longer be left, whatever the delay.
+
 ## Damage-earned power (ours, step 4d1)
 
 A power_gains row grants a secondary pool with `atStart` points on spawn. Its dealt and taken
 columns are points per full bar of hostile health lost. Use the victim's maximum
 at impact. Credit each positive loss once, including regular swings and periodic
-ticks. Absorbs, overkill, misses, allies and displacement earn nothing. A dead
+ticks. What the unit's own shield takes counts by the column `absorbed`. Overkill, misses, allies and displacement earn nothing. A dead
 source cannot refill. Clear secondary stock on death. Keep fractional credit
 between hits. At cap discard overflow including fractions. Passive regeneration
 still touches only the primary. A spell spends its selected pool on launch.

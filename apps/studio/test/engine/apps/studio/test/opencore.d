@@ -15,7 +15,7 @@ import std.conv : text;
 private enum melee = ClassId(3), caster = ClassId(4);
 private enum first = UnitId(1), other = UnitId(2);
 private enum core = SpellId(72);
-private enum steps = 243; // 5 s / 1.24 = 4.032 s = 241.9 steps, rounded up, and one because the cast starts within a step
+private enum steps = 194; // 4 s / 1.24 = 3.226 s = 193.6 steps, rounded up. The cast starts within the first and ends in the next
 
 private World charged(int strain = 100)
 {
@@ -64,7 +64,7 @@ unittest // Interrupted, walked out of or without sight at the end: the Strain s
         {
             world.unit(other).body_.position = Vec3(12, 6, 0);
             world.unit(first).body_.position = Vec3(0, 6, 0);
-            play(world, 130);
+            play(world, 20);        // the line must be drawn 60 steps before the end, and there is nobody to see
         }
         assert(!world.unit(first).isCasting, how);
         assert(world.unit(first).powers[Power.strain].whole >= 100, how);

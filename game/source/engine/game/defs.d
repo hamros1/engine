@@ -7,6 +7,7 @@ import engine.core.table : Key, MaxLength, Numbered, Optional, Ref, Table;
 
 alias ClassId = Id!"class";
 alias SpellId = Id!"spell";
+alias ZoneDefId = Id!"spell zone";
 alias TagId = Id!"spell tag";
 alias DiminishingId = Id!"diminishing group";
 alias EffectId = Id!"spell effect";
@@ -222,12 +223,12 @@ enum SpellProperty : ubyte
 /// What a modifier may ask of the target.
 enum TargetState : ubyte { any, frozen }
 
-enum Shape : ubyte { caster, target, circle }
+enum Shape : ubyte { caster, target, circle, zone }
 enum DisplaceDirection : ubyte { none, towardTarget, awayFromTarget, fromInput, awayFromCaster, towardCaster }
 
 struct TargetRule
 {
-    Shape shape;
+    Shape shape;                /// zone: every enemy inside the one that the spell has laid down
     float radius = 0;           /// of a circle around the caster, which takes every enemy
     float innerRadius = 0;      /// ours: but nobody this near
 }
@@ -262,6 +263,25 @@ struct TargetRule
     TargetState against;        /// modifiers of damage and critChance: only when the target is this
     @Ref!SpellTagDef @Optional @MaxLength(16) TagId[] affects;  /// modifiers, treatsFrozen: spells with any of these
     Flags!Mechanic mechanics;   /// removeMechanics
+}
+
+enum ZoneStart : ubyte { beforeLaunch, broken }
+enum ZoneShape : ubyte { circle, line }
+
+/// Ours. A place on the ground that belongs to a spell. Whose feet are inside, is inside.
+@Table("spell_zones") struct SpellZoneDef
+{
+    @Key @Numbered ZoneDefId id;
+    @Ref!SpellDef SpellId spell;
+    ZoneStart start;            /// beforeLaunch: during its cast, and gone with it. broken: when its aura is used up
+    uint leadMs;                /// beforeLaunch: lies still this long before the cast ends, whatever the target does then
+    ZoneShape shape;
+    float radius = 0;           /// of a circle
+    float length = 0, width = 0;    /// of a line that begins at the caster's feet
+    ubyte count = 1;            /// broken: so many, evenly around the owner
+    float away = 0;             /// broken: yards from the owner
+    uint durationMs, restMs;    /// broken: how long it stays, and lies there before anybody can take it
+    @Optional @Ref!SpellDef SpellId ownerSpell;     /// broken: the first to step in takes it. Its owner sets this off, an enemy nothing
 }
 
 enum ProcOn : ubyte { spell, mainHand, offHand, periodic }
@@ -359,6 +379,7 @@ struct Tables
     SpellDef[] spells;
     SpellEffectDef[] effects;
     SpellProcDef[] procs;
+    SpellZoneDef[] zones;
     ClassSpellDef[] classSpells;
     CombatRulesDef[] combatRules;
     TuningDef[] tuning;

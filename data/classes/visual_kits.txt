@@ -172,3 +172,9 @@ shakeHz = 18
 
 [grab_impact]  # Ours
 id = 42
+
+[harden_piece]  # Ours
+id = 43
+
+[piece_taken]  # Ours
+id = 44

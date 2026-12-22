@@ -111,6 +111,8 @@ struct Client
     RemoveUnit[] removed;
     uint[uint] cooldowns;
     JumpResult[] jumps;
+    ZoneAppeared[] zones;
+    ZoneGone[] zonesGone;
     Snapshot snapshot;
     MatchState match;
     size_t bytes;
@@ -177,6 +179,16 @@ struct Client
     @Handles(messageInfoFor!JumpResult.states) void on(in JumpResult m)
     {
         jumps ~= m;
+    }
+
+    @Handles(messageInfoFor!ZoneAppeared.states) void on(in ZoneAppeared m)
+    {
+        zones ~= m;
+    }
+
+    @Handles(messageInfoFor!ZoneGone.states) void on(in ZoneGone m)
+    {
+        zonesGone ~= m;
     }
 
     @Handles(messageInfoFor!ForcedOwner.states) void on(in ForcedOwner m)

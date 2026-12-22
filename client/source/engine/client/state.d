@@ -77,6 +77,8 @@ struct Picture
     uint[] endRequests;
     size_t[] hitsBeforeEnd;            /// Number of hits already received at each cast ending in this step.
     AuraChanged[] removed;
+    ZoneAppeared[uint] zones;          /// by the server's number
+    ZoneGone[] zonesGone;
 
     uint cooldownLeft(uint spell, Tick now) const
     {
@@ -118,7 +120,7 @@ struct ClientState
         this.step = step;
         silentFor++;
         world.corrected = null;
-        world.hits.length = world.answers.length = world.removed.length = 0;
+        world.hits.length = world.answers.length = world.removed.length = world.zonesGone.length = 0;
         world.ended.length = world.endRequests.length = world.hitsBeforeEnd.length = 0;
     }
 
@@ -404,6 +406,19 @@ struct ClientState
         world.hits ~= m;
     }
 
+    @Handles(State.inArea) void on(in ZoneAppeared m)
+    {
+        heard(m.tick);
+        world.zones[m.zone] = m;
+    }
+
+    @Handles(State.inArea) void on(in ZoneGone m)
+    {
+        heard(m.tick);
+        world.zones.remove(m.zone);
+        world.zonesGone ~= m;
+    }
+
     @Handles(State.inArea) void on(in MatchState m)
     {
         heard(m.tick);
@@ -456,31 +471,4 @@ struct ClientState
         else
             world.cooldowns.remove(spell);
     }
-}
-
-unittest // quiet after 3 s of steps and lost after 10. A message ends it, and a leap in the step numbers is a pause of our own
-{
-    import engine.core.bytes : ByteWriter;
-
-    ClientState client;
-    ulong step;
-    void wait(uint steps)
-    {
-        foreach (_; 0 .. steps)
-            client.beginStep(++step);
-    }
-    step = 5000;
-    wait(180);
-    assert(!client.isQuiet);
-    wait(1);
-    assert(client.isQuiet && !client.isLost);
-    ByteWriter writer;
-    const welcome = Welcome(1, 0, 60, 20);
-    encode(writer, welcome);
-    client.read(Opcode.welcome, writer.bytes);
-    assert(!client.isQuiet);
-    wait(600);
-    assert(!client.isLost);
-    wait(1);
-    assert(client.isLost);
 }

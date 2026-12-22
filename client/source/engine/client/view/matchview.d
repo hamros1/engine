@@ -4,6 +4,7 @@ module engine.client.view.matchview;
 
 import engine.client.state : Picture, SeenUnit;
 import engine.client.view.moves : Moves;
+import engine.client.zones : zonesIn;
 import engine.core.time : fromMs, Tick, ticksPerSecond, toMs;
 import engine.game.auras : addPassives, stackAmount;
 import engine.game.collision : CollisionMap;
@@ -147,6 +148,7 @@ final class MatchView
             unit.stats[Stat.maxHealth] = seen.maxHealth;
             unit.stats[Stat.maxMana] = seen.maxPower;
         }
+        world.zones = zonesIn(picture, world.now, id => local(id));
         events(picture);
         if (attacking && (!world.unit(own).alive || !world.unit(local(attacking)).alive))
             attack(UnitId.init);
@@ -197,6 +199,9 @@ final class MatchView
                     world.emit(AuraRemoved(target, local(change.caster), SpellId(change.spell),
                         __traits(getMember, AuraEnd, name)));
         }
+        foreach (ref gone; picture.zonesGone)
+            if (gone.by)
+                world.emit(ZoneTaken(gone.zone, local(gone.by)));
         foreach (ref answer; picture.answers)
             if (answer.result != wire.CastResult.done && answer.result != wire.CastResult.dropped)
                 world.emit(CastFailed(own, SpellId(answer.spell), failureOf(answer.result), answer.request));

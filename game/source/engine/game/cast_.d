@@ -12,6 +12,7 @@ import engine.game.powers : costOf;
 import engine.game.space;
 import engine.game.unit;
 import engine.game.world : World;
+import engine.game.zones : clearCastZones, inZoneOf, zoneOf;
 import std.algorithm : max;
 
 /// Only defer checks that this step's movement can change. Casting and
@@ -68,8 +69,9 @@ private bool competingHit(const World world, UnitId target) @safe
 {
     foreach (ref other; world.units)
     {
-        if (other.isCasting && other.cast_.target == target && other.cast_.ends <= world.now
-            && world.rules.forcesTarget(other.cast_.spell))
+        if (other.isCasting && other.cast_.ends <= world.now && world.rules.forcesTarget(other.cast_.spell)
+            && (world.rules.zonesOf(other.cast_.spell).length ? inZoneOf(world, other.id, other.cast_.spell, world.unit(target))
+                : other.cast_.target == target))
             return true;
         // Ready to start a wind-up is not due to hit. Apply the same cast
         // modifiers as begin without consuming a bonus or rolling an outcome.
@@ -97,6 +99,7 @@ Cast updateCast(World world, ref Unit caster) @safe
             {
                 caster.cast_ = Cast.init;
                 launch(world, caster, cast_.spell, cast_.target, cast_.request, cast_.bonuses);
+                clearCastZones(world, caster.id);
             }
             else
             {
@@ -123,6 +126,7 @@ void stopCast(World world, ref Unit caster, UnitId by) @safe
     const spell = caster.cast_.spell;
     caster.cast_ = Cast.init;
     caster.globalCooldownEnds = world.now;
+    clearCastZones(world, caster.id);
     world.emit(CastStopped(caster.id, spell, by));
 }
 
@@ -149,7 +153,8 @@ CastFailure whyNot(const World world, const ref Unit caster, SpellId id, UnitId 
     if (const reason = whyUnfit(world, caster, spell, finishing))
         return reason;
 
-    if (world.rules.needsTarget(id))
+    // Once its place lies still, a cast no longer asks for the target.
+    if (world.rules.needsTarget(id) && !(finishing && zoneOf(world, caster.id, id)))
     {
         if (!world.exists(targetId))
             return CastFailure.noTarget;

@@ -237,6 +237,11 @@ final class Tooltips
             case "duration": return seconds(durationMs(spell, points));
             case "maxStacks": return text(stacks(spell).maxStacks);
             case "stackDuration": return seconds(durationMs(stacks(spell), 0));
+            case "zone.lead", "zone.width", "zone.count", "zone.duration":
+                const zones = rules.zonesOf(spell.id);
+                enforce(zones.length == 1, "no zone");
+                return key == "zone.lead" ? seconds(zones[0].leadMs) : key == "zone.duration" ? seconds(zones[0].durationMs)
+                    : key == "zone.width" ? text(zones[0].width, " yards") : text(zones[0].count);
             case "maxUses":
                 if (spell.maxUses)
                     return text(spell.maxUses);

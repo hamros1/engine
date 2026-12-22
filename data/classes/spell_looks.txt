@@ -104,3 +104,8 @@ picture = knocked-out-stars.rgba
 spell = living_weapon_grab
 title = Overgrowth
 picture = crossed-swords.rgba
+
+[living_weapon_piece]
+spell = living_weapon_piece
+title = Piece of armour
+picture = shield-reflect.rgba

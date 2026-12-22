@@ -60,6 +60,7 @@ spell = living_weapon_harden
 state = harden_state
 broken = harden_broken
 stateEnd = harden_end
+ground = harden_piece
 
 [living_weapon_melee_stacks]
 spell = living_weapon_melee_stacks
@@ -96,3 +97,7 @@ impact = wall_impact
 [living_weapon_grab]
 spell = living_weapon_grab
 impact = grab_impact
+
+[living_weapon_piece]
+spell = living_weapon_piece
+impact = piece_taken
