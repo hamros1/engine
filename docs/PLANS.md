@@ -727,3 +727,61 @@ After Endeavor, whose own fire makes him slower (*My Hero Academia*, A), and the
 - **Keep it if** nobody can write down one best order of buttons after an evening, and the user presses R once more without being asked. **Drop an ability if** it stays unused for ten fights.
 - **Watch:** Shock Palm, Pile Bunker and Meltdown in a row, about 200,000, must leave the enemy a way out. Psychic now has three defences against shots: if casters despair, Orbit goes down to three pieces.
 - **Not in it:** the other eight specs, new maps, the control point, the new interface.
+
+## 13. Page: the living weapon's melee, made again (proposal, not agreed)
+
+22 December 2026. After playing the machine the user said "He actually feels very fun now", and that it was the big hits. So this page is built around **one great blow in every shape, and a choice of how big it gets**. **Every name and number is a proposal and ours.** A melee has about 300,000 health. What is not named stays as it is.
+Sources are graded as in [section 12](#12-page-machine-melee-and-psychic-caster-made-again-agreed-on-22-december-2026): A encyclopedia or magazine, B fan pages, C only a resemblance. Look a move up in the work itself before its picture is made.
+
+### The idea: your arms are three weapons (14 abilities, 3 of them in three shapes)
+
+**Change Shape** turns both arms into the next weapon: Blades, Whip, Drill, and round again. Everybody sees which one it is. No global cooldown, stored twice, one back every 8 s, so two presses skip a shape.
+**Surprise:** your first Slash, Rend or Impale within 4 s of a change needs no wind-up, and nobody can dodge, parry, catch or swallow it. Shields still work. After Kageura in *World Trigger*, whose blade changes shape so that nobody can read it (B). *The other version, as the user first approved it: that blow does 30% more, but keeps its wind-up and can be caught.*
+
+| Button | Blades: close and bloody | Whip: far and wide | Drill: slow and through everything |
+|---|---|---|---|
+| **1** | **Slash:** 16,000, leaps from up to 8 yards. Every third sweeps all around you | **Crack:** 13,000 to everybody in a line of 15 yards, and 30% slower for 3 s | **Grind:** five bites of 5,000 in 1.5 s, 5 yards, while walking |
+| **2** | **Rend:** as now, 2,200 and 15,600 bleeding over 9 s | **Haul:** 10,000, up to 20 yards, and pulls the enemy 10 yards towards you. 12 s | **Rupture:** all that is left of your bleeding comes out at once, half as much again. At most 23,400. 6 s |
+| **3** | **Impale:** 30,000 and 10,000 for each Growth. Throws 5 yards, and a wall counts as now | **Reap:** 20,000 and 7,000 for each Growth, to everybody within 10 yards | **Bore:** breaks any shield first, then 30,000 and 10,000 for each Growth. Keep winding for up to 3 s: up to 25,000 more |
+
+- **Button 1** has three uses stored for all shapes, one back every 3 s, instead of without end. A hit still brings the next Growth 1 s closer.
+- **Button 3 uses all your Growths** (at least one), has a 1.5 s wind-up while walking, and one cooldown of 10 s for all shapes. It is no longer tied to three Slashes on a bleeding enemy. What Lash ate still makes it instant.
+- **So everything wants the same Growths:** a great blow, Harden to live, Bind and Lash to stop somebody. That is the choice instead of a fixed order.
+
+| After | What the source does, and what we change |
+|---|---|
+| Three shapes | Gotou's limbs become long blades or a shield, *Parasyte* (B). Kokushibo's sword of his own flesh changes its length, and each swing throws more cuts, *Demon Slayer* (A): Crack and Reap |
+| Haul | Kimimaro pulls out his spine as a whip that binds, then ends it with a bone lance, *Naruto* (A) |
+| Bore | Claymore's Drill Sword: the arm is wound 21 times, then one thrust goes through hard armour (A) |
+| Grind | Kars' bone blade, whose teeth run too fast to be blocked, *JoJo* (A) |
+| Rupture | Nezuko's blood ignites when she closes her fist, *Demon Slayer* (A). Ours: it is the enemy's blood |
+
+### New, and changed
+
+| Ability | What it does | Source |
+|---|---|---|
+| **New, Bone Forest** | The ground shows it for 0.7 s, then bones break out within 10 yards: 30,000. They stand for 5 s. Press again in that time and you step out of the bones **behind your target**, if it is among them. 25 s | Kimimaro's forest of bone, from which he comes out in the enemy's blind spot (A) |
+| **New, Shed Skin** | Ends every slow, root and bleeding on you, and an empty skin stands where you were. The next ability aimed at you within 3 s hits the skin. 30 s | Orochimaru sheds his skin, *Naruto* (from memory, to be looked up before building) |
+| **Overgrowth** | Costs 100 Strain as now, 30% more damage, 20% more taken. But **it lasts as long as it is fed:** Strain runs out by 10 a second, and each ability of yours that draws blood gives back 8. A blow that only hits a shield feeds nothing. At most 20 s instead of always 12 | Denji's saws need blood: they draw in when it is gone, and come back when he drinks from the enemy in the middle of the fight, *Chainsaw Man* (A) |
+| **Last Bite,** on Overgrowth's button while it lasts | Ends it: 600 for each Strain left, so up to 60,000 on one enemy within 5 yards, and half of it heals you | The same. Ours: he bites once, and it is over |
+
+**Stay:** Bind, Lash, Lunge, Harden, Break Free, Dash, Release.
+
+| Talents | A new button | A changed one |
+|---|---|---|
+| Attack | **Flying Cuts:** three cuts of 12,000, up to 30 yards. A wall stops them. 20 s (Kokushibo, A) | **Open Vein:** an enemy who bleeds from you and dashes or leaps suffers Rupture at once (Nezuko, A) |
+| Defence | **Severed Limb:** a limb comes off and lies in wait for 10 s. The first enemy within 2 yards is held for 4 s. It can be seen. 25 s (Migi, *Parasyte*, C) | **Thorns:** while Harden holds, each blow from within 8 yards costs the attacker 6,000 (Kimimaro's ring of bone, A) |
+| Movement | **Half Monster:** from 50 Strain, 5 s: 30% faster, and every shape counts as a surprise. Then your Strain is gone (*Claymore*: at half release the body changes, A) | **Two Lunges:** as now |
+
+**Go:** Swift and Cruel Impale, Mending and Patient Armour, Crippling Lunge, The Hunt. They were passive, or tied to the old Impale.
+**Beside your body,** as the machine has its fins: **one living blade with an eye for each Growth.** They open their eyes when all four are there, and bare their teeth in Overgrowth. Kokushibo's sword is full of eyes (A). Drawn by code.
+
+### What it needs, and how we judge it
+
+- **There already:** buttons that change (by power, now also by shape), stored uses, blows that grow with a power, broken shields, a second row on the bar, places on the ground, a pull, a picture beside the body.
+- **New rules:** a shape as an aura that only you change; a blow that cannot be avoided; a wind-up that can be held; the rest of a bleeding at once; a form that power feeds; stepping behind an enemy; something that takes a blow for you. WoW's own functions for these are read first.
+- **On the bar:** Change Shape on 0 and Bone Forest on =, the two free places of the first row. Shed Skin on Shift+1, talents after it. Q and E stay for stepping sideways.
+- **Internal names:** `living_weapon_` with `change_shape`, `whip`, `drill`, `surprise`, `crack`, `grind`, `haul`, `rupture`, `reap`, `bore`, `bone_forest`, `bone_step`, `shed_skin`, `last_bite`, `flying_cuts`, `open_vein`, `severed_limb`, `thorns`, `half_monster`; the look `blades` in `sides`.
+- **Watch:** Surprise with four Growths is 70,000 at once, and with Rupture and Bone Forest about 125,000 in 3 s. The enemy sees four open eyes and the change of shape before it: that must be warning enough. If not, Surprise goes down to three Growths first.
+- **Keep it if** the user changes shape because of what the enemy does, not in a circle. **Drop a shape if** it is used in fewer than one fight of three.
+- **Not in it:** the caster and the healer of the living weapon. [Extensions](#9-page-extensions-for-the-living-weapons-melee-proposal-not-agreed) are set aside: four of the eight are in here.
