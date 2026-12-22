@@ -42,7 +42,7 @@ unittest // Both views. The auto and both abilities use clip 17. Swing 6/30 s, h
     const content = Content.named("../..", "free");
     const looks = content.load!LookTables;
     const scene = content.load!SceneryTables;
-    auto body_ = assemble(content.files, looks.motions, scene.bodies[2], scene.heldItems, (path, mesh) => Fill.init);
+    auto body_ = assemble(content.files, looks.motions, scene.bodies[2], scene.heldItems, (path, mesh, colour) => Fill.init);
     const sides = [Side(body_, melee), Side(body_, melee)];
     auto pair = new Pair(false, melee, melee, 3, "free");
     auto world = pair.connections[0].view.world;

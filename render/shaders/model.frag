@@ -21,5 +21,12 @@ void main()
         return;
     }
     vec3 shown = looks.x > 0.5 ? colour.rgb : lit(colour.rgb, normal);
+    if (fog.w > 0.0 && looks.w >= 0.0 && looks.x < 0.5)
+    {
+        // A hard bright edge on a body, on the side of the sun.
+        vec3 n = normalize(normal);
+        float edge = 1.0 - abs(dot(n, normalize(eye.xyz - place)));
+        shown = mix(shown, vec3(1.0, 0.93, 0.85), 0.75 * step(0.68, edge) * step(-0.1, dot(n, towardsSun.xyz)));
+    }
     result = vec4(looks.y > 0.5 ? shown : fogged(shown, place), colour.a);
 }

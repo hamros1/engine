@@ -19,6 +19,10 @@ out vec3 direction;
 out vec2 at;
 flat out vec4 looks;
 
+#ifdef INK
+void inked(vec3 normal);
+#endif
+
 void main()
 {
     vec4 p = vec4(position, 1.0);
@@ -40,4 +44,7 @@ void main()
     at = uv;
     looks = look;
     gl_Position = projection * vec4(place, 1.0);
+#ifdef INK
+    inked(direction);
+#endif
 }

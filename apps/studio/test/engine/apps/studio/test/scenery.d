@@ -95,12 +95,12 @@ unittest // Both hands use the same bone matrices as the skin. A bare body has n
     const looks = content.load!LookTables;
     const scene = content.load!SceneryTables;
     auto files = content.files;
-    const mage = assemble(files, looks.motions, scene.bodies[0], scene.heldItems, (path, mesh) => Fill.init);
-    const rogue = assemble(files, looks.motions, scene.bodies[1], scene.heldItems, (path, mesh) => Fill.init);
+    const mage = assemble(files, looks.motions, scene.bodies[0], scene.heldItems, (path, mesh, colour) => Fill.init);
+    const rogue = assemble(files, looks.motions, scene.bodies[1], scene.heldItems, (path, mesh, colour) => Fill.init);
     assert(mage.look.holds == [false, false] && mage.sounding.weapons == [noWeapon, noWeapon]);
     assert(rogue.look.holds == [true, true] && rogue.sounding.weapons == [7, 15]);
-    const melee = assemble(files, looks.motions, scene.bodies[2], scene.heldItems, (path, mesh) => Fill.init);
-    const caster = assemble(files, looks.motions, scene.bodies[3], scene.heldItems, (path, mesh) => Fill.init);
+    const melee = assemble(files, looks.motions, scene.bodies[2], scene.heldItems, (path, mesh, colour) => Fill.init);
+    const caster = assemble(files, looks.motions, scene.bodies[3], scene.heldItems, (path, mesh, colour) => Fill.init);
     assert(melee.look.holds == rogue.look.holds && melee.sounding.weapons == rogue.sounding.weapons);
     assert(caster.look.holds == mage.look.holds && caster.sounding.weapons == mage.sounding.weapons);
     const weapons = scene.heldItems.filter!(row => row.class_ == scene.bodies[1].class_).array;
@@ -108,7 +108,7 @@ unittest // Both hands use the same bone matrices as the skin. A bare body has n
     // Five fingers on each side, three joints and an end bone apiece.
     assert(closedFingers(rogue.bones, true, false).count(true) == 5 * 4);
     assert(closedFingers(rogue.bones, false, true).count(true) == 5 * 4);
-    assertThrown(assemble(files, looks.motions, scene.bodies[1], scene.heldItems ~ scene.heldItems, (p, m) => Fill.init));
+    assertThrown(assemble(files, looks.motions, scene.bodies[1], scene.heldItems ~ scene.heldItems, (p, m, colour) => Fill.init));
 
     auto body_ = readMesh(files.read(scene.bodies[1].mesh));
     assert(body_.model.attachments.length == 2);

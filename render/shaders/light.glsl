@@ -2,6 +2,8 @@
 vec3 lit(vec3 colour, vec3 normal)
 {
     float facing = max(dot(normalize(normal), towardsSun.xyz), 0.0);
+    if (fog.w > 0.0)
+        facing = smoothstep(0.16, 0.19, facing);       // in light or in shadow, nothing between
     return colour * min(ambient.rgb + sun.rgb * facing, vec3(1.0));
 }
 

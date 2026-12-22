@@ -213,7 +213,7 @@ unittest // An offline restart clears the target silently. Escape is a deliberat
     Place place = {collision: buildCollision(content.load!MapTables)};
     Side[] sides;
     foreach (ref row; scene.bodies)
-        sides ~= Side(assemble(files, looks.motions, row, scene.heldItems, (path, mesh) => Fill.init), row.class_);
+        sides ~= Side(assemble(files, looks.motions, row, scene.heldItems, (path, mesh, colour) => Fill.init), row.class_);
     auto fight = new Fight(&place, new Rules(content.load!Tables), sides, spellNamesIn(content, looks), Vec3.init,
         () => new Stage(looks.weaponMotions, looks.spellMotions), looksOf(looks), hudOf(looks, content), looks.marks[0].picture,
         soundsOf(looks), speakerOf(new Mixer, files, looks));

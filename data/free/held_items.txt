@@ -5,21 +5,25 @@ class = rogue
 hand = main
 mesh = sword_1handed.mesh
 kind = 7
+colour = 0.75, 0.78, 0.85
 
 [rogue_dagger]
 class = rogue
 hand = off
 mesh = dagger.mesh
 kind = 15
+colour = 0.75, 0.78, 0.85
 
 [living_weapon_melee_sword]
 class = living_weapon_melee
 hand = main
 mesh = sword_1handed.mesh
 kind = 7
+colour = 0.62, 0.05, 0.10
 
 [living_weapon_melee_dagger]
 class = living_weapon_melee
 hand = off
 mesh = dagger.mesh
 kind = 15
+colour = 0.62, 0.05, 0.10

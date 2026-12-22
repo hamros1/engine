@@ -29,7 +29,7 @@ package Fighter* armed()
     const content = Content.named("../..", "free");
     const looks = content.load!LookTables;
     const scene = content.load!SceneryTables;
-    return assemble(content.files, looks.motions, scene.bodies[2], scene.heldItems, (path, mesh) => Fill.init);
+    return assemble(content.files, looks.motions, scene.bodies[2], scene.heldItems, (path, mesh, colour) => Fill.init);
 }
 
 package Animator bodyOf(const Fighter* fighter)

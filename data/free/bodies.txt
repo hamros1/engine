@@ -5,81 +5,81 @@ class = mage
 mesh = body.mesh
 eyes = 1.8
 circle = 1.25
-grey = 190
+colour = 0.62, 0.72, 0.95
 
 [rogue]
 class = rogue
 mesh = body.mesh
 eyes = 1.8
 circle = 1.25
-grey = 150
+colour = 0.45, 0.42, 0.40
 
 [living_weapon_melee]
 class = living_weapon_melee
 mesh = body.mesh
 eyes = 1.8
 circle = 1.25
-grey = 150
+colour = 0.88, 0.90, 0.78
 
 [living_weapon_caster]
 class = living_weapon_caster
 mesh = body.mesh
 eyes = 1.8
 circle = 1.25
-grey = 190
+colour = 0.80, 0.90, 1.00
 
 [machine_melee]
 class = machine_melee
 mesh = body.mesh
 eyes = 1.8
 circle = 1.25
-grey = 95
+colour = 0.30, 0.38, 0.48
 
 [living_weapon_healer]
 class = living_weapon_healer
 mesh = body.mesh
 eyes = 1.8
 circle = 1.25
-grey = 235
+colour = 1.00, 0.97, 0.90
 
 [machine_caster]
 class = machine_caster
 mesh = body.mesh
 eyes = 1.8
 circle = 1.25
-grey = 140
+colour = 0.90, 0.55, 0.16
 
 [curse_melee]
 class = curse_melee
 mesh = body.mesh
 eyes = 1.8
 circle = 1.25
-grey = 60
+colour = 0.17, 0.13, 0.22
 
 [curse_caster]
 class = curse_caster
 mesh = body.mesh
 eyes = 1.8
 circle = 1.25
-grey = 185
+colour = 0.42, 0.16, 0.30
 
 [psychic_caster]
 class = psychic_caster
 mesh = body.mesh
 eyes = 1.8
 circle = 1.25
-grey = 215
+colour = 0.72, 0.52, 0.98
 
 [curse_healer]
 class = curse_healer
 mesh = body.mesh
 eyes = 1.8
 circle = 1.25
-grey = 120
+colour = 0.26, 0.42, 0.36
 
 [psychic_support]
 class = psychic_support
 mesh = body.mesh
 eyes = 1.8
 circle = 1.25
-grey = 245
+colour = 0.98, 0.72, 0.88

@@ -45,7 +45,7 @@ final class Renderer
     private Held[AssetId] models;
     private Texture[AssetId] textures;
     private Pipeline[uint] pipelines;       /// by how a material is drawn
-    private Pipeline ground, sky;
+    private Pipeline ground, sky, ink, lines;
     private Buffer shared_, instances, bones;
     private InstanceData[] instanceData;
     private Vec4[3][] boneData;
@@ -89,6 +89,11 @@ final class Renderer
         skyShape.vertexShader = import("shared.glsl") ~ import("sky.vert");
         skyShape.fragmentShader = import("shared.glsl") ~ import("sky.frag");
         sky = gpu.createPipeline(skyShape);
+        skyShape.name = "lines";
+        skyShape.depth = DepthMode.none;
+        skyShape.blend = BlendMode.alpha;
+        skyShape.fragmentShader = import("shared.glsl") ~ import("lines.frag");
+        lines = gpu.createPipeline(skyShape);
 
         PipelineShape markShape = {name: "mark", depth: DepthMode.test, twoSided: true, blend: BlendMode.addAlpha};
         markShape.vertexShader = import("shared.glsl") ~ import("mark.vert");
@@ -102,6 +107,11 @@ final class Renderer
         mark = gpu.createPipeline(markShape);
         markVertices = gpu.createChangingBuffer();
         markIndices = gpu.createChangingBuffer();
+
+        PipelineShape inkShape = {name: "ink", twoSided: true};
+        inkShape.vertexShader = import("shared.glsl") ~ "#define INK\n" ~ import("model.vert") ~ import("ink.glsl");
+        inkShape.fragmentShader = import("shared.glsl") ~ import("light.glsl") ~ import("ink.frag");
+        ink = gpu.createPipeline(ofModels(inkShape));
 
         effects = Effects(gpu);
         flats = gpu.createChangingBuffer();
@@ -212,6 +222,11 @@ final class Renderer
             what.textures = picture[0 .. 1];
             gpu.draw(pipelineFor(batch.material), what);
             draws++;
+            if (frame.sky.ink > 0 && batch.material.blend == Blend.opaque && !batch.material.unlit)
+            {
+                gpu.draw(ink, what);
+                draws++;
+            }
         }
         if (!skyDrawn)
         {
@@ -221,6 +236,11 @@ final class Renderer
         if (frame.effects.length)
         {
             effects.draw(gpu, frame.effects);
+            draws++;
+        }
+        if (frame.lines > 0)
+        {
+            gpu.drawOverAll(lines);
             draws++;
         }
         return target;
@@ -310,11 +330,11 @@ final class Renderer
         const tall = tan(frame.camera.height(aspect) / 2);
         Shared values;
         values.projection = frame.camera.projection(aspect);
-        values.eye = wide(frame.camera.position);
-        values.towardsSun = wide(frame.sky.towardsSun);
+        values.eye = wide(frame.camera.position, frame.lines);
+        values.towardsSun = wide(frame.sky.towardsSun, frame.linesNumber % 1024);
         values.sun = wide(frame.sky.sun);
         values.ambient = wide(frame.sky.ambient);
-        values.fog = Vec4(frame.sky.fogStart, frame.sky.fogEnd, frame.black, 0);
+        values.fog = Vec4(frame.sky.fogStart, frame.sky.fogEnd, frame.black, frame.sky.ink);
         foreach (i, band; frame.sky.bands)
             values.bands[i] = wide(band);
         values.forward = wide(frame.camera.forward);
@@ -365,20 +385,26 @@ final class Renderer
             : material.noDepthWrite || material.blend > Blend.cutout ? DepthMode.test : DepthMode.testAndWrite;
         shape.vertexShader = import("shared.glsl") ~ import("model.vert");
         shape.fragmentShader = import("shared.glsl") ~ import("light.glsl") ~ import("model.frag");
-        shape.slots = [VertexSlot(Vertex.sizeof), VertexSlot(InstanceData.sizeof, true)];
-        shape.attributes = [
-            Attribute(0, 0, AttributeKind.float3, Vertex.position.offsetof),
-            Attribute(1, 0, AttributeKind.float3, Vertex.normal.offsetof),
-            Attribute(2, 0, AttributeKind.float2, Vertex.uv.offsetof),
-            Attribute(3, 1, AttributeKind.float4, 0),
-            Attribute(4, 1, AttributeKind.float4, 16),
-            Attribute(5, 1, AttributeKind.float4, 32),
-            Attribute(6, 1, AttributeKind.float4, InstanceData.look.offsetof),
-            Attribute(7, 0, AttributeKind.counts4, Vertex.bones.offsetof),
-            Attribute(8, 0, AttributeKind.bytes4, Vertex.weights.offsetof),
-        ];
-        return pipelines[key] = gpu.createPipeline(shape);
+        return pipelines[key] = gpu.createPipeline(ofModels(shape));
     }
+}
+
+/// The same corners for the body and its outline.
+private PipelineShape ofModels(PipelineShape shape)
+{
+    shape.slots = [VertexSlot(Vertex.sizeof), VertexSlot(InstanceData.sizeof, true)];
+    shape.attributes = [
+        Attribute(0, 0, AttributeKind.float3, Vertex.position.offsetof),
+        Attribute(1, 0, AttributeKind.float3, Vertex.normal.offsetof),
+        Attribute(2, 0, AttributeKind.float2, Vertex.uv.offsetof),
+        Attribute(3, 1, AttributeKind.float4, 0),
+        Attribute(4, 1, AttributeKind.float4, 16),
+        Attribute(5, 1, AttributeKind.float4, 32),
+        Attribute(6, 1, AttributeKind.float4, InstanceData.look.offsetof),
+        Attribute(7, 0, AttributeKind.counts4, Vertex.bones.offsetof),
+        Attribute(8, 0, AttributeKind.bytes4, Vertex.weights.offsetof),
+    ];
+    return shape;
 }
 
 private Vec4[3] rowsOf(const ref Mat4 m) pure nothrow @nogc @safe

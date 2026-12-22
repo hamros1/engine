@@ -83,6 +83,7 @@ struct Sky
     /// Colours from straight above down to the horizon. The last is also the fog's.
     Vec3[6] bands;
     float fogStart = 0, fogEnd = 1;     /// in yards
+    float ink = 0;                      /// width of the outlines in pixels of a picture 900 high. Above 0 the light falls in two hard tones
 }
 
 /// What fills a texture that the model leaves open, such as the skin of a body.
@@ -117,6 +118,8 @@ struct Frame
 {
     Camera camera;
     bool black;                 /// everything is black but white instances and bright effects
+    float lines = 0;            /// 0 to 1, speed lines from the edges of the picture towards its middle
+    uint linesNumber;           /// a new number is a new drawing of them
     Sky sky;
     const(Instance)[] instances;
     const(GroundMark)[] marks;

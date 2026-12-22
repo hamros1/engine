@@ -46,7 +46,7 @@ flinch = flinchCritical
 [living_weapon_burst]
 spell = living_weapon_burst
 aim = aimWide
-launch = castBurst
+launch = castWide
 flinch = flinchFighting
 
 [living_weapon_pin]
@@ -131,7 +131,7 @@ launch = castRise
 [living_weapon_graft]
 spell = living_weapon_graft
 aim = aimAtOne
-launch = castPalm
+launch = castCall
 
 [living_weapon_thread]
 spell = living_weapon_thread
@@ -309,11 +309,11 @@ launch = castPalm
 
 [curse_ward]
 spell = curse_ward
-launch = castShield
+launch = castCall
 
 [curse_tithe]
 spell = curse_tithe
-launch = castClutch
+launch = castSkyward
 
 [curse_cleanse]
 spell = curse_cleanse
@@ -330,7 +330,7 @@ flinch = flinchFighting
 
 [psychic_shield]
 spell = psychic_shield
-launch = castShield
+launch = castCall
 
 [psychic_rescue]
 spell = psychic_rescue

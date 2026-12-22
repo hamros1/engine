@@ -48,7 +48,7 @@ package struct Bodies
         foreach (ref row; scene.bodies)
             if (row.class_ == melee || row.class_ == caster)
                 result.sides ~= Side(assemble(content.files, looks.motions, row, scene.heldItems,
-                    (path, mesh) => Fill.init), row.class_, barOf(looks, row.class_));
+                    (path, mesh, colour) => Fill.init), row.class_, barOf(looks, row.class_));
         assert(result.sides.length == 2 && result.sides[0].class_ == melee);
         result.head = find(result.sides[1].fighter.bones, BoneRole.head);
         foreach (ref clip; result.sides[0].fighter.motions.entries[Motion.strikeDagger].variations)

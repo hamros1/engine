@@ -1,16 +1,25 @@
-# The neutral look
+# The look
 
-How the game looks until the gameplay has proved itself. The aim is a plain, ordinary world, like an unpainted
-architect's model: believable shapes and proportions, no style. It must be pleasant enough to play for hours and easy to replace.
+**Straight out of anime, taken to the extreme** (the user, 22 December 2026, about the black and white impact frame: "This is how things should look. Everything."). Choose the bold version and tune down after they have looked.
+This replaces the plain grey world for the set `free`. The shapes are still stand-ins; the drawing is ours:
+
+- **Two hard tones.** A surface is in light or in shadow, nothing between. Shadows are blue-violet, never grey. A body has a hard bright edge towards the sun.
+- **Ink.** Black outlines, `ink` pixels wide in a picture 900 high, thinner far away and about half as wide on places. It is the same model a little larger, seen from inside.
+- **Sky.** A burning evening, a huge sun low over the wall, and clouds in two flat tones with a black edge.
+- **Effects** in flat steps with hard edges, brightest in the middle.
+- **Speed lines** from the edges of the picture while your own great blow winds up and when a heavy one lands. Twelve new drawings a second. They stay out of the middle, where the fight is.
+- **Impact frame.** For 0.09 to 0.12 s all is black and the two fighters white. For ultimates and blows of 10% of all health or more, at most once in 3 s.
+
+`ink` in `daylight` turns the first four on. Without it the light is ordinary, as for the set `wow`. Lines, camera and impact frame follow `local/shake.txt`: at 0 there are none, for people who cannot bear flashes.
 
 **Stand-ins, since 19 December 2026:** the content set `free` uses assets that anyone may use, and `wow` reads the developer's own 3.3.5a client, whose files are never distributed.
 
-**Spell effects and glow are allowed** (the user, 19 December 2026), since the fight has to feel dramatic. Bodies and places stay plain until the fight is fun.
+**Spell effects and glow are allowed** (the user, 19 December 2026), since the fight has to feel dramatic. Bodies and places are stand-ins until we have our own.
 
 ## Characters
 
 - **One body for everyone:** an ordinary adult human with realistic proportions and smooth shading. No visible facets.
-- **One matte grey material.** No texture, outfit, hair or detailed face.
+- **One flat colour for each spec** (`colour` in `bodies`, ours): bone for the living weapon with blood-red blades, steel and orange for the machine, violet and pink for the psychic, near black, wine and moss for the curse user. No texture, outfit, hair or face yet.
 - **Equipment:** a plain weapon in the hand, when the character fights with one.
 - Creatures use the same body until a fight needs a different size or way of moving.
 - Who is who comes from the UI: a name and health bar overhead, and a thin ring under the target.
@@ -40,8 +49,8 @@ The same rule: ordinary things in their natural shape and size, without surface 
 | Trees, rocks | A few natural, realistic models, repeated and turned |
 | Buildings | Plain walls, roofs, doors and stairs at real size |
 | Water | A flat, still, slightly darker surface |
-| Sky and light | Even pale sky, one soft sun, soft shadows |
-| Material | Matte, in a narrow range of warm and cool greys, so ground, walls and characters separate |
+| Sky and light | As above |
+| Material | Flat. Ground and walls darker and greyer than the bodies, so that these stand out |
 
 - A character must always stand out from what is behind it, in sun and in shadow.
 - Place things because the fight needs cover, height or a route, never as decoration.
@@ -76,7 +85,10 @@ The legs keep following movement. Cancellation clears the pose and glow without 
 stay, so the knees bend; the shoulders draw back and tremble in the last fifth. A strike may go faster until it lands and then stands still in its end pose; running or the next ability ends
 that at once, an ordinary attack waits for it, and its number and sound with it (up to 0.15 s). Whoever is hit gives way in the direction of the blow, by how much of all their health it took. The slide is in the picture only: target circle, range and collision stay.
 They do so at the contact, also when the damage was known earlier. A freeze at contact holds all of it. A bend never leaps: a new one begins from where the last one has the body, and
-a cancelled strike lets go from there. For now only Slash, Impale, Strike and Debris have rows, and only their blows bend anybody.
+a cancelled strike lets go from there. Every ability has rows. A blow of 5% makes a stumble, 10% a fold and 18% throws the body 1.6 yards in the picture. The same rows widen the view and make the impact frame.
+
+**Every class stands in its own way** (`stance` in `class_looks`): living weapon low, machine with its fists up, psychic calm, curse user bent forward. Within a spec each ability has a movement of its own; only Release rises as the ultimates do.
+**The camera** comes closer while your own ultimate or great blow winds up (`closer` in `visual_kits`, percent) and widens when it lands (`widen`, `widenMs`). `blackMs` is the impact frame.
 
 A timed strike takes over at the swing marker, holds just before contact
 for at most the row's hold time and passes the hit marker once on confirmation. When it replaces a swing, keep the

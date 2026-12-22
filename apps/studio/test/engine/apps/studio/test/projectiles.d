@@ -39,7 +39,7 @@ unittest // At 19 yards, compare an uninterrupted flight with entry or removal o
     Side[] sides;
     foreach (ref row; scene.bodies)
         if (row.class_ == melee || row.class_ == caster)
-            sides ~= Side(assemble(content.files, looks.motions, row, scene.heldItems, (path, mesh) => Fill.init), row.class_);
+            sides ~= Side(assemble(content.files, looks.motions, row, scene.heldItems, (path, mesh, colour) => Fill.init), row.class_);
     Vec3[31] path; // 19 / 38 s is 30 ticks.
     foreach (change; 0 .. 3)
     {

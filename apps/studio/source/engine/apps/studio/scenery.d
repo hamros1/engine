@@ -26,7 +26,7 @@ import std.math : PI;
     @Ref!ClassDef ClassId class_;
     @MaxLength(80) string mesh;
     float eyes = 0, circle = 0;
-    ubyte grey;
+    Vec3 colour;
 }
 
 @Table("held_items") struct HeldItemDef
@@ -36,6 +36,7 @@ import std.math : PI;
     Hand hand;
     @MaxLength(80) string mesh;
     uint kind;                 /// WoW weapon subclass, as in weapon_motions
+    Vec3 colour;
 }
 
 /// A row can lay the same module end to end along either axis, e.g. a floor or wall.
@@ -55,12 +56,13 @@ import std.math : PI;
     @Key @Numbered uint id;
     Vec3 direction, sun, ambient, horizon, zenith;
     float fogStart = 0, fogEnd = 0;
+    float ink = 0;              /// as in Sky
 
     Sky sky() const
     {
         import engine.core.math : lerp;
 
-        Sky result = {towardsSun: normalized(direction), sun: sun, ambient: ambient, fogStart: fogStart, fogEnd: fogEnd};
+        Sky result = {towardsSun: normalized(direction), sun: sun, ambient: ambient, fogStart: fogStart, fogEnd: fogEnd, ink: ink};
         foreach (i, ref band; result.bands)
             band = lerp(zenith, horizon, float(i) / (result.bands.length - 1));
         return result;
@@ -77,10 +79,11 @@ struct SceneryTables
     DaylightDef[] daylight;
 }
 
-private Fill matte(Renderer renderer, string path, const Mesh mesh, ubyte grey)
+private Fill matte(Renderer renderer, string path, const Mesh mesh, Vec3 colour)
 {
-    const id = AssetId.of(text(path, " grey ", grey));
-    renderer.add(id, TextureData(PixelFormat.rgba8, 1, 1, [[grey, grey, grey, ubyte(255)]]), false, false);
+    const id = AssetId.of(text(path, " ", colour));
+    static ubyte part(float share) { return cast(ubyte)(share * 255 + 0.5f); }
+    renderer.add(id, TextureData(PixelFormat.rgba8, 1, 1, [[part(colour.x), part(colour.y), part(colour.z), ubyte(255)]]), false, false);
     renderer.add(AssetId.of(path), mesh.model, [id]);
     return Fill(TextureSlot.other, id);
 }
@@ -93,7 +96,7 @@ Place placeOf(Renderer renderer, FileSource files, CollisionMap collision, const
     foreach (ref row; rows)
     {
         if (row.mesh !in fills)
-            fills[row.mesh] = matte(renderer, row.mesh, readMesh(files.read(row.mesh)), row.grey);
+            fills[row.mesh] = matte(renderer, row.mesh, readMesh(files.read(row.mesh)), Vec3(1, 1, 1) * (row.grey / 255f));
         const turn = Quat.around(Vec3(0, 0, 1), row.turn * (PI / 180));
         foreach (x; 0 .. row.columns)
             foreach (y; 0 .. row.rows)
@@ -109,17 +112,17 @@ Place placeOf(Renderer renderer, FileSource files, CollisionMap collision, const
 Fighter* loadBody(Renderer renderer, FileSource files, const MotionDef[] motions, const ref BodyDef def,
     const HeldItemDef[] items)
 {
-    return assemble(files, motions, def, items, (name, mesh) => matte(renderer, name, mesh, def.grey));
+    return assemble(files, motions, def, items, (name, mesh, colour) => matte(renderer, name, mesh, colour));
 }
 
 package Fighter* assemble(FileSource files, const MotionDef[] motions, const ref BodyDef def,
-    const HeldItemDef[] items, scope Fill delegate(string, const Mesh) upload)
+    const HeldItemDef[] items, scope Fill delegate(string, const Mesh, Vec3) upload)
 {
     auto mesh = readMesh(files.read(def.mesh));
     auto fighter = new Fighter;
     fighter.handPoints = [Point.rightHand, Point.leftHand];
     fighter.model = AssetId.of(def.mesh);
-    fighter.fills = [upload(def.mesh, mesh)];
+    fighter.fills = [upload(def.mesh, mesh, def.colour)];
     fighter.attachments = mesh.model.attachments;
     fighter.weapons[] = noWeapon;
     foreach (ref item; items)
@@ -132,7 +135,7 @@ package Fighter* assemble(FileSource files, const MotionDef[] motions, const ref
         auto weapon = readMesh(files.read(item.mesh));
         if (weapon.bones.length || item.kind == noWeapon)
             throw new Exception(text("expected a rigid weapon for ", item.mesh));
-        Instance held = {model: AssetId.of(item.mesh), fills: [upload(item.mesh, weapon)]};
+        Instance held = {model: AssetId.of(item.mesh), fills: [upload(item.mesh, weapon, item.colour)]};
         fighter.attach(point, held, weapon.model.vertices);
         fighter.weapons[item.hand] = item.kind;
     }

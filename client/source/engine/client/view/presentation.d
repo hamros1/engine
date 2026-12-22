@@ -366,6 +366,8 @@ final class Presentation
         visuals.shake.apply(frame.camera, shakeScale);
         visuals.drama.apply(frame.camera, feet(own) + Vec3(0, 0, sides[own.value - 1].fighter.eyes), shakeScale);
         frame.black = visuals.drama.black(shakeScale);
+        frame.lines = visuals.drama.lines(shakeScale);
+        frame.linesNumber = visuals.drama.drawing;
         if (candidates.length < sides.length)
             candidates.length = sides.length;
         auto visible = candidatesOf(world, own, candidates);

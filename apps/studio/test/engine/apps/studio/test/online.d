@@ -98,7 +98,7 @@ package final class Pair
             foreach (ref body_; scene.bodies)
                 if (body_.class_ == first || body_.class_ == second)
                 {
-                    auto fighter = assemble(files, looks.motions, body_, scene.heldItems, (path, mesh) => Fill.init);
+                    auto fighter = assemble(files, looks.motions, body_, scene.heldItems, (path, mesh, colour) => Fill.init);
                     sides ~= Side(fighter, body_.class_, barOf(looks, body_.class_));
                 }
         }

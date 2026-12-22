@@ -188,7 +188,6 @@ Without `local/content.txt` the set is `wow`: WoW's Rogue and Mage with pictures
 | Under delay your own growths can look one higher than they are for a moment after a spend | Recorded once with Energy, not looked for since |
 | The run leans forward but is not low: the importer leaves out how the hips sink ([IDEAS](IDEAS.md)) | Pictures |
 | The practice opponent plays without delay from a network, spends its growths too early to Harden well, hardly ever gets to use System Crash or Domain, and its caster loses most fights against its melee | Code |
-| The wind-ups of Beam and Open Core look alike in the body, and so do Lash, Infest and the bare fist | Rows |
 
 `docs/audit/rhythm.sha256` and `receive-order.sha256` hold recordings from before this branch. Messages and movements have changed since, so new ones are needed before the next comparison.
 
@@ -202,7 +201,7 @@ Each audit begins with what it answers. **Read the audit before writing code for
 | Movement, maps, sight, stealth | [3](audit/audit-3-world.md), [our movement](audit/movement-foundation.md) | Yes |
 | Creatures; items | [4](audit/audit-4-creatures.md), [5](audit/audit-5-items.md) | For later |
 | Groups, queues, battlegrounds, rating, WoW's interface | [6](audit/audit-6-social.md) | Yes |
-| Animation; rendering and file formats | [7](audit/audit-7-animation.md), [9](audit/audit-9-rendering.md) | Partly: no shaders, water or particles |
+| Animation; rendering and file formats | [7](audit/audit-7-animation.md), [9](audit/audit-9-rendering.md) | Partly: water and particles not. Our ink and flat light are our own, not WoW's |
 | Messages, login, encryption | [8](audit/audit-8-connection.md) | Yes |
 | Interface toolkit; what to build next in it | [10](audit/audit-10-interface.md), [28](audit/audit-28-ui-and-social-hub.md), [tooltips](audit/tooltips.md) | Partly: text input for East Asia, gamepad |
 | Feel, sound, effects, heavy hits, lit buttons | [11](audit/audit-11-feel.md), [20](audit/audit-20-modern-hits.md), [21](audit/audit-21-button-glow.md) | Yes |

@@ -157,3 +157,21 @@ unittest // Impale stopped by a step in its last tenth of a second: the body let
     pair.run(30);
     assert(!fight.visuals.has(Kind.flash) && !fight.bendOf(first).any);
 }
+
+unittest // Within a spec no two abilities on the bar share a launch movement. Only Release rises as the ultimates do.
+{
+    import std.algorithm : canFind;
+    const looks = Content.named("../..", "free").load!LookTables;
+    foreach (id; 3 .. 13)
+    {
+        Motion[] seen;
+        foreach (ref button; looks.bars)
+            foreach (ref row; looks.spellMotions)
+                if (button.class_.value == id && row.spell == button.spell && row.spell != SpellId(195) && row.launch != Motion.init)
+                {
+                    assert(!seen.canFind(row.launch), text(id, " ", button.spell, " ", row.launch));
+                    seen ~= row.launch;
+                }
+        assert(seen.length >= 4, text(id));
+    }
+}
