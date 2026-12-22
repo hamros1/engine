@@ -1889,12 +1889,7 @@ spell = living_weapon_last_bite
 kind = schoolDamage
 targets.shape = target
 perPowerPoint = 600
-
-[living_weapon_last_bite_2]
-spell = living_weapon_last_bite
-kind = heal
-targets.shape = caster
-perPowerPoint = 300
+healsBack = 50
 
 [living_weapon_flying_cuts_1]
 spell = living_weapon_flying_cuts

@@ -245,7 +245,7 @@ machine_afterburner
 machine_two_wires
 machine_alarm
 machine_shutdown
-# The living weapon's melee, made again. The user agreed on 22 December 2026 to PLANS.md, section 13. grind_bite, bone_hit and thorns_hit are parts of theirs
+# The living weapon's melee, made again. The user agreed on 22 December 2026 to PLANS.md, section 13. grind_bite, bone_hit and thorns_hit were agreed the same day
 living_weapon_change_shape
 living_weapon_whip
 living_weapon_drill

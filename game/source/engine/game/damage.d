@@ -86,7 +86,7 @@ DamageResult apply(World world, Hit hit) @safe
     if (lost > 0 && !hit.periodic && hit.spell && world.exists(hit.source))
     {
         import engine.game.burning : feed;
-        feed(world, world.unit(hit.source));
+        feed(world, world.unit(hit.source), hit.spell);
     }
     if (target.health == 0 && !saved(world, *target))
     {

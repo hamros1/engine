@@ -240,6 +240,19 @@ unittest // Two against two by the computer alone. The healer uses all it has, a
             assert(++steps < 60 * 600, text(mates, seed));
         }
     }
+    // Break Free needs a stun, which these fights may not have. So one is made.
+    auto w = new World(rules, buildCollision(content.load!MapTables), rules.tables.matchModes[0].id, 1);
+    foreach (side, class_; [healer, caster])
+        w.spawn(class_, 80, cast(ubyte) side, Body(Vec3(side ? 10 : -10, -3, 0), side ? PI : 0));
+    auto partner = drill(w, 1, UnitId(1));
+    foreach (i; 0 .. 100)
+    {
+        if (i == 30)
+            trigger(w, w.unit(UnitId(2)), SpellId(61), UnitId(1));      // Pin, 2 s
+        step(w, partner.think(w, UnitId(1)));
+        foreach (ref event; w.events)
+            event.match!((const CastLaunched go) { used[go.spell] = true; }, (const _) {});
+    }
     foreach (ref move; content.load!LookTables.practiceMoves)
         assert(move.practice != 4 || move.spell in used, text(move.spell));
 }

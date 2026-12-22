@@ -16,7 +16,7 @@ import engine.game.forms : cooldownKey;
 import engine.game.hit : isImmune, isSure, rollHelp, rollSpell;
 import engine.game.marks : pointsFor, spendMarks;
 import engine.game.modifiers : criticalDamageFactor, modified;
-import engine.game.places : goBack, leavesPlace, placeOf;
+import engine.game.places : goBack, leavesPlace, placeOf, stepsBehind;
 import engine.game.powers : costOf, gain, spend;
 import engine.game.procs : runHandProcs, runSpellProcs;
 import engine.game.rules : Rules;
@@ -57,8 +57,9 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
     if (!place)                         // coming back belongs to the same use
         payHealth(world, caster, spell);
     caster.hasFought = true;
-    if (world.rules.isHarmful(id))
-        caster.fresh = true;
+    import std.algorithm : canFind;
+    if (!caster.fresh.canFind(id))
+        caster.fresh ~= id;
     if (spell.gains)
         gain(world, caster, spell.power, spell.gains);
     import engine.game.uses : spendUse;
@@ -98,7 +99,6 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
     useCharges(world, caster, spell, began);
     if (bonuses.length)
     {
-        import std.algorithm : canFind;
         removeAuras(world, caster, AuraEnd.removed, (const ref aura) => bonuses.canFind(aura.series));
     }
     bool anyLanded, hitTarget;      // what a spell also does to its own caster always lands
@@ -269,11 +269,12 @@ private Projectile[] aim(World world, const ref Unit caster, const ref SpellDef 
     ubyte points) @safe
 {
     Projectile[] shots;
+    bool hastened;          // a power comes sooner once for each blow, not for each enemy
     const effects = world.rules.effectsOf(spell.id);
     const sure = isSure(world, caster, spell);
     foreach (ref unit; world.units)
     {
-        Impact impact = {comboPoints: points, sure: sure};
+        Impact impact = {comboPoints: points, sure: sure, aimed: unit.id == target};
         bool touches, helps;
         foreach (ref effect; effects)
         {
@@ -288,6 +289,12 @@ private Projectile[] aim(World world, const ref Unit caster, const ref SpellDef 
             impact.outcome = rollHelp(world, caster, unit, spell);
         else if (unit.id != caster.id)
             impact.outcome = rollSpell(world, caster, unit, spell);
+        foreach (i, ref effect; effects)
+            if (effect.kind == EffectKind.hastenPower && impact.reached[i])
+            {
+                impact.reached[i] = !hastened;
+                hastened |= impact.outcome.landed;
+            }
         const state = stateOf(world, caster, unit, spell);
         impact.critBonus = modified(world.rules, caster, spell, SpellProperty.critBonus, 100) / 100;
         foreach (ref effect; effects)
@@ -381,7 +388,8 @@ private void land(World world, ref Projectile shot, bool triggered) @safe
         shot.impact.outcome = Outcome.immune;
     import engine.game.wards : Counter, takeCounter;
     const rolled = shot.impact.outcome;
-    const answer = hostile && !triggered && rolled.landed && !shot.impact.sure ? takeCounter(world, *target, world.rules.needsTarget(spell.id)) : Counter.init;
+    const answer = hostile && !triggered && rolled.landed && !shot.impact.sure && !stepsBehind(world.rules, spell.id)
+        ? takeCounter(world, *target, shot.impact.aimed) : Counter.init;
     if (answer.taken)
         shot.impact.outcome = Outcome.countered;
     if (answer.locksMs)

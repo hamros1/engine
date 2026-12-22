@@ -589,7 +589,7 @@ auraText = {2.percent} slower.
 
 [living_weapon_grind]
 spell = living_weapon_grind
-text = Bites five times while you walk: {1.triggers.1.damage} damage each to everybody within {1.triggers.1.radius} in front of you.
+text = Bites every {1.period} for {duration} while you walk: {1.triggers.1.damage} damage each to everybody within {1.triggers.1.radius} in front of you.
 auraText = Grinding everybody in front.
 
 [living_weapon_haul]

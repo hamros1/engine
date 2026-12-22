@@ -211,7 +211,7 @@ struct Unit
     Aura[] auras;
     Cast cast_;                     /// spell is none when not casting
     float held = 0;                 /// how much of the time that it could be held, during its launch
-    bool fresh;                     /// an ability of its own that harms has drawn no blood yet
+    SpellId[] fresh;                /// abilities of its own that harm and have drawn no blood yet
     WaitingStop waitingStop;
     Cast queued;                    /// tried again as soon as it can start
     Tick globalCooldownEnds;

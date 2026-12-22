@@ -47,7 +47,7 @@ CastFailure whyNoPlace(const World world, const ref Unit unit, SpellId spell)
     return length(place.at - unit.body_.position) > def.returns ? CastFailure.outOfRange : CastFailure.none;
 }
 
-private bool stepsBehind(const Rules rules, SpellId spell)
+package bool stepsBehind(const Rules rules, SpellId spell)
 {
     return rules.effectsOf(spell).canFind!(row => row.kind == EffectKind.stepBehind);
 }

@@ -244,10 +244,11 @@ unittest // Overgrowth burns 10 Strain each second. A Slash that costs health gi
         assert(abs(strain - (shield ? 84.67 : 92.19)) < 0.02, text(strain));      // 92 steps, and 8 less 6% for a Spirit of 4
         play(w, 59);
         w.unit(one).health = 100_000;
+        const before = w.unit(two).health;
         const left = w.unit(one).powers[Power.strain].whole;
         play(w, 1, use(one, overgrowth.value), order(one, StopAttack()));
         assert(w.unit(one).powers[Power.strain].whole == 0 && !has(w, one, overgrowth));
-        assert(abs(w.unit(one).health - 100_000 - left * 300 * 1.04) < 400, text(left, " ", w.unit(one).health));
+        assert(abs(w.unit(one).health - 100_000 - (before - w.unit(two).health) / 2) <= 1, text(w.unit(one).health));
         if (!shield)
             assert(abs(300_000 - w.unit(two).health - (16_000 + left * 600) * 1.04 * 1.3) < 1000, text(left, " ", w.unit(two).health));
     }

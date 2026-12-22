@@ -717,6 +717,8 @@ After Endeavor, whose own fire makes him slower (*My Hero Academia*, A), and the
 | Defence | **Field:** 3 s in which blows under 8% of your health do nothing. One that is greater breaks it and gets through. 40 s (the A.T. Field, *Evangelion*, A) | **Recoil:** when Barrier ends, a fifth of what it took strikes everybody in front of you (the Impact Dial, *One Piece*, B) |
 | Movement | **Blink:** 12 yards at once the way you run. 20 s (Shimazaki, *Mob Psycho 100*, A) | **Swap Back:** use Swap again within 4 s to return (ours) |
 
+**Pressure has two uses** (agreed by the user on 22 December 2026): 100 for Collapse or Breaking Point as above, or **50 for a stronger Gravity**, which first presses the enemy flat to the ground for 2 s, unable to act, and then slows and holds as above. The 2 s are a stun: Break Free ends them, and they share the stuns' diminishing returns. With less than 50, Gravity is as in the table. Both numbers are ours. After Fujitora, as Gravity itself. **Watch:** if nobody saves for Collapse any more, raise the price.
+
 **Dropped, because no source was found or it did not fit a machine:** Rising Kick, Ride and Storm after Luffy, Drop the Weights, Cool Head, Slab, Sphere, Splinters, and 100% as it was.
 
 ### What it needs, and how we judge it
@@ -864,7 +866,7 @@ PostgreSQL through `store`, and `characters` as the only writer. Tables: account
 
 Each step still gets its own page with every name, number and table before it is built.
 
-## 15. Page: boss fights out of anime, on server and client (proposal, not agreed)
+## 15. Boss fights out of anime, on server and client (direction agreed on 22 December 2026)
 
 22 December 2026, asked for by the user. An investigation of the code as it stands. **Every name and number is a proposal and ours, unless it says WoW.** Nothing is built.
 [Audit 17](audit/audit-17-npc-spells.md) has what WoW's bosses *do*. This page is about how one is made.
@@ -927,7 +929,7 @@ All three were checked through search summaries, not by watching the episodes. H
 ### Order, and how we judge it
 
 1. **Now:** the living weapon, then the psychic.
-2. **Trial: fight A in the training room,** offline, alone or with a friend on the server. Two phases, five attacks, one great change of form. Small to medium, since it needs neither the village nor units that come later. It also answers the open question from before, whether one boss is fun here.
+2. **Trial: fight A in the training room,** offline, for one player. Two phases, five attacks, one great change of form. Small to medium, since it needs neither the village nor units that come later. It also answers the open question from before, whether one boss is fun here.
 3. If it is: the general parts (script, cues, boss bar) are finished on it, after §14 step 1. Then fight B, for two.
 4. Fight C last. It is the most spectacular and by far the most work.
 
@@ -935,8 +937,10 @@ All three were checked through search summaries, not by watching the episodes. H
 - **Keep bosses if** the user wants to try again after losing. **Drop them if** the best way to play is the same as against another player, only longer.
 - **Danger:** a boss needs its own body and movements to look like anime, and those are art. The trial uses what we have, larger, with shapes made in code.
 
-### Questions for the user
+### Answered by the user on 22 December 2026
 
-1. Is fight A the right first one?
-2. For how many: one or two at first, as proposed, or a whole group?
-3. The trial after the psychic, and before the village?
+1. **Fight A, "it adapts", is the first.**
+2. **For one player.**
+3. **The trial comes after the psychic and before the village.**
+
+It still gets its own page with every name, number and table before it is built.

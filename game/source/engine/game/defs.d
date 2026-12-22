@@ -292,6 +292,7 @@ struct TargetRule
     float attackPowerPerComboMin = 0, attackPowerPerComboMax = 0;
     bool atMaxStacks;
     bool spreadsAttackPower;    /// that share is for the whole duration, not for each period
+    float healsBack = 0;        /// ours, schoolDamage: this many percent of the health that it takes heal the caster
     float grows = 0;            /// ours, periodicDamage: each tick is so much stronger than the one before
     bool frontOnly;             /// ours, absorb: only what comes from in front of its unit
     bool sendsBack;             /// ours, counter: and the ability strikes whoever used it. After Spell Reflection 23920

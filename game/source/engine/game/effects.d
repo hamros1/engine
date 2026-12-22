@@ -44,6 +44,8 @@ void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell
             const result = apply(world, hit);
             if (result.landed && force.distance && target.alive)
                 offerForce(world, target, force);
+            if (effect.healsBack && result.lost)
+                heal(world, caster.id, caster, spell.id, result.lost * effect.healsBack / 100, Outcome.hit, false);
             break;
         case EffectKind.pull:
         case EffectKind.knockBack:
@@ -104,7 +106,9 @@ void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell
         case EffectKind.removeMechanics:
             const mechanics = effect.mechanics;
             removeAuras(world, target, AuraEnd.removed,
-                (const ref aura) => mechanics.has(world.rules.spell(aura.spell).mechanic));
+                (const ref aura) => mechanics.has(world.rules.spell(aura.spell).mechanic)
+                    // what somebody holds on you slows as well, and has no mechanic, since no stat makes it shorter
+                    || mechanics.has(Mechanic.snare) && aura.caster != target.id && aura.effects.canFind!((ref const e) => world.rules.effect(e.def).aura == AuraKind.speedDown));
             break;
     }
 }

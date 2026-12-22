@@ -544,12 +544,12 @@ a line that is full can no longer be left, whatever the delay.
 ## Shapes, sure blows and things that are fed (ours)
 
 - **`shape`** (WoW's aura 36): a unit has only the last one. TrinityCore and AzerothCore also take off every other shape when one goes on (`HandleAuraModShapeshift`). The buttons of a shape are `overrides`, as above. `ownCooldown`: this form does not share the button's.
-- **`sure`:** the next spells in `affects` cannot be avoided, countered or eaten. Shields still count. WoW has an attribute for it on the spell (0x200000). In the emulators such a spell can still miss; ours cannot.
+- **`sure`:** the next spells in `affects` cannot be avoided or countered. (Nothing eats a melee blow anyway.) Shields still count. WoW has an attribute for it on the spell (0x200000). In the emulators such a spell can still miss; ours cannot.
 - **`holdMs`:** a cast can go on for so much longer and is stronger for it, up to `heldMost`. A second press lets go.
-- **`burns`** takes a power each second and ends when no whole point is left. `feeds`: each ability that draws blood gives some back, but only while there is a whole point. `leavesCost`: the power is needed at the start and not taken, since the aura burns it.
+- **`burns`** takes a power each second and ends when no whole point is left. `feeds`: each ability that draws blood gives some back once, also through its aura or its place, but only while there is a whole point. Meanwhile damage dealt or taken adds nothing to that power. `leavesCost`: the power is needed at the start and not taken, since the aura burns it.
 - **`bleedOut`:** all ticks that the caster's bleeding still has, at once, and the bleeding is over. `needsBleeding`: refused without one. **`opensWounds`:** an enemy who bleeds from the unit and leaps or dashes sets off a spell on itself.
 - **`stepBehind`** (after Shadowstep 36554): behind the target, if it is in a zone with `steps` of the same button. The player then looks where the target looks.
-- **`strikesBack`:** a blow from within the range of its spell sets that off on the attacker. **`aimedOnly`** on a counter: it takes only what was aimed at its unit, and gives nothing. **Shape `line`:** every enemy between the caster and the target, and on to `radius`.
+- **`strikesBack`:** a blow from within the range of its spell sets that off on the attacker. A blow that breaks shields first is not answered when the shield was the condition. **`aimedOnly`** on a counter: it takes only what was aimed at its unit, not what passes on its way to another, and gives nothing. **`healsBack`:** a share of the health that a blow takes heals the caster. **Shape `line`:** every enemy between the caster and the target, and on to `radius`.
 
 ## Healing and friends
 

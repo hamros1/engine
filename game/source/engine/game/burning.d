@@ -9,6 +9,7 @@ import engine.game.events : AuraEnd;
 import engine.game.powers : gain;
 import engine.game.unit;
 import engine.game.world : World;
+import std.algorithm : countUntil;
 
 @safe:
 
@@ -48,12 +49,16 @@ void updateBurning(World world, ref Unit unit)
     removeAura(world, unit, aura, AuraEnd.expired);
 }
 
-/// A blow of an ability has cost an enemy health. Only the first of each ability feeds, and nothing feeds what has just been used up.
-void feed(World world, ref Unit source)
+/// This blow has cost an enemy health. Only the first of each ability feeds, also when a place or an aura of it strikes, and nothing feeds what
+/// has just been used up.
+void feed(World world, ref Unit source, SpellId blow)
 {
+    const from = source.fresh.countUntil!(ability => world.rules.strikesWith(ability, blow));
+    if (from < 0)
+        return;
+    source.fresh = source.fresh[0 .. from] ~ source.fresh[from + 1 .. $];
     uint aura;
     const burn = burnOf(world, source, aura);
-    if (burn && source.fresh && source.alive && source.powers[burn.power].whole)
+    if (burn && source.alive && source.powers[burn.power].whole)
         gain(world, source, burn.power, burn.feeds);
-    source.fresh = false;
 }

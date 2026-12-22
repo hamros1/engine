@@ -438,7 +438,12 @@ final class Models
         ControlView[] views;
         if (!hasAura(world, unit, AuraKind.revealed))
             return views;
-        foreach (id; buttonsOf(world.rules, unit.class_, unit.level))
+        import std.algorithm : canFind;
+        auto buttons = buttonsOf(world.rules, unit.class_, unit.level);
+        foreach (ref spell; world.rules.tables.spells)      // and what a button becomes, when that has a time of its own
+            if (spell.flags.has(SpellFlag.ownCooldown) && buttons.canFind(spell.formOf))
+                buttons ~= spell.id;
+        foreach (id; buttons)
             if (!world.rules.spell(id).flags.has(SpellFlag.oncePerMatch))
                 if (const look = looks.spell(id))
                 {

@@ -475,12 +475,12 @@ count = 3
 width = 0.1
 length = 0.55
 
-[growth_blades_4]
+[growth_blades_4]  # All four: amber as the open eyes, so that the enemy sees it too
 kit = growth_blades
 kind = crystal
 point = forearms
-colour = 255, 60, 60
-edgeColour = 120, 0, 24
+colour = 255, 190, 40
+edgeColour = 200, 40, 10
 minStacks = 4
 count = 4
 width = 0.1

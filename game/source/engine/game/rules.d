@@ -207,6 +207,14 @@ final class Rules
         return false;
     }
 
+    /// The spells through which it can hurt somebody: itself, what its auras set off, and what its places do.
+    bool strikesWith(SpellId id, SpellId blow) const pure
+    {
+        import std.algorithm : any, among;
+        return id == blow || effectsOf(id).any!(row => row.triggerSpell == blow && row.aura != AuraKind.overrides)
+            || zonesOf(id).any!(zone => blow.among(zone.enemySpell, zone.litSpell, zone.endSpell, zone.touchSpell, zone.crossSpell, zone.useSpell) > 0);
+    }
+
     /// Is it for a chosen friend?
     bool helps(SpellId id) const pure
     {

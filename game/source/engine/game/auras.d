@@ -141,6 +141,14 @@ void applyAura(World world, UnitId caster, ref Unit target, const ref SpellDef s
             if (ownStacks)
                 due = aura.effects.map!(effect => effect.nextPeriod).array;
         }
+    // Ours. What strikes again and again around its own unit goes on when it is used once more, and nothing of the first is lost.
+    if (!stacking && target.id == caster && effects.any!((ref const e) => world.rules.effect(e.def).aura == AuraKind.periodicTrigger))
+        foreach (ref aura; target.auras)
+            if (aura.spell == spellId && aura.ends > world.now)
+            {
+                duration = duration + (aura.ends - world.now);
+                due = aura.effects.map!(effect => effect.nextPeriod).array;
+            }
     foreach (ref effect; effects)
         effect.amount = stackAmount(spell, world.rules.effect(effect.def), effect.amount, stacks);
     removeAuras(world, target, AuraEnd.replaced,

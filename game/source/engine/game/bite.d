@@ -6,7 +6,6 @@ import engine.game.channel : heldBy, letGo;
 import engine.game.defs;
 import engine.game.effects : uninterrupted;
 import engine.game.events : AuraEnd;
-import engine.game.hit : isSure;
 import engine.game.launch : forfeit, trigger;
 import engine.game.unit;
 import engine.game.world : World;
@@ -16,7 +15,7 @@ import engine.game.world : World;
 /// What a silence would not stop is not eaten, nor is a way to move that needs no wind-up.
 private bool tastes(const World world, const ref Unit unit, const ref SpellDef spell)
 {
-    return spell.flags.has(SpellFlag.silenceable) && (unit.isCasting || !world.rules.displacement(spell.id)) && !uninterrupted(world, unit) && !isSure(world, unit, spell);
+    return spell.flags.has(SpellFlag.silenceable) && (unit.isCasting || !world.rules.displacement(spell.id)) && !uninterrupted(world, unit);
 }
 
 /// Whoever ate it, or nobody.
