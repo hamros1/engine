@@ -89,6 +89,7 @@ struct CastPrediction
     private Submission[] uncertain;
     private CastBar[] waiting;
     private CastBar confirmed;
+    private uint stopping;             /// the visible cast that the player gave up, until the server says so
     private double fillPerMs = 0;      /// rate at confirmation, before any timing corrections
 
 @safe:
@@ -112,9 +113,18 @@ struct CastPrediction
         return shown.spell || uncertain.length;
     }
 
+    /// What the player asks next no longer has this cast in its way: the server reads the stop first.
+    bool isStopping() const
+    {
+        const bar = shown;
+        return bar.spell && bar.request == stopping;
+    }
+
     uint[] cancellations()
     {
         const bar = shown;
+        if (bar.spell)
+            stopping = bar.request;
         uint[] requests;
         foreach (ref press; uncertain)
         {
@@ -286,6 +296,18 @@ version (unittest) private bool near(double a, double b) @safe pure nothrow @nog
     }
     bar.over();
     assert(bar.filled(12_101) == 0);
+}
+
+@safe unittest // A cast that was given up is no longer in the way, but the next one is.
+{
+    CastPrediction casts;
+    casts.press(1, SpellId(2), 2000, 1500, 0);
+    casts.answer(1, true);
+    assert(!casts.isStopping && casts.cancellations == [1] && casts.isStopping);
+    casts.over(true, 1);
+    assert(!casts.isStopping);
+    casts.press(2, SpellId(2), 2000, 1500, 100);
+    assert(!casts.isStopping);
 }
 
 @safe unittest // a refusal takes back only what that press began

@@ -1,6 +1,7 @@
 /// The window with all abilities of the player, after WoW's SpellBookFrame, and the ability that hangs on the pointer.
 module engine.client.spellbook;
 
+import engine.client.bars : Placed;
 import engine.core.math : Vec2, Vec4;
 import engine.scene.frame : AssetId;
 import engine.ui.ui : Ui, WidgetId;
@@ -82,10 +83,11 @@ final class SpellBook
     }
 }
 
-/// An ability on its way to another place.
+/// An ability or a macro on its way to another place.
 struct Carried
 {
-    uint spell;                     /// 0: nothing
+    Placed what;
+    string picture;                 /// of a macro
     private WidgetId root;
 
     this(Ui ui)
@@ -97,12 +99,15 @@ struct Carried
     {
         import std.math : isNaN;
 
-        ui[root].shown = spell && !isNaN(pointer[0]);
+        ui[root].shown = what && !isNaN(pointer[0]);
         if (!ui[root].shown)
             return;
         foreach (ref one; book)
-            if (one.spell == spell)
-                ui[ui.part(root, "icon")].picture = AssetId.of(one.picture);
+            if (what.spell && one.spell == what.spell.value)
+                picture = one.picture;
+        ui[ui.part(root, "icon")].shown = picture.length > 0;
+        if (picture.length)
+            ui[ui.part(root, "icon")].picture = AssetId.of(picture);
         ui[root].offset = Vec2(pointer[0], -pointer[1]) * (1 / ui.unit);
     }
 }

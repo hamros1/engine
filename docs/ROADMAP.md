@@ -41,13 +41,17 @@ Then each row below is a small batch of its own.
 
 1. The practice opponent, kept small. **Built 21 December 2026**, the user has not played it yet. Not tried with 100 ms delay.
 2. Mouse and keys. **Part A built 22 December 2026, to be played:** clickable buttons and frames, and the **focus**. **Part B built the same day, to be played:** keys changed in the game, two for each command, and a small menu on Escape.
-3. **Part A built 22 December 2026, to be played:** the spellbook, and abilities that can be moved on the bar. Part B, approved: **macros** in `local/macros.txt`, 36 shared and 18 for a character, 255 characters. Commands `/cast`, `/stopcasting`, `/target`, `/focus`, `/startattack`; conditions `@focus`, `@target`, `@player`, `mod`, `help`, `harm`, `exists`, `dead`. A mistake is refused when saving. Needs text input.
-4. Talents: the window and the three choices during a match.
-5. The fight interface, from the addons in [IDEAS.md](IDEAS.md): frames for allies and enemies, stuns and roots, diminishing returns, casts. Here the bar itself also becomes movable (agreed 22 December 2026).
-6. **Ground zones** (added by the user, 22 December 2026): circles, rings and lines that stay, grow or move. Many of the boss mechanics in [IDEAS.md](IDEAS.md) need them. Which ability comes first goes on the page.
-7. 2v2 with computer players.
+3. **Part A built 22 December 2026, to be played:** the spellbook, and abilities that can be moved on the bar. **Part B built, to be played:** macros, with a window from the Escape menu.
+4. **Pulls and wall hits.** Impale and Open Core against a wall, Overgrowth grabs, Harden fills Strain.
+5. **Ground zones, first half:** circles and lines with a delay. Open Core as a line, the pieces of a broken Harden.
+6. Talents: the window and the choices during a match, with a Beam that starts while moving and patient armour.
+7. The fight interface, from the addons in [IDEAS.md](IDEAS.md): frames for allies and enemies, stuns and roots, diminishing returns, casts. Here the bar itself also becomes movable.
+8. Tethers and charges: the snapping tether, The Hunt, Break free.
+9. Heat, and with it the first new character: the machine body, melee.
+10. Healing, the living weapon's healer and 2v2 with computer players.
+11. The rest, in the order of [PLANS.md](PLANS.md): the machine's caster, the curse user, the psychic, control point, wind.
 
-The user wants all ideas reviewed and built as soon as possible, and bad ones removed later (22 December 2026). [PLANS.md](PLANS.md) reviews each idea, says what server and client need, and proposes a faster order. **The proposed order and its ten decisions are not agreed yet.**
+The user wants all ideas reviewed and built as soon as possible, and bad ones removed later. [PLANS.md](PLANS.md) says for each idea what server and client need. **The user agreed to this order and to its four drops on 22 December 2026,** and the same day asked Claude to work on alone, deciding, building and pushing. What was chosen without asking stands in [PLANS.md](PLANS.md#6-chosen-while-the-user-was-away), to be looked through afterwards.
 
 | What | Finished when |
 |---|---|

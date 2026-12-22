@@ -33,9 +33,9 @@ package final class Table
     Pair pair;
     Fight fight;
 
-    this(bool delayed, float apart = 10)
+    this(bool delayed, float apart = 10, string ownBars = "", string ownMacros = "")
     {
-        pair = new Pair(delayed, caster, melee, apart, "free");
+        pair = new Pair(delayed, caster, melee, apart, "free", ownBars: ownBars, ownMacros: ownMacros);
         fight = pair.windows[0];
         const rows = Content.named("../..", "free").load!LookTables;
         fight.display.resize(1600, 900, testFonts(rows));

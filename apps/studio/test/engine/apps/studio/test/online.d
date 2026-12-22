@@ -3,11 +3,12 @@ module engine.apps.studio.test.online;
 
 import engine.apps.studio.fight : Fight;
 import engine.client.online : Online;
-import engine.apps.studio.screen : barsOf, hudOf, looksOf;
+import engine.apps.studio.screen : barsOf, hudOf, looksOf, macrosOf;
 import engine.apps.studio.sound : soundsOf;
 import engine.apps.studio.tables : barOf, LookTables, spellNamesIn, visualsOf;
 import engine.client.view.fighter : Fighter, Side;
 import engine.apps.studio.world : Place;
+import engine.apps.studio.test.tooltips : testFonts;
 import engine.assets.content : Content;
 import engine.assets.animation : Bone, BoneMotion, BoneRole, Clip, Marker;
 import engine.assets.sound : SoundData;
@@ -55,7 +56,7 @@ package final class Pair
 
     this(bool delayed, ClassId first = rogue, ClassId second = mage, float apart = 32, string set = "", Side[] sides = null,
         ulong battleSeed = 2, bool reverse = false, float rightFacing = float.nan, float leftX = float.nan,
-        bool helloAtZero = false, string ownBars = "")
+        bool helloAtZero = false, string ownBars = "", string ownMacros = "")
     {
         // Match a recording with the handshake already at the gate at step zero.
         if (helloAtZero)
@@ -123,7 +124,11 @@ package final class Pair
                 looks.marks[0].picture, soundsOf(looks), speaker, connections[i], visualsOf(looks));
             auto bars = barsOf(looks, content);
             bars.load(ownBars);
-            fight.useBars(bars);
+            auto macros = macrosOf(looks, content);
+            macros.load(ownMacros);
+            if (ownMacros.length)       // their names are cut to fit, which needs letters
+                fight.display.resize(1600, 900, testFonts(looks));
+            fight.useBars(bars, macros);
         }
         if (helloAtZero)
         {

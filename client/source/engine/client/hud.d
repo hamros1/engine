@@ -7,6 +7,8 @@ import engine.client.buttons;
 import engine.client.castbar : CastBar;
 import engine.client.errorlines : ErrorLines;
 import engine.client.input.bindings : Bindings, Chord;
+import engine.client.macros : Macros;
+import engine.client.macrowindow : MacroWindow;
 import engine.client.menu : Menu;
 import engine.client.models : Models;
 import engine.client.otherframe : OtherFrame;
@@ -16,6 +18,7 @@ import engine.client.unitframe : UnitFrame;
 import engine.client.worldtext : Number, NumberKind;
 import engine.core.input : InputEvent;
 import engine.core.math : Mat4, Vec2, Vec3, Vec4;
+import engine.game.defs : ClassId;
 import engine.scene.flat : DrawList, Quad;
 import engine.scene.font : Font;
 import engine.scene.frame : AssetId;
@@ -29,10 +32,10 @@ import std.math : abs, ceil, round, sqrt;
 /// Something of the interface that takes a click.
 struct Spot
 {
-    enum Kind : ubyte { none, button, frame, option, entry, carried }
+    enum Kind : ubyte { none, button, frame, option, entry, carried, macro_ }
 
     Kind kind;
-    size_t slot;            /// of a button, or the number of an option of the menu or of an entry in the book
+    size_t slot;            /// of a button, or the number of an option of the menu, an entry in the book or something in the window for macros
     FrameOf frame;
 }
 
@@ -47,6 +50,7 @@ final class Hud
     Bindings bindings;                      /// the player's keys
     Menu menu;
     SpellBook book;
+    MacroWindow macros;
     Carried carried;                        /// the ability on the pointer
     private uint namedKeys = uint.max;      /// the change of the keys that the buttons show
     private const TextStyleId[string] styleNames;
@@ -94,7 +98,8 @@ final class Hud
             button.create(ui, bar, i);
         errors = ErrorLines(ui);
         book = new SpellBook(ui);
-        menu = new Menu(ui, bindings, book);
+        macros = new MacroWindow(ui, new Macros);
+        menu = new Menu(ui, bindings, book, macros);
         carried = Carried(ui);
     }
 
@@ -197,7 +202,7 @@ final class Hud
 
     bool menuTakes(const InputEvent event, Chord chord)
     {
-        return menu.takes(ui, event, chord);
+        return macros.takes(ui, event) || menu.takes(ui, event, chord);
     }
 
     void openMenu()
@@ -212,17 +217,28 @@ final class Hud
         return sqrt(x * x + y * y) >= window.y * 0.01f / 0.6f;
     }
 
-    /// Says whether it was open.
-    bool closeBook()
+    /// Says whether one was open. As in WoW all go at once.
+    bool closeWindows()
     {
-        const open = book.isOpen;
+        const open = book.isOpen || macros.isOpen;
         book.open(ui, false);
+        macros.open(ui, false);
         return open;
     }
 
     void toggleBook()
     {
         book.open(ui, !book.isOpen);
+    }
+
+    void clickMacros(size_t number, float[2] at)
+    {
+        macros.click(ui, number, at);
+    }
+
+    void beginMacros(ClassId class_)
+    {
+        macros.begin(ui, class_);
     }
 
     void choose(size_t option)
@@ -244,6 +260,8 @@ final class Hud
             return Spot(Spot.Kind.option, option);
         if (book.find(root, option))
             return Spot(Spot.Kind.entry, option);
+        if (macros.find(ui, root, [x, y], option))
+            return Spot(Spot.Kind.macro_, option);
         const frame = root == player.root ? FrameOf.player : root == target.root ? FrameOf.target : FrameOf.focus;
         return Spot(Spot.Kind.frame, 0, frame);
     }
@@ -267,6 +285,7 @@ final class Hud
                 button.name(ui, bindings.slotLabel(i));
         namedKeys = bindings.changes;
         book.show(ui, view.book, pointerPosition, [colour("white"), colour("title"), colour("grey")]);
+        macros.show(ui, view.macros, view.book, pointerPosition, seconds, [colour("grey"), colour("white"), colour("title")]);
         carried.show(ui, view.book, pointerPosition);
         menu.show(ui, pointerPosition, [colour("white"), colour("title"), colour("grey")]);
         showPlayerAuras(ui, playerAuras, view.player.auras);
@@ -345,7 +364,7 @@ final class Hud
             one.draw(window, font("damage"), quads);
         }
         auto list = drawButtons(ui, buttons, quads, colour("casting"), colour("white"));
-        if (models && !carried.spell)
+        if (models && !carried.what)
             tooltip.showTooltip(list, ui, window, pointerPosition, models, book, buttons, playerAuras, target.auras, focus.auras);
         return list;
     }

@@ -173,6 +173,8 @@ final class Window
                     keys[code] = KeyState.up;
                 break;
             }
+            if (down)
+                write(event.key);
             const state = down ? KeyState.down : KeyState.up;
             if (keys[code] == state)
                 break;
@@ -227,6 +229,20 @@ final class Window
         default:
             break;
         }
+    }
+
+    /// X gives Latin-1. Letters that take two keys, such as an accent and an e, are not put together.
+    private void write(ref XKeyEvent key)
+    {
+        if (!display)
+            return;
+        char[8] letters;
+        foreach (letter; letters[0 .. XLookupString(&key, letters.ptr, letters.length, null, null)])
+            if (isWritten(letter))
+            {
+                InputEvent result = {kind: InputEvent.Kind.text, letter: letter};
+                events ~= result;
+            }
     }
 
     // A window can gain focus again without any motion since the last crossing.
@@ -325,6 +341,17 @@ final class Window
         auto mask = XIEventMask(allMasterDevices, bits.length, bits.ptr);
         XISelectEvents(display, root, &mask, 1);
     }
+}
+
+/// Of the control letters only those that change a text: Control and S gives one too.
+private bool isWritten(ubyte letter) pure nothrow @nogc @safe
+{
+    return letter == '\b' || letter == '\r' || letter == 0x7F || letter >= ' ' && letter < 0x7F || letter >= 0xA0;
+}
+
+unittest
+{
+    assert(isWritten('@') && isWritten(0xE5) && isWritten('\b') && !isWritten(0x13) && !isWritten(0x1B) && !isWritten(0x85));
 }
 
 unittest // A crossing need not come with motion. Refocusing outside must not revive the last position.

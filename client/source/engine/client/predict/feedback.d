@@ -68,6 +68,13 @@ struct Feedback
         MoveInput travelInput = MoveInput.init)
     {
         auto caster = world.unit(own);
+        if (caster.isCasting && client.world.casts.isStopping)
+        {
+            import engine.game.unit : Cast;
+
+            caster.cast_ = Cast.init;                   // as the server's stopCast does
+            caster.globalCooldownEnds = world.now;
+        }
         const reason = whyNot(world, caster, spell, target, false, false, travelInput);
         const displacement = world.rules.displacement(spell);
         if (displacement && !world.rules.needsTarget(spell) && !travels(travelInput.buttons))

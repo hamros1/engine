@@ -181,6 +181,7 @@ int XFreeCursor(Display*, Id);
 int XQueryExtension(Display*, const(char)*, int*, int*, int*);
 int XGetEventData(Display*, XGenericEventCookie*);
 void XFreeEventData(Display*, XGenericEventCookie*);
+int XLookupString(XKeyEvent*, char*, int, c_ulong*, void*);
 int XkbSetDetectableAutoRepeat(Display*, int, int*);
 
 int XISelectEvents(Display*, Id, XIEventMask*, int);

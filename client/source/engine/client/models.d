@@ -19,6 +19,7 @@ import engine.game.world : World;
 import engine.ui.defs : ColourDef, ColourId;
 import engine.uimodel.views;
 import std.sumtype : match;
+import std.uni : sicmp;
 
 @Table("spell_looks") struct SpellLookDef
 {
@@ -218,9 +219,9 @@ final class Models
 
     /// Online, use the bar that already tracks confirmations and refusals by request.
     ScreenView connected(const World world, UnitId own, UnitId target, UnitId focus, const ref SpellId[12] bar,
-        PlateChoice plates, const string[] names, const CastBar shown, double now)
+        PlateChoice plates, const string[] names, const CastBar shown, double now, const UnitId[] targets = null)
     {
-        auto screen = view(world, own, target, focus, bar, plates, false);
+        auto screen = view(world, own, target, focus, bar, plates, false, targets);
         screen.player.name = names[own.value - 1];
         if (screen.hasTarget)
             screen.target.name = names[target.value - 1];
@@ -248,9 +249,9 @@ final class Models
         return screen;
     }
 
-    /// Friends and enemies say whose plates show.
+    /// Friends and enemies say whose plates show. Targets are those of each place on the bar, when they are not all the same.
     ScreenView view(const World world, UnitId own, UnitId target, UnitId focus, const ref SpellId[12] bar, PlateChoice plates,
-        bool includeGlobal = true)
+        bool includeGlobal = true, const UnitId[] targets = null)
     {
         if (spans.length > 500)
             foreach (key; spans.keys)
@@ -274,7 +275,7 @@ final class Models
                 screen.plates ~= plateOf(world, other, unit, target);
         foreach (i, id; bar)
             if (id)
-                screen.slots[i] = slotOf(world, unit, target, id, includeGlobal);
+                screen.slots[i] = slotOf(world, unit, targets.length ? targets[i] : target, id, includeGlobal);
         screen.book = bookOf(world.rules, unit.class_, unit.level);
         return screen;
     }
@@ -289,6 +290,23 @@ final class Models
                     book ~= BookView(row.spell.value, look.title, look.picture, rules.isPassive(row.spell),
                         rules.directionalSpell(class_, level) == row.spell);
         return book;
+    }
+
+    /// The ability that this class calls so. Large and small letters are the same, as in WoW.
+    SpellId named(const Rules rules, ClassId class_, const(char)[] title) const
+    {
+        foreach (ref row; rules.tables.classSpells)
+            if (row.class_ == class_)
+                if (const look = looks.spell(row.spell))
+                    if (!sicmp(look.title, title))
+                        return row.spell;
+        return SpellId.init;
+    }
+
+    string pictureOf(SpellId spell) const
+    {
+        const look = looks.spell(spell);
+        return look ? look.picture : "";
     }
 
     /// The HUD asks only about the icon under the pointer. The index is in view order,

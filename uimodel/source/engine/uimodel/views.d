@@ -50,6 +50,13 @@ struct SlotView
     float cooldownLeft = 0, cooldownTotal = 0;
     bool glows;
     string uses;                    /// empty when the spell has no store, "0" when spent
+    string name;                    /// of a macro
+}
+
+/// One macro in its window. Without a name there is none.
+struct MacroView
+{
+    string name, picture;
 }
 
 /// One ability in the book.
@@ -87,6 +94,7 @@ struct ScreenView
     ubyte comboPoints;              /// of the player on this target
     SlotView[12] slots;
     BookView[] book;
+    MacroView[] macros;             /// only while their window is open
 }
 
 /// Whose frame it is.

@@ -32,12 +32,14 @@ struct InputEvent
         pointer,                /// x, y: place in the window, from the top left
         turn,                   /// x, y: way of the captured mouse, not limited by the screen
         resized, focusLost, closed, pointerLeft,
+        text,                   /// letter: as the person's own keyboard writes it, again and again while the key is held. Also \b, \r and \x7f
     }
 
     Kind kind;
     Key key;
     MouseButton button;
     float x = 0, y = 0;
+    dchar letter = 0;
 }
 
 unittest // a few numbers from the standard table

@@ -9,6 +9,7 @@ import engine.assets.texture : PixelFormat, TextureData;
 import engine.client.bars : Bars;
 import engine.client.hud : Hud;
 import engine.client.input.bindings : Bindings;
+import engine.client.macros : Macros;
 import engine.client.models : Looks;
 import engine.formats.blp : readBlp;
 import engine.platform.fonts : drawGlyphs;
@@ -32,6 +33,14 @@ Bars barsOf(const LookTables tables, const Content content)
     import std.array : array;
 
     return new Bars(content.namesIn("classes"), content.namesIn("spells"), tables.spells.map!(row => row.id).array);
+}
+
+Macros macrosOf(const LookTables tables, const Content content)
+{
+    import std.algorithm : map;
+    import std.array : array;
+
+    return new Macros(content.namesIn("classes"), content.namesIn("spells"), tables.spells.map!(row => row.id).array);
 }
 
 /// The keys at the start. The player's own come from a file of this machine.
@@ -94,6 +103,7 @@ struct FontMaker
         dchar[] letters;
         foreach (dchar letter; ' ' .. '~' + 1)
             letters ~= letter;
+        letters ~= "åäöÅÄÖéÉüÜ"d;         // for names that the player writes
         Font[] fonts;
         foreach (i, ref style; styles)
         {

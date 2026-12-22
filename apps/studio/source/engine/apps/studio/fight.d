@@ -6,11 +6,12 @@ import engine.apps.studio.partner : Partner;
 import engine.apps.studio.practice : Practice;
 import engine.client.view.fighter : Fighter, Side;
 import engine.apps.studio.world : Place;
-import engine.client.bars : Bars;
+import engine.client.bars : Bar, Bars;
 import engine.client.camera : FollowCamera;
 import engine.client.hud : Hud;
 import engine.client.play : Play;
 import engine.client.tooltips : Tooltips;
+import engine.client.macros : Macros;
 import engine.client.models : Looks;
 import engine.client.sounds : Cue, SoundTables;
 import engine.client.speaker : Speaker;
@@ -86,10 +87,11 @@ final class Fight
         }
     }
 
-    /// The bars that the player made earlier.
-    void useBars(Bars bars)
+    /// The bars and macros that the player made earlier.
+    void useBars(Bars bars, Macros macros)
     {
         play.bars = bars;
+        play.useMacros(macros);
         if (!online)
             play.fillBar(sides[play.own.value - 1].bar);
     }
@@ -221,7 +223,8 @@ final class Fight
     {
         if (online)
             return online.screen(play);
-        return play.presentation.models.view(play.world, play.own, play.targeting.target, play.targeting.focus, play.bar, play.actions.plates);
+        return play.macroUse.screen((const ref abilities, targets) => play.presentation.models.view(play.world, play.own, play.targeting.target,
+            play.targeting.focus, abilities, play.actions.plates, true, targets));
     }
 
     /// Report notices at their original points within a step.
@@ -291,9 +294,9 @@ final class Fight
 
     package Visuals visuals() { return play.presentation.visuals; }
 
-    package const(SpellId)[] bar() const
+    package const(Bar) bar() const
     {
-        return play.bar[];
+        return play.bar;
     }
 
     package inout(Hud) display() inout

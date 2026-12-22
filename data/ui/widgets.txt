@@ -656,6 +656,16 @@ offset = -2, 2
 style = count
 side = right
 
+[actionButton_name]   # WoW's $parentName: 36 wide
+screen = actionButton
+name = name
+kind = text
+raise = 3
+layer = overlay
+point = bottom
+offset = 0, 2
+style = smallWhite
+
 [targetAura_root]
 screen = targetAura
 name = root
@@ -1143,7 +1153,7 @@ kind = frame
 strata = dialog
 hidden = true
 clickable = true
-size = 195, 154
+size = 195, 188
 point = center
 
 [menu_edge]
@@ -1183,13 +1193,22 @@ point = top
 offset = 0, -42
 text = Spellbook
 
+[menu_macros]
+screen = menu
+name = macros
+kind = frame
+size = 144, 24
+point = top
+offset = 0, -76
+text = Macros
+
 [menu_keys]
 screen = menu
 name = keys
 kind = frame
 size = 144, 24
 point = top
-offset = 0, -76
+offset = 0, -110
 text = Key bindings
 
 [menu_leave]
@@ -1198,7 +1217,7 @@ name = leave
 kind = frame
 size = 144, 24
 point = top
-offset = 0, -110
+offset = 0, -144
 text = Leave
 
 [keys_root]
@@ -1501,3 +1520,438 @@ screen = carried
 name = icon
 kind = picture
 fill = true
+
+# The window for macros. Sizes are ours, near Blizzard_MacroUI.xml.
+[macros_root]
+screen = macros
+name = root
+kind = frame
+strata = dialog
+hidden = true
+clickable = true
+size = 372, 550
+point = right
+offset = -16, 60
+
+[macros_edge]
+screen = macros
+name = edge
+kind = picture
+fill = true
+colour = grey
+
+[macros_back]
+screen = macros
+name = back
+kind = picture
+layer = border
+point = topLeft
+offset = 1, -1
+point2 = bottomRight
+offset2 = -1, 1
+colour = panel
+
+[macros_title]
+screen = macros
+name = title
+kind = text
+layer = artwork
+point = top
+offset = 0, -14
+style = medium
+text = Macros
+
+[macros_everybody]
+screen = macros
+name = everybody
+kind = text
+layer = artwork
+point = topLeft
+offset = 15, -34
+style = small
+side = left
+text = Every class
+
+[macros_own]
+screen = macros
+name = own
+kind = text
+layer = artwork
+point = topLeft
+offset = 15, -206
+style = small
+side = left
+text = Only this class
+
+[macros_count]
+screen = macros
+name = count
+kind = text
+layer = artwork
+point = topLeft
+offset = 300, -308
+style = small
+side = left
+
+[macros_message]
+screen = macros
+name = message
+kind = text
+layer = artwork
+point = topLeft
+offset = 15, -494
+style = small
+side = left
+colour = error
+
+[macros_saved]
+screen = macros
+name = saved
+kind = text
+layer = artwork
+point = topLeft
+offset = 15, -494
+style = small
+side = left
+hidden = true
+text = Saved
+
+[macros_name]
+screen = macros
+name = name
+kind = text
+layer = artwork
+point = topLeft
+offset = 15, -494
+style = small
+side = left
+hidden = true
+text = A macro needs a name
+
+[macros_command]
+screen = macros
+name = command
+kind = text
+layer = artwork
+point = topLeft
+offset = 15, -494
+style = small
+side = left
+hidden = true
+text = Line {line}: there is no command {word}
+
+[macros_condition]
+screen = macros
+name = condition
+kind = text
+layer = artwork
+point = topLeft
+offset = 15, -494
+style = small
+side = left
+hidden = true
+text = Line {line}: there is no condition {word}
+
+[macros_bracket]
+screen = macros
+name = bracket
+kind = text
+layer = artwork
+point = topLeft
+offset = 15, -494
+style = small
+side = left
+hidden = true
+text = Line {line}: [ and ] must come in pairs, before the ability
+
+[macros_unit]
+screen = macros
+name = unit
+kind = text
+layer = artwork
+point = topLeft
+offset = 15, -494
+style = small
+side = left
+hidden = true
+text = Line {line}: only target, focus or player, not {word}
+
+[macros_ability]
+screen = macros
+name = ability
+kind = text
+layer = artwork
+point = topLeft
+offset = 15, -494
+style = small
+side = left
+hidden = true
+text = Line {line}: there is no ability {word}
+
+[macros_ownKey]
+screen = macros
+name = ownKey
+kind = text
+layer = artwork
+point = topLeft
+offset = 15, -494
+style = small
+side = left
+hidden = true
+text = Line {line}: {word} has its own key
+
+[macros_missing]
+screen = macros
+name = missing
+kind = text
+layer = artwork
+point = topLeft
+offset = 15, -494
+style = small
+side = left
+hidden = true
+text = Line {line}: which ability?
+
+[macros_extra]
+screen = macros
+name = extra
+kind = text
+layer = artwork
+point = topLeft
+offset = 15, -494
+style = small
+side = left
+hidden = true
+text = Line {line}: nothing can follow this command
+
+[macros_nameBox]
+screen = macros
+name = nameBox
+kind = picture
+layer = artwork
+size = 170, 22
+point = topLeft
+offset = 15, -304
+colour = grey
+
+[macros_nameBack]
+screen = macros
+name = nameBack
+kind = picture
+layer = overlay
+size = 168, 20
+point = topLeft
+offset = 16, -305
+colour = panel
+
+[macros_nameText]
+screen = macros
+name = nameText
+kind = text
+layer = highlight
+size = 160, 12
+point = topLeft
+offset = 20, -309
+style = medium
+side = left
+wraps = true
+
+[macros_nameCursor]
+screen = macros
+name = nameCursor
+kind = picture
+layer = highlight
+hidden = true
+size = 1, 12
+point = topLeft
+offset = 20, -309
+colour = white
+
+[macros_textBox]
+screen = macros
+name = textBox
+kind = picture
+layer = artwork
+size = 342, 130
+point = topLeft
+offset = 15, -360
+colour = grey
+
+[macros_textBack]
+screen = macros
+name = textBack
+kind = picture
+layer = overlay
+size = 340, 128
+point = topLeft
+offset = 16, -361
+colour = panel
+
+[macros_textText]
+screen = macros
+name = textText
+kind = text
+layer = highlight
+size = 332, 12
+point = topLeft
+offset = 20, -365
+style = medium
+side = left
+wraps = true
+
+[macros_textCursor]
+screen = macros
+name = textCursor
+kind = picture
+layer = highlight
+hidden = true
+size = 1, 12
+point = topLeft
+offset = 20, -365
+colour = white
+
+[macros_save]
+screen = macros
+name = save
+kind = frame
+size = 80, 24
+point = topLeft
+offset = 15, -512
+text = Save
+
+[macros_cancel]
+screen = macros
+name = cancel
+kind = frame
+size = 80, 24
+point = topLeft
+offset = 102, -512
+text = Undo
+
+[macros_remove]
+screen = macros
+name = remove
+kind = frame
+size = 80, 24
+point = topLeft
+offset = 190, -512
+text = Delete
+
+[macros_close]
+screen = macros
+name = close
+kind = frame
+size = 80, 24
+point = topLeft
+offset = 277, -512
+text = Close
+
+[macroCell_root]
+screen = macroCell
+name = root
+kind = frame
+strata = dialog
+size = 38, 38
+point = topLeft
+
+[macroCell_back]
+screen = macroCell
+name = back
+kind = picture
+size = 36, 36
+point = center
+colour = option
+
+[macroCell_icon]
+screen = macroCell
+name = icon
+kind = picture
+layer = border
+size = 36, 36
+point = center
+
+[macroCell_light]
+screen = macroCell
+name = light
+kind = picture
+layer = artwork
+hidden = true
+size = 36, 36
+point = center
+colour = optionLight
+adds = true
+
+[macroCell_chosen]
+screen = macroCell
+name = chosen
+kind = picture
+layer = artwork
+hidden = true
+size = 36, 3
+point = bottom
+colour = title
+
+[macroCell_name]
+screen = macroCell
+name = name
+kind = text
+layer = overlay
+point = bottom
+offset = 0, 4
+style = smallWhite
+
+[macroIcon_root]
+screen = macroIcon
+name = root
+kind = frame
+strata = dialog
+size = 20, 20
+point = topLeft
+offset = 15, -334
+
+[macroIcon_back]
+screen = macroIcon
+name = back
+kind = picture
+size = 18, 18
+point = center
+colour = option
+
+[macroIcon_icon]
+screen = macroIcon
+name = icon
+kind = picture
+layer = border
+size = 18, 18
+point = center
+
+[macroIcon_light]
+screen = macroIcon
+name = light
+kind = picture
+layer = artwork
+hidden = true
+size = 18, 18
+point = center
+colour = optionLight
+adds = true
+
+[macroIcon_chosen]
+screen = macroIcon
+name = chosen
+kind = picture
+layer = artwork
+hidden = true
+size = 18, 2
+point = bottom
+colour = title
+
+[macroIcon_auto]
+screen = macroIcon
+name = auto
+kind = text
+layer = overlay
+hidden = true
+point = center
+style = medium
+text = ?

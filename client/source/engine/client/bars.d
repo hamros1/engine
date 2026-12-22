@@ -1,10 +1,31 @@
 /// What lies on the player's action bar: the rows at the start, and what the player moved since. One bar for each class.
 module engine.client.bars;
 
+import engine.client.macros : Macros;
 import engine.game.defs : ClassId, SpellId;
 import engine.game.rules : Rules;
 
-alias Bar = SpellId[12];
+/// What lies in one place: an ability or a macro.
+struct Placed
+{
+    SpellId spell;
+    size_t macro_;                          /// its number, from 1
+
+    bool opCast(T : bool)() const
+    {
+        return spell || macro_;
+    }
+}
+
+alias Bar = Placed[12];
+
+Bar barWith(const SpellId[12] spells)
+{
+    Bar bar;
+    foreach (i, spell; spells)
+        bar[i].spell = spell;
+    return bar;
+}
 
 /// A passive ability and one that asks for a direction have no place on it.
 bool fitsBar(const Rules rules, ClassId class_, ubyte level, SpellId spell)
@@ -33,14 +54,30 @@ final class Bars
     }
 
     /// What the class may no longer have there is left out.
-    Bar of(ClassId class_, ubyte level, const Bar start, const Rules rules) const
+    Bar of(ClassId class_, ubyte level, const SpellId[12] start, const Rules rules, const Macros macros) const
     {
         const mine = class_ in own;
-        Bar bar = mine ? *mine : start;
-        foreach (ref spell; bar)
-            if (spell && !fitsBar(rules, class_, level, spell))
-                spell = SpellId.init;
+        Bar bar = mine ? *mine : barWith(start);
+        foreach (ref place; bar)
+            if (place.macro_ ? !macros.at(class_, place.macro_).name.length : place.spell && !fitsBar(rules, class_, level, place.spell))
+                place = Placed.init;
         return bar;
+    }
+
+    /// A macro is gone. One for everybody may lie on the bar of every class.
+    void forget(ClassId class_, size_t macro_)
+    {
+        bool changed;
+        foreach (whose, ref bar; own)
+            if (macro_ <= Macros.shared_ || whose == class_)
+                foreach (ref place; bar)
+                    if (place.macro_ == macro_)
+                    {
+                        place = Placed.init;
+                        changed = true;
+                    }
+        if (changed && classes.length)
+            store(save);
     }
 
     void keep(ClassId class_, const Bar bar)
@@ -54,14 +91,15 @@ final class Bars
     string save() const
     {
         import std.algorithm : countUntil;
+        import std.conv : text;
 
         string lines;
         foreach (i, name; classes)
             if (const bar = ClassId(cast(uint) i + 1) in own)
             {
                 lines ~= name ~ " =";
-                foreach (place, spell; *bar)
-                    lines ~= (place ? ", " : " ") ~ (spell ? spells[ids.countUntil(spell)] : "-");
+                foreach (number, place; *bar)
+                    lines ~= (number ? ", " : " ") ~ (place.macro_ ? text("macro ", place.macro_) : place ? spells[ids.countUntil(place.spell)] : "-");
                 lines ~= "\n";
             }
         return lines;
@@ -70,7 +108,8 @@ final class Bars
     /// Takes what save gave. A name that no longer exists leaves its place empty.
     void load(string source)
     {
-        import std.algorithm : countUntil, findSplit, splitter;
+        import std.algorithm : countUntil, findSplit, splitter, startsWith;
+        import std.conv : ConvException, to;
         import std.string : lineSplitter, strip;
 
         own = null;
@@ -84,9 +123,18 @@ final class Bars
             size_t place;
             foreach (name; parts[2].splitter(","))
             {
-                const spell = spells.countUntil(name.strip);
-                if (spell >= 0 && place < bar.length)
-                    bar[place] = ids[spell];
+                if (place == bar.length)
+                    break;
+                const word = name.strip;
+                const spell = spells.countUntil(word);
+                if (spell >= 0)
+                    bar[place].spell = ids[spell];
+                else if (word.startsWith("macro "))
+                    try
+                        bar[place].macro_ = word["macro ".length .. $].to!size_t;
+                    catch (ConvException)
+                    {
+                    }
                 place++;
             }
             own[ClassId(cast(uint) class_ + 1)] = bar;
@@ -100,8 +148,8 @@ unittest // Only a changed class is written. What is unknown leaves a gap, and n
     string kept;
     bars.store = (text) { kept = text; };
     Bar bar;
-    bar[1] = SpellId(59);
-    bar[11] = SpellId(53);
+    bar[1].spell = SpellId(59);
+    bar[11].spell = SpellId(53);
     bars.keep(ClassId(2), bar);
     assert(kept == "caster = -, beam, -, -, -, -, -, -, -, -, -, slash\n");
     auto other = new Bars(["melee", "caster"], ["slash", "beam"], [SpellId(53), SpellId(59)]);
@@ -109,4 +157,9 @@ unittest // Only a changed class is written. What is unknown leaves a gap, and n
     assert(other.save == kept);
     other.load("melee = gone, beam");
     assert(other.save == "melee = -, beam, -, -, -, -, -, -, -, -, -, -\n");
+    // A macro that is gone leaves its place, on every bar when it was for everybody.
+    other.load("melee = macro 3, macro 37, macro x\ncaster = macro 3, macro 37");
+    other.forget(ClassId(2), 37);
+    other.forget(ClassId(2), 3);
+    assert(other.save == "melee = -, macro 37, -, -, -, -, -, -, -, -, -, -\ncaster = -, -, -, -, -, -, -, -, -, -, -, -\n");
 }

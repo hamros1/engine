@@ -1,6 +1,6 @@
 # Implementation plans for all liked ideas
 
-Made on 22 December 2026 by reading the code at commit 8056085, for all ideas in [IDEAS.md](IDEAS.md) and [DESIGN.md](DESIGN.md). **A proposal: nothing here is agreed** except what DESIGN.md says. Nothing was built or tried, and claims about the code are checked again when a batch begins.
+Made on 22 December 2026 by reading the code at commit 8056085, for all ideas in [IDEAS.md](IDEAS.md) and [DESIGN.md](DESIGN.md). **The user agreed to the order and to dropping four ideas on 22 December 2026.** Names and numbers were not on that page: see the last section. Nothing was built or tried, and claims about the code are checked again when a batch begins.
 
 - **WoW numbers:** they come from `docs/IDEAS.md` and audits 17–18. I did not look them up again.
 - **"Ours":** marks my suggestion. Where no number is given it is a number to decide.
@@ -359,3 +359,9 @@ Made on 22 December 2026 by reading the code at commit 8056085, for all ideas in
 8. **Does cover block only shots and sight at first?** Recommend yes.
 9. **Can an ally refuse to be moved?** Recommend yes, by a setting that is on from the start.
 10. **Do you accept the drops:** spirit after death, two stored spells, punished for being far, true time change? Recommend yes.
+
+## 6. Chosen while the user was away
+
+On 22 December 2026 the user asked Claude to decide and build alone for some hours. Everything here can be changed or removed. **Look through it.**
+
+**Macros.** `no` in front of a condition, `mod:shift/ctrl/alt` and lines that begin with `-` or `#`, all as in WoW. `/target` and `/focus` take `target`, `focus` or `player`, no names of players. A macro without a chosen picture shows the ability that it would use now. Of several abilities that share the global cooldown one press uses only the first that can be used.

@@ -3,9 +3,15 @@ module engine.ui.wrap;
 
 import engine.scene.font : Font;
 
-/// Keep words intact. Use the same glyph advances for measuring and painting.
+/// Keep words intact. Use the same glyph advances for measuring and painting. A line break always begins a new line.
 const(char)[][] wrapText(const ref Font font, const(char)[] value, float width) @safe
 {
+    import std.string : indexOf;
+
+    const end = value.indexOf('\n');
+    if (end >= 0)
+        return (end ? wrapText(font, value[0 .. end], width) : [value[0 .. 0]])
+            ~ (end + 1 < value.length ? wrapText(font, value[end + 1 .. $], width) : [value[$ .. $]]);
     const(char)[][] lines;
     size_t start, last;
     foreach (i; 0 .. value.length + 1)
@@ -24,6 +30,16 @@ const(char)[][] wrapText(const ref Font font, const(char)[] value, float width) 
     return lines;
 }
 
+/// As much of it as fits, for a name on something small.
+const(char)[] cutText(const ref Font font, const(char)[] value, float width) @safe
+{
+    import std.utf : strideBack;
+
+    while (value.length && font.widthOf(value) > width)
+        value = value[0 .. $ - strideBack(value)];
+    return value;
+}
+
 @safe unittest // Fit on the word boundary, including the space, using the current font.
 {
     import engine.core.math : Vec4;
@@ -36,4 +52,6 @@ const(char)[][] wrapText(const ref Font font, const(char)[] value, float width) 
     assert(wrapText(font, "aa a a", 20) == ["aa", "a a"]);
     assert(wrapText(font, "aaa aa", 5) == ["aaa", "aa"]);
     assert(!wrapText(font, "", 10).length);
+    assert(wrapText(font, "aa a\n\na", 10) == ["aa", "a", "", "a"] && wrapText(font, "a\n", 10) == ["a", ""]);
+    assert(cutText(font, "aaa", 12) == "aa" && cutText(font, "aaa", 1) == "");
 }

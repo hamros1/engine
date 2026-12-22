@@ -6,7 +6,7 @@ import engine.apps.studio.practice : Practice;
 import engine.apps.studio.online : localServer;
 import engine.client.online : Online;
 import engine.apps.studio.png : toPng;
-import engine.apps.studio.screen : barsOf, bindingsOf, FontMaker, hudOf, loadPictures, looksOf;
+import engine.apps.studio.screen : barsOf, bindingsOf, FontMaker, hudOf, loadPictures, looksOf, macrosOf;
 import engine.apps.studio.scenery : loadBody, placeOf, SceneryTables;
 import engine.apps.studio.sound : soundsOf, speakerOf, toWav;
 import engine.apps.studio.tables : visualsOf, barOf, knownClass, LookTables, spellNamesIn;
@@ -204,7 +204,10 @@ int main(string[] arguments)
         auto bars = barsOf(looks, content);
         bars.load(localSetting(".", "bars"));
         bars.store = (text) => keepSetting(".", "bars", text);
-        fight.useBars(bars);
+        auto macros = macrosOf(looks, content);
+        macros.load(localSetting(".", "macros"));
+        macros.store = (text) => keepSetting(".", "macros", text);
+        fight.useBars(bars, macros);
         auto loudspeakers = loudspeakersFor(mixer);
         scope (exit)
             if (loudspeakers)

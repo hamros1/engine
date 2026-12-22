@@ -1,10 +1,12 @@
 /// Joins the player's actions, selection and presentation for one view of a fight.
 module engine.client.play;
 
-import engine.client.bars : Bar, Bars;
+import engine.client.bars : Bar, Bars, Placed;
 import engine.client.input.actions : Actions;
 import engine.client.input.bindings : Modifier;
 import engine.client.hud : Spot;
+import engine.client.macros : Macros;
+import engine.client.macrouse : MacroUse;
 import engine.client.targeting : candidatesOf, Targeting;
 import engine.client.view.presentation : Presentation;
 import engine.core.input : InputEvent, Key, MouseButton;
@@ -27,12 +29,14 @@ final class Play
     UnitId own;
     Bar bar;                    /// as the player has it now
     Bars bars;
+    MacroUse macroUse;
     Actions actions;
     Targeting targeting;
     Presentation presentation;
     Notice[] notices;
     bool unused;                /// the last press was a key without a command
     double elapsedSteps = 0;    /// includes the fraction between pictures
+    package bool canStop;       /// a cast of the player
     private Command[] waiting;
     private Spot[MouseButton.max + 1] taken;    /// by the interface, from the press to the release
     private float[2] pressedAt = 0; /// the left button
@@ -44,6 +48,14 @@ final class Play
         this.presentation = presentation;
         actions.bindings = presentation.hud.bindings;
         bars = new Bars;
+        macroUse = new MacroUse(this);
+        presentation.hud.macros.check = (title, everybody) => macroUse.check(title, everybody);
+        presentation.hud.macros.removed = (number) {
+            bars.forget(world.unit(own).class_, number);
+            foreach (ref place; bar)
+                if (place.macro_ == number)
+                    place = Placed.init;
+        };
     }
 
     float advance(double elapsed)
@@ -55,16 +67,29 @@ final class Play
     }
 
     /// The player's own bar, or else this one.
-    void fillBar(const Bar start)
+    void fillBar(const SpellId[12] start)
     {
         const unit = &world.unit(own);
-        bar = bars.of(unit.class_, unit.level, start, world.rules);
+        bar = bars.of(unit.class_, unit.level, start, world.rules, macros);
+        presentation.hud.beginMacros(unit.class_);
+    }
+
+    /// The macros that the player wrote earlier.
+    void useMacros(Macros macros)
+    {
+        presentation.hud.macros.macros = macros;
+    }
+
+    package inout(Macros) macros() inout
+    {
+        return presentation.hud.macros.macros;
     }
 
     /// Returns false when the player leaves by the menu.
     bool handle(const InputEvent event, bool canStop)
     {
         actions.hear(event);
+        this.canStop = canStop;
         unused = false;
         if (presentation.hud.menuTakes(event, actions.chordOf(event)))
             return true;
@@ -130,11 +155,11 @@ final class Play
         }
         if (event.kind == InputEvent.Kind.keyDown && event.key == Key.escape)
         {
-            if (presentation.hud.carried.spell)
-                presentation.hud.carried.spell = 0;     // ours. The order of the rest is WoW's, ToggleGameMenu
+            if (presentation.hud.carried.what)
+                presentation.hud.carried.what = Placed.init;     // ours. The order of the rest is WoW's, ToggleGameMenu
             else if (canStop)
                 give(StopCasting());
-            else if (presentation.hud.closeBook())
+            else if (presentation.hud.closeWindows())
             {
             }
             else if (targeting.target)
@@ -162,11 +187,13 @@ final class Play
         const spot = presentation.hud.spotAt(event.x, event.y);
         if (down)
         {
-            taken[event.button] = actions.controls.wantsMouse ? Spot.init : presentation.hud.carried.spell ? Spot(Spot.Kind.carried) : spot;
+            if (spot.kind != Spot.Kind.macro_)
+                presentation.hud.macros.leave();
+            taken[event.button] = actions.controls.wantsMouse ? Spot.init : presentation.hud.carried.what ? Spot(Spot.Kind.carried) : spot;
             if (event.button == MouseButton.left)
             {
                 pressedAt = [event.x, event.y];
-                mayDrag = spot.kind == Spot.Kind.entry || spot.kind == Spot.Kind.button && actions.holds(Modifier.shift);
+                mayDrag = spot.kind == Spot.Kind.entry || spot.kind == Spot.Kind.macro_ && presentation.hud.macros.macroAt(spot.slot) || spot.kind == Spot.Kind.button && actions.holds(Modifier.shift);
             }
             return taken[event.button].kind != Spot.Kind.none;
         }
@@ -193,6 +220,8 @@ final class Play
             if (entry && entry.movable)
                 use(SpellId(entry.spell), actions.wantsFocus);
         }
+        else if (spot.kind == Spot.Kind.macro_)
+            presentation.hud.clickMacros(spot.slot, [event.x, event.y]);
         else if (event.button == MouseButton.left)
             select(spot.frame == FrameOf.player ? own : spot.frame == FrameOf.target ? targeting.target : targeting.focus);
         return true;
@@ -208,14 +237,18 @@ final class Play
             const entry = presentation.hud.book.at(spot.slot);
             if (!entry || !entry.movable)
                 return;
-            carried.spell = entry.spell;
+            carried.what = Placed(SpellId(entry.spell));
+        }
+        else if (spot.kind == Spot.Kind.macro_)
+        {
+            carry(Placed(SpellId.init, presentation.hud.macros.macroAt(spot.slot)));
         }
         else
         {
             if (!bar[spot.slot])
                 return;
-            carried.spell = bar[spot.slot].value;
-            place(spot.slot, SpellId.init);
+            carry(bar[spot.slot]);
+            place(spot.slot, Placed.init);
         }
         taken[MouseButton.left] = Spot(Spot.Kind.carried);
     }
@@ -224,29 +257,39 @@ final class Play
     private void putDown(Spot spot)
     {
         auto carried = &presentation.hud.carried;
-        const spell = SpellId(carried.spell);
-        carried.spell = 0;
-        if (!spell || spot.kind != Spot.Kind.button)
+        const what = carried.what;
+        carried.what = Placed.init;
+        if (!what || spot.kind != Spot.Kind.button)
             return;
         const old = bar[spot.slot];
-        place(spot.slot, spell);
-        if (old != spell)
-            carried.spell = old.value;
+        place(spot.slot, what);
+        if (old != what)
+            carry(old);
     }
 
-    private void place(size_t slot, SpellId spell)
+    private void carry(Placed what)
     {
-        bar[slot] = spell;
+        presentation.hud.carried.what = what;
+        if (what.macro_)
+            presentation.hud.carried.picture = macroUse.pictureOf(macros.at(world.unit(own).class_, what.macro_));
+    }
+
+    private void place(size_t slot, Placed what)
+    {
+        bar[slot] = what;
         bars.keep(world.unit(own).class_, bar);
     }
 
     private void press(size_t slot, bool atFocus)
     {
         presentation.hud.press(slot);
-        use(bar[slot], atFocus);
+        if (bar[slot].macro_)
+            macroUse.run(macros.at(world.unit(own).class_, bar[slot].macro_));
+        else
+            use(bar[slot].spell, atFocus);
     }
 
-    private void give(T)(T action)
+    package void give(T)(T action)
     {
         waiting ~= Command(own, typeof(Command.action)(action));
     }
@@ -270,7 +313,7 @@ final class Play
         return found;
     }
 
-    private void select(UnitId target)
+    package void select(UnitId target)
     {
         if (targeting.select(target))
             changed();
@@ -296,7 +339,7 @@ final class Play
     }
 
     /// As in WoW, whoever attacks nobody gets the nearest enemy.
-    private void attack()
+    package void attack()
     {
         if (hasEnemy || next(false))
             give(StartAttack(targeting.target));
@@ -305,11 +348,15 @@ final class Play
     /// At the focus the target stays, and without a focus the spell has nobody to go to.
     private void use(SpellId spell, bool atFocus)
     {
-        if (!spell)
-            return;
-        if (world.rules.spell(spell).flags.has(SpellFlag.startsAttack) && !atFocus && !hasEnemy)
+        if (spell)
+            use(spell, atFocus ? targeting.focus : targeting.target, !atFocus);
+    }
+
+    package void use(SpellId spell, UnitId at, bool atTarget)
+    {
+        if (atTarget && world.rules.spell(spell).flags.has(SpellFlag.startsAttack) && !hasEnemy)
             next(false);
-        give(UseSpell(spell, atFocus ? targeting.focus : targeting.target));
+        give(UseSpell(spell, atTarget ? targeting.target : at));
     }
 
     void click()

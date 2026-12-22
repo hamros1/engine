@@ -335,7 +335,7 @@ final class Online
 
     ScreenView screen(Play play)
     {
-        return play.presentation.models.connected(play.world, play.own, play.targeting.target, play.targeting.focus, play.bar, play.actions.plates,
-            view.names, client.world.casts.shown, client.nowMs);
+        return play.macroUse.screen((const ref abilities, targets) => play.presentation.models.connected(play.world, play.own, play.targeting.target,
+            play.targeting.focus, abilities, play.actions.plates, view.names, client.world.casts.shown, client.nowMs, targets));
     }
 }
