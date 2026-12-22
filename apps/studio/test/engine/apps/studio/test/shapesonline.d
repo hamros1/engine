@@ -48,7 +48,7 @@ unittest // After a change the three buttons light, and the great one is Reap at
                 asked ~= decode!(wire.CastSpell)(event.body_).spell;
     });
     assert(asked.length == 2, text(asked));
-    assert(server.unit(one).powers[Power.growths].whole == 0 && server.unit(two).health < 300_000 - 40_000, text(server.unit(two).health));
+    assert(server.unit(one).powers[Power.growths].whole == 0 && server.unit(two).health < 300_000 - 25_000, text(server.unit(two).health));
     assert(slots()[2].picture != before && !slots()[2].glows && !pair.connections[0].unconfirmed);
 }
 
@@ -107,9 +107,9 @@ unittest // Out of the bones behind the other, and looking at its back: the next
 {
     World server;
     auto pair = ready(8, server);
-    press(pair, Key.equals);
+    press(pair, Key.digit4);
     pair.run(75);
-    press(pair, Key.equals);
+    press(pair, Key.digit4);
     pair.run(60);
     const a = server.unit(one).body_, b = server.unit(two).body_;
     assert(abs(a.position.x - b.position.x) < 2.1f && abs(a.position.x - b.position.x) > 1.5f, text(a.position, b.position));

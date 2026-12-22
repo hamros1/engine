@@ -88,7 +88,7 @@ unittest // Last Bite heals by half of what it takes. Nothing for biting an empt
         play(w, 1, use(one, overgrowth.value), order(one, StopAttack()));
         const lost = before - w.unit(two).health;
         assert(abs(w.unit(one).health - 100_000 - lost / 2) <= 1, text(mode, lost, " ", w.unit(one).health));
-        assert(mode == "bare" ? lost > 60_000 : mode == "skin" ? !lost : lost < 20_000, text(mode, lost));
+        assert(mode == "bare" ? lost > 40_000 : mode == "skin" ? !lost : lost < 20_000, text(mode, lost));
     }
 }
 
@@ -103,7 +103,7 @@ unittest // An empty skin takes what is aimed at it. A Crack at somebody else pa
     trigger(w, w.unit(two), skin, two);
     play(w, 60);
     amounts(w, 1, slash, crack);
-    assert(!has(w, two, skin) && w.unit(two).health == 300_000 - 13_520);
+    assert(!has(w, two, skin) && w.unit(two).health == 300_000 - 8320);
 
     w = shaped(0, 9);
     amounts(w, 60, forest, bone);
@@ -146,7 +146,7 @@ unittest // Two with Thorns and Harden: a blow is answered once, and the answer 
 
 unittest // Shed Skin also ends the slow of a Wire, which somebody else holds and which has no mechanic.
 {
-    auto w = duel(weapon);
+    auto w = with_(weapon, skin);
     trigger(w, w.unit(two), SpellId(116), one);
     assert(hasAura(w, w.unit(one), AuraKind.speedDown));
     play(w, 1, order(one, UseSpell(skin)));

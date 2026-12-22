@@ -59,9 +59,6 @@ id = 29
 [living_weapon_dash]
 id = 30
 
-[machine_wave]  # Shock Palm's, inside an enemy
-id = 31
-
 [machine_grapple]
 id = 32
 

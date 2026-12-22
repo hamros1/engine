@@ -182,11 +182,11 @@ unittest // Whoever runs is caught at the first look beyond 8 yards, one in 6 st
     assert(gap(hidden) == 12);
 
     auto bound = grown(7);
-    trigger(bound, bound.unit(one), SpellId(56), two);
+    trigger(bound, bound.unit(one), SpellId(78), two);
     bound.unit(two).body_.position.x = -8;
     play(bound, 60);
     assert(gap(bound) == 12);
-    removeAuras(bound, bound.unit(two), AuraEnd.removed, (const ref aura) => aura.spell == SpellId(56));
+    removeAuras(bound, bound.unit(two), AuraEnd.removed, (const ref aura) => aura.spell == SpellId(78));
     play(bound, 40);
     assert(abs(gap(bound) - 1.5f) < 0.0001f);
 }

@@ -19,7 +19,7 @@ import std.sumtype : match;
 
 private enum melee = ClassId(3), caster = ClassId(4);
 private enum first = UnitId(1), other = UnitId(2);
-private enum bind = SpellId(56);
+private enum rend = SpellId(54);
 
 private void tap(Pair pair, size_t i, Key key)
 {
@@ -60,7 +60,7 @@ unittest // Both players run east from a three and a half yard gap. Keep each li
         const target = pair.connections[c].client.world.area.you;
         const id = link.view.local(target);
         const self = world.unit(link.view.own);
-        const reason = whyNot(world, self, bind, id, false);
+        const reason = whyNot(world, self, rend, id, false);
         const expected = moveM == moveC ? 1 : 0;
         const request = moveM ? 2 : 1;
         assert(!picture.own.movementUncertain);
@@ -78,18 +78,18 @@ unittest // Both players run east from a three and a half yard gap. Keep each li
             assert(!reason);
         else
         {
-            // Both run, so Bind reaches 5 + 8/3 yards. Behind counts before too far.
+            // Both run, so Rend reaches 5 + 8/3 yards. Behind counts before too far.
             const late = delay && moveC;    // 5.125 yards in this view, 8.4 on the server
             assert(reason == (moveM ? CastFailure.notFacing : late ? CastFailure.none : CastFailure.outOfRange));
             if (late)
             {
-                tap(pair, m, Key.digit4);
+                tap(pair, m, Key.digit2);
                 uint refusals;
                 foreach (_; 0 .. 30)
                 {
                     pair.run(1);
                     foreach (answer; picture.answers)
-                        refusals += answer.spell == bind.value && answer.result == wire.CastResult.outOfRange;
+                        refusals += answer.spell == rend.value && answer.result == wire.CastResult.outOfRange;
                 }
                 assert(refusals == 1);
                 continue;
@@ -97,13 +97,13 @@ unittest // Both players run east from a three and a half yard gap. Keep each li
         }
 
         const power = pair.windows[m].screen.player.power;
-        tap(pair, m, Key.digit4);
+        tap(pair, m, Key.digit2);
         assert(picture.casts.canStop == conflict);
         const now = link.client.nowMs;
-        assert(picture.casts.shown.globalLeft(now) == (expected && !conflict ? (now + 1000) - now : 0));
+        assert(picture.casts.shown.globalLeft(now) == (expected && !conflict ? (now + 970) - now : 0));
         if (conflict)
         {
-            assert(!picture.casts.shown.spell && !pair.windows[m].screen.slots[3].cooldownLeft);
+            assert(!picture.casts.shown.spell && !pair.windows[m].screen.slots[1].cooldownLeft);
             assert(pair.windows[m].screen.player.power == power && world.unit(id).body_.position.x == start + 9.375f);
         }
 
@@ -118,7 +118,7 @@ unittest // Both players run east from a three and a half yard gap. Keep each li
                     if (event.op == Opcode.castSpell)
                     {
                         const cast_ = decode!(wire.CastSpell)(event.body_);
-                        assert(event.session == link.client.welcome.session && cast_.spell == bind.value);
+                        assert(event.session == link.client.welcome.session && cast_.spell == rend.value);
                         assert(cast_.request == request && cast_.target == target && server.now.number + 1 == decision, text(server.now.number + 1));
                         ++received;
                     }
@@ -126,7 +126,7 @@ unittest // Both players run east from a three and a half yard gap. Keep each li
             foreach (ref event; server.events)
                 event.match!(
                     (const CastLaunched cast_) {
-                        assert(cast_.spell == bind && cast_.request == request && server.now.number == decision);
+                        assert(cast_.spell == rend && cast_.request == request && server.now.number == decision);
                         assert(cast_.target == UnitId(target) && cast_.caster == UnitId(picture.area.you));
                         ++launched;
                     },
@@ -134,7 +134,7 @@ unittest // Both players run east from a three and a half yard gap. Keep each li
                 );
             foreach (answer; picture.answers)
             {
-                assert(answer.spell == bind.value && answer.request == request && answer.tick == decision);
+                assert(answer.spell == rend.value && answer.request == request && answer.tick == decision);
                 assert(answer.result == wire.CastResult.done, text(answer.result));
                 assert(t == (delay ? (conflict ? 44 : moveM ? 47 : 48) : 31));
                 ++answered;
@@ -146,7 +146,7 @@ unittest // Both players run east from a three and a half yard gap. Keep each li
         {
             int roots;
             foreach (aura; observer.client.world.units[target].auras)
-                if (aura.data.spell == bind.value && aura.data.caster == picture.area.you)
+                if (aura.data.spell == rend.value && aura.data.caster == picture.area.you)
                     ++roots;
             assert(roots == expected);
         }
@@ -167,7 +167,7 @@ unittest // Public reports are per wire unit. A different unit can acquire the s
     {
         wire.CastSpell message;
         bool predict;
-        assert(feedback.press(link.client, world, first, bind, other, link.view.number(other), message, predict) == reason);
+        assert(feedback.press(link.client, world, first, rend, other, link.view.number(other), message, predict) == reason);
         assert(!message.request && !predict && !picture.casts.canStop);
     }
 
@@ -224,10 +224,10 @@ unittest // Public reports are per wire unit. A different unit can acquire the s
     link.view.update(*picture, at + 6);
     wire.CastSpell message;
     bool predict;
-    assert(whyNot(world, world.unit(first), bind, other, false) == CastFailure.notFacing);
-    assert(!feedback.press(link.client, world, first, bind, other, link.view.number(other), message, predict));
+    assert(whyNot(world, world.unit(first), rend, other, false) == CastFailure.notFacing);
+    assert(!feedback.press(link.client, world, first, rend, other, link.view.number(other), message, predict));
     assert(message.target == 9 && message.request == 1 && !predict && picture.casts.canStop);
-    link.client.on(wire.CastAnswer(at + 6, 1, bind.value, wire.CastResult.notFacing));
+    link.client.on(wire.CastAnswer(at + 6, 1, rend.value, wire.CastResult.notFacing));
     spawn.unit = 2;
     spawn.tick = at + 6;
     link.client.on(spawn);
@@ -289,7 +289,7 @@ unittest // Contrary evidence is permission to ask. Six yards is still too far a
     auto link = pair.connections[0];
     auto picture = &link.client.world;
     contradict(pair);
-    tap(pair, 0, Key.digit4);
+    tap(pair, 0, Key.digit2);
     assert(picture.casts.canStop);
     int refusals;
     foreach (_; 0 .. 40)
@@ -302,7 +302,7 @@ unittest // Contrary evidence is permission to ask. Six yards is still too far a
             ++refusals;
         }
     }
-    assert(refusals == 1 && !picture.casts.canStop && !pair.windows[0].screen.slots[3].cooldownLeft);
+    assert(refusals == 1 && !picture.casts.canStop && !pair.windows[0].screen.slots[1].cooldownLeft);
 }
 
 unittest // A disputed press can arrive during an authoritative GCD the client no longer sees.
@@ -320,16 +320,16 @@ unittest // A disputed press can arrive during an authoritative GCD the client n
         auto world = link.view.world;
         world.unit(first).globalCooldownEnds = world.now;
         contradict(pair);
-        tap(pair, 0, Key.digit4);
+        tap(pair, 0, Key.digit2);
         pair.run(2);
-        assert(self.queued.request == 2 && self.queued.spell == bind && link.client.world.casts.canStop);
+        assert(self.queued.request == 2 && self.queued.spell == rend && link.client.world.casts.canStop);
         if (cancel)
         {
             tap(pair, 0, Key.escape);
             tap(pair, 0, Key.escape);
         }
         else
-            tap(pair, 0, Key.digit2); // ordinary queue reservation replaces the first
+            tap(pair, 0, Key.digit1); // ordinary queue reservation replaces the first
         uint[] stops;
         pair.run(2, (batch) {
             foreach (ref event; batch)
@@ -339,11 +339,11 @@ unittest // A disputed press can arrive during an authoritative GCD the client n
         if (cancel)
             assert(stops == [2] && !self.queued.spell);
         else
-            assert(!stops.length && self.queued.request == 3 && self.queued.spell == SpellId(54));
+            assert(!stops.length && self.queued.request == 3 && self.queued.spell == SpellId(53));
         pair.run(20);
         assert(!self.queued.spell && !link.client.world.casts.canStop && pair.windows[0].screen.hasTarget);
-        assert(!link.client.world.cooldownLeft(bind.value, world.now));
+        assert(!link.client.world.cooldownLeft(rend.value, world.now));
         foreach (aura; server.unit(other).auras)
-            assert(aura.spell != bind);
+            assert(aura.spell != rend);
     }
 }

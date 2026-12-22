@@ -22,7 +22,7 @@ import std.math : abs, PI;
 
 private enum melee = ClassId(3), caster = ClassId(4);
 private enum first = UnitId(1), other = UnitId(2);
-private enum slash = SpellId(53), bind = SpellId(56), harden = SpellId(62);
+private enum slash = SpellId(53), rend = SpellId(54), harden = SpellId(62);
 
 /// One growth of the melee's. Its training makes the caster's time a third longer.
 private uint growthSteps(const World w)
@@ -101,7 +101,7 @@ unittest // 8.5 yards a second ahead and to the side, 5.5 backwards.
 
 unittest // WoW's 8/3 yards more for a melee ability when both run, and never for the auto attack
 {
-    // Two bodies east of each other: Bind reaches 5 yards, and 7.667 in a chase.
+    // Two bodies east of each other: Rend reaches 5 yards, and 7.667 in a chase.
     CastFailure at(float gap, Vec3 mine, Vec3 theirs, float turned = 0)
     {
         auto w = duel(melee);
@@ -109,7 +109,7 @@ unittest // WoW's 8/3 yards more for a melee ability when both run, and never fo
         w.unit(first).body_.position = Vec3(-3, -3, 0);
         w.unit(other).body_.position = Vec3(-3 + gap, -3, 0);
         assert(inMeleeReach(w, w.unit(first), w.unit(other)) == (gap <= 5));
-        return whyNot(w, w.unit(first), bind, other, false);
+        return whyNot(w, w.unit(first), rend, other, false);
     }
     enum east = Vec3(1, 0, 0), none = Vec3.init;
     assert(at(4.9f, none, none) == CastFailure.none);

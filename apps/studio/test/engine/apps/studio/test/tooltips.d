@@ -49,11 +49,10 @@ unittest // Both have a Force of 6. Truncate each tick before summing it.
     assert(weapon.low == 4800 && weapon.high == 4800);
     const lunge = tips.buttonTooltip(w, other, SpellId(69));
     assert(lunge.range == "25 yd range" && lunge.description.canFind("15 yards"));
-    assert(button(53).description.canFind("leaps there: 16,640 damage"));
+    assert(button(53).description.canFind("leaps there: 9,360 damage"));
     assert(button(54).description.canFind("2,288 damage and makes it bleed for another 16,224 over 9 seconds"));
-    assert(button(55).description.canFind("through the target: 72,800 damage with what you have now, and 10,000 of it for each Growth"));
+    assert(button(55).description.canFind("through the target: 46,800 damage with what you have now, and 5,000 of it for each Growth"));
     assert(button(55).description.canFind("Knocks the target back up to 5 yards."));
-    assert(button(56).description.canFind("up to 4 seconds"));
     assert(button(57).description.canFind("for 3 seconds. The next shot, curse or heal it uses is eaten"));
     assert(button(57).description.canFind("beyond 12 yards"));
     assert(button(65).description.canFind("15,600 damage. Stores up to 3 uses and recovers one every 3 seconds"));
@@ -64,15 +63,15 @@ unittest // Both have a Force of 6. Truncate each tick before summing it.
     assert(button(61).description.canFind("up to 2 seconds"));
     assert(button(62).description.canFind("For each of them, hard plates absorb 14,500 damage, for up to 5 seconds"));
     assert(button(62).description.canFind("3 pieces fall to the ground for 8 seconds"));
-    foreach (i, id; [53u,54,55,56,57,65,58,59,60,61,62])
+    foreach (i, id; [53u,54,55,57,65,58,59,60,61,62])
     {
         const tip = button(id);
-        assert(tip.cost == ["","","All your Growths","1 Growth","1 Growth",
+        assert(tip.cost == ["","","All your Growths","1 Growth",
             "1 Growth","","","1 Growth","1 Growth","All your Growths"][i]);
-        assert(tip.range == (i < 5 ? "Melee Range" : ["30 yd range","30 yd range","35 yd range","","30 yd range",""][i-5]));
+        assert(tip.range == (i < 4 ? "Melee Range" : ["30 yd range","30 yd range","35 yd range","","30 yd range",""][i-4]));
         assert(tip.cast_ == (id == 55 ? "1.59 sec cast" : id == 59 ? "1.94 sec cast"
             : "Instant"));
-        const cd = [0,0,10,25,10,0,0,8,30,20,30][i];
+        const cd = [0,0,10,10,0,0,8,30,20,30][i];
         assert(tip.cooldown == (cd ? text(cd, " sec cooldown") : "") && !tip.remaining.length);
     }
 }
@@ -150,7 +149,7 @@ unittest // No observation of source or amount required, even on first sight.
     assert(inspect(54).description == "Bleeding for 5,408 damage every 3 seconds.");
     assert(inspect(58).description.canFind("Taking 11,960 damage every 3 seconds."));
     assert(inspect(60).description == "Moving 50% slower.");
-    assert(inspect(56).description == "Cannot move." && inspect(61).description == "Stunned.");
+    assert(inspect(61).description == "Stunned.");
     assert(inspect(62).description == "Absorbs damage. Leaves pieces on the ground if it is broken.");
     foreach (id; [7u,9,10,37,58,60,61])
         assert(inspect(id).kind == "Magic");
@@ -408,8 +407,7 @@ unittest // A 960 by 1080 window lifts the tooltip. At the same height a wide wi
         const fonts = testFonts(rows);
         const slot = who == ClassId(2) ? 10 : 0; // Stealth, Slash or Shard
         enum scale = 1.265625f; // 1080 / 768 * 0.9
-        const high = who == melee ? 2 : 1;
-        const top = 1080 - (46 * high - 4 + 18) * scale;       // a button is 42 high, rows are 4 apart, and the first stands 18 over the edge
+        const top = 1080 - (42 + 18) * scale;       // a button is 42 high, and stands 18 over the edge. Nobody has the second row without a talent
         foreach (width; [960, 1920, 960])
         {
             hud.resize(width, 1080, fonts);

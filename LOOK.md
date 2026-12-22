@@ -8,7 +8,7 @@ This replaces the plain grey world for the set `free`. The shapes are still stan
 - **Sky.** A burning evening, a huge sun low over the wall, and clouds in two flat tones with a black edge.
 - **Effects** in flat steps with hard edges, brightest in the middle.
 - **Speed lines** from the edges of the picture while your own great blow winds up and when a heavy one lands. Twelve new drawings a second. They stay out of the middle, where the fight is.
-- **Impact frame.** For 0.09 to 0.12 s all is black and everybody in the fight white, for those who take part in the blow. For ultimates and blows of 10% of all health or more, at most once in 3 s.
+- **Impact frame.** For 0.09 to 0.12 s all is black and everybody in the fight white, for those who take part in the blow. For ultimates, and for a great blow of a melee that finds its target stunned or thrown, at most once in 3 s.
 
 `ink` in `daylight` turns the first four on. Without it the light is ordinary, as for the set `wow`. Lines, camera and impact frame follow `local/shake.txt`: at 0 there are none, for people who cannot bear flashes.
 
@@ -85,10 +85,10 @@ The legs keep following movement. Cancellation clears the pose and glow without 
 stay, so the knees bend; the shoulders draw back and tremble in the last fifth. A strike may go faster until it lands and then stands still in its end pose; running or the next ability ends
 that at once, an ordinary attack waits for it, and its number and sound with it (0.15 s at most, however long the pose). Whoever is hit gives way in the direction of the blow, by how much of all their health it took. The slide is in the picture only: target circle, range and collision stay.
 They do so at the contact, also when the damage was known earlier. A freeze at contact holds all of it. A bend never leaps: a new one begins from where the last one has the body, and
-a cancelled strike lets go from there. Every ability that has a strike of its own has rows. A blow of 5% makes a stumble, 10% a fold and 18% throws the body 1.6 yards in the picture. The same rows widen the view and make the impact frame.
+a cancelled strike lets go from there. Every ability that has a strike of its own has rows. A blow of 5% makes a stumble, 10% a fold and 18% throws the body 1.6 yards in the picture. The same rows widen the view.
 
 **Every class stands in its own way** (`stance` in `class_looks`): living weapon low, machine with its fists up, psychic calm, curse user bent forward. Within a spec each ability has a movement of its own; only Release rises as the ultimates do.
-**The camera** comes closer while your own ultimate or great blow winds up (`closer` in `visual_kits`, percent) and widens when it lands (`widen`, `widenMs`). `blackMs` is the impact frame.
+**The camera** comes closer while your own ultimate or great blow winds up (`closer` in `visual_kits`, percent) and widens when it lands (`widen`, `widenMs`). `blackMs` is the impact frame, `openBlackMs` the same only for a critical hit.
 
 A timed strike takes over at the swing marker, holds just before contact
 for at most the row's hold time and passes the hit marker once on confirmation. When it replaces a swing, keep the

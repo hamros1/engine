@@ -111,7 +111,7 @@ unittest // Two bodies, four shapes. Cull faces before blending, even while the 
     camera.yaw = camera.pitch = 0;
     const tables = visualsOf(Content.named("../..", "free").load!LookTables);
     foreach (ref row; tables.effects)
-        if (row.kind == Kind.tendrils && row.point == Point.feet && row.count == 5)
+        if (row.kind == Kind.tendrils && row.point == Point.feet && row.riseMs == 120)
             foreach (id; [first, second])
             {
                 State coil = {row: &row, age: 150, target: id};

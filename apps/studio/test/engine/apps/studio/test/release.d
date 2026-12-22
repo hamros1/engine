@@ -13,7 +13,7 @@ import engine.protocol.messages : CastResult;
 import std.sumtype : match;
 
 private enum caster = ClassId(4), melee = ClassId(3);
-private enum beam = SpellId(72), bind = SpellId(56), pin = SpellId(61);
+private enum beam = SpellId(72), root = SpellId(78), pin = SpellId(61);
 
 private void press(Pair pair, Key key)
 {
@@ -164,7 +164,7 @@ unittest // Pending takeoff keeps priority in either input order. The jump still
 
 unittest // A root makes the jump impossible. A stun also prevents casting.
 {
-    foreach (restriction; [bind, pin])
+    foreach (restriction; [root, pin])
     {
         auto pair = running();
         auto link = pair.connections[0];
@@ -173,8 +173,8 @@ unittest // A root makes the jump impossible. A stun also prevents casting.
         pair.key(0, Key.w, false);
         press(pair, Key.space);
         press(pair, Key.digit8);
-        assert(link.client.world.casts.shown.spell == (restriction == bind ? beam : SpellId.init));
-        assert(link.client.world.casts.canStop == (restriction == bind));
+        assert(link.client.world.casts.shown.spell == (restriction == root ? beam : SpellId.init));
+        assert(link.client.world.casts.canStop == (restriction == root));
     }
 }
 

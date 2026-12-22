@@ -29,6 +29,7 @@ import engine.game.defs : ClassDef, ClassId, SpellDef, SpellId;
     float widen = 0;            /// degrees that the view of the two widens at once, and is back after widenMs
     uint widenMs;
     uint blackMs;               /// an impact frame: black world, white fighters
+    uint openBlackMs;           /// the same, only for a critical hit
 }
 
 enum Kind { glow, ray, flash, fragments, trail, sweep, crystal, spikes, tendrils, plates, whip,

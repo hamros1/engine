@@ -12,10 +12,6 @@ spell = living_weapon_rend
 class = living_weapon_melee
 spell = living_weapon_impale
 
-[living_weapon_melee_bind]
-class = living_weapon_melee
-spell = living_weapon_bind
-
 [living_weapon_melee_lash]
 class = living_weapon_melee
 spell = living_weapon_lash
@@ -408,10 +404,6 @@ spell = psychic_training
 class = machine_melee
 spell = machine_sink
 
-[machine_melee_blur]
-class = machine_melee
-spell = machine_blur
-
 [machine_melee_training]
 class = machine_melee
 spell = machine_training
@@ -422,20 +414,12 @@ spell = machine_training
 
 # Release, for every class
 
-[living_weapon_melee_release]
-class = living_weapon_melee
-spell = full_release
-
 [living_weapon_caster_release]
 class = living_weapon_caster
 spell = full_release
 
 [living_weapon_healer_release]
 class = living_weapon_healer
-spell = full_release
-
-[machine_melee_release]
-class = machine_melee
 spell = full_release
 
 [machine_caster_release]
@@ -470,17 +454,9 @@ spell = machine_melee_training
 class = machine_melee
 spell = machine_core_shot
 
-[machine_melee_missiles]
-class = machine_melee
-spell = machine_missiles
-
 [machine_melee_pile_bunker]
 class = machine_melee
 spell = machine_pile_bunker
-
-[machine_melee_grapple]
-class = machine_melee
-spell = machine_grapple
 
 [living_weapon_melee_change_shape]
 class = living_weapon_melee
@@ -490,6 +466,3 @@ spell = living_weapon_change_shape
 class = living_weapon_melee
 spell = living_weapon_bone_forest
 
-[living_weapon_melee_shed_skin]
-class = living_weapon_melee
-spell = living_weapon_shed_skin

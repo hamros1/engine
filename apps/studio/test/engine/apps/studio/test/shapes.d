@@ -1,6 +1,7 @@
 /// The living weapon's melee: three shapes for three buttons, on the real rows. Amounts and steps are worked out by hand. Force 6 is 4% more.
 module engine.apps.studio.test.shapes;
 
+import engine.apps.studio.test.talents : with_;
 import engine.apps.studio.test.livingweapon : duel, order, play, use;
 import engine.core.math : Vec3;
 import engine.core.time : Ticks;
@@ -22,7 +23,7 @@ import std.math : abs, PI;
 
 package enum weapon = ClassId(3), caster = ClassId(4);
 package enum one = UnitId(1), two = UnitId(2);
-package enum slash = SpellId(53), rend = SpellId(54), impale = SpellId(55), bind = SpellId(56), harden = SpellId(62), overgrowth = SpellId(71),
+package enum slash = SpellId(53), rend = SpellId(54), impale = SpellId(55), root = SpellId(78), harden = SpellId(62), overgrowth = SpellId(71),
     change = SpellId(225), surprise = SpellId(228), crack = SpellId(229), bite = SpellId(231), haul = SpellId(232), rupture = SpellId(233),
     reap = SpellId(234), bore = SpellId(235), forest = SpellId(236), bone = SpellId(237), skin = SpellId(239), lastBite = SpellId(240);
 
@@ -70,14 +71,14 @@ unittest // Blades, Whip, Drill, and round again. Two are stored, and the second
     assert(stored(w.unit(one), def).count == 1);
     play(w, 1, order(one, UseSpell(change)));
     assert(shapes == [change]);
-    assert(amounts(w, 1, slash, slash) == [16_640]);
+    assert(amounts(w, 1, slash, slash) == [9360]);
 }
 
 unittest // The first blow after a change needs no wind-up and finds even an enemy that everything misses. It works once, and for 4 s.
 {
     auto w = duel(weapon, 1, caster, true);
     play(w, 1, order(one, UseSpell(change)));
-    assert(amounts(w, 1, impale, reap) == [49_920]);        // (20,000 + 4 x 7,000) x 1.04
+    assert(amounts(w, 1, impale, reap) == [31_200]);        // (14,000 + 4 x 4,000) x 1.04
     assert(growths(w) == 0 && !has(w, one, surprise));
     play(w, 60);
     assert(!amounts(w, 1, slash, crack).length);        // a miss
@@ -109,17 +110,17 @@ unittest // Crack: everybody on a line of 15 yards, slowed by 30% for 3 s. It sh
     play(w, 1, order(one, UseSpell(change)));
     play(w, 1, use(one, slash.value), order(one, StopAttack()));
     foreach (who; [two, far])
-        assert(w.unit(who).health == 300_000 - 13_520 && abs(limitsOf(w, w.unit(who)).forward - 0.686) < 0.001, text(limitsOf(w, w.unit(who)).forward));
+        assert(w.unit(who).health == 300_000 - 8320 && abs(limitsOf(w, w.unit(who)).forward - 0.686) < 0.001, text(limitsOf(w, w.unit(who)).forward));
     assert(w.unit(aside).health == 300_000);
     assert(stored(w.unit(one), w.rules.spell(slash)).count == 2);
 }
 
-unittest // Grind: five bites of 5,000 in a second and a half, each 0.2 s of a Growth. Whoever steps back is out of its reach of 5 yards.
+unittest // Grind: five bites of 2,500 in a second and a half, each 0.2 s of a Growth. Whoever steps back is out of its reach of 5 yards.
 {
     auto w = shaped(2);
-    assert(amounts(w, 91, slash, bite) == [5200, 5200, 5200, 5200, 5200]);
+    assert(amounts(w, 91, slash, bite) == [2600, 2600, 2600, 2600, 2600]);
     w = shaped(2);
-    assert(amounts(w, 40, slash, bite) == [5200, 5200]);
+    assert(amounts(w, 40, slash, bite) == [2600, 2600]);
     w.unit(two).body_.position.x += 6;
     assert(!play(w, 60).filter!(hit => hit.spell == bite).array.length);
 }
@@ -163,11 +164,11 @@ unittest // Reap: everybody within 10 yards, after the same wind-up as Impale: 1
     assert(!amounts(w, 96, impale, reap).length && w.unit(one).isCasting);
     play(w, 1);
     foreach (who; [two, behind])
-        assert(w.unit(who).health == 300_000 - 49_920, text(w.unit(who).health));
+        assert(w.unit(who).health == 300_000 - 31_200, text(w.unit(who).health));
     assert(w.unit(far).health == 300_000 && growths(w) == 0);
 }
 
-unittest // Bore: let go at 1.59 s it deals 30,000 + 4 x 10,000. Each further moment adds to it, 25,000 for all of 1.5 s, and then it goes by itself.
+unittest // Bore: let go at 1.59 s it deals 25,000 + 4 x 5,000. Each further moment adds to it, 15,000 for all of 1.5 s, and then it goes by itself.
 {
     foreach (held; [0, 45, 90])
     {
@@ -175,7 +176,7 @@ unittest // Bore: let go at 1.59 s it deals 30,000 + 4 x 10,000. Each further mo
         trigger(w, w.unit(two), harden, two);
         assert(!amounts(w, 96 + held, impale, bore).length, text(held));
         const hits = held < 90 ? amounts(w, 1, impale, bore) : play(w, 1).filter!(hit => hit.spell == bore).map!(hit => hit.amount).array;
-        assert(hits == [held == 0 ? 72_800 : held == 45 ? 85_800 : 98_800], text(held, " ", hits));
+        assert(hits == [held == 0 ? 46_800 : held == 45 ? 54_600 : 62_400], text(held, " ", hits));
         assert(!hasAura(w, w.unit(two), AuraKind.absorb));      // the shield is gone first
     }
     foreach (early; [true, false])      // Whoever hammers the key wants the cast. Later, a press lets go as soon as the wind-up is over
@@ -186,18 +187,18 @@ unittest // Bore: let go at 1.59 s it deals 30,000 + 4 x 10,000. Each further mo
         play(w, 40);
         assert(w.unit(one).isCasting);
         const hits = play(w, 40).filter!(hit => hit.spell == bore).map!(hit => hit.amount).array;
-        assert(hits == (early ? [] : [72_800]), text(early, hits));
+        assert(hits == (early ? [] : [46_800]), text(early, hits));
     }
 }
 
-unittest // Bone Forest: 0.7 s of warning, 30,000 within 10 yards, and a way behind somebody who stands in it, for five seconds.
+unittest // Bone Forest: 0.7 s of warning, 15,000 within 10 yards, and a way behind somebody who stands in it, for five seconds.
 {
     auto w = shaped(0, 9);
     const at = w.unit(two).body_.position;
     assert(!amounts(w, 42, forest, bone).length);
     assert(why(w, forest) == CastFailure.outOfRange);
     const hits = play(w, 2).filter!(hit => hit.spell == bone).array;
-    assert(hits.length == 1 && hits[0].amount == 31_200, text(hits));
+    assert(hits.length == 1 && hits[0].amount == 15_600, text(hits));
     play(w, 1, order(one, UseSpell(forest, two)), order(one, StopAttack()));
     const self = w.unit(one);
     assert(abs(self.body_.position.x - at.x - 2) < 0.01 && abs(abs(self.body_.facing) - PI) < 0.01);      // it looks at us, we look at its back
@@ -214,9 +215,9 @@ unittest // Bone Forest: 0.7 s of warning, 30,000 within 10 yards, and a way beh
 
 unittest // Shed Skin: no root, no slow, no bleeding, and the next thing aimed at it hits a skin. The one after that hits.
 {
-    auto w = duel(weapon, 1, weapon);
+    auto w = with_(weapon, skin, weapon);
     trigger(w, w.unit(two), rend, one);
-    trigger(w, w.unit(two), bind, one);
+    trigger(w, w.unit(two), root, one);
     assert(limitsOf(w, w.unit(one)).held && hasAura(w, w.unit(one), AuraKind.periodicDamage));
     play(w, 1, order(one, UseSpell(skin)));
     assert(!limitsOf(w, w.unit(one)).held && !hasAura(w, w.unit(one), AuraKind.periodicDamage));
@@ -225,7 +226,7 @@ unittest // Shed Skin: no root, no slow, no bleeding, and the next thing aimed a
     assert(w.unit(one).health == health && !has(w, one, skin));
     play(w, 60);
     play(w, 1, use(two, slash.value), order(two, StopAttack()));
-    assert(w.unit(one).health == health - 16_640);
+    assert(w.unit(one).health == health - 9360);
 }
 
 unittest // Overgrowth burns 10 Strain each second. A Slash that costs health gives some back, one that hits a shield gives nothing. Last Bite takes the rest.
@@ -250,6 +251,6 @@ unittest // Overgrowth burns 10 Strain each second. A Slash that costs health gi
         assert(w.unit(one).powers[Power.strain].whole == 0 && !has(w, one, overgrowth));
         assert(abs(w.unit(one).health - 100_000 - (before - w.unit(two).health) / 2) <= 1, text(w.unit(one).health));
         if (!shield)
-            assert(abs(300_000 - w.unit(two).health - (16_000 + left * 600) * 1.04 * 1.3) < 1000, text(left, " ", w.unit(two).health));
+            assert(abs(300_000 - w.unit(two).health - (9_000 + left * 400) * 1.04 * 1.3) < 1000, text(left, " ", w.unit(two).health));
     }
 }

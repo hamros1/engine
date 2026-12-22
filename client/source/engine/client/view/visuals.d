@@ -19,7 +19,7 @@ import engine.game.events;
 import engine.game.travel : pathLength;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
-import std.algorithm : min, remove, canFind;
+import std.algorithm : max, min, remove, canFind;
 
 final class Visuals
 {
@@ -99,7 +99,7 @@ final class Visuals
         {
             shake.start(kit.shakeMs, kit.shakeYards, kit.shakeHz);
             drama.widen(kit.widen, kit.widenMs);
-            drama.blacken(kit.blackMs);
+            drama.blacken(critical ? max(kit.blackMs, kit.openBlackMs) : kit.blackMs);
         }
         foreach (ref effect; tables.effects)
             if (effect.kit == id)

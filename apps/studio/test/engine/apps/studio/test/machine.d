@@ -107,7 +107,7 @@ unittest // Overdrive takes 50 or more. 480 steps without heat, half as fast aga
     assert(!has(w, one, spent) && whyNot(w, w.unit(one), strike, two, false) == CastFailure.none);
 }
 
-unittest // Vent: 900 for each point, within 8 yards. From 50 on it throws whoever it hits back 8 yards.
+unittest // Vent: 500 for each point, within 8 yards. From 50 on it throws whoever it hits back 8 yards.
 {
     double[2] dealt = 0;
     foreach (i, points; [30, 60])
@@ -118,7 +118,7 @@ unittest // Vent: 900 for each point, within 8 yards. From 50 on it throws whoev
                 dealt[i] = hit.amount / (hit.outcome == Outcome.critical ? w.rules.combat.spellCritFactor : 1);
         assert(heat(w) == 0 && !has(w, one, vent));
     }
-    assert(dealt == [28_080, 56_160], text(dealt));          // x 1.04
+    assert(dealt == [15_600, 31_200], text(dealt));          // x 1.04
     foreach (points; [49, 50])
     {
         auto near = ready(points);
@@ -190,17 +190,19 @@ unittest // A wall behind the target: he crashes, and is stunned for 60 steps. A
     }
 }
 
-unittest // Reboot takes slows and roots away, and leaves a stun.
+unittest // Reboot takes slows, roots and a stun away, and works during one.
 {
     auto w = ready();
     trigger(w, w.unit(two), hamstring, one);
-    trigger(w, w.unit(two), SpellId(56), one);
+    trigger(w, w.unit(two), SpellId(78), one);
     assert(limitsOf(w, w.unit(one)).held);
     play(w, 1, use(one, reboot.value));
     assert(!limitsOf(w, w.unit(one)).held && abs(limitsOf(w, w.unit(one)).forward - 1.06f) < 1e-5);
     auto other = ready();
     trigger(other, other.unit(two), SpellId(61), one);
-    assert(whyNot(other, other.unit(one), reboot, two, false) == CastFailure.stunned);
+    assert(limitsOf(other, other.unit(one)).held);
+    play(other, 1, use(one, reboot.value));
+    assert(!limitsOf(other, other.unit(one)).held && !hasAura(other, other.unit(one), AuraKind.stun));
 }
 
 unittest // Nobody ends what they brought on themselves: the stun at the wall and the end of Overdrive.
@@ -217,9 +219,9 @@ unittest // Nobody ends what they brought on themselves: the stun at the wall an
     }
 }
 
-unittest // Launcher from 15 yards, on the move: 38,500 x 1.04, and the fist brings them into reach. Who is held stays where they are, also in the root of a Burst (78), which this blow breaks.
+unittest // Launcher from 15 yards, on the move: 20,000 x 1.04, and the fist brings them into reach. Who is held stays where they are, also in the root of a Burst (78), which this blow is too weak to break: 20,800 of 32,000.
 {
-    foreach (held; [SpellId.init, SpellId(56), SpellId(78)])
+    foreach (held; [SpellId.init, SpellId(61), SpellId(78)])
     {
         auto w = ready(0, 15);
         play(w, 1, use(one, launcher.value));
@@ -229,9 +231,9 @@ unittest // Launcher from 15 yards, on the move: 38,500 x 1.04, and the fist bri
         if (held)
             trigger(w, w.unit(one), held, two);
         const hits = play(w, 60, order(one, StopAttack())).filter!(h => h.spell == launcher).array;
-        assert(hits.length == 1 && hits[0].amount == 40_040, text(hits));
+        assert(hits.length == 1 && hits[0].amount == 20_800, text(hits));
         const gap = w.unit(two).body_.position - w.unit(one).body_.position;
         assert(held ? gap.x > 14 : length(gap) < 5.01f, text(gap));
-        assert(has(w, two, SpellId(56)) == (held == SpellId(56)) && !has(w, two, SpellId(78)));
+        assert(has(w, two, SpellId(61)) == (held == SpellId(61)) && has(w, two, SpellId(78)) == (held == SpellId(78)));
     }
 }

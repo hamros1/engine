@@ -44,7 +44,7 @@ unittest // Every spec of ours: health, damage, running, attacking, casting and 
     }
 }
 
-unittest // With the real spread a Slash of 16,640 is 15,808 to 17,472, never critical, never missed, and not always the same.
+unittest // With the real spread a Slash of 9,360 is 8,892 to 9,828, never critical, never missed, and not always the same.
 {
     const content = Content.named("../..", "free");
     const rules = new Rules(content.load!Tables);
@@ -60,18 +60,20 @@ unittest // With the real spread a Slash of 16,640 is 15,808 to 17,472, never cr
         least = min(least, hits[0].amount);
         most = max(most, hits[0].amount);
     }
-    assert(least >= 15_808 && least < 15_920 && most <= 17_472 && most > 17_360, text(least, " ", most));
+    assert(least >= 8892 && least < 8960 && most <= 9828 && most > 9760, text(least, " ", most));
 }
 
-unittest // Half as much again on somebody stunned or thrown. Not on somebody rooted, slowed or leaping by themselves.
+unittest // On somebody stunned or thrown a Slash of 9,360 deals no more, an Impale without Growths of 26,000 twice as much, and the caster's Beam of 62,400 half as much again.
+// Not on somebody rooted, slowed or leaping by themselves.
 {
+    foreach (i, spell; [SpellId(53), SpellId(55), SpellId(59)])
     foreach (mode; ["stun", "root", "thrown", "dash", "nothing"])
     {
         auto w = duel(ClassId(3));
         if (mode == "stun")
             trigger(w, w.unit(one), SpellId(61), two);
         if (mode == "root")
-            trigger(w, w.unit(one), SpellId(56), two);
+            trigger(w, w.unit(one), SpellId(78), two);
         if (mode == "thrown")
             trigger(w, w.unit(one), SpellId(55), two);          // Impale
         if (mode != "dash")
@@ -81,9 +83,10 @@ unittest // Half as much again on somebody stunned or thrown. Not on somebody ro
         const open = mode == "stun" || mode == "thrown";
         w.unit(one).body_.position = w.unit(two).body_.position + Vec3(-2, 0, 0);
         assert((w.unit(two).body_.travel.remaining > 0) == (mode == "thrown" || mode == "dash"), mode);
-        trigger(w, w.unit(one), SpellId(53), two);
+        w.unit(one).powers[Power.growths] = PowerPool.init;
+        trigger(w, w.unit(one), spell, two);
         const landed = eventsOf!Damaged(w);
-        assert(landed.length && landed[$ - 1].spell == SpellId(53) && landed[$ - 1].amount == (open ? 24_960 : 16_640), text(mode, landed));
+        assert(landed.length && landed[$ - 1].spell == spell && landed[$ - 1].amount == [9360, 26_000, 62_400][i] * (open ? [2, 4, 3][i] : 2) / 2, text(mode, landed));
     }
 }
 

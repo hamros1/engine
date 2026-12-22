@@ -16,13 +16,6 @@ spell = living_weapon_impale
 title = Impale
 picture = bloody-sword-bone.rgba
 
-[living_weapon_bind]
-spell = living_weapon_bind
-title = Bind
-picture = tentacle-strike-bone.rgba
-border = debuffPlain
-importance = 4
-
 [living_weapon_lash]
 spell = living_weapon_lash
 title = Lash
@@ -572,11 +565,6 @@ title = Heat Sink
 picture = fire-shield-amber.rgba
 importance = 3
 
-[machine_blur]
-spell = machine_blur
-title = Blur
-picture = fire-dash-amber.rgba
-
 [living_weapon_count]
 spell = living_weapon_count
 title = Third blow
@@ -705,11 +693,6 @@ picture = palm-amber.rgba
 border = debuffPlain
 importance = 3
 
-[machine_shock_burst]
-spell = machine_shock_burst
-title = Shock wave
-picture = fission-amber.rgba
-
 [machine_burning_rush]
 spell = machine_burning_rush
 title = Burning Rush
@@ -746,11 +729,6 @@ spell = machine_grapple
 title = Wire
 picture = grapple-amber.rgba
 
-[machine_full_burst]
-spell = machine_full_burst
-title = Full Burst
-picture = minigun-amber.rgba
-
 [machine_both_fists]
 spell = machine_both_fists
 title = Both Fists
@@ -783,11 +761,6 @@ importance = 3
 spell = machine_afterburner
 title = Afterburner
 picture = supersonic-bullet-amber.rgba
-
-[machine_two_wires]
-spell = machine_two_wires
-title = Two Wires
-picture = robot-grab-amber.rgba
 
 [machine_alarm]
 spell = machine_alarm
@@ -898,11 +871,6 @@ picture = thrown-daggers-bone.rgba
 spell = living_weapon_open_vein
 title = Open Vein
 picture = bleeding-wound-bone.rgba
-
-[living_weapon_severed_limb]
-spell = living_weapon_severed_limb
-title = Severed Limb
-picture = half-body-crawling-bone.rgba
 
 [living_weapon_thorns]
 spell = living_weapon_thorns

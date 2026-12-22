@@ -34,7 +34,6 @@ holdMs = 260
 fallMs = 560
 widen = 9
 widenMs = 260
-blackMs = 90
 
 [shatter]  # From 18%: thrown out of its stance
 effort = hit
@@ -48,7 +47,6 @@ holdMs = 380
 fallMs = 700
 widen = 14
 widenMs = 360
-blackMs = 120
 
 [living_weapon_slash_strike]
 effort = strike
@@ -89,18 +87,6 @@ poseMs = 260
 sink = 0.3
 twist = 42
 lean = 32
-riseMs = 80
-holdMs = 240
-fallMs = 260
-
-[living_weapon_bind_strike]
-effort = strike
-spell = living_weapon_bind
-speed = 2
-poseMs = 200
-sink = 0.24
-twist = 38
-lean = 24
 riseMs = 80
 holdMs = 240
 fallMs = 260
@@ -947,18 +933,6 @@ riseMs = 80
 holdMs = 240
 fallMs = 260
 
-[machine_blur_strike]
-effort = strike
-spell = machine_blur
-speed = 2
-poseMs = 200
-sink = 0.24
-twist = 38
-lean = 24
-riseMs = 80
-holdMs = 240
-fallMs = 260
-
 [living_weapon_third_strike]
 effort = strike
 spell = living_weapon_third
@@ -1086,17 +1060,6 @@ lean = 24
 riseMs = 80
 holdMs = 240
 fallMs = 260
-
-[machine_full_burst_strike]
-effort = strike
-spell = machine_full_burst
-speed = 2
-poseMs = 300
-sink = 0.34
-lean = -26
-riseMs = 80
-holdMs = 620
-fallMs = 320
 
 [machine_core_shot_wind]
 effort = windUp

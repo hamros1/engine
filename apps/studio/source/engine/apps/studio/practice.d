@@ -14,6 +14,7 @@ import engine.game.events : CastFailure;
 import engine.game.forms : buttonsOf, current;
 import engine.game.rules : isSteered, Rules;
 import engine.game.channel : heldBy;
+import engine.game.hit : isOpen;
 import engine.game.marks : marksOn;
 import engine.game.sight : isSmoked;
 import engine.game.space : canSee, distance, limitsOf, mayAttack, mayHelp;
@@ -39,6 +40,7 @@ import std.math : atan2, cos, PI, sin;
 /// Ready: whenever it can. The others also wait for what they name.
 enum When : ubyte { ready, enemyCasts, enemyClose, enemyFar, hurt, stunned, slowed, hot,
     full,                           /// no more of its power fits in, and the enemy is within reach of the move
+    enemyOpen,                      /// the enemy is stunned or thrown, so a great blow counts for more
     primed,                         /// what the move spends is on the enemy
     friendHurt, friendInDanger }   /// oneself too, if the spell allows that
 
@@ -54,7 +56,7 @@ enum When : ubyte { ready, enemyCasts, enemyClose, enemyFar, hurt, stunned, slow
 /// What a person at the screen knows of one moment.
 private struct Seen
 {
-    bool visible;
+    bool visible, open;
     Vec3 position;
     SpellId spell;                  /// what the enemy winds up, if it can hurt
     long elapsed, length;           /// of its bar, in steps
@@ -278,6 +280,7 @@ final class Practice
         if (now.visible)
         {
             now.position = target.body_.position;
+            now.open = isOpen(world, target);
             if (target.isCasting && world.rules.isHarmful(target.cast_.spell))
             {
                 now.spell = target.cast_.spell;
@@ -359,6 +362,7 @@ final class Practice
                     if (effect.kind == EffectKind.spendAura)
                         return world.unit(enemy).auras.any!(aura => aura.caster == unit.id && shareTag(effect.affects, world.rules.spell(aura.spell).tags));
                 return false;
+            case When.enemyOpen: return seen.open && gap <= reachOf(world.rules, move.spell);
             case When.slowed: return seen.slowed;
             case When.hot: return seen.hot;
             case When.full: return seen.full && gap <= reachOf(world.rules, move.spell);

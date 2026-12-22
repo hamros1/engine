@@ -44,12 +44,6 @@ state = pin_state
 stateEnd = pin_end
 broken = pin_end
 
-[living_weapon_bind]
-spell = living_weapon_bind
-state = bind_state
-stateEnd = bind_end
-broken = bind_end
-
 [living_weapon_lash]
 spell = living_weapon_lash
 launch = lash_launch
@@ -464,16 +458,6 @@ state = sink_state
 spell = machine_sunk
 impact = sunk_impact
 
-[machine_blur]
-spell = machine_blur
-launch = blur_launch
-impact = strike_impact
-ground = blur_place
-
-[machine_blur_hit]
-spell = machine_blur_hit
-impact = blur_impact
-
 [psychic_catch]
 spell = psychic_catch
 state = catch_state
@@ -602,12 +586,9 @@ impact = launcher_impact
 
 [machine_shock_palm]
 spell = machine_shock_palm
+aim = palm_aim
 impact = palm_impact
 state = palm_state
-
-[machine_shock_burst]
-spell = machine_shock_burst
-impact = shock_burst
 
 [machine_burning_rush]
 spell = machine_burning_rush
@@ -652,11 +633,6 @@ impact = bunker_impact
 [machine_grapple]
 spell = machine_grapple
 launch = grapple_launch
-
-[machine_full_burst]
-spell = machine_full_burst
-launch = full_burst_launch
-impact = full_burst_impact
 
 [machine_shed_armour]
 spell = machine_shed_armour
@@ -759,10 +735,6 @@ spell = living_weapon_flying_cuts
 launch = slash_launch
 flight = flying_cuts_flight
 impact = crack_impact
-
-[living_weapon_severed_limb]
-spell = living_weapon_severed_limb
-ground = severed_limb_ground
 
 [living_weapon_thorns_hit]
 spell = living_weapon_thorns_hit

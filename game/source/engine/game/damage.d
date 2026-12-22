@@ -43,7 +43,8 @@ int resolve(const World world, const ref Hit hit) @safe
     const resilience = target.stat(Stat.resilience);
     if (hit.outcome == Outcome.critical)
     {
-        const factor = rules.earnedCritFactor ? rules.earnedCritFactor : hit.defense == Defense.magic ? rules.spellCritFactor : rules.meleeCritFactor;
+        const own = hit.spell ? world.rules.spell(hit.spell).openFactor : 0;
+        const factor = own ? own : rules.earnedCritFactor ? rules.earnedCritFactor : hit.defense == Defense.magic ? rules.spellCritFactor : rules.meleeCritFactor;
         amount *= 1 + (factor - 1) * hit.critBonus;
         amount *= 1 - min(rules.resilienceCritDamageMax, resilience * rules.resilienceCritDamage) / 100;
     }

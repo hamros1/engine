@@ -21,7 +21,7 @@ import std.array : array;
 import std.conv : text;
 import std.math : abs, PI;
 
-private enum cuts = SpellId(241), vein = SpellId(242), limb = SpellId(243), thorns = SpellId(244), thorn = SpellId(245), half = SpellId(246);
+private enum cuts = SpellId(241), vein = SpellId(242), thorns = SpellId(244), thorn = SpellId(245), half = SpellId(246);
 
 unittest // Flying Cuts: three of 12,000 within 30 yards. One enemy gets all of them, and two share.
 {
@@ -48,18 +48,6 @@ unittest // Open Vein: who bleeds from us and dashes suffers Rupture. Walking do
         assert(hits.length == (has ? 1 : 0) && (!has || hits[0].amount == 24_336), text(hits));
         assert(hasAura(w, w.unit(two), AuraKind.periodicDamage) == !has);
     }
-}
-
-unittest // Severed Limb lies where its owner stood, and holds the first enemy who comes within 2 yards.
-{
-    auto w = with_(weapon, limb, caster);
-    w.unit(two).body_.position.x = 3;
-    play(w, 1, order(one, UseSpell(limb)));
-    play(w, 120);
-    assert(!limitsOf(w, w.unit(two)).held && w.zones.length == 1);
-    w.unit(two).body_.position.x = -2;
-    play(w, 2);
-    assert(limitsOf(w, w.unit(two)).held && !w.zones.length);
 }
 
 unittest // Thorns: 6,000 for each blow from close by while Harden holds. Nothing for one from afar, and nothing without Harden.

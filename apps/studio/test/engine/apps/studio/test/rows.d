@@ -90,7 +90,7 @@ package uint dashSteps(const World w)
 package int impaleHit(const World w, bool critical = false)
 {
     const blow = w.rules.effectsOf(SpellId(55))[0];
-    return cast(int)((blow.min + 4 * blow.perPowerPoint) * 1.04 * (critical ? 1.5 : 1));
+    return cast(int)((blow.min + 4 * blow.perPowerPoint) * 1.04 * (critical ? 2 : 1));
 }
 
 /// Points of Strain that a round begins with.

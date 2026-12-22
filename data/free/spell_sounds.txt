@@ -205,16 +205,6 @@ spell = living_weapon_impale
 moment = aim
 sound = spell
 
-[living_weapon_bind_launch]
-spell = living_weapon_bind
-moment = launch
-sound = kidney_shot
-
-[living_weapon_bind_land]
-spell = living_weapon_bind
-moment = land
-sound = sword_impact
-
 [living_weapon_lash_launch]
 spell = living_weapon_lash
 moment = launch
@@ -752,16 +742,6 @@ spell = machine_sink
 moment = launch
 sound = evasion
 
-[machine_blur_launch]
-spell = machine_blur
-moment = launch
-sound = evasion
-
-[machine_blur_hit_land]
-spell = machine_blur_hit
-moment = land
-sound = kick
-
 [psychic_catch_launch]
 spell = psychic_catch
 moment = launch
@@ -842,11 +822,6 @@ spell = machine_shock_palm
 moment = land
 sound = kidney_shot
 
-[machine_shock_burst_land]
-spell = machine_shock_burst
-moment = land
-sound = magic1
-
 [machine_burning_rush_launch]
 spell = machine_burning_rush
 moment = launch
@@ -911,16 +886,6 @@ sound = kidney_shot
 spell = machine_grapple
 moment = launch
 sound = evasion
-
-[machine_full_burst_launch]
-spell = machine_full_burst
-moment = launch
-sound = magic1
-
-[machine_full_burst_land]
-spell = machine_full_burst
-moment = land
-sound = kidney_shot
 
 [machine_shed_armour_launch]
 spell = machine_shed_armour
@@ -1071,11 +1036,6 @@ sound = sinister_strike
 spell = living_weapon_flying_cuts
 moment = land
 sound = sword_impact
-
-[living_weapon_severed_limb_launch]
-spell = living_weapon_severed_limb
-moment = launch
-sound = rupture
 
 [living_weapon_half_monster_launch]
 spell = living_weapon_half_monster

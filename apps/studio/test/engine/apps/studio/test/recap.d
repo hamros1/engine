@@ -10,17 +10,19 @@ import engine.client.recap : Recap;
 import engine.core.input : InputEvent, Key, MouseButton;
 import engine.game.damage : apply, Hit;
 import engine.game.defs;
+import engine.game.launch : trigger;
 import engine.game.step : Command, step, StopAttack;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
 import engine.uimodel.views : RecapLine, RecapView;
+import std.conv : text;
 import std.math : abs;
 
 private enum melee = ClassId(3), caster = ClassId(4);
 private enum one = UnitId(1), two = UnitId(2);
 private enum pin = SpellId(61);
 
-unittest // A Beam stopped by Lash, a Bind, then the end. The caster still had Harden, and hears of it only because they lost.
+unittest // A Beam stopped by Lash, a Pin, then the end. The caster still had Harden, and hears of it only because they lost.
 {
     const looks = looksOf(Content.named("../..", "free").load!LookTables);
     auto w = duel(caster, 1, melee);
@@ -54,7 +56,16 @@ unittest // A Beam stopped by Lash, a Bind, then the end. The caster still had H
     pass(500);
     pass(60, use(one, 59));                         // Beam begins in step 502
     pass(30, use(two, 57), order(two, StopAttack()));                         // Lash in step 562
-    pass(120, use(two, 56));                        // Bind in step 592, 4 s
+    void pinned()
+    {
+        const before = w.events.length;
+        trigger(w, w.unit(two), pin, one);
+        foreach (n, ref recap; recaps)
+            foreach (ref event; w.events[before .. $])
+                recap.heard(w, UnitId(cast(uint) n + 1), looks, event);
+    }
+    pinned();                                       // Pin after step 591, 116 steps with a Control of 6
+    pass(120);
     w.unit(one).health = 100;
     hurt(400);
     pass(1);                                        // step 712
@@ -73,8 +84,8 @@ unittest // A Beam stopped by Lash, a Bind, then the end. The caster still had H
     {
         const stopped = of(view, RecapLine.Kind.interrupted), held = of(view, RecapLine.Kind.held);
         assert(stopped.length == 1 && stopped[0].title == "Lash" && stopped[0].stopped == "Beam" && stopped[0].mine == (n == 1));
-        assert(held.length == 1 && held[0].title == "Bind" && abs(held[0].amount - 232 / 60f) < 0.01f);
-        assert(abs(stopped[0].before - held[0].before - 0.5f) < 1e-4);      // 30 steps apart
+        assert(held.length == 1 && held[0].title == "Pin" && abs(held[0].amount - 116 / 60f) < 0.01f, text(held));
+        assert(abs(stopped[0].before - held[0].before - 29 / 60f) < 1e-4);      // 29 steps apart
         assert(view.lines[$ - 1].before < 0.02f);                           // the match ends a step later
     }
     assert(lost.taken == 100 && won.dealt == 100 && !won.taken);
@@ -174,8 +185,6 @@ unittest // The action bar follows the pointer, works in its new place, stays in
 
 unittest // Plain attacks count for ten seconds each, and a stun that stops a cast is no interrupt from before.
 {
-    import engine.game.launch : trigger;
-
     const looks = looksOf(Content.named("../..", "free").load!LookTables);
     auto w = duel(caster, 1, melee);
     Recap recap;

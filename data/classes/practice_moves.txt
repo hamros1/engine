@@ -102,12 +102,6 @@ order = 7
 spell = living_weapon_dash
 when = enemyFar
 
-[melee_8]
-practice = living_weapon_melee
-order = 8
-spell = living_weapon_bind
-when = ready
-
 [melee_9]
 practice = living_weapon_melee
 order = 9
@@ -128,9 +122,9 @@ when = ready
 
 [melee_12]
 practice = living_weapon_melee
-order = 12
+order = 5
 spell = living_weapon_impale
-when = ready
+when = enemyOpen
 
 [melee_13]
 practice = living_weapon_melee
@@ -544,12 +538,6 @@ order = 0
 spell = full_release
 when = ready
 
-[living_weapon_melee_release]
-practice = living_weapon_melee
-order = 0
-spell = full_release
-when = ready
-
 [living_weapon_healer_release]
 practice = living_weapon_healer
 order = 0
@@ -594,11 +582,13 @@ when = ready
 
 # The machine body, melee. The spells are its buttons, whatever they are at that Heat
 
-[machine_melee_release]
+# The machine's melee: the palm from 50 Heat on, then the stake or the core into the opening
+
+[machine_melee_0]
 practice = machine_melee
 order = 0
-spell = full_release
-when = ready
+spell = machine_reboot
+when = stunned
 
 [machine_melee_1]
 practice = machine_melee
@@ -615,79 +605,73 @@ when = enemyCasts
 [machine_melee_3]
 practice = machine_melee
 order = 3
-spell = machine_vent
-when = full
+spell = machine_pile_bunker
+when = enemyOpen
 
 [machine_melee_4]
 practice = machine_melee
 order = 4
 spell = machine_core_shot
-when = full
+when = enemyOpen
 
 [machine_melee_5]
 practice = machine_melee
 order = 5
-spell = machine_overdrive
-when = enemyFar
+spell = machine_hamstring
+when = hot
 
 [machine_melee_6]
 practice = machine_melee
 order = 6
-spell = machine_grapple
-when = hurt
+spell = machine_core_shot
+when = full
 
 [machine_melee_7]
 practice = machine_melee
 order = 7
-spell = machine_shed_armour
-when = enemyClose
+spell = machine_vent
+when = full
 
 [machine_melee_8]
 practice = machine_melee
 order = 8
-spell = machine_full_burst
-when = hot
+spell = machine_overdrive
+when = enemyFar
 
 [machine_melee_9]
 practice = machine_melee
 order = 9
-spell = machine_core_shot
-when = hot
+spell = machine_grapple
+when = hurt
 
 [machine_melee_10]
 practice = machine_melee
 order = 10
-spell = machine_afterburner
-when = enemyFar
+spell = machine_shed_armour
+when = enemyClose
 
 [machine_melee_11]
 practice = machine_melee
 order = 11
-spell = machine_rush
+spell = machine_afterburner
 when = enemyFar
 
 [machine_melee_12]
 practice = machine_melee
 order = 12
-spell = machine_pile_bunker
-when = ready
+spell = machine_rush
+when = enemyFar
 
 [machine_melee_13]
 practice = machine_melee
 order = 13
-spell = machine_blur
+spell = machine_launcher
 when = ready
 
 [machine_melee_14]
 practice = machine_melee
 order = 14
 spell = machine_missiles
-when = ready
-
-[machine_melee_15]
-practice = machine_melee
-order = 15
-spell = machine_launcher
 when = ready
 
 [machine_melee_16]

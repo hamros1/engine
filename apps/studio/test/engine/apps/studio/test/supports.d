@@ -152,10 +152,10 @@ unittest // Cleanse and Calm take two magic effects of enemies, the newest first
     }
 }
 
-unittest // The label decides, not how a spell can miss: the root of Burst is magic, and Bind is not.
+unittest // The label decides, not how a spell can miss: the root of Burst is magic, and the stun of the bones is not.
 {
-    enum rootOfBurst = SpellId(78), bind = SpellId(56);
-    foreach (spell; [rootOfBurst, bind])
+    enum rootOfBurst = SpellId(78), bones = SpellId(237);
+    foreach (spell; [rootOfBurst, bones])
     {
         auto w = team(healer);
         foreach (_; 0 .. 20)
@@ -163,7 +163,7 @@ unittest // The label decides, not how a spell can miss: the root of Burst is ma
                 trigger(w, w.unit(enemy), spell, friend);
         assert(has(w, friend, spell));
         run(w, 1, on(friend, cleanse));
-        assert(has(w, friend, spell) == (spell == bind), text(spell));
+        assert(has(w, friend, spell) == (spell == bones), text(spell));
         // A friend who is held cannot be pulled, and the press costs nothing.
         w = team(support);
         w.unit(friend).body_.position.x = 4;

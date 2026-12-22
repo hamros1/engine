@@ -74,6 +74,3 @@ colour = 255, 110, 20
 spell = living_weapon_bone_forest
 colour = 190, 0, 30
 
-[living_weapon_severed_limb]
-spell = living_weapon_severed_limb
-colour = 190, 0, 30

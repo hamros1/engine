@@ -110,7 +110,7 @@ private void restrict(World w, uint id)
 
 unittest // held before launch or interrupted on the way. A slow does not slow it.
 {
-    foreach (id; [56, 61, 60])
+    foreach (id; [78, 61, 60])
     foreach (during; [false, true])
     {
         auto w = duel(melee);
@@ -139,7 +139,7 @@ unittest // a turn after reservation changes facing only. Revalidate at the actu
         play(w, 1, press(Keys(Button.forward, Button.back), 0, 8));
         assert(a.queued.request == 7); // an invalid press cannot reserve a slot
         if (mode == "root")
-            restrict(w, 56);
+            restrict(w, 78);
         if (mode == "wall")
             a.body_.position.x = -22 + w.rules.movement.bodyRadius;
         if (mode == "cancel")

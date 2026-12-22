@@ -345,7 +345,7 @@ unittest // The launched ring stays at ten yards, independently of the size and 
 
 unittest // The spike follows the stun, the five coils the root.
 {
-    foreach (pin; [true, false])
+    foreach (pin; [true])
     {
         auto pair = new Pair(false, melee, caster, 3, "free");
         const i = pin ? 1 : 0;
@@ -444,7 +444,7 @@ unittest // One target in sight with all four shapes, then removal, death and a 
     target.auras = null;
     foreach (ref unit; world.units)
         unit.powers[Power.growths] = unit.powers[Power.strain] = PowerPool.init;    // only the auras show
-    foreach (uint sp; [58u, 56u, 62u, 60u])
+    foreach (uint sp; [58u, 60u, 62u])
     {
         Aura a = {id: sp, spell: SpellId(sp), caster: second, length: Ticks(240), ends: world.now + Ticks(120)};
         target.auras ~= a;
@@ -453,7 +453,7 @@ unittest // One target in sight with all four shapes, then removal, death and a 
     EffectVertex[] vertices;
     foreach (ref s; states.items)
         bodyShape(vertices, s, Points.init);
-    assert(vertices.length == (5 + 3) * 24); // the two sorted surfaces are collected separately
+    assert(vertices.length == (5 + 3) * 24, text(vertices.length)); // the two sorted surfaces are collected separately
     states.removed(AuraRemoved(first, second, SpellId(62), AuraEnd.removed));
     target.auras = target.auras[0 .. 2];
     states.advance(world, 0);

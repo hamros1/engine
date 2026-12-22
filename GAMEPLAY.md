@@ -237,6 +237,8 @@ keeps its full value. WoW's aura 163 changes the total damage of a critical hit 
 auto attacks and abilities. It is separate from a spell modifier that changes only the extra damage of a critical hit.
 Both the opening hit and the ticks of a bleed ignore armour. A spell flagged usable while stunned passes the stun
 check for both the button and the cast. The other checks still apply.
+**Openings (ours).** With `earnedCritFactor` a direct hit is critical exactly when its target is stunned or thrown by force. `openFactor` of a spell replaces that factor: 2 for a great blow, 1 for a small one, which is then never critical, and nothing for the general one. Whatever a spell sets off has its own.
+An aura that somebody brought on themselves (the machine's shutdown) also has `forbids`, so that the ability that ends stuns cannot take it off.
 
 **Hostility.** `mayAttack(a, b)` and `mayHelp(a, b)` are the only functions that decide it, for client, server, targeting and creatures. A match
 assigns **sides**, which override factions, so two players of one faction can be opponents. Creatures in a match get a side too: in a battleground like

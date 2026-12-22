@@ -46,9 +46,9 @@ unittest // Attack at once, defence after 20 s, movement after 40. A plan can ch
 {
     auto w = duel(melee, 1, caster);
     TalentId[] ids(size_t i) => w.units[i].talents;
-    // 24 is Open Vein, 23 the other of its row, 25 and 26 defence, 5 movement, 7 the caster's, 99 nobody's
+    // 24 is Open Vein, 23 the other of its row, 30 and 26 defence, 5 movement, 7 the caster's, 99 nobody's
     step(w, [order(one, ChooseTalent(TalentId(24))), order(one, ChooseTalent(TalentId(7))), order(one, ChooseTalent(TalentId(99))),
-        order(one, ChooseTalent(TalentId(5))), order(one, ChooseTalent(TalentId(25))), order(two, ChooseTalent(TalentId(9)))]);
+        order(one, ChooseTalent(TalentId(5))), order(one, ChooseTalent(TalentId(30))), order(two, ChooseTalent(TalentId(9)))]);
     assert(ids(0) == [TalentId(24)] && !ids(1).length && w.units[0].planned.length == 2);
     step(w, [order(one, ChooseTalent(TalentId(23))), order(one, ChooseTalent(TalentId(26)))]);
     assert(ids(0) == [TalentId(24)] && w.units[0].planned == [TalentId(5), TalentId(26)]);

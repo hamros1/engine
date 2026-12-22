@@ -14,7 +14,9 @@ import engine.client.view.visuals : Kind;
 import engine.core.input : Key;
 import engine.core.math : length, Mat4, Vec3;
 import engine.game.defs : ClassId, SpellId;
+import engine.game.launch : trigger;
 import engine.game.unit : UnitId;
+import engine.game.world : World;
 import engine.scene.frame : Frame;
 import std.conv : text;
 import std.math : abs;
@@ -25,7 +27,7 @@ unittest // Check the drawn head against the real critical flinch at contact, th
 {
     import engine.assets.animation : BoneRole, find;
     import engine.core.math : length, Mat4, Vec3;
-    import std.algorithm : all, count, filter;
+    import std.algorithm : any, count, filter;
     import std.range : drop;
     auto fighter = armed();
     const head = find(fighter.bones, BoneRole.head);
@@ -72,16 +74,16 @@ unittest // Check the drawn head against the real critical flinch at contact, th
             Frame frame;
             fight.show(frame, null, 16f / 9);
             auto bodies = frame.instances.filter!(instance => instance.bones.length);
-            if (step == 3)              // both blows take over 10%: 90 ms of black, with everybody white
-                assert(frame.black && bodies.count == 2 && bodies.all!(instance => instance.white));
+            if (step == 3)              // black is for a great blow that finds an opening, and nobody is stunned here
+                assert(!frame.black && bodies.count == 2 && !bodies.any!(instance => instance.white));
             const actual = bodies.drop(victim.value - 1).front.bones[head].transformPoint(pivot);
             assert(length(actual - expected[head].transformPoint(pivot)) < 0.0001f);
             const shift = length(flinched[head].transformPoint(pivot) - normal[head].transformPoint(pivot));
             assert(step > 2 || !bend.any);          // the freeze holds this back too
             if (step == 12)
             {
-                // Both take over 18% and slide 1.6 yards, the most. At least three frames of the 70 ms there are over: 0.92 of it.
-                const part = length(bend.shift) / 1.6f;
+                // Impale takes over 10% and slides a yard, Beam over 18% and slides 1.6. At least three frames of the 70 ms there are over: 0.92 of it.
+                const part = length(bend.shift) / (attacker ? 1.6f : 1);
                 assert(part > 0.9f && part < 1.001f, text(attacker, bend));
             }
             if (step == 0)
@@ -89,6 +91,29 @@ unittest // Check the drawn head against the real critical flinch at contact, th
             if (step == 12)
                 assert(shift > 0.01f);
         }
+    }
+}
+
+unittest // An Impale into a stun is an impact frame: the world black and both fighters white. The same blow at somebody free is not.
+{
+    foreach (opened; [true, false])
+    {
+        auto pair = new Pair(false, melee, caster, 3, "free", null, 2);
+        auto server = cast(World) pair.matches.stateOf(pair.connections[0].client.welcome.session);
+        pair.key(0, Key.tab);
+        pair.key(0, Key.digit3);
+        pair.run(castSteps(server, first, impale) - 10);
+        if (opened)
+            trigger(server, server.unit(first), SpellId(61), second);       // Pin, two seconds
+        int black;
+        foreach (_; 0 .. 40)
+        {
+            pair.run(1);
+            Frame frame;
+            pair.windows[0].show(frame, null, 16f / 9);
+            black += frame.black;
+        }
+        assert((black > 0) == opened, text(opened, " ", black));
     }
 }
 

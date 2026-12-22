@@ -303,7 +303,6 @@ final class Presentation
                 if (!row || own != blow.source && own != blow.target)
                     continue;
                 visuals.drama.widen(row.widen, row.widenMs);
-                visuals.drama.blacken(row.blackMs);
             }
         auto results = stage.results;
         stage.results = null;

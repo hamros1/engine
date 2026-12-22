@@ -15,11 +15,6 @@ class = living_weapon_melee
 place = 3
 spell = living_weapon_impale
 
-[living_weapon_melee_4]
-class = living_weapon_melee
-place = 4
-spell = living_weapon_bind
-
 [living_weapon_melee_5]
 class = living_weapon_melee
 place = 5
@@ -420,20 +415,10 @@ class = psychic_caster
 place = 9
 spell = psychic_catch
 
-[machine_melee_at_7]
-class = machine_melee
-place = 7
-spell = machine_blur
-
 [machine_melee_at_9]
 class = machine_melee
 place = 9
 spell = machine_sink
-
-[living_weapon_melee_11]
-class = living_weapon_melee
-place = 11
-spell = full_release
 
 [living_weapon_caster_11]
 class = living_weapon_caster
@@ -442,11 +427,6 @@ spell = full_release
 
 [living_weapon_healer_11]
 class = living_weapon_healer
-place = 11
-spell = full_release
-
-[machine_melee_11]
-class = machine_melee
 place = 11
 spell = full_release
 
@@ -485,11 +465,6 @@ class = machine_melee
 place = 10
 spell = machine_pile_bunker
 
-[machine_melee_at_12]
-class = machine_melee
-place = 12
-spell = machine_core_shot
-
 [machine_melee_at_13]
 class = machine_melee
 place = 13
@@ -499,11 +474,6 @@ spell = machine_missiles
 class = machine_melee
 place = 14
 spell = machine_grapple
-
-[machine_melee_at_15]
-class = machine_melee
-place = 15
-spell = machine_full_burst
 
 [machine_melee_at_16]
 class = machine_melee
@@ -520,11 +490,6 @@ class = living_weapon_melee
 place = 10
 spell = living_weapon_change_shape
 
-[living_weapon_melee_at_12]
-class = living_weapon_melee
-place = 12
-spell = living_weapon_bone_forest
-
 [living_weapon_melee_at_13]
 class = living_weapon_melee
 place = 13
@@ -535,12 +500,17 @@ class = living_weapon_melee
 place = 14
 spell = living_weapon_flying_cuts
 
-[living_weapon_melee_at_15]
-class = living_weapon_melee
-place = 15
-spell = living_weapon_severed_limb
-
 [living_weapon_melee_at_16]
 class = living_weapon_melee
 place = 16
 spell = living_weapon_half_monster
+
+[living_weapon_melee_at_4]
+class = living_weapon_melee
+place = 4
+spell = living_weapon_bone_forest
+
+[machine_melee_at_7]
+class = machine_melee
+place = 7
+spell = machine_core_shot

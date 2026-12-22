@@ -65,10 +65,10 @@ unittest // The spells and their places on the bar, without the stand-ins' talen
     assert(b.health == 300_000 && b.stat(Stat.forceBonus) == 4 && b.auras.length == 1);         // Body 5, Force 6
     assert(a.powers[Power.growths].whole == 4 && b.powers[Power.growths].whole == 4);
     const left = barOf(looks, melee), right = barOf(looks, caster);
-    foreach (i, id; [53, 54, 55, 56, 57, 62])
+    foreach (i, id; [53, 54, 55, 236, 57, 62])
     {
         assert(left[i] == SpellId(id));
-        assert(costOf(world, a, world.rules.spell(left[i])) == [0, 0, 4, 1, 1, 4][i]);     // Impale and Harden take all
+        assert(costOf(world, a, world.rules.spell(left[i])) == [0, 0, 4, 0, 1, 4][i]);     // Impale and Harden take all
     }
     foreach (i, id; [65, 58, 59, 60, 61, 62])
     {
@@ -77,7 +77,7 @@ unittest // The spells and their places on the bar, without the stand-ins' talen
     }
 }
 
-unittest // Force 6 is 4% more. Nothing takes anything off, and nobody avoids it. On a stunned enemy it is half as much again.
+unittest // Force 6 is 4% more. Nothing takes anything off, and nobody avoids it. On a stunned enemy a white blow and a Shard are half as much again, and a Slash is no more.
 {
     foreach (open; [false, true])
     {
@@ -89,9 +89,9 @@ unittest // Force 6 is 4% more. Nothing takes anything off, and nobody avoids it
             return world;
         }
         const outcome = open ? Outcome.critical : Outcome.hit;
-        void check(const Damaged hit, SpellId spell, Hand hand, int amount)
+        void check(const Damaged hit, SpellId spell, Hand hand, int amount, bool small = false)
         {
-            assert(hit.spell == spell && hit.hand == hand && hit.outcome == outcome && hit.amount == (open ? amount * 3 / 2 : amount), text(hit));
+            assert(hit.spell == spell && hit.hand == hand && hit.outcome == (small ? Outcome.hit : outcome) && hit.amount == (open && !small ? amount * 3 / 2 : amount), text(hit));
         }
         auto world = ready(melee);
         auto hits = play(world, 13, order(first, StartAttack(other)));
@@ -102,7 +102,7 @@ unittest // Force 6 is 4% more. Nothing takes anything off, and nobody avoids it
         world = ready(melee);
         hits = play(world, 60, use(first, 53), order(first, StopAttack()));
         assert(hits.length == 1);
-        check(hits[0], SpellId(53), Hand.main, 16_640);     // Slash, 16,000 x 1.04
+        check(hits[0], SpellId(53), Hand.main, 9360, true);     // Slash, 9,000 x 1.04
         assert(world.unit(first).comboPoints == 0 && world.unit(first).powers[Power.growths].whole == 4);
 
         world = ready(caster);
@@ -113,12 +113,12 @@ unittest // Force 6 is 4% more. Nothing takes anything off, and nobody avoids it
     }
 }
 
-unittest // Both parts of a bleed. An opening critical does not increase the ticks.
+unittest // Both parts of a bleed. A stunned enemy takes no more from it.
 {
     auto world = duel(melee, 58);
     trigger(world, world.unit(first), SpellId(61), other);
     auto hits = play(world, 180, use(first, 54), order(first, StopAttack()));
-    assert(hits.length == 1 && hits[0].outcome == Outcome.critical && hits[0].amount == 3432);     // 2,200 x 1.04 x 1.5
+    assert(hits.length == 1 && hits[0].outcome == Outcome.hit && hits[0].amount == 2288);     // 2,200 x 1.04
     assert(world.unit(first).comboPoints == 0);
     foreach (_; 0 .. 3)
     {
@@ -135,7 +135,7 @@ unittest // Impale: 1.5 s, and 6% more with a Control of 3: 1,590 ms or 96 steps
     assert(!play(world, 96, use(first, 55)).length);
     assert(world.unit(first).isCasting);
     const hits = play(world, 1, order(first, StopAttack()));
-    assert(hits[0].spell == SpellId(55) && hits[0].outcome == Outcome.hit && hits[0].amount == 72_800);     // (30,000 + 4 x 10,000) x 1.04
+    assert(hits[0].spell == SpellId(55) && hits[0].outcome == Outcome.hit && hits[0].amount == 46_800);     // (25,000 + 4 x 5,000) x 1.04
     assert(world.unit(first).cooldowns[0].ends == world.now + Ticks(600));
     assert(world.unit(first).powers[Power.growths].whole == 0);
 
@@ -153,27 +153,21 @@ unittest // Impale: 1.5 s, and 6% more with a Control of 3: 1,590 ms or 96 steps
     assert(world.unit(first).isCasting && world.unit(first).cast_.ends == end);
 }
 
-unittest // Bind holds for 4 s at melee range, and with a Control of 6 for 3% less: 232 steps. Lash works during the global cooldown and eats the Beam: its 8 s of cooldown run, and nothing is locked.
+unittest // Rend needs melee range and does not hold. Lash works during the global cooldown and eats the Beam: its 8 s of cooldown run, and nothing is locked.
 {
     auto world = duel(melee);
-    const bind = SpellId(56);
+    const rend = SpellId(54);
     world.unit(other).body_.position.x = 3;    // six yards apart
-    assert(whyNot(world, world.unit(first), bind, other, false) == CastFailure.outOfRange);
+    assert(whyNot(world, world.unit(first), rend, other, false) == CastFailure.outOfRange);
     world.unit(other).body_.position.x = 0;
-    play(world, 1, use(first, 56), use(other, 59));
-    assert(limitsOf(world, world.unit(other)).held && world.unit(other).isCasting);
-    assert(world.unit(other).diminishing[0].group == DiminishingId(3)); // root
-    assert(world.unit(first).globalCooldownEnds == world.now + Ticks(60));
-    assert(world.unit(first).cooldowns[0].ends == world.now + Ticks(1500));
+    play(world, 1, use(first, 54), order(first, StopAttack()), use(other, 59));
+    assert(!limitsOf(world, world.unit(other)).held && world.unit(other).isCasting);
+    assert(world.unit(first).globalCooldownEnds == world.now + Ticks(59));
     play(world, 1, use(first, 57), order(first, StopAttack()));
     const b = world.unit(other);
     assert(!b.isCasting && b.lockedUntil[School.arcane] <= world.now && b.cooldowns[0].ends == world.now + Ticks(480));
     assert(whyUnusable(world, b, SpellId(65)) == CastFailure.none);
-    assert(world.unit(first).cooldowns[1].ends == world.now + Ticks(600));
-    play(world, 230);
-    assert(limitsOf(world, world.unit(other)).held);
-    play(world, 1);
-    assert(!limitsOf(world, world.unit(other)).held);
+    assert(world.unit(first).cooldowns[0].ends == world.now + Ticks(600));
 }
 
 unittest // Infest ticks six times. Beam lands on completion. Burst hits only inside its circle.

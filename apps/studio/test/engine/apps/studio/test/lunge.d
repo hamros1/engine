@@ -243,7 +243,7 @@ unittest // a cast in progress keeps priority, including the ordinary queue wind
 
 unittest // root, stun, slow and death during a move
 {
-    foreach (id; [56, 61, 60])
+    foreach (id; [78, 61, 60])
     {
         auto w = arena(10);
         auto a = &w.unit(first);

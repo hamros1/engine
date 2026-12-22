@@ -945,10 +945,10 @@ All three were checked through search summaries, not by watching the episodes. H
 
 It still gets its own page with every name, number and table before it is built.
 
-## 16. Page: both melees, setup and then burst (proposal, direction agreed on 22 December 2026)
+## 16. Page: both melees, setup and then burst (agreed on 22 December 2026)
 
 After playing, the user said: "too much to press", and "too easy", because the rotations "revolve around keeping uptime with damage rather than doing setups with CC to land big burst". They agreed to the direction: fewer buttons, weaker small attacks, one real stun for each melee, great blows that need a setup.
-**Every name and number is a proposal and ours.** A melee has about 300,000 health. What is not named stays as it is. It changes sections 12 and 13.
+**Agreed by the user on 22 December 2026, and built.** Every number is ours. A melee has about 300,000 health. What is not named stays as it is. It changes sections 12 and 13.
 
 ### What was wrong
 
@@ -1026,3 +1026,6 @@ So a setup takes about four tenths of a health bar, and between two of them ther
 - **Keep it if** you wait with your great blow for an opening, and the enemy's Break Free or Reboot decides fights. **Change it if** every fight is the same setup every 20 s: then each class needs a second one.
 - **Next:** the psychic's 16 abilities are cut to about 11 by the same rule, and you see that page before it is built.
 - With it, DESIGN.md gets the present melee instead of the old one.
+
+**Chosen while building:** Reboot does not end the machine's own shutdown or its stun at a wall, since nobody ends what they brought on themselves. Bone Forest stands on 4 and Core Shot on 7. The black frame has its own column in `visual_kits` (`openBlackMs`), and a heavy blow by itself no longer makes one, for no class. Reel and Launcher (20,000) no longer break the root of a Burst. The computer opponents save the great blow for an opening (`enemyOpen` in `practice_moves`).
+**Found, and not on the page:** automatic swings are over 40% of the machine's damage and a fifth of the living weapon's.

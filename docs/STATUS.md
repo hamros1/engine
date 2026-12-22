@@ -8,7 +8,8 @@ Where the work stands. Change this file in the same commit as the work it descri
 **The fight interface is our own, drawn by code:** leaning ink panels, frames left and right of the bar, health that breaks ([LOOK.md](../LOOK.md)).
 Hit numbers of our own, drawn by code: a blow's share of all health decides how large, red and violent it is ([LOOK.md](../LOOK.md)).
 **Machine melee made again** ([PLANS §12](PLANS.md#12-page-machine-melee-and-psychic-caster-made-again-agreed-on-22-december-2026)): from 50 Heat five buttons become others, at 100 an alarm, four new abilities, six talents of which three are buttons, and a second row on the bar. Its Heat stands beside the body as fins, and the alarm as red panels. To be played.
-**Living weapon melee made again** ([PLANS §13](PLANS.md#13-page-the-living-weapons-melee-made-again-agreed-on-22-december-2026)): both forearms are blades, a whip or a drill, and buttons 1 to 3 change with them. Six new talents, four new abilities, and a living blade with eyes on both sides. To be played. In fights between computer players it wins nearly always, so expect it to be too strong.
+**Living weapon melee made again** ([PLANS §13](PLANS.md#13-page-the-living-weapons-melee-made-again-agreed-on-22-december-2026)): both forearms are blades, a whip or a drill, and buttons 1 to 3 change with them. Six new talents, four new abilities, and a living blade with eyes on both sides. To be played.
+**Both melees again, "setup, then burst"** ([PLANS §16](PLANS.md#16-page-both-melees-setup-and-then-burst-agreed-on-22-december-2026)): 11 buttons each, weaker small attacks, one real stun each, and great blows that count twice on whoever is stunned or thrown. To be played. Between computer players (16 fights against each class) they now win about half instead of most fights, and lose nearly all against the curse user's melee and the psychic's support, whose numbers are still the old ones.
 **New features rest** (the user, 22 December 2026) until two specs are fun: see [ROADMAP](ROADMAP.md#continue-here).
 
 ## How to play
@@ -29,7 +30,7 @@ apps/studio/studio fight small_arena -8 0 0 living_weapon_healer+living_weapon_m
  Tab selects, **O** makes the opponent fight, **R** begins again.
 **R also reads the numbers again:** change costs, times, damage or movement in `data/classes` or `data/baseline`, save, press R. A mistake keeps the old numbers and is written in the terminal. Texts, pictures, buttons and body movements need a new start.
 
-**The living weapon's melee** turns its arms into the next weapon with **0, Change Shape** (blades, whip, drill; stored twice, one back every 8 s). **Surprise:** the first 1, 2 or 3 within 4 s of a change needs no wind-up and cannot be avoided, caught or eaten.
+**The living weapon's melee** sets up its great blow with **4, Bone Forest,** which stuns, and turns its arms into the next weapon with **0, Change Shape** (blades, whip, drill; stored twice, one back every 8 s). **Surprise:** the first 1, 2 or 3 within 4 s of a change needs no wind-up and cannot be avoided, caught or eaten.
 
 | Key | Blades | Whip | Drill |
 |---|---|---|---|
@@ -41,17 +42,16 @@ Button 3 uses **all** your growths, and each makes it stronger. You can walk wit
 
 | Key | More for the melee |
 |---|---|
-| = | **Bone Forest:** after 0.7 s bones break out within 10 yards, 30,000. They stand for 5 s: press again to step out behind your target among them |
-| Shift+1 | **Shed Skin:** ends slows, roots and bleeding. The next ability aimed at you within 3 s hits the empty skin |
-| 8 | **Overgrowth,** 100 Strain: as below, but it burns 10 Strain a second, and each ability that draws blood feeds it 8. 20 s at most. Again: **Last Bite,** 600 for each Strain left, half of it heals you |
-| Shift+2 to 4 | From talents: **Flying Cuts**, **Severed Limb**, **Half Monster** |
+| 4, 20 s | **Bone Forest:** after 0.7 s bones break out within 10 yards, 15,000 and a **stun of 2.5 s**. They stand for 5 s: press again to step out behind your target among them. Then button 3 counts twice |
+| 8 | **Overgrowth,** 100 Strain: as below, but it burns 10 Strain a second, and each ability that draws blood feeds it 8. 20 s at most. Again: **Last Bite,** 400 for each Strain left, half of it heals you |
+| Shift+1, 2, 4 | From talents: **Shed Skin** (ends slows, roots and bleeding; the next ability aimed at you within 3 s hits the empty skin), **Flying Cuts**, **Half Monster** |
 
 | Key | Melee | Caster |
 |---|---|---|
 | 1 | see above | Shard, three stored, usable while moving |
 | 2 | see above | Infest, passes on at death |
 | 3 | see above | Beam |
-| 4 | Bind, holds in place | Burst, slows around you |
+| 4 | see above | Burst, slows around you |
 | 5 | **Lash** bites for 3 s: the next spell of the enemy is eaten, its cost and cooldown gone. One under way is eaten at once. You get a growth back and an Impale without wind-up (8 s). Beyond 12 yards it tears loose. Escapes are not eaten | Pin, stuns 2 s |
 | 6 | Harden, uses **all** growths and absorbs 14,500 for each, also while stunned. If it is broken, three pieces lie on the ground for 8 s: each gives you back a growth, and an enemy can tread on it first. **Stored Blows:** 40% of what it took, up to 25,000, goes into an Impale within 6 s | the same, without Stored Blows |
 | 7 | Lunge to the enemy, from 5 to 25 yards, and hold them until you land | Lunge 15 yards away from the enemy, up to 25 yards |
@@ -62,7 +62,7 @@ Button 3 uses **all** your growths, and each makes it stronger. You can walk wit
 | Shift+F | Your target becomes your **focus**: a smaller frame that stays when you select somebody else. Without a target it goes away | the same |
 | Ctrl and an ability | Uses it on the focus and keeps your target | the same |
 
-**Every class:** key **G** is **Release**, once in a match and only at half health or less: 8 s stronger and faster, then 6 s spent. In the window of talents (N) you can also choose one **Vow**, or none, until you first fight; your five stats stand at its top.
+**Every class but the two melees above:** key **G** is **Release**, once in a match and only at half health or less: 8 s stronger and faster, then 6 s spent. **Every class:** in the window of talents (N) you can also choose one **Vow**, or none, until you first fight; your five stats stand at its top.
 
 **Mouse:** click an ability to use it, or a frame to select who it shows.
 
@@ -81,16 +81,15 @@ The second row of the bar is Shift and 1 to =. A macro with `mod:shift` on 1 to 
 | 1 | Strike, leaps from 8 yards, three stored. Every third one goes off like a shell | **Barrage:** five blows in 1.5 s on everybody in front. Uses two | +14, +20 |
 | 2 | Rush, 5 to 20 yards: through the enemy to 6 yards behind. S stops early, for 15 more Heat. A wall stuns you | **Burning Rush:** the path burns for 4 s | +20 |
 | 3 | Launcher, 20 yards, a 1.5 s cast that you can walk with. Drags the enemy to you | **Reel:** at once, and pulls you to them | +25 |
-| 4 | Hamstring, 50% slower for 8 s | **Shock Palm:** the next Launcher, Reel, Pile Bunker or Core Shot hits for 20,000 more | +10 |
-| 5 | Vent: 900 for each Heat within 8 yards. Leaves three Hot Shells | throws back 8 yards. **At 100 Meltdown:** 1,200 for each within 10 yards | all, at least 25 |
-| 6, 9, F | Reboot, Heat Sink and Dash | the same | Sink +30 if it works |
-| 7 | **Blur**, 20 yards: three lines cross under the enemy. After 1.5 s your afterimages strike along them | the same | +20 |
+| 4 | Hamstring, 50% slower for 8 s | **Shock Palm**, 20 s: a 0.6 s wind-up while walking, then a **stun of 2.5 s**. Then 0 or 7 count twice | +10 |
+| 5 | Vent: 500 for each Heat within 8 yards. Leaves three Hot Shells | throws back 8 yards. **At 100 Meltdown:** 700 for each within 10 yards | all, at least 25 |
+| 6, 9, F | Reboot (ends slows, roots and stuns, also during a stun, but not its own shutdown), Heat Sink and Dash | the same | Sink +30 if it works |
 | 8 | | **Overdrive:** 8 s of 50% more speed and no Heat. Then 1.5 s without abilities | all |
-| 0 | **Pile Bunker**, a 1 s wind-up: 45,000, and any shield is gone first | the same | +20 |
-| = | | **Core Shot**, 30 yards, a 1.5 s cast that you can walk with: 900 for each Heat. Then no Heat for 3 s | all |
-| Shift+1 | **Missile Swarm:** six missiles at everybody in sight within 30 yards | the same | +15 |
-| Shift+2 | **Wire:** to the first wall within 25 yards of where you run | the same | |
-| Shift+3 to 5 | From talents: **Full Burst**, **Shed Armour**, **Afterburner** | | Full Burst: all |
+| 0 | **Pile Bunker**, a 1 s wind-up: 35,000, or 70,000 on a stunned or thrown enemy, and any shield is gone first | the same | +20 |
+| 7 | | **Core Shot**, 30 yards, a 1.5 s cast that you can walk with: 500 for each Heat, twice as much on a stunned or thrown enemy. Then no Heat for 3 s | all |
+| Shift+1 | From a talent: **Missile Swarm**, six missiles at everybody in sight within 30 yards | the same | +15 |
+| Shift+2 | From a talent: **Wire**, to the first wall within 25 yards of where you run | the same | |
+| Shift+4, 5 | From talents: **Shed Armour**, **Afterburner** | | |
 
 | Key | Machine body, caster | Heat |
 |---|---|---|
@@ -169,7 +168,7 @@ The second row of the bar is Shift and 1 to =. A macro with `mod:shift` on 1 to 
 
 **F1** selects you, **F2 to F5** your friends. The small frames on both sides can be clicked. A heal goes to the friend you have selected, otherwise to yourself.
 
-**Growths** are the blades on the forearms or the crystals on the shoulders, four at most. One comes back every 4 s (melee) or 3 s (caster), and a button 1 of the melee that hits brings the next 1 s closer. Button 3 uses all; Bind, Lash, Shard, Burst and Pin cost 1; the rest is free.
+**Growths** are the blades on the forearms or the crystals on the shoulders, four at most. One comes back every 4 s (melee) or 3 s (caster), and a button 1 of the melee that hits brings the next 1 s closer. Button 3 uses all; Lash, Shard, Burst and Pin cost 1; the rest is free.
 **Strain** begins at 50 and fills by 1 for each percent of a health bar dealt or taken, and by half of that for what your Harden takes. **Caster:** Infest, then three Shards, and Beam is ready again and twice as fast.
 All numbers and the WoW spell behind each: [living weapon](audit/living-weapon-numbers.md).
 
@@ -213,6 +212,8 @@ Without `local/content.txt` the set is `wow`: WoW's Rogue and Mage with pictures
 | After a head-on hit against a wall in the air you may choose a new direction. Not compared with WoW | Read in the code |
 | Under delay your own growths can look one higher than they are for a moment after a spend | Recorded once with Energy, not looked for since |
 | The run leans forward but is not low: the importer leaves out how the hips sink ([IDEAS](IDEAS.md)) | Pictures |
+| With a healer on both sides, 2 of 12 fights between computer players did not end in ten minutes: attacks are weaker and healing is not | Measured, 22 December 2026 |
+| Automatic swings are now over 40% of what the machine's melee does and a fifth of the living weapon's. [PLANS §16](PLANS.md#16-page-both-melees-setup-and-then-burst-agreed-on-22-december-2026) did not touch them, and they still count 1.5 times on a stunned enemy | Measured |
 | The practice opponent plays without delay from a network, spends its growths too early to Harden well, hardly ever gets to use System Crash or Domain, and its caster loses most fights against its melee | Code |
 
 `docs/audit/rhythm.sha256` and `receive-order.sha256` hold recordings from before this branch. Messages and movements have changed since, so new ones are needed before the next comparison.

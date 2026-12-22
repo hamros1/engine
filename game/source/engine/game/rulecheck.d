@@ -58,6 +58,7 @@ package void check(const Rules rules)
                 text("spell ", spell.id.value, " uses all power and needs a least cost"));
             require(!spell.gains || !spell.cost && powers[spell.power].startsEmpty && spell.gains <= powers[spell.power].maximum,
                 text("spell ", spell.id.value, " can only add to a power that starts empty, and not cost it too"));
+            require(!spell.openFactor || combat.earnedCritFactor && spell.openFactor >= 1, text("spell ", spell.id.value, ": openFactor is for critical hits that are earned, and never makes them weaker"));
             require(!spell.holdMs || spell.castMs, text("spell ", spell.id.value, " needs a wind-up before it can be held"));
             require(!spell.flags.has(SpellFlag.ownCooldown) || spell.formOf, text("spell ", spell.id.value, " has no button to differ from"));
             require(!spell.flags.has(SpellFlag.leavesCost) || spell.cost && effectsOf(spell.id).canFind!(e => e.aura == AuraKind.burns && e.power == spell.power),

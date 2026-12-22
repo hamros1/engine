@@ -162,6 +162,7 @@ enum DispelType : ubyte { none, magic, poison }
     float range = 0;
     float minRange = 0;
     float projectileSpeed = 0;  /// 0: arrives at once
+    float openFactor = 0;       /// ours, where a critical hit is earned: times so much on whoever is open. 1: no more than usual. 0: as combat_rules says
     float leapsFrom = 0;        /// ours, meleeRange: it reaches so far, and carries its caster to the target
     float movingShare = 0;      /// ours, in percent: for so much of its cast a step does not break it
     ubyte belowHealth;          /// ours, in percent: the caster must have no more health than this. 0: does not matter

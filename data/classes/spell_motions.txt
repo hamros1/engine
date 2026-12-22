@@ -17,11 +17,6 @@ aimMarker = swing
 launch = strikeDagger
 flinch = flinchCritical
 
-[living_weapon_bind]
-spell = living_weapon_bind
-launch = strikeWide
-flinch = flinchFighting
-
 [living_weapon_lash]
 spell = living_weapon_lash
 launch = strikeSweep
@@ -363,15 +358,6 @@ launch = castBurst
 spell = machine_sink
 launch = castKneel
 
-[machine_blur]
-spell = machine_blur
-launch = strikeDash
-flinch = flinchFighting
-
-[machine_blur_hit]
-spell = machine_blur_hit
-flinch = flinchCritical
-
 [living_weapon_third]
 spell = living_weapon_third
 launch = strikeSpin
@@ -407,11 +393,8 @@ flinch = flinchCritical
 
 [machine_shock_palm]
 spell = machine_shock_palm
+aim = aimAtOne
 launch = castPalm
-flinch = flinchThrown
-
-[machine_shock_burst]
-spell = machine_shock_burst
 flinch = flinchThrown
 
 [machine_meltdown]
@@ -445,11 +428,6 @@ flinch = flinchThrown
 [machine_grapple]
 spell = machine_grapple
 launch = hurl
-
-[machine_full_burst]
-spell = machine_full_burst
-launch = launchAround
-flinch = flinchCritical
 
 [machine_shed_armour]
 spell = machine_shed_armour
@@ -536,10 +514,6 @@ flinch = flinchCritical
 spell = living_weapon_flying_cuts
 launch = strikeDouble
 flinch = flinchFighting
-
-[living_weapon_severed_limb]
-spell = living_weapon_severed_limb
-launch = castKneel
 
 [living_weapon_half_monster]
 spell = living_weapon_half_monster

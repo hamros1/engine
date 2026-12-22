@@ -246,22 +246,6 @@ length = 0.18
 width = 0.035
 durationMs = 300
 
-[bind_tendrils]
-kit = bind_state
-kind = tendrils
-point = feet
-colour = 160, 0, 32
-edgeColour = 16, 0, 6
-count = 5
-width = 0.09
-riseMs = 150
-
-[bind_sink]
-kit = bind_end
-kind = tendrils
-point = feet
-fallMs = 200
-
 [lash_whip]
 kit = lash_launch
 kind = whip
@@ -2620,56 +2604,6 @@ length = 0.8
 width = 0.8
 durationMs = 320
 
-[blur_images]
-kit = blur_launch
-kind = afterimage
-point = chest
-colour = 255, 236, 190
-edgeColour = 255, 110, 20
-durationMs = 500
-
-[blur_dust]
-kit = blur_launch
-kind = smoke
-point = feet
-colour = 178, 166, 148
-edgeColour = 92, 84, 76
-count = 12
-startSize = 0.4
-endSize = 1.6
-speed = 9
-travel = 0.5
-durationMs = 600
-
-[blur_place]
-kit = blur_place
-kind = afterimage
-point = chest
-colour = 255, 236, 190
-edgeColour = 255, 110, 20
-
-[blur_flash]
-kit = blur_impact
-kind = flash
-point = chest
-colour = 255, 255, 255
-edgeColour = 190, 215, 255
-startSize = 1.5
-durationMs = 110
-
-[blur_sparks]
-kit = blur_impact
-kind = fragments
-point = chest
-colour = 255, 236, 190
-edgeColour = 255, 110, 20
-count = 26
-speed = 12
-spread = 60
-length = 0.4
-width = 0.04
-durationMs = 360
-
 [debris_ground]
 kit = debris_aim
 kind = cracks
@@ -3747,6 +3681,25 @@ length = 0.7
 width = 0.24
 clearance = 0.2
 
+[palm_aim_1]
+kit = palm_aim
+kind = glow
+point = mainHand
+colour = 215, 240, 255
+edgeColour = 30, 90, 255
+startSize = 0.3
+endSize = 1.6
+
+[palm_aim_2]
+kit = palm_aim
+kind = bolts
+point = mainHand
+colour = 215, 240, 255
+edgeColour = 30, 90, 255
+count = 5
+length = 0.9
+width = 0.035
+
 [palm_impact_1]
 kit = palm_impact
 kind = flash
@@ -3802,63 +3755,6 @@ edgeColour = 30, 90, 255
 count = 3
 length = 0.8
 width = 0.025
-
-[shock_burst_1]
-kit = shock_burst
-kind = flash
-point = chest
-colour = 255, 255, 255
-edgeColour = 190, 215, 255
-startSize = 3.6
-durationMs = 160
-
-[shock_burst_2]
-kit = shock_burst
-kind = wave
-point = chest
-colour = 215, 240, 255
-edgeColour = 30, 90, 255
-count = 5
-startSize = 0.8
-endSize = 7
-width = 0.5
-travel = 2
-durationMs = 520
-
-[shock_burst_3]
-kit = shock_burst
-kind = bolts
-point = chest
-colour = 215, 240, 255
-edgeColour = 30, 90, 255
-count = 14
-length = 2.6
-width = 0.06
-durationMs = 340
-
-[shock_burst_4]
-kit = shock_burst
-kind = rocks
-point = feet
-colour = 176, 164, 150
-edgeColour = 62, 56, 52
-count = 14
-startSize = 0.24
-speed = 9
-spread = 55
-durationMs = 1100
-
-[shock_burst_5]
-kit = shock_burst
-kind = cracks
-point = feet
-colour = 215, 240, 255
-edgeColour = 30, 90, 255
-count = 7
-length = 3
-width = 0.12
-durationMs = 1100
-riseMs = 90
 
 [burning_place_1]
 kit = burning_place
@@ -4471,136 +4367,6 @@ endSize = 1.4
 speed = 6
 travel = 0.5
 durationMs = 600
-
-[full_burst_launch_1]
-kit = full_burst_launch
-kind = flash
-point = chest
-colour = 255, 255, 255
-edgeColour = 190, 215, 255
-startSize = 5
-durationMs = 260
-
-[full_burst_launch_2]
-kit = full_burst_launch
-kind = orb
-point = chest
-colour = 255, 236, 190
-edgeColour = 255, 110, 20
-count = 30
-startSize = 1.2
-endSize = 2.6
-length = 6
-width = 0.09
-durationMs = 420
-
-[full_burst_launch_3]
-kit = full_burst_launch
-kind = flames
-point = feet
-colour = 255, 232, 160
-edgeColour = 240, 80, 10
-count = 30
-startSize = 1.4
-speed = 8
-length = 3.2
-width = 1
-durationMs = 700
-
-[full_burst_launch_4]
-kit = full_burst_launch
-kind = smoke
-point = feet
-colour = 225, 230, 235
-edgeColour = 150, 150, 155
-count = 28
-startSize = 0.8
-endSize = 3.4
-speed = 15
-travel = 3
-durationMs = 1500
-
-[full_burst_launch_5]
-kit = full_burst_launch
-kind = fragments
-point = shoulders
-colour = 255, 236, 190
-edgeColour = 255, 110, 20
-count = 60
-speed = 15
-spread = 90
-length = 0.3
-width = 0.05
-durationMs = 700
-
-[full_burst_launch_6]
-kit = full_burst_launch
-kind = wave
-point = feet
-colour = 255, 236, 190
-edgeColour = 255, 110, 20
-startSize = 1.2
-speed = 20
-length = 1.2
-width = 0.9
-durationMs = 500
-
-[full_burst_impact_1]
-kit = full_burst_impact
-kind = ray
-point = chest
-colour = 255, 236, 190
-edgeColour = 255, 110, 20
-width = 0.8
-durationMs = 460
-
-[full_burst_impact_2]
-kit = full_burst_impact
-kind = flash
-point = chest
-colour = 255, 255, 255
-edgeColour = 190, 215, 255
-startSize = 3
-durationMs = 200
-
-[full_burst_impact_3]
-kit = full_burst_impact
-kind = flames
-point = feet
-colour = 255, 232, 160
-edgeColour = 240, 80, 10
-count = 16
-startSize = 0.6
-speed = 6
-length = 2.8
-width = 0.8
-durationMs = 560
-
-[full_burst_impact_4]
-kit = full_burst_impact
-kind = smoke
-point = chest
-colour = 90, 84, 80
-edgeColour = 34, 30, 30
-count = 12
-startSize = 0.7
-endSize = 2.6
-speed = 6
-travel = 2
-durationMs = 1200
-
-[full_burst_impact_5]
-kit = full_burst_impact
-kind = fragments
-point = chest
-colour = 255, 170, 70
-edgeColour = 150, 40, 0
-count = 34
-speed = 12
-spread = 85
-length = 0.28
-width = 0.05
-durationMs = 520
 
 [shed_launch_1]
 kit = shed_launch
@@ -5268,16 +5034,6 @@ edgeColour = 255, 60, 60
 count = 5
 length = 1.1
 width = 0.05
-
-[severed_limb_ground_1]
-kit = severed_limb_ground
-kind = crystal
-point = feet
-colour = 240, 232, 214
-edgeColour = 120, 0, 24
-count = 5
-length = 0.9
-width = 0.16
 
 [half_monster_state_1]
 kit = half_monster_state

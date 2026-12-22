@@ -18,7 +18,7 @@ import std.sumtype : match;
 
 private enum caster = ClassId(4), melee = ClassId(3);
 private enum first = UnitId(1), other = UnitId(2);
-private enum bind = SpellId(56), fast = SpellId(67), instant = SpellId(228);
+private enum root = SpellId(78), fast = SpellId(67), instant = SpellId(228);
 private enum leap = Move(Vec3.init, 0, true);
 
 unittest // A rooted caster cannot hide from Lash by asking for an impossible jump.
@@ -27,7 +27,7 @@ unittest // A rooted caster cannot hide from Lash by asking for an impossible ju
     foreach (jump; [false, true])
     {
         auto w = duel(caster, 1, melee);
-        trigger(w, w.unit(other), bind, first);
+        trigger(w, w.unit(other), root, first);
         assert(limitsOf(w, w.unit(first)).held);
         auto commands = [use(first, 59)];
         if (jump)

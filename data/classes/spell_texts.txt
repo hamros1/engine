@@ -12,11 +12,6 @@ auraText = Bleeding for {2.damage} damage every {2.period}.
 spell = living_weapon_impale
 text = Uses all your Growths. Draws back the blade while you walk, then drives it through the target: {1.damage} damage with what you have now, and {1.each} of it for each Growth. Knocks the target back up to {1.travelDistance}. {1.triggers.1.damage} more damage and a stun of {1.triggers.duration} if a wall stops it.
 
-[living_weapon_bind]
-spell = living_weapon_bind
-text = Tendrils hold the target in place for up to {duration}.
-auraText = Cannot move.
-
 [living_weapon_lash]
 spell = living_weapon_lash
 text = Bites into the enemy for {duration}. The next shot, curse or heal it uses is eaten: nothing happens, but its cost and cooldown are gone. A spell already under way is eaten at once. You get a Growth back, and your next Impale needs no wind-up. It tears loose beyond {1.snapsAt}. Blows, guards and escapes cannot be eaten.
@@ -141,7 +136,7 @@ text = Lets all Heat out. Each point deals {1.each} Fire damage to every enemy w
 
 [machine_reboot]
 spell = machine_reboot
-text = Removes everything that slows you or holds you in place.
+text = Ends a stun and everything that slows you or holds you in place. Works while you are stunned.
 
 [machine_overdrive]
 spell = machine_overdrive
@@ -402,10 +397,6 @@ spell = machine_sink
 text = For {duration} the next ability that would hit you does nothing and becomes {1.triggers.1.gain} Heat instead. That also makes Launcher ready at once. Too hot already, and you overheat.
 auraText = The next ability becomes Heat.
 
-[machine_blur]
-spell = machine_blur
-text = {1.damage} damage, and three lines cross under the enemy. After {zone.duration} your afterimages rush along them, and each deals {zone.end.1.damage} damage to whoever is still on its line.
-
 [living_weapon_count]
 spell = living_weapon_count
 auraText = The third Slash sweeps everybody around you.
@@ -492,8 +483,8 @@ text = {1.damage} damage at once. Your fist grabs the target from afar and pulls
 
 [machine_shock_palm]
 spell = machine_shock_palm
-text = {1.damage} damage, and a wave stays inside the target for {duration}. Your next Launcher, Reel, Pile Bunker or Core Shot sets it off for {bursts.1.damage} more.
-auraText = A wave is caught inside. The next heavy blow of the machine sets it off.
+text = Draws the palm back while you walk, then {1.damage} damage, and the wave inside stuns for {duration}.
+auraText = Stunned by the wave inside.
 
 [machine_burning_rush]
 spell = machine_burning_rush
@@ -525,10 +516,6 @@ text = Drives a steel stake through the target: it breaks a shield first, then d
 spell = machine_grapple
 text = Shoots a wire ahead and pulls you to the first wall within {1.travelDistance}. Nothing happens without a wall.
 
-[machine_full_burst]
-spell = machine_full_burst
-text = Everything opens fire. Uses all Heat, and each point deals {1.each} Fire damage to every enemy within {1.radius} in sight.
-
 [machine_both_fists]
 spell = machine_both_fists
 text = Core Shot takes 2.5 seconds, fires from both arms along a line and hits every enemy on it for 40% more.
@@ -550,10 +537,6 @@ auraText = The next ability becomes Heat and is locked.
 [machine_afterburner]
 spell = machine_afterburner
 text = A burst of {1.travelDistance} the way you are running, also in the air.
-
-[machine_two_wires]
-spell = machine_two_wires
-text = Wire can be stored twice.
 
 [machine_alarm]
 spell = machine_alarm
@@ -610,7 +593,7 @@ text = Uses all your Growths. Breaks any shield first, then deals {2.damage} dam
 
 [living_weapon_bone_forest]
 spell = living_weapon_bone_forest
-text = The ground shows it, then bones break out within {zone.radius}: {zone.end.1.damage} damage. They stand for 5 seconds. Press again in that time and you step out behind your target, if it is among them.
+text = The ground shows it, then bones break out within {zone.radius}: {zone.end.1.damage} damage, and whoever still stands there is stunned for {zone.end.duration}. The bones stand for 5 seconds. Press again in that time and you step out behind your target, if it is among them.
 auraText = The bones stand. You can step out of them behind your target.
 
 [living_weapon_bone_step]
@@ -633,10 +616,6 @@ text = {missiles} cuts fly at the enemies within {1.radius}: {1.damage} damage e
 [living_weapon_open_vein]
 spell = living_weapon_open_vein
 text = An enemy who bleeds from you and dashes or leaps suffers Rupture at once.
-
-[living_weapon_severed_limb]
-spell = living_weapon_severed_limb
-text = A limb comes off and lies in wait for {zone.duration}. The first enemy within {zone.radius} is held for {zone.touch.duration}. Everybody can see it.
 
 [living_weapon_thorns]
 spell = living_weapon_thorns

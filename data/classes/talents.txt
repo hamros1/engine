@@ -60,12 +60,6 @@ spell = blood_vow
 
 # The machine body, melee. Of each two, one is a new button
 
-[machine_melee_full_burst]
-id = 17
-class = machine_melee
-row = attack
-spell = machine_full_burst
-
 [machine_melee_both_fists]
 id = 18
 class = machine_melee
@@ -90,12 +84,6 @@ class = machine_melee
 row = movement
 spell = machine_afterburner
 
-[machine_melee_two_wires]
-id = 22
-class = machine_melee
-row = movement
-spell = machine_two_wires
-
 # The living weapon's melee. Of each two, one is a new button. Its Two Lunges are above
 
 [living_weapon_melee_flying_cuts]
@@ -110,12 +98,6 @@ class = living_weapon_melee
 row = attack
 spell = living_weapon_open_vein
 
-[living_weapon_melee_severed_limb]
-id = 25
-class = living_weapon_melee
-row = defence
-spell = living_weapon_severed_limb
-
 [living_weapon_melee_thorns]
 id = 26
 class = living_weapon_melee
@@ -127,3 +109,23 @@ id = 27
 class = living_weapon_melee
 row = movement
 spell = living_weapon_half_monster
+
+# Buttons that everybody of the class had until 22 December 2026
+
+[machine_melee_missiles]
+id = 28
+class = machine_melee
+row = attack
+spell = machine_missiles
+
+[machine_melee_wire]
+id = 29
+class = machine_melee
+row = movement
+spell = machine_grapple
+
+[living_weapon_melee_shed_skin]
+id = 30
+class = living_weapon_melee
+row = defence
+spell = living_weapon_shed_skin

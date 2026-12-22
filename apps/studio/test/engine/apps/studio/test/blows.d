@@ -21,7 +21,7 @@ import std.sumtype : match;
 
 private enum weapon = ClassId(3), caster = ClassId(4), machine = ClassId(5), blader = ClassId(8), mind = ClassId(10);
 private enum one = UnitId(1), two = UnitId(2);
-private enum slash = SpellId(53), burst = SpellId(176), stack = SpellId(177), blur = SpellId(174), blurHit = SpellId(175),
+private enum slash = SpellId(53), burst = SpellId(176), stack = SpellId(177),
     frenzy = SpellId(183), frenzyBlade = SpellId(184), engine_ = SpellId(185), weightless = SpellId(187), ruin = SpellId(188), debris = SpellId(147), strike = SpellId(94);
 
 private World pair(ClassId first, float gap, ClassId other = caster, ulong seed = 1)
@@ -87,7 +87,7 @@ unittest // Whoever is rooted has only the normal reach.
 {
     auto w = pair(caster, 7, weapon);
     assert(whyNot(w, w.unit(two), slash, one, false) == CastFailure.none);
-    trigger(w, w.unit(one), SpellId(56), two);
+    trigger(w, w.unit(one), SpellId(78), two);
     assert(whyNot(w, w.unit(two), slash, one, false) == CastFailure.outOfRange);
 }
 
@@ -158,23 +158,4 @@ unittest // Ruin: 11,000 and 4% more, and two marks beside.
     const hit = w.events.filter!(e => e.match!((const Damaged d) => d.spell == ruin, (const _) => false)).array;
     assert(hit.length == 1);
     hit[0].match!((const Damaged d) { assert(d.amount == 11_440, text(d.amount)); }, (const _) {});
-}
-
-unittest // Blur: 300 at once, and after 90 steps 1,100 along each of three lines, x 0.86752855 = 954. Whoever has left them takes nothing.
-{
-    foreach (leaves; [false, true])
-    {
-        auto w = pair(machine, 10);
-        auto hits = play(w, 2, use(one, blur.value));
-        assert(w.zones.length == 3 && hits.count!(h => h.spell == blur) == 1);
-        foreach (ref zone; w.zones)
-            assert(zone.ends - zone.begins == Ticks(90));
-        play(w, 60);
-        if (leaves)
-            w.unit(two).body_.position = w.unit(two).body_.position + Vec3(4, 2.5f, 0);  // the lines are 14 long and 2 wide, 60 degrees apart
-        hits = play(w, 40);
-        assert(!w.zones.length && hits.count!(h => h.spell == blurHit) == (leaves ? 0 : 3), text(leaves, " ", hits.length));
-        foreach (hit; hits.filter!(h => h.spell == blurHit))
-            assert(hit.amount == 9984, text(hit.amount));
-    }
 }

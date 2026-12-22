@@ -32,6 +32,7 @@ shakeYards = 0.162
 shakeHz = 15
 criticalSize = 1.3
 criticalLight = 1.3
+openBlackMs = 120
 
 [slash_launch]
 id = 7
@@ -96,11 +97,6 @@ criticalLight = 1.3
 [pin_end]
 id = 19
 
-[bind_state]
-id = 20
-criticalSize = 1.3
-criticalLight = 1.3
-
 [lash_launch]
 id = 21
 
@@ -115,9 +111,6 @@ id = 24
 
 [harden_end]
 id = 25
-
-[bind_end]
-id = 26
 
 [living_weapon_caster_stacks]
 id = 28
@@ -594,19 +587,6 @@ shakeMs = 220
 shakeYards = 0.09
 shakeHz = 18
 
-[blur_launch]
-id = 139
-
-[blur_place]
-id = 140
-
-[blur_impact]
-id = 141
-freezeMs = 70
-shakeMs = 250
-shakeYards = 0.108
-shakeHz = 18
-
 [collapse_place]
 id = 142
 
@@ -751,16 +731,12 @@ shakeMs = 300
 shakeYards = 0.12
 shakeHz = 16
 
+[palm_aim]  # The raised palm, which can still be answered
+id = 222
+closer = 8
+
 [palm_state]
 id = 171
-
-[shock_burst]
-id = 172
-freezeMs = 150
-shakeMs = 480
-shakeYards = 0.2
-shakeHz = 15
-blackMs = 80
 
 [burning_place]
 id = 173
@@ -775,7 +751,6 @@ shakeYards = 0.3
 shakeHz = 13
 widen = 20
 widenMs = 600
-blackMs = 160
 
 [meltdown_impact]
 id = 176
@@ -795,7 +770,6 @@ shakeYards = 0.2
 shakeHz = 14
 widen = 12
 widenMs = 350
-blackMs = 90
 
 [twin_launch]
 id = 179
@@ -804,7 +778,6 @@ shakeYards = 0.24
 shakeHz = 14
 widen = 16
 widenMs = 420
-blackMs = 110
 
 [core_impact]
 id = 180
@@ -814,6 +787,7 @@ shakeYards = 0.2
 shakeHz = 14
 criticalSize = 1.3
 criticalLight = 1.3
+openBlackMs = 120
 
 [core_state]
 id = 181
@@ -846,31 +820,15 @@ shakeYards = 0.28
 shakeHz = 15
 widen = 10
 widenMs = 300
-blackMs = 120
 criticalSize = 1.3
 criticalLight = 1.3
+openBlackMs = 120
 
 [grapple_launch]
 id = 187
 shakeMs = 120
 shakeYards = 0.04
 shakeHz = 20
-
-[full_burst_launch]
-id = 188
-shakeMs = 900
-shakeYards = 0.26
-shakeHz = 18
-widen = 18
-widenMs = 600
-blackMs = 140
-
-[full_burst_impact]
-id = 189
-freezeMs = 100
-shakeMs = 400
-shakeYards = 0.18
-shakeHz = 15
 
 [shed_launch]
 id = 190
@@ -895,7 +853,6 @@ id = 194
 shakeMs = 300
 shakeYards = 0.07
 shakeHz = 24
-blackMs = 70
 
 [shutdown_impact]
 id = 195
@@ -954,7 +911,6 @@ shakeYards = 0.17
 shakeHz = 15
 criticalSize = 1.3
 criticalLight = 1.3
-blackMs = 80
 
 [reap_aim]
 id = 207
@@ -976,6 +932,7 @@ shakeYards = 0.17
 shakeHz = 15
 criticalSize = 1.3
 criticalLight = 1.3
+openBlackMs = 120
 
 [bore_aim]
 id = 210
@@ -991,7 +948,7 @@ criticalSize = 1.3
 criticalLight = 1.3
 widen = 12
 widenMs = 300
-blackMs = 100
+openBlackMs = 120
 
 [bone_forest_launch]
 id = 212
@@ -1032,13 +989,10 @@ criticalSize = 1.3
 criticalLight = 1.3
 widen = 16
 widenMs = 380
-blackMs = 140
+openBlackMs = 120
 
 [flying_cuts_flight]
 id = 218
-
-[severed_limb_ground]
-id = 219
 
 [half_monster_state]
 id = 220

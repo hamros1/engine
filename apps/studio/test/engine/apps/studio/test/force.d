@@ -107,7 +107,7 @@ unittest // A hit and a shielded hit use no dice at all after a change of shape,
             auto b = &w.unit(other);
             prepare(w);
             if (mode == "shield") aura(w, 62);
-            if (mode == "root") aura(w, 56);
+            if (mode == "root") aura(w, 78);
             if (mode == "stun") aura(w, 61);
             if (mode == "zero") b.body_.position = w.unit(first).body_.position;
             if (mode == "lethal") b.health = 1;
@@ -210,9 +210,9 @@ unittest // A jump on impact and an existing flight must both carry the full hor
     }
 }
 
-unittest // Pin and Bind remove only horizontal force even during a fall.
+unittest // Pin and a root remove only horizontal force even during a fall.
 {
-    foreach (id; [56, 61])
+    foreach (id; [78, 61])
     {
         auto w = duel(melee);
         auto b = &w.unit(other);
@@ -390,18 +390,18 @@ unittest // Held on the impact step, in either order. Damage still lands.
     foreach (before; [true, false])
     {
         auto w = duel(melee);
-        const third = w.spawn(melee, 80, 0, Body(Vec3(-2, -3, 0), 0));
+        const third = w.spawn(caster, 80, 0, Body(Vec3(-2, -3, 0), 0));
         prepare(w);
         auto hit = use(first, 55);
-        auto bind = order(third, UseSpell(SpellId(56), other));
+        auto pin = order(third, UseSpell(SpellId(61), other));
         w.random = Random(2);
-        play(w, 1, before ? bind : hit, before ? hit : bind);
+        play(w, 1, before ? pin : hit, before ? hit : pin);
         assert(events!Damaged(w)[0].spell == impale);
         assert(!w.unit(other).body_.travel.serial && !w.unit(other).pendingForce.distance);
     }
 }
 
-unittest // On tick 10, an even one: Dash and a fresh wind-up in either order, then Bind.
+unittest // On tick 10, an even one: Dash and a fresh wind-up in either order, then Pin.
 {
     import engine.game.space : limitsOf;
     foreach (dashFirst; [true, false])
@@ -410,14 +410,14 @@ unittest // On tick 10, an even one: Dash and a fresh wind-up in either order, t
         const runner = dashFirst ? first : other;
         const striker = dashFirst ? other : first;
         const x = 0f;
-        const binder = w.spawn(melee, 80, dashFirst ? 1 : 0, Body(Vec3(x - 2, -3, 0), 0));
+        const binder = w.spawn(caster, 80, dashFirst ? 1 : 0, Body(Vec3(x - 2, -3, 0), 0));
         auto b = &w.unit(runner), a = &w.unit(striker);
         b.body_ = Body(Vec3(x, -3, 0), PI);
         a.body_ = Body(Vec3(x - 3, -3, 0), 0);
         b.cooldowns ~= Cooldown(dash, Tick(10));
         a.globalCooldownEnds = w.unit(binder).globalCooldownEnds = Tick(10);
-        const bind = SpellId(56);
-        play(w, 9, burst(runner), use(striker, 55), order(binder, UseSpell(bind, runner, 8)));
+        const pin = SpellId(61);
+        play(w, 9, burst(runner), use(striker, 55), order(binder, UseSpell(pin, runner, 8)));
         assert(b.queued.request == 7 && a.queued.spell == impale && w.unit(binder).queued.request == 8);
         w.random = Random(2);
         play(w, 1);
@@ -427,8 +427,8 @@ unittest // On tick 10, an even one: Dash and a fresh wind-up in either order, t
         assert(b.travelStarts.length == 1 && b.body_.travel.serial == 1);
         assert(!events!CastFailed(w).length && !events!Damaged(w).length);
         const launched = events!CastLaunched(w);
-        assert(launched.length == 2 && launched[0].spell == dash && launched[1].spell == bind);
-        assert(a.powers[Power.growths].whole == 4 && w.unit(binder).powers[Power.growths].whole == growthsLeft(w, bind));
+        assert(launched.length == 2 && launched[0].spell == dash && launched[1].spell == pin);
+        assert(a.powers[Power.growths].whole == 4 && w.unit(binder).powers[Power.growths].whole == growthsLeft(w, pin));
     }
 }
 

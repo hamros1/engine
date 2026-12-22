@@ -128,17 +128,6 @@ returns = 40
 restMs = 500
 durationMs = 10000
 
-[machine_blur]
-spell = machine_blur
-start = launched
-shape = line
-place = target
-length = 14
-width = 2
-count = 3
-durationMs = 1500
-endSpell = machine_blur_hit
-
 # Three images of the machine's own heat. Ours
 [machine_vent]
 spell = machine_vent
@@ -195,10 +184,3 @@ restMs = 700
 durationMs = 5700
 steps = true
 
-[living_weapon_severed_limb]  # Where its owner stood. It grabs whoever steps in
-spell = living_weapon_severed_limb
-start = launched
-shape = circle
-radius = 2
-durationMs = 10000
-touchSpell = living_weapon_bind

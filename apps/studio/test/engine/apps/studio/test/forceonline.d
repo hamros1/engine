@@ -19,7 +19,7 @@ import std.conv : text;
 import std.math : abs, PI;
 
 private enum melee = ClassId(3), caster = ClassId(4);
-private enum first = UnitId(1), other = UnitId(2);
+private enum first = UnitId(1), other = UnitId(2), third = UnitId(3);
 
 private void press(Pair pair, size_t i, Key key)
 {
@@ -147,9 +147,10 @@ unittest // A paid Dash moves first. Its stop and the force start share an attai
     foreach (interrupt; [false, true])
     {
         const seats = [Seat("A", melee, 80, 0, Body(Vec3(-5, -3, 0))),
-            Seat("B", caster, 80, 1, Body(Vec3(-2, -3, 0), PI))];
+            Seat("B", caster, 80, 1, Body(Vec3(-2, -3, 0), PI)), Seat("C", caster, 80, 0, Body(Vec3(-6, -3, 0)))];      // the third only pins
         auto area = new Area(AreaDef(1, 533, 543, 3), world.rules, world.map,
             world.rules.tables.matchModes[0].id, 1, 1, seats, 1);
+        area.enter(third);
         area.enter(first);
         area.enter(other);
         area.advance();
@@ -204,12 +205,7 @@ unittest // A paid Dash moves first. Its stop and the force start share an attai
 
         if (interrupt)
         {
-            import engine.game.defs : Power;
-            import engine.game.powers : gain;
-            import engine.game.world : World;
-            auto state = cast(World) area.state;
-            gain(state, state.unit(first), Power.growths, 1);       // Impale took them all
-            area.receive(first, wire.CastSpell(2, 56, 2));
+            area.receive(third, wire.CastSpell(1, 61, 2));
         }
         else
         {
@@ -257,11 +253,11 @@ unittest // A paid Dash moves first. Its stop and the force start share an attai
                 const m = decode!(wire.ForcedOwner)(event.body_);
                 assert(!m.self.travel.length && !m.self.flags.has(wire.MoverFlag.forced));
                 assert(m.self.flags.has(wire.MoverFlag.held) == interrupt);
-                assert(m.tick == hit + (interrupt ? 1 : 10) && m.travelSerial == serial);
+                assert(m.tick == hit + (interrupt ? 1 : 10) && m.travelSerial == serial, text(m.tick, " ", hit, " ", m.travelSerial, " ", serial));
                 assert(near(m.self.position[0], start + (interrupt ? 0 : 5)));
                 ++ends;
             }
-        assert(ends == 1 && !body_.travel.remaining);
+        assert(ends == 1 && !body_.travel.remaining, text(ends));
     }
 }
 

@@ -163,7 +163,7 @@ unittest // Every version uses everything it has. They keep to the ground and no
         }
     }
     foreach (ref move; Content.named("../..", "free").load!LookTables.practiceMoves)
-        if (move.spell != SpellId(72) && move.spell != SpellId(221))    // Open Core takes five seconds, and rarely gets them. Few fights last until the movement talents
+        if (move.spell != SpellId(72) && move.spell != SpellId(221) && move.spell != SpellId(214) && move.spell != SpellId(211))    // Open Core takes five seconds, and rarely gets them. Core Shot comes after Pile Bunker and wants much Heat. Few fights last until the movement talents
             assert(move.practice >= 4 || move.spell in used[[caster, melee, machine][move.practice - 1]], text(move.spell));       // for the others see healer.d and hacker.d
 }
 
@@ -460,7 +460,7 @@ unittest // Bind and Lash in one step, in either order, on a bar and just after 
     import engine.game.space : limitsOf;
 
     foreach (fake; [false, true])
-    foreach (bindFirst; [false, true])
+    foreach (rendFirst; [false, true])
     {
         auto w = duel(melee, 1, caster);
         step(w, [use(other, beam.value)]);
@@ -469,10 +469,10 @@ unittest // Bind and Lash in one step, in either order, on a bar and just after 
         if (fake)
             step(w, [order(other, StopCasting())]);
         assert(w.unit(other).isCasting == !fake);
-        const bind = use(player, 56), kick = use(player, lash.value);
-        step(w, bindFirst ? [bind, kick] : [kick, bind]);
-        assert(w.unit(player).powers[Power.growths].whole == (fake ? 2 : 3));    // what Lash eats gives one back
+        const rend = use(player, 54), kick = use(player, lash.value);
+        step(w, rendFirst ? [rend, kick] : [kick, rend]);
+        assert(w.unit(player).powers[Power.growths].whole == (fake ? 3 : 4));    // what Lash eats gives one back
         assert((w.unit(other).cooldowns.length > 0) == !fake);
-        assert(limitsOf(w, w.unit(other)).held); // Lash leaves Bind alone, in either order
+        assert(hasAura(w, w.unit(other), AuraKind.periodicDamage));      // Lash leaves Rend alone, in either order
     }
 }

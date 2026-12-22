@@ -53,7 +53,7 @@ For them there is one agreed idea each, and [sketches](#sketches-of-the-other-th
 
 ## The first class: the living weapon
 
-Something alive is part of the body and grows into weapons. Agreed by the user on 19 December 2026 as a **first version**, to be changed after playing.
+Something alive is part of the body and grows into weapons. Agreed by the user on 19 December 2026 as a **first version**, to be changed after playing. **The melee was made again** and agreed on 22 December 2026: [PLANS §13 and §16](PLANS.md#16-page-both-melees-setup-and-then-burst-agreed-on-22-december-2026).
 **The numbers, the WoW spell behind each and the rules of the procs and the dramatic moments:** [living weapon](audit/living-weapon-numbers.md).
 
 **Both specs**
@@ -67,23 +67,23 @@ Something alive is part of the body and grows into weapons. Agreed by the user o
 | | Melee | Caster |
 |---|---|---|
 | Look | Blades on the arms, tendrils from the lower back, low stance | Crystals from the shoulders, glowing core in the chest, upright |
-| 1 | **Slash:** fast basic attack | **Shard:** quick shot, usable while moving |
-| 2 | **Rend:** bleeding over time | **Infest:** shards that keep hurting. If the target dies, they pass to an ally of theirs close by |
-| 3 | **Impale:** slow, heavy blow with a visible wind-up, throws the target back | **Beam:** strong charged shot that can be interrupted |
-| 4 | **Bind:** tendrils hold the target in place | **Burst:** spikes around you that slow enemies |
+| 1 | **Slash,** as a whip **Crack**, as a drill **Grind:** fast and weak | **Shard:** quick shot, usable while moving |
+| 2 | **Rend,** **Haul** (pulls), **Rupture** (the rest of the bleeding at once) | **Infest:** shards that keep hurting. If the target dies, they pass to an ally of theirs close by |
+| 3 | **Impale,** **Reap** (all around), **Bore** (breaks shields): the great blow, with a visible wind-up. Twice as strong on a stunned or thrown enemy | **Beam:** strong charged shot that can be interrupted |
+| 4 | **Bone Forest:** the setup. Bones stun whoever still stands there, and a way out behind them | **Burst:** spikes around you that slow enemies |
 | 5 | **Lash:** bites and eats the enemy's next spell (22 December 2026) | **Pin:** a spike that briefly stuns |
-| Ultimate | **Overgrowth:** much more damage, but you also take more | **Open Core:** a huge beam while you stand still, throws the target back |
-| Pays with | Energy | Mana |
-| Proc | Three Slashes on a bleeding target: the next Impale has no wind-up | Three Shards on an infested target: Beam is ready again and charges twice as fast. Infest sometimes gives a Shard back |
+| Ultimate | **Overgrowth:** much more damage, but you also take more. It ends with **Last Bite** | **Open Core:** a huge beam while you stand still, throws the target back |
+| Pays with | Growths | Growths |
+| Proc | After **Change Shape** the first of 1 to 3 needs no wind-up | Three Shards on an infested target: Beam is ready again and charges twice as fast. Infest sometimes gives a Shard back |
 | Weakness | Little it can do at range once Lunge is used | Weak up close; its best attacks can be interrupted |
 
 **Talents, one of two in each row**
 
 | | Melee | Caster |
 |---|---|---|
-| Movement | Lunge has two charges, or slows the target | Lunge can also pull you to an ally, or has two charges |
-| Attack | Impale is faster, or hits harder on bleeding targets | Beam can be charged while moving, or hits harder on infested targets |
-| Defence | Harden heals you a little, or, when an opponent breaks it, gives back the Energy that Lash costs | Harden stops interrupts, or Burst roots instead of slowing |
+| Movement | Lunge has two charges, or **Half Monster** | Lunge can also pull you to an ally, or has two charges |
+| Attack | **Flying Cuts**, or **Open Vein** | Beam can be charged while moving, or hits harder on infested targets |
+| Defence | **Shed Skin**, or **Thorns** | Harden stops interrupts, or Burst roots instead of slowing |
 
 **What the user wants changed,** said on 21 December 2026. The user agreed to these directions the same day; the approved numbers are in [ROADMAP](ROADMAP.md#batch-2-it-should-feel-like-a-ninja).
 

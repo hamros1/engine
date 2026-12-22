@@ -31,7 +31,7 @@ enum Effort : ubyte { windUp, strike, hit }
     uint poseMs;                /// strike: how long its end pose stands still
     uint riseMs, holdMs, fallMs;
     float widen = 0;            /// hit: as in visual_kits, for the two
-    uint widenMs, blackMs;
+    uint widenMs;
 }
 
 /// How the strike of an ability goes: faster until it lands, then still for a moment in its end pose.

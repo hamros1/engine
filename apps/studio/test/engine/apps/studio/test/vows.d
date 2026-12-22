@@ -170,23 +170,23 @@ unittest // Blood Vow: Dash costs 6,400 of 320,000 and Rend nothing. The last po
     assert(dying.unit(one).health == 1 && dying.unit(one).alive);
 }
 
-unittest // Release: only at half health, once, for eight seconds, and then six seconds of weakness. By hand for the living weapon.
+unittest // Release: only at half health, once, for eight seconds, and then six seconds of weakness. By hand for the living weapon's caster.
 {
-    auto w = duel(ClassId(3));
+    auto w = duel(ClassId(4));
     auto unit() => &w.unit(one);
     step(w, [use(one, release)]);
     assert(eventsOf!CastFailed(w)[0].reason == CastFailure.tooHealthy && !has(w, one, release));
-    unit.health = 160_000;          // exactly half
+    unit.health = 150_000;          // exactly half
     const ran = limitsOf(w, *unit).forward;
     step(w, [use(one, release)]);
     assert(has(w, one, release) && isClose(damageDoneFactor(w.rules, *unit, physical), 1.04 * 1.2) && isClose(healingDoneFactor(w.rules, *unit), 1.04 * 1.2));
-    assert(isClose(ran, 1.02, 1e-6) && isClose(limitsOf(w, *unit).forward, 1.17, 1e-6) && unit.stat(Stat.powerBonus) == 94);
+    assert(isClose(ran, 0.98, 1e-6) && isClose(limitsOf(w, *unit).forward, 1.13, 1e-6) && unit.stat(Stat.powerBonus) == 94, text(ran, " ", limitsOf(w, *unit).forward, " ", unit.stat(Stat.powerBonus)));
     assert(unit.globalCooldownEnds <= w.now);
     play(w, 479);
     assert(has(w, one, release) && !has(w, one, spent));
     play(w, 1);
     assert(!has(w, one, release) && has(w, one, spent));
-    assert(isClose(damageDoneFactor(w.rules, *unit, physical), 1.04 * 0.7) && isClose(limitsOf(w, *unit).forward, 0.82, 1e-6));
+    assert(isClose(damageDoneFactor(w.rules, *unit, physical), 1.04 * 0.7) && isClose(limitsOf(w, *unit).forward, 0.78, 1e-6));
     const before = unit.powers[Power.strain].parts;
     gain(w, *unit, Power.strain, 10);
     assert(unit.powers[Power.strain].parts == before);
@@ -215,7 +215,7 @@ unittest // Ghost under the Blood Vow costs 5,200 of 260,000 once, for leaving a
 
 unittest // It does not free from a stun, cannot be pressed in one, and nobody can take it back.
 {
-    auto w = duel(ClassId(3));
+    auto w = duel(ClassId(4));
     w.unit(one).health = 100_000;
     trigger(w, w.unit(two), SpellId(61), one);
     assert(whyNot(w, w.unit(one), release, one, false) == CastFailure.stunned);
@@ -228,9 +228,9 @@ unittest // It does not free from a stun, cannot be pressed in one, and nobody c
     assert(has(w, one, release));
 }
 
-unittest // Every class has it, on place 11.
+unittest // Every class has it but the two melees, which got fewer buttons on 22 December 2026.
 {
     auto w = duel(ClassId(3));
     foreach (ref class_; w.rules.tables.classes)
-        assert(class_.id.value < 3 || w.rules.tables.classSpells.canFind!(row => row.class_ == class_.id && row.spell == release), text(class_.id.value));
+        assert(class_.id.value < 3 || (class_.id != ClassId(3) && class_.id != ClassId(5)) == w.rules.tables.classSpells.canFind!(row => row.class_ == class_.id && row.spell == release), text(class_.id.value));
 }
