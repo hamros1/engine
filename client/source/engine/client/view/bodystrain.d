@@ -2,15 +2,15 @@
 /// goes through with a strike, and gives way when it is hit. Only a picture: the place that counts never moves.
 module engine.client.view.bodystrain;
 
-import engine.assets.animation : Bone, BoneRole;
-import engine.client.view.bodypose : BodyPose, toMatrices;
-import engine.core.math : cross, dot, length, Mat4, normalized, Quat, Vec3;
+import engine.client.view.bentpose : Bend;
 import engine.client.view.showing : Showing;
+import engine.core.math : normalized, Quat, Vec3;
 import engine.core.table : Key, Numbered, Optional, Ref, Table;
 import engine.game.defs : SpellDef, SpellId;
-import engine.game.events : Damaged, landed;
-import std.algorithm : clamp, max, min;
-import std.math : acos, PI, sin, sqrt;
+import engine.game.events : Damaged, landed, SpellLanded;
+import engine.game.unit : UnitId;
+import std.algorithm : clamp, max, min, remove;
+import std.math : PI, sin;
 
 enum Effort : ubyte { windUp, strike, hit }
 
@@ -68,18 +68,6 @@ struct Strains
     }
 }
 
-/// How the body is bent in one picture, against the way that its hips point.
-struct Bend
-{
-    float sink = 0, twist = 0, forward = 0, aside = 0;      /// aside: to the left
-    Vec3 shift;
-
-    bool any() const pure nothrow @nogc @safe
-    {
-        return sink != 0 || twist != 0 || forward != 0 || aside != 0 || shift != Vec3.init;
-    }
-}
-
 /// From 0 to 1 and back. The way up slows down, the way back starts slowly.
 float swell(const ref BodyStrainDef row, float ms) pure nothrow @nogc @safe
 {
@@ -95,14 +83,70 @@ float swell(const ref BodyStrainDef row, float ms) pure nothrow @nogc @safe
     return left * left * (3 - 2 * left);
 }
 
+/// How far something bends a body, with lean and slide as ways.
+private struct Give
+{
+    float sink = 0, twist = 0;
+    Vec3 lean, slide;
+
+pure nothrow @nogc @safe:
+
+    Give times(float much) const { return Give(sink * much, twist * much, lean * much, slide * much); }
+    Give plus(Give b) const { return Give(sink + b.sink, twist + b.twist, lean + b.lean, slide + b.slide); }
+}
+
+/// One row on its way there and back. It never leaps: a new one begins from where the last one has the body.
+private struct Swell
+{
+    const(BodyStrainDef)* row;
+    private Give from, most;
+    private float ms = 0;
+
+pure nothrow @nogc @safe:
+
+    Give now() const
+    {
+        if (!row)
+            return Give.init;
+        const much = swell(*row, ms);
+        return ms < row.riseMs ? from.times(1 - much).plus(most.times(much)) : most.times(much);
+    }
+
+    void start(const(BodyStrainDef)* next, Vec3 way)
+    {
+        from = now;
+        row = next;
+        most = Give(row.sink, row.twist, way * row.lean, way * row.back);
+        ms = 0;
+    }
+
+    bool rising() const { return row && ms < row.riseMs; }
+
+    /// Back from wherever it is.
+    void letGo()
+    {
+        if (!row || ms >= row.riseMs + row.holdMs)
+            return;
+        most = now;
+        ms = row.riseMs + row.holdMs;
+    }
+
+    void advance(float seconds)
+    {
+        ms += seconds * 1000;
+        if (row && ms >= row.riseMs + row.holdMs + row.fallMs)
+            row = null;
+    }
+}
+
 /// The efforts of one unit.
 struct BodyStrain
 {
-    private const(BodyStrainDef)* wind, strike, hit;
-    private float progress = 0, tension = 0, struckFor = 0, hitFor = 0, clock = 0;
+    private const(BodyStrainDef)* wind, waiting;
+    private Swell strike, hit;      /// the strike's ways are against the hips, those of a blow in the world
+    private float progress = 0, tension = 0, clock = 0;
     private bool winding;
-    private uint waitsFor;      /// the number of the strike that begins it
-    private Vec3 way;           /// of the blow, in the world
+    private uint number, waitsFor;  /// of the strike that it goes with, and of one in the queue
 
     /// Every frame of a wind-up.
     void tense(const(BodyStrainDef)* row, float progress) @safe
@@ -116,262 +160,167 @@ struct BodyStrain
 
     void strikes(const(BodyStrainDef)* row, uint number) @safe
     {
-        if (row && number)
-        {
-            strike = row;
-            waitsFor = number;
-            struckFor = 0;
-        }
+        if (!row || !number)
+            return;
+        waiting = row;
+        waitsFor = number;
     }
 
-    /// A light blow does not take the place of a heavy one that still shows.
+    /// A lighter blow does not show while a heavier one does.
     void struck(const(BodyStrainDef)* row, Vec3 way) @safe
     {
-        if (!row || hit && hit.share > row.share && hitFor < hit.riseMs + hit.holdMs)
-            return;
-        hit = row;
-        hitFor = 0;
-        this.way = normalized(Vec3(way.x, way.y, 0), Vec3(1, 0, 0));
+        if (row && !(hit.row && hit.row.share > row.share))
+            hit.start(row, normalized(Vec3(way.x, way.y, 0), Vec3(1, 0, 0)));
     }
 
-    /// Playing is the number of the strike that its body shows.
-    void advance(const Showing unit, uint playing, float seconds) @safe
+    /// The numbers of the strike that its body shows and of the one in the queue, or 0.
+    void advance(const Showing unit, const uint[2] strikes, float seconds) @safe
     {
         if (!unit.alive)
-        {
-            wind = strike = hit = null;
-            tension = 0;
-        }
+            this = BodyStrain.init;
         enum letGoMs = 60;              // ours: the wind-up snaps into the strike
         clock += seconds;
         tension = winding ? progress * (2 - progress) : max(0, tension - seconds * 1000 / letGoMs);
         if (!winding && !tension)
             wind = null;
         winding = false;
-        if (strike && waitsFor == playing)
-            waitsFor = 0;
-        else if (strike && !waitsFor)
+        if (waiting && waitsFor == strikes[0])
         {
-            struckFor += seconds * 1000;
-            // Whoever runs does not stand in the end pose.
-            if (unit.velocity.x != 0 || unit.velocity.y != 0)
-                struckFor = max(struckFor, strike.riseMs + strike.holdMs);
+            strike.start(waiting, Vec3(1, 0, 0));
+            number = waitsFor;
+            waiting = null;
         }
-        if (strike && struckFor >= strike.riseMs + strike.holdMs + strike.fallMs)
-            strike = null;
-        hitFor += seconds * 1000;
-        if (hit && hitFor >= hit.riseMs + hit.holdMs + hit.fallMs)
-            hit = null;
+        else if (waiting && waitsFor != strikes[1])
+            waiting = null;             // refused in the queue
+        // Cancelled, over or replaced. And whoever runs does not stand in the end pose.
+        if (number != strikes[0] || !strike.rising && (unit.velocity.x != 0 || unit.velocity.y != 0))
+            strike.letGo();
+        strike.advance(seconds);
+        hit.advance(seconds);
     }
 
     Bend bend(float hips) const @safe
     {
-        Bend bend;
-        void add(const ref BodyStrainDef row, float much)
-        {
-            bend.sink += row.sink * much;
-            bend.twist += row.twist * much;
-        }
+        const blow = hit.now, here = Quat.around(Vec3(0, 0, 1), -hips);
+        auto all = strike.now;
         if (wind)
         {
-            add(*wind, tension);
-            bend.forward += wind.lean * tension;
-            bend.twist += wind.tremble * clamp((progress - 0.8f) * 5, 0, 1) * tension * sin(clock * 2 * PI * 17);      // ours, 17 a second
+            all = all.plus(Give(wind.sink, wind.twist, Vec3(wind.lean, 0, 0)).times(tension));
+            all.twist += wind.tremble * clamp((progress - 0.8f) * 5, 0, 1) * tension * sin(clock * 2 * PI * 17);      // ours, 17 a second
         }
-        if (strike && !waitsFor)
-        {
-            const much = swell(*strike, struckFor);
-            add(*strike, much);
-            bend.forward += strike.lean * much;
-        }
-        if (hit)
-        {
-            const much = swell(*hit, hitFor);
-            const here = Quat.around(Vec3(0, 0, 1), -hips).rotate(way);
-            add(*hit, much);
-            bend.forward += hit.lean * much * here.x;
-            bend.aside += hit.lean * much * here.y;
-            bend.shift = here * (hit.back * much);
-        }
-        return bend;
+        const lean = all.lean + here.rotate(blow.lean);
+        return Bend(all.sink + blow.sink, all.twist + blow.twist, lean.x, lean.y, here.rotate(blow.slide));
     }
 }
 
-/// The two legs of a body: hip, knee and ankle, or nothing where they cannot be found.
-struct Legs
+/// The damage of a spell comes at once, its contact when the picture gets there. A body gives way when both are here.
+struct Blows
 {
-    int waist = -1;
-    int[3][2] chains = [[-1, -1, -1], [-1, -1, -1]];
+    Damaged[] due;
+    private SpellLanded[] contacts;
 
-    this(const Bone[] bones)
+    void hear(const Damaged blow)
     {
-        foreach (i, ref bone; bones)
-            if (bone.role == BoneRole.waist)
-                waist = cast(int) i;
-        size_t found;
-        foreach (i, ref knee; bones)
-        {
-            const hip = knee.parent;
-            if (found == 2 || waist < 0 || hip < 0 || bones[hip].parent != waist || bones[hip].role == BoneRole.spine || knee.pivot.z >= bones[hip].pivot.z)
-                continue;
-            foreach (j, ref ankle; bones)
-                if (ankle.parent == i && ankle.pivot.z < knee.pivot.z)
+        due = due.remove!(old => old.source == blow.source && old.target == blow.target && old.spell == blow.spell);
+        due ~= blow;
+    }
+
+    void hear(const SpellLanded contact) { contacts ~= contact; }
+
+    /// Once a frame. A contact whose damage did not come with it, or before it, has none.
+    Damaged[] take()
+    {
+        Damaged[] landed;
+        foreach (contact; contacts)
+            foreach (i, blow; due)
+                if (blow.source == contact.caster && blow.target == contact.target && blow.spell == contact.spell)
                 {
-                    chains[found++] = [hip, cast(int) i, cast(int) j];
+                    landed ~= blow;
+                    due = due.remove(i);
                     break;
                 }
-        }
+        contacts = null;
+        return landed;
     }
 }
 
-/// The bones of a bent body. The feet stand where the clip puts them, and the knees make up for the hips.
-void bent(const Bone[] bones, const ref Legs legs, const ref BodyPose pose, float spine, float head, const Bend bend, ref Mat4[] matrices)
-{
-    enum up = Vec3(0, 0, 1);
-    enum float degree = PI / 180;
-    if (!bend.any)
-        return toMatrices(bones, pose, spine, head, matrices);
-    // Half of the twist comes from the hips and half from the back. The eyes stay on the enemy.
-    const twist = bend.twist * degree;
-    const over = Quat.around(Vec3(0, 1, 0), bend.forward * degree) * Quat.around(Vec3(1, 0, 0), -bend.aside * degree);
-    const straight = Quat.around(Vec3(0, 1, 0), -bend.forward * degree / 2) * Quat.around(Vec3(1, 0, 0), bend.aside * degree / 2);
-    toMatrices(bones, pose, over * Quat.around(up, spine + twist / 2), straight * Quat.around(up, head - twist), matrices);
-
-    Vec3[3][2] was;
-    foreach (l, chain; legs.chains)
-        if (chain[0] >= 0)
-            foreach (i, bone; chain)
-                was[l][i] = matrices[bone].transformPoint(bones[bone].pivot);
-    const middle = legs.waist < 0 ? Vec3.init : matrices[legs.waist].transformPoint(bones[legs.waist].pivot);
-    const whole = Mat4.transform(middle + bend.shift - up * bend.sink, Quat.around(up, twist / 2)) * Mat4.transform(-middle);
-    const old = matrices.dup;
-    foreach (ref matrix; matrices)
-        matrix = whole * matrix;
-    const slid = Mat4.transform(bend.shift);
-    foreach (l, chain; legs.chains)
-    {
-        if (chain[0] < 0)
-            continue;
-        const hip = whole.transformPoint(was[l][0]), foot = was[l][2] + bend.shift;
-        const knee = kneeBetween(hip, foot, length(was[l][1] - was[l][0]), length(was[l][2] - was[l][1]), was[l][1] - (was[l][0] + was[l][2]) * 0.5f);
-        const thigh = Mat4.transform(hip, turnBetween(was[l][1] - was[l][0], knee - hip)) * Mat4.transform(-was[l][0]);
-        const shin = Mat4.transform(knee, turnBetween(was[l][2] - was[l][1], foot - knee)) * Mat4.transform(-was[l][1]);
-        foreach (i, ref bone; bones)
-        {
-            int at = cast(int) i;
-            while (at >= 0 && at != chain[0] && at != chain[1] && at != chain[2])
-                at = bones[at].parent;
-            if (at >= 0)
-                matrices[i] = (at == chain[0] ? thigh : at == chain[1] ? shin : slid) * old[i];
-        }
-    }
-}
-
-/// Where the knee is when hip and foot are given. It bends the way that it already does, or forwards.
-private Vec3 kneeBetween(Vec3 hip, Vec3 foot, float upper, float lower, Vec3 bends) @safe
-{
-    const line = foot - hip;
-    const far = clamp(length(line), 0.001f, (upper + lower) * 0.9999f);
-    const along = normalized(line, Vec3(0, 0, -1));
-    const from = clamp((upper * upper - lower * lower + far * far) / (2 * far), -upper, upper);
-    const ahead = Vec3(1, 0, 0);
-    auto side = bends - along * dot(bends, along);
-    if (length(side) < 0.02f)           // ours, yards: a straight leg does not say
-        side = side + ahead - along * dot(ahead, along);
-    return hip + along * from + normalized(side, ahead) * sqrt(max(0, upper * upper - from * from));
-}
-
-private Quat turnBetween(Vec3 a, Vec3 b) @safe
-{
-    const from = normalized(a), to = normalized(b);
-    const axis = cross(from, to);
-    return length(axis) < 1e-6f ? Quat.init : Quat.around(normalized(axis), acos(clamp(dot(from, to), -1, 1)));
-}
-
-version (unittest)
-{
-    import std.math : abs;
-
-    /// Hips at 1, knees at 0.5, slightly in front, and feet on the ground. The spine beside the legs, and a head.
-    private Bone[] figure()
-    {
-        return [Bone(-1, Vec3(0, 0, 1), BoneRole.waist), Bone(0, Vec3(0, 0, 1.1), BoneRole.spine), Bone(1, Vec3(0, 0, 1.6), BoneRole.head),
-            Bone(0, Vec3(0, 0.1, 1)), Bone(3, Vec3(0.05, 0.1, 0.5)), Bone(4, Vec3(0, 0.1, 0)),
-            Bone(0, Vec3(0, -0.1, 1)), Bone(6, Vec3(0.05, -0.1, 0.5)), Bone(7, Vec3(0, -0.1, 0))];
-    }
-
-    private Vec3[] standing(const Bend bend)
-    {
-        const bones = figure;
-        const legs = Legs(bones);
-        BodyPose pose;
-        pose.joints.length = bones.length;
-        Mat4[] matrices;
-        bent(bones, legs, pose, 0, 0, bend, matrices);
-        Vec3[] at;
-        foreach (i, ref bone; bones)
-            at ~= matrices[i].transformPoint(bone.pivot);
-        return at;
-    }
-}
-
-unittest // A quarter yard down: the hips sink, the feet stay, the bones keep their length and the knees go forward.
-{
-    const legs = Legs(figure);
-    assert(legs.waist == 0 && legs.chains == [[3, 4, 5], [6, 7, 8]]);
-    const at = standing(Bend(0.25));
-    assert(abs(at[0].z - 0.75) < 1e-4 && abs(at[2].z - 1.35) < 1e-4);
-    foreach (side; [3, 6])
-    {
-        assert(length(at[side + 2] - figure[side + 2].pivot) < 1e-3);
-        assert(abs(length(at[side + 1] - at[side]) - length(figure[side + 1].pivot - figure[side].pivot)) < 1e-3);
-        assert(at[side + 1].x > 0.3);
-    }
-}
-
-unittest // Twisting turns the hips by half of it and moves no foot. A slide takes the feet along. Leaning forward puts the head in front.
-{
-    const turned = standing(Bend(0.1, 60));
-    assert(length(turned[5] - figure[5].pivot) < 1e-3 && length(turned[8] - figure[8].pivot) < 1e-3);
-    assert(abs(turned[3].x + 0.1 * sin(PI / 6)) < 1e-4);        // the left hip goes back
-    const slid = standing(Bend(0, 0, 0, 0, Vec3(-0.5, 0, 0)));
-    assert(abs(slid[5].x + 0.5) < 1e-3 && abs(slid[0].x + 0.5) < 1e-3);
-    assert(standing(Bend(0, 0, 30))[2].x > 0.2 && standing(Bend(0, 0, 0, 30))[2].y > 0.2);
-}
+version (unittest) import std.math : abs;
 
 unittest // A wind-up grows and is gone 60 ms after its end. A blow from the front pushes back, whichever way the body points.
 {
     BodyStrainDef wind = {sink: 0.2, twist: -30}, heavy = {share: 10, lean: 20, back: 0.5, riseMs: 100, fallMs: 100}, light = {lean: 5, riseMs: 100, fallMs: 100};
     BodyStrain one;
     one.tense(&wind, 0.5);
-    one.advance(Showing(), 0, 0.016);
+    one.advance(Showing(), [0, 0], 0.016);
     assert(abs(one.bend(0).sink - 0.15) < 1e-5 && abs(one.bend(0).twist + 22.5) < 1e-4);
     foreach (_; 0 .. 4)
-        one.advance(Showing(), 0, 0.016);
+        one.advance(Showing(), [0, 0], 0.016);
     assert(!one.bend(0).any);
     one.struck(&heavy, Vec3(0, -3, 0));
     one.struck(&light, Vec3(0, 3, 0));
-    one.advance(Showing(), 0, 0.1);
+    one.advance(Showing(), [0, 0], 0.1);
     const facing = one.bend(PI / 2);        // it looks along y, and the blow comes from there
     assert(abs(facing.forward + 20) < 1e-3 && abs(facing.shift.x + 0.5) < 1e-4 && abs(facing.shift.y) < 1e-4);
-    one.advance(Showing(), 0, 0.11);
+    // The same again while it is there goes on from there: no step back.
+    one.struck(&heavy, Vec3(0, -3, 0));
+    foreach (_; 0 .. 5)
+    {
+        one.advance(Showing(), [0, 0], 0.02);
+        assert(abs(one.bend(PI / 2).shift.x + 0.5) < 1e-4);
+    }
+    one.advance(Showing(), [0, 0], 0.11);
     assert(!one.bend(0).any);
 }
 
-unittest // A strike that waits in the queue strains nobody until it begins.
+unittest // A strike that waits in the queue strains nobody until it begins. Cancelled, it goes back from where it is.
 {
     BodyStrainDef row = {twist: 20, riseMs: 50, holdMs: 100, fallMs: 50};
     BodyStrain one;
     one.strikes(&row, 4);
-    one.advance(Showing(), 3, 0.05);
+    one.advance(Showing(), [3, 4], 0.05);
     assert(!one.bend(0).any);
-    one.advance(Showing(), 4, 0.016);
-    one.advance(Showing(), 4, 0.05);
-    assert(abs(one.bend(0).twist - 20) < 1e-4);
+    one.advance(Showing(), [4, 0], 0.025);
+    assert(abs(one.bend(0).twist - 15) < 1e-4);         // half way: 1 less a quarter
+    one.advance(Showing(), [0, 0], 0);
+    assert(abs(one.bend(0).twist - 15) < 1e-4);
+    one.advance(Showing(), [0, 0], 0.025);
+    assert(abs(one.bend(0).twist - 7.5) < 1e-4);
+    one.advance(Showing(), [0, 0], 0.026);
+    assert(!one.bend(0).any);
+
+    one.strikes(&row, 6);
+    one.advance(Showing(), [5, 0], 0.01);               // refused in the queue
+    one.advance(Showing(), [6, 0], 0.05);
+    assert(!one.bend(0).any);
+}
+
+unittest // Running: the way there takes its 50 ms, and only the hold is left out.
+{
+    BodyStrainDef row = {twist: 20, riseMs: 50, holdMs: 100, fallMs: 50};
+    BodyStrain one;
     Showing runs = {velocity: Vec3(7, 0, 0)};
-    one.advance(runs, 4, 0.025);                    // straight to the way back, 25 ms of 50: half
-    one.advance(runs, 4, 0.025);
+    one.strikes(&row, 4);
+    one.advance(runs, [4, 0], 0.025);
+    assert(abs(one.bend(0).twist - 15) < 1e-4);
+    one.advance(runs, [4, 0], 0.025);
+    assert(abs(one.bend(0).twist - 20) < 1e-4);
+    one.advance(runs, [4, 0], 0.025);
     assert(abs(one.bend(0).twist - 10) < 1e-3);
+}
+
+unittest // Damage waits for its contact, a contact does not wait for damage, and the newest damage of a spell counts.
+{
+    const one = UnitId(1), two = UnitId(2);
+    Blows blows;
+    Damaged early = {source: one, target: two, spell: SpellId(7), amount: 5}, late = {source: one, target: two, spell: SpellId(7), amount: 9};
+    blows.hear(SpellLanded(one, two, SpellId(7)));
+    assert(!blows.take.length);
+    blows.hear(early);
+    blows.hear(late);
+    assert(!blows.take.length);
+    blows.hear(SpellLanded(one, two, SpellId(7)));
+    const taken = blows.take;
+    assert(taken.length == 1 && taken[0].amount == 9 && !blows.due.length);
 }
 
 unittest // By how much of all health: 4.9, 5 and 10 percent. A tick, a miss and an ability without a row bend nobody.

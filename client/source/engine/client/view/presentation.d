@@ -12,7 +12,7 @@ import engine.client.sounds : Cue, SoundingBody, Sounds, SoundTables;
 import engine.client.speaker : Speaker;
 import engine.client.worldtext : NumberKind;
 import engine.client.view.attachments : pointsOf;
-import engine.client.view.bodystrain : Bend;
+import engine.client.view.bentpose : Bend;
 import engine.client.view.effects : drawEffects;
 import engine.client.view.visuals : Visuals, VisualTables;
 import engine.client.view.animator : Showing;
@@ -291,10 +291,11 @@ final class Presentation
         foreach (ref result; stage.results)
         {
             sounds.shown(result);
-            if (result.source && result.source != result.target)
-                stage.struck(result, 100.0f * result.amount / max(1, world.unit(result.target).stat(Stat.maxHealth)), feet(result.target) - feet(result.source));
             float_(result);
         }
+        foreach (blow; stage.blows.take)
+            if (blow.source && blow.source != blow.target)
+                stage.struck(blow, 100.0f * blow.amount / max(1, world.unit(blow.target).stat(Stat.maxHealth)), feet(blow.target) - feet(blow.source));
         auto results = stage.results;
         stage.results = null;
         return results;

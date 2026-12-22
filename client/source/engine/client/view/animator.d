@@ -4,7 +4,8 @@ module engine.client.view.animator;
 import engine.assets.animation : Bone, BoneRole, Clip, Marker;
 import engine.client.camera : shortWay;
 import engine.client.view.bodypose : below, BodyPose, mix, sample, take;
-import engine.client.view.bodystrain : Bend, bent, Legs, Snap;
+import engine.client.view.bentpose : Bend, bent, Legs;
+import engine.client.view.bodystrain : Snap;
 import engine.client.view.channel : Channel, holdAt;
 import engine.client.view.locomotion : Locomotion, quarter;
 import engine.client.view.motions : isMelee, isReady, Motion, MotionSet;
@@ -76,26 +77,36 @@ struct Animator
 
     private Snap snap, nextSnap;
     private float posed = 0;
+    private bool nextUrgent;
     private Legs legs;
+
+    /// Milliseconds since it landed, below zero before that.
+    private float sinceHit() const
+    {
+        foreach (marker; action.clip.markers)
+            if (marker.name == "hit")
+                return action.time - marker.at;
+        return action.time;
+    }
+
+    private enum follow = 120;          // ours, ms of the clip from the hit to its end pose
 
     private void pace(float seconds, bool runs)
     {
-        enum follow = 120;              // ours, ms of the clip after the hit
         if (snap == Snap.init || !acting || poised || held)
             return;
-        float hit = 0;
-        foreach (marker; action.clip.markers)
-            if (marker.name == "hit")
-                hit = marker.at;
-        if (action.time < hit)
+        const since = sinceHit;
+        if (since < 0)
             action.rate = max(action.rate, snap.speed);
-        else if (action.time >= hit + follow && posed < snap.poseMs && !runs && !hasNext)
-        {
-            action.rate = 0;
-            posed += seconds * 1000;
-        }
-        else
+        else if (since < follow)
             action.rate = hasNext ? 2 : 1;
+        else if (hasNext && (nextUrgent || runs || posed >= snap.poseMs))
+            beginNext();
+        else
+        {
+            action.rate = posed < snap.poseMs && !runs ? 0 : 1;
+            posed = runs ? snap.poseMs : posed + seconds * 1000;
+        }
     }
 
     private float pause = 0;
@@ -149,15 +160,18 @@ struct Animator
 
     /// Shows this once, or for as long as it loops until stopAction. The legs go on running if the unit does.
     /// A strike does not cut off another: the first runs at twice its speed and the newest waits.
-    uint act(Motion motion, uint number = 0, Snap how = Snap.init)
+    /// An urgent one, an ability, does not wait for an end pose.
+    uint act(Motion motion, uint number = 0, Snap how = Snap.init, bool urgent = false)
     {
         if (timed)
             return 0;
-        if (acting && !poised && isMelee(action.motion) && isMelee(motion) && !action.ended)
+        if (acting && !poised && isMelee(action.motion) && isMelee(motion) && !action.ended &&
+            !(urgent && snap != Snap.init && sinceHit >= follow))
         {
             action.rate = 2;
             next = motion;
             nextSnap = how;
+            nextUrgent = urgent;
             nextRequest = number;
             hasNext = true;
             queued = ++serial;
@@ -426,27 +440,6 @@ unittest // sideways, backwards and standing
     looks.steered = true;
     after(animator, looks, 1);
     assert(animator.locomotion.base.motion == Motion.turnRight);
-}
-
-unittest // jumping, landing on the run, falling off something, dying
-{
-    auto animator = Animator(sampleBones, sampleSet, 0, 1);
-    Showing air = {velocity: Vec3(7, 0, 5), medium: Medium.air};
-    after(animator, air, 1);
-    assert(animator.locomotion.base.motion == Motion.jumpUp);
-    after(animator, air, 70);
-    assert(animator.locomotion.base.motion == Motion.jumpOn);
-    after(animator, running(7), 1);
-    assert(animator.locomotion.base.motion == Motion.landRunning);
-    after(animator, running(7), 70);
-    assert(animator.locomotion.base.motion == Motion.run);
-    air.velocity.z = -1;
-    after(animator, air, 1);
-    assert(animator.locomotion.base.motion == Motion.fall);
-    after(animator, running(0), 1);
-    assert(animator.locomotion.base.motion == Motion.landStanding);
-    Showing dead = {alive: false};
-    assert(abs(legOf(after(animator, dead, 200)) - Motion.dead - 1) < 1e-4);    // and stays down
 }
 
 unittest // Holding a variation leaves the legs running. The thrust resumes that same clip.

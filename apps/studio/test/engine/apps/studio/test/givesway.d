@@ -7,11 +7,12 @@ import engine.apps.studio.test.online : Pair;
 import engine.apps.studio.test.rows : castSteps;
 import engine.assets.content : Content;
 import engine.client.view.animator : Showing;
-import engine.client.view.bodystrain : Bend, Effort, Legs;
+import engine.client.view.bentpose : Bend, Legs;
+import engine.client.view.bodystrain : Effort;
 import engine.client.view.motions : Motion;
 import engine.client.view.visuals : Kind;
 import engine.core.input : Key;
-import engine.core.math : length, Mat4;
+import engine.core.math : length, Mat4, Vec3;
 import engine.game.defs : ClassId, SpellId;
 import engine.game.unit : UnitId;
 import engine.scene.frame : Frame;
@@ -22,7 +23,7 @@ private enum melee = ClassId(3), caster = ClassId(4), first = UnitId(1), second 
 unittest // Check the drawn head against the real critical flinch at contact, through the freeze and afterwards.
 {
     import engine.assets.animation : BoneRole, find;
-    import engine.core.math : length, Mat4;
+    import engine.core.math : length, Mat4, Vec3;
     import std.algorithm : filter;
     import std.range : drop;
     auto fighter = armed();
@@ -100,15 +101,55 @@ unittest // The real skeleton has both legs. With each row at its most, both ank
     foreach (ref row; Content.named("../..", "free").load!LookTables.bodyStrains)
     {
         winds += row.effort == Effort.windUp;
-        const bend = Bend(row.sink, row.twist, row.lean);
+        const slide = Vec3(-row.back, 0, 0);
+        const bend = Bend(row.sink, row.twist, row.lean, 0, slide);
         animator.show(unit, bent, bend);
         foreach (chain; legs.chains)
         {
             const pivot = fighter.bones[chain[2]].pivot;
-            assert(length(bent[chain[2]].transformPoint(pivot) - plain[chain[2]].transformPoint(pivot)) < 1e-3);
+            assert(length(bent[chain[2]].transformPoint(pivot) - plain[chain[2]].transformPoint(pivot) - slide) < 1e-3);
         }
         const waist = fighter.bones[legs.waist].pivot;
         assert(abs(plain[legs.waist].transformPoint(waist).z - bent[legs.waist].transformPoint(waist).z - row.sink) < 1e-3);
     }
     assert(winds == 2);         // Impale and Debris
+}
+
+unittest // Slash: nobody gives way before the frame of the contact. Its striker stands straight again even if nothing follows.
+{
+    auto pair = new Pair(false, melee, caster, 2, "free", null, 2);
+    auto fight = pair.windows[0];
+    pair.run(60);
+    pair.key(0, Key.tab);
+    pair.key(0, Key.digit1);
+    int before;
+    while (!fight.visuals.has(Kind.flash))
+    {
+        assert(!fight.bendOf(second).any && ++before < 60);
+        pair.run(1);
+    }
+    assert(before > 3);
+    bool bends;
+    foreach (_; 0 .. 12)
+    {
+        pair.run(1);
+        bends = bends || fight.bendOf(second).any;
+    }
+    assert(bends);
+    pair.run(60);
+    assert(!fight.bendOf(first).any);
+}
+
+unittest // Impale stopped by a step in its last tenth of a second: the body lets go, and stays so.
+{
+    auto pair = new Pair(false, melee, caster, 3, "free", null, 2);
+    auto fight = pair.windows[0];
+    pair.run(60);
+    pair.key(0, Key.tab);
+    pair.key(0, Key.digit3);
+    pair.run(castSteps(pair.connections[0].view.world, first, impale) - 3);
+    assert(fight.bendOf(first).any);
+    pair.key(0, Key.w);
+    pair.run(30);
+    assert(!fight.visuals.has(Kind.flash) && !fight.bendOf(first).any);
 }

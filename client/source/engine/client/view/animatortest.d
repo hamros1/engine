@@ -160,3 +160,40 @@ unittest // Twice as fast to the hit at 400 ms, on for 120, then still for 150. 
         assert(animator.intoAction > posed + 50);
     }
 }
+
+unittest // In the end pose an ability begins at once, while the next ordinary attack waits until the pose is over.
+{
+    import engine.client.view.bodystrain : Snap;
+    foreach (urgent; [true, false])
+    {
+        auto animator = Animator(sampleBones, sampleSet, 0, 1);
+        animator.act(Motion.strikeOneHand, 0, Snap(2, 150));
+        after(animator, running(0), 21);                // 12 to the hit, 8 more to the pose, and one in it
+        const number = animator.act(Motion.strikeOffHand, 0, Snap.init, urgent);
+        assert((animator.strikes[0] == number) == urgent);
+        after(animator, running(0), 10);                // 150 ms are 9 frames
+        assert(animator.strikes[0] == number);
+    }
+}
+
+unittest // jumping, landing on the run, falling off something, dying
+{
+    import engine.game.unit : Medium;
+    auto animator = Animator(sampleBones, sampleSet, 0, 1);
+    Showing air = {velocity: Vec3(7, 0, 5), medium: Medium.air};
+    after(animator, air, 1);
+    assert(animator.baseMotion == Motion.jumpUp);
+    after(animator, air, 70);
+    assert(animator.baseMotion == Motion.jumpOn);
+    after(animator, running(7), 1);
+    assert(animator.baseMotion == Motion.landRunning);
+    after(animator, running(7), 70);
+    assert(animator.baseMotion == Motion.run);
+    air.velocity.z = -1;
+    after(animator, air, 1);
+    assert(animator.baseMotion == Motion.fall);
+    after(animator, running(0), 1);
+    assert(animator.baseMotion == Motion.landStanding);
+    Showing dead = {alive: false};
+    assert(abs(legOf(after(animator, dead, 200)) - Motion.dead - 1) < 1e-4);    // and stays down
+}

@@ -6,7 +6,8 @@ import engine.assets.animation : Bone;
 import engine.client.camera : shortWay;
 import engine.client.view.animator : Animator, Showing;
 public import engine.client.view.bodystrain : BodyStrainDef;
-import engine.client.view.bodystrain : Bend, BodyStrain, Effort, Strains;
+import engine.client.view.bentpose : Bend;
+import engine.client.view.bodystrain : Blows, BodyStrain, Effort, Strains;
 import engine.client.view.motions : Motion, MotionSet;
 import engine.client.view.moves : kept, moved, Moves;
 import engine.client.view.travel : Travel;
@@ -53,6 +54,7 @@ final class Stage
     private const(WeaponMotionDef)[] weaponMotions;
     private const(SpellMotionDef)[] spellMotions;
     private const Strains strains;
+    Blows blows;                    /// by spells, until the picture gets to their contact
     private Actor[] actors;         /// by the number of the unit, from 1
     private Wound[] wounds;         /// by spells, shown with the next advance
     Damaged[] results;              /// to be shown now as numbers and words. Whoever shows them empties it
@@ -102,6 +104,7 @@ final class Stage
         }
         results = kept(results, moves);
         swings = kept(swings, moves);
+        blows.due = kept(blows.due, moves);
         Wound[] wounded;
         foreach (wound; wounds)
             if (const target = moves.now(wound.target))
@@ -130,16 +133,10 @@ final class Stage
     package ref Animator animation(UnitId id) { return actor(id).animator; }
 
     /// Every frame in which it winds up this spell.
-    package void tense(UnitId id, SpellId spell, float progress)
-    {
-        actor(id).strain.tense(strains.find(spell, Effort.windUp), progress);
-    }
+    package void tense(UnitId id, SpellId spell, float progress) { actor(id).strain.tense(strains.find(spell, Effort.windUp), progress); }
 
     /// A blow that took so many percent of all health, and which way it went.
-    package void struck(const Damaged blow, float share, Vec3 way)
-    {
-        actor(blow.target).strain.struck(strains.reaction(blow, share), way);
-    }
+    package void struck(const Damaged blow, float share, Vec3 way) { actor(blow.target).strain.struck(strains.reaction(blow, share), way); }
 
     package void timed(UnitId id, SpellId spell, uint swingMs, uint holdMs, uint request = 0)
     {
@@ -158,7 +155,7 @@ final class Stage
         const motion = motionsOf(spell).launch;
         if (motion == Motion.idle)
             return 0;
-        const number = actor(id).animator.act(motion, request, strains.snap(spell));
+        const number = actor(id).animator.act(motion, request, strains.snap(spell), true);
         actor(id).strain.strikes(strains.find(spell, Effort.strike), number);
         return number;
     }
@@ -214,7 +211,7 @@ final class Stage
             const playing = one.animator.strikes[0];
             const still = one.animator.paused;          // a blow stops both for a moment, and then they give way
             one.animator.advance(units[i], seconds);
-            one.strain.advance(units[i], one.animator.strikes[0], still ? 0 : seconds);
+            one.strain.advance(units[i], one.animator.strikes, still ? 0 : seconds);
             foreach (_; 0 .. one.animator.steps)
                 steps ~= UnitId(cast(uint) i + 1);
             // Only marker-driven kits reserve their own markers. Other attacks share the original timing.
@@ -258,6 +255,8 @@ final class Stage
 
     private void hear(const Damaged blow)
     {
+        if (blow.source && blow.spell && !blow.periodic)
+            blows.hear(blow);
         if (blow.source && !blow.spell && actor(blow.source).animator.timed)
             swings ~= blow;
         if (!blow.source || blow.spell || blow.periodic || actor(blow.source).animator.timed)
@@ -279,6 +278,7 @@ final class Stage
     {
         if (landed.outcome.landed)
         {
+            blows.hear(landed);
             wounds ~= Wound(landed.target, motionsOf(landed.spell).flinch);
             return;
         }
