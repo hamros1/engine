@@ -33,6 +33,7 @@ durationMs = 9000
 flags = facesTarget, silenceable
 castBreaks = move, damageDelays
 tags = mage_spells, mage_attacks, frost_attacks, chills, frostbolt
+dispel = magic
 
 [ice_lance]  # 42914. Its triple damage to frozen targets is in ice_lance_frozen
 id = 3
@@ -76,6 +77,7 @@ breakDamageShare = 0.1
 flags = silenceable
 state = frozen
 tags = mage_spells, mage_attacks, frost_attacks
+dispel = magic
 
 [counterspell]  # 2139
 id = 6
@@ -101,6 +103,7 @@ cooldownMs = 30000
 durationMs = 60000
 flags = silenceable
 tags = mage_spells
+dispel = magic
 
 [arcane_power]  # 12042
 id = 8
@@ -121,6 +124,7 @@ cooldownMs = 180000
 durationMs = 20000
 flags = silenceable
 tags = mage_spells
+dispel = magic
 
 [ice_block]  # 45438
 id = 10
@@ -132,6 +136,7 @@ cooldownMs = 300000
 durationMs = 10000
 flags = silenceable, clearsImmune
 tags = mage_spells
+dispel = magic
 
 [improved_fireball]  # talent 12341
 id = 11
@@ -332,6 +337,7 @@ id = 37
 schools = frost
 durationMs = 15000
 charges = 2
+dispel = magic
 
 [winters_chill]  # talent 28593. See spell_procs
 id = 38
@@ -343,6 +349,7 @@ id = 39
 schools = frost
 durationMs = 15000
 maxStacks = 5
+dispel = magic
 
 [empowered_frostbolt]  # talent 31683
 id = 40
@@ -399,6 +406,7 @@ id = 50
 schools = nature
 defense = magic
 tags = poisons
+dispel = poison
 
 [crippling_poison]  # 3408, on the off hand. Stands in for the weapon's enchantment 22. See spell_procs
 id = 51
@@ -412,3 +420,4 @@ defense = magic
 mechanic = snare
 durationMs = 12000
 tags = poisons
+dispel = poison

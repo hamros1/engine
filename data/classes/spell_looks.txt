@@ -38,7 +38,6 @@ picture = frozen-arrow-blue.rgba
 spell = living_weapon_infest
 title = Infest
 picture = infested-mass-blue.rgba
-dispel = magic
 
 [living_weapon_beam]
 spell = living_weapon_beam
@@ -49,13 +48,11 @@ picture = embrassed-energy-blue.rgba
 spell = living_weapon_burst
 title = Burst
 picture = spiky-explosion-blue.rgba
-dispel = magic
 
 [living_weapon_pin]
 spell = living_weapon_pin
 title = Pin
 picture = crystal-growth-blue.rgba
-dispel = magic
 importance = 5
 
 [living_weapon_harden]
@@ -178,7 +175,6 @@ border = debuffPlain
 spell = living_weapon_burst_root
 title = Rooted
 picture = crystal-growth-blue.rgba
-dispel = magic
 border = debuffMagic
 importance = 4
 
@@ -186,7 +182,6 @@ importance = 4
 spell = living_weapon_tether
 title = Tether
 picture = spiked-tentacle-blue.rgba
-dispel = magic
 border = debuffMagic
 importance = 2
 
@@ -340,7 +335,6 @@ border = debuffPlain
 spell = machine_virus
 title = Virus
 picture = virus-volt.rgba
-border = debuffPlain
 
 [machine_overload]
 spell = machine_overload
@@ -377,7 +371,6 @@ picture = bright-explosion-volt.rgba
 spell = machine_flash
 title = Flash
 picture = sun-radiations-volt.rgba
-border = debuffPlain
 importance = 4
 
 [machine_field]
@@ -390,7 +383,6 @@ importance = 3
 spell = machine_crash
 title = System Crash
 picture = circuitry-volt.rgba
-border = debuffPlain
 importance = 5
 
 [machine_overload_burst]
@@ -422,7 +414,6 @@ picture = pentagram-rose-hex.rgba
 spell = curse_sigil_chains
 title = Seal
 picture = crossed-chains-hex.rgba
-border = debuffPlain
 
 [curse_guard]
 spell = curse_guard
@@ -466,7 +457,6 @@ importance = 2
 spell = curse_silence
 title = Silence
 picture = silenced-hex.rgba
-border = debuffPlain
 importance = 4
 
 [curse_wreath]
@@ -493,7 +483,6 @@ picture = evil-moon-hex.rgba
 spell = curse_mark
 title = Mark
 picture = bleeding-eye-hex.rgba
-border = debuffPlain
 
 [psychic_debris]
 spell = psychic_debris
@@ -522,7 +511,6 @@ importance = 5
 spell = psychic_grip
 title = Grip
 picture = grab-pale.rgba
-border = debuffPlain
 importance = 5
 
 [psychic_wave]
@@ -570,7 +558,6 @@ picture = candle-light-hex.rgba
 spell = curse_tithe
 title = Tithe
 picture = life-tap-hex.rgba
-border = debuffPlain
 
 [curse_cleanse]
 spell = curse_cleanse

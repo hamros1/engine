@@ -95,7 +95,7 @@ apps/studio/studio fight small_arena -8 0 0 living_weapon_healer+living_weapon_m
 | 2 | Crush, held for 4 s: each second hurts more than the last | +15 |
 | 3 | Throw: 15 yards away. A wall stops them with a stun of 1.5 s | +15 |
 | 4 | Grip, held for up to 4 s: the enemy hangs in the air until something hurts them. Throw works on them | +10 |
-| 5 | Shockwave: a second later everybody within 9 yards of that place flies 12 yards away from its middle, **you too** | +10 |
+| 5 | Shockwave: a second later everybody within 9 yards of that place flies 12 yards away from its middle, **you too** if you have stepped off it | +10 |
 | 6 | Barrier, 6 s: absorbs 6,000 from the front only | |
 | 8 | **Collapse:** after 1 s everybody within 12 yards of the enemy is pulled in, after 2 s the middle bursts | 100 |
 | F | Dash | |

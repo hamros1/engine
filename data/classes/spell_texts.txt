@@ -371,7 +371,7 @@ auraText = Lifted. Any damage frees you.
 
 [psychic_wave]
 spell = psychic_wave
-text = After {zone.duration} a blast around the place where you stood throws every enemy within {zone.radius} away from its middle, and you too: {zone.end.1.damage} damage. Where one stands decides where one lands.
+text = After {zone.duration} a blast around the place where you stood throws every enemy within {zone.radius} away from its middle: {zone.end.1.damage} damage. It throws you too, unless you still stand in the middle. Where one stands decides where one lands.
 
 [psychic_barrier]
 spell = psychic_barrier

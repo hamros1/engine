@@ -556,11 +556,11 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
 - **`usesAllPower`** with a cast asks for its least only when the cast begins, because Heat cools meanwhile.
 - **`grows`:** each tick of damage is that much stronger than the one before. **`frontOnly`:** the shield takes only what comes from in front of its unit, and no ticks.
 - **Help at the moment of a hit** (`wards.d`). `healWhenHit` heals its unit at each direct hit that costs health, and uses a charge. `leech` lies on an enemy and heals
-  whoever of the caster's side strikes it by a share of the health lost. Ticks set off neither. `savesFromDeath` (as Guardian Spirit 47788) is used up by the blow that would kill.
-- **`dispel`** (WoW's effect 38) takes magic auras of enemies away, the newest first. WoW picks them at random. **`softens`** on a place: its side takes so much less inside, from everybody outside. The strongest counts.
+  whoever of the caster's side strikes it by a share of the health lost, also for the blow that kills. Ticks set off neither. `savesFromDeath` (as Guardian Spirit 47788) is used up by the blow that would kill.
+- **`dispel`** (WoW's effect 38) takes auras of enemies away whose spell says `dispel = magic`, the newest first. WoW picks them at random. The label is also what the description shows. How a spell can miss (`defense`) says nothing about it. **`softens`** on a place: its side takes so much less inside, from everybody outside. The strongest counts.
 - **`silence`** (WoW's aura 27) keeps back every spell that is `silenceable`, stops one under way and tears a held one. So does `pacifySilence`, for every ability.
 - **Places:** `endSpell` goes off on every enemy inside when time is up, and `pullSpeed` pulls those that it hits to the middle, unless something holds them. `pushSpeed` and `pushYards` throw them away from it instead, and the
-  owner of the place with them. `crossSpell` goes off on an enemy each
+  owner of the place with them. Who is held when the time is up stays, although the damage may end the hold. `crossSpell` goes off on an enemy each
   time they are on the other side of the edge than in the step before. `useSpell` goes off on an enemy inside after each ability that they use. `bound` ends the place, and the aura of
   its spell, as soon as its owner is outside. A wall between the middle and the unit protects from `enemySpell`, `litSpell` and `endSpell`.
 - **How a place looks** stands in `zone_looks`. Its edge always has the colour of its side.

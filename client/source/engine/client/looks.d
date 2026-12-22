@@ -16,7 +16,6 @@ import engine.ui.defs : ColourDef, ColourId;
     @MaxLength(40) string title;
     @MaxLength(80) string picture;
     @Optional @Ref!ColourDef ColourId border;
-    @Optional @Ref!DispelTypeDef DispelTypeId dispel;
     ubyte importance;     /// the highest is shown large, on the portrait and over the head. 0: never. Ours
 }
 

@@ -170,7 +170,7 @@ private immutable(UnitId)[] enemiesIn(const World world, const ref Zone zone)
 /// Time is up: it takes hold of whoever is still inside.
 private void spring(World world, const Zone zone)
 {
-    import engine.game.force : offerForce;
+    import engine.game.force : canBeForced, offerForce;
     const def = world.rules.zone(zone.def);
     if (!def.endSpell)
         return;
@@ -181,8 +181,9 @@ private void spring(World world, const Zone zone)
             continue;
         const way = Vec3(zone.at.x - unit.body_.position.x, zone.at.y - unit.body_.position.y, 0);
         const far = length(way);
+        const free = canBeForced(world, unit);      // the damage can end what holds them, and then they still stay
         // Whom it misses it does not move either.
-        if (!owner && !trigger(world, world.unit(zone.owner), def.endSpell, unit.id) || far <= 0)
+        if (!owner && !trigger(world, world.unit(zone.owner), def.endSpell, unit.id) || far <= 0 || !free)
             continue;
         if (def.pushSpeed)
             offerForce(world, unit, PendingForce(way / far * -def.pushSpeed, def.pushYards, def.pushSpeed, zone.owner));

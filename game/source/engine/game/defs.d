@@ -179,6 +179,8 @@ enum SpellFlag : ubyte
 enum CastBreak : ubyte { move, damageDelays }
 
 enum AuraBreak : ubyte { casting, attack, damage }
+/// What kind of effect it is for whoever wants to take it away. Of WoW's SpellDispelType only the kinds that we use, in the order of `dispel_types`.
+enum DispelType : ubyte { none, magic, poison }
 
 @Table("spells") struct SpellDef
 {
@@ -186,6 +188,7 @@ enum AuraBreak : ubyte { casting, attack, damage }
     Schools schools;
     Defense defense;
     Mechanic mechanic;
+    DispelType dispel;
     @Optional @Ref!DiminishingGroupDef DiminishingId diminishing;
     ubyte baseLevel, maxLevel;  /// the levels between which perLevel adds up
 

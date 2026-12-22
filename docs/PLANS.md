@@ -467,6 +467,10 @@ The caster has only Twin Lunge in the last row until Lunge can go to an ally. Ea
 - Fights of two against two between computers, each with a living weapon's melee, against the machine's melee and a living weapon's caster: the curse healer won 1 of 4, the support 3 of 4. Too few to say much.
 - **Lines in `tools/approved.txt`:** the classes `curse_healer` and `psychic_support`, `curse_` with `mend`, `ward`, `tithe`, `cleanse`, `return`, and `psychic_` with `pulse`, `shield`, `rescue`, `calm`, `push`, `dome`.
 
+**A third review,** of the psychic and the two who help, found six faults and no crash. All are repaired: Shockwave and Collapse moved enemies who were held. Cleanse and Calm went by the wrong
+property, so the root of Burst stayed and Bind came off. Tithe paid nothing for the blow that kills. Pull on a friend who is held was wasted, and is refused now (my choice). Shockwave's description did not say that you must step off its middle. No test checked that the Dome helps only its own side.
+**New key:** `dispel` on a spell, moved there from `spell_looks`. Magic, by my choice: Infest, Burst and its root, Pin, Tether, Virus, Flash, System Crash, the curse marks, Seal's chains, Silence, Tithe, Grip. **New group:** repeated silences get shorter, as in WoW.
+
 **A second review** of the machine's caster and the curse user found eight faults. All are repaired: System Crash failed when it began near 75 Heat. New marks put off the damage of the old ones for ever. An Overload that missed lit the oil, a Circle that missed used up a mark, and a Seal that missed still pulled. The damage for each mark in the description left out bonuses. Blinded units reached too far with abilities that go all around. Field broke through walls.
 
 **Said too little about before,** found by the review: Hamstring also does weapon damage and 200. Heat comes with the press, so a miss heats too. Reboot and Overdrive have no global cooldown. Lunge holds for at most 0.9 s instead of 0.6, and is refused while your physical school is locked. The pieces of a Harden, and Rush, count only within 2 yards of height.

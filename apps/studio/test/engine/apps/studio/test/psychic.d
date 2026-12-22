@@ -96,6 +96,23 @@ unittest // The wave: after a second everybody within nine yards goes 12 yards f
     }
 }
 
+unittest // Whoever is held stays where they are, although the damage ends the hold.
+{
+    int hit;
+    foreach (seed; 1 .. 5)
+    {
+        auto w = pair(melee, 6, seed);
+        play(w, 1, use(one, wave.value));
+        const middle = w.zones[0].at;
+        w.unit(two).body_.position = middle + Vec3(6, 0, 0);
+        play(w, 55);
+        trigger(w, w.unit(one), grip, two);
+        hit += has(w, two, grip) && play(w, 60).any!(h => h.spell == waveHit) && !has(w, two, grip);
+        assert(!hit || length(w.unit(two).body_.position - middle) < 6.01f, text(seed, w.unit(two).body_.position));
+    }
+    assert(hit);
+}
+
 unittest // The barrier takes what comes from the front, and nothing from behind or what ticks already.
 {
     foreach (front; [true, false])

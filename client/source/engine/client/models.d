@@ -348,8 +348,9 @@ final class Models
             AuraView one = {picture: look.picture, stacks: aura.stacks, own: aura.caster == viewer.id};
             one.harmful = !world.exists(aura.caster) || world.unit(aura.caster).side != unit.side;
             ColourId border = look.border;
-            if (!border && look.dispel && one.harmful)
-                border = looks.dispelTypes[look.dispel.value - 1].border;
+            if (const kind = !border ? world.rules.spell(aura.spell).dispel : 0)
+                if (one.harmful)
+                    border = looks.dispelTypes[kind - 1].border;
             if (border)
                 one.border = looks.colours[border.value - 1].value;
             if (aura.ends != forever)

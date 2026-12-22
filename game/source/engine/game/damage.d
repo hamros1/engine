@@ -11,7 +11,7 @@ import engine.game.hit : isImmune;
 import engine.game.powers : gainFromLoss;
 import engine.game.modifiers : damageTakenFactor, modified;
 import engine.game.unit;
-import engine.game.wards : answerHit, saved, sheltered;
+import engine.game.wards : answerHit, payLeech, saved, sheltered;
 import engine.game.world : World;
 import std.algorithm : canFind, max, min;
 
@@ -81,6 +81,8 @@ DamageResult apply(World world, Hit hit) @safe
         gainFromLoss(world, world.unit(hit.source), *target, lost, absorbed);
     scope (success)
         strikeBack(world, *target, hit, back);
+    if (lost > 0 && !hit.periodic)
+        payLeech(world, *target, hit, lost);
     if (target.health == 0 && !saved(world, *target))
     {
         die(world, *target, hit.source);

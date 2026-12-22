@@ -14,7 +14,7 @@ import std.array : array;
 
 @safe:
 
-/// A direct hit has cost health. The bearer's wards heal it, each with one of its charges, and marks of the striker's own side heal the striker.
+/// A direct hit has cost health. The bearer's wards heal it, each with one of its charges.
 void answerHit(World world, ref Unit target, const ref Hit hit, int lost)
 {
     foreach (id; target.auras.map!(aura => aura.id).array)
@@ -22,23 +22,34 @@ void answerHit(World world, ref Unit target, const ref Hit hit, int lost)
         {
             if (aura.id != id)
                 continue;
-            const spell = aura.spell, caster = aura.caster;
-            double ward = 0, leech = 0;
-            foreach (ref effect; aura.effects)
-                switch (world.rules.effect(effect.def).aura)
-                {
-                    case AuraKind.healWhenHit: ward += effect.amount; break;
-                    case AuraKind.leech: leech += effect.amount; break;
-                    default:
-                }
-            if (ward && !(aura.charges && --aura.charges))
+            const spell = aura.spell, caster = aura.caster, ward = sumOf(world, aura, AuraKind.healWhenHit);
+            if (!ward)
+                break;
+            if (!(aura.charges && --aura.charges))
                 removeAura(world, target, id, AuraEnd.expired);
-            if (ward)
-                heal(world, caster, target, spell, ward, Outcome.hit, false);
-            if (leech && world.exists(hit.source) && world.unit(hit.source).side == world.unit(caster).side)
-                heal(world, caster, world.unit(hit.source), spell, lost * leech / 100, Outcome.hit, false);
+            heal(world, caster, target, spell, ward, Outcome.hit, false);
             break;
         }
+}
+
+/// Marks of the striker's own side heal the striker, also when the blow kills. Healing the striker touches none of the target's auras.
+void payLeech(World world, const ref Unit target, const ref Hit hit, int lost)
+{
+    if (!world.exists(hit.source))
+        return;
+    foreach (ref aura; target.auras)
+        if (const share = sumOf(world, aura, AuraKind.leech))
+            if (world.unit(hit.source).side == world.unit(aura.caster).side)
+                heal(world, aura.caster, world.unit(hit.source), aura.spell, lost * share / 100, Outcome.hit, false);
+}
+
+private double sumOf(const World world, const ref Aura aura, AuraKind kind)
+{
+    double all = 0;
+    foreach (ref effect; aura.effects)
+        if (world.rules.effect(effect.def).aura == kind)
+            all += effect.amount;
+    return all;
 }
 
 /// WoW's Guardian Spirit 47788: the blow that would kill uses the aura up, and gives back a share of all health instead.
@@ -66,7 +77,7 @@ void dispel(World world, ref Unit target, int number)
         if (number <= 0)
             return;
         foreach (ref aura; target.auras)
-            if (aura.id == id && world.unit(aura.caster).side != target.side && world.rules.spell(aura.spell).defense == Defense.magic)
+            if (aura.id == id && world.unit(aura.caster).side != target.side && world.rules.spell(aura.spell).dispel == DispelType.magic)
             {
                 removeAura(world, target, id, AuraEnd.removed);
                 number--;

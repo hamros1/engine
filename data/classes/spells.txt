@@ -65,6 +65,7 @@ globalCooldownMs = 1500
 range = 30
 durationMs = 18000
 flags = facesTarget, silenceable
+dispel = magic
 
 [living_weapon_beam]  # Fireball 42833. Free, cast time, cooldown and instant arrival are ours.
 tags = living_weapon_beam
@@ -90,6 +91,7 @@ globalCooldownMs = 1500
 cooldownMs = 30000
 durationMs = 6000
 flags = silenceable
+dispel = magic
 
 [living_weapon_pin]  # Shadowfury 47847, Impact 12355. One target, no damage and the cost are ours.
 id = 61
@@ -104,6 +106,7 @@ cooldownMs = 20000
 durationMs = 2000
 range = 30
 flags = facesTarget, silenceable
+dispel = magic
 
 [living_weapon_harden]  # Anti-Magic Shell 48707, Ice Barrier 43039, Barkskin 22812. Physical and the cost, all there is, are ours.
 tags = living_weapon_harden
@@ -236,6 +239,7 @@ mechanic = root
 diminishing = root
 durationMs = 8000
 breakDamageShare = 0.1
+dispel = magic
 
 [living_weapon_twin_lunge]  # Ours
 id = 79
@@ -299,6 +303,7 @@ cooldownMs = 20000
 durationMs = 8000
 range = 12
 flags = silenceable, facesTarget, centreRange
+dispel = magic
 
 [living_weapon_tether_snap]  # Ours. Nothing avoids it, as with the wall
 id = 90
@@ -542,6 +547,7 @@ globalCooldownMs = 1500
 range = 30
 durationMs = 15000
 flags = facesTarget, silenceable
+dispel = magic
 
 [machine_overload]
 id = 118
@@ -613,6 +619,7 @@ gains = 10
 globalCooldownMs = 1500
 cooldownMs = 20000
 durationMs = 4000
+dispel = magic
 
 [machine_field]
 id = 126
@@ -639,6 +646,7 @@ cooldownMs = 45000
 durationMs = 3000
 flags = usesAllPower, silenceable
 castBreaks = move
+dispel = magic
 
 # The curse user. Ours
 
@@ -653,6 +661,7 @@ defense = magic
 durationMs = 20000
 maxStacks = 5
 flags = ownStacks
+dispel = magic
 
 [curse_cut]
 id = 130
@@ -714,6 +723,7 @@ schools = shadow
 defense = magic
 mechanic = snare
 durationMs = 3000
+dispel = magic
 
 [curse_blade]
 id = 137
@@ -774,6 +784,7 @@ cooldownMs = 25000
 range = 30
 durationMs = 3000
 flags = facesTarget, silenceable
+dispel = magic
 
 [curse_wreath]
 id = 143
@@ -869,6 +880,7 @@ durationMs = 4000
 flags = facesTarget, silenceable, channelled
 castBreaks = move
 auraBreaks = damage
+dispel = magic
 
 [psychic_wave]
 id = 152
@@ -951,6 +963,7 @@ cooldownMs = 20000
 range = 30
 durationMs = 8000
 flags = facesTarget, silenceable
+dispel = magic
 
 [curse_cleanse]
 id = 161

@@ -6,6 +6,7 @@ import engine.game.auras : breakAuras, hasAura;
 import engine.game.control : MoveInput, travels;
 import engine.game.defs;
 import engine.game.events;
+import engine.game.force : canBeForced;
 import engine.game.launch : launch;
 import engine.game.marks : marksOn;
 import engine.game.modifiers : modified;
@@ -167,6 +168,8 @@ CastFailure whyNot(const World world, const ref Unit caster, SpellId id, UnitId 
             return CastFailure.targetDead;
         if (!canSee(world, caster, target))
             return CastFailure.cannotSee;
+        if (helps && pulls(world, id) && !canBeForced(world, target))
+            return CastFailure.cannotMove;
         if (!inRange(world, caster, target, spell))
             return CastFailure.outOfRange;
         if (spell.flags.has(SpellFlag.facesTarget) && !faces(caster, target, world.rules.combat.castArc))
@@ -234,6 +237,15 @@ private CastFailure whyHelpless(const World world, const ref Unit caster, SpellI
     if (hasAura(world, caster, AuraKind.stun) && !world.rules.spell(id).flags.has(SpellFlag.usableWhileStunned))
         return CastFailure.stunned;
     return CastFailure.none;
+}
+
+/// A friend who is held would not move, and the press would be wasted. An enemy is hit all the same.
+private bool pulls(const World world, SpellId id) @safe
+{
+    foreach (ref effect; world.rules.effectsOf(id))
+        if (effect.kind == EffectKind.pull)
+            return true;
+    return false;
 }
 
 private CastFailure whyUnfit(const World world, const ref Unit caster, const ref SpellDef spell, bool finishing) @safe

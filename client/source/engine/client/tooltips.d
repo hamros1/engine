@@ -179,8 +179,8 @@ final class Tooltips
         TooltipView tip;
         tip.title = look.title;
         tip.aura = true;
-        if (look.dispel)
-            tip.kind = looks.dispelTypes[look.dispel.value - 1].text;
+        if (const kind = rules.spell(aura.spell).dispel)
+            tip.kind = looks.dispelTypes[kind - 1].text;
         if (aura.ends != forever)
             tip.remaining = remaining(toMs(aura.ends - world.now), true);
         const spell = rules.spell(aura.spell);

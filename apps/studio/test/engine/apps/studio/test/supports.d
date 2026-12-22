@@ -99,6 +99,20 @@ unittest // Tithe: who strikes the marked enemy gets a quarter of the damage bac
     assert(!run(w, 200).length);    // the mark ticks
 }
 
+unittest // Tithe pays for the blow that kills, too: a quarter of what was left.
+{
+    auto w = team(healer);
+    run(w, 1, on(enemy, tithe));
+    assert(has(w, enemy, tithe));
+    w.unit(friend).health = 10_000;
+    w.unit(enemy).health = 400;
+    Healed[] got;
+    foreach (_; 0 .. 20)
+        if (w.unit(enemy).alive)
+            got = strike(w, friend, enemy);
+    assert(!w.unit(enemy).alive && got.length == 1 && got[0].amount == 100, text(got));
+}
+
 unittest // Return: the blow that would kill gives 40% of all health instead, once.
 {
     auto w = team(healer);
@@ -134,6 +148,29 @@ unittest // Cleanse and Calm take two magic effects of enemies, the newest first
         run(w, 1, on(friend, which));
         assert(!has(w, friend, SpellId(142)) && !has(w, friend, SpellId(58)));
         assert(has(w, friend, SpellId(117)) && has(w, friend, rend) && has(w, friend, ward));
+    }
+}
+
+unittest // The label decides, not how a spell can miss: the root of Burst is magic, and Bind is not.
+{
+    enum rootOfBurst = SpellId(78), bind = SpellId(56);
+    foreach (spell; [rootOfBurst, bind])
+    {
+        auto w = team(healer);
+        foreach (_; 0 .. 20)
+            if (!has(w, friend, spell))
+                trigger(w, w.unit(enemy), spell, friend);
+        assert(has(w, friend, spell));
+        run(w, 1, on(friend, cleanse));
+        assert(has(w, friend, spell) == (spell == bind), text(spell));
+        // A friend who is held cannot be pulled, and the press costs nothing.
+        w = team(support);
+        w.unit(friend).body_.position.x = 4;
+        assert(whyNot(w, w.unit(me), rescue, friend, false) == CastFailure.none);
+        foreach (_; 0 .. 20)
+            if (!has(w, friend, spell))
+                trigger(w, w.unit(enemy), spell, friend);
+        assert(whyNot(w, w.unit(me), rescue, friend, false) == CastFailure.cannotMove);
     }
 }
 
@@ -179,6 +216,26 @@ unittest // The dome: half from outside, all from inside, and only for its own s
         strike(w, enemy, friend);
         return before - w.unit(friend).health;
     }
+    // It does not help an enemy inside against the friend outside.
+    int[2] taken;
+    foreach (i, up; [false, true])
+    {
+        auto w = team(support, 5);
+        if (up)
+        {
+            gain(w, w.unit(me), Power.pressure, 100);
+            run(w, 1, order(me, UseSpell(dome)));
+        }
+        else
+            run(w, 1);
+        w.unit(enemy).body_.position.x = 0;
+        w.unit(friend).body_.position.x = 4;
+        const before = w.unit(enemy).health;
+        w.random = typeof(w.random)(7);
+        strike(w, friend, enemy);
+        taken[i] = before - w.unit(enemy).health;
+    }
+    assert(taken[0] > 0 && taken[0] == taken[1], text(taken));
     const full = loss(true, true);
     assert(full > 0 && abs(loss(false, true) - full / 2) <= 1 && loss(false, false) == full, text(full, " ", loss(false, true), " ", loss(false, false)));
 }
