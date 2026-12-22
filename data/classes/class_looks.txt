@@ -16,6 +16,7 @@ title = Living weapon (caster)
 class = machine_melee
 stance = stanceFists
 powerKit = heat_glow
+sides = fins
 title = Machine body (melee)
 
 [living_weapon_healer]
@@ -29,6 +30,7 @@ title = Living weapon (healer)
 class = machine_caster
 stance = stanceFists
 powerKit = heat_glow
+sides = fins
 title = Machine body (caster)
 
 [curse_melee]

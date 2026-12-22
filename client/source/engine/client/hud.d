@@ -19,6 +19,7 @@ import engine.client.places : Places;
 import engine.client.plates : Plates;
 import engine.client.recapwindow : RecapWindow;
 import engine.client.tooltipbox : TooltipBox;
+import engine.client.sides : Sides;
 import engine.client.spellbook : Carried, SpellBook;
 import engine.client.talentwindow : TalentWindow;
 import engine.client.unitframe : UnitFrame;
@@ -68,6 +69,7 @@ final class Hud
     private enum float focusScale = 0.75f;  // TargetFrame.lua:17
     private UnitFrame player;
     private CastBar ownCast;
+    private Sides sides;
     private OtherFrame target, focus;
     private Members friends, enemies;
     private Button[barPlaces] buttons;
@@ -103,6 +105,7 @@ final class Hud
         enemies = Members(ui, "enemies");
         hit = [ui.part(player.root, "hit"), ui.part(player.root, "hitCritical")];
         ownCast = CastBar(ui, ui.create("castBar"));
+        sides = Sides(ui, ui.create("sides"));
         ownEffect = BigEffect(ui, ui.part(player.root, "effect"));
         ownControls = ControlMarks(ui.part(player.root, "controls"));
         combo = ui.create("combo", target.root);
@@ -115,8 +118,8 @@ final class Hud
         macros = new MacroWindow(ui, new Macros);
         talents = new TalentWindow(ui);
         recap = new RecapWindow(ui);
-        places = new Places(ui, ["player", "target", "focus", "castBar", "actionBar", "friends", "enemies"],
-            [player.root, target.root, place, ownCast.root, bar, friends.root, enemies.root]);
+        places = new Places(ui, ["player", "target", "focus", "castBar", "actionBar", "friends", "enemies", "sides"],
+            [player.root, target.root, place, ownCast.root, bar, friends.root, enemies.root, sides.root]);
         menu = new Menu(ui, bindings, book, macros, talents, places);
         carried = Carried(ui);
     }
@@ -341,6 +344,7 @@ final class Hud
             ui[ui.part(combo, text("light", i))].shown = i <= view.comboPoints;
         plates.follow(view.plates, view.hasTarget, seconds);
         ownEffect.show(ui, view.player.important);
+        sides.show(view.player.sides, seconds);
         ownControls.show(ui, view.player.controls, controlColours);
         foreach (i, ref button; buttons)
         {
@@ -378,8 +382,10 @@ final class Hud
     DrawList draw(const Mat4 projection, scope Vec3 delegate(uint unit) nameOf, Models models = null)
     {
         plates.place(ui, projection, window, nameOf, [colour("white"), colour("justHurt"), colour("casting"), colour("castDone"), colour("castShielded")]);
+        const over = ui.draw;
         flying.length = 0;
         flying.assumeSafeAppend;
+        sides.draw(ui, flying, unquiet);
         foreach (ref one; numbers)
             one.find(projection, window, numbers);
         foreach (ref one; numbers)
@@ -387,7 +393,6 @@ final class Hud
         foreach (ref one; numbers)
             one.draw(flying, unquiet);
         const lowTriangles = flying.length;
-        const over = ui.draw;
         pieces.length = 0;
         pieces.assumeSafeAppend;
         pieces ~= over.quads[0 .. over.lowQuads];

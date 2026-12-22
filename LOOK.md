@@ -235,6 +235,8 @@ strips, strokes, stars and cracks, and no picture is used but the symbol of an a
 - **Health breaks.** What is struck off turns white, tears loose and falls. A blow of 10% or more cracks the bar for 3 s. Edges get rougher as health goes. Under 25% it is red, cracked and trembles.
 - **Points of a power** up to four are separate pieces. **What fills beside it** (Strain, Heat, Pressure, Malice) is a star in which ink rises, and it bursts open when it is full.
 - **A cast that is interrupted snaps** where it was, and the halves fall apart.
+- **A class's power stands on both sides of your own body** (`sides` in `class_looks`, for nobody but the player; the user, 22 December 2026). The machine has four **cooling fins** a side, one for each quarter of its Heat: they swing open, their slits glow from orange to nearly white, and from 75 they tremble and throw sparks. After *Gundam F91*'s shoulder fins; the glow is ours.
+  An aura with a `warning` in `spell_looks` strikes in **red panels** with its name and the seconds: `alarm` pulses twice a second, `down` is dark and cracked. After the heat meter of *Valvrave the Liberator* that stops the machine at 100; red panels are ours. Numbers and enemies lie over all of this, and the player can move it.
 - With `local/shake.txt` at 0 nothing shakes or is redrawn, and the shapes stay.
 
 **Buttons.** The icon keeps its own pale colours while the ability can be used. The whole icon is red only when the target

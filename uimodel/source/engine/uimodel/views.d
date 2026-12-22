@@ -31,6 +31,22 @@ struct ControlView
     float left = 0, total = 0;      /// until it is whole again. 0: it is on the unit now
 }
 
+/// A picture on both sides of the player's own body that shows how full a power is. Ours.
+enum SidesLook : ubyte { none, fins }
+
+/// What an aura does to it. Alarm: something must be done before it ends. Down: nothing can be done.
+enum Warning : ubyte { none, alarm, down }
+
+struct SidesView
+{
+    SidesLook look;
+    float share = 0;                /// of the power
+    Vec4 colour;
+    Warning warning;
+    string title;                   /// of the warning
+    float left = 0, total = 0;      /// of the warning
+}
+
 struct UnitView
 {
     bool there;
@@ -49,6 +65,7 @@ struct UnitView
     CastView cast_;
     AuraView[] auras;
     AuraView important;             /// shown large. Without a picture there is none
+    SidesView sides;                /// for nobody but the player
     ControlView[] controls;
     ControlView[] cooldowns;        /// of an enemy who shows them, the next one to end first. The share is seconds
 }

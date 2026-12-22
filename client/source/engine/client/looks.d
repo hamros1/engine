@@ -9,6 +9,7 @@ import engine.core.table : Key, MaxLength, Numbered, Optional, Ref, Table;
 import engine.game.defs;
 import engine.game.events : CastFailure, Outcome;
 import engine.ui.defs : ColourDef, ColourId;
+import engine.uimodel.views : SidesLook, Warning;
 
 @Table("spell_looks") struct SpellLookDef
 {
@@ -18,6 +19,7 @@ import engine.ui.defs : ColourDef, ColourId;
     @MaxLength(80) string picture;
     @Optional @Ref!ColourDef ColourId border;
     ubyte importance;     /// the highest is shown large, on the frame and over the head. 0: never. Ours
+    Warning warning;      /// its aura puts panels beside the body of a class with sides. Ours
 }
 
 /// A kind of control whose next one is shorter.
@@ -36,6 +38,7 @@ import engine.ui.defs : ColourDef, ColourId;
     /// On the body: one level for each point of its power, and one for each quarter of the other that health lost fills.
     @Optional @Ref!VisualKitDef uint powerKit, secondaryKit;
     Motion stance;              /// idle: only a ready weapon while it attacks
+    SidesLook sides;            /// beside the player's own body, for the class's power. Ours
 }
 
 @Table("power_looks") struct PowerLookDef

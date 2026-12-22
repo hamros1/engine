@@ -5,6 +5,7 @@ import engine.client.control : controlsOf, importantOf;
 import engine.client.helping : recipientOf;
 import engine.client.looks;
 import engine.client.pages;
+import engine.client.sides : sidesOf;
 import engine.client.tooltips;
 import engine.client.predict.casting : CastBar;
 import engine.client.view.moves : Moves;
@@ -283,6 +284,8 @@ final class Models
                 view.secondaryColour = looks.colours[looks.lookOf(row.power).colour.value - 1].value;
             }
         view.powerColour = looks.colours[looks.lookOf(power).colour.value - 1].value;
+        if (unit.id == viewer.id)
+            view.sides = sidesOf(world, unit, looks, view.powerShare, view.powerColour);
         if (unit.isCasting)
         {
             const total = unit.cast_.length.count ? unit.cast_.length.count / float(ticksPerSecond)

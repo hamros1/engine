@@ -7,7 +7,7 @@ Where the work stands. Change this file in the same commit as the work it descri
 **The newest:** Second Impact, Jackpot, Stored Blows and Hot Shells, a Lash that eats spells, blades that grow from the forearms, and a machine melee whose Heat pays off ([PLANS §8 and §11](PLANS.md#11-the-bite-and-the-machine-melees-heat-agreed-on-22-december-2026)).
 **The fight interface is our own, drawn by code:** leaning ink panels, frames left and right of the bar, health that breaks ([LOOK.md](../LOOK.md)).
 Hit numbers of our own, drawn by code: a blow's share of all health decides how large, red and violent it is ([LOOK.md](../LOOK.md)).
-**Machine melee made again** ([PLANS §12](PLANS.md#12-page-machine-melee-and-psychic-caster-made-again-agreed-on-22-december-2026)): from 50 Heat five buttons become others, at 100 an alarm, four new abilities, six talents of which three are buttons, and a second row on the bar. To be played.
+**Machine melee made again** ([PLANS §12](PLANS.md#12-page-machine-melee-and-psychic-caster-made-again-agreed-on-22-december-2026)): from 50 Heat five buttons become others, at 100 an alarm, four new abilities, six talents of which three are buttons, and a second row on the bar. Its Heat stands beside the body as fins, and the alarm as red panels. To be played.
 **New features rest** (the user, 22 December 2026) until two specs are fun: see [ROADMAP](ROADMAP.md#continue-here).
 
 ## How to play

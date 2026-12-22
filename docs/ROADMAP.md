@@ -10,7 +10,7 @@ Work goes in **small batches**: a short page for the user to approve, then build
 ### Now: two specs that are fun
 
 **The user, 22 December 2026:** the game feels too much like WoW, a little annoying and too strict, as if one had to follow a rotation, and talents that are only passive are boring. Agreed: **no new features until this is right.**
-**Machine melee is built, to be played.** Ask: Can you write down one best order of buttons after an evening? Which ability did you not use in ten fights? Do you let the alarm come on purpose? Did the enemy have a way out of Shock Palm, Pile Bunker and Meltdown? **Next:** a page for the living weapon's melee, then the psychic caster.
+**Machine melee is built, to be played.** Ask: Can you write down one best order of buttons after an evening? Which ability did you not use in ten fights? Do you let the alarm come on purpose? Did the enemy have a way out of Shock Palm, Pile Bunker and Meltdown? Do the fins beside you help, or are they in the way? **Next:** a page for the living weapon's melee, then the psychic caster.
 
 1. One page with the whole rework of **machine melee** (gears: from 50 Heat each button does something else) and **psychic caster**: about 14 to 16 abilities each, many for a certain situation; great blows ready more often, with pauses between them; talents of which about half give a button or change one.
 2. The user says yes or no to it. Then it is built, with the living weapon's melee to compare with.

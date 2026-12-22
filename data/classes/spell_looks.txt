@@ -250,6 +250,7 @@ title = Overheated
 picture = thermometer-hot-amber.rgba
 border = debuffPlain
 importance = 5
+warning = down
 
 [machine_rush_hit]
 spell = machine_rush_hit
@@ -841,6 +842,7 @@ spell = machine_alarm
 title = ALARM
 picture = hazard-sign-amber.rgba
 importance = 5
+warning = alarm
 
 [machine_shutdown]
 spell = machine_shutdown
@@ -848,3 +850,4 @@ title = Shut down
 picture = cracked-disc-amber.rgba
 border = debuffPlain
 importance = 5
+warning = down

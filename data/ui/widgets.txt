@@ -308,6 +308,31 @@ style = smallWhite
 hidden = true
 text = Interrupted
 
+# Beside the player's own body. Ours
+[sides_root]
+screen = sides
+name = root
+kind = frame
+strata = background
+size = 680, 290
+point = center
+offset = 0, -60
+text = Sides
+
+[sides_left]
+screen = sides
+name = left
+kind = frame
+size = 220, 290
+point = left
+
+[sides_right]
+screen = sides
+name = right
+kind = frame
+size = 220, 290
+point = right
+
 [actionBar_root]
 screen = actionBar
 name = root
