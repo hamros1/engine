@@ -211,9 +211,9 @@ unittest // Nobody ends what they brought on themselves: the stun at the wall an
     }
 }
 
-unittest // Launcher from 15 yards, on the move: 38,500 x 1.04, and the fist brings them into reach. Who is held stays where they are.
+unittest // Launcher from 15 yards, on the move: 38,500 x 1.04, and the fist brings them into reach. Who is held stays where they are, also in the root of a Burst (78), which this blow breaks.
 {
-    foreach (held; [false, true])
+    foreach (held; [SpellId.init, SpellId(92), SpellId(78)])
     {
         auto w = ready(0, 15);
         play(w, 1, use(one, launcher.value));
@@ -221,10 +221,11 @@ unittest // Launcher from 15 yards, on the move: 38,500 x 1.04, and the fist bri
         assert(w.unit(one).isCasting);
         play(w, 60, order(one, Move(Vec3.init, 0)));
         if (held)
-            trigger(w, w.unit(one), SpellId(92), two);
+            trigger(w, w.unit(one), held, two);
         const hits = play(w, 60, order(one, StopAttack())).filter!(h => h.spell == launcher).array;
         assert(hits.length == 1 && hits[0].amount == 40_040, text(hits));
         const gap = w.unit(two).body_.position - w.unit(one).body_.position;
         assert(held ? gap.x > 14 : length(gap) < 5.01f, text(gap));
+        assert(has(w, two, SpellId(92)) == (held == SpellId(92)) && !has(w, two, SpellId(78)));
     }
 }

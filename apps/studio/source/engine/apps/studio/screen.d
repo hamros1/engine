@@ -51,8 +51,7 @@ Bindings bindingsOf(const LookTables tables, const Content content)
 
 Hud hudOf(const LookTables tables, const Content content)
 {
-    return new Hud(tables.widgets, tables.textStyles, tables.colours, bindingsOf(tables, content), numbersIn!ColourId(content, "colours"),
-        numbersIn!TextStyleId(content, "text_styles"));
+    return new Hud(tables.widgets, tables.textStyles, tables.colours, bindingsOf(tables, content), numbersIn!ColourId(content, "colours"));
 }
 
 /// Gives the renderer every picture that the rows name.

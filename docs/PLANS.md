@@ -655,3 +655,62 @@ The impact frame comes for every blow of 10% or more, not only critical ones. **
 **Watch:** Launcher and Vent together may be too much at once. Then Vent comes down first. The caster's Heat is unchanged.
 
 **Seen while testing:** in fights of two against two between computers, the curse healer's Return first comes up in the fifteenth. Its 100 Malice may come too late.
+
+## 12. Page: machine melee and psychic caster, made again (proposal, not agreed)
+
+22 December 2026, after the user's "annoying", "too strict" and "a lot of different spells is what's fun". **Every name and number is a proposal and ours.** A caster has about 260,000 health, a melee about 300,000.
+The aim: few small hits, great blows every 6 to 12 s, a breath between them, and more than one good answer at each moment. What is not named here stays as it is.
+
+### Machine melee: gears (14 abilities, 4 of them with a second form)
+
+**Low gear** is under 50 Heat, **high gear** from 50. In high gear four buttons become something else, with another picture on the button and the body glowing. At **100 Heat an alarm** sounds for 2 s, which everybody hears and sees.
+
+| Ability | Low gear | High gear | After |
+|---|---|---|---|
+| **Strike** | 16,000, from 8 yards. **Three stored, one back every 3 s,** instead of without end. +14 Heat | **Storm:** uses two. Five blows of 8,000 in 1.5 s on everybody within 8 yards in front of you, while walking. +20 | Gear Second's Jet Gatling, *One Piece* |
+| **Launcher** | As now: 38,500 and drags the enemy to you | **Ride:** no wind-up. You fly along with the fist, 38,500, and stand at the enemy | Luffy's Rocket, *One Piece* |
+| **Hamstring** | As now, but every 6 s | **Rising Kick:** 14,000, and the enemy hangs in the air for 1.2 s (counts as a stun). Every 12 s | Rock Lee, *Naruto* |
+| **Rush** | As now | **Burning Rush:** leaves fire on its way for 4 s, 6,000 a second to enemies in it | Iida's Recipro Burst, *My Hero Academia* |
+| **Vent** | 900 for each Heat, 8 yards. Throws back from 50 instead of 75 | During the alarm, **Meltdown:** 1,200 for each Heat, so 120,000, within 10 yards | Genos, *One Punch Man* |
+
+- **Miss the alarm** and you shut down: 2 s without moving or acting, and Heat is 0. Overdrive also ends the alarm in time.
+- **New, Missile Swarm:** six missiles of 5,000, up to 30 yards, shared among the enemies you see. A wall stops them. 14 s, +15. After the "Itano Circus", *Macross*.
+- **New, Pile Bunker:** a 1 s wind-up while walking, 5 yards, 45,000, and breaks any shield first. On somebody in the air it needs no wind-up. 12 s, +20. After the Berserga, *Armored Trooper Votoms*.
+- **New, Wire:** shoots into the first wall or pillar within 25 yards in the direction you run, and pulls you there. 18 s. After the gear of *Attack on Titan*.
+- **Stay:** Blur, Sink, Reboot, Overdrive, Dash, Release.
+
+| Talents | A new button | A changed one |
+|---|---|---|
+| Attack | **Full Burst:** needs high gear, uses all Heat: 700 for each on every enemy you see within 30 yards. 30 s (*Gundam SEED*) | **Twin Fists:** Launcher also strikes a second enemy near the first |
+| Defence | **Drop the Weights:** 6 s, 30% faster and nothing slows you, but 15% more damage taken. 30 s (Rock Lee, *Naruto*) | **Cool Head:** the alarm lasts 3 s |
+| Movement | **Afterburner:** a leap of 15 yards the way you run, also in the air. 20 s (Genos, *One Punch Man*) | **Two Wires:** Wire is stored twice |
+
+### Psychic caster: rubble (16 abilities)
+
+**Up to five pieces of rubble float around you,** and everybody can count them. One comes every 3 s. A Shockwave that hits, or a Throw into a wall, tears two loose. Several abilities want them, and you choose which. After Tatsumaki (*One-Punch Man*) and Tetsuo (*Akira*).
+
+| Ability | What it does | After |
+|---|---|---|
+| **Debris** (changed) | One piece, 20,000, 30 yards, **no cast** and while running, instead of 32,500 after a cast | Tatsumaki |
+| **New, Meteor** | A 1.5 s cast, half of it walking. All your pieces fall a second later on the place where the enemy stood: 22,000 for each, within 6 yards. The ground shows it. 12 s | Madara, *Naruto* |
+| **New, Slab** | Two pieces become a wall in front of you for 4 s. Nobody aims through it, but one can walk through. 15 s | Gaara, *Naruto* |
+| **New, Float** | 4 s above the ground: nothing slows you, places on the ground do not touch you, and you cast everything while moving. 25 s | Tatsumaki |
+| **New, Gravity** | 5 s, 6 yards around the enemy: 40% slower, and nobody leaps or dashes out of it. 20 s | Fujitora, *One Piece* |
+| **New, Swap** | You change places with an enemy or a friend within 25 yards. 25 s | Law's Shambles, *One Piece* |
+
+- **Throw** every 12 s instead of 15. **Weightless,** the lucky moment, goes: Debris has no cast any more, and Float is its better version.
+- **Stay:** Crush, Grip, Shockwave, Barrier, Catch, Ghost, Collapse, Dash, Release.
+
+| Talents | A new button | A changed one |
+|---|---|---|
+| Attack | **100%:** instead of Collapse, for 100 Pressure: 6 s in which a piece comes every half second (*Mob Psycho 100*) | **Splinters:** Debris also strikes a second enemy within 8 yards for half |
+| Defence | **Sphere:** 2 s closed in stone, nothing reaches you and you can do nothing. 40 s (Gaara, *Naruto*) | **Recoil:** when Barrier ends, a fifth of what it took strikes everybody in front of you |
+| Movement | **Blink:** 12 yards at once the way you run. 20 s (Kuroko, *A Certain Scientific Railgun*) | **Swap Back:** use Swap again within 4 s to return |
+
+### What it needs, and how we judge it
+
+- **Rules:** a button that becomes another above a level of its power, an alarm at the top of a power, a wire to a wall, changing places, a place that forbids leaping, a blow that breaks shields. WoW changes buttons by stance; its own functions for that are read before building.
+- **Also:** more places on the bar, computer opponents that use all of it, and texts, pictures, movements and sounds for each.
+- **Order:** machine melee first. The user plays it, then the psychic caster is built with what we learned.
+- **Keep it if** nobody can write down one best order of buttons after an evening, and the user presses R once more without being asked. **Drop an ability if** it stays unused for ten fights. **Watch:** Rising Kick, Pile Bunker and Meltdown in a row (about 180,000) must leave the enemy a way out.
+- **Not in it:** the other eight specs, new maps, the control point, a new interface.

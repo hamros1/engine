@@ -512,9 +512,9 @@ a line that is full can no longer be left, whatever the delay.
   `snapsAt` the aura ends as broken and the caster sets off `triggerSpell` on the unit, whoever of the two moved and however. If the caster dies it ends without that.
   `snapsAt` must be more than the spell's range, or it would tear at once.
 - **Effect `knockBack`** (WoW's 98): a throw without damage. It may stand beside other effects, so one spell can end a stun and throw. Like
-  every throw it does nothing to whoever is rooted, stunned or already in the air, and it sets off nothing at a wall.
+  every throw it does nothing to whoever is rooted, stunned or already in the air, also if the damage of the same spell breaks that hold, and it sets off nothing at a wall.
 - **Property `range`:** yards that a talent adds. Together with `castTime` it makes a slow, long path out of an instant one. The path still
-  begins at the launch, from the server, and its owner does not predict it. An interrupt that stops it locks the school, and the use is not spent.
+  begins at the launch, from the server, and its owner does not predict it. An interrupt that stops it locks the school, and the use is not spent. A bite (`eats`) spends the use and locks nothing.
 
 ## Heat, and a path that hits (ours)
 
@@ -591,10 +591,10 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
 
 ## Bites, stores, luck and images (ours)
 
-- **`eats`** (`bite.d`): the next spell of its unit that a silence would stop is used up without going off: cost, use, cooldown and global cooldown are spent, the answer is `eaten`, and the aura's caster gets `triggerSpell`. A cast or a held spell that runs already is eaten in the step in which the aura lands. A way to move without a wind-up is not eaten, nor anything while its unit is `uninterrupted`. Beyond `snapsAt` it breaks and feeds nobody.
+- **`eats`** (`bite.d`): the next spell of its unit that a silence would stop is used up without going off: cost, use, cooldown and global cooldown are spent, the answer is `eaten`, and the aura's caster gets `triggerSpell`. A cast or a held spell that runs already is eaten in the step in which the aura lands; like every cast that is stopped it gives back its global cooldown, but not its price. A way to move without a wind-up is not eaten, nor anything while its unit is `uninterrupted`. Beyond `snapsAt` it breaks and feeds nobody.
 - **`stores`:** so many percent of what a shield with a tag in `affects` takes from its unit become stacks of `triggerSpell`, each worth that spell's amount. The rest is lost. A flat bonus to damage with charges is used up by the spell that it strengthens.
 - **`expired`** may set off a harmful spell if the aura itself lies on an enemy: that is how a blow lands twice.
-- **Zones:** `touchSpell` goes off on the first enemy who comes inside, and the zone is gone. Such zones may be `count` circles, `away` from the caster, and leave the front free. `luck` percent of its owner's abilities inside come back at once with their cost, and set off `luckSpell`. After three misses the next always does, and never more than three in a row.
+- **Zones:** `touchSpell` goes off on the first enemy who comes inside, and the zone is gone. Such zones may be `count` circles, `away` from the caster, and leave the front free. `luck` percent of its owner's abilities inside come back at once with their cost, and set off `luckSpell`. After three misses the next always does, and never more than three in a row. What works once in a match never comes back, and health that a Vow took is not given back.
 - **`keepsPower`:** the named power does not fall for so many ms after something was added to it. **`needsPower`** on an effect: it only happens if the caster has so much at the launch.
 
 ## Damage-earned power (ours, step 4d1)

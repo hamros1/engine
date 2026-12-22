@@ -54,11 +54,6 @@ height = 30
 outline = normal
 colour = white
 
-[damage]   # numbers in the world, drawn at the size that they have at the moment. The height is only how fine the letters are
-font = fonts/frizqt__.ttf
-height = 48
-colour = white
-
 [hitCritical]
 font = fonts/skurri.ttf
 height = 45

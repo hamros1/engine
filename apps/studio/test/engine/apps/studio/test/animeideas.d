@@ -3,6 +3,7 @@ module engine.apps.studio.test.animeideas;
 
 import engine.apps.studio.test.livingweapon : duel, order, play, use;
 import engine.core.math : length, Vec3;
+import engine.core.time : Ticks;
 import engine.game.damage : apply, Hit;
 import engine.game.defs;
 import engine.game.events;
@@ -143,7 +144,34 @@ unittest // Jackpot: never four misses in a row, never more than three wins, and
     assert(abs(wins * 100.0 / all - 36.5) < 4, text(wins, " of ", all));
 }
 
-unittest // Outside the domain nothing comes back, and an ability with a cooldown and a price gets both again.
+unittest // In the domain, after three misses: Guard is ready again and leaves the global cooldown of the Hex before it alone. Release is never given back.
+{
+    enum guard = SpellId(133), release = SpellId(195);
+    auto w = pair(hexer, 6);
+    w.unit(one).powers[Power.spite].parts = 100 * powerUnit;
+    play(w, 74, use(one, domain.value));
+    foreach (_; 0 .. 30)
+        if (!w.zones.length)
+            play(w, 1);
+    w.zones[0].misses = 0;
+    w.unit(one).globalCooldownEnds = w.now;
+    play(w, 1, use(one, hex.value), order(two, StopAttack()));
+    const runs = w.unit(one).globalCooldownEnds;
+    w.zones[0].misses = 3;
+    w.zones[0].wins = 0;
+    play(w, 1, order(one, UseSpell(guard)));
+    assert(on(w, one, guard).length == 1 && w.zones[0].misses == 0 && w.unit(one).globalCooldownEnds == runs);
+    play(w, 1, order(one, UseSpell(guard)));
+    assert(w.unit(one).cooldowns.canFind!(c => c.spell == guard && c.ends > w.now + 600.Ticks) && w.zones[0].misses == 1);    // it could be used again
+
+    w.zones[0].misses = 3;
+    w.unit(one).health = 1000;
+    play(w, 1, order(one, UseSpell(release)));
+    assert(on(w, one, release).length == 1 && w.zones[0].misses == 3);
+    assert(w.unit(one).cooldowns.canFind!(c => c.spell == release && c.ends > w.now));
+}
+
+unittest // Outside the domain nothing comes back.
 {
     auto w = pair(hexer, 6);
     foreach (_; 0 .. 12)

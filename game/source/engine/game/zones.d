@@ -270,7 +270,7 @@ void usedInside(World world, ref Unit unit, const ref SpellDef spell, int cost)
     foreach (ref zone; world.zones)
     {
         const def = world.rules.zone(zone.def);
-        if (def.luck && unit.id == zone.owner && spell.id != def.spell && inside(def, zone, unit.body_.position) && lucky(world, zone, def.luck))
+        if (def.luck && unit.id == zone.owner && spell.id != def.spell && !spell.flags.has(SpellFlag.oncePerMatch) && inside(def, zone, unit.body_.position) && lucky(world, zone, def.luck))
         {
             giveBack(world, unit, spell, cost);
             trigger(world, unit, def.luckSpell, unit.id);
@@ -303,7 +303,8 @@ private void giveBack(World world, ref Unit unit, const ref SpellDef spell, int 
     foreach (ref entry; unit.cooldowns)
         if (entry.spell == spell.id)
             entry.ends = world.now;
-    unit.globalCooldownEnds = world.now;
+    if (spell.globalCooldownMs)
+        unit.globalCooldownEnds = world.now;
     if (spell.maxUses)
         restoreUse(unit, spell);
     if (cost)

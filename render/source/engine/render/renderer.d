@@ -9,7 +9,7 @@ import engine.gpu.gpu;
 import engine.render.ground;
 import engine.render.effects : Effects;
 import engine.render.plan : Plan, Shape, View;
-import engine.scene.flat : DrawList;
+import engine.scene.flat : DrawList, FlatVertex;
 import engine.scene.frame : AssetId, Frame, GroundMark;
 
 /// The same block as in shared.glsl.
@@ -53,6 +53,8 @@ final class Renderer
     private Pipeline[2] flat;               /// paint and light
     private Buffer flats, corners;
     private FlatData[] flatData;
+    private Pipeline shapes;
+    private Buffer shapeVertices, shapeIndices;
     private Plan plan;
     private Effects effects;
     private Target target;
@@ -131,6 +133,17 @@ final class Renderer
             ];
             flat[i] = gpu.createPipeline(flatShape);
         }
+        PipelineShape free = {name: "shape", depth: DepthMode.none, twoSided: true, blend: BlendMode.alpha};
+        free.vertexShader = import("shape.vert");
+        free.fragmentShader = import("shape.frag");
+        free.slots = [VertexSlot(FlatVertex.sizeof)];
+        free.attributes = [
+            Attribute(0, 0, AttributeKind.float2, FlatVertex.place.offsetof),
+            Attribute(1, 0, AttributeKind.float4, FlatVertex.colour.offsetof),
+        ];
+        shapes = gpu.createPipeline(free);
+        shapeVertices = gpu.createChangingBuffer();
+        shapeIndices = gpu.createChangingBuffer();
     }
 
     void add(AssetId id, const TextureData data, bool repeatU, bool repeatV)
@@ -249,10 +262,26 @@ final class Renderer
     /// Draws this over the picture of the last frame, in its order. Neighbours with the same picture go together.
     void drawOver(const DrawList list)
     {
+        const x = 2.0f / target.width, y = 2.0f / target.height;
+        if (list.triangles.length)
+        {
+            auto corners = new FlatVertex[list.triangles.length];
+            auto order = new uint[corners.length];
+            foreach (i, ref corner; list.triangles)
+            {
+                corners[i] = FlatVertex(Vec2(corner.place.x * x - 1, 1 - corner.place.y * y), corner.colour);
+                order[i] = cast(uint) i;
+            }
+            gpu.replace(shapeVertices, corners);
+            gpu.replace(shapeIndices, order);
+            Draw what = {indices: shapeIndices, indexCount: cast(uint) corners.length};
+            what.vertices = (&shapeVertices)[0 .. 1];
+            gpu.draw(shapes, what);
+            draws++;
+        }
         if (list.quads.length == 0)
             return;
         flatData.length = list.quads.length;
-        const x = 2.0f / target.width, y = 2.0f / target.height;
         foreach (i, ref quad; list.quads)
             flatData[i] = FlatData(Vec4(quad.place.x * x - 1, 1 - quad.place.y * y, quad.place.z * x - 1, 1 - quad.place.w * y), quad.part,
                 quad.colour, Vec2(quad.picture.value != 0, quad.sweep));

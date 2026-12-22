@@ -327,6 +327,8 @@ private void land(World world, ref Projectile shot, bool triggered) @safe
     if (!shot.impact.outcome.landed)
         return;
 
+    import engine.game.force : canBeForced;
+    const free = canBeForced(world, *target);       // before damage can break what holds it
     if (hostile)
         runSpellProcs(world, *caster, target.id, spell, shot.impact.comboPoints, triggered, true);
     AuraEffect[] auraEffects;
@@ -338,6 +340,8 @@ private void land(World world, ref Projectile shot, bool triggered) @safe
             continue; // dispatched by a tick or a change of stack count
         if (effect.aura == AuraKind.speedDown && shot.impact.amounts[i] <= 0)
             continue; // a talent took the slow away
+        if ((effect.kind == EffectKind.pull || effect.kind == EffectKind.knockBack) && !free)
+            continue;
         if (effect.kind == EffectKind.applyAura)
             auraEffects ~= AuraEffect(effect.id, shot.impact.amounts[i]);
         else

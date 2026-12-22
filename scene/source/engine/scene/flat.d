@@ -1,7 +1,7 @@
-/// What is drawn flat on top of the world: rectangles, in their final order.
+/// What is drawn flat on top of the world: triangles, and over them rectangles, in their final order.
 module engine.scene.flat;
 
-import engine.core.math : Vec4;
+import engine.core.math : Vec2, Vec4;
 import engine.scene.frame : AssetId;
 
 struct Quad
@@ -14,7 +14,15 @@ struct Quad
     bool adds;              /// its light is added to what is behind it
 }
 
+/// A corner of a free shape in one colour.
+struct FlatVertex
+{
+    Vec2 place;             /// in pixels of the window
+    Vec4 colour;
+}
+
 struct DrawList
 {
     const(Quad)[] quads;
+    const(FlatVertex)[] triangles;      /// they lie under all rectangles, three corners each
 }

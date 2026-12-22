@@ -22,11 +22,11 @@ import engine.client.tooltipbox : TooltipBox;
 import engine.client.spellbook : Carried, SpellBook;
 import engine.client.talentwindow : TalentWindow;
 import engine.client.unitframe : UnitFrame;
-import engine.client.worldtext : Number, NumberKind;
+import engine.client.worldtext : forceOf, Number;
 import engine.core.input : InputEvent;
 import engine.core.math : Mat4, Vec2, Vec3, Vec4;
 import engine.game.defs : ClassId;
-import engine.scene.flat : DrawList, Quad;
+import engine.scene.flat : DrawList, FlatVertex;
 import engine.scene.font : Font;
 import engine.scene.frame : AssetId;
 import engine.ui.defs;
@@ -52,7 +52,6 @@ final class Hud
     private TooltipBox tooltip;
     float[2] pointerPosition;
     private const(TextStyleDef)[] styles;
-    private const(Font)[] fonts;
     const ColourId[string] colourNames;
     Bindings bindings;                      /// the player's keys
     Menu menu;
@@ -63,7 +62,6 @@ final class Hud
     RecapWindow recap;
     Carried carried;                        /// the ability on the pointer
     private uint namedKeys = uint.max;      /// the change of the keys that the buttons show
-    private const TextStyleId[string] styleNames;
     private Vec2 window;
     private float barWidth;
 
@@ -78,18 +76,18 @@ final class Hud
     private Aura[] playerAuras;
     private ErrorLines errors;
     private Number[] numbers;
+    private uint numbered;                  /// how many there have been
+    float unquiet = 1;                      /// the player's setting for shaking
     private Plates plates;
     private ControlMarks ownControls;
     private BigEffect ownEffect;
     private float hitAge = 10;
 
     /// The rows must have the screens that are created here.
-    this(const WidgetDef[] widgets, const TextStyleDef[] styles, const ColourDef[] colours, Bindings bindings, const ColourId[string] colourNames,
-        const TextStyleId[string] styleNames)
+    this(const WidgetDef[] widgets, const TextStyleDef[] styles, const ColourDef[] colours, Bindings bindings, const ColourId[string] colourNames)
     {
         this.styles = styles;
         this.colourNames = colourNames;
-        this.styleNames = styleNames;
         this.bindings = bindings;
         ui = new Ui(widgets, styles, colours);
         tooltip = new TooltipBox(new Ui(widgets, styles, colours), colour("white"), colour("tooltipYellow"));
@@ -131,7 +129,6 @@ final class Hud
     void resize(float width, float height, const Font[] fonts, float maxScale = float.infinity)
     {
         window = Vec2(width, height);
-        this.fonts = fonts;
         ui.resize(width, height, fonts, maxScale);
         tooltip.ui.resize(width, height, fonts, maxScale);
     }
@@ -166,10 +163,10 @@ final class Hud
         }
     }
 
-    /// Something that flies up over a place in the world.
-    void number(Vec3 at, string what, NumberKind kind, bool bySpell)
+    /// Something that flies up over a place in the world. Percent is the share of all health that it takes, 0 for a word.
+    void number(Vec3 at, string what, string colourName, float percent, bool critical)
     {
-        numbers ~= Number(at, what, kind != NumberKind.word && bySpell ? colour("spellDamage") : colour("white"), kind);
+        numbers ~= Number(at, what, colour(colourName), forceOf(percent), critical, ++numbered);
     }
 
     /// What the player took, on the portrait.
@@ -214,9 +211,9 @@ final class Hud
     }
 
     /// Health that came back, over somebody's head in WoW's green.
-    void healed(Vec3 at, int amount, bool critical)
+    void healed(Vec3 at, int amount, float percent, bool critical)
     {
-        numbers ~= Number(at, "+" ~ figure(amount), colour("healing"), critical ? NumberKind.critical : NumberKind.damage);
+        number(at, "+" ~ figure(amount), "healing", percent, critical);
     }
 
     /// Another target: what the old one did is forgotten.
@@ -356,7 +353,7 @@ final class Hud
         foreach (ref one; numbers)
         {
             one.age += seconds;
-            if (one.age < Number.duration)
+            if (one.age < one.duration)
                 flying ~= one;
         }
         numbers = flying;
@@ -367,20 +364,16 @@ final class Hud
     DrawList draw(const Mat4 projection, scope Vec3 delegate(uint unit) nameOf, Models models = null)
     {
         plates.place(ui, projection, window, nameOf, [colour("white"), colour("justHurt"), colour("casting"), colour("castDone"), colour("castShielded")]);
-        Quad[] quads;
+        FlatVertex[] flying;
         foreach (ref one; numbers)
         {
-            one.find(projection, window, font("damage"), numbers);
-            one.draw(window, font("damage"), quads);
+            one.find(projection, window, numbers);
+            one.draw(flying, unquiet);
         }
-        auto list = drawButtons(ui, buttons, quads, colour("casting"), colour("white"));
+        auto list = drawButtons(ui, buttons, null, colour("casting"), colour("white"));
+        list.triangles = flying;
         if (models && !carried.what)
             tooltip.showTooltip(list, ui, window, pointerPosition, models, book.under(ui, pointerPosition), talents.under(ui, pointerPosition), buttons, playerAuras, target.auras, focus.auras);
         return list;
-    }
-
-    private ref const(Font) font(string style) const
-    {
-        return fonts[styleNames[style].value - 1];
     }
 }

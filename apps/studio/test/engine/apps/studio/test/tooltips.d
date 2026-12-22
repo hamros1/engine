@@ -55,7 +55,7 @@ unittest // Both have a Force of 6. Truncate each tick before summing it.
     assert(button(55).description.canFind("for 46,800 damage. Moving cancels"));
     assert(button(55).description.canFind("Knocks the target back up to 5 yards."));
     assert(button(56).description.canFind("up to 4 seconds"));
-    assert(button(57).description.canFind("for 3 seconds. The next spell it uses is eaten"));
+    assert(button(57).description.canFind("for 3 seconds. The next shot, curse or heal it uses is eaten"));
     assert(button(57).description.canFind("beyond 12 yards"));
     assert(button(65).description.canFind("15,600 damage. Stores up to 3 uses and recovers one every 3 seconds"));
     assert(button(58).description.canFind("71,760 damage over 18 seconds. Each tick has a 10% chance"));

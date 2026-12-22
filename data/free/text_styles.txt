@@ -28,9 +28,6 @@ font = atkinson.ttf
 [hit]
 font = atkinson.ttf
 
-[damage]
-font = atkinson.ttf
-
 [hitCritical]
 font = atkinson.ttf
 

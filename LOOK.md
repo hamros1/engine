@@ -208,6 +208,11 @@ is distinct from a full stack proc and from an active transformation. Derive
 sustained signs from the latest visible state, including on entry. Only actual
 launch plays a one-shot. No change to gait, travel, camera, scale or reach.
 
+**Numbers of blows** (`lettering.d`, `worldtext.d`): our own, drawn by code, without a font or a picture. Each digit is a few strokes of a broad brush, drawn anew twelve times a second.
+The share of all health that a blow takes is its force, and a fifth is the most. Force decides the size (2.1 to 7.1 percent of the window's diagonal, a critical hit 1.2 times that), the time (0.8 to 1.5 s), how red it is, and how hard it lands.
+Up to 6 percent: flicked aside, and thins away. From 6: digits stamped one after the other over a jagged star, and cut in two at the end. From 14, and for the blow that kills: it shatters. What you take yourself flies up in red from 5 percent on.
+Nothing ever fades. With `local/shake.txt` at 0 the numbers do not shake. The user asked for it on 22 December 2026; all numbers are ours.
+
 The melee's weapons are two long blades that grow out of the forearms (`forearm` in `held_items`: the mesh lies along the arm, from the elbow on, and moves with it). It holds nothing.
 For the living weapon, growths are small red spikes on the forearms (melee) or blue crystals on the shoulders
 (caster), one for each that is left. Strain is tendrils from the waist or a light in the chest, by quarters.

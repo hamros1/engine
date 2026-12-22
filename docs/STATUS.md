@@ -5,6 +5,7 @@ Where the work stands. Change this file in the same commit as the work it descri
 **22 December 2026:** ten characters: the living weapon and the curse user as melee, caster and healer, the machine body as melee and caster, and the psychic as caster and support. Alone or **two against two** with computer players, or two windows through the local server.
 **Since then on `main`, all to be played:** counters, a ghost to return to, Blur, leaping attacks, every third blow, four lucky moments, casting on the move, twelve new body movements and effects of rock, smoke, fire and air. [All numbers](PLANS.md#6-chosen-while-the-user-was-away). Five stats of our own, no luck in who is hit, critical hits that are earned, numbers ten times larger, four Vows and Release. [The page](PLANS.md#7-page-our-own-stats-vows-and-release-agreed-on-22-december-2026). The whole game drawn like anime.
 **The newest:** Second Impact, Jackpot, Stored Blows and Hot Shells, a Lash that eats spells, blades that grow from the forearms, and a machine melee whose Heat pays off ([PLANS §8 and §11](PLANS.md#11-the-bite-and-the-machine-melees-heat-agreed-on-22-december-2026)).
+Hit numbers of our own, drawn by code: a blow's share of all health decides how large, red and violent it is ([LOOK.md](../LOOK.md)).
 **New features rest** (the user, 22 December 2026) until two specs are fun: see [ROADMAP](ROADMAP.md#continue-here).
 
 ## How to play

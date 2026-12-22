@@ -20,7 +20,7 @@ auraText = Cannot move.
 
 [living_weapon_lash]
 spell = living_weapon_lash
-text = Bites into the enemy for {duration}. The next spell it uses is eaten: nothing happens, but its cost and cooldown are gone. A spell already under way is eaten at once. You get a Growth back, and your next Impale needs no wind-up. It tears loose beyond {1.snapsAt}. Escapes cannot be eaten.
+text = Bites into the enemy for {duration}. The next shot, curse or heal it uses is eaten: nothing happens, but its cost and cooldown are gone. A spell already under way is eaten at once. You get a Growth back, and your next Impale needs no wind-up. It tears loose beyond {1.snapsAt}. Blows, guards and escapes cannot be eaten.
 auraText = Your next spell is eaten. Get more than {1.snapsAt} away to tear loose.
 
 [living_weapon_shard]

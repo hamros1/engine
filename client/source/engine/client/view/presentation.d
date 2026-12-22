@@ -10,7 +10,6 @@ import engine.client.looks : Looks;
 import engine.client.models : Models;
 import engine.client.sounds : Cue, SoundingBody, Sounds, SoundTables;
 import engine.client.speaker : Speaker;
-import engine.client.worldtext : NumberKind;
 import engine.client.view.attachments : pointsOf;
 import engine.client.view.bentpose : Bend;
 import engine.client.view.effects : drawEffects;
@@ -73,6 +72,7 @@ final class Presentation
         this.stage = stage;
         this.tables = tables;
         this.shakeScale = shakeScale;
+        hud.unquiet = shakeScale;
         this.looks = looks;
         this.hud = hud;
         this.circle = circle;
@@ -245,7 +245,7 @@ final class Presentation
                 if (result.target == own)
                     hud.struck(text("+", figure(result.amount)), result.outcome == Outcome.critical, true);
                 else if (result.source == own)
-                    hud.healed(headOf(result.target), result.amount, result.outcome == Outcome.critical);
+                    hud.healed(headOf(result.target), result.amount, percentOf(result.target, result.amount), result.outcome == Outcome.critical);
             },
             (const _) {},
         );
@@ -325,11 +325,21 @@ final class Presentation
         const absorbed = result.outcome.landed && result.amount + result.overkill == 0 && result.absorbed > 0;
         const isNumber = result.outcome.landed && !absorbed, critical = isNumber && result.outcome == Outcome.critical;
         const what = isNumber ? figure(result.amount + result.overkill) : looks.textOf(result.outcome, absorbed);
+        // The blow that kills is always a great one. Ours, and so is what one takes oneself: from 5 percent on it also flies up in red.
+        const percent = isNumber ? max(result.overkill > 0 ? 15 : 0, percentOf(result.target, result.amount + result.overkill)) : 0;
         if (result.target == own)
+        {
             hud.struck(what, critical);
+            if (percent >= 5)
+                hud.number(headOf(own), what, "error", percent, critical);
+        }
         else if (result.source == own)
-            hud.number(headOf(result.target), what,
-                critical ? NumberKind.critical : isNumber ? NumberKind.damage : NumberKind.word, result.spell.value != 0);
+            hud.number(headOf(result.target), what, isNumber && result.spell ? "spellDamage" : "white", percent, critical);
+    }
+
+    private float percentOf(UnitId id, int amount)
+    {
+        return 100.0f * amount / max(1, world.unit(id).stat(Stat.maxHealth));
     }
 
     void observe(const ref Controls controls, float facing)

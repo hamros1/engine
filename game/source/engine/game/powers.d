@@ -2,7 +2,6 @@
 module engine.game.powers;
 
 import engine.core.time : fromMs, Tick, Ticks, ticksPerSecond;
-import engine.game.auras : strongest;
 import engine.game.defs;
 import engine.game.events : PowerGained;
 import engine.game.modifiers : modified;
@@ -128,8 +127,22 @@ void regenerate(World world, ref Unit unit) @safe
     if (unit.powers[power].spentAt + fromMs(def.pauseAfterSpendMs) <= world.now)
         perSecond += def.spiritFactor * unit.stat(Stat.spirit) * sqrt(unit.stat(Stat.intellect));
     perSecond *= regenFactor(world.rules, unit, power) * flow(world.rules, unit, power, Flows.cooling);
-    if (perSecond >= 0 || unit.powers[power].gainedAt + fromMs(cast(uint) strongest(world, unit, AuraKind.keepsPower)) <= world.now)
+    if (perSecond >= 0 || unit.powers[power].gainedAt + fromMs(keptFor(world, unit, power)) <= world.now)
         addParts(world, unit, power, cast(long)(perSecond * powerUnit / ticksPerSecond));
+}
+
+/// How long this power waits after a gain before it falls, in ms.
+private uint keptFor(const World world, const ref Unit unit, Power power) @safe
+{
+    double best = 0;
+    foreach (ref aura; unit.auras)
+        foreach (ref effect; aura.effects)
+        {
+            const def = world.rules.effect(effect.def);
+            if (def.aura == AuraKind.keepsPower && def.power == power)
+                best = max(best, effect.amount);
+        }
+    return cast(uint) best;
 }
 
 /// What comes back in this time. The small part makes up for a fraction like a third.
