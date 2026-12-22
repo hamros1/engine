@@ -3448,3 +3448,50 @@ point = chest
 colour = 70, 74, 84
 edgeColour = 20, 20, 26
 startSize = 0.8
+
+[overdrive_vent_flash]
+kit = overdrive_launch
+kind = flash
+point = chest
+colour = 255, 170, 70
+edgeColour = 150, 40, 0
+startSize = 3.5
+durationMs = 320
+
+[overdrive_vent_wall]
+kit = overdrive_launch
+kind = flames
+point = feet
+colour = 255, 232, 160
+edgeColour = 240, 80, 10
+count = 34
+startSize = 1.6
+speed = 11
+length = 2.8
+width = 0.9
+durationMs = 650
+
+[overdrive_vent_smoke]
+kit = overdrive_launch
+kind = smoke
+point = feet
+colour = 90, 84, 80
+edgeColour = 34, 30, 30
+count = 22
+startSize = 0.8
+endSize = 3
+speed = 16
+travel = 2.6
+durationMs = 1200
+
+[overdrive_vent_wave]
+kit = overdrive_launch
+kind = wave
+point = feet
+colour = 255, 236, 190
+edgeColour = 255, 110, 20
+startSize = 1
+speed = 16
+length = 1
+width = 0.9
+durationMs = 380

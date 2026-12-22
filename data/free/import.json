@@ -59,6 +59,50 @@
          "upperarm_r":"upperarm.r","lowerarm_r":"lowerarm.r","hand_r":"hand.r","thigh_r":"upperleg.r","calf_r":"lowerleg.r","foot_r":"foot.r","ball_r":"toes.r",
          "upperarm_l":"upperarm.l","lowerarm_l":"lowerarm.l","hand_l":"hand.l","thigh_l":"upperleg.l","calf_l":"lowerleg.l","foot_l":"foot.l","ball_l":"toes.l"},"frames":[6,46]},
       {"id":26,"action":"Sword_Idle"},
-      {"id":21,"action":"Sword_Block","file":"UAL2_Standard.glb"}
+      {"id":21,"action":"Sword_Block","file":"UAL2_Standard.glb"},
+      {"id":60,"action":"Sword_Regular_Combo","file":"UAL2_Standard.glb","frames":[33,64],"markers":[["react",0],["swing",8],["hit",14]]},
+      {"id":61,"action":"2H_Melee_Attack_Spinning","file":"Rogue.glb","roles":{
+         "pelvis":"hips","spine_01":"spine","spine_03":"chest","Head":"head",
+         "upperarm_r":"upperarm.r","lowerarm_r":"lowerarm.r","hand_r":"hand.r","thigh_r":"upperleg.r","calf_r":"lowerleg.r","foot_r":"foot.r","ball_r":"toes.r",
+         "upperarm_l":"upperarm.l","lowerarm_l":"lowerarm.l","hand_l":"hand.l","thigh_l":"upperleg.l","calf_l":"lowerleg.l","foot_l":"foot.l","ball_l":"toes.l"},"markers":[["react",0],["swing",4],["hit",8]]},
+      {"id":62,"action":"Sword_Regular_Combo","file":"UAL2_Standard.glb","frames":[20,33],"markers":[["react",0],["swing",1],["hit",3]]},
+      {"id":63,"action":"TreeChopping_Loop","file":"UAL2_Standard.glb","frames":[0,16],"markers":[["react",0],["swing",3],["hit",5]]},
+      {"id":64,"action":"Slide_Start","file":"UAL2_Standard.glb","frames":[3,20],"markers":[["react",0],["swing",3],["hit",5]]},
+      {"id":65,"action":"Dualwield_Melee_Attack_Slice","file":"Rogue.glb","roles":{
+         "pelvis":"hips","spine_01":"spine","spine_03":"chest","Head":"head",
+         "upperarm_r":"upperarm.r","lowerarm_r":"lowerarm.r","hand_r":"hand.r","thigh_r":"upperleg.r","calf_r":"lowerleg.r","foot_r":"foot.r","ball_r":"toes.r",
+         "upperarm_l":"upperarm.l","lowerarm_l":"lowerarm.l","hand_l":"hand.l","thigh_l":"upperleg.l","calf_l":"lowerleg.l","foot_l":"foot.l","ball_l":"toes.l"},"frames":[13,35],"markers":[["react",0],["swing",4],["hit",7]]},
+      {"id":66,"action":"Block_Attack","file":"Rogue.glb","roles":{
+         "pelvis":"hips","spine_01":"spine","spine_03":"chest","Head":"head",
+         "upperarm_r":"upperarm.r","lowerarm_r":"lowerarm.r","hand_r":"hand.r","thigh_r":"upperleg.r","calf_r":"lowerleg.r","foot_r":"foot.r","ball_r":"toes.r",
+         "upperarm_l":"upperarm.l","lowerarm_l":"lowerarm.l","hand_l":"hand.l","thigh_l":"upperleg.l","calf_l":"lowerleg.l","foot_l":"foot.l","ball_l":"toes.l"},"frames":[9,32],"markers":[["react",0],["swing",2],["releaseLeft",3],["hit",4]]},
+      {"id":67,"action":"Fixing_Kneeling","frames":[12,50],"markers":[["react",0],["swing",5],["hit",8]]},
+      {"id":68,"action":"Cheer","file":"Rogue.glb","roles":{
+         "pelvis":"hips","spine_01":"spine","spine_03":"chest","Head":"head",
+         "upperarm_r":"upperarm.r","lowerarm_r":"lowerarm.r","hand_r":"hand.r","thigh_r":"upperleg.r","calf_r":"lowerleg.r","foot_r":"foot.r","ball_r":"toes.r",
+         "upperarm_l":"upperarm.l","lowerarm_l":"lowerarm.l","hand_l":"hand.l","thigh_l":"upperleg.l","calf_l":"lowerleg.l","foot_l":"foot.l","ball_l":"toes.l"},"frames":[2,44],"markers":[["react",0],["swing",3],["hit",5]]},
+      {"id":69,"action":"NinjaJump_Start","file":"UAL2_Standard.glb","frames":[2,29],"markers":[["react",0],["swing",4],["hit",8]]},
+      {"id":70,"action":"Idle_Shield_Break","file":"UAL2_Standard.glb","frames":[1,30],"markers":[["react",0],["swing",2],["hit",5]]},
+      {"id":71,"action":"Shield_OneShot","file":"UAL2_Standard.glb","markers":[["react",0],["swing",1],["hit",3]]},
+      {"id":72,"action":"Idle_Rail_Call","file":"UAL2_Standard.glb","frames":[6,56],"markers":[["react",0],["swing",3],["hit",5]]},
+      {"id":73,"action":"Consume","file":"UAL2_Standard.glb","frames":[6,38],"markers":[["react",0],["swing",3],["hit",6]]},
+      {"id":74,"action":"Farm_Harvest","file":"UAL2_Standard.glb","frames":[14,60],"markers":[["react",0],["swing",4],["hit",7]]},
+      {"id":75,"action":"Spellcast_Long","file":"Rogue.glb","roles":{
+         "pelvis":"hips","spine_01":"spine","spine_03":"chest","Head":"head",
+         "upperarm_r":"upperarm.r","lowerarm_r":"lowerarm.r","hand_r":"hand.r","thigh_r":"upperleg.r","calf_r":"lowerleg.r","foot_r":"foot.r","ball_r":"toes.r",
+         "upperarm_l":"upperarm.l","lowerarm_l":"lowerarm.l","hand_l":"hand.l","thigh_l":"upperleg.l","calf_l":"lowerleg.l","foot_l":"foot.l","ball_l":"toes.l"},"frames":[6,60],"markers":[["react",0],["swing",3],["hit",5]]},
+      {"id":76,"action":"Roll","frames":[2,34],"markers":[["react",0],["swing",3],["hit",10]]},
+      {"id":77,"action":"Spellcast_Long","file":"Rogue.glb","roles":{
+         "pelvis":"hips","spine_01":"spine","spine_03":"chest","Head":"head",
+         "upperarm_r":"upperarm.r","lowerarm_r":"lowerarm.r","hand_r":"hand.r","thigh_r":"upperleg.r","calf_r":"lowerleg.r","foot_r":"foot.r","ball_r":"toes.r",
+         "upperarm_l":"upperarm.l","lowerarm_l":"lowerarm.l","hand_l":"hand.l","thigh_l":"upperleg.l","calf_l":"lowerleg.l","foot_l":"foot.l","ball_l":"toes.l"},"frames":[15,50]},
+      {"id":78,"action":"Fixing_Kneeling","frames":[30,130]},
+      {"id":79,"action":"Crouch_Idle_Loop"},
+      {"id":80,"action":"Unarmed_Idle","file":"Rogue.glb","roles":{
+         "pelvis":"hips","spine_01":"spine","spine_03":"chest","Head":"head",
+         "upperarm_r":"upperarm.r","lowerarm_r":"lowerarm.r","hand_r":"hand.r","thigh_r":"upperleg.r","calf_r":"lowerleg.r","foot_r":"foot.r","ball_r":"toes.r",
+         "upperarm_l":"upperarm.l","lowerarm_l":"lowerarm.l","hand_l":"hand.l","thigh_l":"upperleg.l","calf_l":"lowerleg.l","foot_l":"foot.l","ball_l":"toes.l"}},
+      {"id":81,"action":"Idle_Lantern_Loop","file":"UAL2_Standard.glb"},
+      {"id":82,"action":"Zombie_Idle_Loop","file":"UAL2_Standard.glb"}
    ]}
 ]

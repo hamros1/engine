@@ -13,6 +13,13 @@ void main()
     if (colour.a < looks.z)
         discard;
     vec3 normal = gl_FrontFacing ? direction : -direction;
+    if (fog.z > 0.5)
+    {
+        // Ink: a white fighter with hard black shadows, and nothing else.
+        float light = dot(normalize(normal), normalize(towardsSun.xyz + vec3(0.0, 0.0, 0.5)));
+        result = vec4(vec3(looks.x > 1.5 ? step(-0.25, light) : 0.0), colour.a);
+        return;
+    }
     vec3 shown = looks.x > 0.5 ? colour.rgb : lit(colour.rgb, normal);
     result = vec4(looks.y > 0.5 ? shown : fogged(shown, place), colour.a);
 }

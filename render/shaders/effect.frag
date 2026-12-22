@@ -3,5 +3,5 @@ out vec4 result;
 
 void main()
 {
-    result = tint;
+    result = fog.z > 0.5 ? vec4(vec3(step(0.35, max(tint.r, max(tint.g, tint.b)))), tint.a) : tint;
 }

@@ -16,6 +16,7 @@ import engine.core.math : length, Mat4, Vec3;
 import engine.game.defs : ClassId, SpellId;
 import engine.game.unit : UnitId;
 import engine.scene.frame : Frame;
+import std.conv : text;
 import std.math : abs;
 
 private enum melee = ClassId(3), caster = ClassId(4), first = UnitId(1), second = UnitId(2), impale = SpellId(55), beam = SpellId(59);
@@ -45,7 +46,7 @@ unittest // Check the drawn head against the real critical flinch at contact, th
         const start = fight.motionOf(victim)[1];
         // An idle body and the same body starting its flinch on this frame.
         auto idle = bodyOf(fighter), hurt = bodyOf(fighter);
-        Showing unit;
+        Showing unit = {atEase: Motion.stanceLow};
         idle.advance(unit, start / 1000);
         hurt.advance(unit, start / 1000);
         hurt.flinch(Motion.flinchCritical, unit);
@@ -76,8 +77,11 @@ unittest // Check the drawn head against the real critical flinch at contact, th
             const shift = length(flinched[head].transformPoint(pivot) - normal[head].transformPoint(pivot));
             assert(step > 2 || !bend.any);          // the freeze holds this back too
             if (step == 12)
-                // Impale takes over 10%, and three or four frames of 70 ms are over: 0.92 to 1 of half a yard. Beam has no row yet.
-                assert(attacker ? !bend.any : length(bend.shift) > 0.45f && length(bend.shift) < 0.501f && bend.sink > 0.22f);
+            {
+                // Impale takes 14% and slides a yard, Beam over 18% and 1.6. At least three frames of the 70 ms there are over: 0.92 of it.
+                const part = length(bend.shift) / (attacker ? 1.6f : 1);
+                assert(part > 0.9f && part < 1.001f, text(attacker, bend));
+            }
             if (step == 0)
                 assert(shift > 0.0001f); // the contact frame itself
             if (step == 12)
@@ -112,7 +116,7 @@ unittest // The real skeleton has both legs. With each row at its most, both ank
         const waist = fighter.bones[legs.waist].pivot;
         assert(abs(plain[legs.waist].transformPoint(waist).z - bent[legs.waist].transformPoint(waist).z - row.sink) < 1e-3);
     }
-    assert(winds == 2);         // Impale and Debris
+    assert(winds > 10);
 }
 
 unittest // Slash: nobody gives way before the frame of the contact. Its striker stands straight again after the attack that follows.

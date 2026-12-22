@@ -314,7 +314,7 @@ final class Renderer
         values.towardsSun = wide(frame.sky.towardsSun);
         values.sun = wide(frame.sky.sun);
         values.ambient = wide(frame.sky.ambient);
-        values.fog = Vec4(frame.sky.fogStart, frame.sky.fogEnd, 0, 0);
+        values.fog = Vec4(frame.sky.fogStart, frame.sky.fogEnd, frame.black, 0);
         foreach (i, band; frame.sky.bands)
             values.bands[i] = wide(band);
         values.forward = wide(frame.camera.forward);
@@ -349,7 +349,7 @@ final class Renderer
                 instanceData[i].rows = rowsOf(frame.instances[number].place);
                 const blend = batch.material.blend;
                 const least = blend == Blend.cutout ? 224.0f / 255 : blend == Blend.opaque ? 0 : 1.0f / 255;
-                instanceData[i].look = Vec4(batch.material.unlit, batch.material.noFog, least, firstBones[number]);
+                instanceData[i].look = Vec4(batch.material.unlit + 2 * frame.instances[number].white, batch.material.noFog, least, firstBones[number]);
             }
         if (instanceData.length)
             gpu.replace(instances, instanceData);

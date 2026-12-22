@@ -30,6 +30,8 @@ enum Effort : ubyte { windUp, strike, hit }
     float speed = 1;            /// strike: how much faster it goes until it lands
     uint poseMs;                /// strike: how long its end pose stands still
     uint riseMs, holdMs, fallMs;
+    float widen = 0;            /// hit: as in visual_kits, for the two
+    uint widenMs, blackMs;
 }
 
 /// How the strike of an ability goes: faster until it lands, then still for a moment in its end pose.
@@ -57,11 +59,11 @@ struct Strains
         return row ? Snap(row.speed, row.poseMs) : Snap.init;
     }
 
-    /// The row with the highest share that the blow reaches. Only abilities with a strike of their own here have one.
+    /// The row with the highest share that the blow of a spell reaches.
     const(BodyStrainDef)* reaction(const ref Damaged blow, float share) const
     {
         const(BodyStrainDef)* found;
-        if (!blow.periodic && blow.outcome.landed && blow.amount > 0 && find(blow.spell, Effort.strike))
+        if (!blow.periodic && blow.outcome.landed && blow.amount > 0 && blow.spell)
             foreach (ref row; rows)
                 if (row.effort == Effort.hit && row.share <= share && (!found || row.share > found.share))
                     found = &row;
@@ -168,11 +170,12 @@ struct BodyStrain
         waitsFor = number;
     }
 
-    /// A lighter blow does not show until a heavier one has begun to let go.
-    void struck(const(BodyStrainDef)* row, Vec3 way) @safe
+    /// A lighter blow does not show until a heavier one has begun to let go. Returns the same row.
+    const(BodyStrainDef)* struck(const(BodyStrainDef)* row, Vec3 way) @safe
     {
         if (row && !(hit.row && hit.row.share > row.share && !hit.falling))
             hit.start(row, normalized(Vec3(way.x, way.y, 0), Vec3(1, 0, 0)));
+        return row;
     }
 
     /// The numbers of the strike that its body shows and of the one in the queue, or 0.
@@ -345,7 +348,7 @@ unittest // Damage waits for its contact, a contact does not wait for damage, an
     assert(stays.length == 1 && stays[0].target == one && stays[0].amount == 4);
 }
 
-unittest // By how much of all health: 4.9, 5 and 10 percent. A tick, a miss and an ability without a row bend nobody.
+unittest // By how much of all health: 4.9, 5 and 10 percent. A tick and an ordinary attack bend nobody.
 {
     const Strains strains = {rows: [{effort: Effort.hit, lean: 1}, {effort: Effort.hit, share: 5, lean: 2}, {effort: Effort.hit, share: 10, lean: 3},
         {effort: Effort.strike, spell: SpellId(7), speed: 2, poseMs: 150}]};
@@ -355,6 +358,6 @@ unittest // By how much of all health: 4.9, 5 and 10 percent. A tick, a miss and
     blow.periodic = true;
     assert(!strains.reaction(blow, 30));
     blow.periodic = false;
-    blow.spell = SpellId(8);
+    blow.spell = SpellId.init;
     assert(!strains.reaction(blow, 30));
 }

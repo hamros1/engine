@@ -3,6 +3,7 @@ module engine.client.looks;
 
 import engine.client.tooltips : DispelTypeDef, DispelTypeId, SpellTextDef, TooltipTextDef;
 import engine.client.view.kits : VisualKitDef;
+import engine.client.view.motions : Motion;
 import engine.core.math : Vec4;
 import engine.core.table : Key, MaxLength, Numbered, Optional, Ref, Table;
 import engine.game.defs;
@@ -35,6 +36,7 @@ import engine.ui.defs : ColourDef, ColourId;
     /// On the body: one level for each point of its power, and one for each quarter of the other that health lost fills.
     @Optional @Ref!VisualKitDef uint powerKit, secondaryKit;
     Vec4 portrait;
+    Motion stance;              /// idle: only a ready weapon while it attacks
 }
 
 @Table("power_looks") struct PowerLookDef

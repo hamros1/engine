@@ -396,13 +396,13 @@ unittest // Contact is SpellLanded, also when a shield takes all the damage. Onl
         assert(stage.intoBase(first) == (result.landed ? 0 : 50));
         assert(stage.intoBase(second) == stage.intoBase(first) && stage.intoBase(UnitId(3)) == 50);
         Camera camera;
-        fx.shake.advance(1 / 60f); // quarter of one 15 Hz period, 243.33 / 260 of the amplitude left
+        fx.shake.advance(1 / 60f); // quarter of one 15 Hz period, 343.33 / 360 of the amplitude left
         fx.shake.apply(camera, 0);
         assert(camera.position == Vec3.init);
         fx.shake.apply(camera, 0.5f);
-        const displacement = viewer.value <= 2 && result.landed ? 0.045 * 243.3333 / 260 : 0;
+        const displacement = viewer.value <= 2 && result.landed ? 0.081 * 343.3333 / 360 : 0;
         assert(abs(camera.position.z - displacement) < 0.000001);
-        fx.shake.advance(0.25f);
+        fx.shake.advance(0.35f);
         const after = camera.position;
         fx.shake.apply(camera, 1);
         assert(camera.position == after);

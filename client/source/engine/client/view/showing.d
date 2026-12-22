@@ -64,10 +64,10 @@ struct Showing
 }
 
 /// What the rules say about a unit, as far as it can be seen.
-Showing showingOf(const World world, const ref Unit unit, Motion ready) @safe
+Showing showingOf(const World world, const ref Unit unit, Motion ready, Motion stance = Motion.idle) @safe
 {
     Showing showing = {velocity: unit.body_.velocity, facing: unit.body_.facing, medium: unit.body_.medium, alive: unit.alive};
     showing.stunned = hasAura(world, unit, AuraKind.stun);
-    showing.atEase = unit.attacking ? ready : Motion.idle;
+    showing.atEase = stance != Motion.idle ? stance : unit.attacking ? ready : Motion.idle;
     return showing;
 }

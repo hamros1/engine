@@ -1,94 +1,982 @@
-# What effort and blows do to a body. All ours, agreed on 22 December 2026 (docs/PLANS.md, section 10). Yards, degrees and milliseconds.
+# What effort and blows do to a body. All ours: parts 1 to 3 agreed on 22 December 2026 (docs/PLANS.md, section 10), then taken to the
+# extreme for every ability at the user's word, to be adjusted once they have looked. Yards, degrees and milliseconds.
 # To the left is positive, so a right hand that draws back is negative.
 
-[light]  # Any blow of an ability that has a strike here: the upper body snaps away
+[light]  # Any blow of a spell: the upper body snaps away
 effort = hit
-lean = 28
-twist = 16
+lean = 38
+twist = 24
 riseMs = 40
-holdMs = 60
-fallMs = 260
+holdMs = 70
+fallMs = 280
 
 [stumble]  # From 5% of all health
 effort = hit
 share = 5
-lean = 30
-sink = 0.12
-twist = 14
-back = 0.2
+lean = 48
+sink = 0.2
+twist = 22
+back = 0.5
 riseMs = 60
-holdMs = 90
-fallMs = 380
+holdMs = 120
+fallMs = 420
+widen = 4
+widenMs = 180
 
 [fold]  # From 10%: folded over the blow, and pushed back
 effort = hit
 share = 10
-lean = -52
-sink = 0.25
-back = 0.5
+lean = -66
+sink = 0.35
+back = 1
 riseMs = 70
-holdMs = 220
-fallMs = 520
+holdMs = 260
+fallMs = 560
+widen = 9
+widenMs = 260
+blackMs = 90
 
-[slash_strike]
+[shatter]  # From 18%: thrown out of its stance
+effort = hit
+share = 18
+lean = -80
+sink = 0.5
+twist = 30
+back = 1.6
+riseMs = 70
+holdMs = 380
+fallMs = 700
+widen = 14
+widenMs = 360
+blackMs = 120
+
+[living_weapon_slash_strike]
 effort = strike
 spell = living_weapon_slash
 speed = 2
-poseMs = 150
-sink = 0.14
-twist = 24
-lean = 14
-riseMs = 90
-holdMs = 160
-fallMs = 200
-
-[impale_wind]
-effort = windUp
-spell = living_weapon_impale
-sink = 0.25
-twist = -35
-lean = 12
-tremble = 2.5
-
-[impale_strike]
-effort = strike
-spell = living_weapon_impale
-poseMs = 150
-sink = 0.2
-twist = 30
+poseMs = 200
+sink = 0.24
+twist = 38
 lean = 24
-riseMs = 90
-holdMs = 220
+riseMs = 80
+holdMs = 240
 fallMs = 260
 
-[strike_strike]
+[living_weapon_rend_strike]
+effort = strike
+spell = living_weapon_rend
+speed = 2
+poseMs = 200
+sink = 0.24
+twist = 38
+lean = 24
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[living_weapon_impale_wind]
+effort = windUp
+spell = living_weapon_impale
+sink = 0.34
+twist = -48
+lean = 16
+tremble = 3.5
+
+[living_weapon_impale_strike]
+effort = strike
+spell = living_weapon_impale
+poseMs = 260
+sink = 0.3
+twist = 42
+lean = 32
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[living_weapon_bind_strike]
+effort = strike
+spell = living_weapon_bind
+speed = 2
+poseMs = 200
+sink = 0.24
+twist = 38
+lean = 24
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[living_weapon_lash_strike]
+effort = strike
+spell = living_weapon_lash
+speed = 2
+poseMs = 200
+twist = 12
+lean = 8
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[living_weapon_shard_strike]
+effort = strike
+spell = living_weapon_shard
+poseMs = 200
+sink = 0.22
+twist = -34
+lean = 22
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[living_weapon_infest_strike]
+effort = strike
+spell = living_weapon_infest
+speed = 2
+poseMs = 200
+sink = 0.24
+twist = 38
+lean = 24
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[living_weapon_beam_wind]
+effort = windUp
+spell = living_weapon_beam
+sink = 0.34
+twist = -12
+lean = -20
+tremble = 3.5
+
+[living_weapon_beam_strike]
+effort = strike
+spell = living_weapon_beam
+speed = 2
+poseMs = 200
+sink = 0.24
+twist = 38
+lean = 24
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[living_weapon_burst_wind]
+effort = windUp
+spell = living_weapon_burst
+sink = 0.34
+twist = -12
+lean = -20
+tremble = 3.5
+
+[living_weapon_burst_strike]
+effort = strike
+spell = living_weapon_burst
+speed = 2
+poseMs = 200
+sink = 0.12
+lean = -22
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[living_weapon_pin_wind]
+effort = windUp
+spell = living_weapon_pin
+sink = 0.34
+twist = -48
+lean = -20
+tremble = 3.5
+
+[living_weapon_pin_strike]
+effort = strike
+spell = living_weapon_pin
+speed = 2
+poseMs = 200
+lean = 8
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[living_weapon_harden_wind]
+effort = windUp
+spell = living_weapon_harden
+lean = 14
+tremble = 3.5
+
+[living_weapon_harden_strike]
+effort = strike
+spell = living_weapon_harden
+speed = 2
+poseMs = 200
+sink = 0.12
+lean = -22
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[living_weapon_overgrowth_wind]
+effort = windUp
+spell = living_weapon_overgrowth
+lean = 14
+tremble = 5
+
+[living_weapon_overgrowth_strike]
+effort = strike
+spell = living_weapon_overgrowth
+speed = 2
+poseMs = 500
+twist = 12
+lean = -14
+riseMs = 80
+holdMs = 560
+fallMs = 260
+
+[living_weapon_open_core_wind]
+effort = windUp
+spell = living_weapon_open_core
+sink = 0.42
+twist = -12
+lean = -26
+tremble = 5
+
+[living_weapon_open_core_strike]
+effort = strike
+spell = living_weapon_open_core
+speed = 2
+poseMs = 500
+twist = 12
+lean = -14
+riseMs = 80
+holdMs = 560
+fallMs = 260
+
+[living_weapon_melee_lunge_wind]
+effort = windUp
+spell = living_weapon_melee_lunge
+sink = 0.34
+twist = -48
+lean = -20
+tremble = 3.5
+
+[living_weapon_caster_lunge_strike]
+effort = strike
+spell = living_weapon_caster_lunge
+speed = 1.4
+poseMs = 0
+twist = 12
+lean = 8
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[living_weapon_tether_strike]
+effort = strike
+spell = living_weapon_tether
+speed = 2
+poseMs = 200
+sink = 0.24
+twist = 38
+lean = 24
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[living_weapon_break_free_strike]
+effort = strike
+spell = living_weapon_break_free
+speed = 2
+poseMs = 200
+twist = 12
+lean = 8
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[machine_strike_strike]
 effort = strike
 spell = machine_strike
 speed = 2
-poseMs = 150
-sink = 0.16
-twist = 34
-lean = 18
-riseMs = 90
-holdMs = 160
-fallMs = 200
+poseMs = 200
+sink = 0.24
+twist = 38
+lean = 24
+riseMs = 80
+holdMs = 240
+fallMs = 260
 
-[debris_wind]
+[machine_launcher_wind]
+effort = windUp
+spell = machine_launcher
+sink = 0.34
+twist = -48
+lean = -20
+tremble = 3.5
+
+[machine_launcher_strike]
+effort = strike
+spell = machine_launcher
+speed = 2
+poseMs = 200
+sink = 0.24
+twist = 38
+lean = 24
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[machine_hamstring_strike]
+effort = strike
+spell = machine_hamstring
+speed = 2
+poseMs = 200
+twist = 12
+lean = 8
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[machine_vent_strike]
+effort = strike
+spell = machine_vent
+speed = 2
+poseMs = 200
+sink = 0.12
+lean = -22
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[machine_reboot_strike]
+effort = strike
+spell = machine_reboot
+speed = 2
+poseMs = 200
+sink = 0.12
+lean = -22
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[machine_overdrive_strike]
+effort = strike
+spell = machine_overdrive
+speed = 2
+poseMs = 500
+twist = 12
+lean = -14
+riseMs = 80
+holdMs = 560
+fallMs = 260
+
+[living_weapon_graft_wind]
+effort = windUp
+spell = living_weapon_graft
+sink = 0.34
+twist = -48
+lean = -20
+tremble = 3.5
+
+[living_weapon_graft_strike]
+effort = strike
+spell = living_weapon_graft
+poseMs = 200
+sink = 0.22
+twist = -34
+lean = 22
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[living_weapon_thread_strike]
+effort = strike
+spell = living_weapon_thread
+speed = 2
+poseMs = 200
+sink = 0.22
+twist = -34
+lean = 22
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[living_weapon_cocoon_strike]
+effort = strike
+spell = living_weapon_cocoon
+speed = 2
+poseMs = 200
+sink = 0.28
+twist = -20
+lean = 10
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[living_weapon_armour_gift_strike]
+effort = strike
+spell = living_weapon_armour_gift
+speed = 2
+poseMs = 200
+sink = 0.12
+lean = -22
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[living_weapon_overflow_wind]
+effort = windUp
+spell = living_weapon_overflow
+sink = 0.42
+twist = -12
+lean = -26
+tremble = 5
+
+[living_weapon_overflow_strike]
+effort = strike
+spell = living_weapon_overflow
+speed = 2
+poseMs = 500
+twist = 12
+lean = -14
+riseMs = 80
+holdMs = 560
+fallMs = 260
+
+[machine_wire_strike]
+effort = strike
+spell = machine_wire
+speed = 2
+poseMs = 200
+sink = 0.24
+twist = 38
+lean = 24
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[machine_virus_strike]
+effort = strike
+spell = machine_virus
+poseMs = 200
+sink = 0.22
+twist = -34
+lean = 22
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[machine_overload_strike]
+effort = strike
+spell = machine_overload
+speed = 2
+poseMs = 200
+sink = 0.24
+lean = 24
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[machine_glitch_strike]
+effort = strike
+spell = machine_glitch
+speed = 2
+poseMs = 200
+sink = 0.22
+twist = -34
+lean = 22
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[machine_smoke_strike]
+effort = strike
+spell = machine_smoke
+speed = 2
+poseMs = 200
+sink = 0.12
+lean = -22
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[machine_oil_strike]
+effort = strike
+spell = machine_oil
+speed = 2
+poseMs = 200
+sink = 0.24
+twist = 38
+lean = 24
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[machine_flash_strike]
+effort = strike
+spell = machine_flash
+speed = 2
+poseMs = 200
+sink = 0.12
+lean = -22
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[machine_field_strike]
+effort = strike
+spell = machine_field
+speed = 2
+poseMs = 200
+lean = 8
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[machine_crash_wind]
+effort = windUp
+spell = machine_crash
+sink = 0.42
+twist = -12
+lean = -26
+tremble = 5
+
+[machine_crash_strike]
+effort = strike
+spell = machine_crash
+speed = 2
+poseMs = 500
+twist = 12
+lean = 8
+riseMs = 80
+holdMs = 560
+fallMs = 260
+
+[curse_cut_strike]
+effort = strike
+spell = curse_cut
+speed = 2
+poseMs = 200
+sink = 0.24
+twist = 38
+lean = 24
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[curse_execute_strike]
+effort = strike
+spell = curse_execute
+speed = 2
+poseMs = 200
+sink = 0.24
+twist = 38
+lean = 24
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[curse_chain_strike]
+effort = strike
+spell = curse_chain
+speed = 2
+poseMs = 200
+sink = 0.24
+twist = 38
+lean = 24
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[curse_guard_strike]
+effort = strike
+spell = curse_guard
+speed = 2
+poseMs = 200
+sink = 0.28
+twist = -20
+lean = 10
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[curse_sigil_strike]
+effort = strike
+spell = curse_sigil
+speed = 2
+poseMs = 200
+lean = 8
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[curse_blade_strike]
+effort = strike
+spell = curse_blade
+speed = 2
+poseMs = 500
+sink = 0.12
+lean = -22
+riseMs = 80
+holdMs = 560
+fallMs = 260
+
+[curse_hex_strike]
+effort = strike
+spell = curse_hex
+speed = 2
+poseMs = 200
+sink = 0.24
+twist = 38
+lean = 24
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[curse_detonate_strike]
+effort = strike
+spell = curse_detonate
+speed = 2
+poseMs = 200
+sink = 0.22
+twist = -34
+lean = 22
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[curse_circle_strike]
+effort = strike
+spell = curse_circle
+speed = 2
+poseMs = 200
+lean = 8
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[curse_silence_strike]
+effort = strike
+spell = curse_silence
+speed = 2
+poseMs = 200
+sink = 0.24
+twist = 38
+lean = 24
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[curse_wreath_strike]
+effort = strike
+spell = curse_wreath
+speed = 2
+poseMs = 200
+sink = 0.24
+twist = 38
+lean = 24
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[curse_domain_wind]
+effort = windUp
+spell = curse_domain
+sink = 0.42
+twist = -12
+lean = -26
+tremble = 5
+
+[curse_domain_strike]
+effort = strike
+spell = curse_domain
+speed = 2
+poseMs = 500
+twist = 12
+lean = -14
+riseMs = 80
+holdMs = 560
+fallMs = 260
+
+[psychic_debris_wind]
 effort = windUp
 spell = psychic_debris
-sink = 0.25
-twist = -35
-lean = -16
-tremble = 2.5
+sink = 0.34
+twist = -48
+lean = -20
+tremble = 3.5
 
-[debris_strike]
+[psychic_debris_strike]
 effort = strike
 spell = psychic_debris
 speed = 2
-poseMs = 150
-sink = 0.18
-twist = 26
+poseMs = 200
+sink = 0.24
+twist = 38
+lean = 24
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[psychic_crush_strike]
+effort = strike
+spell = psychic_crush
+speed = 2
+poseMs = 200
+twist = 12
+lean = 8
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[psychic_throw_strike]
+effort = strike
+spell = psychic_throw
+speed = 2
+poseMs = 200
+sink = 0.24
+twist = 38
+lean = 24
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[psychic_grip_strike]
+effort = strike
+spell = psychic_grip
+speed = 2
+poseMs = 200
+sink = 0.22
+twist = -34
 lean = 22
-riseMs = 90
-holdMs = 180
-fallMs = 240
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[psychic_wave_strike]
+effort = strike
+spell = psychic_wave
+speed = 2
+poseMs = 200
+twist = 12
+lean = 8
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[psychic_barrier_strike]
+effort = strike
+spell = psychic_barrier
+speed = 2
+poseMs = 200
+sink = 0.28
+twist = -20
+lean = 10
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[psychic_collapse_strike]
+effort = strike
+spell = psychic_collapse
+speed = 2
+poseMs = 500
+twist = 12
+lean = 8
+riseMs = 80
+holdMs = 560
+fallMs = 260
+
+[curse_mend_wind]
+effort = windUp
+spell = curse_mend
+sink = 0.34
+twist = -48
+lean = -20
+tremble = 3.5
+
+[curse_mend_strike]
+effort = strike
+spell = curse_mend
+poseMs = 200
+sink = 0.22
+twist = -34
+lean = 22
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[curse_ward_strike]
+effort = strike
+spell = curse_ward
+speed = 2
+poseMs = 200
+sink = 0.28
+twist = -20
+lean = 10
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[curse_tithe_strike]
+effort = strike
+spell = curse_tithe
+speed = 2
+poseMs = 200
+sink = 0.22
+twist = -34
+lean = 22
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[curse_cleanse_strike]
+effort = strike
+spell = curse_cleanse
+speed = 2
+poseMs = 200
+sink = 0.12
+lean = -22
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[curse_return_strike]
+effort = strike
+spell = curse_return
+speed = 2
+poseMs = 500
+lean = 8
+riseMs = 80
+holdMs = 560
+fallMs = 260
+
+[psychic_pulse_strike]
+effort = strike
+spell = psychic_pulse
+poseMs = 200
+sink = 0.22
+twist = -34
+lean = 22
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[psychic_shield_strike]
+effort = strike
+spell = psychic_shield
+speed = 2
+poseMs = 200
+sink = 0.28
+twist = -20
+lean = 10
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[psychic_rescue_strike]
+effort = strike
+spell = psychic_rescue
+speed = 2
+poseMs = 200
+lean = 8
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[psychic_calm_strike]
+effort = strike
+spell = psychic_calm
+speed = 2
+poseMs = 200
+sink = 0.12
+lean = -22
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[psychic_push_strike]
+effort = strike
+spell = psychic_push
+speed = 2
+poseMs = 200
+sink = 0.24
+twist = 38
+lean = 24
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[psychic_dome_strike]
+effort = strike
+spell = psychic_dome
+speed = 2
+poseMs = 500
+twist = 12
+lean = -14
+riseMs = 80
+holdMs = 560
+fallMs = 260
+
+[psychic_catch_strike]
+effort = strike
+spell = psychic_catch
+speed = 2
+poseMs = 200
+sink = 0.12
+lean = -22
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[psychic_ghost_strike]
+effort = strike
+spell = psychic_ghost
+speed = 2
+poseMs = 200
+sink = 0.12
+lean = -22
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[machine_sink_strike]
+effort = strike
+spell = machine_sink
+speed = 2
+poseMs = 200
+lean = 8
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[machine_blur_strike]
+effort = strike
+spell = machine_blur
+speed = 2
+poseMs = 200
+sink = 0.24
+twist = 38
+lean = 24
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[living_weapon_third_strike]
+effort = strike
+spell = living_weapon_third
+speed = 2
+poseMs = 200
+twist = 12
+lean = 8
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[full_release_strike]
+effort = strike
+spell = full_release
+speed = 2
+poseMs = 500
+twist = 12
+lean = -14
+riseMs = 80
+holdMs = 560
+fallMs = 260

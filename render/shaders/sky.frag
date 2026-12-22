@@ -11,5 +11,5 @@ void main()
     vec3 colour = bands[0].rgb;
     for (int i = 1; i < 6; i++)
         colour = mix(colour, bands[i].rgb, clamp((angle - starts[i - 1]) / (starts[i] - starts[i - 1]), 0.0, 1.0));
-    result = vec4(colour, 1.0);
+    result = vec4(fog.z > 0.5 ? vec3(0.0) : colour, 1.0);
 }

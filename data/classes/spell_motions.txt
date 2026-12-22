@@ -24,17 +24,17 @@ flinch = flinchFighting
 
 [living_weapon_lash]
 spell = living_weapon_lash
-launch = strikeShove
+launch = strikeSweep
 flinch = flinchCritical
 
 [living_weapon_shard]
 spell = living_weapon_shard
-launch = launchAtOne
+launch = castPalm
 flinch = flinchFighting
 
 [living_weapon_infest]
 spell = living_weapon_infest
-launch = strikeClaw
+launch = castCall
 flinch = flinchFighting
 
 [living_weapon_beam]
@@ -45,30 +45,30 @@ flinch = flinchCritical
 
 [living_weapon_burst]
 spell = living_weapon_burst
-aim = aimAround
-launch = strikeSmash
+aim = aimWide
+launch = castBurst
 flinch = flinchFighting
 
 [living_weapon_pin]
 spell = living_weapon_pin
 aim = raiseHand
-launch = strikeSmash
+launch = castDig
 flinch = flinchCritical
 
 [living_weapon_harden]
 spell = living_weapon_harden
-aim = raiseHand
-launch = launchAround
+aim = aimKneel
+launch = castBurst
 
 [living_weapon_overgrowth]
 spell = living_weapon_overgrowth
-aim = raiseHand
-launch = strikeSmash
+aim = aimKneel
+launch = castRise
 
 [living_weapon_open_core]
 spell = living_weapon_open_core
 aim = pushBoth
-launch = strikeShove
+launch = castRise
 flinch = flinchThrown
 
 [living_weapon_melee_lunge]
@@ -79,7 +79,7 @@ flight = strikeOneHand
 
 [living_weapon_caster_lunge]
 spell = living_weapon_caster_lunge
-launch = launchAround
+launch = castRoll
 
 [living_weapon_tether]
 spell = living_weapon_tether
@@ -92,7 +92,7 @@ flinch = flinchThrown
 
 [living_weapon_break_free]
 spell = living_weapon_break_free
-launch = strikeSpin
+launch = strikeWhirl
 flinch = flinchThrown
 
 [machine_strike]
@@ -112,43 +112,43 @@ flinch = flinchThrown
 
 [machine_hamstring]
 spell = machine_hamstring
-launch = strikeFoot
+launch = strikeSlide
 flinch = flinchFighting
 
 [machine_vent]
 spell = machine_vent
-launch = strikeSmash
+launch = castBurst
 flinch = flinchFighting
 
 [machine_reboot]
 spell = machine_reboot
-launch = launchAround
+launch = castSkyward
 
 [machine_overdrive]
 spell = machine_overdrive
-launch = strikeSmash
+launch = castRise
 
 [living_weapon_graft]
 spell = living_weapon_graft
 aim = aimAtOne
-launch = launchAtOne
+launch = castPalm
 
 [living_weapon_thread]
 spell = living_weapon_thread
-launch = strikeOffHand
+launch = castClutch
 
 [living_weapon_cocoon]
 spell = living_weapon_cocoon
-launch = launchAtOne
+launch = castShield
 
 [living_weapon_armour_gift]
 spell = living_weapon_armour_gift
-launch = launchAtOne
+launch = castSkyward
 
 [living_weapon_overflow]
 spell = living_weapon_overflow
-aim = aimAtOne
-launch = launchAround
+aim = aimWide
+launch = castRise
 
 [machine_wire]
 spell = machine_wire
@@ -157,20 +157,20 @@ flinch = flinchFighting
 
 [machine_virus]
 spell = machine_virus
-launch = launchAtOne
+launch = castPalm
 
 [machine_overload]
 spell = machine_overload
-launch = strikeCross
+launch = strikeDouble
 flinch = flinchCritical
 
 [machine_glitch]
 spell = machine_glitch
-launch = strikeOffHand
+launch = castClutch
 
 [machine_smoke]
 spell = machine_smoke
-launch = launchAround
+launch = castWide
 
 [machine_oil]
 spell = machine_oil
@@ -183,16 +183,16 @@ flinch = flinchCritical
 
 [machine_flash]
 spell = machine_flash
-launch = launchAround
+launch = castBurst
 
 [machine_field]
 spell = machine_field
-launch = launchAround
+launch = castKneel
 
 [machine_crash]
 spell = machine_crash
-aim = raiseHand
-launch = strikeSmash
+aim = aimWide
+launch = strikeLeap
 
 [curse_cut]
 spell = curse_cut
@@ -201,7 +201,7 @@ flinch = flinchFighting
 
 [curse_execute]
 spell = curse_execute
-launch = strikeOverhead
+launch = strikeHew
 flinch = flinchCritical
 
 [curse_chain]
@@ -211,11 +211,11 @@ flinch = flinchThrown
 
 [curse_guard]
 spell = curse_guard
-launch = launchAround
+launch = castShield
 
 [curse_sigil]
 spell = curse_sigil
-launch = strikeSmash
+launch = castKneel
 
 [curse_sigil_chains]
 spell = curse_sigil_chains
@@ -223,7 +223,7 @@ flinch = flinchCritical
 
 [curse_blade]
 spell = curse_blade
-launch = launchAround
+launch = castSkyward
 
 [curse_hex]
 spell = curse_hex
@@ -232,16 +232,16 @@ flinch = flinchFighting
 
 [curse_detonate]
 spell = curse_detonate
-launch = strikeCross
+launch = castClutch
 flinch = flinchCritical
 
 [curse_circle]
 spell = curse_circle
-launch = strikeSmash
+launch = castDig
 
 [curse_silence]
 spell = curse_silence
-launch = launchAtOne
+launch = castCall
 
 [curse_wreath]
 spell = curse_wreath
@@ -254,8 +254,8 @@ flinch = flinchCritical
 
 [curse_domain]
 spell = curse_domain
-aim = raiseHand
-launch = strikeSmash
+aim = aimWide
+launch = castRise
 
 [psychic_debris]
 spell = psychic_debris
@@ -279,11 +279,11 @@ flinch = flinchCritical
 
 [psychic_grip]
 spell = psychic_grip
-launch = strikeClaw
+launch = castClutch
 
 [psychic_wave]
 spell = psychic_wave
-launch = strikeSpin
+launch = strikeWhirl
 
 [psychic_wave_hit]
 spell = psychic_wave_hit
@@ -291,11 +291,11 @@ flinch = flinchThrown
 
 [psychic_barrier]
 spell = psychic_barrier
-launch = strikeShove
+launch = castShield
 
 [psychic_collapse]
 spell = psychic_collapse
-launch = strikeSmash
+launch = strikeLeap
 flinch = flinchFighting
 
 [psychic_collapse_blast]
@@ -305,40 +305,40 @@ flinch = flinchCritical
 [curse_mend]
 spell = curse_mend
 aim = aimAtOne
-launch = launchAtOne
+launch = castPalm
 
 [curse_ward]
 spell = curse_ward
-launch = launchAtOne
+launch = castShield
 
 [curse_tithe]
 spell = curse_tithe
-launch = launchAtOne
+launch = castClutch
 
 [curse_cleanse]
 spell = curse_cleanse
-launch = launchAtOne
+launch = castWide
 
 [curse_return]
 spell = curse_return
-launch = launchAround
+launch = castDig
 
 [psychic_pulse]
 spell = psychic_pulse
-launch = strikeCross
+launch = castPalm
 flinch = flinchFighting
 
 [psychic_shield]
 spell = psychic_shield
-launch = launchAtOne
+launch = castShield
 
 [psychic_rescue]
 spell = psychic_rescue
-launch = strikeOffHand
+launch = castDig
 
 [psychic_calm]
 spell = psychic_calm
-launch = launchAtOne
+launch = castWide
 
 [psychic_push]
 spell = psychic_push
@@ -347,21 +347,21 @@ flinch = flinchThrown
 
 [psychic_dome]
 spell = psychic_dome
-launch = launchAround
+launch = castRise
 
 # The trial. Ours
 
 [psychic_catch]
 spell = psychic_catch
-launch = strikeShove
+launch = castSkyward
 
 [psychic_ghost]
 spell = psychic_ghost
-launch = launchAround
+launch = castBurst
 
 [machine_sink]
 spell = machine_sink
-launch = launchAround
+launch = castKneel
 
 [machine_blur]
 spell = machine_blur
@@ -391,4 +391,4 @@ flinch = flinchThrown
 
 [full_release]
 spell = full_release
-launch = strikeSmash
+launch = castRise

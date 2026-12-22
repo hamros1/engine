@@ -136,7 +136,8 @@ final class Stage
     package void tense(UnitId id, SpellId spell, float progress) { actor(id).strain.tense(strains.find(spell, Effort.windUp), progress); }
 
     /// A blow that took so many percent of all health, and which way it went.
-    package void struck(const Damaged blow, float share, Vec3 way) { actor(blow.target).strain.struck(strains.reaction(blow, share), way); }
+    package const(BodyStrainDef)* struck(const Damaged blow, float share, Vec3 way)
+    { return actor(blow.target).strain.struck(strains.reaction(blow, share), way); }
 
     package void timed(UnitId id, SpellId spell, uint swingMs, uint holdMs, uint request = 0)
     {

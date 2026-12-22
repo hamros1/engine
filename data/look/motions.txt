@@ -263,3 +263,124 @@ id = 48
 motion = pushBoth
 clip = 124
 loops = true
+
+[strikeLeap]
+id = 49
+motion = strikeLeap
+clip = 57
+
+[strikeWhirl]
+id = 50
+motion = strikeWhirl
+clip = 57
+
+[strikeSweep]
+id = 51
+motion = strikeSweep
+clip = 57
+
+[strikeHew]
+id = 52
+motion = strikeHew
+clip = 57
+
+[strikeSlide]
+id = 53
+motion = strikeSlide
+clip = 95
+
+[strikeDouble]
+id = 54
+motion = strikeDouble
+clip = 16
+
+[castPalm]
+id = 55
+motion = castPalm
+clip = 53
+
+[castKneel]
+id = 56
+motion = castKneel
+clip = 53
+
+[castSkyward]
+id = 57
+motion = castSkyward
+clip = 53
+
+[castRise]
+id = 58
+motion = castRise
+clip = 53
+
+[castBurst]
+id = 59
+motion = castBurst
+clip = 53
+
+[castShield]
+id = 60
+motion = castShield
+clip = 53
+
+[castCall]
+id = 61
+motion = castCall
+clip = 53
+
+[castClutch]
+id = 62
+motion = castClutch
+clip = 53
+
+[castDig]
+id = 63
+motion = castDig
+clip = 53
+
+[castWide]
+id = 64
+motion = castWide
+clip = 53
+
+[castRoll]
+id = 65
+motion = castRoll
+clip = 53
+
+[aimWide]
+id = 66
+motion = aimWide
+clip = 52
+loops = true
+
+[aimKneel]
+id = 67
+motion = aimKneel
+clip = 52
+loops = true
+
+[stanceLow]
+id = 68
+motion = stanceLow
+clip = 26
+loops = true
+
+[stanceFists]
+id = 69
+motion = stanceFists
+clip = 26
+loops = true
+
+[stanceCalm]
+id = 70
+motion = stanceCalm
+clip = 26
+loops = true
+
+[stanceBent]
+id = 71
+motion = stanceBent
+clip = 26
+loops = true

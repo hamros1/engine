@@ -158,7 +158,7 @@ launch = reboot_launch
 
 [machine_overdrive]
 spell = machine_overdrive
-launch = vent_launch
+launch = overdrive_launch
 state = overdrive_state
 
 [machine_overheated]

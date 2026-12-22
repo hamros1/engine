@@ -2,6 +2,7 @@
 
 [living_weapon_melee]
 class = living_weapon_melee
+stance = stanceLow
 powerKit = growth_blades
 secondaryKit = strain_tendrils
 title = Living weapon (melee)
@@ -9,6 +10,7 @@ portrait = 0.49609375, 0, 0.7421875, 0.25
 
 [living_weapon_caster]
 class = living_weapon_caster
+stance = stanceLow
 powerKit = growth_crystals
 secondaryKit = strain_core
 title = Living weapon (caster)
@@ -16,12 +18,14 @@ portrait = 0.25, 0, 0.49609375, 0.25
 
 [machine_melee]
 class = machine_melee
+stance = stanceFists
 powerKit = heat_glow
 title = Machine body (melee)
 portrait = 0.49609375, 0, 0.7421875, 0.25
 
 [living_weapon_healer]
 class = living_weapon_healer
+stance = stanceLow
 powerKit = growth_crystals
 secondaryKit = strain_core
 title = Living weapon (healer)
@@ -29,31 +33,37 @@ portrait = 0.25, 0, 0.49609375, 0.25
 
 [machine_caster]
 class = machine_caster
+stance = stanceFists
 powerKit = heat_glow
 title = Machine body (caster)
 portrait = 0.25, 0, 0.49609375, 0.25
 
 [curse_melee]
 class = curse_melee
+stance = stanceBent
 title = Curse user (melee)
 portrait = 0.49609375, 0, 0.7421875, 0.25
 
 [curse_caster]
 class = curse_caster
+stance = stanceBent
 title = Curse user (caster)
 portrait = 0.25, 0, 0.49609375, 0.25
 
 [psychic_caster]
 class = psychic_caster
+stance = stanceCalm
 title = Psychic (caster)
 portrait = 0.25, 0, 0.49609375, 0.25
 
 [curse_healer]
 class = curse_healer
+stance = stanceBent
 title = Curse user (healer)
 portrait = 0.49609375, 0.25, 0.7421875, 0.5
 
 [psychic_support]
 class = psychic_support
+stance = stanceCalm
 title = Psychic (support)
 portrait = 0.49609375, 0.25, 0.7421875, 0.5

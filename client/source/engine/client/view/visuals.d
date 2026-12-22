@@ -1,10 +1,11 @@
 /// A spell selects a kit for each moment. A kit may have many shapes and may time a strike.
 module engine.client.view.visuals;
 
+public import engine.client.view.active : Aim, Visual;
 public import engine.client.view.kits;
 import engine.client.view.animator : Animator, Showing;
 import engine.client.view.attachments : Points;
-import engine.client.view.impact : Shake;
+import engine.client.view.impact : Drama, Shake;
 import engine.client.view.leap : Leap, refuse;
 import engine.client.view.moves : Moves;
 import engine.client.view.stage : Stage, Strike;
@@ -20,35 +21,6 @@ import engine.game.unit : UnitId;
 import engine.game.world : World;
 import std.algorithm : min, remove, canFind;
 
-struct Visual
-{
-    const(KitEffectDef)* row;
-    UnitId owner, other; // the moment chooses which of the two bodies carries the kit
-    float age = 0, size = 1, light = 1;
-    bool fresh = true;
-    Vec3 origin, direction;
-    bool placed;
-    Vec3[] path, hands;
-    uint strike;
-    float radius = 0;
-    bool aimed;     /// a ray that goes to a place and not to the other body
-    Vec3 end;
-    const(KitEffectDef)* palette;
-    float ground = 0;
-    Points[] body_;     /// one, of an afterimage
-}
-
-struct Aim
-{
-    SpellId spell;
-    uint kit;
-    float progress = 0;
-    uint left;
-    bool struck;
-    uint request, strike;
-    UnitId target;
-}
-
 final class Visuals
 {
     private VisualTables tables;
@@ -59,6 +31,7 @@ final class Visuals
     private SpellId predicted;
     float clock = 0;    /// seconds, for what never stands still
     Shake shake;
+    Drama drama;
     Aim[] aims;
     Points[] points;
     Leap[] leaps;
@@ -82,6 +55,7 @@ final class Visuals
         points = moves.arranged(points);
         leaps = moves.arranged(leaps);
         states.arrange(moves);
+        drama.arrange(moves);
         missiles = missiles.remove!((ref Missile m) => !m.arrange(moves));
         foreach (i; 0 .. aims.length)
         {
@@ -122,6 +96,12 @@ final class Visuals
         if (!id || !owner || !other)
             return;
         const kit = tables.kit(id);
+        if (own == owner || own == other)
+        {
+            shake.start(kit.shakeMs, kit.shakeYards, kit.shakeHz);
+            drama.widen(kit.widen, kit.widenMs);
+            drama.blacken(kit.blackMs, owner, other);
+        }
         foreach (ref effect; tables.effects)
             if (effect.kit == id)
             {
@@ -323,8 +303,6 @@ final class Visuals
             stage.animation(hit.caster).freeze(kit.freezeMs);
             stage.animation(hit.target).freeze(kit.freezeMs);
         }
-        if (own == hit.caster || own == hit.target)
-            shake.start(kit.shakeMs, kit.shakeYards, kit.shakeHz);
     }
 
     void advance(const World world, const Showing[] units, float seconds)
@@ -383,6 +361,8 @@ final class Visuals
             if (unit.id == own && predicted == aim.spell)
                 aim.progress = prediction;
             if (!aim.struck) stage.tense(unit.id, aim.spell, aim.progress);
+            if (unit.id == own && !aim.struck)
+                drama.wanted = tables.kit(tables.find(aim.spell).aim).closer * aim.progress;
             const kit = tables.kit(tables.find(aim.spell).launch);
             if (kit.swingMs && !aim.struck && aim.left <= kit.swingMs)
             {
@@ -392,6 +372,7 @@ final class Visuals
                 start(kit.id, unit.id, cast_.target ? cast_.target : unit.id, false, aim.strike);
             }
         }
+        drama.advance(seconds);
     }
 
     SpellLanded[] released(const World scene = null, float step = 0)
@@ -437,7 +418,7 @@ final class Visuals
                 {
                     if (m.name == "swing" && !s.past && !row.flight)
                         start(row.launch, id, id, s.hit.outcome == Outcome.critical, s.number);
-                    if (m.name == "hit")
+                    if (m.name == "hit" && !row.flight)      // past means thrown there, and the answer may still be on its way
                         s.past = true;
                     if (m.name == "releaseLeft" || m.name == "releaseRight" || m.name == "releaseChest")
                         s.release = m.name;

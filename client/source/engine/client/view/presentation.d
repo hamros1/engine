@@ -295,7 +295,13 @@ final class Presentation
         }
         foreach (blow; stage.blows.take)
             if (blow.source && blow.source != blow.target)
-                stage.struck(blow, 100.0f * blow.amount / max(1, world.unit(blow.target).stat(Stat.maxHealth)), feet(blow.target) - feet(blow.source));
+            {
+                const row = stage.struck(blow, 100.0f * blow.amount / max(1, world.unit(blow.target).stat(Stat.maxHealth)), feet(blow.target) - feet(blow.source));
+                if (!row || own != blow.source && own != blow.target)
+                    continue;
+                visuals.drama.widen(row.widen, row.widenMs);
+                visuals.drama.blacken(row.blackMs, blow.source, blow.target);
+            }
         auto results = stage.results;
         stage.results = null;
         return results;
@@ -327,7 +333,7 @@ final class Presentation
     {
         showings = null;
         foreach (ref unit; world.units)
-            showings ~= showingOf(world, unit, stage.readyOf(unit.id));
+            showings ~= showingOf(world, unit, stage.readyOf(unit.id), tables.stance(unit.class_));
         if (mayTurn(world, world.unit(own)))
             showings[own.value - 1].facing = facing;
         showings[own.value - 1].follow(flight, previousFlight);
@@ -358,6 +364,8 @@ final class Presentation
         frame.marks = marks(target);
         frame.camera = controls.camera.place(world.map, feet(own), controls.facing, aspect);
         visuals.shake.apply(frame.camera, shakeScale);
+        visuals.drama.apply(frame.camera, feet(own) + Vec3(0, 0, sides[own.value - 1].fighter.eyes), shakeScale);
+        frame.black = visuals.drama.black(shakeScale);
         if (candidates.length < sides.length)
             candidates.length = sides.length;
         auto visible = candidatesOf(world, own, candidates);
@@ -382,7 +390,11 @@ final class Presentation
             // WoW fades the body out from two yards on; until the renderer can, it goes at once
             if (id == own && length(frame.camera.position - (feet(own) + Vec3(0, 0, side.fighter.eyes))) < 1.1f)
                 continue;
-            frame.instances ~= side.fighter.instances(drawn(id), stage.hips(id), matrices);
+            auto body_ = side.fighter.instances(drawn(id), stage.hips(id), matrices);
+            if (frame.black && (id == visuals.drama.fighters[0] || id == visuals.drama.fighters[1]))
+                foreach (ref part; body_)
+                    part.white = true;
+            frame.instances ~= body_;
         }
         frame.effects = ground.draw(world, own, tables, visuals, frame.camera, hud.colour("zoneOwn"), hud.colour("zoneEnemy")) ~ drawEffects(visuals, frame.camera);
     }

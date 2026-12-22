@@ -11,5 +11,5 @@ void main()
         discard;
     float fade = clamp(min(at.z, 1.0 - at.z) * 6.0, 0.0, 1.0);
     result = texture(picture, at.xy) * tint;
-    result.a *= fade;
+    result.a *= fog.z > 0.5 ? 0.0 : fade;
 }

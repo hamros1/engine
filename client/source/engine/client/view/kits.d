@@ -1,6 +1,7 @@
 module engine.client.view.kits;
 
 import engine.client.looks : ClassLookDef;
+import engine.client.view.motions : Motion;
 import engine.core.math : Vec3;
 import engine.core.table : Key, Numbered, Optional, Ref, Table;
 import engine.game.defs : ClassDef, ClassId, SpellDef, SpellId;
@@ -23,6 +24,10 @@ import engine.game.defs : ClassDef, ClassId, SpellDef, SpellId;
     float criticalSize = 1, criticalLight = 1;
     float leapYards = 0;        /// on launch: how high the body rises over its path. Only a picture
     float hoverYards = 0;       /// of a state: how high the body floats meanwhile. Only a picture
+    float closer = 0;           /// aim: by how many percent the camera of whoever casts comes nearer until the end
+    float widen = 0;            /// degrees that the view of the two widens at once, and is back after widenMs
+    uint widenMs;
+    uint blackMs;               /// an impact frame: black world, white fighters
 }
 
 enum Kind { glow, ray, flash, fragments, trail, sweep, crystal, spikes, tendrils, plates, whip,
@@ -84,6 +89,14 @@ struct VisualTables
                     found = row;
             }
         return found;
+    }
+
+    Motion stance(ClassId class_) const
+    {
+        foreach (ref row; classes)
+            if (row.class_ == class_)
+                return row.stance;
+        return Motion.idle;
     }
 
     VisualKitDef kit(uint id) const

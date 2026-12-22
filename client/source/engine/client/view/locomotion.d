@@ -4,7 +4,7 @@ module engine.client.view.locomotion;
 import engine.assets.animation : Clip;
 import engine.client.camera : shortWay;
 import engine.client.view.channel : Channel, stepsIn;
-import engine.client.view.motions : Motion, MotionSet, onFoot;
+import engine.client.view.motions : isStance, Motion, MotionSet, onFoot;
 import engine.client.view.showing : Showing;
 import engine.client.view.travel : Travel, TravelSegment;
 import engine.core.math : length;
@@ -138,7 +138,7 @@ package struct Locomotion
             return base.motion;
         if (going != Motion.idle)
             return going;
-        if (turnedFor > 0)
+        if (turnedFor > 0 && !isStance(unit.atEase))
             return turnsLeft ? Motion.turnLeft : Motion.turnRight;
         return unit.atEase;
     }

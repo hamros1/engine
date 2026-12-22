@@ -10,14 +10,17 @@ enum Motion : ubyte
     jumpUp, jumpOn, fall, landStanding, landRunning,
     stunned, dead,
     readyEmpty, readyOneHand,
+    stanceLow, stanceFists, stanceCalm, stanceBent,         /// how a class stands in a fight
     strikeEmpty, strikeOneHand, strikeDagger, strikeOffHand, strikeOffHandDagger, finisher, strikeFoot,
     strikeWide, strikeOverhead, strikeSpin, strikeSmash, strikeClaw, strikeDash, strikeCross, strikeShove,
+    strikeLeap, strikeWhirl, strikeSweep, strikeHew, strikeSlide, strikeDouble,
     parryEmpty, parryOneHand, dodge,
     flinch, flinchFighting, flinchCritical,
     flinchThrown,       /// the whole body, while something carries it away
     grip,               /// only the fingers of a hand that holds something
     aimAtOne, aimAround, launchAtOne, launchAround, hurl, channelAtOne, channelAround,
-    raiseHand, pushBoth,
+    raiseHand, pushBoth, aimWide, aimKneel,
+    castPalm, castKneel, castSkyward, castRise, castBurst, castShield, castCall, castClutch, castDig, castWide, castRoll,
 }
 
 @Table("motions") struct MotionDef
@@ -37,7 +40,13 @@ bool isMelee(Motion motion) pure nothrow @nogc @safe
 
 bool isReady(Motion motion) pure nothrow @nogc @safe
 {
-    return motion == Motion.readyEmpty || motion == Motion.readyOneHand;
+    return motion >= Motion.readyEmpty && motion <= Motion.stanceBent;
+}
+
+/// These also stand while the body turns: the feet have no clip for it.
+bool isStance(Motion motion) pure nothrow @nogc @safe
+{
+    return motion >= Motion.stanceLow && motion <= Motion.stanceBent;
 }
 
 struct MotionTables

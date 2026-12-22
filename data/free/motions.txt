@@ -125,3 +125,74 @@ clip = 51
 
 [raiseHand]
 clip = 50
+
+# Taken from the same libraries for the abilities and the four stances. Ours.
+
+[strikeLeap]
+clip = 60
+
+[strikeWhirl]
+clip = 61
+
+[strikeSweep]
+clip = 62
+
+[strikeHew]
+clip = 63
+
+[strikeSlide]
+clip = 64
+
+[strikeDouble]
+clip = 65
+
+[castPalm]
+clip = 66
+
+[castKneel]
+clip = 67
+
+[castSkyward]
+clip = 68
+
+[castRise]
+clip = 69
+
+[castBurst]
+clip = 70
+
+[castShield]
+clip = 71
+
+[castCall]
+clip = 72
+
+[castClutch]
+clip = 73
+
+[castDig]
+clip = 74
+
+[castWide]
+clip = 75
+
+[castRoll]
+clip = 76
+
+[aimWide]
+clip = 77
+
+[aimKneel]
+clip = 78
+
+[stanceLow]
+clip = 79
+
+[stanceFists]
+clip = 80
+
+[stanceCalm]
+clip = 81
+
+[stanceBent]
+clip = 82

@@ -99,6 +99,7 @@ struct Instance
     const(ushort)[] shapes;     /// chosen shapes, beside 0, which always shows
     const(Fill)[] fills;
     const(Mat4)[] bones;        /// from the model at rest to how it stands; empty when it does not move
+    bool white;                 /// in a black frame, inked in black and white
 }
 
 /// A picture laid on the ground from above, as the circle under a target. Its light is added to the ground's. The top of the picture points away from
@@ -115,6 +116,7 @@ struct GroundMark
 struct Frame
 {
     Camera camera;
+    bool black;                 /// everything is black but white instances and bright effects
     Sky sky;
     const(Instance)[] instances;
     const(GroundMark)[] marks;
