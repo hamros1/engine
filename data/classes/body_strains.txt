@@ -10,9 +10,9 @@ riseMs = 40
 holdMs = 70
 fallMs = 280
 
-[stumble]  # From 5% of all health
+[stumble]  # From 3.3% of all health
 effort = hit
-share = 5
+share = 3.3
 lean = 48
 sink = 0.2
 twist = 22
@@ -23,9 +23,9 @@ fallMs = 420
 widen = 4
 widenMs = 180
 
-[fold]  # From 10%: folded over the blow, and pushed back
+[fold]  # From 6.7%: folded over the blow, and pushed back
 effort = hit
-share = 10
+share = 6.7
 lean = -66
 sink = 0.35
 back = 1
@@ -35,9 +35,9 @@ fallMs = 560
 widen = 9
 widenMs = 260
 
-[shatter]  # From 18%: thrown out of its stance
+[shatter]  # From 12%: thrown out of its stance
 effort = hit
-share = 18
+share = 12
 lean = -80
 sink = 0.5
 twist = 30

@@ -744,3 +744,8 @@ impact = slash_impact
 spell = living_weapon_half_monster
 launch = half_monster_launch
 state = half_monster_state
+
+[curse_decoy]
+spell = curse_decoy
+launch = decoy_launch
+ground = decoy_doll

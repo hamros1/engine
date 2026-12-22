@@ -126,7 +126,7 @@ shape = circle
 radius = 1
 returns = 40
 restMs = 500
-durationMs = 10000
+durationMs = 20000
 
 # Three images of the machine's own heat. Ours
 [machine_vent]
@@ -184,3 +184,11 @@ restMs = 700
 durationMs = 5700
 steps = true
 
+# The doll. It does nothing but stand there. Ours
+[curse_decoy]
+spell = curse_decoy
+start = launched
+shape = circle
+radius = 1
+onlyStands = true
+durationMs = 3000

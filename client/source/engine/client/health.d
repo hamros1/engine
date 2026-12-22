@@ -11,7 +11,7 @@ import std.array : array;
 
 package struct Health
 {
-    private enum float heavy = 0.1f;            /// a blow of this share of all health cracks the bar
+    private enum float heavy = 0.07f;           /// a blow of this share of all health cracks the bar
     private enum float low = 0.25f;             /// below this it trembles
     private enum float falls = 0.55f, stays = 3;    /// seconds: a piece, and a crack
 
@@ -123,12 +123,12 @@ package struct Health
     }
 }
 
-unittest // 9% falls off without a crack and 11% with one. Another unit is no blow, and in the end both are gone
+unittest // 6% falls off without a crack and 11% with one. Another unit is no blow, and in the end both are gone
 {
     Health bar;
     bar.feel(1, 1, 0);
     assert(bar.marks == [0, 0]);
-    bar.feel(1, 0.91f, 0.01f);
+    bar.feel(1, 0.94f, 0.01f);
     assert(bar.marks == [1, 0]);
     bar.feel(1, 0.8f, 0.01f);
     assert(bar.marks == [2, 1]);

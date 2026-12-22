@@ -4,7 +4,7 @@
 from = body
 to = maxHealth
 around = 5
-perPoint = 20000
+perPoint = 30000
 
 [force_forceBonus]
 from = force

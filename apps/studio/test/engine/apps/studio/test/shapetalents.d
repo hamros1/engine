@@ -33,7 +33,7 @@ unittest // Flying Cuts: three of 12,000 within 30 yards. One enemy gets all of 
     w.now = Tick(2400);
     play(w, 1, order(one, ChooseTalent(TalentId(23))));
     amounts(w, 60, cuts, cuts);
-    assert(w.unit(two).health == 300_000 - 24_960 && w.unit(third).health == 300_000 - 12_480);
+    assert(w.unit(two).health == 450_000 - 24_960 && w.unit(third).health == 450_000 - 12_480);
 }
 
 unittest // Open Vein: who bleeds from us and dashes suffers Rupture. Walking does nothing, and neither does bleeding without the talent.

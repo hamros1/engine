@@ -138,7 +138,7 @@ unittest // Steady Armour: Lash stops nothing while Harden holds, and does when 
     }
 }
 
-unittest // Rooting Burst: a root instead of the slow. It ends after a tenth of a health bar in damage, 32,000.
+unittest // Rooting Burst: a root instead of the slow. It ends after a tenth of a health bar in damage, 48,000.
 {
     auto w = with_(caster, SpellId(88));
     w.unit(two).body_.position = w.unit(one).body_.position + Vec3(5, 0, 0);
@@ -146,10 +146,10 @@ unittest // Rooting Burst: a root instead of the slow. It ends after a tenth of 
     assert(hasAura(w, w.unit(two), AuraKind.root) && !hasAura(w, w.unit(two), AuraKind.speedDown));
     const ends = w.unit(two).auras[$ - 1].ends;
     assert(ends == w.now + Ticks(508));
-    Hit hit = {source: one, target: two, amount: 31_000, schools: Schools(School.nature)};
+    Hit hit = {source: one, target: two, amount: 46_000, schools: Schools(School.nature)};
     apply(w, hit);
     assert(hasAura(w, w.unit(two), AuraKind.root));
-    hit.amount = 2000;
+    hit.amount = 3000;
     apply(w, hit);
     assert(!hasAura(w, w.unit(two), AuraKind.root));
 }

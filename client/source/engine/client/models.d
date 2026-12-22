@@ -7,6 +7,7 @@ import engine.client.looks;
 import engine.client.pages;
 import engine.client.sides : sidesOf;
 import engine.client.tooltips;
+import engine.client.watched : Watched;
 import engine.client.predict.casting : CastBar;
 import engine.client.view.moves : Moves;
 import engine.core.math : length, Vec4;
@@ -76,6 +77,7 @@ final class Models
     private const Vec4[5] levelColours;
     private Span[ulong] spans;
     private uint[uint] castMs;          /// by unit
+    private Watched watched;
 
 @safe:
 
@@ -109,6 +111,7 @@ final class Models
                 kept[keyOf(now, SpellId(cast(uint) key))] = span;
         }
         spans = kept;
+        watched.arrange(moves);
     }
 
     private enum ulong ofCooldown = 2;
@@ -120,6 +123,7 @@ final class Models
 
     void heard(const GameEvent[] events)
     {
+        watched.heard(current, looks, events);
         foreach (ref event; events)
             event.match!(
                 (const CastStarted cast_) { castMs[cast_.caster.value] = cast_.castMs; },
@@ -307,7 +311,10 @@ final class Models
         view.controls = controlsOf(world, unit, looks);
         view.important = importantOf(world, unit, looks);
         if (view.hostile)
+        {
             view.cooldowns = cooldownsOf(world, unit);
+            view.watched = watched.marksOf(world, looks, unit);
+        }
         foreach (ref aura; unit.auras)
         {
             const look = looks.spell(aura.spell);

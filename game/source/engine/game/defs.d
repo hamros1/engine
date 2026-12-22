@@ -124,6 +124,7 @@ enum SpellFlag : ubyte
     ownCooldown,        /// ours, with formOf: its cooldown is not that of the button
     leavesCost,         /// ours: needs its cost and does not take it. Its aura burns it, see burning.d
     needsBleeding,      /// ours: refused on a target that does not bleed from the caster
+    spentWhenEvaded,    /// ours: on cooldown also when its target has got away before the cast ends
 }
 
 enum CastBreak : ubyte { move, damageDelays }
@@ -196,6 +197,7 @@ enum EffectKind : ubyte
     breakShields,       /// ours: uses up every absorb on the target, as if by damage
     bleedOut,           /// ours: all ticks that the caster's bleeding on the target still has, at once, times this many percent
     stepBehind,         /// ours, after Shadowstep 36554: the caster stands behind the target, if that is in a place with `steps` of the same button
+    stepBack,           /// ours: the caster stands travelDistance behind where they stood, or before the first wall
 }
 
 enum AuraKind : ubyte
@@ -358,6 +360,7 @@ enum ZoneShape : ubyte { circle, line }
     float luck = 0;             /// launched: in percent, how often an ability that its owner uses inside is ready again at once, and free. See zones.d
     @Optional @Ref!SpellDef SpellId luckSpell;      /// on its owner each time that happens
     bool steps;                 /// launched: a form of its spell's button steps behind an enemy inside, once restMs are over
+    bool onlyStands;            /// ours: it does nothing, and is there to be seen
     float returns = 0;          /// launched: from so many yards the same spell brings its owner back once. Its cooldown waits for that
     bool bound;                 /// launched: gone when its owner is outside, with the aura that its spell gave them
     uint durationMs, restMs;    /// not beforeLaunch: how long it stays, and lies there before anybody can take it

@@ -522,3 +522,7 @@ launch = castCall
 [living_weapon_thorns_hit]
 spell = living_weapon_thorns_hit
 flinch = flinchFighting
+
+[curse_decoy]
+spell = curse_decoy
+launch = castBurst

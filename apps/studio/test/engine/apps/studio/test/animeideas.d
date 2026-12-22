@@ -117,7 +117,7 @@ private bool[] luck(ulong seed, int times)
     foreach (_; 0 .. times)
     {
         w.unit(one).globalCooldownEnds = w.now;
-        w.unit(two).health = 300_000;
+        w.unit(two).health = 450_000;
         play(w, 1, use(one, hex.value), order(two, StopAttack()));
         won ~= w.unit(one).globalCooldownEnds <= w.now;
         assert(won[$ - 1] == (on(w, one, jackpot).length && on(w, one, jackpot)[0].ends - w.now == on(w, one, jackpot)[0].length), text(won));

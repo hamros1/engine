@@ -466,3 +466,18 @@ spell = living_weapon_change_shape
 class = living_weapon_melee
 spell = living_weapon_bone_forest
 
+[curse_melee_decoy]
+class = curse_melee
+spell = curse_decoy
+
+[curse_caster_decoy]
+class = curse_caster
+spell = curse_decoy
+
+[curse_healer_decoy]
+class = curse_healer
+spell = curse_decoy
+
+[psychic_support_ghost]
+class = psychic_support
+spell = psychic_ghost

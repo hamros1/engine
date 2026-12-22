@@ -268,6 +268,7 @@ living_weapon_severed_limb
 living_weapon_thorns
 living_weapon_thorns_hit
 living_weapon_half_monster
+curse_decoy
 importance = 5
 
 [long files]        # longer than 500 lines. They may only shrink

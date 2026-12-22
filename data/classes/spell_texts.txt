@@ -390,7 +390,7 @@ auraText = Catches the next ability and throws it back.
 
 [psychic_ghost]
 spell = psychic_ghost
-text = Leaves your ghost where you stand for {zone.duration}. Use it again within {zone.returns} and you are back there. An enemy can wait for you at the ghost.
+text = Leaves your ghost where you stand for {zone.duration}. Use it again within {zone.returns} and you are back there. That also works while you are stunned, and ends the stun. An enemy can wait for you at the ghost.
 
 [machine_sink]
 spell = machine_sink
@@ -625,3 +625,7 @@ text = While Harden holds, each blow from within {1.triggers.reach} costs the at
 spell = living_weapon_half_monster
 text = Uses all your Strain. For {duration} you are {1.change} faster, and Slash, Rend and Impale in every shape need no wind-up and cannot be avoided.
 auraText = {1.change} faster. Nobody can avoid your blows.
+
+[curse_decoy]
+spell = curse_decoy
+text = A doll of paper stays where you stand, and you are {2.travelDistance} further back. Ends a stun on you. Can be used while stunned.

@@ -35,7 +35,7 @@ value = 4
 class = living_weapon_melee
 level = 80
 stat = maxHealth
-value = 300000
+value = 450000
 
 [living_weapon_melee_meleeSpeed]
 class = living_weapon_melee
@@ -83,7 +83,7 @@ value = 4
 class = living_weapon_caster
 level = 80
 stat = maxHealth
-value = 300000
+value = 450000
 
 [living_weapon_caster_meleeSpeed]
 class = living_weapon_caster
@@ -131,7 +131,7 @@ value = 5
 class = living_weapon_healer
 level = 80
 stat = maxHealth
-value = 300000
+value = 450000
 
 [living_weapon_healer_meleeSpeed]
 class = living_weapon_healer
@@ -179,7 +179,7 @@ value = 3
 class = machine_melee
 level = 80
 stat = maxHealth
-value = 300000
+value = 450000
 
 [machine_melee_meleeSpeed]
 class = machine_melee
@@ -227,7 +227,7 @@ value = 4
 class = machine_caster
 level = 80
 stat = maxHealth
-value = 300000
+value = 450000
 
 [machine_caster_meleeSpeed]
 class = machine_caster
@@ -275,7 +275,7 @@ value = 5
 class = curse_melee
 level = 80
 stat = maxHealth
-value = 300000
+value = 450000
 
 [curse_melee_meleeSpeed]
 class = curse_melee
@@ -323,7 +323,7 @@ value = 6
 class = curse_caster
 level = 80
 stat = maxHealth
-value = 300000
+value = 450000
 
 [curse_caster_meleeSpeed]
 class = curse_caster
@@ -371,7 +371,7 @@ value = 6
 class = curse_healer
 level = 80
 stat = maxHealth
-value = 300000
+value = 450000
 
 [curse_healer_meleeSpeed]
 class = curse_healer
@@ -419,7 +419,7 @@ value = 5
 class = psychic_caster
 level = 80
 stat = maxHealth
-value = 300000
+value = 450000
 
 [psychic_caster_meleeSpeed]
 class = psychic_caster
@@ -467,7 +467,7 @@ value = 5
 class = psychic_support
 level = 80
 stat = maxHealth
-value = 300000
+value = 450000
 
 [psychic_support_meleeSpeed]
 class = psychic_support

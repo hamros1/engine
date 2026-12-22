@@ -111,7 +111,7 @@ cost = 1
 globalCooldownMs = 0
 cooldownMs = 30000
 durationMs = 5000
-flags = usableWhileStunned, usesAllPower
+flags = usesAllPower
 
 [living_weapon_melee_training]  # Ours, see the three effects
 id = 63
@@ -262,12 +262,13 @@ dispel = magic
 id = 90
 schools = nature
 
-[living_weapon_break_free]  # Thunderstorm 59159: usable while stunned, and it throws everybody near. Free of cooldown and paid with half of Strain, ours
+[living_weapon_break_free]  # Thunderstorm 59159: usable while stunned, and it throws everybody near. The price and the cooldown are ours
 id = 93
 schools = physical
 power = strain
 cost = 50
 globalCooldownMs = 0
+cooldownMs = 40000
 flags = usableWhileStunned
 
 # The machine body, melee. DESIGN.md has the sketch and PLANS.md the plan. All numbers without a WoW spell are ours.
@@ -359,7 +360,7 @@ openFactor = 1
 tags = machine_all
 id = 102
 schools = physical
-cooldownMs = 25000
+cooldownMs = 40000
 globalCooldownMs = 0
 flags = usableWhileStunned
 
@@ -649,7 +650,6 @@ schools = shadow
 globalCooldownMs = 0
 cooldownMs = 20000
 durationMs = 4000
-flags = usableWhileStunned
 
 [curse_guard_strike]
 id = 134
@@ -856,7 +856,6 @@ schools = arcane
 globalCooldownMs = 0
 cooldownMs = 25000
 durationMs = 6000
-flags = usableWhileStunned
 
 [psychic_collapse]
 id = 155
@@ -1021,7 +1020,8 @@ schools = arcane
 id = 171
 schools = arcane
 globalCooldownMs = 0
-cooldownMs = 25000
+cooldownMs = 40000
+flags = usableWhileStunned  # Only to go back
 
 [machine_sink]
 id = 172
@@ -1235,7 +1235,7 @@ gains = 10
 globalCooldownMs = 1000
 cooldownMs = 20000
 durationMs = 2500
-flags = meleeRange, facesTarget, startsAttack
+flags = meleeRange, facesTarget, startsAttack, spentWhenEvaded
 openFactor = 1
 mechanic = stun
 diminishing = stun
@@ -1583,3 +1583,10 @@ cost = 50
 globalCooldownMs = 0
 durationMs = 5000
 flags = usesAllPower
+
+[curse_decoy]  # Ours, after the body replacement of Naruto. A doll of paper stays where its caster stood
+id = 247
+schools = shadow
+globalCooldownMs = 0
+cooldownMs = 40000
+flags = usableWhileStunned

@@ -29,6 +29,7 @@ struct ControlView
     string share;                   /// what is left of the next one, as 1/2, or 0
     ubyte step;                     /// 0 for the first step down, and higher
     float left = 0, total = 0;      /// until it is whole again. 0: it is on the unit now
+    float fresh = 0;                /// 1 in the moment when it was used, 0 soon after
 }
 
 /// A picture on both sides of the player's own body that shows how full a power is. Ours.
@@ -69,6 +70,7 @@ struct UnitView
     SidesView sides;                /// for nobody but the player
     ControlView[] controls;
     ControlView[] cooldowns;        /// of an enemy who shows them, the next one to end first. The share is seconds
+    ControlView[] watched;          /// of an enemy: way out, shield, setup, as far as the player saw them used
 }
 
 /// One place on the action bar.

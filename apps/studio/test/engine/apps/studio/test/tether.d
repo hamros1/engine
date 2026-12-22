@@ -83,7 +83,7 @@ unittest // Nobody holds the other end of a dead caster's tether.
     assert(!play(w, 2).length && !has(w, two, tether));
 }
 
-unittest // Break Free: out of a stun, for half of Strain, and whoever stands within 8 yards flies 8 more. Not without a stun's owner near, and not twice.
+unittest // Break Free: out of a stun, for half of Strain and every 40 s, and whoever stands within 8 yards flies 8 more. Not without a stun's owner near, and not twice.
 {
     foreach (gap; [3f, 8.1f])
     {
@@ -96,6 +96,8 @@ unittest // Break Free: out of a stun, for half of Strain, and whoever stands wi
         assert(before == 50);
         play(w, 1, use(two, breakFree.value), order(one, StopAttack()));
         assert(!hasAura(w, w.unit(two), AuraKind.stun) && !w.unit(two).powers[Power.strain].whole);
+        assert(whyNot(w, w.unit(two), breakFree, one, false) == CastFailure.cooldown);
+        w.unit(two).cooldowns = null;
         assert(whyNot(w, w.unit(two), breakFree, one, false) == CastFailure.notEnoughPower);
         play(w, 30);
         assert(abs(w.unit(one).body_.position.x - (gap > 8 ? -gap : -gap - 8)) < 0.01f);

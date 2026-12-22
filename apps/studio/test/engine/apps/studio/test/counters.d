@@ -105,7 +105,7 @@ unittest // Two psychics catch: the Debris that comes back is not thrown a third
     assert(w.unit(two).health == theirs && w.unit(one).health < mine);
 }
 
-unittest // The ghost: go 15 yards away and come back with the same key. Only then the 25 seconds begin.
+unittest // The ghost: go 15 yards away and come back with the same key. Only then the 40 seconds begin.
 {
     auto w = pair(mind, machine);
     const from = w.unit(one).body_.position;
@@ -116,16 +116,16 @@ unittest // The ghost: go 15 yards away and come back with the same key. Only th
     step(w, [use(one, ghost.value)]);
     play(w, 2);
     assert(length(w.unit(one).body_.position - from) < 0.1f && !w.zones.length, text(w.unit(one).body_.position));
-    assert(cooldownEnds(w.unit(one), w.rules.spell(ghost)) > w.now + Ticks(1400));
+    assert(cooldownEnds(w.unit(one), w.rules.spell(ghost)) > w.now + Ticks(2300));
     assert(whyNot(w, w.unit(one), ghost, one, false) == CastFailure.cooldown);
 }
 
-unittest // Left alone for ten seconds, the ghost is gone and the cooldown begins as well.
+unittest // Left alone for twenty seconds, the ghost is gone and the cooldown begins as well.
 {
     auto w = pair(mind, machine);
     step(w, [use(one, ghost.value)]);
-    play(w, 601);
-    assert(!w.zones.length && cooldownEnds(w.unit(one), w.rules.spell(ghost)) > w.now + Ticks(1400));
+    play(w, 1201);
+    assert(!w.zones.length && cooldownEnds(w.unit(one), w.rules.spell(ghost)) > w.now + Ticks(2300));
 }
 
 unittest // A Beam that is half done reaches whoever then steps behind a pillar. Before that the pillar saves them.

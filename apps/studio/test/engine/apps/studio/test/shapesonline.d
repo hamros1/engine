@@ -48,7 +48,7 @@ unittest // After a change the three buttons light, and the great one is Reap at
                 asked ~= decode!(wire.CastSpell)(event.body_).spell;
     });
     assert(asked.length == 2, text(asked));
-    assert(server.unit(one).powers[Power.growths].whole == 0 && server.unit(two).health < 300_000 - 25_000, text(server.unit(two).health));
+    assert(server.unit(one).powers[Power.growths].whole == 0 && server.unit(two).health < 450_000 - 25_000, text(server.unit(two).health));
     assert(slots()[2].picture != before && !slots()[2].glows && !pair.connections[0].unconfirmed);
 }
 
@@ -100,7 +100,7 @@ unittest // A second press lets Bore go, and the cast bar is marked where that b
         pair.run(1);
     assert(steps < 60, text(steps));
     pair.run(20);
-    assert(!pair.windows[0].screen.player.cast_.active && server.unit(two).health < 300_000);
+    assert(!pair.windows[0].screen.player.cast_.active && server.unit(two).health < 450_000);
 }
 
 unittest // Out of the bones behind the other, and looking at its back: the next input does not turn it round again

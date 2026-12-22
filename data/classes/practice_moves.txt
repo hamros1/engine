@@ -92,13 +92,13 @@ when = enemyCasts
 
 [melee_6]
 practice = living_weapon_melee
-order = 6
+order = 7
 spell = living_weapon_melee_lunge
 when = enemyFar
 
 [melee_7]
 practice = living_weapon_melee
-order = 7
+order = 8
 spell = living_weapon_dash
 when = enemyFar
 
@@ -122,7 +122,7 @@ when = ready
 
 [melee_12]
 practice = living_weapon_melee
-order = 5
+order = 6
 spell = living_weapon_impale
 when = enemyOpen
 
@@ -272,247 +272,247 @@ when = ready
 
 [curse_melee_1]
 practice = curse_melee
-order = 1
+order = 2
 spell = curse_guard
 when = hurt
 
 [curse_melee_2]
 practice = curse_melee
-order = 2
+order = 3
 spell = curse_chain
 when = enemyFar
 
 [curse_melee_3]
 practice = curse_melee
-order = 3
+order = 4
 spell = living_weapon_dash
 when = enemyFar
 
 [curse_melee_4]
 practice = curse_melee
-order = 4
+order = 5
 spell = curse_blade
 when = enemyClose
 
 [curse_melee_5]
 practice = curse_melee
-order = 5
+order = 6
 spell = curse_execute
 when = primed
 
 [curse_melee_6]
 practice = curse_melee
-order = 6
+order = 7
 spell = curse_sigil
 when = ready
 
 [curse_melee_7]
 practice = curse_melee
-order = 7
+order = 8
 spell = curse_cut
 when = ready
 
 [curse_caster_1]
 practice = curse_caster
-order = 1
+order = 2
 spell = curse_silence
 when = enemyCasts
 
 [curse_caster_2]
 practice = curse_caster
-order = 2
+order = 3
 spell = curse_guard
 when = hurt
 
 [curse_caster_3]
 practice = curse_caster
-order = 3
+order = 4
 spell = living_weapon_dash
 when = enemyClose
 
 [curse_caster_4]
 practice = curse_caster
-order = 4
+order = 5
 spell = curse_domain
 when = enemyClose
 
 [curse_caster_5]
 practice = curse_caster
-order = 5
+order = 6
 spell = curse_detonate
 when = primed
 
 [curse_caster_6]
 practice = curse_caster
-order = 6
+order = 7
 spell = curse_circle
 when = primed
 
 [curse_caster_7]
 practice = curse_caster
-order = 7
+order = 8
 spell = curse_sigil
 when = ready
 
 [curse_caster_8]
 practice = curse_caster
-order = 8
+order = 9
 spell = curse_wreath
 when = ready
 
 [curse_caster_9]
 practice = curse_caster
-order = 9
+order = 10
 spell = curse_hex
 when = ready
 
 [psychic_caster_1]
 practice = psychic_caster
-order = 1
+order = 2
 spell = psychic_barrier
 when = hurt
 
 [psychic_caster_2]
 practice = psychic_caster
-order = 3
+order = 4
 spell = psychic_collapse
 when = ready
 
 [psychic_caster_3]
 practice = psychic_caster
-order = 5
+order = 6
 spell = psychic_throw
 when = enemyClose
 
 [psychic_caster_4]
 practice = psychic_caster
-order = 6
+order = 7
 spell = psychic_grip
 when = enemyCasts
 
 [psychic_caster_5]
 practice = psychic_caster
-order = 7
+order = 8
 spell = psychic_wave
 when = enemyClose
 
 [psychic_caster_6]
 practice = psychic_caster
-order = 8
+order = 9
 spell = living_weapon_dash
 when = enemyClose
 
 [psychic_caster_7]
 practice = psychic_caster
-order = 9
+order = 10
 spell = psychic_crush
 when = ready
 
 [psychic_caster_8]
 practice = psychic_caster
-order = 10
+order = 11
 spell = psychic_debris
 when = ready
 
 [curse_healer_1]
 practice = curse_healer
-order = 1
+order = 2
 spell = curse_return
 when = friendInDanger
 
 [curse_healer_2]
 practice = curse_healer
-order = 2
+order = 3
 spell = curse_guard
 when = hurt
 
 [curse_healer_3]
 practice = curse_healer
-order = 3
+order = 4
 spell = curse_ward
 when = friendHurt
 
 [curse_healer_4]
 practice = curse_healer
-order = 4
+order = 5
 spell = curse_mend
 when = friendHurt
 
 [curse_healer_5]
 practice = curse_healer
-order = 5
+order = 6
 spell = curse_tithe
 when = ready
 
 [curse_healer_6]
 practice = curse_healer
-order = 6
+order = 7
 spell = curse_cleanse
 when = slowed
 
 [curse_healer_7]
 practice = curse_healer
-order = 7
+order = 8
 spell = living_weapon_dash
 when = enemyClose
 
 [curse_healer_8]
 practice = curse_healer
-order = 8
+order = 9
 spell = curse_detonate
 when = primed
 
 [curse_healer_9]
 practice = curse_healer
-order = 9
+order = 10
 spell = curse_hex
 when = ready
 
 [psychic_support_1]
 practice = psychic_support
-order = 1
+order = 2
 spell = psychic_dome
 when = friendInDanger
 
 [psychic_support_2]
 practice = psychic_support
-order = 2
+order = 3
 spell = psychic_barrier
 when = hurt
 
 [psychic_support_3]
 practice = psychic_support
-order = 3
+order = 4
 spell = psychic_shield
 when = friendHurt
 
 [psychic_support_4]
 practice = psychic_support
-order = 4
+order = 5
 spell = psychic_rescue
 when = friendInDanger
 
 [psychic_support_5]
 practice = psychic_support
-order = 5
+order = 6
 spell = psychic_push
 when = enemyClose
 
 [psychic_support_6]
 practice = psychic_support
-order = 6
+order = 7
 spell = psychic_calm
 when = slowed
 
 [psychic_support_7]
 practice = psychic_support
-order = 7
+order = 8
 spell = living_weapon_dash
 when = enemyClose
 
 [psychic_support_8]
 practice = psychic_support
-order = 8
+order = 9
 spell = psychic_pulse
 when = ready
 
@@ -520,13 +520,13 @@ when = ready
 
 [psychic_ghost]
 practice = psychic_caster
-order = 2
+order = 3
 spell = psychic_ghost
 when = enemyFar
 
 [psychic_catch]
 practice = psychic_caster
-order = 4
+order = 5
 spell = psychic_catch
 when = enemyCasts
 
@@ -552,31 +552,31 @@ when = ready
 
 [curse_melee_release]
 practice = curse_melee
-order = 0
+order = 1
 spell = full_release
 when = ready
 
 [curse_caster_release]
 practice = curse_caster
-order = 0
+order = 1
 spell = full_release
 when = ready
 
 [psychic_caster_release]
 practice = psychic_caster
-order = 0
+order = 1
 spell = full_release
 when = ready
 
 [curse_healer_release]
 practice = curse_healer
-order = 0
+order = 1
 spell = full_release
 when = ready
 
 [psychic_support_release]
 practice = psychic_support
-order = 0
+order = 1
 spell = full_release
 when = ready
 
@@ -618,7 +618,7 @@ when = enemyOpen
 practice = machine_melee
 order = 5
 spell = machine_hamstring
-when = hot
+when = changed
 
 [machine_melee_6]
 practice = machine_melee
@@ -636,7 +636,7 @@ when = full
 practice = machine_melee
 order = 8
 spell = machine_overdrive
-when = enemyFar
+when = hurt
 
 [machine_melee_9]
 practice = machine_melee
@@ -676,7 +676,7 @@ when = ready
 
 [machine_melee_16]
 practice = machine_melee
-order = 16
+order = 18
 spell = machine_hamstring
 when = ready
 
@@ -685,3 +685,59 @@ practice = machine_melee
 order = 17
 spell = machine_strike
 when = ready
+
+[curse_melee_out]
+practice = curse_melee
+order = 0
+spell = curse_decoy
+when = stunned
+
+[curse_caster_out]
+practice = curse_caster
+order = 0
+spell = curse_decoy
+when = stunned
+
+[curse_healer_out]
+practice = curse_healer
+order = 0
+spell = curse_decoy
+when = stunned
+
+[psychic_caster_out]
+practice = psychic_caster
+order = 0
+spell = psychic_ghost
+when = stunned
+
+[psychic_support_out]
+practice = psychic_support
+order = 0
+spell = psychic_ghost
+when = stunned
+
+# Before what is always ready
+[psychic_support_ghost]
+practice = psychic_support
+order = 19
+spell = psychic_ghost
+when = enemyFar
+
+# A new shape makes the great blow instant, and the other one is not kept for ever
+[melee_15]
+practice = living_weapon_melee
+order = 5
+spell = living_weapon_change_shape
+when = enemyOpen
+
+[melee_16]
+practice = living_weapon_melee
+order = 12
+spell = living_weapon_impale
+when = betweenSetups
+
+[machine_melee_15]
+practice = machine_melee
+order = 15
+spell = machine_pile_bunker
+when = betweenSetups

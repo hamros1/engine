@@ -238,6 +238,7 @@ auto attacks and abilities. It is separate from a spell modifier that changes on
 Both the opening hit and the ticks of a bleed ignore armour. A spell flagged usable while stunned passes the stun
 check for both the button and the cast. The other checks still apply.
 **Openings (ours).** With `earnedCritFactor` a direct hit is critical exactly when its target is stunned or thrown by force. `openFactor` of a spell replaces that factor: 2 for a great blow, 1 for a small one, which is then never critical, and nothing for the general one. Whatever a spell sets off has its own.
+**Trading (ours).** Every spec has exactly one ability that ends a stun, with the same cooldown. One that brings its caster back to a place works in a stun only when the place is already there. `spentWhenEvaded` puts a spell on cooldown also when its target has got away before the cast ended; a cast that its caster stops costs nothing.
 An aura that somebody brought on themselves (the machine's shutdown) also has `forbids`, so that the ability that ends stuns cannot take it off.
 
 **Hostility.** `mayAttack(a, b)` and `mayHelp(a, b)` are the only functions that decide it, for client, server, targeting and creatures. A match

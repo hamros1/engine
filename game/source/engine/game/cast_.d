@@ -8,10 +8,10 @@ import engine.game.defs;
 import engine.game.events;
 import engine.game.force : canBeForced;
 import engine.game.forms : baseOf, cooldownKey, current, hasButton;
-import engine.game.launch : launch, reachesSomebody;
+import engine.game.launch : launch, reachesSomebody, startCooldown;
 import engine.game.marks : marksOn;
 import engine.game.modifiers : modified;
-import engine.game.places : whyNoPlace;
+import engine.game.places : leavesPlace, placeOf, whyNoPlace;
 import engine.game.powers : costOf;
 import engine.game.space;
 import engine.game.unit;
@@ -113,6 +113,9 @@ Cast updateCast(World world, ref Unit caster) @safe
             else
             {
                 stopCast(world, caster, caster.id);
+                const spell = world.rules.spell(cast_.spell);
+                if (spell.flags.has(SpellFlag.spentWhenEvaded) && isEvaded(reason))
+                    startCooldown(world, caster, spell);
                 world.emit(CastFailed(caster.id, cast_.spell, reason, cast_.request));
             }
         }
@@ -129,6 +132,12 @@ Cast updateCast(World world, ref Unit caster) @safe
         requestCast(world, caster, queued.spell, queued.target, queued.request, reason, queued.travelInput);
     }
     return Cast.init;
+}
+
+/// Is it the target's place that ended the cast, and not the caster's own state?
+private bool isEvaded(CastFailure reason) pure nothrow @nogc @safe
+{
+    return reason == CastFailure.outOfRange || reason == CastFailure.notFacing || reason == CastFailure.notInSight || reason == CastFailure.cannotSee;
 }
 
 /// A press of the button whose spell is held lets it go, as soon as its wind-up is over. Is that what this press was?
@@ -295,7 +304,9 @@ private CastFailure whyHelpless(const World world, const ref Unit caster, SpellI
         return CastFailure.unknownSpell;
     if (!caster.alive)
         return CastFailure.dead;
-    if (hasAura(world, caster, AuraKind.stun) && !world.rules.spell(id).flags.has(SpellFlag.usableWhileStunned))
+    // Out of a stun a place only brings back. Leaving one takes a free moment.
+    if (hasAura(world, caster, AuraKind.stun) && (!world.rules.spell(id).flags.has(SpellFlag.usableWhileStunned)
+        || leavesPlace(world.rules, id) && !placeOf(world, caster.id, id)))
         return CastFailure.stunned;
     const spell = world.rules.spell(id);
     if (spell.flags.has(SpellFlag.oncePerMatch) && cooldownEnds(caster, spell) > world.now)

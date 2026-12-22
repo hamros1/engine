@@ -5075,3 +5075,34 @@ colour = 255, 90, 80
 edgeColour = 120, 0, 24
 startSize = 2.4
 durationMs = 160
+
+# A body of white paper, a puff of smoke, and slips of paper that fly off
+[decoy_doll_body]
+kit = decoy_doll
+kind = afterimage
+point = chest
+colour = 244, 236, 216
+edgeColour = 120, 60, 150
+
+[decoy_launch_smoke]
+kit = decoy_launch
+kind = smoke
+point = feet
+colour = 235, 230, 220
+edgeColour = 140, 110, 160
+count = 14
+startSize = 0.5
+endSize = 1.6
+travel = 2.6
+clearance = 0.3
+durationMs = 700
+
+[decoy_launch_slips]
+kit = decoy_launch
+kind = rocks
+point = chest
+colour = 248, 242, 226
+edgeColour = 150, 60, 190
+count = 16
+startSize = 0.16
+durationMs = 900

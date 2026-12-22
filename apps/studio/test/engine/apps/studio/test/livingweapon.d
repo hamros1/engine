@@ -61,8 +61,8 @@ unittest // The spells and their places on the bar, without the stand-ins' talen
     const looks = Content.named("../..", "free").load!LookTables;
     auto world = duel(melee, 1, caster);
     const a = world.unit(first), b = world.unit(other);
-    assert(a.health == 320_000 && a.stat(Stat.forceBonus) == 4 && a.auras.length == 1);         // Body 6, Force 6
-    assert(b.health == 300_000 && b.stat(Stat.forceBonus) == 4 && b.auras.length == 1);         // Body 5, Force 6
+    assert(a.health == 480_000 && a.stat(Stat.forceBonus) == 4 && a.auras.length == 1);         // Body 6, Force 6
+    assert(b.health == 450_000 && b.stat(Stat.forceBonus) == 4 && b.auras.length == 1);         // Body 5, Force 6
     assert(a.powers[Power.growths].whole == 4 && b.powers[Power.growths].whole == 4);
     const left = barOf(looks, melee), right = barOf(looks, caster);
     foreach (i, id; [53, 54, 55, 236, 57, 62])
@@ -200,7 +200,7 @@ unittest // Infest ticks six times. Beam lands on completion. Burst hits only in
     assert(isClose(limitsOf(world, world.unit(other)).forward, 0.98, 1e-6));
 }
 
-unittest // Pin does no damage. During the stun both the action bar and the cast allow Harden.
+unittest // Pin does no damage. During the stun neither the action bar nor the cast allows Harden.
 {
     auto world = duel(caster, 1, melee);
     const pin = SpellId(61), harden = SpellId(62);
@@ -210,19 +210,21 @@ unittest // Pin does no damage. During the stun both the action bar and the cast
     assert(world.unit(first).globalCooldownEnds == world.now + Ticks(42));
     assert(world.unit(first).cooldowns[0].ends == world.now + Ticks(1200));
     assert(whyUnusable(world, world.unit(other), SpellId(53)) == CastFailure.stunned);
-    assert(whyUnusable(world, world.unit(other), harden) == CastFailure.none);
+    assert(whyUnusable(world, world.unit(other), harden) == CastFailure.stunned);
     play(world, 1, use(other, 62));
-    assert(hasAura(world, world.unit(other), AuraKind.stun) && hasAura(world, world.unit(other), AuraKind.absorb));
-    assert(world.unit(other).cooldowns[0].ends == world.now + Ticks(1800));
-    assert(world.unit(other).globalCooldownEnds <= world.now && world.unit(other).powers[Power.growths].whole == 0);
+    assert(hasAura(world, world.unit(other), AuraKind.stun) && !hasAura(world, world.unit(other), AuraKind.absorb));
+    assert(!world.unit(other).cooldowns.length);
     play(world, 125);       // 120 steps, 6% more with a Control of 3
     assert(hasAura(world, world.unit(other), AuraKind.stun));
     play(world, 1);
     assert(!hasAura(world, world.unit(other), AuraKind.stun));
+    play(world, 1, use(other, 62));
+    assert(world.unit(other).cooldowns[0].ends == world.now + Ticks(1800));
+    assert(world.unit(other).globalCooldownEnds <= world.now && world.unit(other).powers[Power.growths].whole == 0);
     auto hits = play(world, 10, use(first, 65));
     assert(hits.length == 1 && hits[0].amount == 0 && hits[0].absorbed > 0);
     assert(world.unit(other).auras.find!(a => a.spell == harden)[0].effects[0].amount == hardenFull(world) - hits[0].absorbed);
-    play(world, 163);
+    play(world, 289);
     assert(hasAura(world, world.unit(other), AuraKind.absorb));
     play(world, 1);
     assert(!hasAura(world, world.unit(other), AuraKind.absorb));

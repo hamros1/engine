@@ -1034,7 +1034,7 @@ So a setup takes about four tenths of a health bar, and between two of them ther
 
 ## 17. Page: trading cooldowns, and longer duels (agreed on 22 December 2026)
 
-The user, 22 December 2026: fights should turn on cooldowns that are traded, and may last longer. The user agreed to all of it the same day. **Not built yet. Every number and name is ours.**
+The user, 22 December 2026: fights should turn on cooldowns that are traded, and may last longer. The user agreed to all of it the same day. **Built the same night. Every number and name is ours.**
 In WoW the one certain answer is the trinket (42292): it ends any loss of control, every 2 minutes ([audit 13](audit/audit-13-modern.md)). Our fights last half a minute, so our cooldowns are shorter, and the answers belong to the classes.
 
 **The rule:** a setup is ready every 20 to 25 s. The **certain answer** ends a stun, every 40 s. So it stops every second setup, and the one between must be avoided with a **timed answer** (every 12 to 15 s), or it lands.
@@ -1077,3 +1077,12 @@ Up to **three marks at the enemy's frame**: certain answer, shield, setup. A mar
 - **New:** the ability Decoy, Ghost for the support, a column that says which cooldowns are marked at the frame, and a rule for a cast that is dodged. The rest is rows, texts, tests, and computer opponents that save their answers for the second setup.
 - **Keep it if** you wait for the enemy's certain answer before your great setup. **Change it if** the best play is only to count seconds.
 - **Before the psychic's page (§12):** its abilities are cut and priced by this table.
+
+**Chosen while building** (the user was away and had said not to wait):
+- The Ghost stands for 20 s instead of 10. It is the psychic's only way out now, and has to be left before the stun.
+- One point of Body is worth 30,000 health instead of 20,000, so that the specs stay as far apart as before: from 390,000 to 480,000.
+- What decides how heavy a blow looks is lowered by a third (numbers, stumbles, cracks in the bar), or everything would look weaker.
+- The marks count a Ghost from the way back, and show an evaded Shock Palm as spent. A feint shows nothing.
+- The computer opponents follow while they wind up, use a changed button at once, use the great blow when the next setup is far away, let go of a held blow into a stun, and never feint with a blow of 1 s or less. The machine now lands 1.1 Shock Palms and 1.1 Pile Bunkers in a fight, before 0.4 and 0.2.
+
+**Measured** (16 fights against each of ten classes): the living weapon's melee wins 72 of 160, the machine's 40. Both lose nearly all to the curse user's melee and caster and to both supports, whose numbers are still the old ones. Fights last 18 to 66 s, on average 34 and 31.

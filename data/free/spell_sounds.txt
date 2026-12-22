@@ -1046,3 +1046,8 @@ sound = slice_and_dice
 spell = living_weapon_thorns_hit
 moment = land
 sound = dagger_impact
+
+[curse_decoy_launch]
+spell = curse_decoy
+moment = launch
+sound = vanish

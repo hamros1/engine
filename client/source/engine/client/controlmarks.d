@@ -63,6 +63,7 @@ package struct ControlMarks
             const sweep = ui.part(mark, "sweep"), share = ui.part(mark, "share");
             ui[sweep].shown = view.left > 0;
             ui[sweep].share = view.total > 0 ? clamp(view.left / view.total, 0, 1) : 0;
+            ui[mark].scale = 1 + 0.7f * view.fresh;
             ui[share].text = view.share;
             ui[share].colour = colours[min(view.share == "0" ? 2 : view.step, 2)];
         }

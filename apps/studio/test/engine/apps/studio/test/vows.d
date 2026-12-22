@@ -150,16 +150,16 @@ unittest // Late Vow: a tenth less until step 1800, 15% more from then on, for d
     assert(has(after, one, rooted));
 }
 
-unittest // Blood Vow: Dash costs 6,400 of 320,000 and Rend nothing. The last point of health stays. Strain comes 24% faster instead of 6% slower.
+unittest // Blood Vow: Dash costs 9,600 of 480,000 and Rend nothing. The last point of health stays. Strain comes 24% faster instead of 6% slower.
 {
     auto w = sworn(blood);
     assert(w.unit(one).stat(Stat.powerBonus) == 24);
     step(w, [order(one, dashes)]);
-    assert(w.unit(one).health == 320_000 - 6400 && w.unit(one).body_.travel.remaining > 0);
+    assert(w.unit(one).health == 480_000 - 9600 && w.unit(one).body_.travel.remaining > 0);
 
     auto free = sworn(blood);
     play(free, 1, use(one, SpellId(54)), order(one, StopAttack()));
-    assert(free.unit(one).health == 320_000);
+    assert(free.unit(one).health == 480_000);
     const before = free.unit(one).powers[Power.strain].parts;
     gain(free, free.unit(one), Power.strain, 10);
     assert(isClose((free.unit(one).powers[Power.strain].parts - before) / double(powerUnit), 12.4, 1e-4));
@@ -176,7 +176,7 @@ unittest // Release: only at half health, once, for eight seconds, and then six 
     auto unit() => &w.unit(one);
     step(w, [use(one, release)]);
     assert(eventsOf!CastFailed(w)[0].reason == CastFailure.tooHealthy && !has(w, one, release));
-    unit.health = 150_000;          // exactly half
+    unit.health = 225_000;          // exactly half
     const ran = limitsOf(w, *unit).forward;
     step(w, [use(one, release)]);
     assert(has(w, one, release) && isClose(damageDoneFactor(w.rules, *unit, physical), 1.04 * 1.2) && isClose(healingDoneFactor(w.rules, *unit), 1.04 * 1.2));
@@ -199,15 +199,15 @@ unittest // Release: only at half health, once, for eight seconds, and then six 
     assert(eventsOf!CastFailed(w)[0].reason == CastFailure.usedUp && !w.unit(one).queued.spell);
 }
 
-unittest // Ghost under the Blood Vow costs 5,200 of 260,000 once, for leaving and coming back. Release costs nothing, and is not what Glitch jams.
+unittest // Ghost under the Blood Vow costs 7,800 of 390,000 once, for leaving and coming back. Release costs nothing, and is not what Glitch jams.
 {
     auto w = sworn(blood, 10);
     const id = w.rules.tables.spells.find!(row => row.id.value && w.rules.zonesOf(row.id).any!(z => z.returns > 0))[0].id;
     step(w, [order(one, UseSpell(id, one))]);
-    assert(w.unit(one).health == 260_000 - 5200 && w.unit(one).lastUsed == id);
+    assert(w.unit(one).health == 390_000 - 7800 && w.unit(one).lastUsed == id);
     play(w, 60);
     step(w, [order(one, UseSpell(id, one))]);
-    assert(eventsOf!CastLaunched(w).length == 1 && w.unit(one).health == 260_000 - 5200);
+    assert(eventsOf!CastLaunched(w).length == 1 && w.unit(one).health == 390_000 - 7800);
     w.unit(one).health = 100_000;
     step(w, [use(one, release)]);
     assert(has(w, one, release) && w.unit(one).health == 100_000 && w.unit(one).lastUsed == id);

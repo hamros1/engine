@@ -1881,3 +1881,21 @@ spell = living_weapon_half_monster
 kind = applyAura
 aura = sure
 affects = living_weapon_form
+
+[psychic_ghost_1]  # Ours
+spell = psychic_ghost
+kind = removeMechanics
+targets.shape = caster
+mechanics = stun
+
+[curse_decoy_1]  # Ours
+spell = curse_decoy
+kind = removeMechanics
+targets.shape = caster
+mechanics = stun
+
+[curse_decoy_2]
+spell = curse_decoy
+kind = stepBack
+targets.shape = caster
+travelDistance = 8

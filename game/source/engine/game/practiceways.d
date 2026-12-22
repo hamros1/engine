@@ -3,7 +3,7 @@ module engine.game.practiceways;
 
 import engine.core.math : dot, length, normalized, Vec3;
 import engine.core.time : fromMs;
-import engine.game.defs : AuraKind, CastBreak, SpellId, ZoneShape, ZoneStart;
+import engine.game.defs : AuraKind, CastBreak, Shape, SpellId, ZoneShape, ZoneStart;
 import engine.game.rules : Rules;
 import engine.game.unit : Unit;
 import engine.game.world : World;
@@ -95,4 +95,11 @@ package bool seesLine(const World world, const ref Unit unit, uint reactMs, out 
         return true;
     }
     return false;
+}
+
+/// Does this spell stun an enemy, at once or with the last spell of its place?
+package bool stuns(const Rules rules, SpellId spell)
+{
+    return rules.effectsOf(spell).any!(e => e.aura == AuraKind.stun && e.targets.shape != Shape.caster)
+        || rules.zonesOf(spell).any!(z => z.endSpell && rules.effectsOf(z.endSpell).any!(e => e.aura == AuraKind.stun));
 }

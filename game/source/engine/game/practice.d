@@ -1,13 +1,13 @@
 /// One computer opponent operating its own controls. It gives the same commands as a player and cannot see anybody else's.
 module engine.game.practice;
 
-import engine.game.practiceways : breaksByStep, counters, leftBehind, open, reachOf, seesLine;
+import engine.game.practiceways : breaksByStep, counters, leftBehind, open, reachOf, seesLine, stuns;
 import engine.core.math : length, Vec3;
 import engine.core.random : Random;
 import engine.core.table : Key, Numbered, Ref, Table;
 import engine.core.time : fromMs, Ticks, ticksPerSecond;
 import engine.game.auras : hasAura;
-import engine.game.cast_ : whyNot;
+import engine.game.cast_ : cooldownEnds, whyNot;
 import engine.game.control : Button, MoveInput, moveOf;
 import engine.game.defs : AuraKind, ClassDef, ClassId, EffectKind, SpellDef, SpellFlag, SpellId, Stat;
 import engine.game.events : CastFailure;
@@ -42,7 +42,9 @@ enum When : ubyte { ready, enemyCasts, enemyClose, enemyFar, hurt, stunned, slow
     full,                           /// no more of its power fits in, and the enemy is within reach of the move
     enemyOpen,                      /// the enemy is stunned or thrown, so a great blow counts for more
     primed,                         /// what the move spends is on the enemy
-    friendHurt, friendInDanger }   /// oneself too, if the spell allows that
+    friendHurt, friendInDanger,     /// oneself too, if the spell allows that
+    changed,                        /// its button is another form now
+    betweenSetups }                 /// its own next stun is further away than this move takes to be ready again
 
 @Table("practice_moves") struct PracticeMoveDef
 {
@@ -168,15 +170,18 @@ final class Practice
         const answers = watch(seen);
         if (unit.isCasting)
         {
+            // What is held lands while the enemy is still open
+            if (unit.cast_.ripe.number && unit.cast_.ripe <= world.now && seen.open)
+                return press(self, still(facing), UseSpell(unit.cast_.spell, enemy, ++request));
             if (!cancels(world, unit))
-                return steer(self, kite(world, unit, unit.cast_.spell, facing, gap));
+                return steer(self, kite(world, unit, unit.cast_.spell, seen.position, facing, gap));
             feinted = true;
             return press(self, still(facing), StopCasting(unit.cast_.request));
         }
 
         if (const held = heldBy(world, self).spell)
             if (!seen.hurt && !answers)
-                return steer(self, kite(world, unit, held, facing, gap));
+                return steer(self, kite(world, unit, held, seen.position, facing, gap));
         auto movement = walk(world, unit, seen, facing, gap);
         const wary = hides || flees(world, unit, gap, world.rules.combat.meleeReachMin);
         // After a fake first look for something without a wind-up.
@@ -185,7 +190,7 @@ final class Practice
             {
                 const move = PracticeMoveDef(known.id, known.practice, known.order, current(world, unit, known.spell), known.when);
                 const spell = world.rules.spell(move.spell);
-                if (spell.castMs && (!anything || wary && breaksByStep(world.rules, move.spell)) || !fits(world, unit, enemy, seen, move, gap, answers))
+                if (spell.castMs && (!anything || wary && breaksByStep(world.rules, move.spell)) || !fits(world, unit, enemy, seen, move, known.spell, gap, answers))
                     continue;
                 MoveInput travel;
                 if (auto effect = world.rules.displacement(move.spell))
@@ -229,13 +234,15 @@ final class Practice
         return input;
     }
 
-    /// Whatever may be cast on the move is cast backing away.
-    private MoveInput kite(const World world, const ref Unit unit, SpellId spell, float facing, float gap) const
+    /// Whatever may be cast on the move is cast backing away, or by whoever fights at arm's length while following.
+    private MoveInput kite(const World world, const ref Unit unit, SpellId spell, Vec3 enemy, float facing, float gap)
     {
         enum float enough = 20, look = 2;   // ours, yards
         MoveInput input = {facing: facing};
+        if (meleeFighter(world.rules) && !breaksByStep(world.rules, spell))
+            return walkUp(world, unit.body_.position, enemy, facing, gap);
         const behind = unit.body_.position - Vec3(cos(facing), sin(facing), 0) * look;
-        if (!breaksByStep(world.rules, spell) && !meleeFighter(world.rules) && gap < enough && open(world, unit.body_.position, behind))
+        if (!breaksByStep(world.rules, spell) && gap < enough && open(world, unit.body_.position, behind))
             input.buttons.add(Button.back);
         return input;
     }
@@ -318,6 +325,9 @@ final class Practice
         const active = unit.cast_;
         if (!active.request || active.request != request)
             return false;
+        enum shortest = 1000;           // ours, ms: nobody feints with a blow that is almost out
+        if (active.length <= fromMs(shortest))
+            return false;
         const left = active.ends - world.now;
         if (attempt != active.request)
         {
@@ -333,7 +343,7 @@ final class Practice
     }
 
     private bool fits(const World world, const ref Unit unit, UnitId enemy, const ref Seen seen,
-        const ref PracticeMoveDef move, float gap, bool answers) const
+        const ref PracticeMoveDef move, SpellId baseSpell, float gap, bool answers) const
     {
         const close = gap <= world.rules.combat.meleeReachMin;
         Vec3 left;
@@ -366,10 +376,22 @@ final class Practice
             case When.slowed: return seen.slowed;
             case When.hot: return seen.hot;
             case When.full: return seen.full && gap <= reachOf(world.rules, move.spell);
+            case When.changed: return move.spell != baseSpell && gap <= reachOf(world.rules, move.spell);
+            case When.betweenSetups: return nextStun(world, unit) > fromMs(world.rules.spell(move.spell).cooldownMs) && gap <= reachOf(world.rules, move.spell);
             case When.stunned: return seen.stunned && hasAura(world, unit, AuraKind.stun);
             case When.ready:        // not again while the last one still works
                 return !world.unit(enemy).auras.any!(aura => aura.caster == unit.id && aura.spell == move.spell);
         }
+    }
+
+    /// How long until it can stun again, by itself or with what it lays down. Without a stun there is nothing to wait for.
+    private Ticks nextStun(const World world, const ref Unit unit) const
+    {
+        auto soonest = Ticks(long.max);
+        foreach (ref row; world.rules.tables.spells)
+            if (moves.any!(move => move.spell == row.id || move.spell == row.formOf) && stuns(world.rules, row.id))
+                soonest = min(soonest, max(Ticks(0), cooldownEnds(unit, row) - world.now));
+        return soonest;
     }
 
     /// Does it fight with what only reaches a neighbour?
@@ -397,13 +419,20 @@ final class Practice
         const clear = world.map.isClear(at + eyes, seen.position + eyes) && !isSmoked(world, at, seen.position);
         if (!clear)
             return towards(world, at, seen.position);
-        if (melee)      // so near that whoever runs is still in reach when it is noticed
-            return gap > max(1.0f, reach - speed * row.reactMs / 1000) ? towards(world, at, seen.position) : stand;
+        if (melee)
+            return walkUp(world, at, seen.position, facing, gap);
         if (gap > farthest(world.rules) - reach)
             return towards(world, at, seen.position);
         if (flees(world, unit, gap, 2 * reach))
             return towards(world, at, at + (at - seen.position));
         return stand;
+    }
+
+    /// So near that whoever runs is still in reach when it is noticed.
+    private MoveInput walkUp(const World world, Vec3 at, Vec3 enemy, float facing, float gap)
+    {
+        const near = max(1.0f, world.rules.combat.meleeReachMin - world.rules.movement.runSpeed * row.reactMs / 1000);
+        return gap > near ? towards(world, at, enemy) : still(facing);
     }
 
     /// Whoever fights from afar runs from a neighbour, unless something holds it.

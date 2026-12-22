@@ -9,7 +9,8 @@ Where the work stands. Change this file in the same commit as the work it descri
 Hit numbers of our own, drawn by code: a blow's share of all health decides how large, red and violent it is ([LOOK.md](../LOOK.md)).
 **Machine melee made again** ([PLANS §12](PLANS.md#12-page-machine-melee-and-psychic-caster-made-again-agreed-on-22-december-2026)): from 50 Heat five buttons become others, at 100 an alarm, four new abilities, six talents of which four are buttons, and a second row on the bar. Its Heat stands beside the body as fins, and the alarm as red panels. To be played.
 **Living weapon melee made again** ([PLANS §13](PLANS.md#13-page-the-living-weapons-melee-made-again-agreed-on-22-december-2026)): both forearms are blades, a whip or a drill, and buttons 1 to 3 change with them. Six new talents, four new abilities, and a living blade with eyes on both sides. To be played.
-**Both melees again, "setup, then burst"** ([PLANS §16](PLANS.md#16-page-both-melees-setup-and-then-burst-agreed-on-22-december-2026)): 11 buttons each, weaker small attacks, one real stun each, and great blows that count twice on whoever is stunned or thrown. To be played. Between computer players (16 fights against each class) they now win about half instead of most fights, and lose nearly all against the curse user's melee and the psychic's support, whose numbers are still the old ones.
+**Both melees again, "setup, then burst"** ([PLANS §16](PLANS.md#16-page-both-melees-setup-and-then-burst-agreed-on-22-december-2026)): 11 buttons each, weaker small attacks, one real stun each, and great blows that count twice on whoever is stunned or thrown. To be played. 
+**Trading cooldowns, and longer duels** ([PLANS §17](PLANS.md#17-page-trading-cooldowns-and-longer-duels-agreed-on-22-december-2026)): one way out of a stun for each spec, every 40 s; no shield can be raised in a stun; three marks at the enemy's frame; half as much health again. To be played. Between computer players the living weapon's melee wins 72 of 160 fights and the machine's 40. Both lose nearly all to the curse user and to both supports, whose numbers are still the old ones.
 **New features rest** (the user, 22 December 2026) until two specs are fun: see [ROADMAP](ROADMAP.md#continue-here).
 
 ## How to play
@@ -53,10 +54,10 @@ Button 3 uses **all** your growths, and each makes it stronger. You can walk wit
 | 3 | see above | Beam |
 | 4 | see above | Burst, slows around you |
 | 5 | **Lash** bites for 3 s: the next spell of the enemy is eaten, its cost and cooldown gone. One under way is eaten at once. You get a growth back and an Impale without wind-up (8 s). Beyond 12 yards it tears loose. Escapes are not eaten | Pin, stuns 2 s |
-| 6 | Harden, uses **all** growths and absorbs 14,500 for each, also while stunned. If it is broken, three pieces lie on the ground for 8 s: each gives you back a growth, and an enemy can tread on it first. **Stored Blows:** 40% of what it took, up to 25,000, goes into an Impale within 6 s | the same, without Stored Blows |
+| 6 | Harden, uses **all** growths and absorbs 14,500 for each. Not during a stun. If it is broken, three pieces lie on the ground for 8 s: each gives you back a growth, and an enemy can tread on it first. **Stored Blows:** 40% of what it took, up to 25,000, goes into an Impale within 6 s | the same, without Stored Blows |
 | 7 | Lunge to the enemy, from 5 to 25 yards, and hold them until you land | Lunge 15 yards away from the enemy, up to 25 yards |
 | 8 | **Overgrowth**, 100 Strain: 30% more damage dealt and 20% more taken. Tendrils pull back whoever gets 8 to 20 yards away, each once | **Open Core**, 100 Strain: a 4 s cast. In its last second the line on the ground lies still, 4 yards wide and 35 long. Everybody inside is hit very hard and thrown 10 yards back, against a wall as Impale |
-| 9 | **Break Free**, 50 Strain: ends a stun on you and throws everybody within 8 yards 8 yards back | the same |
+| 9 | **Break Free**, 50 Strain, every 40 s: ends a stun on you and throws everybody within 8 yards 8 yards back | the same |
 | 0 | | **Tether**, up to 12 yards: 30% slower for 8 s. More than 15 yards apart it snaps for 20,500 damage |
 | F and a direction | Dash, 8 yards | the same |
 | Shift+F | Your target becomes your **focus**: a smaller frame that stays when you select somebody else. Without a target it goes away | the same |
@@ -83,7 +84,7 @@ The second row of the bar is Shift and 1 to =. A macro with `mod:shift` on 1 to 
 | 3 | Launcher, 20 yards, a 1.5 s cast that you can walk with. Drags the enemy to you | **Reel:** at once, and pulls you to them | +25 |
 | 4 | Hamstring, 50% slower for 8 s | **Shock Palm**, 20 s: a 0.6 s wind-up while walking, then a **stun of 2.5 s**. Then 0 or 7 count twice | +10 |
 | 5 | Vent: 500 for each Heat within 8 yards. Leaves three Hot Shells | throws back 8 yards. **At 100 Meltdown:** 700 for each within 10 yards | all, at least 25 |
-| 6, 9, F | Reboot (ends slows, roots and stuns, also during a stun, but not its own shutdown), Heat Sink and Dash | the same | Sink +30 if it works |
+| 6, 9, F | Reboot (ends slows, roots and stuns, also during a stun, but not its own shutdown; every 40 s), Heat Sink and Dash | the same | Sink +30 if it works |
 | 8 | | **Overdrive:** 8 s of 50% more speed and no Heat. Then 1.5 s without abilities | all |
 | 0 | **Pile Bunker**, a 1 s wind-up: 35,000, or 70,000 on a stunned or thrown enemy, and any shield is gone first | the same | +20 |
 | 7 | | **Core Shot**, 30 yards, a 1.5 s cast that you can walk with: 500 for each Heat, twice as much on a stunned or thrown enemy. Then no Heat for 3 s | all |
@@ -113,7 +114,7 @@ The second row of the bar is Shift and 1 to =. A macro with `mod:shift` on 1 to 
 | 3 | Chain, 8 to 25 yards: pulls the enemy to you, a mark | Circle, uses up a mark: 25% more damage while you stand in it |
 | 4 | Seal under the enemy: after 2 s it pulls whoever is still inside to its middle, slows and marks | the same |
 | 5 | | Silence, 3 s |
-| 6 | Guard, 4 s: absorbs 25,000 and answers each hit with a mark | the same |
+| 6 | Guard, 4 s: absorbs 25,000 and answers each hit with a mark. On 7 (melee), 9 (caster, healer) **Decoy**, every 40 s: ends a stun, and you are 8 yards further back | the same |
 | 7 | | Wreath, a ring of fire for 8 s: whoever steps over its edge burns and gets a mark |
 | 8 | **Cursed Blade**, 100 Malice, 8 s: every Cut makes the marks hurt without using them up | **Domain**, 100 Malice, 1.5 s cast, 12 yards, 8 s: nobody aims in or out, and every ability costs an enemy inside damage and a mark. **Jackpot:** 1 in 4 of your own abilities is ready again at once and free |
 | F | Dash | the same |
@@ -140,7 +141,7 @@ The second row of the bar is Shift and 1 to =. A macro with `mod:shift` on 1 to 
 | 3 | Pull a friend to you, 5 to 20 yards | +10 |
 | 4 | Calm: takes two magic effects off | |
 | 5 | Push an enemy 10 yards away | +10 |
-| 6 | Barrier, as the caster's | |
+| 6, 7 | Barrier and Ghost, as the caster's | |
 | 8 | **Dome**, 8 s: your side takes half damage inside from everybody outside | 100 |
 | F | Dash | |
 

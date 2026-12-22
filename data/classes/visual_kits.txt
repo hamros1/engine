@@ -1005,3 +1005,9 @@ shakeHz = 15
 widen = 10
 widenMs = 300
 blackMs = 100
+
+[decoy_doll]
+id = 223
+
+[decoy_launch]
+id = 224

@@ -103,7 +103,7 @@ unittest // An empty skin takes what is aimed at it. A Crack at somebody else pa
     trigger(w, w.unit(two), skin, two);
     play(w, 60);
     amounts(w, 1, slash, crack);
-    assert(!has(w, two, skin) && w.unit(two).health == 300_000 - 8320);
+    assert(!has(w, two, skin) && w.unit(two).health == 450_000 - 8320);
 
     w = shaped(0, 9);
     amounts(w, 60, forest, bone);

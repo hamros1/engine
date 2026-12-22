@@ -37,7 +37,7 @@ unittest // A round begins at 50 for both, and everybody can see it.
         auto world = duel(who, 1, caster);
         foreach (unit; [one, two])
             assert(stock(world, unit) == 50 && stock(world, unit, false) == 50);
-        lose(world, two, 160_000);   // 53% of 300,000, and 6% less with a Spirit of 4
+        lose(world, two, 240_000);   // 53% of 450,000, and 6% less with a Spirit of 4
         assert(stock(world, one) == 100 && stock(world, two) == 100);
     }
 }
@@ -54,16 +54,16 @@ private int stock(World world, UnitId who, bool owner = true)
 }
 
 unittest // Whole points for the owner, reached quarters for others. A single point of damage can cross a threshold.
-// With a Spirit of 4 a point comes from 300,000 / 94 = 3,191.5 damage on the caster, and from 3,404.3 on the melee.
+// With a Spirit of 4 a point comes from 450,000 / 94 = 4,787.2 damage on the caster, and from 5,106.4 on the melee.
 {
     auto world = empty(melee, 1, caster);
     assert(stock(world, one) == 0 && stock(world, two) == 0);
-    lose(world, two, 79_787);   // 24.99993
+    lose(world, two, 119_680);   // 24.99993
     assert(stock(world, one) == 24 && stock(world, one, false) == 0);
     lose(world, two, 1);
     assert(stock(world, two) == 25 && stock(world, two, false) == 25);
-    lose(world, two, 79_786);
-    lose(world, one, 170_213);  // 49.99985 + 50.00007
+    lose(world, two, 119_680);
+    lose(world, one, 255_319);  // 49.99985 + 49.99997
     assert(stock(world, one) == 99 && stock(world, two, false) == 75);
     assert(whyNot(world, world.unit(one), transform, UnitId.init, false) == CastFailure.notEnoughPower);
     play(world, 1, use(one, 71));
@@ -109,10 +109,10 @@ unittest // Seed 1's critical Impale, with and without a full Harden. Only what 
         assert(hits[0].spell == SpellId(55) && hits[0].amount == impale, text(hits));
         // Launch also starts an ordinary swing in reach.
         assert(hits.length == 2 && !hits[1].spell && hits[1].amount == 4992, text(hits));
-        assert(world.unit(two).health == 300_000 - impale - 4992);
-        assert(stock(world, one) == (impale + 4992) * 94 / 300_000);
+        assert(world.unit(two).health == 450_000 - impale - 4992);
+        assert(stock(world, one) == (impale + 4992) * 94 / 450_000);
         // What the shield takes counts half.
-        assert(stock(world, two) == ((impale + 4992) * 94 + held * 47) / 300_000);
+        assert(stock(world, two) == ((impale + 4992) * 94 + held * 47) / 450_000);
     }
 }
 
@@ -121,9 +121,9 @@ unittest // What a shield takes counts half for its owner and not for the attack
     auto world = empty(melee);
     play(world, 1, use(two, 62));
     lose(world, two, hardenFull(world));
-    assert(stock(world, one) == 0 && stock(world, two) == 9);      // 58,000 x 47 / 300,000 = 9.09
-    world.unit(two).health = 4000;
-    lose(world, two, 9000);
+    assert(stock(world, one) == 0 && stock(world, two) == 6);      // 58,000 x 47 / 450,000 = 6.06
+    world.unit(two).health = 5000;
+    lose(world, two, 12_000);       // 5,000 x 94 / 450,000 = 1.04, and 12,000 would be 2.5
     assert(stock(world, one) == 1 && stock(world, two) == 0);
 }
 
@@ -134,8 +134,8 @@ unittest // A bleed applied while boosted retains its snapshot after both factor
     {
         auto world = empty(melee, 1, caster);
         auto tips = tipsOf(world);
-        lose(world, one, 170_213);
-        lose(world, two, 160_000);
+        lose(world, one, 255_320);      // 50.0
+        lose(world, two, 240_000);      // 50.1
         play(world, 1, use(one, 71));
         play(world, 420);
         assert(stock(world, one) == 29);
@@ -160,7 +160,7 @@ unittest // Five opponents losing just over a fifth each can fund a full repeat.
     {
         foreach (i; 1 .. 6)
         {
-            Hit hit = {source: one, target: world.units[i].id, amount: 63_900, schools: Schools(School.nature)};
+            Hit hit = {source: one, target: world.units[i].id, amount: 95_850, schools: Schools(School.nature)};
             apply(world, hit);
         }
         assert(stock(world, one) == 100);

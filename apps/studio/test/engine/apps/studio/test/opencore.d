@@ -38,7 +38,7 @@ unittest // 99 is not enough. A full pool is spent on firing, not on starting.
     assert(world.unit(first).powers[Power.growths].whole >= growths);
     assert(hits[0].amount == 99_840, text(hits[0].amount));     // 96,000 x 1.04
     // The pool starts again with what the hit itself earned, 0.94 points for each percent.
-    assert(world.unit(first).powers[Power.strain].whole == hits[0].amount * 94L / 320_000);
+    assert(world.unit(first).powers[Power.strain].whole == hits[0].amount * 94L / 480_000);
     // Ten yards at half a yard a step, starting on the next one.
     const from = world.unit(other).body_.position.x;
     assert(world.unit(other).body_.travel.forced && world.unit(other).body_.travel.remaining == 20);

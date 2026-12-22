@@ -124,7 +124,7 @@ package void check(const Rules rules)
                     where ~ "displace requires an instant self effect without attacks or procs");
             }
             else
-                require(row.direction == DisplaceDirection.none && !row.travelSpeed && !row.travelDistance
+                require(row.direction == DisplaceDirection.none && !row.travelSpeed && (!row.travelDistance || row.kind == EffectKind.stepBack)
                     && row.travelStart == 1 && !row.travelWaitMs && (row.aura != AuraKind.hold || displacement(row.spell)),
                     where ~ "unexpected travel parameters");
             require(row.kind != EffectKind.hastenPower || powers[row.power].pointMs && (row.targets.shape == Shape.target || row.targets.shape == Shape.ahead),
@@ -149,6 +149,7 @@ package void check(const Rules rules)
             require(!row.heldMost || spell.holdMs, where ~ "heldMost needs a cast that can be held");
             require((row.aura == AuraKind.burns) == (row.feeds > 0) && (row.aura != AuraKind.burns || row.min > 0 && row.targets.shape == Shape.caster && spell.durationMs && powers[row.power].maximum), where ~ "burns lives on a power of its own unit");
             require(row.kind != EffectKind.bleedOut && row.kind != EffectKind.stepBehind || row.targets.shape == Shape.target, where ~ "needs a target");
+            require(row.kind != EffectKind.stepBack || row.targets.shape == Shape.caster && row.travelDistance > 0, where ~ "stepBack moves its caster by a distance");
             require(row.kind != EffectKind.stepBehind || zonesOf(spell.formOf).canFind!(z => z.steps), where ~ "stepBehind is a form of a button that leaves a place with steps");
             require(!helps(row.spell) || !isHarmful(row.spell), where ~ "a spell is for a friend or for an enemy");
             require(!row.divided || row.targets.shape == Shape.allies && row.kind == EffectKind.heal, where ~ "only healing for all allies can be shared");
@@ -302,7 +303,7 @@ private void checkZones(const Rules rules)
                     && !row.litSpell && !row.crossSpell && !row.useSpell && !row.bound && !row.softens && !row.pullSpeed && !row.pushSpeed && !row.returns)
                 && (row.touchSpell ? row.away >= 0 && (row.away > 0 || row.count == 1) && !row.returns && row.shape == ZoneShape.circle : !row.away) && row.durationMs && (!row.restMs || (row.returns || row.steps) && row.restMs < row.durationMs) && !row.leadMs && !row.ownerSpell
                 && (row.place == ZonePlace.caster || needsTarget(row.spell)) && (row.enemySpell ? row.periodMs > 0 : !row.periodMs) && (row.litBy.length > 0) == (row.litSpell.value > 0)
-                && (row.hides || row.enemySpell || row.endSpell || row.crossSpell || row.useSpell || row.touchSpell || row.luck || row.bound || row.softens || row.returns || row.steps) && row.returns >= 0 && (!row.returns || row.place == ZonePlace.caster) && row.softens >= 0 && row.softens <= 100 && (!row.pullSpeed || row.endSpell && row.pullSpeed > 0) &&
+                && (row.hides || row.enemySpell || row.endSpell || row.crossSpell || row.useSpell || row.touchSpell || row.luck || row.bound || row.softens || row.returns || row.steps || row.onlyStands) && row.returns >= 0 && (!row.returns || row.place == ZonePlace.caster) && row.softens >= 0 && row.softens <= 100 && (!row.pullSpeed || row.endSpell && row.pullSpeed > 0) &&
                 (row.pushSpeed > 0) == (row.pushYards > 0) && (!row.pushSpeed || row.endSpell && !row.pullSpeed) : row.place == ZonePlace.caster && !row.hides && !row.enemySpell && !row.periodMs && !row.litBy.length && !row.litSpell
                     && !row.endSpell && !row.crossSpell && !row.useSpell && !row.bound && !row.pullSpeed && !row.pushSpeed && !row.pushYards && !row.softens && !row.returns && !row.touchSpell && !row.luck && !row.steps,
                 where ~ "launched is a circle that stays, or lines that strike at their end. Only that hides, touches enemies, can be lit and brings back");

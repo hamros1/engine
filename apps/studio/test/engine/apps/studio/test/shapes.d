@@ -99,7 +99,7 @@ unittest // A shield holds against a surprise all the same.
     trigger(w, w.unit(two), harden, two);      // 4 x 14,500
     play(w, 1, order(one, UseSpell(change)));
     assert(amounts(w, 1, impale, reap) == [0]);
-    assert(w.unit(two).health == 300_000);
+    assert(w.unit(two).health == 450_000);
 }
 
 unittest // Crack: everybody on a line of 15 yards, slowed by 30% for 3 s. It shares its stored uses with Slash.
@@ -110,8 +110,8 @@ unittest // Crack: everybody on a line of 15 yards, slowed by 30% for 3 s. It sh
     play(w, 1, order(one, UseSpell(change)));
     play(w, 1, use(one, slash.value), order(one, StopAttack()));
     foreach (who; [two, far])
-        assert(w.unit(who).health == 300_000 - 8320 && abs(limitsOf(w, w.unit(who)).forward - 0.686) < 0.001, text(limitsOf(w, w.unit(who)).forward));
-    assert(w.unit(aside).health == 300_000);
+        assert(w.unit(who).health == 450_000 - 8320 && abs(limitsOf(w, w.unit(who)).forward - 0.686) < 0.001, text(limitsOf(w, w.unit(who)).forward));
+    assert(w.unit(aside).health == 450_000);
     assert(stored(w.unit(one), w.rules.spell(slash)).count == 2);
 }
 
@@ -164,8 +164,8 @@ unittest // Reap: everybody within 10 yards, after the same wind-up as Impale: 1
     assert(!amounts(w, 96, impale, reap).length && w.unit(one).isCasting);
     play(w, 1);
     foreach (who; [two, behind])
-        assert(w.unit(who).health == 300_000 - 31_200, text(w.unit(who).health));
-    assert(w.unit(far).health == 300_000 && growths(w) == 0);
+        assert(w.unit(who).health == 450_000 - 31_200, text(w.unit(who).health));
+    assert(w.unit(far).health == 450_000 && growths(w) == 0);
 }
 
 unittest // Bore: let go at 1.59 s it deals 25,000 + 4 x 5,000. Each further moment adds to it, 15,000 for all of 1.5 s, and then it goes by itself.
@@ -276,6 +276,6 @@ unittest // Overgrowth burns 10 Strain each second. A Slash that costs health gi
         assert(w.unit(one).powers[Power.strain].whole == 0 && !has(w, one, overgrowth));
         assert(abs(w.unit(one).health - 100_000 - (before - w.unit(two).health) / 2) <= 1, text(w.unit(one).health));
         if (!shield)
-            assert(abs(300_000 - w.unit(two).health - (9_000 + left * 400) * 1.04 * 1.3) < 1000, text(left, " ", w.unit(two).health));
+            assert(abs(450_000 - w.unit(two).health - (9_000 + left * 400) * 1.04 * 1.3) < 1000, text(left, " ", w.unit(two).health));
     }
 }

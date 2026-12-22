@@ -28,10 +28,10 @@ private enum one = UnitId(1), two = UnitId(2);
 unittest // Every spec of ours: health, damage, running, attacking, casting and how long it is held. 5 is ordinary.
 {
     static struct Row { uint class_, health; int force, run, attack, cast_, spirit; }
-    foreach (row; [Row(3, 320_000, 4, 2, 3, -6, -6), Row(4, 300_000, 4, -2, -3, 3, -6), Row(6, 320_000, -4, -2, -3, 3, 0),
-        Row(5, 300_000, 4, 6, 9, -6, -12), Row(7, 280_000, 0, 2, 3, 3, -6), Row(8, 320_000, 4, 0, 0, -6, 0),
-        Row(9, 280_000, 4, -2, -3, 0, 6), Row(11, 300_000, -4, -2, -3, 3, 6), Row(10, 260_000, 8, -4, -6, 6, 0),
-        Row(12, 300_000, -4, -2, -3, 6, 0)])
+    foreach (row; [Row(3, 480_000, 4, 2, 3, -6, -6), Row(4, 450_000, 4, -2, -3, 3, -6), Row(6, 480_000, -4, -2, -3, 3, 0),
+        Row(5, 450_000, 4, 6, 9, -6, -12), Row(7, 420_000, 0, 2, 3, 3, -6), Row(8, 480_000, 4, 0, 0, -6, 0),
+        Row(9, 420_000, 4, -2, -3, 0, 6), Row(11, 450_000, -4, -2, -3, 3, 6), Row(10, 390_000, 8, -4, -6, 6, 0),
+        Row(12, 450_000, -4, -2, -3, 6, 0)])
     {
         auto w = duel(ClassId(row.class_));
         const unit = w.unit(one);

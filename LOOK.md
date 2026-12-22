@@ -85,7 +85,7 @@ The legs keep following movement. Cancellation clears the pose and glow without 
 stay, so the knees bend; the shoulders draw back and tremble in the last fifth. A strike may go faster until it lands and then stands still in its end pose; running or the next ability ends
 that at once, an ordinary attack waits for it, and its number and sound with it (0.15 s at most, however long the pose). Whoever is hit gives way in the direction of the blow, by how much of all their health it took. The slide is in the picture only: target circle, range and collision stay.
 They do so at the contact, also when the damage was known earlier. A freeze at contact holds all of it. A bend never leaps: a new one begins from where the last one has the body, and
-a cancelled strike lets go from there. Every ability that has a strike of its own has rows. A blow of 5% makes a stumble, 10% a fold and 18% throws the body 1.6 yards in the picture. The same rows widen the view.
+a cancelled strike lets go from there. Every ability that has a strike of its own has rows. A blow of 3.3% makes a stumble, 6.7% a fold and 12% throws the body 1.6 yards in the picture. The same rows widen the view.
 
 **Every class stands in its own way** (`stance` in `class_looks`): living weapon low, machine with its fists up, psychic calm, curse user bent forward. Within a spec each ability has a movement of its own; only Release rises as the ultimates do.
 **The camera** comes closer while your own ultimate or great blow winds up (`closer` in `visual_kits`, percent) and widens when it lands (`widen`, `widenMs`). `blackMs` is the impact frame, `openBlackMs` the same only for a critical hit.
@@ -206,8 +206,8 @@ sustained signs from the latest visible state, including on entry. Only actual
 launch plays a one-shot. No change to gait, travel, camera, scale or reach.
 
 **Numbers of blows** (`lettering.d`, `worldtext.d`): our own, drawn by code, without a font or a picture. Each digit is a few strokes of a broad brush, drawn anew twelve times a second.
-The share of all health that a blow takes is its force, and a fifth is the most. Force decides the size (2.1 to 7.1 percent of the window's diagonal, a critical hit 1.2 times that), the time (0.8 to 1.5 s), how red it is, and how hard it lands.
-Up to 6 percent: flicked aside, and thins away. From 6: digits stamped one after the other over a jagged star, and cut in two at the end. From 14, and for the blow that kills: it shatters. What you take yourself flies up in red from 5 percent on.
+The share of all health that a blow takes is its force, and 14 percent is the most. Force decides the size (2.1 to 7.1 percent of the window's diagonal, a critical hit 1.2 times that), the time (0.8 to 1.5 s), how red it is, and how hard it lands.
+Up to 4 percent: flicked aside, and thins away. From 4: digits stamped one after the other over a jagged star, and cut in two at the end. From 10, and for the blow that kills: it shatters. What you take yourself flies up in red from 3.5 percent on.
 Nothing ever fades. With `local/shake.txt` at 0 there is no star, and the numbers neither shake nor flicker. The star reaches at most a quarter of the diagonal to each side, and an eighth up and down. The user asked for it on 22 December 2026; all numbers are ours.
 
 **Its arms are its weapons:** as a whip or a drill both forearms are drawn as one, instead of the blades (`lash` and `drill` in `kit_effects`, `client.view.limbs`). The whip drags on the ground and curls, with knuckles of bone. The drill turns. Both have the black edge of everything solid.
@@ -233,7 +233,8 @@ strips, strokes, stars and cracks, and no picture is used but the symbol of an a
 - **Two rows of twelve.** An empty place of the second is only there while you carry something. A button that becomes another is stamped, as one that is ready again. One that needs a full power is lit when it is full.
 - **`swarm`** in `spell_visuals` is the look of each of several missiles: they swing out wide and close in on their mark. What they do comes from the server as they arrive.
 - **Your frame is left of the bar and the target's is right of it, mirrored**, as in a fighting game: health is lost from the outer ends towards the middle. No portraits, no level.
-- **Health breaks.** What is struck off turns white, tears loose and falls. A blow of 10% or more cracks the bar for 3 s. Edges get rougher as health goes. Under 25% it is red, cracked and trembles.
+- **What the enemy has left:** three marks beside their frame, way out, shield and setup (`tracked` in `spell_looks`). A mark jumps and goes dark when you see it used, and fills again until it is ready. Nothing hidden is told.
+- **Health breaks.** What is struck off turns white, tears loose and falls. A blow of 7% or more cracks the bar for 3 s. Edges get rougher as health goes. Under 25% it is red, cracked and trembles.
 - **Points of a power** up to four are separate pieces. **What fills beside it** (Strain, Heat, Pressure, Malice) is a star in which ink rises, and it bursts open when it is full.
 - **A cast that is interrupted snaps** where it was, and the halves fall apart.
 - **A class's power stands on both sides of your own body** (`sides` in `class_looks`, for nobody but the player; the user, 22 December 2026). The machine has four **cooling fins** a side, one for each quarter of its Heat: they swing open, their slits glow from orange to nearly white, and from 75 they tremble and throw sparks. After *Gundam F91*'s shoulder fins; the glow is ours. The living weapon's melee has one **living blade** a side with an eye for each growth. They open one by one, turn from red to amber when all four are there, and the blade bares its teeth in Overgrowth. After Kokushibo's sword in *Demon Slayer*.

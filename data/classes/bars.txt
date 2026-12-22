@@ -514,3 +514,23 @@ spell = living_weapon_bone_forest
 class = machine_melee
 place = 7
 spell = machine_core_shot
+
+[curse_melee_7]
+class = curse_melee
+place = 7
+spell = curse_decoy
+
+[curse_caster_9]
+class = curse_caster
+place = 9
+spell = curse_decoy
+
+[curse_healer_9]
+class = curse_healer
+place = 9
+spell = curse_decoy
+
+[psychic_support_7]
+class = psychic_support
+place = 7
+spell = psychic_ghost

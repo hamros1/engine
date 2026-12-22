@@ -91,6 +91,10 @@ void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell
             import engine.game.places : stepBehind;
             stepBehind(world, caster, target, spell);
             break;
+        case EffectKind.stepBack:
+            import engine.game.places : stepBack;
+            stepBack(world, target, effect.travelDistance);
+            break;
         case EffectKind.spendAura:
             spendAura(world, caster, target, effect);
             break;

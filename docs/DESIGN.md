@@ -60,7 +60,7 @@ Something alive is part of the body and grows into weapons. Agreed by the user o
 
 - **Lunge:** a tendril grabs the target. It pulls the melee to it, and the caster away from it.
 - **Dash:** a short burst in the direction of movement.
-- **Harden:** the skin becomes armour that absorbs damage for a moment, also while stunned.
+- **Harden:** the skin becomes armour that absorbs damage for a moment. Not during a stun since 22 December 2026: each spec has one way out of a stun instead.
 - **Strain:** fills by dealing and taking damage, and pays for the ultimate. The body shows it and grows in four steps.
 - **Last stand:** once a round, below 25% health, Strain fills faster for a moment. **Waits** until the user has played with Strain (21 December 2026).
 
@@ -136,7 +136,7 @@ user one class at a time, after the living weapon has been played. **Nothing of 
 | | Living weapon | Machine body | Psychic | Curse user |
 |---|---|---|---|---|
 | **Own idea** | Grows weapons | **Heat:** the faster you act, the hotter you get. Too hot, and you are slow for some seconds | **Space:** moves people and things | **Marks:** curses that are placed, then set off |
-| Defence | Harden | Reboot: ends stuns, slows and roots | Barrier: stops attacks from the front | Decoy: the hit strikes a copy |
+| Defence | Harden | Reboot: ends stuns, slows and roots | Barrier: stops attacks from the front. Ghost: back to where it was left, also out of a stun | Decoy: a doll of paper takes one's place, out of a stun |
 | The ultimate is paid with | Strain | Heat | Pressure | Malice |
 | Feels | Brutal | Fast | Heavy | Cunning |
 

@@ -80,31 +80,38 @@ void stepBehind(World world, ref Unit unit, const ref Unit target, const ref Spe
     enum float behind = 2;      // ours, yards from middle to middle
     const back = Vec3(cos(target.body_.facing), sin(target.body_.facing), 0) * -behind;
     const there = sweep(world.map, world.rules.movement, target.body_.position, target.body_.position + back).end;
-    unit.pendingForce = PendingForce.init;
-    unit.thrown = Thrown.init;
-    unit.rush = Rush.init;
-    endTravel(unit.body_);
-    unit.body_.position = there;
-    unit.body_.velocity = Vec3.init;
-    unit.body_.medium = target.body_.medium;
+    put(unit, there, target.body_.medium);
     unit.body_.facing = target.body_.facing;
     const base = spell.formOf;
     removeAuras(world, unit, AuraEnd.removed, (const ref aura) => aura.spell == base);
 }
 
+/// Straight back from where it looks, on this side of a wall. In the air it goes on falling there.
+void stepBack(World world, ref Unit unit, float yards)
+{
+    import engine.game.sweep : sweep;
+    import std.math : cos, sin;
+    const back = Vec3(cos(unit.body_.facing), sin(unit.body_.facing), 0) * -yards;
+    put(unit, sweep(world.map, world.rules.movement, unit.body_.position, unit.body_.position + back).end, unit.body_.medium);
+}
+
 /// Whatever moved the unit is over: a throw, a pull or a path of its own.
+private void put(ref Unit unit, Vec3 at, Medium medium)
+{
+    unit.pendingForce = PendingForce.init;
+    unit.thrown = Thrown.init;
+    unit.rush = Rush.init;
+    endTravel(unit.body_);
+    unit.body_.position = at;
+    unit.body_.velocity = Vec3.init;
+    unit.body_.medium = medium;
+}
+
+/// To this place, which is gone then.
 void goBack(World world, ref Unit unit, uint id)
 {
     foreach (ref zone; world.zones)
         if (zone.id == id)
-        {
-            unit.pendingForce = PendingForce.init;
-            unit.thrown = Thrown.init;
-            unit.rush = Rush.init;
-            endTravel(unit.body_);
-            unit.body_.position = zone.at;
-            unit.body_.velocity = Vec3.init;
-            unit.body_.medium = Medium.ground;
-        }
+            put(unit, zone.at, Medium.ground);
     world.zones = world.zones.filter!(zone => zone.id != id).array;
 }

@@ -20,7 +20,11 @@ import engine.uimodel.views : SidesLook, Warning;
     @Optional @Ref!ColourDef ColourId border;
     ubyte importance;     /// the highest is shown large, on the frame and over the head. 0: never. Ours
     Warning warning;      /// its aura puts panels beside the body of a class with sides. Ours
+    Tracked tracked;      /// a mark at the enemy's frame, dark from the moment one sees it used until it is ready again. Ours
 }
+
+/// What fights are traded with. One of each for a class at most.
+enum Tracked : ubyte { no, wayOut, shield, setup }
 
 /// A kind of control whose next one is shorter.
 @Table("diminishing_looks") struct DiminishingLookDef

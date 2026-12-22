@@ -47,12 +47,14 @@ spell = living_weapon_pin
 title = Pin
 picture = crystal-growth-blue.rgba
 importance = 5
+tracked = setup
 
 [living_weapon_harden]
 spell = living_weapon_harden
 title = Harden
 picture = bolt-shield-grey.rgba
 importance = 3
+tracked = shield
 
 [living_weapon_caster_stacks]
 spell = living_weapon_caster_stacks
@@ -151,6 +153,7 @@ picture = spiked-tentacle-blue.rgba
 spell = living_weapon_break_free
 title = Break Free
 picture = fulguro-punch-bone.rgba
+tracked = wayOut
 
 [machine_strike]
 spell = machine_strike
@@ -182,6 +185,7 @@ picture = heat-haze-amber.rgba
 spell = machine_reboot
 title = Reboot
 picture = cycle-amber.rgba
+tracked = wayOut
 
 [machine_overdrive]
 spell = machine_overdrive
@@ -324,12 +328,14 @@ spell = machine_field
 title = Field
 picture = energy-shield-volt.rgba
 importance = 3
+tracked = shield
 
 [machine_crash]
 spell = machine_crash
 title = System Crash
 picture = circuitry-volt.rgba
 importance = 5
+tracked = setup
 
 [machine_overload_burst]
 spell = machine_overload_burst
@@ -366,6 +372,7 @@ spell = curse_guard
 title = Guard
 picture = spiked-shell-hex.rgba
 importance = 3
+tracked = shield
 
 [curse_guard_strike]
 spell = curse_guard_strike
@@ -404,6 +411,7 @@ spell = curse_silence
 title = Silence
 picture = silenced-hex.rgba
 importance = 4
+tracked = setup
 
 [curse_wreath]
 spell = curse_wreath
@@ -458,6 +466,7 @@ spell = psychic_grip
 title = Grip
 picture = grab-pale.rgba
 importance = 5
+tracked = setup
 
 [psychic_wave]
 spell = psychic_wave
@@ -474,6 +483,7 @@ spell = psychic_barrier
 title = Barrier
 picture = vibrating-shield-pale.rgba
 importance = 3
+tracked = shield
 
 [psychic_collapse]
 spell = psychic_collapse
@@ -558,6 +568,7 @@ importance = 3
 spell = psychic_ghost
 title = Ghost
 picture = ghost-pale.rgba
+tracked = wayOut
 
 [machine_sink]
 spell = machine_sink
@@ -692,6 +703,7 @@ title = Shock Palm
 picture = palm-amber.rgba
 border = debuffPlain
 importance = 3
+tracked = setup
 
 [machine_burning_rush]
 spell = machine_burning_rush
@@ -840,6 +852,7 @@ spell = living_weapon_bone_forest
 title = Bone Forest
 picture = spears-bone.rgba
 importance = 2
+tracked = setup
 
 [living_weapon_bone_hit]
 spell = living_weapon_bone_hit
@@ -887,3 +900,9 @@ spell = living_weapon_half_monster
 title = Half Monster
 picture = werewolf-bone.rgba
 importance = 3
+
+[curse_decoy]
+spell = curse_decoy
+title = Decoy
+picture = voodoo-doll-hex.rgba
+tracked = wayOut

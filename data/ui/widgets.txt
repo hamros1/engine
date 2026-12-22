@@ -207,6 +207,16 @@ point = bottomLeft
 at = topRight
 offset = 8, -20
 
+# Way out, shield and setup of an enemy, side by side. Ours
+[target_watched]
+screen = target
+name = watched
+kind = frame
+size = 20, 20
+point = bottomLeft
+at = topRight
+offset = 8, 12
+
 # What matters most on the unit
 [target_effect]
 screen = target

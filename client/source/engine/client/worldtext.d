@@ -10,15 +10,16 @@ import engine.scene.flat : FlatVertex;
 import std.algorithm : clamp, max, min;
 import std.math : abs, cos, exp, pow, sin, sqrt;
 
-/// How heavy a blow feels, 0 to 1, by the percent of all health that it takes. A fifth of all health is as heavy as it gets.
+/// How heavy a blow feels, 0 to 1, by the percent of all health that it takes. So much of all health is as heavy as it gets: a full setup's great blow takes about a fifth.
 float forceOf(float percent) pure nothrow @nogc @safe
 {
-    return clamp(percent / 20, 0.0f, 1.0f);
+    enum float heaviest = 14;       // ours
+    return clamp(percent / heaviest, 0.0f, 1.0f);
 }
 
 package struct Number
 {
-    private enum float cutFrom = 0.3f, shattersFrom = 0.7f;     /// of force: 6 and 14 percent of all health
+    private enum float cutFrom = 0.3f, shattersFrom = 0.7f;     /// of force: 4 and 10 percent of all health
     private enum float leaving = 0.24f;                         /// seconds that it takes to go
 
     Vec3 at;
@@ -327,7 +328,7 @@ unittest // twice the blow is larger and stays longer, a fifth of all health is 
 {
     import engine.scene.frame : Camera;
 
-    assert(forceOf(5) == 0.25f && forceOf(20) == 1 && forceOf(90) == 1);
+    assert(forceOf(3.5f) == 0.25f && forceOf(14) == 1 && forceOf(90) == 1);
     const projection = Camera(Vec3(0, 0, 0)).projection(4 / 3.0f);
     Number star = {Vec3(10, 0, 0), "120,000", Vec4(1, 1, 1, 1), 1, true, 7, 0.1f};
     FlatVertex[] open, none;

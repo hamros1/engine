@@ -170,7 +170,7 @@ unittest // Nor is coming into the area. And with its owner the ring is gone, al
     assert(!harm(w, late, run(w, 60)).length);
 }
 
-unittest // The Ghost's 25 s, 1,500 steps, begin when it is lost: when its owner is brought back, or in the first step after they died.
+unittest // The Ghost's 40 s, 2,400 steps, begin when it is lost: when its owner is brought back, or in the first step after they died.
 {
     foreach (waits; [-1, 0, 60])        // steps between death and coming back, or alive
     {
@@ -183,9 +183,9 @@ unittest // The Ghost's 25 s, 1,500 steps, begin when it is lost: when its owner
         const lost = w.now + Ticks(waits > 0 ? 1 : 0);
         run(w, waits > 0 ? waits : 0);
         w.restore(one, Body(Vec3(-5, 0, 0), 0));
-        assert(!w.zones.length && cooldownEnds(w.unit(one), w.rules.spell(ghost)) == lost + Ticks(1500));
+        assert(!w.zones.length && cooldownEnds(w.unit(one), w.rules.spell(ghost)) == lost + Ticks(2400));
         assert(whyNot(w, w.unit(one), ghost, one, false) == CastFailure.cooldown);
-        run(w, cast(int)(lost + Ticks(1499) - w.now).count);
+        run(w, cast(int)(lost + Ticks(2399) - w.now).count);
         assert(whyNot(w, w.unit(one), ghost, one, false) == CastFailure.cooldown);
         run(w, 1);
         assert(whyNot(w, w.unit(one), ghost, one, false) == CastFailure.none);
