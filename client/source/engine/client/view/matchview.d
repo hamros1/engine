@@ -20,6 +20,7 @@ import engine.game.world : World;
 import wire = engine.protocol.messages;
 import std.algorithm : any, map, max, sort;
 import std.array : array;
+import std.traits : EnumMembers;
 
 final class MatchView
 {
@@ -149,6 +150,7 @@ final class MatchView
             unit.talents = seen.talents.map!(id => TalentId(id)).array;
             unit.planned = seen.planned.map!(id => TalentId(id)).array;
             updateAuras(unit, *seen);
+            updateControls(unit, seen.controls);
             tellPoints(world, unit, world.rules.class_(unit.class_).power, seen.vitals.power, unit.id == own && seen.vitals.nextPowerMs
                 ? Tick(seen.vitals.tick) + fromMs(seen.vitals.nextPowerMs) : Tick.init);
             unit.stats[Stat.maxHealth] = seen.maxHealth;
@@ -158,6 +160,17 @@ final class MatchView
         events(picture);
         if (attacking && (!world.unit(own).alive || !world.unit(local(attacking)).alive))
             attack(UnitId.init);
+    }
+
+    private static void updateControls(ref Unit unit, const ref wire.ControlState seen)
+    {
+        const at = Tick(seen.tick);
+        unit.diminishing = null;
+        foreach (ref one; seen.groups)
+            unit.diminishing ~= Diminishing(DiminishingId(one.group), one.uses, one.resetsMs == 0, at + fromMs(one.resetsMs));
+        unit.lockedBy = SpellId(seen.lockedBy);
+        foreach (school; EnumMembers!School)
+            unit.lockedUntil[school] = seen.lockedSchools >> school & 1 ? at + fromMs(seen.lockedMs) : Tick.init;
     }
 
     private void updateAuras(ref Unit unit, const ref SeenUnit seen)

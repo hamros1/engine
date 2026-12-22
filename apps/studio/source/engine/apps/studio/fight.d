@@ -12,7 +12,7 @@ import engine.client.hud : Hud;
 import engine.client.play : Play;
 import engine.client.tooltips : Tooltips;
 import engine.client.macros : Macros;
-import engine.client.models : Looks;
+import engine.client.looks : Looks;
 import engine.client.sounds : Cue, SoundTables;
 import engine.client.speaker : Speaker;
 import engine.client.targeting : Targeting;

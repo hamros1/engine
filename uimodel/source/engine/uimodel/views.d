@@ -19,6 +19,16 @@ struct CastView
     string name, picture;
     float done = 0, total = 0;
     float standFrom = 0;            /// the share after which a step breaks it. 0: from the start, or never
+    bool shielded;                  /// no interrupt stops it
+}
+
+/// A kind of control that would last shorter the next time.
+struct ControlView
+{
+    string picture;
+    string share;                   /// what is left of the next one, as 1/2, or 0
+    ubyte step;                     /// 0 for the first step down, and higher
+    float left = 0, total = 0;      /// until it is whole again. 0: it is on the unit now
 }
 
 struct UnitView
@@ -38,6 +48,8 @@ struct UnitView
     Vec4 secondaryColour;
     CastView cast_;
     AuraView[] auras;
+    AuraView important;             /// shown large. Without a picture there is none
+    ControlView[] controls;
 }
 
 /// One place on the action bar.
@@ -107,6 +119,7 @@ struct PlateView
     int health, maxHealth;
     bool isTarget;
     CastView cast_;
+    AuraView important;
 }
 
 struct ScreenView

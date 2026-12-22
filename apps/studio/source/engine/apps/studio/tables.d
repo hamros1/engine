@@ -5,7 +5,7 @@ import engine.apps.studio.practice : PracticeDef, PracticeMoveDef;
 import engine.assets.content : Content;
 import engine.client.input.bindings : BindingDef, CommandDef;
 import engine.client.tooltips;
-import engine.client.models : ClassLookDef, FailureTextDef, OutcomeTextDef, PowerLookDef, SpellLookDef;
+import engine.client.looks : ClassLookDef, DiminishingLookDef, FailureTextDef, OutcomeTextDef, PowerLookDef, SpellLookDef;
 import engine.client.sounds : ArmourSoundDef, EventSoundDef, FizzleSoundDef, SoundDef, SoundFileDef, SoundGroupDef, SpellSoundDef, WeaponSoundDef;
 import engine.client.view.marks : MarkDef;
 import engine.client.view.motions : MotionDef;
@@ -57,6 +57,7 @@ struct LookTables
     TooltipTextDef[] tooltipTexts;
     ClassLookDef[] classLooks;
     PowerLookDef[] powerLooks;
+    DiminishingLookDef[] diminishingLooks;
     FailureTextDef[] failureTexts;
     OutcomeTextDef[] outcomeTexts;
     MarkDef[] marks;

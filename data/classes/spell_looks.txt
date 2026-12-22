@@ -21,11 +21,13 @@ spell = living_weapon_bind
 title = Bind
 picture = tentacle-strike-bone.rgba
 border = debuffPlain
+importance = 4
 
 [living_weapon_lash]
 spell = living_weapon_lash
 title = Lash
 picture = whiplash-bone.rgba
+importance = 4
 
 [living_weapon_shard]
 spell = living_weapon_shard
@@ -54,11 +56,13 @@ spell = living_weapon_pin
 title = Pin
 picture = crystal-growth-blue.rgba
 dispel = magic
+importance = 5
 
 [living_weapon_harden]
 spell = living_weapon_harden
 title = Harden
 picture = bolt-shield-grey.rgba
+importance = 3
 
 [living_weapon_melee_stacks]
 spell = living_weapon_melee_stacks
@@ -89,6 +93,7 @@ picture = sprint.rgba
 spell = living_weapon_overgrowth
 title = Overgrowth
 picture = crossed-swords.rgba
+importance = 2
 
 [living_weapon_open_core]
 spell = living_weapon_open_core
@@ -99,6 +104,7 @@ picture = embrassed-energy-blue.rgba
 spell = living_weapon_wall_hit
 title = Slammed
 picture = knocked-out-stars.rgba
+importance = 5
 
 [living_weapon_grab]
 spell = living_weapon_grab
@@ -174,3 +180,4 @@ title = Rooted
 picture = crystal-growth-blue.rgba
 dispel = magic
 border = debuffMagic
+importance = 4

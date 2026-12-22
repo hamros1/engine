@@ -17,7 +17,7 @@ package struct TalentNews
         Talents[] news;
         foreach (ref unit; world.units)
         {
-            const uint number = unit.id.value;
+            uint number = unit.id.value;
             if (!knows(unit.id))
             {
                 told.remove(number);

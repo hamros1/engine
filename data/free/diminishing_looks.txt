@@ -1,0 +1,10 @@
+# Only what differs from the shared table. The rest comes from there.
+
+[stun]
+picture = knocked-out-stars.rgba
+
+[opening_stun]
+picture = knocked-out-stars.rgba
+
+[root]
+picture = tentacle-strike-bone.rgba

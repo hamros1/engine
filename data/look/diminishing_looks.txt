@@ -1,0 +1,13 @@
+# The kinds of control that last shorter each time. Ours: WoW shows them only through addons.
+
+[stun]
+group = stun
+picture = interface/icons/ability_rogue_kidneyshot
+
+[opening_stun]
+group = opening_stun
+picture = interface/icons/ability_cheapshot
+
+[root]
+group = root
+picture = interface/icons/spell_frost_frostnova

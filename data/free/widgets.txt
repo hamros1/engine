@@ -182,3 +182,15 @@ part = 0, 0, 1, 1
 
 [plate_cast]
 picture =
+
+[player_controls]
+offset = 229, -21
+
+[target_controls]
+offset = 180, -21
+
+[player_effect]
+size = 44, 44
+
+[target_effect]
+size = 44, 44

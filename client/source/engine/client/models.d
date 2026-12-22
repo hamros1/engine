@@ -1,120 +1,26 @@
 /// Fills what the screens are told from the state of the game.
 module engine.client.models;
 
+import engine.client.control : controlsOf, importantOf;
+import engine.client.looks;
 import engine.client.tooltips;
 import engine.client.predict.casting : CastBar;
-import engine.client.view.kits : VisualKitDef;
 import engine.client.view.moves : Moves;
 import engine.core.math : length, Vec4;
-import engine.core.table : Key, MaxLength, Numbered, Optional, Ref, Table;
 import engine.core.time : Tick, ticksPerSecond;
 import engine.game.auras : hasAura;
 import engine.game.cast_ : freeFrom, movingShare, whyUnusable;
 import engine.game.defs;
+import engine.game.effects : uninterrupted;
 import engine.game.events;
 import engine.game.rules : Rules;
 import engine.game.space : canSee, distance, inRange, mayAttack;
 import engine.game.unit : forever, powerUnit, Unit, UnitId;
 import engine.game.world : World;
-import engine.ui.defs : ColourDef, ColourId;
+import engine.ui.defs : ColourId;
 import engine.uimodel.views;
 import std.sumtype : match;
 import std.uni : sicmp;
-
-@Table("spell_looks") struct SpellLookDef
-{
-    @Key @Numbered uint id;
-    @Ref!SpellDef SpellId spell;
-    @MaxLength(40) string title;
-    @MaxLength(80) string picture;
-    @Optional @Ref!ColourDef ColourId border;
-    @Optional @Ref!DispelTypeDef DispelTypeId dispel;
-}
-
-@Table("class_looks") struct ClassLookDef
-{
-    @Key @Numbered uint id;
-    @Ref!ClassDef ClassId class_;
-    @MaxLength(40) string title;
-    /// On the body: one level for each point of its power, and one for each quarter of the other that health lost fills.
-    @Optional @Ref!VisualKitDef uint powerKit, secondaryKit;
-    Vec4 portrait;
-}
-
-@Table("power_looks") struct PowerLookDef
-{
-    @Key @Numbered uint id;
-    Power power;
-    @Ref!ColourDef ColourId colour;
-    @MaxLength(80) string lacking;
-}
-
-@Table("failure_texts") struct FailureTextDef
-{
-    @Key @Numbered uint id;
-    CastFailure reason;
-    @MaxLength(80) string text;
-}
-
-@Table("outcome_texts") struct OutcomeTextDef
-{
-    @Key @Numbered uint id;
-    Outcome outcome;
-    bool absorbed;              /// it landed, but a shield took all of it
-    @MaxLength(40) string text;
-}
-
-struct Looks
-{
-    const(SpellLookDef)[] spells;
-    const(ClassLookDef)[] classes;
-    const(PowerLookDef)[] powers;
-    const(FailureTextDef)[] failures;
-    const(OutcomeTextDef)[] outcomes;
-    const(ColourDef)[] colours;
-    const(DispelTypeDef)[] dispelTypes;
-    const(SpellTextDef)[] spellTexts;
-    const(TooltipTextDef)[] tooltipTexts;
-
-@safe:
-
-    /// Null for a spell that is not shown.
-    const(SpellLookDef)* spell(SpellId id) const return
-    {
-        foreach (i, ref row; spells)
-            if (row.spell == id)
-                return &spells[i];
-        return null;
-    }
-
-    /// Why a cast of somebody with this power was refused.
-    string textOf(CastFailure reason, Power power) const
-    {
-        if (reason == CastFailure.notEnoughPower)
-            return lookOf(power).lacking;
-        foreach (ref row; failures)
-            if (row.reason == reason)
-                return row.text;
-        throw new Exception("there is no text for a reason why a cast fails");
-    }
-
-    /// What is shown instead of a number.
-    string textOf(Outcome outcome, bool absorbed) const
-    {
-        foreach (ref row; outcomes)
-            if (absorbed ? row.absorbed : !row.absorbed && row.outcome == outcome)
-                return row.text;
-        throw new Exception("there is no text for an outcome");
-    }
-
-    private ref const(PowerLookDef) lookOf(Power power) const return
-    {
-        foreach (i, ref row; powers)
-            if (row.power == power)
-                return powers[i];
-        throw new Exception("there is no row in power_looks for a power");
-    }
-}
 
 /// Whose plates the player wants to see.
 struct PlateChoice
@@ -233,7 +139,7 @@ final class Models
         if (shown.spell)
         {
             screen.player.cast_ = CastView(true, "", "", cast(float) shown.filled(now), 1,
-                movingShare(world, world.unit(own), world.rules.spell(shown.spell)) / 100);
+                movingShare(world, world.unit(own), world.rules.spell(shown.spell)) / 100, uninterrupted(world, world.unit(own)));
             if (const look = looks.spell(shown.spell))
             {
                 screen.player.cast_.name = look.title;
@@ -398,7 +304,10 @@ final class Models
             // a cast that damage delays goes back, as in WoW, and does not get longer
             view.cast_.done = total - secondsTo(world, unit.cast_.ends);
             view.cast_.standFrom = movingShare(world, unit, world.rules.spell(unit.cast_.spell)) / 100;
+            view.cast_.shielded = uninterrupted(world, unit);
         }
+        view.controls = controlsOf(world, unit, looks);
+        view.important = importantOf(world, unit, looks);
         foreach (ref aura; unit.auras)
         {
             const look = looks.spell(aura.spell);
@@ -427,6 +336,7 @@ final class Models
         PlateView plate = {unit: unit.id.value, name: whole.name, level: unit.level, health: whole.health, maxHealth: whole.maxHealth};
         plate.isTarget = unit.id == target;
         plate.cast_ = whole.cast_;
+        plate.important = whole.important;
         plate.healthColour = plateColours[!whole.hostile];
         plate.levelColour = levelColours[levelStep(unit.level, viewer.level)];
         return plate;

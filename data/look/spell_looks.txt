@@ -27,29 +27,34 @@ spell = frost_nova
 title = Frost Nova
 picture = interface/icons/spell_frost_frostnova
 dispel = magic
+importance = 4
 
 [counterspell]
 spell = counterspell
 title = Counterspell
 picture = interface/icons/spell_frost_iceshock
+importance = 4
 
 [ice_barrier]
 dispel = magic
 spell = ice_barrier
 title = Ice Barrier
 picture = interface/icons/spell_ice_lament
+importance = 3
 
 [icy_veins]
 dispel = magic
 spell = icy_veins
 title = Icy Veins
 picture = interface/icons/spell_frost_coldhearted
+importance = 2
 
 [ice_block]
 dispel = magic
 spell = ice_block
 title = Ice Block
 picture = interface/icons/spell_frost_frost
+importance = 5
 
 [sinister_strike]
 spell = sinister_strike
@@ -72,17 +77,20 @@ spell = kidney_shot
 title = Kidney Shot
 picture = interface/icons/ability_rogue_kidneyshot
 border = debuffPlain
+importance = 5
 
 [cheap_shot]
 spell = cheap_shot
 title = Cheap Shot
 picture = interface/icons/ability_cheapshot
 border = debuffPlain
+importance = 5
 
 [kick]
 spell = kick
 title = Kick
 picture = interface/icons/ability_kick
+importance = 4
 
 [stealth]
 spell = stealth
@@ -103,6 +111,7 @@ picture = interface/icons/ability_rogue_sprint
 spell = evasion
 title = Evasion
 picture = interface/icons/spell_shadow_shadowward
+importance = 3
 
 [slice_and_dice]
 spell = slice_and_dice

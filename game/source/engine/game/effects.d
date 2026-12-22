@@ -103,12 +103,14 @@ private void interrupt(World world, ref Unit caster, ref Unit target, const ref 
         return;
     }
     stopCast(world, target, caster.id);
+    target.lockedBy = by.id;
     foreach (school; EnumMembers!School)
         if (stopped.schools.has(school))
             target.lockedUntil[school] = max(target.lockedUntil[school], world.now + fromMs(by.durationMs));
 }
 
-private bool uninterrupted(const World world, const ref Unit unit) @safe
+/// Does something keep interrupts away from this unit now?
+bool uninterrupted(const World world, const ref Unit unit) @safe
 {
     import engine.game.modifiers : shareTag;
     foreach (ref aura; unit.auras)

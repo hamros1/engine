@@ -34,6 +34,26 @@ offset = 42, -12
 picture = interface/targetingframe/ui-classes-circles
 clickable = true
 
+# Under each other from here: control that would last shorter now. Ours
+[player_controls]
+screen = player
+name = controls
+kind = frame
+size = 20, 20
+point = topLeft
+offset = 236, -18
+
+# Over the portrait: what matters most on the unit. Ours
+[player_effect]
+screen = player
+name = effect
+kind = frame
+raise = 1
+size = 40, 40
+point = center
+to = portrait
+at = center
+
 [player_health]
 screen = player
 name = health
@@ -246,6 +266,25 @@ point = topRight
 offset = -42, -12
 picture = interface/targetingframe/ui-classes-circles
 clickable = true
+
+[target_controls]
+screen = target
+name = controls
+kind = frame
+size = 20, 20
+point = topLeft
+offset = 206, -18
+
+# Over the portrait: what matters most on the unit. Ours
+[target_effect]
+screen = target
+name = effect
+kind = frame
+raise = 1
+size = 40, 40
+point = center
+to = portrait
+at = center
 
 [target_health]
 screen = target
@@ -1077,6 +1116,17 @@ point = center
 to = castBorder
 at = bottomLeft
 offset = 11.776, 9.088
+
+# What matters most on the unit, over its name. Ours
+[plate_effect]
+screen = plate
+name = effect
+kind = frame
+raise = 1
+size = 26, 26
+point = bottom
+at = top
+offset = 0, 8
 
 # GameTooltipTemplate. Our backdrop uses plain colours, with a one-unit edge.
 [tooltip_root]
@@ -2130,3 +2180,69 @@ layer = artwork
 point = center
 style = medium
 text = Choose a talent
+
+# What matters most on somebody: over the portrait and over the plate. Ours
+[bigEffect_root]
+screen = bigEffect
+name = root
+kind = frame
+strata = low
+raise = 1
+hidden = true
+fill = true
+
+[bigEffect_icon]
+screen = bigEffect
+name = icon
+kind = picture
+layer = background
+fill = true
+
+[bigEffect_sweep]
+screen = bigEffect
+name = sweep
+kind = sweep
+raise = 1
+fill = true
+colour = shade
+
+[bigEffect_time]
+screen = bigEffect
+name = time
+kind = text
+raise = 2
+layer = overlay
+point = center
+style = count
+
+[controlMark_root]
+screen = controlMark
+name = root
+kind = frame
+strata = low
+size = 28, 28
+point = topLeft
+
+[controlMark_icon]
+screen = controlMark
+name = icon
+kind = picture
+layer = background
+fill = true
+
+[controlMark_sweep]
+screen = controlMark
+name = sweep
+kind = sweep
+raise = 1
+fill = true
+colour = shade
+
+[controlMark_share]
+screen = controlMark
+name = share
+kind = text
+raise = 2
+layer = overlay
+point = center
+style = count

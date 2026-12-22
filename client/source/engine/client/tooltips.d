@@ -1,7 +1,8 @@
 /// Answers for the two hover queries. No game state is owned or changed here.
 module engine.client.tooltips;
 
-import engine.client.models : Looks, Models;
+import engine.client.looks : Looks;
+import engine.client.models : Models;
 import engine.core.ids : Id;
 import engine.core.table : Key, MaxLength, Numbered, Ref, Table;
 import engine.core.flags : Flags;

@@ -1,6 +1,6 @@
 module engine.client.view.kits;
 
-import engine.client.models : ClassLookDef;
+import engine.client.looks : ClassLookDef;
 import engine.core.math : Vec3;
 import engine.core.table : Key, Numbered, Optional, Ref, Table;
 import engine.game.defs : SpellDef, SpellId;

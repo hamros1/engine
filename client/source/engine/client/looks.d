@@ -1,0 +1,115 @@
+/// The rows that say how the game's things look and what they are called on the screens.
+module engine.client.looks;
+
+import engine.client.tooltips : DispelTypeDef, DispelTypeId, SpellTextDef, TooltipTextDef;
+import engine.client.view.kits : VisualKitDef;
+import engine.core.math : Vec4;
+import engine.core.table : Key, MaxLength, Numbered, Optional, Ref, Table;
+import engine.game.defs;
+import engine.game.events : CastFailure, Outcome;
+import engine.ui.defs : ColourDef, ColourId;
+
+@Table("spell_looks") struct SpellLookDef
+{
+    @Key @Numbered uint id;
+    @Ref!SpellDef SpellId spell;
+    @MaxLength(40) string title;
+    @MaxLength(80) string picture;
+    @Optional @Ref!ColourDef ColourId border;
+    @Optional @Ref!DispelTypeDef DispelTypeId dispel;
+    ubyte importance;     /// the highest is shown large, on the portrait and over the head. 0: never. Ours
+}
+
+/// A kind of control whose next one is shorter.
+@Table("diminishing_looks") struct DiminishingLookDef
+{
+    @Key @Numbered uint id;
+    @Ref!DiminishingGroupDef DiminishingId group;
+    @MaxLength(80) string picture;
+}
+
+@Table("class_looks") struct ClassLookDef
+{
+    @Key @Numbered uint id;
+    @Ref!ClassDef ClassId class_;
+    @MaxLength(40) string title;
+    /// On the body: one level for each point of its power, and one for each quarter of the other that health lost fills.
+    @Optional @Ref!VisualKitDef uint powerKit, secondaryKit;
+    Vec4 portrait;
+}
+
+@Table("power_looks") struct PowerLookDef
+{
+    @Key @Numbered uint id;
+    Power power;
+    @Ref!ColourDef ColourId colour;
+    @MaxLength(80) string lacking;
+}
+
+@Table("failure_texts") struct FailureTextDef
+{
+    @Key @Numbered uint id;
+    CastFailure reason;
+    @MaxLength(80) string text;
+}
+
+@Table("outcome_texts") struct OutcomeTextDef
+{
+    @Key @Numbered uint id;
+    Outcome outcome;
+    bool absorbed;              /// it landed, but a shield took all of it
+    @MaxLength(40) string text;
+}
+
+struct Looks
+{
+    const(SpellLookDef)[] spells;
+    const(ClassLookDef)[] classes;
+    const(PowerLookDef)[] powers;
+    const(FailureTextDef)[] failures;
+    const(OutcomeTextDef)[] outcomes;
+    const(ColourDef)[] colours;
+    const(DispelTypeDef)[] dispelTypes;
+    const(SpellTextDef)[] spellTexts;
+    const(TooltipTextDef)[] tooltipTexts;
+    const(DiminishingLookDef)[] diminishing;
+
+@safe:
+
+    /// Null for a spell that is not shown.
+    const(SpellLookDef)* spell(SpellId id) const return
+    {
+        foreach (i, ref row; spells)
+            if (row.spell == id)
+                return &spells[i];
+        return null;
+    }
+
+    /// Why a cast of somebody with this power was refused.
+    string textOf(CastFailure reason, Power power) const
+    {
+        if (reason == CastFailure.notEnoughPower)
+            return lookOf(power).lacking;
+        foreach (ref row; failures)
+            if (row.reason == reason)
+                return row.text;
+        throw new Exception("there is no text for a reason why a cast fails");
+    }
+
+    /// What is shown instead of a number.
+    string textOf(Outcome outcome, bool absorbed) const
+    {
+        foreach (ref row; outcomes)
+            if (absorbed ? row.absorbed : !row.absorbed && row.outcome == outcome)
+                return row.text;
+        throw new Exception("there is no text for an outcome");
+    }
+
+    ref const(PowerLookDef) lookOf(Power power) const return
+    {
+        foreach (i, ref row; powers)
+            if (row.power == power)
+                return powers[i];
+        throw new Exception("there is no row in power_looks for a power");
+    }
+}

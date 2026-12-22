@@ -10,7 +10,7 @@ import engine.client.bars : Bars;
 import engine.client.hud : Hud;
 import engine.client.input.bindings : Bindings;
 import engine.client.macros : Macros;
-import engine.client.models : Looks;
+import engine.client.looks : Looks;
 import engine.formats.blp : readBlp;
 import engine.platform.fonts : drawGlyphs;
 import engine.render.renderer : Renderer;
@@ -23,7 +23,7 @@ import std.conv : text;
 Looks looksOf(const LookTables tables)
 {
     return Looks(tables.spellLooks, tables.classLooks, tables.powerLooks, tables.failureTexts, tables.outcomeTexts, tables.colours,
-        tables.dispelTypes, tables.spellTexts, tables.tooltipTexts);
+        tables.dispelTypes, tables.spellTexts, tables.tooltipTexts, tables.diminishingLooks);
 }
 
 /// The bars that the player changes. They too come from a file of this machine.

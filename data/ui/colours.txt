@@ -107,3 +107,6 @@ value = 0.35, 0.80, 1, 1
 
 [zoneEnemy]   # Ours: get out of it
 value = 1, 0.30, 0.08, 1
+
+[castShielded]   # a cast that no interrupt stops. Ours
+value = 0.62, 0.62, 0.68, 1

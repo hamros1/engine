@@ -380,6 +380,24 @@ struct Talents
     @MaxLength(16) uint[] planned;      /// for the player's own unit only
 }
 
+struct Diminished
+{
+    ubyte group, uses;
+    ushort resetsMs;        /// 0 while one of the group is on the unit
+}
+
+/// What the next stun or root would do to this unit, and which schools an interrupt has locked. All of it, when it changes.
+@ToClient(Opcode.controlState) @OnChannel(Channel.reliable) @AllowedIn(State.inArea)
+struct ControlState
+{
+    uint tick;
+    ushort unit;
+    @MaxLength(16) Diminished[] groups;
+    uint lockedBy;
+    ubyte lockedSchools;
+    ushort lockedMs;
+}
+
 alias Messages = AliasSeq!(Hello, Refused, Welcome, Ping, Pong, Goodbye, MoveInput, CastSpell, StopCasting,
     SetAttack, CancelAura, SetTarget, EnterArea, SpawnUnit, RemoveUnit, Snapshot, Vitals, CastStarted,
-    CastEnded, CastAnswer, CombatHit, AuraChanged, MatchState, CastDelayed, Cooldowns, AreaReady, JumpResult, TravelPoint, ForcedOwner, ZoneAppeared, ZoneGone, ChooseTalent, Talents);
+    CastEnded, CastAnswer, CombatHit, AuraChanged, MatchState, CastDelayed, Cooldowns, AreaReady, JumpResult, TravelPoint, ForcedOwner, ZoneAppeared, ZoneGone, ChooseTalent, Talents, ControlState);

@@ -50,6 +50,7 @@ struct SeenUnit
     Flags!MoverFlag flags;
     Track track;
     Tick appeared;
+    ControlState controls;
     uint[] talents, planned;           /// in force, and for one's own unit what waits for its row
 }
 
@@ -405,6 +406,13 @@ struct ClientState
     {
         heard(m.tick);
         world.hits ~= m;
+    }
+
+    @Handles(State.inArea) void on(in ControlState m)
+    {
+        heard(m.tick);
+        if (auto unit = m.unit in world.units)
+            unit.controls = ControlState(m.tick, m.unit, m.groups.dup, m.lockedBy, m.lockedSchools, m.lockedMs);
     }
 
     @Handles(State.inArea) void on(in Talents m)

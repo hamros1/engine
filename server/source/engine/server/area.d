@@ -268,6 +268,8 @@ final class Area
         ground.tell(false, world, unit => known(who, unit), message => send(who, message), message => send(who, message));
         foreach (news; player.talents.changes(world, who, unit => player.told[unit.value - 1].known))
             send(who, news);
+        foreach (news; player.controls.changes(world, unit => player.told[unit.value - 1].known))
+            send(who, news);
         // Death can reveal a hidden unit. Its spawn already reported zero health.
         const sawDeath = matchChanged && events.canFind!((ref event) => event.match!(
             (const UnitDied died) => knows(who, died.unit), (const _) => false));

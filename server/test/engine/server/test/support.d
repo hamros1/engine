@@ -114,6 +114,7 @@ struct Client
     ZoneAppeared[] zones;
     ZoneGone[] zonesGone;
     Talents[] talents;
+    ControlState[] controls;
     Snapshot snapshot;
     MatchState match;
     size_t bytes;
@@ -185,6 +186,12 @@ struct Client
     @Handles(messageInfoFor!ZoneAppeared.states) void on(in ZoneAppeared m)
     {
         zones ~= m;
+    }
+
+    @Handles(messageInfoFor!ControlState.states) void on(in ControlState m)
+    {
+        mustKnow(m.unit);
+        controls ~= ControlState(m.tick, m.unit, m.groups.dup, m.lockedBy, m.lockedSchools, m.lockedMs);
     }
 
     @Handles(messageInfoFor!Talents.states) void on(in Talents m)

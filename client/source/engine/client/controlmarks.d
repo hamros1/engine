@@ -1,0 +1,70 @@
+/// The large icon of what matters most on somebody, and the small ones for control that would last shorter now.
+module engine.client.controlmarks;
+
+import engine.core.math : Vec2, Vec4;
+import engine.scene.frame : AssetId;
+import engine.ui.ui : Ui, WidgetId;
+import engine.uimodel.views : AuraView, ControlView;
+import std.algorithm : clamp, min;
+import std.conv : text;
+import std.format : format;
+import std.math : ceil;
+
+package struct BigEffect
+{
+    private WidgetId root, icon, sweep, time;
+
+    /// It fills the widget that it hangs on.
+    this(Ui ui, WidgetId over)
+    {
+        root = ui.create("bigEffect", over);
+        icon = ui.part(root, "icon");
+        sweep = ui.part(root, "sweep");
+        time = ui.part(root, "time");
+    }
+
+    void show(Ui ui, const ref AuraView effect)
+    {
+        ui[root].shown = effect.picture.length > 0;
+        if (!effect.picture.length)
+            return;
+        ui[icon].picture = AssetId.of(effect.picture);
+        ui[sweep].share = effect.total > 0 ? clamp(effect.left / effect.total, 0, 1) : 0;
+        ui[time].text = effect.left < 3 ? format!"%.1f"(effect.left) : text(cast(int) ceil(effect.left));
+    }
+}
+
+package struct ControlMarks
+{
+    private WidgetId place;
+    private WidgetId[] marks;
+
+    this(WidgetId place)
+    {
+        this.place = place;
+    }
+
+    /// Colours are of the first step down, the next and none at all.
+    void show(Ui ui, const ControlView[] views, const Vec4[3] colours)
+    {
+        while (marks.length < views.length)
+        {
+            marks ~= ui.create("controlMark", place);
+            const last = marks[$ - 1];
+            ui[last].offset = Vec2(0, -(ui[last].size.y + 3) * (marks.length - 1.0f));
+        }
+        foreach (i, mark; marks)
+        {
+            ui[mark].shown = i < views.length;
+            if (i >= views.length)
+                continue;
+            const view = &views[i];
+            ui[ui.part(mark, "icon")].picture = AssetId.of(view.picture);
+            const sweep = ui.part(mark, "sweep"), share = ui.part(mark, "share");
+            ui[sweep].shown = view.left > 0;
+            ui[sweep].share = view.total > 0 ? clamp(view.left / view.total, 0, 1) : 0;
+            ui[share].text = view.share;
+            ui[share].colour = colours[min(view.share == "0" ? 2 : view.step, 2)];
+        }
+    }
+}

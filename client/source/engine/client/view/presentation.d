@@ -6,7 +6,8 @@ import engine.client.targeting : Candidate, candidatesOf, PickFrame;
 import engine.client.tooltips : Tooltips;
 import engine.client.hud : Hud;
 import engine.client.input.controls : Controls;
-import engine.client.models : Looks, Models;
+import engine.client.looks : Looks;
+import engine.client.models : Models;
 import engine.client.sounds : Cue, SoundingBody, Sounds, SoundTables;
 import engine.client.speaker : Speaker;
 import engine.client.worldtext : NumberKind;
@@ -221,6 +222,8 @@ final class Presentation
             foreach (i, unit; [own, target, focus])
                 if (caster == unit)
                     hud.castEnded(cast(FrameOf) i, how);
+            if (how == CastEnd.launched)
+                hud.plateCastDone(caster.value);
         }
 
         event.match!(
