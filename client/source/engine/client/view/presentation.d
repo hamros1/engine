@@ -326,7 +326,7 @@ final class Presentation
         const isNumber = result.outcome.landed && !absorbed, critical = isNumber && result.outcome == Outcome.critical;
         const what = isNumber ? figure(result.amount + result.overkill) : looks.textOf(result.outcome, absorbed);
         // The blow that kills is always a great one. Ours, and so is what one takes oneself: from 5 percent on it also flies up in red.
-        const percent = isNumber ? max(result.overkill > 0 ? 15 : 0, percentOf(result.target, result.amount + result.overkill)) : 0;
+        const percent = isNumber ? max(result.overkill > 0 || !world.unit(result.target).alive ? 15 : 0, percentOf(result.target, result.amount + result.overkill)) : 0;
         if (result.target == own)
         {
             hud.struck(what, critical);

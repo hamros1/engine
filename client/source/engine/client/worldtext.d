@@ -101,33 +101,31 @@ package struct Number
         middle.y = clamp(middle.y, min(window.y / 2, half.y * diagonal), max(window.y / 2, window.y - half.y * diagonal));
     }
 
+    /// The star behind a heavy blow. All stars are drawn before all numbers. It flashes, so whoever wants no shaking gets none.
+    void drawStar(ref FlatVertex[] paint, float unquiet) const
+    {
+        if (visible && age < duration && unquiet > 0 && isDamage && force >= cutFrom)
+            burst(paint, centre(unquiet), mixed(low, black, 0.35f));
+    }
+
     /// Unquiet is the player's setting for shaking, 0 to 1.
     void draw(ref FlatVertex[] paint, float unquiet = 1) const
     {
         if (!visible || age >= duration)
             return;
-        const line = height * diagonal, drawing = cast(uint) (age * 12);
+        const line = height * diagonal, centre = this.centre(unquiet);
         const left = max(0, 1 - (duration - age) / leaving);                    // 0 to 1 while it goes
         const ink = 1 - left * left;
-        const shakes = force * unquiet * exp(-7 * age);
-        const jolt = Vec2(chance(seed + cast(uint) (age * 40) * 7) - 0.5f, chance(seed + cast(uint) (age * 40) * 7 + 3) - 0.5f) * (0.5f * shakes * line);
-        // It leaves the body fast and is nearly there after a tenth of a second.
-        const centre = from + (middle - from) * (1 - exp(-28 * age)) + jolt;
         const tilt = (chance(seed) - 0.5f) * 0.14f - 0.05f - 0.05f * force;     // up to the right
         const back = Vec2(0.09f, 0.11f) * (line * (0.5f + force));             // the way the letters are thick
 
-        const black = Vec4(0.03f, 0.02f, 0.05f, 1), white = Vec4(1, 1, 1, 1);
-        const low = mixed(colour, Vec4(0.93f, 0.07f, 0.10f, 1), isDamage ? min(1, 0.15f + 1.2f * force) : 0.0f);
         const high = mixed(colour, white, 0.35f);
 
-        if (isDamage && force >= cutFrom)
-            burst(paint, centre, line, black, mixed(low, black, 0.35f));
-
         Triangle[] outline, rim, fill;
-        shape(outline, 0.085f + 0.03f * force, ink, centre, line, tilt, drawing);
+        shape(outline, 0.085f + 0.03f * force, ink, centre, line, tilt, unquiet);
         if (critical || force >= cutFrom)
-            shape(rim, 0.032f, ink, centre, line, tilt, drawing);
-        shape(fill, 0, ink, centre, line, tilt, drawing);
+            shape(rim, 0.032f, ink, centre, line, tilt, unquiet);
+        shape(fill, 0, ink, centre, line, tilt, unquiet);
 
         foreach_reverse (step; 0 .. 4)
             put(paint, outline, black, back * (step / 3f), left, centre, line);
@@ -135,15 +133,20 @@ package struct Number
         put(paint, fill, low, Vec2(0, 0), left, centre, line);
         // Light from above with a hard, slanting edge, and one glint that runs across.
         const slope = Vec2(-0.18f, -0.98f);
-        Triangle[] lit, glint;
-        foreach (ref one; fill)
+        Triangle[] lit;
+        uint[] of;
+        foreach (n, ref one; fill)
+        {
             clip(lit, one, slope, dot(centre, slope) - 0.02f * line);
-        put(paint, lit, high, Vec2(0, 0), left, centre, line);
-        if (force > 0.15f || critical)
+            while (of.length < lit.length)
+                of ~= cast(uint) n;
+        }
+        put(paint, lit, high, Vec2(0, 0), left, centre, line, fill, of);
+        if (!left && (force > 0.15f || critical))
         {
             const across = Vec2(0.9f, 0.436f);
             const at_ = dot(centre, across) + (-1 + (age - 0.12f) / 0.22f * 2) * width * line * 0.6f;
-            Triangle[] begun;
+            Triangle[] begun, glint;
             foreach (ref one; fill)
                 clip(begun, one, across, at_);
             foreach (ref one; begun)
@@ -161,13 +164,27 @@ package struct Number
     }
 
 private:
+    enum Vec4 black = Vec4(0.03f, 0.02f, 0.05f, 1), white = Vec4(1, 1, 1, 1);
+
+    /// The lower half of the letters: the heavier, the redder.
+    Vec4 low() const { return mixed(colour, Vec4(0.93f, 0.07f, 0.10f, 1), isDamage ? min(1, 0.15f + 1.2f * force) : 0.0f); }
+
+    /// It leaves the body fast, is nearly there after a tenth of a second, and shakes.
+    Vec2 centre(float unquiet) const
+    {
+        const moment = seed + cast(uint) (age * 40) * 7;
+        const jolt = Vec2(chance(moment) - 0.5f, chance(moment + 3) - 0.5f) * (0.5f * force * unquiet * exp(-7 * age) * height * diagonal);
+        return from + (middle - from) * (1 - exp(-28 * age)) + jolt;
+    }
+
     bool isDamage() const { return text.length && text[0] >= '0' && text[0] <= '9'; }
     bool cuts() const { return isDamage && force >= cutFrom && force < shattersFrom; }
     Vec2 cutWay() const { return seed % 2 ? Vec2(0.94f, -0.34f) : Vec2(0.94f, 0.34f); }
 
     /// All letters as they stand now, in pixels.
-    void shape(ref Triangle[] all, float weight, float ink, Vec2 centre, float line, float tilt, uint drawing) const
+    void shape(ref Triangle[] all, float weight, float ink, Vec2 centre, float line, float tilt, float unquiet) const
     {
+        const drawing = unquiet > 0 ? cast(uint) (age * 12) : 0;
         const whole = width;
         float pen = -whole / 2;
         size_t i;
@@ -181,7 +198,7 @@ private:
                 continue;
             // From far too large to its size in 70 ms, then it gives like something heavy that has landed.
             const falls = max(0, 1 - since / 0.07f);
-            const lands = since < 0.07f ? 0 : exp(-13 * (since - 0.07f)) * cos(38 * (since - 0.07f)) * (0.1f + 0.3f * force);
+            const lands = since < 0.07f ? 0 : exp(-13 * (since - 0.07f)) * cos(38 * (since - 0.07f)) * (0.1f + 0.3f * force) * unquiet;
             const grown = size * (1 + (0.8f + 2.2f * force) * falls * falls) * (1 + 0.05f * since);
             const wide = grown * (1 + lands), tall = grown * (1 - lands);
             const turn = tilt + (chance(own + 5) - 0.5f) * 0.16f * force + falls * (chance(own + 6) - 0.5f);
@@ -204,8 +221,9 @@ private:
         }
     }
 
-    /// Paints triangles, and takes them apart while the number goes.
-    void put(ref FlatVertex[] paint, const Triangle[] all, Vec4 colour, Vec2 by, float left, Vec2 centre, float line) const
+    /// Paints triangles, and takes them apart while the number goes. What was cut out of other triangles names them, and flies with them.
+    void put(ref FlatVertex[] paint, const Triangle[] all, Vec4 colour, Vec2 by, float left, Vec2 centre, float line,
+        const Triangle[] whole = null, const uint[] of = null) const
     {
         const slides = left * left * line * 0.9f;
         foreach (n, ref one; all)
@@ -227,8 +245,8 @@ private:
             Triangle moved = one;
             if (left > 0 && isDamage && force >= shattersFrom)
             {
-                const own = seed + cast(uint) n * 17;
-                const heart = (one[0] + one[1] + one[2]) / 3;
+                const from = of ? of[n] : cast(uint) n, own = seed + from * 17;
+                const shard = of ? whole[from] : one, heart = (shard[0] + shard[1] + shard[2]) / 3;
                 const away = (heart - centre) * (left * (0.5f + chance(own))) + Vec2(chance(own + 1) - 0.5f, left * 2.2f - 0.9f) * (left * line);
                 const turn = (chance(own + 2) - 0.5f) * 7 * left, c = cos(turn), s = sin(turn);
                 foreach (ref corner; moved)
@@ -247,13 +265,15 @@ private:
     }
 
     /// A jagged star behind a heavy blow, drawn anew all the time while it stands. It opens in 50 ms and is gone after a third of a second.
-    void burst(ref FlatVertex[] paint, Vec2 centre, float line, Vec4 edge, Vec4 inside) const
+    /// Its points reach at most a quarter of the window's diagonal to each side, and an eighth up and down.
+    void burst(ref FlatVertex[] paint, Vec2 centre, Vec4 inside) const
     {
         const open = age < 0.05f ? age / 0.05f : age < 0.2f ? 1 : 1 - (age - 0.2f) / 0.14f;
         if (open <= 0)
             return;
         const count = 13 + cast(int) (10 * force), drawing = seed + cast(uint) (age * 24) * 53;
-        const reach = Vec2(width * 0.62f + 0.5f, 1.15f) * (line * open * (0.75f + 0.6f * force));
+        const grown = height * (0.75f + 0.6f * force);
+        const reach = Vec2(min(0.147f, (width * 0.62f + 0.5f) * grown), min(0.0735f, 1.15f * grown)) * (diagonal * open);
         foreach (layer; 0 .. 2)
         {
             const size = layer ? 0.86f : 1.0f;
@@ -267,7 +287,7 @@ private:
             {
                 const a = rim(i, false), b = rim(i, true), c = rim((i + 1) % count, false);
                 foreach (corner; [centre, a, c, a, b, c])
-                    paint ~= FlatVertex(corner, layer ? inside : edge);
+                    paint ~= FlatVertex(corner, layer ? inside : black);
             }
         }
     }
@@ -309,6 +329,14 @@ unittest // twice the blow is larger and stays longer, a fifth of all health is 
 
     assert(forceOf(5) == 0.25f && forceOf(20) == 1 && forceOf(90) == 1);
     const projection = Camera(Vec3(0, 0, 0)).projection(4 / 3.0f);
+    Number star = {Vec3(10, 0, 0), "120,000", Vec4(1, 1, 1, 1), 1, true, 7, 0.1f};
+    FlatVertex[] open, none;
+    star.find(projection, Vec2(800, 600), null);
+    star.drawStar(open, 1);
+    star.drawStar(none, 0);
+    assert(open.length && !none.length);
+    foreach (ref corner; open)              // of a diagonal of 1000, with the shaking
+        assert(abs(corner.place.x - star.middle.x) < 300 && abs(corner.place.y - star.middle.y) < 165);
     Number light = {Vec3(10, 0, 0), "900", Vec4(1, 1, 1, 1), 0}, heavy = {Vec3(10, 0, 0), "76,884", Vec4(1, 1, 1, 1), 1};
     assert(abs(light.height - 0.021) < 1e-6 && abs(heavy.height - 0.071) < 1e-6 && abs(light.duration - 0.8) < 1e-6 && abs(heavy.duration - 1.5) < 1e-6);
     foreach (one; [light, heavy])

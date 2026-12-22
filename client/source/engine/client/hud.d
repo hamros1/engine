@@ -76,6 +76,7 @@ final class Hud
     private Aura[] playerAuras;
     private ErrorLines errors;
     private Number[] numbers;
+    private FlatVertex[] flying;            /// used again in every picture
     private uint numbered;                  /// how many there have been
     float unquiet = 1;                      /// the player's setting for shaking
     private Plates plates;
@@ -349,14 +350,14 @@ final class Hud
         errors.show(ui, seconds);
         hitAge += seconds;
         ui[hit[0]].alpha = ui[hit[1]].alpha = hitAge < 0.2f ? hitAge / 0.2f : hitAge < 0.9f ? 1 : max(0, 1 - (hitAge - 0.9f) / 0.3f);
-        Number[] flying;
+        Number[] left;
         foreach (ref one; numbers)
         {
             one.age += seconds;
             if (one.age < one.duration)
-                flying ~= one;
+                left ~= one;
         }
-        numbers = flying;
+        numbers = left;
     }
 
     /// The numbers lie under the plates, and those under the frames. Projection is the one that the world was drawn with, and nameOf gives the
@@ -364,12 +365,14 @@ final class Hud
     DrawList draw(const Mat4 projection, scope Vec3 delegate(uint unit) nameOf, Models models = null)
     {
         plates.place(ui, projection, window, nameOf, [colour("white"), colour("justHurt"), colour("casting"), colour("castDone"), colour("castShielded")]);
-        FlatVertex[] flying;
+        flying.length = 0;
+        flying.assumeSafeAppend;
         foreach (ref one; numbers)
-        {
             one.find(projection, window, numbers);
+        foreach (ref one; numbers)
+            one.drawStar(flying, unquiet);
+        foreach (ref one; numbers)
             one.draw(flying, unquiet);
-        }
         auto list = drawButtons(ui, buttons, null, colour("casting"), colour("white"));
         list.triangles = flying;
         if (models && !carried.what)

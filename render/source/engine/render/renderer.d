@@ -55,6 +55,8 @@ final class Renderer
     private FlatData[] flatData;
     private Pipeline shapes;
     private Buffer shapeVertices, shapeIndices;
+    private FlatVertex[] shapeData;
+    private uint[] shapeOrder;
     private Plan plan;
     private Effects effects;
     private Target target;
@@ -265,16 +267,14 @@ final class Renderer
         const x = 2.0f / target.width, y = 2.0f / target.height;
         if (list.triangles.length)
         {
-            auto corners = new FlatVertex[list.triangles.length];
-            auto order = new uint[corners.length];
+            shapeData.length = list.triangles.length;
+            foreach (i; shapeOrder.length .. shapeData.length)
+                shapeOrder ~= cast(uint) i;
             foreach (i, ref corner; list.triangles)
-            {
-                corners[i] = FlatVertex(Vec2(corner.place.x * x - 1, 1 - corner.place.y * y), corner.colour);
-                order[i] = cast(uint) i;
-            }
-            gpu.replace(shapeVertices, corners);
-            gpu.replace(shapeIndices, order);
-            Draw what = {indices: shapeIndices, indexCount: cast(uint) corners.length};
+                shapeData[i] = FlatVertex(Vec2(corner.place.x * x - 1, 1 - corner.place.y * y), corner.colour);
+            gpu.replace(shapeVertices, shapeData);
+            gpu.replace(shapeIndices, shapeOrder);
+            Draw what = {indices: shapeIndices, indexCount: cast(uint) shapeData.length};
             what.vertices = (&shapeVertices)[0 .. 1];
             gpu.draw(shapes, what);
             draws++;
