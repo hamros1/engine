@@ -92,13 +92,13 @@ struct FontMaker
         this.styles = styles;
     }
 
-    void fit(Hud hud, uint width, uint height, bool fitBar = false)
+    void fit(Hud hud, uint width, uint height)
     {
         if (width == 0 || height == 0 || width == this.width && height == this.height)
             return;
         this.width = width;
         this.height = height;
-        const limit = fitBar ? hud.fitBar(width) : float.infinity;
+        const limit = hud.fitBar(width);
         dchar[] letters;
         foreach (dchar letter; ' ' .. '~' + 1)
             letters ~= letter;

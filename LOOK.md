@@ -60,7 +60,7 @@ The same rule: ordinary things in their natural shape and size, without surface 
 
 For the Studio server test, show the small arena's existing collision triangles in plain grey. This development view
 reads the same map rows as the server. It has no separate scenery model. The offline map viewer still uses the client's files.
-When two Studio windows are tiled, keep the action bar and the frames beside it whole in each. For this test only, cap the interface scale at
+The action bar and the frames beside it stay whole in a narrow window: the interface scale is at most
 the width of the window divided by the width of all three (ours).
 
 ## Effects
@@ -224,7 +224,7 @@ strips, strokes, stars and cracks, and no picture is used but the symbol of an a
 |---|---|
 | A bonus is building up | Gold strokes close around the button, one for each step |
 | The bonus is ready, or the ultimate | The panel comes loose from the row and golden spikes burst out behind it until it is used |
-| **An enemy casts something that this button stops now** | Red spikes, and the panel shakes. Only while it is ready and in range |
+| **An enemy casts something that this button stops now** | Red spikes, and the panel shakes. Interrupts, silences, stuns and the bite, aimed at the target. Only while it is ready and in range |
 | Recovering | The symbol is dark and bright ink rises in it from below. After the shared second of all abilities it is only half dark |
 | Ready again | One white flash |
 | Pressed | The panel is punched in and black ink splashes |

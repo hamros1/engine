@@ -127,11 +127,13 @@ void star(ref FlatVertex[] paint, Vec2 centre, Vec2 reach, int points, uint seed
         const Triangle[2] parts = [[centre, a, c], [a, b, c]];
         foreach (ref part; parts)
         {
-            Triangle[] kept;
+            static Triangle[] kept;             // used again, as in write
+            kept.length = 0;
+            kept.assumeSafeAppend;
             if (below > -float.infinity)
                 clip(kept, part, Vec2(0, 1), below);
             else
-                kept = [part];
+                kept ~= part;
             foreach (ref one; kept)
                 triangle(paint, one[0], one[1], one[2], colour);
         }
@@ -149,7 +151,9 @@ void write(ref FlatVertex[] paint, string what, Vec2 place, float height, int si
         float pen = -(side + 1) / 2.0f * width;
         foreach (i, dchar code; what)
         {
-            Triangle[] shape;
+            static Triangle[] shape;
+            shape.length = 0;
+            shape.assumeSafeAppend;
             brush(shape, letterOf(code), weight, 1, 0.012f, seed + cast(uint) i * 131);
             foreach (ref one; shape)
             {

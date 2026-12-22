@@ -6,9 +6,8 @@ import engine.client.ink;
 import engine.client.lettering : chance;
 import engine.core.math : Vec2, Vec4;
 import engine.scene.flat : FlatVertex;
-import std.algorithm : clamp, filter, max, min;
+import std.algorithm : filter, max, min;
 import std.array : array;
-import std.math : exp;
 
 package struct Health
 {

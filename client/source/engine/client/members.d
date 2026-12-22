@@ -10,7 +10,7 @@ import engine.uimodel.views : CastEnd, UnitView;
 
 package struct Members
 {
-    private enum float scale = 0.8f, apart = 125;       // ours, in the units of the copy
+    private enum float scale = 0.8f, apart = 155;       // ours, in the units of the copy
     private enum most = 5;                              /// a side has no more in our largest arena
 
     WidgetId root;
@@ -63,9 +63,19 @@ package struct Members
                 frames[i].cast_.end(ui, how, colour);
     }
 
+    /// The units have other numbers.
+    void renumbered()
+    {
+        foreach (ref frame; frames)
+            frame.frame.forget();
+    }
+
     void clear()
     {
         foreach (ref frame; frames)
+        {
             frame.cast_.state = CastBar.State.idle;
+            frame.frame.forget();
+        }
     }
 }

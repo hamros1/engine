@@ -75,10 +75,7 @@ package struct Button
     {
         glow(now.there && now.glows, seconds);
         pressed = max(0, pressed - seconds);
-        clock += seconds;
-        step = now.steps != slot.steps ? 0 : step + seconds;
-        stamp = isLong(slot) && !now.cooldownLeft && now.there && now.picture == slot.picture ? stamps : max(0, stamp - seconds);
-        slot = now;
+        follow(now, seconds);
         tint = colours[lookOf(now)];
         const number = ui.part(root, "seconds"), count = ui.part(root, "count"), name = ui.part(root, "name");
         ui[name].text = now.name.length ? cutText(ui.fontOf(name), now.name, ui[root].size.x * ui.unit) : "";
@@ -87,6 +84,22 @@ package struct Button
         ui[ui.part(root, "key")].colour = colours[now.tooFar ? 5 : 4];
         ui[number].shown = isLong(now);
         ui[number].text = now.cooldownLeft >= 60 ? text(cast(int) ceil(now.cooldownLeft / 60), "m") : text(cast(int) ceil(now.cooldownLeft));
+    }
+
+    private void follow(const ref SlotView now, float seconds)
+    {
+        clock += seconds;
+        step = now.steps != slot.steps ? 0 : step + seconds;
+        stamp = isLong(slot) && !isLong(now) && now.there && now.picture == slot.picture ? stamps : max(0, stamp - seconds);
+        slot = now;
+    }
+
+    /// For the next match.
+    void clear()
+    {
+        pressed = stamp = step = 0;
+        slot = SlotView.init;
+        glow(false, 0);
     }
 
     /// Not the global one.
@@ -129,7 +142,7 @@ package struct Button
         if (slot.answers)
             burst(1.95f, 17, drawing(seed + 7, clock, unquiet > 0), alarm);
         if (pressed > 0)
-            star(paint, middle, Vec2(1.7f, 1.6f) * half, 9, seed + cast(uint)(clock * 4), black);
+            star(paint, middle, Vec2(1.7f, 1.6f) * half, 9, drawing(seed, clock * 0.4f, unquiet > 0), black);
     }
 
     package void draw(Ui ui, ref FlatVertex[] paint, ref Quad[] quads, Vec4 gold, Vec4 alarm, float unquiet) const
@@ -145,7 +158,7 @@ package struct Button
         strip.draw(paint, slot.answers ? alarm : lit ? gold : slot.usable ? paper : mixed(paper, black, 0.6f), 0, 1, (lit || slot.answers ? 2.6f : 1.4f) * one);
         if (slot.steps && !lit)
             drawSteps(paint, strip, one, gold);
-        picture(quads, strip);
+        picture(quads, strip, unquiet > 0);
     }
 
     /// Strokes close around the button, one for each step to its bonus. The newest is still being drawn.
@@ -177,22 +190,25 @@ package struct Button
     }
 
     /// The picture leans with its panel. While it recovers it is dark, and bright ink rises in it.
-    private void picture(ref Quad[] quads, const Strip strip) const
+    private void picture(ref Quad[] quads, const Strip strip, bool waves) const
     {
         const lines = max(1, cast(int) round(strip.height)), id = AssetId.of(slot.picture);
         const left = slot.cooldownTotal > 0 ? clamp(slot.cooldownLeft / slot.cooldownTotal, 0, 1) : 0;
         const shade = isLong(slot) ? 0.27f : 0.6f;          // the global one passes too often to darken the whole bar
         const dark = Vec4(tint.x * shade, tint.y * shade, tint.z * shade, tint.w);
+        Vec4 place(int line, float from, float to)
+        {
+            const x = strip.box.x + strip.slant * (0.5f - (line + 0.5f) / lines), y = strip.box.y + line;
+            return Vec4(x + from * strip.width, y, x + to * strip.width, y + 1);
+        }
         enum columns = 9;
         enum float wave = 0.05f;
         foreach (line; 0 .. lines)
         {
-            const high = float(line) / lines, low = float(line + 1) / lines;
-            const x = strip.box.x + strip.slant * (0.5f - (high + low) / 2), y = strip.box.y + line;
-            void piece(float from, float to, Vec4 colour, bool adds = false)
+            const high = float(line) / lines;
+            void piece(float from, float to, Vec4 colour)
             {
-                Quad quad = {place: Vec4(x + from * strip.width, y, x + to * strip.width, y + 1), part: Vec4(from, high, to, low), colour: colour,
-                    picture: adds ? AssetId.init : id, adds: adds};
+                Quad quad = {place: place(line, from, to), part: Vec4(from, high, to, float(line + 1) / lines), colour: colour, picture: id};
                 quads ~= quad;
             }
             if (high >= left + wave || !left)
@@ -201,11 +217,15 @@ package struct Button
                 piece(0, 1, dark);
             if (left && high < left + wave && high >= left - wave)
                 foreach (i; 0 .. columns)
-                    if (high >= left + wave * sin(i * 1.9f + clock * 7))
+                    if (high >= left + wave * sin(i * 1.9f + (waves ? clock * 7 : 0)))
                         piece(float(i) / columns, float(i + 1) / columns, tint);
-            if (stamp > 0)
-                piece(0, 1, Vec4(1, 1, 1, 0.9f * stamp / stamps), true);
         }
+        if (stamp > 0)
+            foreach (line; 0 .. lines)
+            {
+                Quad quad = {place: place(line, 0, 1), colour: Vec4(1, 1, 1, 0.9f * stamp / stamps), adds: true};
+                quads ~= quad;
+            }
     }
 }
 
@@ -233,17 +253,15 @@ package struct Aura
     }
 }
 
-/// The places are those of the last layout. The pictures come back as pieces that belong under all other rectangles.
-package Quad[] drawButtons(Ui ui, const Button[] buttons, ref FlatVertex[] paint, Vec4 gold, Vec4 alarm, float unquiet)
+/// The places are those of the last layout.
+package void drawButtons(Ui ui, const Button[] buttons, ref FlatVertex[] paint, ref Quad[] quads, Vec4 gold, Vec4 alarm, float unquiet)
 {
-    Quad[] quads;
     foreach (ref button; buttons)
         button.drawBehind(ui, paint, gold, alarm, unquiet);
     foreach (loose; [false, true])          // what calls lies over its neighbours
         foreach (ref button; buttons)
             if (loose == (button.lit || button.slot.answers))
                 button.draw(ui, paint, quads, gold, alarm, unquiet);
-    return quads;
 }
 
 unittest // A refresh in the loop keeps its phase. Removal has no fade.
@@ -269,7 +287,7 @@ unittest // A picture 40 high, half recovered: far above the middle all is dark,
     button.slot.cooldownTotal = 6;
     button.tint = Vec4(1, 1, 1, 1);
     Quad[] all;
-    button.picture(all, Strip(Vec4(0, 0, 40, 40), 10));
+    button.picture(all, Strip(Vec4(0, 0, 40, 40), 10), true);
     assert(all[0].colour.x < 0.3f && all[$ - 1].colour.x == 1);
     assert(all[0].place.x > 4.8f && all[$ - 1].place.x < -4.8f);
     foreach (ref quad; all)
@@ -280,7 +298,15 @@ unittest // The stamp comes when a cooldown of its own ends, not after the globa
 {
     foreach (total; [1.0f, 6.0f])
     {
-        SlotView cooling = {there: true, picture: "x", cooldownLeft: 0.1f, cooldownTotal: total};
-        assert(Button.isLong(cooling) == (total == 6));
+        Button button;
+        SlotView cooling = {there: true, picture: "x", cooldownLeft: 0.1f, cooldownTotal: total}, shared_ = {there: true, picture: "x", cooldownLeft: 0.9f, cooldownTotal: 1};
+        button.follow(cooling, 0.1f);
+        assert(button.stamp == 0);
+        button.follow(shared_, 0.1f);           // it ends while the global one runs
+        assert((button.stamp > 0) == (total == 6));
+        button.follow(cooling, 0.1f);
+        button.clear();
+        button.follow(shared_, 0.1f);
+        assert(button.stamp == 0);
     }
 }

@@ -237,7 +237,7 @@ kind = frame
 strata = low
 size = 284, 86
 point = topLeft
-offset = 20, -340
+offset = 20, -250
 text = Your side
 
 [enemies_root]
@@ -247,7 +247,7 @@ kind = frame
 strata = low
 size = 284, 86
 point = topRight
-offset = -200, -340
+offset = -200, -250
 text = The other side
 
 [castBar_root]

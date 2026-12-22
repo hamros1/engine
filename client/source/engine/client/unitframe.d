@@ -45,7 +45,7 @@ package struct UnitFrame
         unit = UnitView.init;
         ui[root].shown = unit.there = view.there;
         if (!view.there)
-            return;
+            return forget();
         static foreach (part; ["unit", "alive", "health", "maxHealth", "maxPower", "powerShare", "powerColour", "secondaryShare", "secondaryLabel", "secondaryColour"])
             mixin("unit." ~ part ~ " = view." ~ part ~ ";");
         this.side = side;
@@ -58,6 +58,12 @@ package struct UnitFrame
             ui[secondaryText].text = view.secondaryLabel;
         if (mirrored)
             ui[dead].shown = !view.alive;
+    }
+
+    /// Whoever comes next, or comes back, has not been struck.
+    void forget()
+    {
+        bar = Health.init;
     }
 
     /// The places are those of the last layout.

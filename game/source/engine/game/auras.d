@@ -190,9 +190,16 @@ void applyAura(World world, UnitId caster, ref Unit target, const ref SpellDef s
         if (target.body_.travel.remaining)
             endTravel(target.body_);
     }
-    if (target.isCasting && (hasAura(world, target, AuraKind.stun) || hasAura(world, target, AuraKind.pacifySilence)
-        || hasAura(world, target, AuraKind.silence) && world.rules.spell(target.cast_.spell).flags.has(SpellFlag.silenceable)))
-        stopCast(world, target, caster);
+    if (target.isCasting)
+        foreach (kind; [AuraKind.stun, AuraKind.pacifySilence, AuraKind.silence])
+            if (hasAura(world, target, kind) && endsCast(kind, world.rules.spell(target.cast_.spell)))
+                return stopCast(world, target, caster);
+}
+
+/// Does an aura of this kind stop its unit while that casts this?
+bool endsCast(AuraKind kind, const ref SpellDef running) pure @safe
+{
+    return kind == AuraKind.stun || kind == AuraKind.pacifySilence || kind == AuraKind.silence && running.flags.has(SpellFlag.silenceable);
 }
 
 /// What the class always has. It is there from the start, so nobody is told.

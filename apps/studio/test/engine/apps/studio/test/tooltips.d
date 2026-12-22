@@ -324,7 +324,7 @@ unittest // Hit test after layout, including resize, empty slots, hiding the cur
     {
         hud.pointerPosition = controls.pointerPosition;
         hud.show(models.view(w, first, target, UnitId.init, bar, PlateChoice(false)), 0);
-        return hud.draw(Mat4.init, unit => Vec3.init, models).quads;
+        return hud.draw(Mat4.init, unit => Vec3.init, models).quads.dup;         // the next picture uses the same memory
     }
     auto look(float x, float y, UnitId target = other)
     {

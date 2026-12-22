@@ -26,7 +26,7 @@ import engine.client.worldtext : forceOf, Number;
 import engine.core.input : InputEvent;
 import engine.core.math : Mat4, Vec2, Vec3, Vec4;
 import engine.game.defs : ClassId;
-import engine.scene.flat : DrawList, FlatVertex;
+import engine.scene.flat : DrawList, FlatVertex, Quad;
 import engine.scene.font : Font;
 import engine.scene.frame : AssetId;
 import engine.ui.defs;
@@ -76,7 +76,8 @@ final class Hud
     private Aura[] playerAuras;
     private ErrorLines errors;
     private Number[] numbers;
-    private FlatVertex[] flying;            /// used again in every picture
+    private FlatVertex[] flying;            /// used again in every picture, as the next
+    private Quad[] pieces;
     private uint numbered;                  /// how many there have been
     float unquiet = 1;                      /// the player's setting for shaking
     private Plates plates;
@@ -154,14 +155,12 @@ final class Hud
         foreach (part; hit)
             ui[part].text = null;
         ownCast.state = target.cast_.state = focus.cast_.state = CastBar.State.idle;
+        forgetHealth();
         plates.clear();
         friends.clear();
         enemies.clear();
         foreach (ref button; buttons)
-        {
-            button.pressed = 0;
-            button.glow(false, 0);
-        }
+            button.clear();
     }
 
     /// Something that flies up over a place in the world. Percent is the share of all health that it takes, 0 for a word.
@@ -196,10 +195,20 @@ final class Hud
         return places;
     }
 
-    /// The units on the plates have new numbers, 0 for whoever left.
+    /// The units have new numbers, 0 for whoever left.
     void renumber(scope uint delegate(uint unit) now)
     {
         plates.renumber(now);
+        forgetHealth();
+        friends.renumbered();
+        enemies.renumbered();
+    }
+
+    private void forgetHealth()
+    {
+        player.forget();
+        target.frame.forget();
+        focus.frame.forget();
     }
 
     /// On the plate, and on the small frame.
@@ -360,7 +369,7 @@ final class Hud
         numbers = left;
     }
 
-    /// The numbers lie under the plates, and those under the frames. Projection is the one that the world was drawn with, and nameOf gives the
+    /// The numbers lie under the plates, and those under everything else. Projection is the one that the world was drawn with, and nameOf gives the
     /// point over a unit's head where its name belongs.
     DrawList draw(const Mat4 projection, scope Vec3 delegate(uint unit) nameOf, Models models = null)
     {
@@ -373,15 +382,20 @@ final class Hud
             one.drawStar(flying, unquiet);
         foreach (ref one; numbers)
             one.draw(flying, unquiet);
-        const over = ui.draw.quads;
+        const lowTriangles = flying.length;
+        const over = ui.draw;
+        pieces.length = 0;
+        pieces.assumeSafeAppend;
+        pieces ~= over.quads[0 .. over.lowQuads];
         player.draw(ui, flying, unquiet);
         foreach (frame; [&target, &focus])
             frame.draw(ui, flying, unquiet);
         foreach (side; [&friends, &enemies])
             side.draw(ui, flying, unquiet);
         ownCast.draw(ui, flying);
-        const icons = drawButtons(ui, buttons, flying, colour("casting"), colour("hostile"), unquiet);
-        auto list = DrawList(icons ~ over, flying);
+        drawButtons(ui, buttons, flying, pieces, colour("casting"), colour("hostile"), unquiet);
+        pieces ~= over.quads[over.lowQuads .. $];
+        auto list = DrawList(pieces, flying, over.lowQuads, lowTriangles);
         if (models && !carried.what)
             tooltip.showTooltip(list, ui, window, pointerPosition, models, book.under(ui, pointerPosition), talents.under(ui, pointerPosition), buttons, playerAuras, target.auras, focus.auras);
         return list;

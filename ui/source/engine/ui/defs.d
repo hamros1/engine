@@ -55,7 +55,7 @@ alias TextStyleId = Id!"text style";
     @MaxLength(24) string name;
     @MaxLength(24) string parent;
     Kind kind;
-    Strata strata;                      /// of the root; its parts share it
+    Strata strata;                      /// of the root; its parts share it, and so does a screen that is made inside it
     ubyte raise;                        /// levels above its parent, beside the one that a frame always has
     Layer layer;
     bool hidden;

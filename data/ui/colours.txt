@@ -12,9 +12,6 @@ value = 0.6, 0.6, 0.6, 1
 [error]   # UIErrorsFrame
 value = 1, 0.1, 0.1, 1
 
-[backdrop]
-value = 0, 0, 0, 0.5
-
 [health]
 value = 0, 1, 0, 1
 

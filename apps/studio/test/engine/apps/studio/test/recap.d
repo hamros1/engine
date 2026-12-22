@@ -201,7 +201,8 @@ unittest // Plain attacks count for ten seconds each, and a stun that stops a ca
     assert(view.lines.length == 1 && view.lines[0].amount == 500 && view.taken == 500);
 
     pass(60, null, use(one, 59));
-    assert(w.unit(one).isCasting);
+    import engine.game.effects : stops;
+    assert(w.unit(one).isCasting && stops(w, w.rules.spell(pin), w.unit(one)) && !stops(w, w.rules.spell(pin), w.unit(two)));
     pass(1, { trigger(w, w.unit(two), pin, one); });
     assert(!w.unit(one).isCasting);
     size_t stops;

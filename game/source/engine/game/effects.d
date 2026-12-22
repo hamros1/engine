@@ -2,7 +2,7 @@
 module engine.game.effects;
 
 import engine.core.time : fromMs;
-import engine.game.auras : removeAura, removeAuras;
+import engine.game.auras : endsCast, removeAura, removeAuras;
 import engine.game.cast_ : stopCast;
 import engine.game.combat : leaveCombat;
 import engine.game.damage : apply, Hit;
@@ -150,8 +150,14 @@ bool stops(const World world, const ref SpellDef by, const ref Unit target) @saf
 {
     import engine.game.channel : heldBy;
     const running = target.isCasting ? target.cast_.spell : heldBy(world, target.id).spell;
-    return running && world.rules.spell(running).flags.has(SpellFlag.silenceable) && !uninterrupted(world, target)
-        && world.rules.effectsOf(by.id).canFind!((ref row) => row.kind == EffectKind.interruptCast || row.aura == AuraKind.eats);
+    if (!running)
+        return false;
+    const what = world.rules.spell(running);
+    const open = what.flags.has(SpellFlag.silenceable) && !uninterrupted(world, target);
+    foreach (ref row; world.rules.effectsOf(by.id))
+        if (row.targets.shape == Shape.target && (row.aura && endsCast(row.aura, what) || open && (row.kind == EffectKind.interruptCast || row.aura == AuraKind.eats)))
+            return true;
+    return false;
 }
 
 /// Does something keep interrupts away from this unit now?

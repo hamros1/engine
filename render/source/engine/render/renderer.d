@@ -9,7 +9,7 @@ import engine.gpu.gpu;
 import engine.render.ground;
 import engine.render.effects : Effects;
 import engine.render.plan : Plan, Shape, View;
-import engine.scene.flat : DrawList, FlatVertex;
+import engine.scene.flat : DrawList, FlatVertex, Quad;
 import engine.scene.frame : AssetId, Frame, GroundMark;
 
 /// The same block as in shared.glsl.
@@ -274,23 +274,38 @@ final class Renderer
                 shapeData[i] = FlatVertex(Vec2(corner.place.x * x - 1, 1 - corner.place.y * y), corner.colour);
             gpu.replace(shapeVertices, shapeData);
             gpu.replace(shapeIndices, shapeOrder);
-            Draw what = {indices: shapeIndices, indexCount: cast(uint) shapeData.length};
-            what.vertices = (&shapeVertices)[0 .. 1];
-            gpu.draw(shapes, what);
-            draws++;
         }
-        if (list.quads.length == 0)
-            return;
-        flatData.length = list.quads.length;
-        foreach (i, ref quad; list.quads)
-            flatData[i] = FlatData(Vec4(quad.place.x * x - 1, 1 - quad.place.y * y, quad.place.z * x - 1, 1 - quad.place.w * y), quad.part,
-                quad.colour, Vec2(quad.picture.value != 0, quad.sweep));
-        gpu.replace(flats, flatData);
-        for (size_t first = 0, next; first < list.quads.length; first = next)
+        if (list.quads.length)
         {
-            const quad = list.quads[first];
+            flatData.length = list.quads.length;
+            foreach (i, ref quad; list.quads)
+                flatData[i] = FlatData(Vec4(quad.place.x * x - 1, 1 - quad.place.y * y, quad.place.z * x - 1, 1 - quad.place.w * y), quad.part,
+                    quad.colour, Vec2(quad.picture.value != 0, quad.sweep));
+            gpu.replace(flats, flatData);
+        }
+        drawShapes(0, list.lowTriangles);
+        drawQuads(list.quads, 0, list.lowQuads);
+        drawShapes(list.lowTriangles, list.triangles.length);
+        drawQuads(list.quads, list.lowQuads, list.quads.length);
+    }
+
+    private void drawShapes(size_t from, size_t to)
+    {
+        if (from == to)
+            return;
+        Draw what = {indices: shapeIndices, firstIndex: cast(uint) from, indexCount: cast(uint)(to - from)};
+        what.vertices = (&shapeVertices)[0 .. 1];
+        gpu.draw(shapes, what);
+        draws++;
+    }
+
+    private void drawQuads(const Quad[] quads, size_t from, size_t to)
+    {
+        for (size_t first = from, next; first < to; first = next)
+        {
+            const quad = quads[first];
             next = first + 1;
-            while (next < list.quads.length && list.quads[next].picture == quad.picture && list.quads[next].adds == quad.adds)
+            while (next < to && quads[next].picture == quad.picture && quads[next].adds == quad.adds)
                 next++;
             const picture = quad.picture in textures;
             if (quad.picture.value && !picture)

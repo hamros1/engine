@@ -7,8 +7,9 @@ import engine.scene.font : Font;
 import engine.scene.frame : AssetId;
 import engine.ui.defs;
 import engine.ui.layout : Anchor, arrange, Box;
+import engine.ui.scale : pixelsInWorld, pixelsPerUnit;
 import engine.ui.wrap : wrapText;
-import std.algorithm : clamp, max, min, sort, SwapStrategy;
+import std.algorithm : max, min, sort, SwapStrategy;
 import std.math : round;
 
 /// Names a widget. One that was removed is never found again.
@@ -39,24 +40,11 @@ struct Widget
     private const(WidgetDef)* def;
     private uint parent, root;
     private uint[2] to;
+    private Strata strata;          /// that of the screen it was made in, if any
     private uint age, level;
     private bool used;
     private Vec4 place;
     private float letters = 1;      /// times the size that its font was made for
-}
-
-/// Units to the pixels of a window that is this high: WoW's automatic scale, at least 0.9 of the height. A player's own choice comes with the settings.
-float pixelsPerUnit(float windowHeight) pure nothrow @nogc @safe
-{
-    return windowHeight / 768 * clamp(768 / windowHeight, 0.9f, 1.0f);
-}
-
-/// Pixels of a unit for what hangs over units in the world.
-float pixelsInWorld(float width, float height) pure nothrow @nogc @safe
-{
-    import std.math : sqrt;
-
-    return sqrt(width * width + height * height) / 1280;
 }
 
 final class Ui
@@ -118,6 +106,7 @@ final class Ui
             else
                 widget.parent = def.parent == "" ? root : find(made, def, def.parent);
             widget.root = root;
+            widget.strata = index != root ? widgets[root].strata : parent ? widgets[widget.parent].strata : def.strata;
             widget.shown = !def.hidden;
             widget.alpha = def.alpha;
             widget.size = def.size;
@@ -227,7 +216,7 @@ final class Ui
     private uint rank(uint index) const
     {
         const def = widgets[index].def;
-        return widgets[widgets[index].root].def.strata << 24 | widgets[index].level << 8 | def.layer << 4 | (def.kind == Kind.text);
+        return widgets[index].strata << 24 | widgets[index].level << 8 | def.layer << 4 | (def.kind == Kind.text);
     }
 
     ref const(Font) fontOf(WidgetId id) const return
@@ -241,7 +230,7 @@ final class Ui
         return pixels;
     }
 
-    /// Finds every place and gives the picture of all that shows, from back to front.
+    /// Finds every place and gives the picture of all that shows, from back to front. What hangs in the world is the low part.
     DrawList draw()
     {
         auto boxes = new Box[widgets.length];
@@ -301,9 +290,14 @@ final class Ui
 
         order.sort!((a, b) => rank(a) < rank(b), SwapStrategy.stable);
         Quad[] quads;
+        size_t low;
         foreach (index; order)
+        {
             show(widgets[index], alphas[index], quads);
-        return DrawList(quads);
+            if (widgets[index].strata == Strata.world)
+                low = quads.length;
+        }
+        return DrawList(quads, null, low);
     }
 
     private void show(const Widget widget, float alpha, ref Quad[] quads) const

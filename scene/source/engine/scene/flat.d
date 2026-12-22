@@ -24,5 +24,6 @@ struct FlatVertex
 struct DrawList
 {
     const(Quad)[] quads;
-    const(FlatVertex)[] triangles;      /// they lie under all rectangles, three corners each
+    const(FlatVertex)[] triangles;      /// they lie under the rectangles, three corners each
+    size_t lowQuads, lowTriangles;      /// so many of the first lie under all the rest, again the triangles under the rectangles
 }

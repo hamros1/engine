@@ -170,7 +170,7 @@ int main(string[] arguments)
         loadPictures(renderer, files, looks);
         auto hud = hudOf(looks, content);
         auto fonts = FontMaker(renderer, files, looks.textStyles);
-        fonts.fit(hud, window.width, window.height, connected);
+        fonts.fit(hud, window.width, window.height);
         auto mixer = new Mixer;
         auto speaker = speakerOf(mixer, files, looks);
         Online online;
@@ -229,7 +229,7 @@ int main(string[] arguments)
                 loudspeakers.close();
         run(window, gpu, renderer, frame, (event) => fight.handle(event), (seconds) {
             window.captureMouse(fight.wantsMouse);
-            fonts.fit(hud, window.width, window.height, connected);
+            fonts.fit(hud, window.width, window.height);
             fight.advance(seconds, [window.width, window.height]);
             fight.show(frame, place.instances, float(window.width) / max(window.height, 1));
         }, () => fight.over(frame.camera.projection(float(window.width) / max(window.height, 1))), online);
