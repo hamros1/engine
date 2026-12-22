@@ -126,11 +126,11 @@ unittest // Cleanse and Calm take two magic effects of enemies, the newest first
     foreach (which; [cleanse, calm])
     {
         auto w = team(which == cleanse ? healer : support);
-        trigger(w, w.unit(friend), ward, friend);
         foreach (spell; [rend, SpellId(117), SpellId(58), SpellId(142)])        // Rend, Virus, Infest, Silence
             foreach (_; 0 .. 20)
                 if (!has(w, friend, spell))
                     trigger(w, w.unit(enemy), spell, friend);
+        trigger(w, w.unit(friend), ward, friend);       // the newest of all, but from a friend
         run(w, 1, on(friend, which));
         assert(!has(w, friend, SpellId(142)) && !has(w, friend, SpellId(58)));
         assert(has(w, friend, SpellId(117)) && has(w, friend, rend) && has(w, friend, ward));

@@ -17,3 +17,9 @@ id = 3
 resetMs = 15000
 limitMs = 10000
 shares = 1, 0.5, 0.25
+
+[silence]
+id = 4
+resetMs = 15000
+limitMs = 10000
+shares = 1, 0.5, 0.25

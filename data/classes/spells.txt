@@ -768,6 +768,7 @@ flags = silenceable
 id = 142
 schools = shadow
 defense = magic
+diminishing = silence
 globalCooldownMs = 0
 cooldownMs = 25000
 range = 30

@@ -227,6 +227,25 @@ unittest // A mark that is added does not put off when the others hurt: one tick
     assert(ticks == 1, text(ticks));
 }
 
+unittest // Silence lasts 3 s, then 1.5, then 0.75, and the fourth does nothing: 180, 90 and 45 steps.
+{
+    import engine.game.launch : trigger;
+    auto w = pair(hexer, melee, 10);
+    foreach (steps; [180, 90, 45])
+    {
+        foreach (_; 0 .. 30)
+            if (!has(w, two, silence))
+                trigger(w, w.unit(one), silence, two);
+        play(w, steps - 1);
+        assert(has(w, two, silence), text(steps));
+        play(w, 2);
+        assert(!has(w, two, silence), text(steps));
+    }
+    foreach (_; 0 .. 30)
+        trigger(w, w.unit(one), silence, two);
+    assert(!has(w, two, silence));
+}
+
 unittest // A Circle that misses leaves the mark and pays nothing, and a Seal that misses does not pull.
 {
     int circles, seals;

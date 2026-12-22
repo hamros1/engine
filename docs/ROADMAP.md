@@ -53,7 +53,8 @@ Then each row below is a small batch of its own.
 12. **Built 22 December 2026, to be played:** the curse user, melee (`curse_melee`) and caster (`curse_caster`): marks that are placed and then set off, a seal, a ring of fire, a domain. Not built: the healer, Beast, Feint and Decoy, opposite charges.
 13. **Built 22 December 2026, to be played:** the psychic, caster (`psychic_caster`). Not built: rubble as cover, a ghost to return to, wind.
 14. **Built 22 December 2026, to be played:** the curse user's healer (`curse_healer`) and the psychic's support (`psychic_support`). Not built: a friend cannot refuse Pull yet.
-15. The rest, in the order of [PLANS.md](PLANS.md): control point, wind.
+15. **Next, needs answers first:** the control point. [Audit 22](audit/audit-22-objectives.md) has the research, a proposal and three questions.
+16. Wind, and what was left out above.
 
 The user wants all ideas reviewed and built as soon as possible, and bad ones removed later. [PLANS.md](PLANS.md) says for each idea what server and client need. **The user agreed to this order and to its four drops on 22 December 2026,** and the same day asked Claude to work on alone, deciding, building and pushing. What was chosen without asking stands in [PLANS.md](PLANS.md#6-chosen-while-the-user-was-away), to be looked through afterwards.
 

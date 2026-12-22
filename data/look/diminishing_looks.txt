@@ -11,3 +11,7 @@ picture = interface/icons/ability_cheapshot
 [root]
 group = root
 picture = interface/icons/spell_frost_frostnova
+
+[silence]
+group = silence
+picture = interface/icons/spell_shadow_impphaseshift

@@ -213,7 +213,7 @@ So damage taken and damage done from two sources multiply. That matters as soon 
 - Taunt goes 65, 42, 27, 0%, only on flagged creatures (TC:Unit.cpp:8821-8836).
 - The group is computed from family bits, icon and visual ids in 300 lines (TC:SpellInfo.cpp:2250-2560); nothing is in the client.
 
-**Ours:** `diminishing_groups` with stun, opening stun and root. Bind is a root and Pin a stun, so they do not shorten each other on one target.
+**Ours:** `diminishing_groups` with stun, opening stun, root and silence (TC: DIMINISHING_SILENCE). Bind is a root and Pin a stun, so they do not shorten each other on one target.
 
 ## 14. Procs
 

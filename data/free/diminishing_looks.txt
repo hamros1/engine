@@ -8,3 +8,6 @@ picture = knocked-out-stars.rgba
 
 [root]
 picture = tentacle-strike-bone.rgba
+
+[silence]
+picture = silenced-hex.rgba

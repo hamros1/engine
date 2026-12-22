@@ -198,7 +198,8 @@ Each audit begins with what it answers. **Read the audit before writing code for
 | Gear numbers behind our stats | [12](audit/audit-12-gear.md) | Yes |
 | What WoW changed later | [13](audit/audit-13-modern.md), [18](audit/audit-18-modern-spells.md) | Yes |
 | Prediction and delay | [14](audit/audit-14-prediction.md) | Yes, without a real network |
-| Hero games; WildStar; bosses as ideas | [16](audit/audit-16-hero-games.md), [19](audit/audit-19-wildstar.md), [17](audit/audit-17-npc-spells.md) | Partly: objectives, respawn, ultimates. **Do before the control point** |
+| Hero games; WildStar; bosses as ideas | [16](audit/audit-16-hero-games.md), [19](audit/audit-19-wildstar.md), [17](audit/audit-17-npc-spells.md) | Yes for builds. How often ultimates come: only by playing |
+| Objectives, coming back to life | [22](audit/audit-22-objectives.md) | Yes. **Its proposal needs the user's answer before the control point** |
 | Free assets | [4b](audit/step-4b.md), [list](audit/step-4b-assets.md), [4c](audit/step-4c.md) | Yes |
 | Storage: tables, migrations, backups | SERVER.md | Partly. **Do before storage** |
 | Cheating | [3 §2](audit/audit-3-world.md) | Partly |
