@@ -125,14 +125,13 @@ private void layAround(World world, const ref Unit owner, const ref SpellZoneDef
 void updateZones(World world)
 {
     const now = world.now;
-    auto over = world.zones.filter!(zone => zone.ends <= now && world.unit(zone.owner).alive).array;
+    auto over = world.zones.filter!(zone => zone.ends <= now || !world.unit(zone.owner).alive).array;
     world.zones = world.zones.filter!(zone => zone.ends > now && world.unit(zone.owner).alive).array;
     foreach (zone; over)
     {
-        spring(world, zone);
-        const def = world.rules.zone(zone.def);
-        if (def.returns)                // nobody came back to it
-            startCooldown(world, world.unit(zone.owner), world.rules.spell(def.spell));
+        if (world.unit(zone.owner).alive)
+            spring(world, zone);
+        lose(world, zone);
     }
     leaveBound(world);
     foreach (ref unit; world.units)
@@ -168,6 +167,38 @@ void updateZones(World world)
             else if (unit.id == zone.owner)
                 trigger(world, *unit, def.ownerSpell, unit.id);
         }
+    }
+}
+
+/// The place is gone, and nobody came back to it. Only now does the cooldown of such a spell begin.
+private void lose(World world, const Zone zone)
+{
+    const def = world.rules.zone(zone.def);
+    if (def.returns)
+        startCooldown(world, world.unit(zone.owner), world.rules.spell(def.spell));
+}
+
+/// All places of somebody who leaves or is brought back, without their last spell, as in WoW's RemoveAllDynObjects.
+package void loseAll(World world, UnitId owner)
+{
+    auto lost = world.zones.filter!(zone => zone.owner == owner).array;
+    world.zones = world.zones.filter!(zone => zone.owner != owner).array;
+    foreach (zone; lost)
+        lose(world, zone);
+}
+
+/// Whoever comes, leaves or is brought back has not stepped over an edge. From here on they are where they are now.
+package void appear(World world, const ref Unit unit)
+{
+    const id = unit.id;
+    foreach (ref zone; world.zones)
+    {
+        const def = world.rules.zone(zone.def);
+        if (!def.crossSpell)
+            continue;
+        zone.within = zone.within.filter!(other => other != id).array;
+        if (isEnemyIn(def, zone, unit))
+            zone.within ~= id;
     }
 }
 
@@ -226,9 +257,14 @@ private immutable(UnitId)[] enemiesIn(const World world, const ref Zone zone)
     const def = world.rules.zone(zone.def);
     if (def.crossSpell)
         foreach (ref unit; world.units)
-            if (unit.alive && unit.side != zone.side && inside(def, zone, unit.body_.position))
+            if (isEnemyIn(def, zone, unit))
                 found ~= unit.id;
     return found;
+}
+
+private bool isEnemyIn(const ref SpellZoneDef def, const ref Zone zone, const ref Unit unit)
+{
+    return unit.alive && unit.side != zone.side && inside(def, zone, unit.body_.position);
 }
 
 /// Time is up: it takes hold of whoever is still inside.

@@ -576,6 +576,9 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
   whose line lies there already goes on, since it no longer asks for its target. As WoW: `Unit::CleanupBeforeRemoveFromMap`, `Spell::update` in the emulators.
 - **What it has left on others** runs to its end with the numbers that it had, and gives it nothing any more: no power, no proc, no combat. TrinityCore does so for damage and healing,
   CMaNGOS only for damage, VMaNGOS for neither. Gone at once are tethers, held spells, `onePatient` and auras without an end.
+- **A place to go back to** (`returns`) is lost with its owner's death, leaving or coming back, and its cooldown begins then, as when its time runs out.
+- **What a path does to its target** ends with the path, also when its unit leaves or is brought back in the middle.
+- **Nobody who comes, leaves or is brought back steps over the edge** of a place (`crossSpell`), whichever side of it they are on afterwards.
 - **Its place** is given again after 30 s (ours) and once no aura names it, with the next *life* in the id. So an old id never means the newcomer.
 - **`World.restore`** is coming back to life: the same person with the same id, full health, the power that they started with and no auras. As in WoW, talents and cooldowns stay, and
   nothing that was aimed at them before hits them now. When it happens is not decided here.

@@ -203,6 +203,30 @@ struct ClientState
                 if (aura.data.caster == m.unit)
                     aura.data.caster = 0;
         }
+        // Another one can take the number before this step is shown. What was heard is not about them.
+        void forget(ref ushort number)
+        {
+            if (number == m.unit)
+                number = 0;
+        }
+        foreach (ref hit; world.hits)
+        {
+            forget(hit.source);
+            forget(hit.target);
+        }
+        foreach (ref end; world.ended)
+        {
+            forget(end.caster);
+            forget(end.target);
+            forget(end.by);
+        }
+        foreach (ref change; world.removed)
+        {
+            forget(change.unit);
+            forget(change.caster);
+        }
+        foreach (ref gone; world.zonesGone)
+            forget(gone.by);
         if (m.unit == world.area.you)
             world.own = null;
     }

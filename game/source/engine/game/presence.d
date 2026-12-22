@@ -9,12 +9,13 @@ import engine.game.channel : letGo;
 import engine.game.combat : leaveCombat;
 import engine.game.defs;
 import engine.game.events : AuraEnd;
+import engine.game.launch : endReach;
 import engine.game.stats : refreshStats;
 import engine.game.talents : spellOf;
 import engine.game.tether : tetherOf;
 import engine.game.unit;
 import engine.game.world : World;
-import engine.game.zones : zoneOf;
+import engine.game.zones : appear, loseAll, zoneOf;
 import std.algorithm : canFind, filter;
 import std.array : array;
 
@@ -32,6 +33,7 @@ package UnitId spawn(World world, ClassId class_, ubyte level, ubyte side, Body 
         world.units ~= unit;
     else
         world.units[unit.id.place - 1] = unit;
+    appear(world, unit);
     return unit.id;
 }
 
@@ -88,6 +90,7 @@ in (world.exists(id))
         body_.travel.serial = old.body_.travel.serial;      // the next path must not look like an earlier one
         begin(world, unit, body_);
         *old = unit;
+        appear(world, unit);
     });
 }
 
@@ -112,7 +115,7 @@ in (world.exists(id))
         unit.pendingForce = PendingForce.init;
         unit.thrown = Thrown.init;
         unit.rush = Rush.init;
-        unit.reaching = Reaching.init;
+        appear(world, *unit);
     });
 }
 
@@ -125,7 +128,8 @@ private void part(World world, ref Unit unit)
     letGo(world, id);
     leaveCombat(world, unit);
     world.projectiles = world.projectiles.filter!(shot => shot.target != id).array;
-    world.zones = world.zones.filter!(zone => zone.owner != id).array;      // without their last spell, as in WoW's RemoveAllDynObjects
+    loseAll(world, id);
+    endReach(world, unit);
     foreach (ref other; world.units)
     {
         if (other.gone || other.id == id)

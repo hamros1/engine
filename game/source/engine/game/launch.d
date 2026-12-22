@@ -172,9 +172,16 @@ void reach(World world, ref Unit caster) @safe
             send(world, spell, aim(world, caster, spell, on.target, 0).filter!(shot => shot.target != caster.id).array, false);
         return;
     }
-    const spell = on.spell, from = caster.id;
-    removeAuras(world, world.unit(on.target), AuraEnd.removed, (const ref aura) => aura.spell == spell && aura.caster == from);
-    *on = Reaching.init;
+    endReach(world, caster);
+}
+
+/// The path is over, or its unit is taken off it.
+package void endReach(World world, ref Unit caster) @safe
+{
+    const on = caster.reaching, from = caster.id;
+    caster.reaching = Reaching.init;
+    if (on.spell)
+        removeAuras(world, world.unit(on.target), AuraEnd.removed, (const ref aura) => aura.spell == on.spell && aura.caster == from);
 }
 
 void updateProjectiles(World world) @safe
