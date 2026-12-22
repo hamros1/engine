@@ -100,6 +100,7 @@ final class MatchView
     {
         world.events = null;
         launchRequests = null;
+        const wasOver = world.ended;
         world.ended = picture.match.phase == wire.MatchPhase.over;
         world.now = world.ended ? picture.latest : Tick(max(picture.latest.number, cast(long) serverTime));
         world.lastAuraId = 0;
@@ -158,6 +159,8 @@ final class MatchView
         }
         world.zones = zonesIn(picture, world.now, id => local(id));
         events(picture);
+        if (world.ended && !wasOver)
+            world.emit(MatchEnded(picture.match.winner, picture.match.winner >= picture.match.deaths.length));
         if (attacking && (!world.unit(own).alive || !world.unit(local(attacking)).alive))
             attack(UnitId.init);
     }

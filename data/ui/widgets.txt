@@ -11,6 +11,7 @@ strata = background
 size = 232, 100
 point = topLeft
 offset = -19, -4
+text = Yourself
 
 [player_back]
 screen = player
@@ -234,6 +235,7 @@ strata = low
 size = 232, 100
 point = topLeft
 offset = 250, -4
+text = Target
 
 [target_back]
 screen = target
@@ -424,6 +426,7 @@ strata = low
 size = 232, 100
 point = topLeft
 offset = 250, -240
+text = Focus
 
 [castBar_root]
 screen = castBar
@@ -434,6 +437,7 @@ hidden = true
 size = 195, 13
 point = bottom
 offset = 0, 55
+text = Cast
 
 [castBar_back]
 screen = castBar
@@ -644,6 +648,7 @@ strata = medium
 size = 498, 36
 point = bottom
 offset = 0, 4
+text = Action bar
 
 [actionButton_root]
 screen = actionButton
@@ -1227,7 +1232,7 @@ kind = frame
 strata = dialog
 hidden = true
 clickable = true
-size = 195, 222
+size = 195, 256
 point = center
 
 [menu_edge]
@@ -1294,13 +1299,22 @@ point = top
 offset = 0, -144
 text = Key bindings
 
+[menu_move]
+screen = menu
+name = move
+kind = frame
+size = 144, 24
+point = top
+offset = 0, -178
+text = Move the interface
+
 [menu_leave]
 screen = menu
 name = leave
 kind = frame
 size = 144, 24
 point = top
-offset = 0, -178
+offset = 0, -212
 text = Leave
 
 [keys_root]
@@ -2246,3 +2260,261 @@ raise = 2
 layer = overlay
 point = center
 style = count
+
+# While the player moves the parts of the interface, each lies under a cover. Ours
+[moveCover_root]
+screen = moveCover
+name = root
+kind = frame
+strata = dialog
+hidden = true
+clickable = true
+point = topLeft
+
+[moveCover_edge]
+screen = moveCover
+name = edge
+kind = picture
+fill = true
+colour = title
+alpha = 0.35
+
+[moveCover_title]
+screen = moveCover
+name = title
+kind = text
+layer = artwork
+point = center
+style = medium
+
+[moveHelp_root]
+screen = moveHelp
+name = root
+kind = frame
+strata = dialog
+hidden = true
+size = 420, 30
+point = top
+offset = 0, -130
+
+[moveHelp_edge]
+screen = moveHelp
+name = edge
+kind = picture
+fill = true
+colour = grey
+
+[moveHelp_back]
+screen = moveHelp
+name = back
+kind = picture
+layer = border
+point = topLeft
+offset = 1, -1
+point2 = bottomRight
+offset2 = -1, 1
+colour = panel
+
+[moveHelp_line]
+screen = moveHelp
+name = line
+kind = text
+layer = artwork
+point = center
+style = small
+text = Drag to move, right click to put back, Escape when done
+
+# The last seconds of a match. The window grows with its rows. All ours
+[recap_root]
+screen = recap
+name = root
+kind = frame
+strata = high
+hidden = true
+size = 360, 44
+point = left
+offset = 16, 0
+
+[recap_edge]
+screen = recap
+name = edge
+kind = picture
+fill = true
+colour = grey
+
+[recap_back]
+screen = recap
+name = back
+kind = picture
+layer = border
+point = topLeft
+offset = 1, -1
+point2 = bottomRight
+offset2 = -1, 1
+colour = panel
+
+[recap_title]
+screen = recap
+name = title
+kind = text
+layer = artwork
+point = top
+offset = 0, -14
+style = medium
+
+[recap_total]
+screen = recap
+name = total
+kind = text
+layer = artwork
+point = topLeft
+offset = 14, 0
+style = small
+side = left
+
+[recap_hint]
+screen = recap
+name = hint
+kind = text
+layer = artwork
+point = topLeft
+offset = 14, 0
+style = small
+side = left
+colour = title
+
+[recap_won]
+screen = recap
+name = won
+kind = text
+hidden = true
+point = top
+style = small
+text = You won
+
+[recap_lost]
+screen = recap
+name = lost
+kind = text
+hidden = true
+point = top
+style = small
+text = You lost
+
+[recap_draw]
+screen = recap
+name = draw
+kind = text
+hidden = true
+point = top
+style = small
+text = Nobody won
+
+[recap_sum]
+screen = recap
+name = sum
+kind = text
+hidden = true
+point = top
+style = small
+text = In the last {seconds} s you took {taken} and dealt {dealt}
+
+[recap_unused]
+screen = recap
+name = unused
+kind = text
+hidden = true
+point = top
+style = small
+text = You still had: {spells}
+
+[recap_attack]
+screen = recap
+name = attack
+kind = text
+hidden = true
+point = top
+style = small
+text = Attack
+
+[recap_absorbed]
+screen = recap
+name = absorbed
+kind = text
+hidden = true
+point = top
+style = small
+text = {amount} absorbed
+
+[recap_held]
+screen = recap
+name = held
+kind = text
+hidden = true
+point = top
+style = small
+text = held for {seconds} s
+
+[recap_interrupted]
+screen = recap
+name = interrupted
+kind = text
+hidden = true
+point = top
+style = small
+text = stopped {spell}
+
+[recap_before]
+screen = recap
+name = before
+kind = text
+hidden = true
+point = top
+style = small
+text = -{seconds} s
+
+[recapRow_root]
+screen = recapRow
+name = root
+kind = frame
+strata = high
+size = 332, 20
+point = topLeft
+offset = 14, 0
+
+[recapRow_before]
+screen = recapRow
+name = before
+kind = text
+layer = artwork
+point = left
+style = small
+side = left
+
+[recapRow_icon]
+screen = recapRow
+name = icon
+kind = picture
+layer = artwork
+size = 18, 18
+point = left
+offset = 52, 0
+
+[recapRow_what]
+screen = recapRow
+name = what
+kind = text
+layer = artwork
+point = left
+offset = 78, 0
+style = small
+side = left
+
+[recapRow_amount]
+screen = recapRow
+name = amount
+kind = text
+layer = artwork
+point = right
+style = small
+side = right

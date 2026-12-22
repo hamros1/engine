@@ -87,6 +87,28 @@ struct BookView
     }
 }
 
+/// Something in the last seconds of a match.
+struct RecapLine
+{
+    enum Kind : ubyte { damage, absorbed, held, interrupted }
+
+    Kind kind;
+    bool mine;                      /// the player did it, and did not suffer it
+    float before = 0;               /// seconds to the end
+    string title, picture;          /// both empty for an auto attack
+    float amount = 0;               /// health, or seconds
+    string stopped;                 /// what was interrupted
+}
+
+struct RecapView
+{
+    bool won, draw;
+    int seconds;
+    RecapLine[] lines;
+    int taken, dealt;
+    string[] unused;                /// defences that could have been used
+}
+
 /// One talent of a row.
 struct TalentView
 {

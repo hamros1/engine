@@ -45,7 +45,7 @@ Then each row below is a small batch of its own.
 4. **Built 22 December 2026, to be played:** Impale and Open Core against a wall, Overgrowth grabs, Harden fills Strain.
 5. **Built 22 December 2026, to be played, ground zones, first half:** Open Core as a line, the pieces of a broken Harden.
 6. **Built 22 December 2026, to be played:** talents. N opens the window. Rows open at 0, 20 and 40 s. The caster's Lunge to an ally waits for step 10.
-7. The fight interface, from the addons in [IDEAS.md](IDEAS.md): frames for allies and enemies, stuns and roots, diminishing returns, casts. Here the bar itself also becomes movable.
+7. **Built 22 December 2026, to be played:** the fight interface. Stuns, roots and locks large on portrait and plate, how much shorter the next one is, casts on every plate, the last ten seconds at the end, and parts that can be moved (Escape menu). Frames for allies and all enemies wait for 2v2.
 8. Tethers and charges: the snapping tether, The Hunt, Break free.
 9. Heat, and with it the first new character: the machine body, melee.
 10. Healing, the living weapon's healer and 2v2 with computer players.

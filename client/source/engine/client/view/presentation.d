@@ -42,7 +42,7 @@ final class Presentation
     private Vec3[] positions;
     private Candidate[] candidates;
     PickFrame displayed;
-    private const Looks looks;
+    const Looks looks;
     Hud hud;
     private Vec3[] heads;         /// where each unit's name belongs, as of the last picture
     private const string circle;    /// the picture under the target

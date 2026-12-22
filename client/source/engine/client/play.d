@@ -7,6 +7,7 @@ import engine.client.input.bindings : Modifier;
 import engine.client.hud : Spot;
 import engine.client.macros : Macros;
 import engine.client.macrouse : MacroUse;
+import engine.client.recap : Recap;
 import engine.client.talentwindow : TalentWindow;
 import engine.client.targeting : candidatesOf, Targeting;
 import engine.client.view.presentation : Presentation;
@@ -42,6 +43,8 @@ final class Play
     package bool canStop;       /// a cast of the player
     private Command[] waiting;
     private TalentId[] wishes;      /// for every class
+    private Recap recap;
+    private float over = 0;         /// seconds since the end of the match
     private Spot[MouseButton.max + 1] taken;    /// by the interface, from the press to the release
     private float[2] pressedAt = 0; /// the left button
     private bool mayDrag;           /// since then, and an ability is under it
@@ -76,6 +79,8 @@ final class Play
         const unit = &world.unit(own);
         bar = bars.of(unit.class_, unit.level, start, world.rules, macros);
         presentation.hud.beginMacros(unit.class_);
+        recap = Recap.init;
+        over = 0;
         foreach (id; wishes)
             give(ChooseTalent(id));
     }
@@ -399,6 +404,7 @@ final class Play
     void describe(const ref GameEvent event)
     {
         presentation.describe(event, targeting.target, targeting.focus);
+        recap.heard(world, own, presentation.looks, event);
         event.match!(
             (const CastFailed failed) {
                 if (failed.caster == own)
@@ -412,6 +418,10 @@ final class Play
     void observe(float facing, float seconds)
     {
         presentation.observe(actions.controls, facing);
+        recap.watch(world, own);
+        enum float pause = 1;       // ours: the last blow is seen before the window comes
+        if (recap.isOver && over < pause && (over += seconds) >= pause)
+            presentation.hud.showRecap(recap.view(presentation.looks));
         foreach (ref result; presentation.advance(seconds))
             notices ~= Notice(result);
     }

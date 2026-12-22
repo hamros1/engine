@@ -205,6 +205,8 @@ final class Models
         import engine.game.talents : opensAt;
         import std.algorithm : canFind;
         TalentRowView[] rows;
+        if (world.ended)
+            return rows;
         foreach (ref row; world.rules.tables.talentRows)
         {
             const opens = opensAt(world.rules, row.id);

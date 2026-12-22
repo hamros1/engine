@@ -94,7 +94,7 @@ From the user's three studies of 21 December 2026 (forums, patch notes and ladde
 The user asked on 21 December 2026 how to build these in. Everybody gets the same information, settings change only size and place, and the server never sends what a player could not have seen. The body shows it first, icons the rest.
 
 The code of all eight was read on 21 December 2026. They need lists of 130 to 1,000 spells and guess what the game hides; most of their faults are wrong guesses. Our rows and server know both, so four pieces are enough:
-**an importance for each effect** (display only), **the state of diminishing returns**, **how long an interrupt locks**, and **a short history of what was seen**, which also feeds "say why". Check first whether WoW's reset was exactly 15 s or 15 to 20: the addons disagree.
+**an importance for each effect** (display only), **the state of diminishing returns**, **how long an interrupt locks**, and **a short history of what was seen**, which also feeds "say why". We use 15 s from the end of the last one, as the emulators do. The addons disagree, from 15 to 20. The first, second and last are built; opponents' cooldowns are still the user's to decide.
 
 | Addon | For us | When |
 |---|---|---|

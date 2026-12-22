@@ -13,7 +13,9 @@ import engine.client.macrowindow : MacroWindow;
 import engine.client.menu : Menu;
 import engine.client.models : Models;
 import engine.client.otherframe : OtherFrame;
+import engine.client.places : Places;
 import engine.client.plates : Plates;
+import engine.client.recapwindow : RecapWindow;
 import engine.client.tooltipbox : TooltipBox;
 import engine.client.spellbook : Carried, SpellBook;
 import engine.client.talentwindow : TalentWindow;
@@ -55,6 +57,8 @@ final class Hud
     SpellBook book;
     MacroWindow macros;
     TalentWindow talents;
+    Places places;
+    RecapWindow recap;
     Carried carried;                        /// the ability on the pointer
     private uint namedKeys = uint.max;      /// the change of the keys that the buttons show
     private const TextStyleId[string] styleNames;
@@ -105,7 +109,9 @@ final class Hud
         book = new SpellBook(ui);
         macros = new MacroWindow(ui, new Macros);
         talents = new TalentWindow(ui);
-        menu = new Menu(ui, bindings, book, macros, talents);
+        recap = new RecapWindow(ui);
+        places = new Places(ui, ["player", "target", "focus", "castBar", "actionBar"], [player.root, target.root, place, ownCast.root, bar]);
+        menu = new Menu(ui, bindings, book, macros, talents, places);
         carried = Carried(ui);
     }
 
@@ -139,6 +145,7 @@ final class Hud
     void clearFeedback()
     {
         errors.clear();
+        recap.close(ui);
         numbers = null;
         foreach (part; hit)
             ui[part].text = null;
@@ -204,7 +211,7 @@ final class Hud
 
     bool menuTakes(const InputEvent event, Chord chord)
     {
-        return macros.takes(ui, event) || menu.takes(ui, event, chord);
+        return places.takes(ui, event, window) || macros.takes(ui, event) || menu.takes(ui, event, chord);
     }
 
     void openMenu()
@@ -222,7 +229,8 @@ final class Hud
     /// Says whether one was open. As in WoW all go at once.
     bool closeWindows()
     {
-        const open = book.isOpen || macros.isOpen || talents.isOpen;
+        const open = book.isOpen || macros.isOpen || talents.isOpen || recap.isOpen;
+        recap.close(ui);
         talents.open(ui, false);
         book.open(ui, false);
         macros.open(ui, false);
@@ -232,6 +240,17 @@ final class Hud
     void toggleBook()
     {
         book.open(ui, !book.isOpen);
+    }
+
+    void showRecap(const RecapView view)
+    {
+        recap.open(ui, view, [colour("white"), colour("error")]);
+    }
+
+    /// The parts as the player left them.
+    void loadPlaces(string lines)
+    {
+        places.load(ui, lines);
     }
 
     void toggleTalents()
@@ -304,6 +323,7 @@ final class Hud
         carried.show(ui, view.book, pointerPosition);
         menu.show(ui, pointerPosition, [colour("white"), colour("title"), colour("grey")]);
         showPlayerAuras(ui, playerAuras, view.player.auras);
+        places.show(ui);
         errors.show(ui, seconds);
         hitAge += seconds;
         ui[hit[0]].alpha = ui[hit[1]].alpha = hitAge < 0.2f ? hitAge / 0.2f : hitAge < 0.9f ? 1 : max(0, 1 - (hitAge - 0.9f) / 0.3f);

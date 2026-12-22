@@ -388,4 +388,6 @@ On 22 December 2026 the user asked Claude to decide and build alone for some hou
 
 The caster has only Twin Lunge in the last row until Lunge can go to an ally. Each Lunge use now comes back after 15 s by itself.
 
+**Fight interface.** The most important thing on somebody is shown large over the portrait and over the head. The order: stun 5, root and lock 4, Harden 3, Overgrowth 2 (`importance` in `spell_looks`). Beside the frame stands how long the next stun or root would last: 1/2, 1/4 or 0, for 15 s after the last one. Casts are shown on all plates, not only the target's as in WoW, and in grey when nothing can interrupt them. One second after the end a window shows the last 10 s: at most 12 lines, what you took and dealt, and a defence that you could have used in the last 3 s. "Move the interface" in the Escape menu lets you drag your frame, the target, the focus, the cast bar and the action bar. The places are kept in `local/places.txt`. **Not built, yours to decide:** the opponent's cooldowns as icons.
+
 **Lines in `tools/approved.txt`,** for this order: `living_weapon_wall_hit`, `living_weapon_grab`, `living_weapon_piece`, and for the talents the names above in the form `living_weapon_fast_impale`, with `living_weapon_daze`, `living_weapon_mend` and `living_weapon_burst_root`.

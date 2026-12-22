@@ -3,6 +3,7 @@ module engine.client.menu;
 
 import engine.client.input.bindings;
 import engine.client.macrowindow : MacroWindow;
+import engine.client.places : Places;
 import engine.client.spellbook : SpellBook;
 import engine.client.talentwindow : TalentWindow;
 import engine.core.input : InputEvent, Key;
@@ -12,7 +13,7 @@ import std.array : replace;
 
 final class Menu
 {
-    private enum Does : ubyte { spellbook, talents, macros, keys, leave, reset, unbind, okay, cancel, field }
+    private enum Does : ubyte { spellbook, talents, macros, keys, move, leave, reset, unbind, okay, cancel, field }
 
     private struct Option
     {
@@ -27,6 +28,7 @@ final class Menu
     private SpellBook book;
     private MacroWindow macros;
     private TalentWindow talents;
+    private Places places;
     private WidgetId menu, keys;
     private WidgetId press, lost, bound;            /// what the line at the bottom says
     private string pressText, lostText;
@@ -35,8 +37,9 @@ final class Menu
     private string before;                          /// the keys when the screen opened
     private enum size_t nobody = size_t.max;
 
-    this(Ui ui, Bindings bindings, SpellBook book, MacroWindow macros, TalentWindow talents)
+    this(Ui ui, Bindings bindings, SpellBook book, MacroWindow macros, TalentWindow talents, Places places)
     {
+        this.places = places;
         this.talents = talents;
         this.macros = macros;
         this.book = book;
@@ -50,7 +53,7 @@ final class Menu
         pressText = ui[press].text.idup;
         lostText = ui[lost].text.idup;
         options = [option(ui, ui.part(menu, "spellbook"), Does.spellbook), option(ui, ui.part(menu, "talents"), Does.talents), option(ui, ui.part(menu, "macros"), Does.macros),
-            option(ui, ui.part(menu, "keys"), Does.keys), option(ui, ui.part(menu, "leave"), Does.leave),
+            option(ui, ui.part(menu, "keys"), Does.keys), option(ui, ui.part(menu, "move"), Does.move), option(ui, ui.part(menu, "leave"), Does.leave),
             option(ui, ui.part(keys, "reset"), Does.reset), option(ui, ui.part(keys, "unbind"), Does.unbind),
             option(ui, ui.part(keys, "okay"), Does.okay), option(ui, ui.part(keys, "cancel"), Does.cancel)];
         foreach (i, ref command; bindings.commands)
@@ -167,6 +170,10 @@ final class Menu
             before = bindings.save;
             say(ui);
             ui[keys].shown = true;
+            break;
+        case Does.move:
+            close(ui);
+            places.open(ui, true);
             break;
         case Does.leave:
             leaves = true;

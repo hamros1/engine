@@ -204,6 +204,8 @@ int main(string[] arguments)
         auto bars = barsOf(looks, content);
         bars.load(localSetting(".", "bars"));
         bars.store = (text) => keepSetting(".", "bars", text);
+        hud.loadPlaces(localSetting(".", "places"));
+        hud.places.store = (text) => keepSetting(".", "places", text);
         auto macros = macrosOf(looks, content);
         macros.load(localSetting(".", "macros"));
         macros.store = (text) => keepSetting(".", "macros", text);
