@@ -120,3 +120,20 @@ double sheltered(const World world, UnitId source, const ref Unit target)
     }
     return best;
 }
+
+/// A shield has taken so much. Part of it stays in its bearer as stacks, each worth what one stack of that aura adds. What does not fill a stack is lost.
+void store(World world, ref Unit bearer, SpellId shield, int amount)
+{
+    import engine.game.auras : applyAura;
+    import engine.game.modifiers : shareTag;
+    foreach (aura; bearer.auras.dup)
+        foreach (ref effect; aura.effects)
+        {
+            const def = world.rules.effect(effect.def);
+            if (def.aura != AuraKind.stores || !shareTag(def.affects, world.rules.spell(shield).tags))
+                continue;
+            const each = world.rules.effectsOf(def.triggerSpell)[0];
+            if (const stacks = cast(uint)(amount * effect.amount / 100 / each.min))
+                applyAura(world, bearer.id, bearer, world.rules.spell(def.triggerSpell), [AuraEffect(each.id, each.min)], 0, stacks);
+        }
+}

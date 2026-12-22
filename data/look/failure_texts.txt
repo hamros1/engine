@@ -95,3 +95,7 @@ text = You are not hurt enough
 [forbidden]  # Ours
 reason = forbidden
 text = Your vow forbids that
+
+[eaten]  # Ours
+reason = eaten
+text = Your spell was eaten

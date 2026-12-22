@@ -18,6 +18,7 @@ import engine.game.space : limitsOf;
 import engine.game.step;
 import engine.game.unit;
 import engine.game.world : World;
+import std.algorithm : find;
 import std.conv : text;
 import std.math : isClose, PI;
 import std.sumtype : match;
@@ -152,7 +153,7 @@ unittest // Impale: 1.5 s, and 6% more with a Control of 3: 1,590 ms or 96 steps
     assert(world.unit(first).isCasting && world.unit(first).cast_.ends == end);
 }
 
-unittest // Bind holds for 4 s at melee range, and with a Control of 6 for 3% less: 232 steps. Lash works during the global cooldown and locks only arcane.
+unittest // Bind holds for 4 s at melee range, and with a Control of 6 for 3% less: 232 steps. Lash works during the global cooldown and eats the Beam: its 8 s of cooldown run, and nothing is locked.
 {
     auto world = duel(melee);
     const bind = SpellId(56);
@@ -166,8 +167,7 @@ unittest // Bind holds for 4 s at melee range, and with a Control of 6 for 3% le
     assert(world.unit(first).cooldowns[0].ends == world.now + Ticks(1500));
     play(world, 1, use(first, 57), order(first, StopAttack()));
     const b = world.unit(other);
-    assert(!b.isCasting && b.lockedUntil[School.arcane] == world.now + Ticks(300));
-    assert(whyUnusable(world, b, SpellId(59)) == CastFailure.lockedOut);
+    assert(!b.isCasting && b.lockedUntil[School.arcane] <= world.now && b.cooldowns[0].ends == world.now + Ticks(480));
     assert(whyUnusable(world, b, SpellId(65)) == CastFailure.none);
     assert(world.unit(first).cooldowns[1].ends == world.now + Ticks(600));
     play(world, 230);
@@ -227,7 +227,7 @@ unittest // Pin does no damage. During the stun both the action bar and the cast
     assert(!hasAura(world, world.unit(other), AuraKind.stun));
     auto hits = play(world, 10, use(first, 65));
     assert(hits.length == 1 && hits[0].amount == 0 && hits[0].absorbed > 0);
-    assert(world.unit(other).auras[$-1].effects[0].amount == hardenFull(world) - hits[0].absorbed);
+    assert(world.unit(other).auras.find!(a => a.spell == harden)[0].effects[0].amount == hardenFull(world) - hits[0].absorbed);
     play(world, 163);
     assert(hasAura(world, world.unit(other), AuraKind.absorb));
     play(world, 1);

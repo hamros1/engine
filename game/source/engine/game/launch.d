@@ -79,7 +79,7 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
             caster.rush = Rush(id, caster.body_.travel, caster.body_.position);
         if (world.rules.effectsOf(id).length > 1)
             caster.reaching = Reaching(id, target, caster.body_.travel.serial);
-        usedInside(world, caster);
+        usedInside(world, caster, spell, cost);
         return;
     }
     if (place)
@@ -109,7 +109,7 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
     send(world, spell, shots, false);
     if (hitTarget)
         light(world, caster, spell, target);
-    usedInside(world, caster);
+    usedInside(world, caster, spell, cost);
 }
 
 /// A spell that something else sets off: no cost, no cooldown. Did it land on the target?
@@ -184,6 +184,16 @@ package void startCooldown(World world, ref Unit caster, const ref SpellDef spel
         caster.cooldowns ~= Cooldown(spell.id, now + fromMs(own));
 }
 
+/// The price of a spell that does nothing.
+package void forfeit(World world, ref Unit caster, const ref SpellDef spell) @safe
+{
+    import engine.game.uses : spendUse;
+    spend(world, caster, spell.power, min(costOf(world, caster, spell), caster.powers[spell.power].whole));
+    payHealth(world, caster, spell);
+    spendUse(world, caster, spell);
+    startCooldown(world, caster, spell);
+}
+
 /// Not damage: nothing takes it off, and nobody gains power from it.
 private void payHealth(const World world, ref Unit caster, const ref SpellDef spell) @safe
 {
@@ -211,7 +221,7 @@ private Projectile[] aim(World world, const ref Unit caster, const ref SpellDef 
         bool touches, helps;
         foreach (ref effect; effects)
         {
-            const reached = reaches(world, effect, caster, target, unit);
+            const reached = caster.powers[spell.power].whole >= effect.needsPower && reaches(world, effect, caster, target, unit);
             impact.reached ~= reached;
             touches |= reached;
             helps |= reached && (effect.targets.shape == Shape.ally || effect.targets.shape == Shape.allies);

@@ -23,6 +23,7 @@ struct Zone
     Vec3 at;                /// the middle of a circle, the beginning of a line
     float facing = 0;       /// of a line
     Tick begins, ends;      /// a cast that is delayed moves the end
+    ubyte misses, wins;     /// in a row, of its owner's luck
     immutable(UnitId)[] within;     /// enemies inside after the last step, where somebody asks who steps over the edge
 }
 
@@ -77,28 +78,32 @@ void clearCastZones(World world, UnitId owner)
         || world.rules.zone(zone.def).start != ZoneStart.beforeLaunch).array;
 }
 
-/// The aura of this spell was used up on its owner. Its pieces fall around them, on the ground and on this side of a wall.
+/// The aura of this spell was used up on its owner.
 void dropPieces(World world, const ref Unit owner, SpellId spell)
 {
-    enum float fall = 20;       // ours, yards. Below that they are gone
     foreach (ref def; world.rules.zonesOf(spell))
+        if (def.start == ZoneStart.broken && owner.alive)
+            layAround(world, owner, def);
+}
+
+/// Evenly around the owner, on the ground and on this side of a wall.
+private void layAround(World world, const ref Unit owner, const ref SpellZoneDef def)
+{
+    const turned = def.touchSpell ? 0.5f : 0;       // images leave the front free: whoever is struck there must walk into one
+    enum float fall = 20;       // ours, yards. Below that they are gone
+    const rules = world.rules.movement;
+    enum float lift = 0.1f;     // ours, so that the ball does not begin inside the ground
+    const ground = world.map.below(owner.body_.position + Vec3(0, 0, rules.bodyRadius + lift), rules.bodyRadius, fall);
+    if (!ground.found)
+        return;
+    const feet = owner.body_.position - Vec3(0, 0, ground.drop - lift);
+    foreach (i; 0 .. def.count)
     {
-        if (def.start != ZoneStart.broken || !owner.alive)
-            continue;
-        const rules = world.rules.movement;
-        enum float lift = 0.1f;     // ours, so that the ball does not begin inside the ground
-        const ground = world.map.below(owner.body_.position + Vec3(0, 0, rules.bodyRadius + lift), rules.bodyRadius, fall);
-        if (!ground.found)
-            continue;
-        const feet = owner.body_.position - Vec3(0, 0, ground.drop - lift);
-        foreach (i; 0 .. def.count)
-        {
-            const angle = owner.body_.facing + 2 * cast(float) PI * i / def.count;
-            const goal = feet + Vec3(cos(angle), sin(angle), 0) * def.away;
-            Zone zone = {id: ++world.lastZoneId, def: def.id, owner: owner.id, side: owner.side,
-                at: sweep(world.map, rules, feet, goal).end, begins: world.now, ends: world.now + fromMs(def.durationMs)};
-            world.zones ~= zone;
-        }
+        const angle = owner.body_.facing + 2 * cast(float) PI * (i + turned) / def.count;
+        const goal = feet + Vec3(cos(angle), sin(angle), 0) * def.away;
+        Zone zone = {id: ++world.lastZoneId, def: def.id, owner: owner.id, side: owner.side,
+            at: sweep(world.map, rules, feet, goal).end, begins: world.now, ends: world.now + fromMs(def.durationMs)};
+        world.zones ~= zone;
     }
 }
 
@@ -144,7 +149,9 @@ void updateZones(World world)
             }
             world.zones = world.zones.remove(i);
             world.emit(ZoneTaken(zone.id, unit.id));
-            if (unit.id == zone.owner)
+            if (def.touchSpell)
+                trigger(world, world.unit(zone.owner), def.touchSpell, unit.id);
+            else if (unit.id == zone.owner)
                 trigger(world, *unit, def.ownerSpell, unit.id);
         }
     }
@@ -154,7 +161,9 @@ void updateZones(World world)
 void layDown(World world, const ref Unit caster, SpellId spell, UnitId target)
 {
     foreach (ref def; world.rules.zonesOf(spell))
-        if (def.start == ZoneStart.launched)
+        if (def.touchSpell)
+            layAround(world, caster, def);
+        else if (def.start == ZoneStart.launched)
         {
             Zone zone = {id: ++world.lastZoneId, def: def.id, owner: caster.id, side: caster.side,
                 at: def.place == ZonePlace.target ? world.unit(target).body_.position : caster.body_.position,
@@ -255,15 +264,50 @@ private void watchEdges(World world)
     }
 }
 
-/// This unit has just used an ability. Some places make their owner's enemies pay for that.
-void usedInside(World world, ref Unit unit)
+/// This unit has just used an ability, and paid for it. Some places make their owner's enemies pay more for that, and give it back to their owner.
+void usedInside(World world, ref Unit unit, const ref SpellDef spell, int cost)
 {
+    foreach (ref zone; world.zones)
+    {
+        const def = world.rules.zone(zone.def);
+        if (def.luck && unit.id == zone.owner && spell.id != def.spell && inside(def, zone, unit.body_.position) && lucky(world, zone, def.luck))
+        {
+            giveBack(world, unit, spell, cost);
+            trigger(world, unit, def.luckSpell, unit.id);
+            break;
+        }
+    }
     foreach (zone; world.zones.dup)
     {
         const def = world.rules.zone(zone.def);
         if (def.useSpell && unit.alive && unit.side != zone.side && inside(def, zone, unit.body_.position))
             trigger(world, world.unit(zone.owner), def.useSpell, unit.id);
     }
+}
+
+/// Ours: after three misses the next always wins, and nobody wins more than three times in a row.
+private bool lucky(World world, ref Zone zone, float chance)
+{
+    enum most = 3;
+    const wins = zone.wins < most && (zone.misses >= most || world.random.percent(chance));
+    zone.wins = wins ? cast(ubyte)(zone.wins + 1) : 0;
+    zone.misses = wins ? 0 : cast(ubyte)(zone.misses + 1);
+    return wins;
+}
+
+/// As if it had not been used, but for what it did. Marks stay used up.
+private void giveBack(World world, ref Unit unit, const ref SpellDef spell, int cost)
+{
+    import engine.game.powers : gain;
+    import engine.game.uses : restoreUse;
+    foreach (ref entry; unit.cooldowns)
+        if (entry.spell == spell.id)
+            entry.ends = world.now;
+    unit.globalCooldownEnds = world.now;
+    if (spell.maxUses)
+        restoreUse(unit, spell);
+    if (cost)
+        gain(world, unit, spell.power, cost);
 }
 
 /// The target stands in something of the caster's that this spell lights.
@@ -299,7 +343,7 @@ private bool isCaught(const World world, const ref Zone zone, const ref SpellZon
 
 private bool mayTake(const World world, const ref Unit unit, const ref Zone zone, const ref SpellZoneDef def)
 {
-    return def.start == ZoneStart.broken && unit.alive && (unit.id == zone.owner || unit.side != zone.side)
+    return (def.touchSpell ? unit.side != zone.side : def.start == ZoneStart.broken && (unit.id == zone.owner || unit.side != zone.side)) && unit.alive
         && world.now >= zone.begins + fromMs(def.restMs) && inside(def, zone, unit.body_.position);
 }
 

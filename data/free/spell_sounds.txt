@@ -777,8 +777,8 @@ spell = psychic_weightless
 moment = launch
 sound = magic1
 
-[curse_third_land]
-spell = curse_third
+[curse_second_impact_land]
+spell = curse_second_impact
 moment = land
 sound = kidney_shot
 
@@ -800,4 +800,14 @@ sound = magic1
 [release_launch]
 spell = full_release
 moment = launch
+sound = slice_and_dice
+
+[machine_shell_land]
+spell = machine_shell
+moment = land
+sound = magic1
+
+[curse_jackpot_land]
+spell = curse_jackpot
+moment = land
 sound = slice_and_dice

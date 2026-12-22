@@ -77,6 +77,8 @@ radius = 12
 hides = true
 durationMs = 8000
 useSpell = curse_domain_price
+luck = 25
+luckSpell = curse_jackpot
 
 # The psychic: a blast that throws everybody away from its middle, its owner too (235059), and a pull with a blast a second later (328789)
 
@@ -136,3 +138,14 @@ width = 2
 count = 3
 durationMs = 1500
 endSpell = machine_blur_hit
+
+# Three images of the machine's own heat. Ours
+[machine_vent]
+spell = machine_vent
+start = launched
+shape = circle
+radius = 1.2
+count = 3
+away = 3.5
+durationMs = 4000
+touchSpell = machine_shell

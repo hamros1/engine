@@ -3184,47 +3184,34 @@ length = 3
 width = 2.6
 durationMs = 600
 
-[curse_count_1]
-kit = curse_count_state
+[curse_second_1]
+kit = second_impact_state
 kind = flames
 point = mainHand
-colour = 215, 130, 255
-edgeColour = 90, 10, 160
-minStacks = 1
+colour = 20, 0, 10
+edgeColour = 255, 0, 40
 count = 3
 length = 0.5
 width = 0.18
 clearance = 0.08
 
-[curse_count_2]
-kit = curse_count_state
-kind = flames
-point = mainHand
-colour = 215, 130, 255
-edgeColour = 90, 10, 160
-minStacks = 2
-count = 5
-length = 0.95
-width = 0.26
-clearance = 0.12
-
-[curse_third_bolts]
-kit = curse_third_impact
+[curse_second_impact_bolts]
+kit = second_impact_hit
 kind = bolts
 point = chest
-colour = 215, 130, 255
-edgeColour = 90, 10, 160
+colour = 20, 0, 10
+edgeColour = 255, 0, 40
 count = 9
 length = 1.9
 width = 0.06
 durationMs = 240
 
-[curse_third_ring]
-kit = curse_third_impact
+[curse_second_impact_ring]
+kit = second_impact_hit
 kind = wave
 point = chest
-colour = 215, 130, 255
-edgeColour = 90, 10, 160
+colour = 20, 0, 10
+edgeColour = 255, 0, 40
 count = 2
 startSize = 0.5
 endSize = 3.6
@@ -3495,3 +3482,242 @@ speed = 16
 length = 1
 width = 0.9
 durationMs = 380
+
+# The first four ideas from anime. Ours
+[stored_glow_1]
+kit = stored_state
+kind = glow
+point = forearms
+colour = 255, 235, 170
+edgeColour = 255, 60, 20
+minStacks = 1
+startSize = 0.5
+speed = 1
+
+[stored_bolts_1]
+kit = stored_state
+kind = flames
+point = chest
+colour = 255, 225, 150
+edgeColour = 230, 20, 20
+minStacks = 1
+count = 8
+length = 0.85
+width = 0.21000000000000002
+clearance = 0.1
+
+[stored_glow_2]
+kit = stored_state
+kind = glow
+point = forearms
+colour = 255, 235, 170
+edgeColour = 255, 60, 20
+minStacks = 15
+startSize = 0.8
+speed = 1.6
+
+[stored_bolts_2]
+kit = stored_state
+kind = flames
+point = chest
+colour = 255, 225, 150
+edgeColour = 230, 20, 20
+minStacks = 15
+count = 12
+length = 1.2
+width = 0.26
+clearance = 0.1
+
+[stored_glow_3]
+kit = stored_state
+kind = glow
+point = forearms
+colour = 255, 235, 170
+edgeColour = 255, 60, 20
+minStacks = 35
+startSize = 1.2
+speed = 2.4
+
+[stored_bolts_3]
+kit = stored_state
+kind = flames
+point = chest
+colour = 255, 225, 150
+edgeColour = 230, 20, 20
+minStacks = 35
+count = 16
+length = 1.5499999999999998
+width = 0.31000000000000005
+clearance = 0.1
+
+[shell_image]
+kit = shell_place
+kind = afterimage
+point = chest
+colour = 255, 236, 190
+edgeColour = 255, 90, 10
+
+[shell_fire]
+kit = shell_place
+kind = smoke
+point = feet
+colour = 255, 190, 90
+edgeColour = 230, 60, 10
+count = 9
+startSize = 0.3
+endSize = 1
+travel = 2.2
+durationMs = 1100
+
+[shell_flash]
+kit = shell_impact
+kind = flash
+point = chest
+colour = 255, 200, 110
+edgeColour = 200, 50, 0
+startSize = 2.4
+durationMs = 260
+
+[shell_wave]
+kit = shell_impact
+kind = wave
+point = chest
+colour = 255, 236, 190
+edgeColour = 255, 90, 10
+count = 2
+startSize = 0.5
+endSize = 3.4
+width = 0.4
+travel = 1.4
+durationMs = 320
+
+[shell_flames]
+kit = shell_impact
+kind = flames
+point = feet
+colour = 255, 232, 160
+edgeColour = 240, 80, 10
+count = 14
+startSize = 0.6
+speed = 6
+length = 1.8
+width = 0.6
+durationMs = 450
+
+[jackpot_glow]
+kit = jackpot_state
+kind = glow
+point = chest
+colour = 255, 250, 190
+edgeColour = 255, 190, 20
+startSize = 1.8
+speed = 5
+
+[jackpot_bolts]
+kit = jackpot_state
+kind = flames
+point = feet
+colour = 255, 245, 170
+edgeColour = 255, 170, 0
+count = 18
+length = 2.8
+width = 0.4
+clearance = 0.7
+
+[second_impact_black]
+kit = second_impact_hit
+kind = orb
+point = chest
+colour = 8, 0, 6
+edgeColour = 230, 0, 34
+count = 0
+startSize = 0.4
+endSize = 2.4
+length = 1
+width = 0.1
+durationMs = 220
+
+[bite_tendril]
+kit = bite_state
+kind = whip
+point = offHand
+colour = 230, 20, 40
+edgeColour = 40, 0, 8
+width = 0.3
+riseMs = 90
+
+[bite_maw]
+kit = bite_state
+kind = orb
+point = chest
+colour = 12, 0, 4
+edgeColour = 230, 0, 34
+count = 0
+startSize = 0.55
+endSize = 0.55
+length = 0.3
+width = 0.06
+
+[bite_teeth]
+kit = bite_state
+kind = crystal
+point = chest
+colour = 255, 244, 226
+edgeColour = 190, 120, 110
+count = 9
+length = 0.8
+width = 0.14
+riseMs = 90
+pulseLight = 1
+pulseSize = 1
+
+[bite_burst]
+kit = bite_end
+kind = flash
+point = chest
+colour = 255, 90, 80
+edgeColour = 150, 0, 20
+startSize = 2.6
+durationMs = 240
+
+[bite_scraps]
+kit = bite_end
+kind = fragments
+point = chest
+colour = 255, 60, 60
+edgeColour = 40, 0, 8
+count = 44
+speed = 9
+spread = 80
+length = 0.35
+width = 0.08
+durationMs = 500
+
+[fed_glow]
+kit = fed_state
+kind = glow
+point = mainBlade
+colour = 255, 60, 60
+edgeColour = 120, 0, 24
+width = 0.3
+speed = 4
+
+[fed_flames]
+kit = fed_state
+kind = flames
+point = chest
+colour = 255, 90, 80
+edgeColour = 90, 0, 12
+count = 10
+length = 1.2
+width = 0.24
+clearance = 0.3
+
+[impale_stretch]
+kit = impale_aim
+kind = crystal
+point = mainBlade
+colour = 255, 60, 60
+edgeColour = 120, 0, 24
+length = 2.6
+width = 0.24

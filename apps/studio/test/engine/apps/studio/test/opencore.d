@@ -46,7 +46,7 @@ unittest // 99 is not enough. A full pool is spent on firing, not on starting.
     assert(world.unit(other).body_.position.x - from > 9.999f && world.unit(other).body_.position.x - from < 10.001f);
 }
 
-unittest // Interrupted, walked out of or without sight at the end: the Strain stays.
+unittest // Interrupted, walked out of or without sight at the end: the Strain stays. Eaten by Lash it is gone.
 {
     foreach (how; ["lash", "move", "pillar"])
     {
@@ -64,7 +64,6 @@ unittest // Interrupted, walked out of or without sight at the end: the Strain s
             play(world, 20);        // the line must be drawn 60 steps before the end, and there is nobody to see
         }
         assert(!world.unit(first).isCasting, how);
-        assert(world.unit(first).powers[Power.strain].whole >= 100, how);
-        assert((world.unit(first).lockedUntil[School.arcane] > world.now) == (how == "lash"), how);
+        assert((world.unit(first).powers[Power.strain].whole >= 100) == (how != "lash"), how);
     }
 }

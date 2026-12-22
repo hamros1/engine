@@ -386,7 +386,7 @@ final class Presentation
             const f = side.fighter;
             import engine.core.math : Quat;
             const place = Mat4.transform(drawn(id), Quat.around(Vec3(0, 0, 1), stage.hips(id)));
-            visuals.points[i] = pointsOf(f.bones, f.attachments, f.handPoints[0], f.handPoints[1], f.bladeTip, place, matrices);
+            visuals.points[i] = pointsOf(f.bones, f.attachments, f.handPoints[0], f.handPoints[1], f.bladeBone, f.bladeTip, place, matrices);
             auto points = &visuals.points[i];
             points.plates = f.fit.plates;
             points.pose = matrices;

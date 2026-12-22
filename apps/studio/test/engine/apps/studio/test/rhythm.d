@@ -109,8 +109,8 @@ unittest // The row's time, 3% less with a Control of 6, then half of that.
     play(w, 1, use(first, 59));
     assert(a.cast_.ends == Tick(31 + stepsOf(slow / 2)));
     play(w, 1, use(other, 57));
-    assert(!a.isCasting && on(w, first, fast).stacks == 3 && !a.cooldowns.length);
-    assert(whyNot(w, *a, beam, other, false) == CastFailure.lockedOut);
+    assert(!a.isCasting && on(w, first, fast).stacks == 3 && a.cooldowns.length == 1);      // eaten by Lash, but the bonus stays
+    assert(whyNot(w, *a, beam, other, false) == CastFailure.cooldown);
 }
 
 unittest // Only a launched cast that started with the bonus consumes that series.

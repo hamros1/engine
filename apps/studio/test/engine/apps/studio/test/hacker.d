@@ -45,7 +45,7 @@ unittest // The wire: six ticks of 6,000 in three seconds. Never critical.
     assert(!heldBy(w, one).spell && !has(w, two, wire));
 }
 
-unittest // It ends with a look away, another ability, a wall, too many yards, a stun, and an interrupt, which locks the school as well.
+unittest // It ends with a look away, another ability, a wall, too many yards, a stun, and Lash, which is fed by it.
 {
     void ends(string how, scope void delegate(World) does, Command[] commands = null)
     {
@@ -55,6 +55,7 @@ unittest // It ends with a look away, another ability, a wall, too many yards, a
         does(w);
         play(w, 2, commands);
         assert(!has(w, two, wire), how);
+        assert(has(w, two, SpellId(200)) == (how == "interrupt"), how);
     }
     void nothing(World w) {}
 
@@ -64,7 +65,7 @@ unittest // It ends with a look away, another ability, a wall, too many yards, a
     ends("wall", (w) { w.unit(one).body_.position = Vec3(6, 3, 0); w.unit(two).body_.position = Vec3(6, 9, 0); });
     ends("stun", (w) { import engine.game.launch : trigger; trigger(w, w.unit(two), SpellId(73), one); });
     ends("interrupt", (w) { import engine.game.launch : trigger; w.unit(two).body_.position.x = -2; trigger(w, w.unit(two), SpellId(57), one);
-        assert(w.unit(one).lockedUntil[School.arcane] > w.now); });
+        assert(has(w, one, SpellId(57))); });
 
     auto w = pair;
     play(w, 95, use(one, wire.value));       // the global cooldown is 90 steps

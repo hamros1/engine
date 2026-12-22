@@ -634,9 +634,9 @@ spell = machine_count
 title = Third blow
 picture = fulguro-punch-amber.rgba
 
-[curse_count]
-spell = curse_count
-title = Third blow
+[curse_second]
+spell = curse_second
+title = Second Impact
 picture = spiral-thrust-hex.rgba
 
 [living_weapon_frenzy]
@@ -698,3 +698,32 @@ spell = release_spent
 title = Spent
 picture = knocked-out-stars.rgba
 importance = 1
+
+[living_weapon_stored_blows]
+spell = living_weapon_stored_blows
+title = Stored Blows
+picture = shield-reflect.rgba
+importance = 2
+
+[machine_shell]
+spell = machine_shell
+title = Hot Shell
+picture = afterburn-amber.rgba
+
+[curse_jackpot]
+spell = curse_jackpot
+title = Jackpot
+picture = cursed-star-hex.rgba
+importance = 2
+
+[living_weapon_lash_fed]
+spell = living_weapon_lash_fed
+title = Fed
+picture = whiplash-bone.rgba
+importance = 2
+
+[machine_overdrive_spent]
+spell = machine_overdrive_spent
+title = Burnt out
+picture = afterburn-amber.rgba
+importance = 3

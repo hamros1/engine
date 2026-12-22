@@ -40,10 +40,13 @@ kind = applyAura
 aura = root
 targets.shape = target
 
-[living_weapon_lash_1]  # Kick 1766
+[living_weapon_lash_1]  # Ours
 spell = living_weapon_lash
-kind = interruptCast
+kind = applyAura
+aura = eats
 targets.shape = target
+snapsAt = 12
+triggerSpell = living_weapon_lash_fed
 
 [living_weapon_shard_1]  # Ours: Ice Lance 42914 times 2.25, rounded.
 spell = living_weapon_shard
@@ -451,15 +454,17 @@ spell = machine_vent
 kind = schoolDamage
 targets.shape = circle
 targets.radius = 8
-perPowerPoint = 350
+perPowerPoint = 900
 
-[machine_vent_2]  # The open body
+[machine_vent_2]  # From 75 Heat on
 spell = machine_vent
-kind = applyAura
-aura = modDamageTakenPercent
-min = 20
-max = 20
-schools = physical, holy, fire, nature, frost, shadow, arcane
+kind = knockBack
+targets.shape = circle
+targets.radius = 8
+direction = awayFromCaster
+travelSpeed = 30
+travelDistance = 8
+needsPower = 75
 
 [machine_reboot_1]
 spell = machine_reboot
@@ -1152,10 +1157,11 @@ spell = machine_count
 kind = applyAura
 aura = counts
 
-[curse_count_1]
-spell = curse_count
+[curse_second_1]
+spell = curse_second
 kind = applyAura
 aura = counts
+targets.shape = target
 
 [machine_third_1]
 spell = machine_third
@@ -1164,12 +1170,12 @@ targets.shape = target
 min = 13000
 max = 13000
 
-[curse_third_1]
-spell = curse_third
+[curse_second_impact_1]
+spell = curse_second_impact
 kind = schoolDamage
 targets.shape = target
-min = 7000
-max = 7000
+min = 2600
+max = 2600
 
 [living_weapon_frenzy_1]
 spell = living_weapon_frenzy
@@ -1338,3 +1344,78 @@ aura = modStat
 stat = powerBonus
 min = -300
 max = -300
+
+# The first four ideas from anime. Ours
+[living_weapon_melee_training_2]  # 40% of what Harden takes
+spell = living_weapon_melee_training
+kind = applyAura
+aura = stores
+affects = living_weapon_harden
+triggerSpell = living_weapon_stored_blows
+min = 40
+max = 40
+
+[living_weapon_stored_blows_1]  # 500 for each stack, 25,000 at most
+spell = living_weapon_stored_blows
+kind = applyAura
+aura = modifierFlat
+property = damage
+affects = living_weapon_impale
+min = 500
+max = 500
+
+[machine_shell_1]
+spell = machine_shell
+kind = schoolDamage
+targets.shape = target
+min = 8000
+max = 8000
+
+[curse_jackpot_1]
+spell = curse_jackpot
+kind = applyAura
+aura = counts
+
+[living_weapon_lash_fed_1]
+spell = living_weapon_lash_fed
+kind = energize
+power = growths
+min = 1
+max = 1
+
+[living_weapon_lash_fed_2]
+spell = living_weapon_lash_fed
+kind = applyAura
+aura = modifierPercent
+property = castTime
+affects = living_weapon_impale
+min = -100
+max = -100
+
+# The machine melee, changed on 22 December 2026. Ours
+[machine_melee_training_1]  # 4 s
+spell = machine_melee_training
+kind = applyAura
+aura = keepsPower
+power = heat
+min = 4000
+max = 4000
+
+[machine_launcher_2]  # The fist brings them back
+spell = machine_launcher
+kind = pull
+targets.shape = target
+direction = towardCaster
+travelSpeed = 30
+
+[machine_overdrive_spent_1]
+spell = machine_overdrive_spent
+kind = applyAura
+aura = pacifySilence
+
+[machine_overdrive_spent_2]
+spell = machine_overdrive_spent
+kind = applyAura
+aura = speedDown
+min = 50
+max = 50

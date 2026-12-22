@@ -45,9 +45,7 @@ unittest // A rooted caster cannot hide from Lash by asking for an impossible ju
                 (const _) {});
         const unit = w.unit(first);
         assert(!unit.tookOff && unit.body_.medium == Medium.ground);
-        assert(starts == 1 && stops == casterFirst && unit.isCasting == !casterFirst);
-        // Lash locks the school from tick 2.
-        assert(unit.lockedUntil[School.arcane] == Tick(casterFirst ? 2 + lastingSteps(w, SpellId(57)) : 0));
+        assert(starts == casterFirst && stops == 1 && !unit.isCasting);     // Lash eats it, begun or not
     }
 }
 

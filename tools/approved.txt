@@ -210,8 +210,8 @@ living_weapon_count
 machine_training
 machine_count
 machine_third
-curse_count
-curse_third
+curse_second
+curse_second_impact
 living_weapon_frenzy
 living_weapon_frenzy_blade
 machine_second_engine
@@ -226,6 +226,12 @@ late_vow_kept
 blood_vow
 full_release
 release_spent
+living_weapon_stored_blows
+living_weapon_lash_fed
+machine_shell
+machine_melee_training
+machine_overdrive_spent
+curse_jackpot
 
 [long files]        # longer than 500 lines. They may only shrink
 apps/rehearse/test/engine/apps/rehearse/test/world.d 1746

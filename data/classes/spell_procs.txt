@@ -62,7 +62,7 @@ chance = 100
 [machine_overdrive]
 spell = machine_overdrive
 on = expired
-trigger = machine_overheated
+trigger = machine_overdrive_spent
 chance = 100
 
 [living_weapon_cocoon]
@@ -117,17 +117,17 @@ on = full
 trigger = machine_third
 chance = 100
 
-[curse_counts]
+[curse_seconds]
 spell = curse_training
 on = spell
 tags = curse_cut
-trigger = curse_count
+trigger = curse_second
 chance = 100
 
-[curse_third]
-spell = curse_count
-on = full
-trigger = curse_third
+[curse_second_impact]
+spell = curse_second
+on = expired
+trigger = curse_second_impact
 chance = 100
 
 [living_weapon_melee_frenzy]

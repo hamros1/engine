@@ -484,8 +484,8 @@ unittest // Bind and Lash in one step, in either order, on a bar and just after 
         assert(w.unit(other).isCasting == !fake);
         const bind = use(player, 56), kick = use(player, lash.value);
         step(w, bindFirst ? [bind, kick] : [kick, bind]);
-        assert(w.unit(player).powers[Power.growths].whole == 2);
-        assert((w.unit(other).lockedUntil[School.arcane] > w.now) == !fake);
+        assert(w.unit(player).powers[Power.growths].whole == (fake ? 2 : 3));    // what Lash eats gives one back
+        assert((w.unit(other).cooldowns.length > 0) == !fake);
         assert(limitsOf(w, w.unit(other)).held); // Lash leaves Bind alone, in either order
     }
 }

@@ -589,6 +589,14 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
 - **Zones with `start = launched`** may be `count` lines, evenly turned, with their middle under the target; `endSpell` strikes whoever is on a line at the end, once for each line, unless a wall stands between them and its middle. With `returns` the zone is a place
   that the same spell brings its owner back to, from so many yards. The cooldown begins with the return, or when the zone runs out.
 
+## Bites, stores, luck and images (ours)
+
+- **`eats`** (`bite.d`): the next spell of its unit that a silence would stop is used up without going off: cost, use, cooldown and global cooldown are spent, the answer is `eaten`, and the aura's caster gets `triggerSpell`. A cast or a held spell that runs already is eaten in the step in which the aura lands. A way to move without a wind-up is not eaten, nor anything while its unit is `uninterrupted`. Beyond `snapsAt` it breaks and feeds nobody.
+- **`stores`:** so many percent of what a shield with a tag in `affects` takes from its unit become stacks of `triggerSpell`, each worth that spell's amount. The rest is lost. A flat bonus to damage with charges is used up by the spell that it strengthens.
+- **`expired`** may set off a harmful spell if the aura itself lies on an enemy: that is how a blow lands twice.
+- **Zones:** `touchSpell` goes off on the first enemy who comes inside, and the zone is gone. Such zones may be `count` circles, `away` from the caster, and leave the front free. `luck` percent of its owner's abilities inside come back at once with their cost, and set off `luckSpell`. After three misses the next always does, and never more than three in a row.
+- **`keepsPower`:** the named power does not fall for so many ms after something was added to it. **`needsPower`** on an effect: it only happens if the caster has so much at the launch.
+
 ## Damage-earned power (ours, step 4d1)
 
 A power_gains row grants a secondary pool with `atStart` points on spawn. Its dealt and taken

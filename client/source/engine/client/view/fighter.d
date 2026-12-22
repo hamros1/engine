@@ -20,6 +20,13 @@ struct Side
     SpellId[12] bar;
 }
 
+/// What carries an item, and how it sits there.
+private struct Grip
+{
+    int bone = -1;
+    Mat4 place;
+}
+
 /// A body that can move, with what it wears and holds.
 struct Fighter
 {
@@ -30,6 +37,7 @@ struct Fighter
     private Instance[] attached;    /// their places are not used
     uint[Hand.max + 1] handPoints;
     private uint[] points;          /// where each of them is, as an attachment
+    private Grip[] grips;
     const(Bone)[] bones;
     MotionSet motions;
     uint[Hand.max + 1] weapons;
@@ -38,19 +46,45 @@ struct Fighter
     float circle = 0;               /// the radius of the circle under it
 
     Fit fit;
-    Vec3 bladeTip;
+    Vec3 bladeTip;                  /// of the main hand's weapon, in the space of the bone that carries it
+    int bladeBone = -1;
 
-    void attach(uint point, Instance item, const(Vertex)[] vertices)
+    void attach(uint point, Instance item, const(Vertex)[] vertices, bool forearm = false)
     {
+        const grip = gripOf(point, forearm);
         points ~= point;
         attached ~= item;
+        grips ~= grip;
         if (point == handPoints[Hand.main])
         {
             import engine.core.math : lengthSquared;
+            Vec3 far;
             foreach (ref v; vertices)
-                if (lengthSquared(v.position) > lengthSquared(bladeTip))
-                    bladeTip = v.position;
+                if (lengthSquared(v.position) > lengthSquared(far))
+                    far = v.position;
+            bladeTip = grip.place.transformPoint(far);
+            bladeBone = grip.bone;
         }
+    }
+
+    /// In the hand, or along the arm from the elbow. Items and bodies share the bind pose.
+    private Grip gripOf(uint point, bool forearm) const
+    {
+        import engine.core.math : cross, normalized;
+        foreach (ref at; attachments)
+            if (at.id == point)
+            {
+                const elbow = forearm ? bones[at.bone].parent : -1;
+                if (elbow < 0)
+                    return Grip(at.bone, Mat4.transform(at.position));
+                const along = normalized(bones[at.bone].pivot - bones[elbow].pivot);
+                const side = normalized(cross(Vec3(0, 0, 1), along)), back = cross(along, side);
+                const from = bones[elbow].pivot;
+                Mat4 place;
+                place.m = [along.x, along.y, along.z, 0, side.x, side.y, side.z, 0, back.x, back.y, back.z, 0, from.x, from.y, from.z, 1];
+                return Grip(elbow, place);
+            }
+        return Grip.init;
     }
 
     bool holds(uint hand) const
@@ -86,13 +120,13 @@ struct Fighter
         Instance body_ = {model: model, place: place, shapes: shapes, fills: fills, bones: matrices};
         Instance[] all = [body_];
         foreach (i, ref thing; attached)
-            foreach (ref point; attachments)
-                if (point.id == points[i])
-                {
-                    Instance one = {model: thing.model, fills: thing.fills};
-                    one.place = place * matrices[point.bone] * Mat4.transform(point.position);
-                    all ~= one;
-                }
+        {
+            if (grips[i].bone < 0)
+                continue;
+            Instance one = {model: thing.model, fills: thing.fills};
+            one.place = place * matrices[grips[i].bone] * grips[i].place;
+            all ~= one;
+        }
         return all;
     }
 }

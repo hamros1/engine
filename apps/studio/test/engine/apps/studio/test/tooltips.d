@@ -55,7 +55,8 @@ unittest // Both have a Force of 6. Truncate each tick before summing it.
     assert(button(55).description.canFind("for 46,800 damage. Moving cancels"));
     assert(button(55).description.canFind("Knocks the target back up to 5 yards."));
     assert(button(56).description.canFind("up to 4 seconds"));
-    assert(button(57).description.canFind("school for 5 seconds"));
+    assert(button(57).description.canFind("for 3 seconds. The next spell it uses is eaten"));
+    assert(button(57).description.canFind("beyond 12 yards"));
     assert(button(65).description.canFind("15,600 damage. Stores up to 3 uses and recovers one every 3 seconds"));
     assert(button(58).description.canFind("71,760 damage over 18 seconds. Each tick has a 10% chance"));
     assert(button(58).description.canFind("nearest living ally within 10 yards and in line of sight"));
@@ -100,10 +101,11 @@ unittest // Two stacks, three, another at the cap, interrupt, school lock, and f
     play(w, 1, use(first, 59));
     assert(!button.remaining.length && a.globalCooldownEnds > w.now);
     play(w, 1, use(other, 57));
-    assert(!a.isCasting && !a.cooldowns.length);
-    assert(button.remaining == text("Cooldown remaining: ", w.rules.spell(SpellId(57)).durationMs / 1000, " sec"));
+    assert(!a.isCasting && a.cooldowns.length == 1);        // Lash ate it
+    assert(button.remaining == text("Cooldown remaining: ", w.rules.spell(beam).cooldownMs / 1000, " sec"));
     assert(button.cast_ == half && button.description.canFind("twice as fast"));
-    play(w, lastingSteps(w, SpellId(57)), order(other, StopAttack()));    // isolate the next cast from auto attack pushback
+    a.cooldowns = null;
+    play(w, 1, order(other, StopAttack()));    // isolate the next cast from auto attack pushback
     assert(!button.remaining.length && button.cast_ == half);
     play(w, stepsOf(ms / 2) + 1, use(first, 59));
     assert(button.cast_ == slow);
@@ -241,7 +243,7 @@ unittest // Same launch, rolls, tick events, health, and next random value, even
 }
 
 unittest // Both ends see the same numeric aura despite different power stats. The
-         // server reports a school lock in the existing readiness timer, also with loss.
+         // server reports what Lash ate in the existing readiness timer, also with loss.
 {
     foreach (loss; [false, true])
     {
@@ -275,11 +277,11 @@ unittest // Both ends see the same numeric aura despite different power stats. T
         const slot = pair.windows[0].screen.slots[2];
         const locked = tips.buttonTooltip(world, first, beam);
         assert(!pair.windows[0].screen.player.cast_.active && slot.glows);
-        assert(slot.cooldownLeft > 4 && slot.cooldownLeft <= 5 && locked.cast_ == half);
+        assert(slot.cooldownLeft > 7 && slot.cooldownLeft <= 8 && locked.cast_ == half);
         assert(locked.remaining == text("Cooldown remaining: ", cast(int) slot.cooldownLeft, " sec"));
         assert(!tips.buttonTooltip(world, first, SpellId(65)).remaining.length);
-        pair.run(300);
-        assert(pair.windows[0].screen.slots[2].glows && !tips.buttonTooltip(world, first, beam).remaining.length);
+        pair.run(480);
+        assert(!tips.buttonTooltip(world, first, beam).remaining.length);
     }
 }
 

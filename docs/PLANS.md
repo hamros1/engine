@@ -568,6 +568,8 @@ The user approved the ideas for now (22 December 2026). These are their names an
 | **Stored Blows** (living weapon) | Harden keeps 40% of what it takes, up to 25,000. The next Impale within 6 s adds it. The plates glow brighter the more is inside | Fat Absorption |
 | **Hot Shells** (machine, melee) | Vent leaves three hot images around you for 4 s. Whoever touches one takes 8,000 and it is gone | M.E.P.E., *Gundam F91* |
 
+**Built 22 December 2026.** Chosen on the way: Stored Blows counts in stacks of 500 and lets go of the rest. Jackpot does not count the Domain itself, gives back cost, cooldown, use and global cooldown, but no marks. The images of Hot Shells leave the front free, so that nobody is hit by one without a step.
+
 Later, each with its own page: marks that make the enemy heavier, the circle of shared wounds, the wound-up Impale, and breaking Collapse's ball, which needs something on the ground that can be hit.
 
 ## 9. Page: extensions for the living weapon's melee (proposal, not agreed)
@@ -634,3 +636,22 @@ flash waits for the fist. No ultimate has a row yet, so the 0.3 s is not in use.
 The impact frame comes for every blow of 10% or more, not only critical ones. **Then the whole picture** ("Everything. Straight out of anime"): [LOOK.md](../LOOK.md). New: `ink` in `daylight`, `colour` in `bodies` and `held_items` instead of `grey`.
 **Drop a part if** one can no longer see what the enemy is doing, a held pose makes an answer feel late, or it tires the eyes after ten minutes.
 **What this does not solve:** the grey dummies. Bodies and clothes of our own are a separate decision.
+
+## 11. The bite, and the machine melee's Heat (agreed on 22 December 2026)
+
+**Lash eats the next spell.** The user: an interrupt does nothing while the caster runs anyway, and a plain silence copies WoW. After Preta Path, who absorbs jutsu (*Naruto*); in games after Diversion (*Guild Wars*), which punishes the next thing you do.
+3 s, up to 12 yards. The next spell that a silence would stop does nothing, but its cost and cooldown are gone. One under way is eaten at once. Whoever bit gets 1 Growth and an Impale without wind-up, within 8 s (that time is chosen by Claude). It no longer locks a school. Ways to move without a wind-up are not eaten, nor is anything while Steady Armour holds.
+**Watch:** is feeding it a cheap spell always right? Then a dear spell should pay more.
+
+**The machine melee.** The user: "almost never has anything significant to use".
+
+| What | Before | Now | After |
+|---|---|---|---|
+| Heat | Cools by 5 a second, always | Only after 4 s without making any | |
+| Vent | 350 for each Heat, and 20% more damage taken for 2 s | 900 for each. From 75 Heat it throws 8 yards back. No price | Genos, *One Punch Man* |
+| Launcher | Standing still | While walking, and it drags the enemy to you | *Mazinger Z*'s rocket punch |
+| Overdrive | From 75 Heat, then 3 s helpless | From 50, then 1.5 s | Luffy's Gear Second, *One Piece* |
+
+**Watch:** Launcher and Vent together may be too much at once. Then Vent comes down first. The caster's Heat is unchanged.
+
+**Seen while testing:** in fights of two against two between computers, the curse healer's Return first comes up in the fifteenth. Its 100 Malice may come too late.

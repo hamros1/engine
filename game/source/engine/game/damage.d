@@ -11,7 +11,7 @@ import engine.game.hit : isImmune;
 import engine.game.powers : gainFromLoss;
 import engine.game.modifiers : damageTakenFactor, modified;
 import engine.game.unit;
-import engine.game.wards : answerHit, payLeech, saved, sheltered;
+import engine.game.wards : answerHit, payLeech, saved, sheltered, store;
 import engine.game.world : World;
 import std.algorithm : canFind, max, min;
 
@@ -111,7 +111,9 @@ private bool comesFromFront(const World world, const ref Unit target, const ref 
 /// The oldest shield goes first.
 private int absorb(World world, ref Unit target, Schools schools, int amount, bool inFront, ref SpellId[] back) @safe
 {
+    static struct Taken { SpellId shield; int amount; }
     int absorbed;
+    Taken[] taken;
     uint[] empty;
     foreach (ref aura; target.auras)
         foreach (ref effect; aura.effects)
@@ -121,6 +123,8 @@ private int absorb(World world, ref Unit target, Schools schools, int amount, bo
                 continue;
             const part = min(amount - absorbed, cast(int) effect.amount);
             absorbed += part;
+            if (part)
+                taken ~= Taken(aura.spell, part);
             if (part && def.triggerSpell)
                 back ~= def.triggerSpell;
             effect.amount -= part;
@@ -129,6 +133,8 @@ private int absorb(World world, ref Unit target, Schools schools, int amount, bo
         }
     foreach (id; empty)
         removeAura(world, target, id, AuraEnd.broken);
+    foreach (ref one; taken)
+        store(world, target, one.shield, one.amount);
     return absorbed;
 }
 

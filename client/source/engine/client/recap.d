@@ -169,6 +169,10 @@ private SpellId stopper(const World world, const CastStopped stop) @safe
             foreach (ref effect; world.rules.effectsOf(aura.spell))
                 if (effect.aura == AuraKind.stun)
                     return aura.spell;
+    // Whatever ate it is gone, but it has just fed its caster.
+    foreach (ref row; world.rules.tables.effects)
+        if (row.aura == AuraKind.eats && world.unit(stop.by).auras.any!((ref aura) => aura.spell == row.triggerSpell))
+            return row.spell;
     return unit.lockedUntil[].any!(until => until > world.now) ? unit.lockedBy : SpellId.init;
 }
 

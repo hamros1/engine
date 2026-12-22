@@ -381,8 +381,8 @@ flinch = flinchCritical
 spell = machine_third
 flinch = flinchCritical
 
-[curse_third]
-spell = curse_third
+[curse_second_impact]
+spell = curse_second_impact
 flinch = flinchCritical
 
 [curse_ruin]

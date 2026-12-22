@@ -208,7 +208,8 @@ is distinct from a full stack proc and from an active transformation. Derive
 sustained signs from the latest visible state, including on entry. Only actual
 launch plays a one-shot. No change to gait, travel, camera, scale or reach.
 
-For the living weapon, growths are red blades on the forearms (melee) or blue crystals on the shoulders
+The melee's weapons are two long blades that grow out of the forearms (`forearm` in `held_items`: the mesh lies along the arm, from the elbow on, and moves with it). It holds nothing.
+For the living weapon, growths are small red spikes on the forearms (melee) or blue crystals on the shoulders
 (caster), one for each that is left. Strain is tendrils from the waist or a light in the chest, by quarters.
 Overgrowth is a brighter raised fan, even when the stock is empty. The layout and all sizes are ours.
 Keep the centre line clear of the face.

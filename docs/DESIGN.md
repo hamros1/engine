@@ -71,7 +71,7 @@ Something alive is part of the body and grows into weapons. Agreed by the user o
 | 2 | **Rend:** bleeding over time | **Infest:** shards that keep hurting. If the target dies, they pass to an ally of theirs close by |
 | 3 | **Impale:** slow, heavy blow with a visible wind-up, throws the target back | **Beam:** strong charged shot that can be interrupted |
 | 4 | **Bind:** tendrils hold the target in place | **Burst:** spikes around you that slow enemies |
-| 5 | **Lash:** interrupts a cast | **Pin:** a spike that briefly stuns |
+| 5 | **Lash:** bites and eats the enemy's next spell (22 December 2026) | **Pin:** a spike that briefly stuns |
 | Ultimate | **Overgrowth:** much more damage, but you also take more | **Open Core:** a huge beam while you stand still, throws the target back |
 | Pays with | Energy | Mana |
 | Proc | Three Slashes on a bleeding target: the next Impale has no wind-up | Three Shards on an infested target: Beam is ready again and charges twice as fast. Infest sometimes gives a Shard back |

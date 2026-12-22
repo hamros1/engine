@@ -54,6 +54,8 @@ broken = bind_end
 spell = living_weapon_lash
 launch = lash_launch
 interrupt = lash_interrupt
+state = bite_state
+broken = bite_end
 
 [living_weapon_harden]
 spell = living_weapon_harden
@@ -151,6 +153,7 @@ impact = low_impact
 [machine_vent]
 spell = machine_vent
 launch = vent_launch
+ground = shell_place
 
 [machine_reboot]
 spell = machine_reboot
@@ -492,13 +495,13 @@ ground = ghost_place
 spell = psychic_weightless
 state = weightless_state
 
-[curse_count]
-spell = curse_count
-state = curse_count_state
+[curse_second]
+spell = curse_second
+state = second_impact_state
 
-[curse_third]
-spell = curse_third
-impact = curse_third_impact
+[curse_second_impact]
+spell = curse_second_impact
+impact = second_impact_hit
 
 [curse_ruin]
 spell = curse_ruin
@@ -563,3 +566,24 @@ state = release_curse
 [release_spent]
 spell = release_spent
 state = spent_state
+
+# The first four ideas from anime. Ours
+[living_weapon_stored_blows]
+spell = living_weapon_stored_blows
+state = stored_state
+
+[machine_shell]
+spell = machine_shell
+impact = shell_impact
+
+[curse_jackpot]
+spell = curse_jackpot
+state = jackpot_state
+
+[living_weapon_lash_fed]
+spell = living_weapon_lash_fed
+state = fed_state
+
+[machine_overdrive_spent]
+spell = machine_overdrive_spent
+state = overheated_state

@@ -1,9 +1,10 @@
-/// What both players see of a stun, of the next one that would be shorter, and of a lock after an interrupt.
+/// What both players see of a stun, of the next one that would be shorter, and of a bite.
 module engine.apps.studio.test.controlonline;
 
 import engine.apps.studio.test.online : Pair;
 import engine.core.input : Key;
-import engine.game.defs : ClassId;
+import engine.game.auras : hasAura;
+import engine.game.defs : AuraKind, ClassId;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
 import engine.uimodel.views : UnitView;
@@ -18,7 +19,7 @@ private void press(Pair pair, size_t i, Key key)
     pair.key(i, key, false);
 }
 
-unittest // Pin: 2 s, then 15 s in which the next one lasts half. Lash: 5 s, on the caster's own frame and on the melee's target.
+unittest // Pin: 2 s, then 15 s in which the next one lasts half. Lash: 3 s, on the caster's own frame and on the melee's target.
 {
     foreach (delay; [false, true])
     {
@@ -53,17 +54,12 @@ unittest // Pin: 2 s, then 15 s in which the next one lasts half. Lash: 5 s, on 
             assert(!view.important.picture.length && abs(view.controls[0].left - 14) < 0.25f && view.controls[0].total == 15 && view.controls[0].picture == "knocked-out-stars.rgba");
         }
 
-        press(pair, 0, Key.digit3);
-        while (!server.unit(one).isCasting)
-            pair.run(1);
-        pair.run(delay ? 30 : 6);
         press(pair, 1, Key.digit5);
-        while (!server.unit(one).lockedBy)
+        while (!hasAura(server, server.unit(one), AuraKind.eats))
             pair.run(1);
         pair.run(delay ? 30 : 6);
         foreach (view; of(one))
-            assert(view.important.picture == "whiplash-bone.rgba" && view.important.total == 5 && view.important.left > 4.3f);
-        assert(!pair.windows[0].screen.slots[2].usable);        // Beam is of the locked school
+            assert(view.important.picture == "whiplash-bone.rgba" && view.important.total == 3 && view.important.left > 2.3f);
 
         while (server.unit(two).diminishing[0].resets > server.now)
             pair.run(1);

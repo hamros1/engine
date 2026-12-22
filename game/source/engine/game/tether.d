@@ -1,4 +1,4 @@
-/// Ours. An aura that ties its unit to whoever laid it on. It snaps when the two are too far apart.
+/// Ours. An aura that ties its unit to whoever laid it on, or bites into it. It snaps when the two are too far apart.
 module engine.game.tether;
 
 import engine.game.auras : removeAura;
@@ -16,7 +16,7 @@ const(SpellEffectDef)* tetherOf(const World world, SpellId spell) pure
 {
     const rows = world.rules.effectsOf(spell);
     foreach (i; 0 .. rows.length)
-        if (rows[i].aura == AuraKind.tether)
+        if (rows[i].aura == AuraKind.tether || rows[i].aura == AuraKind.eats)
             return &rows[i];
     return null;
 }
@@ -24,6 +24,7 @@ const(SpellEffectDef)* tetherOf(const World world, SpellId spell) pure
 /// After everybody has moved, whoever of the two did it and however. Nobody holds the other end once the caster is dead.
 void updateTethers(World world, ref Unit unit)
 {
+    import engine.game.bite : eatRunning;
     foreach (aura; unit.auras.dup)
     {
         const row = tetherOf(world, aura.spell);
@@ -35,8 +36,10 @@ void updateTethers(World world, ref Unit unit)
         else if (unit.alive && distance(*caster, unit) > row.snapsAt)
         {
             removeAura(world, unit, aura.id, AuraEnd.broken);
-            if (row.triggerSpell)
+            if (row.aura == AuraKind.tether && row.triggerSpell)
                 trigger(world, *caster, row.triggerSpell, unit.id);
         }
     }
+    if (unit.alive)
+        eatRunning(world, unit);
 }

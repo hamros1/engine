@@ -633,11 +633,13 @@ id = 146
 id = 147
 hoverYards = 0.7
 
-[curse_count_state]
+[second_impact_state]
 id = 148
 
-[curse_third_impact]
+[second_impact_hit]
 id = 149
+widen = 8
+widenMs = 240
 freezeMs = 120
 shakeMs = 360
 shakeYards = 0.162
@@ -703,3 +705,33 @@ shakeHz = 14
 widen = 14
 widenMs = 380
 blackMs = 120
+
+# The first four ideas from anime. Ours
+[stored_state]
+id = 161
+
+[shell_place]
+id = 162
+
+[shell_impact]
+id = 163
+freezeMs = 70
+shakeMs = 220
+shakeYards = 0.12
+shakeHz = 18
+
+[jackpot_state]
+id = 164
+
+[bite_state]
+id = 165
+
+[bite_end]
+id = 166
+freezeMs = 80
+shakeMs = 260
+shakeYards = 0.13
+shakeHz = 18
+
+[fed_state]
+id = 167

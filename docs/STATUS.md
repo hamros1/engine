@@ -3,9 +3,9 @@
 Where the work stands. Change this file in the same commit as the work it describes. What comes next: [ROADMAP.md](ROADMAP.md).
 
 **22 December 2026:** ten characters: the living weapon and the curse user as melee, caster and healer, the machine body as melee and caster, and the psychic as caster and support. Alone or **two against two** with computer players, or two windows through the local server.
-**On the branch `trial`:** counters, a ghost to return to, Blur, leaping attacks, every third blow, four lucky moments, casting on the move, twelve new body movements and effects of rock, smoke, fire and air. To be played, then the user decides. [All numbers](PLANS.md#6-chosen-while-the-user-was-away).
-
-**On the branch `stats`, on top of it:** five stats of our own, no luck in who is hit, critical hits that are earned, numbers ten times larger, four Vows and Release. Bodies that strain and give way, on four abilities. To be played. [The page](PLANS.md#7-page-our-own-stats-vows-and-release-agreed-on-22-december-2026).
+**Since then on `main`, all to be played:** counters, a ghost to return to, Blur, leaping attacks, every third blow, four lucky moments, casting on the move, twelve new body movements and effects of rock, smoke, fire and air. [All numbers](PLANS.md#6-chosen-while-the-user-was-away). Five stats of our own, no luck in who is hit, critical hits that are earned, numbers ten times larger, four Vows and Release. [The page](PLANS.md#7-page-our-own-stats-vows-and-release-agreed-on-22-december-2026). The whole game drawn like anime.
+**The newest:** Second Impact, Jackpot, Stored Blows and Hot Shells, a Lash that eats spells, blades that grow from the forearms, and a machine melee whose Heat pays off ([PLANS §8 and §11](PLANS.md#11-the-bite-and-the-machine-melees-heat-agreed-on-22-december-2026)).
+**New features rest** (the user, 22 December 2026) until two specs are fun: see [ROADMAP](ROADMAP.md#continue-here).
 
 ## How to play
 
@@ -31,8 +31,8 @@ apps/studio/studio fight small_arena -8 0 0 living_weapon_healer+living_weapon_m
 | 2 | Rend, bleeds | Infest, passes on at death |
 | 3 | Impale, throws 5 yards back. A wall in the way: 9,600 more damage and a stun of 1 s | Beam |
 | 4 | Bind, holds in place | Burst, slows around you |
-| 5 | Lash, interrupts | Pin, stuns 2 s |
-| 6 | Harden, uses **all** growths and absorbs 14,500 for each, also while stunned. If it is broken, three pieces lie on the ground for 8 s: each gives you back a growth, and an enemy can tread on it first | the same |
+| 5 | **Lash** bites for 3 s: the next spell of the enemy is eaten, its cost and cooldown gone. One under way is eaten at once. You get a growth back and an Impale without wind-up (8 s). Beyond 12 yards it tears loose. Escapes are not eaten | Pin, stuns 2 s |
+| 6 | Harden, uses **all** growths and absorbs 14,500 for each, also while stunned. If it is broken, three pieces lie on the ground for 8 s: each gives you back a growth, and an enemy can tread on it first. **Stored Blows:** 40% of what it took, up to 25,000, goes into an Impale within 6 s | the same, without Stored Blows |
 | 7 | Lunge to the enemy, from 5 to 25 yards, and hold them until you land | Lunge 15 yards away from the enemy, up to 25 yards |
 | 8 | **Overgrowth**, 100 Strain: 12 s of 30% more damage dealt and 20% more taken. Tendrils pull back whoever gets 8 to 20 yards away, each once | **Open Core**, 100 Strain: a 4 s cast. In its last second the line on the ground lies still, 4 yards wide and 35 long. Everybody inside is hit very hard and thrown 10 yards back, against a wall as Impale |
 | 9 | **Break Free**, 50 Strain: ends a stun on you and throws everybody within 8 yards 8 yards back | the same |
@@ -51,19 +51,19 @@ apps/studio/studio fight small_arena -8 0 0 living_weapon_healer+living_weapon_m
 
 **Macros:** click an empty place, write a name and the text, Save, and drag it to the bar. One line for each command: `/cast`, `/stopcasting`, `/target`, `/focus`, `/startattack`. Conditions as in WoW: `/cast [mod:shift,@focus,harm] Shard; Beam` uses Shard on the focus with Shift, and otherwise Beam. There are `mod`, `help`, `harm`, `exists` and `dead`, each also with `no` in front, and `@target`, `@focus`, `@player`. One press uses one ability that shares the global cooldown. They are kept in `local/macros.txt`.
 
-**Machine body** (`machine_melee`): almost everything makes **Heat**, and it cools by 5 a second. From 25, 50 and 75 Heat you run, strike and act 10, 20 and 30% faster, and the body glows. **At 100 you overheat:** 3 s without abilities or attacks, at half speed.
+**Machine body** (`machine_melee`): almost everything makes **Heat**, and it cools by 5 a second, for the melee only after 4 s without making any. From 25, 50 and 75 Heat you run, strike and act 10, 20 and 30% faster, and the body glows. **At 100 you overheat:** 3 s without abilities or attacks, at half speed.
 
 | Key | Machine body, melee | Heat |
 |---|---|---|
 | 1 | Strike, leaps from 8 yards. Every third one goes off like a shell | +14 |
 | 2 | Rush, 5 to 20 yards: straight through the enemy to 6 yards behind. Steer against it (S) to stop early, for 15 more Heat. A wall in the way stuns you for 1 s | +20 |
-| 3 | Launcher, 20 yards, a 1.5 s cast standing still | +25 |
+| 3 | Launcher, 20 yards, a 1.5 s cast that you can walk with. The fist drags the enemy to you | +25 |
 | 4 | Hamstring, 50% slower for 8 s | +10 |
-| 5 | Vent: 350 damage for each Heat to everybody within 8 yards. You take 20% more damage for 2 s | all, at least 25 |
+| 5 | Vent: 900 damage for each Heat to everybody within 8 yards, and from 75 Heat it throws them 8 yards back. **Hot Shells:** three images stay for 4 s, and an enemy who touches one takes 8,000 | all, at least 25 |
 | 6 | Reboot, ends slows and roots | |
 | 7 | **Blur**, 20 yards: three lines cross under the enemy. After 1.5 s your afterimages strike along them. Leave the lines | +20 |
 | 9 | **Heat Sink:** for 1 s the next ability on you does nothing and becomes 30 Heat. Launcher is ready again | +30 if it works |
-| 8 | **Overdrive:** 8 s of 50% more speed and no Heat. Then you are overheated | all, at least 75 |
+| 8 | **Overdrive:** 8 s of 50% more speed and no Heat. Then 1.5 s without abilities | all, at least 50 |
 | F | Dash | |
 
 | Key | Machine body, caster | Heat |
@@ -83,14 +83,14 @@ apps/studio/studio fight small_arena -8 0 0 living_weapon_healer+living_weapon_m
 
 | Key | Curse user, melee | Curse user, caster |
 |---|---|---|
-| 1 | Cut: leaps from 8 yards, a mark. Every third one tears open | Hex: a mark, up to 30 yards |
+| 1 | Cut: leaps from 8 yards, a mark. **Second Impact:** after 0.5 s the same blow lands again for 40% | Hex: a mark, up to 30 yards |
 | 2 | **Execute:** sets off all marks | **Detonate:** the same from 30 yards |
 | 3 | Chain, 8 to 25 yards: pulls the enemy to you, a mark | Circle, uses up a mark: 25% more damage while you stand in it |
 | 4 | Seal under the enemy: after 2 s it pulls whoever is still inside to its middle, slows and marks | the same |
 | 5 | | Silence, 3 s |
 | 6 | Guard, 4 s: absorbs 25,000 and answers each hit with a mark | the same |
 | 7 | | Wreath, a ring of fire for 8 s: whoever steps over its edge burns and gets a mark |
-| 8 | **Cursed Blade**, 100 Malice, 8 s: every Cut makes the marks hurt without using them up | **Domain**, 100 Malice, 1.5 s cast, 12 yards, 8 s: nobody aims in or out, and every ability costs an enemy inside damage and a mark |
+| 8 | **Cursed Blade**, 100 Malice, 8 s: every Cut makes the marks hurt without using them up | **Domain**, 100 Malice, 1.5 s cast, 12 yards, 8 s: nobody aims in or out, and every ability costs an enemy inside damage and a mark. **Jackpot:** 1 in 4 of your own abilities is ready again at once and free |
 | F | Dash | the same |
 
 **Psychic** (`psychic_caster`) moves people. Almost everything adds **Pressure**, and 100 pay for the ultimate.

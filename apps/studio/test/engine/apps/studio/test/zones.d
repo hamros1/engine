@@ -92,14 +92,14 @@ unittest // Whoever stands in the line is hit, also somebody who was not the tar
     }
 }
 
-unittest // Lash ends the line too. Damage delays the cast, and the line stays until it goes off. A dead target does not save the one behind.
+unittest // Lash ends the line too, and eats the Strain. Damage delays the cast, and the line stays until it goes off. A dead target does not save the one behind.
 {
     auto w = charging();
     play(w, 133);
     assert(w.zones.length == 1);
     w.unit(two).body_.position = Vec3(-8, 0, 0);
     play(w, 1, use(two, 57), order(two, StopAttack()));
-    assert(!w.unit(one).isCasting && !w.zones.length && w.unit(one).powers[Power.strain].whole == 100);
+    assert(!w.unit(one).isCasting && !w.zones.length && w.unit(one).powers[Power.strain].whole < 2);
 
     w = charging();
     play(w, 133);

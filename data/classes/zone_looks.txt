@@ -57,3 +57,7 @@ spell = psychic_dome
 colour = 215, 225, 255
 walls = 1
 height = 3.4
+
+[machine_vent]
+spell = machine_vent
+colour = 255, 120, 30

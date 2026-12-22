@@ -203,11 +203,14 @@ enum AuraKind : ubyte
     savesFromDeath,                 /// as Guardian Spirit 47788: instead of dying, this share of all health
     mark,                           /// ours: stacks that a spell with marks counts
     silence,                        /// aura 27: no spell that can be silenced
+    keepsPower,                     /// ours: the named power does not fall for so many ms after something added to it
     stillPower,                     /// ours: the named power neither rises nor falls
     counts,                         /// ours: does nothing. Its stacks are the count
     forbids,                        /// ours: its unit can use no spell with a tag in affects
     revealed,                       /// ours: enemies are told the cooldowns of its unit
     paysHealth,                     /// ours: each ability with a cooldown costs its unit this much of all its health, but never the last point
+    stores,                         /// ours: what its unit's shield with a tag in affects takes becomes stacks of triggerSpell, this share of it
+    eats,                           /// ours: the next spell of its unit that a silence would stop does nothing but cost, and its caster gets triggerSpell. Up to snapsAt
     counter,                        /// ours: the next ability that an enemy lands does nothing, ends it and sets off triggerSpell on its unit
 }
 
@@ -247,13 +250,14 @@ struct TargetRule
     TargetRule targets;
     DisplaceDirection direction;
     float travelSpeed = 0, travelDistance = 0;
-    float snapsAt = 0;          /// ours, tether: further than this from its caster it breaks and sets off triggerSpell
+    float snapsAt = 0;          /// ours, tether and eats: further than this from its caster it breaks. A tether then sets off triggerSpell
     float travelStart = 1;      /// ours, the speed at the start as a share of the average. It changes evenly to 2 minus this
     ushort travelWaitMs;        /// ours, stands this long first. Then the spell's other effects reach the target
     float min = 0, max = 0;
     bool divided;               /// ours, allies: the amount is divided evenly among the wounded, and nobody else gets any
     float perLevel = 0, perComboPoint = 0;
     float perPowerPoint = 0;    /// for each point of its power that the caster has at the launch
+    uint needsPower;            /// ours: this effect only happens if the caster has so much of the spell's power at the launch
     float spellPowerShare = 0, attackPowerShare = 0;
     float attackPowerPerComboMin = 0, attackPowerPerComboMax = 0;
     bool atMaxStacks;
@@ -301,8 +305,8 @@ enum ZoneShape : ubyte { circle, line }
     float radius = 0;           /// of a circle
     float length = 0, width = 0;    /// of a line. beforeLaunch: it begins at the caster's feet. launched: its middle is under the target
     ZonePlace place;            /// launched: under whose feet
-    ubyte count = 1;            /// broken: so many, evenly around the owner. launched: so many lines, evenly turned
-    float away = 0;             /// broken: yards from the owner
+    ubyte count = 1;            /// broken, touchSpell: so many, evenly around the owner. launched: so many lines, evenly turned
+    float away = 0;             /// broken, touchSpell: yards from the owner
     bool hides;                 /// launched: nobody sees or reaches from the inside to the outside, or the other way
     @Optional @Ref!SpellDef SpellId enemySpell;     /// launched: goes off on every enemy inside, at once and then every periodMs
     uint periodMs;
@@ -314,6 +318,9 @@ enum ZoneShape : ubyte { circle, line }
     @Optional @Ref!SpellDef SpellId crossSpell;     /// launched: goes off on an enemy each time they step over its edge
     @Optional @Ref!SpellDef SpellId useSpell;       /// launched: goes off on an enemy inside each time they use an ability
     float softens = 0;          /// launched: who is inside takes so much less from outside, in percent. Only its own side
+    @Optional @Ref!SpellDef SpellId touchSpell;     /// launched: goes off on the first enemy to step in, and the place is gone. Several lie `away` around the owner
+    float luck = 0;             /// launched: in percent, how often an ability that its owner uses inside is ready again at once, and free. See zones.d
+    @Optional @Ref!SpellDef SpellId luckSpell;      /// on its owner each time that happens
     float returns = 0;          /// launched: from so many yards the same spell brings its owner back once. Its cooldown waits for that
     bool bound;                 /// launched: gone when its owner is outside, with the aura that its spell gave them
     uint durationMs, restMs;    /// not beforeLaunch: how long it stays, and lies there before anybody can take it

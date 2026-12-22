@@ -46,7 +46,7 @@ unittest // Heat Sink lasts 60 steps. A Beam in time does nothing, gives 30 Heat
         assert(!w.unit(one).isCasting && !up(w, two, sink));
         assert((w.unit(two).health < before) == early, text(early));
         const heat = w.unit(two).powers[Power.heat].whole;
-        assert(early ? !heat : heat >= 28 && heat <= 30, text(heat));       // it falls by a twelfth a step
+        assert(early ? !heat : heat == 30, text(heat));
         assert((cooldownEnds(w.unit(two), w.rules.spell(launcher)) <= w.now) == !early);
     }
 }

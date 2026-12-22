@@ -372,6 +372,13 @@ private void begin(World world, ref Unit caster, SpellId id, UnitId target, uint
     const times = timesOf(world, caster, spell, speed);
     if (times.globalMs)
         caster.globalCooldownEnds = world.now + fromMs(times.globalMs);
+    import engine.game.bite : eat;
+    if (const by = eat(world, caster, spell))
+    {
+        world.emit(CastStopped(caster.id, id, by));
+        world.emit(CastFailed(caster.id, id, CastFailure.eaten, request));
+        return;
+    }
     import engine.game.auras : castBonuses;
     auto bonuses = castBonuses(world, caster, spell);
     const castMs = times.castMs;

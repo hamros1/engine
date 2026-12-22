@@ -14,16 +14,18 @@ mesh = dagger.mesh
 kind = 15
 colour = 0.75, 0.78, 0.85
 
-[living_weapon_melee_sword]
+[living_weapon_melee_right]
 class = living_weapon_melee
 hand = main
-mesh = sword_1handed.mesh
+mesh = forearm_blade.mesh
+forearm = true
 kind = 7
 colour = 0.62, 0.05, 0.10
 
-[living_weapon_melee_dagger]
+[living_weapon_melee_left]
 class = living_weapon_melee
 hand = off
-mesh = dagger.mesh
+mesh = forearm_blade.mesh
+forearm = true
 kind = 15
 colour = 0.62, 0.05, 0.10

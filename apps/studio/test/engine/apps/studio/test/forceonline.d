@@ -123,7 +123,7 @@ unittest // Both clients. No gait on the shove, one real landing, and ordinary s
             assert(actor.isCasting, context);
             press(pair, 0, Key.digit5);
             pair.run(22);
-            assert(!actor.isCasting && actor.lockedUntil[School.arcane] > server.now, context);
+            assert(!actor.isCasting && actor.cooldowns.length > 0, context);
         }
         if (!wall && !flush)
         {

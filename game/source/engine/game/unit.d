@@ -88,6 +88,7 @@ struct PowerPool
     long parts;
     long remainder, divisor = 1;    /// fraction of a part from damage to different health pools
     Tick spentAt = Tick(long.min / 2);
+    Tick gainedAt = Tick(long.min / 2);     /// by gain, not by itself
 
     int whole() const pure nothrow @nogc @safe
     {

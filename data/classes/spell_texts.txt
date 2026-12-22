@@ -20,7 +20,8 @@ auraText = Cannot move.
 
 [living_weapon_lash]
 spell = living_weapon_lash
-text = Interrupts the target's spell and prevents it from casting spells of that school for {duration}.
+text = Bites into the enemy for {duration}. The next spell it uses is eaten: nothing happens, but its cost and cooldown are gone. A spell already under way is eaten at once. You get a Growth back, and your next Impale needs no wind-up. It tears loose beyond {1.snapsAt}. Escapes cannot be eaten.
+auraText = Your next spell is eaten. Get more than {1.snapsAt} away to tear loose.
 
 [living_weapon_shard]
 spell = living_weapon_shard
@@ -171,7 +172,7 @@ text = Runs through the target in a straight line, up to {1.travelDistance} behi
 
 [machine_launcher]
 spell = machine_launcher
-text = Fires your arm at the target for {1.damage} damage. Moving cancels the cast.
+text = Fires your fist for {1.damage} damage. It grabs the target and drags them to you. You can walk meanwhile.
 
 [machine_hamstring]
 spell = machine_hamstring
@@ -180,8 +181,7 @@ auraText = Moving {2.percent} slower.
 
 [machine_vent]
 spell = machine_vent
-text = Lets all Heat out. Each point deals {1.each} Fire damage to every enemy within {1.radius}. For {duration} you take {2.percent} more damage.
-auraText = Open. Taking {2.percent} more damage.
+text = Lets all Heat out. Each point deals {1.each} Fire damage to every enemy within {1.radius}. {zone.count} hot images stay around you for {zone.duration}. The first enemy to touch one takes {zone.touch.1.damage} damage, and it is gone. From 75 Heat it also throws them back.
 
 [machine_reboot]
 spell = machine_reboot
@@ -189,8 +189,8 @@ text = Removes everything that slows you or holds you in place.
 
 [machine_overdrive]
 spell = machine_overdrive
-text = Needs 75 Heat and uses it all. For {duration} you are {2.change} faster and gain no Heat. Then you are overheated.
-auraText = Moving {2.change} faster, without Heat. Overheated afterwards.
+text = Needs 50 Heat and uses it all. For {duration} you are {2.change} faster and gain no Heat. Then you are burnt out for a moment.
+auraText = Moving {2.change} faster, without Heat. Burnt out afterwards.
 
 [machine_overheated]
 spell = machine_overheated
@@ -293,7 +293,7 @@ auraText = Hurts every 3 seconds, more with each mark. The curse user can set al
 
 [curse_cut]
 spell = curse_cut
-text = Leaps up to {leapsFrom} for {1.damage} damage, and leaves a mark on the enemy. There can be five. Every third one tears open.
+text = Leaps up to {leapsFrom} for {1.damage} damage, and leaves a mark on the enemy. There can be five. Half a second later the same blow lands once more, weaker.
 
 [curse_execute]
 spell = curse_execute
@@ -345,7 +345,7 @@ text = {1.damage} damage and a mark, and a ring of fire around the enemy for {zo
 
 [curse_domain]
 spell = curse_domain
-text = A closed area around you for {zone.duration}, {zone.radius} to each side. Nobody can aim in or out. Every ability that an enemy uses inside costs them {zone.use.1.damage} damage and a mark.
+text = A closed area around you for {zone.duration}, {zone.radius} to each side. Nobody can aim in or out. Every ability that an enemy uses inside costs them {zone.use.1.damage} damage and a mark. Each of your own abilities inside has a chance of {zone.luck} to be ready again at once and give back its cost. After three misses the next always is, and at most three in a row.
 
 [psychic_debris]
 spell = psychic_debris
@@ -458,9 +458,9 @@ auraText = The third Slash sweeps everybody around you.
 spell = machine_count
 auraText = The third Strike goes off like a shell.
 
-[curse_count]
-spell = curse_count
-auraText = The third Cut tears open.
+[curse_second]
+spell = curse_second
+auraText = The Cut strikes the same place once more.
 
 [living_weapon_frenzy]
 spell = living_weapon_frenzy
@@ -506,3 +506,19 @@ auraText = Dealing {1.change} more damage, healing {2.change} more and running {
 [release_spent]
 spell = release_spent
 auraText = Dealing {1.change} less damage and running {2.change} slower. No class power.
+
+[living_weapon_stored_blows]
+spell = living_weapon_stored_blows
+auraText = The next Impale gives back {1.change} damage for each stack.
+
+[curse_jackpot]
+spell = curse_jackpot
+auraText = That one is ready again, and cost nothing.
+
+[living_weapon_lash_fed]
+spell = living_weapon_lash_fed
+auraText = Your next Impale needs no wind-up.
+
+[machine_overdrive_spent]
+spell = machine_overdrive_spent
+auraText = No abilities and no attacks. Moving {2.change} slower.

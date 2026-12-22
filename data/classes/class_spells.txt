@@ -461,3 +461,7 @@ spell = full_release
 [psychic_support_release]
 class = psychic_support
 spell = full_release
+
+[machine_melee_own_training]
+class = machine_melee
+spell = machine_melee_training

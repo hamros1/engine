@@ -98,7 +98,7 @@ unittest // At 34 yards Pin can reserve before the range check. At 33 it can als
     }
 }
 
-unittest // Lash before the caster sees no cast. Lash after the start interrupts normally.
+unittest // Lash before the caster eats the cast before it begins, Lash after the start eats it as it runs. Either way it is used up.
 {
     foreach (first; [true, false])
     {
@@ -108,13 +108,8 @@ unittest // Lash before the caster sees no cast. Lash after the start interrupts
         const interrupt = order(two, UseSpell(lash, one, 2));
         const stop = [order(one, still), order(one, ResolveStop(1, true))];
         step(w, first ? [interrupt] ~ stop : stop ~ [interrupt]);
-        assert(count!CastStarted(w, 1) == 1 && count!CastLaunched(w, 2) == 1);
-        assert(w.unit(one).isCasting == first);
-        if (first)
-        {
-            step(w, [order(one, UseSpell(shard, two, 3))]);
-            assert(w.unit(one).cast_.request == 1 && count!CastFailed(w, 3) == 1);
-        }
+        assert(count!CastStarted(w, 1) == !first && count!CastFailed(w, 1) == first && count!CastLaunched(w, 2) == 1);
+        assert(!w.unit(one).isCasting && w.unit(one).powers[Power.strain].whole < 10);     // the blow that begins gives a little back
     }
 }
 

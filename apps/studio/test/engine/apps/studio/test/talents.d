@@ -207,7 +207,7 @@ unittest // Steady Armour: Lash stops nothing while Harden holds, and does when 
         w.unit(two).body_.facing = 3.14159f;
         play(w, 1, use(two, 57));
         assert(w.unit(one).isCasting == hard);
-        assert((w.unit(one).lockedUntil[School.arcane] > w.now) == !hard);
+        assert(hasAura(w, w.unit(one), AuraKind.eats) == hard);      // it waits until the Harden is gone
     }
 }
 

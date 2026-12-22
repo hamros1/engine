@@ -7,6 +7,15 @@ What comes next, in which order, and when it is finished. [STATUS.md](STATUS.md)
 
 Work goes in **small batches**: a short page for the user to approve, then building, then playing. One builder at a time.
 
+### Now: two specs that are fun
+
+**The user, 22 December 2026:** the game feels too much like WoW, a little annoying and too strict, as if one had to follow a rotation, and talents that are only passive are boring. Agreed: **no new features until this is right.**
+1. One page with the whole rework of **machine melee** (gears: from 50 Heat each button does something else) and **psychic caster**: about 14 to 16 abilities each, many for a certain situation; great blows ready more often, with pauses between them; talents of which about half give a button or change one.
+2. The user says yes or no to it. Then it is built, with the living weapon's melee to compare with.
+3. The user plays a few evenings. Only what would be missed stays, and is copied to the others.
+
+The interface, the control point, extensions, rubble, burrowing, the star and the beast wait for that.
+
 ### Batch 1: the whole living weapon, ready to play
 
 Built: Strain, Overgrowth, Open Core, the caster's Lunge at any distance, a movement for each attack, throws that glide, and R that reads the numbers again.
@@ -58,7 +67,7 @@ Then each row below is a small batch of its own.
 16. **After the trial, the user's order (22 December 2026):** first the stats, redesigned away from WoW's and towards ninja anime, on a page of their own before anything is built. **Bigger numbers, about ten times, are wanted:** the user calls them what was missing to make it fun. Then rubble as cover, burrowing, the star that returns and the beast.
     **Stats, Vows and Release: built 22 December 2026 on the branch `stats`, to be played.** Ask: Do you ever leave the Vow out, or always take the same one? Does Release turn a lost fight, or only help whoever is winning? Can you tell the specs apart?
     **The anime look and drama, all abilities: built 22 December 2026 on `stats`, to be looked at.** [The page](PLANS.md#10-page-animation-and-drama-agreed-on-22-december-2026), [LOOK](../LOOK.md). Ask: What is too much? Do the speed lines hide the enemy? Can you tell the abilities apart by the movement? Does an answer feel late?
-    **Next: [the first four ideas from anime](PLANS.md#8-page-the-ideas-from-anime-first-four-agreed-on-22-december-2026).** Then, if the user says yes, [extensions](PLANS.md#9-page-extensions-for-the-living-weapons-melee-proposal-not-agreed).
+    **Built 22 December 2026, to be played:** [the first four ideas from anime](PLANS.md#8-page-the-ideas-from-anime-first-four-agreed-on-22-december-2026), Lash's bite and the machine melee's Heat. Waiting: [extensions](PLANS.md#9-page-extensions-for-the-living-weapons-melee-proposal-not-agreed).
 17. **Then, needs answers first:** the control point. [Audit 22](audit/audit-22-objectives.md) has the research, a proposal and three questions.
 18. **The ideas from audit 23,** approved for now (22 December 2026): [IDEAS](IDEAS.md#from-wows-talents-with-a-counterpart-in-anime). Their place in the order is open; after the stats, so that their numbers are made once.
 19. Wind, and what was left out above.

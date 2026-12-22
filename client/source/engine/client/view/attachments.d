@@ -31,7 +31,7 @@ private int common(const Bone[] bones, int a, int b)
 }
 
 Points pointsOf(const Bone[] bones, const Attachment[] points, uint main, uint off,
-    Vec3 tip, const ref Mat4 place, const Mat4[] matrices)
+    int blade, Vec3 tip, const ref Mat4 place, const Mat4[] matrices)
 {
     Points result;
     result.feet = place.transformPoint(Vec3.init);
@@ -54,7 +54,7 @@ Points pointsOf(const Bone[] bones, const Attachment[] points, uint main, uint o
         right = p.bone;
         const hand = place * matrices[right];
         result.hand = hand.transformPoint(p.position);
-        result.tip = hand.transformPoint(p.position + tip);
+        result.tip = blade < 0 ? result.hand : (place * matrices[blade]).transformPoint(tip);
         const elbow = bones[right].parent;
         if (elbow >= 0)
         {

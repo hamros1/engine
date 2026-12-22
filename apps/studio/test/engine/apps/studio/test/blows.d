@@ -118,7 +118,7 @@ unittest // With the second engine a Strike heats nothing, and the machine runs 
             trigger(w, w.unit(one), engine_, one);
         play(w, 1, use(one, strike.value));
         const heat = w.unit(one).powers[Power.heat].whole;
-        assert(lucky ? !heat : heat == 13, text(heat, w.unit(one).powers[Power.heat], w.unit(one).stat(Stat.powerBonus)));         // 14 less a fourteenth
+        assert(lucky ? !heat : heat == 14, text(heat));
         if (!lucky)
             continue;
         import engine.game.space : limitsOf;

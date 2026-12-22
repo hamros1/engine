@@ -59,6 +59,8 @@ private bool usesUp(const World world, const ref Aura aura, const ref SpellDef s
     foreach (ref effect; aura.effects)
     {
         const def = world.rules.effect(effect.def);
+        if (def.property == SpellProperty.damage && shareTag(def.affects, spell.tags))
+            return true;
         if (def.property == SpellProperty.castTime && shareTag(def.affects, spell.tags) && !(aura.length.count && aura.ends - aura.length > began))
             return true;
     }
@@ -108,7 +110,7 @@ private bool holds(Mechanic mechanic) pure nothrow @nogc @safe
 }
 
 void applyAura(World world, UnitId caster, ref Unit target, const ref SpellDef spell, AuraEffect[] effects,
-    ubyte comboPoints) @safe
+    ubyte comboPoints, uint adds = 1) @safe
 {
     const hostile = world.unit(caster).side != target.side;
     Ticks duration = fromMs(durationMs(spell, comboPoints));
@@ -128,13 +130,13 @@ void applyAura(World world, UnitId caster, ref Unit target, const ref SpellDef s
 
     const spellId = spell.id;
     const stacking = spell.maxStacks > 1, ownStacks = spell.flags.has(SpellFlag.ownStacks);
-    ubyte stacks = 1;
+    auto stacks = cast(ubyte) min(adds, spell.maxStacks);
     uint series;
     Tick[] due;             // a mark that is added does not put off when the others hurt. TrinityCore keeps the timer of a stack, too
     foreach (ref aura; target.auras)
         if (stacking && aura.spell == spellId && (!ownStacks || aura.caster == caster))
         {
-            stacks = cast(ubyte) min(aura.stacks + 1, spell.maxStacks);
+            stacks = cast(ubyte) min(aura.stacks + adds, spell.maxStacks);
             series = aura.series;
             if (ownStacks)
                 due = aura.effects.map!(effect => effect.nextPeriod).array;

@@ -22,6 +22,7 @@ enum CastFailure : ubyte
     usedUp,             /// ours: once in a match, and that was it
     tooHealthy,         /// ours: only for whoever is hurt enough
     forbidden,          /// ours: something on the caster rules this ability out
+    eaten,              /// ours: it was used up, and somebody else had it
 }
 
 /// The request is the number that the player gave to what was asked for; 0 for everything else.

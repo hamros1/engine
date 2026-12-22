@@ -111,7 +111,7 @@ unittest // Spirit: what is earned comes faster, 53 instead of 50 Malice and 47 
     gain(w, w.unit(one), Power.heat, 50);
     assert(w.unit(one).powers[Power.heat].whole == 50);
     play(w, 300);
-    assert(w.unit(one).powers[Power.heat].whole == 28, text(w.unit(one).powers[Power.heat].whole));    // five seconds at 4.4
+    assert(w.unit(one).powers[Power.heat].whole == 45, text(w.unit(one).powers[Power.heat].whole));    // four seconds of rest, then one at 4.4
 }
 
 unittest // Speed shortens only the wait after a blow, and Control only the time of a cast.

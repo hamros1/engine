@@ -263,6 +263,9 @@ final class Tooltips
             case "leapsFrom":
                 enforce(spell.leapsFrom > 0, "does not leap");
                 return text(spell.leapsFrom, " yards");
+            case "zone.luck":
+                enforce(rules.zonesOf(spell.id).length && rules.zonesOf(spell.id)[0].luck, "no luck");
+                return text(rules.zonesOf(spell.id)[0].luck, "%");
             case "zone.returns":
                 enforce(rules.zonesOf(spell.id).length && rules.zonesOf(spell.id)[0].returns, "no way back");
                 return text(rules.zonesOf(spell.id)[0].returns, " yards");
@@ -313,12 +316,12 @@ final class Tooltips
                     enforce(rules.zonesOf(spell.id).length == 1 && rules.zonesOf(spell.id)[0].litSpell, "nothing is lit");
                     return value(key[9 .. $], rules.spell(rules.zonesOf(spell.id)[0].litSpell), unit, false);
                 }
-                foreach (way; ["zone.cross.", "zone.use.", "zone.end."])
+                foreach (way; ["zone.cross.", "zone.use.", "zone.end.", "zone.touch."])
                     if (key.length > way.length && key[0 .. way.length] == way)
                     {
                         const zones = rules.zonesOf(spell.id);
                         // Of several places at once the last to go off counts.
-                        const set = !zones.length ? SpellId.init : way == "zone.use." ? zones[$ - 1].useSpell : way == "zone.end." ? zones[$ - 1].endSpell : zones[$ - 1].crossSpell;
+                        const set = !zones.length ? SpellId.init : way == "zone.use." ? zones[$ - 1].useSpell : way == "zone.end." ? zones[$ - 1].endSpell : way == "zone.touch." ? zones[$ - 1].touchSpell : zones[$ - 1].crossSpell;
                         enforce(set, "nothing for " ~ way);
                         return value(key[way.length .. $], rules.spell(set), unit, false);
                     }

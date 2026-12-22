@@ -45,7 +45,7 @@ cooldownMs = 25000
 durationMs = 4000
 flags = meleeRange, facesTarget
 
-[living_weapon_lash]  # Kick 1766. The cost is ours.
+[living_weapon_lash]  # Ours. It was Kick 1766
 id = 57
 schools = physical
 defense = melee
@@ -53,7 +53,7 @@ power = growths
 globalCooldownMs = 0
 cost = 1
 cooldownMs = 10000
-durationMs = 5000
+durationMs = 3000
 flags = meleeRange, facesTarget, startsAttack
 
 [living_weapon_infest]  # Corruption 47813. Free is ours.
@@ -385,7 +385,6 @@ cooldownMs = 8000
 globalCooldownMs = 1000
 range = 20
 flags = facesTarget, startsAttack, silenceable
-castBreaks = move
 
 [machine_hamstring]  # Hamstring 1715, with 8 s instead of 15
 tags = machine_all
@@ -399,7 +398,7 @@ globalCooldownMs = 1000
 durationMs = 8000
 flags = meleeRange, facesTarget, startsAttack
 
-[machine_vent]  # Ours. All heat leaves at once, and the body stands open
+[machine_vent]  # Ours. All heat leaves at once
 tags = machine_all
 id = 101
 schools = fire
@@ -408,8 +407,7 @@ power = heat
 cost = 25
 cooldownMs = 10000
 globalCooldownMs = 1000
-durationMs = 2000
-flags = usesAllPower, cannotCancel
+flags = usesAllPower
 
 [machine_reboot]  # Ours
 tags = machine_all
@@ -423,7 +421,7 @@ tags = machine_all
 id = 103
 schools = physical
 power = heat
-cost = 75
+cost = 50
 cooldownMs = 45000
 globalCooldownMs = 0
 durationMs = 8000
@@ -1130,13 +1128,12 @@ id = 180
 schools = fire
 defense = magic
 
-[curse_count]
+[curse_second]
 id = 181
 schools = shadow
-durationMs = 6000
-maxStacks = 3
+durationMs = 500
 
-[curse_third]
+[curse_second_impact]
 id = 182
 schools = shadow
 defense = magic
@@ -1216,4 +1213,39 @@ flags = cannotCancel, oncePerMatch
 id = 196
 schools = physical
 durationMs = 6000
+flags = cannotCancel
+
+# The first four ideas from anime. Ours
+[living_weapon_stored_blows]  # What Harden took, for the next Impale
+id = 197
+schools = physical
+durationMs = 6000
+maxStacks = 50
+charges = 1
+
+[machine_shell]
+id = 198
+schools = fire
+defense = magic
+
+[curse_jackpot]
+id = 199
+schools = shadow
+durationMs = 1500
+
+[living_weapon_lash_fed]  # What Lash ate
+id = 200
+schools = physical
+durationMs = 8000
+charges = 1
+
+# The machine melee, changed on 22 December 2026 after the user had played it. Ours
+[machine_melee_training]  # Heat stays while it fights
+id = 201
+flags = passive
+
+[machine_overdrive_spent]  # Shorter than overheating
+id = 202
+schools = physical
+durationMs = 1500
 flags = cannotCancel

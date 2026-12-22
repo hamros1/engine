@@ -122,7 +122,7 @@ unittest // The Hunt: 60 steps to cast, 35 yards, and a root of 150 steps from t
     assert(!has(w, two, root));
 }
 
-unittest // A step breaks it off, and so does an interrupt, which also locks it. Neither costs the use.
+unittest // A step breaks it off and costs nothing. Lash eats it, and then the use is gone.
 {
     foreach (interrupt; [false, true])
     {
@@ -136,11 +136,10 @@ unittest // A step breaks it off, and so does an interrupt, which also locks it.
             w.unit(two).body_.position.x = -8;
             play(w, 1, use(two, 57));
             w.unit(two).body_.position.x = 0;
-            assert(whyNot(w, w.unit(one), lunge, two, false) == CastFailure.lockedOut);
         }
         else
             play(w, 1, order(one, Move(Vec3(0, 1, 0))));
-        assert(!w.unit(one).isCasting && stored(w.unit(one), w.rules.spell(lunge)).count == 1);
+        assert(!w.unit(one).isCasting && stored(w.unit(one), w.rules.spell(lunge)).count == !interrupt);
     }
 }
 
