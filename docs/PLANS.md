@@ -1031,9 +1031,9 @@ So a setup takes about four tenths of a health bar, and between two of them ther
 **Found by the review:** the machine's setup from 70 Heat on is about **156,000**, not 130,000, because button 5 is Meltdown by then (10,000 + 70,000 + 70,000, with stats). Bore held to its end lands after the stun of Bone Forest: let go as soon as it is ripe, about 94,000. With 100 Strain, Overgrowth and Last Bite in one stun the living weapon reaches about 256,000 of 300,000. From 3 yards nobody walks out of Bone Forest in time, only a dash helps; from 5 yards walking is enough. A Shock Palm that is evaded costs no cooldown. The computer opponents seldom play the setup. All of this waits for the page about cooldowns.
 **Found, and not on the page:** automatic swings are over 40% of the machine's damage and a fifth of the living weapon's.
 
-## 17. Page: trading cooldowns, and longer duels (proposal, not agreed)
+## 17. Page: trading cooldowns, and longer duels (agreed on 22 December 2026)
 
-The user, 22 December 2026: fights should turn on cooldowns that are traded, and may last longer. **Nothing here is built. Every number and name is ours.**
+The user, 22 December 2026: fights should turn on cooldowns that are traded, and may last longer. The user agreed to all of it the same day. **Not built yet. Every number and name is ours.**
 In WoW the one certain answer is the trinket (42292): it ends any loss of control, every 2 minutes ([audit 13](audit/audit-13-modern.md)). Our fights last half a minute, so our cooldowns are shorter, and the answers belong to the classes.
 
 **The rule:** a setup is ready every 20 to 25 s. The **certain answer** ends a stun, every 40 s. So it stops every second setup, and the one between must be avoided with a **timed answer** (every 12 to 15 s), or it lands.
