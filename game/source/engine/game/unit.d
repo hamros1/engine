@@ -7,7 +7,35 @@ import engine.core.time : Tick, Ticks;
 import engine.game.control : MoveInput;
 import engine.game.defs;
 
+/// The place in the world in the low half, counted from 1, and which of the units it is that have had this place in the high half.
+/// The first has life 0, so its id is the place itself. Messages carry only the place.
 alias UnitId = Id!"unit";
+
+enum uint lastLife = ushort.max;
+
+UnitId unitId(uint place, uint life) pure nothrow @nogc @safe
+in (place && place <= ushort.max && life <= lastLife)
+{
+    return UnitId(life << 16 | place);
+}
+
+/// 0 for nobody.
+ushort place(UnitId id) pure nothrow @nogc @safe
+{
+    return id.value & 0xFFFF;
+}
+
+uint life(UnitId id) pure nothrow @nogc @safe
+{
+    return id.value >> 16;
+}
+
+pure nothrow @nogc @safe unittest
+{
+    assert(UnitId(2).place == 2 && UnitId(2).life == 0 && unitId(2, 0) == UnitId(2));
+    assert(unitId(2, 1) == UnitId(65_538) && unitId(2, 1).place == 2 && unitId(2, 1).life == 1);     // 65,536 + 2
+    assert(unitId(ushort.max, lastLife) == UnitId(uint.max) && !UnitId.init.place);
+}
 
 enum Medium : ubyte { ground, air, water }
 

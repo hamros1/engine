@@ -453,6 +453,8 @@ Further rules, from [audit 8](docs/audit/audit-8-connection.md), which lists the
   `Snapshot` carries a result serial and an input finality boundary on every part. Never infer takeoff from `lastInput`.
   Independent datagrams would need a session generation on movement and results before they could cross area boundaries.
 - Unit ids on the wire are given out by the area and say nothing about the account, the character or the node.
+  They are 16 bits: the unit's place in the area. In `game` a `UnitId` also says which of the units that have had the place it is, its *life*, and
+  `World.exists` is true for that one only. `World.at` turns a number from a client into the id of whoever has the place now, or nobody.
 
 **Transport** moves opaque frames and never looks inside:
 

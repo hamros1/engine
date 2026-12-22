@@ -60,7 +60,7 @@ struct DamageResult
 
 DamageResult apply(World world, Hit hit) @safe
 {
-    auto target = &world.units[hit.target.value - 1];
+    auto target = &world.unit(hit.target);
     if (!target.alive)
         return DamageResult.init;
     enterCombat(world, hit.source, hit.target);

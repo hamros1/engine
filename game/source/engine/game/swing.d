@@ -56,7 +56,7 @@ private bool canSwing(const World world, const ref Unit unit) @safe
 
 private void swing(World world, ref Unit attacker, Hand hand) @safe
 {
-    auto victim = &world.units[attacker.attacking.value - 1];
+    auto victim = &world.unit(attacker.attacking);
     const rules = world.rules.combat;
     const schools = Schools(School.physical);
     breakAuras(world, attacker, AuraBreak.attack);

@@ -8,7 +8,7 @@ import engine.game.defs : Power, SpellEffectDef;
 import engine.game.events : AuraEnd, CastFailure, Outcome;
 import engine.game.movement : MoveLimits;
 import engine.game.rules : isSteered;
-import engine.game.unit : Body, Medium, UnitId;
+import engine.game.unit : Body, Medium, place, UnitId;
 import engine.protocol.messages;
 import engine.protocol.units : decodeFacing;
 import std.algorithm : clamp;
@@ -18,7 +18,7 @@ import std.conv : to;
 
 ushort idOf(UnitId id) pure nothrow @nogc
 {
-    return cast(ushort) id.value;
+    return id.place;
 }
 
 CastResult resultOf(CastFailure reason) pure

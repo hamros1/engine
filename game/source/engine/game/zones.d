@@ -281,12 +281,9 @@ private void watchEdges(World world)
             continue;
         const before = world.zones[i].within, now = enemiesIn(world, world.zones[i]), owner = world.zones[i].owner;
         world.zones[i].within = now;
-        foreach (id; 1 .. world.units.length + 1)
-        {
-            const who = UnitId(cast(uint) id);
-            if (before.canFind(who) != now.canFind(who) && world.unit(who).alive)
-                trigger(world, world.unit(owner), def.crossSpell, who);
-        }
+        foreach (ref unit; world.units)
+            if (before.canFind(unit.id) != now.canFind(unit.id) && unit.alive)
+                trigger(world, world.unit(owner), def.crossSpell, unit.id);
     }
 }
 

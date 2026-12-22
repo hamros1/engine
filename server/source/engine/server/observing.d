@@ -7,7 +7,7 @@ import engine.game.defs : Stat;
 import engine.game.events : AuraBlocked, CastFailed, CastFailure, CastLaunched, CastStopped, Damaged, GameEvent, Healed, Outcome, PowerGained, SpellLanded, UnitDied;
 import engine.game.forms : timedOf;
 import engine.game.space : canSee, distance;
-import engine.game.unit : Travel, Unit, UnitId;
+import engine.game.unit : place, Travel, Unit, UnitId;
 import engine.game.world : World;
 import engine.protocol;
 import engine.protocol.units : decodePosition, encodeFacing;
@@ -32,10 +32,10 @@ package struct Observing
     private float[3] origin;
     private Travel[] before;
     private ZoneNews ground;
-    private AuraPlaces[] auras;             /// by unit, from 1
+    private AuraPlaces[] auras;             /// by place, from 1
     private AuraChanged[][] changes;        /// of the latest step, likewise
-    private Tick[] lastGain;                /// last spell gain or refund by unit, even for viewers who select it later
-    Player[] players;                       /// by unit, from 1
+    private Tick[] lastGain;                /// last spell gain or refund by place, even for viewers who select it later
+    Player[] players;                       /// by place, from 1
 
 @safe:
 
@@ -56,7 +56,7 @@ package struct Observing
     /// Everything that is there, for somebody who has just come or come back.
     void introduce(UnitId who)
     {
-        auto player = &players[who.value - 1];
+        auto player = &players[who.place - 1];
         if (!now)
         {
             show(who, who);
@@ -64,7 +64,7 @@ package struct Observing
         }
         player.rejoining = true;
         const appeared = showNew(who);
-        const own = player.told[who.value - 1];
+        const own = player.told[who.place - 1];
         if (own.comboPoints || own.nextPower.number)
             sendVitals(who, who, own);
         refresh(who, appeared, null);
@@ -88,7 +88,7 @@ package struct Observing
             event.match!(
                 (const PowerGained gain) {
                     if (gain.amount > 0 && gain.power == world.rules.class_(world.unit(gain.unit).class_).power)
-                        lastGain[gain.unit.value - 1] = world.now;
+                        lastGain[gain.unit.place - 1] = world.now;
                 },
                 (const _) {},
             );
@@ -97,7 +97,7 @@ package struct Observing
 
     void send(T)(UnitId to, const T message)
     {
-        players[to.value - 1].send(to, message);
+        players[to.place - 1].send(to, message);
     }
 
     private uint now() const
@@ -108,7 +108,7 @@ package struct Observing
     /// One step for one player. The state of the match is sent only when it has changed.
     void tell(UnitId who, const GameEvent[] events, bool matchChanged, const MatchState match)
     {
-        auto player = &players[who.value - 1];
+        auto player = &players[who.place - 1];
         // Settle the attempt before taking this step’s snapshot.
         foreach (result; player.inputs.finish(now, world.unit(who).tookOff))
             send(who, result);
@@ -121,16 +121,16 @@ package struct Observing
         foreach (i, list; changes)
             if (player.told[i].known && !appeared[i])
                 foreach (ref change; list)
-                    send(who, AuraChanged(now, cast(ushort)(i + 1), change.slot, change.change, change.spell, known(who, UnitId(change.caster)),
+                    send(who, AuraChanged(now, idOf(world.units[i].id), change.slot, change.change, change.spell, known(who, world.at(change.caster)),
                         change.stacks, change.remainingMs, change.durationMs, change.tickDamage));
         if (appeared.canFind(true))
             refresh(who, appeared, events);
         ground.tell(false, world, unit => known(who, unit), message => send(who, message), message => send(who, message));
-        foreach (news; player.talents.changes(world, who, unit => player.told[unit.value - 1].known))
+        foreach (news; player.talents.changes(world, who, unit => player.told[unit.place - 1].known))
             send(who, news);
-        foreach (news; player.opened.changes(world, who, unit => player.told[unit.value - 1].known, unit => players[unit.value - 1].spells))
+        foreach (news; player.opened.changes(world, who, unit => player.told[unit.place - 1].known, unit => players[unit.place - 1].spells))
             send(who, news);
-        foreach (news; player.controls.changes(world, unit => player.told[unit.value - 1].known))
+        foreach (news; player.controls.changes(world, unit => player.told[unit.place - 1].known))
             send(who, news);
         // Death can reveal a hidden unit. Its spawn already reported zero health.
         const sawDeath = matchChanged && events.canFind!((ref event) => event.match!(
@@ -141,9 +141,9 @@ package struct Observing
         if (matchChanged)
             send(who, match);
         foreach (ref unit; world.units)
-            if (player.told[unit.id.value - 1].known && !sees(who, unit, def.sightEnds))
+            if (player.told[unit.id.place - 1].known && !sees(who, unit, def.sightEnds))
             {
-                player.told[unit.id.value - 1].known = false;
+                player.told[unit.id.place - 1].known = false;
                 const near = distance(world.unit(who), unit) <= def.sightEnds;
                 send(who, RemoveUnit(now, idOf(unit.id), near ? RemoveReason.hidden : RemoveReason.outOfRange));
             }
@@ -162,7 +162,7 @@ package struct Observing
         event.match!(
             (const Event.CastStarted cast_) {
                 if (cast_.caster == who)
-                    players[who.value - 1].answer(world, who, cast_.request, cast_.spell, CastFailure.none);
+                    players[who.place - 1].answer(world, who, cast_.request, cast_.spell, CastFailure.none);
                 if (knows(who, cast_.caster))
                     send(who, CastStarted(now, idOf(cast_.caster), cast_.spell.value, known(who, cast_.target), fitting!ushort(cast_.castMs)));
             },
@@ -172,20 +172,20 @@ package struct Observing
             },
             (const CastLaunched cast_) {
                 if (cast_.caster == who)
-                    players[who.value - 1].answer(world, who, cast_.request, cast_.spell, CastFailure.none);
+                    players[who.place - 1].answer(world, who, cast_.request, cast_.spell, CastFailure.none);
                 if (knows(who, cast_.caster))
                     send(who, CastEnded(now, idOf(cast_.caster), cast_.spell.value, known(who, cast_.target), CastEnd.launched, 0));
             },
             (const CastStopped cast_) {
                 if (cast_.caster == who)
-                    players[who.value - 1].globalEnds = world.now;  // the stop clears even a timer reported earlier this tick
+                    players[who.place - 1].globalEnds = world.now;  // the stop clears even a timer reported earlier this tick
                 if (knows(who, cast_.caster))
                     send(who, CastEnded(now, idOf(cast_.caster), cast_.spell.value, 0,
                         cast_.by == cast_.caster ? CastEnd.stopped : CastEnd.interrupted, known(who, cast_.by)));
             },
             (const CastFailed failed) {
                 if (failed.caster == who)
-                    players[who.value - 1].answer(world, who, failed.request, failed.spell, failed.reason);
+                    players[who.place - 1].answer(world, who, failed.request, failed.spell, failed.reason);
             },
             (const Damaged hit) {
                 if (knows(who, hit.target))
@@ -217,7 +217,7 @@ package struct Observing
 
     private bool knows(UnitId who, UnitId unit) const
     {
-        return unit && players[who.value - 1].told[unit.value - 1].known;
+        return unit && players[who.place - 1].told[unit.place - 1].known;
     }
 
     /// 0 for somebody that the player cannot see.
@@ -230,7 +230,7 @@ package struct Observing
     private bool[] showNew(UnitId who)
     {
         auto appeared = new bool[seats.length];
-        auto told = players[who.value - 1].told;
+        auto told = players[who.place - 1].told;
         foreach (i, ref unit; world.units)
             if (!told[i].known && sees(who, unit, def.sight))
                 appeared[i] = told[i].known = true;
@@ -256,7 +256,7 @@ package struct Observing
             if (!unit.isCasting)
                 continue;
             const running = unit.cast_;
-            if (!appeared[i] && !(running.target && appeared[running.target.value - 1]))
+            if (!appeared[i] && !(running.target && appeared[running.target.place - 1]))
                 continue;
             if (events.canFind!(event => event.match!(
                 (const Event.CastStarted start) => start.caster == unit.id, (const _) => false)))
@@ -270,13 +270,13 @@ package struct Observing
     private void show(UnitId who, UnitId id)
     {
         const unit = &world.unit(id);
-        const seat = &seats[id.value - 1];
+        const seat = &seats[id.place - 1];
         const power = world.rules.class_(unit.class_).power;
         const told = vitalsOf(world, who, *unit);
-        auto states = auras[id.value - 1].all(world.now);
-        players[who.value - 1].told[id.value - 1] = told;
+        auto states = auras[id.place - 1].all(world.now);
+        players[who.place - 1].told[id.place - 1] = told;
         foreach (ref state; states)
-            state.caster = known(who, UnitId(state.caster));
+            state.caster = known(who, world.at(state.caster));
         const at = unit.body_.position;
         // The first two reports must use the same precision or a stationary unit appears to move.
         float[3] position = [at.x, at.y, at.z];
@@ -290,15 +290,15 @@ package struct Observing
     /// Death and a changed visible stage are urgent even for an untargeted unit.
     private void tellVitals(UnitId who, const ref Unit unit)
     {
-        auto player = &players[who.value - 1];
-        auto old = &player.told[unit.id.value - 1];
+        auto player = &players[who.place - 1];
+        auto old = &player.told[unit.id.place - 1];
         const fresh = vitalsOf(world, who, unit);
         if (fresh.health == old.health && fresh.power == old.power && fresh.comboPoints == old.comboPoints
             && fresh.secondary == old.secondary && fresh.nextPower == old.nextPower)
             return;
         const close = unit.id == who || unit.id == player.target;
         const urgent = fresh.secondary != old.secondary || fresh.nextPower != old.nextPower || fresh.health != old.health && (close || fresh.health == 0)
-            || close && (fresh.power < old.power || fresh.comboPoints != old.comboPoints || lastGain[unit.id.value - 1] > old.at);
+            || close && (fresh.power < old.power || fresh.comboPoints != old.comboPoints || lastGain[unit.id.place - 1] > old.at);
         if (!world.ended && !urgent && world.now - old.at < (close ? quietOwn : quietOther))
             return;
         *old = fresh;

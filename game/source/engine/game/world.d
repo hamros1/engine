@@ -42,7 +42,7 @@ final class World
     const ModeId mode;
     Tick now;
     Random random;
-    Unit[] units;               /// a unit's id is its place here, from 1. Units are never removed
+    Unit[] units;               /// by place, see UnitId
     Projectile[] projectiles;
     GameEvent[] events;         /// of the latest step
     uint lastAuraId, lastZoneId;
@@ -60,13 +60,21 @@ final class World
     }
 
     ref inout(Unit) unit(UnitId id) inout
+    in (id.place && units[id.place - 1].id == id)
     {
-        return units[id.value - 1];
+        return units[id.place - 1];
     }
 
+    /// This one, and not another who has or had the same place.
     bool exists(UnitId id) const
     {
-        return id.value >= 1 && id.value <= units.length;
+        return id && at(id.place) == id;
+    }
+
+    /// Whoever is in this place now, or nobody. For a number from outside, which knows no lives.
+    UnitId at(ushort place) const
+    {
+        return place && place <= units.length ? units[place - 1].id : UnitId.init;
     }
 
     /// Only before the first step.
@@ -74,7 +82,7 @@ final class World
     in (now == Tick.init)
     {
         Unit unit;
-        unit.id = UnitId(cast(uint) units.length + 1);
+        unit.id = unitId(cast(uint) units.length + 1, 0);
         unit.class_ = class_;
         unit.level = level;
         unit.side = side;

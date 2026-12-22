@@ -378,8 +378,8 @@ private void send(World world, const ref SpellDef spell, Projectile[] shots, boo
 
 private void land(World world, ref Projectile shot, bool triggered) @safe
 {
-    auto caster = &world.units[shot.caster.value - 1];
-    auto target = &world.units[shot.target.value - 1];
+    auto caster = &world.unit(shot.caster);
+    auto target = &world.unit(shot.target);
     if (!target.alive)
         return;
     const spell = world.rules.spell(shot.spell);

@@ -8,7 +8,7 @@ import engine.game.collision : CollisionMap;
 import engine.game.defs : ClassId, ModeId, SpellId, TalentId;
 import engine.game.rules : Rules;
 import engine.game.step : CancelAuraAction = CancelAura, ChooseTalentAction = ChooseTalent, Command, StartAttack, step, StopAttack, StopCastingAction = StopCasting, UseSpell;
-import engine.game.unit : Body, UnitId, WaitingStop;
+import engine.game.unit : Body, place, UnitId, WaitingStop;
 import engine.game.world : World;
 import engine.protocol;
 import Wire = engine.protocol.messages;
@@ -68,7 +68,7 @@ final class Area
     /// The player is there, for the first time or again, and is told everything.
     void enter(UnitId who)
     {
-        auto player = &observing.players[who.value - 1];
+        auto player = &observing.players[who.place - 1];
         Player empty = {present: true, told: new Told[observing.players.length], spells: player.spells};
         *player = empty;
         observing.send(who, EnterArea(now, def.id, matchId, rulesNumber, idOf(who), origin));
@@ -87,7 +87,7 @@ final class Area
         unit.cast_.request = 0;
         unit.queued.request = 0;
         unit.waitingStop = WaitingStop.init;
-        auto player = &observing.players[who.value - 1];
+        auto player = &observing.players[who.place - 1];
         Player empty = {spells: player.spells};
         *player = empty;
     }
@@ -95,17 +95,17 @@ final class Area
     package void ready(UnitId who, uint match)
     {
         if (match == matchId)
-            observing.players[who.value - 1].ready = true;
+            observing.players[who.place - 1].ready = true;
     }
 
     package bool acceptsCommands(UnitId who) const
     {
-        return !world.ended && observing.players[who.value - 1].ready;
+        return !world.ended && observing.players[who.place - 1].ready;
     }
 
     void receive(UnitId who, const MoveInput message)
     {
-        auto player = &observing.players[who.value - 1];
+        auto player = &observing.players[who.place - 1];
         // Catch-up and coalescing can settle a press before the next step.
         foreach (result; player.inputs.receive(inputsOf(message), now))
             observing.send(who, result);
@@ -114,12 +114,12 @@ final class Area
 
     void receive(UnitId who, const CastSpell message)
     {
-        auto player = &observing.players[who.value - 1];
+        auto player = &observing.players[who.place - 1];
         if (message.request <= player.newestRequest)
             return;
         player.newestRequest = message.request;
         player.open ~= Request(message.request, SpellId(message.spell));
-        auto use = UseSpell(SpellId(message.spell), UnitId(message.target), message.request);
+        auto use = UseSpell(SpellId(message.spell), world.at(message.target), message.request);
         if (!travelInputOf(message, world.rules.displacement(use.spell), use.travelInput))
             return; // answerTheRest drops malformed combinations without reserving the queue
         if (message.stopInput)
@@ -135,7 +135,7 @@ final class Area
     void receive(UnitId who, const SetAttack message)
     {
         if (message.target)
-            ask(who, StartAttack(UnitId(message.target)));
+            ask(who, StartAttack(world.at(message.target)));
         else
             ask(who, StopAttack());
     }
@@ -152,14 +152,14 @@ final class Area
 
     void receive(UnitId who, const SetTarget message)
     {
-        observing.players[who.value - 1].target = UnitId(message.target);
+        observing.players[who.place - 1].target = world.at(message.target);
     }
 
     /// What there is to send to this player, in this order. Asking empties it.
     Outgoing[] take(UnitId who)
     {
-        auto taken = observing.players[who.value - 1].outgoing;
-        observing.players[who.value - 1].outgoing = null;
+        auto taken = observing.players[who.place - 1].outgoing;
+        observing.players[who.place - 1].outgoing = null;
         return taken;
     }
 
@@ -187,10 +187,7 @@ final class Area
             return;
         Command[] commands;
         foreach (i, ref player; observing.players)
-        {
-            const who = UnitId(cast(uint) i + 1);
-            player.append(commands, world.unit(who));
-        }
+            player.append(commands, world.units[i]);
         const starts = world.now.number == 0;
         observing.remember();
         const events = step(world, commands);
@@ -200,11 +197,11 @@ final class Area
         const match = score.state(world);
         foreach (i, ref player; observing.players)
             if (player.present)
-                observing.tell(UnitId(cast(uint) i + 1), events, matchChanged, match);
+                observing.tell(world.units[i].id, events, matchChanged, match);
     }
 
     private void ask(T)(UnitId who, T action)
     {
-        observing.players[who.value - 1].commands ~= Command(who, typeof(Command.action)(action));
+        observing.players[who.place - 1].commands ~= Command(who, typeof(Command.action)(action));
     }
 }
