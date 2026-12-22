@@ -77,7 +77,7 @@ struct Animator
 
     private Snap snap, nextSnap;
     private float posed = 0;
-    private bool nextUrgent;
+    private bool nextUrgent, poseOver;
     private Legs legs;
 
     /// Milliseconds since it landed, below zero before that.
@@ -101,7 +101,10 @@ struct Animator
         else if (since < follow)
             action.rate = hasNext ? 2 : 1;
         else if (hasNext && (nextUrgent || runs || posed >= snap.poseMs))
-            beginNext();
+        {
+            action.rate = 0;
+            poseOver = true;        // the next begins once the markers of this frame are told
+        }
         else
         {
             action.rate = posed < snap.poseMs && !runs ? 0 : 1;
@@ -248,6 +251,7 @@ struct Animator
         poised = hasNext = false;
         snap = Snap.init;
         posed = 0;
+        poseOver = false;
         const entry = &set.entries[motion];
         const which = random.below(cast(uint) entry.variations.length);
         if (actionShare <= 0)
@@ -304,7 +308,7 @@ struct Animator
             }
             if (acting && !held && !action.loops)
                 reached = action.passed;
-            if (action.ended && hasNext)
+            if ((action.ended || poseOver) && hasNext)
                 beginNext();
             else if (action.ended)
                 acting = false;

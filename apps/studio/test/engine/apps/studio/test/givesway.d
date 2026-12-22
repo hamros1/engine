@@ -115,7 +115,7 @@ unittest // The real skeleton has both legs. With each row at its most, both ank
     assert(winds == 2);         // Impale and Debris
 }
 
-unittest // Slash: nobody gives way before the frame of the contact. Its striker stands straight again even if nothing follows.
+unittest // Slash: nobody gives way before the frame of the contact. Its striker stands straight again after the attack that follows.
 {
     auto pair = new Pair(false, melee, caster, 2, "free", null, 2);
     auto fight = pair.windows[0];

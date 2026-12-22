@@ -104,7 +104,7 @@ final class Stage
         }
         results = kept(results, moves);
         swings = kept(swings, moves);
-        blows.due = kept(blows.due, moves);
+        blows.arrange(moves);
         Wound[] wounded;
         foreach (wound; wounds)
             if (const target = moves.now(wound.target))

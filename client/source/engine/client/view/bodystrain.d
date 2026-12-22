@@ -3,6 +3,7 @@
 module engine.client.view.bodystrain;
 
 import engine.client.view.bentpose : Bend;
+import engine.client.view.moves : kept, Moves;
 import engine.client.view.showing : Showing;
 import engine.core.math : normalized, Quat, Vec3;
 import engine.core.table : Key, Numbered, Optional, Ref, Table;
@@ -121,6 +122,7 @@ pure nothrow @nogc @safe:
     }
 
     bool rising() const { return row && ms < row.riseMs; }
+    bool falling() const { return row && ms >= row.riseMs + row.holdMs; }
 
     /// Back from wherever it is.
     void letGo()
@@ -166,10 +168,10 @@ struct BodyStrain
         waitsFor = number;
     }
 
-    /// A lighter blow does not show while a heavier one does.
+    /// A lighter blow does not show until a heavier one has begun to let go.
     void struck(const(BodyStrainDef)* row, Vec3 way) @safe
     {
-        if (row && !(hit.row && hit.row.share > row.share))
+        if (row && !(hit.row && hit.row.share > row.share && !hit.falling))
             hit.start(row, normalized(Vec3(way.x, way.y, 0), Vec3(1, 0, 0)));
     }
 
@@ -226,6 +228,17 @@ struct Blows
     }
 
     void hear(const SpellLanded contact) { contacts ~= contact; }
+
+    void arrange(const Moves moves)
+    {
+        due = kept(due, moves);
+        foreach (ref contact; contacts)
+        {
+            contact.caster = moves.now(contact.caster);
+            contact.target = moves.now(contact.target);
+        }
+        contacts = contacts.remove!(c => !c.caster || !c.target);
+    }
 
     /// Once a frame. A contact whose damage did not come with it, or before it, has none.
     Damaged[] take()
@@ -321,6 +334,15 @@ unittest // Damage waits for its contact, a contact does not wait for damage, an
     blows.hear(SpellLanded(one, two, SpellId(7)));
     const taken = blows.take;
     assert(taken.length == 1 && taken[0].amount == 9 && !blows.due.length);
+    // The second unit becomes the first between contact and picture. The first is gone, so its blow is too.
+    Damaged back = {source: two, target: one, spell: SpellId(7), amount: 3}, own = {source: two, target: two, spell: SpellId(7), amount: 4};
+    blows.hear(back);
+    blows.hear(own);
+    blows.hear(SpellLanded(two, one, SpellId(7)));
+    blows.hear(SpellLanded(two, two, SpellId(7)));
+    blows.arrange(Moves([two]));
+    const stays = blows.take;
+    assert(stays.length == 1 && stays[0].target == one && stays[0].amount == 4);
 }
 
 unittest // By how much of all health: 4.9, 5 and 10 percent. A tick, a miss and an ability without a row bend nobody.
