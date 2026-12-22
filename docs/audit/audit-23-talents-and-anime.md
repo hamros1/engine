@@ -45,4 +45,7 @@ The user approved the ideas for now on 22 December 2026, as they stand in [IDEAS
 
 **This touches the trial,** agreed before the rule: its third hits and Weightless have only a near counterpart. If they stay, third hits could count on the enemy and end in one great blow, and Weightless could come from Pressure instead of luck. The user decides after playing.
 
+**Added the same day by web search only** (fan pages, no work read): Genos' hands come off with rockets and a restraining wire, and he has jets in shoulders and elbows; Tatsumaki flies; the missile swarms of *Macross*; the Berserga's pile bunker; the wire gear of *Attack on Titan*; the Freedom's fire at many targets at once; Todo may clap and swap nothing.
+**Not confirmed:** a kick of Rock Lee's that throws the enemy up, Gaara closed in a sphere, Luffy flying along with his own fist.
+
 **Corrected:** the chain of procs was first suggested for the psychic. The direct counterparts belong to the curse user.

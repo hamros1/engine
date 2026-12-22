@@ -658,59 +658,70 @@ The impact frame comes for every blow of 10% or more, not only critical ones. **
 
 ## 12. Page: machine melee and psychic caster, made again (proposal, not agreed)
 
-22 December 2026, after the user's "annoying", "too strict" and "a lot of different spells is what's fun". **Every name and number is a proposal and ours.** A caster has about 260,000 health, a melee about 300,000.
-The aim: few small hits, great blows every 6 to 12 s, a breath between them, and more than one good answer at each moment. What is not named here stays as it is.
+22 December 2026, second version. The user: "annoying", "too strict", "a lot of different spells is what's fun". The first version thought of the game first and added anime from memory; this one starts from [audit 23](audit/audit-23-talents-and-anime.md) and its lists.
+**Every name and number is a proposal and ours.** A caster has about 260,000 health, a melee about 300,000. What is not named here stays as it is.
+The aim: few small hits, great blows every 6 to 15 s, a breath between them, and more than one good answer at each moment.
 
-### Machine melee: gears (14 abilities, 4 of them with a second form)
+**How sure the source is:** **A** an encyclopedia or magazine page was read, **B** only fan pages, **C** only a web search of today. No official work was read. Look a move up in the work itself before its picture is made. We take the principle, never the name or the design.
 
-**Low gear** is under 50 Heat, **high gear** from 50. In high gear four buttons become something else, with another picture on the button and the body glowing. At **100 Heat an alarm** sounds for 2 s, which everybody hears and sees.
+### Machine melee: a body that burns itself up (15 abilities, 5 with a second form)
 
-| Ability | Low gear | High gear | After |
+**Low gear** is under 50 Heat: the plates are shut. **High gear** from 50: they open and glow, and five buttons become something else. At **100 an alarm** sounds for 2 s, which everybody hears and sees. Miss it and you **shut down:** 2 s without moving or acting, Heat 0.
+After Endeavor, whose own fire makes him slower (*My Hero Academia*, A), and the machines of *Full Metal Panic!* that overheat and stop (A).
+
+| Button | Low gear | High gear | What the source does, and what we change |
 |---|---|---|---|
-| **Strike** | 16,000, from 8 yards. **Three stored, one back every 3 s,** instead of without end. +14 Heat | **Storm:** uses two. Five blows of 8,000 in 1.5 s on everybody within 8 yards in front of you, while walking. +20 | Gear Second's Jet Gatling, *One Piece* |
-| **Launcher** | As now: 38,500 and drags the enemy to you | **Ride:** no wind-up. You fly along with the fist, 38,500, and stand at the enemy | Luffy's Rocket, *One Piece* |
-| **Hamstring** | As now, but every 6 s | **Rising Kick:** 14,000, and the enemy hangs in the air for 1.2 s (counts as a stun). Every 12 s | Rock Lee, *Naruto* |
-| **Rush** | As now | **Burning Rush:** leaves fire on its way for 4 s, 6,000 a second to enemies in it | Iida's Recipro Burst, *My Hero Academia* |
-| **Vent** | 900 for each Heat, 8 yards. Throws back from 50 instead of 75 | During the alarm, **Meltdown:** 1,200 for each Heat, so 120,000, within 10 yards | Genos, *One Punch Man* |
+| **Strike** | 16,000, from 8 yards. **Three stored, one back every 3 s,** instead of without end. +14 Heat | **Barrage:** uses two. Five blows of 8,000 in 1.5 s on everybody within 8 yards in front, while walking. +20 | Genos has jets in elbows and shoulders (*One-Punch Man*, C). Ours: they drive the fists |
+| **Launcher** | As now: 38,500, and the wire drags the enemy to you | **Reel:** no wind-up, 38,500, and the wire pulls **you** to the enemy | Genos' hands come off, fly with rockets and carry a restraining wire (C). Ours: the way it pulls depends on the gear |
+| **Hamstring** | As now, but every 6 s | **Shock Palm:** 14,000, and a wave rings inside the enemy for 6 s. Your next Launcher, Reel, Pile Bunker or Core Shot makes it burst from within: 20,000 more. Every 10 s | Alita's first strike leaves a wave in the body, the second makes it burst (*Battle Angel Alita*, B) |
+| **Rush** | As now | **Burning Rush:** leaves fire on its way for 4 s, 6,000 a second | Iida forces the engines in his legs, and they stall afterwards (*My Hero Academia*, A). Ours: the exhaust stays |
+| **Vent** | 900 for each Heat, 8 yards. Throws back from 50 instead of 75 | During the alarm **Meltdown:** 1,200 for each, so 120,000, within 10 yards | Genos lets his core blow up (A). He would die of it; ours only goes cold |
 
-- **Miss the alarm** and you shut down: 2 s without moving or acting, and Heat is 0. Overdrive also ends the alarm in time.
-- **New, Missile Swarm:** six missiles of 5,000, up to 30 yards, shared among the enemies you see. A wall stops them. 14 s, +15. After the "Itano Circus", *Macross*.
-- **New, Pile Bunker:** a 1 s wind-up while walking, 5 yards, 45,000, and breaks any shield first. On somebody in the air it needs no wind-up. 12 s, +20. After the Berserga, *Armored Trooper Votoms*.
-- **New, Wire:** shoots into the first wall or pillar within 25 yards in the direction you run, and pulls you there. 18 s. After the gear of *Attack on Titan*.
-- **Stay:** Blur, Sink, Reboot, Overdrive, Dash, Release.
+| New | What it does | Source |
+|---|---|---|
+| **Core Shot** | A 1.5 s cast while walking, 30 yards, needs 50 Heat and uses all: 900 for each on one enemy. Then the core is empty: no Heat for 3 s. 15 s | Genos moves the core into his arm for one shot that nearly empties it (B) |
+| **Missile Swarm** | Six missiles of 5,000, up to 30 yards, shared among the enemies you see. A wall stops them. 14 s, +15 | The swarms that Ichiro Itano drew for *Macross* (C) |
+| **Pile Bunker** | A 1 s wind-up while walking, 5 yards, 45,000, and breaks any shield first. 12 s, +20 | The Berserga of *Armored Trooper Votoms* (C; breaking shields is ours) |
+| **Wire** | Into the first wall or pillar within 25 yards in the direction you run, and pulls you there. 18 s | The gear of *Attack on Titan* (C) |
+
+**Stay, with their source:** Blur (Sandevistan, *Edgerunners*, A), Overdrive (Trans-Am, *Gundam 00*: far stronger, then weaker than normal, A), Hot Shells (*Gundam F91*, A), Sink (Android 19 swallows attacks, *Dragon Ball Z*, A), Reboot, Dash, Release.
+**So three things want the same Heat:** Vent around you, Core Shot far away, Overdrive to run. That is the choice that replaces the fixed order.
 
 | Talents | A new button | A changed one |
 |---|---|---|
-| Attack | **Full Burst:** needs high gear, uses all Heat: 700 for each on every enemy you see within 30 yards. 30 s (*Gundam SEED*) | **Twin Fists:** Launcher also strikes a second enemy near the first |
-| Defence | **Drop the Weights:** 6 s, 30% faster and nothing slows you, but 15% more damage taken. 30 s (Rock Lee, *Naruto*) | **Cool Head:** the alarm lasts 3 s |
-| Movement | **Afterburner:** a leap of 15 yards the way you run, also in the air. 20 s (Genos, *One Punch Man*) | **Two Wires:** Wire is stored twice |
+| Attack | **Full Burst:** needs 50 Heat and uses all: 500 for each on every enemy you see within 30 yards. 30 s (Freedom, *Gundam SEED*, C) | **Both Fists:** Core Shot takes 2.5 s and hits everybody in a line 4 yards wide, 40% harder (Genos joins both cannons, B) |
+| Defence | **Shed Armour:** 6 s, 30% faster and nothing slows you, but 15% more damage taken. 30 s (Armoured Titan, *Attack on Titan*, A) | **Attack Barrier:** whatever Sink swallows is also locked for its owner for 3 s (*Ghost in the Shell*: the defence strikes back at the intruder, B) |
+| Movement | **Afterburner:** a leap of 15 yards the way you run, also in the air. 20 s (Genos' shoulders, C) | **Two Wires:** Wire is stored twice |
 
-### Psychic caster: rubble (16 abilities)
+### Psychic caster: everything around you is a weapon (16 abilities)
 
-**Up to five pieces of rubble float around you,** and everybody can count them. One comes every 3 s. A Shockwave that hits, or a Throw into a wall, tears two loose. Several abilities want them, and you choose which. After Tatsumaki (*One-Punch Man*) and Tetsuo (*Akira*).
+**Up to five pieces of rubble float around you,** and everybody can count them. One comes every 3 s. A Shockwave that hits, or a Throw into a wall, tears two loose. After Tatsumaki, who holds things in the air and throws them (*One-Punch Man*, A), and Fujitora (*One Piece*, A).
 
-| Ability | What it does | After |
+| Ability | What it does | What the source does, and what we change |
 |---|---|---|
-| **Debris** (changed) | One piece, 20,000, 30 yards, **no cast** and while running, instead of 32,500 after a cast | Tatsumaki |
-| **New, Meteor** | A 1.5 s cast, half of it walking. All your pieces fall a second later on the place where the enemy stood: 22,000 for each, within 6 yards. The ground shows it. 12 s | Madara, *Naruto* |
-| **New, Slab** | Two pieces become a wall in front of you for 4 s. Nobody aims through it, but one can walk through. 15 s | Gaara, *Naruto* |
-| **New, Float** | 4 s above the ground: nothing slows you, places on the ground do not touch you, and you cast everything while moving. 25 s | Tatsumaki |
-| **New, Gravity** | 5 s, 6 yards around the enemy: 40% slower, and nobody leaps or dashes out of it. 20 s | Fujitora, *One Piece* |
-| **New, Swap** | You change places with an enemy or a friend within 25 yards. 25 s | Law's Shambles, *One Piece* |
+| **Debris** (changed) | One piece, 20,000, 30 yards, **no cast** and while running, instead of 32,500 after a cast | Tatsumaki (A) |
+| **New, Meteor** | A 1.5 s cast, half of it walking. All your pieces fall a second later where the enemy stood: 22,000 for each, within 6 yards. The ground shows it. 12 s | Fujitora calls meteors (A). Ours: made of what you have gathered |
+| **New, Orbit** | 5 s: your pieces circle you, and each stops one ability from further than 8 yards, and is gone. Whoever is close reaches you. 20 s | Stones circle Fujitora as a wall (A) |
+| **New, Float** | 4 s above the ground: nothing slows you, places on the ground do not touch you, and you cast everything while moving. 25 s | Tatsumaki flies (C) |
+| **New, Gravity** | 5 s, 6 yards around the enemy: 40% slower, and nobody leaps or dashes out. **One blow of 5% of your health or more ends it.** 20 s | Fujitora presses people down, and striking him breaks his hold (A) |
+| **New, Swap** | A clap that all hear, and 0.3 s later you change places with an enemy or friend within 25 yards. **Press again in between and nothing happens:** a feint, ready again after 5 s instead of 25 | Todo's clap, which sometimes swaps nothing (*Jujutsu Kaisen*, A) |
 
-- **Throw** every 12 s instead of 15. **Weightless,** the lucky moment, goes: Debris has no cast any more, and Float is its better version.
-- **Stay:** Crush, Grip, Shockwave, Barrier, Catch, Ghost, Collapse, Dash, Release.
+**Stay, with their source:** Throw, every 12 s instead of 15, and Shockwave (Shinra Tensei, *Naruto*, A), Crush (Fujitora, A), Grip (Lucy's unseen arms, *Elfen Lied*, A), Barrier and Catch (Tatsumaki, A), Ghost (Perona leaves her body, *One Piece*, A), Collapse (Chibaku Tensei, *Naruto*, A), Dash, Release.
+**Weightless,** the lucky moment, goes: audit 23 found no real counterpart, and Debris has no cast any more.
 
 | Talents | A new button | A changed one |
 |---|---|---|
-| Attack | **100%:** instead of Collapse, for 100 Pressure: 6 s in which a piece comes every half second (*Mob Psycho 100*) | **Splinters:** Debris also strikes a second enemy within 8 yards for half |
-| Defence | **Sphere:** 2 s closed in stone, nothing reaches you and you can do nothing. 40 s (Gaara, *Naruto*) | **Recoil:** when Barrier ends, a fifth of what it took strikes everybody in front of you |
-| Movement | **Blink:** 12 yards at once the way you run. 20 s (Kuroko, *A Certain Scientific Railgun*) | **Swap Back:** use Swap again within 4 s to return |
+| Attack | **Breaking Point,** instead of Collapse, 100 Pressure. You also gain 1 Pressure for each percent of health lost, and **what gave you most decides:** your attacks: 60,000 to all within 12 yards, thrown 12 yards. Your wounds: 6 s of a shell for 80,000 that answers each blow with 8,000 (Mob's strongest feeling at 100% decides what breaks out, *Mob Psycho 100*, A) | **Moon:** Collapse takes your pieces in, 8,000 more for each. Three blows of 5% or more on the core before it bursts break it (three together broke Chibaku Tensei, A) |
+| Defence | **Field:** 3 s in which blows under 8% of your health do nothing. One that is greater breaks it and gets through. 40 s (the A.T. Field, *Evangelion*, A) | **Recoil:** when Barrier ends, a fifth of what it took strikes everybody in front of you (the Impact Dial, *One Piece*, B) |
+| Movement | **Blink:** 12 yards at once the way you run. 20 s (Shimazaki, *Mob Psycho 100*, A) | **Swap Back:** use Swap again within 4 s to return (ours) |
+
+**Dropped, because no source was found or it did not fit a machine:** Rising Kick, Ride and Storm after Luffy, Drop the Weights, Cool Head, Slab, Sphere, Splinters, and 100% as it was.
 
 ### What it needs, and how we judge it
 
-- **Rules:** a button that becomes another above a level of its power, an alarm at the top of a power, a wire to a wall, changing places, a place that forbids leaping, a blow that breaks shields. WoW changes buttons by stance; its own functions for that are read before building.
+- **Rules:** a button that becomes another above a level of its power, an alarm at the top of a power, a wire to a wall, pieces that are thrown, gathered or stop a shot, changing places with a feint, a place that forbids leaping, a blow that breaks shields, a field that only a great blow breaks, a count of what filled a power. WoW changes buttons by stance; its own functions for that are read before building.
 - **Also:** more places on the bar, computer opponents that use all of it, and texts, pictures, movements and sounds for each.
 - **Order:** machine melee first. The user plays it, then the psychic caster is built with what we learned.
-- **Keep it if** nobody can write down one best order of buttons after an evening, and the user presses R once more without being asked. **Drop an ability if** it stays unused for ten fights. **Watch:** Rising Kick, Pile Bunker and Meltdown in a row (about 180,000) must leave the enemy a way out.
-- **Not in it:** the other eight specs, new maps, the control point, a new interface.
+- **Keep it if** nobody can write down one best order of buttons after an evening, and the user presses R once more without being asked. **Drop an ability if** it stays unused for ten fights.
+- **Watch:** Shock Palm, Pile Bunker and Meltdown in a row, about 200,000, must leave the enemy a way out. Psychic now has three defences against shots: if casters despair, Orbit goes down to three pieces.
+- **Not in it:** the other eight specs, new maps, the control point, the new interface.
