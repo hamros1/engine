@@ -194,7 +194,7 @@ unittest // Reboot takes slows and roots away, and leaves a stun.
 {
     auto w = ready();
     trigger(w, w.unit(two), hamstring, one);
-    trigger(w, w.unit(two), SpellId(92), one);
+    trigger(w, w.unit(two), SpellId(56), one);
     assert(limitsOf(w, w.unit(one)).held);
     play(w, 1, use(one, reboot.value));
     assert(!limitsOf(w, w.unit(one)).held && abs(limitsOf(w, w.unit(one)).forward - 1.06f) < 1e-5);
@@ -219,7 +219,7 @@ unittest // Nobody ends what they brought on themselves: the stun at the wall an
 
 unittest // Launcher from 15 yards, on the move: 38,500 x 1.04, and the fist brings them into reach. Who is held stays where they are, also in the root of a Burst (78), which this blow breaks.
 {
-    foreach (held; [SpellId.init, SpellId(92), SpellId(78)])
+    foreach (held; [SpellId.init, SpellId(56), SpellId(78)])
     {
         auto w = ready(0, 15);
         play(w, 1, use(one, launcher.value));
@@ -232,6 +232,6 @@ unittest // Launcher from 15 yards, on the move: 38,500 x 1.04, and the fist bri
         assert(hits.length == 1 && hits[0].amount == 40_040, text(hits));
         const gap = w.unit(two).body_.position - w.unit(one).body_.position;
         assert(held ? gap.x > 14 : length(gap) < 5.01f, text(gap));
-        assert(has(w, two, SpellId(92)) == (held == SpellId(92)) && !has(w, two, SpellId(78)));
+        assert(has(w, two, SpellId(56)) == (held == SpellId(56)) && !has(w, two, SpellId(78)));
     }
 }

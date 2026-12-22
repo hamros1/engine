@@ -78,7 +78,7 @@ final class Tooltips
                     && (!marker.length || rest != lines[name]), "invalid tooltip_texts line " ~ name);
             }
         }
-        check("", ["meleeRange", "instant", "instantMana", "growthsAll", "heatAll", "marks", "marksOne"]);
+        check("", ["meleeRange", "instant", "instantMana", "growthsAll", "strainAll", "heatAll", "marks", "marksOne"]);
         check("cost", ["energy", "mana", "strain", "growths", "growthsOne", "heat", "heatGain", "spite", "pressure", "pressureGain"]);
         check("range", ["range"]);
         check("seconds", ["castSeconds", "cooldownSeconds", "remainingSeconds", "auraSecond", "auraSeconds"]);
@@ -155,7 +155,7 @@ final class Tooltips
             tip.range = line("range", "range", text(spell.minRange, "–", rangeOf(world, *unit, spell)));
         else if (spell.range)
             tip.range = line("range", "range", text(rangeOf(world, *unit, spell)));
-        const ms = timesOf(world, *unit, spell).castMs;
+        const whole = timesOf(world, *unit, spell).castMs, ms = whole > spell.holdMs ? whole - spell.holdMs : whole;     // not what one may add
         tip.cast_ = ms ? line("castSeconds", "seconds", format!"%.3g"(ms / 1000.0))
             : lines[spell.power == Power.mana && cost ? "instantMana" : "instant"];
         const cooldown = cooldownMs(rules, *unit, spell);
@@ -254,6 +254,9 @@ final class Tooltips
             case "marks.gain":
                 enforce(spell.gainsPerMark > 0, "gives nothing for marks");
                 return text(spell.gainsPerMark);
+            case "reach":
+                enforce(spell.range > 0, "no reach");
+                return text(spell.range, " yards");
             case "charges":
                 enforce(spell.charges > 0, "no charges");
                 return text(spell.charges);
@@ -336,8 +339,10 @@ final class Tooltips
                     if (key.length > way.length && key[0 .. way.length] == way)
                     {
                         const zones = rules.zonesOf(spell.id);
-                        // Of several places at once the last to go off counts.
-                        const set = !zones.length ? SpellId.init : way == "zone.use." ? zones[$ - 1].useSpell : way == "zone.end." ? zones[$ - 1].endSpell : way == "zone.touch." ? zones[$ - 1].touchSpell : zones[$ - 1].crossSpell;
+                        SpellId set;            // of several places at once the last one that does it counts
+                        foreach (ref zone; zones)
+                            if (const its = way == "zone.use." ? zone.useSpell : way == "zone.end." ? zone.endSpell : way == "zone.touch." ? zone.touchSpell : zone.crossSpell)
+                                set = its;
                         enforce(set, "nothing for " ~ way);
                         return value(key[way.length .. $], rules.spell(set), unit, false);
                     }
@@ -370,6 +375,12 @@ final class Tooltips
                     return text(effect.travelDistance, " yards");
                 if (field == "snapsAt" && effect.snapsAt)
                     return text(effect.snapsAt, " yards");
+                if (field == "held" && spell.holdMs)
+                    return seconds(spell.holdMs);
+                if (field == "most" && effect.heldMost)
+                    return figure(cast(long) effect.heldMost);
+                if (effect.aura == AuraKind.burns && (field == "burns" || field == "feeds"))
+                    return text(field == "burns" ? effect.min : effect.feeds);
                 if (field == "sooner" && effect.kind == EffectKind.hastenPower)
                     return seconds(cast(uint) effect.min);
                 if (field == "time" && effect.kind == EffectKind.jamLast)

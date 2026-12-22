@@ -3,8 +3,9 @@
 module engine.client.view.solids;
 
 import engine.client.view.attachments : Points;
+import engine.client.view.limbs : LimbRing, limbOf, limbRings, limbSides;
 import engine.client.view.states : State;
-import engine.client.view.visuals : Kind, Point;
+import engine.client.view.visuals : isLimb, Kind, Point;
 import engine.core.math : cross, dot, lerp, normalized, Vec3, Vec4;
 import engine.scene.effects : EffectVertex;
 import engine.scene.frame : Camera;
@@ -44,6 +45,44 @@ struct Solids
             coils(state, points);
         else if (row.kind == Kind.plates)
             armour(state, points);
+        else if (row.kind.isLimb)
+            foreach (left; [false, true])
+                limb(state, points, left);
+    }
+
+    /// With a black edge like everything solid: the far faces of a thicker one, behind it.
+    private void limb(const ref State s, const ref Points points, bool left)
+    {
+        enum float ink = 0.022f, behind = 0.15f;
+        LimbRing[limbRings] rings;
+        if (!limbOf(s, points, left, rings))
+            return;
+        EffectVertex corner(size_t j, size_t k) { return EffectVertex(rings[j].rim[k], lerp(edge, bright, rings[j].shade[k])); }
+        EffectVertex rim(size_t j, size_t k)
+        {
+            const at = rings[j].rim[k];
+            return EffectVertex(at + normalized(at - rings[j].middle, Vec3(0, 0, 1)) * ink, Vec4(0.03f, 0.02f, 0.05f, bright.w));
+        }
+        foreach (j; 1 .. limbRings)
+        {
+            const middle = (rings[j - 1].middle + rings[j].middle) / 2;
+            auto start = faces.length;
+            foreach (k; 0 .. limbSides)
+            {
+                const next = (k + 1) % limbSides;
+                face(corner(j - 1, k), corner(j - 1, next), corner(j, k));
+                face(corner(j - 1, next), corner(j, next), corner(j, k));
+            }
+            group(start, middle);
+            start = faces.length;
+            foreach (k; 0 .. limbSides)
+            {
+                const next = (k + 1) % limbSides;
+                face(rim(j, k), rim(j - 1, next), rim(j - 1, k));
+                face(rim(j, k), rim(j, next), rim(j - 1, next));
+            }
+            group(start, middle + camera.forward * behind);
+        }
     }
 
     private void face(EffectVertex a, EffectVertex b, EffectVertex c)

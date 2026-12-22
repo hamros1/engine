@@ -1119,3 +1119,41 @@ sink = 0.34
 twist = -62
 lean = -14
 tremble = 4
+
+[living_weapon_reap_wind]
+effort = windUp
+spell = living_weapon_reap
+sink = 0.32
+twist = -70
+lean = 10
+tremble = 3.5
+
+[living_weapon_reap_strike]
+effort = strike
+spell = living_weapon_reap
+poseMs = 260
+sink = 0.36
+twist = 70
+lean = 18
+riseMs = 70
+holdMs = 260
+fallMs = 280
+
+[living_weapon_bore_wind]
+effort = windUp
+spell = living_weapon_bore
+sink = 0.38
+twist = -58
+lean = 20
+tremble = 6
+
+[living_weapon_bore_strike]
+effort = strike
+spell = living_weapon_bore
+poseMs = 260
+sink = 0.4
+twist = 52
+lean = 36
+riseMs = 60
+holdMs = 400
+fallMs = 320

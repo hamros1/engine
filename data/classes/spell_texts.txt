@@ -1,7 +1,7 @@
 # Our descriptions. Numbers in braces name effects by position, starting at the first.
 [living_weapon_slash]
 spell = living_weapon_slash
-text = Cuts the target from up to {leapsFrom} away, and leaps there: {1.damage} damage. Every third one sweeps everybody around you. Each hit brings your next Growth {2.sooner} sooner. Each hit against a target affected by your Rend adds a stack and refreshes all stacks to {stackDuration}. At {maxStacks} stacks, your next Impale is instant.
+text = Cuts the target from up to {leapsFrom} away, and leaps there: {1.damage} damage. Every third one sweeps everybody around you. Each hit brings your next Growth {2.sooner} sooner.
 
 [living_weapon_rend]
 spell = living_weapon_rend
@@ -10,8 +10,7 @@ auraText = Bleeding for {2.damage} damage every {2.period}.
 
 [living_weapon_impale]
 spell = living_weapon_impale
-text = Draws back the blade, then drives it through the target for {1.damage} damage. Moving cancels the cast. Instant after {maxStacks} Slash hits against targets affected by your Rend. Knocks the target back up to {1.travelDistance}. {1.triggers.1.damage} more damage and a stun of {1.triggers.duration} if a wall stops it.
-readyText = Drives your blade through the target for {1.damage} damage. Can be used while moving. Consumes the Impale bonus. Knocks the target back up to {1.travelDistance}. {1.triggers.1.damage} more damage and a stun of {1.triggers.duration} if a wall stops it.
+text = Uses all your Growths. Draws back the blade while you walk, then drives it through the target: {1.damage} damage with what you have now, and {1.each} of it for each Growth. Knocks the target back up to {1.travelDistance}. {1.triggers.1.damage} more damage and a stun of {1.triggers.duration} if a wall stops it.
 
 [living_weapon_bind]
 spell = living_weapon_bind
@@ -52,11 +51,6 @@ spell = living_weapon_harden
 text = Uses all your Growths. For each of them, hard plates absorb {1.each} damage, for up to {duration}. Can be used while stunned. If they are broken, {zone.count} pieces fall to the ground for {zone.duration}. Each gives you back a Growth when you step on it, and an enemy can tread on it first.
 auraText = Absorbs damage. Leaves pieces on the ground if it is broken.
 
-[living_weapon_melee_stacks]
-spell = living_weapon_melee_stacks
-auraText = At {maxStacks} stacks, the next Impale is instant. Each Slash that hits a target affected by the attacker's own Rend refreshes all stacks to {stackDuration}.
-readyAuraText = The next Impale is instant and can be used while moving. Each qualifying Slash refreshes all stacks to {stackDuration}.
-
 [living_weapon_caster_stacks]
 spell = living_weapon_caster_stacks
 auraText = Reaching {maxStacks} stacks resets Beam's cooldown and halves its next cast time. Each Shard that hits a target affected by the attacker's own Infest refreshes all stacks to {stackDuration}.
@@ -73,8 +67,8 @@ text = Push off and spring {1.travelDistance} away from the enemy. Requires soli
 
 [living_weapon_overgrowth]
 spell = living_weapon_overgrowth
-text = Deal {1.percent} more damage and take {2.percent} more damage for {duration}. Tendrils pull back each enemy who gets more than {3.triggers.1.innerRadius} away, once, up to {3.triggers.1.radius}. Cannot be cancelled.
-auraText = Dealing {1.percent} more damage and taking {2.percent} more damage.
+text = Deal {1.percent} more damage and take {2.percent} more damage. It lives on blood: {4.burns} Strain runs out every second, and each ability that draws blood gives back {4.feeds}. A blow that only hits a shield feeds nothing. Lasts {duration} at most. Tendrils pull back each enemy who gets more than {3.triggers.1.innerRadius} away, once, up to {3.triggers.1.radius}. This button becomes Last Bite meanwhile.
+auraText = Dealing {1.percent} more damage and taking {2.percent} more damage, for as long as it is fed.
 
 [living_weapon_open_core]
 spell = living_weapon_open_core
@@ -90,31 +84,6 @@ auraText = Stunned by the wall.
 spell = living_weapon_twin_lunge
 text = You can store {1.change} more Lunge.
 auraText = You can store {1.change} more Lunge.
-
-[living_weapon_crippling_lunge]
-spell = living_weapon_crippling_lunge
-text = Whoever your Lunge grabs moves {sets.1.change} slower for {sets.duration}.
-auraText = Whoever your Lunge grabs moves {sets.1.change} slower for {sets.duration}.
-
-[living_weapon_fast_impale]
-spell = living_weapon_fast_impale
-text = You draw back for Impale {1.change} shorter.
-auraText = You draw back for Impale {1.change} shorter.
-
-[living_weapon_cruel_impale]
-spell = living_weapon_cruel_impale
-text = Impale deals {1.change} more damage to a bleeding target.
-auraText = Impale deals {1.change} more damage to a bleeding target.
-
-[living_weapon_mending_armour]
-spell = living_weapon_mending_armour
-text = Harden gives you back {sets.1.change} of your health at once.
-auraText = Harden gives you back {sets.1.change} of your health at once.
-
-[living_weapon_patient_armour]
-spell = living_weapon_patient_armour
-text = You get back a Growth when an enemy breaks your Harden.
-auraText = You get back a Growth when an enemy breaks your Harden.
 
 [living_weapon_walking_beam]
 spell = living_weapon_walking_beam
@@ -136,10 +105,6 @@ spell = living_weapon_rooting_burst
 text = Burst holds enemies in place for up to {sets.duration} and no longer slows them. Damage frees them.
 auraText = Burst holds enemies in place for up to {sets.duration} and no longer slows them. Damage frees them.
 
-[living_weapon_daze]
-spell = living_weapon_daze
-auraText = Moving {1.change} slower.
-
 [living_weapon_burst_root]
 spell = living_weapon_burst_root
 auraText = Cannot move. Damage can end it.
@@ -148,15 +113,6 @@ auraText = Cannot move. Damage can end it.
 spell = living_weapon_tether
 text = Ties the target to you for {duration} and slows it by {1.percent}. More than {2.snapsAt} apart, the tether snaps for {2.triggers.1.damage} damage, whoever of you moved.
 auraText = Tied, and {1.percent} slower. Snaps more than {2.snapsAt} away from its owner.
-
-[living_weapon_the_hunt]
-spell = living_weapon_the_hunt
-text = Lunge takes {1.change} to cast, and can be interrupted. It reaches {2.change} further and holds the target in place for {sets.duration}.
-auraText = Lunge takes {1.change} to cast, and can be interrupted. It reaches {2.change} further and holds the target in place for {sets.duration}.
-
-[living_weapon_hunt_root]
-spell = living_weapon_hunt_root
-auraText = Cannot move.
 
 [living_weapon_break_free]
 spell = living_weapon_break_free
@@ -606,3 +562,87 @@ auraText = Spend the Heat now: Vent, Overdrive, or a great shot that is done in 
 [machine_shutdown]
 spell = machine_shutdown
 auraText = Everything has stopped.
+
+[living_weapon_change_shape]
+spell = living_weapon_change_shape
+text = Turns both arms into the next weapon: Blades, Whip, Drill, and round again. Your first Slash, Rend or Impale within 4 seconds, in its new shape, needs no wind-up and cannot be avoided. Can be stored {maxUses} times, one back every {recharge}.
+auraText = Your arms are blades.
+
+[living_weapon_whip]
+spell = living_weapon_whip
+text = Turns both arms into whips: Slash becomes Crack, Rend becomes Haul, Impale becomes Reap. The first of them within 4 seconds needs no wind-up and cannot be avoided.
+auraText = Your arms are whips.
+
+[living_weapon_drill]
+spell = living_weapon_drill
+text = Turns both arms into drills: Slash becomes Grind, Rend becomes Rupture, Impale becomes Bore. The first of them within 4 seconds needs no wind-up and cannot be avoided.
+auraText = Your arms are drills.
+
+[living_weapon_surprise]
+spell = living_weapon_surprise
+auraText = Nobody has seen this shape yet: your next blow needs no wind-up and cannot be avoided.
+
+[living_weapon_crack]
+spell = living_weapon_crack
+text = Lashes out {1.radius} far: {1.damage} damage to everybody on the way, and {2.percent} slower for {duration}. Each time it hits your target your next Growth comes {3.sooner} sooner.
+auraText = {2.percent} slower.
+
+[living_weapon_grind]
+spell = living_weapon_grind
+text = Bites five times while you walk: {1.triggers.1.damage} damage each to everybody within {1.triggers.1.radius} in front of you.
+auraText = Grinding everybody in front.
+
+[living_weapon_haul]
+spell = living_weapon_haul
+text = {1.damage} damage, and pulls the target up to {2.travelDistance} towards you.
+
+[living_weapon_rupture]
+spell = living_weapon_rupture
+text = Everything that is left of your bleeding on the target comes out at once, and half as much again. The target must be bleeding from you.
+
+[living_weapon_reap]
+spell = living_weapon_reap
+text = Uses all your Growths. Swings once all around while you walk: {1.damage} damage with what you have now, {1.each} of it for each Growth, to everybody within {1.radius}.
+
+[living_weapon_bore]
+spell = living_weapon_bore
+text = Uses all your Growths. Breaks any shield first, then deals {2.damage} damage with what you have now, {2.each} of it for each Growth. Keep winding for up to {2.held} longer for up to {2.most} more. Press again to let go.
+
+[living_weapon_bone_forest]
+spell = living_weapon_bone_forest
+text = The ground shows it, then bones break out within {zone.radius}: {zone.end.1.damage} damage. They stand for 5 seconds. Press again in that time and you step out behind your target, if it is among them.
+auraText = The bones stand. You can step out of them behind your target.
+
+[living_weapon_bone_step]
+spell = living_weapon_bone_step
+text = Steps out of the bones behind your target. It must be among them.
+
+[living_weapon_shed_skin]
+spell = living_weapon_shed_skin
+text = Ends every slow, root and bleeding on you. The next ability aimed at you within {duration} hits only the empty skin.
+auraText = The next ability aimed at you hits an empty skin.
+
+[living_weapon_last_bite]
+spell = living_weapon_last_bite
+text = Ends Overgrowth. {1.each} damage for each Strain that is left, and half of it heals you.
+
+[living_weapon_flying_cuts]
+spell = living_weapon_flying_cuts
+text = {missiles} cuts fly at the enemies within {1.radius}: {1.damage} damage each. A wall stops them.
+
+[living_weapon_open_vein]
+spell = living_weapon_open_vein
+text = An enemy who bleeds from you and dashes or leaps suffers Rupture at once.
+
+[living_weapon_severed_limb]
+spell = living_weapon_severed_limb
+text = A limb comes off and lies in wait for {zone.duration}. The first enemy within {zone.radius} is held for {zone.touch.duration}. Everybody can see it.
+
+[living_weapon_thorns]
+spell = living_weapon_thorns
+text = While Harden holds, each blow from within {1.triggers.reach} costs the attacker {1.triggers.1.damage} damage.
+
+[living_weapon_half_monster]
+spell = living_weapon_half_monster
+text = Uses all your Strain. For {duration} you are {1.change} faster, and Slash, Rend and Impale in every shape need no wind-up and cannot be avoided.
+auraText = {1.change} faster. Nobody can avoid your blows.

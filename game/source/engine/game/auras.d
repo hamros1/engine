@@ -177,6 +177,9 @@ void applyAura(World world, UnitId caster, ref Unit target, const ref SpellDef s
     }
     foreach (i, ref effect; aura.effects)
         effect.nextPeriod = i < due.length ? due[i] : world.now + fromMs(world.rules.effect(effect.def).periodMs);
+    // WoW removes the other shapes in HandleAuraModShapeshift.
+    if (aura.effects.any!((ref const e) => world.rules.effect(e.def).aura == AuraKind.shape))
+        removeAuras(world, target, AuraEnd.replaced, (const ref other) => other.effects.any!((ref const e) => world.rules.effect(e.def).aura == AuraKind.shape));
     target.auras ~= aura;
     if (spell.diminishing && hostile)
         countUse(target, spell.diminishing);

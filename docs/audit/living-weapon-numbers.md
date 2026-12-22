@@ -35,6 +35,9 @@ The emulators' `RewardRage` differ on small hits and absorbs, so the formula is 
 
 ## 3. Melee
 
+**Made again on 22 December 2026.** What is below and in section 6 about the melee's Slash, Impale, Overgrowth, procs and talents is **how it was**. Today: [PLANS §13](../PLANS.md#13-page-the-living-weapons-melee-made-again-agreed-on-22-december-2026), and the rows in `data/classes`. All its numbers are ours.
+Not on that page, chosen while building: a stack of Surprise goes with the first of buttons 1 to 3; Haul and Rupture have cooldowns of their own beside Rend; under Blood Vow Slash now costs health, because it has stored uses; and three inner spells, `grind_bite`, `bone_hit` and `thorns_hit`, which only carry the hits of Grind, Bone Forest and Thorns.
+
 **Growths** (ours, working name): 4, one back every 4 s. A Slash that hits brings the next 1 s closer. No combo points. **Auto attacks do half of WoW's damage.** Ours: they are a trickle, and the abilities should count.
 
 | Key | Ability | WoW spell | From WoW | Ours |

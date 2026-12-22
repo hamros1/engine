@@ -414,7 +414,7 @@ unittest // Pressing while running is refused. Moving during the wind-up cancels
     import engine.client.sounds : Cue;
     foreach (running; [true, false])
     {
-        auto pair = new Pair(false, melee, caster, 3, "free");
+        auto pair = new Pair(false, ClassId(1), ClassId(2), 10);      // Frostbolt, which a step breaks at any time
         auto own = pair.windows[0];
         bool loop;
         own.listen = (const Cue[] cues) {
@@ -423,10 +423,10 @@ unittest // Pressing while running is refused. Moving during the wind-up cancels
                     loop = cue.casting;
         };
         pair.key(0, Key.tab);
-        pair.key(0, running ? Key.q : Key.digit3);
+        pair.key(0, running ? Key.q : Key.digit1);
         pair.run(6);
         assert(loop != running);
-        pair.key(0, running ? Key.digit3 : Key.q);
+        pair.key(0, running ? Key.digit1 : Key.q);
         if (running)
             assert(!own.screen.player.cast_.active && !own.visuals.aims[0].spell);
         pair.run(6);

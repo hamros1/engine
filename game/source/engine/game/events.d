@@ -23,6 +23,7 @@ enum CastFailure : ubyte
     tooHealthy,         /// ours: only for whoever is hurt enough
     forbidden,          /// ours: something on the caster rules this ability out
     eaten,              /// ours: it was used up, and somebody else had it
+    needsBleeding,      /// ours: the target does not bleed from the caster
 }
 
 /// The request is the number that the player gave to what was asked for; 0 for everything else.

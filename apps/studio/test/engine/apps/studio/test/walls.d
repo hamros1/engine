@@ -30,7 +30,7 @@ private Damaged[] throwAt(World w, Vec3 victim, Vec3 way, uint steps)
     w.unit(one).body_.position = victim - way * 3;
     w.unit(one).body_.facing = atan2(way.y, way.x);
     foreach (_; 0 .. 3)
-        trigger(w, w.unit(one), SpellId(66), one);
+        trigger(w, w.unit(one), SpellId(228), one);
     Damaged[] walls;
     foreach (hit; play(w, steps, use(one, 55), order(one, StopAttack())))
         if (hit.spell == wall)
@@ -213,7 +213,7 @@ private UnitId spawnLate(World w, Vec3 at)
 
 unittest // Rows that contradict each other
 {
-    foreach (mode; ["chain", "period", "each", "outside", "distance", "nobody"])
+    foreach (mode; ["chain", "period", "each", "outside", "nobody"])
     {
         auto tables = Content.named("../..", "free").load!Tables;
         foreach (ref row; tables.effects)
@@ -228,7 +228,6 @@ unittest // Rows that contradict each other
             if (row.kind == EffectKind.pull)
             {
                 if (mode == "outside") row.targets.innerRadius = 25;
-                if (mode == "distance") row.travelDistance = 5;
             }
         }
         assertThrown!RulesException(new Rules(tables), mode);

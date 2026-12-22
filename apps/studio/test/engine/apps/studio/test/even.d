@@ -44,7 +44,7 @@ unittest // Every spec of ours: health, damage, running, attacking, casting and 
     }
 }
 
-unittest // With the real spread a Slash of 10,400 is 9,880 to 10,920, never critical, never missed, and not always the same.
+unittest // With the real spread a Slash of 16,640 is 15,808 to 17,472, never critical, never missed, and not always the same.
 {
     const content = Content.named("../..", "free");
     const rules = new Rules(content.load!Tables);
@@ -60,7 +60,7 @@ unittest // With the real spread a Slash of 10,400 is 9,880 to 10,920, never cri
         least = min(least, hits[0].amount);
         most = max(most, hits[0].amount);
     }
-    assert(least >= 9880 && least < 9950 && most <= 10_920 && most > 10_850, text(least, " ", most));
+    assert(least >= 15_808 && least < 15_920 && most <= 17_472 && most > 17_360, text(least, " ", most));
 }
 
 unittest // Half as much again on somebody stunned or thrown. Not on somebody rooted, slowed or leaping by themselves.
@@ -83,7 +83,7 @@ unittest // Half as much again on somebody stunned or thrown. Not on somebody ro
         assert((w.unit(two).body_.travel.remaining > 0) == (mode == "thrown" || mode == "dash"), mode);
         trigger(w, w.unit(one), SpellId(53), two);
         const landed = eventsOf!Damaged(w);
-        assert(landed.length && landed[$ - 1].spell == SpellId(53) && landed[$ - 1].amount == (open ? 15_600 : 10_400), text(mode, landed));
+        assert(landed.length && landed[$ - 1].spell == SpellId(53) && landed[$ - 1].amount == (open ? 24_960 : 16_640), text(mode, landed));
     }
 }
 

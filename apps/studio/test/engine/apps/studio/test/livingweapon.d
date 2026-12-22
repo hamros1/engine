@@ -68,7 +68,7 @@ unittest // The spells and their places on the bar, without the stand-ins' talen
     foreach (i, id; [53, 54, 55, 56, 57, 62])
     {
         assert(left[i] == SpellId(id));
-        assert(costOf(world, a, world.rules.spell(left[i])) == [0, 0, 2, 1, 1, 4][i]);     // Harden takes all
+        assert(costOf(world, a, world.rules.spell(left[i])) == [0, 0, 4, 1, 1, 4][i]);     // Impale and Harden take all
     }
     foreach (i, id; [65, 58, 59, 60, 61, 62])
     {
@@ -102,7 +102,7 @@ unittest // Force 6 is 4% more. Nothing takes anything off, and nobody avoids it
         world = ready(melee);
         hits = play(world, 60, use(first, 53), order(first, StopAttack()));
         assert(hits.length == 1);
-        check(hits[0], SpellId(53), Hand.main, 10_400);     // Slash, 10,000 x 1.04
+        check(hits[0], SpellId(53), Hand.main, 16_640);     // Slash, 16,000 x 1.04
         assert(world.unit(first).comboPoints == 0 && world.unit(first).powers[Power.growths].whole == 4);
 
         world = ready(caster);
@@ -129,20 +129,20 @@ unittest // Both parts of a bleed. An opening critical does not increase the tic
     assert(!hasAura(world, world.unit(other), AuraKind.periodicDamage));
 }
 
-unittest // Impale: 1.5 s, and 6% more with a Control of 3: 1,590 ms or 96 steps of wind-up. Movement stops it.
+unittest // Impale: 1.5 s, and 6% more with a Control of 3: 1,590 ms or 96 steps of wind-up, also on the move. It takes every Growth.
 {
     auto world = duel(melee);
     assert(!play(world, 96, use(first, 55)).length);
     assert(world.unit(first).isCasting);
     const hits = play(world, 1, order(first, StopAttack()));
-    assert(hits[0].spell == SpellId(55) && hits[0].outcome == Outcome.hit && hits[0].amount == 46_800);     // 45,000 x 1.04
-    assert(world.unit(first).cooldowns[0].ends == world.now + Ticks(360));
-    assert(world.unit(first).powers[Power.growths].whole == 2);
+    assert(hits[0].spell == SpellId(55) && hits[0].outcome == Outcome.hit && hits[0].amount == 72_800);     // (30,000 + 4 x 10,000) x 1.04
+    assert(world.unit(first).cooldowns[0].ends == world.now + Ticks(600));
+    assert(world.unit(first).powers[Power.growths].whole == 0);
 
     world = duel(melee);
     play(world, 1, use(first, 55));
     play(world, 1, order(first, Move(Vec3(1, 0, 0))));
-    assert(!world.unit(first).isCasting && world.unit(first).powers[Power.growths].whole == 4);
+    assert(world.unit(first).isCasting && world.unit(first).powers[Power.growths].whole == 4);
 
     world = duel(melee, 1, melee);
     play(world, 20, use(first, 55));

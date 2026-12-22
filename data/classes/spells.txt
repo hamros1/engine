@@ -1,17 +1,20 @@
 # Living weapon, first version. Our IDs and schools. See docs/audit/living-weapon-numbers.md §§2–5 and 9.
 
 [living_weapon_slash]  # Sinister Strike 48638, without combo points. WoW's costs 45 energy. Free is ours.
-tags = living_weapon_slash
+tags = living_weapon_slash, living_weapon_form
 id = 53
 schools = physical
 defense = melee
 globalCooldownMs = 1000
+maxUses = 3
+rechargeMs = 3000
 flags = meleeRange, facesTarget, startsAttack
 leapsFrom = 8
 
 [living_weapon_rend]  # Rake 48574, without combo points. Free is ours
 state = bleeding
 id = 54
+tags = living_weapon_form
 schools = physical
 defense = melee
 mechanic = bleed
@@ -20,17 +23,16 @@ durationMs = 9000
 flags = meleeRange, facesTarget, startsAttack
 
 [living_weapon_impale]  # Slam 47475 and 50783. Cost, cooldown and normalized damage are ours.
-tags = living_weapon_impale
+tags = living_weapon_impale, living_weapon_form
 id = 55
 schools = physical
 defense = melee
 power = growths
 globalCooldownMs = 1000
-cooldownMs = 6000
-cost = 2
+cooldownMs = 10000
+cost = 1
 castMs = 1500
-flags = meleeRange, facesTarget, startsAttack
-castBreaks = move
+flags = meleeRange, facesTarget, startsAttack, usesAllPower
 
 [living_weapon_bind]  # Feral Charge Effect 45334. Cost, cooldown and global cooldown are ours.
 id = 56
@@ -145,12 +147,6 @@ range = 30
 projectileSpeed = 38
 flags = facesTarget, silenceable
 
-[living_weapon_melee_stacks]  # Ours
-id = 66
-schools = physical
-durationMs = 10000
-maxStacks = 3
-
 [living_weapon_caster_stacks]  # Ours
 id = 67
 schools = arcane
@@ -167,8 +163,7 @@ maxUses = 1  # A cooldown that a talent can store twice
 rechargeMs = 15000
 globalCooldownMs = 0
 durationMs = 900  # Ours, longer than any flight. The hold ends when the path does
-flags = facesTarget, centreRange, silenceable  # Only a talent gives it a cast to interrupt
-castBreaks = move
+flags = facesTarget, centreRange
 
 [living_weapon_caster_lunge]  # Feral Charge 16979. Free, centre distances and no hostile effects are ours.
 tags = living_weapon_lunge
@@ -193,8 +188,8 @@ schools = physical
 power = strain
 cost = 100
 globalCooldownMs = 1500
-durationMs = 12000
-flags = cannotCancel
+durationMs = 20000  # At most. It lives on Strain
+flags = cannotCancel, leavesCost
 
 [living_weapon_open_core]  # Pyroblast 42891. Paid with Strain on launch, no cooldown and instant arrival are ours.
 id = 72
@@ -225,16 +220,6 @@ schools = physical
 
 # What talents set off, and the talents. All numbers are first tries from docs/audit/living-weapon-numbers.md, section 6.
 
-[living_weapon_daze]  # Dazed 50259
-id = 76
-schools = physical
-mechanic = snare
-durationMs = 3000
-
-[living_weapon_mend]  # Ours
-id = 77
-schools = physical
-
 [living_weapon_burst_root]  # Frost Nova 42917, with the emulators' estimate of the damage that ends it. It cannot miss once the Burst has hit
 id = 78
 schools = nature
@@ -246,31 +231,6 @@ dispel = magic
 
 [living_weapon_twin_lunge]  # Ours
 id = 79
-schools = physical
-flags = passive
-
-[living_weapon_crippling_lunge]  # Ours
-id = 80
-schools = physical
-flags = passive
-
-[living_weapon_fast_impale]  # Improved Slam 12862
-id = 81
-schools = physical
-flags = passive
-
-[living_weapon_cruel_impale]  # Rend and Tear 51269
-id = 82
-schools = physical
-flags = passive
-
-[living_weapon_mending_armour]  # Ours
-id = 83
-schools = physical
-flags = passive
-
-[living_weapon_patient_armour]  # Shield of Runes 62274 for the idea
-id = 84
 schools = physical
 flags = passive
 
@@ -311,18 +271,6 @@ dispel = magic
 [living_weapon_tether_snap]  # Ours. Nothing avoids it, as with the wall
 id = 90
 schools = nature
-
-[living_weapon_the_hunt]  # The Hunt 370965, as a talent for Lunge
-id = 91
-schools = physical
-flags = passive
-
-[living_weapon_hunt_root]  # The root of 370965, which lasts 1.5 s after the arrival. Ours counts from the hook
-id = 92
-schools = physical
-mechanic = root
-diminishing = root
-durationMs = 2500
 
 [living_weapon_break_free]  # Thunderstorm 59159: usable while stunned, and it throws everybody near. Free of cooldown and paid with half of Strain, ours
 id = 93
@@ -1459,3 +1407,196 @@ schools = physical
 mechanic = stun
 durationMs = 2000
 flags = cannotCancel
+
+# The living weapon's melee, made again: three shapes. All ours, agreed on 22 December 2026 (docs/PLANS.md, section 13)
+
+[living_weapon_change_shape]  # Back to Blades. The button is Whip or Drill in between
+id = 225
+tags = living_weapon_shape
+schools = physical
+globalCooldownMs = 0
+maxUses = 2
+rechargeMs = 8000
+flags = cannotCancel
+
+[living_weapon_whip]
+id = 226
+formOf = living_weapon_change_shape
+tags = living_weapon_shape
+schools = physical
+globalCooldownMs = 0
+maxUses = 2
+rechargeMs = 8000
+flags = cannotCancel
+
+[living_weapon_drill]
+id = 227
+formOf = living_weapon_change_shape
+tags = living_weapon_shape
+schools = physical
+globalCooldownMs = 0
+maxUses = 2
+rechargeMs = 8000
+flags = cannotCancel
+
+[living_weapon_surprise]  # After a change
+id = 228
+schools = physical
+durationMs = 4000
+charges = 1
+
+[living_weapon_crack]  # Slash as a whip. Everybody on the way
+id = 229
+formOf = living_weapon_slash
+tags = living_weapon_quick, living_weapon_form
+schools = physical
+defense = melee
+mechanic = snare
+globalCooldownMs = 1000
+maxUses = 3
+rechargeMs = 3000
+range = 15
+durationMs = 3000
+flags = facesTarget, centreRange, startsAttack
+
+[living_weapon_grind]  # Slash as a drill
+id = 230
+formOf = living_weapon_slash
+tags = living_weapon_quick, living_weapon_form
+schools = physical
+defense = melee
+globalCooldownMs = 1000
+maxUses = 3
+rechargeMs = 3000
+durationMs = 1500
+flags = cannotCancel
+auraBreaks = helpless
+
+[living_weapon_grind_bite]  # Its teeth are too fast to be avoided
+id = 231
+schools = physical
+
+[living_weapon_haul]  # Rend as a whip
+id = 232
+formOf = living_weapon_rend
+tags = living_weapon_form
+schools = physical
+defense = melee
+globalCooldownMs = 1000
+cooldownMs = 12000
+range = 20
+flags = facesTarget, startsAttack, ownCooldown
+
+[living_weapon_rupture]  # Rend as a drill
+id = 233
+formOf = living_weapon_rend
+tags = living_weapon_form
+schools = physical
+defense = melee
+globalCooldownMs = 1000
+cooldownMs = 6000
+flags = meleeRange, facesTarget, startsAttack, ownCooldown, needsBleeding
+
+[living_weapon_reap]  # Impale as a whip
+id = 234
+formOf = living_weapon_impale
+tags = living_weapon_impale, living_weapon_form
+schools = physical
+defense = melee
+power = growths
+cost = 1
+castMs = 1500
+globalCooldownMs = 1000
+cooldownMs = 10000
+flags = usesAllPower, needsSomebody
+
+[living_weapon_bore]  # Impale as a drill
+id = 235
+formOf = living_weapon_impale
+tags = living_weapon_impale, living_weapon_form
+schools = physical
+defense = melee
+power = growths
+cost = 1
+castMs = 1500
+holdMs = 1500  # Three seconds in all
+globalCooldownMs = 1000
+cooldownMs = 10000
+flags = meleeRange, facesTarget, startsAttack, usesAllPower
+
+[living_weapon_bone_forest]  # Its aura is the way in, for as long as the bones stand
+id = 236
+schools = physical
+globalCooldownMs = 1000
+cooldownMs = 25000
+durationMs = 5700
+flags = cannotCancel
+
+[living_weapon_bone_hit]
+id = 237
+schools = physical
+defense = melee
+
+[living_weapon_bone_step]  # Shadowstep 36554
+id = 238
+formOf = living_weapon_bone_forest
+schools = physical
+globalCooldownMs = 0
+range = 30
+flags = ownCooldown
+
+[living_weapon_shed_skin]
+id = 239
+schools = physical
+globalCooldownMs = 0
+cooldownMs = 30000
+durationMs = 3000
+
+[living_weapon_last_bite]  # Overgrowth again
+id = 240
+formOf = living_weapon_overgrowth
+schools = physical
+defense = melee
+power = strain
+cost = 1
+globalCooldownMs = 1000
+flags = meleeRange, facesTarget, startsAttack, usesAllPower
+
+[living_weapon_flying_cuts]
+id = 241
+schools = physical
+defense = melee
+globalCooldownMs = 1000
+cooldownMs = 20000
+missiles = 3
+missileGapMs = 150
+projectileSpeed = 30
+flags = needsSomebody
+
+[living_weapon_open_vein]
+id = 242
+flags = passive
+
+[living_weapon_severed_limb]
+id = 243
+schools = physical
+globalCooldownMs = 1000
+cooldownMs = 25000
+
+[living_weapon_thorns]
+id = 244
+flags = passive
+
+[living_weapon_thorns_hit]
+id = 245
+schools = physical
+range = 8  # From middle to middle. Who strikes from further away is not pricked
+
+[living_weapon_half_monster]
+id = 246
+schools = physical
+power = strain
+cost = 50
+globalCooldownMs = 0
+durationMs = 5000
+flags = usesAllPower

@@ -75,6 +75,7 @@ private double amountOf(const Rules rules, const ref Unit caster, const ref Spel
     const spread = effect.spreadsAttackPower ? periods(spell, effect, points) : 1;
     const fixed = floor(effect.perLevel * levels) + effect.perComboPoint * points
         + effect.perPowerPoint * caster.powers[spell.power].whole
+        + effect.heldMost * caster.held
         + spellPowerShare(rules, caster, spell, effect) * caster.stat(Stat.spellPower)
         + effect.attackPowerShare * attackPower;
     double amount = fixed + roll(
@@ -129,13 +130,14 @@ private double between(ref Random random, double low, double high) @safe
 AmountRange baseAuraAmount(const Rules rules, const ref SpellDef spell, const ref SpellEffectDef effect)
 {
     import engine.game.auras : addPassives;
+    import engine.game.forms : baseOf;
     import engine.game.modifiers : shareTag;
     import engine.game.stats : computeStats;
     import std.exception : enforce;
 
     Unit source;
     foreach (ref known; rules.tables.classSpells)
-        if (known.spell == spell.id)
+        if (known.spell == baseOf(spell))        // who has the button has all its forms
             foreach (ref stat; rules.tables.classStats)
                 if (stat.class_ == known.class_ && stat.level >= known.level)
                 {

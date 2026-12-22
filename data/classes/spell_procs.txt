@@ -1,13 +1,5 @@
 # Ours. At contact, before damage, and on individual ticks.
 
-[living_weapon_melee_stacks]
-spell = living_weapon_melee_training
-on = spell
-tags = living_weapon_slash
-requiresAura = living_weapon_rend
-trigger = living_weapon_melee_stacks
-chance = 100
-
 [living_weapon_caster_stacks]
 spell = living_weapon_caster_training
 on = spell
@@ -24,39 +16,11 @@ chance = 10
 
 # Talents
 
-[living_weapon_crippling_lunge]
-spell = living_weapon_crippling_lunge
-on = spell
-tags = living_weapon_lunge
-trigger = living_weapon_daze
-chance = 100
-
-[living_weapon_mending_armour]
-spell = living_weapon_mending_armour
-on = spell
-tags = living_weapon_harden
-trigger = living_weapon_mend
-chance = 100
-
-[living_weapon_patient_armour]
-spell = living_weapon_patient_armour
-on = broken
-tags = living_weapon_harden
-trigger = living_weapon_piece
-chance = 100
-
 [living_weapon_rooting_burst]
 spell = living_weapon_rooting_burst
 on = spell
 tags = living_weapon_burst
 trigger = living_weapon_burst_root
-chance = 100
-
-[living_weapon_the_hunt]
-spell = living_weapon_the_hunt
-on = spell
-tags = living_weapon_lunge
-trigger = living_weapon_hunt_root
 chance = 100
 
 [machine_overdrive]
@@ -133,7 +97,7 @@ chance = 100
 [living_weapon_melee_frenzy]
 spell = living_weapon_melee_training
 on = spell
-tags = living_weapon_slash
+tags = living_weapon_slash, living_weapon_quick
 trigger = living_weapon_frenzy
 chance = 5
 
@@ -147,7 +111,7 @@ chance = 5
 [living_weapon_frenzy_blade]
 spell = living_weapon_frenzy
 on = spell
-tags = living_weapon_slash
+tags = living_weapon_slash, living_weapon_quick
 trigger = living_weapon_frenzy_blade
 chance = 100
 
@@ -208,4 +172,11 @@ chance = 100
 spell = machine_alarm
 on = expired
 trigger = machine_shutdown
+chance = 100
+
+[living_weapon_surprise]  # Whoever changes shape
+spell = living_weapon_melee_training
+on = spell
+tags = living_weapon_shape
+trigger = living_weapon_surprise
 chance = 100

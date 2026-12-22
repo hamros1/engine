@@ -3,6 +3,7 @@ class = living_weapon_melee
 stance = stanceLow
 powerKit = growth_blades
 secondaryKit = strain_tendrils
+sides = blades
 title = Living weapon (melee)
 
 [living_weapon_caster]

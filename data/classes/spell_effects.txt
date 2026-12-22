@@ -4,8 +4,8 @@
 spell = living_weapon_slash
 kind = schoolDamage
 targets.shape = target
-min = 10000
-max = 10000
+min = 16000
+max = 16000
 
 [living_weapon_rend_1]  # Rake 48574
 spell = living_weapon_rend
@@ -31,8 +31,9 @@ travelSpeed = 30  # Ours, horizontal only
 spell = living_weapon_impale
 kind = schoolDamage
 targets.shape = target
-min = 45000
-max = 45000
+min = 30000
+max = 30000
+perPowerPoint = 10000  # So 40,000 to 70,000
 
 [living_weapon_bind_1]  # Feral Charge Effect 45334
 spell = living_weapon_bind
@@ -108,16 +109,6 @@ aura = modPowerRegenPercent
 min = -25
 max = -25
 power = growths
-
-[living_weapon_melee_stacks_1]  # Ours
-spell = living_weapon_melee_stacks
-kind = applyAura
-aura = modifierPercent
-property = castTime
-affects = living_weapon_impale
-atMaxStacks = true
-min = -100
-max = -100
 
 [living_weapon_caster_stacks_1]  # Ours
 spell = living_weapon_caster_stacks
@@ -246,21 +237,6 @@ max = 1
 
 # Talents, and what they set off
 
-[living_weapon_daze_1]  # Dazed 50259
-spell = living_weapon_daze
-kind = applyAura
-aura = speedDown
-targets.shape = target
-min = 50
-max = 50
-
-[living_weapon_mend_1]  # Ours
-spell = living_weapon_mend
-kind = healPercent
-targets.shape = caster
-min = 5
-max = 5
-
 [living_weapon_burst_root_1]
 spell = living_weapon_burst_root
 kind = applyAura
@@ -275,25 +251,6 @@ property = maxUses
 affects = living_weapon_lunge
 min = 1
 max = 1
-
-[living_weapon_fast_impale_1]
-spell = living_weapon_fast_impale
-kind = applyAura
-aura = modifierFlat
-property = castTime
-affects = living_weapon_impale
-min = -500
-max = -500
-
-[living_weapon_cruel_impale_1]
-spell = living_weapon_cruel_impale
-kind = applyAura
-aura = modifierPercent
-property = damage
-affects = living_weapon_impale
-against = bleeding
-min = 20
-max = 20
 
 [living_weapon_walking_beam_1]  # Ours: the first half
 spell = living_weapon_walking_beam
@@ -351,30 +308,6 @@ kind = schoolDamage
 targets.shape = target
 min = 20500
 max = 20500
-
-[living_weapon_the_hunt_1]  # As 370965
-spell = living_weapon_the_hunt
-kind = applyAura
-aura = modifierFlat
-property = castTime
-affects = living_weapon_lunge
-min = 1000
-max = 1000
-
-[living_weapon_the_hunt_2]  # Ours. 35 yards in all
-spell = living_weapon_the_hunt
-kind = applyAura
-aura = modifierFlat
-property = range
-affects = living_weapon_lunge
-min = 10
-max = 10
-
-[living_weapon_hunt_root_1]
-spell = living_weapon_hunt_root
-kind = applyAura
-aura = root
-targets.shape = target
 
 [living_weapon_break_free_1]
 spell = living_weapon_break_free
@@ -1723,3 +1656,293 @@ kind = energize
 power = heat
 min = -100
 max = -100
+
+# The living weapon's melee, made again. Ours
+
+[living_weapon_melee_training_3]  # From Blades the next shape is the Whip
+spell = living_weapon_melee_training
+kind = applyAura
+aura = overrides
+triggerSpell = living_weapon_whip
+
+[living_weapon_overgrowth_4]
+spell = living_weapon_overgrowth
+kind = applyAura
+aura = burns
+power = strain
+min = 10
+max = 10
+feeds = 8
+
+[living_weapon_overgrowth_5]
+spell = living_weapon_overgrowth
+kind = applyAura
+aura = overrides
+triggerSpell = living_weapon_last_bite
+
+[living_weapon_change_shape_1]
+spell = living_weapon_change_shape
+kind = applyAura
+aura = shape
+
+[living_weapon_whip_1]
+spell = living_weapon_whip
+kind = applyAura
+aura = shape
+
+[living_weapon_whip_2]
+spell = living_weapon_whip
+kind = applyAura
+aura = overrides
+triggerSpell = living_weapon_drill
+
+[living_weapon_whip_3]
+spell = living_weapon_whip
+kind = applyAura
+aura = overrides
+triggerSpell = living_weapon_crack
+
+[living_weapon_whip_4]
+spell = living_weapon_whip
+kind = applyAura
+aura = overrides
+triggerSpell = living_weapon_haul
+
+[living_weapon_whip_5]
+spell = living_weapon_whip
+kind = applyAura
+aura = overrides
+triggerSpell = living_weapon_reap
+
+[living_weapon_drill_1]
+spell = living_weapon_drill
+kind = applyAura
+aura = shape
+
+[living_weapon_drill_2]
+spell = living_weapon_drill
+kind = applyAura
+aura = overrides
+triggerSpell = living_weapon_change_shape
+
+[living_weapon_drill_3]
+spell = living_weapon_drill
+kind = applyAura
+aura = overrides
+triggerSpell = living_weapon_grind
+
+[living_weapon_drill_4]
+spell = living_weapon_drill
+kind = applyAura
+aura = overrides
+triggerSpell = living_weapon_rupture
+
+[living_weapon_drill_5]
+spell = living_weapon_drill
+kind = applyAura
+aura = overrides
+triggerSpell = living_weapon_bore
+
+[living_weapon_surprise_1]
+spell = living_weapon_surprise
+kind = applyAura
+aura = modifierPercent
+property = castTime
+affects = living_weapon_form
+min = -100
+max = -100
+
+[living_weapon_surprise_2]
+spell = living_weapon_surprise
+kind = applyAura
+aura = sure
+affects = living_weapon_form
+
+[living_weapon_crack_1]
+spell = living_weapon_crack
+kind = schoolDamage
+targets.shape = line
+targets.radius = 15
+targets.width = 3
+min = 13000
+max = 13000
+
+[living_weapon_crack_2]
+spell = living_weapon_crack
+kind = applyAura
+aura = speedDown
+targets.shape = line
+targets.radius = 15
+targets.width = 3
+min = 30
+max = 30
+
+[living_weapon_crack_3]
+spell = living_weapon_crack
+kind = hastenPower
+targets.shape = target
+power = growths
+min = 1000
+max = 1000
+
+[living_weapon_grind_1]
+spell = living_weapon_grind
+kind = applyAura
+aura = periodicTrigger
+periodMs = 300
+triggerSpell = living_weapon_grind_bite
+
+[living_weapon_grind_bite_1]
+spell = living_weapon_grind_bite
+kind = schoolDamage
+targets.shape = ahead
+targets.radius = 5
+min = 5000
+max = 5000
+
+[living_weapon_grind_bite_2]
+spell = living_weapon_grind_bite
+kind = hastenPower
+targets.shape = ahead
+targets.radius = 5
+power = growths
+min = 200  # A whole second for all five
+max = 200
+
+[living_weapon_haul_1]
+spell = living_weapon_haul
+kind = schoolDamage
+targets.shape = target
+min = 10000
+max = 10000
+
+[living_weapon_haul_2]
+spell = living_weapon_haul
+kind = pull
+targets.shape = target
+direction = towardCaster
+travelSpeed = 30
+travelDistance = 10
+
+[living_weapon_rupture_1]
+spell = living_weapon_rupture
+kind = bleedOut
+targets.shape = target
+min = 150
+max = 150
+
+[living_weapon_reap_1]
+spell = living_weapon_reap
+kind = schoolDamage
+targets.shape = circle
+targets.radius = 10
+min = 20000
+max = 20000
+perPowerPoint = 7000  # So 27,000 to 48,000
+
+[living_weapon_bore_1]
+spell = living_weapon_bore
+kind = breakShields
+targets.shape = target
+
+[living_weapon_bore_2]
+spell = living_weapon_bore
+kind = schoolDamage
+targets.shape = target
+min = 30000
+max = 30000
+perPowerPoint = 10000
+heldMost = 25000
+
+[living_weapon_bone_forest_1]
+spell = living_weapon_bone_forest
+kind = applyAura
+aura = overrides
+triggerSpell = living_weapon_bone_step
+
+[living_weapon_bone_hit_1]
+spell = living_weapon_bone_hit
+kind = schoolDamage
+targets.shape = target
+min = 30000
+max = 30000
+
+[living_weapon_bone_step_1]
+spell = living_weapon_bone_step
+kind = stepBehind
+targets.shape = target
+
+[living_weapon_shed_skin_1]
+spell = living_weapon_shed_skin
+kind = removeMechanics
+targets.shape = caster
+mechanics = root, snare, bleed
+
+[living_weapon_shed_skin_2]
+spell = living_weapon_shed_skin
+kind = applyAura
+aura = counter
+aimedOnly = true
+
+[living_weapon_last_bite_1]
+spell = living_weapon_last_bite
+kind = schoolDamage
+targets.shape = target
+perPowerPoint = 600
+
+[living_weapon_last_bite_2]
+spell = living_weapon_last_bite
+kind = heal
+targets.shape = caster
+perPowerPoint = 300
+
+[living_weapon_flying_cuts_1]
+spell = living_weapon_flying_cuts
+kind = schoolDamage
+targets.shape = circle
+targets.radius = 30
+min = 12000
+max = 12000
+
+[living_weapon_open_vein_1]
+spell = living_weapon_open_vein
+kind = applyAura
+aura = opensWounds
+triggerSpell = living_weapon_rupture
+
+[living_weapon_thorns_1]
+spell = living_weapon_thorns
+kind = applyAura
+aura = strikesBack
+affects = living_weapon_harden
+triggerSpell = living_weapon_thorns_hit
+
+[living_weapon_thorns_hit_1]
+spell = living_weapon_thorns_hit
+kind = schoolDamage
+targets.shape = target
+min = 6000
+max = 6000
+
+[living_weapon_half_monster_1]
+spell = living_weapon_half_monster
+kind = applyAura
+aura = modStat
+stat = runBonus
+min = 30
+max = 30
+
+[living_weapon_half_monster_2]
+spell = living_weapon_half_monster
+kind = applyAura
+aura = modifierPercent
+property = castTime
+affects = living_weapon_form
+min = -100
+max = -100
+
+[living_weapon_half_monster_3]
+spell = living_weapon_half_monster
+kind = applyAura
+aura = sure
+affects = living_weapon_form

@@ -35,21 +35,23 @@ void answerHit(World world, ref Unit target, const ref Hit hit, int lost)
 /// What a counter that was up in time gives, or nothing. It is used up.
 struct Counter
 {
+    bool taken;
     SpellId gives;
     bool sendsBack;
     uint locksMs;
 }
 
-Counter takeCounter(World world, ref Unit target)
+/// Aimed: at this unit, and not at everybody in some place.
+Counter takeCounter(World world, ref Unit target, bool aimed)
 {
     foreach (ref aura; target.auras)
         foreach (ref effect; aura.effects)
         {
             const def = world.rules.effect(effect.def);
-            if (def.aura != AuraKind.counter)
+            if (def.aura != AuraKind.counter || def.aimedOnly && !aimed)
                 continue;
             removeAura(world, target, aura.id, AuraEnd.broken);
-            return Counter(def.triggerSpell, def.sendsBack, def.locksMs);
+            return Counter(true, def.triggerSpell, def.sendsBack, def.locksMs);
         }
     return Counter.init;
 }
@@ -106,6 +108,25 @@ void dispel(World world, ref Unit target, int number)
                 break;
             }
     }
+}
+
+/// What answers this blow because of a talent, while the unit has what that asks for.
+SpellId[] thornsOf(const World world, const ref Unit target, const ref Hit hit)
+{
+    import engine.game.modifiers : shareTag;
+    import engine.game.space : distance;
+    SpellId[] back;
+    if (hit.periodic || !world.exists(hit.source))
+        return back;
+    foreach (ref aura; target.auras)
+        foreach (ref effect; aura.effects)
+        {
+            const def = world.rules.effect(effect.def);
+            if (def.aura == AuraKind.strikesBack && target.auras.canFind!((ref const other) => shareTag(def.affects, world.rules.spell(other.spell).tags))
+                && distance(world.unit(hit.source), target) <= world.rules.spell(def.triggerSpell).range)
+                back ~= def.triggerSpell;
+        }
+    return back;
 }
 
 /// The part of the damage that a place of the target's side keeps out, from 0 to 1, when only the target is inside. The strongest counts.

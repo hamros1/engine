@@ -462,3 +462,89 @@ launch = castKneel
 [machine_afterburner]
 spell = machine_afterburner
 launch = castRoll
+
+[living_weapon_change_shape]
+spell = living_weapon_change_shape
+launch = castClutch
+
+[living_weapon_whip]
+spell = living_weapon_whip
+launch = castClutch
+
+[living_weapon_drill]
+spell = living_weapon_drill
+launch = castClutch
+
+[living_weapon_crack]
+spell = living_weapon_crack
+launch = strikeSweep
+flinch = flinchFighting
+
+[living_weapon_grind]
+spell = living_weapon_grind
+launch = strikeShove
+
+[living_weapon_grind_bite]
+spell = living_weapon_grind_bite
+flinch = flinchFighting
+
+[living_weapon_haul]
+spell = living_weapon_haul
+launch = hurl
+flinch = flinchThrown
+
+[living_weapon_rupture]
+spell = living_weapon_rupture
+launch = castClutch
+flinch = flinchCritical
+
+[living_weapon_reap]
+spell = living_weapon_reap
+aim = aimWide
+launch = strikeWhirl
+flinch = flinchCritical
+
+[living_weapon_bore]
+spell = living_weapon_bore
+aim = strikeDagger
+aimMarker = swing
+launch = strikeDagger
+flinch = flinchCritical
+
+[living_weapon_bone_forest]
+spell = living_weapon_bone_forest
+launch = castDig
+
+[living_weapon_bone_hit]
+spell = living_weapon_bone_hit
+flinch = flinchThrown
+
+[living_weapon_bone_step]
+spell = living_weapon_bone_step
+launch = castRise
+
+[living_weapon_shed_skin]
+spell = living_weapon_shed_skin
+launch = castRoll
+
+[living_weapon_last_bite]
+spell = living_weapon_last_bite
+launch = strikeLeap
+flinch = flinchCritical
+
+[living_weapon_flying_cuts]
+spell = living_weapon_flying_cuts
+launch = strikeDouble
+flinch = flinchFighting
+
+[living_weapon_severed_limb]
+spell = living_weapon_severed_limb
+launch = castKneel
+
+[living_weapon_half_monster]
+spell = living_weapon_half_monster
+launch = castCall
+
+[living_weapon_thorns_hit]
+spell = living_weapon_thorns_hit
+flinch = flinchFighting

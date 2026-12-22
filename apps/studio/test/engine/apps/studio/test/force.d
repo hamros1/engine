@@ -19,13 +19,14 @@ import engine.game.rules : Rules, RulesException;
 import engine.game.step;
 import engine.game.unit;
 import engine.game.world : World;
+import std.algorithm : canFind;
 import std.exception : assertThrown;
 import std.math : abs, PI;
 import std.sumtype : match;
 
 private enum melee = ClassId(3), caster = ClassId(4);
 private enum first = UnitId(1), other = UnitId(2);
-private enum impale = SpellId(55), instant = SpellId(66), dash = SpellId(70);
+private enum impale = SpellId(55), instant = SpellId(228), dash = SpellId(70);
 
 private World duel(ClassId attacker, ulong seed = 1, ClassId target = caster, bool misses = false)
 {
@@ -95,12 +96,11 @@ unittest // Both timings. One critical hit, including on the primary hit of an i
     }
 }
 
-unittest // A hit and a shielded hit use the same dice whether or not the victim can move.
+unittest // A hit and a shielded hit use no dice at all after a change of shape, whether or not the victim can move.
 {
     foreach (seed; [1, 2])
     {
         auto control = Random(seed);
-        control.below(10_000); // avoidance
         foreach (mode; ["ordinary", "shield", "root", "zero", "lethal", "stun"])
         {
             auto w = duel(melee);
@@ -129,12 +129,15 @@ unittest // A miss and school immunity both leave the victim in place.
     foreach (mode; ["miss", "immune"])
     {
         auto w = duel(melee, 1, caster, mode == "miss");
-        prepare(w);
-        if (mode == "immune") aura(w, 10);
-        play(w, 1, use(first, 55), order(first, StopAttack()));
+        if (mode == "immune")       // after a change of shape nothing can miss, but immunity counts
+        {
+            prepare(w);
+            aura(w, 10);
+        }
+        play(w, mode == "immune" ? 1 : 1 + castSteps(w, first, impale), use(first, 55), order(first, StopAttack()));
         const outcome = mode == "miss" ? Outcome.miss : Outcome.immune;
         assert(events!SpellLanded(w)[0].outcome == outcome);
-        assert(!events!Damaged(w).length && !w.unit(other).body_.travel.serial);
+        assert(!events!Damaged(w).canFind!(hit => hit.spell == impale) && !w.unit(other).body_.travel.serial);
         assert(w.unit(first).powers[Power.growths].whole == growthsLeft(w, impale));
     }
 }
@@ -306,7 +309,7 @@ unittest // An absorbed hit adds no cast delay. The last legal finish precedes t
         play(w, 1, use(other, 59));
         const ending = b.cast_.ends;
         prepare(w);
-        aura(w, 62, 50_000);
+        aura(w, 62, 100_000);       // more than a full Impale
         play(w, cast(uint)(ending.number - w.now.number - due - 1));
         w.random = Random(2);
         play(w, 1, use(first, 55), order(first, StopAttack()));
@@ -324,9 +327,8 @@ unittest // A queued instant can arrive after either spec's competing Lunge retr
 {
     foreach (who; [melee, caster])
     foreach (offset; [0, 1])
-    foreach (miss; [false, true])
     {
-        auto w = duel(melee, 1, who, miss);
+        auto w = duel(melee, 1, who);
         const anchor = w.spawn(melee, 80, 0, Body(Vec3(-10, -3, 0), 0));
         auto b = &w.unit(other);
         const lunge = who == melee ? SpellId(68) : SpellId(69);
@@ -337,12 +339,12 @@ unittest // A queued instant can arrive after either spec's competing Lunge retr
         play(w, 8 + offset, use(first, 55), order(other, UseSpell(lunge, anchor, 8)));
         assert(w.unit(first).queued.spell == impale && b.queued.request == 8);
         play(w, 1);
-        assert(!b.queued.spell && b.body_.travel.serial == 1 && b.body_.travel.forced == !miss);
-        assert(cooldownEnds(*b, w.rules.spell(lunge)) == (miss ? due + Ticks(cooldownSteps(w, lunge)) : Tick.init));
-        assert(events!CastFailed(w).length == (miss ? 0 : 1));
+        assert(!b.queued.spell && b.body_.travel.serial == 1 && b.body_.travel.forced);
+        assert(cooldownEnds(*b, w.rules.spell(lunge)) == Tick.init);
+        assert(events!CastFailed(w).length == 1);
         assert(b.body_.position.x == 0);
         play(w, 1);
-        assert(near(b.body_.position.x, miss ? (who == melee ? 0 : 0.983539f) : 0.5f));
+        assert(near(b.body_.position.x, 0.5f));
     }
 }
 
@@ -430,11 +432,11 @@ unittest // On tick 10, an even one: Dash and a fresh wind-up in either order, t
     }
 }
 
-unittest // Both rotations, one attack roll and one payment for an actual due impact.
+unittest // After a change of shape and with a wind-up, one attack roll and one payment for an actual due impact.
 {
     foreach (quick; [true, false])
     foreach (offset; [0, 1])
-    foreach (miss; [false, true])
+    foreach (miss; quick ? [false] : [false, true])
     {
         auto w = duel(melee, 1, caster, miss);
         auto a = &w.unit(first), b = &w.unit(other);
@@ -464,7 +466,8 @@ unittest // Both rotations, one attack roll and one payment for an actual due im
             hand.left = 1; // No white swing due on this step.
         auto expected = Random(1);
         w.random = expected;
-        expected.below(10_000); // avoidance
+        if (!quick)
+            expected.below(10_000); // avoidance. After a change of shape there is none
         play(w, 1);
         const landed = events!SpellLanded(w);
         assert(w.now == due && !b.queued.request && !a.queued.spell && !a.isCasting);

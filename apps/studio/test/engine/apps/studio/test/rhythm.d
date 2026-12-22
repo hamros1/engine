@@ -27,7 +27,7 @@ import std.sumtype : match;
 private enum melee = ClassId(3), caster = ClassId(4);
 private enum first = UnitId(1), other = UnitId(2);
 private enum slash = SpellId(53), rend = SpellId(54), impale = SpellId(55), infest = SpellId(58),
-    beam = SpellId(59), shard = SpellId(65), instant = SpellId(66), fast = SpellId(67);
+    beam = SpellId(59), shard = SpellId(65), instant = SpellId(228), fast = SpellId(67);
 
 private Aura on(World w, UnitId unit, SpellId spell, UnitId source = first)
 {
@@ -59,16 +59,16 @@ unittest // Check the attacker and the victim before damage removes the bleed.
 {
     foreach (mode; ["foreign", "killing", "absorbed"])
     {
-        auto w = duel(melee);
-        const ally = w.spawn(melee, 80, 0, Body(Vec3(-2,-3,0), 0));
-        trigger(w, w.unit(mode == "foreign" ? ally : first), rend, other);
+        auto w = duel(caster);
+        const ally = w.spawn(caster, 80, 0, Body(Vec3(-2,-3,0), 0));
+        trigger(w, w.unit(mode == "foreign" ? ally : first), infest, other);
         if (mode == "killing") w.unit(other).health = 1;
         if (mode == "absorbed") trigger(w, w.unit(other), SpellId(62), other);
         w.random = Random(1);
-        const hits = play(w, 1, use(first, 53));
+        const hits = play(w, 9, use(first, 65));
         if (mode == "absorbed") assert(!hits[0].amount && hits[0].absorbed > 0);
         if (mode == "killing") assert(!w.unit(other).alive);
-        assert((on(w, first, instant).stacks == 1 && on(w, first, instant).id != 0)
+        assert((on(w, first, fast).stacks == 1 && on(w, first, fast).id != 0)
             == (mode == "killing" || mode == "absorbed"));
     }
 }
@@ -145,8 +145,7 @@ unittest // The instant keeps its cost, 1 s global and its own cooldown, even mo
     auto w = duel(melee);
     auto a = &w.unit(first);
     a.body_.direction = Vec3(1,0,0);
-    grant(w, instant, 2);
-    assert(whyNot(w, *a, impale, other, false) == CastFailure.moving);
+    assert(timesOf(w, *a, w.rules.spell(impale)).castMs == 1590);
     grant(w, instant);
     assert(whyNot(w, *a, impale, other, false) == CastFailure.none);
     play(w, 1, use(first, 55));
@@ -287,19 +286,16 @@ unittest // 100 ms each way, 2% loss. Give only the predicting view the wrong st
         auto link = pair.connections[0];
         auto fx = pair.windows[0].visuals;
         press(pair, Key.tab, 2);
-        if (serverInstant)
-        {
-            press(pair, Key.digit2, 70);
-            foreach (_; 0 .. 3)
-                press(pair, Key.digit1, 70);
-        }
         auto w = link.view.world;
-        auto authoritative = pair.matches.stateOf(link.client.welcome.session);
-        assert(authoritative.unit(first).auras.any!(a => a.spell == instant && a.stacks == 3) == serverInstant);
+        auto authoritative = cast(World) pair.matches.stateOf(link.client.welcome.session);
+        if (serverInstant)
+            grant(authoritative, instant);
+        pair.run(20);
+        assert(authoritative.unit(first).auras.any!(a => a.spell == instant) == serverInstant);
         if (serverInstant)
             removeAuras(w, w.unit(first), AuraEnd.removed, (const ref a) => a.spell == instant);
         else
-            grant(w, instant, 3);
+            grant(w, instant);
         assert(pair.windows[0].screen.slots[2].glows != serverInstant);
         auto tips = tipsOf(w);
         assert((tips.buttonTooltip(w, first, impale).cast_ == "Instant") != serverInstant);
@@ -343,13 +339,13 @@ unittest // Both views get the stacks. Only the owner learns the serial timer.
     }
 }
 
-unittest // Both stack rows. Replace the smaller light at three, follow each hand.
+unittest // The caster's stacks. Replace the smaller light at three, follow each hand.
 {
     import engine.client.view.effects : drawEffects;
     import engine.client.view.visuals : Point;
     import engine.scene.frame : Camera;
 
-    foreach (id; [instant, fast])
+    foreach (id; [fast])
     {
         auto pair = new Pair(false, melee, caster, 3, "free");
         auto w = pair.connections[0].view.world;
@@ -391,7 +387,7 @@ unittest // Only stored spells have a count, including zero. The first use start
     auto w = pair.connections[0].view.world;
     const spell = w.rules.spell(shard);
     assert(pair.windows[0].screen.slots[0].uses == "3");
-    assert(!pair.windows[1].screen.slots[0].uses.length);
+    assert(!pair.windows[1].screen.slots[1].uses.length);     // Rend. Slash has them too
     foreach (s; ["2", "1", "0"])
     {
         spendUse(w, w.unit(first), spell);
@@ -403,9 +399,9 @@ unittest // Only stored spells have a count, including zero. The first use start
     assert(pair.windows[0].screen.slots[0].cooldownLeft == 0);
 }
 
-unittest // Both bonuses work without a target and on cooldown. Only their button lights.
+unittest // The bonus works without a target and on cooldown. Only its button lights.
 {
-    foreach (id; [instant, fast])
+    foreach (id; [fast])
     {
         const owner = id == instant ? melee : caster;
         const spell = id == instant ? impale : beam;

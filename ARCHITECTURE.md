@@ -199,7 +199,8 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.view.attachments`, `client.view.effects` | Resolve points on the posed body and build the shapes in the frame |
 | `client.view.missile` | Releases projectiles from animation markers and tracks flight until the hit message |
 | `client.zones`, `client.view.zones` | What the server says about the ground, with the time left for the player's next step; its picture |
-| `client.sides` | What stands beside the player's own body: fins for a power, panels for a warning |
+| `client.sides`, `client.blades` | What stands beside the player's own body: fins or a living blade for a power, panels for a warning |
+| `client.view.limbs` | Forearms that have become something else: the points of a whip and a drill |
 | `client.pages` | What the spellbook, the talents and the stats show, read from the rules and the looks |
 | `client.view.states` | Follows aura slots, ticks and removal reasons for persistent effects |
 | `client.view.shapes` | Builds crystals and spikes from their rows and body points |

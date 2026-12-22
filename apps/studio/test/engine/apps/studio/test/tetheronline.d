@@ -59,44 +59,6 @@ unittest // The caster ties and leaps away. Both see the tendril come and tear, 
     }
 }
 
-// The window of a melee is 46 higher: the third choice of the last row stands on a line of its own.
-private enum float[2] theHunt = [1600 - (388 - 14 - 86) * unit, 450 + (-219 + 56 + 70 * 2 + 24 + 46 + 23) * unit];
-
-unittest // Chosen with the mouse, planned until 40 s. Then a wind-up, a leap over 30 yards that nobody predicted, and one landing.
-{
-    foreach (delay; [false, true])
-    {
-        auto t = new Table(delay, 30, turned: true);
-        t.run(delay ? 20 : 2);
-        const server = t.pair.matches.stateOf(t.pair.connections[0].client.welcome.session);
-        t.tap(Key.n);
-        t.click(theHunt);
-        t.tap(Key.n);
-        while (server.now.number < 2410)
-            t.pair.run(1);
-        assert(server.unit(me).talents == [TalentId(12)], text(server.unit(me).talents, server.unit(me).planned));
-        t.tap(Key.tab);
-        const from = server.unit(me).body_.position;
-        press(t, 0, Key.digit7);
-        t.run(delay ? 30 : 10);
-        assert(server.unit(me).cast_.spell == SpellId(68) && t.fight.screen.player.cast_.active);
-        assert(server.unit(me).body_.position == from);
-        float last = t.fight.feet(t.pair.connections[0].view.own).x;
-        foreach (_; 0 .. 150)
-        {
-            t.run(1);
-            const now = t.fight.feet(t.pair.connections[0].view.own).x;
-            assert(now >= last - 0.05f, "it slides back");
-            last = now;
-        }
-        agree(t);
-        assert(abs(length(server.unit(me).body_.position - server.unit(other).body_.position) - server.rules.combat.combatReach) < 0.05f);
-        t.run(60);
-        assert(!t.fight.screen.player.cast_.active);
-        agree(t);
-    }
-}
-
 unittest // Pinned, then free: the button works in the stun, and the caster flies back on both screens.
 {
     foreach (delay; [false, true])

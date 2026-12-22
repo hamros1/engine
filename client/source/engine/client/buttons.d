@@ -96,7 +96,7 @@ package struct Button
     {
         clock += seconds;
         step = now.steps != slot.steps ? 0 : step + seconds;
-        const ready = isLong(slot) && !isLong(now) && now.there && now.picture == slot.picture, turned = now.changed && slot.there && !slot.changed;
+        const ready = isLong(slot) && !isLong(now) && now.there && now.picture == slot.picture, turned = now.changed && slot.there && now.picture != slot.picture;
         stamp = ready || turned ? stamps : max(0, stamp - seconds);
         slot = now;
     }

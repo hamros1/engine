@@ -541,6 +541,16 @@ a line that is full can no longer be left, whatever the delay.
 - **Directions `asRunning` and `toWall`:** the way the player steers, or ahead. The second needs a wall within `travelDistance` and ends there; without one the spell cannot be used. `fromAir` also works in a jump.
 - **Zones with `place = path`** lie between where their caster set out and where they arrived. `auraBreaks = helpless` ends an aura when its unit is stunned or silenced and disarmed. `locksMs` on a counter: the swallowed ability cannot be used for so long.
 
+## Shapes, sure blows and things that are fed (ours)
+
+- **`shape`** (WoW's aura 36): a unit has only the last one. TrinityCore and AzerothCore also take off every other shape when one goes on (`HandleAuraModShapeshift`). The buttons of a shape are `overrides`, as above. `ownCooldown`: this form does not share the button's.
+- **`sure`:** the next spells in `affects` cannot be avoided, countered or eaten. Shields still count. WoW has an attribute for it on the spell (0x200000). In the emulators such a spell can still miss; ours cannot.
+- **`holdMs`:** a cast can go on for so much longer and is stronger for it, up to `heldMost`. A second press lets go.
+- **`burns`** takes a power each second and ends when no whole point is left. `feeds`: each ability that draws blood gives some back, but only while there is a whole point. `leavesCost`: the power is needed at the start and not taken, since the aura burns it.
+- **`bleedOut`:** all ticks that the caster's bleeding still has, at once, and the bleeding is over. `needsBleeding`: refused without one. **`opensWounds`:** an enemy who bleeds from the unit and leaps or dashes sets off a spell on itself.
+- **`stepBehind`** (after Shadowstep 36554): behind the target, if it is in a zone with `steps` of the same button. The player then looks where the target looks.
+- **`strikesBack`:** a blow from within the range of its spell sets that off on the attacker. **`aimedOnly`** on a counter: it takes only what was aimed at its unit, and gives nothing. **Shape `line`:** every enemy between the caster and the target, and on to `radius`.
+
 ## Healing and friends
 
 As WoW does it, unless marked ours. `heal.d` is the only place that gives health back.

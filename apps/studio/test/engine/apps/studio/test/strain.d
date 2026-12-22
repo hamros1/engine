@@ -74,11 +74,11 @@ unittest // Whole points for the owner, reached quarters for others. A single po
     assert(whyNot(world, world.unit(two), transform, one, false) == CastFailure.unknownSpell);
     const growths = world.unit(one).powers[Power.growths].parts;
     play(world, 1, use(one, 71), use(one, 71));
-    assert(stock(world, one) == 0 && stock(world, two) == 100);
+    assert(stock(world, one) == 99 && stock(world, two) == 100);         // it does not take the 100, it burns them: 10 a second
     assert(world.unit(one).powers[Power.growths].parts == growths);
     assert(world.unit(one).globalCooldownEnds == world.now + Ticks(90));
     assert(world.unit(one).auras.length == 2);
-    assert(world.unit(one).auras[$-1].ends == world.now + Ticks(720));
+    assert(world.unit(one).auras[$-1].ends == world.now + Ticks(1200));
     play(world, 1, order(one, CancelAura(transform)));
     const schools = Schools(School.physical);
     assert(isClose(damageDoneFactor(world.rules, world.unit(one), schools), 1.3 * 1.04));
@@ -86,8 +86,8 @@ unittest // Whole points for the owner, reached quarters for others. A single po
     const before = world.unit(one).health;
     lose(world, one, 10_000);
     assert(world.unit(one).health == before - 12_000);
-    assert(stock(world, one) == 3); // 12,000 x 94 / 320,000 = 3.5
-    play(world, 718);
+    assert(stock(world, one) == 99); // wounds feed nothing meanwhile
+    play(world, 592);
     assert(isClose(damageDoneFactor(world.rules, world.unit(one), schools), 1.3 * 1.04));
     play(world, 1);
     assert(isClose(damageDoneFactor(world.rules, world.unit(one), schools), 1.04));
@@ -138,6 +138,7 @@ unittest // A bleed applied while boosted retains its snapshot after both factor
         lose(world, two, 160_000);
         play(world, 1, use(one, 71));
         play(world, 420);
+        assert(stock(world, one) == 29);
         play(world, 1, use(one, 54), order(one, StopAttack()));
         const actual = world.unit(two).auras[$-1];
         assert(actual.spell == SpellId(54));
@@ -164,8 +165,9 @@ unittest // Five opponents losing just over a fifth each can fund a full repeat.
         }
         assert(stock(world, one) == 100);
         play(world, 1, use(one, 71));
-        assert(stock(world, one) == 0 && world.unit(one).auras.length == 2);
-        assert(world.unit(one).auras[$-1].ends == world.now + Ticks(720));
-        play(world, 89);
+        assert(stock(world, one) == 99 && world.unit(one).auras.length == 2);
+        assert(world.unit(one).auras[$-1].ends == world.now + Ticks(1200));
+        play(world, 600);        // hungry, so all of it burns away in ten seconds
+        assert(stock(world, one) == 0 && world.unit(one).auras.length == 1);
     }
 }

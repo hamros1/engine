@@ -16,9 +16,10 @@ Outcome rollSpell(World world, const ref Unit caster, const ref Unit target, con
     if (isImmune(world, target, spell.schools))
         return Outcome.immune;
     auto outcome = Outcome.hit;
-    if (spell.defense == Defense.magic)
+    const sure = isSure(world, caster, spell);
+    if (!sure && spell.defense == Defense.magic)
         outcome = roll(world, [Chance(Outcome.miss, world.rules.combat.spellMiss - caster.stat(Stat.spellHit))]);
-    else if (spell.defense == Defense.melee)
+    else if (!sure && spell.defense == Defense.melee)
         outcome = roll(world, avoidance(world, caster, target, 0));
     if (outcome == Outcome.hit && isCritical(world, caster, target, spell))
         outcome = Outcome.critical;
@@ -37,6 +38,20 @@ Outcome rollSwing(World world, const ref Unit attacker, const ref Unit victim) @
         table ~= Chance(Outcome.critical, attacker.stat(Stat.meleeCrit) - victim.stat(Stat.resilience));
     const outcome = roll(world, table);
     return earned && outcome == Outcome.hit && isOpen(world, victim) ? Outcome.critical : outcome;
+}
+
+/// Ours. Can nothing avoid this spell of the caster now?
+bool isSure(const World world, const ref Unit caster, const ref SpellDef spell) @safe
+{
+    import engine.game.modifiers : shareTag;
+    foreach (ref aura; caster.auras)
+        foreach (ref effect; aura.effects)
+        {
+            const def = world.rules.effect(effect.def);
+            if (def.aura == AuraKind.sure && shareTag(def.affects, spell.tags))
+                return true;
+        }
+    return false;
 }
 
 /// Ours. Stunned, or thrown through the air: the moment that a critical hit is earned.

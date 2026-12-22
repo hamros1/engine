@@ -1,12 +1,15 @@
-/// What stands on both sides of the player's own body: fins that open as a power fills, and panels that warn. After the fins of a machine that runs at
+/// What stands on both sides of the player's own body: fins that open as a power fills, or a blade whose eyes do, and panels that warn. After the fins of a machine that runs at
 /// its limit and the meter that stops it. Drawn by code like the rest of the fight interface, and every shape and number is ours.
 module engine.client.sides;
 
+import engine.client.blades : Blade, drawBlade;
 import engine.client.ink;
 import engine.client.lettering : chance, stepOf;
 import engine.client.looks : Looks;
 import engine.core.math : Vec2, Vec4;
 import engine.core.time : ticksPerSecond;
+import engine.game.auras : hasAura;
+import engine.game.defs : AuraKind;
 import engine.game.unit : forever, Unit;
 import engine.game.world : World;
 import engine.scene.flat : FlatVertex;
@@ -27,6 +30,7 @@ SidesView sidesOf(const World world, const ref Unit unit, const Looks looks, flo
         return SidesView.init;
     view.share = share;
     view.colour = colour;
+    view.wild = hasAura(world, unit, AuraKind.burns);
     foreach (ref aura; unit.auras)
         if (const look = looks.spell(aura.spell))
             if (look.warning != Warning.none && aura.ends != forever)
@@ -53,6 +57,7 @@ package struct Sides
     private SidesView view;
     private float[fins] open = 0, flash = 0;
     private float clock = 0, warned = 0, going = 0;     /// going: 1 while there is a warning, and then down to 0
+    private float bare = 0;                             /// the teeth of a blade
 
     this(Ui ui, WidgetId root)
     {
@@ -67,7 +72,7 @@ package struct Sides
             view = SidesView.init;
             open[] = 0;
             flash[] = 0;
-            going = 0;
+            going = bare = 0;
             return;
         }
         clock += seconds;
@@ -90,6 +95,7 @@ package struct Sides
                 warned = 1;                     // all have landed long ago
             }
         }
+        bare += ((now.wild ? 1 : 0) - bare) * min(1, seconds * turns);
         foreach (i; 0 .. fins)
         {
             const wanted = clamp(now.share * fins - i, 0, 1);
@@ -111,7 +117,12 @@ package struct Sides
             const box = ui.placeOf(place), one = (box.w - box.y) / ui[place].size.y;
             const side = i ? 1.0f : -1.0f;
             const down = view.warning == Warning.down;
-            if (!down)
+            if (view.look == SidesLook.blades)
+            {
+                const blade = Blade(open, flash, bare, clock, view.colour, unquiet);
+                drawBlade(paint, blade, box, one, side);
+            }
+            else if (!down)
                 drawFins(paint, box, one, side, unquiet);
             if (view.warning != Warning.none)
                 drawPanels(paint, box, one, side, unquiet);
@@ -239,7 +250,7 @@ unittest // Six tenths of four fins are two whole ones and 0.4 of the third. Ano
 unittest // A warning that is over is gone after a quarter of a second, and keeps its word until then
 {
     Sides sides;
-    sides.show(SidesView(SidesLook.fins, 1, Vec4.init, Warning.alarm, "STOP", 2, 2), 0.02f);
+    sides.show(SidesView(SidesLook.fins, 1, Vec4.init, false, Warning.alarm, "STOP", 2, 2), 0.02f);
     assert(sides.view.warning == Warning.alarm && sides.going == 1);
     sides.show(SidesView(SidesLook.fins, 0), 0.125f);
     assert(sides.view.title == "STOP" && sides.going == 0.5f);

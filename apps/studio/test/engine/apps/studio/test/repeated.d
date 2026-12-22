@@ -16,7 +16,9 @@ import engine.core.math : Mat4;
 import engine.formats.client : clientFiles;
 import engine.formats.motion : clipPathOf, readBones, readClips;
 import engine.game.defs : ClassId, SpellId;
+import engine.game.launch : trigger;
 import engine.game.unit : UnitId;
+import engine.game.world : World;
 import engine.platform.files : localSetting, OpenFile;
 import wire = engine.protocol.messages;
 import engine.scene.frame : Frame, Fill;
@@ -71,14 +73,14 @@ private Pair ready(Bodies bodies)
 {
     auto pair = new Pair(true, melee, caster, 3, "free", bodies.sides);
     press(pair, Key.tab, 2);
-    press(pair, Key.digit2, 70);
-    foreach (_; 0 .. 3)
-        press(pair, Key.digit1, 70);
+    pair.run(280);
+    trigger(cast(World) pair.matches.stateOf(pair.connections[0].client.welcome.session),
+        (cast(World) pair.matches.stateOf(pair.connections[0].client.welcome.session)).unit(first), SpellId(228), first);
     // Neither hand strikes by itself while the test looks on.
     foreach (world; [cast() pair.matches.stateOf(pair.connections[0].client.welcome.session), pair.connections[0].view.world])
         foreach (ref hand; world.unit(first).swings)
             hand.left = 5;
-    pair.run(40);                       // the last blow has to land and let go
+    pair.run(40);                       // both have to hear of it
     assert(pair.windows[0].screen.slots[2].glows);
     return pair;
 }
@@ -213,15 +215,13 @@ private enum Replies { serverOnly, firstRefused, bothRefused, secondRefused }
 
 private Sample[][2] replay(Bodies bodies, Replies replies, bool split)
 {
-    import engine.game.launch : trigger;
-
     auto pair = new Pair(false, melee, caster, 3, "free", bodies.sides);
     press(pair, Key.tab);
     void predict()
     {
         auto world = pair.connections[0].view.world;
         foreach (_; 0 .. 3)
-            trigger(world, world.unit(first), SpellId(66), first);
+            trigger(world, world.unit(first), SpellId(228), first);
         press(pair, Key.digit3);
     }
     if (replies != Replies.serverOnly)

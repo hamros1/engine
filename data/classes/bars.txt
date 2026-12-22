@@ -514,3 +514,33 @@ spell = machine_shed_armour
 class = machine_melee
 place = 17
 spell = machine_afterburner
+
+[living_weapon_melee_at_10]
+class = living_weapon_melee
+place = 10
+spell = living_weapon_change_shape
+
+[living_weapon_melee_at_12]
+class = living_weapon_melee
+place = 12
+spell = living_weapon_bone_forest
+
+[living_weapon_melee_at_13]
+class = living_weapon_melee
+place = 13
+spell = living_weapon_shed_skin
+
+[living_weapon_melee_at_14]
+class = living_weapon_melee
+place = 14
+spell = living_weapon_flying_cuts
+
+[living_weapon_melee_at_15]
+class = living_weapon_melee
+place = 15
+spell = living_weapon_severed_limb
+
+[living_weapon_melee_at_16]
+class = living_weapon_melee
+place = 16
+spell = living_weapon_half_monster

@@ -177,3 +177,28 @@ leadMs = 700
 shape = line
 length = 30
 width = 4
+
+[living_weapon_bone_forest]  # The ground shows it, then the bones break out
+spell = living_weapon_bone_forest
+start = launched
+shape = circle
+radius = 10
+durationMs = 700
+endSpell = living_weapon_bone_hit
+
+[living_weapon_bone_forest_stands]  # And stand for five seconds. Their owner can step out of them behind somebody inside
+spell = living_weapon_bone_forest
+start = launched
+shape = circle
+radius = 10
+restMs = 700
+durationMs = 5700
+steps = true
+
+[living_weapon_severed_limb]  # Where its owner stood. It grabs whoever steps in
+spell = living_weapon_severed_limb
+start = launched
+shape = circle
+radius = 2
+durationMs = 10000
+touchSpell = living_weapon_bind

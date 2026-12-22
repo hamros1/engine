@@ -32,7 +32,11 @@ import engine.game.defs : ClassDef, ClassId, SpellDef, SpellId;
 }
 
 enum Kind { glow, ray, flash, fragments, trail, sweep, crystal, spikes, tendrils, plates, whip,
+    lash, drill,                                                        /// both forearms are this instead of what they carry
+
     rocks, smoke, flames, cracks, wave, orb, bolts, afterimage }        /// these are in matter.d
+bool isLimb(Kind kind) pure nothrow @nogc @safe { return kind == Kind.lash || kind == Kind.drill; }
+
 enum Point { chest, mainArm, mainBlade, mainHand, feet, offHand, lowerBack, shoulders, forearms }
 
 @Table("kit_effects") struct KitEffectDef

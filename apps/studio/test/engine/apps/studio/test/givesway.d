@@ -80,8 +80,8 @@ unittest // Check the drawn head against the real critical flinch at contact, th
             assert(step > 2 || !bend.any);          // the freeze holds this back too
             if (step == 12)
             {
-                // Impale takes 14% and slides a yard, Beam over 18% and 1.6. At least three frames of the 70 ms there are over: 0.92 of it.
-                const part = length(bend.shift) / (attacker ? 1.6f : 1);
+                // Both take over 18% and slide 1.6 yards, the most. At least three frames of the 70 ms there are over: 0.92 of it.
+                const part = length(bend.shift) / 1.6f;
                 assert(part > 0.9f && part < 1.001f, text(attacker, bend));
             }
             if (step == 0)
@@ -118,7 +118,7 @@ unittest // The real skeleton has both legs. With each row at its most, both ank
         const waist = fighter.bones[legs.waist].pivot;
         assert(abs(plain[legs.waist].transformPoint(waist).z - bent[legs.waist].transformPoint(waist).z - row.sink) < 1e-3);
     }
-    assert(winds == 18);
+    assert(winds == 20);
 }
 
 unittest // Slash: nobody gives way before the frame of the contact. Its striker stands straight again after the attack that follows.
@@ -146,14 +146,14 @@ unittest // Slash: nobody gives way before the frame of the contact. Its striker
     assert(!fight.bendOf(first).any);
 }
 
-unittest // Impale stopped by a step in its last tenth of a second: the body lets go, and stays so.
+unittest // Beam stopped by a step in its last tenth of a second: the body lets go, and stays so.
 {
-    auto pair = new Pair(false, melee, caster, 3, "free", null, 2);
+    auto pair = new Pair(false, caster, melee, 3, "free", null, 2);
     auto fight = pair.windows[0];
     pair.run(60);
     pair.key(0, Key.tab);
     pair.key(0, Key.digit3);
-    pair.run(castSteps(pair.connections[0].view.world, first, impale) - 3);
+    pair.run(castSteps(pair.connections[0].view.world, first, SpellId(59)) - 3);
     assert(fight.bendOf(first).any);
     pair.key(0, Key.w);
     pair.run(30);

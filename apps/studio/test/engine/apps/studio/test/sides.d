@@ -14,13 +14,13 @@ import engine.game.unit : UnitId;
 import engine.game.world : World;
 import engine.uimodel.views : SidesLook, SidesView, Warning;
 
-private enum melee = ClassId(3), machine = ClassId(5);
+private enum melee = ClassId(3), caster = ClassId(4), machine = ClassId(5);
 private enum one = UnitId(1), two = UnitId(2);
 
-unittest // At 100 the alarm for 120 steps. Nobody answers it, so then it is down for 120. The living weapon has nothing beside it
+unittest // At 100 the alarm for 120 steps. Nobody answers it, so then it is down for 120. The caster of the living weapon has nothing beside it
 {
     const looks = looksOf(Content.named("../..", "free").load!LookTables);
-    auto w = duel(machine, 5, melee);
+    auto w = duel(machine, 5, caster);
     SidesView seen(UnitId who) { return sidesOf(w, w.unit(who), looks, 0.5f, Vec4(1, 1, 1, 1)); }
     void run(int steps) { foreach (_; 0 .. steps) step(w, []); }
 
@@ -36,4 +36,20 @@ unittest // At 100 the alarm for 120 steps. Nobody answers it, so then it is dow
     assert(seen(one).warning == Warning.none);
     w.unit(one).alive = false;
     assert(seen(one) == SidesView.init);
+}
+
+unittest // The melee has its blade, and it is wild for as long as Overgrowth lasts
+{
+    import engine.game.unit : powerUnit;
+
+    const looks = looksOf(Content.named("../..", "free").load!LookTables);
+    auto w = duel(melee, 5, caster);
+    SidesView seen() { return sidesOf(w, w.unit(one), looks, 0.75f, Vec4(1, 1, 1, 1)); }
+    assert(seen.look == SidesLook.blades && !seen.wild);
+    w.unit(one).powers[Power.strain].parts = 100 * powerUnit;
+    step(w, [Command(one, typeof(Command.action)(UseSpell(SpellId(71))))]);
+    assert(seen.wild);
+    foreach (_; 0 .. 700)
+        step(w, []);
+    assert(!seen.wild);
 }

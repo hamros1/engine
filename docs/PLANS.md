@@ -728,7 +728,7 @@ After Endeavor, whose own fire makes him slower (*My Hero Academia*, A), and the
 - **Watch:** Shock Palm, Pile Bunker and Meltdown in a row, about 200,000, must leave the enemy a way out. Psychic now has three defences against shots: if casters despair, Orbit goes down to three pieces.
 - **Not in it:** the other eight specs, new maps, the control point, the new interface.
 
-## 13. Page: the living weapon's melee, made again (proposal, not agreed)
+## 13. Page: the living weapon's melee, made again (agreed on 22 December 2026)
 
 22 December 2026. After playing the machine the user said "He actually feels very fun now", and that it was the big hits. So this page is built around **one great blow in every shape, and a choice of how big it gets**. **Every name and number is a proposal and ours.** A melee has about 300,000 health. What is not named stays as it is.
 Sources are graded as in [section 12](#12-page-machine-melee-and-psychic-caster-made-again-agreed-on-22-december-2026): A encyclopedia or magazine, B fan pages, C only a resemblance. Look a move up in the work itself before its picture is made.
@@ -736,7 +736,7 @@ Sources are graded as in [section 12](#12-page-machine-melee-and-psychic-caster-
 ### The idea: your arms are three weapons (14 abilities, 3 of them in three shapes)
 
 **Change Shape** turns both arms into the next weapon: Blades, Whip, Drill, and round again. Everybody sees which one it is. No global cooldown, stored twice, one back every 8 s, so two presses skip a shape.
-**Surprise:** your first Slash, Rend or Impale within 4 s of a change needs no wind-up, and nobody can dodge, parry, catch or swallow it. Shields still work. After Kageura in *World Trigger*, whose blade changes shape so that nobody can read it (B). *The other version, as the user first approved it: that blow does 30% more, but keeps its wind-up and can be caught.*
+**Surprise:** your first Slash, Rend or Impale within 4 s of a change needs no wind-up, and nobody can dodge, parry, catch or swallow it. Shields still work. After Kageura in *World Trigger*, whose blade changes shape so that nobody can read it (B). The user chose this over a blow that is 30% stronger but can be caught.
 
 | Button | Blades: close and bloody | Whip: far and wide | Drill: slow and through everything |
 |---|---|---|---|
@@ -785,3 +785,158 @@ Sources are graded as in [section 12](#12-page-machine-melee-and-psychic-caster-
 - **Watch:** Surprise with four Growths is 70,000 at once, and with Rupture and Bone Forest about 125,000 in 3 s. The enemy sees four open eyes and the change of shape before it: that must be warning enough. If not, Surprise goes down to three Growths first.
 - **Keep it if** the user changes shape because of what the enemy does, not in a circle. **Drop a shape if** it is used in fewer than one fight of three.
 - **Not in it:** the caster and the healer of the living weapon. [Extensions](#9-page-extensions-for-the-living-weapons-melee-proposal-not-agreed) are set aside: four of the eight are in here.
+
+## 14. A village, people, looks and missions, on server and client (direction agreed on 22 December 2026)
+
+22 December 2026, asked for by the user. An investigation of the code as it stands, not a design of the place. **Every name and number is a proposal and ours, unless it says WoW.** Nothing is built.
+It would change two lines of [DESIGN.md](DESIGN.md#decided) ("Creatures: maybe later") and [IDEAS.md](IDEAS.md#around-the-fight) ("Village: only after 6v6 is fun"). *Equal gear* stays: **an item is a look and never a number.**
+*Mission* is after *Naruto*, where a squad takes one at the mission desk ([Naruto 6](https://naruto-official.com/en/anime/naruto1/list/01_230)).
+
+### The idea
+
+**Everything is an area.** A match is an area that ends. A village is one that does not end, where people come and go. A mission is one made for a party, as WoW makes a dungeon copy. One kind of server code runs all three, and you go between them on the same connection. SERVER.md, "Areas", says so already.
+Missions in areas of their own also keep away from copies of an *open* world, which Blizzard's patent may cover (SERVER.md, "Patent note").
+
+### What is there, and what is missing
+
+| Subject | There | Missing |
+|---|---|---|
+| Server: areas | Many matches at once, coming back to one, sight with two distances, 20 snapshots a second | `Matches` knows one plan. Seats are fixed. `World.spawn` works only before the first step, and units are never removed |
+| Client: areas | `MatchView` already takes units that come, go and leave gaps in the numbers. `EnterArea` already names a map | The client loads one map when it starts and cannot change it |
+| People | `SpawnUnit` already knows `creature` and a definition. The practice opponent already plays with rows (`practice_moves`) | That opponent lives in `apps/studio`, where the server cannot use it. A unit has a class and nothing else |
+| Looks | Items in a hand and along the forearm, and hidden parts of WoW's bodies (`shapes`) | One body for each class, one flat colour. No clothes at all |
+| Quests | Every event in a fight is a message that can be counted | Everything else |
+| Saving | The design (SERVER.md, "Durable state"), and the choice of PostgreSQL | `store` and `characters` are not written. A character is gone when the server stops |
+
+### Step 1. Coming and going (large)
+
+**Server.** `World` gets `spawn` at any time and `leave`. A place in the list is used again only after a while and with a new *life* number, so that a shot at somebody who left cannot hit whoever came after. **The control point needs the same thing for respawn,** so this step is not lost if we never build a village.
+`Matches` is divided: one part knows which session is in which area and moves it, the other makes areas. A new table `area_kinds`: does it end, how many fit in, does everybody have the same side, sight, snapshots a second. `area.d` is at 494 of 500 lines and must be divided first.
+**Client.** Changing area: hide the picture, load the map by its number, answer `AreaReady`, show it. The messages exist.
+**Done when** two players walk in a yard, go to a match together and come back to the same yard, also with 100 ms of delay and after a lost connection.
+
+### Step 2. The yard, and its people (medium)
+
+**Server.** `creatures` (name, title, the class whose rules it borrows, look, what it does) and `creature_spawns` (which marker or path in the map). The practice opponent's code moves to `game`, which owns behaviour, and then serves Studio, village and missions alike. Whoever only stands and talks is not simulated while nobody is near.
+In the yard everybody has the same side, so `mayAttack` already says no, and no new rule is needed. A duel is an area of two at first. A duel *in* the yard, with others watching, needs a rule of its own and comes later (audit 28).
+**Talking.** `talks` and `talk_options`, each with one `condition`, as in CMaNGOS (audit 4 §7). The client says "this person, this option". The server checks distance, 5 yards as in TrinityCore's `INTERACTION_DISTANCE`, and the condition again. The client gets only the options that are allowed.
+**Client.** Right click talks. A window with the person's words and choices, in our own coded style, and a mark above whoever has something for you: WoW's client asks the server for that mark, for many people at once (`Player_C.cpp:1887`).
+**Crowds.** A snapshot holds 88 others today. Forty walking bots are measured before anything is decorated. Then the far ones are sent less often, as SERVER.md, "Crowds", says.
+
+### Step 3. Looks (medium for the code, large for the art)
+
+**How WoW does it.** Everybody near you is told the item number in each visible slot (TC `Player.cpp:11939`), and the client finds the picture in its own table. Keep that. In 3.3.5a the look *is* the item. Later versions made it a collection of looks, which fits us better, since we have no items to carry.
+**Rows.** `appearances`: slot, mesh, colours, which parts of the body it hides, credit. Slots to begin with: head, hair, face, body, legs, feet, back. *Not the forearms:* they are the living weapon's weapons.
+**Server.** Owned looks and worn looks. "Wear this" is checked against what is owned. `SpawnUnit` gets the list of worn looks, and one new message says that somebody changed. **`game` never hears of it.**
+**Client.** `Fighter` is one body for each class, shared by all. It becomes a base and parts on the same skeleton, kept for each combination that is in sight. An unknown look shows the base. A window with a turning figure to try them on.
+**In a match a spec must stay recognisable.** Weapons, power colours and the pictures beside the body always come from the spec, never from a look.
+**Art is the real cost.** Quaternius has a free set (CC0) of 12 outfits in 62 parts for the family of bodies and motions that our mannequin comes from. It is fantasy, not anime, and that it fits our skeleton is not checked. Good enough to prove the code. The real clothes are a decision about our look, piece by piece.
+
+### Step 4. Missions (medium)
+
+**Rows.** `missions` (who gives it, who takes it back, condition, area, text), `mission_goals` (kind, what, how many), `mission_rewards` (looks, a title). Kinds of goal to begin with: *talk to, reach, defeat, protect*. A new mission is rows. A new kind of goal is code.
+**Server.** Offered, taken, done, handed in. The area counts from the events of the fight. Progress belongs to the character, not to the area. Everybody in the party gets credit. **Handing in is one action:** the reward and "done" are saved together or not at all, with (character, mission) as key. In the emulators it is not one transaction, and a reward that does not fit is dropped silently (audit 4 §9).
+**Client.** The offer in the talk window, a short list at the edge of the screen, a log, and a mark for where to go. It shows what the server counts and never counts by itself, as WoW's does with its own bags.
+**Not in it:** kill ten wolves, experience, money, traders, daily chores.
+**First mission:** take it from one person, enter alone or with a friend, protect somebody while two opponents attack from different sides, come back, and wear what you got. The scene is *Naruto*'s escort to the Land of Waves (audit 29, in the history at 60f4d7d).
+
+### Step 5. Saving (large)
+
+PostgreSQL through `store`, and `characters` as the only writer. Tables: accounts, characters, owned looks, worn looks, mission progress, and receipts of rewards. No answer is waited for inside a step.
+**From step 1 on, everybody asks `characters`,** which first keeps things in memory. So nothing else changes when the database comes. Research is due before it (STATUS.md, "Storage"). Real accounts come after that, and until then the server listens only on this machine.
+
+### Order, and how we judge it
+
+1. **Now:** finish the living weapon and the psychic. A village around fights that are not fun is wasted.
+2. **Step 1,** since the control point needs it too.
+3. **One thin slice through 2, 3 and 4:** one small yard, one person, one mission, one jacket. Kept in memory. The user plays it.
+4. **Step 5,** then more people, looks and missions as rows.
+
+- **Keep it if** the user does the mission a second time with a friend without being asked. **Drop missions if** they are only fights we already have with a walk before them. The yard is worth having even then.
+- **Dangers:** clothes and houses are art, and art takes longer than all this code. Second, content without end: ten missions that are played once are worth less than one good fight.
+
+### Answered by the user on 22 December 2026
+
+1. **After the psychic.**
+2. **Missions alone or in a party,** in areas of their own, not shared with strangers.
+3. **Looks belong to the account,** so all your characters can wear them.
+4. The word is **mission**. The village is called **Tomoshibi** (灯火, a small light in the dark): suggested by the builder when the user asked for a name, and it can be changed later. It stands in one row.
+
+Each step still gets its own page with every name, number and table before it is built.
+
+## 15. Page: boss fights out of anime, on server and client (proposal, not agreed)
+
+22 December 2026, asked for by the user. An investigation of the code as it stands. **Every name and number is a proposal and ours, unless it says WoW.** Nothing is built.
+[Audit 17](audit/audit-17-npc-spells.md) has what WoW's bosses *do*. This page is about how one is made.
+
+### The idea
+
+**The server runs the fight. The client only stages it.** The server decides phases, attacks and who wins. It tells the client *what happened* ("phase 2 begins"), and rows on the client say how that looks: camera, black frame, words, sound.
+So a changed client can spoil its own picture, but never the fight.
+
+**Rows first, a small D script for the rest,** as GAMEPLAY.md section 5 already says. No Lua on the server: it would be a second language for rules, and the fight must run the same way twice in a test.
+Our own cautionary example is WoW's emulators: CMaNGOS's Mimiron starts with well over a hundred lines of spell, creature and speech numbers inside the script. Ours holds none.
+
+### What is there, and what is missing
+
+| Subject | There | Missing |
+|---|---|---|
+| Attacks | Casts with warnings, circles and lines on the ground, pulls, throws, tethers, marks, shields, stacks | Cones, rings, and an attack at several people at once by choice |
+| A mind | The practice opponent plays from rows: what, when, in which order | It lives in `apps/studio` and has no phases |
+| A body | Any unit can fight | A unit has only a class. Its health, reach and size cannot be its own, and there are no parts to hit |
+| Helpers | - | Nobody can come in after the first step (§14, step 1). **One boss alone does not need that** |
+| The stage | Impact frames, shaking, freezing, camera nearer and wider, speed lines, big numbers: all from rows, but each belongs to a spell | The same for a moment of the *fight*, words on the screen, a boss's health bar, a second form of the body |
+
+### Server
+
+| Part | What it is |
+|---|---|
+| `creatures` | As in §14, and for a boss also health, reach, size and speed of turning |
+| `encounters` | The boss, the map, the marker where it stands, how many players, the time until it rages |
+| `encounter_phases` | Begins at a share of health, after a time or when the script says so. Which form, which cue |
+| `encounter_moves` | In a phase: which spell, at whom, how often, how important. The practice opponent's rows, with a phase |
+| Whom it attacks | WoW has threat and a tank. We have neither. Ours: it **fixes on one person, whom everybody sees marked**, and changes at set moments |
+| The script | `content/<boss>.d`: plain data and `on(event, fight)`. It may set a phase, use a move, give a cue and count. It reaches the world only through `fight`. Ids, numbers and places come from the rows by name |
+| Losing | WoW's scripts must each clean up after a wipe, and forgotten things are a known kind of mistake. **We throw the area away and make a new one,** so nothing can be left over |
+
+The states are WoW's: not started, in progress, failed, done (TrinityCore `InstanceScript.h:71`). Chance comes from the area's own dice and time from its steps, so a recorded fight plays again exactly.
+
+### Client
+
+| Part | What it is |
+|---|---|
+| Two messages | `EncounterState`: phase, form, time left, and again for whoever comes back after a lost connection. `EncounterCue`: this happened, at this step, with these units |
+| `encounter_cues` | Rows: camera, black frame, words, sound, music, how long. The same parts that spells use now |
+| **Never in the way** | The player keeps control. A cue that takes the camera is allowed only while nobody can be hurt, which the server ensures, and it can be skipped after the first time |
+| Boss bar | WoW's client has separate frames for bosses, told by one message (`InstanceEncounter_C.cpp:252`). Ours in our own coded style, with a notch where a phase changes |
+| Forms | A phase names a look: another body, other shapes from the arms or back, other colours. The living weapon's new arms are made this way |
+
+**Who writes what:** a boss is rows, at most one script, and pictures. Studio starts it at any phase, and reloads the rows, so that a phase can be tuned without playing up to it.
+
+### Three fights with a direct source
+
+| The fight | In anime | What it asks of the players | New in the engine |
+|---|---|---|---|
+| **A. It adapts.** A wheel over its head turns when the same kind of attack hits it again and again, and then that kind hardly hurts | Mahoraga, *Jujutsu Kaisen* season 2, episode 17 | Change what you use, and keep your greatest blow for when it does not know it yet | Wearing down by kind of attack. One boss, no helpers |
+| **B. Two that fall together.** If only one dies, the other brings it back | Israfel, *Evangelion* episode 9. Daki and Gyutaro, *Demon Slayer*, Entertainment District, episode 10 | Two players, two opponents, the last blow in the same moment | Death that waits for another |
+| **C. Cut it down.** Legs, arms and eyes are hit separately, stop working, and grow back | The Female Titan, *Attack on Titan* season 1, episode 22. Her eye grows back in an earlier fight | Choose what to disable, and be quick | A unit with parts: targeting, bodies, nearly everything |
+
+All three were checked through search summaries, not by watching the episodes. How Mahoraga is finally beaten was told differently by different sources, so our ending is ours.
+**Ours are not these characters.** The idea is taken; name, body and look are our own, and each is agreed before it is made.
+
+### Order, and how we judge it
+
+1. **Now:** the living weapon, then the psychic.
+2. **Trial: fight A in the training room,** offline, alone or with a friend on the server. Two phases, five attacks, one great change of form. Small to medium, since it needs neither the village nor units that come later. It also answers the open question from before, whether one boss is fun here.
+3. If it is: the general parts (script, cues, boss bar) are finished on it, after §14 step 1. Then fight B, for two.
+4. Fight C last. It is the most spectacular and by far the most work.
+
+**Why A first:** it rewards having many different abilities, which is what you said is fun in an MMO, and one player can play it.
+- **Keep bosses if** the user wants to try again after losing. **Drop them if** the best way to play is the same as against another player, only longer.
+- **Danger:** a boss needs its own body and movements to look like anime, and those are art. The trial uses what we have, larger, with shapes made in code.
+
+### Questions for the user
+
+1. Is fight A the right first one?
+2. For how many: one or two at first, as proposed, or a whole group?
+3. The trial after the psychic, and before the village?

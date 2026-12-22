@@ -95,7 +95,6 @@ living_weapon_harden
 living_weapon_melee_training
 living_weapon_caster_training
 living_weapon_shard
-living_weapon_melee_stacks
 living_weapon_caster_stacks
 living_weapon_melee_lunge
 living_weapon_caster_lunge
@@ -105,23 +104,14 @@ living_weapon_open_core
 living_weapon_wall_hit
 living_weapon_grab
 living_weapon_piece
-living_weapon_daze
-living_weapon_mend
 living_weapon_burst_root
 living_weapon_twin_lunge
-living_weapon_crippling_lunge
-living_weapon_fast_impale
-living_weapon_cruel_impale
-living_weapon_mending_armour
-living_weapon_patient_armour
 living_weapon_walking_beam
 living_weapon_hungry_beam
 living_weapon_steady_armour
 living_weapon_rooting_burst
 living_weapon_tether
 living_weapon_tether_snap
-living_weapon_the_hunt
-living_weapon_hunt_root
 living_weapon_break_free
 living_weapon_graft
 living_weapon_thread
@@ -255,6 +245,29 @@ machine_afterburner
 machine_two_wires
 machine_alarm
 machine_shutdown
+# The living weapon's melee, made again. The user agreed on 22 December 2026 to PLANS.md, section 13. grind_bite, bone_hit and thorns_hit are parts of theirs
+living_weapon_change_shape
+living_weapon_whip
+living_weapon_drill
+living_weapon_surprise
+living_weapon_crack
+living_weapon_grind
+living_weapon_grind_bite
+living_weapon_haul
+living_weapon_rupture
+living_weapon_reap
+living_weapon_bore
+living_weapon_bone_forest
+living_weapon_bone_hit
+living_weapon_bone_step
+living_weapon_shed_skin
+living_weapon_last_bite
+living_weapon_flying_cuts
+living_weapon_open_vein
+living_weapon_severed_limb
+living_weapon_thorns
+living_weapon_thorns_hit
+living_weapon_half_monster
 importance = 5
 
 [long files]        # longer than 500 lines. They may only shrink

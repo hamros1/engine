@@ -37,6 +37,7 @@ struct Fighter
     const(Attachment)[] attachments;
     private Instance[] attached;    /// their places are not used
     uint[Hand.max + 1] handPoints;
+    private bool[] grown;           /// those that grow out of the arm
     private uint[] points;          /// where each of them is, as an attachment
     private Grip[] grips;
     const(Bone)[] bones;
@@ -55,6 +56,7 @@ struct Fighter
         const grip = gripOf(point, forearm);
         points ~= point;
         attached ~= item;
+        grown ~= forearm;
         grips ~= grip;
         if (point == handPoints[Hand.main])
         {
@@ -114,15 +116,15 @@ struct Fighter
         return feet + Vec3(0, 0, eyes + 0.4f);
     }
 
-    /// The body and what hangs on it, standing there with these bones.
-    Instance[] instances(Vec3 feet, float hips, const(Mat4)[] matrices) const
+    /// The body and what hangs on it, standing there with these bones. Changed: its forearms are something else now.
+    Instance[] instances(Vec3 feet, float hips, const(Mat4)[] matrices, bool changed = false) const
     {
         const place = Mat4.transform(feet, Quat.around(Vec3(0, 0, 1), hips));
         Instance body_ = {model: model, place: place, shapes: shapes, fills: fills, bones: matrices};
         Instance[] all = [body_];
         foreach (i, ref thing; attached)
         {
-            if (grips[i].bone < 0)
+            if (grips[i].bone < 0 || changed && grown[i])
                 continue;
             Instance one = {model: thing.model, fills: thing.fills};
             one.place = place * matrices[grips[i].bone] * grips[i].place;

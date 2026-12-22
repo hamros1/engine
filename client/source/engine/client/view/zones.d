@@ -17,7 +17,7 @@ import engine.game.zones : Zone;
 import engine.scene.effects : EffectVertex;
 import engine.scene.frame : Camera;
 import std.algorithm : canFind, max, min, remove;
-import std.math : ceil, cos, PI, sin;
+import std.math : ceil, cos, PI, sin, sqrt;
 
 // All of these are ours.
 private enum lanes = 5;                 /// lines along a line. Each ends where the caster's sight does
@@ -224,7 +224,21 @@ final class GroundZones
         }
         const kit = tables.find(def.spell).ground;
         foreach (ref row; tables.effects)
-            if (kit && row.kit == kit && row.kind == Kind.crystal)
+            if (kit && row.kit == kit && row.kind == Kind.crystal && row.spread)
+            {
+                // A whole field, out to so many percent of the place. It breaks out once the place no longer rests.
+                const age = float((world.now - one.zone.begins).count) / fromMs(1000).count * 1000 - def.restMs;
+                if (def.endSpell || age <= 0)
+                    continue;
+                foreach (i; 0 .. row.count)
+                {
+                    const angle = i * 2.39996f, out_ = sqrt((i + 0.5f) / row.count);     // the golden angle leaves no rows
+                    const lean = Vec3(cos(angle), sin(angle), 0);
+                    const high = min(1, age / max(1u, row.riseMs)) * (0.55f + 0.45f * sin(i * 7.3f) * sin(i * 7.3f));
+                    crystal(vertices, row, one.zone.at + lean * (out_ * def.radius * row.spread / 100), normalized(Vec3(0, 0, 1) + Vec3(sin(i * 3.1f), cos(i * 5.7f), 0) * 0.3f), high, 1, alpha);
+                }
+            }
+            else if (kit && row.kit == kit && row.kind == Kind.crystal)
                 foreach (i; 0 .. row.count)
                 {
                     // Broken plates that stick in the ground, each leaning its own way.

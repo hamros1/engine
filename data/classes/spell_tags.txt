@@ -64,3 +64,12 @@ id = 31
 
 [machine_grapple]
 id = 32
+
+[living_weapon_form]  # The three buttons that change with the shape
+id = 33
+
+[living_weapon_shape]
+id = 34
+
+[living_weapon_quick]
+id = 35

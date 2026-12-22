@@ -119,9 +119,6 @@ id = 25
 [bind_end]
 id = 26
 
-[living_weapon_melee_stacks]
-id = 27
-
 [living_weapon_caster_stacks]
 id = 28
 
@@ -908,3 +905,149 @@ shakeHz = 13
 
 [shutdown_state]
 id = 196
+
+# The living weapon's melee, made again. Ours
+
+[whip_state]
+id = 197
+
+[drill_state]
+id = 198
+
+[shape_launch]
+id = 199
+shakeMs = 140
+shakeYards = 0.04
+shakeHz = 22
+
+[surprise_state]
+id = 200
+
+[crack_launch]
+id = 201
+
+[crack_impact]
+id = 202
+freezeMs = 50
+shakeMs = 140
+shakeYards = 0.05
+shakeHz = 20
+
+[grind_state]
+id = 203
+
+[grind_impact]
+id = 204
+freezeMs = 25
+shakeMs = 90
+shakeYards = 0.035
+shakeHz = 26
+
+[haul_launch]
+id = 205
+
+[rupture_impact]
+id = 206
+freezeMs = 140
+shakeMs = 380
+shakeYards = 0.17
+shakeHz = 15
+criticalSize = 1.3
+criticalLight = 1.3
+blackMs = 80
+
+[reap_aim]
+id = 207
+closer = 10
+
+[reap_launch]
+id = 208
+swingMs = 100
+holdMs = 400
+shakeMs = 260
+shakeYards = 0.1
+shakeHz = 16
+
+[reap_impact]
+id = 209
+freezeMs = 90
+shakeMs = 380
+shakeYards = 0.17
+shakeHz = 15
+criticalSize = 1.3
+criticalLight = 1.3
+
+[bore_aim]
+id = 210
+closer = 18
+
+[bore_impact]
+id = 211
+freezeMs = 170
+shakeMs = 380
+shakeYards = 0.21
+shakeHz = 15
+criticalSize = 1.3
+criticalLight = 1.3
+widen = 12
+widenMs = 300
+blackMs = 100
+
+[bone_forest_launch]
+id = 212
+shakeMs = 700
+shakeYards = 0.05
+shakeHz = 24
+
+[bone_forest_ground]
+id = 213
+
+[bone_hit_impact]
+id = 214
+freezeMs = 140
+shakeMs = 380
+shakeYards = 0.17
+shakeHz = 15
+criticalSize = 1.3
+criticalLight = 1.3
+widen = 8
+widenMs = 260
+
+[bone_step_launch]
+id = 215
+shakeMs = 200
+shakeYards = 0.08
+shakeHz = 18
+
+[shed_skin_launch]
+id = 216
+
+[last_bite_impact]
+id = 217
+freezeMs = 190
+shakeMs = 380
+shakeYards = 0.22
+shakeHz = 15
+criticalSize = 1.3
+criticalLight = 1.3
+widen = 16
+widenMs = 380
+blackMs = 140
+
+[flying_cuts_flight]
+id = 218
+
+[severed_limb_ground]
+id = 219
+
+[half_monster_state]
+id = 220
+
+[half_monster_launch]
+id = 221
+shakeMs = 320
+shakeYards = 0.14
+shakeHz = 15
+widen = 10
+widenMs = 300
+blackMs = 100

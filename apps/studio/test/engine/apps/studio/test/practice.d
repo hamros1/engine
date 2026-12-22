@@ -147,7 +147,7 @@ unittest // Every version uses everything it has. They keep to the ground and no
     enum machine = ClassId(5);
     bool[SpellId][ClassId] used;
     foreach (sides; [[melee, caster], [machine, caster], [machine, melee]])
-    foreach (seed; 0 .. 12)
+    foreach (seed; 0 .. 24)        // Vent is rare: few fights last until the heat is full
     {
         auto w = duel(sides[0], seed + 1, sides[1]);
         w.unit(player).body_.position.x = -10;
@@ -176,8 +176,8 @@ unittest // From a Beam it cannot stop it goes behind the nearest column, and co
         auto w = duel(caster, 1, who);
         w.unit(player).body_.position = Vec3(0, -6, 0);
         w.unit(other).body_.position = Vec3(11, 0, 0);
-        // Its two jumps and its two interrupts are gone
-        foreach (id; [57, 61, 68, 69, 70])
+        // Its jumps and whatever stops or avoids a Beam are gone
+        foreach (id; [53, 57, 61, 68, 69, 70, 232, 236, 239])
             w.unit(other).cooldowns ~= Cooldown(SpellId(id), Tick(3000));
         auto partner = drill(w, 7);
         partner.fights = false;
@@ -391,7 +391,7 @@ unittest // R forgets both the visible error and the last notice. The next match
         }
         tap(Key.o);
 
-        // Replay four rounds on the same controls. The resting partner gives
+        // Replay three rounds on the same controls. The resting partner gives
         // a fixed origin for measuring the shove and the first pursuit.
         foreach (wall; [false, true])
         {
@@ -410,7 +410,7 @@ unittest // R forgets both the visible error and the last notice. The next match
                 runFrames(next - frame);
                 frame = next;
             }
-            foreach (round; 0 .. 4)
+            foreach (round; 0 .. 3)
             {
                 const base = round * 280;
                 if (round)
@@ -430,29 +430,15 @@ unittest // R forgets both the visible error and the last notice. The next match
                 through(base + 56);
                 const x = start + 10;
                 assert(abs(fight.feet(other).x - x) < 0.0001f);
-                const instant = round == 3;
-                if (instant)
-                {
-                    tap(Key.digit2);
-                    foreach (t; [118, 180, 242, 304])
-                    {
-                        through(base + t);
-                        // One may be dodged, and three must land. All stacks belong to the attacker.
-                        if (!fight.screen.slots[2].glows)
-                            tap(Key.digit1);
-                    }
-                    through(base + 368);
-                    assert(fight.screen.slots[2].glows);
-                }
-                else if (round)
+                if (round)
                 {
                     tap(Key.digit4);
                     through(base + 118);
                 }
-                const hit = frame + 1 + (instant ? 0 : windUp);
+                const hit = frame + 1 + windUp;
                 tap(Key.digit3);
                 through(frame + 4);
-                assert(fight.screen.player.cast_.active == !instant);
+                assert(fight.screen.player.cast_.active);
                 if (round == 2)
                     tap(Key.digit5); // Refused while winding up.
                 through(hit + 11); // ten half-yard steps, one tick of picture interpolation
@@ -461,8 +447,8 @@ unittest // R forgets both the visible error and the last notice. The next match
                 assert(abs(fight.feet(other).x - x - (held ? 0 : room)) < 0.0001f);
                 tap(Key.digit7);
                 through(hit + 36);
-                // Below the 5-yard minimum it does nothing. Else it closes to 1.5. Slash has leapt to 3 yards, and the wall stops the shove at 4.25.
-                const end = held ? start + ran(w, paces) : instant && wall ? x - 3 : x + room - 1.5f;
+                // Below the 5-yard minimum it does nothing. Else it closes to 1.5.
+                const end = held ? start + ran(w, paces) : x + room - 1.5f;
                 assert(abs(fight.feet(player).x - end) < 0.0001f);
             }
         }

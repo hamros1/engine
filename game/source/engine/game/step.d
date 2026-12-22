@@ -128,6 +128,8 @@ const(GameEvent)[] step(World world, const Command[] commands) @safe
     updateZones(world);
     inTurn!updateAuras(world);
     inTurn!updateSwings(world);
+    import engine.game.burning : updateBurning;
+    inTurn!updateBurning(world);
     inTurn!updatePowerSteps(world);     // first, or a power that falls by itself would never be seen full
     inTurn!regenerate(world);
     inTurn!updateCombat(world);
@@ -176,6 +178,9 @@ private void obey(World world, ref Unit unit, const ref Command command, size_t 
         },
         (const UseSpell pressed) {
             UseSpell use = pressed;
+            import engine.game.cast_ : letsGo;
+            if (letsGo(world, unit, pressed.spell))
+                return;
             use.spell = current(world, unit, pressed.spell);
             const reason = whyNot(world, unit, use.spell, use.target, false, false, use.travelInput);
             if (needsMovementDecision(world, unit, use.spell, reason, pendingJump))

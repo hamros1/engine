@@ -15,7 +15,19 @@ SpellId baseOf(const ref SpellDef spell) pure nothrow @nogc
     return spell.formOf ? spell.formOf : spell.id;
 }
 
-/// What the button of this spell is for the unit now. The form that needs the most power wins.
+/// What the cooldown of this spell counts for: the button, or only this form of it.
+SpellId cooldownKey(const ref SpellDef spell) pure nothrow @nogc
+{
+    return spell.flags.has(SpellFlag.ownCooldown) ? spell.id : baseOf(spell);
+}
+
+private bool isButton(const Rules rules, SpellId id, SpellId base) pure
+{
+    return id == base || rules.spell(id).formOf == base;
+}
+
+/// What the button of this spell is for the unit now. The form that needs the most power wins, and of several the one that came last.
+/// An aura can also lead back to the button's first spell.
 SpellId current(const World world, const ref Unit unit, SpellId id)
 {
     const rules = world.rules;
@@ -29,7 +41,7 @@ SpellId current(const World world, const ref Unit unit, SpellId id)
         foreach (ref effect; aura.effects)
         {
             const def = rules.effect(effect.def);
-            if (def.aura == AuraKind.overrides && whole >= def.needsPower && def.needsPower >= from && rules.spell(def.triggerSpell).formOf == base)
+            if (def.aura == AuraKind.overrides && whole >= def.needsPower && def.needsPower >= from && isButton(rules, def.triggerSpell, base))
             {
                 best = def.triggerSpell;
                 from = def.needsPower;
@@ -78,6 +90,18 @@ bool hasButton(const World world, const ref Unit unit, SpellId base)
         if (rules.talent(id).spell == base)
             return true;
     return false;
+}
+
+/// What has a cooldown of its own: those buttons, and each form of them that does not share the button's.
+SpellId[] timedOf(const Rules rules, ClassId class_, ubyte level) pure
+{
+    import std.algorithm : canFind;
+    auto all = buttonsOf(rules, class_, level);
+    const buttons = all.length;
+    foreach (ref spell; rules.tables.spells)
+        if (spell.formOf && spell.flags.has(SpellFlag.ownCooldown) && all[0 .. buttons].canFind(spell.formOf))
+            all ~= spell.id;
+    return all;
 }
 
 /// Every button that a unit of this class can ever have. Those of talents come last.

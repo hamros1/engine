@@ -202,7 +202,7 @@ final class Rules
     bool isHarmful(SpellId id) const pure
     {
         foreach (ref effect; effectsOf(id))
-            if (effect.targets.shape == Shape.target || effect.targets.shape == Shape.circle || effect.targets.shape == Shape.zone || effect.targets.shape == Shape.ahead)
+            if (effect.targets.shape == Shape.target || effect.targets.shape == Shape.circle || effect.targets.shape == Shape.zone || effect.targets.shape == Shape.ahead || effect.targets.shape == Shape.line)
                 return true;
         return false;
     }
@@ -231,7 +231,7 @@ final class Rules
     bool needsTarget(SpellId id) const pure
     {
         foreach (ref effect; effectsOf(id))
-            if (effect.targets.shape == Shape.target || effect.targets.shape == Shape.ally || effect.targets.shape == Shape.zone || effect.direction == DisplaceDirection.towardTarget ||
+            if (effect.targets.shape == Shape.target || effect.targets.shape == Shape.line || effect.targets.shape == Shape.ally || effect.targets.shape == Shape.zone || effect.direction == DisplaceDirection.towardTarget ||
                 effect.direction == DisplaceDirection.throughTarget || effect.direction == DisplaceDirection.towardAlly ||
                 effect.direction == DisplaceDirection.awayFromTarget)
                 return true;

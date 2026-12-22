@@ -118,6 +118,10 @@ unittest // Both clients. No gait on the shove, one real landing, and ordinary s
         }
         if (wall)
         {
+            import engine.game.defs : Power;
+            import engine.game.powers : gain;
+            import engine.game.world : World;
+            gain(cast(World) server, (cast(World) server).unit(first), Power.growths, 4);       // for Lash. Impale took them all
             press(pair, 1, Key.digit3);
             pair.run(22);
             assert(actor.isCasting, context);
@@ -199,7 +203,14 @@ unittest // A paid Dash moves first. Its stop and the force start share an attai
         }
 
         if (interrupt)
+        {
+            import engine.game.defs : Power;
+            import engine.game.powers : gain;
+            import engine.game.world : World;
+            auto state = cast(World) area.state;
+            gain(state, state.unit(first), Power.growths, 1);       // Impale took them all
             area.receive(first, wire.CastSpell(2, 56, 2));
+        }
         else
         {
             area.advance();
@@ -303,7 +314,13 @@ unittest // First physical release. The picture, authoritative body and input re
                         }
             });
             if (hit < 0 && b.travel.forced)
+            {
+                import engine.game.defs : Power;
+                import engine.game.powers : gain;
+                import engine.game.world : World;
+                gain(cast(World) server, (cast(World) server).unit(first), Power.growths, 4);       // for Lash. Impale took them all
                 hit = i;
+            }
             if (key >= 0)
                 foreach (ref reply; pair.connections[who].client.world.answers)
                     if (reply.spell != 55)

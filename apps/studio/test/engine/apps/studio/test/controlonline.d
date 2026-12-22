@@ -86,8 +86,8 @@ unittest // Somebody who comes back is told talents, shortened control and a loc
     auto area = new Area(AreaDef(1, 533, 543, 3), rules.rules, rules.map, rules.rules.tables.matchModes[0].id, 1, 1, seats, 1);
     area.enter(one);
     area.enter(two);
-    area.receive(one, wire.ChooseTalent(2));
-    area.receive(one, wire.ChooseTalent(4));
+    area.receive(one, wire.ChooseTalent(23));
+    area.receive(one, wire.ChooseTalent(26));
     area.advance();
     area.receive(two, wire.CastSpell(1, 61, 1));
     area.advance();
@@ -110,7 +110,7 @@ unittest // Somebody who comes back is told talents, shortened control and a loc
                 if (event.op == Opcode.talents)
                 {
                     const m = decode!(wire.Talents)(event.body_);
-                    assert(m.unit == 1 && m.active == [2] && m.planned == (who == one ? [4u] : null));
+                    assert(m.unit == 1 && m.active == [23] && m.planned == (who == one ? [26u] : null));
                     ++talents;
                 }
                 if (event.op == Opcode.controlState)

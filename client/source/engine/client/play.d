@@ -15,7 +15,7 @@ import engine.client.view.presentation : Presentation;
 import engine.core.input : InputEvent, Key, MouseButton;
 import engine.core.time : ticksPerSecond;
 import engine.game.control : MoveInput;
-import engine.game.defs : SpellFlag, SpellId, TalentId;
+import engine.game.defs : EffectKind, SpellFlag, SpellId, TalentId;
 import engine.game.events;
 import engine.game.forms : current;
 import engine.game.rules : isSteered;
@@ -448,8 +448,17 @@ final class Play
                     notices ~= Notice(failed);
             },
             (const UnitDied died) { notices ~= Notice(died); },
+            (const CastLaunched done) { lookAlong(done); },
             (const _) {},
         );
+    }
+
+    /// Whoever steps behind somebody looks where that one looks. The keys go on from there, or the next input would turn them back.
+    private void lookAlong(const CastLaunched done)
+    {
+        import std.algorithm : any;
+        if (done.caster == own && world.exists(done.target) && world.rules.effectsOf(done.spell).any!(effect => effect.kind == EffectKind.stepBehind))
+            actions.controls.facing = world.unit(done.target).body_.facing;
     }
 
     void observe(float facing, float seconds)

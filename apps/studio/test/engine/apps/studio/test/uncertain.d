@@ -421,7 +421,7 @@ unittest // Both modified casts still reach the gate, with no speculative cost, 
         auto link = pair.connections[0];
         auto world = link.view.world;
         foreach (_; 0 .. 3)
-            trigger(world, world.unit(first), SpellId(spec == melee ? 66 : 67), first);
+            trigger(world, world.unit(first), SpellId(spec == melee ? 228 : 67), first);
         const before = pair.windows[0].screen;
         assert(before.slots[2].glows);
         press(pair, Key.digit3);

@@ -10,7 +10,9 @@ Work goes in **small batches**: a short page for the user to approve, then build
 ### Now: two specs that are fun
 
 **The user, 22 December 2026:** the game feels too much like WoW, a little annoying and too strict, as if one had to follow a rotation, and talents that are only passive are boring. Agreed: **no new features until this is right.**
-**Machine melee is built, to be played.** Ask: Can you write down one best order of buttons after an evening? Which ability did you not use in ten fights? Do you let the alarm come on purpose? Did the enemy have a way out of Shock Palm, Pile Bunker and Meltdown? Do the fins beside you help, or are they in the way? The user on 22 December 2026: "He actually feels very fun now", because of the big hits. **Next:** [the page for the living weapon's melee](PLANS.md#13-page-the-living-weapons-melee-made-again-proposal-not-agreed) waits for an answer, then the psychic caster.
+**Machine melee is built, to be played.** Ask: Can you write down one best order of buttons after an evening? Which ability did you not use in ten fights? Do you let the alarm come on purpose? Did the enemy have a way out of Shock Palm, Pile Bunker and Meltdown? Do the fins beside you help, or are they in the way? The user on 22 December 2026: "He actually feels very fun now", because of the big hits.
+**The living weapon's melee is built too, to be played** ([PLANS §13](PLANS.md#13-page-the-living-weapons-melee-made-again-agreed-on-22-december-2026)). Ask: Do you change shape because of what the enemy does, or in a circle? Which shape did you not use in three fights? Did you see your own four eyes, and did the enemy have a chance after a change? Is it simply too strong?
+**Next:** the psychic caster (PLANS §12). First ask the user about Pressure with two uses, a great blow or control ([IDEAS](IDEAS.md)). After it, as agreed on 22 December 2026, the first step towards [the village Tomoshibi](PLANS.md#14-a-village-people-looks-and-missions-on-server-and-client-direction-agreed-on-22-december-2026). [Boss fights](PLANS.md#15-page-boss-fights-out-of-anime-on-server-and-client-proposal-not-agreed) wait for an answer.
 
 1. One page with the whole rework of **machine melee** (gears: from 50 Heat each button does something else) and **psychic caster**: about 14 to 16 abilities each, many for a certain situation; great blows ready more often, with pauses between them; talents of which about half give a button or change one.
 2. The user says yes or no to it. Then it is built, with the living weapon's melee to compare with.
@@ -19,7 +21,7 @@ Work goes in **small batches**: a short page for the user to approve, then build
 The interface, the control point, extensions, rubble, burrowing, the star and the beast wait for that.
 
 **Then the interface, drawn by code** (the user, 22 December 2026: "completely reworked but through coding rather than generated assets", with the same connection to the game as to anime). **Built, for the user to look at:** health, bar of abilities, ultimate and cast bars ([LOOK.md](../LOOK.md)). Then focus, small frames, plates, auras and windows.
-**The page for step 1:** [PLANS §12](PLANS.md#12-page-machine-melee-and-psychic-caster-made-again-agreed-on-22-december-2026). Agreed. Machine melee is built, the psychic caster is not.
+**The page for step 1:** [PLANS §12](PLANS.md#12-page-machine-melee-and-psychic-caster-made-again-agreed-on-22-december-2026). Agreed. Machine melee and the living weapon are built, the psychic caster is not.
 
 ### Batch 1: the whole living weapon, ready to play
 

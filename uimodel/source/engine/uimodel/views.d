@@ -18,7 +18,7 @@ struct CastView
     bool active;
     string name, picture;
     float done = 0, total = 0;
-    float standFrom = 0;            /// the share after which a step breaks it. 0: from the start, or never
+    float standFrom = 0;            /// the share that is marked: after it a step breaks the cast, or it can be let go. 0: no mark
     bool shielded;                  /// no interrupt stops it
 }
 
@@ -32,7 +32,7 @@ struct ControlView
 }
 
 /// A picture on both sides of the player's own body that shows how full a power is. Ours.
-enum SidesLook : ubyte { none, fins }
+enum SidesLook : ubyte { none, fins, blades }
 
 /// What an aura does to it. Alarm: something must be done before it ends. Down: nothing can be done.
 enum Warning : ubyte { none, alarm, down }
@@ -42,6 +42,7 @@ struct SidesView
     SidesLook look;
     float share = 0;                /// of the power
     Vec4 colour;
+    bool wild;                      /// while a form of its own lives on another power
     Warning warning;
     string title;                   /// of the warning
     float left = 0, total = 0;      /// of the warning

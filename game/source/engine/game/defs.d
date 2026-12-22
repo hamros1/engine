@@ -121,6 +121,9 @@ enum SpellFlag : ubyte
     usesAllPower,       /// pays all there is, and at least its cost. WoW's Execute does so with rage
     oncePerMatch,       /// ours: used up for good by its first use
     needsSomebody,      /// ours: refused when nobody stands where it would reach
+    ownCooldown,        /// ours, with formOf: its cooldown is not that of the button
+    leavesCost,         /// ours: needs its cost and does not take it. Its aura burns it, see burning.d
+    needsBleeding,      /// ours: refused on a target that does not bleed from the caster
 }
 
 enum CastBreak : ubyte { move, damageDelays }
@@ -149,6 +152,7 @@ enum DispelType : ubyte { none, magic, poison }
     uint gainsPerMark;          /// ours: so much of its power for each that it uses up
     uint gains;                 /// ours, so much of its power comes at the launch, instead of a cost
     uint castMs, cooldownMs, globalCooldownMs;
+    uint holdMs;                /// ours: the cast can go on for so much longer, and is stronger for it. A second press lets go
     ubyte maxUses;
     uint rechargeMs;
     ubyte takesUses = 1;        /// ours, with maxUses: so many at once
@@ -189,6 +193,8 @@ enum EffectKind : ubyte
     spendAura,          /// ours: the caster's own aura with a tag in affects goes from the target and sets off triggerSpell
     knockBack,          /// effect 98, KNOCK_BACK: away from the caster, without damage
     breakShields,       /// ours: uses up every absorb on the target, as if by damage
+    bleedOut,           /// ours: all ticks that the caster's bleeding on the target still has, at once, times this many percent
+    stepBehind,         /// ours, after Shadowstep 36554: the caster stands behind the target, if that is in a place with `steps` of the same button
 }
 
 enum AuraKind : ubyte
@@ -223,6 +229,11 @@ enum AuraKind : ubyte
     counter,                        /// ours: the next ability that an enemy lands does nothing, ends it and sets off triggerSpell on its unit
     overrides,                      /// aura 332, OVERRIDE_ACTIONBAR_SPELLS: the button of the spell that triggerSpell is a form of becomes triggerSpell. Ours: from needsPower on
     unslowed,                       /// ours: nothing slows its unit, and a slow that is on it waits
+    shape,                          /// aura 36, MOD_SHAPESHIFT: a unit has only the last one
+    sure,                           /// ours: the next spells in affects cannot be avoided, countered or eaten. WoW has it on spells, attribute 0x200000
+    burns,                          /// ours: takes this much of the named power each second and ends with it. See burning.d
+    strikesBack,                    /// ours: while its unit has an aura with a tag in affects, each blow from within the range of triggerSpell sets that off on the attacker
+    opensWounds,                    /// ours: an enemy that bleeds from its unit and leaps or dashes suffers triggerSpell
 }
 
 enum SpellProperty : ubyte
@@ -242,7 +253,8 @@ enum TargetState : ubyte { any, frozen, bleeding, infested }
 
 /// ally: whoever of one's own side is chosen, also oneself (WoW's target 21). allies: all of them in the circle, with the caster (30).
 /// ahead: every enemy in the circle whom the caster has before it (24, a cone of combat_rules.castArc).
-enum Shape : ubyte { caster, target, circle, zone, ally, allies, ahead }
+/// line: every enemy on the way from the caster to the target, and on to radius.
+enum Shape : ubyte { caster, target, circle, zone, ally, allies, ahead, line }
 /// fromInput needs a direction from the player. asRunning and toWall take that one, or else the way the caster looks. toWall ends at the first wall,
 /// and there must be one within travelDistance.
 enum DisplaceDirection : ubyte { none, towardTarget, awayFromTarget, fromInput, awayFromCaster, towardCaster, throughTarget, towardAlly, asRunning, toWall }
@@ -253,6 +265,7 @@ struct TargetRule
     float radius = 0;           /// of a circle around the caster, which takes every enemy
     float innerRadius = 0;      /// ours: but nobody this near
     bool looking;               /// ours, circle: only who has the caster before their eyes
+    float width = 0;            /// of a line
 }
 
 @Table("spell_effects") struct SpellEffectDef
@@ -272,6 +285,7 @@ struct TargetRule
     bool divided;               /// ours, allies: the amount is divided evenly among the wounded, and nobody else gets any
     float perLevel = 0, perComboPoint = 0;
     float perPowerPoint = 0;    /// for each point of its power that the caster has at the launch
+    float heldMost = 0;         /// ours, with holdMs: so much more for all of that time, and less for a part
     /// Ours: this effect only happens if the caster has so much of the spell's power at the launch. overrides: only while its unit has so much of its class's power.
     uint needsPower;
     float spellPowerShare = 0, attackPowerShare = 0;
@@ -282,6 +296,8 @@ struct TargetRule
     bool frontOnly;             /// ours, absorb: only what comes from in front of its unit
     bool sendsBack;             /// ours, counter: and the ability strikes whoever used it. After Spell Reflection 23920
     uint locksMs;               /// ours, counter: what it took is not ready for its owner for this long
+    bool aimedOnly;             /// ours, counter: only what was aimed at its unit. It gives nothing then, and triggerSpell is free
+    uint feeds;                 /// ours, burns: each ability that draws blood gives so much back
     uint periodMs;
     /// What it sets off: periodicTrigger in every period. Ours: awayFromCaster when a wall stops the thrown one, tether when it snaps, counter when it is used up.
     @Optional @Ref!SpellDef SpellId triggerSpell;
@@ -339,6 +355,7 @@ enum ZoneShape : ubyte { circle, line }
     @Optional @Ref!SpellDef SpellId touchSpell;     /// launched: goes off on the first enemy to step in, and the place is gone. Several lie `away` around the owner
     float luck = 0;             /// launched: in percent, how often an ability that its owner uses inside is ready again at once, and free. See zones.d
     @Optional @Ref!SpellDef SpellId luckSpell;      /// on its owner each time that happens
+    bool steps;                 /// launched: a form of its spell's button steps behind an enemy inside, once restMs are over
     float returns = 0;          /// launched: from so many yards the same spell brings its owner back once. Its cooldown waits for that
     bool bound;                 /// launched: gone when its owner is outside, with the aura that its spell gave them
     uint durationMs, restMs;    /// not beforeLaunch: how long it stays, and lies there before anybody can take it

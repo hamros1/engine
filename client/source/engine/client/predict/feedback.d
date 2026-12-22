@@ -5,9 +5,9 @@ import engine.client.state : ClientState, Picture;
 import engine.client.view.track : Track;
 import engine.game.cast_ : mustStand, mayQueue, needsMovementDecision, timesOf, whyNot;
 import engine.game.control : MoveInput, travels;
-import engine.game.defs : CastBreak, DisplaceDirection, SpellFlag, SpellId;
+import engine.game.defs : AuraKind, CastBreak, DisplaceDirection, SpellFlag, SpellId;
 import engine.game.events;
-import engine.game.forms : Form, othersOf;
+import engine.game.forms : baseOf, Form, othersOf;
 import engine.game.movement : canLand;
 import engine.game.space : faces, inRange;
 import engine.game.unit : Medium, powerUnit, Unit, UnitId;
@@ -76,6 +76,12 @@ struct Feedback
 
             caster.cast_ = Cast.init;                   // as the server's stopCast does
             caster.globalCooldownEnds = world.now;
+        }
+        if (onlyTheServerKnows(client, world, spell))
+        {
+            message = client.press(spell, number, 0, 0, true);
+            client.world.casts.submitted(message.request);
+            return CastFailure.none;
         }
         const reason = whyNot(world, caster, spell, target, false, false, travelInput);
         const displacement = world.rules.displacement(spell);
@@ -154,6 +160,18 @@ struct Feedback
         message.stopInput = stop;
         predictInstant = !times.castMs && !waitForStart;
         return CastFailure.none;
+    }
+
+    /// Two presses that nothing is shown for before the answer. One lets go of a cast that is held. The other is on a button with
+    /// several forms while a change of shape is still under way: it will be another spell there.
+    private bool onlyTheServerKnows(const ref ClientState client, const World world, SpellId spell) const
+    {
+        const base = baseOf(world.rules.spell(spell));
+        const winding = client.world.casts.shown.spell;
+        if (winding && world.rules.spell(winding).holdMs && baseOf(world.rules.spell(winding)) == base)
+            return true;
+        return instant.byValue.any!(pressed => world.rules.effectsOf(pressed).any!(effect => effect.aura == AuraKind.shape))
+            && world.rules.tables.spells.any!(row => row.formOf == base);
     }
 
     void shown(uint request, SpellId spell)

@@ -7,7 +7,7 @@ import engine.game.control : MoveInput, travels;
 import engine.game.defs;
 import engine.game.events;
 import engine.game.force : canBeForced;
-import engine.game.forms : baseOf, current, hasButton;
+import engine.game.forms : baseOf, cooldownKey, current, hasButton;
 import engine.game.launch : launch, reachesSomebody;
 import engine.game.marks : marksOn;
 import engine.game.modifiers : modified;
@@ -17,7 +17,7 @@ import engine.game.space;
 import engine.game.unit;
 import engine.game.world : World;
 import engine.game.zones : clearCastZones, inZoneOf, zoneOf;
-import std.algorithm : any, max;
+import std.algorithm : any, max, min;
 
 /// Only defer checks that this step's movement can change. Casting and
 /// cooldowns still go straight to the ordinary queue decision.
@@ -98,13 +98,16 @@ Cast updateCast(World world, ref Unit caster) @safe
         if ((caster.tookOff || caster.travelled || isCarried(caster)) && world.rules.spell(cast_.spell).castBreaks.has(CastBreak.move)
             || isMoving(world, caster) && standsNow(world, caster))
             stopCast(world, caster, caster.id);
-        else if (cast_.ends <= world.now)
+        else if (cast_.ends <= world.now || cast_.letGo && cast_.ripe <= world.now)
         {
             const reason = whyNot(world, caster, cast_.spell, cast_.target, true);
             if (reason == CastFailure.none)
             {
                 caster.cast_ = Cast.init;
+                const over = cast_.ends - cast_.ripe;
+                caster.held = cast_.ripe.number && over.count ? min(1f, cast(float)(world.now - cast_.ripe).count / over.count) : 0;
                 launch(world, caster, cast_.spell, cast_.target, cast_.request, cast_.bonuses, MoveInput.init, cast_.begins);
+                caster.held = 0;
                 clearCastZones(world, caster.id);
             }
             else
@@ -126,6 +129,19 @@ Cast updateCast(World world, ref Unit caster) @safe
         requestCast(world, caster, queued.spell, queued.target, queued.request, reason, queued.travelInput);
     }
     return Cast.init;
+}
+
+/// A press of the button whose spell is held lets it go, as soon as its wind-up is over. Is that what this press was?
+/// The first moments do not count: whoever hammers the key wants the cast, not its end.
+package bool letsGo(const World world, ref Unit caster, SpellId pressed) @safe
+{
+    enum uint early = 300;      // ours, ms
+    if (!caster.isCasting || !caster.cast_.ripe.number || !world.rules.exists(pressed)
+        || baseOf(world.rules.spell(pressed)) != baseOf(world.rules.spell(caster.cast_.spell)))
+        return false;
+    if (world.now >= caster.cast_.begins + fromMs(early))
+        caster.cast_.letGo = true;
+    return true;
 }
 
 /// Late enough in its cast, and with the target in sight: from then on the target cannot hide behind a wall.
@@ -198,6 +214,12 @@ CastFailure whyNot(const World world, const ref Unit caster, SpellId id, UnitId 
             return CastFailure.needsComboPoints;
         if (spell.marks && !marksOn(world, caster.id, target))
             return CastFailure.needsMarks;
+        import engine.game.wounds : bleedsFrom;
+        if (spell.flags.has(SpellFlag.needsBleeding) && !bleedsFrom(world, caster.id, target))
+            return CastFailure.needsBleeding;
+        import engine.game.places : whyNoStep;
+        if (const reason = whyNoStep(world, caster, target, spell))
+            return reason;
     }
     if (!finishing && spell.flags.has(SpellFlag.needsSomebody) && !reachesSomebody(world, caster, spell))
         return CastFailure.noTarget;
@@ -367,7 +389,7 @@ private CastTimes timesOf(const World world, const ref Unit caster, const ref Sp
     const globalMs = spell.globalCooldownMs
         ? cast(uint) max(modified(world.rules, caster, spell, SpellProperty.globalCooldown, spell.globalCooldownMs) / speed * blows, floor) : 0;
     const castMs = cast(uint) max(0, modified(world.rules, caster, spell, SpellProperty.castTime, spell.castMs) / speed * (1 - caster.stat(Stat.castHaste) / 100));
-    return CastTimes(castMs, globalMs);
+    return CastTimes(castMs ? castMs + spell.holdMs : 0, globalMs);
 }
 
 private void begin(World world, ref Unit caster, SpellId id, UnitId target, uint request, MoveInput travelInput) @safe
@@ -395,6 +417,8 @@ private void begin(World world, ref Unit caster, SpellId id, UnitId target, uint
         return;
     }
     caster.cast_ = Cast(id, target, world.now + fromMs(castMs), 0, fromMs(castMs), request, false, bonuses, MoveInput.init, world.now);
+    if (spell.holdMs)
+        caster.cast_.ripe = world.now + fromMs(castMs - spell.holdMs);
     caster.hasFought = true;
     world.emit(CastStarted(caster.id, id, target, castMs, request));
 }
@@ -418,7 +442,7 @@ Tick cooldownEnds(const ref Unit caster, const ref SpellDef spell) @safe
     const missing = spell.maxUses ? spell.takesUses - left.count : 0;
     Tick ends = missing > 0 ? left.next + fromMs(spell.rechargeMs * (missing - 1)) : Tick.init;
     foreach (ref entry; caster.cooldowns)
-        if (entry.spell == baseOf(spell))
+        if (entry.spell == cooldownKey(spell))
             ends = max(ends, entry.ends);
     return ends;
 }

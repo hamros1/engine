@@ -45,7 +45,7 @@ unittest // Second Impact: 30 steps after every Cut, 2,600 against its 6,500, so
     }
 }
 
-unittest // Stored Blows: Harden takes 10,000 and keeps 4,000, eight stacks. The next Impale deals 45,000 x 1.04 + 4,000, and uses them up.
+unittest // Stored Blows: Harden takes 10,000 and keeps 4,000, eight stacks. The next Impale deals 70,000 x 1.04 + 4,000, and uses them up.
 {
     auto w = pair(weapon, 2);
     play(w, 1, order(one, UseSpell(harden)));
@@ -57,7 +57,7 @@ unittest // Stored Blows: Harden takes 10,000 and keeps 4,000, eight stacks. The
     assert(on(w, one, stored)[0].stacks == 8);
     gain(w, w.unit(one), Power.growths, 4);
     const hits = play(w, 97, order(one, UseSpell(impale, two)), order(one, StopAttack())).filter!(h => h.spell == impale).array;
-    assert(hits.length == 1 && hits[0].amount == 50_800, text(hits));
+    assert(hits.length == 1 && hits[0].amount == 76_800, text(hits));
     assert(!on(w, one, stored).length);
 }
 

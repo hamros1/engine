@@ -68,7 +68,7 @@ unittest // Four interior samples per span, two strips with two triangles each. 
             const rim = vertices[23].position;
             assert(abs(length(rim) - 1) < 0.0001f && abs(rim.y / rim.x - 0.496f / 0.6f) < 0.0001f);
         }
-    assert(arcs == 4);
+    assert(arcs == 5);
 }
 
 unittest // Full light between ticks, 1.5 times the light and 1.2 times the size for 200 ms.

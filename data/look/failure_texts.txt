@@ -99,3 +99,7 @@ text = Your vow forbids that
 [eaten]  # Ours
 reason = eaten
 text = Your spell was eaten
+
+[needsBleeding]  # Ours
+reason = needsBleeding
+text = Your target does not bleed from you

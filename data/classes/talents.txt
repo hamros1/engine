@@ -1,40 +1,10 @@
 # One in each row. DESIGN.md lists them. The caster's Lunge to an ally comes with team fights.
 
-[living_weapon_melee_fast_impale]
-id = 1
-class = living_weapon_melee
-row = attack
-spell = living_weapon_fast_impale
-
-[living_weapon_melee_cruel_impale]
-id = 2
-class = living_weapon_melee
-row = attack
-spell = living_weapon_cruel_impale
-
-[living_weapon_melee_mending_armour]
-id = 3
-class = living_weapon_melee
-row = defence
-spell = living_weapon_mending_armour
-
-[living_weapon_melee_patient_armour]
-id = 4
-class = living_weapon_melee
-row = defence
-spell = living_weapon_patient_armour
-
 [living_weapon_melee_twin_lunge]
 id = 5
 class = living_weapon_melee
 row = movement
 spell = living_weapon_twin_lunge
-
-[living_weapon_melee_crippling_lunge]
-id = 6
-class = living_weapon_melee
-row = movement
-spell = living_weapon_crippling_lunge
 
 [living_weapon_caster_walking_beam]
 id = 7
@@ -65,14 +35,6 @@ id = 11
 class = living_weapon_caster
 row = movement
 spell = living_weapon_twin_lunge
-
-[living_weapon_melee_the_hunt]
-id = 12
-class = living_weapon_melee
-row = movement
-spell = living_weapon_the_hunt
-
-# Vows, for every class
 
 [rooted_vow]
 id = 13
@@ -133,3 +95,35 @@ id = 22
 class = machine_melee
 row = movement
 spell = machine_two_wires
+
+# The living weapon's melee. Of each two, one is a new button. Its Two Lunges are above
+
+[living_weapon_melee_flying_cuts]
+id = 23
+class = living_weapon_melee
+row = attack
+spell = living_weapon_flying_cuts
+
+[living_weapon_melee_open_vein]
+id = 24
+class = living_weapon_melee
+row = attack
+spell = living_weapon_open_vein
+
+[living_weapon_melee_severed_limb]
+id = 25
+class = living_weapon_melee
+row = defence
+spell = living_weapon_severed_limb
+
+[living_weapon_melee_thorns]
+id = 26
+class = living_weapon_melee
+row = defence
+spell = living_weapon_thorns
+
+[living_weapon_melee_half_monster]
+id = 27
+class = living_weapon_melee
+row = movement
+spell = living_weapon_half_monster

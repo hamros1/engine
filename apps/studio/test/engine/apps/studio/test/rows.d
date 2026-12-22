@@ -5,7 +5,7 @@ module engine.apps.studio.test.rows;
 import engine.apps.studio.test.online : Pair;
 import engine.core.time : fromMs, ticksPerSecond;
 import engine.game.cast_ : timesOf;
-import engine.game.defs : Power, SpellId, Stat, Tables;
+import engine.game.defs : Power, SpellFlag, SpellId, Stat, Tables;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
 import engine.scene.frame : Frame;
@@ -59,7 +59,7 @@ package int growthsLeft(const World w, SpellId[] paid...)
 {
     int left = w.rules.powers[Power.growths].maximum;
     foreach (spell; paid)
-        left -= w.rules.spell(spell).cost;
+        left = w.rules.spell(spell).flags.has(SpellFlag.usesAllPower) ? 0 : left - w.rules.spell(spell).cost;
     return left;
 }
 
@@ -86,10 +86,11 @@ package uint dashSteps(const World w)
     return cast(uint) ceil(w.rules.effectsOf(SpellId(70))[0].travelDistance / dashStep(w) - 0.0001f);
 }
 
-/// Impale with a Force of 6, and half as much again on whoever is stunned or thrown.
+/// Impale with four Growths and a Force of 6: 72,800. And half as much again on whoever is stunned or thrown.
 package int impaleHit(const World w, bool critical = false)
 {
-    return cast(int)(w.rules.effectsOf(SpellId(55))[0].min * 1.04 * (critical ? 1.5 : 1));
+    const blow = w.rules.effectsOf(SpellId(55))[0];
+    return cast(int)((blow.min + 4 * blow.perPowerPoint) * 1.04 * (critical ? 1.5 : 1));
 }
 
 /// Points of Strain that a round begins with.

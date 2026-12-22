@@ -13,6 +13,7 @@ import engine.game.unit : UnitId;
 import engine.protocol : Opcode, decode;
 import engine.protocol.units : encodePosition;
 import wire = engine.protocol.messages;
+import std.conv : text;
 import std.math : abs, PI;
 import std.sumtype : match;
 
@@ -37,7 +38,8 @@ unittest // Both players run east from a three and a half yard gap. Keep each li
         const m = reverse ? 1 : 0, c = 1 - m;
         auto pair = new Pair(delay, reverse ? caster : melee, reverse ? melee : caster,
             3.5, "free", bodies.sides, 1007, reverse, cast(float)(PI / 2));
-        pair.run(35);
+        const conflict = delay && moveM && moveC;
+        pair.run(conflict ? 82 : 35);
         tap(pair, 0, Key.tab);
         tap(pair, 1, Key.tab);
         pair.run(10);
@@ -59,18 +61,17 @@ unittest // Both players run east from a three and a half yard gap. Keep each li
         const id = link.view.local(target);
         const self = world.unit(link.view.own);
         const reason = whyNot(world, self, bind, id, false);
-        const conflict = delay && moveM && moveC;
         const expected = moveM == moveC ? 1 : 0;
         const request = moveM ? 2 : 1;
         assert(!picture.own.movementUncertain);
         if (conflict)
         {
-            // At key-down, view time 103 - 6 = 97. The newer travelling point
-            // is a little ahead of us. The reliable end at 101 has not arrived.
+            // At key-down, view time 150 - 6 = 144. The newer travelling point
+            // is a little ahead of us. The reliable end has not arrived.
             const pose = picture.units[target].pose;
-            assert(world.now.number == 103 && picture.lastSnapshot == 99);
-            assert(pose.travelling && pose.at.number == 99 && pose.position.x == start + 10.4375f);
-            assert(abs(self.body_.position.x - start - (8 + ran(world, 16, self.id))) < 0.00001);
+            assert(world.now.number == 150 && picture.lastSnapshot == 147);
+            assert(pose.travelling && pose.at.number == 147 && pose.position.x == start + 10.96875f);
+            assert(abs(self.body_.position.x - start - (8 + ran(world, 17, self.id))) < 0.00001, text(self.body_.position.x - start, " ", ran(world, 1, self.id)));
             assert(world.unit(id).body_.position.x == start + 9.375f && reason == CastFailure.notFacing);
         }
         else if (expected)
@@ -106,8 +107,8 @@ unittest // Both players run east from a three and a half yard gap. Keep each li
             assert(pair.windows[m].screen.player.power == power && world.unit(id).body_.position.x == start + 9.375f);
         }
 
-        // The server checks at 117 direct, 121 delayed with Dash, 122 delayed walking.
-        const decision = delay ? (moveM ? 121 : 122) : 117;
+        // The server checks at 117 direct, 121 delayed with Dash, 122 delayed walking. The two Dashes began 47 steps later.
+        const decision = delay ? (conflict ? 164 : moveM ? 121 : 122) : 117;
         const server = pair.matches.stateOf(link.client.welcome.session);
         int received, launched, answered;
         foreach (t; 30 .. 60)
@@ -118,7 +119,7 @@ unittest // Both players run east from a three and a half yard gap. Keep each li
                     {
                         const cast_ = decode!(wire.CastSpell)(event.body_);
                         assert(event.session == link.client.welcome.session && cast_.spell == bind.value);
-                        assert(cast_.request == request && cast_.target == target && server.now.number + 1 == decision);
+                        assert(cast_.request == request && cast_.target == target && server.now.number + 1 == decision, text(server.now.number + 1));
                         ++received;
                     }
             });
@@ -134,7 +135,8 @@ unittest // Both players run east from a three and a half yard gap. Keep each li
             foreach (answer; picture.answers)
             {
                 assert(answer.spell == bind.value && answer.request == request && answer.tick == decision);
-                assert(answer.result == wire.CastResult.done && t == (delay ? (moveM ? 47 : 49) : 31));
+                assert(answer.result == wire.CastResult.done, text(answer.result));
+                assert(t == (delay ? (conflict ? 44 : moveM ? 47 : 48) : 31));
                 ++answered;
             }
         }

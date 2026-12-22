@@ -405,7 +405,7 @@ final class Presentation
             // WoW fades the body out from two yards on; until the renderer can, it goes at once
             if (id == own && length(frame.camera.position - (feet(own) + Vec3(0, 0, side.fighter.eyes))) < 1.1f)
                 continue;
-            auto body_ = side.fighter.instances(drawn(id), stage.hips(id), matrices);
+            auto body_ = side.fighter.instances(drawn(id), stage.hips(id), matrices, visuals.states.changesArms(id));
             if (frame.black)
                 foreach (ref part; body_)
                     part.white = true;

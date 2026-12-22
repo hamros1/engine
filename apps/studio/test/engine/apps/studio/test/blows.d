@@ -56,6 +56,7 @@ unittest // The third counted blow uses the count up and bursts: 600 x 0.8675285
     {
         w.unit(one).globalCooldownEnds = w.now;
         w.unit(one).cooldowns = null;
+        w.unit(one).uses = null;
         const hits = play(w, 40, use(one, slash.value));
         blows += hits.count!(h => h.spell == slash) > 0;
         foreach (hit; hits.filter!(h => h.spell == burst))

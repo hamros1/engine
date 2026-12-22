@@ -8,7 +8,7 @@ import engine.game.combat : leaveCombat;
 import engine.game.damage : apply, Hit;
 import engine.game.defs;
 import engine.game.events;
-import engine.game.forms : baseOf;
+import engine.game.forms : cooldownKey;
 import engine.game.heal : heal, moveShield;
 import engine.game.powers : gain, hasten, spend;
 import engine.game.unit;
@@ -76,10 +76,18 @@ void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell
             break;
         case EffectKind.jamLast:
             if (target.lastUsed)
-                target.cooldowns ~= Cooldown(baseOf(world.rules.spell(target.lastUsed)), world.now + fromMs(cast(uint) amount));
+                target.cooldowns ~= Cooldown(cooldownKey(world.rules.spell(target.lastUsed)), world.now + fromMs(cast(uint) amount));
             break;
         case EffectKind.breakShields:
             removeAuras(world, target, AuraEnd.broken, (const ref aura) => aura.effects.canFind!((ref const e) => world.rules.effect(e.def).aura == AuraKind.absorb));
+            break;
+        case EffectKind.bleedOut:
+            import engine.game.wounds : bleedOut;
+            bleedOut(world, caster, target, spell, impact.outcome, amount);
+            break;
+        case EffectKind.stepBehind:
+            import engine.game.places : stepBehind;
+            stepBehind(world, caster, target, spell);
             break;
         case EffectKind.spendAura:
             spendAura(world, caster, target, effect);

@@ -946,3 +946,143 @@ sound = alarm
 spell = machine_shutdown
 moment = land
 sound = shutdown
+
+[living_weapon_change_shape_launch]
+spell = living_weapon_change_shape
+moment = launch
+sound = slice_and_dice
+
+[living_weapon_whip_launch]
+spell = living_weapon_whip
+moment = launch
+sound = slice_and_dice
+
+[living_weapon_drill_launch]
+spell = living_weapon_drill
+moment = launch
+sound = slice_and_dice
+
+[living_weapon_crack_launch]
+spell = living_weapon_crack
+moment = launch
+sound = swing
+
+[living_weapon_crack_land]
+spell = living_weapon_crack
+moment = land
+sound = kick
+
+[living_weapon_grind_launch]
+spell = living_weapon_grind
+moment = launch
+sound = sword_swing
+
+[living_weapon_grind_bite_land]
+spell = living_weapon_grind_bite
+moment = land
+sound = sword_impact
+
+[living_weapon_haul_launch]
+spell = living_weapon_haul
+moment = launch
+sound = evasion
+
+[living_weapon_haul_land]
+spell = living_weapon_haul
+moment = land
+sound = kidney_shot
+
+[living_weapon_rupture_launch]
+spell = living_weapon_rupture
+moment = launch
+sound = rupture
+
+[living_weapon_rupture_land]
+spell = living_weapon_rupture
+moment = land
+sound = eviscerate
+
+[living_weapon_reap_aim]
+spell = living_weapon_reap
+moment = aim
+sound = spell
+
+[living_weapon_reap_launch]
+spell = living_weapon_reap
+moment = launch
+sound = eviscerate
+
+[living_weapon_reap_land]
+spell = living_weapon_reap
+moment = land
+sound = sword_impact
+
+[living_weapon_bore_aim]
+spell = living_weapon_bore
+moment = aim
+sound = spell
+
+[living_weapon_bore_launch]
+spell = living_weapon_bore
+moment = launch
+sound = eviscerate
+
+[living_weapon_bore_land]
+spell = living_weapon_bore
+moment = land
+sound = kidney_shot
+
+[living_weapon_bone_forest_launch]
+spell = living_weapon_bone_forest
+moment = launch
+sound = magic1
+
+[living_weapon_bone_hit_land]
+spell = living_weapon_bone_hit
+moment = land
+sound = kidney_shot
+
+[living_weapon_bone_step_launch]
+spell = living_weapon_bone_step
+moment = launch
+sound = vanish
+
+[living_weapon_shed_skin_launch]
+spell = living_weapon_shed_skin
+moment = launch
+sound = vanish
+
+[living_weapon_last_bite_launch]
+spell = living_weapon_last_bite
+moment = launch
+sound = slice_and_dice
+
+[living_weapon_last_bite_land]
+spell = living_weapon_last_bite
+moment = land
+sound = eviscerate
+
+[living_weapon_flying_cuts_launch]
+spell = living_weapon_flying_cuts
+moment = launch
+sound = sinister_strike
+
+[living_weapon_flying_cuts_land]
+spell = living_weapon_flying_cuts
+moment = land
+sound = sword_impact
+
+[living_weapon_severed_limb_launch]
+spell = living_weapon_severed_limb
+moment = launch
+sound = rupture
+
+[living_weapon_half_monster_launch]
+spell = living_weapon_half_monster
+moment = launch
+sound = slice_and_dice
+
+[living_weapon_thorns_hit_land]
+spell = living_weapon_thorns_hit
+moment = land
+sound = dagger_impact

@@ -9,6 +9,7 @@ import engine.game.space : limitsOf;
 import engine.game.travel : beginTravel, endTravel;
 import engine.game.unit : Body, PendingForce, Thrown, Unit;
 import engine.game.world : World;
+import std.algorithm : min;
 
 @safe:
 
@@ -34,7 +35,7 @@ PendingForce prepareForce(const World world, const ref Unit source, const ref Un
     if (effect.direction == DisplaceDirection.towardCaster)
     {
         const way = distance - world.rules.combat.combatReach;
-        return way > 0 ? PendingForce(away * -1, way, effect.travelSpeed, source.id) : PendingForce.init;
+        return way > 0 ? PendingForce(away * -1, effect.travelDistance ? min(way, effect.travelDistance) : way, effect.travelSpeed, source.id) : PendingForce.init;
     }
     return PendingForce(away, effect.travelDistance, effect.travelSpeed, source.id, effect.triggerSpell);
 }

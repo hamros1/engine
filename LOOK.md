@@ -210,6 +210,7 @@ The share of all health that a blow takes is its force, and a fifth is the most.
 Up to 6 percent: flicked aside, and thins away. From 6: digits stamped one after the other over a jagged star, and cut in two at the end. From 14, and for the blow that kills: it shatters. What you take yourself flies up in red from 5 percent on.
 Nothing ever fades. With `local/shake.txt` at 0 there is no star, and the numbers neither shake nor flicker. The star reaches at most a quarter of the diagonal to each side, and an eighth up and down. The user asked for it on 22 December 2026; all numbers are ours.
 
+**Its arms are its weapons:** as a whip or a drill both forearms are drawn as one, instead of the blades (`lash` and `drill` in `kit_effects`, `client.view.limbs`). The whip drags on the ground and curls, with knuckles of bone. The drill turns. Both have the black edge of everything solid.
 The melee's weapons are two long blades that grow out of the forearms (`forearm` in `held_items`: the mesh lies along the arm, from the elbow on, and moves with it). It holds nothing.
 For the living weapon, growths are small red spikes on the forearms (melee) or blue crystals on the shoulders
 (caster), one for each that is left. Strain is tendrils from the waist or a light in the chest, by quarters.
@@ -235,7 +236,7 @@ strips, strokes, stars and cracks, and no picture is used but the symbol of an a
 - **Health breaks.** What is struck off turns white, tears loose and falls. A blow of 10% or more cracks the bar for 3 s. Edges get rougher as health goes. Under 25% it is red, cracked and trembles.
 - **Points of a power** up to four are separate pieces. **What fills beside it** (Strain, Heat, Pressure, Malice) is a star in which ink rises, and it bursts open when it is full.
 - **A cast that is interrupted snaps** where it was, and the halves fall apart.
-- **A class's power stands on both sides of your own body** (`sides` in `class_looks`, for nobody but the player; the user, 22 December 2026). The machine has four **cooling fins** a side, one for each quarter of its Heat: they swing open, their slits glow from orange to nearly white, and from 75 they tremble and throw sparks. After *Gundam F91*'s shoulder fins; the glow is ours.
+- **A class's power stands on both sides of your own body** (`sides` in `class_looks`, for nobody but the player; the user, 22 December 2026). The machine has four **cooling fins** a side, one for each quarter of its Heat: they swing open, their slits glow from orange to nearly white, and from 75 they tremble and throw sparks. After *Gundam F91*'s shoulder fins; the glow is ours. The living weapon's melee has one **living blade** a side with an eye for each growth. They open one by one, turn from red to amber when all four are there, and the blade bares its teeth in Overgrowth. After Kokushibo's sword in *Demon Slayer*.
   An aura with a `warning` in `spell_looks` strikes in **red panels** with its name and the seconds: `alarm` pulses twice a second, `down` is dark and cracked. After the heat meter of *Valvrave the Liberator* that stops the machine at 100; red panels are ours. Numbers and enemies lie over all of this, and the player can move it.
 - With `local/shake.txt` at 0 nothing shakes or is redrawn, and the shapes stay.
 

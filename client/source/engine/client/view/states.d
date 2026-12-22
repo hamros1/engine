@@ -48,6 +48,16 @@ struct States
     CastLaunched[] interrupts;
     private float[] hovers;     /// yards, of every body
 
+    /// Are the forearms of this body drawn as something else?
+    bool changesArms(UnitId id) const
+    {
+        import engine.client.view.visuals : isLimb;
+        foreach (ref s; items)
+            if (s.target == id && s.row.kind.isLimb)
+                return true;
+        return false;
+    }
+
     float hover(UnitId id) const @safe
     {
         return id.value <= hovers.length ? hovers[id.value - 1] : 0;

@@ -26,7 +26,7 @@ import std.exception : collectExceptionMsg;
 
 private enum melee = ClassId(3), caster = ClassId(4);
 private enum first = UnitId(1), other = UnitId(2);
-private enum beam = SpellId(59), fast = SpellId(67), impale = SpellId(55), instant = SpellId(66);
+private enum beam = SpellId(59), fast = SpellId(67), impale = SpellId(55), instant = SpellId(228);
 
 /// The line for a wind-up, in seconds with three digits.
 package string castLine(uint ms)
@@ -49,10 +49,9 @@ unittest // Both have a Force of 6. Truncate each tick before summing it.
     assert(weapon.low == 4800 && weapon.high == 4800);
     const lunge = tips.buttonTooltip(w, other, SpellId(69));
     assert(lunge.range == "25 yd range" && lunge.description.canFind("15 yards"));
-    assert(button(53).description.canFind("leaps there: 10,400 damage"));
-    assert(button(53).description.canFind("refreshes all stacks to 10 seconds. At 3 stacks"));
+    assert(button(53).description.canFind("leaps there: 16,640 damage"));
     assert(button(54).description.canFind("2,288 damage and makes it bleed for another 16,224 over 9 seconds"));
-    assert(button(55).description.canFind("for 46,800 damage. Moving cancels"));
+    assert(button(55).description.canFind("through the target: 72,800 damage with what you have now, and 10,000 of it for each Growth"));
     assert(button(55).description.canFind("Knocks the target back up to 5 yards."));
     assert(button(56).description.canFind("up to 4 seconds"));
     assert(button(57).description.canFind("for 3 seconds. The next shot, curse or heal it uses is eaten"));
@@ -68,12 +67,12 @@ unittest // Both have a Force of 6. Truncate each tick before summing it.
     foreach (i, id; [53u,54,55,56,57,65,58,59,60,61,62])
     {
         const tip = button(id);
-        assert(tip.cost == ["","","2 Growths","1 Growth","1 Growth",
+        assert(tip.cost == ["","","All your Growths","1 Growth","1 Growth",
             "1 Growth","","","1 Growth","1 Growth","All your Growths"][i]);
         assert(tip.range == (i < 5 ? "Melee Range" : ["30 yd range","30 yd range","35 yd range","","30 yd range",""][i-5]));
         assert(tip.cast_ == (id == 55 ? "1.59 sec cast" : id == 59 ? "1.94 sec cast"
             : "Instant"));
-        const cd = [0,0,6,25,10,0,0,8,30,20,30][i];
+        const cd = [0,0,10,25,10,0,0,8,30,20,30][i];
         assert(tip.cooldown == (cd ? text(cd, " sec cooldown") : "") && !tip.remaining.length);
     }
 }
@@ -116,23 +115,14 @@ unittest // Instant, neutral descriptions on another player's aura, expiry and e
 {
     auto w = duel(melee);
     auto tips = tipsOf(w);
-    foreach (id; [instant, fast])
+    foreach (n; 1 .. 4)
     {
-        const owner = id == instant ? first : other;
-        auto unit = &w.unit(owner);
-        foreach (n; 1 .. 4)
-        {
-            trigger(w, *unit, id, owner);
-            const tip = tips.auraTooltip(w, unit.auras[$-1]);
-            assert(!tip.description.canFind("your") && tip.description.canFind("refreshes all stacks to 10 seconds"));
-            if (id == instant)
-            {
-                const b = tips.buttonTooltip(w, owner, impale);
-                assert((b.cast_ == "Instant") == (n == 3));
-                assert(b.description.canFind("while moving") == (n == 3));
-            }
-        }
+        trigger(w, w.unit(other), fast, other);
+        const tip = tips.auraTooltip(w, w.unit(other).auras[$-1]);
+        assert(!tip.description.canFind("your") && tip.description.canFind("refreshes all stacks to 10 seconds"));
     }
+    trigger(w, w.unit(first), instant, first);
+    assert(tips.buttonTooltip(w, first, impale).cast_ == "Instant");
     play(w, 600);
     assert(tips.buttonTooltip(w, first, impale).cast_ == castLine(castMs(w, first, impale)));
     assert(tips.buttonTooltip(w, other, beam).cast_ == castLine(castMs(w, other, beam)));
@@ -418,7 +408,8 @@ unittest // A 960 by 1080 window lifts the tooltip. At the same height a wide wi
         const fonts = testFonts(rows);
         const slot = who == ClassId(2) ? 10 : 0; // Stealth, Slash or Shard
         enum scale = 1.265625f; // 1080 / 768 * 0.9
-        const top = 1080 - (42 + 18) * scale;       // a button is 42 high and stands 18 over the edge
+        const high = who == melee ? 2 : 1;
+        const top = 1080 - (46 * high - 4 + 18) * scale;       // a button is 42 high, rows are 4 apart, and the first stands 18 over the edge
         foreach (width; [960, 1920, 960])
         {
             hud.resize(width, 1080, fonts);

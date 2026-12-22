@@ -79,6 +79,10 @@ text = {cost} Strain
 line = heat
 text = {cost} Heat
 
+[strainAll]
+line = strainAll
+text = All your Strain
+
 [heatAll]
 line = heatAll
 text = All your Heat

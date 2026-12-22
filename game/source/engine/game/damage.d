@@ -11,7 +11,7 @@ import engine.game.hit : isImmune;
 import engine.game.powers : gainFromLoss;
 import engine.game.modifiers : damageTakenFactor, modified;
 import engine.game.unit;
-import engine.game.wards : answerHit, payLeech, saved, sheltered, store;
+import engine.game.wards : answerHit, payLeech, saved, sheltered, store, thornsOf;
 import engine.game.world : World;
 import std.algorithm : canFind, max, min;
 
@@ -71,7 +71,7 @@ DamageResult apply(World world, Hit hit) @safe
     }
 
     const full = resolve(world, hit);
-    SpellId[] back;
+    SpellId[] back = thornsOf(world, *target, hit);     // before this blow can break what they grow from
     const absorbed = absorb(world, *target, hit.schools, full, comesFromFront(world, *target, hit), back);
     const lost = min(full - absorbed, target.health);
     target.health -= lost;
@@ -83,6 +83,11 @@ DamageResult apply(World world, Hit hit) @safe
         strikeBack(world, *target, hit, back);
     if (lost > 0 && !hit.periodic)
         payLeech(world, *target, hit, lost);
+    if (lost > 0 && !hit.periodic && hit.spell && world.exists(hit.source))
+    {
+        import engine.game.burning : feed;
+        feed(world, world.unit(hit.source));
+    }
     if (target.health == 0 && !saved(world, *target))
     {
         die(world, *target, hit.source);
@@ -143,7 +148,7 @@ private void strikeBack(World world, ref Unit unit, const ref Hit hit, const Spe
 {
     import engine.game.launch : trigger;
     if (!back.length || !unit.alive || hit.periodic || !world.exists(hit.source) || !world.unit(hit.source).alive
-        || world.rules.tables.effects.canFind!((ref row) => row.aura == AuraKind.absorb && row.triggerSpell && row.triggerSpell == hit.spell))
+        || world.rules.tables.effects.canFind!((ref row) => (row.aura == AuraKind.absorb || row.aura == AuraKind.strikesBack) && row.triggerSpell && row.triggerSpell == hit.spell))
         return;
     foreach (spell; back)
         trigger(world, unit, spell, hit.source);

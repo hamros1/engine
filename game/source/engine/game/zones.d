@@ -6,7 +6,7 @@ import engine.core.time : fromMs, Tick;
 import engine.game.cast_ : stopCast, whyNot;
 import engine.game.defs;
 import engine.game.events : CastFailed, ZoneTaken;
-import engine.game.forms : baseOf;
+import engine.game.forms : cooldownKey;
 import engine.game.launch : startCooldown, trigger;
 import engine.game.sweep : sweep;
 import engine.game.unit;
@@ -327,7 +327,7 @@ private void giveBack(World world, ref Unit unit, const ref SpellDef spell, int 
     import engine.game.powers : gain;
     import engine.game.uses : restoreUse;
     foreach (ref entry; unit.cooldowns)
-        if (entry.spell == baseOf(spell))
+        if (entry.spell == cooldownKey(spell))
             entry.ends = world.now;
     if (spell.globalCooldownMs)
         unit.globalCooldownEnds = world.now;

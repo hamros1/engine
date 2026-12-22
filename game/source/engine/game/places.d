@@ -9,7 +9,7 @@ import engine.game.rules : Rules;
 import engine.game.travel : endTravel;
 import engine.game.unit;
 import engine.game.world : World;
-import engine.game.zones : Zone;
+import engine.game.zones : inside, Zone;
 import std.algorithm : canFind, filter;
 import std.array : array;
 
@@ -45,6 +45,51 @@ CastFailure whyNoPlace(const World world, const ref Unit unit, SpellId spell)
     if (world.now < place.begins + fromMs(def.restMs))
         return CastFailure.cannotMove;
     return length(place.at - unit.body_.position) > def.returns ? CastFailure.outOfRange : CastFailure.none;
+}
+
+private bool stepsBehind(const Rules rules, SpellId spell)
+{
+    return rules.effectsOf(spell).canFind!(row => row.kind == EffectKind.stepBehind);
+}
+
+/// The way behind an enemy leads only through a place that the button's first spell has left, and the target must be in it.
+CastFailure whyNoStep(const World world, const ref Unit unit, const ref Unit target, const ref SpellDef spell)
+{
+    import engine.game.space : limitsOf;
+    if (!stepsBehind(world.rules, spell.id))
+        return CastFailure.none;
+    if (limitsOf(world, unit).held)
+        return CastFailure.cannotMove;
+    foreach (ref zone; world.zones)
+    {
+        const def = world.rules.zone(zone.def);
+        if (def.steps && zone.owner == unit.id && def.spell == spell.formOf && world.now >= zone.begins + fromMs(def.restMs)
+            && inside(def, zone, target.body_.position))
+            return CastFailure.none;
+    }
+    return CastFailure.outOfRange;
+}
+
+/// Shadowstep. On this side of a wall, and looking at the target's back. The button is its first spell again.
+void stepBehind(World world, ref Unit unit, const ref Unit target, const ref SpellDef spell)
+{
+    import engine.game.auras : removeAuras;
+    import engine.game.events : AuraEnd;
+    import engine.game.sweep : sweep;
+    import std.math : cos, sin;
+    enum float behind = 2;      // ours, yards from middle to middle
+    const back = Vec3(cos(target.body_.facing), sin(target.body_.facing), 0) * -behind;
+    const there = sweep(world.map, world.rules.movement, target.body_.position, target.body_.position + back).end;
+    unit.pendingForce = PendingForce.init;
+    unit.thrown = Thrown.init;
+    unit.rush = Rush.init;
+    endTravel(unit.body_);
+    unit.body_.position = there;
+    unit.body_.velocity = Vec3.init;
+    unit.body_.medium = target.body_.medium;
+    unit.body_.facing = target.body_.facing;
+    const base = spell.formOf;
+    removeAuras(world, unit, AuraEnd.removed, (const ref aura) => aura.spell == base);
 }
 
 /// Whatever moved the unit is over: a throw, a pull or a path of its own.

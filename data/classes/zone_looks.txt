@@ -69,3 +69,11 @@ colour = 255, 120, 30
 [machine_burning_rush]
 spell = machine_burning_rush
 colour = 255, 110, 20
+
+[living_weapon_bone_forest]
+spell = living_weapon_bone_forest
+colour = 190, 0, 30
+
+[living_weapon_severed_limb]
+spell = living_weapon_severed_limb
+colour = 190, 0, 30

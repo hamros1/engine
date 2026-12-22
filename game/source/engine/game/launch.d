@@ -12,8 +12,8 @@ import engine.game.control : MoveInput;
 import engine.game.defs;
 import engine.game.effects : run;
 import engine.game.events;
-import engine.game.forms : baseOf;
-import engine.game.hit : isImmune, rollHelp, rollSpell;
+import engine.game.forms : cooldownKey;
+import engine.game.hit : isImmune, isSure, rollHelp, rollSpell;
 import engine.game.marks : pointsFor, spendMarks;
 import engine.game.modifiers : criticalDamageFactor, modified;
 import engine.game.places : goBack, leavesPlace, placeOf;
@@ -43,7 +43,7 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
     MoveInput travelInput = MoveInput.init, Tick began = forever) @safe
 {
     const spell = world.rules.spell(id);
-    const whole = costOf(world, caster, spell), cost = spell.flags.has(SpellFlag.usesAllPower) ? min(whole, caster.powers[spell.power].whole) : whole;
+    const whole = costOf(world, caster, spell), cost = spell.flags.has(SpellFlag.leavesCost) ? 0 : spell.flags.has(SpellFlag.usesAllPower) ? min(whole, caster.powers[spell.power].whole) : whole;
     const points = pointsFor(world, caster, spell, target);
     const displaced = world.rules.displacement(id);
     if (spell.globalCooldownMs)         // as in WoW: whoever does something else lets go
@@ -57,6 +57,8 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
     if (!place)                         // coming back belongs to the same use
         payHealth(world, caster, spell);
     caster.hasFought = true;
+    if (world.rules.isHarmful(id))
+        caster.fresh = true;
     if (spell.gains)
         gain(world, caster, spell.power, spell.gains);
     import engine.game.uses : spendUse;
@@ -66,10 +68,13 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
     attackOnLaunch(caster, spell, target);
     world.emit(CastLaunched(caster.id, id, target, request));
 
+    import engine.game.wounds : openWounds;
+    bool leaps;
     if (spell.leapsFrom)
     {
         import engine.game.force : leapIn;
         leapIn(world, caster, world.unit(target));
+        leaps = caster.pendingForce.distance > 0 && caster.pendingForce.by == caster.id;
     }
     if (displaced)
     {
@@ -82,12 +87,14 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
         if (world.rules.effectsOf(id).length > 1)
             caster.reaching = Reaching(id, target, caster.body_.travel.serial);
         usedInside(world, caster, spell, cost);
+        openWounds(world, caster);
         return;
     }
     if (place)
         goBack(world, caster, place.id);
     else
         layDown(world, caster, id, target);
+    const sure = isSure(world, caster, spell);
     useCharges(world, caster, spell, began);
     if (bonuses.length)
     {
@@ -100,7 +107,7 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
         anyLanded |= shot.impact.outcome.landed;
         hitTarget |= shot.target == target && shot.impact.outcome.landed && !isImmune(world, world.unit(target), spell.schools);
     }
-    if (hitTarget && !spell.projectileSpeed && hasAura(world, world.unit(target), AuraKind.counter))
+    if (hitTarget && !spell.projectileSpeed && !sure && hasAura(world, world.unit(target), AuraKind.counter))
         hitTarget = false;      // it is about to be countered, and then it does nothing here either
     if (hitTarget && points && spell.marks && !spell.flags.has(SpellFlag.keepsMarks))
         spendMarks(world, caster, world.unit(target), spell, points);
@@ -112,6 +119,8 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
     if (hitTarget)
         light(world, caster, spell, target);
     usedInside(world, caster, spell, cost);
+    if (leaps)
+        openWounds(world, caster);
 }
 
 /// A spell that something else sets off: no cost, no cooldown. Did it land on the target?
@@ -186,9 +195,9 @@ package void startCooldown(World world, ref Unit caster, const ref SpellDef spel
     caster.cooldowns = caster.cooldowns.filter!(entry => entry.ends > now).array;
     const own = cooldownMs(world.rules, caster, spell);
     if (spell.flags.has(SpellFlag.oncePerMatch))
-        caster.cooldowns ~= Cooldown(baseOf(spell), forever);
+        caster.cooldowns ~= Cooldown(cooldownKey(spell), forever);
     else if (own)
-        caster.cooldowns ~= Cooldown(baseOf(spell), now + fromMs(own));
+        caster.cooldowns ~= Cooldown(cooldownKey(spell), now + fromMs(own));
 }
 
 /// The price of a spell that does nothing.
@@ -261,9 +270,10 @@ private Projectile[] aim(World world, const ref Unit caster, const ref SpellDef 
 {
     Projectile[] shots;
     const effects = world.rules.effectsOf(spell.id);
+    const sure = isSure(world, caster, spell);
     foreach (ref unit; world.units)
     {
-        Impact impact = {comboPoints: points};
+        Impact impact = {comboPoints: points, sure: sure};
         bool touches, helps;
         foreach (ref effect; effects)
         {
@@ -304,6 +314,9 @@ private bool reaches(const World world, const ref SpellEffectDef effect, const r
             return unit.id == caster.id;
         case Shape.target:
             return unit.id == target && mayAttack(caster, unit);
+        case Shape.line:
+            return mayAttack(caster, unit) && isOnWay(world, effect, caster, target, unit) && distance(caster, unit) <= min(effect.targets.radius, sightOf(world, caster))
+                && isClear(world, caster, unit);
         case Shape.ally:
             return unit.id == target && mayHelp(caster, unit);
         case Shape.allies:
@@ -321,6 +334,18 @@ private bool reaches(const World world, const ref SpellEffectDef effect, const r
                 && gap <= min(effect.targets.radius, sightOf(world, caster)) && gap >= effect.targets.innerRadius
                 && isClear(world, caster, unit);
     }
+}
+
+/// Straight from the caster through the target, and on for the whole length. Seen from above, on the slope between them.
+private bool isOnWay(const World world, const ref SpellEffectDef effect, const ref Unit caster, UnitId target, const ref Unit unit) @safe
+{
+    import engine.core.math : length;
+    import engine.game.zones : beside;
+    if (!world.exists(target))
+        return false;
+    const way = world.unit(target).body_.position - caster.body_.position;
+    const flat = length(Vec3(way.x, way.y, 0));
+    return unit.id == target || flat > 0 && beside(caster.body_.position, caster.body_.position + way / flat * effect.targets.radius, unit.body_.position) <= effect.targets.width / 2;
 }
 
 /// Time for a projectile between distinct units, measured at launch.
@@ -356,11 +381,11 @@ private void land(World world, ref Projectile shot, bool triggered) @safe
         shot.impact.outcome = Outcome.immune;
     import engine.game.wards : Counter, takeCounter;
     const rolled = shot.impact.outcome;
-    const answer = hostile && !triggered && rolled.landed ? takeCounter(world, *target) : Counter.init;
-    if (answer.gives)
+    const answer = hostile && !triggered && rolled.landed && !shot.impact.sure ? takeCounter(world, *target, world.rules.needsTarget(spell.id)) : Counter.init;
+    if (answer.taken)
         shot.impact.outcome = Outcome.countered;
     if (answer.locksMs)
-        caster.cooldowns ~= Cooldown(baseOf(spell), world.now + fromMs(answer.locksMs));
+        caster.cooldowns ~= Cooldown(cooldownKey(spell), world.now + fromMs(answer.locksMs));
     if (hostile)
         enterCombat(world, caster.id, target.id);
     world.emit(SpellLanded(caster.id, target.id, spell.id, shot.impact.outcome, shot.impact.comboPoints, triggered));

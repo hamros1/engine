@@ -6,7 +6,7 @@ import engine.client.view.solids : Solids;
 import engine.client.view.sweep : sample, sweep;
 import engine.client.view.shapes : bodyShape, crystal, ring;
 import engine.client.view.attachments : Points;
-import engine.client.view.visuals : Kind, KitEffectDef, Point, Visual, Visuals;
+import engine.client.view.visuals : isLimb, Kind, KitEffectDef, Point, Visual, Visuals;
 import engine.core.math : cross, length, lerp, normalized, Vec3, Vec4;
 import engine.scene.effects : EffectVertex;
 import engine.scene.frame : Camera;
@@ -113,7 +113,7 @@ EffectVertex[] drawEffects(Visuals visuals, const Camera camera)
                 paint.whip(row, anchor(visuals.points[s.caster.value - 1], row.point), points.chest, light, 0, s.fade);
             }
         }
-        else if (s.row.kind == Kind.plates || s.row.kind == Kind.tendrils)
+        else if (s.row.kind == Kind.plates || s.row.kind == Kind.tendrils || s.row.kind.isLimb)
             solids.add(s, *points);
         else
             bodyShape(paint.vertices, s, *points);
@@ -224,6 +224,8 @@ private struct Paint
                 }
                 break;
             case Kind.tendrils:
+            case Kind.lash:
+            case Kind.drill:
             case Kind.plates:
             case Kind.crystal:
             case Kind.glow:

@@ -12,11 +12,12 @@ import engine.client.view.moves : Moves;
 import engine.core.math : length, Vec4;
 import engine.core.time : Tick, ticksPerSecond;
 import engine.game.auras : hasAura;
-import engine.game.cast_ : cooldownEnds, freeFrom, movingShare, whyUnusable;
+import engine.game.cast_ : cooldownEnds, freeFrom, movingShare, timesOf, whyUnusable;
 import engine.game.defs;
 import engine.game.effects : stops, uninterrupted;
 import engine.game.events;
-import engine.game.forms : baseOf, buttonsOf, formNow = current, hasButton;
+import engine.game.forms : buttonsOf, cooldownKey, formNow = current, hasButton;
+import engine.game.hit : isSure;
 import engine.game.rules : Rules;
 import engine.game.space : canSee, distance, inRange, mayAttack, mayHelp;
 import engine.game.unit : forever, powerUnit, Unit, UnitId;
@@ -102,7 +103,7 @@ final class Models
         Span[ulong] kept;
         foreach (key, span; spans)
         {
-            if (key >> 40 != cooldownKey)
+            if (key >> 40 != ofCooldown)
                 kept[key] = span;
             else if (const now = moves.now(UnitId(cast(uint)(key >> 32 & 0xFF))))
                 kept[keyOf(now, SpellId(cast(uint) key))] = span;
@@ -110,11 +111,11 @@ final class Models
         spans = kept;
     }
 
-    private enum ulong cooldownKey = 2;
+    private enum ulong ofCooldown = 2;
 
     private static ulong keyOf(UnitId unit, SpellId spell)
     {
-        return cooldownKey << 40 | ulong(unit.value & 0xFF) << 32 | spell.value;
+        return ofCooldown << 40 | ulong(unit.value & 0xFF) << 32 | spell.value;
     }
 
     void heard(const GameEvent[] events)
@@ -145,7 +146,7 @@ final class Models
         if (shown.spell)
         {
             screen.player.cast_ = CastView(true, "", "", cast(float) shown.filled(now), 1,
-                movingShare(world, world.unit(own), world.rules.spell(shown.spell)) / 100, uninterrupted(world, world.unit(own)));
+                markOf(world, world.unit(own), shown.spell), uninterrupted(world, world.unit(own)));
             if (const look = looks.spell(shown.spell))
             {
                 screen.player.cast_.name = look.title;
@@ -298,7 +299,7 @@ final class Models
             }
             // a cast that damage delays goes back, as in WoW, and does not get longer
             view.cast_.done = total - secondsTo(world, unit.cast_.ends);
-            view.cast_.standFrom = movingShare(world, unit, world.rules.spell(unit.cast_.spell)) / 100;
+            view.cast_.standFrom = markOf(world, unit, unit.cast_.spell);
             view.cast_.shielded = uninterrupted(world, unit);
         }
         else
@@ -354,6 +355,14 @@ final class Models
             || glows(world, unit, spell) || needsAll(world, unit, spell);
     }
 
+    /// The share of a cast that its bar marks: from where a step breaks it, or from where it can be let go.
+    private static float markOf(const World world, const ref Unit unit, SpellId id)
+    {
+        const spell = world.rules.spell(id);
+        const whole = timesOf(world, unit, spell).castMs;
+        return spell.holdMs && whole ? 1 - spell.holdMs / float(whole) : movingShare(world, unit, spell) / 100;
+    }
+
     /// A form that is only there while the power is full.
     private static bool needsAll(const World world, const ref Unit unit, const ref SpellDef spell)
     {
@@ -369,7 +378,7 @@ final class Models
     package static bool glows(const World world, const ref Unit unit, const ref SpellDef spell)
     {
         const built = stepsTo(world, unit, spell);
-        return built[1] && built[0] == built[1];
+        return built[1] && built[0] == built[1] || spell.castMs && !timesOf(world, unit, spell).castMs || isSure(world, unit, spell);
     }
 
     /// How many stacks of the bonus there are, and how many it takes.
@@ -415,7 +424,7 @@ final class Models
         if (ends > world.now && reason != CastFailure.usedUp)
         {
             slot.cooldownLeft = secondsTo(world, ends);
-            slot.cooldownTotal = remember(world, keyOf(unit.id, baseOf(spell)), ends);
+            slot.cooldownTotal = remember(world, keyOf(unit.id, cooldownKey(spell)), ends);
         }
         return slot;
     }

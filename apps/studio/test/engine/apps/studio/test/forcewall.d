@@ -32,7 +32,7 @@ unittest // On the same contact fixture try the first jump and the first cast in
         auto b = &w.unit(victim);
         b.body_.position.x = start;
         foreach (_; 0 .. 3)
-            trigger(w, w.unit(attacker), SpellId(66), attacker);
+            trigger(w, w.unit(attacker), SpellId(228), attacker);
         const hp = b.health, blow = impaleHit(w);
         auto hits = play(w, 1, use(attacker, 55), order(attacker, StopAttack()));
         const at = room ? 0 : slam;     // flush against it the wall answers in the same step

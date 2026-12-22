@@ -116,6 +116,25 @@ The tables, court layout and gameplay are our own. No client archive is needed.
 | rocket-thruster-amber.rgba | Delapouite, [Rocket thruster](https://game-icons.net/1x1/delapouite/rocket-thruster.html) | BY, resampled RGBA, recoloured |
 | fulguro-punch-amber.rgba | Lorc, [Fulguro punch](https://game-icons.net/1x1/lorc/fulguro-punch.html) | BY, resampled RGBA, recoloured |
 | shining-claw-bone.rgba | Lorc, [Shining claw](https://game-icons.net/1x1/lorc/shining-claw.html) | BY, resampled RGBA, recoloured |
+| dna1-bone.rgba | Lorc, [DNA1](https://game-icons.net/1x1/lorc/dna1.html) | BY, resampled RGBA, recoloured |
+| whip-bone.rgba | Lorc, [Whip](https://game-icons.net/1x1/lorc/whip.html) | BY, resampled RGBA, recoloured |
+| drill-bone.rgba | Lorc, [Drill](https://game-icons.net/1x1/lorc/drill.html) | BY, resampled RGBA, recoloured |
+| sunken-eye-bone.rgba | Lorc, [Sunken eye](https://game-icons.net/1x1/lorc/sunken-eye.html) | BY, resampled RGBA, recoloured |
+| wave-crest-bone.rgba | Lorc, [Wave crest](https://game-icons.net/1x1/lorc/wave-crest.html) | BY, resampled RGBA, recoloured |
+| spinning-blades-bone.rgba | Lorc, [Spinning blades](https://game-icons.net/1x1/lorc/spinning-blades.html) | BY, resampled RGBA, recoloured |
+| meat-hook-bone.rgba | Lorc, [Meat hook](https://game-icons.net/1x1/lorc/meat-hook.html) | BY, resampled RGBA, recoloured |
+| splash-bone.rgba | Lorc, [Splash](https://game-icons.net/1x1/lorc/splash.html) | BY, resampled RGBA, recoloured |
+| scythe-bone.rgba | Lorc, [Scythe](https://game-icons.net/1x1/lorc/scythe.html) | BY, resampled RGBA, recoloured |
+| thorned-arrow-bone.rgba | Lorc, [Thorned arrow](https://game-icons.net/1x1/lorc/thorned-arrow.html) | BY, resampled RGBA, recoloured |
+| spears-bone.rgba | Lorc, [Spears](https://game-icons.net/1x1/lorc/spears.html) | BY, resampled RGBA, recoloured |
+| shadow-follower-bone.rgba | Lorc, [Shadow follower](https://game-icons.net/1x1/lorc/shadow-follower.html) | BY, resampled RGBA, recoloured |
+| snake-bone.rgba | Lorc, [Snake](https://game-icons.net/1x1/lorc/snake.html) | BY, resampled RGBA, recoloured |
+| sharp-lips-bone.rgba | Lorc, [Sharp lips](https://game-icons.net/1x1/lorc/sharp-lips.html) | BY, resampled RGBA, recoloured |
+| thrown-daggers-bone.rgba | Lorc, [Thrown daggers](https://game-icons.net/1x1/lorc/thrown-daggers.html) | BY, resampled RGBA, recoloured |
+| bleeding-wound-bone.rgba | Lorc, [Bleeding wound](https://game-icons.net/1x1/lorc/bleeding-wound.html) | BY, resampled RGBA, recoloured |
+| half-body-crawling-bone.rgba | Delapouite, [Half body crawling](https://game-icons.net/1x1/delapouite/half-body-crawling.html) | BY, resampled RGBA, recoloured |
+| spiked-armor-bone.rgba | Lorc, [Spiked armor](https://game-icons.net/1x1/lorc/spiked-armor.html) | BY, resampled RGBA, recoloured |
+| werewolf-bone.rgba | Lorc, [Werewolf](https://game-icons.net/1x1/lorc/werewolf.html) | BY, resampled RGBA, recoloured |
 | high-punch-amber.rgba | Delapouite, [High punch](https://game-icons.net/1x1/delapouite/high-punch.html) | BY, resampled RGBA, recoloured |
 | magnet-amber.rgba | Lorc, [Magnet](https://game-icons.net/1x1/lorc/magnet.html) | BY, resampled RGBA, recoloured |
 | palm-amber.rgba | Lorc, [Palm](https://game-icons.net/1x1/lorc/palm.html) | BY, resampled RGBA, recoloured |

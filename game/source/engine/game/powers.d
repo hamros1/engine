@@ -86,7 +86,8 @@ private void award(World world, ref Unit unit, Power power, long points, int hea
     auto pool = &unit.powers[power];
     const before = pool.whole;
     const cap = world.maximumOf(unit, power) * powerUnit;
-    if (!points || pool.parts >= cap)
+    import engine.game.burning : isBurning;
+    if (!points || pool.parts >= cap || isBurning(world, unit, power))
         return;
     *pool = credited(*pool, cast(long)(points * flow(world.rules, unit, power, Flows.gained)), health, cap);
     if (pool.whole > before)

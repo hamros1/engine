@@ -133,6 +133,8 @@ struct Cast
     uint[] bonuses;         /// full stack bonuses present at the start
     MoveInput travelInput;  /// queued direction, independent of later movement
     Tick begins;
+    Tick ripe;              /// a held cast can be let go from here on
+    bool letGo;             /// it was pressed again
 }
 
 /// One unstarted request, bound to one numbered neutral input.
@@ -208,6 +210,8 @@ struct Unit
 
     Aura[] auras;
     Cast cast_;                     /// spell is none when not casting
+    float held = 0;                 /// how much of the time that it could be held, during its launch
+    bool fresh;                     /// an ability of its own that harms has drawn no blood yet
     WaitingStop waitingStop;
     Cast queued;                    /// tried again as soon as it can start
     Tick globalCooldownEnds;

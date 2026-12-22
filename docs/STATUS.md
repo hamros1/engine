@@ -8,6 +8,7 @@ Where the work stands. Change this file in the same commit as the work it descri
 **The fight interface is our own, drawn by code:** leaning ink panels, frames left and right of the bar, health that breaks ([LOOK.md](../LOOK.md)).
 Hit numbers of our own, drawn by code: a blow's share of all health decides how large, red and violent it is ([LOOK.md](../LOOK.md)).
 **Machine melee made again** ([PLANS §12](PLANS.md#12-page-machine-melee-and-psychic-caster-made-again-agreed-on-22-december-2026)): from 50 Heat five buttons become others, at 100 an alarm, four new abilities, six talents of which three are buttons, and a second row on the bar. Its Heat stands beside the body as fins, and the alarm as red panels. To be played.
+**Living weapon melee made again** ([PLANS §13](PLANS.md#13-page-the-living-weapons-melee-made-again-agreed-on-22-december-2026)): both forearms are blades, a whip or a drill, and buttons 1 to 3 change with them. Six new talents, four new abilities, and a living blade with eyes on both sides. To be played. In fights between computer players it wins nearly always, so expect it to be too strong.
 **New features rest** (the user, 22 December 2026) until two specs are fun: see [ROADMAP](ROADMAP.md#continue-here).
 
 ## How to play
@@ -28,16 +29,33 @@ apps/studio/studio fight small_arena -8 0 0 living_weapon_healer+living_weapon_m
  Tab selects, **O** makes the opponent fight, **R** begins again.
 **R also reads the numbers again:** change costs, times, damage or movement in `data/classes` or `data/baseline`, save, press R. A mistake keeps the old numbers and is written in the terminal. Texts, pictures, buttons and body movements need a new start.
 
+**The living weapon's melee** turns its arms into the next weapon with **0, Change Shape** (blades, whip, drill; stored twice, one back every 8 s). **Surprise:** the first 1, 2 or 3 within 4 s of a change needs no wind-up and cannot be avoided, caught or eaten.
+
+| Key | Blades | Whip | Drill |
+|---|---|---|---|
+| 1, three stored | **Slash,** leaps from 8 yards. Every third sweeps all around you | **Crack:** everybody in a line of 15 yards, 30% slower for 3 s | **Grind:** five bites in 1.5 s while walking |
+| 2 | **Rend,** bleeds | **Haul,** 20 yards: pulls the enemy 10 yards towards you | **Rupture:** the rest of the bleeding at once, half as much again |
+| 3, 10 s | **Impale:** throws 5 yards, and a wall stuns | **Reap:** everybody within 10 yards | **Bore:** breaks a shield first. Keep winding up to 3 s for more, press again to let go |
+
+Button 3 uses **all** your growths, and each makes it stronger. You can walk with its wind-up.
+
+| Key | More for the melee |
+|---|---|
+| = | **Bone Forest:** after 0.7 s bones break out within 10 yards, 30,000. They stand for 5 s: press again to step out behind your target among them |
+| Shift+1 | **Shed Skin:** ends slows, roots and bleeding. The next ability aimed at you within 3 s hits the empty skin |
+| 8 | **Overgrowth,** 100 Strain: as below, but it burns 10 Strain a second, and each ability that draws blood feeds it 8. 20 s at most. Again: **Last Bite,** 600 for each Strain left, half of it heals you |
+| Shift+2 to 4 | From talents: **Flying Cuts**, **Severed Limb**, **Half Monster** |
+
 | Key | Melee | Caster |
 |---|---|---|
-| 1 | Slash, leaps from 8 yards. Every third one sweeps everybody within 6 yards | Shard, three stored, usable while moving |
-| 2 | Rend, bleeds | Infest, passes on at death |
-| 3 | Impale, throws 5 yards back. A wall in the way: 9,600 more damage and a stun of 1 s | Beam |
+| 1 | see above | Shard, three stored, usable while moving |
+| 2 | see above | Infest, passes on at death |
+| 3 | see above | Beam |
 | 4 | Bind, holds in place | Burst, slows around you |
 | 5 | **Lash** bites for 3 s: the next spell of the enemy is eaten, its cost and cooldown gone. One under way is eaten at once. You get a growth back and an Impale without wind-up (8 s). Beyond 12 yards it tears loose. Escapes are not eaten | Pin, stuns 2 s |
 | 6 | Harden, uses **all** growths and absorbs 14,500 for each, also while stunned. If it is broken, three pieces lie on the ground for 8 s: each gives you back a growth, and an enemy can tread on it first. **Stored Blows:** 40% of what it took, up to 25,000, goes into an Impale within 6 s | the same, without Stored Blows |
 | 7 | Lunge to the enemy, from 5 to 25 yards, and hold them until you land | Lunge 15 yards away from the enemy, up to 25 yards |
-| 8 | **Overgrowth**, 100 Strain: 12 s of 30% more damage dealt and 20% more taken. Tendrils pull back whoever gets 8 to 20 yards away, each once | **Open Core**, 100 Strain: a 4 s cast. In its last second the line on the ground lies still, 4 yards wide and 35 long. Everybody inside is hit very hard and thrown 10 yards back, against a wall as Impale |
+| 8 | **Overgrowth**, 100 Strain: 30% more damage dealt and 20% more taken. Tendrils pull back whoever gets 8 to 20 yards away, each once | **Open Core**, 100 Strain: a 4 s cast. In its last second the line on the ground lies still, 4 yards wide and 35 long. Everybody inside is hit very hard and thrown 10 yards back, against a wall as Impale |
 | 9 | **Break Free**, 50 Strain: ends a stun on you and throws everybody within 8 yards 8 yards back | the same |
 | 0 | | **Tether**, up to 12 yards: 30% slower for 8 s. More than 15 yards apart it snaps for 20,500 damage |
 | F and a direction | Dash, 8 yards | the same |
@@ -151,8 +169,8 @@ The second row of the bar is Shift and 1 to =. A macro with `mod:shift` on 1 to 
 
 **F1** selects you, **F2 to F5** your friends. The small frames on both sides can be clicked. A heal goes to the friend you have selected, otherwise to yourself.
 
-**Growths** are the blades on the forearms or the crystals on the shoulders, four at most. One comes back every 4 s (melee) or 3 s (caster), and a Slash that hits brings the next 1 s closer. Impale costs 2; Bind, Lash, Shard, Burst and Pin cost 1; the rest is free.
-**Strain** begins at 50 and fills by 1 for each percent of a health bar dealt or taken, and by half of that for what your Harden takes. **Melee:** Rend, then three Slashes, and Impale needs no wind-up. **Caster:** Infest, then three Shards, and Beam is ready again and twice as fast.
+**Growths** are the blades on the forearms or the crystals on the shoulders, four at most. One comes back every 4 s (melee) or 3 s (caster), and a button 1 of the melee that hits brings the next 1 s closer. Button 3 uses all; Bind, Lash, Shard, Burst and Pin cost 1; the rest is free.
+**Strain** begins at 50 and fills by 1 for each percent of a health bar dealt or taken, and by half of that for what your Harden takes. **Caster:** Infest, then three Shards, and Beam is ready again and twice as fast.
 All numbers and the WoW spell behind each: [living weapon](audit/living-weapon-numbers.md).
 
 **Lucky moments,** 1 in 20 for each basic attack (for the machine each ability that harms), all seen on the body: **Frenzy** (living weapon: blades from the back repeat your attacks), **Second Engine** (machine: blue fire from the back, faster and no Heat), **Weightless** (psychic: floats, two Debris without a cast), **Ruin** (curse user: black lightning and two marks).

@@ -61,11 +61,6 @@ title = Harden
 picture = bolt-shield-grey.rgba
 importance = 3
 
-[living_weapon_melee_stacks]
-spell = living_weapon_melee_stacks
-title = Impale
-picture = bloody-sword-bone.rgba
-
 [living_weapon_caster_stacks]
 spell = living_weapon_caster_stacks
 title = Beam
@@ -120,31 +115,6 @@ spell = living_weapon_twin_lunge
 title = Twin Lunge
 picture = sprint.rgba
 
-[living_weapon_crippling_lunge]
-spell = living_weapon_crippling_lunge
-title = Crippling Lunge
-picture = high-kick.rgba
-
-[living_weapon_fast_impale]
-spell = living_weapon_fast_impale
-title = Swift Impale
-picture = quick-slash.rgba
-
-[living_weapon_cruel_impale]
-spell = living_weapon_cruel_impale
-title = Cruel Impale
-picture = bleeding-wound.rgba
-
-[living_weapon_mending_armour]
-spell = living_weapon_mending_armour
-title = Mending Armour
-picture = vine-whip.rgba
-
-[living_weapon_patient_armour]
-spell = living_weapon_patient_armour
-title = Patient Armour
-picture = shield-reflect.rgba
-
 [living_weapon_walking_beam]
 spell = living_weapon_walking_beam
 title = Walking Beam
@@ -165,12 +135,6 @@ spell = living_weapon_rooting_burst
 title = Rooting Burst
 picture = crystal-growth-blue.rgba
 
-[living_weapon_daze]
-spell = living_weapon_daze
-title = Crippled
-picture = high-kick.rgba
-border = debuffPlain
-
 [living_weapon_burst_root]
 spell = living_weapon_burst_root
 title = Rooted
@@ -189,18 +153,6 @@ importance = 2
 spell = living_weapon_tether_snap
 title = Tether snaps
 picture = spiked-tentacle-blue.rgba
-
-[living_weapon_the_hunt]
-spell = living_weapon_the_hunt
-title = The Hunt
-picture = wolf-head-bone.rgba
-
-[living_weapon_hunt_root]
-spell = living_weapon_hunt_root
-title = Hunted
-picture = wolf-head-bone.rgba
-border = debuffPlain
-importance = 4
 
 [living_weapon_break_free]
 spell = living_weapon_break_free
@@ -851,3 +803,119 @@ picture = cracked-disc-amber.rgba
 border = debuffPlain
 importance = 5
 warning = down
+
+# The living weapon's melee, made again
+
+[living_weapon_change_shape]
+spell = living_weapon_change_shape
+title = Change Shape
+picture = dna1-bone.rgba
+
+[living_weapon_whip]
+spell = living_weapon_whip
+title = Whip
+picture = whip-bone.rgba
+
+[living_weapon_drill]
+spell = living_weapon_drill
+title = Drill
+picture = drill-bone.rgba
+
+[living_weapon_surprise]
+spell = living_weapon_surprise
+title = Surprise
+picture = sunken-eye-bone.rgba
+importance = 4
+
+[living_weapon_crack]
+spell = living_weapon_crack
+title = Crack
+picture = wave-crest-bone.rgba
+
+[living_weapon_grind]
+spell = living_weapon_grind
+title = Grind
+picture = spinning-blades-bone.rgba
+
+[living_weapon_grind_bite]
+spell = living_weapon_grind_bite
+title = Grind
+picture = spinning-blades-bone.rgba
+
+[living_weapon_haul]
+spell = living_weapon_haul
+title = Haul
+picture = meat-hook-bone.rgba
+
+[living_weapon_rupture]
+spell = living_weapon_rupture
+title = Rupture
+picture = splash-bone.rgba
+
+[living_weapon_reap]
+spell = living_weapon_reap
+title = Reap
+picture = scythe-bone.rgba
+
+[living_weapon_bore]
+spell = living_weapon_bore
+title = Bore
+picture = thorned-arrow-bone.rgba
+
+[living_weapon_bone_forest]
+spell = living_weapon_bone_forest
+title = Bone Forest
+picture = spears-bone.rgba
+importance = 2
+
+[living_weapon_bone_hit]
+spell = living_weapon_bone_hit
+title = Bone Forest
+picture = spears-bone.rgba
+
+[living_weapon_bone_step]
+spell = living_weapon_bone_step
+title = Step Out
+picture = shadow-follower-bone.rgba
+
+[living_weapon_shed_skin]
+spell = living_weapon_shed_skin
+title = Shed Skin
+picture = snake-bone.rgba
+importance = 3
+
+[living_weapon_last_bite]
+spell = living_weapon_last_bite
+title = Last Bite
+picture = sharp-lips-bone.rgba
+
+[living_weapon_flying_cuts]
+spell = living_weapon_flying_cuts
+title = Flying Cuts
+picture = thrown-daggers-bone.rgba
+
+[living_weapon_open_vein]
+spell = living_weapon_open_vein
+title = Open Vein
+picture = bleeding-wound-bone.rgba
+
+[living_weapon_severed_limb]
+spell = living_weapon_severed_limb
+title = Severed Limb
+picture = half-body-crawling-bone.rgba
+
+[living_weapon_thorns]
+spell = living_weapon_thorns
+title = Thorns
+picture = spiked-armor-bone.rgba
+
+[living_weapon_thorns_hit]
+spell = living_weapon_thorns_hit
+title = Thorns
+picture = spiked-armor-bone.rgba
+
+[living_weapon_half_monster]
+spell = living_weapon_half_monster
+title = Half Monster
+picture = werewolf-bone.rgba
+importance = 3

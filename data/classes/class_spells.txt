@@ -481,3 +481,15 @@ spell = machine_pile_bunker
 [machine_melee_grapple]
 class = machine_melee
 spell = machine_grapple
+
+[living_weapon_melee_change_shape]
+class = living_weapon_melee
+spell = living_weapon_change_shape
+
+[living_weapon_melee_bone_forest]
+class = living_weapon_melee
+spell = living_weapon_bone_forest
+
+[living_weapon_melee_shed_skin]
+class = living_weapon_melee
+spell = living_weapon_shed_skin
