@@ -24,7 +24,7 @@ import std.math : abs, nextDown;
 
 private enum melee = ClassId(3), caster = ClassId(4), first = UnitId(1), second = UnitId(2), impale = SpellId(55), beam = SpellId(59);
 
-private Fighter* armed()
+package Fighter* armed()
 {
     const content = Content.named("../..", "free");
     const looks = content.load!LookTables;
@@ -32,7 +32,7 @@ private Fighter* armed()
     return assemble(content.files, looks.motions, scene.bodies[2], scene.heldItems, (path, mesh) => Fill.init);
 }
 
-private Animator bodyOf(const Fighter* fighter)
+package Animator bodyOf(const Fighter* fighter)
 {
     return Animator(fighter.bones, &fighter.motions, 0, 1);
 }
@@ -150,7 +150,7 @@ unittest // Contact at 0 and 50 holds through 130, then 10 ms of playback by 140
     }
 }
 
-private bool has(Visuals effects, Kind kind)
+package bool has(Visuals effects, Kind kind)
 {
     return effects.active.any!(v => v.row.kind == kind);
 }
@@ -406,65 +406,6 @@ unittest // Contact is SpellLanded, also when a shield takes all the damage. Onl
         const after = camera.position;
         fx.shake.apply(camera, 1);
         assert(camera.position == after);
-    }
-}
-
-unittest // Check the drawn head against the real critical flinch at contact, through the freeze and afterwards.
-{
-    import engine.assets.animation : BoneRole, find;
-    import engine.core.math : length, Mat4;
-    import std.algorithm : filter;
-    import std.range : drop;
-    auto fighter = armed();
-    const head = find(fighter.bones, BoneRole.head);
-    const pivot = fighter.bones[head].pivot;
-    foreach (attacker; 0 .. 2) // Impale in the open, then Beam. At a wall a second blow follows, see walls.d.
-    {
-        auto pair = new Pair(false, melee, caster, 3, "free", null, 2);
-        auto fight = pair.windows[attacker];
-        const victim = attacker == 0 ? second : first;
-        const view = pair.connections[attacker].view, windUp = castSteps(view.world, view.own, attacker ? beam : impale);
-        pair.run(windUp < 122 ? 122 - windUp : 0); // land just after the idle clip began again, not just before
-        pair.key(attacker, Key.tab);
-        pair.key(attacker, Key.digit3);
-        foreach (_; 0 .. windUp + 23)
-            if (!fight.visuals.has(Kind.flash))
-                pair.run(1);
-        assert(fight.visuals.has(Kind.flash));
-        const start = fight.motionOf(victim)[1];
-        // An idle body and the same body starting its flinch on this frame.
-        auto idle = bodyOf(fighter), hurt = bodyOf(fighter);
-        Showing unit;
-        idle.advance(unit, start / 1000);
-        hurt.advance(unit, start / 1000);
-        hurt.flinch(Motion.flinchCritical, unit);
-        float previous = 0;
-        foreach (step; 0 .. 13)
-        {
-            if (step)
-                pair.run(1);
-            const played = fight.motionOf(victim)[1] - start;
-            if (step <= 3) // 50 ms
-                assert(played == 0);
-            if (step == 12) // 200 ms less the freeze, 130 for Impale and 110 for Beam, within one frame of when contact was received
-                assert(played >= (attacker ? 89 : 69) && played < (attacker ? 107 : 87));
-            idle.advance(unit, (played - previous) / 1000);
-            hurt.advance(unit, (played - previous) / 1000);
-            previous = played;
-            Mat4[] normal, expected;
-            idle.show(unit, normal);
-            hurt.show(unit, expected);
-            Frame frame;
-            fight.show(frame, null, 16f / 9);
-            auto bodies = frame.instances.filter!(instance => instance.bones.length);
-            const actual = bodies.drop(victim.value - 1).front.bones[head].transformPoint(pivot);
-            assert(length(actual - expected[head].transformPoint(pivot)) < 0.0001f);
-            const shift = length(actual - normal[head].transformPoint(pivot));
-            if (step == 0)
-                assert(shift > 0.0001f); // the contact frame itself
-            if (step == 12)
-                assert(shift > 0.01f);
-        }
     }
 }
 

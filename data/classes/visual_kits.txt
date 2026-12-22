@@ -211,6 +211,10 @@ id = 50
 [heat_glow]  # Ours, as is all of the machine body
 id = 51
 
+[strike_launch]  # The flash waits for the fist
+id = 157
+atSwing = true
+
 [strike_impact]
 id = 52
 freezeMs = 50

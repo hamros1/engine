@@ -321,6 +321,8 @@ final class Fight
         return play.presentation.motionOf(id);
     }
 
+    package auto bendOf(UnitId id) const { return play.presentation.bendOf(id); }
+
     package Vec3 feet(UnitId id) const @safe
     {
         if (online)

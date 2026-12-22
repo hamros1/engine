@@ -3,7 +3,10 @@ module engine.client.view.showing;
 import engine.client.predict.jumps : Flight;
 import engine.client.view.motions : Motion;
 import engine.core.math : Vec3;
-import engine.game.unit : Medium;
+import engine.game.auras : hasAura;
+import engine.game.defs : AuraKind;
+import engine.game.unit : Medium, Unit;
+import engine.game.world : World;
 
 /// What the animation needs to know of a unit. Nothing here is decided by it.
 struct Showing
@@ -58,4 +61,13 @@ struct Showing
         return inAir && !landingShown &&
             (playing == Motion.jumpUp || playing == Motion.jumpOn || playing == Motion.fall);
     }
+}
+
+/// What the rules say about a unit, as far as it can be seen.
+Showing showingOf(const World world, const ref Unit unit, Motion ready) @safe
+{
+    Showing showing = {velocity: unit.body_.velocity, facing: unit.body_.facing, medium: unit.body_.medium, alive: unit.alive};
+    showing.stunned = hasAura(world, unit, AuraKind.stun);
+    showing.atEase = unit.attacking ? ready : Motion.idle;
+    return showing;
 }

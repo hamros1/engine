@@ -72,6 +72,11 @@ winds up. Retain the same variation for the thrust. Validate every variation aga
 An ordinary attack during the hold keeps its sound and number. Its animation cannot replace the pose.
 The legs keep following movement. Cancellation clears the pose and glow without playing the strike.
 
+**Effort and blows bend the finished pose** (`body_strains`, all numbers ours, agreed on 22 December 2026). A row belongs to a wind-up, a strike or a blow. The hips sink and the feet
+stay, so the knees bend; the shoulders draw back and tremble in the last fifth. A strike may go faster until it lands and then stands still in its end pose; running or the next ability ends
+that at once. Whoever is hit gives way in the direction of the blow, by how much of all their health it took. The slide is in the picture only: target circle, range and collision stay.
+A freeze at contact holds all of it. For now only Slash, Impale, Strike and Debris have rows, and only their blows bend anybody.
+
 A timed strike takes over at the swing marker, holds just before contact
 for at most the row's hold time and passes the hit marker once on confirmation. When it replaces a swing, keep the
 auto attack's result and sound. On a hit, even one fully absorbed, restart the pose pause for both bodies in all

@@ -119,6 +119,7 @@ impact = break_free_impact
 
 [machine_strike]
 spell = machine_strike
+launch = strike_launch
 impact = strike_impact
 
 [machine_rush]

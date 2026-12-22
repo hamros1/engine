@@ -140,3 +140,23 @@ unittest // many changes in a short time never make a bone leap
         before = now;
     }
 }
+
+unittest // Twice as fast to the hit at 400 ms, on for 120, then still for 150. Running ends the pose at once.
+{
+    import engine.client.view.bodystrain : Snap;
+    foreach (runs; [false, true])
+    {
+        auto animator = Animator(sampleBones, sampleSet, 0, 1);
+        after(animator, running(0), 1);
+        animator.act(Motion.strikeOneHand, 0, Snap(2, 150));
+        after(animator, running(0), 12);            // 200 ms
+        assert(abs(animator.intoAction - 400) < 1);
+        after(animator, running(0), 10);            // 7 or 8 frames on, then still
+        const posed = animator.intoAction;
+        assert(posed > 519 && posed < 540);
+        after(animator, running(runs ? 7 : 0), 3);
+        assert(abs(animator.intoAction - posed - (runs ? 50 : 0)) < 0.1);
+        after(animator, running(0), 12);
+        assert(animator.intoAction > posed + 50);
+    }
+}

@@ -11,7 +11,7 @@ import engine.client.view.marks : MarkDef;
 import engine.client.view.motions : MotionDef;
 import engine.client.view.kits : ZoneLookDef;
 import engine.client.view.visuals : VisualTables, SpellVisualDef, VisualKitDef, KitEffectDef;
-import engine.client.view.stage : SpellMotionDef, WeaponMotionDef;
+import engine.client.view.stage : BodyStrainDef, SpellMotionDef, WeaponMotionDef;
 import engine.core.table : Key, MaxLength, Numbered, Ref, Table;
 import engine.formats.armour : Slot;
 import engine.game.defs;
@@ -44,6 +44,7 @@ struct LookTables
     PracticeMoveDef[] practiceMoves;
     WeaponMotionDef[] weaponMotions;
     SpellMotionDef[] spellMotions;
+    BodyStrainDef[] bodyStrains;
     SpellVisualDef[] spellVisuals;
     VisualKitDef[] visualKits;
     KitEffectDef[] kitEffects;

@@ -1,0 +1,94 @@
+# What effort and blows do to a body. All ours, agreed on 22 December 2026 (docs/PLANS.md, section 10). Yards, degrees and milliseconds.
+# To the left is positive, so a right hand that draws back is negative.
+
+[light]  # Any blow of an ability that has a strike here: the upper body snaps away
+effort = hit
+lean = 28
+twist = 16
+riseMs = 40
+holdMs = 60
+fallMs = 260
+
+[stumble]  # From 5% of all health
+effort = hit
+share = 5
+lean = 30
+sink = 0.12
+twist = 14
+back = 0.2
+riseMs = 60
+holdMs = 90
+fallMs = 380
+
+[fold]  # From 10%: folded over the blow, and pushed back
+effort = hit
+share = 10
+lean = -52
+sink = 0.25
+back = 0.5
+riseMs = 70
+holdMs = 220
+fallMs = 520
+
+[slash_strike]
+effort = strike
+spell = living_weapon_slash
+speed = 2
+poseMs = 150
+sink = 0.14
+twist = 24
+lean = 14
+riseMs = 90
+holdMs = 160
+fallMs = 200
+
+[impale_wind]
+effort = windUp
+spell = living_weapon_impale
+sink = 0.25
+twist = -35
+lean = 12
+tremble = 2.5
+
+[impale_strike]
+effort = strike
+spell = living_weapon_impale
+poseMs = 150
+sink = 0.2
+twist = 30
+lean = 24
+riseMs = 90
+holdMs = 220
+fallMs = 260
+
+[strike_strike]
+effort = strike
+spell = machine_strike
+speed = 2
+poseMs = 150
+sink = 0.16
+twist = 34
+lean = 18
+riseMs = 90
+holdMs = 160
+fallMs = 200
+
+[debris_wind]
+effort = windUp
+spell = psychic_debris
+sink = 0.25
+twist = -35
+lean = -16
+tremble = 2.5
+
+[debris_strike]
+effort = strike
+spell = psychic_debris
+speed = 2
+poseMs = 150
+sink = 0.18
+twist = 26
+lean = 22
+riseMs = 90
+holdMs = 180
+fallMs = 240

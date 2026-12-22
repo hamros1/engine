@@ -5,26 +5,17 @@ public import engine.client.view.motiontables;
 import engine.assets.animation : Bone;
 import engine.client.camera : shortWay;
 import engine.client.view.animator : Animator, Showing;
+public import engine.client.view.bodystrain : BodyStrainDef;
+import engine.client.view.bodystrain : Bend, BodyStrain, Effort, Strains;
 import engine.client.view.motions : Motion, MotionSet;
 import engine.client.view.moves : kept, moved, Moves;
 import engine.client.view.travel : Travel;
-import engine.core.math : Mat4;
-import engine.game.auras : hasAura;
-import engine.game.defs : AuraKind, Hand, SpellDef, SpellId;
+import engine.core.math : Mat4, Vec3;
+import engine.game.defs : Hand, SpellDef, SpellId;
 import engine.game.events;
-import engine.game.unit : Unit, UnitId;
-import engine.game.world : World;
+import engine.game.unit : UnitId;
 import std.math : exp2;
 import std.sumtype : match;
-
-/// What the rules say about a unit, as far as it can be seen.
-Showing showingOf(const World world, const ref Unit unit, Motion ready) @safe
-{
-    Showing showing = {velocity: unit.body_.velocity, facing: unit.body_.facing, medium: unit.body_.medium, alive: unit.alive};
-    showing.stunned = hasAura(world, unit, AuraKind.stun);
-    showing.atEase = unit.attacking ? ready : Motion.idle;
-    return showing;
-}
 
 /// Identity survives queuing and belongs to one actor. Only a local prediction has a request.
 package struct Strike
@@ -48,6 +39,7 @@ final class Stage
     private struct Actor
     {
         Animator animator;
+        BodyStrain strain;
         uint[Hand.max + 1] weapons;
         float facing = 0;
         bool aiming;
@@ -60,14 +52,16 @@ final class Stage
 
     private const(WeaponMotionDef)[] weaponMotions;
     private const(SpellMotionDef)[] spellMotions;
+    private const Strains strains;
     private Actor[] actors;         /// by the number of the unit, from 1
     private Wound[] wounds;         /// by spells, shown with the next advance
     Damaged[] results;              /// to be shown now as numbers and words. Whoever shows them empties it
     Damaged[] swings;               /// auto attacks whose weapon goes through the air now. Emptied likewise
     UnitId[] steps;                 /// whose foot came down, likewise
 
-    this(const WeaponMotionDef[] weaponMotions, const SpellMotionDef[] spellMotions)
+    this(const WeaponMotionDef[] weaponMotions, const SpellMotionDef[] spellMotions, const BodyStrainDef[] strains = null)
     {
+        this.strains = Strains(strains);
         this.weaponMotions = weaponMotions;
         this.spellMotions = spellMotions;
     }
@@ -75,7 +69,7 @@ final class Stage
     /// Fresh intervals for this actor before the next advance.
     ref Travel travel(UnitId id) { return actors[id.value - 1].animator.travel; }
 
-    Stage newStage() const { return new Stage(weaponMotions, spellMotions); }
+    Stage newStage() const { return new Stage(weaponMotions, spellMotions, strains.rows); }
 
     /// In the order of the units' numbers.
     void add(const Look look, float facing)
@@ -135,30 +129,41 @@ final class Stage
 
     package ref Animator animation(UnitId id) { return actor(id).animator; }
 
+    /// Every frame in which it winds up this spell.
+    package void tense(UnitId id, SpellId spell, float progress)
+    {
+        actor(id).strain.tense(strains.find(spell, Effort.windUp), progress);
+    }
+
+    /// A blow that took so many percent of all health, and which way it went.
+    package void struck(const Damaged blow, float share, Vec3 way)
+    {
+        actor(blow.target).strain.struck(strains.reaction(blow, share), way);
+    }
+
     package void timed(UnitId id, SpellId spell, uint swingMs, uint holdMs, uint request = 0)
     {
         auto one = &actor(id);
         if (one.waits)
             results ~= one.blow;
         one.waits = one.aiming = false;
-        one.animator.actTimed(motionsOf(spell).launch, swingMs, holdMs, request);
+        one.animator.actTimed(motionsOf(spell).launch, swingMs, holdMs, request, strains.snap(spell));
+        one.strain.strikes(strains.find(spell, Effort.strike), one.animator.strikes[0]);
     }
 
-    void predictInstant(UnitId id, SpellId spell, uint request)
-    {
-        instant(id, spell, request);
-    }
+    void predictInstant(UnitId id, SpellId spell, uint request) { instant(id, spell, request); }
 
     package uint instant(UnitId id, SpellId spell, uint request)
     {
         const motion = motionsOf(spell).launch;
-        return motion == Motion.idle ? 0 : actor(id).animator.act(motion, request);
+        if (motion == Motion.idle)
+            return 0;
+        const number = actor(id).animator.act(motion, request, strains.snap(spell));
+        actor(id).strain.strikes(strains.find(spell, Effort.strike), number);
+        return number;
     }
 
-    void refused(UnitId id, uint request)
-    {
-        actor(id).animator.refused(request);
-    }
+    void refused(UnitId id, uint request) { actor(id).animator.refused(request); }
 
     void heard(const GameEvent[] events)
     {
@@ -207,7 +212,9 @@ final class Stage
         foreach (i, ref one; actors)
         {
             const playing = one.animator.strikes[0];
+            const still = one.animator.paused;          // a blow stops both for a moment, and then they give way
             one.animator.advance(units[i], seconds);
+            one.strain.advance(units[i], one.animator.strikes[0], still ? 0 : seconds);
             foreach (_; 0 .. one.animator.steps)
                 steps ~= UnitId(cast(uint) i + 1);
             // Only marker-driven kits reserve their own markers. Other attacks share the original timing.
@@ -237,15 +244,14 @@ final class Stage
         wounds = null;
     }
 
-    float hips(UnitId id) const
-    {
-        return actors[id.value - 1].animator.hips;
-    }
+    Bend bend(UnitId id) const { return actors[id.value - 1].strain.bend(hips(id)); }
+
+    float hips(UnitId id) const { return actors[id.value - 1].animator.hips; }
 
     /// The matrix of each bone. The unit must be as advance left it.
     void show(const Showing unit, UnitId id, ref Mat4[] matrices)
     {
-        actor(id).animator.show(unit, matrices);
+        actor(id).animator.show(unit, matrices, bend(id));
     }
 
     private ref Actor actor(UnitId id) { return actors[id.value - 1]; }

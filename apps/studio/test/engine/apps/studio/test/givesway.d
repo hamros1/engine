@@ -1,0 +1,114 @@
+/// Bodies that are bent by effort and blows, on the cooked body and with the real rows.
+module engine.apps.studio.test.givesway;
+
+import engine.apps.studio.tables : LookTables;
+import engine.apps.studio.test.effects : armed, bodyOf, has;
+import engine.apps.studio.test.online : Pair;
+import engine.apps.studio.test.rows : castSteps;
+import engine.assets.content : Content;
+import engine.client.view.animator : Showing;
+import engine.client.view.bodystrain : Bend, Effort, Legs;
+import engine.client.view.motions : Motion;
+import engine.client.view.visuals : Kind;
+import engine.core.input : Key;
+import engine.core.math : length, Mat4;
+import engine.game.defs : ClassId, SpellId;
+import engine.game.unit : UnitId;
+import engine.scene.frame : Frame;
+import std.math : abs;
+
+private enum melee = ClassId(3), caster = ClassId(4), first = UnitId(1), second = UnitId(2), impale = SpellId(55), beam = SpellId(59);
+
+unittest // Check the drawn head against the real critical flinch at contact, through the freeze and afterwards.
+{
+    import engine.assets.animation : BoneRole, find;
+    import engine.core.math : length, Mat4;
+    import std.algorithm : filter;
+    import std.range : drop;
+    auto fighter = armed();
+    const head = find(fighter.bones, BoneRole.head);
+    const pivot = fighter.bones[head].pivot;
+    foreach (attacker; 0 .. 2) // Impale in the open, then Beam. At a wall a second blow follows, see walls.d.
+    {
+        auto pair = new Pair(false, melee, caster, 3, "free", null, 2);
+        auto fight = pair.windows[attacker];
+        const victim = attacker == 0 ? second : first;
+        const view = pair.connections[attacker].view, windUp = castSteps(view.world, view.own, attacker ? beam : impale);
+        pair.run(windUp < 122 ? 122 - windUp : 0); // land just after the idle clip began again, not just before
+        pair.key(attacker, Key.tab);
+        pair.key(attacker, Key.digit3);
+        foreach (_; 0 .. windUp + 23)
+            if (!fight.visuals.has(Kind.flash))
+                pair.run(1);
+        assert(fight.visuals.has(Kind.flash));
+        const start = fight.motionOf(victim)[1];
+        // An idle body and the same body starting its flinch on this frame.
+        auto idle = bodyOf(fighter), hurt = bodyOf(fighter);
+        Showing unit;
+        idle.advance(unit, start / 1000);
+        hurt.advance(unit, start / 1000);
+        hurt.flinch(Motion.flinchCritical, unit);
+        float previous = 0;
+        foreach (step; 0 .. 13)
+        {
+            if (step)
+                pair.run(1);
+            const played = fight.motionOf(victim)[1] - start;
+            if (step <= 3) // 50 ms
+                assert(played == 0);
+            if (step == 12) // 200 ms less the freeze, 130 for Impale and 110 for Beam, within one frame of when contact was received
+                assert(played >= (attacker ? 89 : 69) && played < (attacker ? 107 : 87));
+            idle.advance(unit, (played - previous) / 1000);
+            hurt.advance(unit, (played - previous) / 1000);
+            previous = played;
+            Mat4[] normal, expected;
+            idle.show(unit, normal);
+            const bend = fight.bendOf(victim);
+            Mat4[] flinched;
+            hurt.show(unit, flinched);
+            hurt.show(unit, expected, bend);
+            Frame frame;
+            fight.show(frame, null, 16f / 9);
+            auto bodies = frame.instances.filter!(instance => instance.bones.length);
+            const actual = bodies.drop(victim.value - 1).front.bones[head].transformPoint(pivot);
+            assert(length(actual - expected[head].transformPoint(pivot)) < 0.0001f);
+            const shift = length(flinched[head].transformPoint(pivot) - normal[head].transformPoint(pivot));
+            assert(step > 2 || !bend.any);          // the freeze holds this back too
+            if (step == 12)
+                // Impale takes over 10%, and three or four frames of 70 ms are over: 0.92 to 1 of half a yard. Beam has no row yet.
+                assert(attacker ? !bend.any : length(bend.shift) > 0.45f && length(bend.shift) < 0.501f && bend.sink > 0.22f);
+            if (step == 0)
+                assert(shift > 0.0001f); // the contact frame itself
+            if (step == 12)
+                assert(shift > 0.01f);
+        }
+    }
+}
+
+unittest // The real skeleton has both legs. With each row at its most, both ankles stay where the clip has them, or slide together.
+{
+    auto fighter = armed();
+    const legs = Legs(fighter.bones);
+    foreach (chain; legs.chains)
+        assert(chain[0] >= 0 && chain[1] >= 0 && chain[2] >= 0);
+    auto animator = bodyOf(fighter);
+    Showing unit;
+    animator.advance(unit, 0.1f);
+    Mat4[] plain, bent;
+    animator.show(unit, plain);
+    int winds;
+    foreach (ref row; Content.named("../..", "free").load!LookTables.bodyStrains)
+    {
+        winds += row.effort == Effort.windUp;
+        const bend = Bend(row.sink, row.twist, row.lean);
+        animator.show(unit, bent, bend);
+        foreach (chain; legs.chains)
+        {
+            const pivot = fighter.bones[chain[2]].pivot;
+            assert(length(bent[chain[2]].transformPoint(pivot) - plain[chain[2]].transformPoint(pivot)) < 1e-3);
+        }
+        const waist = fighter.bones[legs.waist].pivot;
+        assert(abs(plain[legs.waist].transformPoint(waist).z - bent[legs.waist].transformPoint(waist).z - row.sink) < 1e-3);
+    }
+    assert(winds == 2);         // Impale and Debris
+}

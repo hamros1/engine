@@ -3,7 +3,8 @@ module engine.client.view.animator;
 
 import engine.assets.animation : Bone, BoneRole, Clip, Marker;
 import engine.client.camera : shortWay;
-import engine.client.view.bodypose : below, BodyPose, mix, sample, take, toMatrices;
+import engine.client.view.bodypose : below, BodyPose, mix, sample, take;
+import engine.client.view.bodystrain : Bend, bent, Legs, Snap;
 import engine.client.view.channel : Channel, holdAt;
 import engine.client.view.locomotion : Locomotion, quarter;
 import engine.client.view.motions : isMelee, isReady, Motion, MotionSet;
@@ -58,6 +59,7 @@ struct Animator
         this.bones = bones;
         this.set = set;
         upper = below(bones, BoneRole.spine);
+        legs = Legs(bones);
         random = Random(seed);
         locomotion = Locomotion(set, facing, random);
     }
@@ -71,6 +73,30 @@ struct Animator
 
     /// Where to turn the body, in radians. The spine makes up for the difference to the facing.
     float hips() const { return locomotion.hips; }
+
+    private Snap snap, nextSnap;
+    private float posed = 0;
+    private Legs legs;
+
+    private void pace(float seconds, bool runs)
+    {
+        enum follow = 120;              // ours, ms of the clip after the hit
+        if (snap == Snap.init || !acting || poised || held)
+            return;
+        float hit = 0;
+        foreach (marker; action.clip.markers)
+            if (marker.name == "hit")
+                hit = marker.at;
+        if (action.time < hit)
+            action.rate = max(action.rate, snap.speed);
+        else if (action.time >= hit + follow && posed < snap.poseMs && !runs && !hasNext)
+        {
+            action.rate = 0;
+            posed += seconds * 1000;
+        }
+        else
+            action.rate = hasNext ? 2 : 1;
+    }
 
     private float pause = 0;
     private bool held, poised;
@@ -106,10 +132,11 @@ struct Animator
     }
 
     /// Resume the chosen variation in place. A launch without a wind-up still takes over immediately.
-    void actTimed(Motion motion, uint swingMs, uint holdMs, uint number = 0)
+    void actTimed(Motion motion, uint swingMs, uint holdMs, uint number = 0, Snap how = Snap.init)
     {
         if (!held || !shows(motion))
             begin(motion, number);
+        snap = how;
         held = false;
         action.timeStrike(swingMs, holdMs);
     }
@@ -118,10 +145,11 @@ struct Animator
 
     /// Only playback pauses. The unit may still move, turn, be stunned or die.
     void freeze(uint ms) { pause = ms; }
+    bool paused() const { return pause > 0; }
 
     /// Shows this once, or for as long as it loops until stopAction. The legs go on running if the unit does.
     /// A strike does not cut off another: the first runs at twice its speed and the newest waits.
-    uint act(Motion motion, uint number = 0)
+    uint act(Motion motion, uint number = 0, Snap how = Snap.init)
     {
         if (timed)
             return 0;
@@ -129,12 +157,14 @@ struct Animator
         {
             action.rate = 2;
             next = motion;
+            nextSnap = how;
             nextRequest = number;
             hasNext = true;
             queued = ++serial;
             return queued;
         }
         begin(motion, number);
+        snap = how;
         return current;
     }
 
@@ -185,10 +215,16 @@ struct Animator
         if (acting && request == number)
         {
             if (hasNext)
-                begin(next, nextRequest, queued);
+                beginNext();
             else
                 stopAction();
         }
+    }
+
+    private void beginNext()
+    {
+        begin(next, nextRequest, queued);
+        snap = nextSnap;
     }
 
     private void begin(Motion motion, uint number, uint strike = 0)
@@ -196,6 +232,8 @@ struct Animator
         current = strike ? strike : ++serial;
         request = number;
         poised = hasNext = false;
+        snap = Snap.init;
+        posed = 0;
         const entry = &set.entries[motion];
         const which = random.below(cast(uint) entry.variations.length);
         if (actionShare <= 0)
@@ -246,11 +284,14 @@ struct Animator
                     stopAction();
             }
             else
+            {
+                pace(seconds, speed >= 0.1f);
                 action.advance(seconds);
+            }
             if (acting && !held && !action.loops)
                 reached = action.passed;
             if (action.ended && hasNext)
-                begin(next, nextRequest, queued);
+                beginNext();
             else if (action.ended)
                 acting = false;
             const step = seconds * 1000 / max(1, action.clip.blend);
@@ -261,7 +302,7 @@ struct Animator
     }
 
     /// The matrix of each bone, for a body turned by hips.
-    void show(const Showing unit, ref Mat4[] matrices)
+    void show(const Showing unit, ref Mat4[] matrices, const Bend bend = Bend.init)
     {
         locomotion.base.evaluate(pose);
         if (actionShare > 0)
@@ -282,7 +323,7 @@ struct Animator
             take(pose, grip, closed);
         const off = unit.alive ? shortWay(unit.facing - locomotion.hips) : 0;
         const spine = clamp(off / 2, -eighth, eighth);      // half for the back, the rest for the head
-        toMatrices(bones, pose, spine, clamp(off - spine, -eighth, eighth), matrices);
+        bent(bones, legs, pose, spine, clamp(off - spine, -eighth, eighth), unit.alive ? bend : Bend.init, matrices);
     }
 }
 

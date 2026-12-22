@@ -190,7 +190,7 @@ int main(string[] arguments)
             if (online)
                 online.close();
         auto fight = new Fight(&place, rules, sides, spellNamesIn(content, looks), start,
-            () => new Stage(looks.weaponMotions, looks.spellMotions), looksOf(looks), hud, looks.marks[0].picture,
+            () => new Stage(looks.weaponMotions, looks.spellMotions, looks.bodyStrains), looksOf(looks), hud, looks.marks[0].picture,
             soundsOf(looks), speaker, online, visualsOf(looks), shakeScale(), practice, ours);
         fight.tell = (line) => writeln(line);
         if (!connected)

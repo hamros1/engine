@@ -37,8 +37,8 @@ unittest // No result, or no answer at all. The new strike owns its own hit in e
         fx.press(first, slash, 2);
         assert(fx.launch(launched, true));
         assert(fx.defer(SpellLanded(first, second, slash, Outcome.hit)));
-        // At 30 Hz the hit on frame 7.45 is 248 ms into the clip.
-        pair.run(14);
+        // At 30 Hz the hit on frame 7.45 is 248 ms into the clip, which goes twice as fast.
+        pair.run(7);
         assert(!fx.active.any!(v => v.row.kind == Kind.flash));
         pair.run(1);
         assert(fx.active.any!(v => v.row.kind == Kind.flash && v.age == 0));

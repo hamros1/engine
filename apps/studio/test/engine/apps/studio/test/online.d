@@ -124,7 +124,7 @@ package final class Pair
             connections[i] = new Online(link, i ? "B" : "A", rules, place.collision);
             auto speaker = new Speaker(new Mixer, looks.sounds, looks.soundGroups, new SoundData[][](looks.sounds.length));
             fight = new Fight(place, rules, sides, spellNamesIn(content, looks), Vec3.init,
-                () => new Stage(looks.weaponMotions, looks.spellMotions), looksOf(looks), hudOf(looks, content),
+                () => new Stage(looks.weaponMotions, looks.spellMotions, looks.bodyStrains), looksOf(looks), hudOf(looks, content),
                 looks.marks[0].picture, soundsOf(looks), speaker, connections[i], visualsOf(looks));
             auto bars = barsOf(looks, content);
             bars.load(ownBars);

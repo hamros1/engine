@@ -382,6 +382,7 @@ final class Visuals
             }
             if (unit.id == own && predicted == aim.spell)
                 aim.progress = prediction;
+            if (!aim.struck) stage.tense(unit.id, aim.spell, aim.progress);
             const kit = tables.kit(tables.find(aim.spell).launch);
             if (kit.swingMs && !aim.struck && aim.left <= kit.swingMs)
             {

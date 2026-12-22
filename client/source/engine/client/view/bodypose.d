@@ -79,6 +79,13 @@ void take(ref BodyPose pose, const BodyPose other, const bool[] which)
 /// The matrix of each bone, from the model at rest to the model as it stands. The spine and the head turn to the left by
 /// those angles, in radians, with all that hangs on them.
 void toMatrices(const Bone[] bones, const ref BodyPose pose, float spine, float head, ref Mat4[] matrices)
+{
+    enum up = Vec3(0, 0, 1);
+    toMatrices(bones, pose, Quat.around(up, spine), Quat.around(up, head), matrices);
+}
+
+/// The same with any turn.
+void toMatrices(const Bone[] bones, const ref BodyPose pose, Quat spine, Quat head, ref Mat4[] matrices)
 in (pose.joints.length == bones.length)
 {
     matrices.length = bones.length;
@@ -87,11 +94,11 @@ in (pose.joints.length == bones.length)
         const joint = pose.joints[i];
         const own = Mat4.transform(bone.pivot + joint.move, joint.turn, joint.size) * Mat4.transform(-bone.pivot);
         matrices[i] = bone.parent < 0 ? own : matrices[bone.parent] * own;
-        const twist = bone.role == BoneRole.spine ? spine : bone.role == BoneRole.head ? head : 0;
-        if (twist != 0)
+        const twist = bone.role == BoneRole.spine ? spine : bone.role == BoneRole.head ? head : Quat.init;
+        if (twist != Quat.init)
         {
             const centre = matrices[i].transformPoint(bone.pivot);
-            matrices[i] = Mat4.transform(centre, Quat.around(Vec3(0, 0, 1), twist)) * Mat4.transform(-centre) * matrices[i];
+            matrices[i] = Mat4.transform(centre, twist) * Mat4.transform(-centre) * matrices[i];
         }
     }
 }

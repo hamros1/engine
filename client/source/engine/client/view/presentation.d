@@ -12,6 +12,7 @@ import engine.client.sounds : Cue, SoundingBody, Sounds, SoundTables;
 import engine.client.speaker : Speaker;
 import engine.client.worldtext : NumberKind;
 import engine.client.view.attachments : pointsOf;
+import engine.client.view.bodystrain : Bend;
 import engine.client.view.effects : drawEffects;
 import engine.client.view.visuals : Visuals, VisualTables;
 import engine.client.view.animator : Showing;
@@ -19,12 +20,13 @@ import engine.client.view.fighter : Side;
 import engine.client.view.leap : carry;
 import engine.client.view.marks : markUnder;
 import engine.client.view.moves : Moves;
-import engine.client.view.stage : showingOf, Stage;
+import engine.client.view.showing : showingOf;
+import engine.client.view.stage : Stage;
 import engine.client.view.travel : Travel;
 import engine.client.view.zones : GroundZones;
 import engine.core.math : length, Mat4, Vec3;
 import engine.game.auras : hasAura;
-import engine.game.defs : AuraKind, SpellId;
+import engine.game.defs : AuraKind, SpellId, Stat;
 import engine.game.events;
 import engine.client.figures : figure;
 import engine.game.space : canSee, mayTurn;
@@ -33,6 +35,7 @@ import engine.game.world : World;
 import engine.scene.flat : DrawList;
 import engine.scene.frame : AssetId, Frame, GroundMark, Instance;
 import engine.uimodel.views : CastEnd, FrameOf;
+import std.algorithm : max;
 import std.conv : text;
 import std.sumtype : match;
 
@@ -288,6 +291,8 @@ final class Presentation
         foreach (ref result; stage.results)
         {
             sounds.shown(result);
+            if (result.source && result.source != result.target)
+                stage.struck(result, 100.0f * result.amount / max(1, world.unit(result.target).stat(Stat.maxHealth)), feet(result.target) - feet(result.source));
             float_(result);
         }
         auto results = stage.results;
@@ -342,6 +347,9 @@ final class Presentation
     {
         return [stage.intoAction(id), stage.intoBase(id)];
     }
+
+    /// For the tests: how effort and blows bend its body.
+    Bend bendOf(UnitId id) const { return stage.bend(id); }
 
     /// Fills in the camera and adds everybody to what stands there.
     void show(ref Frame frame, ref Controls controls, UnitId target, float aspect, float[2] size = [0, 0])

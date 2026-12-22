@@ -599,9 +599,9 @@ Client: the mark on the button, the limb on the ground, a cut that flies, the pi
 **Drop one if** it is always taken, never taken, or nobody notices it. **Drop all if** people choose once and never change. Then it is only a longer menu.
 **If the page is too much at once,** the first four would be Flying Slash, Severed Limb, Devour and Anchor: they change most, and answer casters who run.
 
-## 10. Page: animation and drama (proposal, not agreed)
+## 10. Page: animation and drama (parts 1 to 3 agreed on 22 December 2026, the rest waits)
 
-22 December 2026, after the user's "Animation and drama needs work". Slash, Impale, Strike, Debris and Shard were looked at in eight pictures each, 0.08 to 0.25 s apart. **Every number here is ours and waits for a yes.** Only the picture changes: no rule, damage or time.
+22 December 2026, after the user's "Animation and drama needs work". Slash, Impale, Strike, Debris and Shard were looked at in eight pictures each, 0.08 to 0.25 s apart. **Every number here is ours. The user agreed to parts 1 to 3 on four abilities; parts 4 to 7 wait until they have looked.** Only the picture changes: no rule, damage or time.
 
 **What is wrong**
 
@@ -623,8 +623,11 @@ Client: the mark on the button, the limb on the ground, a cut that flies, the pi
 | **6. Camera** | Closer by 10% while your ultimate winds up. The view widens by 6 degrees for 0.15 s when a blow over 10% lands. Only for the two involved |
 | **7. Impact frame:** for a moment the world is black and the two fighters are white, as anime draws its greatest blows | 0.08 s, only ultimates and critical hits over 10%, at most once in 3 s. Off when `local/shake.txt` is 0, for people who cannot bear flashes |
 
-**What it needs.** Client only. The importer must keep how the hips move, which it leaves out today: without it nobody can crouch. Then a small layer that bends the finished pose, with rows for how much. New table `body_strains` (sink, twist, tremble, hold), new columns for the camera in `visual_kits`.
+**What it needs.** Client only. A small layer that bends the finished pose, with rows for how much. New table `body_strains` (sink, twist, tremble, hold), new columns for the camera in `visual_kits`.
 
 **Order.** First parts 1 to 3 on Slash, Impale, Strike and Debris only. The user looks at them before the rest is made.
+**As built** (parts 1 to 3 on Slash, Impale, Strike and Debris): the importer did not have to change, the knees are worked out instead. Impale's thrust already took 0.1 s and is not made faster. Only
+blows of these four bend anybody yet. The table also has `effort`, `share`, `lean`, `back`, `speed`, `poseMs`, `riseMs`, `holdMs` and `fallMs`. Strike has a launch kit of its own (`strike_launch`), so that its
+flash waits for the fist. No ultimate has a row yet, so the 0.3 s is not in use.
 **Drop a part if** one can no longer see what the enemy is doing, a held pose makes an answer feel late, or it tires the eyes after ten minutes.
 **What this does not solve:** the grey dummies. Bodies and clothes of our own are a separate decision.

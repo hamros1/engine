@@ -5,7 +5,7 @@ Where the work stands. Change this file in the same commit as the work it descri
 **22 December 2026:** ten characters: the living weapon and the curse user as melee, caster and healer, the machine body as melee and caster, and the psychic as caster and support. Alone or **two against two** with computer players, or two windows through the local server.
 **On the branch `trial`:** counters, a ghost to return to, Blur, leaping attacks, every third blow, four lucky moments, casting on the move, twelve new body movements and effects of rock, smoke, fire and air. To be played, then the user decides. [All numbers](PLANS.md#6-chosen-while-the-user-was-away).
 
-**On the branch `stats`, on top of it:** five stats of our own, no luck in who is hit, critical hits that are earned, numbers ten times larger, four Vows and Release. To be played. [The page](PLANS.md#7-page-our-own-stats-vows-and-release-agreed-on-22-december-2026).
+**On the branch `stats`, on top of it:** five stats of our own, no luck in who is hit, critical hits that are earned, numbers ten times larger, four Vows and Release. Bodies that strain and give way, on four abilities. To be played. [The page](PLANS.md#7-page-our-own-stats-vows-and-release-agreed-on-22-december-2026).
 
 ## How to play
 
