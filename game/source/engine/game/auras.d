@@ -1,6 +1,7 @@
 /// Everything that lasts on a unit: slows, shields, poisons, talents.
 module engine.game.auras;
 
+import engine.core.flags : Flags;
 import engine.core.time : fromMs, Tick, Ticks;
 import engine.game.cast_ : stopCast;
 import engine.game.damage : apply, Hit;
@@ -32,11 +33,14 @@ double strongest(const World world, const ref Unit unit, AuraKind kind) @safe
 }
 
 /// What a spell of the caster finds. The caster can see a target as frozen that is not.
-TargetState stateOf(const World world, const ref Unit caster, const ref Unit target, const ref SpellDef spell) @safe
+Flags!TargetState stateOf(const World world, const ref Unit caster, const ref Unit target, const ref SpellDef spell) @safe
 {
-    const frozen = target.auras.any!((ref aura) => world.rules.spell(aura.spell).flags.has(SpellFlag.freezes))
-        || caster.auras.any!((ref aura) => treatsFrozen(world, aura, spell));
-    return frozen ? TargetState.frozen : TargetState.any;
+    Flags!TargetState states;
+    foreach (ref aura; target.auras)
+        states.add(world.rules.spell(aura.spell).state);
+    if (caster.auras.any!((ref aura) => treatsFrozen(world, aura, spell)))
+        states.add(TargetState.frozen);
+    return states;
 }
 
 /// A spell that went off uses up one charge of every aura that changed it.
@@ -162,7 +166,7 @@ void applyAura(World world, UnitId caster, ref Unit target, const ref SpellDef s
         stopCast(world, target, caster);
 }
 
-/// Talents. They are there from the start, so nobody is told.
+/// What the class always has. It is there from the start, so nobody is told.
 void addPassives(World world, ref Unit unit) @safe
 {
     addPassives(world.rules, unit, world.lastAuraId);
@@ -174,11 +178,16 @@ package void addPassives(const Rules rules, ref Unit unit, ref uint lastAuraId) 
     {
         if (row.class_ != unit.class_ || row.level > unit.level || !rules.isPassive(row.spell))
             continue;
-        Aura aura = {id: ++lastAuraId, spell: row.spell, caster: unit.id};
-        foreach (ref effect; rules.effectsOf(row.spell))
-            aura.effects ~= AuraEffect(effect.id, effect.min);
-        unit.auras ~= aura;
+        addPassive(rules, unit, row.spell, lastAuraId);
     }
+}
+
+void addPassive(const Rules rules, ref Unit unit, SpellId spell, ref uint lastAuraId) @safe
+{
+    Aura aura = {id: ++lastAuraId, spell: spell, caster: unit.id};
+    foreach (ref effect; rules.effectsOf(spell))
+        aura.effects ~= AuraEffect(effect.id, effect.min);
+    unit.auras ~= aura;
 }
 
 void removeAura(World world, ref Unit unit, uint id, AuraEnd reason) @safe
@@ -194,7 +203,11 @@ void removeAura(World world, ref Unit unit, uint id, AuraEnd reason) @safe
     refreshStats(world.rules, unit);
     world.emit(AuraRemoved(unit.id, aura.caster, aura.spell, reason));
     if (reason == AuraEnd.broken)
+    {
+        import engine.game.procs : runBrokenProcs;
         dropPieces(world, unit, aura.spell);
+        runBrokenProcs(world, unit, aura.spell);
+    }
 }
 
 void removeAuras(World world, ref Unit unit, AuraEnd reason, scope bool delegate(const ref Aura) @safe which) @safe

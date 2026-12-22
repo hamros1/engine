@@ -21,3 +21,33 @@ spell = living_weapon_infest
 on = periodic
 trigger = living_weapon_shard
 chance = 10
+
+# Talents
+
+[living_weapon_crippling_lunge]
+spell = living_weapon_crippling_lunge
+on = spell
+tags = living_weapon_lunge
+trigger = living_weapon_daze
+chance = 100
+
+[living_weapon_mending_armour]
+spell = living_weapon_mending_armour
+on = spell
+tags = living_weapon_harden
+trigger = living_weapon_mend
+chance = 100
+
+[living_weapon_patient_armour]
+spell = living_weapon_patient_armour
+on = broken
+tags = living_weapon_harden
+trigger = living_weapon_piece
+chance = 100
+
+[living_weapon_rooting_burst]
+spell = living_weapon_rooting_burst
+on = spell
+tags = living_weapon_burst
+trigger = living_weapon_burst_root
+chance = 100

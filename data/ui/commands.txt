@@ -123,3 +123,7 @@ title = Toggle Sound
 [spellbook]
 does = spellbook
 title = Toggle Spellbook
+
+[talents]
+does = talents
+title = Toggle Talents

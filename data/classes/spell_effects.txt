@@ -270,3 +270,88 @@ kind = energize
 power = growths
 min = 1
 max = 1
+
+# Talents, and what they set off
+
+[living_weapon_daze_1]  # Dazed 50259
+spell = living_weapon_daze
+kind = applyAura
+aura = speedDown
+targets.shape = target
+min = 50
+max = 50
+
+[living_weapon_mend_1]  # Ours
+spell = living_weapon_mend
+kind = healPercent
+targets.shape = caster
+min = 5
+max = 5
+
+[living_weapon_burst_root_1]
+spell = living_weapon_burst_root
+kind = applyAura
+aura = root
+targets.shape = target
+
+[living_weapon_twin_lunge_1]  # Ours
+spell = living_weapon_twin_lunge
+kind = applyAura
+aura = modifierFlat
+property = maxUses
+affects = living_weapon_lunge
+min = 1
+max = 1
+
+[living_weapon_fast_impale_1]
+spell = living_weapon_fast_impale
+kind = applyAura
+aura = modifierFlat
+property = castTime
+affects = living_weapon_impale
+min = -500
+max = -500
+
+[living_weapon_cruel_impale_1]
+spell = living_weapon_cruel_impale
+kind = applyAura
+aura = modifierPercent
+property = damage
+affects = living_weapon_impale
+against = bleeding
+min = 20
+max = 20
+
+[living_weapon_walking_beam_1]  # Ours: the first half
+spell = living_weapon_walking_beam
+kind = applyAura
+aura = modifierFlat
+property = movingShare
+affects = living_weapon_beam
+min = 50
+max = 50
+
+[living_weapon_hungry_beam_1]
+spell = living_weapon_hungry_beam
+kind = applyAura
+aura = modifierPercent
+property = damage
+affects = living_weapon_beam
+against = infested
+min = 10
+max = 10
+
+[living_weapon_steady_armour_1]
+spell = living_weapon_steady_armour
+kind = applyAura
+aura = uninterrupted
+affects = living_weapon_harden
+
+[living_weapon_rooting_burst_1]  # It roots instead
+spell = living_weapon_rooting_burst
+kind = applyAura
+aura = modifierPercent
+property = slow
+affects = living_weapon_burst
+min = -100
+max = -100

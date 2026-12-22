@@ -50,6 +50,7 @@ struct SeenUnit
     Flags!MoverFlag flags;
     Track track;
     Tick appeared;
+    uint[] talents, planned;           /// in force, and for one's own unit what waits for its row
 }
 
 /// Replaced as a whole on every EnterArea, even on the same connection.
@@ -404,6 +405,16 @@ struct ClientState
     {
         heard(m.tick);
         world.hits ~= m;
+    }
+
+    @Handles(State.inArea) void on(in Talents m)
+    {
+        heard(m.tick);
+        if (auto unit = m.unit in world.units)
+        {
+            unit.talents = m.active.dup;
+            unit.planned = m.planned.dup;
+        }
     }
 
     @Handles(State.inArea) void on(in ZoneAppeared m)

@@ -1,6 +1,7 @@
 /// How auras and talents change the numbers of a unit's own spells.
 module engine.game.modifiers;
 
+import engine.core.flags : Flags;
 import engine.game.defs;
 import engine.game.rules : Rules;
 import engine.game.unit : Unit;
@@ -8,7 +9,7 @@ import std.algorithm : canFind;
 
 /// The value after every modifier that names one of the spell's tags: first the flat ones, then the sum of the percentages.
 double modified(const Rules rules, const ref Unit unit, const ref SpellDef spell, SpellProperty property,
-    double value, TargetState target = TargetState.any) @safe
+    double value, Flags!TargetState target = Flags!TargetState.init) @safe
 {
     double flat = 0, percent = 0;
     foreach (ref aura; unit.auras)
@@ -17,7 +18,7 @@ double modified(const Rules rules, const ref Unit unit, const ref SpellDef spell
             const def = rules.effect(effect.def);
             if (def.property != property || !shareTag(def.affects, spell.tags))
                 continue;
-            if (def.against != TargetState.any && def.against != target)
+            if (def.against != TargetState.any && !target.has(def.against))
                 continue;
             if (def.aura == AuraKind.modifierFlat)
                 flat += effect.amount;

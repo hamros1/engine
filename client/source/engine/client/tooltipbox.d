@@ -3,13 +3,12 @@ module engine.client.tooltipbox;
 
 import engine.client.buttons : Aura, Button;
 import engine.client.models : Models;
-import engine.client.spellbook : SpellBook;
 import engine.core.math : Vec2, Vec4;
 import engine.game.defs : SpellId;
 import engine.scene.flat : DrawList;
 import engine.ui.ui : Ui, WidgetId;
 import engine.ui.wrap : wrapText;
-import engine.uimodel.views : FrameOf, TooltipView;
+import engine.uimodel.views : BookView, FrameOf, TooltipView;
 import std.algorithm : max, min;
 import std.math : floor, round;
 import std.traits : EnumMembers;
@@ -38,7 +37,7 @@ package final class TooltipBox
         description = ui.part(root, "description");
     }
 
-    void showTooltip(ref DrawList list, Ui hud, Vec2 window, float[2] pointer, Models models, const SpellBook book, const Button[] buttons,
+    void showTooltip(ref DrawList list, Ui hud, Vec2 window, float[2] pointer, Models models, const(BookView)* entry, uint talent, const Button[] buttons,
         const Aura[] player, const Aura[] target, const Aura[] focus)
     {
         // Both sets draw borders beyond the bar's frame. Include the two outer edges.
@@ -48,8 +47,8 @@ package final class TooltipBox
             const right = hud.placeOf(hud.part(buttons[$ - 1].root, "border"));
             return Vec4(left.x, left.y, right.z, right.w);
         }
-        if (const entry = book.under(hud, pointer))
-            return draw(list, models.spellTooltip(SpellId(entry.spell)), window, barBounds());
+        if (entry || talent)
+            return draw(list, models.spellTooltip(SpellId(entry ? entry.spell : talent)), window, barBounds());
         foreach (i, ref button; buttons)
             if (hud.contains(button.root, pointer))
                 return draw(list, models.buttonTooltip(i), window, barBounds());

@@ -6,7 +6,7 @@ import engine.game.auras : removeAuras, updateAuras;
 import engine.game.cast_ : needsMovementDecision, requestCast, stopCast, updateCast, whyNot;
 import engine.game.combat : updateCombat;
 import engine.game.control : MoveInput;
-import engine.game.defs : SpellFlag, SpellId;
+import engine.game.defs : SpellFlag, SpellId, TalentId;
 import engine.game.events;
 import engine.game.force : settleForces, strikeWall;
 import engine.game.launch : reach, updateProjectiles;
@@ -17,6 +17,7 @@ import engine.game.powers : regenerate;
 import engine.game.space : canSee, mayAttack, mayTurn, move;
 import engine.game.stops : resolve, waitForStop;
 import engine.game.swing : updateSwings;
+import engine.game.talents : choose, openRows;
 import engine.game.unit;
 import engine.game.world : World;
 import engine.game.zones : updateZones;
@@ -41,12 +42,13 @@ struct StopCasting { uint request; }
 struct StartAttack { UnitId target; }
 struct StopAttack {}
 struct CancelAura { SpellId spell; }
+struct ChooseTalent { TalentId talent; }
 
 /// Comes from a player, so nothing in it is trusted.
 struct Command
 {
     UnitId unit;
-    SumType!(Move, UseSpell, ResolveStop, StopCasting, StartAttack, StopAttack, CancelAura) action;
+    SumType!(Move, UseSpell, ResolveStop, StopCasting, StartAttack, StopAttack, CancelAura, ChooseTalent) action;
 }
 
 const(GameEvent)[] step(World world, const Command[] commands) @safe
@@ -83,6 +85,7 @@ const(GameEvent)[] step(World world, const Command[] commands) @safe
     // Two presses in one step: whoever goes first changes with every step, and not with the seat.
     inTurn!follow(world);
 
+    inTurn!openRows(world);
     inTurn!move(world);
     inTurn!strikeWall(world);
     inTurn!reach(world);
@@ -188,6 +191,7 @@ private void obey(World world, ref Unit unit, const ref Command command, size_t 
                 unit.attacking = attack.target;
         },
         (const StopAttack _) { unit.attacking = UnitId.init; },
+        (const ChooseTalent choice) { choose(world, unit, choice.talent); },
         (const CancelAura cancel) {
             const id = unit.id;
             removeAuras(world, unit, AuraEnd.removed, (const ref aura) =>

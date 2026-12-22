@@ -56,7 +56,9 @@ private void verify(T)(T message) pure @safe
         ForcedOwner(7, 1, 9, 1, 8, Self([5f, 6f, 0f], [0f, 0f, 0f], 1f, 1f,
             Flags!MoverFlag(MoverFlag.alive, MoverFlag.travelling, MoverFlag.forced), 0, 0, [TravelState(1, 0, [30f, 0f], 10f, 9, 12f, 0.5f)])),
         ZoneAppeared(21, 3, 1, 22, 1, [5f, 6f, 0f], 0x4000, 900, 1_000),
-        ZoneGone(22, 3, 19)
+        ZoneGone(22, 3, 19),
+        ChooseTalent(5),
+        Talents(23, 22, [2, 4], [5])
     );
     static assert(samples.length == Messages.length);
     static foreach (i, T; Messages)

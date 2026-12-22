@@ -5,7 +5,7 @@ import engine.core.time : Tick;
 import engine.game.cast_ : freeFrom;
 import engine.game.defs : SpellId;
 import engine.game.unit : Stored, Unit;
-import engine.game.uses : stored;
+import engine.game.uses : mostUses, stored;
 import engine.game.world : World;
 import engine.protocol.messages : Cooldown;
 import engine.server.translate : msUntil;
@@ -31,7 +31,9 @@ package struct Timers
             const changed = old != free && (free > world.now || old > world.now);
             const spell = world.rules.spell(id);
             const left = stored(unit, spell);
-            if (changed || spell.maxUses && (id !in uses || uses[id] != left))
+            // Of a single use that was never spent there is nothing to say.
+            const news = id in uses ? uses[id] != left : left.count != 1 || mostUses(unit, spell) != 1;
+            if (changed || spell.maxUses && news)
             {
                 list ~= Cooldown(id.value, msUntil(free, world.now), left.count, msUntil(left.next, world.now));
                 uses[id] = left;

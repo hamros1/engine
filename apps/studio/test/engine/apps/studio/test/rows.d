@@ -29,7 +29,8 @@ package uint castSteps(const World w, UnitId who, SpellId spell)
 
 package uint cooldownSteps(const World w, SpellId spell)
 {
-    return stepsOf(w.rules.spell(spell).cooldownMs);
+    const def = w.rules.spell(spell);
+    return stepsOf(def.maxUses ? def.rechargeMs : def.cooldownMs);      // from one stored use to the next
 }
 
 /// Of its aura, or of the lock after an interrupt.

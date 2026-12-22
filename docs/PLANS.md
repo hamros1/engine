@@ -376,4 +376,16 @@ On 22 December 2026 the user asked Claude to decide and build alone for some hou
 
 **Pieces of a broken Harden.** Three, 3.5 yards away, 1.2 yards in radius, for 8 s. They can be taken after 0.5 s. Each gives one growth. One's own side sees zones in blue, the other in red.
 
-**Lines in `tools/approved.txt`,** for this order: `living_weapon_wall_hit`, `living_weapon_grab`, `living_weapon_piece`.
+**Talents.** Key N, a window on the right, a line in the Escape menu, and "Choose a talent" above the bar while a row is open. Rows open for both at 0 s (attack), 20 s (defence) and 40 s (movement). A choice can be made early and changed until its row opens, then it is final. The wishes are remembered for the next match. The opponent sees your talents as icons on your frame, but not your plans. The practice opponent chooses by chance.
+
+| Name (ours) | What it does |
+|---|---|
+| Swift Impale, Cruel Impale | 0.5 s shorter, or 20% more on a bleeding target |
+| Mending Armour, Patient Armour | Harden heals 5%, or gives back one growth when an enemy breaks it |
+| Twin Lunge, Crippling Lunge | Two uses, or a slow of 50% for 3 s |
+| Walking Beam, Hungry Beam | You may move in the first half of the cast, with a mark on the bar, or 10% more on an infested target |
+| Steady Armour, Rooting Burst | No interrupts while Harden holds, or Burst roots for up to 8 s and no longer slows. Damage of 10% of health frees |
+
+The caster has only Twin Lunge in the last row until Lunge can go to an ally. Each Lunge use now comes back after 15 s by itself.
+
+**Lines in `tools/approved.txt`,** for this order: `living_weapon_wall_hit`, `living_weapon_grab`, `living_weapon_piece`, and for the talents the names above in the form `living_weapon_fast_impale`, with `living_weapon_daze`, `living_weapon_mend` and `living_weapon_burst_root`.

@@ -113,6 +113,7 @@ struct Client
     JumpResult[] jumps;
     ZoneAppeared[] zones;
     ZoneGone[] zonesGone;
+    Talents[] talents;
     Snapshot snapshot;
     MatchState match;
     size_t bytes;
@@ -184,6 +185,12 @@ struct Client
     @Handles(messageInfoFor!ZoneAppeared.states) void on(in ZoneAppeared m)
     {
         zones ~= m;
+    }
+
+    @Handles(messageInfoFor!Talents.states) void on(in Talents m)
+    {
+        mustKnow(m.unit);
+        talents ~= Talents(m.tick, m.unit, m.active.dup, m.planned.dup);
     }
 
     @Handles(messageInfoFor!ZoneGone.states) void on(in ZoneGone m)

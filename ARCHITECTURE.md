@@ -209,6 +209,7 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.camera` | Third-person camera, with collision |
 | `client.input.bindings` | Which key does which command. Rows give the commands and the keys at the start (`commands`, `bindings`); `local/keys.txt` has only the player's own changes. As in WoW the whole combination is looked up first, then with fewer of the held Shift, Ctrl and Alt |
 | `client.spellbook`, `client.bars` | The book with the player's abilities, the one that hangs on the pointer, and what the player put on the bar for each class (`local/bars.txt`). The server only hears which spell is used |
+| `client.talentwindow` | Rows of talents to choose from, and the reminder while an open row is undecided. The server decides; the wishes are only remembered for the next match |
 | `client.macros`, `client.macrowindow` | What a line of a macro means, by WoW's rules for conditions, the player's macros (`local/macros.txt`) and the window where they are written. A macro does at once what several keys could do, and only one ability that shares the global cooldown |
 | `client.menu` | The menu of Escape and the key screen. While it is open the key screen has the keyboard, so nothing is cast; releases still reach the game, so nobody keeps running |
 | `client.play` | Turns keys and clicks into commands. **The interface takes a click before the world does** and keeps that mouse button until it is released; while the mouse looks around, clicks belong to the world. Rows say what takes one (`clickable`) |

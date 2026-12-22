@@ -13,7 +13,7 @@ alias CommandId = Id!"command";
 enum Doing : ubyte
 {
     forward, back, left, right, turnLeft, turnRight, jump,
-    slot, directional, next, previous, attack, focus, enemyPlates, friendlyPlates, sound, spellbook,
+    slot, directional, next, previous, attack, focus, enemyPlates, friendlyPlates, sound, spellbook, talents,
 }
 
 /// In the order of the screen that shows them.

@@ -109,3 +109,68 @@ picture = crossed-swords.rgba
 spell = living_weapon_piece
 title = Piece of armour
 picture = shield-reflect.rgba
+
+# Talents
+
+[living_weapon_twin_lunge]
+spell = living_weapon_twin_lunge
+title = Twin Lunge
+picture = sprint.rgba
+
+[living_weapon_crippling_lunge]
+spell = living_weapon_crippling_lunge
+title = Crippling Lunge
+picture = high-kick.rgba
+
+[living_weapon_fast_impale]
+spell = living_weapon_fast_impale
+title = Swift Impale
+picture = quick-slash.rgba
+
+[living_weapon_cruel_impale]
+spell = living_weapon_cruel_impale
+title = Cruel Impale
+picture = bleeding-wound.rgba
+
+[living_weapon_mending_armour]
+spell = living_weapon_mending_armour
+title = Mending Armour
+picture = vine-whip.rgba
+
+[living_weapon_patient_armour]
+spell = living_weapon_patient_armour
+title = Patient Armour
+picture = shield-reflect.rgba
+
+[living_weapon_walking_beam]
+spell = living_weapon_walking_beam
+title = Walking Beam
+picture = embrassed-energy-blue.rgba
+
+[living_weapon_hungry_beam]
+spell = living_weapon_hungry_beam
+title = Hungry Beam
+picture = infested-mass-blue.rgba
+
+[living_weapon_steady_armour]
+spell = living_weapon_steady_armour
+title = Steady Armour
+picture = bolt-shield.rgba
+
+[living_weapon_rooting_burst]
+spell = living_weapon_rooting_burst
+title = Rooting Burst
+picture = crystal-growth-blue.rgba
+
+[living_weapon_daze]
+spell = living_weapon_daze
+title = Crippled
+picture = high-kick.rgba
+border = debuffPlain
+
+[living_weapon_burst_root]
+spell = living_weapon_burst_root
+title = Rooted
+picture = crystal-growth-blue.rgba
+dispel = magic
+border = debuffMagic

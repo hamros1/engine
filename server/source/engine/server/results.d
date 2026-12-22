@@ -1,12 +1,13 @@
 module engine.server.results;
 
 import engine.core.flags : Flags;
+import engine.core.time : fromMs, Tick;
 import engine.game.defs : SpellId;
 import engine.game.events : AuraEnd, AuraRemoved, Damaged, GameEvent, Outcome, SpellLanded;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
-import engine.protocol : CombatHit, HitFlag;
-import engine.server.translate : idOf, outcomeOf;
+import engine.protocol : CombatHit, HitFlag, MatchPhase;
+import engine.server.translate : fitting, idOf, msUntil, outcomeOf;
 import std.algorithm : canFind;
 import std.sumtype : match;
 
@@ -46,4 +47,18 @@ package CombatHit hitWithout(const World world, ushort source, UnitId target, Sp
     if (triggered)
         flags.add(HitFlag.triggered);
     return CombatHit(cast(uint) world.now.number, source, idOf(target), spell.value, cast(ubyte) world.rules.spell(spell).schools.bits, outcomeOf(outcome), flags);
+}
+
+package MatchPhase phaseOf(const World world) @safe
+{
+    return world.ended ? MatchPhase.over : world.now.number ? MatchPhase.running : MatchPhase.waiting;
+}
+
+/// 0 also when the mode has no end.
+package ushort secondsLeft(const World world) @safe
+{
+    foreach (ref row; world.rules.tables.matchModes)
+        if (row.id == world.mode && row.limitMs)
+            return fitting!ushort((long(msUntil(Tick.init + fromMs(row.limitMs), world.now)) + 999) / 1000);
+    return 0;
 }

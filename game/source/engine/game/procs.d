@@ -42,6 +42,17 @@ void runHandProcs(World world, ref Unit attacker, UnitId victim, Hand hand) @saf
                 trigger(world, attacker, proc.trigger, victim);
 }
 
+/// A shield of the unit was used up.
+void runBrokenProcs(World world, ref Unit owner, SpellId shield) @safe
+{
+    if (!owner.alive)
+        return;
+    foreach (aura; owner.auras.map!(aura => aura.spell).array)
+        foreach (ref proc; world.rules.procsOf(aura))
+            if (proc.on.has(ProcOn.broken) && shareTag(proc.tags, world.rules.spell(shield).tags) && world.random.percent(proc.chance))
+                trigger(world, owner, proc.trigger, owner.id);
+}
+
 /// In percent. A slow weapon lands less often, so each hit counts for more.
 double handChance(const ref SpellProcDef proc, const ref WeaponDef weapon) pure nothrow @nogc @safe
 {

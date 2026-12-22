@@ -7,10 +7,10 @@ import engine.game.unit : UnitId;
 
 private enum me = UnitId(1);
 
-// Both panels lie around the middle of 1600 by 900 pixels. The menu is 154 units high, with options of 24 at 42, 76 and 110 from its top.
-private enum float[2] toKeys = [800, 450 + 28 * unit], leave = [800, 450 + 62 * unit];
-// The key screen is 560 by 690, with its buttons of 125 by 24 at 14 from the bottom.
-private enum float low = 450 + 319 * unit;
+// Both panels lie around the middle of 1600 by 900 pixels. The menu is 222 units high, with five options of 24, 34 apart, from 42 below its top.
+private enum float[2] toKeys = [800, 450 + 45 * unit], leave = [800, 450 + 79 * unit];
+// The key screen is 560 by 710, with its buttons of 125 by 24 at 14 from the bottom.
+private enum float low = 450 + 329 * unit;
 private enum float[2] reset = [800 - 203.5f * unit, low], unbind = [800 - 68.5f * unit, low], okay = [800 + 68.5f * unit, low],
     cancel = [800 + 203.5f * unit, low];
 
@@ -20,7 +20,7 @@ private enum { forward = 0, firstSlot = 7, dash = 19 }
 /// Rows of 20 from 42 below the top. Of each the last 150 units are the second key, and the 150 before a gap of 6 the first.
 private float[2] field(int command, int place)
 {
-    return [800 + (place ? 191 : 35) * unit, 450 + (-345 + 42 + 10 + 20 * command) * unit];
+    return [800 + (place ? 191 : 35) * unit, 450 + (-355 + 42 + 10 + 20 * command) * unit];
 }
 
 private void open(Table t)

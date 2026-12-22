@@ -13,7 +13,7 @@ package struct CastBar
 
     WidgetId root;
     State state;
-    private WidgetId bar, name, stopped, icon, spark, flash;
+    private WidgetId bar, name, stopped, icon, spark, flash, mark;
     private float hold = 0, shine = 0, alpha = 1;
     private bool shines;
 
@@ -22,7 +22,7 @@ package struct CastBar
         this.root = root;
         bar = ui.part(root, "bar");
         name = ui.part(root, "text");
-        static foreach (part; ["stopped", "icon", "spark", "flash"])
+        static foreach (part; ["stopped", "icon", "spark", "flash", "mark"])
             mixin(part) = ui.part(root, part);
     }
 
@@ -38,7 +38,7 @@ package struct CastBar
         alpha = 1;
         ui[bar].share = 1;
         ui[bar].colour = colour;
-        ui[spark].shown = false;
+        ui[spark].shown = ui[mark].shown = false;
         ui[name].shown = shines;
         ui[stopped].shown = !shines;
     }
@@ -56,6 +56,8 @@ package struct CastBar
             ui[spark].offset = Vec2(share * ui[root].size.x, 2);
             ui[spark].shown = ui[name].shown = true;
             ui[stopped].shown = false;
+            ui[mark].shown = cast_.standFrom > 0 && cast_.standFrom < 1;
+            ui[mark].offset = Vec2(cast_.standFrom * ui[root].size.x, 0);
             shine = 0;
             alpha = 1;
         }

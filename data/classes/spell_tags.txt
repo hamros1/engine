@@ -11,3 +11,12 @@ id = 14
 
 [living_weapon_beam]
 id = 15
+
+[living_weapon_lunge]
+id = 16
+
+[living_weapon_harden]
+id = 17
+
+[living_weapon_burst]
+id = 18

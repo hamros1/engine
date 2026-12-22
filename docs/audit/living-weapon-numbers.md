@@ -99,7 +99,7 @@ If a queued Dash or Lunge and a hit that throws are due in the same step, the hi
 
 ## 6. Talents
 
-**Not built.** One of two in each row, agreed in [DESIGN.md](../DESIGN.md#the-first-class-the-living-weapon).
+**Built 22 December 2026,** except Lunge to an ally. Rows open at 0 s (attack), 20 s (defence) and 40 s (movement): ours. One of two in each row, agreed in [DESIGN.md](../DESIGN.md#the-first-class-the-living-weapon).
 
 | Talent | WoW spell | Start with |
 |---|---|---|
@@ -108,14 +108,14 @@ If a queued Dash or Lunge and a hit that throws are due in the same step, the hi
 | Caster: Lunge to an ally | Intervene 3411 | 8 to 25 yards |
 | Impale is faster | Improved Slam 12862 | 0.5 s less |
 | Impale hits harder on bleeding targets | Rend and Tear 51269 | + 20% |
-| Beam can be charged while moving | None in 3.3.5a | Ours |
+| Beam can be charged while moving | None in 3.3.5a | The first 50% of the cast. Ours |
 | Beam hits harder on infested targets | Fire and Brimstone 47270 | + 10% |
 | Melee: Harden heals | None close | 5% of maximum health. Ours |
-| Melee: when an opponent breaks Harden, you get back the Energy that Lash costs | Shield of Runes 62274, 62277 | 25 Energy. Only when the absorb is used up, not when the 5 s are over. Ours. The user changed this on 21 December 2026 |
+| Melee: when an opponent breaks Harden, you get back the Energy that Lash costs | Shield of Runes 62274, 62277 | 1 growth. Only when the absorb is used up, not when the 5 s are over. Ours. The user changed this on 21 December 2026 |
 | Caster: Harden stops interrupts | Aura Mastery 31821 | While Harden lasts |
-| Caster: Burst roots instead of slowing | Frost Nova 42917 | 8 s, ends after some damage, diminishing returns |
+| Caster: Burst roots instead of slowing | Frost Nova 42917 | 8 s, ends after damage of 10% of maximum health, diminishing returns |
 
-**Open:** Lunge to an ally does nothing in 1v1. Energy is gone, so the Harden talent needs a new answer: one growth instead of 25 Energy?
+**Open:** Lunge to an ally does nothing in 1v1, so the caster's movement row has one choice until there are teams. Steady Armour helps only if Harden is pressed before the cast.
 
 ## 7. What it comes to
 
@@ -184,10 +184,9 @@ Freezing and shaking happen only on the screen: the server never waits, and cont
 
 | Needed | For |
 |---|---|
-| Tables `specs` and `talents`, the choice in the messages, a check by the server | Choosing spec and talents |
+| Choosing the spec, checked by the server | Both specs as one class |
 | Something that happens once below a share of health | Last stand |
-| Charges for Lunge (stored uses exist, for Shard) | Talent, both specs |
-| Casting while moving; immunity to interrupts; something that happens when an absorb is used up; healing oneself; a target that is an ally | Talents |
+| A target that is an ally | Talent, healer |
 
 **Order,** set by the user; it is played after each step. Built: rows, visible effects, procs and stored Shards, tooltips, Lunge, Dash, throws, Strain and both ultimates. Next: see [ROADMAP](../ROADMAP.md). Last stand waits until the user has played with Strain.
 

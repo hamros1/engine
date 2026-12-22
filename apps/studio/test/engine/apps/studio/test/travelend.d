@@ -69,7 +69,7 @@ unittest // Both links, Pin on the seventh step. No additional advance after not
             pair.run(5);
             assert(abs(owner.state.body_.position.x - x - 13.898182f) < 0.001f);    // 21
         }
-        pair.run(delay ? 4 : 1);
+        pair.run(delay ? 10 : 1);       // under delay the first report is lost and comes again
         const server = pair.matches.stateOf(link.client.welcome.session);
         const stop = server.unit(UnitId(1)).body_.position;
         assert(abs(stop.x - x - (delay ? 3.750303f : 3.177580f)) < 0.001f);     // 8 ticks or 7

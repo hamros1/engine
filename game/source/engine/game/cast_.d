@@ -37,7 +37,7 @@ bool needsMovementDecision(const World world, const ref Unit caster, SpellId id,
             return false;
     }
     const spell = world.rules.spell(id);
-    return spell.castBreaks.has(CastBreak.move) && timesOf(world, caster, spell).castMs &&
+    return mustStand(world, caster, spell) &&
         (caster.body_.medium == Medium.air || canTakeOff(world.map, world.rules.movement,
             caster.body_, limitsOf(world, caster)));
 }
@@ -90,7 +90,7 @@ Cast updateCast(World world, ref Unit caster) @safe
     if (caster.isCasting)
     {
         const cast_ = caster.cast_;
-        if ((caster.tookOff || caster.travelled || isMoving(world, caster)) && world.rules.spell(cast_.spell).castBreaks.has(CastBreak.move))
+        if ((caster.tookOff || caster.travelled || isMoving(world, caster)) && standsNow(world, caster))
             stopCast(world, caster, caster.id);
         else if (cast_.ends <= world.now)
         {
@@ -181,10 +181,32 @@ CastFailure whyNot(const World world, const ref Unit caster, SpellId id, UnitId 
         if (!displace(world, trial, *effect, targetId, 0, travelInput))
             return CastFailure.cannotMove;
     }
-    if (spell.castBreaks.has(CastBreak.move) && (isMoving(world, caster) || (afterMovement && (caster.tookOff || caster.travelled)))
-        && timesOf(world, caster, spell).castMs)
+    if (finishing ? isMoving(world, caster) && standsNow(world, caster)
+        : (isMoving(world, caster) || afterMovement && (caster.tookOff || caster.travelled)) && mustStand(world, caster, spell))
         return CastFailure.moving;
     return whyTooDear(world, caster, spell);
+}
+
+/// Does this spell have a wind-up that one must stand still for from its first moment?
+bool mustStand(const World world, const ref Unit caster, const ref SpellDef spell) @safe
+{
+    return spell.castBreaks.has(CastBreak.move) && movingShare(world, caster, spell) <= 0 && timesOf(world, caster, spell).castMs;
+}
+
+/// How much of the cast allows steps, in percent.
+double movingShare(const World world, const ref Unit caster, const ref SpellDef spell) @safe
+{
+    return modified(world.rules, caster, spell, SpellProperty.movingShare, 0);
+}
+
+/// Has the running cast come to the part that a step breaks?
+bool standsNow(const World world, const ref Unit caster) @safe
+{
+    const spell = world.rules.spell(caster.cast_.spell);
+    if (!spell.castBreaks.has(CastBreak.move))
+        return false;
+    const left = caster.cast_.ends - world.now;
+    return left.count * 100 <= caster.cast_.length.count * (100 - movingShare(world, caster, spell));
 }
 
 /// What the caster alone stands in the way with, whatever the target, the cooldowns and a cast that still runs. For the look of a button.

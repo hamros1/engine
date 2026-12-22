@@ -2,42 +2,66 @@
 module engine.game.uses;
 
 import engine.core.time : fromMs, Tick;
-import engine.game.defs : SpellDef, SpellId;
+import engine.game.defs;
+import engine.game.modifiers : modified;
+import engine.game.rules : Rules;
 import engine.game.unit : Stored, Unit;
 import engine.game.world : World;
 
-Stored stored(const ref Unit unit, const ref SpellDef spell) @safe
+@safe:
+
+/// How many the unit can store. Like its stats this is worked out again when an aura comes or goes.
+ubyte mostUses(const ref Unit unit, const ref SpellDef spell)
 {
-    return unit.uses.get(spell.id, Stored(spell.maxUses));
+    return cast(ubyte)(spell.maxUses + unit.moreUses.get(spell.id, ubyte(0)));
 }
 
-void spendUse(World world, ref Unit unit, const ref SpellDef spell) @safe
+ubyte[SpellId] countMoreUses(const Rules rules, const ref Unit unit)
+{
+    ubyte[SpellId] more;
+    foreach (ref spell; rules.tables.spells)
+        if (spell.maxUses && spell.tags.length)
+            if (const extra = cast(ubyte) modified(rules, unit, spell, SpellProperty.maxUses, 0))
+                more[spell.id] = extra;
+    return more;
+}
+
+Stored stored(const ref Unit unit, const ref SpellDef spell)
+{
+    return unit.uses.get(spell.id, Stored(mostUses(unit, spell)));
+}
+
+void spendUse(World world, ref Unit unit, const ref SpellDef spell)
 {
     if (!spell.maxUses)
         return;
     auto left = stored(unit, spell);
     assert(left.count);
-    if (left.count == spell.maxUses)
+    if (left.count == mostUses(unit, spell))
         left.next = world.now + fromMs(spell.rechargeMs);
     --left.count;
     unit.uses[spell.id] = left;
 }
 
 /// An extra use leaves a running timer alone unless it fills the store.
-void restoreUse(ref Unit unit, const ref SpellDef spell) @safe
+void restoreUse(ref Unit unit, const ref SpellDef spell)
 {
+    const most = mostUses(unit, spell);
     if (auto left = spell.id in unit.uses)
-        if (left.count < spell.maxUses && ++left.count == spell.maxUses)
+        if (left.count < most && ++left.count == most)
             left.next = Tick.init;
 }
 
 /// Before this tick's commands, like an ordinary cooldown ending now.
-void recharge(World world, ref Unit unit) @safe
+void recharge(World world, ref Unit unit)
 {
     foreach (id, ref left; unit.uses)
+    {
+        const spell = world.rules.spell(id);
+        const most = mostUses(unit, spell);
         if (left.next.number && left.next <= world.now)
-        {
-            const spell = world.rules.spell(id);
-            left.next = ++left.count == spell.maxUses ? Tick.init : left.next + fromMs(spell.rechargeMs);
-        }
+            left.next = ++left.count == most ? Tick.init : left.next + fromMs(spell.rechargeMs);
+        else if (!left.next.number && left.count < most)
+            left.next = world.now + fromMs(spell.rechargeMs);       // there is room for more than before
+    }
 }

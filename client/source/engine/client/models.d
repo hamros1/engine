@@ -9,7 +9,7 @@ import engine.core.math : length, Vec4;
 import engine.core.table : Key, MaxLength, Numbered, Optional, Ref, Table;
 import engine.core.time : Tick, ticksPerSecond;
 import engine.game.auras : hasAura;
-import engine.game.cast_ : freeFrom, whyUnusable;
+import engine.game.cast_ : freeFrom, movingShare, whyUnusable;
 import engine.game.defs;
 import engine.game.events;
 import engine.game.rules : Rules;
@@ -232,7 +232,8 @@ final class Models
         screen.player.cast_ = CastView.init;
         if (shown.spell)
         {
-            screen.player.cast_ = CastView(true, "", "", cast(float) shown.filled(now), 1);
+            screen.player.cast_ = CastView(true, "", "", cast(float) shown.filled(now), 1,
+                movingShare(world, world.unit(own), world.rules.spell(shown.spell)) / 100);
             if (const look = looks.spell(shown.spell))
             {
                 screen.player.cast_.name = look.title;
@@ -277,6 +278,7 @@ final class Models
             if (id)
                 screen.slots[i] = slotOf(world, unit, targets.length ? targets[i] : target, id, includeGlobal);
         screen.book = bookOf(world.rules, unit.class_, unit.level);
+        screen.talents = talentsOf(world, unit);
         return screen;
     }
 
@@ -290,6 +292,26 @@ final class Models
                     book ~= BookView(row.spell.value, look.title, look.picture, rules.isPassive(row.spell),
                         rules.directionalSpell(class_, level) == row.spell);
         return book;
+    }
+
+    private TalentRowView[] talentsOf(const World world, const ref Unit unit)
+    {
+        import engine.game.talents : opensAt;
+        import std.algorithm : canFind;
+        TalentRowView[] rows;
+        foreach (ref row; world.rules.tables.talentRows)
+        {
+            const opens = opensAt(world.rules, row.id);
+            TalentRowView view = {opensIn: opens > world.now ? secondsTo(world, opens) : 0};
+            foreach (ref talent; world.rules.tables.talents)
+                if (talent.class_ == unit.class_ && talent.row == row.id)
+                    if (const look = looks.spell(talent.spell))
+                        view.options ~= TalentView(talent.id.value, talent.spell.value, look.title, look.picture,
+                            unit.talents.canFind(talent.id), unit.planned.canFind(talent.id));
+            if (view.options.length)
+                rows ~= view;
+        }
+        return rows;
     }
 
     /// The ability that this class calls so. Large and small letters are the same, as in WoW.
@@ -375,6 +397,7 @@ final class Models
             }
             // a cast that damage delays goes back, as in WoW, and does not get longer
             view.cast_.done = total - secondsTo(world, unit.cast_.ends);
+            view.cast_.standFrom = movingShare(world, unit, world.rules.spell(unit.cast_.spell)) / 100;
         }
         foreach (ref aura; unit.auras)
         {
@@ -434,9 +457,9 @@ final class Models
     {
         const spell = world.rules.spell(id);
         SlotView slot = {there: true, glows: lit(world, unit, spell)};
-        if (spell.maxUses)
+        import engine.game.uses : mostUses, stored;
+        if (mostUses(unit, spell) > 1)          // one alone is an ordinary cooldown
         {
-            import engine.game.uses : stored;
             import std.conv : text;
             slot.uses = text(stored(unit, spell).count);
         }

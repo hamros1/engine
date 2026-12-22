@@ -479,6 +479,18 @@ offset = 0, 28
 picture = interface/castingbar/ui-castingbar-flash
 adds = true
 
+# From here on a step breaks the cast. Ours
+[castBar_mark]
+screen = castBar
+name = mark
+kind = picture
+layer = overlay
+hidden = true
+size = 2, 13
+point = center
+at = left
+colour = white
+
 [targetCast_root]
 screen = targetCast
 name = root
@@ -572,6 +584,18 @@ point = top
 offset = 0, 20
 picture = interface/castingbar/ui-castingbar-flash-small
 adds = true
+
+# From here on a step breaks the cast. Ours
+[targetCast_mark]
+screen = targetCast
+name = mark
+kind = picture
+layer = overlay
+hidden = true
+size = 2, 10
+point = center
+at = left
+colour = white
 
 [actionBar_root]
 screen = actionBar
@@ -1153,7 +1177,7 @@ kind = frame
 strata = dialog
 hidden = true
 clickable = true
-size = 195, 188
+size = 195, 222
 point = center
 
 [menu_edge]
@@ -1193,13 +1217,22 @@ point = top
 offset = 0, -42
 text = Spellbook
 
+[menu_talents]
+screen = menu
+name = talents
+kind = frame
+size = 144, 24
+point = top
+offset = 0, -76
+text = Talents
+
 [menu_macros]
 screen = menu
 name = macros
 kind = frame
 size = 144, 24
 point = top
-offset = 0, -76
+offset = 0, -110
 text = Macros
 
 [menu_keys]
@@ -1208,7 +1241,7 @@ name = keys
 kind = frame
 size = 144, 24
 point = top
-offset = 0, -110
+offset = 0, -144
 text = Key bindings
 
 [menu_leave]
@@ -1217,7 +1250,7 @@ name = leave
 kind = frame
 size = 144, 24
 point = top
-offset = 0, -144
+offset = 0, -178
 text = Leave
 
 [keys_root]
@@ -1227,7 +1260,7 @@ kind = frame
 strata = dialog
 hidden = true
 clickable = true
-size = 560, 690
+size = 560, 710
 point = center
 
 [keys_edge]
@@ -1955,3 +1988,145 @@ hidden = true
 point = center
 style = medium
 text = ?
+
+# The talents. The window grows with its rows, and each choice is a bookEntry. All ours.
+[talents_root]
+screen = talents
+name = root
+kind = frame
+strata = high
+hidden = true
+clickable = true
+size = 372, 40
+point = right
+offset = -16, 0
+
+[talents_edge]
+screen = talents
+name = edge
+kind = picture
+fill = true
+colour = grey
+
+[talents_back]
+screen = talents
+name = back
+kind = picture
+layer = border
+point = topLeft
+offset = 1, -1
+point2 = bottomRight
+offset2 = -1, 1
+colour = panel
+
+[talents_title]
+screen = talents
+name = title
+kind = text
+layer = artwork
+point = top
+offset = 0, -14
+style = medium
+text = Talents
+
+[talents_choose]
+screen = talents
+name = choose
+kind = text
+hidden = true
+point = top
+style = small
+text = Choose one
+
+[talents_opens]
+screen = talents
+name = opens
+kind = text
+hidden = true
+point = top
+style = small
+text = Opens in %s s. You can choose now
+
+[talents_done]
+screen = talents
+name = done
+kind = text
+hidden = true
+point = top
+style = small
+text = Decided for this match
+
+[talents_chosen]
+screen = talents
+name = chosen
+kind = text
+hidden = true
+point = top
+style = small
+text = Yours
+
+[talents_planned]
+screen = talents
+name = planned
+kind = text
+hidden = true
+point = top
+style = small
+text = Waits for its row
+
+[talentHead_root]
+screen = talentHead
+name = root
+kind = frame
+strata = high
+size = 344, 24
+point = topLeft
+offset = 14, 0
+
+[talentHead_line]
+screen = talentHead
+name = line
+kind = text
+layer = artwork
+point = left
+style = small
+side = left
+
+# Over the action bar while a row is open and undecided.
+[talentCall_root]
+screen = talentCall
+name = root
+kind = frame
+strata = high
+hidden = true
+clickable = true
+size = 170, 26
+point = bottom
+offset = 0, 150
+
+[talentCall_edge]
+screen = talentCall
+name = edge
+kind = picture
+fill = true
+colour = title
+
+[talentCall_back]
+screen = talentCall
+name = back
+kind = picture
+layer = border
+point = topLeft
+offset = 1, -1
+point2 = bottomRight
+offset2 = -1, 1
+colour = panel
+
+[talentCall_line]
+screen = talentCall
+name = line
+kind = text
+layer = artwork
+point = center
+style = medium
+text = Choose a talent

@@ -197,6 +197,9 @@ struct Unit
     Tick globalCooldownEnds;
     Cooldown[] cooldowns;
     Stored[SpellId] uses;
+    ubyte[SpellId] moreUses;        /// from talents, on top of the spell's own
+    TalentId[] talents;             /// in the order in which they came into force
+    TalentId[] planned;             /// chosen for rows that are still closed
     Tick[School.max + 1] lockedUntil;
     Diminishing[] diminishing;
 

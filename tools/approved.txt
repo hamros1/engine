@@ -97,6 +97,19 @@ living_weapon_open_core
 living_weapon_wall_hit
 living_weapon_grab
 living_weapon_piece
+living_weapon_daze
+living_weapon_mend
+living_weapon_burst_root
+living_weapon_twin_lunge
+living_weapon_crippling_lunge
+living_weapon_fast_impale
+living_weapon_cruel_impale
+living_weapon_mending_armour
+living_weapon_patient_armour
+living_weapon_walking_beam
+living_weapon_hungry_beam
+living_weapon_steady_armour
+living_weapon_rooting_burst
 
 [long files]        # longer than 500 lines. They may only shrink
 apps/rehearse/test/engine/apps/rehearse/test/world.d 1746

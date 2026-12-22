@@ -335,7 +335,7 @@ unittest // Both views get the stacks. Only the owner learns the serial timer.
         auto link = pair.connections[0];
         const left = stored(link.view.world.unit(first), link.view.world.rules.spell(shard));
         assert(left.count == 2 && left.next > link.view.world.now);
-        assert(!pair.connections[1].client.world.uses.length);
+        assert(shard !in pair.connections[1].client.world.uses);
         foreach (view; pair.connections)
             assert(on(view.view.world, first, fast).id);
         pair.run(165);

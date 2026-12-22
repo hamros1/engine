@@ -244,6 +244,8 @@ private void land(World world, ref Projectile shot, bool triggered) @safe
             continue;
         if (effect.kind == EffectKind.restoreUse || effect.kind == EffectKind.resetCooldown && effect.atMaxStacks)
             continue; // dispatched by a tick or a change of stack count
+        if (effect.aura == AuraKind.speedDown && shot.impact.amounts[i] <= 0)
+            continue; // a talent took the slow away
         if (effect.kind == EffectKind.applyAura)
             auraEffects ~= AuraEffect(effect.id, shot.impact.amounts[i]);
         else

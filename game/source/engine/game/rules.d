@@ -93,6 +93,30 @@ final class Rules
         return null;
     }
 
+    /// Null for a number that is nobody's: it can come from a player.
+    const(TalentDef)* findTalent(TalentId id) const pure
+    {
+        foreach (i, ref row; tables.talents)
+            if (row.id == id)
+                return &tables.talents[i];
+        return null;
+    }
+
+    ref const(TalentDef) talent(TalentId id) const pure
+    {
+        if (const found = findTalent(id))
+            return *found;
+        throw new RulesException(text("no talent ", id.value));
+    }
+
+    ref const(TalentRowDef) talentRow(TalentRowId id) const pure
+    {
+        foreach (ref row; tables.talentRows)
+            if (row.id == id)
+                return row;
+        throw new RulesException(text("no talent row ", id.value));
+    }
+
     bool exists(SpellId id) const pure
     {
         return (id in spellAt) !is null;
@@ -294,8 +318,8 @@ final class Rules
             require(row.aura != AuraKind.periodicDamage || row.periodMs > 0 && spell.durationMs >= row.periodMs,
                 where ~ "needs a period no longer than the duration");
             const modifier = row.aura == AuraKind.modifierFlat || row.aura == AuraKind.modifierPercent;
-            require((modifier || row.kind == EffectKind.resetCooldown || row.aura == AuraKind.treatsFrozen) == (row.affects.length > 0),
-                where ~ "modifiers, resetCooldown and treatsFrozen need affects");
+            require((modifier || row.kind == EffectKind.resetCooldown || row.aura == AuraKind.treatsFrozen || row.aura == AuraKind.uninterrupted) == (row.affects.length > 0),
+                where ~ "modifiers, resetCooldown, treatsFrozen and uninterrupted need affects");
             require(!row.atMaxStacks || spell.maxStacks > 1 && (modifier || row.kind == EffectKind.resetCooldown),
                 where ~ "atMaxStacks needs a stacking modifier or resetCooldown");
             require(row.kind != EffectKind.restoreUse || procsOf(row.spell).canFind!(p => p.on.has(ProcOn.periodic)),
@@ -329,13 +353,18 @@ final class Rules
                 require(spell(row.trigger).maxUses && effectsOf(row.spell).canFind!(e => e.kind == EffectKind.restoreUse)
                     && effectsOf(row.spell).canFind!(e => e.aura == AuraKind.periodicDamage),
                     where ~ "periodic needs a tick, restoreUse and a spell with stored uses");
+            require(!row.on.has(ProcOn.broken) || !effectsOf(row.trigger).canFind!(e => e.targets.shape != Shape.caster),
+                where ~ "a broken shield sets off only what its owner gets");
             require(!row.requiresAura || row.on.has(ProcOn.spell), where ~ "requiresAura needs on = spell");
-            require(hands || row.on.has(ProcOn.periodic) || row.on.has(ProcOn.spell), where ~ "needs on");
-            require(row.on.has(ProcOn.spell) == (row.tags.length > 0), where ~ "on = spell, and only that, needs tags");
+            require(hands || row.on.has(ProcOn.periodic) || row.on.has(ProcOn.spell) || row.on.has(ProcOn.broken), where ~ "needs on");
+            require((row.on.has(ProcOn.spell) || row.on.has(ProcOn.broken)) == (row.tags.length > 0), where ~ "on = spell or broken, and only that, needs tags");
             require(row.perMinute == 0 || hands && !row.on.has(ProcOn.spell), where ~ "perMinute is for weapons");
             require(!row.fromTriggered || spell(row.trigger).tags.length == 0,
                 where ~ "what a triggered spell triggers may have no tags, or it could go on for ever");
         }
+        foreach (ref row; tables.talents)
+            require(isPassive(row.spell) && talentRow(row.row).id && !tables.classSpells.canFind!(known => known.spell == row.spell),
+                text("talent ", row.id.value, " needs a passive spell that nobody has already"));
         bool[ClassId] bound;
         foreach (ref row; tables.classSpells)
             if (auto effect = displacement(row.spell))

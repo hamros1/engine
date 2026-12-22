@@ -9,6 +9,7 @@ globalCooldownMs = 1000
 flags = meleeRange, facesTarget, startsAttack
 
 [living_weapon_rend]  # Rake 48574, without combo points. Free is ours
+state = bleeding
 id = 54
 schools = physical
 defense = melee
@@ -55,6 +56,7 @@ durationMs = 5000
 flags = meleeRange, facesTarget, startsAttack
 
 [living_weapon_infest]  # Corruption 47813. Free is ours.
+state = infested
 id = 58
 spreadRadius = 10  # Ours, on death
 schools = nature
@@ -77,6 +79,7 @@ flags = facesTarget, silenceable
 castBreaks = move, damageDelays
 
 [living_weapon_burst]  # Blast Wave 42945, without knockback. The cost is ours
+tags = living_weapon_burst
 id = 60
 schools = nature
 defense = magic
@@ -103,6 +106,7 @@ range = 30
 flags = facesTarget, silenceable
 
 [living_weapon_harden]  # Anti-Magic Shell 48707, Ice Barrier 43039, Barkskin 22812. Physical and the cost, all there is, are ours.
+tags = living_weapon_harden
 id = 62
 schools = physical
 power = growths
@@ -149,20 +153,24 @@ durationMs = 10000
 maxStacks = 3
 
 [living_weapon_melee_lunge]  # Feral Charge 16979. Free, centre distances and the hold instead of its root are ours.
+tags = living_weapon_lunge
 id = 68
 schools = physical
 minRange = 5
 range = 25
-cooldownMs = 15000
+maxUses = 1  # A cooldown that a talent can store twice
+rechargeMs = 15000
 globalCooldownMs = 0
 durationMs = 600  # Ours, the longest flight. The hold ends when the path does
 flags = facesTarget, centreRange
 
 [living_weapon_caster_lunge]  # Feral Charge 16979. Free, centre distances and no hostile effects are ours.
+tags = living_weapon_lunge
 id = 69
 schools = physical
 range = 25
-cooldownMs = 15000
+maxUses = 1  # A cooldown that a talent can store twice
+rechargeMs = 15000
 globalCooldownMs = 0
 flags = facesTarget, centreRange
 
@@ -207,3 +215,73 @@ schools = physical
 [living_weapon_piece]  # Ours. What a piece of a broken Harden gives to its owner.
 id = 75
 schools = physical
+
+# What talents set off, and the talents. All numbers are first tries from docs/audit/living-weapon-numbers.md, section 6.
+
+[living_weapon_daze]  # Dazed 50259
+id = 76
+schools = physical
+mechanic = snare
+durationMs = 3000
+
+[living_weapon_mend]  # Ours
+id = 77
+schools = physical
+
+[living_weapon_burst_root]  # Frost Nova 42917, with the emulators' estimate of the damage that ends it. It cannot miss once the Burst has hit
+id = 78
+schools = nature
+mechanic = root
+diminishing = root
+durationMs = 8000
+breakDamageShare = 0.1
+
+[living_weapon_twin_lunge]  # Ours
+id = 79
+schools = physical
+flags = passive
+
+[living_weapon_crippling_lunge]  # Ours
+id = 80
+schools = physical
+flags = passive
+
+[living_weapon_fast_impale]  # Improved Slam 12862
+id = 81
+schools = physical
+flags = passive
+
+[living_weapon_cruel_impale]  # Rend and Tear 51269
+id = 82
+schools = physical
+flags = passive
+
+[living_weapon_mending_armour]  # Ours
+id = 83
+schools = physical
+flags = passive
+
+[living_weapon_patient_armour]  # Shield of Runes 62274 for the idea
+id = 84
+schools = physical
+flags = passive
+
+[living_weapon_walking_beam]  # Ours
+id = 85
+schools = physical
+flags = passive
+
+[living_weapon_hungry_beam]  # Fire and Brimstone 47270
+id = 86
+schools = physical
+flags = passive
+
+[living_weapon_steady_armour]  # Aura Mastery 31821 for the idea
+id = 87
+schools = physical
+flags = passive
+
+[living_weapon_rooting_burst]  # Ours
+id = 88
+schools = physical
+flags = passive

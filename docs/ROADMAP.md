@@ -44,7 +44,7 @@ Then each row below is a small batch of its own.
 3. **Part A built 22 December 2026, to be played:** the spellbook, and abilities that can be moved on the bar. **Part B built, to be played:** macros, with a window from the Escape menu.
 4. **Built 22 December 2026, to be played:** Impale and Open Core against a wall, Overgrowth grabs, Harden fills Strain.
 5. **Built 22 December 2026, to be played, ground zones, first half:** Open Core as a line, the pieces of a broken Harden.
-6. Talents: the window and the choices during a match, with a Beam that starts while moving and patient armour.
+6. **Built 22 December 2026, to be played:** talents. N opens the window. Rows open at 0, 20 and 40 s. The caster's Lunge to an ally waits for step 10.
 7. The fight interface, from the addons in [IDEAS.md](IDEAS.md): frames for allies and enemies, stuns and roots, diminishing returns, casts. Here the bar itself also becomes movable.
 8. Tethers and charges: the snapping tether, The Hunt, Break free.
 9. Heat, and with it the first new character: the machine body, melee.

@@ -171,10 +171,10 @@ unittest // no positive distance, no payment. A later obstruction consumes the l
     w.unit(other).body_.position.x = -10;
     assert(whyNot(w, *a, SpellId(69), other, false) == CastFailure.cannotMove);
     play(w, 1, use(first, 69));
-    assert(!a.cooldowns.length);
+    assert(!a.uses.length);
     a.body_.position.x = -21;
     play(w, 1, use(first, 69));
-    assert(a.cooldowns.length == 1 && !a.body_.travel.remaining);
+    assert(a.uses.length == 1 && !a.body_.travel.remaining);
     assert(abs(a.body_.position.x + 21.666667) < 0.0001);
 }
 

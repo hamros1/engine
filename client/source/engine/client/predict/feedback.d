@@ -3,7 +3,7 @@ module engine.client.predict.feedback;
 
 import engine.client.state : ClientState, Picture;
 import engine.client.view.track : Track;
-import engine.game.cast_ : mayQueue, needsMovementDecision, timesOf, whyNot;
+import engine.game.cast_ : mustStand, mayQueue, needsMovementDecision, timesOf, whyNot;
 import engine.game.control : MoveInput, travels;
 import engine.game.defs : CastBreak, SpellFlag, SpellId;
 import engine.game.events;
@@ -104,14 +104,14 @@ struct Feedback
             (pendingRelease ? reason == CastFailure.moving : reason == CastFailure.none))
         {
             const row = world.rules.spell(spell);
-            if (row.castBreaks.has(CastBreak.move) && timesOf(world, caster, row).castMs)
+            if (mustStand(world, caster, row))
                 stop = stopInput;
         }
         if (disputed || boundary)
         {
             const row = world.rules.spell(spell);
             if (displacement || world.rules.needsTarget(spell) ||
-                (row.castBreaks.has(CastBreak.move) && timesOf(world, caster, row).castMs))
+                mustStand(world, caster, row))
             {
                 message = client.press(spell, number, 0, 0, true);
                 message.stopInput = stop;

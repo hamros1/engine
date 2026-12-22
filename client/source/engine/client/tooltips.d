@@ -4,6 +4,7 @@ module engine.client.tooltips;
 import engine.client.models : Looks, Models;
 import engine.core.ids : Id;
 import engine.core.table : Key, MaxLength, Numbered, Ref, Table;
+import engine.core.flags : Flags;
 import engine.core.time : toMs;
 import engine.game.amounts : AmountRange, amountRange, cooldownMs, baseAuraAmount, periods;
 import engine.game.auras : durationMs;
@@ -265,6 +266,11 @@ final class Tooltips
                 break;
             default:
                 const parts = key.findSplit(".");
+                if (parts[0] == "sets")         // what its proc sets off
+                {
+                    enforce(rules.procsOf(spell.id).length == 1, "no proc");
+                    return value(parts[2], rules.spell(rules.procsOf(spell.id)[0].trigger), unit, false);
+                }
                 const effects = rules.effectsOf(spell.id);
                 const index = parts[0].to!uint;
                 enforce(index && index <= effects.length, "missing effect " ~ parts[0]);
@@ -277,6 +283,13 @@ final class Tooltips
                     return value(inner, rules.spell(effect.triggerSpell), unit, false);
                 if (field == "period")
                     return seconds(effect.periodMs);
+                if (field == "change" && effect.min)
+                {
+                    // What a talent changes, without its sign: the sentence says which way.
+                    const much = effect.min < 0 ? -effect.min : effect.min;
+                    return effect.property == SpellProperty.castTime && effect.aura == AuraKind.modifierFlat ? seconds(cast(uint) much)
+                        : effect.property == SpellProperty.maxUses ? text(much) : text(much, "%");
+                }
                 if (field == "travelDistance" && effect.travelDistance)
                     return text(effect.travelDistance, " yards");
                 if (field == "sooner" && effect.kind == EffectKind.hastenPower)
@@ -312,7 +325,7 @@ final class Tooltips
                         }
                     }
                     else
-                        amount = amountRange(rules, unit, spell, effect, points, TargetState.any, field == "bonus");
+                        amount = amountRange(rules, unit, spell, effect, points, Flags!TargetState.init, field == "bonus");
                     const count = field == "total" ? periods(spell, effect, points) : 1;
                     const low = cast(int) amount.low * count, high = cast(int) amount.high * count;
                     return text(low, high == low ? "" : text(" to ", high), field == "percent" ? "%" : "");

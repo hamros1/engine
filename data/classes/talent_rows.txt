@@ -1,0 +1,13 @@
+# Ours. The rows open for everybody at once, counted from the beginning of the match.
+
+[attack]
+id = 1
+opensMs = 0
+
+[defence]
+id = 2
+opensMs = 20000
+
+[movement]
+id = 3
+opensMs = 40000

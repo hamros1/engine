@@ -466,6 +466,19 @@ by the points spent. Growths are such a power. Rows only: `powers`, `spells`, `s
 **Who goes first in a step** turns round with every step: first to last, then last to first. So of any two units,
 however many there are, each goes before the other every second time.
 
+## Talents chosen during a match (ours)
+
+A `talents` row gives one class one passive spell in one row of `talent_rows`. There may be any number of rows, and of choices in each.
+What a talent does is effects and procs like any other passive; there is no code for a single one.
+
+- `ChooseTalent` may come at any time. A row opens for everybody `opensMs` after the start. Until then the choice is a plan
+  that can change. When the row is open the choice is final for the match. A dead unit gets it when it lives again.
+- Rows open at the start of a step, before anybody moves. The server checks class and row and ignores anything else.
+- `Unit.talents` are in force, `Unit.planned` wait. Everybody who knows the unit is told the first, and only the owner the second.
+- New for them: `movingShare` (for so many percent of its cast the caster may move; the client marks the place on the bar),
+  `uninterrupted`, `healPercent`, `maxUses` and `slow` as properties that can be modified, `state` on a modifier (only against a
+  frozen, bleeding or infested target) and the proc `broken` (a shield is used up).
+
 ## Places on the ground (ours)
 
 A `spell_zones` row lays down a circle or a line. WoW has areas that stay but no warnings, so both ways to begin are ours.

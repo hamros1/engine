@@ -8,13 +8,13 @@ import engine.core.flags : Flags;
 import engine.core.table : Key, Table;
 import engine.core.time : fromMs, Tick, Ticks, ticksPerSecond, toMs;
 import engine.game.collision : CollisionMap;
-import engine.game.defs : ClassId, Hand, ModeId, SpellId, Stat;
+import engine.game.defs : ClassId, Hand, ModeId, SpellId, Stat, TalentId;
 import Event = engine.game.events;
 import engine.game.events : AuraBlocked, AuraEnd, AuraRemoved, CastFailed, CastFailure, CastLaunched, CastStopped, Damaged, GameEvent, MatchEnded,
     Outcome, PowerGained, SpellLanded, UnitDied;
 import engine.game.rules : Rules;
 import engine.game.space : canSee, distance;
-import engine.game.step : CancelAuraAction = CancelAura, Command, StartAttack, step, StopAttack, StopCastingAction = StopCasting, UseSpell;
+import engine.game.step : CancelAuraAction = CancelAura, ChooseTalentAction = ChooseTalent, Command, StartAttack, step, StopAttack, StopCastingAction = StopCasting, UseSpell;
 import engine.game.unit : Travel, Body, Unit, UnitId, WaitingStop;
 import engine.game.world : World;
 import engine.protocol;
@@ -113,12 +113,7 @@ final class Area
         if (own.comboPoints || own.nextPower.number)
             sendVitals(who, who, own);
         refresh(who, appeared, null, null);
-        tellGround(who, true);
-    }
-
-    private void tellGround(UnitId who, bool everything)
-    {
-        ground.tell(everything, world, (unit) => known(who, unit), (message) => send(who, message), (message) => send(who, message));
+        ground.tell(true, world, unit => known(who, unit), message => send(who, message), message => send(who, message));
     }
 
     /// The unit stays, and stands.
@@ -188,6 +183,11 @@ final class Area
     void receive(UnitId who, const Wire.CancelAura message)
     {
         ask(who, CancelAuraAction(SpellId(message.spell)));
+    }
+
+    void receive(UnitId who, const Wire.ChooseTalent message)
+    {
+        ask(who, ChooseTalentAction(TalentId(message.talent)));
     }
 
     void receive(UnitId who, const SetTarget message)
@@ -265,7 +265,9 @@ final class Area
                         change.stacks, change.remainingMs, change.durationMs, change.tickDamage));
         if (appeared.canFind(true))
             refresh(who, appeared, events, changes);
-        tellGround(who, false);
+        ground.tell(false, world, unit => known(who, unit), message => send(who, message), message => send(who, message));
+        foreach (news; player.talents.changes(world, who, unit => player.told[unit.value - 1].known))
+            send(who, news);
         // Death can reveal a hidden unit. Its spawn already reported zero health.
         const sawDeath = matchChanged && events.canFind!((ref event) => event.match!(
             (const UnitDied died) => knows(who, died.unit), (const _) => false));
@@ -477,12 +479,7 @@ final class Area
 
     private MatchState stateOfMatch()
     {
-        const phase = world.ended ? MatchPhase.over : world.now.number ? MatchPhase.running : MatchPhase.waiting;
-        uint left;
-        foreach (ref row; world.rules.tables.matchModes)
-            if (row.id == world.mode && row.limitMs)
-                left = msUntil(Tick.init + fromMs(row.limitMs), world.now);
-        return MatchState(now, phase, fitting!ushort((long(left) + 999) / 1000), winner, deaths.dup);
+        return MatchState(now, phaseOf(world), secondsLeft(world), winner, deaths.dup);
     }
 
     // ---- small things

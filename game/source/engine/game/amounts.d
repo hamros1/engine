@@ -1,6 +1,7 @@
 /// The same arithmetic at launch and at either end of the range. Only a launch rolls.
 module engine.game.amounts;
 
+import engine.core.flags : Flags;
 import engine.core.random : Random;
 import engine.game.auras : durationMs;
 import engine.game.defs;
@@ -26,7 +27,7 @@ struct AmountRange
 private alias Roll = double delegate(double, double) @safe;
 
 AmountRange amountRange(const Rules rules, const ref Unit caster, const ref SpellDef spell,
-    const ref SpellEffectDef effect, ubyte points, TargetState state, bool bonus = false)
+    const ref SpellEffectDef effect, ubyte points, Flags!TargetState state, bool bonus = false)
 {
     return AmountRange(
         amountOf(rules, caster, spell, effect, points, state, (lo, hi) => lo, bonus),
@@ -41,7 +42,7 @@ AmountRange weaponRange(const Rules rules, const ref Unit unit, Hand hand, bool 
 }
 
 double amountOf(World world, const ref Unit caster, const ref SpellDef spell, const ref SpellEffectDef effect,
-    ubyte points, TargetState state)
+    ubyte points, Flags!TargetState state)
 {
     return amountOf(world.rules, caster, spell, effect, points, state, (lo, hi) => between(world.random, lo, hi), false);
 }
@@ -58,7 +59,7 @@ uint periods(const ref SpellDef spell, const ref SpellEffectDef effect, ubyte po
 
 /// The amount with everything that the caster adds. What the target takes off comes later.
 private double amountOf(const Rules rules, const ref Unit caster, const ref SpellDef spell, const ref SpellEffectDef effect,
-    ubyte points, TargetState state, scope Roll roll, bool bonus)
+    ubyte points, Flags!TargetState state, scope Roll roll, bool bonus)
 {
     const levels = max(0, (spell.maxLevel && caster.level > spell.maxLevel ? spell.maxLevel : caster.level) - spell.baseLevel);
     const attackPower = caster.stat(Stat.attackPower);
@@ -79,7 +80,7 @@ private double amountOf(const Rules rules, const ref Unit caster, const ref Spel
         amount += weaponDamage(rules, caster, Hand.main, true, roll);
     }
     else if (effect.kind != EffectKind.schoolDamage && !periodic)
-        return amount;
+        return effect.aura == AuraKind.speedDown ? modified(rules, caster, spell, SpellProperty.slow, amount) : amount;
     amount *= damageDoneFactor(rules, caster, spell.schools);
     return modified(rules, caster, spell, periodic ? SpellProperty.periodicDamage : SpellProperty.damage, amount, state);
 }
@@ -161,5 +162,5 @@ AmountRange baseAuraAmount(const Rules rules, const ref SpellDef spell, const re
             enforce(!(effect.attackPowerShare && depends(other.stat, Stat.attackPower))
                 && !(effect.spellPowerShare && depends(other.stat, Stat.spellPower)), "variable caster power");
     }
-    return amountRange(rules, source, spell, effect, 0, TargetState.any);
+    return amountRange(rules, source, spell, effect, 0, Flags!TargetState.init);
 }

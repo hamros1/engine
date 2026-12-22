@@ -11,11 +11,12 @@ import engine.game.defs : ClassDef, ClassId, DisplaceDirection, SpellDef, SpellF
 import engine.game.events : CastFailure;
 import engine.game.rules : Rules;
 import engine.game.space : canSee, limitsOf, mayAttack;
-import engine.game.step : Command, StopCasting, UseSpell;
+import engine.game.step : ChooseTalent, Command, StopCasting, UseSpell;
 import engine.game.unit : Unit, UnitId;
 import engine.game.world : World;
 import engine.game.zones : inside;
-import std.algorithm : any, max;
+import std.algorithm : any, filter, max;
+import std.array : array;
 import std.math : atan2, cos, PI, sin;
 
 @Table("practice") struct PracticeDef
@@ -62,6 +63,7 @@ final class Practice
     private Seen[] past;            /// the oldest first, never more than the reaction needs
     private bool answering;         /// an enemy's bar is being watched
     private int answerPercent;
+    private bool chosen;            /// its talents, in this match
     private bool hides;
     private Vec3 shelter;
     private int turn = 1;           /// the side on which it walks around things
@@ -106,7 +108,22 @@ final class Practice
         request = attempt = 0;
         cancelAt = Ticks.init;
         past = null;
-        feinted = answering = hides = false;
+        feinted = answering = hides = chosen = false;
+    }
+
+    /// One of each row, before anything else. It does not use up the dice for the fight.
+    private Command[] talents(const World world, const ref Unit unit)
+    {
+        chosen = true;
+        auto dice = random;
+        Command[] choices;
+        foreach (ref row; world.rules.tables.talentRows)
+        {
+            auto options = world.rules.tables.talents.filter!(talent => talent.class_ == unit.class_ && talent.row == row.id).array;
+            if (options.length)
+                choices ~= Command(unit.id, typeof(Command.action)(ChooseTalent(options[dice.below(cast(uint) options.length)].id)));
+        }
+        return choices;
     }
 
     Command[] think(const World world, UnitId self, UnitId enemy, bool fights)
@@ -114,6 +131,8 @@ final class Practice
         const unit = world.unit(self);
         if (!unit.alive)
             return null;
+        if (fights && !chosen)
+            return talents(world, unit);
         Seen seen;
         if (fights)
             seen = remember(world, unit, world.unit(enemy));

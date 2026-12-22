@@ -123,6 +123,13 @@ struct CancelAura
     uint spell;
 }
 
+/// Also for a row that is still closed. Then it waits.
+@ToServer(Opcode.chooseTalent) @OnChannel(Channel.reliable) @AllowedIn(State.inArea) @Rate(10)
+struct ChooseTalent
+{
+    uint talent;
+}
+
 @ToServer(Opcode.setTarget) @OnChannel(Channel.reliable) @AllowedIn(State.inArea) @Rate(20)
 struct SetTarget
 {
@@ -363,6 +370,16 @@ struct ZoneGone
     ushort by;                 /// who took it, or 0
 }
 
+/// All that this unit has now. Sent when that changes.
+@ToClient(Opcode.talents) @OnChannel(Channel.reliable) @AllowedIn(State.inArea)
+struct Talents
+{
+    uint tick;
+    ushort unit;
+    @MaxLength(16) uint[] active;
+    @MaxLength(16) uint[] planned;      /// for the player's own unit only
+}
+
 alias Messages = AliasSeq!(Hello, Refused, Welcome, Ping, Pong, Goodbye, MoveInput, CastSpell, StopCasting,
     SetAttack, CancelAura, SetTarget, EnterArea, SpawnUnit, RemoveUnit, Snapshot, Vitals, CastStarted,
-    CastEnded, CastAnswer, CombatHit, AuraChanged, MatchState, CastDelayed, Cooldowns, AreaReady, JumpResult, TravelPoint, ForcedOwner, ZoneAppeared, ZoneGone);
+    CastEnded, CastAnswer, CombatHit, AuraChanged, MatchState, CastDelayed, Cooldowns, AreaReady, JumpResult, TravelPoint, ForcedOwner, ZoneAppeared, ZoneGone, ChooseTalent, Talents);

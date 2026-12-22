@@ -1,0 +1,1 @@
+# WoW 3.3.5a chooses talents outside a fight, so the wow set has no rows. Its Rogue and Mage know theirs from class_spells.

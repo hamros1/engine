@@ -73,7 +73,8 @@ costPercent = 7
 cooldownMs = 25000
 durationMs = 8000
 breakDamageShare = 0.1
-flags = silenceable, freezes
+flags = silenceable
+state = frozen
 tags = mage_spells, mage_attacks, frost_attacks
 
 [counterspell]  # 2139

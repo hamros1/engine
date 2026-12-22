@@ -14,6 +14,7 @@ import engine.protocol.schema : Channel;
 import engine.server.cooldowns : Timers;
 import engine.server.intent : InputQueue;
 import engine.server.stops : StopEvidence;
+import engine.server.talents : TalentNews;
 import engine.server.translate;
 import std.algorithm : canFind, filter;
 import std.array : array;
@@ -59,6 +60,7 @@ package struct Player
     SpellId[] spells;
     Tick globalEnds;                    /// as last told
     Timers timers;
+    TalentNews talents;
     Outgoing[] outgoing;
 
 @safe:

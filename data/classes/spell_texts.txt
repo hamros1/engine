@@ -38,7 +38,7 @@ readyText = Gathers light twice as fast, then fires a beam that hits at once for
 
 [living_weapon_burst]
 spell = living_weapon_burst
-text = Spikes break out of the ground around you. Enemies within {1.radius} take {1.damage} damage and move {2.percent} slower for {duration}.
+text = Spikes break out of the ground around you. Enemies within {1.radius} take {1.damage} damage and move {2.change} slower for {duration}.
 auraText = Moving {2.percent} slower.
 
 [living_weapon_pin]
@@ -82,3 +82,63 @@ text = Charges a huge beam. {zone.lead} before it fires, its line lies still on 
 [living_weapon_wall_hit]
 spell = living_weapon_wall_hit
 auraText = Stunned by the wall.
+
+# Talents. The names are ours and can change.
+
+[living_weapon_twin_lunge]
+spell = living_weapon_twin_lunge
+text = You can store {1.change} more Lunge.
+auraText = You can store {1.change} more Lunge.
+
+[living_weapon_crippling_lunge]
+spell = living_weapon_crippling_lunge
+text = Whoever your Lunge grabs moves {sets.1.change} slower for {sets.duration}.
+auraText = Whoever your Lunge grabs moves {sets.1.change} slower for {sets.duration}.
+
+[living_weapon_fast_impale]
+spell = living_weapon_fast_impale
+text = You draw back for Impale {1.change} shorter.
+auraText = You draw back for Impale {1.change} shorter.
+
+[living_weapon_cruel_impale]
+spell = living_weapon_cruel_impale
+text = Impale deals {1.change} more damage to a bleeding target.
+auraText = Impale deals {1.change} more damage to a bleeding target.
+
+[living_weapon_mending_armour]
+spell = living_weapon_mending_armour
+text = Harden gives you back {sets.1.change} of your health at once.
+auraText = Harden gives you back {sets.1.change} of your health at once.
+
+[living_weapon_patient_armour]
+spell = living_weapon_patient_armour
+text = You get back a Growth when an enemy breaks your Harden.
+auraText = You get back a Growth when an enemy breaks your Harden.
+
+[living_weapon_walking_beam]
+spell = living_weapon_walking_beam
+text = You can move during the first {1.change} of Beam. Stand still for the rest.
+auraText = You can move during the first {1.change} of Beam. Stand still for the rest.
+
+[living_weapon_hungry_beam]
+spell = living_weapon_hungry_beam
+text = Beam deals {1.change} more damage to a target affected by Infest.
+auraText = Beam deals {1.change} more damage to a target affected by Infest.
+
+[living_weapon_steady_armour]
+spell = living_weapon_steady_armour
+text = Nobody can interrupt you while your Harden holds.
+auraText = Nobody can interrupt you while your Harden holds.
+
+[living_weapon_rooting_burst]
+spell = living_weapon_rooting_burst
+text = Burst holds enemies in place for up to {sets.duration} and no longer slows them. Damage frees them.
+auraText = Burst holds enemies in place for up to {sets.duration} and no longer slows them. Damage frees them.
+
+[living_weapon_daze]
+spell = living_weapon_daze
+auraText = Moving {1.change} slower.
+
+[living_weapon_burst_root]
+spell = living_weapon_burst_root
+auraText = Cannot move. Damage can end it.

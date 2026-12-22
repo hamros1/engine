@@ -11,7 +11,7 @@ import engine.game.events;
 import engine.game.powers : gain, hasten;
 import engine.game.unit;
 import engine.game.world : Impact, World;
-import std.algorithm : filter, max, min;
+import std.algorithm : canFind, filter, max, min;
 import std.array : array;
 import std.traits : EnumMembers;
 
@@ -49,6 +49,12 @@ void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell
             break;
         case EffectKind.energize:
             gain(world, target, effect.power, cast(int) amount);
+            break;
+        case EffectKind.healPercent:
+            const maximum = cast(int) target.stat(Stat.maxHealth);
+            const healed = min(cast(int)(maximum * amount / 100), maximum - target.health);
+            target.health += healed;
+            world.emit(Healed(caster.id, target.id, spell.id, healed));
             break;
         case EffectKind.hastenPower:
             hasten(world, caster, effect.power, amount);
@@ -91,10 +97,28 @@ private void interrupt(World world, ref Unit caster, ref Unit target, const ref 
     const stopped = world.rules.spell(target.cast_.spell);
     if (!stopped.flags.has(SpellFlag.silenceable))
         return;
+    if (uninterrupted(world, target))
+    {
+        world.emit(AuraBlocked(target.id, caster.id, by.id));
+        return;
+    }
     stopCast(world, target, caster.id);
     foreach (school; EnumMembers!School)
         if (stopped.schools.has(school))
             target.lockedUntil[school] = max(target.lockedUntil[school], world.now + fromMs(by.durationMs));
+}
+
+private bool uninterrupted(const World world, const ref Unit unit) @safe
+{
+    import engine.game.modifiers : shareTag;
+    foreach (ref aura; unit.auras)
+        foreach (ref effect; aura.effects)
+        {
+            const def = world.rules.effect(effect.def);
+            if (def.aura == AuraKind.uninterrupted && unit.auras.canFind!((ref other) => shareTag(def.affects, world.rules.spell(other.spell).tags)))
+                return true;
+        }
+    return false;
 }
 
 /// Everyone loses track of the unit.

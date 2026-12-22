@@ -6,7 +6,7 @@ import engine.client.state : Picture, SeenUnit;
 import engine.client.view.moves : Moves;
 import engine.client.zones : zonesIn;
 import engine.core.time : fromMs, Tick, ticksPerSecond, toMs;
-import engine.game.auras : addPassives, stackAmount;
+import engine.game.auras : addPassive, addPassives, stackAmount;
 import engine.game.collision : CollisionMap;
 import engine.game.defs;
 import engine.game.events;
@@ -15,9 +15,11 @@ import engine.game.powers : tellPoints;
 import engine.game.rules : Rules;
 import engine.game.stats : computeStats;
 import engine.game.unit;
+import engine.game.uses : countMoreUses;
 import engine.game.world : World;
 import wire = engine.protocol.messages;
-import std.algorithm : any, max, sort;
+import std.algorithm : any, map, max, sort;
+import std.array : array;
 
 final class MatchView
 {
@@ -142,6 +144,10 @@ final class MatchView
             else if (unit.id != own && oldCast.spell && world.ended &&
                 !picture.ended.any!(end => end.caster == ids[i]))
                 world.emit(CastStopped(unit.id, oldCast.spell));
+            if (unit.talents.length < seen.talents.length)
+                world.emit(TalentGained(unit.id, TalentId(seen.talents[$ - 1])));
+            unit.talents = seen.talents.map!(id => TalentId(id)).array;
+            unit.planned = seen.planned.map!(id => TalentId(id)).array;
             updateAuras(unit, *seen);
             tellPoints(world, unit, world.rules.class_(unit.class_).power, seen.vitals.power, unit.id == own && seen.vitals.nextPowerMs
                 ? Tick(seen.vitals.tick) + fromMs(seen.vitals.nextPowerMs) : Tick.init);
@@ -160,6 +166,8 @@ final class MatchView
         unit.auras = null;
         if (unit.id == own)
             addPassives(world, unit);
+        foreach (id; unit.talents)
+            addPassive(world.rules, unit, world.rules.talent(id).spell, world.lastAuraId);
         foreach (slot; seen.auras.keys.sort)
         {
             const at = seen.auras[slot];
@@ -184,7 +192,10 @@ final class MatchView
                 world.emit(AuraApplied(unit.id, aura.caster, aura.spell));
         }
         if (unit.id == own)
+        {
             unit.stats = computeStats(world.rules, unit);
+            unit.moreUses = countMoreUses(world.rules, unit);
+        }
     }
 
     private void events(const ref Picture picture)

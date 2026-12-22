@@ -7,17 +7,20 @@ import engine.client.input.bindings : Modifier;
 import engine.client.hud : Spot;
 import engine.client.macros : Macros;
 import engine.client.macrouse : MacroUse;
+import engine.client.talentwindow : TalentWindow;
 import engine.client.targeting : candidatesOf, Targeting;
 import engine.client.view.presentation : Presentation;
 import engine.core.input : InputEvent, Key, MouseButton;
 import engine.core.time : ticksPerSecond;
-import engine.game.defs : SpellFlag, SpellId;
+import engine.game.defs : SpellFlag, SpellId, TalentId;
 import engine.game.events;
-import engine.game.step : Command, StartAttack, StopAttack, StopCasting, UseSpell;
+import engine.game.step : ChooseTalent, Command, StartAttack, StopAttack, StopCasting, UseSpell;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
 import engine.protocol.messages : CastAnswer, CastSpell, EnterArea, MatchState;
 import engine.uimodel.views : FrameOf;
+import std.algorithm : filter;
+import std.array : array;
 import std.sumtype : match, SumType;
 
 /// The app decides how to report these. Commands never wait on this queue.
@@ -38,6 +41,7 @@ final class Play
     double elapsedSteps = 0;    /// includes the fraction between pictures
     package bool canStop;       /// a cast of the player
     private Command[] waiting;
+    private TalentId[] wishes;      /// for every class
     private Spot[MouseButton.max + 1] taken;    /// by the interface, from the press to the release
     private float[2] pressedAt = 0; /// the left button
     private bool mayDrag;           /// since then, and an ability is under it
@@ -72,6 +76,8 @@ final class Play
         const unit = &world.unit(own);
         bar = bars.of(unit.class_, unit.level, start, world.rules, macros);
         presentation.hud.beginMacros(unit.class_);
+        foreach (id; wishes)
+            give(ChooseTalent(id));
     }
 
     /// The macros that the player wrote earlier.
@@ -144,6 +150,8 @@ final class Play
         }
         if (actions.book)
             presentation.hud.toggleBook();
+        if (actions.talents)
+            presentation.hud.toggleTalents();
         if (actions.next)
             next(actions.back);
         if (actions.attack)
@@ -220,11 +228,26 @@ final class Play
             if (entry && entry.movable)
                 use(SpellId(entry.spell), actions.wantsFocus);
         }
+        else if (spot.kind == Spot.Kind.talent)
+            wish(spot.slot);
         else if (spot.kind == Spot.Kind.macro_)
             presentation.hud.clickMacros(spot.slot, [event.x, event.y]);
         else if (event.button == MouseButton.left)
             select(spot.frame == FrameOf.player ? own : spot.frame == FrameOf.target ? targeting.target : targeting.focus);
         return true;
+    }
+
+    /// Chooses a talent. The next match begins with the same wishes, which can change until the row opens.
+    private void wish(size_t number)
+    {
+        if (number == TalentWindow.reminder)
+            return presentation.hud.toggleTalents();
+        const id = TalentId(presentation.hud.talents.at(number));
+        const def = world.rules.findTalent(id);
+        if (!def)
+            return;
+        wishes = wishes.filter!(old => world.rules.talent(old).class_ != def.class_ || world.rules.talent(old).row != def.row).array ~ id;
+        give(ChooseTalent(id));
     }
 
     /// From the book it is a copy, from the bar the ability itself. As in WoW also during a fight.

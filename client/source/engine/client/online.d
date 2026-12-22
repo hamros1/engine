@@ -122,7 +122,7 @@ final class Online
     /// A target choice precedes the commands that depend on it, on this same press.
     void give(Play play)
     {
-        import engine.game.step : StopCasting;
+        import engine.game.step : ChooseTalent, StopCasting;
 
         bool selected;
         auto commands = play.take(selected);
@@ -137,6 +137,7 @@ final class Online
                         send(wire.StopCasting(request));
                 },
                 (const UseSpell action) => use(play, action),
+                (const ChooseTalent choice) => send(wire.ChooseTalent(choice.talent.value)),
                 (const _) { assert(0); },
             );
     }

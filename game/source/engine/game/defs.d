@@ -12,6 +12,8 @@ alias TagId = Id!"spell tag";
 alias DiminishingId = Id!"diminishing group";
 alias EffectId = Id!"spell effect";
 alias ModeId = Id!"match mode";
+alias TalentId = Id!"talent";
+alias TalentRowId = Id!"talent row";
 
 enum School : ubyte { physical, holy, fire, nature, frost, shadow, arcane }
 alias Schools = Flags!School;
@@ -150,7 +152,6 @@ enum SpellFlag : ubyte
     startsAttack,       /// the caster also begins to auto attack the target
     stopsAttack,        /// ends the caster's own auto attack
     clearsImmune,       /// removes harmful auras of the schools it makes immune to
-    freezes,            /// a unit that has its aura counts as frozen
     cannotCancel,       /// the caster cannot remove its own aura by command
     usableWhileStunned, /// WoW's attributesExE 0x8
     centreRange,       /// ours, compare both ends without adding combat reach
@@ -183,6 +184,7 @@ enum AuraBreak : ubyte { casting, attack, damage }
 
     uint durationMs;            /// 0 on an aura: until removed
     uint durationMaxMs;         /// with 5 combo points
+    TargetState state;          /// what a unit with its aura counts as. WoW's aura states
     ubyte maxStacks = 1;        /// of its aura. More than 1: all casters add to the same aura
     ubyte charges;              /// of its aura, which ends with the last one. 0: not counted
     float breakDamageShare = 0; /// the aura ends after this share of maximum health in damage
@@ -199,6 +201,7 @@ enum EffectKind : ubyte
     sanctuary, removeMechanics, resetCooldown, restoreUse, displace,
     hastenPower,        /// ours: the caster's next point comes this many milliseconds sooner
     pull,               /// effect 124, PULL_TOWARDS: to the caster, as far as the caster's reach
+    healPercent,        /// effect 136, HEAL_PCT: this much of the target's maximum health
 }
 
 enum AuraKind : ubyte
@@ -211,6 +214,7 @@ enum AuraKind : ubyte
     hold,                           /// ours: no step of its own, but what moves it already goes on. Not a root
     modCritDamagePercent,           /// aura 163, the whole critical hit in the named schools
     periodicTrigger,                /// aura 23: its unit sets off triggerSpell in every period
+    uninterrupted,                  /// ours: no interrupt stops its unit while that has an aura with a tag in affects
 }
 
 enum SpellProperty : ubyte
@@ -218,10 +222,13 @@ enum SpellProperty : ubyte
     damage, periodicDamage, cost, castTime, cooldown, critChance, pushback,
     critBonus,          /// in percent of what a critical hit adds
     spellPowerShare,
+    slow,               /// how much the spell's aura slows
+    movingShare,        /// ours, in percent: for so much of its cast the caster may move
+    maxUses,            /// aura 411 in later versions of WoW: more stored uses
 }
 
-/// What a modifier may ask of the target.
-enum TargetState : ubyte { any, frozen }
+/// What a modifier may ask of the target. A unit can be several at once.
+enum TargetState : ubyte { any, frozen, bleeding, infested }
 
 enum Shape : ubyte { caster, target, circle, zone }
 enum DisplaceDirection : ubyte { none, towardTarget, awayFromTarget, fromInput, awayFromCaster, towardCaster }
@@ -284,7 +291,8 @@ enum ZoneShape : ubyte { circle, line }
     @Optional @Ref!SpellDef SpellId ownerSpell;     /// broken: the first to step in takes it. Its owner sets this off, an enemy nothing
 }
 
-enum ProcOn : ubyte { spell, mainHand, offHand, periodic }
+/// broken: a shield of the unit itself is used up, as with WoW's Shield of Runes.
+enum ProcOn : ubyte { spell, mainHand, offHand, periodic, broken }
 
 /// While its spell is on a unit, what that unit does may trigger another. An ability of the main hand counts as spell and as mainHand.
 @Table("spell_procs") struct SpellProcDef
@@ -294,7 +302,7 @@ enum ProcOn : ubyte { spell, mainHand, offHand, periodic }
     @Ref!SpellDef SpellId trigger;
     @Optional @Ref!SpellDef SpellId requiresAura;
     Flags!ProcOn on;                    /// when one of these lands
-    @Ref!SpellTagDef @Optional @MaxLength(16) TagId[] tags;     /// spell: only one with any of these
+    @Ref!SpellTagDef @Optional @MaxLength(16) TagId[] tags;     /// spell, broken: only one with any of these
     bool fromTriggered;                 /// also when that spell was itself triggered
     bool harmfulOnly;
     float chance = 0;                   /// in percent
@@ -308,6 +316,22 @@ enum ProcOn : ubyte { spell, mainHand, offHand, periodic }
     @Ref!ClassDef ClassId class_;
     @Ref!SpellDef SpellId spell;
     ubyte level = 1;
+}
+
+/// Ours. The rows open one after the other, for everybody at the same time.
+@Table("talent_rows") struct TalentRowDef
+{
+    @Key TalentRowId id;
+    uint opensMs;               /// after the match began
+}
+
+/// A passive spell that a unit has only when its player chose it. One in each row.
+@Table("talents") struct TalentDef
+{
+    @Key TalentId id;
+    @Ref!ClassDef ClassId class_;
+    @Ref!TalentRowDef TalentRowId row;
+    @Ref!SpellDef SpellId spell;
 }
 
 /// One row: the numbers that are constants in WoW's code.
@@ -381,6 +405,8 @@ struct Tables
     SpellProcDef[] procs;
     SpellZoneDef[] zones;
     ClassSpellDef[] classSpells;
+    TalentRowDef[] talentRows;
+    TalentDef[] talents;
     CombatRulesDef[] combatRules;
     TuningDef[] tuning;
     MovementDef[] movement;

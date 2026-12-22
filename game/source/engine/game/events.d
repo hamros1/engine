@@ -1,7 +1,7 @@
 /// What happened. Procs, the match, the combat log, sounds and effects read it. None of them changes it.
 module engine.game.events;
 
-import engine.game.defs : AuraKind, Hand, Power, School, Schools, SpellId;
+import engine.game.defs : AuraKind, Hand, Power, School, Schools, SpellId, TalentId;
 import engine.game.unit : UnitId;
 import std.sumtype : SumType;
 
@@ -47,6 +47,9 @@ struct AuraApplied { UnitId target; UnitId caster; SpellId spell; }
 struct AuraBlocked { UnitId target; UnitId caster; SpellId spell; }
 enum AuraEnd : ubyte { expired, replaced, broken, removed, died }
 struct AuraRemoved { UnitId target; UnitId caster; SpellId spell; AuraEnd reason; }
+/// Amount is what the health bar gained.
+struct Healed { UnitId source; UnitId target; SpellId spell; int amount; }
+struct TalentGained { UnitId unit; TalentId talent; }
 struct PowerGained { UnitId unit; Power power; int amount; }
 struct ComboPointsChanged { UnitId unit; UnitId target; ubyte points; }
 /// Somebody stepped on what a spell had left on the ground.
@@ -55,4 +58,4 @@ struct UnitDied { UnitId unit; UnitId killer; }
 struct MatchEnded { ubyte winner; bool draw; }
 
 alias GameEvent = SumType!(CastStarted, CastDelayed, CastStopped, CastFailed, CastLaunched, SpellLanded, Damaged, AuraApplied,
-    AuraBlocked, AuraRemoved, PowerGained, ComboPointsChanged, ZoneTaken, UnitDied, MatchEnded);
+    AuraBlocked, AuraRemoved, PowerGained, Healed, TalentGained, ComboPointsChanged, ZoneTaken, UnitDied, MatchEnded);

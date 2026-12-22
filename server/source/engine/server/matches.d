@@ -220,5 +220,6 @@ private struct Reader
     @Handles(messageInfoFor!StopCasting.states) void on(in StopCasting m) { command(m); }
     @Handles(messageInfoFor!SetAttack.states) void on(in SetAttack m) { command(m); }
     @Handles(messageInfoFor!CancelAura.states) void on(in CancelAura m) { command(m); }
+    @Handles(messageInfoFor!ChooseTalent.states) void on(in ChooseTalent m) { command(m); }
     @Handles(messageInfoFor!SetTarget.states) void on(in SetTarget m) { command(m); }
 }

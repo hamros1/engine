@@ -338,13 +338,13 @@ unittest // A queued instant can arrive after either spec's competing Lunge retr
         prepare(w);
         const due = Tick(9 + offset); // rotating order of three actors
         w.unit(first).globalCooldownEnds = due;
-        b.cooldowns ~= Cooldown(lunge, due);
+        b.uses[lunge] = Stored(0, due);
         play(w, 8 + offset, use(first, 55), order(other, UseSpell(lunge, anchor, 8)));
         assert(w.unit(first).queued.spell == impale && b.queued.request == 8);
         w.random = Random(miss ? 644 : 1);
         play(w, 1);
         assert(!b.queued.spell && b.body_.travel.serial == 1 && b.body_.travel.forced == !miss);
-        assert(cooldownEnds(*b, w.rules.spell(lunge)) == due + Ticks(miss ? cooldownSteps(w, lunge) : 0));
+        assert(cooldownEnds(*b, w.rules.spell(lunge)) == (miss ? due + Ticks(cooldownSteps(w, lunge)) : Tick.init));
         assert(events!CastFailed(w).length == (miss ? 0 : 1));
         assert(b.body_.position.x == 0);
         play(w, 1);

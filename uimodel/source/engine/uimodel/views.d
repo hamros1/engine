@@ -18,6 +18,7 @@ struct CastView
     bool active;
     string name, picture;
     float done = 0, total = 0;
+    float standFrom = 0;            /// the share after which a step breaks it. 0: from the start, or never
 }
 
 struct UnitView
@@ -74,6 +75,28 @@ struct BookView
     }
 }
 
+/// One talent of a row.
+struct TalentView
+{
+    uint talent, spell;
+    string title, picture;
+    bool chosen, planned;           /// in force, or waiting for its row
+}
+
+struct TalentRowView
+{
+    TalentView[] options;
+    float opensIn = 0;              /// 0: it is open
+
+    bool decided() const
+    {
+        foreach (ref one; options)
+            if (one.chosen)
+                return true;
+        return false;
+    }
+}
+
 /// What hangs over a unit in the world.
 struct PlateView
 {
@@ -94,6 +117,7 @@ struct ScreenView
     ubyte comboPoints;              /// of the player on this target
     SlotView[12] slots;
     BookView[] book;
+    TalentRowView[] talents;
     MacroView[] macros;             /// only while their window is open
 }
 

@@ -124,3 +124,7 @@ control = true
 [p]
 command = spellbook
 key = p
+
+[n]
+command = talents
+key = n
