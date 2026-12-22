@@ -123,6 +123,10 @@ From [audit 23](audit/audit-23-talents-and-anime.md), **approved for now by the 
 - **Living weapon:** Harden keeps what it took and gives it back in one blow; Impale that is wound up longer.
 - **Machine body:** Vent leaves hot images behind. **Psychic:** a hard enough blow on Collapse's ball ends it.
 
+## From WildStar, not agreed
+
+From [audit 19](audit/audit-19-wildstar.md), section 7, each with its counterpart in anime there: **extensions**, two of your abilities chosen in a changed version before the match (a candidate for the larger talents above); a long cast that is interrupted leaves the caster open; whoever is thrown can Dash as they land; 3v3 with shared lives.
+
 ## The interface
 
 - **What matters, near the character** (the user, 22 December 2026, after WeakAuras): procs beside the character, the big cooldowns and the counter in an arc under it, timers for the big abilities one has seen an enemy use, and "track this" on any ability. No scripts, and nothing that says what to press. With the rework of the bars, after the stats. Needs a page first.

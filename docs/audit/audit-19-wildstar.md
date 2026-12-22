@@ -1,4 +1,6 @@
-# Audit 19: WildStar's telegraphs and abilities
+# Audit 19: WildStar's telegraphs, abilities and talents
+
+Sections 1 to 6 are about telegraphs. **Section 7, added on 22 December 2026, is about ability tiers, talents, control and PvP.**
 
 Do telegraphs, shapes on the ground that show where an attack hits, suit our game? Yes as a warning for a few heavy attacks and for areas, no as the way of aiming.
 None is in our code: Open Core is a beam at the target, and Burst a ring that shows its true radius. A line for Open Core is proposed in [DESIGN.md](../DESIGN.md#proposed-not-decided), not decided.
@@ -77,4 +79,37 @@ Agree to the two uses in section 3 and try **Open Core as a line** after the tar
 
 - Nobody has tried a shape in our game. The 1 s is an estimate from the delay, and not a measurement.
 - When the real server decided a hit is known only from the emulator. The client's drawing was read in one function, not followed to the screen.
-- Later tiers and the AMP talents of WildStar's classes were not read.
+- The later tiers and the talents are now read, in section 7.
+
+## 7. What WildStar did right in abilities, talents and player systems
+
+**Sources.** The tables `Spell4`, `Spell4Base`, `Spell4Effects`, `EldanAugmentation`, `CCStates`, `Class` and `MatchingGameMap` with their English texts, client build 16042. Opinions come from players' and writers' pages, marked *(web)*. Nobody here has played it.
+
+| System | What it is | Judgement |
+|---|---|---|
+| Few buttons | About 30 abilities for each class and at most 8 on the bar *(web)* | Right. Choosing the eight is the build |
+| Ability tiers | Each ability has eight steps above its first. Steps 4 and 8 each add a **new behaviour**, the others only damage. Points do not reach for everything *(web)* | **The best of it.** The same button plays differently |
+| Talents, AMPs | 87 for each class in six branches: 45 small (three ranks of 15 numbers, 1 point), 27 middle (4 points), 15 large (6, or 2 for a new ability). The middle opens after 3 points in the branch, the large after 11 | Half right. The large ones react to what one does. The small ones are WoW's filler, and some are plain PvP power that everybody in PvP needs |
+| One resource for each class | Warrior: strong above 500 of 1,000. Engineer: best between 30 and 70. Esper: collects five points, then spends. Stalker: a pool that fills by itself, and stealth | Right. Ours are already of this kind |
+| Control | 28 kinds, and many have their own way out: a Knockdown stops everything *except* Dash, a Tether can be destroyed, escapes name what they break | Right. "For the most part, CC is handled very well", but snares had no answer and were hated *(web)* |
+| Interrupted at the right moment | The victim is open for some seconds and takes more damage *(web, from fights against creatures)* | Right: the interrupt becomes a chance, not only a stop |
+| Arenas | 3v3 with **six shared respawns** for each team, 5v5 with ten. The team without any left must then be killed | Interesting: a death costs, and does not end the evening |
+
+**Examples of steps that change the button.** Whirlwind: also pulls in those farthest away. Projected Spirit: first breaks every control. Urgent Withdrawal: two charges, and ends slows and roots. Bolster: twice on the same ally.
+Cripple: at full stacks the slow becomes a root. Assassinate: a kill gives back every charge. Locus of Power, a circle one stands in for 10% more magic damage: at step 8 it is 50%, but whoever is still inside when it collapses deals 50% less for 10 s.
+
+**What went wrong** *(web)*: equipment decided PvP more than skill; fights in groups were unreadable; aimed healing felt bad; an interrupt was not given to everybody, so a wrong choice of eight lost the dungeon; the game was built for the hardest players; it ran badly.
+The four "paths" were called half-baked, the houses were praised by nearly everybody.
+
+**For us, as proposals.** Everything needs the user's yes, and a counterpart in anime.
+
+| Idea | Counterpart | What it needs |
+|---|---|---|
+| **Extensions:** each ability has one changed version, and you choose two before the match. This could be the larger layer of talents that the user agreed to on 21 December | *Jujutsu Kaisen*: extension techniques are one's own technique turned into something new | One new version for each ability worth it, beginning with one spec. Only behaviour, never plain damage |
+| **Broken technique:** interrupting a long cast leaves the caster open for some seconds | *Naruto*: hand signs broken off | An aura set off by an interrupt. Not for short casts |
+| **A way out for each control:** whoever is thrown can Dash as they land | *Naruto*: the body that was hit is only a log | A rule for thrown units. Break Free stays for stuns |
+| **Shared lives** as a mode of 3v3 | *World Trigger*: the beaten leave the round and return later | Coming back to life. The user's decision about the first mode comes first |
+
+**Not to take:** aimed shapes for everything (section 1), Interrupt Armor (section 4), small numbers as talents, PvP power, equipment, slows without an answer.
+
+**Not checked:** which build of tiers and AMPs people used. What a point in the tiers cost, and whether the opening after an interrupt also worked against players: from pages only.

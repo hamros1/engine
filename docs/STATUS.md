@@ -205,7 +205,7 @@ Each audit begins with what it answers. **Read the audit before writing code for
 | Gear numbers behind our stats | [12](audit/audit-12-gear.md) | Yes |
 | What WoW changed later | [13](audit/audit-13-modern.md), [18](audit/audit-18-modern-spells.md) | Yes |
 | Prediction and delay | [14](audit/audit-14-prediction.md) | Yes, without a real network |
-| Hero games; WildStar; bosses as ideas | [16](audit/audit-16-hero-games.md), [19](audit/audit-19-wildstar.md), [17](audit/audit-17-npc-spells.md) | Yes for builds. How often ultimates come: only by playing |
+| Hero games; WildStar; bosses as ideas | [16](audit/audit-16-hero-games.md), [19](audit/audit-19-wildstar.md), [17](audit/audit-17-npc-spells.md) | Yes for builds, and for WildStar's tiers and talents. How often ultimates come: only by playing |
 | The talents of modern WoW, and what anime has of them | [23](audit/audit-23-talents-and-anime.md) | Yes for ideas. Rules from anime only from secondary pages |
 | Objectives, coming back to life | [22](audit/audit-22-objectives.md) | Yes. **Its proposal needs the user's answer before the control point** |
 | Free assets | [4b](audit/step-4b.md), [list](audit/step-4b-assets.md), [4c](audit/step-4c.md) | Yes |
