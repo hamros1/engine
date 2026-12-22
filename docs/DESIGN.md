@@ -122,7 +122,7 @@ Suggestions by Claude. No agent builds on these before the user has agreed.
 5. After a death the player sees what killed them: the last seconds, with the controls and damage that mattered.
 6. **Break free,** an escape from stuns that costs half of Strain: the living weapon lashes out, ends the stun and throws the attacker back. Not in the first version, which has one stun of
    2 s and Harden while stunned. Decide after playing, at the latest before team fights. Each class could have its own way.
-   WoW's Thunderstorm does the same: usable while stunned, and it throws back everybody near.
+   WoW's Thunderstorm does the same: usable while stunned, and it throws back everybody near. Built on 22 December 2026 to be tried: [PLANS.md](PLANS.md#6-chosen-while-the-user-was-away).
 7. **Harden fills Strain:** absorbed damage counts like lost health, as with WoW's Anti-Magic Shell. From [audit 18](audit/audit-18-modern-spells.md), as is the next one.
 8. **Overgrowth grabs:** the melee pulls back whoever gets more than 8 yards away while it lasts, each opponent once. Its 50% more damage could then come down.
 9. **Shapes on the ground as a warning,** only for attacks with at least 1 s of wind-up and for areas that stay. Tab targeting remains. First test: Open Core as a line

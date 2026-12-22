@@ -181,3 +181,33 @@ picture = crystal-growth-blue.rgba
 dispel = magic
 border = debuffMagic
 importance = 4
+
+[living_weapon_tether]
+spell = living_weapon_tether
+title = Tether
+picture = spiked-tentacle-blue.rgba
+dispel = magic
+border = debuffMagic
+importance = 2
+
+[living_weapon_tether_snap]
+spell = living_weapon_tether_snap
+title = Tether snaps
+picture = spiked-tentacle-blue.rgba
+
+[living_weapon_the_hunt]
+spell = living_weapon_the_hunt
+title = The Hunt
+picture = wolf-head-bone.rgba
+
+[living_weapon_hunt_root]
+spell = living_weapon_hunt_root
+title = Hunted
+picture = wolf-head-bone.rgba
+border = debuffPlain
+importance = 4
+
+[living_weapon_break_free]
+spell = living_weapon_break_free
+title = Break Free
+picture = fulguro-punch-bone.rgba

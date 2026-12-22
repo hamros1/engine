@@ -6,6 +6,7 @@ import engine.client.view.visuals : Kind, KitEffectDef, Visual, VisualTables;
 import engine.core.time : toMs;
 import engine.game.defs : SpellId;
 import engine.game.events;
+import engine.game.tether : tetherOf;
 import engine.game.unit : UnitId;
 import engine.game.powers : stageOf;
 import engine.game.world : World;
@@ -18,6 +19,7 @@ struct State
     uint slot, place;
     const(KitEffectDef)* row;
     float age = 0, pulse = 0, fade = 1, size = 1, light = 1;
+    float snapsAt = 0;          /// of a tether, yards from its caster
     uint fall;
     bool seen, lit;
 
@@ -158,6 +160,10 @@ struct States
                 if (state)
                     show(state, unit.id, aura.caster, aura.spell, aura.id, aura.stacks,
                         toMs(aura.length - (aura.ends - world.now)));
+                if (auto tie = tetherOf(world, aura.spell))
+                    foreach (ref s; items)
+                        if (s.target == unit.id && s.slot == aura.id)
+                            s.snapsAt = tie.snapsAt;
             }
         }
         landed = null;

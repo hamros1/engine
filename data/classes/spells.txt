@@ -161,8 +161,9 @@ range = 25
 maxUses = 1  # A cooldown that a talent can store twice
 rechargeMs = 15000
 globalCooldownMs = 0
-durationMs = 600  # Ours, the longest flight. The hold ends when the path does
-flags = facesTarget, centreRange
+durationMs = 900  # Ours, longer than any flight. The hold ends when the path does
+flags = facesTarget, centreRange, silenceable  # Only a talent gives it a cast to interrupt
+castBreaks = move
 
 [living_weapon_caster_lunge]  # Feral Charge 16979. Free, centre distances and no hostile effects are ours.
 tags = living_weapon_lunge
@@ -285,3 +286,40 @@ flags = passive
 id = 88
 schools = physical
 flags = passive
+
+[living_weapon_tether]  # Ours, after 1244672. Whoever is tied chooses: stay near and slow, or tear loose and pay
+id = 89
+schools = nature
+defense = magic
+mechanic = snare
+power = growths
+cost = 1
+globalCooldownMs = 1500
+cooldownMs = 20000
+durationMs = 8000
+range = 12
+flags = silenceable, facesTarget, centreRange
+
+[living_weapon_tether_snap]  # Ours. Nothing avoids it, as with the wall
+id = 90
+schools = nature
+
+[living_weapon_the_hunt]  # The Hunt 370965, as a talent for Lunge
+id = 91
+schools = physical
+flags = passive
+
+[living_weapon_hunt_root]  # The root of 370965, which lasts 1.5 s after the arrival. Ours counts from the hook
+id = 92
+schools = physical
+mechanic = root
+diminishing = root
+durationMs = 2500
+
+[living_weapon_break_free]  # Thunderstorm 59159: usable while stunned, and it throws everybody near. Free of cooldown and paid with half of Strain, ours
+id = 93
+schools = physical
+power = strain
+cost = 50
+globalCooldownMs = 0
+flags = usableWhileStunned

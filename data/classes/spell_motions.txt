@@ -74,9 +74,24 @@ flinch = flinchCritical
 
 [living_weapon_melee_lunge]
 spell = living_weapon_melee_lunge
+aim = aimAtOne
 launch = launchAtOne
 flight = strikeOneHand
 
 [living_weapon_caster_lunge]
 spell = living_weapon_caster_lunge
 launch = launchAround
+
+[living_weapon_tether]
+spell = living_weapon_tether
+launch = strikeOffHand
+flinch = flinchFighting
+
+[living_weapon_tether_snap]
+spell = living_weapon_tether_snap
+flinch = flinchCritical
+
+[living_weapon_break_free]
+spell = living_weapon_break_free
+launch = launchAround
+flinch = flinchCritical

@@ -14,6 +14,7 @@ import engine.game.defs;
 import engine.game.modifiers : shareTag;
 import engine.game.powers : costOf;
 import engine.game.rules : Rules;
+import engine.game.space : rangeOf;
 import engine.game.unit : Aura, AuraEffect, forever, Unit, UnitId;
 import engine.game.world : World;
 import engine.ui.defs : ColourDef, ColourId;
@@ -145,9 +146,9 @@ final class Tooltips
         if (spell.flags.has(SpellFlag.meleeRange))
             tip.range = lines["meleeRange"];
         else if (spell.minRange)
-            tip.range = line("range", "range", text(spell.minRange, "–", spell.range));
+            tip.range = line("range", "range", text(spell.minRange, "–", rangeOf(world, *unit, spell)));
         else if (spell.range)
-            tip.range = line("range", "range", text(spell.range));
+            tip.range = line("range", "range", text(rangeOf(world, *unit, spell)));
         const ms = timesOf(world, *unit, spell).castMs;
         tip.cast_ = ms ? line("castSeconds", "seconds", format!"%.3g"(ms / 1000.0))
             : lines[spell.power == Power.mana && cost ? "instantMana" : "instant"];
@@ -289,10 +290,13 @@ final class Tooltips
                     // What a talent changes, without its sign: the sentence says which way.
                     const much = effect.min < 0 ? -effect.min : effect.min;
                     return effect.property == SpellProperty.castTime && effect.aura == AuraKind.modifierFlat ? seconds(cast(uint) much)
+                        : effect.property == SpellProperty.range ? text(much, " yards")
                         : effect.property == SpellProperty.maxUses ? text(much) : text(much, "%");
                 }
                 if (field == "travelDistance" && effect.travelDistance)
                     return text(effect.travelDistance, " yards");
+                if (field == "snapsAt" && effect.snapsAt)
+                    return text(effect.snapsAt, " yards");
                 if (field == "sooner" && effect.kind == EffectKind.hastenPower)
                     return seconds(cast(uint) effect.min);
                 if (field == "each" && effect.perPowerPoint)

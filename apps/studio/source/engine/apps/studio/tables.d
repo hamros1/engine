@@ -136,7 +136,7 @@ unittest // the looks of every set fit the game: each ability on a bar is known 
                 quiet ~= names[bar.spell];
         }
         const ours = set == "free";
-        assert(looks.bars.length == 11 + 9 + (ours ? 8 + 8 : 0));
+        assert(looks.bars.length == 11 + 9 + (ours ? 9 + 10 : 0));
         assert(quiet.length == 3);
         size_t active, directional;
         foreach (ref row; rules.tables.classSpells)

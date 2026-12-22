@@ -43,6 +43,9 @@ The tables, court layout and gameplay are our own. No client archive is needed.
 | frozen-arrow-blue.rgba | Lorc, [Frozen arrow](https://game-icons.net/1x1/lorc/frozen-arrow.html) | BY, resampled RGBA, recoloured |
 | infested-mass-blue.rgba | Lorc, [Infested mass](https://game-icons.net/1x1/lorc/infested-mass.html) | BY, resampled RGBA, recoloured |
 | embrassed-energy-blue.rgba | Lorc, [Embrassed energy](https://game-icons.net/1x1/lorc/embrassed-energy.html) | BY, resampled RGBA, recoloured |
+| spiked-tentacle-blue.rgba | Lorc, [Spiked tentacle](https://game-icons.net/1x1/lorc/spiked-tentacle.html) | BY, resampled RGBA, recoloured |
+| wolf-head-bone.rgba | Lorc, [Wolf head](https://game-icons.net/1x1/lorc/wolf-head.html) | BY, resampled RGBA, recoloured |
+| fulguro-punch-bone.rgba | Lorc, [Fulguro punch](https://game-icons.net/1x1/lorc/fulguro-punch.html) | BY, resampled RGBA, recoloured |
 | spiky-explosion-blue.rgba | Lorc, [Spiky explosion](https://game-icons.net/1x1/lorc/spiky-explosion.html) | BY, resampled RGBA, recoloured |
 | crystal-growth-blue.rgba | Lorc, [Crystal growth](https://game-icons.net/1x1/lorc/crystal-growth.html) | BY, resampled RGBA, recoloured |
 | bolt-shield-grey.rgba | Lorc, [Bolt shield](https://game-icons.net/1x1/lorc/bolt-shield.html) | BY, resampled RGBA, recoloured |

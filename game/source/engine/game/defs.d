@@ -202,6 +202,7 @@ enum EffectKind : ubyte
     hastenPower,        /// ours: the caster's next point comes this many milliseconds sooner
     pull,               /// effect 124, PULL_TOWARDS: to the caster, as far as the caster's reach
     healPercent,        /// effect 136, HEAL_PCT: this much of the target's maximum health
+    knockBack,          /// effect 98, KNOCK_BACK: away from the caster, without damage
 }
 
 enum AuraKind : ubyte
@@ -215,6 +216,7 @@ enum AuraKind : ubyte
     modCritDamagePercent,           /// aura 163, the whole critical hit in the named schools
     periodicTrigger,                /// aura 23: its unit sets off triggerSpell in every period
     uninterrupted,                  /// ours: no interrupt stops its unit while that has an aura with a tag in affects
+    tether,                         /// ours: ties its unit to its caster, up to snapsAt
 }
 
 enum SpellProperty : ubyte
@@ -225,6 +227,7 @@ enum SpellProperty : ubyte
     slow,               /// how much the spell's aura slows
     movingShare,        /// ours, in percent: for so much of its cast the caster may move
     maxUses,            /// aura 411 in later versions of WoW: more stored uses
+    range,              /// SPELLMOD_RANGE, in yards
 }
 
 /// What a modifier may ask of the target. A unit can be several at once.
@@ -249,6 +252,7 @@ struct TargetRule
     TargetRule targets;
     DisplaceDirection direction;
     float travelSpeed = 0, travelDistance = 0;
+    float snapsAt = 0;          /// ours, tether: further than this from its caster it breaks and sets off triggerSpell
     float travelStart = 1;      /// ours, the speed at the start as a share of the average. It changes evenly to 2 minus this
     ushort travelWaitMs;        /// ours, stands this long first. Then the spell's other effects reach the target
     float min = 0, max = 0;
@@ -259,7 +263,7 @@ struct TargetRule
     bool atMaxStacks;
     bool spreadsAttackPower;    /// that share is for the whole duration, not for each period
     uint periodMs;
-    /// What it sets off: periodicTrigger in every period. Ours: awayFromCaster when a wall stops the thrown one.
+    /// What it sets off: periodicTrigger in every period. Ours: awayFromCaster when a wall stops the thrown one, tether when it snaps.
     @Optional @Ref!SpellDef SpellId triggerSpell;
     bool onceEach;              /// ours, periodicTrigger: nobody twice while the aura lasts
 

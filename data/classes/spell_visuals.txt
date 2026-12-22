@@ -83,6 +83,7 @@ impact = open_core_impact
 
 [living_weapon_melee_lunge]
 spell = living_weapon_melee_lunge
+aim = hunt_aim
 launch = lunge_launch
 state = lunge_held
 
@@ -101,3 +102,17 @@ impact = grab_impact
 [living_weapon_piece]
 spell = living_weapon_piece
 impact = piece_taken
+
+[living_weapon_tether]
+spell = living_weapon_tether
+state = tether_state
+broken = tether_end
+
+[living_weapon_tether_snap]
+spell = living_weapon_tether_snap
+impact = tether_snap
+
+[living_weapon_break_free]
+spell = living_weapon_break_free
+launch = break_free_launch
+impact = break_free_impact

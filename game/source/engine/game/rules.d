@@ -251,7 +251,14 @@ final class Rules
         {
             const spell = this.spell(row.spell);
             const where = text("spell_effects of spell ", row.spell.value, ": ");
-            if (row.direction == DisplaceDirection.awayFromCaster)
+            if (row.kind == EffectKind.knockBack)
+            {
+                import std.math : isFinite;
+                require(row.direction == DisplaceDirection.awayFromCaster && row.targets.shape != Shape.caster && row.travelStart == 1
+                    && !row.travelWaitMs && !row.triggerSpell && !isPassive(row.spell) && !spell.projectileSpeed && row.travelSpeed > 0
+                    && isFinite(row.travelSpeed) && row.travelDistance > 0 && isFinite(row.travelDistance), where ~ "a knock back needs a speed and a distance");
+            }
+            else if (row.direction == DisplaceDirection.awayFromCaster)
             {
                 import std.math : isFinite;
                 require((row.kind == EffectKind.weaponDamage || row.kind == EffectKind.schoolDamage)
@@ -307,12 +314,15 @@ final class Rules
             require(!triggers || row.triggerSpell && row.periodMs > 0 && row.targets.shape == Shape.caster,
                 where ~ "periodicTrigger sits on the caster and needs a spell and a period");
             require(!row.onceEach || triggers, where ~ "onceEach is for periodicTrigger");
+            const ties = row.aura == AuraKind.tether;
+            require(ties ? row.snapsAt > spell.range && row.triggerSpell && row.targets.shape == Shape.target && spell.durationMs : !row.snapsAt,
+                where ~ "a tether snaps beyond its range, ends by itself and sets something off");
             if (row.triggerSpell)
             {
-                require(triggers || row.direction == DisplaceDirection.awayFromCaster, where ~ "nothing sets off triggerSpell");
+                require(triggers || ties || row.direction == DisplaceDirection.awayFromCaster, where ~ "nothing sets off triggerSpell");
                 // What is set off sets off nothing more, so nothing can go on for ever.
                 require(!displacement(row.triggerSpell) && !forcesTarget(row.triggerSpell) && !this.spell(row.triggerSpell).tags.length
-                    && !effectsOf(row.triggerSpell).canFind!(e => e.triggerSpell || !triggers && e.kind == EffectKind.pull),
+                    && !effectsOf(row.triggerSpell).canFind!(e => e.triggerSpell || !triggers && e.kind == EffectKind.pull || e.kind == EffectKind.knockBack),
                     where ~ "triggerSpell must end there");
             }
             require(row.aura != AuraKind.periodicDamage || row.periodMs > 0 && spell.durationMs >= row.periodMs,
@@ -347,7 +357,7 @@ final class Rules
         {
             const where = text("spell_procs of spell ", row.spell.value, ": ");
             require(!displacement(row.trigger) && !forcesTarget(row.trigger)
-                && !effectsOf(row.trigger).canFind!(e => e.kind == EffectKind.pull || e.triggerSpell), where ~ "travel cannot be triggered");
+                && !effectsOf(row.trigger).canFind!(e => e.kind == EffectKind.pull || e.kind == EffectKind.knockBack || e.triggerSpell), where ~ "travel cannot be triggered");
             const hands = row.on.has(ProcOn.mainHand) || row.on.has(ProcOn.offHand);
             if (row.on.has(ProcOn.periodic))
                 require(spell(row.trigger).maxUses && effectsOf(row.spell).canFind!(e => e.kind == EffectKind.restoreUse)

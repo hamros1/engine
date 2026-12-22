@@ -3,107 +3,125 @@
 [caster_1]
 practice = living_weapon_caster
 order = 1
-spell = living_weapon_harden
-when = hurt
+spell = living_weapon_break_free
+when = stunned
 
 [caster_2]
 practice = living_weapon_caster
 order = 2
-spell = living_weapon_pin
-when = enemyCasts
+spell = living_weapon_harden
+when = hurt
 
 [caster_3]
 practice = living_weapon_caster
 order = 3
-spell = living_weapon_burst
-when = enemyClose
+spell = living_weapon_pin
+when = enemyCasts
 
 [caster_4]
 practice = living_weapon_caster
 order = 4
-spell = living_weapon_caster_lunge
+spell = living_weapon_tether
 when = enemyClose
 
 [caster_5]
 practice = living_weapon_caster
 order = 5
-spell = living_weapon_dash
+spell = living_weapon_burst
 when = enemyClose
 
 [caster_6]
 practice = living_weapon_caster
 order = 6
-spell = living_weapon_open_core
-when = ready
+spell = living_weapon_caster_lunge
+when = enemyClose
 
 [caster_7]
 practice = living_weapon_caster
 order = 7
-spell = living_weapon_infest
-when = ready
+spell = living_weapon_dash
+when = enemyClose
 
 [caster_8]
 practice = living_weapon_caster
 order = 8
-spell = living_weapon_beam
+spell = living_weapon_open_core
 when = ready
 
 [caster_9]
 practice = living_weapon_caster
 order = 9
+spell = living_weapon_infest
+when = ready
+
+[caster_10]
+practice = living_weapon_caster
+order = 10
+spell = living_weapon_beam
+when = ready
+
+[caster_11]
+practice = living_weapon_caster
+order = 11
 spell = living_weapon_shard
 when = ready
 
 [melee_1]
 practice = living_weapon_melee
 order = 1
-spell = living_weapon_harden
-when = hurt
+spell = living_weapon_break_free
+when = stunned
 
 [melee_2]
 practice = living_weapon_melee
 order = 2
-spell = living_weapon_lash
-when = enemyCasts
+spell = living_weapon_harden
+when = hurt
 
 [melee_3]
 practice = living_weapon_melee
 order = 3
-spell = living_weapon_melee_lunge
-when = enemyFar
+spell = living_weapon_lash
+when = enemyCasts
 
 [melee_4]
 practice = living_weapon_melee
 order = 4
-spell = living_weapon_dash
+spell = living_weapon_melee_lunge
 when = enemyFar
 
 [melee_5]
 practice = living_weapon_melee
 order = 5
-spell = living_weapon_bind
-when = ready
+spell = living_weapon_dash
+when = enemyFar
 
 [melee_6]
 practice = living_weapon_melee
 order = 6
-spell = living_weapon_overgrowth
+spell = living_weapon_bind
 when = ready
 
 [melee_7]
 practice = living_weapon_melee
 order = 7
-spell = living_weapon_rend
+spell = living_weapon_overgrowth
 when = ready
 
 [melee_8]
 practice = living_weapon_melee
 order = 8
-spell = living_weapon_impale
+spell = living_weapon_rend
 when = ready
 
 [melee_9]
 practice = living_weapon_melee
 order = 9
+spell = living_weapon_impale
+when = ready
+
+[melee_10]
+practice = living_weapon_melee
+order = 10
 spell = living_weapon_slash
 when = ready

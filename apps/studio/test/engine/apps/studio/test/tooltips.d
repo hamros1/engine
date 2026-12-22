@@ -342,7 +342,8 @@ unittest // Hit test after layout, including resize, empty slots, hiding the cur
     }
     assert(look(661, 744).length > blank.length); // seventh spell
     assert(look(703, 744).length > blank.length); // the ultimate
-    assert(look(745, 744) == blank); // empty ninth slot
+    assert(look(787, 744).length > blank.length); // tether, the tenth
+    assert(look(829, 744) == blank); // empty eleventh slot
     foreach (ref q; visible[blank.length .. $])
         assert(q.place.x > 1000 && q.place.z <= 1280 && q.place.w <= 768);
     InputEvent down = {kind: InputEvent.Kind.buttonDown, button: MouseButton.right};
@@ -378,7 +379,7 @@ unittest // A build with a different sole level remains unambiguous. A lower lev
         if (stat.class_ == caster)
             ++stat.level;
     foreach (ref known; rows.classSpells)
-        if (known.spell == SpellId(58) || known.spell == SpellId(60))
+        if (known.spell == SpellId(58) || known.spell == SpellId(60) || known.spell == SpellId(89))
             known.level = 81;
     ClassStatDef earlier = {class_: caster, level: 80, stat: Stat.spellPower, value: 200};
     rows.classStats ~= earlier;

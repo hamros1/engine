@@ -495,6 +495,16 @@ A unit is inside when the middle of its feet is. All zones of a unit go when it 
 every zone, but not who laid it if they cannot see that unit. The client counts the time left for the player's *next step*, so
 a line that is full can no longer be left, whatever the delay.
 
+## Tethers and breaking free (ours)
+
+- **Aura `tether`:** ties its unit to its caster. Right after everybody has moved the server measures from middle to middle. Further than
+  `snapsAt` the aura ends as broken and the caster sets off `triggerSpell` on the unit, whoever of the two moved and however. If the caster dies it ends without that.
+  `snapsAt` must be more than the spell's range, or it would tear at once.
+- **Effect `knockBack`** (WoW's 98): a throw without damage. It may stand beside other effects, so one spell can end a stun and throw. Like
+  every throw it does nothing to whoever is rooted, stunned or already in the air, and it sets off nothing at a wall.
+- **Property `range`:** yards that a talent adds. Together with `castTime` it makes a slow, long path out of an instant one. The path still
+  begins at the launch, from the server, and its owner does not predict it. An interrupt that stops it locks the school, and the use is not spent.
+
 ## Damage-earned power (ours, step 4d1)
 
 A power_gains row grants a secondary pool with `atStart` points on spawn. Its dealt and taken

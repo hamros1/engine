@@ -344,12 +344,15 @@ final class Models
         return plate;
     }
 
-    /// A full bonus, or enough of what health lost fills. Regardless of readiness or selection.
+    /// A full bonus, or enough of what health lost fills. What frees from a stun waits for one. Regardless of readiness or selection.
     private static bool lit(const World world, const ref Unit unit, const ref SpellDef spell)
     {
+        import engine.game.auras : hasAura;
+        import engine.game.defs : AuraKind;
         import engine.game.powers : costOf;
         const row = world.rules.secondary(unit.class_);
-        return row && spell.power == row.power && spell.cost && unit.powers[row.power].whole >= costOf(world, unit, spell)
+        const waits = spell.flags.has(SpellFlag.usableWhileStunned) && !hasAura(world, unit, AuraKind.stun);
+        return row && !waits && spell.power == row.power && spell.cost && unit.powers[row.power].whole >= costOf(world, unit, spell)
             || glows(world, unit, spell);
     }
 

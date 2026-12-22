@@ -355,3 +355,65 @@ property = slow
 affects = living_weapon_burst
 min = -100
 max = -100
+
+[living_weapon_tether_1]  # Ours, all of it
+spell = living_weapon_tether
+kind = applyAura
+aura = speedDown
+targets.shape = target
+min = 30
+max = 30
+
+[living_weapon_tether_2]
+spell = living_weapon_tether
+kind = applyAura
+aura = tether
+targets.shape = target
+snapsAt = 15
+triggerSpell = living_weapon_tether_snap
+
+[living_weapon_tether_snap_1]  # Ours, somewhat more than Burst
+spell = living_weapon_tether_snap
+kind = schoolDamage
+targets.shape = target
+min = 1900
+max = 2100
+
+[living_weapon_the_hunt_1]  # As 370965
+spell = living_weapon_the_hunt
+kind = applyAura
+aura = modifierFlat
+property = castTime
+affects = living_weapon_lunge
+min = 1000
+max = 1000
+
+[living_weapon_the_hunt_2]  # Ours. 35 yards in all
+spell = living_weapon_the_hunt
+kind = applyAura
+aura = modifierFlat
+property = range
+affects = living_weapon_lunge
+min = 10
+max = 10
+
+[living_weapon_hunt_root_1]
+spell = living_weapon_hunt_root
+kind = applyAura
+aura = root
+targets.shape = target
+
+[living_weapon_break_free_1]
+spell = living_weapon_break_free
+kind = removeMechanics
+targets.shape = caster
+mechanics = stun
+
+[living_weapon_break_free_2]  # Ours. Thunderstorm has 10 yards and throws 20
+spell = living_weapon_break_free
+kind = knockBack
+direction = awayFromCaster
+targets.shape = circle
+targets.radius = 8
+travelSpeed = 30  # As Impale's
+travelDistance = 8

@@ -6,7 +6,7 @@ import engine.client.view.sweep : sample, sweep;
 import engine.client.view.shapes : bodyShape, crystal, ring;
 import engine.client.view.attachments : Points;
 import engine.client.view.visuals : Kind, KitEffectDef, Point, Visual, Visuals;
-import engine.core.math : cross, lerp, normalized, Vec3, Vec4;
+import engine.core.math : cross, length, lerp, normalized, Vec3, Vec4;
 import engine.scene.effects : EffectVertex;
 import engine.scene.frame : Camera;
 import std.algorithm : min;
@@ -56,7 +56,15 @@ EffectVertex[] drawEffects(Visuals visuals, const Camera camera)
             continue;
         foreach (ref row; visuals.effects)
             if (row.kit == aim.kit && (!row.darkMs || aim.left > row.darkMs))
-                paint.charge(row, visuals.points[i], aim.progress);
+            {
+                if (row.kind != Kind.whip)
+                    paint.charge(row, visuals.points[i], aim.progress);
+                else if (aim.target)     // a line that creeps to whom it is meant for
+                {
+                    const from = anchor(visuals.points[i], row.point);
+                    paint.whip(row, from, lerp(from, visuals.points[aim.target.value - 1].chest, aim.progress), 1, 0, 1);
+                }
+            }
     }
     Solids solids = {camera: camera};
     foreach (ref s; visuals.states.items)
@@ -71,7 +79,18 @@ EffectVertex[] drawEffects(Visuals visuals, const Camera camera)
         {
             // From whoever holds to whoever is held, if both are in sight.
             if (s.caster)
-                paint.whip(*s.row, anchor(visuals.points[s.caster.value - 1], s.row.point), points.chest, s.light, 0, s.fade);
+            {
+                KitEffectDef row = *s.row;
+                float light = s.light;
+                if (s.snapsAt)
+                {
+                    // Thin when stretched, and bright from two yards before the end. Ours.
+                    const gap = length(visuals.points[s.caster.value - 1].chest - points.chest);
+                    row.width *= 1 - 0.7f * min(1, gap / s.snapsAt);
+                    light *= gap > s.snapsAt - 2 ? 1.6f : 1;
+                }
+                paint.whip(row, anchor(visuals.points[s.caster.value - 1], row.point), points.chest, light, 0, s.fade);
+            }
         }
         else if (s.row.kind == Kind.plates || s.row.kind == Kind.tendrils)
             solids.add(s, *points);

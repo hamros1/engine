@@ -51,3 +51,10 @@ on = spell
 tags = living_weapon_burst
 trigger = living_weapon_burst_root
 chance = 100
+
+[living_weapon_the_hunt]
+spell = living_weapon_the_hunt
+on = spell
+tags = living_weapon_lunge
+trigger = living_weapon_hunt_root
+chance = 100

@@ -65,3 +65,9 @@ id = 11
 class = living_weapon_caster
 row = movement
 spell = living_weapon_twin_lunge
+
+[living_weapon_melee_the_hunt]
+id = 12
+class = living_weapon_melee
+row = movement
+spell = living_weapon_the_hunt

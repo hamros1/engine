@@ -18,6 +18,7 @@ import engine.game.space : canSee, mayAttack, mayTurn, move;
 import engine.game.stops : resolve, waitForStop;
 import engine.game.swing : updateSwings;
 import engine.game.talents : choose, openRows;
+import engine.game.tether : updateTethers;
 import engine.game.unit;
 import engine.game.world : World;
 import engine.game.zones : updateZones;
@@ -88,6 +89,7 @@ const(GameEvent)[] step(World world, const Command[] commands) @safe
     inTurn!openRows(world);
     inTurn!move(world);
     inTurn!strikeWall(world);
+    inTurn!updateTethers(world);
     inTurn!reach(world);
     foreach (ref pending; deferred)
     {

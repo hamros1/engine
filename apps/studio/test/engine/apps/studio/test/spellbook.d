@@ -50,14 +50,14 @@ unittest // From the book to an empty place. The key belongs to the place, the o
         bars.store = (text) { kept = text; };
         t.fight.useBars(bars, new Macros);
         t.tap(Key.p);
-        t.drag(entry(0), slot(9));
-        assert(t.fight.bar[0].spell == shard && t.fight.bar[9].spell == shard && !t.fight.display.carried.what.spell);
+        t.drag(entry(0), slot(10));
+        assert(t.fight.bar[0].spell == shard && t.fight.bar[10].spell == shard && !t.fight.display.carried.what.spell);
         assert(kept == "living_weapon_caster = living_weapon_shard, living_weapon_infest, living_weapon_beam, living_weapon_burst, living_weapon_pin, "
-            ~ "living_weapon_harden, living_weapon_caster_lunge, living_weapon_open_core, -, living_weapon_shard, -, -\n");
+            ~ "living_weapon_harden, living_weapon_caster_lunge, living_weapon_open_core, living_weapon_break_free, living_weapon_tether, living_weapon_shard, -\n");
         t.tap(Key.tab);
         t.run(3);
         assert(t.growths == 4);
-        t.tap(Key.digit0);
+        t.tap(Key.minus);
         t.run(20);
         assert(t.growths < 4);
     }
@@ -70,8 +70,8 @@ unittest // Onto a full place: what lay there hangs on the pointer, and the next
     t.tap(Key.p);
     t.drag(entry(2), slot(0));
     assert(t.fight.bar[0].spell == beam && t.fight.display.carried.what.spell == shard);
-    t.click(slot(8));
-    assert(t.fight.bar[8].spell == shard && !t.fight.display.carried.what.spell);
+    t.click(slot(11));
+    assert(t.fight.bar[11].spell == shard && !t.fight.display.carried.what.spell);
     // The same one onto itself stays, and the pointer is empty.
     t.drag(entry(2), slot(0));
     assert(t.fight.bar[0].spell == beam && !t.fight.display.carried.what.spell);
@@ -102,10 +102,10 @@ unittest // A click in the book uses the ability. Dash has its own key: it can n
     auto t = new Table(false);
     t.tap(Key.tab);
     t.tap(Key.p);
-    assert(t.fight.screen.book.length == 9 && t.fight.screen.book[7].title == "Dash" && t.fight.screen.book[7].ownKey);
-    t.drag(entry(7), slot(9));
+    assert(t.fight.screen.book.length == 11 && t.fight.screen.book[7].title == "Dash" && t.fight.screen.book[7].ownKey);
+    t.drag(entry(7), slot(10));
     t.click(entry(7));
-    assert(!t.fight.bar[9].spell && !t.fight.display.carried.what.spell);
+    assert(!t.fight.bar[10].spell && !t.fight.display.carried.what.spell);
     t.click(entry(0));
     t.run(20);
     assert(t.growths < 4);

@@ -178,3 +178,28 @@ id = 43
 
 [piece_taken]  # Ours
 id = 44
+
+[tether_state]  # Ours, as are the next five
+id = 45
+
+[tether_end]
+id = 46
+
+[tether_snap]
+id = 47
+freezeMs = 40
+shakeMs = 160
+shakeYards = 0.06
+shakeHz = 18
+
+[hunt_aim]
+id = 48
+
+[break_free_launch]
+id = 49
+shakeMs = 200
+shakeYards = 0.08
+shakeHz = 16
+
+[break_free_impact]
+id = 50

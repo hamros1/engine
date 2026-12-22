@@ -27,15 +27,15 @@ package float[2] slot(int i)
     return [800 + (42 * i + 18 - 249) * unit, 900 - 36 * unit];
 }
 
-/// The first window has a caster, the other one a melee.
+/// The first window has a caster, the other one a melee. Or turned round.
 package final class Table
 {
     Pair pair;
     Fight fight;
 
-    this(bool delayed, float apart = 10, string ownBars = "", string ownMacros = "")
+    this(bool delayed, float apart = 10, string ownBars = "", string ownMacros = "", bool turned = false)
     {
-        pair = new Pair(delayed, caster, melee, apart, "free", ownBars: ownBars, ownMacros: ownMacros);
+        pair = new Pair(delayed, turned ? melee : caster, turned ? caster : melee, apart, "free", ownBars: ownBars, ownMacros: ownMacros);
         fight = pair.windows[0];
         const rows = Content.named("../..", "free").load!LookTables;
         fight.display.resize(1600, 900, testFonts(rows));

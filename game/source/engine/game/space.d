@@ -52,16 +52,23 @@ private bool isRunning(const ref Unit unit) @safe
     return length(speed) > 0.1f && !leadsBack(normalized(speed), unit.body_.facing);
 }
 
+/// With what talents add to it.
+float rangeOf(const World world, const ref Unit caster, const ref SpellDef spell) @safe
+{
+    import engine.game.modifiers : modified;
+    return spell.range ? cast(float) modified(world.rules, caster, spell, SpellProperty.range, spell.range) : 0;
+}
+
 bool inRange(const World world, const ref Unit caster, const ref Unit target, const ref SpellDef spell) @safe
 {
     if (spell.flags.has(SpellFlag.centreRange))
     {
         const gap = distance(caster, target);
-        return gap >= spell.minRange && gap <= spell.range;
+        return gap >= spell.minRange && gap <= rangeOf(world, caster, spell);
     }
     if (spell.flags.has(SpellFlag.meleeRange))
         return inMeleeReach(world, caster, target, isRunning(caster) && isRunning(target) ? world.rules.combat.runningReach : 0);
-    return distance(caster, target) <= spell.range + 2 * world.rules.combat.combatReach;
+    return distance(caster, target) <= rangeOf(world, caster, spell) + 2 * world.rules.combat.combatReach;
 }
 
 /// Is nothing solid between them? Asked from head to head, so the answer is the same both ways.

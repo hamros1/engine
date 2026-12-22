@@ -44,6 +44,7 @@ void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell
                 offerForce(world, target, force);
             break;
         case EffectKind.pull:
+        case EffectKind.knockBack:
             import engine.game.force : offerForce, prepareForce;
             offerForce(world, target, prepareForce(world, caster, target, effect));
             break;

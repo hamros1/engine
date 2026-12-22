@@ -334,3 +334,23 @@ sound = swing
 spell = living_weapon_piece
 moment = land
 sound = interface2
+
+[living_weapon_tether_land]
+spell = living_weapon_tether
+moment = land
+sound = swing
+
+[living_weapon_tether_snap_land]
+spell = living_weapon_tether_snap
+moment = land
+sound = kidney_shot
+
+[living_weapon_hunt_aim]
+spell = living_weapon_melee_lunge
+moment = aim
+sound = spell
+
+[living_weapon_break_free_launch]
+spell = living_weapon_break_free
+moment = launch
+sound = kidney_shot

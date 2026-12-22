@@ -27,6 +27,8 @@ The first class is yours, the second is the opponent. Tab selects, **O** makes t
 | 6 | Harden, uses **all** growths and absorbs 1,425 for each, also while stunned. If it is broken, three pieces lie on the ground for 8 s: each gives you back a growth, and an enemy can tread on it first | the same |
 | 7 | Lunge to the enemy, from 5 to 25 yards, and hold them until you land | Lunge 15 yards away from the enemy, up to 25 yards |
 | 8 | **Overgrowth**, 100 Strain: 12 s of 30% more damage dealt and 20% more taken. Tendrils pull back whoever gets 8 to 20 yards away, each once | **Open Core**, 100 Strain: a 4 s cast. In its last second the line on the ground lies still, 4 yards wide and 35 long. Everybody inside is hit very hard and thrown 10 yards back, against a wall as Impale |
+| 9 | **Break Free**, 50 Strain: ends a stun on you and throws everybody within 8 yards 8 yards back | the same |
+| 0 | | **Tether**, up to 12 yards: 30% slower for 8 s. More than 15 yards apart it snaps for about 2,000 damage |
 | F and a direction | Dash, 8 yards | the same |
 | Shift+F | Your target becomes your **focus**: a smaller frame that stays when you select somebody else. Without a target it goes away | the same |
 | Ctrl and an ability | Uses it on the focus and keeps your target | the same |

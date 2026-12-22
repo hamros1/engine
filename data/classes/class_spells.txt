@@ -79,3 +79,15 @@ spell = living_weapon_overgrowth
 [living_weapon_open_core]
 class = living_weapon_caster
 spell = living_weapon_open_core
+
+[living_weapon_tether]
+class = living_weapon_caster
+spell = living_weapon_tether
+
+[living_weapon_melee_break_free]
+class = living_weapon_melee
+spell = living_weapon_break_free
+
+[living_weapon_caster_break_free]
+class = living_weapon_caster
+spell = living_weapon_break_free

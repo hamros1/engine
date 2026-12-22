@@ -5,9 +5,10 @@ import engine.core.math : dot, length, normalized, Vec3;
 import engine.core.random : Random;
 import engine.core.table : Key, Numbered, Ref, Table;
 import engine.core.time : fromMs, Ticks, ticksPerSecond;
+import engine.game.auras : hasAura;
 import engine.game.cast_ : whyNot;
 import engine.game.control : Button, MoveInput, moveOf;
-import engine.game.defs : ClassDef, ClassId, DisplaceDirection, SpellDef, SpellFlag, SpellId, Stat, ZoneShape;
+import engine.game.defs : AuraKind, ClassDef, ClassId, DisplaceDirection, SpellDef, SpellFlag, SpellId, Stat, ZoneShape;
 import engine.game.events : CastFailure;
 import engine.game.rules : Rules;
 import engine.game.space : canSee, limitsOf, mayAttack;
@@ -31,7 +32,7 @@ import std.math : atan2, cos, PI, sin;
 }
 
 /// Ready: whenever it can. The others also wait for what they name.
-enum When : ubyte { ready, enemyCasts, enemyClose, enemyFar, hurt }
+enum When : ubyte { ready, enemyCasts, enemyClose, enemyFar, hurt, stunned }
 
 @Table("practice_moves") struct PracticeMoveDef
 {
@@ -49,7 +50,7 @@ private struct Seen
     Vec3 position;
     SpellId spell;                  /// what the enemy winds up, if it can hurt
     long elapsed, length;           /// of its bar, in steps
-    bool hurt;
+    bool hurt, stunned;
 }
 
 final class Practice
@@ -239,7 +240,7 @@ final class Practice
     /// Notes this step and returns the one that has reached the mind by now.
     private Seen remember(const World world, const ref Unit unit, const ref Unit target)
     {
-        Seen now = {hurt: unit.health * 100L <= unit.stat(Stat.maxHealth) * row.hurtPercent};
+        Seen now = {hurt: unit.health * 100L <= unit.stat(Stat.maxHealth) * row.hurtPercent, stunned: hasAura(world, unit, AuraKind.stun)};
         now.visible = mayAttack(unit, target) && canSee(world, unit, target);
         if (now.visible)
         {
@@ -305,6 +306,7 @@ final class Practice
             case When.enemyClose: return close;
             case When.enemyFar: return !close;
             case When.hurt: return seen.hurt;
+            case When.stunned: return seen.stunned && hasAura(world, unit, AuraKind.stun);
             case When.ready:        // not again while the last one still works
                 return !world.unit(enemy).auras.any!(aura => aura.caster == unit.id && aura.spell == move.spell);
         }

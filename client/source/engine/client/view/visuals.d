@@ -44,6 +44,7 @@ struct Aim
     uint left;
     bool struck;
     uint request, strike;
+    UnitId target;
 }
 
 final class Visuals
@@ -365,6 +366,7 @@ final class Visuals
             if (cast_.spell == aim.spell)
             {
                 aim.left = toMs(cast_.ends - world.now);
+                aim.target = cast_.target;
                 const total = toMs(cast_.length);
                 aim.progress = total ? 1 - min(1, float(aim.left) / total) : 1;
             }

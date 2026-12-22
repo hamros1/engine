@@ -142,3 +142,21 @@ auraText = Moving {1.change} slower.
 [living_weapon_burst_root]
 spell = living_weapon_burst_root
 auraText = Cannot move. Damage can end it.
+
+[living_weapon_tether]
+spell = living_weapon_tether
+text = Ties the target to you for {duration} and slows it by {1.percent}. More than {2.snapsAt} apart, the tether snaps for {2.triggers.1.damage} damage, whoever of you moved.
+auraText = Tied, and {1.percent} slower. Snaps more than {2.snapsAt} away from its owner.
+
+[living_weapon_the_hunt]
+spell = living_weapon_the_hunt
+text = Lunge takes {1.change} to cast, and can be interrupted. It reaches {2.change} further and holds the target in place for {sets.duration}.
+auraText = Lunge takes {1.change} to cast, and can be interrupted. It reaches {2.change} further and holds the target in place for {sets.duration}.
+
+[living_weapon_hunt_root]
+spell = living_weapon_hunt_root
+auraText = Cannot move.
+
+[living_weapon_break_free]
+spell = living_weapon_break_free
+text = Ends a stun on you and throws everybody within {2.radius} back {2.travelDistance}. Can be used while stunned.
