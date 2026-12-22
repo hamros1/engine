@@ -1,11 +1,7 @@
-# Portrait is a piece of interface/targetingframe/ui-classes-circles: left, top, right, bottom. From CLASS_ICON_TCOORDS in WoW's WorldStateFrame.lua.
-
 [mage]
 class = mage
 title = Mage
-portrait = 0.25, 0, 0.49609375, 0.25
 
 [rogue]
 class = rogue
 title = Rogue
-portrait = 0.49609375, 0, 0.7421875, 0.25

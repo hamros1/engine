@@ -18,13 +18,13 @@ private enum me = UnitId(1);
 // 1600 by 900 pixels, 900 / 768 * 0.9 pixels a unit.
 package enum float unit = 1.0546875f;
 private enum float[2] sky = [800, 60];
-// The middle of the portraits: 232 wide frames at -38, 221 and 250 (the focus, at 0.75), portraits of 44 at 58, 21 from their outer corner.
-private enum float[2] ownFrame = [42 * unit, 47 * unit], targetFrame = [373 * unit, 47 * unit],
-    focusFrame = [402 * 0.75f * unit, 283 * 0.75f * unit];
+// The middle of the frames, 284 by 86: 14 over the lower edge and 426 to each side, and the focus at 20, 60 from the upper left corner, all times 0.75.
+private enum float[2] ownFrame = [800 - 426 * unit, 900 - 57 * unit], targetFrame = [800 + 426 * unit, 900 - 57 * unit],
+    focusFrame = [162 * 0.75f * unit, 103 * 0.75f * unit];
 
 package float[2] slot(int i)
 {
-    return [800 + (42 * i + 18 - 249) * unit, 900 - 36 * unit];
+    return [800 + (46 * i + 21 - 274) * unit, 900 - 39 * unit];
 }
 
 /// The first window has a caster, the other one a melee. Or turned round.

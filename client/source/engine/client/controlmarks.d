@@ -51,7 +51,7 @@ package struct ControlMarks
         {
             marks ~= ui.create("controlMark", place);
             const last = marks[$ - 1];
-            ui[last].offset = Vec2(0, -(ui[last].size.y + 3) * (marks.length - 1.0f));
+            ui[last].offset = Vec2((ui[last].size.x + 3) * (marks.length - 1.0f), 0);
         }
         foreach (i, mark; marks)
         {

@@ -17,7 +17,7 @@ import engine.ui.defs : ColourDef, ColourId;
     @MaxLength(40) string title;
     @MaxLength(80) string picture;
     @Optional @Ref!ColourDef ColourId border;
-    ubyte importance;     /// the highest is shown large, on the portrait and over the head. 0: never. Ours
+    ubyte importance;     /// the highest is shown large, on the frame and over the head. 0: never. Ours
 }
 
 /// A kind of control whose next one is shorter.
@@ -35,7 +35,6 @@ import engine.ui.defs : ColourDef, ColourId;
     @MaxLength(40) string title;
     /// On the body: one level for each point of its power, and one for each quarter of the other that health lost fills.
     @Optional @Ref!VisualKitDef uint powerKit, secondaryKit;
-    Vec4 portrait;
     Motion stance;              /// idle: only a ready weapon while it attacks
 }
 

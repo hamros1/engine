@@ -145,6 +145,15 @@ private void interrupt(World world, ref Unit caster, ref Unit target, const ref 
             target.lockedUntil[school] = max(target.lockedUntil[school], world.now + fromMs(by.durationMs));
 }
 
+/// Would this spell stop what the unit casts or holds now?
+bool stops(const World world, const ref SpellDef by, const ref Unit target) @safe
+{
+    import engine.game.channel : heldBy;
+    const running = target.isCasting ? target.cast_.spell : heldBy(world, target.id).spell;
+    return running && world.rules.spell(running).flags.has(SpellFlag.silenceable) && !uninterrupted(world, target)
+        && world.rules.effectsOf(by.id).canFind!((ref row) => row.kind == EffectKind.interruptCast || row.aura == AuraKind.eats);
+}
+
 /// Does something keep interrupts away from this unit now?
 bool uninterrupted(const World world, const ref Unit unit) @safe
 {

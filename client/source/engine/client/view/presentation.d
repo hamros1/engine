@@ -319,7 +319,7 @@ final class Presentation
         sounds.cues = null;
     }
 
-    /// What the player did flies up over whoever got it, and what they took shows on their portrait.
+    /// What the player did flies up over whoever got it, and what they took shows over the star in their frame.
     private void float_(const ref Damaged result)
     {
         const absorbed = result.outcome.landed && result.amount + result.overkill == 0 && result.absorbed > 0;

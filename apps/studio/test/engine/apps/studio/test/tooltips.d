@@ -334,43 +334,43 @@ unittest // Hit test after layout, including resize, empty slots, hiding the cur
     }
     hud.resize(1280, 768, fonts);
     const blank = look(0, 0);
-    const visible = look(409, 744);
+    const visible = look(387, 729);
     assert(visible.length > blank.length && visible[0 .. blank.length] == blank);
     foreach (kind; [InputEvent.Kind.pointerLeft, InputEvent.Kind.focusLost])
     {
         controls.handle(InputEvent(kind));
         assert(draw() == blank && draw() == blank);
-        assert(look(409, 744) == visible);
+        assert(look(387, 729) == visible);
     }
-    assert(look(661, 744).length > blank.length); // seventh spell
-    assert(look(703, 744).length > blank.length); // the ultimate
-    assert(look(787, 744).length > blank.length); // tether, the tenth
-    assert(look(829, 744).length > blank.length); // Release, the eleventh
-    assert(look(871, 744) == blank); // empty twelfth slot
+    assert(look(663, 729).length > blank.length); // seventh spell
+    assert(look(709, 729).length > blank.length); // the ultimate
+    assert(look(801, 729).length > blank.length); // tether, the tenth
+    assert(look(847, 729).length > blank.length); // Release, the eleventh
+    assert(look(893, 729) == blank); // empty twelfth slot
     foreach (ref q; visible[blank.length .. $])
         assert(q.place.x > 1000 && q.place.z <= 1280 && q.place.w <= 768);
     InputEvent down = {kind: InputEvent.Kind.buttonDown, button: MouseButton.right};
     controls.handle(down);
-    assert(look(409, 744) == blank);
+    assert(look(387, 729) == blank);
     down.kind = InputEvent.Kind.buttonUp;
     controls.handle(down);
     hud.resize(1600, 768, fonts);
-    assert(look(409, 744) == look(0, 0));
-    assert(look(569, 744).length == visible.length);
+    assert(look(387, 729) == look(0, 0));
+    assert(look(547, 729).length == visible.length);
     trigger(w, w.unit(first), SpellId(58), other);
-    const before = look(235, 80);
+    const before = look(1100, 634);
     controls.handle(InputEvent(InputEvent.Kind.focusLost));
     assert(draw() == look(0, 0));
     assert(before.length > look(0, 0).length);
-    assert(look(235, 80, UnitId.init) == look(0, 0, UnitId.init));
+    assert(look(1100, 634, UnitId.init) == look(0, 0, UnitId.init));
     assert(models.auraTooltip(FrameOf.target, 0).title == "");
-    assert(look(235, 80) == before);
+    assert(look(1100, 634) == before);
     assert(models.auraTooltip(FrameOf.target, 0).remaining == "18 seconds remaining");
     play(w, 60);
-    look(235, 80);
+    look(1100, 634);
     assert(models.auraTooltip(FrameOf.target, 0).remaining == "17 seconds remaining");
     play(w, 1020);
-    assert(look(235, 80) == look(0, 0));
+    assert(look(1100, 634) == look(0, 0));
 }
 
 unittest // A build with a different sole level remains unambiguous. A lower level
@@ -418,21 +418,19 @@ unittest // A 960 by 1080 window lifts the tooltip. At the same height a wide wi
         const fonts = testFonts(rows);
         const slot = who == ClassId(2) ? 10 : 0; // Stealth, Slash or Shard
         enum scale = 1.265625f; // 1080 / 768 * 0.9
-        const top = 1080 - (36 + 18) * scale;
-        // Free centres a 40-unit border on the 36-unit icon. WoW centres 66 one unit lower.
-        const borderTop = top - 2 * scale;
+        const top = 1080 - (42 + 18) * scale;       // a button is 42 high and stands 18 over the edge
         foreach (width; [960, 1920, 960])
         {
             hud.resize(width, 1080, fonts);
             hud.show(models.view(w, first, other, UnitId.init, bar, PlateChoice(false)), 0);
             hud.pointerPosition = [0, 0];
             const base = hud.draw(Mat4.init, unit => Vec3.init, models).quads.length;
-            hud.pointerPosition = [width / 2 + (42 * slot + 18 - 249) * scale, top + 18 * scale];
+            hud.pointerPosition = [width / 2 + (46 * slot + 21 - 274) * scale, top + 18 * scale];
             const shown = hud.draw(Mat4.init, unit => Vec3.init, models).quads;
             assert(shown.length > base);
             const edge = shown[base].place;
             assert(edge.z == round(width - 13 * scale));
-            assert(edge.w == (width == 960 ? round(borderTop) : 1080));
+            assert(edge.w == (width == 960 ? round(top) : 1080));
         }
     }
 }

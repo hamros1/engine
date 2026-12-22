@@ -1,73 +1,119 @@
-/// The player's or the target's frame: portrait, health, power and what fills beside it.
+/// Somebody's frame: a slanted bar of health that breaks, the power under it and, for the player, the ink star of what fills beside it. All ours.
 module engine.client.unitframe;
 
 import engine.client.figures : figure;
+import engine.client.health : Health;
+import engine.client.ink;
+import engine.client.lettering : chance;
 import engine.core.math : Vec2, Vec4;
+import engine.scene.flat : FlatVertex;
 import engine.ui.ui : Ui, WidgetId;
 import engine.uimodel.views : UnitView;
-import std.algorithm : clamp;
+import std.algorithm : clamp, max, min;
 import std.conv : text;
 
 package struct UnitFrame
 {
-    private enum marks = 3;         /// ours, between the points of a power that has at most one more
+    private enum fewPoints = 4;     /// a power with no more has a piece for each
 
     WidgetId root;
-    private WidgetId portrait, health, power, name, level, healthText, powerText, nameBack, dead, secondary, secondaryText;
-    private WidgetId[marks] mark;
+    private WidgetId name, health, power, powerText, dead, secondary, secondaryText;
     private bool mirrored, hasSecondary;
+    private UnitView unit;
+    private Vec4 side, healthColour;
+    private Health bar;
+    private float clock = 0;
 
     this(Ui ui, WidgetId root)
     {
         this.root = root;
-        static foreach (part; ["portrait", "health", "power", "name", "level", "healthText", "powerText"])
+        static foreach (part; ["name", "health", "power", "powerText"])
             mixin(part) = ui.part(root, part);
-        foreach (i, ref one; mark)
-            one = ui.part(root, text("mark", i + 1));
         hasSecondary = ui.has(root, "secondary");
         if (hasSecondary)
         {
             secondary = ui.part(root, "secondary");
             secondaryText = ui.part(root, "secondaryText");
         }
-        mirrored = ui.has(root, "nameBack");
+        mirrored = ui.has(root, "dead");
         if (mirrored)
-        {
-            nameBack = ui.part(root, "nameBack");
             dead = ui.part(root, "dead");
+    }
+
+    void show(Ui ui, const ref UnitView view, float seconds, Vec4 side, Vec4 healthColour)
+    {
+        unit = UnitView.init;
+        ui[root].shown = unit.there = view.there;
+        if (!view.there)
+            return;
+        static foreach (part; ["unit", "alive", "health", "maxHealth", "maxPower", "powerShare", "powerColour", "secondaryShare", "secondaryLabel", "secondaryColour"])
+            mixin("unit." ~ part ~ " = view." ~ part ~ ";");
+        this.side = side;
+        this.healthColour = healthColour;
+        clock += seconds;
+        bar.feel(unit.unit, unit.maxHealth ? clamp(float(unit.health) / unit.maxHealth, 0, 1) : 0, seconds);
+        ui[name].text = view.name;
+        ui[powerText].text = view.powerLabel;
+        if (hasSecondary)
+            ui[secondaryText].text = view.secondaryLabel;
+        if (mirrored)
+            ui[dead].shown = !view.alive;
+    }
+
+    /// The places are those of the last layout.
+    void draw(Ui ui, ref FlatVertex[] paint, float unquiet) const
+    {
+        if (!unit.there)
+            return;
+        const box = ui.placeOf(health), one = (box.w - box.y) / ui[health].size.y;
+        const title = ui.placeOf(name);
+        const plate = Strip(Vec4(title.x - 6 * one, title.y - 1 * one, title.z + 6 * one, title.w + 2 * one), 6 * one, 1.5f * one, 71);
+        plate.draw(paint, black);
+        plate.draw(paint, side, mirrored ? 0.97f : 0, mirrored ? 1 : 0.03f);
+        bar.draw(paint, box, mirrored, healthColour, one, unquiet);
+        if (unit.alive)
+            write(paint, figure(unit.health), Vec2(mirrored ? box.x + 4 * one : box.z - 4 * one, box.y - 10 * one), 13 * one, mirrored ? -1 : 1, paper, 3);
+        drawPower(paint, ui.placeOf(power), one);
+        if (hasSecondary && unit.secondaryLabel.length)
+            drawStar(paint, ui.placeOf(secondary), one, unquiet);
+    }
+
+    private void drawPower(ref FlatVertex[] paint, Vec4 box, float one) const
+    {
+        const parts = unit.maxPower > 1 && unit.maxPower <= fewPoints ? unit.maxPower : 1;
+        const wide = (box.z - box.x) / parts, gap = parts > 1 ? 5 * one : 0;
+        foreach (i; 0 .. parts)
+        {
+            const place = mirrored ? i : parts - 1 - i;
+            const strip = Strip(Vec4(box.x + place * wide, box.y, box.x + (place + 1) * wide - gap, box.w),
+                (mirrored ? -0.6f : 0.6f) * (box.w - box.y), 1.2f * one, 90 + i * 5);
+            const full = clamp(unit.powerShare * parts - i, 0, 1);
+            strip.draw(paint, black, 0, 1, 2 * one);
+            strip.draw(paint, mixed(unit.powerColour, black, 0.8f));
+            // A point that is still on its way is darker than a whole one.
+            const colour = parts > 1 && full < 1 ? mixed(unit.powerColour, black, 0.45f) : mixed(unit.powerColour, paper, 0.12f);
+            if (full > 0)
+                strip.draw(paint, colour, mirrored ? 0 : 1 - full, mirrored ? full : 1);
         }
     }
 
-    void show(Ui ui, const ref UnitView unit, Vec4 hostile, Vec4 friendly)
+    /// Ink rises in it. Full, it bursts open and does not rest until it is used.
+    private void drawStar(ref FlatVertex[] paint, Vec4 box, float one, float unquiet) const
     {
-        ui[root].shown = unit.there;
-        if (!unit.there)
-            return;
-        ui[portrait].part = unit.portrait;
-        ui[name].text = unit.name;
-        ui[level].text = text(unit.level);
-        ui[health].share = unit.maxHealth ? clamp(float(unit.health) / unit.maxHealth, 0, 1) : 0;
-        ui[power].share = clamp(unit.powerShare, 0, 1);
-        ui[power].colour = unit.powerColour;
-        foreach (i, one; mark)
+        const share = clamp(unit.secondaryShare, 0, 1), full = share >= 1;
+        const moment = drawing(11, clock, full && unquiet > 0);
+        const middle = Vec2((box.x + box.z) / 2, (box.y + box.w) / 2), reach = (box.z - box.x) / 2;
+        const bright = mixed(unit.secondaryColour, paper, 0.3f);
+        Vec2 far(float size) { return Vec2(size, size) * reach; }
+        if (full)
         {
-            ui[one].shown = unit.maxPower <= marks + 1 && i + 1 < unit.maxPower;
-            if (ui[one].shown)
-                ui[one].offset = Vec2(ui[power].size.x * (i + 1) / unit.maxPower, 0);
+            star(paint, middle, far(1.55f), 13, moment, black);
+            star(paint, middle, far(1.4f), 13, moment, bright);
         }
-        ui[healthText].text = mirrored && !unit.alive ? "" : text(figure(unit.health), " / ", figure(unit.maxHealth));
-        ui[powerText].text = unit.powerLabel;
-        if (hasSecondary)
-        {
-            ui[secondary].shown = ui[secondaryText].shown = unit.secondaryLabel.length > 0;
-            ui[secondary].share = clamp(unit.secondaryShare, 0, 1);
-            ui[secondary].colour = unit.secondaryColour;
-            ui[secondaryText].text = unit.secondaryLabel;
-        }
-        if (mirrored)
-        {
-            ui[nameBack].colour = unit.hostile ? hostile : friendly;
-            ui[dead].shown = !unit.alive;
-        }
+        star(paint, middle, far(1.12f), 9, 11, black);
+        star(paint, middle, far(1), 9, 11, paper);
+        star(paint, middle, far(0.88f), 9, 11, mixed(unit.secondaryColour, black, 0.85f));
+        const level = middle.y + reach * 0.7f * (1 - 2 * share);
+        star(paint, middle, far(0.88f), 9, 11, full ? mixed(bright, paper, 0.5f * chance(moment + 4)) : unit.secondaryColour, level);
     }
 }

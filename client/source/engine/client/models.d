@@ -12,7 +12,7 @@ import engine.core.time : Tick, ticksPerSecond;
 import engine.game.auras : hasAura;
 import engine.game.cast_ : cooldownEnds, freeFrom, movingShare, whyUnusable;
 import engine.game.defs;
-import engine.game.effects : uninterrupted;
+import engine.game.effects : stops, uninterrupted;
 import engine.game.events;
 import engine.game.rules : Rules;
 import engine.game.space : canSee, distance, inRange, mayAttack, mayHelp;
@@ -313,10 +313,7 @@ final class Models
         UnitView view = {there: true, unit: unit.id.value, level: unit.level, alive: unit.alive, hostile: unit.side != viewer.side};
         foreach (ref row; looks.classes)
             if (row.class_ == unit.class_)
-            {
                 view.name = row.title;
-                view.portrait = row.portrait;
-            }
         view.health = unit.health;
         view.maxHealth = cast(int) unit.stat(Stat.maxHealth);
         const power = world.rules.class_(unit.class_).power;
@@ -405,19 +402,29 @@ final class Models
     /// The local player's bonus alone.
     package static bool glows(const World world, const ref Unit unit, const ref SpellDef spell)
     {
+        const built = stepsTo(world, unit, spell);
+        return built[1] && built[0] == built[1];
+    }
+
+    /// How many stacks of the bonus there are, and how many it takes.
+    private static ubyte[2] stepsTo(const World world, const ref Unit unit, const ref SpellDef spell)
+    {
         import engine.game.modifiers : shareTag;
+        ubyte[2] most;
         foreach (ref aura; unit.auras)
-            if (aura.stacks == world.rules.spell(aura.spell).maxStacks)
-                foreach (ref effect; world.rules.effectsOf(aura.spell))
-                    if (effect.atMaxStacks && shareTag(effect.affects, spell.tags))
-                        return true;
-        return false;
+            foreach (ref effect; world.rules.effectsOf(aura.spell))
+                if (effect.atMaxStacks && shareTag(effect.affects, spell.tags) && (!most[1] || aura.stacks == world.rules.spell(aura.spell).maxStacks))
+                    most = [aura.stacks, cast(ubyte) world.rules.spell(aura.spell).maxStacks];
+        return most;
     }
 
     private SlotView slotOf(const World world, const ref Unit unit, UnitId target, SpellId id, bool includeGlobal)
     {
         const spell = world.rules.spell(id);
         SlotView slot = {there: true, glows: lit(world, unit, spell)};
+        const built = stepsTo(world, unit, spell);
+        slot.steps = built[0];
+        slot.stepsOf = built[1];
         import engine.game.uses : mostUses, stored;
         if (mostUses(unit, spell) > 1)          // one alone is an ordinary cooldown
         {
@@ -435,6 +442,7 @@ final class Models
             const other = &world.unit(target);
             slot.tooNear = distance(unit, *other) < spell.minRange;
             slot.tooFar = !slot.tooNear && !inRange(world, unit, *other, spell);
+            slot.answers = slot.usable && !slot.tooNear && !slot.tooFar && freeFrom(world, unit, id) <= world.now && stops(world, spell, *other);
         }
         const own = freeFrom(world, unit, id), shared_ = includeGlobal && spell.globalCooldownMs ? unit.globalCooldownEnds : Tick.init;
         const ends = own > shared_ ? own : shared_;

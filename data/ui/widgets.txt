@@ -1,6 +1,5 @@
-# The screens, as rows. Positions, sizes and pictures are those of WoW's interface files: PlayerFrame, TargetFrame, CastingBarFrame, ActionButtonTemplate,
-# ActionBarFrame, BuffFrame, ComboFrame and UIErrorsFrame. Ours: the bar stands in the middle without the art around it, buttons show seconds, and
-# portraits are pictures of the class. The name plate is from NamePlateFrame.cpp, in units of which the window's diagonal has 1280.
+# The screens, as rows. Positions, sizes and pictures are those of WoW's interface files: BuffFrame, ComboFrame and
+# UIErrorsFrame. The frames of units, the cast bars and the action bar are ours: their rows give places, and the client draws them with ink. The name plate is from NamePlateFrame.cpp, in units of which the window's diagonal has 1280.
 # engine/ui/defs.d says what each field means.
 
 [player_root]
@@ -8,223 +7,117 @@ screen = player
 name = root
 kind = frame
 strata = background
-size = 232, 100
-point = topLeft
-offset = -19, -4
+size = 284, 86
+point = bottom
+offset = -426, 14
 text = Yourself
 
 [player_back]
 screen = player
 name = back
-kind = picture
-layer = background
-size = 119, 41
-point = topLeft
-offset = 106, -22
-colour = backdrop
+kind = frame
+fill = true
 clickable = true
 
-[player_portrait]
+# Where client.unitframe draws with ink. No pictures
+[player_health]
 screen = player
-name = portrait
-kind = picture
-layer = artwork
-size = 64, 64
-point = topLeft
-offset = 42, -12
-picture = interface/targetingframe/ui-classes-circles
-clickable = true
+name = health
+kind = frame
+size = 204, 31
+point = topRight
+offset = -6, -20
 
-# Under each other from here: control that would last shorter now. Ours
+[player_power]
+screen = player
+name = power
+kind = frame
+size = 144, 12
+point = topRight
+offset = -12, -58
+
+[player_secondary]
+screen = player
+name = secondary
+kind = frame
+size = 72, 72
+point = topLeft
+offset = 2, -4
+
+[player_secondaryText]
+screen = player
+name = secondaryText
+kind = text
+layer = overlay
+point = top
+to = secondary
+at = bottom
+offset = 0, 4
+style = barText
+
+[player_name]
+screen = player
+name = name
+kind = text
+layer = artwork
+size = 130, 12
+point = topLeft
+offset = 82, -4
+style = smallWhite
+side = left
+
+[player_powerText]
+screen = player
+name = powerText
+kind = text
+layer = artwork
+point = right
+to = power
+at = left
+offset = -8, 0
+style = barText
+
+# Control that would last shorter now, side by side
 [player_controls]
 screen = player
 name = controls
 kind = frame
 size = 20, 20
-point = topLeft
-offset = 236, -18
+point = bottomLeft
+at = topLeft
+offset = 70, 6
 
-# Over the portrait: what matters most on the unit. Ours
+# What matters most on the unit
 [player_effect]
 screen = player
 name = effect
 kind = frame
 raise = 1
 size = 40, 40
-point = center
-to = portrait
-at = center
-
-[player_health]
-screen = player
-name = health
-kind = bar
-raise = 1
-layer = artwork
-size = 119, 12
-point = topLeft
-offset = 106, -41
-picture = interface/targetingframe/ui-statusbar
-colour = health
-
-[player_power]
-screen = player
-name = power
-kind = bar
-raise = 1
-layer = artwork
-size = 119, 12
-point = topLeft
-offset = 106, -52
-picture = interface/targetingframe/ui-statusbar
-
-# Ours: the lines between a few whole points, and what health lost fills.
-
-[player_mark1]
-screen = player
-name = mark1
-parent = power
-kind = picture
-raise = 1
-layer = overlay
-size = 2, 12
-point = top
-at = topLeft
-colour = backdrop
-
-[player_mark2]
-screen = player
-name = mark2
-parent = power
-kind = picture
-raise = 1
-layer = overlay
-size = 2, 12
-point = top
-at = topLeft
-colour = backdrop
-
-[player_mark3]
-screen = player
-name = mark3
-parent = power
-kind = picture
-raise = 1
-layer = overlay
-size = 2, 12
-point = top
-at = topLeft
-colour = backdrop
-
-[player_secondary]
-screen = player
-name = secondary
-kind = bar
-raise = 1
-layer = artwork
-size = 119, 10
-point = topLeft
-offset = 106, -66
-picture = interface/targetingframe/ui-statusbar
-
-[player_secondaryBack]
-screen = player
-name = secondaryBack
-parent = secondary
-kind = picture
-layer = background
-fill = true
-colour = backdrop
-
-[player_secondaryText]
-screen = player
-name = secondaryText
-parent = secondary
-kind = text
-layer = overlay
-point = center
-style = barText
-
-[player_over]
-screen = player
-name = over
-kind = frame
-raise = 1
-fill = true
-
-[player_border]
-screen = player
-name = border
-parent = over
-kind = picture
-layer = background
-fill = true
-picture = interface/targetingframe/ui-targetingframe
-part = 1, 0, 0.09375, 0.78125
-
-[player_name]
-screen = player
-name = name
-parent = over
-kind = text
-layer = background
-size = 100, 12
-point = center
-offset = 50, 19
-style = small
-
-[player_level]
-screen = player
-name = level
-parent = over
-kind = text
-layer = background
-point = center
-offset = -63, -16
-style = small
-
-[player_healthText]
-screen = player
-name = healthText
-parent = over
-kind = text
-layer = background
-point = center
-offset = 50, 3
-style = barText
-
-[player_powerText]
-screen = player
-name = powerText
-parent = over
-kind = text
-layer = background
-point = center
-offset = 50, -8
-style = barText
+point = bottomRight
+at = topRight
+offset = -6, 6
 
 [player_hit]
 screen = player
 name = hit
-parent = over
 kind = text
 layer = overlay
 point = center
 to = root
 at = topLeft
-offset = 73, -42
+offset = 38, 16
 style = hit
 
-[player_hitCritical]   # half as large again, CombatFeedback.lua
+[player_hitCritical]
 screen = player
 name = hitCritical
-parent = over
 kind = text
 layer = overlay
 point = center
 to = root
 at = topLeft
-offset = 73, -42
+offset = 38, 16
 style = hitCritical
 
 [target_root]
@@ -232,199 +125,98 @@ screen = target
 name = root
 kind = frame
 strata = low
-size = 232, 100
-point = topLeft
-offset = 250, -4
+size = 284, 86
+point = bottom
+offset = 426, 14
 text = Target
 
 [target_back]
 screen = target
 name = back
-kind = picture
-layer = background
-size = 119, 41
-point = topRight
-offset = -106, -22
-colour = backdrop
-clickable = true
-
-[target_nameBack]
-screen = target
-name = nameBack
-kind = picture
-layer = border
-size = 119, 19
-point = topRight
-offset = -106, -22
-picture = interface/targetingframe/ui-targetingframe-levelbackground
-
-[target_portrait]
-screen = target
-name = portrait
-kind = picture
-layer = artwork
-size = 64, 64
-point = topRight
-offset = -42, -12
-picture = interface/targetingframe/ui-classes-circles
-clickable = true
-
-# Beside it, under each other: the cooldowns of an enemy who shows them. Ours
-[target_cooldowns]
-screen = target
-name = cooldowns
 kind = frame
-size = 20, 20
-point = topLeft
-offset = 240, -18
+fill = true
+clickable = true
 
+# Where client.unitframe draws with ink. No pictures
+[target_health]
+screen = target
+name = health
+kind = frame
+size = 270, 31
+point = topLeft
+offset = 6, -20
+
+[target_power]
+screen = target
+name = power
+kind = frame
+size = 144, 12
+point = topLeft
+offset = 12, -58
+
+[target_name]
+screen = target
+name = name
+kind = text
+layer = artwork
+size = 130, 12
+point = topRight
+offset = -12, -4
+style = smallWhite
+side = right
+
+[target_powerText]
+screen = target
+name = powerText
+kind = text
+layer = artwork
+point = left
+to = power
+at = right
+offset = 8, 0
+style = barText
+
+[target_dead]
+screen = target
+name = dead
+kind = text
+layer = overlay
+hidden = true
+point = center
+to = health
+style = medium
+text = Dead
+
+# Control that would last shorter now, side by side
 [target_controls]
 screen = target
 name = controls
 kind = frame
 size = 20, 20
-point = topLeft
-offset = 206, -18
+point = bottomLeft
+at = topRight
+offset = 8, -46
 
-# Over the portrait: what matters most on the unit. Ours
+# The cooldowns of an enemy who shows them, side by side
+[target_cooldowns]
+screen = target
+name = cooldowns
+kind = frame
+size = 20, 20
+point = bottomLeft
+at = topRight
+offset = 8, -20
+
+# What matters most on the unit
 [target_effect]
 screen = target
 name = effect
 kind = frame
 raise = 1
 size = 40, 40
-point = center
-to = portrait
-at = center
-
-[target_health]
-screen = target
-name = health
-kind = bar
-raise = 1
-layer = artwork
-size = 119, 12
-point = topRight
-offset = -106, -41
-picture = interface/targetingframe/ui-statusbar
-colour = health
-
-[target_power]
-screen = target
-name = power
-kind = bar
-raise = 1
-layer = artwork
-size = 119, 12
-point = topRight
-offset = -106, -52
-picture = interface/targetingframe/ui-statusbar
-
-[target_mark1]
-screen = target
-name = mark1
-parent = power
-kind = picture
-raise = 1
-layer = overlay
-size = 2, 12
-point = top
-at = topLeft
-colour = backdrop
-
-[target_mark2]
-screen = target
-name = mark2
-parent = power
-kind = picture
-raise = 1
-layer = overlay
-size = 2, 12
-point = top
-at = topLeft
-colour = backdrop
-
-[target_mark3]
-screen = target
-name = mark3
-parent = power
-kind = picture
-raise = 1
-layer = overlay
-size = 2, 12
-point = top
-at = topLeft
-colour = backdrop
-
-[target_over]
-screen = target
-name = over
-kind = frame
-raise = 1
-fill = true
-
-[target_border]
-screen = target
-name = border
-parent = over
-kind = picture
-layer = background
-fill = true
-picture = interface/targetingframe/ui-targetingframe
-part = 0.09375, 0, 1, 0.78125
-
-[target_name]
-screen = target
-name = name
-parent = over
-kind = text
-layer = background
-size = 100, 12
-point = center
-offset = -50, 19
-style = small
-
-[target_level]
-screen = target
-name = level
-parent = over
-kind = text
-layer = background
-point = center
-offset = 63, -16
-style = small
-
-[target_healthText]
-screen = target
-name = healthText
-parent = over
-kind = text
-layer = background
-point = center
-offset = -50, 3
-style = barText
-
-[target_powerText]
-screen = target
-name = powerText
-parent = over
-kind = text
-layer = background
-point = center
-offset = -50, -8
-style = barText
-
-[target_dead]
-screen = target
-name = dead
-parent = over
-kind = text
-layer = background
-hidden = true
-point = center
-offset = -50, 3
-style = small
-text = Dead
+point = bottomRight
+at = topRight
+offset = -6, 6
 
 # Where the smaller copy of the target's screen lies, in the units of that copy.
 [focus_root]
@@ -432,9 +224,9 @@ screen = focus
 name = root
 kind = frame
 strata = low
-size = 232, 100
+size = 284, 86
 point = topLeft
-offset = 250, -240
+offset = 20, -60
 text = Focus
 
 # Where the small frames of both sides begin. Ours
@@ -443,9 +235,9 @@ screen = friends
 name = root
 kind = frame
 strata = low
-size = 232, 100
+size = 284, 86
 point = topLeft
-offset = 6, -340
+offset = 20, -340
 text = Your side
 
 [enemies_root]
@@ -453,9 +245,9 @@ screen = enemies
 name = root
 kind = frame
 strata = low
-size = 232, 100
+size = 284, 86
 point = topRight
-offset = -40, -340
+offset = -200, -340
 text = The other side
 
 [castBar_root]
@@ -464,46 +256,17 @@ name = root
 kind = frame
 strata = medium
 hidden = true
-size = 195, 13
+size = 240, 18
 point = bottom
-offset = 0, 55
+offset = 0, 122
 text = Cast
-
-[castBar_back]
-screen = castBar
-name = back
-kind = picture
-layer = background
-fill = true
-colour = backdrop
-
-[castBar_bar]
-screen = castBar
-name = bar
-kind = bar
-layer = border
-fill = true
-picture = interface/targetingframe/ui-statusbar
-colour = casting
-
-[castBar_border]
-screen = castBar
-name = border
-kind = picture
-layer = artwork
-size = 256, 64
-point = top
-offset = 0, 28
-picture = interface/castingbar/ui-castingbar-border
 
 [castBar_text]
 screen = castBar
 name = text
 kind = text
 layer = artwork
-size = 185, 16
-point = top
-offset = 0, 5
+point = center
 style = medium
 
 [castBar_stopped]
@@ -511,58 +274,10 @@ screen = castBar
 name = stopped
 kind = text
 layer = artwork
-hidden = true
-size = 185, 16
-point = top
-offset = 0, 5
+point = center
 style = medium
+hidden = true
 text = Interrupted
-
-[castBar_icon]
-screen = castBar
-name = icon
-kind = picture
-layer = artwork
-hidden = true
-size = 16, 16
-point = right
-at = left
-offset = -5, 0
-
-[castBar_spark]
-screen = castBar
-name = spark
-kind = picture
-layer = overlay
-size = 32, 32
-point = center
-at = left
-picture = interface/castingbar/ui-castingbar-spark
-adds = true
-
-[castBar_flash]
-screen = castBar
-name = flash
-kind = picture
-layer = overlay
-alpha = 0
-size = 256, 64
-point = top
-offset = 0, 28
-picture = interface/castingbar/ui-castingbar-flash
-adds = true
-
-# From here on a step breaks the cast. Ours
-[castBar_mark]
-screen = castBar
-name = mark
-kind = picture
-layer = overlay
-hidden = true
-size = 2, 13
-point = center
-at = left
-colour = white
 
 [targetCast_root]
 screen = targetCast
@@ -570,46 +285,17 @@ name = root
 kind = frame
 strata = medium
 hidden = true
-size = 150, 10
-point = topLeft
-at = bottomLeft
-offset = 25, 7
-
-[targetCast_back]
-screen = targetCast
-name = back
-kind = picture
-layer = background
-fill = true
-colour = backdrop
-
-[targetCast_bar]
-screen = targetCast
-name = bar
-kind = bar
-layer = border
-fill = true
-picture = interface/targetingframe/ui-statusbar
-colour = casting
-
-[targetCast_border]
-screen = targetCast
-name = border
-kind = picture
-layer = artwork
-size = 197, 49
-point = top
-offset = 0, 20
-picture = interface/castingbar/ui-castingbar-border-small
+size = 200, 14
+point = bottomLeft
+at = topLeft
+offset = 8, 5
 
 [targetCast_text]
 screen = targetCast
 name = text
 kind = text
 layer = artwork
-size = 150, 16
-point = top
-offset = 0, 3
+point = center
 style = smallWhite
 
 [targetCast_stopped]
@@ -617,123 +303,46 @@ screen = targetCast
 name = stopped
 kind = text
 layer = artwork
-hidden = true
-size = 150, 16
-point = top
-offset = 0, 3
+point = center
 style = smallWhite
-text = Interrupted
-
-[targetCast_icon]
-screen = targetCast
-name = icon
-kind = picture
-layer = artwork
-hidden = false
-size = 16, 16
-point = right
-at = left
-offset = -5, 0
-
-[targetCast_spark]
-screen = targetCast
-name = spark
-kind = picture
-layer = overlay
-size = 32, 32
-point = center
-at = left
-picture = interface/castingbar/ui-castingbar-spark
-adds = true
-
-[targetCast_flash]
-screen = targetCast
-name = flash
-kind = picture
-layer = overlay
-alpha = 0
-size = 197, 49
-point = top
-offset = 0, 20
-picture = interface/castingbar/ui-castingbar-flash-small
-adds = true
-
-# From here on a step breaks the cast. Ours
-[targetCast_mark]
-screen = targetCast
-name = mark
-kind = picture
-layer = overlay
 hidden = true
-size = 2, 10
-point = center
-at = left
-colour = white
+text = Interrupted
 
 [actionBar_root]
 screen = actionBar
 name = root
 kind = frame
 strata = medium
-size = 498, 36
+size = 548, 42
 point = bottom
-offset = 0, 4
+offset = 0, 18
 text = Action bar
 
 [actionButton_root]
 screen = actionButton
 name = root
 kind = frame
-size = 36, 36
+size = 42, 42
 point = bottomLeft
 clickable = true
 
+# The picture lies in here, sheared, and the ink around it
 [actionButton_icon]
 screen = actionButton
 name = icon
-kind = picture
-layer = background
-fill = true
-
-[actionButton_border]
-screen = actionButton
-name = border
-kind = picture
-layer = artwork
-size = 66, 66
+kind = frame
+size = 36, 36
 point = center
-offset = 0, -1
-picture = interface/buttons/ui-quickslot2
-
-[actionButton_pushed]
-screen = actionButton
-name = pushed
-kind = picture
-layer = artwork
-hidden = true
-fill = true
-picture = interface/buttons/ui-quickslot-depress
 
 [actionButton_key]
 screen = actionButton
 name = key
 kind = text
 layer = artwork
-size = 36, 10
-point = topLeft
-offset = -2, -2
+point = topRight
+offset = 4, 3
 style = key
 side = right
-
-[actionButton_sweep]
-screen = actionButton
-name = sweep
-kind = sweep
-raise = 2
-size = 36, 36
-point = center
-offset = 0, -1
-colour = shade
 
 [actionButton_seconds]
 screen = actionButton
@@ -750,11 +359,11 @@ kind = text
 raise = 3
 layer = overlay
 point = bottomRight
-offset = -2, 2
+offset = -5, 1
 style = count
 side = right
 
-[actionButton_name]   # WoW's $parentName: 36 wide
+[actionButton_name]
 screen = actionButton
 name = name
 kind = text
@@ -770,8 +379,8 @@ name = root
 kind = frame
 raise = 2
 size = 17, 17
-point = topLeft
-at = bottomLeft
+point = bottomLeft
+at = topLeft
 
 [targetAura_icon]
 screen = targetAura
@@ -869,7 +478,7 @@ kind = frame
 raise = 2
 size = 256, 32
 point = topRight
-offset = -44, -9
+offset = -4, -50
 
 [combo_point1]
 screen = combo
@@ -2254,7 +1863,7 @@ point = center
 style = medium
 text = Choose a talent
 
-# What matters most on somebody: over the portrait and over the plate. Ours
+# What matters most on somebody: over the frame and over the plate. Ours
 [bigEffect_root]
 screen = bigEffect
 name = root

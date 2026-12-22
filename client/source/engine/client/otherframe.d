@@ -1,4 +1,4 @@
-/// The frame of somebody else, with their cast and auras under it. The target has one, and the focus the same at another size.
+/// The frame of somebody else, with their cast and auras over it. The target has one, and the focus the same at another size.
 module engine.client.otherframe;
 
 import engine.client.auras : showTargetAuras;
@@ -7,6 +7,7 @@ import engine.client.castbar : CastBar;
 import engine.client.controlmarks : BigEffect, ControlMarks;
 import engine.client.unitframe : UnitFrame;
 import engine.core.math : Vec4;
+import engine.scene.flat : FlatVertex;
 import engine.ui.ui : Ui, WidgetId;
 import engine.uimodel.views : UnitView;
 
@@ -32,14 +33,21 @@ package struct OtherFrame
         return frame.root;
     }
 
-    void show(Ui ui, const ref UnitView view, float seconds, Vec4 hostile, Vec4 friendly, Vec4 casting,
+    void draw(Ui ui, ref FlatVertex[] paint, float unquiet) const
+    {
+        frame.draw(ui, paint, unquiet);
+        if (ui[root].shown)
+            cast_.draw(ui, paint);
+    }
+
+    void show(Ui ui, const ref UnitView view, float seconds, Vec4 hostile, Vec4 friendly, Vec4 health, Vec4 casting,
         const Vec4[3] controlColours)
     {
-        frame.show(ui, view, hostile, friendly);
+        frame.show(ui, view, seconds, view.hostile ? hostile : friendly, health);
         cast_.show(ui, view.cast_, seconds, casting);
         effect.show(ui, view.important);
         controls.show(ui, view.controls, controlColours);
         cooldowns.show(ui, view.cooldowns, controlColours);
-        showTargetAuras(ui, root, cast_.root, auras, view.auras);
+        showTargetAuras(ui, root, auras, view.auras);
     }
 }

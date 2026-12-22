@@ -40,11 +40,10 @@ package final class TooltipBox
     void showTooltip(ref DrawList list, Ui hud, Vec2 window, float[2] pointer, Models models, const(BookView)* entry, uint talent, const Button[] buttons,
         const Aura[] player, const Aura[] target, const Aura[] focus)
     {
-        // Both sets draw borders beyond the bar's frame. Include the two outer edges.
         Vec4 barBounds()
         {
-            const left = hud.placeOf(hud.part(buttons[0].root, "border"));
-            const right = hud.placeOf(hud.part(buttons[$ - 1].root, "border"));
+            const left = hud.placeOf(buttons[0].root);
+            const right = hud.placeOf(buttons[$ - 1].root);
             return Vec4(left.x, left.y, right.z, right.w);
         }
         if (entry || talent)

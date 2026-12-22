@@ -63,7 +63,7 @@ final class Hud
     Carried carried;                        /// the ability on the pointer
     private uint namedKeys = uint.max;      /// the change of the keys that the buttons show
     private Vec2 window;
-    private float barWidth;
+    private float bottomWidth;              /// of the bar with the frames on both sides
 
     private enum float focusScale = 0.75f;  // TargetFrame.lua:17
     private UnitFrame player;
@@ -106,7 +106,7 @@ final class Hud
         ownControls = ControlMarks(ui.part(player.root, "controls"));
         combo = ui.create("combo", target.root);
         const bar = ui.create("actionBar");
-        barWidth = ui[bar].size.x;
+        bottomWidth = 2 * abs(ui[player.root].offset.x) + ui[player.root].size.x;
         foreach (i, ref button; buttons)
             button.create(ui, bar, i);
         errors = ErrorLines(ui);
@@ -125,7 +125,7 @@ final class Hud
         return ui.colour(colourNames[name]);
     }
 
-    float fitBar(float width) const { return width / barWidth; }
+    float fitBar(float width) const { return width / bottomWidth; }
 
     void resize(float width, float height, const Font[] fonts, float maxScale = float.infinity)
     {
@@ -170,7 +170,7 @@ final class Hud
         numbers ~= Number(at, what, colour(colourName), forceOf(percent), critical, ++numbered);
     }
 
-    /// What the player took, on the portrait.
+    /// What the player took, on the star.
     void struck(string what, bool critical, bool healing = false)
     {
         foreach (i, part; hit)
@@ -318,13 +318,13 @@ final class Hud
 
     void show(const ScreenView view, float seconds)
     {
-        player.show(ui, view.player, colour("hostile"), colour("friendly"));
+        player.show(ui, view.player, seconds, colour("health"), colour("health"));
         const Vec4[3] controlColours = [colour("levelEven"), colour("levelHigh"), colour("error")];
         Vec4 castColour(const ref UnitView of) { return colour(of.cast_.shielded ? "castShielded" : "casting"); }
-        target.show(ui, view.target, seconds, colour("hostile"), colour("friendly"), castColour(view.target), controlColours);
-        focus.show(ui, view.focus, seconds, colour("hostile"), colour("friendly"), castColour(view.focus), controlColours);
-        friends.show(ui, view.friends, seconds, colour("hostile"), colour("friendly"), &castColour, controlColours);
-        enemies.show(ui, view.enemies, seconds, colour("hostile"), colour("friendly"), &castColour, controlColours);
+        target.show(ui, view.target, seconds, colour("hostile"), colour("friendly"), colour("health"), castColour(view.target), controlColours);
+        focus.show(ui, view.focus, seconds, colour("hostile"), colour("friendly"), colour("health"), castColour(view.focus), controlColours);
+        friends.show(ui, view.friends, seconds, colour("hostile"), colour("friendly"), colour("health"), &castColour, controlColours);
+        enemies.show(ui, view.enemies, seconds, colour("hostile"), colour("friendly"), colour("health"), &castColour, controlColours);
         ownCast.show(ui, view.player.cast_, seconds, castColour(view.player));
 
         ui[combo].shown = view.comboPoints > 0;
@@ -373,8 +373,15 @@ final class Hud
             one.drawStar(flying, unquiet);
         foreach (ref one; numbers)
             one.draw(flying, unquiet);
-        auto list = drawButtons(ui, buttons, null, colour("casting"), colour("white"));
-        list.triangles = flying;
+        const over = ui.draw.quads;
+        player.draw(ui, flying, unquiet);
+        foreach (frame; [&target, &focus])
+            frame.draw(ui, flying, unquiet);
+        foreach (side; [&friends, &enemies])
+            side.draw(ui, flying, unquiet);
+        ownCast.draw(ui, flying);
+        const icons = drawButtons(ui, buttons, flying, colour("casting"), colour("hostile"), unquiet);
+        auto list = DrawList(icons ~ over, flying);
         if (models && !carried.what)
             tooltip.showTooltip(list, ui, window, pointerPosition, models, book.under(ui, pointerPosition), talents.under(ui, pointerPosition), buttons, playerAuras, target.auras, focus.auras);
         return list;

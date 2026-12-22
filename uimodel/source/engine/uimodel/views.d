@@ -38,7 +38,6 @@ struct UnitView
     string name;
     ubyte level;
     bool alive, hostile;
-    Vec4 portrait;                  /// the piece of the picture with all classes
     int health, maxHealth;
     int power, maxPower;
     float powerShare = 0;           /// of the maximum, with the part of a point that is still on its way
@@ -64,6 +63,8 @@ struct SlotView
     bool tooFar, tooNear;           /// the target. Never both
     float cooldownLeft = 0, cooldownTotal = 0;
     bool glows;
+    ubyte steps, stepsOf;           /// how far its bonus is, and how many it takes. 0 without one under way
+    bool answers;                   /// used now it stops a cast
     string uses;                    /// empty when the spell has no store, "0" when spent
     string name;                    /// of a macro
 }

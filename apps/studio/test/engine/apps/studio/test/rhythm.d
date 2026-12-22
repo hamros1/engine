@@ -413,8 +413,9 @@ unittest // Both bonuses work without a target and on cooldown. Only their butto
         auto w = pair.connections[0].view.world;
         auto window = pair.windows[0];
         assert(!window.screen.hasTarget);
+        assert(!window.screen.slots[2].stepsOf);
         grant(w, id, 2);
-        assert(!window.screen.slots[2].glows);
+        assert(!window.screen.slots[2].glows && window.screen.slots[2].steps == 2 && window.screen.slots[2].stepsOf == 3 && !window.screen.slots[0].stepsOf);
         grant(w, id);
         assert(window.screen.slots[2].glows && window.screen.slots[].count!(slot => slot.glows) == 1);
         assert(!pair.windows[1].screen.slots[2].glows);

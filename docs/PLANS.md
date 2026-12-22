@@ -656,7 +656,9 @@ The impact frame comes for every blow of 10% or more, not only critical ones. **
 
 **Seen while testing:** in fights of two against two between computers, the curse healer's Return first comes up in the fifteenth. Its 100 Malice may come too late.
 
-## 12. Page: machine melee and psychic caster, made again (proposal, not agreed)
+## 12. Page: machine melee and psychic caster, made again (agreed on 22 December 2026)
+
+**The order** (the user, 22 December 2026): machine melee with a second row on the bar, then the living weapon's melee, which gets its own page first, then the psychic caster.
 
 22 December 2026, second version. The user: "annoying", "too strict", "a lot of different spells is what's fun". The first version thought of the game first and added anime from memory; this one starts from [audit 23](audit/audit-23-talents-and-anime.md) and its lists.
 **Every name and number is a proposal and ours.** A caster has about 260,000 health, a melee about 300,000. What is not named here stays as it is.

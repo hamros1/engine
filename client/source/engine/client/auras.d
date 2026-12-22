@@ -11,10 +11,10 @@ import std.math : ceil;
 
 package:
 
-/// Harmful ones first on an enemy, then the others in rows below (TargetFrame.lua).
-void showTargetAuras(Ui ui, WidgetId target, WidgetId targetCast, ref Aura[] targetAuras, const AuraView[] auras)
+/// Harmful ones first on an enemy, then the others in rows above (the order and sizes of TargetFrame.lua). The place, over the cast bar, is ours.
+void showTargetAuras(Ui ui, WidgetId target, ref Aura[] targetAuras, const AuraView[] auras)
 {
-    enum float startX = 5, startY = 32, gapY = 3, large = 21, small = 17, rowWidth = 122;
+    enum float startX = 6, startY = 24, gapY = 3, large = 21, small = 17, rowWidth = 200;
     size_t used;
     float top = startY;
     foreach (harmful; [true, false])
@@ -29,7 +29,7 @@ void showTargetAuras(Ui ui, WidgetId target, WidgetId targetCast, ref Aura[] tar
             const size = aura.own ? large : small;
             if (any && width + size + gap > rowWidth)
             {
-                rowTop -= rowHeight + below;
+                rowTop += rowHeight + below;
                 x = startX;
                 width = 0;
                 rowHeight = 0;
@@ -46,12 +46,10 @@ void showTargetAuras(Ui ui, WidgetId target, WidgetId targetCast, ref Aura[] tar
             any = true;
         }
         if (any)
-            top = rowTop - rowHeight - gapY;
+            top = rowTop + rowHeight + gapY;
     }
     foreach (ref rest; targetAuras[used .. $])
         ui[rest.root].shown = false;
-    const under = top < startY ? top - 12 : 7;      // ours: WoW hangs it 15 under the last row's first icon
-    ui[targetCast].offset = Vec2(25, min(7, under));
 }
 
 /// At the top right, eight in a row from right to left, harmful ones in rows of their own (BuffFrame.lua).

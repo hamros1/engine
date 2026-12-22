@@ -1,0 +1,213 @@
+/// The hand that draws the fight interface: slanted strips with rough edges, strokes, stars and brushed numbers, all as triangles. No picture
+/// and no font is used. Every shape and number here is ours. Lengths are in pixels, and y grows downwards.
+module engine.client.ink;
+
+import engine.client.lettering;
+import engine.core.math : Vec2, Vec4;
+import engine.scene.flat : FlatVertex;
+import std.algorithm : clamp, max, min;
+import std.math : abs, cos, floor, sin, sqrt;
+
+enum Vec4 black = Vec4(0.03f, 0.02f, 0.05f, 1), paper = Vec4(0.95f, 0.91f, 0.84f, 1);
+
+/// The same as long as nothing excites the hand, and else drawn anew so many times a second.
+uint drawing(uint seed, float clock, bool excited) pure nothrow @nogc @safe
+{
+    enum perSecond = 10;
+    return excited ? seed + cast(uint)(clock * perSecond) * 977 : seed;
+}
+
+Vec4 mixed(Vec4 a, Vec4 b, float share) pure nothrow @nogc @safe
+{
+    return a + (b - a) * share;
+}
+
+/// A strip that leans: its top lies slant further to the right than its foot. Rough is how far its long edges wander.
+struct Strip
+{
+    Vec4 box;
+    float slant = 0, rough = 0;
+    uint seed;
+
+    float width() const pure nothrow @nogc @safe { return box.z - box.x; }
+    float height() const pure nothrow @nogc @safe { return box.w - box.y; }
+
+    /// Along the strip from its left end, and across it from 0 at the top to 1 at the foot. The edges depend on the place alone, so they
+    /// stay where they are when the strip grows shorter.
+    Vec2 at(float along, float across, float grow = 0) const pure nothrow @nogc @safe
+    {
+        const step = max(4.0f, height * 0.4f), cell = along / step, first = floor(cell);
+        float wander(uint edge)
+        {
+            const k = seed + cast(uint)(cast(int) first + 64) * 2 + edge;
+            return (chance(k) + (chance(k + 2) - chance(k)) * (cell - first)) * rough;
+        }
+        const top = box.y - wander(0) - grow, foot = box.w + wander(1) + grow;
+        return Vec2(box.x + along + slant * (0.5f - across), top + (foot - top) * across);
+    }
+
+    /// The part between two shares of its length and of its height. Grow makes it larger on every side.
+    void draw(ref FlatVertex[] paint, Vec4 colour, float from = 0, float to = 1, float grow = 0, float high = 0, float low = 1) const
+    {
+        const begin = from * width - grow, end = to * width + grow, step = max(4.0f, height * 0.4f);
+        if (end <= begin)
+            return;
+        float here = begin;
+        while (here < end)
+        {
+            const next = min(end, (floor(here / step + 1e-3f) + 1) * step);
+            put(paint, at(here, high, grow), at(next, high, grow), at(here, low, grow), at(next, low, grow), colour);
+            here = next;
+        }
+    }
+
+    /// Torn teeth at a share of its length, to the right or, with a length below 0, to the left.
+    void tear(ref FlatVertex[] paint, Vec4 colour, float share, float length_) const
+    {
+        enum teeth = 4;
+        const x = share * width;
+        foreach (i; 0 .. teeth)
+        {
+            const far = length_ * (0.35f + 0.65f * chance(seed + i * 7 + 301));
+            triangle(paint, at(x, i / float(teeth)), at(x, (i + 1) / float(teeth)), at(x + far, (i + 0.5f) / teeth), colour);
+        }
+    }
+}
+
+void triangle(ref FlatVertex[] paint, Vec2 a, Vec2 b, Vec2 c, Vec4 colour)
+{
+    paint ~= FlatVertex(a, colour);
+    paint ~= FlatVertex(b, colour);
+    paint ~= FlatVertex(c, colour);
+}
+
+private void put(ref FlatVertex[] paint, Vec2 a, Vec2 b, Vec2 c, Vec2 d, Vec4 colour)
+{
+    triangle(paint, a, b, c, colour);
+    triangle(paint, c, b, d, colour);
+}
+
+/// One stroke: thick where it is set down and sharp where it leaves.
+void stroke(ref FlatVertex[] paint, Vec2 from, Vec2 to, float thick, Vec4 colour, float tip = 0.25f)
+{
+    const way = to - from, size = sqrt(way.x * way.x + way.y * way.y);
+    if (size < 1e-3f)
+        return;
+    const side = Vec2(-way.y, way.x) * (thick / 2 / size);
+    put(paint, from + side, to + side * tip, from - side, to - side * tip, colour);
+}
+
+/// A crack from the top of a strip to its foot, always broken in the same way.
+void crack(ref FlatVertex[] paint, const Strip strip, float share, float thick, uint seed)
+{
+    enum bends = 4;
+    Vec2 before = strip.at(share * strip.width, 0);
+    foreach (i; 1 .. bends + 1)
+    {
+        const next = strip.at(share * strip.width + (chance(seed + i) - 0.5f) * strip.height * 0.9f, i / float(bends));
+        stroke(paint, before, next, thick * (1.3f - 0.2f * i), black, 0.7f);
+        if (i == 2)
+            stroke(paint, next, next + Vec2(chance(seed + 9) - 0.5f, 0.3f) * strip.height, thick * 0.7f, black);
+        before = next;
+    }
+}
+
+/// A star with wild points. Reach is that of its longest points to the side and up. Only what lies below the line shows.
+void star(ref FlatVertex[] paint, Vec2 centre, Vec2 reach, int points, uint seed, Vec4 colour, float below = -float.infinity)
+{
+    Vec2 rim(int i, bool point)
+    {
+        const turn = (i % points + (point ? 0.5f : 0) + 0.3f * chance(seed + i % points)) / points * 6.2831853f;
+        const far = point ? 0.7f + 0.3f * chance(seed + i % points * 3 + 1) : 0.6f;
+        return centre + Vec2(cos(turn) * reach.x, sin(turn) * reach.y) * far;
+    }
+    foreach (i; 0 .. points)
+    {
+        const a = rim(i, false), b = rim(i, true), c = rim(i + 1, false);
+        const Triangle[2] parts = [[centre, a, c], [a, b, c]];
+        foreach (ref part; parts)
+        {
+            Triangle[] kept;
+            if (below > -float.infinity)
+                clip(kept, part, Vec2(0, 1), below);
+            else
+                kept = [part];
+            foreach (ref one; kept)
+                triangle(paint, one[0], one[1], one[2], colour);
+        }
+    }
+}
+
+/// Our own letters with a black edge. Side is -1 when the place is their left end, 0 for the middle and 1 for the right end.
+void write(ref FlatVertex[] paint, string what, Vec2 place, float height, int side, Vec4 colour, uint seed)
+{
+    float width = 0;
+    foreach (dchar code; what)
+        width += stepOf(code);
+    foreach (weight; [0.11f, 0.0f])
+    {
+        float pen = -(side + 1) / 2.0f * width;
+        foreach (i, dchar code; what)
+        {
+            Triangle[] shape;
+            brush(shape, letterOf(code), weight, 1, 0.012f, seed + cast(uint) i * 131);
+            foreach (ref one; shape)
+            {
+                foreach (ref corner; one)
+                    corner = place + Vec2(pen + 0.1f + corner.x - (corner.y - 0.5f) * 0.2f, corner.y - 0.5f) * height;
+                triangle(paint, one[0], one[1], one[2], weight ? black : colour);
+            }
+            pen += stepOf(code);
+        }
+    }
+}
+
+version (unittest) private float area(const FlatVertex[] all)
+{
+    float sum = 0;
+    for (size_t i = 0; i < all.length; i += 3)
+    {
+        const a = all[i].place, b = all[i + 1].place, c = all[i + 2].place;
+        sum += abs((b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y)) / 2;
+    }
+    return sum;
+}
+
+unittest // 200 by 20 covers 4000 however far it leans, a quarter of it 1000, and one more on every side 202 by 22
+{
+    foreach (slant; [0, 12])
+    {
+        const strip = Strip(Vec4(100, 50, 300, 70), slant);
+        FlatVertex[] whole, part, large;
+        strip.draw(whole, black);
+        strip.draw(part, black, 0.5f, 0.75f);
+        strip.draw(large, black, 0, 1, 1);
+        assert(abs(area(whole) - 4000) < 0.5f && abs(area(part) - 1000) < 0.5f && abs(area(large) - 4444) < 0.5f);
+    }
+}
+
+unittest // a rough edge stays where it is when the strip grows shorter, and never eats into it
+{
+    const strip = Strip(Vec4(0, 0, 200, 20), 0, 3, 7);
+    foreach (x; 0 .. 200)
+    {
+        const top = strip.at(x, 0), foot = strip.at(x, 1);
+        assert(top.y <= 0 && top.y >= -3 && foot.y >= 20 && foot.y <= 23);
+    }
+    FlatVertex[] whole, half;
+    strip.draw(whole, black);
+    strip.draw(half, black, 0, 0.4f);
+    assert(half[0 .. 30] == whole[0 .. 30]);
+}
+
+unittest // of a star that is cut at its middle nothing is left above
+{
+    FlatVertex[] all, low;
+    star(all, Vec2(50, 50), Vec2(20, 20), 9, 3, black);
+    star(low, Vec2(50, 50), Vec2(20, 20), 9, 3, black, 50);
+    assert(low.length && area(low) < area(all));
+    foreach (ref corner; low)
+        assert(corner.place.y > 50 - 1e-3f);
+    foreach (ref corner; all)
+        assert(abs(corner.place.x - 50) <= 20.01f && abs(corner.place.y - 50) <= 20.01f);
+}

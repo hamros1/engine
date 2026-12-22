@@ -283,6 +283,8 @@ unittest // Both ends of the connection see the interrupt, in the charge's colou
         if (charging)
             pair.key(1, Key.digit3);
         pair.run(35);
+        foreach (i, ref slot; pair.windows[0].screen.slots)
+            assert(slot.answers == (charging && i == 4));
         pair.key(0, Key.digit5);
         int[2] whips, pieces;
         foreach (_; 0 .. 60)

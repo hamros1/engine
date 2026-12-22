@@ -87,8 +87,8 @@ package final class Pair
         matches = new Matches(plan, account => account >= 'C' ? Character("Other", others[cast(size_t) account - 'C'], 80)
             : account == 'A' ? Character("First", first, 80) : Character("Second", second, 80), battleSeed - 1);
 
-        // 498 units on the real actionBar row, even in a tall half-window.
-        assert(abs(hudOf(looks, content).fitBar(684) - 684.0 / 498) < 0.00001);
+        // The bar and the frames beside it: 2 * 426 + 284 = 1136 units on the real rows, even in a tall half-window.
+        assert(abs(hudOf(looks, content).fitBar(684) - 684.0 / 1136) < 0.00001);
         if (!sides.length && content.hasFiles)
         {
             import engine.apps.studio.scenery : assemble, SceneryTables;
