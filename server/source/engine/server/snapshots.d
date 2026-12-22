@@ -37,7 +37,7 @@ private Self selfOf(const World world, UnitId who, uint handledRequest)
     const path = own.body_.travel;
     if (self.flags.has(MoverFlag.travelling))
         self.travel = [TravelState(path.serial, path.request, [path.velocity.x, path.velocity.y], path.remaining,
-            path.wait, path.length, path.start)];
+            path.wait, path.length, path.start, path.brakes)];
     return self;
 }
 

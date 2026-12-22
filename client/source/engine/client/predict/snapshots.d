@@ -80,7 +80,7 @@ private OwnState ownerState(T)(in T m, Tick at)
             || !isFinite(path.velocity[0]) || !isFinite(path.velocity[1])))
             throw new WireException("invalid forced path");
         body_.travel = Travel(Vec3(path.velocity[0], path.velocity[1], 0), path.remaining, path.travelSerial, path.request, forced,
-            path.wait, path.length, path.start);
+            path.wait, path.length, path.start, path.brakes);
     }
     const limits = MoveLimits(flags.has(MoverFlag.held), m.self.forwardSpeed, m.self.backwardSpeed);
     return OwnState(at, m.lastInput, body_, limits, flags.has(MoverFlag.mayTurn), flags.has(MoverFlag.alive));

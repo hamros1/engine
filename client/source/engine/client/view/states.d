@@ -144,16 +144,14 @@ struct States
         {
             if (world.ended || !unit.alive)
                 continue;
-            if (auto row = world.rules.secondary(unit.class_))
-            {
-                const level = stageOf(unit.powers[row.power].whole, world.maximumOf(unit, row.power));
-                foreach (ref look; tables.classes)
-                    if (look.class_ == unit.class_)
-                    {
-                        grow(look.powerKit, unit.id, unit.powers[world.rules.class_(unit.class_).power].whole);
-                        grow(look.secondaryKit, unit.id, level);
-                    }
-            }
+            const second = world.rules.secondary(unit.class_);
+            foreach (ref look; tables.classes)
+                if (look.class_ == unit.class_)
+                {
+                    grow(look.powerKit, unit.id, unit.powers[world.rules.class_(unit.class_).power].whole);
+                    if (second)
+                        grow(look.secondaryKit, unit.id, stageOf(unit.powers[second.power].whole, world.maximumOf(unit, second.power)));
+                }
             foreach (ref aura; unit.auras)
             {
                 const state = tables.find(aura.spell).state;

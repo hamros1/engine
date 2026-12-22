@@ -77,7 +77,7 @@ final class World
         refreshStats(rules, unit);
         unit.health = cast(int) unit.stat(Stat.maxHealth);
         const power = rules.class_(class_).power;
-        unit.powers[power].parts = maximumOf(unit, power) * powerUnit;
+        unit.powers[power].parts = rules.powers[power].startsEmpty ? 0 : maximumOf(unit, power) * powerUnit;
         if (auto row = rules.secondary(class_))
             unit.powers[row.power].parts = row.atStart * powerUnit;
         units ~= unit;

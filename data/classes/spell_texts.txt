@@ -160,3 +160,54 @@ auraText = Cannot move.
 [living_weapon_break_free]
 spell = living_weapon_break_free
 text = Ends a stun on you and throws everybody within {2.radius} back {2.travelDistance}. Can be used while stunned.
+
+[machine_strike]
+spell = machine_strike
+text = Strikes for your weapon damage plus {1.bonus}.
+
+[machine_rush]
+spell = machine_rush
+text = Runs through the target in a straight line, up to {1.travelDistance} behind it, and hits every enemy in the way for weapon damage plus {path.1.bonus}. Steer against it to stop early, at the price of some more Heat. A wall in the way stuns you.
+
+[machine_launcher]
+spell = machine_launcher
+text = Fires your arm at the target for your weapon damage plus {1.bonus}. Moving cancels the cast.
+
+[machine_hamstring]
+spell = machine_hamstring
+text = Your weapon damage plus {1.bonus}, and the target is slowed by {2.percent} for {duration}.
+auraText = Moving {2.percent} slower.
+
+[machine_vent]
+spell = machine_vent
+text = Lets all Heat out. Each point deals {1.each} Fire damage to every enemy within {1.radius}. For {duration} you take {2.percent} more damage.
+auraText = Open. Taking {2.percent} more damage.
+
+[machine_reboot]
+spell = machine_reboot
+text = Removes everything that slows you or holds you in place.
+
+[machine_overdrive]
+spell = machine_overdrive
+text = Needs 75 Heat and uses it all. For {duration} you are {2.change} faster and gain no Heat. Then you are overheated.
+auraText = Moving {2.change} faster, without Heat. Overheated afterwards.
+
+[machine_overheated]
+spell = machine_overheated
+auraText = No abilities and no attacks. Moving {2.change} slower.
+
+[machine_rush_wall]
+spell = machine_rush_wall
+auraText = Stunned by the wall.
+
+[machine_warm]
+spell = machine_warm
+auraText = Moving {1.change} faster. Attacks and abilities follow each other {3.change} faster.
+
+[machine_hot]
+spell = machine_hot
+auraText = Moving {1.change} faster. Attacks and abilities follow each other {3.change} faster.
+
+[machine_glowing]
+spell = machine_glowing
+auraText = Moving {1.change} faster. Attacks and abilities follow each other {3.change} faster.

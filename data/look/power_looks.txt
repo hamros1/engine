@@ -19,3 +19,8 @@ lacking = Not enough Strain
 power = growths
 colour = growth
 lacking = Not enough Growths
+
+[heat]
+power = heat
+colour = heat
+lacking = Not enough Heat

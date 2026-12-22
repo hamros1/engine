@@ -417,3 +417,195 @@ targets.shape = circle
 targets.radius = 8
 travelSpeed = 30  # As Impale's
 travelDistance = 8
+
+# The machine body, melee. Ours
+
+[machine_strike_1]
+spell = machine_strike
+kind = weaponDamage
+targets.shape = target
+min = 1750
+max = 1750
+
+[machine_rush_1]
+spell = machine_rush
+kind = displace
+targets.shape = caster
+direction = throughTarget
+travelSpeed = 40
+travelDistance = 6  # Behind the target
+
+[machine_rush_hit_1]
+spell = machine_rush_hit
+kind = weaponDamage
+targets.shape = target
+min = 1200
+max = 1200
+
+[machine_rush_wall_1]
+spell = machine_rush_wall
+kind = applyAura
+aura = stun
+
+[machine_rush_brake_1]
+spell = machine_rush_brake
+kind = energize
+power = heat
+min = 15
+max = 15
+
+[machine_launcher_1]
+spell = machine_launcher
+kind = weaponDamage
+targets.shape = target
+min = 4500
+max = 4500
+
+[machine_hamstring_1]
+spell = machine_hamstring
+kind = weaponDamage
+targets.shape = target
+min = 200
+max = 200
+
+[machine_hamstring_2]  # Hamstring 1715
+spell = machine_hamstring
+kind = applyAura
+aura = speedDown
+targets.shape = target
+min = 50
+max = 50
+
+[machine_vent_1]
+spell = machine_vent
+kind = schoolDamage
+targets.shape = circle
+targets.radius = 8
+perPowerPoint = 30
+
+[machine_vent_2]  # The open body
+spell = machine_vent
+kind = applyAura
+aura = modDamageTakenPercent
+min = 20
+max = 20
+schools = physical, holy, fire, nature, frost, shadow, arcane
+
+[machine_reboot_1]
+spell = machine_reboot
+kind = removeMechanics
+mechanics = root, snare
+
+[machine_overdrive_1]
+spell = machine_overdrive
+kind = applyAura
+aura = stillPower
+power = heat
+
+[machine_overheated_1]
+spell = machine_overheated
+kind = applyAura
+aura = pacifySilence
+
+[machine_overheated_2]
+spell = machine_overheated
+kind = applyAura
+aura = speedDown
+min = 50
+max = 50
+
+[machine_warm_1]
+spell = machine_warm
+kind = applyAura
+aura = speedUp
+min = 10
+max = 10
+
+[machine_warm_2]
+spell = machine_warm
+kind = applyAura
+aura = modifierPercent
+property = globalCooldown
+affects = machine_all
+min = -10
+max = -10
+
+[machine_warm_3]
+spell = machine_warm
+kind = applyAura
+aura = modStatPercent
+stat = meleeSpeed
+min = 10
+max = 10
+
+[machine_hot_1]
+spell = machine_hot
+kind = applyAura
+aura = speedUp
+min = 20
+max = 20
+
+[machine_hot_2]
+spell = machine_hot
+kind = applyAura
+aura = modifierPercent
+property = globalCooldown
+affects = machine_all
+min = -20
+max = -20
+
+[machine_hot_3]
+spell = machine_hot
+kind = applyAura
+aura = modStatPercent
+stat = meleeSpeed
+min = 20
+max = 20
+
+[machine_glowing_1]
+spell = machine_glowing
+kind = applyAura
+aura = speedUp
+min = 30
+max = 30
+
+[machine_glowing_2]
+spell = machine_glowing
+kind = applyAura
+aura = modifierPercent
+property = globalCooldown
+affects = machine_all
+min = -30
+max = -30
+
+[machine_glowing_3]
+spell = machine_glowing
+kind = applyAura
+aura = modStatPercent
+stat = meleeSpeed
+min = 30
+max = 30
+
+[machine_overdrive_2]
+spell = machine_overdrive
+kind = applyAura
+aura = speedUp
+min = 50
+max = 50
+
+[machine_overdrive_3]
+spell = machine_overdrive
+kind = applyAura
+aura = modifierPercent
+property = globalCooldown
+affects = machine_all
+min = -50
+max = -50
+
+[machine_overdrive_4]
+spell = machine_overdrive
+kind = applyAura
+aura = modStatPercent
+stat = meleeSpeed
+min = 50
+max = 50

@@ -1,7 +1,7 @@
 /// A fixed horizontal path, shared by admission, simulation and replay.
 module engine.game.travel;
 
-import engine.core.math : length, Vec3;
+import engine.core.math : dot, length, Vec3;
 import engine.core.time : fromMs, ticksPerSecond;
 import engine.game.collision : CollisionMap;
 import engine.game.control : MoveInput, moveOf;
@@ -19,8 +19,11 @@ bool displace(const World world, ref Body body_, const ref SpellEffectDef effect
     float distance;
     if (!resolveTravel(world, body_, effect, anchor, travelInput, velocity, distance))
         return false;
-    return beginTravel(world.map, world.rules.movement, body_, velocity, distance, request, effect.travelSpeed, false,
-        cast(ubyte) fromMs(effect.travelWaitMs).count, effect.travelStart);
+    if (!beginTravel(world.map, world.rules.movement, body_, velocity, distance, request, effect.travelSpeed, false,
+        cast(ubyte) fromMs(effect.travelWaitMs).count, effect.travelStart))
+        return false;
+    body_.travel.brakes = world.rules.pathOf(effect.spell) !is null;
+    return true;
 }
 
 /// How far the path of this spell leads from here, in yards. For its picture.
@@ -52,12 +55,20 @@ private bool resolveTravel(const World world, const ref Body body_, const ref Sp
     if (!gap)
         return false;
     const away = effect.direction == DisplaceDirection.awayFromTarget;
-    distance = away ? effect.travelDistance : gap - world.rules.combat.combatReach;
+    distance = away ? effect.travelDistance : effect.direction == DisplaceDirection.throughTarget ? gap + effect.travelDistance
+        : gap - world.rules.combat.combatReach;
     velocity = (flat / gap) * (away ? -effect.travelSpeed : effect.travelSpeed);
     return true;
 }
 
 pure nothrow @nogc @safe:
+
+/// Does the unit stop this path by steering against it? Not in its first steps, when the key may still be down from before.
+bool braked(const Vec3 direction, const ref Travel path)
+{
+    enum float first = 6, against = -0.35f;     // ours, in steps, and as leadsBack
+    return path.brakes && path.length - path.remaining >= first && dot(direction, path.velocity) < against * length(path.velocity);
+}
 
 void endTravel(ref Body body_)
 {

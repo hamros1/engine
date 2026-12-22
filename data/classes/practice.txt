@@ -16,3 +16,12 @@ hurtPercent = 50
 feintPercent = 33
 cancelFromPercent = 40
 cancelToPercent = 70
+
+[machine_melee]
+id = 3
+class = machine_melee
+reactMs = 300
+hurtPercent = 50
+feintPercent = 33
+cancelFromPercent = 40
+cancelToPercent = 70

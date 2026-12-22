@@ -42,6 +42,8 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
     // Before paying: an amount can depend on what there is to pay with.
     auto shots = displaced ? null : aim(world, caster, spell, target, points);
     spend(world, caster, spell.power, cost);
+    if (spell.gains)
+        gain(world, caster, spell.power, spell.gains);
     import engine.game.uses : spendUse;
     spendUse(world, caster, spell);
     startCooldown(world, caster, spell);
@@ -54,6 +56,8 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
         const started = displace(world, caster.body_, *displaced, target, request, travelInput);
         assert(started); // checked by whyNot at this same position
         caster.recordStart();
+        if (world.rules.pathOf(id))
+            caster.rush = Rush(id, caster.body_.travel, caster.body_.position);
         if (world.rules.effectsOf(id).length > 1)
             caster.reaching = Reaching(id, target, caster.body_.travel.serial);
         return;

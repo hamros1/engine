@@ -46,6 +46,15 @@ The tables, court layout and gameplay are our own. No client archive is needed.
 | spiked-tentacle-blue.rgba | Lorc, [Spiked tentacle](https://game-icons.net/1x1/lorc/spiked-tentacle.html) | BY, resampled RGBA, recoloured |
 | wolf-head-bone.rgba | Lorc, [Wolf head](https://game-icons.net/1x1/lorc/wolf-head.html) | BY, resampled RGBA, recoloured |
 | fulguro-punch-bone.rgba | Lorc, [Fulguro punch](https://game-icons.net/1x1/lorc/fulguro-punch.html) | BY, resampled RGBA, recoloured |
+| punch-blast-amber.rgba | Lorc, [Punch blast](https://game-icons.net/1x1/lorc/punch-blast.html) | BY, resampled RGBA, recoloured |
+| afterburn-amber.rgba | Lorc, [Afterburn](https://game-icons.net/1x1/lorc/afterburn.html) | BY, resampled RGBA, recoloured |
+| cannon-shot-amber.rgba | Lorc, [Cannon shot](https://game-icons.net/1x1/lorc/cannon-shot.html) | BY, resampled RGBA, recoloured |
+| achilles-heel-amber.rgba | Delapouite, [Achilles heel](https://game-icons.net/1x1/delapouite/achilles-heel.html) | BY, resampled RGBA, recoloured |
+| heat-haze-amber.rgba | Lorc, [Heat haze](https://game-icons.net/1x1/lorc/heat-haze.html) | BY, resampled RGBA, recoloured |
+| cycle-amber.rgba | Lorc, [Cycle](https://game-icons.net/1x1/lorc/cycle.html) | BY, resampled RGBA, recoloured |
+| overdrive-amber.rgba | Lorc, [Overdrive](https://game-icons.net/1x1/lorc/overdrive.html) | BY, resampled RGBA, recoloured |
+| thermometer-hot-amber.rgba | Delapouite, [Thermometer hot](https://game-icons.net/1x1/delapouite/thermometer-hot.html) | BY, resampled RGBA, recoloured |
+| speedometer-amber.rgba | Delapouite, [Speedometer](https://game-icons.net/1x1/delapouite/speedometer.html) | BY, resampled RGBA, recoloured |
 | spiky-explosion-blue.rgba | Lorc, [Spiky explosion](https://game-icons.net/1x1/lorc/spiky-explosion.html) | BY, resampled RGBA, recoloured |
 | crystal-growth-blue.rgba | Lorc, [Crystal growth](https://game-icons.net/1x1/lorc/crystal-growth.html) | BY, resampled RGBA, recoloured |
 | bolt-shield-grey.rgba | Lorc, [Bolt shield](https://game-icons.net/1x1/lorc/bolt-shield.html) | BY, resampled RGBA, recoloured |

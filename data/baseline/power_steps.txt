@@ -1,0 +1,1 @@
+# WoW 3.3.5a has none. The rows of our own classes are in data/classes.

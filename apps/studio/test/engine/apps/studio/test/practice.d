@@ -18,6 +18,7 @@ import engine.game.launch : trigger;
 import engine.game.step;
 import engine.game.unit : Cooldown, UnitId;
 import engine.game.world : World;
+import std.conv : text;
 import std.math : abs, ceil;
 import std.sumtype : match;
 
@@ -140,12 +141,14 @@ unittest // A fake ends between 40 and 70% of its own bar, costs nothing, and is
     assert(fakes > 0 && honest > 0);
 }
 
-unittest // Both versions use everything they have. They keep to the ground and nobody is left standing.
+unittest // Every version uses everything it has. They keep to the ground and nobody is left standing.
 {
-    bool[SpellId][2] used;
+    enum machine = ClassId(5);
+    bool[SpellId][ClassId] used;
+    foreach (sides; [[melee, caster], [machine, caster], [machine, melee]])
     foreach (seed; 0 .. 12)
     {
-        auto w = duel(melee, seed + 1);
+        auto w = duel(sides[0], seed + 1, sides[1]);
         w.unit(player).body_.position.x = -10;
         w.unit(other).body_.position.x = 10;
         auto left = drill(w, seed * 2 + 1, player), right = drill(w, seed * 2 + 2);
@@ -154,13 +157,13 @@ unittest // Both versions use everything they have. They keep to the ground and 
         {
             step(w, left.think(w, player, other).dup ~ right.think(w, other, player).dup);
             foreach (ref event; w.events)
-                event.match!((const CastLaunched go) { used[go.caster.value - 1][go.spell] = true; }, (const _) {});
+                event.match!((const CastLaunched go) { used[w.unit(go.caster).class_][go.spell] = true; }, (const _) {});
             assert(++steps < 60 * 90);
         }
     }
     foreach (ref move; Content.named("../..", "free").load!LookTables.practiceMoves)
         if (move.spell != SpellId(72))      // Open Core takes five seconds, and rarely gets them
-            assert(move.spell in used[move.practice == 2 ? 0 : 1]);
+            assert(move.spell in used[[caster, melee, machine][move.practice - 1]], text(move.spell));
 }
 
 unittest // From a Beam it cannot stop it goes behind the nearest column, and comes back afterwards.

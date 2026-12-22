@@ -32,7 +32,7 @@ import std.math : atan2, cos, PI, sin;
 }
 
 /// Ready: whenever it can. The others also wait for what they name.
-enum When : ubyte { ready, enemyCasts, enemyClose, enemyFar, hurt, stunned }
+enum When : ubyte { ready, enemyCasts, enemyClose, enemyFar, hurt, stunned, slowed, hot }
 
 @Table("practice_moves") struct PracticeMoveDef
 {
@@ -50,7 +50,7 @@ private struct Seen
     Vec3 position;
     SpellId spell;                  /// what the enemy winds up, if it can hurt
     long elapsed, length;           /// of its bar, in steps
-    bool hurt, stunned;
+    bool hurt, stunned, slowed, hot;    /// of its own body. hot: at least 60% of its power
 }
 
 final class Practice
@@ -240,7 +240,10 @@ final class Practice
     /// Notes this step and returns the one that has reached the mind by now.
     private Seen remember(const World world, const ref Unit unit, const ref Unit target)
     {
-        Seen now = {hurt: unit.health * 100L <= unit.stat(Stat.maxHealth) * row.hurtPercent, stunned: hasAura(world, unit, AuraKind.stun)};
+        Seen now = {hurt: unit.health * 100L <= unit.stat(Stat.maxHealth) * row.hurtPercent, stunned: hasAura(world, unit, AuraKind.stun),
+            slowed: hasAura(world, unit, AuraKind.speedDown) || hasAura(world, unit, AuraKind.root)};
+        const power = world.rules.class_(unit.class_).power;
+        now.hot = unit.powers[power].whole * 5 >= world.maximumOf(unit, power) * 3;
         now.visible = mayAttack(unit, target) && canSee(world, unit, target);
         if (now.visible)
         {
@@ -306,6 +309,8 @@ final class Practice
             case When.enemyClose: return close;
             case When.enemyFar: return !close;
             case When.hurt: return seen.hurt;
+            case When.slowed: return seen.slowed;
+            case When.hot: return seen.hot;
             case When.stunned: return seen.stunned && hasAura(world, unit, AuraKind.stun);
             case When.ready:        // not again while the last one still works
                 return !world.unit(enemy).auras.any!(aura => aura.caster == unit.id && aura.spell == move.spell);

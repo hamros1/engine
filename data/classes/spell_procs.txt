@@ -58,3 +58,9 @@ on = spell
 tags = living_weapon_lunge
 trigger = living_weapon_hunt_root
 chance = 100
+
+[machine_overdrive]
+spell = machine_overdrive
+on = expired
+trigger = machine_overheated
+chance = 100

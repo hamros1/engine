@@ -1,0 +1,22 @@
+# Ours. Heat, as with the constructs of Ignis (65667, 62373, 62382): faster with each step, then helpless.
+
+[heat_warm]
+power = heat
+from = 25
+spell = machine_warm
+
+[heat_hot]
+power = heat
+from = 50
+spell = machine_hot
+
+[heat_glowing]
+power = heat
+from = 75
+spell = machine_glowing
+
+[heat_over]
+power = heat
+from = 100
+spell = machine_overheated
+empties = true

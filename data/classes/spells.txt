@@ -323,3 +323,119 @@ power = strain
 cost = 50
 globalCooldownMs = 0
 flags = usableWhileStunned
+
+# The machine body, melee. DESIGN.md has the sketch and PLANS.md the plan. All numbers without a WoW spell are ours.
+
+[machine_strike]  # Ours. Quick blows that build heat
+tags = machine_all
+id = 94
+schools = physical
+defense = melee
+power = heat
+gains = 20
+globalCooldownMs = 1500
+flags = meleeRange, facesTarget, startsAttack
+
+[machine_rush]  # Ours, after Fel Rush 195072 of later versions. See spell_paths
+tags = machine_all
+id = 95
+schools = physical
+power = heat
+gains = 20
+minRange = 5
+range = 20
+cooldownMs = 15000
+globalCooldownMs = 0
+flags = facesTarget, centreRange
+
+[machine_rush_hit]
+id = 96
+schools = physical
+defense = melee
+
+[machine_rush_wall]  # After 331209, a charge that misses and stuns the one who charged
+id = 97
+schools = physical
+mechanic = stun
+durationMs = 1000
+
+[machine_rush_brake]
+id = 98
+schools = physical
+
+[machine_launcher]  # Ours
+tags = machine_all
+id = 99
+schools = physical
+defense = melee
+power = heat
+gains = 25
+castMs = 1500
+cooldownMs = 8000
+globalCooldownMs = 1500
+range = 20
+flags = facesTarget, startsAttack, silenceable
+castBreaks = move
+
+[machine_hamstring]  # Hamstring 1715, with 8 s instead of 15
+tags = machine_all
+id = 100
+schools = physical
+defense = melee
+mechanic = snare
+power = heat
+gains = 10
+globalCooldownMs = 1500
+durationMs = 8000
+flags = meleeRange, facesTarget, startsAttack
+
+[machine_vent]  # Ours. All heat leaves at once, and the body stands open
+tags = machine_all
+id = 101
+schools = fire
+defense = magic
+power = heat
+cost = 25
+cooldownMs = 10000
+globalCooldownMs = 1500
+durationMs = 2000
+flags = usesAllPower
+
+[machine_reboot]  # Ours
+tags = machine_all
+id = 102
+schools = physical
+cooldownMs = 25000
+globalCooldownMs = 0
+
+[machine_overdrive]  # Ours, after Molten 62373
+tags = machine_all
+id = 103
+schools = physical
+power = heat
+cost = 75
+cooldownMs = 45000
+globalCooldownMs = 0
+durationMs = 8000
+flags = usesAllPower, cannotCancel
+
+[machine_overheated]  # Ours, after Brittle 62382 and Systems Shutdown 62475
+id = 104
+schools = physical
+durationMs = 3000
+flags = cannotCancel
+
+[machine_warm]
+id = 105
+schools = physical
+flags = cannotCancel
+
+[machine_hot]
+id = 106
+schools = physical
+flags = cannotCancel
+
+[machine_glowing]
+id = 107
+schools = physical
+flags = cannotCancel

@@ -134,8 +134,8 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
     static assert(messageInfoFor!MoveInput.maxBodyBytes == 57);
     static assert(messageInfoFor!SpawnUnit.maxBodyBytes == 1_351);
     static assert(messageInfoFor!Vitals.maxBodyBytes == 16);
-    static assert(messageInfoFor!Snapshot.maxBodyBytes == 1_143);   // 53 + 34 + 88 * 12
-    static assert(messageInfoFor!ForcedOwner.maxBodyBytes == 90);
+    static assert(messageInfoFor!Snapshot.maxBodyBytes == 1_144);   // 53 + 35 + 88 * 12
+    static assert(messageInfoFor!ForcedOwner.maxBodyBytes == 91);
     static assert(messageInfoFor!TravelPoint.maxBodyBytes == 29);
     static assert(messageInfoFor!JumpResult.maxBodyBytes == 17);
     static assert(messageInfoFor!MatchState.maxBodyBytes == 29);

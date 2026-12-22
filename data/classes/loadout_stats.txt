@@ -69,3 +69,40 @@ value = 2984
 class = living_weapon_caster
 stat = armour
 value = 2240
+
+# The machine body has the same as the living weapon's melee.
+
+[machine_melee_strength]
+class = machine_melee
+stat = strength
+value = 20
+
+[machine_melee_agility]
+class = machine_melee
+stat = agility
+value = 1178
+
+[machine_melee_stamina]
+class = machine_melee
+stat = stamina
+value = 2092
+
+[machine_melee_hitRating]
+class = machine_melee
+stat = hitRating
+value = 147
+
+[machine_melee_critRating]
+class = machine_melee
+stat = critRating
+value = 927
+
+[machine_melee_attackPower]
+class = machine_melee
+stat = attackPower
+value = 3037
+
+[machine_melee_armour]
+class = machine_melee
+stat = armour
+value = 4055

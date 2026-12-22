@@ -203,3 +203,54 @@ shakeHz = 16
 
 [break_free_impact]
 id = 50
+
+[heat_glow]  # Ours, as is all of the machine body
+id = 51
+
+[strike_impact]
+id = 52
+freezeMs = 30
+
+[rush_launch]
+id = 53
+
+[rush_impact]
+id = 54
+freezeMs = 50
+shakeMs = 140
+shakeYards = 0.05
+shakeHz = 18
+
+[launcher_aim]
+id = 55
+
+[launcher_launch]
+id = 56
+shakeMs = 120
+shakeYards = 0.04
+shakeHz = 16
+
+[launcher_impact]
+id = 57
+freezeMs = 60
+shakeMs = 220
+shakeYards = 0.08
+shakeHz = 16
+
+[vent_launch]
+id = 58
+shakeMs = 200
+shakeYards = 0.06
+shakeHz = 14
+
+[overdrive_state]
+id = 59
+
+[overheated_state]
+id = 60
+
+[reboot_launch]
+id = 61
+
+[brake_impact]
+id = 62

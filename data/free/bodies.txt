@@ -27,3 +27,10 @@ mesh = body.mesh
 eyes = 1.8
 circle = 1.25
 grey = 190
+
+[machine_melee]
+class = machine_melee
+mesh = body.mesh
+eyes = 1.8
+circle = 1.25
+grey = 95

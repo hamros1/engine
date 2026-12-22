@@ -24,7 +24,7 @@ enum GoodbyeReason : ubyte
 
 @FlagBytes(2) enum MoverFlag : ubyte { inAir = 0, inWater = 1, alive = 2, mayTurn = 3, held = 4, travelling = 5, forced = 6 }
 enum UnitKind : ubyte { player = 1, creature = 2, pet = 3 }
-enum PowerKind : ubyte { mana = 1, energy = 2, rage = 3, strain = 4, growths = 5 }
+enum PowerKind : ubyte { mana = 1, energy = 2, rage = 3, strain = 4, growths = 5, heat = 6 }
 enum RemoveReason : ubyte { outOfRange = 1, hidden = 2, gone = 3 }
 enum CastEnd : ubyte { launched = 1, stopped = 2, interrupted = 3 }
 
@@ -188,6 +188,7 @@ struct TravelState
     float remaining;           /// fractional ticks
     ubyte wait;                /// ticks that it still stands first
     float length, start;       /// ticks of the whole, and the share of the average speed at its start
+    bool brakes;               /// steering against it stops it
 }
 
 struct Self

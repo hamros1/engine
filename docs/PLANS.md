@@ -397,3 +397,16 @@ The caster has only Twin Lunge in the last row until Lunge can go to an ally. Ea
 **Break Free** (both, key 9). 50 Strain and no cooldown. Ends a stun and throws everybody within 8 yards 8 yards back, without damage and without a wall hit. Also usable without a stun. Everybody starts with 50 Strain, so it is ready from the first second, and costs half an ultimate. The button lights up only while you are stunned. The practice opponent uses it 0.3 s after a stun.
 
 **Lines in `tools/approved.txt`,** for this order: `living_weapon_tether`, `living_weapon_tether_snap`, `living_weapon_the_hunt`, `living_weapon_hunt_root`, `living_weapon_break_free`, `living_weapon_wall_hit`, `living_weapon_grab`, `living_weapon_piece`, and for the talents the names above in the form `living_weapon_fast_impale`, with `living_weapon_daze`, `living_weapon_mend` and `living_weapon_burst_root`.
+
+**Machine body, melee** (`machine_melee`, step 9 of the order). DESIGN says that only you fill in the other classes. You approved the order and gave me a free hand, so I filled this one in from its sketch. **All its names and numbers are proposals.** Health, stats and weapon numbers are copies of the living weapon's melee.
+
+- **Heat:** 0 to 100, cools by 5 a second. From 25, 50 and 75: 10, 20 and 30% faster running, auto attacks and global cooldown (never under 1 s). At 100: Overheated for 3 s, half speed, no abilities, no attacks, and the Heat is gone.
+- **Strike** (1): weapon damage and 1,750. 20 Heat. **Hamstring** (4): 50% slower for 8 s, 10 Heat.
+- **Rush** (2): 5 to 20 yards, 40 yards a second, 6 yards past the target, 2 yards to each side, weapon damage and 1,200, 15 s cooldown, 20 Heat. Steering against it stops it after the first 0.1 s for 15 more Heat. A wall stuns the machine for 1 s.
+- **Launcher** (3): 1.5 s, 20 yards, weapon damage and 4,500, 8 s cooldown, 25 Heat. It can be interrupted.
+- **Vent** (5): all Heat, at least 25. 30 Fire damage for each within 8 yards, 10 s cooldown, and 20% more damage taken for 2 s.
+- **Reboot** (6): ends slows and roots, 25 s cooldown. Not usable while stunned or overheated.
+- **Overdrive** (8): all Heat, at least 75. 8 s of 50% more speed in everything without Heat, 45 s cooldown, then Overheated.
+- **No talents yet**, and nothing that interrupts, stuns or shields. In 24 fights between computers it won 9 of 12 against the caster and 4 of 12 against the melee. That says nothing about people.
+- **Stand-ins:** the same body in dark grey, bare fists, old sounds, and the picture of the Rogue in the set `wow`.
+- **Lines in `tools/approved.txt`:** the class `machine_melee`, and `machine_` with `strike`, `rush`, `rush_hit`, `rush_wall`, `rush_brake`, `launcher`, `hamstring`, `vent`, `reboot`, `overdrive`, `overheated`, `warm`, `hot`, `glowing`.

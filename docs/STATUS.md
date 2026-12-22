@@ -14,7 +14,7 @@ source ~/dlang/dmd-2.114.0/activate
 apps/studio/studio fight small_arena -5 -3 0 living_weapon_melee living_weapon_caster
 ```
 
-The first class is yours, the second is the opponent. Tab selects, **O** makes the opponent fight, **R** begins again.
+The first class is yours, the second is the opponent. There are `living_weapon_melee`, `living_weapon_caster` and `machine_melee`. Tab selects, **O** makes the opponent fight, **R** begins again.
 **R also reads the numbers again:** change costs, times, damage or movement in `data/classes` or `data/baseline`, save, press R. A mistake keeps the old numbers and is written in the terminal. Texts, pictures, buttons and body movements need a new start.
 
 | Key | Melee | Caster |
@@ -40,6 +40,19 @@ The first class is yours, the second is the opponent. Tab selects, **O** makes t
 **Spellbook:** P opens it. Click an ability to use it, or drag it to the bar. With Shift you can also drag from the bar: to another place, or away. What lay there hangs on the pointer until the next click. Each class keeps its own bar in `local/bars.txt`. The two training passives have no name yet, so the book does not show them.
 
 **Macros:** click an empty place, write a name and the text, Save, and drag it to the bar. One line for each command: `/cast`, `/stopcasting`, `/target`, `/focus`, `/startattack`. Conditions as in WoW: `/cast [mod:shift,@focus,harm] Shard; Beam` uses Shard on the focus with Shift, and otherwise Beam. There are `mod`, `help`, `harm`, `exists` and `dead`, each also with `no` in front, and `@target`, `@focus`, `@player`. One press uses one ability that shares the global cooldown. They are kept in `local/macros.txt`.
+
+**Machine body** (`machine_melee`): almost everything makes **Heat**, and it cools by 5 a second. From 25, 50 and 75 Heat you run, strike and act 10, 20 and 30% faster, and the body glows. **At 100 you overheat:** 3 s without abilities or attacks, at half speed.
+
+| Key | Machine body, melee | Heat |
+|---|---|---|
+| 1 | Strike | +20 |
+| 2 | Rush, 5 to 20 yards: straight through the enemy to 6 yards behind. Steer against it (S) to stop early, for 15 more Heat. A wall in the way stuns you for 1 s | +20 |
+| 3 | Launcher, 20 yards, a 1.5 s cast standing still | +25 |
+| 4 | Hamstring, 50% slower for 8 s | +10 |
+| 5 | Vent: about 30 damage for each Heat to everybody within 8 yards. You take 20% more damage for 2 s | all, at least 25 |
+| 6 | Reboot, ends slows and roots | |
+| 8 | **Overdrive:** 8 s of 50% more speed and no Heat. Then you are overheated | all, at least 75 |
+| F | Dash | |
 
 **Growths** are the blades on the forearms or the crystals on the shoulders, four at most. One comes back every 4 s (melee) or 3 s (caster), and a Slash that hits brings the next 1 s closer. Impale costs 2; Bind, Lash, Shard, Burst and Pin cost 1; the rest is free.
 **Strain** begins at 50 and fills by 1 for each percent of a health bar dealt or taken, and by half of that for what your Harden takes. **Melee:** Rend, then three Slashes, and Impale needs no wind-up. **Caster:** Infest, then three Shards, and Beam is ready again and twice as fast.

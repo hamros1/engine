@@ -827,3 +827,289 @@ edgeColour = 60, 0, 16
 width = 0.24
 riseMs = 60
 durationMs = 300
+
+# Ours, the machine body. Heat glows through the joints, brighter with each step.
+
+[heat_glow_chest_1]
+kit = heat_glow
+kind = glow
+point = chest
+colour = 255, 170, 70
+edgeColour = 150, 40, 0
+startSize = 0.35
+minStacks = 25
+
+[heat_glow_arms_1_right]
+kit = heat_glow
+kind = glow
+point = mainHand
+colour = 255, 170, 70
+edgeColour = 150, 40, 0
+startSize = 0.25
+minStacks = 25
+
+[heat_glow_arms_1_left]
+kit = heat_glow
+kind = glow
+point = offHand
+colour = 255, 170, 70
+edgeColour = 150, 40, 0
+startSize = 0.25
+minStacks = 25
+
+[heat_glow_chest_2]
+kit = heat_glow
+kind = glow
+point = chest
+colour = 255, 170, 70
+edgeColour = 150, 40, 0
+startSize = 0.55
+minStacks = 50
+
+[heat_glow_arms_2_right]
+kit = heat_glow
+kind = glow
+point = mainHand
+colour = 255, 170, 70
+edgeColour = 150, 40, 0
+startSize = 0.385
+minStacks = 50
+
+[heat_glow_arms_2_left]
+kit = heat_glow
+kind = glow
+point = offHand
+colour = 255, 170, 70
+edgeColour = 150, 40, 0
+startSize = 0.385
+minStacks = 50
+
+[heat_glow_chest_3]
+kit = heat_glow
+kind = glow
+point = chest
+colour = 255, 236, 190
+edgeColour = 255, 110, 20
+startSize = 0.8
+minStacks = 75
+
+[heat_glow_arms_3_right]
+kit = heat_glow
+kind = glow
+point = mainHand
+colour = 255, 236, 190
+edgeColour = 255, 110, 20
+startSize = 0.55
+minStacks = 75
+
+[heat_glow_arms_3_left]
+kit = heat_glow
+kind = glow
+point = offHand
+colour = 255, 236, 190
+edgeColour = 255, 110, 20
+startSize = 0.55
+minStacks = 75
+
+[strike_flash]
+kit = strike_impact
+kind = flash
+point = chest
+colour = 255, 170, 70
+edgeColour = 150, 40, 0
+startSize = 0.9
+durationMs = 110
+
+[strike_sparks]
+kit = strike_impact
+kind = fragments
+point = chest
+colour = 255, 170, 70
+edgeColour = 150, 40, 0
+count = 12
+speed = 7
+spread = 60
+length = 0.18
+width = 0.03
+durationMs = 260
+
+[rush_trail]
+kit = rush_launch
+kind = trail
+point = chest
+colour = 255, 236, 190
+edgeColour = 255, 110, 20
+width = 0.7
+durationMs = 700
+
+[rush_feet]
+kit = rush_launch
+kind = trail
+point = feet
+colour = 255, 170, 70
+edgeColour = 150, 40, 0
+width = 0.3
+durationMs = 900
+
+[rush_flash]
+kit = rush_impact
+kind = flash
+point = chest
+colour = 255, 236, 190
+edgeColour = 255, 110, 20
+startSize = 1.6
+durationMs = 160
+
+[rush_sparks]
+kit = rush_impact
+kind = fragments
+point = chest
+colour = 255, 170, 70
+edgeColour = 150, 40, 0
+count = 30
+speed = 10
+spread = 70
+length = 0.24
+width = 0.04
+durationMs = 420
+
+[launcher_charge]
+kit = launcher_aim
+kind = glow
+point = mainHand
+colour = 255, 236, 190
+edgeColour = 255, 110, 20
+startSize = 0.2
+endSize = 0.75
+
+[launcher_arm]
+kit = launcher_aim
+kind = glow
+point = mainArm
+colour = 255, 170, 70
+edgeColour = 150, 40, 0
+width = 0.14
+
+[launcher_ray]
+kit = launcher_launch
+kind = ray
+point = mainHand
+colour = 255, 236, 190
+edgeColour = 255, 110, 20
+width = 0.35
+durationMs = 260
+
+[launcher_muzzle]
+kit = launcher_launch
+kind = flash
+point = mainHand
+colour = 255, 236, 190
+edgeColour = 255, 110, 20
+startSize = 1.4
+durationMs = 160
+
+[launcher_burst]
+kit = launcher_impact
+kind = flash
+point = chest
+colour = 255, 236, 190
+edgeColour = 255, 110, 20
+startSize = 2.2
+durationMs = 220
+
+[launcher_shards]
+kit = launcher_impact
+kind = fragments
+point = chest
+colour = 255, 170, 70
+edgeColour = 150, 40, 0
+count = 40
+speed = 11
+spread = 80
+length = 0.26
+width = 0.05
+durationMs = 520
+
+[vent_flash]
+kit = vent_launch
+kind = flash
+point = chest
+colour = 255, 170, 70
+edgeColour = 150, 40, 0
+startSize = 3.5
+durationMs = 320
+
+[vent_ring]
+kit = vent_launch
+kind = spikes
+point = feet
+colour = 255, 170, 70
+edgeColour = 150, 40, 0
+count = 28
+length = 1.1
+width = 0.3
+riseMs = 90
+durationMs = 160
+fallMs = 360
+
+[overdrive_body]
+kit = overdrive_state
+kind = glow
+point = chest
+colour = 255, 236, 190
+edgeColour = 255, 110, 20
+startSize = 1.3
+
+[overdrive_arms_right]
+kit = overdrive_state
+kind = glow
+point = mainHand
+colour = 255, 236, 190
+edgeColour = 255, 110, 20
+startSize = 0.8
+
+[overdrive_arms_left]
+kit = overdrive_state
+kind = glow
+point = offHand
+colour = 255, 236, 190
+edgeColour = 255, 110, 20
+startSize = 0.8
+
+[overdrive_feet]
+kit = overdrive_state
+kind = glow
+point = feet
+colour = 255, 170, 70
+edgeColour = 150, 40, 0
+startSize = 0.9
+
+[overheated_body]
+kit = overheated_state
+kind = glow
+point = chest
+colour = 200, 40, 20
+edgeColour = 60, 0, 0
+startSize = 1.1
+
+[reboot_flash]
+kit = reboot_launch
+kind = flash
+point = chest
+colour = 180, 250, 255
+edgeColour = 0, 120, 160
+startSize = 2.4
+durationMs = 280
+
+[brake_sparks]
+kit = brake_impact
+kind = fragments
+point = feet
+colour = 255, 236, 190
+edgeColour = 255, 110, 20
+count = 34
+speed = 9
+spread = 50
+length = 0.26
+width = 0.04
+durationMs = 380

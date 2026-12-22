@@ -93,6 +93,15 @@ final class Rules
         return null;
     }
 
+    /// What it does on its way, or null.
+    const(SpellPathDef)* pathOf(SpellId id) const pure
+    {
+        foreach (i, ref row; tables.paths)
+            if (row.spell == id)
+                return &tables.paths[i];
+        return null;
+    }
+
     /// Null for a number that is nobody's: it can come from a player.
     const(TalentDef)* findTalent(TalentId id) const pure
     {
@@ -186,6 +195,7 @@ final class Rules
     {
         foreach (ref effect; effectsOf(id))
             if (effect.targets.shape == Shape.target || effect.targets.shape == Shape.zone || effect.direction == DisplaceDirection.towardTarget ||
+                effect.direction == DisplaceDirection.throughTarget ||
                 effect.direction == DisplaceDirection.awayFromTarget)
                 return true;
         return false;
@@ -231,6 +241,16 @@ final class Rules
         foreach (ref row; tables.powers)
             require(!row.pointMs || row.maximum && !row.perSecond && !row.spiritFactor,
                 text("powers: ", row.power, " comes back in points or by the second, not both"));
+        foreach (ref row; tables.powerSteps)
+            require(row.from && row.from <= powers[row.power].maximum && !isHarmful(row.spell) && !isPassive(row.spell)
+                && (row.empties || !this.spell(row.spell).durationMs), text("power_steps: spell ", row.spell.value, " needs an amount that can be reached and an aura of its own unit"));
+        foreach (ref row; tables.paths)
+        {
+            const path = displacement(row.spell);
+            require(path && path.direction == DisplaceDirection.throughTarget && row.width > 0 && isHarmful(row.hits)
+                && !isHarmful(row.braked) && !isHarmful(row.wall) && !displacement(row.hits) && !forcesTarget(row.hits),
+                text("spell_paths of spell ", row.spell.value, " needs a path through a target, a width, a hit and two effects on the caster"));
+        }
         foreach (ref row; tables.statConversions)
             require(layerOf(row.from) < layerOf(row.to),
                 text("stat_conversions: ", row.from, " cannot lead to ", row.to, ", which is not in a later layer"));
@@ -242,6 +262,8 @@ final class Rules
                 text("spell ", spell.id.value, " has an invalid range"));
             require(!spell.flags.has(SpellFlag.usesAllPower) || spell.cost,
                 text("spell ", spell.id.value, " uses all power and needs a least cost"));
+            require(!spell.gains || !spell.cost && powers[spell.power].startsEmpty && spell.gains <= powers[spell.power].maximum,
+                text("spell ", spell.id.value, " can only add to a power that starts empty, and not cost it too"));
             require((spell.maxUses > 0) == (spell.rechargeMs > 0),
                 text("spell ", spell.id.value, " needs maxUses and rechargeMs together"));
             require(effectsOf(spell.id).length + procsOf(spell.id).length > 0,
@@ -353,6 +375,8 @@ final class Rules
             require(casts || !effectsOf(row.ownerSpell).canFind!(e => e.targets.shape != Shape.caster) && !displacement(row.ownerSpell)
                 && effectsOf(row.ownerSpell).length, where ~ "ownerSpell is only for the owner");
         }
+        foreach (ref row; tables.effects)
+            require(row.direction != DisplaceDirection.throughTarget || pathOf(row.spell), text("spell ", row.spell.value, " needs a row in spell_paths"));
         foreach (ref row; tables.procs)
         {
             const where = text("spell_procs of spell ", row.spell.value, ": ");
@@ -366,7 +390,8 @@ final class Rules
             require(!row.on.has(ProcOn.broken) || !effectsOf(row.trigger).canFind!(e => e.targets.shape != Shape.caster),
                 where ~ "a broken shield sets off only what its owner gets");
             require(!row.requiresAura || row.on.has(ProcOn.spell), where ~ "requiresAura needs on = spell");
-            require(hands || row.on.has(ProcOn.periodic) || row.on.has(ProcOn.spell) || row.on.has(ProcOn.broken), where ~ "needs on");
+            require(!row.on.has(ProcOn.expired) || !isHarmful(row.trigger) && spell(row.spell).durationMs, where ~ "what runs out leaves something on its own unit");
+            require(hands || row.on.has(ProcOn.expired) || row.on.has(ProcOn.periodic) || row.on.has(ProcOn.spell) || row.on.has(ProcOn.broken), where ~ "needs on");
             require((row.on.has(ProcOn.spell) || row.on.has(ProcOn.broken)) == (row.tags.length > 0), where ~ "on = spell or broken, and only that, needs tags");
             require(row.perMinute == 0 || hands && !row.on.has(ProcOn.spell), where ~ "perMinute is for weapons");
             require(!row.fromTriggered || spell(row.trigger).tags.length == 0,

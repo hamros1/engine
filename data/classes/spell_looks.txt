@@ -211,3 +211,79 @@ importance = 4
 spell = living_weapon_break_free
 title = Break Free
 picture = fulguro-punch-bone.rgba
+
+[machine_strike]
+spell = machine_strike
+title = Strike
+picture = punch-blast-amber.rgba
+
+[machine_rush]
+spell = machine_rush
+title = Rush
+picture = afterburn-amber.rgba
+
+[machine_launcher]
+spell = machine_launcher
+title = Launcher
+picture = cannon-shot-amber.rgba
+
+[machine_hamstring]
+spell = machine_hamstring
+title = Hamstring
+picture = achilles-heel-amber.rgba
+border = debuffPlain
+
+[machine_vent]
+spell = machine_vent
+title = Vent
+picture = heat-haze-amber.rgba
+
+[machine_reboot]
+spell = machine_reboot
+title = Reboot
+picture = cycle-amber.rgba
+
+[machine_overdrive]
+spell = machine_overdrive
+title = Overdrive
+picture = overdrive-amber.rgba
+importance = 2
+
+[machine_overheated]
+spell = machine_overheated
+title = Overheated
+picture = thermometer-hot-amber.rgba
+border = debuffPlain
+importance = 5
+
+[machine_rush_hit]
+spell = machine_rush_hit
+title = Rush
+picture = afterburn-amber.rgba
+
+[machine_rush_wall]
+spell = machine_rush_wall
+title = Crashed
+picture = afterburn-amber.rgba
+border = debuffPlain
+importance = 5
+
+[machine_rush_brake]
+spell = machine_rush_brake
+title = Braked
+picture = afterburn-amber.rgba
+
+[machine_warm]
+spell = machine_warm
+title = Warm
+picture = speedometer-amber.rgba
+
+[machine_hot]
+spell = machine_hot
+title = Hot
+picture = speedometer-amber.rgba
+
+[machine_glowing]
+spell = machine_glowing
+title = Glowing
+picture = speedometer-amber.rgba

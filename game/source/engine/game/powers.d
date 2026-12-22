@@ -28,6 +28,8 @@ void spend(World world, ref Unit unit, Power power, int amount) @safe
 
 void gain(World world, ref Unit unit, Power power, int amount) @safe
 {
+    if (still(world, unit, power))
+        return;
     const before = unit.powers[power].whole;
     addParts(world, unit, power, amount * powerUnit);
     world.emit(PowerGained(unit.id, power, unit.powers[power].whole - before));
@@ -105,6 +107,8 @@ void regenerate(World world, ref Unit unit) @safe
         return;
     const power = world.rules.class_(unit.class_).power;
     const def = world.rules.powers[power];
+    if (still(world, unit, power))
+        return;
     if (def.pointMs)
     {
         addParts(world, unit, power, partsIn(world, unit, power, 1000.0 / ticksPerSecond));
@@ -164,7 +168,20 @@ private double regenFactor(const Rules rules, const ref Unit unit, Power power) 
     return factor;
 }
 
+/// Does something hold this power where it is?
+private bool still(const World world, const ref Unit unit, Power power) @safe
+{
+    foreach (ref aura; unit.auras)
+        foreach (ref effect; aura.effects)
+        {
+            const def = world.rules.effect(effect.def);
+            if (def.aura == AuraKind.stillPower && def.power == power)
+                return true;
+        }
+    return false;
+}
+
 private void addParts(World world, ref Unit unit, Power power, long parts) @safe
 {
-    unit.powers[power].parts = min(unit.powers[power].parts + parts, world.maximumOf(unit, power) * powerUnit);
+    unit.powers[power].parts = max(0L, min(unit.powers[power].parts + parts, world.maximumOf(unit, power) * powerUnit));
 }

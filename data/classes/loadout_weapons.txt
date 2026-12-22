@@ -23,3 +23,21 @@ speedMs = 1600
 normalizedSpeedMs = 1700
 damageMin = 133
 damageMax = 374
+
+# The machine body has the same as the living weapon's melee.
+
+[machine_melee_right]   # 51522
+class = machine_melee
+hand = main
+speedMs = 2600
+normalizedSpeedMs = 2400
+damageMin = 521
+damageMax = 782
+
+[machine_melee_left]  # 51442
+class = machine_melee
+hand = off
+speedMs = 1400
+normalizedSpeedMs = 1700
+damageMin = 245
+damageMax = 456

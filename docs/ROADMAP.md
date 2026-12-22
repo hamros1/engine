@@ -47,7 +47,7 @@ Then each row below is a small batch of its own.
 6. **Built 22 December 2026, to be played:** talents. N opens the window. Rows open at 0, 20 and 40 s. The caster's Lunge to an ally waits for step 10.
 7. **Built 22 December 2026, to be played:** the fight interface. Stuns, roots and locks large on portrait and plate, how much shorter the next one is, casts on every plate, the last ten seconds at the end, and parts that can be moved (Escape menu). Frames for allies and all enemies wait for 2v2.
 8. **Built 22 December 2026, to be played:** tethers and charges. Tether (caster, key 0), Break Free (both, key 9) and the talent The Hunt (melee).
-9. Heat, and with it the first new character: the machine body, melee.
+9. **Built 22 December 2026, to be played:** Heat, and with it the first new character: the machine body, melee (`machine_melee`).
 10. Healing, the living weapon's healer and 2v2 with computer players.
 11. The rest, in the order of [PLANS.md](PLANS.md): the machine's caster, the curse user, the psychic, control point, wind.
 

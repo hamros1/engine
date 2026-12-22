@@ -10,3 +10,11 @@ id = 4
 power = growths
 maximum = 4
 pointMs = 3000
+
+# Ours. Abilities add to it, and it cools by itself. At 100 the unit is overheated and empty.
+[heat]
+id = 5
+power = heat
+maximum = 100
+perSecond = -5
+startsEmpty = true

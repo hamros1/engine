@@ -63,9 +63,11 @@ bool stepBody(const CollisionMap map, const ref MovementDef rules, ref Body body
 {
     if (body_.travel.remaining)
     {
-        import engine.game.travel : advanceTravel, endTravel;
+        import engine.game.travel : advanceTravel, braked, endTravel;
         body_.jump = false;
-        if (limits.held)
+        if (braked(body_.direction, body_.travel))
+            endTravel(body_);
+        else if (limits.held)
         {
             endTravel(body_);
             if (body_.medium == Medium.air)

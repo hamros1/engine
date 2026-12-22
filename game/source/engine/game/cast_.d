@@ -236,7 +236,8 @@ private CastFailure whyUnfit(const World world, const ref Unit caster, const ref
     if (world.rules.displacement(spell.id) && (caster.pendingForce.distance || caster.body_.travel.remaining ||
         caster.body_.medium != Medium.ground || limitsOf(world, caster).held))
         return CastFailure.cannotMove;
-    if (spell.flags.has(SpellFlag.silenceable) && lockEnds(caster, spell.schools) > world.now)
+    if (hasAura(world, caster, AuraKind.pacifySilence)
+        || spell.flags.has(SpellFlag.silenceable) && lockEnds(caster, spell.schools) > world.now)
         return CastFailure.lockedOut;
     if (spell.flags.has(SpellFlag.outOfCombat) && caster.inCombat)
         return CastFailure.inCombat;
@@ -277,7 +278,8 @@ CastTimes timesOf(const World world, const ref Unit caster, const ref SpellDef s
 private CastTimes timesOf(const World world, const ref Unit caster, const ref SpellDef spell, double speed) @safe
 {
     const floor = world.rules.combat.globalCooldownMinMs;
-    const globalMs = spell.globalCooldownMs ? cast(uint) max(spell.globalCooldownMs / speed, floor) : 0;
+    const globalMs = spell.globalCooldownMs
+        ? cast(uint) max(modified(world.rules, caster, spell, SpellProperty.globalCooldown, spell.globalCooldownMs) / speed, floor) : 0;
     const castMs = cast(uint) max(0, modified(world.rules, caster, spell, SpellProperty.castTime, spell.castMs) / speed);
     return CastTimes(castMs, globalMs);
 }

@@ -94,3 +94,38 @@ spell = living_weapon_break_free
 class = living_weapon_caster
 place = 10
 spell = living_weapon_tether
+
+[machine_melee_1]
+class = machine_melee
+place = 1
+spell = machine_strike
+
+[machine_melee_2]
+class = machine_melee
+place = 2
+spell = machine_rush
+
+[machine_melee_3]
+class = machine_melee
+place = 3
+spell = machine_launcher
+
+[machine_melee_4]
+class = machine_melee
+place = 4
+spell = machine_hamstring
+
+[machine_melee_5]
+class = machine_melee
+place = 5
+spell = machine_vent
+
+[machine_melee_6]
+class = machine_melee
+place = 6
+spell = machine_reboot
+
+[machine_melee_7]
+class = machine_melee
+place = 8
+spell = machine_overdrive

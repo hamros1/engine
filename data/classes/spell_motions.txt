@@ -95,3 +95,36 @@ flinch = flinchCritical
 spell = living_weapon_break_free
 launch = launchAround
 flinch = flinchCritical
+
+[machine_strike]
+spell = machine_strike
+launch = strikeEmpty
+flinch = flinchFighting
+
+[machine_rush_hit]
+spell = machine_rush_hit
+flinch = flinchCritical
+
+[machine_launcher]
+spell = machine_launcher
+aim = aimAtOne
+launch = launchAtOne
+flinch = flinchCritical
+
+[machine_hamstring]
+spell = machine_hamstring
+launch = strikeFoot
+flinch = flinchFighting
+
+[machine_vent]
+spell = machine_vent
+launch = launchAround
+flinch = flinchFighting
+
+[machine_reboot]
+spell = machine_reboot
+launch = launchAround
+
+[machine_overdrive]
+spell = machine_overdrive
+launch = launchAround

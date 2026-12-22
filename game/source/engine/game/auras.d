@@ -202,6 +202,11 @@ void removeAura(World world, ref Unit unit, uint id, AuraEnd reason) @safe
         endUse(world, unit, group);
     refreshStats(world.rules, unit);
     world.emit(AuraRemoved(unit.id, aura.caster, aura.spell, reason));
+    if (reason == AuraEnd.expired)
+    {
+        import engine.game.procs : runExpiredProcs;
+        runExpiredProcs(world, unit, aura.spell);
+    }
     if (reason == AuraEnd.broken)
     {
         import engine.game.procs : runBrokenProcs;

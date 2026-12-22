@@ -116,3 +116,50 @@ impact = tether_snap
 spell = living_weapon_break_free
 launch = break_free_launch
 impact = break_free_impact
+
+[machine_strike]
+spell = machine_strike
+impact = strike_impact
+
+[machine_rush]
+spell = machine_rush
+launch = rush_launch
+
+[machine_rush_hit]
+spell = machine_rush_hit
+impact = rush_impact
+
+[machine_rush_brake]
+spell = machine_rush_brake
+impact = brake_impact
+
+[machine_rush_wall]
+spell = machine_rush_wall
+impact = wall_impact
+
+[machine_launcher]
+spell = machine_launcher
+aim = launcher_aim
+launch = launcher_launch
+impact = launcher_impact
+
+[machine_hamstring]
+spell = machine_hamstring
+impact = strike_impact
+
+[machine_vent]
+spell = machine_vent
+launch = vent_launch
+
+[machine_reboot]
+spell = machine_reboot
+launch = reboot_launch
+
+[machine_overdrive]
+spell = machine_overdrive
+launch = vent_launch
+state = overdrive_state
+
+[machine_overheated]
+spell = machine_overheated
+state = overheated_state

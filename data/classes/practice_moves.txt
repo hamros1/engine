@@ -125,3 +125,45 @@ practice = living_weapon_melee
 order = 10
 spell = living_weapon_slash
 when = ready
+
+[machine_1]
+practice = machine_melee
+order = 1
+spell = machine_reboot
+when = slowed
+
+[machine_2]
+practice = machine_melee
+order = 2
+spell = machine_overdrive
+when = ready
+
+[machine_3]
+practice = machine_melee
+order = 3
+spell = machine_vent
+when = hot
+
+[machine_4]
+practice = machine_melee
+order = 4
+spell = machine_rush
+when = enemyFar
+
+[machine_5]
+practice = machine_melee
+order = 5
+spell = machine_launcher
+when = ready
+
+[machine_6]
+practice = machine_melee
+order = 6
+spell = machine_hamstring
+when = ready
+
+[machine_7]
+practice = machine_melee
+order = 7
+spell = machine_strike
+when = ready

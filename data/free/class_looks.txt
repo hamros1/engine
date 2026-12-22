@@ -12,3 +12,6 @@ portrait = 0, 0, 1, 1
 
 [living_weapon_caster]
 portrait = 0, 0, 1, 1
+
+[machine_melee]
+portrait = 0, 0, 1, 1

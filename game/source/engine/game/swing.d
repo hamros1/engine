@@ -45,7 +45,8 @@ void updateSwings(World world, ref Unit unit) @safe
 
 private bool canSwing(const World world, const ref Unit unit) @safe
 {
-    if (!unit.alive || !unit.attacking || unit.isCasting || hasAura(world, unit, AuraKind.stun))
+    if (!unit.alive || !unit.attacking || unit.isCasting || hasAura(world, unit, AuraKind.stun)
+        || hasAura(world, unit, AuraKind.pacifySilence))
         return false;
     const victim = world.unit(unit.attacking);
     return mayAttack(unit, victim) && inMeleeReach(world, unit, victim)

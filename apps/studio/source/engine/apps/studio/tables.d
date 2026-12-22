@@ -136,8 +136,8 @@ unittest // the looks of every set fit the game: each ability on a bar is known 
                 quiet ~= names[bar.spell];
         }
         const ours = set == "free";
-        assert(looks.bars.length == 11 + 9 + (ours ? 9 + 10 : 0));
-        assert(quiet.length == 3);
+        assert(looks.bars.length == 11 + 9 + (ours ? 9 + 10 + 7 : 0));
+        assert(quiet.length == (ours ? 4 : 3));     // Rush, too: the trail and the blow at its end say it
         size_t active, directional;
         foreach (ref row; rules.tables.classSpells)
         {
@@ -149,6 +149,6 @@ unittest // the looks of every set fit the game: each ability on a bar is known 
             directional += bound;
             active++;
         }
-        assert(directional == (ours ? 2 : 0) && active == looks.bars.length + directional);
+        assert(directional == (ours ? 3 : 0) && active == looks.bars.length + directional);
     }
 }

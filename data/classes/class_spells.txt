@@ -91,3 +91,35 @@ spell = living_weapon_break_free
 [living_weapon_caster_break_free]
 class = living_weapon_caster
 spell = living_weapon_break_free
+
+[machine_strike]
+class = machine_melee
+spell = machine_strike
+
+[machine_rush]
+class = machine_melee
+spell = machine_rush
+
+[machine_launcher]
+class = machine_melee
+spell = machine_launcher
+
+[machine_hamstring]
+class = machine_melee
+spell = machine_hamstring
+
+[machine_vent]
+class = machine_melee
+spell = machine_vent
+
+[machine_reboot]
+class = machine_melee
+spell = machine_reboot
+
+[machine_overdrive]
+class = machine_melee
+spell = machine_overdrive
+
+[machine_dash]
+class = machine_melee
+spell = living_weapon_dash

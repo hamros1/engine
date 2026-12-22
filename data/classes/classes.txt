@@ -7,3 +7,7 @@ power = growths
 [living_weapon_caster]
 id = 4
 power = growths
+
+[machine_melee]
+id = 5
+power = heat

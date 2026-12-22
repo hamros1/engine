@@ -354,3 +354,68 @@ sound = spell
 spell = living_weapon_break_free
 moment = launch
 sound = kidney_shot
+
+[machine_strike_launch]
+spell = machine_strike
+moment = launch
+sound = swing
+
+[machine_strike_land]
+spell = machine_strike
+moment = land
+sound = kick
+
+[machine_rush_launch]
+spell = machine_rush
+moment = launch
+sound = sprint
+
+[machine_rush_hit_land]
+spell = machine_rush_hit
+moment = land
+sound = kidney_shot
+
+[machine_rush_wall_land]
+spell = machine_rush_wall
+moment = land
+sound = kidney_shot
+
+[machine_launcher_aim]
+spell = machine_launcher
+moment = aim
+sound = spell
+
+[machine_launcher_launch]
+spell = machine_launcher
+moment = launch
+sound = magic1
+
+[machine_launcher_land]
+spell = machine_launcher
+moment = land
+sound = kidney_shot
+
+[machine_hamstring_launch]
+spell = machine_hamstring
+moment = launch
+sound = swing
+
+[machine_hamstring_land]
+spell = machine_hamstring
+moment = land
+sound = kick
+
+[machine_vent_launch]
+spell = machine_vent
+moment = launch
+sound = magic1
+
+[machine_reboot_launch]
+spell = machine_reboot
+moment = launch
+sound = evasion
+
+[machine_overdrive_launch]
+spell = machine_overdrive
+moment = launch
+sound = slice_and_dice

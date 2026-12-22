@@ -76,8 +76,8 @@ final class Tooltips
                     && (!marker.length || rest != lines[name]), "invalid tooltip_texts line " ~ name);
             }
         }
-        check("", ["meleeRange", "instant", "instantMana", "growthsAll"]);
-        check("cost", ["energy", "mana", "strain", "growths", "growthsOne"]);
+        check("", ["meleeRange", "instant", "instantMana", "growthsAll", "heatAll"]);
+        check("cost", ["energy", "mana", "strain", "growths", "growthsOne", "heat", "heatGain"]);
         check("range", ["range"]);
         check("seconds", ["castSeconds", "cooldownSeconds", "remainingSeconds", "auraSecond", "auraSeconds"]);
         check("minutes", ["cooldownMinutes", "remainingMinutes", "auraMinute", "auraMinutes"]);
@@ -143,6 +143,8 @@ final class Tooltips
         const cost = costOf(world, *unit, spell);
         if (cost)
             tip.cost = spell.flags.has(SpellFlag.usesAllPower) ? lines[text(spell.power, "All")] : powerText(spell.power, cost);
+        if (spell.gains)
+            tip.cost = line(text(spell.power, "Gain"), "cost", text(spell.gains));
         if (spell.flags.has(SpellFlag.meleeRange))
             tip.range = lines["meleeRange"];
         else if (spell.minRange)
@@ -272,6 +274,11 @@ final class Tooltips
                 {
                     enforce(rules.procsOf(spell.id).length == 1, "no proc");
                     return value(parts[2], rules.spell(rules.procsOf(spell.id)[0].trigger), unit, false);
+                }
+                if (parts[0] == "path")         // what it does to whom it passes
+                {
+                    enforce(rules.pathOf(spell.id), "no path");
+                    return value(parts[2], rules.spell(rules.pathOf(spell.id).hits), unit, false);
                 }
                 const effects = rules.effectsOf(spell.id);
                 const index = parts[0].to!uint;

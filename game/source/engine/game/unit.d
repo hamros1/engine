@@ -21,6 +21,7 @@ struct Travel
     ubyte wait;             /// whole ticks that it stands before the first of the rest
     float length = 0;       /// ticks of the whole path, for the change of speed
     float start = 1;        /// share of the average speed at its start, 2 minus this at its end
+    bool brakes;            /// whoever steers against it stops
 }
 
 /// What the spell of a path does to its target once the wait is over, and for no longer than the path.
@@ -33,6 +34,15 @@ struct Reaching
 }
 
 /// A committed path, even if replaced before the next snapshot.
+/// A path that hits whom it passes.
+struct Rush
+{
+    SpellId spell;
+    Travel path;            /// as it was after the last step
+    Vec3 from;              /// where the unit was then
+    UnitId[] passed;
+}
+
 struct TravelCommit
 {
     Travel path;
@@ -180,6 +190,7 @@ struct Unit
     PendingForce pendingForce;
     Thrown thrown;
     Reaching reaching;
+    Rush rush;
 
     void recordStart() @safe
     {

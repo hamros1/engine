@@ -20,6 +20,7 @@ mage
 rogue
 living_weapon_melee
 living_weapon_caster
+machine_melee
 
 [spells]            # all of them from WoW 3.3.5a
 fireball
@@ -115,6 +116,20 @@ living_weapon_tether_snap
 living_weapon_the_hunt
 living_weapon_hunt_root
 living_weapon_break_free
+machine_strike
+machine_rush
+machine_rush_hit
+machine_rush_wall
+machine_rush_brake
+machine_launcher
+machine_hamstring
+machine_vent
+machine_reboot
+machine_overdrive
+machine_overheated
+machine_warm
+machine_hot
+machine_glowing
 
 [long files]        # longer than 500 lines. They may only shrink
 apps/rehearse/test/engine/apps/rehearse/test/world.d 1746

@@ -1,0 +1,186 @@
+/// The machine body on the real rows: Heat, its steps, and the rush. Steps and yards are worked out by hand.
+module engine.apps.studio.test.machine;
+
+import engine.apps.studio.test.livingweapon : duel, order, play, use;
+import engine.core.math : Vec3;
+import engine.core.time : Ticks;
+import engine.game.auras : hasAura;
+import engine.game.cast_ : timesOf, whyNot;
+import engine.game.defs;
+import engine.game.events;
+import engine.game.launch : trigger;
+import engine.game.powers : gain;
+import engine.game.rush : beside;
+import engine.game.space : limitsOf;
+import engine.game.step : Move, StopAttack;
+import engine.game.unit;
+import engine.game.world : World;
+import std.algorithm : any, count;
+import std.conv : text;
+import std.math : abs, PI;
+
+private enum machine = ClassId(5), melee = ClassId(3);
+private enum one = UnitId(1), two = UnitId(2);
+private enum strike = SpellId(94), rush = SpellId(95), rushHit = SpellId(96), wall = SpellId(97), launcher = SpellId(99), hamstring = SpellId(100),
+    vent = SpellId(101), reboot = SpellId(102), overdrive = SpellId(103), overheated = SpellId(104);
+
+private int heat(World w) => w.unit(one).powers[Power.heat].whole;
+private bool has(World w, UnitId who, SpellId spell) => w.unit(who).auras.any!(a => a.spell == spell);
+
+private World ready(int points = 0, float apart = 3)
+{
+    auto w = duel(machine, 1, melee);
+    w.unit(two).body_.position.x = w.unit(one).body_.position.x + apart;
+    assert(heat(w) == 0);
+    if (points)
+        gain(w, w.unit(one), Power.heat, points);
+    return w;
+}
+
+unittest // Twenty for a Strike, and five a second go away again. Never below nothing.
+{
+    auto w = ready();
+    play(w, 1, use(one, strike.value), order(one, StopAttack()));
+    assert(heat(w) == 19);              // 20 less a twelfth
+    play(w, 59);
+    assert(heat(w) == 15);
+    play(w, 60 * 4);
+    assert(heat(w) == 0 && w.unit(one).powers[Power.heat].parts == 0);
+}
+
+unittest // A step at 25, 50 and 75: a tenth faster each. Only the highest counts, and it goes with the heat.
+{
+    foreach (points, share; [24: 0, 26: 10, 51: 20, 76: 30, 99: 30])
+    {
+        auto w = ready(points);
+        play(w, 1);
+        assert(abs(limitsOf(w, w.unit(one)).forward - (1 + share / 100f)) < 1e-6, text(points));
+        assert(timesOf(w, w.unit(one), w.rules.spell(strike)).globalMs == 1500 - 15 * share);
+        assert(abs(w.unit(one).stat(Stat.meleeSpeed) - 100 - share) < 1e-3);
+        assert(w.unit(one).auras.count!(a => a.spell.value >= 105 && a.spell.value <= 107) == (share > 0));
+    }
+    auto w = ready(26);
+    play(w, 1);
+    assert(has(w, one, SpellId(105)));
+    play(w, 60);
+    assert(!has(w, one, SpellId(105)));
+}
+
+unittest // At a hundred: empty, half as fast and helpless for 180 steps, also with the fists. Reboot is no way out.
+{
+    auto w = ready(95);
+    play(w, 1, use(one, strike.value));
+    assert(heat(w) == 0 && has(w, one, overheated) && abs(limitsOf(w, w.unit(one)).forward - 0.5f) < 1e-6);
+    foreach (id; [strike, vent, reboot, SpellId(70)])
+        assert(whyNot(w, w.unit(one), id, two, false) != CastFailure.none);
+    assert(whyNot(w, w.unit(one), reboot, two, false) == CastFailure.lockedOut);
+    assert(!play(w, 179).any!(h => h.source == one) && has(w, one, overheated));
+    play(w, 1);
+    assert(!has(w, one, overheated) && whyNot(w, w.unit(one), reboot, two, false) == CastFailure.none);
+}
+
+unittest // Overdrive takes 75 or more. 480 steps without heat, half as fast again, and then the price.
+{
+    auto w = ready(74);
+    assert(whyNot(w, w.unit(one), overdrive, two, false) == CastFailure.notEnoughPower);
+    gain(w, w.unit(one), Power.heat, 10);
+    play(w, 1, use(one, overdrive.value));
+    assert(heat(w) == 0 && abs(limitsOf(w, w.unit(one)).forward - 1.5f) < 1e-6);
+    assert(timesOf(w, w.unit(one), w.rules.spell(strike)).globalMs == 1000);       // 750, but never under WoW's one second
+    play(w, 1, use(one, strike.value));
+    assert(heat(w) == 0);
+    play(w, 478);
+    assert(has(w, one, overdrive) && !has(w, one, overheated));
+    play(w, 1);
+    assert(!has(w, one, overdrive) && has(w, one, overheated));
+}
+
+unittest // Vent: 30 for each point, within 8 yards, and two seconds of a fifth more damage. Dying in Overdrive leaves nothing.
+{
+    double[2] dealt = 0;
+    foreach (i, points; [30, 60])
+    {
+        auto w = ready(points, 7.9f);
+        foreach (hit; play(w, 1, use(one, vent.value)))
+            if (hit.spell == vent)
+                dealt[i] = hit.amount / (hit.outcome == Outcome.critical ? w.rules.combat.spellCritFactor : 1);
+        assert(heat(w) == 0 && has(w, one, vent));
+        play(w, 120);
+        assert(!has(w, one, vent));
+    }
+    assert(abs(dealt[0] - 900) <= 1 && abs(dealt[1] - 1800) <= 1, text(dealt));
+    auto w = ready(60, 8.1f);
+    assert(!play(w, 1, use(one, vent.value)).length);
+    assert(whyNot(w, w.unit(one), vent, two, false) != CastFailure.none);
+}
+
+unittest // The nearest part of a line, from above.
+{
+    assert(beside(Vec3(0, 0, 0), Vec3(10, 0, 5), Vec3(5, 2, -3)) == 2);
+    assert(beside(Vec3(0, 0, 0), Vec3(10, 0, 0), Vec3(13, 4, 0)) == 5);
+    assert(beside(Vec3(1, 1, 0), Vec3(1, 1, 0), Vec3(4, 5, 0)) == 5);
+}
+
+unittest // Through the target to six yards behind it. Everybody within two yards of the line is hit, once, and nobody else.
+{
+    auto w = duel(machine, 1, melee);
+    w.unit(one).body_.position.x = -12;
+    w.unit(two).body_.position.x = 0;
+    w.spawn(melee, 80, 1, Body(Vec3(-5, -1.1f, 0)));
+    w.spawn(melee, 80, 1, Body(Vec3(-5, -5.1f, 0)));
+    w.spawn(melee, 80, 0, Body(Vec3(-7, -3, 0)));
+    auto hits = play(w, 40, use(one, rush.value));
+    assert(abs(w.unit(one).body_.position.x - 6) < 0.01f && !w.unit(one).rush.spell);
+    foreach (id, times; [2: 1, 3: 1, 4: 0, 5: 0])
+        assert(hits.count!(h => h.target == UnitId(id) && h.spell == rushHit) == times, text(id));
+    assert(!has(w, one, wall) && heat(w) == 16);         // 20, and 40 steps at a twelfth
+}
+
+unittest // Steering back stops it at once and costs 15. A key that was down from the start works from the sixth step on.
+{
+    foreach (after; [0, 9])
+    {
+        auto w = ready(0, 15);
+        const from = w.unit(one).body_.position.x;
+        play(w, 1, use(one, rush.value));
+        if (after)
+            play(w, after);
+        auto hits = play(w, 1, order(one, Move(Vec3(-1, 0, 0))));
+        while (w.unit(one).body_.travel.remaining)
+            hits ~= play(w, 1);
+        const steps = after ? 1 + after : 6;       // it moves in the step of its launch, too
+        assert(abs(w.unit(one).body_.position.x - from - steps * 40 / 60f) < 0.01f, text(w.unit(one).body_.position.x - from));
+        assert(heat(w) >= 33 && heat(w) <= 34 && !hits.length);
+    }
+}
+
+unittest // A wall behind the target: he crashes, and is stunned for 60 steps. A stun on the way is no crash and no brake.
+{
+    foreach (stunned; [false, true])
+    {
+        auto w = ready(0, 8);
+        w.unit(one).body_.position.x = 10;
+        w.unit(two).body_.position.x = 18;
+        play(w, 5, use(one, rush.value));
+        if (stunned)
+            trigger(w, w.unit(two), SpellId(61), one);
+        play(w, 20);
+        assert(has(w, one, wall) != stunned);
+        if (!stunned)
+            assert(abs(w.unit(one).body_.position.x - (22 - 1f / 3)) < 0.01f && w.unit(one).auras[$ - 1].length == Ticks(60));
+        assert(heat(w) <= 19);
+    }
+}
+
+unittest // Reboot takes slows and roots away, and leaves a stun.
+{
+    auto w = ready();
+    trigger(w, w.unit(two), hamstring, one);
+    trigger(w, w.unit(two), SpellId(92), one);
+    assert(limitsOf(w, w.unit(one)).held);
+    play(w, 1, use(one, reboot.value));
+    assert(!limitsOf(w, w.unit(one)).held && limitsOf(w, w.unit(one)).forward == 1);
+    auto other = ready();
+    trigger(other, other.unit(two), SpellId(61), one);
+    assert(whyNot(other, other.unit(one), reboot, two, false) == CastFailure.stunned);
+}

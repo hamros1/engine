@@ -18,7 +18,7 @@ alias TalentRowId = Id!"talent row";
 enum School : ubyte { physical, holy, fire, nature, frost, shadow, arcane }
 alias Schools = Flags!School;
 
-enum Power : ubyte { mana, energy, strain, growths }
+enum Power : ubyte { mana, energy, strain, growths, heat }
 
 /// What can avoid a spell.
 enum Defense : ubyte { none, magic, melee }
@@ -69,6 +69,17 @@ ubyte layerOf(Stat stat) pure nothrow @nogc @safe
     uint pointMs;               /// ours, instead of perSecond: one whole point comes back this often
     float spiritFactor = 0;     /// per second: this times spirit times the root of intellect
     uint pauseAfterSpendMs;     /// the part from spirit stops for this long after spending
+    bool startsEmpty;           /// ours
+}
+
+/// Ours. From so much of a class's power on, its unit has the aura of a spell. Only the highest step that is reached counts.
+@Table("power_steps") struct PowerStepDef
+{
+    @Key @Numbered uint id;
+    Power power;
+    uint from;
+    @Ref!SpellDef SpellId spell;
+    bool empties;               /// it goes off once instead, and the power is gone
 }
 
 /// A class's own value of one stat at one level, without gear.
@@ -174,6 +185,7 @@ enum AuraBreak : ubyte { casting, attack, damage }
     Power power;
     uint cost;
     float costPercent = 0;      /// of the class's own maximum mana
+    uint gains;                 /// ours, so much of its power comes at the launch, instead of a cost
     uint castMs, cooldownMs, globalCooldownMs;
     ubyte maxUses;
     uint rechargeMs;
@@ -217,6 +229,8 @@ enum AuraKind : ubyte
     periodicTrigger,                /// aura 23: its unit sets off triggerSpell in every period
     uninterrupted,                  /// ours: no interrupt stops its unit while that has an aura with a tag in affects
     tether,                         /// ours: ties its unit to its caster, up to snapsAt
+    pacifySilence,                  /// aura 60: no ability and no auto attack
+    stillPower,                     /// ours: the named power neither rises nor falls
 }
 
 enum SpellProperty : ubyte
@@ -228,13 +242,14 @@ enum SpellProperty : ubyte
     movingShare,        /// ours, in percent: for so much of its cast the caster may move
     maxUses,            /// aura 411 in later versions of WoW: more stored uses
     range,              /// SPELLMOD_RANGE, in yards
+    globalCooldown,     /// SPELLMOD_GLOBAL_COOLDOWN
 }
 
 /// What a modifier may ask of the target. A unit can be several at once.
 enum TargetState : ubyte { any, frozen, bleeding, infested }
 
 enum Shape : ubyte { caster, target, circle, zone }
-enum DisplaceDirection : ubyte { none, towardTarget, awayFromTarget, fromInput, awayFromCaster, towardCaster }
+enum DisplaceDirection : ubyte { none, towardTarget, awayFromTarget, fromInput, awayFromCaster, towardCaster, throughTarget }
 
 struct TargetRule
 {
@@ -276,6 +291,17 @@ struct TargetRule
     Flags!Mechanic mechanics;   /// removeMechanics
 }
 
+/// Ours. What a spell that carries its caster does on the way. Whoever steers against it stops at once.
+@Table("spell_paths") struct SpellPathDef
+{
+    @Key @Numbered uint id;
+    @Ref!SpellDef SpellId spell;
+    float width = 0;                    /// yards to each side of the line, from middle to middle
+    @Ref!SpellDef SpellId hits;         /// for each enemy passed, once
+    @Ref!SpellDef SpellId braked;       /// on the caster who stops early
+    @Ref!SpellDef SpellId wall;         /// on the caster whom a wall stops
+}
+
 enum ZoneStart : ubyte { beforeLaunch, broken }
 enum ZoneShape : ubyte { circle, line }
 
@@ -296,7 +322,8 @@ enum ZoneShape : ubyte { circle, line }
 }
 
 /// broken: a shield of the unit itself is used up, as with WoW's Shield of Runes.
-enum ProcOn : ubyte { spell, mainHand, offHand, periodic, broken }
+/// expired: the aura itself has run out.
+enum ProcOn : ubyte { spell, mainHand, offHand, periodic, broken, expired }
 
 /// While its spell is on a unit, what that unit does may trigger another. An ability of the main hand counts as spell and as mainHand.
 @Table("spell_procs") struct SpellProcDef
@@ -397,6 +424,7 @@ struct Tables
     ClassDef[] classes;
     PowerDef[] powers;
     PowerGainDef[] powerGains;
+    PowerStepDef[] powerSteps;
     ClassStatDef[] classStats;
     StatConversionDef[] statConversions;
     StatLimitDef[] statLimits;
@@ -408,6 +436,7 @@ struct Tables
     SpellEffectDef[] effects;
     SpellProcDef[] procs;
     SpellZoneDef[] zones;
+    SpellPathDef[] paths;
     ClassSpellDef[] classSpells;
     TalentRowDef[] talentRows;
     TalentDef[] talents;

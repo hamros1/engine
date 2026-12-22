@@ -14,6 +14,8 @@ import engine.game.match : updateMatch;
 public import engine.game.movement : Move;
 import engine.game.movement : steer;
 import engine.game.powers : regenerate;
+import engine.game.powersteps : updatePowerSteps;
+import engine.game.rush : updateRush;
 import engine.game.space : canSee, mayAttack, mayTurn, move;
 import engine.game.stops : resolve, waitForStop;
 import engine.game.swing : updateSwings;
@@ -90,6 +92,7 @@ const(GameEvent)[] step(World world, const Command[] commands) @safe
     inTurn!move(world);
     inTurn!strikeWall(world);
     inTurn!updateTethers(world);
+    inTurn!updateRush(world);
     inTurn!reach(world);
     foreach (ref pending; deferred)
     {
@@ -119,6 +122,7 @@ const(GameEvent)[] step(World world, const Command[] commands) @safe
     updateZones(world);
     inTurn!updateAuras(world);
     inTurn!updateSwings(world);
+    inTurn!updatePowerSteps(world);     // first, or a power that falls by itself would never be seen full
     inTurn!regenerate(world);
     inTurn!updateCombat(world);
     updateMatch(world);

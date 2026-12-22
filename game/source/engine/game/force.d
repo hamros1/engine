@@ -62,7 +62,7 @@ void offerForce(const World world, ref Unit victim, PendingForce force)
 }
 
 /// Does it touch something solid in that direction, too high to walk over? A steep slope begins further away up there, so it is no wall.
-private bool atWall(const World world, const ref Unit unit, Vec3 direction)
+bool atWall(const World world, const ref Unit unit, Vec3 direction)
 {
     enum float near = 0.05f, touching = 1e-4f;      // ours, yards
     const rules = world.rules.movement;

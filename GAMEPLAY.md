@@ -505,6 +505,19 @@ a line that is full can no longer be left, whatever the delay.
 - **Property `range`:** yards that a talent adds. Together with `castTime` it makes a slow, long path out of an instant one. The path still
   begins at the launch, from the server, and its owner does not predict it. An interrupt that stops it locks the school, and the use is not spent.
 
+## Heat, and a path that hits (ours)
+
+- **A power that starts empty** (`startsEmpty` in `powers`): abilities add to it at their launch with `gains` instead of costing it, and it may fall by itself.
+  Aura `stillPower` holds it where it is.
+- **`power_steps`:** from so much power on, its unit has the aura of a spell. Only the highest step that is reached counts. A row with `empties`
+  sets its spell off once and takes all of the power. This is checked before the power falls by itself, or it would never be seen full.
+- **Aura `pacifySilence`** (WoW's 60): no ability at all and no auto attack. Moving is still possible.
+- **Proc `expired`:** an aura that runs out leaves another on its own unit. Not when it is removed or its unit dies.
+- **Property `globalCooldown`** (SPELLMOD_GLOBAL_COOLDOWN): never under the one second that WoW's haste stops at too.
+- **`spell_paths`, direction `throughTarget`:** a straight path that ends `travelDistance` behind the target. Whoever stands within `width` of what
+  was run in a step is hit, each once, if in sight. From the sixth step on, steering against the path stops it. The client foresees that by the same rule,
+  and `Travel.brakes` in the owner's part of a snapshot tells it. The server alone sets off `braked`, or `wall` when a wall ended the path. A throw, a hold or the path's own end sets off neither.
+
 ## Damage-earned power (ours, step 4d1)
 
 A power_gains row grants a secondary pool with `atStart` points on spawn. Its dealt and taken

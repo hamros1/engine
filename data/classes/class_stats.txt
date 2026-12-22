@@ -149,3 +149,77 @@ class = living_weapon_caster
 level = 80
 stat = dodge
 value = 3.6587
+
+# The machine body has the same as the living weapon's melee.
+
+[machine_melee_strength]
+class = machine_melee
+level = 80
+stat = strength
+value = 113
+
+[machine_melee_agility]
+class = machine_melee
+level = 80
+stat = agility
+value = 189
+
+[machine_melee_stamina]
+class = machine_melee
+level = 80
+stat = stamina
+value = 109
+
+[machine_melee_intellect]
+class = machine_melee
+level = 80
+stat = intellect
+value = 43
+
+[machine_melee_spirit]
+class = machine_melee
+level = 80
+stat = spirit
+value = 69
+
+[machine_melee_attackPower]
+class = machine_melee
+level = 80
+stat = attackPower
+value = 140
+
+[machine_melee_maxHealth]
+class = machine_melee
+level = 80
+stat = maxHealth
+value = 7604
+
+[machine_melee_meleeCrit]
+class = machine_melee
+level = 80
+stat = meleeCrit
+value = -0.295
+
+[machine_melee_meleeSpeed]
+class = machine_melee
+level = 80
+stat = meleeSpeed
+value = 100
+
+[machine_melee_castSpeed]
+class = machine_melee
+level = 80
+stat = castSpeed
+value = 100
+
+[machine_melee_dodge]
+class = machine_melee
+level = 80
+stat = dodge
+value = 2.0957
+
+[machine_melee_parry]
+class = machine_melee
+level = 80
+stat = parry
+value = 5
