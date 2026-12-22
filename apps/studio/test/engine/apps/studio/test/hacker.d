@@ -261,7 +261,7 @@ unittest // The computer uses all of it, and every fight ends.
             assert(move.practice != 5 || move.spell in used, text(move.spell));
 }
 
-unittest // At a hundred the caster overheats: empty, half as fast and helpless for 180 steps. No alarm, and Reboot is no way out.
+unittest // At a hundred the caster overheats: empty and helpless for 180 steps. No alarm, and Reboot is no way out.
 {
     enum overheated = SpellId(104), alarm = SpellId(223), reboot = SpellId(102);
     auto w = pair;

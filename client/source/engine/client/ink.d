@@ -98,16 +98,16 @@ void stroke(ref FlatVertex[] paint, Vec2 from, Vec2 to, float thick, Vec4 colour
 }
 
 /// A crack from the top of a strip to its foot, always broken in the same way.
-void crack(ref FlatVertex[] paint, const Strip strip, float share, float thick, uint seed)
+void crack(ref FlatVertex[] paint, const Strip strip, float share, float thick, uint seed, Vec4 colour = black)
 {
     enum bends = 4;
     Vec2 before = strip.at(share * strip.width, 0);
     foreach (i; 1 .. bends + 1)
     {
         const next = strip.at(share * strip.width + (chance(seed + i) - 0.5f) * strip.height * 0.9f, i / float(bends));
-        stroke(paint, before, next, thick * (1.3f - 0.2f * i), black, 0.7f);
+        stroke(paint, before, next, thick * (1.3f - 0.2f * i), colour, 0.7f);
         if (i == 2)
-            stroke(paint, next, next + Vec2(chance(seed + 9) - 0.5f, 0.3f) * strip.height, thick * 0.7f, black);
+            stroke(paint, next, next + Vec2(chance(seed + 9) - 0.5f, 0.3f) * strip.height, thick * 0.7f, colour);
         before = next;
     }
 }
@@ -141,7 +141,7 @@ void star(ref FlatVertex[] paint, Vec2 centre, Vec2 reach, int points, uint seed
 }
 
 /// Our own letters with a black edge. Side is -1 when the place is their left end, 0 for the middle and 1 for the right end.
-void write(ref FlatVertex[] paint, string what, Vec2 place, float height, int side, Vec4 colour, uint seed)
+void write(ref FlatVertex[] paint, const(char)[] what, Vec2 place, float height, int side, Vec4 colour, uint seed)
 {
     float width = 0;
     foreach (dchar code; what)

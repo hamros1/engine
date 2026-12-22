@@ -96,11 +96,14 @@ struct Feedback
                 reason == CastFailure.moving) ||
             (needsMovementDecision(world, caster, spell, queued ? CastFailure.none : reason, pendingJump) &&
                 (caster.body_.medium != Medium.air || canLand(world.map, world.rules.movement, caster.body_)));
-        // An earlier press has no answer yet, and may have spent or made power. Then the button may be another spell on the server, one that can be used.
+        // An earlier press has no answer yet, and may have spent the power. Then the button may be another spell on the server, one that can be used.
+        const power = world.rules.class_(caster.class_).power;
         bool fitsAs(Form form)
         {
+            if (form.from > caster.powers[power].whole)
+                return false;       // spending never leads there
             auto trial = caster;
-            trial.powers[world.rules.class_(caster.class_).power].parts = form.from * powerUnit;
+            trial.powers[power].parts = form.from * powerUnit;
             return whyNot(world, trial, form.spell, target, false, false, travelInput) == CastFailure.none;
         }
         if (reason && !unknownTarget && !queued && !boundary && client.world.casts.isAsking && othersOf(world, caster, spell).any!fitsAs)
@@ -157,6 +160,9 @@ struct Feedback
     {
         instant[request] = spell;
     }
+
+    /// How many motions still wait for their launch or for a refusal.
+    size_t unconfirmed() const { return instant.length; }
 
     /// Confirm only a motion that actually began on this request.
     bool take(uint request, SpellId spell)

@@ -2,7 +2,6 @@
 /// its limit and the meter that stops it. Drawn by code like the rest of the fight interface, and every shape and number is ours.
 module engine.client.sides;
 
-import engine.client.figures : figure;
 import engine.client.ink;
 import engine.client.lettering : chance, stepOf;
 import engine.client.looks : Looks;
@@ -14,7 +13,7 @@ import engine.scene.flat : FlatVertex;
 import engine.ui.ui : Ui, WidgetId;
 import engine.uimodel.views : SidesLook, SidesView, Warning;
 import std.algorithm : clamp, max, min;
-import std.conv : text;
+import std.format : sformat;
 import std.math : ceil, cos, PI, sin;
 
 /// The warning that ends last counts.
@@ -183,6 +182,8 @@ package struct Sides
         const beat = down || unquiet <= 0 ? 0 : 0.5f + 0.5f * sin(warned * 4 * PI);
         const red = down ? Vec4(0.30f, 0.09f, 0.11f, 1) : mixed(Vec4(0.90f, 0.05f, 0.08f, 1), black, 0.35f * beat);
         const ink = down ? mixed(paper, black, 0.35f) : paper;
+        char[4] digits;
+        const seconds = sformat(digits[], "%d", clamp(cast(int) ceil(view.left), 0, 999));
         Vec4 seen(Vec4 colour) { colour.w *= going; return colour; }
         foreach (row; 0 .. 3)
         {
@@ -205,15 +206,15 @@ package struct Sides
             else if (row == 1)
                 writeWithin(paint, view.title, middle, tall * 0.62f, strip.width * 0.86f, seen(ink));
             else if (down)
-                crack(paint, strip, 0.5f, 5 * one, 77);
+                crack(paint, strip, 0.5f, 5 * one, 77, seen(black));
             else
-                writeWithin(paint, text(cast(int) ceil(view.left)), middle, tall * 0.78f, strip.width, seen(ink));
+                writeWithin(paint, seconds, middle, tall * 0.78f, strip.width, seen(ink));
             if (down && row == 1)
-                crack(paint, strip, side > 0 ? 0.7f : 0.3f, 4 * one, 51);
+                crack(paint, strip, side > 0 ? 0.7f : 0.3f, 4 * one, 51, seen(black));
         }
     }
 
-    private static void writeWithin(ref FlatVertex[] paint, string what, Vec2 middle, float height, float most, Vec4 colour)
+    private static void writeWithin(ref FlatVertex[] paint, const(char)[] what, Vec2 middle, float height, float most, Vec4 colour)
     {
         float width = 0;
         foreach (dchar code; what)

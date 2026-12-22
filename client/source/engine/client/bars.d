@@ -73,7 +73,8 @@ final class Bars
         return bar;
     }
 
-    /// The file is older than what these places begin with now. What it does not have goes to its own place, or to the first that is free.
+    /// The file is older than what these places begin with now. What it does not have goes to its own place, or to the first that is free
+    /// in either row. The file cannot say what the player took away on purpose, so that comes back too, until the bar is changed and kept again.
     private static void addNew(ref Bar bar, const SpellId[] start)
     {
         import std.algorithm : any, countUntil;
@@ -81,7 +82,7 @@ final class Bars
         foreach (i, spell; start)
             if (spell && !bar[].any!(place => place.spell == spell))
             {
-                const ptrdiff_t free = bar[i] ? bar[0 .. start.length].countUntil!(place => !place) : cast(ptrdiff_t) i;
+                const ptrdiff_t free = bar[i] ? bar[].countUntil!(place => !place) : cast(ptrdiff_t) i;
                 if (free >= 0)
                     bar[free].spell = spell;
             }

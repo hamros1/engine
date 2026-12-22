@@ -293,6 +293,9 @@ final class Online
                 play.presentation.refused(request);
     }
 
+    /// How many motions were shown that the server has not spoken about yet.
+    size_t unconfirmed() const { return feedback.unconfirmed; }
+
     void hearServer(Play play)
     {
         foreach (i, ref event; play.world.events)

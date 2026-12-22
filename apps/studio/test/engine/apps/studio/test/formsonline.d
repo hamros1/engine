@@ -11,12 +11,16 @@ import engine.game.powers : gain;
 import engine.game.unit : UnitId;
 import engine.game.uses : stored;
 import engine.game.world : World;
-import engine.uimodel.views : barPlaces;
+import engine.protocol : decode, Opcode;
+import wire = engine.protocol.messages;
+import engine.server.gate : FromGate;
+import engine.uimodel.views : barPlaces, barRow;
+import std.algorithm : canFind, count;
 import std.conv : text;
 
 private enum machine = ClassId(5), melee = ClassId(3);
 private enum one = UnitId(1);
-private enum strike = SpellId(94), launcher = SpellId(99), barrage = SpellId(203), reel = SpellId(205);
+private enum strike = SpellId(94), launcher = SpellId(99), barrage = SpellId(203), reel = SpellId(205), bunker = SpellId(213);
 
 private void press(Pair pair, Key key)
 {
@@ -56,19 +60,37 @@ unittest // One Strike is left, too few for a Barrage. Overdrive takes the heat,
     assert(server.unit(one).powers[Power.heat].whole == 0 && stored(server.unit(one), row).count == 0, text(stored(server.unit(one), row).count));
 }
 
-unittest // Reel is shown at once, but it was Launcher: its bar runs, and nobody is carried
+unittest // Reel is shown at once, but it was Launcher: its bar runs, and the blow is taken back
 {
     World server;
     auto pair = hot(0, server);
     press(pair, Key.digit8);
     pair.run(3);
     press(pair, Key.digit3);
+    pair.run(1);
+    assert(pair.connections[0].unconfirmed);
     pair.run(40);
+    assert(!pair.connections[0].unconfirmed);
     assert(server.unit(one).cast_.spell == launcher);
     const own = pair.windows[0].screen.player;
     assert(own.cast_.active && own.cast_.name == "Launcher", own.cast_.name);
-    const view = pair.connections[0].view;
-    assert(!view.world.unit(view.own).body_.travel.remaining);
+}
+
+unittest // One Strike makes 14 Heat, so Vent cannot be Meltdown a moment later: nothing is asked, and the answer is there at once
+{
+    auto pair = new Pair(true, machine, melee, 3, "free");
+    press(pair, Key.tab);
+    pair.run(15);
+    press(pair, Key.digit1);
+    pair.run(3);
+    press(pair, Key.digit5);
+    uint[] asked;
+    pair.run(30, (const FromGate[] events) {
+        foreach (ref event; events)
+            if (event.op == Opcode.castSpell)
+                asked ~= decode!(wire.CastSpell)(event.body_).spell;
+    });
+    assert(asked == [strike.value], text(asked));
 }
 
 unittest // Taken back when it is refused, or accepted as another spell, and only once
@@ -98,6 +120,11 @@ unittest // A bar from before there was a second row gets what is new: in its ow
     assert(start[3] == SpellId(100) && bar[1].spell == SpellId(100));
     foreach (i; 4 .. barPlaces)
         assert(bar[i].spell == start[i], text(i));
+
+    // Every place of the first row is taken: what is new goes to the second.
+    bars.load("machine = rush, strike, launcher, strike, strike, strike, strike, strike, strike, strike, strike, strike");
+    const full = bars.of(machine, 80, start, rules, new Macros);
+    assert(full[barRow .. $].canFind!(place => place.spell == bunker) && full[].count!(place => !place) < barPlaces - barRow);
 
     Bar mine;
     mine[1].spell = strike;
