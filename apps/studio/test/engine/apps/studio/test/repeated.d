@@ -74,6 +74,10 @@ private Pair ready(Bodies bodies)
     press(pair, Key.digit2, 70);
     foreach (_; 0 .. 3)
         press(pair, Key.digit1, 70);
+    // Neither hand strikes by itself while the test looks on.
+    foreach (world; [cast() pair.matches.stateOf(pair.connections[0].client.welcome.session), pair.connections[0].view.world])
+        foreach (ref hand; world.unit(first).swings)
+            hand.left = 5;
     pair.run(40);                       // the last blow has to land and let go
     assert(pair.windows[0].screen.slots[2].glows);
     return pair;

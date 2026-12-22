@@ -57,16 +57,15 @@ private Outcome result(World w, SpellId spell)
 
 unittest // Check the attacker and the victim before damage removes the bleed.
 {
-    foreach (mode; ["foreign", "killing", "absorbed", "dodged"])
+    foreach (mode; ["foreign", "killing", "absorbed"])
     {
         auto w = duel(melee);
         const ally = w.spawn(melee, 80, 0, Body(Vec3(-2,-3,0), 0));
         trigger(w, w.unit(mode == "foreign" ? ally : first), rend, other);
         if (mode == "killing") w.unit(other).health = 1;
         if (mode == "absorbed") trigger(w, w.unit(other), SpellId(62), other);
-        w.random = Random(mode == "dodged" ? 14 : 1); // 1.96% after the hit rating, inside dodge
+        w.random = Random(1);
         const hits = play(w, 1, use(first, 53));
-        assert((result(w, slash) == Outcome.dodge) == (mode == "dodged"));
         if (mode == "absorbed") assert(!hits[0].amount && hits[0].absorbed > 0);
         if (mode == "killing") assert(!w.unit(other).alive);
         assert((on(w, first, instant).stacks == 1 && on(w, first, instant).id != 0)
@@ -89,12 +88,12 @@ unittest // A missile checks the aura at impact. A foreign copy does not count.
     }
 }
 
-unittest // The row's time / 1.2391, then half of that. The same 784 haste rating as the mage.
+unittest // The row's time, 3% less with a Control of 6, then half of that.
 {
     auto w = duel(caster, 1, melee);
     auto a = &w.unit(first);
     const spell = w.rules.spell(beam);
-    const slow = cast(uint)(spell.castMs / 1.2391);
+    const slow = cast(uint)(spell.castMs * 0.97);
     grant(w, fast, 2);
     assert(timesOf(w, *a, spell).castMs == slow);
     a.cooldowns ~= Cooldown(beam, Tick(480));
@@ -136,9 +135,9 @@ unittest // Only a launched cast that started with the bonus consumes that serie
     grant(w, fast, 3);
     play(w, 1, use(first, 59));
     grant(w, fast);
-    w.random = Random(644); // 0.02% misses
+    w.random = Random(644);
     play(w, half);
-    assert(result(w, beam) == Outcome.miss && !on(w, first, fast).id);
+    assert(result(w, beam) == Outcome.hit && !on(w, first, fast).id);
 }
 
 unittest // The instant keeps its cost, 1 s global and its own cooldown, even moving.
@@ -152,7 +151,7 @@ unittest // The instant keeps its cost, 1 s global and its own cooldown, even mo
     assert(whyNot(w, *a, impale, other, false) == CastFailure.none);
     play(w, 1, use(first, 55));
     assert(!a.isCasting && !on(w, first, instant).id && a.powers[Power.growths].whole == growthsLeft(w, impale));
-    assert(a.globalCooldownEnds == Tick(61));
+    assert(a.globalCooldownEnds == Tick(60));
     assert(cooldownEnds(*a, w.rules.spell(impale)) == Tick(1 + cooldownSteps(w, impale)));
 }
 
@@ -163,7 +162,7 @@ unittest // Three uses. Serial 180-tick recharge. With 24 ticks to go a queue is
     const spell = w.rules.spell(shard);
     assert(stored(*a, spell) == Stored(3));
     play(w, 9, use(first, 65));
-    assert(result(w, shard) == Outcome.miss && stored(*a, spell) == Stored(2, Tick(181)));
+    assert(result(w, shard) == Outcome.hit && stored(*a, spell) == Stored(2, Tick(181)));
     // Isolate the store from the global cooldown.
     spendUse(w, *a, spell);
     spendUse(w, *a, spell);
@@ -237,12 +236,12 @@ unittest // Two casters, two victims. One caster dies. Replace an existing copy 
         const a = on(w, next, infest, id);
         assert(a.ends == Tick(1140) && a.effects[0].nextPeriod == Tick(240));
         const tip = tipsOf(w).auraTooltip(w, a);
-        assert(tip.remaining == "18 seconds remaining" && tip.description.canFind("1165 damage"));
+        assert(tip.remaining == "18 seconds remaining" && tip.description.canFind("11,960 damage"));
         assert(a.effects[0].amount == amount); // compare the entire snapshot before integer damage below
     }
     assert(!play(w, 179).length);
     auto hits = play(w, 1);
-    assert(hits.length == 2 && hits[0].amount == 1165 && hits[1].amount == 1165);
+    assert(hits.length == 2 && hits[0].amount == 11_960 && hits[1].amount == 11_960);
 }
 
 unittest // The pillar blocks a jump in 2v2. Outside ten yards also fails.

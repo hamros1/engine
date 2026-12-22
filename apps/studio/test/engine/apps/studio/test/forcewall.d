@@ -17,7 +17,7 @@ import std.math : abs, ceil, PI;
 
 private enum attacker = UnitId(1), victim = UnitId(2);
 private enum beam = SpellId(59);
-private enum slam = 1041;       // 1,200 x 0.86752855
+private enum slam = 9984;       // 9,600 x 1.04
 
 unittest // On the same contact fixture try the first jump and the first cast independently.
 {
@@ -33,7 +33,7 @@ unittest // On the same contact fixture try the first jump and the first cast in
         b.body_.position.x = start;
         foreach (_; 0 .. 3)
             trigger(w, w.unit(attacker), SpellId(66), attacker);
-        const hp = b.health, blow = impaleHit(w, 737, true);
+        const hp = b.health, blow = impaleHit(w);
         auto hits = play(w, 1, use(attacker, 55), order(attacker, StopAttack()));
         const at = room ? 0 : slam;     // flush against it the wall answers in the same step
         assert(hits.length == 1 + !room && hits[0].amount == blow && b.health == hp - blow - at, context);
@@ -54,8 +54,8 @@ unittest // On the same contact fixture try the first jump and the first cast in
         assert(!b.body_.travel.remaining && !b.body_.travel.forced, context);
         if (slams)
         {
-            // The stun lasts 60 steps, and then the first press counts.
-            hits = play(w, 59);
+            // The stun lasts 58 steps, 3% less than a second, and then the first press counts.
+            hits = play(w, 57);
             assert(!hits.length && b.health == hp - blow - slam, context);
             assert(whyNot(w, *b, beam, attacker, false) == CastFailure.stunned, context);
             play(w, 1);
@@ -72,6 +72,6 @@ unittest // On the same contact fixture try the first jump and the first cast in
             play(w, 1, use(victim, 59));
             assert(b.isCasting && b.cast_.spell == beam && b.cast_.target == attacker, context);
         }
-        assert(w.now.number == count + 2 + (slams ? 60 : 0) && b.health == hp - blow - (slams ? slam : 0), context);
+        assert(w.now.number == count + 2 + (slams ? 58 : 0) && b.health == hp - blow - (slams ? slam : 0), context);
     }
 }

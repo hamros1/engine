@@ -1,6 +1,7 @@
 /// Open Core's line and the pieces of a broken Harden, on the real rows. Yards and steps are worked out by hand.
 module engine.apps.studio.test.zones;
 
+import engine.apps.studio.test.rows : even;
 import engine.apps.studio.test.livingweapon : duel, order, play, use;
 import engine.apps.studio.test.practice : drill;
 import engine.assets.content : Content;
@@ -34,7 +35,7 @@ private World charging()
 unittest // The line appears 60 steps before the end, points at where the target stands then, and goes with the cast.
 {
     auto w = charging();
-    play(w, 133);
+    play(w, 126);
     assert(!w.zones.length);
     w.unit(two).body_.position = Vec3(0, 4, 0);
     play(w, 1);
@@ -50,7 +51,7 @@ unittest // The line appears 60 steps before the end, points at where the target
 
 unittest // Two yards to each side are inside, and so is the whole length. The line stands at the feet and not at the edge of the body.
 {
-    const rules = new Rules(Content.named("../..", "free").load!Tables);
+    const rules = new Rules(even(Content.named("../..", "free").load!Tables));
     const def = rules.zonesOf(core)[0];
     const Zone east = {at: Vec3(1, 1, 0)};
     assert(inside(def, east, Vec3(1, 1, 0)) && inside(def, east, Vec3(20, 3, 0)) && inside(def, east, Vec3(36, -1, 0)));
@@ -71,7 +72,7 @@ unittest // Whoever stands in the line is hit, also somebody who was not the tar
         w.now = typeof(w.now).init;
         const third = w.spawn(melee, 80, 1, Body(Vec3(mode == "both" ? 5 : -10, mode == "both" ? 1 : 15, 0), 0));
         w.now = now;
-        play(w, 134);
+        play(w, 127);
         assert(w.zones.length == 1);
         if (mode == "aside")
             w.unit(two).body_.position.y = 2.1f;
@@ -91,14 +92,14 @@ unittest // Whoever stands in the line is hit, also somebody who was not the tar
 unittest // Lash ends the line too. Damage delays the cast, and the line stays until it goes off. A dead target does not save the one behind.
 {
     auto w = charging();
-    play(w, 140);
+    play(w, 133);
     assert(w.zones.length == 1);
     w.unit(two).body_.position = Vec3(-8, 0, 0);
     play(w, 1, use(two, 57), order(two, StopAttack()));
     assert(!w.unit(one).isCasting && !w.zones.length && w.unit(one).powers[Power.strain].whole == 100);
 
     w = charging();
-    play(w, 140);
+    play(w, 133);
     const ends = w.zones[0].ends;
     Hit hit = {source: two, target: one, amount: 100, schools: Schools(School.nature)};
     apply(w, hit);
@@ -117,7 +118,7 @@ private World broken(Vec3 at = Vec3(-12, 0, 0))
     w.unit(two).body_.position = Vec3(12, 0, 0);
     play(w, 1, use(one, 62));
     assert(w.unit(one).powers[Power.growths].whole == 0);
-    Hit hit = {source: two, target: one, amount: 5700, schools: Schools(School.nature)};
+    Hit hit = {source: two, target: one, amount: 58_000, schools: Schools(School.nature)};
     apply(w, hit);
     return w;
 }

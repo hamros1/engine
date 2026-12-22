@@ -1,3 +1,10 @@
 # Ours. The blows of a melee have WoW's shortest global cooldown already, and Heat must still make them faster.
+# Agreed on 22 December 2026: nobody misses, and a critical hit is earned instead of rolled. Our classes have no dodge, parry, armour or resilience.
 [rules]
 globalCooldownMinMs = 700
+meleeMiss = 0
+dualWieldMiss = 0
+spellMiss = 0
+offHandShare = 1
+earnedCritFactor = 1.5
+hitSpread = 5

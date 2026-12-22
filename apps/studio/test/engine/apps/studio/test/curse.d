@@ -61,12 +61,12 @@ unittest // Five at most, each caster has their own, and nothing goes off withou
     assert(why(w, detonate) == CastFailure.none);
 }
 
-unittest // A mark hurts for 70 every three seconds, and three of them for 210.
+unittest // A mark hurts for 700 and 4% more every three seconds, and three of them for 2,184.
 {
     auto w = pair(hexer, melee, 10);
     brand(w, 3);
     const hits = play(w, 181).filter!(h => h.spell == mark).array;
-    assert(hits.length == 1 && abs(hits[0].amount - 210) <= 1, text(hits));
+    assert(hits.length == 1 && abs(hits[0].amount - 2184) <= 1, text(hits));
 }
 
 unittest // Hex leaves one. Detonate deals 500 to 600 + 700 for each + 0.3 x 2984, and gives 15 Malice for each.
@@ -78,11 +78,8 @@ unittest // Hex leaves one. Detonate deals 500 to 600 + 700 for each + 0.3 x 298
     w.unit(one).globalCooldownEnds = w.now;
     const hits = play(w, 1, use(one, detonate.value)).filter!(h => h.spell == detonate).array;
     assert(hits.length == 1 && hits[0].outcome != Outcome.miss);
-    const least = 500 + 4 * 700 + 895, most = 600 + 4 * 700 + 896;
-    const share = hits[0].outcome == Outcome.critical ? 1.5 : 1;
-    // Resilience of the other takes a little of it.
-    assert(hits[0].amount <= most * share && hits[0].amount >= least * share * 0.7, text(hits[0]));
-    assert(marks(w) == 0 && malice(w) == 60);
+    assert(hits[0].amount == 47_320, text(hits[0]));        // (15,500 + 4 x 7,500) x 1.04
+    assert(marks(w) == 0 && malice(w) == 63);               // 4 x 15, and 6% more with a Spirit of 6
 }
 
 unittest // The circle uses up one mark of three, and the two that are left go on hurting by two thirds. It goes with its owner's first step outside.
@@ -92,7 +89,7 @@ unittest // The circle uses up one mark of three, and the two that are left go o
     play(w, 2, use(one, circle.value));
     assert(marks(w) == 2 && malice(w) == 15 && has(w, one, circle) && w.zones.length == 1);
     const hits = play(w, 179).filter!(h => h.spell == mark).array;
-    assert(hits.length == 1 && abs(hits[0].amount - 140) <= 1, text(hits));
+    assert(hits.length == 1 && abs(hits[0].amount - 1456) <= 1, text(hits));
     w.unit(one).body_.position.x -= 3.9f;
     play(w, 1);
     assert(has(w, one, circle));
@@ -122,8 +119,8 @@ unittest // Cursed Blade: a Cut also counts the marks, and leaves them. It costs
     const hits = play(w, 1, use(one, cut.value));
     assert(hits.any!(h => h.spell == cut && h.amount > 0) && marks(w) == 4);
     const extra = hits.filter!(h => h.spell == bladeHit).array;
-    // Three or four marks at 250 and a tenth more, whichever of the two comes first.
-    assert(extra.length == 1 && extra[0].amount > 3 * 250 * 0.7 && extra[0].amount <= 4 * 250 * 1.1 * 1.5, text(extra));
+    // Three or four marks at 2,800 x 1.1 x 1.04, whichever of the two comes first.
+    assert(extra.length == 1 && (extra[0].amount == 9609 || extra[0].amount == 12_812), text(extra));
 }
 
 unittest // The guard answers a direct hit with a mark. Two guards do not answer each other, and a tick is not answered.
@@ -227,11 +224,11 @@ unittest // A mark that is added does not put off when the others hurt: one tick
     assert(ticks == 1, text(ticks));
 }
 
-unittest // Silence lasts 3 s, then 1.5, then 0.75, and the fourth does nothing: 180, 90 and 45 steps.
+unittest // Silence lasts 3 s, then 1.5, then 0.75, and the fourth does nothing. With a Control of 3 all of it is 6% longer: 190, 95 and 47 steps.
 {
     import engine.game.launch : trigger;
     auto w = pair(hexer, melee, 10);
-    foreach (steps; [180, 90, 45])
+    foreach (steps; [190, 95, 47])
     {
         foreach (_; 0 .. 30)
             if (!has(w, two, silence))
@@ -244,30 +241,6 @@ unittest // Silence lasts 3 s, then 1.5, then 0.75, and the fourth does nothing:
     foreach (_; 0 .. 30)
         trigger(w, w.unit(one), silence, two);
     assert(!has(w, two, silence));
-}
-
-unittest // A Circle that misses leaves the mark and pays nothing, and a Seal that misses does not pull.
-{
-    int circles, seals;
-    foreach (seed; 1 .. 160)
-    {
-        auto w = pair(hexer, melee, 10, seed);
-        brand(w, 2);
-        const hits = play(w, 1, use(one, circle.value));
-        const missed = !hits.any!(h => h.spell == circle && h.amount > 0);
-        circles += missed;
-        assert(marks(w) == (missed ? 2 : 1) && malice(w) == (missed ? 0 : 15), text(seed));
-
-        w = pair(hexer, melee, 10, seed);
-        play(w, 1, use(one, sigil.value));
-        const middle = w.zones[0].at;
-        w.unit(two).body_.position = middle + Vec3(4, 0, 0);
-        play(w, 160);
-        const pulled = length(w.unit(two).body_.position - middle) < 0.5f;
-        seals += !pulled;
-        assert(pulled == has(w, two, chains), text(seed));
-    }
-    assert(circles && seals);
 }
 
 unittest // The computers use all of it, and every fight ends.

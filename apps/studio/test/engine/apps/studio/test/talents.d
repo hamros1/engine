@@ -61,11 +61,11 @@ unittest // Attack at once, defence after 20 s, movement after 40. A plan can ch
     assert(ids(0) == [TalentId(2), TalentId(4), TalentId(5)] && !w.units[0].planned.length);
 }
 
-unittest // Impale: 1.0 s instead of 1.5, 60 steps. Or a fifth more, but only on somebody who bleeds.
+unittest // Impale: 1.0 s instead of 1.5, and 6% more with a Control of 3: 64 steps. Or a fifth more, but only on somebody who bleeds.
 {
     auto w = with_(melee, SpellId(81), caster);
     play(w, 1, use(one, 55));
-    assert(w.unit(one).cast_.length == Ticks(60));
+    assert(w.unit(one).cast_.length == Ticks(64));
 
     double[2] amounts;
     foreach (i; 0 .. 2)
@@ -85,13 +85,13 @@ unittest // Impale: 1.0 s instead of 1.5, 60 steps. Or a fifth more, but only on
 
 unittest // Mending Armour: 5% of 29,434 is 1,471, and never more than is missing.
 {
-    foreach (missing; [2000, 1000])
+    foreach (missing; [20_000, 10_000])
     {
         auto w = with_(melee, SpellId(83), caster);
         const full = cast(int) w.unit(one).stat(Stat.maxHealth);
         w.unit(one).health = full - missing;
         play(w, 1, use(one, 62));
-        assert(w.unit(one).health == (missing == 2000 ? full - 2000 + 1471 : full));
+        assert(w.unit(one).health == (missing == 20_000 ? full - 20_000 + 16_000 : full));
     }
 }
 
@@ -104,7 +104,7 @@ unittest // Patient Armour: one growth when the shield is broken, nothing when i
         assert(w.unit(one).powers[Power.growths].whole == 0);
         if (broken)
         {
-            Hit hit = {source: two, target: one, amount: 5700, schools: Schools(School.nature)};
+            Hit hit = {source: two, target: one, amount: 58_000, schools: Schools(School.nature)};
             apply(w, hit);
             assert(w.unit(one).powers[Power.growths].whole == 1);
         }
@@ -156,27 +156,27 @@ unittest // Crippling Lunge: half speed for 3 s from the moment the tendril is t
             until = i;
         play(w, 1);
     }
-    assert(from >= 8 && from <= 11 && until - from == 180);
+    assert(from >= 8 && from <= 11 && until - from == 174);
 }
 
 unittest // Steps are free in the first half of 2.5 s / 1.24, 122 steps, and break the second. With Walking Beam they are free in all of it.
 {
     foreach (talent; [false, true])
-    foreach (until; [59, 62])
+    foreach (until; [56, 60])
     {
         auto w = talent ? with_(caster, SpellId(85)) : duel(caster, 1, melee);
         Move walk = {direction: Vec3(0, 1, 0)}, stand;
         play(w, 1, order(one, walk));
         play(w, 1, order(one, walk), use(one, 59));
-        assert(w.unit(one).isCasting && w.unit(one).cast_.length == Ticks(122));
+        assert(w.unit(one).isCasting && w.unit(one).cast_.length == Ticks(117));
         foreach (i; 0 .. until)
             play(w, 1, order(one, walk));
-        assert(w.unit(one).isCasting == (talent || until == 59));
+        assert(w.unit(one).isCasting == (talent || until == 56));
         const at = w.unit(one).body_.position;
         play(w, 1, order(one, stand));
         play(w, 80);
-        assert(!w.unit(one).isCasting && (w.unit(two).health < w.unit(two).stat(Stat.maxHealth)) == (talent || until == 59), "the Beam");
-        assert(at.y > 5);
+        assert(!w.unit(one).isCasting && (w.unit(two).health < w.unit(two).stat(Stat.maxHealth)) == (talent || until == 56), "the Beam");
+        assert(at.y > 4);
     }
 }
 
@@ -211,18 +211,18 @@ unittest // Steady Armour: Lash stops nothing while Harden holds, and does when 
     }
 }
 
-unittest // Rooting Burst: a root instead of the slow. It ends after a tenth of a health bar in damage, 2,943.
+unittest // Rooting Burst: a root instead of the slow. It ends after a tenth of a health bar in damage, 32,000.
 {
     auto w = with_(caster, SpellId(88));
     w.unit(two).body_.position = w.unit(one).body_.position + Vec3(5, 0, 0);
     play(w, 1, use(one, 60));
     assert(hasAura(w, w.unit(two), AuraKind.root) && !hasAura(w, w.unit(two), AuraKind.speedDown));
     const ends = w.unit(two).auras[$ - 1].ends;
-    assert(ends == w.now + Ticks(480));
-    Hit hit = {source: one, target: two, amount: 2900, schools: Schools(School.nature)};
+    assert(ends == w.now + Ticks(508));
+    Hit hit = {source: one, target: two, amount: 31_000, schools: Schools(School.nature)};
     apply(w, hit);
     assert(hasAura(w, w.unit(two), AuraKind.root));
-    hit.amount = 100;
+    hit.amount = 2000;
     apply(w, hit);
     assert(!hasAura(w, w.unit(two), AuraKind.root));
 }

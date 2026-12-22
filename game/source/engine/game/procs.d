@@ -72,13 +72,13 @@ void runBrokenProcs(World world, ref Unit owner, SpellId shield) @safe
                 trigger(world, owner, proc.trigger, owner.id);
 }
 
-/// An aura of the unit has run out, and leaves something behind.
-void runExpiredProcs(World world, ref Unit owner, SpellId over) @safe
+/// An aura of the unit has run out, and leaves something behind. It is still the work of whoever cast it.
+void runExpiredProcs(World world, ref Unit owner, SpellId over, UnitId caster) @safe
 {
     if (owner.alive)
         foreach (ref proc; world.rules.procsOf(over))
             if (proc.on.has(ProcOn.expired) && world.random.percent(proc.chance))
-                trigger(world, owner, proc.trigger, owner.id);
+                trigger(world, world.unit(caster), proc.trigger, owner.id);
 }
 
 /// In percent. A slow weapon lands less often, so each hit counts for more.

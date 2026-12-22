@@ -83,7 +83,7 @@ unittest // The melee's: 9 ticks for the tendril, then 8.5 yards at 0.7 a tick =
     play(w, 1);
     // Nine steps of running before it holds. No root, so nothing diminishes.
     assert(limitsOf(w, *b).held && a.body_.position.x == -5 && !b.diminishing.length);
-    assert(abs(b.body_.position.y + 3 - ran(w, 9)) < 0.0001f);
+    assert(abs(b.body_.position.y + 3 - ran(w, 9, other)) < 0.0001f);
     assert(a.inCombat && b.inCombat);
     const held = b.body_.position;
     play(w, 1);
@@ -217,7 +217,7 @@ unittest // at 25 yards the fleeing victim runs for 9 steps before it is held, a
     auto w = arena(25);
     play(w, 43, use(first, 68), order(other, Move(Vec3(1, 0, 0), 0)));
     assert(abs(w.unit(first).body_.position.x - 11) < 0.001);
-    assert(abs(w.unit(other).body_.position.x - 12.5f - ran(w, 9)) < 0.001 && inMeleeReach(w, w.unit(first), w.unit(other)));
+    assert(abs(w.unit(other).body_.position.x - 12.5f - ran(w, 9, other)) < 0.001 && inMeleeReach(w, w.unit(first), w.unit(other)));
     w = arena(12);
     play(w, 27, use(first, 68), use(other, 69));
     assert(abs(w.unit(first).body_.position.x - 4.5f) < 0.001);
@@ -257,7 +257,7 @@ unittest // root, stun, slow and death during a move
     }
     auto w = arena(10);
     play(w, 1, use(first, 68));
-    Hit hit = {source: other, target: first, schools: Schools(School.arcane), amount: 100000};
+    Hit hit = {source: other, target: first, schools: Schools(School.arcane), amount: 1_000_000};
     apply(w, hit);
     assert(!w.unit(first).alive && !w.unit(first).body_.travel.remaining);
 }

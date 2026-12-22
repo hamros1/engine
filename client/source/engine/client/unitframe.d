@@ -1,6 +1,7 @@
 /// The player's or the target's frame: portrait, health, power and what fills beside it.
 module engine.client.unitframe;
 
+import engine.client.figures : figure;
 import engine.core.math : Vec2, Vec4;
 import engine.ui.ui : Ui, WidgetId;
 import engine.uimodel.views : UnitView;
@@ -54,7 +55,7 @@ package struct UnitFrame
             if (ui[one].shown)
                 ui[one].offset = Vec2(ui[power].size.x * (i + 1) / unit.maxPower, 0);
         }
-        ui[healthText].text = mirrored && !unit.alive ? "" : text(unit.health, " / ", unit.maxHealth);
+        ui[healthText].text = mirrored && !unit.alive ? "" : text(figure(unit.health), " / ", figure(unit.maxHealth));
         ui[powerText].text = unit.powerLabel;
         if (hasSecondary)
         {

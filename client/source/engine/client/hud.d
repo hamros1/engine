@@ -7,6 +7,7 @@ import engine.client.buttons;
 import engine.client.castbar : CastBar;
 import engine.client.controlmarks : BigEffect, ControlMarks;
 import engine.client.errorlines : ErrorLines;
+import engine.client.figures : figure;
 import engine.client.input.bindings : Bindings, Chord;
 import engine.client.macros : Macros;
 import engine.client.macrowindow : MacroWindow;
@@ -215,7 +216,7 @@ final class Hud
     /// Health that came back, over somebody's head in WoW's green.
     void healed(Vec3 at, int amount, bool critical)
     {
-        numbers ~= Number(at, text("+", amount), colour("healing"), critical ? NumberKind.critical : NumberKind.damage);
+        numbers ~= Number(at, "+" ~ figure(amount), colour("healing"), critical ? NumberKind.critical : NumberKind.damage);
     }
 
     /// Another target: what the old one did is forgotten.

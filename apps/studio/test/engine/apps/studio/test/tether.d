@@ -48,16 +48,16 @@ unittest // Fifteen yards still hold. One step further it snaps, once, and nothi
         w.unit(mover).body_.position.x += sign * 0.02f;
         const hits = play(w, 1);
         assert(hits.length == 1 && hits[0].spell == snap && hits[0].source == one && hits[0].target == two);
-        assert(hits[0].amount >= 1900 && hits[0].amount <= 4200);       // or a critical hit
+        assert(hits[0].amount == 21_320);       // 20,500 x 1.04
         assert(!has(w, two, tether) && !play(w, 60).any!(h => h.spell == snap));
     }
 }
 
-unittest // Eight seconds near its owner: it ends by itself and costs nothing.
+unittest // Eight seconds near its owner, and 6% more with a Control of 3: it ends by itself and costs nothing.
 {
     auto w = tied();
-    assert(!play(w, 478).any!(h => h.spell == snap) && has(w, two, tether));
-    play(w, 2);
+    assert(!play(w, 506).any!(h => h.spell == snap) && has(w, two, tether));
+    play(w, 3);
     assert(!has(w, two, tether));
     w.unit(two).body_.position.x = 20;
     assert(!play(w, 5).any!(h => h.spell == snap));
@@ -96,8 +96,8 @@ unittest // The Hunt: 60 steps to cast, 35 yards, and a root of 150 steps from t
     assert(whyNot(w, w.unit(one), lunge, two, false) == CastFailure.outOfRange);
     w.unit(two).body_.position.x = 14.9f;
     play(w, 1, use(one, lunge.value));
-    assert(w.unit(one).cast_.length == Ticks(60) && stored(w.unit(one), w.rules.spell(lunge)).count == 1);
-    play(w, 59);
+    assert(w.unit(one).cast_.length == Ticks(64) && stored(w.unit(one), w.rules.spell(lunge)).count == 1);
+    play(w, 63);
     assert(w.unit(one).isCasting && !w.unit(one).body_.travel.remaining);
     play(w, 1);
     assert(!w.unit(one).isCasting && w.unit(one).body_.travel.wait && !stored(w.unit(one), w.rules.spell(lunge)).count);
@@ -113,7 +113,7 @@ unittest // The Hunt: 60 steps to cast, 35 yards, and a root of 150 steps from t
     assert(flight >= 9 + 47 && flight <= 9 + 48);               // 33.4 of 34.9 yards at 42 a second
     assert(held + hook >= flight - 1);                          // held all the way, so it stands where he lands
     assert(abs(distance(w.unit(one), w.unit(two)) - w.rules.combat.combatReach) < 0.01f);
-    foreach (_; flight - hook .. 150)
+    foreach (_; flight - hook .. 145)
     {
         assert(has(w, two, root));
         play(w, 1);

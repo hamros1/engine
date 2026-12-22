@@ -1,6 +1,7 @@
 /// Answers for the two hover queries. No game state is owned or changed here.
 module engine.client.tooltips;
 
+import engine.client.figures : figure;
 import engine.client.looks : Looks;
 import engine.client.models : Models;
 import engine.core.ids : Id;
@@ -349,14 +350,14 @@ final class Tooltips
                 if (field == "gain" && effect.kind == EffectKind.energize)
                     return text(effect.min);
                 if (field == "grows" && effect.grows)
-                    return text(effect.grows);
+                    return figure(cast(long) effect.grows);
                 if (field == "mark" && spell.marks && effect.perComboPoint)
                 {
                     double least(ubyte marks) => amountRange(rules, unit, spell, effect, marks, Flags!TargetState.init, false).low;
-                    return text(cast(int) round(least(1) - least(0)));
+                    return figure(cast(long) round(least(1) - least(0)));
                 }
                 if (field == "each" && effect.perPowerPoint)
-                    return text(effect.perPowerPoint);
+                    return figure(cast(long) effect.perPowerPoint);
                 if (field == "radius" && effect.targets.radius)
                     return text(effect.targets.radius, " yards");
                 if (field == "innerRadius" && effect.targets.innerRadius)
@@ -390,7 +391,7 @@ final class Tooltips
                         amount = amountRange(rules, unit, spell, effect, points, Flags!TargetState.init, field == "bonus");
                     const count = field == "total" ? periods(spell, effect, points) : 1;
                     const low = cast(int) amount.low * count, high = cast(int) amount.high * count;
-                    return text(low, high == low ? "" : text(" to ", high), field == "percent" ? "%" : "");
+                    return text(figure(low), high == low ? "" : " to " ~ figure(high), field == "percent" ? "%" : "");
                 }
                 break;
         }

@@ -1,6 +1,7 @@
 /// The curse user's healer and the psychic's support on the real rows. Worked out by hand.
 module engine.apps.studio.test.supports;
 
+import engine.apps.studio.test.rows : even;
 import engine.apps.studio.test.livingweapon : order, use;
 import engine.assets.content : Content;
 import engine.core.math : length, Vec3;
@@ -31,7 +32,7 @@ private enum rend = SpellId(54), hamstring = SpellId(100);
 private World team(ClassId first, ulong seed = 3)
 {
     const content = Content.named("../..", "free");
-    const rules = new Rules(content.load!Tables);
+    const rules = new Rules(even(content.load!Tables));
     auto w = new World(rules, buildCollision(content.load!MapTables), rules.tables.matchModes[0].id, seed);
     w.spawn(first, 80, 0, Body(Vec3(-5, -3, 0), 0));
     w.spawn(melee, 80, 0, Body(Vec3(-2, -3, 0), 0));
@@ -77,7 +78,7 @@ unittest // Ward: 900 at each direct hit, four times, and then it is gone.
     foreach (_; 0 .. 40)
         foreach (ref h; strike(w, enemy, friend))
         {
-            assert(h.target == friend && h.spell == ward && h.amount + h.tooMuch <= 900, text(h));
+            assert(h.target == friend && h.spell == ward && h.amount + h.tooMuch == 7680, text(h));
             healed++;
         }
     assert(healed == 4 && !has(w, friend, ward), text(healed));
@@ -179,13 +180,13 @@ unittest // Pulse heals 1,600, shared by the wounded. Who is whole takes no shar
     foreach (wounded; [1, 2])
     {
         auto w = team(support);
-        w.unit(friend).health -= 5000;
+        w.unit(friend).health -= 50_000;
         if (wounded == 2)
-            w.unit(me).health -= 5000;
+            w.unit(me).health -= 50_000;
         const got = run(w, 1, on(enemy, pulse));
         assert(got.length == wounded, text(got));
         foreach (ref h; got)
-            assert(h.amount == 1600 / wounded || h.outcome == Outcome.critical && h.amount == 2400 / wounded, text(h));
+            assert(h.amount == 14_880 / wounded, text(h));
     }
 }
 
@@ -247,7 +248,7 @@ unittest // Two against two between computers: they use what they have, and ever
 
     bool[SpellId] used;
     const content = Content.named("../..", "free");
-    const rules = new Rules(content.load!Tables);
+    const rules = new Rules(even(content.load!Tables));
     foreach (helper; [healer, support])
     foreach (seed; 0 .. 8)
     {

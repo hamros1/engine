@@ -174,7 +174,7 @@ unittest // From a Beam it cannot stop it goes behind the nearest column, and co
     {
         auto w = duel(caster, 1, who);
         w.unit(player).body_.position = Vec3(0, -6, 0);
-        w.unit(other).body_.position = Vec3(12, 0, 0);
+        w.unit(other).body_.position = Vec3(11, 0, 0);
         // Its two jumps and its two interrupts are gone
         foreach (id; [57, 61, 68, 69, 70])
             w.unit(other).cooldowns ~= Cooldown(SpellId(id), Tick(3000));

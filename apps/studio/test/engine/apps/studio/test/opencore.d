@@ -15,7 +15,7 @@ import std.conv : text;
 private enum melee = ClassId(3), caster = ClassId(4);
 private enum first = UnitId(1), other = UnitId(2);
 private enum core = SpellId(72);
-private enum steps = 194; // 4 s / 1.24 = 3.226 s = 193.6 steps, rounded up. The cast starts within the first and ends in the next
+private enum steps = 187; // 3.2 s, 3% less with a Control of 6: 3.104 s = 186.2 steps, rounded up. The cast starts within the first and ends in the next
 
 private World charged(int strain = 100)
 {
@@ -36,12 +36,9 @@ unittest // 99 is not enough. A full pool is spent on firing, not on starting.
     hits = play(world, 1);
     assert(!world.unit(first).isCasting && hits.length == 1 && hits[0].spell == core);
     assert(world.unit(first).powers[Power.growths].whole >= growths);
-    // 2,380 to 3,020 + 2.3 x 2,984 spell power, and half as much again on a critical hit.
-    const usual = hits[0].amount >= 9243 && hits[0].amount <= 9883;
-    const critical = hits[0].amount >= 13_864 && hits[0].amount <= 14_825;
-    assert(usual || critical, text(hits[0].amount));
-    // The pool starts again with what the hit itself earned, one point for each percent.
-    assert(world.unit(first).powers[Power.strain].whole == hits[0].amount * 100L / 29_434);
+    assert(hits[0].amount == 99_840, text(hits[0].amount));     // 96,000 x 1.04
+    // The pool starts again with what the hit itself earned, 0.94 points for each percent.
+    assert(world.unit(first).powers[Power.strain].whole == hits[0].amount * 94L / 320_000);
     // Ten yards at half a yard a step, starting on the next one.
     const from = world.unit(other).body_.position.x;
     assert(world.unit(other).body_.travel.forced && world.unit(other).body_.travel.remaining == 20);

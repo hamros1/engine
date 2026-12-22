@@ -276,7 +276,7 @@ unittest // A separate refused prediction stays disputed until its own report, i
             }
         assert(requests == 1);
         const remaining = picture.casts.shown.globalLeft(link.client.nowMs);
-        assert(independent ? remaining == 0 : abs(remaining - 1000) < 1e-9);
+        assert(independent ? remaining == 0 : abs(remaining - 970) < 1e-9);
         if (independent)
         {
             foreach (uint i; 5 .. 55)
@@ -419,7 +419,7 @@ unittest // Flight 54 supersedes 51. The earlier disagreement at 1 still affects
                 }
             assert(requests == 1, context);
             const left = picture.casts.shown.globalLeft(link.client.nowMs);
-            assert(resolved ? abs(left - 1000) < 1e-9 : left == 0, context);
+            assert(resolved ? abs(left - 970) < 1e-9 : left == 0, context);
         }
     }
 }

@@ -40,29 +40,29 @@ package Tooltips tipsOf(const World w)
     return new Tooltips(w.rules, looksOf(Content.named("../..", "free").load!LookTables));
 }
 
-unittest // AP 4677, SP 2984. Truncate each tick before summing it.
+unittest // Both have a Force of 6. Truncate each tick before summing it.
 {
     auto w = duel(melee, 1, caster);
     auto tips = tipsOf(w);
     auto button(uint id) { return tips.buttonTooltip(w, id >= 58 && id != 62 ? other : first, SpellId(id)); }
     auto weapon = weaponRange(w.rules, w.unit(first), Hand.main, true);
-    assert(cast(int) weapon.low == 1322 && cast(int) weapon.high == 1583); // 521..782 + 801.77
+    assert(weapon.low == 4800 && weapon.high == 4800);
     const lunge = tips.buttonTooltip(w, other, SpellId(69));
     assert(lunge.range == "25 yd range" && lunge.description.canFind("15 yards"));
-    assert(button(53).description.canFind("a little below your weapon damage"));
+    assert(button(53).description.canFind("leaps there: 10,400 damage"));
     assert(button(53).description.canFind("refreshes all stacks to 10 seconds. At 3 stacks"));
-    assert(button(54).description.canFind("222 damage and makes it bleed for another 1914 over 9 seconds"));
-    assert(button(55).description.canFind("plus 4500. Moving cancels"));
+    assert(button(54).description.canFind("2,288 damage and makes it bleed for another 16,224 over 9 seconds"));
+    assert(button(55).description.canFind("for 46,800 damage. Moving cancels"));
     assert(button(55).description.canFind("Knocks the target back up to 5 yards."));
     assert(button(56).description.canFind("up to 4 seconds"));
     assert(button(57).description.canFind("school for 5 seconds"));
-    assert(button(65).description.canFind("1458 to 1535 damage. Stores up to 3 uses and recovers one every 3 seconds"));
-    assert(button(58).description.canFind("6990 damage over 18 seconds. Each tick has a 10% chance"));
+    assert(button(65).description.canFind("15,600 damage. Stores up to 3 uses and recovers one every 3 seconds"));
+    assert(button(58).description.canFind("71,760 damage over 18 seconds. Each tick has a 10% chance"));
     assert(button(58).description.canFind("nearest living ally within 10 yards and in line of sight"));
-    assert(button(59).description.canFind("5808 to 6174"));
-    assert(button(60).description.canFind("within 10 yards take 2433 to 2713 damage and move 50% slower for 6 seconds"));
+    assert(button(59).description.canFind("62,400 damage"));
+    assert(button(60).description.canFind("within 10 yards take 27,040 damage and move 50% slower for 6 seconds"));
     assert(button(61).description.canFind("up to 2 seconds"));
-    assert(button(62).description.canFind("For each of them, hard plates absorb 1425 damage, for up to 5 seconds"));
+    assert(button(62).description.canFind("For each of them, hard plates absorb 14,500 damage, for up to 5 seconds"));
     assert(button(62).description.canFind("3 pieces fall to the ground for 8 seconds"));
     foreach (i, id; [53u,54,55,56,57,65,58,59,60,61,62])
     {
@@ -70,7 +70,7 @@ unittest // AP 4677, SP 2984. Truncate each tick before summing it.
         assert(tip.cost == ["","","2 Growths","1 Growth","1 Growth",
             "1 Growth","","","1 Growth","1 Growth","All your Growths"][i]);
         assert(tip.range == (i < 5 ? "Melee Range" : ["30 yd range","30 yd range","35 yd range","","30 yd range",""][i-5]));
-        assert(tip.cast_ == (id == 55 ? "1.5 sec cast" : id == 59 ? "2.02 sec cast"
+        assert(tip.cast_ == (id == 55 ? "1.59 sec cast" : id == 59 ? "1.94 sec cast"
             : "Instant"));
         const cd = [0,0,6,25,10,0,0,8,30,20,30][i];
         assert(tip.cooldown == (cd ? text(cd, " sec cooldown") : "") && !tip.remaining.length);
@@ -155,8 +155,8 @@ unittest // No observation of source or amount required, even on first sight.
         aura.spell = SpellId(id);
         return tips.auraTooltip(w, aura);
     }
-    assert(inspect(54).description == "Bleeding for 638 damage every 3 seconds.");
-    assert(inspect(58).description.canFind("Taking 1165 damage every 3 seconds."));
+    assert(inspect(54).description == "Bleeding for 5,408 damage every 3 seconds.");
+    assert(inspect(58).description.canFind("Taking 11,960 damage every 3 seconds."));
     assert(inspect(60).description == "Moving 50% slower.");
     assert(inspect(56).description == "Cannot move." && inspect(61).description == "Stunned.");
     assert(inspect(62).description == "Absorbs damage. Leaves pieces on the ground if it is broken.");
@@ -198,7 +198,7 @@ unittest // Corrupt one real row at a time. Reject even two levels producing the
             if (fault == "roll" && row.spell == SpellId(54) && row.periodMs)
                 row.max++;
             if (fault == "modifier" && row.spell == SpellId(9))
-                row.stat = Stat.attackPower;
+                row.stat = Stat.forceBonus;
         }
         foreach (ref row; looks.spellTexts)
             if (row.spell == SpellId(54))
@@ -261,9 +261,9 @@ unittest // Both ends see the same numeric aura despite different power stats. T
         {
             auto w = link.view.world;
             const aura = w.unit(other).auras[$-1];
-            assert(aura.spell == SpellId(58) && w.rules.effect(aura.effects[0].def).min == 270);
-            assert(aura.effects[0].amount == 1165); // actual snapshot includes spell power
-            assert(tips.auraTooltip(w, aura).description.canFind("1165 damage every 3 seconds"));
+            assert(aura.spell == SpellId(58) && w.rules.effect(aura.effects[0].def).min == 11_500);
+            assert(aura.effects[0].amount == 11_960); // the snapshot has the caster's Force in it
+            assert(tips.auraTooltip(w, aura).description.canFind("11,960 damage every 3 seconds"));
         }
         const half = castLine(castMs(world, first, beam) / 2);
         foreach (_; 0 .. 3)
@@ -381,17 +381,17 @@ unittest // A build with a different sole level remains unambiguous. A lower lev
     foreach (ref known; rows.classSpells)
         if (known.spell == SpellId(58) || known.spell == SpellId(60) || known.spell == SpellId(89))
             known.level = 81;
-    ClassStatDef earlier = {class_: caster, level: 80, stat: Stat.spellPower, value: 200};
+    ClassStatDef earlier = {class_: caster, level: 80, stat: Stat.force, value: 9};
     rows.classStats ~= earlier;
-    foreach (ref stat; rows.loadoutStats)
-        if (stat.class_ == caster && stat.stat == Stat.spellPower)
-            stat.value += 100;
+    foreach (ref stat; rows.classStats)
+        if (stat.class_ == caster && stat.level == 81 && stat.stat == Stat.force)
+            stat.value += 1;
     const rules = new Rules(rows);
     auto looks = content.load!LookTables;
     auto tips = new Tooltips(rules, looksOf(looks));
     Aura aura = {spell: SpellId(58)};
     auto w = duel(melee);
-    assert(tips.auraTooltip(w, aura).description.canFind("1195 damage")); // 270 + 0.3 x 3084
+    assert(tips.auraTooltip(w, aura).description.canFind("12,420 damage")); // 11,500 x 1.08
     looks.tooltipTexts[0].text = "{unavailable}";
     assert(collectExceptionMsg(new Tooltips(rules, looksOf(looks))).canFind("tooltip_texts"));
 }

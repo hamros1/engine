@@ -46,11 +46,11 @@ unittest
         assert(seen(0, me, UnitId(3 - me.value)) == there && own.screen.target.auras.any!(a => a.stacks == there), text(delay));
         assert(other.screen.player.auras.any!(a => a.stacks == there && a.harmful), text(delay));
 
-        // Detonate: the marks go, and Malice comes, 15 for each.
+        // Detonate: the marks go, and Malice comes, 15 for each and 6% more.
         tap(0, Key.digit2);
         pair.run(2 * wait);
         assert(seen(0, me, UnitId(3 - me.value)) == 0 && !other.screen.player.auras.any!(a => a.stacks == there), text(delay));
-        assert(own.screen.player.power == 15 * there && own.screen.player.maxPower == 100, text(delay, own.screen.player.power));
+        assert(own.screen.player.power == cast(int)(15.9 * there) && own.screen.player.maxPower == 100, text(delay, own.screen.player.power));
 
         // The seal lies on the ground for both, and goes after two seconds.
         pair.run(95);

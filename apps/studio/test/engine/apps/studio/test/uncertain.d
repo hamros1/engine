@@ -162,7 +162,7 @@ unittest // Ordinary jumping and instant attacking stay immediate, including inp
         assert(!client.world.own.movementUncertain);
         const health = pair.windows[0].screen.target.health;
         press(pair, Key.digit1);
-        assert(client.world.casts.shown.globalLeft(client.nowMs) == 1210);
+        assert(client.world.casts.shown.globalLeft(client.nowMs) == 1200);
         pair.run(60);
         assert(pair.windows[1].screen.player.health < health);
         assert(pair.windows[0].screen.target.health == pair.windows[1].screen.player.health);
@@ -331,7 +331,7 @@ unittest // At 7.8566 yards the extra 0.144545 vertical yards cross the eight ya
         assert((length(target - physical) <= 8) == !reverse && (length(target - shown) <= 8) == reverse);
         assert(pair.windows[0].screen.slots[0].tooFar == reverse);
         press(pair, Key.digit1);
-        assert(abs(picture.casts.shown.globalLeft(link.client.nowMs) - (reverse ? 0 : 1000)) < 1e-9);
+        assert(abs(picture.casts.shown.globalLeft(link.client.nowMs) - (reverse ? 0 : 970)) < 1e-9);
         expect(pair, reverse ? [] : [1u], []);
     }
 }
@@ -358,7 +358,7 @@ unittest // Attack early, around the acknowledgement, and late in successive ord
                 {
                     assert(picture.own.state.body_.medium == Medium.air);
                     press(pair, Key.digit1);
-                    assert(abs(picture.casts.shown.globalLeft(link.client.nowMs) - 1210) < 1e-9);
+                    assert(abs(picture.casts.shown.globalLeft(link.client.nowMs) - 1200) < 1e-9);
                 }
                 foreach (answer; picture.answers)
                 {

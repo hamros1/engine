@@ -499,7 +499,7 @@ property, so the root of Burst stayed and Bind came off. Tithe paid nothing for 
 
 **Changed after the review:** Open Core's 35 yards are now measured from middle to middle, as long as its line. A key without a name on the American keyboard can be bound. One damaged line in a file in `local` no longer costs the rest, and parts of the interface cannot be lost outside the window. The key screen has two columns.
 
-## 7. Page: our own stats, Vows and Release (PROPOSAL, not agreed)
+## 7. Page: our own stats, Vows and Release (agreed on 22 December 2026)
 
 22 December 2026. The user agreed to the direction; every name and number here waits for a yes. **Now:** each class has a WoW rogue's or mage's level 80 with season 8 gear: 23 stats, of which a player sees none.
 A melee fighter avoids about a third of all blows from the front by luck, and more than a third of their own are critical. WoW does it so because gear has to be worth collecting. Here gear is equal for everyone.
@@ -546,7 +546,7 @@ The answer to it: get away or counter for 8 s, then strike. On the body: armour 
 **In the code:** five stats beside WoW's, and conversions in rows. The set `wow` keeps WoW's stats for testing the rules. New rows for vows; Release is an ordinary spell. New names: `body`, `force`, `speed`, `control`, `vows`, `release`, `spent`.
 **Drop it if:** a Vow is always or never taken; Release only helps whoever is already winning; nobody can tell the specs apart by their stats.
 
-## 8. Page: the ideas from anime, first four (PROPOSAL, not agreed)
+## 8. Page: the ideas from anime, first four (agreed on 22 December 2026)
 
 The user approved the ideas for now (22 December 2026). These are their names and numbers, already ten times larger. Built after section 7.
 

@@ -1,6 +1,7 @@
 /// The window at the end of a match with its last seconds.
 module engine.client.recapwindow;
 
+import engine.client.figures : figure;
 import engine.core.math : Vec2, Vec4;
 import engine.scene.frame : AssetId;
 import engine.ui.ui : Ui, WidgetId;
@@ -55,10 +56,10 @@ final class RecapWindow
             final switch (line.kind)
             {
             case RecapLine.Kind.damage:
-                ui[amount].text = text(cast(int) line.amount);
+                ui[amount].text = figure(cast(long) line.amount);
                 break;
             case RecapLine.Kind.absorbed:
-                ui[amount].text = wording["absorbed"].replace("{amount}", text(cast(int) line.amount));
+                ui[amount].text = wording["absorbed"].replace("{amount}", figure(cast(long) line.amount));
                 break;
             case RecapLine.Kind.held:
                 ui[amount].text = wording["held"].replace("{seconds}", format!"%.1f"(line.amount));
@@ -69,7 +70,7 @@ final class RecapWindow
             }
         }
         const sum = ui.part(root, "total"), hint = ui.part(root, "hint");
-        ui[sum].text = wording["sum"].replace("{taken}", text(view.taken)).replace("{dealt}", text(view.dealt)).replace("{seconds}", text(view.seconds));
+        ui[sum].text = wording["sum"].replace("{taken}", figure(view.taken)).replace("{dealt}", figure(view.dealt)).replace("{seconds}", text(view.seconds));
         ui[sum].offset = Vec2(ui[sum].offset.x, -y - 8);
         y += 28;
         ui[hint].shown = view.unused.length > 0;

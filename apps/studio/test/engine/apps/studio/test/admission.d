@@ -53,14 +53,14 @@ unittest // A rooted caster cannot hide from Lash by asking for an impossible ju
 
 unittest // Removing the root later in the command list permits actual takeoff to stop the bar.
 {
-    // Two Fire Blasts together exceed Frost Nova's 10% break threshold.
-    auto w = duel(caster, 1, ClassId(1));
-    auto third = w.spawn(ClassId(1), 80, 1, w.unit(other).body_);
+    // Two Bursts together, 54,080, exceed Frost Nova's threshold of 10% of 300,000. One does not.
+    auto w = duel(caster, 1, caster);
+    auto third = w.spawn(caster, 80, 1, w.unit(other).body_);
     trigger(w, w.unit(other), SpellId(5), first);
     assert(limitsOf(w, w.unit(first)).held);
     // The first unit goes first in the even steps.
     play(w, 1);
-    auto events = step(w, [order(first, leap), use(first, 59), use(other, 4), use(third, 4)]);
+    auto events = step(w, [order(first, leap), use(first, 59), use(other, 60), use(third, 60)]);
     bool started, stopped;
     foreach (ref event; events)
         event.match!(

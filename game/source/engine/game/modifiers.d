@@ -31,7 +31,12 @@ double modified(const Rules rules, const ref Unit unit, const ref SpellDef spell
 /// The factor on damage of these schools, whatever causes it.
 double damageDoneFactor(const Rules rules, const ref Unit unit, Schools schools) @safe
 {
-    return schoolFactor(rules, unit, AuraKind.modDamageDonePercent, schools);
+    return schoolFactor(rules, unit, AuraKind.modDamageDonePercent, schools) * (1 + unit.stat(Stat.forceBonus) / 100);
+}
+
+double healingDoneFactor(const Rules rules, const ref Unit unit) @safe
+{
+    return percentFactor(rules, unit, AuraKind.modHealingDonePercent) * (1 + unit.stat(Stat.forceBonus) / 100);
 }
 
 double damageTakenFactor(const Rules rules, const ref Unit unit, Schools schools) @safe

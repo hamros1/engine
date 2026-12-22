@@ -2,39 +2,37 @@
 
 [living_weapon_slash_1]  # Sinister Strike 48638
 spell = living_weapon_slash
-kind = weaponDamage
+kind = schoolDamage
 targets.shape = target
-min = -120
-max = -120
+min = 10000
+max = 10000
 
 [living_weapon_rend_1]  # Rake 48574
 spell = living_weapon_rend
 kind = schoolDamage
 targets.shape = target
-min = 176
-max = 176
-attackPowerShare = 0.01
+min = 2200
+max = 2200
 
 [living_weapon_rend_2]  # Rake 48574, 18% over three ticks
 spell = living_weapon_rend
 kind = applyAura
 aura = periodicDamage
 targets.shape = target
-min = 358
-max = 358
-attackPowerShare = 0.06
+min = 5200
+max = 5200
 periodMs = 3000
 
-[living_weapon_impale_1]  # Slam 47475 and 50783. Normalization and 4,500 are ours.
+[living_weapon_impale_1]  # Slam 47475 and 50783. The amount is ours.
 direction = awayFromCaster
 travelDistance = 5  # Ours, both versions
 triggerSpell = living_weapon_wall_hit  # Ours
 travelSpeed = 30  # Ours, horizontal only
 spell = living_weapon_impale
-kind = weaponDamage
+kind = schoolDamage
 targets.shape = target
-min = 4500
-max = 4500
+min = 45000
+max = 45000
 
 [living_weapon_bind_1]  # Feral Charge Effect 45334
 spell = living_weapon_bind
@@ -51,36 +49,32 @@ targets.shape = target
 spell = living_weapon_shard
 kind = schoolDamage
 targets.shape = target
-min = 498
-max = 575
-spellPowerShare = 0.32175
+min = 15000
+max = 15000
 
 [living_weapon_infest_1]  # Corruption 47813. Times 1.5, ours.
 spell = living_weapon_infest
 kind = applyAura
 aura = periodicDamage
 targets.shape = target
-min = 270
-max = 270
-spellPowerShare = 0.3
+min = 11500
+max = 11500
 periodMs = 3000
 
 [living_weapon_beam_1]  # Fireball 42833, direct damage only. Times 1.5, ours.
 spell = living_weapon_beam
 kind = schoolDamage
 targets.shape = target
-min = 1332
-max = 1698
-spellPowerShare = 1.5
+min = 60000
+max = 60000
 
 [living_weapon_burst_1]  # Blast Wave 42945. Frost Nova 42917's share and the total times 1.5 are ours.
 spell = living_weapon_burst
 kind = schoolDamage
 targets.shape = circle
 targets.radius = 10
-min = 1570
-max = 1850
-spellPowerShare = 0.2895
+min = 26000
+max = 26000
 
 [living_weapon_burst_2]  # Blast Wave 42945
 spell = living_weapon_burst
@@ -101,7 +95,7 @@ targets.shape = target
 spell = living_weapon_harden
 kind = applyAura
 aura = absorb
-perPowerPoint = 1425
+perPowerPoint = 14500
 schools = physical, holy, fire, nature, frost, shadow, arcane
 
 [living_weapon_melee_training_1]  # Ours. A growth every 4 s instead of 3.
@@ -111,29 +105,6 @@ aura = modPowerRegenPercent
 min = -25
 max = -25
 power = growths
-
-[living_weapon_melee_training_2]  # Ours. Both hands, without reducing abilities.
-spell = living_weapon_melee_training
-kind = applyAura
-aura = modAutoAttackDamagePercent
-min = -50
-max = -50
-
-[living_weapon_melee_training_3]  # Aura 163. Ours: 200% times 0.75 gives 150%.
-spell = living_weapon_melee_training
-kind = applyAura
-aura = modCritDamagePercent
-schools = physical
-min = -25
-max = -25
-
-[living_weapon_caster_training_1]  # Aura 163. Ours: the dagger gets 150% too. Magic already has it.
-spell = living_weapon_caster_training
-kind = applyAura
-aura = modCritDamagePercent
-schools = physical
-min = -25
-max = -25
 
 [living_weapon_melee_stacks_1]  # Ours
 spell = living_weapon_melee_stacks
@@ -216,9 +187,8 @@ travelSpeed = 30  # Ours, as Impale's
 spell = living_weapon_open_core
 kind = schoolDamage
 targets.shape = zone  # Ours, everybody in its line
-min = 2380
-max = 3020
-spellPowerShare = 2.3
+min = 96000
+max = 96000
 
 [living_weapon_slash_2]  # Ours, a hit brings the next growth 1 s closer
 spell = living_weapon_slash
@@ -246,8 +216,8 @@ onceEach = true
 spell = living_weapon_wall_hit
 kind = schoolDamage
 targets.shape = target
-min = 1200
-max = 1200
+min = 9600
+max = 9600
 
 [living_weapon_wall_hit_2]  # Ours
 spell = living_weapon_wall_hit
@@ -376,8 +346,8 @@ triggerSpell = living_weapon_tether_snap
 spell = living_weapon_tether_snap
 kind = schoolDamage
 targets.shape = target
-min = 1900
-max = 2100
+min = 20500
+max = 20500
 
 [living_weapon_the_hunt_1]  # As 370965
 spell = living_weapon_the_hunt
@@ -422,10 +392,10 @@ travelDistance = 8
 
 [machine_strike_1]
 spell = machine_strike
-kind = weaponDamage
+kind = schoolDamage
 targets.shape = target
-min = -150
-max = -150
+min = 11500
+max = 11500
 
 [machine_rush_1]
 spell = machine_rush
@@ -437,10 +407,10 @@ travelDistance = 6  # Behind the target
 
 [machine_rush_hit_1]
 spell = machine_rush_hit
-kind = weaponDamage
+kind = schoolDamage
 targets.shape = target
-min = 1200
-max = 1200
+min = 23000
+max = 23000
 
 [machine_rush_wall_1]
 spell = machine_rush_wall
@@ -456,17 +426,17 @@ max = 15
 
 [machine_launcher_1]
 spell = machine_launcher
-kind = weaponDamage
+kind = schoolDamage
 targets.shape = target
-min = 3000
-max = 3000
+min = 38500
+max = 38500
 
 [machine_hamstring_1]
 spell = machine_hamstring
-kind = weaponDamage
+kind = schoolDamage
 targets.shape = target
-min = -300
-max = -300
+min = 10000
+max = 10000
 
 [machine_hamstring_2]  # Hamstring 1715
 spell = machine_hamstring
@@ -481,7 +451,7 @@ spell = machine_vent
 kind = schoolDamage
 targets.shape = circle
 targets.radius = 8
-perPowerPoint = 30
+perPowerPoint = 350
 
 [machine_vent_2]  # The open body
 spell = machine_vent
@@ -616,8 +586,8 @@ max = 50
 spell = living_weapon_graft
 kind = heal
 targets.shape = ally
-min = 3300
-max = 3700
+min = 34000
+max = 34000
 
 [living_weapon_thread_1]
 spell = living_weapon_thread
@@ -625,8 +595,8 @@ kind = applyAura
 aura = periodicHeal
 targets.shape = ally
 periodMs = 1000
-min = 450
-max = 450
+min = 4000
+max = 4000
 
 [living_weapon_thread_2]
 spell = living_weapon_thread
@@ -640,16 +610,16 @@ spell = living_weapon_cocoon
 kind = applyAura
 aura = absorb
 targets.shape = ally
-min = 3000
-max = 3000
+min = 30000
+max = 30000
 schools = physical, holy, fire, nature, frost, shadow, arcane
 
 [living_weapon_cocoon_heal_1]
 spell = living_weapon_cocoon_heal
 kind = heal
-targets.shape = caster
-min = 4000
-max = 4000
+targets.shape = ally
+min = 39000
+max = 39000
 
 [living_weapon_armour_gift_1]
 spell = living_weapon_armour_gift
@@ -679,8 +649,8 @@ spell = living_weapon_overflow
 kind = heal
 targets.shape = allies
 targets.radius = 40
-min = 12000
-max = 12000
+min = 118000
+max = 118000
 divided = true
 
 # The machine body, caster. Ours
@@ -691,9 +661,8 @@ kind = applyAura
 aura = periodicDamage
 targets.shape = target
 periodMs = 500
-min = 250
-max = 250
-spellPowerShare = 0.12
+min = 6000
+max = 6000
 
 [machine_wire_2]
 spell = machine_wire
@@ -709,17 +678,15 @@ kind = applyAura
 aura = periodicDamage
 targets.shape = target
 periodMs = 3000
-min = 400
-max = 400
-spellPowerShare = 0.15
+min = 8300
+max = 8300
 
 [machine_overload_1]
 spell = machine_overload
 kind = schoolDamage
 targets.shape = target
-min = 1200
-max = 1400
-spellPowerShare = 0.3
+min = 23500
+max = 23500
 
 [machine_overload_2]
 spell = machine_overload
@@ -732,9 +699,8 @@ triggerSpell = machine_overload_burst
 spell = machine_overload_burst
 kind = schoolDamage
 targets.shape = target
-min = 2400
-max = 2600
-spellPowerShare = 0.5
+min = 43000
+max = 43000
 
 [machine_glitch_1]
 spell = machine_glitch
@@ -747,8 +713,8 @@ max = 5000
 spell = machine_oil
 kind = schoolDamage
 targets.shape = target
-min = 300
-max = 300
+min = 2600
+max = 2600
 
 [machine_oil_slow_1]
 spell = machine_oil_slow
@@ -762,9 +728,8 @@ max = 40
 spell = machine_oil_fire
 kind = schoolDamage
 targets.shape = target
-min = 2800
-max = 3200
-spellPowerShare = 0.4
+min = 45000
+max = 45000
 
 [machine_flash_1]
 spell = machine_flash
@@ -780,8 +745,8 @@ max = 8
 spell = machine_field
 kind = applyAura
 aura = absorb
-min = 4500
-max = 4500
+min = 45000
+max = 45000
 schools = physical, holy, fire, nature, frost, shadow, arcane
 
 [machine_crash_1]
@@ -799,8 +764,8 @@ kind = applyAura
 aura = periodicDamage
 targets.shape = target
 periodMs = 3000
-min = 70
-max = 70
+min = 700
+max = 700
 
 [curse_mark_2]
 spell = curse_mark
@@ -810,26 +775,25 @@ targets.shape = target
 
 [curse_cut_1]
 spell = curse_cut
-kind = weaponDamage
+kind = schoolDamage
 targets.shape = target
-min = -700
-max = -700
+min = 6500
+max = 6500
 
 [curse_execute_1]
 spell = curse_execute
 kind = schoolDamage
 targets.shape = target
-min = 300
-max = 400
-perComboPoint = 400
-attackPowerShare = 0.15
+min = 11500
+max = 11500
+perComboPoint = 4500
 
 [curse_chain_1]
 spell = curse_chain
 kind = schoolDamage
 targets.shape = target
-min = 300
-max = 300
+min = 3300
+max = 3300
 
 [curse_chain_2]
 spell = curse_chain
@@ -842,8 +806,8 @@ travelSpeed = 30
 spell = curse_guard
 kind = applyAura
 aura = absorb
-min = 2500
-max = 2500
+min = 25000
+max = 25000
 schools = physical, holy, fire, nature, frost, shadow, arcane
 triggerSpell = curse_guard_strike
 
@@ -851,22 +815,22 @@ triggerSpell = curse_guard_strike
 spell = curse_guard_strike
 kind = schoolDamage
 targets.shape = target
-min = 300
-max = 300
+min = 3200
+max = 3200
 
 [curse_sigil_1]
 spell = curse_sigil
 kind = schoolDamage
 targets.shape = target
-min = 300
-max = 300
+min = 3200
+max = 3200
 
 [curse_sigil_chains_1]
 spell = curse_sigil_chains
 kind = schoolDamage
 targets.shape = target
-min = 500
-max = 500
+min = 5400
+max = 5400
 
 [curse_sigil_chains_2]
 spell = curse_sigil_chains
@@ -888,31 +852,29 @@ schools = physical, shadow
 spell = curse_blade_hit
 kind = schoolDamage
 targets.shape = target
-perComboPoint = 250
+perComboPoint = 2800
 
 [curse_hex_1]
 spell = curse_hex
 kind = schoolDamage
 targets.shape = target
-min = 350
-max = 450
-spellPowerShare = 0.3
+min = 14000
+max = 14000
 
 [curse_detonate_1]
 spell = curse_detonate
 kind = schoolDamage
 targets.shape = target
-min = 500
-max = 600
-perComboPoint = 700
-spellPowerShare = 0.3
+min = 15500
+max = 15500
+perComboPoint = 7500
 
 [curse_circle_1]
 spell = curse_circle
 kind = schoolDamage
 targets.shape = target
-min = 300
-max = 300
+min = 3200
+max = 3200
 
 [curse_circle_2]
 spell = curse_circle
@@ -932,24 +894,22 @@ targets.shape = target
 spell = curse_wreath
 kind = schoolDamage
 targets.shape = target
-min = 300
-max = 300
+min = 3200
+max = 3200
 
 [curse_wreath_burn_1]
 spell = curse_wreath_burn
 kind = schoolDamage
 targets.shape = target
-min = 2000
-max = 2400
-spellPowerShare = 0.3
+min = 33000
+max = 33000
 
 [curse_domain_price_1]
 spell = curse_domain_price
 kind = schoolDamage
 targets.shape = target
-min = 700
-max = 700
-spellPowerShare = 0.1
+min = 10500
+max = 10500
 
 # The psychic. Ours
 
@@ -957,9 +917,8 @@ spellPowerShare = 0.1
 spell = psychic_debris
 kind = schoolDamage
 targets.shape = target
-min = 1300
-max = 1500
-spellPowerShare = 0.55
+min = 32500
+max = 32500
 
 [psychic_crush_1]
 spell = psychic_crush
@@ -967,17 +926,16 @@ kind = applyAura
 aura = periodicDamage
 targets.shape = target
 periodMs = 1000
-min = 400
-max = 400
-spellPowerShare = 0.12
-grows = 350
+min = 7400
+max = 7400
+grows = 3400
 
 [psychic_throw_1]
 spell = psychic_throw
 kind = schoolDamage
 targets.shape = target
-min = 700
-max = 900
+min = 8600
+max = 8600
 direction = awayFromCaster
 travelSpeed = 30
 travelDistance = 15
@@ -987,8 +945,8 @@ triggerSpell = psychic_wall_hit
 spell = psychic_wall_hit
 kind = schoolDamage
 targets.shape = target
-min = 1500
-max = 1500
+min = 13000
+max = 13000
 
 [psychic_wall_hit_2]
 spell = psychic_wall_hit
@@ -1006,16 +964,15 @@ targets.shape = target
 spell = psychic_wave_hit
 kind = schoolDamage
 targets.shape = target
-min = 700
-max = 900
-spellPowerShare = 0.2
+min = 15000
+max = 15000
 
 [psychic_barrier_1]
 spell = psychic_barrier
 kind = applyAura
 aura = absorb
-min = 6000
-max = 6000
+min = 60000
+max = 60000
 schools = physical, holy, fire, nature, frost, shadow, arcane
 frontOnly = true
 
@@ -1023,23 +980,22 @@ frontOnly = true
 spell = psychic_collapse
 kind = schoolDamage
 targets.shape = target
-min = 300
-max = 300
+min = 3200
+max = 3200
 
 [psychic_collapse_pull_1]
 spell = psychic_collapse_pull
 kind = schoolDamage
 targets.shape = target
-min = 300
-max = 300
+min = 3200
+max = 3200
 
 [psychic_collapse_blast_1]
 spell = psychic_collapse_blast
 kind = schoolDamage
 targets.shape = target
-min = 3500
-max = 4000
-spellPowerShare = 0.6
+min = 59500
+max = 59500
 
 # The curse user, healer. Ours
 
@@ -1047,16 +1003,16 @@ spellPowerShare = 0.6
 spell = curse_mend
 kind = heal
 targets.shape = ally
-min = 3000
-max = 3400
+min = 31000
+max = 31000
 
 [curse_ward_1]
 spell = curse_ward
 kind = applyAura
 aura = healWhenHit
 targets.shape = ally
-min = 900
-max = 900
+min = 8000
+max = 8000
 
 [curse_tithe_1]
 spell = curse_tithe
@@ -1087,9 +1043,8 @@ max = 40
 spell = psychic_pulse
 kind = schoolDamage
 targets.shape = target
-min = 700
-max = 900
-spellPowerShare = 0.25
+min = 16500
+max = 16500
 
 [psychic_pulse_2]
 spell = psychic_pulse
@@ -1097,16 +1052,16 @@ kind = heal
 targets.shape = allies
 targets.radius = 30
 divided = true
-min = 1600
-max = 1600
+min = 15500
+max = 15500
 
 [psychic_shield_1]
 spell = psychic_shield
 kind = applyAura
 aura = absorb
 targets.shape = ally
-min = 3000
-max = 3000
+min = 30000
+max = 30000
 schools = physical, holy, fire, nature, frost, shadow, arcane
 
 [psychic_rescue_1]
@@ -1127,8 +1082,8 @@ max = 2
 spell = psychic_push
 kind = schoolDamage
 targets.shape = target
-min = 400
-max = 400
+min = 4300
+max = 4300
 direction = awayFromCaster
 travelSpeed = 30
 travelDistance = 10
@@ -1169,23 +1124,23 @@ affects = machine_launcher
 spell = machine_blur
 kind = schoolDamage
 targets.shape = target
-min = 300
-max = 300
+min = 2600
+max = 2600
 
 [machine_blur_hit_1]
 spell = machine_blur_hit
 kind = schoolDamage
 targets.shape = target
-min = 1100
-max = 1100
+min = 9600
+max = 9600
 
 [living_weapon_third_1]
 spell = living_weapon_third
 kind = schoolDamage
 targets.shape = circle
 targets.radius = 6
-min = 600
-max = 600
+min = 4500
+max = 4500
 
 [living_weapon_count_1]
 spell = living_weapon_count
@@ -1206,15 +1161,15 @@ aura = counts
 spell = machine_third
 kind = schoolDamage
 targets.shape = target
-min = 1200
-max = 1200
+min = 13000
+max = 13000
 
 [curse_third_1]
 spell = curse_third
 kind = schoolDamage
 targets.shape = target
-min = 650
-max = 650
+min = 7000
+max = 7000
 
 [living_weapon_frenzy_1]
 spell = living_weapon_frenzy
@@ -1225,15 +1180,15 @@ aura = counts
 spell = living_weapon_frenzy_blade
 kind = schoolDamage
 targets.shape = target
-min = 400
-max = 400
+min = 3000
+max = 3000
 
 [living_weapon_frenzy_shard_1]
 spell = living_weapon_frenzy_shard
 kind = schoolDamage
 targets.shape = target
-min = 500
-max = 500
+min = 5000
+max = 5000
 
 [machine_second_engine_1]
 spell = machine_second_engine
@@ -1261,7 +1216,5 @@ max = -100
 spell = curse_ruin
 kind = schoolDamage
 targets.shape = target
-min = 400
-max = 400
-attackPowerShare = 0.075
-spellPowerShare = 0.3
+min = 11000
+max = 11000

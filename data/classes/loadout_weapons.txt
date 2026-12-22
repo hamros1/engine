@@ -1,121 +1,105 @@
-# Level 80, season 8. The same loadout_weapons as Rogue and Mage, respectively (audit 12).
+# Ours: what an auto attack does on average, ten times as large as before 22 December 2026. The second hand is as weak as WoW makes it.
 
-[living_weapon_melee_sword]   # 51522
+[living_weapon_melee_right]
 class = living_weapon_melee
 hand = main
 speedMs = 2600
-normalizedSpeedMs = 2400
-damageMin = 521
-damageMax = 782
+normalizedSpeedMs = 2600
+damageMin = 4800
+damageMax = 4800
 
-[living_weapon_melee_dagger]  # 51442
+[living_weapon_melee_left]
 class = living_weapon_melee
 hand = off
 speedMs = 1400
-normalizedSpeedMs = 1700
-damageMin = 245
-damageMax = 456
+normalizedSpeedMs = 1400
+damageMin = 1300
+damageMax = 1300
 
-[living_weapon_caster_dagger]   # 51398
+[living_weapon_caster_hand]
 class = living_weapon_caster
 hand = main
 speedMs = 1600
-normalizedSpeedMs = 1700
-damageMin = 133
-damageMax = 374
+normalizedSpeedMs = 1600
+damageMin = 2000
+damageMax = 2000
 
-# The machine body has the same as the living weapon's melee.
-
-[machine_melee_right]   # 51522
-class = machine_melee
-hand = main
-speedMs = 2600
-normalizedSpeedMs = 2400
-damageMin = 521
-damageMax = 782
-
-[machine_melee_left]  # 51442
-class = machine_melee
-hand = off
-speedMs = 1400
-normalizedSpeedMs = 1700
-damageMin = 245
-damageMax = 456
-
-# The living weapon's healer has the same as its caster.
-
-[living_weapon_healer_dagger]   # 51398
+[living_weapon_healer_hand]
 class = living_weapon_healer
 hand = main
 speedMs = 1600
-normalizedSpeedMs = 1700
-damageMin = 133
-damageMax = 374
+normalizedSpeedMs = 1600
+damageMin = 2000
+damageMax = 2000
 
-# The machine body's caster has the same as the living weapon's.
+[machine_melee_right]
+class = machine_melee
+hand = main
+speedMs = 2600
+normalizedSpeedMs = 2600
+damageMin = 11500
+damageMax = 11500
 
-[machine_caster_dagger]   # 51398
+[machine_melee_left]
+class = machine_melee
+hand = off
+speedMs = 1400
+normalizedSpeedMs = 1400
+damageMin = 3100
+damageMax = 3100
+
+[machine_caster_hand]
 class = machine_caster
 hand = main
 speedMs = 1600
-normalizedSpeedMs = 1700
-damageMin = 133
-damageMax = 374
+normalizedSpeedMs = 1600
+damageMin = 2000
+damageMax = 2000
 
-# The curse user's melee has the same as the living weapon's.
-
-[curse_melee_sword]   # 51522
+[curse_melee_right]
 class = curse_melee
 hand = main
 speedMs = 2600
-normalizedSpeedMs = 2400
-damageMin = 521
-damageMax = 782
+normalizedSpeedMs = 2600
+damageMin = 11500
+damageMax = 11500
 
-[curse_melee_dagger]  # 51442
+[curse_melee_left]
 class = curse_melee
 hand = off
 speedMs = 1400
-normalizedSpeedMs = 1700
-damageMin = 245
-damageMax = 456
+normalizedSpeedMs = 1400
+damageMin = 3100
+damageMax = 3100
 
-# The curse user's caster has the same as the living weapon's.
-
-[curse_caster_dagger]   # 51398
+[curse_caster_hand]
 class = curse_caster
 hand = main
 speedMs = 1600
-normalizedSpeedMs = 1700
-damageMin = 133
-damageMax = 374
+normalizedSpeedMs = 1600
+damageMin = 2000
+damageMax = 2000
 
-# The psychic's caster has the same as the living weapon's.
-
-[psychic_caster_dagger]   # 51398
-class = psychic_caster
-hand = main
-speedMs = 1600
-normalizedSpeedMs = 1700
-damageMin = 133
-damageMax = 374
-
-# The same as the living weapon's caster has.
-
-[curse_healer_dagger]   # 51398
+[curse_healer_hand]
 class = curse_healer
 hand = main
 speedMs = 1600
-normalizedSpeedMs = 1700
-damageMin = 133
-damageMax = 374
+normalizedSpeedMs = 1600
+damageMin = 2000
+damageMax = 2000
 
-# The same as the living weapon's caster has.
+[psychic_caster_hand]
+class = psychic_caster
+hand = main
+speedMs = 1600
+normalizedSpeedMs = 1600
+damageMin = 2000
+damageMax = 2000
 
-[psychic_support_dagger]   # 51398
+[psychic_support_hand]
 class = psychic_support
 hand = main
 speedMs = 1600
-normalizedSpeedMs = 1700
-damageMin = 133
-damageMax = 374
+normalizedSpeedMs = 1600
+damageMin = 2000
+damageMax = 2000

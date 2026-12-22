@@ -26,6 +26,7 @@ import engine.core.math : length, Mat4, Vec3;
 import engine.game.auras : hasAura;
 import engine.game.defs : AuraKind, SpellId;
 import engine.game.events;
+import engine.client.figures : figure;
 import engine.game.space : canSee, mayTurn;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
@@ -236,7 +237,7 @@ final class Presentation
                 if (!result.amount)
                     return;
                 if (result.target == own)
-                    hud.struck(text("+", result.amount), result.outcome == Outcome.critical, true);
+                    hud.struck(text("+", figure(result.amount)), result.outcome == Outcome.critical, true);
                 else if (result.source == own)
                     hud.healed(headOf(result.target), result.amount, result.outcome == Outcome.critical);
             },
@@ -308,7 +309,7 @@ final class Presentation
     {
         const absorbed = result.outcome.landed && result.amount + result.overkill == 0 && result.absorbed > 0;
         const isNumber = result.outcome.landed && !absorbed, critical = isNumber && result.outcome == Outcome.critical;
-        const what = isNumber ? text(result.amount + result.overkill) : looks.textOf(result.outcome, absorbed);
+        const what = isNumber ? figure(result.amount + result.overkill) : looks.textOf(result.outcome, absorbed);
         if (result.target == own)
             hud.struck(what, critical);
         else if (result.source == own)

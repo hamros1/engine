@@ -32,13 +32,13 @@ private World pair(ClassId other = melee, float gap = 10, ulong seed = 3)
     return w;
 }
 
-unittest // Crush: 400 + 0.12 x 2984 = 758, then 350 more with each second: 1,108, 1,458, 1,808. It adds 15 Pressure once.
+unittest // Crush: 7,400, then 3,400 more with each second, all of it 8% more with a Force of 7: 7,992, 11,664, 15,336, 19,008. It adds 15 Pressure once.
 {
     auto w = pair;
     const hits = play(w, 245, use(one, crush.value));
     assert(hits.length == 4, text(hits.length));
     foreach (i, ref hit; hits)
-        assert(abs(hit.amount - (758 + 350 * cast(int) i)) <= 1, text(i, " ", hit.amount));
+        assert(abs(hit.amount - (7992 + 3672 * cast(int) i)) <= 1, text(i, " ", hit.amount));
     assert(!heldBy(w, one).spell && w.unit(one).powers[Power.pressure].whole == 15);
 }
 
@@ -49,7 +49,7 @@ unittest // Grip: nothing for four seconds, and any damage frees.
     assert(has(w, two, grip) && whyNot(w, w.unit(two), SpellId(53), one, false) == CastFailure.stunned);
     play(w, 230);
     assert(has(w, two, grip));
-    play(w, 12);
+    play(w, 26);            // 6% longer on somebody with a Control of 3
     assert(!has(w, two, grip));
 
     w = pair;
@@ -120,7 +120,8 @@ unittest // The barrier takes what comes from the front, and nothing from behind
         auto w = pair(caster);
         play(w, 1, use(one, barrier.value));
         w.unit(one).body_.facing = front ? 0 : PI;
-        trigger(w, w.unit(two), blast, one);
+        trigger(w, w.unit(two), debris, one);
+        play(w, 60);
         const full = w.unit(one).health == cast(int) w.unit(one).stat(Stat.maxHealth);
         assert(full == front, text(front, w.unit(one).health));
     }

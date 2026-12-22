@@ -51,10 +51,9 @@ unittest // Heat Sink lasts 60 steps. A Beam in time does nothing, gives 30 Heat
     }
 }
 
-unittest // A Detonate that is countered keeps its marks. One that misses does not use the counter up.
+unittest // A Detonate that is countered keeps its marks.
 {
-    int misses;
-    foreach (seed; 1 .. 200)
+    foreach (seed; 1 .. 20)
     {
         auto w = pair(ClassId(9), machine, 10, seed);
         foreach (_; 0 .. 12)
@@ -65,11 +64,8 @@ unittest // A Detonate that is countered keeps its marks. One that misses does n
         step(w, [use(one, 140)]);
         assert(w.unit(one).lastUsed == SpellId(140));
         assert(marksOn(w, one, w.unit(two)) == before && !w.unit(one).powers[Power.spite].whole);
-        if (!up(w, two, sink))
-            continue;
-        ++misses;
+        assert(!up(w, two, sink));
     }
-    assert(misses > 0 && misses < 40, text(misses));
 }
 
 unittest // The ghost calls back from 40 yards and not from 41.

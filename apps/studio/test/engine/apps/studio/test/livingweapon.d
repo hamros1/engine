@@ -2,7 +2,7 @@
 module engine.apps.studio.test.livingweapon;
 
 import engine.apps.studio.tables : barOf, LookTables;
-import engine.apps.studio.test.rows : hardenFull;
+import engine.apps.studio.test.rows : even, hardenFull;
 import engine.assets.content : Content;
 import engine.core.math : Vec3;
 import engine.core.time : Ticks;
@@ -10,6 +10,7 @@ import engine.game.auras : hasAura;
 import engine.game.cast_ : whyNot, whyUnusable;
 import engine.game.defs;
 import engine.game.events;
+import engine.game.launch : trigger;
 import engine.game.mapdata : buildCollision, MapTables;
 import engine.game.powers : costOf;
 import engine.game.rules : Rules;
@@ -17,16 +18,17 @@ import engine.game.space : limitsOf;
 import engine.game.step;
 import engine.game.unit;
 import engine.game.world : World;
-import std.math : PI;
+import std.conv : text;
+import std.math : isClose, PI;
 import std.sumtype : match;
 
 private enum melee = ClassId(3), caster = ClassId(4);
 private enum first = UnitId(1), other = UnitId(2);
 
-package World duel(ClassId attacker, ulong seed = 1, ClassId target = caster)
+package World duel(ClassId attacker, ulong seed = 1, ClassId target = caster, bool misses = false)
 {
     const content = Content.named("../..", "free");
-    const rules = new Rules(content.load!Tables);
+    const rules = new Rules(even(content.load!Tables, misses));
     auto world = new World(rules, buildCollision(content.load!MapTables), rules.tables.matchModes[0].id, seed);
     world.spawn(attacker, 80, 0, Body(Vec3(-3, -3, 0), 0));
     world.spawn(target, 80, 1, Body(Vec3(0, -3, 0), PI));
@@ -58,8 +60,8 @@ unittest // The spells and their places on the bar, without the stand-ins' talen
     const looks = Content.named("../..", "free").load!LookTables;
     auto world = duel(melee, 1, caster);
     const a = world.unit(first), b = world.unit(other);
-    assert(a.health == 29434 && a.stat(Stat.attackPower) == 4677 && a.auras.length == 1);
-    assert(b.health == 26953 && b.stat(Stat.spellPower) == 2984 && b.auras.length == 1);
+    assert(a.health == 320_000 && a.stat(Stat.forceBonus) == 4 && a.auras.length == 1);         // Body 6, Force 6
+    assert(b.health == 300_000 && b.stat(Stat.forceBonus) == 4 && b.auras.length == 1);         // Body 5, Force 6
     assert(a.powers[Power.growths].whole == 4 && b.powers[Power.growths].whole == 4);
     const left = barOf(looks, melee), right = barOf(looks, caster);
     foreach (i, id; [53, 54, 55, 56, 57, 62])
@@ -74,64 +76,65 @@ unittest // The spells and their places on the bar, without the stand-ins' talen
     }
 }
 
-unittest // Four critical hits rolled on the real tables. The same caster takes each hit.
+unittest // Force 6 is 4% more. Nothing takes anything off, and nobody avoids it. On a stunned enemy it is half as much again.
 {
-    // Armour 2,326 leaves 0.86752855 of physical damage. The living weapon has no resilience.
-    auto world = duel(melee, 7);
-    auto hits = play(world, 13, order(first, StartAttack(other)));
-    // Sword roll 651 + 4677 / 14 x 2.6. Half damage, then 1.5x for the critical.
-    assert(hits.length == 2 && !hits[0].spell && hits[0].hand == Hand.main);
-    assert(hits[0].outcome == Outcome.critical && hits[0].amount == 988);
-    // Off hand 412 + 4677 / 14 x 1.4, halved for the hand and again for training.
-    assert(hits[1].hand == Hand.off && hits[1].outcome == Outcome.hit && hits[1].amount == 190);
+    foreach (open; [false, true])
+    {
+        World ready(ClassId who)
+        {
+            auto world = duel(who, 7);
+            if (open)
+                trigger(world, world.unit(first), SpellId(61), other);     // Pin
+            return world;
+        }
+        const outcome = open ? Outcome.critical : Outcome.hit;
+        void check(const Damaged hit, SpellId spell, Hand hand, int amount)
+        {
+            assert(hit.spell == spell && hit.hand == hand && hit.outcome == outcome && hit.amount == (open ? amount * 3 / 2 : amount), text(hit));
+        }
+        auto world = ready(melee);
+        auto hits = play(world, 13, order(first, StartAttack(other)));
+        assert(hits.length == 2);
+        check(hits[0], SpellId.init, Hand.main, 4992);      // 4,800 x 1.04
+        check(hits[1], SpellId.init, Hand.off, 1352);       // 1,300 x 1.04
 
-    world = duel(melee, 58);
-    hits = play(world, 60, use(first, 53), order(first, StopAttack()));
-    // Slash (593 + 4677 / 14 x 2.4 - 120) x 1.5 before defences. No auto attack penalty.
-    assert(hits.length == 1 && hits[0].spell == SpellId(53));
-    assert(hits[0].outcome == Outcome.critical && hits[0].amount == 1658);
-    assert(world.unit(first).comboPoints == 0 && world.unit(first).powers[Power.growths].whole == 4);
+        world = ready(melee);
+        hits = play(world, 60, use(first, 53), order(first, StopAttack()));
+        assert(hits.length == 1);
+        check(hits[0], SpellId(53), Hand.main, 10_400);     // Slash, 10,000 x 1.04
+        assert(world.unit(first).comboPoints == 0 && world.unit(first).powers[Power.growths].whole == 4);
 
-    world = duel(caster, 206);
-    hits = play(world, 1, order(first, StartAttack(other)));
-    // Dagger (280 + 26 / 14 x 1.6) x 1.5. Full auto attack damage.
-    assert(hits.length == 1 && !hits[0].spell && hits[0].hand == Hand.main);
-    assert(hits[0].outcome == Outcome.critical && hits[0].amount == 368);
-
-    world = duel(caster, 58);
-    hits = play(world, 10, use(first, 65));
-    // Shard (519 + 0.32175 x 2984) x 1.5. Nothing reduces nature.
-    assert(hits.length == 1 && hits[0].spell == SpellId(65) && hits[0].schools == Schools(School.nature));
-    assert(hits[0].outcome == Outcome.critical && hits[0].amount == 2218);
-    assert(!world.unit(first).cooldowns.length);
-    const shard = world.rules.effectsOf(SpellId(65))[0];
-    assert(shard.min == 498 && shard.max == 575 && shard.spellPowerShare == 0.32175f);
+        world = ready(caster);
+        hits = play(world, 10, use(first, 65));
+        assert(hits.length == 1 && hits[0].schools == Schools(School.nature));
+        check(hits[0], SpellId(65), Hand.main, 15_600);     // Shard, 15,000 x 1.04
+        assert(!world.unit(first).cooldowns.length);
+    }
 }
 
-unittest // Both parts of a bleed ignore armour. An opening critical does not increase the ticks.
+unittest // Both parts of a bleed. An opening critical does not increase the ticks.
 {
     auto world = duel(melee, 58);
+    trigger(world, world.unit(first), SpellId(61), other);
     auto hits = play(world, 180, use(first, 54), order(first, StopAttack()));
-    // (176 + 46.77) x 1.5, before any ticks.
-    assert(hits.length == 1 && hits[0].outcome == Outcome.critical && hits[0].amount == 334);
+    assert(hits.length == 1 && hits[0].outcome == Outcome.critical && hits[0].amount == 3432);     // 2,200 x 1.04 x 1.5
     assert(world.unit(first).comboPoints == 0);
     foreach (_; 0 .. 3)
     {
         hits = play(world, 1);
-        assert(hits.length == 1 && hits[0].periodic && hits[0].amount == 638); // 358 + 280.62
+        assert(hits.length == 1 && hits[0].periodic && hits[0].amount == 5408);    // 5,200 x 1.04
         assert(!play(world, 179).length);
     }
     assert(!hasAura(world, world.unit(other), AuraKind.periodicDamage));
 }
 
-unittest // Impale: normalized main hand, 90 steps of wind-up. Movement stops it.
+unittest // Impale: 1.5 s, and 6% more with a Control of 3: 1,590 ms or 96 steps of wind-up. Movement stops it.
 {
     auto world = duel(melee);
-    assert(!play(world, 90, use(first, 55)).length);
+    assert(!play(world, 96, use(first, 55)).length);
     assert(world.unit(first).isCasting);
     const hits = play(world, 1, order(first, StopAttack()));
-    // (737 + 4677 / 14 x 2.4 + 4500) x 1.5 x 0.86752855. A normal hit does 5238.
-    assert(hits[0].spell == SpellId(55) && hits[0].outcome == Outcome.critical && hits[0].amount == 7858);
+    assert(hits[0].spell == SpellId(55) && hits[0].outcome == Outcome.hit && hits[0].amount == 46_800);     // 45,000 x 1.04
     assert(world.unit(first).cooldowns[0].ends == world.now + Ticks(360));
     assert(world.unit(first).powers[Power.growths].whole == 2);
 
@@ -149,7 +152,7 @@ unittest // Impale: normalized main hand, 90 steps of wind-up. Movement stops it
     assert(world.unit(first).isCasting && world.unit(first).cast_.ends == end);
 }
 
-unittest // Bind holds for 4 s at melee range. Lash works during the global cooldown and locks only arcane.
+unittest // Bind holds for 4 s at melee range, and with a Control of 6 for 3% less: 232 steps. Lash works during the global cooldown and locks only arcane.
 {
     auto world = duel(melee);
     const bind = SpellId(56);
@@ -167,7 +170,7 @@ unittest // Bind holds for 4 s at melee range. Lash works during the global cool
     assert(whyUnusable(world, b, SpellId(59)) == CastFailure.lockedOut);
     assert(whyUnusable(world, b, SpellId(65)) == CastFailure.none);
     assert(world.unit(first).cooldowns[1].ends == world.now + Ticks(600));
-    play(world, 238);
+    play(world, 230);
     assert(limitsOf(world, world.unit(other)).held);
     play(world, 1);
     assert(!limitsOf(world, world.unit(other)).held);
@@ -180,37 +183,37 @@ unittest // Infest ticks six times. Beam lands on completion. Burst hits only in
     foreach (_; 0 .. 6)
     {
         const tick = play(world, 1);
-        assert(tick.length == 1 && tick[0].periodic && tick[0].amount == 1165); // 270 + 895.2
+        assert(tick.length == 1 && tick[0].periodic && tick[0].amount == 11_960);  // 11,500 x 1.04
         assert(!play(world, 179).length);
     }
     assert(!hasAura(world, world.unit(other), AuraKind.periodicDamage));
 
     world = duel(caster);
-    assert(!play(world, 122, use(first, 59)).length);    // 2500 / 1.2391 = 2017 ms, rounded up to 122 steps
+    assert(!play(world, 117, use(first, 59)).length);    // 2,000 x 0.97 = 1,940 ms, rounded up to 117 steps
     const beam = play(world, 1);
-    assert(beam.length == 1 && beam[0].amount == 6110 && beam[0].schools == Schools(School.arcane)); // 1634 + 1.5 x 2984
+    assert(beam.length == 1 && beam[0].amount == 62_400 && beam[0].schools == Schools(School.arcane));    // 60,000 x 1.04
     assert(!world.projectiles.length && world.unit(first).cooldowns[0].ends == world.now + Ticks(480));
 
     world = duel(caster);
     const far = world.spawn(caster, 80, 1, Body(Vec3(8, -3, 0), PI));
     const burst = play(world, 1, order(first, UseSpell(SpellId(60))));
-    assert(burst.length == 1 && burst[0].target == other && burst[0].amount == 2664); // 1801 + 0.2895 x 2984
-    assert(limitsOf(world, world.unit(other)).forward == 0.5 && limitsOf(world, world.unit(far)).forward == 1);
+    assert(burst.length == 1 && burst[0].target == other && burst[0].amount == 27_040);     // 26,000 x 1.04
+    assert(isClose(limitsOf(world, world.unit(other)).forward, 0.49, 1e-6) && isClose(limitsOf(world, world.unit(far)).forward, 0.98, 1e-6));   // Speed 4
     assert(world.unit(first).cooldowns[0].ends == world.now + Ticks(1800));
-    play(world, 359);
-    assert(limitsOf(world, world.unit(other)).forward == 0.5);
+    play(world, 348);       // 360 steps, 3% less
+    assert(isClose(limitsOf(world, world.unit(other)).forward, 0.49, 1e-6));
     play(world, 1);
-    assert(limitsOf(world, world.unit(other)).forward == 1);
+    assert(isClose(limitsOf(world, world.unit(other)).forward, 0.98, 1e-6));
 }
 
 unittest // Pin does no damage. During the stun both the action bar and the cast allow Harden.
 {
     auto world = duel(caster, 1, melee);
     const pin = SpellId(61), harden = SpellId(62);
-    assert(world.rules.spell(pin).globalCooldownMs == 500);
+    assert(world.rules.spell(pin).globalCooldownMs == 700);
     assert(!play(world, 1, use(first, 61)).length);
     assert(world.unit(other).diminishing[0].group == DiminishingId(1)); // stun
-    assert(world.unit(first).globalCooldownEnds == world.now + Ticks(42));   // never under 0.7 s
+    assert(world.unit(first).globalCooldownEnds == world.now + Ticks(42));
     assert(world.unit(first).cooldowns[0].ends == world.now + Ticks(1200));
     assert(whyUnusable(world, world.unit(other), SpellId(53)) == CastFailure.stunned);
     assert(whyUnusable(world, world.unit(other), harden) == CastFailure.none);
@@ -218,14 +221,14 @@ unittest // Pin does no damage. During the stun both the action bar and the cast
     assert(hasAura(world, world.unit(other), AuraKind.stun) && hasAura(world, world.unit(other), AuraKind.absorb));
     assert(world.unit(other).cooldowns[0].ends == world.now + Ticks(1800));
     assert(world.unit(other).globalCooldownEnds <= world.now && world.unit(other).powers[Power.growths].whole == 0);
-    play(world, 118);
+    play(world, 125);       // 120 steps, 6% more with a Control of 3
     assert(hasAura(world, world.unit(other), AuraKind.stun));
     play(world, 1);
     assert(!hasAura(world, world.unit(other), AuraKind.stun));
     auto hits = play(world, 10, use(first, 65));
     assert(hits.length == 1 && hits[0].amount == 0 && hits[0].absorbed > 0);
     assert(world.unit(other).auras[$-1].effects[0].amount == hardenFull(world) - hits[0].absorbed);
-    play(world, 170);
+    play(world, 163);
     assert(hasAura(world, world.unit(other), AuraKind.absorb));
     play(world, 1);
     assert(!hasAura(world, world.unit(other), AuraKind.absorb));

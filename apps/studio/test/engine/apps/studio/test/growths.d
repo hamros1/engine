@@ -59,12 +59,11 @@ unittest // A Slash that lands brings the next one a second closer. One that mis
 {
     foreach (miss; [false, true])
     {
-        auto w = duel(melee);
+        auto w = duel(melee, 1, caster, miss);
         w.unit(first).powers[Power.growths].parts = 0;
         play(w, 1);
         const before = nextPoint(w, w.unit(first), Power.growths);
         assert(before == w.now + Ticks(growthSteps(w) - 1));
-        w.random = Random(miss ? 644 : 58);
         play(w, 1, use(first, 53), order(first, StopAttack()));
         assert(nextPoint(w, w.unit(first), Power.growths) == before - Ticks(miss ? 0 : 60));
         assert(whole(w) == 0);
@@ -83,7 +82,7 @@ unittest // Harden takes all that is left and gives 1,425 for each. With none it
         play(w, 1, order(first, UseSpell(harden)));
         assert(hasAura(w, *a, AuraKind.absorb) == (n > 0) && whole(w) == 0);
         if (n)
-            assert(a.auras[$ - 1].effects[0].amount == n * 1425);
+            assert(a.auras[$ - 1].effects[0].amount == n * 14_500);
     }
 }
 
@@ -95,7 +94,7 @@ unittest // 8.5 yards a second ahead and to the side, 5.5 backwards.
         const from = w.unit(first).body_.position;
         play(w, 60, order(first, Move(way, 0)));
         const went = w.unit(first).body_.position - from;
-        const speed = way.x < 0 ? 5.5f : 8.5f;
+        const speed = way.x < 0 ? 5.5f : 8.33f;    // 8.5, and 2% less with a Speed of 4
         assert(abs(went.x - way.x * speed) < 0.001f && abs(went.y - way.y * speed) < 0.001f);
     }
 }
@@ -142,7 +141,7 @@ unittest // A jump that waits is forgotten at death
     auto w = duel(melee);
     auto a = &w.unit(first);
     a.body_.jump = true;
-    Hit hit = {source: other, target: first, schools: Schools(School.arcane), amount: 100_000};
+    Hit hit = {source: other, target: first, schools: Schools(School.arcane), amount: 1_000_000};
     apply(w, hit);
     assert(!a.alive && !a.body_.jump);
     play(w, 5);

@@ -1,378 +1,49 @@
-# Level 80, season 8. The same stat_conversions as Rogue and Mage, respectively (audit 12).
+# Ours, agreed on 22 December 2026. What each point above or below 5 is worth. A class of WoW has none of the five, and gets nothing here.
 
-[living_weapon_melee_agility_attack_power]
-class = living_weapon_melee
-from = agility
-to = attackPower
-perPoint = 1
+[body_maxHealth]
+from = body
+to = maxHealth
+around = 5
+perPoint = 20000
 
-[living_weapon_melee_agility_crit]
-class = living_weapon_melee
-from = agility
-to = meleeCrit
-perPoint = 0.012
+[force_forceBonus]
+from = force
+to = forceBonus
+around = 5
+perPoint = 4
 
-[living_weapon_melee_own_agility_dodge]
-class = living_weapon_melee
-from = agility
-to = dodge
-part = own
-perPoint = 0.02087
+[speed_runBonus]
+from = speed
+to = runBonus
+around = 5
+perPoint = 2
 
-[living_weapon_melee_bonus_agility_dodge]
-class = living_weapon_melee
-from = agility
-to = dodge
-part = bonus
-perPoint = 0.02087
-diminished = true
+[speed_meleeSpeed]
+from = speed
+to = meleeSpeed
+around = 5
+perPoint = 3
 
-[living_weapon_caster_intellect_mana]
-class = living_weapon_caster
-from = intellect
-to = maxMana
-perPoint = 1
+[speed_blowHaste]
+from = speed
+to = blowHaste
+around = 5
+perPoint = 3
 
-[living_weapon_caster_intellect_mana_above_20]
-class = living_weapon_caster
-from = intellect
-to = maxMana
-above = 20
-perPoint = 14
+[control_castHaste]
+from = control
+to = castHaste
+around = 5
+perPoint = 3
 
-[living_weapon_caster_agility_crit]
-class = living_weapon_caster
-from = agility
-to = meleeCrit
-perPoint = 0.0196
+[control_holdResist]
+from = control
+to = holdResist
+around = 5
+perPoint = 3
 
-[living_weapon_caster_intellect_crit]
-class = living_weapon_caster
-from = intellect
-to = spellCrit
-perPoint = 0.006
-
-[living_weapon_caster_own_agility_dodge]
-class = living_weapon_caster
-from = agility
-to = dodge
-part = own
-perPoint = 0.017043
-
-[living_weapon_caster_bonus_agility_dodge]
-class = living_weapon_caster
-from = agility
-to = dodge
-part = bonus
-perPoint = 0.017043
-diminished = true
-
-# The machine body has the same as the living weapon's melee.
-
-[machine_melee_agility_attack_power]
-class = machine_melee
-from = agility
-to = attackPower
-perPoint = 1
-
-[machine_melee_agility_crit]
-class = machine_melee
-from = agility
-to = meleeCrit
-perPoint = 0.012
-
-[machine_melee_own_agility_dodge]
-class = machine_melee
-from = agility
-to = dodge
-part = own
-perPoint = 0.02087
-
-[machine_melee_bonus_agility_dodge]
-class = machine_melee
-from = agility
-to = dodge
-part = bonus
-perPoint = 0.02087
-diminished = true
-
-# The living weapon's healer has the same as its caster.
-
-[living_weapon_healer_intellect_mana]
-class = living_weapon_healer
-from = intellect
-to = maxMana
-perPoint = 1
-
-[living_weapon_healer_intellect_mana_above_20]
-class = living_weapon_healer
-from = intellect
-to = maxMana
-above = 20
-perPoint = 14
-
-[living_weapon_healer_agility_crit]
-class = living_weapon_healer
-from = agility
-to = meleeCrit
-perPoint = 0.0196
-
-[living_weapon_healer_intellect_crit]
-class = living_weapon_healer
-from = intellect
-to = spellCrit
-perPoint = 0.006
-
-[living_weapon_healer_own_agility_dodge]
-class = living_weapon_healer
-from = agility
-to = dodge
-part = own
-perPoint = 0.017043
-
-[living_weapon_healer_bonus_agility_dodge]
-class = living_weapon_healer
-from = agility
-to = dodge
-part = bonus
-perPoint = 0.017043
-diminished = true
-
-# The machine body's caster has the same as the living weapon's.
-
-[machine_caster_intellect_mana]
-class = machine_caster
-from = intellect
-to = maxMana
-perPoint = 1
-
-[machine_caster_intellect_mana_above_20]
-class = machine_caster
-from = intellect
-to = maxMana
-above = 20
-perPoint = 14
-
-[machine_caster_agility_crit]
-class = machine_caster
-from = agility
-to = meleeCrit
-perPoint = 0.0196
-
-[machine_caster_intellect_crit]
-class = machine_caster
-from = intellect
-to = spellCrit
-perPoint = 0.006
-
-[machine_caster_own_agility_dodge]
-class = machine_caster
-from = agility
-to = dodge
-part = own
-perPoint = 0.017043
-
-[machine_caster_bonus_agility_dodge]
-class = machine_caster
-from = agility
-to = dodge
-part = bonus
-perPoint = 0.017043
-diminished = true
-
-# The curse user's melee has the same as the living weapon's.
-
-[curse_melee_agility_attack_power]
-class = curse_melee
-from = agility
-to = attackPower
-perPoint = 1
-
-[curse_melee_agility_crit]
-class = curse_melee
-from = agility
-to = meleeCrit
-perPoint = 0.012
-
-[curse_melee_own_agility_dodge]
-class = curse_melee
-from = agility
-to = dodge
-part = own
-perPoint = 0.02087
-
-[curse_melee_bonus_agility_dodge]
-class = curse_melee
-from = agility
-to = dodge
-part = bonus
-perPoint = 0.02087
-diminished = true
-
-# The curse user's caster has the same as the living weapon's.
-
-[curse_caster_intellect_mana]
-class = curse_caster
-from = intellect
-to = maxMana
-perPoint = 1
-
-[curse_caster_intellect_mana_above_20]
-class = curse_caster
-from = intellect
-to = maxMana
-above = 20
-perPoint = 14
-
-[curse_caster_agility_crit]
-class = curse_caster
-from = agility
-to = meleeCrit
-perPoint = 0.0196
-
-[curse_caster_intellect_crit]
-class = curse_caster
-from = intellect
-to = spellCrit
-perPoint = 0.006
-
-[curse_caster_own_agility_dodge]
-class = curse_caster
-from = agility
-to = dodge
-part = own
-perPoint = 0.017043
-
-[curse_caster_bonus_agility_dodge]
-class = curse_caster
-from = agility
-to = dodge
-part = bonus
-perPoint = 0.017043
-diminished = true
-
-# The psychic's caster has the same as the living weapon's.
-
-[psychic_caster_intellect_mana]
-class = psychic_caster
-from = intellect
-to = maxMana
-perPoint = 1
-
-[psychic_caster_intellect_mana_above_20]
-class = psychic_caster
-from = intellect
-to = maxMana
-above = 20
-perPoint = 14
-
-[psychic_caster_agility_crit]
-class = psychic_caster
-from = agility
-to = meleeCrit
-perPoint = 0.0196
-
-[psychic_caster_intellect_crit]
-class = psychic_caster
-from = intellect
-to = spellCrit
-perPoint = 0.006
-
-[psychic_caster_own_agility_dodge]
-class = psychic_caster
-from = agility
-to = dodge
-part = own
-perPoint = 0.017043
-
-[psychic_caster_bonus_agility_dodge]
-class = psychic_caster
-from = agility
-to = dodge
-part = bonus
-perPoint = 0.017043
-diminished = true
-
-# The same as the living weapon's caster has.
-
-[curse_healer_intellect_mana]
-class = curse_healer
-from = intellect
-to = maxMana
-perPoint = 1
-
-[curse_healer_intellect_mana_above_20]
-class = curse_healer
-from = intellect
-to = maxMana
-above = 20
-perPoint = 14
-
-[curse_healer_agility_crit]
-class = curse_healer
-from = agility
-to = meleeCrit
-perPoint = 0.0196
-
-[curse_healer_intellect_crit]
-class = curse_healer
-from = intellect
-to = spellCrit
-perPoint = 0.006
-
-[curse_healer_own_agility_dodge]
-class = curse_healer
-from = agility
-to = dodge
-part = own
-perPoint = 0.017043
-
-[curse_healer_bonus_agility_dodge]
-class = curse_healer
-from = agility
-to = dodge
-part = bonus
-perPoint = 0.017043
-diminished = true
-
-# The same as the living weapon's caster has.
-
-[psychic_support_intellect_mana]
-class = psychic_support
-from = intellect
-to = maxMana
-perPoint = 1
-
-[psychic_support_intellect_mana_above_20]
-class = psychic_support
-from = intellect
-to = maxMana
-above = 20
-perPoint = 14
-
-[psychic_support_agility_crit]
-class = psychic_support
-from = agility
-to = meleeCrit
-perPoint = 0.0196
-
-[psychic_support_intellect_crit]
-class = psychic_support
-from = intellect
-to = spellCrit
-perPoint = 0.006
-
-[psychic_support_own_agility_dodge]
-class = psychic_support
-from = agility
-to = dodge
-part = own
-perPoint = 0.017043
-
-[psychic_support_bonus_agility_dodge]
-class = psychic_support
-from = agility
-to = dodge
-part = bonus
-perPoint = 0.017043
-diminished = true
+[spirit_powerBonus]
+from = spirit
+to = powerBonus
+around = 5
+perPoint = 6

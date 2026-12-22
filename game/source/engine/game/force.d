@@ -112,7 +112,7 @@ void settleForces(World world)
         if (!world.ended && eligible(world, unit, force, trial))
         {
             unit.body_ = trial;
-            unit.thrown = force.onWall ? Thrown(force.onWall, force.by, force.velocity) : Thrown.init;
+            unit.thrown = Thrown(force.onWall, force.by, force.velocity);
             unit.recordStart();
         }
     }

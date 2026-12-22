@@ -1,6 +1,7 @@
 /// The living weapon's healer on the real rows. Amounts, steps and yards are worked out by hand.
 module engine.apps.studio.test.healer;
 
+import engine.apps.studio.test.rows : even;
 import engine.apps.studio.test.livingweapon : order, use;
 import engine.assets.content : Content;
 import engine.core.math : Vec3;
@@ -29,7 +30,7 @@ private enum graft = SpellId(108), thread = SpellId(109), cocoon = SpellId(110),
 private World team(ulong seed = 1, ClassId second = melee)
 {
     const content = Content.named("../..", "free");
-    const rules = new Rules(content.load!Tables);
+    const rules = new Rules(even(content.load!Tables));
     auto w = new World(rules, buildCollision(content.load!MapTables), rules.tables.matchModes[0].id, seed);
     foreach (i, class_; [healer, second, melee])
         w.spawn(class_, 80, 0, Body(Vec3(-6 + 3.0f * i, -3, 0), 0));
@@ -59,19 +60,16 @@ private void hurt(World w, UnitId who, int missing)
     w.unit(who).health = most(w, who) - missing;
 }
 
-unittest // Graft: 3,300 to 3,700, or half as much again. Never beyond full, and what is too much is told.
+unittest // Graft: 34,000, and 4% less with a Force of 4. Never beyond full, and what is too much is told. Healing is never critical.
 {
-    int criticals;
     foreach (seed; 1 .. 25)
     {
         auto w = team(seed);
-        hurt(w, friend, 10_000);
+        hurt(w, friend, 100_000);
         auto heals = run(w, 95, on(friend, graft));
         assert(heals.length == 1 && heals[0].source == me && heals[0].target == friend && !heals[0].periodic && !heals[0].tooMuch);
-        const critical = heals[0].outcome == Outcome.critical;
-        criticals += critical;
-        assert(critical ? heals[0].amount >= 4950 && heals[0].amount <= 5550 : heals[0].amount >= 3300 && heals[0].amount <= 3700, text(heals[0].amount));
-        assert(w.unit(friend).health == most(w, friend) - 10_000 + heals[0].amount);
+        assert(heals[0].outcome == Outcome.hit && heals[0].amount == 32_640, text(heals[0].amount));
+        assert(w.unit(friend).health == most(w, friend) - 100_000 + heals[0].amount);
         assert(!w.unit(friend).inCombat || w.unit(me).inCombat);
 
         w = team(seed);
@@ -80,7 +78,6 @@ unittest // Graft: 3,300 to 3,700, or half as much again. Never beyond full, and
         assert(again.length == 1 && again[0].amount == 1000 && again[0].tooMuch == heals[0].amount - 1000);
         assert(w.unit(friend).health == most(w, friend));
     }
-    assert(criticals > 0 && criticals < 24);
 }
 
 unittest // Whom it may help: oneself and friends, no enemy and nobody dead. Thread and the gift need somebody else.
@@ -98,13 +95,13 @@ unittest // Whom it may help: oneself and friends, no enemy and nobody dead. Thr
     assert(why(SpellId(65), third) == CastFailure.badTarget);
 }
 
-unittest // Thread: 450 every second, ten times. A second patient ends it for the first.
+unittest // Thread: 4,000 less 4% every second, ten times. A second patient ends it for the first.
 {
     auto w = team();
-    hurt(w, friend, 10_000);
-    hurt(w, third, 10_000);
+    hurt(w, friend, 100_000);
+    hurt(w, third, 100_000);
     auto heals = run(w, 605, on(friend, thread));
-    assert(heals.length == 10 && heals.map!(h => h.amount).sum == 4500 && heals[0].periodic && !has(w, friend, thread));
+    assert(heals.length == 10 && heals.map!(h => h.amount).sum == 38_400 && heals[0].periodic && !has(w, friend, thread));
 
     run(w, 1, on(friend, thread));
     run(w, 95);
@@ -125,14 +122,14 @@ unittest // It holds at 29 yards and tears beyond 30.
     assert(!has(w, friend, thread));
 }
 
-unittest // Cocoon: whole after five seconds it heals for 4,000.
+unittest // Cocoon: whole after five seconds it heals for 39,000 less 4%.
 {
     auto w = team();
-    hurt(w, friend, 10_000);
+    hurt(w, friend, 100_000);
     assert(!run(w, 299, on(friend, cocoon)).length && has(w, friend, cocoon));
     const heals = run(w, 11);
     assert(heals.length == 1 && heals[0].target == friend && heals[0].spell == shell);
-    assert(heals[0].amount == (heals[0].outcome == Outcome.critical ? 6000 : 4000));
+    assert(heals[0].amount == 37_440, text(heals[0]));
 }
 
 unittest // Broken it does not: a Slash from two yards.
@@ -158,7 +155,7 @@ unittest // The gift hands over what is left, not what there was, for its own ei
     foreach (ref aura; w.unit(me).auras)
         if (aura.spell == harden)
             left = &aura.effects[0].amount;
-    assert(*left == 4 * 1425);
+    assert(*left == 4 * 14_500);
     *left = 2000;
     run(w, 1, on(friend, gift));
     assert(!has(w, me, harden) && has(w, friend, given));
@@ -175,14 +172,14 @@ unittest // Overflow: 12,000 for the wounded together. Whoever is whole takes no
 {
     auto w = team();
     gain(w, w.unit(me), Power.strain, 100);
-    hurt(w, friend, 15_000);
-    hurt(w, me, 15_000);
-    hurt(w, enemy, 15_000);
+    hurt(w, friend, 150_000);
+    hurt(w, me, 150_000);
+    hurt(w, enemy, 150_000);
     const heals = run(w, 125, on(UnitId.init, overflow));
     assert(heals.length == 2, text(heals.length));
     foreach (ref heal; heals)
-        assert(heal.amount == (heal.outcome == Outcome.critical ? 9000 : 6000) && (heal.target == me || heal.target == friend));
-    assert(w.unit(enemy).health == most(w, enemy) - 15_000);
+        assert(heal.amount == 56_640 && (heal.target == me || heal.target == friend));
+    assert(w.unit(enemy).health == most(w, enemy) - 150_000);
 }
 
 unittest // Healing gives Strain: as much of 100 as it gave back of a whole life. What was too much gives none.
@@ -216,7 +213,7 @@ unittest // Two against two by the computer alone. The healer uses all it has, a
     enum caster = ClassId(4), machine = ClassId(5);
     bool[SpellId] used;
     const content = Content.named("../..", "free");
-    const rules = new Rules(content.load!Tables);
+    const rules = new Rules(even(content.load!Tables));
     foreach (mates; [[melee, melee, caster], [machine, melee, machine], [caster, healer, machine], [melee, healer, melee]])
     foreach (seed; 1 .. 4)
     {
@@ -228,7 +225,8 @@ unittest // Two against two by the computer alone. The healer uses all it has, a
             all ~= drill(w, seed * 4 + i, UnitId(i + 1));
         bool lives(uint a, uint b) => w.unit(UnitId(a)).alive || w.unit(UnitId(b)).alive;
         int steps;
-        while (lives(1, 2) && lives(3, 4))
+        // Two healers alone can go on for ever.
+        while (lives(1, 2) && lives(3, 4) && w.units.any!(u => u.alive && u.class_ != healer))
         {
             Command[] commands;
             foreach (i, ref partner; all)

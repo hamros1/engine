@@ -6,7 +6,7 @@ import engine.apps.studio.screen : hudOf, looksOf;
 import engine.apps.studio.sound : soundsOf;
 import engine.apps.studio.tables : LookTables, visualsOf;
 import engine.apps.studio.test.online : ofSpells, Pair;
-import engine.apps.studio.test.rows : castSteps, drawnAtRest, growthsLeft, lastingSteps;
+import engine.apps.studio.test.rows : castSteps, drawnAtRest, growthsLeft, heldSteps, lastingSteps;
 import engine.assets.content : Content;
 import engine.client.input.controls : Controls;
 import engine.client.sounds : SoundId, SoundGroup, SpellMoment;
@@ -21,6 +21,7 @@ import engine.game.events;
 import engine.game.unit : PowerPool, UnitId;
 import engine.scene.frame : Frame, Fill;
 import std.algorithm : any, count;
+import std.conv : text;
 import std.math : abs;
 
 private enum melee = ClassId(3), caster = ClassId(4);
@@ -192,19 +193,6 @@ unittest // The first bleed and crystal ticks come after three seconds. No repea
     }
 }
 
-unittest // On the same server step the second roll misses. Nothing grows on that player.
-{
-    auto pair = new Pair(false, melee, caster, 3, "free");
-    foreach (i; 0 .. 2)
-    {
-        pair.key(i, Key.tab);
-        pair.key(i, Key.digit2);
-    }
-    pair.run(45);
-    foreach (fight; pair.windows)
-        assert(!fight.visuals.ofSpells.length);
-}
-
 unittest // At 30 Hz the free hand release is frame 3. Movement and the target's slot can change in flight.
 {
     import engine.client.view.moves : Moves;
@@ -348,7 +336,7 @@ unittest // The launched ring stays at ten yards, independently of the size and 
     pair.run(36); // 52 frames, more than 100 + 300 + 400 ms
     foreach (fight; pair.windows)
         assert(!fight.visuals.active.length && fight.visuals.ofSpells.length == 1);
-    pair.run(lastingSteps(w, burst) - 45);
+    pair.run(heldSteps(w, first, burst) - 45);
     foreach (fight; pair.windows)
         assert(!fight.visuals.ofSpells.length);
 }
@@ -377,7 +365,7 @@ unittest // The spike follows the stun, the five coils the root.
             if (pin)
                 assert(state.row.riseMs == 80 && state.row.length == 2 && state.row.width == 0.5f);
         }
-        pair.run(lastingSteps(w, spell) - 8);     // six steps past the end, in both views
+        pair.run(heldSteps(pair.matches.stateOf(pair.connections[0].client.welcome.session), pin ? first : second, spell) - 8);     // six steps past the end, in both views
         foreach (fight; pair.windows)
         {
             if (pin)
@@ -394,6 +382,7 @@ unittest // The spike follows the stun, the five coils the root.
 
 unittest // Full consumption scatters plates. An unused shield fades at its end instead.
 {
+    static auto plates(F)(F fight) => fight.visuals.ofSpells.count!(s => s.spell == harden);     // Frenzy can come by luck
     foreach (hit; [false, true])
     {
         auto pair = new Pair(false, melee, caster, 3, "free");
@@ -417,7 +406,7 @@ unittest // Full consumption scatters plates. An unused shield fades at its end 
             pair.key(1, Key.digit1);
             pair.run(92);
             foreach (fight; pair.windows)
-                assert(fight.visuals.ofSpells.length == 1);
+                assert(plates(fight) == 1);
             pair.key(1, Key.digit3);
             pair.run(castSteps(view.world, view.own, beam) + 8);
         }
@@ -428,13 +417,13 @@ unittest // Full consumption scatters plates. An unused shield fades at its end 
             auto fx = fight.visuals;
             assert(fx.active.any!(v => v.row.kind == Kind.fragments && v.row.count == 24) == hit);
             if (hit)
-                assert(!fx.ofSpells.length);
+                assert(!plates(fight));
             else
                 assert(fx.ofSpells[0].fall == 300 && fx.ofSpells[0].fade < 1);
         }
         pair.run(30);
         foreach (fight; pair.windows)
-            assert(!fight.visuals.ofSpells.length && !fight.visuals.active.any!(v => !v.row.kind.isMatter));
+            assert(!plates(fight) && !fight.visuals.active.any!(v => !v.row.kind.isMatter));
     }
 }
 

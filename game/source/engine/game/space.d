@@ -118,7 +118,7 @@ MoveLimits limitsOf(const World world, const ref Unit unit) @safe
     MoveLimits limits = {
         held: hasAura(world, unit, AuraKind.stun) || hasAura(world, unit, AuraKind.root)
             || !unit.body_.travel.remaining && hasAura(world, unit, AuraKind.hold),
-        forward: (1 + up / 100) * slow,
+        forward: (1 + up / 100) * (1 + unit.stat(Stat.runBonus) / 100) * slow,
         backward: slow,
     };
     return limits;

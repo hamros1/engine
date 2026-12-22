@@ -32,8 +32,17 @@ Outcome rollSwing(World world, const ref Unit attacker, const ref Unit victim) @
         return Outcome.immune;
     const dualWield = world.rules.weapon(attacker.class_, Hand.off).length > 0;
     auto table = avoidance(world, attacker, victim, dualWield ? world.rules.combat.dualWieldMiss : 0);
-    table ~= Chance(Outcome.critical, attacker.stat(Stat.meleeCrit) - victim.stat(Stat.resilience));
-    return roll(world, table);
+    const earned = world.rules.combat.earnedCritFactor > 0;
+    if (!earned)
+        table ~= Chance(Outcome.critical, attacker.stat(Stat.meleeCrit) - victim.stat(Stat.resilience));
+    const outcome = roll(world, table);
+    return earned && outcome == Outcome.hit && isOpen(world, victim) ? Outcome.critical : outcome;
+}
+
+/// Ours. Stunned, or thrown through the air: the moment that a critical hit is earned.
+bool isOpen(const World world, const ref Unit unit) @safe
+{
+    return hasAura(world, unit, AuraKind.stun) || unit.body_.travel.remaining > 0 && unit.body_.travel.forced && unit.thrown.by != unit.id;
 }
 
 bool isImmune(const World world, const ref Unit unit, Schools schools) @safe
@@ -95,6 +104,8 @@ private double critTaken(const World world, const ref Unit target, Schools schoo
 /// For a friend there is only the question whether it is critical, and only for what heals at once. WoW: resilience does nothing here.
 Outcome rollHelp(World world, const ref Unit caster, const ref Unit target, const ref SpellDef spell) @safe
 {
+    if (world.rules.combat.earnedCritFactor)
+        return Outcome.hit;
     foreach (ref effect; world.rules.effectsOf(spell.id))
         if (effect.kind == EffectKind.heal)
         {
@@ -111,6 +122,8 @@ private bool isCritical(World world, const ref Unit caster, const ref Unit targe
         damages |= effect.kind == EffectKind.schoolDamage || effect.kind == EffectKind.weaponDamage;
     if (!damages)
         return false;
+    if (world.rules.combat.earnedCritFactor)
+        return isOpen(world, target);
     const base = caster.stat(spell.defense == Defense.melee ? Stat.meleeCrit : Stat.spellCrit);
     const chance = modified(world.rules, caster, spell, SpellProperty.critChance, base,
         stateOf(world, caster, target, spell)) + critTaken(world, target, spell.schools);

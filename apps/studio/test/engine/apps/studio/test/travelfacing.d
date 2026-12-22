@@ -70,7 +70,7 @@ unittest // Both players run east from a three and a half yard gap. Keep each li
             const pose = picture.units[target].pose;
             assert(world.now.number == 103 && picture.lastSnapshot == 99);
             assert(pose.travelling && pose.at.number == 99 && pose.position.x == start + 10.4375f);
-            assert(abs(self.body_.position.x - start - (8 + ran(world, 16))) < 0.00001);
+            assert(abs(self.body_.position.x - start - (8 + ran(world, 16, self.id))) < 0.00001);
             assert(world.unit(id).body_.position.x == start + 9.375f && reason == CastFailure.notFacing);
         }
         else if (expected)
@@ -310,11 +310,11 @@ unittest // A disputed press can arrive during an authoritative GCD the client n
         auto pair = new Pair(false, melee, caster, 3, "free");
         tap(pair, 0, Key.tab);
         tap(pair, 0, Key.digit1);
-        pair.run(48); // Server began a 60-tick global on the second step. 14 ticks remain.
+        pair.run(48); // Server began a 59-tick global on the second step. 13 ticks remain.
         auto link = pair.connections[0];
         auto server = pair.matches.stateOf(link.client.welcome.session);
         auto self = &server.unit(first);
-        assert(self.globalCooldownEnds.number == server.now.number + 14);
+        assert(self.globalCooldownEnds.number == server.now.number + 13);
         auto world = link.view.world;
         world.unit(first).globalCooldownEnds = world.now;
         contradict(pair);

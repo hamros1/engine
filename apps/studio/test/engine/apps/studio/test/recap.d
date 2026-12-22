@@ -73,7 +73,7 @@ unittest // A Beam stopped by Lash, a Bind, then the end. The caster still had H
     {
         const stopped = of(view, RecapLine.Kind.interrupted), held = of(view, RecapLine.Kind.held);
         assert(stopped.length == 1 && stopped[0].title == "Lash" && stopped[0].stopped == "Beam" && stopped[0].mine == (n == 1));
-        assert(held.length == 1 && held[0].title == "Bind" && held[0].amount == 4);
+        assert(held.length == 1 && held[0].title == "Bind" && abs(held[0].amount - 232 / 60f) < 0.01f);
         assert(abs(stopped[0].before - held[0].before - 0.5f) < 1e-4);      // 30 steps apart
         assert(view.lines[$ - 1].before < 0.02f);                           // the match ends a step later
     }
@@ -96,10 +96,10 @@ unittest // A bleed is one line with its sum, at its last tick. What is older th
         }
     }
     pass(600, use(one, 54), order(one, StopAttack()));
-    // 334 at once in step 1, and 638 in the steps 181, 361 and 541
+    // 2,288 at once in step 1, and 5,408 in the steps 181, 361 and 541
     auto view = recap.view(looks);
-    assert(view.lines.length == 2 && view.lines[0].amount == 334);
-    assert(view.lines[$ - 1].amount == 3 * 638 && view.lines[$ - 1].title == "Rend" && view.lines[$ - 1].mine);
+    assert(view.lines.length == 2 && view.lines[0].amount == 2288);
+    assert(view.lines[$ - 1].amount == 3 * 5408 && view.lines[$ - 1].title == "Rend" && view.lines[$ - 1].mine);
     pass(500);
     assert(recap.view(looks).lines.length == 1);
     pass(60);

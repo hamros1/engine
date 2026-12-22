@@ -61,7 +61,7 @@ unittest // The third counted blow uses the count up and bursts: 600 x 0.8675285
         foreach (hit; hits.filter!(h => h.spell == burst))
         {
             ++bursts;
-            assert(hit.amount == 520 || hit.outcome == Outcome.critical || !hit.outcome.landed, text(hit.amount));
+            assert(hit.amount == 4680, text(hit.amount));
         }
     }
     assert(blows >= 5 && bursts == blows / 3, text(blows, " ", bursts));
@@ -101,7 +101,7 @@ unittest // Frenzy repeats a blow for 400 x 0.86752855 = 347, for eight seconds.
         foreach (hit; play(w, 30, use(one, slash.value)).filter!(h => h.spell == frenzyBlade))
         {
             ++repeats;
-            assert(hit.amount == 347 || hit.outcome == Outcome.critical || !hit.outcome.landed, text(hit.amount));
+            assert(hit.amount == 3120, text(hit.amount));
         }
     }
     assert(repeats >= 3, text(repeats));
@@ -113,16 +113,16 @@ unittest // With the second engine a Strike heats nothing, and the machine runs 
 {
     foreach (lucky; [false, true])
     {
-        auto w = pair(machine, 3, caster, 2);
+        auto w = pair(machine, 3, caster, 5);
         if (lucky)
             trigger(w, w.unit(one), engine_, one);
         play(w, 1, use(one, strike.value));
         const heat = w.unit(one).powers[Power.heat].whole;
-        assert(lucky ? !heat : heat == 13, text(heat));         // 14 less a twelfth
+        assert(lucky ? !heat : heat == 13, text(heat, w.unit(one).powers[Power.heat], w.unit(one).stat(Stat.powerBonus)));         // 14 less a fourteenth
         if (!lucky)
             continue;
         import engine.game.space : limitsOf;
-        assert(abs(w.rules.movement.runSpeed * limitsOf(w, w.unit(one)).forward - 11.05f) < 0.01f);
+        assert(abs(w.rules.movement.runSpeed * limitsOf(w, w.unit(one)).forward - 11.713f) < 0.01f);
     }
 }
 
@@ -149,14 +149,14 @@ unittest // One that comes during a cast has not made it faster, so it keeps bot
     assert(on(w, one, weightless).length == 1 && on(w, one, weightless)[0].charges == 2);
 }
 
-unittest // Ruin: 400 + 0.075 x 4677 = 750 for the blades, who have no spell power, and two marks beside.
+unittest // Ruin: 11,000 and 4% more, and two marks beside.
 {
     auto w = pair(blader, 3, machine);
     trigger(w, w.unit(one), ruin, two);
     assert(marksOn(w, one, w.unit(two)) == 2);
     const hit = w.events.filter!(e => e.match!((const Damaged d) => d.spell == ruin, (const _) => false)).array;
     assert(hit.length == 1);
-    hit[0].match!((const Damaged d) { assert(d.amount == 750 || d.outcome == Outcome.critical || !d.outcome.landed, text(d.amount)); }, (const _) {});
+    hit[0].match!((const Damaged d) { assert(d.amount == 11_440, text(d.amount)); }, (const _) {});
 }
 
 unittest // Blur: 300 at once, and after 90 steps 1,100 along each of three lines, x 0.86752855 = 954. Whoever has left them takes nothing.
@@ -174,6 +174,6 @@ unittest // Blur: 300 at once, and after 90 steps 1,100 along each of three line
         hits = play(w, 40);
         assert(!w.zones.length && hits.count!(h => h.spell == blurHit) == (leaves ? 0 : 3), text(leaves, " ", hits.length));
         foreach (hit; hits.filter!(h => h.spell == blurHit))
-            assert(hit.amount == 954 || hit.outcome == Outcome.critical || !hit.outcome.landed, text(hit.amount));
+            assert(hit.amount == 9984, text(hit.amount));
     }
 }

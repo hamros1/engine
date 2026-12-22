@@ -42,7 +42,7 @@ unittest // Pin: 2 s, then 15 s in which the next one lasts half. Lash: 5 s, on 
         foreach (view; of(two))
         {
             assert(view.controls.length == 1 && view.controls[0].share == "1/2" && view.controls[0].left == 0);
-            assert(view.important.picture == "crystal-growth-blue.rgba" && view.important.total == 2 && view.important.left > 1);
+            assert(view.important.picture == "crystal-growth-blue.rgba" && abs(view.important.total - 2.12f) < 0.02f && view.important.left > 1);
         }
         while (server.unit(two).diminishing[0].active)
             pair.run(1);

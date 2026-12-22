@@ -2,7 +2,7 @@
 module engine.apps.studio.test.force;
 
 import engine.apps.studio.test.livingweapon : order, play, use;
-import engine.apps.studio.test.rows : castSteps, cooldownSteps, dashStep, growthsLeft, impaleHit, ran, stepsOf;
+import engine.apps.studio.test.rows : castSteps, cooldownSteps, dashStep, even, growthsLeft, impaleHit, ran, stepsOf;
 import engine.assets.content : Content;
 import engine.core.flags : Flags;
 import engine.core.math : Vec3;
@@ -27,10 +27,10 @@ private enum melee = ClassId(3), caster = ClassId(4);
 private enum first = UnitId(1), other = UnitId(2);
 private enum impale = SpellId(55), instant = SpellId(66), dash = SpellId(70);
 
-private World duel(ClassId attacker, ulong seed = 1, ClassId target = caster)
+private World duel(ClassId attacker, ulong seed = 1, ClassId target = caster, bool misses = false)
 {
     const content = Content.named("../..", "free");
-    const rules = new Rules(content.load!Tables);
+    const rules = new Rules(even(content.load!Tables, misses));
     auto world = new World(rules, buildCollision(content.load!MapTables), rules.tables.matchModes[0].id, seed);
     world.spawn(attacker, 80, 0, Body(Vec3(-3, -3, 0), 0));
     world.spawn(target, 80, 1, Body(Vec3(0, -3, 0), PI));
@@ -43,12 +43,12 @@ private void prepare(World w, UnitId attacker = first)
         trigger(w, w.unit(attacker), instant, attacker);
 }
 
-private void aura(World w, uint id)
+private void aura(World w, uint id, float shield = 5700)
 {
     const spell = w.rules.spell(SpellId(id));
     const effect = w.rules.effectsOf(spell.id)[$ - 1];
-    // Harden with four growths: 4 x 1,425.
-    applyAura(w, first, w.unit(other), spell, [AuraEffect(effect.id, id == 62 ? 5700 : effect.min)], 0);
+    // A shield of 5,700 is less than the hit.
+    applyAura(w, first, w.unit(other), spell, [AuraEffect(effect.id, id == 62 ? shield : effect.min)], 0);
 }
 
 private T[] events(T)(World w)
@@ -76,10 +76,10 @@ unittest // Both timings. One critical hit, including on the primary hit of an i
         assert(w.rules.forcesTarget(impale) && !w.rules.displacement(impale));
         assert(w.rules.effectsOf(impale).length == 1);
         const due = 1 + castSteps(w, first, impale);    // with the stacks it is an instant
-        const ready = 1 + stepsOf(w.rules.spell(impale).globalCooldownMs);
+        const ready = 1 + stepsOf(970);        // 1,000 ms, 3% less with a Speed of 6
         play(w, due, use(first, 55));
         assert(events!CastLaunched(w).length == 1 && events!SpellLanded(w).length == 1);
-        assert(events!Damaged(w)[0].amount == impaleHit(w, 737, true) && events!Damaged(w)[0].spell == impale);
+        assert(events!Damaged(w)[0].amount == impaleHit(w) && events!Damaged(w)[0].spell == impale);
         assert(a.powers[Power.growths].whole == growthsLeft(w, impale) && a.globalCooldownEnds == Tick(ready));
         assert(cooldownEnds(*a, w.rules.spell(impale)) == w.now + Ticks(cooldownSteps(w, impale)));
         assert(b.body_.position.x == x && b.body_.travel.remaining == 10 && b.body_.travel.forced);
@@ -91,7 +91,7 @@ unittest // Both timings. One critical hit, including on the primary hit of an i
         assert(whyNot(w, *a, SpellId(68), other, false) == CastFailure.none);   // 7 and 9.75 yards, at least 5
         assert(whyNot(w, *b, SpellId(69), first, false) == CastFailure.none); // the caster's has no minimum
         play(w, 1, order(other, Move(Vec3(0, 1, 0), PI)));
-        assert(!b.forcedStep && near(b.body_.position.y, -3 + ran(w, 1)));
+        assert(!b.forcedStep && near(b.body_.position.y, -3 + ran(w, 1, other)));
     }
 }
 
@@ -101,8 +101,6 @@ unittest // A hit and a shielded hit use the same dice whether or not the victim
     {
         auto control = Random(seed);
         control.below(10_000); // avoidance
-        control.below(10_000); // critical
-        control.next();        // main hand
         foreach (mode; ["ordinary", "shield", "root", "zero", "lethal", "stun"])
         {
             auto w = duel(melee);
@@ -116,8 +114,7 @@ unittest // A hit and a shielded hit use the same dice whether or not the victim
             w.random = Random(seed);
             auto hits = play(w, 1, use(first, 55), order(first, StopAttack()));
             assert(hits.length == 1 && hits[0].spell == impale);
-            // Seed 2 rolls 649 instead of 737, and no critical hit.
-            const amount = seed == 1 ? impaleHit(w, 737, true) : impaleHit(w, 649, false);
+            const amount = impaleHit(w, mode == "stun");
             assert(hits[0].amount + hits[0].absorbed + hits[0].overkill == amount);
             if (mode == "shield")
                 assert(hits[0].absorbed == (amount < 5700 ? amount : 5700));
@@ -127,16 +124,15 @@ unittest // A hit and a shielded hit use the same dice whether or not the victim
     }
 }
 
-unittest // Dodge, miss and school immunity all leave the victim in place.
+unittest // A miss and school immunity both leave the victim in place.
 {
-    foreach (mode; ["dodge", "miss", "immune"])
+    foreach (mode; ["miss", "immune"])
     {
-        auto w = duel(melee);
+        auto w = duel(melee, 1, caster, mode == "miss");
         prepare(w);
         if (mode == "immune") aura(w, 10);
-        w.random = Random(mode == "dodge" ? 14 : 644);
         play(w, 1, use(first, 55), order(first, StopAttack()));
-        const outcome = mode == "dodge" ? Outcome.dodge : mode == "miss" ? Outcome.miss : Outcome.immune;
+        const outcome = mode == "miss" ? Outcome.miss : Outcome.immune;
         assert(events!SpellLanded(w)[0].outcome == outcome);
         assert(!events!Damaged(w).length && !w.unit(other).body_.travel.serial);
         assert(w.unit(first).powers[Power.growths].whole == growthsLeft(w, impale));
@@ -153,7 +149,7 @@ unittest // The due queue comes first in odd steps, last in even ones. Either th
     foreach (offset; [0, 1])
     foreach (miss; [false, true])
     {
-        auto w = duel(melee);
+        auto w = duel(melee, 1, caster, miss);
         auto b = &w.unit(other);
         const length = castSteps(w, first, impale);
         play(w, offset);
@@ -161,7 +157,6 @@ unittest // The due queue comes first in odd steps, last in even ones. Either th
         play(w, length - 10, use(first, 55));
         play(w, 10, burst());
         assert(b.queued.request == 7 && !b.body_.travel.remaining);
-        w.random = Random(miss ? 644 : 1);
         play(w, 1);
         assert(!b.queued.spell && b.body_.position == Vec3(0, -3, 0));
         assert(b.body_.travel.serial == 1 && b.body_.travel.forced == !miss);
@@ -267,8 +262,8 @@ unittest // The first wall wins, and hits once. At a flush wall no motion is ins
         prepare(w);
         const hp = b.health;
         auto hits = play(w, 11, use(first, 55), order(first, StopAttack()));
-        // 1,200 x 0.86752855
-        assert(hits.length == 2 && hits[1].spell == SpellId(73) && hits[1].amount == 1041 && b.health == hp - hits[0].amount - 1041);
+        // 9,600 x 1.04
+        assert(hits.length == 2 && hits[1].spell == SpellId(73) && hits[1].amount == 9984 && b.health == hp - hits[0].amount - 9984);
         assert(near(b.body_.position.x, limit) && !b.body_.travel.remaining);
         assert(b.body_.travel.serial == (room ? 1 : 0));
     }
@@ -311,7 +306,7 @@ unittest // An absorbed hit adds no cast delay. The last legal finish precedes t
         play(w, 1, use(other, 59));
         const ending = b.cast_.ends;
         prepare(w);
-        aura(w, 62);
+        aura(w, 62, 50_000);
         play(w, cast(uint)(ending.number - w.now.number - due - 1));
         w.random = Random(2);
         play(w, 1, use(first, 55), order(first, StopAttack()));
@@ -331,7 +326,7 @@ unittest // A queued instant can arrive after either spec's competing Lunge retr
     foreach (offset; [0, 1])
     foreach (miss; [false, true])
     {
-        auto w = duel(melee, 1, who);
+        auto w = duel(melee, 1, who, miss);
         const anchor = w.spawn(melee, 80, 0, Body(Vec3(-10, -3, 0), 0));
         auto b = &w.unit(other);
         const lunge = who == melee ? SpellId(68) : SpellId(69);
@@ -341,7 +336,6 @@ unittest // A queued instant can arrive after either spec's competing Lunge retr
         b.uses[lunge] = Stored(0, due);
         play(w, 8 + offset, use(first, 55), order(other, UseSpell(lunge, anchor, 8)));
         assert(w.unit(first).queued.spell == impale && b.queued.request == 8);
-        w.random = Random(miss ? 644 : 1);
         play(w, 1);
         assert(!b.queued.spell && b.body_.travel.serial == 1 && b.body_.travel.forced == !miss);
         assert(cooldownEnds(*b, w.rules.spell(lunge)) == (miss ? due + Ticks(cooldownSteps(w, lunge)) : Tick.init));
@@ -382,7 +376,7 @@ unittest // A flush wall blocks the throw and leaves the queued escape legal.
         play(w, 10, burst());
         assert(b.queued.request == 7);
         play(w, 1);
-        assert(events!Damaged(w)[0].amount == impaleHit(w, 737, true) && b.body_.travel.request == 7);
+        assert(events!Damaged(w)[0].amount == impaleHit(w) && b.body_.travel.request == 7);
         assert(!b.body_.travel.forced && b.body_.travel.serial == 1);
         play(w, 1);
         assert(near(b.body_.position.y, -3 + dashStep(w)));
@@ -442,7 +436,7 @@ unittest // Both rotations, one attack roll and one payment for an actual due im
     foreach (offset; [0, 1])
     foreach (miss; [false, true])
     {
-        auto w = duel(melee, 1, caster);
+        auto w = duel(melee, 1, caster, miss);
         auto a = &w.unit(first), b = &w.unit(other);
         const x = 0f;
         a.body_.position.x = x - 3;
@@ -468,16 +462,13 @@ unittest // Both rotations, one attack roll and one payment for an actual due im
         assert(b.queued.request == 7 && a.powers[Power.growths].whole == 4);
         foreach (ref hand; a.swings)
             hand.left = 1; // No white swing due on this step.
-        auto expected = Random(miss ? 644 : 1);
+        auto expected = Random(1);
         w.random = expected;
         expected.below(10_000); // avoidance
-        if (!miss)
-            expected.below(10_000); // critical
-        expected.next(); // aim snapshots main-hand damage even on a miss
         play(w, 1);
         const landed = events!SpellLanded(w);
         assert(w.now == due && !b.queued.request && !a.queued.spell && !a.isCasting);
-        assert(landed.length == 1 && landed[0].outcome == (miss ? Outcome.miss : Outcome.critical));
+        assert(landed.length == 1 && landed[0].outcome == (miss ? Outcome.miss : Outcome.hit));
         assert(events!Damaged(w).length == !miss && w.random == expected);
         assert(a.powers[Power.growths].whole == growthsLeft(w, impale));
         assert(cooldownEnds(*a, w.rules.spell(impale)) == due + Ticks(cooldownSteps(w, impale)));

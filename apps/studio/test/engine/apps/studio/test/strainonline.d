@@ -124,7 +124,7 @@ unittest // Return to a live match with an existing bleed, an exact owner value 
                     assert(amount > 50 && amount < 75);
                     assert(m.secondary == (who.value == m.unit ? amount : 50));
                     if (m.unit == 2)
-                        assert(m.auras.any!(a => a.spell == 54 && a.tickDamage == 638));
+                        assert(m.auras.any!(a => a.spell == 54 && a.tickDamage == 5408));
                     ++seen;
                 }
             assert(seen == 2);

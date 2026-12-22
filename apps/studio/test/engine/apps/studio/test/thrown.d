@@ -1,6 +1,7 @@
 /// What the thrown player sees of a throw which arrives with most of its way gone.
 module engine.apps.studio.test.thrown;
 
+import engine.apps.studio.test.rows : even;
 import engine.assets.content : Content;
 import engine.client.predict.moving : Mover;
 import engine.core.flags : Flags;
@@ -16,7 +17,7 @@ import std.math : abs;
 unittest // Impale's throw glides. The same distance without a path is a correction, and shown at once.
 {
     const content = Content.named("../..", "free");
-    const rules = new Rules(content.load!Tables);
+    const rules = new Rules(even(content.load!Tables));
     const map = buildCollision(content.load!MapTables);
     const effect = rules.effectsOf(SpellId(55))[0];
     assert(effect.travelDistance == 5 && effect.travelSpeed == 30); // half a yard a step, ten steps

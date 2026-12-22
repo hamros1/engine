@@ -4,6 +4,7 @@ module engine.game.defs;
 import engine.core.flags : Flags;
 import engine.core.ids : Id;
 import engine.core.table : Key, MaxLength, Numbered, Optional, Ref, Table;
+public import engine.game.statdefs;
 
 alias ClassId = Id!"class";
 alias SpellId = Id!"spell";
@@ -23,26 +24,7 @@ enum Power : ubyte { mana, energy, strain, growths, heat, spite, pressure }
 /// What can avoid a spell.
 enum Defense : ubyte { none, magic, melee }
 
-enum Mechanic : ubyte { none, stun, root, snare, bleed }
-
-/// In the order in which they are computed: a conversion may only lead from one layer to a later one.
-enum Stat : ubyte
-{
-    strength, agility, stamina, intellect, spirit,
-    hitRating, critRating, hasteRating, resilienceRating,
-    attackPower, spellPower,
-    maxHealth, maxMana, armour, meleeHit, spellHit, meleeCrit, spellCrit,
-    meleeSpeed, castSpeed, dodge, parry, resilience,
-}
-
-ubyte layerOf(Stat stat) pure nothrow @nogc @safe
-{
-    if (stat <= Stat.spirit)
-        return 0;
-    if (stat <= Stat.resilienceRating)
-        return 1;
-    return stat <= Stat.spellPower ? 2 : 3;
-}
+enum Mechanic : ubyte { none, stun, root, snare, bleed, silence }
 
 @Table("classes") struct ClassDef
 {
@@ -71,7 +53,10 @@ ubyte layerOf(Stat stat) pure nothrow @nogc @safe
     float spiritFactor = 0;     /// per second: this times spirit times the root of intellect
     uint pauseAfterSpendMs;     /// the part from spirit stops for this long after spending
     bool startsEmpty;           /// ours
+    Flows flows;                /// ours: what the stat powerBonus makes faster
 }
+
+enum Flows : ubyte { never, gained, cooling }
 
 /// Ours. From so much of a class's power on, its unit has the aura of a spell. Only the highest step that is reached counts.
 @Table("power_steps") struct PowerStepDef
@@ -81,47 +66,6 @@ ubyte layerOf(Stat stat) pure nothrow @nogc @safe
     uint from;
     @Ref!SpellDef SpellId spell;
     bool empties;               /// it goes off once instead, and the power is gone
-}
-
-/// A class's own value of one stat at one level, without gear.
-@Table("class_stats") struct ClassStatDef
-{
-    @Key @Numbered uint id;
-    @Ref!ClassDef ClassId class_;
-    ubyte level;
-    Stat stat;
-    float value = 0;
-}
-
-enum StatPart : ubyte { all, own, bonus }
-
-@Table("stat_conversions") struct StatConversionDef
-{
-    @Key @Numbered uint id;
-    @Optional @Ref!ClassDef ClassId class_;     /// 0: every class
-    Stat from, to;
-    StatPart part;              /// own: the class's value only. bonus: the rest
-    float above = 0;            /// counts only what exceeds this
-    float perPoint = 0;
-    bool diminished;            /// goes through the class's row in stat_limits
-}
-
-/// Diminished gains x become limit * x / (x + limit * k).
-@Table("stat_limits") struct StatLimitDef
-{
-    @Key @Numbered uint id;
-    @Ref!ClassDef ClassId class_;
-    Stat stat;
-    float limit = 0, k = 1;
-}
-
-/// Stands in for equipment until there are items.
-@Table("loadout_stats") struct LoadoutStatDef
-{
-    @Key @Numbered uint id;
-    @Ref!ClassDef ClassId class_;
-    Stat stat;
-    float value = 0;
 }
 
 enum Hand : ubyte { main, off }
@@ -243,6 +187,7 @@ enum AuraKind : ubyte
     modDamageTakenPercent, modCritTaken, modOffHandDamagePercent, modPowerRegenPercent,
     treatsFrozen,       /// the next spells in affects find every target frozen. Each uses a charge
     modAutoAttackDamagePercent,     /// ours, both hands
+    modHealingDonePercent,          /// aura 136
     hold,                           /// ours: no step of its own, but what moves it already goes on. Not a root
     modCritDamagePercent,           /// aura 163, the whole critical hit in the named schools
     periodicTrigger,                /// aura 23: its unit sets off triggerSpell in every period
@@ -438,6 +383,8 @@ enum ProcOn : ubyte { spell, mainHand, offHand, periodic, broken, expired, full 
     uint globalCooldownMinMs;
     float projectileDistanceMin = 0;
     float refundShare = 0;
+    float earnedCritFactor = 0; /// ours: instead of dice, a direct hit is critical by this factor on whoever is stunned or thrown. 0: as in WoW
+    float hitSpread = 0;        /// ours: each direct hit and heal differs by up to so many percent
     ubyte comboPointsMax;
     float stealthDetection = 0, stealthYardsPerPoint = 0, stealthRangeMax = 0;
 }

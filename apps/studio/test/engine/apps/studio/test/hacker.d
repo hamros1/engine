@@ -35,13 +35,13 @@ private World pair(ClassId other = melee, ulong seed = 1)
 
 private CastFailure why(World w, SpellId spell, UnitId who = one, UnitId whom = two) => whyNot(w, w.unit(who), spell, whom, false);
 
-unittest // The wire: six ticks of 250 + 0.12 x 2984 = 608 in three seconds. Never critical.
+unittest // The wire: six ticks of 6,000 in three seconds. Never critical.
 {
     auto w = pair;
     const hits = play(w, 185, use(one, wire.value));
     assert(hits.length == 6, text(hits.length));
     foreach (ref hit; hits)
-        assert(hit.periodic && abs(hit.amount - 608) <= 1, text(hit.amount));
+        assert(hit.periodic && hit.amount == 6000, text(hit.amount));
     assert(!heldBy(w, one).spell && !has(w, two, wire));
 }
 
@@ -192,7 +192,7 @@ unittest // System Crash needs 75 Heat, takes it all, and holds whoever is withi
     assert(why(w, SpellId(65), two, one) == CastFailure.none);
 }
 
-unittest // 75 Heat is enough although it cools during the cast, and it never goes below nothing. A miss does not light the oil.
+unittest // 75 Heat is enough although it cools during the cast, and it never goes below nothing. Overload lights the oil.
 {
     auto w = pair(caster);
     gain(w, w.unit(one), Power.heat, 75);
@@ -200,18 +200,14 @@ unittest // 75 Heat is enough although it cools during the cast, and it never go
     play(w, 121);
     assert(has(w, two, crash) && w.unit(one).powers[Power.heat].whole == 0 && w.unit(one).powers[Power.heat].parts >= 0);
 
-    int misses;
-    foreach (seed; 1 .. 120)
+    foreach (seed; 1 .. 12)
     {
         w = pair(melee, seed);
         play(w, 1, use(one, oil.value));
         w.unit(one).globalCooldownEnds = w.now;
         const hits = play(w, 1, use(one, overload.value));
-        const missed = !hits.any!(h => h.spell == overload && h.amount + h.absorbed > 0);
-        misses += missed;
-        assert(w.zones.length == missed && hits.any!(h => h.spell == fire) <= !missed, text(seed));
+        assert(hits.any!(h => h.spell == overload && h.amount > 0) && !w.zones.length && hits.any!(h => h.spell == fire), text(seed));
     }
-    assert(misses);
 }
 
 unittest // Blind, one reaches nobody beyond eight yards with what goes all around, either. The field holds behind a wall.

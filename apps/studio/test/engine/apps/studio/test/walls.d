@@ -1,6 +1,7 @@
 /// A wall that stops a throw, and the grab of Overgrowth. The numbers are worked out by hand.
 module engine.apps.studio.test.walls;
 
+import engine.apps.studio.test.rows : even, ran;
 import engine.apps.studio.test.livingweapon : duel, order, play, use;
 import engine.assets.content : Content;
 import engine.core.math : length, Vec3;
@@ -45,7 +46,7 @@ private World furnished()
     map.solids ~= MapSolidDef(100, SolidKind.box, Vec3(14, 0, 0), Vec3(6, 6, 3));
     map.solids ~= MapSolidDef(101, SolidKind.box, Vec3(0, 12, 0), Vec3(8, 4, 0.8f));
     map.waters ~= MapWaterDef(1, Vec3(-16, -3, 0), Vec3(-12, 3, 3));
-    const rules = new Rules(content.load!Tables);
+    const rules = new Rules(even(content.load!Tables));
     auto w = new World(rules, buildCollision(map), rules.tables.matchModes[0].id, 1);
     w.spawn(melee, 80, 0, Body.init);
     w.spawn(caster, 80, 1, Body.init);
@@ -70,7 +71,7 @@ unittest // The pillar and an edge too high to step on are walls. Open ground, a
         assert(walls.length == place.hits, place.name);
         assert(stunned(w) == place.hits, place.name);
         if (place.hits)
-            assert(walls[0].source == one && walls[0].amount == 1041, place.name);  // 1,200 x 0.86752855
+            assert(walls[0].source == one && walls[0].amount == 9984, place.name);  // 9,600 x 1.04
         else
             assert(length(w.unit(two).body_.position - place.at) > 0.5f, text(place.name, w.unit(two).body_.position));
     }
@@ -87,13 +88,13 @@ unittest // One second, in the same group as Pin: the next stun lasts half as lo
             removeAuras(w, w.unit(two), AuraEnd.removed, (const ref aura) => aura.spell == pin);
         }
         const walls = throwAt(w, Vec3(-10, 6, 0), Vec3(1, 0, 0), 12);
-        assert(walls.length == 1 && w.unit(two).auras[$ - 1].length == Ticks(pinFirst ? 30 : 60));
+        assert(walls.length == 1 && w.unit(two).auras[$ - 1].length == Ticks(pinFirst ? 29 : 58));
         if (pinFirst)
             continue;
-        play(w, 60);
+        play(w, 58);
         assert(!stunned(w));
         trigger(w, w.unit(one), pin, two);
-        assert(w.unit(two).auras[$ - 1].length == Ticks(60));
+        assert(w.unit(two).auras[$ - 1].length == Ticks(58));
     }
 }
 
@@ -121,7 +122,7 @@ unittest // Open Core does the same.
     w.unit(two).body_.position = Vec3(-10, 6, 0);
     w.unit(one).body_.position = Vec3(-18, 6, 0);
     w.unit(one).powers[Power.strain].parts = 100 * powerUnit;
-    play(w, 196, use(one, 72));
+    play(w, 189, use(one, 72));
     assert(w.unit(two).body_.travel.forced);
     const hits = play(w, 8);
     assert(hits.length == 1 && hits[0].spell == wall && stunned(w));
@@ -167,8 +168,8 @@ unittest // From 8 to 20 yards, once, as far as an arm. 30 yards a second, so 10
 unittest // Whoever runs is caught at the first look beyond 8 yards, one in 6 steps. A pillar between them saves, and a root only waits.
 {
     auto w = grown(7);
-    play(w, 9, order(two, Move(Vec3(1, 0, 0), 0)));     // 8.5 yards a second
-    assert(!w.unit(two).body_.travel.forced && abs(gap(w) - 8.275f) < 0.001f);
+    play(w, 9, order(two, Move(Vec3(1, 0, 0), 0)));     // 8.5 yards a second, and 2% more or less with each point of Speed
+    assert(!w.unit(two).body_.travel.forced && abs(gap(w) - 7 - ran(w, 9, two)) < 0.001f);
     play(w, 6);
     assert(w.unit(two).body_.travel.forced);
 

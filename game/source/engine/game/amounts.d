@@ -5,7 +5,7 @@ import engine.core.flags : Flags;
 import engine.core.random : Random;
 import engine.game.auras : durationMs;
 import engine.game.defs;
-import engine.game.modifiers : damageDoneFactor, modified;
+import engine.game.modifiers : damageDoneFactor, healingDoneFactor, modified;
 import engine.game.rules : Rules;
 import engine.game.unit : Unit;
 import engine.game.world : World;
@@ -44,12 +44,21 @@ AmountRange weaponRange(const Rules rules, const ref Unit unit, Hand hand, bool 
 double amountOf(World world, const ref Unit caster, const ref SpellDef spell, const ref SpellEffectDef effect,
     ubyte points, Flags!TargetState state)
 {
-    return amountOf(world.rules, caster, spell, effect, points, state, (lo, hi) => between(world.random, lo, hi), false);
+    const amount = amountOf(world.rules, caster, spell, effect, points, state, (lo, hi) => between(world.random, lo, hi), false);
+    const direct = effect.kind == EffectKind.schoolDamage || effect.kind == EffectKind.weaponDamage || effect.kind == EffectKind.heal;
+    return direct ? spread(world, amount) : amount;
+}
+
+/// Each hit is a little different from the one before.
+private double spread(World world, double amount)
+{
+    const share = world.rules.combat.hitSpread / 100;
+    return share ? between(world.random, amount * (1 - share), amount * (1 + share)) : amount;
 }
 
 double weaponDamage(World world, const ref Unit unit, Hand hand, bool normalized)
 {
-    return weaponDamage(world.rules, unit, hand, normalized, (lo, hi) => between(world.random, lo, hi));
+    return spread(world, weaponDamage(world.rules, unit, hand, normalized, (lo, hi) => between(world.random, lo, hi)));
 }
 
 uint periods(const ref SpellDef spell, const ref SpellEffectDef effect, ubyte points)
@@ -79,6 +88,8 @@ private double amountOf(const Rules rules, const ref Unit caster, const ref Spel
             return amount;
         amount += weaponDamage(rules, caster, Hand.main, true, roll);
     }
+    else if (effect.kind == EffectKind.heal || effect.aura == AuraKind.periodicHeal || effect.aura == AuraKind.healWhenHit)
+        return amount * healingDoneFactor(rules, caster);
     else if (effect.kind != EffectKind.schoolDamage && !periodic)
         return effect.aura == AuraKind.speedDown ? modified(rules, caster, spell, SpellProperty.slow, amount) : amount;
     amount *= damageDoneFactor(rules, caster, spell.schools);
@@ -159,7 +170,7 @@ AmountRange baseAuraAmount(const Rules rules, const ref SpellDef spell, const re
         if (rules.isPassive(other.spell))
             continue;
         if (other.aura == AuraKind.modStat || other.aura == AuraKind.modStatPercent)
-            enforce(!(effect.attackPowerShare && depends(other.stat, Stat.attackPower))
+            enforce(!depends(other.stat, Stat.forceBonus) && !(effect.attackPowerShare && depends(other.stat, Stat.attackPower))
                 && !(effect.spellPowerShare && depends(other.stat, Stat.spellPower)), "variable caster power");
     }
     return amountRange(rules, source, spell, effect, 0, Flags!TargetState.init);

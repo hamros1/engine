@@ -29,7 +29,7 @@ private bool has(World w, UnitId who, SpellId spell) => w.unit(who).auras.any!(a
 
 private World ready(int points = 0, float apart = 3)
 {
-    auto w = duel(machine, 2, melee);      // no Second Engine with this seed
+    auto w = duel(machine, 5, melee);      // no Second Engine with this seed
     w.unit(two).body_.position.x = w.unit(one).body_.position.x + apart;
     assert(heat(w) == 0);
     if (points)
@@ -41,7 +41,7 @@ unittest // Fourteen for a Strike, and five a second go away again. Never below 
 {
     auto w = ready();
     play(w, 1, use(one, strike.value), order(one, StopAttack()));
-    assert(heat(w) == 13);              // 14 less a twelfth
+    assert(heat(w) == 13, text(w.unit(one).powers[Power.heat], w.unit(one).powers[Power.heat].spentAt, w.events));              // 14 less a fourteenth: 5 a second, and 12% slower with a Spirit of 3
     play(w, 59);
     assert(heat(w) == 9);
     play(w, 60 * 4);
@@ -54,9 +54,9 @@ unittest // A step at 25, 50 and 75: a tenth faster each. Only the highest count
     {
         auto w = ready(points);
         play(w, 1);
-        assert(abs(limitsOf(w, w.unit(one)).forward - (1 + share / 100f)) < 1e-6, text(points));
-        assert(timesOf(w, w.unit(one), w.rules.spell(strike)).globalMs == 1000 - 10 * share);
-        assert(abs(w.unit(one).stat(Stat.meleeSpeed) - 100 - share) < 1e-3);
+        assert(abs(limitsOf(w, w.unit(one)).forward - 1.06f * (1 + share / 100f)) < 1e-5, text(points));
+        assert(timesOf(w, w.unit(one), w.rules.spell(strike)).globalMs == [0: 910, 10: 819, 20: 728, 30: 700][share]);      // 9% less with a Speed of 8, but never under 0.7 s
+        assert(abs(w.unit(one).stat(Stat.meleeSpeed) - 109 * (1 + share / 100.0)) < 1e-3);
         assert(w.unit(one).auras.count!(a => a.spell.value >= 105 && a.spell.value <= 107) == (share > 0));
     }
     auto w = ready(26);
@@ -70,7 +70,7 @@ unittest // At a hundred: empty, half as fast and helpless for 180 steps, also w
 {
     auto w = ready(95);
     play(w, 1, use(one, strike.value));
-    assert(heat(w) == 0 && has(w, one, overheated) && abs(limitsOf(w, w.unit(one)).forward - 0.5f) < 1e-6);
+    assert(heat(w) == 0 && has(w, one, overheated) && abs(limitsOf(w, w.unit(one)).forward - 0.53f) < 1e-5);
     foreach (id; [strike, vent, reboot, SpellId(70)])
         assert(whyNot(w, w.unit(one), id, two, false) != CastFailure.none);
     assert(whyNot(w, w.unit(one), reboot, two, false) == CastFailure.lockedOut);
@@ -85,7 +85,7 @@ unittest // Overdrive takes 75 or more. 480 steps without heat, half as fast aga
     assert(whyNot(w, w.unit(one), overdrive, two, false) == CastFailure.notEnoughPower);
     gain(w, w.unit(one), Power.heat, 10);
     play(w, 1, use(one, overdrive.value));
-    assert(heat(w) == 0 && abs(limitsOf(w, w.unit(one)).forward - 1.5f) < 1e-6);
+    assert(heat(w) == 0 && abs(limitsOf(w, w.unit(one)).forward - 1.59f) < 1e-5);
     assert(timesOf(w, w.unit(one), w.rules.spell(strike)).globalMs == 700);        // half of a second, but never under 0.7 s
     play(w, 1, use(one, strike.value));
     assert(heat(w) == 0);
@@ -108,7 +108,7 @@ unittest // Vent: 30 for each point, within 8 yards, and two seconds of a fifth 
         play(w, 120);
         assert(!has(w, one, vent));
     }
-    assert(abs(dealt[0] - 900) <= 1 && abs(dealt[1] - 1800) <= 1, text(dealt));
+    assert(dealt == [10_920, 21_840], text(dealt));
     auto w = ready(60, 8.1f);
     assert(!play(w, 1, use(one, vent.value)).length);
     assert(whyNot(w, w.unit(one), vent, two, false) != CastFailure.none);
@@ -134,7 +134,7 @@ unittest // Through the target to six yards behind it. Everybody within two yard
     assert(abs(w.unit(one).body_.position.x - 6) < 0.01f && !w.unit(one).rush.spell);
     foreach (id, times; [2: 1, 3: 1, 4: 0, 5: 0])
         assert(hits.count!(h => h.target == UnitId(id) && h.spell == rushHit) == times, text(id));
-    assert(!has(w, one, wall) && heat(w) == 16);         // 20, and 40 steps at a twelfth
+    assert(!has(w, one, wall) && heat(w) == 17);         // 20, and 40 steps at a fourteenth
 }
 
 unittest // Steering back stops it at once and costs 15. A key that was down from the start works from the sixth step on.
@@ -180,7 +180,7 @@ unittest // Reboot takes slows and roots away, and leaves a stun.
     trigger(w, w.unit(two), SpellId(92), one);
     assert(limitsOf(w, w.unit(one)).held);
     play(w, 1, use(one, reboot.value));
-    assert(!limitsOf(w, w.unit(one)).held && limitsOf(w, w.unit(one)).forward == 1);
+    assert(!limitsOf(w, w.unit(one)).held && abs(limitsOf(w, w.unit(one)).forward - 1.06f) < 1e-5);
     auto other = ready();
     trigger(other, other.unit(two), SpellId(61), one);
     assert(whyNot(other, other.unit(one), reboot, two, false) == CastFailure.stunned);

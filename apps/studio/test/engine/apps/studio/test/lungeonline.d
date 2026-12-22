@@ -236,7 +236,7 @@ unittest // A reliable grounded start displaces one flight. Its lost press is st
             assert(owner.state.body_.travel.remaining == (afterEnd ? 0 : 3), context);
             submit(Key.digit1, 2, 53);
             const left = picture.casts.shown.globalLeft(link.client.nowMs);
-            assert(independent ? left == 0 : abs(left - 1000) < 1e-9, context);
+            assert(independent ? left == 0 : abs(left - 970) < 1e-9, context);
 
             const late = covered + 1;
             const recovered = predict(world.map, world.rules.movement, server, MoveInput(late, jump));

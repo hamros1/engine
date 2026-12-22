@@ -31,7 +31,7 @@ void gain(World world, ref Unit unit, Power power, int amount) @safe
     if (still(world, unit, power))
         return;
     const before = unit.powers[power].whole;
-    addParts(world, unit, power, amount * powerUnit);
+    addParts(world, unit, power, cast(long)(amount * powerUnit * flow(world.rules, unit, power, Flows.gained)));
     world.emit(PowerGained(unit.id, power, unit.powers[power].whole - before));
 }
 
@@ -86,7 +86,7 @@ private void award(World world, ref Unit unit, Power power, long points, int hea
     const cap = world.maximumOf(unit, power) * powerUnit;
     if (!points || pool.parts >= cap)
         return;
-    *pool = credited(*pool, points, health, cap);
+    *pool = credited(*pool, cast(long)(points * flow(world.rules, unit, power, Flows.gained)), health, cap);
     if (pool.whole > before)
         world.emit(PowerGained(unit.id, power, pool.whole - before));
 }
@@ -124,7 +124,7 @@ void regenerate(World world, ref Unit unit) @safe
     double perSecond = def.perSecond;
     if (unit.powers[power].spentAt + fromMs(def.pauseAfterSpendMs) <= world.now)
         perSecond += def.spiritFactor * unit.stat(Stat.spirit) * sqrt(unit.stat(Stat.intellect));
-    perSecond *= regenFactor(world.rules, unit, power);
+    perSecond *= regenFactor(world.rules, unit, power) * flow(world.rules, unit, power, Flows.cooling);
     addParts(world, unit, power, cast(long)(perSecond * powerUnit / ticksPerSecond));
 }
 
@@ -160,6 +160,12 @@ void tellPoints(const World world, ref Unit unit, Power power, int whole, Tick n
     unit.powers[power].parts = whole * powerUnit;
     if (next > world.now && world.rules.powers[power].pointMs)
         unit.powers[power].parts += max(0, powerUnit - partsIn(world, unit, power, 1000.0 / ticksPerSecond) * (next - world.now).count);
+}
+
+/// The stat powerBonus, for a power whose rows say that it counts there.
+private double flow(const Rules rules, const ref Unit unit, Power power, Flows way) @safe
+{
+    return rules.powers[power].flows == way ? max(0.0, 1 + unit.stat(Stat.powerBonus) / 100) : 1;
 }
 
 private double regenFactor(const Rules rules, const ref Unit unit, Power power) @safe

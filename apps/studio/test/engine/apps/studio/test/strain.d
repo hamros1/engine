@@ -15,6 +15,7 @@ import engine.game.step : CancelAura, StopAttack;
 import engine.game.unit;
 import engine.game.world : World;
 import std.conv : text;
+import std.math : isClose;
 
 private enum melee = ClassId(3), caster = ClassId(4);
 private enum one = UnitId(1), two = UnitId(2);
@@ -36,7 +37,7 @@ unittest // A round begins at 50 for both, and everybody can see it.
         auto world = duel(who, 1, caster);
         foreach (unit; [one, two])
             assert(stock(world, unit) == 50 && stock(world, unit, false) == 50);
-        lose(world, two, 13_477);   // half of 26,953
+        lose(world, two, 160_000);   // 53% of 300,000, and 6% less with a Spirit of 4
         assert(stock(world, one) == 100 && stock(world, two) == 100);
     }
 }
@@ -53,15 +54,16 @@ private int stock(World world, UnitId who, bool owner = true)
 }
 
 unittest // Whole points for the owner, reached quarters for others. A single point of damage can cross a threshold.
+// With a Spirit of 4 a point comes from 300,000 / 94 = 3,191.5 damage on the caster, and from 3,404.3 on the melee.
 {
     auto world = empty(melee, 1, caster);
     assert(stock(world, one) == 0 && stock(world, two) == 0);
-    lose(world, two, 6738);
+    lose(world, two, 79_787);   // 24.99993
     assert(stock(world, one) == 24 && stock(world, one, false) == 0);
     lose(world, two, 1);
     assert(stock(world, two) == 25 && stock(world, two, false) == 25);
-    lose(world, two, 6737);
-    lose(world, one, 14717); // 50% + 13,476 / 26,953
+    lose(world, two, 79_786);
+    lose(world, one, 170_213);  // 49.99985 + 50.00007
     assert(stock(world, one) == 99 && stock(world, two, false) == 75);
     assert(whyNot(world, world.unit(one), transform, UnitId.init, false) == CastFailure.notEnoughPower);
     play(world, 1, use(one, 71));
@@ -79,16 +81,16 @@ unittest // Whole points for the owner, reached quarters for others. A single po
     assert(world.unit(one).auras[$-1].ends == world.now + Ticks(720));
     play(world, 1, order(one, CancelAura(transform)));
     const schools = Schools(School.physical);
-    assert(damageDoneFactor(world.rules, world.unit(one), schools) == 1.3);
+    assert(isClose(damageDoneFactor(world.rules, world.unit(one), schools), 1.3 * 1.04));
     assert(damageTakenFactor(world.rules, world.unit(one), schools) == 1.2);
     const before = world.unit(one).health;
-    lose(world, one, 1000);
-    assert(world.unit(one).health == before - 1200);
-    assert(stock(world, one) == 4); // 1200 / 29,434
+    lose(world, one, 10_000);
+    assert(world.unit(one).health == before - 12_000);
+    assert(stock(world, one) == 3); // 12,000 x 94 / 320,000 = 3.5
     play(world, 718);
-    assert(damageDoneFactor(world.rules, world.unit(one), schools) == 1.3);
+    assert(isClose(damageDoneFactor(world.rules, world.unit(one), schools), 1.3 * 1.04));
     play(world, 1);
-    assert(damageDoneFactor(world.rules, world.unit(one), schools) == 1);
+    assert(isClose(damageDoneFactor(world.rules, world.unit(one), schools), 1.04));
     assert(damageTakenFactor(world.rules, world.unit(one), schools) == 1);
 }
 
@@ -97,18 +99,20 @@ unittest // Seed 1's critical Impale, with and without a full Harden. Only what 
     foreach (shield; [false, true])
     {
         auto world = empty(melee);
+        world.unit(two).powers[Power.growths].parts = powerUnit;        // one, and a second one half way: 14,500
         play(world, castSteps(world, one, SpellId(55)), use(one, 55));
+        const held = shield ? 14_500 : 0;
         const hits = shield
             ? play(world, 1, use(two, 62), order(one, StopAttack()))
             : play(world, 1, order(one, StopAttack()));
-        const impale = impaleHit(world, 737, true) - (shield ? hardenFull(world) : 0);
+        const impale = impaleHit(world) - held;
         assert(hits[0].spell == SpellId(55) && hits[0].amount == impale, text(hits));
         // Launch also starts an ordinary swing in reach.
-        assert(hits.length == 2 && !hits[1].spell && hits[1].amount == 995, text(hits));
-        assert(world.unit(two).health == 26953 - impale - 995);
-        assert(stock(world, one) == (impale + 995) * 100 / 26953);
-        // The shield's 5,700 count half.
-        assert(stock(world, two) == ((impale + 995) * 100 + (shield ? hardenFull(world) * 50 : 0)) / 26953);
+        assert(hits.length == 2 && !hits[1].spell && hits[1].amount == 4992, text(hits));
+        assert(world.unit(two).health == 300_000 - impale - 4992);
+        assert(stock(world, one) == (impale + 4992) * 94 / 300_000);
+        // What the shield takes counts half.
+        assert(stock(world, two) == ((impale + 4992) * 94 + held * 47) / 300_000);
     }
 }
 
@@ -117,9 +121,9 @@ unittest // What a shield takes counts half for its owner and not for the attack
     auto world = empty(melee);
     play(world, 1, use(two, 62));
     lose(world, two, hardenFull(world));
-    assert(stock(world, one) == 0 && stock(world, two) == 10);     // 5,700 x 50 / 26,953 = 10.57
-    world.unit(two).health = 300;
-    lose(world, two, 4000);
+    assert(stock(world, one) == 0 && stock(world, two) == 9);      // 58,000 x 47 / 300,000 = 9.09
+    world.unit(two).health = 4000;
+    lose(world, two, 9000);
     assert(stock(world, one) == 1 && stock(world, two) == 0);
 }
 
@@ -130,19 +134,19 @@ unittest // A bleed applied while boosted retains its snapshot after both factor
     {
         auto world = empty(melee, 1, caster);
         auto tips = tipsOf(world);
-        lose(world, one, 14717);
-        lose(world, two, 13477);
+        lose(world, one, 170_213);
+        lose(world, two, 160_000);
         play(world, 1, use(one, 71));
         play(world, 420);
         play(world, 1, use(one, 54), order(one, StopAttack()));
         const actual = world.unit(two).auras[$-1];
         assert(actual.spell == SpellId(54));
-        // (358 + 4677 x 0.06) x 1.3 = 830.21 per tick before defences.
-        assert(tips.auraTooltip(world, actual).description.canFind("830 damage"));
+        // 5,200 x 1.04 x 1.3 = 7,030.4 a tick.
+        assert(tips.auraTooltip(world, actual).description.canFind("7,030 damage"));
         play(world, 359);
         const hits = play(world, 1);
-        assert(hits.length == 1 && hits[0].periodic && hits[0].amount == 830);
-        assert(tips.auraTooltip(world, world.unit(two).auras[$-1]).description.canFind("830 damage"));
+        assert(hits.length == 1 && hits[0].periodic && hits[0].amount == 7030);
+        assert(tips.auraTooltip(world, world.unit(two).auras[$-1]).description.canFind("7,030 damage"));
     }
 }
 
@@ -155,7 +159,7 @@ unittest // Five opponents losing just over a fifth each can fund a full repeat.
     {
         foreach (i; 1 .. 6)
         {
-            Hit hit = {source: one, target: world.units[i].id, amount: 5391, schools: Schools(School.nature)};
+            Hit hit = {source: one, target: world.units[i].id, amount: 63_900, schools: Schools(School.nature)};
             apply(world, hit);
         }
         assert(stock(world, one) == 100);

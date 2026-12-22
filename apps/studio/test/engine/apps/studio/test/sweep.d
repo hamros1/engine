@@ -59,8 +59,8 @@ unittest // Slash, then Dash or Harden. On the delayed link repeat Harden before
             }
             assert(server.unit(UnitId(1)).globalCooldownEnds == end);
             const slot = pair.windows[0].screen.slots[0];
-            // First answer at 63 or 74, then 60 frames. Check every frame through expiry.
-            if (pair.steps >= (delay ? 134 : 123))
+            // First answer at 63 or 74, then 59 frames. Check every frame through expiry.
+            if (pair.steps >= (delay ? 133 : 122))
                 assert(!slot.cooldownLeft);
             else
             {
@@ -69,8 +69,8 @@ unittest // Slash, then Dash or Harden. On the delayed link repeat Harden before
                 assert(abs(slot.cooldownTotal - slot.cooldownLeft - (client.nowMs - start) / 1000) < 0.000001);
                 if (!delay && i == 2)
                 {
-                    assert(abs(slot.cooldownLeft - 29.0 / 60) < 0.000001);
-                    assert(slot.cooldownTotal == 1);
+                    assert(abs(slot.cooldownLeft - 28.0 / 60) < 0.001);
+                    assert(abs(slot.cooldownTotal - 59.0 / 60) < 0.001);
                 }
             }
         }
@@ -84,17 +84,18 @@ unittest // Both answers can describe the new global cooldown before the queued 
     auto bodies = Bodies.load();
     foreach (delay; [false, true])
     foreach (dash; [false, true])
-    foreach (press; [122, 121, 123])
+    foreach (turn; [0, -1, 1])
     {
+        const press = (delay ? 120 : 122) + turn;
         auto pair = new Pair(delay, ClassId(3), ClassId(4), 3, "free", bodies.sides);
         auto client = &pair.connections[0].client;
         const server = pair.matches.stateOf(client.welcome.session);
         // Pair creates the match on connection, six pictures later on this link.
-        const release = delay ? 128 : 123;
-        const launch = delay ? 122 : 123;
+        const release = delay ? 126 : 123;
+        const launch = delay ? 120 : 123;       // the early press and the next arrive in one step on the delayed link
         // With seeds 31/32 the answer reaches the owner twelve frames past the launch.
-        const receipt = delay ? 134 : 123;
-        const expires = delay ? 194 : 183;
+        const receipt = delay ? 132 : 123;
+        const expires = delay ? 191 : 182;
         tap(pair, Key.tab);
         uint answers;
         foreach (frame; 41 .. expires + 1)
@@ -104,7 +105,7 @@ unittest // Both answers can describe the new global cooldown before the queued 
                 tap(pair, Key.tab);
                 pair.key(1, Key.tab);
             }
-            if (frame == 62 || frame == (delay ? 114 : 107))
+            if (frame == (delay ? 61 : 63) || frame == (delay ? 113 : 107))
                 tap(pair, Key.digit1);
             if (frame == press)
             {
@@ -115,31 +116,31 @@ unittest // Both answers can describe the new global cooldown before the queued 
                     pair.key(0, Key.s, false);
             }
             // The key at 127 sees the last completed picture, 126.
-            if (frame == 127 && !delay && press == 122)
+            if (frame == 127 && !delay && !turn)
             {
                 const shown = pair.windows[0].screen.slots[0];
-                assert(abs(shown.cooldownLeft - 57.0 / 60) < 0.000001 && shown.cooldownTotal == 1);
+                assert(abs(shown.cooldownLeft - 56.0 / 60) < 0.001 && abs(shown.cooldownTotal - 59.0 / 60) < 0.001);
             }
             pair.run(1);
             const self = server.unit(UnitId(1));
             if (frame == release - 1)
                 assert(self.queued.request == 2 && self.globalCooldownEnds.number == launch);
             if (frame >= release)
-                assert(!self.queued.request && self.globalCooldownEnds.number == launch + 60);
+                assert(!self.queued.request && self.globalCooldownEnds.number == launch + 59);
             foreach (answer; client.world.answers)
             {
                 assert(answer.result == CastResult.done);
                 if (answer.request == 2)
                 {
                     assert(answer.spell == 53 && answer.tick == launch && frame == receipt);
-                    if (press == 122)
-                        assert(answers == 2 && answer.globalMs == 1000);
+                    if (!turn)
+                        assert(answers == 2 && answer.globalMs == 983);
                 }
                 if (answer.request == 3)
                 {
-                    assert(answer.spell == (dash ? 70 : 62) && answer.tick == launch + press - 122);
-                    if (press == 122)
-                        assert(answers == 1 && answer.globalMs == 1000 && frame == receipt);
+                    assert(answer.spell == (dash ? 70 : 62) && answer.tick == launch + (delay && turn < 0 ? 0 : turn));
+                    if (!turn)
+                        assert(answers == 1 && answer.globalMs == 983 && frame == receipt);
                 }
                 ++answers;
             }
@@ -151,11 +152,11 @@ unittest // Both answers can describe the new global cooldown before the queued 
                 assert(!slot.cooldownLeft);
             else
             {
-                assert(slot.cooldownLeft > 0 && client.world.globalEnds.number == launch + 60);
+                assert(slot.cooldownLeft > 0 && client.world.globalEnds.number == launch + 59);
                 assert(abs(slot.cooldownTotal - slot.cooldownLeft - elapsed) < 0.000001);
                 if (frame == receipt)
                 {
-                    assert(abs(slot.cooldownTotal - 1) < 0.000001);
+                    assert(abs(slot.cooldownTotal - 59.0 / 60) < 0.001);
                 }
             }
         }

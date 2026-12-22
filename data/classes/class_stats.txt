@@ -1,52 +1,41 @@
-# Level 80, season 8. The same class_stats as Rogue and Mage, respectively (audit 12).
+# Ours, agreed on 22 December 2026. Five stats from 1 to 10. 5 is ordinary, and each spec has 25 in all.
+# What a point is worth is in stat_conversions. The rest is the same for everybody.
 
-[living_weapon_melee_strength]
+[living_weapon_melee_body]
 class = living_weapon_melee
 level = 80
-stat = strength
-value = 113
+stat = body
+value = 6
 
-[living_weapon_melee_agility]
+[living_weapon_melee_force]
 class = living_weapon_melee
 level = 80
-stat = agility
-value = 189
+stat = force
+value = 6
 
-[living_weapon_melee_stamina]
+[living_weapon_melee_speed]
 class = living_weapon_melee
 level = 80
-stat = stamina
-value = 109
+stat = speed
+value = 6
 
-[living_weapon_melee_intellect]
+[living_weapon_melee_control]
 class = living_weapon_melee
 level = 80
-stat = intellect
-value = 43
+stat = control
+value = 3
 
 [living_weapon_melee_spirit]
 class = living_weapon_melee
 level = 80
 stat = spirit
-value = 69
-
-[living_weapon_melee_attackPower]
-class = living_weapon_melee
-level = 80
-stat = attackPower
-value = 140
+value = 4
 
 [living_weapon_melee_maxHealth]
 class = living_weapon_melee
 level = 80
 stat = maxHealth
-value = 7604
-
-[living_weapon_melee_meleeCrit]
-class = living_weapon_melee
-level = 80
-stat = meleeCrit
-value = -0.295
+value = 300000
 
 [living_weapon_melee_meleeSpeed]
 class = living_weapon_melee
@@ -60,77 +49,41 @@ level = 80
 stat = castSpeed
 value = 100
 
-[living_weapon_melee_dodge]
-class = living_weapon_melee
+[living_weapon_caster_body]
+class = living_weapon_caster
 level = 80
-stat = dodge
-value = 2.0957
-
-[living_weapon_melee_parry]
-class = living_weapon_melee
-level = 80
-stat = parry
+stat = body
 value = 5
 
-[living_weapon_caster_strength]
+[living_weapon_caster_force]
 class = living_weapon_caster
 level = 80
-stat = strength
-value = 36
+stat = force
+value = 6
 
-[living_weapon_caster_agility]
+[living_weapon_caster_speed]
 class = living_weapon_caster
 level = 80
-stat = agility
-value = 43
+stat = speed
+value = 4
 
-[living_weapon_caster_stamina]
+[living_weapon_caster_control]
 class = living_weapon_caster
 level = 80
-stat = stamina
-value = 59
-
-[living_weapon_caster_intellect]
-class = living_weapon_caster
-level = 80
-stat = intellect
-value = 181
+stat = control
+value = 6
 
 [living_weapon_caster_spirit]
 class = living_weapon_caster
 level = 80
 stat = spirit
-value = 179
-
-[living_weapon_caster_attackPower]
-class = living_weapon_caster
-level = 80
-stat = attackPower
-value = -10
+value = 4
 
 [living_weapon_caster_maxHealth]
 class = living_weapon_caster
 level = 80
 stat = maxHealth
-value = 6963
-
-[living_weapon_caster_maxMana]
-class = living_weapon_caster
-level = 80
-stat = maxMana
-value = 3268
-
-[living_weapon_caster_meleeCrit]
-class = living_weapon_caster
-level = 80
-stat = meleeCrit
-value = 3.454
-
-[living_weapon_caster_spellCrit]
-class = living_weapon_caster
-level = 80
-stat = spellCrit
-value = 0.9075
+value = 300000
 
 [living_weapon_caster_meleeSpeed]
 class = living_weapon_caster
@@ -144,147 +97,41 @@ level = 80
 stat = castSpeed
 value = 100
 
-[living_weapon_caster_dodge]
-class = living_weapon_caster
-level = 80
-stat = dodge
-value = 3.6587
-
-# The machine body has the same as the living weapon's melee.
-
-[machine_melee_strength]
-class = machine_melee
-level = 80
-stat = strength
-value = 113
-
-[machine_melee_agility]
-class = machine_melee
-level = 80
-stat = agility
-value = 189
-
-[machine_melee_stamina]
-class = machine_melee
-level = 80
-stat = stamina
-value = 109
-
-[machine_melee_intellect]
-class = machine_melee
-level = 80
-stat = intellect
-value = 43
-
-[machine_melee_spirit]
-class = machine_melee
-level = 80
-stat = spirit
-value = 69
-
-[machine_melee_attackPower]
-class = machine_melee
-level = 80
-stat = attackPower
-value = 140
-
-[machine_melee_maxHealth]
-class = machine_melee
-level = 80
-stat = maxHealth
-value = 7604
-
-[machine_melee_meleeCrit]
-class = machine_melee
-level = 80
-stat = meleeCrit
-value = -0.295
-
-[machine_melee_meleeSpeed]
-class = machine_melee
-level = 80
-stat = meleeSpeed
-value = 100
-
-[machine_melee_castSpeed]
-class = machine_melee
-level = 80
-stat = castSpeed
-value = 100
-
-[machine_melee_dodge]
-class = machine_melee
-level = 80
-stat = dodge
-value = 2.0957
-
-[machine_melee_parry]
-class = machine_melee
-level = 80
-stat = parry
-value = 5
-
-# The living weapon's healer has the same as its caster.
-
-[living_weapon_healer_strength]
+[living_weapon_healer_body]
 class = living_weapon_healer
 level = 80
-stat = strength
-value = 36
+stat = body
+value = 6
 
-[living_weapon_healer_agility]
+[living_weapon_healer_force]
 class = living_weapon_healer
 level = 80
-stat = agility
-value = 43
+stat = force
+value = 4
 
-[living_weapon_healer_stamina]
+[living_weapon_healer_speed]
 class = living_weapon_healer
 level = 80
-stat = stamina
-value = 59
+stat = speed
+value = 4
 
-[living_weapon_healer_intellect]
+[living_weapon_healer_control]
 class = living_weapon_healer
 level = 80
-stat = intellect
-value = 181
+stat = control
+value = 6
 
 [living_weapon_healer_spirit]
 class = living_weapon_healer
 level = 80
 stat = spirit
-value = 179
-
-[living_weapon_healer_attackPower]
-class = living_weapon_healer
-level = 80
-stat = attackPower
-value = -10
+value = 5
 
 [living_weapon_healer_maxHealth]
 class = living_weapon_healer
 level = 80
 stat = maxHealth
-value = 6963
-
-[living_weapon_healer_maxMana]
-class = living_weapon_healer
-level = 80
-stat = maxMana
-value = 3268
-
-[living_weapon_healer_meleeCrit]
-class = living_weapon_healer
-level = 80
-stat = meleeCrit
-value = 3.454
-
-[living_weapon_healer_spellCrit]
-class = living_weapon_healer
-level = 80
-stat = spellCrit
-value = 0.9075
+value = 300000
 
 [living_weapon_healer_meleeSpeed]
 class = living_weapon_healer
@@ -298,73 +145,89 @@ level = 80
 stat = castSpeed
 value = 100
 
-[living_weapon_healer_dodge]
-class = living_weapon_healer
+[machine_melee_body]
+class = machine_melee
 level = 80
-stat = dodge
-value = 3.6587
+stat = body
+value = 5
 
-# The machine body's caster has the same as the living weapon's.
+[machine_melee_force]
+class = machine_melee
+level = 80
+stat = force
+value = 6
 
-[machine_caster_strength]
+[machine_melee_speed]
+class = machine_melee
+level = 80
+stat = speed
+value = 8
+
+[machine_melee_control]
+class = machine_melee
+level = 80
+stat = control
+value = 3
+
+[machine_melee_spirit]
+class = machine_melee
+level = 80
+stat = spirit
+value = 3
+
+[machine_melee_maxHealth]
+class = machine_melee
+level = 80
+stat = maxHealth
+value = 300000
+
+[machine_melee_meleeSpeed]
+class = machine_melee
+level = 80
+stat = meleeSpeed
+value = 100
+
+[machine_melee_castSpeed]
+class = machine_melee
+level = 80
+stat = castSpeed
+value = 100
+
+[machine_caster_body]
 class = machine_caster
 level = 80
-stat = strength
-value = 36
+stat = body
+value = 4
 
-[machine_caster_agility]
+[machine_caster_force]
 class = machine_caster
 level = 80
-stat = agility
-value = 43
+stat = force
+value = 5
 
-[machine_caster_stamina]
+[machine_caster_speed]
 class = machine_caster
 level = 80
-stat = stamina
-value = 59
+stat = speed
+value = 6
 
-[machine_caster_intellect]
+[machine_caster_control]
 class = machine_caster
 level = 80
-stat = intellect
-value = 181
+stat = control
+value = 6
 
 [machine_caster_spirit]
 class = machine_caster
 level = 80
 stat = spirit
-value = 179
-
-[machine_caster_attackPower]
-class = machine_caster
-level = 80
-stat = attackPower
-value = -10
+value = 4
 
 [machine_caster_maxHealth]
 class = machine_caster
 level = 80
 stat = maxHealth
-value = 6963
-
-[machine_caster_maxMana]
-class = machine_caster
-level = 80
-stat = maxMana
-value = 3268
-
-[machine_caster_meleeCrit]
-class = machine_caster
-level = 80
-stat = meleeCrit
-value = 3.454
-
-[machine_caster_spellCrit]
-class = machine_caster
-level = 80
-stat = spellCrit
-value = 0.9075
+value = 300000
 
 [machine_caster_meleeSpeed]
 class = machine_caster
@@ -378,61 +241,41 @@ level = 80
 stat = castSpeed
 value = 100
 
-[machine_caster_dodge]
-class = machine_caster
-level = 80
-stat = dodge
-value = 3.6587
-
-# The curse user's melee has the same as the living weapon's.
-
-[curse_melee_strength]
+[curse_melee_body]
 class = curse_melee
 level = 80
-stat = strength
-value = 113
+stat = body
+value = 6
 
-[curse_melee_agility]
+[curse_melee_force]
 class = curse_melee
 level = 80
-stat = agility
-value = 189
+stat = force
+value = 6
 
-[curse_melee_stamina]
+[curse_melee_speed]
 class = curse_melee
 level = 80
-stat = stamina
-value = 109
+stat = speed
+value = 5
 
-[curse_melee_intellect]
+[curse_melee_control]
 class = curse_melee
 level = 80
-stat = intellect
-value = 43
+stat = control
+value = 3
 
 [curse_melee_spirit]
 class = curse_melee
 level = 80
 stat = spirit
-value = 69
-
-[curse_melee_attackPower]
-class = curse_melee
-level = 80
-stat = attackPower
-value = 140
+value = 5
 
 [curse_melee_maxHealth]
 class = curse_melee
 level = 80
 stat = maxHealth
-value = 7604
-
-[curse_melee_meleeCrit]
-class = curse_melee
-level = 80
-stat = meleeCrit
-value = -0.295
+value = 300000
 
 [curse_melee_meleeSpeed]
 class = curse_melee
@@ -446,79 +289,41 @@ level = 80
 stat = castSpeed
 value = 100
 
-[curse_melee_dodge]
-class = curse_melee
+[curse_caster_body]
+class = curse_caster
 level = 80
-stat = dodge
-value = 2.0957
+stat = body
+value = 4
 
-[curse_melee_parry]
-class = curse_melee
+[curse_caster_force]
+class = curse_caster
 level = 80
-stat = parry
+stat = force
+value = 6
+
+[curse_caster_speed]
+class = curse_caster
+level = 80
+stat = speed
+value = 4
+
+[curse_caster_control]
+class = curse_caster
+level = 80
+stat = control
 value = 5
-
-# The curse user's caster has the same as the living weapon's.
-
-[curse_caster_strength]
-class = curse_caster
-level = 80
-stat = strength
-value = 36
-
-[curse_caster_agility]
-class = curse_caster
-level = 80
-stat = agility
-value = 43
-
-[curse_caster_stamina]
-class = curse_caster
-level = 80
-stat = stamina
-value = 59
-
-[curse_caster_intellect]
-class = curse_caster
-level = 80
-stat = intellect
-value = 181
 
 [curse_caster_spirit]
 class = curse_caster
 level = 80
 stat = spirit
-value = 179
-
-[curse_caster_attackPower]
-class = curse_caster
-level = 80
-stat = attackPower
-value = -10
+value = 6
 
 [curse_caster_maxHealth]
 class = curse_caster
 level = 80
 stat = maxHealth
-value = 6963
-
-[curse_caster_maxMana]
-class = curse_caster
-level = 80
-stat = maxMana
-value = 3268
-
-[curse_caster_meleeCrit]
-class = curse_caster
-level = 80
-stat = meleeCrit
-value = 3.454
-
-[curse_caster_spellCrit]
-class = curse_caster
-level = 80
-stat = spellCrit
-value = 0.9075
+value = 300000
 
 [curse_caster_meleeSpeed]
 class = curse_caster
@@ -532,153 +337,41 @@ level = 80
 stat = castSpeed
 value = 100
 
-[curse_caster_dodge]
-class = curse_caster
-level = 80
-stat = dodge
-value = 3.6587
-
-# The psychic's caster has the same as the living weapon's.
-
-[psychic_caster_strength]
-class = psychic_caster
-level = 80
-stat = strength
-value = 36
-
-[psychic_caster_agility]
-class = psychic_caster
-level = 80
-stat = agility
-value = 43
-
-[psychic_caster_stamina]
-class = psychic_caster
-level = 80
-stat = stamina
-value = 59
-
-[psychic_caster_intellect]
-class = psychic_caster
-level = 80
-stat = intellect
-value = 181
-
-[psychic_caster_spirit]
-class = psychic_caster
-level = 80
-stat = spirit
-value = 179
-
-[psychic_caster_attackPower]
-class = psychic_caster
-level = 80
-stat = attackPower
-value = -10
-
-[psychic_caster_maxHealth]
-class = psychic_caster
-level = 80
-stat = maxHealth
-value = 6963
-
-[psychic_caster_maxMana]
-class = psychic_caster
-level = 80
-stat = maxMana
-value = 3268
-
-[psychic_caster_meleeCrit]
-class = psychic_caster
-level = 80
-stat = meleeCrit
-value = 3.454
-
-[psychic_caster_spellCrit]
-class = psychic_caster
-level = 80
-stat = spellCrit
-value = 0.9075
-
-[psychic_caster_meleeSpeed]
-class = psychic_caster
-level = 80
-stat = meleeSpeed
-value = 100
-
-[psychic_caster_castSpeed]
-class = psychic_caster
-level = 80
-stat = castSpeed
-value = 100
-
-[psychic_caster_dodge]
-class = psychic_caster
-level = 80
-stat = dodge
-value = 3.6587
-
-# The same as the living weapon's caster has.
-
-[curse_healer_strength]
+[curse_healer_body]
 class = curse_healer
 level = 80
-stat = strength
-value = 36
+stat = body
+value = 5
 
-[curse_healer_agility]
+[curse_healer_force]
 class = curse_healer
 level = 80
-stat = agility
-value = 43
+stat = force
+value = 4
 
-[curse_healer_stamina]
+[curse_healer_speed]
 class = curse_healer
 level = 80
-stat = stamina
-value = 59
+stat = speed
+value = 4
 
-[curse_healer_intellect]
+[curse_healer_control]
 class = curse_healer
 level = 80
-stat = intellect
-value = 181
+stat = control
+value = 6
 
 [curse_healer_spirit]
 class = curse_healer
 level = 80
 stat = spirit
-value = 179
-
-[curse_healer_attackPower]
-class = curse_healer
-level = 80
-stat = attackPower
-value = -10
+value = 6
 
 [curse_healer_maxHealth]
 class = curse_healer
 level = 80
 stat = maxHealth
-value = 6963
-
-[curse_healer_maxMana]
-class = curse_healer
-level = 80
-stat = maxMana
-value = 3268
-
-[curse_healer_meleeCrit]
-class = curse_healer
-level = 80
-stat = meleeCrit
-value = 3.454
-
-[curse_healer_spellCrit]
-class = curse_healer
-level = 80
-stat = spellCrit
-value = 0.9075
+value = 300000
 
 [curse_healer_meleeSpeed]
 class = curse_healer
@@ -692,73 +385,89 @@ level = 80
 stat = castSpeed
 value = 100
 
-[curse_healer_dodge]
-class = curse_healer
+[psychic_caster_body]
+class = psychic_caster
 level = 80
-stat = dodge
-value = 3.6587
+stat = body
+value = 3
 
-# The same as the living weapon's caster has.
+[psychic_caster_force]
+class = psychic_caster
+level = 80
+stat = force
+value = 7
 
-[psychic_support_strength]
+[psychic_caster_speed]
+class = psychic_caster
+level = 80
+stat = speed
+value = 3
+
+[psychic_caster_control]
+class = psychic_caster
+level = 80
+stat = control
+value = 7
+
+[psychic_caster_spirit]
+class = psychic_caster
+level = 80
+stat = spirit
+value = 5
+
+[psychic_caster_maxHealth]
+class = psychic_caster
+level = 80
+stat = maxHealth
+value = 300000
+
+[psychic_caster_meleeSpeed]
+class = psychic_caster
+level = 80
+stat = meleeSpeed
+value = 100
+
+[psychic_caster_castSpeed]
+class = psychic_caster
+level = 80
+stat = castSpeed
+value = 100
+
+[psychic_support_body]
 class = psychic_support
 level = 80
-stat = strength
-value = 36
+stat = body
+value = 5
 
-[psychic_support_agility]
+[psychic_support_force]
 class = psychic_support
 level = 80
-stat = agility
-value = 43
+stat = force
+value = 4
 
-[psychic_support_stamina]
+[psychic_support_speed]
 class = psychic_support
 level = 80
-stat = stamina
-value = 59
+stat = speed
+value = 4
 
-[psychic_support_intellect]
+[psychic_support_control]
 class = psychic_support
 level = 80
-stat = intellect
-value = 181
+stat = control
+value = 7
 
 [psychic_support_spirit]
 class = psychic_support
 level = 80
 stat = spirit
-value = 179
-
-[psychic_support_attackPower]
-class = psychic_support
-level = 80
-stat = attackPower
-value = -10
+value = 5
 
 [psychic_support_maxHealth]
 class = psychic_support
 level = 80
 stat = maxHealth
-value = 6963
-
-[psychic_support_maxMana]
-class = psychic_support
-level = 80
-stat = maxMana
-value = 3268
-
-[psychic_support_meleeCrit]
-class = psychic_support
-level = 80
-stat = meleeCrit
-value = 3.454
-
-[psychic_support_spellCrit]
-class = psychic_support
-level = 80
-stat = spellCrit
-value = 0.9075
+value = 300000
 
 [psychic_support_meleeSpeed]
 class = psychic_support
@@ -771,9 +480,3 @@ class = psychic_support
 level = 80
 stat = castSpeed
 value = 100
-
-[psychic_support_dodge]
-class = psychic_support
-level = 80
-stat = dodge
-value = 3.6587

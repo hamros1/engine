@@ -43,7 +43,7 @@ unittest // Both directions. Dash ends up to eight yards from the point of relea
         tap(pair, 1, Key.tab);
         // Beam ends seven steps after the press of Dash.
         const length = castSteps(link.view.world, link.view.own, SpellId(59));
-        pair.run(length < 138 ? 138 - length : 0);
+        pair.run(length < 136 ? 136 - length : 0);
         tap(pair, c, Key.digit3);
         pair.run(length - 7);
         const direction = inward ? Key.w : Key.s;
@@ -54,12 +54,12 @@ unittest // Both directions. Dash ends up to eight yards from the point of relea
         const now = picture.own.state.body_.position.x;
         const who = UnitId(picture.area.you);
         const actual = server.unit(who).body_.position.x;
-        assert(pair.steps == 196 && picture.own.awaitingTravel, context);
+        assert(pair.steps == 194 && picture.own.awaitingTravel, context);
         assert(abs(now - gap / 2) < 0.0001 && abs(actual - now - (inward ? -6 : 6) * dashStep(link.view.world)) < 0.0001);
         // The later connection also loses an outgoing packet. At delivery
         // the retreat is already complete and 26 + 8 exceeds 30 + 2 * 1.5.
         const legal = recording || inward;
-        const tick = recording ? 203 : 202;
+        const tick = recording ? 201 : 202;
         const power = server.unit(who).powers[Power.growths].whole;
         tap(pair, c, Key.digit1);
         assert(!picture.casts.shown.spell && !picture.casts.shown.globalLeft(link.client.nowMs));
@@ -72,7 +72,7 @@ unittest // Both directions. Dash ends up to eight yards from the point of relea
                     if (event.op == Opcode.castSpell)
                     {
                         const m = decode!(wire.CastSpell)(event.body_);
-                        assert(pair.steps == (recording ? 203 : 208));
+                        assert(pair.steps == (recording ? 201 : 208), text(context, pair.steps));
                         assert(event.session == session && m.request == 3 && m.spell == 65);
                         ++requests;
                     }
@@ -81,15 +81,16 @@ unittest // Both directions. Dash ends up to eight yards from the point of relea
                 event.match!((const CastLaunched e) {
                     if (e.spell == SpellId(65))
                     {
-                        assert(e.request == 3 && e.caster == who && server.now.number == tick);
+                        assert(e.request == 3 && e.caster == who && server.now.number == tick, text(context, server.now.number));
                         ++launches;
                     }
                 }, (const _) {});
             foreach (reply; picture.answers)
                 if (reply.request == 3)
                 {
-                    assert(reply.tick == tick && reply.result ==
-                        (legal ? wire.CastResult.done : wire.CastResult.outOfRange), context);
+                    assert(reply.tick == tick, text(context, reply.tick));
+                    assert( reply.result ==
+                        (legal ? wire.CastResult.done : wire.CastResult.outOfRange), text(context, reply.result));
                     ++answers;
                 }
         }

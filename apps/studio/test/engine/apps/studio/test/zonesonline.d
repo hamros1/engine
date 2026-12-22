@@ -76,7 +76,7 @@ unittest // Pieces are the same three for both, and who takes one is told to bot
         auto world = worldOf(pair);
         press(pair, 0, Key.digit6);
         pair.run(20);
-        Hit hit = {source: two, target: one, amount: 5700, schools: Schools(School.nature)};
+        Hit hit = {source: two, target: one, amount: 58_000, schools: Schools(School.nature)};
         apply(world, hit);
         assert(world.zones.length == 3);
         pair.run(40);

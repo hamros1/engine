@@ -189,7 +189,7 @@ unittest // A moving instant and a cast after a sampled stop still predict immed
         press(pair, instant ? Key.digit1 : Key.digit8);
         auto client = &pair.connections[0].client;
         const now = client.nowMs;
-        assert(client.world.casts.shown.globalLeft(now) == (now + 1210) - now); // the clock's own rounding
+        assert(client.world.casts.shown.globalLeft(now) == (now + 1200) - now); // the clock's own rounding
         assert(!!client.world.casts.shown.spell == !instant);
     }
 }

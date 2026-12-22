@@ -5,11 +5,20 @@ module engine.apps.studio.test.rows;
 import engine.apps.studio.test.online : Pair;
 import engine.core.time : fromMs, ticksPerSecond;
 import engine.game.cast_ : timesOf;
-import engine.game.defs : Power, SpellId;
+import engine.game.defs : Power, SpellId, Stat, Tables;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
 import engine.scene.frame : Frame;
 import std.math : ceil;
+
+/// The same rows without the few percent by which hits differ, so that a hit can be worked out by hand. The difference itself is tested in even.d.
+package Tables even(Tables tables, bool misses = false)
+{
+    tables.combatRules[0].hitSpread = 0;
+    if (misses)         // what happens then still has to be right, although nobody misses by our own rows
+        tables.combatRules[0].meleeMiss = tables.combatRules[0].spellMiss = 100;
+    return tables;
+}
 
 package uint stepsOf(uint ms)
 {
@@ -39,6 +48,12 @@ package uint lastingSteps(const World w, SpellId spell)
     return stepsOf(w.rules.spell(spell).durationMs);
 }
 
+/// The same on this unit, whose Control makes it longer or shorter if it holds or slows them.
+package uint heldSteps(const World w, UnitId who, SpellId spell)
+{
+    return cast(uint)(lastingSteps(w, spell) * (1 - w.unit(who).stat(Stat.holdResist) / 100));
+}
+
 /// Whole growths left of a full pool once these are paid.
 package int growthsLeft(const World w, SpellId[] paid...)
 {
@@ -54,10 +69,10 @@ package int hardenFull(const World w)
     return cast(int)(w.rules.powers[Power.growths].maximum * w.rules.effectsOf(SpellId(62))[0].perPowerPoint);
 }
 
-/// Yards ahead in this many steps.
-package float ran(const World w, uint steps)
+/// Yards ahead in this many steps. Each point of Speed is 2%.
+package float ran(const World w, uint steps, UnitId who = UnitId(1))
 {
-    return w.rules.movement.runSpeed * steps / ticksPerSecond;
+    return w.rules.movement.runSpeed * (1 + w.unit(who).stat(Stat.runBonus) / 100) * steps / ticksPerSecond;
 }
 
 /// Yards that Dash covers in one whole step, and the steps that all of it takes. The last can be a part of one.
@@ -71,11 +86,10 @@ package uint dashSteps(const World w)
     return cast(uint) ceil(w.rules.effectsOf(SpellId(70))[0].travelDistance / dashStep(w) - 0.0001f);
 }
 
-/// Impale from the melee's main hand with this roll, on a target with 2,326 armour. The formula is worked out in livingweapon.d.
-package int impaleHit(const World w, int roll, bool critical)
+/// Impale with a Force of 6, and half as much again on whoever is stunned or thrown.
+package int impaleHit(const World w, bool critical = false)
 {
-    const bonus = w.rules.effectsOf(SpellId(55))[0].min;
-    return cast(int)((roll + 4677 / 14.0 * 2.4 + bonus) * (critical ? 1.5 : 1) * 0.86752855);
+    return cast(int)(w.rules.effectsOf(SpellId(55))[0].min * 1.04 * (critical ? 1.5 : 1));
 }
 
 /// Points of Strain that a round begins with.

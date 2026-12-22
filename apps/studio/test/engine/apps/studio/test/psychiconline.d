@@ -8,6 +8,7 @@ import engine.game.defs : ClassId, SpellId;
 import engine.game.unit : UnitId;
 import std.algorithm : any;
 import std.conv : text;
+import std.math : abs;
 
 private enum mind = ClassId(10), melee = ClassId(3);
 
@@ -28,7 +29,7 @@ unittest
         tap(0, Key.tab);
         tap(0, Key.digit4);
         pair.run(60);
-        assert(own.screen.player.cast_.active && own.screen.player.cast_.name == "Grip" && own.screen.player.cast_.total == 4, text(delay));
+        assert(own.screen.player.cast_.active && own.screen.player.cast_.name == "Grip" && abs(own.screen.player.cast_.total - 4) < 0.25f, text(delay));
         assert(pair.connections[1].view.world.unit(him).auras.any!(a => a.spell == SpellId(151)), text(delay));
 
         // Step off the middle, so that the wave takes its owner along.

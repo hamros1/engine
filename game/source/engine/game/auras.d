@@ -7,7 +7,7 @@ import engine.game.cast_ : stopCast;
 import engine.game.damage : apply, Hit;
 import engine.game.defs;
 import engine.game.events;
-import engine.game.modifiers : shareTag;
+import engine.game.modifiers : damageDoneFactor, shareTag;
 import engine.game.rules : Rules;
 import engine.game.stats : refreshStats;
 import engine.game.unit;
@@ -101,6 +101,12 @@ double stackAmount(const ref SpellDef spell, const ref SpellEffectDef effect, do
     return amount * stacks;
 }
 
+/// What the stat holdResist makes shorter.
+private bool holds(Mechanic mechanic) pure nothrow @nogc @safe
+{
+    return mechanic == Mechanic.stun || mechanic == Mechanic.root || mechanic == Mechanic.snare || mechanic == Mechanic.silence;
+}
+
 void applyAura(World world, UnitId caster, ref Unit target, const ref SpellDef spell, AuraEffect[] effects,
     ubyte comboPoints) @safe
 {
@@ -117,6 +123,8 @@ void applyAura(World world, UnitId caster, ref Unit target, const ref SpellDef s
         const limit = fromMs(world.rules.diminishing(spell.diminishing).limitMs);
         duration = Ticks(cast(long)(min(duration.count, limit.count) * share));
     }
+    if (hostile && holds(spell.mechanic))
+        duration = Ticks(cast(long)(duration.count * (1 - target.stat(Stat.holdResist) / 100)));
 
     const spellId = spell.id;
     const stacking = spell.maxStacks > 1, ownStacks = spell.flags.has(SpellFlag.ownStacks);
@@ -224,7 +232,7 @@ void removeAura(World world, ref Unit unit, uint id, AuraEnd reason) @safe
     if (reason == AuraEnd.expired)
     {
         import engine.game.procs : runExpiredProcs;
-        runExpiredProcs(world, unit, aura.spell);
+        runExpiredProcs(world, unit, aura.spell, aura.caster);
     }
     if (reason == AuraEnd.broken)
     {
@@ -275,7 +283,8 @@ void updateAuras(World world, ref Unit unit) @safe
             }
             const aura = unit.auras[index];
             const now_ = effect.amount;
-            effect.amount += def.grows;
+            if (def.grows)
+                effect.amount += def.grows * damageDoneFactor(world.rules, world.unit(aura.caster), world.rules.spell(aura.spell).schools);
             if (heals)
             {
                 import engine.game.heal : heal;

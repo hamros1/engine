@@ -37,7 +37,7 @@ double[Stat.max + 1] computeStats(const Rules rules, const ref Unit unit) @safe
                 source += own[row.from];
             if (row.part != StatPart.own)
                 source += bonus[row.from];
-            const gain = max(0.0, source - row.above) * row.perPoint;
+            const gain = (row.around ? source ? source - row.around : 0 : max(0.0, source - row.above)) * row.perPoint;
             (row.diminished ? diminished : bonus[stat]) += gain;
         }
         if (diminished > 0)

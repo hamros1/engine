@@ -310,7 +310,7 @@ unittest // An auto attack during the hold still supplies the swing sound and th
         stage.advance(units, first, 1.4f);
         assert(stage.intoAction(first) == 333 && stage.swings == [early] && stage.results == [early]);
         stage.swings = stage.results = null;
-        fx.predict(impale, 14f / 15); // 100 ms remaining
+        fx.predict(impale, 1 - 100f / 1590); // 100 ms remaining of 1.5 s and 6%
         fx.advance(world, units, 0);
         stage.advance(units, first, 0.1f);
         fx.released();

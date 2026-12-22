@@ -344,9 +344,10 @@ CastTimes timesOf(const World world, const ref Unit caster, const ref SpellDef s
 private CastTimes timesOf(const World world, const ref Unit caster, const ref SpellDef spell, double speed) @safe
 {
     const floor = world.rules.combat.globalCooldownMinMs;
+    const blows = spell.defense == Defense.melee ? 1 - caster.stat(Stat.blowHaste) / 100 : 1;
     const globalMs = spell.globalCooldownMs
-        ? cast(uint) max(modified(world.rules, caster, spell, SpellProperty.globalCooldown, spell.globalCooldownMs) / speed, floor) : 0;
-    const castMs = cast(uint) max(0, modified(world.rules, caster, spell, SpellProperty.castTime, spell.castMs) / speed);
+        ? cast(uint) max(modified(world.rules, caster, spell, SpellProperty.globalCooldown, spell.globalCooldownMs) / speed * blows, floor) : 0;
+    const castMs = cast(uint) max(0, modified(world.rules, caster, spell, SpellProperty.castTime, spell.castMs) / speed * (1 - caster.stat(Stat.castHaste) / 100));
     return CastTimes(castMs, globalMs);
 }
 
