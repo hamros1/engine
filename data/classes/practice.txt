@@ -61,3 +61,12 @@ hurtPercent = 50
 feintPercent = 10
 cancelFromPercent = 40
 cancelToPercent = 70
+
+[psychic_caster]
+id = 8
+class = psychic_caster
+reactMs = 300
+hurtPercent = 50
+feintPercent = 10
+cancelFromPercent = 40
+cancelToPercent = 70

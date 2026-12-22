@@ -24,6 +24,7 @@ import std.array : replace;
 import std.conv : text, to;
 import std.exception : enforce;
 import std.format : format;
+import std.math : round;
 
 alias DispelTypeId = Id!"dispel type";
 
@@ -77,7 +78,7 @@ final class Tooltips
             }
         }
         check("", ["meleeRange", "instant", "instantMana", "growthsAll", "heatAll", "marks", "marksOne"]);
-        check("cost", ["energy", "mana", "strain", "growths", "growthsOne", "heat", "heatGain", "spite"]);
+        check("cost", ["energy", "mana", "strain", "growths", "growthsOne", "heat", "heatGain", "spite", "pressure", "pressureGain"]);
         check("range", ["range"]);
         check("seconds", ["castSeconds", "cooldownSeconds", "remainingSeconds", "auraSecond", "auraSeconds"]);
         check("minutes", ["cooldownMinutes", "remainingMinutes", "auraMinute", "auraMinutes"]);
@@ -289,11 +290,12 @@ final class Tooltips
                     enforce(rules.zonesOf(spell.id).length == 1 && rules.zonesOf(spell.id)[0].litSpell, "nothing is lit");
                     return value(key[9 .. $], rules.spell(rules.zonesOf(spell.id)[0].litSpell), unit, false);
                 }
-                foreach (way; ["zone.cross.", "zone.use."])
+                foreach (way; ["zone.cross.", "zone.use.", "zone.end."])
                     if (key.length > way.length && key[0 .. way.length] == way)
                     {
                         const zones = rules.zonesOf(spell.id);
-                        const set = zones.length != 1 ? SpellId.init : way == "zone.use." ? zones[0].useSpell : zones[0].crossSpell;
+                        // Of several places at once the last to go off counts.
+                        const set = !zones.length ? SpellId.init : way == "zone.use." ? zones[$ - 1].useSpell : way == "zone.end." ? zones[$ - 1].endSpell : zones[$ - 1].crossSpell;
                         enforce(set, "nothing for " ~ way);
                         return value(key[way.length .. $], rules.spell(set), unit, false);
                     }
@@ -330,8 +332,13 @@ final class Tooltips
                     return seconds(cast(uint) effect.min);
                 if (field == "time" && effect.kind == EffectKind.jamLast)
                     return seconds(cast(uint) effect.min);
+                if (field == "grows" && effect.grows)
+                    return text(effect.grows);
                 if (field == "mark" && spell.marks && effect.perComboPoint)
-                    return text(effect.perComboPoint);
+                {
+                    double least(ubyte marks) => amountRange(rules, unit, spell, effect, marks, Flags!TargetState.init, false).low;
+                    return text(cast(int) round(least(1) - least(0)));
+                }
                 if (field == "each" && effect.perPowerPoint)
                     return text(effect.perPowerPoint);
                 if (field == "radius" && effect.targets.radius)

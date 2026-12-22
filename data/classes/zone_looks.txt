@@ -33,3 +33,15 @@ spell = curse_domain
 colour = 60, 20, 90
 walls = 4
 height = 4.5
+
+[psychic_wave]
+spell = psychic_wave
+colour = 200, 215, 255
+walls = 1
+height = 0.6
+
+[psychic_collapse]
+spell = psychic_collapse
+colour = 200, 40, 50
+walls = 1
+height = 0.9

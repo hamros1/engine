@@ -18,7 +18,7 @@ alias TalentRowId = Id!"talent row";
 enum School : ubyte { physical, holy, fire, nature, frost, shadow, arcane }
 alias Schools = Flags!School;
 
-enum Power : ubyte { mana, energy, strain, growths, heat, spite }
+enum Power : ubyte { mana, energy, strain, growths, heat, spite, pressure }
 
 /// What can avoid a spell.
 enum Defense : ubyte { none, magic, melee }
@@ -297,6 +297,8 @@ struct TargetRule
     float attackPowerPerComboMin = 0, attackPowerPerComboMax = 0;
     bool atMaxStacks;
     bool spreadsAttackPower;    /// that share is for the whole duration, not for each period
+    float grows = 0;            /// ours, periodicDamage: each tick is so much stronger than the one before
+    bool frontOnly;             /// ours, absorb: only what comes from in front of its unit
     uint periodMs;
     /// What it sets off: periodicTrigger in every period. Ours: awayFromCaster when a wall stops the thrown one, tether when it snaps.
     @Optional @Ref!SpellDef SpellId triggerSpell;
@@ -346,6 +348,7 @@ enum ZoneShape : ubyte { circle, line }
     @Optional @Ref!SpellDef SpellId litSpell;       /// and sets this off on every enemy inside
     @Optional @Ref!SpellDef SpellId endSpell;       /// launched: goes off on every enemy inside when its time is over
     float pullSpeed = 0;        /// launched: and those are pulled to its middle, yards a second
+    float pushSpeed = 0, pushYards = 0; /// launched: or they are thrown away from its middle, and its owner with them
     @Optional @Ref!SpellDef SpellId crossSpell;     /// launched: goes off on an enemy each time they step over its edge
     @Optional @Ref!SpellDef SpellId useSpell;       /// launched: goes off on an enemy inside each time they use an ability
     bool bound;                 /// launched: gone when its owner is outside, with the aura that its spell gave them

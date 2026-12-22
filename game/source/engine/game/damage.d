@@ -70,7 +70,7 @@ DamageResult apply(World world, Hit hit) @safe
 
     const full = resolve(world, hit);
     SpellId[] back;
-    const absorbed = absorb(world, *target, hit.schools, full, back);
+    const absorbed = absorb(world, *target, hit.schools, full, comesFromFront(world, *target, hit), back);
     const lost = min(full - absorbed, target.health);
     target.health -= lost;
     world.emit(Damaged(hit.source, hit.target, hit.spell, hit.schools, hit.outcome, hit.periodic, lost, absorbed,
@@ -95,8 +95,15 @@ DamageResult apply(World world, Hit hit) @safe
     return DamageResult(true, lost, absorbed);
 }
 
+/// What ticks is on the unit already, so no side counts for it.
+private bool comesFromFront(const World world, const ref Unit target, const ref Hit hit) @safe
+{
+    import engine.game.space : faces;
+    return !hit.periodic && world.exists(hit.source) && faces(target, world.unit(hit.source), world.rules.combat.castArc);
+}
+
 /// The oldest shield goes first.
-private int absorb(World world, ref Unit target, Schools schools, int amount, ref SpellId[] back) @safe
+private int absorb(World world, ref Unit target, Schools schools, int amount, bool inFront, ref SpellId[] back) @safe
 {
     int absorbed;
     uint[] empty;
@@ -104,7 +111,7 @@ private int absorb(World world, ref Unit target, Schools schools, int amount, re
         foreach (ref effect; aura.effects)
         {
             const def = world.rules.effect(effect.def);
-            if (def.aura != AuraKind.absorb || !def.schools.hasAny(schools) || absorbed == amount)
+            if (def.aura != AuraKind.absorb || !def.schools.hasAny(schools) || absorbed == amount || def.frontOnly && !inFront)
                 continue;
             const part = min(amount - absorbed, cast(int) effect.amount);
             absorbed += part;

@@ -287,3 +287,35 @@ spell = curse_domain
 [curse_caster_dash]
 class = curse_caster
 spell = living_weapon_dash
+
+[psychic_caster_debris]
+class = psychic_caster
+spell = psychic_debris
+
+[psychic_caster_crush]
+class = psychic_caster
+spell = psychic_crush
+
+[psychic_caster_throw]
+class = psychic_caster
+spell = psychic_throw
+
+[psychic_caster_grip]
+class = psychic_caster
+spell = psychic_grip
+
+[psychic_caster_wave]
+class = psychic_caster
+spell = psychic_wave
+
+[psychic_caster_barrier]
+class = psychic_caster
+spell = psychic_barrier
+
+[psychic_caster_collapse]
+class = psychic_caster
+spell = psychic_collapse
+
+[psychic_caster_dash]
+class = psychic_caster
+spell = living_weapon_dash

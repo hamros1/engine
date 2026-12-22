@@ -324,3 +324,50 @@ launch = domain_launch
 [curse_domain_price]
 spell = curse_domain_price
 impact = price_impact
+
+[psychic_debris]
+spell = psychic_debris
+aim = debris_aim
+flight = debris_flight
+impact = debris_impact
+
+[psychic_crush]
+spell = psychic_crush
+state = crush_state
+
+[psychic_throw]
+spell = psychic_throw
+impact = throw_impact
+
+[psychic_wall_hit]
+spell = psychic_wall_hit
+impact = psychic_wall_impact
+
+[psychic_grip]
+spell = psychic_grip
+state = grip_state
+
+[psychic_wave]
+spell = psychic_wave
+launch = wave_launch
+
+[psychic_wave_hit]
+spell = psychic_wave_hit
+impact = wave_impact
+
+[psychic_barrier]
+spell = psychic_barrier
+state = barrier_state
+broken = harden_broken
+
+[psychic_collapse]
+spell = psychic_collapse
+impact = collapse_impact
+
+[psychic_collapse_pull]
+spell = psychic_collapse_pull
+impact = collapse_impact
+
+[psychic_collapse_blast]
+spell = psychic_collapse_blast
+impact = collapse_burst

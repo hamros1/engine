@@ -250,3 +250,45 @@ to = dodge
 part = bonus
 perPoint = 0.017043
 diminished = true
+
+# The psychic's caster has the same as the living weapon's.
+
+[psychic_caster_intellect_mana]
+class = psychic_caster
+from = intellect
+to = maxMana
+perPoint = 1
+
+[psychic_caster_intellect_mana_above_20]
+class = psychic_caster
+from = intellect
+to = maxMana
+above = 20
+perPoint = 14
+
+[psychic_caster_agility_crit]
+class = psychic_caster
+from = agility
+to = meleeCrit
+perPoint = 0.0196
+
+[psychic_caster_intellect_crit]
+class = psychic_caster
+from = intellect
+to = spellCrit
+perPoint = 0.006
+
+[psychic_caster_own_agility_dodge]
+class = psychic_caster
+from = agility
+to = dodge
+part = own
+perPoint = 0.017043
+
+[psychic_caster_bonus_agility_dodge]
+class = psychic_caster
+from = agility
+to = dodge
+part = bonus
+perPoint = 0.017043
+diminished = true

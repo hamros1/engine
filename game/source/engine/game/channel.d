@@ -53,7 +53,7 @@ void updateHeld(World world, ref Unit unit)
     }
     bool touched;
     foreach (ref other; world.units)
-        touched |= mayAttack(unit, other) && inMeleeReach(world, unit, other);
+        touched |= mayAttack(unit, other) && inMeleeReach(world, unit, other) && isClear(world, unit, other);
     if (touched)
         removeAuras(world, unit, AuraEnd.broken, (const ref aura) => world.rules.spell(aura.spell).flags.has(SpellFlag.endsWhenTouched));
 }

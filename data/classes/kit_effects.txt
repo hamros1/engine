@@ -1708,3 +1708,165 @@ colour = 130, 40, 200
 edgeColour = 40, 0, 80
 startSize = 1.2
 durationMs = 260
+
+# The psychic. Ours
+
+[debris_gather]
+kit = debris_aim
+kind = glow
+point = mainHand
+colour = 190, 180, 170
+edgeColour = 90, 84, 80
+startSize = 0.2
+endSize = 0.7
+
+[debris_rock]
+kit = debris_flight
+kind = glow
+point = chest
+colour = 190, 180, 170
+edgeColour = 90, 84, 80
+startSize = 0.7
+
+[debris_flash]
+kit = debris_impact
+kind = flash
+point = chest
+colour = 190, 180, 170
+edgeColour = 90, 84, 80
+startSize = 1.4
+durationMs = 220
+
+[debris_stones]
+kit = debris_impact
+kind = fragments
+point = chest
+colour = 190, 180, 170
+edgeColour = 90, 84, 80
+count = 26
+speed = 6
+spread = 80
+length = 0.22
+width = 0.09
+durationMs = 450
+
+[crush_line]
+kit = crush_state
+kind = whip
+point = offHand
+colour = 255, 120, 110
+edgeColour = 150, 20, 30
+width = 0.1
+riseMs = 80
+
+[crush_press]
+kit = crush_state
+kind = glow
+point = chest
+colour = 255, 120, 110
+edgeColour = 150, 20, 30
+startSize = 1.3
+pulseLight = 1.6
+pulseSize = 0.7
+
+[throw_flash]
+kit = throw_impact
+kind = flash
+point = chest
+colour = 235, 240, 255
+edgeColour = 120, 140, 210
+startSize = 2.2
+durationMs = 260
+
+[psychic_wall_stones]
+kit = psychic_wall_impact
+kind = fragments
+point = chest
+colour = 190, 180, 170
+edgeColour = 90, 84, 80
+count = 30
+speed = 6
+spread = 80
+length = 0.25
+width = 0.08
+durationMs = 450
+
+[grip_line]
+kit = grip_state
+kind = whip
+point = offHand
+colour = 235, 240, 255
+edgeColour = 120, 140, 210
+width = 0.12
+riseMs = 80
+
+[grip_hold]
+kit = grip_state
+kind = plates
+point = chest
+colour = 235, 240, 255
+edgeColour = 120, 140, 210
+clearance = 0.3
+travel = 0.3
+relief = 0.02
+riseMs = 120
+
+[wave_gather]
+kit = wave_launch
+kind = flash
+point = feet
+colour = 235, 240, 255
+edgeColour = 120, 140, 210
+startSize = 2
+durationMs = 500
+
+[wave_blow]
+kit = wave_impact
+kind = flash
+point = chest
+colour = 235, 240, 255
+edgeColour = 120, 140, 210
+startSize = 3
+durationMs = 320
+
+[barrier_shell]
+kit = barrier_state
+kind = plates
+point = chest
+colour = 235, 240, 255
+edgeColour = 120, 140, 210
+clearance = 0.5
+travel = 0.6
+relief = 0.02
+riseMs = 160
+
+[collapse_flash]
+kit = collapse_impact
+kind = flash
+point = chest
+colour = 255, 120, 110
+edgeColour = 150, 20, 30
+startSize = 1.5
+durationMs = 260
+
+[collapse_blow]
+kit = collapse_burst
+kind = flash
+point = feet
+colour = 255, 120, 110
+edgeColour = 150, 20, 30
+startSize = 6
+durationMs = 520
+
+[collapse_stones]
+kit = collapse_burst
+kind = fragments
+point = feet
+colour = 190, 180, 170
+edgeColour = 90, 84, 80
+count = 50
+speed = 10
+spread = 60
+length = 0.35
+width = 0.09
+durationMs = 650

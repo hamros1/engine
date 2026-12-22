@@ -614,3 +614,58 @@ sound = spell
 spell = curse_domain
 moment = launch
 sound = magic1
+
+[psychic_debris_aim]
+spell = psychic_debris
+moment = aim
+sound = spell
+
+[psychic_debris_land]
+spell = psychic_debris
+moment = land
+sound = kick
+
+[psychic_crush_launch]
+spell = psychic_crush
+moment = launch
+sound = magic1
+
+[psychic_throw_launch]
+spell = psychic_throw
+moment = launch
+sound = spell
+
+[psychic_wall_hit_land]
+spell = psychic_wall_hit
+moment = land
+sound = kidney_shot
+
+[psychic_grip_launch]
+spell = psychic_grip
+moment = launch
+sound = magic1
+
+[psychic_wave_launch]
+spell = psychic_wave
+moment = launch
+sound = evasion
+
+[psychic_wave_hit_land]
+spell = psychic_wave_hit
+moment = land
+sound = kick
+
+[psychic_barrier_launch]
+spell = psychic_barrier
+moment = launch
+sound = evasion
+
+[psychic_collapse_launch]
+spell = psychic_collapse
+moment = launch
+sound = spell
+
+[psychic_collapse_blast_land]
+spell = psychic_collapse_blast
+moment = land
+sound = magic1

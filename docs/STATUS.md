@@ -2,7 +2,7 @@
 
 Where the work stands. Change this file in the same commit as the work it describes. What comes next: [ROADMAP.md](ROADMAP.md).
 
-**22 December 2026:** seven characters: the living weapon as melee, caster and healer, and the machine body and the curse user as melee and caster. Alone or **two against two** with computer players, or two windows through the local server.
+**22 December 2026:** eight characters: the living weapon as melee, caster and healer, the machine body and the curse user as melee and caster, and the psychic as caster. Alone or **two against two** with computer players, or two windows through the local server.
 The user has not played what was built since 21 December.
 
 ## How to play
@@ -14,7 +14,7 @@ source ~/dlang/dmd-2.114.0/activate
 apps/studio/studio fight small_arena -5 -3 0 living_weapon_melee living_weapon_caster
 ```
 
-The first class is yours, the second is the opponent. There are `living_weapon_melee`, `living_weapon_caster`, `living_weapon_healer`, `machine_melee`, `machine_caster`, `curse_melee` and `curse_caster`. **Two against two:** put `+` between the classes of a side, and the first is you:
+The first class is yours, the second is the opponent. There are `living_weapon_melee`, `living_weapon_caster`, `living_weapon_healer`, `machine_melee`, `machine_caster`, `curse_melee`, `curse_caster` and `psychic_caster`. **Two against two:** put `+` between the classes of a side, and the first is you:
 
 ```sh
 apps/studio/studio fight small_arena -8 0 0 living_weapon_healer+living_weapon_melee machine_melee+living_weapon_caster
@@ -86,6 +86,19 @@ apps/studio/studio fight small_arena -8 0 0 living_weapon_healer+living_weapon_m
 | 7 | | Wreath, a ring of fire for 8 s: whoever steps over its edge burns and gets a mark |
 | 8 | **Cursed Blade**, 100 Malice, 8 s: every Cut makes the marks hurt without using them up | **Domain**, 100 Malice, 1.5 s cast, 12 yards, 8 s: nobody aims in or out, and every ability costs an enemy inside damage and a mark |
 | F | Dash | the same |
+
+**Psychic** (`psychic_caster`) moves people. Almost everything adds **Pressure**, and 100 pay for the ultimate.
+
+| Key | Psychic, caster | Pressure |
+|---|---|---|
+| 1 | Debris, a 1.2 s cast | +12 |
+| 2 | Crush, held for 4 s: each second hurts more than the last | +15 |
+| 3 | Throw: 15 yards away. A wall stops them with a stun of 1.5 s | +15 |
+| 4 | Grip, held for up to 4 s: the enemy hangs in the air until something hurts them. Throw works on them | +10 |
+| 5 | Shockwave: a second later everybody within 9 yards of that place flies 12 yards away from its middle, **you too** | +10 |
+| 6 | Barrier, 6 s: absorbs 6,000 from the front only | |
+| 8 | **Collapse:** after 1 s everybody within 12 yards of the enemy is pulled in, after 2 s the middle bursts | 100 |
+| F | Dash | |
 
 | Key | Living weapon, healer | Cost |
 |---|---|---|

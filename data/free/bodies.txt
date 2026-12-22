@@ -62,3 +62,10 @@ mesh = body.mesh
 eyes = 1.8
 circle = 1.25
 grey = 185
+
+[psychic_caster]
+class = psychic_caster
+mesh = body.mesh
+eyes = 1.8
+circle = 1.25
+grey = 215

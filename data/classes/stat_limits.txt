@@ -51,3 +51,11 @@ class = curse_caster
 stat = dodge
 limit = 150.37594
 k = 0.983
+
+# The psychic's caster has the same as the living weapon's.
+
+[psychic_caster_dodge]
+class = psychic_caster
+stat = dodge
+limit = 150.37594
+k = 0.983

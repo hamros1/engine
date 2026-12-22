@@ -389,3 +389,41 @@ id = 104
 
 [price_impact]
 id = 105
+
+# The psychic. Ours
+
+[debris_aim]
+id = 106
+
+[debris_flight]
+id = 107
+
+[debris_impact]
+id = 108
+
+[crush_state]
+id = 109
+
+[throw_impact]
+id = 110
+
+[psychic_wall_impact]
+id = 111
+
+[grip_state]
+id = 112
+
+[wave_launch]
+id = 113
+
+[wave_impact]
+id = 114
+
+[barrier_state]
+id = 115
+
+[collapse_impact]
+id = 116
+
+[collapse_burst]
+id = 117

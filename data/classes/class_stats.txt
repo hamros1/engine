@@ -537,3 +537,83 @@ class = curse_caster
 level = 80
 stat = dodge
 value = 3.6587
+
+# The psychic's caster has the same as the living weapon's.
+
+[psychic_caster_strength]
+class = psychic_caster
+level = 80
+stat = strength
+value = 36
+
+[psychic_caster_agility]
+class = psychic_caster
+level = 80
+stat = agility
+value = 43
+
+[psychic_caster_stamina]
+class = psychic_caster
+level = 80
+stat = stamina
+value = 59
+
+[psychic_caster_intellect]
+class = psychic_caster
+level = 80
+stat = intellect
+value = 181
+
+[psychic_caster_spirit]
+class = psychic_caster
+level = 80
+stat = spirit
+value = 179
+
+[psychic_caster_attackPower]
+class = psychic_caster
+level = 80
+stat = attackPower
+value = -10
+
+[psychic_caster_maxHealth]
+class = psychic_caster
+level = 80
+stat = maxHealth
+value = 6963
+
+[psychic_caster_maxMana]
+class = psychic_caster
+level = 80
+stat = maxMana
+value = 3268
+
+[psychic_caster_meleeCrit]
+class = psychic_caster
+level = 80
+stat = meleeCrit
+value = 3.454
+
+[psychic_caster_spellCrit]
+class = psychic_caster
+level = 80
+stat = spellCrit
+value = 0.9075
+
+[psychic_caster_meleeSpeed]
+class = psychic_caster
+level = 80
+stat = meleeSpeed
+value = 100
+
+[psychic_caster_castSpeed]
+class = psychic_caster
+level = 80
+stat = castSpeed
+value = 100
+
+[psychic_caster_dodge]
+class = psychic_caster
+level = 80
+stat = dodge
+value = 3.6587

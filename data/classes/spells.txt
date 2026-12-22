@@ -806,3 +806,107 @@ id = 146
 tags = curse_marking
 schools = shadow
 defense = magic
+
+# The psychic. Ours
+
+[psychic_debris]
+id = 147
+schools = arcane
+defense = magic
+power = pressure
+gains = 12
+castMs = 1200
+globalCooldownMs = 1500
+range = 30
+projectileSpeed = 32
+flags = facesTarget, silenceable
+castBreaks = move, damageDelays
+
+[psychic_crush]
+id = 148
+schools = arcane
+defense = magic
+power = pressure
+gains = 15
+globalCooldownMs = 1500
+cooldownMs = 10000
+range = 25
+durationMs = 4000
+flags = facesTarget, silenceable, channelled
+castBreaks = move
+
+[psychic_throw]
+id = 149
+schools = arcane
+defense = magic
+power = pressure
+gains = 15
+globalCooldownMs = 1500
+cooldownMs = 15000
+range = 25
+flags = facesTarget, silenceable
+
+[psychic_wall_hit]
+id = 150
+schools = physical
+mechanic = stun
+diminishing = stun
+durationMs = 1500
+
+[psychic_grip]
+id = 151
+schools = arcane
+defense = magic
+mechanic = stun
+diminishing = stun
+power = pressure
+gains = 10
+globalCooldownMs = 1500
+cooldownMs = 25000
+range = 20
+durationMs = 4000
+flags = facesTarget, silenceable, channelled
+castBreaks = move
+auraBreaks = damage
+
+[psychic_wave]
+id = 152
+schools = arcane
+defense = magic
+power = pressure
+gains = 10
+globalCooldownMs = 1500
+cooldownMs = 18000
+flags = silenceable
+
+[psychic_wave_hit]
+id = 153
+schools = arcane
+defense = magic
+
+[psychic_barrier]
+id = 154
+schools = arcane
+globalCooldownMs = 0
+cooldownMs = 25000
+durationMs = 6000
+
+[psychic_collapse]
+id = 155
+schools = arcane
+defense = magic
+power = pressure
+cost = 100
+globalCooldownMs = 1500
+range = 30
+flags = facesTarget, silenceable
+
+[psychic_collapse_pull]
+id = 156
+schools = arcane
+defense = magic
+
+[psychic_collapse_blast]
+id = 157
+schools = arcane
+defense = magic

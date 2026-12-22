@@ -188,7 +188,7 @@ CastFailure whyNot(const World world, const ref Unit caster, SpellId id, UnitId 
     if (finishing ? isMoving(world, caster) && standsNow(world, caster)
         : (isMoving(world, caster) || afterMovement && (caster.tookOff || caster.travelled)) && mustStand(world, caster, spell))
         return CastFailure.moving;
-    return whyTooDear(world, caster, spell);
+    return whyTooDear(world, caster, spell, finishing);
 }
 
 /// Does this spell have a wind-up that one must stand still for from its first moment?
@@ -263,9 +263,11 @@ private bool hasNothingToGive(const World world, const ref Unit caster, const re
     return false;
 }
 
-private CastFailure whyTooDear(const World world, const ref Unit caster, const ref SpellDef spell) @safe
+private CastFailure whyTooDear(const World world, const ref Unit caster, const ref SpellDef spell, bool finishing = false) @safe
 {
-    if (caster.powers[spell.power].whole < costOf(world, caster, spell))
+    // What takes everything asks for its least only at the start. Heat cools during the cast.
+    const paid = finishing && spell.flags.has(SpellFlag.usesAllPower);
+    if (!paid && caster.powers[spell.power].whole < costOf(world, caster, spell))
         return CastFailure.notEnoughPower;
     return spell.flags.has(SpellFlag.finisher) && caster.comboPoints == 0 ? CastFailure.needsComboPoints : CastFailure.none;
 }

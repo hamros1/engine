@@ -77,3 +77,34 @@ radius = 12
 hides = true
 durationMs = 8000
 useSpell = curse_domain_price
+
+# The psychic: a blast that throws everybody away from its middle, its owner too (235059), and a pull with a blast a second later (328789)
+
+[psychic_wave]
+spell = psychic_wave
+start = launched
+shape = circle
+radius = 9
+durationMs = 1000
+endSpell = psychic_wave_hit
+pushSpeed = 26
+pushYards = 12
+
+[psychic_collapse_pull]
+spell = psychic_collapse
+start = launched
+shape = circle
+place = target
+radius = 12
+durationMs = 1000
+endSpell = psychic_collapse_pull
+pullSpeed = 24
+
+[psychic_collapse_blast]
+spell = psychic_collapse
+start = launched
+shape = circle
+place = target
+radius = 5
+durationMs = 2000
+endSpell = psychic_collapse_blast

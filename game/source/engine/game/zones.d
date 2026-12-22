@@ -171,19 +171,24 @@ private immutable(UnitId)[] enemiesIn(const World world, const ref Zone zone)
 private void spring(World world, const Zone zone)
 {
     import engine.game.force : offerForce;
-    import engine.game.hit : isImmune;
     const def = world.rules.zone(zone.def);
     if (!def.endSpell)
         return;
-    if (def.pullSpeed)
-        foreach (ref unit; world.units)
-        {
-            const way = Vec3(zone.at.x - unit.body_.position.x, zone.at.y - unit.body_.position.y, 0);
-            const far = length(way);
-            if (unit.side != zone.side && far > 0 && isCaught(world, zone, def, unit) && !isImmune(world, unit, world.rules.spell(def.endSpell).schools))
-                offerForce(world, unit, PendingForce(way / far * def.pullSpeed, far, def.pullSpeed, zone.owner));
-        }
-    onEnemies(world, zone, def, def.endSpell);
+    foreach (ref unit; world.units)
+    {
+        const owner = unit.id == zone.owner;
+        if (unit.side == zone.side && !(owner && def.pushSpeed) || !isCaught(world, zone, def, unit))
+            continue;
+        const way = Vec3(zone.at.x - unit.body_.position.x, zone.at.y - unit.body_.position.y, 0);
+        const far = length(way);
+        // Whom it misses it does not move either.
+        if (!owner && !trigger(world, world.unit(zone.owner), def.endSpell, unit.id) || far <= 0)
+            continue;
+        if (def.pushSpeed)
+            offerForce(world, unit, PendingForce(way / far * -def.pushSpeed, def.pushYards, def.pushSpeed, zone.owner));
+        else if (def.pullSpeed)
+            offerForce(world, unit, PendingForce(way / far * def.pullSpeed, far, def.pullSpeed, zone.owner));
+    }
 }
 
 /// Some places last only while their owner stands in them.

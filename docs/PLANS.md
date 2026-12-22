@@ -447,6 +447,18 @@ The caster has only Twin Lunge in the last row until Lunge can go to an ally. Ea
 - **Not built:** the healer (Mend, Ward, Cleanse), Beast, Feint, Decoy, opposite charges, a hole that shrinks.
 - **Lines in `tools/approved.txt`:** the classes `curse_melee` and `curse_caster`, and `curse_` with `training`, `mark`, `cut`, `execute`, `chain`, `guard`, `guard_strike`, `sigil`, `sigil_chains`, `blade`, `blade_hit`, `hex`, `detonate`, `circle`, `silence`, `wreath`, `wreath_burn`, `domain`, `domain_price`.
 
+**Psychic, caster** (`psychic_caster`, step 13). The names and numbers are proposals. Health and stats are the living weapon's caster's. **Pressure:** 0 to 100, comes with the press, does not fade.
+
+- **Debris** (1): 1.2 s cast, 30 yards, 1,300 to 1,500 + 55% SP. **Crush** (2): 4 s, 25 yards, 400 + 12% SP in the first second and 350 more in each one after, 10 s cooldown.
+- **Throw** (3): 25 yards, 700 to 900, 15 yards back, a wall 1,500 and a stun of 1.5 s, 15 s cooldown. **Grip** (4): 20 yards, up to 4 s, any damage frees, 25 s cooldown. Shares its shortening with other stuns.
+- **Shockwave** (5): 1 s, 9 yards, 700 to 900 + 20% SP, 12 yards away, 18 s cooldown. **Barrier** (6): 6,000 for 6 s, front half, 25 s cooldown.
+- **Collapse** (8): 100 Pressure, 30 yards, 300 at once, pull within 12 yards after 1 s with 300, burst within 5 yards after 2 s with 3,500 to 4,000 + 60% SP.
+- In 20 fights between computers it won 9: about half against the living weapon and the machine body, and none of 5 against the curse user's melee.
+- **Not built:** rubble that blocks, the ghost to return to (Transcendence), wind.
+- **Lines in `tools/approved.txt`:** the class `psychic_caster`, and `psychic_` with `debris`, `crush`, `throw`, `wall_hit`, `grip`, `wave`, `wave_hit`, `barrier`, `collapse`, `collapse_pull`, `collapse_blast`.
+
+**A second review** of the machine's caster and the curse user found eight faults. All are repaired: System Crash failed when it began near 75 Heat. New marks put off the damage of the old ones for ever. An Overload that missed lit the oil, a Circle that missed used up a mark, and a Seal that missed still pulled. The damage for each mark in the description left out bonuses. Blinded units reached too far with abilities that go all around. Field broke through walls.
+
 **Said too little about before,** found by the review: Hamstring also does weapon damage and 200. Heat comes with the press, so a miss heats too. Reboot and Overdrive have no global cooldown. Lunge holds for at most 0.9 s instead of 0.6, and is refused while your physical school is locked. The pieces of a Harden, and Rush, count only within 2 yards of height.
 
 **Changed after the review:** Open Core's 35 yards are now measured from middle to middle, as long as its line. A key without a name on the American keyboard can be bound. One damaged line in a file in `local` no longer costs the rest, and parts of the interface cannot be lost outside the window. The key screen has two columns.

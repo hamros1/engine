@@ -539,11 +539,11 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
 - **`channelled`:** the aura on the target is the whole channel (`channel.d`). It ends when the caster moves, casts, launches something on the global cooldown, is stunned or silenced,
   loses sight, or is more than 5 yards beyond the range (ours). What has no global cooldown does not end it. An interrupt ends it and locks its school, as in WoW. Clients derive the
   cast bar from the aura, and it empties. **One held spell for each caster.**
-- **`endsWhenTouched`:** the aura ends as soon as an enemy stands within melee reach.
+- **`endsWhenTouched`:** the aura ends as soon as an enemy stands within melee reach with nothing between them.
 - **`jamLast`:** the spell that the target launched last gets a cooldown of `min` ms. A longer one that already runs stays. Triggered spells do not count.
 - **`spendAura`:** takes the caster's own aura with the tag `affects` off the target and launches `triggerSpell`. Without one nothing happens.
 - **`looking`:** the effect takes only those who have the caster in front of them, by the arc that casts use.
-- **`blind`:** the unit's own range is at most `min` yards. Everything that asks `inRange` obeys it, so the client refuses the press too.
+- **`blind`:** the unit's own range is at most `min` yards. Everything that asks `inRange` obeys it, so the client refuses the press too. What goes all around a blind unit ends there as well.
 - **Zones:** `start = launched` lays it down at once, at the caster or the target. `hides` stops sight between somebody inside and somebody outside. `enemySpell` goes off on each enemy
   inside every `periodMs`. A zone with `litBy` burns once with `litSpell` on everybody inside, and is gone, when its owner's spell with that tag hits somebody who stands in it.
 
@@ -551,10 +551,13 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
 
 - **A mark** is an aura with the effect `mark` and the flag `ownStacks`: each caster stacks their own on the same victim. `marks.d` is the only place that counts and spends them.
 - **`marks = n`** on a spell: it needs one of the caster's marks on its target (`needsMarks`), counts up to n of them like combo points (`perComboPoint`), and uses them up if it hits.
-  With `keepsMarks` it only counts. `gainsPerMark` pays the caster. Such a spell has no wind-up and no flight, so the count at the press is the count that hits.
+  A miss leaves them. A mark that is added does not put off when the others hurt, unlike our other stacks. With `keepsMarks` it only counts. `gainsPerMark` pays the caster. Such a spell has no wind-up and no flight, so the count at the press is the count that hits.
 - **A shield with `triggerSpell`** answers each direct hit that it takes on the attacker. Ticks are not answered, nor the answer of another shield, or two of them would go on for ever.
-- **`silence`** (WoW's aura 27) keeps back every spell that is `silenceable`, stops one under way and tears a held one.
-- **Places:** `endSpell` goes off on every enemy inside when time is up, and `pullSpeed` pulls those to the middle, unless something holds them. `crossSpell` goes off on an enemy each
+- **`usesAllPower`** with a cast asks for its least only when the cast begins, because Heat cools meanwhile.
+- **`grows`:** each tick of damage is that much stronger than the one before. **`frontOnly`:** the shield takes only what comes from in front of its unit, and no ticks.
+- **`silence`** (WoW's aura 27) keeps back every spell that is `silenceable`, stops one under way and tears a held one. So does `pacifySilence`, for every ability.
+- **Places:** `endSpell` goes off on every enemy inside when time is up, and `pullSpeed` pulls those that it hits to the middle, unless something holds them. `pushSpeed` and `pushYards` throw them away from it instead, and the
+  owner of the place with them. `crossSpell` goes off on an enemy each
   time they are on the other side of the edge than in the step before. `useSpell` goes off on an enemy inside after each ability that they use. `bound` ends the place, and the aura of
   its spell, as soon as its owner is outside. A wall between the middle and the unit protects from `enemySpell`, `litSpell` and `endSpell`.
 - **How a place looks** stands in `zone_looks`. Its edge always has the colour of its side.

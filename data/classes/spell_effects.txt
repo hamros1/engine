@@ -950,3 +950,93 @@ targets.shape = target
 min = 700
 max = 700
 spellPowerShare = 0.1
+
+# The psychic. Ours
+
+[psychic_debris_1]
+spell = psychic_debris
+kind = schoolDamage
+targets.shape = target
+min = 1300
+max = 1500
+spellPowerShare = 0.55
+
+[psychic_crush_1]
+spell = psychic_crush
+kind = applyAura
+aura = periodicDamage
+targets.shape = target
+periodMs = 1000
+min = 400
+max = 400
+spellPowerShare = 0.12
+grows = 350
+
+[psychic_throw_1]
+spell = psychic_throw
+kind = schoolDamage
+targets.shape = target
+min = 700
+max = 900
+direction = awayFromCaster
+travelSpeed = 30
+travelDistance = 15
+triggerSpell = psychic_wall_hit
+
+[psychic_wall_hit_1]
+spell = psychic_wall_hit
+kind = schoolDamage
+targets.shape = target
+min = 1500
+max = 1500
+
+[psychic_wall_hit_2]
+spell = psychic_wall_hit
+kind = applyAura
+aura = stun
+targets.shape = target
+
+[psychic_grip_1]
+spell = psychic_grip
+kind = applyAura
+aura = stun
+targets.shape = target
+
+[psychic_wave_hit_1]
+spell = psychic_wave_hit
+kind = schoolDamage
+targets.shape = target
+min = 700
+max = 900
+spellPowerShare = 0.2
+
+[psychic_barrier_1]
+spell = psychic_barrier
+kind = applyAura
+aura = absorb
+min = 6000
+max = 6000
+schools = physical, holy, fire, nature, frost, shadow, arcane
+frontOnly = true
+
+[psychic_collapse_1]
+spell = psychic_collapse
+kind = schoolDamage
+targets.shape = target
+min = 300
+max = 300
+
+[psychic_collapse_pull_1]
+spell = psychic_collapse_pull
+kind = schoolDamage
+targets.shape = target
+min = 300
+max = 300
+
+[psychic_collapse_blast_1]
+spell = psychic_collapse_blast
+kind = schoolDamage
+targets.shape = target
+min = 3500
+max = 4000
+spellPowerShare = 0.6

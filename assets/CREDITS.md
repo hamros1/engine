@@ -61,6 +61,14 @@ The tables, court layout and gameplay are our own. No client archive is needed.
 | shield-echoes-mint.rgba | Lorc, [Shield echoes](https://game-icons.net/1x1/lorc/shield-echoes.html) | BY, resampled RGBA, recoloured |
 | sprint-mint.rgba | Lorc, [Sprint](https://game-icons.net/1x1/lorc/sprint.html) | BY, resampled RGBA, recoloured |
 | beams-aura-mint.rgba | Lorc, [Beams aura](https://game-icons.net/1x1/lorc/beams-aura.html) | BY, resampled RGBA, recoloured |
+| fragmented-meteor-pale.rgba | Lorc, [Fragmented meteor](https://game-icons.net/1x1/lorc/fragmented-meteor.html) | BY, resampled RGBA, recoloured |
+| fist-pale.rgba | Lorc, [Fist](https://game-icons.net/1x1/lorc/fist.html) | BY, resampled RGBA, recoloured |
+| wind-slap-pale.rgba | Lorc, [Wind slap](https://game-icons.net/1x1/lorc/wind-slap.html) | BY, resampled RGBA, recoloured |
+| crumbling-ball-pale.rgba | Lorc, [Crumbling ball](https://game-icons.net/1x1/lorc/crumbling-ball.html) | BY, resampled RGBA, recoloured |
+| grab-pale.rgba | Lorc, [Grab](https://game-icons.net/1x1/lorc/grab.html) | BY, resampled RGBA, recoloured |
+| concentric-crescents-pale.rgba | Lorc, [Concentric crescents](https://game-icons.net/1x1/lorc/concentric-crescents.html) | BY, resampled RGBA, recoloured |
+| vibrating-shield-pale.rgba | Delapouite, [Vibrating shield](https://game-icons.net/1x1/delapouite/vibrating-shield.html) | BY, resampled RGBA, recoloured |
+| implosion-pale.rgba | Lorc, [Implosion](https://game-icons.net/1x1/lorc/implosion.html) | BY, resampled RGBA, recoloured |
 | triple-scratches-hex.rgba | Lorc, [Triple scratches](https://game-icons.net/1x1/lorc/triple-scratches.html) | BY, resampled RGBA, recoloured |
 | guillotine-hex.rgba | Lorc, [Guillotine](https://game-icons.net/1x1/lorc/guillotine.html) | BY, resampled RGBA, recoloured |
 | meat-hook-hex.rgba | Lorc, [Meat hook](https://game-icons.net/1x1/lorc/meat-hook.html) | BY, resampled RGBA, recoloured |

@@ -29,3 +29,8 @@ lacking = Not enough Heat
 power = spite
 colour = spite
 lacking = Not enough Malice
+
+[pressure]
+power = pressure
+colour = pressure
+lacking = Not enough Pressure

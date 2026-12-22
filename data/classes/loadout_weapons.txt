@@ -89,3 +89,13 @@ speedMs = 1600
 normalizedSpeedMs = 1700
 damageMin = 133
 damageMax = 374
+
+# The psychic's caster has the same as the living weapon's.
+
+[psychic_caster_dagger]   # 51398
+class = psychic_caster
+hand = main
+speedMs = 1600
+normalizedSpeedMs = 1700
+damageMin = 133
+damageMax = 374

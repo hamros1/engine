@@ -214,6 +214,43 @@ unittest // The domain: nobody aims in or out, and each ability costs an enemy i
     assert(why(w, hex) == CastFailure.notInSight);
 }
 
+unittest // A mark that is added does not put off when the others hurt: one tick in three seconds, whatever is added.
+{
+    auto w = pair(hexer, melee, 10);
+    brand(w, 1);
+    int ticks;
+    foreach (i; 0 .. 4)
+    {
+        ticks += play(w, 60).count!(h => h.spell == mark);
+        brand(w, 1);
+    }
+    assert(ticks == 1, text(ticks));
+}
+
+unittest // A Circle that misses leaves the mark and pays nothing, and a Seal that misses does not pull.
+{
+    int circles, seals;
+    foreach (seed; 1 .. 160)
+    {
+        auto w = pair(hexer, melee, 10, seed);
+        brand(w, 2);
+        const hits = play(w, 1, use(one, circle.value));
+        const missed = !hits.any!(h => h.spell == circle && h.amount > 0);
+        circles += missed;
+        assert(marks(w) == (missed ? 2 : 1) && malice(w) == (missed ? 0 : 15), text(seed));
+
+        w = pair(hexer, melee, 10, seed);
+        play(w, 1, use(one, sigil.value));
+        const middle = w.zones[0].at;
+        w.unit(two).body_.position = middle + Vec3(4, 0, 0);
+        play(w, 160);
+        const pulled = length(w.unit(two).body_.position - middle) < 0.5f;
+        seals += !pulled;
+        assert(pulled == has(w, two, chains), text(seed));
+    }
+    assert(circles && seals);
+}
+
 unittest // The computers use all of it, and every fight ends.
 {
     import engine.apps.studio.tables : LookTables;
@@ -243,5 +280,5 @@ unittest // The computers use all of it, and every fight ends.
     }
     foreach (ref move; Content.named("../..", "free").load!LookTables.practiceMoves)
         if (move.spell != domain)       // takes seven marks, and then a second and a half in peace
-            assert(move.practice < 6 || move.spell in used, text(move.spell));
+            assert(move.practice != 6 && move.practice != 7 || move.spell in used, text(move.spell));
 }

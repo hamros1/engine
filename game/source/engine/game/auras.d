@@ -111,11 +111,14 @@ void applyAura(World world, UnitId caster, ref Unit target, const ref SpellDef s
     const stacking = spell.maxStacks > 1, ownStacks = spell.flags.has(SpellFlag.ownStacks);
     ubyte stacks = 1;
     uint series;
+    Tick[] due;             // a mark that is added does not put off when the others hurt. TrinityCore keeps the timer of a stack, too
     foreach (ref aura; target.auras)
         if (stacking && aura.spell == spellId && (!ownStacks || aura.caster == caster))
         {
             stacks = cast(ubyte) min(aura.stacks + 1, spell.maxStacks);
             series = aura.series;
+            if (ownStacks)
+                due = aura.effects.map!(effect => effect.nextPeriod).array;
         }
     foreach (ref effect; effects)
         effect.amount = stackAmount(spell, world.rules.effect(effect.def), effect.amount, stacks);
@@ -151,8 +154,8 @@ void applyAura(World world, UnitId caster, ref Unit target, const ref SpellDef s
         aura.ends = world.now + duration;
         aura.length = duration;
     }
-    foreach (ref effect; aura.effects)
-        effect.nextPeriod = world.now + fromMs(world.rules.effect(effect.def).periodMs);
+    foreach (i, ref effect; aura.effects)
+        effect.nextPeriod = i < due.length ? due[i] : world.now + fromMs(world.rules.effect(effect.def).periodMs);
     target.auras ~= aura;
     if (spell.diminishing && hostile)
         countUse(target, spell.diminishing);
@@ -166,7 +169,7 @@ void applyAura(World world, UnitId caster, ref Unit target, const ref SpellDef s
         if (target.body_.travel.remaining)
             endTravel(target.body_);
     }
-    if (target.isCasting && (hasAura(world, target, AuraKind.stun)
+    if (target.isCasting && (hasAura(world, target, AuraKind.stun) || hasAura(world, target, AuraKind.pacifySilence)
         || hasAura(world, target, AuraKind.silence) && world.rules.spell(target.cast_.spell).flags.has(SpellFlag.silenceable)))
         stopCast(world, target, caster);
 }
@@ -260,17 +263,19 @@ void updateAuras(World world, ref Unit unit) @safe
                 continue;
             }
             const aura = unit.auras[index];
+            const now_ = effect.amount;
+            effect.amount += def.grows;
             if (heals)
             {
                 import engine.game.heal : heal;
-                heal(world, aura.caster, unit, aura.spell, effect.amount, Outcome.hit, true);
+                heal(world, aura.caster, unit, aura.spell, now_, Outcome.hit, true);
                 continue;
             }
             const spell = world.rules.spell(aura.spell);
             Hit hit = {
                 source: aura.caster, target: unit.id, spell: spell.id, schools: spell.schools,
                 defense: spell.defense, periodic: true, ignoresArmour: spell.mechanic == Mechanic.bleed,
-                amount: effect.amount,
+                amount: now_,
             };
             apply(world, hit);
             import engine.game.procs : runPeriodicProcs;
@@ -285,7 +290,10 @@ private void triggerPeriod(World world, ref Unit unit, uint id, const ref SpellE
 {
     import engine.game.launch : trigger, triggerOnce;
     if (!effect.onceEach)
-        return trigger(world, unit, effect.triggerSpell, UnitId.init);
+    {
+        trigger(world, unit, effect.triggerSpell, UnitId.init);
+        return;
+    }
     const index = unit.auras.countUntil!(aura => aura.id == id);
     auto touched = unit.auras[index].touched.dup;       // what it sets off can change the auras
     triggerOnce(world, unit, effect.triggerSpell, touched);

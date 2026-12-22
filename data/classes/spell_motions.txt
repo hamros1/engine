@@ -257,3 +257,48 @@ flinch = flinchCritical
 spell = curse_domain
 aim = aimAtOne
 launch = launchAround
+
+[psychic_debris]
+spell = psychic_debris
+aim = aimAtOne
+launch = launchAtOne
+flinch = flinchFighting
+
+[psychic_crush]
+spell = psychic_crush
+launch = launchAtOne
+flinch = flinchCritical
+
+[psychic_throw]
+spell = psychic_throw
+launch = strikeOffHand
+flinch = flinchCritical
+
+[psychic_wall_hit]
+spell = psychic_wall_hit
+flinch = flinchCritical
+
+[psychic_grip]
+spell = psychic_grip
+launch = launchAtOne
+
+[psychic_wave]
+spell = psychic_wave
+launch = launchAround
+
+[psychic_wave_hit]
+spell = psychic_wave_hit
+flinch = flinchCritical
+
+[psychic_barrier]
+spell = psychic_barrier
+launch = launchAround
+
+[psychic_collapse]
+spell = psychic_collapse
+launch = launchAtOne
+flinch = flinchFighting
+
+[psychic_collapse_blast]
+spell = psychic_collapse_blast
+flinch = flinchCritical

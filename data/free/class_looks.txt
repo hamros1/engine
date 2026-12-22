@@ -27,3 +27,6 @@ portrait = 0, 0, 1, 1
 
 [curse_caster]
 portrait = 0, 0, 1, 1
+
+[psychic_caster]
+portrait = 0, 0, 1, 1

@@ -27,3 +27,7 @@ power = spite
 [curse_caster]
 id = 9
 power = spite
+
+[psychic_caster]
+id = 10
+power = pressure

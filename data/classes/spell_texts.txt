@@ -346,3 +346,38 @@ text = {1.damage} damage and a mark, and a ring of fire around the enemy for {zo
 [curse_domain]
 spell = curse_domain
 text = A closed area around you for {zone.duration}, {zone.radius} to each side. Nobody can aim in or out. Every ability that an enemy uses inside costs them {zone.use.1.damage} damage and a mark.
+
+[psychic_debris]
+spell = psychic_debris
+text = Tears rubble out of the ground and throws it: {1.damage} damage.
+
+[psychic_crush]
+spell = psychic_crush
+text = Holds the enemy under growing pressure for {duration}. The first second hurts for {1.damage}, and each one after it for {1.grows} more. Moving, another ability or a wall lets go.
+auraText = Under growing pressure. It ends when the psychic lets go.
+
+[psychic_throw]
+spell = psychic_throw
+text = {1.damage} damage, and hurls the enemy up to {1.travelDistance} away. {1.triggers.1.damage} more damage and a stun of {1.triggers.duration} if a wall stops them.
+
+[psychic_wall_hit]
+spell = psychic_wall_hit
+auraText = Stunned by the wall.
+
+[psychic_grip]
+spell = psychic_grip
+text = Lifts the enemy, who can do nothing for up to {duration}. Any damage frees them. Moving or another ability lets go. Throw works on a lifted enemy.
+auraText = Lifted. Any damage frees you.
+
+[psychic_wave]
+spell = psychic_wave
+text = After {zone.duration} a blast around the place where you stood throws every enemy within {zone.radius} away from its middle, and you too: {zone.end.1.damage} damage. Where one stands decides where one lands.
+
+[psychic_barrier]
+spell = psychic_barrier
+text = Absorbs {1.amount} damage that comes from in front of you, for {duration}. It does not help against what comes from behind or ticks on you already.
+auraText = Absorbs damage from the front.
+
+[psychic_collapse]
+spell = psychic_collapse
+text = {1.damage} damage, and space gives way at the enemy's feet. After a second everybody within {zone.radius} is pulled in. A second later it bursts for {zone.end.1.damage} damage in the middle.

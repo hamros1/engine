@@ -254,3 +254,40 @@ value = 2984
 class = curse_caster
 stat = armour
 value = 2240
+
+# The psychic's caster has the same as the living weapon's.
+
+[psychic_caster_stamina]
+class = psychic_caster
+stat = stamina
+value = 1958
+
+[psychic_caster_intellect]
+class = psychic_caster
+stat = intellect
+value = 908
+
+[psychic_caster_hitRating]
+class = psychic_caster
+stat = hitRating
+value = 51
+
+[psychic_caster_critRating]
+class = psychic_caster
+stat = critRating
+value = 529
+
+[psychic_caster_hasteRating]
+class = psychic_caster
+stat = hasteRating
+value = 784
+
+[psychic_caster_spellPower]
+class = psychic_caster
+stat = spellPower
+value = 2984
+
+[psychic_caster_armour]
+class = psychic_caster
+stat = armour
+value = 2240

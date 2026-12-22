@@ -17,11 +17,12 @@ import engine.game.modifiers : criticalDamageFactor, modified;
 import engine.game.powers : costOf, gain, spend;
 import engine.game.procs : runHandProcs, runSpellProcs;
 import engine.game.rules : Rules;
+import engine.game.sight : sightOf;
 import engine.game.space : distance, faces, isClear, mayAttack, mayHelp;
 import engine.game.unit;
 import engine.game.zones : layDown, light, usedInside;
 import engine.game.world : Impact, Projectile, World;
-import std.algorithm : count, filter, max;
+import std.algorithm : count, filter, max, min;
 import std.array : array;
 import std.math : ceil;
 
@@ -39,7 +40,7 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
     MoveInput travelInput = MoveInput.init) @safe
 {
     const spell = world.rules.spell(id);
-    const cost = costOf(world, caster, spell);
+    const whole = costOf(world, caster, spell), cost = spell.flags.has(SpellFlag.usesAllPower) ? min(whole, caster.powers[spell.power].whole) : whole;
     const points = pointsFor(world, caster, spell, target);
     const displaced = world.rules.displacement(id);
     if (spell.globalCooldownMs)         // as in WoW: whoever does something else lets go
@@ -76,25 +77,34 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
         import std.algorithm : canFind;
         removeAuras(world, caster, AuraEnd.removed, (const ref aura) => bonuses.canFind(aura.series));
     }
-    bool anyLanded;
+    bool anyLanded, hitTarget;      // what a spell also does to its own caster always lands
     foreach (ref shot; shots)
+    {
         anyLanded |= shot.impact.outcome.landed;
-    if (anyLanded && points && spell.marks && !spell.flags.has(SpellFlag.keepsMarks))
+        hitTarget |= shot.target == target && shot.impact.outcome.landed && !isImmune(world, world.unit(target), spell.schools);
+    }
+    if (hitTarget && points && spell.marks && !spell.flags.has(SpellFlag.keepsMarks))
         spendMarks(world, caster, world.unit(target), spell, points);
-    else if (anyLanded && points && spell.flags.has(SpellFlag.finisher))
+    if (anyLanded && points && spell.flags.has(SpellFlag.finisher))
         clearComboPoints(world, caster);
     if (!anyLanded && spell.flags.has(SpellFlag.refundOnMiss))
         gain(world, caster, spell.power, cast(int)(cost * world.rules.combat.refundShare));
     send(world, spell, shots, false);
-    light(world, caster, spell, target);
+    if (hitTarget)
+        light(world, caster, spell, target);
     usedInside(world, caster);
 }
 
-/// A spell that something else sets off: no cost, no cooldown.
-void trigger(World world, ref Unit caster, SpellId id, UnitId target) @safe
+/// A spell that something else sets off: no cost, no cooldown. Did it land on the target?
+bool trigger(World world, ref Unit caster, SpellId id, UnitId target) @safe
 {
     const spell = world.rules.spell(id);
-    send(world, spell, aim(world, caster, spell, target, pointsFor(world, caster, spell, target)), true);
+    auto shots = aim(world, caster, spell, target, pointsFor(world, caster, spell, target));
+    send(world, spell, shots, true);
+    foreach (ref shot; shots)
+        if (shot.target == target)
+            return shot.impact.outcome.landed;
+    return false;
 }
 
 /// The same around the caster, but nobody twice and nobody whom it could not move.
@@ -210,7 +220,7 @@ private bool reaches(const World world, const ref SpellEffectDef effect, const r
         case Shape.ally:
             return unit.id == target && mayHelp(caster, unit);
         case Shape.allies:
-            return mayHelp(caster, unit) && distance(caster, unit) <= effect.targets.radius && isClear(world, caster, unit)
+            return mayHelp(caster, unit) && distance(caster, unit) <= min(effect.targets.radius, sightOf(world, caster)) && isClear(world, caster, unit)
                 && !(effect.divided && unit.health >= cast(int) unit.stat(Stat.maxHealth));
         case Shape.zone:
             import engine.game.zones : inZoneOf;
@@ -218,7 +228,7 @@ private bool reaches(const World world, const ref SpellEffectDef effect, const r
         case Shape.circle:
             const gap = distance(caster, unit);
             return mayAttack(caster, unit) && (!effect.targets.looking || faces(unit, caster, world.rules.combat.castArc))
-                && gap <= effect.targets.radius && gap >= effect.targets.innerRadius
+                && gap <= min(effect.targets.radius, sightOf(world, caster)) && gap >= effect.targets.innerRadius
                 && isClear(world, caster, unit);
     }
 }

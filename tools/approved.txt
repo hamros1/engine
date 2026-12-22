@@ -25,6 +25,7 @@ machine_melee
 machine_caster
 curse_melee
 curse_caster
+psychic_caster
 
 [spells]            # all of them from WoW 3.3.5a
 fireball
@@ -173,6 +174,17 @@ curse_wreath
 curse_wreath_burn
 curse_domain
 curse_domain_price
+psychic_debris
+psychic_crush
+psychic_throw
+psychic_wall_hit
+psychic_grip
+psychic_wave
+psychic_wave_hit
+psychic_barrier
+psychic_collapse
+psychic_collapse_pull
+psychic_collapse_blast
 
 [long files]        # longer than 500 lines. They may only shrink
 apps/rehearse/test/engine/apps/rehearse/test/world.d 1746

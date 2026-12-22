@@ -494,3 +494,64 @@ spell = curse_mark
 title = Mark
 picture = bleeding-eye-hex.rgba
 border = debuffPlain
+
+[psychic_debris]
+spell = psychic_debris
+title = Debris
+picture = fragmented-meteor-pale.rgba
+
+[psychic_crush]
+spell = psychic_crush
+title = Crush
+picture = fist-pale.rgba
+border = debuffPlain
+
+[psychic_throw]
+spell = psychic_throw
+title = Throw
+picture = wind-slap-pale.rgba
+
+[psychic_wall_hit]
+spell = psychic_wall_hit
+title = Throw
+picture = crumbling-ball-pale.rgba
+border = debuffPlain
+importance = 5
+
+[psychic_grip]
+spell = psychic_grip
+title = Grip
+picture = grab-pale.rgba
+border = debuffPlain
+importance = 5
+
+[psychic_wave]
+spell = psychic_wave
+title = Shockwave
+picture = concentric-crescents-pale.rgba
+
+[psychic_wave_hit]
+spell = psychic_wave_hit
+title = Shockwave
+picture = concentric-crescents-pale.rgba
+
+[psychic_barrier]
+spell = psychic_barrier
+title = Barrier
+picture = vibrating-shield-pale.rgba
+importance = 3
+
+[psychic_collapse]
+spell = psychic_collapse
+title = Collapse
+picture = implosion-pale.rgba
+
+[psychic_collapse_pull]
+spell = psychic_collapse_pull
+title = Collapse
+picture = implosion-pale.rgba
+
+[psychic_collapse_blast]
+spell = psychic_collapse_blast
+title = Collapse
+picture = implosion-pale.rgba

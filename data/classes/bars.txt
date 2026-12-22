@@ -299,3 +299,38 @@ spell = curse_wreath
 class = curse_caster
 place = 8
 spell = curse_domain
+
+[psychic_caster_1]
+class = psychic_caster
+place = 1
+spell = psychic_debris
+
+[psychic_caster_2]
+class = psychic_caster
+place = 2
+spell = psychic_crush
+
+[psychic_caster_3]
+class = psychic_caster
+place = 3
+spell = psychic_throw
+
+[psychic_caster_4]
+class = psychic_caster
+place = 4
+spell = psychic_grip
+
+[psychic_caster_5]
+class = psychic_caster
+place = 5
+spell = psychic_wave
+
+[psychic_caster_6]
+class = psychic_caster
+place = 6
+spell = psychic_barrier
+
+[psychic_caster_8]
+class = psychic_caster
+place = 8
+spell = psychic_collapse

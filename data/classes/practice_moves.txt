@@ -395,3 +395,51 @@ practice = curse_caster
 order = 9
 spell = curse_hex
 when = ready
+
+[psychic_caster_1]
+practice = psychic_caster
+order = 1
+spell = psychic_barrier
+when = hurt
+
+[psychic_caster_2]
+practice = psychic_caster
+order = 2
+spell = psychic_collapse
+when = ready
+
+[psychic_caster_3]
+practice = psychic_caster
+order = 3
+spell = psychic_throw
+when = enemyClose
+
+[psychic_caster_4]
+practice = psychic_caster
+order = 4
+spell = psychic_grip
+when = enemyCasts
+
+[psychic_caster_5]
+practice = psychic_caster
+order = 5
+spell = psychic_wave
+when = enemyClose
+
+[psychic_caster_6]
+practice = psychic_caster
+order = 6
+spell = living_weapon_dash
+when = enemyClose
+
+[psychic_caster_7]
+practice = psychic_caster
+order = 7
+spell = psychic_crush
+when = ready
+
+[psychic_caster_8]
+practice = psychic_caster
+order = 8
+spell = psychic_debris
+when = ready

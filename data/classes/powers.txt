@@ -25,3 +25,10 @@ id = 6
 power = spite
 maximum = 100
 startsEmpty = true
+
+# Ours. Every ability that touches somebody adds to it, and it stays.
+[pressure]
+id = 7
+power = pressure
+maximum = 100
+startsEmpty = true

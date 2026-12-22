@@ -131,7 +131,7 @@ unittest // Smoke of six yards for six seconds: nobody reaches in or out, and in
 
 unittest // Oil slows who stands in it, and burns once when Overload hits somebody inside.
 {
-    auto w = pair;
+    auto w = pair(melee, 3);        // nothing misses
     w.unit(two).body_.position.x = 9;
     play(w, 2, use(one, oil.value));
     assert(w.zones.length == 1 && w.zones[0].at == w.unit(two).body_.position && has(w, two, slowed) && !has(w, one, slowed));
@@ -190,6 +190,47 @@ unittest // System Crash needs 75 Heat, takes it all, and holds whoever is withi
     assert(why(w, SpellId(65), two, one) == CastFailure.lockedOut);
     play(w, 181);
     assert(why(w, SpellId(65), two, one) == CastFailure.none);
+}
+
+unittest // 75 Heat is enough although it cools during the cast, and it never goes below nothing. A miss does not light the oil.
+{
+    auto w = pair(caster);
+    gain(w, w.unit(one), Power.heat, 75);
+    play(w, 1, use(one, crash.value));
+    play(w, 121);
+    assert(has(w, two, crash) && w.unit(one).powers[Power.heat].whole == 0 && w.unit(one).powers[Power.heat].parts >= 0);
+
+    int misses;
+    foreach (seed; 1 .. 120)
+    {
+        w = pair(melee, seed);
+        play(w, 1, use(one, oil.value));
+        w.unit(one).globalCooldownEnds = w.now;
+        const hits = play(w, 1, use(one, overload.value));
+        const missed = !hits.any!(h => h.spell == overload && h.amount + h.absorbed > 0);
+        misses += missed;
+        assert(w.zones.length == missed && hits.any!(h => h.spell == fire) <= !missed, text(seed));
+    }
+    assert(misses);
+}
+
+unittest // Blind, one reaches nobody beyond eight yards with what goes all around, either. The field holds behind a wall.
+{
+    auto w = pair(hacker);
+    gain(w, w.unit(two), Power.heat, 90);
+    play(w, 1, use(two, crash.value));
+    play(w, 60);
+    play(w, 1, use(one, flash.value));
+    assert(has(w, two, flash));
+    play(w, 65);
+    assert(!has(w, one, crash) && !w.unit(two).isCasting);
+
+    w = pair;
+    play(w, 1, use(one, field.value));
+    w.unit(one).body_.position = Vec3(6, 4.2f, 0);      // a pillar of three yards between them
+    w.unit(two).body_.position = Vec3(6, 7.8f, 0);
+    play(w, 1);
+    assert(has(w, one, field));
 }
 
 unittest // The computer uses all of it, and every fight ends.
