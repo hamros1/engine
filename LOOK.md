@@ -198,6 +198,19 @@ reaction or action. Ignore horizontal displacement for gait, foot sounds and
 hip turn. Keep a real jump and landing. Use the actual sampled interval on the
 existing clock. A correction has no steps of its own.
 
+### The second jump
+
+The jump clip begins again, and the foot finds something in the air. A row for each class says what (`airJumpKit` and `airJumpSound` in `class_looks`), for the player as for everybody else in sight:
+
+| Body | Kind in `kit_effects` | What one sees |
+|---|---|---|
+| Machine | `jet` | Fire bursts from both soles and stays under them, with sparks, and dust on the floor |
+| Living weapon | `stilt` | A tendril of flesh shoots out of one foot, kicks the ground so that it cracks, and is drawn back in |
+| Psychic | `rocks` | Steps on rubble that breaks away and falls to the floor |
+| Curse user | `charm` | Steps on paper charms that burn from one end to the other |
+
+Under all of them a ring of air is pushed away (`gust`). It is drawn by code in `client.view.footing`. The marks on the charms are no writing. The camera shakes a little and widens by 2 degrees, only for whoever jumps.
+
 ## Stored power and transformation
 
 Show confirmed secondary stock separately from the primary. A resource stage

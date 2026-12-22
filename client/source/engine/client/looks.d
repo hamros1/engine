@@ -1,6 +1,7 @@
 /// The rows that say how the game's things look and what they are called on the screens.
 module engine.client.looks;
 
+import engine.client.sounds : SoundDef, SoundId;
 import engine.client.tooltips : DispelTypeDef, DispelTypeId, SpellTextDef, TooltipTextDef;
 import engine.client.view.kits : VisualKitDef;
 import engine.client.view.motions : Motion;
@@ -43,6 +44,8 @@ enum Tracked : ubyte { no, wayOut, shield, setup }
     @Optional @Ref!VisualKitDef uint powerKit, secondaryKit;
     Motion stance;              /// idle: only a ready weapon while it attacks
     SidesLook sides;            /// beside the player's own body, for the class's power. Ours
+    @Optional @Ref!VisualKitDef uint airJumpKit;        /// what its foot finds in the air on a second jump. Ours
+    @Optional @Ref!SoundDef SoundId airJumpSound;
 }
 
 @Table("power_looks") struct PowerLookDef

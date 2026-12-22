@@ -1,4 +1,37 @@
 # Our IDs and presentation numbers. A new hit restarts the pause.
+# The second jump, by body.
+[air_jump_fire]
+id = 240
+shakeMs = 140
+shakeYards = 0.05
+shakeHz = 18
+widen = 2
+widenMs = 240
+
+[air_jump_flesh]
+id = 241
+shakeMs = 140
+shakeYards = 0.05
+shakeHz = 18
+widen = 2
+widenMs = 240
+
+[air_jump_stone]
+id = 242
+shakeMs = 140
+shakeYards = 0.05
+shakeHz = 18
+widen = 2
+widenMs = 240
+
+[air_jump_paper]
+id = 243
+shakeMs = 140
+shakeYards = 0.05
+shakeHz = 18
+widen = 2
+widenMs = 240
+
 [beam_aim]
 id = 1
 closer = 14

@@ -154,6 +154,7 @@ final class MatchView
                 unit.body_.position = pose.position;
                 unit.body_.facing = pose.facing;
                 unit.body_.medium = pose.medium;
+                unit.body_.airJumped = pose.airJumped;
                 unit.body_.velocity = (pose.position - seen.track.shown(serverTime - 1).position) * ticksPerSecond;
             }
             unit.cast_ = Cast.init;

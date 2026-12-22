@@ -10,6 +10,7 @@ struct Points
 {
     Vec3 chest, shoulder, elbow, hand, tip, leftHand, feet;
     Vec3[2] knees, ankles;
+    Vec3[2] lifted;             /// the ankles themselves, off the ground too
     Vec3 waist, leftShoulder, leftElbow;
     bool backFound, shouldersFound;
     const(Plate)[] plates;

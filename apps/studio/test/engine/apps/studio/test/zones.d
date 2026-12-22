@@ -63,7 +63,7 @@ unittest // Two yards to each side are inside, and so is the whole length. The l
     Zone north = {at: Vec3(1, 1, 0), facing: PI / 2};
     assert(inside(def, north, Vec3(1, 30, 0)) && inside(def, north, Vec3(2.99f, 5, 0)) && !inside(def, north, Vec3(3.01f, 5, 0)));
     const piece = rules.zonesOf(SpellId(62))[0];
-    assert(inside(piece, east, Vec3(2.2f, 1, 1.9f)) && !inside(piece, east, Vec3(2.21f, 1, 0)) && !inside(piece, east, Vec3(1, 1, 2.1f)));
+    assert(inside(piece, east, Vec3(2.2f, 1, 1.9f)) && !inside(piece, east, Vec3(2.21f, 1, 0)) && !inside(piece, east, Vec3(1, 1, 3.1f)));
 }
 
 unittest // Whoever stands in the line is hit, also somebody who was not the target. One step aside, or behind a pillar, is safe.

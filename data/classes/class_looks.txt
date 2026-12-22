@@ -5,6 +5,8 @@ powerKit = growth_blades
 secondaryKit = strain_tendrils
 sides = blades
 title = Living weapon (melee)
+airJumpKit = air_jump_flesh
+airJumpSound = rupture
 
 [living_weapon_caster]
 class = living_weapon_caster
@@ -12,6 +14,8 @@ stance = stanceLow
 powerKit = growth_crystals
 secondaryKit = strain_core
 title = Living weapon (caster)
+airJumpKit = air_jump_flesh
+airJumpSound = rupture
 
 [machine_melee]
 class = machine_melee
@@ -19,6 +23,8 @@ stance = stanceFists
 powerKit = heat_glow
 sides = fins
 title = Machine body (melee)
+airJumpKit = air_jump_fire
+airJumpSound = vanish
 
 [living_weapon_healer]
 class = living_weapon_healer
@@ -26,6 +32,8 @@ stance = stanceLow
 powerKit = growth_crystals
 secondaryKit = strain_core
 title = Living weapon (healer)
+airJumpKit = air_jump_flesh
+airJumpSound = rupture
 
 [machine_caster]
 class = machine_caster
@@ -33,28 +41,40 @@ stance = stanceFists
 powerKit = heat_glow
 sides = fins
 title = Machine body (caster)
+airJumpKit = air_jump_fire
+airJumpSound = vanish
 
 [curse_melee]
 class = curse_melee
 stance = stanceBent
 title = Curse user (melee)
+airJumpKit = air_jump_paper
+airJumpSound = stealth
 
 [curse_caster]
 class = curse_caster
 stance = stanceBent
 title = Curse user (caster)
+airJumpKit = air_jump_paper
+airJumpSound = stealth
 
 [psychic_caster]
 class = psychic_caster
 stance = stanceCalm
 title = Psychic (caster)
+airJumpKit = air_jump_stone
+airJumpSound = kick
 
 [curse_healer]
 class = curse_healer
 stance = stanceBent
 title = Curse user (healer)
+airJumpKit = air_jump_paper
+airJumpSound = stealth
 
 [psychic_support]
 class = psychic_support
 stance = stanceCalm
 title = Psychic (support)
+airJumpKit = air_jump_stone
+airJumpSound = kick
