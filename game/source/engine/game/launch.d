@@ -123,10 +123,12 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
         openWounds(world, caster);
 }
 
-/// A spell that something else sets off: no cost, no cooldown. Did it land on the target?
+/// A spell that something else sets off: no cost, no cooldown. Did it land on the target? Whoever has left sets nothing off any more.
 bool trigger(World world, ref Unit caster, SpellId id, UnitId target) @safe
 {
     import engine.game.force : landingOf;
+    if (caster.gone)
+        return false;
     const spell = world.rules.spell(id), stands = caster.body_.position;
     caster.body_.position = landingOf(caster);     // the blow at the end of a leap happens where the leap ends
     auto shots = aim(world, caster, spell, target, pointsFor(world, caster, spell, target));
@@ -170,9 +172,16 @@ void reach(World world, ref Unit caster) @safe
             send(world, spell, aim(world, caster, spell, on.target, 0).filter!(shot => shot.target != caster.id).array, false);
         return;
     }
-    const spell = on.spell, from = caster.id;
-    removeAuras(world, world.unit(on.target), AuraEnd.removed, (const ref aura) => aura.spell == spell && aura.caster == from);
-    *on = Reaching.init;
+    endReach(world, caster);
+}
+
+/// The path is over, or its unit is taken off it.
+package void endReach(World world, ref Unit caster) @safe
+{
+    const on = caster.reaching, from = caster.id;
+    caster.reaching = Reaching.init;
+    if (on.spell)
+        removeAuras(world, world.unit(on.target), AuraEnd.removed, (const ref aura) => aura.spell == on.spell && aura.caster == from);
 }
 
 void updateProjectiles(World world) @safe
@@ -378,8 +387,8 @@ private void send(World world, const ref SpellDef spell, Projectile[] shots, boo
 
 private void land(World world, ref Projectile shot, bool triggered) @safe
 {
-    auto caster = &world.units[shot.caster.value - 1];
-    auto target = &world.units[shot.target.value - 1];
+    auto caster = &world.unit(shot.caster);
+    auto target = &world.unit(shot.target);
     if (!target.alive)
         return;
     const spell = world.rules.spell(shot.spell);

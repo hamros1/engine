@@ -124,6 +124,8 @@ separately there. Get legal advice before shipping open-world copies.
 4. Fill each player's send budget in priority order.
 5. Hand changes to `characters` and messages to services.
 
+In code: `server.area` takes what players send and steps `game`, `server.observing` works out what each of them is told, and `server.score` keeps deaths and the winner.
+
 Nothing in a tick waits: no database, no disk, no reply. An answer arrives as an input to a later tick.
 
 ### Movement

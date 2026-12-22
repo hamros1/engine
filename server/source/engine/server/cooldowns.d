@@ -9,7 +9,7 @@ import engine.game.unit : Stored, Unit, UnitId;
 import engine.game.uses : mostUses, stored;
 import engine.game.world : World;
 import engine.protocol.messages : Cooldown, OpenCooldowns;
-import engine.server.translate : msUntil;
+import engine.server.translate : idOf, msUntil;
 
 package struct Timers
 {
@@ -69,7 +69,7 @@ package struct OpenTimers
             const list = timers.changes(world, unit, spellsOf(unit.id), true);
             told[number] = timers;
             if (list.length)
-                news ~= OpenCooldowns(cast(uint) world.now.number, cast(ushort) number, list.dup);
+                news ~= OpenCooldowns(cast(uint) world.now.number, idOf(unit.id), list.dup);
         }
         return news;
     }

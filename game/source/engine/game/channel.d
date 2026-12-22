@@ -25,7 +25,7 @@ Held heldBy(const World world, UnitId caster)
 {
     foreach (ref unit; world.units)
         foreach (ref aura; unit.auras)
-            if (aura.caster == caster && world.rules.spell(aura.spell).flags.has(SpellFlag.channelled))
+            if (!unit.gone && aura.caster == caster && world.rules.spell(aura.spell).flags.has(SpellFlag.channelled))
                 return Held(aura.spell, unit.id, aura.id);
     return Held.init;
 }

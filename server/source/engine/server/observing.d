@@ -1,0 +1,313 @@
+/// What each player of an area knows, and is told after each step. Compared with what they were told before, so nothing can be forgotten.
+module engine.server.observing;
+
+import Event = engine.game.events;
+import engine.core.time : Tick, Ticks, ticksPerSecond, toMs;
+import engine.game.defs : Stat;
+import engine.game.events : AuraBlocked, CastFailed, CastFailure, CastLaunched, CastStopped, Damaged, GameEvent, Healed, Outcome, PowerGained, SpellLanded, UnitDied;
+import engine.game.forms : timedOf;
+import engine.game.space : canSee, distance;
+import engine.game.unit : place, Travel, Unit, UnitId;
+import engine.game.world : World;
+import engine.protocol;
+import engine.protocol.units : decodePosition, encodeFacing;
+import engine.server.area : AreaDef, Seat;
+import engine.server.auraplaces : AuraPlaces;
+import engine.server.player : Player, Told;
+import engine.server.results;
+import engine.server.snapshots : movementFlags, packedPosition, snapshots, travelPoints;
+import engine.server.translate;
+import engine.server.vitals : vitalsOf;
+import engine.server.zones : ZoneNews;
+import std.algorithm : canFind;
+import std.sumtype : match;
+
+package struct Observing
+{
+    private enum quietOwn = Ticks(ticksPerSecond / 10), quietOther = Ticks(ticksPerSecond / 4);
+
+    private World world;
+    private AreaDef def;
+    private const(Seat)[] seats;
+    private float[3] origin;
+    private Travel[] before;
+    private ZoneNews ground;
+    private AuraPlaces[] auras;             /// by place, from 1
+    private AuraChanged[][] changes;        /// of the latest step, likewise
+    private Tick[] lastGain;                /// last spell gain or refund by place, even for viewers who select it later
+    Player[] players;                       /// by place, from 1
+
+@safe:
+
+    this(World world, const AreaDef def, const Seat[] seats, const float[3] origin)
+    {
+        this.world = world;
+        this.def = def;
+        this.seats = seats;
+        this.origin = origin;
+        players = new Player[seats.length];
+        before = new Travel[seats.length];
+        auras = new AuraPlaces[seats.length];
+        lastGain = new Tick[seats.length];
+        foreach (i, ref seat; seats)
+            players[i].spells = timedOf(world.rules, seat.class_, seat.level);
+    }
+
+    /// Everything that is there, for somebody who has just come or come back.
+    void introduce(UnitId who)
+    {
+        auto player = &players[who.place - 1];
+        if (!now)
+        {
+            show(who, who);
+            return;
+        }
+        player.rejoining = true;
+        const appeared = showNew(who);
+        const own = player.told[who.place - 1];
+        if (own.comboPoints || own.nextPower.number)
+            sendVitals(who, who, own);
+        refresh(who, appeared, null);
+        ground.tell(true, world, unit => known(who, unit), message => send(who, message), message => send(who, message));
+    }
+
+    /// Just before a step.
+    void remember()
+    {
+        foreach (i, ref unit; world.units)
+            before[i] = unit.body_.travel;
+    }
+
+    /// Just after it, once for all players.
+    void follow(const GameEvent[] events)
+    {
+        changes = null;
+        foreach (i, ref unit; world.units)
+            changes ~= auras[i].follow(world.rules, unit.auras, world.now, (spell, caster) => endOf(events, unit.id, spell, caster));
+        foreach (ref event; events)
+            event.match!(
+                (const PowerGained gain) {
+                    if (gain.amount > 0 && gain.power == world.rules.class_(world.unit(gain.unit).class_).power)
+                        lastGain[gain.unit.place - 1] = world.now;
+                },
+                (const _) {},
+            );
+        ground.follow(world, events);
+    }
+
+    void send(T)(UnitId to, const T message)
+    {
+        players[to.place - 1].send(to, message);
+    }
+
+    private uint now() const
+    {
+        return cast(uint) world.now.number;
+    }
+
+    /// One step for one player. The state of the match is sent only when it has changed.
+    void tell(UnitId who, const GameEvent[] events, bool matchChanged, const MatchState match)
+    {
+        auto player = &players[who.place - 1];
+        // Settle the attempt before taking this step’s snapshot.
+        foreach (result; player.inputs.finish(now, world.unit(who).tookOff))
+            send(who, result);
+        const appeared = showNew(who);
+        foreach (ref event; events)
+            tell(who, events, event);
+        player.answerTheRest(world, who);
+        player.tellCooldowns(world, who);
+
+        foreach (i, list; changes)
+            if (player.told[i].known && !appeared[i])
+                foreach (ref change; list)
+                    send(who, AuraChanged(now, idOf(world.units[i].id), change.slot, change.change, change.spell, known(who, world.at(change.caster)),
+                        change.stacks, change.remainingMs, change.durationMs, change.tickDamage));
+        if (appeared.canFind(true))
+            refresh(who, appeared, events);
+        ground.tell(false, world, unit => known(who, unit), message => send(who, message), message => send(who, message));
+        foreach (news; player.talents.changes(world, who, unit => player.told[unit.place - 1].known))
+            send(who, news);
+        foreach (news; player.opened.changes(world, who, unit => player.told[unit.place - 1].known, unit => players[unit.place - 1].spells))
+            send(who, news);
+        foreach (news; player.controls.changes(world, unit => player.told[unit.place - 1].known))
+            send(who, news);
+        // Death can reveal a hidden unit. Its spawn already reported zero health.
+        const sawDeath = matchChanged && events.canFind!((ref event) => event.match!(
+            (const UnitDied died) => knows(who, died.unit), (const _) => false));
+        foreach (i, ref unit; world.units)
+            if (player.told[i].known)
+                tellVitals(who, unit);
+        if (matchChanged)
+            send(who, match);
+        foreach (ref unit; world.units)
+            if (player.told[unit.id.place - 1].known && !sees(who, unit, def.sightEnds))
+            {
+                player.told[unit.id.place - 1].known = false;
+                const near = distance(world.unit(who), unit) <= def.sightEnds;
+                send(who, RemoveUnit(now, idOf(unit.id), near ? RemoveReason.hidden : RemoveReason.outOfRange));
+            }
+        travelPoints(world, who, origin, now, before, appeared, *player);
+        if (player.rejoining || sawDeath || world.ended || world.now.number % def.sendEvery == 0)
+        {
+            snapshots(world, who, origin, now, player.inputs, player.newestRequest,
+                id => knows(who, id), message => send(who, message));
+            player.rejoining = false;
+        }
+    }
+
+    /// Audit 8, section 4.6, says who hears of what. Nobody learns the name of a unit that they cannot see.
+    private void tell(UnitId who, const GameEvent[] events, const ref GameEvent event)
+    {
+        event.match!(
+            (const Event.CastStarted cast_) {
+                if (cast_.caster == who)
+                    players[who.place - 1].answer(world, who, cast_.request, cast_.spell, CastFailure.none);
+                if (knows(who, cast_.caster))
+                    send(who, CastStarted(now, idOf(cast_.caster), cast_.spell.value, known(who, cast_.target), fitting!ushort(cast_.castMs)));
+            },
+            (const Event.CastDelayed cast_) {
+                if (knows(who, cast_.caster))
+                    send(who, CastDelayed(now, idOf(cast_.caster), fitting!ushort(cast_.ms)));
+            },
+            (const CastLaunched cast_) {
+                if (cast_.caster == who)
+                    players[who.place - 1].answer(world, who, cast_.request, cast_.spell, CastFailure.none);
+                if (knows(who, cast_.caster))
+                    send(who, CastEnded(now, idOf(cast_.caster), cast_.spell.value, known(who, cast_.target), CastEnd.launched, 0));
+            },
+            (const CastStopped cast_) {
+                if (cast_.caster == who)
+                    players[who.place - 1].globalEnds = world.now;  // the stop clears even a timer reported earlier this tick
+                if (knows(who, cast_.caster))
+                    send(who, CastEnded(now, idOf(cast_.caster), cast_.spell.value, 0,
+                        cast_.by == cast_.caster ? CastEnd.stopped : CastEnd.interrupted, known(who, cast_.by)));
+            },
+            (const CastFailed failed) {
+                if (failed.caster == who)
+                    players[who.place - 1].answer(world, who, failed.request, failed.spell, failed.reason);
+            },
+            (const Damaged hit) {
+                if (knows(who, hit.target))
+                    send(who, damage(now, known(who, hit.source), hit, wasTriggered(events, hit)));
+            },
+            (const Healed help) {
+                if (knows(who, help.target))
+                    send(who, healing(world, known(who, help.source), help, wasTriggered(events, help)));
+            },
+            (const SpellLanded landed) {
+                if (knows(who, landed.target) && !didDamage(events, landed))
+                    send(who, hitWithout(world, known(who, landed.caster), landed.target, landed.spell, landed.outcome, landed.triggered));
+            },
+            (const AuraBlocked blocked) {
+                if (knows(who, blocked.target))
+                    send(who, hitWithout(world, known(who, blocked.caster), blocked.target, blocked.spell, Outcome.immune, false));
+            },
+            (const _) {},                   // auras, power, health and points are compared instead
+        );
+    }
+
+    // ---- what is there
+
+    private bool sees(UnitId who, const ref Unit other, float yards) const
+    {
+        const viewer = &world.unit(who);
+        return other.id == who || distance(*viewer, other) <= yards && canSee(world, *viewer, other);
+    }
+
+    private bool knows(UnitId who, UnitId unit) const
+    {
+        return unit && players[who.place - 1].told[unit.place - 1].known;
+    }
+
+    /// 0 for somebody that the player cannot see.
+    private ushort known(UnitId who, UnitId unit) const
+    {
+        return knows(who, unit) ? idOf(unit) : 0;
+    }
+
+    /// Mark everyone first. An aura's caster can appear in the same step as its bearer.
+    private bool[] showNew(UnitId who)
+    {
+        auto appeared = new bool[seats.length];
+        auto told = players[who.place - 1].told;
+        foreach (i, ref unit; world.units)
+            if (!told[i].known && sees(who, unit, def.sight))
+                appeared[i] = told[i].known = true;
+        foreach (i, ref unit; world.units)
+            if (appeared[i])
+                show(who, unit.id);
+        return appeared;
+    }
+
+    /// A spawn carries auras but no cast. Other units can still refer to the newcomer by zero.
+    private void refresh(UnitId who, const bool[] appeared, const GameEvent[] events)
+    {
+        foreach (i, ref unit; world.units)
+        {
+            if (!knows(who, unit.id))
+                continue;
+            if (!appeared[i])
+                foreach (aura; auras[i].all(world.now))
+                    if (aura.caster && appeared[aura.caster - 1] && !changes[i].canFind!(change => change.slot == aura.slot))
+                        send(who, AuraChanged(now, idOf(unit.id), aura.slot, AuraChange.applied, aura.spell, aura.caster,
+                            aura.stacks, aura.remainingMs, aura.durationMs, aura.tickDamage));
+
+            if (!unit.isCasting)
+                continue;
+            const running = unit.cast_;
+            if (!appeared[i] && !(running.target && appeared[running.target.place - 1]))
+                continue;
+            if (events.canFind!(event => event.match!(
+                (const Event.CastStarted start) => start.caster == unit.id, (const _) => false)))
+                continue;                       // already told this step
+            const elapsed = world.now - (running.ends - running.length);
+            send(who, CastStarted(now, idOf(unit.id), running.spell.value, known(who, running.target),
+                fitting!ushort(toMs(running.length)), fitting!ushort(toMs(elapsed))));
+        }
+    }
+
+    private void show(UnitId who, UnitId id)
+    {
+        const unit = &world.unit(id);
+        const seat = &seats[id.place - 1];
+        const power = world.rules.class_(unit.class_).power;
+        const told = vitalsOf(world, who, *unit);
+        auto states = auras[id.place - 1].all(world.now);
+        players[who.place - 1].told[id.place - 1] = told;
+        foreach (ref state; states)
+            state.caster = known(who, world.at(state.caster));
+        const at = unit.body_.position;
+        // The first two reports must use the same precision or a stationary unit appears to move.
+        float[3] position = [at.x, at.y, at.z];
+        if (who != id)
+            position = decodePosition(packedPosition(*unit, origin), origin);
+        send(who, SpawnUnit(now, idOf(id), UnitKind.player, unit.class_.value, 0, unit.side, unit.level, seat.name, position,
+            encodeFacing(unit.body_.facing), told.health, fitting!uint(cast(long) unit.stat(Stat.maxHealth)), kindOf(power), told.power,
+            fitting!ushort(world.maximumOf(*unit, power)), movementFlags(world, *unit), states, told.secondary));
+    }
+
+    /// Death and a changed visible stage are urgent even for an untargeted unit.
+    private void tellVitals(UnitId who, const ref Unit unit)
+    {
+        auto player = &players[who.place - 1];
+        auto old = &player.told[unit.id.place - 1];
+        const fresh = vitalsOf(world, who, unit);
+        if (fresh.health == old.health && fresh.power == old.power && fresh.comboPoints == old.comboPoints
+            && fresh.secondary == old.secondary && fresh.nextPower == old.nextPower)
+            return;
+        const close = unit.id == who || unit.id == player.target;
+        const urgent = fresh.secondary != old.secondary || fresh.nextPower != old.nextPower || fresh.health != old.health && (close || fresh.health == 0)
+            || close && (fresh.power < old.power || fresh.comboPoints != old.comboPoints || lastGain[unit.id.place - 1] > old.at);
+        if (!world.ended && !urgent && world.now - old.at < (close ? quietOwn : quietOther))
+            return;
+        *old = fresh;
+        sendVitals(who, unit.id, fresh);
+    }
+
+    private void sendVitals(UnitId who, UnitId of, const Told told)
+    {
+        const next = told.nextPower.number ? msUntil(told.nextPower, world.now) : 0;
+        send(who, Vitals(now, idOf(of), told.health, told.power, told.comboPoints, told.secondary, fitting!ushort(next)));
+    }
+}

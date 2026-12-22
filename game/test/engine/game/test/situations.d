@@ -135,6 +135,20 @@ import std.math : PI;
     assert(world.unit(first).body_.position.x < 7.01);
 }
 
+@safe unittest // a place that somebody has had before: only the present id is anybody, and a spell at the old one finds nobody
+{
+    auto world = duel(withoutLuck(), mage, rogue, 20);
+    const later = unitId(2, 1);
+    world.units[1].id = later;
+    foreach (ref aura; world.units[1].auras)
+        aura.caster = later;
+    assert(later.value == 65_538 && world.exists(later) && !world.exists(second) && !world.exists(UnitId(3)) && !world.exists(UnitId.init));
+    assert(world.at(2) == later && world.at(1) == first && !world.at(0) && !world.at(3));
+    assert(play(world, 50, use(first, "fireball", second)).only!CastFailed[0].reason == CastFailure.noTarget);
+    play(world, 6000, use(first, "fireball", later));
+    assert(world.unit(later).health < world.unit(later).stat(Stat.maxHealth));
+}
+
 @safe unittest // an ability begins the auto attack, and each blow says which hand struck. The sword takes 2.6 s, the dagger 1.4 s
 {
     auto world = duel(withoutLuck(), rogue, mage, 3);

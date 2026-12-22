@@ -3,11 +3,14 @@ module engine.server.test.areas;
 
 import engine.core.flags : Flags;
 import engine.core.random : Random;
-import engine.core.time : fromMs;
+import engine.core.time : fromMs, Tick, Ticks;
 import engine.game.defs;
-import engine.game.unit : Aura, UnitId;
+import engine.game.events : AuraEnd;
+import engine.game.rules : Rules;
+import engine.game.unit : Aura, UnitId, unitId;
 import engine.protocol;
 import engine.server.area : Area;
+import engine.server.auraplaces : AuraPlaces;
 import engine.server.test.support;
 import std.algorithm : all, any, canFind, filter, map, max;
 import std.array : array;
@@ -187,6 +190,31 @@ unittest // whoever comes back is told everything again
     area.receive(first, CastSpell(1, spell("frostbolt"), 2, 0));        // the numbers begin again
     run(area, again, other, 50);
     assert(again.answers.length == 1 && again.answers[0].result == CastResult.done);
+}
+
+unittest // a number that names nobody is nobody, also for a spell that asks for no target
+{
+    auto area = duel(withoutLuck, mage, rogue, 20);
+    Client one, other;
+    area.enter(first);
+    area.enter(second);
+    run(area, one, other, 50);
+    area.receive(first, SetTarget(99));
+    area.receive(first, SetAttack(99));
+    area.receive(first, CastSpell(1, spell("ice_barrier"), 99, 0));
+    run(area, one, other, 1500);
+    area.receive(first, CastSpell(2, spell("ice_lance"), 99, 0));
+    run(area, one, other, 50);
+    assert(one.answers.map!(a => a.result).array == [CastResult.done, CastResult.noTarget]);
+    assert(one.ended.length == 1 && one.ended[0].target == 0 && !area.state.unit(first).attacking);
+}
+
+unittest // an aura is told with the place of its caster, whichever life has it. 2 + 65,536 is still 2 on the wire
+{
+    AuraPlaces places;
+    const Aura aura = {id: 1, spell: SpellId(spell("frostbolt")), caster: unitId(2, 1), ends: Tick(60), length: Ticks(60)};
+    const news = places.follow(new Rules(baseline), [aura], Tick(0), (spell, caster) => AuraEnd.removed);
+    assert(news.length == 1 && news[0].caster == 2 && places.all(Tick(0))[0].caster == 2);
 }
 
 /// Somebody who presses anything and runs about.

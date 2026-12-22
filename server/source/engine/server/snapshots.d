@@ -9,7 +9,7 @@ import engine.game.unit : Travel, Unit, UnitId;
 import engine.game.world : World;
 import engine.protocol.messages : ForcedOwner, Mover, MoverFlag, Self, Snapshot, TravelPoint, TravelStart, TravelState;
 import engine.protocol.units : encodeFacing, encodePosition;
-import engine.server.translate : flagsOf;
+import engine.server.translate : flagsOf, idOf;
 import engine.server.intent : InputQueue;
 import std.algorithm : clamp;
 
@@ -48,7 +48,7 @@ void snapshots(const World world, UnitId who, const float[3] origin, uint now, c
     Mover[] movers;
     foreach (ref unit; world.units)
         if (unit.id != who && knows(unit.id))
-            movers ~= Mover(cast(ushort) unit.id.value, packedPosition(unit, origin), encodeFacing(unit.body_.facing), movementFlags(world, unit));
+            movers ~= Mover(idOf(unit.id), packedPosition(unit, origin), encodeFacing(unit.body_.facing), movementFlags(world, unit));
     enum most = 88;
     do
     {
@@ -92,7 +92,7 @@ private void point(const World world, UnitId who, const ref Unit unit, const flo
         flags.add(MoverFlag.travelling);
     if (path.forced)
         flags.add(MoverFlag.forced);
-    auto mover = Mover(cast(ushort) unit.id.value, packed(position, origin), encodeFacing(unit.body_.facing), flags);
+    auto mover = Mover(idOf(unit.id), packed(position, origin), encodeFacing(unit.body_.facing), flags);
     auto report = TravelPoint(now, path.serial, mover);
     if (start && who == unit.id)
     {

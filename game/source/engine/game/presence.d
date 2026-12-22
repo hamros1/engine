@@ -1,0 +1,167 @@
+/// Who takes part. Units come while the game runs, leave it, and are brought back to life. WoW takes somebody out of the world in
+/// Unit::CleanupBeforeRemoveFromMap, and brings the same object back to life in Player::ResurrectPlayer.
+module engine.game.presence;
+
+import engine.core.time : Tick, Ticks, ticksPerSecond;
+import engine.game.auras : addPassive, addPassives, removeAuras;
+import engine.game.cast_ : stopCast;
+import engine.game.channel : letGo;
+import engine.game.combat : leaveCombat;
+import engine.game.defs;
+import engine.game.events : AuraEnd;
+import engine.game.launch : endReach;
+import engine.game.stats : refreshStats;
+import engine.game.talents : spellOf;
+import engine.game.tether : tetherOf;
+import engine.game.unit;
+import engine.game.world : World;
+import engine.game.zones : appear, loseAll, zoneOf;
+import std.algorithm : canFind, filter;
+import std.array : array;
+
+@safe:
+
+/// How long a place stays empty, so that a message from before cannot meet a newcomer. Ours: the 10 s of silence that a connection survives,
+/// each way, and 10 s more.
+enum Ticks rest = Ticks(30 * ticksPerSecond);
+
+package UnitId spawn(World world, ClassId class_, ubyte level, ubyte side, Body body_)
+{
+    Unit unit = {id: freeId(world), class_: class_, level: level, side: side};
+    begin(world, unit, body_);
+    if (unit.id.place > world.units.length)
+        world.units ~= unit;
+    else
+        world.units[unit.id.place - 1] = unit;
+    appear(world, unit);
+    return unit.id;
+}
+
+/// An old place once it has rested and nothing names who was there, or a new one.
+private UnitId freeId(const World world)
+in (world.units.length < ushort.max)
+{
+    foreach (ref unit; world.units)
+        if (unit.gone && unit.id.life < lastLife && world.now - unit.leftAt >= rest && !isNamed(world, unit.id))
+            return unitId(unit.id.place, unit.id.life + 1);
+    return unitId(cast(uint) world.units.length + 1, 0);
+}
+
+/// Does something still look this unit up?
+private bool isNamed(const World world, UnitId id)
+{
+    foreach (ref unit; world.units)
+        if (!unit.gone && unit.auras.canFind!((ref const aura) => aura.caster == id))
+            return true;
+    return world.projectiles.canFind!((ref const shot) => shot.caster == id || shot.target == id)
+        || world.zones.canFind!((ref const zone) => zone.owner == id);
+}
+
+/// Its passives, full health, and the power that it starts with.
+private void begin(World world, ref Unit unit, Body body_)
+{
+    unit.body_ = body_;
+    addPassives(world, unit);
+    foreach (id; unit.talents)
+    {
+        const spell = spellOf(world.rules, id, world.now);
+        if (world.rules.isPassive(spell))
+            addPassive(world.rules, unit, spell, world.lastAuraId);
+    }
+    refreshStats(world.rules, unit);
+    unit.health = cast(int) unit.stat(Stat.maxHealth);
+    const power = world.rules.class_(unit.class_).power;
+    unit.powers[power].parts = world.rules.powers[power].startsEmpty ? 0 : world.maximumOf(unit, power) * powerUnit;
+    if (auto row = world.rules.secondary(unit.class_))
+        unit.powers[row.power].parts = row.atStart * powerUnit;
+}
+
+/// The same person again, dead or not: at this place, with full health and without auras. As in WoW their talents and cooldowns stay.
+package void restore(World world, UnitId id, Body body_)
+in (world.exists(id))
+{
+    betweenSteps(world, {
+        auto old = &world.unit(id);
+        part(world, *old);
+        Unit unit = {
+            id: id, class_: old.class_, level: old.level, side: old.side, hasFought: old.hasFought, talents: old.talents, planned: old.planned,
+            cooldowns: old.cooldowns, uses: old.uses, lockedUntil: old.lockedUntil, lockedBy: old.lockedBy, globalCooldownEnds: old.globalCooldownEnds,
+        };
+        body_.travel.serial = old.body_.travel.serial;      // the next path must not look like an earlier one
+        begin(world, unit, body_);
+        *old = unit;
+        appear(world, unit);
+    });
+}
+
+/// Nobody dies of it. The record stays as it was, for what the unit has left on others: that runs on with the numbers that it had.
+package void leave(World world, UnitId id)
+in (world.exists(id))
+{
+    betweenSteps(world, {
+        auto unit = &world.unit(id);
+        part(world, *unit);
+        world.projectiles = world.projectiles.filter!(shot => shot.caster != id).array;
+        foreach (ref other; world.units)
+            if (!other.gone && other.id != id)
+                removeAuras(world, other, AuraEnd.removed, (const ref aura) => aura.caster == id
+                    && (aura.ends == forever || world.rules.spell(aura.spell).flags.has(SpellFlag.onePatient)));
+        unit.alive = false;
+        unit.gone = true;
+        unit.leftAt = world.now;
+        unit.queued = Cast.init;
+        unit.waitingStop = WaitingStop.init;
+        unit.attacking = UnitId.init;
+        unit.pendingForce = PendingForce.init;
+        unit.thrown = Thrown.init;
+        unit.rush = Rush.init;
+        appear(world, *unit);
+    });
+}
+
+/// Ends what is under way between this unit and all others: what needs both of them, what flies to it, and what they were about to do to it.
+private void part(World world, ref Unit unit)
+{
+    const id = unit.id;
+    if (unit.isCasting)
+        stopCast(world, unit, id);
+    letGo(world, id);
+    leaveCombat(world, unit);
+    world.projectiles = world.projectiles.filter!(shot => shot.target != id).array;
+    loseAll(world, id);
+    endReach(world, unit);
+    foreach (ref other; world.units)
+    {
+        if (other.gone || other.id == id)
+            continue;
+        removeAuras(world, other, AuraEnd.removed, (const ref aura) => aura.caster == id && tetherOf(world, aura.spell) !is null);
+        // WoW's Spell::update cancels at once. What has laid its place down no longer asks for its target, see whyNot.
+        if (other.isCasting && other.cast_.target == id && !zoneOf(world, other.id, other.cast_.spell))
+            stopCast(world, other, other.id);
+        if (other.queued.target == id)
+            other.queued = Cast.init;
+        if (other.waitingStop.target == id)
+            other.waitingStop = WaitingStop.init;
+        if (other.attacking == id)
+            other.attacking = UnitId.init;
+        if (other.comboTarget == id)
+        {
+            other.comboTarget = UnitId.init;
+            other.comboPoints = 0;
+        }
+        if (other.reaching.target == id)
+            other.reaching = Reaching.init;
+        if (other.thrown.by == id)
+            other.thrown = Thrown.init;
+    }
+}
+
+/// Nobody hears what is emitted after a step. So it is kept, and told first in the next.
+private void betweenSteps(World world, scope void delegate() @safe change)
+{
+    auto told = world.events;
+    world.events = world.unheard;
+    change();
+    world.unheard = world.events;
+    world.events = told;
+}

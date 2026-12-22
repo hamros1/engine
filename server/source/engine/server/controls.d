@@ -6,7 +6,7 @@ import engine.game.defs : School, SpellId;
 import engine.game.unit : Diminishing, Unit, UnitId;
 import engine.game.world : World;
 import engine.protocol : ControlState, Diminished;
-import engine.server.translate : fitting, msUntil;
+import engine.server.translate : fitting, idOf, msUntil;
 import std.algorithm : max;
 import std.traits : EnumMembers;
 
@@ -45,7 +45,7 @@ package struct ControlNews
 
 private ControlState stateOf(const World world, const ref Unit unit) @safe
 {
-    ControlState state = {tick: cast(uint) world.now.number, unit: cast(ushort) unit.id.value};
+    ControlState state = {tick: cast(uint) world.now.number, unit: idOf(unit.id)};
     foreach (ref entry; unit.diminishing)
         if (entry.active || entry.resets > world.now)
             state.groups ~= Diminished(cast(ubyte) entry.group.value, entry.uses, entry.active ? 0 : fitting!ushort(msUntil(entry.resets, world.now)));

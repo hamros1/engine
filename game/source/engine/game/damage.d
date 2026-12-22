@@ -61,7 +61,7 @@ struct DamageResult
 
 DamageResult apply(World world, Hit hit) @safe
 {
-    auto target = &world.units[hit.target.value - 1];
+    auto target = &world.unit(hit.target);
     if (!target.alive)
         return DamageResult.init;
     enterCombat(world, hit.source, hit.target);
@@ -78,7 +78,7 @@ DamageResult apply(World world, Hit hit) @safe
     target.health -= lost;
     world.emit(Damaged(hit.source, hit.target, hit.spell, hit.schools, hit.outcome, hit.periodic, lost, absorbed,
         full - absorbed - lost, hit.hand));
-    if (lost + absorbed > 0 && world.exists(hit.source))
+    if (lost + absorbed > 0 && hit.source)          // also from what somebody has left behind
         gainFromLoss(world, world.unit(hit.source), *target, lost, absorbed);
     scope (success)
         strikeBack(world, *target, hit, back);

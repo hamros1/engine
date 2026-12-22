@@ -61,6 +61,8 @@ const(GameEvent)[] step(World world, const Command[] commands) @safe
     world.events = null;
     if (world.ended)
         return null;
+    world.events = world.unheard;
+    world.unheard = null;
     world.now = world.now + Ticks(1);
     import engine.game.uses : recharge;
     foreach (ref unit; world.units)
@@ -146,7 +148,11 @@ private void inTurn(alias update)(World world) @safe
 {
     const count = world.units.length;
     foreach (i; 0 .. count)
-        update(world, world.units[world.now.number % 2 ? count - 1 - i : i]);
+    {
+        auto unit = &world.units[world.now.number % 2 ? count - 1 - i : i];
+        if (!unit.gone)
+            update(world, *unit);
+    }
 }
 
 private struct DeferredTravel

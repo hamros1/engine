@@ -19,7 +19,7 @@ import engine.game.unit;
 import engine.game.uses : countMoreUses;
 import engine.game.world : World;
 import wire = engine.protocol.messages;
-import std.algorithm : any, map, max, sort;
+import std.algorithm : all, any, map, max, sort;
 import std.array : array;
 import std.sumtype : match;
 import std.traits : EnumMembers;
@@ -33,7 +33,8 @@ final class MatchView
     Moves moves;                        /// as of the last time that arrange returned true
     private ushort[] ids;
     private UnitId[ushort] indices;
-    private uint matchId;
+    private Tick[] appeared;            /// when the server showed them, by the local number
+    private uint matchId, entered;      /// the tick of the last EnterArea
     private ushort attacking;
 
     this(const Rules rules, const CollisionMap map)
@@ -48,31 +49,48 @@ final class MatchView
     bool arrange(const ref Picture picture)
     {
         const fresh = matchId != picture.area.matchId;
-        if (!fresh && ids.length == picture.units.length)
+        const again = entered != picture.area.tick;
+        entered = picture.area.tick;
+        /// Is it still the one that had this number? After coming back into the area everybody has just appeared, and only who they are can tell.
+        bool stays(ushort id)
         {
-            bool same = true;
-            foreach (id; ids)
-                same &= (id in picture.units) !is null;
-            if (same)
+            const slot = indices.get(id, UnitId.init).value;
+            const seen = id in picture.units;
+            if (fresh || !slot || !seen)
                 return false;
+            const unit = &world.units[slot - 1];
+            return again ? names[slot - 1] == seen.name && unit.class_.value == seen.definition && unit.side == seen.side
+                : appeared[slot - 1] == seen.appeared;
         }
+        if (ids.length == picture.units.length && ids.all!stays)
+        {
+            foreach (i, id; ids)
+                appeared[i] = picture.units[id].appeared;
+            return false;
+        }
+        UnitId[ushort] old;
+        foreach (id, slot; indices)
+            if (stays(id))
+                old[id] = slot;
         if (fresh)
         {
             attacking = 0;
             matchId = picture.area.matchId;
         }
-        const old = indices;
+        if (attacking !in old)
+            attacking = 0;
         auto units = world.units;
         ids = picture.units.keys.sort.release;
         indices = null;
         names = null;
+        appeared = null;
         moves.before = null;
         world.units = new Unit[ids.length];
         foreach (i, id; ids)
         {
             const seen = &picture.units[id];
             // Whoever stays keeps what update compares with, or all their auras and casts would begin again
-            const before = fresh ? UnitId.init : old.get(id, UnitId.init);
+            const before = old.get(id, UnitId.init);
             moves.before ~= before;
             Unit unit;
             if (before)
@@ -83,10 +101,9 @@ final class MatchView
             unit.level = seen.level;
             world.units[i] = unit;
             names ~= seen.name;
+            appeared ~= seen.appeared;
         }
         own = local(picture.area.you);
-        if (!local(attacking))
-            attacking = 0;
         return true;
     }
 

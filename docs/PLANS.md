@@ -814,6 +814,7 @@ Missions in areas of their own also keep away from copies of an *open* world, wh
 
 **Server.** `World` gets `spawn` at any time and `leave`. A place in the list is used again only after a while and with a new *life* number, so that a shot at somebody who left cannot hit whoever came after. **The control point needs the same thing for respawn,** so this step is not lost if we never build a village.
 `Matches` is divided: one part knows which session is in which area and moves it, the other makes areas. A new table `area_kinds`: does it end, how many fit in, does everybody have the same side, sight, snapshots a second. `area.d` is at 494 of 500 lines and must be divided first.
+*Built in `game` (GAMEPLAY.md, "Coming, leaving and coming back"). The server does not know it yet:* `observing.d` has lists as long as the seats, so a unit that comes later has no place in them, and nothing there or in `matches.d` asks whether a unit is `gone`. `RemoveUnit` for whoever left, a new seat for a newcomer and emptying what was told about the former one come first.
 **Client.** Changing area: hide the picture, load the map by its number, answer `AreaReady`, show it. The messages exist.
 **Done when** two players walk in a yard, go to a match together and come back to the same yard, also with 100 ms of delay and after a lost connection.
 

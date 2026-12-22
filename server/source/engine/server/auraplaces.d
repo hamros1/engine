@@ -7,7 +7,7 @@ import engine.game.events : AuraEnd;
 import engine.game.rules : Rules;
 import engine.game.unit : Aura, forever, UnitId;
 import engine.protocol.messages : AuraChange, AuraChanged, AuraState;
-import engine.server.translate : changeOf, fitting, msUntil;
+import engine.server.translate : changeOf, idOf, msUntil;
 import std.algorithm : countUntil, remove;
 
 struct AuraPlaces
@@ -29,7 +29,7 @@ struct AuraPlaces
 
 @safe:
 
-    /// Why gives the reason for an aura that is gone. The messages have no tick and no unit yet, and the casters are those of game.
+    /// Why gives the reason for an aura that is gone. The messages have no tick and no unit yet, and the casters are places in the world.
     AuraChanged[] follow(const Rules rules, const Aura[] auras, Tick now, scope AuraEnd delegate(SpellId, UnitId) @safe why)
     {
         AuraChanged[] changes;
@@ -59,7 +59,7 @@ struct AuraPlaces
                 continue;
             }
             AuraChanged gone = {slot: cast(ubyte) slot, change: changeOf(why(place.spell, place.caster)), spell: place.spell.value,
-                caster: fitting!ushort(place.caster.value)};
+                caster: idOf(place.caster)};
             changes ~= gone;
             place = Place.init;
         }
@@ -79,14 +79,14 @@ struct AuraPlaces
         AuraState[] states;
         foreach (slot, ref place; places)
             if (place.id)
-                states ~= AuraState(cast(ubyte) slot, place.spell.value, fitting!ushort(place.caster.value), place.number, remaining(place, now), place.lengthMs, place.tickDamage);
+                states ~= AuraState(cast(ubyte) slot, place.spell.value, idOf(place.caster), place.number, remaining(place, now), place.lengthMs, place.tickDamage);
         return states;
     }
 
     private AuraChanged told(size_t slot, AuraChange change, Tick now) const
     {
         const place = &places[slot];
-        AuraChanged message = {slot: cast(ubyte) slot, change: change, spell: place.spell.value, caster: fitting!ushort(place.caster.value),
+        AuraChanged message = {slot: cast(ubyte) slot, change: change, spell: place.spell.value, caster: idOf(place.caster),
             stacks: place.number, remainingMs: remaining(*place, now), durationMs: place.lengthMs, tickDamage: place.tickDamage};
         return message;
     }

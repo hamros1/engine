@@ -7,6 +7,7 @@ import engine.game.unit : UnitId;
 import engine.game.world : World;
 import engine.game.zones : Zone;
 import engine.protocol : encodeFacing, ZoneAppeared, ZoneGone;
+import engine.server.translate : idOf;
 import std.algorithm : canFind;
 import std.sumtype : match;
 
@@ -33,7 +34,7 @@ struct ZoneNews
             UnitId by;
             foreach (ref event; events)
                 event.match!((const ZoneTaken taken) { if (taken.zone == old.id) by = taken.by; }, (const _) {});
-            gone ~= ZoneGone(cast(uint) world.now.number, old.id, cast(ushort) by.value);
+            gone ~= ZoneGone(cast(uint) world.now.number, old.id, idOf(by));
         }
         told = world.zones.dup;
     }
@@ -48,6 +49,6 @@ struct ZoneNews
                 [zone.at.x, zone.at.y, zone.at.z], encodeFacing(zone.facing), [zone.to.x, zone.to.y, zone.to.z], toMs(zone.ends - now), toMs(zone.ends - zone.begins)));
         if (!everything)
             foreach (message; gone)
-                vanished(ZoneGone(message.tick, message.zone, known(UnitId(message.by))));
+                vanished(ZoneGone(message.tick, message.zone, known(world.at(message.by))));
     }
 }
