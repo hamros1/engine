@@ -104,7 +104,7 @@ unittest // Break Free: out of a stun, for half of Strain, and whoever stands wi
 
 unittest // The practice opponent frees itself, but only once it has had its 300 ms to notice.
 {
-    import engine.apps.studio.practice : Practice;
+    import engine.game.practice : Practice;
     import engine.apps.studio.tables : LookTables;
     import engine.assets.content : Content;
     import engine.core.random : Random;

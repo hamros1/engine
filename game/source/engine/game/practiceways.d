@@ -1,5 +1,5 @@
 /// What the partner knows of the ground and of its own spells, without a plan or memory.
-module engine.apps.studio.practiceways;
+module engine.game.practiceways;
 
 import engine.core.math : dot, length, normalized, Vec3;
 import engine.core.time : fromMs;

@@ -1,7 +1,7 @@
 /// The tables of how the game looks.
 module engine.apps.studio.tables;
 
-import engine.apps.studio.practice : PracticeDef, PracticeMoveDef;
+import engine.game.practice : PracticeDef, PracticeMoveDef;
 import engine.assets.content : Content;
 import engine.client.input.bindings : BindingDef, CommandDef;
 import engine.client.tooltips;

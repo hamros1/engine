@@ -259,6 +259,10 @@ A report lists the scripted share. WoW's own 13 to 20% for player spells is the 
 3. An encounter script for a boss **(open)**. Rows hold the boundary, doors, adds, phases, timers and numbers. The script is plain data plus
    `on(event)` handlers that act through a context. It holds no spell ids, coordinates, numbers, unit pointers or timers of its own.
 
+**What exists.** One mind for every unit that the computer plays: `game.partner` and `game.practice`, with the tables `practice` and `practice_moves`
+(when, which spell, in which order). It reads the world, gives the same commands as a player and changes nothing itself. Its random
+numbers are its own, never the fight's. Creatures and bosses are to use it too. The three layers above are not built.
+
 Every encounter has a headless test that engages, wipes and wins. After a wipe, the area must equal its starting state.
 
 ## 6. The tables around spells
