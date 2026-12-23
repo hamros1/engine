@@ -48,7 +48,7 @@ unittest // With the real spread a Slash of 9,360 is 8,892 to 9,828, never criti
 {
     const content = Content.named("../..", "free");
     const rules = new Rules(content.load!Tables);
-    auto collision = buildCollision(content.load!MapTables);
+    auto collision = buildCollision(content.at.load!MapTables);
     int least = int.max, most;
     foreach (seed; 1 .. 200)
     {

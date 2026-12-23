@@ -37,7 +37,7 @@ private World empty(string set = "free", ulong seed = 1)
 {
     const content = Content.named("../..", set);
     const rules = new Rules(even(content.load!Tables));
-    return new World(rules, buildCollision(content.load!MapTables), rules.tables.matchModes[0].id, seed);
+    return new World(rules, buildCollision(content.at.load!MapTables), rules.tables.matchModes[0].id, seed);
 }
 
 /// Two of them ten yards apart, and a third on each side at the wall, so that the match goes on.

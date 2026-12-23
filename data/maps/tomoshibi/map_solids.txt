@@ -1,0 +1,6 @@
+# stub
+
+[ground]
+kind = box
+centre = 0, 0, -1
+size = 80, 80, 1

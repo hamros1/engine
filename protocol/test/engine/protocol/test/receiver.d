@@ -47,7 +47,7 @@ unittest // Both sides, including a bidirectional message.
         [1, 0, 0, 0, 116, 0, 0, 0, 22, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0]);
     assert(server.seen == Opcode.castSpell);
     ToGameClient.dispatch(client, State.newConnection, Opcode.welcome,
-        [11, 0, 0, 0, 12, 0, 0, 0, 60, 20]);
+        [11, 0, 0, 0, 12, 0, 0, 0, 60]);
     assert(client.seen == Opcode.welcome);
     ToGate.dispatch(server, State.newConnection, Opcode.goodbye, [1]);
     ToGameClient.dispatch(client, State.inArea, Opcode.goodbye, [2]);

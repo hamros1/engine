@@ -9,14 +9,15 @@ import engine.client.input.bindings : Bindings;
 import engine.client.input.controls : Controls;
 import engine.client.view.animator : Animator, Showing;
 import engine.client.view.motions : Motion;
-import engine.core.input : InputEvent, Key;
-import engine.core.math : length, lerp, Mat4, Vec3;
+import engine.core.input : InputEvent, Key, MouseButton;
+import engine.core.math : length, lerp, Mat4, normalized, Vec3;
 import engine.core.time : ticksPerSecond;
 import engine.formats.armour : Point;
 import engine.game.control : MoveInput, OwnState, predict;
 import engine.game.defs : MovementDef;
 import engine.game.unit : Medium;
-import engine.scene.frame : Frame, Instance;
+import engine.scene.frame : Camera, Frame, Instance;
+import std.algorithm : clamp;
 
 struct Walk
 {
@@ -111,5 +112,53 @@ struct Walk
         unit.turning = controls.turning;
         unit.atEase = attacks ? Motion.readyOneHand : Motion.idle;
         return unit;
+    }
+}
+
+/// W, A, S and D fly, space and X rise and sink, shift is faster, the right mouse button turns.
+struct Flight
+{
+    private bool[256] held;
+    bool turns;
+    private float yaw = 0, pitch = 0;       /// turned since the last frame
+
+    void handle(const InputEvent event)
+    {
+        switch (event.kind)
+        {
+        case InputEvent.Kind.keyDown:
+        case InputEvent.Kind.keyUp:
+            if (event.key < held.length)
+                held[event.key] = event.kind == InputEvent.Kind.keyDown;
+            break;
+        case InputEvent.Kind.focusLost:
+            held[] = false;
+            turns = false;
+            break;
+        case InputEvent.Kind.buttonDown:
+        case InputEvent.Kind.buttonUp:
+            if (event.button == MouseButton.right)
+                turns = event.kind == InputEvent.Kind.buttonDown;
+            break;
+        case InputEvent.Kind.turn:
+            yaw -= event.x * 0.0025f;
+            pitch -= event.y * 0.0025f;
+            break;
+        default:
+            break;
+        }
+    }
+
+    void advance(ref Camera camera, float seconds)
+    {
+        float way(Key more, Key less)
+        {
+            return held[more] - float(held[less]);
+        }
+        camera.yaw += yaw;
+        camera.pitch = clamp(camera.pitch + pitch, -1.55f, 1.55f);
+        yaw = pitch = 0;
+        const direction = camera.forward * way(Key.w, Key.s) + camera.right * way(Key.d, Key.a) + Vec3(0, 0, way(Key.space, Key.x));
+        camera.position += normalized(direction) * (seconds * (held[Key.leftShift] ? 40 : 10));
     }
 }

@@ -15,12 +15,14 @@ import engine.game.defs : MovementDef, SpellId;
 import engine.game.movement : MoveLimits;
 import engine.game.unit : Body, Stored;
 import engine.protocol;
+import std.typecons : Rebindable;
 
 /// Replaced as a whole on every EnterArea, even on the same connection.
 struct Picture
 {
     EnterArea area;
     MatchState match;
+    bool hasMatch;                     /// there is something to win here
     SeenUnit[ushort] units;
     Tick latest, globalEnds;
     Stored[SpellId] uses;
@@ -56,7 +58,8 @@ enum uint warnsAfter = 3 * ticksPerSecond, givesUpAfter = 10 * ticksPerSecond;
 /// One per connection. The app supplies local step numbers and drains packets on the main thread.
 struct ClientState
 {
-    private const(CollisionMap) map;
+    private Rebindable!(const CollisionMap) map;
+    const(CollisionMap) delegate(uint number) mapOf;    /// for each area that the server names. Without it all lie on the same one
     private MovementDef movement;
     private ulong step;
     private uint nextRequest;
@@ -162,6 +165,8 @@ struct ClientState
         state = State.inArea;
         world = Picture.init;
         world.area = m;
+        if (mapOf)
+            map = mapOf(m.map);
         heard(m.tick);
     }
 
@@ -435,6 +440,7 @@ struct ClientState
     @Handles(State.inArea) void on(in MatchState m)
     {
         heard(m.tick);
+        world.hasMatch = true;
         world.match = MatchState(m.tick, m.phase, m.secondsLeft, m.winner, m.deaths.dup);
         if (m.phase == MatchPhase.over)
         {

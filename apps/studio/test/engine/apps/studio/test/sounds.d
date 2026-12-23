@@ -210,7 +210,7 @@ unittest // An offline restart clears the target silently. Escape is a deliberat
     const looks = content.load!LookTables;
     const scene = content.load!SceneryTables;
     auto files = content.files;
-    Place place = {collision: buildCollision(content.load!MapTables)};
+    Place place = {collision: buildCollision(content.at.load!MapTables)};
     Side[] sides;
     foreach (ref row; scene.bodies)
         sides ~= Side(assemble(files, looks.motions, row, scene.heldItems, (path, mesh, colour) => Fill.init), row.class_);

@@ -1,0 +1,5 @@
+# This set fights on its own court.
+
+[small_arena]
+map = court
+starts = west, east

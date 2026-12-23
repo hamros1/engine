@@ -47,6 +47,7 @@ struct Place
 {
     Instance[] instances;
     CollisionMap collision;
+    Sky sky;
 }
 
 /// Draw the actual collision surface of a development map, including both sides of walls.

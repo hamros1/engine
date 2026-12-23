@@ -11,7 +11,7 @@ import engine.game.unit : place, Travel, Unit, UnitId;
 import engine.game.world : World;
 import engine.protocol;
 import engine.protocol.units : decodePosition, encodeFacing;
-import engine.server.area : AreaDef, Seat;
+import engine.server.area : AreaKindDef, Seat;
 import engine.server.auraplaces : AuraPlaces;
 import engine.server.player : Player, Told;
 import engine.server.results;
@@ -27,30 +27,62 @@ package struct Observing
     private enum quietOwn = Ticks(ticksPerSecond / 10), quietOther = Ticks(ticksPerSecond / 4);
 
     private World world;
-    private AreaDef def;
-    private const(Seat)[] seats;
+    private AreaKindDef def;
     private float[3] origin;
     private Travel[] before;
     private ZoneNews ground;
-    private AuraPlaces[] auras;             /// by place, from 1
-    private AuraChanged[][] changes;        /// of the latest step, likewise
-    private Tick[] lastGain;                /// last spell gain or refund by place, even for viewers who select it later
-    Player[] players;                       /// by place, from 1
+    private Place[] places;                 /// by place, from 1
+    Player[] players;                       /// likewise
+
+    /// What is remembered of the unit in one place, whoever looks at it.
+    private static struct Place
+    {
+        string name;
+        AuraPlaces auras;
+        AuraChanged[] changes;              /// of the latest step
+        Tick lastGain;                      /// last spell gain or refund, even for viewers who select it later
+    }
 
 @safe:
 
-    this(World world, const AreaDef def, const Seat[] seats, const float[3] origin)
+    this(World world, const AreaKindDef def, const float[3] origin)
     {
         this.world = world;
         this.def = def;
-        this.seats = seats;
         this.origin = origin;
-        players = new Player[seats.length];
-        before = new Travel[seats.length];
-        auras = new AuraPlaces[seats.length];
-        lastGain = new Tick[seats.length];
-        foreach (i, ref seat; seats)
-            players[i].spells = timedOf(world.rules, seat.class_, seat.level);
+    }
+
+    /// Somebody new, in a new place or in one that another has left. Nothing of the other remains.
+    void settle(UnitId who, const Seat seat)
+    {
+        const at = who.place - 1;
+        if (players.length <= at)
+        {
+            players.length = places.length = before.length = at + 1;
+            foreach (ref player; players)
+                if (player.present)
+                    player.told.length = at + 1;
+        }
+        foreach (ref player; players)
+            if (player.present)
+                player.told[at] = Told.init;
+        places[at] = Place(seat.name);
+        before[at] = Travel.init;
+        players[at] = Player.init;
+        players[at].spells = timedOf(world.rules, seat.class_, seat.level);
+    }
+
+    /// This one has left for good.
+    void forget(UnitId who)
+    {
+        const at = who.place - 1;
+        players[at] = Player.init;
+        foreach (i, ref player; players)
+            if (player.present && player.told[at].known)
+            {
+                player.told[at] = Told.init;
+                send(world.units[i].id, RemoveUnit(now, idOf(who), RemoveReason.gone));
+            }
     }
 
     /// Everything that is there, for somebody who has just come or come back.
@@ -81,14 +113,13 @@ package struct Observing
     /// Just after it, once for all players.
     void follow(const GameEvent[] events)
     {
-        changes = null;
         foreach (i, ref unit; world.units)
-            changes ~= auras[i].follow(world.rules, unit.auras, world.now, (spell, caster) => endOf(events, unit.id, spell, caster));
+            places[i].changes = unit.gone ? null : places[i].auras.follow(world.rules, unit.auras, world.now, (spell, caster) => endOf(events, unit.id, spell, caster));
         foreach (ref event; events)
             event.match!(
                 (const PowerGained gain) {
                     if (gain.amount > 0 && gain.power == world.rules.class_(world.unit(gain.unit).class_).power)
-                        lastGain[gain.unit.place - 1] = world.now;
+                        places[gain.unit.place - 1].lastGain = world.now;
                 },
                 (const _) {},
             );
@@ -118,9 +149,9 @@ package struct Observing
         player.answerTheRest(world, who);
         player.tellCooldowns(world, who);
 
-        foreach (i, list; changes)
+        foreach (i, ref place; places)
             if (player.told[i].known && !appeared[i])
-                foreach (ref change; list)
+                foreach (ref change; place.changes)
                     send(who, AuraChanged(now, idOf(world.units[i].id), change.slot, change.change, change.spell, known(who, world.at(change.caster)),
                         change.stacks, change.remainingMs, change.durationMs, change.tickDamage));
         if (appeared.canFind(true))
@@ -212,7 +243,7 @@ package struct Observing
     private bool sees(UnitId who, const ref Unit other, float yards) const
     {
         const viewer = &world.unit(who);
-        return other.id == who || distance(*viewer, other) <= yards && canSee(world, *viewer, other);
+        return !other.gone && (other.id == who || distance(*viewer, other) <= yards && canSee(world, *viewer, other));
     }
 
     private bool knows(UnitId who, UnitId unit) const
@@ -229,7 +260,7 @@ package struct Observing
     /// Mark everyone first. An aura's caster can appear in the same step as its bearer.
     private bool[] showNew(UnitId who)
     {
-        auto appeared = new bool[seats.length];
+        auto appeared = new bool[world.units.length];
         auto told = players[who.place - 1].told;
         foreach (i, ref unit; world.units)
             if (!told[i].known && sees(who, unit, def.sight))
@@ -248,8 +279,8 @@ package struct Observing
             if (!knows(who, unit.id))
                 continue;
             if (!appeared[i])
-                foreach (aura; auras[i].all(world.now))
-                    if (aura.caster && appeared[aura.caster - 1] && !changes[i].canFind!(change => change.slot == aura.slot))
+                foreach (aura; places[i].auras.all(world.now))
+                    if (aura.caster && appeared[aura.caster - 1] && !places[i].changes.canFind!(change => change.slot == aura.slot))
                         send(who, AuraChanged(now, idOf(unit.id), aura.slot, AuraChange.applied, aura.spell, aura.caster,
                             aura.stacks, aura.remainingMs, aura.durationMs, aura.tickDamage));
 
@@ -270,10 +301,9 @@ package struct Observing
     private void show(UnitId who, UnitId id)
     {
         const unit = &world.unit(id);
-        const seat = &seats[id.place - 1];
         const power = world.rules.class_(unit.class_).power;
         const told = vitalsOf(world, who, *unit);
-        auto states = auras[id.place - 1].all(world.now);
+        auto states = places[id.place - 1].auras.all(world.now);
         players[who.place - 1].told[id.place - 1] = told;
         foreach (ref state; states)
             state.caster = known(who, world.at(state.caster));
@@ -282,7 +312,7 @@ package struct Observing
         float[3] position = [at.x, at.y, at.z];
         if (who != id)
             position = decodePosition(packedPosition(*unit, origin), origin);
-        send(who, SpawnUnit(now, idOf(id), UnitKind.player, unit.class_.value, 0, unit.side, unit.level, seat.name, position,
+        send(who, SpawnUnit(now, idOf(id), UnitKind.player, unit.class_.value, 0, unit.side, unit.level, places[id.place - 1].name, position,
             encodeFacing(unit.body_.facing), told.health, fitting!uint(cast(long) unit.stat(Stat.maxHealth)), kindOf(power), told.power,
             fitting!ushort(world.maximumOf(*unit, power)), movementFlags(world, *unit), states, told.secondary));
     }
@@ -298,7 +328,7 @@ package struct Observing
             return;
         const close = unit.id == who || unit.id == player.target;
         const urgent = fresh.secondary != old.secondary || fresh.nextPower != old.nextPower || fresh.health != old.health && (close || fresh.health == 0)
-            || close && (fresh.power < old.power || fresh.comboPoints != old.comboPoints || lastGain[unit.id.place - 1] > old.at);
+            || close && (fresh.power < old.power || fresh.comboPoints != old.comboPoints || places[unit.id.place - 1].lastGain > old.at);
         if (!world.ended && !urgent && world.now - old.at < (close ? quietOwn : quietOther))
             return;
         *old = fresh;

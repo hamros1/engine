@@ -31,7 +31,7 @@ private World team(ulong seed = 1, ClassId second = melee)
 {
     const content = Content.named("../..", "free");
     const rules = new Rules(even(content.load!Tables));
-    auto w = new World(rules, buildCollision(content.load!MapTables), rules.tables.matchModes[0].id, seed);
+    auto w = new World(rules, buildCollision(content.at.load!MapTables), rules.tables.matchModes[0].id, seed);
     foreach (i, class_; [healer, second, melee])
         w.spawn(class_, 80, 0, Body(Vec3(-6 + 3.0f * i, -3, 0), 0));
     w.spawn(melee, 80, 1, Body(Vec3(12, -3, 0), PI));
@@ -218,7 +218,7 @@ unittest // Two against two by the computer alone. The healer uses all it has. A
     foreach (mates; [[melee, melee, caster], [machine, melee, machine], [caster, healer, machine], [melee, healer, melee]])
     foreach (seed; 1 .. 4)
     {
-        auto w = new World(rules, buildCollision(content.load!MapTables), rules.tables.matchModes[0].id, seed);
+        auto w = new World(rules, buildCollision(content.at.load!MapTables), rules.tables.matchModes[0].id, seed);
         foreach (i, class_; [healer, mates[0], mates[1], mates[2]])
             w.spawn(class_, 80, i >= 2, Body(Vec3(i >= 2 ? 10 : -10, i % 2 ? 0 : -3, 0), i >= 2 ? PI : 0));
         Partner[] all;
@@ -247,7 +247,7 @@ unittest // Two against two by the computer alone. The healer uses all it has. A
     }
     assert(endless <= 2, text(endless));
     // Break Free needs a stun, which these fights may not have. So one is made.
-    auto w = new World(rules, buildCollision(content.load!MapTables), rules.tables.matchModes[0].id, 1);
+    auto w = new World(rules, buildCollision(content.at.load!MapTables), rules.tables.matchModes[0].id, 1);
     foreach (side, class_; [healer, caster])
         w.spawn(class_, 80, cast(ubyte) side, Body(Vec3(side ? 10 : -10, -3, 0), side ? PI : 0));
     auto partner = drill(w, 1, UnitId(1));

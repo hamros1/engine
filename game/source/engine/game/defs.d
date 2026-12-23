@@ -14,6 +14,7 @@ alias TagId = Id!"spell tag";
 alias DiminishingId = Id!"diminishing group";
 alias EffectId = Id!"spell effect";
 alias ModeId = Id!"match mode";
+alias MapId = Id!"map";
 alias TalentId = Id!"talent";
 alias TalentRowId = Id!"talent row";
 

@@ -180,8 +180,16 @@ struct StatView
 /// On the action bar, in rows of barRow.
 enum size_t barPlaces = 24, barRow = 12;
 
+/// The button of whoever is where no match is played.
+struct SeekView
+{
+    bool there;
+    bool on;                        /// the player looks for a match
+}
+
 struct ScreenView
 {
+    SeekView seek;
     PlateView[] plates;
     bool hasTarget;
     UnitView player, target, focus;

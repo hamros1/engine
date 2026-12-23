@@ -15,6 +15,7 @@ import std.traits : getUDAs;
     @Key @Numbered uint id;
     @MaxLength(16) string[] folders;
     @MaxLength(16) string[] adds;       /// folders containing only new rows
+    @MaxLength(16) string[] maps;       /// what is there of each place, in a folder of its own
     @MaxLength(32) string[] whole;      /// tables that the last folder replaces instead of changing
     @MaxLength(80) string files;
 }
@@ -50,6 +51,15 @@ struct Content
             if (!selected.folders.canFind(folder))
                 throw new Exception("content_sets: adds names an unknown folder " ~ folder);
         return Content(data, selected);
+    }
+
+    /// The same with the tables of this map, or of the set's first one.
+    Content at(string map = "") const
+    {
+        const name = map == "" && set.maps.length ? set.maps[0] : map;
+        if (!set.maps.canFind(name))
+            throw new Exception("there is no map " ~ name ~ " in this set of content, only " ~ set.maps.join(", "));
+        return Content(data, ContentSetDef(set.id, buildPath("maps", name) ~ set.folders.dup, set.adds.dup, set.maps.dup, set.whole.dup, set.files));
     }
 
     /// Fills a struct of tables, as loadTables does.
@@ -121,6 +131,8 @@ unittest // the second set changes the pictures of the first and keeps the words
     assert(first.namesIn("widgets") == second.namesIn("widgets") && first.textOf("diminishing_groups") == second.textOf("diminishing_groups"));
     assert(second.textOf("spell_looks").canFind("title = Kidney Shot\npicture = kidneys.rgba\n"));
     assert(first.namesIn("outfits").length && !second.namesIn("outfits").length);
-    assert(first.namesIn("map_markers")[0] == "blue" && second.namesIn("map_markers") == ["west", "east"]);
+    assert(first.at.namesIn("map_markers")[0] == "blue" && second.at.namesIn("map_markers") == ["west", "east"]);
+    assert(second.at("tomoshibi").namesIn("map_markers")[0] == "gate" && !second.namesIn("map_markers").length);
+    assertThrown(first.at("court"));
     assertThrown(Content.named("..", "nobody's"));
 }

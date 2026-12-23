@@ -60,7 +60,7 @@ struct Refused
 struct Welcome
 {
     uint session, tick;
-    ubyte tickRate, sendRate;
+    ubyte tickRate;
 }
 
 @ToServer(Opcode.ping) @OnChannel(Channel.unreliable) @AllowedIn(State.afterLogin) @Rate(4)
@@ -139,9 +139,10 @@ struct SetTarget
 @ToClient(Opcode.enterArea) @OnChannel(Channel.reliable) @AllowedIn(State.afterLogin)
 struct EnterArea
 {
-    uint tick, map, matchId, rules;
+    uint tick, map, matchId, rules;     /// the map's number in `maps`, and that of this one area
     ushort you;
     float[3] origin;
+    ubyte sendRate;                     /// snapshots a second
 }
 
 struct AuraState
@@ -409,6 +410,13 @@ struct OpenCooldowns
     @MaxLength(64) Cooldown[] list;
 }
 
+/// The player wants a match, or no longer does. In a place where nobody can win.
+@ToServer(Opcode.seekMatch) @OnChannel(Channel.reliable) @AllowedIn(State.inArea) @Rate(4)
+struct SeekMatch
+{
+    bool on;
+}
+
 alias Messages = AliasSeq!(Hello, Refused, Welcome, Ping, Pong, Goodbye, MoveInput, CastSpell, StopCasting,
     SetAttack, CancelAura, SetTarget, EnterArea, SpawnUnit, RemoveUnit, Snapshot, Vitals, CastStarted,
-    CastEnded, CastAnswer, CombatHit, AuraChanged, MatchState, CastDelayed, Cooldowns, AreaReady, JumpResult, TravelPoint, ForcedOwner, ZoneAppeared, ZoneGone, ChooseTalent, Talents, ControlState, OpenCooldowns);
+    CastEnded, CastAnswer, CombatHit, AuraChanged, MatchState, CastDelayed, Cooldowns, AreaReady, JumpResult, TravelPoint, ForcedOwner, ZoneAppeared, ZoneGone, ChooseTalent, Talents, ControlState, OpenCooldowns, SeekMatch);

@@ -336,14 +336,25 @@ final class Fight
         frame.instances = others;
         frame.marks = null;
         frame.effects = null;
-        if (online && !online.ready)
+        frame.black = false;
+        if (between)
+        {
+            frame.instances = null;
+            frame.black = true;
             return;
+        }
         play.presentation.show(frame, play.actions.controls, play.targeting.target, aspect, viewport);
+    }
+
+    /// On the way from one place to another there is nothing to see.
+    private bool between() const
+    {
+        return online && (!online.ready || online.arriving);
     }
 
     DrawList over(const Mat4 projection)
     {
-        if (online && !online.ready)
+        if (between)
             return DrawList.init;
         return play.presentation.over(projection);
     }
@@ -393,7 +404,7 @@ final class Fight
         foreach (ref notice; play.notices)
             notice.match!(
                 (bool quiet) => say(quiet ? "sound off" : "sound on"),
-                (wire.EnterArea area) => say(text("match ", area.matchId, ", unit ", area.you)),
+                (wire.EnterArea area) => say(text(online.client.world.hasMatch ? "match " : "area ", area.matchId, ", unit ", area.you)),
                 (wire.CastAnswer answer) => say(text("answer ", answer.request, " ", names[SpellId(answer.spell)], " ", answer.result)),
                 (wire.MatchState result) => say(text("match over, winning side ", result.winner, ", retries ", online.retries)),
                 (ubyte points) => say(text("combo points ", points)),

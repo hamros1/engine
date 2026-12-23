@@ -32,7 +32,7 @@ private World duel(ClassId attacker, ulong seed = 1, ClassId target = caster, bo
 {
     const content = Content.named("../..", "free");
     const rules = new Rules(even(content.load!Tables, misses));
-    auto world = new World(rules, buildCollision(content.load!MapTables), rules.tables.matchModes[0].id, seed);
+    auto world = new World(rules, buildCollision(content.at.load!MapTables), rules.tables.matchModes[0].id, seed);
     world.spawn(attacker, 80, 0, Body(Vec3(-3, -3, 0), 0));
     world.spawn(target, 80, 1, Body(Vec3(0, -3, 0), PI));
     return world;

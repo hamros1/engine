@@ -1,0 +1,10 @@
+# Every map, with the number that goes over the wire. The name of a row is also that of its folder. The numbers are ours.
+
+[small_arena]
+id = 1
+
+[court]
+id = 2
+
+[tomoshibi]
+id = 3

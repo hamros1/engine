@@ -88,7 +88,7 @@ unittest // The result and covering snapshot arrive after provisional landing. A
     auto bodies = Bodies.load();
     auto fighter = bodies.sides[0].fighter;
     auto content = Content.named("../..", "free");
-    auto map = buildCollision(content.load!MapTables);
+    auto map = buildCollision(content.at.load!MapTables);
     auto rules = new Rules(content.load!Tables);
     auto clip = &fighter.motions.entries[Motion.landStanding].variations[0];
     const markers = clip.markers.count!(m => m.name == "step" && m.at > 0);

@@ -17,7 +17,7 @@ import engine.game.events : CastFailed, GameEvent;
 import engine.game.rules : isSteered, Rules;
 import engine.game.step : StartAttack, StopAttack, UseSpell;
 import engine.game.unit : Medium, UnitId;
-import engine.uimodel.views : ScreenView;
+import engine.uimodel.views : ScreenView, SeekView;
 import engine.net : Connection, LinkState, NetChannel = Channel, Packet;
 import engine.protocol;
 import wire = engine.protocol.messages;
@@ -38,13 +38,18 @@ final class Online
     ClientState client;
     MatchView view;
     private bool entered;
+    private AreaReady arrival;      /// not answered yet
+    bool loads;                     /// the app calls arrived when it shows the place, and until then nobody plays
+    private bool seeks_;
     string stopped;
 
-    this(Connection link, string ticket, const Rules rules, const CollisionMap map)
+    /// The map that a number stands for is needed at once, the picture of it only for arrived.
+    this(Connection link, string ticket, const Rules rules, const(CollisionMap) delegate(uint number) mapOf)
     {
         this.link = link;
-        client = ClientState(map, rules.movement);
-        view = new MatchView(rules, map);
+        client = ClientState(null, rules.movement);
+        client.mapOf = mapOf;
+        view = new MatchView(rules, null);
         send(Hello(protocolHash, 1, (cast(const(ubyte)[]) ticket).dup));
         link.flush();
     }
@@ -64,7 +69,38 @@ final class Online
 
     bool playing() const
     {
-        return ready && client.world.match.phase != MatchPhase.over;
+        return ready && !arriving && client.world.match.phase != MatchPhase.over;
+    }
+
+    /// The number of the map that is to be loaded before anybody can play, or 0.
+    uint arriving() const
+    {
+        return arrival.matchId ? client.world.area.map : 0;
+    }
+
+    /// The place is there. From now on the server listens.
+    void arrived()
+    {
+        send(arrival);
+        arrival = AreaReady.init;
+    }
+
+    /// Whether one can look for a match here, and whether the player does.
+    bool maySeek() const
+    {
+        return playing && !client.world.hasMatch;
+    }
+
+    bool seeks() const
+    {
+        return seeks_;
+    }
+
+    void seek(bool on)
+    in (maySeek)
+    {
+        seeks_ = on;
+        send(SeekMatch(on));
     }
 
     /// The simulated transport can consume a packet without delivering one yet.
@@ -84,8 +120,11 @@ final class Online
             const reply = client.read(packet.op, packet.body_);
             if (reply.matchId)
             {
-                send(reply);
+                arrival = reply;
                 entered = true;
+                seeks_ = false;
+                if (!loads)
+                    arrived();
             }
         }
         if (client.closed || link.state == LinkState.closed)
@@ -126,6 +165,9 @@ final class Online
 
         bool selected;
         auto commands = play.take(selected);
+        if (play.wantsSeek && maySeek)
+            seek(!seeks);
+        play.wantsSeek = false;
         if (selected)
             send(wire.SetTarget(view.number(play.targeting.target)));
         foreach (ref command; commands)
@@ -230,6 +272,8 @@ final class Online
     void advance(Play play)
     {
         auto picture = &client.world;
+        if (entered)
+            view.map = client.mapOf(picture.area.map);
         const changed = view.arrange(*picture);
         if (entered)
         {
@@ -344,7 +388,9 @@ final class Online
 
     ScreenView screen(Play play)
     {
-        return play.macroUse.screen((const ref abilities, targets) => play.presentation.models.connected(play.world, play.own, play.targeting.target,
+        auto all = play.macroUse.screen((const ref abilities, targets) => play.presentation.models.connected(play.world, play.own, play.targeting.target,
             play.targeting.focus, abilities, play.actions.plates, view.names, client.world.casts.shown, client.nowMs, targets));
+        all.seek = SeekView(maySeek, seeks);
+        return all;
     }
 }

@@ -271,6 +271,18 @@ point = bottom
 offset = 0, 122
 text = Cast
 
+# To look for a match, where none is played. Ours, and drawn with ink by client.seekbutton
+[seek_root]
+screen = seek
+name = root
+kind = frame
+strata = medium
+hidden = true
+clickable = true
+size = 252, 44
+point = top
+offset = 0, -18
+
 [castBar_text]
 screen = castBar
 name = text

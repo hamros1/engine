@@ -1,109 +1,11 @@
 /// Logging in, and everything that can go wrong with it.
 module engine.server.test.gates;
 
-import engine.core.bytes : ByteWriter;
-import engine.core.math : Vec3;
-import engine.game.mapdata : buildCollision;
-import engine.game.rules : Rules;
-import engine.game.unit : Body;
-import engine.net : Connection, LinkState, memoryPair, NetChannel = Channel, Packet;
+import engine.net : LinkState, Packet;
 import engine.protocol;
 import engine.server.gate;
-import engine.server.matches;
-import engine.server.test.support;
-import std.math : PI;
-
-/// A server and its clients, with a clock that the test moves.
-private struct House
-{
-    Gate gate;
-    Matches matches;
-    double now = 0;
-
-    static House open(GateRules rules = GateRules.init)
-    {
-        House house;
-        house.gate = new Gate(rules, (const(ubyte)[] ticket) =>
-            ticket.length == 1 ? Admission(true, ticket[0]) : Admission(false, 0, RefusedReason.oldTicket));
-        auto tables = withoutLuck;
-        MatchPlan plan = {area: areaRows[0], rules: new Rules(tables), map: flatGround, mode: tables.matchModes[0].id, rulesNumber: 8,
-            starts: [Body(Vec3(0, 0, 0), 0), Body(Vec3(20, 0, 0), PI)]};
-        house.matches = new Matches(plan, account => Character(account % 2 ? "Erna" : "Bo", account % 2 ? mage : rogue, 80), 1);
-        return house;
-    }
-
-    Guest connect()
-    {
-        auto pair = memoryPair;
-        gate.connected(pair.server);
-        return Guest(pair.client);
-    }
-
-    Guest login(ubyte account)
-    {
-        auto guest = connect;
-        guest.send(Hello(protocolHash, 1, [account]));
-        return guest;
-    }
-
-    void run(double seconds)
-    {
-        foreach (_; 0 .. cast(int)(seconds * 60 + 0.5))
-        {
-            now += 1 / 60.0;
-            matches.step(gate, gate.poll(now, &matches.tickOf), now);
-            gate.flush();
-        }
-    }
-}
-
-private struct Guest
-{
-    Connection link;
-    ushort[] ops;
-    Packet last;
-
-    void send(T)(const T message)
-    {
-        ByteWriter writer;
-        encode(writer, message);
-        link.send(cast(NetChannel) messageInfoFor!T.channel, messageInfoFor!T.op, writer.bytes);
-        link.flush();
-    }
-
-    void sendRaw(ushort op, const(ubyte)[] body_)
-    {
-        link.send(NetChannel.reliable, op, body_);
-        link.flush();
-    }
-
-    void read()
-    {
-        Packet packet;
-        while (link.receive(packet))
-        {
-            if (packet.op == Opcode.enterArea)
-                send(AreaReady(decode!EnterArea(packet.body_).matchId));
-            ops ~= packet.op;
-            last = packet;
-        }
-    }
-
-    size_t got(ushort op) const
-    {
-        import std.algorithm : count;
-
-        return ops.count(op);
-    }
-
-    /// The last message, which must be of this kind.
-    T final_(T)()
-    {
-        read();
-        assert(last.op == messageInfoFor!T.op);
-        return decode!T(last.body_);
-    }
-}
+import engine.server.test.house;
+import engine.server.test.support : spell;
 
 unittest // two log in and are in a match; what one does, the other is told; a ping has the area's tick
 {

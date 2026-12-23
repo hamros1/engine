@@ -27,9 +27,10 @@ import engine.game.mapdata : buildCollision, MapTables, standingAt;
 import engine.game.rules : Rules;
 import engine.net : LinkSimulation, memoryPair, simulate;
 import engine.protocol.messages : CastEnd, CastResult;
-import engine.server.area : AreaDef;
+import engine.server.areamaker : AreaMaker, Character;
+import engine.server.arearows : AreaPlan, AreaTables;
 import engine.server.gate : Admission, FromGate, Gate, GateRules;
-import engine.server.matches : Character, MatchPlan, Matches;
+import engine.server.whereabouts : Whereabouts;
 import std.algorithm : filter;
 import std.array : array;
 import std.math : abs;
@@ -37,7 +38,6 @@ import std.sumtype : match;
 
 private enum root = "../..";
 private enum mage = ClassId(1), rogue = ClassId(2);
-private struct Areas { AreaDef[] areas; }
 
 /// What spells left on the bodies, without the growths and the Strain that always show.
 package State[] ofSpells(Visuals visuals)
@@ -48,7 +48,7 @@ package State[] ofSpells(Visuals visuals)
 package final class Pair
 {
     Gate gate;
-    Matches matches;
+    Whereabouts matches;
     Online[2] connections;
     Fight[2] windows;
     private Online[] standing;
@@ -66,7 +66,7 @@ package final class Pair
         const content = Content.named(root, set);
         const looks = content.load!LookTables;
         const rules = new Rules(content.load!Tables);
-        const places = content.load!MapTables;
+        const places = content.at.load!MapTables;
         auto place = new Place;
         place.collision = buildCollision(places);
         auto left = standingAt(places, places.markers[0].name), right = standingAt(places, places.markers[1].name);
@@ -75,17 +75,18 @@ package final class Pair
             left.position.x = leftX;
         left.position.y = -3;                                // clear of the pillar
         right.position = left.position + Vec3(apart, 0, 0);    // default one yard inside Frostbolt's reach
-        const areas = content.load!Areas;
+        auto areas = content.load!AreaTables;
         import std.algorithm : swap;
         if (!isNaN(rightFacing))
             right.facing = rightFacing;
         if (reverse)
             swap(left, right);
-        auto plan = MatchPlan(areas.areas[0], rules, place.collision, rules.tables.matchModes[0].id, 1, [left, right]);
-        plan.perSide = cast(uint)(1 + others.length / 2);
+        // Without a place that never ends everybody goes straight to a match.
+        auto plan = AreaPlan(areas.areas[0], areas.kinds[0], place.collision, [left, right]);
+        plan.area.perSide = cast(uint)(1 + others.length / 2);
         gate = new Gate(GateRules.init, ticket => Admission(true, ticket[0]));
-        matches = new Matches(plan, account => account >= 'C' ? Character("Other", others[cast(size_t) account - 'C'], 80)
-            : account == 'A' ? Character("First", first, 80) : Character("Second", second, 80), battleSeed - 1);
+        matches = new Whereabouts(new AreaMaker(rules, 1, [plan], battleSeed - 1), account => account >= 'C' ? Character("Other", others[cast(size_t) account - 'C'], 80)
+            : account == 'A' ? Character("First", first, 80) : Character("Second", second, 80));
 
         // The bar and the frames beside it: 2 * 426 + 284 = 1136 units on the real rows, even in a tall half-window.
         assert(abs(hudOf(looks, content).fitBar(684) - 684.0 / 1136) < 0.00001);
@@ -121,7 +122,7 @@ package final class Pair
             auto pair = memoryPair();
             gate.connected(pair.server);
             auto link = delayed ? simulate(pair.client, LinkSimulation(100, 0, 2, 100), 31 + (reverse ? 1 - i : i), () => seconds) : pair.client;
-            connections[i] = new Online(link, i ? "B" : "A", rules, place.collision);
+            connections[i] = new Online(link, i ? "B" : "A", rules, _ => place.collision);
             auto speaker = new Speaker(new Mixer, looks.sounds, looks.soundGroups, new SoundData[][](looks.sounds.length));
             fight = new Fight(place, rules, sides, spellNamesIn(content, looks), Vec3.init,
                 () => new Stage(looks.weaponMotions, looks.spellMotions, looks.bodyStrains), looksOf(looks), hudOf(looks, content),
@@ -144,7 +145,7 @@ package final class Pair
         {
             auto pair = memoryPair();
             gate.connected(pair.server);
-            standing ~= new Online(pair.client, [cast(char)('C' + i)].idup, rules, place.collision);
+            standing ~= new Online(pair.client, [cast(char)('C' + i)].idup, rules, _ => place.collision);
             standing[$ - 1].flush();
         }
         run(40);

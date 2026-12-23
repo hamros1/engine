@@ -52,6 +52,7 @@ final class Play
     private Spot[MouseButton.max + 1] taken;    /// by the interface, from the press to the release
     private float[2] pressedAt = 0; /// the left button
     private bool mayDrag;           /// since then, and an ability is under it
+    package bool wantsSeek;         /// the button was pressed to look for a match, or to stop that
     private bool chose;             /// Only a player selection, including clearing the target.
 
     this(Presentation presentation)
@@ -253,6 +254,11 @@ final class Play
             wish(spot.slot);
         else if (spot.kind == Spot.Kind.macro_)
             presentation.hud.clickMacros(spot.slot, [event.x, event.y]);
+        else if (spot.kind == Spot.Kind.seek)
+        {
+            presentation.hud.pressSeek();
+            wantsSeek = true;
+        }
         else if (spot.kind == Spot.Kind.member)
         {
             if (event.button == MouseButton.left)

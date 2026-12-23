@@ -151,12 +151,13 @@ unittest // A jump that waits is forgotten at death
 unittest // Whoever leaves stands still
 {
     import engine.core.flags : Flags;
-    import engine.server.area : Area, AreaDef, Seat;
+    import engine.server.area : Area, AreaKindDef, Seat;
+    import engine.server.arearows : AreaKindId;
     import wire = engine.protocol.messages;
 
     auto w = duel(melee);
     const seats = [Seat("A", melee, 80, 0, Body(Vec3(-5, -3, 0))), Seat("B", caster, 80, 1, Body(Vec3(5, -3, 0), PI))];
-    auto area = new Area(AreaDef(1, 533, 543, 3), w.rules, w.map, w.rules.tables.matchModes[0].id, 1, 1, seats, 1);
+    auto area = new Area(AreaKindDef(AreaKindId(1), 533, 543, 3, true), w.rules, w.map, w.rules.tables.matchModes[0].id, 1, 1, seats, 1);
     area.enter(first);
     area.enter(other);
     area.advance();
@@ -252,12 +253,13 @@ unittest // A jump is no way out of the tendril: whoever is in the air falls str
 unittest // The time to the next growth is told to its owner and to nobody else
 {
     import engine.protocol : decode, Opcode;
-    import engine.server.area : Area, AreaDef, Seat;
+    import engine.server.area : Area, AreaKindDef, Seat;
+    import engine.server.arearows : AreaKindId;
     import wire = engine.protocol.messages;
 
     auto w = duel(melee);
     const seats = [Seat("A", melee, 80, 0, Body(Vec3(-2, -3, 0))), Seat("B", caster, 80, 1, Body(Vec3(0, -3, 0), PI))];
-    auto area = new Area(AreaDef(1, 533, 543, 3), w.rules, w.map, w.rules.tables.matchModes[0].id, 1, 1, seats, 1);
+    auto area = new Area(AreaKindDef(AreaKindId(1), 533, 543, 3, true), w.rules, w.map, w.rules.tables.matchModes[0].id, 1, 1, seats, 1);
     foreach (who; [first, other])
         area.enter(who);
     area.advance();

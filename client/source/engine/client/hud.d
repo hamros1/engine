@@ -19,6 +19,7 @@ import engine.client.places : Places;
 import engine.client.plates : Plates;
 import engine.client.recapwindow : RecapWindow;
 import engine.client.tooltipbox : TooltipBox;
+import engine.client.seekbutton : SeekButton;
 import engine.client.sides : Sides;
 import engine.client.spellbook : Carried, SpellBook;
 import engine.client.talentwindow : TalentWindow;
@@ -40,7 +41,7 @@ import std.math : abs, ceil, round, sqrt;
 /// Something of the interface that takes a click.
 struct Spot
 {
-    enum Kind : ubyte { none, button, frame, member, option, entry, carried, macro_, talent }
+    enum Kind : ubyte { none, button, frame, member, option, entry, carried, macro_, talent, seek }
 
     Kind kind;
     size_t slot;            /// of a button, the unit of a member's frame, or the number of an option of the menu, an entry in the book or something in the window for macros
@@ -69,6 +70,7 @@ final class Hud
     private enum float focusScale = 0.75f;  // TargetFrame.lua:17
     private UnitFrame player;
     private CastBar ownCast;
+    private SeekButton seek;
     private Sides sides;
     private OtherFrame target, focus;
     private Members friends, enemies;
@@ -105,6 +107,7 @@ final class Hud
         enemies = Members(ui, "enemies");
         hit = [ui.part(player.root, "hit"), ui.part(player.root, "hitCritical")];
         ownCast = CastBar(ui, ui.create("castBar"));
+        seek = SeekButton(ui, ui.create("seek"));
         sides = Sides(ui, ui.create("sides"));
         ownEffect = BigEffect(ui, ui.part(player.root, "effect"));
         ownControls = ControlMarks(ui.part(player.root, "controls"));
@@ -142,6 +145,11 @@ final class Hud
     void press(size_t slot)
     {
         buttons[slot].pressed = 0.1f;       // ours: in WoW for as long as the key is held
+    }
+
+    void pressSeek()
+    {
+        seek.press();
     }
 
     void error(string line)
@@ -316,6 +324,8 @@ final class Hud
         size_t option;
         if (menu.find(root, option))
             return Spot(Spot.Kind.option, option);
+        if (root == seek.root)
+            return Spot(Spot.Kind.seek);
         if (book.find(root, option))
             return Spot(Spot.Kind.entry, option);
         if (talents.find(root, option))
@@ -337,6 +347,7 @@ final class Hud
         focus.show(ui, view.focus, seconds, colour("hostile"), colour("friendly"), colour("health"), castColour(view.focus), controlColours);
         friends.show(ui, view.friends, seconds, colour("hostile"), colour("friendly"), colour("health"), &castColour, controlColours);
         enemies.show(ui, view.enemies, seconds, colour("hostile"), colour("friendly"), colour("health"), &castColour, controlColours);
+        seek.show(ui, view.seek, seconds);
         ownCast.show(ui, view.player.cast_, seconds, castColour(view.player));
 
         ui[combo].shown = view.comboPoints > 0;
@@ -402,6 +413,7 @@ final class Hud
         foreach (side; [&friends, &enemies])
             side.draw(ui, flying, unquiet);
         ownCast.draw(ui, flying);
+        seek.draw(ui, flying, unquiet);
         drawButtons(ui, buttons, flying, pieces, colour("casting"), colour("hostile"), unquiet);
         pieces ~= over.quads[over.lowQuads .. $];
         auto list = DrawList(pieces, flying, over.lowQuads, lowTriangles);

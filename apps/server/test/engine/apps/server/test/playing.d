@@ -1,4 +1,4 @@
-/// Two clients play through real encrypted connections.
+/// Two clients play through real encrypted connections: they arrive where no match is, ask for one, and one casts at the other there.
 module engine.apps.server.test.playing;
 
 import core.thread : Thread;
@@ -63,21 +63,28 @@ private void play(const Content content)
     auto house = new House(0, identity, 1, content);
     auto one = Player(house.port, pin, "Erna/mage"), other = Player(house.port, pin, "Bo/rogue"), stranger = Player(house.port, pin, "Eve/queen");
     const clock = Clock.started;
-    bool asked;
+    bool sought, asked;
     while (clock.seconds < 5 && !one.got(Opcode.castAnswer))
     {
         house.step(clock.seconds);
         one.read();
         other.read();
         stranger.read();
-        if (!asked && one.got(Opcode.snapshot))
+        if (!sought && one.got(Opcode.snapshot) && other.got(Opcode.snapshot))
+        {
+            sought = true;
+            assert(house.running == 0 && one.got(Opcode.spawnUnit) == 2 && !one.got(Opcode.matchState));
+            one.send(SeekMatch(true));
+            other.send(SeekMatch(true));
+        }
+        if (!asked && one.got(Opcode.matchState))
         {
             asked = true;
             one.send(CastSpell(1, 1, 2, 0));
         }
         Thread.sleep(2.msecs);
     }
-    assert(one.got(Opcode.welcome) == 1 && one.got(Opcode.enterArea) == 1 && other.got(Opcode.spawnUnit) == 2);
+    assert(one.got(Opcode.welcome) == 1 && one.got(Opcode.enterArea) == 2 && other.got(Opcode.spawnUnit) >= 3);
     assert(one.got(Opcode.castAnswer) == 1 && house.running == 1);
     assert(stranger.last.op == Opcode.refused && decode!Refused(stranger.last.body_).reason == RefusedReason.badTicket);
     house.close();

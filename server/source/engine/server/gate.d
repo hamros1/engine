@@ -26,7 +26,6 @@ struct GateRules
     double silentSeconds = 10;
     double lingerSeconds = 1;       /// after the last message
     ushort retrySeconds = 30;       /// when it is full
-    ubyte snapshotsPerSecond = 20;
 }
 
 /// For whoever runs the areas.
@@ -204,7 +203,7 @@ final class Gate
         session.account = admission.account;
         session.state = State.loggedIn;
         session.link.accept();
-        put(session, Welcome(session.number, 0, ticksPerSecond, rules.snapshotsPerSecond));
+        put(session, Welcome(session.number, 0, ticksPerSecond));
         FromGate arrived = {kind: FromGate.Kind.arrived, session: session.number, account: session.account};
         events ~= arrived;
     }

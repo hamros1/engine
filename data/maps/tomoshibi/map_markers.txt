@@ -1,0 +1,19 @@
+[gate]
+name = gate
+position = 0, 0, 0
+facing = 0
+
+[bridge]
+name = bridge
+position = 3, 0, 0
+facing = 0
+
+[pond]
+name = pond
+position = 6, 0, 0
+facing = 0
+
+[stairs]
+name = stairs
+position = 9, 0, 0
+facing = 0
