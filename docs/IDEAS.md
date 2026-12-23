@@ -89,6 +89,7 @@ Asked for by the user. Scenes with their episodes are in audit 29 (in the histor
 - **Ten against ten** (*Basilisk*): two clans, ten names on a scroll, struck out one by one. A form for a team match, with fewer names.
 - **The island nobody returns from** (*Hell's Paradise*): Narai's home, and later bosses'.
 - **Outside is areas, not an open world:** through the gate, choose on a map, arrive. SERVER.md's patent note, and empty land between few players.
+- **The gambling den in the lawless town** (asked for by the user on 23 December 2026, proposal). *Fortune*, points that everybody gets for free each week, never bought, sold or given away, for looks and titles only. Bets on fights one watches, closed when they begin: the fewer believe in a fighter, the more it pays. Skill bets (who uses their way out first). **Double or nothing:** the reward of a mission staked on a harder one, first of all, since it stands on missions. Duels with an ability given up for a greater prize. Nobody bets on a fight with themselves, their clan or their party in it. After *Kakegurui*, *Kaiji*, and the bets on the exam in *Naruto*. No dice, cards or slot machines: luck only, and they can cost an 18+ rating in Europe.
 - **Cut:** money and prices, permanent death, villages that fight over real territory, odd jobs such as weeding as something one must do.
 
 ## What WoW's PvP players ask for

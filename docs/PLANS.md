@@ -1489,7 +1489,7 @@ WoW's numbers: [Dampening](https://warcraft.wiki.gg/wiki/Dampening), and docs/au
 
 **Ask:** Does a long match get more exciting towards its end, or does the healer feel useless?
 
-## 26. Page: the last five specs, setup and then burst (proposal of 23 December 2026, not agreed)
+## 26. Page: the last five specs, setup and then burst (agreed on 23 December 2026)
 
 The living weapon's caster and healer, the curse user's caster and healer, and the psychic's support get what the other five have (sections 16, 18, 22, 24): one real stun, one great blow or great heal, and three rows of two talents. **Every name and number is a proposal and ours.** What is not named stays.
 **For all five:** small attacks no longer count 1.5 times on whoever is stunned. Release goes, as it went for the others.
@@ -1542,3 +1542,71 @@ Bold is new. Walking Beam goes: everybody walks through the first half of a Beam
 - **Dangers:** Pin and a short Beam are 120,000 in one second, about a quarter of all health: it needs five Shards first, and everybody sees them. Reject may be too strong against one great blow: then lower the 100,000.
 - **Healers cannot be judged in a duel.** They need two against two, also against computers.
 - **Keep it if** the caster waits for the fifth Shard before the Pin, and a healer can say why somebody was saved.
+
+## 27. Page: the foundation under village, missions, duels and clans (proposal, 23 December 2026)
+
+Four sessions planned one part each, against the code as it is and against what WoW and the emulators do. The details, with file and line, are in [areas](plans/areas.md), [missions](plans/missions.md), [saving](plans/saving.md) and [client](plans/client.md). **Nothing is built. This page joins them, and where they disagree it decides.** Every name and number is a proposal and ours.
+
+### What you will notice, in this order
+
+| Batch | What you can do afterwards | What is built underneath |
+|---|---|---|
+| **1. The ground** | Nothing new. The arena and the village play as before | An area ends for its own reason and not only "one side is left". Computer people and bosses run on the server. Coming back to where you stood. Large client files divided. Everything a player keeps goes through one place |
+| **2. The road** | Walk out through the gate, see a map drawn in ink, choose a place, go there with a friend, come back | Areas opened for one party, parties, one way of asking somebody something, answers in the talk bubble |
+| **3. The oil cart** | The first mission, alone or with up to two friends, and a paper lantern at your belt as the reward | Missions as rows: stages, goals, who comes when. Looks that are owned and worn |
+| **4. The training ground** | Challenge somebody in the village and fight while others stand around and watch | A duel is a small match of its own inside the village, behind a fence of light. No rule of fighting changes |
+| **5. Kept for good** | What you have is still there after the server restarts | PostgreSQL, backups |
+| **6. The black book** | Hunt Narai and others like him with friends | Bosses for several players on the server |
+| **7. Clans** | Found a clan with a crest, collect points against other clans in a season | |
+| **8. The scroll exam,** and real accounts before strangers play | | Each has a page of its own first |
+
+### Five decisions that carry the rest
+
+1. **One way into and out of every place.** Village, match, mission and duel are rows of the same kind of thing, and differ only in how one comes in: login, queue, gate or challenge.
+2. **A mission is rows.** The cart needs no code of its own, and neither should the tenth mission.
+3. **The server counts, the client shows.** Goals, votes, time and rewards come from the server.
+4. **A reward is given exactly once.** You are told about it only when it is saved. If the server dies in the middle, you either have it or can do the mission again.
+5. **Watchers are never inside a fight.** WoW's emulators put them in and need exceptions everywhere.
+
+### Where the four plans disagreed
+
+| Subject | Decided here |
+|---|---|
+| Asking somebody (party, duel, trip, clan) | One pair of messages, `Question` and `Answer`, for all. No `MissionOffer`, `ClanInvite` or `Ask` of their own |
+| Friends asked twice, when the mission is taken and at the gate | Asked **once, at the gate**. Whoever says yes goes, after 20 s at most. The others can follow later |
+| Which mission is taken | In memory only. Saved is what was **done** |
+| Goals, votes and result | `MissionState` and `MissionResult`. The reward comes in `Rewarded`, after it is saved |
+| Answers that a wish was refused | One message for all, with the number of the wish and a reason |
+| Looks of others | `UnitLooks` alone, on arrival and on change. Nothing is added to `SpawnUnit` |
+| The crest | Four numbers: ground, sign and two colours |
+| Leaving a duel | Not possible: the fence holds. So no "Go back" and no 10 seconds |
+| Going home halfway in the first mission | No lantern, no failure, and it can be taken again at once |
+
+### Batch 1, if you agree
+
+1. Divide the client's full files without changing anything ([client](plans/client.md), step 1).
+2. `match_modes.ends` (`lastSide`, `goals`) and `area_kinds.entry` (`login`, `queue`, `gate`, `challenge`), `restMs` ([areas](plans/areas.md) and [missions](plans/missions.md), step 1).
+3. One mind for Studio and server, with bosses ([missions](plans/missions.md), step 2).
+4. Travelling in one operation, back to where one stood ([areas](plans/areas.md), step 2).
+5. `characters` with its records in memory, whose answers always come a step later ([saving](plans/saving.md), step 1).
+
+Done when all tests of today pass unchanged and nobody notices a difference.
+
+### Dangers
+
+- **It is a lot.** Batches 1 to 3 are the way to the first mission. Everything after that can change its order.
+- **Batch 1 touches the arena's opponents.** A test must show that they fight as before.
+- **Weaker and stronger robbers for one or three players** are numbers that must be measured and played.
+- **Watching a duel** is the largest single step. If it takes too long, it begins with names and health bars alone.
+- **The server listens only on this computer** until there are real accounts (batch 8).
+
+### Questions, each with a suggestion
+
+1. **Is there a lie in the first mission?** Halfway Hotaru admits that the jars are not only oil, and you choose: go home, or go on to a second robber who comes from behind. *Yes. Without it, it is only an errand.* If two friends choose differently, both go home.
+2. **May a party be five, as in WoW?** The cart then allows three. *Yes.*
+3. **Shall the training ground lie inside Tomoshibi,** north of the street, so that everybody passes it? *Yes.*
+4. **Is the lantern seen in arena matches too?** *Yes, but never on somebody who is hidden.*
+5. **May the lantern, the map, the crests and the faces in the black book be drawn by code,** as the village is? *Yes, and you look at the first of each before more are made.*
+6. **One character for each account to begin with?** You can change class anyway. *Yes.*
+
+**Asked later, on their own pages:** what it takes to found a clan, season points, names that players type, the installation of PostgreSQL, a small program that plays 200 people to measure the server.
