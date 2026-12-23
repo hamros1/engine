@@ -1758,7 +1758,7 @@ The user: healers "don't feel good", because "if you are being attacked by melee
 **Goals:** played well, a healer alone against one melee has more than half of their health after 30 s. Two attackers can still kill them within 15 s. At least half of all healing comes from what was prepared.
 **Names:** `living_weapon_regrow`, `living_weapon_cocoon_burst`, `curse_ward_bind`, `psychic_release`; columns `perAura` and `catchMs`.
 
-**Built** as the page says, with these beside it: the aura kinds `sharesHealing`, `brands` and `keepsSpare`, the column `mostOnSelf`, the tags `living_weapon_graft`, `psychic_shield` and `psychic_push`, and the spell `curse_reversed_shield` (30,000 at most, 8 s: both numbers are ours and wait for the user). What the Shield keeps has no time limit. Push heals for all that it deals, also its own 4,300. Reject gives 100,000 at most to a friend, as before.
+**Built** as the page says, with these beside it: the aura kinds `sharesHealing`, `brands` and `keepsSpare`, the column `mostOnSelf`, the tags `living_weapon_graft`, `psychic_shield` and `psychic_push`, and the spell `curse_reversed_shield` (30,000 at most, 8 s: both numbers are ours, agreed on 23 December 2026). What the Shield keeps has no time limit. Push heals for all that it deals, also its own 4,300. Reject gives 100,000 at most to a friend, as before.
 
 | Computer players, 12 fights each | Living weapon | Curse user | Psychic |
 |---|---|---|---|
