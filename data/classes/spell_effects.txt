@@ -2228,3 +2228,10 @@ property = slow
 affects = machine_wire
 min = 20
 max = 20
+
+[dampened_1]
+spell = dampened
+kind = applyAura
+aura = modHealingTakenPercent
+min = -4
+max = -4

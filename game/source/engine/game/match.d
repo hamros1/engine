@@ -17,12 +17,26 @@ void updateMatch(World world) @safe
         if (unit.alive && !living.canFind(unit.side))
             living ~= unit.side;
     if (living.length > 1 && !isTimeUp(world))
-        return;
+        return dampen(world);
     world.ended = true;
     if (living.length == 1)
         world.emit(MatchEnded(living[0], false));
     else
         world.emit(MatchEnded(0, true));
+}
+
+private void dampen(World world) @safe
+{
+    import engine.game.launch : trigger;
+    foreach (ref row; world.rules.tables.dampening)
+    {
+        const after = (world.now - Tick.init).count - fromMs(row.afterMs).count;
+        if (row.mode != world.mode || after < 0 || after % fromMs(row.everyMs).count)
+            continue;
+        foreach (ref unit; world.units)
+            if (unit.alive)
+                trigger(world, unit, row.spell, unit.id);
+    }
 }
 
 private bool isTimeUp(const World world) @safe

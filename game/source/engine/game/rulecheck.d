@@ -337,5 +337,7 @@ private void checkZones(const Rules rules)
             require(casts || !effectsOf(row.ownerSpell).canFind!(e => e.targets.shape != Shape.caster) && !displacement(row.ownerSpell)
                 && effectsOf(row.ownerSpell).length, where ~ "ownerSpell is only for the owner");
         }
+        foreach (ref row; tables.dampening)
+            require(row.everyMs && rules.spell(row.spell).maxStacks > 1 && !effectsOf(row.spell).canFind!(e => e.targets.shape != Shape.caster), "dampening needs a time, and an aura that stacks on its own unit");
     }
 }

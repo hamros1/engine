@@ -290,3 +290,40 @@ unittest // Two against two between computers: they use what they have, and ever
         if (move.practice >= 9)
             assert(move.spell in used, text(move.spell));
 }
+
+unittest // Dampening: nothing for 90 s, then 4% every 5 s on everybody. After ten times a heal and a new shield are worth 60%, after 25 nothing.
+{
+    import engine.game.heal : heal;
+    import engine.core.time : Tick;
+    enum dampening = SpellId(287), field = SpellId(126);        // the machine's Field takes off 45,000
+    auto w = team(melee);
+    int healed()
+    {
+        w.unit(me).health = 100_000;
+        heal(w, me, w.unit(me), SpellId.init, 50_000, Outcome.hit, false);
+        return w.unit(me).health - 100_000;
+    }
+    ubyte worn(UnitId who)
+    {
+        foreach (ref aura; w.unit(who).auras)
+            if (aura.spell == dampening)
+                return aura.stacks;
+        return 0;
+    }
+    void until(uint seconds)
+    {
+        while (w.now < Tick(seconds * 60))
+            step(w, null);
+    }
+    until(89);
+    assert(!worn(me) && healed == 50_000);
+    until(90);
+    assert(worn(me) == 1 && worn(UnitId(2)) == 1 && healed == 48_000);
+    until(135);
+    assert(worn(me) == 10 && healed == 30_000, text(worn(me), healed));
+    assert(trigger(w, w.unit(me), field, me));
+    foreach (ref aura; w.unit(me).auras)
+        assert(aura.spell != field || abs(aura.effects[0].amount - 27_000) < 1, text(aura.effects[0].amount));
+    until(400);
+    assert(worn(me) == 25 && healed == 0 && !w.ended);
+}

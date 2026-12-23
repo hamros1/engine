@@ -7,7 +7,7 @@ import engine.game.cast_ : stopCast;
 import engine.game.damage : apply, Hit;
 import engine.game.defs;
 import engine.game.events;
-import engine.game.modifiers : damageDoneFactor, shareTag;
+import engine.game.modifiers : damageDoneFactor, healingTakenFactor, shareTag;
 import engine.game.rules : Rules;
 import engine.game.stats : refreshStats;
 import engine.game.unit;
@@ -156,7 +156,10 @@ void applyAura(World world, UnitId caster, ref Unit target, const ref SpellDef s
                 due = aura.effects.map!(effect => effect.nextPeriod).array;
             }
     foreach (ref effect; effects)
-        effect.amount = stackAmount(spell, world.rules.effect(effect.def), effect.amount, stacks);
+    {
+        const def = world.rules.effect(effect.def);
+        effect.amount = stackAmount(spell, def, effect.amount, stacks) * (def.aura == AuraKind.absorb ? healingTakenFactor(world.rules, target) : 1);
+    }
     removeAuras(world, target, AuraEnd.replaced,
         (const ref aura) => aura.spell == spellId && (stacking && !ownStacks || aura.caster == caster));
     if (spell.flags.has(SpellFlag.onePatient))

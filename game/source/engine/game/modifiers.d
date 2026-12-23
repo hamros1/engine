@@ -5,7 +5,7 @@ import engine.core.flags : Flags;
 import engine.game.defs;
 import engine.game.rules : Rules;
 import engine.game.unit : Unit;
-import std.algorithm : canFind;
+import std.algorithm : canFind, max;
 
 /// The value after every modifier that names one of the spell's tags: first the flat ones, then the sum of the percentages.
 double modified(const Rules rules, const ref Unit unit, const ref SpellDef spell, SpellProperty property,
@@ -37,6 +37,12 @@ double damageDoneFactor(const Rules rules, const ref Unit unit, Schools schools)
 double healingDoneFactor(const Rules rules, const ref Unit unit) @safe
 {
     return percentFactor(rules, unit, AuraKind.modHealingDonePercent) * (1 + unit.stat(Stat.forceBonus) / 100);
+}
+
+/// On all health that comes back to it, and on its new shields.
+double healingTakenFactor(const Rules rules, const ref Unit unit) @safe
+{
+    return max(0.0, percentFactor(rules, unit, AuraKind.modHealingTakenPercent));
 }
 
 double damageTakenFactor(const Rules rules, const ref Unit unit, Schools schools) @safe

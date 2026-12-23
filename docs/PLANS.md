@@ -1467,3 +1467,21 @@ The hacker. **Built. Every name and number is ours, and the user has not seen it
 - **Wins of 144 between computer players:** 75 before, 46 now, as many as the psychic caster (47). The others gain by it: the caster of the living weapon 70, the curse user's melee 102, the machine's melee 76. It loses nearly every duel against the melees of the living weapon, the machine and the curse user: computer players do not run circles in the oil, and seldom find the moment for Railgun or System Crash.
 
 **Ask:** Is it clear that the Virus is what you spend, on the stun or on the damage? Do you have time for the second Virus? Do you ever overheat now, and is that fair? Second Engine, the lucky moment that this class shares with the melee, keeps Heat from rising for 6 s. Is it still luck, now that you want Heat?
+
+## 25. Page: healing gets weaker in long matches (written on the night of 23 December 2026, while the user was away)
+
+**Built. The numbers are ours, and the user has not seen it yet.** Two earlier pages left this open: with a healer on each side a match could go on for 8 minutes, and against a computer that heals a caster could not win at all.
+
+| | WoW, from the 5.4.7 patch on | Ours |
+|---|---|---|
+| Name | Dampening | Dampening. A name of our own is yours to choose |
+| Begins | after 5 minutes | after **90 s**. Our fights last 30 to 90 s |
+| Grows | 1% every 10 s | **4% every 5 s**, so all healing is gone after 3 and a half minutes |
+| On what | health that comes back, and new shields | the same, on everybody, also on yourself |
+| Shown | an aura with a number | the same |
+
+WoW's numbers: [Dampening](https://warcraft.wiki.gg/wiki/Dampening), and docs/audit/audit-13-modern.md. WoW 3.3.5a has none of it.
+**How:** the table `dampening` (mode, spell, `afterMs`, `everyMs`), spell 287, and `modHealingTakenPercent`, WoW's aura 118. To take it out, delete the row in `data/classes/dampening.txt`.
+**Between computers:** the curse user's caster against the living weapon's healer had 16 draws after 3 minutes, and now wins 12 of 16. Pairs without a healer are as before, since those fights are over sooner.
+
+**Ask:** Does a long match get more exciting towards its end, or does the healer feel useless?

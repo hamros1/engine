@@ -311,6 +311,8 @@ machine_worm
 machine_firewall
 machine_camouflage
 machine_long_wire
+# Healing gets weaker in long matches, after WoW's Dampening. PLANS.md, section 25. To be confirmed
+dampened
 importance = 5
 # The boss that learns, PLANS.md section 15. Chosen by us on 22 December 2026 while the user was away, and not yet confirmed
 narai_ring

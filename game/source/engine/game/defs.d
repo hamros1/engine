@@ -217,6 +217,7 @@ enum AuraKind : ubyte
     treatsFrozen,       /// the next spells in affects find every target frozen. Each uses a charge
     modAutoAttackDamagePercent,     /// ours, both hands
     modHealingDonePercent,          /// aura 136
+    modHealingTakenPercent,         /// aura 118, MOD_HEALING_PCT. Ours: also of what new shields take off, as Dampening does
     hold,                           /// ours: no step of its own, but what moves it already goes on. Not a root
     modCritDamagePercent,           /// aura 163, the whole critical hit in the named schools
     periodicTrigger,                /// aura 23: its unit sets off triggerSpell in every period
@@ -441,6 +442,15 @@ enum ProcOn : ubyte { spell, mainHand, offHand, periodic, broken, expired, full 
     uint limitMs;       /// then it is a draw
 }
 
+/// Ours, after WoW's Dampening: after this time everybody gets the aura again and again, so that healing cannot make a match endless.
+@Table("dampening") struct DampeningDef
+{
+    @Key @Numbered uint id;
+    @Ref!MatchModeDef ModeId mode;
+    @Ref!SpellDef SpellId spell;
+    uint afterMs, everyMs;
+}
+
 struct Tables
 {
     ClassDef[] classes;
@@ -466,6 +476,7 @@ struct Tables
     TuningDef[] tuning;
     MovementDef[] movement;
     MatchModeDef[] matchModes;
+    DampeningDef[] dampening;
     CreatureDef[] creatures;
     LessonKindDef[] lessonKinds;
     SpellKindDef[] spellKinds;

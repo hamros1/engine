@@ -1,0 +1,7 @@
+# After WoW's Dampening: 1% every 10 s after 5 minutes there. Ours comes sooner, since our fights last less than a minute.
+
+[elimination_dampening]
+mode = elimination
+spell = dampened
+afterMs = 90000
+everyMs = 5000

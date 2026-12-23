@@ -1912,3 +1912,9 @@ auraBreaks = casting, attack, damage
 [machine_long_wire]
 id = 286
 flags = passive
+
+[dampened]  # The idea and the name are WoW's, the numbers ours. See the table dampening
+id = 287
+schools = physical
+maxStacks = 25
+flags = cannotCancel

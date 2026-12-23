@@ -1097,3 +1097,10 @@ importance = 3
 spell = machine_long_wire
 title = Long Wire
 picture = whiplash-volt.rgba
+
+[dampened]
+spell = dampened
+title = Dampening
+picture = internal-injury.rgba
+border = debuffPlain
+importance = 1

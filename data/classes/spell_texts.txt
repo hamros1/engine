@@ -762,3 +762,7 @@ auraText = Unseen. Any ability, attack or damage ends it.
 [machine_long_wire]
 spell = machine_long_wire
 text = Wire reaches {1.change} further and slows by {2.change} more.
+
+[dampened]
+spell = dampened
+auraText = The fight has lasted too long. Healing on you and your new shields are {1.change} weaker.
