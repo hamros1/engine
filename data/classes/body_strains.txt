@@ -925,19 +925,6 @@ riseMs = 80
 holdMs = 240
 fallMs = 260
 
-[full_release_strike]
-effort = strike
-spell = full_release
-speed = 2
-poseMs = 500
-twist = 12
-lean = -14
-riseMs = 80
-holdMs = 560
-fallMs = 260
-
-# The machine melee made again. Ours
-
 [machine_barrage_blow_strike]
 effort = strike
 spell = machine_barrage_blow
@@ -1343,3 +1330,185 @@ sink = 0.32
 twist = -30
 lean = -18
 tremble = 4
+
+# The last five specs. Ours
+
+[living_weapon_split_off_strike]
+effort = strike
+spell = living_weapon_split_off
+speed = 2
+poseMs = 200
+sink = 0.24
+twist = 38
+lean = 24
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[curse_beast_strike]
+effort = strike
+spell = curse_beast
+speed = 2
+poseMs = 200
+sink = 0.24
+twist = 38
+lean = 24
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[curse_shared_fate_strike]
+effort = strike
+spell = curse_shared_fate
+speed = 2
+poseMs = 200
+sink = 0.12
+lean = -22
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[curse_sure_domain_wind]
+effort = windUp
+spell = curse_sure_domain
+sink = 0.42
+twist = -12
+lean = -26
+tremble = 5
+
+[curse_sure_domain_strike]
+effort = strike
+spell = curse_sure_domain
+speed = 2
+poseMs = 500
+twist = 12
+lean = -14
+riseMs = 80
+holdMs = 560
+fallMs = 260
+
+[curse_paper_doll_strike]
+effort = strike
+spell = curse_paper_doll
+speed = 2
+poseMs = 200
+sink = 0.12
+lean = -22
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[curse_reversed_detonate_wind]
+effort = windUp
+spell = curse_reversed_detonate
+sink = 0.32
+twist = -30
+lean = -18
+tremble = 4
+
+[curse_reversed_detonate_strike]
+effort = strike
+spell = curse_reversed_detonate
+speed = 2
+poseMs = 200
+sink = 0.22
+twist = -34
+lean = 22
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[curse_soul_thread_strike]
+effort = strike
+spell = curse_soul_thread
+speed = 2
+poseMs = 200
+sink = 0.22
+twist = -34
+lean = 22
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[living_weapon_offered_arm_wind]
+effort = windUp
+spell = living_weapon_offered_arm
+sink = 0.2
+twist = -20
+lean = 14
+tremble = 5
+
+[living_weapon_offered_arm_strike]
+effort = strike
+spell = living_weapon_offered_arm
+speed = 2
+poseMs = 200
+sink = 0.22
+twist = -34
+lean = 22
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[living_weapon_feeding_shot_strike]
+effort = strike
+spell = living_weapon_feeding_shot
+poseMs = 200
+sink = 0.22
+twist = -34
+lean = 22
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[living_weapon_second_heart_strike]
+effort = strike
+spell = living_weapon_second_heart
+speed = 2
+poseMs = 200
+sink = 0.4
+lean = 26
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[psychic_reject_strike]
+effort = strike
+spell = psychic_reject
+speed = 2
+poseMs = 200
+sink = 0.12
+lean = -22
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[psychic_slam_wind]
+effort = windUp
+spell = psychic_slam
+sink = 0.1
+twist = -10
+lean = -24
+tremble = 4
+
+[psychic_slam_strike]
+effort = strike
+spell = psychic_slam
+speed = 2
+poseMs = 200
+sink = 0.4
+lean = 26
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[psychic_shut_out_dome_strike]
+effort = strike
+spell = psychic_shut_out_dome
+speed = 2
+poseMs = 500
+twist = 12
+lean = -14
+riseMs = 80
+holdMs = 560
+fallMs = 260

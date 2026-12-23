@@ -155,12 +155,6 @@ chance = 100
 
 # Every class
 
-[full_release]
-spell = full_release
-on = expired
-trigger = release_spent
-chance = 100
-
 [machine_alarm]  # Nobody spent it in time
 spell = machine_alarm
 on = expired
@@ -201,4 +195,21 @@ spell = machine_worm
 on = spell
 tags = machine_spark
 trigger = machine_virus
+chance = 100
+
+# The last five specs
+
+[psychic_throw_again]
+spell = psychic_throw_again
+on = spell
+tags = psychic_grip
+trigger = psychic_holding
+chance = 100
+
+[curse_sure_domain]  # A second mark with every Hex
+spell = curse_sure_domain
+on = spell
+tags = curse_hex
+trigger = curse_mark
+harmfulOnly = true
 chance = 100

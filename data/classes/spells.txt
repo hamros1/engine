@@ -67,11 +67,12 @@ schools = arcane
 defense = magic
 globalCooldownMs = 1200
 castMs = 2000
-cooldownMs = 8000
+cooldownMs = 10000
 range = 35
 flags = facesTarget, silenceable
 castBreaks = move, damageDelays
 movingShare = 50
+openFactor = 2
 
 [living_weapon_burst]  # Blast Wave 42945, without knockback. The cost is ours
 tags = living_weapon_burst
@@ -86,8 +87,9 @@ cooldownMs = 30000
 durationMs = 6000
 flags = silenceable
 dispel = magic
+openFactor = 1
 
-[living_weapon_pin]  # Shadowfury 47847, Impact 12355. One target, no damage and the cost are ours.
+[living_weapon_pin]  # Shadowfury 47847, Impact 12355. One target, no damage, the cost and 2.5 s are ours.
 id = 61
 schools = nature
 defense = magic
@@ -97,7 +99,7 @@ power = growths
 cost = 1
 globalCooldownMs = 700
 cooldownMs = 20000
-durationMs = 2000
+durationMs = 2500
 range = 30
 flags = facesTarget, silenceable
 dispel = magic
@@ -136,6 +138,7 @@ globalCooldownMs = 1200
 range = 30
 projectileSpeed = 38
 flags = facesTarget, silenceable
+openFactor = 1
 
 [living_weapon_caster_stacks]  # Ours
 id = 67
@@ -224,11 +227,6 @@ id = 79
 schools = physical
 flags = passive
 
-[living_weapon_walking_beam]  # Ours
-id = 85
-schools = physical
-flags = passive
-
 [living_weapon_hungry_beam]  # Fire and Brimstone 47270
 id = 86
 schools = physical
@@ -261,6 +259,7 @@ dispel = magic
 [living_weapon_tether_snap]  # Ours. Nothing avoids it, as with the wall
 id = 90
 schools = nature
+openFactor = 1
 
 [living_weapon_break_free]  # Thunderstorm 59159: usable while stunned, and it throws everybody near. The price and the cooldown are ours
 id = 93
@@ -421,6 +420,7 @@ globalCooldownMs = 1200
 durationMs = 10000
 range = 25
 flags = othersOnly, onePatient, centreRange
+tags = living_weapon_thread
 
 [living_weapon_cocoon]  # After Life Cocoon 142564 and 116849
 id = 110
@@ -675,7 +675,7 @@ openFactor = 1
 
 [curse_sigil]
 id = 135
-tags = curse_marking
+tags = curse_marking, curse_all
 schools = shadow
 defense = magic
 globalCooldownMs = 1200
@@ -712,7 +712,7 @@ openFactor = 1
 
 [curse_hex]
 id = 139
-tags = curse_marking, curse_ruining
+tags = curse_marking, curse_ruining, curse_hex, curse_all
 schools = shadow
 defense = magic
 globalCooldownMs = 1200
@@ -735,6 +735,7 @@ movingShare = 50
 range = 30
 flags = facesTarget, silenceable
 openFactor = 2
+tags = curse_all
 
 [curse_circle]
 id = 141
@@ -749,6 +750,7 @@ range = 30
 durationMs = 8000
 flags = silenceable
 openFactor = 1
+tags = curse_circle, curse_all
 
 [curse_silence]
 id = 142
@@ -762,10 +764,11 @@ range = 30
 durationMs = 3000
 flags = facesTarget, silenceable
 dispel = magic
+tags = curse_all
 
 [curse_wreath]
 id = 143
-tags = curse_marking
+tags = curse_marking, curse_all
 schools = fire
 defense = magic
 globalCooldownMs = 1200
@@ -924,6 +927,7 @@ range = 30
 durationMs = 12000
 charges = 4
 flags = silenceable
+tags = curse_ward
 
 [curse_tithe]
 id = 160
@@ -1152,21 +1156,6 @@ id = 194
 schools = physical
 flags = passive
 
-[full_release]
-id = 195
-schools = physical
-belowHealth = 50
-globalCooldownMs = 0
-durationMs = 8000
-flags = cannotCancel, oncePerMatch
-
-[release_spent]
-id = 196
-schools = physical
-durationMs = 6000
-flags = cannotCancel
-
-# The first four ideas from anime. Ours
 [living_weapon_stored_blows]  # What Harden took, for the next Impale
 id = 197
 schools = physical
@@ -1781,6 +1770,7 @@ range = 40
 durationMs = 3000
 flags = throughWalls
 openFactor = 1
+tags = curse_all
 
 [curse_sparks]  # Black Flash, Jujutsu Kaisen
 id = 269
@@ -1918,3 +1908,209 @@ id = 287
 schools = physical
 maxStacks = 25
 flags = cannotCancel
+
+# The living weapon that shoots and the one that heals share these. Migi leaves the arm and fights alone, Parasyte
+[living_weapon_split_off]
+id = 288
+schools = nature
+globalCooldownMs = 0
+cooldownMs = 30000
+
+[living_weapon_split_shard]  # Half a Shard, from where the piece stands
+id = 289
+schools = nature
+defense = magic
+range = 30
+projectileSpeed = 38
+openFactor = 1
+
+[living_weapon_burrow]  # Zetsu, Naruto
+id = 290
+schools = physical
+globalCooldownMs = 0
+cooldownMs = 25000
+durationMs = 800
+
+# The curse user that casts. All ours
+
+[curse_beast]  # Megumi's Divine Dogs, Jujutsu Kaisen
+id = 291
+tags = curse_marking, curse_all
+schools = shadow
+defense = magic
+power = spite
+marks = 1
+globalCooldownMs = 0
+cooldownMs = 20000
+range = 30
+projectileSpeed = 11
+huntsMs = 6000
+flags = facesTarget, silenceable
+openFactor = 1
+
+[curse_sure_hit]  # The sure hit of a domain, Jujutsu Kaisen
+id = 292
+flags = passive
+
+[curse_shared_fate]  # Hidan in his circle, Naruto
+id = 294
+schools = shadow
+globalCooldownMs = 0
+cooldownMs = 30000
+durationMs = 5000
+
+[curse_paper_step]  # Konan's body of paper, Naruto
+id = 295
+schools = shadow
+globalCooldownMs = 0
+cooldownMs = 20000
+
+[curse_paper_bomb]  # Itachi's exploding clone, Naruto
+id = 296
+flags = passive
+
+[curse_paper_doll]  # Decoy with Paper Bomb
+id = 297
+formOf = curse_decoy
+schools = shadow
+globalCooldownMs = 0
+cooldownMs = 40000
+flags = usableWhileStunned
+
+[curse_paper_burst]
+id = 298
+tags = curse_marking
+schools = shadow
+defense = magic
+openFactor = 1
+
+# The curse user that heals
+
+[curse_reversed]  # Two negatives make a healing force, Jujutsu Kaisen
+id = 299
+flags = passive
+
+[curse_reversed_detonate]  # Detonate with Reversed Curse
+id = 300
+formOf = curse_detonate
+tags = curse_all
+schools = shadow
+defense = magic
+power = spite
+marks = 5
+gainsPerMark = 15
+globalCooldownMs = 1200
+cooldownMs = 10000
+castMs = 1000
+castBreaks = move
+movingShare = 50
+range = 30
+flags = facesTarget, silenceable
+openFactor = 2
+
+[curse_soul_thread]  # Hidan's link turned round: it protects
+id = 313
+schools = shadow
+globalCooldownMs = 0
+cooldownMs = 25000
+range = 30
+durationMs = 6000
+flags = othersOnly
+
+# The living weapon that heals
+
+[living_weapon_offered_arm]  # Karin lets the wounded bite her arm, Naruto
+id = 314
+schools = nature
+defense = magic
+healthCost = 20
+castMs = 1000
+castBreaks = move
+movingShare = 50
+globalCooldownMs = 1200
+cooldownMs = 20000
+range = 30
+flags = othersOnly, silenceable
+
+[living_weapon_feeding_shard]  # Ghouls heal by feeding, Tokyo Ghoul
+id = 315
+flags = passive
+
+[living_weapon_feeding_shot]  # Shard with Feeding Shard
+id = 316
+formOf = living_weapon_shard
+tags = living_weapon_shard
+maxUses = 3
+rechargeMs = 3000
+schools = nature
+defense = magic
+power = growths
+cost = 1
+globalCooldownMs = 1200
+range = 30
+projectileSpeed = 38
+flags = facesTarget, silenceable
+openFactor = 1
+
+[living_weapon_second_heart]  # Kakuzu's hearts live outside his body, Naruto
+id = 317
+schools = nature
+globalCooldownMs = 0
+cooldownMs = 30000
+
+[living_weapon_heart_beat]
+id = 318
+schools = nature
+defense = magic
+
+# The psychic that helps
+
+[psychic_reject]  # Orihime rejects what has happened, Bleach
+id = 319
+schools = arcane
+defense = magic
+globalCooldownMs = 0
+cooldownMs = 20000
+range = 30
+flags = othersOnly
+
+[psychic_slam]  # Tatsumaki, One-Punch Man
+id = 332
+schools = arcane
+defense = magic
+castMs = 800
+globalCooldownMs = 1200
+cooldownMs = 12000
+range = 25
+flags = facesTarget, silenceable
+openFactor = 2
+
+[psychic_throw_again]  # Grip's button is Throw for as long as a Grip that landed holds
+id = 333
+flags = passive
+
+[psychic_shut_out]  # Shinra Tensei, Naruto
+id = 334
+flags = passive
+
+[psychic_shut_out_dome]  # Dome with Shut Out
+id = 335
+formOf = psychic_dome
+schools = arcane
+defense = magic
+power = pressure
+cost = 100
+globalCooldownMs = 1200
+
+[curse_sure_domain]  # Domain with Sure Hit
+id = 293
+formOf = curse_domain
+schools = shadow
+defense = magic
+power = spite
+cost = 100
+castMs = 1200
+globalCooldownMs = 1200
+durationMs = 8000
+flags = silenceable
+castBreaks = move

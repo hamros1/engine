@@ -260,3 +260,54 @@ leadMs = 600
 shape = line
 length = 35
 width = 3
+
+# A piece of its owner. It shoots when they do, until an enemy treads on it
+[living_weapon_split_off]
+spell = living_weapon_split_off
+start = launched
+shape = circle
+radius = 1
+crushRadius = 1.5
+echoes = living_weapon_shard
+echoSpell = living_weapon_split_shard
+durationMs = 8000
+restMs = 1000
+
+# The doll of Paper Bomb
+[curse_paper_doll]
+spell = curse_paper_doll
+start = launched
+shape = circle
+radius = 5
+endSpell = curse_paper_burst
+durationMs = 1000
+
+[living_weapon_second_heart]
+spell = living_weapon_second_heart
+start = launched
+shape = circle
+radius = 8
+crushRadius = 1.5
+friendSpell = living_weapon_heart_beat
+periodMs = 1000
+durationMs = 8000
+restMs = 1000
+
+[psychic_shut_out_dome]
+spell = psychic_shut_out_dome
+start = launched
+shape = circle
+radius = 8
+softens = 50  # As 354654
+durationMs = 8000
+
+[curse_sure_domain]
+spell = curse_sure_domain
+start = launched
+shape = circle
+radius = 12
+hides = true
+durationMs = 8000
+useSpell = curse_domain_price
+luck = 25
+luckSpell = curse_jackpot

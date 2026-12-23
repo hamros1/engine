@@ -55,12 +55,12 @@ unittest // Both have a Force of 6. Truncate each tick before summing it.
     assert(button(55).description.canFind("Knocks the target back up to 5 yards."));
     assert(button(57).description.canFind("for 3 seconds. The next shot, curse or heal it uses is eaten"));
     assert(button(57).description.canFind("beyond 12 yards"));
-    assert(button(65).description.canFind("18,720 damage. Stores up to 3 uses and recovers one every 3 seconds"));
+    assert(button(65).description.canFind("16,640 damage. Stores up to 3 uses and recovers one every 3 seconds"));
     assert(button(58).description.canFind("90,480 damage over 18 seconds. Each tick has a 10% chance"));
     assert(button(58).description.canFind("nearest living ally within 10 yards and in line of sight"));
-    assert(button(59).description.canFind("72,800 damage"));
+    assert(button(59).description.canFind("62,400 damage"));
     assert(button(60).description.canFind("within 10 yards take 27,040 damage and move 50% slower for 6 seconds"));
-    assert(button(61).description.canFind("up to 2 seconds"));
+    assert(button(61).description.canFind("up to 2.5 seconds"));
     assert(button(62).description.canFind("For each of them, hard plates absorb 14,500 damage, for up to 5 seconds"));
     assert(button(62).description.canFind("3 pieces fall to the ground for 8 seconds"));
     foreach (i, id; [53u,54,55,57,65,58,59,60,61,62])
@@ -71,7 +71,7 @@ unittest // Both have a Force of 6. Truncate each tick before summing it.
         assert(tip.range == (i < 4 ? "Melee Range" : ["30 yd range","30 yd range","35 yd range","","30 yd range",""][i-4]));
         assert(tip.cast_ == (id == 55 ? "1.59 sec cast" : id == 59 ? "1.94 sec cast"
             : "Instant"));
-        const cd = [0,0,10,10,0,0,8,30,20,30][i];
+        const cd = [0,0,10,10,0,0,10,30,20,30][i];
         assert(tip.cooldown == (cd ? text(cd, " sec cooldown") : "") && !tip.remaining.length);
     }
 }
@@ -266,10 +266,10 @@ unittest // Both ends see the same numeric aura despite different power stats. T
         const slot = pair.windows[0].screen.slots[2];
         const locked = tips.buttonTooltip(world, first, beam);
         assert(!pair.windows[0].screen.player.cast_.active && slot.glows);
-        assert(slot.cooldownLeft > 7 && slot.cooldownLeft <= 8 && locked.cast_ == half);
+        assert(slot.cooldownLeft > 9 && slot.cooldownLeft <= 10 && locked.cast_ == half);
         assert(locked.remaining == text("Cooldown remaining: ", cast(int) slot.cooldownLeft, " sec"));
         assert(!tips.buttonTooltip(world, first, SpellId(65)).remaining.length);
-        pair.run(480);
+        pair.run(600);
         assert(!tips.buttonTooltip(world, first, beam).remaining.length);
     }
 }
@@ -334,8 +334,7 @@ unittest // Hit test after layout, including resize, empty slots, hiding the cur
     assert(look(663, 729).length > blank.length); // seventh spell
     assert(look(709, 729).length > blank.length); // the ultimate
     assert(look(801, 729).length > blank.length); // tether, the tenth
-    assert(look(847, 729).length > blank.length); // Release, the eleventh
-    assert(look(893, 729) == blank); // empty twelfth slot
+    assert(look(847, 729) == blank); // empty eleventh slot
     foreach (ref q; visible[blank.length .. $])
         assert(q.place.x > 1000 && q.place.z <= 1280 && q.place.w <= 768);
     InputEvent down = {kind: InputEvent.Kind.buttonDown, button: MouseButton.right};

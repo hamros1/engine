@@ -212,13 +212,13 @@ struct States
         hovers.length = world.units.length;
         foreach (i, ref height; hovers)
         {
-            enum float climbs = 2.5f;       // ours, yards a second
-            float wanted = 0;
+            float wanted = 0, climbs = height < -1 ? 14 : 2.5f;     // ours, yards a second
             foreach (ref s; items)
                 if (s.target == world.units[i].id && s.seen)
                 {
-                    const own = tables.kit(s.row.kit).hoverYards;
-                    wanted = own < 0 ? own : max(wanted, own);
+                    const kit = tables.kit(s.row.kit);
+                    wanted = kit.hoverYards < 0 ? kit.hoverYards : max(wanted, kit.hoverYards);
+                    climbs = max(climbs, kit.hoverSpeed);
                 }
             height = wanted > height ? min(wanted, height + climbs * seconds) : max(wanted, height - climbs * seconds);
         }

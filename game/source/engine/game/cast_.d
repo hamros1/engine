@@ -331,8 +331,6 @@ private CastFailure whyHelpless(const World world, const ref Unit caster, SpellI
         || leavesPlace(world.rules, id) && !placeOf(world, caster.id, id)))
         return CastFailure.stunned;
     const spell = world.rules.spell(id);
-    if (spell.flags.has(SpellFlag.oncePerMatch) && cooldownEnds(caster, spell) > world.now)
-        return CastFailure.usedUp;
     return isForbidden(world, caster, spell) ? CastFailure.forbidden : CastFailure.none;
 }
 
@@ -361,8 +359,6 @@ private CastFailure whyUnfit(const World world, const ref Unit caster, const ref
     if (hasAura(world, caster, AuraKind.pacifySilence)
         || spell.flags.has(SpellFlag.silenceable) && (lockEnds(caster, spell.schools) > world.now || hasAura(world, caster, AuraKind.silence)))
         return CastFailure.lockedOut;
-    if (spell.belowHealth && caster.health > caster.stat(Stat.maxHealth) * spell.belowHealth / 100)
-        return CastFailure.tooHealthy;
     if (const reason = whyNoPlace(world, caster, spell.id))
         return reason;
     if (hasNothingToGive(world, caster, spell))

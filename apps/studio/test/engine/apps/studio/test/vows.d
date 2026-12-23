@@ -1,4 +1,4 @@
-/// The four vows, Release and what comes after it, on the real rows. Worked out by hand.
+/// The four vows, on the real rows. Worked out by hand.
 module engine.apps.studio.test.vows;
 
 import engine.apps.studio.test.livingweapon : duel, order, play;
@@ -22,7 +22,7 @@ import std.math : isClose;
 
 private enum one = UnitId(1), two = UnitId(2);
 private enum slash = SpellId(53), harden = SpellId(62), dash = SpellId(70);
-private enum rooted = SpellId(190), open_ = SpellId(191), late = SpellId(192), kept = SpellId(193), blood = SpellId(194), release = SpellId(195), spent = SpellId(196);
+private enum rooted = SpellId(190), open_ = SpellId(191), late = SpellId(192), kept = SpellId(193), blood = SpellId(194);
 
 package TalentId vowOf(const World w, SpellId spell)
 {
@@ -170,36 +170,7 @@ unittest // Blood Vow: Dash costs 9,600 of 480,000 and Rend nothing. The last po
     assert(dying.unit(one).health == 1 && dying.unit(one).alive);
 }
 
-unittest // Release: only at half health, once, for eight seconds, and then six seconds of weakness. By hand for the living weapon's caster.
-{
-    auto w = duel(ClassId(4));
-    auto unit() => &w.unit(one);
-    step(w, [use(one, release)]);
-    assert(eventsOf!CastFailed(w)[0].reason == CastFailure.tooHealthy && !has(w, one, release));
-    unit.health = 225_000;          // exactly half
-    const ran = limitsOf(w, *unit).forward;
-    step(w, [use(one, release)]);
-    assert(has(w, one, release) && isClose(damageDoneFactor(w.rules, *unit, physical), 1.04 * 1.2) && isClose(healingDoneFactor(w.rules, *unit), 1.04 * 1.2));
-    assert(isClose(ran, 0.98, 1e-6) && isClose(limitsOf(w, *unit).forward, 1.13, 1e-6) && unit.stat(Stat.powerBonus) == 94, text(ran, " ", limitsOf(w, *unit).forward, " ", unit.stat(Stat.powerBonus)));
-    assert(unit.globalCooldownEnds <= w.now);
-    play(w, 479);
-    assert(has(w, one, release) && !has(w, one, spent));
-    play(w, 1);
-    assert(!has(w, one, release) && has(w, one, spent));
-    assert(isClose(damageDoneFactor(w.rules, *unit, physical), 1.04 * 0.7) && isClose(limitsOf(w, *unit).forward, 0.78, 1e-6));
-    const before = unit.powers[Power.strain].parts;
-    gain(w, *unit, Power.strain, 10);
-    assert(unit.powers[Power.strain].parts == before);
-    play(w, 359);
-    assert(has(w, one, spent));
-    play(w, 1);
-    assert(!has(w, one, spent) && isClose(damageDoneFactor(w.rules, *unit, physical), 1.04));
-    unit.health = 1000;
-    step(w, [use(one, release)]);
-    assert(eventsOf!CastFailed(w)[0].reason == CastFailure.usedUp && !w.unit(one).queued.spell);
-}
-
-unittest // The support's Ghost under the Blood Vow costs 2% of its health once, for leaving and coming back. Release costs nothing, and is not what Glitch jams.
+unittest // The support's Ghost under the Blood Vow costs 2% of its health once, for leaving and coming back.
 {
     auto w = sworn(blood, 12);
     const whole = w.unit(one).health, cost = whole / 50;
@@ -209,29 +180,4 @@ unittest // The support's Ghost under the Blood Vow costs 2% of its health once,
     play(w, 60);
     step(w, [order(one, UseSpell(id, one))]);
     assert(eventsOf!CastLaunched(w).length == 1 && w.unit(one).health == whole - cost);
-    w.unit(one).health = 100_000;
-    step(w, [use(one, release)]);
-    assert(has(w, one, release) && w.unit(one).health == 100_000 && w.unit(one).lastUsed == id);
-}
-
-unittest // It does not free from a stun, cannot be pressed in one, and nobody can take it back.
-{
-    auto w = duel(ClassId(4));
-    w.unit(one).health = 100_000;
-    trigger(w, w.unit(two), SpellId(61), one);
-    assert(whyNot(w, w.unit(one), release, one, false) == CastFailure.stunned);
-    removeAuras(w, w.unit(one), AuraEnd.removed, (const ref a) => a.spell == SpellId(61));
-    step(w, [use(one, release)]);
-    trigger(w, w.unit(two), SpellId(61), one);
-    assert(has(w, one, release) && hasAura(w, w.unit(one), AuraKind.stun));
-    import engine.game.step : CancelAura;
-    step(w, [order(one, CancelAura(release))]);
-    assert(has(w, one, release));
-}
-
-unittest // Every class that is played has it but the three melees and the casters of the psychic, the curse user and the machine, which got fewer buttons on 22 and 23 December 2026.
-{
-    auto w = duel(ClassId(3));
-    foreach (ref class_; w.rules.tables.classes)
-        assert(class_.id.value < 3 || w.rules.tables.creatures.canFind!(row => row.class_ == class_.id) || ![ClassId(3), ClassId(5), ClassId(7), ClassId(8), ClassId(9), ClassId(10)].canFind(class_.id) == w.rules.tables.classSpells.canFind!(row => row.class_ == class_.id && row.spell == release), text(class_.id.value));
 }

@@ -292,9 +292,6 @@ final class Tooltips
                     return text(spell.missiles);
                 break;
             case "recharge": return seconds(spell.rechargeMs);
-            case "belowHealth":
-                enforce(spell.belowHealth > 0, "at any health");
-                return text(spell.belowHealth, "%");
             case "spreadRadius":
                 if (spell.spreadRadius)
                     return text(spell.spreadRadius, " yards");
@@ -342,13 +339,13 @@ final class Tooltips
                     enforce(rules.zonesOf(spell.id).length == 1 && rules.zonesOf(spell.id)[0].enemySpell, "harms nobody");
                     return value(key[11 .. $], rules.spell(rules.zonesOf(spell.id)[0].enemySpell), unit, false);
                 }
-                foreach (way; ["zone.cross.", "zone.use.", "zone.end.", "zone.touch."])
+                foreach (way; ["zone.cross.", "zone.use.", "zone.end.", "zone.touch.", "zone.friend."])
                     if (key.length > way.length && key[0 .. way.length] == way)
                     {
                         const zones = rules.zonesOf(spell.id);
                         SpellId set;            // of several places at once the last one that does it counts
                         foreach (ref zone; zones)
-                            if (const its = way == "zone.use." ? zone.useSpell : way == "zone.end." ? zone.endSpell : way == "zone.touch." ? zone.touchSpell : zone.crossSpell)
+                            if (const its = way == "zone.use." ? zone.useSpell : way == "zone.end." ? zone.endSpell : way == "zone.touch." ? zone.touchSpell : way == "zone.friend." ? zone.friendSpell : zone.crossSpell)
                                 set = its;
                         enforce(set, "nothing for " ~ way);
                         return value(key[way.length .. $], rules.spell(set), unit, false);
@@ -368,6 +365,10 @@ final class Tooltips
                 string inner = field;
                 if (inner.skipOver("triggers.") && effect.triggerSpell)
                     return value(inner, rules.spell(effect.triggerSpell), unit, false);
+                if (field == "most" && effect.kind == EffectKind.turnBack)
+                    return figure(cast(long) effect.min);
+                if (field == "percent" && (effect.aura == AuraKind.sharesPain || effect.aura == AuraKind.sharesFate))
+                    return text(effect.min, "%");
                 if (field == "period")
                     return seconds(effect.periodMs);
                 if (field == "change" && effect.min)

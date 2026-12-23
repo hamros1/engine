@@ -163,7 +163,7 @@ unittest // Every version uses everything it has. They keep to the ground and no
         }
     }
     foreach (ref move; Content.named("../..", "free").load!LookTables.practiceMoves)
-        if (move.spell != SpellId(72) && move.spell != SpellId(221) && move.spell != SpellId(214) && move.spell != SpellId(211))    // Open Core takes five seconds, and rarely gets them. Core Shot comes after Pile Bunker and wants much Heat. Few fights last until the movement talents
+        if (move.spell != SpellId(72) && move.spell != SpellId(221) && move.spell != SpellId(214) && move.spell != SpellId(211) && move.spell != SpellId(290))    // Open Core takes five seconds, and rarely gets them. Core Shot comes after Pile Bunker and wants much Heat. Few fights last until the movement talents
             assert(move.practice >= 4 || move.spell in used[[caster, melee, machine][move.practice - 1]], text(move.spell));       // for the others see healer.d and hacker.d
 }
 

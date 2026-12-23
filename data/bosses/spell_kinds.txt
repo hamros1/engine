@@ -295,3 +295,27 @@ spell = curse_own_flesh_hit
 [machine_railgun]
 spell = machine_railgun
 kind = burst
+
+[living_weapon_split_shard]
+spell = living_weapon_split_shard
+kind = shot
+
+[curse_beast]
+spell = curse_beast
+kind = blades
+
+[curse_paper_burst]
+spell = curse_paper_burst
+kind = burst
+
+[curse_reversed_detonate]
+spell = curse_reversed_detonate
+kind = burst
+
+[living_weapon_feeding_shot]
+spell = living_weapon_feeding_shot
+kind = shot
+
+[psychic_slam]
+spell = psychic_slam
+kind = burst

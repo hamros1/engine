@@ -80,11 +80,6 @@ spell = living_weapon_twin_lunge
 text = You can store {1.change} more Lunge.
 auraText = You can store {1.change} more Lunge.
 
-[living_weapon_walking_beam]
-spell = living_weapon_walking_beam
-text = You can move during all of Beam, not only its first half.
-auraText = You can move during all of Beam, not only its first half.
-
 [living_weapon_hungry_beam]
 spell = living_weapon_hungry_beam
 text = Beam deals {1.change} more damage to a target affected by Infest.
@@ -312,7 +307,7 @@ auraText = Stunned by the wall.
 
 [psychic_grip]
 spell = psychic_grip
-text = Lifts the enemy, who can do nothing for {duration}, whatever hits them. For that long this button is Throw. If the enemy gets out of reach or behind a wall before it closes, it is spent.
+text = Lifts the enemy, who can do nothing for {duration}, whatever hits them. If you have Throw, it is on this button for that long. If the enemy gets out of reach or behind a wall before it closes, it is spent.
 auraText = Lifted. Whatever counts double on an opening does so now.
 
 [psychic_wave]
@@ -330,7 +325,7 @@ text = {1.damage} damage, and space gives way at the enemy's feet. After a secon
 
 [curse_mend]
 spell = curse_mend
-text = Heals a friend or yourself for {1.heal}. Moving in the second half cancels the cast.
+text = Heals a friend or yourself for {1.heal}, or twice as much if they have your Ward, which is used up. Moving in the second half cancels the cast.
 
 [curse_ward]
 spell = curse_ward
@@ -435,15 +430,6 @@ auraText = Dealing {1.change} more damage.
 spell = blood_vow
 text = Each ability with a cooldown costs you {1.change} of your health, but never your life. Your class power comes {2.change} faster.
 auraText = Each ability with a cooldown costs {1.change} of all health. Class power comes {2.change} faster.
-
-[full_release]
-spell = full_release
-text = Only at {belowHealth} of your health or less, and once in a match. For {duration} you deal {1.change} more damage, heal {2.change} more, run {3.change} faster and get {4.change} more of your class power. Then you are spent for {sets.duration}: {sets.1.change} less damage, {sets.2.change} slower, and no class power.
-auraText = Dealing {1.change} more damage, healing {2.change} more and running {3.change} faster, with {4.change} more class power. Spent afterwards.
-
-[release_spent]
-spell = release_spent
-auraText = Dealing {1.change} less damage and running {2.change} slower. No class power.
 
 [living_weapon_stored_blows]
 spell = living_weapon_stored_blows
@@ -766,3 +752,97 @@ text = Wire reaches {1.change} further and slows by {2.change} more.
 [dampened]
 spell = dampened
 auraText = The fight has lasted too long. Each stack makes healing on you and your new shields {1.change} weaker.
+
+[living_weapon_split_off]
+spell = living_weapon_split_off
+text = A piece of you stays where you stand for {zone.duration}. Each Shard you fire is also fired from there, for half its damage. An enemy who treads on it crushes it.
+
+[living_weapon_burrow]
+spell = living_weapon_burrow
+text = You sink into the ground and come up {1.travelDistance} further, the way you run. Until then nothing hits you. The ground shows your way.
+auraText = Under the ground. Nothing hits you.
+
+[curse_beast]
+spell = curse_beast
+text = Uses up a mark. A beast of shadow runs after the enemy, a little faster than they run: {1.damage} damage and a mark when it bites. A wall between them or a Dash shakes it off.
+
+[curse_sure_hit]
+spell = curse_sure_hit
+text = For as long as your Domain lasts, Hex leaves two marks and nobody can avoid your abilities.
+auraText = For as long as your Domain lasts, Hex leaves two marks and nobody can avoid your abilities.
+
+[curse_shared_fate]
+spell = curse_shared_fate
+text = For {duration}, while you stand in your Circle, {1.percent} of what an enemy with your mark does to you also happens to them.
+auraText = In the Circle, whoever has your mark and strikes you is struck too.
+
+[curse_paper_step]
+spell = curse_paper_step
+text = You fall apart into paper and are {1.travelDistance} further at once, the way you run.
+
+[curse_paper_bomb]
+spell = curse_paper_bomb
+text = The doll that Decoy leaves bursts after {1.triggers.zone.duration}: {1.triggers.zone.end.1.damage} damage and a mark to every enemy within {1.triggers.zone.radius}.
+auraText = The doll that Decoy leaves bursts.
+
+[curse_paper_doll]
+spell = curse_paper_doll
+text = A doll of paper stays where you stand, and you are {2.travelDistance} further back. After {zone.duration} it bursts: {zone.end.1.damage} damage and a mark to every enemy within {zone.radius}. Ends a stun on you. Can be used while stunned.
+
+[curse_reversed]
+spell = curse_reversed
+text = Half of the damage of Detonate heals the wounded of your side within {1.triggers.reach}, shared among them.
+auraText = Half of the damage of Detonate heals the wounded of your side.
+
+[curse_reversed_detonate]
+spell = curse_reversed_detonate
+text = Sets off up to five marks: {1.damage} damage and {1.mark} more for each, and {openFactor} times as much on whoever is stunned or thrown. Half of it heals the wounded of your side within {reach}. Every mark gives {marks.gain} Malice. Moving in the second half cancels the cast.
+
+[curse_soul_thread]
+spell = curse_soul_thread
+text = For {duration} you take {1.percent} of a friend's damage in their place. It never takes your last health.
+auraText = {1.percent} of the damage goes to whoever tied this thread.
+
+[living_weapon_offered_arm]
+spell = living_weapon_offered_arm
+text = A friend bites into your arm. It costs a fifth of your health, never the last of it, and heals them for {1.heal}, or twice as much through your Thread. Moving in the second half cancels the cast.
+
+[living_weapon_feeding_shard]
+spell = living_weapon_feeding_shard
+text = A Shard that hits heals the friend on your Thread for half of its damage.
+auraText = A Shard that hits heals the friend on your Thread for half of its damage.
+
+[living_weapon_feeding_shot]
+spell = living_weapon_feeding_shot
+text = Fires a shard that deals {1.damage} damage, and heals the friend on your Thread for half of it. Stores up to {maxUses} uses and recovers one every {recharge}.
+
+[living_weapon_second_heart]
+spell = living_weapon_second_heart
+text = A heart beats on the ground for {zone.duration} and heals everybody of your side within {zone.radius}, {zone.friend.1.heal} every second. An enemy who treads on it crushes it.
+
+[psychic_reject]
+spell = psychic_reject
+text = What has happened to a friend is undone: they have the health of 4 seconds ago again, at most {1.most} more than now.
+
+[psychic_slam]
+spell = psychic_slam
+text = {1.damage} damage, and {openFactor} times as much on whoever is stunned or thrown. You can walk while you cast.
+
+[psychic_throw_again]
+spell = psychic_throw_again
+text = For as long as a Grip that landed holds, its button is Throw.
+auraText = For as long as a Grip that landed holds, its button is Throw.
+
+[psychic_shut_out]
+spell = psychic_shut_out
+text = Raising the Dome throws every enemy in it out.
+auraText = Raising the Dome throws every enemy in it out.
+
+[psychic_shut_out_dome]
+spell = psychic_shut_out_dome
+text = A dome around you for {zone.duration}, {zone.radius} to each side, and every enemy in it is thrown {1.travelDistance} away. Whoever of your side stands in it takes {zone.softens} less damage from everybody outside.
+
+[curse_sure_domain]
+spell = curse_sure_domain
+text = A closed area around you for {zone.duration}, {zone.radius} to each side. Nobody can aim in or out. Every ability that an enemy uses inside costs them {zone.use.1.damage} damage and a mark. Each of your own abilities inside, except what ends a stun, has a chance of {zone.luck} to be ready again at once and give back its cost. After three misses the next always is, and at most three in a row. While it lasts Hex leaves two marks and nobody can avoid your abilities.
+auraText = Nobody can avoid your abilities, and Hex leaves two marks.

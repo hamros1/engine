@@ -145,6 +145,10 @@ void updateZones(World world)
         const def = world.rules.zone(zone.def);
         if (def.enemySpell && (now - zone.begins).count % fromMs(def.periodMs).count == 0)
             onEnemies(world, zone, def, def.enemySpell);
+        if (def.friendSpell && (now - zone.begins).count % fromMs(def.periodMs).count == 0)
+            foreach (ref unit; world.units)
+                if (unit.alive && unit.side == zone.side && inside(def, zone, unit.body_.position))
+                    trigger(world, world.unit(zone.owner), def.friendSpell, unit.id);
     }
     watchEdges(world);
 
@@ -354,7 +358,7 @@ void usedInside(World world, ref Unit unit, const ref SpellDef spell, int cost)
     foreach (ref zone; world.zones)
     {
         const def = world.rules.zone(zone.def);
-        if (def.luck && unit.id == zone.owner && spell.id != def.spell && !spell.flags.has(SpellFlag.oncePerMatch)
+        if (def.luck && unit.id == zone.owner && spell.id != def.spell
             && !spell.flags.has(SpellFlag.usableWhileStunned) && inside(def, zone, unit.body_.position) && lucky(world, zone, def.luck))
         {
             giveBack(world, unit, spell, cost);
@@ -429,6 +433,9 @@ private bool isCaught(const World world, const ref Zone zone, const ref SpellZon
 
 private bool mayTake(const World world, const ref Unit unit, const ref Zone zone, const ref SpellZoneDef def)
 {
+    if (def.crushRadius && unit.side != zone.side && unit.alive && !isAloft(world, unit) && world.now >= zone.begins + fromMs(def.restMs)
+        && length(unit.body_.position - zone.at) <= def.crushRadius)
+        return true;
     return (def.touchSpell ? unit.side != zone.side : def.start == ZoneStart.broken && (unit.id == zone.owner || unit.side != zone.side)) && unit.alive && !isAloft(world, unit)
         && world.now >= zone.begins + fromMs(def.restMs) && inside(def, zone, unit.body_.position);
 }

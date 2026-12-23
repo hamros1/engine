@@ -54,7 +54,7 @@ unittest // From the book to an empty place. The key belongs to the place, the o
         t.drag(entry(0), slot(11));
         assert(t.fight.bar[0].spell == shard && t.fight.bar[11].spell == shard && !t.fight.display.carried.what.spell);
         assert(kept == "living_weapon_caster = living_weapon_shard, living_weapon_infest, living_weapon_beam, living_weapon_burst, living_weapon_pin, "
-            ~ "living_weapon_harden, living_weapon_caster_lunge, living_weapon_open_core, living_weapon_break_free, living_weapon_tether, full_release, living_weapon_shard" ~ ", -".replicate(12) ~ "\n");
+            ~ "living_weapon_harden, living_weapon_caster_lunge, living_weapon_open_core, living_weapon_break_free, living_weapon_tether, -, living_weapon_shard, living_weapon_split_off, -, -, living_weapon_burrow" ~ ", -".replicate(8) ~ "\n");
         t.tap(Key.tab);
         t.run(3);
         assert(t.growths == 4);
@@ -103,7 +103,7 @@ unittest // A click in the book uses the ability. Dash has its own key: it can n
     auto t = new Table(false);
     t.tap(Key.tab);
     t.tap(Key.p);
-    assert(t.fight.screen.book.length == 12 && t.fight.screen.book[7].title == "Dash" && t.fight.screen.book[7].ownKey);
+    assert(t.fight.screen.book.length == 13 && t.fight.screen.book[7].title == "Dash" && t.fight.screen.book[7].ownKey);
     t.drag(entry(7), slot(11));
     t.click(entry(7));
     assert(!t.fight.bar[11].spell && !t.fight.display.carried.what.spell);

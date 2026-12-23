@@ -131,6 +131,13 @@ struct Matter
             rock(at - direction * (row.startSize * 1.6f * chance(i, 3)) + (side * cos(angle) + high * sin(angle)) * far,
                 row.startSize * (0.2f + 0.3f * chance(i, 4)) * fade, clock * 12 + i, i);
         }
+        trailing(row, at, direction, fade);
+    }
+
+    /// The smoke behind what flies or runs.
+    void trailing(const ref KitEffectDef row, Vec3 at, Vec3 direction, float fade)
+    {
+        colours(row, 1);
         foreach (i; 1 .. 7)
             puff(at - direction * (0.45f * i), row.startSize * (0.8f + 0.15f * i), edge, 0.2f * fade * (1 - i / 7f));
     }

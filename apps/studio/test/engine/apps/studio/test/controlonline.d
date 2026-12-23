@@ -19,7 +19,7 @@ private void press(Pair pair, size_t i, Key key)
     pair.key(i, key, false);
 }
 
-unittest // Pin: 2 s, then 15 s in which the next one lasts half. Lash: 3 s, on the caster's own frame and on the melee's target.
+unittest // Pin: 2.5 s, then 15 s in which the next one lasts half. Lash: 3 s, on the caster's own frame and on the melee's target.
 {
     foreach (delay; [false, true])
     {
@@ -43,7 +43,7 @@ unittest // Pin: 2 s, then 15 s in which the next one lasts half. Lash: 3 s, on 
         foreach (view; of(two))
         {
             assert(view.controls.length == 1 && view.controls[0].share == "1/2" && view.controls[0].left == 0);
-            assert(view.important.picture == "crystal-growth-blue.rgba" && abs(view.important.total - 2.12f) < 0.02f && view.important.left > 1);
+            assert(view.important.picture == "crystal-growth-blue.rgba" && abs(view.important.total - 2.65f) < 0.02f && view.important.left > 1);
         }
         while (server.unit(two).diminishing[0].active)
             pair.run(1);

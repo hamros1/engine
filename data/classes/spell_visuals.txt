@@ -485,51 +485,6 @@ impact = ruin_impact
 
 # Release looks like what each of the four is. The state is chosen by the class it is on. Ours
 
-[full_release]
-spell = full_release
-launch = release_launch
-
-[release_living_weapon_melee]
-spell = full_release
-class = living_weapon_melee
-state = release_living_weapon
-
-[release_living_weapon_caster]
-spell = full_release
-class = living_weapon_caster
-state = release_living_weapon
-
-[release_living_weapon_healer]
-spell = full_release
-class = living_weapon_healer
-state = release_living_weapon
-
-[release_machine_melee]
-spell = full_release
-class = machine_melee
-state = release_machine
-
-[release_psychic_caster]
-spell = full_release
-class = psychic_caster
-state = release_psychic
-
-[release_psychic_support]
-spell = full_release
-class = psychic_support
-state = release_psychic
-
-[release_curse_healer]
-spell = full_release
-class = curse_healer
-state = release_curse
-
-[release_spent]
-spell = release_spent
-state = spent_state
-
-# The first four ideas from anime. Ours
-
 [living_weapon_stored_blows]
 spell = living_weapon_stored_blows
 state = stored_state
@@ -853,3 +808,91 @@ impact = railgun_impact
 [machine_camouflage]
 spell = machine_camouflage
 launch = camouflage_launch
+
+[living_weapon_split_off]
+spell = living_weapon_split_off
+launch = split_off_launch
+ground = split_off_place
+
+[living_weapon_split_shard]
+spell = living_weapon_split_shard
+flight = shard_flight
+impact = shard_impact
+
+[living_weapon_burrow]
+spell = living_weapon_burrow
+launch = burrow_launch
+state = burrow_state
+stateEnd = burrow_launch
+
+[curse_beast]
+spell = curse_beast
+launch = beast_launch
+flight = beast_flight
+impact = beast_impact
+
+[curse_shared_fate]
+spell = curse_shared_fate
+state = shared_fate_state
+tick = shared_fate_tick
+
+[curse_paper_step]
+spell = curse_paper_step
+launch = paper_step_launch
+
+[curse_paper_doll]
+spell = curse_paper_doll
+launch = decoy_launch
+ground = paper_doll_place
+
+[curse_paper_burst]
+spell = curse_paper_burst
+impact = paper_burst_impact
+
+[curse_reversed_detonate]
+spell = curse_reversed_detonate
+aim = detonate_aim
+impact = detonate_impact
+
+[curse_soul_thread]
+spell = curse_soul_thread
+state = soul_thread_state
+tick = soul_thread_tick
+
+[living_weapon_offered_arm]
+spell = living_weapon_offered_arm
+aim = graft_aim
+impact = offered_arm_impact
+
+[living_weapon_feeding_shot]
+spell = living_weapon_feeding_shot
+flight = shard_flight
+impact = shard_impact
+
+[living_weapon_second_heart]
+spell = living_weapon_second_heart
+launch = split_off_launch
+ground = second_heart_place
+
+[living_weapon_heart_beat]
+spell = living_weapon_heart_beat
+impact = heart_beat_impact
+
+[psychic_reject]
+spell = psychic_reject
+impact = reject_impact
+
+[psychic_slam]
+spell = psychic_slam
+aim = slam_aim
+impact = slam_impact
+
+[psychic_shut_out_dome]
+spell = psychic_shut_out_dome
+launch = shut_out_launch
+
+[curse_sure_domain]
+spell = curse_sure_domain
+aim = domain_aim
+launch = domain_launch
+state = sure_state

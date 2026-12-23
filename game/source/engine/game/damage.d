@@ -73,7 +73,8 @@ DamageResult apply(World world, Hit hit) @safe
         return DamageResult.init;
     }
 
-    const full = resolve(world, hit);
+    import engine.game.sharing : shareFate, shareOut;
+    const whole = resolve(world, hit), full = whole - shareOut(world, *target, hit, whole);
     SpellId[] back = thornsOf(world, *target, hit);     // before this blow can break what they grow from
     const fended = full > 0 && fendsOff(world, *target, full);
     const absorbed = fended ? full : absorb(world, *target, hit.schools, full, comesFromFront(world, *target, hit), back);
@@ -85,6 +86,8 @@ DamageResult apply(World world, Hit hit) @safe
         gainFromLoss(world, world.unit(hit.source), *target, lost, absorbed);
     scope (success)
         strikeBack(world, *target, hit, back);
+    if (lost > 0)
+        shareFate(world, *target, hit, lost);
     if (lost > 0 && !hit.periodic)
         payLeech(world, *target, hit, lost);
     if (lost > 0 && !hit.periodic && hit.spell && world.exists(hit.source))

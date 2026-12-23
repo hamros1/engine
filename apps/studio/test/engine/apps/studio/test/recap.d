@@ -64,11 +64,11 @@ unittest // A Beam stopped by Lash, a Pin, then the end. The caster still had Ha
             foreach (ref event; w.events[before .. $])
                 recap.heard(w, UnitId(cast(uint) n + 1), looks, event);
     }
-    pinned();                                       // Pin after step 591, 116 steps with a Control of 6
-    pass(120);
+    pinned();                                       // Pin after step 591, 145 steps with a Control of 6
+    pass(149);
     w.unit(one).health = 100;
     hurt(400);
-    pass(1);                                        // step 712
+    pass(1);                                        // step 741
     const lost = recaps[0].view(looks), won = recaps[1].view(looks);
     assert(recaps[0].isOver && !lost.won && !lost.draw && won.won);
 
@@ -84,7 +84,7 @@ unittest // A Beam stopped by Lash, a Pin, then the end. The caster still had Ha
     {
         const stopped = of(view, RecapLine.Kind.interrupted), held = of(view, RecapLine.Kind.held);
         assert(stopped.length == 1 && stopped[0].title == "Lash" && stopped[0].stopped == "Beam" && stopped[0].mine == (n == 1));
-        assert(held.length == 1 && held[0].title == "Pin" && abs(held[0].amount - 116 / 60f) < 0.01f, text(held));
+        assert(held.length == 1 && held[0].title == "Pin" && abs(held[0].amount - 145 / 60f) < 0.01f, text(held));
         assert(abs(stopped[0].before - held[0].before - 29 / 60f) < 1e-4);      // 29 steps apart
         assert(view.lines[$ - 1].before < 0.02f);                           // the match ends a step later
     }

@@ -33,7 +33,7 @@ enum CastResult : ubyte
     done = 0, unknownSpell = 1, dead = 2, stunned = 3, casting = 4, globalCooldown = 5, cooldown = 6,
     lockedOut = 7, inCombat = 8, needsStealth = 9, noTarget = 10, badTarget = 11, targetDead = 12,
     cannotSee = 13, outOfRange = 14, notFacing = 15, notInSight = 16, moving = 17, notEnoughPower = 18,
-    needsComboPoints = 19, dropped = 20, cannotMove = 21, needsShield = 22, needsMarks = 23, usedUp = 24, tooHealthy = 25, forbidden = 26, eaten = 27, needsBleeding = 28,
+    needsComboPoints = 19, dropped = 20, cannotMove = 21, needsShield = 22, needsMarks = 23, forbidden = 26, eaten = 27, needsBleeding = 28,
     nothingToSpend = 29,
 }
 

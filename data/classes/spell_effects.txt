@@ -43,12 +43,12 @@ targets.shape = target
 snapsAt = 12
 triggerSpell = living_weapon_lash_fed
 
-[living_weapon_shard_1]  # Ours: Ice Lance 42914 times 2.25, rounded.
+[living_weapon_shard_1]  # Ours: Ice Lance 42914 twice, rounded.
 spell = living_weapon_shard
 kind = schoolDamage
 targets.shape = target
-min = 18000
-max = 18000
+min = 16000
+max = 16000
 
 [living_weapon_infest_1]  # Corruption 47813. Times 1.5, ours.
 spell = living_weapon_infest
@@ -59,12 +59,12 @@ min = 14500
 max = 14500
 periodMs = 3000
 
-[living_weapon_beam_1]  # Fireball 42833, direct damage only. Times 1.5, ours.
+[living_weapon_beam_1]  # Fireball 42833, direct damage only. The amount is ours.
 spell = living_weapon_beam
 kind = schoolDamage
 targets.shape = target
-min = 70000
-max = 70000
+min = 60000
+max = 60000
 
 [living_weapon_burst_1]  # Blast Wave 42945. Frost Nova 42917's share and the total times 1.5 are ours.
 spell = living_weapon_burst
@@ -245,15 +245,6 @@ property = maxUses
 affects = living_weapon_lunge
 min = 1
 max = 1
-
-[living_weapon_walking_beam_1]  # Ours: the first half
-spell = living_weapon_walking_beam
-kind = applyAura
-aura = modifierFlat
-property = movingShare
-affects = living_weapon_beam
-min = 50
-max = 50
 
 [living_weapon_hungry_beam_1]
 spell = living_weapon_hungry_beam
@@ -952,6 +943,9 @@ kind = heal
 targets.shape = ally
 min = 22000
 max = 22000
+affects = curse_ward
+prepared = 2
+usesUp = true
 
 [curse_ward_1]
 spell = curse_ward
@@ -1204,62 +1198,6 @@ stat = powerBonus
 min = 30
 max = 30
 
-[release_1]
-spell = full_release
-kind = applyAura
-aura = modDamageDonePercent
-min = 20
-max = 20
-schools = physical, holy, fire, nature, frost, shadow, arcane
-
-[release_2]
-spell = full_release
-kind = applyAura
-aura = modHealingDonePercent
-min = 20
-max = 20
-
-[release_3]
-spell = full_release
-kind = applyAura
-aura = modStat
-stat = runBonus
-min = 15
-max = 15
-
-[release_4]
-spell = full_release
-kind = applyAura
-aura = modStat
-stat = powerBonus
-min = 100
-max = 100
-
-[spent_1]
-spell = release_spent
-kind = applyAura
-aura = modDamageDonePercent
-min = -30
-max = -30
-schools = physical, holy, fire, nature, frost, shadow, arcane
-
-[spent_2]
-spell = release_spent
-kind = applyAura
-aura = modStat
-stat = runBonus
-min = -20
-max = -20
-
-[spent_3]  # so far below nothing that no other bonus brings any back
-spell = release_spent
-kind = applyAura
-aura = modStat
-stat = powerBonus
-min = -300
-max = -300
-
-# The first four ideas from anime. Ours
 [living_weapon_melee_training_2]  # 40% of what Harden takes
 spell = living_weapon_melee_training
 kind = applyAura
@@ -2235,3 +2173,169 @@ kind = applyAura
 aura = modHealingTakenPercent
 min = -4
 max = -4
+
+[living_weapon_split_shard_1]
+spell = living_weapon_split_shard
+kind = schoolDamage
+targets.shape = target
+min = 8000
+max = 8000
+
+[living_weapon_burrow_1]
+spell = living_weapon_burrow
+kind = displace
+direction = asRunning
+travelSpeed = 15
+travelDistance = 12
+
+[living_weapon_burrow_2]
+spell = living_weapon_burrow
+kind = applyAura
+aura = schoolImmunity
+schools = physical, holy, fire, nature, frost, shadow, arcane
+
+# The last five specs. All ours
+
+[curse_beast_1]
+spell = curse_beast
+kind = schoolDamage
+targets.shape = target
+min = 20000
+max = 20000
+
+[curse_shared_fate_1]
+spell = curse_shared_fate
+kind = applyAura
+aura = sharesFate
+affects = curse_circle
+min = 50
+max = 50
+
+[curse_paper_step_1]
+spell = curse_paper_step
+kind = displace
+direction = asRunning
+travelSpeed = 240
+travelDistance = 12
+fromAir = true
+
+[curse_paper_bomb_1]
+spell = curse_paper_bomb
+kind = applyAura
+aura = overrides
+triggerSpell = curse_paper_doll
+
+[curse_paper_doll_1]
+spell = curse_paper_doll
+kind = removeMechanics
+targets.shape = caster
+mechanics = stun
+
+[curse_paper_doll_2]
+spell = curse_paper_doll
+kind = stepBack
+targets.shape = caster
+travelDistance = 8
+
+[curse_paper_burst_1]
+spell = curse_paper_burst
+kind = schoolDamage
+targets.shape = target
+min = 15000
+max = 15000
+
+[curse_reversed_1]
+spell = curse_reversed
+kind = applyAura
+aura = overrides
+triggerSpell = curse_reversed_detonate
+
+[curse_reversed_detonate_1]
+spell = curse_reversed_detonate
+kind = schoolDamage
+targets.shape = target
+min = 10000
+max = 10000
+perComboPoint = 7000
+healsFriends = 50
+
+[curse_soul_thread_1]
+spell = curse_soul_thread
+kind = applyAura
+aura = sharesPain
+targets.shape = ally
+min = 40
+max = 40
+
+[living_weapon_offered_arm_1]
+spell = living_weapon_offered_arm
+kind = heal
+targets.shape = ally
+min = 50000
+max = 50000
+affects = living_weapon_thread
+prepared = 2
+
+[living_weapon_feeding_shard_1]
+spell = living_weapon_feeding_shard
+kind = applyAura
+aura = overrides
+triggerSpell = living_weapon_feeding_shot
+
+[living_weapon_feeding_shot_1]
+spell = living_weapon_feeding_shot
+kind = schoolDamage
+targets.shape = target
+min = 16000
+max = 16000
+healsFriends = 50
+affects = living_weapon_thread
+
+[living_weapon_heart_beat_1]
+spell = living_weapon_heart_beat
+kind = heal
+targets.shape = ally
+min = 5000
+max = 5000
+
+[psychic_reject_1]
+spell = psychic_reject
+kind = turnBack
+targets.shape = ally
+backMs = 4000
+min = 100000
+max = 100000
+
+[psychic_slam_1]
+spell = psychic_slam
+kind = schoolDamage
+targets.shape = target
+min = 25000
+max = 25000
+
+[psychic_shut_out_1]
+spell = psychic_shut_out
+kind = applyAura
+aura = overrides
+triggerSpell = psychic_shut_out_dome
+
+[psychic_shut_out_dome_1]
+spell = psychic_shut_out_dome
+kind = knockBack
+targets.shape = circle
+targets.radius = 8
+direction = awayFromCaster
+travelSpeed = 30
+travelDistance = 10
+
+[curse_sure_hit_1]
+spell = curse_sure_hit
+kind = applyAura
+aura = overrides
+triggerSpell = curse_sure_domain
+
+[curse_sure_domain_1]
+spell = curse_sure_domain
+kind = applyAura
+aura = sure
+affects = curse_all

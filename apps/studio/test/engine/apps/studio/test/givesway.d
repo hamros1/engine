@@ -143,7 +143,7 @@ unittest // The real skeleton has both legs. With each row at its most, both ank
         const waist = fighter.bones[legs.waist].pivot;
         assert(abs(plain[legs.waist].transformPoint(waist).z - bent[legs.waist].transformPoint(waist).z - row.sink) < 1e-3);
     }
-    assert(winds == 27);
+    assert(winds == 31);
 }
 
 unittest // Slash: nobody gives way before the frame of the contact. Its striker stands straight again after the attack that follows.
@@ -185,7 +185,7 @@ unittest // Beam stopped by a step in its last tenth of a second: the body lets 
     assert(!fight.visuals.has(Kind.flash) && !fight.bendOf(first).any);
 }
 
-unittest // Within a spec no two abilities on the bar share a launch movement. Only Release rises as the ultimates do.
+unittest // Within a spec no two abilities on the bar share a launch movement.
 {
     import std.algorithm : canFind;
     const looks = Content.named("../..", "free").load!LookTables;
@@ -194,7 +194,7 @@ unittest // Within a spec no two abilities on the bar share a launch movement. O
         Motion[] seen;
         foreach (ref button; looks.bars)
             foreach (ref row; looks.spellMotions)
-                if (button.class_.value == id && row.spell == button.spell && row.spell != SpellId(195) && row.launch != Motion.init)
+                if (button.class_.value == id && row.spell == button.spell && row.launch != Motion.init)
                 {
                     assert(!seen.canFind(row.launch), text(id, " ", button.spell, " ", row.launch));
                     seen ~= row.launch;

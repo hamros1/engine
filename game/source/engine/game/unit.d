@@ -239,6 +239,8 @@ struct Unit
     }
 
     int health;
+    int[17] past;                   /// its health every quarter of a second, the last one at 0
+    ubyte pasts;                    /// so many of them count
     PowerPool[Power.max + 1] powers;
     double[Stat.max + 1] stats = 0;
 

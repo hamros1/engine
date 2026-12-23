@@ -84,14 +84,6 @@ text = You have no armour to give
 reason = needsMarks
 text = No mark of yours on that target
 
-[usedUp]  # Ours
-reason = usedUp
-text = You can only do that once in a match
-
-[tooHealthy]  # Ours
-reason = tooHealthy
-text = You are not hurt enough
-
 [forbidden]  # Ours
 reason = forbidden
 text = Your vow forbids that

@@ -2,6 +2,7 @@
 module engine.game.rulecheck;
 
 import engine.game.defs;
+import engine.game.past : longestPastMs;
 import engine.game.rules : isSteered, Rules, RulesException;
 import std.algorithm : all, any, canFind, count;
 import std.conv : text;
@@ -48,8 +49,9 @@ package void check(const Rules rules)
                 text("stat_conversions: ", row.from, " cannot lead to ", row.to, ", which is not in a later layer"));
         foreach (ref spell; tables.spells)
         {
-            require(!spell.marks && !spell.gainsPerMark && !spell.flags.has(SpellFlag.keepsMarks) || spell.marks && needsTarget(spell.id) && !spell.flags.has(SpellFlag.finisher) && !spell.projectileSpeed && !spell.holdMs,
+            require(!spell.marks && !spell.gainsPerMark && !spell.flags.has(SpellFlag.keepsMarks) || spell.marks && needsTarget(spell.id) && !spell.flags.has(SpellFlag.finisher) && (!spell.projectileSpeed || spell.huntsMs) && !spell.holdMs,
                 text("spell ", spell.id.value, " can only use up marks at its launch, on a target, without a missile"));
+            require(!spell.huntsMs || spell.projectileSpeed > 0 && !spell.missiles && needsTarget(spell.id), text("spell ", spell.id.value, " hunts one target, and needs a speed"));
             require(spell.minRange >= 0 && spell.minRange <= spell.range &&
                 (!spell.minRange || spell.flags.has(SpellFlag.centreRange)) &&
                 !(spell.flags.has(SpellFlag.centreRange) && spell.flags.has(SpellFlag.meleeRange)),
@@ -70,12 +72,11 @@ package void check(const Rules rules)
             require(!spell.leapsFrom || spell.flags.has(SpellFlag.meleeRange) && !spell.castMs && !displacement(spell.id), text("spell ", spell.id.value, " can only leap to a neighbour, at once"));
             require(spell.movingShare >= 0 && spell.movingShare < 100 && (!spell.movingShare || spell.castMs && spell.castBreaks.has(CastBreak.move)),
                 text("spell ", spell.id.value, " needs a cast that a step breaks"));
-            require(!spell.flags.has(SpellFlag.oncePerMatch) || !spell.cooldownMs && !spell.maxUses, text("spell ", spell.id.value, ": what is used once has no cooldown"));
             require(spell.missiles ? spell.missiles > 1 && spell.missileGapMs && spell.projectileSpeed > 0 && effectsOf(spell.id).all!(e => e.targets.shape == Shape.circle)
                 : !spell.missileGapMs, text("spell ", spell.id.value, " needs several missiles that fly at everybody in a circle"));
             require((spell.maxUses > 0) == (spell.rechargeMs > 0) && spell.takesUses && (spell.takesUses == 1 || spell.takesUses <= spell.maxUses),
                 text("spell ", spell.id.value, " needs maxUses and rechargeMs together"));
-            require(effectsOf(spell.id).length + procsOf(spell.id).length > 0 || zonesOf(spell.id).canFind!(z => z.hides || z.enemySpell || z.endSpell || z.softens || z.returns || z.touchSpell),
+            require(effectsOf(spell.id).length + procsOf(spell.id).length > 0 || zonesOf(spell.id).canFind!(z => z.hides || z.enemySpell || z.endSpell || z.softens || z.returns || z.touchSpell || z.friendSpell || z.echoSpell),
                 text("spell ", spell.id.value, " does nothing"));
         }
         foreach (ref row; tables.effects)
@@ -119,8 +120,8 @@ package void check(const Rules rules)
                         && !isPassive(row.spell), where ~ "directional travel needs no target");
                 // Only a held target may follow, once the path has waited.
                 const rows = effectsOf(row.spell);
-                require(rows.length == 1 || rows.length == 2 && row.travelWaitMs && rows[1].aura == AuraKind.hold
-                    && rows[1].targets.shape == Shape.target && spell.durationMs, where ~ "a path can only hold its target");
+                require(rows.length == 1 || rows.length == 2 && spell.durationMs && (row.travelWaitMs && rows[1].aura == AuraKind.hold && rows[1].targets.shape == Shape.target
+                    || rows[1].kind == EffectKind.applyAura && rows[1].targets.shape == Shape.caster), where ~ "a path can only hold its target, or give its caster an aura");
                 require(row.targets.shape == Shape.caster
                     && !spell.castMs && !spell.projectileSpeed && !spell.flags.has(SpellFlag.startsAttack)
                     && !spell.flags.has(SpellFlag.stopsAttack) && !spell.flags.has(SpellFlag.finisher)
@@ -162,6 +163,11 @@ package void check(const Rules rules)
             require(row.aura != AuraKind.leech || row.targets.shape == Shape.target, where ~ "leech lies on an enemy");
             require(row.aura != AuraKind.stores || row.min > 0 && row.triggerSpell && rules.spell(row.triggerSpell).maxStacks > 1 && effectsOf(row.triggerSpell).length == 1
                 && effectsOf(row.triggerSpell)[0].min > 0, where ~ "stores fills the stacks of an aura with one amount");
+            require(!row.prepared && !row.usesUp || row.kind == EffectKind.heal && row.prepared > 1 && row.affects.length, where ~ "prepared is for a heal, and asks for an aura");
+            require(!row.healsFriends || row.kind == EffectKind.schoolDamage, where ~ "only damage heals friends");
+            require((row.kind == EffectKind.turnBack) == (row.backMs > 0) && row.backMs <= longestPastMs && (!row.backMs || row.targets.shape == Shape.ally && row.min > 0), where ~ "turnBack needs a friend, a most, and no more time than is remembered");
+            require(row.aura != AuraKind.sharesPain && row.aura != AuraKind.sharesFate || spell.durationMs && row.min > 0 && row.min <= 100
+                && row.targets.shape == (row.aura == AuraKind.sharesPain ? Shape.ally : Shape.caster), where ~ "a share of damage, for a while");
             require(!row.grows || row.aura == AuraKind.periodicDamage, where ~ "only ticks of damage grow");
             require(row.aura == AuraKind.counter ? row.targets.shape == Shape.caster && (row.triggerSpell ? !isHarmful(row.triggerSpell) || effectsOf(row.triggerSpell).all!(e => e.targets.shape == Shape.circle) : (row.aimedOnly || row.spendsPower) && !row.sendsBack)
                 && spell.durationMs && effectsOf(row.spell).all!(e => e.id == row.id || e.kind == EffectKind.removeMechanics && e.targets.shape == Shape.caster) && (!row.spendsPower || row.min >= 1 && powers[row.power].maximum) : !row.sendsBack && !row.aimedOnly && !row.spendsPower && !row.beyond, where ~ "a counter is alone on the caster, ends by itself and gives something");
@@ -198,8 +204,8 @@ package void check(const Rules rules)
             require(row.aura != AuraKind.periodicDamage && row.aura != AuraKind.periodicHeal || row.periodMs > 0 && spell.durationMs >= row.periodMs,
                 where ~ "needs a period no longer than the duration");
             const modifier = row.aura == AuraKind.modifierFlat || row.aura == AuraKind.modifierPercent;
-            require((modifier || row.kind == EffectKind.resetCooldown || row.kind == EffectKind.moveShield || row.kind == EffectKind.spendAura || row.aura == AuraKind.treatsFrozen || row.aura == AuraKind.uninterrupted || row.aura == AuraKind.stores || row.aura == AuraKind.forbids || row.aura == AuraKind.sure || row.aura == AuraKind.strikesBack || row.aura == AuraKind.weakPoint) == (row.affects.length > 0)
-                || modifier && row.property == SpellProperty.cooldown, where ~ "modifiers, resetCooldown, moveShield, spendAura, treatsFrozen, uninterrupted and forbids need affects");
+            require((modifier || row.kind == EffectKind.resetCooldown || row.kind == EffectKind.moveShield || row.kind == EffectKind.spendAura || row.aura == AuraKind.treatsFrozen || row.aura == AuraKind.uninterrupted || row.aura == AuraKind.stores || row.aura == AuraKind.forbids || row.aura == AuraKind.sure || row.aura == AuraKind.strikesBack || row.aura == AuraKind.weakPoint || row.aura == AuraKind.sharesFate || row.prepared) == (row.affects.length > 0)
+                || row.healsFriends || modifier && row.property == SpellProperty.cooldown, where ~ "modifiers, resetCooldown, moveShield, spendAura, treatsFrozen, uninterrupted and forbids need affects");
             require(!row.atMaxStacks || spell.maxStacks > 1 && (modifier || row.kind == EffectKind.resetCooldown),
                 where ~ "atMaxStacks needs a stacking modifier or resetCooldown");
             require(row.kind != EffectKind.restoreUse || procsOf(row.spell).canFind!(p => p.on.has(ProcOn.periodic)),
@@ -265,8 +271,7 @@ private void checkForms(const Rules rules)
             {
                 const base = rules.spell(row.formOf);
                 require(!base.formOf && !isPassive(row.id) && !isPassive(base.id) && base.maxUses == row.maxUses && base.rechargeMs == row.rechargeMs
-                    && helps(base.id) == helps(row.id) && isSteered(displacement(base.id)) == isSteered(displacement(row.id))
-                    && !row.flags.has(SpellFlag.oncePerMatch) && !base.flags.has(SpellFlag.oncePerMatch),
+                    && helps(base.id) == helps(row.id) && isSteered(displacement(base.id)) == isSteered(displacement(row.id)),
                     text("spell ", row.id.value, " needs a button of its own kind, with the same stored uses"));
                 require(!tables.classSpells.canFind!(known => known.spell == row.id),
                     text("spell ", row.id.value, " is a form, and nobody has it by itself"));
@@ -277,8 +282,8 @@ private void checkForms(const Rules rules)
                 text("spell_effects of spell ", row.spell.value, ": overrides is an aura of its own unit that names what a button becomes"));
         foreach (ref row; tables.talents)
             require((row.laterMs > 0) == (row.laterSpell.value > 0) && (!row.laterSpell || isPassive(row.spell) && isPassive(row.laterSpell))
-                && !rules.spell(row.spell).formOf && talentRow(row.row).id && !tables.classSpells.canFind!(known => known.spell == row.spell),
-                text("talent ", row.id.value, " needs a spell that nobody has already"));
+                && !rules.spell(row.spell).formOf && talentRow(row.row).id && !tables.classSpells.canFind!(known => known.spell == row.spell && (!row.class_ || known.class_ == row.class_)),
+                text("talent ", row.id.value, " needs a spell that its class does not have already"));
     }
 }
 
@@ -311,14 +316,16 @@ private void checkZones(const Rules rules)
             require(row.innerRadius >= 0 && (!row.innerRadius || stays && row.innerRadius < row.radius && row.endSpell && !row.pushSpeed && !row.pullSpeed), where ~ "a ring is a circle with a smaller one left out, that strikes at its end");
             require(stays ? (row.shape == ZoneShape.circle ? row.count == 1 || row.count && row.touchSpell : row.count && row.endSpell && row.place == ZonePlace.target && !row.hides && !row.enemySpell
                     && !row.litSpell && !row.crossSpell && !row.useSpell && !row.bound && !row.softens && !row.pullSpeed && !row.pushSpeed && !row.returns)
-                && (row.touchSpell ? row.away >= 0 && (row.away > 0 || row.count == 1) && !row.returns && row.shape == ZoneShape.circle : !row.away) && row.durationMs && (!row.restMs || (row.returns || row.steps) && row.restMs < row.durationMs) && !row.leadMs && !row.ownerSpell
-                && (row.enemySpell ? row.periodMs > 0 : !row.periodMs) && (row.litBy.length > 0) == (row.litSpell.value > 0)
-                && (row.hides || row.enemySpell || row.endSpell || row.crossSpell || row.useSpell || row.touchSpell || row.luck || row.bound || row.softens || row.returns || row.steps || row.onlyStands) && row.returns >= 0 && (!row.returns || row.place == ZonePlace.caster) && row.softens >= 0 && row.softens <= 100 && (!row.pullSpeed || row.endSpell && row.pullSpeed > 0) &&
+                && (row.touchSpell ? row.away >= 0 && (row.away > 0 || row.count == 1) && !row.returns && row.shape == ZoneShape.circle : !row.away) && row.durationMs && (!row.restMs || (row.returns || row.steps || row.crushRadius) && row.restMs < row.durationMs) && !row.leadMs && !row.ownerSpell
+                && (row.enemySpell || row.friendSpell ? row.periodMs > 0 : !row.periodMs) && (row.echoes.length > 0) == (row.echoSpell.value > 0) && (row.litBy.length > 0) == (row.litSpell.value > 0)
+                && (row.hides || row.enemySpell || row.endSpell || row.crossSpell || row.useSpell || row.touchSpell || row.luck || row.bound || row.softens || row.returns || row.steps || row.onlyStands || row.friendSpell || row.echoSpell) && row.returns >= 0 && (!row.returns || row.place == ZonePlace.caster) && row.softens >= 0 && row.softens <= 100 && (!row.pullSpeed || row.endSpell && row.pullSpeed > 0) &&
                 (row.pushSpeed > 0) == (row.pushYards > 0) && (!row.pushSpeed || row.endSpell && !row.pullSpeed) : row.place == ZonePlace.caster && !row.hides && !row.enemySpell && !row.periodMs && !row.litBy.length && !row.litSpell
                     && !row.endSpell && !row.crossSpell && !row.useSpell && !row.bound && !row.pullSpeed && !row.pushSpeed && !row.pushYards && !row.softens && !row.returns && !row.touchSpell && !row.luck && !row.steps,
                 where ~ "launched is a circle that stays, or lines that strike at their end. Only that hides, touches enemies, can be lit and brings back");
             require(row.luck >= 0 && row.luck <= 100 && (row.luck > 0) == (row.luckSpell.value > 0) && (!row.luck || !effectsOf(row.luckSpell).canFind!(e => e.targets.shape != Shape.caster)),
                 where ~ "luck needs a chance and something for its owner");
+            require(!row.crushRadius || stays && row.shape == ZoneShape.circle && row.crushRadius > 0, where ~ "only a circle that stays can be trodden on");
+            require(!row.friendSpell || helps(row.friendSpell) && !displacement(row.friendSpell), where ~ "friendSpell helps one friend");
             require(!row.breaksAt || stays && row.breaksAt > 0 && row.breaksAt <= 100, where ~ "breaksAt is a share of health");
             require(!row.caughtSpell || row.endSpell && !effectsOf(row.caughtSpell).canFind!(e => e.targets.shape != Shape.caster), where ~ "caughtSpell gives its owner something for what endSpell hit");
             foreach (set; [row.enemySpell, row.litSpell, row.touchSpell])

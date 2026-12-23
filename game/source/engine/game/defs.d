@@ -123,7 +123,6 @@ enum SpellFlag : ubyte
     ownStacks,          /// each caster stacks an aura of its own, instead of all together
     keepsMarks,         /// ours: counts the marks and leaves them
     usesAllPower,       /// pays all there is, and at least its cost. WoW's Execute does so with rage
-    oncePerMatch,       /// ours: used up for good by its first use
     needsSomebody,      /// ours: refused when nobody stands where it would reach
     ownCooldown,        /// ours, with formOf: its cooldown is not that of the button
     leavesCost,         /// ours: needs its cost and does not take it. Its aura burns it, see burning.d
@@ -174,7 +173,8 @@ enum DispelType : ubyte { none, magic, poison }
     float openFactor = 0;       /// ours, where a critical hit is earned: times so much on whoever is open. 1: no more than usual. 0: as combat_rules says
     float leapsFrom = 0;        /// ours, meleeRange: it reaches so far, and carries its caster to the target
     float movingShare = 0;      /// ours, in percent: for so much of its cast a step does not break it
-    ubyte belowHealth;          /// ours, in percent: the caster must have no more health than this. 0: does not matter
+    uint huntsMs;               /// ours: its missile runs after the target for so long, and a wall or a dash of the target shakes it off. See hunting.d
+    ubyte healthCost;           /// ours, in percent: takes so much of all the caster's health, and never the last point
 
     uint durationMs;            /// 0 on an aura: until removed
     uint durationMaxMs;         /// with 5 combo points
@@ -207,6 +207,7 @@ enum EffectKind : ubyte
     stepBehind,         /// ours, after Shadowstep 36554: the caster stands behind the target, if that is in a place with `steps` of the same button
     stepBack,           /// ours: the caster stands travelDistance behind where they stood, or before the first wall
     swapPlaces,         /// ours: caster and target each stand where the other stood
+    turnBack,           /// ours: the target has the health of backMs ago again, but no more than this on top of what is left
 }
 
 enum AuraKind : ubyte
@@ -254,6 +255,8 @@ enum AuraKind : ubyte
     woundsFeed,                     /// ours: a whole bar of lost health gives its unit so much of its class's power
     weakPoint,                      /// ours: for its unit's spells in affects an enemy with at most this percent of its health is open, as if stunned
     mechanicImmunity,               /// aura 77, MECHANIC_IMMUNITY: nothing with one of these mechanics takes hold
+    sharesFate,                     /// ours: while its unit has an aura with a tag in affects, this share of what somebody with its unit's marks does to it also happens to them
+    sharesPain,                     /// ours: this share of its unit's damage goes to its caster instead, but never the caster's last health
     unmoved,                        /// ours: nobody throws or pulls its unit. WoW has aura 37 for each kind of effect
 }
 
@@ -322,6 +325,10 @@ struct TargetRule
     float beyond = 0;           /// ours, counter: only what comes from further than so many yards
     bool spendsPower;           /// ours, counter: does not end, but takes min of the named power each time, and nothing without it
     uint feeds;                 /// ours, burns: each ability that draws blood gives so much back
+    float prepared = 0;         /// ours, heal: times so much on whoever has an aura of the caster with a tag in affects
+    bool usesUp;                /// ours, prepared: which is gone then
+    float healsFriends = 0;     /// ours, damage: this share of it is divided among the wounded of the caster's side, or among those with the caster's aura in affects
+    uint backMs;                /// ours, turnBack
     uint periodMs;
     /// What it sets off: periodicTrigger in every period. Ours: awayFromCaster when a wall stops the thrown one, tether when it snaps, counter when it is used up.
     @Optional @Ref!SpellDef SpellId triggerSpell;

@@ -9,7 +9,7 @@ import engine.client.view.impact : Drama, Shake;
 import engine.client.view.leap : Leap, refuse;
 import engine.client.view.moves : Moves;
 import engine.client.view.stage : Stage, Strike;
-import engine.client.view.missile : flightSeconds, Missile, retireOverdue, swarmOf;
+import engine.client.view.missile : echoesOf, flightSeconds, Missile, retireOverdue, swarmOf;
 import engine.client.view.states : States;
 import engine.client.view.sweep : sample;
 import engine.core.math : Vec3;
@@ -211,6 +211,8 @@ final class Visuals
         const kit = tables.kit(row.launch);
         if (row.swarm && world)
             missiles ~= swarmOf(world, done, tables);
+        if (world && world.zones.length)
+            missiles ~= echoesOf(world, done, tables);
         auto aim = &aims[done.caster.value - 1];
         const matches = predictedAction && request && aim.request == request;
         const winding = !aim.request && aim.spell == done.spell;

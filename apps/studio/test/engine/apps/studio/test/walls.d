@@ -94,7 +94,7 @@ unittest // One second, in the same group as Pin: the next stun lasts half as lo
         play(w, 58);
         assert(!stunned(w));
         trigger(w, w.unit(one), pin, two);
-        assert(w.unit(two).auras[$ - 1].length == Ticks(58));
+        assert(w.unit(two).auras[$ - 1].length == Ticks(72), text(w.unit(two).auras[$ - 1].length));     // half of 150, with a Control of 6
     }
 }
 

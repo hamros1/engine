@@ -136,7 +136,13 @@ EffectVertex[] drawEffects(Visuals visuals, const Camera camera)
     solids.draw(paint.vertices);
     Footing footing = {camera: camera};
     foreach (ref m; visuals.missiles)
-        if (m.speed && m.row.kind == Kind.rocks)
+        if (m.speed && m.row.kind == Kind.beast)
+        {
+            import engine.client.view.beast : beast;
+            beast(paint.vertices, *m.row, m.at, m.direction, m.fade, visuals.clock);
+            matter.trailing(*m.row, m.at, m.direction, m.fade);
+        }
+        else if (m.speed && m.row.kind == Kind.rocks)
             matter.hurled(*m.row, m.at, m.direction, m.fade, visuals.clock);
         else if (m.speed)
         {
@@ -250,7 +256,7 @@ private struct Paint
             case Kind.glow:
             case Kind.stilt:
                 break;  // Drawn with the cast, missile or aura, or by Solids.
-            case Kind.jet: case Kind.charm: case Kind.gust:
+            case Kind.jet: case Kind.charm: case Kind.gust: case Kind.beast:
                 assert(false, "drawn by Footing");
             case Kind.rocks: case Kind.smoke: case Kind.flames: case Kind.cracks:
             case Kind.wave: case Kind.orb: case Kind.bolts: case Kind.afterimage: case Kind.falling:

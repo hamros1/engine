@@ -51,6 +51,10 @@ enum ZoneShape : ubyte { circle, line }
     @Optional @Ref!SpellDef SpellId touchSpell;     /// launched: goes off on the first enemy to step in, and the place is gone. Several lie `away` around the owner
     float luck = 0;             /// launched: in percent, how often an ability that its owner uses inside is ready again at once, and free. See zones.d
     @Optional @Ref!SpellDef SpellId luckSpell;      /// on its owner each time that happens
+    float crushRadius = 0;      /// launched: an enemy so near to its middle ends it, once restMs are over
+    @Optional @Ref!SpellDef SpellId friendSpell;    /// launched: goes off on each of its owner's side inside, at once and then every periodMs
+    @Ref!SpellTagDef @Optional @MaxLength(16) TagId[] echoes;   /// launched: whenever its owner uses a spell with one of these
+    @Optional @Ref!SpellDef SpellId echoSpell;      /// this goes off from its middle at the same target
     bool steps;                 /// launched: a form of its spell's button steps behind an enemy inside, once restMs are over
     bool onlyStands;            /// ours: it does nothing, and is there to be seen
     float returns = 0;          /// launched: from so many yards the same spell brings its owner back once. Its cooldown waits for that

@@ -271,7 +271,7 @@ unittest // The computers use all of it, and every fight ends.
         }
     }
     foreach (ref move; Content.named("../..", "free").load!LookTables.practiceMoves)
-        // Domain takes seven marks, and then a second and a half in peace. Marked Step is of the row that opens after 40 s, and few fights last so long.
-        if (move.spell != domain && move.spell != SpellId(278))
+        // Domain takes seven marks, and then a second and a half in peace. Marked Step and Paper Step are of the row that opens after 40 s, and few fights last so long.
+        if (move.spell != domain && move.spell != SpellId(278) && move.spell != SpellId(295))
             assert(move.practice != 6 && move.practice != 7 || move.spell in used, text(move.spell));
 }

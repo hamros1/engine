@@ -63,7 +63,7 @@ unittest // With the real spread a Slash of 9,360 is 8,892 to 9,828, never criti
     assert(least >= 8892 && least < 8960 && most <= 9828 && most > 9760, text(least, " ", most));
 }
 
-unittest // On somebody stunned or thrown a Slash of 9,360 deals no more, an Impale without Growths of 26,000 twice as much, and the caster's Beam of 62,400 half as much again.
+unittest // On somebody stunned or thrown a Slash of 9,360 deals no more, an Impale without Growths of 26,000 twice as much, and the caster's Beam of 62,400 twice as much too.
 // Not on somebody rooted, slowed or leaping by themselves.
 {
     foreach (i, spell; [SpellId(53), SpellId(55), SpellId(59)])
@@ -86,17 +86,17 @@ unittest // On somebody stunned or thrown a Slash of 9,360 deals no more, an Imp
         w.unit(one).powers[Power.growths] = PowerPool.init;
         trigger(w, w.unit(one), spell, two);
         const landed = eventsOf!Damaged(w);
-        assert(landed.length && landed[$ - 1].spell == spell && landed[$ - 1].amount == [9360, 26_000, 72_800][i] * (open ? [2, 4, 3][i] : 2) / 2, text(mode, landed));
+        assert(landed.length && landed[$ - 1].spell == spell && landed[$ - 1].amount == [9360, 26_000, 62_400][i] * (open ? [1, 2, 2][i] : 1), text(mode, landed));
     }
 }
 
-unittest // A stun of two seconds: 127 steps with a Control of 3, 116 with 6 and 112 with 7. A bleed is no hold and keeps its nine seconds.
+unittest // A stun of 2.5 seconds: 159 steps with a Control of 3, 145 with 6 and 141 with 7. A bleed is no hold and keeps its nine seconds.
 {
     foreach (i, class_; [ClassId(3), ClassId(4), ClassId(10)])
     {
         auto w = duel(ClassId(4), 1, class_);
         trigger(w, w.unit(one), SpellId(61), two);
-        assert(w.unit(two).auras[$ - 1].length == Ticks([127, 116, 112][i]), text(w.unit(two).auras[$ - 1].length));
+        assert(w.unit(two).auras[$ - 1].length == Ticks([159, 145, 141][i]), text(w.unit(two).auras[$ - 1].length));
         trigger(w, w.unit(one), SpellId(54), two);
         assert(w.unit(two).auras[$ - 1].length == Ticks(540));
     }

@@ -19,8 +19,6 @@ enum CastFailure : ubyte
     noTarget, badTarget, targetDead, cannotSee, outOfRange, notFacing, notInSight, moving, notEnoughPower, needsComboPoints, cannotMove,
     needsShield,        /// ours: there is none to give away
     needsMarks,         /// ours: none of the caster's on the target
-    usedUp,             /// ours: once in a match, and that was it
-    tooHealthy,         /// ours: only for whoever is hurt enough
     forbidden,          /// ours: something on the caster rules this ability out
     eaten,              /// ours: it was used up, and somebody else had it
     needsBleeding,      /// ours: the target does not bleed from the caster

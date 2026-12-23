@@ -1,0 +1,85 @@
+/// Ours. What happens to one and is felt by another: a friend's damage, an enemy's own blow, and healing out of harm.
+module engine.game.sharing;
+
+import engine.game.auras : removeAura;
+import engine.game.damage : apply, Hit;
+import engine.game.defs;
+import engine.game.events;
+import engine.game.heal : heal;
+import engine.game.marks : marksOn;
+import engine.game.modifiers : shareTag;
+import engine.game.space : distance, isClear;
+import engine.game.unit;
+import engine.game.world : World;
+import std.algorithm : any, canFind, min;
+
+@safe:
+
+/// So much of this damage goes to whoever has tied themselves to the unit. No shield of theirs helps, and it never kills them.
+int shareOut(World world, const ref Unit unit, const ref Hit hit, int amount)
+{
+    foreach (ref aura; unit.auras)
+        foreach (ref effect; aura.effects)
+        {
+            if (world.rules.effect(effect.def).aura != AuraKind.sharesPain || !world.exists(aura.caster) || !world.unit(aura.caster).alive || aura.caster == unit.id)
+                continue;
+            auto bearer = &world.unit(aura.caster);
+            const part = min(cast(int)(amount * effect.amount / 100), bearer.health - 1);
+            if (part <= 0)
+                return 0;
+            bearer.health -= part;
+            world.emit(Damaged(hit.source, bearer.id, aura.spell, hit.schools, Outcome.hit, true, part, 0, 0, Hand.main));
+            return part;
+        }
+    return 0;
+}
+
+/// After a direct hit: whoever struck feels a part of it, if they carry the marks of whom they struck. As a tick, so two of them cannot throw it to and fro.
+void shareFate(World world, const ref Unit unit, const ref Hit hit, int lost)
+{
+    if (hit.periodic || !world.exists(hit.source) || world.unit(hit.source).side == unit.side || !marksOn(world, unit.id, world.unit(hit.source)))
+        return;
+    foreach (ref aura; unit.auras)
+        foreach (ref effect; aura.effects)
+        {
+            const def = world.rules.effect(effect.def);
+            if (def.aura != AuraKind.sharesFate || !unit.auras.any!((ref const other) => shareTag(def.affects, world.rules.spell(other.spell).tags)))
+                continue;
+            Hit back = {source: unit.id, target: hit.source, spell: aura.spell, schools: world.rules.spell(aura.spell).schools, defense: Defense.magic,
+                outcome: Outcome.hit, periodic: true, amount: lost * effect.amount / 100};
+            apply(world, back);
+            return;
+        }
+}
+
+/// The wounded of the caster's side within the spell's range share it.
+void healFriends(World world, const ref Unit caster, const ref SpellDef spell, const ref SpellEffectDef effect, double amount)
+{
+    UnitId[] wounded;
+    foreach (ref unit; world.units)
+        if (unit.alive && unit.side == caster.side && unit.health < cast(int) unit.stat(Stat.maxHealth) && distance(caster, unit) <= spell.range
+            && isClear(world, caster, unit) && (!effect.affects.length || wearsFrom(world, caster.id, unit, effect.affects)))
+            wounded ~= unit.id;
+    foreach (id; wounded)
+        heal(world, caster.id, world.unit(id), spell.id, amount / wounded.length, Outcome.hit, false);
+}
+
+/// How much more a heal does to whoever has been prepared for it. That is used up if the heal says so.
+double preparedFactor(World world, UnitId caster, ref Unit unit, const ref SpellEffectDef effect)
+{
+    const found = effect.prepared ? wearsFrom(world, caster, unit, effect.affects) : 0;
+    if (!found)
+        return 1;
+    if (effect.usesUp)
+        removeAura(world, unit, found, AuraEnd.removed);
+    return effect.prepared;
+}
+
+/// The caster's aura with one of these tags on the unit, or 0.
+private uint wearsFrom(const World world, UnitId caster, const ref Unit unit, const TagId[] tags)
+{
+    foreach (ref aura; unit.auras)
+        if (aura.caster == caster && shareTag(tags, world.rules.spell(aura.spell).tags))
+            return aura.id;
+    return 0;
+}

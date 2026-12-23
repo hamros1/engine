@@ -22,15 +22,13 @@ package struct Timers
         return msUntil(ready[spell], world.now);
     }
 
-    /// An enemy is told cooldowns only: not when a locked school is free again, nor what is used up for the match.
+    /// An enemy is told cooldowns only: not when a locked school is free again.
     Cooldown[] changes(const World world, const ref Unit unit, const SpellId[] spells, bool toEnemy = false) @safe
     {
         Cooldown[] list;
         foreach (id; spells)
         {
             const spell = world.rules.spell(id);
-            if (toEnemy && spell.flags.has(SpellFlag.oncePerMatch))
-                continue;
             const free = toEnemy ? cooldownEnds(unit, spell) : freeFrom(world, unit, id);
             const old = ready.get(id, Tick.init);
             const changed = old != free && (free > world.now || old > world.now);

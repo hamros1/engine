@@ -44,6 +44,11 @@ void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell
             const result = apply(world, hit);
             if (result.landed && force.distance && target.alive)
                 offerForce(world, target, force);
+            if (effect.healsFriends && result.lost)
+            {
+                import engine.game.sharing : healFriends;
+                healFriends(world, caster, spell, effect, result.lost * effect.healsFriends / 100);
+            }
             if (effect.healsBack && result.lost)
                 heal(world, caster.id, caster, spell.id, result.lost * effect.healsBack / 100, Outcome.hit, false);
             break;
@@ -64,7 +69,13 @@ void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell
             break;
         case EffectKind.heal:
             const critical = impact.outcome == Outcome.critical ? world.rules.combat.spellCritFactor : 1;
-            heal(world, caster.id, target, spell.id, amount * critical, impact.outcome, false);
+            import engine.game.sharing : preparedFactor;
+            const factor = preparedFactor(world, caster.id, target, effect);
+            heal(world, caster.id, target, spell.id, amount * critical * factor, impact.outcome, false);
+            break;
+        case EffectKind.turnBack:
+            import engine.game.past : lostSince;
+            heal(world, caster.id, target, spell.id, min(lostSince(target, effect.backMs), amount), Outcome.hit, false);
             break;
         case EffectKind.moveShield:
             moveShield(world, caster, target, effect, amount);

@@ -415,30 +415,10 @@ class = machine_melee
 place = 9
 spell = machine_sink
 
-[living_weapon_caster_11]
-class = living_weapon_caster
-place = 11
-spell = full_release
-
-[living_weapon_healer_11]
-class = living_weapon_healer
-place = 11
-spell = full_release
-
 [curse_melee_5]
 class = curse_melee
 place = 5
 spell = curse_doll
-
-[curse_healer_11]
-class = curse_healer
-place = 11
-spell = full_release
-
-[psychic_support_11]
-class = psychic_support
-place = 11
-spell = full_release
 
 [machine_melee_at_10]
 class = machine_melee
@@ -569,3 +549,100 @@ spell = machine_smoke
 class = machine_caster
 place = 16
 spell = machine_camouflage
+
+[living_weapon_healer_11]
+class = living_weapon_healer
+place = 11
+spell = living_weapon_offered_arm
+
+[curse_healer_10]
+class = curse_healer
+place = 10
+spell = curse_sigil
+
+[psychic_support_9]
+class = psychic_support
+place = 9
+spell = psychic_grip
+
+[psychic_support_10]
+class = psychic_support
+place = 10
+spell = psychic_reject
+
+# Talents that are buttons
+
+[living_weapon_caster_13]
+class = living_weapon_caster
+place = 13
+spell = living_weapon_split_off
+
+[living_weapon_caster_16]
+class = living_weapon_caster
+place = 16
+spell = living_weapon_burrow
+
+[living_weapon_healer_13]
+class = living_weapon_healer
+place = 13
+spell = living_weapon_split_off
+
+[living_weapon_healer_14]
+class = living_weapon_healer
+place = 14
+spell = living_weapon_second_heart
+
+[living_weapon_healer_16]
+class = living_weapon_healer
+place = 16
+spell = living_weapon_burrow
+
+[curse_caster_13]
+class = curse_caster
+place = 13
+spell = curse_beast
+
+[curse_caster_14]
+class = curse_caster
+place = 14
+spell = curse_shared_fate
+
+[curse_caster_16]
+class = curse_caster
+place = 16
+spell = curse_paper_step
+
+[curse_healer_13]
+class = curse_healer
+place = 13
+spell = curse_doll
+
+[curse_healer_14]
+class = curse_healer
+place = 14
+spell = curse_soul_thread
+
+[curse_healer_16]
+class = curse_healer
+place = 16
+spell = curse_paper_step
+
+[psychic_support_13]
+class = psychic_support
+place = 13
+spell = psychic_slam
+
+[psychic_support_14]
+class = psychic_support
+place = 14
+spell = psychic_float
+
+[psychic_support_16]
+class = psychic_support
+place = 16
+spell = psychic_field
+
+[psychic_support_17]
+class = psychic_support
+place = 17
+spell = psychic_blink

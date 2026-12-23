@@ -49,8 +49,7 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
     const displaced = world.rules.displacement(id);
     if (spell.globalCooldownMs || spell.flags.has(SpellFlag.stopsAttack))   // as in WoW: whoever does something else lets go
         letGo(world, caster.id);
-    // The first could not be used again anyway, and the second is no ability: both would hide the one before.
-    if (!spell.flags.has(SpellFlag.oncePerMatch) && !spell.flags.has(SpellFlag.tooEarly))
+    if (!spell.flags.has(SpellFlag.tooEarly))      // that is no ability, and would hide the one before
         caster.lastUsed = id;
     // Before paying: an amount can depend on what there is to pay with.
     auto shots = displaced ? null : volley(world, caster, spell, target, points);
@@ -88,7 +87,13 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
         caster.recordStart();
         if (world.rules.pathOf(id))
             caster.rush = Rush(id, caster.body_.travel, caster.body_.position, caster.body_.position);
-        if (world.rules.effectsOf(id).length > 1)
+        AuraEffect[] own;               // what it does to its caster holds from the first moment
+        foreach (ref effect; world.rules.effectsOf(id))
+            if (effect.kind == EffectKind.applyAura && effect.targets.shape == Shape.caster)
+                own ~= AuraEffect(effect.id, effect.min);
+        if (own.length)
+            applyAura(world, caster.id, caster, spell, own, 0);
+        else if (world.rules.effectsOf(id).length > 1)
             caster.reaching = Reaching(id, target, caster.body_.travel.serial);
         usedInside(world, caster, spell, cost);
         openWounds(world, caster);
@@ -119,6 +124,8 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
     if (!anyLanded && spell.flags.has(SpellFlag.refundOnMiss))
         gain(world, caster, spell.power, cast(int)(cost * world.rules.combat.refundShare));
     send(world, spell, shots, false);
+    import engine.game.echoes : echo;
+    echo(world, caster, spell, target);
     if (hitTarget)
         light(world, caster, spell, target);
     usedInside(world, caster, spell, cost);
@@ -189,6 +196,9 @@ package void endReach(World world, ref Unit caster) @safe
 
 void updateProjectiles(World world) @safe
 {
+    import engine.game.hunting : hunt;
+    foreach (ref shot; world.projectiles)
+        hunt(world, shot);
     const now = world.now;
     auto arrived = world.projectiles.filter!(p => p.arrives <= now).array;
     world.projectiles = world.projectiles.filter!(p => p.arrives > now).array;
@@ -211,9 +221,7 @@ package void startCooldown(const World world, ref Unit caster, const ref SpellDe
 {
     const now = world.now;
     caster.cooldowns = caster.cooldowns.filter!(entry => entry.ends > now).array;
-    if (spell.flags.has(SpellFlag.oncePerMatch))
-        caster.cooldowns ~= Cooldown(cooldownKey(spell), forever);
-    else if (own)
+    if (own)
         caster.cooldowns ~= Cooldown(cooldownKey(spell), now + fromMs(own));
 }
 
@@ -231,7 +239,7 @@ package void forfeit(World world, ref Unit caster, const ref SpellDef spell) @sa
 private void payHealth(const World world, ref Unit caster, const ref SpellDef spell) @safe
 {
     import engine.game.auras : strongest;
-    const share = spell.cooldownMs || spell.rechargeMs ? strongest(world, caster, AuraKind.paysHealth) : 0;
+    const share = (spell.cooldownMs || spell.rechargeMs ? strongest(world, caster, AuraKind.paysHealth) : 0) + spell.healthCost;
     if (share)
         caster.health = max(1, caster.health - cast(int)(caster.stat(Stat.maxHealth) * share / 100));
 }
@@ -389,7 +397,9 @@ private void send(World world, const ref SpellDef spell, Projectile[] shots, boo
             land(world, shot, triggered);
             continue;
         }
-        shot.arrives = world.now + shot.waits + flightTime(world, spell, shot.caster, shot.target);
+        shot.arrives = spell.huntsMs ? world.now + fromMs(spell.huntsMs) : world.now + shot.waits + flightTime(world, spell, shot.caster, shot.target);
+        if (spell.huntsMs)
+            shot.from = world.unit(shot.caster).body_.position;
         world.projectiles ~= shot;
     }
 }

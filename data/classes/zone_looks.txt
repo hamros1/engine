@@ -109,3 +109,25 @@ spell = curse_small_circle
 colour = 120, 200, 255
 walls = 1
 height = 1.4
+
+[living_weapon_split_off]
+spell = living_weapon_split_off
+colour = 200, 20, 48
+
+[living_weapon_second_heart]
+spell = living_weapon_second_heart
+colour = 90, 230, 160
+walls = 1
+height = 0.4
+
+[curse_paper_doll]
+spell = curse_paper_doll
+colour = 255, 120, 40
+walls = 1
+height = 0.6
+
+[curse_sure_domain]
+spell = curse_sure_domain
+colour = 60, 20, 90
+walls = 4
+height = 4.5

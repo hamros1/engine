@@ -86,23 +86,22 @@ unittest // Twin Lunge: two one after the other, and 15 s for each. Whoever had 
     assert(stored(late.unit(one), lunge) == Stored(1, Tick(3201 + 900)));
 }
 
-unittest // Steps are free in the first half of 2.5 s / 1.24, 122 steps, and break the second. With Walking Beam they are free in all of it.
+unittest // Steps are free in the first half of 2.5 s / 1.24, 122 steps, and break the second.
 {
-    foreach (talent; [false, true])
     foreach (until; [56, 60])
     {
-        auto w = talent ? with_(caster, SpellId(85)) : duel(caster, 1, melee);
+        auto w = duel(caster, 1, melee);
         Move walk = {direction: Vec3(0, 1, 0)}, stand;
         play(w, 1, order(one, walk));
         play(w, 1, order(one, walk), use(one, 59));
         assert(w.unit(one).isCasting && w.unit(one).cast_.length == Ticks(117));
         foreach (i; 0 .. until)
             play(w, 1, order(one, walk));
-        assert(w.unit(one).isCasting == (talent || until == 56));
+        assert(w.unit(one).isCasting == (until == 56));
         const at = w.unit(one).body_.position;
         play(w, 1, order(one, stand));
         play(w, 80);
-        assert(!w.unit(one).isCasting && (w.unit(two).health < w.unit(two).stat(Stat.maxHealth)) == (talent || until == 56), "the Beam");
+        assert(!w.unit(one).isCasting && (w.unit(two).health < w.unit(two).stat(Stat.maxHealth)) == (until == 56), "the Beam");
         assert(at.y > 4);
     }
 }

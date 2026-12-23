@@ -138,72 +138,6 @@ order = 14
 spell = living_weapon_change_shape
 when = ready
 
-[living_weapon_healer_1]
-practice = living_weapon_healer
-order = 1
-spell = living_weapon_break_free
-when = stunned
-
-[living_weapon_healer_2]
-practice = living_weapon_healer
-order = 2
-spell = living_weapon_harden
-when = friendInDanger
-
-[living_weapon_healer_3]
-practice = living_weapon_healer
-order = 3
-spell = living_weapon_armour_gift
-when = friendInDanger
-
-[living_weapon_healer_4]
-practice = living_weapon_healer
-order = 4
-spell = living_weapon_overflow
-when = friendInDanger
-
-[living_weapon_healer_5]
-practice = living_weapon_healer
-order = 5
-spell = living_weapon_cocoon
-when = friendInDanger
-
-[living_weapon_healer_6]
-practice = living_weapon_healer
-order = 6
-spell = living_weapon_graft
-when = friendHurt
-
-[living_weapon_healer_7]
-practice = living_weapon_healer
-order = 7
-spell = living_weapon_thread
-when = friendHurt
-
-[living_weapon_healer_8]
-practice = living_weapon_healer
-order = 8
-spell = living_weapon_healer_lunge
-when = enemyClose
-
-[living_weapon_healer_9]
-practice = living_weapon_healer
-order = 9
-spell = living_weapon_dash
-when = enemyClose
-
-[living_weapon_healer_10]
-practice = living_weapon_healer
-order = 10
-spell = living_weapon_pin
-when = enemyCasts
-
-[living_weapon_healer_11]
-practice = living_weapon_healer
-order = 11
-spell = living_weapon_shard
-when = ready
-
 [curse_melee_1]
 practice = curse_melee
 order = 2
@@ -246,174 +180,16 @@ order = 11
 spell = curse_cut
 when = ready
 
-[curse_caster_1]
-practice = curse_caster
-order = 1
-spell = curse_silence
-when = enemyCasts
-
-[curse_caster_2]
-practice = curse_caster
-order = 2
-spell = curse_guard
-when = hurt
-
-[curse_caster_3]
-practice = curse_caster
-order = 3
-spell = living_weapon_dash
-when = enemyClose
-
-[curse_caster_4]
-practice = curse_caster
-order = 4
-spell = curse_domain
-when = enemyClose
-
-[curse_caster_5]
-practice = curse_caster
-order = 5
-spell = curse_detonate
-when = enemyOpen
-
-[curse_caster_6]
-practice = curse_caster
-order = 6
-spell = curse_circle
-when = primed
-
-[curse_caster_7]
-practice = curse_caster
-order = 7
-spell = curse_sigil
-when = ready
-
-[curse_caster_8]
-practice = curse_caster
-order = 8
-spell = curse_wreath
-when = ready
-
-[curse_caster_9]
-practice = curse_caster
-order = 10
-spell = curse_hex
-when = ready
-
-[curse_healer_1]
-practice = curse_healer
-order = 2
-spell = curse_return
-when = friendInDanger
-
-[curse_healer_2]
-practice = curse_healer
-order = 3
-spell = curse_guard
-when = hurt
-
-[curse_healer_3]
-practice = curse_healer
-order = 4
-spell = curse_ward
-when = friendHurt
-
-[curse_healer_4]
-practice = curse_healer
-order = 5
-spell = curse_mend
-when = friendHurt
-
-[curse_healer_5]
-practice = curse_healer
-order = 6
-spell = curse_tithe
-when = ready
-
-[curse_healer_6]
-practice = curse_healer
-order = 7
-spell = curse_cleanse
-when = slowed
-
-[curse_healer_7]
-practice = curse_healer
-order = 8
-spell = living_weapon_dash
-when = enemyClose
-
-[curse_healer_8]
-practice = curse_healer
-order = 9
-spell = curse_detonate
-when = primed
-
-[curse_healer_9]
-practice = curse_healer
-order = 10
-spell = curse_hex
-when = ready
-
-[psychic_support_1]
-practice = psychic_support
-order = 2
-spell = psychic_dome
-when = friendInDanger
-
-[psychic_support_2]
-practice = psychic_support
-order = 3
-spell = psychic_barrier
-when = hurt
-
-[psychic_support_3]
-practice = psychic_support
-order = 4
-spell = psychic_shield
-when = friendHurt
-
-[psychic_support_4]
-practice = psychic_support
-order = 5
-spell = psychic_rescue
-when = friendInDanger
-
-[psychic_support_5]
-practice = psychic_support
-order = 6
-spell = psychic_push
-when = enemyClose
-
-[psychic_support_6]
-practice = psychic_support
-order = 7
-spell = psychic_calm
-when = slowed
-
-[psychic_support_7]
-practice = psychic_support
-order = 8
-spell = living_weapon_dash
-when = enemyClose
-
-[psychic_support_8]
-practice = psychic_support
-order = 9
-spell = psychic_pulse
-when = ready
-
-# The trial. A counter in time, and a way out left behind while the enemy is still far
-
-[living_weapon_caster_release]
+[caster_12]
 practice = living_weapon_caster
-order = 0
-spell = full_release
-when = ready
+order = 12
+spell = living_weapon_burrow
+when = enemyClose
 
-[living_weapon_healer_release]
-practice = living_weapon_healer
-order = 0
-spell = full_release
+[caster_13]
+practice = living_weapon_caster
+order = 13
+spell = living_weapon_split_off
 when = ready
 
 [curse_melee_doll]
@@ -421,22 +197,6 @@ practice = curse_melee
 order = 1
 spell = curse_doll
 when = enemyCasts
-
-[curse_healer_release]
-practice = curse_healer
-order = 1
-spell = full_release
-when = ready
-
-[psychic_support_release]
-practice = psychic_support
-order = 1
-spell = full_release
-when = ready
-
-# The machine body, melee. The spells are its buttons, whatever they are at that Heat
-
-# The machine's melee: the palm from 50 Heat on, then the stake or the core into the opening
 
 [machine_melee_0]
 practice = machine_melee
@@ -546,32 +306,6 @@ order = 0
 spell = curse_decoy
 when = stunned
 
-[curse_caster_out]
-practice = curse_caster
-order = 0
-spell = curse_decoy
-when = stunned
-
-[curse_healer_out]
-practice = curse_healer
-order = 0
-spell = curse_decoy
-when = stunned
-
-[psychic_support_out]
-practice = psychic_support
-order = 0
-spell = psychic_ghost
-when = stunned
-
-# Before what is always ready
-[psychic_support_ghost]
-practice = psychic_support
-order = 19
-spell = psychic_ghost
-when = enemyFar
-
-# A new shape makes the great blow instant, and the other one is not kept for ever
 [melee_15]
 practice = living_weapon_melee
 order = 5
@@ -712,12 +446,6 @@ order = 3
 spell = curse_small_circle
 when = hurt
 
-[curse_caster_detonate_between]
-practice = curse_caster
-order = 9
-spell = curse_detonate
-when = betweenSetups
-
 [machine_caster_1]
 practice = machine_caster
 order = 1
@@ -807,3 +535,369 @@ practice = machine_caster
 order = 15
 spell = machine_wire
 when = ready
+
+[curse_caster_1]
+practice = curse_caster
+order = 0
+spell = curse_decoy
+when = stunned
+
+[curse_caster_2]
+practice = curse_caster
+order = 1
+spell = curse_silence
+when = enemyCasts
+
+[curse_caster_3]
+practice = curse_caster
+order = 2
+spell = curse_guard
+when = hurt
+
+[curse_caster_4]
+practice = curse_caster
+order = 3
+spell = curse_shared_fate
+when = hurt
+
+[curse_caster_5]
+practice = curse_caster
+order = 4
+spell = living_weapon_dash
+when = enemyClose
+
+[curse_caster_6]
+practice = curse_caster
+order = 5
+spell = curse_paper_step
+when = enemyClose
+
+[curse_caster_7]
+practice = curse_caster
+order = 6
+spell = curse_domain
+when = enemyClose
+
+[curse_caster_8]
+practice = curse_caster
+order = 7
+spell = curse_detonate
+when = enemyOpen
+
+[curse_caster_9]
+practice = curse_caster
+order = 8
+spell = curse_beast
+when = primed
+
+[curse_caster_10]
+practice = curse_caster
+order = 9
+spell = curse_circle
+when = primed
+
+[curse_caster_11]
+practice = curse_caster
+order = 10
+spell = curse_sigil
+when = ready
+
+[curse_caster_12]
+practice = curse_caster
+order = 11
+spell = curse_wreath
+when = ready
+
+[curse_caster_13]
+practice = curse_caster
+order = 12
+spell = curse_detonate
+when = betweenSetups
+
+[curse_caster_14]
+practice = curse_caster
+order = 13
+spell = curse_hex
+when = ready
+
+[curse_healer_1]
+practice = curse_healer
+order = 0
+spell = curse_decoy
+when = stunned
+
+[curse_healer_2]
+practice = curse_healer
+order = 1
+spell = curse_return
+when = friendInDanger
+
+[curse_healer_3]
+practice = curse_healer
+order = 2
+spell = curse_guard
+when = hurt
+
+[curse_healer_4]
+practice = curse_healer
+order = 3
+spell = curse_soul_thread
+when = friendInDanger
+
+[curse_healer_5]
+practice = curse_healer
+order = 4
+spell = curse_ward
+when = friendHurt
+
+[curse_healer_6]
+practice = curse_healer
+order = 5
+spell = curse_mend
+when = friendHurt
+
+[curse_healer_7]
+practice = curse_healer
+order = 6
+spell = curse_tithe
+when = ready
+
+[curse_healer_8]
+practice = curse_healer
+order = 7
+spell = curse_cleanse
+when = slowed
+
+[curse_healer_9]
+practice = curse_healer
+order = 8
+spell = curse_doll
+when = enemyCasts
+
+[curse_healer_10]
+practice = curse_healer
+order = 9
+spell = living_weapon_dash
+when = enemyClose
+
+[curse_healer_11]
+practice = curse_healer
+order = 10
+spell = curse_paper_step
+when = enemyClose
+
+[curse_healer_12]
+practice = curse_healer
+order = 11
+spell = curse_detonate
+when = enemyOpen
+
+[curse_healer_13]
+practice = curse_healer
+order = 12
+spell = curse_sigil
+when = enemyClose
+
+[curse_healer_14]
+practice = curse_healer
+order = 13
+spell = curse_detonate
+when = primed
+
+[curse_healer_15]
+practice = curse_healer
+order = 14
+spell = curse_hex
+when = ready
+
+[living_weapon_healer_1]
+practice = living_weapon_healer
+order = 0
+spell = living_weapon_break_free
+when = stunned
+
+[living_weapon_healer_2]
+practice = living_weapon_healer
+order = 1
+spell = living_weapon_offered_arm
+when = friendInDanger
+
+[living_weapon_healer_3]
+practice = living_weapon_healer
+order = 2
+spell = living_weapon_harden
+when = friendInDanger
+
+[living_weapon_healer_4]
+practice = living_weapon_healer
+order = 3
+spell = living_weapon_armour_gift
+when = friendInDanger
+
+[living_weapon_healer_5]
+practice = living_weapon_healer
+order = 4
+spell = living_weapon_overflow
+when = friendInDanger
+
+[living_weapon_healer_6]
+practice = living_weapon_healer
+order = 5
+spell = living_weapon_cocoon
+when = friendInDanger
+
+[living_weapon_healer_7]
+practice = living_weapon_healer
+order = 6
+spell = living_weapon_second_heart
+when = friendHurt
+
+[living_weapon_healer_8]
+practice = living_weapon_healer
+order = 7
+spell = living_weapon_thread
+when = friendHurt
+
+[living_weapon_healer_9]
+practice = living_weapon_healer
+order = 8
+spell = living_weapon_graft
+when = friendHurt
+
+[living_weapon_healer_10]
+practice = living_weapon_healer
+order = 9
+spell = living_weapon_healer_lunge
+when = enemyClose
+
+[living_weapon_healer_11]
+practice = living_weapon_healer
+order = 10
+spell = living_weapon_dash
+when = enemyClose
+
+[living_weapon_healer_12]
+practice = living_weapon_healer
+order = 11
+spell = living_weapon_burrow
+when = enemyClose
+
+[living_weapon_healer_13]
+practice = living_weapon_healer
+order = 12
+spell = living_weapon_pin
+when = enemyCasts
+
+[living_weapon_healer_14]
+practice = living_weapon_healer
+order = 13
+spell = living_weapon_split_off
+when = ready
+
+[living_weapon_healer_15]
+practice = living_weapon_healer
+order = 14
+spell = living_weapon_shard
+when = ready
+
+[psychic_support_1]
+practice = psychic_support
+order = 0
+spell = psychic_ghost
+when = stunned
+
+[psychic_support_2]
+practice = psychic_support
+order = 1
+spell = psychic_dome
+when = friendInDanger
+
+[psychic_support_3]
+practice = psychic_support
+order = 2
+spell = psychic_reject
+when = friendInDanger
+
+[psychic_support_4]
+practice = psychic_support
+order = 3
+spell = psychic_barrier
+when = hurt
+
+[psychic_support_5]
+practice = psychic_support
+order = 4
+spell = psychic_field
+when = hurt
+
+[psychic_support_6]
+practice = psychic_support
+order = 5
+spell = psychic_shield
+when = friendHurt
+
+[psychic_support_7]
+practice = psychic_support
+order = 6
+spell = psychic_rescue
+when = friendInDanger
+
+[psychic_support_8]
+practice = psychic_support
+order = 7
+spell = psychic_grip
+when = enemyCasts
+
+[psychic_support_9]
+practice = psychic_support
+order = 8
+spell = psychic_slam
+when = enemyOpen
+
+[psychic_support_10]
+practice = psychic_support
+order = 9
+spell = psychic_push
+when = enemyClose
+
+[psychic_support_11]
+practice = psychic_support
+order = 10
+spell = psychic_float
+when = slowed
+
+[psychic_support_12]
+practice = psychic_support
+order = 11
+spell = psychic_calm
+when = slowed
+
+[psychic_support_13]
+practice = psychic_support
+order = 12
+spell = living_weapon_dash
+when = enemyClose
+
+[psychic_support_14]
+practice = psychic_support
+order = 13
+spell = psychic_blink
+when = enemyClose
+
+[psychic_support_15]
+practice = psychic_support
+order = 14
+spell = psychic_slam
+when = betweenSetups
+
+[psychic_support_16]
+practice = psychic_support
+order = 15
+spell = psychic_pulse
+when = ready
+
+[psychic_support_17]
+practice = psychic_support
+order = 16
+spell = psychic_ghost
+when = enemyFar

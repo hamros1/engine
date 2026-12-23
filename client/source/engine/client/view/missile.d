@@ -20,6 +20,8 @@ package double flightSeconds(const World world, CastLaunched shot)
 {
     if (!shot.target || shot.target == shot.caster)
         return 0;
+    if (const most = world.rules.spell(shot.spell).huntsMs)
+        return most / 1000.0;
     const ticks = flightTime(world, world.rules.spell(shot.spell), shot.caster, shot.target);
     return double(ticks.count) / ticksPerSecond;
 }
@@ -48,6 +50,27 @@ package Missile[] swarmOf(const World world, CastLaunched done, const VisualTabl
     return all;
 }
 
+/// What the launched one has left standing fires as well, from where it stands.
+package Missile[] echoesOf(const World world, CastLaunched done, const VisualTables tables)
+{
+    import engine.game.modifiers : shareTag;
+    Missile[] all;
+    if (!world.exists(done.target) || done.target == done.caster)
+        return all;
+    foreach (ref zone; world.zones)
+    {
+        const def = world.rules.zone(zone.def);
+        if (zone.owner != done.caster || !def.echoSpell || !shareTag(def.echoes, world.rules.spell(done.spell).tags))
+            continue;
+        const kit = tables.find(def.echoSpell).flight;
+        foreach (ref effect; tables.effects)
+            if (kit && effect.kit == kit)
+                all ~= Missile(done.caster, done.target, def.echoSpell, &effect, 0, "releaseChest", alone: true, placed: true,
+                    at: zone.at + Vec3(0, 0, world.rules.movement.bodyHeight * 0.7f));
+    }
+    return all;
+}
+
 struct Missile
 {
     UnitId source, target;
@@ -62,6 +85,7 @@ struct Missile
     private float waits = 0;            /// seconds until it leaves
     private float turn = 0;             /// the side to which it swings out
     private bool alone;                 /// one of a swarm: it is over where it arrives, or at a wall
+    private bool placed;                /// it begins where it is, and flies straight
 
     bool follows(UnitId id, const ref Strike s) const
     {
@@ -75,10 +99,29 @@ struct Missile
         return source && target;
     }
 
+    /// Over the ground, as the rules have it. It waits at their heels until the server says that it has bitten, or has lost them.
+    private bool run(const World world, const Points[] points, float seconds)
+    {
+        const to = points[target.value - 1].feet;
+        if (!speed)
+        {
+            speed = world.rules.spell(spell).projectileSpeed;
+            at = points[source.value - 1].feet;
+        }
+        direction = normalized(to - at, direction);
+        if (missed)
+            fade = max(0, fade - 3 * seconds);
+        else
+            at += direction * max(0, min(seconds * speed, length(to - at) - 1));
+        return fade > 0;
+    }
+
     bool advance(const World world, const Points[] points, float seconds)
     {
         if (!target || world.ended || !world.unit(target).alive)
             return false;
+        if (world.rules.spell(spell).huntsMs)
+            return run(world, points, seconds);
         const to = points[target.value - 1].chest;
         if (waits > 0)
         {
@@ -91,7 +134,8 @@ struct Missile
             if (!release.length && elapsed < 2) // WoW UpdateDisplay, 2 s fallback
                 return true;
             const from = points[source.value - 1];
-            at = release == "releaseLeft" ? from.leftHand : release == "releaseChest" ? from.chest : from.hand;
+            if (!placed)
+                at = release == "releaseLeft" ? from.leftHand : release == "releaseChest" ? from.chest : from.hand;
             const base = world.rules.spell(spell).projectileSpeed;
             const yards = max(length(to - at), world.rules.combat.projectileDistanceMin);
             const left = yards / base - elapsed;
@@ -108,7 +152,7 @@ struct Missile
                 return false;
             elapsed += seconds;
             const ahead = straight / left, side = normalized(cross(ahead, Vec3(0, 0, 1)), Vec3(1, 0, 0)), high = cross(side, ahead);
-            const swing = min(1, max(0, left - 3) / 12) * cos(elapsed * 5);
+            const swing = placed ? 0 : min(1, max(0, left - 3) / 12) * cos(elapsed * 5);
             direction = normalized(ahead + (side * cos(turn) + high * max(0.2f, sin(turn))) * swing);
             at += direction * travel;
             return true;

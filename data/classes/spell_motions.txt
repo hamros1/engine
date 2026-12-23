@@ -329,7 +329,7 @@ launch = castDig
 
 [psychic_calm]
 spell = psychic_calm
-launch = castWide
+launch = launchAtOne
 
 [psychic_push]
 spell = psychic_push
@@ -338,7 +338,7 @@ flinch = flinchThrown
 
 [psychic_dome]
 spell = psychic_dome
-launch = castRise
+launch = launchAround
 
 # The trial. Ours
 
@@ -370,12 +370,6 @@ flinch = flinchCritical
 [curse_ruin]
 spell = curse_ruin
 flinch = flinchThrown
-
-[full_release]
-spell = full_release
-launch = castRise
-
-# The machine melee made again. Ours
 
 [machine_barrage_blow]
 spell = machine_barrage_blow
@@ -582,7 +576,7 @@ flinch = flinchCritical
 
 [curse_doll]
 spell = curse_doll
-launch = strikeClaw
+launch = strikeSmash
 flinch = flinchCritical
 
 [curse_spark]
@@ -619,4 +613,78 @@ flinch = flinchThrown
 
 [machine_camouflage]
 spell = machine_camouflage
+launch = castRise
+
+[living_weapon_split_off]
+spell = living_weapon_split_off
+launch = strikeSlide
+
+[living_weapon_split_shard]
+spell = living_weapon_split_shard
+flinch = flinchFighting
+
+[living_weapon_burrow]
+spell = living_weapon_burrow
+launch = castKneel
+
+[curse_beast]
+spell = curse_beast
+launch = strikeSweep
+
+[curse_shared_fate]
+spell = curse_shared_fate
+launch = castWide
+
+[curse_paper_step]
+spell = curse_paper_step
+launch = strikeSlide
+
+[curse_paper_doll]
+spell = curse_paper_doll
+launch = castBurst
+
+[curse_paper_burst]
+spell = curse_paper_burst
+flinch = flinchCritical
+
+[curse_reversed_detonate]
+spell = curse_reversed_detonate
+launch = castClutch
+flinch = flinchCritical
+
+[curse_soul_thread]
+spell = curse_soul_thread
+launch = strikeDouble
+
+[living_weapon_offered_arm]
+spell = living_weapon_offered_arm
+aim = aimAtOne
+launch = pushBoth
+
+[living_weapon_feeding_shot]
+spell = living_weapon_feeding_shot
+launch = castPalm
+flinch = flinchFighting
+
+[living_weapon_second_heart]
+spell = living_weapon_second_heart
+launch = strikeSmash
+
+[psychic_reject]
+spell = psychic_reject
+launch = castSkyward
+
+[psychic_slam]
+spell = psychic_slam
+aim = raiseHand
+launch = strikeSmash
+flinch = flinchThrown
+
+[psychic_shut_out_dome]
+spell = psychic_shut_out_dome
+launch = castRise
+
+[curse_sure_domain]
+spell = curse_sure_domain
+aim = aimWide
 launch = castRise

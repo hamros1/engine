@@ -1,4 +1,4 @@
-/// Vows and Release as two players see them, on both clients.
+/// Vows as two players see them, on both clients.
 module engine.apps.studio.test.vowsonline;
 
 import engine.apps.studio.test.clicks : Table;
@@ -35,36 +35,10 @@ unittest // Whoever is watched learns nothing. The other sees Harden count down 
             assert(shown.length == (vow == 191), text(delay, vow));
             if (vow == 191)
             {
-                server.unit(other).cooldowns ~= Cooldown(SpellId(195), server.now + fromMs(60_000));
                 server.unit(other).lockedUntil[] = server.now + fromMs(5000);
                 t.run(delay ? 30 : 6);
                 assert(t.fight.screen.target.cooldowns.length == 1);
-                foreach (ref unit; t.pair.connections[0].client.world.units)
-                    assert(195 !in unit.cooldowns);
                 assert(shown[0].left < harden.cooldownMs * 0.9 / 1000 && shown[0].left > harden.cooldownMs * 0.9 / 1000 - 1);
             }
         }
-}
-
-unittest // G at full health does nothing. At half it goes off on both screens, looks like the class, and the button stays dark.
-{
-    foreach (delay; [false, true])
-    {
-        auto t = new Table(delay);
-        t.run(delay ? 20 : 2);
-        auto server = cast(World) t.pair.matches.stateOf(t.pair.connections[0].client.welcome.session);
-        t.tap(Key.g);
-        t.run(delay ? 30 : 10);
-        enum release = SpellId(195);
-        bool has() => server.unit(me).auras.any!(a => a.spell == release);
-        assert(!has && !t.fight.screen.slots[10].usable);
-        server.unit(me).health = server.unit(me).health * 2 / 5;
-        t.run(delay ? 30 : 10);
-        assert(t.fight.screen.slots[10].usable);
-        t.tap(Key.g);
-        t.run(delay ? 30 : 10);
-        assert(has && !t.fight.screen.slots[10].usable && !t.fight.screen.slots[10].cooldownLeft);
-        assert(t.fight.visuals.states.items.any!(s => s.spell == release && s.row.kind.text == "plates"));
-        assert(t.fight.screen.talents[3].closed);
-    }
 }

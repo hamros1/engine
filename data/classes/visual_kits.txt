@@ -664,31 +664,6 @@ shakeHz = 13
 
 # Release, and what comes after it. Ours
 
-[release_launch]
-id = 151
-widen = 14
-widenMs = 380
-blackMs = 120
-shakeMs = 530
-shakeYards = 0.216
-shakeHz = 13
-
-[release_living_weapon]
-id = 152
-
-[release_machine]
-id = 153
-
-[release_psychic]
-id = 154
-hoverYards = 0.45
-
-[release_curse]
-id = 155
-
-[spent_state]
-id = 156
-
 [overdrive_launch]  # The vapour of Vent, with the view of an ultimate
 id = 158
 shakeMs = 350
@@ -1209,3 +1184,99 @@ id = 267
 
 [camouflage_launch]
 id = 268
+
+# The living weapon that shoots and the one that heals
+
+[split_off_launch]
+id = 269
+shakeMs = 160
+shakeYards = 0.05
+shakeHz = 20
+
+[split_off_place]
+id = 270
+
+[burrow_launch]
+id = 271
+shakeMs = 220
+shakeYards = 0.07
+shakeHz = 16
+
+[burrow_state]
+id = 272
+hoverYards = -2.4  # under the ground, and back up as fast
+hoverSpeed = 14
+
+# The last five specs. Ours
+
+[beast_launch]
+id = 273
+shakeMs = 160
+shakeYards = 0.05
+shakeHz = 18
+
+[beast_flight]
+id = 274
+
+[beast_impact]
+id = 275
+freezeMs = 60
+shakeMs = 260
+shakeYards = 0.1
+shakeHz = 24
+
+[sure_state]
+id = 276
+
+[shared_fate_state]
+id = 277
+
+[shared_fate_tick]
+id = 278
+
+[paper_step_launch]
+id = 279
+
+[paper_doll_place]
+id = 280
+
+[paper_burst_impact]
+id = 281
+freezeMs = 60
+shakeMs = 380
+shakeYards = 0.16
+shakeHz = 20
+
+[soul_thread_state]
+id = 282
+
+[soul_thread_tick]
+id = 283
+
+[offered_arm_impact]
+id = 284
+
+[second_heart_place]
+id = 285
+
+[heart_beat_impact]
+id = 286
+
+[reject_impact]
+id = 287
+
+[slam_aim]
+id = 288
+
+[slam_impact]
+id = 289
+freezeMs = 80
+shakeMs = 420
+shakeYards = 0.18
+shakeHz = 20
+
+[shut_out_launch]
+id = 290
+shakeMs = 420
+shakeYards = 0.16
+shakeHz = 18

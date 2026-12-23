@@ -110,11 +110,6 @@ spell = living_weapon_twin_lunge
 title = Twin Lunge
 picture = sprint.rgba
 
-[living_weapon_walking_beam]
-spell = living_weapon_walking_beam
-title = Walking Beam
-picture = embrassed-energy-blue.rgba
-
 [living_weapon_hungry_beam]
 spell = living_weapon_hungry_beam
 title = Hungry Beam
@@ -628,18 +623,6 @@ spell = blood_vow
 title = Blood Vow
 picture = bleeding-wound.rgba
 
-[full_release]
-spell = full_release
-title = Release
-picture = power-lightning-volt.rgba
-importance = 2
-
-[release_spent]
-spell = release_spent
-title = Spent
-picture = knocked-out-stars.rgba
-importance = 1
-
 [living_weapon_stored_blows]
 spell = living_weapon_stored_blows
 title = Stored Blows
@@ -1104,3 +1087,128 @@ title = Dampening
 picture = internal-injury.rgba
 border = debuffPlain
 importance = 1
+
+[living_weapon_split_off]
+spell = living_weapon_split_off
+title = Split Off
+picture = evil-minion-blue.rgba
+
+[living_weapon_split_shard]
+spell = living_weapon_split_shard
+title = Split Off
+picture = evil-minion-blue.rgba
+
+[living_weapon_burrow]
+spell = living_weapon_burrow
+title = Burrow
+picture = shadow-follower-blue.rgba
+tracked = wayOut
+
+[curse_beast]
+spell = curse_beast
+title = Beast
+picture = fanged-skull-hex.rgba
+
+[curse_sure_hit]
+spell = curse_sure_hit
+title = Sure Hit
+picture = reticule-hex.rgba
+
+[curse_shared_fate]
+spell = curse_shared_fate
+title = Shared Fate
+picture = mirror-mirror-hex.rgba
+importance = 3
+
+[curse_paper_step]
+spell = curse_paper_step
+title = Paper Step
+picture = feathered-wing-hex.rgba
+
+[curse_paper_bomb]
+spell = curse_paper_bomb
+title = Paper Bomb
+picture = burning-embers-hex.rgba
+
+[curse_paper_doll]
+spell = curse_paper_doll
+title = Decoy
+picture = burning-embers-hex.rgba
+tracked = wayOut
+
+[curse_paper_burst]
+spell = curse_paper_burst
+title = Paper Bomb
+picture = burning-embers-hex.rgba
+
+[curse_reversed]
+spell = curse_reversed
+title = Reversed Curse
+picture = divided-spiral-hex.rgba
+
+[curse_reversed_detonate]
+spell = curse_reversed_detonate
+title = Detonate
+picture = divided-spiral-hex.rgba
+
+[curse_soul_thread]
+spell = curse_soul_thread
+title = Soul Thread
+picture = pierced-heart-hex.rgba
+importance = 2
+
+[living_weapon_offered_arm]
+spell = living_weapon_offered_arm
+title = Offered Arm
+picture = cut-palm-mint.rgba
+
+[living_weapon_feeding_shard]
+spell = living_weapon_feeding_shard
+title = Feeding Shard
+picture = snake-bite-mint.rgba
+
+[living_weapon_feeding_shot]
+spell = living_weapon_feeding_shot
+title = Shard
+picture = snake-bite-mint.rgba
+
+[living_weapon_second_heart]
+spell = living_weapon_second_heart
+title = Second Heart
+picture = bleeding-heart-mint.rgba
+
+[living_weapon_heart_beat]
+spell = living_weapon_heart_beat
+title = Second Heart
+picture = bleeding-heart-mint.rgba
+
+[psychic_reject]
+spell = psychic_reject
+title = Reject
+picture = star-swirl-pale.rgba
+
+[psychic_slam]
+spell = psychic_slam
+title = Slam
+picture = hammer-drop-pale.rgba
+
+[psychic_throw_again]
+spell = psychic_throw_again
+title = Throw
+picture = wind-slap-pale.rgba
+
+[psychic_shut_out]
+spell = psychic_shut_out
+title = Shut Out
+picture = shatter-pale.rgba
+
+[psychic_shut_out_dome]
+spell = psychic_shut_out_dome
+title = Dome
+picture = shatter-pale.rgba
+
+[curse_sure_domain]
+spell = curse_sure_domain
+title = Domain
+picture = reticule-hex.rgba
+importance = 2

@@ -181,6 +181,21 @@ The tables, court layout and gameplay are our own. No client archive is needed.
 | firewall-volt.rgba | Delapouite, [Firewall](https://game-icons.net/1x1/delapouite/firewall.html) | BY, resampled RGBA, recoloured |
 | invisible-volt.rgba | Delapouite, [Invisible](https://game-icons.net/1x1/delapouite/invisible.html) | BY, resampled RGBA, recoloured |
 | whiplash-volt.rgba | Lorc, [Whiplash](https://game-icons.net/1x1/lorc/whiplash.html) | BY, resampled RGBA, recoloured |
+| evil-minion-blue.rgba | Lorc, [Evil minion](https://game-icons.net/1x1/lorc/evil-minion.html) | BY, resampled RGBA, recoloured |
+| shadow-follower-blue.rgba | Lorc, [Shadow follower](https://game-icons.net/1x1/lorc/shadow-follower.html) | BY, resampled RGBA, recoloured |
+| fanged-skull-hex.rgba | Lorc, [Fanged skull](https://game-icons.net/1x1/lorc/fanged-skull.html) | BY, resampled RGBA, recoloured |
+| reticule-hex.rgba | Lorc, [Reticule](https://game-icons.net/1x1/lorc/reticule.html) | BY, resampled RGBA, recoloured |
+| mirror-mirror-hex.rgba | Lorc, [Mirror mirror](https://game-icons.net/1x1/lorc/mirror-mirror.html) | BY, resampled RGBA, recoloured |
+| feathered-wing-hex.rgba | Lorc, [Feathered wing](https://game-icons.net/1x1/lorc/feathered-wing.html) | BY, resampled RGBA, recoloured |
+| burning-embers-hex.rgba | Lorc, [Burning embers](https://game-icons.net/1x1/lorc/burning-embers.html) | BY, resampled RGBA, recoloured |
+| divided-spiral-hex.rgba | Lorc, [Divided spiral](https://game-icons.net/1x1/lorc/divided-spiral.html) | BY, resampled RGBA, recoloured |
+| pierced-heart-hex.rgba | Lorc, [Pierced heart](https://game-icons.net/1x1/lorc/pierced-heart.html) | BY, resampled RGBA, recoloured |
+| cut-palm-mint.rgba | Lorc, [Cut palm](https://game-icons.net/1x1/lorc/cut-palm.html) | BY, resampled RGBA, recoloured |
+| snake-bite-mint.rgba | Lorc, [Snake bite](https://game-icons.net/1x1/lorc/snake-bite.html) | BY, resampled RGBA, recoloured |
+| bleeding-heart-mint.rgba | Lorc, [Bleeding heart](https://game-icons.net/1x1/lorc/bleeding-heart.html) | BY, resampled RGBA, recoloured |
+| star-swirl-pale.rgba | Lorc, [Star swirl](https://game-icons.net/1x1/lorc/star-swirl.html) | BY, resampled RGBA, recoloured |
+| hammer-drop-pale.rgba | Lorc, [Hammer drop](https://game-icons.net/1x1/lorc/hammer-drop.html) | BY, resampled RGBA, recoloured |
+| shatter-pale.rgba | Lorc, [Shatter](https://game-icons.net/1x1/lorc/shatter.html) | BY, resampled RGBA, recoloured |
 | atkinson.ttf | Braille Institute of America, Inc., [Atkinson Hyperlegible Regular][font] | SIL OFL 1.1, original TTF under a shorter file name |
 | OFL.txt | Braille Institute of America, Inc., [font licence][font] | SIL OFL 1.1, one trailing space removed |
 | magic1.wav | artisticdude, [RPG Sound Pack][rpg], battle/magic1.wav | CC0 on the download page, converted to PCM |

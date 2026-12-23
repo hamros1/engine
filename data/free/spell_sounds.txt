@@ -767,11 +767,6 @@ spell = psychic_caught
 moment = land
 sound = magic1
 
-[release_launch]
-spell = full_release
-moment = launch
-sound = slice_and_dice
-
 [machine_shell_land]
 spell = machine_shell
 moment = land
@@ -1173,3 +1168,118 @@ sound = kidney_shot
 spell = machine_camouflage
 moment = launch
 sound = evasion
+
+[living_weapon_split_off_launch]
+spell = living_weapon_split_off
+moment = launch
+sound = rupture
+
+[living_weapon_split_shard_launch]
+spell = living_weapon_split_shard
+moment = launch
+sound = magic1
+
+[living_weapon_burrow_launch]
+spell = living_weapon_burrow
+moment = launch
+sound = evasion
+
+[curse_beast_launch]
+spell = curse_beast
+moment = launch
+sound = magic1
+
+[curse_beast_land]
+spell = curse_beast
+moment = land
+sound = kidney_shot
+
+[curse_shared_fate_launch]
+spell = curse_shared_fate
+moment = launch
+sound = spell
+
+[curse_paper_step_launch]
+spell = curse_paper_step
+moment = launch
+sound = evasion
+
+[curse_paper_doll_launch]
+spell = curse_paper_doll
+moment = launch
+sound = vanish
+
+[curse_paper_burst_land]
+spell = curse_paper_burst
+moment = land
+sound = kidney_shot
+
+[curse_reversed_detonate_launch]
+spell = curse_reversed_detonate
+moment = launch
+sound = spell
+
+[curse_reversed_detonate_land]
+spell = curse_reversed_detonate
+moment = land
+sound = kidney_shot
+
+[curse_soul_thread_launch]
+spell = curse_soul_thread
+moment = launch
+sound = magic1
+
+[living_weapon_offered_arm_launch]
+spell = living_weapon_offered_arm
+moment = launch
+sound = spell
+
+[living_weapon_offered_arm_land]
+spell = living_weapon_offered_arm
+moment = land
+sound = magic1
+
+[living_weapon_feeding_shot_launch]
+spell = living_weapon_feeding_shot
+moment = launch
+sound = magic1
+
+[living_weapon_feeding_shot_land]
+spell = living_weapon_feeding_shot
+moment = land
+sound = rupture
+
+[living_weapon_second_heart_launch]
+spell = living_weapon_second_heart
+moment = launch
+sound = rupture
+
+[psychic_reject_launch]
+spell = psychic_reject
+moment = launch
+sound = spell
+
+[psychic_slam_launch]
+spell = psychic_slam
+moment = launch
+sound = swing
+
+[psychic_slam_land]
+spell = psychic_slam
+moment = land
+sound = kidney_shot
+
+[psychic_shut_out_dome_launch]
+spell = psychic_shut_out_dome
+moment = launch
+sound = spell
+
+[curse_sure_domain_aim]
+spell = curse_sure_domain
+moment = aim
+sound = spell
+
+[curse_sure_domain_launch]
+spell = curse_sure_domain
+moment = launch
+sound = magic1

@@ -136,6 +136,8 @@ const(GameEvent)[] step(World world, const Command[] commands) @safe
     inTurn!updatePowerSteps(world);     // first, or a power that falls by itself would never be seen full
     inTurn!regenerate(world);
     inTurn!updateCombat(world);
+    import engine.game.past : remember;
+    inTurn!remember(world);
     updateMatch(world);
     settleForces(world);
     if (world.ended)

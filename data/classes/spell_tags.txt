@@ -82,3 +82,20 @@ id = 40
 
 [machine_wire]
 id = 41
+
+# For the last five specs
+
+[curse_circle]
+id = 42
+
+[curse_ward]
+id = 43
+
+[living_weapon_thread]
+id = 44
+
+[curse_all]  # What a curse user strikes with, which a Domain can make sure
+id = 45
+
+[curse_hex]
+id = 46

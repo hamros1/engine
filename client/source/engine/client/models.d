@@ -439,7 +439,7 @@ final class Models
         }
         const own = freeFrom(world, unit, id), shared_ = includeGlobal && spell.globalCooldownMs ? unit.globalCooldownEnds : Tick.init;
         const ends = own > shared_ ? own : shared_;
-        if (ends > world.now && reason != CastFailure.usedUp)
+        if (ends > world.now)
         {
             slot.cooldownLeft = secondsTo(world, ends);
             slot.cooldownTotal = remember(world, keyOf(unit.id, cooldownKey(spell)), ends);
@@ -462,13 +462,12 @@ final class Models
             if (spell.flags.has(SpellFlag.ownCooldown) && buttons.canFind(spell.formOf))
                 buttons ~= spell.id;
         foreach (id; buttons)
-            if (!world.rules.spell(id).flags.has(SpellFlag.oncePerMatch))
-                if (const look = looks.spell(id))
-                {
-                    const ends = cooldownEnds(unit, world.rules.spell(id));
-                    if (ends > world.now)
-                        views ~= ControlView(look.picture, text(cast(int) ceil(secondsTo(world, ends))), 0, secondsTo(world, ends), remember(world, keyOf(unit.id, id), ends));
-                }
+            if (const look = looks.spell(id))
+            {
+                const ends = cooldownEnds(unit, world.rules.spell(id));
+                if (ends > world.now)
+                    views ~= ControlView(look.picture, text(cast(int) ceil(secondsTo(world, ends))), 0, secondsTo(world, ends), remember(world, keyOf(unit.id, id), ends));
+            }
         views.sort!((a, b) => a.left < b.left);
         return views;
     }

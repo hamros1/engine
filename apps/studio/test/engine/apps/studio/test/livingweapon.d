@@ -77,7 +77,7 @@ unittest // The spells and their places on the bar, without the stand-ins' talen
     }
 }
 
-unittest // Force 6 is 4% more. Nothing takes anything off, and nobody avoids it. On a stunned enemy a white blow and a Shard are half as much again, and a Slash is no more.
+unittest // Force 6 is 4% more. Nothing takes anything off, and nobody avoids it. On a stunned enemy a white blow is half as much again, and a Slash and a Shard are no more.
 {
     foreach (open; [false, true])
     {
@@ -108,7 +108,7 @@ unittest // Force 6 is 4% more. Nothing takes anything off, and nobody avoids it
         world = ready(caster);
         hits = play(world, 10, use(first, 65));
         assert(hits.length == 1 && hits[0].schools == Schools(School.nature));
-        check(hits[0], SpellId(65), Hand.main, 18_720);     // Shard, 18,000 x 1.04
+        check(hits[0], SpellId(65), Hand.main, 16_640, true);     // Shard, 16,000 x 1.04
         assert(!world.unit(first).cooldowns.length);
     }
 }
@@ -153,7 +153,7 @@ unittest // Impale: 1.5 s, and 6% more with a Control of 3: 1,590 ms or 96 steps
     assert(world.unit(first).isCasting && world.unit(first).cast_.ends == end);
 }
 
-unittest // Rend needs melee range and does not hold. Lash works during the global cooldown and eats the Beam: its 8 s of cooldown run, and nothing is locked.
+unittest // Rend needs melee range and does not hold. Lash works during the global cooldown and eats the Beam: its 10 s of cooldown run, and nothing is locked.
 {
     auto world = duel(melee);
     const rend = SpellId(54);
@@ -165,7 +165,7 @@ unittest // Rend needs melee range and does not hold. Lash works during the glob
     assert(world.unit(first).globalCooldownEnds == world.now + Ticks(59));
     play(world, 1, use(first, 57), order(first, StopAttack()));
     const b = world.unit(other);
-    assert(!b.isCasting && b.lockedUntil[School.arcane] <= world.now && b.cooldowns[0].ends == world.now + Ticks(480));
+    assert(!b.isCasting && b.lockedUntil[School.arcane] <= world.now && b.cooldowns[0].ends == world.now + Ticks(600));
     assert(whyUnusable(world, b, SpellId(65)) == CastFailure.none);
     assert(world.unit(first).cooldowns[0].ends == world.now + Ticks(600));
 }
@@ -185,8 +185,8 @@ unittest // Infest ticks six times. Beam lands on completion. Burst hits only in
     world = duel(caster);
     assert(!play(world, 117, use(first, 59)).length);    // 2,000 x 0.97 = 1,940 ms, rounded up to 117 steps
     const beam = play(world, 1);
-    assert(beam.length == 1 && beam[0].amount == 72_800 && beam[0].schools == Schools(School.arcane));    // 70,000 x 1.04
-    assert(!world.projectiles.length && world.unit(first).cooldowns[0].ends == world.now + Ticks(480));
+    assert(beam.length == 1 && beam[0].amount == 62_400 && beam[0].schools == Schools(School.arcane));    // 60,000 x 1.04
+    assert(!world.projectiles.length && world.unit(first).cooldowns[0].ends == world.now + Ticks(600));
 
     world = duel(caster);
     const far = world.spawn(caster, 80, 1, Body(Vec3(8, -3, 0), PI));
@@ -214,7 +214,7 @@ unittest // Pin does no damage. During the stun neither the action bar nor the c
     play(world, 1, use(other, 62));
     assert(hasAura(world, world.unit(other), AuraKind.stun) && !hasAura(world, world.unit(other), AuraKind.absorb));
     assert(!world.unit(other).cooldowns.length);
-    play(world, 125);       // 120 steps, 6% more with a Control of 3
+    play(world, 157);       // 150 steps, 6% more with a Control of 3
     assert(hasAura(world, world.unit(other), AuraKind.stun));
     play(world, 1);
     assert(!hasAura(world, world.unit(other), AuraKind.stun));
