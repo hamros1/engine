@@ -180,13 +180,13 @@ unittest // None takes the card back, but no ordinary plan and nothing that is i
     step(w, null);
     assert(w.unit(one).talents.canFind(cards[2]) && w.unit(one).talents.canFind(TalentId(24)));
     const kept = w.unit(one).talents.dup;
-    // 26 opens after 20 s, so it is still a plan
-    w.unit(one).planned = [TalentId(26)];
+    // 5 opens after 20 s, so it is still a plan
+    w.unit(one).planned = [TalentId(5)];
     step(w, [none]);
-    assert(w.unit(one).talents == kept && w.unit(one).planned == [TalentId(26)]);
+    assert(w.unit(one).talents == kept && w.unit(one).planned == [TalentId(5)]);
     fall(w, two);
     step(w, [none]);
-    assert(w.unit(one).talents == kept && w.unit(one).planned == [TalentId(26)]);
+    assert(w.unit(one).talents == kept && w.unit(one).planned == [TalentId(5)]);
     comeBack(w);
     const next = w.unit(one).offered[0];
     step(w, [order(one, ChooseTalent(next)), none]);

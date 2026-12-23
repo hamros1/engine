@@ -6,6 +6,7 @@ import engine.apps.studio.test.rows : castSteps, even;
 import engine.assets.content : Content;
 import engine.core.math : length, Vec3;
 import engine.core.time : Tick;
+import engine.game.auras : removeAuras;
 import engine.game.cast_ : whyNot;
 import engine.game.damage : apply, Hit;
 import engine.game.defs;
@@ -97,6 +98,7 @@ unittest // Graft: 14,000 at once and 4,000 every 2 s for each that grows, three
     assert(stacks(w, me, graft) == 3);
     seen = run(w, 121);
     assert(seen.heals.length == 1 && seen.heals[0].amount == 3 * 3840, text(seen.heals));
+    removeAuras(w, w.unit(me), AuraEnd.removed, (const ref aura) => w.rules.spell(aura.spell).charges > 0);     // no Rebirth, which eats nothing
     seen = run(w, castSteps(w, me, regrow) + 1, on(me, regrow));
     assert(seen.heals.count!(h => h.spell == regrow && h.amount == 100_800) == 1 && !has(w, me, graft), text(seen.heals));
     w = team(feeder);
