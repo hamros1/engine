@@ -389,7 +389,19 @@ final class Models
     package static bool glows(const World world, const ref Unit unit, const ref SpellDef spell)
     {
         const built = stepsTo(world, unit, spell);
-        return built[1] && built[0] == built[1] || spell.castMs && !timesOf(world, unit, spell).castMs || isSure(world, unit, spell);
+        return built[1] && built[0] == built[1] || spell.castMs && !timesOf(world, unit, spell).castMs || isSure(world, unit, spell) || isGift(world, unit, spell);
+    }
+
+    /// A form that is there for one use, because something has happened.
+    private static bool isGift(const World world, const ref Unit unit, const ref SpellDef spell)
+    {
+        if (spell.formOf)
+            foreach (ref aura; unit.auras)
+                if (world.rules.spell(aura.spell).charges)
+                    foreach (ref effect; world.rules.effectsOf(aura.spell))
+                        if (effect.aura == AuraKind.overrides && effect.triggerSpell == spell.id)
+                            return true;
+        return false;
     }
 
     /// How many stacks of the bonus there are, and how many it takes.

@@ -812,6 +812,7 @@ openFactor = 1
 
 [psychic_debris]  # One piece of rubble, at once
 id = 147
+tags = psychic_debris
 schools = arcane
 defense = magic
 power = rubble
@@ -2213,3 +2214,107 @@ charges = 1
 id = 361
 schools = shadow
 durationMs = 8000
+
+# What lights a button up, agreed on 23 December 2026. Each aura turns one button into a form that is there for one use
+
+[curse_melee_training]
+id = 362
+flags = passive
+
+[curse_caster_training]
+id = 363
+flags = passive
+
+[curse_grudge]  # Pain feeds a curse, Jujutsu Kaisen. As Backlash 34939
+id = 364
+schools = shadow
+durationMs = 8000
+charges = 1
+
+[curse_grudge_guard]
+id = 365
+formOf = curse_guard
+tags = curse_guard
+schools = shadow
+globalCooldownMs = 0
+durationMs = 4000
+flags = ownCooldown
+
+[curse_death_point]  # The point where a thing dies, Tsukihime. As Sudden Death 52437
+id = 366
+schools = shadow
+durationMs = 8000
+charges = 1
+
+[curse_point_execute]
+id = 367
+formOf = curse_execute
+tags = curse_execute
+schools = shadow
+defense = melee
+power = spite
+marks = 5
+gainsPerMark = 15
+globalCooldownMs = 1000
+flags = meleeRange, facesTarget, startsAttack, silenceable, ownCooldown
+openFactor = 1
+durationMs = 4000
+
+[curse_resonance]  # Nobara's Resonance, Jujutsu Kaisen. As Shadow Trance 17941
+id = 368
+schools = shadow
+durationMs = 8000
+charges = 1
+
+[curse_resonant_hex]
+id = 369
+formOf = curse_hex
+tags = curse_marking, curse_ruining, curse_hex, curse_all, curse_resonant
+schools = shadow
+defense = magic
+globalCooldownMs = 1200
+maxUses = 3
+rechargeMs = 4000
+takesUses = 0
+range = 30
+flags = facesTarget, silenceable, ownCooldown
+openFactor = 1
+
+[curse_resonant_hit]
+id = 370
+schools = shadow
+defense = magic
+openFactor = 1
+
+[psychic_overflow]  # What is held back bursts out, Mob Psycho 100. As Backlash 34939
+id = 371
+schools = arcane
+durationMs = 8000
+charges = 1
+
+[psychic_overflow_wave]
+id = 372
+formOf = psychic_wave
+schools = arcane
+defense = magic
+power = pressure
+gains = 10
+globalCooldownMs = 1200
+flags = silenceable, ownCooldown
+
+[psychic_second_meteor]  # Madara's second meteor, Naruto. As Sword and Board 50227
+id = 373
+schools = arcane
+durationMs = 8000
+charges = 1
+
+[psychic_meteor_again]
+id = 374
+formOf = psychic_meteor
+schools = arcane
+defense = magic
+power = rubble
+countsAtLeast = 3
+globalCooldownMs = 1200
+range = 30
+flags = facesTarget, silenceable, usesAllPower, ownCooldown

@@ -930,3 +930,49 @@ state = stored_state
 [curse_reversed_shield]
 spell = curse_reversed_shield
 state = shield_state
+
+[curse_grudge]
+spell = curse_grudge
+state = beat_state
+
+[curse_grudge_guard]
+spell = curse_grudge_guard
+state = guard_state
+broken = harden_broken
+
+[curse_death_point]
+spell = curse_death_point
+state = beat_state
+
+[curse_point_execute]
+spell = curse_point_execute
+launch = execute_launch
+impact = execute_impact
+
+[curse_resonance]
+spell = curse_resonance
+state = beat_state
+
+[curse_resonant_hex]
+spell = curse_resonant_hex
+impact = hex_impact
+
+[curse_resonant_hit]
+spell = curse_resonant_hit
+impact = detonate_impact
+
+[psychic_overflow]
+spell = psychic_overflow
+state = frenzy_state
+
+[psychic_overflow_wave]
+spell = psychic_overflow_wave
+launch = wave_launch
+
+[psychic_second_meteor]
+spell = psychic_second_meteor
+state = frenzy_state
+
+[psychic_meteor_again]
+spell = psychic_meteor_again
+ground = meteor_place

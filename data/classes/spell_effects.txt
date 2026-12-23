@@ -2490,3 +2490,78 @@ targets.shape = ally
 min = 1
 max = 30000
 schools = physical, holy, fire, nature, frost, shadow, arcane
+
+# What lights a button up
+
+[curse_grudge_1]
+spell = curse_grudge
+kind = applyAura
+aura = overrides
+triggerSpell = curse_grudge_guard
+
+[curse_grudge_guard_1]
+spell = curse_grudge_guard
+kind = applyAura
+aura = absorb
+min = 40000
+max = 40000
+schools = physical, holy, fire, nature, frost, shadow, arcane
+triggerSpell = curse_guard_strike
+
+[curse_death_point_1]
+spell = curse_death_point
+kind = applyAura
+aura = overrides
+triggerSpell = curse_point_execute
+
+[curse_point_execute_1]
+spell = curse_point_execute
+kind = schoolDamage
+targets.shape = target
+min = 5000
+max = 5000
+
+[curse_point_execute_2]
+spell = curse_point_execute
+kind = applyAura
+aura = overrides
+triggerSpell = curse_sheathe
+
+[curse_resonance_1]
+spell = curse_resonance
+kind = applyAura
+aura = overrides
+triggerSpell = curse_resonant_hex
+
+[curse_resonant_hex_1]
+spell = curse_resonant_hex
+kind = schoolDamage
+targets.shape = target
+min = 18000
+max = 18000
+
+[curse_resonant_hit_1]  # Half of a Hex
+spell = curse_resonant_hit
+kind = schoolDamage
+targets.shape = target
+min = 9000
+max = 9000
+
+[psychic_overflow_1]
+spell = psychic_overflow
+kind = applyAura
+aura = overrides
+triggerSpell = psychic_overflow_wave
+
+[psychic_second_meteor_1]
+spell = psychic_second_meteor
+kind = applyAura
+aura = overrides
+triggerSpell = psychic_meteor_again
+
+[psychic_meteor_again_1]
+spell = psychic_meteor_again
+kind = energize
+power = pressure
+min = 15
+max = 15

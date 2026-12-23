@@ -882,3 +882,44 @@ auraText = What your Shield has taken makes your next Push stronger.
 spell = curse_reversed_shield
 text = Spare healing.
 auraText = Absorbs damage.
+
+[curse_grudge]
+spell = curse_grudge
+auraText = Pain feeds the curse. Guard is ready at once, and absorbs {1.triggers.1.amount} damage.
+
+[curse_grudge_guard]
+spell = curse_grudge_guard
+text = Fed by a Grudge: absorbs {1.amount} damage for {duration}. Each direct hit that it takes is answered with {1.triggers.1.damage} damage and a mark.
+auraText = Absorbs damage. Each direct hit is answered with a mark.
+
+[curse_death_point]
+spell = curse_death_point
+auraText = You see the point where they die. Execute is ready, and needs no wind-up.
+
+[curse_point_execute]
+spell = curse_point_execute
+text = {1.damage} damage at once, and the enemy is already dead: for {duration} each of up to five marks is a line on their body, and all of them open together, {2.triggers.1.triggers.1.mark} damage for each. Every mark gives {marks.gain} Malice.
+
+[curse_resonance]
+spell = curse_resonance
+auraText = Your marks answer. The next Hex costs no use, strikes again for half and leaves a second mark.
+
+[curse_resonant_hex]
+spell = curse_resonant_hex
+text = {1.damage} damage and a mark, and the same again for half the damage. Costs no use.
+
+[psychic_overflow]
+spell = psychic_overflow
+auraText = It has to come out. Shockwave is ready, and bursts at once.
+
+[psychic_overflow_wave]
+spell = psychic_overflow_wave
+text = A blast around you throws every enemy within {zone.radius} away at once: {zone.end.1.damage} damage, and two loose pieces for you if it hits anybody.
+
+[psychic_second_meteor]
+spell = psychic_second_meteor
+auraText = There is a second one. Meteor is ready, needs no cast and is never small.
+
+[psychic_meteor_again]
+spell = psychic_meteor_again
+text = A second Meteor, without a cast. After {zone.duration} it falls where the enemy stood, on everybody within {zone.radius}: {zone.end.1.each} damage for each of your pieces of rubble, and never for fewer than three. {zone.end.openFactor} times as much on an opening. Adds {1.gain} Pressure.

@@ -156,6 +156,7 @@ enum DispelType : ubyte { none, magic, poison }
 
     Power power;
     uint cost;
+    ubyte countsAtLeast;        /// ours, with usesAllPower: as strong as with so many points, also with fewer or none. Then it needs no cost
     float costPercent = 0;      /// of the class's own maximum mana
     ubyte marks;                /// ours: counts up to so many of the caster's marks on its target like combo points, needs one and uses them up
     uint gainsPerMark;          /// ours: so much of its power for each that it uses up
@@ -356,7 +357,8 @@ struct TargetRule
 
 /// broken: a shield of the unit itself is used up, as with WoW's Shield of Runes.
 /// expired: the aura itself has run out. full: it was given its last stack, which uses it up, and strikes the same target.
-enum ProcOn : ubyte { spell, mainHand, offHand, periodic, broken, expired, full }
+/// struck: WoW's taken hits, procTypeMask. A direct hit of an enemy has cost its unit health or a part of its shield.
+enum ProcOn : ubyte { spell, mainHand, offHand, periodic, broken, expired, full, struck }
 
 enum Doing : ubyte { anything, moving, standing, winding }
 
@@ -366,7 +368,7 @@ enum Doing : ubyte { anything, moving, standing, winding }
     @Key @Numbered uint id;
     @Ref!SpellDef SpellId spell;        /// the aura
     @Ref!SpellDef SpellId trigger;
-    @Optional @Ref!SpellDef SpellId requiresAura;
+    @Optional @Ref!SpellDef SpellId requiresAura;   /// spell: only on a target with this aura of the unit. periodic: when this aura of the unit hurts somebody
     Flags!ProcOn on;                    /// when one of these lands
     @Ref!SpellTagDef @Optional @MaxLength(16) TagId[] tags;     /// spell, broken: only one with any of these
     bool fromTriggered;                 /// also when that spell was itself triggered
@@ -375,6 +377,7 @@ enum Doing : ubyte { anything, moving, standing, winding }
     float chance = 0;                   /// in percent
     float chancePerComboPoint = 0;
     float perMinute = 0;                /// instead of a chance: the same number of times a minute with any weapon
+    uint everyMs;                       /// struck: not again for so long, as Backlash 34939
 }
 
 @Table("class_spells") struct ClassSpellDef

@@ -311,3 +311,23 @@ durationMs = 8000
 useSpell = curse_domain_price
 luck = 25
 luckSpell = curse_jackpot
+
+[psychic_overflow_wave]  # At once: three steps, so that it can be seen
+spell = psychic_overflow_wave
+start = launched
+shape = circle
+radius = 9
+durationMs = 50
+endSpell = psychic_wave_hit
+pushSpeed = 26
+pushYards = 12
+caughtSpell = psychic_loose
+
+[psychic_meteor_again]
+spell = psychic_meteor_again
+start = launched
+shape = circle
+place = target
+radius = 6
+durationMs = 700
+endSpell = psychic_meteor_fall

@@ -471,3 +471,11 @@ spell = psychic_grip
 [psychic_support_reject]
 class = psychic_support
 spell = psychic_reject
+
+[curse_melee_own_training]
+class = curse_melee
+spell = curse_melee_training
+
+[curse_caster_own_training]
+class = curse_caster
+spell = curse_caster_training

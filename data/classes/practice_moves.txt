@@ -895,3 +895,23 @@ practice = living_weapon_healer
 order = 15
 spell = living_weapon_cocoon
 when = stunned
+
+# What a proc has lit up
+
+[curse_melee_grudge]
+practice = curse_melee
+order = 10
+spell = curse_guard
+when = changed
+
+[curse_caster_grudge]
+practice = curse_caster
+order = 12
+spell = curse_guard
+when = changed
+
+[psychic_caster_second_meteor]
+practice = psychic_caster
+order = 17
+spell = psychic_meteor
+when = changed

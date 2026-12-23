@@ -1,6 +1,7 @@
 /// Auras that answer to what the unit they are on does.
 module engine.game.procs;
 
+import engine.core.time : fromMs;
 import engine.game.defs;
 import engine.game.launch : trigger;
 import engine.game.modifiers : shareTag;
@@ -85,6 +86,24 @@ void runExpiredProcs(World world, ref Unit owner, SpellId over, UnitId caster, u
                 trigger(world, world.unit(caster), proc.trigger, owner.id, stacks);
 }
 
+/// An enemy's direct hit has reached the unit. What answers is for the unit itself.
+void runStruckProcs(World world, ref Unit owner) @safe
+{
+    import std.algorithm : filter;
+    foreach (aura; owner.auras.map!(aura => aura.spell).array)
+        foreach (ref proc; world.rules.procsOf(aura))
+        {
+            if (!proc.on.has(ProcOn.struck) || owner.resting.any!(rest => rest.proc == proc.id && rest.ends > world.now)
+                || !world.random.percent(proc.chance))
+                continue;
+            const now = world.now;
+            owner.resting = owner.resting.filter!(rest => rest.ends > now).array;
+            if (proc.everyMs)
+                owner.resting ~= Resting(proc.id, now + fromMs(proc.everyMs));
+            trigger(world, owner, proc.trigger, owner.id);
+        }
+}
+
 /// In percent. A slow weapon lands less often, so each hit counts for more.
 double handChance(const ref SpellProcDef proc, const ref WeaponDef weapon) pure nothrow @nogc @safe
 {
@@ -102,4 +121,10 @@ void runPeriodicProcs(World world, UnitId caster, SpellId spell) @safe
             foreach (ref effect; world.rules.effectsOf(spell))
                 if (effect.kind == EffectKind.restoreUse)
                     restoreUse(world.unit(caster), world.rules.spell(proc.trigger));
+    if (!world.unit(caster).alive)
+        return;
+    foreach (aura; world.unit(caster).auras.map!(aura => aura.spell).array)
+        foreach (ref proc; world.rules.procsOf(aura))
+            if (proc.on.has(ProcOn.periodic) && proc.requiresAura == spell && world.random.percent(proc.chance))
+                trigger(world, world.unit(caster), proc.trigger, caster);
 }

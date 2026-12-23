@@ -190,6 +190,13 @@ struct Cooldown
     Tick ends;
 }
 
+/// A proc that has just happened does not happen again before this.
+struct Resting
+{
+    uint proc;
+    Tick ends;
+}
+
 /// Left is the share of a swing still to wait, so that a change of speed changes only what is left.
 struct Swing
 {
@@ -255,6 +262,7 @@ struct Unit
     Cast queued;                    /// tried again as soon as it can start
     Tick globalCooldownEnds;
     Cooldown[] cooldowns;
+    Resting[] resting;              /// known to the server only
     Stored[SpellId] uses;
     ubyte[SpellId] moreUses;        /// from talents, on top of the spell's own
     SpellId[] given;                /// passives that neither its class nor a talent gave it. They stay as long as the unit

@@ -59,7 +59,7 @@ private bool usesUp(const World world, const ref Aura aura, const ref SpellDef s
     foreach (ref effect; aura.effects)
     {
         const def = world.rules.effect(effect.def);
-        if (def.property == SpellProperty.damage && shareTag(def.affects, spell.tags))
+        if (def.property == SpellProperty.damage && shareTag(def.affects, spell.tags) || def.aura == AuraKind.overrides && def.triggerSpell == spell.id)
             return true;
         if (def.property == SpellProperty.castTime && shareTag(def.affects, spell.tags) && !(aura.length.count && aura.ends - aura.length > began))
             return true;

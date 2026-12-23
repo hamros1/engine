@@ -1275,3 +1275,65 @@ importance = 2
 spell = curse_reversed_shield
 title = Reversed Curse
 picture = candle-light-hex.rgba
+
+[curse_grudge]
+spell = curse_grudge
+title = Grudge
+picture = spiked-shell-hex.rgba
+importance = 2
+
+[curse_grudge_guard]
+spell = curse_grudge_guard
+title = Guard
+picture = spiked-shell-hex.rgba
+importance = 3
+tracked = shield
+
+[curse_death_point]
+spell = curse_death_point
+title = Death Point
+picture = guillotine-hex.rgba
+importance = 2
+
+[curse_point_execute]
+spell = curse_point_execute
+title = Execute
+picture = guillotine-hex.rgba
+
+[curse_resonance]
+spell = curse_resonance
+title = Resonance
+picture = voodoo-doll-hex.rgba
+importance = 2
+
+[curse_resonant_hex]
+spell = curse_resonant_hex
+title = Hex
+picture = voodoo-doll-hex.rgba
+
+[curse_resonant_hit]
+spell = curse_resonant_hit
+title = Resonance
+picture = voodoo-doll-hex.rgba
+
+[psychic_overflow]
+spell = psychic_overflow
+title = Overflow
+picture = concentric-crescents-pale.rgba
+importance = 2
+
+[psychic_overflow_wave]
+spell = psychic_overflow_wave
+title = Shockwave
+picture = concentric-crescents-pale.rgba
+
+[psychic_second_meteor]
+spell = psychic_second_meteor
+title = Second Meteor
+picture = meteor-impact-pale.rgba
+importance = 2
+
+[psychic_meteor_again]
+spell = psychic_meteor_again
+title = Meteor
+picture = meteor-impact-pale.rgba

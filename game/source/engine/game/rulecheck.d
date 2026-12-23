@@ -62,8 +62,10 @@ package void check(const Rules rules)
                 (!spell.minRange || spell.flags.has(SpellFlag.centreRange)) &&
                 !(spell.flags.has(SpellFlag.centreRange) && spell.flags.has(SpellFlag.meleeRange)),
                 text("spell ", spell.id.value, " has an invalid range"));
-            require(!spell.flags.has(SpellFlag.usesAllPower) || spell.cost,
-                text("spell ", spell.id.value, " uses all power and needs a least cost"));
+            require(!spell.flags.has(SpellFlag.usesAllPower) || (spell.cost > 0) != (spell.countsAtLeast > 0),
+                text("spell ", spell.id.value, " uses all power and needs a least cost, or counts as a least amount"));
+            require(!spell.countsAtLeast || spell.flags.has(SpellFlag.usesAllPower) && zonesOf(spell.id).canFind!(z => z.endSpell && rules.spell(z.endSpell).power == spell.power),
+                text("spell ", spell.id.value, " counts points only for a place that goes off"));
             require(!spell.gains || !spell.cost && powers[spell.power].startsEmpty && spell.gains <= powers[spell.power].maximum,
                 text("spell ", spell.id.value, " can only add to a power that starts empty, and not cost it too"));
             require(!spell.openFactor || combat.earnedCritFactor && spell.openFactor >= 1, text("spell ", spell.id.value, ": openFactor is for critical hits that are earned, and never makes them weaker"));
@@ -242,16 +244,21 @@ package void check(const Rules rules)
             require(!displacement(row.trigger) && (!forcesTarget(row.trigger) || row.on.has(ProcOn.broken) && !row.tags.length)
                 && !effectsOf(row.trigger).canFind!(e => e.kind == EffectKind.pull || e.kind == EffectKind.knockBack && !(row.on.has(ProcOn.broken) && !row.tags.length) || e.triggerSpell && e.aura != AuraKind.overrides && e.aura != AuraKind.noSteps && e.aura != AuraKind.noUse), where ~ "travel cannot be triggered");
             const hands = row.on.has(ProcOn.mainHand) || row.on.has(ProcOn.offHand);
-            if (row.on.has(ProcOn.periodic))
+            if (row.on.has(ProcOn.periodic) && row.requiresAura)
+                require(effectsOf(row.requiresAura).canFind!(e => e.aura == AuraKind.periodicDamage), where ~ "periodic needs an aura that hurts");
+            else if (row.on.has(ProcOn.periodic))
                 require(spell(row.trigger).maxUses && effectsOf(row.spell).canFind!(e => e.kind == EffectKind.restoreUse)
                     && effectsOf(row.spell).canFind!(e => e.aura == AuraKind.periodicDamage),
                     where ~ "periodic needs a tick, restoreUse and a spell with stored uses");
             require(!row.on.has(ProcOn.broken) || !effectsOf(row.trigger).canFind!(e => e.targets.shape != Shape.caster && (row.tags.length || e.targets.shape != Shape.circle)),
                 where ~ "a broken shield sets off only what its owner gets");
-            require(!row.requiresAura || row.on.has(ProcOn.spell), where ~ "requiresAura needs on = spell");
+            require(!row.requiresAura || row.on.has(ProcOn.spell) || row.on.has(ProcOn.periodic), where ~ "requiresAura needs on = spell or periodic");
             require(!row.on.has(ProcOn.expired) || (!isHarmful(row.trigger) || isHarmful(row.spell)) && spell(row.spell).durationMs, where ~ "what runs out leaves something on its own unit");
             require(!row.on.has(ProcOn.full) || spell(row.spell).maxStacks > 1 && !spell(row.trigger).tags.length && row.chance == 100, where ~ "full needs stacks, and sets off something without tags");
-            require(hands || row.on.has(ProcOn.full) || row.on.has(ProcOn.expired) || row.on.has(ProcOn.periodic) || row.on.has(ProcOn.spell) || row.on.has(ProcOn.broken), where ~ "needs on");
+            require((!row.on.has(ProcOn.struck) && !(row.on.has(ProcOn.periodic) && row.requiresAura)) || effectsOf(row.trigger).length && effectsOf(row.trigger).all!(e => e.targets.shape == Shape.caster),
+                where ~ "whoever is struck, or whose aura hurts, gets something for itself");
+            require(!row.everyMs || row.on.has(ProcOn.struck), where ~ "everyMs is for whoever is struck");
+            require(hands || row.on.has(ProcOn.struck) || row.on.has(ProcOn.full) || row.on.has(ProcOn.expired) || row.on.has(ProcOn.periodic) || row.on.has(ProcOn.spell) || row.on.has(ProcOn.broken), where ~ "needs on");
             require((row.on.has(ProcOn.spell) || row.on.has(ProcOn.broken) && !effectsOf(row.spell).canFind!(e => e.aura == AuraKind.absorb)) == (row.tags.length > 0),
                 where ~ "on = spell or broken, and only that, needs tags, but for a shield that answers to its own end");
             require(row.asks == Doing.anything || row.on.has(ProcOn.spell) && row.harmfulOnly, where ~ "asks is about an enemy who is struck");

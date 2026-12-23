@@ -105,6 +105,11 @@ DamageResult apply(World world, Hit hit) @safe
         breakAuras(world, *target, AuraBreak.damage);
     if (lost + absorbed > 0)
         learn(world, *target, hit);
+    if (lost + absorbed > 0 && !hit.periodic && world.exists(hit.source) && world.unit(hit.source).side != target.side)
+    {
+        import engine.game.procs : runStruckProcs;
+        runStruckProcs(world, *target);
+    }
     if (lost > 0 && !hit.periodic)
     {
         import engine.game.snapping : snap;

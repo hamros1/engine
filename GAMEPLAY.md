@@ -148,6 +148,14 @@ A spell proc can require the attacker's own aura on the victim at contact, befor
 lands. A periodic proc belongs to the ticking aura. Its `restoreUse` effect gives the caster a use of the
 spell named by the proc's trigger. A `resetCooldown` effect clears matching tagged cooldowns on reaching
 the stack limit. These two general operations are approved under C7. Neither changes a school lock.
+
+### What lights a button up (ours, PLANS §35)
+
+- **`on = struck`:** an enemy's direct hit has cost the unit health or a part of its shield. After WoW's hits taken (`procFlags` 0x2a8 of Backlash 34939). What ticks does not count. The trigger is only for the unit itself.
+- **`everyMs`:** a `struck` proc does not happen again for so long. Backlash's text says 8 seconds. Only the server knows it, and a new round forgets it.
+- **`on = periodic` with `requiresAura`:** the unit's own aura of that kind has just hurt somebody. After Nightfall 18094. Without `requiresAura` it belongs to the ticking aura, as above.
+- **An aura with `charges` and `overrides`** turns a button into another form for one use: launching that form uses the charge up. The button glows meanwhile. With `ownCooldown` the form neither waits for the button's cooldown nor starts it.
+- **`countsAtLeast`,** with `usesAllPower`: as strong as with so many points when there are fewer, and usable with none.
 An `atMaxStacks` modifier has its listed amount once at the limit and zero below it. A cast records which
 such modifiers changed its cast time at the start. Only launch consumes those bonuses. A refresh keeps
 the same bonus, expiry followed by a new application does not.

@@ -1864,3 +1864,28 @@ Follows §30: login by e-mail, one character for each account, `auth` as a progr
 1. **The two test players Erna and Olaf:** their saved characters go, and each makes an account once. *Suggestion: yes. There is nothing in them but matches played.*
 2. **May the class be changed on the character screen every time?** WoW does not allow it. *Suggestion: yes, as now: one character, all classes.*
 3. **May a name be changed later?** *Suggestion: not yet. WoW sells it.*
+
+## 35. Page: what lights a button up, for the curse user and the psychic (agreed on 23 December 2026)
+
+The user, after playing: "Curse user has nothing to press against melee, can't survive does bad damage. Psychic the same", and "They need more procs like the other classes". Then: "Make sure all classes and specs get procs that do something big." The other specs follow on a page of their own.
+
+**Measured before,** 48 fights between computers against each melee: with a melee on it the curse caster had nothing to press for 54 to 66% of the time (living weapon melee 25 to 29%), and the psychic did the least damage. Ruin was the curse user's only luck, and the psychic had none.
+
+| Proc | Who | When | What lights up | Anime | WoW 3.3.5a |
+|---|---|---|---|---|---|
+| **Grudge** | Curse melee and caster | A direct hit on you: 25%, at most every 8 s | Guard, 40,000 instead of 25,000 | *Jujutsu Kaisen*: curses feed on pain and hate | Backlash 34939, the same two numbers |
+| **Death Point** | Curse melee | Each Cut: 20% | Execute without a wind-up | *Tsukihime*: Shiki sees the point where a thing dies | Sudden Death 52437 |
+| **Resonance** | Curse caster | Each time the marks hurt: 25% | A Hex that costs no use, strikes again for 9,000 and leaves a second mark | *Jujutsu Kaisen*: Nobara's Resonance | Nightfall 18094 |
+| **Overflow** | Psychic caster | A direct hit on you: 25%, at most every 8 s | Shockwave that bursts at once (50 ms, so that it can be seen) | *Mob Psycho 100*: feelings burst out as power | Backlash 34939 |
+| **Second Meteor** | Psychic caster | Each Debris: 15% | Meteor without a cast, as strong as with 3 pieces at least | *Naruto*: Madara's second meteor | Sword and Board 50227 |
+
+Each stays lit for 8 s. All numbers but Backlash's are ours. **Chosen while building:** what is lit up comes on top of the button: it does not wait for its cooldown and does not start it, or a proc during a cooldown that has just begun would be lost. Black Spark cannot set off Death Point, because its button is not Cut. A Grudge and an ordinary Guard can hold together.
+
+| Wins of 48, before and now | Against the living weapon's melee | Against the machine's melee | Damage a second |
+|---|---|---|---|
+| Curse melee | 26, **46** | 38, **48** | 13,700 to 15,700, now 18,700 to 19,700 |
+| Curse caster | 4, **27** | 24, **41** | 11,600 to 13,500, now 15,800 to 17,100 |
+| Psychic caster | 10, **15** | 29, **36** | 10,800 to 12,800, now 11,700 to 13,600 |
+
+**Known:** between computers the curse melee now wins too often. Lower chances hardly change that (10% and 10%: 44 and 46). The user plays first, because a computer never misses a Black Spark. The psychic gains least; with 25% for Second Meteor it is 20 and 36.
+**New keys:** `struck` and `everyMs` of a proc, `requiresAura` for a periodic one, `countsAtLeast` of a spell ([GAMEPLAY.md](../GAMEPLAY.md)). Spells 362 to 374, tags 67 and 68.

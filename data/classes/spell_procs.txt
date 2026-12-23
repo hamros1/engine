@@ -260,3 +260,65 @@ spell = living_weapon_cocoon
 on = broken
 trigger = living_weapon_cocoon_burst
 chance = 100
+
+# What lights a button up. The chances of Backlash are WoW's, the others ours
+
+[curse_melee_grudge]
+spell = curse_melee_training
+on = struck
+trigger = curse_grudge
+chance = 25
+everyMs = 8000
+
+[curse_caster_grudge]
+spell = curse_caster_training
+on = struck
+trigger = curse_grudge
+chance = 25
+everyMs = 8000
+
+[curse_death_point]
+spell = curse_melee_training
+on = spell
+tags = curse_cut
+trigger = curse_death_point
+harmfulOnly = true
+chance = 20
+
+[curse_resonance]
+spell = curse_caster_training
+on = periodic
+requiresAura = curse_mark
+trigger = curse_resonance
+chance = 25
+
+[curse_resonant]
+spell = curse_caster_training
+on = spell
+tags = curse_resonant
+trigger = curse_resonant_hit
+harmfulOnly = true
+chance = 100
+
+[curse_resonant_mark]
+spell = curse_caster_training
+on = spell
+tags = curse_resonant
+trigger = curse_mark
+harmfulOnly = true
+chance = 100
+
+[psychic_overflow]
+spell = psychic_training
+on = struck
+trigger = psychic_overflow
+chance = 25
+everyMs = 8000
+
+[psychic_second_meteor]
+spell = psychic_training
+on = spell
+tags = psychic_debris
+trigger = psychic_second_meteor
+harmfulOnly = true
+chance = 15

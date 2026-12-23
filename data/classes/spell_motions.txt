@@ -703,3 +703,25 @@ flinch = flinchCritical
 [curse_command_broken]
 spell = curse_command_broken
 flinch = flinchThrown
+
+[curse_grudge_guard]
+spell = curse_grudge_guard
+launch = castShield
+
+[curse_point_execute]
+spell = curse_point_execute
+launch = strikeHew
+flinch = flinchCritical
+
+[curse_resonant_hex]
+spell = curse_resonant_hex
+launch = strikeClaw
+flinch = flinchCritical
+
+[psychic_overflow_wave]
+spell = psychic_overflow_wave
+launch = strikeWhirl
+
+[psychic_meteor_again]
+spell = psychic_meteor_again
+launch = strikeSmash

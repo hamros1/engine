@@ -120,3 +120,9 @@ id = 65
 
 [psychic_push]
 id = 66
+
+[curse_resonant]
+id = 67
+
+[psychic_debris]
+id = 68

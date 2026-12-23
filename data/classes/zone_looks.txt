@@ -131,3 +131,15 @@ spell = curse_sure_domain
 colour = 60, 20, 90
 walls = 4
 height = 4.5
+
+[psychic_overflow_wave]
+spell = psychic_overflow_wave
+colour = 80, 95, 125
+walls = 1
+height = 0.6
+
+[psychic_meteor_again]
+spell = psychic_meteor_again
+colour = 255, 120, 50
+walls = 1
+height = 0.7

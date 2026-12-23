@@ -220,7 +220,7 @@ void layDown(World world, const ref Unit caster, SpellId spell, UnitId target, c
                 at: def.place == ZonePlace.target ? world.unit(target).body_.position : caster.body_.position,
                 begins: world.now, ends: world.now + fromMs(def.durationMs)};
             if (def.endSpell)
-                zone.points = had[world.rules.spell(def.endSpell).power].whole;
+                zone.points = max(had[world.rules.spell(def.endSpell).power].whole, world.rules.spell(spell).countsAtLeast);
             if (def.shape == ZoneShape.line)
             {
                 layLines(world, caster, def, zone);
