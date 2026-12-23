@@ -9,6 +9,7 @@ import engine.game.defs;
 import engine.game.events;
 import engine.game.hit : isImmune;
 import engine.game.powers : gainFromLoss;
+import engine.game.lessons : learn, through, whole;
 import engine.game.modifiers : damageTakenFactor, modified;
 import engine.game.unit;
 import engine.game.wards : answerHit, fendsOff, payLeech, saved, sheltered, store, thornsOf;
@@ -50,6 +51,7 @@ int resolve(const World world, const ref Hit hit) @safe
     }
     amount *= 1 - min(100, resilience * rules.resilienceDamage) / 100;
     amount *= 1 - sheltered(world, hit.source, target);
+    amount = amount * through(world, target, hit) / whole;
     return cast(int) max(0, amount);
 }
 
@@ -97,6 +99,8 @@ DamageResult apply(World world, Hit hit) @safe
     }
     if (full > 0)
         breakAuras(world, *target, AuraBreak.damage);
+    if (lost + absorbed > 0)
+        learn(world, *target, hit);
     if (lost > 0 && !hit.periodic)
     {
         import engine.game.snapping : snap;

@@ -1,12 +1,14 @@
 /// The tables of how the game looks.
 module engine.apps.studio.tables;
 
+import engine.game.encounter : EncounterMoveDef, EncounterPhaseDef, EncounterRageDef;
 import engine.game.practice : PracticeDef, PracticeMoveDef;
 import engine.assets.content : Content;
 import engine.client.input.bindings : BindingDef, CommandDef;
 import engine.client.tooltips;
-import engine.client.looks : ClassLookDef, DiminishingLookDef, FailureTextDef, OutcomeTextDef, PowerLookDef, SpellLookDef;
+import engine.client.looks : ClassLookDef, DiminishingLookDef, FailureTextDef, KindLookDef, OutcomeTextDef, PowerLookDef, SpellLookDef;
 import engine.client.sounds : ArmourSoundDef, EventSoundDef, FizzleSoundDef, SoundDef, SoundFileDef, SoundGroupDef, SpellSoundDef, WeaponSoundDef;
+import engine.client.view.bodies : BodyChangeDef;
 import engine.client.view.marks : MarkDef;
 import engine.client.view.motions : MotionDef;
 import engine.client.view.kits : ZoneLookDef;
@@ -43,6 +45,9 @@ struct LookTables
     BarDef[] bars;
     PracticeDef[] practice;
     PracticeMoveDef[] practiceMoves;
+    EncounterPhaseDef[] encounterPhases;
+    EncounterMoveDef[] encounterMoves;
+    EncounterRageDef[] encounterRages;
     WeaponMotionDef[] weaponMotions;
     SpellMotionDef[] spellMotions;
     BodyStrainDef[] bodyStrains;
@@ -62,6 +67,8 @@ struct LookTables
     ClassLookDef[] classLooks;
     PowerLookDef[] powerLooks;
     DiminishingLookDef[] diminishingLooks;
+    KindLookDef[] kindLooks;
+    BodyChangeDef[] bodyChanges;
     FailureTextDef[] failureTexts;
     OutcomeTextDef[] outcomeTexts;
     MarkDef[] marks;
@@ -78,6 +85,7 @@ struct LookTables
     SpellDef[] spells;
     SpellTagDef[] tags;
     DiminishingGroupDef[] diminishingGroups;
+    LessonKindDef[] lessonKinds;
 }
 
 VisualTables visualsOf(const LookTables looks)
@@ -145,6 +153,7 @@ unittest // the looks of every set fit the game: each ability on a bar is known 
         assert(quiet.length == (ours ? 5 : 3));     // Rush and the healer's Lunge, too: the trail and the blow at its end say it
         size_t active, directional;
         foreach (ref row; rules.tables.classes)
+            if (!rules.tables.creatures.canFind!(one => one.class_ == row.id))     // nobody plays those
             foreach (spell; buttonsOf(rules, row.id, 80))
             {
                 const bound = rules.directionalSpell(row.id, 80) == spell;

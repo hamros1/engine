@@ -1,0 +1,158 @@
+# Narai, the boss that learns. Every name and number is ours, see docs/PLANS.md section 15.
+
+[narai_ring]  # Its own nature: it learns, and nothing holds it or carries it away
+id = 301
+schools = physical
+flags = passive
+
+[narai_gap]  # Its full ring was broken by another kind of attack
+id = 302
+schools = physical
+durationMs = 1500
+flags = cannotCancel
+
+[narai_broken]  # By a stun
+id = 303
+schools = physical
+durationMs = 2500
+flags = cannotCancel
+
+# The teeth: one aura for each kind of attack, four at most. Any creature that learns can have them. They go when it is stunned
+
+[learnt_blades]
+id = 304
+schools = physical
+durationMs = 10000
+maxStacks = 4
+flags = cannotCancel
+auraBreaks = helpless
+
+[learnt_whip]
+id = 305
+schools = physical
+durationMs = 10000
+maxStacks = 4
+flags = cannotCancel
+auraBreaks = helpless
+
+[learnt_drill]
+id = 306
+schools = physical
+durationMs = 10000
+maxStacks = 4
+flags = cannotCancel
+auraBreaks = helpless
+
+[learnt_fist]
+id = 307
+schools = physical
+durationMs = 10000
+maxStacks = 4
+flags = cannotCancel
+auraBreaks = helpless
+
+[learnt_rocket]
+id = 308
+schools = physical
+durationMs = 10000
+maxStacks = 4
+flags = cannotCancel
+auraBreaks = helpless
+
+[learnt_heat]
+id = 309
+schools = physical
+durationMs = 10000
+maxStacks = 4
+flags = cannotCancel
+auraBreaks = helpless
+
+[learnt_shot]
+id = 310
+schools = physical
+durationMs = 10000
+maxStacks = 4
+flags = cannotCancel
+auraBreaks = helpless
+
+[learnt_beam]
+id = 311
+schools = physical
+durationMs = 10000
+maxStacks = 4
+flags = cannotCancel
+auraBreaks = helpless
+
+[learnt_burst]
+id = 312
+schools = physical
+durationMs = 10000
+maxStacks = 4
+flags = cannotCancel
+auraBreaks = helpless
+
+[narai_long_arms]  # A line that lies still for the last 0.9 s
+id = 320
+schools = physical
+castMs = 1500
+globalCooldownMs = 700
+range = 25
+flags = centreRange
+
+[narai_rising_spears]
+id = 321
+schools = physical
+range = 40
+
+[narai_rising_spears_hit]
+id = 322
+schools = physical
+
+[narai_cross_of_light]  # Whoever can stop or eat a spell can stop this one
+id = 323
+schools = holy
+castMs = 2500
+globalCooldownMs = 700
+range = 40
+flags = silenceable
+
+[narai_cross_of_light_hit]
+id = 324
+schools = holy
+
+[narai_needle_star]  # The wind-up is the warning. Then the first ability to hit it does nothing
+id = 325
+schools = shadow
+castMs = 700
+globalCooldownMs = 700
+durationMs = 2000
+flags = cannotCancel
+auraBreaks = helpless
+
+[narai_needle_star_hit]
+id = 326
+schools = shadow
+
+[narai_two_tides]
+id = 327
+schools = physical
+
+[narai_two_tides_hit]
+id = 328
+schools = physical
+
+[narai_change]  # Nobody can hurt it, and it can do nothing
+id = 329
+schools = physical
+durationMs = 3000
+flags = clearsImmune, cannotCancel
+
+[narai_bare]  # What steps out of the armour: faster, until the end
+id = 330
+schools = physical
+flags = cannotCancel
+
+[narai_rage]  # When the fight has lasted too long, see encounter_rages. Until the end
+id = 331
+schools = physical
+flags = cannotCancel

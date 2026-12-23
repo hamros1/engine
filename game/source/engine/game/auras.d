@@ -113,6 +113,12 @@ void applyAura(World world, UnitId caster, ref Unit target, const ref SpellDef s
     ubyte comboPoints, uint adds = 1) @safe
 {
     const hostile = world.unit(caster).side != target.side;
+    import engine.game.lessons : takesHold;
+    if (hostile && !takesHold(world, target, spell, effects))
+    {
+        world.emit(AuraBlocked(target.id, caster, spell.id));
+        return;
+    }
     Ticks duration = fromMs(durationMs(spell, comboPoints));
     if (spell.diminishing && hostile)
     {

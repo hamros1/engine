@@ -2,7 +2,8 @@
 module engine.apps.studio.main;
 
 import engine.apps.studio.fight : Fight;
-import engine.game.practice : Practice;
+import engine.apps.studio.minds : mindOf;
+import engine.game.mind : Mind;
 import engine.apps.studio.online : localServer;
 import engine.client.online : Online;
 import engine.apps.studio.png : toPng;
@@ -105,14 +106,14 @@ int main(string[] arguments)
         const rules = new Rules(content.load!Tables);
         Side[] sides;
         size_t ours = 1;
-        Practice[] practice;            // for everybody but the player, in the order of the units
+        Mind[] minds;                   // for everybody but the player, in the order of the units
         if (arena)
         {
             // Load before logging in. A spawn or a return from stealth must not block a frame on file reads.
             import std.algorithm : any;
 
             foreach (ref row; scene.bodies)
-                sides ~= Side(loadBody(renderer, files, looks.motions, row, scene.heldItems), row.class_, barOf(looks, row.class_));
+                sides ~= Side(loadBody(renderer, files, looks.motions, row, scene.heldItems, looks.bodyChanges), row.class_, barOf(looks, row.class_));
             foreach (ref row; looks.outfits)
             {
                 if (sides.any!(side => side.class_ == row.class_))
@@ -136,18 +137,14 @@ int main(string[] arguments)
                                     return side;
                     throw new Exception("there is no fighter for " ~ name);
                 }
-                import std.algorithm : countUntil, map;
+                import std.algorithm : map;
                 import std.array : array, split;
                 const own = arguments[6].split("+"), others = arguments[7].split("+");
                 ours = own.length;
                 auto all = sides;
                 sides = (own ~ others).map!sideFor.array;
                 foreach (i, ref side; sides[1 .. $])
-                {
-                    const found = looks.practice.countUntil!(row => row.class_ == side.class_);
-                    practice ~= found < 0 ? null : new Practice(looks.practice[found], looks.practiceMoves, rules,
-                        live ? Random(unpredictableSeed!ulong) : Random(7 + i));
-                }
+                    minds ~= mindOf(looks, side.class_, rules, live ? Random(unpredictableSeed!ulong) : Random(7 + i));
             }
         }
         else
@@ -191,7 +188,7 @@ int main(string[] arguments)
                 online.close();
         auto fight = new Fight(&place, rules, sides, spellNamesIn(content, looks), start,
             () => new Stage(looks.weaponMotions, looks.spellMotions, looks.bodyStrains), looksOf(looks), hud, looks.marks[0].picture,
-            soundsOf(looks), speaker, online, visualsOf(looks), shakeScale(), practice, ours);
+            soundsOf(looks), speaker, online, visualsOf(looks), shakeScale(), minds, ours);
         fight.tell = (line) => writeln(line);
         if (!connected)
             fight.reread = () => new Rules((arena ? Content.chosen(".") : Content.named(".")).load!Tables);

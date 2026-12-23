@@ -51,7 +51,7 @@ void updateHeld(World world, ref Unit unit)
             || hasAura(world, unit, AuraKind.stun) || hasAura(world, unit, AuraKind.pacifySilence)
             || hasAura(world, unit, AuraKind.silence) && spell.flags.has(SpellFlag.silenceable)
             || !canSee(world, unit, *target) || !isClear(world, unit, *target)
-            || distance(unit, *target) > rangeOf(world, unit, spell) + 2 * world.rules.combat.combatReach + slack)
+            || distance(unit, *target) > rangeOf(world, unit, spell) + 2 * world.rules.combat.combatReach + world.rules.moreReach(target.class_) + slack)
             letGo(world, unit.id);
     }
     bool touched;

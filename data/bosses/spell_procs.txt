@@ -1,0 +1,5 @@
+[narai_change]  # Out of the armour
+spell = narai_change
+trigger = narai_bare
+on = expired
+chance = 100

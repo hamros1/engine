@@ -1,0 +1,293 @@
+# Ours. What kind of attack each spell that hurts is, for whoever learns (lessons). The kinds of the two melees are the page's, the others chosen
+# while building. A person of any class has at least one kind to fill the ring with and another, or a stun, to break it.
+
+[living_weapon_slash]
+spell = living_weapon_slash
+kind = blades
+
+[living_weapon_rend]
+spell = living_weapon_rend
+kind = blades
+
+[living_weapon_impale]
+spell = living_weapon_impale
+kind = blades
+
+[living_weapon_flying_cuts]
+spell = living_weapon_flying_cuts
+kind = blades
+
+[curse_cut]
+spell = curse_cut
+kind = blades
+
+[living_weapon_crack]
+spell = living_weapon_crack
+kind = whip
+
+[living_weapon_haul]
+spell = living_weapon_haul
+kind = whip
+
+[living_weapon_reap]
+spell = living_weapon_reap
+kind = whip
+
+[machine_wire]
+spell = machine_wire
+kind = whip
+
+[curse_chain]
+spell = curse_chain
+kind = whip
+
+[curse_sigil]
+spell = curse_sigil
+kind = whip
+
+[curse_sigil_chains]
+spell = curse_sigil_chains
+kind = whip
+
+[living_weapon_grind_bite]
+spell = living_weapon_grind_bite
+kind = drill
+
+[living_weapon_rupture]
+spell = living_weapon_rupture
+kind = drill
+
+[living_weapon_bore]
+spell = living_weapon_bore
+kind = drill
+
+[machine_strike]
+spell = machine_strike
+kind = fist
+
+[machine_barrage_blow]
+spell = machine_barrage_blow
+kind = fist
+
+[machine_pile_bunker]
+spell = machine_pile_bunker
+kind = fist
+
+[curse_execute]
+spell = curse_execute
+kind = fist
+
+[psychic_throw]
+spell = psychic_throw
+kind = fist
+
+[psychic_push]
+spell = psychic_push
+kind = fist
+
+[machine_rush_hit]
+spell = machine_rush_hit
+kind = rocket
+
+[machine_launcher]
+spell = machine_launcher
+kind = rocket
+
+[machine_reel]
+spell = machine_reel
+kind = rocket
+
+[machine_hamstring]
+spell = machine_hamstring
+kind = rocket
+
+[machine_vent]
+spell = machine_vent
+kind = heat
+
+[machine_meltdown]
+spell = machine_meltdown
+kind = heat
+
+[machine_core_shot]
+spell = machine_core_shot
+kind = heat
+
+[machine_twin_core_shot]
+spell = machine_twin_core_shot
+kind = heat
+
+[machine_missiles]
+spell = machine_missiles
+kind = heat
+
+[machine_oil]
+spell = machine_oil
+kind = heat
+
+[machine_oil_fire]
+spell = machine_oil_fire
+kind = heat
+
+[curse_wreath]
+spell = curse_wreath
+kind = heat
+
+[curse_wreath_burn]
+spell = curse_wreath_burn
+kind = heat
+
+[living_weapon_shard]
+spell = living_weapon_shard
+kind = shot
+
+[machine_overload]
+spell = machine_overload
+kind = shot
+
+[machine_overload_burst]
+spell = machine_overload_burst
+kind = shot
+
+[curse_hex]
+spell = curse_hex
+kind = shot
+
+[psychic_debris]
+spell = psychic_debris
+kind = shot
+
+[psychic_pulse]
+spell = psychic_pulse
+kind = shot
+
+[living_weapon_beam]
+spell = living_weapon_beam
+kind = beam
+
+[living_weapon_open_core]
+spell = living_weapon_open_core
+kind = beam
+
+[living_weapon_burst]
+spell = living_weapon_burst
+kind = burst
+
+[curse_detonate]
+spell = curse_detonate
+kind = burst
+
+[curse_circle]
+spell = curse_circle
+kind = burst
+
+[psychic_wave_hit]
+spell = psychic_wave_hit
+kind = burst
+
+[psychic_meteor_fall]
+spell = psychic_meteor_fall
+kind = burst
+
+[psychic_moon_fall]
+spell = psychic_moon_fall
+kind = burst
+
+[psychic_moon_blast]
+spell = psychic_moon_blast
+kind = burst
+
+[psychic_outburst]
+spell = psychic_outburst
+kind = burst
+
+[psychic_collapse]
+spell = psychic_collapse
+kind = burst
+
+[psychic_collapse_pull]
+spell = psychic_collapse_pull
+kind = burst
+
+[psychic_collapse_blast]
+spell = psychic_collapse_blast
+kind = burst
+
+[curse_doll]
+spell = curse_doll
+kind = burst
+
+[curse_spark]
+spell = curse_spark
+kind = burst
+
+# No kind: it comes along by itself, is a setup, or works over time. It teaches nothing, is never known, and breaks no ring by its damage
+
+[living_weapon_infest]
+spell = living_weapon_infest
+
+[living_weapon_wall_hit]
+spell = living_weapon_wall_hit
+
+[living_weapon_tether_snap]
+spell = living_weapon_tether_snap
+
+[machine_virus]
+spell = machine_virus
+
+[curse_mark]
+spell = curse_mark
+
+[curse_guard_strike]
+spell = curse_guard_strike
+
+[curse_blade_hit]
+spell = curse_blade_hit
+
+[curse_domain_price]
+spell = curse_domain_price
+
+[psychic_wall_hit]
+spell = psychic_wall_hit
+
+[living_weapon_third]
+spell = living_weapon_third
+
+[machine_third]
+spell = machine_third
+
+[curse_second_impact]
+spell = curse_second_impact
+
+[living_weapon_frenzy_blade]
+spell = living_weapon_frenzy_blade
+
+[curse_ruin]
+spell = curse_ruin
+
+[living_weapon_frenzy_shard]
+spell = living_weapon_frenzy_shard
+
+[psychic_shell_hit]
+spell = psychic_shell_hit
+
+[machine_shell]
+spell = machine_shell
+
+[machine_shock_palm]
+spell = machine_shock_palm
+
+[machine_burning]
+spell = machine_burning
+
+[living_weapon_bone_hit]
+spell = living_weapon_bone_hit
+
+[living_weapon_last_bite]
+spell = living_weapon_last_bite
+
+[living_weapon_thorns_hit]
+spell = living_weapon_thorns_hit
+
+[curse_own_flesh_hit]
+spell = curse_own_flesh_hit

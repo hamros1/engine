@@ -229,9 +229,9 @@ unittest // It does not free from a stun, cannot be pressed in one, and nobody c
     assert(has(w, one, release));
 }
 
-unittest // Every class has it but the three melees and the casters of the psychic and the curse user, which got fewer buttons on 22 and 23 December 2026.
+unittest // Every class that is played has it but the three melees and the casters of the psychic and the curse user, which got fewer buttons on 22 and 23 December 2026.
 {
     auto w = duel(ClassId(3));
     foreach (ref class_; w.rules.tables.classes)
-        assert(class_.id.value < 3 || ![ClassId(3), ClassId(5), ClassId(8), ClassId(9), ClassId(10)].canFind(class_.id) == w.rules.tables.classSpells.canFind!(row => row.class_ == class_.id && row.spell == release), text(class_.id.value));
+        assert(class_.id.value < 3 || w.rules.tables.creatures.canFind!(row => row.class_ == class_.id) || ![ClassId(3), ClassId(5), ClassId(8), ClassId(9), ClassId(10)].canFind(class_.id) == w.rules.tables.classSpells.canFind!(row => row.class_ == class_.id && row.spell == release), text(class_.id.value));
 }

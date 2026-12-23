@@ -199,8 +199,8 @@ struct States
                 }
             foreach (ref aura; unit.auras)
             {
-                const state = tables.find(aura.spell, unit.class_).state;
-                if (state)
+                const row = tables.find(aura.spell, unit.class_), state = row.state;
+                if (state && !(row.without && unit.auras.any!((ref const other) => other.spell == row.without)))
                     show(state, unit.id, aura.caster, aura.spell, aura.id, aura.stacks,
                         toMs(aura.length - (aura.ends - world.now)));
                 if (auto tie = tetherOf(world, aura.spell))

@@ -1,0 +1,7 @@
+# Ours. After so long nobody should still be at it.
+
+[narai]
+id = 1
+class = narai
+afterMs = 300000
+spell = narai_rage

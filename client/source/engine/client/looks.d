@@ -8,9 +8,10 @@ import engine.client.view.motions : Motion;
 import engine.core.math : Vec4;
 import engine.core.table : Key, MaxLength, Numbered, Optional, Ref, Table;
 import engine.game.defs;
+import engine.game.encounter : EncounterPhaseDef;
 import engine.game.events : CastFailure, Outcome;
 import engine.ui.defs : ColourDef, ColourId;
-import engine.uimodel.views : SidesLook, Warning;
+import engine.uimodel.views : SidesLook, ToothShape, Warning;
 
 @Table("spell_looks") struct SpellLookDef
 {
@@ -56,6 +57,15 @@ enum Tracked : ubyte { no, wayOut, shield, setup }
     @MaxLength(80) string lacking;
 }
 
+/// How a kind of attack looks on the ring of whoever learns. Ours.
+@Table("kind_looks") struct KindLookDef
+{
+    @Key @Numbered uint id;
+    @Ref!LessonKindDef LessonKindId kind;
+    ToothShape shape;
+    @Ref!ColourDef ColourId colour;
+}
+
 @Table("failure_texts") struct FailureTextDef
 {
     @Key @Numbered uint id;
@@ -83,6 +93,8 @@ struct Looks
     const(SpellTextDef)[] spellTexts;
     const(TooltipTextDef)[] tooltipTexts;
     const(DiminishingLookDef)[] diminishing;
+    const(KindLookDef)[] kinds;
+    const(EncounterPhaseDef)[] phases;      /// where the bar of a creature has its notches
 
 @safe:
 

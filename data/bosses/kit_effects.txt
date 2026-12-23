@@ -1,0 +1,754 @@
+# All ours: dark armour with horns, light that breaks out of it, spears, a cross of light, a star of needles and two tides of stone.
+
+[narai_shell_state_1]
+kit = narai_shell_state
+kind = plates
+point = chest
+colour = 112, 98, 142
+edgeColour = 22, 15, 34
+clearance = 0.04
+travel = 0.4
+relief = 0.05
+riseMs = 200
+
+[narai_shell_state_2]
+kit = narai_shell_state
+kind = crystal
+point = head
+colour = 240, 230, 208
+edgeColour = 104, 70, 66
+count = 4
+length = 0.95
+width = 0.3
+riseMs = 200
+
+[narai_shell_state_3]
+kit = narai_shell_state
+kind = crystal
+point = shoulders
+colour = 112, 98, 142
+edgeColour = 22, 15, 34
+count = 6
+length = 1.5
+width = 0.46
+riseMs = 200
+
+[narai_shell_state_4]
+kit = narai_shell_state
+kind = crystal
+point = forearms
+colour = 112, 98, 142
+edgeColour = 22, 15, 34
+count = 4
+length = 1.15
+width = 0.34
+riseMs = 200
+
+[narai_shell_state_5]
+kit = narai_shell_state
+kind = glow
+point = chest
+colour = 255, 70, 80
+edgeColour = 190, 0, 30
+startSize = 1.1
+speed = 0.5
+
+[narai_shell_state_6]
+kit = narai_shell_state
+kind = smoke
+point = feet
+colour = 70, 48, 96
+edgeColour = 30, 18, 44
+count = 8
+startSize = 0.7
+endSize = 1.8
+travel = 1.4
+clearance = 1.6
+durationMs = 1700
+
+[narai_bare_state_1]
+kit = narai_bare_state
+kind = lash
+point = forearms
+colour = 240, 230, 208
+edgeColour = 150, 20, 44
+length = 3.4
+width = 0.36
+riseMs = 260
+
+[narai_bare_state_2]
+kit = narai_bare_state
+kind = crystal
+point = head
+colour = 255, 252, 246
+edgeColour = 170, 120, 140
+count = 2
+length = 1
+width = 0.18
+riseMs = 200
+
+[narai_bare_state_3]
+kit = narai_bare_state
+kind = crystal
+point = lowerBack
+colour = 255, 252, 246
+edgeColour = 190, 60, 90
+count = 8
+length = 1.7
+width = 0.2
+riseMs = 260
+speed = 0.7
+
+[narai_bare_state_4]
+kit = narai_bare_state
+kind = glow
+point = chest
+colour = 255, 70, 80
+edgeColour = 190, 0, 30
+startSize = 1
+speed = 1.1
+
+[narai_bare_state_5]
+kit = narai_bare_state
+kind = afterimage
+point = chest
+colour = 250, 236, 244
+edgeColour = 200, 70, 110
+length = 1.3
+durationMs = 340
+
+[narai_change_launch_1]
+kit = narai_change_launch
+kind = cracks
+point = feet
+colour = 255, 246, 214
+edgeColour = 255, 168, 50
+count = 14
+length = 7
+width = 0.32
+startSize = 0.5
+riseMs = 1500
+durationMs = 3600
+
+[narai_change_launch_2]
+kit = narai_change_launch
+kind = rocks
+point = feet
+colour = 176, 164, 150
+edgeColour = 62, 56, 52
+count = 18
+startSize = 0.4
+speed = 9
+spread = 60
+durationMs = 1500
+
+[narai_change_launch_3]
+kit = narai_change_launch
+kind = wave
+point = feet
+colour = 255, 246, 214
+edgeColour = 255, 168, 50
+startSize = 3
+speed = 14
+length = 1.6
+width = 2
+durationMs = 700
+
+[narai_change_state_1]
+kit = narai_change_state
+kind = rays
+point = chest
+colour = 255, 246, 214
+edgeColour = 255, 168, 50
+count = 16
+length = 7.5
+width = 1.7
+speed = 0.5
+riseMs = 2700
+
+[narai_change_state_2]
+kit = narai_change_state
+kind = glow
+point = chest
+colour = 255, 246, 214
+edgeColour = 255, 168, 50
+startSize = 3.4
+speed = 3
+
+[narai_change_state_3]
+kit = narai_change_state
+kind = bolts
+point = chest
+colour = 255, 246, 214
+edgeColour = 255, 168, 50
+count = 5
+length = 3.2
+width = 0.07
+
+[narai_change_state_4]
+kit = narai_change_state
+kind = rocks
+point = feet
+colour = 176, 164, 150
+edgeColour = 62, 56, 52
+count = 14
+length = 3.4
+travel = 3.4
+startSize = 0.4
+riseMs = 1600
+
+[narai_bare_impact_1]
+kit = narai_bare_impact
+kind = flash
+point = chest
+colour = 255, 255, 250
+edgeColour = 255, 168, 50
+startSize = 11
+durationMs = 300
+
+[narai_bare_impact_2]
+kit = narai_bare_impact
+kind = fragments
+point = chest
+colour = 112, 98, 142
+edgeColour = 22, 15, 34
+count = 70
+speed = 14
+spread = 178
+length = 1
+width = 0.3
+durationMs = 800
+
+[narai_bare_impact_3]
+kit = narai_bare_impact
+kind = rocks
+point = chest
+colour = 112, 98, 142
+edgeColour = 22, 15, 34
+count = 30
+startSize = 0.55
+speed = 12
+spread = 160
+durationMs = 1800
+
+[narai_bare_impact_4]
+kit = narai_bare_impact
+kind = wave
+point = feet
+colour = 255, 246, 214
+edgeColour = 255, 168, 50
+startSize = 2
+speed = 24
+length = 2.4
+width = 3
+durationMs = 650
+
+[narai_bare_impact_5]
+kit = narai_bare_impact
+kind = smoke
+point = feet
+colour = 120, 104, 130
+edgeColour = 50, 40, 60
+count = 22
+startSize = 1.2
+endSize = 3.4
+speed = 13
+travel = 2
+durationMs = 1500
+
+[narai_gap_state_1]
+kit = narai_gap_state
+kind = rays
+point = chest
+colour = 255, 246, 214
+edgeColour = 255, 168, 50
+count = 10
+length = 4.2
+width = 1
+speed = 0.8
+riseMs = 110
+
+[narai_gap_state_2]
+kit = narai_gap_state
+kind = glow
+point = chest
+colour = 255, 255, 248
+edgeColour = 255, 168, 50
+startSize = 2.4
+speed = 4
+
+[narai_gap_state_3]
+kit = narai_gap_state
+kind = bolts
+point = chest
+colour = 255, 246, 214
+edgeColour = 255, 168, 50
+count = 3
+length = 2.2
+width = 0.05
+
+[narai_broken_state_1]
+kit = narai_broken_state
+kind = rays
+point = chest
+colour = 255, 246, 214
+edgeColour = 255, 168, 50
+count = 16
+length = 6.4
+width = 1.4
+speed = 0.8
+riseMs = 110
+
+[narai_broken_state_2]
+kit = narai_broken_state
+kind = glow
+point = chest
+colour = 255, 255, 248
+edgeColour = 255, 168, 50
+startSize = 3.4
+speed = 4
+
+[narai_broken_state_3]
+kit = narai_broken_state
+kind = bolts
+point = chest
+colour = 255, 246, 214
+edgeColour = 255, 168, 50
+count = 3
+length = 2.2
+width = 0.05
+
+[narai_opening_1]
+kit = narai_opening
+kind = flash
+point = chest
+colour = 255, 255, 250
+edgeColour = 255, 168, 50
+startSize = 6
+durationMs = 220
+
+[narai_opening_2]
+kit = narai_opening
+kind = fragments
+point = head
+colour = 255, 246, 214
+edgeColour = 255, 168, 50
+count = 36
+speed = 10
+spread = 170
+length = 0.5
+width = 0.14
+durationMs = 520
+
+[narai_opening_3]
+kit = narai_opening
+kind = wave
+point = feet
+colour = 255, 246, 214
+edgeColour = 255, 168, 50
+startSize = 2
+speed = 12
+length = 1.2
+width = 1.6
+durationMs = 480
+
+[narai_long_arms_aim_1]
+kit = narai_long_arms_aim
+kind = glow
+point = mainHand
+colour = 255, 70, 80
+edgeColour = 190, 0, 30
+startSize = 0.4
+endSize = 2.2
+
+[narai_long_arms_aim_2]
+kit = narai_long_arms_aim
+kind = glow
+point = offHand
+colour = 255, 70, 80
+edgeColour = 190, 0, 30
+startSize = 0.4
+endSize = 2.2
+
+[narai_long_arms_aim_3]
+kit = narai_long_arms_aim
+kind = bolts
+point = mainHand
+colour = 255, 70, 80
+edgeColour = 190, 0, 30
+count = 2
+length = 1.4
+width = 0.05
+
+[narai_long_arms_aim_4]
+kit = narai_long_arms_aim
+kind = smoke
+point = feet
+colour = 120, 30, 56
+edgeColour = 40, 8, 22
+count = 12
+startSize = 0.6
+endSize = 1.8
+travel = 2.2
+clearance = 2
+durationMs = 800
+
+[narai_long_arms_launch_1]
+kit = narai_long_arms_launch
+kind = ray
+point = mainHand
+colour = 255, 214, 210
+edgeColour = 200, 10, 44
+width = 1
+durationMs = 300
+
+[narai_long_arms_launch_2]
+kit = narai_long_arms_launch
+kind = ray
+point = offHand
+colour = 255, 214, 210
+edgeColour = 200, 10, 44
+width = 0.7
+durationMs = 300
+
+[narai_long_arms_ground_1]
+kit = narai_long_arms_ground
+kind = crystal
+point = feet
+colour = 240, 230, 208
+edgeColour = 120, 16, 38
+count = 34
+length = 2.3
+width = 0.34
+riseMs = 50
+durationMs = 480
+fallMs = 300
+travel = 7
+spread = 55
+
+[narai_rising_spears_launch_1]
+kit = narai_rising_spears_launch
+kind = cracks
+point = feet
+colour = 255, 70, 80
+edgeColour = 60, 0, 20
+count = 9
+length = 3.4
+width = 0.2
+startSize = 0.3
+riseMs = 160
+durationMs = 1100
+
+[narai_rising_spears_launch_2]
+kit = narai_rising_spears_launch
+kind = rocks
+point = feet
+colour = 176, 164, 150
+edgeColour = 62, 56, 52
+count = 10
+startSize = 0.3
+speed = 7
+spread = 55
+durationMs = 900
+
+[narai_rising_spears_ground_1]
+kit = narai_rising_spears_ground
+kind = cracks
+point = feet
+colour = 255, 70, 80
+edgeColour = 60, 0, 20
+count = 11
+length = 4.8
+width = 0.2
+startSize = 0.25
+
+[narai_rising_spears_ground_2]
+kit = narai_rising_spears_ground
+kind = crystal
+point = feet
+colour = 214, 44, 74
+edgeColour = 30, 4, 16
+count = 42
+length = 4.4
+width = 0.42
+riseMs = 60
+durationMs = 820
+fallMs = 340
+travel = 14
+spread = 30
+
+[narai_rising_spears_impact_1]
+kit = narai_rising_spears_impact
+kind = flash
+point = chest
+colour = 255, 70, 80
+edgeColour = 190, 0, 30
+startSize = 2.2
+durationMs = 170
+
+[narai_rising_spears_impact_2]
+kit = narai_rising_spears_impact
+kind = rocks
+point = feet
+colour = 176, 164, 150
+edgeColour = 62, 56, 52
+count = 12
+startSize = 0.25
+speed = 8
+spread = 50
+durationMs = 1000
+
+[narai_cross_of_light_aim_1]
+kit = narai_cross_of_light_aim
+kind = glow
+point = head
+colour = 255, 255, 246
+edgeColour = 255, 168, 50
+startSize = 0.5
+endSize = 3.6
+
+[narai_cross_of_light_aim_2]
+kit = narai_cross_of_light_aim
+kind = bolts
+point = head
+colour = 255, 246, 214
+edgeColour = 255, 168, 50
+count = 4
+length = 2.2
+width = 0.06
+
+[narai_cross_of_light_aim_3]
+kit = narai_cross_of_light_aim
+kind = orb
+point = head
+colour = 255, 246, 214
+edgeColour = 255, 168, 50
+count = 14
+startSize = 0.2
+endSize = 0.9
+length = 5
+width = 0.12
+
+[narai_cross_of_light_launch_1]
+kit = narai_cross_of_light_launch
+kind = flash
+point = head
+colour = 255, 255, 246
+edgeColour = 255, 168, 50
+startSize = 7
+durationMs = 260
+
+[narai_cross_of_light_ground_1]
+kit = narai_cross_of_light_ground
+kind = crystal
+point = feet
+colour = 255, 255, 236
+edgeColour = 255, 176, 50
+count = 40
+length = 7
+width = 0.75
+riseMs = 60
+durationMs = 680
+fallMs = 440
+travel = 8
+spread = 8
+
+[narai_cross_of_light_impact_1]
+kit = narai_cross_of_light_impact
+kind = flash
+point = chest
+colour = 255, 255, 246
+edgeColour = 255, 168, 50
+startSize = 3.2
+durationMs = 200
+
+[narai_needle_star_aim_1]
+kit = narai_needle_star_aim
+kind = glow
+point = chest
+colour = 232, 255, 120
+edgeColour = 110, 190, 20
+startSize = 0.6
+endSize = 3.2
+
+[narai_needle_star_aim_2]
+kit = narai_needle_star_aim
+kind = cracks
+point = feet
+colour = 232, 255, 120
+edgeColour = 110, 190, 20
+count = 16
+length = 11.5
+width = 0.26
+
+[narai_needle_star_state_1]
+kit = narai_needle_star_state
+kind = cracks
+point = feet
+colour = 232, 255, 120
+edgeColour = 110, 190, 20
+count = 16
+length = 11.5
+width = 0.26
+
+[narai_needle_star_state_2]
+kit = narai_needle_star_state
+kind = rays
+point = chest
+colour = 232, 255, 120
+edgeColour = 110, 190, 20
+count = 12
+length = 3.4
+width = 0.45
+speed = 1.6
+riseMs = 120
+
+[narai_needle_star_state_3]
+kit = narai_needle_star_state
+kind = glow
+point = chest
+colour = 232, 255, 120
+edgeColour = 110, 190, 20
+startSize = 2.6
+speed = 4
+
+[narai_needle_star_state_4]
+kit = narai_needle_star_state
+kind = crystal
+point = feet
+colour = 232, 255, 120
+edgeColour = 110, 190, 20
+count = 14
+length = 2.2
+width = 0.24
+riseMs = 160
+
+[narai_needle_star_launch_1]
+kit = narai_needle_star_launch
+kind = flash
+point = chest
+colour = 255, 255, 240
+edgeColour = 110, 190, 20
+startSize = 8
+durationMs = 240
+
+[narai_needle_star_launch_2]
+kit = narai_needle_star_launch
+kind = fragments
+point = chest
+colour = 232, 255, 120
+edgeColour = 110, 190, 20
+count = 80
+speed = 30
+spread = 178
+length = 2.2
+width = 0.12
+durationMs = 420
+
+[narai_needle_star_launch_3]
+kit = narai_needle_star_launch
+kind = wave
+point = feet
+colour = 232, 255, 120
+edgeColour = 110, 190, 20
+startSize = 2
+speed = 28
+length = 1.8
+width = 3
+durationMs = 430
+
+[narai_two_tides_launch_1]
+kit = narai_two_tides_launch
+kind = cracks
+point = feet
+colour = 255, 70, 80
+edgeColour = 60, 0, 20
+count = 14
+length = 8
+width = 0.3
+startSize = 0.4
+riseMs = 300
+durationMs = 3400
+
+[narai_two_tides_launch_2]
+kit = narai_two_tides_launch
+kind = rocks
+point = feet
+colour = 176, 164, 150
+edgeColour = 62, 56, 52
+count = 16
+startSize = 0.4
+speed = 9
+spread = 65
+durationMs = 1200
+
+[narai_two_tides_launch_3]
+kit = narai_two_tides_launch
+kind = wave
+point = feet
+colour = 255, 70, 80
+edgeColour = 190, 0, 30
+startSize = 2
+speed = 14
+length = 1.4
+width = 2
+durationMs = 560
+
+[narai_two_tides_ground_1]
+kit = narai_two_tides_ground
+kind = crystal
+point = feet
+colour = 214, 196, 176
+edgeColour = 70, 40, 48
+count = 80
+length = 3.2
+width = 0.8
+riseMs = 70
+durationMs = 620
+fallMs = 340
+travel = 20
+spread = 40
+
+[narai_two_tides_impact_1]
+kit = narai_two_tides_impact
+kind = flash
+point = chest
+colour = 255, 70, 80
+edgeColour = 190, 0, 30
+startSize = 2.8
+durationMs = 200
+
+[narai_two_tides_impact_2]
+kit = narai_two_tides_impact
+kind = rocks
+point = feet
+colour = 176, 164, 150
+edgeColour = 62, 56, 52
+count = 16
+startSize = 0.35
+speed = 9
+spread = 55
+durationMs = 1100
+
+[narai_rage_state_1]
+kit = narai_rage_state
+kind = rays
+point = chest
+colour = 255, 120, 90
+edgeColour = 200, 0, 20
+count = 14
+length = 4.5
+width = 1.1
+speed = 1.2
+riseMs = 500
+
+[narai_rage_state_2]
+kit = narai_rage_state
+kind = flames
+point = shoulders
+colour = 255, 210, 180
+edgeColour = 220, 0, 24
+count = 7
+length = 2.2
+width = 0.7
+clearance = 0.4

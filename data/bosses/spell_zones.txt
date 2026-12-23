@@ -1,0 +1,47 @@
+# Ours. The warnings on the ground.
+
+[narai_long_arms]
+spell = narai_long_arms
+start = beforeLaunch
+leadMs = 900
+leads = true  # Whoever only runs round it runs into the line
+shape = line
+length = 25
+width = 4
+
+[narai_rising_spears]
+spell = narai_rising_spears
+start = launched
+place = target
+shape = circle
+radius = 5
+durationMs = 1600
+endSpell = narai_rising_spears_hit
+
+[narai_cross_of_light]  # Two beams that cross under the target. In the middle both strike
+spell = narai_cross_of_light
+start = launched
+place = target
+shape = line
+length = 30
+width = 4
+count = 2
+durationMs = 1400
+endSpell = narai_cross_of_light_hit
+
+[narai_two_tides_near]  # First out
+spell = narai_two_tides
+start = launched
+shape = circle
+radius = 8
+durationMs = 2000
+endSpell = narai_two_tides_hit
+
+[narai_two_tides_far]  # Then in
+spell = narai_two_tides
+start = launched
+shape = circle
+innerRadius = 8
+radius = 30
+durationMs = 3500
+endSpell = narai_two_tides_hit

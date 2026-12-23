@@ -4,6 +4,7 @@ module engine.client.view.fighter;
 import engine.assets.animation : Bone;
 import engine.assets.model : Attachment, Vertex;
 import engine.client.sounds : SoundingBody;
+import engine.client.view.bodies : BodyChange;
 import engine.client.view.fitting : Fit;
 import engine.client.view.motions : MotionSet;
 import engine.client.view.stage : Look;
@@ -46,6 +47,8 @@ struct Fighter
     uint armour;            /// WoW's number for the material on the chest
     float eyes = 0;                 /// the height that the camera looks from
     float circle = 0;               /// the radius of the circle under it
+    float size = 1;                 /// of the whole body, against its mesh
+    const(BodyChange)[] changes;    /// what an aura makes of it
 
     Fit fit;
     Vec3 bladeTip;                  /// of the main hand's weapon, in the space of the bone that carries it
@@ -107,20 +110,25 @@ struct Fighter
         return SoundingBody(weapons, armour);
     }
 
+    static Mat4 placeAt(Vec3 feet, float hips, float size)
+    {
+        return Mat4.transform(feet, Quat.around(Vec3(0, 0, 1), hips), Vec3(size, size, size));
+    }
+
     /// Where its name belongs, over the head: WoW's point 18, which follows the bones.
-    Vec3 nameAt(Vec3 feet, float hips, const(Mat4)[] matrices) const
+    Vec3 nameAt(Vec3 feet, float hips, const(Mat4)[] matrices, float size = 1) const
     {
         foreach (ref point; attachments)
             if (point.id == 18)
-                return (Mat4.transform(feet, Quat.around(Vec3(0, 0, 1), hips)) * matrices[point.bone]).transformPoint(point.position);
-        return feet + Vec3(0, 0, eyes + 0.4f);
+                return (placeAt(feet, hips, size) * matrices[point.bone]).transformPoint(point.position);
+        return feet + Vec3(0, 0, eyes + 0.4f) * size;
     }
 
     /// The body and what hangs on it, standing there with these bones. Changed: its forearms are something else now.
-    Instance[] instances(Vec3 feet, float hips, const(Mat4)[] matrices, bool changed = false) const
+    Instance[] instances(Vec3 feet, float hips, const(Mat4)[] matrices, bool changed = false, float size = 1, const(Fill)[] other = null) const
     {
-        const place = Mat4.transform(feet, Quat.around(Vec3(0, 0, 1), hips));
-        Instance body_ = {model: model, place: place, shapes: shapes, fills: fills, bones: matrices};
+        const place = placeAt(feet, hips, size);
+        Instance body_ = {model: model, place: place, shapes: shapes, fills: other ? other : fills, bones: matrices};
         Instance[] all = [body_];
         foreach (i, ref thing; attached)
         {

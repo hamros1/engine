@@ -27,8 +27,10 @@ enum ZoneShape : ubyte { circle, line }
     @Ref!SpellDef SpellId spell;
     ZoneStart start;            /// beforeLaunch: during its cast, and gone with it. broken: when its aura is used up
     uint leadMs;                /// beforeLaunch: lies still this long before the cast ends, whatever the target does then
+    bool leads;                 /// ours, beforeLaunch: it lies where the target will be then, if it goes on around the caster as it runs now
     ZoneShape shape;
     float radius = 0;           /// of a circle
+    float innerRadius = 0;      /// launched: whoever is nearer to its middle than this is not inside
     float length = 0, width = 0;    /// of a line. beforeLaunch: it begins at the caster's feet. launched: its middle is under the target
     ZonePlace place;            /// launched: under whose feet
     ubyte count = 1;            /// broken, touchSpell: so many, evenly around the owner. launched: so many lines, evenly turned

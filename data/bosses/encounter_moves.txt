@@ -1,0 +1,58 @@
+# Ours. The rarest first, or the others would leave it no room.
+
+[shell_cross_of_light]
+phase = narai_shell
+order = 1
+spell = narai_cross_of_light
+firstMs = 12000
+everyMs = 19000
+
+[shell_rising_spears]
+phase = narai_shell
+order = 2
+spell = narai_rising_spears
+firstMs = 6000
+everyMs = 11000
+
+[shell_long_arms]
+phase = narai_shell
+order = 3
+spell = narai_long_arms
+firstMs = 2000
+everyMs = 7000
+
+[bare_two_tides]
+phase = narai_bare
+order = 1
+spell = narai_two_tides
+firstMs = 9000
+everyMs = 24000
+
+[bare_cross_of_light]
+phase = narai_bare
+order = 2
+spell = narai_cross_of_light
+firstMs = 15000
+everyMs = 17000
+
+[bare_needle_star]
+phase = narai_bare
+order = 3
+spell = narai_needle_star
+firstMs = 5000
+everyMs = 16000
+within = 12
+
+[bare_rising_spears]
+phase = narai_bare
+order = 4
+spell = narai_rising_spears
+firstMs = 3000
+everyMs = 9000
+
+[bare_long_arms]
+phase = narai_bare
+order = 5
+spell = narai_long_arms
+firstMs = 1000
+everyMs = 5000

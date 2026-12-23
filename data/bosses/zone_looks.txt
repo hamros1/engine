@@ -1,0 +1,13 @@
+# Walls that rise over what is about to strike, so that its edge is seen in a crowd of effects. The colour is the enemy's: get out of it. Ours.
+
+[narai_rising_spears]
+spell = narai_rising_spears
+colour = 255, 60, 90
+walls = 1
+height = 0.7
+
+[narai_two_tides]
+spell = narai_two_tides
+colour = 255, 60, 90
+walls = 1
+height = 0.9

@@ -61,7 +61,8 @@ package struct Number
     }
 
     /// Where it is on the screen now. When it appears it takes the free place nearest to the blow, and keeps that distance.
-    void find(const Mat4 projection, Vec2 window, const Number[] others)
+    /// Top is how much is taken at the upper edge, in pixels.
+    void find(const Mat4 projection, Vec2 window, const Number[] others, float top = 0)
     {
         const seen = projection * Vec4(at.x, at.y, at.z, 1);
         visible = seen.w > 0;
@@ -99,7 +100,7 @@ package struct Number
         }
         middle = from + rest * diagonal;
         middle.x = clamp(middle.x, min(window.x / 2, half.x * diagonal), max(window.x / 2, window.x - half.x * diagonal));
-        middle.y = clamp(middle.y, min(window.y / 2, half.y * diagonal), max(window.y / 2, window.y - half.y * diagonal));
+        middle.y = clamp(middle.y, min(window.y / 2, top + half.y * diagonal), max(window.y / 2, window.y - half.y * diagonal));
     }
 
     /// The star behind a heavy blow. All stars are drawn before all numbers. It flashes, so whoever wants no shaking gets none.

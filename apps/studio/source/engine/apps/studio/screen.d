@@ -23,7 +23,7 @@ import std.conv : text;
 Looks looksOf(const LookTables tables)
 {
     return Looks(tables.spellLooks, tables.classLooks, tables.powerLooks, tables.failureTexts, tables.outcomeTexts, tables.colours,
-        tables.dispelTypes, tables.spellTexts, tables.tooltipTexts, tables.diminishingLooks);
+        tables.dispelTypes, tables.spellTexts, tables.tooltipTexts, tables.diminishingLooks, tables.kindLooks, tables.encounterPhases);
 }
 
 /// The bars that the player changes. They too come from a file of this machine.

@@ -37,10 +37,16 @@ bool faces(const ref Unit unit, const ref Unit other, float arc) @safe
     return dot(normalized(to), forward) >= cos(arc / 2 * PI / 180) - 1e-5f;
 }
 
+/// What the size of these two adds to any reach.
+private float moreReach(const World world, const ref Unit a, const ref Unit b) @safe
+{
+    return world.rules.moreReach(a.class_) + world.rules.moreReach(b.class_);
+}
+
 bool inMeleeReach(const World world, const ref Unit a, const ref Unit b, float more = 0) @safe
 {
     const rules = world.rules.combat;
-    return distance(a, b) <= max(rules.meleeReachMin, 2 * rules.combatReach + rules.meleeReachExtra) + more;
+    return distance(a, b) <= max(rules.meleeReachMin, 2 * rules.combatReach + rules.meleeReachExtra) + more + moreReach(world, a, b);
 }
 
 /// Forwards, sideways or through the air, as it really moved last. Not backwards. WoW: Spell_C_GetMinMaxRange, movement flags 0x100D.
@@ -67,12 +73,12 @@ bool inRange(const World world, const ref Unit caster, const ref Unit target, co
     if (spell.flags.has(SpellFlag.centreRange))
     {
         const gap = distance(caster, target);
-        return gap >= spell.minRange && gap <= rangeOf(world, caster, spell);
+        return gap >= spell.minRange && gap <= rangeOf(world, caster, spell) + moreReach(world, caster, target);
     }
     if (spell.flags.has(SpellFlag.meleeRange))
-        return spell.leapsFrom && distance(caster, target) <= spell.leapsFrom && !limitsOf(world, caster).held && !hasAura(world, caster, AuraKind.grounded)
+        return spell.leapsFrom && distance(caster, target) <= spell.leapsFrom + moreReach(world, caster, target) && !limitsOf(world, caster).held && !hasAura(world, caster, AuraKind.grounded)
             || inMeleeReach(world, caster, target, isRunning(caster) && isRunning(target) ? world.rules.combat.runningReach : 0);
-    return distance(caster, target) <= rangeOf(world, caster, spell) + 2 * world.rules.combat.combatReach;
+    return distance(caster, target) <= rangeOf(world, caster, spell) + 2 * world.rules.combat.combatReach + moreReach(world, caster, target);
 }
 
 /// Is nothing solid between them, and no smoke? Asked from head to head, so the answer is the same both ways.

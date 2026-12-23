@@ -1,7 +1,7 @@
 /// One computer opponent operating its own controls. It gives the same commands as a player and cannot see anybody else's.
 module engine.game.practice;
 
-import engine.game.practiceways : breaksByStep, counters, leftBehind, open, reachOf, seesLine, stuns;
+import engine.game.practiceways : breaksByStep, counters, isDangerous, leftBehind, open, reachOf, ringNow, RingSeen, seesLine, stuns, suitsRing, towards;
 import engine.core.math : length, Vec3;
 import engine.core.random : Random;
 import engine.core.table : Key, Numbered, Ref, Table;
@@ -9,13 +9,14 @@ import engine.core.time : fromMs, Ticks, ticksPerSecond;
 import engine.game.auras : hasAura;
 import engine.game.cast_ : cooldownEnds, whyNot;
 import engine.game.control : Button, MoveInput, moveOf;
-import engine.game.defs : AuraKind, ClassDef, ClassId, EffectKind, SpellDef, SpellFlag, SpellId, Stat;
+import engine.game.defs : AuraKind, ClassDef, ClassId, DisplaceDirection, EffectKind, SpellDef, SpellFlag, SpellId, Stat;
 import engine.game.events : CastFailure;
 import engine.game.forms : buttonsOf, current;
 import engine.game.rules : isSteered, Rules;
 import engine.game.channel : heldBy;
 import engine.game.hit : isOpen;
 import engine.game.marks : marksOn;
+import engine.game.mind : Mind;
 import engine.game.sight : isSmoked;
 import engine.game.space : canSee, distance, limitsOf, mayAttack, mayHelp;
 import engine.game.step : ChooseTalent, Command, StopCasting, UseSpell;
@@ -59,6 +60,7 @@ enum When : ubyte { ready, enemyCasts, enemyClose, enemyFar, hurt, stunned, slow
 private struct Seen
 {
     bool visible, open;
+    RingSeen ring;                  /// of an enemy who learns
     Vec3 position;
     SpellId spell;                  /// what the enemy winds up, if it can hurt
     long elapsed, length;           /// of its bar, in steps
@@ -67,7 +69,7 @@ private struct Seen
     int weakestPercent = 100, friendPercent = 100;
 }
 
-final class Practice
+final class Practice : Mind
 {
     private PracticeDef row;
     private PracticeMoveDef[] moves;
@@ -165,7 +167,7 @@ final class Practice
         const facing = to.x || to.y ? cast(float) atan2(to.y, to.x) : unit.body_.facing;
         Vec3 aside;
         if (seesLine(world, unit, row.reactMs, aside))
-            return steer(self, aside == unit.body_.position ? still(facing) : towards(world, unit.body_.position, aside));
+            return steer(self, aside == unit.body_.position ? still(facing) : towards(world, unit.body_.position, aside, turn));
         const gap = length(to);
         const answers = watch(seen);
         if (unit.isCasting)
@@ -183,6 +185,10 @@ final class Practice
             if (!seen.hurt && !answers)
                 return steer(self, kite(world, unit, held, seen.position, facing, gap));
         auto movement = walk(world, unit, seen, facing, gap);
+        enum float stride = 1;          // ours, yards
+        if (isDangerous(world, unit, row.reactMs, unit.body_.position + Vec3(cos(movement.facing), sin(movement.facing), 0) * stride) && movement.buttons.has(Button.forward))
+            movement = still(facing);   // it waits at the edge
+        const inDanger = gap > world.rules.combat.meleeReachMin && isDangerous(world, unit, row.reactMs, seen.position);
         const wary = hides || flees(world, unit, gap, world.rules.combat.meleeReachMin);
         // After a fake first look for something without a wind-up.
         foreach (anything; feinted ? [false, true] : [true])
@@ -190,6 +196,9 @@ final class Practice
             {
                 const move = PracticeMoveDef(known.id, known.practice, known.order, current(world, unit, known.spell), known.when);
                 const spell = world.rules.spell(move.spell);
+                auto carries = world.rules.displacement(move.spell);
+                if (inDanger && (spell.leapsFrom || carries && carries.direction == DisplaceDirection.towardTarget))
+                    continue;
                 if (spell.flags.has(SpellFlag.tooEarly) || spell.castMs && (!anything || wary && breaksByStep(world.rules, move.spell)) || !fits(world, unit, enemy, seen, move, known.spell, gap, answers))
                     continue;
                 MoveInput travel;
@@ -217,7 +226,7 @@ final class Practice
                 if (reason == CastFailure.moving || reason == CastFailure.notFacing)
                     return steer(self, still(look));        // stand and look first
                 if (whom != enemy && (reason == CastFailure.outOfRange || reason == CastFailure.notInSight) && distance(unit, world.unit(whom)) > spell.minRange)
-                    return steer(self, towards(world, unit.body_.position, world.unit(whom).body_.position));
+                    return steer(self, towards(world, unit.body_.position, world.unit(whom).body_.position, turn));
                 if (reason != CastFailure.none)
                     continue;
                 feinted = false;
@@ -288,6 +297,7 @@ final class Practice
         {
             now.position = target.body_.position;
             now.open = isOpen(world, target);
+            now.ring = ringNow(world, target);
             if (target.isCasting && world.rules.isHarmful(target.cast_.spell))
             {
                 now.spell = target.cast_.spell;
@@ -346,6 +356,8 @@ final class Practice
         const ref PracticeMoveDef move, SpellId baseSpell, float gap, bool answers) const
     {
         const close = gap <= world.rules.combat.meleeReachMin;
+        if (!suitsRing(world.rules, seen.ring, seen.open, move.spell))
+            return false;
         Vec3 left;
         if (leftBehind(world, unit, move.spell, left))      // go back when it helps
             return seen.stunned && hasAura(world, unit, AuraKind.stun) || seen.hurt && length(left - unit.body_.position) > 8;     // ours, yards
@@ -416,18 +428,18 @@ final class Practice
             hides = findShelter(world, at, seen, spent < seen.length ? speed * (seen.length - spent) / ticksPerSecond : 0);
         }
         if (hides)
-            return length(shelter - at) < speed / ticksPerSecond ? stand : towards(world, at, shelter);
+            return length(shelter - at) < speed / ticksPerSecond ? stand : towards(world, at, shelter, turn);
 
         const eyes = Vec3(0, 0, world.rules.movement.bodyHeight);
         const clear = world.map.isClear(at + eyes, seen.position + eyes) && !isSmoked(world, at, seen.position);
         if (!clear)
-            return towards(world, at, seen.position);
+            return towards(world, at, seen.position, turn);
         if (melee)
             return walkUp(world, at, seen.position, facing, gap);
         if (gap > farthest(world.rules) - reach)
-            return towards(world, at, seen.position);
+            return towards(world, at, seen.position, turn);
         if (flees(world, unit, gap, 2 * reach))
-            return towards(world, at, at + (at - seen.position));
+            return towards(world, at, at + (at - seen.position), turn);
         return stand;
     }
 
@@ -435,7 +447,7 @@ final class Practice
     private MoveInput walkUp(const World world, Vec3 at, Vec3 enemy, float facing, float gap)
     {
         const near = max(1.0f, world.rules.combat.meleeReachMin - world.rules.movement.runSpeed * row.reactMs / 1000);
-        return gap > near ? towards(world, at, enemy) : still(facing);
+        return gap > near ? towards(world, at, enemy, turn) : still(facing);
     }
 
     /// Whoever fights from afar runs from a neighbour, unless something holds it.
@@ -471,30 +483,5 @@ final class Practice
                 }
             }
         return false;
-    }
-
-    /// Straight ahead, or along whatever stands in the way.
-    private MoveInput towards(const World world, Vec3 at, Vec3 goal)
-    {
-        enum look = 3.0f;           // ours, yards
-        Vec3 way = goal - at;
-        way.z = 0;
-        const far = length(way);
-        const heading = cast(float) atan2(way.y, way.x);
-        MoveInput result = {facing: heading};
-        result.buttons.add(Button.forward);
-        const step = far < look ? far : look;
-        foreach (i; 0 .. 7)
-            foreach (side; [turn, -turn])
-            {
-                const angle = heading + side * i * PI / 8;
-                if (!open(world, at, at + Vec3(cos(angle), sin(angle), 0) * step))
-                    continue;
-                if (i)
-                    turn = side;
-                result.facing = cast(float) angle;
-                return result;
-            }
-        return result;
     }
 }

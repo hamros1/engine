@@ -1,0 +1,5 @@
+# Ours. How much wider than a person they are, in yards.
+
+[narai]
+class = narai
+reach = 2.5

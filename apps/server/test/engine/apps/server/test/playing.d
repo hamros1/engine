@@ -61,7 +61,8 @@ private void play(const Content content)
     const identity = developmentIdentity(folder.path);
     const pin = certificateFingerprint(identity.certificatePem);
     auto house = new House(0, identity, 1, content);
-    auto one = Player(house.port, pin, "Erna/mage"), other = Player(house.port, pin, "Bo/rogue"), stranger = Player(house.port, pin, "Eve/queen");
+    auto one = Player(house.port, pin, "Erna/mage"), other = Player(house.port, pin, "Bo/rogue"), stranger = Player(house.port, pin, "Eve/queen"),
+        beast = Player(house.port, pin, "Eva/narai");      // a creature's class is nobody's to play
     const clock = Clock.started;
     bool asked;
     while (clock.seconds < 5 && !one.got(Opcode.castAnswer))
@@ -70,6 +71,7 @@ private void play(const Content content)
         one.read();
         other.read();
         stranger.read();
+        beast.read();
         if (!asked && one.got(Opcode.snapshot))
         {
             asked = true;
@@ -80,6 +82,7 @@ private void play(const Content content)
     assert(one.got(Opcode.welcome) == 1 && one.got(Opcode.enterArea) == 1 && other.got(Opcode.spawnUnit) == 2);
     assert(one.got(Opcode.castAnswer) == 1 && house.running == 1);
     assert(stranger.last.op == Opcode.refused && decode!Refused(stranger.last.body_).reason == RefusedReason.badTicket);
+    assert(beast.last.op == Opcode.refused && decode!Refused(beast.last.body_).reason == RefusedReason.badTicket);
     house.close();
     foreach (_; 0 .. 20)
     {

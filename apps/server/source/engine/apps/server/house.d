@@ -11,7 +11,7 @@ import engine.protocol.messages : RefusedReason;
 import engine.server.area : AreaDef;
 import engine.server.gate : Admission, Gate, GateRules;
 import engine.server.matches : Character, Matches, MatchPlan;
-import std.algorithm : all, countUntil, findSplit;
+import std.algorithm : all, any, countUntil, findSplit;
 import std.ascii : isAlpha;
 
 private struct ServerTables
@@ -82,7 +82,8 @@ final class House
     {
         const parts = (cast(const(char)[]) ticket).findSplit("/");
         const class_ = classes.countUntil(parts[2]);
-        if (parts[0].length < 2 || parts[0].length > 12 || !parts[0].all!isAlpha || class_ < 0)
+        if (parts[0].length < 2 || parts[0].length > 12 || !parts[0].all!isAlpha || class_ < 0
+            || tables.creatures.any!((ref const row) => row.class_ == tables.classes[class_].id))
             return Admission(false, 0, RefusedReason.badTicket);
         const account = stableHash(parts[0]);
         characters[account] = Character(parts[0].idup, tables.classes[class_].id, highest);

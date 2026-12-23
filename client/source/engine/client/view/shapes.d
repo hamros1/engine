@@ -61,6 +61,22 @@ void bodyShape(ref EffectVertex[] vertices, const ref State s, const Points poin
             crystal(vertices, *row, i % 2 ? points.leftShoulder : points.shoulder, axis, scale, s.light, s.fade);
         }
     }
+    else if (row.kind == Kind.crystal && row.point == Point.head)
+    {
+        if (!points.shouldersFound)
+            return;
+        // Horns in pairs. Each goes outwards and back first, and then turns up and ahead.
+        const across = normalized(points.leftShoulder - points.shoulder, Vec3(0, 1, 0));
+        const ahead = normalized(points.place.transformPoint(Vec3(1, 0, 0)) - points.feet, Vec3(1, 0, 0));
+        foreach (i; 0 .. row.count)
+        {
+            const outward = across * (i % 2 ? 1f : -1f), less = 1 - 0.3f * (i / 2);
+            const first = normalized(outward + up * (0.35f + 0.5f * (i / 2)) - ahead * 0.35f), next = normalized(outward * 0.25f + up + ahead * 0.45f);
+            const base = points.head + outward * (row.width * 0.3f) - up * (0.35f * row.length * (i / 2) * 0.4f);
+            crystal(vertices, *row, base, first, scale * less, s.light, s.fade);
+            crystal(vertices, *row, base + first * (row.length * 0.72f * scale * less), next, scale * less * 0.95f, s.light, s.fade);
+        }
+    }
     else if (row.kind == Kind.crystal && row.point == Point.forearms)
     {
         if (!points.shouldersFound)

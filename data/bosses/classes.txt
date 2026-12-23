@@ -1,0 +1,5 @@
+# Creatures that only the computer plays. Each has a row in creatures. All ours.
+
+[narai]
+id = 13
+power = pressure  # It never has any

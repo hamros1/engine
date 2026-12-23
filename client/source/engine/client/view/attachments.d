@@ -8,7 +8,7 @@ import engine.core.math : Mat4, Vec3;
 
 struct Points
 {
-    Vec3 chest, shoulder, elbow, hand, tip, leftHand, feet;
+    Vec3 chest, shoulder, elbow, hand, tip, leftHand, feet, head;
     Vec3[2] knees, ankles;
     Vec3[2] lifted;             /// the ankles themselves, off the ground too
     Vec3 waist, leftShoulder, leftElbow;
@@ -65,6 +65,9 @@ Points pointsOf(const Bone[] bones, const Attachment[] points, uint main, uint o
                 result.shoulder = (place * matrices[shoulder]).transformPoint(bones[shoulder].pivot);
         }
     }
+    const skull = bones.find(BoneRole.head);
+    enum float crown = 0.17f;       // ours, yards from the neck's end to where a horn begins
+    result.head = skull < 0 ? result.feet : (place * matrices[skull]).transformPoint(bones[skull].pivot + Vec3(0, 0, crown));
     const waist = bones.find(BoneRole.waist);
     if (waist >= 0)
     {

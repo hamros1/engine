@@ -2,7 +2,7 @@
 module engine.game.effects;
 
 import engine.core.time : fromMs;
-import engine.game.auras : endsCast, removeAura, removeAuras;
+import engine.game.auras : endsCast, hasAura, removeAura, removeAuras;
 import engine.game.cast_ : stopCast;
 import engine.game.combat : leaveCombat;
 import engine.game.damage : apply, Hit;
@@ -97,7 +97,8 @@ void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell
             break;
         case EffectKind.swapPlaces:
             import engine.game.places : swapPlaces;
-            swapPlaces(caster, target);
+            if (!hasAura(world, target, AuraKind.unmoved))
+                swapPlaces(caster, target);
             break;
         case EffectKind.spendAura:
             spendAura(world, caster, target, effect);

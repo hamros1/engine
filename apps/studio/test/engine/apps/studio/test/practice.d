@@ -227,7 +227,7 @@ unittest // O stops it, and a rematch begins with nothing seen.
     partner.fights = false;
     run(w, partner, 2);
     assert(!w.unit(other).isCasting && w.unit(other).body_.direction == Vec3.init);
-    partner.practice.reset();
+    partner.mind.reset();
     partner.fights = true;
     w = duel(melee);
     run(w, partner, 18);
@@ -298,7 +298,7 @@ unittest // R forgets both the visible error and the last notice. The next match
         const content = Content.named("../..", "free");
         const rows = content.load!LookTables;
         auto w = duel(melee, 1, caster);
-        auto practice = drill(w, 4).practice;
+        auto practice = drill(w, 4).mind;
         auto hud = hudOf(rows, content);
         hud.resize(1280, 768, testFonts(rows));
         auto speaker = new Speaker(new Mixer, rows.sounds, rows.soundGroups, new SoundData[][](rows.sounds.length));

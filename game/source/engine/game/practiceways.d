@@ -3,13 +3,16 @@ module engine.game.practiceways;
 
 import engine.core.math : dot, length, normalized, Vec3;
 import engine.core.time : fromMs;
+import engine.game.auras : hasAura;
+import engine.game.control : Button, MoveInput;
 import engine.game.defs : AuraKind, CastBreak, Shape, SpellId, ZoneShape, ZoneStart;
+import engine.game.lessons : learntBy, lessonOf;
 import engine.game.rules : Rules;
 import engine.game.unit : Unit;
 import engine.game.world : World;
 import engine.game.zones : inside;
 import std.algorithm : any, max;
-import std.math : cos, sin;
+import std.math : atan2, cos, PI, sin;
 
 /// Room for the body, also along a wall that it touches, above what it can step on.
 package bool open(const World world, Vec3 from, Vec3 to)
@@ -59,6 +62,13 @@ package float reachOf(const Rules rules, SpellId spell)
     return far ? far : float.max;
 }
 
+/// Will something strike there that an enemy has laid down, and has it been there long enough to be seen?
+package bool isDangerous(const World world, const ref Unit unit, uint reactMs, Vec3 at)
+{
+    return world.zones.any!((ref const zone) => zone.side != unit.side && world.now - zone.begins >= fromMs(reactMs)
+        && world.rules.zone(zone.def).endSpell && inside(world.rules.zone(zone.def), zone, at));
+}
+
 /// Does an enemy's line lie there, and has it had the time to see that? Then the nearest way out, or this place until it is over.
 package bool seesLine(const World world, const ref Unit unit, uint reactMs, out Vec3 aside)
 {
@@ -72,7 +82,20 @@ package bool seesLine(const World world, const ref Unit unit, uint reactMs, out 
         if (def.shape != ZoneShape.line)
         {
             const way = Vec3(at.x - zone.at.x, at.y - zone.at.y, 0);
-            aside = zone.at + (length(way) > 0 ? way / length(way) : Vec3(1, 0, 0)) * (def.radius + margin);
+            const outwards = length(way) > 0 ? way / length(way) : Vec3(1, 0, 0);
+            foreach (turned; [0.0f, 0.7f, -0.7f, 1.4f, -1.4f, 2.1f, -2.1f, 2.8f])       // ours, radians: the shortest way out that is free
+            {
+                aside = zone.at + Vec3(outwards.x * cos(turned) - outwards.y * sin(turned), outwards.x * sin(turned) + outwards.y * cos(turned), 0) * (def.radius + margin);
+                if (open(world, at, aside))
+                    break;
+            }
+            if (def.innerRadius && (length(way) * 2 < def.innerRadius + def.radius || !open(world, at, aside)))     // out of a ring to the inside
+            {
+                aside = zone.at + outwards * (def.innerRadius - margin);
+                if (world.zones.any!((ref const first) => first.side != unit.side && first.ends < zone.ends && world.rules.zone(first.def).endSpell
+                    && inside(world.rules.zone(first.def), first, aside)))
+                    aside = zone.at + outwards * (def.innerRadius + margin);       // as soon as it is free there
+            }
             if (inside(def, zone, at) && open(world, at, aside))
                 return true;
             continue;
@@ -97,9 +120,77 @@ package bool seesLine(const World world, const ref Unit unit, uint reactMs, out 
     return false;
 }
 
+/// The ring of somebody who learns, as it looked at one moment.
+package struct RingSeen
+{
+    bool learns, full, guarded;     /// guarded: it waits for a blow to answer, or winds that up
+    SpellId knows;
+    ubyte teeth;
+}
+
+package RingSeen ringNow(const World world, const ref Unit target)
+{
+    RingSeen seen = {learns: lessonOf(world, target) !is null};
+    if (!seen.learns)
+        return seen;
+    seen.guarded = hasAura(world, target, AuraKind.counter) || target.isCasting && counters(world.rules, target.cast_.spell);
+    if (const knows = learntBy(world, target))
+    {
+        seen.knows = knows.spell;
+        seen.teeth = knows.stacks;
+        seen.full = knows.stacks >= world.rules.spell(knows.spell).maxStacks;
+    }
+    return seen;
+}
+
+/// Against somebody who learns: fill its ring with one kind, break it with a stun or with another kind, and keep the great blow for the opening.
+package bool suitsRing(const Rules rules, const RingSeen ring, bool isOpen, SpellId spell)
+{
+    if (!ring.learns || !rules.isHarmful(spell) && !rules.zonesOf(spell).length || isOpen)
+        return true;
+    SpellId kind;
+    foreach (ref row; rules.tables.spellKinds)
+        if (row.kind && rules.strikesWith(spell, row.spell))
+            foreach (ref lesson; rules.tables.lessonKinds)
+                if (lesson.id == row.kind)
+                    kind = lesson.learnt;
+    if (ring.guarded)
+        return false;
+    const great = rules.spell(spell).openFactor > 1 || rules.zonesOf(spell).any!(z => z.endSpell && rules.spell(z.endSpell).openFactor > 1);
+    if (ring.full)
+        return stuns(rules, spell) || !great && kind != ring.knows;
+    enum worth = 2;             // ours, teeth: with fewer it would rather begin again than wait
+    return !great && !stuns(rules, spell) && (ring.teeth < worth || !kind || kind == ring.knows);
+}
+
 /// Does this spell stun an enemy, at once or with the last spell of its place?
 package bool stuns(const Rules rules, SpellId spell)
 {
     return rules.effectsOf(spell).any!(e => e.aura == AuraKind.stun && e.targets.shape != Shape.caster)
         || rules.zonesOf(spell).any!(z => z.endSpell && rules.effectsOf(z.endSpell).any!(e => e.aura == AuraKind.stun));
+}
+
+/// Straight ahead, or along whatever stands in the way. Turn is the side on which it walked around the last thing, 1 or -1.
+package MoveInput towards(const World world, Vec3 at, Vec3 goal, ref int turn)
+{
+    enum look = 3.0f;           // ours, yards
+    Vec3 way = goal - at;
+    way.z = 0;
+    const far = length(way);
+    const heading = cast(float) atan2(way.y, way.x);
+    MoveInput result = {facing: heading};
+    result.buttons.add(Button.forward);
+    const step = far < look ? far : look;
+    foreach (i; 0 .. 7)
+        foreach (side; [turn, -turn])
+        {
+            const angle = heading + side * i * PI / 8;
+            if (!open(world, at, at + Vec3(cos(angle), sin(angle), 0) * step))
+                continue;
+            if (i)
+                turn = side;
+            result.facing = cast(float) angle;
+            return result;
+        }
+    return result;
 }

@@ -1,0 +1,37 @@
+# Ours. The kinds of attack that can be learnt. How each looks on the ring is in kind_looks.
+
+[blades]
+id = 1
+learnt = learnt_blades
+
+[whip]
+id = 2
+learnt = learnt_whip
+
+[drill]
+id = 3
+learnt = learnt_drill
+
+[fist]
+id = 4
+learnt = learnt_fist
+
+[rocket]
+id = 5
+learnt = learnt_rocket
+
+[heat]
+id = 6
+learnt = learnt_heat
+
+[shot]
+id = 7
+learnt = learnt_shot
+
+[beam]
+id = 8
+learnt = learnt_beam
+
+[burst]
+id = 9
+learnt = learnt_burst

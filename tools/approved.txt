@@ -28,6 +28,7 @@ curse_caster
 psychic_caster
 curse_healer
 psychic_support
+narai               # a creature: the boss that learns. For the trial of PLANS.md section 15, chosen by us on 22 December 2026 while the user was away and not yet confirmed
 
 [spells]            # all of them from WoW 3.3.5a
 fireball
@@ -302,6 +303,31 @@ curse_small_circle
 curse_marked_step
 curse_two_chains
 importance = 5
+# The boss that learns, PLANS.md section 15. Chosen by us on 22 December 2026 while the user was away, and not yet confirmed
+narai_ring
+narai_gap
+narai_broken
+learnt_blades
+learnt_whip
+learnt_drill
+learnt_fist
+learnt_rocket
+learnt_heat
+learnt_shot
+learnt_beam
+learnt_burst
+narai_long_arms
+narai_rising_spears
+narai_rising_spears_hit
+narai_cross_of_light
+narai_cross_of_light_hit
+narai_needle_star
+narai_needle_star_hit
+narai_two_tides
+narai_two_tides_hit
+narai_change
+narai_bare
+narai_rage
 
 [long files]        # longer than 500 lines. They may only shrink
 apps/rehearse/test/engine/apps/rehearse/test/world.d 1746

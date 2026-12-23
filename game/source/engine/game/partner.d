@@ -1,7 +1,7 @@
-/// A unit that the computer plays: whom it fights, and how. Without a practice row it walks up and tries a random legal attack.
+/// A unit that the computer plays: whom it fights, and how. Without a mind it walks up and tries a random legal attack.
 module engine.game.partner;
 
-import engine.game.practice : Practice;
+import engine.game.mind : Mind;
 import engine.core.math : length, Vec3;
 import engine.core.random : Random;
 import engine.game.cast_ : whyNot;
@@ -17,7 +17,7 @@ import std.math : atan2;
 struct Partner
 {
     bool fights;                        /// otherwise it only stands there
-    Practice practice;
+    Mind mind;
     private Random random = Random(7);
 
     private UnitId enemy;
@@ -26,8 +26,8 @@ struct Partner
     void reset()
     {
         enemy = UnitId.init;
-        if (practice)
-            practice.reset();
+        if (mind)
+            mind.reset();
     }
 
     /// What it does in this step, against whom it finds. It stays with that one until somebody else is less than half as far.
@@ -54,8 +54,8 @@ struct Partner
     /// The same against this enemy.
     Command[] think(const World world, UnitId self, UnitId enemy)
     {
-        if (practice)
-            return practice.think(world, self, enemy, fights);
+        if (mind)
+            return mind.think(world, self, enemy, fights);
         const unit = world.unit(self), other = world.unit(enemy);
         if (!unit.alive)
             return null;

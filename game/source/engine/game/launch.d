@@ -331,6 +331,7 @@ private Projectile[] aim(World world, const ref Unit caster, const ref SpellDef 
 private bool reaches(const World world, const ref SpellEffectDef effect, const ref Unit caster, UnitId target,
     const ref Unit unit) @safe
 {
+    const radius = effect.targets.radius + world.rules.moreReach(unit.class_);      // whoever is wide is reached from further away
     final switch (effect.targets.shape)
     {
         case Shape.caster:
@@ -338,7 +339,7 @@ private bool reaches(const World world, const ref SpellEffectDef effect, const r
         case Shape.target:
             return unit.id == target && mayAttack(caster, unit);
         case Shape.line:
-            return mayAttack(caster, unit) && isOnWay(world, effect, caster, target, unit) && distance(caster, unit) <= min(effect.targets.radius, sightOf(world, caster))
+            return mayAttack(caster, unit) && isOnWay(world, effect, caster, target, unit) && distance(caster, unit) <= min(radius, sightOf(world, caster))
                 && isClear(world, caster, unit);
         case Shape.ally:
             return unit.id == target && mayHelp(caster, unit);
@@ -349,12 +350,12 @@ private bool reaches(const World world, const ref SpellEffectDef effect, const r
             import engine.game.zones : inZoneOf, isAloft;
             return mayAttack(caster, unit) && inZoneOf(world, caster.id, effect.spell, unit) && !isAloft(world, unit) && isClear(world, caster, unit);
         case Shape.ahead:
-            return mayAttack(caster, unit) && distance(caster, unit) <= min(effect.targets.radius, sightOf(world, caster))
+            return mayAttack(caster, unit) && distance(caster, unit) <= min(radius, sightOf(world, caster))
                 && faces(caster, unit, world.rules.combat.castArc) && isClear(world, caster, unit);
         case Shape.circle:
             const gap = distance(caster, unit);
             return mayAttack(caster, unit) && (!effect.targets.looking || faces(unit, caster, world.rules.combat.castArc))
-                && gap <= min(effect.targets.radius, sightOf(world, caster)) && gap >= effect.targets.innerRadius
+                && gap <= min(radius, sightOf(world, caster)) && gap >= effect.targets.innerRadius
                 && isClear(world, caster, unit);
     }
 }
