@@ -1923,3 +1923,78 @@ All numbers but Counter-hack's are ours. **Removed:** Frenzy and Second Engine. 
 | Psychic support | 45 | 45 | 7,400 to 8,600, 46 to 62 s |
 
 **New key:** `insteadOf` of an `overrides` effect. Widened: `missiles` may all fly at one target, a `periodic` proc may ask for an aura that heals. Spells 375 to 398, tags 69 to 71.
+
+## 37. Page: Awakening, vows sworn in calm, and heavier pictures (proposal, not agreed)
+
+The user, 23 December 2026: "Just add more to their kit and make them hit harder and play revolves proccing hard"; "you dont have enough time to pick your Vow and its not clear what to take [...] Maybe something thats not just in arena"; "The other classes also need the texture overlays"; "What about the high quality spell animations?" The direction was approved the same day. Names and numbers wait. All numbers are ours. The scenes from anime are from memory and get looked up before building.
+
+### A. Awakening, for every spec
+
+- **The second lit button that you use in a round awakens you for 10 s.** Not the third, as first suggested: measured, most specs use one or two in a whole duel.
+- At that moment slows and roots on you end. While it lasts all your procs come twice as often, and one ability becomes something else. Lit buttons used meanwhile do not count towards the next.
+- Two marks at your health show how near you are. The enemy sees them too.
+
+| Spec | While awakened | After |
+|---|---|---|
+| Living weapon, melee | **Slash** hits everybody within 8 yards for 14,000 (9,000 on one today) | Gotou, *Parasyte* |
+| Living weapon, caster | **Shard** is three of 10,000 (one of 16,000) | Touka, *Tokyo Ghoul* |
+| Living weapon, healer | **Graft** grows on every friend within 30 yards | Katsuyu heals a whole village, *Naruto* |
+| Machine, melee | **Strike** also fires three shells of 5,000 (9,000) | *Mobile Suit Gundam* |
+| Machine, caster | **Overload** has no cast and no cooldown | *Ghost in the Shell* |
+| Curse user, melee | Every **Cut** is a Black Spark | The zone after a Black Flash, *Jujutsu Kaisen* |
+| Curse user, caster | **Hex** strikes twice for 18,000 and leaves two marks (once) | Geto's Uzumaki, *Jujutsu Kaisen* |
+| Curse user, healer | **Mend** needs no cast and leaves the Ward | Yuta heals others, *Jujutsu Kaisen* |
+| Psychic, caster | **Debris** throws three pieces of 17,000 for the price of one | Mob at 100%, *Mob Psycho 100* |
+| Psychic, support | **Pulse** strikes and heals everybody within 10 yards of the enemy | Accelerator, *A Certain Magical Index* |
+
+**More procs:** Crystal Rain and Chambered 25% instead of 15%, Rebirth 20% instead of 10%, Zero Day 35% instead of 25%. Nothing gets weaker.
+**The second talent row opens after 10 s and the third after 20 s,** instead of 20 and 40: most duels are over before the third.
+
+### B. Vows, sworn in calm
+
+- **One vow, chosen on the character screen or in the window of talents,** whenever you are not in a match, a mission or a fight. No time limit. It is saved with your character and counts everywhere: arena, bosses, missions. The first time you have none, and the game says so once.
+- The three cards and the keys Z, X and C go. The break between rounds is 8 s instead of 15.
+- The enemy sees the mark of your vow on your frame, as today.
+
+| Vow | You give up | You get |
+|---|---|---|
+| **Blood** | Each lit button costs 4% of your health; it cannot kill you | Lit buttons do 40% more |
+| **Standing** | Dash | 20% more damage and healing, and nothing throws or pulls you |
+| **Late** | 10% damage in the first 10 s of a round or fight | 25% more after that |
+| **Open** | Enemies see your cooldowns | Your cooldowns are 25% shorter |
+| **Empty** | Your ultimate | You run 15% faster, and stuns, roots and slows on you last half as long |
+
+Standing takes the place of Rooted, and Empty is new. Unturned, the pairs of vows and the choice between rounds are dropped. The three extensions on the branch `vows` wait for a page of their own.
+
+### C. Pictures on both sides of the body
+
+| Spec | What stands there | It fills with |
+|---|---|---|
+| Living weapon, caster | Wings of blue crystal, a feather for each growth | Growths |
+| Living weapon, healer | A bud of flesh that opens leaf by leaf and flowers when full | Growths |
+| Curse user, all three | Five paper charms with nails; one catches black fire for each mark, all five burn together | Marks on your target |
+| Psychic, caster | Five stones that float and tremble | Pieces of rubble |
+| Psychic, support | Broken mirrors that fill with light | What Shield has kept |
+
+All drawn by code. While you are awakened, the picture of every spec doubles in size and burns in its own colour.
+
+### D. One signature ability for each of the eight thin specs
+
+Its own body movement, camera and effect from wind-up to aftermath, made for this ability and used by no other. When it hits and what it does stay the same.
+
+| Spec | Ability | What you see |
+|---|---|---|
+| Curse user, melee | **Execute** | They walk past, the blade clicks shut, and only then all lines open |
+| Curse user, caster | **Command** | A giant mouth opens behind them and says the word |
+| Curse user, healer | **Detonate** | Every mark tears loose and hangs in the air before it bursts |
+| Psychic, caster | **Meteor** | The arm pulls the sky down and a shadow grows over the enemy |
+| Psychic, support | **Push** | Everything stops for a blink, then all arrows turn round |
+| Machine, caster | **Overload** | The world becomes green wire for a blink, and the enemy's outline breaks |
+| Living weapon, caster | **Beam** | The chest splits open, the light is sucked in, then it fires |
+| Living weapon, healer | **Regrow** | Flesh closes over the friend and bursts off again, whole |
+
+### Order and new names
+
+A first, and you play it. Then C and D together, then B.
+**Names in rows:** `awakening`, `awakening_step`, an awakened form for each of the ten abilities (`..._awakened`), `standing_vow`, `empty_vow`. **New key:** `steps` of a lit form, which counts towards Awakening. **New values of `sides`:** `feathers`, `bud`, `charms`, `stones`, `mirrors`. One new column for the vow of a character in the database.
+**Watch:** Awakening could decide every round for whoever gets it first. If so, the other side gets a step when somebody awakens; nothing is made weaker.
