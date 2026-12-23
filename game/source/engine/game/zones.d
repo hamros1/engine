@@ -8,6 +8,7 @@ import engine.game.defs;
 import engine.game.events : CastFailed, ZoneTaken;
 import engine.game.forms : cooldownKey;
 import engine.game.launch : startCooldown, trigger;
+import engine.game.leading : aheadOf;
 import engine.game.sweep : sweep;
 import engine.game.unit;
 import engine.game.world : World;
@@ -429,7 +430,8 @@ private void followCast(World world, ref Unit caster)
             world.emit(CastFailed(caster.id, cast_.spell, reason, cast_.request));
             return;
         }
-        const way = world.unit(cast_.target).body_.position - caster.body_.position;
+        const target = &world.unit(cast_.target);
+        const way = (def.leads ? aheadOf(caster.body_.position, target.body_, caster.cast_.ends - world.now) : target.body_.position) - caster.body_.position;
         Zone zone = {id: ++world.lastZoneId, def: def.id, owner: caster.id, side: caster.side, at: caster.body_.position,
             facing: way.x || way.y ? atan2(way.y, way.x) : caster.body_.facing, begins: world.now, ends: cast_.ends + fromMs(1)};
         world.zones ~= zone;

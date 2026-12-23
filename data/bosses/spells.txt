@@ -148,3 +148,8 @@ flags = clearsImmune, cannotCancel
 id = 330
 schools = physical
 flags = cannotCancel
+
+[narai_rage]  # When the fight has lasted too long, see encounter_rages. Until the end
+id = 331
+schools = physical
+flags = cannotCancel

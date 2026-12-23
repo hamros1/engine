@@ -27,3 +27,7 @@ spell = narai_two_tides
 [narai_change]
 class = narai
 spell = narai_change
+
+[narai_rage]
+class = narai
+spell = narai_rage

@@ -152,3 +152,19 @@ aura = modStat
 stat = runBonus
 min = 25
 max = 25
+
+[narai_rage_1]
+spell = narai_rage
+kind = applyAura
+aura = modDamageDonePercent
+schools = physical, holy, fire, nature, frost, shadow, arcane
+min = 100
+max = 100
+
+[narai_rage_2]
+spell = narai_rage
+kind = applyAura
+aura = modStat
+stat = runBonus
+min = 40
+max = 40

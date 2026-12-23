@@ -282,7 +282,7 @@ Every encounter has a headless test that engages, wipes and wins. After a wipe, 
 | `class_spells` | `SkillLineAbility` | Who learns what, and which rank replaces which |
 | `forms` | `SpellShapeshiftForm` | Stealth and stances; action bar, preset spells |
 | `creatures`, `creature_levels`, `creature_ranks`, `creature_abilities` | Server side† | A harder difficulty lists only what changes. Built so far: `creatures`, a class that only the computer plays and how much wider than a person it is |
-| `encounter_phases`, `encounter_moves` | `creature_spell_list` of CMaNGOS† | Ours: what a creature does, and when. See "Whoever learns" |
+| `encounter_phases`, `encounter_moves`, `encounter_rages` | `creature_spell_list` of CMaNGOS† | Ours: what a creature does, and when. See "Whoever learns" |
 | `lesson_kinds`, `spell_kinds`, `lessons` | None | Ours: what somebody can learn from the blows they take |
 | `spawn_points`, `spawn_groups` | Server side† | One system for single spawns, packs, pools and patrols |
 | `maps`, `zones` | `Map`, `AreaTable` | "Zone" is a named part of a map. An **area** is always the server's unit of simulation |
@@ -654,9 +654,12 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
 - **A full ring breaks** by a blow of another kind (aura `gap`) or by a stun (`broken`, the longer one). Both are stuns that the unit gives itself, so everything that holds for a stunned enemy holds here too: great blows count twice, casts stop, and the ring is empty.
   On a ring that is not full a stun does only its damage. Bleeding and poison teach nothing and are not held back; a held spell does teach.
 - **`mechanicImmunity`** (WoW's aura 77) keeps off stuns, roots, slows and silences by their mechanic. **`unmoved`** (ours): nothing pulls, throws or carries the unit.
-- **`reach` in `creatures`** counts in both directions, for blows, ranges and where a leap ends. `innerRadius` in `spell_zones` leaves the middle of a circle free. A `counter` may set off a spell that hurts everybody around its unit.
+- **`reach` in `creatures`** counts in both directions, for blows, ranges and where a leap ends. A circle, a cone or a line around an attacker finds it from so much further away too; places on the ground ask only where its feet are. `innerRadius` in `spell_zones` leaves the middle of a circle free. A `counter` may set off a spell that hurts everybody around its unit.
 - **A creature's mind** (`encounter.d`) is rows. A phase begins at a share of its health, never goes back, and may begin with a spell of its own; that waits for the end of an opening. In a phase the first move by `order` that is due and possible is used, one at a time.
-  The next waits until its cast is over and what it laid on the ground has struck. It gives the same commands as a player. No script and no name of a boss in code. CMaNGOS does the same with `UpdateSpellLists`.
+  The next waits until its cast is over and what it laid on the ground has struck. Without a clear sight of its enemy it walks until it has one. What begins a phase is pressed again until it has gone off.
+  **`encounter_rages`:** after so long it uses an aura on itself that stays, whatever the phase.
+- **`leads` in `spell_zones`** (`beforeLaunch`): the line lies where its target will be at the launch if that goes on round the caster as it runs now. Whoever only runs round is hit, and whoever stops or turns when it appears is not.
+- A creature's mind gives the same commands as a player. No script and no name of a boss in code. CMaNGOS does the same with `UpdateSpellLists`.
 - A match ends as every other. A server turns away a ticket that names a creature's class.
 
 ## Damage-earned power (ours, step 4d1)

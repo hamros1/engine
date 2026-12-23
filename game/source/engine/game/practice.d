@@ -1,7 +1,7 @@
 /// One computer opponent operating its own controls. It gives the same commands as a player and cannot see anybody else's.
 module engine.game.practice;
 
-import engine.game.practiceways : breaksByStep, counters, isDangerous, leftBehind, open, reachOf, seesLine, stuns, suitsRing, towards;
+import engine.game.practiceways : breaksByStep, counters, isDangerous, leftBehind, open, reachOf, ringNow, RingSeen, seesLine, stuns, suitsRing, towards;
 import engine.core.math : length, Vec3;
 import engine.core.random : Random;
 import engine.core.table : Key, Numbered, Ref, Table;
@@ -60,6 +60,7 @@ enum When : ubyte { ready, enemyCasts, enemyClose, enemyFar, hurt, stunned, slow
 private struct Seen
 {
     bool visible, open;
+    RingSeen ring;                  /// of an enemy who learns
     Vec3 position;
     SpellId spell;                  /// what the enemy winds up, if it can hurt
     long elapsed, length;           /// of its bar, in steps
@@ -296,6 +297,7 @@ final class Practice : Mind
         {
             now.position = target.body_.position;
             now.open = isOpen(world, target);
+            now.ring = ringNow(world, target);
             if (target.isCasting && world.rules.isHarmful(target.cast_.spell))
             {
                 now.spell = target.cast_.spell;
@@ -354,7 +356,7 @@ final class Practice : Mind
         const ref PracticeMoveDef move, SpellId baseSpell, float gap, bool answers) const
     {
         const close = gap <= world.rules.combat.meleeReachMin;
-        if (!suitsRing(world, world.unit(enemy), move.spell))
+        if (!suitsRing(world.rules, seen.ring, seen.open, move.spell))
             return false;
         Vec3 left;
         if (leftBehind(world, unit, move.spell, left))      // go back when it helps

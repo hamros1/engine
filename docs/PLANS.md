@@ -950,7 +950,7 @@ All three were checked through search summaries, not by watching the episodes. H
 apps/studio/studio fight small_arena -5 -3 0 living_weapon_melee narai
 ```
 
-O makes it fight, R begins again. The rule stands in [GAMEPLAY.md](../GAMEPLAY.md#whoever-learns-and-creatures-ours-a-trial), the look in [LOOK.md](../LOOK.md). All numbers and names are ours, in `data/bosses`; R reads them again.
+O makes it fight, R begins again. The rule stands in [GAMEPLAY.md](../GAMEPLAY.md#whoever-learns-and-creatures-ours-a-trial), the look in [LOOK.md](../LOOK.md). All numbers and names are ours, in `data/bosses`. R reads the spells again, but not `encounter_phases`, `encounter_moves`, `encounter_rages` and `body_changes`: for those, start the studio again.
 
 **One ring with four teeth hangs over its head.** Each blow of the same kind drives a tooth in and makes that kind a fifth weaker. A blow of another kind before the ring is full starts it again. **Full, it bites shut: break it now.** A stun opens the body for 2.5 s, another kind of attack for 1.5 s, and a great blow counts twice. Into a closed body a great blow does half.
 
@@ -966,32 +966,31 @@ O makes it fight, R begins again. The rule stands in [GAMEPLAY.md](../GAMEPLAY.m
 | Machine, melee | Fists: Strike and Barrage | Shock Palm, or rocket (Rush, Launcher, Reel, Hamstring) and heat attacks (Vent, Core Shot) |
 | The others | What they press most: shards, beam, burst, whip, heat | Their stun, or any other kind. They have no great blow yet, so an opening is worth 1.5 times, as every stun |
 
-**1,800,000 health. At half it stands still for 3 s and cannot be hurt, and what was in the armour steps out: pale, smaller, a quarter faster, with whips for arms.**
+**1,800,000 health. At half it stands still for 3 s and cannot be hurt, and what was in the armour steps out: pale, smaller, 36% faster, with whips for arms. After 5 minutes it rages: twice the damage and 40 of 100 more speed, with red flames on its shoulders.**
 
 | Attack | Warning | Damage | Phase |
 |---|---|---|---|
-| Long Arms, a line of 25 by 4 yards | 1.5 s cast, the line lies still for 0.9 s | 30,000 | both |
+| Long Arms, a line of 25 by 4 yards | 1.5 s cast, the line lies still for 0.9 s. **It aims where you will be if you go on running round it:** stop or turn when it appears | 30,000 | both |
 | Rising Spears, a circle of 5 yards where you stand | 1.6 s | 45,000 | both |
 | Cross of Light, two lines that cross under you. Can be interrupted | 2.5 s cast, then 1.4 s | 45,000 each, both in the middle | both |
 | Needle Star: the next ability on it does nothing and strikes everybody within 12 yards | 0.7 s, then it lasts 2 s. **Stop hitting** | 60,000 | second |
 | Two Tides: first out of 8 yards, then back in | 2 s, 3.5 s | 60,000 each | second |
 
-**How the damage was judged.** The computer player fought it with four reaction times, eight seeds for each melee. Nobody has played it by hand.
+**How the damage was judged.** The computer player fought it with four reaction times, eight seeds for each melee. It sees the ground, the ring and Needle Star that much late. Nobody has played it by hand.
 
 | Sees the ground after | Living weapon, melee | Machine, melee |
 |---|---|---|
-| 0.3 s | wins 8 of 8, in 146 to 172 s | wins 6 of 8, in 125 to 154 s |
-| 0.6 s | wins 6 of 8, in 169 to 188 s | wins 6 of 8, in 119 to 164 s |
-| 1 s (*) | loses 8 of 8 after 44 to 128 s, boss at 26 to 67% | loses 8 of 8 after 39 to 91 s, boss at 46 to 76% |
-| 2 s, which is ignoring it (*) | loses 8 of 8 after 30 to 65 s, boss at 53 to 79% | loses 8 of 8 after 30 to 53 s, boss at 69 to 87% |
+| 0.3 s | wins 8 of 8, in 142 to 175 s | wins 6 of 8, in 127 to 165 s |
+| 0.6 s | wins 7 of 8, in 155 to 204 s | wins 4 of 8, in 120 to 143 s |
+| 1 s | loses 7 of 8, boss at 29 to 69% | loses 8 of 8, boss at 20 to 67% |
+| 2 s, which is ignoring it | loses 8 of 8 after 30 to 56 s, boss at 68 to 82% | loses 8 of 8 after 25 to 52 s, boss at 72 to 84% |
 
-(*) Measured before the computer player learned to hold back at Needle Star and to restart a ring with one tooth. Ignoring was tested again since, with three seeds for each: all lost.
-So about ten blows kill, and it makes about 45 attacks. Most lost fights with a quick eye had few blows from the boss: probably the Blood Vow, which costs 2% of all health for each ability with a cooldown, but that was not traced. At 0.3 and 0.6 s, three seeds each: the living weapon's caster wins 4 of 6, all other classes every fight, the curse user's melee and the casters in 99 to 222 s, healers and the psychic support in 120 to 563 s. **A healer who ignores everything is not always beaten:** the curse healer won so, and with the living weapon's nobody won within 15 minutes.
+The machine often loses after only two hits from the boss, which was not traced. At 0.3 and 0.6 s, three seeds each: the living weapon's caster wins 4 of 6, all other classes every fight, the curse user and the other casters in 102 to 204 s, both supports and the living weapon's healer in 391 to 583 s, so **the rage does not beat a careful healer.**
 
 **What to watch when you play:** is it clear when the ring is full, and what to press then? Can you read the ground while your own effects are on it? Is the wait for Needle Star good or annoying? Is the second half harder, or only the same again?
 
 **Chosen while building (the user was away).** Look through it.
-- **Names:** Narai, Long Arms, Rising Spears, Cross of Light, Needle Star, Two Tides; the class `narai` and 24 spells in `tools/approved.txt`, marked as not confirmed.
+- **Names:** Narai, Long Arms, Rising Spears, Cross of Light, Needle Star, Two Tides, Rage; the class `narai` and 24 spells in `tools/approved.txt`, marked as not confirmed.
 - **Nine kinds in a table** (blades, whip, drill, fist, rocket, heat, shot, beam, burst), and which spell has which. An attack without a kind, such as the automatic swing, teaches nothing.
 - **An opening is a stun that it gives itself,** so all rules for stunned enemies hold. A great blow is a spell with `openFactor` above 1, not a list. System Crash, which stops abilities, also counts as a stun.
 - **A held spell teaches, bleeding does not.** Bleeding is not held back either, so it is a little stronger here.
@@ -999,9 +998,12 @@ So about ten blows kill, and it makes about 45 attacks. Most lost fights with a 
 - **Needle Star has a wind-up of 0.7 s,** and ends if the ring is broken by what was already on its way. The great change waits for the end of an opening.
 - **The computer player** now walks round a corner out of a circle, waits at its edge, does not leap into it, and plays the ring. The first three also hold in ordinary fights, where only what strikes at its end is avoided so.
 - **Its body** is our mannequin, 2.4 times as large, then 1.65, with plates, horns and whips in code. New folder `data/bosses` for all its rows.
+- **Long Arms aims ahead** (`leads` in `spell_zones`), because whoever ran round it at 5.5 yards was never hit. Now running round with automatic swings only, or with Slash or Strike only, loses within 4 minutes.
+- **A rage after 5 minutes** (`encounter_rages`), so that nobody wins by waiting.
+- **Its reach counts for circles, cones and lines too.** Grind did nothing to it from 6.4 yards.
 - **A server refuses** whoever wants to play a creature's class.
 
-**Missing:** sounds and descriptions of its own, movements of its own (it uses the mannequin's), a time after which it rages, more than one player. Online others would not see the ring, because a client knows passive auras only of its own unit.
+**Missing:** sounds and descriptions of its own, movements of its own (it uses the mannequin's), more than one player. Online others would not see the ring, because a client knows passive auras only of its own unit.
 
 ## 16. Page: both melees, setup and then burst (agreed on 22 December 2026)
 

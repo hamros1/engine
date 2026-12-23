@@ -67,3 +67,8 @@ state = narai_change_state
 spell = narai_bare
 impact = narai_bare_impact
 state = narai_bare_state
+
+[narai_rage]
+spell = narai_rage
+launch = narai_opening
+state = narai_rage_state

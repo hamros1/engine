@@ -45,3 +45,9 @@ picture = wave-crest-bone.rgba
 spell = narai_two_tides_hit
 title = Two Tides
 picture = wave-crest-bone.rgba
+
+[narai_rage]
+spell = narai_rage
+title = Rage
+picture = sun-radiations-volt.rgba
+importance = 5

@@ -1,7 +1,7 @@
 /// The tables of how the game looks.
 module engine.apps.studio.tables;
 
-import engine.game.encounter : EncounterMoveDef, EncounterPhaseDef;
+import engine.game.encounter : EncounterMoveDef, EncounterPhaseDef, EncounterRageDef;
 import engine.game.practice : PracticeDef, PracticeMoveDef;
 import engine.assets.content : Content;
 import engine.client.input.bindings : BindingDef, CommandDef;
@@ -47,6 +47,7 @@ struct LookTables
     PracticeMoveDef[] practiceMoves;
     EncounterPhaseDef[] encounterPhases;
     EncounterMoveDef[] encounterMoves;
+    EncounterRageDef[] encounterRages;
     WeaponMotionDef[] weaponMotions;
     SpellMotionDef[] spellMotions;
     BodyStrainDef[] bodyStrains;

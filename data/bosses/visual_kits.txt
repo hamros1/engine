@@ -124,3 +124,6 @@ shakeMs = 420
 shakeYards = 0.24
 shakeHz = 14
 blackMs = 80
+
+[narai_rage_state]
+id = 324

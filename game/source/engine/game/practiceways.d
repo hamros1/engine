@@ -6,7 +6,6 @@ import engine.core.time : fromMs;
 import engine.game.auras : hasAura;
 import engine.game.control : Button, MoveInput;
 import engine.game.defs : AuraKind, CastBreak, Shape, SpellId, ZoneShape, ZoneStart;
-import engine.game.hit : isOpen;
 import engine.game.lessons : learntBy, lessonOf;
 import engine.game.rules : Rules;
 import engine.game.unit : Unit;
@@ -121,11 +120,33 @@ package bool seesLine(const World world, const ref Unit unit, uint reactMs, out 
     return false;
 }
 
-/// Against somebody who learns: fill its ring with one kind, break it with a stun or with another kind, and keep the great blow for the opening.
-package bool suitsRing(const World world, const ref Unit target, SpellId spell)
+/// The ring of somebody who learns, as it looked at one moment.
+package struct RingSeen
 {
-    const rules = world.rules;
-    if (!lessonOf(world, target) || !rules.isHarmful(spell) && !rules.zonesOf(spell).length || isOpen(world, target))
+    bool learns, full, guarded;     /// guarded: it waits for a blow to answer, or winds that up
+    SpellId knows;
+    ubyte teeth;
+}
+
+package RingSeen ringNow(const World world, const ref Unit target)
+{
+    RingSeen seen = {learns: lessonOf(world, target) !is null};
+    if (!seen.learns)
+        return seen;
+    seen.guarded = hasAura(world, target, AuraKind.counter) || target.isCasting && counters(world.rules, target.cast_.spell);
+    if (const knows = learntBy(world, target))
+    {
+        seen.knows = knows.spell;
+        seen.teeth = knows.stacks;
+        seen.full = knows.stacks >= world.rules.spell(knows.spell).maxStacks;
+    }
+    return seen;
+}
+
+/// Against somebody who learns: fill its ring with one kind, break it with a stun or with another kind, and keep the great blow for the opening.
+package bool suitsRing(const Rules rules, const RingSeen ring, bool isOpen, SpellId spell)
+{
+    if (!ring.learns || !rules.isHarmful(spell) && !rules.zonesOf(spell).length || isOpen)
         return true;
     SpellId kind;
     foreach (ref row; rules.tables.spellKinds)
@@ -133,13 +154,13 @@ package bool suitsRing(const World world, const ref Unit target, SpellId spell)
             foreach (ref lesson; rules.tables.lessonKinds)
                 if (lesson.id == row.kind)
                     kind = lesson.learnt;
-    if (hasAura(world, target, AuraKind.counter))
-        return false;           // it is waiting for just that, and its wind-up has shown it
-    const knows = learntBy(world, target), great = rules.spell(spell).openFactor > 1;
-    if (knows && knows.stacks >= rules.spell(knows.spell).maxStacks)
-        return stuns(rules, spell) || !great && kind != knows.spell;
+    if (ring.guarded)
+        return false;
+    const great = rules.spell(spell).openFactor > 1;
+    if (ring.full)
+        return stuns(rules, spell) || !great && kind != ring.knows;
     enum worth = 2;             // ours, teeth: with fewer it would rather begin again than wait
-    return !great && !stuns(rules, spell) && (!knows || knows.stacks < worth || !kind || kind == knows.spell);
+    return !great && !stuns(rules, spell) && (ring.teeth < worth || !kind || kind == ring.knows);
 }
 
 /// Does this spell stun an enemy, at once or with the last spell of its place?

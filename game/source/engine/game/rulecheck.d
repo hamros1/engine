@@ -299,6 +299,7 @@ private void checkZones(const Rules rules)
             require(row.shape == ZoneShape.circle ? row.radius > 0 && !row.length && !row.width : !row.radius && row.length > 0 && row.width > 0,
                 where ~ "a circle needs a radius, and a line a length and a width");
             const stays = row.start == ZoneStart.launched;
+            require(!row.leads || casts, where ~ "only what is laid before the launch can aim ahead");
             require(row.innerRadius >= 0 && (!row.innerRadius || stays && row.innerRadius < row.radius && row.endSpell && !row.pushSpeed && !row.pullSpeed), where ~ "a ring is a circle with a smaller one left out, that strikes at its end");
             require(stays ? (row.shape == ZoneShape.circle ? row.count == 1 || row.count && row.touchSpell : row.count && row.endSpell && row.place == ZonePlace.target && !row.hides && !row.enemySpell
                     && !row.litSpell && !row.crossSpell && !row.useSpell && !row.bound && !row.softens && !row.pullSpeed && !row.pushSpeed && !row.returns)

@@ -729,3 +729,26 @@ startSize = 0.35
 speed = 9
 spread = 55
 durationMs = 1100
+
+[narai_rage_state_1]
+kit = narai_rage_state
+kind = rays
+point = chest
+colour = 255, 120, 90
+edgeColour = 200, 0, 20
+count = 14
+length = 4.5
+width = 1.1
+speed = 1.2
+riseMs = 500
+
+[narai_rage_state_2]
+kit = narai_rage_state
+kind = flames
+point = shoulders
+colour = 255, 210, 180
+edgeColour = 220, 0, 24
+count = 7
+length = 2.2
+width = 0.7
+clearance = 0.4

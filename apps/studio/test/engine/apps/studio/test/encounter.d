@@ -3,25 +3,29 @@ module engine.apps.studio.test.encounter;
 
 import engine.apps.studio.minds : mindOf;
 import engine.apps.studio.tables : LookTables;
-import engine.apps.studio.test.livingweapon : duel;
+import engine.apps.studio.test.creature : around;
+import engine.apps.studio.test.livingweapon : duel, order, play, use;
 import engine.assets.content : Content;
-import engine.core.math : Vec3;
+import engine.core.math : length, Vec3;
 import engine.core.random : Random;
 import engine.core.time : ticksPerSecond;
 import engine.game.auras : hasAura;
 import engine.game.defs;
 import engine.game.events;
+import engine.game.launch : trigger;
 import engine.game.partner : Partner;
+import engine.game.space : isClear;
 import engine.game.step;
 import engine.game.unit;
 import engine.game.world : World;
 import std.algorithm : any;
 import std.conv : text;
+import std.math : abs;
 import std.sumtype : match;
 
 private enum narai = ClassId(13);
 private enum player = UnitId(1), boss = UnitId(2);
-private enum change = SpellId(329), bare = SpellId(330);
+private enum change = SpellId(329), bare = SpellId(330), rage = SpellId(331);
 
 private bool has(const World w, SpellId spell)
 {
@@ -84,6 +88,118 @@ unittest // Whoever steps out of what it lays down wins, and whoever comes far t
             const lost = bout(who, seed, ignoring);
             assert(!lost.won && lost.seconds < 90 && lost.left > 40, text(who, lost));
         }
+    }
+}
+
+/// Runs round it at 5.5 yards for ever, with automatic swings and perhaps one ability. How many seconds until one of them is dead.
+private float circled(ClassId who, uint spell, out bool won)
+{
+    const rows = Content.named("../..", "free").load!LookTables;
+    auto w = duel(who, 1, narai);
+    w.unit(player).body_.position = Vec3(-5.5f, -3, 0);
+    auto partner = Partner(true, mindOf(rows, narai, w.rules, Random(1)));
+    int steps, side = 1, still;
+    while (w.unit(player).alive && w.unit(boss).alive)
+    {
+        const before = w.unit(player).body_.position;
+        auto now = partner.think(w, boss, player).dup ~ around(w, player, boss, 5.5f, side);
+        if (steps % 30 == 0)
+            now ~= order(player, StartAttack(boss));
+        if (spell && steps % 6 == 0)
+            now ~= use(player, spell);
+        step(w, now);
+        still = length(w.unit(player).body_.position - before) < 0.02f ? still + 1 : 0;
+        if (still == 5)
+            side = -side;       // a wall
+        assert(++steps < 60 * 900, "nobody wins");
+    }
+    won = w.unit(player).alive;
+    return steps / float(ticksPerSecond);
+}
+
+unittest // Whoever only runs round it loses, long before it rages: 16 times 30,000 are all their health, and Long Arms comes every 7 s, or later while its ring is broken.
+{
+    foreach (who; [ClassId(3), ClassId(5)])
+        foreach (spell; [0, who == ClassId(3) ? 53 : 94])
+        {
+            bool won;
+            const seconds = circled(who, spell, won);
+            assert(!won && seconds < 240, text(who, " ", spell, ": ", won, " after ", seconds));
+        }
+}
+
+unittest // Nobody is safe behind a pillar, in neither phase.
+{
+    const rows = Content.named("../..", "free").load!LookTables;
+    foreach (second; [false, true])
+        foreach (hides; [Vec3(-9, -6, 0), Vec3(-8.25f, -8.25f, 0)])
+        {
+            auto w = duel(ClassId(3), 1, narai);
+            w.unit(player).body_.position = hides;
+            w.unit(boss).body_.position = Vec3(8, -3, 0);
+            if (second)
+                w.unit(boss).health = 900_000;
+            auto partner = Partner(true, mindOf(rows, narai, w.rules, Random(1)));
+            foreach (_; 0 .. 60 * 25)
+                step(w, partner.think(w, boss, player));
+            assert(isClear(w, w.unit(player), w.unit(boss)) && w.unit(player).health <= 480_000 - 60_000, text(second, hides, w.unit(player).health, w.unit(boss).body_.position));
+        }
+}
+
+unittest // Its full ring is broken in the very step in which it wants to change: it changes when the 2.5 s are over, and still only once.
+{
+    const rows = Content.named("../..", "free").load!LookTables;
+    auto w = duel(ClassId(3), 1, narai);
+    foreach (_; 0 .. 4)
+    {
+        trigger(w, w.unit(player), SpellId(53), boss);
+        play(w, 45);
+    }
+    auto partner = Partner(true, mindOf(rows, narai, w.rules, Random(1)));
+    w.unit(boss).health = 900_000;
+    auto wants = partner.think(w, boss, player).dup;
+    assert(wants.any!(one => one.action.match!((const UseSpell use) => use.spell == change, (const _) => false)));
+    trigger(w, w.unit(player), SpellId(237), boss);
+    step(w, wants);
+    assert(!has(w, change) && hasAura(w, w.unit(boss), AuraKind.stun));
+    int waited, changes;
+    foreach (_; 0 .. 600)
+    {
+        waited += !has(w, change) && !changes;
+        step(w, partner.think(w, boss, player));
+        foreach (ref event; w.events)
+            event.match!((const CastLaunched go) { changes += go.spell == change; }, (const _) {});
+    }
+    assert(changes == 1 && has(w, bare) && abs(waited - 150) <= 3, text(changes, " after ", waited));
+}
+
+unittest // After 5 minutes it rages, once and in any phase: twice the damage, and 40 of 100 more speed. After a new start it begins to count again.
+{
+    const rows = Content.named("../..", "free").load!LookTables;
+    auto partner = Partner(true, mindOf(rows, narai, duel(ClassId(3), 1, narai).rules, Random(1)));
+    foreach (_; 0 .. 2)
+    {
+        auto w = duel(ClassId(3), 1, narai);
+        w.unit(player).body_.position = Vec3(-4, -3, 0);
+        partner.reset();
+        int rages, last;
+        void run(int steps)
+        {
+            foreach (i; 0 .. steps)
+            {
+                w.unit(player).health = 450_000;
+                step(w, partner.think(w, boss, player));
+                foreach (ref event; w.events)
+                    event.match!((const CastLaunched go) { rages += go.spell == rage; },
+                        (const Damaged d) { if (d.spell == SpellId(320)) last = d.amount; }, (const _) {});
+            }
+        }
+        const before = w.unit(boss).stat(Stat.runBonus);
+        run(17_990);
+        assert(!rages && last == 30_000);
+        last = 0;
+        run(1200);
+        assert(rages == 1 && last == 60_000 && w.unit(boss).stat(Stat.runBonus) == before + 40, text(rages, " ", last));
     }
 }
 

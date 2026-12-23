@@ -4,6 +4,7 @@
 spell = narai_long_arms
 start = beforeLaunch
 leadMs = 900
+leads = true  # Whoever only runs round it runs into the line
 shape = line
 length = 25
 width = 4
