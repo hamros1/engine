@@ -1,42 +1,31 @@
-/// Knows which account is where, moves people from one area to another, and carries messages between the gate and the areas.
+/// Knows which account is where, decides when somebody goes to another area, and carries messages between the gate and the areas.
 module engine.server.whereabouts;
 
 import engine.core.bytes : WireException;
-import engine.game.unit : UnitId;
 import engine.game.world : World;
 import engine.protocol;
 import engine.protocol.schema : Direction, State;
 import engine.server.area : Area;
-import engine.server.areamaker : AreaMaker, Character, Running;
+import engine.server.areamaker : AreaMaker, Character;
 import engine.server.arearows : AreaEntry;
 import engine.server.gate : FromGate, Gate;
-import std.algorithm : canFind, min, remove, sort;
+import engine.server.travel : Person, Travel;
+import std.algorithm : min, remove, sort;
 
 final class Whereabouts
 {
-    /// One account that is in an area or waits for one. Nobody is ever in two.
-    private static final class Person
-    {
-        ulong account;
-        uint session;               /// 0 while there is no connection
-        double lostAt;              /// since when
-        Character character;
-        Running where;
-        UnitId unit;
-        double soughtAt;            /// a match, since when
-        uint played;                /// matches, to their end, for as long as they stay
-        Running home;               /// the last one without an end, to go back to
-    }
-
     private AreaMaker maker;
     private Character delegate(ulong account) characterOf;
-    private Person[] people;
+    private Travel travel;
+    private Person[ulong] people;   /// by account
+    private Person[uint] present;   /// by session, those with a connection
     private Person[] seekers;       /// of a match, the first who asked first
     private double now = 0;
 
     this(AreaMaker maker, Character delegate(ulong account) characterOf)
     {
         this.maker = maker;
+        travel = Travel(maker);
         this.characterOf = characterOf;
     }
 
@@ -64,8 +53,8 @@ final class Whereabouts
             if (one.area.isOver && one.endedAt != one.endedAt)
                 one.endedAt = now;
         }
-        foreach (person; people)
-            if (person.session && person.where)
+        foreach (person; present)
+            if (person.where)
                 foreach (ref message; person.where.area.take(person.unit))
                     gate.send(person.session, message.op, message.channel, message.body_);
         tidy(now);
@@ -93,40 +82,29 @@ final class Whereabouts
 
     private Person find(uint session)
     {
-        foreach (person; people)
-            if (person.session == session)
-                return person;
-        return null;
+        auto found = session in present;
+        return found ? *found : null;
     }
 
     /// Back to the unit that waits, or somebody new.
     private void arrive(uint session, ulong account)
     {
         const character = characterOf(account);
-        Person person;
-        foreach (one; people)
-            if (one.account == account)
-                person = one;
+        auto known = account in people;
+        auto person = known ? *known : (people[account] = new Person(account));
+        present.remove(person.session);
+        present[session] = person;
+        person.session = session;
+        if (person.goal)
+            return;                 // they are told everything when they enter
         // In a match a seat stays what it was. Elsewhere another character is another one.
-        if (person && person.where && !person.where.area.isOver && (person.where.row.kind.ends || person.character == character))
+        if (person.where && !person.where.area.isOver && (person.where.row.kind.ends || person.character == character))
         {
-            person.session = session;
             person.where.area.enter(person.unit);
             return;
         }
-        if (person)
-        {
-            if (person.where && person.where.area.isOver)
-                finish(person);
-            takeOut(person);
-        }
-        else
-        {
-            person = new Person;
-            person.account = account;
-            people ~= person;
-        }
-        person.session = session;
+        if (person.where && person.where.area.isOver)
+            finish(person);
         person.character = character;
         settle(person);
     }
@@ -138,6 +116,7 @@ final class Whereabouts
         if (!person)
             return;
         seek(person, false);
+        present.remove(session);
         person.session = 0;
         person.lostAt = now;
         if (person.where)
@@ -149,11 +128,15 @@ final class Whereabouts
     {
         if (const plan = maker.first(AreaEntry.login))
         {
-            person.where = person.home = maker.join(plan, person.home, person.character, person.unit);
-            person.where.area.enter(person.unit);
+            travel.reserve(person, plan);
+            travel.letGo(person);
+            travel.enter(person);
         }
         else
+        {
+            travel.letGo(person);
             seek(person, true);
+        }
     }
 
     /// Only matches count: other places end too.
@@ -161,14 +144,6 @@ final class Whereabouts
     {
         if (person.where.row.kind.entry == AreaEntry.queue)
             person.played++;
-    }
-
-    private void takeOut(Person person)
-    {
-        if (person.where && !person.where.area.isOver)
-            person.where.area.remove(person.unit);
-        person.where = null;
-        person.unit = UnitId.init;
     }
 
     private void seek(Person person, bool on)
@@ -192,19 +167,13 @@ final class Whereabouts
             const some = min(needed, seekers.length);
             auto players = seekers[0 .. some].dup;
             seekers = seekers[some .. $].dup;
-            Character[] characters;
+            foreach (person; players)
+                person.character = characterOf(person.account);
+            travel.reserve(players, plan);
             foreach (person; players)
             {
-                takeOut(person);
-                person.character = characterOf(person.account);
-                characters ~= person.character;
-            }
-            auto match = maker.open(plan, characters);
-            foreach (i, person; players)
-            {
-                person.where = match;
-                person.unit = UnitId(cast(uint) i + 1);
-                match.area.enter(person.unit);
+                travel.letGo(person);
+                travel.enter(person);
             }
         }
     }
@@ -216,28 +185,43 @@ final class Whereabouts
         foreach (person; people)
             if (person.where && now - person.where.endedAt > person.where.row.kind.restMs / 1000.0)
                 back ~= person;
-        back.sort!((a, b) => a.unit.value < b.unit.value);
+        back.sort!((a, b) => a.unit.value != b.unit.value ? a.unit.value < b.unit.value : a.account < b.account);
         foreach (person; back)
         {
             finish(person);
-            takeOut(person);
             if (person.session)
             {
                 person.character = characterOf(person.account);     // they may have come back to the match as another one
                 settle(person);
             }
+            else
+                travel.letGo(person);
         }
+        foreach (one; maker.running)
+            one.isNeeded = false;
         foreach (person; people)
-            if (!person.session && person.where)
-            {
-                const waits = person.where.row.kind.waitMs;
-                if (waits && !person.where.row.kind.ends && (now - person.lostAt) * 1000 >= waits)
-                    takeOut(person);
-            }
-        maker.close((one) => one.row.kind.ends ? !people.canFind!(person => person.where is one
-                && (person.session || !one.area.isOver && (now - person.lostAt) * 1000 < one.row.kind.waitMs))
-            : maker.isSpare(one) && !people.canFind!(person => person.where is one || person.home is one));
-        people = people.remove!(person => !person.session && (!person.where || !maker.running.canFind!(one => one is person.where)));
+        {
+            if (person.goal)
+                person.goal.isNeeded = true;
+            if (!person.where)
+                continue;
+            const kind = &person.where.row.kind;
+            const waits = person.session || (now - person.lostAt) * 1000 < kind.waitMs;
+            if (kind.ends)
+                person.where.isNeeded |= person.session || waits && !person.where.area.isOver;
+            else if (!waits && kind.waitMs)
+                travel.letGo(person);
+        }
+        maker.close(one => one.row.kind.ends ? !one.isNeeded : !one.kept && maker.isSpare(one));
+        Person[] gone;
+        foreach (person; people)
+            if (!person.session && !person.goal && (!person.where || person.where.row.kind.ends && !person.where.isNeeded))
+                gone ~= person;
+        foreach (person; gone)
+        {
+            travel.keep(person, null);
+            people.remove(person.account);
+        }
     }
 
     private void pass(Gate gate, const ref FromGate event)

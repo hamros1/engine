@@ -111,7 +111,9 @@ An **area** is the unit of simulation and of ownership: a dungeon copy, an arena
 
 **Built** (`server`, rows in `data/server`). An `Area` is one place, and what differs between them is rows. `area_kinds` says how one comes in (`entry`), whether it ends, how far one sees, how many fit, whether
 all are on one side, and how long a body waits for a lost connection. `areas` says which map, mode and starting places. There is no code for "the village" or "the match".
-`AreaMaker` opens them, gives each a number and a seed, and opens another when one that does not end is full. `Whereabouts` alone knows which account is where. Whoever logs in comes to the
+`AreaMaker` opens them, gives each a number and a seed, and opens another when one that does not end is full. Full counts everybody who belongs there, also whoever is away in a match.
+`Whereabouts` alone knows which account is where, and `Travel` moves them, the same way for every kind: reserve a place, let the old one go, enter the new one. In between one is on the way and in no area.
+Whoever leaves a place that does not end for one that does comes back to where they stood. Whoever logs in comes to the
 first area with the entry `login`, goes to the first with `queue` when enough have sent `SeekMatch`, and comes back `restMs` after its end. If the rows have no `login`, everybody goes straight to a match.
 `gate` and `challenge` are words in the rows so far: nothing opens such an area yet. An area ends when its mode says so (GAMEPLAY.md, `match_modes`); one behind a gate may have no mode.
 An area that ends takes no step until everybody is there or `loadMs` have passed, and then for `startMs` more. Commands before that are dropped. Whoever has sought for `aloneMs` gets `Computers` in
@@ -237,7 +239,7 @@ blocking. Nothing is written for it yet: schema, migrations, pooling and backups
 4. The match accepts commands from that session only after `AreaReady` for the match. On the ordered stream this separates all old commands from new ones.
    A reconnect starts with fresh request numbers. A cast still running or queued keeps its effects, but its old request number no longer belongs to the player.
 
-Today steps 3 and 4 are built: one node, nothing stored. The client hides its picture at `EnterArea`, loads the map by its number, sends `AreaReady` and shows it.
+Today steps 3 and 4 are built: one node, nothing stored. So `Travel` does all its parts in one step, and an answer to wait for would come before `enter`. The client hides its picture at `EnterArea`, loads the map by its number, sends `AreaReady` and shows it.
 
 If any step fails, the character belongs to whoever holds the latest epoch, and can be loaded there again.
 

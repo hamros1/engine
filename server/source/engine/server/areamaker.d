@@ -8,7 +8,7 @@ import engine.server.arearows : AreaEntry, AreaPlan;
 import engine.server.computers : Opponent;
 import engine.core.random : Random;
 import engine.game.defs : ClassId;
-import std.algorithm : canFind, remove;
+import std.algorithm : remove;
 import std.conv : text;
 
 struct Character
@@ -24,6 +24,8 @@ final class Running
     package const(AreaPlan)* plan;
     package Area area;
     package double endedAt;         /// not a number while it goes on
+    package uint kept;              /// so many people belong here, also those who are away
+    package bool isNeeded;          /// somebody is in it, or may come back
     private uint came;              /// for the next place to start
 
     const(AreaPlan) row() const { return *plan; }
@@ -96,25 +98,13 @@ final class AreaMaker
         return made;
     }
 
-    /// In an area that does not end: this one if it still has room, or else another like it.
-    Running join(const(AreaPlan)* plan, Running wanted, const Character character, out UnitId unit)
+    /// The first of these areas where not everybody's place is taken or kept, or null.
+    package Running withRoom(const(AreaPlan)* plan)
     {
-        bool fits(Running one) { return one && one.plan == plan && (!plan.kind.most || one.area.count < plan.kind.most); }
-        if (!fits(wanted) || !running.canFind!(one => one is wanted))
-        {
-            wanted = null;
-            foreach (one; running)
-                if (!wanted && fits(one))
-                    wanted = one;
-        }
-        if (!wanted)
-        {
-            wanted = open(plan, [character]);
-            unit = UnitId(1);
-        }
-        else
-            unit = wanted.area.join(seatOf(wanted, character));
-        return wanted;
+        foreach (one; running)
+            if (one.plan is plan && (!plan.kind.most || one.kept < plan.kind.most))
+                return one;
+        return null;
     }
 
     void close(scope bool delegate(Running) isDone)
@@ -131,7 +121,8 @@ final class AreaMaker
         return false;
     }
 
-    private Seat seatOf(Running where, const Character character)
+    /// The next place to start, and its side.
+    package Seat seatOf(Running where, const Character character)
     {
         const plan = where.plan;
         const start = where.came++ % plan.starts.length;
