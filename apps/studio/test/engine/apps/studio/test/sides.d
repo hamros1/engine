@@ -54,7 +54,7 @@ unittest // The melee has its blade, and it is wild for as long as Overgrowth la
     assert(!seen.wild);
 }
 
-unittest // Two marks of five on the target are two charms, two of five pieces of rubble two stones, and 15,000 of 30,000 in a mirror half of its light. Awakened, all are large
+unittest // Two marks of five on the target are two charms, two of five pieces of rubble two stones, and the mirrors have room for two Shields, 60,000. Awakened, all are large
 {
     import engine.game.launch : trigger;
     import engine.game.unit : powerUnit;

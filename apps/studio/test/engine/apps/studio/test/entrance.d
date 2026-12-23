@@ -1,7 +1,7 @@
 /// The way into the game: what each answer of auth and of the gate does to the screens, on the real rows.
 module engine.apps.studio.test.entrance;
 
-import engine.apps.studio.entering : offeredBy;
+import engine.apps.studio.entering : oathsOf, offeredBy;
 import engine.apps.studio.tables : LookTables;
 import engine.apps.studio.test.tooltips : testFonts;
 import engine.assets.content : Content;
@@ -53,7 +53,7 @@ private final class Walk
             },
             keep: (const(ubyte)[] one) { kept = one.dup; },
         };
-        entrance = new Entrance(ui, offeredBy(looks, rules), outside, token, [grey, gold], [white, gold]);
+        entrance = new Entrance(ui, offeredBy(looks, rules), oathsOf(looks, rules), outside, token, [grey, gold], [white, gold]);
         entrance.draw(0);
     }
 
@@ -189,8 +189,14 @@ unittest // with a kept token it comes back by itself, as the class of last time
     walk.answers(sessionOf(4));
     assert(walk.kept == tokenOf(4));                                // the old one is good for nothing now
     walk.tells(Welcome(1, 0, 20));
-    walk.tells(Characters([CharacterRow("Olaf", 8, 12)]));
+    walk.tells(Characters([CharacterRow("Olaf", 8, 12, 0)]));
     assert(walk.entrance.title == "Olaf" && walk.entrance.message == "12 matches played" && walk.entrance.shownClass.value == 8);
+    // Its vow: none yet. Five rows of 30 units in a part of 150, 260 below the middle and 80 from the right edge
+    assert(walk.entrance.vow.canFind("Swear a vow"));
+    walk.click(1600 - 190 * 1.0546875, 450 + (260 - 75 + 15 + 3 * 30) * 1.0546875);
+    assert(walk.heard!ChooseTalent.talent == 16);
+    walk.tells(Characters([CharacterRow("Olaf", 8, 12, 16)]));
+    assert(walk.entrance.vow.canFind("Blood Vow. Each lit button costs you 4% of your health") && walk.entrance.title == "Olaf" && walk.entrance.shownClass.value == 8);
     walk.click(158, 253);                                           // the first in the list, by title: Curse user (caster)
     assert(walk.entrance.shownClass.value == 9);
     walk.enter();

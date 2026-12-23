@@ -67,7 +67,7 @@ package final class Pair
 
     this(bool delayed, ClassId first = rogue, ClassId second = mage, float apart = 32, string set = "", Side[] sides = null,
         ulong battleSeed = 2, bool reverse = false, float rightFacing = float.nan, float leftX = float.nan,
-        bool helloAtZero = false, string ownBars = "", string ownMacros = "", ClassId[] others = null, Yard yard = Yard.none, bool countdown = false, bool rounds = false, bool deals = false)
+        bool helloAtZero = false, string ownBars = "", string ownMacros = "", ClassId[] others = null, Yard yard = Yard.none, bool countdown = false, bool rounds = false)
     in (others.length % 2 == 0)     // a friend of the first, a friend of the second, and so on. They log in and only stand there
     {
         // Match a recording with the handshake already at the gate at step zero.
@@ -75,7 +75,7 @@ package final class Pair
             seconds = -0.1;
         const content = Content.named(root, set);
         const looks = content.load!LookTables;
-        const rules = new Rules(rounds ? content.load!Tables : oneFight(content.load!Tables, deals));
+        const rules = new Rules(rounds ? content.load!Tables : oneFight(content.load!Tables));
         const places = content.at.load!MapTables;
         auto place = new Place;
         place.collision = buildCollision(places);

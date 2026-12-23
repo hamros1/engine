@@ -67,7 +67,7 @@ unittest
 
     run(1);
     const start = world.unit(me).body_.position;
-    assert(isBreak(world) && world.rounds.number == 1 && fight.screen.talents[3].options.length == 3);
+    assert(isBreak(world) && world.rounds.number == 1 && fight.screen.talents[3].options.length == 5);
     key(Key.w, true);
     run(100);
     assert(world.unit(me).body_.position == start);
@@ -83,10 +83,10 @@ unittest
     said = null;
     key(Key.w, true);                           // held from now into the next round
     run(3);
-    assert(isPause(world) && !world.unit(other).alive && fight.screen.rounds.mine == 1 && !fight.screen.offer.cards.length);
+    assert(isPause(world) && !world.unit(other).alive && fight.screen.rounds.mine == 1);
     assert(said == ["FIGHT!"] || !said.length, text(said));
     run(121);                                   // 2 s, and the step that brings everybody back
-    assert(fight.screen.offer.cards.length == 3 && hud.banner.shown == "15");
+    assert(hud.banner.shown == "8");
     assert(fight.play.world is match_ && isBreak(world) && world.rounds.number == 2 && world.rounds.won == [1]);
     assert(world.unit(me).body_.position == start && length(fight.feet(me) - start) < 0.01 && world.unit(other).alive);
     untilFight();

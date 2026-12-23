@@ -20,7 +20,7 @@ import engine.game.modifiers : damageDoneFactor, healingDoneFactor;
 import engine.game.rounds : isBreak, isBroughtBack;
 import engine.game.rules : Rules;
 import engine.game.step;
-import engine.game.talents : ChoiceFailure, onOffer, opensAt, whyNotChoose;
+import engine.game.talents : isVow, opensAt;
 import engine.game.unit;
 import engine.game.world : World;
 import std.algorithm : all, any, canFind, equal;
@@ -30,7 +30,6 @@ import std.sumtype : match;
 
 private enum one = UnitId(1), two = UnitId(2);
 private enum melee = ClassId(3), caster = ClassId(4), narai = ClassId(13);
-private enum vows = TalentRowId(4);
 private enum uint slash = 53;
 private enum harden = SpellId(62), dash = SpellId(70);
 
@@ -238,39 +237,32 @@ unittest // A fight against a creature is one fight, with no break. The vow coun
     assert(w.ended);
 }
 
-unittest // Two computers play it to its end. Each takes at most one vow for a round, only from what it was dealt, and sometimes none.
+unittest // Two computers play it to its end, each with one talent of every row.
 {
-    size_t none, some;
     foreach (seed; 1 .. 7)
     {
         auto w = arena(seed, ClassId(3), ClassId(5));
         auto left = drill(w, seed, one), right = drill(w, seed + 50);
-        size_t most;
         while (!w.ended)
-        {
-            const breaks = isBreak(w), round = w.rounds.number;
             step(w, left.think(w, one, two).dup ~ right.think(w, two, one));
-            if (!breaks || round != w.rounds.number)
-                continue;
-            foreach (ref unit; w.units)
-                foreach (id; unit.planned)
-                    assert(w.rules.talent(id).row != vows || unit.offered.canFind(id));
-        }
-        foreach (ref unit; w.units)
-        {
-            size_t sworn_;
-            foreach (id; unit.talents)
-                sworn_ += w.rules.talent(id).row == vows;
-            assert(sworn_ <= w.rounds.number, text(seed));
-            some += sworn_;
-            none += w.rounds.number - sworn_;
-        }
         assert(w.rounds.won.any!(won => won == 2) && w.rounds.number <= 3, text(seed, " ", w.rounds));
+        foreach (ref unit; w.units)
+            assert(unit.talents.length + unit.planned.length == 3 && unit.talents.length, text(seed, " ", unit.talents, unit.planned));
     }
-    assert(none && some > none, text(none, " ", some));
 }
 
-unittest // Rounds need a last side to win them and a break, and what is dealt is dealt for a round and does not open later.
+unittest // Computers bring any of the five vows, and it is always one.
+{
+    import engine.game.practiceways : anyVow;
+    const rules = arena.rules;
+    bool[uint] seen;
+    auto dice = Random(3);
+    foreach (_; 0 .. 100)
+        seen[anyVow(rules, dice).value] = true;
+    assert(seen.length == 5 && seen.byKey.all!(id => isVow(rules, TalentId(id))));
+}
+
+unittest // Rounds need a last side to win them and a break. A vow is a passive for every class and does not open later.
 {
     import engine.game.rules : RulesException;
     import std.exception : assertThrown;
@@ -287,7 +279,6 @@ unittest // Rounds need a last side to win them and a break, and what is dealt i
     refused((ref tables) { tables.matchModes[0].roundsToWin = 0; });
     refused((ref tables) { tables.matchModes[0].roundsToWin = 0; tables.matchModes[0].breakMs = 0; });     // the pause is left
     refused((ref tables) { tables.matchModes[0].ends = MatchEnd.goals; });
-    refused((ref tables) { tables.talentRows[3].offers = 0; });
-    refused((ref tables) { tables.talentRows[3].moment = ChoiceMoment.once; });
+    refused((ref tables) { tables.talentRows[0].moment = ChoiceMoment.inCalm; });       // buttons, and each for one class
     refused((ref tables) { tables.talentRows[3].opensMs = 1000; });
 }

@@ -43,7 +43,7 @@ package World with_(ClassId class_, SpellId talent, ClassId other = melee)
     assert(false);
 }
 
-unittest // Attack at once, defence after 20 s, movement after 40. A plan can change until then and not afterwards.
+unittest // Attack at once, defence after 10 s, movement after 20. A plan can change until then and not afterwards.
 {
     auto w = duel(melee, 1, caster);
     TalentId[] ids(size_t i) => w.units[i].talents;
@@ -53,12 +53,12 @@ unittest // Attack at once, defence after 20 s, movement after 40. A plan can ch
     assert(ids(0) == [TalentId(24)] && !ids(1).length && w.units[0].planned.length == 2);
     step(w, [order(one, ChooseTalent(TalentId(23))), order(one, ChooseTalent(TalentId(26)))]);
     assert(ids(0) == [TalentId(24)] && w.units[0].planned == [TalentId(5), TalentId(26)]);
-    while (w.now < Tick(1199))
+    while (w.now < Tick(599))
         step(w, null);
     assert(ids(0).length == 1 && !ids(1).length);
     step(w, null);
     assert(ids(0) == [TalentId(24), TalentId(26)] && ids(1) == [TalentId(9)]);
-    while (w.now < Tick(2400))
+    while (w.now < Tick(1200))
         step(w, null);
     assert(ids(0) == [TalentId(24), TalentId(26), TalentId(5)] && !w.units[0].planned.length);
 }

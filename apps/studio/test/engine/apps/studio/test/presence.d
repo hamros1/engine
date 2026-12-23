@@ -302,7 +302,7 @@ unittest // Another one with the same number, between two pictures: nothing of t
     const view = link.view;
     assert(view.moves.before == [one, UnitId.init] && view.names[1] == "Newcomer");
     const unit = &view.world.unit(two);
-    assert(unit.class_ == melee && unit.side == 0 && !has(view.world, two, infest) && !unit.hasFought);
+    assert(unit.class_ == melee && unit.side == 0 && !has(view.world, two, infest));
     assert(!view.world.unit(one).attacking);
     assert(!ofSpells(window.visuals).any!(s => s.target == two));
     assert(!view.world.events.any!((ref e) => e.match!((const Damaged _) => true, (const SpellLanded _) => true, (const _) => false)));
@@ -325,17 +325,17 @@ unittest // Coming back into an area shows everybody anew. Who is still there go
     picture.units[1] = seen(melee, 0, "Erna", 10);
     picture.units[2] = seen(caster, 1, "Olaf", 10);
     assert(view.arrange(picture) && !view.arrange(picture));
-    view.world.unit(one).hasFought = true;
+    view.world.unit(one).planned = [TalentId(24)];
 
     picture.area.tick = 500;
     picture.units[1].appeared = picture.units[2].appeared = Tick(500);
-    assert(!view.arrange(picture) && !view.arrange(picture) && view.world.unit(one).hasFought);
+    assert(!view.arrange(picture) && !view.arrange(picture) && view.world.unit(one).planned.length);
 
     picture.area.tick = 900;
     picture.units[1].appeared = Tick(900);
     picture.units[2] = seen(caster, 1, "Sven", 900);
     assert(view.arrange(picture) && view.moves.before == [one, UnitId.init] && view.names == ["Erna", "Sven"]);
-    assert(view.world.unit(one).hasFought && !view.arrange(picture));
+    assert(view.world.unit(one).planned.length && !view.arrange(picture));
 }
 
 unittest // Everybody presses anything, and people come, leave and are brought back all the time. No reference is ever to somebody else.

@@ -41,7 +41,7 @@ flinch = flinchCritical
 [living_weapon_burst]
 spell = living_weapon_burst
 aim = aimWide
-launch = castWide
+launch = castSkyward
 flinch = flinchFighting
 
 [living_weapon_pin]
@@ -229,7 +229,7 @@ flinch = flinchFighting
 [curse_detonate]
 spell = curse_detonate
 aim = channelAtOne
-launch = castBurst
+launch = castClutch
 flinch = flinchCritical
 
 [curse_circle]
@@ -335,7 +335,7 @@ launch = launchAtOne
 
 [psychic_push]
 spell = psychic_push
-launch = castShield
+launch = pushBoth
 flinch = flinchThrown
 
 [psychic_dome]
@@ -656,7 +656,7 @@ launch = strikeDouble
 [living_weapon_regrow]
 spell = living_weapon_regrow
 aim = aimKneel
-launch = castDig
+launch = castWide
 
 [living_weapon_feeding_shot]
 spell = living_weapon_feeding_shot

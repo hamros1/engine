@@ -1,7 +1,8 @@
-/// The 2 s after a round as two players see them, a card that is taken back, and vows that only the marks show.
+/// The 2 s after a round as two players see them, and a vow that only its mark shows.
 module engine.apps.studio.test.roundpauseonline;
 
 import engine.apps.studio.test.clicks : Table, unit;
+import engine.apps.studio.test.vows : bind, blood;
 import engine.core.input : Key;
 import engine.core.math : length;
 import engine.core.time : ticksPerSecond;
@@ -39,7 +40,7 @@ private void kill(Table t, UnitId who)
     assert(isPause(server));
 }
 
-unittest // Whoever runs and leaps stops and lands, the other lies there, the round is on the board at once, and nobody counts. Then the cards come with a 15.
+unittest // Whoever runs and leaps stops and lands, the other lies there, the round is on the board at once, and nobody counts. Then an 8 comes.
 {
     foreach (delay; [false, true])
     {
@@ -61,17 +62,17 @@ unittest // Whoever runs and leaps stops and lands, the other lies there, the ro
             t.run(1);
             if (!isPause(server))
                 break;
-            assert(mine.ready && !mine.view.world.unit(other).alive && !t.fight.screen.offer.cards.length);
-            assert(!["1", "2", "3", "7", "8", "9", "10"].canFind(t.fight.display.banner.shown), t.fight.display.banner.shown);
-            if (server.rounds.begins.number - server.now.number < 900 + 40)     // more than a second after the blow
+            assert(mine.ready && !mine.view.world.unit(other).alive);
+            assert(!["1", "2", "3", "5", "6", "7", "8"].canFind(t.fight.display.banner.shown), t.fight.display.banner.shown);
+            if (server.rounds.begins.number - server.now.number < 480 + 40)     // more than a second after the blow
             {
                 assert(server.unit(me).body_.medium == Medium.ground && mine.client.world.own.state.body_.medium == Medium.ground);
                 assert(length(mine.client.world.own.shown - server.unit(me).body_.position) < 0.05);
             }
         }
         t.run(delay ? 25 : 4);
-        assert(mine.client.world.area.tick > heard && mine.view.world.unit(other).alive && t.fight.screen.offer.cards.length == 3);
-        assert(t.fight.display.banner.shown == "15" && t.fight.screen.offer.left > 14 && t.fight.screen.offer.left <= 15);
+        assert(mine.client.world.area.tick > heard && mine.view.world.unit(other).alive);
+        assert(t.fight.display.banner.shown == "8");
         while (!mine.playing)                           // W is held all the time
             t.run(1);
         t.run(delay ? 60 : 30);
@@ -79,7 +80,7 @@ unittest // Whoever runs and leaps stops and lands, the other lies there, the ro
     }
 }
 
-unittest // Coming back in the pause: the other lies there, the round is on the board, nobody counts, and then the cards come.
+unittest // Coming back in the pause: the other lies there, the round is on the board, nobody counts, and then an 8 comes.
 {
     foreach (delay; [false, true])
     {
@@ -90,11 +91,11 @@ unittest // Coming back in the pause: the other lies there, the round is on the 
         t.reconnect();                                  // 41 steps
         auto mine = t.pair.connections[0];
         assert(isPause(server) && mine.isStarting && mine.client.world.match.won == [1] && mine.client.world.match.startsInMs == 0);
-        assert(!mine.view.world.unit(other).alive && t.fight.screen.rounds.mine == 1 && !t.fight.screen.offer.cards.length && !t.fight.display.banner.shown.length);
+        assert(!mine.view.world.unit(other).alive && t.fight.screen.rounds.mine == 1 && !t.fight.display.banner.shown.length);
         while (!isBroughtBack(server))
             t.run(1);
         t.run(delay ? 25 : 4);
-        assert(mine.isStarting && mine.view.world.unit(other).alive && t.fight.screen.offer.cards.length == 3 && t.fight.display.banner.shown == "15");
+        assert(mine.isStarting && mine.view.world.unit(other).alive && t.fight.display.banner.shown == "8");
     }
 }
 
@@ -123,40 +124,6 @@ unittest // The time runs out in the pause: whoever has the round has the match.
         }
 }
 
-unittest // The same key or a click on the same card takes it back: no stamp, nothing planned, and nothing in force when the round begins.
-{
-    // The middle of the first card, as in roundsonline.d
-    enum float[2] first = [800 - 211 * unit, 900 - (144 + 80) * unit];
-    foreach (delay; [false, true])
-        foreach (clicks; [false, true])
-        {
-            auto t = new Table(delay, countdown: true, rounds: true);
-            auto server = serverOf(t);
-            const wait = delay ? 20 : 3;
-            t.run(wait);
-            void take()
-            {
-                if (clicks)
-                    t.click(first);
-                else
-                    t.tap(Key.z);
-                t.run(wait);
-            }
-            bool stamped() => t.fight.screen.offer.cards.any!(card => card.taken);
-            take();
-            assert(stamped && server.unit(me).planned == [server.unit(me).offered[0]]);
-            take();
-            assert(!stamped && !server.unit(me).planned.length && t.fight.screen.offer.cards.length == 3);
-            take();
-            assert(stamped && server.unit(me).planned.length == 1);
-            take();
-            while (!t.pair.connections[0].playing)
-                t.run(1);
-            t.run(wait);
-            assert(!server.unit(me).talents.length && !t.fight.screen.player.vows.length);
-        }
-}
-
 unittest // A vow is in no list of auras, on nobody's screen, but the marks have it, and the pointer on a mark reads what it does. The other auras are all there.
 {
     import engine.client.models : Models;
@@ -168,7 +135,7 @@ unittest // A vow is in no list of auras, on nobody's screen, but the marks have
         auto t = new Table(delay, countdown: true, rounds: true);
         auto server = serverOf(t);
         t.run(delay ? 20 : 3);
-        t.tap(Key.x);
+        bind(server, me, blood);
         t.tap(Key.tab);
         t.pair.key(1, Key.tab);
         while (!t.pair.connections[0].playing)

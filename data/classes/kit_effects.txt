@@ -177,25 +177,6 @@ length = 1
 travel = 1.2
 durationMs = 360
 
-[beam_charge]
-kit = beam_aim
-kind = glow
-point = chest
-colour = 221, 247, 255
-edgeColour = 105, 207, 255
-startSize = 0.25
-endSize = 1.1
-darkMs = 100
-
-[beam_ray]
-kit = beam_launch
-kind = ray
-point = chest
-colour = 221, 247, 255
-edgeColour = 105, 207, 255
-width = 0.7
-durationMs = 400
-
 [beam_flash]
 kit = beam_impact
 kind = flash
@@ -1239,24 +1220,6 @@ durationMs = 380
 
 # The living weapon's healer. Ours
 
-[graft_right]
-kit = graft_aim
-kind = glow
-point = mainHand
-colour = 190, 255, 220
-edgeColour = 20, 130, 90
-startSize = 0.15
-endSize = 0.5
-
-[graft_left]
-kit = graft_aim
-kind = glow
-point = offHand
-colour = 190, 255, 220
-edgeColour = 20, 130, 90
-startSize = 0.15
-endSize = 0.5
-
 [graft_flash]
 kit = graft_impact
 kind = flash
@@ -1631,28 +1594,6 @@ edgeColour = 90, 10, 160
 durationMs = 280
 width = 1
 
-[execute_flash]
-kit = execute_impact
-kind = flash
-point = chest
-colour = 210, 120, 255
-edgeColour = 90, 10, 160
-startSize = 3.2
-durationMs = 380
-
-[execute_shards]
-kit = execute_impact
-kind = fragments
-point = chest
-colour = 130, 40, 200
-edgeColour = 40, 0, 80
-count = 40
-speed = 9
-spread = 85
-length = 0.45
-width = 0.05
-durationMs = 450
-
 [chain_flash]
 kit = chain_impact
 kind = flash
@@ -1833,15 +1774,6 @@ startSize = 1.2
 durationMs = 260
 
 # The psychic. Ours
-
-[debris_gather]
-kit = debris_aim
-kind = glow
-point = mainHand
-colour = 190, 180, 170
-edgeColour = 90, 84, 80
-startSize = 0.2
-endSize = 0.7
 
 [debris_rock]
 kit = debris_flight
@@ -2143,20 +2075,6 @@ startSize = 0.2
 speed = 6
 spread = 50
 durationMs = 900
-
-[beam_wind]
-kit = beam_aim
-kind = smoke
-point = feet
-colour = 221, 247, 255
-edgeColour = 105, 207, 255
-count = 10
-startSize = 0.3
-endSize = 0.9
-travel = 1.4
-clearance = 1.1
-durationMs = 700
-darkMs = 100
 
 [open_core_cracks]
 kit = open_core_aim
@@ -2762,41 +2680,6 @@ length = 0.8
 width = 0.8
 durationMs = 320
 
-[debris_ground]
-kit = debris_aim
-kind = cracks
-point = feet
-colour = 176, 164, 150
-edgeColour = 62, 56, 52
-count = 7
-length = 1.7
-width = 0.12
-startSize = 0.2
-
-[debris_rise]
-kit = debris_aim
-kind = rocks
-point = feet
-colour = 176, 164, 150
-edgeColour = 62, 56, 52
-count = 11
-startSize = 0.3
-length = 1.5
-travel = 2.2
-
-[debris_dust]
-kit = debris_aim
-kind = smoke
-point = feet
-colour = 178, 166, 148
-edgeColour = 92, 84, 76
-count = 6
-startSize = 0.3
-endSize = 1
-travel = 0.7
-clearance = 1.5
-durationMs = 900
-
 [debris_shatter]
 kit = debris_impact
 kind = rocks
@@ -3098,30 +2981,6 @@ count = 4
 length = 1
 width = 0.035
 durationMs = 150
-
-[execute_ring]
-kit = execute_impact
-kind = wave
-point = chest
-colour = 215, 130, 255
-edgeColour = 90, 10, 160
-count = 3
-startSize = 0.6
-endSize = 4.6
-width = 0.4
-travel = 2
-durationMs = 400
-
-[execute_bolts]
-kit = execute_impact
-kind = bolts
-point = chest
-colour = 215, 130, 255
-edgeColour = 90, 10, 160
-count = 10
-length = 2
-width = 0.06
-durationMs = 260
 
 [detonate_bolts]
 kit = detonate_impact
@@ -5759,24 +5618,6 @@ colour = 210, 120, 255
 edgeColour = 90, 10, 160
 startSize = 0.6
 
-[detonate_aim_1]
-kit = detonate_aim
-kind = glow
-point = mainHand
-colour = 210, 120, 255
-edgeColour = 90, 10, 160
-startSize = 0.8
-
-[detonate_aim_2]
-kit = detonate_aim
-kind = bolts
-point = mainHand
-colour = 210, 120, 255
-edgeColour = 90, 10, 160
-count = 6
-length = 0.9
-width = 0.05
-
 [seal_hold_1]
 kit = seal_hold
 kind = tendrils
@@ -6446,40 +6287,6 @@ length = 0.25
 width = 0.05
 durationMs = 260
 
-[offered_arm_impact_1]
-kit = offered_arm_impact
-kind = flash
-point = chest
-colour = 190, 255, 220
-edgeColour = 20, 130, 90
-startSize = 2.4
-durationMs = 380
-
-[offered_arm_impact_2]
-kit = offered_arm_impact
-kind = fragments
-point = chest
-colour = 255, 70, 96
-edgeColour = 120, 0, 30
-count = 24
-speed = 4
-spread = 85
-length = 0.3
-width = 0.09
-durationMs = 520
-
-[offered_arm_impact_3]
-kit = offered_arm_impact
-kind = wave
-point = chest
-colour = 190, 255, 220
-edgeColour = 20, 130, 90
-count = 2
-startSize = 0.4
-endSize = 2.8
-width = 0.25
-durationMs = 420
-
 [second_heart_place_1]
 kit = second_heart_place
 kind = orb
@@ -6774,19 +6581,6 @@ spread = 88
 length = 0.6
 width = 0.06
 durationMs = 620
-
-[command_wave]
-kit = command_launch
-kind = wave
-point = head
-colour = 8, 0, 6
-edgeColour = 150, 40, 230
-count = 3
-startSize = 0.4
-endSize = 5
-width = 0.4
-travel = 3
-durationMs = 420
 
 [broken_bolts]
 kit = broken_impact

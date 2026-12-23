@@ -131,6 +131,12 @@ final class Entrance
         return form.said("message");
     }
 
+    /// The vow of the character, or that it has none.
+    string vow()
+    {
+        return form.said("vow");
+    }
+
     Online online()
     {
         return online_;

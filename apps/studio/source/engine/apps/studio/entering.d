@@ -59,14 +59,15 @@ private ubyte[] keptToken()
 /// Every vow with its tooltip, as somebody would read it who stands nowhere.
 Oath[] oathsOf(const LookTables tables, const Rules rules)
 {
-    import engine.client.looks : Looks;
+    import engine.apps.studio.screen : looksOf;
     import engine.client.tooltips : Tooltips;
     import engine.game.talents : isVow;
+    import engine.game.defs : ModeId;
     import engine.game.unit : Body;
     import engine.game.world : World;
 
-    auto looks = new Looks(tables);
-    auto world = new World(rules, null);
+    const looks = looksOf(tables);
+    auto world = new World(rules, null, ModeId.init, 1);
     const who = world.spawn(offeredBy(tables, rules)[0].class_, 80, 0, Body());
     auto tooltips = new Tooltips(rules, looks);
     Oath[] all;

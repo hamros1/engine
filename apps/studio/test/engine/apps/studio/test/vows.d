@@ -1,7 +1,8 @@
 /// The five vows, on the real rows. Worked out by hand.
 module engine.apps.studio.test.vows;
 
-import engine.apps.studio.test.livingweapon : even, order, play;
+import engine.apps.studio.test.livingweapon : order, play;
+import engine.apps.studio.test.rows : even;
 import engine.assets.content : Content;
 import engine.core.flags : Flags;
 import engine.core.math : Vec3;
@@ -136,7 +137,7 @@ unittest // Standing: 20% more of both, never a Dash, and nobody throws or pulls
     assert(isClose(damageDoneFactor(w.rules, w.unit(one), physical), 1.04 * 1.2) && isClose(healingDoneFactor(w.rules, w.unit(one)), 1.04 * 1.2));
     step(w, [order(one, dashes), order(two, dashes)]);
     assert(!w.unit(one).body_.travel.remaining && w.unit(two).body_.travel.remaining > 0);
-    assert(whyNot(w, w.unit(one), dash, UnitId.init) == CastFailure.forbidden);
+    assert(whyNot(w, w.unit(one), dash, UnitId.init, false) == CastFailure.forbidden);
     auto still = sworn(standing);
     assert(!canBeForced(still, still.unit(one)) && canBeForced(still, still.unit(two)));
 }
@@ -220,13 +221,12 @@ unittest // Blood: a lit button costs 4% of 480,000, which is 19,200, and does 1
     assert(left == 1);                                                  // never the life
 }
 
-unittest // Empty: no class can use its ultimate, but everything else. It runs 15% faster, and what holds it lasts half as long.
+unittest // Empty: no class can use its ultimate, but everything else. It runs 15 points faster beside what its class has, and what holds it lasts half as long.
 {
     uint ultimates;
     foreach (class_; 3 .. 13)
     {
         auto w = sworn(empty_, class_);
-        const tag = w.rules.tables.spells.filter!(spell => spell.id == SpellId(68)).array;      // Overgrowth or not, the tag says it
         foreach (ref row; w.rules.tables.classSpells)
         {
             if (row.class_ != ClassId(class_) || w.rules.isPassive(row.spell))
@@ -235,12 +235,12 @@ unittest // Empty: no class can use its ultimate, but everything else. It runs 1
             ultimates += isUltimate;
             foreach (ref pool; w.unit(one).powers)
                 pool.parts = 100 * powerUnit;
-            assert((whyNot(w, w.unit(one), row.spell, two) == CastFailure.forbidden) == isUltimate, text(class_, " ", row.spell.value));
+            assert((whyNot(w, w.unit(one), row.spell, two, false) == CastFailure.forbidden) == isUltimate, text(class_, " ", row.spell.value));
         }
     }
     assert(ultimates == 10);
 
     auto w = sworn(empty_), plain = sworn(SpellId.init);
-    assert(isClose(limitsOf(w, w.unit(one)).forward, limitsOf(plain, plain.unit(one)).forward * 1.15, 1e-4));
+    assert(isClose(limitsOf(w, w.unit(one)).forward, limitsOf(plain, plain.unit(one)).forward + 0.15, 1e-4));
     assert(w.unit(one).stat(Stat.holdResist) == plain.unit(one).stat(Stat.holdResist) + 50);
 }
