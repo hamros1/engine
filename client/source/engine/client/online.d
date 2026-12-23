@@ -14,7 +14,7 @@ import engine.client.view.matchview : MatchView;
 import engine.core.bytes : ByteWriter;
 import engine.core.time : ticksPerSecond;
 import engine.game.collision : CollisionMap;
-import engine.game.defs : ClassId, SpellId;
+import engine.game.defs : ClassId, SpellId, TalentId;
 import engine.game.events : CastFailed, GameEvent;
 import engine.game.rules : isSteered, Rules;
 import engine.game.step : StartAttack, StopAttack, UseSpell;
@@ -82,6 +82,13 @@ final class Online
         send(wire.CreateCharacter(++choices, name, class_.value));
         link.flush();
         return choices;
+    }
+
+    /// Before one goes into the world. The server says it back in client.characters.
+    void swear(TalentId vow)
+    {
+        send(wire.ChooseTalent(vow.value));
+        link.flush();
     }
 
     /// The server has put them somewhere.

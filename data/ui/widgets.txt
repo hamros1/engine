@@ -87,7 +87,7 @@ point = bottomLeft
 at = topLeft
 offset = 70, 6
 
-# The vows that are in force, side by side. Ours
+# The mark of the vow. Ours
 [player_vows]
 screen = player
 name = vows
@@ -227,7 +227,7 @@ point = bottomLeft
 at = topRight
 offset = 8, 12
 
-# The vows that are in force, side by side. Ours
+# The mark of the vow. Ours
 [target_vows]
 screen = target
 name = vows
@@ -1887,23 +1887,41 @@ point = top
 style = small
 text = Waits for its row
 
-[talents_perhaps]
+[talents_yours]
 screen = talents
-name = perhaps
+name = yours
 kind = text
 hidden = true
 point = top
 style = small
-text = A vow, or none, until the fight begins
+text = Your vow. Change it whenever you are not fighting
 
-[talents_missed]
+[talents_fromNext]
 screen = talents
-name = missed
+name = fromNext
 kind = text
 hidden = true
 point = top
 style = small
-text = No vow in this match
+text = Your vow. A new one counts from the next match
+
+[talents_next]
+screen = talents
+name = next
+kind = text
+hidden = true
+point = top
+style = small
+text = From the next match
+
+[talents_swear]
+screen = talents
+name = swear
+kind = text
+hidden = true
+point = top
+style = small
+text = Swear a vow
 
 [talentHead_root]
 screen = talentHead
@@ -2284,58 +2302,6 @@ style = talk
 side = left
 wraps = true
 
-# The cards before a round, drawn with ink by client.cards. The foot of the frame is that of the cards, and the time burns down at its top
-[cards_root]
-screen = cards
-name = root
-kind = frame
-strata = medium
-hidden = true
-size = 640, 204
-point = bottom
-offset = 0, 144
-
-[card_root]
-screen = card
-name = root
-kind = frame
-strata = medium
-clickable = true
-size = 202, 160
-point = bottomLeft
-
-[card_icon]
-screen = card
-name = icon
-kind = picture
-layer = artwork
-size = 44, 44
-point = topLeft
-offset = 14, -28
-
-[card_key]
-screen = card
-name = key
-kind = text
-layer = artwork
-size = 26, 20
-point = topLeft
-offset = 23, -84
-style = card
-
-# As low as can be: a higher box would pull its lines apart
-[card_words]
-screen = card
-name = words
-kind = text
-layer = artwork
-size = 122, 1
-point = topLeft
-offset = 72, -26
-style = card
-side = left
-wraps = true
-
 # How many rounds each side has won, drawn with ink by client.score
 [score_root]
 screen = score
@@ -2427,6 +2393,27 @@ size = 260, 34
 point = right
 offset = -40, 0
 text = Enter
+
+# The vow of the character, and below it those that can be sworn instead
+[entrance_vow]
+screen = entrance
+name = vow
+kind = text
+layer = artwork
+size = 260, 1
+point = right
+offset = -40, -118
+style = card
+side = left
+wraps = true
+
+[entrance_vows]
+screen = entrance
+name = vows
+kind = frame
+size = 220, 150
+point = right
+offset = -80, -260
 
 [entrance_leave]
 screen = entrance
@@ -2862,6 +2849,14 @@ kind = text
 point = center
 style = card
 text = You have no character yet.
+
+[entranceWords_noVow]
+screen = entranceWords
+name = noVow
+kind = text
+point = center
+style = card
+text = Swear a vow. It gives and it takes, in every fight, until you swear another.
 
 [entranceWords_played]
 screen = entranceWords

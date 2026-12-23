@@ -102,7 +102,7 @@ struct UnitView
     ControlView[] watched;          /// of an enemy: way out, shield, setup, as far as the player saw them used
     ubyte marks, marksOf;           /// how near its great moment is, or all of them while it lasts
     float marksLeft = 0;            /// and the share of that time
-    ControlView[] vows;             /// that are in force, in the order in which they were taken
+    ControlView[] vows;             /// the one that was sworn, if there is one
 }
 
 /// One place on the action bar.
@@ -177,34 +177,16 @@ struct TalentRowView
 {
     TalentView[] options;
     float opensIn = 0;              /// 0: it is open
-    bool mayStayEmpty;              /// nobody is reminded of it
-    bool closed;                    /// too late for a first choice
-    bool deals;                     /// one more can be chosen now, whatever is in force
+    bool isVow;                     /// one belongs to the character, and another can take its place at any time
+    bool inMatch;                   /// then a new vow counts from the next one
 
     bool decided() const
     {
-        if (deals)
-            return false;
         foreach (ref one; options)
             if (one.chosen)
                 return true;
         return false;
     }
-}
-
-/// One card that can be taken before a round. Its text says what it costs and what it gives.
-struct CardView
-{
-    uint talent;
-    string title, picture, text;
-    bool taken;                     /// so far
-}
-
-/// What is on offer before a round. Without cards nothing is.
-struct OfferView
-{
-    CardView[] cards;
-    float left = 0, total = 0;      /// until it closes
 }
 
 /// How the rounds of a match stand. Nothing to win: the match has none.
@@ -276,7 +258,6 @@ struct ScreenView
     SlotView[barPlaces] slots;
     BookView[] book;
     TalentRowView[] talents;
-    OfferView offer;
     RoundsView rounds;
     StatView[] stats;               /// empty for a class of WoW's
     MacroView[] macros;             /// only while their window is open

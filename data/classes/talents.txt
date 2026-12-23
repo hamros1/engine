@@ -30,10 +30,10 @@ class = living_weapon_caster
 row = movement
 spell = living_weapon_twin_lunge
 
-[rooted_vow]
+[standing_vow]
 id = 13
 row = vow
-spell = rooted_vow
+spell = standing_vow
 
 [open_vow]
 id = 14
@@ -44,13 +44,18 @@ spell = open_vow
 id = 15
 row = vow
 spell = late_vow
-laterMs = 30000
+laterMs = 10000
 laterSpell = late_vow_kept
 
 [blood_vow]
 id = 16
 row = vow
 spell = blood_vow
+
+[empty_vow]
+id = 75
+row = vow
+spell = empty_vow
 
 # The machine body, melee. Of each two, one is a new button
 

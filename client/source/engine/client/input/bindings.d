@@ -14,7 +14,7 @@ alias CommandId = Id!"command";
 enum Doing : ubyte
 {
     forward, back, left, right, turnLeft, turnRight, jump,
-    slot, directional, next, previous, attack, focus, enemyPlates, friendlyPlates, sound, spellbook, talents, member, card,
+    slot, directional, next, previous, attack, focus, enemyPlates, friendlyPlates, sound, spellbook, talents, member,
 }
 
 /// In the order of the screen that shows them.
@@ -87,7 +87,7 @@ final class Bindings
         this.commands = commands;
         this.names = names;
         foreach (ref command; commands)
-            if ((command.does == Doing.slot || command.does == Doing.member || command.does == Doing.card) != (command.slot >= 1 && command.slot <= barPlaces))
+            if ((command.does == Doing.slot || command.does == Doing.member) != (command.slot >= 1 && command.slot <= barPlaces))
                 throw new Exception("commands: " ~ command.title ~ " needs a slot, or none");
         chords.length = commands.length;
         foreach (ref row; defaults)

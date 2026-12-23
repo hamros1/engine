@@ -2,7 +2,7 @@
 module engine.server.whereabouts;
 
 import engine.core.bytes : ByteWriter, WireException;
-import engine.game.defs : ClassId;
+import engine.game.defs : ClassId, TalentId;
 import engine.game.world : World;
 import engine.protocol;
 import engine.protocol.schema : Direction, Opcode, State;
@@ -127,9 +127,26 @@ final class Whereabouts
         if (!person.loading)
             return;                 // gone again
         person.isListed = true;
-        const one = characters.of(person.account);
-        tell(gate, person, wire.Characters(one.number ? [wire.CharacterRow(one.name, one.class_.value, one.played)] : null));
+        describe(gate, person);
         goIn(gate, person);
+    }
+
+    private void describe(Gate gate, const Person person)
+    {
+        const one = characters.of(person.account);
+        tell(gate, person, wire.Characters(one.number ? [wire.CharacterRow(one.name, one.class_.value, one.played, one.vow.value)] : null));
+    }
+
+    /// It is the character's from now on. The unit takes it when there is calm around it, and in a match the next one begins with it.
+    private void swear(Gate gate, Person person, TalentId vow)
+    {
+        if (person.loading && !person.isListed)
+            throw new WireException("it does not know yet whom they have");
+        if (!characters.of(person.account).number || characters.of(person.account).vow == vow)
+            return;
+        characters.swear(person.account, vow);
+        if (person.loading)
+            describe(gate, person);
     }
 
     private void create(Gate gate, Person person, in CreateCharacter m)
@@ -185,6 +202,8 @@ final class Whereabouts
         if (person.where && !person.where.area.isOver && (person.where.row.kind.ends || isSame))
         {
             person.where.area.enter(person.unit);
+            if (character.vow)          // they may have sworn it since
+                person.where.area.receive(person.unit, wire.ChooseTalent(character.vow.value));
             return;
         }
         person.character = character;
@@ -322,7 +341,7 @@ final class Whereabouts
     private void pass(Gate gate, const ref FromGate event)
     {
         auto person = find(event.session);
-        const isChoice = event.op == Opcode.createCharacter || event.op == Opcode.playCharacter;
+        const isChoice = event.op == Opcode.createCharacter || event.op == Opcode.playCharacter || event.op == Opcode.chooseTalent && person && person.loading;
         if (!person || (isChoice ? !person.loading : !person.where))
             return;                 // sent before they learned that the match is gone, or twice
         auto reader = Reader(this, person, gate);
@@ -372,7 +391,14 @@ final class Whereabouts
         @Handles(messageInfoFor!StopCasting.states) void on(in StopCasting m) { command(m); }
         @Handles(messageInfoFor!SetAttack.states) void on(in SetAttack m) { command(m); }
         @Handles(messageInfoFor!CancelAura.states) void on(in CancelAura m) { command(m); }
-        @Handles(messageInfoFor!ChooseTalent.states) void on(in ChooseTalent m) { command(m); }
+        @Handles(messageInfoFor!ChooseTalent.states) void on(in ChooseTalent m)
+        {
+            if (all.maker.isVow(TalentId(m.talent)))
+                all.swear(gate, person, TalentId(m.talent));
+            if (!person.loading)
+                command(m);
+        }
+
         @Handles(messageInfoFor!SetTarget.states) void on(in SetTarget m) { command(m); }
 
         @Handles(messageInfoFor!Talk.states) void on(in Talk m)

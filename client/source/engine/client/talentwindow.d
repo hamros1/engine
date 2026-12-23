@@ -18,7 +18,8 @@ final class TalentWindow
     private WidgetId[] heads;               /// by row
     private ChoiceCard[] cards;             /// all choices one after the other
     private const(TalentView)[] choices;
-    private string choose, opens, done, chosen, planned, perhaps, missed, numbers;
+    private string choose, opens, done, chosen, planned, yours, fromNext, next, swear, calls, numbers;
+    private bool wasOpen;                   /// whoever has seen the vows is not reminded of them any more
     private float top;                      /// of the first row, below the title
 
     this(Ui ui)
@@ -31,8 +32,11 @@ final class TalentWindow
         done = wording("done");
         chosen = wording("chosen");
         planned = wording("planned");
-        perhaps = wording("perhaps");
-        missed = wording("missed");
+        yours = wording("yours");
+        fromNext = wording("fromNext");
+        next = wording("next");
+        swear = wording("swear");
+        calls = ui[ui.part(call, "line")].text.idup;
         numbers = wording("stats");
         top = ui[root].size.y;              // the row in the table is as high as the empty window
     }
@@ -40,6 +44,7 @@ final class TalentWindow
     void open(Ui ui, bool shown)
     {
         ui[root].shown = isOpen = shown;
+        wasOpen |= shown;
     }
 
     /// Which choice this is the root of. Of the window around them it is none.
@@ -71,14 +76,17 @@ final class TalentWindow
         return 0;
     }
 
-    /// Colours are of what can be chosen, of what is, and of what no longer can. While something is dealt over the bar the reminder is above them.
-    void show(Ui ui, const TalentRowView[] rows, const StatView[] stats, float[2] pointer, const Vec4[3] colours, bool deals)
+    /// Colours are of what can be chosen, of what is, and of what no longer can.
+    void show(Ui ui, const TalentRowView[] rows, const StatView[] stats, float[2] pointer, const Vec4[3] colours)
     {
-        bool waits;
+        bool waits, vowless;
         foreach (ref row; rows)
-            waits |= row.opensIn <= 0 && !row.decided && !row.mayStayEmpty;
-        ui[call].shown = waits && !isOpen;
-        ui[call].offset = Vec2(0, deals ? 372 : 150);
+            if (row.isVow)
+                vowless |= !row.inMatch && !row.decided;
+            else
+                waits |= row.opensIn <= 0 && !row.decided && row.inMatch;
+        ui[call].shown = !isOpen && (waits || vowless && !wasOpen);
+        ui[ui.part(call, "line")].text = waits ? calls : swear;
         string line;
         foreach (ref stat; stats)
             line ~= (line.length ? "   " : "") ~ numbers.replace("{name}", stat.name.capitalize).replace("{value}", text(stat.value));
@@ -92,8 +100,8 @@ final class TalentWindow
             const head = heads[r];
             ui[head].shown = true;
             ui[head].offset = Vec2(ui[head].offset.x, -y);
-            const over = row.decided || row.closed;
-            ui[ui.part(head, "line")].text = row.decided ? done : row.closed ? missed : row.mayStayEmpty ? perhaps : row.opensIn > 0 ? opens.replace("%s", text(cast(int) ceil(row.opensIn))) : choose;
+            const over = row.decided && !row.isVow;
+            ui[ui.part(head, "line")].text = row.isVow ? (row.inMatch ? fromNext : yours) : row.decided ? done : row.opensIn > 0 ? opens.replace("%s", text(cast(int) ceil(row.opensIn))) : choose;
             y += ui[head].size.y;
             float lowest = 0;
             foreach (i, ref one; row.options)
@@ -104,7 +112,7 @@ final class TalentWindow
                     cards ~= ChoiceCard(ui, root);
                 const size = ui[cards[number].root].size;
                 lowest = (i / 2 + 1) * size.y;
-                Choice what = {picture: one.picture, title: one.title, note: one.chosen ? chosen : one.planned ? planned : "",
+                Choice what = {picture: one.picture, title: one.title, note: one.chosen ? chosen : one.planned ? (row.isVow ? next : planned) : "",
                     titleColour: colours[one.chosen || one.planned ? 1 : over ? 2 : 0], noteColour: colours[2], pale: over && !one.chosen, lights: !over};
                 cards[number].show(ui, Vec2(14 + i % 2 * size.x, -y - i / 2 * size.y), what, pointer);
             }

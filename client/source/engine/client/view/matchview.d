@@ -182,8 +182,6 @@ final class MatchView
                 world.emit(TalentGained(unit.id, TalentId(id)));
             unit.talents = seen.talents.map!(id => TalentId(id)).array;
             unit.planned = seen.planned.map!(id => TalentId(id)).array;
-            if (unit.id == own)
-                updateOffers(unit, picture.offers);
             updateAuras(unit, *seen);
             updateControls(unit, seen.controls);
             const power = world.rules.class_(unit.class_).power, counted = pointPower(world.rules, unit.class_);
@@ -196,23 +194,10 @@ final class MatchView
         }
         world.zones = zonesIn(picture, world.now, id => local(id));
         events(picture);
-        foreach (ref event; world.events)
-            event.match!((const CastStarted it) { world.unit(it.caster).hasFought = true; }, (const CastLaunched it) { world.unit(it.caster).hasFought = true; }, (const Damaged it) { world.unit(it.target).hasFought = true; }, (const _) {});
         if (world.ended && !wasOver)
             world.emit(MatchEnded(picture.match.winner, picture.match.winner >= picture.match.deaths.length));
         if (attacking && (!world.unit(own).alive || !world.unit(local(attacking)).alive))
             attack(UnitId.init);
-    }
-
-    /// An open row of which nothing is on offer is closed. Somebody who has just come back has not seen themselves fight.
-    private void updateOffers(ref Unit unit, const uint[][uint] offers)
-    {
-        unit.offered = null;
-        foreach (row, talents; offers)
-        {
-            unit.offered ~= talents.map!(id => TalentId(id)).array;
-            unit.hasFought |= !talents.length && !inRow(world.rules, unit.talents, TalentRowId(row));
-        }
     }
 
     private static void updateControls(ref Unit unit, const ref wire.ControlState seen)
@@ -234,7 +219,7 @@ final class MatchView
             addPassives(world, unit);
         foreach (id; unit.talents)
             if (world.rules.isPassive(world.rules.talent(id).spell))
-                addPassive(world.rules, unit, spellOf(world, id), world.lastAuraId);
+                addPassive(world.rules, unit, spellOf(world, unit, id), world.lastAuraId);
         foreach (slot; seen.auras.keys.sort)
         {
             const at = seen.auras[slot];

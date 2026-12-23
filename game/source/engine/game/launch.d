@@ -70,7 +70,6 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
     const place = placeOf(world, caster.id, id);
     if (!place)                         // coming back belongs to the same use
         payHealth(world, caster, spell);
-    caster.hasFought = true;
     import std.algorithm : canFind;
     if (!caster.fresh.canFind(id))
         caster.fresh ~= id;
@@ -245,7 +244,8 @@ package void forfeit(World world, ref Unit caster, const ref SpellDef spell) @sa
 private void payHealth(const World world, ref Unit caster, const ref SpellDef spell) @safe
 {
     import engine.game.auras : strongest;
-    const share = (spell.cooldownMs || spell.rechargeMs ? strongest(world, caster, AuraKind.paysHealth) : 0);
+    import engine.game.forms : isLit;
+    const share = (isLit(world.rules, caster, spell.id) ? strongest(world, caster, AuraKind.paysHealth) : 0);
     if (share)
         caster.health = max(1, caster.health - cast(int)(caster.stat(Stat.maxHealth) * share / 100));
 }

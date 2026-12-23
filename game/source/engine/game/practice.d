@@ -81,7 +81,6 @@ final class Practice : Mind
     private bool answering;         /// an enemy's bar is being watched
     private int answerPercent;
     private bool chosen;            /// its talents, in this match
-    private ubyte round;            /// the last one before which it chose from what was dealt
     private bool hides;
     private Vec3 shelter;
     private int turn = 1;           /// the side on which it walks around things
@@ -126,25 +125,6 @@ final class Practice : Mind
         cancelAt = Ticks.init;
         past = null;
         feinted = answering = hides = chosen = false;
-        round = 0;
-    }
-
-    private bool isDealtTo(const World world, const ref Unit unit) const
-    {
-        return isBreak(world) && round != world.rounds.number && unit.offered.length;
-    }
-
-    /// Before anything else, and before each round. It does not use up the dice for the fight.
-    private Command[] talents(const World world, const ref Unit unit)
-    {
-        const first = !chosen, draws = isDealtTo(world, unit);
-        chosen = true;
-        if (draws)
-            round = world.rounds.number;
-        auto dice = random;
-        foreach (_; 1 .. round)
-            dice.next();
-        return picksOf(world, unit, first, draws, dice);
     }
 
     Command[] think(const World world, UnitId self, UnitId enemy, bool fights)
@@ -152,8 +132,11 @@ final class Practice : Mind
         const unit = world.unit(self);
         if (!unit.alive)
             return null;
-        if (fights && (!chosen || isDealtTo(world, unit)))
-            return talents(world, unit);
+        if (fights && !chosen)              // before anything else. It does not use up the dice for the fight
+        {
+            chosen = true;
+            return picksOf(world, unit, random);
+        }
         if (isBreak(world))             // and what it saw in the last round is gone
         {
             past = null;

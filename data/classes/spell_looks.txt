@@ -586,9 +586,9 @@ spell = curse_ruin
 title = Ruin
 picture = lightning-arc-hex.rgba
 
-[rooted_vow]
-spell = rooted_vow
-title = Rooted Vow
+[standing_vow]
+spell = standing_vow
+title = Standing Vow
 picture = vine-whip.rgba
 
 [open_vow]
@@ -610,6 +610,11 @@ picture = sun-radiations-volt.rgba
 spell = blood_vow
 title = Blood Vow
 picture = bleeding-wound.rgba
+
+[empty_vow]
+spell = empty_vow
+title = Empty Vow
+picture = sprint.rgba
 
 [living_weapon_stored_blows]
 spell = living_weapon_stored_blows

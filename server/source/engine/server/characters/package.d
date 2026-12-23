@@ -5,7 +5,7 @@ public import engine.server.characters.records;
 public import engine.server.characters.saving : SavingDef, SavingTables, Storage;
 
 import engine.core.log : Log;
-import engine.game.defs : ClassId;
+import engine.game.defs : ClassId, TalentId;
 import engine.server.arearows : AreaEntry;
 import engine.server.characters.saving : Watch;
 import engine.store : StoreException, Trouble;
@@ -85,6 +85,15 @@ final class Characters
     {
         online[account].character.class_ = class_;
         Request request = {kind: Request.Kind.play, account: account, class_: class_};
+        ask(request);
+    }
+
+    /// Another vow from now on. As with the class nobody waits for it.
+    void swear(ulong account, TalentId vow)
+    in (of(account).number)
+    {
+        online[account].character.vow = vow;
+        Request request = {kind: Request.Kind.swear, account: account, vow: vow};
         ask(request);
     }
 
@@ -187,6 +196,7 @@ final class Characters
                     made_ ~= New(account, answer.made);
                 break;
             case Request.Kind.play:
+            case Request.Kind.swear:
                 break;
             case Request.Kind.matchEnded:
                 foreach (i, ref part; answer.request.end.parts)

@@ -198,7 +198,6 @@ final class Models
         }
         screen.book = bookOf(looks, world.rules, unit.class_, unit.level);
         screen.talents = talentsOf(looks, world, unit);
-        screen.offer = offerOf(looks, world, unit, (spell) => tips ? tips.buttonTooltip(world, own, spell).description : "");
         screen.rounds = roundsOf(world, unit.side);
         screen.stats = statsOf(world.rules, unit);
         return screen;

@@ -16,7 +16,7 @@ enum Opcode : ushort
     castDelayed = 24, cooldowns = 25, areaReady = 26, jumpResult = 27, travelPoint = 28, forcedOwner = 29,
     zoneAppeared = 30, zoneGone = 31,
     chooseTalent = 32, talents = 33, controlState = 34, openCooldowns = 35, seekMatch = 36,
-    talk = 37, talkPage = 38, offer = 39,
+    talk = 37, talkPage = 38,
     characters = 40, createCharacter = 41, characterAnswer = 42, playCharacter = 43,
 }
 

@@ -111,13 +111,6 @@ package struct Observing
         showNew(who);
     }
 
-    /// What this player can choose now, if that is not what they were told.
-    void offer(UnitId who)
-    {
-        foreach (news; players[who.place - 1].offers.changes(world, who))
-            send(who, news);
-    }
-
     /// Just before a step.
     void remember()
     {
@@ -174,7 +167,6 @@ package struct Observing
         ground.tell(false, world, unit => known(who, unit), message => send(who, message), message => send(who, message));
         foreach (news; player.talents.changes(world, who, unit => player.told[unit.place - 1].known))
             send(who, news);
-        offer(who);
         foreach (news; player.opened.changes(world, who, unit => player.told[unit.place - 1].known, unit => players[unit.place - 1].spells))
             send(who, news);
         foreach (news; player.controls.changes(world, unit => player.told[unit.place - 1].known))

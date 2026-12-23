@@ -1,18 +1,15 @@
-/// Rounds of a match, ours: the break before each one, what is on offer in it, and who has won how many.
+/// Rounds of a match, ours: the break before each one, and who has won how many.
 module engine.game.rounds;
 
 import engine.core.math : Vec3;
-import engine.core.random : Random;
 import engine.core.time : fromMs, Tick, Ticks;
 import engine.game.cast_ : stopCast;
 import engine.game.defs;
 import engine.game.presence : bringBack;
 import engine.game.space : move;
-import engine.game.talents : isFor;
 import engine.game.unit : Cast, Unit, WaitingStop;
 import engine.game.world : World;
-import std.algorithm : any, canFind, filter;
-import std.array : array;
+import std.algorithm : any;
 
 @safe:
 
@@ -21,7 +18,6 @@ struct Rounds
     ubyte number;           /// which one, from 1. None before the first step, or if the match has none
     Tick begins;            /// the last step before it. Everything that counts from the beginning of a round counts from here
     ubyte[] won;            /// by side
-    package ubyte dealt;    /// the last one that there was an offer for
 }
 
 /// The row of what is played here.
@@ -49,13 +45,13 @@ bool hasRounds(const World world)
     return world.rounds.number || !world.now.number && modeOf(world).roundsToWin && !hasCreature(world);
 }
 
-/// Nobody moves, acts or is hurt, but everybody can choose.
+/// Nobody moves, acts or is hurt.
 bool isBreak(const World world)
 {
     return world.rounds.number && world.now <= world.rounds.begins;
 }
 
-/// After a round, before anybody is brought back: whoever fell lies there, nothing is on offer, and nobody can choose one of the cards.
+/// After a round, before anybody is brought back: whoever fell lies there.
 bool isPause(const World world)
 {
     return isBreak(world) && world.now <= breakBegan(world);
@@ -90,12 +86,6 @@ Tick matchBegan(const World world)
     return hasRounds(world) ? Tick.init + fromMs(modeOf(world).breakMs) : Tick.init;
 }
 
-/// Is this row chosen anew before each round, out of what is dealt?
-bool isDealt(const World world, const ref TalentRowDef row)
-{
-    return row.moment == ChoiceMoment.eachRound && hasRounds(world);
-}
-
 private Tick breakBegan(const World world)
 {
     return world.rounds.begins - fromMs(modeOf(world).breakMs);
@@ -110,12 +100,8 @@ package bool updateBreak(World world)
             return false;
         world.rounds = Rounds(1, Tick.init + fromMs(modeOf(world).breakMs));
     }
-    if (world.now == breakBegan(world) + Ticks(1))
-    {
-        if (isBroughtBack(world))
-            bringBack(world);
-        deal(world);
-    }
+    if (isBroughtBack(world))
+        bringBack(world);
     if (isPause(world))
         foreach (ref unit; world.units)
             if (!unit.gone)
@@ -147,39 +133,9 @@ package void beginBreak(World world)
     world.rounds.begins = world.now + fromMs(mode.breakMs) + fromMs(fell ? mode.pauseMs : 0);
     foreach (ref unit; world.units)
     {
-        unit.offered = null;
         if (unit.isCasting)
             stopCast(world, unit, unit.id);
         unit.queued = Cast.init;
         unit.waitingStop = WaitingStop.init;
-    }
-}
-
-/// One order of the cards for everybody, and each gets the first of them that they may take. So all see the same, but for what somebody has already.
-/// The dice are for this alone: no hit changes because of an offer. For a round that is played again everybody has chosen already.
-private void deal(World world)
-{
-    if (world.rounds.dealt == world.rounds.number)
-        return;
-    world.rounds.dealt = world.rounds.number;
-    foreach (ref row; world.rules.tables.talentRows)
-    {
-        if (!isDealt(world, row))
-            continue;
-        TalentId[] cards;
-        foreach (ref talent; world.rules.tables.talents)
-            if (talent.row == row.id)
-                cards ~= talent.id;
-        foreach_reverse (i; 1 .. cards.length)
-        {
-            const other = world.dealer.below(cast(uint) i + 1), card = cards[i];
-            cards[i] = cards[other];
-            cards[other] = card;
-        }
-        foreach (ref unit; world.units)
-        {
-            auto free = cards.filter!(id => isFor(world.rules.talent(id), unit.class_) && !unit.talents.canFind(id)).array;
-            unit.offered ~= free[0 .. $ < row.offers ? $ : row.offers];
-        }
     }
 }

@@ -11,7 +11,7 @@ import engine.game.defs;
 import engine.game.events : AuraEnd;
 import engine.game.launch : endReach;
 import engine.game.stats : refreshStats;
-import engine.game.talents : spellOf;
+import engine.game.talents : isVow, spellOf;
 import engine.game.tether : tetherOf;
 import engine.game.unit;
 import engine.game.world : World;
@@ -25,10 +25,12 @@ import std.array : array;
 /// each way, and 10 s more.
 enum Ticks rest = Ticks(30 * ticksPerSecond);
 
-package UnitId spawn(World world, ClassId class_, ubyte level, ubyte side, Body body_, const SpellId[] given = null)
+package UnitId spawn(World world, ClassId class_, ubyte level, ubyte side, Body body_, const SpellId[] given = null, TalentId vow = TalentId.init)
 in (given.all!(spell => world.rules.isPassive(spell)))
 {
     Unit unit = {id: freeId(world), class_: class_, level: level, side: side, start: body_, given: given.dup};
+    if (isVow(world.rules, vow))            // an old character can have one that is no more
+        unit.talents = [vow];
     begin(world, unit, body_);
     if (unit.id.place > world.units.length)
         world.units ~= unit;
@@ -72,7 +74,7 @@ private void begin(World world, ref Unit unit, Body body_)
         addOnce(spell);
     foreach (id; unit.talents)
     {
-        const spell = spellOf(world, id);
+        const spell = spellOf(world, unit, id);
         if (world.rules.isPassive(spell))
             addOnce(spell);
     }
@@ -93,7 +95,7 @@ in (world.exists(id) && given.all!(spell => world.rules.isPassive(spell)))
         auto old = &world.unit(id);
         part(world, *old);
         Unit unit = {
-            id: id, class_: old.class_, level: old.level, side: old.side, start: old.start, hasFought: old.hasFought, talents: old.talents, planned: old.planned, offered: old.offered,
+            id: id, class_: old.class_, level: old.level, side: old.side, start: old.start, talents: old.talents, planned: old.planned,
             given: old.given ~ given.dup.filter!(spell => !old.given.canFind(spell)).array, cooldowns: old.cooldowns, uses: old.uses, lockedUntil: old.lockedUntil, lockedBy: old.lockedBy, globalCooldownEnds: old.globalCooldownEnds,
         };
         body_.travel.serial = old.body_.travel.serial;      // the next path must not look like an earlier one

@@ -183,6 +183,7 @@ cost = 100
 globalCooldownMs = 1500
 durationMs = 20000  # At most. It lives on Strain
 flags = cannotCancel, leavesCost
+tags = ultimate
 
 [living_weapon_open_core]  # Pyroblast 42891. Paid with Strain on launch, no cooldown and instant arrival are ours.
 id = 72
@@ -195,6 +196,7 @@ castMs = 3200  # Ours. The line can be stepped out of
 range = 35
 flags = facesTarget, silenceable, centreRange  # the line is as long, from middle to middle
 castBreaks = move, damageDelays
+tags = ultimate
 
 [living_weapon_wall_hit]  # Ours. What Impale and Open Core do when a wall stops the throw. Nothing avoids it.
 id = 73
@@ -364,7 +366,7 @@ globalCooldownMs = 0
 flags = usableWhileStunned
 
 [machine_overdrive]  # Ours, after Molten 62373
-tags = machine_all
+tags = machine_all, ultimate
 id = 103
 schools = physical
 power = heat
@@ -472,6 +474,7 @@ castMs = 1600
 globalCooldownMs = 1200
 flags = silenceable
 castBreaks = move
+tags = ultimate
 
 # The machine body, caster. Ours
 
@@ -594,7 +597,7 @@ flags = endsWhenTouched
 
 [machine_crash]
 id = 127
-tags = machine_all
+tags = machine_all, ultimate
 schools = arcane
 defense = magic
 power = heat
@@ -705,6 +708,7 @@ power = spite
 cost = 100
 globalCooldownMs = 0
 durationMs = 8000
+tags = ultimate
 
 [curse_blade_hit]
 id = 138
@@ -800,6 +804,7 @@ castMs = 1200
 globalCooldownMs = 1200
 flags = silenceable
 castBreaks = move
+tags = ultimate
 
 [curse_domain_price]
 id = 146
@@ -894,6 +899,7 @@ globalCooldownMs = 1200
 range = 30
 flags = facesTarget, silenceable
 openFactor = 1
+tags = ultimate
 
 [psychic_collapse_pull]
 id = 156
@@ -968,6 +974,7 @@ cost = 100
 globalCooldownMs = 0
 range = 30
 durationMs = 10000
+tags = ultimate
 
 # The psychic, support. Ours
 
@@ -1037,6 +1044,7 @@ defense = magic
 power = pressure
 cost = 100
 globalCooldownMs = 1200
+tags = ultimate
 
 # The trial: a place to return to, afterimages, counters, third blows and lucky blows. Ours, as are all their numbers
 
@@ -1122,7 +1130,7 @@ openFactor = 1
 
 # Vows, one or none for each player. Ours, agreed on 22 December 2026 (docs/PLANS.md, section 7).
 
-[rooted_vow]
+[standing_vow]
 id = 190
 schools = physical
 flags = passive
@@ -1144,6 +1152,11 @@ flags = passive
 
 [blood_vow]
 id = 194
+schools = physical
+flags = passive
+
+[empty_vow]
+id = 424
 schools = physical
 flags = passive
 

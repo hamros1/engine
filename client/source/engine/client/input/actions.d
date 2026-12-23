@@ -18,7 +18,6 @@ struct Actions
     bool known;                     /// the press belongs to a command
     bool toggle, press, next, back, attack, directional, focus, book, talents;
     size_t member;                  /// of one's own side, from 1, to select
-    size_t card;                    /// of those on offer, from 1, to take
     size_t slot;
 
     bool holds(Modifier modifier) const
@@ -40,7 +39,7 @@ struct Actions
     void hear(const InputEvent event)
     {
         known = toggle = press = next = back = attack = directional = focus = book = talents = false;
-        member = card = 0;
+        member = 0;
         if (event.kind == InputEvent.Kind.focusLost)
         {
             modifiers = 0;
@@ -94,7 +93,6 @@ struct Actions
         case Doing.spellbook: book = true; break;
         case Doing.talents: talents = true; break;
         case Doing.member: member = command.slot; break;
-        case Doing.card: card = command.slot; break;
         }
     }
 

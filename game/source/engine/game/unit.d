@@ -228,7 +228,7 @@ struct Unit
     bool alive = true;
     bool gone;                      /// has left, and is only a record of who they were
     Tick leftAt;                    /// valid while gone
-    bool hasFought;                 /// or used an ability, in this round
+    Tick fightBegan;                /// valid while inCombat
 
     Body start;                    /// where it first stood
     Body body_;
@@ -267,8 +267,7 @@ struct Unit
     ubyte[SpellId] moreUses;        /// from talents, on top of the spell's own
     SpellId[] given;                /// passives that neither its class nor a talent gave it. They stay as long as the unit
     TalentId[] talents;             /// in the order in which they came into force
-    TalentId[] planned;             /// chosen for rows that are still closed
-    TalentId[] offered;             /// dealt for the round that comes, in this order
+    TalentId[] planned;             /// chosen for rows that are still closed, and a vow for when there is calm
     Tick[School.max + 1] lockedUntil;
     SpellId lastUsed;               /// the last ability of its own that went off
     SpellId lockedBy;               /// the last interrupt, for the picture

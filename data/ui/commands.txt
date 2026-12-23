@@ -336,18 +336,3 @@ title = Target Party Member 3
 does = member
 slot = 5
 title = Target Party Member 4
-
-[card1]
-does = card
-slot = 1
-title = Take Card 1
-
-[card2]
-does = card
-slot = 2
-title = Take Card 2
-
-[card3]
-does = card
-slot = 3
-title = Take Card 3

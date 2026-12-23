@@ -208,16 +208,3 @@ key = f5
 [g]
 command = slot11
 key = g
-
-# The cards before a round (the user, 23 December 2026)
-[z]
-command = card1
-key = z
-
-[x]
-command = card2
-key = x
-
-[c]
-command = card3
-key = c

@@ -240,7 +240,7 @@ enum AuraKind : ubyte
     counts,                         /// ours: does nothing. Its stacks are the count
     forbids,                        /// ours: its unit can use no spell with a tag in affects
     revealed,                       /// ours: enemies are told the cooldowns of its unit
-    paysHealth,                     /// ours: each ability with a cooldown costs its unit this much of all its health, but never the last point
+    paysHealth,                     /// ours: each button that was lit up costs its unit this much of all its health, but never the last point
     stores,                         /// ours: what its unit's shield with a tag in affects takes becomes stacks of triggerSpell, this share of it
     eats,                           /// ours: the next spell of its unit that a silence would stop does nothing but cost, and its caster gets triggerSpell. Up to snapsAt
     counter,                        /// ours: the next ability that an enemy lands does nothing, ends it and sets off triggerSpell on its unit
@@ -267,6 +267,7 @@ enum AuraKind : ubyte
     brands,                         /// ours: a direct hit on its unit puts triggerSpell of its caster on whoever struck. atMaxStacks: only when the row before has just filled its stacks
     keepsSpare,                     /// ours: what its unit heals beyond full health becomes the shield of triggerSpell, no more than that row's max
     unmoved,                        /// ours: nobody throws or pulls its unit. WoW has aura 37 for each kind of effect
+    modLitPercent,                  /// ours: damage and healing of the buttons that were lit up
 }
 
 enum SpellProperty : ubyte

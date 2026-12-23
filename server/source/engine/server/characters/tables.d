@@ -2,13 +2,13 @@
 module engine.server.characters.tables;
 
 import engine.core.log : Log;
-import engine.game.defs : ClassId;
+import engine.game.defs : ClassId, TalentId;
 import engine.server.characters.records;
 import engine.store;
 import std.conv : text;
 import std.uni : toLower;
 
-private immutable SchemaStep[] schema = [SchemaStep(1, import("0001_first.sql")), SchemaStep(2, import("0002_logins.sql"))];
+private immutable SchemaStep[] schema = [SchemaStep(1, import("0001_first.sql")), SchemaStep(2, import("0002_logins.sql")), SchemaStep(3, import("0003_vows.sql"))];
 
 final class Tables : Records
 {
@@ -105,6 +105,10 @@ final class Tables : Records
                     if (!database.run("update characters set class = $2, last_seen_at = now() where account = (select account from players where auth_account = $1)", request.account, request.class_.value).changed)
                         throw nobody(request.account);
                     break;
+                case Request.Kind.swear:
+                    if (!database.run("update characters set vow = $2 where account = (select account from players where auth_account = $1)", request.account, request.vow.value).changed)
+                        throw nobody(request.account);
+                    break;
                 case Request.Kind.matchEnded:
                     count(database, request.end, answer);
                     break;
@@ -125,8 +129,8 @@ final class Tables : Records
 
 private Character characterOf(Database database, ulong account)
 {
-    const rows = database.run("select name, class, id, matches_played from characters join players using (account) where auth_account = $1", account);
-    return rows.length ? Character(rows.get(0, 0), ClassId(rows.get!uint(0, 1)), 0, rows.get!ulong(0, 2), rows.get!uint(0, 3)) : Character.init;
+    const rows = database.run("select name, class, id, matches_played, vow from characters join players using (account) where auth_account = $1", account);
+    return rows.length ? Character(rows.get(0, 0), ClassId(rows.get!uint(0, 1)), 0, rows.get!ulong(0, 2), rows.get!uint(0, 3), TalentId(rows.get!uint(0, 4))) : Character.init;
 }
 
 private Made create(Database database, const Request request)

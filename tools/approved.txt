@@ -292,7 +292,8 @@ curse_second
 curse_second_impact
 psychic_training
 curse_ruin
-rooted_vow
+standing_vow
+empty_vow
 open_vow
 late_vow
 late_vow_kept

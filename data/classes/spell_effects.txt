@@ -1145,34 +1145,39 @@ targets.shape = target
 min = 11000
 max = 11000
 
-[rooted_vow_1]
-spell = rooted_vow
+[standing_vow_1]
+spell = standing_vow
 kind = applyAura
 aura = modDamageDonePercent
-min = 15
-max = 15
+min = 20
+max = 20
 schools = physical, holy, fire, nature, frost, shadow, arcane
 
-[rooted_vow_2]
-spell = rooted_vow
+[standing_vow_2]
+spell = standing_vow
 kind = applyAura
 aura = modHealingDonePercent
-min = 15
-max = 15
+min = 20
+max = 20
 
-[rooted_vow_3]
-spell = rooted_vow
+[standing_vow_3]
+spell = standing_vow
 kind = applyAura
 aura = forbids
 affects = living_weapon_dash
+
+[standing_vow_4]
+spell = standing_vow
+kind = applyAura
+aura = unmoved
 
 [open_vow_1]
 spell = open_vow
 kind = applyAura
 aura = modifierPercent
 property = cooldown
-min = -10
-max = -10
+min = -25
+max = -25
 
 [open_vow_2]
 spell = open_vow
@@ -1191,24 +1196,45 @@ schools = physical, holy, fire, nature, frost, shadow, arcane
 spell = late_vow_kept
 kind = applyAura
 aura = modDamageDonePercent
-min = 15
-max = 15
+min = 25
+max = 25
 schools = physical, holy, fire, nature, frost, shadow, arcane
 
 [blood_vow_1]
 spell = blood_vow
 kind = applyAura
 aura = paysHealth
-min = 2
-max = 2
+min = 4
+max = 4
 
 [blood_vow_2]
 spell = blood_vow
 kind = applyAura
+aura = modLitPercent
+min = 40
+max = 40
+
+[empty_vow_1]
+spell = empty_vow
+kind = applyAura
+aura = forbids
+affects = ultimate
+
+[empty_vow_2]
+spell = empty_vow
+kind = applyAura
 aura = modStat
-stat = powerBonus
-min = 30
-max = 30
+stat = runBonus
+min = 15
+max = 15
+
+[empty_vow_3]
+spell = empty_vow
+kind = applyAura
+aura = modStat
+stat = holdResist
+min = 50
+max = 50
 
 [living_weapon_melee_training_2]  # 40% of what Harden takes
 spell = living_weapon_melee_training

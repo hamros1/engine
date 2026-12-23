@@ -5,7 +5,6 @@ module engine.client.hud;
 import engine.client.auras : showPlayerAuras;
 import engine.client.bossbar : BossBar;
 import engine.client.buttons;
-import engine.client.cards : Cards;
 import engine.client.castbar : CastBar;
 import engine.client.controlmarks : BigEffect, ControlMarks;
 import engine.client.errorlines : ErrorLines;
@@ -48,10 +47,10 @@ import std.math : abs, ceil, round, sqrt;
 /// Something of the interface that takes a click.
 struct Spot
 {
-    enum Kind : ubyte { none, button, frame, member, option, entry, carried, macro_, talent, card, seek, talk, unknown }     /// the last keeps the click from the world and does nothing
+    enum Kind : ubyte { none, button, frame, member, option, entry, carried, macro_, talent, seek, talk, unknown }     /// the last keeps the click from the world and does nothing
 
     Kind kind;
-    size_t slot;            /// of a button, the unit of a member's frame, or the number of an option of the menu, an entry in the book or something in the window for macros, or a card
+    size_t slot;            /// of a button, the unit of a member's frame, or the number of an option of the menu, an entry in the book or something in the window for macros
     FrameOf frame;
 }
 
@@ -70,7 +69,6 @@ final class Hud
     Places places;
     RecapWindow recap;
     Banner banner;
-    Cards cards;
     private Score score;
     Carried carried;                        /// the ability on the pointer
     private uint namedKeys = uint.max;      /// the change of the keys that the buttons show
@@ -124,7 +122,6 @@ final class Hud
         windows = Windows(ui);
         sides = Sides(ui, ui.create("sides"));
         boss = BossBar(ui, ui.create("bossBar"));
-        cards = Cards(ui);
         score = Score(ui);
         ownEffect = BigEffect(ui, ui.part(player.root, "effect"));
         ownControls = ControlMarks(ui.part(player.root, "controls"));
@@ -347,8 +344,6 @@ final class Hud
             return Spot(Spot.Kind.option, option);
         if (const kind = windows.find(root))
             return Spot(kind);
-        if (cards.find(root, option))
-            return Spot(Spot.Kind.card, option);
         if (book.find(root, option))
             return Spot(Spot.Kind.entry, option);
         if (talents.find(root, option))
@@ -377,7 +372,6 @@ final class Hud
         enemies.show(ui, view.enemies, seconds, colour("hostile"), colour("friendly"), colour("health"), &castColour, controlColours);
         windows.show(ui, view, seconds);
         banner.show(seconds);
-        cards.show(ui, view.offer, seconds, number => bindings.labelOf(Doing.card, number));
         score.show(ui, view.rounds, seconds);
         names = view.names;
         ownCast.show(ui, view.player.cast_, seconds, castColour(view.player));
@@ -405,7 +399,7 @@ final class Hud
         namedKeys = bindings.changes;
         book.show(ui, view.book, pointerPosition, [colour("white"), colour("title"), colour("grey")]);
         macros.show(ui, view.macros, view.book, pointerPosition, seconds, [colour("grey"), colour("white"), colour("title")]);
-        talents.show(ui, view.talents, view.stats, pointerPosition, [colour("white"), colour("title"), colour("grey")], view.offer.cards.length > 0);
+        talents.show(ui, view.talents, view.stats, pointerPosition, [colour("white"), colour("title"), colour("grey")]);
         carried.show(ui, view.book, pointerPosition);
         menu.show(ui, pointerPosition, [colour("white"), colour("title"), colour("grey")]);
         showPlayerAuras(ui, playerAuras, view.player.auras);
@@ -466,7 +460,6 @@ final class Hud
         windows.draw(ui, flying, unquiet);
         recap.draw(ui, flying);
         banner.draw(flying, window, unquiet);
-        cards.draw(ui, flying, unquiet);
         drawButtons(ui, buttons, flying, pieces, colour("casting"), colour("hostile"), unquiet);
         pieces ~= over.quads[over.lowQuads .. $];
         auto list = DrawList(pieces, flying, over.lowQuads, lowTriangles);

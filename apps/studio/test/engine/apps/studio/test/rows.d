@@ -22,17 +22,11 @@ package Tables even(Tables tables, bool misses = false)
 }
 
 /// The same rows with one fight for a match, without rounds and the break before them, for tests of something else. Rounds are tested in the modules whose
-/// names begin so. Nothing is dealt either: a message more would change which packets the recorded lines lose.
-package Tables oneFight(Tables tables, bool deals = false)
+/// names begin so.
+package Tables oneFight(Tables tables)
 {
     foreach (ref row; tables.matchModes)
         row.roundsToWin = row.breakMs = row.pauseMs = 0;
-    if (!deals)
-        foreach (ref row; tables.talentRows)
-        {
-            row.offers = 0;
-            row.moment = ChoiceMoment.once;
-        }
     return tables;
 }
 

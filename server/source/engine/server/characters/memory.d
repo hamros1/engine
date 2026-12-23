@@ -58,6 +58,12 @@ final class Memory : Records
             else
                 answer.fault = text("account ", request.account, " has no character");
             break;
+        case Request.Kind.swear:
+            if (auto character = request.account in characters)
+                character.vow = request.vow;
+            else
+                answer.fault = text("account ", request.account, " has no character");
+            break;
         case Request.Kind.matchEnded:
             const stranger = request.end.parts.find!(part => part.account !in characters);
             if (stranger.length)

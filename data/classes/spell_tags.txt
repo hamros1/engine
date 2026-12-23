@@ -147,3 +147,6 @@ id = 74
 
 [machine_barrage_blow]
 id = 75
+
+[ultimate]  # What the Empty Vow gives up
+id = 76

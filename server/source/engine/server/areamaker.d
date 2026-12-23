@@ -1,7 +1,10 @@
 /// Makes areas from the rows. Gives each player a side and a place to start, and each area a number and a seed.
 module engine.server.areamaker;
 
+import engine.game.defs : TalentId;
+import engine.game.practiceways : anyVow;
 import engine.game.rules : Rules;
+import engine.game.talents : isVow;
 import engine.game.unit : Body, UnitId;
 import engine.server.area : Area, Seat;
 import engine.server.arearows : AreaEntry, AreaPlan;
@@ -66,6 +69,8 @@ final class AreaMaker
         return plan.starts.length * plan.area.perSide;
     }
 
+    bool isVow(TalentId id) const { return .isVow(rules, id); }
+
     bool hasOpponents() const { return opponents.length > 0; }
 
     /// The units are numbered from 1, in this order. Seats that nobody takes are for computers, where sides are matched.
@@ -80,11 +85,13 @@ final class AreaMaker
         last++;
         made.number = RunArea(run, last);
         auto random = Random(seed + last);
+        auto oaths = Random(seed + last, uint.max);     // dice of their own, so nobody else comes because of a vow
         const(Opponent)[] computers;
         while (opponents.length && plan.kind.entry == AreaEntry.queue && seats.length < playersFor(plan))
         {
             computers ~= opponents[random.below(cast(uint) opponents.length)];
-            seats ~= seatOf(made, Character("Computer", computers[$ - 1].class_, characters[0].level));
+            Character computer = {name: "Computer", class_: computers[$ - 1].class_, level: characters[0].level, vow: anyVow(rules, oaths)};
+            seats ~= seatOf(made, computer);
         }
         made.area = new Area(plan.kind, rules, plan.map, plan.area.mode, last, rulesNumber, seats, seed + last, plan.area.map);
         foreach (i, ref one; computers)
@@ -129,6 +136,6 @@ final class AreaMaker
     /// The only place where the server makes a seat: whatever a character brings into an area goes through here.
     package static Seat seatAt(const Character character, ubyte side, Body start)
     {
-        return Seat(character.name, character.class_, character.level, side, start);
+        return Seat(character.name, character.class_, character.level, side, start, character.vow);
     }
 }

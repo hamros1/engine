@@ -130,6 +130,8 @@ final class Fight
     /// A new match, with everybody back where they began.
     private void begin()
     {
+        import engine.core.random : Random;
+        import engine.game.practiceways : anyVow;
         import std.math : PI;
 
         last = null;
@@ -140,12 +142,13 @@ final class Fight
             partner.reset();
         play.world = new World(rules, place.collision, rules.tables.matchModes[0].id, cast(ulong)(play.elapsedSteps * 1000 / ticksPerSecond) + 1);
         play.presentation.speaker.hush();
+        auto dice = Random(cast(ulong)(play.elapsedSteps * 1000 / ticksPerSecond) + 1, uint.max);
         foreach (i, ref side; sides)
         {
             const theirs = i >= ours;
             const place = theirs ? i - ours : i;        // ten yards apart, and three beside a friend
             Body body_ = {position: floorAt(start + Vec3(theirs * 10.0f, place * 3.0f, 0)), facing: theirs * float(PI)};
-            play.world.spawn(side.class_, 80, theirs, body_);
+            play.world.spawn(side.class_, 80, theirs, body_, null, i ? anyVow(rules, dice) : play.vow(rules));
         }
         countDown = CountDown.init;
         standing = wire.MatchState.init;

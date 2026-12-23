@@ -27,8 +27,8 @@ package void check(const Rules rules)
             require(!row.roundsToWin ? !row.breakMs && !row.pauseMs : row.ends == MatchEnd.lastSide && row.breakMs && row.breakMs <= ushort.max,
                 text("match mode ", row.id.value, ": rounds need a last side that wins them, and a break before each, no longer than 65 s"));
         foreach (ref row; tables.talentRows)
-            require((row.offers > 0) == (row.moment == ChoiceMoment.eachRound) && row.offers <= 16 && (!row.offers || !row.opensMs),
-                text("talent row ", row.id.value, ": what is dealt is dealt before each round, 16 at most, and does not open later"));
+            require(row.moment == ChoiceMoment.once || !row.opensMs && tables.talents.all!((ref const talent) => talent.row != row.id || !talent.class_ && isPassive(talent.spell)),
+                text("talent row ", row.id.value, ": a vow does not open later, is for every class and is a passive"));
         foreach (i, ref row; tables.powerGains)
         {
             const def = powers[row.power];

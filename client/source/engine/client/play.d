@@ -17,6 +17,7 @@ import engine.game.defs : EffectKind, SpellFlag, SpellId, TalentId;
 import engine.game.events;
 import engine.game.forms : current;
 import engine.game.rules : isSteered;
+import engine.game.rules : Rules;
 import engine.game.step : ChooseTalent, Command, StartAttack, StopAttack, StopCasting, UseSpell;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
@@ -42,7 +43,7 @@ final class Play
     double elapsedSteps = 0;    /// includes the fraction between pictures
     package bool canStop;       /// a cast of the player
     private Command[] waiting;
-    package TalentId[] wishes;      /// for every class
+    package TalentId[] wishes;      /// for every class, and the vow
     private Ending ending;
     private double clock = 0, clapped = -1;     /// seconds since the start, and when a button with a feint was last pressed
     private Clicking clicking;
@@ -72,6 +73,16 @@ final class Play
 
         elapsedSteps += elapsed * ticksPerSecond;
         return cast(float) min(elapsed, 0.25);
+    }
+
+    /// Against the computer nobody keeps it but this window: a new match begins with the vow that was chosen last.
+    TalentId vow(const Rules rules) const
+    {
+        import engine.game.talents : isVow;
+        foreach (id; wishes)
+            if (isVow(rules, id))
+                return id;
+        return TalentId.init;
     }
 
     /// The player's own bar, or else this one.
@@ -152,8 +163,6 @@ final class Play
             presentation.hud.toggleBook();
         if (actions.talents)
             presentation.hud.toggleTalents();
-        if (actions.card)
-            takeCard(actions.card - 1);
         if (actions.member)
         {
             size_t place = 1;
@@ -205,13 +214,6 @@ final class Play
             macroUse.run(macros.at(world.unit(own).class_, bar[slot].macro_));
         else
             use(bar[slot].spell);
-    }
-
-    /// Another one can take its place until the round begins, and the same one again takes it back. Where no card lies nothing happens.
-    package void takeCard(size_t number)
-    {
-        if (const talent = presentation.hud.cards.at(number))
-            give(ChooseTalent(presentation.hud.cards.isTaken(number) ? TalentId.init : TalentId(talent)));
     }
 
     package void give(T)(T action)

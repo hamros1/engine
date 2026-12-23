@@ -127,8 +127,8 @@ struct CancelAura
     uint spell;
 }
 
-/// Also for a row that is still closed. Then it waits. 0 takes back the card that was chosen for the next round.
-@ToServer(Opcode.chooseTalent) @OnChannel(Channel.reliable) @AllowedIn(State.inArea) @Rate(10)
+/// Also for a row that is still closed. Then it waits. A vow is saved with the character, and can be sworn before one goes into the world.
+@ToServer(Opcode.chooseTalent) @OnChannel(Channel.reliable) @AllowedIn(State.afterLogin) @Rate(10)
 struct ChooseTalent
 {
     uint talent;
@@ -302,14 +302,6 @@ struct MatchState
     uint begins;        /// the tick from which this round counts
 }
 
-/// What this player can choose from a row of talents of which not all can always be had, in this order. Sent when it changes. Nothing: the row is closed.
-@ToClient(Opcode.offer) @OnChannel(Channel.reliable) @AllowedIn(State.inArea)
-struct Offer
-{
-    uint tick, row;
-    @MaxLength(16) uint[] talents;
-}
-
 @ToClient(Opcode.castDelayed) @OnChannel(Channel.reliable) @AllowedIn(State.inArea)
 struct CastDelayed
 {
@@ -453,6 +445,7 @@ struct CharacterRow
 {
     @MaxLength(24) string name;
     uint class_, played;                /// the class that was played last, and matches to their end
+    uint vow;                           /// a talent, or 0
 }
 
 /// Which ones this account has, after Welcome and whenever that has changed. There is one at the most, as long as that is the rule.
@@ -486,5 +479,5 @@ struct PlayCharacter
 
 alias Messages = AliasSeq!(Hello, Refused, Welcome, Ping, Pong, Goodbye, MoveInput, CastSpell, StopCasting,
     SetAttack, CancelAura, SetTarget, EnterArea, SpawnUnit, RemoveUnit, Snapshot, Vitals, CastStarted,
-    CastEnded, CastAnswer, CombatHit, AuraChanged, MatchState, CastDelayed, Cooldowns, AreaReady, JumpResult, TravelPoint, ForcedOwner, ZoneAppeared, ZoneGone, ChooseTalent, Talents, ControlState, OpenCooldowns, SeekMatch, Talk, TalkPage, Offer,
+    CastEnded, CastAnswer, CombatHit, AuraChanged, MatchState, CastDelayed, Cooldowns, AreaReady, JumpResult, TravelPoint, ForcedOwner, ZoneAppeared, ZoneGone, ChooseTalent, Talents, ControlState, OpenCooldowns, SeekMatch, Talk, TalkPage,
     Characters, CreateCharacter, CharacterAnswer, PlayCharacter);

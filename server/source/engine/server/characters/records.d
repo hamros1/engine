@@ -1,7 +1,7 @@
 /// What is kept of players, and how it is asked for. Nothing here waits, and no answer comes in the step of its question.
 module engine.server.characters.records;
 
-import engine.game.defs : ClassId;
+import engine.game.defs : ClassId, TalentId;
 import engine.game.world : Verdict;
 import engine.server.arearows : AreaEntry;
 
@@ -12,6 +12,7 @@ struct Character
     ubyte level;                    /// not kept: everybody has the highest
     ulong number;                   /// 0 for a computer's, and where there is none
     uint played;                    /// matches, to their end
+    TalentId vow;                   /// or none yet
 }
 
 /// Names one area for ever: areas are counted from 1 again at each start of the server, runs are not.
@@ -47,6 +48,7 @@ struct Request
         look,                       /// somebody comes: which character this account has, if any
         create,                     /// one with this name and class. Large and small letters are the same name
         play,                       /// into the world, as this class from now on
+        swear,                      /// this vow from now on
         matchEnded,                 /// one more match played for everybody who took part. The receipt is the area and the account
     }
 
@@ -55,6 +57,7 @@ struct Request
     ulong account;                  /// its number at auth
     string name;
     ClassId class_;
+    TalentId vow;
     AreaEnd end;
 }
 
@@ -73,6 +76,8 @@ string lossOf(const Request request) @safe
         return text("the character ", request.name, " of account ", request.account);
     case Request.Kind.play:
         return text("account ", request.account, " now plays class ", request.class_.value);
+    case Request.Kind.swear:
+        return text("account ", request.account, " has sworn vow ", request.vow.value);
     case Request.Kind.matchEnded:
         return text("run ", request.end.area.run, ", area ", request.end.area.area, ": a match played by the accounts ", request.end.parts.map!(part => part.account));
     }

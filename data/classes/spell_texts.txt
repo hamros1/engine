@@ -400,10 +400,10 @@ auraText = The third Strike goes off like a shell.
 spell = curse_second
 auraText = The Cut strikes the same place once more.
 
-[rooted_vow]
-spell = rooted_vow
-text = You cannot Dash in this match. You deal {1.change} more damage and heal {2.change} more.
-auraText = Cannot Dash. Deals {1.change} more damage and heals {2.change} more.
+[standing_vow]
+spell = standing_vow
+text = You cannot Dash. You deal {1.change} more damage and heal {2.change} more, and nothing throws or pulls you.
+auraText = Cannot Dash. Deals {1.change} more damage and heals {2.change} more. Nothing throws or pulls.
 
 [open_vow]
 spell = open_vow
@@ -412,8 +412,8 @@ auraText = Enemies see the cooldowns, which are {1.change} shorter.
 
 [late_vow]
 spell = late_vow
-text = You deal {1.change} less damage in the first {later.time} of each round, and {later.1.change} more after that.
-auraText = Dealing {1.change} less damage. After the first {later.time} of the round, {later.1.change} more.
+text = You deal {1.change} less damage in the first {later.time} of a round or a fight, and {later.1.change} more after that.
+auraText = Dealing {1.change} less damage. After the first {later.time}, {later.1.change} more.
 
 [late_vow_kept]
 spell = late_vow_kept
@@ -421,8 +421,13 @@ auraText = Dealing {1.change} more damage.
 
 [blood_vow]
 spell = blood_vow
-text = Each ability with a cooldown costs you {1.change} of your health, but never your life. Your class power comes {2.change} faster.
-auraText = Each ability with a cooldown costs {1.change} of all health. Class power comes {2.change} faster.
+text = Each lit button costs you {1.change} of your health, but never your life. It does {2.change} more.
+auraText = Each lit button costs {1.change} of all health and does {2.change} more.
+
+[empty_vow]
+spell = empty_vow
+text = You cannot use your ultimate. You run {2.change} faster, and stuns, roots, slows and silences on you are {3.change} shorter.
+auraText = No ultimate. Runs {2.change} faster. Stuns, roots, slows and silences are {3.change} shorter.
 
 [living_weapon_stored_blows]
 spell = living_weapon_stored_blows

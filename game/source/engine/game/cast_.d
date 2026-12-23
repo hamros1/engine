@@ -450,7 +450,6 @@ private void begin(World world, ref Unit caster, SpellId id, UnitId target, uint
     acted(world, caster);
     if (spell.holdMs)
         caster.cast_.ripe = world.now + fromMs(castMs - spell.holdMs);
-    caster.hasFought = true;
     world.emit(CastStarted(caster.id, id, target, castMs, request));
 }
 

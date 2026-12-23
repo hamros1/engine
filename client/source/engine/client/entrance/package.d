@@ -7,7 +7,7 @@ import engine.client.online : Online;
 import engine.core.input : InputEvent;
 import engine.core.math : Vec4;
 import engine.core.time : ticksPerSecond;
-import engine.game.defs : ClassId;
+import engine.game.defs : ClassId, TalentId;
 import engine.net : Connection;
 import engine.protocol.authmessages;
 import engine.protocol.messages : CharacterResult, RefusedReason;
@@ -22,6 +22,13 @@ struct Offered
 {
     ClassId class_;
     string title;
+}
+
+/// A vow that can be sworn, and what it does.
+struct Oath
+{
+    TalentId id;
+    string title, text;
 }
 
 /// What the entrance needs of the program around it.
@@ -53,6 +60,7 @@ final class Entrance
     private Caller caller;
     private Outside outside;
     private const Offered[] offered;
+    private const Oath[] oaths;
     private const Vec4[2] lineColours, labelColours;
     private WidgetId words;
     private At at;
@@ -69,11 +77,12 @@ final class Entrance
 
     /// Colours are of the edge of a line and of the one that has the keyboard, and of the words on a button and on one that is chosen. With a token it
     /// comes back at once.
-    this(Ui ui, const Offered[] offered, Outside outside, const(ubyte)[] token, const Vec4[2] lineColours, const Vec4[2] labelColours)
+    this(Ui ui, const Offered[] offered, const Oath[] oaths, Outside outside, const(ubyte)[] token, const Vec4[2] lineColours, const Vec4[2] labelColours)
     in (offered.length && (!token.length || token.length == 32))
     {
         this.ui = ui;
         this.offered = offered;
+        this.oaths = oaths;
         this.outside = outside;
         this.token = token;
         this.lineColours = lineColours;
@@ -89,6 +98,8 @@ final class Entrance
             form.addButton(name);
         foreach (i, ref one; offered)
             form.addRow("classes", text("class", i), i, one.title);
+        foreach (i, ref one; oaths)
+            form.addRow("vows", text("vow", i), i, one.title);
         stays = token.length > 0;
         if (token.length)
             resume();
@@ -162,8 +173,27 @@ final class Entrance
         form.rename("stays", wordsOf(stays ? "staysOn" : "staysOff"));
         foreach (i; 0 .. offered.length)
             form.mark(text("class", i), i == chosen, labelColours);
+        showVow();
         form.draw(seconds, lineColours);
         return ui.draw();
+    }
+
+    /// The one that the character has, as the server says, and what it does.
+    private void showVow()
+    {
+        string line;
+        if (at == At.character && online_.client.characters.length)
+        {
+            line = wordsOf("noVow");
+            foreach (i, ref one; oaths)
+            {
+                const isSworn = one.id.value == online_.client.characters[0].vow;
+                form.mark(text("vow", i), isSworn, labelColours);
+                if (isSworn)
+                    line = one.title ~ ". " ~ one.text;
+            }
+        }
+        form.say("vow", line);
     }
 
     private void press(string button)
@@ -174,6 +204,11 @@ final class Entrance
         if (button.startsWith("class"))
         {
             chosen = button["class".length .. $].to!size_t;
+            return;
+        }
+        if (button.startsWith("vow"))
+        {
+            online_.swear(oaths[button["vow".length .. $].to!size_t].id);
             return;
         }
         switch (button)
@@ -394,6 +429,9 @@ final class Entrance
                 shown ~= text("class", i);
             if (!has)
                 shown ~= "name";
+            else
+                foreach (i; 0 .. oaths.length)
+                    shown ~= text("vow", i);
         }
         form.show(shown);
         const which = at == At.character && !has ? "create" : text(at);

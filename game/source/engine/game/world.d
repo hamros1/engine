@@ -45,7 +45,6 @@ final class World
     const ModeId mode;          /// none: nothing here says when it is over
     Tick now;
     Random random;
-    package Random dealer;      /// only for what is on offer
     Unit[] units;               /// by place, see UnitId. Whoever has left stays until the place is given again
     Projectile[] projectiles;
     GameEvent[] events;         /// of the latest step
@@ -64,7 +63,6 @@ final class World
         this.map = map;
         this.mode = mode;
         random = Random(seed);
-        dealer = Random(seed, uint.max);        // far from the few streams that computers have
     }
 
     /// Also one who has left, for as long as an aura names them.
@@ -88,10 +86,10 @@ final class World
 
     /// These three between two steps, at any time.
     /// Given: passives besides those of the class, in force before its health is filled.
-    UnitId spawn(ClassId class_, ubyte level, ubyte side, Body body_, const SpellId[] given = null)
+    UnitId spawn(ClassId class_, ubyte level, ubyte side, Body body_, const SpellId[] given = null, TalentId vow = TalentId.init)
     {
         import engine.game.presence : spawn;
-        return spawn(this, class_, level, side, body_, given);
+        return spawn(this, class_, level, side, body_, given, vow);
     }
 
     void leave(UnitId id)

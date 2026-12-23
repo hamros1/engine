@@ -68,9 +68,14 @@ SpellId current(const World world, const ref Unit unit, SpellId id)
 /// A form that is there for one use, because something has happened.
 bool isLit(const World world, const ref Unit unit, SpellId form)
 {
+    return isLit(world.rules, unit, form);
+}
+
+bool isLit(const Rules rules, const ref Unit unit, SpellId form)
+{
     foreach (ref aura; unit.auras)
-        if (world.rules.spell(aura.spell).charges)
-            foreach (ref effect; world.rules.effectsOf(aura.spell))
+        if (rules.spell(aura.spell).charges)
+            foreach (ref effect; rules.effectsOf(aura.spell))
                 if (effect.aura == AuraKind.overrides && effect.triggerSpell == form)
                     return true;
     return false;

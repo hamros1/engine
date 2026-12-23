@@ -15,7 +15,7 @@ import engine.server.controls : ControlNews;
 import engine.server.cooldowns : OpenTimers, Timers;
 import engine.server.intent : InputQueue;
 import engine.server.stops : StopEvidence;
-import engine.server.talents : OfferNews, TalentNews;
+import engine.server.talents : TalentNews;
 import engine.server.translate;
 import std.algorithm : canFind, filter;
 import std.array : array;
@@ -62,7 +62,6 @@ package struct Player
     Tick globalEnds;                    /// as last told
     Timers timers;
     TalentNews talents;
-    OfferNews offers;
     OpenTimers opened;                  /// of enemies who show theirs
     ControlNews controls;
     Outgoing[] outgoing;

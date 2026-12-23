@@ -32,6 +32,7 @@ struct Seat
     ClassId class_;
     ubyte level, side;
     Body start;
+    TalentId vow;
 }
 
 final class Area
@@ -72,7 +73,7 @@ final class Area
     /// Somebody new, also while it runs. They are told of it by enter, and the others in the next step.
     UnitId join(const Seat seat)
     {
-        const who = world.spawn(seat.class_, seat.level, seat.side, seat.start);
+        const who = world.spawn(seat.class_, seat.level, seat.side, seat.start, null, seat.vow);
         score.enlist(seat.side);
         observing.settle(who, seat.name, UnitKind.player);
         return who;
@@ -111,7 +112,6 @@ final class Area
         if (world.mode)
             observing.send(who, standing);
         observing.introduce(who);
-        observing.offer(who);
         if (counted && !now)
             observing.meet(who);
     }

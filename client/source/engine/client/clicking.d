@@ -8,7 +8,6 @@ import engine.client.play : Play;
 import engine.client.talentwindow : TalentWindow;
 import engine.core.input : InputEvent, MouseButton;
 import engine.game.defs : SpellId, TalentId;
-import engine.game.rounds : isDealt;
 import engine.game.step : ChooseTalent;
 import engine.game.unit : UnitId;
 import engine.uimodel.views : FrameOf;
@@ -79,8 +78,6 @@ package final class Clicking
         }
         else if (spot.kind == Spot.Kind.talent)
             wish(spot.slot);
-        else if (spot.kind == Spot.Kind.card)
-            play.takeCard(spot.slot);
         else if (spot.kind == Spot.Kind.macro_)
             play.presentation.hud.clickMacros(spot.slot, [event.x, event.y]);
         else if (spot.kind == Spot.Kind.seek)
@@ -100,7 +97,7 @@ package final class Clicking
         return true;
     }
 
-    /// Chooses a talent. The next match begins with the same wishes, which can change until the row opens. What is dealt is no wish for later.
+    /// Chooses a talent. The next match begins with the same wishes, which can change until the row opens.
     private void wish(size_t number)
     {
         if (number == TalentWindow.reminder)
@@ -109,8 +106,7 @@ package final class Clicking
         const def = play.world.rules.findTalent(id);
         if (!def)
             return;
-        if (!isDealt(play.world, play.world.rules.talentRow(def.row)))
-            play.wishes = play.wishes.filter!(old => play.world.rules.talent(old).class_ != def.class_ || play.world.rules.talent(old).row != def.row).array ~ id;
+        play.wishes = play.wishes.filter!(old => play.world.rules.talent(old).class_ != def.class_ || play.world.rules.talent(old).row != def.row).array ~ id;
         play.give(ChooseTalent(id));
     }
 

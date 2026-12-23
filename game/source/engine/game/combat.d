@@ -18,7 +18,8 @@ private void link(World world, UnitId from, UnitId to) @safe
     if (!world.unit(from).alive || !world.unit(to).alive)
         return;
     const ends = world.now + fromMs(world.rules.combat.pvpCombatMs);
-    world.unit(from).hasFought = true;
+    if (!world.unit(from).inCombat)
+        world.unit(from).fightBegan = world.now;
     foreach (ref entry; world.unit(from).combat)
         if (entry.with_ == to)
         {

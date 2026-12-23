@@ -90,11 +90,20 @@ private double amountOf(const Rules rules, const ref Unit caster, const ref Spel
         amount += weaponDamage(rules, caster, Hand.main, true, roll);
     }
     else if (effect.kind == EffectKind.heal || effect.aura == AuraKind.periodicHeal || effect.aura == AuraKind.healWhenHit)
-        return amount * healingDoneFactor(rules, caster);
+        return amount * healingDoneFactor(rules, caster) * litFactor(rules, caster, spell);
     else if (effect.kind != EffectKind.schoolDamage && !periodic)
         return effect.aura == AuraKind.speedDown ? modified(rules, caster, spell, SpellProperty.slow, amount) : amount;
-    amount *= damageDoneFactor(rules, caster, spell.schools);
+    amount *= damageDoneFactor(rules, caster, spell.schools) * litFactor(rules, caster, spell);
     return modified(rules, caster, spell, periodic ? SpellProperty.periodicDamage : SpellProperty.damage, amount, state);
+}
+
+/// A button that was lit up does more for whoever has sworn so. What it sets off in its turn does not.
+private double litFactor(const Rules rules, const ref Unit caster, const ref SpellDef spell)
+{
+    import engine.game.forms : isLit;
+    import engine.game.modifiers : percentFactor;
+    const factor = percentFactor(rules, caster, AuraKind.modLitPercent);
+    return factor != 1 && isLit(rules, caster, spell.id) ? factor : 1;
 }
 
 private double spellPowerShare(const Rules rules, const ref Unit caster, const ref SpellDef spell,
