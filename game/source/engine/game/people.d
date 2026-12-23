@@ -67,6 +67,7 @@ struct Stroll
     private bool there;
     private Tick leaves;                    /// this stop
     private Tick tires;                     /// of a way that something blocks, and takes the next one
+    private uint failed;                    /// so many ways in a row that did not end where they should
     private UnitId speaker;
     private Tick listens;                   /// until then
 
@@ -105,6 +106,7 @@ struct Stroll
             if (!there)
                 leaves = world.now + fromMs(restMs);
             there = true;
+            failed = 0;
             if (stops.length == 1 || world.now < leaves)
                 return Move(Vec3.init, stops[at].facing);
             way = begin(world, here);
@@ -114,9 +116,20 @@ struct Stroll
             there = false;                  // something has moved it away, or it has just come
             tires = patience(world, way);
         }
-        else if (stops.length > 1 && world.now >= tires)
+        else if (world.now >= tires)
+        {
+            failed++;
             way = begin(world, here);
+        }
         return Move(way, atan2(way.y, way.x), false, true);
+    }
+
+    /// They have been carried to where no way leads back, and somebody has to put them at this stop.
+    bool isLost(out Body stop) const
+    {
+        enum uint enough = 3;                   // ours
+        stop = stops[at];
+        return failed >= enough;
     }
 
     private Vec3 begin(const World world, Vec3 here)

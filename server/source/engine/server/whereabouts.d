@@ -117,7 +117,11 @@ final class Whereabouts
             return;
         }
         if (person)
+        {
+            if (person.where && person.where.area.isOver)
+                person.played++;
             takeOut(person);
+        }
         else
         {
             person = new Person;

@@ -12,7 +12,7 @@ import engine.game.leading : aheadOf;
 import engine.game.sweep : sweep;
 import engine.game.unit;
 import engine.game.world : World;
-import std.algorithm : canFind, filter, max, min, remove;
+import std.algorithm : canFind, countUntil, filter, map, max, min, remove;
 import std.array : array;
 import std.math : abs, atan2, cos, PI, sin;
 
@@ -329,8 +329,12 @@ private void leaveBound(World world)
 /// Whoever was inside and is not, or the other way round, has stepped over the edge.
 private void watchEdges(World world)
 {
-    foreach (i; 0 .. world.zones.length)
+    foreach (id; world.zones.map!(zone => zone.id).array)
     {
+        // what one edge does can end another place, or its own
+        const i = world.zones.countUntil!(zone => zone.id == id);
+        if (i < 0)
+            continue;
         const def = world.rules.zone(world.zones[i].def);
         if (!def.crossSpell)
             continue;

@@ -272,6 +272,7 @@ final class Area
         foreach (i, ref player; observing.players)
             if (!world.units[i].gone)
                 player.append(commands, world.units[i]);
+        people.bringBack(world);
         people.command(world, commands);
         computers.command(world, commands);
         const starts = world.mode && world.now.number == 0;

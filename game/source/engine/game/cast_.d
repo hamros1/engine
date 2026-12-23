@@ -154,7 +154,12 @@ private bool isEvaded(CastFailure reason) pure nothrow @nogc @safe
 package bool letsGo(const World world, ref Unit caster, SpellId pressed, bool again) @safe
 {
     enum uint early = 300;                  // ours, ms
-    if (!caster.isCasting || !world.rules.exists(pressed))
+    if (!world.rules.exists(pressed))
+        return false;
+    // a second thought about something that never began, or is over, is no first one
+    if (again && world.rules.spell(pressed).feintMs && (!caster.isCasting || baseOf(world.rules.spell(pressed)) != baseOf(world.rules.spell(caster.cast_.spell))))
+        return true;
+    if (!caster.isCasting)
         return false;
     const feints = world.rules.spell(caster.cast_.spell).feintMs > 0;
     if (!caster.cast_.ripe.number && !feints

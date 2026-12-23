@@ -63,6 +63,15 @@ package struct People
         return all.length;
     }
 
+    /// Whoever finds no way back is put there, before the step.
+    void bringBack(World world)
+    {
+        Body stop;
+        foreach (ref person; all)
+            if (person.stroll.isLost(stop))
+                world.unit(person.unit).body_ = stop;
+    }
+
     /// Their part of the next step, as if somebody pressed the keys.
     void command(const World world, ref Command[] commands)
     {

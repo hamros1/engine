@@ -200,6 +200,29 @@ unittest // Floating over the edge of a Wreath costs nothing, and neither does l
     assert(play(w, 5).count!(h => h.spell == burn) == 1);
 }
 
+unittest // The burn of a Wreath's edge, 7.9% of 420,000, is more than the 5% that end Gravity: the place goes in the middle of the look at all edges.
+{
+    enum wreath = 143, burn = SpellId(144);
+    auto w = with_(mind, float_, ClassId(9));
+    play(w, 1, use(two, wreath));
+    const middle = w.zones[0].at;
+    w.unit(one).powers[Power.pressure].parts = 100 * powerUnit;
+    play(w, 5, use(one, gravity.value));
+    assert(w.zones.length == 2, text(w.zones));
+    w.unit(one).body_.position = middle + Vec3(0, 9, 0);
+    assert(play(w, 2).count!(h => h.spell == burn) == 1 && w.zones.length == 1 && w.zones[0].owner == two);
+}
+
+unittest // A second thought that comes when the clap is over, or never began, is no new Swap.
+{
+    auto w = pair;
+    UseSpell second = {spell: swap, target: two, again: true};
+    play(w, 2, order(one, second));
+    assert(!w.unit(one).isCasting && wait(w, swap) <= Ticks(0));
+    play(w, 2, use(one, swap.value));
+    assert(w.unit(one).isCasting);
+}
+
 unittest // A caught Swap moves nobody.
 {
     auto w = pair(mind);

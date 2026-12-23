@@ -6,6 +6,7 @@ import engine.game.defs : MapId;
 import engine.game.people : PersonDef, PersonId, TalkDef, TalkId, TalkWhen;
 import engine.game.rules : Rules;
 import engine.game.unit : Body, UnitId;
+import engine.game.world : World;
 import engine.net : Packet;
 import engine.protocol;
 import engine.server.area : Area, Seat;
@@ -106,4 +107,49 @@ unittest // Over the gate, also on a slow line that loses packets: another answe
         house.run(2, &one);
         assert(one.pages.length == 2 && one.pages[1].talk == 8);
     }
+}
+
+unittest // Somebody stands where no way leads back to the stop: three ways of 5 s and twice their time are tried, and then they are put there.
+{
+    const rows = areaRows;
+    auto area = new Area(rows.kinds[1], new Rules(withoutLuck), flatGround, rows.areas[1].mode, 5, 8, [Seat("Erna", mage, 80, 0, Body(Vec3(0, 0, 0), 0))], 1);
+    const plan = keeper(5);
+    area.add(&plan);
+    auto world = cast(World) area.state;
+    foreach (i; 0 .. 60 * 60)
+    {
+        // held at 10 yards: a way of 5 at 2.5 yards a second is given up after 9 s
+        if (i < 26 * 60)
+            world.unit(UnitId(2)).body_.position = Vec3(10, 0, 0);
+        area.advance();
+        assert(i > 26 * 60 || world.unit(UnitId(2)).body_.position.x > 9.9f);
+    }
+    assert(world.unit(UnitId(2)).body_.position == Vec3(5, 0, 0));
+}
+
+unittest // Whoever logs in again in the ten seconds after a match has played it
+{
+    auto house = House.open(GateRules.init, true, [keeper(3)]);
+    auto one = house.login(1), other = house.login(2);
+    house.run(1, &one, &other);
+    one.send(SeekMatch(true));
+    other.send(SeekMatch(true));
+    house.run(1, &one, &other);
+    other.send(Goodbye(GoodbyeReason.leaving));
+    uint request;
+    for (uint seconds; seconds < 600 && one.match.phase != MatchPhase.over; seconds++)
+    {
+        one.send(CastSpell(++request, spell("frostbolt"), cast(ushort)(3 - one.area.you), 0));
+        house.run(1, &one);
+    }
+    auto again = house.login(1);
+    house.run(1, &again);
+    ushort person;
+    foreach (id, ref unit; again.units)
+        if (unit.kind == UnitKind.creature)
+            person = id;
+    assert(person);
+    again.send(Talk(person));
+    house.run(1, &again);
+    assert(again.pages.length == 1 && again.pages[0].talk == 8);
 }
