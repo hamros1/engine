@@ -40,7 +40,7 @@ final class Online
     private ubyte points;
     ClientState client;
     MatchView view;
-    private bool entered;
+    private bool entered, begun;
     private bool again;             /// into the match that is on the screen already: the next round of it. There is nothing to load
     private AreaReady arrival;      /// not answered yet
     bool loads;                     /// the app calls arrived when it shows the place, and until then nobody plays
@@ -97,7 +97,13 @@ final class Online
         read(++localStep);
     }
 
+    /// There is something to play with, and the fight has seen it. All of it can have come while one still attended.
     bool ready() const
+    {
+        return isTold && begun;
+    }
+
+    private bool isTold() const
     {
         return !stopped.length && client.world.own !is null;
     }
@@ -301,7 +307,7 @@ final class Online
         while (localStep < until && !stopped.length)
         {
             read(++localStep);
-            if (!ready)
+            if (!isTold)
             {
                 play.presentation.speaker.hush();
                 continue;
@@ -310,7 +316,7 @@ final class Online
                 play.presentation.hud.error("The server does not answer");
             if (entered)
                 play.notices ~= Notice(client.world.area);
-            return true;
+            return begun = true;
         }
         return false;
     }

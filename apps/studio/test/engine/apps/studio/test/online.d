@@ -61,6 +61,7 @@ package final class Pair
     private Online[] standing;
     double seconds = 0;
     uint steps;
+    private bool enters;            /// a new connection is held by the entrance until the world is there
     private bool straight;          /// to a match, without a yard
     private void delegate(size_t player) join;      /// a new connection and a new window with the same account
 
@@ -141,7 +142,14 @@ package final class Pair
             gate.connected(pair.server);
             auto line = new Early(pair.client, roster[i]);
             Connection link = delayed ? simulate(line, LinkSimulation(100, 0, 2, 100), 31 + (reverse ? 1 - i : i), () => seconds) : line;
-            connections[i] = new Online(link, [cast(ubyte)('A' + i)], rules, number => maps.get(number, place.collision));            auto speaker = new Speaker(new Mixer, looks.sounds, looks.soundGroups, new SoundData[][](looks.sounds.length));
+            connections[i] = new Online(link, [cast(ubyte)('A' + i)], rules, number => maps.get(number, place.collision));
+            for (; enters && !connections[i].client.world.own; connections[i].attend())     // as on the way in, before there is a window
+            {
+                seconds = ++steps / 60.0;
+                matches.step(gate, gate.poll(seconds, &matches.tickOf), seconds);
+                gate.flush();
+            }
+            auto speaker = new Speaker(new Mixer, looks.sounds, looks.soundGroups, new SoundData[][](looks.sounds.length));
             auto fight = windows[i] = new Fight(place, rules, sides, spellNamesIn(content, looks), Vec3.init,
                 () => new Stage(looks.weaponMotions, looks.spellMotions, looks.bodyStrains), looksOf(looks), hudOf(looks, content),
                 looks.marks[0].picture, soundsOf(looks), speaker, connections[i], visualsOf(looks));
@@ -470,4 +478,19 @@ unittest // Frost Nova shows somebody who was hidden: the number flies over them
     assert(places.length == 1 && view.world.units.length == 2);
     const feet = view.world.units[0].body_.position;
     assert(abs(feet.x) > 5 && length(places[0] - feet - Vec3(0, 0, 1.9 + 0.4)) < 0.2);
+}
+
+unittest // the whole world has come before the window is made, and its first picture is less than a step long: nothing is there to show yet, and then all is
+{
+    auto pair = new Pair(false);
+    pair.connections[0].close();
+    pair.enters = true;
+    pair.join(0);
+    assert(pair.connections[0].client.world.own && !pair.connections[0].ready);
+    pair.windows[0].advance(0.001, [1600, 900]);
+    pair.key(0, Key.w);
+    assert(!pair.connections[0].ready);
+    pair.windows[0].advance(0.016, [1600, 900]);            // 17 ms are one step of 16.7
+    assert(pair.connections[0].ready && pair.connections[0].view.world.units.length);
+    pair.run(20);
 }
