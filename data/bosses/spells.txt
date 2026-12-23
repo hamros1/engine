@@ -95,6 +95,7 @@ auraBreaks = helpless
 id = 320
 schools = physical
 castMs = 1500
+globalCooldownMs = 700
 range = 25
 flags = centreRange
 
@@ -111,6 +112,7 @@ schools = physical
 id = 323
 schools = holy
 castMs = 2500
+globalCooldownMs = 700
 range = 40
 flags = silenceable
 
@@ -122,6 +124,7 @@ schools = holy
 id = 325
 schools = shadow
 castMs = 700
+globalCooldownMs = 700
 durationMs = 2000
 flags = cannotCancel
 auraBreaks = helpless

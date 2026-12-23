@@ -55,10 +55,10 @@ unittest // Both have a Force of 6. Truncate each tick before summing it.
     assert(button(55).description.canFind("Knocks the target back up to 5 yards."));
     assert(button(57).description.canFind("for 3 seconds. The next shot, curse or heal it uses is eaten"));
     assert(button(57).description.canFind("beyond 12 yards"));
-    assert(button(65).description.canFind("15,600 damage. Stores up to 3 uses and recovers one every 3 seconds"));
-    assert(button(58).description.canFind("71,760 damage over 18 seconds. Each tick has a 10% chance"));
+    assert(button(65).description.canFind("18,720 damage. Stores up to 3 uses and recovers one every 3 seconds"));
+    assert(button(58).description.canFind("90,480 damage over 18 seconds. Each tick has a 10% chance"));
     assert(button(58).description.canFind("nearest living ally within 10 yards and in line of sight"));
-    assert(button(59).description.canFind("62,400 damage"));
+    assert(button(59).description.canFind("72,800 damage"));
     assert(button(60).description.canFind("within 10 yards take 27,040 damage and move 50% slower for 6 seconds"));
     assert(button(61).description.canFind("up to 2 seconds"));
     assert(button(62).description.canFind("For each of them, hard plates absorb 14,500 damage, for up to 5 seconds"));
@@ -147,7 +147,7 @@ unittest // No observation of source or amount required, even on first sight.
         return tips.auraTooltip(w, aura);
     }
     assert(inspect(54).description == "Bleeding for 5,408 damage every 3 seconds.");
-    assert(inspect(58).description.canFind("Taking 11,960 damage every 3 seconds."));
+    assert(inspect(58).description.canFind("Taking 15,080 damage every 3 seconds."));
     assert(inspect(60).description == "Moving 50% slower.");
     assert(inspect(61).description == "Stunned.");
     assert(inspect(62).description == "Absorbs damage. Leaves pieces on the ground if it is broken.");
@@ -252,9 +252,9 @@ unittest // Both ends see the same numeric aura despite different power stats. T
         {
             auto w = link.view.world;
             const aura = w.unit(other).auras[$-1];
-            assert(aura.spell == SpellId(58) && w.rules.effect(aura.effects[0].def).min == 11_500);
-            assert(aura.effects[0].amount == 11_960); // the snapshot has the caster's Force in it
-            assert(tips.auraTooltip(w, aura).description.canFind("11,960 damage every 3 seconds"));
+            assert(aura.spell == SpellId(58) && w.rules.effect(aura.effects[0].def).min == 14_500);
+            assert(aura.effects[0].amount == 15_080); // the snapshot has the caster's Force in it
+            assert(tips.auraTooltip(w, aura).description.canFind("15,080 damage every 3 seconds"));
         }
         const half = castLine(castMs(world, first, beam) / 2);
         foreach (_; 0 .. 3)
@@ -383,7 +383,7 @@ unittest // A build with a different sole level remains unambiguous. A lower lev
     auto tips = new Tooltips(rules, looksOf(looks));
     Aura aura = {spell: SpellId(58)};
     auto w = duel(melee);
-    assert(tips.auraTooltip(w, aura).description.canFind("12,420 damage")); // 11,500 x 1.08
+    assert(tips.auraTooltip(w, aura).description.canFind("15,660 damage")); // 14,500 x 1.08
     looks.tooltipTexts[0].text = "{unavailable}";
     assert(collectExceptionMsg(new Tooltips(rules, looksOf(looks))).canFind("tooltip_texts"));
 }

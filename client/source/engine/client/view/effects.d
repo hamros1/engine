@@ -1,6 +1,7 @@
 /// Translucent world geometry. No textures, lights or screen-wide filters.
 module engine.client.view.effects;
 
+import engine.client.view.footing : Footing;
 import engine.client.view.matter : Burst, isMatter, Matter;
 import engine.client.view.outbreak : shine;
 import engine.client.view.solids : Solids;
@@ -12,7 +13,7 @@ import engine.core.math : cross, length, lerp, normalized, Vec3, Vec4;
 import engine.scene.effects : EffectVertex;
 import engine.scene.frame : Camera;
 import std.algorithm : min;
-import std.math : cos, PI, sin, sqrt;
+import std.math : cos, isNaN, PI, sin, sqrt;
 
 private Vec3 anchor(const Points body_, Point point)
 {
@@ -38,7 +39,8 @@ private void locate(ref Visual v, const Points owner, const Points other)
     {
         v.origin = anchor(owner, v.row.point);
         v.direction = v.row.point == Point.feet ? Vec3(0, 0, 1) : normalized(v.origin - other.chest, Vec3(1, 0, 0));
-        v.ground = owner.feet.z;
+        if (isNaN(v.ground))
+            v.ground = owner.feet.z;
         if (v.row.kind == Kind.afterimage)
         {
             v.body_ = [owner];
@@ -122,7 +124,15 @@ EffectVertex[] drawEffects(Visuals visuals, const Camera camera)
         else
             bodyShape(paint.vertices, s, *points);
     }
+    foreach (ref v; visuals.active)
+    {
+        const owner = visuals.points[v.owner.value - 1];
+        locate(v, owner, visuals.points[v.other.value - 1]);
+        if (v.row.kind == Kind.stilt)
+            solids.stilt(v, owner);
+    }
     solids.draw(paint.vertices);
+    Footing footing = {camera: camera};
     foreach (ref m; visuals.missiles)
         if (m.speed && m.row.kind == Kind.rocks)
             matter.hurled(*m.row, m.at, m.direction, m.fade, visuals.clock);
@@ -136,13 +146,14 @@ EffectVertex[] drawEffects(Visuals visuals, const Camera camera)
     foreach (ref v; visuals.active)
     {
         const owner = visuals.points[v.owner.value - 1], other = visuals.points[v.other.value - 1];
-        locate(v, owner, other);
-        if (v.row.kind.isMatter)
+        if (v.row.kind == Kind.jet || v.row.kind == Kind.charm || v.row.kind == Kind.gust)
+            footing.draw(v, owner);
+        else if (v.row.kind.isMatter)
             matter.bursting(v.palette ? *v.palette : *v.row, Burst(v.origin, v.direction, v.ground, v.age, v.size, v.light, v.path, v.hands, v.body_.length ? &v.body_[0] : null));
         else
             paint.play(v, owner, other);
     }
-    return matter.solid ~ paint.vertices ~ matter.loose;
+    return matter.solid ~ footing.solid ~ paint.vertices ~ matter.loose ~ footing.loose;
 }
 
 private struct Paint
@@ -235,9 +246,12 @@ private struct Paint
             case Kind.plates:
             case Kind.crystal:
             case Kind.glow:
-                break;  // Drawn with the cast, missile or aura.
+            case Kind.stilt:
+                break;  // Drawn with the cast, missile or aura, or by Solids.
+            case Kind.jet: case Kind.charm: case Kind.gust:
+                assert(false, "drawn by Footing");
             case Kind.rocks: case Kind.smoke: case Kind.flames: case Kind.cracks:
-            case Kind.wave: case Kind.orb: case Kind.bolts: case Kind.afterimage:
+            case Kind.wave: case Kind.orb: case Kind.bolts: case Kind.afterimage: case Kind.falling:
                 assert(false, "drawn by Matter");
         }
     }

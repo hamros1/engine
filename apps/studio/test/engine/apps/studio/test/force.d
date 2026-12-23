@@ -199,7 +199,7 @@ unittest // A jump on impact and an existing flight must both carry the full hor
         if (when)
             play(w, when, jump);
         prepare(w);
-        play(w, 1, use(first, 55), jump);
+        play(w, 1, use(first, 55), order(other, Move(Vec3.init, PI, when == 0)));
         assert(b.tookOff == (when == 0) && b.body_.medium == Medium.air);
         assert(b.body_.travel.forced && b.body_.position.x == 0);
         play(w, 10);

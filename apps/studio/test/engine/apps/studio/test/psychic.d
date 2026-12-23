@@ -1,12 +1,12 @@
-/// The psychic on the real rows: rubble, a hold that grows, a lift, throws into walls and two places that move whoever is in them. Worked out by hand.
+/// The psychic on the real rows: rubble, a lift, throws into walls and two places that move whoever is in them. Worked out by hand.
 module engine.apps.studio.test.psychic;
 
 import engine.apps.studio.test.livingweapon : duel, order, play, use;
 import engine.core.math : length, Vec3;
 import engine.game.cast_ : whyNot;
-import engine.game.channel : heldBy;
 import engine.game.defs;
 import engine.game.events;
+import engine.game.forms : baseOf;
 import engine.game.launch : trigger;
 import engine.game.powers : gain;
 import engine.game.step : Command, step, StopAttack;
@@ -19,12 +19,12 @@ import std.math : abs, PI;
 
 private enum mind = ClassId(10), melee = ClassId(3), caster = ClassId(4), machine = ClassId(5), blader = ClassId(8);
 private enum one = UnitId(1), two = UnitId(2);
-private enum debris = SpellId(147), crush = SpellId(148), throw_ = SpellId(149), wall = SpellId(150), grip = SpellId(151), wave = SpellId(152),
+private enum debris = SpellId(147), throw_ = SpellId(149), wall = SpellId(150), grip = SpellId(151), wave = SpellId(152),
     waveHit = SpellId(153), barrier = SpellId(154), collapse = SpellId(155), pull = SpellId(156), blast = SpellId(157);
 
-private bool has(World w, UnitId who, SpellId spell) => w.unit(who).auras.any!(a => a.spell == spell);
+package bool has(World w, UnitId who, SpellId spell) => w.unit(who).auras.any!(a => a.spell == spell);
 
-private World pair(ClassId other = melee, float gap = 10, ulong seed = 3)
+package World pair(ClassId other = melee, float gap = 10, ulong seed = 3)
 {
     auto w = duel(mind, seed, other);
     w.unit(one).body_.position = Vec3(-gap / 2, -3, 0);
@@ -32,52 +32,53 @@ private World pair(ClassId other = melee, float gap = 10, ulong seed = 3)
     return w;
 }
 
-unittest // Crush: 7,400, then 3,400 more with each second, all of it 8% more with a Force of 7: 7,992, 11,664, 15,336, 19,008. It adds 15 Pressure once.
+unittest // Five pieces from the start. A Debris takes one at once, without a cast, and 120 steps later it is back.
 {
     auto w = pair;
-    const hits = play(w, 245, use(one, crush.value));
-    assert(hits.length == 4, text(hits.length));
-    foreach (i, ref hit; hits)
-        assert(abs(hit.amount - (7992 + 3672 * cast(int) i)) <= 1, text(i, " ", hit.amount));
-    assert(!heldBy(w, one).spell && w.unit(one).powers[Power.pressure].whole == 15);
+    assert(w.unit(one).powers[Power.rubble].whole == 5);
+    const hits = play(w, 40, use(one, debris.value));
+    assert(hits.length == 1 && hits[0].amount == 18_360, text(hits));       // 17,000 and 8% with a Force of 7
+    assert(w.unit(one).powers[Power.rubble].whole == 4 && w.unit(one).powers[Power.pressure].whole == 8);
+    play(w, 75);
+    assert(w.unit(one).powers[Power.rubble].whole == 4);
+    play(w, 10);
+    assert(w.unit(one).powers[Power.rubble].whole == 5);
 }
 
-unittest // Grip: nothing for four seconds, and any damage frees.
+unittest // Grip: two and a half seconds, 6% longer on somebody with a Control of 3, so 159 steps. Damage does not free.
 {
     auto w = pair;
-    play(w, 1, use(one, grip.value));
+    play(w, 40, use(one, grip.value));
     assert(has(w, two, grip) && whyNot(w, w.unit(two), SpellId(53), one, false) == CastFailure.stunned);
-    play(w, 230);
-    assert(has(w, two, grip));
-    play(w, 26);            // 6% longer on somebody with a Control of 3
-    assert(!has(w, two, grip));
-
-    w = pair;
-    play(w, 20, use(one, grip.value));
     trigger(w, w.unit(one), waveHit, two);
+    play(w, 110);
+    assert(has(w, two, grip));
+    play(w, 50);
     assert(!has(w, two, grip));
 }
 
-unittest // Throw works on a lifted enemy: the lift ends, and he flies 15 yards.
+unittest // Throw takes Grip's button once that has landed: the enemy flies 15 yards and no wall is there.
 {
     auto w = pair;
+    assert(whyNot(w, w.unit(one), throw_, two, false) != CastFailure.none);
     play(w, 95, use(one, grip.value));
-    assert(has(w, two, grip));
     const before = w.unit(two).body_.position;
-    play(w, 1, use(one, throw_.value));
-    assert(!has(w, two, grip));
-    play(w, 60);
+    const hits = play(w, 60, use(one, grip.value));
+    assert(hits.length == 1 && hits[0].spell == throw_ && hits[0].amount == 9288, text(hits));
     assert(abs(w.unit(two).body_.position.x - before.x - 15) < 0.1f, text(w.unit(two).body_.position));
-    assert(!has(w, two, wall));
+    assert(!has(w, two, wall) && w.unit(one).powers[Power.pressure].whole == 20);
 }
 
-unittest // A wall in the way: 1,500 more before armour, and a stun of a second and a half. The court ends at x = 22.
+unittest // A wall in the way: 13,000 more, a second stun, and two loose pieces. The court ends at x = 22.
 {
     auto w = pair;
     w.unit(one).body_.position.x = 5;
     w.unit(two).body_.position.x = 15;
-    const hits = play(w, 40, use(one, throw_.value));
-    assert(hits.count!(h => h.spell == wall) == 1 && has(w, two, wall) && w.unit(two).body_.position.x < 22);
+    play(w, 80, use(one, grip.value));
+    w.unit(one).powers[Power.rubble].parts = 0;
+    const hits = play(w, 40, use(one, grip.value));
+    assert(hits.count!(h => h.spell == wall && h.amount == 14_040) == 1 && has(w, two, wall) && w.unit(two).body_.position.x < 22, text(hits));
+    assert(w.unit(one).powers[Power.rubble].whole == 2);
 }
 
 unittest // The wave: after a second everybody within nine yards goes 12 yards from its middle, its owner too, and who has left stays.
@@ -96,7 +97,7 @@ unittest // The wave: after a second everybody within nine yards goes 12 yards f
     }
 }
 
-unittest // Whoever is held stays where they are, although the damage ends the hold.
+unittest // Whoever is held stays where they are, although the wave hits them.
 {
     int hit;
     foreach (seed; 1 .. 5)
@@ -107,7 +108,7 @@ unittest // Whoever is held stays where they are, although the damage ends the h
         w.unit(two).body_.position = middle + Vec3(6, 0, 0);
         play(w, 55);
         trigger(w, w.unit(one), grip, two);
-        hit += has(w, two, grip) && play(w, 60).any!(h => h.spell == waveHit) && !has(w, two, grip);
+        hit += has(w, two, grip) && play(w, 60).any!(h => h.spell == waveHit);
         assert(!hit || length(w.unit(two).body_.position - middle) < 6.01f, text(seed, w.unit(two).body_.position));
     }
     assert(hit);
@@ -160,12 +161,12 @@ unittest // The computer uses all of it, and every fight ends.
 
     bool[SpellId] used;
     foreach (other; [melee, caster, machine, blader])
-    foreach (seed; 0 .. 5)
+    foreach (seed; 0 .. 8)          // enough for each talent to be chosen
     {
         auto w = duel(mind, seed + 1, other);
         w.unit(one).body_.position.x = -10;
         w.unit(two).body_.position.x = 10;
-        auto left = drill(w, seed * 2 + 1, one), right = drill(w, seed * 2 + 2);
+        auto left = drill(w, (other.value * 8 + seed) * 1_000_003, one), right = drill(w, seed * 2 + 2);     // far apart, for other talents
         int steps;
         while (w.unit(one).alive && w.unit(two).alive)
         {
@@ -173,7 +174,7 @@ unittest // The computer uses all of it, and every fight ends.
             foreach (ref event; w.events)
             {
                 import std.sumtype : match;
-                event.match!((const CastLaunched go) { if (go.caster == one) used[go.spell] = true; }, (const _) {});
+                event.match!((const CastLaunched go) { if (go.caster == one) used[baseOf(w.rules.spell(go.spell))] = true; }, (const _) {});
             }
             assert(++steps < 60 * 120, text(other, " ", seed));
         }

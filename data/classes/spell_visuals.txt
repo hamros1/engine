@@ -322,13 +322,8 @@ impact = price_impact
 
 [psychic_debris]
 spell = psychic_debris
-aim = debris_aim
 flight = debris_flight
 impact = debris_impact
-
-[psychic_crush]
-spell = psychic_crush
-state = crush_state
 
 [psychic_throw]
 spell = psychic_throw
@@ -340,6 +335,7 @@ impact = psychic_wall_impact
 
 [psychic_grip]
 spell = psychic_grip
+aim = grip_aim
 state = grip_state
 
 [psychic_wave]
@@ -470,10 +466,6 @@ impact = caught_impact
 spell = psychic_ghost
 launch = ghost_launch
 ground = ghost_place
-
-[psychic_weightless]
-spell = psychic_weightless
-state = weightless_state
 
 [curse_second]
 spell = curse_second
@@ -749,3 +741,73 @@ state = half_monster_state
 spell = curse_decoy
 launch = decoy_launch
 ground = decoy_doll
+
+# The psychic caster made again. Ours
+
+[psychic_meteor]
+spell = psychic_meteor
+aim = debris_aim
+ground = meteor_place
+
+[psychic_meteor_fall]
+spell = psychic_meteor_fall
+impact = meteor_impact
+
+[psychic_gravity]
+spell = psychic_gravity
+ground = gravity_place
+
+[psychic_press]
+spell = psychic_press
+launch = press_launch
+state = press_state
+ground = gravity_place
+
+[psychic_swap]
+spell = psychic_swap
+aim = swap_aim
+launch = swap_there
+impact = swap_there
+
+[psychic_outburst]
+spell = psychic_outburst
+launch = outburst_launch
+
+[psychic_shell]
+spell = psychic_shell
+state = shell_state
+broken = harden_broken
+
+[psychic_shell_hit]
+spell = psychic_shell_hit
+impact = debris_impact
+
+[psychic_wounded]
+spell = psychic_wounded
+state = wounded_state
+
+[psychic_moon_fall]
+spell = psychic_moon_fall
+impact = collapse_impact
+ground = moon_place
+
+[psychic_moon_blast]
+spell = psychic_moon_blast
+impact = collapse_burst
+
+[psychic_field]
+spell = psychic_field
+state = psychic_field_state
+broken = harden_broken
+
+[psychic_orbit]
+spell = psychic_orbit
+state = orbit_state
+
+[psychic_blink]
+spell = psychic_blink
+launch = blink_launch
+
+[psychic_float]
+spell = psychic_float
+state = float_state

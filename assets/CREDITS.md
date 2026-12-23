@@ -157,6 +157,16 @@ The tables, court layout and gameplay are our own. No client archive is needed.
 | triple-scratches-bone.rgba | Lorc, [Triple scratches](https://game-icons.net/1x1/lorc/triple-scratches.html) | BY, resampled RGBA, recoloured |
 | lightning-arc-hex.rgba | Lorc, [Lightning arc](https://game-icons.net/1x1/lorc/lightning-arc.html) | BY, resampled RGBA, recoloured |
 | spiral-thrust-hex.rgba | Lorc, [Spiral thrust](https://game-icons.net/1x1/lorc/spiral-thrust.html) | BY, resampled RGBA, recoloured |
+| meteor-impact-pale.rgba | Lorc, [Meteor impact](https://game-icons.net/1x1/lorc/meteor-impact.html) | BY, resampled RGBA, recoloured |
+| heavy-fall-pale.rgba | Lorc, [Heavy fall](https://game-icons.net/1x1/lorc/heavy-fall.html) | BY, resampled RGBA, recoloured |
+| shadow-follower-pale.rgba | Lorc, [Shadow follower](https://game-icons.net/1x1/lorc/shadow-follower.html) | BY, resampled RGBA, recoloured |
+| orbital-pale.rgba | Lorc, [Orbital](https://game-icons.net/1x1/lorc/orbital.html) | BY, resampled RGBA, recoloured |
+| ice-shield-pale.rgba | Lorc, [Ice shield](https://game-icons.net/1x1/lorc/ice-shield.html) | BY, resampled RGBA, recoloured |
+| fast-arrow-pale.rgba | Lorc, [Fast arrow](https://game-icons.net/1x1/lorc/fast-arrow.html) | BY, resampled RGBA, recoloured |
+| brainstorm-pale.rgba | Lorc, [Brainstorm](https://game-icons.net/1x1/lorc/brainstorm.html) | BY, resampled RGBA, recoloured |
+| explosion-rays-pale.rgba | Lorc, [Explosion rays](https://game-icons.net/1x1/lorc/explosion-rays.html) | BY, resampled RGBA, recoloured |
+| stone-sphere-pale.rgba | Lorc, [Stone sphere](https://game-icons.net/1x1/lorc/stone-sphere.html) | BY, resampled RGBA, recoloured |
+| moon-orbit-pale.rgba | Delapouite, [Moon orbit](https://game-icons.net/1x1/delapouite/moon-orbit.html) | BY, resampled RGBA, recoloured |
 | atkinson.ttf | Braille Institute of America, Inc., [Atkinson Hyperlegible Regular][font] | SIL OFL 1.1, original TTF under a shorter file name |
 | OFL.txt | Braille Institute of America, Inc., [font licence][font] | SIL OFL 1.1, one trailing space removed |
 | magic1.wav | artisticdude, [RPG Sound Pack][rpg], battle/magic1.wav | CC0 on the download page, converted to PCM |

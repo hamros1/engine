@@ -74,7 +74,7 @@ private double amountOf(const Rules rules, const ref Unit caster, const ref Spel
     const attackPower = caster.stat(Stat.attackPower);
     const spread = effect.spreadsAttackPower ? periods(spell, effect, points) : 1;
     const fixed = floor(effect.perLevel * levels) + effect.perComboPoint * points
-        + effect.perPowerPoint * caster.powers[spell.power].whole
+        + effect.perPowerPoint * (caster.counted >= 0 ? caster.counted : caster.powers[spell.power].whole)
         + effect.heldMost * caster.held
         + spellPowerShare(rules, caster, spell, effect) * caster.stat(Stat.spellPower)
         + effect.attackPowerShare * attackPower;

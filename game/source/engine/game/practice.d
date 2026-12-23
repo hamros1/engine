@@ -360,7 +360,7 @@ final class Practice : Mind
             return false;
         Vec3 left;
         if (leftBehind(world, unit, move.spell, left))      // go back when it helps
-            return (close || seen.hurt) && length(left - unit.body_.position) > 8;     // ours, yards
+            return seen.stunned && hasAura(world, unit, AuraKind.stun) || seen.hurt && length(left - unit.body_.position) > 8;     // ours, yards
         final switch (move.when)
         {
             case When.enemyCasts:   // a counter lasts only so long
@@ -387,12 +387,15 @@ final class Practice : Mind
             case When.enemyOpen: return seen.open && gap <= reachOf(world.rules, move.spell);
             case When.slowed: return seen.slowed;
             case When.hot: return seen.hot;
-            case When.full: return seen.full && gap <= reachOf(world.rules, move.spell);
+            case When.full:         // of the points that the move takes, but for one, or else of its class's power
+                const paid = world.rules.spell(move.spell).power;
+                return (world.rules.powers[paid].pointMs ? unit.powers[paid].whole + 1 >= world.maximumOf(unit, paid) : seen.full) && gap <= reachOf(world.rules, move.spell);
             case When.changed: return move.spell != baseSpell && gap <= reachOf(world.rules, move.spell);
             case When.betweenSetups: return nextStun(world, unit) > fromMs(world.rules.spell(move.spell).cooldownMs) && gap <= reachOf(world.rules, move.spell);
             case When.stunned: return seen.stunned && hasAura(world, unit, AuraKind.stun);
             case When.ready:        // not again while the last one still works
-                return !world.unit(enemy).auras.any!(aura => aura.caster == unit.id && aura.spell == move.spell);
+                return !world.unit(enemy).auras.any!(aura => aura.caster == unit.id && aura.spell == move.spell)
+                    && !(seen.open && world.rules.forcesTarget(move.spell));     // nor out of an opening
         }
     }
 
@@ -456,7 +459,6 @@ final class Practice : Mind
     /// From where all its attacks reach.
     private float farthest(const Rules rules) const
     {
-
         float result = float.max;
         foreach (ref move; moves)
             if (move.when == When.ready && rules.needsTarget(move.spell))

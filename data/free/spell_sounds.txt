@@ -615,11 +615,6 @@ spell = psychic_debris
 moment = land
 sound = kick
 
-[psychic_crush_launch]
-spell = psychic_crush
-moment = launch
-sound = magic1
-
 [psychic_throw_launch]
 spell = psychic_throw
 moment = launch
@@ -751,11 +746,6 @@ sound = evasion
 spell = psychic_ghost
 moment = launch
 sound = evasion
-
-[psychic_weightless_launch]
-spell = psychic_weightless
-moment = launch
-sound = magic1
 
 [curse_second_impact_land]
 spell = curse_second_impact
@@ -1051,3 +1041,80 @@ sound = dagger_impact
 spell = curse_decoy
 moment = launch
 sound = vanish
+
+# The psychic caster made again. The choices are ours
+
+[psychic_grip_aim]
+spell = psychic_grip
+moment = aim
+sound = spell
+
+[psychic_meteor_aim]
+spell = psychic_meteor
+moment = aim
+sound = spell
+
+[psychic_meteor_launch]
+spell = psychic_meteor
+moment = launch
+sound = magic1
+
+[psychic_meteor_fall_land]
+spell = psychic_meteor_fall
+moment = land
+sound = kidney_shot
+
+[psychic_gravity_launch]
+spell = psychic_gravity
+moment = launch
+sound = magic1
+
+[psychic_press_launch]
+spell = psychic_press
+moment = launch
+sound = kidney_shot
+
+[psychic_swap_launch]
+spell = psychic_swap
+moment = launch
+sound = kick
+
+[psychic_outburst_launch]
+spell = psychic_outburst
+moment = launch
+sound = magic1
+
+[psychic_shell_launch]
+spell = psychic_shell
+moment = launch
+sound = evasion
+
+[psychic_moon_fall_launch]
+spell = psychic_moon_fall
+moment = launch
+sound = spell
+
+[psychic_moon_blast_land]
+spell = psychic_moon_blast
+moment = land
+sound = magic1
+
+[psychic_field_launch]
+spell = psychic_field
+moment = launch
+sound = evasion
+
+[psychic_orbit_launch]
+spell = psychic_orbit
+moment = launch
+sound = evasion
+
+[psychic_blink_launch]
+spell = psychic_blink
+moment = launch
+sound = sprint
+
+[psychic_float_launch]
+spell = psychic_float
+moment = launch
+sound = evasion

@@ -28,13 +28,14 @@ struct Zone
     Tick begins, ends;      /// a cast that is delayed moves the end
     ubyte misses, wins;     /// in a row, of its owner's luck
     immutable(UnitId)[] within;     /// enemies inside after the last step, where somebody asks who steps over the edge
+    int points = -1;        /// of the power of its last spell, that its owner had when they laid it down
 }
 
 @safe:
 
-/// Ours: so far above or below still counts, so that nobody on a wall takes what lies at its foot. The line of a cast has no such limit: it goes to its target,
-/// who may stand higher, and only a wall stops it.
-package enum float reach = 2;
+/// Ours: so far above or below still counts. Nobody jumps out of it, twice either (2.69 yards), and nobody on a ledge (3 yards) takes what lies at its foot.
+/// The line of a cast has no such limit: it goes to its target, who may stand higher, and only a wall stops it.
+package enum float reach = 2.75;
 
 /// From the point to the nearest part of the line, seen from above. Infinite for somebody above or below.
 float beside(Vec3 from, Vec3 to, Vec3 point) pure nothrow @nogc
@@ -204,7 +205,7 @@ package void appear(World world, const ref Unit unit)
 }
 
 /// A spell went off that leaves something on the ground.
-void layDown(World world, const ref Unit caster, SpellId spell, UnitId target)
+void layDown(World world, const ref Unit caster, SpellId spell, UnitId target, const ref PowerPool[Power.max + 1] had)
 {
     foreach (ref def; world.rules.zonesOf(spell))
         if (def.touchSpell)
@@ -214,6 +215,8 @@ void layDown(World world, const ref Unit caster, SpellId spell, UnitId target)
             Zone zone = {id: ++world.lastZoneId, def: def.id, owner: caster.id, side: caster.side,
                 at: def.place == ZonePlace.target ? world.unit(target).body_.position : caster.body_.position,
                 begins: world.now, ends: world.now + fromMs(def.durationMs)};
+            if (def.endSpell)
+                zone.points = had[world.rules.spell(def.endSpell).power].whole;
             if (def.shape == ZoneShape.line)
             {
                 layLines(world, caster, def, zone);
@@ -258,9 +261,16 @@ private immutable(UnitId)[] enemiesIn(const World world, const ref Zone zone)
     const def = world.rules.zone(zone.def);
     if (def.crossSpell)
         foreach (ref unit; world.units)
-            if (isEnemyIn(def, zone, unit))
+            if (isEnemyIn(def, zone, unit))     // also whoever floats, who crosses the edge without a price
                 found ~= unit.id;
     return found;
+}
+
+/// Ours: places on the ground do nothing to this unit. The body stands where it stood, so sight, reach and walls do not change.
+package bool isAloft(const World world, const ref Unit unit)
+{
+    import engine.game.auras : hasAura;
+    return hasAura(world, unit, AuraKind.aloft);
 }
 
 private bool isEnemyIn(const ref SpellZoneDef def, const ref Zone zone, const ref Unit unit)
@@ -275,6 +285,10 @@ private void spring(World world, const Zone zone)
     const def = world.rules.zone(zone.def);
     if (!def.endSpell)
         return;
+    bool caught;
+    world.unit(zone.owner).counted = zone.points;
+    scope (exit)
+        world.unit(zone.owner).counted = -1;
     foreach (ref unit; world.units)
     {
         const owner = unit.id == zone.owner;
@@ -284,13 +298,17 @@ private void spring(World world, const Zone zone)
         const far = length(way);
         const free = canBeForced(world, unit);      // the damage can end what holds them, and then they still stay
         // Whom it misses it does not move either.
-        if (!owner && !trigger(world, world.unit(zone.owner), def.endSpell, unit.id) || far <= 0 || !free)
+        const landed = !owner && trigger(world, world.unit(zone.owner), def.endSpell, unit.id);
+        caught |= landed;
+        if (!owner && !landed || far <= 0 || !free)
             continue;
         if (def.pushSpeed)
             offerForce(world, unit, PendingForce(way / far * -def.pushSpeed, def.pushYards, def.pushSpeed, zone.owner));
         else if (def.pullSpeed)
             offerForce(world, unit, PendingForce(way / far * def.pullSpeed, far, def.pullSpeed, zone.owner));
     }
+    if (caught && def.caughtSpell)
+        trigger(world, world.unit(zone.owner), def.caughtSpell, zone.owner);
 }
 
 /// Some places last only while their owner stands in them.
@@ -319,7 +337,7 @@ private void watchEdges(World world)
         const before = world.zones[i].within, now = enemiesIn(world, world.zones[i]), owner = world.zones[i].owner;
         world.zones[i].within = now;
         foreach (ref unit; world.units)
-            if (before.canFind(unit.id) != now.canFind(unit.id) && unit.alive)
+            if (before.canFind(unit.id) != now.canFind(unit.id) && unit.alive && !isAloft(world, unit))
                 trigger(world, world.unit(owner), def.crossSpell, unit.id);
     }
 }
@@ -330,7 +348,8 @@ void usedInside(World world, ref Unit unit, const ref SpellDef spell, int cost)
     foreach (ref zone; world.zones)
     {
         const def = world.rules.zone(zone.def);
-        if (def.luck && unit.id == zone.owner && spell.id != def.spell && !spell.flags.has(SpellFlag.oncePerMatch) && inside(def, zone, unit.body_.position) && lucky(world, zone, def.luck))
+        if (def.luck && unit.id == zone.owner && spell.id != def.spell && !spell.flags.has(SpellFlag.oncePerMatch)
+            && !spell.flags.has(SpellFlag.usableWhileStunned) && inside(def, zone, unit.body_.position) && lucky(world, zone, def.luck))
         {
             giveBack(world, unit, spell, cost);
             trigger(world, unit, def.luckSpell, unit.id);
@@ -340,7 +359,7 @@ void usedInside(World world, ref Unit unit, const ref SpellDef spell, int cost)
     foreach (zone; world.zones.dup)
     {
         const def = world.rules.zone(zone.def);
-        if (def.useSpell && unit.alive && unit.side != zone.side && inside(def, zone, unit.body_.position))
+        if (def.useSpell && unit.alive && unit.side != zone.side && inside(def, zone, unit.body_.position) && !isAloft(world, unit))
             trigger(world, world.unit(zone.owner), def.useSpell, unit.id);
     }
 }
@@ -399,12 +418,12 @@ private bool isCaught(const World world, const ref Zone zone, const ref SpellZon
 {
     const up = Vec3(0, 0, world.rules.movement.bodyHeight);
     const middle = def.place == ZonePlace.path ? (zone.at + zone.to) / 2 : def.shape == ZoneShape.line ? zone.at + Vec3(cos(zone.facing), sin(zone.facing), 0) * (def.length / 2) : zone.at;
-    return unit.alive && inside(def, zone, unit.body_.position) && world.map.isClear(middle + up, unit.body_.position + up);
+    return unit.alive && inside(def, zone, unit.body_.position) && !isAloft(world, unit) && world.map.isClear(middle + up, unit.body_.position + up);
 }
 
 private bool mayTake(const World world, const ref Unit unit, const ref Zone zone, const ref SpellZoneDef def)
 {
-    return (def.touchSpell ? unit.side != zone.side : def.start == ZoneStart.broken && (unit.id == zone.owner || unit.side != zone.side)) && unit.alive
+    return (def.touchSpell ? unit.side != zone.side : def.start == ZoneStart.broken && (unit.id == zone.owner || unit.side != zone.side)) && unit.alive && !isAloft(world, unit)
         && world.now >= zone.begins + fromMs(def.restMs) && inside(def, zone, unit.body_.position);
 }
 

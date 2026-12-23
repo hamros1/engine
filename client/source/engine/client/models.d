@@ -368,7 +368,8 @@ final class Models
         import engine.game.powers : costOf;
         const row = world.rules.secondary(unit.class_);
         const waits = spell.flags.has(SpellFlag.usableWhileStunned) && !hasAura(world, unit, AuraKind.stun);
-        return row && !waits && spell.power == row.power && spell.cost && unit.powers[row.power].whole >= costOf(world, unit, spell)
+        // One of several points that come by themselves is nothing special.
+        return row && !world.rules.powers[row.power].pointMs && !waits && spell.power == row.power && spell.cost && unit.powers[row.power].whole >= costOf(world, unit, spell)
             || glows(world, unit, spell) || needsAll(world, unit, spell);
     }
 

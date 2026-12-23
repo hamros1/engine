@@ -158,7 +158,7 @@ unittest // Observe the actual owner animator and sound cues while delivering re
     auto bodies = Bodies.load();
     auto clip = &bodies.sides[0].fighter.motions.entries[Motion.landStanding].variations[0];
     const steps = clip.markers.count!(m => m.name == "step" && m.at > 0);
-    foreach (uint late; [0, 7, 64]) // already landed when first reported, refused, recovered
+    foreach (uint late; [0, 7, 8, 64]) // already landed when first reported, refused, a second jump, recovered on the ground
     {
         auto pair = new Pair(false, ClassId(3), ClassId(4), 3, "free", bodies.sides);
         auto fight = pair.windows[0];
@@ -174,7 +174,7 @@ unittest // Observe the actual owner animator and sound cues while delivering re
                 if (cue.at == UnitId(1) && cue.group == SoundGroup.ownStep)
                     ++run.cues;
         };
-        Flight first, second;
+        Flight first, local, second;       // the press at 4 is a second jump here, and the first one there
         foreach (uint i; 1 .. 191)
         {
             if (i == 1 || i == 4)
@@ -187,6 +187,11 @@ unittest // Observe the actual owner animator and sound cues while delivering re
             server.at = Tick(tick + i);
             const keys = i == 4 || i == late ? Flags!Button(Button.jump) : Flags!Button.init;
             const started = predict(world.map, world.rules.movement, server, MoveInput(base + i, keys));
+            if (i == 4)
+            {
+                local = owner.currentFlight;
+                server.body_.airJumped = late == 7;     // it has none left there
+            }
             if (i == 1)
             {
                 first = owner.currentFlight;
@@ -203,13 +208,13 @@ unittest // Observe the actual owner animator and sound cues while delivering re
                 if (late)
                     assert(second !is first && second.input == base + 4);
                 else
-                    assert(!second && first.landingShown && owner.state.body_.medium == Medium.ground);
+                    assert(!second && local.landingShown && owner.state.body_.medium == Medium.ground);
                 assert(owner.state.at == server.at && owner.state.body_ == server.body_);
                 assert(!owner.movementUncertain);
             }
             if (i == late)
             {
-                assert(started == (late == 64));
+                assert(started == (late != 7));
                 owner.result(JumpResult(tick + i, 2, base + 1, base + i,
                     started ? JumpResultKind.started : JumpResultKind.refused));
                 owner.answer(server, 2, base + i);
@@ -218,7 +223,7 @@ unittest // Observe the actual owner animator and sound cues while delivering re
             }
         }
         // The late continuation keeps the original takeoff. Only a visible landing emits steps.
-        assert(run.takeoffs == (late ? 2 : 1) && !run.falls, text(late, run));
+        assert(run.takeoffs == 2 && !run.falls, text(late, run));
         assert(run.landings == (late == 64 ? 2 : 1), text(late, run));
         assert(run.markers == steps * run.landings && run.cues == run.markers, text(late, run));
     }
@@ -334,6 +339,8 @@ unittest // Flight 54 supersedes 51. The earlier disagreement at 1 still affects
                 m.self.flags = Flags!(wire.MoverFlag)(wire.MoverFlag.alive, wire.MoverFlag.mayTurn);
                 if (b.medium == Medium.air)
                     m.self.flags.add(wire.MoverFlag.inAir);
+                if (b.airJumped)
+                    m.self.flags.add(wire.MoverFlag.airJumped);
                 link.client.on(m);
             }
 
@@ -353,6 +360,7 @@ unittest // Flight 54 supersedes 51. The earlier disagreement at 1 still affects
             if (!snapshotFirst)
                 link.client.on(start);
             assert(predict(world.map, world.rules.movement, server, MoveInput(54, leap)));
+            server.body_.airJumped = scenario == Case.refused || scenario == Case.covered;      // none left to accept
             const omit = scenario == Case.onlyHold || scenario == Case.onlyNext || scenario == Case.onlySampled;
             Flight flight;
             if (!omit)

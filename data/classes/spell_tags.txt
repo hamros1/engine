@@ -44,12 +44,6 @@ id = 24
 [machine_launcher]
 id = 25
 
-[psychic_crush]
-id = 26
-
-[psychic_debris]
-id = 27
-
 [curse_ruining]
 id = 28
 
@@ -70,3 +64,6 @@ id = 34
 
 [living_weapon_quick]
 id = 35
+
+[psychic_grip]
+id = 36

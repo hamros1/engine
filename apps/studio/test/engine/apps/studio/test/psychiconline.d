@@ -1,4 +1,4 @@
-/// The wave throws its owner, too, and the grip shows a bar that empties. Both players see the same, with and without delay.
+/// The wave throws its owner, too, and the grip shows its bar. Both players see the same, with and without delay.
 module engine.apps.studio.test.psychiconline;
 
 import engine.apps.studio.test.online : Pair;
@@ -8,7 +8,6 @@ import engine.game.defs : ClassId, SpellId;
 import engine.game.unit : UnitId;
 import std.algorithm : any;
 import std.conv : text;
-import std.math : abs;
 
 private enum mind = ClassId(10), melee = ClassId(3);
 
@@ -27,9 +26,10 @@ unittest
         auto own = pair.windows[0], other = pair.windows[1];
         const me = pair.connections[0].view.own, him = UnitId(3 - me.value);
         tap(0, Key.tab);
-        tap(0, Key.digit4);
-        pair.run(60);
-        assert(own.screen.player.cast_.active && own.screen.player.cast_.name == "Grip" && abs(own.screen.player.cast_.total - 4) < 0.25f, text(delay));
+        tap(0, Key.digit3);
+        pair.run(20);
+        assert(own.screen.player.cast_.active && own.screen.player.cast_.name == "Grip", text(delay));
+        pair.run(40);
         assert(pair.connections[1].view.world.unit(him).auras.any!(a => a.spell == SpellId(151)), text(delay));
 
         // Step off the middle, so that the wave takes its owner along.

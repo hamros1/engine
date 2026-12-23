@@ -156,7 +156,7 @@ package bool suitsRing(const Rules rules, const RingSeen ring, bool isOpen, Spel
                     kind = lesson.learnt;
     if (ring.guarded)
         return false;
-    const great = rules.spell(spell).openFactor > 1;
+    const great = rules.spell(spell).openFactor > 1 || rules.zonesOf(spell).any!(z => z.endSpell && rules.spell(z.endSpell).openFactor > 1);
     if (ring.full)
         return stuns(rules, spell) || !great && kind != ring.knows;
     enum worth = 2;             // ours, teeth: with fewer it would rather begin again than wait

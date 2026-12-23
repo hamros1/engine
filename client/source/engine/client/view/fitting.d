@@ -157,7 +157,7 @@ struct Fit
     }
 
     void legsAt(const Bone[] bones, const(Mat4)[] matrices, const ref Mat4 place,
-        out Vec3[2] tops, out Vec3[2] bases) const
+        out Vec3[2] tops, out Vec3[2] bases, out Vec3[2] feet) const
     {
         const ground = place.transformPoint(Vec3.init);
         foreach (side, knee; knees)
@@ -165,6 +165,7 @@ struct Fit
             const ankle = ankles[side];
             tops[side] = knee < 0 ? ground : (place * matrices[knee]).transformPoint(bones[knee].pivot);
             bases[side] = ankle < 0 ? ground : (place * matrices[ankle]).transformPoint(bones[ankle].pivot);
+            feet[side] = bases[side];           // the others stay on the ground when a foot is lifted
             bases[side].z = ground.z;
         }
     }

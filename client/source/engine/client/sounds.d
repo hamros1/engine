@@ -229,6 +229,12 @@ final class Sounds
         add(soundOf(SoundEvent.step), unit, unit == own ? SoundGroup.ownStep : SoundGroup.otherStep, unit == own);
     }
 
+    /// A second jump, off whatever its foot finds in the air.
+    void jumped(UnitId unit, SoundId sound)
+    {
+        add(sound, unit, SoundGroup.general, unit == own);
+    }
+
     /// The player has another target, or none.
     void selected(bool somebody, bool hostile)
     {

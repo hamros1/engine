@@ -288,13 +288,17 @@ spell = living_weapon_dash
 class = psychic_caster
 spell = psychic_debris
 
-[psychic_caster_crush]
+[psychic_caster_meteor]
 class = psychic_caster
-spell = psychic_crush
+spell = psychic_meteor
 
-[psychic_caster_throw]
+[psychic_caster_gravity]
 class = psychic_caster
-spell = psychic_throw
+spell = psychic_gravity
+
+[psychic_caster_swap]
+class = psychic_caster
+spell = psychic_swap
 
 [psychic_caster_grip]
 class = psychic_caster
@@ -436,10 +440,6 @@ spell = full_release
 
 [curse_healer_release]
 class = curse_healer
-spell = full_release
-
-[psychic_caster_release]
-class = psychic_caster
 spell = full_release
 
 [psychic_support_release]

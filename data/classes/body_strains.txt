@@ -681,14 +681,6 @@ riseMs = 80
 holdMs = 560
 fallMs = 260
 
-[psychic_debris_wind]
-effort = windUp
-spell = psychic_debris
-sink = 0.34
-twist = -48
-lean = -20
-tremble = 3.5
-
 [psychic_debris_strike]
 effort = strike
 spell = psychic_debris
@@ -697,17 +689,6 @@ poseMs = 200
 sink = 0.24
 twist = 38
 lean = 24
-riseMs = 80
-holdMs = 240
-fallMs = 260
-
-[psychic_crush_strike]
-effort = strike
-spell = psychic_crush
-speed = 2
-poseMs = 200
-twist = 12
-lean = 8
 riseMs = 80
 holdMs = 240
 fallMs = 260
@@ -1120,3 +1101,147 @@ lean = 36
 riseMs = 60
 holdMs = 400
 fallMs = 320
+
+# The psychic caster made again. Ours
+
+[psychic_grip_wind]
+effort = windUp
+spell = psychic_grip
+sink = 0.2
+twist = -40
+lean = -12
+tremble = 2
+
+[psychic_meteor_wind]
+effort = windUp
+spell = psychic_meteor
+sink = 0.34
+twist = -30
+lean = -34
+tremble = 4
+
+[psychic_meteor_strike]
+effort = strike
+spell = psychic_meteor
+speed = 2
+poseMs = 420
+sink = 0.36
+twist = 30
+lean = 40
+riseMs = 80
+holdMs = 460
+fallMs = 260
+
+[psychic_gravity_strike]
+effort = strike
+spell = psychic_gravity
+speed = 2
+poseMs = 200
+sink = 0.3
+twist = 10
+lean = 34
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[psychic_press_strike]
+effort = strike
+spell = psychic_press
+speed = 2
+poseMs = 420
+sink = 0.44
+twist = 14
+lean = 46
+riseMs = 80
+holdMs = 460
+fallMs = 260
+
+[psychic_swap_wind]
+effort = windUp
+spell = psychic_swap
+sink = 0.1
+twist = 0
+lean = -18
+tremble = 2
+
+[psychic_swap_strike]
+effort = strike
+spell = psychic_swap
+speed = 2
+poseMs = 200
+sink = 0.1
+twist = 0
+lean = 16
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[psychic_outburst_strike]
+effort = strike
+spell = psychic_outburst
+speed = 2
+poseMs = 500
+sink = 0.1
+twist = 12
+lean = -30
+riseMs = 80
+holdMs = 560
+fallMs = 260
+
+[psychic_shell_strike]
+effort = strike
+spell = psychic_shell
+speed = 2
+poseMs = 420
+sink = 0.34
+twist = -20
+lean = 22
+riseMs = 80
+holdMs = 460
+fallMs = 260
+
+[psychic_moon_fall_strike]
+effort = strike
+spell = psychic_moon_fall
+speed = 2
+poseMs = 500
+twist = 12
+lean = -24
+riseMs = 80
+holdMs = 560
+fallMs = 260
+
+[psychic_field_strike]
+effort = strike
+spell = psychic_field
+speed = 2
+poseMs = 200
+sink = 0.12
+twist = 0
+lean = -22
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[psychic_orbit_strike]
+effort = strike
+spell = psychic_orbit
+speed = 2
+poseMs = 200
+sink = 0.12
+twist = 30
+lean = -10
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[psychic_float_strike]
+effort = strike
+spell = psychic_float
+speed = 2
+poseMs = 200
+twist = 0
+lean = -26
+riseMs = 80
+holdMs = 240
+fallMs = 260

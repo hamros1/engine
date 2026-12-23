@@ -21,7 +21,7 @@ struct Visual
     bool aimed;     /// a ray that goes to a place and not to the other body
     Vec3 end;
     const(KitEffectDef)* palette;
-    float ground = 0;
+    float ground = float.nan;   /// until it is placed: at its owner's feet, if nobody said otherwise
     Points[] body_;     /// one, of an afterimage
 }
 

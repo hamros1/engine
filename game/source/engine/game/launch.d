@@ -23,9 +23,10 @@ import engine.game.rules : Rules;
 import engine.game.sight : sightOf;
 import engine.game.space : distance, faces, isClear, mayAttack, mayHelp;
 import engine.game.unit;
+import engine.game.wards : counterOf;
 import engine.game.zones : layDown, light, usedInside;
 import engine.game.world : Impact, Projectile, World;
-import std.algorithm : count, filter, max, min;
+import std.algorithm : any, count, filter, max, min;
 import std.array : array;
 import std.math : ceil;
 
@@ -52,6 +53,7 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
         caster.lastUsed = id;
     // Before paying: an amount can depend on what there is to pay with.
     auto shots = displaced ? null : volley(world, caster, spell, target, points);
+    const had = caster.powers;
     spend(world, caster, spell.power, cost);
     const place = placeOf(world, caster.id, id);
     if (!place)                         // coming back belongs to the same use
@@ -94,7 +96,7 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
     if (place)
         goBack(world, caster, place.id);
     else
-        layDown(world, caster, id, target);
+        layDown(world, caster, id, target, had);
     const sure = isSure(world, caster, spell);
     useCharges(world, caster, spell, began);
     if (bonuses.length)
@@ -107,7 +109,7 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
         anyLanded |= shot.impact.outcome.landed;
         hitTarget |= shot.target == target && shot.impact.outcome.landed && !isImmune(world, world.unit(target), spell.schools);
     }
-    if (hitTarget && !spell.projectileSpeed && !sure && hasAura(world, world.unit(target), AuraKind.counter))
+    if (hitTarget && !spell.projectileSpeed && !sure && counterOf(world, world.unit(target), true, distance(caster, world.unit(target))).aura)
         hitTarget = false;      // it is about to be countered, and then it does nothing here either
     if (hitTarget && points && spell.marks && !spell.flags.has(SpellFlag.keepsMarks))
         spendMarks(world, caster, world.unit(target), spell, points);
@@ -200,9 +202,14 @@ void updateProjectiles(World world) @safe
 
 package void startCooldown(World world, ref Unit caster, const ref SpellDef spell) @safe
 {
+    startCooldown(world, caster, spell, cooldownMs(world.rules, caster, spell));
+}
+
+/// Also after a feint, which costs less time.
+package void startCooldown(const World world, ref Unit caster, const ref SpellDef spell, uint own) @safe
+{
     const now = world.now;
     caster.cooldowns = caster.cooldowns.filter!(entry => entry.ends > now).array;
-    const own = cooldownMs(world.rules, caster, spell);
     if (spell.flags.has(SpellFlag.oncePerMatch))
         caster.cooldowns ~= Cooldown(cooldownKey(spell), forever);
     else if (own)
@@ -287,7 +294,7 @@ private Projectile[] aim(World world, const ref Unit caster, const ref SpellDef 
         bool touches, helps;
         foreach (ref effect; effects)
         {
-            const reached = caster.powers[spell.power].whole >= effect.needsPower && reaches(world, effect, caster, target, unit);
+            const reached = (effect.aura == AuraKind.overrides || caster.powers[spell.power].whole >= effect.needsPower) && reaches(world, effect, caster, target, unit);
             impact.reached ~= reached;
             touches |= reached;
             helps |= reached && (effect.targets.shape == Shape.ally || effect.targets.shape == Shape.allies);
@@ -340,8 +347,8 @@ private bool reaches(const World world, const ref SpellEffectDef effect, const r
             return mayHelp(caster, unit) && distance(caster, unit) <= min(effect.targets.radius, sightOf(world, caster)) && isClear(world, caster, unit)
                 && !(effect.divided && unit.health >= cast(int) unit.stat(Stat.maxHealth));
         case Shape.zone:
-            import engine.game.zones : inZoneOf;
-            return mayAttack(caster, unit) && inZoneOf(world, caster.id, effect.spell, unit) && isClear(world, caster, unit);
+            import engine.game.zones : inZoneOf, isAloft;
+            return mayAttack(caster, unit) && inZoneOf(world, caster.id, effect.spell, unit) && !isAloft(world, unit) && isClear(world, caster, unit);
         case Shape.ahead:
             return mayAttack(caster, unit) && distance(caster, unit) <= min(radius, sightOf(world, caster))
                 && faces(caster, unit, world.rules.combat.castArc) && isClear(world, caster, unit);
@@ -399,7 +406,7 @@ private void land(World world, ref Projectile shot, bool triggered) @safe
     import engine.game.wards : Counter, takeCounter;
     const rolled = shot.impact.outcome;
     const answer = hostile && !triggered && rolled.landed && !shot.impact.sure && !stepsBehind(world.rules, spell.id)
-        ? takeCounter(world, *target, shot.impact.aimed) : Counter.init;
+        ? takeCounter(world, *target, shot.impact.aimed, distance(*caster, *target)) : Counter.init;
     if (answer.taken)
         shot.impact.outcome = Outcome.countered;
     if (answer.locksMs)
@@ -410,8 +417,9 @@ private void land(World world, ref Projectile shot, bool triggered) @safe
     if (answer.gives)
     {
         trigger(world, *target, answer.gives, target.id);
-        // As it was rolled. It counts as set off by something else, so two counters cannot throw it to and fro. A hold is only stopped.
-        if (answer.sendsBack && !spell.flags.has(SpellFlag.channelled))
+        // As it was rolled. It counts as set off by something else, so two counters cannot throw it to and fro. A hold is only stopped, and so is a
+        // change of places, which would be the same one from the other side.
+        if (answer.sendsBack && !spell.flags.has(SpellFlag.channelled) && !world.rules.effectsOf(spell.id).any!(e => e.kind == EffectKind.swapPlaces))
         {
             auto back = Projectile(target.id, caster.id, spell.id, shot.impact);
             back.impact.outcome = rolled;

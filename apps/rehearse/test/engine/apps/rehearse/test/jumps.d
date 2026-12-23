@@ -425,9 +425,9 @@ unittest // A reset during a wait, including after provisional landing, releases
     }
 }
 
-unittest // A matched success can precede an unexpected takeoff. One dispute cannot settle another.
+unittest // A matched success can precede an unexpected takeoff. One dispute cannot settle another. With WoW's rows, where the second press is refused here.
 {
-    auto arena = Arena("free");
+    auto arena = Arena("wow");
     auto owner = arena.owner;
     owner.step(leap, 0);
     OwnState first = owner.state;

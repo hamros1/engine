@@ -169,10 +169,6 @@ kind = beam
 spell = living_weapon_open_core
 kind = beam
 
-[psychic_crush]
-spell = psychic_crush
-kind = beam
-
 [living_weapon_burst]
 spell = living_weapon_burst
 kind = burst
@@ -187,6 +183,22 @@ kind = burst
 
 [psychic_wave_hit]
 spell = psychic_wave_hit
+kind = burst
+
+[psychic_meteor_fall]
+spell = psychic_meteor_fall
+kind = burst
+
+[psychic_moon_fall]
+spell = psychic_moon_fall
+kind = burst
+
+[psychic_moon_blast]
+spell = psychic_moon_blast
+kind = burst
+
+[psychic_outburst]
+spell = psychic_outburst
 kind = burst
 
 [psychic_collapse]
@@ -247,6 +259,9 @@ spell = curse_ruin
 
 [living_weapon_frenzy_shard]
 spell = living_weapon_frenzy_shard
+
+[psychic_shell_hit]
+spell = psychic_shell_hit
 
 [machine_shell]
 spell = machine_shell

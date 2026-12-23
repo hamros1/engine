@@ -235,12 +235,12 @@ unittest // Two casters, two victims. One caster dies. Replace an existing copy 
         const a = on(w, next, infest, id);
         assert(a.ends == Tick(1140) && a.effects[0].nextPeriod == Tick(240));
         const tip = tipsOf(w).auraTooltip(w, a);
-        assert(tip.remaining == "18 seconds remaining" && tip.description.canFind("11,960 damage"));
+        assert(tip.remaining == "18 seconds remaining" && tip.description.canFind("15,080 damage"));
         assert(a.effects[0].amount == amount); // compare the entire snapshot before integer damage below
     }
     assert(!play(w, 179).length);
     auto hits = play(w, 1);
-    assert(hits.length == 2 && hits[0].amount == 11_960 && hits[1].amount == 11_960);
+    assert(hits.length == 2 && hits[0].amount == 15_080 && hits[1].amount == 15_080);
 }
 
 unittest // The pillar blocks a jump in 2v2. Outside ten yards also fails.

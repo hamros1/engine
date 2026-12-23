@@ -34,6 +34,8 @@ struct Partner
     Command[] think(const World world, UnitId self)
     {
         const unit = &world.unit(self);
+        if (enemy && !world.exists(enemy))      // it has left, and somebody else may have its place
+            reset();
         UnitId near;
         float gap = float.infinity;
         foreach (ref other; world.units)

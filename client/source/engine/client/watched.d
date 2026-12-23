@@ -12,7 +12,7 @@ import engine.game.forms : buttonsOf;
 import engine.game.unit : Unit, UnitId;
 import engine.game.world : World;
 import engine.uimodel.views : ControlView;
-import std.algorithm : canFind, max;
+import std.algorithm : any, canFind, max;
 import std.sumtype : match;
 import std.traits : EnumMembers;
 
@@ -53,11 +53,15 @@ struct Watched
             event.match!(
                 (const CastStarted e) { winds[e.caster.value] = Wind(e.spell, world.now + fromMs(e.castMs)); },
                 (const CastLaunched e) { used(world, looks, e.caster, e.spell); },
+                (const SpellLanded e) {
+                    if (e.triggered && world.rules.tables.zones.any!(def => def.luckSpell && def.luckSpell == e.spell))
+                        givenBack(world, e.caster);
+                },
                 (const CastStopped e) {
-                    // Whoever stops earlier has only feinted, and pays nothing.
+                    // Whoever stops earlier has only feinted, and pays nothing. Neither does one whom somebody else has stopped.
                     enum late = Ticks(6);
                     const wind = winds.get(e.caster.value, Wind.init);
-                    if (wind.spell == e.spell && world.now + late >= wind.ripe && world.rules.spell(e.spell).flags.has(SpellFlag.spentWhenEvaded))
+                    if (wind.spell == e.spell && e.by == e.caster && world.now + late >= wind.ripe && world.rules.spell(e.spell).flags.has(SpellFlag.spentWhenEvaded))
                         used(world, looks, e.caster, e.spell);
                 },
                 (const _) {},
@@ -80,6 +84,16 @@ struct Watched
         const from = back ? world.now : world.now + stands;
         all[look.tracked] = Use(world.now, from + total, back ? Tick.init : from, total);
         uses[caster.value] = all;
+    }
+
+    /// Its luck gave back what it has just used.
+    private void givenBack(const World world, UnitId caster)
+    {
+        enum just = Ticks(6);
+        if (auto all = caster.value in uses)
+            foreach (ref use; *all)
+                if (use.at.number && use.at + just >= world.now)
+                    use = Use.init;
     }
 
     /// One for each kind that this class has: its way out, its shield, its setup. In that order.

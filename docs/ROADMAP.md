@@ -15,7 +15,9 @@ Work goes in **small batches**: a short page for the user to approve, then build
 **The user, 22 December 2026, after playing:** "too much to press", and "too easy", because one keeps damage going instead of setting up a big burst with control. **Built the same day for both melees, to be played** ([PLANS §16](PLANS.md#16-page-both-melees-setup-and-then-burst-agreed-on-22-december-2026)). Ask: Do you wait for an opening? Does the enemy's way out decide fights? Is it the same setup every 20 s? The psychic's page is looked at again before it is built.
 **Prepared beside it, and joined:** units that come and go (PLANS §14), and the opponent's mind in `game` (PLANS §15). Nothing of either is seen yet.
 **Built, to be played:** trading cooldowns and longer duels ([PLANS §17](PLANS.md#17-page-trading-cooldowns-and-longer-duels-agreed-on-22-december-2026)). Ask: Do you wait for the enemy's way out before your setup? Do you look at the three marks? Is a duel long enough now?
-**Being built:** the psychic caster (PLANS §12), cut to about 11 abilities. Pressure has two uses there, a great blow or a stronger Gravity, agreed on 22 December 2026. After it, as agreed on 22 December 2026, a trial of one boss that adapts, for one player ([PLANS §15](PLANS.md#15-boss-fights-out-of-anime-on-server-and-client-direction-agreed-on-22-december-2026)), and then the first step towards [the village Tomoshibi](PLANS.md#14-a-village-people-looks-and-missions-on-server-and-client-direction-agreed-on-22-december-2026).
+**Built, to be played:** the psychic caster, cut to 11 buttons ([PLANS §18](PLANS.md#18-page-the-psychic-caster-setup-and-then-burst-written-on-the-night-of-22-december-2026-while-the-user-was-away)). Ask: Do you save your rubble for Meteor? Do you ever spend 50 Pressure on Gravity instead of waiting for Collapse? Does the feint of Swap fool anybody? Do you still feel you stand around?
+**Built, to be played:** a second jump in the air for every class ([PLANS §19](PLANS.md#19-double-jump-built-while-the-user-was-away)). Ask: Do you use it in a fight, or only to get about? Is it too hard to hit somebody who hops?
+**Next,** as agreed on 22 December 2026, a trial of one boss that adapts, for one player ([PLANS §15](PLANS.md#15-boss-fights-out-of-anime-on-server-and-client-direction-agreed-on-22-december-2026)), and then the first step towards [the village Tomoshibi](PLANS.md#14-a-village-people-looks-and-missions-on-server-and-client-direction-agreed-on-22-december-2026).
 
 1. One page with the whole rework of **machine melee** (gears: from 50 Heat each button does something else) and **psychic caster**: about 14 to 16 abilities each, many for a certain situation; great blows ready more often, with pauses between them; talents of which about half give a button or change one.
 2. The user says yes or no to it. Then it is built, with the living weapon's melee to compare with.
@@ -24,7 +26,7 @@ Work goes in **small batches**: a short page for the user to approve, then build
 The interface, the control point, extensions, rubble, burrowing, the star and the beast wait for that.
 
 **Then the interface, drawn by code** (the user, 22 December 2026: "completely reworked but through coding rather than generated assets", with the same connection to the game as to anime). **Built, for the user to look at:** health, bar of abilities, ultimate and cast bars ([LOOK.md](../LOOK.md)). Then focus, small frames, plates, auras and windows.
-**The page for step 1:** [PLANS §12](PLANS.md#12-page-machine-melee-and-psychic-caster-made-again-agreed-on-22-december-2026). Agreed. Machine melee and the living weapon are built, the psychic caster is not.
+**The page for step 1:** [PLANS §12](PLANS.md#12-page-machine-melee-and-psychic-caster-made-again-agreed-on-22-december-2026). Agreed. All three are built.
 
 ### Batch 1: the whole living weapon, ready to play
 
@@ -105,7 +107,7 @@ In the order of [audit 28](audit/audit-28-ui-and-social-hub.md): the interface t
 **This tests the greatest risk of the whole game** and the user alone answers it. Play melee against caster with everything above. If it is shallow, change the abilities, not the amount of effects. Try these, by hand and with 100 ms delay:
 
 1. **Two people, 15 minutes.** Real or fake Beam, spend or save Lash, then change the habit. If neither has to adapt, it is too shallow.
-2. **Pin, then the fast Beam.** Lash can answer on exactly one step after the stun; Harden during the stun is the real answer. If that is not enough, Pin should use up the bonus.
+2. **Pin, then the fast Beam.** Lash can answer on exactly one step after the stun; Break Free, every 40 s, is the real answer. If that is not enough, Pin should use up the bonus.
 3. **Three against one.** In a test three casters killed a melee in about 6 seconds, even through Harden. With cover and one interrupt they should not. Otherwise lower the damage.
 4. **Damage.** Bursts take 39–63% of a health bar on paper, the goal is a fifth to a third. The plan was to lower it once everything was in. Now is the time to decide.
 5. **Overgrowth:** use it at once or wait? If nobody punishes the 20% extra damage taken, change it.

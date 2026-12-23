@@ -238,7 +238,13 @@ auto attacks and abilities. It is separate from a spell modifier that changes on
 Both the opening hit and the ticks of a bleed ignore armour. A spell flagged usable while stunned passes the stun
 check for both the button and the cast. The other checks still apply.
 **Openings (ours).** With `earnedCritFactor` a direct hit is critical exactly when its target is stunned or thrown by force. `openFactor` of a spell replaces that factor: 2 for a great blow, 1 for a small one, which is then never critical, and nothing for the general one. Whatever a spell sets off has its own.
-**Trading (ours).** Every spec has exactly one ability that ends a stun, with the same cooldown. One that brings its caster back to a place works in a stun only when the place is already there. `spentWhenEvaded` puts a spell on cooldown also when its target has got away before the cast ended; a cast that its caster stops costs nothing.
+**Trading (ours).** Every spec has exactly one ability that ends a stun, with the same cooldown. One that brings its caster back to a place works in a stun only when the place is already there. `spentWhenEvaded` puts a spell on cooldown also when its target is out of reach, out of sight or no longer in front before the cast ended, whoever of the two moved; a cast that its caster stops costs nothing.
+**Points that float around a body (ours).** A power with `pointMs` comes back one by one by itself, and everybody sees the exact number (`rubble`). A spell that pays with all of it counts what it had at the launch, also in what its place does later.
+**Feints (ours).** A spell with `feintMs` can be pressed again during its cast. Nobody else learns of it before the end: then nothing happens and only `feintMs` of cooldown begins. The same when its caster stops it with another key, and when its target gets away. A press less than 0.15 s after the start or after the last press does not count, so hammering the key is no feint.
+Stopping a cast ends the global cooldown that runs. So every spell with a cast needs one of its own, or it would wipe out that of another ability.
+**Places that break (ours).** `breaksAt` ends a place when one blow takes so many percent of its owner's health, with what it had laid on others. `aloft` keeps its unit out of places on the ground, also out of a line that locks at the end of a cast. Floating over an edge costs nothing, and neither does landing inside.
+**Grounded (ours).** Nobody with `grounded` leaps, dashes or steps behind anybody. What ends a stun (Ghost, Decoy) still works: it is a way out.
+**Caught changes of place (ours).** A spell with `swapPlaces` that is caught is only stopped. Thrown back it would be the same change.
 An aura that somebody brought on themselves (the machine's shutdown) also has `forbids`, so that the ability that ends stuns cannot take it off.
 
 **Hostility.** `mayAttack(a, b)` and `mayHelp(a, b)` are the only functions that decide it, for client, server, targeting and creatures. A match
@@ -424,6 +430,15 @@ diagonal, use the row's speed and distance. A normal queue reservation keeps tha
 even through a turn or release. At admission use the current body, restrictions and
 terrain. Then use exactly the same path check, payment, collision and interruption rules
 as for movement relative to an enemy. Travel never changes the selected target.
+
+## The second jump (ours)
+
+With `airJumpSpeed` in `movement` above 0, a jump requested in the air takes off again, once until the body has touched ground or water
+(`airJumped` on the body). The keys of that step give the horizontal way at the speed that is allowed now, none give none, and the vertical speed is the
+row's, whatever it was. It is refused while a path carries the body, forced or its own, and to whoever is held. It is a takeoff like the first:
+the same step decides it for prediction, replay, offline and server, and the same `JumpResult` answers the press. The set `wow` has 0.
+
+A place on the ground counts 2.75 yards up and down (`reach` in `game.zones`): more than the 2.69 yards that two jumps reach, less than a ledge of 3.
 
 ## Forced movement on direct damage (ours)
 

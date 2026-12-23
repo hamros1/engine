@@ -3,6 +3,7 @@ module engine.game.places;
 
 import engine.core.math : length, Vec3;
 import engine.core.time : fromMs;
+import engine.game.auras : hasAura;
 import engine.game.defs;
 import engine.game.events : CastFailure;
 import engine.game.rules : Rules;
@@ -58,7 +59,7 @@ CastFailure whyNoStep(const World world, const ref Unit unit, const ref Unit tar
     import engine.game.space : limitsOf;
     if (!stepsBehind(world.rules, spell.id))
         return CastFailure.none;
-    if (limitsOf(world, unit).held)
+    if (limitsOf(world, unit).held || hasAura(world, unit, AuraKind.grounded))
         return CastFailure.cannotMove;
     foreach (ref zone; world.zones)
     {
@@ -93,6 +94,14 @@ void stepBack(World world, ref Unit unit, float yards)
     import std.math : cos, sin;
     const back = Vec3(cos(unit.body_.facing), sin(unit.body_.facing), 0) * -yards;
     put(unit, sweep(world.map, world.rules.movement, unit.body_.position, unit.body_.position + back).end, unit.body_.medium);
+}
+
+/// After Todo's clap. Each stands where the other stood, so no wall has to be asked, and keeps looking the way it looked.
+void swapPlaces(ref Unit one, ref Unit other)
+{
+    const at = one.body_.position, medium = one.body_.medium;
+    put(one, other.body_.position, other.body_.medium);
+    put(other, at, medium);
 }
 
 /// Whatever moved the unit is over: a throw, a pull or a path of its own.

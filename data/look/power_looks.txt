@@ -34,3 +34,8 @@ lacking = Not enough Malice
 power = pressure
 colour = pressure
 lacking = Not enough Pressure
+
+[rubble]
+power = rubble
+colour = rubble
+lacking = No rubble

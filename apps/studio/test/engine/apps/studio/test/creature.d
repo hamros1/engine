@@ -82,6 +82,17 @@ unittest // Nothing pulls it, slows it or silences it. A person is pulled 10 yar
     }
 }
 
+unittest // Swap finds nothing to move. With a person the two change places.
+{
+    foreach (target; [narai, person])
+    {
+        auto w = apart(ClassId(10), 12, target);
+        play(w, 35, use(player, 255));      // its cast is 0.5 s
+        assert(w.unit(player).cooldowns.length);
+        assert(isClose(w.unit(boss).body_.position.x, target == narai ? 8 : -4, 1e-3), text(w.unit(boss).body_.position));
+    }
+}
+
 unittest // Two Tides: 60,000 within 8 yards after 2 s, and 60,000 beyond them after 3.5 s. Whoever stands near is free of the second, and the other way round.
 {
     enum uint tides = 327, hit = 328;
@@ -124,12 +135,12 @@ unittest // Cross of Light: two beams of 45,000 for whoever stands still. Lash e
     }
 }
 
-unittest // A held spell teaches: Wire bites every 0.5 s, and a tooth comes at most every 0.7 s. 6,000, then with one tooth twice 4,800, with two twice 3,600, and 2,400.
+unittest // A held spell teaches: Wire bites every 0.5 s, and a tooth comes at most every 0.7 s. 5,000, then with one tooth twice 4,000, with two twice 3,000, and 2,000.
 {
     enum uint wire = 116;
     auto w = apart(machine, 10);
     const hits = taken(play(w, 190, use(player, wire)), boss, wire);
-    assert(hits == [6000, 4800, 4800, 3600, 3600, 2400], text(hits));
+    assert(hits == [5000, 4000, 4000, 3000, 3000, 2000], text(hits));
     assert(learntBy(w, w.unit(boss)).spell == SpellId(305) && learntBy(w, w.unit(boss)).stacks == 3);
 }
 

@@ -19,10 +19,10 @@ import std.conv : text;
 import std.math : abs;
 import std.sumtype : match;
 
-private enum weapon = ClassId(3), caster = ClassId(4), machine = ClassId(5), blader = ClassId(8), mind = ClassId(10);
+private enum weapon = ClassId(3), caster = ClassId(4), machine = ClassId(5), blader = ClassId(8);
 private enum one = UnitId(1), two = UnitId(2);
-private enum slash = SpellId(53), burst = SpellId(176), stack = SpellId(177),
-    frenzy = SpellId(183), frenzyBlade = SpellId(184), engine_ = SpellId(185), weightless = SpellId(187), ruin = SpellId(188), debris = SpellId(147), strike = SpellId(94);
+private enum slash = SpellId(53), impale = SpellId(55), fed = SpellId(200), burst = SpellId(176), stack = SpellId(177),
+    frenzy = SpellId(183), frenzyBlade = SpellId(184), engine_ = SpellId(185), ruin = SpellId(188), strike = SpellId(94);
 
 private World pair(ClassId first, float gap, ClassId other = caster, ulong seed = 1)
 {
@@ -127,27 +127,16 @@ unittest // With the second engine a Strike heats nothing, and the machine runs 
     }
 }
 
-unittest // Weightless: two Debris without a wind-up, and the third takes its time again.
+unittest // One that comes during a cast has not made it faster, so it keeps its use.
 {
-    auto w = pair(mind, 10, machine);
-    trigger(w, w.unit(one), weightless, one);
-    foreach (n; 0 .. 3)
-    {
-        w.unit(one).globalCooldownEnds = w.now;
-        step(w, [use(one, debris.value)]);
-        assert(w.unit(one).isCasting == (n == 2) && on(w, one, weightless).length == (n == 0), text(n));
-    }
-}
-
-unittest // One that comes during a cast has not made it faster, so it keeps both uses.
-{
-    auto w = pair(mind, 10, machine);
-    step(w, [use(one, debris.value)]);
+    auto w = pair(weapon, 3, machine);
+    step(w, [use(one, impale.value)]);
     play(w, 20);
-    trigger(w, w.unit(one), weightless, one);
+    assert(w.unit(one).isCasting);
+    trigger(w, w.unit(one), fed, one);
     while (w.unit(one).isCasting)
         step(w, []);
-    assert(on(w, one, weightless).length == 1 && on(w, one, weightless)[0].charges == 2);
+    assert(on(w, one, fed).length == 1 && on(w, one, fed)[0].charges == 1);
 }
 
 unittest // Ruin: 11,000 and 4% more, and two marks beside.

@@ -2,3 +2,5 @@
 [movement]
 runSpeed = 8.5
 backSpeed = 5.5
+# The second jump, 80% of the first (22 December 2026).
+airJumpSpeed = 6.3644

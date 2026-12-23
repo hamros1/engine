@@ -177,7 +177,7 @@ struct ClientState
             unit.auras[aura.slot] = SeenAura(aura, at);
         unit.appeared = at;
         unit.pose = Pose(at, vector(m.position), cast(float) decodeFacing(m.facing), medium(m.flags),
-            m.flags.has(MoverFlag.travelling), m.flags.has(MoverFlag.forced));
+            m.flags.has(MoverFlag.travelling), m.flags.has(MoverFlag.forced), m.flags.has(MoverFlag.airJumped));
         if (m.unit != world.area.you)
             unit.track.heard(unit.pose);
         else if (!world.area.tick)

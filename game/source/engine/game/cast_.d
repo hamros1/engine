@@ -101,7 +101,13 @@ Cast updateCast(World world, ref Unit caster) @safe
         else if (cast_.ends <= world.now || cast_.letGo && cast_.ripe <= world.now)
         {
             const reason = whyNot(world, caster, cast_.spell, cast_.target, true);
-            if (reason == CastFailure.none)
+            const spell = world.rules.spell(cast_.spell);
+            if (cast_.feint)
+            {
+                stopCast(world, caster, caster.id);
+                startCooldown(world, caster, spell, spell.feintMs);
+            }
+            else if (reason == CastFailure.none)
             {
                 caster.cast_ = Cast.init;
                 const over = cast_.ends - cast_.ripe;
@@ -113,9 +119,10 @@ Cast updateCast(World world, ref Unit caster) @safe
             else
             {
                 stopCast(world, caster, caster.id);
-                const spell = world.rules.spell(cast_.spell);
                 if (spell.flags.has(SpellFlag.spentWhenEvaded) && isEvaded(reason))
                     startCooldown(world, caster, spell);
+                else if (spell.feintMs && isEvaded(reason))
+                    startCooldown(world, caster, spell, spell.feintMs);
                 world.emit(CastFailed(caster.id, cast_.spell, reason, cast_.request));
             }
         }
@@ -140,16 +147,22 @@ private bool isEvaded(CastFailure reason) pure nothrow @nogc @safe
     return reason == CastFailure.outOfRange || reason == CastFailure.notFacing || reason == CastFailure.notInSight || reason == CastFailure.cannotSee;
 }
 
-/// A press of the button whose spell is held lets it go, as soon as its wind-up is over. Is that what this press was?
+/// A press of the button whose spell is held lets it go, as soon as its wind-up is over. One in the cast of a spell with a feint makes it one,
+/// and nobody else is told before the end. Is that what this press was?
 /// The first moments do not count: whoever hammers the key wants the cast, not its end.
 package bool letsGo(const World world, ref Unit caster, SpellId pressed) @safe
 {
-    enum uint early = 300;      // ours, ms
-    if (!caster.isCasting || !caster.cast_.ripe.number || !world.rules.exists(pressed)
+    enum uint early = 300, claps = 150;     // ours, ms
+    if (!caster.isCasting || !world.rules.exists(pressed))
+        return false;
+    const feints = world.rules.spell(caster.cast_.spell).feintMs > 0;
+    if (!caster.cast_.ripe.number && !feints
         || baseOf(world.rules.spell(pressed)) != baseOf(world.rules.spell(caster.cast_.spell)))
         return false;
-    if (world.now >= caster.cast_.begins + fromMs(early))
-        caster.cast_.letGo = true;
+    // Each press that comes too soon after the last one starts the time again: only one after a pause is a feint.
+    if (world.now >= max(caster.cast_.begins, feints ? caster.cast_.pressed : Tick.init) + fromMs(feints ? claps : early))
+        (feints ? caster.cast_.feint : caster.cast_.letGo) = true;
+    caster.cast_.pressed = world.now;
     return true;
 }
 
@@ -273,7 +286,7 @@ private bool jumpsNow(const World world, const ref Unit caster) @safe
 /// How much of the cast allows steps, in percent.
 double movingShare(const World world, const ref Unit caster, const ref SpellDef spell) @safe
 {
-    return modified(world.rules, caster, spell, SpellProperty.movingShare, spell.movingShare);
+    return hasAura(world, caster, AuraKind.castsMoving) ? 100 : modified(world.rules, caster, spell, SpellProperty.movingShare, spell.movingShare);
 }
 
 /// Has the running cast come to the part that a step breaks?
@@ -333,7 +346,7 @@ private bool pulls(const World world, SpellId id) @safe
 private CastFailure whyUnfit(const World world, const ref Unit caster, const ref SpellDef spell, bool finishing) @safe
 {
     if (const path = world.rules.displacement(spell.id))
-        if (caster.pendingForce.distance || caster.body_.travel.remaining || limitsOf(world, caster).held
+        if (caster.pendingForce.distance || caster.body_.travel.remaining || limitsOf(world, caster).held || hasAura(world, caster, AuraKind.grounded)
             || caster.body_.medium != Medium.ground && !(path.fromAir && caster.body_.medium == Medium.air))
             return CastFailure.cannotMove;
     if (hasAura(world, caster, AuraKind.pacifySilence)

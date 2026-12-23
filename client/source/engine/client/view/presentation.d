@@ -10,6 +10,7 @@ import engine.client.looks : Looks;
 import engine.client.models : Models;
 import engine.client.sounds : Cue, SoundingBody, Sounds, SoundTables;
 import engine.client.speaker : Speaker;
+import engine.client.view.airjumps : AirJumps, floorUnder;
 import engine.client.view.attachments : pointsOf;
 import engine.client.view.bentpose : Bend;
 import engine.client.view.bodies : Bodies, changeOf;
@@ -64,6 +65,7 @@ final class Presentation
     Visuals visuals;
     GroundZones ground;
     private Bodies sizes;
+    private AirJumps airJumps;
     private Showing[] showings;
     Flight flight;
     private Flight previousFlight;
@@ -106,6 +108,7 @@ final class Presentation
         visuals = new Visuals(tables, stage, own, sides.length);
         visuals.drama = before.renewed;
         ground = new GroundZones;
+        airJumps = AirJumps.init;
         foreach (i, ref unit; world.units)
             stage.add(sides[i].fighter.look, unit.body_.facing);
         models = new Models(looks, hud.colourNames, tooltips, world);
@@ -119,6 +122,7 @@ final class Presentation
         displayed.renumber(moves);
         stage.arrange(moves, id => sides[id.value - 1].fighter.look, id => world.unit(id).body_.facing);
         visuals.arrange(own, moves);
+        airJumps.arrange(moves);
         models.arrange(moves);
         sounds.arrange(moves, sounding, own);
         speaker.arrange(moves);
@@ -277,6 +281,13 @@ final class Presentation
     Damaged[] advance(float seconds)
     {
         sizes.advance(world, sides, seconds);
+        foreach (id; airJumps.begun(world, own))
+        {
+            const look = tables.look(world.unit(id).class_);
+            showings[id.value - 1].takesOff = true;
+            visuals.airJump(id, look.airJumpKit, floorUnder(world.map, feet(id)));
+            sounds.jumped(id, look.airJumpSound);
+        }
         carry(visuals.leaps, stage, world, positions, showings, seconds);
         visuals.advance(world, showings, seconds);
         ground.advance(world, seconds);
@@ -350,7 +361,7 @@ final class Presentation
     {
         showings = null;
         foreach (ref unit; world.units)
-            showings ~= showingOf(world, unit, stage.readyOf(unit.id), tables.stance(unit.class_));
+            showings ~= showingOf(world, unit, stage.readyOf(unit.id), tables.look(unit.class_).stance);
         foreach (i, ref showing; showings)      // a larger body takes longer steps
             showing.velocity = showing.velocity / sizes.size(i, sides);
         if (mayTurn(world, world.unit(own)))
@@ -407,7 +418,7 @@ final class Presentation
             points.plates = f.fit.plates;
             points.pose = matrices;
             points.place = place;
-            f.fit.legsAt(f.bones, matrices, place, points.knees, points.ankles);
+            f.fit.legsAt(f.bones, matrices, place, points.knees, points.ankles, points.lifted);
             // WoW fades the body out from two yards on; until the renderer can, it goes at once
             if (id == own && length(frame.camera.position - (feet(own) + Vec3(0, 0, side.fighter.eyes))) < 1.1f)
                 continue;

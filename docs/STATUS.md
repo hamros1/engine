@@ -10,7 +10,9 @@ Hit numbers of our own, drawn by code: a blow's share of all health decides how 
 **Machine melee made again** ([PLANS §12](PLANS.md#12-page-machine-melee-and-psychic-caster-made-again-agreed-on-22-december-2026)): from 50 Heat five buttons become others, at 100 an alarm, four new abilities, six talents of which four are buttons, and a second row on the bar. Its Heat stands beside the body as fins, and the alarm as red panels. To be played.
 **Living weapon melee made again** ([PLANS §13](PLANS.md#13-page-the-living-weapons-melee-made-again-agreed-on-22-december-2026)): both forearms are blades, a whip or a drill, and buttons 1 to 3 change with them. Six new talents, four new abilities, and a living blade with eyes on both sides. To be played.
 **Both melees again, "setup, then burst"** ([PLANS §16](PLANS.md#16-page-both-melees-setup-and-then-burst-agreed-on-22-december-2026)): 11 buttons each, weaker small attacks, one real stun each, and great blows that count twice on whoever is stunned or thrown. To be played. 
-**Trading cooldowns, and longer duels** ([PLANS §17](PLANS.md#17-page-trading-cooldowns-and-longer-duels-agreed-on-22-december-2026)): one way out of a stun for each spec, every 40 s; no shield can be raised in a stun; three marks at the enemy's frame; half as much health again. To be played. Between computer players the living weapon's melee wins 72 of 160 fights and the machine's 40. Both lose nearly all to the curse user and to both supports, whose numbers are still the old ones.
+**Trading cooldowns, and longer duels** ([PLANS §17](PLANS.md#17-page-trading-cooldowns-and-longer-duels-agreed-on-22-december-2026)): one way out of a stun for each spec, every 40 s; no shield can be raised in a stun; three marks at the enemy's frame; half as much health again. To be played. 
+**The psychic caster made again** ([PLANS §18](PLANS.md#18-page-the-psychic-caster-setup-and-then-burst-written-on-the-night-of-22-december-2026-while-the-user-was-away)): five pieces of rubble around the body, Grip and then Meteor, Gravity, Swap with a feint, and six talents. The cut and the numbers are ours, made while the user was away. To be played. 
+**Even numbers** ([PLANS §21](PLANS.md#21-even-numbers-chosen-while-the-user-was-away)): 16 abilities hit harder or softer, so that no class wins nearly all or nothing between computer players: from 7 to 122 wins of 144 it is now 36 to 103, without the healers. Two healers or supports against each other still never end.
 **A first boss, for one player** ([PLANS §15](PLANS.md#fight-a-narai-the-boss-that-learns-built-on-22-december-2026-to-be-played)): Narai learns what you hit it with, and you break its ring before your great blow. Start it with `apps/studio/studio fight small_arena -5 -3 0 living_weapon_melee narai` and press O. Names and numbers were chosen while the user was away. To be played.
 **New features rest** (the user, 22 December 2026) until two specs are fun: see [ROADMAP](ROADMAP.md#continue-here).
 
@@ -64,7 +66,7 @@ Button 3 uses **all** your growths, and each makes it stronger. You can walk wit
 | Shift+F | Your target becomes your **focus**: a smaller frame that stays when you select somebody else. Without a target it goes away | the same |
 | Ctrl and an ability | Uses it on the focus and keeps your target | the same |
 
-**Every class but the two melees above:** key **G** is **Release**, once in a match and only at half health or less: 8 s stronger and faster, then 6 s spent. **Every class:** in the window of talents (N) you can also choose one **Vow**, or none, until you first fight; your five stats stand at its top.
+**Every class but the living weapon's and the machine's melee and the psychic caster:** key **G** is **Release**, once in a match and only at half health or less: 8 s stronger and faster, then 6 s spent. **Every class:** in the window of talents (N) you can also choose one **Vow**, or none, until you first fight; your five stats stand at its top.
 
 **Mouse:** click an ability to use it, or a frame to select who it shows.
 
@@ -124,16 +126,18 @@ The second row of the bar is Shift and 1 to =. A macro with `mod:shift` on 1 to 
 
 | Key | Psychic, caster | Pressure |
 |---|---|---|
-| 1 | Debris, a 1.2 s cast | +12 |
-| 2 | Crush, held for 4 s: each second hurts more than the last | +15 |
-| 3 | Throw: 15 yards away. A wall stops them with a stun of 1.5 s | +15 |
-| 4 | Grip, held for up to 4 s: the enemy hangs in the air until something hurts them. Throw works on them | +10 |
-| 5 | Shockwave: a second later everybody within 9 yards of that place flies 12 yards away from its middle, **you too** if you have stepped off it | +10 |
+| 1 | **Debris,** at once and on the move: 17,000 for one of your **five pieces of rubble**. One comes back every 2 s, and everybody can count them | +8 |
+| 2, 12 s | **Meteor,** 1 s: all your pieces fall 0.7 s later within 6 yards of where the enemy stood, 15,000 each. **Twice that on whoever is stunned or thrown** | +15 |
+| 3, 20 s | **Grip,** 0.6 s while walking: lifts and **stuns for 2.5 s**. Press again: **Throw,** 15 yards. A wall stuns them again and gives you two pieces | +10 each |
+| 4, 20 s | **Gravity,** 5 s, 6 yards: 40% slower, nobody leaps or dashes. One blow of 5% of your health ends it. **From 50 Pressure on** it costs 50 and stuns for 2 s first | +10 |
+| 5 | **Shockwave:** a second later everybody within 9 yards of that place flies 12 yards away from its middle, **you too** if you have stepped off it. Two pieces if it hits | +10 |
 | 6 | Barrier, 6 s: absorbs 60,000 from the front only | |
-| 7 | **Ghost:** stays where you stand for 10 s. Press again within 40 yards and you are back there | |
-| 9 | **Catch:** for 1 s the next ability on you is thrown back. Crush is ready again | |
+| 7 | **Ghost:** stays where you stand for 20 s. Press again within 40 yards and you are back there, also out of a stun | |
+| 9 | **Catch:** for 1 s the next ability on you is thrown back. Two pieces | |
 | 8 | **Collapse:** after 1 s everybody within 12 yards of the enemy is pulled in, after 2 s the middle bursts | 100 |
+| 0, 25 s | **Swap:** a clap of 0.5 s, then you change places with the enemy. Press again in the clap and it was a feint | |
 | F | Dash | |
+| Talents | **Breaking Point** (key 8 bursts around you, or is a shell if your wounds filled it) or **Moon** (Collapse takes your pieces in), **Orbit** or **Field,** **Float** or **Blink** | |
 
 | Key | Psychic, support | Pressure |
 |---|---|---|
@@ -168,14 +172,16 @@ The second row of the bar is Shift and 1 to =. A macro with `mod:shift` on 1 to 
 | 8 | **Overflow**, a 2 s cast: 118,000 shared by all wounded on your side within 40 yards | 100 Strain |
 | 0 | Give Armour: what is left of your Harden goes to a friend for 8 s | |
 
+**Space** jumps, and **Space again in the air** jumps once more, the way your keys point ([PLANS §19](PLANS.md#19-double-jump-built-while-the-user-was-away)). All classes. To be played.
+
 **F1** selects you, **F2 to F5** your friends. The small frames on both sides can be clicked. A heal goes to the friend you have selected, otherwise to yourself.
 
 **Growths** are the blades on the forearms or the crystals on the shoulders, four at most. One comes back every 4 s (melee) or 3 s (caster), and a button 1 of the melee that hits brings the next 1 s closer. Button 3 uses all; Lash, Shard, Burst and Pin cost 1; the rest is free.
 **Strain** begins at 50 and fills by 1 for each percent of a health bar dealt or taken, and by half of that for what your Harden takes. **Caster:** Infest, then three Shards, and Beam is ready again and twice as fast.
 All numbers and the WoW spell behind each: [living weapon](audit/living-weapon-numbers.md).
 
-**Lucky moments,** 1 in 20 for each basic attack (for the machine each ability that harms), all seen on the body: **Frenzy** (living weapon: blades from the back repeat your attacks), **Second Engine** (machine: blue fire from the back, faster and no Heat), **Weightless** (psychic: floats, two Debris without a cast), **Ruin** (curse user: black lightning and two marks).
-**Moving and casting:** Debris, Crush and Wire always; Beam, Graft and Mend in the first half. From half of a cast on, hiding behind a wall no longer saves.
+**Lucky moments,** 1 in 20 for each basic attack (for the machine each ability that harms), all seen on the body: **Frenzy** (living weapon: blades from the back repeat your attacks), **Second Engine** (machine: blue fire from the back, faster and no Heat), **Ruin** (curse user: black lightning and two marks).
+**Moving and casting:** Debris, Grip, Swap and Wire always; Beam, Graft, Mend and Meteor in the first half. From half of a cast on, hiding behind a wall no longer saves.
 
 **Buttons:** pale can be used, red is too far away, dark cannot be used now (too dear, too near, stunned, locked). A gold border means strengthened or a full ultimate, also during a cooldown or out of range.
 

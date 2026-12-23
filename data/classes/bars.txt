@@ -300,20 +300,15 @@ class = psychic_caster
 place = 1
 spell = psychic_debris
 
-[psychic_caster_2]
-class = psychic_caster
-place = 2
-spell = psychic_crush
-
 [psychic_caster_3]
 class = psychic_caster
 place = 3
-spell = psychic_throw
+spell = psychic_grip
 
 [psychic_caster_4]
 class = psychic_caster
 place = 4
-spell = psychic_grip
+spell = psychic_gravity
 
 [psychic_caster_5]
 class = psychic_caster
@@ -450,11 +445,6 @@ class = curse_healer
 place = 11
 spell = full_release
 
-[psychic_caster_11]
-class = psychic_caster
-place = 11
-spell = full_release
-
 [psychic_support_11]
 class = psychic_support
 place = 11
@@ -534,3 +524,33 @@ spell = curse_decoy
 class = psychic_support
 place = 7
 spell = psychic_ghost
+
+[psychic_caster_at_2]
+class = psychic_caster
+place = 2
+spell = psychic_meteor
+
+[psychic_caster_at_10]
+class = psychic_caster
+place = 10
+spell = psychic_swap
+
+[psychic_caster_at_13]
+class = psychic_caster
+place = 13
+spell = psychic_orbit
+
+[psychic_caster_at_16]
+class = psychic_caster
+place = 16
+spell = psychic_field
+
+[psychic_caster_at_14]
+class = psychic_caster
+place = 14
+spell = psychic_float
+
+[psychic_caster_at_17]
+class = psychic_caster
+place = 17
+spell = psychic_blink

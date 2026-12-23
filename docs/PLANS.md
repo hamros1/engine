@@ -980,12 +980,13 @@ O makes it fight, R begins again. The rule stands in [GAMEPLAY.md](../GAMEPLAY.m
 
 | Sees the ground after | Living weapon, melee | Machine, melee |
 |---|---|---|
-| 0.3 s | wins 8 of 8, in 142 to 175 s | wins 6 of 8, in 127 to 165 s |
-| 0.6 s | wins 7 of 8, in 155 to 204 s | wins 4 of 8, in 120 to 143 s |
-| 1 s | loses 7 of 8, boss at 29 to 69% | loses 8 of 8, boss at 20 to 67% |
-| 2 s, which is ignoring it | loses 8 of 8 after 30 to 56 s, boss at 68 to 82% | loses 8 of 8 after 25 to 52 s, boss at 72 to 84% |
+| 0.3 s | wins 7 of 8, in 142 to 177 s | wins 6 of 8, in 125 to 161 s |
+| 0.6 s | wins 8 of 8, in 157 to 185 s | wins 6 of 8, in 120 to 168 s |
+| 1 s | loses 8 of 8 after 44 to 155 s, boss at 12 to 74% | loses 8 of 8 after 39 to 110 s, boss at 21 to 68% |
+| 2 s, which is ignoring it | loses 8 of 8 after 30 to 63 s, boss at 60 to 82% | loses 8 of 8 after 25 to 52 s, boss at 72 to 84% |
 
-The machine often loses after only two hits from the boss, which was not traced. At 0.3 and 0.6 s, three seeds each: the living weapon's caster wins 4 of 6, all other classes every fight, the curse user and the other casters in 102 to 204 s, both supports and the living weapon's healer in 391 to 583 s, so **the rage does not beat a careful healer.**
+Measured with the numbers of section 21. **The losses with a quick eye that were traced come from the Blood Vow:** 9,000 health for each ability with a cooldown empties the whole bar in about a minute, with one to three blows from the boss. The computer chooses its vow by chance. Against Narai the Blood Vow is a bad choice, and that is for you to decide.
+At 0.3 and 0.6 s, three seeds each: the casters of the living weapon and the psychic win 5 of 6, the machine's caster and the curse user always, in 107 to 264 s. The living weapon's healer wins in 332 to 413 s. The psychic support needs 865 s, or nobody wins within 15 minutes: **the rage does not beat whoever dodges well and heals.**
 
 **What to watch when you play:** is it clear when the ring is full, and what to press then? Can you read the ground while your own effects are on it? Is the wait for Needle Star good or annoying? Is the second half harder, or only the same again?
 
@@ -1000,6 +1001,7 @@ The machine often loses after only two hits from the boss, which was not traced.
 - **Its body** is our mannequin, 2.4 times as large, then 1.65, with plates, horns and whips in code. New folder `data/bosses` for all its rows.
 - **Long Arms aims ahead** (`leads` in `spell_zones`), because whoever ran round it at 5.5 yards was never hit. Now running round with automatic swings only, or with Slash or Strike only, loses within 4 minutes.
 - **A rage after 5 minutes** (`encounter_rages`), so that nobody wins by waiting.
+- **The psychic's Swap** does not move it, as nothing does. Meteor, Moon and Outburst are the kind burst.
 - **Its reach counts for circles, cones and lines too.** Grind did nothing to it from 6.4 yards.
 - **A server refuses** whoever wants to play a creature's class.
 
@@ -1118,7 +1120,7 @@ In WoW the one certain answer is the trinket (42292): it ends any loss of contro
 
 ### Seeing what the enemy has left
 
-Up to **three marks at the enemy's frame**: certain answer, shield, setup. A mark goes dark when you see it used, and fills again until it is ready. It shows only what was used in your sight; nothing hidden is told. The certain answer also gets a flash and a sound of its own. Drawn by code. Open Vow still shows all cooldowns.
+Up to **three marks at the enemy's frame**: certain answer, shield, setup. A mark goes dark when you see it used, and fills again until it is ready. It shows only what was used in your sight; nothing hidden is told. The certain answer also gets a flash. A sound of its own was left out: the ability's own sound tells it. Drawn by code. Open Vow still shows all cooldowns.
 
 ### Longer duels
 
@@ -1133,7 +1135,7 @@ Up to **three marks at the enemy's frame**: certain answer, shield, setup. A mar
 
 ### What it needs, and how we judge it
 
-- **New:** the ability Decoy, Ghost for the support, a column that says which cooldowns are marked at the frame, and a rule for a cast that is dodged. The rest is rows, texts, tests, and computer opponents that save their answers for the second setup.
+- **New:** the ability Decoy, Ghost for the support, a column that says which cooldowns are marked at the frame, and a rule for a cast that is dodged. The rest is rows, texts, tests, and computer opponents that use them. (That they save the answer for the second setup is not built.)
 - **Keep it if** you wait for the enemy's certain answer before your great setup. **Change it if** the best play is only to count seconds.
 - **Before the psychic's page (§12):** its abilities are cut and priced by this table.
 
@@ -1141,7 +1143,114 @@ Up to **three marks at the enemy's frame**: certain answer, shield, setup. A mar
 - The Ghost stands for 20 s instead of 10. It is the psychic's only way out now, and has to be left before the stun.
 - One point of Body is worth 30,000 health instead of 20,000, so that the specs stay as far apart as before: from 390,000 to 480,000.
 - What decides how heavy a blow looks is lowered by a third (numbers, stumbles, cracks in the bar), or everything would look weaker.
+- Keys that the page did not name: `onlyStands` for the Decoy's doll, the effect `stepBack`, and `changed` and `betweenSetups` for when the computer opponent uses a move.
+- The Domain's luck never gives back what ends a stun, or Decoy would come more often than every 40 s. The marks forget what luck has given back.
 - The marks count a Ghost from the way back, and show an evaded Shock Palm as spent. A feint shows nothing.
 - The computer opponents follow while they wind up, use a changed button at once, use the great blow when the next setup is far away, let go of a held blow into a stun, and never feint with a blow of 1 s or less. The machine now lands 1.1 Shock Palms and 1.1 Pile Bunkers in a fight, before 0.4 and 0.2.
 
 **Measured** (16 fights against each of ten classes): the living weapon's melee wins 72 of 160, the machine's 40. Both lose nearly all to the curse user's melee and caster and to both supports, whose numbers are still the old ones. Fights last 18 to 66 s, on average 34 and 31.
+
+## 18. Page: the psychic caster, setup and then burst (written on the night of 22 December 2026, while the user was away)
+
+The user agreed to 16 abilities in section 12, and later the same day to fewer buttons, a setup and then a burst (section 16), and one way out for everybody (section 17). This is section 12 cut by those rules. **The cut and every number are chosen by us and can be undone.** It also answers "feels like psychic has to stand around and cast alot with no way to escape": two short casts are left, and one may walk in half of each.
+
+**Pieces of rubble** float around you, up to five, one every 2 s. Everybody can count them. The great blow uses all of them, so an enemy who counts five knows what is coming.
+
+| Key | Ability | What it does |
+|---|---|---|
+| 1 | **Debris** | One piece at once, also while running: 17,000, 30 yards. +8 Pressure |
+| 2 | **Meteor** (great blow) | 1 s cast, half of it walking. All your pieces fall 0.7 s later where the enemy stood, 6 yards: **15,000 for each, 75,000, or 150,000 on an opening.** 12 s. +15 |
+| 3 | **Grip** (setup) | 0.6 s cast while walking, 25 yards. The enemy is lifted, **stunned for 2.5 s**, and damage does not end it any more. Dodged, it is spent. 20 s. +10 |
+| 3 again | **Throw** | For 2.5 s after a Grip that landed: 15 yards away, 8,600. A wall 13,000 more, a stun of 1.5 s, and two loose pieces. +10 |
+| 4 | **Gravity** | 5 s, 6 yards around the enemy: 40% slower, and nobody leaps or dashes. One blow that takes 5% of your health ends it. **From 50 Pressure on** it costs 50 and presses them flat first: 2 s of stun, then the same. 20 s. +10 |
+| 5 | **Shockwave** | As now. If it hits anybody, two loose pieces |
+| 6, 7, 9, F | Barrier, Ghost, Catch, Dash | As now. A Catch gives two pieces instead of a new Crush |
+| 8 | **Collapse** | As now, 100 Pressure |
+| 0 | **Swap** | A clap of 0.5 s that all see, then you change places with an enemy within 25 yards. **Press again in the clap and nothing happens:** a feint, ready again after 5 s instead of 25 |
+
+| Talents | A new button | A changed one |
+|---|---|---|
+| Attack | **Breaking Point,** instead of Collapse, as in section 12: your attacks filled it, 60,000 around you and a throw; your wounds filled it, a shell of 80,000 that answers each blow with 8,000 | **Moon:** Collapse takes your pieces in, 8,000 more for each |
+| Defence | **Field:** 3 s in which blows under 8% of your health do nothing. A greater one breaks it and gets through. 40 s | **Orbit** (a button too): for 5 s each piece stops one ability from further than 8 yards. 20 s |
+| Movement | **Blink:** 12 yards at once the way you run. 20 s | **Float** (a button too): 4 s above the ground, nothing slows you, places on the ground do not touch you, and you cast while moving. 25 s |
+
+- **The setup:** Grip, then Meteor lands 0.3 to 0.4 s before the enemy wakes: about 130,000 with this class's Force. Or Grip, Throw into a wall, and two pieces back. Or 50 Pressure for Gravity instead of saving for Collapse.
+- **Goes:** Crush (four seconds of standing still), Weightless, and Release, as with both melees. The talents Recoil and Swap Back are not built.
+- **Not yet:** Swap with a friend, and hiding whom the clap is for. Both only matter with more than two players. Moon cannot be broken by blows on its core.
+- **Changed since section 12:** Swap's clap is 0.5 s instead of 0.3, and a second press within 0.15 s of the start or of the last press does not count, so that hammering the key is not a feint.
+- **How it is meant:** Throw hurls whoever is selected, also somebody else than the gripped one, who then stays stunned. With two psychics on one enemy each ends only their own Grip. A Grip on somebody who is immune to stuns still gives Throw. If Orbit spends the last piece during Meteor's cast, Meteor falls for nothing. Meteor's picture always shows five rocks: count those around the body.
+- **New keys and kinds:** the power `rubble`; `feintMs` of a spell; the effect `swapPlaces`; the auras `aloft`, `castsMoving`, `grounded`, `fends` and `woundsFeed`; `beyond` and `spendsPower` of an effect, `caughtSpell` and `breaksAt` of a place, `fromWounds` of a power step; the picture `falling`. `spendAura` may now set off nothing. Talents 31 to 36.
+- **Measured** (16 fights against each of ten classes, computer players): it won 39 of 160 at first, and 7 of 144 once the computer saved its rubble for Meteor. With the numbers of section 21 it is 36 of 144.
+
+## 19. Double jump (built while the user was away)
+
+Asked for on 22 December 2026. **Every class can jump again in the air.** No button, no cooldown, no cost. Every number and name is ours. To be played.
+
+**The rule:** a second press of the jump key in the air jumps again, once for each time off the ground, also after walking off an edge. The keys held at that moment give the new way at run speed; without keys it goes straight up.
+Not in water, not while stunned, rooted or gripped, and not while a throw, Dash, Lunge or any other path carries you. So a throw is always suffered to its end, and only what is left of the fall can be jumped out of. Like any time in the air it breaks a cast that needs standing.
+
+| | Highest | In the air | At 8.5 yards a second |
+|---|---|---|---|
+| One jump, 7.9555 up | 1.64 yards | 50 steps, 0.83 s | 7.1 yards |
+| The second at the top, 6.3644 up (80%) | 2.69 yards | 76 steps, 1.27 s | 10.8 yards |
+| The second at the last moment | 1.64 yards | 90 steps, 1.5 s | 12.8 yards |
+
+**Where it is from** (A: an encyclopedia that names the chapter. B: a magazine or fan page. C: only from memory, or not found):
+- **Sky Walk**, Sanji, *One Piece*, chapter 635: "step on air as if it were solid" ([Wikipedia](https://en.wikipedia.org/wiki/Sanji_(One_Piece))). **A**, and the direct model.
+- **Geppo**, "Moonwalk", of the Six Powers, *One Piece*: kicking the air to get higher ([Game Rant](https://gamerant.com/one-piece-rokushiki-explained/)). **B**
+- **Machine:** rockets in the feet, *Astro Boy* ([Wikipedia](https://en.wikipedia.org/wiki/Astro_Boy_(character))). **A**
+- **Living weapon:** a limb of flesh that stretches is Migi's (*Parasyte*). That it kicks off the ground was not found: **C**.
+- **Psychic:** Tatsumaki holds the debris of a city in the air (*One-Punch Man*, fan pages, **B**). That somebody steps on it was not found for a psychic.
+- **Curse user:** paper charms that burn or explode are common (*Naruto*, **B**). Standing on one was not found: ours.
+
+**What WoW does:** 3.3.5a has no second jump, and the set `wow` keeps one. Later the Demon Hunter has Double Jump (196055). TrinityCore's server only switches it on (`SMSG_MOVE_ENABLE_DOUBLE_JUMP`, a movement flag `CAN_DOUBLE_JUMP`). The client jumps by itself and reports `CMSG_MOVE_DOUBLE_JUMP`, which is handled as any other movement.
+Ours differs: the press goes to the server like the first jump, and both run the same step.
+
+**Chosen while building:**
+- **Places on the ground count 2.75 yards up instead of 2.** Otherwise the second jump, at 2.69, would have jumped out of Bone Forest. This holds for every place and for paths that hit.
+- One new column, `airJumpSpeed` in `movement`, and one bit, `airJumped`, in the body and in what the server tells. The hash of the protocol changes by itself.
+- What the foot finds in the air is a row for each class (`airJumpKit`, `airJumpSound` in `class_looks`): fire from both soles, a tendril of flesh that kicks the ground, a rock that breaks, charms that burn. All of them push a ring of air away. The sounds are ones we had.
+- The computer opponents do not use it.
+
+**Watch when playing:**
+- A slow that lands while you are in the air does nothing until you land, as in WoW. That can now be 1.5 s instead of 0.8.
+- An enemy at the top of a double jump is up to 2.69 yards further away for a melee: of 5 yards of reach 4.2 are left along the ground.
+- Pressing jump a moment too early before landing now uses the second jump. Before, that press was lost.
+- Nobody gets onto the walls (4 yards), columns and pillars (8) of the court and the small arena: tested with an hour of random jumping on each. The ledges of the small arena (3 yards) still need their ramps. **WoW's own maps were not checked.**
+
+## 21. Even numbers (chosen while the user was away)
+
+On 23 December 2026, because the curse user's melee won 122 of 144 fights between computer players and the psychic caster 7. **Only numbers, no rule and no ability.** All ours. To undo it, put the first number back.
+
+| Class | What | Before | Now |
+|---|---|---|---|
+| Living weapon, caster and healer | Shard | 15,000 | 18,000 |
+| Living weapon, caster | Infest, each of six ticks | 11,500 | 14,500 |
+| | Beam | 60,000 | 70,000 |
+| Machine body, caster | Overload's second hit, on the Virus | 43,000 | 34,000 |
+| | Wire, each of six ticks | 6,000 | 5,000 |
+| Curse user, melee | Cut, and its Second Impact | 6,500 and 2,600 | 3,900 and 2,000 |
+| | Execute, and for each mark | 11,500 and 4,500 | 6,800 and 2,600 |
+| | Cursed Blade, for each mark | 2,800 | 2,200 |
+| Curse user, caster and healer | Hex | 14,000 | 10,500 |
+| | Detonate, and for each mark | 15,500 and 7,500 | 13,000 and 6,200 |
+| Curse user, healer | Mend | 31,000 | 22,000 |
+| | Ward, each time | 8,000 | 6,000 |
+| Psychic, caster | Debris | 13,000 | 17,000 |
+| | Meteor, for each piece | 12,000 | 15,000 |
+| | A piece comes back every | 2.5 s | 2 s |
+| Psychic, support | Pulse, and what it heals | 16,500 and 15,500 | 9,500 and 9,000 |
+
+**Wins of 144** (16 fights against each of the nine others, computer players):
+
+| | Before | Now |
+|---|---|---|
+| Living weapon: melee, caster, healer | 83, 39, 17 | 103, 56, 19 |
+| Machine body: melee, caster | 57, 72 | 64, 85 |
+| Curse user: melee, caster, healer | 122, 86, 75 | 93, 69, 41 |
+| Psychic: caster, support | 7, 108 | 36, 80 |
+
+- **What this does not say:** how strong a class is in a person's hands. The computer presses a short list of abilities, and it is poor at Meteor, shapes and Swap.
+- **Still uneven:** the living weapon's melee is first now, the psychic caster last. Its healer wins nothing alone, as it should be.
+- **Still open:** a healer or support against another one never ends: 180 s without a winner. More damage does not solve that. It needs a rule, and that is the user's to decide.
+- The psychic of the computer now throws a Debris at four pieces of five, not only at five.

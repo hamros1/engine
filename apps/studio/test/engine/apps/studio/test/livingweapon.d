@@ -108,7 +108,7 @@ unittest // Force 6 is 4% more. Nothing takes anything off, and nobody avoids it
         world = ready(caster);
         hits = play(world, 10, use(first, 65));
         assert(hits.length == 1 && hits[0].schools == Schools(School.nature));
-        check(hits[0], SpellId(65), Hand.main, 15_600);     // Shard, 15,000 x 1.04
+        check(hits[0], SpellId(65), Hand.main, 18_720);     // Shard, 18,000 x 1.04
         assert(!world.unit(first).cooldowns.length);
     }
 }
@@ -177,7 +177,7 @@ unittest // Infest ticks six times. Beam lands on completion. Burst hits only in
     foreach (_; 0 .. 6)
     {
         const tick = play(world, 1);
-        assert(tick.length == 1 && tick[0].periodic && tick[0].amount == 11_960);  // 11,500 x 1.04
+        assert(tick.length == 1 && tick[0].periodic && tick[0].amount == 15_080);  // 14,500 x 1.04
         assert(!play(world, 179).length);
     }
     assert(!hasAura(world, world.unit(other), AuraKind.periodicDamage));
@@ -185,7 +185,7 @@ unittest // Infest ticks six times. Beam lands on completion. Burst hits only in
     world = duel(caster);
     assert(!play(world, 117, use(first, 59)).length);    // 2,000 x 0.97 = 1,940 ms, rounded up to 117 steps
     const beam = play(world, 1);
-    assert(beam.length == 1 && beam[0].amount == 62_400 && beam[0].schools == Schools(School.arcane));    // 60,000 x 1.04
+    assert(beam.length == 1 && beam[0].amount == 72_800 && beam[0].schools == Schools(School.arcane));    // 70,000 x 1.04
     assert(!world.projectiles.length && world.unit(first).cooldowns[0].ends == world.now + Ticks(480));
 
     world = duel(caster);

@@ -124,6 +124,13 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
         1, 0x34, 0x12, 2, 1, 4, 3, 6, 5, 8, 7, 1, 0,    // count and mover
         3, 0, 0, 0, 1, 0, 0, 0
     ]);
+    // Alive in the air after a second jump: bits 0, 2 and 7. Another in the air after one: bits 0 and 7.
+    ByteWriter twice;
+    const second = Snapshot(2, 1, Self([0f, 0f, 0f], [0f, 0f, 0f], 1f, 1f,
+        Flags!MoverFlag(MoverFlag.alive, MoverFlag.inAir, MoverFlag.airJumped)),
+        [Mover(1, [0, 0, 0], 0, Flags!MoverFlag(MoverFlag.inAir, MoverFlag.airJumped))]);
+    encode(twice, second);
+    assert(twice.bytes[40 .. 42] == [0x85, 0] && twice.bytes[60 .. 62] == [0x81, 0]);
     golden(JumpResult(331, 1, 235, 239, JumpResultKind.started), [
         75, 1, 0, 0, 1, 0, 0, 0, 235, 0, 0, 0, 239, 0, 0, 0, 1
     ]);

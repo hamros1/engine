@@ -130,13 +130,6 @@ trigger = machine_second_engine
 harmfulOnly = true
 chance = 5
 
-[psychic_weightless]
-spell = psychic_training
-on = spell
-tags = psychic_debris
-trigger = psychic_weightless
-chance = 5
-
 [curse_ruin]
 spell = curse_training
 on = spell
@@ -179,4 +172,13 @@ spell = living_weapon_melee_training
 on = spell
 tags = living_weapon_shape
 trigger = living_weapon_surprise
+chance = 100
+
+# A Grip that has landed makes its button Throw
+
+[psychic_holding]
+spell = psychic_training
+on = spell
+tags = psychic_grip
+trigger = psychic_holding
 chance = 100
