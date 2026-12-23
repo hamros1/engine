@@ -29,9 +29,31 @@ Entrance entranceOf(Ui ui, const LookTables looks, const Hud hud, const Rules ru
             online.loads = true;
             return online;
         },
-        keep: (const(ubyte)[] token) => writePrivateText(kept, toHex(token)),
+        keep: (const(ubyte)[] token) => keep(token),
     };
-    return new Entrance(ui, offeredBy(looks, rules), outside, fromHex(readPrivateText(kept)), [hud.colour("grey"), hud.colour("title")], [hud.colour("white"), hud.colour("title")]);
+    return new Entrance(ui, offeredBy(looks, rules), outside, keptToken, [hud.colour("grey"), hud.colour("title")], [hud.colour("white"), hud.colour("title")]);
+}
+
+/// Without the file one only has to log in again the next time.
+private void keep(const(ubyte)[] token)
+{
+    import std.stdio : stderr;
+
+    try
+        writePrivateText(kept, toHex(token));
+    catch (Exception problem)
+        stderr.writeln("cannot keep the login in ", kept, ": ", problem.msg);
+}
+
+private ubyte[] keptToken()
+{
+    import std.stdio : stderr;
+
+    try
+        return fromHex(readPrivateText(kept));
+    catch (Exception problem)
+        stderr.writeln("cannot read ", kept, ": ", problem.msg);
+    return null;
 }
 
 /// Whom the computer plays too: our own. A set without any has WoW's.

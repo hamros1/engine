@@ -71,11 +71,13 @@ unittest // twenty tries a minute and five new accounts a day from one place
         office.close();
     foreach (i; 0 .. 5)
         assert(ask(office, Register(text("n", i, "@example.org"), good)).result == AuthResult.codeSent);
-    assert(ask(office, Register("n5@example.org", good)) == Got(AuthResult.wait, 60_000));
+    const day = ask(office, Register("n5@example.org", good));
+    assert(day.result == AuthResult.wait && day.waitMs > 86_300_000 && day.waitMs <= 86_400_000);
     office.later();
     foreach (i; 0 .. 20)
         assert(ask(office, Login(text("m", i, "@example.org"), good)).result == AuthResult.wrongLogin);
-    assert(ask(office, Login("m@example.org", good)) == Got(AuthResult.wait, 60_000));
+    const minute = ask(office, Login("m@example.org", good));
+    assert(minute.result == AuthResult.wait && minute.waitMs > 0 && minute.waitMs <= 60_000);
     office.later();
     assert(ask(office, Login("m@example.org", good)).result == AuthResult.wrongLogin);
 }

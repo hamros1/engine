@@ -17,12 +17,14 @@ create table passwords (
 
 create table sessions (
     token_hash text primary key,
+    previous_hash text,                             -- still good until the newer one is used: its answer may have been lost on the way
     account bigint not null references accounts on delete cascade,
     created_at timestamptz not null default now(),
     used_at timestamptz not null default now(),
     expires_at timestamptz not null
 );
 create index on sessions (account);
+create index on sessions (previous_hash);
 
 create table mail_codes (
     id bigint generated always as identity primary key,

@@ -323,6 +323,8 @@ final class Entrance
     private string untilOf(uint waitMs)
     {
         const seconds = (waitMs + 999) / 1000;
+        if (seconds > 7200)
+            return wordsOf("waitHours").replace("{number}", text((seconds + 3599) / 3600));
         return seconds < 120 ? wordsOf("waitSeconds").replace("{number}", text(seconds)) : wordsOf("waitMinutes").replace("{number}", text((seconds + 59) / 60));
     }
 

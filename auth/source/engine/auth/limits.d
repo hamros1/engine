@@ -14,7 +14,7 @@ import engine.core.table : Key, Table;
     uint codeMs, codeTries;         /// how long a code from a mail is good, and how many wrong ones it bears
     uint mailsPerHour, mailsPerDay; /// to one address of mail
     uint sessionHours, stayHours;   /// logged in, and with "stay logged in"
-    uint loginsPerMinute, accountsPerDay;       /// from one place in the network
+    uint loginsPerMinute, accountsPerDay;       /// from one place in the network. Each time that a new account is asked for counts
     uint keepDays;                  /// a line of the audit log, with the place in the network in it
 }
 
@@ -50,8 +50,8 @@ struct Counted
         this.most = most;
     }
 
-    /// Once more, unless it was too often.
-    bool allows(string place, double now) @safe
+    /// Once more, and 0, unless it was too often: then how many seconds until it is not.
+    double wait(string place, double now) @safe
     {
         import std.algorithm : filter;
         import std.array : array;
@@ -62,7 +62,7 @@ struct Counted
         if (good)
             recent ~= now;
         times[place] = recent;
-        return good;
+        return good ? 0 : recent[0] + within - now;
     }
 
     void forget(double now) @safe
@@ -97,8 +97,8 @@ string placeOf(string address) pure @safe
 @safe unittest
 {
     auto counted = Counted(60, 2);
-    assert(counted.allows("a", 0) && counted.allows("a", 1) && !counted.allows("a", 59) && counted.allows("b", 59));
-    assert(counted.allows("a", 60.5) && !counted.allows("a", 60.9) && counted.allows("a", 61.1));
+    assert(counted.wait("a", 0) == 0 && counted.wait("a", 1) == 0 && counted.wait("a", 59) == 1 && counted.wait("b", 59) == 0);
+    assert(counted.wait("a", 60.5) == 0 && counted.wait("a", 60.75) == 0.25 && counted.wait("a", 61.25) == 0);
     counted.forget(120);
     assert(counted.times.length == 1);
     assert(placeOf("10.0.0.7") == "10.0.0.7" && placeOf("2001:db8:1:2:3:4:5:6") == "2001:db8:1:2" && placeOf("2001:db8::9") == "2001:db8:0:0" && placeOf("::1") == "0:0:0:0");

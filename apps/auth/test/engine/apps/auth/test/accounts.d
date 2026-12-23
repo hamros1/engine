@@ -127,7 +127,7 @@ unittest // somebody asks for my address with a password of theirs while I make 
     assert(ask(office, Confirm("me@example.org", "my own long password", office.code)).result == AuthResult.done);
 }
 
-unittest // coming back: each token works once, until its time is over or somebody logs out
+unittest // coming back: each token works until the next one was used, until its time is over or somebody logs out
 {
     auto office = Office.opened;
     if (!office)
@@ -137,11 +137,15 @@ unittest // coming back: each token works once, until its time is over or somebo
     const first = made(office, "erna@example.org"), account = office.accountOf(first);
     const second = ask(office, Resume(first.token));
     assert(second.result == AuthResult.done && office.accountOf(second.session) == account && second.session.endsMs == first.endsMs);
-    assert(ask(office, Resume(first.token)).result == AuthResult.noSession);
+    // the answer with the second was lost on the way: the first still opens, and then the second is worth nothing
+    const third = ask(office, Resume(first.token));
+    assert(third.result == AuthResult.done && ask(office, Resume(second.session.token)).result == AuthResult.noSession);
+    const fourth = ask(office, Resume(third.session.token));
+    assert(ask(office, Resume(first.token)).result == AuthResult.noSession && office.look.run("select count(*) from sessions").get(0, 0) == "1");
     const long_ = ask(office, Login("erna@example.org", good, true)).session;
     assert(long_.endsMs - first.endsMs > 28L * 24 * 3_600_000 && long_.endsMs - first.endsMs < 30L * 24 * 3_600_000);
-    assert(ask(office, Logout(second.session.token)).result == AuthResult.loggedOut);
-    assert(ask(office, Resume(second.session.token)).result == AuthResult.noSession);
+    assert(ask(office, Logout(fourth.session.token)).result == AuthResult.loggedOut);
+    assert(ask(office, Resume(fourth.session.token)).result == AuthResult.noSession && ask(office, Resume(third.session.token)).result == AuthResult.noSession);
     office.look.run("update sessions set expires_at = now()");
     assert(ask(office, Resume(long_.token)).result == AuthResult.noSession);
 }

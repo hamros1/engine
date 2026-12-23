@@ -17,6 +17,7 @@ struct Ask
     // made before the work begins, so that doing it twice gives the same
     ubyte[32] newToken;
     string newCode;
+    long untilMs;                   /// nobody waits for the answer after this, since 1970. 0: always
 }
 
 struct Mail
@@ -33,4 +34,5 @@ struct Reply
     ubyte[32] token;
     long endsMs;                    /// of the session, since 1970
     Mail mail;                      /// to nobody: none
+    string fault;                   /// not empty: the database refused it for this reason, which is a fault of ours
 }

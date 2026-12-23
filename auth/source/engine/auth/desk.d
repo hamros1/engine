@@ -44,6 +44,9 @@ final class Desk
     private bool begun;             /// the first connection had the lock
     private size_t turn;
     private Waiting[ulong] waiting; /// by the number of the request
+    private size_t open;            /// requests that the threads have, also those for which nobody waits any more
+    private const(Mail)[] mails;    /// sent in the next step, after the answers: how long it takes tells nobody whose address is known
+    private Log log;
     private Said[] ready;
     private ulong last;
     private double cleanedAt;       /// not a number until the first time
@@ -55,6 +58,7 @@ final class Desk
         this.limits = limits;
         this.gate = gate;
         this.post = post;
+        this.log = log;
         common = Common(commonPasswords);
         signer = new TicketSigner(ticketKey, gate);
         logins = Counted(60, limits.loginsPerMinute);
@@ -73,15 +77,17 @@ final class Desk
         Ask ask = read(op, body_);
         ask.place = placeOf(address);
         ask.password = normal(ask.password);
-        const fault = faultOf(ask, now);
+        uint waitMs;
+        const fault = faultOf(ask, now, waitMs);
         if (fault != AuthResult.done)
         {
-            say(visitor, AuthAnswer(fault, fault == AuthResult.wait ? 60_000 : 0));
+            say(visitor, AuthAnswer(fault, waitMs));
             return;
         }
         ask.newToken = random!32;
         ask.newCode = randomCode;
         ask.number = ++last;
+        ask.untilMs = unixMs + cast(long)(answerSeconds * 1000);
         waiting[last] = Waiting(visitor, now);
         give(ask);
     }
@@ -89,6 +95,7 @@ final class Desk
     /// Once in every step. Throws when nothing can be kept any more.
     Said[] step(double now)
     {
+        send();
         if (!(now - cleanedAt < cleanSeconds))
         {
             cleanedAt = now;
@@ -102,8 +109,11 @@ final class Desk
             Reply reply;
             while (keeper.take(reply))
             {
+                open--;
+                if (reply.fault.length)
+                    log.error!"the database refused a request: %s"(reply.fault);
                 if (reply.mail.to.length)
-                    post(reply.mail);
+                    mails ~= reply.mail;
                 if (const one = reply.number in waiting)
                 {
                     tell(one.visitor, reply);
@@ -129,6 +139,17 @@ final class Desk
         foreach (keeper; keepers)
             keeper.close();
         keepers = null;
+        send();
+    }
+
+    private void send()
+    {
+        foreach (mail; mails)
+            try
+                post(mail);
+            catch (Exception problem)
+                log.error!"a mail was not sent: %s"(problem.msg);
+        mails = null;
     }
 
     private static Ask read(AuthOpcode op, const(ubyte)[] body_)
@@ -173,14 +194,17 @@ final class Desk
         return ask;
     }
 
-    private AuthResult faultOf(const Ask ask, double now)
+    private AuthResult faultOf(const Ask ask, double now, ref uint waitMs)
     {
         import std.algorithm : among, canFind;
         import std.uni : toLower;
 
         const kind = ask.kind;
-        if (waiting.length >= mostWaiting)
+        if (open >= mostWaiting)
+        {
+            waitMs = cast(uint)(answerSeconds * 1000);
             return AuthResult.wait;
+        }
         if (kind.among(Ask.Kind.resume, Ask.Kind.logout))
             return AuthResult.done;
         if (!isEmail(ask.email))
@@ -192,13 +216,16 @@ final class Desk
             if (common.has(ask.password) || ask.password.toLower.canFind(ask.email.toLower))
                 return AuthResult.commonPassword;
         }
-        if (!logins.allows(ask.place, now) || kind == Ask.Kind.register && !accounts.allows(ask.place, now))
-            return AuthResult.wait;
-        return AuthResult.done;
+        double seconds = logins.wait(ask.place, now);
+        if (seconds == 0 && kind == Ask.Kind.register)
+            seconds = accounts.wait(ask.place, now);
+        waitMs = cast(uint)(seconds * 1000);
+        return seconds ? AuthResult.wait : AuthResult.done;
     }
 
     private void give(const Ask ask)
     {
+        open++;
         keepers[turn++ % $].give(ask);
     }
 

@@ -204,7 +204,7 @@ thing. If a tick still overruns, the area lowers detail, then refuses entry. It 
 - The memory of `characters` changes when the answer comes that it is saved, never before.
 
 **Built** (`server.characters`): the account that a ticket names, and its one character. `Records` takes a request and gives the answer in a later step, also from
-memory. There is no call that waits. The gate says `Welcome` as soon as the ticket is good. Then the person is *being loaded*, gets `Characters`, and makes one or enters: until then they are in no new area, but a unit that waits for them goes on
+memory. There is no call that waits. The gate says `Welcome` as soon as the ticket is good. Then the person is *being loaded*, gets `Characters`, and makes one or enters (while they choose they count as away, so a unit that waits for them does not wait longer): until then they are in no new area, but a unit that waits for them goes on
 waiting. The newest login counts, and answers to older ones are ignored. Whoever is gone when the answer comes never appears.
 `Whereabouts` tells `characters` once how each area ended: (run, area), the outcome and who took part. One that everybody left and that is thrown away is not told. What follows from it is for `characters` to say. So far a match adds one to the number that
 each of them has played. That change leaves a receipt for (run, area) and account, so the same change sent again writes nothing, and an answer that comes twice counts once.
@@ -225,7 +225,9 @@ Then each change that has no answer is a line "not known to be saved" in the log
 A character that the database refuses gets a `CharacterAnswer` with the reason, or `noStorage`.
 Large and small letters make the same name: nobody can be "erna" while there is an Erna. Names follow `protocol.names`, and those in `data/server/reserved_names.txt` are nobody's.
 
-**Built** (`auth`, `apps/auth`, numbers in `data/auth/limits.txt`): accounts by e-mail in a database of their own. Each request has a connection of its own and one answer. A session gives a new token each time it is used, and a ticket: signed with Ed25519, for one gate, for 60 s, once. The gate has only the public half of the key, in `local/server/ticket.pub`.
+**Built** (`auth`, `apps/auth`, numbers in `data/auth/limits.txt`): accounts by e-mail in a database of their own. Each request has a connection of its own and one answer. A session gives a new token each time it is used (the one before it stays good until the new one is used, since its answer may be lost), and a ticket: signed with Ed25519, for one gate, for 60 s, once. The gate has only the public half of the key, in `local/server/ticket.pub`.
+All requests about one address wait for each other, by a lock on its row in `failed_logins`. At most 200 are under way. Nothing is done for a request after 5 s, when its client has given up. A request that the database refuses is a line in the log, and does not stop `auth`.
+Mail goes to the address with which the account was made, never to what was typed now, and after the answer has gone.
 
 | Data | When it is safe | On a crash you lose |
 |---|---|---|

@@ -24,8 +24,9 @@ final class Office
     Door door;
     Mail[] mails;
     string[] lines;                 /// of the log
+    bool postIsBroken;
     double skipped = 0;             /// seconds that only the door believes in
-    private Desk desk;
+    Desk desk;
     private TemporaryDirectory folder;
     private string key, pin;
     private Clock clock;
@@ -46,7 +47,7 @@ final class Office
         key = newTicketKey;
         clock = Clock.started;
         const log = Log((const LogLine line) @trusted { synchronized (this) lines ~= line.message; }, "auth");
-        desk = new Desk(base.address, Content.named("../..", "free").load!AuthTables.limits[0], commonPasswords, key, gate, (const Mail mail) { mails ~= mail; }, log, tap);
+        desk = new Desk(base.address, Content.named("../..", "free").load!AuthTables.limits[0], commonPasswords, key, gate, (const Mail mail) { if (postIsBroken) throw new Exception("broken by the test"); mails ~= mail; }, log, tap);
         door = new Door(Endpoint("127.0.0.1", 0), identity, desk);
         look = new Database(base.address);
     }
@@ -133,6 +134,7 @@ Got ask(T)(Office office, Connection link, const T message)
         Packet packet;
         if (link.receive(packet))
         {
+            office.step();                  // a mail goes out after the answer
             if (packet.op == AuthOpcode.session)
                 return Got(AuthResult.done, 0, decode!Session(packet.body_));
             const answer = decode!AuthAnswer(packet.body_);

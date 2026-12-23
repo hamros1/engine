@@ -111,6 +111,8 @@ final class Whereabouts
     {
         auto known = account in people;
         auto person = known ? *known : (people[account] = new Person(account));
+        if (person.session && !person.loading)
+            person.lostAt = now;    // the line before this one ends here
         present.remove(person.session);
         present[session] = person;
         person.session = session;
@@ -198,8 +200,9 @@ final class Whereabouts
         seek(person, false);
         present.remove(session);
         person.session = 0;
+        if (!person.loading)
+            person.lostAt = now;    // who only chose has been away since before
         person.loading = false;
-        person.lostAt = now;
         if (person.where)
             person.where.area.leave(person.unit);
     }
@@ -293,12 +296,16 @@ final class Whereabouts
             if (!person.where)
                 continue;
             const kind = &person.where.row.kind;
-            const waits = person.session || !kind.waitMs || (now - person.lostAt) * 1000 < kind.waitMs;
+            const isHere = person.session && !(person.loading && person.isListed && !person.wants);       // whoever still chooses is not
+            const waits = isHere || !kind.waitMs || (now - person.lostAt) * 1000 < kind.waitMs;
             if (kind.ends)
-                person.where.isNeeded |= person.session || waits && !person.where.area.isOver;
+                person.where.isNeeded |= isHere || person.session && person.where.area.isOver || waits && !person.where.area.isOver;
             else if (!waits)
                 travel.letGo(person);
         }
+        foreach (person; people)
+            if (person.session && person.where && person.where.row.kind.ends && !person.where.isNeeded)
+                travel.letGo(person);
         maker.close(one => one.row.kind.ends ? !one.isNeeded : !one.kept && maker.isSpare(one));
         Person[] gone;
         foreach (person; people)

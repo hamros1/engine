@@ -2717,7 +2717,7 @@ name = wrongCode
 kind = text
 point = center
 style = card
-text = That code is wrong or too old.
+text = That code is wrong, too old or already used.
 
 [entranceWords_badEmail]
 screen = entranceWords
@@ -2934,3 +2934,11 @@ kind = text
 point = center
 style = card
 text = The server is closing. Try again soon.
+
+[entranceWords_waitHours]
+screen = entranceWords
+name = waitHours
+kind = text
+point = center
+style = card
+text = Try again in {number} hours.

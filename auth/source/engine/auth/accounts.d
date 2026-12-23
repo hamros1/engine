@@ -5,7 +5,8 @@ import engine.auth.limits;
 import engine.auth.requests;
 import engine.auth.sodium;
 import engine.protocol.authmessages : AuthResult;
-import engine.store : Database, SchemaStep;
+import engine.platform.clock : unixMs;
+import engine.store : Database, SchemaStep, StoreException, Trouble;
 import std.conv : text;
 
 package immutable SchemaStep[] schema = [SchemaStep(1, import("0001_first.sql"))];
@@ -29,60 +30,78 @@ final class Accounts
     Reply answer(Database database, const Ask ask)
     {
         Reply reply = {number: ask.number};
-        database.transaction({
-            // the second time, when the first was saved after all
-            if (isThere(database, ask, reply))
-                return;
-            final switch (ask.kind)
-            {
-            case Ask.Kind.register:
-                register(database, ask, reply);
-                break;
-            case Ask.Kind.confirm:
-                confirm(database, ask, reply);
-                break;
-            case Ask.Kind.login:
-                login(database, ask, reply);
-                break;
-            case Ask.Kind.resume:
-                resume(database, ask, reply);
-                break;
-            case Ask.Kind.forgot:
-                forgot(database, ask, reply);
-                break;
-            case Ask.Kind.setPassword:
-                setPassword(database, ask, reply);
-                break;
-            case Ask.Kind.logout:
-                const whose = database.run("delete from sessions where token_hash = $1 returning account", digest(ask.token));
-                if (whose.length)
-                    note(database, whose.get!ulong(0, 0), "logged out", ask);
-                reply.result = AuthResult.loggedOut;
-                break;
-            case Ask.Kind.clean:
-                clean(database);
-                break;
-            }
-        });
+        try
+            database.transaction({ reply = Reply(ask.number); answer(database, ask, reply); });
+        catch (StoreException problem)
+        {
+            if (problem.trouble != Trouble.refused)
+                throw problem;
+            // one request that cannot be done is no reason to answer nobody any more
+            reply = Reply(ask.number, AuthResult.noStorage);
+            reply.fault = problem.msg;
+        }
         return reply;
+    }
+
+    private void answer(Database database, const Ask ask, ref Reply reply)
+    {
+        // the second time, when the first was saved after all
+        if (isThere(database, ask, reply))
+            return;
+        if (ask.untilMs && unixMs > ask.untilMs)
+        {
+            reply.result = AuthResult.noStorage;        // whoever asked has been told so, and may have asked again
+            return;
+        }
+        const tries = ask.email.length ? triesOf(database, ask.email) : Tries.init;
+        final switch (ask.kind)
+        {
+        case Ask.Kind.register:
+            register(database, ask, reply);
+            break;
+        case Ask.Kind.confirm:
+            confirm(database, ask, reply);
+            break;
+        case Ask.Kind.login:
+            login(database, ask, tries, reply);
+            break;
+        case Ask.Kind.resume:
+            resume(database, ask, reply);
+            break;
+        case Ask.Kind.forgot:
+            forgot(database, ask, reply);
+            break;
+        case Ask.Kind.setPassword:
+            setPassword(database, ask, reply);
+            break;
+        case Ask.Kind.logout:
+            const whose = database.run("delete from sessions where $1 in (token_hash, previous_hash) returning account", digest(ask.token));
+            if (whose.length)
+                note(database, whose.get!ulong(0, 0), "logged out", ask);
+            reply.result = AuthResult.loggedOut;
+            break;
+        case Ask.Kind.clean:
+            clean(database);
+            break;
+        }
     }
 
     private void register(Database database, const Ask ask, ref Reply reply)
     {
         const hash = hashPassword(ask.password, cost);
-        const isKnown = accountOf(database, ask.email) != 0;
-        if (!sendCode(database, ask, "confirm", isKnown, hash, reply))
+        const known = accountOf(database, ask.email);
+        if (!sendCode(database, ask, "confirm", known.id != 0, hash, reply))
             return;
-        reply.mail = isKnown ? Mail(ask.email, "You already have an account", "Somebody, probably you, tried to make an account with this address. There is one already.\n"
+        reply.mail = known.id ? Mail(known.email, "You already have an account", "Somebody, probably you, tried to make an account with this address. There is one already.\n"
             ~ "If you do not know its password any more, choose Forgot password in the game.\n")
-            : codeMail(ask, "for your new account", "do nothing.");
+            : codeMail(ask.email, ask, "for your new account", "do nothing.");
     }
 
     private void confirm(Database database, const Ask ask, ref Reply reply)
     {
         const row = codeOf(database, ask, "confirm");
         const isRight = isPassword(row.passwordHash.length ? row.passwordHash : nobodys, ask.password);
-        if (!row.isRight || !isRight || accountOf(database, ask.email))
+        if (!row.isRight || !isRight || accountOf(database, ask.email).id)
             return wrongCode(database, row, ask, reply);
         database.run("update mail_codes set used_at = now() where id = $1", row.id);
         const account = database.run("insert into accounts (email, email_key) values ($1, $2) returning id", row.email, keyOf(ask.email)).get!ulong(0, 0);
@@ -91,13 +110,10 @@ final class Accounts
         begin(database, account, ask, reply);
     }
 
-    private void login(Database database, const Ask ask, ref Reply reply)
+    private void login(Database database, const Ask ask, const Tries tries, ref Reply reply)
     {
         const key = keyOf(ask.email);
-        database.run("insert into failed_logins (email_key) values ($1) on conflict do nothing", key);
-        // the lock keeps others who guess at the same account waiting until this one is counted
-        const before = database.run("select mistakes, greatest(0, ceil(extract(epoch from free_at - clock_timestamp()) * 1000))::bigint from failed_logins where email_key = $1 for update", key);
-        reply.waitMs = before.get!uint(0, 1);
+        reply.waitMs = tries.waitMs;
         if (reply.waitMs)
         {
             reply.result = AuthResult.wait;
@@ -107,7 +123,7 @@ final class Accounts
         const isRight = isPassword(known.length ? known.get(0, 1) : nobodys, ask.password);
         if (!known.length || !isRight)
         {
-            const mistakes = before.get!uint(0, 0) + 1;
+            const mistakes = tries.mistakes + 1;
             reply.result = AuthResult.wrongLogin;
             reply.waitMs = waitAfter(limits, mistakes);
             database.run("update failed_logins set mistakes = $2, free_at = clock_timestamp() + $3 * interval '1 millisecond' where email_key = $1", key, mistakes, reply.waitMs);
@@ -124,7 +140,7 @@ final class Accounts
 
     private void resume(Database database, const Ask ask, ref Reply reply)
     {
-        database.run("update sessions set token_hash = $2, used_at = now() where token_hash = $1 and expires_at > now()", digest(ask.token), digest(ask.newToken));
+        database.run("update sessions set token_hash = $2, previous_hash = $1, used_at = now() where $1 in (token_hash, previous_hash) and expires_at > now()", digest(ask.token), digest(ask.newToken));
         if (!isThere(database, ask, reply))
             reply.result = AuthResult.noSession;
     }
@@ -143,14 +159,14 @@ final class Accounts
 
     private void forgot(Database database, const Ask ask, ref Reply reply)
     {
-        const isKnown = accountOf(database, ask.email) != 0;
-        if (sendCode(database, ask, "password", !isKnown, null, reply) && isKnown)
-            reply.mail = codeMail(ask, "for a new password", "do nothing: your password stays as it is.");
+        const known = accountOf(database, ask.email);
+        if (sendCode(database, ask, "password", !known.id, null, reply) && known.id)
+            reply.mail = codeMail(known.email, ask, "for a new password", "do nothing: your password stays as it is.");
     }
 
-    private Mail codeMail(const Ask ask, string what, string otherwise) const
+    private Mail codeMail(string to, const Ask ask, string what, string otherwise) const
     {
-        return Mail(ask.email, "Your code: " ~ ask.newCode, text("The code ", what, " is\n\n    ", ask.newCode, "\n\nIt is good for ", limits.codeMs / 60_000,
+        return Mail(to, "Your code: " ~ ask.newCode, text("The code ", what, " is\n\n    ", ask.newCode, "\n\nIt is good for ", limits.codeMs / 60_000,
             " minutes. Type it into the game, and tell it to nobody.\nIf you did not ask for it, ", otherwise, "\n"));
     }
 
@@ -158,7 +174,7 @@ final class Accounts
     {
         const hash = hashPassword(ask.password, cost);
         const row = codeOf(database, ask, "password");
-        const account = accountOf(database, ask.email);
+        const account = accountOf(database, ask.email).id;
         if (!row.isRight || !account)
             return wrongCode(database, row, ask, reply);
         database.run("update mail_codes set used_at = now() where id = $1", row.id);
@@ -233,10 +249,29 @@ final class Accounts
         database.run("delete from audit_log where at <= now() - $1 * interval '1 day'", limits.keepDays);
     }
 
-    private ulong accountOf(Database database, string email)
+    private static struct Known
     {
-        const rows = database.run("select id from accounts where email_key = $1", keyOf(email));
-        return rows.length ? rows.get!ulong(0, 0) : 0;
+        ulong id;                   /// 0: nobody
+        string email;               /// as they wrote it when they made the account. Mail goes nowhere else
+    }
+
+    private Known accountOf(Database database, string email)
+    {
+        const rows = database.run("select id, email from accounts where email_key = $1", keyOf(email));
+        return rows.length ? Known(rows.get!ulong(0, 0), rows.get(0, 1)) : Known.init;
+    }
+
+    private static struct Tries
+    {
+        uint mistakes, waitMs;
+    }
+
+    /// Also keeps everybody else who asks something about this address waiting until this request is done.
+    private Tries triesOf(Database database, string email)
+    {
+        const rows = database.run("insert into failed_logins (email_key) values ($1) on conflict (email_key) do update set email_key = excluded.email_key "
+            ~ "returning mistakes, greatest(0, ceil(extract(epoch from free_at - clock_timestamp()) * 1000))::bigint", keyOf(email));
+        return Tries(rows.get!uint(0, 0), rows.get!uint(0, 1));
     }
 
     private string digestOf(string key, string code) const
@@ -245,9 +280,13 @@ final class Accounts
     }
 }
 
+/// Only a to z: elsewhere two letters that look alike can have the same small one, and be two addresses.
 private string keyOf(string email)
 {
-    import std.uni : toLower;
+    import std.ascii : toLower;
+    import std.utf : byChar;
+    import std.algorithm : map;
+    import std.array : array;
 
-    return email.toLower;
+    return email.byChar.map!(letter => cast(immutable char) toLower(letter)).array;
 }
