@@ -8,6 +8,7 @@ import engine.apps.studio.test.online : Pair;
 import engine.apps.studio.test.tooltips : testFonts;
 import engine.apps.studio.test.yard : Yard;
 import engine.assets.content : Content;
+import engine.assets.cooked : Meshes;
 import engine.client.view.fighter : Side;
 import engine.core.input : InputEvent, Key, MouseButton;
 import engine.core.math : length, Vec3, Vec4;
@@ -34,8 +35,9 @@ private final class Visit
         const content = Content.named("../..", "free");
         const looks = content.load!LookTables;
         const scene = content.load!SceneryTables;
+        auto meshes = new Meshes(content.files);
         foreach (ref row; scene.bodies)
-            bodies ~= Side(assemble(content.files, looks.motions, row, scene.heldItems, (path, mesh, colour) => Fill.init), row.class_, barOf(looks, row.class_));
+            bodies ~= Side(assemble(meshes, looks.motions, row, scene.heldItems, (path, mesh, colour) => Fill.init), row.class_, barOf(looks, row.class_));
         pair = new Pair(slow, ClassId(3), ClassId(4), 10, "free", bodies, yard: Yard.lived);
         pair.windows[0].display.resize(1600, 900, testFonts(looks));
         run(1);

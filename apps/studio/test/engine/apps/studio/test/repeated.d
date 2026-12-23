@@ -6,6 +6,7 @@ import engine.apps.studio.tables : barOf, LookTables;
 import engine.apps.studio.test.online : Pair;
 import engine.assets.animation : BoneRole, find;
 import engine.assets.content : Content;
+import engine.assets.cooked : Meshes;
 import engine.client.sounds : Cue, SoundId, SpellMoment;
 import engine.client.view.channel : holdAt;
 import engine.client.view.fighter : Fighter, Side;
@@ -47,9 +48,10 @@ package struct Bodies
                 result.landing = row.sound;
         assert(result.landing);
         const scene = content.load!SceneryTables;
+        auto meshes = new Meshes(content.files);
         foreach (ref row; scene.bodies)
             if (row.class_ == melee || row.class_ == caster)
-                result.sides ~= Side(assemble(content.files, looks.motions, row, scene.heldItems,
+                result.sides ~= Side(assemble(meshes, looks.motions, row, scene.heldItems,
                     (path, mesh, colour) => Fill.init), row.class_, barOf(looks, row.class_));
         assert(result.sides.length == 2 && result.sides[0].class_ == melee);
         result.head = find(result.sides[1].fighter.bones, BoneRole.head);

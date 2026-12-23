@@ -6,6 +6,7 @@ import engine.apps.studio.tables : LookTables, visualsOf;
 import engine.apps.studio.test.online : Pair;
 import engine.apps.studio.test.rows : castSteps, drawnAtRest;
 import engine.assets.content : Content;
+import engine.assets.cooked : Meshes;
 import engine.client.view.animator : Animator, Showing;
 import engine.client.view.fighter : Fighter;
 import engine.client.view.matter : isMatter;
@@ -29,7 +30,7 @@ package Fighter* armed()
     const content = Content.named("../..", "free");
     const looks = content.load!LookTables;
     const scene = content.load!SceneryTables;
-    return assemble(content.files, looks.motions, scene.bodies[2], scene.heldItems, (path, mesh, colour) => Fill.init);
+    return assemble(new Meshes(content.files), looks.motions, scene.bodies[2], scene.heldItems, (path, mesh, colour) => Fill.init);
 }
 
 package Animator bodyOf(const Fighter* fighter)

@@ -7,7 +7,7 @@ import engine.apps.studio.sound : speakerOf;
 import engine.apps.studio.tables : knownClass, LookTables;
 import engine.assets.animation : BoneRole, find;
 import engine.assets.content : Content;
-import engine.assets.cooked : readMesh, readSquare;
+import engine.assets.cooked : Meshes, readMesh, readSquare;
 import engine.audio.mixer : Mixer;
 import engine.client.sounds : Cue;
 import engine.client.view.bodypose : BodyPose, sample, toMatrices;
@@ -95,12 +95,13 @@ unittest // Both hands use the same bone matrices as the skin. A bare body has n
     const looks = content.load!LookTables;
     const scene = content.load!SceneryTables;
     auto files = content.files;
-    const mage = assemble(files, looks.motions, scene.bodies[0], scene.heldItems, (path, mesh, colour) => Fill.init);
-    const rogue = assemble(files, looks.motions, scene.bodies[1], scene.heldItems, (path, mesh, colour) => Fill.init);
+    auto meshes = new Meshes(files);
+    const mage = assemble(meshes, looks.motions, scene.bodies[0], scene.heldItems, (path, mesh, colour) => Fill.init);
+    const rogue = assemble(meshes, looks.motions, scene.bodies[1], scene.heldItems, (path, mesh, colour) => Fill.init);
     assert(mage.look.holds == [false, false] && mage.sounding.weapons == [noWeapon, noWeapon]);
     assert(rogue.look.holds == [true, true] && rogue.sounding.weapons == [7, 15]);
-    const melee = assemble(files, looks.motions, scene.bodies[2], scene.heldItems, (path, mesh, colour) => Fill.init);
-    const caster = assemble(files, looks.motions, scene.bodies[3], scene.heldItems, (path, mesh, colour) => Fill.init);
+    const melee = assemble(meshes, looks.motions, scene.bodies[2], scene.heldItems, (path, mesh, colour) => Fill.init);
+    const caster = assemble(meshes, looks.motions, scene.bodies[3], scene.heldItems, (path, mesh, colour) => Fill.init);
     assert(melee.look.holds == rogue.look.holds && melee.sounding.weapons == rogue.sounding.weapons);
     assert(caster.look.holds == mage.look.holds && caster.sounding.weapons == mage.sounding.weapons);
     const weapons = scene.heldItems.filter!(row => row.class_ == scene.bodies[1].class_).array;
@@ -108,7 +109,7 @@ unittest // Both hands use the same bone matrices as the skin. A bare body has n
     // Five fingers on each side, three joints and an end bone apiece.
     assert(closedFingers(rogue.bones, true, false).count(true) == 5 * 4);
     assert(closedFingers(rogue.bones, false, true).count(true) == 5 * 4);
-    assertThrown(assemble(files, looks.motions, scene.bodies[1], scene.heldItems ~ scene.heldItems, (p, m, colour) => Fill.init));
+    assertThrown(assemble(meshes, looks.motions, scene.bodies[1], scene.heldItems ~ scene.heldItems, (p, m, colour) => Fill.init));
 
     auto body_ = readMesh(files.read(scene.bodies[1].mesh));
     assert(body_.model.attachments.length == 2);
@@ -172,6 +173,63 @@ unittest // Both hands use the same bone matrices as the skin. A bare body has n
     }
 }
 
+unittest // A body that brings its own colours has the joints and points of the mannequin, and shares its clips
+{
+    const content = Content.named("../..", "free");
+    const scene = content.load!SceneryTables;
+    auto files = content.files;
+    auto meshes = new Meshes(files);
+    const plain = meshes.read(scene.bodies[0].mesh);
+    const bytes = files.read(scene.bodies[2].mesh);
+    const own = meshes.read(scene.bodies[2].mesh);
+    assert(readMesh(bytes).clips.length == 0 && plain.clips.length == 57 && own.clips is plain.clips);  // neither stored nor loaded twice
+    assert(plain.colours.levels.length == 0 && plain.model.vertices[0].uv.x == 0);
+    assert(own.bones.length == plain.bones.length);
+    foreach (i, ref bone; own.bones)
+        assert(bone.parent == plain.bones[i].parent && bone.role == plain.bones[i].role && abs(bone.pivot.z - plain.bones[i].pivot.z) < 0.0001f);
+    assert(own.model.attachments.map!(a => a.bone).array == plain.model.attachments.map!(a => a.bone).array);
+
+    // 6179 corners and 9534 triangles. Then 20 colours of three bytes, and one byte for each corner that says which.
+    enum colours = 16 + 6179 * 32 + 9534 * 12;
+    assert(own.model.vertices.length == 6179 && own.model.indices.length == 9534 * 3);
+    assert(bytes[colours .. colours + 2] == [20, 0] && own.colours.width == 20 && own.colours.levels[0].length == 20 * 4);
+    foreach (i, ref vertex; own.model.vertices)
+        assert(abs(vertex.uv.x * 20 - bytes[colours + 2 + 20 * 3 + i] - 0.5f) < 0.001f);
+    auto bad = bytes.dup;
+    bad[colours + 2 + 20 * 3] = 20;     // the first corner names a colour that is not there
+    assertThrown!WireException(readMesh(bad));
+    bad = bytes.dup;
+    bad[colours + 1] = 2;               // more than 256
+    assertThrown!WireException(readMesh(bad));
+}
+
+unittest // Clips go only to a body with the same joints in the same places, and only from a mesh that has its own
+{
+    import engine.assets.files : LayeredSource, MemorySource;
+    import std.algorithm : canFind;
+    import std.exception : collectExceptionMsg;
+
+    auto files = Content.named("../..", "free").files;
+    enum taker = "living_weapon_melee.mesh", giver = "body.mesh";
+    const bytes = files.read(taker);
+    string refusal(string path, const(ubyte)[] changed)
+    {
+        auto meshes = new Meshes(new LayeredSource([files, new MemorySource([path: changed.idup])]));
+        return collectExceptionMsg!WireException(meshes.read(taker));
+    }
+    assert(refusal(taker, bytes) is null);
+    // Header, corners, triangles, 20 colours and one for each corner. A joint has 15 bytes: parent, place and role.
+    enum joints = 16 + 6179 * 32 + 9534 * 12 + 2 + 20 * 3 + 6179;
+    auto moved = bytes.dup;
+    moved[joints + 15 * 7 + 2 + 2] ^= 0x10;     // 1/8 of its x
+    assert(refusal(taker, moved).canFind("cannot take the clips of body.mesh: joint 7 differs"), refusal(taker, moved));
+    auto turned = bytes.dup;
+    turned[joints + 15 * 7] = 0;                // hangs from the root
+    assert(refusal(taker, turned).canFind("joint 7 differs"));
+    assert(refusal(giver, files.read("dagger.mesh")).canFind("that has none of its own"));
+    assert(refusal(giver, bytes).canFind("that has none of its own"));      // not passed on
+}
+
 unittest // The old format, missing joints and duplicate attachment ids are refused.
 {
     const content = Content.named("../..", "free");
@@ -180,8 +238,8 @@ unittest // The old format, missing joints and duplicate attachment ids are refu
     auto bad = bytes.dup;
     bad[3] = '1';
     assertThrown!WireException(readMesh(bad));
-    // Header, vertices, triangle indices, bones and the count of points.
-    enum first = 16 + 8546 * 32 + 13743 * 12 + 65 * 15 + 2;
+    // Header, vertices, triangle indices, the count of colours, bones and the count of points.
+    enum first = 16 + 8546 * 32 + 13743 * 12 + 2 + 65 * 15 + 2;
     bad = bytes.dup;
     bad[first + 4] = 65;
     assertThrown!WireException(readMesh(bad));

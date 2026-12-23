@@ -104,5 +104,11 @@
          "upperarm_l":"upperarm.l","lowerarm_l":"lowerarm.l","hand_l":"hand.l","thigh_l":"upperleg.l","calf_l":"lowerleg.l","foot_l":"foot.l","ball_l":"toes.l"}},
       {"id":81,"action":"Idle_Lantern_Loop","file":"UAL2_Standard.glb"},
       {"id":82,"action":"Zombie_Idle_Loop","file":"UAL2_Standard.glb"}
-   ]}
+   ]},
+  {"file":"living_weapon.glb","mesh":"living_weapon","yards":1.0936132983377078,"output":"living_weapon_melee.mesh",
+   "roles":{"root":1,"spine_01":2,"pelvis":3,"Head":4,
+            "thumb_01_r":5,"index_01_r":5,"middle_01_r":5,"ring_01_r":5,"pinky_01_r":5,
+            "thumb_01_l":6,"index_01_l":6,"middle_01_l":6,"ring_01_l":6,"pinky_01_l":6},
+   "attachments":[[1,"hand_r",[-0.844,0.066,1.399]],[2,"hand_l",[0.844,0.066,1.399]]],
+   "clipsOf":"body.mesh"}
 ]

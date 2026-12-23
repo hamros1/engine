@@ -9,7 +9,31 @@ import bpy
 from mathutils import Matrix, Vector
 
 source, recipe, output = map(Path, sys.argv[sys.argv.index("--") + 1:])
+ours = Path(__file__).resolve().parent / "bodies"
 fps = 30
+skeletons = {}      # of the meshes with clips of their own, by output
+
+
+def original(name):
+    """What we made ourselves lies beside its scripts, everything else in the folder of downloads."""
+    return str(ours / name if (ours / name).exists() else source / name)
+
+
+def check_joints(item, joints):
+    """joints: name, parent and rest pose of each. Clips fit only a body with exactly the same ones."""
+    where = f'{item["output"]} cannot take the clips of {item["clipsOf"]}: '
+    if item.get("clips"):
+        raise ValueError(where + "it has clips of its own")
+    if item["clipsOf"] not in skeletons:
+        raise ValueError(where + "no earlier mesh of that name has clips of its own")
+    others = skeletons[item["clipsOf"]]
+    if len(joints) != len(others):
+        raise ValueError(where + f"it has {len(joints)} joints and not {len(others)}")
+    for (name, parent, rest), (other, its_parent, its_rest) in zip(joints, others):
+        if (name, parent) != (other, its_parent):
+            raise ValueError(where + f"the joint {name} under {parent} stands where {other} under {its_parent} should")
+        if any(abs(a - b) > 0.001 for row, its_row in zip(rest, its_rest) for a, b in zip(row, its_row)):
+            raise ValueError(where + f"the joint {name} rests in another place or turned another way")
 
 
 def skin_weights(mesh, vertex, indices):
@@ -29,7 +53,7 @@ def skin_weights(mesh, vertex, indices):
 def load_actions(path):
     before = set(bpy.data.actions)
     objects = set(bpy.data.objects)
-    bpy.ops.import_scene.gltf(filepath=str(source / path))
+    bpy.ops.import_scene.gltf(filepath=original(path))
     rig = next(o for o in bpy.data.objects if o not in objects and o.type == 'ARMATURE')
     for track in rig.animation_data.nla_tracks:
         track.mute = True
@@ -56,7 +80,7 @@ def convert(item):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     scene.render.fps = fps
-    bpy.ops.import_scene.gltf(filepath=str(source / item["file"]))
+    bpy.ops.import_scene.gltf(filepath=original(item["file"]))
     mesh = scene.objects[item["mesh"]]
     rig = mesh.find_armature()
     # -Y forward in Blender. The character is in metres. Prop modules have a declared grid size.
@@ -66,21 +90,35 @@ def convert(item):
     bones = list(rig.data.bones) if rig else []
     indices = {b.name: i for i, b in enumerate(bones)}
     actions = item.get("clips", [])
-    data = bytearray(b"MSH2")
+    data = bytearray(b"MSH3")
 
     def put(fmt, *values):
         data.extend(struct.pack("<" + fmt, *values))
 
     mesh.data.calc_loop_triangles()
+    # As glTF has them, each corner has one normal and one colour. They may be drawn by hand, so none is worked out here.
+    corners = {loop.vertex_index: loop.index for loop in mesh.data.loops}
+    paint = mesh.data.color_attributes.active_color
+    painted = [bytes(round(c * 255) for c in paint.data[corners[v.index]].color_srgb[:3]) for v in mesh.data.vertices] if paint else []
+    colours = list(dict.fromkeys(painted))
     put("IIHH", len(mesh.data.vertices), len(mesh.data.loop_triangles) * 3, len(bones), len(actions))
     for vertex in mesh.data.vertices:
-        put("6f8B", *(place @ vertex.co), *(normals @ vertex.normal).normalized(),
+        put("6f8B", *(place @ vertex.co), *(normals @ mesh.data.corner_normals[corners[vertex.index]].vector).normalized(),
             *skin_weights(mesh, vertex, indices))
     for tri in mesh.data.loop_triangles:
         put("3I", *tri.vertices)
+    # 0 of them: the whole mesh has the colour of its row
+    put("H", len(colours))
+    data.extend(b"".join(colours))
+    data.extend(colours.index(c) for c in painted)
 
     if rig:
         rest = [basis @ rig.matrix_world @ b.matrix_local for b in bones]
+        joints = [(b.name, b.parent.name if b.parent else None, r) for b, r in zip(bones, rest)]
+        if "clipsOf" in item:
+            check_joints(item, joints)
+        elif actions:
+            skeletons[item["output"]] = joints
         for i, bone in enumerate(bones):
             parent = indices[bone.parent.name] if bone.parent else -1
             if parent >= i:
@@ -91,11 +129,15 @@ def convert(item):
     put("H", len(points))
     for point, bone, position in points:
         put("IH3f", point, indices[bone], *(basis @ Vector(position)))
+    shared = item.get("clipsOf", "").encode()
+    put(f"B{len(shared)}s", len(shared), shared)
 
     if rig:
-        for track in rig.animation_data.nla_tracks:
-            track.mute = True
-        sources = {item["file"]: (rig, dict(bpy.data.actions.items()))}
+        sources = {}
+        if rig.animation_data:
+            for track in rig.animation_data.nla_tracks:
+                track.mute = True
+            sources[item["file"]] = rig, dict(bpy.data.actions.items())
         for clip in actions:
             path = clip.get("file", item["file"])
             if path not in sources:
