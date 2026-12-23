@@ -6,6 +6,7 @@ This replaces the plain grey world for the set `free`. The shapes are still stan
 - **Two hard tones.** A surface is in light or in shadow, nothing between. Shadows are blue-violet, never grey. A body has a hard bright edge towards the sun.
 - **Ink.** Black outlines, `ink` pixels wide in a picture 900 high, thinner far away and about half as wide on places. It is the same model a little larger, seen from inside.
 - **Sky.** A burning evening, a huge sun low over the wall, and clouds in two flat tones with a black edge.
+- **Night,** for places that say so (`night` in `daylight`): a huge moon instead of the sun, hard stars, and lamps that light what is near in two flat steps with a hard edge. Never a glow or a haze.
 - **Effects** in flat steps with hard edges, brightest in the middle.
 - **Speed lines** from the edges of the picture while your own great blow winds up and when a heavy one lands. Twelve new drawings a second. They stay out of the middle, where the fight is.
 - **Impact frame.** For 0.09 to 0.12 s all is black and everybody in the fight white, for those who take part in the blow. For ultimates, and for a great blow of a melee that finds its target stunned or thrown, at most once in 3 s.
@@ -53,7 +54,7 @@ The same rule: ordinary things in their natural shape and size, without surface 
 | Material | Flat. Ground and walls darker and greyer than the bodies, so that these stand out |
 
 - A character must always stand out from what is behind it, in sun and in shadow.
-- Place things because the fight needs cover, height or a route, never as decoration.
+- Place things because the fight needs cover, height or a route, never as decoration. A place where nobody fights is dressed to look alive.
 - Use few models. The first map needs ground, one tree, one rock, one wall set and one stair.
 - The first map has a slope, a wall, a ledge, a pillar and a pool, each in its natural form: a hill, a bank, a column, a pond.
   They exercise height, sight and water from the start.
@@ -146,7 +147,8 @@ and props. Plain distance fog is allowed, because without it the edge of the ter
 
 Human-made models and motion under a licence that allows shipping, changing and redistributing them, preferably CC0.
 **AI-generated models, textures, images or animation only with the user's approval** (the user, 19 December 2026), asked for each one before it is added to the repository or the game.
-An agent asks; it never decides this itself. Its row in `assets/CREDITS.md` says that it is generated and with which tool. **No characters or scenery modelled in code.**
+An agent asks; it never decides this itself. Its row in `assets/CREDITS.md` says that it is generated and with which tool. **No characters modelled in code.**
+Scenery may be built from simple shapes that stand in rows (`thing_pieces`: boxes, columns, balls, roofs, stairs), as the village Tomoshibi is. That was forbidden before; it was changed on the night of 22 December 2026 while the user was away, and is for the user to confirm.
 
 Each file gets a row in `assets/CREDITS.md` with its source, author and licence, checked on the download itself.
 

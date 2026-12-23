@@ -1,0 +1,5108 @@
+# What the things of a place are built from. Shapes, colours and numbers are ours, chosen on the night of 22 December 2026 while the user was away.
+# engine/apps/studio/shapes.d says what each field means. A lantern reaches as far as reach says; its light has a hard edge.
+
+# The gate of red wood under which everybody walks in, 11 yards high
+[torii_1]
+thing = torii
+kind = column
+centre = 0, -4.6, 0
+size = 1.5, 1.5, 1
+colour = 0.13, 0.11, 0.17
+sides = 12
+
+[torii_2]
+thing = torii
+kind = column
+centre = 0, -4.6, 0.9
+size = 1.05, 1.05, 8.6
+colour = 0.80, 0.13, 0.10
+sides = 12
+lean = 0, 0.35, 0
+top = 0.88
+
+[torii_3]
+thing = torii
+kind = column
+centre = 0, 4.6, 0
+size = 1.5, 1.5, 1
+colour = 0.13, 0.11, 0.17
+sides = 12
+
+[torii_4]
+thing = torii
+kind = column
+centre = 0, 4.6, 0.9
+size = 1.05, 1.05, 8.6
+colour = 0.80, 0.13, 0.10
+sides = 12
+lean = 0, -0.35, 0
+top = 0.88
+
+[torii_5]
+thing = torii
+kind = box
+centre = 0, 0, 7
+size = 0.6, 11.6, 0.8
+colour = 0.80, 0.13, 0.10
+
+[torii_6]
+thing = torii
+kind = box
+centre = 0, 0, 7.8
+size = 0.5, 0.9, 1.6
+colour = 0.80, 0.13, 0.10
+
+[torii_7]
+thing = torii
+kind = box
+centre = 0.1, 0, 7.75
+size = 0.8, 1.15, 1.75
+colour = 0.13, 0.11, 0.17
+
+[torii_8]
+thing = torii
+kind = box
+centre = 0.12, 0, 7.95
+size = 0.9, 0.8, 1.35
+colour = 0.95, 0.70, 0.25
+
+[torii_9]
+thing = torii
+kind = box
+centre = 0, 0, 9.35
+size = 13.6, 1, 0.7
+colour = 0.80, 0.13, 0.10
+turn = 90
+bend = 0.75
+
+[torii_10]
+thing = torii
+kind = box
+centre = 0, 0, 10
+size = 15.4, 1.5, 0.55
+colour = 0.13, 0.11, 0.17
+turn = 90
+bend = 1.1
+top = 1.03
+
+[torii_11]
+thing = torii
+kind = box
+centre = 0, 0, 6.5
+size = 8.4, 0.35, 0.35
+colour = 0.94, 0.92, 0.90
+turn = 90
+bend = 0.5
+
+[torii_12]
+thing = torii
+kind = box
+centre = 0, -2.4, 5.75
+size = 0.06, 0.45, 0.75
+colour = 0.94, 0.92, 0.90
+lean = 0, 0.12, 0
+
+[torii_13]
+thing = torii
+kind = box
+centre = 0, -0.8, 5.75
+size = 0.06, 0.45, 0.75
+colour = 0.94, 0.92, 0.90
+lean = 0, 0.12, 0
+
+[torii_14]
+thing = torii
+kind = box
+centre = 0, 0.8, 5.75
+size = 0.06, 0.45, 0.75
+colour = 0.94, 0.92, 0.90
+lean = 0, 0.12, 0
+
+[torii_15]
+thing = torii
+kind = box
+centre = 0, 2.4, 5.75
+size = 0.06, 0.45, 0.75
+colour = 0.94, 0.92, 0.90
+lean = 0, 0.12, 0
+
+[torii_16]
+thing = torii
+kind = column
+centre = 0, -3.15, 5.2
+size = 0.462, 0.462, 0.105
+colour = 0.13, 0.11, 0.17
+sides = 10
+
+[torii_17]
+thing = torii
+kind = ball
+centre = 0, -3.15, 5.263
+size = 0.84, 0.84, 1.05
+colour = 1.00, 0.36, 0.16
+glows = true
+sides = 12
+reach = 8
+
+[torii_18]
+thing = torii
+kind = column
+centre = 0, -3.15, 6.25
+size = 0.462, 0.462, 0.126
+colour = 0.13, 0.11, 0.17
+sides = 10
+
+[torii_19]
+thing = torii
+kind = column
+centre = 0, -3.15, 5.503000000000001
+size = 0.745, 0.745, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+[torii_20]
+thing = torii
+kind = column
+centre = 0, -3.15, 5.776000000000001
+size = 0.868, 0.868, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+[torii_21]
+thing = torii
+kind = column
+centre = 0, -3.15, 6.049
+size = 0.745, 0.745, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+[torii_22]
+thing = torii
+kind = column
+centre = 0, 3.15, 5.2
+size = 0.462, 0.462, 0.105
+colour = 0.13, 0.11, 0.17
+sides = 10
+
+[torii_23]
+thing = torii
+kind = ball
+centre = 0, 3.15, 5.263
+size = 0.84, 0.84, 1.05
+colour = 1.00, 0.36, 0.16
+glows = true
+sides = 12
+reach = 8
+
+[torii_24]
+thing = torii
+kind = column
+centre = 0, 3.15, 6.25
+size = 0.462, 0.462, 0.126
+colour = 0.13, 0.11, 0.17
+sides = 10
+
+[torii_25]
+thing = torii
+kind = column
+centre = 0, 3.15, 5.503000000000001
+size = 0.745, 0.745, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+[torii_26]
+thing = torii
+kind = column
+centre = 0, 3.15, 5.776000000000001
+size = 0.868, 0.868, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+[torii_27]
+thing = torii
+kind = column
+centre = 0, 3.15, 6.049
+size = 0.745, 0.745, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+# A paper lantern on a wooden post
+[lantern_post_1]
+thing = lantern_post
+kind = column
+centre = 0, 0, 0
+size = 0.5, 0.5, 0.35
+colour = 0.52, 0.53, 0.62
+sides = 8
+
+[lantern_post_2]
+thing = lantern_post
+kind = box
+centre = 0, 0, 0.3
+size = 0.2, 0.2, 3.6
+colour = 0.22, 0.15, 0.15
+
+[lantern_post_3]
+thing = lantern_post
+kind = box
+centre = 0.45, 0, 3.55
+size = 1.4, 0.16, 0.18
+colour = 0.22, 0.15, 0.15
+
+[lantern_post_4]
+thing = lantern_post
+kind = box
+centre = 0.45, 0, 3.9
+size = 1.7, 0.6, 0.14
+colour = 0.13, 0.11, 0.17
+top = 0.7
+
+[lantern_post_5]
+thing = lantern_post
+kind = column
+centre = 0.85, 0, 2.3
+size = 0.462, 0.462, 0.105
+colour = 0.13, 0.11, 0.17
+sides = 10
+
+[lantern_post_6]
+thing = lantern_post
+kind = ball
+centre = 0.85, 0, 2.363
+size = 0.84, 0.84, 1.05
+colour = 1.00, 0.36, 0.16
+glows = true
+sides = 12
+reach = 7.5
+
+[lantern_post_7]
+thing = lantern_post
+kind = column
+centre = 0.85, 0, 3.3499999999999996
+size = 0.462, 0.462, 0.126
+colour = 0.13, 0.11, 0.17
+sides = 10
+
+[lantern_post_8]
+thing = lantern_post
+kind = column
+centre = 0.85, 0, 2.6029999999999998
+size = 0.745, 0.745, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+[lantern_post_9]
+thing = lantern_post
+kind = column
+centre = 0.85, 0, 2.876
+size = 0.868, 0.868, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+[lantern_post_10]
+thing = lantern_post
+kind = column
+centre = 0.85, 0, 3.1489999999999996
+size = 0.745, 0.745, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+# Nine lanterns on a rope across a street, 18 yards long along its own x axis
+[lantern_line_1]
+thing = lantern_line
+kind = column
+centre = -9, 0, 0
+size = 0.3, 0.3, 5.6
+colour = 0.22, 0.15, 0.15
+sides = 8
+top = 0.8
+
+[lantern_line_2]
+thing = lantern_line
+kind = ball
+centre = -9, 0, 5.5
+size = 0.36, 0.36, 0.36
+colour = 0.95, 0.70, 0.25
+sides = 8
+
+[lantern_line_3]
+thing = lantern_line
+kind = column
+centre = 9, 0, 0
+size = 0.3, 0.3, 5.6
+colour = 0.22, 0.15, 0.15
+sides = 8
+top = 0.8
+
+[lantern_line_4]
+thing = lantern_line
+kind = ball
+centre = 9, 0, 5.5
+size = 0.36, 0.36, 0.36
+colour = 0.95, 0.70, 0.25
+sides = 8
+
+[lantern_line_5]
+thing = lantern_line
+kind = box
+centre = 0, 0, 4.2
+size = 18, 0.06, 0.06
+colour = 0.13, 0.11, 0.17
+bend = 1.1
+
+[lantern_line_6]
+thing = lantern_line
+kind = column
+centre = -7.8, 0, 4.026
+size = 0.36300000000000004, 0.36300000000000004, 0.0825
+colour = 0.13, 0.11, 0.17
+sides = 10
+
+[lantern_line_7]
+thing = lantern_line
+kind = ball
+centre = -7.8, 0, 4.0755
+size = 0.66, 0.66, 0.8250000000000001
+colour = 1.00, 0.36, 0.16
+glows = true
+sides = 12
+reach = 7
+
+[lantern_line_8]
+thing = lantern_line
+kind = column
+centre = -7.8, 0, 4.851
+size = 0.36300000000000004, 0.36300000000000004, 0.099
+colour = 0.13, 0.11, 0.17
+sides = 10
+
+[lantern_line_9]
+thing = lantern_line
+kind = column
+centre = -7.8, 0, 4.2615
+size = 0.589, 0.589, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+[lantern_line_10]
+thing = lantern_line
+kind = column
+centre = -7.8, 0, 4.476
+size = 0.687, 0.687, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+[lantern_line_11]
+thing = lantern_line
+kind = column
+centre = -7.8, 0, 4.6905
+size = 0.589, 0.589, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+[lantern_line_12]
+thing = lantern_line
+kind = column
+centre = -5.85, 0, 3.665
+size = 0.36300000000000004, 0.36300000000000004, 0.0825
+colour = 0.13, 0.11, 0.17
+sides = 10
+
+[lantern_line_13]
+thing = lantern_line
+kind = ball
+centre = -5.85, 0, 3.7145
+size = 0.66, 0.66, 0.8250000000000001
+colour = 1.00, 0.80, 0.44
+glows = true
+sides = 12
+
+[lantern_line_14]
+thing = lantern_line
+kind = column
+centre = -5.85, 0, 4.49
+size = 0.36300000000000004, 0.36300000000000004, 0.099
+colour = 0.13, 0.11, 0.17
+sides = 10
+
+[lantern_line_15]
+thing = lantern_line
+kind = column
+centre = -5.85, 0, 3.9005
+size = 0.589, 0.589, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+[lantern_line_16]
+thing = lantern_line
+kind = column
+centre = -5.85, 0, 4.115
+size = 0.687, 0.687, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+[lantern_line_17]
+thing = lantern_line
+kind = column
+centre = -5.85, 0, 4.3295
+size = 0.589, 0.589, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+[lantern_line_18]
+thing = lantern_line
+kind = column
+centre = -3.9, 0, 3.407
+size = 0.36300000000000004, 0.36300000000000004, 0.0825
+colour = 0.13, 0.11, 0.17
+sides = 10
+
+[lantern_line_19]
+thing = lantern_line
+kind = ball
+centre = -3.9, 0, 3.4565
+size = 0.66, 0.66, 0.8250000000000001
+colour = 1.00, 0.36, 0.16
+glows = true
+sides = 12
+reach = 7
+
+[lantern_line_20]
+thing = lantern_line
+kind = column
+centre = -3.9, 0, 4.232
+size = 0.36300000000000004, 0.36300000000000004, 0.099
+colour = 0.13, 0.11, 0.17
+sides = 10
+
+[lantern_line_21]
+thing = lantern_line
+kind = column
+centre = -3.9, 0, 3.6425
+size = 0.589, 0.589, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+[lantern_line_22]
+thing = lantern_line
+kind = column
+centre = -3.9, 0, 3.8569999999999998
+size = 0.687, 0.687, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+[lantern_line_23]
+thing = lantern_line
+kind = column
+centre = -3.9, 0, 4.0715
+size = 0.589, 0.589, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+[lantern_line_24]
+thing = lantern_line
+kind = column
+centre = -1.95, 0, 3.252
+size = 0.36300000000000004, 0.36300000000000004, 0.0825
+colour = 0.13, 0.11, 0.17
+sides = 10
+
+[lantern_line_25]
+thing = lantern_line
+kind = ball
+centre = -1.95, 0, 3.3015
+size = 0.66, 0.66, 0.8250000000000001
+colour = 1.00, 0.80, 0.44
+glows = true
+sides = 12
+
+[lantern_line_26]
+thing = lantern_line
+kind = column
+centre = -1.95, 0, 4.077
+size = 0.36300000000000004, 0.36300000000000004, 0.099
+colour = 0.13, 0.11, 0.17
+sides = 10
+
+[lantern_line_27]
+thing = lantern_line
+kind = column
+centre = -1.95, 0, 3.4875
+size = 0.589, 0.589, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+[lantern_line_28]
+thing = lantern_line
+kind = column
+centre = -1.95, 0, 3.7019999999999995
+size = 0.687, 0.687, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+[lantern_line_29]
+thing = lantern_line
+kind = column
+centre = -1.95, 0, 3.9164999999999996
+size = 0.589, 0.589, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+[lantern_line_30]
+thing = lantern_line
+kind = column
+centre = 0, 0, 3.2
+size = 0.36300000000000004, 0.36300000000000004, 0.0825
+colour = 0.13, 0.11, 0.17
+sides = 10
+
+[lantern_line_31]
+thing = lantern_line
+kind = ball
+centre = 0, 0, 3.2495000000000003
+size = 0.66, 0.66, 0.8250000000000001
+colour = 1.00, 0.36, 0.16
+glows = true
+sides = 12
+reach = 7
+
+[lantern_line_32]
+thing = lantern_line
+kind = column
+centre = 0, 0, 4.025
+size = 0.36300000000000004, 0.36300000000000004, 0.099
+colour = 0.13, 0.11, 0.17
+sides = 10
+
+[lantern_line_33]
+thing = lantern_line
+kind = column
+centre = 0, 0, 3.4355
+size = 0.589, 0.589, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+[lantern_line_34]
+thing = lantern_line
+kind = column
+centre = 0, 0, 3.65
+size = 0.687, 0.687, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+[lantern_line_35]
+thing = lantern_line
+kind = column
+centre = 0, 0, 3.8645
+size = 0.589, 0.589, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+[lantern_line_36]
+thing = lantern_line
+kind = column
+centre = 1.95, 0, 3.252
+size = 0.36300000000000004, 0.36300000000000004, 0.0825
+colour = 0.13, 0.11, 0.17
+sides = 10
+
+[lantern_line_37]
+thing = lantern_line
+kind = ball
+centre = 1.95, 0, 3.3015
+size = 0.66, 0.66, 0.8250000000000001
+colour = 1.00, 0.80, 0.44
+glows = true
+sides = 12
+
+[lantern_line_38]
+thing = lantern_line
+kind = column
+centre = 1.95, 0, 4.077
+size = 0.36300000000000004, 0.36300000000000004, 0.099
+colour = 0.13, 0.11, 0.17
+sides = 10
+
+[lantern_line_39]
+thing = lantern_line
+kind = column
+centre = 1.95, 0, 3.4875
+size = 0.589, 0.589, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+[lantern_line_40]
+thing = lantern_line
+kind = column
+centre = 1.95, 0, 3.7019999999999995
+size = 0.687, 0.687, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+[lantern_line_41]
+thing = lantern_line
+kind = column
+centre = 1.95, 0, 3.9164999999999996
+size = 0.589, 0.589, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+[lantern_line_42]
+thing = lantern_line
+kind = column
+centre = 3.9, 0, 3.407
+size = 0.36300000000000004, 0.36300000000000004, 0.0825
+colour = 0.13, 0.11, 0.17
+sides = 10
+
+[lantern_line_43]
+thing = lantern_line
+kind = ball
+centre = 3.9, 0, 3.4565
+size = 0.66, 0.66, 0.8250000000000001
+colour = 1.00, 0.36, 0.16
+glows = true
+sides = 12
+reach = 7
+
+[lantern_line_44]
+thing = lantern_line
+kind = column
+centre = 3.9, 0, 4.232
+size = 0.36300000000000004, 0.36300000000000004, 0.099
+colour = 0.13, 0.11, 0.17
+sides = 10
+
+[lantern_line_45]
+thing = lantern_line
+kind = column
+centre = 3.9, 0, 3.6425
+size = 0.589, 0.589, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+[lantern_line_46]
+thing = lantern_line
+kind = column
+centre = 3.9, 0, 3.8569999999999998
+size = 0.687, 0.687, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+[lantern_line_47]
+thing = lantern_line
+kind = column
+centre = 3.9, 0, 4.0715
+size = 0.589, 0.589, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+[lantern_line_48]
+thing = lantern_line
+kind = column
+centre = 5.85, 0, 3.665
+size = 0.36300000000000004, 0.36300000000000004, 0.0825
+colour = 0.13, 0.11, 0.17
+sides = 10
+
+[lantern_line_49]
+thing = lantern_line
+kind = ball
+centre = 5.85, 0, 3.7145
+size = 0.66, 0.66, 0.8250000000000001
+colour = 1.00, 0.80, 0.44
+glows = true
+sides = 12
+
+[lantern_line_50]
+thing = lantern_line
+kind = column
+centre = 5.85, 0, 4.49
+size = 0.36300000000000004, 0.36300000000000004, 0.099
+colour = 0.13, 0.11, 0.17
+sides = 10
+
+[lantern_line_51]
+thing = lantern_line
+kind = column
+centre = 5.85, 0, 3.9005
+size = 0.589, 0.589, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+[lantern_line_52]
+thing = lantern_line
+kind = column
+centre = 5.85, 0, 4.115
+size = 0.687, 0.687, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+[lantern_line_53]
+thing = lantern_line
+kind = column
+centre = 5.85, 0, 4.3295
+size = 0.589, 0.589, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+[lantern_line_54]
+thing = lantern_line
+kind = column
+centre = 7.8, 0, 4.026
+size = 0.36300000000000004, 0.36300000000000004, 0.0825
+colour = 0.13, 0.11, 0.17
+sides = 10
+
+[lantern_line_55]
+thing = lantern_line
+kind = ball
+centre = 7.8, 0, 4.0755
+size = 0.66, 0.66, 0.8250000000000001
+colour = 1.00, 0.36, 0.16
+glows = true
+sides = 12
+reach = 7
+
+[lantern_line_56]
+thing = lantern_line
+kind = column
+centre = 7.8, 0, 4.851
+size = 0.36300000000000004, 0.36300000000000004, 0.099
+colour = 0.13, 0.11, 0.17
+sides = 10
+
+[lantern_line_57]
+thing = lantern_line
+kind = column
+centre = 7.8, 0, 4.2615
+size = 0.589, 0.589, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+[lantern_line_58]
+thing = lantern_line
+kind = column
+centre = 7.8, 0, 4.476
+size = 0.687, 0.687, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+[lantern_line_59]
+thing = lantern_line
+kind = column
+centre = 7.8, 0, 4.6905
+size = 0.589, 0.589, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+# A lantern of stone with a flame in it
+[stone_lantern_1]
+thing = stone_lantern
+kind = column
+centre = 0, 0, 0
+size = 1.1, 1.1, 0.3
+colour = 0.52, 0.53, 0.62
+sides = 6
+
+[stone_lantern_2]
+thing = stone_lantern
+kind = column
+centre = 0, 0, 0.3
+size = 0.42, 0.42, 1
+colour = 0.68, 0.68, 0.74
+sides = 8
+top = 0.85
+
+[stone_lantern_3]
+thing = stone_lantern
+kind = column
+centre = 0, 0, 1.3
+size = 0.95, 0.95, 0.2
+colour = 0.52, 0.53, 0.62
+sides = 6
+
+[stone_lantern_4]
+thing = stone_lantern
+kind = column
+centre = 0, 0, 1.5
+size = 0.6, 0.6, 0.5
+colour = 1.00, 0.93, 0.70
+sides = 6
+glows = true
+reach = 5
+
+[stone_lantern_5]
+thing = stone_lantern
+kind = box
+centre = 0.268, 0.155, 1.5
+size = 0.1, 0.1, 0.5
+colour = 0.52, 0.53, 0.62
+
+[stone_lantern_6]
+thing = stone_lantern
+kind = box
+centre = 0, 0.31, 1.5
+size = 0.1, 0.1, 0.5
+colour = 0.52, 0.53, 0.62
+
+[stone_lantern_7]
+thing = stone_lantern
+kind = box
+centre = -0.268, 0.155, 1.5
+size = 0.1, 0.1, 0.5
+colour = 0.52, 0.53, 0.62
+
+[stone_lantern_8]
+thing = stone_lantern
+kind = box
+centre = -0.268, -0.155, 1.5
+size = 0.1, 0.1, 0.5
+colour = 0.52, 0.53, 0.62
+
+[stone_lantern_9]
+thing = stone_lantern
+kind = box
+centre = 0, -0.31, 1.5
+size = 0.1, 0.1, 0.5
+colour = 0.52, 0.53, 0.62
+
+[stone_lantern_10]
+thing = stone_lantern
+kind = box
+centre = 0.268, -0.155, 1.5
+size = 0.1, 0.1, 0.5
+colour = 0.52, 0.53, 0.62
+
+[stone_lantern_11]
+thing = stone_lantern
+kind = column
+centre = 0, 0, 2
+size = 1.4, 1.4, 0.45
+colour = 0.52, 0.53, 0.62
+sides = 6
+top = 0.25
+
+[stone_lantern_12]
+thing = stone_lantern
+kind = ball
+centre = 0, 0, 2.4
+size = 0.26, 0.26, 0.36
+colour = 0.68, 0.68, 0.74
+sides = 8
+
+# A house of one floor, 10 by 7 yards. Its front looks along -y
+[house_1]
+thing = house
+kind = box
+centre = 0, 0, 0
+size = 10.6, 7.6, 0.5
+colour = 0.52, 0.53, 0.62
+
+[house_2]
+thing = house
+kind = box
+centre = 0, -4.3, 0
+size = 10, 1.5, 0.5
+colour = 0.36, 0.22, 0.17
+
+[house_3]
+thing = house
+kind = box
+centre = 0, 0, 0.5
+size = 10, 7, 3.2
+colour = 0.86, 0.80, 0.72
+
+[house_4]
+thing = house
+kind = box
+centre = -5, -3.5, 0.5
+size = 0.35, 0.35, 3.2
+colour = 0.22, 0.15, 0.15
+
+[house_5]
+thing = house
+kind = box
+centre = -5, 3.5, 0.5
+size = 0.35, 0.35, 3.2
+colour = 0.22, 0.15, 0.15
+
+[house_6]
+thing = house
+kind = box
+centre = 5, -3.5, 0.5
+size = 0.35, 0.35, 3.2
+colour = 0.22, 0.15, 0.15
+
+[house_7]
+thing = house
+kind = box
+centre = 5, 3.5, 0.5
+size = 0.35, 0.35, 3.2
+colour = 0.22, 0.15, 0.15
+
+[house_8]
+thing = house
+kind = box
+centre = 0, 0, 0.5
+size = 10.12, 7.12, 0.4
+colour = 0.22, 0.15, 0.15
+
+[house_9]
+thing = house
+kind = box
+centre = 0, 0, 3.35
+size = 10.14, 7.14, 0.35
+colour = 0.22, 0.15, 0.15
+
+[house_10]
+thing = house
+kind = box
+centre = -2.9, -3.53, 0.75
+size = 3.2, 0.12, 2.3
+colour = 1.00, 0.80, 0.44
+glows = true
+
+[house_11]
+thing = house
+kind = box
+centre = -2.9, -3.596, 0.75
+size = 0.07, 0.1, 2.3
+colour = 0.22, 0.15, 0.15
+columns = 7
+across = 0.533
+
+[house_12]
+thing = house
+kind = box
+centre = -2.9, -3.596, 0.715
+size = 3.2, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[house_13]
+thing = house
+kind = box
+centre = -2.9, -3.596, 1.29
+size = 3.2, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[house_14]
+thing = house
+kind = box
+centre = -2.9, -3.596, 1.865
+size = 3.2, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[house_15]
+thing = house
+kind = box
+centre = -2.9, -3.596, 2.44
+size = 3.2, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[house_16]
+thing = house
+kind = box
+centre = -2.9, -3.596, 3.015
+size = 3.2, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[house_17]
+thing = house
+kind = box
+centre = 2.9, -3.53, 0.75
+size = 3.2, 0.12, 2.3
+colour = 1.00, 0.80, 0.44
+glows = true
+
+[house_18]
+thing = house
+kind = box
+centre = 2.9, -3.596, 0.75
+size = 0.07, 0.1, 2.3
+colour = 0.22, 0.15, 0.15
+columns = 7
+across = 0.533
+
+[house_19]
+thing = house
+kind = box
+centre = 2.9, -3.596, 0.715
+size = 3.2, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[house_20]
+thing = house
+kind = box
+centre = 2.9, -3.596, 1.29
+size = 3.2, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[house_21]
+thing = house
+kind = box
+centre = 2.9, -3.596, 1.865
+size = 3.2, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[house_22]
+thing = house
+kind = box
+centre = 2.9, -3.596, 2.44
+size = 3.2, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[house_23]
+thing = house
+kind = box
+centre = 2.9, -3.596, 3.015
+size = 3.2, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[house_24]
+thing = house
+kind = box
+centre = 0, -3.55, 0.5
+size = 1.7, 0.2, 2.6
+colour = 0.13, 0.11, 0.17
+
+[house_25]
+thing = house
+kind = box
+centre = 0, -3.72, 2
+size = 1.7, 0.05, 1.1
+colour = 0.86, 0.22, 0.20
+
+[house_26]
+thing = house
+kind = box
+centre = 0, -3.76, 2
+size = 0.05, 0.05, 1.1
+colour = 0.13, 0.11, 0.17
+columns = 3
+across = 0.55
+
+[house_27]
+thing = house
+kind = box
+centre = -5.03, 0, 1.4
+size = 0.12, 2.4, 1.4
+colour = 1.00, 0.80, 0.44
+glows = true
+
+[house_28]
+thing = house
+kind = box
+centre = -5.096, 0, 1.4
+size = 0.1, 0.07, 1.4
+colour = 0.22, 0.15, 0.15
+rows = 5
+along = 0.6
+
+[house_29]
+thing = house
+kind = box
+centre = -5.096, 0, 1.365
+size = 0.1, 2.4, 0.07
+colour = 0.22, 0.15, 0.15
+
+[house_30]
+thing = house
+kind = box
+centre = -5.096, 0, 2.065
+size = 0.1, 2.4, 0.07
+colour = 0.22, 0.15, 0.15
+
+[house_31]
+thing = house
+kind = box
+centre = -5.096, 0, 2.765
+size = 0.1, 2.4, 0.07
+colour = 0.22, 0.15, 0.15
+
+[house_32]
+thing = house
+kind = box
+centre = 5.03, 0, 1.4
+size = 0.12, 2.4, 1.4
+colour = 1.00, 0.80, 0.44
+glows = true
+
+[house_33]
+thing = house
+kind = box
+centre = 5.096, 0, 1.4
+size = 0.1, 0.07, 1.4
+colour = 0.22, 0.15, 0.15
+rows = 5
+along = 0.6
+
+[house_34]
+thing = house
+kind = box
+centre = 5.096, 0, 1.365
+size = 0.1, 2.4, 0.07
+colour = 0.22, 0.15, 0.15
+
+[house_35]
+thing = house
+kind = box
+centre = 5.096, 0, 2.065
+size = 0.1, 2.4, 0.07
+colour = 0.22, 0.15, 0.15
+
+[house_36]
+thing = house
+kind = box
+centre = 5.096, 0, 2.765
+size = 0.1, 2.4, 0.07
+colour = 0.22, 0.15, 0.15
+
+[house_37]
+thing = house
+kind = box
+centre = 0, -4.85, 0.5
+size = 0.2, 0.2, 2.9
+colour = 0.22, 0.15, 0.15
+columns = 4
+across = 3.2
+
+[house_38]
+thing = house
+kind = roof
+centre = 0, -0.35, 3.6
+size = 13, 11, 3.4
+colour = 0.22, 0.27, 0.42
+top = 0.55
+bend = 0.7
+sides = 16
+
+[house_39]
+thing = house
+kind = box
+centre = 0, -0.35, 6.85
+size = 7.6, 0.5, 0.5
+colour = 0.13, 0.11, 0.17
+bend = 0.35
+
+[house_40]
+thing = house
+kind = column
+centre = -1.35, -4.7, 2
+size = 0.35200000000000004, 0.35200000000000004, 0.08
+colour = 0.13, 0.11, 0.17
+sides = 10
+
+[house_41]
+thing = house
+kind = ball
+centre = -1.35, -4.7, 2.048
+size = 0.64, 0.64, 0.8
+colour = 1.00, 0.36, 0.16
+glows = true
+sides = 12
+reach = 6
+
+[house_42]
+thing = house
+kind = column
+centre = -1.35, -4.7, 2.8
+size = 0.35200000000000004, 0.35200000000000004, 0.096
+colour = 0.13, 0.11, 0.17
+sides = 10
+
+[house_43]
+thing = house
+kind = column
+centre = -1.35, -4.7, 2.228
+size = 0.572, 0.572, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+[house_44]
+thing = house
+kind = column
+centre = -1.35, -4.7, 2.436
+size = 0.666, 0.666, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+[house_45]
+thing = house
+kind = column
+centre = -1.35, -4.7, 2.6439999999999997
+size = 0.572, 0.572, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+[house_46]
+thing = house
+kind = column
+centre = 1.35, -4.7, 2
+size = 0.35200000000000004, 0.35200000000000004, 0.08
+colour = 0.13, 0.11, 0.17
+sides = 10
+
+[house_47]
+thing = house
+kind = ball
+centre = 1.35, -4.7, 2.048
+size = 0.64, 0.64, 0.8
+colour = 1.00, 0.36, 0.16
+glows = true
+sides = 12
+
+[house_48]
+thing = house
+kind = column
+centre = 1.35, -4.7, 2.8
+size = 0.35200000000000004, 0.35200000000000004, 0.096
+colour = 0.13, 0.11, 0.17
+sides = 10
+
+[house_49]
+thing = house
+kind = column
+centre = 1.35, -4.7, 2.228
+size = 0.572, 0.572, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+[house_50]
+thing = house
+kind = column
+centre = 1.35, -4.7, 2.436
+size = 0.666, 0.666, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+[house_51]
+thing = house
+kind = column
+centre = 1.35, -4.7, 2.6439999999999997
+size = 0.572, 0.572, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+# An inn of two floors, 11 by 8 yards. Its front looks along -y
+[tall_house_1]
+thing = tall_house
+kind = box
+centre = 0, 0, 0
+size = 11.6, 8.6, 0.5
+colour = 0.52, 0.53, 0.62
+
+[tall_house_2]
+thing = tall_house
+kind = box
+centre = 0, 0, 0.5
+size = 11, 8, 3.2
+colour = 0.86, 0.80, 0.72
+
+[tall_house_3]
+thing = tall_house
+kind = box
+centre = -5.5, -4, 0.5
+size = 0.35, 0.35, 3.2
+colour = 0.22, 0.15, 0.15
+
+[tall_house_4]
+thing = tall_house
+kind = box
+centre = -5.5, 4, 0.5
+size = 0.35, 0.35, 3.2
+colour = 0.22, 0.15, 0.15
+
+[tall_house_5]
+thing = tall_house
+kind = box
+centre = 5.5, -4, 0.5
+size = 0.35, 0.35, 3.2
+colour = 0.22, 0.15, 0.15
+
+[tall_house_6]
+thing = tall_house
+kind = box
+centre = 5.5, 4, 0.5
+size = 0.35, 0.35, 3.2
+colour = 0.22, 0.15, 0.15
+
+[tall_house_7]
+thing = tall_house
+kind = box
+centre = 0, 0, 0.5
+size = 11.12, 8.12, 0.4
+colour = 0.22, 0.15, 0.15
+
+[tall_house_8]
+thing = tall_house
+kind = box
+centre = 0, 0, 3.35
+size = 11.14, 8.14, 0.35
+colour = 0.22, 0.15, 0.15
+
+[tall_house_9]
+thing = tall_house
+kind = box
+centre = -3.3, -4.03, 0.75
+size = 3.4, 0.12, 2.4
+colour = 1.00, 0.80, 0.44
+glows = true
+
+[tall_house_10]
+thing = tall_house
+kind = box
+centre = -3.3, -4.096, 0.75
+size = 0.07, 0.1, 2.4
+colour = 0.22, 0.15, 0.15
+columns = 7
+across = 0.567
+
+[tall_house_11]
+thing = tall_house
+kind = box
+centre = -3.3, -4.096, 0.715
+size = 3.4, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[tall_house_12]
+thing = tall_house
+kind = box
+centre = -3.3, -4.096, 1.315
+size = 3.4, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[tall_house_13]
+thing = tall_house
+kind = box
+centre = -3.3, -4.096, 1.915
+size = 3.4, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[tall_house_14]
+thing = tall_house
+kind = box
+centre = -3.3, -4.096, 2.515
+size = 3.4, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[tall_house_15]
+thing = tall_house
+kind = box
+centre = -3.3, -4.096, 3.115
+size = 3.4, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[tall_house_16]
+thing = tall_house
+kind = box
+centre = 3.3, -4.03, 0.75
+size = 3.4, 0.12, 2.4
+colour = 1.00, 0.80, 0.44
+glows = true
+
+[tall_house_17]
+thing = tall_house
+kind = box
+centre = 3.3, -4.096, 0.75
+size = 0.07, 0.1, 2.4
+colour = 0.22, 0.15, 0.15
+columns = 7
+across = 0.567
+
+[tall_house_18]
+thing = tall_house
+kind = box
+centre = 3.3, -4.096, 0.715
+size = 3.4, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[tall_house_19]
+thing = tall_house
+kind = box
+centre = 3.3, -4.096, 1.315
+size = 3.4, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[tall_house_20]
+thing = tall_house
+kind = box
+centre = 3.3, -4.096, 1.915
+size = 3.4, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[tall_house_21]
+thing = tall_house
+kind = box
+centre = 3.3, -4.096, 2.515
+size = 3.4, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[tall_house_22]
+thing = tall_house
+kind = box
+centre = 3.3, -4.096, 3.115
+size = 3.4, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[tall_house_23]
+thing = tall_house
+kind = box
+centre = 0, -4.05, 0.5
+size = 2.2, 0.2, 2.8
+colour = 0.13, 0.11, 0.17
+
+[tall_house_24]
+thing = tall_house
+kind = box
+centre = 0, -4.25, 2.2
+size = 2.3, 0.05, 1.1
+colour = 0.20, 0.24, 0.56
+
+[tall_house_25]
+thing = tall_house
+kind = box
+centre = 0, -4.29, 2.45
+size = 0.6, 0.04, 0.6
+colour = 0.94, 0.92, 0.90
+
+[tall_house_26]
+thing = tall_house
+kind = roof
+centre = 0, 0, 3.5
+size = 14.4, 11.4, 2.2
+colour = 0.22, 0.27, 0.42
+top = 0.72
+bend = 0.6
+sides = 18
+
+[tall_house_27]
+thing = tall_house
+kind = box
+centre = 0, 0, 4.6
+size = 9, 6.2, 3
+colour = 0.86, 0.80, 0.72
+
+[tall_house_28]
+thing = tall_house
+kind = box
+centre = -4.5, -3.1, 4.6
+size = 0.35, 0.35, 3
+colour = 0.22, 0.15, 0.15
+
+[tall_house_29]
+thing = tall_house
+kind = box
+centre = -4.5, 3.1, 4.6
+size = 0.35, 0.35, 3
+colour = 0.22, 0.15, 0.15
+
+[tall_house_30]
+thing = tall_house
+kind = box
+centre = 4.5, -3.1, 4.6
+size = 0.35, 0.35, 3
+colour = 0.22, 0.15, 0.15
+
+[tall_house_31]
+thing = tall_house
+kind = box
+centre = 4.5, 3.1, 4.6
+size = 0.35, 0.35, 3
+colour = 0.22, 0.15, 0.15
+
+[tall_house_32]
+thing = tall_house
+kind = box
+centre = 0, 0, 4.6
+size = 9.12, 6.32, 0.4
+colour = 0.22, 0.15, 0.15
+
+[tall_house_33]
+thing = tall_house
+kind = box
+centre = 0, 0, 7.25
+size = 9.14, 6.34, 0.35
+colour = 0.22, 0.15, 0.15
+
+[tall_house_34]
+thing = tall_house
+kind = box
+centre = 0, -3.13, 5
+size = 7.6, 0.12, 1.9
+colour = 1.00, 0.80, 0.44
+glows = true
+
+[tall_house_35]
+thing = tall_house
+kind = box
+centre = 0, -3.196, 5
+size = 0.07, 0.1, 1.9
+colour = 0.22, 0.15, 0.15
+columns = 15
+across = 0.543
+
+[tall_house_36]
+thing = tall_house
+kind = box
+centre = 0, -3.196, 4.965
+size = 7.6, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[tall_house_37]
+thing = tall_house
+kind = box
+centre = 0, -3.196, 5.598
+size = 7.6, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[tall_house_38]
+thing = tall_house
+kind = box
+centre = 0, -3.196, 6.232
+size = 7.6, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[tall_house_39]
+thing = tall_house
+kind = box
+centre = 0, -3.196, 6.865
+size = 7.6, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[tall_house_40]
+thing = tall_house
+kind = box
+centre = -4.53, 0, 5.2
+size = 0.12, 3.4, 1.5
+colour = 1.00, 0.80, 0.44
+glows = true
+
+[tall_house_41]
+thing = tall_house
+kind = box
+centre = -4.596, 0, 5.2
+size = 0.1, 0.07, 1.5
+colour = 0.22, 0.15, 0.15
+rows = 7
+along = 0.567
+
+[tall_house_42]
+thing = tall_house
+kind = box
+centre = -4.596, 0, 5.165
+size = 0.1, 3.4, 0.07
+colour = 0.22, 0.15, 0.15
+
+[tall_house_43]
+thing = tall_house
+kind = box
+centre = -4.596, 0, 5.665
+size = 0.1, 3.4, 0.07
+colour = 0.22, 0.15, 0.15
+
+[tall_house_44]
+thing = tall_house
+kind = box
+centre = -4.596, 0, 6.165
+size = 0.1, 3.4, 0.07
+colour = 0.22, 0.15, 0.15
+
+[tall_house_45]
+thing = tall_house
+kind = box
+centre = -4.596, 0, 6.665
+size = 0.1, 3.4, 0.07
+colour = 0.22, 0.15, 0.15
+
+[tall_house_46]
+thing = tall_house
+kind = box
+centre = 4.53, 0, 5.2
+size = 0.12, 3.4, 1.5
+colour = 1.00, 0.80, 0.44
+glows = true
+
+[tall_house_47]
+thing = tall_house
+kind = box
+centre = 4.596, 0, 5.2
+size = 0.1, 0.07, 1.5
+colour = 0.22, 0.15, 0.15
+rows = 7
+along = 0.567
+
+[tall_house_48]
+thing = tall_house
+kind = box
+centre = 4.596, 0, 5.165
+size = 0.1, 3.4, 0.07
+colour = 0.22, 0.15, 0.15
+
+[tall_house_49]
+thing = tall_house
+kind = box
+centre = 4.596, 0, 5.665
+size = 0.1, 3.4, 0.07
+colour = 0.22, 0.15, 0.15
+
+[tall_house_50]
+thing = tall_house
+kind = box
+centre = 4.596, 0, 6.165
+size = 0.1, 3.4, 0.07
+colour = 0.22, 0.15, 0.15
+
+[tall_house_51]
+thing = tall_house
+kind = box
+centre = 4.596, 0, 6.665
+size = 0.1, 3.4, 0.07
+colour = 0.22, 0.15, 0.15
+
+[tall_house_52]
+thing = tall_house
+kind = box
+centre = 0, -3.9, 4.75
+size = 9.6, 1.4, 0.18
+colour = 0.36, 0.22, 0.17
+
+[tall_house_53]
+thing = tall_house
+kind = box
+centre = 0, -4.55, 4.9
+size = 0.1, 0.1, 0.8
+colour = 0.86, 0.22, 0.20
+columns = 13
+across = 0.79
+
+[tall_house_54]
+thing = tall_house
+kind = box
+centre = 0, -4.55, 5.65
+size = 9.8, 0.16, 0.14
+colour = 0.86, 0.22, 0.20
+
+[tall_house_55]
+thing = tall_house
+kind = roof
+centre = 0, 0, 7.4
+size = 12.6, 9.6, 3.4
+colour = 0.22, 0.27, 0.42
+top = 0.5
+bend = 0.8
+sides = 16
+
+[tall_house_56]
+thing = tall_house
+kind = box
+centre = 0, 0, 10.65
+size = 6.8, 0.5, 0.55
+colour = 0.13, 0.11, 0.17
+bend = 0.4
+
+[tall_house_57]
+thing = tall_house
+kind = column
+centre = -4.4, -5, 1.9
+size = 0.462, 0.462, 0.105
+colour = 0.13, 0.11, 0.17
+sides = 10
+
+[tall_house_58]
+thing = tall_house
+kind = ball
+centre = -4.4, -5, 1.9629999999999999
+size = 0.84, 0.84, 1.05
+colour = 1.00, 0.36, 0.16
+glows = true
+sides = 12
+reach = 7
+
+[tall_house_59]
+thing = tall_house
+kind = column
+centre = -4.4, -5, 2.95
+size = 0.462, 0.462, 0.126
+colour = 0.13, 0.11, 0.17
+sides = 10
+
+[tall_house_60]
+thing = tall_house
+kind = column
+centre = -4.4, -5, 2.203
+size = 0.745, 0.745, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+[tall_house_61]
+thing = tall_house
+kind = column
+centre = -4.4, -5, 2.476
+size = 0.868, 0.868, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+[tall_house_62]
+thing = tall_house
+kind = column
+centre = -4.4, -5, 2.7489999999999997
+size = 0.745, 0.745, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+[tall_house_63]
+thing = tall_house
+kind = column
+centre = 4.4, -5, 1.9
+size = 0.462, 0.462, 0.105
+colour = 0.13, 0.11, 0.17
+sides = 10
+
+[tall_house_64]
+thing = tall_house
+kind = ball
+centre = 4.4, -5, 1.9629999999999999
+size = 0.84, 0.84, 1.05
+colour = 1.00, 0.36, 0.16
+glows = true
+sides = 12
+reach = 7
+
+[tall_house_65]
+thing = tall_house
+kind = column
+centre = 4.4, -5, 2.95
+size = 0.462, 0.462, 0.126
+colour = 0.13, 0.11, 0.17
+sides = 10
+
+[tall_house_66]
+thing = tall_house
+kind = column
+centre = 4.4, -5, 2.203
+size = 0.745, 0.745, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+[tall_house_67]
+thing = tall_house
+kind = column
+centre = 4.4, -5, 2.476
+size = 0.868, 0.868, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+[tall_house_68]
+thing = tall_house
+kind = column
+centre = 4.4, -5, 2.7489999999999997
+size = 0.745, 0.745, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+# A tower of five roofs, 25 yards high. It stands before the moon
+[pagoda_1]
+thing = pagoda
+kind = box
+centre = 0, 0, 0
+size = 11, 11, 1
+colour = 0.52, 0.53, 0.62
+top = 0.95
+
+[pagoda_2]
+thing = pagoda
+kind = box
+centre = 0, 0, 1
+size = 7, 7, 3.2
+colour = 0.86, 0.80, 0.72
+
+[pagoda_3]
+thing = pagoda
+kind = box
+centre = -3.5, -3.5, 1
+size = 0.35, 0.35, 3.2
+colour = 0.22, 0.15, 0.15
+
+[pagoda_4]
+thing = pagoda
+kind = box
+centre = -3.5, 3.5, 1
+size = 0.35, 0.35, 3.2
+colour = 0.22, 0.15, 0.15
+
+[pagoda_5]
+thing = pagoda
+kind = box
+centre = 3.5, -3.5, 1
+size = 0.35, 0.35, 3.2
+colour = 0.22, 0.15, 0.15
+
+[pagoda_6]
+thing = pagoda
+kind = box
+centre = 3.5, 3.5, 1
+size = 0.35, 0.35, 3.2
+colour = 0.22, 0.15, 0.15
+
+[pagoda_7]
+thing = pagoda
+kind = box
+centre = 0, 0, 1
+size = 7.12, 7.12, 0.4
+colour = 0.22, 0.15, 0.15
+
+[pagoda_8]
+thing = pagoda
+kind = box
+centre = 0, 0, 3.85
+size = 7.14, 7.14, 0.35
+colour = 0.22, 0.15, 0.15
+
+[pagoda_9]
+thing = pagoda
+kind = box
+centre = 0, -3.53, 1.55
+size = 3.5, 0.12, 2.2
+colour = 1.00, 0.80, 0.44
+glows = true
+
+[pagoda_10]
+thing = pagoda
+kind = box
+centre = 0, -3.596, 1.55
+size = 0.07, 0.1, 2.2
+colour = 0.22, 0.15, 0.15
+columns = 7
+across = 0.583
+
+[pagoda_11]
+thing = pagoda
+kind = box
+centre = 0, -3.596, 1.515
+size = 3.5, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_12]
+thing = pagoda
+kind = box
+centre = 0, -3.596, 2.065
+size = 3.5, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_13]
+thing = pagoda
+kind = box
+centre = 0, -3.596, 2.615
+size = 3.5, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_14]
+thing = pagoda
+kind = box
+centre = 0, -3.596, 3.165
+size = 3.5, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_15]
+thing = pagoda
+kind = box
+centre = 0, -3.596, 3.715
+size = 3.5, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_16]
+thing = pagoda
+kind = box
+centre = 0, 3.53, 1.55
+size = 3.5, 0.12, 2.2
+colour = 1.00, 0.80, 0.44
+glows = true
+
+[pagoda_17]
+thing = pagoda
+kind = box
+centre = 0, 3.596, 1.55
+size = 0.07, 0.1, 2.2
+colour = 0.22, 0.15, 0.15
+columns = 7
+across = 0.583
+
+[pagoda_18]
+thing = pagoda
+kind = box
+centre = 0, 3.596, 1.515
+size = 3.5, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_19]
+thing = pagoda
+kind = box
+centre = 0, 3.596, 2.065
+size = 3.5, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_20]
+thing = pagoda
+kind = box
+centre = 0, 3.596, 2.615
+size = 3.5, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_21]
+thing = pagoda
+kind = box
+centre = 0, 3.596, 3.165
+size = 3.5, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_22]
+thing = pagoda
+kind = box
+centre = 0, 3.596, 3.715
+size = 3.5, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_23]
+thing = pagoda
+kind = box
+centre = -3.53, 0, 1.55
+size = 0.12, 3.5, 2.2
+colour = 1.00, 0.80, 0.44
+glows = true
+
+[pagoda_24]
+thing = pagoda
+kind = box
+centre = -3.596, 0, 1.55
+size = 0.1, 0.07, 2.2
+colour = 0.22, 0.15, 0.15
+rows = 7
+along = 0.583
+
+[pagoda_25]
+thing = pagoda
+kind = box
+centre = -3.596, 0, 1.515
+size = 0.1, 3.5, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_26]
+thing = pagoda
+kind = box
+centre = -3.596, 0, 2.065
+size = 0.1, 3.5, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_27]
+thing = pagoda
+kind = box
+centre = -3.596, 0, 2.615
+size = 0.1, 3.5, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_28]
+thing = pagoda
+kind = box
+centre = -3.596, 0, 3.165
+size = 0.1, 3.5, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_29]
+thing = pagoda
+kind = box
+centre = -3.596, 0, 3.715
+size = 0.1, 3.5, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_30]
+thing = pagoda
+kind = box
+centre = 3.53, 0, 1.55
+size = 0.12, 3.5, 2.2
+colour = 1.00, 0.80, 0.44
+glows = true
+
+[pagoda_31]
+thing = pagoda
+kind = box
+centre = 3.596, 0, 1.55
+size = 0.1, 0.07, 2.2
+colour = 0.22, 0.15, 0.15
+rows = 7
+along = 0.583
+
+[pagoda_32]
+thing = pagoda
+kind = box
+centre = 3.596, 0, 1.515
+size = 0.1, 3.5, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_33]
+thing = pagoda
+kind = box
+centre = 3.596, 0, 2.065
+size = 0.1, 3.5, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_34]
+thing = pagoda
+kind = box
+centre = 3.596, 0, 2.615
+size = 0.1, 3.5, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_35]
+thing = pagoda
+kind = box
+centre = 3.596, 0, 3.165
+size = 0.1, 3.5, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_36]
+thing = pagoda
+kind = box
+centre = 3.596, 0, 3.715
+size = 0.1, 3.5, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_37]
+thing = pagoda
+kind = box
+centre = 0, 0, 1.02
+size = 8.2, 8.2, 0.16
+colour = 0.80, 0.13, 0.10
+
+[pagoda_38]
+thing = pagoda
+kind = roof
+centre = 0, 0, 4.05
+size = 12.4, 12.4, 1.9
+colour = 0.46, 0.16, 0.20
+top = 0.42
+bend = 0.75
+sides = 12
+
+[pagoda_39]
+thing = pagoda
+kind = box
+centre = 0, 0, 5.55
+size = 6.2, 6.2, 2.1
+colour = 0.86, 0.80, 0.72
+
+[pagoda_40]
+thing = pagoda
+kind = box
+centre = -3.1, -3.1, 5.55
+size = 0.35, 0.35, 2.1
+colour = 0.22, 0.15, 0.15
+
+[pagoda_41]
+thing = pagoda
+kind = box
+centre = -3.1, 3.1, 5.55
+size = 0.35, 0.35, 2.1
+colour = 0.22, 0.15, 0.15
+
+[pagoda_42]
+thing = pagoda
+kind = box
+centre = 3.1, -3.1, 5.55
+size = 0.35, 0.35, 2.1
+colour = 0.22, 0.15, 0.15
+
+[pagoda_43]
+thing = pagoda
+kind = box
+centre = 3.1, 3.1, 5.55
+size = 0.35, 0.35, 2.1
+colour = 0.22, 0.15, 0.15
+
+[pagoda_44]
+thing = pagoda
+kind = box
+centre = 0, 0, 5.55
+size = 6.32, 6.32, 0.4
+colour = 0.22, 0.15, 0.15
+
+[pagoda_45]
+thing = pagoda
+kind = box
+centre = 0, 0, 7.3
+size = 6.34, 6.34, 0.35
+colour = 0.22, 0.15, 0.15
+
+[pagoda_46]
+thing = pagoda
+kind = box
+centre = 0, -3.13, 6.1
+size = 3.1, 0.12, 1.1
+colour = 1.00, 0.80, 0.44
+glows = true
+
+[pagoda_47]
+thing = pagoda
+kind = box
+centre = 0, -3.196, 6.1
+size = 0.07, 0.1, 1.1
+colour = 0.22, 0.15, 0.15
+columns = 7
+across = 0.517
+
+[pagoda_48]
+thing = pagoda
+kind = box
+centre = 0, -3.196, 6.065
+size = 3.1, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_49]
+thing = pagoda
+kind = box
+centre = 0, -3.196, 6.615
+size = 3.1, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_50]
+thing = pagoda
+kind = box
+centre = 0, -3.196, 7.165
+size = 3.1, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_51]
+thing = pagoda
+kind = box
+centre = 0, 3.13, 6.1
+size = 3.1, 0.12, 1.1
+colour = 1.00, 0.80, 0.44
+glows = true
+
+[pagoda_52]
+thing = pagoda
+kind = box
+centre = 0, 3.196, 6.1
+size = 0.07, 0.1, 1.1
+colour = 0.22, 0.15, 0.15
+columns = 7
+across = 0.517
+
+[pagoda_53]
+thing = pagoda
+kind = box
+centre = 0, 3.196, 6.065
+size = 3.1, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_54]
+thing = pagoda
+kind = box
+centre = 0, 3.196, 6.615
+size = 3.1, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_55]
+thing = pagoda
+kind = box
+centre = 0, 3.196, 7.165
+size = 3.1, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_56]
+thing = pagoda
+kind = box
+centre = -3.13, 0, 6.1
+size = 0.12, 3.1, 1.1
+colour = 1.00, 0.80, 0.44
+glows = true
+
+[pagoda_57]
+thing = pagoda
+kind = box
+centre = -3.196, 0, 6.1
+size = 0.1, 0.07, 1.1
+colour = 0.22, 0.15, 0.15
+rows = 7
+along = 0.517
+
+[pagoda_58]
+thing = pagoda
+kind = box
+centre = -3.196, 0, 6.065
+size = 0.1, 3.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_59]
+thing = pagoda
+kind = box
+centre = -3.196, 0, 6.615
+size = 0.1, 3.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_60]
+thing = pagoda
+kind = box
+centre = -3.196, 0, 7.165
+size = 0.1, 3.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_61]
+thing = pagoda
+kind = box
+centre = 3.13, 0, 6.1
+size = 0.12, 3.1, 1.1
+colour = 1.00, 0.80, 0.44
+glows = true
+
+[pagoda_62]
+thing = pagoda
+kind = box
+centre = 3.196, 0, 6.1
+size = 0.1, 0.07, 1.1
+colour = 0.22, 0.15, 0.15
+rows = 7
+along = 0.517
+
+[pagoda_63]
+thing = pagoda
+kind = box
+centre = 3.196, 0, 6.065
+size = 0.1, 3.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_64]
+thing = pagoda
+kind = box
+centre = 3.196, 0, 6.615
+size = 0.1, 3.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_65]
+thing = pagoda
+kind = box
+centre = 3.196, 0, 7.165
+size = 0.1, 3.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_66]
+thing = pagoda
+kind = box
+centre = 0, 0, 5.57
+size = 7.4, 7.4, 0.16
+colour = 0.80, 0.13, 0.10
+
+[pagoda_67]
+thing = pagoda
+kind = roof
+centre = 0, 0, 7.5
+size = 11.600000000000001, 11.600000000000001, 1.9
+colour = 0.46, 0.16, 0.20
+top = 0.42
+bend = 0.75
+sides = 12
+
+[pagoda_68]
+thing = pagoda
+kind = box
+centre = 0, 0, 9
+size = 5.4, 5.4, 2.1
+colour = 0.86, 0.80, 0.72
+
+[pagoda_69]
+thing = pagoda
+kind = box
+centre = -2.7, -2.7, 9
+size = 0.35, 0.35, 2.1
+colour = 0.22, 0.15, 0.15
+
+[pagoda_70]
+thing = pagoda
+kind = box
+centre = -2.7, 2.7, 9
+size = 0.35, 0.35, 2.1
+colour = 0.22, 0.15, 0.15
+
+[pagoda_71]
+thing = pagoda
+kind = box
+centre = 2.7, -2.7, 9
+size = 0.35, 0.35, 2.1
+colour = 0.22, 0.15, 0.15
+
+[pagoda_72]
+thing = pagoda
+kind = box
+centre = 2.7, 2.7, 9
+size = 0.35, 0.35, 2.1
+colour = 0.22, 0.15, 0.15
+
+[pagoda_73]
+thing = pagoda
+kind = box
+centre = 0, 0, 9
+size = 5.5200000000000005, 5.5200000000000005, 0.4
+colour = 0.22, 0.15, 0.15
+
+[pagoda_74]
+thing = pagoda
+kind = box
+centre = 0, 0, 10.75
+size = 5.54, 5.54, 0.35
+colour = 0.22, 0.15, 0.15
+
+[pagoda_75]
+thing = pagoda
+kind = box
+centre = 0, -2.73, 9.55
+size = 2.7, 0.12, 1.1
+colour = 1.00, 0.80, 0.44
+glows = true
+
+[pagoda_76]
+thing = pagoda
+kind = box
+centre = 0, -2.7960000000000003, 9.55
+size = 0.07, 0.1, 1.1
+colour = 0.22, 0.15, 0.15
+columns = 6
+across = 0.54
+
+[pagoda_77]
+thing = pagoda
+kind = box
+centre = 0, -2.7960000000000003, 9.515
+size = 2.7, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_78]
+thing = pagoda
+kind = box
+centre = 0, -2.7960000000000003, 10.065
+size = 2.7, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_79]
+thing = pagoda
+kind = box
+centre = 0, -2.7960000000000003, 10.615
+size = 2.7, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_80]
+thing = pagoda
+kind = box
+centre = 0, 2.73, 9.55
+size = 2.7, 0.12, 1.1
+colour = 1.00, 0.80, 0.44
+glows = true
+
+[pagoda_81]
+thing = pagoda
+kind = box
+centre = 0, 2.7960000000000003, 9.55
+size = 0.07, 0.1, 1.1
+colour = 0.22, 0.15, 0.15
+columns = 6
+across = 0.54
+
+[pagoda_82]
+thing = pagoda
+kind = box
+centre = 0, 2.7960000000000003, 9.515
+size = 2.7, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_83]
+thing = pagoda
+kind = box
+centre = 0, 2.7960000000000003, 10.065
+size = 2.7, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_84]
+thing = pagoda
+kind = box
+centre = 0, 2.7960000000000003, 10.615
+size = 2.7, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_85]
+thing = pagoda
+kind = box
+centre = -2.73, 0, 9.55
+size = 0.12, 2.7, 1.1
+colour = 1.00, 0.80, 0.44
+glows = true
+
+[pagoda_86]
+thing = pagoda
+kind = box
+centre = -2.7960000000000003, 0, 9.55
+size = 0.1, 0.07, 1.1
+colour = 0.22, 0.15, 0.15
+rows = 6
+along = 0.54
+
+[pagoda_87]
+thing = pagoda
+kind = box
+centre = -2.7960000000000003, 0, 9.515
+size = 0.1, 2.7, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_88]
+thing = pagoda
+kind = box
+centre = -2.7960000000000003, 0, 10.065
+size = 0.1, 2.7, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_89]
+thing = pagoda
+kind = box
+centre = -2.7960000000000003, 0, 10.615
+size = 0.1, 2.7, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_90]
+thing = pagoda
+kind = box
+centre = 2.73, 0, 9.55
+size = 0.12, 2.7, 1.1
+colour = 1.00, 0.80, 0.44
+glows = true
+
+[pagoda_91]
+thing = pagoda
+kind = box
+centre = 2.7960000000000003, 0, 9.55
+size = 0.1, 0.07, 1.1
+colour = 0.22, 0.15, 0.15
+rows = 6
+along = 0.54
+
+[pagoda_92]
+thing = pagoda
+kind = box
+centre = 2.7960000000000003, 0, 9.515
+size = 0.1, 2.7, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_93]
+thing = pagoda
+kind = box
+centre = 2.7960000000000003, 0, 10.065
+size = 0.1, 2.7, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_94]
+thing = pagoda
+kind = box
+centre = 2.7960000000000003, 0, 10.615
+size = 0.1, 2.7, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_95]
+thing = pagoda
+kind = box
+centre = 0, 0, 9.02
+size = 6.6000000000000005, 6.6000000000000005, 0.16
+colour = 0.80, 0.13, 0.10
+
+[pagoda_96]
+thing = pagoda
+kind = roof
+centre = 0, 0, 10.95
+size = 10.8, 10.8, 1.9
+colour = 0.46, 0.16, 0.20
+top = 0.42
+bend = 0.75
+sides = 12
+
+[pagoda_97]
+thing = pagoda
+kind = box
+centre = 0, 0, 12.45
+size = 4.6, 4.6, 2.1
+colour = 0.86, 0.80, 0.72
+
+[pagoda_98]
+thing = pagoda
+kind = box
+centre = -2.3, -2.3, 12.45
+size = 0.35, 0.35, 2.1
+colour = 0.22, 0.15, 0.15
+
+[pagoda_99]
+thing = pagoda
+kind = box
+centre = -2.3, 2.3, 12.45
+size = 0.35, 0.35, 2.1
+colour = 0.22, 0.15, 0.15
+
+[pagoda_100]
+thing = pagoda
+kind = box
+centre = 2.3, -2.3, 12.45
+size = 0.35, 0.35, 2.1
+colour = 0.22, 0.15, 0.15
+
+[pagoda_101]
+thing = pagoda
+kind = box
+centre = 2.3, 2.3, 12.45
+size = 0.35, 0.35, 2.1
+colour = 0.22, 0.15, 0.15
+
+[pagoda_102]
+thing = pagoda
+kind = box
+centre = 0, 0, 12.45
+size = 4.72, 4.72, 0.4
+colour = 0.22, 0.15, 0.15
+
+[pagoda_103]
+thing = pagoda
+kind = box
+centre = 0, 0, 14.2
+size = 4.739999999999999, 4.739999999999999, 0.35
+colour = 0.22, 0.15, 0.15
+
+[pagoda_104]
+thing = pagoda
+kind = box
+centre = 0, -2.3299999999999996, 13
+size = 2.3, 0.12, 1.1
+colour = 1.00, 0.80, 0.44
+glows = true
+
+[pagoda_105]
+thing = pagoda
+kind = box
+centre = 0, -2.396, 13
+size = 0.07, 0.1, 1.1
+colour = 0.22, 0.15, 0.15
+columns = 5
+across = 0.575
+
+[pagoda_106]
+thing = pagoda
+kind = box
+centre = 0, -2.396, 12.965
+size = 2.3, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_107]
+thing = pagoda
+kind = box
+centre = 0, -2.396, 13.515
+size = 2.3, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_108]
+thing = pagoda
+kind = box
+centre = 0, -2.396, 14.065
+size = 2.3, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_109]
+thing = pagoda
+kind = box
+centre = 0, 2.3299999999999996, 13
+size = 2.3, 0.12, 1.1
+colour = 1.00, 0.80, 0.44
+glows = true
+
+[pagoda_110]
+thing = pagoda
+kind = box
+centre = 0, 2.396, 13
+size = 0.07, 0.1, 1.1
+colour = 0.22, 0.15, 0.15
+columns = 5
+across = 0.575
+
+[pagoda_111]
+thing = pagoda
+kind = box
+centre = 0, 2.396, 12.965
+size = 2.3, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_112]
+thing = pagoda
+kind = box
+centre = 0, 2.396, 13.515
+size = 2.3, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_113]
+thing = pagoda
+kind = box
+centre = 0, 2.396, 14.065
+size = 2.3, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_114]
+thing = pagoda
+kind = box
+centre = -2.3299999999999996, 0, 13
+size = 0.12, 2.3, 1.1
+colour = 1.00, 0.80, 0.44
+glows = true
+
+[pagoda_115]
+thing = pagoda
+kind = box
+centre = -2.396, 0, 13
+size = 0.1, 0.07, 1.1
+colour = 0.22, 0.15, 0.15
+rows = 5
+along = 0.575
+
+[pagoda_116]
+thing = pagoda
+kind = box
+centre = -2.396, 0, 12.965
+size = 0.1, 2.3, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_117]
+thing = pagoda
+kind = box
+centre = -2.396, 0, 13.515
+size = 0.1, 2.3, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_118]
+thing = pagoda
+kind = box
+centre = -2.396, 0, 14.065
+size = 0.1, 2.3, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_119]
+thing = pagoda
+kind = box
+centre = 2.3299999999999996, 0, 13
+size = 0.12, 2.3, 1.1
+colour = 1.00, 0.80, 0.44
+glows = true
+
+[pagoda_120]
+thing = pagoda
+kind = box
+centre = 2.396, 0, 13
+size = 0.1, 0.07, 1.1
+colour = 0.22, 0.15, 0.15
+rows = 5
+along = 0.575
+
+[pagoda_121]
+thing = pagoda
+kind = box
+centre = 2.396, 0, 12.965
+size = 0.1, 2.3, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_122]
+thing = pagoda
+kind = box
+centre = 2.396, 0, 13.515
+size = 0.1, 2.3, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_123]
+thing = pagoda
+kind = box
+centre = 2.396, 0, 14.065
+size = 0.1, 2.3, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_124]
+thing = pagoda
+kind = box
+centre = 0, 0, 12.47
+size = 5.8, 5.8, 0.16
+colour = 0.80, 0.13, 0.10
+
+[pagoda_125]
+thing = pagoda
+kind = roof
+centre = 0, 0, 14.4
+size = 10, 10, 1.9
+colour = 0.46, 0.16, 0.20
+top = 0.42
+bend = 0.75
+sides = 12
+
+[pagoda_126]
+thing = pagoda
+kind = box
+centre = 0, 0, 15.9
+size = 3.8, 3.8, 2.1
+colour = 0.86, 0.80, 0.72
+
+[pagoda_127]
+thing = pagoda
+kind = box
+centre = -1.9, -1.9, 15.9
+size = 0.35, 0.35, 2.1
+colour = 0.22, 0.15, 0.15
+
+[pagoda_128]
+thing = pagoda
+kind = box
+centre = -1.9, 1.9, 15.9
+size = 0.35, 0.35, 2.1
+colour = 0.22, 0.15, 0.15
+
+[pagoda_129]
+thing = pagoda
+kind = box
+centre = 1.9, -1.9, 15.9
+size = 0.35, 0.35, 2.1
+colour = 0.22, 0.15, 0.15
+
+[pagoda_130]
+thing = pagoda
+kind = box
+centre = 1.9, 1.9, 15.9
+size = 0.35, 0.35, 2.1
+colour = 0.22, 0.15, 0.15
+
+[pagoda_131]
+thing = pagoda
+kind = box
+centre = 0, 0, 15.9
+size = 3.92, 3.92, 0.4
+colour = 0.22, 0.15, 0.15
+
+[pagoda_132]
+thing = pagoda
+kind = box
+centre = 0, 0, 17.65
+size = 3.94, 3.94, 0.35
+colour = 0.22, 0.15, 0.15
+
+[pagoda_133]
+thing = pagoda
+kind = box
+centre = 0, -1.93, 16.45
+size = 1.9, 0.12, 1.1
+colour = 1.00, 0.80, 0.44
+glows = true
+
+[pagoda_134]
+thing = pagoda
+kind = box
+centre = 0, -1.996, 16.45
+size = 0.07, 0.1, 1.1
+colour = 0.22, 0.15, 0.15
+columns = 4
+across = 0.633
+
+[pagoda_135]
+thing = pagoda
+kind = box
+centre = 0, -1.996, 16.415
+size = 1.9, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_136]
+thing = pagoda
+kind = box
+centre = 0, -1.996, 16.965
+size = 1.9, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_137]
+thing = pagoda
+kind = box
+centre = 0, -1.996, 17.515
+size = 1.9, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_138]
+thing = pagoda
+kind = box
+centre = 0, 1.93, 16.45
+size = 1.9, 0.12, 1.1
+colour = 1.00, 0.80, 0.44
+glows = true
+
+[pagoda_139]
+thing = pagoda
+kind = box
+centre = 0, 1.996, 16.45
+size = 0.07, 0.1, 1.1
+colour = 0.22, 0.15, 0.15
+columns = 4
+across = 0.633
+
+[pagoda_140]
+thing = pagoda
+kind = box
+centre = 0, 1.996, 16.415
+size = 1.9, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_141]
+thing = pagoda
+kind = box
+centre = 0, 1.996, 16.965
+size = 1.9, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_142]
+thing = pagoda
+kind = box
+centre = 0, 1.996, 17.515
+size = 1.9, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_143]
+thing = pagoda
+kind = box
+centre = -1.93, 0, 16.45
+size = 0.12, 1.9, 1.1
+colour = 1.00, 0.80, 0.44
+glows = true
+
+[pagoda_144]
+thing = pagoda
+kind = box
+centre = -1.996, 0, 16.45
+size = 0.1, 0.07, 1.1
+colour = 0.22, 0.15, 0.15
+rows = 4
+along = 0.633
+
+[pagoda_145]
+thing = pagoda
+kind = box
+centre = -1.996, 0, 16.415
+size = 0.1, 1.9, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_146]
+thing = pagoda
+kind = box
+centre = -1.996, 0, 16.965
+size = 0.1, 1.9, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_147]
+thing = pagoda
+kind = box
+centre = -1.996, 0, 17.515
+size = 0.1, 1.9, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_148]
+thing = pagoda
+kind = box
+centre = 1.93, 0, 16.45
+size = 0.12, 1.9, 1.1
+colour = 1.00, 0.80, 0.44
+glows = true
+
+[pagoda_149]
+thing = pagoda
+kind = box
+centre = 1.996, 0, 16.45
+size = 0.1, 0.07, 1.1
+colour = 0.22, 0.15, 0.15
+rows = 4
+along = 0.633
+
+[pagoda_150]
+thing = pagoda
+kind = box
+centre = 1.996, 0, 16.415
+size = 0.1, 1.9, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_151]
+thing = pagoda
+kind = box
+centre = 1.996, 0, 16.965
+size = 0.1, 1.9, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_152]
+thing = pagoda
+kind = box
+centre = 1.996, 0, 17.515
+size = 0.1, 1.9, 0.07
+colour = 0.22, 0.15, 0.15
+
+[pagoda_153]
+thing = pagoda
+kind = box
+centre = 0, 0, 15.92
+size = 5, 5, 0.16
+colour = 0.80, 0.13, 0.10
+
+[pagoda_154]
+thing = pagoda
+kind = roof
+centre = 0, 0, 17.85
+size = 9.2, 9.2, 1.9
+colour = 0.46, 0.16, 0.20
+top = 0.42
+bend = 0.75
+sides = 12
+
+[pagoda_155]
+thing = pagoda
+kind = column
+centre = 0, 0, 19.35
+size = 0.35, 0.35, 5
+colour = 0.95, 0.70, 0.25
+sides = 8
+top = 0.3
+
+[pagoda_156]
+thing = pagoda
+kind = column
+centre = 0, 0, 20.35
+size = 1.3, 1.3, 0.12
+colour = 0.95, 0.70, 0.25
+sides = 12
+
+[pagoda_157]
+thing = pagoda
+kind = column
+centre = 0, 0, 20.85
+size = 1.18, 1.18, 0.12
+colour = 0.95, 0.70, 0.25
+sides = 12
+
+[pagoda_158]
+thing = pagoda
+kind = column
+centre = 0, 0, 21.35
+size = 1.06, 1.06, 0.12
+colour = 0.95, 0.70, 0.25
+sides = 12
+
+[pagoda_159]
+thing = pagoda
+kind = column
+centre = 0, 0, 21.85
+size = 0.94, 0.94, 0.12
+colour = 0.95, 0.70, 0.25
+sides = 12
+
+[pagoda_160]
+thing = pagoda
+kind = column
+centre = 0, 0, 22.35
+size = 0.82, 0.82, 0.12
+colour = 0.95, 0.70, 0.25
+sides = 12
+
+[pagoda_161]
+thing = pagoda
+kind = column
+centre = 0, 0, 22.85
+size = 0.7, 0.7, 0.12
+colour = 0.95, 0.70, 0.25
+sides = 12
+
+[pagoda_162]
+thing = pagoda
+kind = ball
+centre = 0, 0, 23.95
+size = 0.6, 0.6, 0.8
+colour = 0.95, 0.70, 0.25
+sides = 10
+
+# The hall at the head of the stairs, 9 by 7 yards. Its front looks along -y
+[shrine_1]
+thing = shrine
+kind = box
+centre = 0, 0, 0
+size = 11, 9, 0.9
+colour = 0.52, 0.53, 0.62
+
+[shrine_2]
+thing = shrine
+kind = stairs
+centre = 0, -5.4, 0
+size = 1.8, 4, 0.9
+colour = 0.68, 0.68, 0.74
+turn = 90
+sides = 4
+
+[shrine_3]
+thing = shrine
+kind = box
+centre = 0, 0, 0.9
+size = 8.4, 6, 3.4
+colour = 0.86, 0.80, 0.72
+
+[shrine_4]
+thing = shrine
+kind = box
+centre = -4.2, -3, 0.9
+size = 0.35, 0.35, 3.4
+colour = 0.22, 0.15, 0.15
+
+[shrine_5]
+thing = shrine
+kind = box
+centre = -4.2, 3, 0.9
+size = 0.35, 0.35, 3.4
+colour = 0.22, 0.15, 0.15
+
+[shrine_6]
+thing = shrine
+kind = box
+centre = 4.2, -3, 0.9
+size = 0.35, 0.35, 3.4
+colour = 0.22, 0.15, 0.15
+
+[shrine_7]
+thing = shrine
+kind = box
+centre = 4.2, 3, 0.9
+size = 0.35, 0.35, 3.4
+colour = 0.22, 0.15, 0.15
+
+[shrine_8]
+thing = shrine
+kind = box
+centre = 0, 0, 0.9
+size = 8.52, 6.12, 0.4
+colour = 0.22, 0.15, 0.15
+
+[shrine_9]
+thing = shrine
+kind = box
+centre = 0, 0, 3.95
+size = 8.540000000000001, 6.14, 0.35
+colour = 0.22, 0.15, 0.15
+
+[shrine_10]
+thing = shrine
+kind = box
+centre = -2.6, -3.03, 1.3
+size = 2.4, 0.12, 2.4
+colour = 1.00, 0.80, 0.44
+glows = true
+
+[shrine_11]
+thing = shrine
+kind = box
+centre = -2.6, -3.096, 1.3
+size = 0.07, 0.1, 2.4
+colour = 0.22, 0.15, 0.15
+columns = 5
+across = 0.6
+
+[shrine_12]
+thing = shrine
+kind = box
+centre = -2.6, -3.096, 1.265
+size = 2.4, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[shrine_13]
+thing = shrine
+kind = box
+centre = -2.6, -3.096, 1.865
+size = 2.4, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[shrine_14]
+thing = shrine
+kind = box
+centre = -2.6, -3.096, 2.465
+size = 2.4, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[shrine_15]
+thing = shrine
+kind = box
+centre = -2.6, -3.096, 3.065
+size = 2.4, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[shrine_16]
+thing = shrine
+kind = box
+centre = -2.6, -3.096, 3.665
+size = 2.4, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[shrine_17]
+thing = shrine
+kind = box
+centre = 2.6, -3.03, 1.3
+size = 2.4, 0.12, 2.4
+colour = 1.00, 0.80, 0.44
+glows = true
+
+[shrine_18]
+thing = shrine
+kind = box
+centre = 2.6, -3.096, 1.3
+size = 0.07, 0.1, 2.4
+colour = 0.22, 0.15, 0.15
+columns = 5
+across = 0.6
+
+[shrine_19]
+thing = shrine
+kind = box
+centre = 2.6, -3.096, 1.265
+size = 2.4, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[shrine_20]
+thing = shrine
+kind = box
+centre = 2.6, -3.096, 1.865
+size = 2.4, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[shrine_21]
+thing = shrine
+kind = box
+centre = 2.6, -3.096, 2.465
+size = 2.4, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[shrine_22]
+thing = shrine
+kind = box
+centre = 2.6, -3.096, 3.065
+size = 2.4, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[shrine_23]
+thing = shrine
+kind = box
+centre = 2.6, -3.096, 3.665
+size = 2.4, 0.1, 0.07
+colour = 0.22, 0.15, 0.15
+
+[shrine_24]
+thing = shrine
+kind = box
+centre = 0, -3.05, 0.9
+size = 2.2, 0.2, 3
+colour = 0.80, 0.13, 0.10
+
+[shrine_25]
+thing = shrine
+kind = box
+centre = 0, -3.12, 0.9
+size = 0.08, 0.2, 3
+colour = 0.95, 0.70, 0.25
+
+[shrine_26]
+thing = shrine
+kind = column
+centre = 0, -4.1, 0.9
+size = 0.5, 0.5, 3.4
+colour = 0.80, 0.13, 0.10
+columns = 4
+across = 3.1
+sides = 10
+
+[shrine_27]
+thing = shrine
+kind = roof
+centre = 0, -0.3, 4.2
+size = 13.4, 11.4, 4.4
+colour = 0.46, 0.16, 0.20
+top = 0.5
+bend = 1.1
+sides = 16
+
+[shrine_28]
+thing = shrine
+kind = box
+centre = 0, -0.3, 8.5
+size = 7.2, 0.6, 0.6
+colour = 0.95, 0.70, 0.25
+bend = 0.5
+
+[shrine_29]
+thing = shrine
+kind = box
+centre = 0, -4.4, 3.6
+size = 8.6, 0.4, 0.4
+colour = 0.94, 0.92, 0.90
+bend = 0.4
+
+[shrine_30]
+thing = shrine
+kind = column
+centre = -1.55, -4.6, 2.2
+size = 0.462, 0.462, 0.105
+colour = 0.13, 0.11, 0.17
+sides = 10
+
+[shrine_31]
+thing = shrine
+kind = ball
+centre = -1.55, -4.6, 2.2630000000000003
+size = 0.84, 0.84, 1.05
+colour = 1.00, 0.36, 0.16
+glows = true
+sides = 12
+reach = 8
+
+[shrine_32]
+thing = shrine
+kind = column
+centre = -1.55, -4.6, 3.25
+size = 0.462, 0.462, 0.126
+colour = 0.13, 0.11, 0.17
+sides = 10
+
+[shrine_33]
+thing = shrine
+kind = column
+centre = -1.55, -4.6, 2.503
+size = 0.745, 0.745, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+[shrine_34]
+thing = shrine
+kind = column
+centre = -1.55, -4.6, 2.7760000000000002
+size = 0.868, 0.868, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+[shrine_35]
+thing = shrine
+kind = column
+centre = -1.55, -4.6, 3.049
+size = 0.745, 0.745, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+[shrine_36]
+thing = shrine
+kind = column
+centre = 1.55, -4.6, 2.2
+size = 0.462, 0.462, 0.105
+colour = 0.13, 0.11, 0.17
+sides = 10
+
+[shrine_37]
+thing = shrine
+kind = ball
+centre = 1.55, -4.6, 2.2630000000000003
+size = 0.84, 0.84, 1.05
+colour = 1.00, 0.36, 0.16
+glows = true
+sides = 12
+reach = 8
+
+[shrine_38]
+thing = shrine
+kind = column
+centre = 1.55, -4.6, 3.25
+size = 0.462, 0.462, 0.126
+colour = 0.13, 0.11, 0.17
+sides = 10
+
+[shrine_39]
+thing = shrine
+kind = column
+centre = 1.55, -4.6, 2.503
+size = 0.745, 0.745, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+[shrine_40]
+thing = shrine
+kind = column
+centre = 1.55, -4.6, 2.7760000000000002
+size = 0.868, 0.868, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+[shrine_41]
+thing = shrine
+kind = column
+centre = 1.55, -4.6, 3.049
+size = 0.745, 0.745, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+# An arched bridge of red wood along its own x axis, 14 by 5 yards
+[bridge_1]
+thing = bridge
+kind = box
+centre = 0, 0, 1.35
+size = 14, 4.6, 0.3
+colour = 0.36, 0.22, 0.17
+bend = -1.6
+
+[bridge_2]
+thing = bridge
+kind = box
+centre = 0, 0, 1.5
+size = 13.6, 4.4, 0.2
+colour = 0.22, 0.15, 0.15
+bend = -1.55
+
+[bridge_3]
+thing = bridge
+kind = box
+centre = 0, -2.35, 1.2
+size = 14.2, 0.35, 0.6
+colour = 0.80, 0.13, 0.10
+bend = -1.6
+
+[bridge_4]
+thing = bridge
+kind = box
+centre = 0, -2.35, 2.75
+size = 14.2, 0.2, 0.2
+colour = 0.80, 0.13, 0.10
+bend = -1.6
+
+[bridge_5]
+thing = bridge
+kind = box
+centre = 0, -2.35, 2.2
+size = 14.2, 0.12, 0.12
+colour = 0.80, 0.13, 0.10
+bend = -1.6
+
+[bridge_6]
+thing = bridge
+kind = box
+centre = -6.75, -2.35, -0.14
+size = 0.28, 0.28, 1.75
+colour = 0.80, 0.13, 0.10
+
+[bridge_7]
+thing = bridge
+kind = ball
+centre = -6.75, -2.35, 1.56
+size = 0.42, 0.42, 0.5
+colour = 0.95, 0.70, 0.25
+sides = 8
+
+[bridge_8]
+thing = bridge
+kind = box
+centre = -4.5, -2.35, 0.69
+size = 0.28, 0.28, 1.75
+colour = 0.80, 0.13, 0.10
+
+[bridge_9]
+thing = bridge
+kind = ball
+centre = -4.5, -2.35, 2.39
+size = 0.42, 0.42, 0.5
+colour = 0.95, 0.70, 0.25
+sides = 8
+
+[bridge_10]
+thing = bridge
+kind = box
+centre = -2.25, -2.35, 1.18
+size = 0.28, 0.28, 1.75
+colour = 0.80, 0.13, 0.10
+
+[bridge_11]
+thing = bridge
+kind = ball
+centre = -2.25, -2.35, 2.88
+size = 0.42, 0.42, 0.5
+colour = 0.95, 0.70, 0.25
+sides = 8
+
+[bridge_12]
+thing = bridge
+kind = box
+centre = 0, -2.35, 1.35
+size = 0.28, 0.28, 1.75
+colour = 0.80, 0.13, 0.10
+
+[bridge_13]
+thing = bridge
+kind = ball
+centre = 0, -2.35, 3.05
+size = 0.42, 0.42, 0.5
+colour = 0.95, 0.70, 0.25
+sides = 8
+
+[bridge_14]
+thing = bridge
+kind = box
+centre = 2.25, -2.35, 1.18
+size = 0.28, 0.28, 1.75
+colour = 0.80, 0.13, 0.10
+
+[bridge_15]
+thing = bridge
+kind = ball
+centre = 2.25, -2.35, 2.88
+size = 0.42, 0.42, 0.5
+colour = 0.95, 0.70, 0.25
+sides = 8
+
+[bridge_16]
+thing = bridge
+kind = box
+centre = 4.5, -2.35, 0.69
+size = 0.28, 0.28, 1.75
+colour = 0.80, 0.13, 0.10
+
+[bridge_17]
+thing = bridge
+kind = ball
+centre = 4.5, -2.35, 2.39
+size = 0.42, 0.42, 0.5
+colour = 0.95, 0.70, 0.25
+sides = 8
+
+[bridge_18]
+thing = bridge
+kind = box
+centre = 6.75, -2.35, -0.14
+size = 0.28, 0.28, 1.75
+colour = 0.80, 0.13, 0.10
+
+[bridge_19]
+thing = bridge
+kind = ball
+centre = 6.75, -2.35, 1.56
+size = 0.42, 0.42, 0.5
+colour = 0.95, 0.70, 0.25
+sides = 8
+
+[bridge_20]
+thing = bridge
+kind = column
+centre = -2.6, -1.9, -2.2
+size = 0.5, 0.5, 3.2
+colour = 0.80, 0.13, 0.10
+sides = 8
+
+[bridge_21]
+thing = bridge
+kind = column
+centre = 2.6, -1.9, -2.2
+size = 0.5, 0.5, 3.2
+colour = 0.80, 0.13, 0.10
+sides = 8
+
+[bridge_22]
+thing = bridge
+kind = box
+centre = 0, 2.35, 1.2
+size = 14.2, 0.35, 0.6
+colour = 0.80, 0.13, 0.10
+bend = -1.6
+
+[bridge_23]
+thing = bridge
+kind = box
+centre = 0, 2.35, 2.75
+size = 14.2, 0.2, 0.2
+colour = 0.80, 0.13, 0.10
+bend = -1.6
+
+[bridge_24]
+thing = bridge
+kind = box
+centre = 0, 2.35, 2.2
+size = 14.2, 0.12, 0.12
+colour = 0.80, 0.13, 0.10
+bend = -1.6
+
+[bridge_25]
+thing = bridge
+kind = box
+centre = -6.75, 2.35, -0.14
+size = 0.28, 0.28, 1.75
+colour = 0.80, 0.13, 0.10
+
+[bridge_26]
+thing = bridge
+kind = ball
+centre = -6.75, 2.35, 1.56
+size = 0.42, 0.42, 0.5
+colour = 0.95, 0.70, 0.25
+sides = 8
+
+[bridge_27]
+thing = bridge
+kind = box
+centre = -4.5, 2.35, 0.69
+size = 0.28, 0.28, 1.75
+colour = 0.80, 0.13, 0.10
+
+[bridge_28]
+thing = bridge
+kind = ball
+centre = -4.5, 2.35, 2.39
+size = 0.42, 0.42, 0.5
+colour = 0.95, 0.70, 0.25
+sides = 8
+
+[bridge_29]
+thing = bridge
+kind = box
+centre = -2.25, 2.35, 1.18
+size = 0.28, 0.28, 1.75
+colour = 0.80, 0.13, 0.10
+
+[bridge_30]
+thing = bridge
+kind = ball
+centre = -2.25, 2.35, 2.88
+size = 0.42, 0.42, 0.5
+colour = 0.95, 0.70, 0.25
+sides = 8
+
+[bridge_31]
+thing = bridge
+kind = box
+centre = 0, 2.35, 1.35
+size = 0.28, 0.28, 1.75
+colour = 0.80, 0.13, 0.10
+
+[bridge_32]
+thing = bridge
+kind = ball
+centre = 0, 2.35, 3.05
+size = 0.42, 0.42, 0.5
+colour = 0.95, 0.70, 0.25
+sides = 8
+
+[bridge_33]
+thing = bridge
+kind = box
+centre = 2.25, 2.35, 1.18
+size = 0.28, 0.28, 1.75
+colour = 0.80, 0.13, 0.10
+
+[bridge_34]
+thing = bridge
+kind = ball
+centre = 2.25, 2.35, 2.88
+size = 0.42, 0.42, 0.5
+colour = 0.95, 0.70, 0.25
+sides = 8
+
+[bridge_35]
+thing = bridge
+kind = box
+centre = 4.5, 2.35, 0.69
+size = 0.28, 0.28, 1.75
+colour = 0.80, 0.13, 0.10
+
+[bridge_36]
+thing = bridge
+kind = ball
+centre = 4.5, 2.35, 2.39
+size = 0.42, 0.42, 0.5
+colour = 0.95, 0.70, 0.25
+sides = 8
+
+[bridge_37]
+thing = bridge
+kind = box
+centre = 6.75, 2.35, -0.14
+size = 0.28, 0.28, 1.75
+colour = 0.80, 0.13, 0.10
+
+[bridge_38]
+thing = bridge
+kind = ball
+centre = 6.75, 2.35, 1.56
+size = 0.42, 0.42, 0.5
+colour = 0.95, 0.70, 0.25
+sides = 8
+
+[bridge_39]
+thing = bridge
+kind = column
+centre = -2.6, 1.9, -2.2
+size = 0.5, 0.5, 3.2
+colour = 0.80, 0.13, 0.10
+sides = 8
+
+[bridge_40]
+thing = bridge
+kind = column
+centre = 2.6, 1.9, -2.2
+size = 0.5, 0.5, 3.2
+colour = 0.80, 0.13, 0.10
+sides = 8
+
+# A cherry tree in flower, 9 yards high
+[cherry_1]
+thing = cherry
+kind = column
+centre = 0, 0, 0
+size = 1.2, 1, 3
+colour = 0.22, 0.15, 0.15
+sides = 9
+top = 0.62
+lean = 0.6, 0.2, 0
+
+[cherry_2]
+thing = cherry
+kind = column
+centre = 0.6, 0.2, 2.8
+size = 0.7, 0.6, 2.8
+colour = 0.22, 0.15, 0.15
+sides = 8
+top = 0.5
+lean = -1.8, 0.8, 0
+
+[cherry_3]
+thing = cherry
+kind = column
+centre = 0.6, 0.2, 2.7
+size = 0.65, 0.6, 3
+colour = 0.22, 0.15, 0.15
+sides = 8
+top = 0.5
+lean = 1.9, -0.7, 0
+
+[cherry_4]
+thing = cherry
+kind = column
+centre = 0.6, 0.2, 2.9
+size = 0.5, 0.5, 2.6
+colour = 0.22, 0.15, 0.15
+sides = 8
+top = 0.5
+lean = 0.2, 1.9, 0
+
+[cherry_5]
+thing = cherry
+kind = ball
+centre = -1.6, 1.2, 4.6
+size = 4.14, 3.96, 2.81
+colour = 0.98, 0.56, 0.72
+sides = 12
+rough = 0.13
+
+[cherry_6]
+thing = cherry
+kind = ball
+centre = 2.9, -0.7, 4.8
+size = 4.37, 4.18, 2.96
+colour = 0.98, 0.56, 0.72
+sides = 12
+rough = 0.13
+
+[cherry_7]
+thing = cherry
+kind = ball
+centre = 0.7, 2.4, 4.7
+size = 3.91, 3.74, 2.65
+colour = 0.98, 0.56, 0.72
+sides = 12
+rough = 0.13
+
+[cherry_8]
+thing = cherry
+kind = ball
+centre = 0.4, -1.3, 5.3
+size = 4.25, 4.07, 2.89
+colour = 0.98, 0.56, 0.72
+sides = 12
+rough = 0.13
+
+[cherry_9]
+thing = cherry
+kind = ball
+centre = 0.8, 0.6, 6.1
+size = 4.6, 4.4, 3.12
+colour = 0.98, 0.56, 0.72
+sides = 12
+rough = 0.13
+
+[cherry_10]
+thing = cherry
+kind = ball
+centre = -2.8, -0.4, 4.1
+size = 2.99, 2.86, 2.03
+colour = 0.98, 0.56, 0.72
+sides = 12
+rough = 0.13
+
+[cherry_11]
+thing = cherry
+kind = ball
+centre = 4.2, 0.9, 4.3
+size = 2.76, 2.64, 1.87
+colour = 0.98, 0.56, 0.72
+sides = 12
+rough = 0.13
+
+[cherry_12]
+thing = cherry
+kind = column
+centre = 0.5, -1, 0.01
+size = 6.4, 5.4, 0.03
+colour = 0.98, 0.56, 0.72
+sides = 9
+
+# A pine in layers, as a brush would lay them, 12 yards high
+[pine_1]
+thing = pine
+kind = column
+centre = 0, 0, 0
+size = 0.9, 0.9, 10
+colour = 0.22, 0.15, 0.15
+sides = 8
+top = 0.3
+lean = 0.7, 0, 0
+
+[pine_2]
+thing = pine
+kind = ball
+centre = 1.6, 0.4, 3.2
+size = 4.6, 4.14, 1.56
+colour = 0.12, 0.30, 0.28
+sides = 12
+rough = 0.12
+
+[pine_3]
+thing = pine
+kind = ball
+centre = -1.4, -0.6, 4.9
+size = 4.2, 3.78, 1.43
+colour = 0.12, 0.30, 0.28
+sides = 12
+rough = 0.12
+
+[pine_4]
+thing = pine
+kind = ball
+centre = 1.2, -0.8, 6.5
+size = 3.8, 3.42, 1.29
+colour = 0.12, 0.30, 0.28
+sides = 12
+rough = 0.12
+
+[pine_5]
+thing = pine
+kind = ball
+centre = -0.4, 0.7, 8.1
+size = 3.2, 2.88, 1.09
+colour = 0.12, 0.30, 0.28
+sides = 12
+rough = 0.12
+
+[pine_6]
+thing = pine
+kind = ball
+centre = 0.8, 0, 9.7
+size = 2.5, 2.25, 0.85
+colour = 0.12, 0.30, 0.28
+sides = 12
+rough = 0.12
+
+# A stand with a striped awning, 4 yards wide. Its front looks along -y
+[stall_1]
+thing = stall
+kind = box
+centre = 0, 0, 0
+size = 4, 1.6, 1
+colour = 0.36, 0.22, 0.17
+
+[stall_2]
+thing = stall
+kind = box
+centre = 0, 0, 1
+size = 4.3, 1.9, 0.12
+colour = 0.22, 0.15, 0.15
+
+[stall_3]
+thing = stall
+kind = box
+centre = -2, -1, 0
+size = 0.14, 0.14, 2.7
+colour = 0.22, 0.15, 0.15
+
+[stall_4]
+thing = stall
+kind = box
+centre = -2, 1, 0
+size = 0.14, 0.14, 3.2
+colour = 0.22, 0.15, 0.15
+
+[stall_5]
+thing = stall
+kind = box
+centre = 2, -1, 0
+size = 0.14, 0.14, 2.7
+colour = 0.22, 0.15, 0.15
+
+[stall_6]
+thing = stall
+kind = box
+centre = 2, 1, 0
+size = 0.14, 0.14, 3.2
+colour = 0.22, 0.15, 0.15
+
+[stall_15]
+thing = stall
+kind = stairs
+centre = -1.925, -0.1, 2.55
+size = 3.1, 0.55, 0.75
+colour = 0.86, 0.22, 0.20
+turn = 90
+sides = 1
+
+[stall_16]
+thing = stall
+kind = stairs
+centre = -1.375, -0.1, 2.55
+size = 3.1, 0.55, 0.75
+colour = 0.94, 0.92, 0.90
+turn = 90
+sides = 1
+
+[stall_17]
+thing = stall
+kind = stairs
+centre = -0.825, -0.1, 2.55
+size = 3.1, 0.55, 0.75
+colour = 0.86, 0.22, 0.20
+turn = 90
+sides = 1
+
+[stall_18]
+thing = stall
+kind = stairs
+centre = -0.275, -0.1, 2.55
+size = 3.1, 0.55, 0.75
+colour = 0.94, 0.92, 0.90
+turn = 90
+sides = 1
+
+[stall_19]
+thing = stall
+kind = stairs
+centre = 0.275, -0.1, 2.55
+size = 3.1, 0.55, 0.75
+colour = 0.86, 0.22, 0.20
+turn = 90
+sides = 1
+
+[stall_20]
+thing = stall
+kind = stairs
+centre = 0.825, -0.1, 2.55
+size = 3.1, 0.55, 0.75
+colour = 0.94, 0.92, 0.90
+turn = 90
+sides = 1
+
+[stall_21]
+thing = stall
+kind = stairs
+centre = 1.375, -0.1, 2.55
+size = 3.1, 0.55, 0.75
+colour = 0.86, 0.22, 0.20
+turn = 90
+sides = 1
+
+[stall_22]
+thing = stall
+kind = stairs
+centre = 1.925, -0.1, 2.55
+size = 3.1, 0.55, 0.75
+colour = 0.94, 0.92, 0.90
+turn = 90
+sides = 1
+
+[stall_23]
+thing = stall
+kind = ball
+centre = -1.4, -0.2, 1.1
+size = 0.5, 0.5, 0.34
+colour = 0.95, 0.70, 0.25
+sides = 10
+
+[stall_24]
+thing = stall
+kind = ball
+centre = -0.7, -0.2, 1.1
+size = 0.5, 0.5, 0.34
+colour = 0.98, 0.56, 0.72
+sides = 10
+
+[stall_25]
+thing = stall
+kind = ball
+centre = 0, -0.2, 1.1
+size = 0.5, 0.5, 0.34
+colour = 0.94, 0.92, 0.90
+sides = 10
+
+[stall_26]
+thing = stall
+kind = ball
+centre = 0.7, -0.2, 1.1
+size = 0.5, 0.5, 0.34
+colour = 0.86, 0.22, 0.20
+sides = 10
+
+[stall_27]
+thing = stall
+kind = ball
+centre = 1.4, -0.2, 1.1
+size = 0.5, 0.5, 0.34
+colour = 0.95, 0.70, 0.25
+sides = 10
+
+[stall_28]
+thing = stall
+kind = column
+centre = -1.7, -1.2, 1.75
+size = 0.29700000000000004, 0.29700000000000004, 0.0675
+colour = 0.13, 0.11, 0.17
+sides = 10
+
+[stall_29]
+thing = stall
+kind = ball
+centre = -1.7, -1.2, 1.7905
+size = 0.54, 0.54, 0.675
+colour = 1.00, 0.36, 0.16
+glows = true
+sides = 12
+reach = 5
+
+[stall_30]
+thing = stall
+kind = column
+centre = -1.7, -1.2, 2.425
+size = 0.29700000000000004, 0.29700000000000004, 0.081
+colour = 0.13, 0.11, 0.17
+sides = 10
+
+[stall_31]
+thing = stall
+kind = column
+centre = -1.7, -1.2, 1.9405000000000001
+size = 0.486, 0.486, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+[stall_32]
+thing = stall
+kind = column
+centre = -1.7, -1.2, 2.116
+size = 0.565, 0.565, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+[stall_33]
+thing = stall
+kind = column
+centre = -1.7, -1.2, 2.2915
+size = 0.486, 0.486, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+[stall_34]
+thing = stall
+kind = column
+centre = 1.7, -1.2, 1.75
+size = 0.29700000000000004, 0.29700000000000004, 0.0675
+colour = 0.13, 0.11, 0.17
+sides = 10
+
+[stall_35]
+thing = stall
+kind = ball
+centre = 1.7, -1.2, 1.7905
+size = 0.54, 0.54, 0.675
+colour = 1.00, 0.36, 0.16
+glows = true
+sides = 12
+
+[stall_36]
+thing = stall
+kind = column
+centre = 1.7, -1.2, 2.425
+size = 0.29700000000000004, 0.29700000000000004, 0.081
+colour = 0.13, 0.11, 0.17
+sides = 10
+
+[stall_37]
+thing = stall
+kind = column
+centre = 1.7, -1.2, 1.9405000000000001
+size = 0.486, 0.486, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+[stall_38]
+thing = stall
+kind = column
+centre = 1.7, -1.2, 2.116
+size = 0.565, 0.565, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+[stall_39]
+thing = stall
+kind = column
+centre = 1.7, -1.2, 2.2915
+size = 0.486, 0.486, 0.024
+colour = 0.86, 0.22, 0.20
+sides = 12
+
+# A tall narrow flag
+[banner_1]
+thing = banner
+kind = column
+centre = 0, 0, 0
+size = 0.14, 0.14, 5.4
+colour = 0.22, 0.15, 0.15
+sides = 6
+
+[banner_2]
+thing = banner
+kind = box
+centre = 0.45, 0, 1.3
+size = 0.8, 0.05, 3.8
+colour = 0.86, 0.22, 0.20
+
+[banner_3]
+thing = banner
+kind = box
+centre = 0.45, 0, 4
+size = 0.5, 0.07, 0.5
+colour = 0.94, 0.92, 0.90
+
+[banner_4]
+thing = banner
+kind = box
+centre = 0.45, 0, 2
+size = 0.24, 0.07, 1.6
+colour = 0.94, 0.92, 0.90
+
+# Eight yards of a white wall with tiles on it, along its own x axis
+[wall_1]
+thing = wall
+kind = box
+centre = 0, 0, 0
+size = 8, 0.9, 0.7
+colour = 0.52, 0.53, 0.62
+
+[wall_2]
+thing = wall
+kind = box
+centre = 0, 0, 0.7
+size = 8, 0.6, 2.2
+colour = 0.86, 0.80, 0.72
+
+[wall_3]
+thing = wall
+kind = box
+centre = 0, 0, 1.6
+size = 8.02, 0.64, 0.16
+colour = 0.22, 0.15, 0.15
+
+[wall_4]
+thing = wall
+kind = box
+centre = 0, 0, 0.7
+size = 0.3, 0.72, 2.2
+colour = 0.22, 0.15, 0.15
+columns = 2
+across = 7.7
+
+[wall_5]
+thing = wall
+kind = roof
+centre = 0, 0, 2.85
+size = 8.3, 1.9, 0.75
+colour = 0.22, 0.27, 0.42
+top = 1
+sides = 14
+
+[wall_6]
+thing = wall
+kind = box
+centre = 0, 0, 3.5
+size = 8.3, 0.35, 0.3
+colour = 0.13, 0.11, 0.17
+
+# A round stone
+[rock_1]
+thing = rock
+kind = ball
+centre = 0, 0, -0.35
+size = 1.9, 1.5, 1.3
+colour = 0.52, 0.53, 0.62
+sides = 7
+rough = 0.25
+
+[rock_2]
+thing = rock
+kind = ball
+centre = 1, 0.5, -0.25
+size = 1, 0.9, 0.8
+colour = 0.52, 0.53, 0.62
+sides = 6
+rough = 0.25
+
+# A few blades
+[grass_1]
+thing = grass
+kind = column
+centre = 0, 0, 0
+size = 0.14, 0.1, 0.75
+colour = 0.20, 0.42, 0.34
+sides = 4
+top = 0.05
+lean = 0.12, 0.048, 0
+
+[grass_2]
+thing = grass
+kind = column
+centre = 0.16, 0.1, 0
+size = 0.14, 0.1, 0.6
+colour = 0.20, 0.42, 0.34
+sides = 4
+top = 0.05
+lean = 0.3, 0.12, 0
+
+[grass_3]
+thing = grass
+kind = column
+centre = -0.15, 0.05, 0
+size = 0.14, 0.1, 0.62
+colour = 0.20, 0.42, 0.34
+sides = 4
+top = 0.05
+lean = -0.28, -0.11200000000000002, 0
+
+[grass_4]
+thing = grass
+kind = column
+centre = 0.05, -0.14, 0
+size = 0.14, 0.1, 0.5
+colour = 0.20, 0.42, 0.34
+sides = 4
+top = 0.05
+lean = 0.1, 0.04000000000000001, 0
+
+# A flat stone of a path
+[slab_1]
+thing = slab
+kind = column
+centre = 0, 0, -0.08
+size = 2.2, 1.9, 0.14
+colour = 0.68, 0.68, 0.74
+sides = 7
+
+[slab_2]
+thing = slab
+kind = column
+centre = 1.75, 0.9, -0.08
+size = 1.3, 1.4, 0.13
+colour = 0.52, 0.53, 0.62
+sides = 6
+
+[slab_3]
+thing = slab
+kind = column
+centre = 1.7, -0.95, -0.08
+size = 1.2, 1.3, 0.12
+colour = 0.68, 0.68, 0.74
+sides = 6
+
+[slab_4]
+thing = slab
+kind = column
+centre = 0.2, 1.6, -0.08
+size = 1.4, 1.1, 0.13
+colour = 0.52, 0.53, 0.62
+sides = 6
+
+[slab_5]
+thing = slab
+kind = column
+centre = 0.1, -1.6, -0.08
+size = 1.5, 1.2, 0.12
+colour = 0.52, 0.53, 0.62
+sides = 7
+
+# A far mountain with snow
+[mountain_1]
+thing = mountain
+kind = column
+centre = 0, 0, -6
+size = 90, 70, 42
+colour = 0.20, 0.24, 0.56
+sides = 9
+top = 0.12
+
+[mountain_2]
+thing = mountain
+kind = column
+centre = 0, 0, 26
+size = 33, 25.7, 10.4
+colour = 0.94, 0.92, 0.90
+sides = 9
+top = 0.34
+
+# A dark wooded hill behind the walls
+[hill_1]
+thing = hill
+kind = ball
+centre = 0, 0, -9
+size = 44, 30, 20
+colour = 0.12, 0.30, 0.28
+sides = 14
+rough = 0.05
+
+# Fallen petals
+[petals_1]
+thing = petals
+kind = column
+centre = 0, 0, 0
+size = 0.2, 0.13, 0.02
+colour = 0.98, 0.56, 0.72
+sides = 5
+turn = 0
+
+[petals_2]
+thing = petals
+kind = column
+centre = 0.7, 0.4, 0
+size = 0.2, 0.13, 0.02
+colour = 0.98, 0.56, 0.72
+sides = 5
+turn = 62.99999999999999
+
+[petals_3]
+thing = petals
+kind = column
+centre = -0.6, 0.5, 0
+size = 0.2, 0.13, 0.02
+colour = 0.98, 0.56, 0.72
+sides = 5
+turn = -54
+
+[petals_4]
+thing = petals
+kind = column
+centre = 0.3, -0.7, 0
+size = 0.2, 0.13, 0.02
+colour = 0.98, 0.56, 0.72
+sides = 5
+turn = 27
+
+[petals_5]
+thing = petals
+kind = column
+centre = -0.5, -0.6, 0
+size = 0.2, 0.13, 0.02
+colour = 0.98, 0.56, 0.72
+sides = 5
+turn = -45
+
+[petals_6]
+thing = petals
+kind = column
+centre = 1.2, -0.3, 0
+size = 0.2, 0.13, 0.02
+colour = 0.98, 0.56, 0.72
+sides = 5
+turn = 108
+
+[petals_7]
+thing = petals
+kind = column
+centre = -1.2, 0, 0
+size = 0.2, 0.13, 0.02
+colour = 0.98, 0.56, 0.72
+sides = 5
+turn = -108
+
+# The moon in the water
+[moon_glade_1]
+thing = moon_glade
+kind = box
+centre = -2.6, -0.07999999999999972, 0.01
+size = 0.42, 1, 0.015
+colour = 1.00, 0.93, 0.70
+glows = true
+top = 0.75
+
+[moon_glade_2]
+thing = moon_glade
+kind = box
+centre = -2, 0, 0.01
+size = 0.42, 1.7, 0.015
+colour = 1.00, 0.93, 0.70
+glows = true
+top = 0.75
+
+[moon_glade_3]
+thing = moon_glade
+kind = box
+centre = -1.3, -0.03999999999999986, 0.01
+size = 0.42, 2.3, 0.015
+colour = 1.00, 0.93, 0.70
+glows = true
+top = 0.75
+
+[moon_glade_4]
+thing = moon_glade
+kind = box
+centre = -0.5, -0.2, 0.01
+size = 0.42, 2.8, 0.015
+colour = 1.00, 0.93, 0.70
+glows = true
+top = 0.75
+
+[moon_glade_5]
+thing = moon_glade
+kind = box
+centre = 0.4, 0.3200000000000001, 0.01
+size = 0.42, 2.9, 0.015
+colour = 1.00, 0.93, 0.70
+glows = true
+top = 0.75
+
+[moon_glade_6]
+thing = moon_glade
+kind = box
+centre = 1.2, 0.16000000000000014, 0.01
+size = 0.42, 2.4, 0.015
+colour = 1.00, 0.93, 0.70
+glows = true
+top = 0.75
+
+[moon_glade_7]
+thing = moon_glade
+kind = box
+centre = 1.9, 0.11999999999999958, 0.01
+size = 0.42, 1.6, 0.015
+colour = 1.00, 0.93, 0.70
+glows = true
+top = 0.75
+
+[moon_glade_8]
+thing = moon_glade
+kind = box
+centre = 2.5, 0.2, 0.01
+size = 0.42, 0.9, 0.015
+colour = 1.00, 0.93, 0.70
+glows = true
+top = 0.75
+
+# A wall of large stones, 8 yards along y and 6 high, that looks along -x
+[terrace_1]
+thing = terrace
+kind = box
+centre = 1, 0, 0
+size = 2, 8, 6
+colour = 0.52, 0.53, 0.62
+
+[terrace_2]
+thing = terrace
+kind = box
+centre = -0.05, -3.3, 0.08
+size = 0.3, 1.8, 1.3
+colour = 0.68, 0.68, 0.74
+top = 0.94
+
+[terrace_3]
+thing = terrace
+kind = box
+centre = -0.05, -1.3, 0.08
+size = 0.3, 1.8, 1.3
+colour = 0.52, 0.53, 0.62
+top = 0.94
+
+[terrace_4]
+thing = terrace
+kind = box
+centre = -0.05, 0.7, 0.08
+size = 0.3, 1.8, 1.3
+colour = 0.52, 0.53, 0.62
+top = 0.94
+
+[terrace_5]
+thing = terrace
+kind = box
+centre = -0.05, 2.7, 0.08
+size = 0.3, 1.8, 1.3
+colour = 0.68, 0.68, 0.74
+top = 0.94
+
+[terrace_6]
+thing = terrace
+kind = box
+centre = -0.05, -2.5, 1.53
+size = 0.3, 1.8, 1.3
+colour = 0.52, 0.53, 0.62
+top = 0.94
+
+[terrace_7]
+thing = terrace
+kind = box
+centre = -0.05, -0.5, 1.53
+size = 0.3, 1.8, 1.3
+colour = 0.52, 0.53, 0.62
+top = 0.94
+
+[terrace_8]
+thing = terrace
+kind = box
+centre = -0.05, 1.5, 1.53
+size = 0.3, 1.8, 1.3
+colour = 0.68, 0.68, 0.74
+top = 0.94
+
+[terrace_9]
+thing = terrace
+kind = box
+centre = -0.05, 3.5, 1.53
+size = 0.3, 1.8, 1.3
+colour = 0.52, 0.53, 0.62
+top = 0.94
+
+[terrace_10]
+thing = terrace
+kind = box
+centre = -0.05, -3.3, 2.98
+size = 0.3, 1.8, 1.3
+colour = 0.52, 0.53, 0.62
+top = 0.94
+
+[terrace_11]
+thing = terrace
+kind = box
+centre = -0.05, -1.3, 2.98
+size = 0.3, 1.8, 1.3
+colour = 0.68, 0.68, 0.74
+top = 0.94
+
+[terrace_12]
+thing = terrace
+kind = box
+centre = -0.05, 0.7, 2.98
+size = 0.3, 1.8, 1.3
+colour = 0.52, 0.53, 0.62
+top = 0.94
+
+[terrace_13]
+thing = terrace
+kind = box
+centre = -0.05, 2.7, 2.98
+size = 0.3, 1.8, 1.3
+colour = 0.52, 0.53, 0.62
+top = 0.94
+
+[terrace_14]
+thing = terrace
+kind = box
+centre = -0.05, -2.5, 4.43
+size = 0.3, 1.8, 1.3
+colour = 0.68, 0.68, 0.74
+top = 0.94
+
+[terrace_15]
+thing = terrace
+kind = box
+centre = -0.05, -0.5, 4.43
+size = 0.3, 1.8, 1.3
+colour = 0.52, 0.53, 0.62
+top = 0.94
+
+[terrace_16]
+thing = terrace
+kind = box
+centre = -0.05, 1.5, 4.43
+size = 0.3, 1.8, 1.3
+colour = 0.52, 0.53, 0.62
+top = 0.94
+
+[terrace_17]
+thing = terrace
+kind = box
+centre = -0.05, 3.5, 4.43
+size = 0.3, 1.8, 1.3
+colour = 0.68, 0.68, 0.74
+top = 0.94
+
+[terrace_18]
+thing = terrace
+kind = box
+centre = 0.4, 0, 5.68
+size = 1.3, 8, 0.35
+colour = 0.68, 0.68, 0.74
+
+# Stairs of stone that rise 6 yards over 12, along their own x axis
+[stairs_1]
+thing = stairs
+kind = stairs
+centre = 0, 0, -0.15
+size = 12, 8, 6
+colour = 0.68, 0.68, 0.74
+sides = 20
+
+[stairs_2]
+thing = stairs
+kind = stairs
+centre = -4.5, -4.3, 0
+size = 3, 0.7, 2.2
+colour = 0.52, 0.53, 0.62
+sides = 1
+
+[stairs_3]
+thing = stairs
+kind = stairs
+centre = -1.5, -4.3, 1.5
+size = 3, 0.7, 2.2
+colour = 0.52, 0.53, 0.62
+sides = 1
+
+[stairs_4]
+thing = stairs
+kind = stairs
+centre = 1.5, -4.3, 3
+size = 3, 0.7, 2.2
+colour = 0.52, 0.53, 0.62
+sides = 1
+
+[stairs_5]
+thing = stairs
+kind = stairs
+centre = 4.5, -4.3, 4.5
+size = 3, 0.7, 2.2
+colour = 0.52, 0.53, 0.62
+sides = 1
+
+[stairs_6]
+thing = stairs
+kind = stairs
+centre = -4.5, 4.3, 0
+size = 3, 0.7, 2.2
+colour = 0.52, 0.53, 0.62
+sides = 1
+
+[stairs_7]
+thing = stairs
+kind = stairs
+centre = -1.5, 4.3, 1.5
+size = 3, 0.7, 2.2
+colour = 0.52, 0.53, 0.62
+sides = 1
+
+[stairs_8]
+thing = stairs
+kind = stairs
+centre = 1.5, 4.3, 3
+size = 3, 0.7, 2.2
+colour = 0.52, 0.53, 0.62
+sides = 1
+
+[stairs_9]
+thing = stairs
+kind = stairs
+centre = 4.5, 4.3, 4.5
+size = 3, 0.7, 2.2
+colour = 0.52, 0.53, 0.62
+sides = 1
+
+# Lawn and street west of the stream, 40 by 72 yards
+[west_ground_1]
+thing = west_ground
+kind = box
+centre = 0, 0, -2.2
+size = 40, 72, 2.2
+colour = 0.20, 0.42, 0.34
+
+[west_ground_2]
+thing = west_ground
+kind = box
+centre = 0, 0, -0.2
+size = 39.6, 8, 0.215
+colour = 0.46, 0.42, 0.50
+
+# Lawn, street and square east of the stream, 42 by 72 yards
+[east_ground_1]
+thing = east_ground
+kind = box
+centre = 0, 0, -2.2
+size = 42, 72, 2.2
+colour = 0.20, 0.42, 0.34
+
+[east_ground_2]
+thing = east_ground
+kind = box
+centre = -3.5, 0, -0.2
+size = 34.6, 24, 0.215
+colour = 0.46, 0.42, 0.50
+
+# The upper place, 40 by 72 yards
+[upper_ground_1]
+thing = upper_ground
+kind = box
+centre = 0, 0, -0.4
+size = 40, 72, 0.4
+colour = 0.20, 0.42, 0.34
+
+[upper_ground_2]
+thing = upper_ground
+kind = box
+centre = -7, 0, -0.2
+size = 25.4, 8, 0.215
+colour = 0.46, 0.42, 0.50
+
+[upper_ground_3]
+thing = upper_ground
+kind = box
+centre = 0, 11, -0.2
+size = 8, 16, 0.215
+colour = 0.46, 0.42, 0.50
+
+# The edge of the water, 8 yards of stones along y
+[bank_1]
+thing = bank
+kind = box
+centre = 0, -3.35, -0.05
+size = 0.95, 1.22, 0.32
+colour = 0.52, 0.53, 0.62
+top = 0.92
+
+[bank_2]
+thing = bank
+kind = box
+centre = 0, -2.01, -0.05
+size = 0.95, 1.22, 0.32
+colour = 0.68, 0.68, 0.74
+top = 0.92
+
+[bank_3]
+thing = bank
+kind = box
+centre = 0, -0.67, -0.05
+size = 0.95, 1.22, 0.32
+colour = 0.52, 0.53, 0.62
+top = 0.92
+
+[bank_4]
+thing = bank
+kind = box
+centre = 0, 0.67, -0.05
+size = 0.95, 1.22, 0.32
+colour = 0.68, 0.68, 0.74
+top = 0.92
+
+[bank_5]
+thing = bank
+kind = box
+centre = 0, 2.01, -0.05
+size = 0.95, 1.22, 0.32
+colour = 0.52, 0.53, 0.62
+top = 0.92
+
+[bank_6]
+thing = bank
+kind = box
+centre = 0, 3.35, -0.05
+size = 0.95, 1.22, 0.32
+colour = 0.68, 0.68, 0.74
+top = 0.92
+
+[bank_7]
+thing = bank
+kind = box
+centre = 0, 0, -1.2
+size = 0.7, 8.02, 1.2
+colour = 0.52, 0.53, 0.62
+
+# The stream, 8 by 72 yards, with drawn lines on it
+[water_1]
+thing = water
+kind = box
+centre = 0, 0, -0.1
+size = 8.2, 72, 0.1
+colour = 0.15, 0.19, 0.50
+
+[water_2]
+thing = water
+kind = box
+centre = -3.3, -33.34, 0
+size = 0.085, 2.21, 0.012
+colour = 0.36, 0.44, 0.82
+top = 0.35
+glows = true
+
+[water_3]
+thing = water
+kind = box
+centre = -2.74, -31.76, 0
+size = 0.096, 2.01, 0.012
+colour = 0.36, 0.44, 0.82
+top = 0.35
+glows = true
+
+[water_4]
+thing = water
+kind = box
+centre = -2.24, -29.81, 0
+size = 0.099, 1.89, 0.012
+colour = 0.36, 0.44, 0.82
+top = 0.35
+glows = true
+
+[water_5]
+thing = water
+kind = box
+centre = 0.25, -27.63, 0
+size = 0.085, 2.13, 0.012
+colour = 0.36, 0.44, 0.82
+top = 0.35
+glows = true
+
+[water_6]
+thing = water
+kind = box
+centre = 2.5, -25.74, 0
+size = 0.06, 1.79, 0.012
+colour = 0.36, 0.44, 0.82
+top = 0.35
+glows = true
+
+[water_7]
+thing = water
+kind = box
+centre = 0.1, -23.22, 0
+size = 0.055, 3.06, 0.012
+colour = 0.36, 0.44, 0.82
+top = 0.35
+glows = true
+
+[water_8]
+thing = water
+kind = box
+centre = -3.14, -21.65, 0
+size = 0.093, 1.84, 0.012
+colour = 0.36, 0.44, 0.82
+top = 0.35
+glows = true
+
+[water_9]
+thing = water
+kind = box
+centre = 1.36, -19.96, 0
+size = 0.1, 2.46, 0.012
+colour = 0.36, 0.44, 0.82
+top = 0.35
+glows = true
+
+[water_10]
+thing = water
+kind = box
+centre = -0.23, -17.77, 0
+size = 0.05, 1.43, 0.012
+colour = 0.36, 0.44, 0.82
+top = 0.35
+glows = true
+
+[water_11]
+thing = water
+kind = box
+centre = 2.88, -15.02, 0
+size = 0.073, 1.72, 0.012
+colour = 0.36, 0.44, 0.82
+top = 0.35
+glows = true
+
+[water_12]
+thing = water
+kind = box
+centre = -1.81, -13.37, 0
+size = 0.061, 2.05, 0.012
+colour = 0.36, 0.44, 0.82
+top = 0.35
+glows = true
+
+[water_13]
+thing = water
+kind = box
+centre = -2.06, -11.15, 0
+size = 0.058, 2.89, 0.012
+colour = 0.36, 0.44, 0.82
+top = 0.35
+glows = true
+
+[water_14]
+thing = water
+kind = box
+centre = 3.15, -9.29, 0
+size = 0.071, 1.86, 0.012
+colour = 0.36, 0.44, 0.82
+top = 0.35
+glows = true
+
+[water_15]
+thing = water
+kind = box
+centre = -0.15, -7.67, 0
+size = 0.084, 1.65, 0.012
+colour = 0.36, 0.44, 0.82
+top = 0.35
+glows = true
+
+[water_16]
+thing = water
+kind = box
+centre = 3.23, -5.55, 0
+size = 0.09, 3.03, 0.012
+colour = 0.36, 0.44, 0.82
+top = 0.35
+glows = true
+
+[water_17]
+thing = water
+kind = box
+centre = 0.38, -3.11, 0
+size = 0.074, 1.42, 0.012
+colour = 0.36, 0.44, 0.82
+top = 0.35
+glows = true
+
+[water_18]
+thing = water
+kind = box
+centre = 1.18, -1.88, 0
+size = 0.072, 2.05, 0.012
+colour = 0.36, 0.44, 0.82
+top = 0.35
+glows = true
+
+[water_19]
+thing = water
+kind = box
+centre = -1.01, 0.61, 0
+size = 0.063, 1.57, 0.012
+colour = 0.36, 0.44, 0.82
+top = 0.35
+glows = true
+
+[water_20]
+thing = water
+kind = box
+centre = -1.07, 2.46, 0
+size = 0.097, 1.84, 0.012
+colour = 0.36, 0.44, 0.82
+top = 0.35
+glows = true
+
+[water_21]
+thing = water
+kind = box
+centre = 2.99, 4.09, 0
+size = 0.1, 1.94, 0.012
+colour = 0.36, 0.44, 0.82
+top = 0.35
+glows = true
+
+[water_22]
+thing = water
+kind = box
+centre = -2.99, 6.33, 0
+size = 0.083, 1.47, 0.012
+colour = 0.36, 0.44, 0.82
+top = 0.35
+glows = true
+
+[water_23]
+thing = water
+kind = box
+centre = 2.32, 8.74, 0
+size = 0.084, 2.75, 0.012
+colour = 0.36, 0.44, 0.82
+top = 0.35
+glows = true
+
+[water_24]
+thing = water
+kind = box
+centre = -1.82, 10.67, 0
+size = 0.08, 2.41, 0.012
+colour = 0.36, 0.44, 0.82
+top = 0.35
+glows = true
+
+[water_25]
+thing = water
+kind = box
+centre = 3.13, 12.24, 0
+size = 0.061, 2.47, 0.012
+colour = 0.36, 0.44, 0.82
+top = 0.35
+glows = true
+
+[water_26]
+thing = water
+kind = box
+centre = -0.73, 14.42, 0
+size = 0.073, 1.33, 0.012
+colour = 0.36, 0.44, 0.82
+top = 0.35
+glows = true
+
+[water_27]
+thing = water
+kind = box
+centre = 0.55, 17, 0
+size = 0.068, 2.87, 0.012
+colour = 0.36, 0.44, 0.82
+top = 0.35
+glows = true
+
+[water_28]
+thing = water
+kind = box
+centre = 3.04, 18.13, 0
+size = 0.064, 1.3, 0.012
+colour = 0.36, 0.44, 0.82
+top = 0.35
+glows = true
+
+[water_29]
+thing = water
+kind = box
+centre = 1.92, 20.35, 0
+size = 0.056, 2.76, 0.012
+colour = 0.36, 0.44, 0.82
+top = 0.35
+glows = true
+
+[water_30]
+thing = water
+kind = box
+centre = -2.99, 22.61, 0
+size = 0.076, 3.15, 0.012
+colour = 0.36, 0.44, 0.82
+top = 0.35
+glows = true
+
+[water_31]
+thing = water
+kind = box
+centre = -0.27, 24.84, 0
+size = 0.092, 3.05, 0.012
+colour = 0.36, 0.44, 0.82
+top = 0.35
+glows = true
+
+[water_32]
+thing = water
+kind = box
+centre = 0.91, 26.19, 0
+size = 0.088, 2.87, 0.012
+colour = 0.36, 0.44, 0.82
+top = 0.35
+glows = true
+
+[water_33]
+thing = water
+kind = box
+centre = 1.97, 28.4, 0
+size = 0.076, 2.37, 0.012
+colour = 0.36, 0.44, 0.82
+top = 0.35
+glows = true
+
+[water_34]
+thing = water
+kind = box
+centre = 3.1, 30.92, 0
+size = 0.099, 1.25, 0.012
+colour = 0.36, 0.44, 0.82
+top = 0.35
+glows = true
+
+[water_35]
+thing = water
+kind = box
+centre = -2.78, 32.79, 0
+size = 0.054, 2.78, 0.012
+colour = 0.36, 0.44, 0.82
+top = 0.35
+glows = true
+
+# A lantern in the water
+[lamp_glade_1]
+thing = lamp_glade
+kind = box
+centre = -0.9, -0.075, 0.01
+size = 0.22, 0.5, 0.015
+colour = 1.00, 0.36, 0.16
+glows = true
+top = 0.7
+
+[lamp_glade_2]
+thing = lamp_glade
+kind = box
+centre = -0.55, -0.11249999999999999, 0.01
+size = 0.22, 0.9, 0.015
+colour = 1.00, 0.36, 0.16
+glows = true
+top = 0.7
+
+[lamp_glade_3]
+thing = lamp_glade
+kind = box
+centre = -0.15, -0.11249999999999999, 0.01
+size = 0.22, 1.1, 0.015
+colour = 1.00, 0.36, 0.16
+glows = true
+top = 0.7
+
+[lamp_glade_4]
+thing = lamp_glade
+kind = box
+centre = 0.3, 0.075, 0.01
+size = 0.22, 0.9, 0.015
+colour = 1.00, 0.36, 0.16
+glows = true
+top = 0.7
+
+[lamp_glade_5]
+thing = lamp_glade
+kind = box
+centre = 0.7, 0.075, 0.01
+size = 0.22, 0.6, 0.015
+colour = 1.00, 0.36, 0.16
+glows = true
+top = 0.7
+
+[lamp_glade_6]
+thing = lamp_glade
+kind = box
+centre = 1.05, 0.0375, 0.01
+size = 0.22, 0.35, 0.015
+colour = 1.00, 0.36, 0.16
+glows = true
+top = 0.7

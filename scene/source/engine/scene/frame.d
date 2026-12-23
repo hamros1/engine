@@ -84,6 +84,9 @@ struct Sky
     Vec3[6] bands;
     float fogStart = 0, fogEnd = 1;     /// in yards
     float ink = 0;                      /// width of the outlines in pixels of a picture 900 high. Above 0 the light falls in two hard tones
+    bool night;                         /// the light in the sky is a moon, and there are stars. Only drawn with ink
+    Vec3 lampLight;
+    const(Vec4)[] lamps;                /// where each is, and how far it lights
 }
 
 /// What fills a texture that the model leaves open, such as the skin of a body.

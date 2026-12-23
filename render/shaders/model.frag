@@ -20,7 +20,7 @@ void main()
         result = vec4(vec3(looks.x > 1.5 ? step(-0.25, light) : 0.0), colour.a);
         return;
     }
-    vec3 shown = looks.x > 0.5 ? colour.rgb : lit(colour.rgb, normal);
+    vec3 shown = looks.x > 0.5 ? colour.rgb : lit(colour.rgb, normal, place);
     if (fog.w > 0.0 && looks.w >= 0.0 && looks.x < 0.5)
     {
         // A hard bright edge on a body, on the side of the sun.

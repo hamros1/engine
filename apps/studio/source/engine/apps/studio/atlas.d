@@ -51,8 +51,10 @@ final class Atlas
         if (auto known = number in places)
             return *known;
         const scene = at(number).load!SceneryTables;
-        auto place = scene.scenery.length ? placeOf(renderer, files, collisionOf(number), scene.scenery) : showCollision(renderer, collisionOf(number));
-        place.sky = scene.daylight.length ? scene.daylight[0].sky : skyOf(files);
+        auto place = scene.scenery.length || scene.things.length ? placeOf(renderer, files, collisionOf(number), scene)
+            : showCollision(renderer, collisionOf(number));
+        if (!scene.daylight.length)
+            place.sky = skyOf(files);
         return places[number] = place;
     }
 

@@ -12,6 +12,7 @@ Hit numbers of our own, drawn by code: a blow's share of all health decides how 
 **Both melees again, "setup, then burst"** ([PLANS §16](PLANS.md#16-page-both-melees-setup-and-then-burst-agreed-on-22-december-2026)): 11 buttons each, weaker small attacks, one real stun each, and great blows that count twice on whoever is stunned or thrown. To be played. 
 **Trading cooldowns, and longer duels** ([PLANS §17](PLANS.md#17-page-trading-cooldowns-and-longer-duels-agreed-on-22-december-2026)): one way out of a stun for each spec, every 40 s; no shield can be raised in a stun; three marks at the enemy's frame; half as much health again. To be played. Between computer players the living weapon's melee wins 72 of 160 fights and the machine's 40. Both lose nearly all to the curse user and to both supports, whose numbers are still the old ones.
 **The psychic caster made again** ([PLANS §18](PLANS.md#18-page-the-psychic-caster-setup-and-then-burst-written-on-the-night-of-22-december-2026-while-the-user-was-away)): five pieces of rubble around the body, Grip and then Meteor, Gravity, Swap with a feint, and six talents. The cut and the numbers are ours, made while the user was away. To be played. Between computer players it wins about 39 of 160.
+**The first village, Tomoshibi** ([PLANS §20](PLANS.md#20-page-the-first-village-tomoshibi-written-on-the-night-of-22-december-2026-while-the-user-was-away)): people come and go on the server, the client changes its map, and a night village with lanterns, a huge moon, a gate and a shrine is drawn by code. To be looked at. How it looks was chosen by us.
 **New features rest** (the user, 22 December 2026) until two specs are fun: see [ROADMAP](ROADMAP.md#continue-here).
 
 ## How to play
@@ -181,7 +182,10 @@ All numbers and the WoW spell behind each: [living weapon](audit/living-weapon-n
 
 **Buttons:** pale can be used, red is too far away, dark cannot be used now (too dear, too near, stunned, locked). A gold border means strengthened or a full ultimate, also during a cooldown or out of range.
 
-**Two windows through the server,** each line in its own terminal (build `apps/server` too). `--loss` simulates 100 ms each way and 2% loss:
+**Look at the village alone,** without a server: `apps/studio/studio fight tomoshibi -42 0 0 living_weapon_melee psychic_caster`. You begin at the gate.
+
+**Walk in it together, and go from there into a match.** Each line in its own terminal, after `(cd apps/server && dub --skip-registry=all build --build=release)`. You come to the village.
+When two have pressed **FIND A MATCH** at the top, both go to the arena, and 5 s after the end back to the village. `--loss` simulates 100 ms each way and 2% loss:
 
 ```sh
 apps/server/server --all
@@ -189,7 +193,7 @@ apps/studio/studio online Erna/living_weapon_melee --loss
 apps/studio/studio online Olaf/living_weapon_caster --loss
 ```
 
-The server takes any name as a ticket and listens only on this machine. `local/shake.txt` holds the camera shake from 0 to 100. Ctrl+S turns the sound off.
+Look without a second window: one line is enough for the village, not for a match. The server takes any name as a ticket and listens only on this machine. `local/shake.txt` holds the camera shake from 0 to 100. Ctrl+S turns the sound off.
 Without `local/content.txt` the set is `wow`: WoW's Rogue and Mage with pictures from the client named in `local/wow.txt`. Our own classes are only in `free`.
 
 ## What works

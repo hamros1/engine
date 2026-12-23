@@ -1119,3 +1119,47 @@ The user agreed to 16 abilities in section 12, and later the same day to fewer b
 - **Changed since section 12:** Swap's clap is 0.5 s instead of 0.3, and the first 0.15 s take no second press, so that hammering the key is not a feint.
 - **New keys and kinds:** the power `rubble`; `feintMs` of a spell; the effect `swapPlaces`; the auras `aloft`, `castsMoving`, `grounded`, `fends` and `woundsFeed`; `beyond` and `spendsPower` of an effect, `caughtSpell` and `breaksAt` of a place, `fromWounds` of a power step; the picture `falling`. `spendAura` may now set off nothing. Talents 31 to 36.
 - **Measured** (16 fights against each of ten classes, computer players): it wins 39 of 160, 24 to 51 s against six of them. It loses nearly all to the two curse users, the machine's caster and both supports, whose numbers are still the old ones. The computer saves its rubble for Meteor and spends only what does not fit any more.
+
+## 20. Page: the first village, Tomoshibi (written on the night of 22 December 2026, while the user was away)
+
+Section 14 is what the user agreed to. This is its first part, built. **Everything under "Chosen by us" can be undone.**
+
+### What was built
+
+- **People come and go.** Whoever logs in comes to the village, alone or not, and sees the others there. Before, the server waited for a fixed number of players and gave everybody one match.
+- **A place that never ends.** It runs from its first step for as long as the server does. More than 40 people open another one like it.
+- **From the village into a match and back.** The button FIND A MATCH at the top of the picture asks for one. When enough people have asked, they are taken there. Five seconds after its end they stand in the village again.
+- **A lost connection.** In the village the body stands for 60 s, and whoever comes back in that time has it again. In a match it stands until the end, as before.
+- **The client changes its map while it is connected.** The picture is black while the next place loads.
+- **The village itself:** a night, a huge moon behind a pagoda, a red gate, two rows of houses and stalls under lines of lanterns, a stream with a red bridge, a pond, stairs up to a shrine. All its shapes are rows and are drawn by our own code. No picture, model or download was added.
+
+### New names, numbers, keys, tables and messages
+
+| What | Where |
+|---|---|
+| Message `SeekMatch {on}`, number 36, to the server | `protocol` |
+| `EnterArea` also says how many positions come in a second (`sendRate`), and its `map` is the number in `maps`. `Welcome` no longer says it | `protocol` |
+| Table `maps`: small_arena 1, court 2, tomoshibi 3 | `data/maps/maps.txt` |
+| Table `area_kinds`: `ends`, `sight`, `sightEnds`, `sendEvery`, `most`, `oneSide`, `waitMs`. Rows `match` and `yard` | `data/server` |
+| Table `areas`: `kind`, `map`, `mode`, `starts`, `perSide` | `data/server`, `data/free` |
+| Tables `things` (where one stands) and `thing_pieces` (boxes, columns, balls, roofs and stairs that it is made of) | `data/maps/tomoshibi`, `data/look` |
+| `night` and `lamps` of `daylight` | `data/maps/tomoshibi` |
+| The widget `seek` | `data/ui/widgets.txt` |
+| The map `tomoshibi` with the markers gate, bridge, pond, stairs | `data/content_sets.txt`, `tools/approved.txt` |
+
+### Chosen by us
+
+- **Numbers:** 40 people, 60 s, sight 100 yards (TrinityCore, not measured in WoW) and lost at 110, the button's words and place, black instead of a loading picture.
+- **Everybody in the village is on the same side,** so nobody can attack there.
+- **The first two who ask fight each other.** No rating, no choice of class or mode.
+- **A match begins when everybody's map is loaded.** Nobody waits longer for somebody who has asked and then does not load.
+- **How the village looks:** the layout, 130 by 72 yards, the moon in the east at the end of the street, the colours, and that a lamp lights in two flat steps with a hard edge.
+- **LOOK.md forbade scenery modelled in code.** The task for this night allowed it, so the rule now says it for characters only. For the user to confirm.
+
+### Not built
+
+- Money, shops, clothes, missions, chat, names over buildings, sounds of the place, weather, rain or fog.
+- Nobody gives up waiting for somebody who never finishes loading before a match.
+- Whoever comes from a match begins in the village at one of the four places, not where they stood.
+- The petals on the ground, the banners and the water do not move.
+- Never tried over a real network, and with 40 people only in a test without pictures.

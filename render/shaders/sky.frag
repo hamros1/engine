@@ -23,14 +23,35 @@ float heaps(vec2 p)
     return waves(p) * 0.55 + waves(p * 2.1 + 7.0) * 0.28 + waves(p * 4.3 + 3.0) * 0.17;
 }
 
-// A huge sun low over the horizon and clouds in two flat tones with a black edge.
+// Stars as small hard points, one in every second cell of a net over the sky.
+float stars(vec3 look)
+{
+    vec2 net = vec2(atan(look.y, look.x) * 26.0 * sqrt(max(1.0 - look.z * look.z, 0.05)), asin(look.z) * 26.0);
+    vec2 cell = floor(net), at = fract(net) - 0.2 - 0.6 * vec2(dots(cell + 3.0), dots(cell + 11.0));
+    float size = 0.03 + 0.07 * pow(dots(cell + 5.0), 6.0);
+    // the large ones have four points
+    float cross_ = min(abs(at.x) + 5.0 * abs(at.y), abs(at.y) + 5.0 * abs(at.x));
+    return step(dots(cell), 0.5) * max(step(length(at), size), step(cross_, size * 3.0 - 0.12));
+}
+
+// A huge moon or sun low over the horizon and clouds in two flat tones with a black edge.
 vec3 drawn(vec3 colour, vec3 look)
 {
     vec2 flatSun = normalize(towardsSun.xy);
     vec3 low = normalize(vec3(flatSun, 0.3));
     float near = acos(clamp(dot(look, low), -1.0, 1.0));
+    bool night = ambient.w > 0.5;
+    if (night && look.z > 0.02)
+        colour = mix(colour, vec3(0.92, 0.95, 1.0), stars(look));
     colour = mix(colour, bands[5].rgb * vec3(1.0, 1.1, 1.1), 0.5 * step(near, 0.42));
-    colour = mix(colour, vec3(1.0, 0.93, 0.72), step(near, 0.30));
+    if (night)
+    {
+        colour = mix(colour, bands[5].rgb * 1.5, 0.5 * step(near, 0.355));
+        float seas = step(0.57, heaps(vec2(dot(look, vec3(-flatSun.y, flatSun.x, 0.0)), look.z) * 9.0 + 2.6));
+        colour = mix(colour, mix(vec3(1.0, 0.97, 0.86), vec3(0.86, 0.84, 0.80), seas), step(near, 0.30));
+    }
+    else
+        colour = mix(colour, vec3(1.0, 0.93, 0.72), step(near, 0.30));
     if (look.z < 0.02)
         return colour;
     vec2 at = look.xy / (look.z + 0.22) * 1.5;

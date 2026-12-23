@@ -21,6 +21,8 @@ import engine.client.view.states : State;
 import engine.client.view.visuals : Visuals;
 import engine.core.input : InputEvent, Key;
 import engine.core.math : length, Vec3;
+import engine.apps.studio.test.yard : addYard;
+import engine.game.collision : CollisionMap;
 import engine.game.defs : ClassId, SpellId, Tables;
 import engine.game.events : AuraApplied;
 import engine.game.mapdata : buildCollision, MapTables, standingAt;
@@ -57,7 +59,7 @@ package final class Pair
 
     this(bool delayed, ClassId first = rogue, ClassId second = mage, float apart = 32, string set = "", Side[] sides = null,
         ulong battleSeed = 2, bool reverse = false, float rightFacing = float.nan, float leftX = float.nan,
-        bool helloAtZero = false, string ownBars = "", string ownMacros = "", ClassId[] others = null)
+        bool helloAtZero = false, string ownBars = "", string ownMacros = "", ClassId[] others = null, bool yard = false)
     in (others.length % 2 == 0)     // a friend of the first, a friend of the second, and so on. They log in and only stand there
     {
         // Match a recording with the handshake already at the gate at step zero.
@@ -84,8 +86,12 @@ package final class Pair
         // Without a place that never ends everybody goes straight to a match.
         auto plan = AreaPlan(areas.areas[0], areas.kinds[0], place.collision, [left, right]);
         plan.area.perSide = cast(uint)(1 + others.length / 2);
+        AreaPlan[] plans = [plan];
+        CollisionMap[uint] maps = [plan.area.map.value: place.collision];
+        if (yard)
+            maps[areas.areas[1].map.value] = addYard(plans, content, areas);
         gate = new Gate(GateRules.init, ticket => Admission(true, ticket[0]));
-        matches = new Whereabouts(new AreaMaker(rules, 1, [plan], battleSeed - 1), account => account >= 'C' ? Character("Other", others[cast(size_t) account - 'C'], 80)
+        matches = new Whereabouts(new AreaMaker(rules, 1, plans, battleSeed - 1), account => account >= 'C' ? Character("Other", others[cast(size_t) account - 'C'], 80)
             : account == 'A' ? Character("First", first, 80) : Character("Second", second, 80));
 
         // The bar and the frames beside it: 2 * 426 + 284 = 1136 units on the real rows, even in a tall half-window.
@@ -122,7 +128,7 @@ package final class Pair
             auto pair = memoryPair();
             gate.connected(pair.server);
             auto link = delayed ? simulate(pair.client, LinkSimulation(100, 0, 2, 100), 31 + (reverse ? 1 - i : i), () => seconds) : pair.client;
-            connections[i] = new Online(link, i ? "B" : "A", rules, _ => place.collision);
+            connections[i] = new Online(link, i ? "B" : "A", rules, number => maps.get(number, place.collision));
             auto speaker = new Speaker(new Mixer, looks.sounds, looks.soundGroups, new SoundData[][](looks.sounds.length));
             fight = new Fight(place, rules, sides, spellNamesIn(content, looks), Vec3.init,
                 () => new Stage(looks.weaponMotions, looks.spellMotions, looks.bodyStrains), looksOf(looks), hudOf(looks, content),
