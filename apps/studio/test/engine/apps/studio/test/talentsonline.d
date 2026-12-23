@@ -58,6 +58,31 @@ unittest // The reminder opens the window. A click decides an open row and plans
     }
 }
 
+unittest // The open window takes no key: one walks, chooses a target and casts behind it.
+{
+    foreach (delay; [false, true])
+    {
+        auto t = new Table(delay);
+        t.tap(Key.n);
+        const x = t.fight.feet(me).x;
+        t.pair.key(0, Key.w);
+        t.run(20);
+        t.pair.key(0, Key.w, false);
+        assert(t.fight.feet(me).x > x + 2);             // 20 steps at 7 yards a second are 2.33
+        t.run(delay ? 30 : 6);
+        t.tap(Key.tab);
+        assert(t.fight.screen.hasTarget && t.fight.screen.target.hostile);
+        const health = t.fight.screen.target.health, growths = t.growths;
+        t.tap(Key.digit1);                              // Shard, at once
+        t.run(90);
+        assert(t.growths < growths && t.fight.screen.target.health < health);
+        t.tap(Key.digit3);                              // Beam, which winds up
+        t.run(delay ? 20 : 3);
+        assert(t.fight.screen.player.cast_.active);
+        assert(t.fight.display.talents.isOpen);
+    }
+}
+
 unittest // A talent chosen while the match counts down waits for its beginning, whatever is pressed or clicked after it.
 {
     auto t = new Table(false, countdown: true);
