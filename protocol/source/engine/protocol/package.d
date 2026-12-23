@@ -7,4 +7,5 @@ public import engine.protocol.dispatch;
 public import engine.protocol.messages;
 public import engine.protocol.names;
 public import engine.protocol.schema;
+public import engine.protocol.social;
 public import engine.protocol.units;

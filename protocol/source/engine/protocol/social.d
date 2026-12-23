@@ -1,0 +1,121 @@
+/// What players say to each other, and whom they know. Everybody is called by their name, which is unique.
+module engine.protocol.social;
+
+import engine.core.table : MaxLength;
+import engine.protocol.schema : AllowedIn, Channel, OnChannel, Opcode, Rate, State, ToClient, ToServer;
+
+/// In bytes. WoW's.
+enum longestLine = 255;
+
+enum SpeakKind : ubyte { say = 1, yell = 2, whisper = 3 }
+
+/// Told: the listener's own whisper, on its way to this player.
+enum SpokenKind : ubyte { say = 1, yell = 2, whisper = 3, told = 4 }
+
+/// Asked: they have not answered yet. Asks: they wait for an answer.
+enum RelationKind : ubyte { none = 0, friend = 1, asked = 2, asks = 3, ignored = 4 }
+
+/// Ask also accepts, and part also declines or takes back.
+enum Wish : ubyte { ask = 1, part = 2, ignore = 3, unignore = 4 }
+
+/// What somebody is told of it, with a name. The words are the client's.
+enum SocialResult : ubyte
+{
+    asked = 1, asks = 2, friend = 3, parted = 4, ignored = 5, unignored = 6, online = 7, offline = 8, reported = 9,
+    notFound = 10, yourself = 11, alreadyFriend = 12, alreadyAsked = 13, alreadyIgnored = 14, full = 15, theirsFull = 16, youIgnore = 17, ignoresYou = 18,
+    notKnown = 19, notPlaying = 20, dead = 21, silenced = 22, nothingHeard = 23, cannotSave = 24,
+}
+
+/// As it is passed on: no letter that cannot be seen, no space at the ends and no two together. As WoW, which refuses control signs and collapses spaces.
+string tidyLine(string typed) @safe
+{
+    import std.uni : isControl, isFormat, isSpace;
+
+    string line;
+    bool gap;
+    foreach (dchar letter; typed)
+    {
+        if (isSpace(letter))
+            gap = true;
+        else if (!isControl(letter) && !isFormat(letter))
+        {
+            if (gap && line.length)
+                line ~= ' ';
+            gap = false;
+            line ~= letter;
+        }
+    }
+    return line;
+}
+
+@safe unittest
+{
+    enum dchar turned = 0x202E, narrow = 0x200B;        // text that runs backwards, and a space without width
+    string sly = "a";
+    sly ~= turned;
+    sly ~= "b\0c";
+    sly ~= narrow;
+    assert(tidyLine("  hej   på\tdig\n") == "hej på dig" && tidyLine(" \r\n") == "" && tidyLine(sly) == "abc");
+}
+
+/// To: only for a whisper.
+@ToServer(Opcode.speak) @OnChannel(Channel.reliable) @AllowedIn(State.inArea) @Rate(10)
+struct Speak
+{
+    SpeakKind kind;
+    @MaxLength(48) string to;
+    @MaxLength(longestLine) string words;
+}
+
+/// Unit: who says it, 0 for a whisper. A client may not see them.
+@ToClient(Opcode.spoken) @OnChannel(Channel.reliable) @AllowedIn(State.afterLogin)
+struct Spoken
+{
+    SpokenKind kind;
+    ushort unit;
+    @MaxLength(24) string name;
+    @MaxLength(longestLine) string words;
+}
+
+@ToServer(Opcode.relate) @OnChannel(Channel.reliable) @AllowedIn(State.inArea) @Rate(4)
+struct Relate
+{
+    Wish wish;
+    @MaxLength(48) string name;
+}
+
+@ToServer(Opcode.report) @OnChannel(Channel.reliable) @AllowedIn(State.inArea) @Rate(2)
+struct Report
+{
+    @MaxLength(48) string name;
+}
+
+/// Where a friend is and as what, or 0 when they are not there. Of nobody else it is told.
+struct Relation
+{
+    @MaxLength(24) string name;
+    RelationKind kind;
+    bool isOnline;
+    uint class_, map;                   /// map 0: on the way
+}
+
+/// All of them, when one comes into the world.
+@ToClient(Opcode.relations) @OnChannel(Channel.reliable) @AllowedIn(State.afterLogin)
+struct Relations
+{
+    @MaxLength(255) Relation[] all;
+}
+
+/// None: no longer in the list.
+@ToClient(Opcode.relationChanged) @OnChannel(Channel.reliable) @AllowedIn(State.afterLogin)
+struct RelationChanged
+{
+    Relation one;
+}
+
+@ToClient(Opcode.socialNotice) @OnChannel(Channel.reliable) @AllowedIn(State.afterLogin)
+struct SocialNotice
+{
+    SocialResult result;
+    @MaxLength(24) string name;
+}

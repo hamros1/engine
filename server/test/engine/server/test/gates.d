@@ -13,7 +13,7 @@ unittest // two log in and are in a match; what one does, the other is told; a p
     auto one = house.login(1);
     house.run(0.1);
     one.read();
-    assert(one.ops == [ushort(Opcode.welcome), ushort(Opcode.characters)] && house.matches.count == 0);
+    assert(one.ops == [ushort(Opcode.welcome), ushort(Opcode.characters), ushort(Opcode.relations)] && house.matches.count == 0);
     auto other = house.login(2);
     house.run(0.1);
     one.read();

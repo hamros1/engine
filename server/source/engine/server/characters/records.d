@@ -3,7 +3,9 @@ module engine.server.characters.records;
 
 import engine.game.defs : ClassId, TalentId;
 import engine.game.world : Verdict;
+import engine.protocol.social : SocialResult, Wish;
 import engine.server.arearows : AreaEntry;
+import engine.server.characters.relations : Known;
 
 struct Character
 {
@@ -50,6 +52,8 @@ struct Request
         play,                       /// into the world, as this class from now on
         swear,                      /// this vow from now on
         matchEnded,                 /// one more match played for everybody who took part. The receipt is the area and the account
+        relate,                     /// a wish about whoever has this name. The second time it says that it is so already
+        report,                     /// lines of another account
     }
 
     Kind kind;
@@ -59,6 +63,9 @@ struct Request
     ClassId class_;
     TalentId vow;
     AreaEnd end;
+    Wish wish;
+    ulong other;                    /// whom a report is about
+    string lines;
 }
 
 /// For the log, when it was never answered. Empty when nobody loses anything by it.
@@ -78,6 +85,10 @@ string lossOf(const Request request) @safe
         return text("account ", request.account, " now plays class ", request.class_.value);
     case Request.Kind.swear:
         return text("account ", request.account, " has sworn vow ", request.vow.value);
+    case Request.Kind.relate:
+        return text("account ", request.account, " wishes to ", request.wish, " ", request.name);
+    case Request.Kind.report:
+        return text("a report by account ", request.account, " about account ", request.other);
     case Request.Kind.matchEnded:
         return text("run ", request.end.area.run, ", area ", request.end.area.area, ": a match played by the accounts ", request.end.parts.map!(part => part.account));
     }
@@ -96,6 +107,8 @@ struct Answer
     Character character;            /// for look and create. Without a number: this account has none
     Made made;
     Result result;
+    const(Known)[] known;           /// for look: everybody whom they know. For relate: that one, as it is now, or nobody
+    SocialResult social;            /// for relate
     const(uint)[] played;           /// what each of those who took part has now, in their order
     string fault;                   /// not empty: it was refused for this reason, nothing was written, and it is a fault of ours
 }

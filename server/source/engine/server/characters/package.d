@@ -2,10 +2,12 @@
 module engine.server.characters;
 
 public import engine.server.characters.records;
+public import engine.server.characters.relations : Bond, Known, Tie;
 public import engine.server.characters.saving : SavingDef, SavingTables, Storage;
 
 import engine.core.log : Log;
 import engine.game.defs : ClassId, TalentId;
+import engine.protocol.social : SocialResult, Wish;
 import engine.server.arearows : AreaEntry;
 import engine.server.characters.saving : Watch;
 import engine.store : StoreException, Trouble;
@@ -20,12 +22,22 @@ final class Characters
         bool known;
         Character character;
         uint before;                /// matches that they had played when they came
+        Known[ulong] others;        /// whom they know, by account
     }
 
     static struct New
     {
         ulong account;
         Made made;
+    }
+
+    /// What came of a wish.
+    static struct Related
+    {
+        ulong account;
+        string name;                /// as they wrote it, if there is nobody
+        SocialResult result;
+        Known other;
     }
 
     private static struct Open
@@ -44,6 +56,7 @@ final class Characters
     private Open[] open_;           /// requests without an answer, the oldest first
     private ulong[] away;           /// accounts
     private New[] made_;
+    private Related[] related_;
     private uint run_;
     private Online[ulong] online;
 
@@ -120,6 +133,34 @@ final class Characters
         ask(request);
     }
 
+    /// About whoever has this name. A later step says what came of it.
+    void relate(ulong account, Wish wish, string name)
+    in (of(account).number)
+    {
+        Request request = {kind: Request.Kind.relate, account: account, wish: wish, name: name};
+        ask(request);
+    }
+
+    void report(ulong account, ulong other, string lines)
+    in (of(account).number)
+    {
+        Request request = {kind: Request.Kind.report, account: account, other: other, lines: lines};
+        ask(request);
+    }
+
+    /// Whom they know, by account. Nobody, of somebody who is not loaded.
+    const(Known[ulong]) known(ulong account) const
+    {
+        auto one = account in online;
+        return one ? one.others : null;
+    }
+
+    /// Wishes that were answered, told once in the step in which it is so.
+    const(Related)[] related() const
+    {
+        return related_;
+    }
+
     /// They are gone, and an answer that is still on its way finds nobody.
     void forget(ulong account)
     {
@@ -160,6 +201,7 @@ final class Characters
         this.now = now;
         away = null;
         made_ = null;
+        related_ = null;
         ulong[] here;
         Answer answer;
         while (records.next(answer))
@@ -191,12 +233,21 @@ final class Characters
                 one.character = answer.character;
                 one.character.level = level;
                 if (answer.request.kind == Request.Kind.look)
+                {
                     here ~= account;
+                    one.others = null;
+                    foreach (ref other; answer.known)
+                        one.others[other.account] = other;
+                }
                 else
                     made_ ~= New(account, answer.made);
                 break;
             case Request.Kind.play:
             case Request.Kind.swear:
+            case Request.Kind.report:
+                break;
+            case Request.Kind.relate:
+                related(answer);
                 break;
             case Request.Kind.matchEnded:
                 foreach (i, ref part; answer.request.end.parts)
@@ -209,6 +260,29 @@ final class Characters
         if (storage == Storage.away)
             here ~= withoutAnswer();
         return here;
+    }
+
+    /// Both of them know it from now on.
+    private void related(const ref Answer answer)
+    {
+        const account = answer.request.account;
+        const other = answer.known.length ? answer.known[0] : Known.init;
+        related_ ~= Related(account, answer.request.name, answer.social, other);
+        void keep(ulong whose, Known one)
+        {
+            if (auto found = whose in online)
+            {
+                if (one.tie == Tie.init)
+                    found.others.remove(one.account);
+                else
+                    found.others[one.account] = one;
+            }
+        }
+        if (!other.account)
+            return;
+        keep(account, other);
+        if (auto found = account in online)
+            keep(other.account, Known(account, found.character.name, other.tie.turned));
     }
 
     /// Saving does not work. Whoever is in memory need not wait for it, and nobody else waits.

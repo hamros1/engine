@@ -3,12 +3,15 @@ module engine.server.characters.tables;
 
 import engine.core.log : Log;
 import engine.game.defs : ClassId, TalentId;
+import engine.protocol.social : SocialResult;
 import engine.server.characters.records;
+import engine.server.characters.relations;
 import engine.store;
 import std.conv : text;
 import std.uni : toLower;
 
-private immutable SchemaStep[] schema = [SchemaStep(1, import("0001_first.sql")), SchemaStep(2, import("0002_logins.sql")), SchemaStep(3, import("0003_vows.sql"))];
+private immutable SchemaStep[] schema = [SchemaStep(1, import("0001_first.sql")), SchemaStep(2, import("0002_logins.sql")), SchemaStep(3, import("0003_vows.sql")),
+    SchemaStep(4, import("0004_relations.sql"))];
 
 final class Tables : Records
 {
@@ -96,6 +99,15 @@ final class Tables : Records
                     break;
                 case Request.Kind.look:
                     answer.character = characterOf(database, request.account);
+                    answer.known = knownBy(database, request.account);
+                    break;
+                case Request.Kind.relate:
+                    relate(database, request, answer);
+                    break;
+                case Request.Kind.report:
+                    if (!database.run("insert into reports (account, other, lines) select a.account, o.account, $3::text from players a, players o where a.auth_account = $1 and o.auth_account = $2",
+                            request.account, request.other, request.lines).changed)
+                        throw nobody(request.account);
                     break;
                 case Request.Kind.create:
                     answer.made = create(database, request);
@@ -142,6 +154,56 @@ private Made create(Database database, const Request request)
     database.run("insert into players (auth_account) values ($1) on conflict do nothing", request.account);
     return database.run("insert into characters (account, name, name_key, class) select account, $2::text, $3::text, $4::integer from players where auth_account = $1 on conflict (name_key) do nothing",
         request.account, request.name, key, request.class_.value).changed ? Made.done : Made.nameTaken;
+}
+
+/// Everybody to whom there is a row in either direction.
+private Known[] knownBy(Database database, ulong account)
+{
+    const rows = database.run("with me as (select account from players where auth_account = $1),
+        others as (select other as account from relations where account = (select account from me) union select account from relations where other = (select account from me))
+        select auth_account, name, coalesce(mine.kind, 0), coalesce(theirs.kind, 0) from others join players using (account) join characters using (account)
+        left join relations mine on mine.account = (select account from me) and mine.other = others.account
+        left join relations theirs on theirs.other = (select account from me) and theirs.account = others.account order by name_key", account);
+    Known[] all;
+    foreach (i; 0 .. rows.length)
+        all ~= Known(rows.get!ulong(i, 0), rows.get(i, 1), Tie(cast(Bond) rows.get!int(i, 2), cast(Bond) rows.get!int(i, 3)));
+    return all;
+}
+
+private void relate(Database database, const Request request, ref Answer answer)
+{
+    const own = database.run("select account from players join characters using (account) where auth_account = $1", request.account);
+    if (!own.length)
+        throw nobody(request.account);
+    const found = database.run("select account, auth_account, name from characters join players using (account) where name_key = $1", request.name.toLower);
+    if (!found.length || found.get!ulong(0, 1) == request.account)
+    {
+        answer.social = found.length ? SocialResult.yourself : SocialResult.notFound;
+        return;
+    }
+    const me = own.get!ulong(0, 0), other = found.get!ulong(0, 0);
+    Bond bond(ulong from, ulong to)
+    {
+        const row = database.run("select kind from relations where account = $1 and other = $2", from, to);
+        return row.length ? cast(Bond) row.get!int(0, 0) : Bond.none;
+    }
+    void keep(ulong from, ulong to, Bond before, Bond after)
+    {
+        if (after == before)
+            return;
+        if (after == Bond.none)
+            database.run("delete from relations where account = $1 and other = $2", from, to);
+        else
+            database.run("insert into relations (account, other, kind) values ($1, $2, $3::integer) on conflict (account, other) do update set kind = excluded.kind, since = now()", from, to, cast(int) after);
+    }
+    const crowd = database.run("select count(*) filter (where account = $1 and kind in (1, 2)), count(*) filter (where account = $1 and kind = 3), count(*) filter (where other = $2 and kind = 1)
+        from relations where account = $1 or other = $2", me, other);
+    const before = Tie(bond(me, other), bond(other, me));
+    Tie tie = before;
+    answer.social = decide(request.wish, tie, Crowd(crowd.get!ulong(0, 0), crowd.get!ulong(0, 1), crowd.get!ulong(0, 2)));
+    keep(me, other, before.mine, tie.mine);
+    keep(other, me, before.theirs, tie.theirs);
+    answer.known = [Known(found.get!ulong(0, 1), found.get(0, 2), tie)];
 }
 
 private StoreException nobody(ulong account)

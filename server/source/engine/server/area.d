@@ -212,6 +212,19 @@ final class Area
         return taken;
     }
 
+    /// How the messages of this area call this unit.
+    ushort numberOf(UnitId who) const
+    {
+        return idOf(who);
+    }
+
+    /// Straight through walls, as a voice is.
+    bool isNear(UnitId a, UnitId b, float yards) const
+    {
+        import engine.game.space : distance;
+        return a == b || distance(world.unit(a), world.unit(b)) <= yards;
+    }
+
     uint now() const
     {
         return cast(uint) world.now.number;

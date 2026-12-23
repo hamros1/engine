@@ -9,6 +9,7 @@ import engine.server.characters.tables : Tables;
 import engine.server.test.ends : endOf;
 import engine.server.test.records;
 import engine.server.test.support : mage, rogue, savingRow;
+import engine.protocol.social : Wish;
 import engine.store;
 import engine.store.testing : TestDatabase;
 import std.algorithm : canFind, count, map;
@@ -105,8 +106,8 @@ unittest // The line is cut before each statement of each request, and once more
         const bo = asker.account(1, "Bo"), other_ = asker.account(2, "Olaf");
         asker.character(bo, mage);
         uint matches, names;
-        size_t[5] statements;
-        foreach (kind; 0 .. 5)
+        size_t[6] statements;
+        foreach (kind; 0 .. 6)
             foreach (after; [false, true])
                 foreach (at; 1 .. 100)
                 {
@@ -143,6 +144,12 @@ unittest // The line is cut before each statement of each request, and once more
                     case 4:
                         assert(asker.look(bo).played == matches);
                         break;
+                    case 5:                 // friends and not, in turn. The second time it is so already
+                        const asks = other.run("select 1 from relations").length == 0;
+                        Request wish = {kind: Request.Kind.relate, account: bo, wish: asks ? Wish.ask : Wish.part, name: "Olaf"};
+                        assert(!asker.answer(wish).fault.length);
+                        assert(other.run("select 1 from relations").length == (asks ? 1 : 0));
+                        break;
                     }
                     cutAt = 0;
                     if (cuts == before)
@@ -151,8 +158,9 @@ unittest // The line is cut before each statement of each request, and once more
                         statements[kind]++;
                 }
         // begin, commit and what is between: the number of the run. A new name: the run, whom they have, two rows, and what they have now.
-        // To play: the run and one row. The end: the run, and two for each of the two. To look: the run and one more
-        assert(statements == [3, 7, 4, 7, 4], text(statements));
+        // To play: the run and one row. The end: the run, and two for each of the two. To look: the run, the character and the others. A wish: the run, both
+        // characters, how many there are, one bond each way and the row that changes
+        assert(statements == [3, 7, 4, 7, 5, 9], text(statements));
         assert(other.run("select matches_played from characters where name = 'Bo'").get!uint(0, 0) == matches);
         assert(other.run("select count(*) from receipts join characters using (account) where name = 'Bo'").get!uint(0, 0) == matches);
         assert(other.run("select count(*) from players").get!uint(0, 0) == other.run("select count(*) from characters").get!uint(0, 0));

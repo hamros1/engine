@@ -155,6 +155,10 @@ struct Client
     @Handles(messageInfoFor!Refused.states) void on(in Refused m) { assert(0); }
     @Handles(messageInfoFor!Welcome.states) void on(in Welcome m) { assert(0); }
     @Handles(messageInfoFor!Characters.states) void on(in Characters m) { assert(0); }
+    @Handles(messageInfoFor!Spoken.states) void on(in Spoken m) { assert(0); }
+    @Handles(messageInfoFor!Relations.states) void on(in Relations m) { assert(0); }
+    @Handles(messageInfoFor!RelationChanged.states) void on(in RelationChanged m) { assert(0); }
+    @Handles(messageInfoFor!SocialNotice.states) void on(in SocialNotice m) { assert(0); }
     @Handles(messageInfoFor!CharacterAnswer.states) void on(in CharacterAnswer m) { assert(0); }
     @Handles(messageInfoFor!Pong.states) void on(in Pong m) { assert(0); }
     @Handles(messageInfoFor!Goodbye.states) void on(in Goodbye m) { assert(0); }

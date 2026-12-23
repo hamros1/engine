@@ -13,6 +13,7 @@ import engine.server.arearows : AreaEntry;
 import engine.server.characters : AreaEnd, Characters, Made, Storage;
 public import engine.server.entrants : Entrants;        // it is made with one
 import engine.server.gate : FromGate, Gate;
+import engine.server.presence : Presence;
 import engine.server.travel : Person, Travel;
 import std.algorithm : min, remove, sort;
 
@@ -22,6 +23,7 @@ final class Whereabouts
     private Characters characters;
     private const Entrants entrants;
     private Travel travel;
+    private Presence presence;
     private Person[ulong] people;   /// by account
     private Person[uint] present;   /// by session, those with a connection
     private Person[] seekers;       /// of a match, the first who asked first
@@ -33,6 +35,7 @@ final class Whereabouts
         this.characters = characters;
         this.entrants = entrants;
         travel = Travel(maker);
+        presence = new Presence(characters);
     }
 
     /// One step: what came in, the rules, and what goes out.
@@ -41,6 +44,7 @@ final class Whereabouts
         this.now = now;
         const here = characters.step(now);
         maker.run = characters.run;
+        presence.step(now);
         foreach (account; here)
             if (auto person = account in people)
                 list(gate, *person);
@@ -77,6 +81,12 @@ final class Whereabouts
             if (person.where && !person.loading)
                 foreach (ref message; person.where.area.take(person.unit))
                     gate.send(person.session, message.op, message.channel, message.body_);
+        foreach (person; present)
+            if (!person.loading)
+                presence.arrive(person.account, person.where ? person.where.row.area.map.value : 0);
+        foreach (ref letter; presence.take)
+            if (auto person = letter.account in people)
+                gate.send(person.session, letter.op, letter.channel, letter.body_);
         tidy(now);
     }
 
@@ -114,6 +124,7 @@ final class Whereabouts
         if (person.session && !person.loading)
             person.lostAt = now;    // the line before this one ends here
         present.remove(person.session);
+        presence.leave(account);
         present[session] = person;
         person.session = session;
         person.loading = true;
@@ -217,6 +228,7 @@ final class Whereabouts
         if (!person)
             return;
         seek(person, false);
+        presence.leave(person.account);
         present.remove(session);
         person.session = 0;
         if (!person.loading)
@@ -333,6 +345,7 @@ final class Whereabouts
         foreach (person; gone)
         {
             travel.keep(person, null);
+            presence.forget(person.account);
             characters.forget(person.account);
             people.remove(person.account);
         }
@@ -342,7 +355,8 @@ final class Whereabouts
     {
         auto person = find(event.session);
         const isChoice = event.op == Opcode.createCharacter || event.op == Opcode.playCharacter || event.op == Opcode.chooseTalent && person && person.loading;
-        if (!person || (isChoice ? !person.loading : !person.where))
+        const isSocial = event.op == Opcode.speak || event.op == Opcode.relate || event.op == Opcode.report;
+        if (!person || (isChoice ? !person.loading : isSocial ? person.loading : !person.where))
             return;                 // sent before they learned that the match is gone, or twice
         auto reader = Reader(this, person, gate);
         try
@@ -406,6 +420,23 @@ final class Whereabouts
             if (person.where.area.acceptsCommands(person.unit))
                 person.where.area.receive(person.unit, m, all.characters.played(person.account));
         }
+
+        @Handles(messageInfoFor!Speak.states) void on(in Speak m)
+        {
+            const where = person.where;
+            ulong[] near(float yards)
+            {
+                ulong[] found;
+                foreach (other; all.present)
+                    if (where && other.where is where && !other.loading && where.area.isNear(person.unit, other.unit, yards))
+                        found ~= other.account;
+                return found;
+            }
+            all.presence.speak(person.account, m, !where || where.area.state.unit(person.unit).alive, where ? where.area.numberOf(person.unit) : 0, &near);
+        }
+
+        @Handles(messageInfoFor!Relate.states) void on(in Relate m) { all.presence.relate(person.account, m); }
+        @Handles(messageInfoFor!Report.states) void on(in Report m) { all.presence.report(person.account, m); }
 
         /// Nobody leaves a match for the next one.
         @Handles(messageInfoFor!SeekMatch.states) void on(in SeekMatch m)

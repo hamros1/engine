@@ -5,6 +5,7 @@ import engine.core.flags : Flags;
 import engine.core.table : MaxLength;
 import engine.protocol.schema : AllowedIn, Channel, FlagBytes, Opcode, OnChannel, Rate, Secret,
     State, ToClient, ToServer;
+import engine.protocol.social;
 import std.meta : AliasSeq;
 
 enum RefusedReason : ubyte
@@ -480,4 +481,5 @@ struct PlayCharacter
 alias Messages = AliasSeq!(Hello, Refused, Welcome, Ping, Pong, Goodbye, MoveInput, CastSpell, StopCasting,
     SetAttack, CancelAura, SetTarget, EnterArea, SpawnUnit, RemoveUnit, Snapshot, Vitals, CastStarted,
     CastEnded, CastAnswer, CombatHit, AuraChanged, MatchState, CastDelayed, Cooldowns, AreaReady, JumpResult, TravelPoint, ForcedOwner, ZoneAppeared, ZoneGone, ChooseTalent, Talents, ControlState, OpenCooldowns, SeekMatch, Talk, TalkPage,
-    Characters, CreateCharacter, CharacterAnswer, PlayCharacter);
+    Characters, CreateCharacter, CharacterAnswer, PlayCharacter,
+    Speak, Spoken, Relate, Report, Relations, RelationChanged, SocialNotice);

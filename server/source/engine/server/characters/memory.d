@@ -2,8 +2,10 @@
 module engine.server.characters.memory;
 
 import engine.game.defs : ClassId;
+import engine.protocol.social : SocialResult;
 import engine.server.characters.records;
-import std.algorithm : find;
+import engine.server.characters.relations;
+import std.algorithm : count, filter, find, sort;
 import std.conv : text;
 import std.uni : toLower;
 
@@ -19,7 +21,14 @@ final class Memory : Records
         ulong account;
     }
 
+    private static struct Pair
+    {
+        ulong account, other;
+    }
+
     private bool[Receipt] receipts;
+    private Bond[Pair] bonds;
+    private Request[] reports_;
     private Answer[] fresh, due;            /// asked since the last taking began, and before it
     private bool taking;
 
@@ -29,6 +38,43 @@ final class Memory : Records
     {
         characters[account] = Character(name, class_, 0, ++lastCharacter);
         names.require(name.toLower, account);
+    }
+
+    const(Request)[] reports() const
+    {
+        return reports_;
+    }
+
+    private Tie tieOf(ulong account, ulong other) const
+    {
+        return Tie(bonds.get(Pair(account, other), Bond.none), bonds.get(Pair(other, account), Bond.none));
+    }
+
+    private Known[] knownBy(ulong account) const
+    {
+        Known[] all;
+        foreach (other, ref character; characters)
+            if (tieOf(account, other) != Tie.init)
+                all ~= Known(other, character.name, tieOf(account, other));
+        all.sort!((a, b) => a.name.toLower < b.name.toLower);
+        return all;
+    }
+
+    private void relate(const Request request, ref Answer answer)
+    {
+        const account = request.account, other = names.get(request.name.toLower, 0);
+        if (!other || other == account)
+        {
+            answer.social = other ? SocialResult.yourself : SocialResult.notFound;
+            return;
+        }
+        auto tie = tieOf(account, other);
+        auto mine = bonds.byKeyValue.filter!(one => one.key.account == account);
+        answer.social = decide(request.wish, tie, Crowd(mine.count!(one => one.value == Bond.asks || one.value == Bond.friend), mine.count!(one => one.value == Bond.ignores),
+            bonds.byKeyValue.count!(one => one.key.other == other && one.value == Bond.asks)));
+        bonds[Pair(account, other)] = tie.mine;
+        bonds[Pair(other, account)] = tie.theirs;
+        answer.known = [Known(other, characters[other].name, tie)];
     }
 
     void ask(const Request request)
@@ -41,6 +87,16 @@ final class Memory : Records
             break;
         case Request.Kind.look:
             answer.character = characters.get(request.account, Character.init);
+            answer.known = knownBy(request.account);
+            break;
+        case Request.Kind.relate:
+        case Request.Kind.report:
+            if (request.account !in characters)
+                answer.fault = text("account ", request.account, " has no character");
+            else if (request.kind == Request.Kind.relate)
+                relate(request, answer);
+            else
+                reports_ ~= request;
             break;
         case Request.Kind.create:
             const key = request.name.toLower, owner = names.get(key, 0);

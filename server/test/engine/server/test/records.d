@@ -2,6 +2,7 @@
 module engine.server.test.records;
 
 import engine.game.defs : ClassId, TalentId;
+import engine.protocol.social : SocialResult, Wish;
 import engine.server.characters;
 import engine.server.characters.memory : Memory;
 import engine.server.test.ends : endOf;
@@ -137,6 +138,51 @@ void checkRecords(Shelf delegate() made)
         assert(next.answer(named(erna, "Else")).made == Made.hasOne && next.look(erna).name == "Erna");
         assert(next.answer(named(erna, "Erna")).made == Made.done);                 // asked twice
         assert(next.account(8, "Else") == 8 && next.look(8).name == "Else");        // the name was not kept from anybody
+    }
+
+    // Friends have to want it both, and it is there after the next start, from both sides. Ignoring ends it, and is nobody else's
+    {
+        auto shelf = made();
+        auto asker = Asker(shelf);
+        const erna = asker.account(700, "Erna"), bo = asker.account(9, "Bo"), ulla = asker.account(11, "Ulla");
+        Answer wish(ulong account, Wish what, string name)
+        {
+            Request request = {kind: Request.Kind.relate, account: account, wish: what, name: name};
+            const answer = asker.answer(request);
+            assert(!answer.fault.length);
+            return answer;
+        }
+        const(Known)[] known(ulong account)
+        {
+            Request request = {kind: Request.Kind.look, account: account};
+            return asker.answer(request).known;
+        }
+        assert(wish(erna, Wish.ask, "Nobody").social == SocialResult.notFound && wish(erna, Wish.ask, "ERNA").social == SocialResult.yourself);
+        const asked = wish(erna, Wish.ask, "bo");
+        assert(asked.social == SocialResult.asked && asked.known == [Known(bo, "Bo", Tie(Bond.asks, Bond.none))]);
+        assert(known(bo) == [Known(erna, "Erna", Tie(Bond.none, Bond.asks))] && known(erna) == asked.known && !known(ulla).length);
+        assert(wish(bo, Wish.ask, "Erna").social == SocialResult.friend && wish(erna, Wish.ask, "Bo").social == SocialResult.alreadyFriend);
+        assert(wish(ulla, Wish.ignore, "Erna").social == SocialResult.ignored);
+        asker = Asker(shelf);
+        assert(known(erna) == [Known(bo, "Bo", Tie(Bond.friend, Bond.friend)), Known(ulla, "Ulla", Tie(Bond.none, Bond.ignores))]);
+        assert(wish(erna, Wish.ask, "Ulla").social == SocialResult.ignoresYou);
+        assert(wish(erna, Wish.ignore, "Bo").known == [Known(bo, "Bo", Tie(Bond.ignores, Bond.none))] && known(bo) == [Known(erna, "Erna", Tie(Bond.none, Bond.ignores))]);
+        assert(wish(erna, Wish.unignore, "Bo").social == SocialResult.unignored && !known(bo).length);
+        // 50 at the most, and those who are asked count
+        foreach (i; 0 .. 51)
+        {
+            const name = "Name" ~ cast(char)('a' + i / 26) ~ cast(char)('a' + i % 26);
+            asker.account(1000 + i, name);
+            assert(wish(bo, Wish.ask, name).social == (i < 50 ? SocialResult.asked : SocialResult.full));
+        }
+        assert(known(bo).length == 50 && wish(1000, Wish.ask, "Bo").social == SocialResult.friend && wish(bo, Wish.part, "Nameab").social == SocialResult.parted);
+        assert(wish(bo, Wish.ask, "Ulla").social == SocialResult.asked);
+        Request report = {kind: Request.Kind.report, account: erna, other: bo, lines: "say: hej\n"};
+        assert(!asker.answer(report).fault.length);
+        report.account = 77;                    // who has no character
+        assert(asker.answer(report).fault.length);
+        Request stranger = {kind: Request.Kind.relate, account: 77, wish: Wish.ask, name: "Bo"};
+        assert(asker.answer(stranger).fault.length);
     }
 
     // The last vow counts, also after the next start, and of nobody else. Another class keeps it. Whoever has no character cannot swear

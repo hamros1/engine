@@ -2037,3 +2037,53 @@ Its own body movement, camera and effect from wind-up to aftermath, made for thi
 A first, and you play it. Then C and D together, then B.
 **Names in rows:** `awakening_step`, an `awakening_` for each spec, an `_awakened_` spell for what each becomes (spells 399 to 423, tags 72 to 75), `standing_vow`, `empty_vow`. **New keys:** `used` of a proc, `procChance` of a modifier (WoW: SPELLMOD_CHANCE_OF_SUCCESS), the effect `triggerSpell` (WoW: 64), `marks` of a look. **New values of `sides`:** `feathers`, `bud`, `charms`, `stones`, `mirrors`. One new column for the vow of a character in the database.
 **Watch:** Awakening could decide every round for whoever gets it first. If so, the other side gets a step when somebody awakens; nothing is made weaker.
+
+## 38. Page: chat, friends and ignoring (written and built on the night of 24 December 2026, while the user was away)
+
+Batch 3 of [§30](#30-page-login-character-chat-and-friends-direction-agreed-on-23-december-2026). The user agreed to its direction and to the six answers there, and on 23 December 2026 asked Claude to decide and build alone for a night. **Every name and number below is WoW's unless it says ours, and all of it is for the user to look through.**
+Read for it: Trinity's `ChatHandler.cpp`, `SocialHandler.cpp`, `SocialMgr.cpp` and `Player::UpdateSpeakTime`; WoW's client `ChatFrame.cpp` and `ChatBubbleFrame.cpp`; `ChatFrame.lua`, `ChatFrame.xml` and `GlobalStrings.lua` in the user's own copy.
+
+### What you can do
+
+- **Enter** opens a line to write in, at the left above your own frame. Enter sends, Escape closes. It is the only new key. The arrows up and down bring back the last 32 lines that you sent.
+- **Say** is heard within 25 yards, **yell** within 300, by everybody, also by the enemy in a match: there is one population. A **whisper** reaches its player wherever they are, from the village into a match and back. The dead can only whisper.
+- What somebody near you says also stands over their head **as a bubble in a comic**: 2 s and 0.75 s for each word (your own 1 s and 0.5 s), up to 25 yards away. A yell has jagged edges (ours).
+- **Friends** (Escape menu, or a key of your own): who is there, where, and as what. **A friend has to accept** (ours, agreed). Until then they see that you ask, also after logging out. No removes it.
+- **Ignoring** somebody counts for the whole account. You hear and read nothing of them any more, they are no longer your friend, and they cannot ask you. If they whisper to you they are told so.
+- **Reporting** somebody saves the last 20 lines that the server sent you from them (ours). Nobody reads them yet.
+
+| Written | Does |
+|---|---|
+| `/s`, `/say` | Say |
+| `/y`, `/yell`, `/sh`, `/shout` | Yell |
+| `/w`, `/whisper`, `/t`, `/tell`, `/send`, then a name | Whisper |
+| `/r`, `/reply` | Whisper to whoever whispered to you last |
+| `/friend`, `/friends`, then a name | Ask, or accept |
+| `/removefriend`, `/remfriend` | No, or no longer |
+| `/ignore`, `/unignore` | |
+| `/report` (ours) | |
+
+The line remembers whether you said or whispered last, but not a yell.
+
+### Numbers
+
+| What | Number | From |
+|---|---|---|
+| Longest line | 255 bytes | Trinity, and `letters` in ChatFrame.xml |
+| Friends, ignored | 50 each. Whom you ask counts among your friends (ours). At most 50 people can wait for your answer (ours) | SocialMgr.h |
+| Too much | 10 lines with a second or less between each: 10 s of silence | World.cpp |
+| A line stays | 120 s, then fades for 3 s. 128 are kept | ChatFrame.xml, MessageFrameConstants.h |
+| Size | 430 wide | FloatingChatFrame.lua |
+| Colours | Say white, yell FF4040, whisper FF80FF, what the game says FFFF00 | ChatFrame.cpp |
+
+### Underneath
+
+- **`server.presence`** knows who is online and carries whispers, friends, ignoring, silence and reports. It never knows positions. Say and yell go through the area, which says who is near enough; presence then leaves out who ignores the speaker.
+- **Tables** (`0004_relations.sql`): `relations` (`account`, `other`, `kind`: `asks`, `friend`, `ignores`), friends in both directions, and `reports` (`account`, `other`, `at`, `lines`). One wish is one transaction.
+- **Messages:** `Speak`, `Relate` and `Report` to the server; `Spoken`, `Relations`, `RelationChanged` and `SocialAnswer` from it.
+- **Rows:** `chat_commands` (a word and what it does), `chat_kinds` (how a line of each kind reads, and its colour) and `social_texts` (what the game says to each answer).
+- What is wrong with a line is checked on the server: too long, broken letters, signs that are no letters. Commands are messages of their own and are never read from text there.
+
+### Left out
+
+Parties and their channel (they come with the road, §27 batch 2), channels, emotes, away and busy, notes beside friends, links, a filter for words, **silence by staff and somebody who reads reports: both are needed before strangers play.**

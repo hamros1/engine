@@ -36,6 +36,7 @@ ulong badSeed;
 struct House
 {
     Watched records;
+    Memory memory;                  /// behind them
     Characters characters;
     Gate gate;
     Whereabouts matches;
@@ -46,12 +47,13 @@ struct House
 
     /// Accounts from 1 to 255 are there: Erna has the odd ones and Bo the even ones. Without a yard everybody goes straight to a match.
     static House open(GateRules rules = GateRules.init, bool yard = false, const(PersonPlan)[] people = null, bool countdown = false,
-        const Opponent[] opponents = null)
+        const Opponent[] opponents = null, const string[] names = null)
     {
         House house;
         auto memory = new Memory;
         foreach (account; 1 .. 256)
-            memory.add(account, account % 2 ? "Erna" : "Bo", account % 2 ? mage : rogue);
+            memory.add(account, account <= names.length ? names[account - 1] : account % 2 ? "Erna" : "Bo", account % 2 ? mage : rogue);
+        house.memory = memory;
         house.records = badSeed ? new Bad(memory, badSeed) : new Late(memory, lateness, fault);
         house.characters = new Characters(house.records, 80, savingRow);
         house.gate = new Gate(rules, (const(ubyte)[] ticket) {
@@ -131,6 +133,9 @@ struct Guest
     SpawnUnit[ushort] units;        /// that are known there
     TalkPage[] pages;               /// all that was said
     size_t places;                  /// how many others the last snapshot had
+    Spoken[] heard;
+    SocialNotice[] notices;
+    Relation[string] others;        /// whom they know, by name
 
     void send(T)(const T message)
     {
@@ -173,6 +178,23 @@ struct Guest
                 match = decode!MatchState(packet.body_);
             if (packet.op == Opcode.talkPage)
                 pages ~= decode!TalkPage(packet.body_);
+            if (packet.op == Opcode.spoken)
+                heard ~= decode!Spoken(packet.body_);
+            if (packet.op == Opcode.socialNotice)
+                notices ~= decode!SocialNotice(packet.body_);
+            if (packet.op == Opcode.relations)
+            {
+                others = null;
+                foreach (one; decode!Relations(packet.body_).all)
+                    others[one.name] = one;
+            }
+            if (packet.op == Opcode.relationChanged)
+            {
+                const one = decode!RelationChanged(packet.body_).one;
+                others[one.name] = one;
+                if (one.kind == RelationKind.none)
+                    others.remove(one.name);
+            }
             if (packet.op == Opcode.spawnUnit)
                 units[decode!SpawnUnit(packet.body_).unit] = decode!SpawnUnit(packet.body_);
             if (packet.op == Opcode.removeUnit)

@@ -66,7 +66,11 @@ private void verify(T)(T message) pure @safe
         Characters([CharacterRow("Åsa", 8, 12, 16)]),
         CreateCharacter(3, "åsa", 8),
         CharacterAnswer(3, CharacterResult.nameTaken),
-        PlayCharacter(4, 8)
+        PlayCharacter(4, 8),
+        Speak(SpeakKind.whisper, "Åsa", "är du där?"), Spoken(SpokenKind.say, 7, "Åsa", "ja"),
+        Relate(Wish.ask, "Åsa"), Report("Bo"),
+        Relations([Relation("Åsa", RelationKind.friend, true, 8, 2), Relation("Bo", RelationKind.ignored)]),
+        RelationChanged(Relation("Bo")), SocialNotice(SocialResult.notPlaying, "Bo")
     );
     static assert(samples.length == Messages.length);
     static foreach (i, T; Messages)
@@ -106,6 +110,11 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
     golden(Characters([CharacterRow("Bo", 8, 12, 16)]), [1, 2, 'B', 'o', 8, 0, 0, 0, 12, 0, 0, 0, 16, 0, 0, 0]);
     golden(CreateCharacter(3, "Bo", 8), [3, 0, 0, 0, 2, 'B', 'o', 8, 0, 0, 0]);
     golden(CharacterAnswer(3, CharacterResult.nameTaken), [3, 0, 0, 0, 4]);
+    golden(Speak(SpeakKind.whisper, "Bo", "hej"), [3, 2, 'B', 'o', 3, 'h', 'e', 'j']);
+    golden(Spoken(SpokenKind.yell, 0x1234, "Bo", "hej"), [2, 0x34, 0x12, 2, 'B', 'o', 3, 'h', 'e', 'j']);
+    golden(Relate(Wish.ignore, "Bo"), [3, 2, 'B', 'o']);
+    golden(Relations([Relation("Bo", RelationKind.friend, true, 8, 2)]), [1, 2, 'B', 'o', 1, 1, 8, 0, 0, 0, 2, 0, 0, 0]);
+    golden(SocialNotice(SocialResult.silenced), [22, 0]);
     golden(AreaReady(0x1234_5678), [0x78, 0x56, 0x34, 0x12]);
     golden(CastSpell(0x1122_3344, 116, 0x1234, 0x5566_7788, 0x0102_0304), [
         0x44, 0x33, 0x22, 0x11, 0x74, 0x00, 0x00, 0x00,
@@ -156,6 +165,8 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
     static assert(messageInfoFor!TravelPoint.maxBodyBytes == 29);
     static assert(messageInfoFor!JumpResult.maxBodyBytes == 17);
     static assert(messageInfoFor!MatchState.maxBodyBytes == 47);
+    static assert(messageInfoFor!Speak.maxBodyBytes == 306);       // 1 + 49 + 256
+    static assert(messageInfoFor!Relations.maxBodyBytes == 8_926);  // 1 + 255 * (25 + 1 + 1 + 4 + 4)
 
     verify(Hello(protocolHash, 1, new ubyte[256]));
     verify(MoveInput(1, 0, new Input[12]));

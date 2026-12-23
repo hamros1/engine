@@ -18,6 +18,7 @@ enum Opcode : ushort
     chooseTalent = 32, talents = 33, controlState = 34, openCooldowns = 35, seekMatch = 36,
     talk = 37, talkPage = 38,
     characters = 40, createCharacter = 41, characterAnswer = 42, playCharacter = 43,
+    speak = 44, spoken = 45, relate = 46, report = 47, relations = 48, relationChanged = 49, socialNotice = 50,
 }
 
 enum Direction : ubyte { none = 0, toServer = 1, toClient = 2, both = 3 }
