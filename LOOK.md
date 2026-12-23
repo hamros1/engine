@@ -267,7 +267,7 @@ strips, strokes, stars and cracks, and no picture is used but the symbol of an a
 - With `local/shake.txt` at 0 nothing shakes or is redrawn, and the shapes stay.
 
 **Icons** are our own, drawn by code in the ink of the bodies (`apps/cook/icons`; the user, 23 December 2026): black outlines, two flat tones, one great shape that reads at 40 pixels,
-and speed lines or a flash behind it. Done for the living weapon's melee. The other specs follow one at a time, and until then keep the symbols of game-icons.net.
+and speed lines or a flash behind it. Done for the three living weapons: bone and mint for the melee, blue crystal for the caster, green growth and gold for the healer. The other specs follow one at a time, and until then keep the symbols of game-icons.net.
 
 **Buttons.** The icon keeps its own pale colours while the ability can be used. The whole icon is red only when the target
 is too far away, and dark when it cannot be used now: too dear, stunned, locked, or the target too near (the last is ours, added by the builder). So no icon is red by itself. WoW reddens only the number of the key

@@ -37,10 +37,6 @@ The tables, court layout and gameplay are our own. No client archive is needed.
 | dust-cloud.rgba | Lorc, [Dust cloud](https://game-icons.net/1x1/lorc/dust-cloud.html) | BY, resampled RGBA |
 | hood.rgba | Lorc, [Hood](https://game-icons.net/1x1/lorc/hood.html) | BY, resampled RGBA |
 | tentacle-strike-bone.rgba | Lorc, [Tentacle strike](https://game-icons.net/1x1/lorc/tentacle-strike.html) | BY, resampled RGBA, recoloured |
-| frozen-arrow-blue.rgba | Lorc, [Frozen arrow](https://game-icons.net/1x1/lorc/frozen-arrow.html) | BY, resampled RGBA, recoloured |
-| infested-mass-blue.rgba | Lorc, [Infested mass](https://game-icons.net/1x1/lorc/infested-mass.html) | BY, resampled RGBA, recoloured |
-| embrassed-energy-blue.rgba | Lorc, [Embrassed energy](https://game-icons.net/1x1/lorc/embrassed-energy.html) | BY, resampled RGBA, recoloured |
-| spiked-tentacle-blue.rgba | Lorc, [Spiked tentacle](https://game-icons.net/1x1/lorc/spiked-tentacle.html) | BY, resampled RGBA, recoloured |
 | wolf-head-bone.rgba | Lorc, [Wolf head](https://game-icons.net/1x1/lorc/wolf-head.html) | BY, resampled RGBA, recoloured |
 | punch-blast-amber.rgba | Lorc, [Punch blast](https://game-icons.net/1x1/lorc/punch-blast.html) | BY, resampled RGBA, recoloured |
 | afterburn-amber.rgba | Lorc, [Afterburn](https://game-icons.net/1x1/lorc/afterburn.html) | BY, resampled RGBA, recoloured |
@@ -51,11 +47,6 @@ The tables, court layout and gameplay are our own. No client archive is needed.
 | overdrive-amber.rgba | Lorc, [Overdrive](https://game-icons.net/1x1/lorc/overdrive.html) | BY, resampled RGBA, recoloured |
 | thermometer-hot-amber.rgba | Delapouite, [Thermometer hot](https://game-icons.net/1x1/delapouite/thermometer-hot.html) | BY, resampled RGBA, recoloured |
 | speedometer-amber.rgba | Delapouite, [Speedometer](https://game-icons.net/1x1/delapouite/speedometer.html) | BY, resampled RGBA, recoloured |
-| stitched-wound-mint.rgba | Lorc, [Stitched wound](https://game-icons.net/1x1/lorc/stitched-wound.html) | BY, resampled RGBA, recoloured |
-| sewing-needle-mint.rgba | Lorc, [Sewing needle](https://game-icons.net/1x1/lorc/sewing-needle.html) | BY, resampled RGBA, recoloured |
-| spiral-bloom-mint.rgba | Lorc, [Spiral bloom](https://game-icons.net/1x1/lorc/spiral-bloom.html) | BY, resampled RGBA, recoloured |
-| shield-echoes-mint.rgba | Lorc, [Shield echoes](https://game-icons.net/1x1/lorc/shield-echoes.html) | BY, resampled RGBA, recoloured |
-| sprint-mint.rgba | Lorc, [Sprint](https://game-icons.net/1x1/lorc/sprint.html) | BY, resampled RGBA, recoloured |
 | beams-aura-mint.rgba | Lorc, [Beams aura](https://game-icons.net/1x1/lorc/beams-aura.html) | BY, resampled RGBA, recoloured |
 | psychic-waves-pale.rgba | Lorc, [Psychic waves](https://game-icons.net/1x1/lorc/psychic-waves.html) | BY, resampled RGBA, recoloured |
 | surrounded-shield-pale.rgba | Lorc, [Surrounded shield](https://game-icons.net/1x1/lorc/surrounded-shield.html) | BY, resampled RGBA, recoloured |
@@ -100,8 +91,6 @@ The tables, court layout and gameplay are our own. No client archive is needed.
 | sun-radiations-volt.rgba | Lorc, [Sun radiations](https://game-icons.net/1x1/lorc/sun-radiations.html) | BY, resampled RGBA, recoloured |
 | energy-shield-volt.rgba | Lorc, [Energy shield](https://game-icons.net/1x1/lorc/energy-shield.html) | BY, resampled RGBA, recoloured |
 | circuitry-volt.rgba | Lorc, [Circuitry](https://game-icons.net/1x1/lorc/circuitry.html) | BY, resampled RGBA, recoloured |
-| spiky-explosion-blue.rgba | Lorc, [Spiky explosion](https://game-icons.net/1x1/lorc/spiky-explosion.html) | BY, resampled RGBA, recoloured |
-| crystal-growth-blue.rgba | Lorc, [Crystal growth](https://game-icons.net/1x1/lorc/crystal-growth.html) | BY, resampled RGBA, recoloured |
 | snatch-pale.rgba | Lorc, [Snatch](https://game-icons.net/1x1/lorc/snatch.html) | BY, resampled RGBA, recoloured |
 | ghost-pale.rgba | Lorc, [Ghost](https://game-icons.net/1x1/lorc/ghost.html) | BY, resampled RGBA, recoloured |
 | feather-pale.rgba | Lorc, [Feather](https://game-icons.net/1x1/lorc/feather.html) | BY, resampled RGBA, recoloured |
@@ -157,8 +146,6 @@ The tables, court layout and gameplay are our own. No client archive is needed.
 | firewall-volt.rgba | Delapouite, [Firewall](https://game-icons.net/1x1/delapouite/firewall.html) | BY, resampled RGBA, recoloured |
 | invisible-volt.rgba | Delapouite, [Invisible](https://game-icons.net/1x1/delapouite/invisible.html) | BY, resampled RGBA, recoloured |
 | whiplash-volt.rgba | Lorc, [Whiplash](https://game-icons.net/1x1/lorc/whiplash.html) | BY, resampled RGBA, recoloured |
-| evil-minion-blue.rgba | Lorc, [Evil minion](https://game-icons.net/1x1/lorc/evil-minion.html) | BY, resampled RGBA, recoloured |
-| shadow-follower-blue.rgba | Lorc, [Shadow follower](https://game-icons.net/1x1/lorc/shadow-follower.html) | BY, resampled RGBA, recoloured |
 | fanged-skull-hex.rgba | Lorc, [Fanged skull](https://game-icons.net/1x1/lorc/fanged-skull.html) | BY, resampled RGBA, recoloured |
 | reticule-hex.rgba | Lorc, [Reticule](https://game-icons.net/1x1/lorc/reticule.html) | BY, resampled RGBA, recoloured |
 | mirror-mirror-hex.rgba | Lorc, [Mirror mirror](https://game-icons.net/1x1/lorc/mirror-mirror.html) | BY, resampled RGBA, recoloured |
@@ -166,9 +153,6 @@ The tables, court layout and gameplay are our own. No client archive is needed.
 | burning-embers-hex.rgba | Lorc, [Burning embers](https://game-icons.net/1x1/lorc/burning-embers.html) | BY, resampled RGBA, recoloured |
 | divided-spiral-hex.rgba | Lorc, [Divided spiral](https://game-icons.net/1x1/lorc/divided-spiral.html) | BY, resampled RGBA, recoloured |
 | pierced-heart-hex.rgba | Lorc, [Pierced heart](https://game-icons.net/1x1/lorc/pierced-heart.html) | BY, resampled RGBA, recoloured |
-| cut-palm-mint.rgba | Lorc, [Cut palm](https://game-icons.net/1x1/lorc/cut-palm.html) | BY, resampled RGBA, recoloured |
-| snake-bite-mint.rgba | Lorc, [Snake bite](https://game-icons.net/1x1/lorc/snake-bite.html) | BY, resampled RGBA, recoloured |
-| bleeding-heart-mint.rgba | Lorc, [Bleeding heart](https://game-icons.net/1x1/lorc/bleeding-heart.html) | BY, resampled RGBA, recoloured |
 | star-swirl-pale.rgba | Lorc, [Star swirl](https://game-icons.net/1x1/lorc/star-swirl.html) | BY, resampled RGBA, recoloured |
 | hammer-drop-pale.rgba | Lorc, [Hammer drop](https://game-icons.net/1x1/lorc/hammer-drop.html) | BY, resampled RGBA, recoloured |
 | shatter-pale.rgba | Lorc, [Shatter](https://game-icons.net/1x1/lorc/shatter.html) | BY, resampled RGBA, recoloured |
@@ -247,7 +231,7 @@ ffmpeg -i "$picture" -s 128x128 -pix_fmt rgba -f rawvideo "data/free/files/$name
 ffmpeg -i "$recording" -ac 1 -ar 48000 -c:a pcm_s16le "data/free/files/$name.wav"
 ```
 
-The 34 pictures `ink-*.rgba` are ours, drawn by code from shapes of numbers: `python3 apps/cook/icons/living_weapon_melee.py data/free/files`.
+The 57 pictures `ink-*.rgba` are ours, drawn by code from shapes of numbers: `python3 apps/cook/icons/SPEC.py data/free/files`, with a file for each spec.
 
 The first pictures of the living weapon come from the white-on-black SVG of the same pages. White becomes the first
 colour and black the second, the steps between in proportion. Red is FF5A50 on 1C0508, blue 9FE2FF on 06121C and

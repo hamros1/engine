@@ -1,5 +1,15 @@
 """Our own ink style for icons: shapes of numbers, heavy outlines, two flat tones, speed lines. Unit square of 100."""
-import cairo, math, random
+import cairo, math, random, sys
+from PIL import Image
+
+BONE, BSH, WHITE = 'efe9d2', 'a79a8c', 'ffffff'
+MINT, MSH, GLOW = '43e0b5', '178a7d', 'c8ffe9'
+FLESH, FSH = '7a3f86', '46235c'
+GOLD = 'ffd35a'
+INKY = '0b0913'
+NIGHT, PET = '14142b', '27345a'
+TEAL, TEAL2 = '0b3440', '14606a'
+PLUM, PLUM2 = '2a1440', '55267a'
 
 S = 512
 INK = (0.045, 0.035, 0.075)
@@ -113,6 +123,56 @@ class Icon:
         c = self.c; c.set_source_rgb(*INK); c.set_line_width(5); c.rectangle(0, 0, 100, 100); c.stroke()
 
     def image(self):
-        from PIL import Image
         self.frame(); self.surface.flush()
         return Image.frombuffer('RGBA', (S, S), bytes(self.surface.get_data()), 'raw', 'BGRA', 0, 1).copy()
+
+# Shapes that several specs use.
+
+def lance(i, x0, y0, x1, y1, w):
+    d = math.degrees(math.atan2(y1-y0, x1-x0)); l = math.hypot(x1-x0, y1-y0)
+    body = [(0, -.36), (.55, -.42), (.62, -.95), (.7, -.5), (1, 0), (.7, .5), (.62, .95), (.55, .42), (0, .36)]
+    i.solid(move(body, x0, y0, d, l, w), BONE, BSH, 6, 2.5, 5, WHITE, 1.6)
+    i.ink([(x0+(x1-x0)*t, y0+(y1-y0)*t) for t in (.05, .4, .86)], [2.4, 2.4, 0])
+
+def spike(i, x, base, h, w, lean, light=BONE, shade=BSH, ink=5):
+    i.solid([(x-w/2, base), (x-w*.36+lean*.3, base-h*.45), (x+lean, base-h), (x+w*.3+lean*.42, base-h*.42), (x+w/2, base)], light, shade, ink, w*.34, 0)
+
+def eye(i, x, y, w, h, iris, turn=0):
+    lid = curve([(-1, .1), (-.45, -.62), (.2, -.72), (1, -.05), (.4, .62), (-.4, .62)], closed=True)
+    i.solid(move(lid, x, y, turn, w, h), 'fff6d8', 'd9c79a', 6, 0, -4)
+    i.c.save(); i.path(move(lid, x, y, turn, w, h)); i.c.clip()
+    i.solid([(x+math.cos(a/20*math.tau)*h*.62, y+math.sin(a/20*math.tau)*h*.62) for a in range(20)], iris, MSH, 3, 0, -3)
+    i.path([(x+math.cos(a/8*math.tau)*h*(.13 if a % 4 == 0 else .2), y+math.sin(a/8*math.tau)*h*(.52 if a % 4 == 2 else .28)) for a in range(8)])
+    i.c.set_source_rgb(*INK); i.c.fill()
+    i.c.restore()
+    i.flat(move([(-1, -.6), (.2, -1), (.9, -.2), (-.4, .5)], x-h*.28, y-h*.3, 0, h*.16), WHITE)
+    i.ink([(p[0], p[1]) for p in move([(-1.12, .2), (-.45, -.66), (.2, -.78), (1.16, -.1)], x, y, turn, w, h)], [1, 6, 7, 1])
+
+def tear(i, x, y, s, colour='e34fd0', shade='8a2a94'):
+    i.solid(curve([(x, y-s*2), (x+s*.9, y+s*.2), (x, y+s), (x-s*.9, y+s*.2)], closed=True), colour, shade, 3.4, 1.3, 1.3)
+
+def saw(x, y, r, teeth, turn=0, lean=14, deep=.72):
+    out = []
+    for k in range(teeth):
+        a = math.radians(turn + 360*k/teeth); b = a + math.radians(lean); out += [(x+math.cos(a)*r*deep, y+math.sin(a)*r*deep), (x+math.cos(b)*r, y+math.sin(b)*r)]
+    return out
+
+def ring(x, y, r, n=24): return [(x+math.cos(a/n*math.tau)*r, y+math.sin(a/n*math.tau)*r) for a in range(n)]
+
+def crystal(i, x, y, l, w, turn, light='7fd4ff', shade='2a62c9', shine='e6f8ff', ink=5.5):
+    """A splinter of crystal that grows from a point: widest near its root, a dark side, a light one and a lit edge."""
+    at = lambda poly: move([(a*l, b*w) for a, b in poly], x, y, turn)
+    i.solid(at([(0, -.2), (.3, -.56), (1, 0), (.4, .5), (.06, .3)]), light, shade, ink, 0, 0)
+    i.flat(at([(.03, .06), (.36, .12), (1, 0), (.4, .5), (.06, .3)]), shade); i.flat(at([(.02, -.14), (.3, -.56), (.62, -.29), (.34, -.2)]), shine)
+
+def write(icons):
+    """Writes every picture, and with a second argument a sheet of all of them."""
+    images = {name: draw().image().convert('RGBA').resize((128, 128), Image.LANCZOS) for name, draw in icons.items()}
+    for name, image in images.items():
+        with open(f'{sys.argv[1]}/ink-{name}.rgba', 'wb') as out:
+            out.write(image.tobytes())
+    if len(sys.argv) > 2:
+        sheet = Image.new('RGB', (7 * 140 + 12, -(-len(images) // 7) * 140 + 12), (30, 29, 40))
+        for k, image in enumerate(images.values()):
+            sheet.paste(image.convert('RGB'), (12 + k % 7 * 140, 12 + k // 7 * 140))
+        sheet.save(sys.argv[2])

@@ -4,18 +4,7 @@
 
 writes one ink-NAME.rgba of 128 by 128 for each, and a sheet of all of them to look at. Needs pycairo and Pillow."""
 import math
-import sys
 from ink import *
-from PIL import Image
-
-BONE, BSH, WHITE = 'efe9d2', 'a79a8c', 'ffffff'
-MINT, MSH, GLOW = '43e0b5', '178a7d', 'c8ffe9'
-FLESH, FSH = '7a3f86', '46235c'
-GOLD = 'ffd35a'
-INKY = '0b0913'
-NIGHT, PET = '14142b', '27345a'
-TEAL, TEAL2 = '0b3440', '14606a'
-PLUM, PLUM2 = '2a1440', '55267a'
 
 def slash():
     i = Icon(NIGHT, PET, 3); i.lines(-42, 22, width=5)
@@ -42,21 +31,12 @@ def rend():
         i.solid(curve([(x, y-s*2), (x+s*.9, y+s*.2), (x, y+s), (x-s*.9, y+s*.2)], closed=True), 'e34fd0', '8a2a94', 3.4, 1.3, 1.3)
     return i
 
-def lance(i, x0, y0, x1, y1, w):
-    d = math.degrees(math.atan2(y1-y0, x1-x0)); l = math.hypot(x1-x0, y1-y0)
-    body = [(0, -.36), (.55, -.42), (.62, -.95), (.7, -.5), (1, 0), (.7, .5), (.62, .95), (.55, .42), (0, .36)]
-    i.solid(move(body, x0, y0, d, l, w), BONE, BSH, 6, 2.5, 5, WHITE, 1.6)
-    i.ink([(x0+(x1-x0)*t, y0+(y1-y0)*t) for t in (.05, .4, .86)], [2.4, 2.4, 0])
-
 def impale():
     i = Icon(TEAL, TEAL2, 8); i.rays(66, 34, 24, 24)
     i.star(66, 34, 40, MINT, 9, .5, 10, 6, GLOW)
     lance(i, -8, 108, 88, 12, 19)
     for x, y, s, t in ((30, 26, 7, 200), (46, 10, 6, 250), (90, 56, 7, 20), (76, 74, 6, 60), (18, 48, 4, 190)): i.shard(x, y, s, t, BONE, BSH)
     return i
-
-def spike(i, x, base, h, w, lean, light=BONE, shade=BSH, ink=5):
-    i.solid([(x-w/2, base), (x-w*.36+lean*.3, base-h*.45), (x+lean, base-h), (x+w*.3+lean*.42, base-h*.42), (x+w/2, base)], light, shade, ink, w*.34, 0)
 
 def forest():
     i = Icon(NIGHT, PET, 4); i.rays(50, 96, 22, 40, width=6)
@@ -66,17 +46,6 @@ def forest():
     i.flat([(0, 100), (0, 91), (16, 95), (33, 90), (50, 95), (68, 90), (84, 95), (100, 90), (100, 100)], MINT)
     for x, y, s, t in ((28, 22, 4.5, 240), (75, 18, 5, 300), (88, 34, 3.5, 320)): i.shard(x, y, s, t, BONE, BSH)
     return i
-
-def eye(i, x, y, w, h, iris, turn=0):
-    lid = curve([(-1, .1), (-.45, -.62), (.2, -.72), (1, -.05), (.4, .62), (-.4, .62)], closed=True)
-    i.solid(move(lid, x, y, turn, w, h), 'fff6d8', 'd9c79a', 6, 0, -4)
-    i.c.save(); i.path(move(lid, x, y, turn, w, h)); i.c.clip()
-    i.solid([(x+math.cos(a/20*math.tau)*h*.62, y+math.sin(a/20*math.tau)*h*.62) for a in range(20)], iris, MSH, 3, 0, -3)
-    i.path([(x+math.cos(a/8*math.tau)*h*(.13 if a % 4 == 0 else .2), y+math.sin(a/8*math.tau)*h*(.52 if a % 4 == 2 else .28)) for a in range(8)])
-    i.c.set_source_rgb(*INK); i.c.fill()
-    i.c.restore()
-    i.flat(move([(-1, -.6), (.2, -1), (.9, -.2), (-.4, .5)], x-h*.28, y-h*.3, 0, h*.16), WHITE)
-    i.ink([(p[0], p[1]) for p in move([(-1.12, .2), (-.45, -.66), (.2, -.78), (1.16, -.1)], x, y, turn, w, h)], [1, 6, 7, 1])
 
 def shape():
     i = Icon(PLUM, PLUM2, 6); i.rays(50, 50, 20, 30)
@@ -167,17 +136,6 @@ def free():
 
 def spike_at(i, x, y, l, a):
     i.solid(move([(-.05, -7/l), (.45, -4.6/l), (1, 0), (.45, 4.6/l), (-.05, 7/l)], x, y, a, l), BONE, BSH, 5, 2, 3)
-
-def tear(i, x, y, s, colour='e34fd0', shade='8a2a94'):
-    i.solid(curve([(x, y-s*2), (x+s*.9, y+s*.2), (x, y+s), (x-s*.9, y+s*.2)], closed=True), colour, shade, 3.4, 1.3, 1.3)
-
-def saw(x, y, r, teeth, turn=0, lean=14, deep=.72):
-    out = []
-    for k in range(teeth):
-        a = math.radians(turn + 360*k/teeth); b = a + math.radians(lean); out += [(x+math.cos(a)*r*deep, y+math.sin(a)*r*deep), (x+math.cos(b)*r, y+math.sin(b)*r)]
-    return out
-
-def ring(x, y, r, n=24): return [(x+math.cos(a/n*math.tau)*r, y+math.sin(a/n*math.tau)*r) for a in range(n)]
 
 def grind():
     i = Icon(NIGHT, PET, 21); i.rays(50, 50, 26, 30, width=6)
@@ -417,12 +375,4 @@ ICONS = {
 }
 
 if __name__ == '__main__':
-    images = {name: draw().image().convert('RGBA').resize((128, 128), Image.LANCZOS) for name, draw in ICONS.items()}
-    for name, image in images.items():
-        with open(f'{sys.argv[1]}/ink-{name}.rgba', 'wb') as out:
-            out.write(image.tobytes())
-    if len(sys.argv) > 2:
-        sheet = Image.new('RGB', (7 * 140 + 12, -(-len(images) // 7) * 140 + 12), (30, 29, 40))
-        for k, image in enumerate(images.values()):
-            sheet.paste(image.convert('RGB'), (12 + k % 7 * 140, 12 + k // 7 * 140))
-        sheet.save(sys.argv[2])
+    write(ICONS)
