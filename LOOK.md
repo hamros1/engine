@@ -13,8 +13,9 @@ This replaces the plain grey world for the set `free`. The shapes are still stan
 - **Effects** in flat steps with hard edges, brightest in the middle.
 - **Speed lines** from the edges of the picture while your own great blow winds up and when a heavy one lands. Twelve new drawings a second. They stay out of the middle, where the fight is.
 - **Impact frame.** For 0.09 to 0.12 s all is black and everybody in the fight white, for those who take part in the blow. For ultimates, and for a great blow of a melee that finds its target stunned or thrown, at most once in 3 s.
-- **A realm** (a trial, the user has not seen it in the game): while a great power lasts, the world is drawn in another style (`art_styles`), and every pixel asks which drawing it belongs to (`styles.glsl`, `realms.glsl`).
+- **A realm** (Overgrowth's; the user, 23 December 2026): while a great power lasts, the world is drawn in another style (`art_styles`), and every pixel asks which drawing it belongs to (`styles.glsl`, `realms.glsl`).
   A ball with a torn edge grows from where the power began and falls together at its end. People, effects, marks and danger on the ground keep their own drawing. Only a picture: walls and rules stay.
+  Its colours leave red to danger. A new class's world is a row, and a new pattern when it needs one. Two at once: the one that reaches deeper wins at each place.
 
 `ink` in `daylight` turns the first four on. Without it the light is ordinary, as for the set `wow`. Lines, camera and impact frame follow `local/shake.txt`: at 0 there are none, for people who cannot bear flashes.
 
