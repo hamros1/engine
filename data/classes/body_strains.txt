@@ -1688,3 +1688,117 @@ lean = 24
 riseMs = 80
 holdMs = 240
 fallMs = 260
+
+[living_weapon_awakened_slash_strike]
+effort = strike
+spell = living_weapon_awakened_slash
+speed = 2
+poseMs = 200
+sink = 0.24
+twist = 38
+lean = 24
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[living_weapon_awakened_shard_strike]
+effort = strike
+spell = living_weapon_awakened_shard
+poseMs = 200
+sink = 0.22
+twist = -34
+lean = 22
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[living_weapon_awakened_graft_strike]
+effort = strike
+spell = living_weapon_awakened_graft
+poseMs = 200
+sink = 0.22
+twist = -34
+lean = 22
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[machine_awakened_overload_strike]
+effort = strike
+spell = machine_awakened_overload
+speed = 2
+poseMs = 200
+sink = 0.24
+lean = 24
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[curse_awakened_spark_strike]
+effort = strike
+spell = curse_awakened_spark
+speed = 2
+poseMs = 200
+sink = 0.3
+twist = 48
+lean = 30
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[curse_awakened_hex_strike]
+effort = strike
+spell = curse_awakened_hex
+speed = 2
+poseMs = 200
+sink = 0.24
+twist = 38
+lean = 24
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[curse_awakened_mend_strike]
+effort = strike
+spell = curse_awakened_mend
+poseMs = 200
+sink = 0.22
+twist = -34
+lean = 22
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[psychic_awakened_debris_strike]
+effort = strike
+spell = psychic_awakened_debris
+speed = 2
+poseMs = 200
+sink = 0.24
+twist = 38
+lean = 24
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[psychic_awakened_pulse_strike]
+effort = strike
+spell = psychic_awakened_pulse
+poseMs = 200
+sink = 0.22
+twist = -34
+lean = 22
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[psychic_awakened_wave_strike]
+effort = strike
+spell = psychic_awakened_wave
+poseMs = 200
+sink = 0.22
+twist = -34
+lean = 22
+riseMs = 80
+holdMs = 240
+fallMs = 260

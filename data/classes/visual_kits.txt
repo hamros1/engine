@@ -1473,3 +1473,114 @@ shakeMs = 700
 shakeYards = 0.24
 shakeHz = 10
 forAll = true
+
+[awakening_flesh_launch]
+id = 416
+blackMs = 220
+widen = 18
+widenMs = 620
+shakeMs = 820
+shakeYards = 0.3
+shakeHz = 12
+forAll = true
+
+[awakening_flesh_state]
+id = 417
+
+[awakening_crystal_launch]
+id = 418
+blackMs = 220
+widen = 18
+widenMs = 620
+shakeMs = 820
+shakeYards = 0.3
+shakeHz = 12
+forAll = true
+
+[awakening_crystal_state]
+id = 419
+
+[awakening_leaf_launch]
+id = 420
+blackMs = 220
+widen = 18
+widenMs = 620
+shakeMs = 820
+shakeYards = 0.3
+shakeHz = 12
+forAll = true
+
+[awakening_leaf_state]
+id = 421
+
+[awakening_fire_launch]
+id = 422
+blackMs = 220
+widen = 18
+widenMs = 620
+shakeMs = 820
+shakeYards = 0.3
+shakeHz = 12
+forAll = true
+
+[awakening_fire_state]
+id = 423
+
+[awakening_volt_launch]
+id = 424
+blackMs = 220
+widen = 18
+widenMs = 620
+shakeMs = 820
+shakeYards = 0.3
+shakeHz = 12
+forAll = true
+
+[awakening_volt_state]
+id = 425
+
+[awakening_curse_launch]
+id = 426
+blackMs = 220
+widen = 18
+widenMs = 620
+shakeMs = 820
+shakeYards = 0.3
+shakeHz = 12
+forAll = true
+
+[awakening_curse_state]
+id = 427
+
+[awakening_violet_launch]
+id = 428
+blackMs = 220
+widen = 18
+widenMs = 620
+shakeMs = 820
+shakeYards = 0.3
+shakeHz = 12
+forAll = true
+
+[awakening_violet_state]
+id = 429
+
+[awakening_mind_launch]
+id = 430
+blackMs = 220
+widen = 18
+widenMs = 620
+shakeMs = 820
+shakeYards = 0.3
+shakeHz = 12
+forAll = true
+
+[awakening_mind_state]
+id = 431
+
+[awakening_shell_impact]
+id = 432
+freezeMs = 30
+shakeMs = 200
+shakeYards = 0.09
+shakeHz = 20

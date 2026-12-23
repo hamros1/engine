@@ -1924,9 +1924,9 @@ All numbers but Counter-hack's are ours. **Removed:** Frenzy and Second Engine. 
 
 **New key:** `insteadOf` of an `overrides` effect. Widened: `missiles` may all fly at one target, a `periodic` proc may ask for an aura that heals. Spells 375 to 398, tags 69 to 71.
 
-## 37. Page: Awakening, vows sworn in calm, and heavier pictures (proposal, not agreed)
+## 37. Page: Awakening, vows sworn in calm, and heavier pictures (agreed on 23 December 2026)
 
-The user, 23 December 2026: "Just add more to their kit and make them hit harder and play revolves proccing hard"; "you dont have enough time to pick your Vow and its not clear what to take [...] Maybe something thats not just in arena"; "The other classes also need the texture overlays"; "What about the high quality spell animations?" The direction was approved the same day. Names and numbers wait. All numbers are ours. The scenes from anime are from memory and get looked up before building.
+The user, 23 December 2026: "Just add more to their kit and make them hit harder and play revolves proccing hard"; "you dont have enough time to pick your Vow and its not clear what to take [...] Maybe something thats not just in arena"; "The other classes also need the texture overlays"; "What about the high quality spell animations?" The direction was approved first, and then all names and numbers below, the same day. All numbers are ours. The scenes from anime are from memory and get looked up before building.
 
 ### A. Awakening, for every spec
 
@@ -1949,6 +1949,28 @@ The user, 23 December 2026: "Just add more to their kit and make them hit harder
 
 **More procs:** Crystal Rain and Chambered 25% instead of 15%, Rebirth 20% instead of 10%, Zero Day 35% instead of 25%. Nothing gets weaker.
 **The second talent row opens after 10 s and the third after 20 s,** instead of 20 and 40: most duels are over before the third.
+
+**A is built, to be played.** Chosen while building:
+- No key `steps`: a proc with `on = used` counts a lit button when it is used, and `on = full` may name the tag of what is counted. So each spec's passive says what its Awakening is.
+- Awakened Overload also makes no Heat, or it would shut the machine down after five. From 50 Heat on, when Strike is Barrage, each of its five blows fires one shell.
+- Each of the three awakened Shards and Debris has a chance of its own, so that a press lights up Crystal Rain and Second Meteor about as often as twice the usual chance.
+- What is lit up goes before what Awakening makes of the same button.
+- Awakened Pulse still heals the wounded of the whole side as always, and those near the enemy get 9,000 each on top.
+
+| Wins of 48 between computers, before and now | Against the living weapon's melee | Against the machine's melee |
+|---|---|---|
+| Living weapon melee | 26, 28 | 45, 39 |
+| Living weapon caster | 18, 20 | 36, 34 |
+| Living weapon healer | 22, 27 | 31, 27 |
+| Machine melee | 4, 6 | 24, 27 |
+| Machine caster | 6, **14** | 15, **31** |
+| Curse melee | 40, 44 | 46, 47 |
+| Curse caster | 17, **31** | 37, 41 |
+| Curse healer | 15, 14 | 37, 32 |
+| Psychic caster | 15, **25** | 32, 30 |
+| Psychic support | 45, 45 | 45, 40 |
+
+Duels are 2 to 7 s shorter: 17 to 28 s without a healer. **Watch that.** The two healers gain nothing against one enemy.
 
 ### B. Vows, sworn in calm
 
@@ -1996,5 +2018,5 @@ Its own body movement, camera and effect from wind-up to aftermath, made for thi
 ### Order and new names
 
 A first, and you play it. Then C and D together, then B.
-**Names in rows:** `awakening`, `awakening_step`, an awakened form for each of the ten abilities (`..._awakened`), `standing_vow`, `empty_vow`. **New key:** `steps` of a lit form, which counts towards Awakening. **New values of `sides`:** `feathers`, `bud`, `charms`, `stones`, `mirrors`. One new column for the vow of a character in the database.
+**Names in rows:** `awakening_step`, an `awakening_` for each spec, an `_awakened_` spell for what each becomes (spells 399 to 423, tags 72 to 75), `standing_vow`, `empty_vow`. **New keys:** `used` of a proc, `procChance` of a modifier (WoW: SPELLMOD_CHANCE_OF_SUCCESS), the effect `triggerSpell` (WoW: 64), `marks` of a look. **New values of `sides`:** `feathers`, `bud`, `charms`, `stones`, `mirrors`. One new column for the vow of a character in the database.
 **Watch:** Awakening could decide every round for whoever gets it first. If so, the other side gets a step when somebody awakens; nothing is made weaker.

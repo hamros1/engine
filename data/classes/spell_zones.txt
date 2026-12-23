@@ -329,3 +329,14 @@ place = target
 radius = 6
 durationMs = 700
 endSpell = psychic_meteor_fall
+
+[psychic_awakened_pulse]  # At once: three steps
+spell = psychic_awakened_pulse
+start = launched
+shape = circle
+place = target
+radius = 10
+durationMs = 50
+endSpell = psychic_awakened_wave
+friendSpell = psychic_awakened_light
+periodMs = 1000

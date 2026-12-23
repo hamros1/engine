@@ -11,6 +11,13 @@ import engine.game.world : World;
 import std.algorithm : any, map;
 import std.array : array;
 
+/// In percent, with what its owner has that changes it. What always happens stays so.
+private double chanceOf(const World world, const ref Unit owner, const ref SpellProcDef proc, double chance) @safe
+{
+    import engine.game.modifiers : modified;
+    return chance >= 100 ? chance : modified(world.rules, owner, world.rules.spell(proc.trigger), SpellProperty.procChance, chance);
+}
+
 /// A spell landed. One that was itself triggered sets off only what asks for it.
 void runSpellProcs(World world, ref Unit caster, UnitId target, const ref SpellDef spell, ubyte comboPoints,
     bool triggered, bool beforeDamage = false) @safe
@@ -26,7 +33,7 @@ void runSpellProcs(World world, ref Unit caster, UnitId target, const ref SpellD
             if (beforeDamage && !world.unit(target).auras.any!(
                 a => a.spell == proc.requiresAura && a.caster == caster.id))
                 continue;
-            if (world.random.percent(proc.chance + proc.chancePerComboPoint * comboPoints))
+            if (world.random.percent(chanceOf(world, caster, proc, proc.chance + proc.chancePerComboPoint * comboPoints)))
             {
                 trigger(world, caster, proc.trigger, target, comboPoints);
                 runFullProcs(world, caster, target, proc.trigger);
@@ -34,20 +41,44 @@ void runSpellProcs(World world, ref Unit caster, UnitId target, const ref SpellD
         }
 }
 
+/// A button that was lit up has been used. It counts for nothing while what the full count sets off still lasts.
+void runUsedProcs(World world, ref Unit owner) @safe
+{
+    foreach (aura; owner.auras.map!(aura => aura.spell).array)
+        foreach (ref proc; world.rules.procsOf(aura))
+            if (proc.on.has(ProcOn.used) && !owner.auras.any!(a => isFullOf(world, owner, proc.trigger, a.spell)))
+            {
+                trigger(world, owner, proc.trigger, owner.id);
+                runFullProcs(world, owner, owner.id, proc.trigger);
+            }
+}
+
+private bool isFullOf(const World world, const ref Unit owner, SpellId counted, SpellId result) @safe
+{
+    return owner.auras.any!(aura => world.rules.procsOf(aura.spell).any!(proc => fills(world, proc, aura.spell, counted) && proc.trigger == result));
+}
+
+/// Is this what the full count of that spell sets off? It says so itself, or an aura of its unit names its tag.
+private bool fills(const World world, const ref SpellProcDef proc, SpellId on, SpellId counted) @safe
+{
+    return proc.on.has(ProcOn.full) && (proc.tags.length ? shareTag(proc.tags, world.rules.spell(counted).tags) : on == counted);
+}
+
 /// The last stack of what only counts sets off something on the enemy who was struck.
 private void runFullProcs(World world, ref Unit owner, UnitId target, SpellId counted) @safe
 {
     import engine.game.auras : removeAura;
     import engine.game.events : AuraEnd;
-    foreach (ref proc; world.rules.procsOf(counted))
-        if (proc.on.has(ProcOn.full))
-            foreach (ref aura; owner.auras)
-                if (aura.spell == counted && aura.stacks == world.rules.spell(counted).maxStacks)
-                {
-                    removeAura(world, owner, aura.id, AuraEnd.removed);
-                    trigger(world, owner, proc.trigger, target);
-                    break;
-                }
+    foreach (from; owner.auras.map!(aura => aura.spell).array)
+        foreach (ref proc; world.rules.procsOf(from))
+            if (fills(world, proc, from, counted))
+                foreach (ref aura; owner.auras)
+                    if (aura.spell == counted && aura.stacks == world.rules.spell(counted).maxStacks)
+                    {
+                        removeAura(world, owner, aura.id, AuraEnd.removed);
+                        trigger(world, owner, proc.trigger, target);
+                        break;
+                    }
 }
 
 /// A weapon landed, by itself or through an ability.
@@ -94,7 +125,7 @@ void runStruckProcs(World world, ref Unit owner) @safe
         foreach (ref proc; world.rules.procsOf(aura))
         {
             if (!proc.on.has(ProcOn.struck) || owner.resting.any!(rest => rest.proc == proc.id && rest.ends > world.now)
-                || !world.random.percent(proc.chance))
+                || !world.random.percent(chanceOf(world, owner, proc, proc.chance)))
                 continue;
             const now = world.now;
             owner.resting = owner.resting.filter!(rest => rest.ends > now).array;
@@ -126,6 +157,6 @@ void runPeriodicProcs(World world, UnitId caster, SpellId spell, bool didSomethi
         return;
     foreach (aura; world.unit(caster).auras.map!(aura => aura.spell).array)
         foreach (ref proc; world.rules.procsOf(aura))
-            if (proc.on.has(ProcOn.periodic) && proc.requiresAura == spell && world.random.percent(proc.chance))
+            if (proc.on.has(ProcOn.periodic) && proc.requiresAura == spell && world.random.percent(chanceOf(world, world.unit(caster), proc, proc.chance)))
                 trigger(world, world.unit(caster), proc.trigger, caster);
 }

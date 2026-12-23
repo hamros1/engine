@@ -313,6 +313,16 @@ final class Models
         view.controls = controlsOf(world, unit, looks);
         view.important = importantOf(world, unit, looks);
         view.vows = vowsOf(looks, world, unit);
+        foreach (ref aura; unit.auras)
+            if (const look = looks.spell(aura.spell))
+                if (look.marks)
+                {
+                    const counts = world.rules.spell(aura.spell).maxStacks > 1;
+                    view.marksOf = look.marks;
+                    view.marks = counts ? aura.stacks : look.marks;
+                    import std.algorithm : clamp;
+                    view.marksLeft = counts || !aura.length.count ? 0 : clamp((aura.ends - world.now).count / float(aura.length.count), 0, 1);
+                }
         if (view.hostile)
         {
             view.cooldowns = cooldownsOf(world, unit, looks, (spell, ends) => remember(world, keyOf(unit.id, spell), ends));

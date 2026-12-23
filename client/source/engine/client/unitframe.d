@@ -50,7 +50,7 @@ package struct UnitFrame
         ui[root].shown = unit.there = view.there;
         if (!view.there)
             return forget();
-        static foreach (part; ["unit", "alive", "health", "maxHealth", "doomed", "maxPower", "powerShare", "powerColour", "secondaryShare", "secondaryLabel", "secondaryColour"])
+        static foreach (part; ["unit", "alive", "health", "maxHealth", "doomed", "maxPower", "powerShare", "powerColour", "secondaryShare", "secondaryLabel", "secondaryColour", "marks", "marksOf", "marksLeft"])
             mixin("unit." ~ part ~ " = view." ~ part ~ ";");
         this.side = side;
         this.healthColour = healthColour;
@@ -91,6 +91,7 @@ package struct UnitFrame
         if (unit.alive)
             write(paint, figure(unit.health), Vec2(mirrored ? box.x + 4 * one : box.z - 4 * one, box.y - 10 * one), 13 * one, mirrored ? -1 : 1, paper, 3);
         drawPower(paint, ui.placeOf(power), one);
+        drawMarks(paint, title, one, unquiet);
         vows.drawBehind(ui, paint, red);
         if (hasSecondary && unit.secondaryLabel.length)
             drawStar(paint, ui.placeOf(secondary), one, unquiet);
@@ -112,6 +113,21 @@ package struct UnitFrame
             const colour = parts > 1 && full < 1 ? mixed(unit.powerColour, black, 0.45f) : mixed(unit.powerColour, paper, 0.12f);
             if (full > 0)
                 strip.draw(paint, colour, mirrored ? 0 : 1 - full, mirrored ? full : 1);
+        }
+    }
+
+    /// Small stars above the name. All of them burn, and shrink as the time runs out.
+    private void drawMarks(ref FlatVertex[] paint, Vec4 box, float one, float unquiet) const
+    {
+        const burns = unit.marksLeft > 0;
+        const reach = (burns ? 9 + 7 * unit.marksLeft : 8) * one;
+        foreach (i; 0 .. unit.marksOf)
+        {
+            const along = (10 + 20 * i) * one;
+            const middle = Vec2(mirrored ? box.z - along : box.x + along, box.y - 14 * one);
+            const moment = drawing(11, clock + i, burns && unquiet > 0);
+            star(paint, middle, Vec2(reach, reach) * 1.35f, 8, moment, black);
+            star(paint, middle, Vec2(reach, reach), 8, moment, i < unit.marks ? burns ? mixed(red, paper, 0.8f * chance(moment + 4)) : red : mixed(paper, black, 0.6f));
         }
     }
 

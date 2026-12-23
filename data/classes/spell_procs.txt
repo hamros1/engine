@@ -302,14 +302,14 @@ trigger = living_weapon_crystal_rain
 on = spell
 tags = living_weapon_one_shard
 harmfulOnly = true
-chance = 15
+chance = 25
 
 [living_weapon_rebirth]
 spell = living_weapon_healer_training
 trigger = living_weapon_rebirth
 on = periodic
 requiresAura = living_weapon_graft
-chance = 10
+chance = 20
 
 [machine_chambered]
 spell = machine_melee_training
@@ -317,14 +317,14 @@ trigger = machine_chambered
 on = spell
 tags = machine_strike
 harmfulOnly = true
-chance = 15
+chance = 25
 
 [machine_zero_day]
 spell = machine_caster_training
 trigger = machine_zero_day
 on = periodic
 requiresAura = machine_virus
-chance = 25
+chance = 35
 
 [machine_zero_burst]
 spell = machine_caster_training
@@ -356,3 +356,193 @@ on = spell
 tags = psychic_pulse
 harmfulOnly = true
 chance = 15
+fromTriggered = true
+
+# Awakening, agreed on 23 December 2026: PLANS section 37. Ours
+
+[awakening_step_living_weapon_melee]
+spell = living_weapon_melee_training
+trigger = awakening_step
+on = used
+chance = 100
+
+[awakening_living_weapon_melee]
+spell = living_weapon_melee_training
+trigger = awakening_living_weapon_melee
+on = full
+tags = awakening
+chance = 100
+
+[awakening_step_living_weapon_caster]
+spell = living_weapon_caster_training
+trigger = awakening_step
+on = used
+chance = 100
+
+[awakening_living_weapon_caster]
+spell = living_weapon_caster_training
+trigger = awakening_living_weapon_caster
+on = full
+tags = awakening
+chance = 100
+
+[awakening_step_living_weapon_healer]
+spell = living_weapon_healer_training
+trigger = awakening_step
+on = used
+chance = 100
+
+[awakening_living_weapon_healer]
+spell = living_weapon_healer_training
+trigger = awakening_living_weapon_healer
+on = full
+tags = awakening
+chance = 100
+
+[awakening_step_machine_melee]
+spell = machine_melee_training
+trigger = awakening_step
+on = used
+chance = 100
+
+[awakening_machine_melee]
+spell = machine_melee_training
+trigger = awakening_machine_melee
+on = full
+tags = awakening
+chance = 100
+
+[awakening_step_machine_caster]
+spell = machine_caster_training
+trigger = awakening_step
+on = used
+chance = 100
+
+[awakening_machine_caster]
+spell = machine_caster_training
+trigger = awakening_machine_caster
+on = full
+tags = awakening
+chance = 100
+
+[awakening_step_curse_melee]
+spell = curse_melee_training
+trigger = awakening_step
+on = used
+chance = 100
+
+[awakening_curse_melee]
+spell = curse_melee_training
+trigger = awakening_curse_melee
+on = full
+tags = awakening
+chance = 100
+
+[awakening_step_curse_caster]
+spell = curse_caster_training
+trigger = awakening_step
+on = used
+chance = 100
+
+[awakening_curse_caster]
+spell = curse_caster_training
+trigger = awakening_curse_caster
+on = full
+tags = awakening
+chance = 100
+
+[awakening_step_curse_healer]
+spell = curse_healer_training
+trigger = awakening_step
+on = used
+chance = 100
+
+[awakening_curse_healer]
+spell = curse_healer_training
+trigger = awakening_curse_healer
+on = full
+tags = awakening
+chance = 100
+
+[awakening_step_psychic_caster]
+spell = psychic_training
+trigger = awakening_step
+on = used
+chance = 100
+
+[awakening_psychic_caster]
+spell = psychic_training
+trigger = awakening_psychic_caster
+on = full
+tags = awakening
+chance = 100
+
+[awakening_step_psychic_support]
+spell = psychic_support_training
+trigger = awakening_step
+on = used
+chance = 100
+
+[awakening_psychic_support]
+spell = psychic_support_training
+trigger = awakening_psychic_support
+on = full
+tags = awakening
+chance = 100
+
+[living_weapon_awakened_rain]
+spell = awakening_living_weapon_caster
+trigger = living_weapon_crystal_rain
+on = spell
+tags = living_weapon_awakened_shard
+harmfulOnly = true
+chance = 10
+
+[machine_awakened_shells]
+spell = awakening_machine_melee
+trigger = machine_awakened_shells
+on = spell
+tags = machine_strike
+harmfulOnly = true
+chance = 100
+
+[machine_awakened_shell]
+spell = awakening_machine_melee
+trigger = machine_awakened_shell
+on = spell
+tags = machine_barrage_blow
+fromTriggered = true
+harmfulOnly = true
+chance = 100
+
+[curse_awakened_spark]
+spell = awakening_curse_melee
+trigger = curse_awakened_spark
+on = spell
+tags = curse_cut
+harmfulOnly = true
+chance = 100
+
+[curse_awakened_hex]
+spell = awakening_curse_caster
+trigger = curse_awakened_hex
+on = spell
+tags = curse_hex
+harmfulOnly = true
+chance = 100
+
+[psychic_awakened_pressure]
+spell = awakening_psychic_caster
+trigger = psychic_awakened_pressure
+on = spell
+tags = psychic_awakened_debris
+harmfulOnly = true
+chance = 100
+
+[psychic_awakened_meteor]
+spell = awakening_psychic_caster
+trigger = psychic_second_meteor
+on = spell
+tags = psychic_awakened_debris
+harmfulOnly = true
+chance = 10

@@ -776,3 +776,51 @@ flinch = flinchThrown
 [psychic_overflow_hit]
 spell = psychic_overflow_hit
 flinch = flinchThrown
+
+[living_weapon_awakened_slash]
+spell = living_weapon_awakened_slash
+launch = strikeOneHand
+flinch = flinchFighting
+
+[living_weapon_awakened_shard]
+spell = living_weapon_awakened_shard
+launch = castPalm
+flinch = flinchFighting
+
+[living_weapon_awakened_graft]
+spell = living_weapon_awakened_graft
+launch = castCall
+
+[machine_awakened_overload]
+spell = machine_awakened_overload
+launch = strikeDouble
+flinch = flinchCritical
+
+[curse_awakened_spark]
+spell = curse_awakened_spark
+launch = strikeWide
+flinch = flinchThrown
+
+[curse_awakened_hex]
+spell = curse_awakened_hex
+launch = strikeClaw
+flinch = flinchFighting
+
+[curse_awakened_mend]
+spell = curse_awakened_mend
+launch = castPalm
+
+[psychic_awakened_debris]
+spell = psychic_awakened_debris
+launch = strikeSweep
+flinch = flinchFighting
+
+[psychic_awakened_pulse]
+spell = psychic_awakened_pulse
+launch = castPalm
+flinch = flinchFighting
+
+[psychic_awakened_wave]
+spell = psychic_awakened_wave
+launch = castPalm
+flinch = flinchFighting

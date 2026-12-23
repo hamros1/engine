@@ -1203,6 +1203,7 @@ auraBreaks = helpless
 
 [machine_barrage_blow]
 id = 204
+tags = machine_barrage_blow
 schools = physical
 defense = melee
 openFactor = 1
@@ -2490,3 +2491,197 @@ id = 398
 schools = arcane
 defense = magic
 openFactor = 1
+
+# Awakening, agreed on 23 December 2026: PLANS section 37. Ours
+
+[awakening_step]  # Each button that was lit up and used. Of the second comes Awakening
+id = 399
+tags = awakening
+schools = physical
+maxStacks = 2
+
+[awakening_living_weapon_melee]  # Gotou, Parasyte
+id = 400
+schools = physical
+durationMs = 10000
+
+[awakening_living_weapon_caster]  # Touka, Tokyo Ghoul
+id = 401
+schools = nature
+durationMs = 10000
+
+[awakening_living_weapon_healer]  # Katsuyu, Naruto
+id = 402
+schools = nature
+durationMs = 10000
+
+[awakening_machine_melee]  # Mobile Suit Gundam
+id = 403
+schools = fire
+durationMs = 10000
+
+[awakening_machine_caster]  # Ghost in the Shell
+id = 404
+schools = arcane
+durationMs = 10000
+
+[awakening_curse_melee]  # The zone after a Black Flash, Jujutsu Kaisen
+id = 405
+schools = shadow
+durationMs = 10000
+
+[awakening_curse_caster]  # Uzumaki, Jujutsu Kaisen
+id = 406
+schools = shadow
+durationMs = 10000
+
+[awakening_curse_healer]  # Yuta, Jujutsu Kaisen
+id = 407
+schools = shadow
+durationMs = 10000
+
+[awakening_psychic_caster]  # A hundred percent, Mob Psycho 100
+id = 408
+schools = arcane
+durationMs = 10000
+
+[awakening_psychic_support]  # Accelerator, A Certain Magical Index
+id = 409
+schools = arcane
+durationMs = 10000
+
+[living_weapon_awakened_slash]
+id = 410
+formOf = living_weapon_slash
+tags = living_weapon_slash, living_weapon_form
+schools = physical
+defense = melee
+globalCooldownMs = 1000
+maxUses = 3
+rechargeMs = 3000
+flags = meleeRange, facesTarget, startsAttack
+leapsFrom = 8
+openFactor = 1
+
+[living_weapon_awakened_shard]
+id = 411
+formOf = living_weapon_shard
+tags = living_weapon_shard, living_weapon_awakened_shard
+schools = nature
+defense = magic
+power = growths
+cost = 1
+globalCooldownMs = 1200
+maxUses = 3
+rechargeMs = 3000
+range = 30
+projectileSpeed = 38
+missiles = 3
+missileGapMs = 90
+flags = facesTarget, silenceable
+openFactor = 1
+
+[living_weapon_awakened_graft]
+id = 412
+formOf = living_weapon_graft
+schools = nature
+defense = magic
+power = growths
+cost = 1
+globalCooldownMs = 1200
+flags = silenceable
+
+[machine_awakened_shells]
+id = 413
+schools = fire
+defense = magic
+projectileSpeed = 38
+openFactor = 1
+missiles = 3
+missileGapMs = 90
+
+[machine_awakened_shell]
+id = 414
+schools = fire
+defense = magic
+projectileSpeed = 38
+openFactor = 1
+
+[machine_awakened_overload]
+id = 415
+formOf = machine_overload
+tags = machine_all, machine_spark
+schools = arcane
+defense = magic
+globalCooldownMs = 1200
+range = 30
+flags = facesTarget, silenceable, ownCooldown
+openFactor = 2
+
+[curse_awakened_spark]
+id = 416
+tags = curse_marking
+schools = shadow
+defense = magic
+openFactor = 1
+
+[curse_awakened_hex]
+id = 417
+tags = curse_marking
+schools = shadow
+defense = magic
+openFactor = 1
+
+[curse_awakened_mend]
+id = 418
+formOf = curse_mend
+schools = shadow
+defense = magic
+power = spite
+gains = 10
+globalCooldownMs = 1200
+range = 30
+flags = silenceable
+
+[psychic_awakened_debris]
+id = 419
+formOf = psychic_debris
+tags = psychic_awakened_debris
+schools = arcane
+defense = magic
+power = rubble
+cost = 1
+globalCooldownMs = 1200
+range = 30
+projectileSpeed = 32
+missiles = 3
+missileGapMs = 90
+openFactor = 1
+flags = facesTarget, silenceable
+
+[psychic_awakened_pressure]  # What three pieces give together is a little more than one
+id = 420
+schools = arcane
+
+[psychic_awakened_pulse]
+id = 421
+formOf = psychic_pulse
+schools = arcane
+defense = magic
+power = pressure
+gains = 8
+globalCooldownMs = 1200
+range = 30
+flags = facesTarget, silenceable
+
+[psychic_awakened_wave]
+id = 422
+tags = psychic_pulse
+schools = arcane
+defense = magic
+openFactor = 1
+
+[psychic_awakened_light]
+id = 423
+schools = arcane
+defense = magic

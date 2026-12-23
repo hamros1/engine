@@ -154,9 +154,9 @@ unittest // Full Reflection: a Push of 40,000, and what the Shield has kept stay
     assert(has(w, one, release) && !has(w, one, reflection));
 }
 
-unittest // Fifteen in a hundred for each first blow, and three times the usual scatter to each side: 400 tries give 60, and 38 to 82.
+unittest // Fifteen or twenty-five in a hundred for each first blow: 400 tries give 60 or 100, and three times 7.1 or 8.7 to each side.
 {
-    foreach (row; [[3, 53, 375], [4, 65, 380], [5, 94, 384], [12, 163, 396]])
+    foreach (row; [[3, 53, 375, 15], [4, 65, 380, 25], [5, 94, 384, 25], [12, 163, 396, 15]])
     {
         int found;
         foreach (seed; 0 .. 400)
@@ -165,13 +165,14 @@ unittest // Fifteen in a hundred for each first blow, and three times the usual 
             play(w, 30, use(one, row[1]), order(two, StopAttack()));
             found += has(w, one, SpellId(row[2]));
         }
-        assert(found > 38 && found < 82, text(row, found));
+        const wanted = row[3] * 4;
+        assert(found > wanted - 27 && found < wanted + 27, text(row, found));
     }
 }
 
-unittest // When something of one's own hurts or heals: a tenth of the Grafts' ticks, a quarter of the Virus's and the marks'.
+unittest // When something of one's own hurts or heals: a fifth of the Grafts' ticks, 35 in a hundred of the Virus's and a quarter of the marks'.
 {
-    foreach (row; [[6, 108, 382, 10], [7, 117, 387, 25], [11, 129, 393, 25]])
+    foreach (row; [[6, 108, 382, 20], [7, 117, 387, 35], [11, 129, 393, 25]])
     {
         int found;
         foreach (seed; 0 .. 400)
@@ -182,6 +183,6 @@ unittest // When something of one's own hurts or heals: a tenth of the Grafts' t
             found += has(w, one, SpellId(row[2]));
         }
         const wanted = row[3] * 4;
-        assert(found > wanted - 26 && found < wanted + 26, text(row, found));
+        assert(found > wanted - 29 && found < wanted + 29, text(row, found));
     }
 }

@@ -1434,3 +1434,154 @@ picture = wind-hole-pale.rgba
 spell = psychic_overflow_hit
 title = Shockwave
 picture = concentric-crescents-pale.rgba
+
+[awakening_step]
+spell = awakening_step
+title = Awakening
+picture = power-lightning-volt.rgba
+marks = 2
+
+[awakening_living_weapon_melee]
+spell = awakening_living_weapon_melee
+title = Awakening
+picture = ink-surprise.rgba
+importance = 2
+shout = true
+marks = 2
+
+[awakening_living_weapon_caster]
+spell = awakening_living_weapon_caster
+title = Awakening
+picture = ink-shard.rgba
+importance = 2
+shout = true
+marks = 2
+
+[awakening_living_weapon_healer]
+spell = awakening_living_weapon_healer
+title = Awakening
+picture = ink-offered-arm.rgba
+importance = 2
+shout = true
+marks = 2
+
+[awakening_machine_melee]
+spell = awakening_machine_melee
+title = Awakening
+picture = drill-amber.rgba
+importance = 2
+shout = true
+marks = 2
+
+[awakening_machine_caster]
+spell = awakening_machine_caster
+title = Awakening
+picture = power-lightning-volt.rgba
+importance = 2
+shout = true
+marks = 2
+
+[awakening_curse_melee]
+spell = awakening_curse_melee
+title = Awakening
+picture = sewing-needle-hex.rgba
+importance = 2
+shout = true
+marks = 2
+
+[awakening_curse_caster]
+spell = awakening_curse_caster
+title = Awakening
+picture = sewing-needle-hex.rgba
+importance = 2
+shout = true
+marks = 2
+
+[awakening_curse_healer]
+spell = awakening_curse_healer
+title = Awakening
+picture = sewing-needle-hex.rgba
+importance = 2
+shout = true
+marks = 2
+
+[awakening_psychic_caster]
+spell = awakening_psychic_caster
+title = Awakening
+picture = wind-hole-pale.rgba
+importance = 2
+shout = true
+marks = 2
+
+[awakening_psychic_support]
+spell = awakening_psychic_support
+title = Awakening
+picture = wind-hole-pale.rgba
+importance = 2
+shout = true
+marks = 2
+
+[living_weapon_awakened_slash]
+spell = living_weapon_awakened_slash
+title = Slash
+picture = ink-slash.rgba
+
+[living_weapon_awakened_shard]
+spell = living_weapon_awakened_shard
+title = Shard
+picture = ink-shard.rgba
+
+[living_weapon_awakened_graft]
+spell = living_weapon_awakened_graft
+title = Graft
+picture = ink-graft.rgba
+
+[machine_awakened_shells]
+spell = machine_awakened_shells
+title = Shell
+picture = drill-amber.rgba
+
+[machine_awakened_shell]
+spell = machine_awakened_shell
+title = Shell
+picture = drill-amber.rgba
+
+[machine_awakened_overload]
+spell = machine_awakened_overload
+title = Overload
+picture = power-lightning-volt.rgba
+
+[curse_awakened_spark]
+spell = curse_awakened_spark
+title = Black Spark
+picture = lightning-helix-hex.rgba
+
+[curse_awakened_hex]
+spell = curse_awakened_hex
+title = Hex
+picture = voodoo-doll-hex.rgba
+
+[curse_awakened_mend]
+spell = curse_awakened_mend
+title = Mend
+picture = sewing-needle-hex.rgba
+
+[psychic_awakened_debris]
+spell = psychic_awakened_debris
+title = Debris
+picture = fragmented-meteor-pale.rgba
+
+[psychic_awakened_pulse]
+spell = psychic_awakened_pulse
+title = Pulse
+picture = psychic-waves-pale.rgba
+
+[psychic_awakened_wave]
+spell = psychic_awakened_wave
+title = Pulse
+picture = psychic-waves-pale.rgba
+
+[psychic_awakened_light]
+spell = psychic_awakened_light
+title = Pulse
+picture = wind-hole-pale.rgba

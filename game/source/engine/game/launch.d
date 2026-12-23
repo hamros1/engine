@@ -144,7 +144,7 @@ bool trigger(World world, ref Unit caster, SpellId id, UnitId target, ubyte carr
     const spell = world.rules.spell(id), stands = caster.body_.position;
     caster.body_.position = landingOf(caster);     // the blow at the end of a leap happens where the leap ends
     const points = spell.marks || spell.flags.has(SpellFlag.finisher) ? pointsFor(world, caster, spell, target) : carried;
-    auto shots = aim(world, caster, spell, target, points);
+    auto shots = volley(world, caster, spell, target, points);
     caster.body_.position = stands;
     send(world, spell, shots, true);
     foreach (ref shot; shots)

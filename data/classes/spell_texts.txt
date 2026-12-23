@@ -988,3 +988,75 @@ auraText = All of it goes back. Push is ready and strong by itself, and leaves w
 [psychic_full_push]
 spell = psychic_full_push
 text = {1.damage} damage, and pushes the enemy up to {1.travelDistance} away. It heals the wounded of your side within {reach} for as much as it deals, and leaves what your Shield has kept.
+
+[awakening_step]
+spell = awakening_step
+auraText = Use one more button that lights up, and you awaken.
+
+[awakening_living_weapon_melee]
+spell = awakening_living_weapon_melee
+auraText = Awakened. Slash hits everybody around you, and buttons light up twice as often.
+
+[awakening_living_weapon_caster]
+spell = awakening_living_weapon_caster
+auraText = Awakened. Shard fires three at once, and buttons light up twice as often.
+
+[awakening_living_weapon_healer]
+spell = awakening_living_weapon_healer
+auraText = Awakened. Graft grows on every friend within 30 yards, and buttons light up twice as often.
+
+[awakening_machine_melee]
+spell = awakening_machine_melee
+auraText = Awakened. Strike also fires three shells, and buttons light up twice as often.
+
+[awakening_machine_caster]
+spell = awakening_machine_caster
+auraText = Awakened. Overload has no cast, no cooldown and no Heat, and buttons light up twice as often.
+
+[awakening_curse_melee]
+spell = awakening_curse_melee
+auraText = Awakened. Every Cut is a Black Spark too, and buttons light up twice as often.
+
+[awakening_curse_caster]
+spell = awakening_curse_caster
+auraText = Awakened. Hex strikes twice and leaves two marks, and buttons light up twice as often.
+
+[awakening_curse_healer]
+spell = awakening_curse_healer
+auraText = Awakened. Mend needs no cast and leaves your Ward, and buttons light up twice as often.
+
+[awakening_psychic_caster]
+spell = awakening_psychic_caster
+auraText = Awakened. Debris throws three pieces for one, and buttons light up twice as often.
+
+[awakening_psychic_support]
+spell = awakening_psychic_support
+auraText = Awakened. Pulse strikes and heals everybody around the enemy, and buttons light up twice as often.
+
+[living_weapon_awakened_slash]
+spell = living_weapon_awakened_slash
+text = Everything on you strikes at once: {1.damage} damage to everybody within {1.radius}.
+
+[living_weapon_awakened_shard]
+spell = living_weapon_awakened_shard
+text = Fires {missiles} shards at once, each for {1.damage} damage.
+
+[living_weapon_awakened_graft]
+spell = living_weapon_awakened_graft
+text = A Graft grows on you and on every friend within {1.radius}: {1.triggers.1.heal} at once, and then as every Graft.
+
+[machine_awakened_overload]
+spell = machine_awakened_overload
+text = {1.damage} damage at once, without cooldown or Heat. It uses up your Virus for {2.triggers.1.damage} more, and lights your oil if they stand in it.
+
+[curse_awakened_mend]
+spell = curse_awakened_mend
+text = Heals a friend or yourself at once for {1.heal}, twice that on whoever has your Ward, which stays.
+
+[psychic_awakened_debris]
+spell = psychic_awakened_debris
+text = Throws {missiles} pieces for the price of one, each for {1.damage} damage.
+
+[psychic_awakened_pulse]
+spell = psychic_awakened_pulse
+text = Breaks around the enemy: {zone.end.1.damage} damage to every enemy within {zone.radius} of them and {zone.friend.1.heal} to every friend there. Heals the wounded of your side for {1.heal} together, as always.

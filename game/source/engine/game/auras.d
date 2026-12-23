@@ -46,12 +46,17 @@ Flags!TargetState stateOf(const World world, const ref Unit caster, const ref Un
 /// A spell that went off uses up one charge of every aura that changed it. What came after its cast began has not made it faster.
 void useCharges(World world, ref Unit caster, const ref SpellDef spell, Tick began = forever) @safe
 {
+    import engine.game.forms : isLit;
+    const wasLit = isLit(world, caster, spell.id);
     uint[] empty;
     foreach (ref aura; caster.auras)
         if (aura.charges && usesUp(world, aura, spell, began) && --aura.charges == 0)
             empty ~= aura.id;
     foreach (id; empty)
         removeAura(world, caster, id, AuraEnd.expired);
+    import engine.game.procs : runUsedProcs;
+    if (wasLit)
+        runUsedProcs(world, caster);
 }
 
 private bool usesUp(const World world, const ref Aura aura, const ref SpellDef spell, Tick began) @safe

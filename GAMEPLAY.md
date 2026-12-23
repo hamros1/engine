@@ -164,7 +164,10 @@ schedule and replaces that caster's previous copy there. There is no hit roll.
 - **`on = periodic` with `requiresAura`:** the unit's own aura of that kind has just hurt or healed somebody; a blow on somebody immune does not count, a heal always does. After Nightfall 18094. Without `requiresAura` it belongs to the ticking aura, as above.
 - **An aura with `charges` and `overrides`** turns a button into another form for one use: launching that form uses the charge up. The button glows meanwhile. With `ownCooldown` the form neither waits for the button's cooldown nor starts it.
 - **`countsAtLeast`,** with `usesAllPower`: as strong as with so many points when there are fewer, and usable with none.
-- **Which form wins:** the one that needs the most power. Of those that need as much, a short state (Sheathe after Execute) wins over what is lit up, and that over what lasts. What is lit waits behind the state. The order of the auras decides nothing, because a client does not know it.
+- **Which form wins:** the one that needs the most power. Of those that need as much, what the button itself has left behind (Sheathe after Execute) wins over what is lit up, that over a state that ends (Awakening), and that over what lasts. What is lit waits behind Sheathe. The order of the auras decides nothing, because a client does not know it.
+- **`on = used`:** a button that was lit up has been used. Its trigger counts on the unit itself, and counts nothing while what the full count sets off still lasts. **`on = full` with `tags`:** the count is that of an aura of the unit with one of these, not its own. Together they are Awakening (PLANS §37).
+- **`procChance`:** a modifier of what the unit's own chances are, without tags for all of them. What always happens stays so.
+- **The effect `triggerSpell`:** the caster sets that spell off on each whom it reaches. After WoW's effect 64.
 - **`insteadOf`:** an `overrides` effect that counts only while the button is that spell, and then before all others. One aura can so light up each shape of a button.
 - **`missiles` at one target:** all fly at the target of the spell, `missileGapMs` apart.
 

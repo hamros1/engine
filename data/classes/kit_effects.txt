@@ -6368,7 +6368,6 @@ point = chest
 colour = 255, 236, 200
 edgeColour = 255, 90, 30
 
-
 [paper_doll_place_2]
 kit = paper_doll_place
 kind = flames
@@ -7659,3 +7658,1000 @@ endSize = 2.8
 speed = 20
 travel = 1.4
 durationMs = 1000
+
+# Awakening, agreed on 23 December 2026: PLANS section 37. Ours
+
+[awakening_flesh_launch_1]
+kit = awakening_flesh_launch
+kind = wave
+point = feet
+colour = 255, 60, 60
+edgeColour = 120, 0, 24
+startSize = 1.5
+speed = 32
+length = 2.6
+width = 3.6
+durationMs = 600
+
+[awakening_flesh_launch_2]
+kit = awakening_flesh_launch
+kind = cracks
+point = feet
+colour = 255, 60, 60
+edgeColour = 120, 0, 24
+count = 20
+length = 10
+width = 0.34
+startSize = 0.5
+riseMs = 140
+durationMs = 1900
+
+[awakening_flesh_launch_3]
+kit = awakening_flesh_launch
+kind = bolts
+point = chest
+colour = 255, 60, 60
+edgeColour = 120, 0, 24
+count = 22
+length = 6
+width = 0.13
+durationMs = 520
+
+[awakening_flesh_launch_4]
+kit = awakening_flesh_launch
+kind = rocks
+point = feet
+colour = 176, 164, 150
+edgeColour = 62, 56, 52
+count = 36
+startSize = 0.5
+speed = 14
+spread = 75
+durationMs = 1700
+
+[awakening_flesh_launch_5]
+kit = awakening_flesh_launch
+kind = smoke
+point = feet
+colour = 178, 166, 148
+edgeColour = 92, 84, 76
+count = 22
+startSize = 1
+endSize = 3.4
+speed = 24
+travel = 1.2
+durationMs = 1100
+
+[awakening_flesh_launch_6]
+kit = awakening_flesh_launch
+kind = flash
+point = chest
+colour = 255, 60, 60
+edgeColour = 120, 0, 24
+startSize = 7
+durationMs = 420
+
+[awakening_flesh_state_1]
+kit = awakening_flesh_state
+kind = flames
+point = feet
+colour = 255, 60, 60
+edgeColour = 120, 0, 24
+count = 9
+length = 2.6
+width = 0.6
+clearance = 0.45
+
+[awakening_flesh_state_2]
+kit = awakening_flesh_state
+kind = flames
+point = shoulders
+colour = 255, 60, 60
+edgeColour = 120, 0, 24
+count = 5
+length = 1.7
+width = 0.4
+clearance = 0.16
+
+[awakening_flesh_state_3]
+kit = awakening_flesh_state
+kind = bolts
+point = chest
+colour = 255, 60, 60
+edgeColour = 120, 0, 24
+count = 5
+length = 1.7
+width = 0.06
+
+[awakening_flesh_state_4]
+kit = awakening_flesh_state
+kind = glow
+point = head
+colour = 255, 60, 60
+edgeColour = 120, 0, 24
+startSize = 0.4
+speed = 3
+
+[awakening_flesh_state_5]
+kit = awakening_flesh_state
+kind = afterimage
+point = chest
+colour = 255, 60, 60
+edgeColour = 120, 0, 24
+length = 1.6
+durationMs = 360
+
+[awakening_crystal_launch_1]
+kit = awakening_crystal_launch
+kind = wave
+point = feet
+colour = 221, 247, 255
+edgeColour = 105, 207, 255
+startSize = 1.5
+speed = 32
+length = 2.6
+width = 3.6
+durationMs = 600
+
+[awakening_crystal_launch_2]
+kit = awakening_crystal_launch
+kind = cracks
+point = feet
+colour = 221, 247, 255
+edgeColour = 105, 207, 255
+count = 20
+length = 10
+width = 0.34
+startSize = 0.5
+riseMs = 140
+durationMs = 1900
+
+[awakening_crystal_launch_3]
+kit = awakening_crystal_launch
+kind = bolts
+point = chest
+colour = 221, 247, 255
+edgeColour = 105, 207, 255
+count = 22
+length = 6
+width = 0.13
+durationMs = 520
+
+[awakening_crystal_launch_4]
+kit = awakening_crystal_launch
+kind = rocks
+point = feet
+colour = 176, 164, 150
+edgeColour = 62, 56, 52
+count = 36
+startSize = 0.5
+speed = 14
+spread = 75
+durationMs = 1700
+
+[awakening_crystal_launch_5]
+kit = awakening_crystal_launch
+kind = smoke
+point = feet
+colour = 178, 166, 148
+edgeColour = 92, 84, 76
+count = 22
+startSize = 1
+endSize = 3.4
+speed = 24
+travel = 1.2
+durationMs = 1100
+
+[awakening_crystal_launch_6]
+kit = awakening_crystal_launch
+kind = flash
+point = chest
+colour = 221, 247, 255
+edgeColour = 105, 207, 255
+startSize = 7
+durationMs = 420
+
+[awakening_crystal_state_1]
+kit = awakening_crystal_state
+kind = flames
+point = feet
+colour = 221, 247, 255
+edgeColour = 105, 207, 255
+count = 9
+length = 2.6
+width = 0.6
+clearance = 0.45
+
+[awakening_crystal_state_2]
+kit = awakening_crystal_state
+kind = flames
+point = shoulders
+colour = 221, 247, 255
+edgeColour = 105, 207, 255
+count = 5
+length = 1.7
+width = 0.4
+clearance = 0.16
+
+[awakening_crystal_state_3]
+kit = awakening_crystal_state
+kind = bolts
+point = chest
+colour = 221, 247, 255
+edgeColour = 105, 207, 255
+count = 5
+length = 1.7
+width = 0.06
+
+[awakening_crystal_state_4]
+kit = awakening_crystal_state
+kind = glow
+point = head
+colour = 221, 247, 255
+edgeColour = 105, 207, 255
+startSize = 0.4
+speed = 3
+
+[awakening_crystal_state_5]
+kit = awakening_crystal_state
+kind = afterimage
+point = chest
+colour = 221, 247, 255
+edgeColour = 105, 207, 255
+length = 1.6
+durationMs = 360
+
+[awakening_leaf_launch_1]
+kit = awakening_leaf_launch
+kind = wave
+point = feet
+colour = 190, 255, 220
+edgeColour = 20, 130, 90
+startSize = 1.5
+speed = 32
+length = 2.6
+width = 3.6
+durationMs = 600
+
+[awakening_leaf_launch_2]
+kit = awakening_leaf_launch
+kind = cracks
+point = feet
+colour = 190, 255, 220
+edgeColour = 20, 130, 90
+count = 20
+length = 10
+width = 0.34
+startSize = 0.5
+riseMs = 140
+durationMs = 1900
+
+[awakening_leaf_launch_3]
+kit = awakening_leaf_launch
+kind = bolts
+point = chest
+colour = 190, 255, 220
+edgeColour = 20, 130, 90
+count = 22
+length = 6
+width = 0.13
+durationMs = 520
+
+[awakening_leaf_launch_4]
+kit = awakening_leaf_launch
+kind = rocks
+point = feet
+colour = 176, 164, 150
+edgeColour = 62, 56, 52
+count = 36
+startSize = 0.5
+speed = 14
+spread = 75
+durationMs = 1700
+
+[awakening_leaf_launch_5]
+kit = awakening_leaf_launch
+kind = smoke
+point = feet
+colour = 178, 166, 148
+edgeColour = 92, 84, 76
+count = 22
+startSize = 1
+endSize = 3.4
+speed = 24
+travel = 1.2
+durationMs = 1100
+
+[awakening_leaf_launch_6]
+kit = awakening_leaf_launch
+kind = flash
+point = chest
+colour = 190, 255, 220
+edgeColour = 20, 130, 90
+startSize = 7
+durationMs = 420
+
+[awakening_leaf_state_1]
+kit = awakening_leaf_state
+kind = flames
+point = feet
+colour = 190, 255, 220
+edgeColour = 20, 130, 90
+count = 9
+length = 2.6
+width = 0.6
+clearance = 0.45
+
+[awakening_leaf_state_2]
+kit = awakening_leaf_state
+kind = flames
+point = shoulders
+colour = 190, 255, 220
+edgeColour = 20, 130, 90
+count = 5
+length = 1.7
+width = 0.4
+clearance = 0.16
+
+[awakening_leaf_state_3]
+kit = awakening_leaf_state
+kind = bolts
+point = chest
+colour = 190, 255, 220
+edgeColour = 20, 130, 90
+count = 5
+length = 1.7
+width = 0.06
+
+[awakening_leaf_state_4]
+kit = awakening_leaf_state
+kind = glow
+point = head
+colour = 190, 255, 220
+edgeColour = 20, 130, 90
+startSize = 0.4
+speed = 3
+
+[awakening_leaf_state_5]
+kit = awakening_leaf_state
+kind = afterimage
+point = chest
+colour = 190, 255, 220
+edgeColour = 20, 130, 90
+length = 1.6
+durationMs = 360
+
+[awakening_fire_launch_1]
+kit = awakening_fire_launch
+kind = wave
+point = feet
+colour = 255, 236, 190
+edgeColour = 255, 110, 20
+startSize = 1.5
+speed = 32
+length = 2.6
+width = 3.6
+durationMs = 600
+
+[awakening_fire_launch_2]
+kit = awakening_fire_launch
+kind = cracks
+point = feet
+colour = 255, 236, 190
+edgeColour = 255, 110, 20
+count = 20
+length = 10
+width = 0.34
+startSize = 0.5
+riseMs = 140
+durationMs = 1900
+
+[awakening_fire_launch_3]
+kit = awakening_fire_launch
+kind = bolts
+point = chest
+colour = 255, 236, 190
+edgeColour = 255, 110, 20
+count = 22
+length = 6
+width = 0.13
+durationMs = 520
+
+[awakening_fire_launch_4]
+kit = awakening_fire_launch
+kind = rocks
+point = feet
+colour = 176, 164, 150
+edgeColour = 62, 56, 52
+count = 36
+startSize = 0.5
+speed = 14
+spread = 75
+durationMs = 1700
+
+[awakening_fire_launch_5]
+kit = awakening_fire_launch
+kind = smoke
+point = feet
+colour = 178, 166, 148
+edgeColour = 92, 84, 76
+count = 22
+startSize = 1
+endSize = 3.4
+speed = 24
+travel = 1.2
+durationMs = 1100
+
+[awakening_fire_launch_6]
+kit = awakening_fire_launch
+kind = flash
+point = chest
+colour = 255, 236, 190
+edgeColour = 255, 110, 20
+startSize = 7
+durationMs = 420
+
+[awakening_fire_state_1]
+kit = awakening_fire_state
+kind = flames
+point = feet
+colour = 255, 236, 190
+edgeColour = 255, 110, 20
+count = 9
+length = 2.6
+width = 0.6
+clearance = 0.45
+
+[awakening_fire_state_2]
+kit = awakening_fire_state
+kind = flames
+point = shoulders
+colour = 255, 236, 190
+edgeColour = 255, 110, 20
+count = 5
+length = 1.7
+width = 0.4
+clearance = 0.16
+
+[awakening_fire_state_3]
+kit = awakening_fire_state
+kind = bolts
+point = chest
+colour = 255, 236, 190
+edgeColour = 255, 110, 20
+count = 5
+length = 1.7
+width = 0.06
+
+[awakening_fire_state_4]
+kit = awakening_fire_state
+kind = glow
+point = head
+colour = 255, 236, 190
+edgeColour = 255, 110, 20
+startSize = 0.4
+speed = 3
+
+[awakening_fire_state_5]
+kit = awakening_fire_state
+kind = afterimage
+point = chest
+colour = 255, 236, 190
+edgeColour = 255, 110, 20
+length = 1.6
+durationMs = 360
+
+[awakening_volt_launch_1]
+kit = awakening_volt_launch
+kind = wave
+point = feet
+colour = 255, 236, 130
+edgeColour = 190, 120, 10
+startSize = 1.5
+speed = 32
+length = 2.6
+width = 3.6
+durationMs = 600
+
+[awakening_volt_launch_2]
+kit = awakening_volt_launch
+kind = cracks
+point = feet
+colour = 255, 236, 130
+edgeColour = 190, 120, 10
+count = 20
+length = 10
+width = 0.34
+startSize = 0.5
+riseMs = 140
+durationMs = 1900
+
+[awakening_volt_launch_3]
+kit = awakening_volt_launch
+kind = bolts
+point = chest
+colour = 255, 236, 130
+edgeColour = 190, 120, 10
+count = 22
+length = 6
+width = 0.13
+durationMs = 520
+
+[awakening_volt_launch_4]
+kit = awakening_volt_launch
+kind = rocks
+point = feet
+colour = 176, 164, 150
+edgeColour = 62, 56, 52
+count = 36
+startSize = 0.5
+speed = 14
+spread = 75
+durationMs = 1700
+
+[awakening_volt_launch_5]
+kit = awakening_volt_launch
+kind = smoke
+point = feet
+colour = 178, 166, 148
+edgeColour = 92, 84, 76
+count = 22
+startSize = 1
+endSize = 3.4
+speed = 24
+travel = 1.2
+durationMs = 1100
+
+[awakening_volt_launch_6]
+kit = awakening_volt_launch
+kind = flash
+point = chest
+colour = 255, 236, 130
+edgeColour = 190, 120, 10
+startSize = 7
+durationMs = 420
+
+[awakening_volt_state_1]
+kit = awakening_volt_state
+kind = flames
+point = feet
+colour = 255, 236, 130
+edgeColour = 190, 120, 10
+count = 9
+length = 2.6
+width = 0.6
+clearance = 0.45
+
+[awakening_volt_state_2]
+kit = awakening_volt_state
+kind = flames
+point = shoulders
+colour = 255, 236, 130
+edgeColour = 190, 120, 10
+count = 5
+length = 1.7
+width = 0.4
+clearance = 0.16
+
+[awakening_volt_state_3]
+kit = awakening_volt_state
+kind = bolts
+point = chest
+colour = 255, 236, 130
+edgeColour = 190, 120, 10
+count = 5
+length = 1.7
+width = 0.06
+
+[awakening_volt_state_4]
+kit = awakening_volt_state
+kind = glow
+point = head
+colour = 255, 236, 130
+edgeColour = 190, 120, 10
+startSize = 0.4
+speed = 3
+
+[awakening_volt_state_5]
+kit = awakening_volt_state
+kind = afterimage
+point = chest
+colour = 255, 236, 130
+edgeColour = 190, 120, 10
+length = 1.6
+durationMs = 360
+
+[awakening_curse_launch_1]
+kit = awakening_curse_launch
+kind = wave
+point = feet
+colour = 8, 0, 6
+edgeColour = 230, 0, 34
+startSize = 1.5
+speed = 32
+length = 2.6
+width = 3.6
+durationMs = 600
+
+[awakening_curse_launch_2]
+kit = awakening_curse_launch
+kind = cracks
+point = feet
+colour = 8, 0, 6
+edgeColour = 230, 0, 34
+count = 20
+length = 10
+width = 0.34
+startSize = 0.5
+riseMs = 140
+durationMs = 1900
+
+[awakening_curse_launch_3]
+kit = awakening_curse_launch
+kind = bolts
+point = chest
+colour = 8, 0, 6
+edgeColour = 230, 0, 34
+count = 22
+length = 6
+width = 0.13
+durationMs = 520
+
+[awakening_curse_launch_4]
+kit = awakening_curse_launch
+kind = rocks
+point = feet
+colour = 176, 164, 150
+edgeColour = 62, 56, 52
+count = 36
+startSize = 0.5
+speed = 14
+spread = 75
+durationMs = 1700
+
+[awakening_curse_launch_5]
+kit = awakening_curse_launch
+kind = smoke
+point = feet
+colour = 178, 166, 148
+edgeColour = 92, 84, 76
+count = 22
+startSize = 1
+endSize = 3.4
+speed = 24
+travel = 1.2
+durationMs = 1100
+
+[awakening_curse_launch_6]
+kit = awakening_curse_launch
+kind = flash
+point = chest
+colour = 8, 0, 6
+edgeColour = 230, 0, 34
+startSize = 7
+durationMs = 420
+
+[awakening_curse_state_1]
+kit = awakening_curse_state
+kind = flames
+point = feet
+colour = 8, 0, 6
+edgeColour = 230, 0, 34
+count = 9
+length = 2.6
+width = 0.6
+clearance = 0.45
+
+[awakening_curse_state_2]
+kit = awakening_curse_state
+kind = flames
+point = shoulders
+colour = 8, 0, 6
+edgeColour = 230, 0, 34
+count = 5
+length = 1.7
+width = 0.4
+clearance = 0.16
+
+[awakening_curse_state_3]
+kit = awakening_curse_state
+kind = bolts
+point = chest
+colour = 8, 0, 6
+edgeColour = 230, 0, 34
+count = 5
+length = 1.7
+width = 0.06
+
+[awakening_curse_state_4]
+kit = awakening_curse_state
+kind = glow
+point = head
+colour = 8, 0, 6
+edgeColour = 230, 0, 34
+startSize = 0.4
+speed = 3
+
+[awakening_curse_state_5]
+kit = awakening_curse_state
+kind = afterimage
+point = chest
+colour = 8, 0, 6
+edgeColour = 230, 0, 34
+length = 1.6
+durationMs = 360
+
+[awakening_violet_launch_1]
+kit = awakening_violet_launch
+kind = wave
+point = feet
+colour = 210, 120, 255
+edgeColour = 90, 10, 160
+startSize = 1.5
+speed = 32
+length = 2.6
+width = 3.6
+durationMs = 600
+
+[awakening_violet_launch_2]
+kit = awakening_violet_launch
+kind = cracks
+point = feet
+colour = 210, 120, 255
+edgeColour = 90, 10, 160
+count = 20
+length = 10
+width = 0.34
+startSize = 0.5
+riseMs = 140
+durationMs = 1900
+
+[awakening_violet_launch_3]
+kit = awakening_violet_launch
+kind = bolts
+point = chest
+colour = 210, 120, 255
+edgeColour = 90, 10, 160
+count = 22
+length = 6
+width = 0.13
+durationMs = 520
+
+[awakening_violet_launch_4]
+kit = awakening_violet_launch
+kind = rocks
+point = feet
+colour = 176, 164, 150
+edgeColour = 62, 56, 52
+count = 36
+startSize = 0.5
+speed = 14
+spread = 75
+durationMs = 1700
+
+[awakening_violet_launch_5]
+kit = awakening_violet_launch
+kind = smoke
+point = feet
+colour = 178, 166, 148
+edgeColour = 92, 84, 76
+count = 22
+startSize = 1
+endSize = 3.4
+speed = 24
+travel = 1.2
+durationMs = 1100
+
+[awakening_violet_launch_6]
+kit = awakening_violet_launch
+kind = flash
+point = chest
+colour = 210, 120, 255
+edgeColour = 90, 10, 160
+startSize = 7
+durationMs = 420
+
+[awakening_violet_state_1]
+kit = awakening_violet_state
+kind = flames
+point = feet
+colour = 210, 120, 255
+edgeColour = 90, 10, 160
+count = 9
+length = 2.6
+width = 0.6
+clearance = 0.45
+
+[awakening_violet_state_2]
+kit = awakening_violet_state
+kind = flames
+point = shoulders
+colour = 210, 120, 255
+edgeColour = 90, 10, 160
+count = 5
+length = 1.7
+width = 0.4
+clearance = 0.16
+
+[awakening_violet_state_3]
+kit = awakening_violet_state
+kind = bolts
+point = chest
+colour = 210, 120, 255
+edgeColour = 90, 10, 160
+count = 5
+length = 1.7
+width = 0.06
+
+[awakening_violet_state_4]
+kit = awakening_violet_state
+kind = glow
+point = head
+colour = 210, 120, 255
+edgeColour = 90, 10, 160
+startSize = 0.4
+speed = 3
+
+[awakening_violet_state_5]
+kit = awakening_violet_state
+kind = afterimage
+point = chest
+colour = 210, 120, 255
+edgeColour = 90, 10, 160
+length = 1.6
+durationMs = 360
+
+[awakening_mind_launch_1]
+kit = awakening_mind_launch
+kind = wave
+point = feet
+colour = 235, 245, 255
+edgeColour = 74, 30, 170
+startSize = 1.5
+speed = 32
+length = 2.6
+width = 3.6
+durationMs = 600
+
+[awakening_mind_launch_2]
+kit = awakening_mind_launch
+kind = cracks
+point = feet
+colour = 235, 245, 255
+edgeColour = 74, 30, 170
+count = 20
+length = 10
+width = 0.34
+startSize = 0.5
+riseMs = 140
+durationMs = 1900
+
+[awakening_mind_launch_3]
+kit = awakening_mind_launch
+kind = bolts
+point = chest
+colour = 235, 245, 255
+edgeColour = 74, 30, 170
+count = 22
+length = 6
+width = 0.13
+durationMs = 520
+
+[awakening_mind_launch_4]
+kit = awakening_mind_launch
+kind = rocks
+point = feet
+colour = 176, 164, 150
+edgeColour = 62, 56, 52
+count = 36
+startSize = 0.5
+speed = 14
+spread = 75
+durationMs = 1700
+
+[awakening_mind_launch_5]
+kit = awakening_mind_launch
+kind = smoke
+point = feet
+colour = 178, 166, 148
+edgeColour = 92, 84, 76
+count = 22
+startSize = 1
+endSize = 3.4
+speed = 24
+travel = 1.2
+durationMs = 1100
+
+[awakening_mind_launch_6]
+kit = awakening_mind_launch
+kind = flash
+point = chest
+colour = 235, 245, 255
+edgeColour = 74, 30, 170
+startSize = 7
+durationMs = 420
+
+[awakening_mind_state_1]
+kit = awakening_mind_state
+kind = flames
+point = feet
+colour = 235, 245, 255
+edgeColour = 74, 30, 170
+count = 9
+length = 2.6
+width = 0.6
+clearance = 0.45
+
+[awakening_mind_state_2]
+kit = awakening_mind_state
+kind = flames
+point = shoulders
+colour = 235, 245, 255
+edgeColour = 74, 30, 170
+count = 5
+length = 1.7
+width = 0.4
+clearance = 0.16
+
+[awakening_mind_state_3]
+kit = awakening_mind_state
+kind = bolts
+point = chest
+colour = 235, 245, 255
+edgeColour = 74, 30, 170
+count = 5
+length = 1.7
+width = 0.06
+
+[awakening_mind_state_4]
+kit = awakening_mind_state
+kind = glow
+point = head
+colour = 235, 245, 255
+edgeColour = 74, 30, 170
+startSize = 0.4
+speed = 3
+
+[awakening_mind_state_5]
+kit = awakening_mind_state
+kind = afterimage
+point = chest
+colour = 235, 245, 255
+edgeColour = 74, 30, 170
+length = 1.6
+durationMs = 360
+
+[awakening_shell_impact_1]
+kit = awakening_shell_impact
+kind = flash
+point = chest
+colour = 255, 236, 190
+edgeColour = 255, 110, 20
+startSize = 2
+durationMs = 180
+
+[awakening_shell_impact_2]
+kit = awakening_shell_impact
+kind = smoke
+point = chest
+colour = 178, 166, 148
+edgeColour = 92, 84, 76
+count = 6
+startSize = 0.4
+endSize = 1.6
+speed = 6
+travel = 0.6
+durationMs = 600
+
+[awakening_shell_impact_3]
+kit = awakening_shell_impact
+kind = fragments
+point = chest
+colour = 255, 236, 190
+edgeColour = 255, 110, 20
+count = 16
+speed = 9
+spread = 80
+length = 0.3
+width = 0.05
+durationMs = 320

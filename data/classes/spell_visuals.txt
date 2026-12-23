@@ -1051,3 +1051,111 @@ launch = full_push_launch
 [psychic_overflow_hit]
 spell = psychic_overflow_hit
 impact = wave_impact
+
+[awakening_living_weapon_melee]
+spell = awakening_living_weapon_melee
+launch = awakening_flesh_launch
+state = awakening_flesh_state
+
+[awakening_living_weapon_caster]
+spell = awakening_living_weapon_caster
+launch = awakening_crystal_launch
+state = awakening_crystal_state
+
+[awakening_living_weapon_healer]
+spell = awakening_living_weapon_healer
+launch = awakening_leaf_launch
+state = awakening_leaf_state
+
+[awakening_machine_melee]
+spell = awakening_machine_melee
+launch = awakening_fire_launch
+state = awakening_fire_state
+
+[awakening_machine_caster]
+spell = awakening_machine_caster
+launch = awakening_volt_launch
+state = awakening_volt_state
+
+[awakening_curse_melee]
+spell = awakening_curse_melee
+launch = awakening_curse_launch
+state = awakening_curse_state
+
+[awakening_curse_caster]
+spell = awakening_curse_caster
+launch = awakening_curse_launch
+state = awakening_curse_state
+
+[awakening_curse_healer]
+spell = awakening_curse_healer
+launch = awakening_violet_launch
+state = awakening_violet_state
+
+[awakening_psychic_caster]
+spell = awakening_psychic_caster
+launch = awakening_mind_launch
+state = awakening_mind_state
+
+[awakening_psychic_support]
+spell = awakening_psychic_support
+launch = awakening_mind_launch
+state = awakening_mind_state
+
+[living_weapon_awakened_slash]
+spell = living_weapon_awakened_slash
+launch = reap_launch
+impact = reap_impact
+
+[living_weapon_awakened_shard]
+spell = living_weapon_awakened_shard
+impact = shard_impact
+swarm = shard_flight
+
+[living_weapon_awakened_graft]
+spell = living_weapon_awakened_graft
+impact = graft_impact
+
+[machine_awakened_shells]
+spell = machine_awakened_shells
+impact = awakening_shell_impact
+swarm = missile_flight
+
+[machine_awakened_shell]
+spell = machine_awakened_shell
+flight = missile_flight
+impact = awakening_shell_impact
+
+[machine_awakened_overload]
+spell = machine_awakened_overload
+impact = burst_impact
+launch = zero_launch
+
+[curse_awakened_spark]
+spell = curse_awakened_spark
+impact = black_spark_impact
+
+[curse_awakened_hex]
+spell = curse_awakened_hex
+impact = hex_impact
+
+[curse_awakened_mend]
+spell = curse_awakened_mend
+impact = mend_impact
+
+[psychic_awakened_debris]
+spell = psychic_awakened_debris
+impact = debris_impact
+swarm = debris_flight
+
+[psychic_awakened_pulse]
+spell = psychic_awakened_pulse
+impact = pulse_impact
+
+[psychic_awakened_wave]
+spell = psychic_awakened_wave
+impact = full_push_impact
+
+[psychic_awakened_light]
+spell = psychic_awakened_light
+impact = pulse_impact

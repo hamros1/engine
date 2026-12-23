@@ -92,7 +92,7 @@ private Schools physical()
     return schools;
 }
 
-unittest // Steps 1 to 900 are the break: nobody walks, turns, strikes or is hurt, and in step 901 they do. The talents open 0, 20 and 40 s after that.
+unittest // Steps 1 to 900 are the break: nobody walks, turns, strikes or is hurt, and in step 901 they do. The talents open 0, 10 and 20 s after that.
 {
     auto w = arena;
     foreach (i; 1 .. 901)
@@ -104,7 +104,7 @@ unittest // Steps 1 to 900 are the break: nobody walks, turns, strikes or is hur
     const health = w.unit(two).health;
     step(w, [walk(two), use(one, slash), order(one, StopAttack())]);
     assert(!isBreak(w) && w.unit(two).body_.position.x > 0 && w.unit(two).health == health - 9360);
-    foreach (i, opens; [900, 900 + 1200, 900 + 2400])
+    foreach (i, opens; [900, 900 + 600, 900 + 1200])
         assert(opensAt(w, w.rules.tables.talentRows[i].id) == Tick(opens));
 }
 

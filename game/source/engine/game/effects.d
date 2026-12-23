@@ -52,6 +52,10 @@ void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell
             if (effect.healsBack && result.lost)
                 heal(world, caster.id, caster, spell.id, result.lost * effect.healsBack / 100, Outcome.hit, false);
             break;
+        case EffectKind.triggerSpell:
+            import engine.game.launch : trigger;
+            trigger(world, caster, effect.triggerSpell, target.id);
+            break;
         case EffectKind.pull:
         case EffectKind.knockBack:
             import engine.game.force : offerForce, prepareForce;

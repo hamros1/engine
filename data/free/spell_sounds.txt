@@ -1470,3 +1470,128 @@ sound = spell
 spell = psychic_overflow_hit
 moment = land
 sound = kick
+
+[awakening_living_weapon_melee_launch]
+spell = awakening_living_weapon_melee
+moment = launch
+sound = magic1
+
+[awakening_living_weapon_caster_launch]
+spell = awakening_living_weapon_caster
+moment = launch
+sound = magic1
+
+[awakening_living_weapon_healer_launch]
+spell = awakening_living_weapon_healer
+moment = launch
+sound = magic1
+
+[awakening_machine_melee_launch]
+spell = awakening_machine_melee
+moment = launch
+sound = magic1
+
+[awakening_machine_caster_launch]
+spell = awakening_machine_caster
+moment = launch
+sound = magic1
+
+[awakening_curse_melee_launch]
+spell = awakening_curse_melee
+moment = launch
+sound = magic1
+
+[awakening_curse_caster_launch]
+spell = awakening_curse_caster
+moment = launch
+sound = magic1
+
+[awakening_curse_healer_launch]
+spell = awakening_curse_healer
+moment = launch
+sound = magic1
+
+[awakening_psychic_caster_launch]
+spell = awakening_psychic_caster
+moment = launch
+sound = magic1
+
+[awakening_psychic_support_launch]
+spell = awakening_psychic_support
+moment = launch
+sound = magic1
+
+[living_weapon_awakened_slash_launch]
+spell = living_weapon_awakened_slash
+moment = launch
+sound = sinister_strike
+
+[living_weapon_awakened_slash_land]
+spell = living_weapon_awakened_slash
+moment = land
+sound = sword_impact
+
+[living_weapon_awakened_shard_launch]
+spell = living_weapon_awakened_shard
+moment = launch
+sound = swing
+
+[living_weapon_awakened_shard_land]
+spell = living_weapon_awakened_shard
+moment = land
+sound = magic1
+
+[living_weapon_awakened_graft_aim]
+spell = living_weapon_awakened_graft
+moment = launch
+sound = spell
+
+[living_weapon_awakened_graft_land]
+spell = living_weapon_awakened_graft
+moment = land
+sound = magic1
+
+[machine_awakened_shells_land]
+spell = machine_awakened_shells
+moment = land
+sound = kick
+
+[machine_awakened_shell_land]
+spell = machine_awakened_shell
+moment = land
+sound = kick
+
+[machine_awakened_overload_launch]
+spell = machine_awakened_overload
+moment = launch
+sound = spell
+
+[machine_awakened_overload_land]
+spell = machine_awakened_overload
+moment = land
+sound = magic1
+
+[curse_awakened_spark_land]
+spell = curse_awakened_spark
+moment = land
+sound = magic1
+
+[curse_awakened_hex_launch]
+spell = curse_awakened_hex
+moment = launch
+sound = spell
+
+[psychic_awakened_debris_land]
+spell = psychic_awakened_debris
+moment = land
+sound = kick
+
+[psychic_awakened_pulse_launch]
+spell = psychic_awakened_pulse
+moment = launch
+sound = magic1
+
+[psychic_awakened_wave_launch]
+spell = psychic_awakened_wave
+moment = launch
+sound = magic1

@@ -143,3 +143,9 @@ spell = psychic_meteor_again
 colour = 255, 120, 50
 walls = 1
 height = 0.7
+
+[psychic_awakened_pulse]
+spell = psychic_awakened_pulse
+colour = 150, 120, 235
+walls = 1
+height = 0.6

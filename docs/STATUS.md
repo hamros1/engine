@@ -213,6 +213,7 @@ The second row of the bar is Shift and 1 to =. A macro with `mod:shift` on 1 to 
 **Strain** begins at 50 and fills by 1 for each percent of a health bar dealt or taken, and by half of that for what your Harden takes. **Caster:** Infest, then three Shards, and Beam is ready again and twice as fast.
 All numbers and the WoW spell behind each: [living weapon](audit/living-weapon-numbers.md).
 
+**Awakening:** the second lit button that you use in a round awakens you for 10 s. Slows and roots end, everything lights up twice as often, and one ability becomes something else: **Slash** hits all around you, **Shard** fires three, **Graft** grows on every friend, **Strike** fires shells, **Overload** has no cast and no cooldown, **Cut** is a Black Spark too, **Hex** strikes twice, **Mend** is at once, **Debris** throws three, **Pulse** breaks around the enemy. Two stars above the name show how near you are.
 **Lucky moments** light up a button for 8 s: living weapon **Own Will**, **Crystal Rain**, **Rebirth**; machine **Chambered**, **Zero Day**, **Counter-hack**; curse user **Grudge**, **Death Point**, **Resonance**, **Reversal**; psychic **Overflow**, **Second Meteor**, **Full Reflection**. The curse user also has **Ruin** (1 in 20: black lightning and two marks).
 **Moving and casting:** Debris, Grip, Regrow, Swap and Wire always; Beam, Mend and Meteor in the first half. From half of a cast on, hiding behind a wall no longer saves.
 

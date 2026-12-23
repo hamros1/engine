@@ -7,11 +7,11 @@ opensMs = 0
 
 [defence]
 id = 2
-opensMs = 20000
+opensMs = 10000
 
 [movement]
 id = 3
-opensMs = 40000
+opensMs = 20000
 
 [vow]
 id = 4

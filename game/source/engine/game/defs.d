@@ -209,6 +209,7 @@ enum EffectKind : ubyte
     stepBehind,         /// ours, after Shadowstep 36554: the caster stands behind the target, if that is in a place with `steps` of the same button
     stepBack,           /// ours: the caster stands travelDistance behind where they stood, or before the first wall
     swapPlaces,         /// ours: caster and target each stand where the other stood
+    triggerSpell,       /// effect 64, TRIGGER_SPELL: the caster sets it off on each whom this reaches
     turnBack,           /// ours: the target has the health of backMs ago again, but no more than this on top of what is left
 }
 
@@ -278,6 +279,7 @@ enum SpellProperty : ubyte
     maxUses,            /// aura 411 in later versions of WoW: more stored uses
     range,              /// SPELLMOD_RANGE, in yards
     globalCooldown,     /// SPELLMOD_GLOBAL_COOLDOWN
+    procChance,         /// SPELLMOD_CHANCE_OF_SUCCESS, of what its unit sets off
 }
 
 /// What a modifier may ask of the target. A unit can be several at once.
@@ -359,7 +361,7 @@ struct TargetRule
 /// broken: a shield of the unit itself is used up, as with WoW's Shield of Runes.
 /// expired: the aura itself has run out. full: it was given its last stack, which uses it up, and strikes the same target.
 /// struck: WoW's taken hits, procTypeMask. A direct hit of an enemy has cost its unit health or a part of its shield.
-enum ProcOn : ubyte { spell, mainHand, offHand, periodic, broken, expired, full, struck }
+enum ProcOn : ubyte { spell, mainHand, offHand, periodic, broken, expired, full, struck, used }
 
 enum Doing : ubyte { anything, moving, standing, winding }
 
@@ -371,7 +373,7 @@ enum Doing : ubyte { anything, moving, standing, winding }
     @Ref!SpellDef SpellId trigger;
     @Optional @Ref!SpellDef SpellId requiresAura;   /// spell: only on a target with this aura of the unit. periodic: when this aura of the unit hurts or heals somebody
     Flags!ProcOn on;                    /// when one of these lands
-    @Ref!SpellTagDef @Optional @MaxLength(16) TagId[] tags;     /// spell, broken: only one with any of these
+    @Ref!SpellTagDef @Optional @MaxLength(16) TagId[] tags;     /// spell, broken, full: only one with any of these. full: of an aura of the unit, not of this one
     bool fromTriggered;                 /// also when that spell was itself triggered
     bool harmfulOnly;
     Doing asks;                         /// ours, spell: only while the target does this

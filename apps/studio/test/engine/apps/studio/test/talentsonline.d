@@ -29,7 +29,7 @@ unittest // The reminder opens the window. A click decides an open row and plans
         auto rows() => t.fight.screen.talents;
         import engine.uimodel.views : StatView;
         assert(t.fight.screen.stats == [StatView("body", 5), StatView("force", 6), StatView("speed", 4), StatView("control", 6), StatView("spirit", 4)]);
-        assert(rows.length == 4 && rows[3].mayStayEmpty && !rows[3].closed && rows[3].options.length == 4 && rows[0].options.length == 2 && rows[2].options.length == 2 && !rows[0].opensIn && rows[1].opensIn > 18);
+        assert(rows.length == 4 && rows[3].mayStayEmpty && !rows[3].closed && rows[3].options.length == 4 && rows[0].options.length == 2 && rows[2].options.length == 2 && !rows[0].opensIn && rows[1].opensIn > 8);
         assert(t.fight.display.spotAt(reminder[0], reminder[1]).kind == Spot.Kind.talent);
         t.click(reminder);
         assert(t.fight.display.talents.isOpen);
@@ -46,7 +46,7 @@ unittest // The reminder opens the window. A click decides an open row and plans
         t.click(choice(1, 0));
         t.run(delay ? 40 : 6);
         assert(server.unit(me).talents == [TalentId(8)] && server.unit(me).planned == [TalentId(9)]);
-        while (server.now.number < 1200 + (delay ? 40 : 6))
+        while (server.now.number < 600 + (delay ? 40 : 6))
             t.pair.run(1);
         t.run(1);
         assert(server.unit(me).talents == [TalentId(8), TalentId(9)] && rows[1].decided);

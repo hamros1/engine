@@ -99,6 +99,8 @@ struct UnitView
     ControlView[] controls;
     ControlView[] cooldowns;        /// of an enemy who shows them, the next one to end first. The share is seconds
     ControlView[] watched;          /// of an enemy: way out, shield, setup, as far as the player saw them used
+    ubyte marks, marksOf;           /// how near its great moment is, or all of them while it lasts
+    float marksLeft = 0;            /// and the share of that time
     ControlView[] vows;             /// that are in force, in the order in which they were taken
 }
 

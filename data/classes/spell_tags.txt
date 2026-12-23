@@ -135,3 +135,15 @@ id = 70
 
 [psychic_pulse]
 id = 71
+
+[awakening]  # What counts towards Awakening
+id = 72
+
+[living_weapon_awakened_shard]
+id = 73
+
+[psychic_awakened_debris]
+id = 74
+
+[machine_barrage_blow]
+id = 75
