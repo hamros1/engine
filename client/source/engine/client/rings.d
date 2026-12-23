@@ -247,7 +247,7 @@ package struct Rings
         rings = now;
     }
 
-    /// Over the point where the name belongs, and never out of the top of the picture.
+    /// Over the point where the name belongs, or beside it, and never out of the top of the picture.
     void draw(ref FlatVertex[] paint, const Mat4 projection, Vec2 window, scope Vec3 delegate(uint unit) nameOf, float least, float unquiet) const
     {
         enum float above = 1.5f, size = 0.62f;          // ours, yards
@@ -265,7 +265,9 @@ package struct Rings
             if (!one || !two)
                 continue;
             const yard = max(0.0f, low.y - high.y), reach = clamp(yard * size, window.y * 0.030f, window.y * 0.062f);
-            const place = Vec2(clamp(low.x, reach * 2, window.x - reach * 2), max(least + reach * 1.7f, low.y - max(yard * above, reach * 1.9f)));
+            const wished = low.y - max(yard * above, reach * 1.9f), high_ = max(least + reach * 1.7f, wished);
+            const beside = min(high_ - wished, reach * 3.4f);       // where there is no room above it leaves the head free
+            const place = Vec2(clamp(low.x + beside, reach * 2, window.x - reach * 2), high_);
             if (low.x > -window.x * 0.2f && low.x < window.x * 1.2f)
                 ring.draw(paint, place, reach, unquiet);
         }

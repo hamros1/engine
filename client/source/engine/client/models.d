@@ -209,7 +209,7 @@ final class Models
         if (enemies < 2)            // the target's frame is enough
             screen.enemies = null;
         foreach (ref other; world.units)
-            if (other.id != own && showsPlate(world, unit, other, plates))
+            if (other.id != own && !(screen.boss.there && other.id.value == screen.boss.unit) && showsPlate(world, unit, other, plates))
                 screen.plates ~= plateOf(world, other, unit, target);
         foreach (i, base; bar)
         {

@@ -397,7 +397,7 @@ final class Hud
         sides.draw(ui, flying, unquiet);
         rings.draw(flying, projection, window, nameOf, boss.foot(ui), unquiet);
         foreach (ref one; numbers)
-            one.find(projection, window, numbers);
+            one.find(projection, window, numbers, boss.foot(ui));
         foreach (ref one; numbers)
             one.drawStar(flying, unquiet);
         foreach (ref one; numbers)

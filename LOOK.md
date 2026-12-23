@@ -209,7 +209,7 @@ launch plays a one-shot. No change to gait, travel, camera, scale or reach.
 **A boss** (the user, 22 December 2026: "straight out of anime, taken to the extreme"; everything drawn by code, all sizes ours). A row of `spell_visuals` with `without` shows its state only until its unit has that other aura: so armour goes when what was inside steps out.
 A kit with `forAll` shakes and blackens the picture for everybody. `rays` is light that breaks out of a body to all sides, for an armour that is open. Horns are crystals at the point `head`.
 **What strikes from the ground** breaks out all over its place when its time is up, whether somebody stands there or not (`client.view.outbreak`): the crystals of a `ground` kit that have a duration. `travel` is how many milliseconds later each yard from the middle follows. If the place goes before its time, nothing breaks out.
-**The ring of teeth** (`client.rings`) hangs over the head of whoever learns, and never leaves the picture at the top. The teeth have the shape and colour of the kind (`kind_looks`); the band around them empties as it is forgotten.
+**The ring of teeth** (`client.rings`) hangs over the head of whoever learns, or beside it when there is no room at the top. The teeth have the shape and colour of the kind (`kind_looks`); the band around them empties as it is forgotten.
 Full, the teeth meet in the middle, the ring shakes, and spikes of its colour stand behind it. Broken, the teeth fly off, and a white and golden star burns there as long as the opening lasts.
 **The boss bar** (`client.bossbar`) lies across the top: the same bar that breaks, a notch where a phase begins, and the ring at its left end.
 
