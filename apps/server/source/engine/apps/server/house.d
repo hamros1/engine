@@ -9,8 +9,10 @@ import engine.game.practice : Practice, PracticeDef, PracticeMoveDef;
 import engine.game.rules : Rules;
 import engine.net : Endpoint, gateAlpn, TlsIdentity, TlsListener;
 import engine.protocol.messages : RefusedReason;
-import engine.server.areamaker : AreaMaker, Character;
+import engine.server.areamaker : AreaMaker;
 import engine.server.arearows : AreaPlan, AreaTables;
+import engine.server.characters : Characters;
+import engine.server.characters.memory : Memory;
 import engine.server.computers : Opponent;
 import engine.server.gate : Admission, Gate, GateRules;
 import engine.server.people : PeopleTables;
@@ -72,7 +74,7 @@ final class House
     private Whereabouts everybody;
     private string[] classes;
     private const Tables tables;
-    private Character[ulong] characters;    /// of everybody who has been here
+    private Characters characters;
 
     /// Only this machine can connect, since the tickets prove nothing.
     this(ushort port, TlsIdentity identity, ulong seed, const Content content)
@@ -84,7 +86,8 @@ final class House
         tables = rows;
         listener = new TlsListener(Endpoint("127.0.0.1", port), identity, gateAlpn);
         gate = new Gate(GateRules.init, &check);
-        everybody = new Whereabouts(new AreaMaker(new Rules(rows), cast(uint) stableHash(all), plans, seed, opponentsOf(content, new Rules(rows))), account => characters[account]);
+        characters = new Characters(new Memory, highest);
+        everybody = new Whereabouts(new AreaMaker(new Rules(rows), cast(uint) stableHash(all), plans, seed, opponentsOf(content, new Rules(rows))), characters);
     }
 
     ushort port() const
@@ -126,8 +129,13 @@ final class House
         if (parts[0].length < 2 || parts[0].length > 12 || !parts[0].all!isAlpha || class_ < 0
             || tables.creatures.any!((ref const row) => row.class_ == tables.classes[class_].id))
             return Admission(false, 0, RefusedReason.badTicket);
-        const account = stableHash(parts[0]);
-        characters[account] = Character(parts[0].idup, tables.classes[class_].id, highest);
+        const account = characters.accountOf(parts[0]);
+        if (!account)
+        {
+            Admission later = {later: true};
+            return later;
+        }
+        characters.plays(account, tables.classes[class_].id);
         return Admission(true, account);
     }
 }

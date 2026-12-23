@@ -1,0 +1,68 @@
+/// Records that are gone when the server stops. They can be given to a second Characters, as a database is to a second start.
+module engine.server.characters.memory;
+
+import engine.game.defs : ClassId;
+import engine.server.characters.records;
+
+final class Memory : Records
+{
+    private uint runs;
+    private ulong lastAccount, lastCharacter;
+    private ulong[string] accounts;
+    private Character[ulong] characters;    /// by account
+    private Answer[] fresh, due;            /// asked since the last taking began, and before it
+    private bool taking;
+
+    /// Somebody whose account has this number already. Nothing changes if there is one.
+    void add(ulong account, string name)
+    in (account)
+    {
+        if (account in characters)
+            return;
+        characters[account] = Character(name, ClassId.init, 0, ++lastCharacter);
+        if (lastAccount < account)
+            lastAccount = account;
+    }
+
+    void ask(const Request request)
+    {
+        Answer answer = {request: request};
+        final switch (request.kind)
+        {
+        case Request.Kind.run:
+            answer.run = ++runs;
+            break;
+        case Request.Kind.account:
+            if (request.name !in accounts)
+            {
+                accounts[request.name] = lastAccount + 1;
+                add(lastAccount + 1, request.name);
+            }
+            answer.account = accounts[request.name];
+            break;
+        case Request.Kind.character:
+            auto character = request.account in characters;
+            assert(character, "no ticket names an account that does not exist");
+            character.class_ = request.class_;
+            answer.account = request.account;
+            answer.character = *character;
+            break;
+        }
+        fresh ~= answer;
+    }
+
+    bool next(out Answer answer)
+    {
+        if (!taking)
+        {
+            taking = true;
+            due = fresh;
+            fresh = null;
+        }
+        if (!due.length)
+            return taking = false;
+        answer = due[0];
+        due = due[1 .. $];
+        return true;
+    }
+}

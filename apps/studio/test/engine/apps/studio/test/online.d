@@ -28,8 +28,10 @@ import engine.game.mapdata : buildCollision, MapTables, standingAt;
 import engine.game.rules : Rules;
 import engine.net : LinkSimulation, memoryPair, simulate;
 import engine.protocol.messages : CastEnd, CastResult;
-import engine.server.areamaker : AreaMaker, Character;
+import engine.server.areamaker : AreaMaker;
 import engine.server.arearows : AreaPlan, AreaTables;
+import engine.server.characters : Characters;
+import engine.server.characters.memory : Memory;
 import engine.server.gate : Admission, FromGate, Gate, GateRules;
 import engine.server.whereabouts : Whereabouts;
 import std.algorithm : filter;
@@ -55,6 +57,7 @@ package final class Pair
     private Online[] standing;
     double seconds = 0;
     uint steps;
+    private bool straight;          /// to a match, without a yard
 
     this(bool delayed, ClassId first = rogue, ClassId second = mage, float apart = 32, string set = "", Side[] sides = null,
         ulong battleSeed = 2, bool reverse = false, float rightFacing = float.nan, float leftX = float.nan,
@@ -87,12 +90,20 @@ package final class Pair
         plan.area.perSide = cast(uint)(1 + others.length / 2);
         plan.kind.startMs = countdown ? plan.kind.startMs : 0;
         AreaPlan[] plans = [plan];
+        straight = !yard;
         CollisionMap[uint] maps = [plan.area.map.value: place.collision];
         if (yard)
             maps[areas.areas[1].map.value] = addYard(plans, content, areas, yard == Yard.lived);
-        gate = new Gate(GateRules.init, ticket => Admission(true, ticket[0]));
-        matches = new Whereabouts(new AreaMaker(rules, 1, plans, battleSeed - 1), account => account >= 'C' ? Character("Other", others[cast(size_t) account - 'C'], 80)
-            : account == 'A' ? Character("First", first, 80) : Character("Second", second, 80));
+        const roster = [first, second] ~ others;             // accounts from 'A' on
+        auto memory = new Memory;
+        foreach (i; 0 .. roster.length)
+            memory.add('A' + i, i == 0 ? "First" : i == 1 ? "Second" : "Other");
+        auto characters = new Characters(memory, 80);
+        gate = new Gate(GateRules.init, (const(ubyte)[] ticket) {
+            characters.plays(ticket[0], roster[ticket[0] - 'A']);
+            return Admission(true, ticket[0]);
+        });
+        matches = new Whereabouts(new AreaMaker(rules, 1, plans, battleSeed - 1), characters);
 
         // The bar and the frames beside it: 2 * 426 + 284 = 1136 units on the real rows, even in a tall half-window.
         assert(abs(hudOf(looks, content).fitBar(684) - 684.0 / 1136) < 0.00001);
@@ -166,6 +177,9 @@ package final class Pair
             if (inspect)
                 inspect(batch);
             matches.step(gate, batch, seconds);
+            // Who logs in is loaded a step later. While nothing runs that step takes no time, so that every number below counts from the login.
+            if (straight && batch.length && !matches.count)
+                matches.step(gate, null, seconds);
             gate.flush();
             foreach (fight; windows)
                 fight.advance(1.0f / 60, [1600, 900]);
