@@ -5,6 +5,7 @@ import engine.game.defs : ClassId;
 import engine.protocol;
 import engine.server.characters;
 import engine.server.characters.memory : Memory;
+import engine.server.test.bad : Watched;
 import engine.server.gate : Admission, FromGate, Gate, GateRules;
 import engine.server.test.ends : endOf;
 import engine.server.test.house;
@@ -15,7 +16,7 @@ import engine.server.test.support : mage, rogue;
 enum Fault { none, lost, twice }
 
 /// Hands on each answer so many steps after the request, and never sooner than the records behind it.
-final class Late : Records
+final class Late : Watched
 {
     private static struct Held
     {
@@ -32,7 +33,7 @@ final class Late : Records
     private bool looked;
     private Held[] held;            /// requests without an answer, in their order
     private Held[] again;           /// answers that have come once
-    const(Request)[] asked;         /// all of them, each once
+    bool gone;                      /// nobody answers, until it is taken back
 
     this(Records behind, uint steps, Fault fault = Fault.none)
     in (steps)
@@ -42,7 +43,7 @@ final class Late : Records
         this.fault = fault;
     }
 
-    size_t waiting() const
+    override size_t waiting() const
     {
         return held.length;
     }
@@ -56,6 +57,8 @@ final class Late : Records
 
     bool next(out Answer answer)
     {
+        if (gone)
+            return false;
         if (!looked)
         {
             looked = true;
@@ -99,7 +102,8 @@ final class Late : Records
     }
 }
 
-unittest // All tests that log in, with answers after 30 steps and after 300. The usual run has them after 1. Then with answers that are lost or come twice
+unittest // All tests that log in, with answers after 30 steps and after 300. The usual run has them after 1. Then with answers that are lost or come
+         // twice, and with all of that by chance
 {
     static struct Line
     {
@@ -110,14 +114,24 @@ unittest // All tests that log in, with answers after 30 steps and after 300. Th
     {
         lateness = 1;
         fault = Fault.none;
+        badSeed = 0;
+    }
+    void all()
+    {
+        static foreach (tests; [__traits(allMembers, Tests)])
+            static foreach (test; __traits(getUnitTests, __traits(getMember, Tests, tests)))
+                test();
     }
     foreach (line; [Line(30), Line(300), Line(1, Fault.lost), Line(300, Fault.lost), Line(1, Fault.twice), Line(30, Fault.twice)])
     {
         lateness = line.steps;
         fault = line.fault;
-        static foreach (tests; [__traits(allMembers, Tests)])
-            static foreach (test; __traits(getUnitTests, __traits(getMember, Tests, tests)))
-                test();
+        all();
+    }
+    foreach (ulong seed; 1 .. 4)
+    {
+        badSeed = seed;
+        all();
     }
 }
 
@@ -135,7 +149,7 @@ private struct Tests
 private uint stepsUntil(Characters characters, ulong account)
 {
     foreach (uint i; 1 .. 1000)
-        if (characters.step() == [account])
+        if (characters.step(0) == [account])
             return i;
     assert(0);
 }
@@ -148,9 +162,9 @@ unittest // An answer comes exactly so many steps later: from memory in the next
         memory.add(7, "Erna");
         auto characters = new Characters(new Late(memory, steps), 80);
         foreach (_; 1 .. steps)
-            characters.step();
+            characters.step(0);
         assert(characters.run == 0);
-        characters.step();
+        characters.step(0);
         assert(characters.run == 1);
         characters.plays(7, mage);
         characters.load(7);
@@ -164,12 +178,12 @@ unittest // A new name gets the next number, the same name the same one, also at
     auto memory = new Memory;
     auto characters = new Characters(memory, 80);
     assert(characters.accountOf("Erna") == 0 && characters.accountOf("Bo") == 0 && characters.accountOf("Erna") == 0);
-    characters.step();
+    characters.step(0);
     assert(characters.run == 1 && characters.accountOf("Erna") == 1 && characters.accountOf("Bo") == 2);
 
     auto next = new Characters(memory, 80);
     assert(next.accountOf("Bo") == 0);
-    next.step();
+    next.step(0);
     assert(next.run == 2 && next.accountOf("Bo") == 2);
     // area 1 of the first start and area 1 of the second are not the same one
     assert(RunArea(characters.run, 1) != RunArea(next.run, 1));
@@ -177,10 +191,10 @@ unittest // A new name gets the next number, the same name the same one, also at
     next.load(2);
     next.plays(2, mage);
     next.load(2);
-    assert(next.step() == [2UL] && next.of(2).class_ == mage);          // once, for the newer of the two
+    assert(next.step(0) == [2UL] && next.of(2).class_ == mage);          // once, for the newer of the two
     next.load(2);
     next.forget(2);
-    assert(next.step() == []);
+    assert(next.step(0) == []);
 }
 
 unittest // Four matches among three players, one of them told twice, and one with the number of an earlier one in another run. 7 has played three of them, 8 and 9
@@ -200,7 +214,7 @@ unittest // Four matches among three players, one of them told twice, and one wi
             void settle()
             {
                 foreach (_; 0 .. 4 * steps + 4)
-                    here ~= characters.step();
+                    here ~= characters.step(0);
                 assert(!late.waiting);
             }
             settle();
@@ -210,10 +224,10 @@ unittest // Four matches among three players, one of them told twice, and one wi
 
             characters.ended(endOf(run, 1, [7, 8]));
             foreach (_; 1 .. steps)
-                characters.step();
+                characters.step(0);
             assert(characters.played(7) == 0);
             characters.ended(endOf(run, 2, [9, 7]));
-            characters.step();
+            characters.step(0);
             if (steps > 1)                                  // the first is answered now, unless the line broke, and the second is not
                 assert(characters.played(7) == (fault == Fault.lost ? 0 : 1) && characters.played(9) == 0);
             characters.ended(endOf(run, 1, [7, 8]));
@@ -228,7 +242,7 @@ unittest // Four matches among three players, one of them told twice, and one wi
             foreach (account; 7 .. 10)
                 next.load(account);
             foreach (_; 0 .. 4 * steps + 4)
-                next.step();
+                next.step(0);
             assert(next.run > run && next.of(7).played == 3 && next.of(8).played == 2 && next.of(9).played == 2);
         }
 }
@@ -303,7 +317,7 @@ unittest // Who leaves while loading never appears. Who comes back after 58 s fi
     assert(other.units.length == 2 && other.got(Opcode.spawnUnit) == 2);
 }
 
-unittest // A ticket whose account is still being looked up: no Welcome until then, the ticket is asked for in every step, and 10 s are too long
+unittest // A ticket whose account is still being looked up: no Welcome until then, the ticket is asked for in every step, and after 10 s it is no storage
 {
     foreach (long steps; [30, 599, 700])
     {
@@ -334,6 +348,6 @@ unittest // A ticket whose account is still being looked up: no Welcome until th
             assert(guest.ops == [ushort(Opcode.welcome), ushort(Opcode.pong)] && asked == steps + 1);
         }
         else
-            assert(guest.final_!Goodbye.reason == GoodbyeReason.silent);
+            assert(guest.final_!Goodbye.reason == GoodbyeReason.noStorage);
     }
 }

@@ -14,6 +14,7 @@ import engine.protocol;
 import engine.protocol.schema : Direction, State;
 import engine.server.area : Area, Seat;
 import engine.server.arearows : AreaTables;
+import engine.server.characters : SavingDef, SavingTables;
 import std.algorithm : filter, map;
 import std.array : array;
 import std.conv : to;
@@ -66,6 +67,11 @@ uint spell(string name)
 AreaTables areaRows()
 {
     return load!AreaTables;
+}
+
+SavingDef savingRow()
+{
+    return load!SavingTables.saving[0];
 }
 
 CollisionMap flatGround()

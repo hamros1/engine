@@ -116,15 +116,15 @@ unittest // Nobody learns of it in the step in which it ends, only of the answer
     auto characters = new Characters(memory, 80);
     foreach (account; 1 .. 4)
         characters.load(account);
-    assert(characters.step() == [1UL, 2, 3]);
+    assert(characters.step(0) == [1UL, 2, 3]);
     characters.ended(endOf(1, 1, [1, 2]));
     characters.ended(endOf(1, 2, [1, 2, 3], AreaEntry.gate));
     characters.forget(2);
     assert(characters.played(1) == 0);
-    characters.step();
+    characters.step(0);
     assert(characters.played(1) == 1 && characters.played(3) == 0);
     characters.load(1);
     characters.load(2);
-    characters.step();
+    characters.step(0);
     assert(characters.played(1) == 1 && characters.played(2) == 0 && characters.of(2).played == 1);
 }

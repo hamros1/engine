@@ -4,6 +4,7 @@ module engine.apps.studio.test.silence;
 import engine.apps.studio.test.online : Pair;
 import engine.core.input : Key;
 import engine.core.math : length;
+import engine.protocol : GoodbyeReason;
 
 unittest // The server says nothing: the player learns it after 3 s, and after 10 s it is over. A pause of one's own does not count.
 {
@@ -46,4 +47,13 @@ unittest // The server stands still for five seconds: both stay, and walk on wit
     pair.run(30);
     const later = pair.connections[0].view.world.units[1].body_.position;
     assert(length(there - later) < 0.01 && length(here - later) < 0.1);
+}
+
+unittest // The server cannot save, and says so in words
+{
+    auto pair = new Pair(false);
+    pair.run(10);
+    pair.gate.dismiss(pair.connections[1].client.welcome.session, GoodbyeReason.noStorage);
+    pair.run(5);
+    assert(pair.connections[1].stopped == "the server cannot save right now, try again later" && !pair.connections[0].stopped.length);
 }

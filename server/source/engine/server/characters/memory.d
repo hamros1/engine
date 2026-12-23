@@ -3,12 +3,13 @@ module engine.server.characters.memory;
 
 import engine.game.defs : ClassId;
 import engine.server.characters.records;
+import std.uni : toLower;
 
 final class Memory : Records
 {
     private uint runs;
     private ulong lastAccount, lastCharacter;
-    private ulong[string] accounts;
+    private ulong[string] accounts;         /// by name in small letters
     private Character[ulong] characters;    /// by account
     private static struct Receipt
     {
@@ -40,12 +41,13 @@ final class Memory : Records
             answer.run = ++runs;
             break;
         case Request.Kind.account:
-            if (request.name !in accounts)
+            const key = request.name.toLower;
+            if (key !in accounts)
             {
-                accounts[request.name] = lastAccount + 1;
+                accounts[key] = lastAccount + 1;
                 add(lastAccount + 1, request.name);
             }
-            answer.account = accounts[request.name];
+            answer.account = accounts[key];
             break;
         case Request.Kind.character:
             auto character = request.account in characters;

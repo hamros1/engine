@@ -15,6 +15,7 @@ import engine.server.characters.memory : Memory;
 import engine.server.computers : Opponent;
 import engine.server.gate;
 import engine.server.people : PersonPlan;
+import engine.server.test.bad : Bad, Watched;
 import engine.server.test.late : Fault, Late;
 import engine.server.test.support;
 import engine.server.whereabouts;
@@ -26,14 +27,18 @@ uint lateness = 1;
 /// And what goes wrong with each of them.
 Fault fault;
 
+/// Instead of both: a line that breaks by this seed. 0: none.
+ulong badSeed;
+
 /// A server and its clients, with a clock that the test moves.
 struct House
 {
-    Late records;
+    Watched records;
     Characters characters;
     Gate gate;
     Whereabouts matches;
     double now = 0;
+    size_t stood;                   /// steps in which the clock stood
     private double*[] clocks;
     ClassId[ulong] chosen;          /// instead of mage for odd accounts and rogue for even ones
 
@@ -45,8 +50,8 @@ struct House
         auto memory = new Memory;
         foreach (account; 1 .. 256)
             memory.add(account, account % 2 ? "Erna" : "Bo");
-        house.records = new Late(memory, lateness, fault);
-        auto characters = house.characters = new Characters(house.records, 80);
+        house.records = badSeed ? new Bad(memory, badSeed) : new Late(memory, lateness, fault);
+        auto characters = house.characters = new Characters(house.records, 80, savingRow);
         auto chosen = house.chosen = new ClassId[ulong];
         house.gate = new Gate(rules, (const(ubyte)[] ticket) {
             if (ticket.length != 1)
@@ -95,8 +100,11 @@ struct House
             foreach (guest; between)
                 guest.read();
             step();
-            while ((lateness > 1 || fault) && records.waiting)
+            while ((lateness > 1 || fault || badSeed) && records.waiting)
+            {
                 step();
+                stood++;
+            }
         }
     }
 

@@ -2,34 +2,50 @@
 module engine.server.characters;
 
 public import engine.server.characters.records;
+public import engine.server.characters.saving : SavingDef, SavingTables, Storage;
 
+import engine.core.log : Log;
 import engine.game.defs : ClassId;
 import engine.server.arearows : AreaEntry;
+import engine.server.characters.saving : Watch;
+import std.algorithm : countUntil, map, remove;
 
 final class Characters
 {
     private static struct Online
     {
         ClassId wish;               /// what the ticket says
-        ulong asked;                /// the newest request. Answers to older ones count for nothing
+        ulong asked;                /// the newest request. Answers to older ones count for nothing. 0 when nobody waits for one
         bool known;
         Character character;
         uint before;                /// matches that they had played when they came
     }
 
+    private static struct Open
+    {
+        Request request;
+        double since;
+    }
+
     private Records records;
     private const ubyte level;
+    private const SavingDef saving;
+    private Watch watch;
+    private double now;             /// not a number until the first step
     private ulong last;             /// request
-    private bool[ulong] open;       /// requests without an answer
+    private Open[] open_;           /// requests without an answer, the oldest first
+    private ulong[] away;           /// accounts
     private uint run_;
     private ulong[string] accounts; /// 0 while it is asked for
     private Online[ulong] online;
 
-    /// All characters have this level.
-    this(Records records, ubyte level)
+    /// All characters have this level. Without a row for saving it waits for ever.
+    this(Records records, ubyte level, const SavingDef saving = SavingDef.init, const Log log = Log.init)
     {
         this.records = records;
         this.level = level;
+        this.saving = saving;
+        watch = Watch(saving, log);
         ask(Request(Request.Kind.run));
     }
 
@@ -94,15 +110,39 @@ final class Characters
         online.remove(account);
     }
 
-    /// Once in every step, before anything is asked in it. Gives the accounts that are here now, in the order in which they logged in.
-    ulong[] step()
+    /// Whether answers come in time.
+    Storage storage() const
     {
+        return watch.storage;
+    }
+
+    /// Who logged in and has waited for awayMs, told once in the step in which it is so. An answer that still comes finds nobody waiting.
+    const(ulong)[] turnedAway() const
+    {
+        return away;
+    }
+
+    /// Requests without an answer, the oldest first.
+    auto open() const
+    {
+        return open_.map!(one => one.request);
+    }
+
+    /// Once in every step, before anything is asked in it, with the time in seconds. Gives the accounts that are here now, in the order in which they logged in.
+    ulong[] step(double now)
+    {
+        if (this.now != this.now)
+            foreach (ref one; open_)
+                one.since = now;
+        this.now = now;
         ulong[] here;
         Answer answer;
         while (records.next(answer))
         {
-            if (!open.remove(answer.request.number))
+            const place = open_.countUntil!(one => one.request.number == answer.request.number);
+            if (place < 0)
                 continue;           // it has come before
+            open_ = place ? open_.remove(place) : open_[1 .. $];
             final switch (answer.request.kind)
             {
             case Request.Kind.run:
@@ -117,6 +157,7 @@ final class Characters
                     break;
                 if (!one.known)
                     one.before = answer.character.played;
+                one.asked = 0;
                 one.known = true;
                 one.character = answer.character;
                 one.character.level = level;
@@ -129,13 +170,40 @@ final class Characters
                 break;
             }
         }
+        watch.look(open_.length, open_.length ? ageOf(open_[0]) : 0);
+        away = null;
+        if (storage == Storage.away)
+            here ~= withoutAnswer();
         return here;
+    }
+
+    /// Saving does not work. Whoever is in memory with the class that they want need not wait for it, and nobody else waits for longer than awayMs.
+    private ulong[] withoutAnswer()
+    {
+        ulong[] here;
+        foreach (ref request; open_)
+        {
+            auto one = request.request.kind == Request.Kind.character ? request.request.account in online : null;
+            if (!one || one.asked != request.request.number)
+                continue;
+            const isHere = one.known && one.character.class_ == one.wish;
+            if (!isHere && ageOf(request) < saving.awayMs)
+                continue;
+            one.asked = 0;
+            (isHere ? here : away) ~= request.request.account;
+        }
+        return here;
+    }
+
+    private double ageOf(const Open one) const
+    {
+        return (now - one.since) * 1000;
     }
 
     private ulong ask(Request request)
     {
         request.number = ++last;
-        open[last] = true;
+        open_ ~= Open(request, now);
         records.ask(request);
         return request.number;
     }

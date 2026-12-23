@@ -10,9 +10,10 @@ import engine.net;
 import engine.platform.clock : Clock;
 import engine.platform.securefiles : TemporaryDirectory;
 import engine.protocol;
+import engine.server.characters.memory : Memory;
 import std.algorithm : count;
 
-private struct Player
+package struct Player
 {
     Connection link;
     ushort[] ops;
@@ -63,7 +64,7 @@ unittest // Alone for 15 s of the server's time, 8 before the first round, and t
     const content = Content.named("../..", "free");
     auto folder = TemporaryDirectory.create;
     const identity = developmentIdentity(folder.path);
-    auto house = new House(0, identity, 3, content);
+    auto house = new House(0, identity, 3, content, new Memory);
     auto one = Player(house.port, certificateFingerprint(identity.certificatePem), "Erna/curse_melee");
     double time = 0;
     bool sought, struck;
@@ -92,7 +93,7 @@ private void play(const Content content)
     auto folder = TemporaryDirectory.create;
     const identity = developmentIdentity(folder.path);
     const pin = certificateFingerprint(identity.certificatePem);
-    auto house = new House(0, identity, 1, content);
+    auto house = new House(0, identity, 1, content, new Memory);
     auto one = Player(house.port, pin, "Erna/mage"), other = Player(house.port, pin, "Bo/rogue"), stranger = Player(house.port, pin, "Eve/queen"),
         beast = Player(house.port, pin, "Eva/narai"),      // a creature's class is nobody's to play
         garbled = Player(house.port, pin, "\xff\xfe\xff/mage");  // no text at all

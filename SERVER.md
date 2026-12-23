@@ -210,6 +210,17 @@ waiting. The newest login counts, and answers to older ones are ignored. Whoever
 each of them has played. That change leaves a receipt for (run, area) and account, so the same change sent again writes nothing, and an answer that comes twice counts once. In memory the receipts are kept until the server stops.
 What somebody has played *since they came*, which is what people in the village ask, is that number less what it was when they came.
 
+**When saving is slow or does not work** (built, the row `saving` in `data/server`). `characters` looks only at the age of its oldest open request, with the clock that it is given.
+
+| State | From | What happens |
+|---|---|---|
+| slow | `slowMs` | A line in the log. Everything goes on |
+| away | `awayMs` | Whoever is in memory plays on, and comes back at once after a lost connection, as the class that they were. Whoever is not waits `awayMs` and then gets `Goodbye` `noStorage`, also while their ticket is looked up. No new match begins, and whoever seeks one goes on seeking. Results queue |
+
+No request is ever dropped. More than `mostOpen` at once are an alarm in the log. **At its end** the server says goodbye to everybody, lets nobody in and goes on stepping until nothing is open, `stopMs` at the most.
+Then each change that has no answer is a line "not saved" in the log.
+Large and small letters make the same name: "erna" is Erna's account, and the name stays as it was first written.
+
 | Data | When it is safe | On a crash you lose |
 |---|---|---|
 | Anything that changes items or currency, **with everything else the same action changes** | Committed before it counts | Nothing |
@@ -242,7 +253,7 @@ two-step transfer.
 
 **PostgreSQL** (decided with the user on 19 December 2026; MariaDB was written here before, only because dmangos speaks it), behind the interface in
 `store`. A change of the schema is a transaction there too, so a failed migration leaves nothing half done, and its client library can wait for answers without
-blocking. Nothing is written for it yet: schema, migrations, pooling and backups are researched first (STATUS.md, "Storage").
+blocking. `store` and the tables are not written yet: they need PostgreSQL and its library on the machine. What they will be is in [PLANS §31](docs/PLANS.md#31-page-batch-1-saving-agreed-on-23-december-2026) and [saving](docs/plans/saving.md). The tests that they have to pass are there: `server/test`, `records.d`.
 
 ### Changing area
 

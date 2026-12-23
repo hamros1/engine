@@ -209,7 +209,8 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
     match[8] = 11;
     assertThrown!WireException(decode!MatchState(match));
     assertThrown!WireException(decode!Goodbye([0]));
-    assertThrown!WireException(decode!Goodbye([7]));
+    assert(decode!Goodbye([7]).reason == GoodbyeReason.noStorage);
+    assertThrown!WireException(decode!Goodbye([8]));
 
     ByteWriter writer;
     const overlong = Hello(0, 0, new ubyte[257]);

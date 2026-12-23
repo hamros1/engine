@@ -6,9 +6,11 @@ import core.thread : Thread;
 import core.time : usecs;
 import engine.apps.server.house : House;
 import engine.assets.content : Content;
+import engine.core.log : Log, LogLine;
 import engine.core.time : ticksPerSecond;
 import engine.net : developmentIdentity;
 import engine.platform.clock : Clock;
+import engine.server.characters.memory : Memory;
 import std.conv : ConvException, to;
 import std.random : unpredictableSeed;
 import std.stdio : stderr, stdout, writefln;
@@ -21,6 +23,13 @@ private extern (C) void end(int) nothrow @nogc
     import core.atomic : atomicStore;
 
     atomicStore(ends, true);
+}
+
+private void writeLine(const LogLine line) @trusted
+{
+    import std.datetime.systime : Clock;
+
+    stderr.writefln("%s %s, %s: %s", Clock.currTime.toISOExtString(0), line.severity, line.source, line.message);
 }
 
 int main(string[] arguments)
@@ -41,7 +50,7 @@ int main(string[] arguments)
         return 2;
     }
 
-    auto house = new House(port, developmentIdentity("local/server"), unpredictableSeed!ulong, Content.chosen("."));
+    auto house = new House(port, developmentIdentity("local/server"), unpredictableSeed!ulong, Content.chosen("."), new Memory, Log(line => writeLine(line), "server"));
     signal(SIGINT, &end);
     signal(SIGTERM, &end);
     writefln("listening on 127.0.0.1:%s; the certificate's fingerprint is in local/server/fingerprint.txt", house.port);
@@ -50,13 +59,13 @@ int main(string[] arguments)
     ulong steps;
     size_t connections, running;
     double worst = 0;
-    double until = double.infinity;
-    while (clock.seconds < until)
+    bool closed;
+    while (!house.isOver)
     {
-        if (until == double.infinity && atomicLoad(ends))
+        if (!closed && atomicLoad(ends))
         {
             house.close();
-            until = clock.seconds + 0.2;
+            closed = true;
         }
         const begun = clock.seconds;
         // after a long pause it goes on from now, and does not hurry to catch up

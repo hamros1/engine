@@ -36,9 +36,10 @@ unittest // Whoever comes back in the countdown is told what is left of it: 3 s 
     auto one = house.login(1), other = house.login(2);
     house.run(1.2, &one, &other);
     auto again = house.login(1);
+    const before = house.stood;
     house.run(0.2, &again, &other);
-    // The countdown does not wait for the answer who they are: 29 steps more are 483 ms, and after 299 more it is over.
-    const later = (lateness - 1) * 1000 / 60;
+    // The countdown does not wait for the answer who they are: 30 steps are 500 ms, and after 300 it is over.
+    const later = cast(uint)(house.stood - before) * 1000 / 60;
     assert(again.units.length == 2 && (again.match.phase == MatchPhase.waiting) == (later < 1700));
     if (later < 1700)
         assert(again.match.startsInMs > 1700 - later && again.match.startsInMs < 2000 - later);
