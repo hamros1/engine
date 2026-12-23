@@ -2,6 +2,7 @@
 module engine.apps.rehearse.test.world;
 
 import engine.apps.rehearse.files : baseline, meleePlan;
+import engine.apps.rehearse.test.accounts : playersNamed;
 import engine.client.state : ClientState, Picture;
 import engine.client.view.track : Track;
 import engine.core.bytes : ByteWriter, WireException;
@@ -19,7 +20,7 @@ import engine.game.world : World;
 import engine.net : Connection, LinkSimulation, memoryPair, NetChannel = Channel, Packet, ServerConnection, simulate;
 import engine.protocol;
 import engine.server.gate : Admission, FromGate, Gate, GateRules;
-import engine.server.areamaker : AreaMaker, Character;
+import engine.server.areamaker : AreaMaker;
 import engine.server.arearows : AreaPlan;
 import engine.server.whereabouts : Whereabouts;
 import std.algorithm : canFind, filter;
@@ -336,8 +337,12 @@ private final class Fight
         this.lineSeed = lineSeed;
         rules = new Rules(baseline(root));
         plan = meleePlan(root, perSide, roster.length / perSide, pool);
-        gate = new Gate(GateRules.init, ticket => Admission(true, ticket[0]));
-        matches = new Whereabouts(new AreaMaker(rules, 1, [plan], seed), account => Character("Player" ~ account.to!string, roster[account - 1], 80));
+        auto characters = playersNamed(roster.length);
+        gate = new Gate(GateRules.init, (const(ubyte)[] ticket) {
+            characters.plays(ticket[0], roster[ticket[0] - 1]);
+            return Admission(true, ticket[0]);
+        });
+        matches = new Whereabouts(new AreaMaker(rules, 1, [plan], seed), characters);
         foreach (i; 0 .. roster.length)
             players ~= login(cast(ubyte)(i + 1));
     }
@@ -381,6 +386,9 @@ private final class Fight
                     p.session = event.session;
                 }
             matches.step(gate, events, seconds);
+            // Who logs in is loaded a step later. While nothing runs that step takes no time, so that every number below counts from the login.
+            if (events.length && !matches.count)
+                matches.step(gate, null, seconds);
             gate.flush();
             foreach (p; players)
             {
@@ -637,13 +645,13 @@ unittest // Take over a running match. A previous connection's predictions canno
     old.castSpell(barrier, 0);
     fight.run(100);
     old.castSpell(bolt, 2);
-    fight.run(31);          // 30 ticks elapsed, or 500 ms
+    fight.run(30);          // 30 ticks elapsed, or 500 ms, when somebody is back: a login takes two steps
     const original = old.client.world.units[1].casting;
     assert(original.spell == bolt.value);
     const matchId = old.client.world.area.matchId;
     auto back = fight.login(1);
     fight.players[0] = back;
-    fight.run();
+    fight.run(2);
     old.collect();
     assert(old.client.closed && old.client.goodbye.reason == GoodbyeReason.replaced && !old.client.world.units.length);
     auto view = &back.client.world;
@@ -787,7 +795,7 @@ unittest // An old cast launching cannot answer request 1 of the replacement con
         fight.run();
         auto back = fight.login(1);
         fight.players[0] = back;
-        fight.run();
+        fight.run(2);
         const state = fight.matches.stateOf(back.session);
         const untilLaunch = (state.units[0].cast_.ends - state.now).count;
         fight.run(cast(uint) untilLaunch - (queueEarly ? 12 : 0));
@@ -885,13 +893,13 @@ unittest // Both the global cooldown on entry and a new one from the old queue c
         fight.run(2);
         auto old = fight.players[0];
         old.castSpell(lance, 2);
-        fight.run(62);                                      // tick 64, global cooldown ends at 76
+        fight.run(61);                                      // tick 63, global cooldown ends at 76
         old.castSpell(queued, 2);
         fight.run();
         assert(!old.client.world.answers.length);
         auto back = fight.login(1);
         fight.players[0] = back;
-        fight.run();                                        // tick 66, 10 steps = 166 whole ms
+        fight.run(2);                                       // tick 66, 10 steps = 166 whole ms
         const view = &back.client.world;
         assert(view.globalEnds == Tick(76) && view.casts.shown.globalLeft(back.client.nowMs) == 166);
         fight.run(10);                                      // tick 76, new global cooldown of 73 steps
@@ -921,13 +929,13 @@ unittest // On entry the owner retains combo points, and every visible aura cast
     // Rejoin with auras from the opponent, then rejoin the other way round to cover spawn order.
     auto back = fight.login(2);
     fight.players[1] = back;
-    fight.run();
+    fight.run(2);
     assert(back.client.world.units[2].vitals.comboPoints == 1);
     assert(back.client.world.units[2].auras.length);
     foreach (ref aura; back.client.world.units[2].auras)
         assert(aura.data.caster == 1);
     fight.players[0] = fight.login(1);
-    fight.run();
+    fight.run(2);
     assert(!fight.players[0].client.world.units[2].vitals.comboPoints);
     foreach (ref aura; fight.players[0].client.world.units[2].auras)
         assert(aura.data.caster == 1);
@@ -962,7 +970,7 @@ unittest // The first turn after the stun is predicted before the client learns 
     two.castSpell(SpellId(20), 1);              // Cheap Shot
     fight.run();
     auto view = &one.client.world;
-    foreach (tick; 5 .. 35)
+    foreach (tick; 5 .. 34)
     {
         one.send(one.client.move(Flags!Button.init, PI));
         if (tick == 5)
@@ -977,10 +985,10 @@ unittest // The first turn after the stun is predicted before the client learns 
         }
     }
 
-    // Replace the connection at tick 35, between snapshots 33 and 36.
+    // Replace the connection at tick 34. They are back at 35, between snapshots 33 and 36.
     auto back = fight.login(1);
     fight.players[0] = back;
-    fight.run();
+    fight.run(2);
     const before = back.client.world.own.state.body_.position;
     assert(back.client.world.lastSnapshot == 35 && back.client.world.own.state.limits.held);
     back.send(back.client.move(Flags!Button(Button.forward), PI));
@@ -995,14 +1003,14 @@ unittest // One refusal, a stop and the old queue starting, all in one step afte
     fight.run();
     auto old = fight.players[0];
     old.castSpell(bolt, 2);
-    fight.run(100);
+    fight.run(99);
     old.castSpell(fireball, 2);
     fight.run();
     assert(!old.client.world.answers.length);
     auto back = fight.login(1);
     fight.players[0] = back;
     fight.players[1].castSpell(strike, 1);
-    fight.run();
+    fight.run(2);
     back.castSpell(SpellId(6), 2);              // Counterspell
     back.send(StopCasting(0));
     fight.run();
@@ -1043,7 +1051,7 @@ unittest // A hidden unit becomes identifiable again after a reconnect, without 
             assert(!one.client.world.units[1].auras[0].data.caster);
         auto back = fight.login(1);
         fight.players[0] = back;
-        fight.run();
+        fight.run(2);
         auto view = &back.client.world;
         assert(2 !in view.units);
         const running = view.units[1].casting;
@@ -1217,9 +1225,9 @@ unittest // Time runs out with both sides alive. The match clock comes from the 
     fight.run();
     const start = fight.players[0].client.world.match;
     assert(start.tick == 1 && start.phase == MatchPhase.running && start.secondsLeft == 1500);
-    fight.run(60 * ticksPerSecond);
+    fight.run(60 * ticksPerSecond - 1);
     fight.players[0] = fight.login(1);
-    fight.run();
+    fight.run(2);
     const back = fight.players[0].client.world.match;
     assert(back.tick == 3601 && back.secondsLeft == 1440);
     // 1,500 seconds at 60 steps per second. The draw is on tick 90,000.
@@ -1241,24 +1249,24 @@ unittest // Time runs out with both sides alive. The match clock comes from the 
 unittest // Rejoin a jump between scheduled snapshots. The first prediction must continue the arc.
 {
     auto fight = new Fight;
-    fight.run(6);
+    fight.run(5);
     auto old = fight.players[0];
     const start = old.client.world.own.state.body_.position.z;
     old.send(old.client.move(Flags!Button(Button.jump), 0));
     fight.run();
     auto back = fight.login(1);
     fight.players[0] = back;
-    fight.run();                                      // tick 8, normally between snapshots 6 and 9
+    fight.run(2);                                     // tick 8, normally between snapshots 6 and 9
     auto view = &back.client.world;
     const state = fight.matches.stateOf(back.session);
     const body_ = state.units[0].body_;
     assert(view.lastSnapshot == 8 && view.own.state.body_.medium == Medium.air);
     assert(view.own.state.body_.velocity == body_.velocity && view.own.shown == body_.position);
-    // data/baseline/movement.txt. Height at 2/60 and 3/60 seconds is 7.9555 t - 19.2911 t² / 2.
-    assert(abs(view.own.shown.z - start - 0.254466) < 0.00001);
+    // data/baseline/movement.txt. Height at 3/60 and 4/60 seconds is 7.9555 t - 19.2911 t² / 2.
+    assert(abs(view.own.shown.z - start - 0.373661) < 0.00001);
     back.send(back.client.move(Flags!Button.init, 0));
     const predicted = view.own.state.body_.position;
-    assert(abs(predicted.z - start - 0.373661) < 0.00001);
+    assert(abs(predicted.z - start - 0.487498) < 0.00001);
     fight.run();
     assert(state.units[0].body_.position == predicted);
 }

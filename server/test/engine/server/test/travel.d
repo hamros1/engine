@@ -100,6 +100,7 @@ unittest // One step after the other. On the way one is in no area, but the plac
     const Body[] starts = [Body(Vec3(0, 0, 0), 0), Body(Vec3(20, 0, 0), 0)];
     auto maker = new AreaMaker(new Rules(withoutLuck), 8, [AreaPlan(rows.areas[0], rows.kinds[0], flatGround, starts),
         AreaPlan(rows.areas[1], rows.kinds[1], flatGround, starts)], 1, idle);
+    maker.run = 1;
     auto travel = Travel(maker);
     Person arrive(ulong account)
     {

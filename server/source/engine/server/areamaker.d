@@ -5,24 +5,18 @@ import engine.game.rules : Rules;
 import engine.game.unit : UnitId;
 import engine.server.area : Area, Seat;
 import engine.server.arearows : AreaEntry, AreaPlan;
+public import engine.server.characters.records : Character, RunArea;
 import engine.server.computers : Opponent;
 import engine.core.random : Random;
-import engine.game.defs : ClassId;
 import std.algorithm : remove;
 import std.conv : text;
-
-struct Character
-{
-    string name;
-    ClassId class_;
-    ubyte level;
-}
 
 /// An area while it exists.
 final class Running
 {
     package const(AreaPlan)* plan;
     package Area area;
+    package RunArea number;
     package double endedAt;         /// not a number while it goes on
     package uint kept;              /// so many people belong here, also those who are away
     package bool isNeeded;          /// somebody is in it, or may come back
@@ -38,6 +32,7 @@ final class AreaMaker
     private const(AreaPlan)*[] plans;
     private ulong seed;
     private uint last;
+    package uint run;               /// of the server, before the first area opens
     private const Opponent[] opponents;
     Running[] running;
 
@@ -75,6 +70,7 @@ final class AreaMaker
 
     /// The units are numbered from 1, in this order. Seats that nobody takes are for computers, where sides are matched.
     Running open(const(AreaPlan)* plan, const Character[] characters)
+    in (run)
     {
         auto made = new Running;
         made.plan = plan;
@@ -82,6 +78,7 @@ final class AreaMaker
         foreach (ref character; characters)
             seats ~= seatOf(made, character);
         last++;
+        made.number = RunArea(run, last);
         auto random = Random(seed + last);
         const(Opponent)[] computers;
         while (opponents.length && plan.kind.entry == AreaEntry.queue && seats.length < playersFor(plan))

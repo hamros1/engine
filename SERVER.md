@@ -197,6 +197,12 @@ thing. If a tick still overruns, the area lowers detail, then refuses entry. It 
 - A character is **checked out** to one area with an epoch that increases each time. Changes carry the epoch, and older
   ones are refused. A node that was presumed dead and returns cannot overwrite anything.
 - Changes are typed deltas with a sequence number, so a resend is harmless.
+- Each start of the server is a **run** with a number that no other start has. Areas are counted from 1 in each run, so (run, area) names one of them for ever.
+- The memory of `characters` changes when the answer comes that it is saved, never before.
+
+**Built** (`server.characters`), in memory only: the number of an account by its name, and its character. `Records` takes a request and gives the answer in a later step, also from
+memory. There is no call that waits. The gate says `Welcome` when it has the account's number. Then the person is *being loaded*: in no new area, but a unit that waits for them goes on
+waiting. The newest login counts, and answers to older ones are ignored. Whoever is gone when the answer comes never appears.
 
 | Data | When it is safe | On a crash you lose |
 |---|---|---|
@@ -240,7 +246,7 @@ blocking. Nothing is written for it yet: schema, migrations, pooling and backups
 4. The match accepts commands from that session only after `AreaReady` for the match. On the ordered stream this separates all old commands from new ones.
    A reconnect starts with fresh request numbers. A cast still running or queued keeps its effects, but its old request number no longer belongs to the player.
 
-Today steps 3 and 4 are built: one node, nothing stored. So `Travel` does all its parts in one step, and an answer to wait for would come before `enter`. The client hides its picture at `EnterArea`, loads the map by its number, sends `AreaReady` and shows it.
+Today steps 3 and 4 are built: one node, and what is kept is gone when the server stops. `Travel` does all its parts in one step, and an answer to wait for would come before `enter`. The client hides its picture at `EnterArea`, loads the map by its number, sends `AreaReady` and shows it.
 
 If any step fails, the character belongs to whoever holds the latest epoch, and can be loaded there again.
 

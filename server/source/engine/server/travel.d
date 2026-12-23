@@ -21,6 +21,7 @@ package final class Person
     const ulong account;
     uint session;               /// 0 while there is no connection
     double lostAt;              /// since when
+    bool loading;               /// logged in, and characters has not answered yet
     Character character;
     Running where;              /// null on the way: nothing that they send counts then
     UnitId unit;

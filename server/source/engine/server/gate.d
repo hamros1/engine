@@ -15,6 +15,7 @@ struct Admission
     bool admitted;
     ulong account;
     RefusedReason why = RefusedReason.badTicket;
+    bool later;                     /// not known yet: the gate asks again in the next step
 }
 
 alias CheckTicket = Admission delegate(const(ubyte)[] ticket);
@@ -52,6 +53,7 @@ final class Gate
         ulong account;
         double since = 0, heardAt = 0;
         bool leaving;               /// the last message was sent
+        immutable(ubyte)[] hello;   /// whose ticket is still being looked up. What came after it waits
         Packet[] waiting;
         Recent[Opcode.max + 1] recent;
     }
@@ -88,11 +90,15 @@ final class Gate
         foreach (session; sessions)
         {
             read(*session);
-            auto packets = session.waiting;
-            session.waiting = null;
-            foreach (ref packet; packets)
+            if (session.hello.length && !session.leaving)
+                greet(*session, session.hello);
+            while (session.waiting.length && !session.hello.length)
+            {
+                auto packet = session.waiting[0];
+                session.waiting = session.waiting[1 .. $];
                 if (!session.leaving)
                     handle(*session, packet, tickOf);
+            }
             if (!session.leaving && session.link.state != LinkState.closed)
                 watch(*session);
         }
@@ -186,14 +192,20 @@ final class Gate
             bid(session, GoodbyeReason.badMessage);
     }
 
-    private void greet(ref Session session, const(ubyte)[] body_)
+    private void greet(ref Session session, immutable(ubyte)[] body_)
     {
+        session.hello = null;
         if (helloProtocol(body_) != protocolHash)
         {
             refuse(session, RefusedReason.wrongProtocol);
             return;
         }
         const admission = check(decode!Hello(body_).ticket);
+        if (admission.later)
+        {
+            session.hello = body_;
+            return;
+        }
         if (!admission.admitted)
         {
             refuse(session, admission.why);
@@ -214,7 +226,8 @@ final class Gate
     {
         if (session.state == State.newConnection)
         {
-            if (now - session.since > rules.helloSeconds)
+            // the look-up is ours, so whoever waits for it has longer
+            if (now - session.since > (session.hello.length ? rules.silentSeconds : rules.helloSeconds))
                 bid(session, GoodbyeReason.silent);
         }
         else if (now - session.heardAt > rules.silentSeconds)

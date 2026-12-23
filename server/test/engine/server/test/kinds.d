@@ -28,7 +28,9 @@ private final class Idle : Mind
 private AreaMaker makerOf(AreaPlan plan)
 {
     const Opponent[] opponents = [Opponent(rogue, (Random) => new Idle)];
-    return new AreaMaker(new Rules(withoutLuck), 8, [plan], 1, opponents);
+    auto maker = new AreaMaker(new Rules(withoutLuck), 8, [plan], 1, opponents);
+    maker.run = 1;
+    return maker;
 }
 
 unittest // One person comes into a place with two starts. From the queue the other seat is a computer's. Behind a gate and without a mode it is

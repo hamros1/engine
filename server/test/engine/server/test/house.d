@@ -8,39 +8,55 @@ import engine.game.rules : Rules;
 import engine.game.unit : Body;
 import engine.net : Connection, LinkSimulation, LinkState, memoryPair, NetChannel = Channel, Packet, simulate;
 import engine.protocol;
-import engine.server.areamaker : AreaMaker, Character;
+import engine.server.areamaker : AreaMaker;
 import engine.server.arearows : AreaPlan;
+import engine.server.characters : Characters;
+import engine.server.characters.memory : Memory;
 import engine.server.computers : Opponent;
 import engine.server.gate;
 import engine.server.people : PersonPlan;
+import engine.server.test.late : Late;
 import engine.server.test.support;
 import engine.server.whereabouts;
 import std.math : PI;
 
+/// How many steps every House waits for each answer about accounts and characters.
+uint lateness = 1;
+
 /// A server and its clients, with a clock that the test moves.
 struct House
 {
+    Late records;
     Gate gate;
     Whereabouts matches;
     double now = 0;
     private double*[] clocks;
     ClassId[ulong] chosen;          /// instead of mage for odd accounts and rogue for even ones
 
-    /// Without a yard everybody goes straight to a match.
+    /// Accounts from 1 to 255 are there: Erna has the odd ones and Bo the even ones. Without a yard everybody goes straight to a match.
     static House open(GateRules rules = GateRules.init, bool yard = false, const(PersonPlan)[] people = null, bool countdown = false,
         const Opponent[] opponents = null)
     {
         House house;
-        house.gate = new Gate(rules, (const(ubyte)[] ticket) =>
-            ticket.length == 1 ? Admission(true, ticket[0]) : Admission(false, 0, RefusedReason.oldTicket));
+        auto memory = new Memory;
+        foreach (account; 1 .. 256)
+            memory.add(account, account % 2 ? "Erna" : "Bo");
+        house.records = new Late(memory, lateness);
+        auto characters = new Characters(house.records, 80);
         auto chosen = house.chosen = new ClassId[ulong];
+        house.gate = new Gate(rules, (const(ubyte)[] ticket) {
+            if (ticket.length != 1)
+                return Admission(false, 0, RefusedReason.oldTicket);
+            characters.plays(ticket[0], chosen.get(ticket[0], ticket[0] % 2 ? mage : rogue));
+            return Admission(true, ticket[0]);
+        });
         auto tables = withoutLuck;
         auto rows = areaRows;
         if (!countdown)
             rows.kinds[0].startMs = 0;      // it begins at once
         const plan = AreaPlan(rows.areas[0], rows.kinds[0], flatGround, [Body(Vec3(0, 0, 0), 0), Body(Vec3(20, 0, 0), PI)]);
         const quiet = AreaPlan(rows.areas[1], rows.kinds[1], flatGround, [Body(Vec3(0, 0, 0), 0), Body(Vec3(5, 0, 0), 0)], people);
-        house.matches = new Whereabouts(new AreaMaker(new Rules(tables), 8, yard ? [plan, quiet] : [plan], 1, opponents), account => Character(account % 2 ? "Erna" : "Bo", chosen.get(account, account % 2 ? mage : rogue), 80));
+        house.matches = new Whereabouts(new AreaMaker(new Rules(tables), 8, yard ? [plan, quiet] : [plan], 1, opponents), characters);
         return house;
     }
 
@@ -63,7 +79,8 @@ struct House
         return guest;
     }
 
-    /// These read in every step, as a client does.
+    /// These read in every step, as a client does. While answers are more than a step late the clock stands, but the server goes on stepping:
+    /// a test counts its time from when everybody is there. Tests that count the waiting itself use step.
     void run(double seconds, Guest*[] between...)
     {
         foreach (_; 0 .. cast(int)(seconds * 60 + 0.5))
@@ -73,9 +90,17 @@ struct House
                 *clock = now;
             foreach (guest; between)
                 guest.read();
-            matches.step(gate, gate.poll(now, &matches.tickOf), now);
-            gate.flush();
+            step();
+            while (lateness > 1 && records.waiting)
+                step();
         }
+    }
+
+    /// One, and the clock stands.
+    void step()
+    {
+        matches.step(gate, gate.poll(now, &matches.tickOf), now);
+        gate.flush();
     }
 }
 

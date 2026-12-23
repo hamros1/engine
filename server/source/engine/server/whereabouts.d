@@ -6,8 +6,9 @@ import engine.game.world : World;
 import engine.protocol;
 import engine.protocol.schema : Direction, State;
 import engine.server.area : Area;
-import engine.server.areamaker : AreaMaker, Character;
+import engine.server.areamaker : AreaMaker;
 import engine.server.arearows : AreaEntry;
+import engine.server.characters : Characters;
 import engine.server.gate : FromGate, Gate;
 import engine.server.travel : Person, Travel;
 import std.algorithm : min, remove, sort;
@@ -15,24 +16,28 @@ import std.algorithm : min, remove, sort;
 final class Whereabouts
 {
     private AreaMaker maker;
-    private Character delegate(ulong account) characterOf;
+    private Characters characters;
     private Travel travel;
     private Person[ulong] people;   /// by account
     private Person[uint] present;   /// by session, those with a connection
     private Person[] seekers;       /// of a match, the first who asked first
     private double now = 0;
 
-    this(AreaMaker maker, Character delegate(ulong account) characterOf)
+    this(AreaMaker maker, Characters characters)
     {
         this.maker = maker;
+        this.characters = characters;
         travel = Travel(maker);
-        this.characterOf = characterOf;
     }
 
     /// One step: what came in, the rules, and what goes out.
     void step(Gate gate, const FromGate[] events, double now)
     {
         this.now = now;
+        const here = characters.step();
+        maker.run = characters.run;
+        foreach (account; here)
+            admit(account);
         foreach (ref event; events)
             final switch (event.kind)
             {
@@ -54,7 +59,7 @@ final class Whereabouts
                 one.endedAt = now;
         }
         foreach (person; present)
-            if (person.where)
+            if (person.where && !person.loading)
                 foreach (ref message; person.where.area.take(person.unit))
                     gate.send(person.session, message.op, message.channel, message.body_);
         tidy(now);
@@ -86,19 +91,32 @@ final class Whereabouts
         return found ? *found : null;
     }
 
-    /// Back to the unit that waits, or somebody new.
+    /// Being loaded. A unit that waits for them goes on waiting, however long it takes.
     private void arrive(uint session, ulong account)
     {
-        const character = characterOf(account);
         auto known = account in people;
         auto person = known ? *known : (people[account] = new Person(account));
         present.remove(person.session);
         present[session] = person;
         person.session = session;
+        person.loading = true;
+        characters.load(account);
+    }
+
+    /// Loaded: back to the unit that waits, or somebody new.
+    private void admit(ulong account)
+    {
+        auto known = account in people;
+        if (!known || !known.loading)
+            return;                 // gone again
+        auto person = *known;
+        person.loading = false;
         if (person.goal)
             return;                 // they are told everything when they enter
+        const character = characters.of(account);
+        bool isSame() { return person.character.number == character.number && person.character.class_ == character.class_; }
         // In a match a seat stays what it was. Elsewhere another character is another one.
-        if (person.where && !person.where.area.isOver && (person.where.row.kind.ends || person.character == character))
+        if (person.where && !person.where.area.isOver && (person.where.row.kind.ends || isSame))
         {
             person.where.area.enter(person.unit);
             return;
@@ -118,6 +136,7 @@ final class Whereabouts
         seek(person, false);
         present.remove(session);
         person.session = 0;
+        person.loading = false;
         person.lostAt = now;
         if (person.where)
             person.where.area.leave(person.unit);
@@ -168,7 +187,7 @@ final class Whereabouts
             auto players = seekers[0 .. some].dup;
             seekers = seekers[some .. $].dup;
             foreach (person; players)
-                person.character = characterOf(person.account);
+                person.character = characters.of(person.account);
             travel.reserve(players, plan);
             foreach (person; players)
             {
@@ -189,9 +208,9 @@ final class Whereabouts
         foreach (person; back)
         {
             finish(person);
-            if (person.session)
+            if (person.session && !person.loading)
             {
-                person.character = characterOf(person.account);     // they may have come back to the match as another one
+                person.character = characters.of(person.account);     // they may have come back to the match as another one
                 settle(person);
             }
             else
@@ -220,6 +239,7 @@ final class Whereabouts
         foreach (person; gone)
         {
             travel.keep(person, null);
+            characters.forget(person.account);
             people.remove(person.account);
         }
     }
