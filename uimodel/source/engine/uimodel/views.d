@@ -97,6 +97,7 @@ struct UnitView
     ControlView[] controls;
     ControlView[] cooldowns;        /// of an enemy who shows them, the next one to end first. The share is seconds
     ControlView[] watched;          /// of an enemy: way out, shield, setup, as far as the player saw them used
+    ControlView[] vows;             /// that are in force, in the order in which they were taken
 }
 
 /// One place on the action bar.
@@ -173,14 +174,39 @@ struct TalentRowView
     float opensIn = 0;              /// 0: it is open
     bool mayStayEmpty;              /// nobody is reminded of it
     bool closed;                    /// too late for a first choice
+    bool deals;                     /// one more can be chosen now, whatever is in force
 
     bool decided() const
     {
+        if (deals)
+            return false;
         foreach (ref one; options)
             if (one.chosen)
                 return true;
         return false;
     }
+}
+
+/// One card that can be taken before a round. Its text says what it costs and what it gives.
+struct CardView
+{
+    uint talent;
+    string title, picture, text;
+    bool taken;                     /// so far
+}
+
+/// What is on offer before a round. Without cards nothing is.
+struct OfferView
+{
+    CardView[] cards;
+    float left = 0, total = 0;      /// until it closes
+}
+
+/// How the rounds of a match stand. Nothing to win: the match has none.
+struct RoundsView
+{
+    ubyte number, toWin;
+    ubyte mine, theirs;             /// won. Of several other sides the one that has most
 }
 
 /// What hangs over a unit in the world.
@@ -245,6 +271,8 @@ struct ScreenView
     SlotView[barPlaces] slots;
     BookView[] book;
     TalentRowView[] talents;
+    OfferView offer;
+    RoundsView rounds;
     StatView[] stats;               /// empty for a class of WoW's
     MacroView[] macros;             /// only while their window is open
 }

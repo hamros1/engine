@@ -197,6 +197,8 @@ final class Models
         }
         screen.book = bookOf(looks, world.rules, unit.class_, unit.level);
         screen.talents = talentsOf(looks, world, unit);
+        screen.offer = offerOf(looks, world, unit, (spell) => tips ? tips.buttonTooltip(world, own, spell).description : "");
+        screen.rounds = roundsOf(world, unit.side);
         screen.stats = statsOf(world.rules, unit);
         return screen;
     }
@@ -297,6 +299,7 @@ final class Models
             view.cast_ = heldView(world, unit);
         view.controls = controlsOf(world, unit, looks);
         view.important = importantOf(world, unit, looks);
+        view.vows = vowsOf(looks, world, unit);
         if (view.hostile)
         {
             view.cooldowns = cooldownsOf(world, unit, looks, (spell, ends) => remember(world, keyOf(unit.id, spell), ends));

@@ -2,6 +2,7 @@
 module engine.apps.studio.test.even;
 
 import engine.apps.studio.test.livingweapon : duel, order, play, use;
+import engine.apps.studio.test.rows : oneFight;
 import engine.assets.content : Content;
 import engine.core.flags : Flags;
 import engine.core.math : Vec3;
@@ -47,7 +48,7 @@ unittest // Every spec of ours: health, damage, running, attacking, casting and 
 unittest // With the real spread a Slash of 9,360 is 8,892 to 9,828, never critical, never missed, and not always the same.
 {
     const content = Content.named("../..", "free");
-    const rules = new Rules(content.load!Tables);
+    const rules = new Rules(oneFight(content.load!Tables));
     auto collision = buildCollision(content.at.load!MapTables);
     int least = int.max, most;
     foreach (seed; 1 .. 200)

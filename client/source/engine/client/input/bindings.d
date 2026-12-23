@@ -14,7 +14,7 @@ alias CommandId = Id!"command";
 enum Doing : ubyte
 {
     forward, back, left, right, turnLeft, turnRight, jump,
-    slot, directional, next, previous, attack, focus, enemyPlates, friendlyPlates, sound, spellbook, talents, member,
+    slot, directional, next, previous, attack, focus, enemyPlates, friendlyPlates, sound, spellbook, talents, member, card,
 }
 
 /// In the order of the screen that shows them.
@@ -22,7 +22,7 @@ enum Doing : ubyte
 {
     @(row.Key) @Numbered CommandId id;
     Doing does;
-    ubyte slot;                     /// from 1, for Doing.slot. 13 is the first of the second row. Member: 1 is the player, and then their side
+    ubyte slot;                     /// from 1, for Doing.slot. 13 is the first of the second row. Member: 1 is the player, and then their side. Card: from the left
     @MaxLength(40) string title;
 }
 
@@ -87,7 +87,7 @@ final class Bindings
         this.commands = commands;
         this.names = names;
         foreach (ref command; commands)
-            if ((command.does == Doing.slot || command.does == Doing.member) != (command.slot >= 1 && command.slot <= barPlaces))
+            if ((command.does == Doing.slot || command.does == Doing.member || command.does == Doing.card) != (command.slot >= 1 && command.slot <= barPlaces))
                 throw new Exception("commands: " ~ command.title ~ " needs a slot, or none");
         chords.length = commands.length;
         foreach (ref row; defaults)
@@ -225,8 +225,14 @@ final class Bindings
     /// The first key of a place on the bar, counted from 0.
     string slotLabel(size_t slot) const
     {
+        return labelOf(Doing.slot, slot);
+    }
+
+    /// The same for anything of which there are several.
+    string labelOf(Doing what, size_t slot) const
+    {
         foreach (i, ref command; commands)
-            if (command.does == Doing.slot && command.slot == slot + 1)
+            if (command.does == what && command.slot == slot + 1)
                 return label(chords[i][0], true);
         return "";
     }

@@ -294,7 +294,19 @@ struct MatchState
     ushort secondsLeft;
     ubyte winner;       /// 255 means nobody.
     @MaxLength(10) ushort[] deaths;
-    ushort startsInMs;  /// while it counts down before it begins
+    ushort startsInMs;  /// while it counts down before it begins, or before a round
+    ubyte round;        /// which one, from 1. 0: it has none
+    @MaxLength(10) ubyte[] won;     /// rounds, by side
+    uint begins;        /// the tick from which this round counts
+}
+
+/// What this player can choose from a row of talents of which not all can always be had, in this order. Sent when it changes. Nothing: the row is closed.
+@ToClient(Opcode.offer) @OnChannel(Channel.reliable) @AllowedIn(State.inArea)
+struct Offer
+{
+    uint tick, row;
+    ushort closesInMs;  /// 0 when nobody can say
+    @MaxLength(16) uint[] talents;
 }
 
 @ToClient(Opcode.castDelayed) @OnChannel(Channel.reliable) @AllowedIn(State.inArea)
@@ -438,4 +450,4 @@ struct TalkPage
 
 alias Messages = AliasSeq!(Hello, Refused, Welcome, Ping, Pong, Goodbye, MoveInput, CastSpell, StopCasting,
     SetAttack, CancelAura, SetTarget, EnterArea, SpawnUnit, RemoveUnit, Snapshot, Vitals, CastStarted,
-    CastEnded, CastAnswer, CombatHit, AuraChanged, MatchState, CastDelayed, Cooldowns, AreaReady, JumpResult, TravelPoint, ForcedOwner, ZoneAppeared, ZoneGone, ChooseTalent, Talents, ControlState, OpenCooldowns, SeekMatch, Talk, TalkPage);
+    CastEnded, CastAnswer, CombatHit, AuraChanged, MatchState, CastDelayed, Cooldowns, AreaReady, JumpResult, TravelPoint, ForcedOwner, ZoneAppeared, ZoneGone, ChooseTalent, Talents, ControlState, OpenCooldowns, SeekMatch, Talk, TalkPage, Offer);

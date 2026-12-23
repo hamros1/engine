@@ -149,6 +149,13 @@ pure nothrow @nogc @safe:
         camera.pass(seconds);
     }
 
+    /// The unit was put somewhere else. Keys that are held go on, and what was only pressed is forgotten.
+    void restart(float facing)
+    {
+        camera.behind(this.facing = facing);
+        jumps = sampledTravel = releasedTravel = sampledStop = false, clicked = pending = MouseButton.none;
+    }
+
     /// The button of a click on the world, once, and where in the window it went down. Holding a button to look around is no click.
     MouseButton takeClick(out float x, out float y)
     {

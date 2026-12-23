@@ -433,6 +433,8 @@ enum MatchEnd : ubyte { lastSide, goals }
     @Key ModeId id;
     uint limitMs;       /// then it is a draw, and goals that are open are lost
     MatchEnd ends;
+    ubyte roundsToWin;  /// ours: whoever wins so many first wins the match. 0: it is one fight, without a break before it
+    uint breakMs;       /// before each round, also the first
 }
 
 /// Ours, after WoW's Dampening: after this time everybody gets the aura again and again, so that healing cannot make a match endless.

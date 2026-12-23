@@ -24,6 +24,7 @@ struct Picture
     EnterArea area;
     MatchState match;
     bool hasMatch;                     /// there is something to win here
+    uint[][uint] offers;               /// talents that can be chosen now, by row. Of a row that is not here everything can
     SeenUnit[ushort] units;
     TalkPage talk;                     /// the last that somebody said
     Tick latest, globalEnds;
@@ -383,7 +384,7 @@ struct ClientState
     {
         heard(m.tick);
         world.hasMatch = true;
-        world.match = MatchState(m.tick, m.phase, m.secondsLeft, m.winner, m.deaths.dup, m.startsInMs);
+        world.match = MatchState(m.tick, m.phase, m.secondsLeft, m.winner, m.deaths.dup, m.startsInMs, m.round, m.won.dup, m.begins);
         if (m.phase == MatchPhase.over)
         {
             world.casts.finish();
@@ -392,6 +393,12 @@ struct ClientState
             foreach (ref unit; world.units)
                 unit.track.finish();
         }
+    }
+
+    @Handles(State.inArea) void on(in Offer m)
+    {
+        heard(m.tick);
+        world.offers[m.row] = m.talents.dup;
     }
 
     @Handles(State.inArea) void on(in TalkPage m)

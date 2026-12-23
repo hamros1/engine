@@ -8,6 +8,7 @@ import engine.apps.studio.sound : soundsOf;
 import engine.apps.studio.tables : barOf, LookTables, spellNamesIn, visualsOf;
 import engine.client.view.fighter : Fighter, Side;
 import engine.apps.studio.world : Place;
+import engine.apps.studio.test.rows : oneFight;
 import engine.apps.studio.test.tooltips : testFonts;
 import engine.assets.content : Content;
 import engine.assets.cooked : Meshes;
@@ -63,7 +64,7 @@ package final class Pair
 
     this(bool delayed, ClassId first = rogue, ClassId second = mage, float apart = 32, string set = "", Side[] sides = null,
         ulong battleSeed = 2, bool reverse = false, float rightFacing = float.nan, float leftX = float.nan,
-        bool helloAtZero = false, string ownBars = "", string ownMacros = "", ClassId[] others = null, Yard yard = Yard.none, bool countdown = false)
+        bool helloAtZero = false, string ownBars = "", string ownMacros = "", ClassId[] others = null, Yard yard = Yard.none, bool countdown = false, bool rounds = false, bool deals = false)
     in (others.length % 2 == 0)     // a friend of the first, a friend of the second, and so on. They log in and only stand there
     {
         // Match a recording with the handshake already at the gate at step zero.
@@ -71,7 +72,7 @@ package final class Pair
             seconds = -0.1;
         const content = Content.named(root, set);
         const looks = content.load!LookTables;
-        const rules = new Rules(content.load!Tables);
+        const rules = new Rules(rounds ? content.load!Tables : oneFight(content.load!Tables, deals));
         const places = content.at.load!MapTables;
         auto place = new Place;
         place.collision = buildCollision(places);

@@ -10,6 +10,7 @@ import engine.client.view.fighter : Side;
 import engine.apps.studio.world : Place;
 import engine.client.bars : Bar, Bars;
 import engine.client.camera : FollowCamera;
+import engine.client.ending : CountDown;
 import engine.client.hud : Hud;
 import engine.client.play : Play;
 import engine.client.tooltips : Tooltips;
@@ -23,11 +24,12 @@ import engine.client.view.visuals : Visuals, VisualTables;
 import engine.client.view.stage : Stage;
 import engine.core.input : InputEvent, Key;
 import engine.core.math : lerp, Mat4, Vec3;
-import engine.core.time : ticksPerSecond;
+import engine.core.time : ticksPerSecond, toMs;
 import wire = engine.protocol.messages;
 import engine.game.control : moveOf, MoveInput, OwnState, predict;
 import engine.game.defs : SpellId, Stat;
 import engine.game.events;
+import engine.game.rounds : isBreak, isBroughtBack;
 import engine.game.rules : Rules;
 import engine.game.step : Command, step;
 import engine.game.unit : Body, Medium, Unit, UnitId;
@@ -62,6 +64,8 @@ final class Fight
     void delegate(string) tell;     /// takes a line about what happened
     const(Rules) delegate() reread; /// the rows as they are on disk now, for the next match
     void delegate(const Cue[]) listen;      /// takes what is about to be played
+    private CountDown countDown;    /// offline. The last thing that it was told:
+    private wire.MatchState standing;
     private bool quiet;             /// the player was told that the server says nothing
 
     this(const(Place)* place, const Rules rules, const(Side)[] sides, const string[SpellId] names, Vec3 start,
@@ -129,25 +133,34 @@ final class Fight
         import std.math : PI;
 
         last = null;
+        play.targeting = Targeting.init;
         play.notices = null;
         play.presentation.hud.clearFeedback();
         foreach (ref partner; partners)
             partner.reset();
         play.world = new World(rules, place.collision, rules.tables.matchModes[0].id, cast(ulong)(play.elapsedSteps * 1000 / ticksPerSecond) + 1);
         play.presentation.speaker.hush();
-        before = null;
         foreach (i, ref side; sides)
         {
             const theirs = i >= ours;
             const place = theirs ? i - ours : i;        // ten yards apart, and three beside a friend
             Body body_ = {position: floorAt(start + Vec3(theirs * 10.0f, place * 3.0f, 0)), facing: theirs * float(PI)};
             play.world.spawn(side.class_, 80, theirs, body_);
-            before ~= body_;
         }
+        countDown = CountDown.init;
+        standing = wire.MatchState.init;
+        arrange();
+    }
+
+    /// Everybody stands where they begin, in a new match or a new round.
+    private void arrange()
+    {
+        before = null;
+        foreach (ref unit; play.world.units)
+            before ~= unit.body_;
         play.presentation.begin(play.world, play.own, sides);
         play.fillBar(sides[play.own.value - 1].bar);
-        play.actions.controls.facing = 0;
-        play.targeting = Targeting.init;
+        play.actions.controls.restart(play.world.unit(play.own).body_.facing);
         waiting = null;
         foreach (ref unit; play.world.units)
             play.presentation.feet(unit.id, feet(unit.id));
@@ -173,7 +186,7 @@ final class Fight
     /// Returns false when the player leaves.
     bool handle(const InputEvent event)
     {
-        if (online && !online.playing && !online.isStarting)
+        if (online && !online.playing && !online.isStarting && !online.goesOn)
             return play.waits(event);
         const canStop = online ? online.client.world.casts.canStop : cast(bool) play.world.unit(play.own).cast_.spell;
         const handled = play.handle(event, canStop);
@@ -278,6 +291,9 @@ final class Fight
                 commands ~= partner.think(play.world, UnitId(cast(uint) i + 2));
             const events = step(play.world, commands);
             waiting = null;
+            if (isBroughtBack(play.world))
+                arrange();
+            count();
             play.presentation.heard(events);
             foreach (ref event; events)
                 play.describe(event);
@@ -288,6 +304,20 @@ final class Fight
                 play.targeting.focus = UnitId.init;
         }
         travel(left - shown);
+    }
+
+    /// The break before a round, as the server would tell of it.
+    private void count()
+    {
+        const world = play.world;
+        if (!world.rounds.number)
+            return;
+        const phase = world.ended ? wire.MatchPhase.over : isBreak(world) ? wire.MatchPhase.waiting : wire.MatchPhase.running;
+        if (phase != standing.phase || world.rounds.begins.number != standing.begins)
+            standing = wire.MatchState(phase: phase, startsInMs: phase == wire.MatchPhase.waiting ? cast(ushort) toMs(world.rounds.begins - world.now) : ushort(0),
+                begins: cast(uint) world.rounds.begins.number);
+        if (countDown.show(standing, world.now.number * 1000.0 / ticksPerSecond, play.presentation))
+            play.changed();             // whoever is selected is attacked, as when a match begins on the server
     }
 
     private void travel(float seconds)
@@ -357,7 +387,7 @@ final class Fight
     /// On the way from one place to another there is nothing to see.
     private bool between() const
     {
-        return online && (!online.ready || online.arriving);
+        return online && (!online.ready && !online.goesOn || online.arriving);
     }
 
     DrawList over(const Mat4 projection)

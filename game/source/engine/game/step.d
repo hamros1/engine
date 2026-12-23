@@ -17,6 +17,7 @@ public import engine.game.movement : Move;
 import engine.game.movement : steer;
 import engine.game.powers : regenerate;
 import engine.game.powersteps : updatePowerSteps;
+import engine.game.rounds : updateBreak;
 import engine.game.rush : updateRush;
 import engine.game.space : canSee, mayAttack, mayTurn, move;
 import engine.game.stops : resolve, waitForStop;
@@ -65,6 +66,14 @@ const(GameEvent)[] step(World world, const Command[] commands) @safe
     world.events = world.unheard;
     world.unheard = null;
     world.now = world.now + Ticks(1);
+    if (updateBreak(world))
+    {
+        foreach (ref command; commands)
+            if (world.exists(command.unit))
+                command.action.match!((const ChooseTalent wanted) { choose(world, world.unit(command.unit), wanted.talent); }, (const _) {});
+        updateMatch(world);
+        return world.events;
+    }
     import engine.game.uses : recharge;
     foreach (ref unit; world.units)
     {

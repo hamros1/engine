@@ -9,6 +9,7 @@ import engine.game.collision : CollisionMap;
 import engine.game.defs : ClassId, MapId, ModeId, SpellId, TalentId;
 import engine.game.mind : Mind;
 import engine.game.partner : Aim;
+import engine.game.rounds : hasRounds, isBroughtBack;
 import engine.game.rules : Rules;
 import engine.game.step : CancelAuraAction = CancelAura, ChooseTalentAction = ChooseTalent, Command, StartAttack, step, StopAttack, StopCastingAction = StopCasting, UseSpell;
 import engine.game.unit : Body, place, UnitId, WaitingStop;
@@ -18,6 +19,7 @@ import Wire = engine.protocol.messages;
 import engine.server.observing : Observing;
 import engine.server.computers : Computers;
 import engine.server.people : People, PersonPlan;
+import engine.server.results : phaseOf;
 import engine.server.score : Score;
 import engine.server.translate;
 import std.algorithm : all;
@@ -109,6 +111,7 @@ final class Area
         if (world.mode)
             observing.send(who, standing);
         observing.introduce(who);
+        observing.offer(who);
         if (counted && !now)
             observing.meet(who);
     }
@@ -240,6 +243,7 @@ final class Area
     // ---- one step
 
     /// What ends does not begin until everybody has been there. With a countdown it waits until they have loaded the place. Never longer than loadMs.
+    /// The break before the first round is a countdown of its own.
     private bool hasBegun()
     {
         if (!kind.ends || world.now.number)
@@ -253,6 +257,8 @@ final class Area
             return ++counted > fromMs(kind.startMs).count;
         if (!all && ++waited < fromMs(kind.loadMs).count)
             return false;
+        if (hasRounds(world))
+            return true;
         counted = 1;
         foreach (i, ref player; observing.players)
             if (player.present)
@@ -284,15 +290,17 @@ final class Area
         people.bringBack(world);
         people.command(world, commands);
         computers.command(world, commands);
-        const starts = world.mode && world.now.number == 0;
+        const starts = world.mode && world.now.number == 0, phase = phaseOf(world);
         observing.remember();
         const events = step(world, commands);
 
         observing.follow(events);
-        const matchChanged = score.record(world, events) || starts;
+        const matchChanged = score.record(world, events) || starts || world.mode && phase != phaseOf(world);
         const match = score.state(world);
         foreach (i, ref player; observing.players)
-            if (player.present)
+            if (player.present && isBroughtBack(world))
+                enter(world.units[i].id);       // nothing that they knew still holds, as if they had been away
+            else if (player.present)
                 observing.tell(world.units[i].id, events, matchChanged, match);
     }
 

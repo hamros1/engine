@@ -40,6 +40,7 @@ final class Online
     ClientState client;
     MatchView view;
     private bool entered;
+    private bool again;             /// into the match that is on the screen already: the next round of it. There is nothing to load
     private AreaReady arrival;      /// not answered yet
     bool loads;                     /// the app calls arrived when it shows the place, and until then nobody plays
     private Social social;
@@ -76,10 +77,16 @@ final class Online
         return ready && !arriving && client.world.match.phase != MatchPhase.over && !isStarting;
     }
 
-    /// The match has not begun. One looks around and chooses a target, and keys that are held count when it does. The server would hear no command.
+    /// The match has not begun, or the next round. One looks around and chooses a target, and keys that are held count when it does. The server would hear no command.
     bool isStarting() const
     {
         return ready && !arriving && client.world.hasMatch && client.world.match.phase == MatchPhase.waiting;
+    }
+
+    /// The server tells everything anew for the next round, and the last picture stays until it is all there.
+    bool goesOn() const
+    {
+        return again && !ready && !stopped.length;
     }
 
     /// The number of the map that is to be loaded before anybody can play, or 0.
@@ -102,7 +109,7 @@ final class Online
         while (!client.closed)
         {
             Packet packet;
-            const before = link.statistics.receivedPackets;
+            const before = link.statistics.receivedPackets, match = client.world.area.matchId;
             if (!link.receive(packet))
             {
                 if (before == link.statistics.receivedPackets)
@@ -115,7 +122,8 @@ final class Online
                 arrival = reply;
                 entered = true;
                 social.seeks = false;
-                if (!loads)
+                again = reply.matchId == match;
+                if (!loads || again)
                     arrived();
             }
         }
@@ -157,10 +165,15 @@ final class Online
 
         bool selected;
         auto commands = play.take(selected);
-        if (!playing)                           // talents wait until it has begun, and nothing else does
+        if (!playing)                           // the server hears talents before a round, or they wait until it does. Nothing else is kept
         {
             foreach (ref command; commands)
-                command.action.match!((const ChooseTalent choice) => play.give(choice), (const _) {});
+                command.action.match!((const ChooseTalent choice) {
+                    if (isStarting && client.world.match.round)
+                        send(wire.ChooseTalent(choice.talent.value));
+                    else
+                        play.give(choice);
+                }, (const _) {});
             return;
         }
         if (play.wantsSeek && social.maySeek)
@@ -279,8 +292,9 @@ final class Online
         const changed = view.arrange(*picture);
         if (entered)
         {
-            play.actions.controls = Controls.init;
-            play.actions.controls.facing = picture.own.state.body_.facing;
+            if (!again)
+                play.actions.controls = Controls.init;
+            play.actions.controls.restart(picture.own.state.body_.facing);
             feedback = Feedback.init;
             countDown = CountDown.init;
             lastSample = 0;
@@ -307,7 +321,7 @@ final class Online
         view.update(*picture, serverTime);
         play.world = view.world;
         if (entered || changed)
-            arrange(play);
+            arrange(play, changed);
         if (countDown.show(client.world.match, client.nowMs, play.presentation))
             play.changed();                         // the server has not heard of the target yet
         foreach (ref unit; play.world.units)
@@ -322,7 +336,7 @@ final class Online
         entered = false;
         if (playing || isStarting)
             play.click();
-        if (playing)
+        if (playing || isStarting && client.world.match.round)
             give(play);
         if (points != play.world.unit(play.own).comboPoints)
         {
@@ -366,7 +380,7 @@ final class Online
     }
 
     /// Somebody came or left, or a match begins. Whoever stays goes on with what they do.
-    private void arrange(Play play)
+    private void arrange(Play play, bool changed)
     {
         play.own = view.own;
         Side[] sides;
@@ -387,11 +401,16 @@ final class Online
         {
             play.presentation.speaker.hush();
             play.presentation.hud.clearFeedback();
-            play.targeting = Targeting.init;
+            if (changed)                        // in the next round of a match they are still the same, and otherwise nobody is
+            {
+                const moves = view.moves;
+                play.targeting.renumber(moves);
+            }
             play.presentation.hud.targetChanged();
             play.presentation.focused();
             play.presentation.begin(play.world, play.own, sides);
-            play.actions.controls.camera = FollowCamera(sides[play.own.value - 1].fighter.eyes, play.world.rules.movement.bodyHeight);
+            if (!again)
+                play.actions.controls.camera = FollowCamera(sides[play.own.value - 1].fighter.eyes, play.world.rules.movement.bodyHeight);
             play.fillBar(sides[play.own.value - 1].bar);
         }
     }

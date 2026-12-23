@@ -59,7 +59,7 @@ final class Menu
         foreach (i, ref command; bindings.commands)
         {
             const row = ui.create("keyRow", keys);
-            enum perColumn = 24;                // ours: two columns, for all to fit
+            enum perColumn = 25;                // ours: two columns, for all to fit
             ui[row].offset = ui[row].offset + Vec2(i / perColumn * (ui[row].size.x + 16), i % perColumn * -ui[row].size.y);
             ui[ui.part(row, "title")].text = command.title;
             foreach (place, name; ["first", "second"])

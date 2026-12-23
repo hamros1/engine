@@ -48,7 +48,7 @@ private void verify(T)(T message) pure @safe
         CastAnswer(17, 13, 116, CastResult.outOfRange, 0, 1_500),
         CombatHit(18, 19, 22, 116, 16, HitOutcome.critical, Flags!HitFlag(HitFlag.triggered), 17, 4, 0),
         AuraChanged(18, 22, 1, AuraChange.applied, 116, 19, 2, 1_000, 2_000),
-        MatchState(19, MatchPhase.running, 200, 255, [ushort(0), 2]),
+        MatchState(19, MatchPhase.waiting, 200, 255, [ushort(0), 2], 7_983, 2, [ubyte(1), 0], 498),
         CastDelayed(20, 22, 500),
         Cooldowns(20, [Cooldown(116, 8_000), Cooldown(120, 0, 2, 3000)], 1216),
         AreaReady(17), JumpResult(331, 1, 235, 239, JumpResultKind.started),
@@ -62,7 +62,8 @@ private void verify(T)(T message) pure @safe
         ControlState(24, 22, [Diminished(1, 2, 14_990)], 57, 16, 3000),
         OpenCooldowns(24, 22, [Cooldown(55, 9000, 1, 0)]),
         SeekMatch(true),
-        Talk(7), TalkPage(25, 7, 3)
+        Talk(7), TalkPage(25, 7, 3),
+        Offer(26, 4, 7_983, [13, 16, 14])
     );
     static assert(samples.length == Messages.length);
     static foreach (i, T; Messages)
@@ -99,6 +100,7 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
 @safe pure unittest // Fixed-width fields with no padding, and a one-byte count for nested inputs.
 {
     golden(Cooldowns(3, [], 1216), [3, 0, 0, 0, 0, 0xC0, 0x04]);
+    golden(Offer(3, 4, 0x1F40, [13, 16]), [3, 0, 0, 0, 4, 0, 0, 0, 0x40, 0x1F, 2, 13, 0, 0, 0, 16, 0, 0, 0]);
     golden(AreaReady(0x1234_5678), [0x78, 0x56, 0x34, 0x12]);
     golden(CastSpell(0x1122_3344, 116, 0x1234, 0x5566_7788, 0x0102_0304), [
         0x44, 0x33, 0x22, 0x11, 0x74, 0x00, 0x00, 0x00,
@@ -148,7 +150,7 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
     static assert(messageInfoFor!ForcedOwner.maxBodyBytes == 91);
     static assert(messageInfoFor!TravelPoint.maxBodyBytes == 29);
     static assert(messageInfoFor!JumpResult.maxBodyBytes == 17);
-    static assert(messageInfoFor!MatchState.maxBodyBytes == 31);
+    static assert(messageInfoFor!MatchState.maxBodyBytes == 47);
 
     verify(Hello(protocolHash, 1, new ubyte[256]));
     verify(MoveInput(1, 0, new Input[12]));

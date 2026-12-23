@@ -1,7 +1,7 @@
 /// One computer opponent operating its own controls. It gives the same commands as a player and cannot see anybody else's.
 module engine.game.practice;
 
-import engine.game.practiceways : breaksByStep, counters, isDangerous, leftBehind, open, reachOf, ringNow, RingSeen, seesLine, stuns, suitsRing, towards;
+import engine.game.practiceways : breaksByStep, counters, isDangerous, leftBehind, open, picksOf, reachOf, ringNow, RingSeen, seesLine, stuns, suitsRing, towards;
 import engine.core.math : length, Vec3;
 import engine.core.random : Random;
 import engine.core.table : Key, Numbered, Ref, Table;
@@ -12,6 +12,7 @@ import engine.game.control : Button, MoveInput, moveOf;
 import engine.game.defs : AuraKind, ClassDef, ClassId, DisplaceDirection, EffectKind, SpellDef, SpellFlag, SpellId, Stat;
 import engine.game.events : CastFailure;
 import engine.game.forms : buttonsOf, current;
+import engine.game.rounds : isBreak;
 import engine.game.rules : isSteered, Rules;
 import engine.game.channel : heldBy;
 import engine.game.hit : isOpen;
@@ -19,8 +20,7 @@ import engine.game.marks : marksOn;
 import engine.game.mind : Mind;
 import engine.game.sight : isSmoked;
 import engine.game.space : canSee, distance, limitsOf, mayAttack, mayHelp;
-import engine.game.step : ChooseTalent, Command, StopCasting, UseSpell;
-import engine.game.talents : ChoiceFailure, isFor, whyNotChoose;
+import engine.game.step : Command, StopCasting, UseSpell;
 import engine.game.unit : Unit, UnitId;
 import engine.game.world : World;
 import std.algorithm : any, canFind, filter, max, min;
@@ -81,6 +81,7 @@ final class Practice : Mind
     private bool answering;         /// an enemy's bar is being watched
     private int answerPercent;
     private bool chosen;            /// its talents, in this match
+    private ubyte round;            /// the last one before which it chose from what was dealt
     private bool hides;
     private Vec3 shelter;
     private int turn = 1;           /// the side on which it walks around things
@@ -125,24 +126,25 @@ final class Practice : Mind
         cancelAt = Ticks.init;
         past = null;
         feinted = answering = hides = chosen = false;
+        round = 0;
     }
 
-    /// One of each row, before anything else. It does not use up the dice for the fight.
+    private bool isDealtTo(const World world, const ref Unit unit) const
+    {
+        return isBreak(world) && round != world.rounds.number && unit.offered.length;
+    }
+
+    /// Before anything else, and before each round. It does not use up the dice for the fight.
     private Command[] talents(const World world, const ref Unit unit)
     {
+        const first = !chosen, draws = isDealtTo(world, unit);
         chosen = true;
+        if (draws)
+            round = world.rounds.number;
         auto dice = random;
-        Command[] choices;
-        foreach (ref row; world.rules.tables.talentRows)
-        {
-            auto options = world.rules.tables.talents.filter!(talent => isFor(talent, unit.class_) && talent.row == row.id).array;
-            if (!options.length)
-                continue;
-            const pick = dice.below(cast(uint) options.length + row.beforeFighting);      // what may stay empty sometimes does
-            if (pick < options.length && whyNotChoose(world, unit, options[pick].id) == ChoiceFailure.none)
-                choices ~= Command(unit.id, typeof(Command.action)(ChooseTalent(options[pick].id)));
-        }
-        return choices;
+        foreach (_; 1 .. round)
+            dice.next();
+        return picksOf(world, unit, first, draws, dice);
     }
 
     Command[] think(const World world, UnitId self, UnitId enemy, bool fights)
@@ -150,8 +152,14 @@ final class Practice : Mind
         const unit = world.unit(self);
         if (!unit.alive)
             return null;
-        if (fights && !chosen)
+        if (fights && (!chosen || isDealtTo(world, unit)))
             return talents(world, unit);
+        if (isBreak(world))             // and what it saw in the last round is gone
+        {
+            past = null;
+            answering = hides = feinted = false;
+            return null;
+        }
         Seen seen;
         if (fights)
             seen = remember(world, unit, world.unit(enemy));

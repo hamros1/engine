@@ -28,7 +28,7 @@ enum Ticks rest = Ticks(30 * ticksPerSecond);
 package UnitId spawn(World world, ClassId class_, ubyte level, ubyte side, Body body_, const SpellId[] given = null)
 in (given.all!(spell => world.rules.isPassive(spell)))
 {
-    Unit unit = {id: freeId(world), class_: class_, level: level, side: side, given: given.dup};
+    Unit unit = {id: freeId(world), class_: class_, level: level, side: side, start: body_, given: given.dup};
     begin(world, unit, body_);
     if (unit.id.place > world.units.length)
         world.units ~= unit;
@@ -72,7 +72,7 @@ private void begin(World world, ref Unit unit, Body body_)
         addOnce(spell);
     foreach (id; unit.talents)
     {
-        const spell = spellOf(world.rules, id, world.now);
+        const spell = spellOf(world, id);
         if (world.rules.isPassive(spell))
             addOnce(spell);
     }
@@ -93,7 +93,7 @@ in (world.exists(id) && given.all!(spell => world.rules.isPassive(spell)))
         auto old = &world.unit(id);
         part(world, *old);
         Unit unit = {
-            id: id, class_: old.class_, level: old.level, side: old.side, hasFought: old.hasFought, talents: old.talents, planned: old.planned,
+            id: id, class_: old.class_, level: old.level, side: old.side, start: old.start, hasFought: old.hasFought, talents: old.talents, planned: old.planned, offered: old.offered,
             given: old.given ~ given.dup.filter!(spell => !old.given.canFind(spell)).array, cooldowns: old.cooldowns, uses: old.uses, lockedUntil: old.lockedUntil, lockedBy: old.lockedBy, globalCooldownEnds: old.globalCooldownEnds,
         };
         body_.travel.serial = old.body_.travel.serial;      // the next path must not look like an earlier one
@@ -101,6 +101,27 @@ in (world.exists(id) && given.all!(spell => world.rules.isPassive(spell)))
         *old = unit;
         appear(world, unit);
     });
+}
+
+/// Everybody at once for a new round, in a step: as they came, where they first stood. Only their talents and what they were given stay. What lies on the
+/// ground or flies is gone, and nothing has a cooldown.
+package void bringBack(World world)
+{
+    foreach (ref unit; world.units)
+        if (!unit.gone)
+            part(world, unit);
+    world.projectiles = null;
+    world.zones = null;
+    foreach (ref old; world.units)
+    {
+        if (old.gone)
+            continue;
+        Unit unit = {id: old.id, class_: old.class_, level: old.level, side: old.side, start: old.start, talents: old.talents, planned: old.planned, given: old.given};
+        Body body_ = old.start;
+        body_.travel.serial = old.body_.travel.serial;
+        begin(world, unit, body_);
+        old = unit;
+    }
 }
 
 /// Nobody dies of it. The record stays as it was, for what the unit has left on others: that runs on with the numbers that it had.

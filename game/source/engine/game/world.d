@@ -7,6 +7,7 @@ import engine.core.time : Tick, Ticks;
 import engine.game.collision : CollisionMap;
 import engine.game.defs;
 import engine.game.events;
+import engine.game.rounds : Rounds;
 import engine.game.rules : Rules;
 import engine.game.unit;
 import engine.game.zones : Zone;
@@ -43,6 +44,7 @@ final class World
     const ModeId mode;          /// none: nothing here says when it is over
     Tick now;
     Random random;
+    package Random dealer;      /// only for what is on offer
     Unit[] units;               /// by place, see UnitId. Whoever has left stays until the place is given again
     Projectile[] projectiles;
     GameEvent[] events;         /// of the latest step
@@ -50,6 +52,7 @@ final class World
     uint lastAuraId, lastZoneId;
     Zone[] zones;               /// in the order in which they came
     Verdict[] verdicts;         /// by side, where goals decide. See match
+    Rounds rounds;
     bool ended;
 
 @safe:
@@ -60,6 +63,7 @@ final class World
         this.map = map;
         this.mode = mode;
         random = Random(seed);
+        dealer = Random(seed, uint.max);        // far from the few streams that computers have
     }
 
     /// Also one who has left, for as long as an aura names them.

@@ -71,13 +71,14 @@ final class TalentWindow
         return 0;
     }
 
-    /// Colours are of what can be chosen, of what is, and of what no longer can.
-    void show(Ui ui, const TalentRowView[] rows, const StatView[] stats, float[2] pointer, const Vec4[3] colours)
+    /// Colours are of what can be chosen, of what is, and of what no longer can. While something is dealt over the bar the reminder is above them.
+    void show(Ui ui, const TalentRowView[] rows, const StatView[] stats, float[2] pointer, const Vec4[3] colours, bool deals)
     {
         bool waits;
         foreach (ref row; rows)
             waits |= row.opensIn <= 0 && !row.decided && !row.mayStayEmpty;
         ui[call].shown = waits && !isOpen;
+        ui[call].offset = Vec2(0, deals ? 372 : 150);
         string line;
         foreach (ref stat; stats)
             line ~= (line.length ? "   " : "") ~ numbers.replace("{name}", stat.name.capitalize).replace("{value}", text(stat.value));
