@@ -8,6 +8,7 @@ import engine.apps.studio.tables : LookTables, visualsOf;
 import engine.apps.studio.test.online : ofSpells, Pair;
 import engine.apps.studio.test.rows : castSteps, drawnAtRest, growthsLeft, heldSteps, lastingSteps;
 import engine.assets.content : Content;
+import engine.assets.cooked : Meshes;
 import engine.client.input.controls : Controls;
 import engine.client.sounds : SoundId, SoundGroup, SpellMoment;
 import engine.client.view.matter : isMatter;
@@ -42,7 +43,7 @@ unittest // Both views. The auto and both abilities use clip 17. Swing 6/30 s, h
     const content = Content.named("../..", "free");
     const looks = content.load!LookTables;
     const scene = content.load!SceneryTables;
-    auto body_ = assemble(content.files, looks.motions, scene.bodies[2], scene.heldItems, (path, mesh, colour) => Fill.init);
+    auto body_ = assemble(new Meshes(content.files), looks.motions, scene.bodies[2], scene.heldItems, (path, mesh, colour) => Fill.init);
     const sides = [Side(body_, melee), Side(body_, melee)];
     auto pair = new Pair(false, melee, melee, 3, "free");
     auto world = pair.connections[0].view.world;

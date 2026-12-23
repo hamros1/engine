@@ -19,7 +19,6 @@ class = living_weapon_melee
 mesh = living_weapon_melee.mesh
 eyes = 1.8
 circle = 1.25
-colour = 0.88, 0.90, 0.78
 
 [living_weapon_caster]
 class = living_weapon_caster

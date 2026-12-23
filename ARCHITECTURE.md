@@ -389,6 +389,10 @@ rows, except that the last folder replaces the tables listed in `whole`. A mode,
 of its own is therefore a folder and a row, not a branch: nothing can ask a `Content` which set it is. Until there are packs, a set brings loose files that were
 converted offline: meshes by `apps/cook/import_scene.py` from glTF, pictures as RGBA, sounds as WAV, fonts as they are.
 
+**Bodies share their clips.** In the recipe (`data/free/import.json`) a mesh has `clips` of its own, or names in `clipsOf` the output of an earlier entry that has: both must have the same joints in the same order,
+with the same parents and the same rest pose. The importer refuses anything else and says which joint differs. The cooked mesh then holds that file name and no clip. `assets.cooked.Meshes` finds the clips when it loads: it reads each file
+once and gives every body the same clips in memory, so they are stored once and loaded once. It checks parents and pivots again, because files are untrusted. Clips are never passed on: the mesh that is named must have its own.
+
 **Data tables.** The record type is the schema. `game` declares it. People write rows as text in `data/`, where they name each other, and
 `core.tabletext` reads them for tests and for `cook`. `assets` generates the reader for the cooked form:
 

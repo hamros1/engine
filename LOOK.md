@@ -24,8 +24,9 @@ This replaces the plain grey world for the set `free`. The shapes are still stan
 
 - **One body for everyone:** an ordinary adult human with realistic proportions and smooth shading. No visible facets.
 - **One flat colour for each spec** (`colour` in `bodies`, ours): bone for the living weapon with blood-red blades, steel and orange for the machine, violet and pink for the psychic, near black, wine and moss for the curse user. No texture, outfit, hair or face yet, but for the next line.
-- **The first anime body** (on trial, for the user to look at): `living_weapon_melee.mesh`, modelled wholly by our own scripts on the same skeleton, so every clip plays. Just under seven heads tall, with a drawn face, hair over one eye, a vest of bone, and flesh that has grown over the forearms and out of the lower back.
-  Its colours are flat and belong to its mesh. Face, eyes and mouth are one layer of triangles whose edges are the drawn lines, so nothing flickers. Its hair is stiff.
+- **The first anime body** (the user approved it on 23 December 2026): `living_weapon_melee.mesh`, modelled wholly by our own scripts on the same skeleton, so every clip plays. Just under seven heads tall, with a drawn face, hair over one eye, a vest of bone, and flesh that has grown over the forearms and out of the lower back.
+  Its colours are flat and belong to its mesh. Face, eyes and mouth are one layer of triangles whose edges are the drawn lines, so nothing flickers.
+  **Known faults, for later:** hair and coat are stiff, the boots are plain, the face has one expression, and far away the ink swallows arms and face.
 - **Equipment:** a plain weapon in the hand, when the character fights with one.
 - Creatures use the same body until a fight needs a different size or way of moving.
 - Who is who comes from the UI: a name and health bar overhead, and a thin ring under the target.

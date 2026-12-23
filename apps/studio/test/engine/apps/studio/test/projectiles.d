@@ -7,6 +7,7 @@ import engine.apps.studio.sound : soundsOf;
 import engine.apps.studio.tables : LookTables, visualsOf;
 import engine.apps.studio.test.online : Pair;
 import engine.assets.content : Content;
+import engine.assets.cooked : Meshes;
 import engine.assets.sound : SoundData;
 import engine.audio.mixer : Mixer;
 import engine.client.input.controls : Controls;
@@ -37,9 +38,10 @@ unittest // At 19 yards, compare an uninterrupted flight with entry or removal o
     const looks = content.load!LookTables;
     const scene = content.load!SceneryTables;
     Side[] sides;
+    auto meshes = new Meshes(content.files);
     foreach (ref row; scene.bodies)
         if (row.class_ == melee || row.class_ == caster)
-            sides ~= Side(assemble(content.files, looks.motions, row, scene.heldItems, (path, mesh, colour) => Fill.init), row.class_);
+            sides ~= Side(assemble(meshes, looks.motions, row, scene.heldItems, (path, mesh, colour) => Fill.init), row.class_);
     Vec3[31] path; // 19 / 38 s is 30 ticks.
     foreach (change; 0 .. 3)
     {

@@ -4,6 +4,7 @@ module engine.apps.studio.test.sounds;
 import engine.apps.studio.sound : soundsOf;
 import engine.apps.studio.tables : LookTables, spellNamesIn;
 import engine.assets.content : Content;
+import engine.assets.cooked : Meshes;
 import engine.client.sounds : Cue, SoundGroup, SoundingBody, Sounds;
 import engine.game.defs : Hand, SpellId, Tables;
 import engine.game.events;
@@ -212,8 +213,9 @@ unittest // An offline restart clears the target silently. Escape is a deliberat
     auto files = content.files;
     Place place = {collision: buildCollision(content.at.load!MapTables)};
     Side[] sides;
+    auto meshes = new Meshes(files);
     foreach (ref row; scene.bodies)
-        sides ~= Side(assemble(files, looks.motions, row, scene.heldItems, (path, mesh, colour) => Fill.init), row.class_);
+        sides ~= Side(assemble(meshes, looks.motions, row, scene.heldItems, (path, mesh, colour) => Fill.init), row.class_);
     auto fight = new Fight(&place, new Rules(content.load!Tables), sides, spellNamesIn(content, looks), Vec3.init,
         () => new Stage(looks.weaponMotions, looks.spellMotions), looksOf(looks), hudOf(looks, content), looks.marks[0].picture,
         soundsOf(looks), speakerOf(new Mixer, files, looks));

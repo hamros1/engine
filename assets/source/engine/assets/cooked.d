@@ -2,10 +2,12 @@
 module engine.assets.cooked;
 
 import engine.assets.animation : Bone, BoneRole, Clip, Marker, Track;
+import engine.assets.files : FileSource;
 import engine.assets.model : Model, Part, TextureSlot, TextureUse;
 import engine.assets.texture : PixelFormat, TextureData;
 import engine.core.bytes : ByteReader, WireException;
-import engine.core.math : Quat, Vec2, Vec3;
+import engine.core.math : length, Quat, Vec2, Vec3;
+import std.conv : text;
 import std.math : isFinite;
 
 struct Mesh
@@ -14,6 +16,44 @@ struct Mesh
     TextureData colours;    /// one pixel for each colour that the mesh brings, where its corners point. Without a level it has the colour of its row
     Bone[] bones;
     Clip[] clips;
+    string clipsOf;         /// the file whose clips it moves with, instead of its own. See Meshes
+}
+
+/// The meshes of one source of files. Each file is read once, and bodies that share clips hold the same ones.
+final class Meshes
+{
+    private FileSource files;
+    private Mesh[string] known;
+
+    this(FileSource files)
+    {
+        this.files = files;
+    }
+
+    Mesh read(string path)
+    {
+        auto mesh = alone(path);
+        if (mesh.clipsOf.length == 0)
+            return mesh;
+        const where = text(path, " cannot take the clips of ", mesh.clipsOf, ": ");
+        auto other = alone(mesh.clipsOf);
+        if (other.clips.length == 0)
+            throw new WireException(where ~ "that has none of its own");
+        if (mesh.bones.length != other.bones.length)
+            throw new WireException(text(where, "it has ", mesh.bones.length, " joints and not ", other.bones.length));
+        foreach (i, ref bone; mesh.bones)
+            if (bone.parent != other.bones[i].parent || length(bone.pivot - other.bones[i].pivot) > 0.001f)
+                throw new WireException(text(where, "joint ", i, " differs"));
+        mesh.clips = other.clips;
+        return mesh;
+    }
+
+    private Mesh alone(string path)
+    {
+        if (auto found = path in known)
+            return *found;
+        return known[path] = readMesh(files.read(path));
+    }
 }
 
 private void check(bool valid) @safe
@@ -103,6 +143,8 @@ Mesh readMesh(const(ubyte)[] bytes) @safe
         check(point.bone < joints);
         point.position = vector(input);
     }
+    mesh.clipsOf = input.text!ubyte(ubyte.max);
+    check(mesh.clipsOf.length == 0 || (joints != 0 && actions == 0));
     mesh.clips.length = actions;
     foreach (ref clip; mesh.clips)
     {

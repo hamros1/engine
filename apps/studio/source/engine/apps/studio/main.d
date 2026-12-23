@@ -17,6 +17,7 @@ import engine.client.view.fighter : Fighter, Side;
 import engine.apps.studio.world : loadFighter, loadPlace, Place, skyOf;
 import engine.audio.mixer : Mixer;
 import engine.assets.content : Content;
+import engine.assets.cooked : Meshes;
 import engine.client.view.animator : closedFingers;
 import engine.client.view.bodypose : BodyPose, sample, take, toMatrices;
 import engine.client.view.motions : Motion;
@@ -113,8 +114,9 @@ int main(string[] arguments)
             // Load before logging in. A spawn or a return from stealth must not block a frame on file reads.
             import std.algorithm : any;
 
+            auto meshes = new Meshes(files);
             foreach (ref row; scene.bodies)
-                sides ~= Side(loadBody(renderer, files, looks.motions, row, scene.heldItems, looks.bodyChanges), row.class_, barOf(looks, row.class_));
+                sides ~= Side(loadBody(renderer, meshes, looks.motions, row, scene.heldItems, looks.bodyChanges), row.class_, barOf(looks, row.class_));
             foreach (ref row; looks.outfits)
             {
                 if (sides.any!(side => side.class_ == row.class_))

@@ -6,7 +6,7 @@ import engine.client.view.drift : DriftDef;
 import engine.client.view.fighter : Fighter;
 import engine.apps.studio.shapes : PieceDef, raise, ThingDef;
 import engine.apps.studio.world : Place;
-import engine.assets.cooked : Mesh, readMesh;
+import engine.assets.cooked : Mesh, Meshes, readMesh;
 import engine.assets.files : FileSource;
 import engine.assets.model : TextureSlot;
 import engine.assets.texture : PixelFormat, TextureData;
@@ -128,16 +128,16 @@ Place placeOf(Renderer renderer, FileSource files, CollisionMap collision, const
     return place;
 }
 
-Fighter* loadBody(Renderer renderer, FileSource files, const MotionDef[] motions, const ref BodyDef def,
+Fighter* loadBody(Renderer renderer, Meshes meshes, const MotionDef[] motions, const ref BodyDef def,
     const HeldItemDef[] items, const BodyChangeDef[] changes)
 {
-    return assemble(files, motions, def, items, (name, mesh, colour) => matte(renderer, name, mesh, colour), changes);
+    return assemble(meshes, motions, def, items, (name, mesh, colour) => matte(renderer, name, mesh, colour), changes);
 }
 
-package Fighter* assemble(FileSource files, const MotionDef[] motions, const ref BodyDef def,
+package Fighter* assemble(Meshes meshes, const MotionDef[] motions, const ref BodyDef def,
     const HeldItemDef[] items, scope Fill delegate(string, const Mesh, Vec3) upload, const BodyChangeDef[] changes = null)
 {
-    auto mesh = readMesh(files.read(def.mesh));
+    auto mesh = meshes.read(def.mesh);
     auto fighter = new Fighter;
     fighter.handPoints = [Point.rightHand, Point.leftHand];
     fighter.model = AssetId.of(def.mesh);
@@ -152,7 +152,7 @@ package Fighter* assemble(FileSource files, const MotionDef[] motions, const ref
         const point = item.hand == Hand.main ? Point.rightHand : Point.leftHand;
         if (fighter.holds(point) || !fighter.attachments.any!(a => a.id == point))
             throw new Exception(text("occupied or missing hand for ", item.mesh));
-        auto weapon = readMesh(files.read(item.mesh));
+        auto weapon = meshes.read(item.mesh);
         if (weapon.bones.length || item.kind == noWeapon)
             throw new Exception(text("expected a rigid weapon for ", item.mesh));
         Instance held = {model: AssetId.of(item.mesh), fills: [upload(item.mesh, weapon, item.colour)]};
