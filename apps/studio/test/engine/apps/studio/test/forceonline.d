@@ -13,7 +13,8 @@ import engine.game.defs : ClassId, School, SpellId;
 import engine.game.unit : Body, Medium, UnitId;
 import engine.protocol : Opcode, decode;
 import wire = engine.protocol.messages;
-import engine.server.area : Area, AreaDef, Seat;
+import engine.server.area : Area, AreaKindDef, Seat;
+    import engine.server.arearows : AreaKindId;
 import std.algorithm : any;
 import std.conv : text;
 import std.math : abs, PI;
@@ -148,7 +149,7 @@ unittest // A paid Dash moves first. Its stop and the force start share an attai
     {
         const seats = [Seat("A", melee, 80, 0, Body(Vec3(-5, -3, 0))),
             Seat("B", caster, 80, 1, Body(Vec3(-2, -3, 0), PI)), Seat("C", caster, 80, 0, Body(Vec3(-6, -3, 0)))];      // the third only pins
-        auto area = new Area(AreaDef(1, 533, 543, 3), world.rules, world.map,
+        auto area = new Area(AreaKindDef(AreaKindId(1), 533, 543, 3, true), world.rules, world.map,
             world.rules.tables.matchModes[0].id, 1, 1, seats, 1);
         area.enter(third);
         area.enter(first);

@@ -27,7 +27,7 @@ private struct Arena
     this(string set)
     {
         const content = Content.named("../..", set);
-        map = buildCollision(content.load!MapTables);
+        map = buildCollision(content.at.load!MapTables);
         rules = new Rules(content.load!Tables);
     }
 

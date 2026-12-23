@@ -37,6 +37,7 @@ struct UseSpell
     uint request;
     uint stopAt;            /// neutral input verified by the server, zero for ordinary admission
     MoveInput travelInput;
+    bool again;             /// pressed once more while its player saw it being cast. Only this makes a feint
 }
 
 /// Resolve only the request carried into this actor's turn.
@@ -185,7 +186,7 @@ private void obey(World world, ref Unit unit, const ref Command command, size_t 
         (const UseSpell pressed) {
             UseSpell use = pressed;
             import engine.game.cast_ : letsGo;
-            if (letsGo(world, unit, pressed.spell))
+            if (letsGo(world, unit, pressed.spell, pressed.again))
                 return;
             use.spell = current(world, unit, pressed.spell);
             const reason = whyNot(world, unit, use.spell, use.target, false, false, use.travelInput);

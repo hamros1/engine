@@ -15,6 +15,7 @@ Hit numbers of our own, drawn by code: a blow's share of all health decides how 
 **Even numbers** ([PLANS §21](PLANS.md#21-even-numbers-chosen-while-the-user-was-away)): 16 abilities hit harder or softer, so that no class wins nearly all or nothing between computer players: from 7 to 122 wins of 144 it is now 36 to 103, without the healers. Two healers or supports against each other still never end.
 **The curse user made again** ([PLANS §22](PLANS.md#22-page-the-curse-user-setup-and-then-burst-written-on-the-night-of-23-december-2026-while-the-user-was-away)): a Seal that holds, an Execute that counts twice, a Straw Doll that finds its enemy through walls, and six talents for the melee. All ours, made while the user was away. To be played.
 **A first boss, for one player** ([PLANS §15](PLANS.md#fight-a-narai-the-boss-that-learns-built-on-22-december-2026-to-be-played)): Narai learns what you hit it with, and you break its ring before your great blow. Start it with `apps/studio/studio fight small_arena -5 -3 0 living_weapon_melee narai` and press O. Names and numbers were chosen while the user was away. To be played.
+**The first village, Tomoshibi** ([PLANS §20](PLANS.md#20-page-the-first-village-tomoshibi-written-on-the-night-of-22-december-2026-while-the-user-was-away)): people come and go on the server, the client changes its map, and a night village with lanterns, a huge moon, a gate and a shrine is drawn by code. Four people live there and speak in comic bubbles. To be looked at. How it looks, who they are and what they say was chosen by us.
 **New features rest** (the user, 22 December 2026) until two specs are fun: see [ROADMAP](ROADMAP.md#continue-here).
 
 ## How to play
@@ -120,7 +121,7 @@ The second row of the bar is Shift and 1 to =. A macro with `mod:shift` on 1 to 
 | 5 | **Straw Doll,** uses up a mark: 8,000 up to 40 yards away, also through walls, and stops a cast | Silence, 3 s |
 | 6 | Guard, 4 s: absorbs 25,000 and answers each hit with a mark. On 7 (melee), 9 (caster, healer) **Decoy**, every 40 s: ends a stun, and you are 8 yards further back | the same |
 | 7 | | Wreath, a ring of fire for 8 s: whoever steps over its edge burns and gets a mark |
-| 8 | **Cursed Blade**, 100 Malice, 8 s: every Cut makes the marks hurt without using them up | **Domain**, 100 Malice, 1.5 s cast, 12 yards, 8 s: nobody aims in or out, and every ability costs an enemy inside damage and a mark. **Jackpot:** 1 in 4 of your own abilities is ready again at once and free |
+| 8 | **Cursed Blade**, 100 Malice, 8 s: every Cut makes the marks hurt without using them up | **Domain**, 100 Malice, 1.2 s cast, 12 yards, 8 s: nobody aims in or out, and every ability costs an enemy inside damage and a mark. **Jackpot:** 1 in 4 of your own abilities is ready again at once and free |
 | F | Dash | the same |
 | Talents | **Black Spark** (Cut again exactly when its second blow lands) or **Seven to Three,** **Small Circle** (Shift+2) or **Own Flesh,** **Marked Step** (Shift+5) or **Two Chains** | |
 
@@ -187,7 +188,10 @@ All numbers and the WoW spell behind each: [living weapon](audit/living-weapon-n
 
 **Buttons:** pale can be used, red is too far away, dark cannot be used now (too dear, too near, stunned, locked). A gold border means strengthened or a full ultimate, also during a cooldown or out of range.
 
-**Two windows through the server,** each line in its own terminal (build `apps/server` too). `--loss` simulates 100 ms each way and 2% loss:
+**Look at the village alone,** without a server: `apps/studio/studio fight tomoshibi -42 0 0 living_weapon_melee psychic_caster`. You begin at the gate.
+
+**Walk in it together, and go from there into a match.** Each line in its own terminal, after `(cd apps/server && dub --skip-registry=all build --build=release)`. You come to the village.
+When two have pressed **FIND A MATCH** at the top, both go to the arena, and 10 s after the end back to the village. **Right click** on somebody with a red name, from close by, to talk. `--loss` simulates 100 ms each way and 2% loss:
 
 ```sh
 apps/server/server --all
@@ -195,7 +199,7 @@ apps/studio/studio online Erna/living_weapon_melee --loss
 apps/studio/studio online Olaf/living_weapon_caster --loss
 ```
 
-The server takes any name as a ticket and listens only on this machine. `local/shake.txt` holds the camera shake from 0 to 100. Ctrl+S turns the sound off.
+Look without a second window: one line is enough for the village, not for a match. The server takes any name as a ticket and listens only on this machine. `local/shake.txt` holds the camera shake from 0 to 100. Ctrl+S turns the sound off.
 Without `local/content.txt` the set is `wow`: WoW's Rogue and Mage with pictures from the client named in `local/wow.txt`. Our own classes are only in `free`.
 
 ## What works
@@ -204,8 +208,8 @@ Without `local/content.txt` the set is `wow`: WoW's Rogue and Mage with pictures
 |---|---|---|
 | `game` | The whole fight for any number of sides: stats, hits, auras, procs, stored uses, counters, Strain, throws, Lunge, Dash, stealth, talents chosen during the match, vows, control with diminishing returns; movement, walls, line of sight | Stacking rules, respawn, falling damage, areas on the ground that hurt or slow |
 | `client` | A picture of the match from messages, prediction of movement, casts and travel, targeting, interface, animation, effects, sound | Clicks on plates |
-| `server` | Login gate, matches, what each player may know, reconnect | Real accounts, control point, score |
-| `protocol`, `net` | 35 messages, TLS 1.3 over TCP | Measured only on this computer |
+| `server` | Login gate, matches, places that do not end and their people, what each player may know, reconnect | Real accounts, control point, score |
+| `protocol`, `net` | 38 messages, TLS 1.3 over TCP | Measured only on this computer |
 | `ui` | Widgets from rows, text, bars, tooltips, which one a click hits, writing text, parts that the player moves | Copy and paste, letters made of two keys |
 | `render`, `formats`, `audio` | Our small arena and WoW's own files; 32 sounds at once | Shadows, water, particles. Nobody has judged the sound by ear for long |
 | `apps/studio` | Fights, scripts with pictures, looks at maps and movements | Two computers. Two against two through the server is only tested, not offered: `apps/server` makes pairs |

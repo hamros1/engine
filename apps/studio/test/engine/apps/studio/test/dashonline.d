@@ -12,7 +12,8 @@ import engine.game.control : Button, OwnState;
 import engine.game.defs : ClassId, SpellId;
 import engine.game.unit : Body, UnitId;
 import engine.protocol : Opcode, decode;
-import engine.server.area : Area, AreaDef, Seat;
+import engine.server.area : Area, AreaKindDef, Seat;
+    import engine.server.arearows : AreaKindId;
 import wire = engine.protocol.messages;
 import std.math : abs, PI;
 
@@ -149,7 +150,7 @@ unittest // invalid packets cannot enqueue, change steering, launch, or spend a 
     const world = pair.connections[0].view.world;
     const seats = [Seat("A", melee, 80, 0, Body(Vec3(-5, -3, 0))),
         Seat("B", caster, 80, 1, Body(Vec3(5, -3, 0), PI))];
-    auto area = new Area(AreaDef(1, 533, 543, 3), world.rules, world.map,
+    auto area = new Area(AreaKindDef(AreaKindId(1), 533, 543, 3, true), world.rules, world.map,
         world.rules.tables.matchModes[0].id, 1, 1, seats, 1);
     area.enter(first);
     area.enter(other);

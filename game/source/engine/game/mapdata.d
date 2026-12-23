@@ -4,8 +4,15 @@ module engine.game.mapdata;
 import engine.core.math : Vec3;
 import engine.core.table : Key, MaxLength, Numbered, Table;
 import engine.game.collision : CollisionMap, Triangle, Water;
+import engine.game.defs : MapId;
 import engine.game.unit : Body;
 import std.math : cos, PI, sin;
+
+/// Every map there is. The name of its row is also that of its folder, and only the number goes over the wire.
+@Table("maps") struct MapDef
+{
+    @Key MapId id;
+}
 
 /// A ramp rises along its own x axis, from its floor to its full height.
 enum SolidKind : ubyte { box, ramp, column }

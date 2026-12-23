@@ -1218,6 +1218,80 @@ Ours differs: the press goes to the server like the first jump, and both run the
 - Pressing jump a moment too early before landing now uses the second jump. Before, that press was lost.
 - Nobody gets onto the walls (4 yards), columns and pillars (8) of the court and the small arena: tested with an hour of random jumping on each. The ledges of the small arena (3 yards) still need their ramps. **WoW's own maps were not checked.**
 
+## 20. Page: the first village, Tomoshibi (written on the night of 22 December 2026, while the user was away)
+
+Section 14 is what the user agreed to. This is its first part, built. **Everything under "Chosen by us" can be undone.**
+
+### What was built
+
+- **People come and go.** Whoever logs in comes to the village, alone or not, and sees the others there. Before, the server waited for a fixed number of players and gave everybody one match.
+- **A place that never ends.** It runs from its first step for as long as the server does. More than 40 people open another one like it.
+- **From the village into a match and back.** The button FIND A MATCH at the top of the picture asks for one. When enough people have asked, they are taken there. Ten seconds after its end they stand in the village again.
+- **A lost connection.** In the village the body stands for 60 s, and whoever comes back in that time has it again. In a match it stands until the end, as before.
+- **The client changes its map while it is connected.** The picture is black while the next place loads.
+- **Four people live there.** Akari keeps the lanterns by the gate, Genta stands at the shrine, Hotaru goes round with oil for the lamps, Sayo walks up and down before the stalls. The server moves them, at WoW's walking speed. Their names hang over their heads on red paper, and those of players in plain letters.
+- **Talking.** Right click on one of them, from at most 5.5 yards: they stop, turn to you, and a comic bubble with a tail opens over their head. Click or Escape closes it, and so does walking away. Akari and Sayo say something else after you have played a match. The server checks the distance, that both are alive, and which words fit.
+- **The village itself:** a night, a huge moon behind a pagoda, a red gate, two rows of houses and stalls under lines of lanterns, a stream with a red bridge, a pond, stairs up to a shrine. All its shapes are rows and are drawn by our own code. No picture, model or download was added.
+
+### New names, numbers, keys, tables and messages
+
+| What | Where |
+|---|---|
+| Message `SeekMatch {on}`, number 36, to the server | `protocol` |
+| `EnterArea` also says how many positions come in a second (`sendRate`), and its `map` is the number in `maps`. `Welcome` no longer says it | `protocol` |
+| Table `maps`: small_arena 1, court 2, tomoshibi 3 | `data/maps/maps.txt` |
+| Table `area_kinds`: `ends`, `sight`, `sightEnds`, `sendEvery`, `most`, `oneSide`, `waitMs`. Rows `match` and `yard` | `data/server` |
+| Table `areas`: `kind`, `map`, `mode`, `starts`, `perSide` | `data/server`, `data/free` |
+| Tables `things` (where one stands) and `thing_pieces` (boxes, columns, balls, roofs and stairs that it is made of) | `data/maps/tomoshibi`, `data/look` |
+| Messages `Talk {unit}`, number 37, to the server, and `TalkPage {tick, unit, talk}`, number 38, back. As in WoW the page carries a number and the client has the words | `protocol` |
+| Table `people`: `map`, `name`, `class`, `level`, `stops` (markers of the map), `restMs`, `listenMs` | `data/free` |
+| Table `talks`: `person`, `order`, `when` (`always`, `newcomer`), and `talk_texts` with the words | `data/free` |
+| WoW's numbers `walkSpeed` 2.5 and `talkReach` 4 (beyond the 1.5 of a body, `CGPlayer_C::HandleOnRightClick`) | `data/baseline` |
+| The widgets `talk`, the text style `talk`, and eight markers where people stand and turn | `data/ui`, `data/maps/tomoshibi` |
+| `night` and `lamps` of `daylight` | `data/maps/tomoshibi` |
+| The widget `seek` | `data/ui/widgets.txt` |
+| The map `tomoshibi` with the markers gate, bridge, pond, stairs | `data/content_sets.txt`, `tools/approved.txt` |
+
+### Chosen by us
+
+- **Numbers:** 40 people, 60 s, sight 100 yards (TrinityCore, not measured in WoW) and lost at 110, the button's words and place, black instead of a loading picture.
+- **The four people:** their names, what they say, where they walk, that they rest 3 or 6 s and listen for 12 s. TrinityCore lets whoever is spoken to stand for three minutes. TrinityCore also adds the reach of both bodies to the distance of a talk, and WoW's client does not. We follow the client.
+- **They borrow a body and the health of one of our classes,** since we have no clothes yet. The server makes no difference between them and other friends: a healing or pulling ability works on them, and they walk back.
+- **No small frames for friends in the village.** Nobody is in a team there. Names are shown up to 30 yards.
+- **Everybody in the village is on the same side,** so nobody can attack there.
+- **The first two who ask fight each other.** No rating, no choice of class or mode.
+- **A match begins as soon as the server has taken both there,** as before. Whoever still loads stands for that long, a third of a second on this machine.
+- **How the village looks:** the layout, 130 by 72 yards, the moon in the east at the end of the street, the colours, and that a lamp lights in two flat steps with a hard edge.
+- **LOOK.md forbade scenery modelled in code.** The task for this night allowed it, so the rule now says it for characters only. For the user to confirm.
+
+### Not built
+
+- Answers to choose from when somebody speaks, a mark over whoever has something for you, and voices.
+- People who avoid walls or each other. Their stops have to be in sight of each other. If something blocks them they take the next stop.
+- Money, shops, clothes, missions, chat, names over buildings, sounds of the place, weather, rain or fog.
+- No countdown before a match, and no waiting until both have loaded. Whoever is lost in a match stands there until somebody wins or its time is over.
+- Whoever comes from a match begins in the village at one of the four places, not where they stood.
+- The petals on the ground, the banners and the water do not move.
+- Never tried over a real network, and with 40 people only in a test without pictures.
+
+### The first mission, a page to say yes or no to (nothing of it is built)
+
+From section 14, step 4, made as small as it can be. **Every name and number here is a proposal and ours.** The scene is *Naruto*'s escort to the Land of Waves.
+
+**What one does.** Akari's lantern oil comes by cart over the old road, and two robbers wait there. You take the mission from her, alone or with a friend. You walk beside the carrier to the other end of the road. If the carrier falls the mission is lost, and you can take it again at once. At the end you are back in Tomoshibi and Akari thanks you.
+
+| Part | How |
+|---|---|
+| Where | An area of its own with a map of its own, a road of about 80 yards at night with cover on both sides. A new row in `area_kinds`: it ends, it is for one party, and everybody of the party has the same side |
+| Who | The carrier: a person with `stops`, who stands still while an enemy is within 15 yards. Two robbers with the computer opponent's mind (`practice_moves`), one from the left after 25 yards and one from behind after 55 |
+| Goal | *Protect:* the carrier reaches the last stop alive. The server counts, and the client shows it as one line at the edge |
+| Taking it | Akari's bubble gets two answers, "I will go" and "Not now". Whoever has a friend beside them asks him with the same bubble |
+| Reward | Akari's words, and a small paper lantern at your belt in the village. A look, never a number |
+
+**New for it:** tables `missions`, `mission_goals` and `talk_options`; messages to choose an answer, to offer a mission, and to show its goal; people on another side than the players; an area that ends for another reason than `elimination`. The reward is kept in memory until there is storage.
+
+**Ask before building:** 1. Is the lantern at the belt a good first reward, or shall it wait for clothes? 2. May one go alone against two, with the robbers weaker then? 3. Does a lost mission cost anything? 4. Is this built before or after the next spec?
+
 ## 21. Even numbers (chosen while the user was away)
 
 On 23 December 2026, because the curse user's melee won 122 of 144 fights between computer players and the psychic caster 7. **Only numbers, no rule and no ability.** All ours. To undo it, put the first number back.
@@ -1278,7 +1352,7 @@ The rule of section 16 for the last fighter that did not have it: **one setup th
 
 | Row | One | Or the other |
 |---|---|---|
-| Attack | **Black Spark:** press Cut again **exactly when its second blow lands** (within 0.3 s): 6,000 and another mark. Too early, and it is lost | **Seven to Three:** Execute finds a weak point on whoever has 30% health or less, and counts twice |
+| Attack | **Black Spark:** press Cut again **exactly when its second blow lands** (within 0.4 s): 6,000 and another mark. Too early, and it is lost | **Seven to Three:** Execute finds a weak point on whoever has 30% health or less, and counts twice |
 | Defence | **Small Circle** (button): 4 s in which no place on the ground touches you, as long as you stand in it | **Own Flesh:** whoever strikes your Guard also takes 6,000, up to 40 yards away |
 | Movement | **Marked Step** (button), 20 s: you are at once with an enemy who has your mark, from 5 to 30 yards | **Two Chains:** Chain can be stored twice |
 
@@ -1300,7 +1374,7 @@ The healer has the same Detonate and no Seal.
 
 ### Chosen while building
 
-- Any other ability between a Cut and its second blow loses the Black Spark. The moment is asked on the server, so a delay that stays the same does not matter, but a lost packet can cost one.
+- Any other ability between a Cut and its second blow loses the Black Spark. It is a rhythm and not a thing to react to: over a slow connection (100 ms each way) the button lights 0.2 s late, so whoever waits for it has 0.2 s left. Whoever presses by the beat has the whole 0.4 s. It strikes whoever is the target at that moment.
 - The Straw Doll also finds somebody in smoke and through a Domain. Stealth still hides. It locks for 3 s what it stops.
 - Small attacks of the curse user no longer count 1.5 times on whoever is stunned, as section 16 says for the melees.
 - The Seal does not pull any more, because nothing moves a body that is held.

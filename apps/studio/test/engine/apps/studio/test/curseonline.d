@@ -66,11 +66,11 @@ unittest
     }
 }
 
-unittest // Black Spark over 100 ms each way: two presses 38 steps apart come as they were pressed, and hit the moment from the 30th to the 48th. Before a second Cut could.
+unittest // Black Spark over 100 ms each way: two presses 38 steps apart come as they were pressed, and hit the moment from the 30th to the 54th. Before a second Cut could.
 {
     import engine.game.talents : choose;
     import engine.game.world : World;
-    foreach (later; [38, 14])
+    foreach (later; [38, 50, 14])
     {
         auto pair = new Pair(true, ClassId(8), ClassId(3), 3, "free");
         auto server = cast(World) pair.matches.stateOf(pair.connections[0].client.welcome.session);
@@ -85,6 +85,6 @@ unittest // Black Spark over 100 ms each way: two presses 38 steps apart come as
             pair.key(0, Key.digit1, false);
             pair.run(wait);
         }
-        assert(marksOn(server, me, server.unit(him)) == (later == 38 ? 2 : 1), text(later, " ", marksOn(server, me, server.unit(him))));
+        assert(marksOn(server, me, server.unit(him)) == (later == 14 ? 1 : 2), text(later, " ", marksOn(server, me, server.unit(him))));
     }
 }

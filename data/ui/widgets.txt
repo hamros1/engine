@@ -271,6 +271,18 @@ point = bottom
 offset = 0, 122
 text = Cast
 
+# To look for a match, where none is played. Ours, and drawn with ink by client.seekbutton
+[seek_root]
+screen = seek
+name = root
+kind = frame
+strata = medium
+hidden = true
+clickable = true
+size = 252, 44
+point = top
+offset = 0, -18
+
 [castBar_text]
 screen = castBar
 name = text
@@ -2232,3 +2244,28 @@ layer = artwork
 point = right
 style = small
 side = right
+
+# What somebody says. Ours, and drawn with ink by client.talkwindow
+[talk_root]
+screen = talk
+name = root
+kind = frame
+strata = high
+hidden = true
+clickable = true
+size = 600, 120
+point = bottom
+at = bottomLeft
+offset = 400, 300
+
+[talk_words]
+screen = talk
+name = words
+kind = text
+layer = artwork
+size = 536, 84
+point = topLeft
+offset = 34, -22
+style = talk
+side = left
+wraps = true

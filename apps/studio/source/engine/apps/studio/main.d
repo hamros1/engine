@@ -1,6 +1,7 @@
 /// Inspect maps and models or play a local match.
 module engine.apps.studio.main;
 
+import engine.apps.studio.atlas : Atlas;
 import engine.apps.studio.fight : Fight;
 import engine.apps.studio.minds : mindOf;
 import engine.game.mind : Mind;
@@ -8,12 +9,12 @@ import engine.apps.studio.online : localServer;
 import engine.client.online : Online;
 import engine.apps.studio.png : toPng;
 import engine.apps.studio.screen : barsOf, bindingsOf, FontMaker, hudOf, loadPictures, looksOf, macrosOf;
-import engine.apps.studio.scenery : loadBody, placeOf, SceneryTables;
+import engine.apps.studio.scenery : loadBody, SceneryTables;
 import engine.apps.studio.sound : soundsOf, speakerOf, toWav;
 import engine.apps.studio.tables : visualsOf, barOf, knownClass, LookTables, spellNamesIn;
-import engine.apps.studio.walk : Walk;
+import engine.apps.studio.walk : Flight, Walk;
 import engine.client.view.fighter : Fighter, Side;
-import engine.apps.studio.world : loadFighter, loadPlace, Place, showCollision, skyOf;
+import engine.apps.studio.world : loadFighter, loadPlace, Place, skyOf;
 import engine.audio.mixer : Mixer;
 import engine.assets.content : Content;
 import engine.client.view.animator : closedFingers;
@@ -21,12 +22,11 @@ import engine.client.view.bodypose : BodyPose, sample, take, toMatrices;
 import engine.client.view.motions : Motion;
 import engine.client.view.channel : holdAt;
 import engine.client.view.stage : AimMarker, Stage;
-import engine.core.input : InputEvent, Key, MouseButton;
-import engine.core.math : Mat4, normalized, Vec3;
+import engine.core.input : InputEvent, Key;
+import engine.core.math : Mat4, Vec3;
 import engine.formats.armour : Point;
 import engine.formats.client : clientFiles;
 import engine.game.defs : ClassId, SpellId, Tables;
-import engine.game.mapdata : buildCollision, MapTables;
 import engine.game.rules : Rules;
 import engine.gpu.gpu : Gpu;
 import engine.platform.audio : AudioDevice, audioRate;
@@ -36,7 +36,7 @@ import engine.platform.window : Window;
 import engine.render.renderer : Renderer;
 import engine.scene.flat : DrawList;
 import engine.scene.frame : Camera, Frame, Instance;
-import std.algorithm : canFind, clamp, max, min;
+import std.algorithm : canFind, max, min;
 import std.conv : to;
 import std.stdio : stderr, writefln, writeln;
 
@@ -94,12 +94,13 @@ int main(string[] arguments)
     auto renderer = new Renderer(gpu, 4);
     const looks = content.load!LookTables;
     const scene = content.load!SceneryTables;
-    auto collision = arena ? buildCollision(content.load!MapTables) : null;
-    const place = scene.scenery.length ? placeOf(renderer, files, collision, scene.scenery) :
-        arena ? showCollision(renderer, collision) : loadPlace(renderer, files, arguments[2]);
+    auto atlas = arena ? new Atlas(renderer, files, content) : null;
+    Place place;                            // online the server says where
+    if (!connected)
+        place = arena ? atlas.placeAt(atlas.mapOf(arguments[2])) : loadPlace(renderer, files, arguments[2]);
     const fighter = arena ? Fighter.init :
         loadFighter(renderer, files, looks.motions, looks.outfits, command == "fly" || command == "picture" ? "" : arguments[6]);
-    Frame frame = {camera: Camera(start), sky: scene.daylight.length ? scene.daylight[0].sky : skyOf(files), instances: place.instances};
+    Frame frame = {camera: Camera(start), sky: arena ? place.sky : skyOf(files), instances: place.instances};
 
     if (connected || command == "fight" || command == "script")
     {
@@ -175,13 +176,14 @@ int main(string[] arguments)
         {
             const port = count == 4 ? arguments[3].to!ushort : ushort(7400);   // apps/server
             try
-                online = new Online(localServer(port, loss, arguments[2]), arguments[2], rules, place.collision);
+                online = new Online(localServer(port, loss, arguments[2]), arguments[2], rules, number => atlas.collisionOf(number));
             catch (Exception problem)
             {
                 stderr.writeln("cannot join the local server: ", problem.msg);
                 return 1;
             }
-            writeln("waiting for a match", loss ? " (100 ms each way, 2% loss)" : "");
+            online.loads = true;
+            writeln("connected", loss ? " (100 ms each way, 2% loss)" : "");
         }
         scope (exit)
             if (online)
@@ -228,6 +230,8 @@ int main(string[] arguments)
             window.captureMouse(fight.wantsMouse);
             fonts.fit(hud, window.width, window.height);
             fight.advance(seconds, [window.width, window.height]);
+            if (online)
+                atlas.follow(online, place, frame);
             fight.show(frame, place.instances, float(window.width) / max(window.height, 1));
         }, () => fight.over(frame.camera.projection(float(window.width) / max(window.height, 1))), online);
         if (online && online.stopped.length)
@@ -410,54 +414,6 @@ private void playScript(Fight fight, Mixer mixer, const string[] script, string 
         renderer.drawOver(fight.over(frame.camera.projection(float(window.width) / max(window.height, 1))));
         savePicture(path.stripExtension ~ "-" ~ (++pictures).to!string ~ ".png", gpu.read(target), target.width, target.height);
         writefln("picture %s at %.2f: %s", pictures, line.at, fight.state);
-    }
-}
-
-/// W, A, S and D fly, space and X rise and sink, shift is faster, the right mouse button turns.
-private struct Flight
-{
-    private bool[256] held;
-    bool turns;
-    private float yaw = 0, pitch = 0;       /// turned since the last frame
-
-    void handle(const InputEvent event)
-    {
-        switch (event.kind)
-        {
-        case InputEvent.Kind.keyDown:
-        case InputEvent.Kind.keyUp:
-            if (event.key < held.length)
-                held[event.key] = event.kind == InputEvent.Kind.keyDown;
-            break;
-        case InputEvent.Kind.focusLost:
-            held[] = false;
-            turns = false;
-            break;
-        case InputEvent.Kind.buttonDown:
-        case InputEvent.Kind.buttonUp:
-            if (event.button == MouseButton.right)
-                turns = event.kind == InputEvent.Kind.buttonDown;
-            break;
-        case InputEvent.Kind.turn:
-            yaw -= event.x * 0.0025f;
-            pitch -= event.y * 0.0025f;
-            break;
-        default:
-            break;
-        }
-    }
-
-    void advance(ref Camera camera, float seconds)
-    {
-        float way(Key more, Key less)
-        {
-            return held[more] - float(held[less]);
-        }
-        camera.yaw += yaw;
-        camera.pitch = clamp(camera.pitch + pitch, -1.55f, 1.55f);
-        yaw = pitch = 0;
-        const direction = camera.forward * way(Key.w, Key.s) + camera.right * way(Key.d, Key.a) + Vec3(0, 0, way(Key.space, Key.x));
-        camera.position += normalized(direction) * (seconds * (held[Key.leftShift] ? 40 : 10));
     }
 }
 

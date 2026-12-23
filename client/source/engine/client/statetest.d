@@ -21,7 +21,7 @@ unittest // quiet after 3 s of steps and lost after 10. A message ends it, and a
     wait(1);
     assert(client.isQuiet && !client.isLost);
     ByteWriter writer;
-    const welcome = Welcome(1, 0, 60, 20);
+    const welcome = Welcome(1, 0, 60);
     encode(writer, welcome);
     client.read(Opcode.welcome, writer.bytes);
     assert(!client.isQuiet);

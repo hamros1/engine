@@ -14,10 +14,12 @@ import engine.core.time : ticksPerSecond;
 import engine.game.collision : CollisionMap;
 import engine.game.defs : ClassId, SpellId;
 import engine.game.events : CastFailed, GameEvent;
+import engine.game.people : mayTalk, TalkId;
 import engine.game.rules : isSteered, Rules;
+import engine.game.space : distance;
 import engine.game.step : StartAttack, StopAttack, UseSpell;
 import engine.game.unit : Medium, UnitId;
-import engine.uimodel.views : ScreenView;
+import engine.uimodel.views : NameView, ScreenView, SeekView, TalkView;
 import engine.net : Connection, LinkState, NetChannel = Channel, Packet;
 import engine.protocol;
 import wire = engine.protocol.messages;
@@ -38,13 +40,18 @@ final class Online
     ClientState client;
     MatchView view;
     private bool entered;
+    private AreaReady arrival;      /// not answered yet
+    bool loads;                     /// the app calls arrived when it shows the place, and until then nobody plays
+    private bool seeks_;
     string stopped;
 
-    this(Connection link, string ticket, const Rules rules, const CollisionMap map)
+    /// The map that a number stands for is needed at once, the picture of it only for arrived.
+    this(Connection link, string ticket, const Rules rules, const(CollisionMap) delegate(uint number) mapOf)
     {
         this.link = link;
-        client = ClientState(map, rules.movement);
-        view = new MatchView(rules, map);
+        client = ClientState(null, rules.movement);
+        client.mapOf = mapOf;
+        view = new MatchView(rules, null);
         send(Hello(protocolHash, 1, (cast(const(ubyte)[]) ticket).dup));
         link.flush();
     }
@@ -64,7 +71,38 @@ final class Online
 
     bool playing() const
     {
-        return ready && client.world.match.phase != MatchPhase.over;
+        return ready && !arriving && client.world.match.phase != MatchPhase.over;
+    }
+
+    /// The number of the map that is to be loaded before anybody can play, or 0.
+    uint arriving() const
+    {
+        return arrival.matchId ? client.world.area.map : 0;
+    }
+
+    /// The place is there. From now on the server listens.
+    void arrived()
+    {
+        send(arrival);
+        arrival = AreaReady.init;
+    }
+
+    /// Whether one can look for a match here, and whether the player does.
+    bool maySeek() const
+    {
+        return playing && !client.world.hasMatch;
+    }
+
+    bool seeks() const
+    {
+        return seeks_;
+    }
+
+    void seek(bool on)
+    in (maySeek)
+    {
+        seeks_ = on;
+        send(SeekMatch(on));
     }
 
     /// The simulated transport can consume a packet without delivering one yet.
@@ -84,8 +122,11 @@ final class Online
             const reply = client.read(packet.op, packet.body_);
             if (reply.matchId)
             {
-                send(reply);
+                arrival = reply;
                 entered = true;
+                seeks_ = false;
+                if (!loads)
+                    arrived();
             }
         }
         if (client.closed || link.state == LinkState.closed)
@@ -126,6 +167,11 @@ final class Online
 
         bool selected;
         auto commands = play.take(selected);
+        if (play.wantsSeek && maySeek)
+            seek(!seeks);
+        play.wantsSeek = false;
+        speak(play, play.wantsTalk);
+        play.wantsTalk = UnitId.init;
         if (selected)
             send(wire.SetTarget(view.number(play.targeting.target)));
         foreach (ref command; commands)
@@ -142,6 +188,48 @@ final class Online
             );
     }
 
+    /// To somebody whom nobody plays. The order is that of the client's HandleOnRightClick: first the distance, then the question.
+    private void speak(Play play, UnitId target)
+    {
+        const number = view.number(target);
+        if (!number || client.world.units[number].kind != wire.UnitKind.creature || !play.world.unit(play.own).alive)
+            return;
+        if (mayTalk(play.world, play.world.unit(play.own), play.world.unit(target)))
+            send(wire.Talk(number));
+        else
+            play.presentation.hud.error("You are too far away");
+    }
+
+    /// Until the player closes it, goes away or dies, or whoever spoke does.
+    private TalkView talkOf(Play play)
+    {
+        auto said = &client.world.talk;
+        auto closed = &play.presentation.hud.talk.closed;
+        if (said.talk)
+        {
+            const who = view.local(said.unit);
+            if (*closed || !who || !mayTalk(play.world, play.world.unit(play.own), play.world.unit(who)))
+                *said = wire.TalkPage.init;
+        }
+        *closed = false;
+        if (!said.talk)
+            return TalkView.init;
+        return TalkView(client.world.units[said.unit].name, play.presentation.looks.textOf(TalkId(said.talk)), view.local(said.unit).value, said.tick);
+    }
+
+    /// Of everybody within 30 yards, ours, but whoever speaks.
+    private NameView[] namesOf(Play play, uint speaker)
+    {
+        NameView[] names;
+        foreach (id, ref unit; client.world.units)
+        {
+            const who = view.local(id);
+            if (who && who != play.own && who.value != speaker && distance(play.world.unit(play.own), play.world.unit(who)) <= 30)
+                names ~= NameView(who.value, unit.name, unit.kind == wire.UnitKind.creature);
+        }
+        return names;
+    }
+
     private void attack(UnitId target)
     {
         view.attack(target);
@@ -153,6 +241,7 @@ final class Online
         const spell = action.spell;
         wire.CastSpell message;
         bool predict;
+        const winding = client.world.casts.shown.spell;         // on the screen, so this press can be a second thought about it
         const reason = feedback.press(client, play.world, play.own, spell, action.target,
             view.number(action.target), message, predict, play.actions.controls.pendingJump,
             play.actions.controls.pendingRelease,
@@ -169,6 +258,7 @@ final class Online
             import engine.client.predict.snapshots : inputOf;
             message.travelInput = [inputOf(action.travelInput.buttons, action.travelInput.facing)];
         }
+        message.again = action.again && winding == spell;
         send(message);
         if (predict)
             if (auto effect = play.world.rules.displacement(spell))
@@ -230,6 +320,8 @@ final class Online
     void advance(Play play)
     {
         auto picture = &client.world;
+        if (entered)
+            view.map = client.mapOf(picture.area.map);
         const changed = view.arrange(*picture);
         if (entered)
         {
@@ -333,6 +425,7 @@ final class Online
         else
         {
             play.presentation.speaker.hush();
+            play.presentation.hud.clearFeedback();
             play.targeting = Targeting.init;
             play.presentation.hud.targetChanged();
             play.presentation.focused();
@@ -344,7 +437,12 @@ final class Online
 
     ScreenView screen(Play play)
     {
-        return play.macroUse.screen((const ref abilities, targets) => play.presentation.models.connected(play.world, play.own, play.targeting.target,
+        auto all = play.macroUse.screen((const ref abilities, targets) => play.presentation.models.connected(play.world, play.own, play.targeting.target,
             play.targeting.focus, abilities, play.actions.plates, view.names, client.world.casts.shown, client.nowMs, targets));
+        all.seek = SeekView(maySeek, seeks);
+        all.talk = talkOf(play);
+        if (maySeek)
+            all.names = namesOf(play, all.talk.unit);
+        return all;
     }
 }

@@ -60,7 +60,7 @@ struct Refused
 struct Welcome
 {
     uint session, tick;
-    ubyte tickRate, sendRate;
+    ubyte tickRate;
 }
 
 @ToServer(Opcode.ping) @OnChannel(Channel.unreliable) @AllowedIn(State.afterLogin) @Rate(4)
@@ -103,6 +103,7 @@ struct CastSpell
     uint tick;
     uint stopInput;              /// last sample on release or first sampled stop, zero otherwise
     @MaxLength(1) Input[] travelInput; /// direction at press, never a movement sample
+    bool again;                  /// pressed once more while its player saw it being cast
 }
 
 @ToServer(Opcode.stopCasting) @OnChannel(Channel.reliable) @AllowedIn(State.inArea) @Rate(20)
@@ -139,9 +140,10 @@ struct SetTarget
 @ToClient(Opcode.enterArea) @OnChannel(Channel.reliable) @AllowedIn(State.afterLogin)
 struct EnterArea
 {
-    uint tick, map, matchId, rules;
+    uint tick, map, matchId, rules;     /// the map's number in `maps`, and that of this one area
     ushort you;
     float[3] origin;
+    ubyte sendRate;                     /// snapshots a second
 }
 
 struct AuraState
@@ -409,6 +411,29 @@ struct OpenCooldowns
     @MaxLength(64) Cooldown[] list;
 }
 
+/// The player wants a match, or no longer does. In a place where nobody can win.
+@ToServer(Opcode.seekMatch) @OnChannel(Channel.reliable) @AllowedIn(State.inArea) @Rate(4)
+struct SeekMatch
+{
+    bool on;
+}
+
+/// To somebody who stands near and is not played by anybody.
+@ToServer(Opcode.talk) @OnChannel(Channel.reliable) @AllowedIn(State.inArea) @Rate(4)
+struct Talk
+{
+    ushort unit;
+}
+
+/// What they say, by its number in `talks`. The client has the words.
+@ToClient(Opcode.talkPage) @OnChannel(Channel.reliable) @AllowedIn(State.inArea)
+struct TalkPage
+{
+    uint tick;
+    ushort unit;
+    uint talk;
+}
+
 alias Messages = AliasSeq!(Hello, Refused, Welcome, Ping, Pong, Goodbye, MoveInput, CastSpell, StopCasting,
     SetAttack, CancelAura, SetTarget, EnterArea, SpawnUnit, RemoveUnit, Snapshot, Vitals, CastStarted,
-    CastEnded, CastAnswer, CombatHit, AuraChanged, MatchState, CastDelayed, Cooldowns, AreaReady, JumpResult, TravelPoint, ForcedOwner, ZoneAppeared, ZoneGone, ChooseTalent, Talents, ControlState, OpenCooldowns);
+    CastEnded, CastAnswer, CombatHit, AuraChanged, MatchState, CastDelayed, Cooldowns, AreaReady, JumpResult, TravelPoint, ForcedOwner, ZoneAppeared, ZoneGone, ChooseTalent, Talents, ControlState, OpenCooldowns, SeekMatch, Talk, TalkPage);

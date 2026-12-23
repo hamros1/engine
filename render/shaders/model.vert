@@ -45,6 +45,8 @@ void main()
     looks = look;
     gl_Position = projection * vec4(place, 1.0);
 #ifdef INK
-    inked(direction);
+    // What has no skeleton can say there which way its outline goes, so that it stays closed at sharp edges.
+    vec3 out_ = weights.xyz * 2.0 - 1.0;
+    inked(look.w < 0.0 && weights.w > 0.5 ? vec3(dot(row0.xyz, out_), dot(row1.xyz, out_), dot(row2.xyz, out_)) : direction);
 #endif
 }

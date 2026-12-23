@@ -3,6 +3,7 @@ module engine.apps.studio.scenery;
 
 import engine.client.view.bodies : BodyChange, BodyChangeDef;
 import engine.client.view.fighter : Fighter;
+import engine.apps.studio.shapes : PieceDef, raise, ThingDef;
 import engine.apps.studio.world : Place;
 import engine.assets.cooked : Mesh, readMesh;
 import engine.assets.files : FileSource;
@@ -10,7 +11,7 @@ import engine.assets.model : TextureSlot;
 import engine.assets.texture : PixelFormat, TextureData;
 import engine.client.view.motions : MotionDef, MotionSet;
 import engine.client.view.stage : noWeapon;
-import engine.core.math : Mat4, normalized, Quat, Vec3;
+import engine.core.math : Mat4, normalized, Quat, Vec3, Vec4;
 import engine.core.table : Key, MaxLength, Numbered, Ref, Table;
 import engine.formats.armour : Point;
 import engine.game.collision : CollisionMap;
@@ -60,12 +61,14 @@ import std.math : PI;
     Vec3 direction, sun, ambient, horizon, zenith;
     float fogStart = 0, fogEnd = 0;
     float ink = 0;              /// as in Sky
+    bool night;                 /// as in Sky
+    Vec3 lamps;                 /// the colour of the light of every lamp
 
     Sky sky() const
     {
         import engine.core.math : lerp;
 
-        Sky result = {towardsSun: normalized(direction), sun: sun, ambient: ambient, fogStart: fogStart, fogEnd: fogEnd, ink: ink};
+        Sky result = {towardsSun: normalized(direction), sun: sun, ambient: ambient, fogStart: fogStart, fogEnd: fogEnd, ink: ink, night: night, lampLight: lamps};
         foreach (i, ref band; result.bands)
             band = lerp(zenith, horizon, float(i) / (result.bands.length - 1));
         return result;
@@ -80,6 +83,8 @@ struct SceneryTables
     HeldItemDef[] heldItems;
     SceneryDef[] scenery;
     DaylightDef[] daylight;
+    PieceDef[] pieces;
+    ThingDef[] things;
 }
 
 private Fill matte(Renderer renderer, string path, const Mesh mesh, Vec3 colour)
@@ -91,12 +96,12 @@ private Fill matte(Renderer renderer, string path, const Mesh mesh, Vec3 colour)
     return Fill(TextureSlot.other, id);
 }
 
-Place placeOf(Renderer renderer, FileSource files, CollisionMap collision, const SceneryDef[] rows)
+Place placeOf(Renderer renderer, FileSource files, CollisionMap collision, const SceneryTables scene)
 {
     Place place;
     place.collision = collision;
     Fill[string] fills;
-    foreach (ref row; rows)
+    foreach (ref row; scene.scenery)
     {
         if (row.mesh !in fills)
             fills[row.mesh] = matte(renderer, row.mesh, readMesh(files.read(row.mesh)), Vec3(1, 1, 1) * (row.grey / 255f));
@@ -109,6 +114,11 @@ Place placeOf(Renderer renderer, FileSource files, CollisionMap collision, const
                 place.instances ~= piece;
             }
     }
+    const(Vec4)[] lamps;
+    place.instances ~= raise(renderer, scene.pieces, scene.things, lamps);
+    if (scene.daylight.length)
+        place.sky = scene.daylight[0].sky;
+    place.sky.lamps = lamps;
     return place;
 }
 

@@ -206,8 +206,34 @@ struct StatView
 /// On the action bar, in rows of barRow.
 enum size_t barPlaces = 24, barRow = 12;
 
+/// The button of whoever is where no match is played.
+struct SeekView
+{
+    bool there;
+    bool on;                        /// the player looks for a match
+}
+
+/// What somebody says to the player. Without a name nobody does.
+struct TalkView
+{
+    string name, text;
+    uint unit;                      /// who
+    uint told;                      /// another number each time that it is said
+}
+
+/// A name in the world, where no match is played.
+struct NameView
+{
+    uint unit;
+    string name;
+    bool person;                    /// played by nobody
+}
+
 struct ScreenView
 {
+    NameView[] names;
+    SeekView seek;
+    TalkView talk;
     PlateView[] plates;
     bool hasTarget;
     UnitView player, target, focus;

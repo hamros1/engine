@@ -1,11 +1,12 @@
 /// One place where people play. Runs the rules, and decides what each player is told. Knows nothing of connections.
 module engine.server.area;
 
+public import engine.server.arearows : AreaKindDef;
 public import engine.server.player : Outgoing;
 import engine.server.player : Player, Request, Told;
-import engine.core.table : Key, Table;
+import engine.core.time : ticksPerSecond;
 import engine.game.collision : CollisionMap;
-import engine.game.defs : ClassId, ModeId, SpellId, TalentId;
+import engine.game.defs : ClassId, MapId, ModeId, SpellId, TalentId;
 import engine.game.rules : Rules;
 import engine.game.step : CancelAuraAction = CancelAura, ChooseTalentAction = ChooseTalent, Command, StartAttack, step, StopAttack, StopCastingAction = StopCasting, UseSpell;
 import engine.game.unit : Body, place, UnitId, WaitingStop;
@@ -13,17 +14,10 @@ import engine.game.world : World;
 import engine.protocol;
 import Wire = engine.protocol.messages;
 import engine.server.observing : Observing;
+import engine.server.people : People, PersonPlan;
 import engine.server.score : Score;
 import engine.server.translate;
 import std.algorithm : all;
-
-/// For the server only: data/server.
-@Table("areas") struct AreaDef
-{
-    @Key uint id;
-    float sight = 0, sightEnds = 0;         /// yards: another unit appears within the first and goes beyond the second
-    uint sendEvery;                         /// steps between two snapshots
-}
 
 /// Who takes part, and where they begin.
 struct Seat
@@ -36,47 +30,76 @@ struct Seat
 
 final class Area
 {
-    private const AreaDef def;
+    private const AreaKindDef kind;
+    private const MapId mapId;
     private const uint matchId, rulesNumber;
     private const float[3] origin;
     private World world;
     private Observing observing;
     private Score score;
+    private People people;
 
 @safe:
 
-    this(const AreaDef def, const Rules rules, const CollisionMap map, ModeId mode, uint matchId, uint rulesNumber, const Seat[] seats, ulong seed)
-    in (seats.length > 0 && seats.length < ushort.max && def.sendEvery > 0)
+    /// Without a mode nobody can win, and it never ends. The map's number is what the players load it by.
+    this(const AreaKindDef kind, const Rules rules, const CollisionMap map, ModeId mode, uint matchId, uint rulesNumber, const Seat[] seats, ulong seed,
+        MapId mapId = MapId.init)
+    in (seats.length > 0 && seats.length < ushort.max && kind.sendEvery > 0)
     {
-        this.def = def;
+        this.kind = kind;
+        this.mapId = mapId;
         this.matchId = matchId;
         this.rulesNumber = rulesNumber;
         world = new World(rules, map, mode, seed);
-        foreach (ref seat; seats)
-        {
-            world.spawn(seat.class_, seat.level, seat.side, seat.start);
-            score.enlist(seat.side);
-        }
         // positions of others are counted from here, and reach 2048 yards
         const middle = seats[0].start.position;
         origin = [middle.x - 1024, middle.y - 1024, middle.z - 1024];
-        observing = Observing(world, def, seats, origin);
+        observing = Observing(world, kind, origin);
+        foreach (ref seat; seats)
+            join(seat);
     }
 
-    // ---- what the gate calls
+    // ---- between two steps
+
+    /// Somebody new, also while it runs. They are told of it by enter, and the others in the next step.
+    UnitId join(const Seat seat)
+    {
+        const who = world.spawn(seat.class_, seat.level, seat.side, seat.start);
+        score.enlist(seat.side);
+        observing.settle(who, seat);
+        return who;
+    }
+
+    /// Somebody whom nobody plays. They stay for as long as the area.
+    void add(const(PersonPlan)* person)
+    {
+        const def = &person.def;
+        const who = world.spawn(def.class_, def.level, 0, person.stops[0]);
+        score.enlist(0);
+        observing.settle(who, Seat(def.name, def.class_, def.level, 0, person.stops[0]), UnitKind.creature);
+        people.add(who, person);
+    }
+
+    /// For good. Everybody who knows this unit is told at once.
+    void remove(UnitId who)
+    {
+        world.leave(who);
+        observing.forget(who);
+    }
 
     /// The player is there, for the first time or again, and is told everything.
     void enter(UnitId who)
     {
         auto player = &observing.players[who.place - 1];
-        Player empty = {present: true, told: new Told[observing.players.length], spells: player.spells};
+        Player empty = {present: true, told: new Told[world.units.length], spells: player.spells};
         *player = empty;
-        observing.send(who, EnterArea(now, def.id, matchId, rulesNumber, idOf(who), origin));
-        observing.send(who, score.state(world));
+        observing.send(who, EnterArea(now, mapId.value, matchId, rulesNumber, idOf(who), origin, cast(ubyte)(ticksPerSecond / kind.sendEvery)));
+        if (world.mode)
+            observing.send(who, score.state(world));
         observing.introduce(who);
     }
 
-    /// The unit stays, and stands.
+    /// The connection is lost. The unit stays, and stands.
     void leave(UnitId who)
     {
         // Request numbers are local to the old connection. Its casts may still finish.
@@ -120,6 +143,7 @@ final class Area
         player.newestRequest = message.request;
         player.open ~= Request(message.request, SpellId(message.spell));
         auto use = UseSpell(SpellId(message.spell), world.at(message.target), message.request);
+        use.again = message.again;
         if (!travelInputOf(message, world.rules.displacement(use.spell), use.travelInput))
             return; // answerTheRest drops malformed combinations without reserving the queue
         if (message.stopInput)
@@ -155,6 +179,14 @@ final class Area
         observing.players[who.place - 1].target = world.at(message.target);
     }
 
+    /// Played: how many matches, since they came.
+    void receive(UnitId who, const Wire.Talk message, uint played)
+    {
+        const person = world.at(message.unit);
+        if (const talk = person ? people.answer(world, who, person, played).value : 0)
+            observing.send(who, TalkPage(now, message.unit, talk));
+    }
+
     /// What there is to send to this player, in this order. Asking empties it.
     Outgoing[] take(UnitId who)
     {
@@ -166,6 +198,13 @@ final class Area
     uint now() const
     {
         return cast(uint) world.now.number;
+    }
+
+    /// Players' units that are here.
+    size_t count() const
+    {
+        import std.algorithm : count;
+        return world.units.count!(unit => !unit.gone) - people.count;
     }
 
     bool isOver() const
@@ -180,15 +219,17 @@ final class Area
 
     // ---- one step
 
-    /// Nothing happens until everybody has been there.
+    /// A match does not begin until everybody has been there.
     void advance()
     {
-        if (world.ended || !world.now.number && !observing.players.all!(player => player.present))
+        if (world.ended || world.mode && !world.now.number && !observing.players.all!(player => player.present))
             return;
         Command[] commands;
         foreach (i, ref player; observing.players)
-            player.append(commands, world.units[i]);
-        const starts = world.now.number == 0;
+            if (!world.units[i].gone)
+                player.append(commands, world.units[i]);
+        people.command(world, commands);
+        const starts = world.mode && world.now.number == 0;
         observing.remember();
         const events = step(world, commands);
 

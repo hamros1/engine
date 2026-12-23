@@ -2,6 +2,8 @@
 module engine.client.looks;
 
 import engine.client.sounds : SoundDef, SoundId;
+import engine.client.talkwindow : TalkTextDef;
+import engine.game.people : TalkId;
 import engine.client.tooltips : DispelTypeDef, DispelTypeId, SpellTextDef, TooltipTextDef;
 import engine.client.view.kits : VisualKitDef;
 import engine.client.view.motions : Motion;
@@ -95,6 +97,7 @@ struct Looks
     const(DiminishingLookDef)[] diminishing;
     const(KindLookDef)[] kinds;
     const(EncounterPhaseDef)[] phases;      /// where the bar of a creature has its notches
+    const(TalkTextDef)[] talks;
 
 @safe:
 
@@ -125,6 +128,14 @@ struct Looks
             if (absorbed ? row.absorbed : !row.absorbed && row.outcome == outcome)
                 return row.text;
         throw new Exception("there is no text for an outcome");
+    }
+
+    string textOf(TalkId talk) const
+    {
+        foreach (ref row; talks)
+            if (row.talk == talk)
+                return row.text;
+        throw new Exception("there is no text for something that a person says");
     }
 
     ref const(PowerLookDef) lookOf(Power power) const return

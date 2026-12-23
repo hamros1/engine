@@ -1,0 +1,45 @@
+# Whoever lives in a place and is not played by anybody. Names, bodies and ways were chosen by us on the night of 22 December 2026 while the user was away.
+# class: whose body and health they have. stops: markers of the map. With one they stand there, with more they walk from each to the next and begin again,
+# and nothing solid may lie between two of them. restMs, listenMs: ours. TrinityCore lets whoever is spoken to stand for three minutes.
+
+# Keeps the lanterns by the gate, and greets whoever comes. Akari means light
+[akari]
+id = 1
+map = tomoshibi
+name = Akari
+class = psychic_support
+level = 80
+stops = keeper
+listenMs = 12000
+
+# The old man at the shrine
+[genta]
+id = 2
+map = tomoshibi
+name = Genta
+class = machine_melee
+level = 80
+stops = shrine
+listenMs = 12000
+
+# Goes round with oil for the lamps. Hotaru means firefly
+[hotaru]
+id = 3
+map = tomoshibi
+name = Hotaru
+class = curse_caster
+level = 80
+stops = square, bridgeEast, bridgeWest, lamps, bridgeWest, bridgeEast
+restMs = 3000
+listenMs = 12000
+
+# Walks up and down before the stalls
+[sayo]
+id = 4
+map = tomoshibi
+name = Sayo
+class = living_weapon_healer
+level = 80
+stops = stallsNorth, stallsSouth
+restMs = 6000
+listenMs = 12000

@@ -24,7 +24,7 @@ import std.math : abs;
 unittest // what can be seen past on the court: open along the middle, columns on both sides, walls at the ends
 {
     const content = Content.named("../..", "free");
-    const collision = buildCollision(content.load!MapTables);
+    const collision = buildCollision(content.at.load!MapTables);
     assert(collision.isClear(Vec3(-10, 0, 1), Vec3(10, 0, 1)));
     assert(!collision.isClear(Vec3(-10, 6, 1), Vec3(10, 6, 1)));
     assert(!collision.isClear(Vec3(0, 0, 1), Vec3(23, 0, 1)));
@@ -35,7 +35,7 @@ unittest // Files, markers, joints, UI and sound without WoW's files.
 {
     const content = Content.named("../..", "free");
     const looks = content.load!LookTables;
-    const scene = content.load!SceneryTables;
+    const scene = content.at.load!SceneryTables;
     auto files = content.files;
     assert(scene.bodies.map!(row => row.class_).array == looks.classes.map!(row => row.id).array && scene.daylight.length == 1);
     const bytes = files.read(scene.bodies[0].mesh);

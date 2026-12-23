@@ -109,6 +109,12 @@ An **area** is the unit of simulation and of ownership: a dungeon copy, an arena
   client could not predict it. A quiet area may put distant creatures to sleep instead.
 - Caps reserve room for a group's absent members, so the fifth friend can still enter.
 
+**Built** (`server`, rows in `data/server`). An `Area` is one place, and what differs between them is rows. `area_kinds` says whether it ends, how far one sees, how many fit, whether
+all are on one side, and how long a body waits for a lost connection. `areas` says which map, mode and starting places. There is no code for "the village" or "the match".
+`AreaMaker` opens them, gives each a number and a seed, and opens another when one that does not end is full. `Whereabouts` alone knows which account is where. Whoever logs in comes to the
+first area that does not end, goes to the first that ends when enough have sent `SeekMatch`, and comes back afterwards. If the rows have none that lasts, everybody goes straight to a match.
+People whom nobody plays are units of the area like all others and get their commands from `game.people`. `count` leaves them out. `Talk` is answered from rows, after the distance is checked again.
+
 Splitting one map over nodes stays possible later, because ids never reveal a location and every entity already has one
 owner. Build it only if a measured crowd needs it.
 
@@ -227,6 +233,8 @@ blocking. Nothing is written for it yet: schema, migrations, pooling and backups
 3. The new area creates the player. The gate switches its route. The client keeps its connection.
 4. The match accepts commands from that session only after `AreaReady` for the match. On the ordered stream this separates all old commands from new ones.
    A reconnect starts with fresh request numbers. A cast still running or queued keeps its effects, but its old request number no longer belongs to the player.
+
+Today steps 3 and 4 are built: one node, nothing stored. The client hides its picture at `EnterArea`, loads the map by its number, sends `AreaReady` and shows it.
 
 If any step fails, the character belongs to whoever holds the latest epoch, and can be loaded there again.
 

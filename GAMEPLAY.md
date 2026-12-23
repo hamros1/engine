@@ -240,13 +240,13 @@ check for both the button and the cast. The other checks still apply.
 **Openings (ours).** With `earnedCritFactor` a direct hit is critical exactly when its target is stunned or thrown by force. `openFactor` of a spell replaces that factor: 2 for a great blow, 1 for a small one, which is then never critical, and nothing for the general one. Whatever a spell sets off has its own.
 **Trading (ours).** Every spec has exactly one ability that ends a stun, with the same cooldown. One that brings its caster back to a place works in a stun only when the place is already there. `spentWhenEvaded` puts a spell on cooldown also when its target is out of reach, out of sight or no longer in front before the cast ended, whoever of the two moved; a cast that its caster stops costs nothing.
 **Points that float around a body (ours).** A power with `pointMs` comes back one by one by itself, and everybody sees the exact number (`rubble`). A spell that pays with all of it counts what it had at the launch, also in what its place does later.
-**Feints (ours).** A spell with `feintMs` can be pressed again during its cast. Nobody else learns of it before the end: then nothing happens and only `feintMs` of cooldown begins. Its caster can also stop it with another key, which costs the same, but then everybody sees it at once. It costs the same as well when its target gets away. A press less than 0.25 s after the last one is not sent, so hammering the key is no feint. The client measures that, since presses bunch up on the way to the server.
+**Feints (ours).** A spell with `feintMs` can be pressed again during its cast. Nobody else learns of it before the end: then nothing happens and only `feintMs` of cooldown begins. Its caster can also stop it with another key, which costs the same, but then everybody sees it at once. It costs the same as well when its target gets away. A press is a feint only if it says so (`again`): 0.25 s or more after the last one, with the cast on the screen. The client judges that, since presses bunch up on the way to the server. So hammering the key is no feint.
 Stopping a cast ends the global cooldown that runs. So every spell with a cast needs one of its own, or it would wipe out that of another ability.
 **Places that break (ours).** `breaksAt` ends a place when one blow takes so many percent of its owner's health, with what it had laid on others. `aloft` keeps its unit out of places on the ground, also out of a line that locks at the end of a cast. Floating over an edge costs nothing, and neither does landing inside.
 **Grounded (ours).** Nobody with `grounded` leaps, dashes or steps behind anybody. What ends a stun (Ghost, Decoy) still works: it is a way out.
 **Weak points (ours).** With `weakPoint` its unit's spells in `affects` count somebody as open who has at most that percent of their health.
 **Through walls (ours).** A spell with `throughWalls` asks for no clear view, so it also reaches into smoke and through a Domain. It has no missile. Stealth still hides.
-**A moment (ours).** After a Cut its button becomes a form with `tooEarly` for as long as the second blow is under way, and then for 0.3 s the great one. Any cast ends the waiting (`auraBreaks = casting`), so a press too early loses the moment.
+**A moment (ours).** After a Cut its button becomes a form with `tooEarly` for as long as the second blow is under way, and then for 0.4 s the great one. Any cast ends the waiting (`auraBreaks = casting`), so a press too early loses the moment. A press too early is no ability: nothing is paid for it, and it is not "the last one used". A lock on the last one used also locks the button of a form that has a cooldown of its own.
 **Caught changes of place (ours).** A spell with `swapPlaces` that is caught is only stopped. Thrown back it would be the same change.
 An aura that somebody brought on themselves (the machine's shutdown) also has `forbids`, so that the ability that ends stuns cannot take it off.
 
@@ -610,6 +610,15 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
 - **`World.restore`** is coming back to life: the same person with the same id, full health, the power that they started with and no auras. As in WoW, talents and cooldowns stay, and
   nothing that was aimed at them before hits them now. When it happens is not decided here.
 - **A match still ends** when only one side has somebody living, also when the others have left.
+
+## People whom nobody plays
+
+`people.d`. They are units like all others and get the same commands as a player.
+
+- **Walking:** 2.5 yards a second, WoW's (`walkSpeed`). `Stroll` goes from stop to stop in a straight line and rests at each. If the way takes twice as long as it should and 5 s more, the next stop is tried (ours).
+- **Talking:** within the body's reach and 4 yards more, from middle to middle, and both alive. WoW's client, `CGPlayer_C::HandleOnRightClick`. TrinityCore adds both bodies to it, and the client wins.
+  Whoever is spoken to stands and looks at the speaker for `listenMs` (ours).
+- **What is said:** of the rows that fit, the one with the lowest `order`.
 
 ## Held spells, smoke and what lights (ours, except the channel)
 

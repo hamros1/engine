@@ -14,6 +14,7 @@ free
 [maps]
 small_arena
 court               # a stand-in, until the user has looked at it
+tomoshibi           # the user named it on 22 December 2026 (PLANS.md, section 14). Its shape was chosen by us that night, while the user was away
 
 [classes]
 mage
@@ -328,6 +329,12 @@ narai_two_tides_hit
 narai_change
 narai_bare
 narai_rage
+
+[people]            # chosen by us on the night of 22 December 2026 while the user was away, with what they say (data/free/talks.txt)
+akari
+genta
+hotaru
+sayo
 
 [long files]        # longer than 500 lines. They may only shrink
 apps/rehearse/test/engine/apps/rehearse/test/world.d 1746

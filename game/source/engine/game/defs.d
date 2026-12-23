@@ -15,6 +15,7 @@ alias TagId = Id!"spell tag";
 alias DiminishingId = Id!"diminishing group";
 alias EffectId = Id!"spell effect";
 alias ModeId = Id!"match mode";
+alias MapId = Id!"map";
 alias TalentId = Id!"talent";
 alias TalentRowId = Id!"talent row";
 
@@ -385,6 +386,7 @@ enum ProcOn : ubyte { spell, mainHand, offHand, periodic, broken, expired, full 
 {
     @Key uint id;
     float combatReach = 0;              /// of one unit
+    float talkReach = 0;                /// more than that, to speak to somebody
     float meleeReachExtra = 0, meleeReachMin = 0;
     float runningReach = 0;             /// more for melee spells while caster and target both run
     float swingArc = 0, castArc = 0;    /// in degrees, the attacker facing the victim
@@ -422,7 +424,7 @@ enum ProcOn : ubyte { spell, mainHand, offHand, periodic, broken, expired, full 
 @Table("movement") struct MovementDef
 {
     @Key uint id;
-    float runSpeed = 0, backSpeed = 0, swimSpeed = 0, swimBackSpeed = 0;
+    float walkSpeed = 0, runSpeed = 0, backSpeed = 0, swimSpeed = 0, swimBackSpeed = 0;
     float gravity = 0, fallSpeedMax = 0;
     float jumpSpeed = 0, waterJumpSpeed = 0;
     float bodyRadius = 0, bodyHeight = 0;

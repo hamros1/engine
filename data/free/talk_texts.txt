@@ -1,0 +1,25 @@
+# The words of the people, in the order of talks. Chosen by us on the night of 22 December 2026 while the user was away.
+
+[akari_welcome]
+talk = akari_welcome
+text = You found us! Most people walk past, the light is so small. When you want to fight, touch the red seal at the top of your sight. As soon as somebody else does, you both go.
+
+[akari_back]
+talk = akari_back
+text = You are back, and in one piece. I kept your lantern burning. Go up to the shrine and catch your breath, the arena does not run away.
+
+[genta_shrine]
+talk = genta_shrine
+text = See how large the moon is tonight. When I was young I hit everything as soon as I could. Now I wait until they cannot move. One blow is enough.
+
+[hotaru_lamps]
+talk = hotaru_lamps
+text = So many lamps, and each of them wants oil. If one goes out the village is only half as large. Do not hold me up for long.
+
+[sayo_newcomer]
+talk = sayo_newcomer
+text = I have not seen you here before. Nobody can hurt you in Tomoshibi. Look around, jump into the stream, nobody minds.
+
+[sayo_stalls]
+talk = sayo_stalls
+text = So, did you win? Do not tell me. I sell the same dumplings to winners and to losers.

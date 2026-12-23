@@ -18,7 +18,7 @@ unittest // Impale's throw glides. The same distance without a path is a correct
 {
     const content = Content.named("../..", "free");
     const rules = new Rules(even(content.load!Tables));
-    const map = buildCollision(content.load!MapTables);
+    const map = buildCollision(content.at.load!MapTables);
     const effect = rules.effectsOf(SpellId(55))[0];
     assert(effect.travelDistance == 5 && effect.travelSpeed == 30); // half a yard a step, ten steps
     foreach (thrown; [true, false])

@@ -130,7 +130,12 @@ unittest // Swap: after half a second the two have changed places. Pressed again
         play(w, 15, use(one, swap.value));
         assert(w.unit(one).isCasting);
         if (feint)
-            play(w, 1, use(one, swap.value));
+        {
+            play(w, 1, use(one, swap.value));                                       // no more than a hammered key
+            assert(!w.unit(one).cast_.feint);
+            UseSpell second = {spell: swap, target: two, again: true};
+            play(w, 1, order(one, second));
+        }
         play(w, 20);
         const goal = feint ? mine : theirs;
         assert(length(w.unit(one).body_.position - goal) < 0.2f && length(w.unit(two).body_.position - (feint ? theirs : mine)) < 0.2f, text(feint, w.unit(one).body_.position));

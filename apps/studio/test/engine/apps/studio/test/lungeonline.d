@@ -267,7 +267,8 @@ unittest // A reliable grounded start displaces one flight. Its lost press is st
 unittest // visibility, same-step stop, request ownership on reconnect, and skipped requests
 {
     import engine.game.unit : Body;
-    import engine.server.area : Area, AreaDef, Seat;
+    import engine.server.area : Area, AreaKindDef, Seat;
+    import engine.server.arearows : AreaKindId;
     import std.math : PI;
 
     auto pair = new Pair(false, melee, caster, 10, "free");
@@ -277,7 +278,7 @@ unittest // visibility, same-step stop, request ownership on reconnect, and skip
         const x = wall ? 21f : 5f;
         const seats = [Seat("A", melee, 80, 0, Body(Vec3(x - 10, -3, 0))),
             Seat("B", caster, 80, 1, Body(Vec3(x, -3, 0), PI))];
-        auto area = new Area(AreaDef(1, 533, 543, 3), world.rules, world.map,
+        auto area = new Area(AreaKindDef(AreaKindId(1), 533, 543, 3, true), world.rules, world.map,
             world.rules.tables.matchModes[0].id, 1, 1, seats, 1);
         area.enter(first);
         area.enter(other);

@@ -19,7 +19,6 @@ import engine.game.defs : EffectKind, SpellFlag, SpellId, TalentId;
 import engine.game.events;
 import engine.game.forms : current;
 import engine.game.rules : isSteered;
-import engine.game.cast_ : whyNot;
 import engine.game.step : ChooseTalent, Command, StartAttack, StopAttack, StopCasting, UseSpell;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
@@ -54,6 +53,8 @@ final class Play
     private Spot[MouseButton.max + 1] taken;    /// by the interface, from the press to the release
     private float[2] pressedAt = 0; /// the left button
     private bool mayDrag;           /// since then, and an ability is under it
+    package bool wantsSeek;         /// the button was pressed to look for a match, or to stop that
+    package UnitId wantsTalk;       /// was clicked with the right button, and is no enemy
     private bool chose;             /// Only a player selection, including clearing the target.
 
     this(Presentation presentation)
@@ -255,6 +256,13 @@ final class Play
             wish(spot.slot);
         else if (spot.kind == Spot.Kind.macro_)
             presentation.hud.clickMacros(spot.slot, [event.x, event.y]);
+        else if (spot.kind == Spot.Kind.seek)
+        {
+            presentation.hud.pressSeek();
+            wantsSeek = true;
+        }
+        else if (spot.kind == Spot.Kind.talk)
+            presentation.hud.talk.press();
         else if (spot.kind == Spot.Kind.member)
         {
             if (event.button == MouseButton.left)
@@ -412,26 +420,21 @@ final class Play
         return MoveInput(0, actions.controls.directions, cast(float) decodeFacing(encodeFacing(actions.controls.facing)));
     }
 
-    /// Whoever hammers the key of a spell with a feint wants the spell. Only a press after a pause ends it. Measured here, because on the way to
-    /// the server presses bunch up. Each press starts the pause again.
-    private bool isHammered(SpellId spell, UnitId at)
+    /// Whoever hammers the key of a spell with a feint wants the spell. Only a press after a pause ends it.
+    private bool isSecondThought(SpellId spell)
     {
         enum pause = 0.25;              // ours, seconds
-        const reason = whyNot(world, world.unit(own), spell, at, false);
-        const winding = !reason || reason == CastFailure.casting;
-        if (!winding && reason != CastFailure.globalCooldown)
+        if (!world.rules.spell(spell).feintMs)
             return false;
-        const soon = clock - clapped < pause;
+        const waited = clock - clapped;
         clapped = clock;
-        return winding && soon;
+        return waited >= pause;
     }
 
     /// What the button is now. The server asks the same again.
     package void use(SpellId button, UnitId at, bool atTarget)
     {
         const spell = current(world, world.unit(own), button);
-        if (world.rules.spell(spell).feintMs && isHammered(spell, at))
-            return;
         if (isSteered(world.rules.displacement(spell)))
         {
             UseSpell steered = {spell: spell, travelInput: steering(spell)};
@@ -439,7 +442,8 @@ final class Play
         }
         if (atTarget && world.rules.spell(spell).flags.has(SpellFlag.startsAttack) && !hasEnemy)
             next(false);
-        give(UseSpell(spell, recipientOf(world, own, atTarget ? targeting.target : at, spell)));
+        UseSpell plain = {spell: spell, target: recipientOf(world, own, atTarget ? targeting.target : at, spell), again: isSecondThought(spell)};
+        give(plain);
     }
 
     void click()
@@ -454,6 +458,8 @@ final class Play
             select(found);
         if (button == MouseButton.right && found && hasEnemy)
             give(StartAttack(found));
+        else if (button == MouseButton.right && found != own)
+            wantsTalk = found;
     }
 
     void describe(const ref GameEvent event)

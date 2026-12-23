@@ -7,8 +7,11 @@ import engine.game.world : World;
 import std.algorithm : canFind;
 
 /// The last side with a living unit wins. Any number of sides, and of units on each.
+/// Without a mode there is nothing to win, and it never ends.
 void updateMatch(World world) @safe
 {
+    if (!world.mode)
+        return;
     ubyte[] living;
     foreach (ref unit; world.units)
         if (unit.alive && !living.canFind(unit.side))

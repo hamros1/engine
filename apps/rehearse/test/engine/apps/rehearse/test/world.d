@@ -1,7 +1,7 @@
 /// The two ends meet only here. No server state ever goes to ClientState.
 module engine.apps.rehearse.test.world;
 
-import engine.apps.rehearse.files : areas, baseline, smallArena;
+import engine.apps.rehearse.files : baseline, meleePlan;
 import engine.client.state : ClientState, Picture;
 import engine.client.view.track : Track;
 import engine.core.bytes : ByteWriter, WireException;
@@ -12,7 +12,6 @@ import engine.game.cast_ : freeFrom;
 import engine.game.control : Button, ownState, OwnState;
 import engine.game.defs : ClassId, SpellId, Stat;
 import engine.game.events : PowerGained;
-import engine.game.mapdata : buildCollision, standingAt;
 import engine.game.rules : Rules;
 import engine.game.space : canSee;
 import engine.game.unit : Aura, Medium, Unit, UnitId;
@@ -20,7 +19,9 @@ import engine.game.world : World;
 import engine.net : Connection, LinkSimulation, memoryPair, NetChannel = Channel, Packet, ServerConnection, simulate;
 import engine.protocol;
 import engine.server.gate : Admission, FromGate, Gate, GateRules;
-import engine.server.matches : Character, MatchPlan, Matches;
+import engine.server.areamaker : AreaMaker, Character;
+import engine.server.arearows : AreaPlan;
+import engine.server.whereabouts : Whereabouts;
 import std.algorithm : canFind, filter;
 import std.array : array;
 import std.math : abs, PI;
@@ -200,10 +201,10 @@ private final class Player
     uint hits, answers, starts;
     uint[ushort] damage;
 
-    this(const ref MatchPlan plan)
+    this(const Rules rules, const ref AreaPlan plan)
     {
-        rules = plan.rules;
-        client = ClientState(plan.map, plan.rules.movement);
+        this.rules = rules;
+        client = ClientState(plan.map, rules.movement);
     }
 
     void send(T)(const T message)
@@ -316,8 +317,9 @@ private final class Player
 private final class Fight
 {
     Gate gate;
-    Matches matches;
-    MatchPlan plan;
+    Whereabouts matches;
+    const Rules rules;
+    AreaPlan plan;
     Player[] players;
     ulong step;
     double seconds = 0;
@@ -332,23 +334,10 @@ private final class Fight
     {
         this.line = line;
         this.lineSeed = lineSeed;
-        const places = smallArena(root);
-        auto left = standingAt(places, "blue"), right = standingAt(places, "red");
-        if (pool)
-            left.position = Vec3(-1.5f, -20, -2.2f);          // small_arena pool, 1.9 yards below the surface
-        right.position = left.position + Vec3(3, 0, 0);     // within melee reach
-        auto rules = new Rules(baseline(root));
-        plan = MatchPlan(areas(root)[0], rules, buildCollision(places), rules.tables.matchModes[0].id, 1, [left, right]);
-        plan.perSide = perSide;
-        foreach (i; 2 .. roster.length / perSide)
-        {
-            // The real sight distance exceeds the arena. Put an observer just outside it.
-            auto observer = left;
-            observer.position.x -= plan.area.sight + 0.3f;
-            plan.starts = plan.starts ~ observer;
-        }
+        rules = new Rules(baseline(root));
+        plan = meleePlan(root, perSide, roster.length / perSide, pool);
         gate = new Gate(GateRules.init, ticket => Admission(true, ticket[0]));
-        matches = new Matches(plan, account => Character("Player" ~ account.to!string, roster[account - 1], 80), seed);
+        matches = new Whereabouts(new AreaMaker(rules, 1, [plan], seed), account => Character("Player" ~ account.to!string, roster[account - 1], 80));
         foreach (i; 0 .. roster.length)
             players ~= login(cast(ubyte)(i + 1));
     }
@@ -357,7 +346,7 @@ private final class Fight
     {
         auto pair = memoryPair();
         gate.connected(pair.server);
-        auto p = new Player(plan);
+        auto p = new Player(rules, plan);
         p.server = pair.server;
         p.link = line.delayMs ? simulate(pair.client, line, lineSeed + account, () => seconds) : pair.client;
         p.send(Hello(protocolHash, 1, [account]));
@@ -398,7 +387,7 @@ private final class Fight
                 const state = matches.stateOf(p.session);
                 if (compare && state && state.now.number > p.checked + p.due.length)
                 {
-                    p.due ~= Sample.take(state, p.you, p.server.statistics.sentPackets, plan.area.sendEvery);
+                    p.due ~= Sample.take(state, p.you, p.server.statistics.sentPackets, plan.kind.sendEvery);
                     p.verify();                             // even a step in which nothing was sent
                 }
                 if (p !is paused)
@@ -689,7 +678,7 @@ unittest // The gate answers a ping before advancing the match, then closes both
         fight.run(60);
         foreach (p; fight.players)
         {
-            assert(p.client.welcome == Welcome(p.session, 0, 60, 20));
+            assert(p.client.welcome == Welcome(p.session, 0, 60));
             // At 1000 and 2000 ms the clients send sequences 60 and 120. The gate sees ticks 59 and 119.
             assert(p.client.pong == Pong(60 * second, 1000 * second, 60 * second - 1));
             assert(p.client.world.lastSnapshot == 60 * second);
@@ -714,7 +703,7 @@ unittest // The dispatcher enforces session state. A refusal closes the connecti
     assertThrown!WireException(p.client.deliver(MatchState(1, MatchPhase.running)));
     p.client.deliver(Refused(RefusedReason.full, 30));
     assert(p.client.closed && p.client.refusal.retrySeconds == 30);
-    assertThrown!WireException(p.client.deliver(Welcome(1, 0, 60, 20)));
+    assertThrown!WireException(p.client.deliver(Welcome(1, 0, 60)));
 }
 
 unittest // The real server splits 91 other units into 90 and 1 (audit 8, section 4.5).
@@ -1243,7 +1232,7 @@ unittest // Time runs out with both sides alive. The match clock comes from the 
         const state = fight.matches.stateOf(p.session);
         assert(state.ended && state.now == Tick(90_000));
         assert(view.match.secondsLeft == 0 && view.match.winner == 255 && view.match.deaths == [0, 0]);
-        const last = Sample.take(state, p.you, p.received, fight.plan.area.sendEvery);
+        const last = Sample.take(state, p.you, p.received, fight.plan.kind.sendEvery);
         last.check(*view, p.rules, p.you);
     }
 }

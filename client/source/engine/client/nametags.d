@@ -1,0 +1,55 @@
+/// Names over the heads of whoever stands about where nobody fights, in our own letters: red paper for the people who live there. Sizes are ours.
+module engine.client.nametags;
+
+import engine.client.ink;
+import engine.core.math : Mat4, Vec2, Vec3, Vec4;
+import engine.scene.flat : FlatVertex;
+import engine.uimodel.views : NameView;
+import std.algorithm : clamp, sort;
+
+/// The nearest lies on top. NameOf gives the point over a unit's head where its name belongs.
+void drawNames(ref FlatVertex[] paint, const NameView[] names, const Mat4 projection, Vec2 window, scope Vec3 delegate(uint unit) nameOf)
+{
+    static struct Place
+    {
+        const(NameView)* view;
+        Vec2 at;
+        float depth;
+    }
+    enum Vec4 red = Vec4(0.72f, 0.09f, 0.09f, 1);
+    Place[] places;
+    foreach (ref view; names)
+    {
+        const at = nameOf(view.unit), seen = projection * Vec4(at.x, at.y, at.z + 0.35f, 1);
+        if (seen.w > 0.2f)
+            places ~= Place(&view, Vec2((seen.x / seen.w + 1) / 2 * window.x, (1 - seen.y / seen.w) / 2 * window.y), seen.w);
+    }
+    places.sort!((a, b) => a.depth > b.depth);
+    foreach (ref place; places)
+    {
+        const height = window.y * 0.019f * clamp(11 / place.depth, 0.6f, 1.1f);     // full size up to 10 yards away
+        if (place.view.person)
+        {
+            const half = (place.view.name.length * 0.36f + 0.55f) * height;
+            const strip = Strip(Vec4(place.at.x - half, place.at.y - height * 0.8f, place.at.x + half, place.at.y + height * 0.8f), height * 0.5f, 1, place.view.unit);
+            strip.draw(paint, black, 0, 1, height * 0.14f);
+            strip.draw(paint, red);
+        }
+        write(paint, place.view.name, place.at, height, 0, paper, place.view.unit * 7);
+    }
+}
+
+unittest // who is behind the camera has no name on the screen, and in front it stays near the head
+{
+    import engine.scene.frame : Camera;
+    import std.math : abs;
+
+    const projection = Camera(Vec3(0, 0, 0)).projection(16 / 9.0f);
+    const names = [NameView(1, "Akari", true), NameView(2, "Erna")];
+    FlatVertex[] behind, ahead;
+    drawNames(behind, names, projection, Vec2(1600, 900), unit => Vec3(-10, 0, 0));
+    drawNames(ahead, names, projection, Vec2(1600, 900), unit => Vec3(10, 0, -0.35f));
+    assert(!behind.length && ahead.length);
+    foreach (ref corner; ahead)
+        assert(abs(corner.place.x - 800) < 60 && abs(corner.place.y - 450) < 20);
+}

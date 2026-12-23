@@ -345,6 +345,8 @@ private void watchEdges(World world)
 /// This unit has just used an ability, and paid for it. Some places make their owner's enemies pay more for that, and give it back to their owner.
 void usedInside(World world, ref Unit unit, const ref SpellDef spell, int cost)
 {
+    if (spell.flags.has(SpellFlag.tooEarly))
+        return;
     foreach (ref zone; world.zones)
     {
         const def = world.rules.zone(zone.def);

@@ -9,6 +9,7 @@ import engine.client.tooltips;
 import engine.client.looks : ClassLookDef, DiminishingLookDef, FailureTextDef, KindLookDef, OutcomeTextDef, PowerLookDef, SpellLookDef;
 import engine.client.sounds : ArmourSoundDef, EventSoundDef, FizzleSoundDef, SoundDef, SoundFileDef, SoundGroupDef, SpellSoundDef, WeaponSoundDef;
 import engine.client.view.bodies : BodyChangeDef;
+import engine.client.talkwindow : TalkTextDef;
 import engine.client.view.marks : MarkDef;
 import engine.client.view.motions : MotionDef;
 import engine.client.view.kits : ZoneLookDef;
@@ -17,6 +18,8 @@ import engine.client.view.stage : BodyStrainDef, SpellMotionDef, WeaponMotionDef
 import engine.core.table : Key, MaxLength, Numbered, Ref, Table;
 import engine.formats.armour : Slot;
 import engine.game.defs;
+import engine.game.mapdata : MapDef;
+import engine.game.people : PersonDef, TalkDef;
 import engine.ui.defs : ColourDef, TextStyleDef, WidgetDef;
 import engine.uimodel.views : barPlaces;
 
@@ -72,6 +75,7 @@ struct LookTables
     FailureTextDef[] failureTexts;
     OutcomeTextDef[] outcomeTexts;
     MarkDef[] marks;
+    TalkTextDef[] talkTexts;
     SoundDef[] sounds;
     SoundFileDef[] soundFiles;
     SoundGroupDef[] soundGroups;
@@ -86,6 +90,9 @@ struct LookTables
     SpellTagDef[] tags;
     DiminishingGroupDef[] diminishingGroups;
     LessonKindDef[] lessonKinds;
+    PersonDef[] people;
+    TalkDef[] talks;
+    MapDef[] maps;
 }
 
 VisualTables visualsOf(const LookTables looks)

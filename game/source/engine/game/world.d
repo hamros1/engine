@@ -37,7 +37,7 @@ final class World
 {
     const Rules rules;
     const CollisionMap map;
-    const ModeId mode;
+    const ModeId mode;          /// none: a place that never ends
     Tick now;
     Random random;
     Unit[] units;               /// by place, see UnitId. Whoever has left stays until the place is given again

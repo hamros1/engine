@@ -9,17 +9,9 @@ import engine.gpu.gpu;
 import engine.render.ground;
 import engine.render.effects : Effects;
 import engine.render.plan : Plan, Shape, View;
+import engine.render.sharing : sharedOf;
 import engine.scene.flat : DrawList, FlatVertex, Quad;
 import engine.scene.frame : AssetId, Frame, GroundMark;
-
-/// The same block as in shared.glsl.
-private struct Shared
-{
-    Mat4 projection;
-    Vec4 eye, towardsSun, sun, ambient, fog;
-    Vec4[6] bands;
-    Vec4 forward, right, up;
-}
 
 private struct InstanceData
 {
@@ -207,8 +199,9 @@ final class Renderer
                 gpu.destroy(target);
             target = gpu.createTarget(width, height, samples);
         }
-        const projection = share(frame, float(width) / height);
-        const view = View(projection);
+        const values = sharedOf(frame, float(width) / height);
+        gpu.replace(shared_, (&values)[0 .. 1]);
+        const view = View(values.projection);
         plan.make(frame, view, id => id in models ? &models[id].shape : null);
         fillBones(frame);
         fillInstances(frame);
@@ -361,31 +354,6 @@ final class Renderer
                 }
             first += count;
         }
-    }
-
-    private Mat4 share(const Frame frame, float aspect)
-    {
-        import std.math : tan;
-
-        static Vec4 wide(Vec3 v, float w = 0)
-        {
-            return Vec4(v.x, v.y, v.z, w);
-        }
-        const tall = tan(frame.camera.height(aspect) / 2);
-        Shared values;
-        values.projection = frame.camera.projection(aspect);
-        values.eye = wide(frame.camera.position, frame.lines);
-        values.towardsSun = wide(frame.sky.towardsSun, frame.linesNumber % 1024);
-        values.sun = wide(frame.sky.sun);
-        values.ambient = wide(frame.sky.ambient);
-        values.fog = Vec4(frame.sky.fogStart, frame.sky.fogEnd, frame.black, frame.sky.ink);
-        foreach (i, band; frame.sky.bands)
-            values.bands[i] = wide(band);
-        values.forward = wide(frame.camera.forward);
-        values.right = wide(frame.camera.right * (tall * aspect));
-        values.up = wide(frame.camera.up * tall);
-        gpu.replace(shared_, (&values)[0 .. 1]);
-        return values.projection;
     }
 
     private void fillBones(const Frame frame)

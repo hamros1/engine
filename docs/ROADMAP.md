@@ -20,6 +20,8 @@ Work goes in **small batches**: a short page for the user to approve, then build
 **Built, to be played:** the curse user with a setup and a great blow ([PLANS §22](PLANS.md#22-page-the-curse-user-setup-and-then-burst-written-on-the-night-of-23-december-2026-while-the-user-was-away)). Ask: Do you lay the Seal first and pull them back into it? Is the moment of the Black Spark fun or a chore? Do you ever keep the Straw Doll for a cast?
 **Next,** as agreed on 22 December 2026, a trial of one boss that adapts, for one player ([PLANS §15](PLANS.md#15-boss-fights-out-of-anime-on-server-and-client-direction-agreed-on-22-december-2026)), and then the first step towards [the village Tomoshibi](PLANS.md#14-a-village-people-looks-and-missions-on-server-and-client-direction-agreed-on-22-december-2026).
 
+**Built the same night, to be looked at: the first village** ([PLANS §20](PLANS.md#20-page-the-first-village-tomoshibi-written-on-the-night-of-22-december-2026-while-the-user-was-away)). Ask: Does it look like anime from where you stand? Is it too big or too small? Do you want to walk around in it? May scenery be made of shapes in rows, as it is there?
+
 1. One page with the whole rework of **machine melee** (gears: from 50 Heat each button does something else) and **psychic caster**: about 14 to 16 abilities each, many for a certain situation; great blows ready more often, with pauses between them; talents of which about half give a button or change one.
 2. The user says yes or no to it. Then it is built, with the living weapon's melee to compare with.
 3. The user plays a few evenings. Only what would be missed stays, and is copied to the others.

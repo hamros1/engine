@@ -302,7 +302,7 @@ unittest // R forgets both the visible error and the last notice. The next match
         auto hud = hudOf(rows, content);
         hud.resize(1280, 768, testFonts(rows));
         auto speaker = new Speaker(new Mixer, rows.sounds, rows.soundGroups, new SoundData[][](rows.sounds.length));
-        Place place = {collision: buildCollision(content.load!MapTables)};
+        Place place = {collision: buildCollision(content.at.load!MapTables)};
         auto bodies = Bodies.load();
         Fight makeFight(float x)
         {

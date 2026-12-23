@@ -49,7 +49,8 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
     const displaced = world.rules.displacement(id);
     if (spell.globalCooldownMs)         // as in WoW: whoever does something else lets go
         letGo(world, caster.id);
-    if (!spell.flags.has(SpellFlag.oncePerMatch))       // it could not be used again anyway, and would hide the one before
+    // The first could not be used again anyway, and the second is no ability: both would hide the one before.
+    if (!spell.flags.has(SpellFlag.oncePerMatch) && !spell.flags.has(SpellFlag.tooEarly))
         caster.lastUsed = id;
     // Before paying: an amount can depend on what there is to pay with.
     auto shots = displaced ? null : volley(world, caster, spell, target, points);

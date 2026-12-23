@@ -46,16 +46,17 @@ void choose(World world, ref Unit unit, TalentId id)
     const def = world.rules.findTalent(id);
     if (!def || !isFor(*def, unit.class_) || world.rules.talentRow(def.row).beforeFighting && unit.hasFought || inRow(world.rules, unit.talents, def.row))
         return;
-    if (def.laterSpell && world.now >= Tick.init + fromMs(def.laterMs))     // nobody gets what comes later without what comes before
+    if (world.mode && def.laterSpell && world.now >= Tick.init + fromMs(def.laterMs))     // nobody gets what comes later without what comes before
         return;
     const row = def.row;
     unit.planned = unit.planned.filter!(other => world.rules.talent(other).row != row).array ~ id;
 }
 
-/// What was planned comes into force, in the order in which the rows open.
+/// What was planned comes into force, in the order in which the rows open. Without a mode they stay closed: how old such a world is says nothing
+/// about a player.
 void openRows(World world, ref Unit unit)
 {
-    if (!unit.planned.length || !unit.alive)
+    if (!world.mode || !unit.planned.length || !unit.alive)
         return;
     foreach (ref row; world.rules.tables.talentRows)
     {

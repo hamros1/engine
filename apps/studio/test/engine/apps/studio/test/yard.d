@@ -1,0 +1,107 @@
+/// Two windows in a place where nobody can win, and their way to a match and back, from the bytes that the gate sent.
+module engine.apps.studio.test.yard;
+
+import engine.apps.studio.test.online : Pair;
+import engine.apps.studio.tables : LookTables;
+import engine.apps.studio.test.tooltips : testFonts;
+import engine.assets.content : Content;
+import engine.core.input : InputEvent, Key, MouseButton;
+import engine.core.math : length, Vec3;
+import engine.game.collision : CollisionMap;
+import engine.game.defs : ModeId;
+import engine.game.mapdata : buildCollision, MapTables, standingAt;
+import engine.protocol.messages : UnitKind;
+import engine.scene.frame : Camera;
+import engine.server.arearows : AreaPlan, AreaTables;
+import engine.server.people : PeopleTables;
+import std.algorithm : map;
+import std.array : array;
+
+/// Whether there is a place besides the match, and whether anybody lives there.
+enum Yard : ubyte { none, empty, lived }
+
+/// Its first two starts are the gate and the bridge. The people are those of the set, if they are wanted.
+package CollisionMap addYard(ref AreaPlan[] plans, const Content content, AreaTables rows, bool lived)
+{
+    const places = content.at(content.namesIn("maps")[$ - 1]).load!MapTables;
+    auto map = buildCollision(places);
+    auto lives = lived ? content.load!PeopleTables : PeopleTables.init;
+    plans ~= AreaPlan(rows.areas[1], rows.kinds[1], map, rows.areas[1].starts.map!(name => standingAt(places, name)).array,
+        lives.on(rows.areas[1].map, places));
+    return map;
+}
+
+/// The button lies in the middle at the top: 252 by 44 units 18 below the edge, and 900 pixels are 768 units.
+private void click(Pair pair, size_t player)
+{
+    const looks = Content.named("../..").load!LookTables;
+    pair.windows[player].display.resize(1600, 900, testFonts(looks));
+    pair.windows[player].over(Camera.init.projection(16 / 9.0f));
+    foreach (kind; [InputEvent.Kind.buttonDown, InputEvent.Kind.buttonUp])
+    {
+        InputEvent event = {kind: kind, button: MouseButton.left, x: 800, y: (18 + 22) * 900 / 768.0f};
+        pair.windows[player].handle(event);
+    }
+}
+
+unittest // They arrive at the gate and by the bridge, look for a match with the button, and are on another map a moment later
+{
+    foreach (slow; [false, true])
+    {
+        auto pair = new Pair(slow, yard: Yard.empty);
+        auto one = pair.connections[0], other = pair.connections[1];
+        pair.run(40);
+        const home = one.client.world.area.matchId;
+        assert(one.client.world.area.map == 3 && other.client.world.area.matchId == home && pair.matches.count == 0);
+        assert(one.view.world.units.length == 2 && one.view.world.mode == ModeId.init);
+        assert(length(one.client.world.own.shown - Vec3(-42, 0, 0)) < 0.1 && length(other.client.world.own.shown - Vec3(-20, 1.5, 0)) < 0.1);
+        assert(pair.windows[0].screen.seek.there && !pair.windows[0].screen.seek.on);
+
+        // both walk there as anywhere else, and each sees the other do it
+        pair.key(0, Key.w);
+        pair.run(30);
+        pair.key(0, Key.w, false);
+        pair.run(40);
+        assert(one.client.world.own.shown.x > -39 && other.view.world.units[0].body_.position.x > -39);
+
+        click(pair, 0);
+        pair.run(1);
+        assert(pair.windows[0].screen.seek.on);
+        pair.run(60);
+        assert(pair.matches.count == 0);
+        // the first one's picture takes half a second to load
+        one.loads = true;
+        click(pair, 1);
+        pair.run(60);
+        assert(pair.matches.count == 1 && one.arriving == 1 && !one.playing && other.playing);
+        pair.key(0, Key.w);
+        pair.run(30);
+        assert(one.client.world.own.shown == one.client.world.own.state.body_.position);
+        const before = one.client.world.own.shown;
+        one.arrived();
+        pair.run(40);
+        assert(one.playing && one.client.world.area.map == 1 && one.view.world.mode && !pair.windows[0].screen.seek.there);
+        assert(one.view.world.units.length == 2 && other.view.world.units.length == 2 && length(one.client.world.own.shown - before) < 0.1);
+        one.loads = false;
+
+        // Frostbolts until the first one is dead. 10 s later both are in the village again, and may look for the next match
+        bool looksBack;
+        foreach (_; 0 .. 400)
+        {
+            looksBack |= pair.windows[0].display.recap.isOpen;
+            if (pair.matches.count == 0)
+                break;
+            if (other.client.world.area.map == 1 && other.playing)
+            {
+                pair.key(1, Key.tab);
+                pair.key(1, Key.digit1);
+            }
+            pair.run(60);
+        }
+        pair.run(60);
+        assert(looksBack && !pair.windows[0].display.recap.isOpen);         // what killed them belongs to the arena
+        assert(one.client.world.area.matchId == home && other.client.world.area.matchId == home);
+        assert(one.view.world.units.length == 2 && pair.windows[0].screen.seek.there && !pair.windows[0].screen.seek.on);
+        assert(one.view.world.mode == ModeId.init && one.playing);
+    }
+}

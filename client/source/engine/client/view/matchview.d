@@ -23,6 +23,7 @@ import std.algorithm : all, any, map, max, sort;
 import std.array : array;
 import std.sumtype : match;
 import std.traits : EnumMembers;
+import std.typecons : Rebindable;
 
 final class MatchView
 {
@@ -31,6 +32,7 @@ final class MatchView
     string[] names;
     uint[size_t] launchRequests;        /// own requests by event index, outside the shared game events
     Moves moves;                        /// as of the last time that arrange returned true
+    Rebindable!(const CollisionMap) map;    /// of the next area
     private ushort[] ids;
     private UnitId[ushort] indices;
     private Tick[] appeared;            /// when the server showed them, by the local number
@@ -39,6 +41,7 @@ final class MatchView
 
     this(const Rules rules, const CollisionMap map)
     {
+        this.map = map;
         world = new World(rules, map, rules.tables.matchModes[0].id, 1);
     }
 
@@ -72,14 +75,15 @@ final class MatchView
         foreach (id, slot; indices)
             if (stays(id))
                 old[id] = slot;
+        auto units = world.units;
         if (fresh)
         {
             attacking = 0;
             matchId = picture.area.matchId;
+            world = new World(world.rules, map, picture.hasMatch ? world.rules.tables.matchModes[0].id : ModeId.init, 1);
         }
         if (attacking !in old)
             attacking = 0;
-        auto units = world.units;
         ids = picture.units.keys.sort.release;
         indices = null;
         names = null;

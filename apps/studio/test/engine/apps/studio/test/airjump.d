@@ -35,7 +35,7 @@ private struct Jumper
     this(string set)
     {
         const content = Content.named("../..", set);
-        map = buildCollision(content.load!MapTables);
+        map = buildCollision(content.at.load!MapTables);
         rules = content.load!Tables.movement[0];
     }
 

@@ -887,6 +887,7 @@ openFactor = 1
 id = 157
 schools = arcane
 defense = magic
+openFactor = 1
 
 # The curse user, healer. Ours
 
@@ -1580,6 +1581,7 @@ flags = passive
 id = 245
 schools = physical
 range = 8  # From middle to middle. Who strikes from further away is not pricked
+openFactor = 1
 
 [living_weapon_half_monster]
 id = 246
@@ -1785,7 +1787,7 @@ auraBreaks = casting
 [curse_beat]  # The moment itself
 id = 271
 schools = shadow
-durationMs = 300
+durationMs = 400
 auraBreaks = casting
 
 [curse_spark]

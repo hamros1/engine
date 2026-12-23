@@ -408,6 +408,13 @@ rejects a row that fills in the wrong one. Text for players lives in one `texts`
 
 Every change to a record changes its layout hash, stored in the cooked table, so old data is refused.
 
+**Maps.** `maps` gives each map the number that `EnterArea` carries. `Content.at(map)` puts the folder `maps/<name>` first, so a map brings its own solids, waters, markers, daylight and things.
+In `studio` the `Atlas` turns a number into collision and scenery. Scenery is a model from a file, or a **thing**: rows of `things` say where it stands, rows of `thing_pieces` of which simple shapes it is made.
+What one can walk into is only `map_solids`, and a test holds the two together.
+
+**Lamps.** `Sky` carries the lamps of a place, and `render` lights with the 32 nearest to the camera, in two flat steps. Models without a skeleton keep the averaged normal of a corner in `Vertex.weights`, so that
+the ink line around a box stays closed.
+
 **Importers** turn foreign bytes into our `Asset` structs and stop there. Until we have our own art, WoW's files stand in: `cook` reads them from the
 developer's own 3.3.5a client, at a path in a local setting, and writes loose cooked files to a folder **outside the repository**. They are never
 committed, packed or distributed, and the game must run when every one of them has been replaced. The formats are in

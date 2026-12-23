@@ -1,4 +1,4 @@
-/// Two clients play through real encrypted connections.
+/// Two clients play through real encrypted connections: they arrive where no match is, ask for one, and one casts at the other there.
 module engine.apps.server.test.playing;
 
 import core.thread : Thread;
@@ -64,7 +64,8 @@ private void play(const Content content)
     auto one = Player(house.port, pin, "Erna/mage"), other = Player(house.port, pin, "Bo/rogue"), stranger = Player(house.port, pin, "Eve/queen"),
         beast = Player(house.port, pin, "Eva/narai");      // a creature's class is nobody's to play
     const clock = Clock.started;
-    bool asked;
+    bool sought, asked;
+    const people = content.namesIn("people").length;        // all of them stand within 100 yards of the first two places
     while (clock.seconds < 5 && !one.got(Opcode.castAnswer))
     {
         house.step(clock.seconds);
@@ -72,14 +73,21 @@ private void play(const Content content)
         other.read();
         stranger.read();
         beast.read();
-        if (!asked && one.got(Opcode.snapshot))
+        if (!sought && one.got(Opcode.snapshot) && other.got(Opcode.snapshot))
+        {
+            sought = true;
+            assert(house.running == 0 && one.got(Opcode.spawnUnit) == 2 + people && !one.got(Opcode.matchState));
+            one.send(SeekMatch(true));
+            other.send(SeekMatch(true));
+        }
+        if (!asked && one.got(Opcode.matchState))
         {
             asked = true;
             one.send(CastSpell(1, 1, 2, 0));
         }
         Thread.sleep(2.msecs);
     }
-    assert(one.got(Opcode.welcome) == 1 && one.got(Opcode.enterArea) == 1 && other.got(Opcode.spawnUnit) == 2);
+    assert(one.got(Opcode.welcome) == 1 && one.got(Opcode.enterArea) == 2 && other.got(Opcode.spawnUnit) >= 3 + people);
     assert(one.got(Opcode.castAnswer) == 1 && house.running == 1);
     assert(stranger.last.op == Opcode.refused && decode!Refused(stranger.last.body_).reason == RefusedReason.badTicket);
     assert(beast.last.op == Opcode.refused && decode!Refused(beast.last.body_).reason == RefusedReason.badTicket);

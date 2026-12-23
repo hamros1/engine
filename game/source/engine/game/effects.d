@@ -78,7 +78,13 @@ void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell
             break;
         case EffectKind.jamLast:
             if (target.lastUsed)
-                target.cooldowns ~= Cooldown(cooldownKey(world.rules.spell(target.lastUsed)), world.now + fromMs(cast(uint) amount));
+            {
+                const last = world.rules.spell(target.lastUsed);
+                const until = world.now + fromMs(cast(uint) amount);
+                target.cooldowns ~= Cooldown(cooldownKey(last), until);
+                if (last.formOf && cooldownKey(last) != last.formOf)        // a form with a cooldown of its own: its button too
+                    target.cooldowns ~= Cooldown(cooldownKey(world.rules.spell(last.formOf)), until);
+            }
             break;
         case EffectKind.breakShields:
             removeAuras(world, target, AuraEnd.broken, (const ref aura) => aura.effects.canFind!((ref const e) => world.rules.effect(e.def).aura == AuraKind.absorb));

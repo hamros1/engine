@@ -107,6 +107,7 @@ struct Body
     Medium medium;
     Travel travel;
     bool airJumped;     /// has jumped again since it left the ground
+    bool walks;         /// where it wants to go, instead of running
 }
 
 /// Power is counted in parts this small, so that regeneration at 60 steps a second loses nothing.

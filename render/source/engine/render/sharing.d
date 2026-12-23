@@ -1,0 +1,69 @@
+/// What every shader is told about one frame.
+module engine.render.sharing;
+
+import engine.core.math : lengthSquared, Mat4, Vec3, Vec4;
+import engine.scene.frame : Frame;
+import std.algorithm : min, sort;
+import std.math : tan;
+
+/// As many as the shaders look at. Ours.
+enum size_t mostLamps = 32;
+
+/// The same block as in shared.glsl.
+package struct Shared
+{
+    Mat4 projection;
+    Vec4 eye, towardsSun, sun, ambient, fog;
+    Vec4[6] bands;
+    Vec4 forward, right, up, lampLight;
+    Vec4[mostLamps] lamps;
+}
+
+package Shared sharedOf(const Frame frame, float aspect)
+{
+    static Vec4 wide(Vec3 v, float w = 0)
+    {
+        return Vec4(v.x, v.y, v.z, w);
+    }
+    const tall = tan(frame.camera.height(aspect) / 2);
+    Shared values;
+    values.projection = frame.camera.projection(aspect);
+    values.eye = wide(frame.camera.position, frame.lines);
+    values.towardsSun = wide(frame.sky.towardsSun, frame.linesNumber % 1024);
+    values.sun = wide(frame.sky.sun);
+    values.ambient = wide(frame.sky.ambient, frame.sky.night);
+    values.fog = Vec4(frame.sky.fogStart, frame.sky.fogEnd, frame.black, frame.sky.ink);
+    foreach (i, band; frame.sky.bands)
+        values.bands[i] = wide(band);
+    values.forward = wide(frame.camera.forward);
+    values.right = wide(frame.camera.right * (tall * aspect));
+    values.up = wide(frame.camera.up * tall);
+    const near = nearest(frame.sky.lamps, frame.camera.position);
+    values.lampLight = wide(frame.sky.lampLight, near.length);
+    values.lamps[0 .. near.length] = near;
+    return values;
+}
+
+/// Where there are more lamps than the shaders look at, the far ones are left out.
+private const(Vec4)[] nearest(const(Vec4)[] lamps, Vec3 eye)
+{
+    if (lamps.length <= mostLamps)
+        return lamps;
+    auto all = lamps.dup;
+    all.sort!((a, b) => lengthSquared(Vec3(a.x, a.y, a.z) - eye) < lengthSquared(Vec3(b.x, b.y, b.z) - eye));
+    return all[0 .. mostLamps];
+}
+
+unittest // 40 lamps in a row, a yard apart: from its end the 32 nearest are the last 32
+{
+    Vec4[] row;
+    foreach (i; 0 .. 40)
+        row ~= Vec4(i, 0, 0, 5);
+    Frame frame;
+    frame.camera.position = Vec3(39, 0, 0);
+    frame.sky.lamps = row;
+    const values = sharedOf(frame, 1);
+    assert(values.lampLight.w == 32 && values.lamps[0].x == 39 && values.lamps[31].x == 8);
+    frame.sky.lamps = row[0 .. 3];
+    assert(sharedOf(frame, 1).lampLight.w == 3);
+}

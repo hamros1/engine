@@ -1,0 +1,25 @@
+# How an area runs, by its kind. For the server.
+# ends: it has a winner, by the mode of the area, and is gone soon after. Otherwise it runs from its first step for as long as the server does.
+# sight: how near another unit must come to be seen, in yards. 533 in battlegrounds and arenas as in TrinityCore, Entities/Object/ObjectDefines.h:37;
+# WoW's own number is not public. 100 elsewhere, line 35 of the same file.
+# sightEnds: from where on it is lost again. Ours, so that nobody flickers at the edge.
+# sendEvery: steps between two snapshots of where everybody is; 3 are 20 a second. Ours (audit 8).
+# most: units at once. Then another one like it is opened. Ours. 0: as many as its sides need.
+# oneSide: everybody is on the same side, so nobody can attack.
+# waitMs: whoever lost the connection stands for so long and comes back as the same unit. Ours. 0: until the area ends.
+
+[match]
+id = 1
+ends = true
+sight = 533
+sightEnds = 543
+sendEvery = 3
+
+[yard]
+id = 2
+sight = 100
+sightEnds = 110
+sendEvery = 3
+most = 40
+oneSide = true
+waitMs = 60000

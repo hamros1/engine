@@ -50,6 +50,9 @@
         "engine-game": {
             "path": "../../game"
         },
+        "engine-server": {
+            "path": "../../server"
+        },
         "engine-ui": {
             "path": "../../ui"
         },

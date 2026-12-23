@@ -46,11 +46,15 @@ unittest
     }
 }
 
-unittest // Hammering Swap's key changes places, however fast, also over 100 ms with loss. One press after a pause of 0.3 s is a feint.
+unittest // Hammering Swap's key changes places, however fast, also over 100 ms with loss, and also when it begins in the global cooldown of a Debris.
+// One press after a pause of 0.3 s is a feint.
 {
     foreach (delay; [false, true])
-        foreach (every; [4, 6, 8, 10, 18])
+        foreach (busy; [false, true])
+        foreach (every; [4, 6, 8, 10, 12, 14, 18])
         {
+            if (busy && every == 18)
+                continue;
             auto pair = new Pair(delay, mind, melee, 8, "free", battleSeed: 3);
             const wait = delay ? 25 : 3;
             pair.run(wait);
@@ -64,13 +68,18 @@ unittest // Hammering Swap's key changes places, however fast, also over 100 ms 
             const before = server.unit(me).body_.position;
             tap(Key.tab);
             pair.run(wait);
+            if (busy)
+            {
+                tap(Key.digit1);
+                pair.run(20);
+            }
             const feints = every == 18;
-            foreach (_; 0 .. feints ? 2 : 24 / every)
+            foreach (_; 0 .. feints ? 2 : (busy ? 110 : 28) / every)
             {
                 tap(Key.digit0);
                 pair.run(every);
             }
             pair.run(40 + 2 * wait);
-            assert((length(server.unit(me).body_.position - before) > 5) == !feints, text(delay, " ", every, " ", server.unit(me).body_.position, before));
+            assert((length(server.unit(me).body_.position - before) > 5) == !feints, text(delay, " ", busy, " ", every, " ", server.unit(me).body_.position, before));
         }
 }

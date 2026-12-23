@@ -95,7 +95,8 @@ unittest // Return to a live match with an existing bleed, an exact owner value 
     import engine.game.unit : Body;
     import engine.protocol : Opcode, decode;
     import wire = engine.protocol.messages;
-    import engine.server.area : Area, AreaDef, Seat;
+    import engine.server.area : Area, AreaKindDef, Seat;
+    import engine.server.arearows : AreaKindId;
     import std.math : PI;
 
     const first = UnitId(1), other = UnitId(2);
@@ -103,7 +104,7 @@ unittest // Return to a live match with an existing bleed, an exact owner value 
         auto w = duel(ClassId(3), 1, ClassId(4));
         const seats = [Seat("A", ClassId(3), 80, 0, Body(Vec3(-5, -3, 0))),
             Seat("B", ClassId(4), 80, 1, Body(Vec3(-2, -3, 0), PI))];
-        auto area = new Area(AreaDef(1, 533, 543, 3), w.rules, w.map,
+        auto area = new Area(AreaKindDef(AreaKindId(1), 533, 543, 3, true), w.rules, w.map,
             w.rules.tables.matchModes[0].id, 1, 1, seats, 1);
         area.enter(first);
         area.enter(other);

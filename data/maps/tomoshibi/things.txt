@@ -1,0 +1,1052 @@
+# The village of the small light: what stands where. x runs east, towards the moon, and y north. Ours.
+
+[moon_glade_1]
+thing = moon_glade
+position = -12, 9, -0.74
+
+[moon_glade_2]
+thing = moon_glade
+position = -12.4, 14.5, -0.74
+scale = 0.7
+turn = 180
+
+[bank_1]
+thing = bank
+position = -16.2, -32, 0
+rows = 4
+along = 8
+
+[bank_2]
+thing = bank
+position = -16.2, 8, 0
+rows = 4
+along = 8
+
+[bank_3]
+thing = bank
+position = -7.8, -32, 0
+rows = 4
+along = 8
+
+[bank_4]
+thing = bank
+position = -7.8, 8, 0
+rows = 4
+along = 8
+
+[bank_5]
+thing = bank
+position = -16.2, 0, 0
+
+[bank_6]
+thing = bank
+position = -7.8, 0, 0
+
+[terrace_1]
+thing = terrace
+position = 34, -32, 0
+rows = 9
+along = 8
+
+[stairs_1]
+thing = stairs
+position = 28, 0, 0
+
+[torii_1]
+thing = torii
+position = -34, 0, 0
+
+[torii_2]
+thing = torii
+position = 37, 0, 6
+scale = 0.8
+
+[bridge_1]
+thing = bridge
+position = -12, 0, 0
+
+[pagoda_1]
+thing = pagoda
+position = 58, 18, 6
+
+[shrine_1]
+thing = shrine
+position = 54, -6, 6
+turn = -60
+
+[tall_house_1]
+thing = tall_house
+position = 2, 17, 0
+turn = 0
+
+[tall_house_2]
+thing = tall_house
+position = 2, -17, 0
+turn = 180
+
+[house_1]
+thing = house
+position = 16, 17, 0
+turn = 0
+
+[house_2]
+thing = house
+position = 16.5, -17.5, 0
+turn = 180
+
+[house_3]
+thing = house
+position = -26, 14, 0
+turn = 0
+
+[house_4]
+thing = house
+position = -26, -14, 0
+turn = 180
+
+[house_5]
+thing = house
+position = -40, 13, 0
+turn = 0
+
+[lantern_line_1]
+thing = lantern_line
+position = -24, 0, 0
+turn = 90
+scale = 0.9
+
+[lantern_line_2]
+thing = lantern_line
+position = 4, 0, 0
+turn = 90
+scale = 1.15
+
+[lantern_line_3]
+thing = lantern_line
+position = 15, 0, 0
+turn = 90
+scale = 1.15
+
+[lantern_post_1]
+thing = lantern_post
+position = -39, 4.4, 0
+turn = -90
+
+[lantern_post_2]
+thing = lantern_post
+position = -39, -4.4, 0
+turn = 90
+
+[lantern_post_3]
+thing = lantern_post
+position = -18.5, 4.2, 0
+turn = -90
+
+[lantern_post_4]
+thing = lantern_post
+position = -18.5, -4.2, 0
+turn = 90
+
+[lantern_post_5]
+thing = lantern_post
+position = -5.5, 4.2, 0
+turn = -90
+
+[lantern_post_6]
+thing = lantern_post
+position = -5.5, -4.2, 0
+turn = 90
+
+[lantern_post_7]
+thing = lantern_post
+position = 45, 5, 6
+turn = -90
+
+[lantern_post_8]
+thing = lantern_post
+position = 45, -5, 6
+turn = 90
+
+[stone_lantern_1]
+thing = stone_lantern
+position = 20.6, -5.4, 0
+scale = 1.3
+
+[stone_lantern_2]
+thing = stone_lantern
+position = 20.6, 5.4, 0
+scale = 1.3
+
+[stone_lantern_3]
+thing = stone_lantern
+position = 35.2, -5.6, 6
+scale = 1.2
+
+[stone_lantern_4]
+thing = stone_lantern
+position = 35.2, 5.6, 6
+scale = 1.2
+
+[stone_lantern_5]
+thing = stone_lantern
+position = 50, 12, 6
+scale = 1.2
+
+[stone_lantern_6]
+thing = stone_lantern
+position = 52, 24, 6
+scale = 1.2
+
+[stall_1]
+thing = stall
+position = 9.5, 8.6, 0
+
+[stall_2]
+thing = stall
+position = -1.5, -8.6, 0
+turn = 180
+
+[stall_3]
+thing = stall
+position = 11, -8.6, 0
+turn = 180
+
+[cherry_1]
+thing = cherry
+position = -3.2, 10.5, 0
+scale = 1
+
+[cherry_2]
+thing = cherry
+position = -20.5, -9.5, 0
+scale = 1.1
+turn = 120
+
+[cherry_3]
+thing = cherry
+position = 42, -13, 6
+scale = 1.2
+turn = 40
+
+[cherry_4]
+thing = cherry
+position = 22.5, 10.8, 0
+scale = 0.9
+turn = 200
+
+[cherry_5]
+thing = cherry
+position = -31, 8.6, 0
+scale = 0.8
+turn = 75
+
+[cherry_6]
+thing = cherry
+position = 43, 14, 6
+scale = 1.1
+turn = 290
+
+[pine_1]
+thing = pine
+position = -41, -11, 0
+
+[pine_2]
+thing = pine
+position = -22, 26, 0
+scale = 1.1
+turn = 60
+
+[pine_3]
+thing = pine
+position = 27, -16, 0
+scale = 1.1
+turn = 140
+
+[pine_4]
+thing = pine
+position = 26.5, 22, 0
+turn = 220
+
+[pine_5]
+thing = pine
+position = 66, -22, 6
+scale = 1.2
+turn = 30
+
+[pine_6]
+thing = pine
+position = 68, 4, 6
+scale = 1.3
+turn = 100
+
+[pine_7]
+thing = pine
+position = -4, 29, 0
+scale = 1.2
+turn = 300
+
+[pine_8]
+thing = pine
+position = -28, -27, 0
+scale = 1.1
+turn = 20
+
+[banner_1]
+thing = banner
+position = -37, 7, 0
+
+[banner_2]
+thing = banner
+position = -37, -7, 0
+
+[banner_3]
+thing = banner
+position = 7, -9.5, 0
+
+[banner_4]
+thing = banner
+position = 5, 9.8, 0
+
+[wall_1]
+thing = wall
+position = -52, -36, 0
+columns = 5
+across = 8
+
+[wall_2]
+thing = wall
+position = -52, 36, 0
+columns = 5
+across = 8
+
+[wall_3]
+thing = wall
+position = -4, -36, 0
+columns = 5
+across = 8
+
+[wall_4]
+thing = wall
+position = -4, 36, 0
+columns = 5
+across = 8
+
+[wall_5]
+thing = wall
+position = -56, -32, 0
+turn = 90
+rows = 9
+along = 8
+
+[wall_6]
+thing = wall
+position = 38, -36, 6
+columns = 5
+across = 8
+
+[wall_7]
+thing = wall
+position = 38, 36, 6
+columns = 5
+across = 8
+
+[wall_8]
+thing = wall
+position = 74, -32, 6
+turn = 90
+rows = 9
+along = 8
+
+[rock_1]
+thing = rock
+position = -17.8, 8, 0
+turn = 10
+
+[rock_2]
+thing = rock
+position = -6.3, -8.4, 0
+turn = 80
+
+[rock_3]
+thing = rock
+position = -17.6, -18, 0
+turn = 200
+
+[rock_4]
+thing = rock
+position = -6.2, 20, 0
+turn = 150
+
+[rock_5]
+thing = rock
+position = 31, -9, 0
+turn = 40
+
+[rock_6]
+thing = rock
+position = 30.5, 9.5, 0
+turn = 300
+
+[rock_7]
+thing = rock
+position = -45, -24, 0
+turn = 20
+
+[grass_1]
+thing = grass
+position = -46, -18.7, 0
+turn = 40
+scale = 1.07
+
+[grass_2]
+thing = grass
+position = 27.1, 19.4, 0
+turn = 216
+scale = 0.91
+
+[grass_3]
+thing = grass
+position = 3.4, -19.5, 0
+turn = 200
+scale = 1.22
+
+[grass_4]
+thing = grass
+position = 8.6, -13.7, 0
+turn = 352
+scale = 1.07
+
+[grass_5]
+thing = grass
+position = 27.1, -14.6, 0
+turn = 263
+scale = 1.18
+
+[grass_6]
+thing = grass
+position = 2.1, -28, 0
+turn = 140
+scale = 1.7
+
+[grass_7]
+thing = grass
+position = 12.4, -22, 0
+turn = 54
+scale = 1.51
+
+[grass_8]
+thing = grass
+position = -33, 8.2, 0
+turn = 207
+scale = 1.58
+
+[grass_9]
+thing = grass
+position = 12.4, -28.7, 0
+turn = 234
+scale = 1.13
+
+[grass_10]
+thing = grass
+position = 0.2, -32.7, 0
+turn = 132
+scale = 1.24
+
+[grass_11]
+thing = grass
+position = 29.5, -21.9, 0
+turn = 33
+scale = 1.11
+
+[grass_12]
+thing = grass
+position = 13.5, -30.8, 0
+turn = 79
+scale = 1.74
+
+[grass_13]
+thing = grass
+position = 22.7, -33.1, 0
+turn = 91
+scale = 1.52
+
+[grass_14]
+thing = grass
+position = -2.6, 14.9, 0
+turn = 114
+scale = 1.23
+
+[grass_15]
+thing = grass
+position = 1.8, 24.9, 0
+turn = 309
+scale = 1.31
+
+[grass_16]
+thing = grass
+position = 29.2, 11.4, 0
+turn = 340
+scale = 1.57
+
+[grass_17]
+thing = grass
+position = 30.7, -13.7, 0
+turn = 181
+scale = 1.06
+
+[grass_18]
+thing = grass
+position = -45.7, -24.8, 0
+turn = 23
+scale = 1.73
+
+[grass_19]
+thing = grass
+position = -27.7, -33.7, 0
+turn = 347
+scale = 1.25
+
+[grass_20]
+thing = grass
+position = 5.3, 24.6, 0
+turn = 91
+scale = 1.1
+
+[grass_21]
+thing = grass
+position = 20.7, -26.7, 0
+turn = 241
+scale = 1.37
+
+[grass_22]
+thing = grass
+position = -33.9, -8.4, 0
+turn = 21
+scale = 1.39
+
+[grass_23]
+thing = grass
+position = 31.2, -6.8, 0
+turn = 169
+scale = 1.42
+
+[grass_24]
+thing = grass
+position = 5.6, -29, 0
+turn = 343
+scale = 1.49
+
+[grass_25]
+thing = grass
+position = -24.9, 9.9, 0
+turn = 335
+scale = 1.37
+
+[grass_26]
+thing = grass
+position = -27.5, -30.8, 0
+turn = 28
+scale = 1.67
+
+[grass_27]
+thing = grass
+position = -21.4, -10.5, 0
+turn = 158
+scale = 1.46
+
+[grass_28]
+thing = grass
+position = -44.2, -9.2, 0
+turn = 344
+scale = 1.49
+
+[grass_29]
+thing = grass
+position = 3.5, -23, 0
+turn = 132
+scale = 1.24
+
+[grass_30]
+thing = grass
+position = -45.6, 10.7, 0
+turn = 37
+scale = 1.03
+
+[grass_31]
+thing = grass
+position = 24.4, -26.6, 0
+turn = 137
+scale = 1.57
+
+[grass_32]
+thing = grass
+position = -2.1, -21.8, 0
+turn = 148
+scale = 1.52
+
+[grass_33]
+thing = grass
+position = -45.2, 30.5, 0
+turn = 149
+scale = 1.19
+
+[grass_34]
+thing = grass
+position = -34.4, 29.3, 0
+turn = 199
+scale = 1.21
+
+[grass_35]
+thing = grass
+position = -24.2, -17.2, 0
+turn = 88
+scale = 1.32
+
+[grass_36]
+thing = grass
+position = -5, 29.3, 0
+turn = 82
+scale = 1.63
+
+[grass_37]
+thing = grass
+position = 20.6, -24.8, 0
+turn = 76
+scale = 1.18
+
+[grass_38]
+thing = grass
+position = -1.1, 19.2, 0
+turn = 80
+scale = 1.54
+
+[grass_39]
+thing = grass
+position = -32.5, 22.3, 0
+turn = 151
+scale = 0.9
+
+[grass_40]
+thing = grass
+position = 50.4, -17.7, 6
+turn = 249
+scale = 1.75
+
+[grass_41]
+thing = grass
+position = 42, -18.5, 6
+turn = 346
+scale = 1.69
+
+[grass_42]
+thing = grass
+position = 59, -17.4, 6
+turn = 356
+scale = 1.54
+
+[grass_43]
+thing = grass
+position = 59.2, 22.1, 6
+turn = 165
+scale = 1.2
+
+[grass_44]
+thing = grass
+position = 59.6, 13.5, 6
+turn = 286
+scale = 1.16
+
+[grass_45]
+thing = grass
+position = 41.9, -12.7, 6
+turn = 312
+scale = 1.49
+
+[grass_46]
+thing = grass
+position = 63.3, 20.6, 6
+turn = 234
+scale = 1.48
+
+[grass_47]
+thing = grass
+position = 57.9, 27, 6
+turn = 119
+scale = 1.53
+
+[grass_48]
+thing = grass
+position = 37.4, 25.4, 6
+turn = 22
+scale = 1.17
+
+[grass_49]
+thing = grass
+position = 44.7, 20.4, 6
+turn = 211
+scale = 1.29
+
+[grass_50]
+thing = grass
+position = 39.9, -7.1, 6
+turn = 162
+scale = 1.29
+
+[grass_51]
+thing = grass
+position = 52.7, 24.4, 6
+turn = 93
+scale = 1.18
+
+[grass_52]
+thing = grass
+position = 65.4, -15.7, 6
+turn = 105
+scale = 1.52
+
+[grass_53]
+thing = grass
+position = 37.9, 34, 6
+turn = 356
+scale = 1.31
+
+[grass_54]
+thing = grass
+position = 67.5, -11, 6
+turn = 337
+scale = 1.75
+
+[grass_55]
+thing = grass
+position = 38.5, -17.3, 6
+turn = 55
+scale = 1.66
+
+[grass_56]
+thing = grass
+position = 55.6, -9.8, 6
+turn = 39
+scale = 1.36
+
+[grass_57]
+thing = grass
+position = 49.3, 33.4, 6
+turn = 279
+scale = 1.24
+
+[grass_58]
+thing = grass
+position = 48.4, 22.3, 6
+turn = 163
+scale = 1.72
+
+[grass_59]
+thing = grass
+position = 42.2, 10.1, 6
+turn = 18
+scale = 1.37
+
+[grass_60]
+thing = grass
+position = 42.5, 19.8, 6
+turn = 81
+scale = 1.76
+
+[slab_1]
+thing = slab
+position = -45, -0.6, 0.02
+turn = 0
+
+[slab_2]
+thing = slab
+position = -41, 0.7, 0.02
+turn = 100
+
+[slab_3]
+thing = slab
+position = -37, -0.5, 0.02
+turn = 200
+
+[slab_4]
+thing = slab
+position = -30.5, 0.5, 0.02
+turn = 30
+
+[slab_5]
+thing = slab
+position = -26.5, -0.6, 0.02
+turn = 140
+
+[slab_6]
+thing = slab
+position = -22, 0.4, 0.02
+turn = 250
+
+[slab_7]
+thing = slab
+position = -4, 0.3, 0.02
+turn = 10
+
+[slab_8]
+thing = slab
+position = 0, -0.8, 0.02
+turn = 90
+
+[slab_9]
+thing = slab
+position = 4.5, 0.5, 0.02
+turn = 170
+
+[slab_10]
+thing = slab
+position = 8.6, -0.5, 0.02
+turn = 20
+
+[slab_11]
+thing = slab
+position = 12.8, 0.6, 0.02
+turn = 220
+
+[slab_12]
+thing = slab
+position = 17, -0.2, 0.02
+turn = 60
+
+[slab_13]
+thing = slab
+position = 7, -5.2, 0.02
+turn = 40
+
+[slab_14]
+thing = slab
+position = 2, 5.4, 0.02
+turn = 110
+
+[slab_15]
+thing = slab
+position = 13, 5, 0.02
+turn = 300
+
+[slab_16]
+thing = slab
+position = 19, -4.4, 0.02
+turn = 75
+
+[slab_17]
+thing = slab
+position = 40.5, 0.4, 6.02
+turn = 10
+
+[slab_18]
+thing = slab
+position = 44.8, -0.6, 6.02
+turn = 100
+
+[slab_19]
+thing = slab
+position = 49, 0.5, 6.02
+turn = 40
+
+[slab_20]
+thing = slab
+position = 53, 6, 6.02
+turn = 160
+
+[slab_21]
+thing = slab
+position = 55, 10.5, 6.02
+turn = 220
+
+[petals_1]
+thing = petals
+position = -1, 7.2, 0.02
+turn = 0
+scale = 1.3
+
+[petals_2]
+thing = petals
+position = 1.4, 9.6, 0.02
+turn = 70
+scale = 1.3
+
+[petals_3]
+thing = petals
+position = -18.6, -7, 0.02
+turn = 130
+scale = 1.3
+
+[petals_4]
+thing = petals
+position = -29, 6.2, 0.02
+turn = 20
+scale = 1.3
+
+[petals_5]
+thing = petals
+position = -24, -6.6, 0.02
+turn = 60
+scale = 1.3
+
+[petals_6]
+thing = petals
+position = 19.4, 8.8, 0.02
+turn = 220
+scale = 1.3
+
+[petals_7]
+thing = petals
+position = 20.6, 3.6, 0.02
+turn = 20
+scale = 1.3
+
+[petals_8]
+thing = petals
+position = 4, 3.2, 0.02
+turn = 150
+scale = 1.3
+
+[petals_9]
+thing = petals
+position = -20, 2.6, 0.02
+turn = 260
+scale = 1.3
+
+[mountain_1]
+thing = mountain
+position = 190, -120, -4
+scale = 1.4
+turn = 190
+
+[mountain_2]
+thing = mountain
+position = 210, -40, -4
+scale = 1.1
+turn = 210
+
+[mountain_3]
+thing = mountain
+position = 180, 150, -4
+scale = 1.5
+turn = 180
+
+[mountain_4]
+thing = mountain
+position = 60, 210, -4
+scale = 1.6
+turn = 240
+
+[mountain_5]
+thing = mountain
+position = -60, 200, -4
+scale = 1.3
+turn = 120
+
+[mountain_6]
+thing = mountain
+position = -190, 90, -4
+scale = 1.5
+turn = 170
+
+[mountain_7]
+thing = mountain
+position = -200, -60, -4
+scale = 1.2
+turn = 160
+
+[mountain_8]
+thing = mountain
+position = -60, -200, -4
+scale = 1.5
+turn = 120
+
+[mountain_9]
+thing = mountain
+position = 80, -200, -4
+scale = 1.4
+turn = 260
+
+[hill_1]
+thing = hill
+position = 102, -34, 0
+scale = 1
+turn = 80
+
+[hill_2]
+thing = hill
+position = 104, 44, 0
+scale = 1.2
+turn = 100
+
+[hill_3]
+thing = hill
+position = 10, 58, 0
+scale = 1
+turn = 0
+
+[hill_4]
+thing = hill
+position = -34, 60, 0
+scale = 1.1
+turn = 10
+
+[hill_5]
+thing = hill
+position = -72, 24, 0
+scale = 1.1
+turn = 90
+
+[hill_6]
+thing = hill
+position = -74, -26, 0
+scale = 1
+turn = 80
+
+[hill_7]
+thing = hill
+position = -24, -60, 0
+scale = 1.1
+turn = 5
+
+[hill_8]
+thing = hill
+position = 24, -58, 0
+scale = 1
+turn = 0
+
+[hill_9]
+thing = hill
+position = 62, -62, 0
+scale = 1.2
+turn = 0
+
+[hill_10]
+thing = hill
+position = 60, 62, 0
+scale = 1.2
+turn = 0
+[west_ground]
+thing = west_ground
+position = -36, 0, 0
+
+[east_ground]
+thing = east_ground
+position = 13, 0, 0
+
+[upper_ground]
+thing = upper_ground
+position = 54, 0, 6
+[water]
+thing = water
+position = -12, 0, -0.75
+
+[lamp_glade_west]
+thing = lamp_glade
+position = -14.6, -4.8, -0.74
+rows = 2
+along = 9.6
+
+[lamp_glade_east]
+thing = lamp_glade
+position = -9.6, -5.2, -0.74
+rows = 2
+along = 10.4

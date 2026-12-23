@@ -15,15 +15,18 @@ import engine.client.macrowindow : MacroWindow;
 import engine.client.members : Members;
 import engine.client.menu : Menu;
 import engine.client.models : Models;
+import engine.client.nametags : drawNames;
 import engine.client.otherframe : OtherFrame;
 import engine.client.places : Places;
 import engine.client.plates : Plates;
 import engine.client.recapwindow : RecapWindow;
 import engine.client.rings : Rings;
 import engine.client.tooltipbox : TooltipBox;
+import engine.client.seekbutton : SeekButton;
 import engine.client.sides : Sides;
 import engine.client.spellbook : Carried, SpellBook;
 import engine.client.talentwindow : TalentWindow;
+import engine.client.talkwindow : TalkWindow;
 import engine.client.unitframe : UnitFrame;
 import engine.client.worldtext : forceOf, Number;
 import engine.core.input : InputEvent;
@@ -42,7 +45,7 @@ import std.math : abs, ceil, round, sqrt;
 /// Something of the interface that takes a click.
 struct Spot
 {
-    enum Kind : ubyte { none, button, frame, member, option, entry, carried, macro_, talent }
+    enum Kind : ubyte { none, button, frame, member, option, entry, carried, macro_, talent, seek, talk }
 
     Kind kind;
     size_t slot;            /// of a button, the unit of a member's frame, or the number of an option of the menu, an entry in the book or something in the window for macros
@@ -71,6 +74,8 @@ final class Hud
     private enum float focusScale = 0.75f;  // TargetFrame.lua:17
     private UnitFrame player;
     private CastBar ownCast;
+    private SeekButton seek;
+    TalkWindow talk;
     private Sides sides;
     private OtherFrame target, focus;
     private Members friends, enemies;
@@ -90,6 +95,8 @@ final class Hud
     private ControlMarks ownControls;
     private BigEffect ownEffect;
     private float hitAge = 10;
+    private uint speaker;                   /// whose words are shown
+    private const(NameView)[] names;
 
     /// The rows must have the screens that are created here.
     this(const WidgetDef[] widgets, const TextStyleDef[] styles, const ColourDef[] colours, Bindings bindings, const ColourId[string] colourNames)
@@ -109,6 +116,8 @@ final class Hud
         enemies = Members(ui, "enemies");
         hit = [ui.part(player.root, "hit"), ui.part(player.root, "hitCritical")];
         ownCast = CastBar(ui, ui.create("castBar"));
+        seek = SeekButton(ui, ui.create("seek"));
+        talk = TalkWindow(ui);
         sides = Sides(ui, ui.create("sides"));
         boss = BossBar(ui, ui.create("bossBar"));
         ownEffect = BigEffect(ui, ui.part(player.root, "effect"));
@@ -147,6 +156,11 @@ final class Hud
     void press(size_t slot)
     {
         buttons[slot].pressed = 0.1f;       // ours: in WoW for as long as the key is held
+    }
+
+    void pressSeek()
+    {
+        seek.press();
     }
 
     void error(string line)
@@ -267,7 +281,8 @@ final class Hud
     /// Says whether one was open. As in WoW all go at once.
     bool closeWindows()
     {
-        const open = book.isOpen || macros.isOpen || talents.isOpen || recap.isOpen;
+        const open = book.isOpen || macros.isOpen || talents.isOpen || recap.isOpen || talk.isOpen;
+        talk.closed = true;
         recap.close(ui);
         talents.open(ui, false);
         book.open(ui, false);
@@ -323,6 +338,10 @@ final class Hud
         size_t option;
         if (menu.find(root, option))
             return Spot(Spot.Kind.option, option);
+        if (root == seek.root)
+            return Spot(Spot.Kind.seek);
+        if (root == talk.root)
+            return Spot(Spot.Kind.talk);
         if (book.find(root, option))
             return Spot(Spot.Kind.entry, option);
         if (talents.find(root, option))
@@ -344,6 +363,10 @@ final class Hud
         focus.show(ui, view.focus, seconds, colour("hostile"), colour("friendly"), colour("health"), castColour(view.focus), controlColours);
         friends.show(ui, view.friends, seconds, colour("hostile"), colour("friendly"), colour("health"), &castColour, controlColours);
         enemies.show(ui, view.enemies, seconds, colour("hostile"), colour("friendly"), colour("health"), &castColour, controlColours);
+        seek.show(ui, view.seek, seconds);
+        talk.show(ui, view.talk, seconds);
+        speaker = view.talk.unit;
+        names = view.names;
         ownCast.show(ui, view.player.cast_, seconds, castColour(view.player));
 
         ui[combo].shown = view.comboPoints > 0;
@@ -391,9 +414,15 @@ final class Hud
     DrawList draw(const Mat4 projection, scope Vec3 delegate(uint unit) nameOf, Models models = null)
     {
         plates.place(ui, projection, window, nameOf, [colour("white"), colour("justHurt"), colour("casting"), colour("castDone"), colour("castShielded")]);
+        if (talk.isOpen)
+        {
+            const at = nameOf(speaker), seen = projection * Vec4(at.x, at.y, at.z, 1);
+            talk.place(ui, window, seen.w > 0 ? Vec2((seen.x / seen.w + 1) / 2 * window.x, (1 - seen.y / seen.w) / 2 * window.y) : window * 0.5f);
+        }
         const over = ui.draw;
         flying.length = 0;
         flying.assumeSafeAppend;
+        drawNames(flying, names, projection, window, nameOf);
         sides.draw(ui, flying, unquiet);
         rings.draw(flying, projection, window, nameOf, boss.foot(ui), unquiet);
         foreach (ref one; numbers)
@@ -413,6 +442,8 @@ final class Hud
             side.draw(ui, flying, unquiet);
         ownCast.draw(ui, flying);
         boss.draw(ui, flying, unquiet);
+        seek.draw(ui, flying, unquiet);
+        talk.draw(ui, flying);
         drawButtons(ui, buttons, flying, pieces, colour("casting"), colour("hostile"), unquiet);
         pieces ~= over.quads[over.lowQuads .. $];
         auto list = DrawList(pieces, flying, over.lowQuads, lowTriangles);

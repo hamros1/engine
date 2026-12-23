@@ -1,4 +1,4 @@
-/// The gate and the matches behind one address, with development tickets.
+/// The gate and the areas behind one address, with development tickets.
 module engine.apps.server.house;
 
 import engine.assets.content : Content;
@@ -8,15 +8,31 @@ import engine.game.mapdata : buildCollision, MapTables, standingAt;
 import engine.game.rules : Rules;
 import engine.net : Endpoint, gateAlpn, TlsIdentity, TlsListener;
 import engine.protocol.messages : RefusedReason;
-import engine.server.area : AreaDef;
+import engine.server.areamaker : AreaMaker, Character;
+import engine.server.arearows : AreaPlan, AreaTables;
 import engine.server.gate : Admission, Gate, GateRules;
-import engine.server.matches : Character, Matches, MatchPlan;
-import std.algorithm : all, any, countUntil, findSplit;
+import engine.server.people : PeopleTables;
+import engine.server.whereabouts : Whereabouts;
+import std.algorithm : all, any, countUntil, find, findSplit, map;
+import std.array : array;
 import std.ascii : isAlpha;
 
-private struct ServerTables
+/// Every area of the rows, with its own map. Adds the text of all tables that it read.
+AreaPlan[] plansOf(const Content content, ref string all)
 {
-    AreaDef[] areas;
+    auto rows = content.load!AreaTables(all);
+    const names = content.namesIn("maps");
+    auto lives = content.load!PeopleTables(all);
+    AreaPlan[] plans;
+    foreach (ref area; rows.areas)
+    {
+        const map = names[rows.maps.countUntil!(row => row.id == area.map)];
+        const places = content.at(map).load!MapTables(all);
+        const kind = rows.kinds.find!(row => row.id == area.kind)[0];
+        plans ~= AreaPlan(area, kind, buildCollision(places), area.starts.map!(name => standingAt(places, name)).array,
+            kind.ends ? null : lives.on(area.map, places));
+    }
+    return plans;
 }
 
 final class House
@@ -25,7 +41,7 @@ final class House
 
     private TlsListener listener;
     private Gate gate;
-    private Matches matches;
+    private Whereabouts everybody;
     private string[] classes;
     private const Tables tables;
     private Character[ulong] characters;    /// of everybody who has been here
@@ -35,15 +51,12 @@ final class House
     {
         string all;
         auto rows = content.load!Tables(all);
-        const places = content.load!MapTables(all);
-        const areas = content.load!ServerTables(all).areas;
+        const plans = plansOf(content, all);
         classes = content.namesIn("classes");
         tables = rows;
-        MatchPlan plan = {area: areas[0], rules: new Rules(rows), map: buildCollision(places), mode: rows.matchModes[0].id,
-            rulesNumber: cast(uint) stableHash(all), starts: [standingAt(places, places.markers[0].name), standingAt(places, places.markers[1].name)]};
         listener = new TlsListener(Endpoint("127.0.0.1", port), identity, gateAlpn);
         gate = new Gate(GateRules.init, &check);
-        matches = new Matches(plan, account => characters[account], seed);
+        everybody = new Whereabouts(new AreaMaker(new Rules(rows), cast(uint) stableHash(all), plans, seed), account => characters[account]);
     }
 
     ushort port() const
@@ -58,7 +71,7 @@ final class House
 
     size_t running() const
     {
-        return matches.count;
+        return everybody.count;
     }
 
     /// Call it 60 times a second.
@@ -66,7 +79,7 @@ final class House
     {
         while (auto link = listener.receive())
             gate.connected(link);
-        matches.step(gate, gate.poll(now, &matches.tickOf), now);
+        everybody.step(gate, gate.poll(now, &everybody.tickOf), now);
         gate.flush();
     }
 

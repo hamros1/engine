@@ -1,0 +1,5 @@
+# The stream through the village. Ours.
+
+[stream]
+low = -16, -36, -2
+high = -8, 36, -0.75

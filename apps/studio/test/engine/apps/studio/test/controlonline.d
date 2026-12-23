@@ -77,13 +77,14 @@ unittest // Somebody who comes back is told talents, shortened control and a loc
     import engine.game.unit : Body;
     import engine.protocol.codec : decode;
     import engine.protocol.schema : Opcode;
-    import engine.server.area : Area, AreaDef, Seat;
+    import engine.server.area : Area, AreaKindDef, Seat;
+    import engine.server.arearows : AreaKindId;
     import wire = engine.protocol.messages;
 
     auto pair = new Pair(false, melee, caster, 3, "free");
     auto rules = pair.connections[0].view.world;
     const seats = [Seat("A", melee, 80, 0, Body(Vec3(-5, -3, 0))), Seat("B", caster, 80, 1, Body(Vec3(-2, -3, 0), 3.14f))];
-    auto area = new Area(AreaDef(1, 533, 543, 3), rules.rules, rules.map, rules.rules.tables.matchModes[0].id, 1, 1, seats, 1);
+    auto area = new Area(AreaKindDef(AreaKindId(1), 533, 543, 3, true), rules.rules, rules.map, rules.rules.tables.matchModes[0].id, 1, 1, seats, 1);
     area.enter(one);
     area.enter(two);
     area.receive(one, wire.ChooseTalent(23));

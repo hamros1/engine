@@ -33,7 +33,7 @@ private World team(ClassId first, ulong seed = 3)
 {
     const content = Content.named("../..", "free");
     const rules = new Rules(even(content.load!Tables));
-    auto w = new World(rules, buildCollision(content.load!MapTables), rules.tables.matchModes[0].id, seed);
+    auto w = new World(rules, buildCollision(content.at.load!MapTables), rules.tables.matchModes[0].id, seed);
     w.spawn(first, 80, 0, Body(Vec3(-5, -3, 0), 0));
     w.spawn(melee, 80, 0, Body(Vec3(-2, -3, 0), 0));
     w.spawn(melee, 80, 1, Body(Vec3(5, -3, 0), PI));
@@ -252,7 +252,7 @@ unittest // Two against two between computers: they use what they have, and ever
     foreach (helper; [healer, support])
     foreach (seed; 0 .. 32)        // Cleanse and Return are rare
     {
-        auto w = new World(rules, buildCollision(content.load!MapTables), rules.tables.matchModes[0].id, seed + 1);
+        auto w = new World(rules, buildCollision(content.at.load!MapTables), rules.tables.matchModes[0].id, seed + 1);
         w.spawn(helper, 80, 0, Body(Vec3(helper == support ? -8 : -12, -3, 0), 0));        // in front it is hit first, and needs its Barrier
         w.spawn(melee, 80, 0, Body(Vec3(-10, 0, 0), 0));
         w.spawn(ClassId(5), 80, 1, Body(Vec3(10, 0, 0), PI));

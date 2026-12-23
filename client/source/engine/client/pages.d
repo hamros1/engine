@@ -2,7 +2,7 @@
 module engine.client.pages;
 
 import engine.client.looks : Looks;
-import engine.core.time : ticksPerSecond;
+import engine.core.time : Tick, ticksPerSecond;
 import engine.game.defs;
 import engine.game.forms : buttonsOf;
 import engine.game.rules : Rules;
@@ -50,8 +50,8 @@ package TalentRowView[] talentsOf(const Looks looks, const World world, const re
         return rows;
     foreach (ref row; world.rules.tables.talentRows)
     {
-        const opens = opensAt(world.rules, row.id);
-        TalentRowView view = {opensIn: opens > world.now ? (opens - world.now).count / float(ticksPerSecond) : 0, mayStayEmpty: row.beforeFighting, closed: row.beforeFighting && unit.hasFought};
+        const opens = opensAt(world.rules, row.id), now = world.mode ? world.now : Tick.init;     // without a match it has not begun
+        TalentRowView view = {opensIn: opens > now ? (opens - now).count / float(ticksPerSecond) : 0, mayStayEmpty: row.beforeFighting, closed: row.beforeFighting && unit.hasFought};
         foreach (ref talent; world.rules.tables.talents)
             if (isFor(talent, unit.class_) && talent.row == row.id)
                 if (const look = looks.spell(talent.spell))

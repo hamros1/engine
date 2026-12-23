@@ -19,5 +19,5 @@ void main()
     colour = mix(colour, texture(second, at).rgb, amount.r);
     colour = mix(colour, texture(third, at).rgb, amount.g);
     colour = mix(colour, texture(fourth, at).rgb, amount.b);
-    result = vec4(fog.z > 0.5 ? vec3(0.0) : fogged(lit(colour, direction), place), 1.0);
+    result = vec4(fog.z > 0.5 ? vec3(0.0) : fogged(lit(colour, direction, place), place), 1.0);
 }

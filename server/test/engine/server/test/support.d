@@ -12,7 +12,8 @@ import engine.game.rules : Rules;
 import engine.game.unit : Body, UnitId;
 import engine.protocol;
 import engine.protocol.schema : Direction, State;
-import engine.server.area : Area, AreaDef, Seat;
+import engine.server.area : Area, Seat;
+import engine.server.arearows : AreaTables;
 import std.algorithm : filter, map;
 import std.array : array;
 import std.conv : to;
@@ -31,11 +32,6 @@ private T load(T)()
         files[name] = import(name ~ ".txt");
     }}
     return loadTables!T(files);
-}
-
-private struct ServerTables
-{
-    AreaDef[] areas;
 }
 
 Tables baseline()
@@ -67,9 +63,9 @@ uint spell(string name)
     throw new Exception("there is no spell " ~ name);
 }
 
-AreaDef[] areaRows()
+AreaTables areaRows()
 {
-    return load!ServerTables.areas;
+    return load!AreaTables;
 }
 
 CollisionMap flatGround()
@@ -85,7 +81,7 @@ Area duel(Tables tables, ClassId a, ClassId b, float yards, bool away = false, u
     import std.math : PI;
 
     const seats = [Seat("Erna", a, 80, 0, Body(Vec3(0, 0, 0), 0)), Seat("Bo", b, 80, 1, Body(Vec3(yards, 0, 0), away ? 0 : PI))];
-    return new Area(areaRows[0], new Rules(tables), flatGround, tables.matchModes[0].id, 7, 8, seats, seed);
+    return new Area(areaRows.kinds[0], new Rules(tables), flatGround, tables.matchModes[0].id, 7, 8, seats, seed);
 }
 
 /// Everything that a client knows of one unit.
@@ -193,6 +189,12 @@ struct Client
     {
         mustKnow(m.unit);
         controls ~= ControlState(m.tick, m.unit, m.groups.dup, m.lockedBy, m.lockedSchools, m.lockedMs);
+    }
+
+    @Handles(messageInfoFor!TalkPage.states) void on(in TalkPage m)
+    {
+        mustKnow(m.unit);
+        log ~= "TalkPage";
     }
 
     @Handles(messageInfoFor!OpenCooldowns.states) void on(in OpenCooldowns m)

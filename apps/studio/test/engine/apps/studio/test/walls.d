@@ -42,7 +42,7 @@ private Damaged[] throwAt(World w, Vec3 victim, Vec3 way, uint steps)
 private World furnished()
 {
     const content = Content.named("../..", "free");
-    auto map = content.load!MapTables;
+    auto map = content.at.load!MapTables;
     map.solids ~= MapSolidDef(100, SolidKind.box, Vec3(14, 0, 0), Vec3(6, 6, 3));
     map.solids ~= MapSolidDef(101, SolidKind.box, Vec3(0, 12, 0), Vec3(8, 4, 0.8f));
     map.waters ~= MapWaterDef(1, Vec3(-16, -3, 0), Vec3(-12, 3, 3));

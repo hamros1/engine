@@ -149,8 +149,9 @@ private bool isEvaded(CastFailure reason) pure nothrow @nogc @safe
 
 /// A press of the button whose spell is held lets it go, as soon as its wind-up is over. One in the cast of a spell with a feint makes it one,
 /// and nobody else is told before the end. Is that what this press was?
-/// A held cast takes no second press in its first moments. For a feint the player's own client leaves out a hammered key: only it knows the time between two presses.
-package bool letsGo(const World world, ref Unit caster, SpellId pressed) @safe
+/// A held cast takes no second press in its first moments. A feint is only a press that says it is one: on the way to the server presses bunch up,
+/// so only the player's own client knows a hammered key from a second thought. Any other press during the cast does nothing.
+package bool letsGo(const World world, ref Unit caster, SpellId pressed, bool again) @safe
 {
     enum uint early = 300;                  // ours, ms
     if (!caster.isCasting || !world.rules.exists(pressed))
@@ -160,7 +161,7 @@ package bool letsGo(const World world, ref Unit caster, SpellId pressed) @safe
         || baseOf(world.rules.spell(pressed)) != baseOf(world.rules.spell(caster.cast_.spell)))
         return false;
     if (feints)
-        caster.cast_.feint = true;
+        caster.cast_.feint |= again;
     else if (world.now >= caster.cast_.begins + fromMs(early))
         caster.cast_.letGo = true;
     return true;

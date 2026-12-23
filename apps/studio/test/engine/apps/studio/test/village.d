@@ -1,0 +1,129 @@
+/// The village as people walk through it: the real rows, the real movement. The numbers follow from data/maps/tomoshibi.
+module engine.apps.studio.test.village;
+
+import engine.apps.studio.scenery : SceneryTables;
+import engine.apps.studio.shapes : build, PieceKind;
+import engine.assets.content : Content;
+import engine.core.flags : Flags;
+import engine.core.math : length, Vec3, Vec4;
+import engine.game.collision : CollisionMap;
+import engine.game.control : Button, MoveInput, OwnState, predict;
+import engine.game.defs : MovementDef;
+import engine.game.mapdata : buildCollision, MapTables, SolidKind, standingAt;
+import engine.game.unit : Medium;
+import std.algorithm : any, canFind, count, filter;
+import std.conv : text;
+import std.math : abs, PI;
+
+private struct Movement
+{
+    MovementDef[] movement;
+}
+
+private struct Village
+{
+    MapTables rows;
+    CollisionMap map;
+    MovementDef movement;
+
+    static Village open()
+    {
+        const content = Content.named("../..", "free");
+        Village village;
+        village.rows = content.at("tomoshibi").load!MapTables;
+        village.map = buildCollision(village.rows);
+        village.movement = content.load!Movement.movement[0];
+        return village;
+    }
+
+    OwnState at(Vec3 position)
+    {
+        OwnState state;
+        state.body_.position = position;
+        state.body_.medium = Medium.ground;
+        return state;
+    }
+
+    void run(ref OwnState state, float facing, uint steps, scope bool delegate() stop = null)
+    {
+        foreach (_; 0 .. steps)
+        {
+            predict(map, movement, state, MoveInput(state.lastInput + 1, Flags!Button(Button.forward), facing));
+            if (stop && stop())
+                return;
+        }
+    }
+}
+
+unittest // Straight ahead from the gate: over the bridge, up the stairs and to the upper place. 80 yards at 7 a second are 11.4 s
+{
+    auto village = Village.open;
+    auto state = village.at(standingAt(village.rows, "gate").position);
+    float overStream = 0, lowest = 0;
+    village.run(state, 0, 60 * 13, {
+        const at = state.body_.position;
+        if (abs(at.x + 12) < 0.2f)
+            overStream = at.z;
+        lowest = at.z < lowest ? at.z : lowest;
+        return at.x > 40;
+    });
+    assert(state.body_.position.x > 40 && abs(state.body_.position.z - 6) < 0.05f, text(state.body_.position));
+    assert(abs(overStream - 1.7f) < 0.05f && lowest > -0.1f, text(overStream, " ", lowest));
+}
+
+unittest // Whoever falls into the stream swims to one of the two slopes and walks out
+{
+    auto village = Village.open;
+    auto state = village.at(Vec3(-12, 22, -1.8f));
+    village.run(state, 0, 1);
+    village.run(state, float(PI), 60 * 6);
+    assert(state.body_.position.x < -17 && abs(state.body_.position.z) < 0.3f, text(state.body_.position));
+}
+
+unittest // Nobody gets out: a minute in each of 24 directions from the square, and from the upper place, jumping all the way
+{
+    auto village = Village.open;
+    foreach (start; [Vec3(9, 0, 0), Vec3(46, 0, 6), Vec3(-30, 0, 0)])
+        foreach (direction; 0 .. 24)
+        {
+            auto state = village.at(start);
+            foreach (step; 0 .. 60 * 20)
+            {
+                auto buttons = Flags!Button(Button.forward);
+                if (step % 60 == 0)
+                    buttons = Flags!Button(Button.forward, Button.jump);
+                predict(village.map, village.movement, state, MoveInput(state.lastInput + 1, buttons, direction * 2 * PI / 24));
+            }
+            const at = state.body_.position;
+            assert(at.x > -55.1f && at.x < 74 && abs(at.y) < 36 && at.z > -2.1f && at.z < 8.5f, text(start, " ", direction, " ", at));
+        }
+}
+
+unittest // Everybody arrives on firm ground, and the drawn things are where the solid ones are
+{
+    auto village = Village.open;
+    foreach (ref marker; village.rows.markers)
+    {
+        auto state = village.at(marker.position);
+        predict(village.map, village.movement, state, MoveInput(1));
+        assert(state.body_.medium == Medium.ground && length(state.body_.position - marker.position) < 0.05f, marker.name);
+    }
+    const scene = Content.named("../..", "free").at("tomoshibi").load!SceneryTables;
+    size_t lamps;
+    string[] built;
+    foreach (ref row; scene.things)
+    {
+        Vec3[] colours;
+        Vec4[] own;
+        if (!built.canFind(row.thing))
+            assert(build(scene.pieces, row.thing, colours, own).indices.length);
+        built ~= row.thing;
+        lamps += own.length;
+        if (!["house", "tall_house", "pagoda", "shrine", "cherry", "pine", "stall", "rock", "banner", "lantern_post", "stone_lantern"].canFind(row.thing))
+            continue;
+        // something solid begins within a yard of its middle
+        assert(village.rows.solids.any!(solid => length(solid.centre - row.position) < 1), text(row.thing, " ", row.position));
+    }
+    assert(lamps >= 10 && scene.daylight.length == 1 && scene.daylight[0].night);
+    assert(village.rows.solids.count!(solid => solid.kind == SolidKind.column) > 20);
+}

@@ -112,7 +112,7 @@ unittest // The straw doll finds them behind a wall, stops their Beam and locks 
     assert(w.unit(two).lockedUntil[School.arcane] - w.now == Ticks(180));
 }
 
-/// One Cut, and the key again so many steps later. The second blow lands after 30 steps, and the moment lasts 18.
+/// One Cut, and the key again so many steps later. The second blow lands after 30 steps, and the moment lasts 24.
 private World rhythm(int later, bool between = false)
 {
     auto w = apart(with_(blader, sparks, melee), 3);
@@ -130,7 +130,7 @@ private World rhythm(int later, bool between = false)
 
 unittest // Black Spark: 6,000 x 1.04 and a second mark in the moment of the second blow. Too early loses it, and so does anything else before. Too late is only a Cut that waits.
 {
-    foreach (later, lands; [15: false, 32: true, 45: true, 50: false])
+    foreach (later, lands; [15: false, 32: true, 45: true, 52: true, 56: false])
     {
         auto w = rhythm(later);
         const now = current(w, w.unit(one), cut);
@@ -216,4 +216,29 @@ unittest // Two Chains: a second one is ready at once, and a third is not.
         play(w, 90, use(one, chain.value), order(one, StopAttack()));
         apart(w, 20);
     }
+}
+
+unittest // A Cut pressed too early is no ability: Glitch still locks the Cut, and an enemy's Domain asks no price. After a Black Spark Glitch locks the Cut as well.
+{
+    enum glitch = SpellId(120), domain = SpellId(145), price = SpellId(146);
+    foreach (later; [15, 32])
+    {
+        auto w = rhythm(later);
+        play(w, 1, use(one, cut.value));
+        assert(w.unit(one).lastUsed == (later == 15 ? cut : spark));
+        trigger(w, w.unit(two), glitch, one);
+        play(w, 100);
+        assert(why(w, cut) == CastFailure.cooldown, text(later, why(w, cut)));
+    }
+    auto w = with_(blader, sparks, hexer);
+    apart(w, 3);
+    w.unit(two).powers[Power.spite].parts = 100 * powerUnit;
+    play(w, 100, order(two, UseSpell(domain, one)));
+    assert(w.zones.length == 1);
+    assert(why(w, cut) == CastFailure.none, text(why(w, cut)));
+    auto hits = play(w, 16, use(one, cut.value), order(one, StopAttack()));
+    assert(hits.count!(h => h.spell == price) == 1, text(hits));
+    assert(current(w, w.unit(one), cut) == early);
+    hits = play(w, 1, use(one, cut.value));
+    assert(!hits.length && current(w, w.unit(one), cut) == cut, text(hits));
 }

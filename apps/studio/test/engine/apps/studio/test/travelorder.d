@@ -10,7 +10,8 @@ import engine.game.defs : ClassId, SpellId;
 import engine.game.unit : Body, UnitId;
 import engine.protocol : Opcode, decode;
 import engine.protocol.units : decodePosition;
-import engine.server.area : Area, AreaDef, Seat;
+import engine.server.area : Area, AreaKindDef, Seat;
+    import engine.server.arearows : AreaKindId;
 import wire = engine.protocol.messages;
 import std.math : abs, PI;
 
@@ -26,7 +27,7 @@ unittest // Lunge at 63/64/65, then a backward Dash that ends as Lunge is ready,
             auto a = Seat("A", melee, 80, 0, Body(Vec3(-6, -3, 0)));
             auto b = Seat("B", caster, 80, 1, Body(Vec3(6, -3, 0), PI));
             const who = UnitId(reverse ? 2 : 1), enemy = UnitId(reverse ? 1 : 2);
-            auto area = new Area(AreaDef(1, 533, 543, 3), w.rules, w.map, w.rules.tables.matchModes[0].id,
+            auto area = new Area(AreaKindDef(AreaKindId(1), 533, 543, 3, true), w.rules, w.map, w.rules.tables.matchModes[0].id,
                 1, 1, reverse ? [b,a] : [a,b], 1);
             foreach (id; [who, enemy])
                 area.enter(id);
@@ -86,7 +87,7 @@ unittest // The old stop remains at the contacted wall even when another launch 
     const edge = 22 - w.rules.movement.bodyRadius;
     const seats = [Seat("A", ClassId(3), 80, 0, Body(Vec3(edge - 0.25f, -3, 0), PI)),
         Seat("B", ClassId(4), 80, 1, Body(Vec3(6, -3, 0)))];
-    auto area = new Area(AreaDef(1, 533, 543, 3), w.rules, w.map, w.rules.tables.matchModes[0].id,
+    auto area = new Area(AreaKindDef(AreaKindId(1), 533, 543, 3, true), w.rules, w.map, w.rules.tables.matchModes[0].id,
         1, 1, seats, 1);
     const who = UnitId(1), viewer = UnitId(2);
     area.enter(who);

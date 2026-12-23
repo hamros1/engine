@@ -24,7 +24,7 @@ private void verify(T)(T message) pure @safe
     auto samples = tuple(
         Hello(protocolHash, 1, [ubyte(2), 3]),
         Refused(cast(ubyte) RefusedReason.wrongProtocol, 30),
-        Welcome(11, 12, 60, 20),
+        Welcome(11, 12, 60),
         Ping(5, 6),
         Pong(5, 6, 12),
         Goodbye(GoodbyeReason.leaving),
@@ -34,7 +34,7 @@ private void verify(T)(T message) pure @safe
         SetAttack(22),
         CancelAura(116),
         SetTarget(22),
-        EnterArea(14, 559, 17, 18, 19, [1.0f, 2.0f, 3.0f]),
+        EnterArea(14, 559, 17, 18, 19, [1.0f, 2.0f, 3.0f], 20),
         SpawnUnit(14, 22, UnitKind.player, 23, 0, 1, 80, "blå", [5.0f, 6.0f, 7.0f],
             0x4000, 100, 120, PowerKind.energy, 20, 100, Flags!MoverFlag(MoverFlag.alive, MoverFlag.inAir),
             [AuraState(1, 116, 19, 2, 1_000, 2_000)]),
@@ -60,7 +60,9 @@ private void verify(T)(T message) pure @safe
         ChooseTalent(5),
         Talents(23, 22, [2, 4], [5]),
         ControlState(24, 22, [Diminished(1, 2, 14_990)], 57, 16, 3000),
-        OpenCooldowns(24, 22, [Cooldown(55, 9000, 1, 0)])
+        OpenCooldowns(24, 22, [Cooldown(55, 9000, 1, 0)]),
+        SeekMatch(true),
+        Talk(7), TalkPage(25, 7, 3)
     );
     static assert(samples.length == Messages.length);
     static foreach (i, T; Messages)
@@ -100,10 +102,10 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
     golden(AreaReady(0x1234_5678), [0x78, 0x56, 0x34, 0x12]);
     golden(CastSpell(0x1122_3344, 116, 0x1234, 0x5566_7788, 0x0102_0304), [
         0x44, 0x33, 0x22, 0x11, 0x74, 0x00, 0x00, 0x00,
-        0x34, 0x12, 0x88, 0x77, 0x66, 0x55, 4, 3, 2, 1, 0
+        0x34, 0x12, 0x88, 0x77, 0x66, 0x55, 4, 3, 2, 1, 0, 0
     ]);
     golden(CastSpell(1, 70, 0, 7, 0, [Input(Flags!MoveButton(MoveButton.forward, MoveButton.right), 0x4000)]), [
-        1, 0, 0, 0, 70, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 1, 9, 0, 0x40, 0
+        1, 0, 0, 0, 70, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 1, 9, 0, 0x40, 0, 0
     ]);
     golden(MoveInput(2, 1, [Input(Flags!MoveButton(MoveButton.forward, MoveButton.jump), 0x1234, -2)]), [
         0x02, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00,

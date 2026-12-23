@@ -1,0 +1,124 @@
+/// What somebody says, drawn by code as in a comic: a paper bubble with a thick black edge, a tail that points down at the one who speaks, and the name
+/// on a red strip. The words come one after the other. All ours.
+module engine.client.talkwindow;
+
+import engine.client.ink;
+import engine.core.math : Vec2, Vec4;
+import engine.core.table : Key, MaxLength, Numbered, Ref, Table;
+import engine.game.people : TalkDef, TalkId;
+import engine.scene.flat : FlatVertex;
+import engine.ui.ui : Ui, WidgetId;
+import engine.uimodel.views : TalkView;
+import std.algorithm : clamp, max, min;
+import std.string : toUpper;
+
+@Table("talk_texts") struct TalkTextDef
+{
+    @Key @Numbered uint id;
+    @Ref!TalkDef TalkId talk;
+    @MaxLength(320) string text;
+}
+
+struct TalkWindow
+{
+    private enum float wordsPerSecond = 16;
+    private enum Vec4 red = Vec4(0.80f, 0.10f, 0.10f, 1);
+
+    WidgetId root;
+    bool closed;                    /// by the player, until whoever fills the view has heard it
+    private WidgetId words;
+    private TalkView view;
+    private string title;
+    private float age = 0;
+    private Vec2 head;              /// where the words come from, in pixels
+
+    this(Ui ui)
+    {
+        root = ui.create("talk");
+        words = ui.part(root, "words");
+    }
+
+    bool isOpen() const
+    {
+        return view.name.length > 0;
+    }
+
+    /// The first click brings the words that are missing, the next one closes it.
+    void press()
+    {
+        if (shownWords(view.text, age).length < view.text.length)
+            age = float.infinity;
+        else
+            closed = true;
+    }
+
+    void show(Ui ui, const TalkView view, float seconds)
+    {
+        if (view.name != this.view.name || view.text != this.view.text || view.told != this.view.told)
+        {
+            age = 0;
+            title = view.name.toUpper;
+        }
+        this.view = view;
+        age += seconds;
+        ui[root].shown = isOpen;
+        ui[words].text = shownWords(view.text, age);
+        ui[words].colour = black;
+    }
+
+    /// Over this place on the screen, but always whole on it and below the button at the top.
+    void place(Ui ui, Vec2 window, Vec2 speaker)
+    {
+        head = speaker;
+        const size = ui[root].size, half = size.x / 2 + 14, right = window.x / ui.unit;
+        ui[root].offset = Vec2(clamp(speaker.x / ui.unit, half, max(half, right - half)),
+            clamp((window.y - speaker.y) / ui.unit + 8, 60, max(60.0f, window.y / ui.unit - size.y - 100)));
+    }
+
+    void draw(Ui ui, ref FlatVertex[] paint) const
+    {
+        if (!isOpen)
+            return;
+        const place = ui.placeOf(root), one = (place.w - place.y) / ui[root].size.y;
+        const comes = min(1.0f, age / 0.12f), grows = (1 - comes) * 0.15f * (place.w - place.y);
+        const box = Vec4(place.x + grows * 3, place.y + grows, place.z - grows * 3, place.w - grows);
+        const bubble = Strip(box, 16 * one, 5 * one, 411);
+        // the tail: from the lower edge towards the head, never sideways out of the bubble
+        const foot = clamp(head.x + 40 * one, box.x + 60 * one, box.z - 60 * one);
+        const tip = Vec2(foot + clamp(head.x - foot, -70 * one, 70 * one), box.w + 30 * one);
+        const edge = 5 * one;
+        triangle(paint, Vec2(foot - 17 * one - edge * 1.6f, box.w - 6 * one), Vec2(foot + 17 * one + edge * 1.6f, box.w - 6 * one),
+            Vec2(tip.x, tip.y + edge * 2), black);
+        bubble.draw(paint, black, 0, 1, 5 * one);
+        bubble.draw(paint, paper);
+        triangle(paint, Vec2(foot - 17 * one, box.w - 8 * one), Vec2(foot + 17 * one, box.w - 8 * one), tip, paper);
+        const width = (46 + 14.5f * title.length) * one;
+        const strip = Strip(Vec4(box.x + 22 * one, box.y - 22 * one, box.x + 22 * one + width, box.y + 14 * one), 12 * one, 3 * one, 97);
+        strip.draw(paint, black, 0, 1, 4 * one);
+        strip.draw(paint, red);
+        strip.tear(paint, red, 1, 14 * one);
+        write(paint, title, Vec2(box.x + 40 * one, box.y - 4 * one), 21 * one, -1, paper, 53);
+        // a mark that more cannot come
+        if (shownWords(view.text, age).length == view.text.length)
+            triangle(paint, Vec2(box.z - 40 * one, box.w - 22 * one), Vec2(box.z - 22 * one, box.w - 22 * one), Vec2(box.z - 31 * one, box.w - 11 * one), red);
+    }
+}
+
+/// As much of a text as is there after so many seconds, always whole words.
+private string shownWords(string text, float seconds) pure nothrow @nogc @safe
+{
+    if (!(seconds * TalkWindow.wordsPerSecond < text.length))
+        return text;
+    auto left = 1 + cast(int)(seconds * TalkWindow.wordsPerSecond);
+    foreach (i, char letter; text)
+        if (letter == ' ' && --left == 0)
+            return text[0 .. i];
+    return text;
+}
+
+@safe unittest // 16 words a second: one at once, the second after 1/16 s, and all five long before a second
+{
+    enum text = "Small lights, but many. Look.";
+    assert(shownWords(text, 0) == "Small" && shownWords(text, 0.05) == "Small" && shownWords(text, 0.07) == "Small lights,");
+    assert(shownWords(text, 0.9) == text && shownWords(text, float.infinity) == text && shownWords("", 0) == "");
+}

@@ -252,7 +252,7 @@ text = A great blow that you can walk with. Sets off up to five marks: {1.damage
 
 [curse_chain]
 spell = curse_chain
-text = {1.damage} damage and a mark. Pulls the enemy to you.
+text = {1.damage} damage and a mark. Pulls the enemy to you. Ready again after {recharge}.
 
 [curse_sigil]
 spell = curse_sigil

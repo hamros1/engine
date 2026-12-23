@@ -194,7 +194,7 @@ final class Models
         foreach (ref other; world.units)
         {
             enemies += other.side != unit.side;
-            if (other.id != own && canSee(world, unit, other))
+            if (world.mode && other.id != own && canSee(world, unit, other))
                 (other.side == unit.side ? screen.friends : screen.enemies) ~= viewOf(world, other, unit);
         }
         foreach (ref other; world.units)
