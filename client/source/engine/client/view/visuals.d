@@ -347,8 +347,9 @@ final class Visuals
         {
             if (!v.fresh)
                 v.age += seconds * 1000;
-            const lifetime = v.row.kind == Kind.spikes ?
-                v.row.riseMs + v.row.durationMs + v.row.fallMs : v.row.durationMs;
+            if (v.row.kind == Kind.realm)
+                states.realms.hold(v.owner, v.row, points[v.owner.value - 1].feet, v.age);
+            const lifetime = v.row.kind == Kind.spikes ? v.row.riseMs + v.row.durationMs + v.row.fallMs : v.row.durationMs;
             if (v.age < lifetime)
                 active[kept++] = v;
         }

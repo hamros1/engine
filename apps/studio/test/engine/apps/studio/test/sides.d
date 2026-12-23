@@ -58,7 +58,6 @@ unittest // Two marks of five on the target are two charms, two of five pieces o
 {
     import engine.game.launch : trigger;
     import engine.game.unit : powerUnit;
-    import engine.game.wards : absorb;
     import std.math : abs;
 
     const looks = looksOf(Content.named("../..", "free").load!LookTables);
@@ -79,6 +78,7 @@ unittest // Two marks of five on the target are two charms, two of five pieces o
     w = duel(ClassId(12), 5, caster);
     assert(seen(w).look == SidesLook.mirrors && seen(w).share == 0);
     trigger(w, w.unit(one), SpellId(164), one);
-    trigger(w, w.unit(two), SpellId(55), one);
-    assert(seen(w).share > 0 && seen(w).share <= 1);
+    foreach (_; 0 .. 120)       // two seconds of blows into the shield
+        step(w, [Command(two, typeof(Command.action)(StartAttack(one)))]);
+    assert(seen(w).share > 0 && seen(w).share < 1);
 }

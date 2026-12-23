@@ -4,6 +4,7 @@ module engine.client.view.matter;
 
 import engine.client.view.attachments : Points;
 import engine.client.view.kits : Kind, KitEffectDef, Point;
+import signatures = engine.client.view.signatures;
 import engine.core.math : cross, dot, length, lerp, normalized, Vec3, Vec4;
 import engine.scene.effects : EffectVertex;
 import engine.scene.frame : Camera;
@@ -33,7 +34,7 @@ package Vec3 around(float angle) pure nothrow @nogc @safe
     return Vec3(cos(angle), sin(angle), 0);
 }
 
-private float smooth(float x) pure nothrow @nogc @safe
+package float smooth(float x) pure nothrow @nogc @safe
 {
     const t = clamp(x, 0f, 1f);
     return t * t * (3 - 2 * t);
@@ -46,14 +47,14 @@ struct Burst
     float ground = 0, age = 0, size = 1, light = 1;
     const(Vec3)[] path;                 /// of a smoke that follows somebody: where, and in births when
     const(Vec3)[] births;
-    const(Points)* body_;               /// of an afterimage
+    const(Points)* body_;               /// of an afterimage, and of whoever a signature is about
 }
 
 struct Matter
 {
     Camera camera;
     EffectVertex[] solid, loose;        /// solid is drawn first, since this pass writes no depth
-    private Vec3 core, edge;
+    package Vec3 core, edge;
 
     private void colours(const ref KitEffectDef row, float light)
     {
@@ -62,9 +63,11 @@ struct Matter
     }
 
     /// Lasts: around a body, at a place, or while a cast fills. Clock in seconds.
-    void standing(const ref KitEffectDef row, Vec3 at, Vec3 ground, float growth, float light, float fade, float clock, const(Points)* body_ = null)
+    void standing(const ref KitEffectDef row, Vec3 at, Vec3 ground, float growth, float light, float fade, float clock, const(Points)* body_ = null, const(Points)* other = null)
     {
         colours(row, light);
+        if (signatures.isSignature(row.kind))
+            return signatures.standing(this, row, at, ground, growth, fade, clock, other);
         switch (row.kind)
         {
             case Kind.rocks: circling(row, ground, growth, fade, clock); break;
@@ -91,6 +94,8 @@ struct Matter
         colours(row, b.light);
         const share = clamp(b.age / row.durationMs, 0f, 1f), seconds = b.age / 1000;
         const ground = Vec3(b.origin.x, b.origin.y, b.ground);
+        if (signatures.isSignature(row.kind))
+            return signatures.bursting(this, row, b, share);
         switch (row.kind)
         {
             case Kind.rocks: flying(row, b, seconds, share); break;
@@ -296,7 +301,7 @@ struct Matter
         }
     }
 
-    private void puff(Vec3 at, float diameter, Vec3 colour, float alpha)
+    package void puff(Vec3 at, float diameter, Vec3 colour, float alpha)
     {
         enum sides = 12;
         if (alpha <= 0.005f)
@@ -318,7 +323,7 @@ struct Matter
         }
     }
 
-    private void tongue(Vec3 at, float width, float height, uint seed, float clock)
+    package void tongue(Vec3 at, float width, float height, uint seed, float clock)
     {
         const beat = clock * 11 + seed * 2.1f;
         const high = height * (0.7f + 0.2f * sin(beat) + 0.15f * chance(seed, 27));
@@ -475,7 +480,7 @@ struct Matter
 
     // Triangles
 
-    private static EffectVertex vertex(Vec3 at, Vec3 colour, float alpha) pure nothrow @nogc @safe
+    package static EffectVertex vertex(Vec3 at, Vec3 colour, float alpha) pure nothrow @nogc @safe
     {
         return EffectVertex(at, Vec4(colour.x, colour.y, colour.z, alpha));
     }

@@ -1584,3 +1584,96 @@ freezeMs = 30
 shakeMs = 200
 shakeYards = 0.09
 shakeHz = 20
+
+# One signature for each of eight specs, agreed on 23 December 2026: PLANS section 37 D. Ours
+
+[execute_lines]
+id = 433
+freezeMs = 170
+shakeMs = 420
+shakeYards = 0.2
+shakeHz = 14
+blackMs = 120
+openBlackMs = 150
+widen = 12
+widenMs = 700
+
+[command_wind]
+id = 434
+closer = 12
+
+[command_word]
+id = 435
+blackMs = 130
+shakeMs = 520
+shakeYards = 0.2
+shakeHz = 22
+widen = 14
+widenMs = 520
+
+[detonate_wind]
+id = 436
+closer = 10
+
+[detonate_burst]
+id = 437
+freezeMs = 130
+shakeMs = 480
+shakeYards = 0.2
+shakeHz = 16
+blackMs = 110
+openBlackMs = 150
+widen = 12
+widenMs = 460
+
+[meteor_wind]
+id = 438
+closer = -14
+
+[meteor_shade]
+id = 439
+
+[push_turn]
+id = 440
+blackMs = 150
+widen = 16
+widenMs = 520
+shakeMs = 300
+shakeYards = 0.12
+shakeHz = 20
+
+[overload_wire]
+id = 441
+shakeMs = 420
+shakeYards = 0.12
+shakeHz = 34
+
+[overload_break]
+id = 442
+freezeMs = 140
+shakeMs = 360
+shakeYards = 0.16
+shakeHz = 26
+
+[beam_split]
+id = 443
+closer = 18
+
+[beam_loose]
+id = 444
+shakeMs = 420
+shakeYards = 0.16
+shakeHz = 18
+widen = 16
+widenMs = 520
+
+[regrow_wind]
+id = 445
+closer = 10
+
+[regrow_shell]
+id = 446
+shakeMs = 260
+shakeYards = 0.07
+shakeHz = 14
+forAll = true

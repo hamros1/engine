@@ -84,7 +84,7 @@ package void drawMirrors(ref FlatVertex[] paint, const ref Beside view, Vec4 box
     foreach (i, o; view.open)
     {
         const seed = 900 + cast(uint) i * 41, middle = hung(i, view.open.length, box, side, view.sways(i)), turn = side * (0.5f - 0.3f * i) + 0.04f * view.sways(i + 2);
-        const down = Vec2(-sin(turn), cos(turn)), across = Vec2(down.y, -down.x), tall = high * (0.14f + 0.03f * chance(seed)), broad = tall * 0.5f;
+        const down = Vec2(-sin(turn), cos(turn)), across = Vec2(down.y, -down.x), tall = high * (0.155f + 0.035f * chance(seed)), broad = tall * 0.78f;
         Vec2 on(float x, float y) { return middle + across * (x * broad) + down * (y * tall); }
         const Vec2[5] rim = [on(-0.5f, -0.8f), on(0.25f, -1.1f), on(1, -0.3f), on(0.45f, 1), on(-0.95f, 0.35f)];
         if (o > 0.9f)                   // what it holds breaks out of it

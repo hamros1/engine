@@ -2005,6 +2005,8 @@ Standing takes the place of Rooted, and Empty is new. Unturned, the pairs of vow
 
 All drawn by code. While you are awakened, the picture of every spec doubles in size and burns in its own colour.
 
+**Built, to be played.** For nobody but the player, like the fins and the blade.
+
 ### D. One signature ability for each of the eight thin specs
 
 Its own body movement, camera and effect from wind-up to aftermath, made for this ability and used by no other. When it hits and what it does stay the same.
@@ -2019,6 +2021,8 @@ Its own body movement, camera and effect from wind-up to aftermath, made for thi
 | Machine, caster | **Overload** | The world becomes green wire for a blink, and the enemy's outline breaks |
 | Living weapon, caster | **Beam** | The chest splits open, the light is sucked in, then it fires |
 | Living weapon, healer | **Regrow** | Flesh closes over the friend and bursts off again, whole |
+
+**Built, to be played.** Each has a kind of shape in `kit_effects` that no other ability uses: `passing`, `maw`, `torn`, `sky` with `shade`, `turning`, `broken` with the art style `wire`, `split` and `cocoon`. The body has its own clip and its own bend for each (`spell_motions`, `body_strains`). Chosen while building: the mouth of Command opens above the head, since the camera stands behind the caster; Death Point also shows the walk past, because it is the same button; the numbers appear when the blow lands, as before, and the lines of Execute after that.
 
 ### Order and new names
 

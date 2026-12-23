@@ -34,8 +34,8 @@ flinch = flinchFighting
 
 [living_weapon_beam]
 spell = living_weapon_beam
-aim = pushBoth
-launch = strikeShove
+aim = aimWide
+launch = castWide
 flinch = flinchCritical
 
 [living_weapon_burst]
@@ -155,7 +155,8 @@ launch = castPalm
 
 [machine_overload]
 spell = machine_overload
-launch = strikeDouble
+aim = aimAround
+launch = launchAtOne
 flinch = flinchCritical
 
 [machine_glitch]
@@ -195,7 +196,8 @@ flinch = flinchFighting
 
 [curse_execute]
 spell = curse_execute
-launch = strikeHew
+aim = aimKneel
+launch = strikeDash
 flinch = flinchCritical
 
 [curse_chain]
@@ -226,7 +228,8 @@ flinch = flinchFighting
 
 [curse_detonate]
 spell = curse_detonate
-launch = castClutch
+aim = channelAtOne
+launch = castBurst
 flinch = flinchCritical
 
 [curse_circle]
@@ -332,7 +335,7 @@ launch = launchAtOne
 
 [psychic_push]
 spell = psychic_push
-launch = strikeShove
+launch = castShield
 flinch = flinchThrown
 
 [psychic_dome]
@@ -521,7 +524,7 @@ launch = castBurst
 [psychic_meteor]
 spell = psychic_meteor
 aim = raiseHand
-launch = strikeSmash
+launch = strikeOverhead
 
 [psychic_gravity]
 spell = psychic_gravity
@@ -652,8 +655,8 @@ launch = strikeDouble
 
 [living_weapon_regrow]
 spell = living_weapon_regrow
-aim = aimAtOne
-launch = pushBoth
+aim = aimKneel
+launch = castDig
 
 [living_weapon_feeding_shot]
 spell = living_weapon_feeding_shot
@@ -693,7 +696,8 @@ flinch = flinchCritical
 
 [curse_command]
 spell = curse_command
-launch = castPalm
+aim = channelAround
+launch = launchAround
 
 [curse_command_now]
 spell = curse_command_now

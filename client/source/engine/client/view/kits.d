@@ -41,7 +41,9 @@ enum Kind { glow, ray, flash, fragments, trail, sweep, crystal, spikes, tendrils
     rays,                                                               /// light that breaks out of a body to all sides
     lash, drill,                                                        /// both forearms are this instead of what they carry
 
-    rocks, smoke, flames, cracks, wave, orb, bolts, afterimage, falling,  /// these are in matter.d
+    rocks, smoke, flames, cracks, wave, orb, bolts,                     /// these are in matter.d
+    passing, maw, torn, sky, shade, turning, broken, split, cocoon,     /// each belongs to one ability alone: signatures.d
+    afterimage, falling,
 
     jet, stilt, charm, gust,                                            /// what a foot finds in the air: footing.d
     beast,                                                              /// runs over the ground after somebody: beast.d

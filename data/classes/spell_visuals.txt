@@ -1,8 +1,8 @@
 # Aim, launch and flight start on the caster. Impact, tick and state belong to the target.
 [living_weapon_beam]
 spell = living_weapon_beam
-aim = beam_aim
-launch = beam_launch
+aim = beam_split
+launch = beam_loose
 impact = beam_impact
 
 [living_weapon_impale]
@@ -204,7 +204,8 @@ state = virus_state
 [machine_overload]
 spell = machine_overload
 aim = overload_aim
-impact = overload_impact
+impact = overload_break
+launch = overload_wire
 
 [machine_overload_burst]
 spell = machine_overload_burst
@@ -256,7 +257,7 @@ impact = cut_impact
 spell = curse_execute
 aim = execute_aim
 launch = execute_launch
-impact = execute_impact
+impact = execute_lines
 
 [curse_chain]
 spell = curse_chain
@@ -295,8 +296,8 @@ impact = hex_impact
 
 [curse_detonate]
 spell = curse_detonate
-aim = detonate_aim
-impact = detonate_impact
+aim = detonate_wind
+impact = detonate_burst
 
 [curse_circle]
 spell = curse_circle
@@ -410,6 +411,7 @@ impact = cleanse_impact
 [psychic_push]
 spell = psychic_push
 impact = throw_impact
+launch = push_turn
 
 [psychic_dome]
 spell = psychic_dome
@@ -672,8 +674,8 @@ ground = decoy_doll
 
 [psychic_meteor]
 spell = psychic_meteor
-aim = debris_aim
-ground = meteor_place
+aim = meteor_wind
+ground = meteor_shade
 
 [psychic_meteor_fall]
 spell = psychic_meteor_fall
@@ -837,8 +839,8 @@ tick = soul_thread_tick
 
 [living_weapon_regrow]
 spell = living_weapon_regrow
-aim = graft_aim
-impact = offered_arm_impact
+aim = regrow_wind
+impact = regrow_shell
 
 [living_weapon_feeding_shot]
 spell = living_weapon_feeding_shot
@@ -883,8 +885,8 @@ impact = line_impact
 
 [curse_command]
 spell = curse_command
-aim = detonate_aim
-launch = command_launch
+aim = command_wind
+launch = command_word
 
 [curse_command_now]
 spell = curse_command_now

@@ -10,3 +10,15 @@ wallShade = 158, 142, 146
 skyLow = 104, 44, 104
 skyHigh = 40, 18, 62
 glow = 67, 224, 181
+
+# A world of wire: Overload. Ours
+[wire]
+id = 2
+ground = 2, 14, 8
+groundShade = 0, 6, 4
+line = 70, 255, 150
+wall = 4, 26, 16
+wallShade = 0, 12, 8
+skyLow = 0, 20, 12
+skyHigh = 0, 4, 4
+glow = 110, 255, 170

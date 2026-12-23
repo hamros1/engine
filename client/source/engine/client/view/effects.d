@@ -4,6 +4,7 @@ module engine.client.view.effects;
 import engine.client.view.footing : Footing;
 import engine.client.view.matter : Burst, isMatter, Matter;
 import engine.client.view.outbreak : shine;
+import engine.client.view.signatures : isSignature;
 import engine.client.view.solids : Solids;
 import engine.client.view.sweep : sample, sweep;
 import engine.client.view.shapes : bodyShape, crystal, ring;
@@ -41,9 +42,9 @@ private void locate(ref Visual v, const Points owner, const Points other)
         v.direction = v.row.point == Point.feet ? Vec3(0, 0, 1) : normalized(v.origin - other.chest, Vec3(1, 0, 0));
         if (isNaN(v.ground))
             v.ground = owner.feet.z;
-        if (v.row.kind == Kind.afterimage)
+        if (v.row.kind == Kind.afterimage || v.row.kind.isSignature)
         {
-            v.body_ = [owner];
+            v.body_ = [v.row.kind == Kind.passing ? other : owner];
             v.body_[0].pose = null;
             v.body_[0].plates = null;
         }
@@ -76,7 +77,7 @@ EffectVertex[] drawEffects(Visuals visuals, const Camera camera)
             if (row.kit == aim.kit && (!row.darkMs || aim.left > row.darkMs))
             {
                 if (row.kind.isMatter)
-                    matter.standing(row, anchor(visuals.points[i], row.point), visuals.points[i].feet, aim.progress, 1, 1, visuals.clock, &visuals.points[i]);
+                    matter.standing(row, anchor(visuals.points[i], row.point), visuals.points[i].feet, aim.progress, 1, 1, visuals.clock, &visuals.points[i], aim.target ? &visuals.points[aim.target.value - 1] : null);
                 else if (row.kind != Kind.whip)
                     paint.charge(row, visuals.points[i], aim.progress);
                 else if (aim.target)     // a line that creeps to whom it is meant for
@@ -251,6 +252,7 @@ private struct Paint
                     disc(v.path[i], width * share, sqrt(fade * share));
                 }
                 break;
+            case Kind.passing, Kind.maw, Kind.torn, Kind.sky, Kind.shade, Kind.turning, Kind.broken, Kind.split, Kind.cocoon:
             case Kind.rays:
             case Kind.tendrils:
             case Kind.lash:

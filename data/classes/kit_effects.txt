@@ -8655,3 +8655,404 @@ spread = 80
 length = 0.3
 width = 0.05
 durationMs = 320
+
+# The signatures. Each kind of the new ones belongs to one ability alone. Ours
+
+[execute_lines_1]
+kit = execute_lines
+kind = passing
+point = chest
+colour = 6, 0, 10
+edgeColour = 200, 60, 255
+count = 9
+length = 3.4
+width = 0.55
+travel = 3.2
+durationMs = 1500
+
+[execute_lines_2]
+kit = execute_lines
+kind = flash
+point = chest
+colour = 210, 120, 255
+edgeColour = 90, 10, 160
+startSize = 2.4
+durationMs = 240
+
+[command_wind_1]
+kit = command_wind
+kind = maw
+point = feet
+colour = 244, 234, 206
+edgeColour = 168, 22, 60
+count = 9
+startSize = 2.0
+length = 1.0
+width = 0.62
+clearance = 3.3
+
+[command_word_1]
+kit = command_word
+kind = maw
+point = chest
+colour = 244, 234, 206
+edgeColour = 168, 22, 60
+count = 9
+startSize = 2.0
+length = 1.0
+width = 0.62
+clearance = 3.3
+durationMs = 760
+
+[command_word_2]
+kit = command_word
+kind = wave
+point = head
+colour = 8, 0, 6
+edgeColour = 230, 0, 34
+count = 5
+startSize = 0.6
+endSize = 8
+width = 0.6
+travel = 9
+durationMs = 520
+
+[command_word_3]
+kit = command_word
+kind = smoke
+point = feet
+colour = 178, 166, 148
+edgeColour = 92, 84, 76
+count = 14
+startSize = 0.6
+endSize = 2.4
+speed = 13
+travel = 0.8
+durationMs = 800
+
+[detonate_wind_1]
+kit = detonate_wind
+kind = torn
+point = chest
+colour = 240, 226, 186
+edgeColour = 196, 10, 44
+count = 5
+startSize = 2.1
+length = 0.6
+width = 0.56
+
+[detonate_wind_2]
+kit = detonate_wind
+kind = flames
+point = mainHand
+colour = 8, 0, 6
+edgeColour = 230, 0, 34
+count = 5
+length = 0.9
+width = 0.24
+clearance = 0.08
+
+[detonate_burst_1]
+kit = detonate_burst
+kind = torn
+point = chest
+colour = 240, 226, 186
+edgeColour = 196, 10, 44
+count = 5
+startSize = 2.1
+length = 0.6
+width = 0.56
+speed = 16
+durationMs = 700
+
+[detonate_burst_2]
+kit = detonate_burst
+kind = bolts
+point = chest
+colour = 8, 0, 6
+edgeColour = 230, 0, 34
+count = 22
+length = 4.6
+width = 0.1
+durationMs = 460
+
+[detonate_burst_3]
+kit = detonate_burst
+kind = wave
+point = feet
+colour = 8, 0, 6
+edgeColour = 230, 0, 34
+startSize = 1
+speed = 20
+length = 1.6
+width = 2
+durationMs = 420
+
+[detonate_burst_4]
+kit = detonate_burst
+kind = smoke
+point = chest
+colour = 30, 16, 40
+edgeColour = 14, 6, 20
+count = 14
+startSize = 0.7
+endSize = 2.6
+speed = 8
+travel = 1.2
+durationMs = 900
+
+[meteor_wind_1]
+kit = meteor_wind
+kind = sky
+point = mainHand
+colour = 226, 214, 255
+edgeColour = 58, 44, 92
+count = 9
+length = 7
+travel = 11
+endSize = 4.2
+
+[meteor_wind_2]
+kit = meteor_wind
+kind = rocks
+point = feet
+colour = 176, 164, 150
+edgeColour = 62, 56, 52
+count = 10
+startSize = 0.4
+length = 2.4
+travel = 3
+
+[meteor_shade_1]
+kit = meteor_shade
+kind = shade
+point = feet
+colour = 30, 16, 40
+edgeColour = 14, 6, 20
+length = 6.6
+
+[meteor_shade_2]
+kit = meteor_shade
+kind = falling
+point = feet
+colour = 176, 164, 150
+edgeColour = 62, 56, 52
+count = 1
+startSize = 6.2
+length = 0.2
+travel = 30
+
+[meteor_place_1_shade]
+kit = meteor_shade
+kind = falling
+point = feet
+colour = 255, 150, 70
+edgeColour = 74, 30, 24
+count = 5
+startSize = 2.6
+length = 4.4
+travel = 24
+
+[meteor_place_2_shade]
+kit = meteor_shade
+kind = cracks
+point = feet
+colour = 255, 190, 96
+edgeColour = 120, 40, 22
+count = 12
+length = 5
+width = 0.2
+startSize = 0.3
+
+[push_turn_1]
+kit = push_turn
+kind = turning
+point = chest
+colour = 246, 248, 255
+edgeColour = 150, 110, 235
+count = 22
+length = 4.2
+startSize = 5
+width = 0.17
+travel = 16
+durationMs = 640
+
+[push_turn_2]
+kit = push_turn
+kind = wave
+point = chest
+colour = 246, 248, 255
+edgeColour = 150, 110, 235
+count = 2
+startSize = 0.6
+endSize = 5
+width = 0.4
+travel = -2
+durationMs = 420
+
+[overload_wire_realm]
+kit = overload_wire
+kind = realm
+point = feet
+style = wire
+endSize = 130
+riseMs = 60
+fallMs = 90
+durationMs = 340
+
+[overload_break_1]
+kit = overload_break
+kind = broken
+point = chest
+colour = 110, 255, 170
+edgeColour = 0, 160, 90
+count = 14
+startSize = 1.8
+width = 0.12
+travel = 2.2
+durationMs = 760
+
+[overload_break_2]
+kit = overload_break
+kind = bolts
+point = chest
+colour = 110, 255, 170
+edgeColour = 0, 160, 90
+count = 16
+length = 3.4
+width = 0.08
+durationMs = 380
+
+[overload_break_3]
+kit = overload_break
+kind = flash
+point = chest
+colour = 110, 255, 170
+edgeColour = 0, 160, 90
+startSize = 2.6
+durationMs = 260
+
+[beam_split_1]
+kit = beam_split
+kind = split
+point = chest
+colour = 221, 247, 255
+edgeColour = 214, 24, 52
+count = 26
+length = 0.95
+width = 0.95
+travel = 5.5
+
+[beam_split_2]
+kit = beam_split
+kind = smoke
+point = feet
+colour = 221, 247, 255
+edgeColour = 105, 207, 255
+count = 10
+startSize = 0.3
+endSize = 0.9
+travel = 1.4
+clearance = 1.1
+durationMs = 700
+
+[beam_loose_1]
+kit = beam_loose
+kind = ray
+point = chest
+colour = 221, 247, 255
+edgeColour = 105, 207, 255
+width = 1.5
+durationMs = 520
+
+[beam_loose_2]
+kit = beam_loose
+kind = split
+point = chest
+colour = 221, 247, 255
+edgeColour = 214, 24, 52
+count = 0
+length = 0.95
+width = 0.95
+durationMs = 620
+
+[beam_loose_3]
+kit = beam_loose
+kind = wave
+point = chest
+colour = 221, 247, 255
+edgeColour = 105, 207, 255
+count = 5
+startSize = 0.8
+endSize = 4.4
+width = 0.4
+travel = -7
+durationMs = 460
+
+[beam_loose_4]
+kit = beam_loose
+kind = smoke
+point = feet
+colour = 178, 166, 148
+edgeColour = 92, 84, 76
+count = 14
+startSize = 0.6
+endSize = 2.4
+speed = 12
+travel = 0.8
+durationMs = 900
+
+[regrow_wind_1]
+kit = regrow_wind
+kind = flames
+point = mainArm
+colour = 226, 104, 112
+edgeColour = 132, 18, 48
+count = 6
+length = 0.7
+width = 0.2
+clearance = 0.16
+
+[regrow_wind_2]
+kit = regrow_wind
+kind = glow
+point = mainHand
+colour = 190, 255, 220
+edgeColour = 20, 130, 90
+startSize = 0.2
+endSize = 0.8
+
+[regrow_shell_1]
+kit = regrow_shell
+kind = cocoon
+point = chest
+colour = 226, 104, 112
+edgeColour = 132, 18, 48
+count = 9
+length = 2.7
+startSize = 0.95
+width = 0.42
+speed = 8
+durationMs = 1150
+
+[regrow_shell_2]
+kit = regrow_shell
+kind = flash
+point = chest
+colour = 190, 255, 220
+edgeColour = 20, 130, 90
+startSize = 1.4
+durationMs = 240
+
+# Death Point is the same button
+[point_impact_passing]
+kit = point_impact
+kind = passing
+point = chest
+colour = 6, 0, 10
+edgeColour = 200, 60, 255
+count = 9
+length = 3.4
+width = 0.55
+travel = 3.2
+durationMs = 1500
