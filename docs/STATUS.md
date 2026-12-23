@@ -236,6 +236,8 @@ Both make their tables themselves. Copies by hand: `server/schema/backup.sh FILE
 **Walk in it together, and go from there into a match.** Each line in its own terminal, after `dub --skip-registry=all build --build=release` in `apps/auth`, `apps/server` and `apps/studio`. `auth` comes first: it makes the key that the server needs. **New account** in the first window: the mail with the code is a file in `local/auth/mail/`. "Stay logged in" is one file for the whole folder, `local/session.txt`, so with two windows on one computer say no to it in both. You come to the village.
 When two have pressed **FIND A MATCH** at the top, both go to the arena, and 10 s after the end back to the village. **One alone** gets a computer player after 15 s. **Right click** on somebody with a red name, from close by, to talk. `--loss` simulates 100 ms each way and 2% loss:
 
+**Alone, all three at once:** `tools/play.sh` (also with `--loss`). It stops the servers when the game is closed; what they say is in `local/play/`.
+
 ```sh
 apps/auth/auth
 apps/server/server --all
