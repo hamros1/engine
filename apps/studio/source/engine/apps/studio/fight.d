@@ -29,7 +29,7 @@ import wire = engine.protocol.messages;
 import engine.game.control : moveOf, MoveInput, OwnState, predict;
 import engine.game.defs : SpellId, Stat;
 import engine.game.events;
-import engine.game.rounds : isBreak, isBroughtBack;
+import engine.game.rounds : isBreak, isBroughtBack, isPause;
 import engine.game.rules : Rules;
 import engine.game.step : Command, step;
 import engine.game.unit : Body, Medium, Unit, UnitId;
@@ -313,8 +313,9 @@ final class Fight
         if (!world.rounds.number)
             return;
         const phase = world.ended ? wire.MatchPhase.over : isBreak(world) ? wire.MatchPhase.waiting : wire.MatchPhase.running;
-        if (phase != standing.phase || world.rounds.begins.number != standing.begins)
-            standing = wire.MatchState(phase: phase, startsInMs: phase == wire.MatchPhase.waiting ? cast(ushort) toMs(world.rounds.begins - world.now) : ushort(0),
+        const counts = phase == wire.MatchPhase.waiting && !isPause(world);
+        if (phase != standing.phase || world.rounds.begins.number != standing.begins || counts != (standing.startsInMs > 0))
+            standing = wire.MatchState(phase: phase, startsInMs: counts ? cast(ushort) toMs(world.rounds.begins - world.now) : ushort(0),
                 begins: cast(uint) world.rounds.begins.number);
         if (countDown.show(standing, world.now.number * 1000.0 / ticksPerSecond, play.presentation))
             play.changed();             // whoever is selected is attacked, as when a match begins on the server

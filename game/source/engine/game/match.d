@@ -4,7 +4,7 @@ module engine.game.match;
 import engine.core.time : fromMs, Tick;
 import engine.game.defs : MatchEnd;
 import engine.game.events : MatchEnded;
-import engine.game.rounds : beginBreak, hasCreature, modeOf, winRound;
+import engine.game.rounds : beginBreak, hasCreature, isPause, leader, modeOf, winRound;
 import engine.game.world : Verdict, World;
 import std.algorithm : canFind, count, countUntil;
 
@@ -59,21 +59,22 @@ private void updateGoals(World world) @safe
 }
 
 /// The last side with a living unit wins, the match or a round of it. Any number of sides, and of units on each. If nobody is left, nobody has won the
-/// round, and it is played again. The time runs on in the breaks. When it is up nobody wins, whoever has won more rounds so far.
+/// round, and it is played again. Between rounds nobody wins one, until everybody is back. The time runs on there too, and when it is up whoever has won
+/// most rounds wins the match.
 private void updateLastSide(World world) @safe
 {
     ubyte[] living;
     foreach (ref unit; world.units)
         if (unit.alive && !living.canFind(unit.side))
             living ~= unit.side;
-    const late = isTimeUp(world);
-    if (living.length > 1 && !late)
+    const late = isTimeUp(world), pauses = isPause(world);
+    if (!late && (pauses || living.length > 1))
         return dampen(world);
-    if (world.rounds.number && !(living.length == 1 && winRound(world, living[0])))
+    if (world.rounds.number && !(!pauses && living.length == 1 && winRound(world, living[0])))
     {
         if (!late)
             return beginBreak(world);
-        living = null;
+        living = leader(world);
     }
     world.ended = true;
     if (living.length == 1)

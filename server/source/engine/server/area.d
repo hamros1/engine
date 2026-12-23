@@ -298,10 +298,15 @@ final class Area
         const matchChanged = score.record(world, events) || starts || world.mode && phase != phaseOf(world);
         const match = score.state(world);
         foreach (i, ref player; observing.players)
-            if (player.present && isBroughtBack(world))
-                enter(world.units[i].id);       // nothing that they knew still holds, as if they had been away
-            else if (player.present)
-                observing.tell(world.units[i].id, events, matchChanged, match);
+        {
+            if (!player.present)
+                continue;
+            const who = world.units[i].id, anew = isBroughtBack(world);
+            if (anew)
+                enter(who);                     // nothing that they knew still holds, as if they had been away
+            if (!anew || world.ended)           // no step comes after the last, and only this one can still say where they stand
+                observing.tell(who, events, matchChanged, match);
+        }
     }
 
     private void ask(T)(UnitId who, T action)

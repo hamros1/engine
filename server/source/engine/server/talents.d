@@ -4,10 +4,9 @@ module engine.server.talents;
 import engine.game.defs : TalentId;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
-import engine.game.rounds : isBreak;
 import engine.game.talents : onOffer;
 import engine.protocol : Offer, Talents;
-import engine.server.translate : fitting, idOf, msUntil;
+import engine.server.translate : idOf;
 import std.algorithm : map;
 import std.array : array;
 
@@ -57,8 +56,7 @@ package struct OfferNews
             if (old && *old == now)
                 continue;
             told[row.id.value] = now.dup;
-            news ~= Offer(cast(uint) world.now.number, row.id.value,
-                now.length && isBreak(world) ? fitting!ushort(msUntil(world.rounds.begins, world.now)) : ushort(0), now.dup);
+            news ~= Offer(cast(uint) world.now.number, row.id.value, now.dup);
         }
         return news;
     }

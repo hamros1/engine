@@ -65,6 +65,12 @@ package struct UnitFrame
             ui[dead].shown = !view.alive;
     }
 
+    /// The spell of the vow that the pointer is on, or 0.
+    uint vowUnder(const Ui ui, float[2] pointer) const
+    {
+        return unit.there ? vows.under(ui, pointer) : 0;
+    }
+
     /// Whoever comes next, or comes back, has not been struck.
     void forget()
     {

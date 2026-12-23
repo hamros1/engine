@@ -26,7 +26,7 @@ package Tables even(Tables tables, bool misses = false)
 package Tables oneFight(Tables tables, bool deals = false)
 {
     foreach (ref row; tables.matchModes)
-        row.roundsToWin = row.breakMs = 0;
+        row.roundsToWin = row.breakMs = row.pauseMs = 0;
     if (!deals)
         foreach (ref row; tables.talentRows)
         {

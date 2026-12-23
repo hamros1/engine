@@ -44,6 +44,11 @@ package struct Cards
         return number < count ? cards[number].view.talent : 0;
     }
 
+    bool isTaken(size_t number) const
+    {
+        return number < count && cards[number].view.taken;
+    }
+
     bool find(WidgetId clicked, out size_t number) const
     {
         foreach (i, ref card; cards[0 .. count])

@@ -36,7 +36,7 @@ private enum harden = SpellId(62), dash = SpellId(70);
 private enum rooted = SpellId(190), open_ = SpellId(191), late = SpellId(192), kept = SpellId(193), blood = SpellId(194);
 
 /// The rows as they are, only without the few percent by which hits differ.
-private World arena(ulong seed = 1, ClassId first = melee, ClassId second = caster)
+package World arena(ulong seed = 1, ClassId first = melee, ClassId second = caster)
 {
     const content = Content.named("../..", "free");
     auto tables = content.load!Tables;
@@ -48,22 +48,30 @@ private World arena(ulong seed = 1, ClassId first = melee, ClassId second = cast
     return w;
 }
 
-private void run(World w, int steps, const Command[] commands...)
+package void run(World w, int steps, const Command[] commands...)
 {
     foreach (i; 0 .. steps)
         step(w, i ? null : commands);
 }
 
 /// To the last step of the break.
-private void await(World w, const Command[] commands...)
+package void await(World w, const Command[] commands...)
 {
     step(w, commands);
     while (w.now < w.rounds.begins)
         step(w, null);
 }
 
+/// To the end of the pause and one step further, which brings everybody back.
+package void comeBack(World w)
+{
+    do
+        step(w, null);
+    while (!isBroughtBack(w));
+}
+
 /// One dies in this step.
-private void fall(World w, UnitId[] those...)
+package void fall(World w, UnitId[] those...)
 {
     foreach (who; those)
     {
@@ -111,7 +119,7 @@ unittest // An ordinary talent chosen in the break is a plan that can change, an
     assert(w.unit(one).talents == [TalentId(24)] && !w.unit(one).planned.length);
 }
 
-unittest // Whoever wins a round gets it, and 480 steps later everybody is as at the start. Two rounds are the match.
+unittest // Whoever wins a round gets it, and after 2 s and 8 s, 600 steps, the next one begins with everybody as at the start. Two rounds are the match.
 {
     auto w = arena;
     const fresh = w.unit(one).health, theirs = w.unit(two).health;
@@ -129,10 +137,10 @@ unittest // Whoever wins a round gets it, and 480 steps later everybody is as at
     assert(w.unit(one).hasFought && w.unit(two).hasFought && w.unit(one).inCombat);
     const ends = w.now + Ticks(1);
     fall(w, two);
-    assert(!w.ended && w.rounds.won == [1] && w.rounds.number == 2 && w.rounds.begins == ends + Ticks(480));
+    assert(!w.ended && w.rounds.won == [1] && w.rounds.number == 2 && w.rounds.begins == ends + Ticks(600));
     assert(!w.unit(two).alive && w.unit(one).health < fresh && isBreak(w) && !isBroughtBack(w));       // everybody saw it
-    step(w, null);
-    assert(isBroughtBack(w) && w.unit(two).alive && w.unit(one).health == fresh && w.unit(two).health == theirs);
+    comeBack(w);
+    assert(w.now == ends + Ticks(121) && w.unit(two).alive && w.unit(one).health == fresh && w.unit(two).health == theirs);
     foreach (who; [one, two])
     {
         const unit = &w.unit(who);
@@ -145,7 +153,7 @@ unittest // Whoever wins a round gets it, and 480 steps later everybody is as at
     step(w, null);
     assert(!isBroughtBack(w));
     await(w);
-    assert(w.now == ends + Ticks(480));
+    assert(w.now == ends + Ticks(600));
     step(w, [use(one, slash), order(one, StopAttack())]);
     assert(w.unit(two).health == theirs - 9360);
     fall(w, one);
@@ -167,14 +175,14 @@ unittest // Both fall in one step: nobody has won, the same round is played agai
     assert(w.unit(one).talents == [card] && !w.unit(two).talents.length);
     fall(w, one, two);
     assert(!w.ended && w.rounds.number == 1 && !w.rounds.won.length && isBreak(w));
-    step(w, null);
+    comeBack(w);
     assert(w.unit(one).alive && w.unit(two).alive && !onOffer(w, w.unit(one), vows).length && !onOffer(w, w.unit(two), vows).length);
     await(w);
     step(w, null);
     assert(!isBreak(w) && w.unit(one).talents == [card]);
 }
 
-unittest // The 25 minutes, 90,000 steps, run on. In a break or in a round: when they are over nobody wins, although one is ahead.
+unittest // The 25 minutes, 90,000 steps, run on. In a break or in a round: when they are over whoever is ahead has won.
 {
     foreach (between; [false, true])
     {
@@ -182,7 +190,7 @@ unittest // The 25 minutes, 90,000 steps, run on. In a break or in a round: when
         await(w);
         step(w, null);
         fall(w, two);
-        step(w, null);
+        comeBack(w);
         w.now = Tick(89_990);
         w.rounds.begins = Tick(between ? 90_300 : 89_800);
         while (w.now.number < 89_999)
@@ -190,7 +198,7 @@ unittest // The 25 minutes, 90,000 steps, run on. In a break or in a round: when
         assert(!w.ended && isBreak(w) == between);
         step(w, null);
         assert(w.ended && w.rounds.won == [1]);
-        assert(w.events.any!(event => event.match!((const MatchEnded end) => end.draw, (const _) => false)));
+        assert(w.events.any!(event => event.match!((const MatchEnded end) => !end.draw && end.winner == 0, (const _) => false)));
     }
 }
 
@@ -213,7 +221,7 @@ unittest // The same three for both, never one that somebody has: 3 of 4, then 3
         step(w, null);
         assert(!mine.length && whyNotChoose(w, w.unit(two), first[0]) == ChoiceFailure.closed);
         fall(w, two);
-        step(w, null);
+        comeBack(w);
         const second = mine;
         assert(second.length == 3 && !second.canFind(first[0]) && w.unit(two).offered.length == 3);
         // who has nothing yet is dealt in the same order
@@ -226,7 +234,7 @@ unittest // The same three for both, never one that somebody has: 3 of 4, then 3
         step(w, null);
         assert(w.unit(one).talents == [first[0], second[2]]);
         fall(w, one);
-        step(w, null);
+        comeBack(w);
         assert(mine.length == 2 && w.unit(two).offered.length == 3);
         await(w, order(one, ChooseTalent(mine[1])));
         step(w, null);
@@ -334,7 +342,7 @@ unittest // Healing gets weaker from 90 s of each round on, step 5400, and is wh
         assert(has(w, one, dampened) && has(w, two, dampened));
         fall(w, two);
         if (!round)
-            step(w, null);
+            comeBack(w);
         assert(round || !has(w, one, dampened));
     }
 }
@@ -397,6 +405,7 @@ unittest // Rounds need a last side to win them and a break, and what is dealt i
     refused((ref tables) { tables.matchModes[0].breakMs = 0; });
     refused((ref tables) { tables.matchModes[0].breakMs = 70_000; });
     refused((ref tables) { tables.matchModes[0].roundsToWin = 0; });
+    refused((ref tables) { tables.matchModes[0].roundsToWin = 0; tables.matchModes[0].breakMs = 0; });     // the pause is left
     refused((ref tables) { tables.matchModes[0].ends = MatchEnd.goals; });
     refused((ref tables) { tables.talentRows[3].offers = 0; });
     refused((ref tables) { tables.talentRows[3].moment = ChoiceMoment.once; });

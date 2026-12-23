@@ -63,7 +63,7 @@ private void verify(T)(T message) pure @safe
         OpenCooldowns(24, 22, [Cooldown(55, 9000, 1, 0)]),
         SeekMatch(true),
         Talk(7), TalkPage(25, 7, 3),
-        Offer(26, 4, 7_983, [13, 16, 14])
+        Offer(26, 4, [13, 16, 14])
     );
     static assert(samples.length == Messages.length);
     static foreach (i, T; Messages)
@@ -100,7 +100,7 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
 @safe pure unittest // Fixed-width fields with no padding, and a one-byte count for nested inputs.
 {
     golden(Cooldowns(3, [], 1216), [3, 0, 0, 0, 0, 0xC0, 0x04]);
-    golden(Offer(3, 4, 0x1F40, [13, 16]), [3, 0, 0, 0, 4, 0, 0, 0, 0x40, 0x1F, 2, 13, 0, 0, 0, 16, 0, 0, 0]);
+    golden(Offer(3, 4, [13, 16]), [3, 0, 0, 0, 4, 0, 0, 0, 2, 13, 0, 0, 0, 16, 0, 0, 0]);
     golden(AreaReady(0x1234_5678), [0x78, 0x56, 0x34, 0x12]);
     golden(CastSpell(0x1122_3344, 116, 0x1234, 0x5566_7788, 0x0102_0304), [
         0x44, 0x33, 0x22, 0x11, 0x74, 0x00, 0x00, 0x00,

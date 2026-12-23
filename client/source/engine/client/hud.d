@@ -420,6 +420,16 @@ final class Hud
         numbers = left;
     }
 
+    /// The spell of the vow that the pointer is on, or 0.
+    private uint vowUnder() const
+    {
+        foreach (frame; [&player, &target.frame, &focus.frame])
+            if (const spell = frame.vowUnder(ui, pointerPosition))
+                return spell;
+        const spell = friends.vowUnder(ui, pointerPosition);
+        return spell ? spell : enemies.vowUnder(ui, pointerPosition);
+    }
+
     /// The numbers lie under the plates, and those under everything else. Projection is the one that the world was drawn with, and nameOf gives the
     /// point over a unit's head where its name belongs.
     DrawList draw(const Mat4 projection, scope Vec3 delegate(uint unit) nameOf, Models models = null)
@@ -458,7 +468,7 @@ final class Hud
         pieces ~= over.quads[over.lowQuads .. $];
         auto list = DrawList(pieces, flying, over.lowQuads, lowTriangles);
         if (models && !carried.what)
-            tooltip.showTooltip(list, ui, window, pointerPosition, models, book.under(ui, pointerPosition), talents.under(ui, pointerPosition), buttons, playerAuras, target.auras, focus.auras);
+            tooltip.showTooltip(list, ui, window, pointerPosition, models, book.under(ui, pointerPosition), talents.under(ui, pointerPosition), vowUnder, buttons, playerAuras, target.auras, focus.auras);
         return list;
     }
 }

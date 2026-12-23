@@ -119,10 +119,11 @@ final class Online
             const reply = client.read(packet.op, packet.body_);
             if (reply.matchId)
             {
+                // A place that is still being loaded, or not shown yet, is not on the screen
+                again = reply.matchId == match && !arrival.matchId && (!entered || again);
                 arrival = reply;
                 entered = true;
                 social.seeks = false;
-                again = reply.matchId == match;
                 if (!loads || again)
                     arrived();
             }
@@ -316,6 +317,7 @@ final class Online
         {
             play.actions.controls.pass(1.0f / ticksPerSecond, false);
             play.actions.controls.take();           // a jump is not kept
+            picture.own.rest();
         }
         const serverTime = picture.clock.tick(localStep);
         view.update(*picture, serverTime);

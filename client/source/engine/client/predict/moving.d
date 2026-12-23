@@ -171,6 +171,12 @@ struct Mover
         }
         else
             advance(*sample, null);
+        rest();
+    }
+
+    /// A step in which nobody may move, between two rounds. What was shown wrong still fades.
+    void rest()
+    {
         slip *= fading;
         leeway *= fading;
     }

@@ -214,7 +214,7 @@ struct Client
 
     @Handles(messageInfoFor!Offer.states) void on(in Offer m)
     {
-        offers ~= Offer(m.tick, m.row, m.closesInMs, m.talents.dup);
+        offers ~= Offer(m.tick, m.row, m.talents.dup);
     }
 
     @Handles(messageInfoFor!ZoneGone.states) void on(in ZoneGone m)

@@ -5,7 +5,7 @@ import engine.apps.server.house : opponentsOf, MindTables, plansOf;
 import engine.assets.content : Content;
 import engine.core.math : length;
 import engine.core.random : Random;
-import engine.game.defs : ClassId, SpellId, Tables;
+import engine.game.defs : ClassId, SpellId, Stat, Tables;
 import engine.game.encounter : Encounter;
 import engine.game.events : CastLaunched;
 import engine.game.mind : Mind;
@@ -18,7 +18,7 @@ import engine.game.unit : UnitId;
 import engine.game.world : World;
 import engine.server.area : Area, Seat;
 import engine.server.arearows : AreaPlan;
-import std.algorithm : all, canFind, countUntil, find, map;
+import std.algorithm : all, canFind, count, countUntil, find, map, reduce;
 import std.array : array;
 import std.conv : text;
 import std.exception : assertThrown;
@@ -40,13 +40,14 @@ private struct Arena
     const MindTables rows;
     const(AreaPlan)[] plans;
 
-    static Arena open()
+    static Arena open(bool rounds = false)
     {
         const content = Content.named("../..", "free");
         string all;
         auto tables = content.load!Tables;
-        foreach (ref row; tables.matchModes)
-            row.roundsToWin = row.breakMs = 0;      // one fight, from the first step to the last
+        if (!rounds)
+            foreach (ref row; tables.matchModes)
+                row.roundsToWin = row.breakMs = row.pauseMs = 0;  // one fight, from the first step to the last
         return Arena(content, new Rules(tables), content.load!MindTables, plansOf(content, all).find!(plan => plan.kind.ends)[0 .. 1]);
     }
 
@@ -210,4 +211,47 @@ unittest // Narai on the server makes the same moves as in Studio from the same 
             assert(launches[0 .. 7] == [Launch(320, 210), Launch(321, 360), Launch(320, 630), Launch(323, 870), Launch(320, 1050), Launch(321, 1051), Launch(329, 1200)]);
         assert(launches.canFind!(one => one.spell == 329), text("against ", enemy));
     }
+}
+
+unittest // Two computers play a whole match in rounds: 480 steps of break before each, in which nobody moves, 120 more after a blow, and the first with two rounds has won
+{
+    import engine.game.rounds : isBreak, isPause;
+
+    const arena = Arena.open(true);
+    const all = opponentsOf(arena.rows, arena.rules);
+    size_t vows;
+    foreach (i; 0 .. all.length)
+    {
+        const one = &all[i], other = &all[(i + 3) % all.length], seed = 70 + i;
+        const seats = arena.seats(one.class_, other.class_);
+        auto area = arena.area(seats, seed, [one.made(Random(seed)), other.made(Random(seed, 1))]);
+        const world = area.state;
+        uint number, breaks;
+        size_t wins;
+        while (!area.isOver)
+        {
+            area.advance();
+            assert(world.now.number < 90_000, text("no end: class ", one.class_, " and ", other.class_));      // the 25 minutes
+            const won = reduce!"a + b"(0, world.rounds.won);
+            if (won != wins)
+            {
+                assert(won == wins + 1 && (area.isOver || world.rounds.begins.number == world.now.number + 600));
+                wins = won;
+            }
+            else if (isBreak(world) && !isPause(world))
+            {
+                breaks++;
+                foreach (j, ref unit; world.units)
+                    assert(unit.alive && unit.body_.position == seats[j].start.position && unit.health == cast(int) unit.stat(Stat.maxHealth));
+            }
+            if (world.rounds.number != number)
+                assert(world.rounds.number == ++number);
+        }
+        const won = world.rounds.won, winner = area.winner;
+        assert(won[winner] == 2 && wins == number && number >= 2 && number <= 3, text(won, winner, number));
+        assert(breaks == 480 * number, text(breaks));
+        foreach (ref unit; world.units)
+            vows += unit.talents.count!(id => arena.rules.tables.talentRows.canFind!(row => row.offers && row.id == arena.rules.talent(id).row));
+    }
+    assert(vows > 0);
 }

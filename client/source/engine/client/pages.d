@@ -111,10 +111,20 @@ package ControlView[] vowsOf(const Looks looks, const World world, const ref Uni
         if (world.rules.talentRow(world.rules.talent(id).row).moment == ChoiceMoment.eachRound)
             if (const look = looks.spell(spellOf(world, id)))
             {
-                ControlView mark = {picture: look.picture, fresh: since < 0 ? 0 : clamp(1 - since, 0, 1)};
+                ControlView mark = {picture: look.picture, spell: spellOf(world, id).value, fresh: since < 0 ? 0 : clamp(1 - since, 0, 1)};
                 marks ~= mark;
             }
     return marks;
+}
+
+/// Does a mark over the frame show this aura already? Then no list has it too.
+package bool isMarked(const World world, const ref Unit unit, SpellId spell)
+{
+    import std.algorithm : any;
+    return unit.talents.any!((id) {
+        const talent = world.rules.talent(id);
+        return (talent.spell == spell || talent.laterSpell == spell) && world.rules.talentRow(talent.row).moment == ChoiceMoment.eachRound;
+    });
 }
 
 /// The ability that this class calls so. Large and small letters are the same, as in WoW.

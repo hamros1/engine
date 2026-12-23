@@ -1,5 +1,6 @@
 # The time limit is ours. ends: lastSide, when only one side has a living unit, or goals, when every side that has goals has come to an end with them.
 # roundsToWin: whoever wins so many rounds first wins the match. breakMs: before each round, also the first, everybody stands at their start and can choose.
+# pauseMs: so long whoever fell in a round lies there before the next break.
 # WoW 3.3.5a has neither. Without them a match is one fight.
 
 [elimination]

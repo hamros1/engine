@@ -1657,6 +1657,13 @@ Agreed already: the arena goes to the first who wins 2 rounds, 8 s between them,
 4. **Each round begins fresh:** health, class power, cooldowns, 50 Strain, dampening. Talents stay, and their clock runs on, so in the second round usually all three rows are open.
 5. The Late Vow counts its 30 s in each round. If both sides fall in the same step, nobody gets the round, and it is played again.
 
+**Four changes, agreed by the user on 23 December 2026 after the first build:**
+
+6. **2 s after the blow that ends a round** (`pauseMs`, ours) whoever fell lies there, and nobody can act or be hurt. Then come the 8 s with the cards. Not after the blow that decides the match.
+7. **The same card again takes it back.** Then you take none.
+8. **After 25 minutes whoever has won most rounds wins.** With as many it is a draw.
+9. **Vows show only as marks above the frames,** in no list of auras. The mark has the tooltip.
+
 ### Two new vows, beside the four
 
 | Vow | The limit | What it gives | After |
@@ -1682,7 +1689,7 @@ Whoever has one of the two sees on the card of the other what they would become.
 ### What it needs
 
 - **Rules:** rounds and a break in a mode; an offer drawn from its own dice, so that a hit does not depend on it; damage by side; a pair that becomes a third; nothing throws or pulls; a closed ultimate. The four passives of the old vows stay as they are.
-- **Columns:** `match_modes`: `roundsToWin`, `breakMs`. `talent_rows`: `offers`, `moment`. `talents`: `madeOf`. **Messages:** `Offer`, and the rounds won in `MatchState`.
+- **Columns:** `match_modes`: `roundsToWin`, `breakMs`, `pauseMs`. `talent_rows`: `offers`, `moment`. `talents`: `madeOf`. **Messages:** `Offer`, and the rounds won in `MatchState`.
 - **Client:** three cards of torn paper, drawn by code. The vows as marks in a fixed place on each frame. Three keys that can be changed.
 - **Internal names:** `empty_vow`, `unturned_vow`, `standing_vow`, `living_weapon_anchor`, `living_weapon_devour`, `living_weapon_half_mask`.
 - **On missions** the same three wait as finished parts. That comes with step 2 of the plan.

@@ -8,7 +8,7 @@ import engine.apps.studio.test.talentsonline : choice;
 import engine.core.input : InputEvent, Key;
 import engine.core.math : length, Vec3;
 import engine.game.defs : ClassId, TalentId;
-import engine.game.rounds : isBreak;
+import engine.game.rounds : isBreak, isBroughtBack;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
 import engine.protocol.messages : MatchPhase;
@@ -92,7 +92,11 @@ unittest // Two rounds and the match. The cards are those of the server, the ene
             died |= !mine.view.world.unit(other).alive;
         }
         assert(died && server.rounds.won == [1] && server.rounds.number == 2);
-        listen(1);
+        while (!isBroughtBack(server))
+            listen(1);
+        assert(!said.length || said == ["FIGHT!"], text(said));     // nobody counts in the pause
+        said = null;
+        listen(delay ? 30 : 4);
         assert(mine.isStarting && mine.client.world.match.round == 2 && mine.client.world.match.won == [1] && t.fight.screen.hasTarget && t.fight.screen.target.hostile);
         assert(length(mine.client.world.own.shown - server.unit(me).start.position) < 0.01 && mine.view.world.unit(other).alive);
         assert(row.options.length == 4 && !row.decided && !row.closed);         // what I have, and three beside it
@@ -189,8 +193,8 @@ unittest // The messages themselves. 479 steps are 7,983 ms, and 240 are 4 s. Th
     read(other);
     const theirs = offers[$ - 1];
     read(me);
-    assert(offers[$ - 1] == theirs && theirs.tick == 1 && theirs.row == 4 && theirs.closesInMs == 7983 && theirs.talents.length == 3, text(theirs));
-    assert(stands.phase == MatchPhase.waiting && stands.round == 1 && stands.begins == 480 && !stands.won.length);
+    assert(offers[$ - 1] == theirs && theirs.tick == 1 && theirs.row == 4 && theirs.talents.length == 3, text(theirs));
+    assert(stands.phase == MatchPhase.waiting && stands.round == 1 && stands.begins == 480 && stands.startsInMs == 7983 && !stands.won.length);
     foreach (_; 1 .. 240)
     {
         area.advance();
@@ -200,13 +204,13 @@ unittest // The messages themselves. 479 steps are 7,983 ms, and 240 are 4 s. Th
     area.leave(me);
     area.enter(me);
     read(me);
-    assert(offers.length == 1 && offers[0].tick == 240 && offers[0].closesInMs == 4000 && offers[0].talents == theirs.talents && stands.startsInMs == 4000);
+    assert(offers.length == 1 && offers[0].tick == 240 && offers[0].talents == theirs.talents && stands.startsInMs == 4000);
     foreach (_; 240 .. 481)
     {
         area.advance();
         read(me);
     }
-    assert(offers.length == 1 && offers[0].tick == 481 && !offers[0].talents.length && !offers[0].closesInMs && stands.phase == MatchPhase.running);
+    assert(offers.length == 1 && offers[0].tick == 481 && !offers[0].talents.length && stands.phase == MatchPhase.running);
 }
 
 private enum float unit = 1.0546875f;           // as in clicks.d
@@ -288,7 +292,7 @@ unittest // From one round to the next, as in the app, which loads every place: 
         server.unit(me).health = 0;
         server.unit(me).alive = false;
         bool next;
-        while (server.now.number < server.rounds.begins.number || !next)
+        while (server.now.number < server.rounds.begins.number || !next || t.fight.screen.offer.cards.length)
         {
             t.run(1);
             Frame frame;
@@ -306,4 +310,95 @@ unittest // From one round to the next, as in the app, which loads every place: 
         t.run(20);
         assert(length(mine.client.world.own.shown - stands) < 0.01);
     }
+}
+
+/// As the server lets somebody go for good. Nothing in a match does it yet.
+private void removed(Table t, UnitId who)
+{
+    __traits(getMember, __traits(getMember, t.pair.matches, "maker").running[0], "area").remove(who);
+}
+
+unittest // The match ends in the first step of a break: the time is up in the step after a round, or the winner of the first round leaves for good. Everybody hears how it came out.
+{
+    import engine.core.time : ticksPerSecond;
+    import engine.game.defs : MatchModeDef;
+
+    foreach (delay; [false, true])
+        foreach (leaves; [false, true])
+        {
+            auto t = new Table(delay, countdown: true, rounds: true);
+            auto mine = t.pair.connections[0], theirs = t.pair.connections[1];
+            mine.loads = true;                          // as in the app
+            auto server = serverOf(t);
+            while (!mine.playing)
+                t.run(1);
+            t.run(delay ? 30 : 5);
+            server.unit(me).health = 0;
+            server.unit(me).alive = false;
+            const last = server.now.number + 1;         // of the first round
+            // The next step gives them the round, and in the one that brings everybody back, 121 later, the time is up
+            if (!leaves)
+                (cast(MatchModeDef[]) server.rules.tables.matchModes)[0].limitMs = cast(uint)((last + 121) * 1000 / ticksPerSecond);
+            t.pair.run(1);
+            assert(server.now.number == last && server.rounds.won == [0, 1] && !server.ended);
+            if (leaves)
+                removed(t, other);
+            // Whoever is alone wins the second round when they are back, and the third a step later, which brings them back once more
+            t.pair.run(leaves ? 122 : 121);
+            assert(server.ended && server.now.number == last + (leaves ? 122 : 121) && isBroughtBack(server));
+            assert(server.rounds.won == (leaves ? [2, 1] : [0, 1]));
+            t.run(70);                                  // the word comes 0.8 s after the end
+            assert(mine.ready && !mine.arriving && mine.client.world.match.phase == MatchPhase.over);
+            assert(mine.client.world.match.winner == (leaves ? 0 : 1), text(mine.client.world.match));
+            assert(t.fight.display.banner.shown == (leaves ? "VICTORY" : "DEFEAT"), t.fight.display.banner.shown);
+            assert(mine.view.world.ended && mine.view.world.unit(mine.view.own).alive && mine.view.world.units.length == (leaves ? 1 : 2));
+            assert(leaves || theirs.ready && t.pair.windows[1].display.banner.shown == "VICTORY");
+        }
+}
+
+unittest // Whoever attacks when a round ends does not in the next one, not even if the death and the new round are read together. Coming back to the same round changes nothing.
+{
+    foreach (delay; [false, true])
+        foreach (hitch; [false, true])
+        {
+            auto t = new Table(delay, 3, countdown: true, rounds: true, turned: true);
+            auto mine = t.pair.connections[0];
+            auto server = serverOf(t);
+            const wait = delay ? 40 : 6;
+            t.tap(Key.tab);
+            while (!mine.playing)
+                t.run(1);
+            t.run(5);
+            t.tap(Key.t);
+            t.run(wait);
+            bool attacks() => cast(bool) mine.view.world.unit(me).attacking;
+            assert(attacks && server.unit(me).attacking == other);
+
+            // told everything anew, in the middle of the round
+            const heard = mine.client.world.area.tick;
+            __traits(getMember, __traits(getMember, t.pair.matches, "maker").running[0], "area").enter(me);
+            t.run(wait);
+            assert(mine.client.world.area.tick > heard && attacks && server.unit(me).attacking == other);
+
+            server.unit(other).health = 0;
+            server.unit(other).alive = false;
+            if (hitch)
+                foreach (_; 0 .. 125)                   // the server goes on through the pause while the windows stand still
+                {
+                    t.pair.seconds = ++t.pair.steps / 60.0;
+                    t.pair.matches.step(t.pair.gate, t.pair.gate.poll(t.pair.seconds, &t.pair.matches.tickOf), t.pair.seconds);
+                    t.pair.gate.flush();
+                }
+            while (!isBroughtBack(server) && !hitch)
+                t.run(1);
+            t.run(wait);
+            assert(server.rounds.number == 2 && mine.isStarting && t.fight.screen.hasTarget && !attacks && !server.unit(me).attacking);
+            while (!mine.playing)
+                t.run(1);
+            t.run(20);
+            assert(!attacks && !server.unit(me).attacking);
+            t.tap(Key.t);
+            t.run(wait);
+            assert(attacks && server.unit(me).attacking == other);
+        }
 }

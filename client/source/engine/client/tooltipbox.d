@@ -37,7 +37,7 @@ package final class TooltipBox
         description = ui.part(root, "description");
     }
 
-    void showTooltip(ref DrawList list, Ui hud, Vec2 window, float[2] pointer, Models models, const(BookView)* entry, uint talent, const Button[] buttons,
+    void showTooltip(ref DrawList list, Ui hud, Vec2 window, float[2] pointer, Models models, const(BookView)* entry, uint talent, uint vow, const Button[] buttons,
         const Aura[] player, const Aura[] target, const Aura[] focus)
     {
         Vec4 barBounds()
@@ -53,6 +53,8 @@ package final class TooltipBox
         }
         if (entry || talent)
             return draw(list, models.spellTooltip(SpellId(entry ? entry.spell : talent)), window, barBounds());
+        if (vow)
+            return draw(list, models.markTooltip(SpellId(vow)), window, barBounds());
         foreach (i, ref button; buttons)
             if (hud[button.root].shown && hud.contains(button.root, pointer))
                 return draw(list, models.buttonTooltip(i), window, barBounds());

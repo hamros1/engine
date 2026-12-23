@@ -163,3 +163,43 @@ unittest // A match counts down: 3, 2, 1 across the screen, nobody moves until t
         assert(length(server.unit(one.view.own).body_.position - one.client.world.own.shown) < 3);
     }
 }
+
+unittest // The first round is over before somebody has loaded the place. They still have to load it, and nothing is answered for them.
+{
+    import engine.game.rounds : isBroughtBack;
+    import engine.game.unit : UnitId;
+    import engine.game.world : World;
+
+    foreach (slow; [false, true])
+    {
+        auto pair = new Pair(slow, ClassId(3), ClassId(4), 32, "free", yard: Yard.empty, countdown: true, rounds: true);
+        auto one = pair.connections[0], other = pair.connections[1];
+        pair.run(40);
+        one.loads = true;
+        click(pair, 0);
+        click(pair, 1);
+        pair.run(60);
+        const place = one.arriving;
+        assert(pair.matches.count == 1 && place && !one.goesOn);
+        while (!other.playing)                              // 10 s for whoever loads, and the 8 s of the break
+            pair.run(1);
+        auto server = cast(World) pair.matches.stateOf(one.client.welcome.session);
+        assert(server.now.number >= 480 && one.arriving == place);
+        server.unit(UnitId(2)).health = 0;
+        server.unit(UnitId(2)).alive = false;
+        pair.run(slow ? 40 : 6);
+        while (!isBroughtBack(server))
+            pair.run(1);
+        pair.run(slow ? 40 : 6);
+        assert(server.rounds.number == 2 && one.client.world.match.round == 2 && one.arriving == place && !one.goesOn && !one.isStarting);
+        one.arrived();
+        pair.run(slow ? 40 : 6);
+        assert(!one.arriving && one.isStarting && one.view.world.units.length == 2);
+        while (!one.playing)
+            pair.run(1);
+        const start = one.client.world.own.shown;
+        pair.key(0, Key.w);
+        pair.run(60);
+        assert(length(one.client.world.own.shown - start) > 5);
+    }
+}

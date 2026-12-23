@@ -88,8 +88,17 @@ ChoiceFailure whyNotChoose(const World world, const ref Unit unit, TalentId id)
 }
 
 /// From a player, so nothing in it is trusted. While the row is closed the choice is only a plan and can change. Then it is final.
+/// None takes back what was planned of the cards that are on offer now.
 void choose(World world, ref Unit unit, TalentId id)
 {
+    if (!id)
+    {
+        unit.planned = unit.planned.filter!((other) {
+            const row = world.rules.talentRow(world.rules.talent(other).row);
+            return !isDealt(world, row) || isClosed(world, row, unit);
+        }).array;
+        return;
+    }
     if (whyNotChoose(world, unit, id) != ChoiceFailure.none)
         return;
     const row = world.rules.talent(id).row;

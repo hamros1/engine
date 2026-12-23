@@ -47,6 +47,14 @@ package struct Members
             frame.draw(ui, paint, unquiet);
     }
 
+    uint vowUnder(const Ui ui, float[2] pointer) const
+    {
+        foreach (ref frame; frames)
+            if (const spell = frame.frame.vowUnder(ui, pointer))
+                return spell;
+        return 0;
+    }
+
     /// 0 when the click was on none of them.
     uint unitAt(WidgetId clicked) const
     {

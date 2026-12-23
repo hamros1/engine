@@ -40,6 +40,7 @@ package struct ControlMarks
 {
     private WidgetId place;
     private WidgetId[] marks;
+    private uint[] spells;          /// of those that have a tooltip
 
     this(WidgetId place)
     {
@@ -55,12 +56,14 @@ package struct ControlMarks
             const last = marks[$ - 1];
             ui[last].offset = Vec2((ui[last].size.x + 3) * (marks.length - 1.0f), 0);
         }
+        spells.length = views.length;
         foreach (i, mark; marks)
         {
             ui[mark].shown = i < views.length;
             if (i >= views.length)
                 continue;
             const view = &views[i];
+            spells[i] = view.spell;
             ui[ui.part(mark, "icon")].picture = AssetId.of(view.picture);
             const sweep = ui.part(mark, "sweep"), share = ui.part(mark, "share");
             ui[sweep].shown = view.left > 0;
@@ -69,6 +72,15 @@ package struct ControlMarks
             ui[share].text = view.share;
             ui[share].colour = colours[min(view.share == "0" ? 2 : view.step, 2)];
         }
+    }
+
+    /// The spell of the one that the pointer is on, or 0.
+    uint under(const Ui ui, float[2] pointer) const
+    {
+        foreach (i, spell; spells)
+            if (ui.contains(marks[i], pointer))
+                return spell;
+        return 0;
     }
 
     /// Those that are more than small pictures lie on a leaning panel of this colour.

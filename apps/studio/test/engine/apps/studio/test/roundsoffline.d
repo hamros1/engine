@@ -18,7 +18,7 @@ import engine.core.input : InputEvent, Key;
 import engine.core.math : length, Vec3;
 import engine.game.defs : ClassId, Tables;
 import engine.game.mapdata : buildCollision, MapTables;
-import engine.game.rounds : isBreak;
+import engine.game.rounds : isBreak, isPause;
 import engine.game.rules : Rules;
 import engine.game.unit : Body, UnitId;
 import engine.game.world : World;
@@ -83,6 +83,10 @@ unittest
     said = null;
     key(Key.w, true);                           // held from now into the next round
     run(3);
+    assert(isPause(world) && !world.unit(other).alive && fight.screen.rounds.mine == 1 && !fight.screen.offer.cards.length);
+    assert(said == ["FIGHT!"] || !said.length, text(said));
+    run(121);                                   // 2 s, and the step that brings everybody back
+    assert(fight.screen.offer.cards.length == 3 && hud.banner.shown == "8");
     assert(fight.play.world is match_ && isBreak(world) && world.rounds.number == 2 && world.rounds.won == [1]);
     assert(world.unit(me).body_.position == start && length(fight.feet(me) - start) < 0.01 && world.unit(other).alive);
     untilFight();

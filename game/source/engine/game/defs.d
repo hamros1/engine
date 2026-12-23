@@ -431,10 +431,11 @@ enum MatchEnd : ubyte { lastSide, goals }
 @Table("match_modes") struct MatchModeDef
 {
     @Key ModeId id;
-    uint limitMs;       /// then it is a draw, and goals that are open are lost
+    uint limitMs;       /// then whoever has won most rounds wins, or nobody, and goals that are open are lost
     MatchEnd ends;
     ubyte roundsToWin;  /// ours: whoever wins so many first wins the match. 0: it is one fight, without a break before it
     uint breakMs;       /// before each round, also the first
+    uint pauseMs;       /// ours: after a round in which somebody fell, before the next break begins
 }
 
 /// Ours, after WoW's Dampening: after this time everybody gets the aura again and again, so that healing cannot make a match endless.

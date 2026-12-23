@@ -228,12 +228,23 @@ final class Models
         return tips && current ? tips.buttonTooltip(current, shown[FrameOf.player], spell) : TooltipView.init;
     }
 
+    /// Of a mark over a frame: what it says as an aura. The same on everybody who has it.
+    TooltipView markTooltip(SpellId spell)
+    {
+        if (tips && current)
+            foreach (ref unit; current.units)
+                foreach (ref aura; unit.auras)
+                    if (aura.spell == spell)
+                        return tips.auraTooltip(current, aura);
+        return TooltipView.init;
+    }
+
     TooltipView auraTooltip(FrameOf whose, size_t i)
     {
         const id = shown[whose];
         if (tips && current && current.exists(id))
             foreach (ref aura; current.unit(id).auras)
-                if (looks.spell(aura.spell))
+                if (looks.spell(aura.spell) && !isMarked(current, current.unit(id), aura.spell))
                 {
                     if (!i)
                         return tips.auraTooltip(current, aura);
@@ -308,7 +319,7 @@ final class Models
         foreach (ref aura; unit.auras)
         {
             const look = looks.spell(aura.spell);
-            if (!look)
+            if (!look || isMarked(world, unit, aura.spell))
                 continue;
             AuraView one = {picture: look.picture, stacks: aura.stacks, own: aura.caster == viewer.id};
             one.harmful = !world.exists(aura.caster) || world.unit(aura.caster).side != unit.side;

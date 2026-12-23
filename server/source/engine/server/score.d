@@ -2,7 +2,7 @@
 module engine.server.score;
 
 import engine.game.events : GameEvent, MatchEnded, UnitDied;
-import engine.game.rounds : isBreak;
+import engine.game.rounds : isBreak, isPause;
 import engine.game.world : World;
 import engine.protocol : MatchState;
 import engine.server.results : phaseOf, secondsLeft;
@@ -48,6 +48,6 @@ package struct Score
     {
         const rounds = &world.rounds;
         return MatchState(cast(uint) world.now.number, phaseOf(world), secondsLeft(world), winner, deaths.dup,
-            isBreak(world) ? fitting!ushort(msUntil(rounds.begins, world.now)) : ushort(0), rounds.number, rounds.won.dup, cast(uint) rounds.begins.number);
+            isBreak(world) && !isPause(world) ? fitting!ushort(msUntil(rounds.begins, world.now)) : ushort(0), rounds.number, rounds.won.dup, cast(uint) rounds.begins.number);
     }
 }

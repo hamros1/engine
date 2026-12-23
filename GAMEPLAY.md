@@ -510,17 +510,19 @@ What a talent does is effects and procs like any other passive; there is no code
 
 ## Rounds (ours)
 
-`game.rounds`. A mode with `roundsToWin` is won by the first side with so many rounds, and `breakMs` come before each one, also the first. Without the columns a match is one fight. So is
-one with a creature in it. The set `free` has 2 rounds and 8 s on WoW's `elimination`; the set `wow` has none.
+`game.rounds`. A mode with `roundsToWin` is won by the first side with so many rounds, and `breakMs` come before each one, also the first. After one in which somebody fell `pauseMs` come before that. Without the columns a match is one fight. So is
+one with a creature in it. The set `free` has 2 rounds, 8 s and a pause of 2 s on WoW's `elimination`; the set `wow` has none.
 
-- **The break** is steps like all others, but only `ChooseTalent` counts in them. The first of them puts everybody back where they first stood, a step after the last blow, so that all see it. As
+- **The pause** (the user, 23 December 2026). The step of the blow decides the round, and casts stop in it. After that nobody acts, nothing hurts and nothing is on offer. Bodies only come to rest: whoever was
+  in the air lands. The blow that decides the match has no pause, and neither has a round that somebody wins because all others have left (ours): there is no death to see.
+- **The break** is steps like all others, but only `ChooseTalent` counts in them. The first of them puts everybody back where they first stood. As
   `World.restore`, but also cooldowns, stored uses, locks and `hasFought` begin anew, and nothing is left on the ground or in the air. Talents and what was `given` stay.
 - **Counted from the beginning of each round:** dampening and `laterMs`. **Counted from the first and running on in the breaks:** when the rows of talents open.
 - **If all fall in one step** nobody has the round, and it is played again without a new offer.
-- **`limitMs`** runs from the first step, also in the breaks. When it is over the match is, at once, and nobody has won, whoever is ahead.
+- **`limitMs`** runs from the first step, also in the pauses and breaks. When it is over the match is, at once, and whoever has won most rounds wins it. If two sides have as many, nobody does (the user, 23 December 2026).
 - **The offer.** A row with `offers` and `moment = eachRound` is dealt in the first step of a break: one order of its talents for everybody, and each unit gets the first `offers` of them that it may
   take and does not have (`Unit.offered`). So both sides see the same, but for what one of them has. The dice are `World.dealer`'s, from the match's seed, and nothing else uses them. The choice changes
-  (one card for another, never back to none) until the round begins and is then in force beside those of earlier rounds. None is none. In a match without rounds such a row is an ordinary one.
+  (one card for another, or `ChooseTalent` with none, which takes it back) until the round begins and is then in force beside those of earlier rounds. None is none. In a match without rounds such a row is an ordinary one.
 
 ## Vows (ours)
 

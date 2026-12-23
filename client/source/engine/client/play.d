@@ -207,11 +207,11 @@ final class Play
             use(bar[slot].spell);
     }
 
-    /// Another one can take its place until the round begins. Where no card lies nothing happens.
+    /// Another one can take its place until the round begins, and the same one again takes it back. Where no card lies nothing happens.
     package void takeCard(size_t number)
     {
         if (const talent = presentation.hud.cards.at(number))
-            give(ChooseTalent(TalentId(talent)));
+            give(ChooseTalent(presentation.hud.cards.isTaken(number) ? TalentId.init : TalentId(talent)));
     }
 
     package void give(T)(T action)

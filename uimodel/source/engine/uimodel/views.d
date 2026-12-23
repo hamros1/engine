@@ -30,6 +30,7 @@ struct ControlView
     ubyte step;                     /// 0 for the first step down, and higher
     float left = 0, total = 0;      /// until it is whole again. 0: it is on the unit now
     float fresh = 0;                /// 1 in the moment when it was used, 0 soon after
+    uint spell;                     /// whose tooltip it shows, or 0
 }
 
 /// A picture on both sides of the player's own body that shows how full a power is. Ours.

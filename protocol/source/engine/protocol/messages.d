@@ -125,7 +125,7 @@ struct CancelAura
     uint spell;
 }
 
-/// Also for a row that is still closed. Then it waits.
+/// Also for a row that is still closed. Then it waits. 0 takes back the card that was chosen for the next round.
 @ToServer(Opcode.chooseTalent) @OnChannel(Channel.reliable) @AllowedIn(State.inArea) @Rate(10)
 struct ChooseTalent
 {
@@ -294,7 +294,7 @@ struct MatchState
     ushort secondsLeft;
     ubyte winner;       /// 255 means nobody.
     @MaxLength(10) ushort[] deaths;
-    ushort startsInMs;  /// while it counts down before it begins, or before a round
+    ushort startsInMs;  /// while it counts down before it begins, or before a round. Not in the pause after a round
     ubyte round;        /// which one, from 1. 0: it has none
     @MaxLength(10) ubyte[] won;     /// rounds, by side
     uint begins;        /// the tick from which this round counts
@@ -305,7 +305,6 @@ struct MatchState
 struct Offer
 {
     uint tick, row;
-    ushort closesInMs;  /// 0 when nobody can say
     @MaxLength(16) uint[] talents;
 }
 

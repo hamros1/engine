@@ -127,6 +127,8 @@ final class MatchView
         world.ended = picture.match.phase == wire.MatchPhase.over;
         world.now = world.ended ? picture.latest : Tick(max(picture.latest.number, cast(long) serverTime));
         world.lastAuraId = 0;
+        if (world.rounds.begins != Tick(picture.match.begins))
+            attacking = 0;                      // another round. The death before it may never have been seen
         world.rounds.number = picture.match.round;
         world.rounds.begins = Tick(picture.match.begins);
         world.rounds.won = picture.match.won.dup;

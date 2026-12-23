@@ -1,14 +1,17 @@
 /// Rounds of a match, ours: the break before each one, what is on offer in it, and who has won how many.
 module engine.game.rounds;
 
+import engine.core.math : Vec3;
 import engine.core.random : Random;
 import engine.core.time : fromMs, Tick, Ticks;
+import engine.game.cast_ : stopCast;
 import engine.game.defs;
 import engine.game.presence : bringBack;
+import engine.game.space : move;
 import engine.game.talents : isFor;
-import engine.game.unit : Unit;
+import engine.game.unit : Cast, Unit, WaitingStop;
 import engine.game.world : World;
-import std.algorithm : canFind, filter;
+import std.algorithm : any, canFind, filter;
 import std.array : array;
 
 @safe:
@@ -52,6 +55,28 @@ bool isBreak(const World world)
     return world.rounds.number && world.now <= world.rounds.begins;
 }
 
+/// After a round, before anybody is brought back: whoever fell lies there, nothing is on offer, and nobody can choose one of the cards.
+bool isPause(const World world)
+{
+    return isBreak(world) && world.now <= breakBegan(world);
+}
+
+/// Who has won more rounds than any other side. Nobody if two have as many.
+ubyte[] leader(const World world)
+{
+    ubyte[] first;
+    uint most = 1;
+    foreach (i, won; world.rounds.won)
+        if (won > most || won == most && !first.length)
+        {
+            most = won;
+            first = [cast(ubyte) i];
+        }
+        else if (won == most)
+            first ~= cast(ubyte) i;
+    return first.length == 1 ? first : null;
+}
+
 /// Has this step brought everybody back to where they began?
 bool isBroughtBack(const World world)
 {
@@ -91,6 +116,15 @@ package bool updateBreak(World world)
             bringBack(world);
         deal(world);
     }
+    if (isPause(world))
+        foreach (ref unit; world.units)
+            if (!unit.gone)
+            {
+                unit.travelStarts = null;
+                unit.body_.direction = Vec3.init;
+                unit.body_.jump = false;
+                move(world, unit);              // whoever was in the air comes down
+            }
     return isBreak(world);
 }
 
@@ -105,12 +139,20 @@ package bool winRound(World world, ubyte side)
     return false;
 }
 
-/// The next round, or the same one again if nobody has won it.
+/// The next round, or the same one again if nobody has won it. Where somebody has fallen the pause comes first. Whoever won because all others left
+/// does not wait for it.
 package void beginBreak(World world)
 {
-    world.rounds.begins = world.now + fromMs(modeOf(world).breakMs);
+    const mode = modeOf(world), fell = world.units.any!((ref const unit) => !unit.gone && !unit.alive);
+    world.rounds.begins = world.now + fromMs(mode.breakMs) + fromMs(fell ? mode.pauseMs : 0);
     foreach (ref unit; world.units)
+    {
         unit.offered = null;
+        if (unit.isCasting)
+            stopCast(world, unit, unit.id);
+        unit.queued = Cast.init;
+        unit.waitingStop = WaitingStop.init;
+    }
 }
 
 /// One order of the cards for everybody, and each gets the first of them that they may take. So all see the same, but for what somebody has already.
