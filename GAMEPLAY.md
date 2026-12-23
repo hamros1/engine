@@ -514,7 +514,7 @@ A talent without a class is for every class. With `laterMs` and `laterSpell` its
 - **Aura `forbids`:** spells with its tags fail with `forbidden`. **`paysHealth`:** each use of a spell with a cooldown or stored uses costs so many percent of all health.
   It is no damage: nothing absorbs it, it gives no Strain, and the last point of health stays. Going back to a place belongs to the same use. **`revealed`:** enemies are told this unit's cooldowns (`OpenCooldowns`), as long as they can see it. Locked schools and what is used up for the match are not told.
 - A cooldown modifier without `affects` counts for every spell and also shortens the time to the next stored use. Only cooldowns may be modified so.
-- **`dampening`** (after WoW's Dampening): from `afterMs` of a match on, everybody alive gets its spell every `everyMs`. It stacks, and its `modHealingTakenPercent` makes less of all health that comes back and of new shields.
+- **`dampening`** (after WoW's Dampening): from `afterMs` of a match on, everybody alive gets its spell every `everyMs`. It stacks, and its `modHealingTakenPercent` makes less of all health that comes back and of new shields. Not in a match with a creature in it (the user, 23 December 2026).
 - **`belowHealth`** on a spell: only at so many percent of health or less. **`oncePerMatch`:** its cooldown lasts for ever, so nothing that shortens cooldowns brings it back. A match is one round.
 - **Release** (`full_release`) is an ordinary spell with both. When its aura expires a proc sets off `release_spent`. Neither can be cancelled, taken off or shortened.
 

@@ -33,10 +33,22 @@ private void dampen(World world) @safe
         const after = (world.now - Tick.init).count - fromMs(row.afterMs).count;
         if (row.mode != world.mode || after < 0 || after % fromMs(row.everyMs).count)
             continue;
+        if (hasCreature(world))
+            return;
         foreach (ref unit; world.units)
             if (unit.alive)
                 trigger(world, unit, row.spell, unit.id);
     }
+}
+
+/// A fight against a creature is no contest between players, and has its own end.
+private bool hasCreature(const World world) @safe
+{
+    foreach (ref unit; world.units)
+        foreach (ref row; world.rules.tables.creatures)
+            if (row.class_ == unit.class_)
+                return true;
+    return false;
 }
 
 private bool isTimeUp(const World world) @safe

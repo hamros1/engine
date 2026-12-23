@@ -82,6 +82,24 @@ unittest // Nothing pulls it, slows it or silences it. A person is pulled 10 yar
     }
 }
 
+unittest // Healing gets weaker from 90 s on in a match between people: twice after 96 s. Never in a fight against a creature.
+{
+    import engine.core.time : Tick;
+    enum dampened = SpellId(287);
+    foreach (target; [narai, person])
+    {
+        auto w = apart(weapon, 14, target);
+        while (w.now < Tick(96 * 60))
+            step(w, null);
+        assert(!w.ended);
+        uint stacks;
+        foreach (ref aura; w.unit(player).auras)
+            if (aura.spell == dampened)
+                stacks = aura.stacks;
+        assert(stacks == (target == narai ? 0 : 2), text(target, stacks));
+    }
+}
+
 unittest // Swap finds nothing to move. With a person the two change places.
 {
     foreach (target; [narai, person])

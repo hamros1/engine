@@ -148,7 +148,7 @@ user one class at a time, after the living weapon has been played. **Nothing of 
 | 2 | Rush: a dash to the target | Virus: damage over time |
 | 3 | Launcher: a heavy arm shot with a wind-up | Overload: sets off the Virus in one hit |
 | 4 | Hamstring: slows the target. From 50 Heat Shock Palm: a wind-up, then a stun | Glitch: locks one of the enemy's abilities |
-| 5 | Vent: releases heat and burns everyone near | Blind spot: hard to see for a moment |
+| 5 | Vent: releases heat and burns everyone near | (Blind spot was taken out, the user, 23 December 2026) |
 | Ultimate | Overdrive: extreme speed without overheating, then exhaustion | System crash: enemies near cannot use abilities for a moment |
 | Weakness | Helpless when overheated | Fragile, needs time to set up |
 
@@ -157,7 +157,7 @@ user one class at a time, after the living weapon has been played. **Nothing of 
 | | Caster | Support |
 |---|---|---|
 | 1 | Debris: throws rubble | Pulse: a small hit that also heals an ally |
-| 2 | Crush: pressure that grows while it is held | Shield: protects an ally |
+| 2 | (Crush was taken out, the user, 23 December 2026) | Shield: protects an ally |
 | 3 | Throw: hurls the target away | Pull: brings an ally to safety |
 | 4 | Grip: lifts the target so that it cannot move | Calm: removes a harmful effect |
 | 5 | Shockwave: pushes everyone back | Push: knocks an enemy off an ally |

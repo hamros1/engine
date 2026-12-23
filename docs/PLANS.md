@@ -1291,7 +1291,7 @@ From section 14, step 4, made as small as it can be. **Every name and number her
 
 **New for it:** tables `missions`, `mission_goals` and `talk_options`; messages to choose an answer, to offer a mission, and to show its goal; people on another side than the players; an area that ends for another reason than `elimination`. The reward is kept in memory until there is storage.
 
-**Ask before building:** 1. Is the lantern at the belt a good first reward, or shall it wait for clothes? 2. May one go alone against two, with the robbers weaker then? 3. Does a lost mission cost anything? 4. Is this built before or after the next spec?
+**Decided** (the user, 23 December 2026): the lantern at the belt is the reward. One may go alone, and the robbers are weaker then. A lost mission costs nothing. It is built after the user has played the classes of the night of 22 December.
 
 ## 21. Even numbers (chosen while the user was away)
 
@@ -1485,6 +1485,6 @@ WoW's numbers: [Dampening](https://warcraft.wiki.gg/wiki/Dampening), and docs/au
 **How:** the table `dampening` (mode, spell, `afterMs`, `everyMs`), spell 287, and `modHealingTakenPercent`, WoW's aura 118. To take it out, delete the row in `data/classes/dampening.txt`.
 **Between computers:** the curse user's caster against the living weapon's healer had 16 draws after 3 minutes, and now wins 12 of 16. Pairs without a healer are as before, since those fights are over sooner.
 
-**It also counts against Narai,** since the boss fight is the same kind of match. Between computers the curse user's healer then wins 4 of 6 instead of 6 of 6; nobody else notices. Leaving the boss out needs a mode of its own.
+**It does not count against a creature** such as Narai (the user, 23 December 2026).
 
-**Ask:** Does a long match get more exciting towards its end, or does the healer feel useless? Should it count against a boss?
+**Ask:** Does a long match get more exciting towards its end, or does the healer feel useless?
