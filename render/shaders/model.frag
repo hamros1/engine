@@ -11,7 +11,7 @@ out vec4 result;
 
 void main()
 {
-    if (veiled > 0.5 && !toned(gl_FragCoord.xy))
+    if (veiled > 0.5 && !toned(gl_FragCoord.xy) || person < 0.5 && beyondCut(place))
         discard;
     vec4 colour = texture(picture, at);
     if (colour.a < looks.z)
@@ -33,5 +33,5 @@ void main()
         shown = mix(shown, vec3(1.0, 0.93, 0.85), 0.75 * step(0.68, edge) * step(-0.1, dot(n, towardsSun.xyz)));
     }
     shown = looks.y > 0.5 ? shown : fogged(shown, place);
-    result = vec4(person > 0.5 ? shown : realmSurface(shown, normal, place), colour.a);
+    result = vec4(person > 0.5 ? shown : cutEdge(realmSurface(shown, normal, place), place), colour.a);
 }

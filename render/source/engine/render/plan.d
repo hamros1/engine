@@ -81,7 +81,7 @@ struct Plan
         order.assumeSafeAppend;
         foreach (number, ref instance; frame.instances)
             if (const shape = find(instance.model))
-                add(*shape, instance, cast(uint) number, frame.camera.position, view);
+                add(*shape, instance, cast(uint) number, frame.camera.position, view, frame.cut.open * 6);
         sortItems();
         foreach (ref item; items)
         {
@@ -96,13 +96,13 @@ struct Plan
         }
     }
 
-    private void add(const ref Shape shape, const ref Instance instance, uint number, Vec3 eye, const View view)
+    private void add(const ref Shape shape, const ref Instance instance, uint number, Vec3 eye, const View view, float moves)
     {
         const centre = instance.place.transformPoint(shape.centre);
         const m = &instance.place.m;
         const size = length(Vec3((*m)[0], (*m)[1], (*m)[2]));       // the same along all axes
         // a body that moves can leave the box it has at rest
-        if (!view.sees(centre, shape.radius * size * (instance.bones.length ? 1.5f : 1)))
+        if (!view.sees(centre, shape.radius * size * (instance.bones.length ? 1.5f : 1) + moves))
             return;
         foreach (i, ref part; shape.parts)
         {

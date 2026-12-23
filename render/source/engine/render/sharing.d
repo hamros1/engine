@@ -2,7 +2,7 @@
 module engine.render.sharing;
 
 import engine.core.math : lengthSquared, Mat4, Vec3, Vec4;
-import engine.scene.frame : Frame;
+import engine.scene.frame : ArtStyle, Frame;
 import std.algorithm : min, sort;
 import std.math : tan;
 
@@ -18,7 +18,8 @@ package struct Shared
     Vec4 forward, right, up, lampLight;
     Vec4[mostLamps] lamps;
     Vec4[mostRealms] realms, realmLooks;
-    Vec4[8][mostRealms] realmColours;
+    Vec4[8][mostRealms + 1] realmColours;
+    Vec4 cutFrom, cutAlong, cutAcross;
 }
 
 package Shared sharedOf(const Frame frame, float aspect)
@@ -42,10 +43,12 @@ package Shared sharedOf(const Frame frame, float aspect)
     {
         values.realms[i] = wide(realm.centre, realm.radius);
         values.realmLooks[i] = Vec4(realm.style.pattern, realm.age, 0, 0);
-        const style = realm.style;
-        foreach (n, colour; [style.ground, style.groundShade, style.line, style.wall, style.wallShade, style.skyLow, style.skyHigh, style.glow])
-            values.realmColours[i][n] = wide(colour);
+        values.realmColours[i] = coloursOf(realm.style);
     }
+    values.realmColours[mostRealms] = coloursOf(frame.cut.behind);
+    values.cutFrom = wide(frame.cut.from, frame.cut.open);
+    values.cutAlong = wide(frame.cut.along);
+    values.cutAcross = wide(frame.cut.across);
     values.forward = wide(frame.camera.forward, realms.length);
     values.right = wide(frame.camera.right * (tall * aspect));
     values.up = wide(frame.camera.up * tall);
@@ -53,6 +56,15 @@ package Shared sharedOf(const Frame frame, float aspect)
     values.lampLight = wide(frame.sky.lampLight, near.length);
     values.lamps[0 .. near.length] = near;
     return values;
+}
+
+/// In the order of styles.glsl.
+private Vec4[8] coloursOf(const ArtStyle style)
+{
+    Vec4[8] colours;
+    foreach (n, colour; [style.ground, style.groundShade, style.line, style.wall, style.wallShade, style.skyLow, style.skyHigh, style.glow])
+        colours[n] = Vec4(colour.x, colour.y, colour.z, 0);
+    return colours;
 }
 
 /// Where there are more lamps than the shaders look at, the far ones are left out.

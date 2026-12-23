@@ -64,11 +64,17 @@ vec3 drawn(vec3 colour, vec3 look)
 
 void main()
 {
-    float angle = acos(clamp(normalize(way).z, -1.0, 1.0)) / 6.2831853;
+    vec3 look = normalize(way);
+    if (fog.z < 0.5 && throughCut(look))
+    {
+        result = vec4(behindCut(look), 1.0);
+        return;
+    }
+    float angle = acos(clamp(look.z, -1.0, 1.0)) / 6.2831853;
     vec3 colour = bands[0].rgb;
     for (int i = 1; i < 6; i++)
         colour = mix(colour, bands[i].rgb, clamp((angle - starts[i - 1]) / (starts[i] - starts[i - 1]), 0.0, 1.0));
     if (fog.w > 0.0)
-        colour = drawn(colour, normalize(way));
-    result = vec4(fog.z > 0.5 ? vec3(0.0) : realmSky(colour, normalize(way)), 1.0);
+        colour = drawn(colour, look);
+    result = vec4(fog.z > 0.5 ? vec3(0.0) : realmSky(colour, look), 1.0);
 }

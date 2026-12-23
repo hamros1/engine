@@ -8,7 +8,7 @@ import engine.core.math : length, Mat4, Vec2, Vec3, Vec4;
 import engine.gpu.gpu;
 import engine.render.ground;
 import engine.render.effects : Effects;
-import engine.render.plan : Plan, Shape, View;
+import engine.render.plan : Batch, Plan, Shape, View;
 import engine.render.sharing : sharedOf;
 import engine.scene.flat : DrawList, FlatVertex, Quad;
 import engine.scene.frame : AssetId, Frame, GroundMark;
@@ -71,8 +71,8 @@ final class Renderer
         bones = gpu.createChangingBuffer();
 
         PipelineShape shape = {name: "ground", slots: [VertexSlot(GroundVertex.sizeof)]};
-        shape.vertexShader = import("shared.glsl") ~ import("ground.vert");
-        shape.fragmentShader = import("shared.glsl") ~ import("styles.glsl") ~ import("realms.glsl") ~ import("light.glsl") ~ import("ground.frag");
+        shape.vertexShader = import("shared.glsl") ~ import("styles.glsl") ~ import("cut.glsl") ~ import("ground.vert");
+        shape.fragmentShader = import("shared.glsl") ~ import("styles.glsl") ~ import("cut.glsl") ~ import("realms.glsl") ~ import("light.glsl") ~ import("ground.frag");
         shape.attributes = [
             Attribute(0, 0, AttributeKind.float3, GroundVertex.position.offsetof),
             Attribute(1, 0, AttributeKind.float3, GroundVertex.normal.offsetof),
@@ -83,7 +83,7 @@ final class Renderer
 
         PipelineShape skyShape = {name: "sky", depth: DepthMode.test, twoSided: true};
         skyShape.vertexShader = import("shared.glsl") ~ import("sky.vert");
-        skyShape.fragmentShader = import("shared.glsl") ~ import("styles.glsl") ~ import("realms.glsl") ~ import("sky.frag");
+        skyShape.fragmentShader = import("shared.glsl") ~ import("styles.glsl") ~ import("cut.glsl") ~ import("realms.glsl") ~ import("behind.glsl") ~ import("sky.frag");
         sky = gpu.createPipeline(skyShape);
         skyShape.name = "lines";
         skyShape.depth = DepthMode.none;
@@ -105,8 +105,8 @@ final class Renderer
         markIndices = gpu.createChangingBuffer();
 
         PipelineShape inkShape = {name: "ink", twoSided: true};
-        inkShape.vertexShader = import("shared.glsl") ~ import("styles.glsl") ~ "#define INK\n" ~ import("model.vert") ~ import("ink.glsl");
-        inkShape.fragmentShader = import("shared.glsl") ~ import("styles.glsl") ~ import("light.glsl") ~ import("ink.frag");
+        inkShape.vertexShader = import("shared.glsl") ~ import("styles.glsl") ~ import("cut.glsl") ~ "#define INK\n" ~ import("model.vert") ~ import("ink.glsl");
+        inkShape.fragmentShader = import("shared.glsl") ~ import("styles.glsl") ~ import("cut.glsl") ~ import("light.glsl") ~ import("ink.frag");
         ink = gpu.createPipeline(ofModels(inkShape));
 
         effects = Effects(gpu);
@@ -199,8 +199,7 @@ final class Renderer
                 gpu.destroy(target);
             target = gpu.createTarget(width, height, samples);
         }
-        const values = sharedOf(frame, float(width) / height);
-        gpu.replace(shared_, (&values)[0 .. 1]);
+        auto values = sharedOf(frame, float(width) / height);
         const view = View(values.projection);
         plan.make(frame, view, id => id in models ? &models[id].shape : null);
         fillBones(frame);
@@ -210,37 +209,29 @@ final class Renderer
         gpu.share(0, shared_);
         gpu.shareList(1, bones);
         draws = 0;
-        bool skyDrawn;
+        // A world cut in two is drawn once for each half.
+        static immutable float[1] whole = [0];
+        static immutable float[2] cut = [1, -1];
+        foreach (half; frame.cut.open > 0 ? cut[] : whole[])
+        {
+            values.cutAlong.w = half;
+            gpu.replace(shared_, (&values)[0 .. 1]);
+            foreach (ref batch; plan.batches)
+                if (batch.material.blend <= Blend.cutout && !(half < 0 && frame.instances[plan.order[batch.first]].person))
+                    drawBatch(batch, frame);
+            drawGround(view);
+        }
+        if (frame.cut.open > 0)
+        {
+            values.cutAlong.w = 0;
+            gpu.replace(shared_, (&values)[0 .. 1]);
+        }
+        gpu.drawOverAll(sky);
+        draws++;
+        drawMarks(frame);
         foreach (ref batch; plan.batches)
-        {
-            if (batch.material.blend > Blend.cutout && !skyDrawn)
-            {
-                drawFar(view);
-                drawMarks(frame);
-                skyDrawn = true;
-            }
-            const held = batch.model in models;
-            const picture = batch.picture in textures;
-            if (!picture)
-                continue;
-            Draw what = {indices: held.indices, instances: batch.count, firstInstance: batch.first};
-            what.vertices = [held.vertices, instances];
-            what.firstIndex = held.shape.parts[batch.part].firstIndex;
-            what.indexCount = held.shape.parts[batch.part].indexCount;
-            what.textures = picture[0 .. 1];
-            gpu.draw(pipelineFor(batch.material), what);
-            draws++;
-            if (frame.sky.ink > 0 && batch.material.blend == Blend.opaque && !batch.material.unlit)
-            {
-                gpu.draw(ink, what);
-                draws++;
-            }
-        }
-        if (!skyDrawn)
-        {
-            drawFar(view);
-            drawMarks(frame);
-        }
+            if (batch.material.blend > Blend.cutout)
+                drawBatch(batch, frame);
         if (frame.effects.length)
         {
             effects.draw(gpu, frame.effects);
@@ -312,7 +303,27 @@ final class Renderer
         }
     }
 
-    private void drawFar(const View view)
+    private void drawBatch(const ref Batch batch, const ref Frame frame)
+    {
+        const held = batch.model in models;
+        const picture = batch.picture in textures;
+        if (!picture)
+            return;
+        Draw what = {indices: held.indices, instances: batch.count, firstInstance: batch.first};
+        what.vertices = [held.vertices, instances];
+        what.firstIndex = held.shape.parts[batch.part].firstIndex;
+        what.indexCount = held.shape.parts[batch.part].indexCount;
+        what.textures = picture[0 .. 1];
+        gpu.draw(pipelineFor(batch.material), what);
+        draws++;
+        if (frame.sky.ink > 0 && batch.material.blend == Blend.opaque && !batch.material.unlit)
+        {
+            gpu.draw(ink, what);
+            draws++;
+        }
+    }
+
+    private void drawGround(const View view)
     {
         foreach (ref piece; pieces)
             if (view.sees(piece.centre, piece.radius))
@@ -323,8 +334,6 @@ final class Renderer
                 gpu.draw(ground, what);
                 draws++;
             }
-        gpu.drawOverAll(sky);
-        draws++;
     }
 
     private void drawMarks(const Frame frame)
@@ -396,8 +405,8 @@ final class Renderer
         PipelineShape shape = {name: "model", twoSided: material.twoSided, blend: blendOf(material.blend)};
         shape.depth = material.noDepthTest ? DepthMode.none
             : material.noDepthWrite || material.blend > Blend.cutout ? DepthMode.test : DepthMode.testAndWrite;
-        shape.vertexShader = import("shared.glsl") ~ import("model.vert");
-        shape.fragmentShader = import("shared.glsl") ~ import("styles.glsl") ~ import("realms.glsl") ~ import("light.glsl") ~ import("model.frag");
+        shape.vertexShader = import("shared.glsl") ~ import("styles.glsl") ~ import("cut.glsl") ~ import("model.vert");
+        shape.fragmentShader = import("shared.glsl") ~ import("styles.glsl") ~ import("cut.glsl") ~ import("realms.glsl") ~ import("light.glsl") ~ import("model.frag");
         return pipelines[key] = gpu.createPipeline(ofModels(shape));
     }
 }

@@ -15,5 +15,5 @@ void main()
     direction = normal;
     at = cell;
     layer = chunk;
-    gl_Position = projection * vec4(position, 1.0);
+    gl_Position = projection * vec4(movedByCut(position, 0.0), 1.0);
 }

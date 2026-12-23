@@ -32,6 +32,8 @@ import engine.scene.frame : ArtStyle;
     uint widenMs;
     uint blackMs;               /// an impact frame: black world, white fighters
     uint openBlackMs;           /// the same, only for a critical hit
+    uint openCutMs;             /// after that black frame the world is cut in two for so long
+    @Optional @Ref!ArtStyleDef uint cutStyle;   /// what is behind it
     bool forAll;                /// everybody feels its shaking and its black frame, not only the two
 }
 
@@ -104,6 +106,14 @@ struct VisualTables
             if (row.class_ == class_)
                 return row;
         return ClassLookDef.init;
+    }
+
+    ArtStyle style(uint id) const
+    {
+        foreach (ref row; styles)
+            if (row.id == id)
+                return row.style;
+        return ArtStyle.init;
     }
 
     ZoneLookDef zone(SpellId spell) const

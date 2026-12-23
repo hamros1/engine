@@ -135,6 +135,15 @@ struct Realm
     ArtStyle style;
 }
 
+/// The world cut in two, as if it were a drawing. The halves part ahead of where the cut began, the wider the further away. Only a picture: people stay
+/// where they are, and so does everything in the rules.
+struct Cut
+{
+    Vec3 from, along, across;   /// along lies in the cut, across points out of it. Both are one long
+    float open = 0;             /// yards that each half moves, 10 yards from where it began. 0: there is no cut
+    ArtStyle behind;
+}
+
 struct Frame
 {
     Camera camera;
@@ -142,6 +151,7 @@ struct Frame
     float lines = 0;            /// 0 to 1, speed lines from the edges of the picture towards its middle
     uint linesNumber;           /// a new number is a new drawing of them
     Sky sky;
+    Cut cut;
     const(Realm)[] realms;      /// the renderer shows the first four
     const(Instance)[] instances;
     const(GroundMark)[] marks;

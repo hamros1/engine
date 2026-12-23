@@ -97,6 +97,8 @@ They do so at the contact, also when the damage was known earlier. A freeze at c
 a cancelled strike lets go from there. Every ability that has a strike of its own has rows. A blow of 3.3% makes a stumble, 6.7% a fold and 12% throws the body 1.6 yards in the picture. The same rows widen the view.
 
 **Every class stands in its own way** (`stance` in `class_looks`): living weapon low, machine with its fists up, psychic calm, curse user bent forward. Within a spec each ability has a movement of its own.
+**The cut** (the user, 23 December 2026): a great blow on somebody open cuts the world in two after its black frame. Floor, walls, pillars and sky part along a leaning, uneven line that runs from the attacker through the target, and something looks out through it (`openCutMs`, `cutStyle` in `visual_kits`; `cut.glsl`, `behind.glsl`). It springs open in 60 ms, creeps on and snaps shut. The numbers are ours. Only Impale has it. People, effects and danger on the ground are not cut, and walls and rules stay where they are. It follows the setting for shaking and comes at most once in 3 s, like the black frame.
+
 **The camera** comes closer while your own ultimate or great blow winds up (`closer` in `visual_kits`, percent) and widens when it lands (`widen`, `widenMs`). `blackMs` is the impact frame, `openBlackMs` the same only for a critical hit.
 
 A timed strike takes over at the swing marker, holds just before contact

@@ -6,7 +6,7 @@ out vec4 result;
 
 void main()
 {
-    if (gl_FrontFacing || veiled > 0.5 && !toned(gl_FragCoord.xy))
+    if (gl_FrontFacing || veiled > 0.5 && !toned(gl_FragCoord.xy) || person < 0.5 && beyondCut(place))
         discard;
     vec3 colour = fogged(vec3(0.03, 0.01, 0.05), place);
     float depth;

@@ -49,7 +49,7 @@ void main()
     looks.x -= 8.0 * person;
     veiled = step(3.5, looks.x);
     looks.x -= 4.0 * veiled;
-    gl_Position = projection * vec4(place, 1.0);
+    gl_Position = projection * vec4(movedByCut(place, person), 1.0);
 #ifdef INK
     // What has no skeleton can say there which way its outline goes, so that it stays closed at sharp edges.
     vec3 out_ = weights.xyz * 2.0 - 1.0;

@@ -412,6 +412,8 @@ final class Presentation
         frame.black = visuals.drama.black(shakeScale);
         frame.lines = visuals.drama.lines(shakeScale);
         frame.linesNumber = visuals.drama.drawing;
+        frame.cut = visuals.drama.cut(shakeScale);
+        frame.cut.behind = tables.style(visuals.drama.cutStyle);
         frame.realms = visuals.states.realms.shown(tables.styles);
         if (candidates.length < sides.length)
             candidates.length = sides.length;
