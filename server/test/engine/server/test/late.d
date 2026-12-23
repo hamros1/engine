@@ -6,37 +6,51 @@ import engine.protocol;
 import engine.server.characters;
 import engine.server.characters.memory : Memory;
 import engine.server.gate : Admission, FromGate, Gate, GateRules;
+import engine.server.test.ends : endOf;
 import engine.server.test.house;
 import engine.server.test.support : mage, rogue;
+
+/// What goes wrong between the records and whoever asks. Lost: each answer once, and with it all that are still to come. The line is new then, and
+/// everything open is asked again in its order. Twice: each answer comes a second time, so many steps later, when newer ones may have come.
+enum Fault { none, lost, twice }
 
 /// Hands on each answer so many steps after the request, and never sooner than the records behind it.
 final class Late : Records
 {
     private static struct Held
     {
+        Request request;
         Answer answer;
+        bool here, wasLost;
         ulong due;
     }
 
     private Records behind;
     private const uint steps;
+    private const Fault fault;
     private ulong now;
     private bool looked;
-    private Held[] held;
-    size_t waiting;                 /// requests without an answer
-    const(Request)[] asked;         /// all of them
+    private Held[] held;            /// requests without an answer, in their order
+    private Held[] again;           /// answers that have come once
+    const(Request)[] asked;         /// all of them, each once
 
-    this(Records behind, uint steps)
+    this(Records behind, uint steps, Fault fault = Fault.none)
     in (steps)
     {
         this.behind = behind;
         this.steps = steps;
+        this.fault = fault;
+    }
+
+    size_t waiting() const
+    {
+        return held.length;
     }
 
     void ask(const Request request)
     {
-        waiting++;
         asked ~= request;
+        held ~= Held(request);
         behind.ask(request);
     }
 
@@ -47,28 +61,60 @@ final class Late : Records
             looked = true;
             Answer one;
             while (behind.next(one))
-                held ~= Held(one, now + steps - 1);     // what lies behind has taken one step already
+                foreach (ref item; held)
+                    if (item.request.number == one.request.number && !item.here)
+                    {
+                        item.here = true;
+                        item.answer = one;
+                        item.due = now + steps - 1;         // what lies behind has taken one step already
+                    }
         }
-        if (!held.length || held[0].due > now)
+        if (again.length && again[0].due <= now)
+        {
+            answer = again[0].answer;
+            again = again[1 .. $];
+            return true;
+        }
+        if (held.length && held[0].here && held[0].due <= now && fault == Fault.lost && !held[0].wasLost)
+            foreach (ref item; held)
+            {
+                item.here = false;
+                item.wasLost = true;
+                behind.ask(item.request);
+            }
+        if (!held.length || !held[0].here || held[0].due > now)
         {
             now++;
             looked = false;
             return false;
         }
         answer = held[0].answer;
+        if (fault == Fault.twice)
+        {
+            again ~= held[0];
+            again[$ - 1].due = now + steps;
+        }
         held = held[1 .. $];
-        waiting--;
         return true;
     }
 }
 
-unittest // All tests that log in, with answers after 30 steps and after 300. The usual run has them after 1.
+unittest // All tests that log in, with answers after 30 steps and after 300. The usual run has them after 1. Then with answers that are lost or come twice
 {
-    scope (exit)
-        lateness = 1;
-    foreach (steps; [30, 300])
+    static struct Line
     {
-        lateness = steps;
+        uint steps;
+        Fault fault;
+    }
+    scope (exit)
+    {
+        lateness = 1;
+        fault = Fault.none;
+    }
+    foreach (line; [Line(30), Line(300), Line(1, Fault.lost), Line(300, Fault.lost), Line(1, Fault.twice), Line(30, Fault.twice)])
+    {
+        lateness = line.steps;
+        fault = line.fault;
         static foreach (tests; [__traits(allMembers, Tests)])
             static foreach (test; __traits(getUnitTests, __traits(getMember, Tests, tests)))
                 test();
@@ -77,7 +123,8 @@ unittest // All tests that log in, with answers after 30 steps and after 300. Th
 
 private struct Tests
 {
-    static import engine.server.test.gates, engine.server.test.people, engine.server.test.starts, engine.server.test.yards;
+    static import engine.server.test.ends, engine.server.test.gates, engine.server.test.people, engine.server.test.starts, engine.server.test.yards;
+    alias ends = engine.server.test.ends;
     alias gates = engine.server.test.gates;
     alias people = engine.server.test.people;
     alias starts = engine.server.test.starts;
@@ -134,6 +181,56 @@ unittest // A new name gets the next number, the same name the same one, also at
     next.load(2);
     next.forget(2);
     assert(next.step() == []);
+}
+
+unittest // Four matches among three players, one of them told twice, and one with the number of an earlier one in another run. 7 has played three of them, 8 and 9
+         // two each. It comes to the same whatever happens to the answers, and nobody hears of a match before its answer.
+{
+    foreach (steps; [1, 30])
+        foreach (fault; [Fault.none, Fault.lost, Fault.twice])
+        {
+            auto memory = new Memory;
+            foreach (account; 7 .. 10)
+                memory.add(account, "Erna");
+            auto late = new Late(memory, steps, fault);
+            auto characters = new Characters(late, 80);
+            foreach (account; 7 .. 10)
+                characters.load(account);
+            ulong[] here;
+            void settle()
+            {
+                foreach (_; 0 .. 4 * steps + 4)
+                    here ~= characters.step();
+                assert(!late.waiting);
+            }
+            settle();
+            assert(here == [7UL, 8, 9]);                    // each came once
+            const run = characters.run;
+            assert(run == (fault == Fault.lost ? 2 : 1));   // asked twice, so a number is left out. It stays the first that was heard
+
+            characters.ended(endOf(run, 1, [7, 8]));
+            foreach (_; 1 .. steps)
+                characters.step();
+            assert(characters.played(7) == 0);
+            characters.ended(endOf(run, 2, [9, 7]));
+            characters.step();
+            if (steps > 1)                                  // the first is answered now, unless the line broke, and the second is not
+                assert(characters.played(7) == (fault == Fault.lost ? 0 : 1) && characters.played(9) == 0);
+            characters.ended(endOf(run, 1, [7, 8]));
+            characters.ended(endOf(run + 1, 1, [7, 9]));
+            characters.ended(endOf(run, 3, [8]));
+            settle();
+            assert(characters.run == run);
+            assert(characters.played(7) == 3 && characters.played(8) == 2 && characters.played(9) == 2);
+
+            // the next start of the server finds the same
+            auto next = new Characters(new Late(memory, steps, fault), 80);
+            foreach (account; 7 .. 10)
+                next.load(account);
+            foreach (_; 0 .. 4 * steps + 4)
+                next.step();
+            assert(next.run > run && next.of(7).played == 3 && next.of(8).played == 2 && next.of(9).played == 2);
+        }
 }
 
 unittest // Two logins of one account while it loads: one unit, and the first is told. In real time, with 30 and 300 steps
