@@ -1493,6 +1493,7 @@ WoW's numbers: [Dampening](https://warcraft.wiki.gg/wiki/Dampening), and docs/au
 
 **Built on 23 December 2026.** Sure Hit lasts for the 8 s of the Domain, also when you step out of it. Offered Arm, Soul Thread and Reject work only on somebody else. Shared Fate answers direct hits, not ticks. Split Off repeats the Shards you fire yourself, not the free ones of Infest.
 **Numbers of ours that the page did not have:** a piece and a heart cannot be crushed in their first second, and are crushed from 1.5 yards; the Beast runs 11 yards a second and bites at 1.5 yards; Shut Out throws 10 yards at 30 yards a second.
+If the blow that Shared Fate answers kills the curse user, it still strikes back, so both can fall (the user, 23 December 2026).
 Between computer players (wins of 144): living weapon melee 110, caster 55, healer 24; machine melee 78, caster 45; curse melee 103, caster 71, healer 35; psychic caster 57, support 87. The living weapon's caster fell from 71, since its Beam waits for a stun.
 
 The living weapon's caster and healer, the curse user's caster and healer, and the psychic's support get what the other five have (sections 16, 18, 22, 24): one real stun, one great blow or great heal, and three rows of two talents. **Every name and number is a proposal and ours.** What is not named stays.
@@ -1547,7 +1548,9 @@ Bold is new. Walking Beam goes: everybody walks through the first half of a Beam
 - **Healers cannot be judged in a duel.** They need two against two, also against computers.
 - **Keep it if** the caster waits for the fifth Shard before the Pin, and a healer can say why somebody was saved.
 
-## 27. Page: the foundation under village, missions, duels and clans (proposal, 23 December 2026)
+## 27. Page: the foundation under village, missions, duels and clans (agreed on 23 December 2026)
+
+**The user said yes to all six suggestions at the end,** and to starting with several agents. Batch 1 is built on the branch `ground`.
 
 Four sessions planned one part each, against the code as it is and against what WoW and the emulators do. The details, with file and line, are in [areas](plans/areas.md), [missions](plans/missions.md), [saving](plans/saving.md) and [client](plans/client.md). **Nothing is built. This page joins them, and where they disagree it decides.** Every name and number is a proposal and ours.
 
@@ -1604,7 +1607,7 @@ Done when all tests of today pass unchanged and nobody notices a difference.
 - **Watching a duel** is the largest single step. If it takes too long, it begins with names and health bars alone.
 - **The server listens only on this computer** until there are real accounts (batch 8).
 
-### Questions, each with a suggestion
+### Questions, each with a suggestion (all answered with yes on 23 December 2026)
 
 1. **Is there a lie in the first mission?** Halfway Hotaru admits that the jars are not only oil, and you choose: go home, or go on to a second robber who comes from behind. *Yes. Without it, it is only an errand.* If two friends choose differently, both go home.
 2. **May a party be five, as in WoW?** The cart then allows three. *Yes.*
@@ -1614,3 +1617,30 @@ Done when all tests of today pass unchanged and nobody notices a difference.
 6. **One character for each account to begin with?** You can change class anyway. *Yes.*
 
 **Asked later, on their own pages:** what it takes to found a clan, season points, names that players type, the installation of PostgreSQL, a small program that plays 200 people to measure the server.
+
+## 28. Page: stuns with a condition, out of Dota 2 (proposal, 23 December 2026)
+
+The user approved the four ideas on 23 December 2026. **Every name and number here is a proposal and ours, and nothing is built.** All ten specs hold for about 2.5 s every 20 s and then strike twice as hard. Here two of them get a hold that depends on what somebody does.
+
+| | Today | Then |
+|---|---|---|
+| **Puppet,** hacker, key 4 | uses up your Virus, stuns for 2.5 s where they stand | The same cost, cast, range and 20 s. For 2.5 s strings hold the enemy at the distance they had. They can do nothing, and **if you walk away you drag them after you,** as fast as you run. Into your oil, out from behind a pillar, away from their healer. It counts as stunned, so Overload still counts twice. A wall between you tears the strings, and so does a jump of yours of more than 8 yards |
+| **Lightning Body,** hacker, talent (button), 12 s | Long Wire, for which no source in anime was found: it goes | You become lightning and fly the way you run, 30 yards a second. Press again to stop, 25 yards at most. **2 Heat for each yard,** and at 100 you overheat as always. A wall stops you. Not while rooted, stunned or holding strings |
+| **Copy,** hacker, talent | Worm, for which no source was found either: it goes | When Glitch jams an ability, key 5 becomes that ability for 8 s. You can use it **once,** with its own numbers, for 20 Heat instead of its cost. What asks for growths, marks or rubble counts as if you had one. Ultimates cannot be copied |
+| **Chain of Law,** curse user's caster, key 4 | Seal, which all three curse users have | At once, 30 yards, 20 s. A chain around the enemy's heart for 4 s with one law: **do not move.** Each yard hurts them for 1,500. After 8 yards the law is broken, and the chain **stuns for 2.5 s.** Whoever stands still is not hurt, and stands in your Circle, Wreath or Domain. A push by somebody else does not count, a Dash of their own does |
+
+**Stay:** the melee and the healer of the curse user keep the Seal. Everything else stays.
+
+**The answers:** against Puppet, cleanse the Virus, interrupt, or the way out of a stun. Against the Chain, stand still for four seconds, or cleanse it (it is magic). Against Lightning Body, a wall, or wait until they overheat.
+
+**Where it is from** (B: a fan page or magazine, A: an encyclopedia; looked up on 23 December 2026):
+- Puppet: Doflamingo's Parasite, strings that move a body against its will, *One Piece* ([wiki](https://onepiece.fandom.com/wiki/Ito_Ito_no_Mi), B). In Dota: Batrider's Flaming Lasso.
+- Lightning Body: Killua's Godspeed, whose electricity runs out, *Hunter x Hunter* ([article](https://gamerant.com/hunter-x-hunter-killua-godspeed-explained/), B). In Dota: Storm Spirit's Ball Lightning.
+- Copy: Kakashi's Sharingan, *Naruto* ([Wikipedia](https://en.wikipedia.org/wiki/Kakashi_Hatake), A). In Dota: Rubick's Spell Steal.
+- Chain of Law: Kurapika's Judgment Chain, which punishes whoever breaks its condition, *Hunter x Hunter* ([Wikipedia](https://en.wikipedia.org/wiki/Kurapika), A). In Dota: Bloodseeker's Rupture and Ancient Apparition's Cold Feet.
+
+**How players like the Dota originals** ([DotaCoach](https://dotacoach.gg/en/heroes), patch 7.42a, read on 23 December 2026): Rubick, who steals spells, is picked in 18% of matches, 7th of all heroes, although he wins only 48.4%. Storm Spirit is picked in 6.3%, Bloodseeker in 5.2%, Batrider in 3.8% with 45.3% wins. So Copy is the one that people love for its own sake, and dragging somebody is worth the most with friends near.
+
+**New rules in code:** a hold that drags, a steered flight that costs power for each yard, an aura that counts the yards of its unit, and one use of somebody else's ability. The last is the hardest, since each ability must work without the class it was made for. It is built last, and dropped if it needs exceptions.
+**Dangers:** dragging can be unfair at the edge of the arena or together with a friend's place on the ground. The hacker lost most duels between computer players (45 of 144), so it may get stronger. The Chain may be ignored by casters, who stand still anyway: then it only holds melees, and the yards must hurt others too.
+**Keep it if** you walk somewhere on purpose while Puppet holds, and if an enemy in the Chain hesitates.

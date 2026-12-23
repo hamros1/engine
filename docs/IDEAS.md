@@ -145,9 +145,11 @@ From [audit 23](audit/audit-23-talents-and-anime.md), **approved for now by the 
 
 From [audit 19](audit/audit-19-wildstar.md), section 7, each with its counterpart in anime there: **extensions**, two of your abilities chosen in a changed version before the match (a candidate for the larger talents above, now [a page](PLANS.md#9-page-extensions-for-the-living-weapons-melee-proposal-not-agreed) that waits for an answer); a long cast that is interrupted leaves the caster open; whoever is thrown can Dash as they land; 3v3 with shared lives.
 
-## From Dota 2, not agreed
+## From Dota 2, approved as ideas by the user on 23 December 2026
 
-Asked for by the user on 23 December 2026, from the abilities and numbers of all 128 heroes on dota2.com. The game's files with the raw numbers are tracked in `SteamTracking/GameTracking-Dota2` (`game/dota/pak01_dir/scripts/npc/heroes`): read, never copied. The anime sources are from memory: look them up first.
+The numbers are on [a page](PLANS.md#28-page-stuns-with-a-condition-out-of-dota-2-proposal-23-december-2026) and wait for the user.
+
+Asked for by the user on 23 December 2026, from the abilities and numbers of all 128 heroes on dota2.com. The game's files with the raw numbers are tracked in `SteamTracking/GameTracking-Dota2` (`game/dota/pak01_dir/scripts/npc/heroes`): read, never copied. [DotaCoach](https://dotacoach.gg/en/heroes) has the same numbers in readable form, with win rates and how often each hero is picked.
 
 **What it shows:** all ten of our specs set up the same way, a stun of about 2.5 s every 20 s and then a blow that counts twice. In Dota each stun has a condition of its own, and the condition is what one plays around.
 
