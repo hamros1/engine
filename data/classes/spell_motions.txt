@@ -605,3 +605,18 @@ launch = strikeSlide
 [curse_own_flesh_hit]
 spell = curse_own_flesh_hit
 flinch = flinchCritical
+
+[machine_puppet]
+spell = machine_puppet
+aim = aimWide
+launch = castCall
+
+[machine_railgun]
+spell = machine_railgun
+aim = aimWide
+launch = pushBoth
+flinch = flinchThrown
+
+[machine_camouflage]
+spell = machine_camouflage
+launch = castRise

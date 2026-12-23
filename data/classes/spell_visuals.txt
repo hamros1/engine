@@ -204,6 +204,7 @@ state = virus_state
 
 [machine_overload]
 spell = machine_overload
+aim = overload_aim
 impact = overload_impact
 
 [machine_overload_burst]
@@ -506,11 +507,6 @@ state = release_living_weapon
 [release_machine_melee]
 spell = full_release
 class = machine_melee
-state = release_machine
-
-[release_machine_caster]
-spell = full_release
-class = machine_caster
 state = release_machine
 
 [release_psychic_caster]
@@ -838,3 +834,22 @@ state = small_circle_state
 [curse_marked_step]
 spell = curse_marked_step
 launch = marked_step_launch
+
+[machine_puppet]
+spell = machine_puppet
+aim = puppet_aim
+
+[machine_puppet_hold]
+spell = machine_puppet_hold
+impact = puppet_impact
+state = puppet_state
+
+[machine_railgun]
+spell = machine_railgun
+aim = railgun_aim
+launch = railgun_launch
+impact = railgun_impact
+
+[machine_camouflage]
+spell = machine_camouflage
+launch = camouflage_launch

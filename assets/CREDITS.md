@@ -175,6 +175,12 @@ The tables, court layout and gameplay are our own. No client archive is needed.
 | aura-hex.rgba | Lorc, [Aura](https://game-icons.net/1x1/lorc/aura.html) | BY, resampled RGBA, recoloured |
 | teleport-hex.rgba | Lorc, [Teleport](https://game-icons.net/1x1/lorc/teleport.html) | BY, resampled RGBA, recoloured |
 | linked-rings-hex.rgba | Lorc, [Linked rings](https://game-icons.net/1x1/lorc/linked-rings.html) | BY, resampled RGBA, recoloured |
+| psychic-waves-volt.rgba | Lorc, [Psychic waves](https://game-icons.net/1x1/lorc/psychic-waves.html) | BY, resampled RGBA, recoloured |
+| laser-precision-volt.rgba | Lorc, [Laser precision](https://game-icons.net/1x1/lorc/laser-precision.html) | BY, resampled RGBA, recoloured |
+| worm-mouth-volt.rgba | Lorc, [Worm mouth](https://game-icons.net/1x1/lorc/worm-mouth.html) | BY, resampled RGBA, recoloured |
+| firewall-volt.rgba | Delapouite, [Firewall](https://game-icons.net/1x1/delapouite/firewall.html) | BY, resampled RGBA, recoloured |
+| invisible-volt.rgba | Delapouite, [Invisible](https://game-icons.net/1x1/delapouite/invisible.html) | BY, resampled RGBA, recoloured |
+| whiplash-volt.rgba | Lorc, [Whiplash](https://game-icons.net/1x1/lorc/whiplash.html) | BY, resampled RGBA, recoloured |
 | atkinson.ttf | Braille Institute of America, Inc., [Atkinson Hyperlegible Regular][font] | SIL OFL 1.1, original TTF under a shorter file name |
 | OFL.txt | Braille Institute of America, Inc., [font licence][font] | SIL OFL 1.1, one trailing space removed |
 | magic1.wav | artisticdude, [RPG Sound Pack][rpg], battle/magic1.wav | CC0 on the download page, converted to PCM |

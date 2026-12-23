@@ -476,11 +476,11 @@ castBreaks = move
 
 [machine_wire]
 id = 116
-tags = machine_all
+tags = machine_all, machine_wire
 schools = arcane
 defense = magic
 power = heat
-gains = 15
+gains = 25
 globalCooldownMs = 1200
 range = 25
 durationMs = 3000
@@ -492,12 +492,13 @@ tags = machine_all, machine_virus
 schools = nature
 defense = magic
 power = heat
-gains = 10
-globalCooldownMs = 1200
+gains = 15
+globalCooldownMs = 1000
 range = 30
 durationMs = 15000
 flags = facesTarget, silenceable
 dispel = magic
+openFactor = 1
 
 [machine_overload]
 id = 118
@@ -507,14 +508,19 @@ defense = magic
 power = heat
 gains = 20
 globalCooldownMs = 1200
-cooldownMs = 8000
+cooldownMs = 10000
+castMs = 1000
 range = 30
 flags = facesTarget, silenceable
+castBreaks = move
+movingShare = 50
+openFactor = 2
 
 [machine_overload_burst]
 id = 119
 schools = arcane
 defense = magic
+openFactor = 2
 
 [machine_glitch]
 id = 120
@@ -547,6 +553,7 @@ globalCooldownMs = 1500
 cooldownMs = 15000
 range = 25
 flags = facesTarget
+openFactor = 1
 
 [machine_oil_slow]
 id = 123
@@ -558,6 +565,7 @@ durationMs = 1500
 id = 124
 schools = fire
 defense = magic
+openFactor = 1
 
 [machine_flash]
 id = 125
@@ -573,7 +581,7 @@ dispel = magic
 
 [machine_field]
 id = 126
-tags = machine_all
+tags = machine_all, machine_field
 schools = arcane
 defense = magic
 power = heat
@@ -1842,4 +1850,65 @@ flags = facesTarget, centreRange, keepsMarks
 
 [curse_two_chains]
 id = 279
+flags = passive
+
+# The machine body, caster: PLANS section 24. All ours
+
+[machine_puppet]  # The Puppet Master, Ghost in the Shell
+id = 280
+tags = machine_all
+schools = arcane
+defense = magic
+power = heat
+gains = 15
+globalCooldownMs = 800
+cooldownMs = 20000
+castMs = 800
+range = 25
+flags = facesTarget, silenceable, needsWhatItSpends
+
+[machine_puppet_hold]
+id = 281
+schools = arcane
+defense = magic
+mechanic = stun
+diminishing = stun
+durationMs = 2500
+
+[machine_railgun]  # A Certain Scientific Railgun
+id = 282
+tags = machine_all
+schools = arcane
+defense = magic
+power = heat
+cost = 50
+castMs = 1200
+globalCooldownMs = 1000
+cooldownMs = 15000
+range = 35
+flags = facesTarget, centreRange, silenceable, usesAllPower
+openFactor = 1
+
+[machine_worm]
+id = 283
+flags = passive
+
+[machine_firewall]  # The attack barriers of Ghost in the Shell, which answer whoever breaks in
+id = 284
+flags = passive
+
+[machine_camouflage]  # Thermoptic camouflage, Ghost in the Shell. The rows of Vanish 26889, for 4 s
+id = 285
+tags = machine_all
+schools = physical
+power = heat
+gains = 5
+globalCooldownMs = 0
+cooldownMs = 25000
+durationMs = 4000
+flags = stopsAttack
+auraBreaks = casting, attack, damage
+
+[machine_long_wire]
+id = 286
 flags = passive

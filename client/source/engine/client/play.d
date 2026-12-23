@@ -195,13 +195,10 @@ final class Play
 
     /// The interface takes a click before the world does, and keeps the button until it is released. While the mouse looks around it has no
     /// pointer to click with. A click counts where it began and ended, as in WoW.
-    /// Between two matches there is only the interface. While a match counts down one looks around, and keys that are held already count when it
-    /// begins. False when the player wants out.
-    bool waits(const InputEvent event, bool soon = false)
+    /// Between two matches there is only the interface. False when the player wants out.
+    bool waits(const InputEvent event)
     {
         actions.hear(event);
-        if (soon)
-            actions.handle(event);
         const escape = event.kind == InputEvent.Kind.keyDown && event.key == Key.escape;
         return !escape || presentation.hud.closeWindows();
     }
@@ -380,7 +377,7 @@ final class Play
             changed();
     }
 
-    private void changed()
+    package void changed()
     {
         chose = true;
         presentation.selected(targeting.target, hasEnemy);

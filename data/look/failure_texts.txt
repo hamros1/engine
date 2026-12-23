@@ -103,3 +103,7 @@ text = Your spell was eaten
 [needsBleeding]  # Ours
 reason = needsBleeding
 text = Your target does not bleed from you
+
+[nothingToSpend]  # Ours
+reason = nothingToSpend
+text = Your target has nothing of yours to use up

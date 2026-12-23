@@ -170,8 +170,8 @@ final class Fight
     /// Returns false when the player leaves.
     bool handle(const InputEvent event)
     {
-        if (online && !online.playing)
-            return play.waits(event, online.isStarting);
+        if (online && !online.playing && !online.isStarting)
+            return play.waits(event);
         const canStop = online ? online.client.world.casts.canStop : cast(bool) play.world.unit(play.own).cast_.spell;
         const handled = play.handle(event, canStop);
         if (!online && play.unused)

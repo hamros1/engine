@@ -252,3 +252,11 @@ shape = circle
 radius = 3
 durationMs = 4000
 bound = true
+
+[machine_railgun]
+spell = machine_railgun
+start = beforeLaunch
+leadMs = 600
+shape = line
+length = 35
+width = 3

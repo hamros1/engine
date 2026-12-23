@@ -195,3 +195,10 @@ spell = curse_tense
 on = expired
 trigger = curse_beat
 chance = 100
+
+[machine_worm]
+spell = machine_worm
+on = spell
+tags = machine_spark
+trigger = machine_virus
+chance = 100

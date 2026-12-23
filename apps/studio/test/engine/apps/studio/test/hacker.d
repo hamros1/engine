@@ -35,13 +35,13 @@ private World pair(ClassId other = melee, ulong seed = 1)
 
 private CastFailure why(World w, SpellId spell, UnitId who = one, UnitId whom = two) => whyNot(w, w.unit(who), spell, whom, false);
 
-unittest // The wire: six ticks of 5,000 in three seconds. Never critical.
+unittest // The wire: six ticks of 7,500 in three seconds. Never critical.
 {
     auto w = pair;
     const hits = play(w, 185, use(one, wire.value));
     assert(hits.length == 6, text(hits.length));
     foreach (ref hit; hits)
-        assert(hit.periodic && hit.amount == 5000, text(hit.amount));
+        assert(hit.periodic && hit.amount == 7500, text(hit.amount));
     assert(!heldBy(w, one).spell && !has(w, two, wire));
 }
 
@@ -93,7 +93,7 @@ unittest // Overload: without the Virus one hit, with it a second, and the Virus
             play(w, 95);
             assert(has(w, two, virus));
         }
-        const hits = play(w, 2, use(one, overload.value)).filter!(h => !h.periodic).array;
+        const hits = play(w, 62, use(one, overload.value)).filter!(h => !h.periodic).array;
         assert(hits.length == 1 + infected && hits[0].spell == overload);
         if (infected)
             assert(hits[1].spell == burst || hits[0].spell == burst);
@@ -117,7 +117,10 @@ unittest // Glitch: what the enemy used last waits five seconds, all else goes o
 
 unittest // Smoke of six yards for six seconds: nobody reaches in or out, and inside everything works.
 {
-    auto w = pair(caster);
+    import engine.apps.studio.test.talents : with_;
+    auto w = with_(hacker, smoke, caster);
+    w.unit(one).body_.position = Vec3(-5, -3, 0);
+    w.unit(two).body_.position = Vec3(5, -3, 0);
     play(w, 1, use(one, smoke.value));
     assert(!isClear(w, w.unit(one), w.unit(two)) && why(w, SpellId(65), two, one) == CastFailure.notInSight && why(w, virus) == CastFailure.notInSight);
     w.unit(two).body_.position.x = 0.9f;        // 5.9 yards from the middle
@@ -140,13 +143,13 @@ unittest // Oil slows who stands in it, and burns once when Overload hits somebo
     w.unit(two).body_.position.x = 2;
     play(w, 95);
     assert(!has(w, two, slowed));
-    auto hits = play(w, 2, use(one, overload.value));
+    auto hits = play(w, 62, use(one, overload.value));
     assert(w.zones.length == 1 && !hits.any!(h => h.spell == fire));
     w.unit(two).body_.position.x = 9;
     w.unit(one).cooldowns = null;
     play(w, 95);
     w.unit(one).cooldowns = null;
-    hits = play(w, 2, use(one, overload.value));
+    hits = play(w, 62, use(one, overload.value));
     assert(!w.zones.length && hits.count!(h => h.spell == fire) == 1);
 }
 
@@ -206,7 +209,7 @@ unittest // 75 Heat is enough although it cools during the cast, and it never go
         w = pair(melee, seed);
         play(w, 1, use(one, oil.value));
         w.unit(one).globalCooldownEnds = w.now;
-        const hits = play(w, 1, use(one, overload.value));
+        const hits = play(w, 62, use(one, overload.value));
         assert(hits.any!(h => h.spell == overload && h.amount > 0) && !w.zones.length && hits.any!(h => h.spell == fire), text(seed));
     }
 }
@@ -257,7 +260,7 @@ unittest // The computer uses all of it, and every fight ends.
         }
     }
     foreach (ref move; Content.named("../..", "free").load!LookTables.practiceMoves)
-        if (move.spell != crash)        // needs 75 Heat and two seconds beside an enemy, and rarely gets both
+        if (move.spell != crash && move.spell != SpellId(285))    // needs 75 Heat and two seconds beside an enemy. The other is a talent after 40 s
             assert(move.practice != 5 || move.spell in used, text(move.spell));
 }
 

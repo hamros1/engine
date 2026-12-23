@@ -184,9 +184,9 @@ spell = machine_overload
 class = machine_caster
 spell = machine_glitch
 
-[machine_caster_smoke]
+[machine_caster_puppet]
 class = machine_caster
-spell = machine_smoke
+spell = machine_puppet
 
 [machine_caster_reboot]
 class = machine_caster
@@ -424,10 +424,6 @@ spell = full_release
 
 [living_weapon_healer_release]
 class = living_weapon_healer
-spell = full_release
-
-[machine_caster_release]
-class = machine_caster
 spell = full_release
 
 [curse_melee_doll]

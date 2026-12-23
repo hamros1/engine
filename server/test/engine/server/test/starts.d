@@ -90,6 +90,14 @@ unittest // Alone for 15 s, and then against a computer. Two who seek meet each 
         house.run(3.2, &one);
         assert(one.match.phase == MatchPhase.running);
 
+        // the line is lost for a moment, and the match goes on without anybody else
+        const against = one.area.matchId;
+        one.link.close();
+        house.run(1);
+        one = house.login(1);
+        house.run(0.5, &one);
+        assert(one.area.matchId == against && one.units.length == 2);
+
         auto two = house.login(2), three = house.login(3);
         house.run(0.2, &two, &three);
         two.send(SeekMatch(true));

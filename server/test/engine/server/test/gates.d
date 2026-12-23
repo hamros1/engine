@@ -114,7 +114,9 @@ unittest // nonsense in an area, a match with nobody left, and the next match af
     house.run(0.1);
     assert(one.final_!Goodbye.reason == GoodbyeReason.badMessage && house.matches.count == 1);
     other.send(Goodbye(GoodbyeReason.leaving));
-    house.run(0.1);
+    house.run(29.5);                             // for the last one who went it is kept for 30 s
+    assert(house.matches.count == 1);
+    house.run(1);
     assert(house.matches.count == 0);
 
     auto third = house.login(3), fourth = house.login(4);

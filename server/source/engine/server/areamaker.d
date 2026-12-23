@@ -86,7 +86,7 @@ final class AreaMaker
         }
         made.area = new Area(plan.kind, rules, plan.map, plan.area.mode, last, rulesNumber, seats, seed + last, plan.area.map);
         foreach (i, ref one; computers)
-            made.area.seat(UnitId(cast(uint)(characters.length + i + 1)), one.made(random));
+            made.area.seat(UnitId(cast(uint)(characters.length + i + 1)), one.made(Random(seed + last, 1 + i)));
         foreach (ref person; plan.people)
             made.area.add(&person);
         running ~= made;

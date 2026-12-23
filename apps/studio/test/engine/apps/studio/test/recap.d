@@ -131,7 +131,7 @@ unittest // Online: it is said across the screen 0.8 s after the end, and the wi
             assert(!window.display.recap.isOpen);
         t.run(30);
         foreach (window; t.pair.windows)
-            assert(!window.display.recap.isOpen && window.display.banner.isShown);
+            assert(!window.display.recap.isOpen && window.display.banner.shown == (window is t.pair.windows[0] ? "DEFEAT" : "VICTORY"));
         t.run(150);
         foreach (window; t.pair.windows)
             assert(window.display.recap.isOpen);

@@ -1295,3 +1295,51 @@ sink = 0.32
 twist = -30
 lean = -18
 tremble = 4
+
+[machine_puppet_wind]
+effort = windUp
+spell = machine_puppet
+sink = 0.3
+twist = 24
+lean = -20
+tremble = 5
+
+[machine_puppet_strike]
+effort = strike
+spell = machine_puppet
+speed = 2
+poseMs = 300
+sink = 0.2
+twist = -36
+lean = 26
+riseMs = 80
+holdMs = 400
+fallMs = 260
+
+[machine_railgun_wind]
+effort = windUp
+spell = machine_railgun
+sink = 0.34
+twist = -34
+lean = -14
+tremble = 4
+
+[machine_railgun_strike]
+effort = strike
+spell = machine_railgun
+speed = 2
+poseMs = 300
+sink = 0.34
+twist = 30
+lean = -24
+riseMs = 80
+holdMs = 460
+fallMs = 320
+
+[machine_overload_wind]
+effort = windUp
+spell = machine_overload
+sink = 0.32
+twist = -30
+lean = -18
+tremble = 4

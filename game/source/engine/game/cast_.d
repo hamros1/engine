@@ -242,9 +242,12 @@ CastFailure whyNot(const World world, const ref Unit caster, SpellId id, UnitId 
             return CastFailure.needsComboPoints;
         if (spell.marks && !marksOn(world, caster.id, target))
             return CastFailure.needsMarks;
+        import engine.game.effects : hasWhatIsSpent;
         import engine.game.wounds : bleedsFrom;
         if (spell.flags.has(SpellFlag.needsBleeding) && !bleedsFrom(world, caster.id, target))
             return CastFailure.needsBleeding;
+        if (spell.flags.has(SpellFlag.needsWhatItSpends) && !hasWhatIsSpent(world, caster.id, target, id))
+            return CastFailure.nothingToSpend;
         import engine.game.places : whyNoStep;
         if (const reason = whyNoStep(world, caster, target, spell))
             return reason;

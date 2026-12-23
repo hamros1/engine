@@ -5,6 +5,7 @@ import engine.apps.studio.test.online : Pair;
 import engine.apps.studio.tables : LookTables;
 import engine.apps.studio.test.tooltips : testFonts;
 import engine.assets.content : Content;
+import engine.game.unit : Medium;
 import engine.core.input : InputEvent, Key, MouseButton;
 import engine.core.math : length, Vec3;
 import engine.game.collision : CollisionMap;
@@ -113,14 +114,40 @@ unittest // A match counts down: 3, 2, 1 across the screen, nobody moves until t
     {
         auto pair = new Pair(slow, countdown: true);        // 40 steps have gone by
         auto one = pair.connections[0];
+        auto banner = &pair.windows[0].display.banner;
+        const server = pair.matches.stateOf(one.client.welcome.session);
         pair.key(0, Key.w);
-        pair.run(60);
-        assert(one.view.world.units.length == 2 && one.client.world.match.startsInMs == 3000 && !one.playing && pair.windows[0].display.banner.isShown, text(slow, one.client.world.match, one.playing, pair.windows[0].display.banner.isShown));
+        string[] said;
+        void run(uint steps)
+        {
+            foreach (_; 0 .. steps)
+            {
+                pair.run(1);
+                if (banner.shown.length && (!said.length || said[$ - 1] != banner.shown))
+                    said ~= banner.shown;
+            }
+        }
+        run(60);
+        assert(one.view.world.units.length == 2 && one.client.world.match.startsInMs == 3000 && !one.playing);
         const start = one.client.world.own.shown;
-        pair.run(60);
+        run(60);
+        pair.key(0, Key.space);                             // forgotten
+        pair.key(0, Key.space, false);
+        InputEvent escape = {kind: InputEvent.Kind.keyDown, key: Key.escape};
+        assert(pair.windows[0].handle(escape));             // nobody leaves by that
         assert(!one.playing && length(one.client.world.own.shown - start) < 0.01 && !pair.windows[0].screen.seek.there);
-        pair.run(120);
-        assert(one.playing && length(one.client.world.own.shown - start) > 5, text(slow, one.playing, one.client.world.match, one.client.world.own.shown, start, one.client.world.area));
-        assert(length(pair.matches.stateOf(one.client.welcome.session).unit(one.view.own).body_.position - one.client.world.own.shown) < 3);
+        while (!one.playing)
+            run(1);
+        foreach (_; 0 .. 60)
+        {
+            run(1);
+            assert(one.client.world.own.state.body_.medium == Medium.ground);
+            // the picture of the others is a tenth of a second old, and a slow line's as much again
+            const late = (server.now - one.view.world.now).count;
+            assert(late >= 0 && late <= (slow ? 20 : 8), text(slow, late));
+        }
+        assert(said[$ - 1] == "FIGHT!" && said[$ - 2] == "1" && said[$ - 3] == "2", text(said));
+        assert(length(one.client.world.own.shown - start) > 5);
+        assert(length(server.unit(one.view.own).body_.position - one.client.world.own.shown) < 3);
     }
 }

@@ -14,6 +14,7 @@ Hit numbers of our own, drawn by code: a blow's share of all health decides how 
 **The psychic caster made again** ([PLANS §18](PLANS.md#18-page-the-psychic-caster-setup-and-then-burst-written-on-the-night-of-22-december-2026-while-the-user-was-away)): five pieces of rubble around the body, Grip and then Meteor, Gravity, Swap with a feint, and six talents. The cut and the numbers are ours, made while the user was away. To be played. 
 **Even numbers** ([PLANS §21](PLANS.md#21-even-numbers-chosen-while-the-user-was-away)): 16 abilities hit harder or softer, so that no class wins nearly all or nothing between computer players: from 7 to 122 wins of 144 it is now 36 to 103, without the healers. Two healers or supports against each other still never end.
 **The curse user made again** ([PLANS §22](PLANS.md#22-page-the-curse-user-setup-and-then-burst-written-on-the-night-of-23-december-2026-while-the-user-was-away)): a Seal that holds, an Execute that counts twice, a Straw Doll that finds its enemy through walls, and six talents for the melee. All ours, made while the user was away. To be played.
+**The machine body's caster made again** ([PLANS §24](PLANS.md#24-page-the-machine-bodys-caster-setup-and-then-burst-written-on-the-night-of-23-december-2026-while-the-user-was-away)): a hacker. The Virus is spent on a stun or on a great blow, and Heat rises at last. All ours, made while the user was away. To be played.
 **A first boss, for one player** ([PLANS §15](PLANS.md#fight-a-narai-the-boss-that-learns-built-on-22-december-2026-to-be-played)): Narai learns what you hit it with, and you break its ring before your great blow. Start it with `apps/studio/studio fight small_arena -5 -3 0 living_weapon_melee narai` and press O. Names and numbers were chosen while the user was away. To be played.
 **The first village, Tomoshibi** ([PLANS §20](PLANS.md#20-page-the-first-village-tomoshibi-written-on-the-night-of-22-december-2026-while-the-user-was-away)): people come and go on the server, the client changes its map, and a night village with lanterns, a huge moon, a gate and a shrine is drawn by code. Four people live there and speak in comic bubbles. To be looked at. How it looks, who they are and what they say was chosen by us.
 **A match from beginning to end** ([PLANS §23](PLANS.md#23-a-match-from-beginning-to-end-built-on-the-night-of-23-december-2026-while-the-user-was-away)): it counts down, says FIGHT!, VICTORY or DEFEAT across the screen, and whoever finds nobody in 15 s fights a computer player. To be played.
@@ -69,7 +70,7 @@ Button 3 uses **all** your growths, and each makes it stronger. You can walk wit
 | Shift+F | Your target becomes your **focus**: a smaller frame that stays when you select somebody else. Without a target it goes away | the same |
 | Ctrl and an ability | Uses it on the focus and keeps your target | the same |
 
-**The three healers and supports, and the casters of the living weapon and the machine:** key **G** is **Release**, once in a match and only at half health or less: 8 s stronger and faster, then 6 s spent. **Every class:** in the window of talents (N) you can also choose one **Vow**, or none, until you first fight; your five stats stand at its top.
+**The three healers and supports, and the caster of the living weapon:** key **G** is **Release**, once in a match and only at half health or less: 8 s stronger and faster, then 6 s spent. **Every class:** in the window of talents (N) you can also choose one **Vow**, or none, until you first fight; your five stats stand at its top.
 
 **Mouse:** click an ability to use it, or a frame to select who it shows.
 
@@ -100,12 +101,13 @@ The second row of the bar is Shift and 1 to =. A macro with `mod:shift` on 1 to 
 
 | Key | Machine body, caster | Heat |
 |---|---|---|
-| 1 | Wire, up to 25 yards: hurts twice a second for 3 s and slows 30%. Moving, another ability, a wall or an interrupt ends it | +15 |
-| 2 | Virus, 15 s | +10 |
-| 3 | Overload: uses up your Virus for a second, bigger hit, and lights your oil under the enemy | +20 |
-| 4 | Glitch: the ability that the enemy used last is jammed for 5 s | +10 |
-| 5 | Smoke around you for 6 s. Nobody can aim in or out, so they have to walk in | +5 |
-| 7 | Oil under the enemy for 10 s: slows 40%, and burns once when lit | +10 |
+| 1 | Wire, up to 25 yards: hurts twice a second for 3 s and slows 30%. You can walk. Looking away, another ability, a wall or an interrupt ends it | +25 |
+| 2 | **Virus,** 15 s: what 3 and 4 use up | +15 |
+| 3, 10 s | **Overload,** a 1 s cast: 16,000, and 34,000 more with your Virus. **Twice that on whoever is stunned.** Lights your oil under the enemy | +20 |
+| 4, 20 s | **Puppet,** 0.8 s while walking: uses up your Virus and **stuns for 2.5 s.** Then Virus again, and Overload | +15 |
+| 5 | Glitch: the ability that the enemy used last is jammed for 5 s | +10 |
+| 7 | Oil under the enemy for 10 s: slows 50%, and burns once when lit | +10 |
+| Shift+1, 2, 4 | From talents: **Railgun** (all Heat, at least 50, in a line), **Smoke** (nobody aims in or out), **Camouflage** (unseen for 4 s) | |
 | 8 | **System Crash**, a 2 s cast: nobody within 12 yards can act for 3 s | all, at least 75 |
 | 9 | Flash, 15 yards: who looks at you reaches only 8 yards for 4 s. Turn away from it | +10 |
 | 0 | Field: absorbs 45,000 for 8 s, gone when an enemy comes within reach | +10 |

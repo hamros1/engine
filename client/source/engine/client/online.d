@@ -76,14 +76,13 @@ final class Online
 
     bool playing() const
     {
-        return ready && !arriving && client.world.match.phase != MatchPhase.over
-            && !(client.world.hasMatch && client.world.match.phase == MatchPhase.waiting);
+        return ready && !arriving && client.world.match.phase != MatchPhase.over && !isStarting;
     }
 
-    /// It counts down, and soon everybody may move.
+    /// The match has not begun. One looks around and chooses a target, and keys that are held count when it does. The server would hear no command.
     bool isStarting() const
     {
-        return counts == counts;
+        return ready && !arriving && client.world.hasMatch && client.world.match.phase == MatchPhase.waiting;
     }
 
     /// The number of the map that is to be loaded before anybody can play, or 0.
@@ -179,6 +178,8 @@ final class Online
 
         bool selected;
         auto commands = play.take(selected);
+        if (!playing)
+            return;
         if (play.wantsSeek && maySeek)
             seek(!seeks);
         play.wantsSeek = false;
@@ -345,7 +346,6 @@ final class Online
             finished = false;
             points = 0;
         }
-        countDown(play);
         const before = picture.own.state.body_;
         if (playing)
         {
@@ -357,11 +357,17 @@ final class Online
             lastSample = grounded && picture.own.state.body_.medium == Medium.ground ? sample.newest : 0;
             send(sample);
         }
+        else if (isStarting)
+        {
+            play.actions.controls.pass(1.0f / ticksPerSecond, false);
+            play.actions.controls.take();           // a jump is not kept
+        }
         const serverTime = picture.clock.tick(localStep);
         view.update(*picture, serverTime);
         play.world = view.world;
         if (entered || changed)
             arrange(play);
+        countDown(play);
         foreach (ref unit; play.world.units)
         {
             auto travel = &play.presentation.travel(unit.id);
@@ -413,13 +419,14 @@ final class Online
         if (match.phase != MatchPhase.waiting)
         {
             if (match.phase == MatchPhase.running)
+            {
                 play.presentation.hud.banner.say("FIGHT!", Mood.fight);
+                play.changed();                     // the server has not heard of the target yet
+            }
             counts = double.nan;
             return;
         }
         const left = cast(uint) ceil(max(1, match.startsInMs - (client.nowMs - counts)) / 1000);
-        play.actions.controls.pass(1.0f / ticksPerSecond, false);
-        play.actions.controls.take();       // a jump is not kept
         if (left < counted)
             play.presentation.hud.banner.say(text(counted = left), Mood.count);
     }

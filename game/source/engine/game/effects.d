@@ -128,6 +128,18 @@ void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell
     }
 }
 
+/// Whether this unit has an aura from there that the spell would use up.
+bool hasWhatIsSpent(const World world, UnitId from, const ref Unit target, SpellId spell) @safe
+{
+    import engine.game.modifiers : shareTag;
+    foreach (ref effect; world.rules.effectsOf(spell))
+        if (effect.kind == EffectKind.spendAura)
+            foreach (ref aura; target.auras)
+                if (aura.caster == from && shareTag(effect.affects, world.rules.spell(aura.spell).tags))
+                    return true;
+    return false;
+}
+
 private void spendAura(World world, ref Unit caster, ref Unit target, const ref SpellEffectDef effect) @safe
 {
     import engine.game.launch : trigger;

@@ -226,10 +226,11 @@ final class Whereabouts
             if (!person.session && person.where)
             {
                 const waits = person.where.row.kind.waitMs;
-                if (waits && (now - person.lostAt) * 1000 >= waits)
+                if (waits && !person.where.row.kind.ends && (now - person.lostAt) * 1000 >= waits)
                     takeOut(person);
             }
-        maker.close((one) => one.row.kind.ends ? !people.canFind!(person => person.session && person.where is one)
+        maker.close((one) => one.row.kind.ends ? !people.canFind!(person => person.where is one
+                && (person.session || !one.area.isOver && (now - person.lostAt) * 1000 < one.row.kind.waitMs))
             : maker.isSpare(one) && !people.canFind!(person => person.where is one || person.home is one));
         people = people.remove!(person => !person.session && (!person.where || !maker.running.canFind!(one => one is person.where)));
     }

@@ -135,12 +135,12 @@ unittest // Cross of Light: two beams of 45,000 for whoever stands still. Lash e
     }
 }
 
-unittest // A held spell teaches: Wire bites every 0.5 s, and a tooth comes at most every 0.7 s. 5,000, then with one tooth twice 4,000, with two twice 3,000, and 2,000.
+unittest // A held spell teaches: Wire bites every 0.5 s, and a tooth comes at most every 0.7 s. 7,500, then with one tooth twice 6,000, with two twice 4,500, and 3,000.
 {
     enum uint wire = 116;
     auto w = apart(machine, 10);
     const hits = taken(play(w, 190, use(player, wire)), boss, wire);
-    assert(hits == [5000, 4000, 4000, 3000, 3000, 2000], text(hits));
+    assert(hits == [7500, 6000, 6000, 4500, 4500, 3000], text(hits));
     assert(learntBy(w, w.unit(boss)).spell == SpellId(305) && learntBy(w, w.unit(boss)).stacks == 3);
 }
 

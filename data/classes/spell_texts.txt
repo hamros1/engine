@@ -200,12 +200,12 @@ auraText = {1.damage} damage every half second, and slower. It ends when the mac
 
 [machine_virus]
 spell = machine_virus
-text = {1.total} damage over {duration}. Overload spends it.
-auraText = {1.damage} damage every 3 seconds. Overload makes it burst.
+text = {1.total} damage over {duration}. Puppet and Overload use it up.
+auraText = {1.damage} damage every 3 seconds. Overload makes it burst, and Puppet takes over your body with it.
 
 [machine_overload]
 spell = machine_overload
-text = {1.damage} damage. Uses up your Virus on the enemy for {2.triggers.1.damage} more, and lights your oil if they stand in it.
+text = {1.damage} damage. Uses up your Virus on the enemy for {2.triggers.1.damage} more, and lights your oil if they stand in it. {openFactor} times as much on whoever is stunned or thrown. Moving in the second half cancels the cast.
 
 [machine_glitch]
 spell = machine_glitch
@@ -733,3 +733,32 @@ text = You are with an enemy who has your mark, at once. The mark stays.
 [curse_two_chains]
 spell = curse_two_chains
 text = Stores one use more of Chain.
+
+[machine_puppet]
+spell = machine_puppet
+text = Uses up your Virus on the enemy and takes over their body: they are stunned for {1.triggers.duration}. You can walk while you cast.
+
+[machine_puppet_hold]
+spell = machine_puppet_hold
+auraText = Your body does not obey you.
+
+[machine_railgun]
+spell = machine_railgun
+text = Fires all your Heat in a line of 35 yards: {1.each} damage for each point to everybody in it. The line stands on the ground before the shot. You can walk while you aim.
+
+[machine_worm]
+spell = machine_worm
+text = Overload leaves a new Virus behind.
+
+[machine_firewall]
+spell = machine_firewall
+text = While Field holds, whoever strikes it from up to {1.triggers.reach} away gets your Virus.
+
+[machine_camouflage]
+spell = machine_camouflage
+text = Nobody sees you for {duration}. Any ability, attack or damage ends it.
+auraText = Unseen. Any ability, attack or damage ends it.
+
+[machine_long_wire]
+spell = machine_long_wire
+text = Wire reaches {1.change} further and slows by {2.change} more.

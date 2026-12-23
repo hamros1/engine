@@ -34,6 +34,7 @@ enum CastResult : ubyte
     lockedOut = 7, inCombat = 8, needsStealth = 9, noTarget = 10, badTarget = 11, targetDead = 12,
     cannotSee = 13, outOfRange = 14, notFacing = 15, notInSight = 16, moving = 17, notEnoughPower = 18,
     needsComboPoints = 19, dropped = 20, cannotMove = 21, needsShield = 22, needsMarks = 23, usedUp = 24, tooHealthy = 25, forbidden = 26, eaten = 27, needsBleeding = 28,
+    nothingToSpend = 29,
 }
 
 enum HitOutcome : ubyte { hit = 1, critical = 2, miss = 3, dodge = 4, parry = 5, immune = 6, countered = 7 }

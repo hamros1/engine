@@ -29,6 +29,8 @@ struct Banner
 
     bool isShown() const { return age < lasts[mood]; }
 
+    string shown() const { return isShown ? words : null; }
+
     void show(float seconds) { age += seconds; }
 
     void draw(ref FlatVertex[] paint, Vec2 window, float unquiet) const

@@ -32,6 +32,8 @@ struct ServerClock
 
     void heard(Tick server, ulong clientStep)
     {
+        if (!server.number)
+            return;                         // time stands still there until the first step, however long that takes
         const difference = server.number - cast(long) clientStep;
         if (clientStep >= windowEnds)
         {
@@ -49,8 +51,9 @@ struct ServerClock
     double tick(ulong clientStep)
     {
         const wanted = max(best, bestBefore);
-        if (started)
-            ahead += clamp(wanted - ahead, -hurry, hurry);
+        if (!started)
+            return 0;
+        ahead += clamp(wanted - ahead, -hurry, hurry);
         return clientStep + ahead;
     }
 }

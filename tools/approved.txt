@@ -303,6 +303,14 @@ curse_own_flesh_hit
 curse_small_circle
 curse_marked_step
 curse_two_chains
+# The machine body's caster. Ours, chosen in the night of 23 December 2026 while the user was away: PLANS.md, section 24. To be confirmed
+machine_puppet
+machine_puppet_hold
+machine_railgun
+machine_worm
+machine_firewall
+machine_camouflage
+machine_long_wire
 importance = 5
 # The boss that learns, PLANS.md section 15. Chosen by us on 22 December 2026 while the user was away, and not yet confirmed
 narai_ring

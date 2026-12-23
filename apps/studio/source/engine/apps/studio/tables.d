@@ -156,7 +156,7 @@ unittest // the looks of every set fit the game: each ability on a bar is known 
                 quiet ~= names[bar.spell];
         }
         const ours = set == "free";
-        assert(looks.bars.length == 11 + 9 + (ours ? 13 + 11 + 11 + 14 + 11 + 10 + 9 + 10 + 14 + 9 : 0));
+        assert(looks.bars.length == 11 + 9 + (ours ? 13 + 11 + 11 + 14 + 13 + 10 + 9 + 10 + 14 + 9 : 0));
         assert(quiet.length == (ours ? 5 : 3));     // Rush and the healer's Lunge, too: the trail and the blow at its end say it
         size_t active, directional;
         foreach (ref row; rules.tables.classes)

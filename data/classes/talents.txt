@@ -205,3 +205,41 @@ id = 42
 class = curse_melee
 row = movement
 spell = curse_two_chains
+
+# The machine body, caster
+
+[machine_caster_railgun]
+id = 43
+class = machine_caster
+row = attack
+spell = machine_railgun
+
+[machine_caster_worm]
+id = 44
+class = machine_caster
+row = attack
+spell = machine_worm
+
+[machine_caster_smoke]
+id = 45
+class = machine_caster
+row = defence
+spell = machine_smoke
+
+[machine_caster_firewall]
+id = 46
+class = machine_caster
+row = defence
+spell = machine_firewall
+
+[machine_caster_camouflage]
+id = 47
+class = machine_caster
+row = movement
+spell = machine_camouflage
+
+[machine_caster_long_wire]
+id = 48
+class = machine_caster
+row = movement
+spell = machine_long_wire

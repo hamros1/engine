@@ -472,9 +472,10 @@ unittest // Whole fights through the gate. Every tick is checked once, after its
             fight.run();
             const time = one.client.world.clock.tick(fight.step);
             two.client.world.clock.tick(fight.step);
-            // EnterArea starts tick zero. Even a batch of later poses can advance the clock only a fraction of a tick.
+            // Nothing of tick zero starts the clock. The first news from a later one does, at that tick: with 100 ms on the way no more than
+            // a few snapshots come at once.
             if (waiting && one.client.world.area.matchId != previous)
-                assert(time >= 0 && time < 1);
+                assert(time >= 0 && time <= 9);
         }
         const view = &one.client.world;
         assert(one.client.welcome.session == session && view.area.matchId != previous);

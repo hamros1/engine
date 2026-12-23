@@ -24,6 +24,7 @@ enum CastFailure : ubyte
     forbidden,          /// ours: something on the caster rules this ability out
     eaten,              /// ours: it was used up, and somebody else had it
     needsBleeding,      /// ours: the target does not bleed from the caster
+    nothingToSpend,     /// ours: the target has nothing of the caster's that this would use up
 }
 
 /// The request is the number that the player gave to what was asked for; 0 for everything else.

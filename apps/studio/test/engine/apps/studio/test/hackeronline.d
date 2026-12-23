@@ -7,6 +7,8 @@ import engine.game.cast_ : whyNot;
 import engine.game.defs : ClassId, SpellId;
 import engine.game.events : CastFailure;
 import engine.game.unit : UnitId;
+import engine.game.world : World;
+import engine.game.zones : layDown;
 import std.algorithm : any;
 import std.conv : text;
 
@@ -45,7 +47,7 @@ unittest
         pair.run(5);
         pair.key(1, Key.s, false);
         pair.run(60);
-        tap(0, Key.digit4);
+        tap(0, Key.digit5);
         pair.run(2 * wait);
         const server = pair.matches.stateOf(pair.connections[0].client.welcome.session);
         assert(server.unit(UnitId(2)).lastUsed.value, text(delay));
@@ -53,7 +55,8 @@ unittest
         assert(pair.connections[1].view.world.unit(pair.connections[1].view.own).cooldowns.any!(c => c.spell == jammed), text(delay, jammed));
 
         // The smoke: both know at once that nobody reaches in or out.
-        tap(0, Key.digit5);
+        auto world = cast(World) server;
+        layDown(world, world.unit(UnitId(1)), SpellId(121), UnitId(1), world.unit(UnitId(1)).powers);    // a talent
         pair.run(2 * wait);
         foreach (link; pair.connections)
         {

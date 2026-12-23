@@ -1256,7 +1256,7 @@ Section 14 is what the user agreed to. This is its first part, built. **Everythi
 
 - **Numbers:** 40 people, 60 s, sight 100 yards (TrinityCore, not measured in WoW) and lost at 110, the button's words and place, black instead of a loading picture.
 - **The four people:** their names, what they say, where they walk, that they rest 3 or 6 s and listen for 12 s. TrinityCore lets whoever is spoken to stand for three minutes. TrinityCore also adds the reach of both bodies to the distance of a talk, and WoW's client does not. We follow the client.
-- **They borrow a body and the health of one of our classes,** since we have no clothes yet. The server makes no difference between them and other friends: a healing or pulling ability works on them, and they walk back.
+- **They borrow a body and the health of one of our classes,** since we have no clothes yet. The server makes no difference between them and other friends: a healing or pulling ability works on them, and they walk back. Whoever finds no way back in three tries is put at their stop.
 - **No small frames for friends in the village.** Nobody is in a team there. Names are shown up to 30 yards.
 - **Everybody in the village is on the same side,** so nobody can attack there.
 - **The first two who ask fight each other.** No rating, no choice of class or mode.
@@ -1415,6 +1415,52 @@ A match began before the other one had loaded, ended with a small window, and ne
 | "Computer" | name of the computer player | |
 
 The words on the screen are in `client/online.d` and `client/ending.d`, their look in `client/banner.d`. No new option, no new message.
+**After the review:** Escape opens the menu in the countdown and does not leave. One can choose a target in it. A match goes on for 30 s (`waitMs`) when nobody is left in it, so a lost line does not end a match against the computer.
 **Still missing:** no sound of its own for the countdown or the end, nobody poses after a victory, and how strong the computer is cannot be chosen.
 
 **Ask:** Is 3 s right, or do you want time to choose talents first? Is 15 s alone too long? Does the banner hide something you want to see?
+
+## 24. Page: the machine body's caster, setup and then burst (written on the night of 23 December 2026, while the user was away)
+
+The hacker. **Built. Every name and number is ours, and the user has not seen it yet.** It had no stun, no great blow, and its Heat never rose: 23 after twelve seconds of pressing without a pause, while System Crash asks for 75. So its ultimate was hardly ever there.
+
+### 11 keys
+
+| Key | What | |
+|---|---|---|
+| 1 | Wire | 7,500 twice a second instead of 5,000, and 25 Heat instead of 15. One can walk with it, as before |
+| 2 | **Virus** (the key to everything) | 12,000 every 3 s instead of 8,300, 15 Heat instead of 10, at once |
+| 3, 10 s | **Overload** (great blow) | a 1 s cast, the first half while walking. 16,000, and 34,000 more if it uses up your Virus: **50,000, or 100,000 on whoever is stunned or thrown.** Before: at once, every 8 s, 57,500 |
+| 4, 20 s | **Puppet** (setup, new) | 0.8 s while walking, 25 yards. **Uses up your Virus and stuns for 2.5 s.** Without a Virus it cannot be cast |
+| 5 | Glitch | as before, was on 4 |
+| 7 | Oil | slows 50% instead of 40%. Its fire does 30,000 instead of 45,000 |
+| 6, 8, 9, 0, F | Reboot, System Crash, Flash, Field, Dash | as before |
+
+**The setup:** Virus, Puppet, **Virus again,** Overload. The second Virus and the Overload just fit into the stun.
+**The answers:** cleanse the Virus, also while Puppet is being cast: then nothing happens. Interrupt Puppet or Overload. A wall. The way out of a stun.
+**Release goes,** as for the other classes made again. **Smoke** is a talent now.
+
+### Six talents
+
+| Row | One | Or the other |
+|---|---|---|
+| Attack | **Railgun** (button), 15 s: at least 50 Heat and all there is, 1.2 s while walking. 500 for each point to everybody in a line of 35 yards. The line lies still for 0.6 s before the shot | **Worm:** Overload leaves a new Virus behind |
+| Defence | **Smoke** (button), as before | **Firewall:** whoever strikes your Field from up to 30 yards gets your Virus |
+| Movement | **Camouflage** (button), 25 s: nobody sees you for 4 s, until you act or are hurt | **Long Wire:** Wire reaches 35 yards and slows by 50% |
+
+### Where it is from
+
+(A: an encyclopedia. B: a magazine or fan page. C: from memory, or not found.) Looked up on 23 December 2026.
+
+- **Virus and Puppet:** the Puppet Master of *Ghost in the Shell*, who commits crimes through others by hacking their minds ([Wikipedia](https://en.wikipedia.org/wiki/Ghost_in_the_Shell_(manga)), **A**).
+- **Firewall:** the attack barriers around a mind in the same world, which strike back at whoever breaks in ([a fan's encyclopedia](https://daddyjim.ai/zh/ghost-in-the-shell/item/Cyberbrain), **B**).
+- **Camouflage:** thermoptic camouflage ([the series' wiki](https://ghostintheshell.fandom.com/wiki/Thermoptic_camouflage), **B**).
+- **Railgun:** Mikoto Misaka, *A Certain Scientific Railgun* ([Wikipedia](https://en.wikipedia.org/wiki/Mikoto_Misaka), **A**).
+- **Worm, Long Wire:** nothing found that is the same thing. **C.**
+
+### Chosen while building
+
+- **New rule:** the flag `needsWhatItSpends`, and the refusal "Your target has nothing of yours to use up". A blow on a shield may also answer with an ability of the class, not only with a spell made for it. The rest is rows. Talents 43 to 48, spells 280 to 286.
+- **Wins of 144 between computer players:** 75 before, 46 now, as many as the psychic caster (47). The others gain by it: the caster of the living weapon 70, the curse user's melee 102, the machine's melee 76. It loses nearly every duel against the melees of the living weapon, the machine and the curse user: computer players do not run circles in the oil, and seldom find the moment for Railgun or System Crash.
+
+**Ask:** Is it clear that the Virus is what you spend, on the stun or on the damage? Do you have time for the second Virus? Do you ever overheat now, and is that fair?

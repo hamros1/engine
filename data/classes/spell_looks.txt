@@ -1058,3 +1058,42 @@ picture = teleport-hex.rgba
 spell = curse_two_chains
 title = Two Chains
 picture = linked-rings-hex.rgba
+
+[machine_puppet]
+spell = machine_puppet
+title = Puppet
+picture = psychic-waves-volt.rgba
+
+[machine_puppet_hold]
+spell = machine_puppet_hold
+title = Puppet
+picture = psychic-waves-volt.rgba
+importance = 5
+tracked = setup
+
+[machine_railgun]
+spell = machine_railgun
+title = Railgun
+picture = laser-precision-volt.rgba
+importance = 2
+
+[machine_worm]
+spell = machine_worm
+title = Worm
+picture = worm-mouth-volt.rgba
+
+[machine_firewall]
+spell = machine_firewall
+title = Firewall
+picture = firewall-volt.rgba
+
+[machine_camouflage]
+spell = machine_camouflage
+title = Camouflage
+picture = invisible-volt.rgba
+importance = 3
+
+[machine_long_wire]
+spell = machine_long_wire
+title = Long Wire
+picture = whiplash-volt.rgba

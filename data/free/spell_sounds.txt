@@ -1143,3 +1143,33 @@ sound = evasion
 spell = curse_marked_step
 moment = launch
 sound = sprint
+
+[machine_puppet_aim]
+spell = machine_puppet
+moment = aim
+sound = spell
+
+[machine_puppet_hold_land]
+spell = machine_puppet_hold
+moment = land
+sound = magic1
+
+[machine_railgun_aim]
+spell = machine_railgun
+moment = aim
+sound = spell
+
+[machine_railgun_launch]
+spell = machine_railgun
+moment = launch
+sound = magic1
+
+[machine_railgun_land]
+spell = machine_railgun
+moment = land
+sound = kidney_shot
+
+[machine_camouflage_launch]
+spell = machine_camouflage
+moment = launch
+sound = evasion

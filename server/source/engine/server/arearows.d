@@ -21,7 +21,7 @@ alias AreaId = Id!"area";
     bool ends;                              /// it has a winner. Otherwise it runs from its first step for as long as the server does
     uint most;                              /// units at once, 0 for as many as its sides need
     bool oneSide;                           /// everybody is on the same side
-    uint waitMs;                            /// whoever lost the connection stands so long, 0 for until the area ends
+    uint waitMs;                            /// whoever lost the connection stands so long, 0 for until the area ends. One that ends waits so long for the last
     uint loadMs;                            /// a match waits so long for whoever still loads the place
     uint startMs;                           /// and then counts down so long before the rules run. 0: it begins when everybody has come
     uint aloneMs;                           /// whoever has sought it for so long fights a computer player. 0: never
@@ -60,6 +60,8 @@ struct AreaPlan
     {
         if (kind.ends != cast(bool) area.mode)
             return text("area ", area.id.value, kind.ends ? " needs a mode, since its kind ends" : " has a mode, but its kind never ends");
+        if (kind.startMs > ushort.max)
+            return text("area kind ", kind.id.value, ": startMs is too long for its message");
         if (kind.ends && people.length)
             return text("area ", area.id.value, " has people in it, but its kind ends");
         foreach (ref person; people)

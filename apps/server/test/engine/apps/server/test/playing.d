@@ -17,6 +17,7 @@ private struct Player
     Connection link;
     ushort[] ops;
     Packet last;
+    SpawnUnit spawned;              /// the last one
 
     this(ushort port, string pin, string ticket)
     {
@@ -38,6 +39,8 @@ private struct Player
         {
             if (packet.op == Opcode.enterArea)
                 send(AreaReady(decode!EnterArea(packet.body_).matchId));
+            if (packet.op == Opcode.spawnUnit)
+                spawned = decode!SpawnUnit(packet.body_);
             ops ~= packet.op;
             last = packet;
         }
@@ -53,6 +56,35 @@ unittest // with every set of content
 {
     foreach (set; ["wow", "free"])
         play(Content.named("../..", set));
+}
+
+unittest // Alone for 15 s of the server's time, 3 to count down, and then one of our own classes strikes, played by the computer.
+{
+    const content = Content.named("../..", "free");
+    auto folder = TemporaryDirectory.create;
+    const identity = developmentIdentity(folder.path);
+    auto house = new House(0, identity, 3, content);
+    auto one = Player(house.port, certificateFingerprint(identity.certificatePem), "Erna/curse_melee");
+    double time = 0;
+    bool sought, struck;
+    foreach (i; 0 .. 60 * 60)
+    {
+        house.step(time += 1 / 60.0);
+        one.read();
+        if (i % 120 == 0)
+            one.send(Ping(i, 0));
+        if (!sought && one.got(Opcode.snapshot))
+        {
+            sought = true;
+            one.send(SeekMatch(true));
+        }
+        struck |= one.got(Opcode.combatHit) > 0;
+        if (struck)
+            break;
+        Thread.sleep(1.msecs);
+    }
+    assert(struck && house.running == 1 && one.spawned.name == "Computer" && time > 18);
+    assert(one.spawned.definition >= 3 && one.spawned.definition <= 12);        // not Narai
 }
 
 private void play(const Content content)

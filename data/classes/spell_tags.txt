@@ -76,3 +76,9 @@ id = 38
 
 [curse_execute]
 id = 39
+
+[machine_field]
+id = 40
+
+[machine_wire]
+id = 41

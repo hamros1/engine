@@ -130,6 +130,7 @@ enum SpellFlag : ubyte
     needsBleeding,      /// ours: refused on a target that does not bleed from the caster
     spentWhenEvaded,    /// ours: on cooldown also when its target has got away before the cast ends
     throughWalls,       /// ours: asks for no clear view of its target. Stealth still hides
+    needsWhatItSpends,  /// ours: refused on a target without the caster's aura that its spendAura takes
     tooEarly,           /// ours, with formOf: a press that only loses what was about to come. Computer players wait instead
 }
 

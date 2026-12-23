@@ -379,11 +379,8 @@ final class Practice : Mind
                 enum enough = 4;                    // ours, marks
                 if (const wanted = world.rules.spell(move.spell).marks)
                     return marksOn(world, unit.id, world.unit(enemy)) >= min(enough, wanted);
-                import engine.game.modifiers : shareTag;
-                foreach (ref effect; world.rules.effectsOf(move.spell))
-                    if (effect.kind == EffectKind.spendAura)
-                        return world.unit(enemy).auras.any!(aura => aura.caster == unit.id && shareTag(effect.affects, world.rules.spell(aura.spell).tags));
-                return false;
+                import engine.game.effects : hasWhatIsSpent;
+                return hasWhatIsSpent(world, unit.id, world.unit(enemy), move.spell);
             case When.enemyOpen: return seen.open && gap <= reachOf(world.rules, move.spell);
             case When.slowed: return seen.slowed;
             case When.hot: return seen.hot;

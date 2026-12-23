@@ -599,8 +599,8 @@ kind = applyAura
 aura = periodicDamage
 targets.shape = target
 periodMs = 500
-min = 5000
-max = 5000
+min = 7500
+max = 7500
 
 [machine_wire_2]
 spell = machine_wire
@@ -616,15 +616,15 @@ kind = applyAura
 aura = periodicDamage
 targets.shape = target
 periodMs = 3000
-min = 8300
-max = 8300
+min = 12000
+max = 12000
 
 [machine_overload_1]
 spell = machine_overload
 kind = schoolDamage
 targets.shape = target
-min = 23500
-max = 23500
+min = 16000
+max = 16000
 
 [machine_overload_2]
 spell = machine_overload
@@ -659,15 +659,15 @@ spell = machine_oil_slow
 kind = applyAura
 aura = speedDown
 targets.shape = target
-min = 40
-max = 40
+min = 50
+max = 50
 
 [machine_oil_fire_1]
 spell = machine_oil_fire
 kind = schoolDamage
 targets.shape = target
-min = 45000
-max = 45000
+min = 30000
+max = 30000
 
 [machine_flash_1]
 spell = machine_flash
@@ -2165,3 +2165,66 @@ property = maxUses
 affects = curse_chain
 min = 1
 max = 1
+
+# The machine body, caster: PLANS section 24. Ours
+
+[machine_puppet_1]
+spell = machine_puppet
+kind = spendAura
+targets.shape = target
+affects = machine_virus
+triggerSpell = machine_puppet_hold
+
+[machine_puppet_hold_1]
+spell = machine_puppet_hold
+kind = applyAura
+aura = stun
+targets.shape = target
+
+[machine_railgun_1]
+spell = machine_railgun
+kind = schoolDamage
+targets.shape = zone
+perPowerPoint = 500
+
+[machine_worm_1]
+spell = machine_worm
+kind = applyAura
+aura = counts
+
+[machine_firewall_1]
+spell = machine_firewall
+kind = applyAura
+aura = strikesBack
+affects = machine_field
+triggerSpell = machine_virus
+
+[machine_camouflage_1]
+spell = machine_camouflage
+kind = sanctuary
+
+[machine_camouflage_2]
+spell = machine_camouflage
+kind = applyAura
+aura = stealth
+min = 370
+max = 370
+perLevel = 5
+
+[machine_long_wire_1]
+spell = machine_long_wire
+kind = applyAura
+aura = modifierFlat
+property = range
+affects = machine_wire
+min = 10
+max = 10
+
+[machine_long_wire_2]
+spell = machine_long_wire
+kind = applyAura
+aura = modifierFlat
+property = slow
+affects = machine_wire
+min = 20
+max = 20

@@ -345,6 +345,11 @@ id = 74
 
 [burst_impact]
 id = 75
+freezeMs = 120
+shakeMs = 420
+shakeYards = 0.18
+shakeHz = 15
+openBlackMs = 120
 
 [glitch_impact]
 id = 76
@@ -1164,3 +1169,43 @@ id = 259
 
 [seal_hold]
 id = 260
+
+# The machine body's caster, made again. Ours
+
+[puppet_aim]
+id = 261
+
+[puppet_impact]
+id = 262
+shakeMs = 220
+shakeYards = 0.08
+shakeHz = 18
+
+[puppet_state]
+id = 263
+
+[railgun_aim]
+id = 264
+closer = 10
+
+[railgun_launch]
+id = 265
+shakeMs = 600
+shakeYards = 0.22
+shakeHz = 15
+widen = 16
+widenMs = 400
+blackMs = 100
+
+[railgun_impact]
+id = 266
+freezeMs = 130
+shakeMs = 400
+shakeYards = 0.18
+shakeHz = 15
+
+[overload_aim]
+id = 267
+
+[camouflage_launch]
+id = 268
