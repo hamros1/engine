@@ -1700,6 +1700,60 @@ Whoever has one of the two sees on the card of the other what they would become.
 **Keep it if** you take another card because of what the enemy took. **Drop a card if** it is taken nearly always or nearly never.
 **Order:** rounds with the four old vows first, and you play that. Then the new vows and the pair, then the extensions.
 
+## 30. Page: login, character, chat and friends (direction agreed on 23 December 2026)
+
+The user agreed to the order and to all six answers below. Each batch still gets a page of its own with every table, message and number before it is built. Details: [saving](plans/saving.md), [audit 8 §5](audit/audit-8-connection.md#5-accounts-and-login-for-ours), [audit 6](audit/audit-6-social.md).
+
+| Part | Job | Never |
+|---|---|---|
+| `auth`, a program of its own | E-mail, password, sessions. Signs a ticket that works once within 60 s | Touches the game |
+| `gate` | Checks the ticket, limits rates | Sees a password |
+| `characters` | Saves characters, friends and ignored accounts in PostgreSQL, on a thread of its own | Lets a step wait |
+| `presence`, new | Who is online and where, whispers, friends, ignore, mute | Knows positions. What is said nearby goes through the area |
+
+| Batch | What | Done when |
+|---|---|---|
+| 1 | Saving (§31) | The server is killed in the middle of a save, and nothing is lost or doubled |
+| 2 | `auth`, tickets, the screens for login and character. Joining by typing a name goes away | Stolen, old and used tickets are refused |
+| 3 | `presence`, the windows for chat and friends, ignore, mute, report | Two whisper from different places, and nobody hears somebody they ignore |
+
+**The six answers:** one character for each account. A friend must accept (ours, WoW does not ask). Login by e-mail. Enter opens the chat, the only new default key. `auth` is a program of its own. PostgreSQL 16, libpq and libsodium are installed for development, and the server then always needs the database.
+
+**Before strangers play:** somebody who sends our mail, and the law on privacy.
+
+## 31. Page: batch 1, saving (agreed on 23 December 2026)
+
+**What WoW does:** the character is kept in a database and loaded at login. Emulators change memory first and save later, without looking whether it worked ([saving §1](plans/saving.md#1-what-is-there-and-what-is-missing)). Ours changes memory when the database has said "saved". That part is built, with records in memory.
+
+**What changes for a player:** name, class and matches played are still there after the server was stopped. Nothing else is seen.
+
+| New, all ours | Name |
+|---|---|
+| Modules | `store` (planned in ARCHITECTURE), `platform.worker` (one thread, a queue in and a queue out), `server.characters.tables` (`Records` as SQL) |
+| Tables | `server_runs` (run, started_at), `schema_steps` (number, checksum, applied_at), `players` (account, development_name, created_at), `characters` (id, account, name, name_key, class, matches_played, created_at, last_seen_at), `receipts` (run, area, account, at) |
+| The database itself makes sure | One account for a name, one character for an account, `name_key` once, a receipt once |
+| Files | `server/schema/0001_first.sql`, and `server/schema/backup.sh` and `restore.sh`, run by hand for now |
+| Settings | `local/server/database.txt` and `local/test-database.txt`: which database. Without the first the server says what is missing and stops. Without the second the tests with a database say SKIPPED |
+| Row `saving` in `data/server` | `slowMs` 2,000 (a line in the log), `awayMs` 10,000 (who logs in is told that the server cannot save), `stopMs` 30,000 (so long it goes on saving at the end), `mostOpen` 1,000 (an alarm) |
+| Message | `GoodbyeReason.noStorage` |
+| Limits of a connection | A statement 5 s, a lock 2 s, a transaction 10 s. Lost, it is tried again after 0.25 s, doubling to 5 s |
+
+**Not in it:** passwords, friends, looks, missions, clans, results of matches. Each table comes with what uses it. `Memory` stays for tests only. No new option on the command line.
+
+**Tests:** the same tests run on memory and on PostgreSQL. The line is cut between any two statements, an answer is lost after the commit, a change is sent twice, a second server is started on the same database, and a store that never answers makes no step longer.
+
+**Built on 23 December 2026.** [SERVER.md](../SERVER.md#durable-state) says how it works, [STATUS](STATUS.md#how-to-play) how to start it. Different from this page, or chosen while building:
+- PostgreSQL 16 cannot limit a whole transaction, only one in which nothing happens. The 10 s are for that.
+- "Erna" and "erna" are the same account, since `name_key` is in small letters. The name stays as it was first written.
+- When the server cannot save, no new match begins either ([saving](plans/saving.md#when-the-database-is-slow-or-gone)), and whoever is in memory comes back at once after a lost connection.
+- `backup.sh FILE` and `restore.sh FILE NAME`: file and name are given, so there is no folder for backups yet.
+
+**Repaired after the review of the same day.** The first build kept the limits above only while the line was well, and told most logins during an outage nothing before their client gave up.
+- Three limits of our own, constants in `store`: 5 s to connect, 7 s for an answer, and each second without work a look whether the connection lives. A silent line now ends, and the test for a store that never answers uses one.
+- A login is told after 5 s from its connection (the gate's `helloSeconds`), not after `awayMs`, and at once when the server is known to be unable to save.
+- A server that loses the database for good says goodbye and names what has no answer, as at any other end. The line is "not known to be saved".
+- [SERVER.md](../SERVER.md#durable-state) says what is not guaranteed.
+
 ## 32. Page: the curse user, "you are already dead" and "don't move" (agreed on 23 December 2026)
 
 The user while playing: the curse user's melee "and also caster especially feels dull to play", and "it doesn't really matter what I press". Measured, it was true: somebody who pressed random buttons did 55% (melee) and 47% (caster) of what a computer player does, and Cut or Hex alone 64% and 70%.

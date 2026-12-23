@@ -6,9 +6,13 @@ import core.thread : Thread;
 import core.time : usecs;
 import engine.apps.server.house : House;
 import engine.assets.content : Content;
+import engine.core.log : Log, LogLine;
 import engine.core.time : ticksPerSecond;
 import engine.net : developmentIdentity;
 import engine.platform.clock : Clock;
+import engine.platform.files : localSetting;
+import engine.server.characters.tables : Tables;
+import engine.store : Address, StoreException;
 import std.conv : ConvException, to;
 import std.random : unpredictableSeed;
 import std.stdio : stderr, stdout, writefln;
@@ -23,10 +27,15 @@ private extern (C) void end(int) nothrow @nogc
     atomicStore(ends, true);
 }
 
+private void writeLine(const LogLine line) @trusted
+{
+    import std.datetime.systime : Clock;
+
+    stderr.writefln("%s %s, %s: %s", Clock.currTime.toISOExtString(0), line.severity, line.source, line.message);
+}
+
 int main(string[] arguments)
 {
-    import core.atomic : atomicLoad;
-
     ushort port = usualPort;
     try
     {
@@ -41,7 +50,29 @@ int main(string[] arguments)
         return 2;
     }
 
-    auto house = new House(port, developmentIdentity("local/server"), unpredictableSeed!ulong, Content.chosen("."));
+    const where = localSetting(".", "server/database");
+    if (!where.length)
+    {
+        stderr.writeln("local/server/database.txt is missing. It says in which PostgreSQL database the players are kept: one line with its name, such as\n    engine\n"
+            ~ "To make that database: createdb engine");
+        return 1;
+    }
+    const log = Log(line => writeLine(line), "server");
+    try
+        return serve(port, new Tables(Address(where), log.named("store")), log);
+    catch (StoreException problem)      // it cannot begin
+        log.error!"the server ends: %s"(problem.msg);
+    return 1;
+}
+
+private int serve(ushort port, Tables tables, const Log log)
+{
+    import core.atomic : atomicLoad;
+
+    scope (exit)
+        if (!tables.close())
+            log.error!"the database did not end in time what it was at. Nobody knows whether that is saved"();
+    auto house = new House(port, developmentIdentity("local/server"), unpredictableSeed!ulong, Content.chosen("."), tables, log);
     signal(SIGINT, &end);
     signal(SIGTERM, &end);
     writefln("listening on 127.0.0.1:%s; the certificate's fingerprint is in local/server/fingerprint.txt", house.port);
@@ -50,13 +81,13 @@ int main(string[] arguments)
     ulong steps;
     size_t connections, running;
     double worst = 0;
-    double until = double.infinity;
-    while (clock.seconds < until)
+    bool closed;
+    while (!house.isOver)
     {
-        if (until == double.infinity && atomicLoad(ends))
+        if (!closed && atomicLoad(ends))
         {
             house.close();
-            until = clock.seconds + 0.2;
+            closed = true;
         }
         const begun = clock.seconds;
         // after a long pause it goes on from now, and does not hurry to catch up
@@ -77,5 +108,5 @@ int main(string[] arguments)
         if (rest > 0)
             Thread.sleep((cast(long)(rest * 1e6)).usecs);
     }
-    return 0;
+    return house.hasFailed ? 1 : 0;
 }

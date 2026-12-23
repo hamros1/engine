@@ -131,6 +131,7 @@ final class Online
         if (client.closed || link.state == LinkState.closed)
         {
             stopped = client.refusal.reason ? text("refused: ", cast(RefusedReason) client.refusal.reason)
+                : client.goodbye.reason == GoodbyeReason.noStorage ? "the server cannot save right now, try again later"
                 : client.closed ? text("goodbye: ", client.goodbye.reason) : "connection closed";
             return;
         }

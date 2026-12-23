@@ -3,6 +3,7 @@ module engine.apps.server.house;
 
 import engine.assets.content : Content;
 import engine.core.hash : stableHash;
+import engine.core.log : Log;
 import engine.core.random : Random;
 import engine.game.defs : ClassDef, ClassId, DiminishingGroupDef, PowerDef, SpellDef, SpellTagDef, Tables;
 import engine.game.mapdata : buildCollision, MapTables, standingAt;
@@ -14,14 +15,14 @@ import engine.net : Endpoint, gateAlpn, TlsIdentity, TlsListener;
 import engine.protocol.messages : RefusedReason;
 import engine.server.areamaker : AreaMaker;
 import engine.server.arearows : AreaEntry, AreaPlan, AreaTables;
-import engine.server.characters : Characters;
-import engine.server.characters.memory : Memory;
+import engine.server.characters : Characters, lossOf, Records, SavingDef, SavingTables;
 import engine.server.computers : Opponent;
 import engine.server.gate : Admission, Gate, GateRules;
 import engine.server.people : PeopleTables;
 import engine.server.whereabouts : Whereabouts;
+import engine.store : StoreException;
 import std.algorithm : all, any, countUntil, find, findSplit, map;
-import std.array : array;
+import std.array : array, empty;
 import std.ascii : isAlpha;
 
 /// Every area of the rows, with its own map. Adds the text of all tables that it read.
@@ -83,6 +84,7 @@ package Opponent[] opponentsOf(const MindTables rows, const Rules rules)
 final class House
 {
     private enum ubyte highest = 80;
+    private enum lastWords = 0.2;           /// seconds at the end in which everybody can still be told
 
     private TlsListener listener;
     private Gate gate;
@@ -90,10 +92,16 @@ final class House
     private string[] classes;
     private const Tables tables;
     private Characters characters;
+    private const SavingDef saving;
+    private const Log log;
+    private double now = 0, closedAt;       /// closedAt is not a number until then
+    private bool over, failed;
 
     /// Only this machine can connect, since the tickets prove nothing.
-    this(ushort port, TlsIdentity identity, ulong seed, const Content content)
+    this(ushort port, TlsIdentity identity, ulong seed, const Content content, Records records, const Log log = Log.init)
     {
+        this.log = log;
+        saving = content.load!SavingTables.saving[0];
         string all;
         auto rows = content.load!Tables(all);
         const plans = plansOf(content, all);
@@ -101,7 +109,7 @@ final class House
         tables = rows;
         listener = new TlsListener(Endpoint("127.0.0.1", port), identity, gateAlpn);
         gate = new Gate(GateRules.init, &check);
-        characters = new Characters(new Memory, highest);
+        characters = new Characters(records, highest, saving, log);
         everybody = new Whereabouts(new AreaMaker(new Rules(rows), cast(uint) stableHash(all), plans, seed, opponentsOf(content.load!MindTables, new Rules(rows))), characters);
     }
 
@@ -123,17 +131,54 @@ final class House
     /// Call it 60 times a second.
     void step(double now)
     {
+        this.now = now;
         while (auto link = listener.receive())
             gate.connected(link);
-        everybody.step(gate, gate.poll(now, &everybody.tickOf), now);
+        const events = gate.poll(now, &everybody.tickOf);
+        if (!failed)
+            try
+                everybody.step(gate, events, now);
+            catch (StoreException problem)      // nothing can be saved any more, so nobody plays on
+            {
+                log.error!"the server ends: %s"(problem.msg);
+                failed = true;
+                close();
+            }
         gate.flush();
+        if (!over && mayEnd)
+        {
+            over = true;
+            foreach (request; characters.open)
+                if (const loss = lossOf(request))
+                    log.error!"not known to be saved: %s"(loss);
+        }
     }
 
-    /// Tells everybody. Go on calling step for a second.
+    /// The server ends: everybody is told, and nobody new comes. Go on calling step until it is over.
     void close()
     {
         gate.close();
         listener.close();
+        if (!(closedAt <= now))
+            closedAt = now;
+    }
+
+    /// After close: everything is saved, or stopMs have passed. Each change without an answer is in the log: it may be saved or not.
+    bool isOver() const
+    {
+        return over;
+    }
+
+    /// It ends by itself, since nothing can be saved any more.
+    bool hasFailed() const
+    {
+        return failed;
+    }
+
+    private bool mayEnd() const
+    {
+        const since = now - closedAt;       // before close it compares as false
+        return since >= lastWords && (failed || characters.open.empty || since * 1000 >= saving.stopMs);
     }
 
     /// NAME/CLASS, such as Erna/mage, with a class from classes.txt. Whoever gives the same name is the same account.
@@ -144,13 +189,6 @@ final class House
         if (parts[0].length < 2 || parts[0].length > 12 || !(cast(const(ubyte)[]) parts[0]).all!(letter => isAlpha(letter)) || class_ < 0
             || !mayBeChosen(tables, tables.classes[class_].id))
             return Admission(false, 0, RefusedReason.badTicket);
-        const account = characters.accountOf(parts[0]);
-        if (!account)
-        {
-            Admission later = {later: true};
-            return later;
-        }
-        characters.plays(account, tables.classes[class_].id);
-        return Admission(true, account);
+        return everybody.admission(parts[0], tables.classes[class_].id);
     }
 }

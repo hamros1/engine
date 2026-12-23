@@ -62,6 +62,17 @@ string localSetting(string root, string name)
     return exists(path) ? readText(path).strip : "";
 }
 
+/// A setting that some tests need. Without it a line says that they are SKIPPED.
+string testSetting(string root, string name, string tests)
+{
+    import std.stdio : writeln;
+
+    const setting = localSetting(root, name);
+    if (!setting.length)
+        writeln("SKIPPED: ", tests, " need local/", name, ".txt");
+    return setting;
+}
+
 /// Keeps it for the next start.
 void keepSetting(string root, string name, string text)
 {

@@ -8,8 +8,10 @@ import core.sys.posix.arpa.inet : inet_pton, htons, ntohs;
 import core.sys.posix.fcntl : O_CLOEXEC, O_NONBLOCK;
 import core.sys.posix.netinet.in_;
 import core.sys.posix.netinet.tcp : TCP_NODELAY;
+import core.sys.posix.poll : pollfd, POLLIN, POLLOUT, waitFor = poll;
 import core.sys.posix.sys.socket;
 import core.sys.posix.unistd : closeFd = close;
+import core.time : Duration, MonoTime;
 import std.string : indexOf, toStringz;
 
 private extern (C) int accept4(int fd, sockaddr* address, socklen_t* length, int flags) nothrow @nogc;
@@ -69,6 +71,37 @@ private struct Address
     }
 
     auto ptr() { return cast(sockaddr*) &storage; }
+}
+
+/// For the socket of a library that opens its own. Waits until something can be read from it or written to it, or it is broken, but no longer than so long. False: nothing.
+bool awaitSocket(int fd, bool toRead, bool toWrite, Duration most)
+{
+    const until = MonoTime.currTime + most;
+    for (;;)
+    {
+        const left = until - MonoTime.currTime;
+        pollfd one = {fd, cast(short)((toRead ? POLLIN : 0) | (toWrite ? POLLOUT : 0))};
+        const ready = waitFor(&one, 1, left > Duration.zero ? cast(int) left.total!"msecs" + 1 : 0);
+        if (ready > 0 || ready < 0 && errno != EINTR)
+            return true;            // whoever reads from it hears what is wrong with it
+        if (MonoTime.currTime >= until)
+            return false;
+    }
+}
+
+unittest
+{
+    import core.time : msecs;
+
+    int[2] ends;
+    assert(socketpair(AF_UNIX, SOCK_STREAM, 0, ends) == 0);
+    scope (exit)
+        closeFd(ends[0]);
+    const from = MonoTime.currTime;
+    assert(!awaitSocket(ends[0], true, false, 30.msecs) && MonoTime.currTime - from >= 30.msecs);
+    assert(awaitSocket(ends[0], true, true, 30.msecs));         // it can be written to
+    closeFd(ends[1]);
+    assert(awaitSocket(ends[0], true, false, 30.msecs));        // nobody is there any more
 }
 
 private int watch(int fd, uint events)

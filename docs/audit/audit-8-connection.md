@@ -157,7 +157,7 @@ Conversions both ways are in `protocol/units.d`, since both sides must round ali
 
 ```d
 enum RefusedReason : ubyte { wrongProtocol = 1, badTicket = 2, oldTicket = 3, full = 4, banned = 5, closing = 6 }   // sent today: 1, 2, 4
-enum GoodbyeReason : ubyte { leaving = 1, closing = 2, replaced = 3, tooFast = 4, badMessage = 5, silent = 6 }
+enum GoodbyeReason : ubyte { leaving = 1, closing = 2, replaced = 3, tooFast = 4, badMessage = 5, silent = 6, noStorage = 7 }
 enum MoveButton : ubyte { forward, back, left, right, rise, sink, jump }                    // flags in one byte, forward is bit 0
 enum MoverFlag : ubyte { inAir, inWater, alive, mayTurn, held, travelling, forced }         // flags in two bytes; neither inAir nor inWater: on the ground
 enum UnitKind : ubyte { player = 1, creature = 2, pet = 3 }                                 // only players today

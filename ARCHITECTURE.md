@@ -106,6 +106,9 @@ in a build.
 | Sockets | non-blocking, `epoll` | Winsock, `WSAPoll` |
 | Gamepad | evdev | XInput |
 
+**Threads.** Only `platform` may use `core.thread`. Work that may take long goes to a `platform.worker`: one thread that does one job after the other, with a queue in and a queue out. Whoever gives it work
+never waits for it. What was given or taken belongs to the other side from then on, and nobody changes it any more. What the work throws comes out where its results do.
+
 The audio device knows nothing of mixing. It calls back for samples:
 
 ```d

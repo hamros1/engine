@@ -44,7 +44,7 @@ struct Request
     enum Kind
     {
         run,                        /// the server starts: a number that no other start has
-        account,                    /// the number of a name. A new name gets a new one
+        account,                    /// the number of a name. A new name gets a new one. Large and small letters are the same
         character,                  /// somebody comes, to play this class
         matchEnded,                 /// one more match played for everybody who took part. The receipt is the area and the account
     }
@@ -55,6 +55,25 @@ struct Request
     ulong account;
     ClassId class_;
     AreaEnd end;
+}
+
+/// For the log, when it was never answered. Empty when nobody loses anything by it.
+string lossOf(const Request request) @safe
+{
+    import std.algorithm : map;
+    import std.conv : text;
+
+    final switch (request.kind)
+    {
+    case Request.Kind.run:
+        return null;
+    case Request.Kind.account:
+        return text("the name ", request.name);
+    case Request.Kind.character:
+        return text("account ", request.account, " now plays class ", request.class_.value);
+    case Request.Kind.matchEnded:
+        return text("run ", request.end.area.run, ", area ", request.end.area.area, ": a match played by the accounts ", request.end.parts.map!(part => part.account));
+    }
 }
 
 /// Of a change. Already: every receipt was there, and nothing was written. It counts as success.
@@ -68,6 +87,7 @@ struct Answer
     Character character;
     Result result;
     const(uint)[] played;           /// what each of those who took part has now, in their order
+    string fault;                   /// not empty: it was refused for this reason, nothing was written, and it is a fault of ours
 }
 
 /// Answers come in the order of the requests. After one has come it can come again, at any time. Whoever asks takes them once in every step, until there are none left. What was asked

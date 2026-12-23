@@ -2,14 +2,15 @@
 module engine.server.whereabouts;
 
 import engine.core.bytes : WireException;
+import engine.game.defs : ClassId;
 import engine.game.world : World;
 import engine.protocol;
 import engine.protocol.schema : Direction, State;
 import engine.server.area : Area;
 import engine.server.areamaker : AreaMaker, Running;
 import engine.server.arearows : AreaEntry;
-import engine.server.characters : AreaEnd, Characters;
-import engine.server.gate : FromGate, Gate;
+import engine.server.characters : AreaEnd, Characters, Storage;
+import engine.server.gate : Admission, FromGate, Gate;
 import engine.server.travel : Person, Travel;
 import std.algorithm : min, remove, sort;
 
@@ -30,14 +31,31 @@ final class Whereabouts
         travel = Travel(maker);
     }
 
+    /// For the gate, which asks again while the account is not known: a ticket is good, and says this name and this class.
+    Admission admission(const(char)[] name, ClassId class_)
+    {
+        const account = characters.accountOf(name);
+        if (!account)
+        {
+            Admission unknown;
+            (characters.isHopeless(name) ? unknown.never : unknown.later) = true;
+            return unknown;
+        }
+        characters.plays(account, class_);
+        return Admission(true, account);
+    }
+
     /// One step: what came in, the rules, and what goes out.
     void step(Gate gate, const FromGate[] events, double now)
     {
         this.now = now;
-        const here = characters.step();
+        const here = characters.step(now);
         maker.run = characters.run;
         foreach (account; here)
             admit(account);
+        foreach (account; characters.turnedAway)
+            if (auto person = account in people)
+                gate.dismiss(person.session, GoodbyeReason.noStorage);
         foreach (ref event; events)
             final switch (event.kind)
             {
@@ -185,8 +203,8 @@ final class Whereabouts
     private void beginMatches()
     {
         const plan = maker.first(AreaEntry.queue);
-        if (!plan)
-            return;
+        if (!plan || characters.storage == Storage.away)
+            return;                 // whoever seeks one goes on seeking
         const needed = maker.playersFor(plan);
         bool isAlone() { return maker.hasOpponents && plan.kind.aloneMs && seekers.length && (now - seekers[0].soughtAt) * 1000 >= plan.kind.aloneMs; }
         while (seekers.length >= needed || isAlone)

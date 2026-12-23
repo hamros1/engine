@@ -14,7 +14,7 @@ enum RefusedReason : ubyte
 
 enum GoodbyeReason : ubyte
 {
-    leaving = 1, closing = 2, replaced = 3, tooFast = 4, badMessage = 5, silent = 6,
+    leaving = 1, closing = 2, replaced = 3, tooFast = 4, badMessage = 5, silent = 6, noStorage = 7,
 }
 
 @FlagBytes(1) enum MoveButton : ubyte

@@ -16,6 +16,7 @@ struct Admission
     ulong account;
     RefusedReason why = RefusedReason.badTicket;
     bool later;                     /// not known yet: the gate asks again in the next step
+    bool never;                     /// it cannot be known now, since the server cannot save
 }
 
 alias CheckTicket = Admission delegate(const(ubyte)[] ticket);
@@ -23,7 +24,7 @@ alias CheckTicket = Admission delegate(const(ubyte)[] ticket);
 struct GateRules
 {
     uint most = 1000;               /// connections at once
-    double helloSeconds = 5;        /// to log in
+    double helloSeconds = 5;        /// from the connection to the Welcome, also when the account is still looked up. A client gives up after 10
     double silentSeconds = 10;
     double lingerSeconds = 1;       /// after the last message
     ushort retrySeconds = 30;       /// when it is full
@@ -51,7 +52,8 @@ final class Gate
         ServerConnection link;
         State state = State.newConnection;
         ulong account;
-        double since = 0, heardAt = 0;
+        double since = 0;           /// it came, or the last message was sent
+        double heardAt = 0;
         bool leaving;               /// the last message was sent
         immutable(ubyte)[] hello;   /// whose ticket is still being looked up. What came after it waits
         Packet[] waiting;
@@ -201,6 +203,11 @@ final class Gate
             return;
         }
         const admission = check(decode!Hello(body_).ticket);
+        if (admission.never)
+        {
+            bid(session, GoodbyeReason.noStorage);
+            return;
+        }
         if (admission.later)
         {
             session.hello = body_;
@@ -226,9 +233,9 @@ final class Gate
     {
         if (session.state == State.newConnection)
         {
-            // the look-up is ours, so whoever waits for it has longer
-            if (now - session.since > (session.hello.length ? rules.silentSeconds : rules.helloSeconds))
-                bid(session, GoodbyeReason.silent);
+            // the look-up is ours, and so is the fault when it takes too long
+            if (now - session.since > rules.helloSeconds)
+                bid(session, session.hello.length ? GoodbyeReason.noStorage : GoodbyeReason.silent);
         }
         else if (now - session.heardAt > rules.silentSeconds)
             bid(session, GoodbyeReason.silent);
