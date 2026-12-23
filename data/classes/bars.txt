@@ -553,7 +553,7 @@ spell = machine_camouflage
 [living_weapon_healer_11]
 class = living_weapon_healer
 place = 11
-spell = living_weapon_offered_arm
+spell = living_weapon_regrow
 
 [curse_healer_10]
 class = curse_healer

@@ -111,3 +111,12 @@ id = 62
 
 [curse_banned]  # What a Command forbids
 id = 63
+
+[living_weapon_graft]
+id = 64
+
+[psychic_shield]
+id = 65
+
+[psychic_push]
+id = 66

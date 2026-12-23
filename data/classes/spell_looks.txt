@@ -1146,20 +1146,15 @@ spell = curse_reversed
 title = Reversed Curse
 picture = divided-spiral-hex.rgba
 
-[curse_reversed_detonate]
-spell = curse_reversed_detonate
-title = Detonate
-picture = divided-spiral-hex.rgba
-
 [curse_soul_thread]
 spell = curse_soul_thread
 title = Soul Thread
 picture = pierced-heart-hex.rgba
 importance = 2
 
-[living_weapon_offered_arm]
-spell = living_weapon_offered_arm
-title = Offered Arm
+[living_weapon_regrow]
+spell = living_weapon_regrow
+title = Regrow
 picture = ink-offered-arm.rgba
 
 [living_weapon_feeding_shard]
@@ -1257,3 +1252,26 @@ title = Don't Act
 picture = silenced-hex.rgba
 importance = 6
 shout = true
+
+[living_weapon_cocoon_burst]
+spell = living_weapon_cocoon_burst
+title = Cocoon
+picture = ink-cocoon.rgba
+
+[curse_ward_bind]
+spell = curse_ward_bind
+title = Bound
+picture = crossed-chains-hex.rgba
+border = debuffMagic
+importance = 4
+
+[psychic_release]
+spell = psychic_release
+title = Held Force
+picture = wind-hole-pale.rgba
+importance = 2
+
+[curse_reversed_shield]
+spell = curse_reversed_shield
+title = Reversed Curse
+picture = candle-light-hex.rgba

@@ -389,7 +389,7 @@ final class Practice : Mind
                 const alone = world.rules.spell(move.spell).flags.has(SpellFlag.othersOnly);
                 const whom = alone ? seen.weakestFriend : seen.weakest;
                 return (alone ? seen.friendPercent : seen.weakestPercent) < (move.when == When.friendHurt ? hurt : inDanger)
-                    && !world.unit(whom).auras.any!(aura => aura.caster == unit.id && aura.spell == move.spell);
+                    && !world.unit(whom).auras.any!(aura => aura.caster == unit.id && aura.spell == move.spell && aura.stacks >= world.rules.spell(aura.spell).maxStacks);
             case When.primed:
                 enum enough = 4;                    // ours, marks
                 if (const wanted = world.rules.spell(move.spell).marks)

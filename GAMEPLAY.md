@@ -616,11 +616,13 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
 
 - **What stands and strikes along** (`echoes`, `echoSpell` in `spell_zones`): when its owner uses a spell with one of these tags, `echoSpell` goes off from its middle at the same target, if that is near enough and in sight from there. **`friendSpell`** goes off on each of the owner's side inside, every `periodMs`. An enemy within `crushRadius` ends either, once `restMs` are over.
 - **What hunts** (`huntsMs` on a spell): its missile runs over the ground after the target and bites at 1.5 yards. A wall between them, a dash of the target or the end of its time shakes it off. The marks it cost stay spent.
-- **`prepared`** on a heal: times so much on whoever has an aura of the caster with a tag in `affects`, which `usesUp` then takes away.
+- **`prepared`** on a heal: times so much on whoever has an aura of the caster with a tag in `affects`, which `usesUp` then takes away. **`perAura`** adds so much for each stack of it instead.
 - **`healthCost`:** percent of all the caster's health. No damage, and never the last point.
 - **`sharesPain`:** a share of the unit's damage that its shields have let through goes to the caster of the aura instead, past their shields but not their immunity, and never kills them. **`sharesFate`:** while the unit has an aura with a tag in `affects`, a share of each direct hit by an enemy with its marks also happens to that enemy. Shared damage is not shared again.
 - **`healsFriends`** on damage: a share of it is divided among the wounded of the caster's side, or goes to those with the caster's aura in `affects`, wherever they stand.
-- **`turnBack`:** the health of `backMs` ago, at most the amount of the effect more than now. Each unit remembers four seconds, in quarters. Whoever has lived for less has the health they began with.
+- **`turnBack`:** the health of `backMs` ago, at most the amount of the effect more than now. Each unit remembers four seconds, in quarters. Whoever has lived for less has the health they began with. On the caster itself `mostOnSelf` is the most.
+- **`sharesHealing`:** a share of what the caster of the aura heals its unit for also heals the caster. Only what was needed counts.
+- **`keepsSpare`:** what its unit heals beyond somebody's full health becomes the shield of `triggerSpell` on them, on top of what is left of the last one, up to that row's `max`. When nobody is wounded, `healsFriends` then goes to everybody in reach.
 
 ## Coming, leaving and coming back
 
@@ -671,6 +673,8 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
 - **`grows`:** each tick of damage is that much stronger than the one before. **`frontOnly`:** the shield takes only what comes from in front of its unit, and no ticks.
 - **Help at the moment of a hit** (`wards.d`). `healWhenHit` heals its unit at each direct hit that costs health, and uses a charge. `leech` lies on an enemy and heals
   whoever of the caster's side strikes it by a share of the health lost, also for the blow that kills. Ticks set off neither. `savesFromDeath` (as Guardian Spirit 47788) is used up by the blow that would kill.
+  **`brands`:** whoever strikes gets `triggerSpell` from the caster of the aura, a mark. With `atMaxStacks` only for the blow that has just filled the marks.
+- **A shield:** `stores` turns what it takes into stacks on whoever cast the aura that stores, also when a friend wears it. **`catchMs`:** put up so shortly before a direct hit, its spell is ready again. A proc with `on = broken` and no tags on the shield's own spell goes off around its bearer when enemies have used it up.
 - **`dispel`** (WoW's effect 38) takes auras of enemies away whose spell says `dispel = magic`, the newest first. WoW picks them at random. The label is also what the description shows. How a spell can miss (`defense`) says nothing about it. **`softens`** on a place: its side takes so much less inside, from everybody outside. The strongest counts.
 - **`silence`** (WoW's aura 27) keeps back every spell that is `silenceable`, stops one under way and tears a held one. So does `pacifySilence`, for every ability.
 - **Places:** `endSpell` goes off on every enemy inside when time is up, and `pullSpeed` pulls those that it hits to the middle, unless something holds them. `pushSpeed` and `pushYards` throw them away from it instead, and the

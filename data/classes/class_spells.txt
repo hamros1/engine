@@ -458,7 +458,7 @@ spell = psychic_ghost
 
 [living_weapon_healer_offered_arm]
 class = living_weapon_healer
-spell = living_weapon_offered_arm
+spell = living_weapon_regrow
 
 [curse_healer_sigil]
 class = curse_healer

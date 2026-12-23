@@ -412,7 +412,7 @@ sound = slice_and_dice
 
 [living_weapon_graft_aim]
 spell = living_weapon_graft
-moment = aim
+moment = launch
 sound = spell
 
 [living_weapon_graft_land]
@@ -1214,28 +1214,18 @@ spell = curse_paper_burst
 moment = land
 sound = kidney_shot
 
-[curse_reversed_detonate_launch]
-spell = curse_reversed_detonate
-moment = launch
-sound = spell
-
-[curse_reversed_detonate_land]
-spell = curse_reversed_detonate
-moment = land
-sound = kidney_shot
-
 [curse_soul_thread_launch]
 spell = curse_soul_thread
 moment = launch
 sound = magic1
 
-[living_weapon_offered_arm_launch]
-spell = living_weapon_offered_arm
+[living_weapon_regrow_launch]
+spell = living_weapon_regrow
 moment = launch
 sound = spell
 
-[living_weapon_offered_arm_land]
-spell = living_weapon_offered_arm
+[living_weapon_regrow_land]
+spell = living_weapon_regrow
 moment = land
 sound = magic1
 

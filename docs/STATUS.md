@@ -25,6 +25,7 @@ Hit numbers of our own, drawn by code: a blow's share of all health decides how 
 **The first anime body,** approved by the user on 23 December 2026: the living weapon's melee has a face, hair, clothes and living flesh instead of the mannequin, made by our own scripts in `apps/cook/bodies` ([LOOK.md](../LOOK.md#characters), with its known faults). Everybody else is as before. Bodies share one set of clips.
 **Rounds, and vows that are dealt** ([PLANS §29](PLANS.md#29-page-rounds-vows-and-the-first-extensions-agreed-on-23-december-2026)): the arena goes to the first who wins 2 rounds, with 15 s before each. In them three of the four old vows are on offer, the same for both sides, and what you take is in force when the round begins. Computers choose too. The cards lie above the bar in the break: Z, X or C, or a click, takes one, and again takes it back, until the time is over. After a round whoever fell lies there for 2 s first. After 25 minutes whoever has won more rounds wins. Marks on both frames show the vows in force, and the score is at the top. To be played.
 **The curse user's melee and caster wait for their moment** ([PLANS §32](PLANS.md#32-page-the-curse-user-you-are-already-dead-and-dont-move-agreed-on-23-december-2026)): lines that open on somebody already dead, and a word that must be obeyed. Fewer, heavier blows. To be played.
+**The three healers plant and harvest** ([PLANS §33](PLANS.md#33-page-three-healers-worth-playing-agreed-on-23-december-2026)): Regrow eats the Grafts, a Ward marks whoever hits, a Push gives back what the Shield took. To be played.
 **New features rest** (the user, 22 December 2026) until two specs are fun: see [ROADMAP](ROADMAP.md#continue-here).
 
 ## How to play
@@ -84,7 +85,7 @@ Button 3 uses **all** your growths, and each makes it stronger. You can walk wit
 | Living weapon, caster | **Split Off** (1): a piece of you stands there for 8 s and fires each of your Shards too, for half. Or Hungry Beam | Rooting Burst or Steady Armour | **Burrow** (4): under the ground, up to 12 yards, nothing hits you. Or Twin Lunge |
 | Living weapon, healer | Split Off or **Feeding Shard**: Shards heal whoever has your Thread | **Second Heart** (2): heals 5,000 a second within 8 yards, for 8 s. An enemy can crush it. Or Steady Armour | Burrow or Twin Lunge |
 | Curse user, caster | **Beast** (1): uses up a mark, runs after the enemy and bites for 20,000. A wall or a Dash shakes it off. Or **Sure Hit**: in your Domain nobody can avoid you, and Hex leaves two marks | **Shared Fate** (2): in your Circle, half of what a marked enemy does to you happens to them too. Or Own Flesh | **Paper Step** (4): 12 yards at once. Or **Paper Bomb**: your Decoy bursts |
-| Curse user, healer | Straw Doll (1) or **Reversed Curse**: half of Detonate heals your side | **Soul Thread** (2): you take 40% of a friend's damage for 6 s. Or Own Flesh | Paper Step or Paper Bomb |
+| Curse user, healer | Straw Doll (1) or **Reversed Curse**: what you heal beyond full health becomes a shield, 30,000 at most | **Soul Thread** (2): you take 40% of a friend's damage for 6 s. Or Own Flesh | Paper Step or Paper Bomb |
 | Psychic, support | **Slam** (1): 25,000, twice that on whoever is stunned or thrown. Or Throw (9 again after Grip) | Field (4) or **Shut Out**: the Dome throws enemies out | Float (2) or Blink (5) |
 
 **Mouse:** click an ability to use it, or a frame to select who it shows.
@@ -185,21 +186,21 @@ The second row of the bar is Shift and 1 to =. A macro with `mod:shift` on 1 to 
 | 4 | Tithe, 8 s: whoever of your side strikes that enemy is healed by a quarter of it | +15 |
 | 5 | Cleanse: takes two magic effects off | |
 | 6 | Guard, as the melee's | |
-| 7 | Detonate, 1 s: sets off all marks, 45,000 with five, twice that on whoever is stunned or thrown | +15 for each mark |
+| 7 | Detonate, 1 s: sets off all marks, 45,000 with five, twice that on whoever is stunned or thrown. **All of it heals the wounded of your side** | +15 for each mark |
 | 0 | **Seal**, as the caster's | |
-| 8 | **Return**, on a friend, 10 s: the blow that would kill gives 40% of all health instead | 100 |
+| 8 | **Return**, on a friend or yourself, 10 s: the blow that would kill gives 40% of all health instead | 100 |
 | F | Dash | |
 
 | Key | Living weapon, healer | Cost |
 |---|---|---|
 | 1, 5, 6, 9, F | Shard, Pin, Harden, Break Free and Dash, as the caster | |
-| 2 | Graft, a 1.5 s cast: heals 34,000 | 1 growth |
-| 3 | Thread, on somebody else: 4,000 a second for 10 s. Tears beyond 30 yards, one patient at a time | 1 growth |
-| 4 | Cocoon: absorbs 30,000 for 5 s. If nobody breaks it, it heals 39,000 | 2 growths |
+| 2 | **Graft,** at once: 14,000, then 4,000 every 2 s for 12 s. Up to three grow on one person | 1 growth |
+| 3 | Thread, on somebody else: 4,000 a second for 10 s, and half of all you heal them for heals you too. Tears beyond 30 yards, one patient at a time | 1 growth |
+| 4 | Cocoon, also while stunned: absorbs 50,000 for 5 s. If nobody breaks it, it heals 39,000. **If enemies break it, it bursts** and throws everybody within 6 yards 10 yards away | 2 growths |
 | 7 | Lunge to a friend, 5 to 30 yards | |
 | 8 | **Overflow**, a 2 s cast: 118,000 shared by all wounded on your side within 40 yards | 100 Strain |
 | 0 | Give Armour: what is left of your Harden goes to a friend for 8 s | |
-| -, 20 s | **Offered Arm**, on a friend, a 1 s cast: 50,000, or **100,000 on whoever has your Thread** | 20% of your health |
+| -, 12 s | **Regrow**, on a friend or yourself, a 1 s cast while walking: 30,000, and **25,000 more for each Graft**, which it uses up | |
 
 **Space** jumps, and **Space again in the air** jumps once more, the way your keys point ([PLANS §19](PLANS.md#19-double-jump-built-while-the-user-was-away)). All classes. To be played.
 

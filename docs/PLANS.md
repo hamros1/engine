@@ -1728,7 +1728,7 @@ The user while playing: the curse user's melee "and also caster especially feels
 | Caster | 11,800 | 73% | 50% | none |
 
 **The first goal is not reached.** An enemy who only stands there never breaks a Command, and the computer uses its lines badly: it does not save its Cuts for them. A person who does takes 220,000 in ten seconds. Every blow has its own cooldown now, so whoever presses anything at all uses most of them. Numbers alone do not solve that; a rule would, for example lines that are worth more the more there are. The user decides.
-Between computers the melee wins 87 of 144 and the caster 87 (103 and 71 before).
+Between computers the melee wins 96 of 144 and the caster 61 (103 and 71 before), measured again when computers obeyed and the healers of §33 were built.
 **Watch:** Jackpot in the Domain makes Command ready again, but its button stays Detonate until the word is gone.
 **After the review:** a Black Spark and a press too early take no stored Cut; the second press needs the word on somebody; one's own leaps and steps count under Don't Move; computers stop a cast and leave their dashes alone when they are told to; a word is not shouted again when somebody comes back into sight; the black part counts Seven to Three. Lines of a caster who has died do not open, as with Living Bomb in the emulators.
 
@@ -1757,3 +1757,15 @@ The user: healers "don't feel good", because "if you are being attacked by melee
 
 **Goals:** played well, a healer alone against one melee has more than half of their health after 30 s. Two attackers can still kill them within 15 s. At least half of all healing comes from what was prepared.
 **Names:** `living_weapon_regrow`, `living_weapon_cocoon_burst`, `curse_ward_bind`, `psychic_release`; columns `perAura` and `catchMs`.
+
+**Built** as the page says, with these beside it: the aura kinds `sharesHealing`, `brands` and `keepsSpare`, the column `mostOnSelf`, the tags `living_weapon_graft`, `psychic_shield` and `psychic_push`, and the spell `curse_reversed_shield` (30,000 at most, 8 s: both numbers are ours and wait for the user). What the Shield keeps has no time limit. Push heals for all that it deals, also its own 4,300. Reject gives 100,000 at most to a friend, as before.
+
+| Computer players, 12 fights each | Living weapon | Curse user | Psychic |
+|---|---|---|---|
+| Health after 30 s alone against one melee | 55 to 65% | 41 to 50% | 63 to 70% |
+| Alone against two: killed within 15 s | 0 of 36 | 6 of 36 | 0 of 36 |
+| Alone against two: still alive after 30 s | 23 of 36 | 8 of 36 | 13 of 36 |
+| Share of the healing that comes from the payoffs | about 30% | 5 to 40% | 20 to 60% |
+| Won of 144 against every spec, and draws after 3 minutes | 60, 63 | 54, 35 | 105, 31 |
+
+The first goal is reached but for the curse user, who is just under it. **The second and the third are not:** two attackers take 20 to 45 s, and computers heal mostly with the plain spells. The psychic wins too often. The user decides about numbers after playing.

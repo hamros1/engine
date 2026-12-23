@@ -707,7 +707,7 @@ when = stunned
 [living_weapon_healer_2]
 practice = living_weapon_healer
 order = 1
-spell = living_weapon_offered_arm
+spell = living_weapon_regrow
 when = friendInDanger
 
 [living_weapon_healer_3]
@@ -889,3 +889,9 @@ practice = psychic_support
 order = 16
 spell = psychic_ghost
 when = enemyFar
+
+[living_weapon_healer_16]  # Out of a stun
+practice = living_weapon_healer
+order = 15
+spell = living_weapon_cocoon
+when = stunned

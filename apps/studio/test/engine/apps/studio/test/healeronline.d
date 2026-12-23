@@ -9,6 +9,7 @@ import engine.game.world : World;
 import engine.protocol.messages : HitFlag;
 import std.algorithm : any;
 import std.conv : text;
+import std.range : chunks;
 
 private enum healer = ClassId(6), melee = ClassId(3);
 
@@ -50,7 +51,7 @@ unittest
         server.unit(mine).health -= 2000;
         tap(Key.digit2);
         auto seen = healed(0);
-        assert(seen.length == 3 && seen[0] == mine.value && seen[1] == 2000 && seen[2] >= 1300, text(seen));
+        assert(seen.length >= 3 && seen[0] == mine.value && seen[1] == 2000 && seen[2] >= 1300, text(seen));
         // An enemy chosen: still the healer. The friend by F2: the friend, and the enemy's window is told as well.
         tap(Key.tab);
         assert(window.screen.target.hostile);
@@ -59,7 +60,7 @@ unittest
         assert(window.screen.target.there && !window.screen.target.hostile && window.screen.target.name == "Other");
         tap(Key.digit2);
         seen = healed(1);
-        assert(seen.length == 3 && seen[0] == pal.value && seen[1] == 2000, text(seen));
+        assert(seen.chunks(3).any!(h => h[0] == pal.value && h[1] == 2000), text(seen));         // the first Graft ticks on meanwhile
         assert(server.unit(pal).health == cast(int) server.unit(pal).stat(Stat.maxHealth));
         assert(window.screen.friends[0].health == window.screen.friends[0].maxHealth);
         // Thread needs somebody else. With an enemy chosen it finds the only friend there is.

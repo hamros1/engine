@@ -23,6 +23,42 @@ void heal(World world, UnitId source, ref Unit target, SpellId spell, double amo
     world.emit(Healed(source, target.id, spell, healed, whole - healed, outcome, periodic));
     if (healed && world.exists(source))
         gainFromHealing(world, world.unit(source), target, healed);
+    if (whole > healed && world.exists(source))
+        keepSpare(world, world.unit(source), target, whole - healed);
+    if (healed && world.exists(source) && source != target.id)
+        shareHealing(world, source, target, healed);
+}
+
+/// Ours. Whoever has tied themselves to the target gets a share of what they gave. Dampening counts once.
+private void shareHealing(World world, UnitId source, const ref Unit target, int healed)
+{
+    foreach (ref aura; target.auras)
+        foreach (ref effect; aura.effects)
+            if (aura.caster == source && world.rules.effect(effect.def).aura == AuraKind.sharesHealing)
+            {
+                const spell = aura.spell;
+                heal(world, source, world.unit(source), spell, healed / healingTakenFactor(world.rules, target) * effect.amount / 100, Outcome.hit, true);
+                return;
+            }
+}
+
+/// Ours. It comes on top of what is left of the last one.
+private void keepSpare(World world, const ref Unit source, ref Unit target, int spare)
+{
+    foreach (ref aura; source.auras)
+        foreach (ref effect; aura.effects)
+        {
+            const def = world.rules.effect(effect.def);
+            if (def.aura != AuraKind.keepsSpare)
+                continue;
+            const shield = world.rules.effectsOf(def.triggerSpell)[0];
+            double all = spare;
+            foreach (ref worn; target.auras)
+                if (worn.spell == def.triggerSpell && worn.caster == source.id)
+                    all += worn.effects[0].amount;
+            applyAura(world, source.id, target, world.rules.spell(def.triggerSpell), [AuraEffect(shield.id, min(all, shield.max))], 0, 1, true);
+            return;
+        }
 }
 
 /// Ours. What is left of the caster's own shield with one of these tags goes over as the aura of triggerSpell, for its own full time.

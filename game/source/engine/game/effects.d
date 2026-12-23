@@ -75,7 +75,8 @@ void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell
             break;
         case EffectKind.turnBack:
             import engine.game.past : lostSince;
-            heal(world, caster.id, target, spell.id, min(lostSince(target, effect.backMs), amount), Outcome.hit, false);
+            heal(world, caster.id, target, spell.id, min(lostSince(target, effect.backMs),
+                effect.mostOnSelf && target.id == caster.id ? min(amount, effect.mostOnSelf) : amount), Outcome.hit, false);
             break;
         case EffectKind.moveShield:
             moveShield(world, caster, target, effect, amount);

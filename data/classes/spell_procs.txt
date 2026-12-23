@@ -254,3 +254,9 @@ trigger = curse_mark
 harmfulOnly = true
 asks = winding
 chance = 100
+
+[living_weapon_cocoon_burst]
+spell = living_weapon_cocoon
+on = broken
+trigger = living_weapon_cocoon_burst
+chance = 100

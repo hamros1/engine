@@ -515,8 +515,17 @@ max = 50
 spell = living_weapon_graft
 kind = heal
 targets.shape = ally
-min = 34000
-max = 34000
+min = 14000
+max = 14000
+
+[living_weapon_graft_2]
+spell = living_weapon_graft
+kind = applyAura
+aura = periodicHeal
+targets.shape = ally
+periodMs = 2000
+min = 4000
+max = 4000
 
 [living_weapon_thread_1]
 spell = living_weapon_thread
@@ -534,13 +543,21 @@ aura = tether
 targets.shape = ally
 snapsAt = 30
 
+[living_weapon_thread_3]  # Ours. What it gives its friend comes back
+spell = living_weapon_thread
+kind = applyAura
+aura = sharesHealing
+targets.shape = ally
+min = 50
+max = 50
+
 [living_weapon_cocoon_1]
 spell = living_weapon_cocoon
 kind = applyAura
 aura = absorb
 targets.shape = ally
-min = 30000
-max = 30000
+min = 50000
+max = 50000
 schools = physical, holy, fire, nature, frost, shadow, arcane
 
 [living_weapon_cocoon_heal_1]
@@ -794,6 +811,7 @@ targets.shape = target
 min = 10000
 max = 10000
 perComboPoint = 7000
+healsFriends = 100
 
 [curse_circle_1]
 spell = curse_circle
@@ -954,6 +972,21 @@ targets.shape = ally
 min = 6000
 max = 6000
 
+[curse_ward_2]
+spell = curse_ward
+kind = applyAura
+aura = brands
+targets.shape = ally
+triggerSpell = curse_mark
+
+[curse_ward_3]
+spell = curse_ward
+kind = applyAura
+aura = brands
+targets.shape = ally
+triggerSpell = curse_ward_bind
+atMaxStacks = true
+
 [curse_tithe_1]
 spell = curse_tithe
 kind = applyAura
@@ -1002,7 +1035,18 @@ aura = absorb
 targets.shape = ally
 min = 30000
 max = 30000
+catchMs = 500
 schools = physical, holy, fire, nature, frost, shadow, arcane
+
+[psychic_shield_2]  # Accelerator, A Certain Magical Index: what strikes him is his
+spell = psychic_shield
+kind = applyAura
+aura = stores
+targets.shape = ally
+affects = psychic_shield
+triggerSpell = psychic_release
+min = 100
+max = 100
 
 [psychic_rescue_1]
 spell = psychic_rescue
@@ -1024,6 +1068,7 @@ kind = schoolDamage
 targets.shape = target
 min = 4300
 max = 4300
+healsFriends = 100
 direction = awayFromCaster
 travelSpeed = 30
 travelDistance = 10
@@ -2246,17 +2291,8 @@ max = 15000
 [curse_reversed_1]
 spell = curse_reversed
 kind = applyAura
-aura = overrides
-triggerSpell = curse_reversed_detonate
-
-[curse_reversed_detonate_1]
-spell = curse_reversed_detonate
-kind = schoolDamage
-targets.shape = target
-min = 10000
-max = 10000
-perComboPoint = 7000
-healsFriends = 50
+aura = keepsSpare
+triggerSpell = curse_reversed_shield
 
 [curse_soul_thread_1]
 spell = curse_soul_thread
@@ -2266,14 +2302,15 @@ targets.shape = ally
 min = 40
 max = 40
 
-[living_weapon_offered_arm_1]
-spell = living_weapon_offered_arm
+[living_weapon_regrow_1]
+spell = living_weapon_regrow
 kind = heal
 targets.shape = ally
-min = 50000
-max = 50000
-affects = living_weapon_thread
-prepared = 2
+min = 30000
+max = 30000
+affects = living_weapon_graft
+perAura = 25000
+usesUp = true
 
 [living_weapon_feeding_shard_1]
 spell = living_weapon_feeding_shard
@@ -2304,6 +2341,7 @@ targets.shape = ally
 backMs = 4000
 min = 100000
 max = 100000
+mostOnSelf = 60000
 
 [psychic_slam_1]
 spell = psychic_slam
@@ -2419,3 +2457,36 @@ targets.shape = target
 min = 20000
 max = 20000
 perComboPoint = 14000
+
+[living_weapon_cocoon_burst_1]
+spell = living_weapon_cocoon_burst
+kind = knockBack
+direction = awayFromCaster
+targets.shape = circle
+targets.radius = 6
+travelSpeed = 30
+travelDistance = 10
+
+[curse_ward_bind_1]
+spell = curse_ward_bind
+kind = applyAura
+aura = root
+targets.shape = target
+
+[psychic_release_1]
+spell = psychic_release
+kind = applyAura
+aura = modifierFlat
+property = damage
+affects = psychic_push
+min = 1000
+max = 1000
+
+[curse_reversed_shield_1]
+spell = curse_reversed_shield
+kind = applyAura
+aura = absorb
+targets.shape = ally
+min = 1
+max = 30000
+schools = physical, holy, fire, nature, frost, shadow, arcane

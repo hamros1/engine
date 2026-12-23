@@ -250,10 +250,10 @@ unittest // Two against two between computers: they use what they have, and ever
     const content = Content.named("../..", "free");
     const rules = new Rules(even(content.load!Tables));
     foreach (helper; [healer, support])
-    foreach (seed; 0 .. 32)        // Cleanse and Return are rare
+    foreach (seed; 0 .. 48)        // Cleanse and Return are rare
     {
         auto w = new World(rules, buildCollision(content.at.load!MapTables), rules.tables.matchModes[0].id, seed + 1);
-        w.spawn(helper, 80, 0, Body(Vec3(helper == support ? -8 : -12, -3, 0), 0));        // in front it is hit first, and needs its Barrier
+        w.spawn(helper, 80, 0, Body(Vec3(helper == support || seed % 2 ? -8 : -12, -3, 0), 0));        // in front it is hit first, and needs its Barrier and its way out
         w.spawn(melee, 80, 0, Body(Vec3(-10, 0, 0), 0));
         w.spawn(ClassId(5), 80, 1, Body(Vec3(10, 0, 0), PI));
         w.spawn(ClassId(4), 80, 1, Body(Vec3(12, -3, 0), PI));

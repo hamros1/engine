@@ -62,14 +62,17 @@ void runHandProcs(World world, ref Unit attacker, UnitId victim, Hand hand) @saf
                 trigger(world, attacker, proc.trigger, victim);
 }
 
-/// A shield of the unit was used up.
+/// A shield of the unit was used up. What the shield itself leaves then happens around its bearer.
 void runBrokenProcs(World world, ref Unit owner, SpellId shield) @safe
 {
     if (!owner.alive)
         return;
+    foreach (ref proc; world.rules.procsOf(shield))
+        if (proc.on.has(ProcOn.broken) && !proc.tags.length)
+            trigger(world, owner, proc.trigger, owner.id);
     foreach (aura; owner.auras.map!(aura => aura.spell).array)
         foreach (ref proc; world.rules.procsOf(aura))
-            if (proc.on.has(ProcOn.broken) && shareTag(proc.tags, world.rules.spell(shield).tags) && world.random.percent(proc.chance))
+            if (proc.on.has(ProcOn.broken) && proc.tags.length && shareTag(proc.tags, world.rules.spell(shield).tags) && world.random.percent(proc.chance))
                 trigger(world, owner, proc.trigger, owner.id);
 }
 

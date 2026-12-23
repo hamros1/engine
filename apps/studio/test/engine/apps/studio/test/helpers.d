@@ -28,8 +28,8 @@ import std.sumtype : match;
 private enum feeder = ClassId(6), melee = ClassId(3), mender = ClassId(11), support = ClassId(12);
 private enum me = UnitId(1), friend = UnitId(2), enemy = UnitId(3);
 private enum pin = SpellId(61), shard = SpellId(65), thread = SpellId(109), mark = SpellId(129), detonate = SpellId(140), grip = SpellId(151), throw_ = SpellId(149),
-    mend = SpellId(158), ward = SpellId(159), dome = SpellId(168), soulThread = SpellId(313), reversed = SpellId(299), reversedDetonate = SpellId(300),
-    offeredArm = SpellId(314), feeding = SpellId(315), feedingShot = SpellId(316), heart = SpellId(317), beat = SpellId(318), reject = SpellId(319),
+    mend = SpellId(158), ward = SpellId(159), dome = SpellId(168), soulThread = SpellId(313),
+    feeding = SpellId(315), feedingShot = SpellId(316), heart = SpellId(317), beat = SpellId(318), reject = SpellId(319),
     slam = SpellId(332), throwAgain = SpellId(333), shutOut = SpellId(334), shutOutDome = SpellId(335);
 
 /// The helper, a melee three yards beside, and an enemy ten yards away, who all stand still. With this talent in force.
@@ -74,27 +74,6 @@ private Seen run(World w, int steps, Command[] commands...)
             event.match!((const Healed h) { all.heals ~= h; }, (const Damaged d) { all.hits ~= d; }, (const _) {});
     }
     return all;
-}
-
-unittest // Offered Arm: a fifth of 480,000 is 96,000. It heals 50,000 x 0.96, and twice that through the Thread, which stays. Never the last of it.
-{
-    foreach (tied; [false, true])
-    {
-        auto w = team(feeder);
-        w.unit(friend).health = 100_000;
-        if (tied)
-            trigger(w, w.unit(me), thread, friend);
-        const before = w.unit(me).health;
-        const seen = run(w, castSteps(w, me, offeredArm) + 2, on(friend, offeredArm)).heals.filter!(h => h.spell == offeredArm).array;
-        assert(seen.length == 1 && seen[0].amount == (tied ? 96_000 : 48_000), text(seen));
-        assert(before - w.unit(me).health == 96_000 && has(w, friend, thread) == tied, text(tied, " ", before - w.unit(me).health));
-    }
-    auto w = team(feeder);
-    w.unit(me).health = 50_000;
-    w.unit(friend).health = 100_000;
-    run(w, castSteps(w, me, offeredArm) + 2, on(friend, offeredArm));
-    assert(w.unit(me).alive && w.unit(me).health == 1);
-    assert(whyNot(w, w.unit(me), offeredArm, me, false) != CastFailure.none);       // not for oneself
 }
 
 unittest // Feeding Shard: 16,000 x 0.96 is 15,360, and half of it heals the friend on the Thread. Nobody without one.
@@ -151,19 +130,6 @@ unittest // Mend 22,000 x 0.96, and twice that on whoever has the Ward, which is
     }
 }
 
-unittest // Reversed Curse: Detonate with three marks is (10,000 + 21,000) x 0.96 = 29,760. Half of it is shared by the two who are wounded.
-{
-    auto w = team(mender, reversed);
-    assert(current(w, w.unit(me), detonate) == reversedDetonate);
-    foreach (_; 0 .. 3)
-        trigger(w, w.unit(me), mark, enemy);
-    w.unit(friend).health = w.unit(me).health = 100_000;
-    const seen = run(w, castSteps(w, me, detonate) + 2, on(enemy, detonate));
-    assert(seen.hits.count!(h => h.spell == reversedDetonate && h.amount == 29_760) == 1, text(seen.hits));
-    const healed = seen.heals.filter!(h => h.spell == reversedDetonate).array;
-    assert(healed.length == 2 && healed[0].amount == 7440 && healed[0].amount == healed[1].amount, text(healed));
-}
-
 unittest // Soul Thread: 40% of a friend's damage goes to whoever tied it, and never their last health.
 {
     auto w = team(mender, soulThread);
@@ -209,7 +175,6 @@ unittest // Reject: the health of four seconds ago, at most 100,000 more. What w
     w.unit(friend).health = whole - 50_000;
     run(w, 300);                                // five seconds ago: nothing to undo
     assert(!run(w, 1, on(friend, reject)).heals.any!(h => h.amount > 0));
-    assert(whyNot(w, w.unit(me), reject, me, false) != CastFailure.none);
 }
 
 unittest // Slam 25,000 x 0.96 and twice that on whoever is held. Grip is only Throw with the talent.

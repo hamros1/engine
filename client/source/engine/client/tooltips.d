@@ -12,7 +12,7 @@ import engine.game.amounts : AmountRange, amountRange, cooldownMs, baseAuraAmoun
 import engine.game.auras : durationMs;
 import engine.game.cast_ : freeFrom, timesOf;
 import engine.game.defs;
-import engine.game.modifiers : shareTag;
+import engine.game.modifiers : healingDoneFactor, shareTag;
 import engine.game.powers : costOf;
 import engine.game.rules : Rules;
 import engine.game.space : rangeOf;
@@ -312,7 +312,7 @@ final class Tooltips
                 const parts = key.findSplit(".");
                 if (parts[0] == "sets")         // what its proc sets off
                 {
-                    enforce(rules.procsOf(spell.id).length == 1, "no proc");
+                    enforce(rules.procsOf(spell.id).length, "no proc");
                     return value(parts[2], rules.spell(rules.procsOf(spell.id)[0].trigger), unit, false);
                 }
                 if (parts[0] == "later")        // what a talent turns into
@@ -403,6 +403,14 @@ final class Tooltips
                     return text(effect.min);
                 if (field == "grows" && effect.grows)
                     return figure(cast(long) effect.grows);
+                if (field == "plus" && effect.perAura)
+                    return figure(cast(long) round(effect.perAura * healingDoneFactor(rules, unit)));
+                if (field == "catch" && effect.catchMs)
+                    return seconds(effect.catchMs);
+                if (field == "ownMost" && effect.mostOnSelf)
+                    return figure(cast(long) effect.mostOnSelf);
+                if (field == "share" && effect.aura == AuraKind.sharesHealing)
+                    return text(effect.min, "%");
                 if (field == "yards" && effect.aura == AuraKind.noSteps)
                     return text(effect.min, " yards");
                 if (field == "mark" && effect.perComboPoint)

@@ -169,7 +169,7 @@ package void check(const Rules rules)
             require(row.aura != AuraKind.leech || row.targets.shape == Shape.target, where ~ "leech lies on an enemy");
             require(row.aura != AuraKind.stores || row.min > 0 && row.triggerSpell && rules.spell(row.triggerSpell).maxStacks > 1 && effectsOf(row.triggerSpell).length == 1
                 && effectsOf(row.triggerSpell)[0].min > 0, where ~ "stores fills the stacks of an aura with one amount");
-            require(!row.prepared && !row.usesUp || row.kind == EffectKind.heal && row.prepared > 1 && row.affects.length, where ~ "prepared is for a heal, and asks for an aura");
+            require(!row.prepared && !row.usesUp && !row.perAura || row.kind == EffectKind.heal && (row.prepared > 1 || row.perAura > 0 && row.min > 0) && row.affects.length, where ~ "prepared is for a heal, and asks for an aura");
             require(!row.healsFriends || row.kind == EffectKind.schoolDamage, where ~ "only damage heals friends");
             require((row.kind == EffectKind.turnBack) == (row.backMs > 0) && row.backMs <= longestPastMs && (!row.backMs || row.targets.shape == Shape.ally && row.min > 0), where ~ "turnBack needs a friend, a most, and no more time than is remembered");
             require(row.aura != AuraKind.sharesPain && row.aura != AuraKind.sharesFate || spell.durationMs && row.min > 0 && row.min <= 100
@@ -181,6 +181,12 @@ package void check(const Rules rules)
             require(row.aura != AuraKind.weakPoint || row.targets.shape == Shape.caster && row.min > 0 && row.min < 100 && combat.earnedCritFactor, where ~ "a weak point is a part of all health, where critical hits are earned");
             require(row.aura != AuraKind.fends && row.aura != AuraKind.woundsFeed || row.targets.shape == Shape.caster && row.min > 0 && row.min <= 100, where ~ "a share or an amount for its own unit");
             require(row.aura != AuraKind.aloft && row.aura != AuraKind.castsMoving || row.targets.shape == Shape.caster, where ~ "is for the caster");
+            require(row.aura != AuraKind.sharesHealing && row.aura != AuraKind.brands || row.targets.shape == Shape.ally, where ~ "is for a friend");
+            require(row.aura != AuraKind.brands || row.triggerSpell && spell.durationMs, where ~ "brands with triggerSpell, for a while");
+            require(row.aura != AuraKind.keepsSpare || row.targets.shape == Shape.caster && row.triggerSpell && effectsOf(row.triggerSpell).length == 1
+                && effectsOf(row.triggerSpell)[0].aura == AuraKind.absorb, where ~ "spare healing becomes one shield");
+            require(!row.catchMs || row.aura == AuraKind.absorb && spell.durationMs && spell.cooldownMs, where ~ "catchMs is for a shield with a cooldown");
+            require(!row.mostOnSelf || row.kind == EffectKind.turnBack, where ~ "mostOnSelf is for turnBack");
             require(!row.frontOnly || row.aura == AuraKind.absorb, where ~ "only a shield has a front");
             require(row.aura != AuraKind.absorb || !row.triggerSpell || isHarmful(row.triggerSpell) && !displacement(row.triggerSpell) && !forcesTarget(row.triggerSpell),
                 where ~ "a shield strikes back with something for one enemy");
@@ -205,7 +211,7 @@ package void check(const Rules rules)
                 where ~ "a tether snaps beyond its range, ends by itself and sets something off");
             if (row.triggerSpell && row.aura != AuraKind.overrides)
             {
-                require(triggers || ties || bites || row.aura == AuraKind.absorb || row.aura == AuraKind.counter || row.aura == AuraKind.stores || row.aura == AuraKind.strikesBack || row.aura == AuraKind.opensWounds || row.aura == AuraKind.noSteps || row.aura == AuraKind.noUse || row.kind == EffectKind.moveShield || row.kind == EffectKind.spendAura || row.direction == DisplaceDirection.awayFromCaster, where ~ "nothing sets off triggerSpell");
+                require(triggers || ties || bites || row.aura == AuraKind.absorb || row.aura == AuraKind.counter || row.aura == AuraKind.stores || row.aura == AuraKind.brands || row.aura == AuraKind.keepsSpare || row.aura == AuraKind.strikesBack || row.aura == AuraKind.opensWounds || row.aura == AuraKind.noSteps || row.aura == AuraKind.noUse || row.kind == EffectKind.moveShield || row.kind == EffectKind.spendAura || row.direction == DisplaceDirection.awayFromCaster, where ~ "nothing sets off triggerSpell");
                 // What is set off sets off nothing more, so nothing can go on for ever. A shield ends when it is used up.
                 require(!displacement(row.triggerSpell) && !forcesTarget(row.triggerSpell) && (!rules.spell(row.triggerSpell).tags.length || row.aura == AuraKind.absorb || row.aura == AuraKind.opensWounds || row.aura == AuraKind.strikesBack || row.kind == EffectKind.spendAura)
                     && !effectsOf(row.triggerSpell).canFind!(e => e.triggerSpell || !triggers && e.kind == EffectKind.pull || e.kind == EffectKind.knockBack),
@@ -214,9 +220,9 @@ package void check(const Rules rules)
             require(row.aura != AuraKind.periodicDamage && row.aura != AuraKind.periodicHeal || row.periodMs > 0 && spell.durationMs >= row.periodMs,
                 where ~ "needs a period no longer than the duration");
             const modifier = row.aura == AuraKind.modifierFlat || row.aura == AuraKind.modifierPercent;
-            require((modifier || row.kind == EffectKind.resetCooldown || row.kind == EffectKind.moveShield || row.kind == EffectKind.spendAura || row.aura == AuraKind.treatsFrozen || row.aura == AuraKind.uninterrupted || row.aura == AuraKind.stores || row.aura == AuraKind.forbids || row.aura == AuraKind.gathers || row.aura == AuraKind.sure || row.aura == AuraKind.strikesBack || row.aura == AuraKind.weakPoint || row.aura == AuraKind.sharesFate || row.prepared) == (row.affects.length > 0)
+            require((modifier || row.kind == EffectKind.resetCooldown || row.kind == EffectKind.moveShield || row.kind == EffectKind.spendAura || row.aura == AuraKind.treatsFrozen || row.aura == AuraKind.uninterrupted || row.aura == AuraKind.stores || row.aura == AuraKind.forbids || row.aura == AuraKind.gathers || row.aura == AuraKind.sure || row.aura == AuraKind.strikesBack || row.aura == AuraKind.weakPoint || row.aura == AuraKind.sharesFate || row.prepared || row.perAura) == (row.affects.length > 0)
                 || row.healsFriends || modifier && row.property == SpellProperty.cooldown, where ~ "modifiers, resetCooldown, moveShield, spendAura, treatsFrozen, uninterrupted and forbids need affects");
-            require(!row.atMaxStacks || spell.maxStacks > 1 && (modifier || row.kind == EffectKind.resetCooldown),
+            require(!row.atMaxStacks || spell.maxStacks > 1 && (modifier || row.kind == EffectKind.resetCooldown) || row.aura == AuraKind.brands,
                 where ~ "atMaxStacks needs a stacking modifier or resetCooldown");
             require(row.kind != EffectKind.restoreUse || procsOf(row.spell).canFind!(p => p.on.has(ProcOn.periodic)),
                 where ~ "restoreUse needs a periodic proc");
@@ -233,20 +239,21 @@ package void check(const Rules rules)
         foreach (ref row; tables.procs)
         {
             const where = text("spell_procs of spell ", row.spell.value, ": ");
-            require(!displacement(row.trigger) && !forcesTarget(row.trigger)
-                && !effectsOf(row.trigger).canFind!(e => e.kind == EffectKind.pull || e.kind == EffectKind.knockBack || e.triggerSpell && e.aura != AuraKind.overrides && e.aura != AuraKind.noSteps && e.aura != AuraKind.noUse), where ~ "travel cannot be triggered");
+            require(!displacement(row.trigger) && (!forcesTarget(row.trigger) || row.on.has(ProcOn.broken) && !row.tags.length)
+                && !effectsOf(row.trigger).canFind!(e => e.kind == EffectKind.pull || e.kind == EffectKind.knockBack && !(row.on.has(ProcOn.broken) && !row.tags.length) || e.triggerSpell && e.aura != AuraKind.overrides && e.aura != AuraKind.noSteps && e.aura != AuraKind.noUse), where ~ "travel cannot be triggered");
             const hands = row.on.has(ProcOn.mainHand) || row.on.has(ProcOn.offHand);
             if (row.on.has(ProcOn.periodic))
                 require(spell(row.trigger).maxUses && effectsOf(row.spell).canFind!(e => e.kind == EffectKind.restoreUse)
                     && effectsOf(row.spell).canFind!(e => e.aura == AuraKind.periodicDamage),
                     where ~ "periodic needs a tick, restoreUse and a spell with stored uses");
-            require(!row.on.has(ProcOn.broken) || !effectsOf(row.trigger).canFind!(e => e.targets.shape != Shape.caster),
+            require(!row.on.has(ProcOn.broken) || !effectsOf(row.trigger).canFind!(e => e.targets.shape != Shape.caster && (row.tags.length || e.targets.shape != Shape.circle)),
                 where ~ "a broken shield sets off only what its owner gets");
             require(!row.requiresAura || row.on.has(ProcOn.spell), where ~ "requiresAura needs on = spell");
             require(!row.on.has(ProcOn.expired) || (!isHarmful(row.trigger) || isHarmful(row.spell)) && spell(row.spell).durationMs, where ~ "what runs out leaves something on its own unit");
             require(!row.on.has(ProcOn.full) || spell(row.spell).maxStacks > 1 && !spell(row.trigger).tags.length && row.chance == 100, where ~ "full needs stacks, and sets off something without tags");
             require(hands || row.on.has(ProcOn.full) || row.on.has(ProcOn.expired) || row.on.has(ProcOn.periodic) || row.on.has(ProcOn.spell) || row.on.has(ProcOn.broken), where ~ "needs on");
-            require((row.on.has(ProcOn.spell) || row.on.has(ProcOn.broken)) == (row.tags.length > 0), where ~ "on = spell or broken, and only that, needs tags");
+            require((row.on.has(ProcOn.spell) || row.on.has(ProcOn.broken) && !effectsOf(row.spell).canFind!(e => e.aura == AuraKind.absorb)) == (row.tags.length > 0),
+                where ~ "on = spell or broken, and only that, needs tags, but for a shield that answers to its own end");
             require(row.asks == Doing.anything || row.on.has(ProcOn.spell) && row.harmfulOnly, where ~ "asks is about an enemy who is struck");
             require(row.perMinute == 0 || hands && !row.on.has(ProcOn.spell), where ~ "perMinute is for weapons");
             require(!row.fromTriggered || spell(row.trigger).tags.length == 0,

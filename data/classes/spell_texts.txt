@@ -160,17 +160,18 @@ auraText = Moving {1.change} faster. Attacks and abilities follow each other {3.
 
 [living_weapon_graft]
 spell = living_weapon_graft
-text = Heals a friend or yourself for {1.heal}. Moving in the second half cancels the cast.
+text = Heals a friend or yourself for {1.heal} at once, and for {2.total} more over {duration}. Up to {maxStacks} grow on one person. Regrow uses them up.
+auraText = Heals over time. Regrow uses it up.
 
 [living_weapon_thread]
 spell = living_weapon_thread
-text = Ties you to one friend and heals them for {1.total} over {duration}. It tears when you are more than {2.snapsAt} apart.
+text = Ties you to one friend and heals them for {1.total} over {duration}. {3.share} of all that you heal them for heals you too. It tears when you are more than {2.snapsAt} apart.
 auraText = Healed for {1.heal} every second.
 
 [living_weapon_cocoon]
 spell = living_weapon_cocoon
-text = Closes a friend or yourself in a shell that absorbs {1.amount} damage for {duration}. If nobody breaks it, it heals for {sets.1.heal}.
-auraText = A shell. If nobody breaks it, it heals.
+text = Closes a friend or yourself in a shell that absorbs {1.amount} damage for {duration}. If nobody breaks it, it heals for {sets.1.heal}. If an enemy breaks it, it bursts and throws every enemy near it away. You can use it while you are stunned.
+auraText = A shell. If nobody breaks it, it heals. If an enemy breaks it, it bursts.
 
 [living_weapon_armour_gift]
 spell = living_weapon_armour_gift
@@ -273,7 +274,7 @@ text = {1.damage} damage and a mark on the enemy. There can be five. Whoever is 
 
 [curse_detonate]
 spell = curse_detonate
-text = Sets off up to five marks: {1.damage} damage and {1.mark} more for each, and {openFactor} times as much on whoever is stunned or thrown. Every mark gives {marks.gain} Malice. Moving in the second half cancels the cast.
+text = Sets off up to five marks: {1.damage} damage and {1.mark} more for each, and {openFactor} times as much on whoever is stunned or thrown. All of it heals the wounded of your side within {reach}, shared among them. Every mark gives {marks.gain} Malice. Moving in the second half cancels the cast.
 
 [curse_circle]
 spell = curse_circle
@@ -329,8 +330,8 @@ text = Heals a friend or yourself for {1.heal}, or twice as much if they have yo
 
 [curse_ward]
 spell = curse_ward
-text = For {duration} a friend or you are healed for {1.amount} at each direct hit, up to {charges} times.
-auraText = Healed at each direct hit.
+text = For {duration} a friend or you are healed for {1.amount} at each direct hit, up to {charges} times. Whoever hits gets one of your marks, and the fifth binds them for {3.triggers.duration}.
+auraText = Healed at each direct hit. Whoever hits is marked.
 
 [curse_tithe]
 spell = curse_tithe
@@ -343,7 +344,7 @@ text = Takes up to {1.count} magic effects of the enemy off a friend or you, the
 
 [curse_return]
 spell = curse_return
-text = For {duration} the blow that would kill a friend does not. They get up with {1.percent} of their health instead.
+text = For {duration} the blow that would kill a friend or you does not. {1.percent} of all health comes back instead.
 auraText = The blow that would kill you gives you {1.percent} of your health instead.
 
 [psychic_pulse]
@@ -352,7 +353,7 @@ text = {1.damage} damage, and {2.heal} healing shared by all the wounded of your
 
 [psychic_shield]
 spell = psychic_shield
-text = Absorbs {1.amount} damage on a friend or you for {duration}.
+text = Absorbs {1.amount} damage on a friend or you for {duration}. What it takes is kept for your next Push. Put up less than {1.catch} before a blow, it is ready again at once.
 auraText = Absorbs damage.
 
 [psychic_rescue]
@@ -365,7 +366,7 @@ text = Takes up to {1.count} magic effects of the enemy off a friend or you, the
 
 [psychic_push]
 spell = psychic_push
-text = {1.damage} damage, and pushes the enemy up to {1.travelDistance} away.
+text = {1.damage} damage, and pushes the enemy up to {1.travelDistance} away. It gives back all that your Shield has kept, and heals the wounded of your side within {reach} for as much as it deals.
 
 [psychic_dome]
 spell = psychic_dome
@@ -791,21 +792,17 @@ text = A doll of paper stays where you stand, and you are {2.travelDistance} fur
 
 [curse_reversed]
 spell = curse_reversed
-text = Half of the damage of Detonate heals the wounded of your side within {1.triggers.reach}, shared among them.
-auraText = Half of the damage of Detonate heals the wounded of your side.
-
-[curse_reversed_detonate]
-spell = curse_reversed_detonate
-text = Sets off up to five marks: {1.damage} damage and {1.mark} more for each, and {openFactor} times as much on whoever is stunned or thrown. Half of it heals the wounded of your side within {reach}. Every mark gives {marks.gain} Malice. Moving in the second half cancels the cast.
+text = What you heal beyond full health becomes a shield, of 30,000 at most.
+auraText = What you heal beyond full health becomes a shield.
 
 [curse_soul_thread]
 spell = curse_soul_thread
 text = For {duration} you take {1.percent} of a friend's damage in their place. It never takes your last health.
 auraText = {1.percent} of the damage goes to whoever tied this thread.
 
-[living_weapon_offered_arm]
-spell = living_weapon_offered_arm
-text = A friend bites into your arm. It costs a fifth of your health, never the last of it, and heals them for {1.heal}, or twice as much through your Thread. Moving in the second half cancels the cast.
+[living_weapon_regrow]
+spell = living_weapon_regrow
+text = Heals a friend or yourself for {1.heal}, and for {1.plus} more for each of your Grafts on them, which it uses up. You can walk while you cast it.
 
 [living_weapon_feeding_shard]
 spell = living_weapon_feeding_shard
@@ -822,7 +819,7 @@ text = A heart beats on the ground for {zone.duration} and heals everybody of yo
 
 [psychic_reject]
 spell = psychic_reject
-text = What has happened to a friend is undone: they have the health of 4 seconds ago again, at most {1.most} more than now.
+text = What has happened to a friend or you is undone: the health of 4 seconds ago is back, at most {1.most} more than now, and {1.ownMost} on yourself.
 
 [psychic_slam]
 spell = psychic_slam
@@ -870,3 +867,18 @@ auraText = Do not move. Whoever goes further than {1.yards} by itself sets off a
 [curse_quiet]
 spell = curse_quiet
 auraText = Do not use anything. Whoever does sets off all marks, twice as strong.
+
+[curse_ward_bind]
+spell = curse_ward_bind
+text = Bound for {duration}.
+auraText = You cannot move.
+
+[psychic_release]
+spell = psychic_release
+text = Kept for the next Push.
+auraText = What your Shield has taken makes your next Push stronger.
+
+[curse_reversed_shield]
+spell = curse_reversed_shield
+text = Spare healing.
+auraText = Absorbs damage.

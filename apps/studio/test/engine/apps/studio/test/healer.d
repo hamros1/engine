@@ -15,7 +15,7 @@ import engine.game.rules : Rules;
 import engine.game.step : step, Command, Move, StopAttack, UseSpell;
 import engine.game.unit;
 import engine.game.world : World;
-import std.algorithm : any, map, sum;
+import std.algorithm : any, filter, map, sum;
 import std.array : array;
 import std.conv : text;
 import std.math : abs, PI;
@@ -60,21 +60,21 @@ private void hurt(World w, UnitId who, int missing)
     w.unit(who).health = most(w, who) - missing;
 }
 
-unittest // Graft: 34,000, and 4% less with a Force of 4. Never beyond full, and what is too much is told. Healing is never critical.
+unittest // Graft at once: 14,000, and 4% less with a Force of 4. Never beyond full, and what is too much is told. Healing is never critical.
 {
     foreach (seed; 1 .. 25)
     {
         auto w = team(seed);
         hurt(w, friend, 100_000);
-        auto heals = run(w, 95, on(friend, graft));
+        auto heals = run(w, 1, on(friend, graft));
         assert(heals.length == 1 && heals[0].source == me && heals[0].target == friend && !heals[0].periodic && !heals[0].tooMuch);
-        assert(heals[0].outcome == Outcome.hit && heals[0].amount == 32_640, text(heals[0].amount));
+        assert(heals[0].outcome == Outcome.hit && heals[0].amount == 13_440, text(heals[0].amount));
         assert(w.unit(friend).health == most(w, friend) - 100_000 + heals[0].amount);
         assert(!w.unit(friend).inCombat || w.unit(me).inCombat);
 
         w = team(seed);
         hurt(w, friend, 1000);
-        const again = run(w, 95, on(friend, graft));
+        const again = run(w, 1, on(friend, graft));
         assert(again.length == 1 && again[0].amount == 1000 && again[0].tooMuch == heals[0].amount - 1000);
         assert(w.unit(friend).health == most(w, friend));
     }
@@ -100,7 +100,7 @@ unittest // Thread: 4,000 less 4% every second, ten times. A second patient ends
     auto w = team();
     hurt(w, friend, 100_000);
     hurt(w, third, 100_000);
-    auto heals = run(w, 605, on(friend, thread));
+    auto heals = run(w, 605, on(friend, thread)).filter!(h => h.target == friend).array;
     assert(heals.length == 10 && heals.map!(h => h.amount).sum == 38_400 && heals[0].periodic && !has(w, friend, thread));
 
     run(w, 1, on(friend, thread));
@@ -201,7 +201,7 @@ unittest // Healing gives Strain: as much of 100 as it gave back of a whole life
     auto w = team();
     const before = w.unit(me).powers[Power.strain].whole;
     hurt(w, friend, 10_000);
-    const heals = run(w, 95, on(friend, graft));
+    const heals = run(w, 1, on(friend, graft));
     const whole = heals[0].amount * 100 / most(w, friend);
     const gained = w.unit(me).powers[Power.strain].whole - before;
     assert(gained == whole || gained == whole + 1, text(gained, " ", whole));
@@ -214,7 +214,7 @@ unittest // Two at the same step for the same wound: the second finds it closed.
 {
     auto w = team(1, healer);
     hurt(w, third, 3300);
-    const heals = run(w, 95, on(third, graft), on(third, graft, friend));
+    const heals = run(w, 1, on(third, graft), on(third, graft, friend));
     assert(heals.length == 2 && heals[0].amount == 3300 && heals[1].amount == 0 && heals[1].tooMuch >= 3300);
 }
 

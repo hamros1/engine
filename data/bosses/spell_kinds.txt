@@ -308,10 +308,6 @@ kind = blades
 spell = curse_paper_burst
 kind = burst
 
-[curse_reversed_detonate]
-spell = curse_reversed_detonate
-kind = burst
-
 [living_weapon_feeding_shot]
 spell = living_weapon_feeding_shot
 kind = shot

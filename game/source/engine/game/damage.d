@@ -77,7 +77,7 @@ DamageResult apply(World world, Hit hit) @safe
     const full = resolve(world, hit);
     SpellId[] back = thornsOf(world, *target, hit);     // before this blow can break what they grow from
     const fended = full > 0 && fendsOff(world, *target, full);
-    const absorbed = fended ? full : absorb(world, *target, hit.schools, full, comesFromFront(world, *target, hit), back);
+    const absorbed = fended ? full : absorb(world, *target, hit, full, back);
     const shared_ = shareOut(world, *target, hit, full - absorbed);        // after the shields, as WoW splits damage
     const lost = min(full - absorbed - shared_, target.health);
     target.health -= lost;
@@ -129,8 +129,9 @@ private bool comesFromFront(const World world, const ref Unit target, const ref 
 }
 
 /// The oldest shield goes first.
-private int absorb(World world, ref Unit target, Schools schools, int amount, bool inFront, ref SpellId[] back) @safe
+private int absorb(World world, ref Unit target, const ref Hit hit, int amount, ref SpellId[] back) @safe
 {
+    const schools = hit.schools, inFront = comesFromFront(world, target, hit);
     static struct Taken { SpellId shield; int amount; }
     int absorbed;
     Taken[] taken;
@@ -147,15 +148,28 @@ private int absorb(World world, ref Unit target, Schools schools, int amount, bo
                 taken ~= Taken(aura.spell, part);
             if (part && def.triggerSpell)
                 back ~= def.triggerSpell;
+            if (part && !hit.periodic && world.now - (aura.ends - aura.length) <= fromMs(def.catchMs) && def.catchMs)
+                readyAgain(world, aura.caster, aura.spell);
             effect.amount -= part;
             if (effect.amount < 1)
                 empty ~= aura.id;
         }
+    foreach (ref one; taken)            // what stores it may be the shield itself
+        store(world, target, one.shield, one.amount);
     foreach (id; empty)
         removeAura(world, target, id, AuraEnd.broken);
-    foreach (ref one; taken)
-        store(world, target, one.shield, one.amount);
     return absorbed;
+}
+
+/// Put up in the last moment, a shield costs no time.
+private void readyAgain(World world, UnitId caster, SpellId shield) @safe
+{
+    import engine.game.forms : cooldownKey;
+    if (!world.exists(caster))
+        return;
+    foreach (ref entry; world.unit(caster).cooldowns)
+        if (entry.spell == cooldownKey(world.rules.spell(shield)))
+            entry.ends = world.now;
 }
 
 /// A shield answers each direct hit, but never the answer of another shield, or two of them would go on for ever.

@@ -262,6 +262,9 @@ enum AuraKind : ubyte
     gathers,                        /// ours: each spell of its caster in affects that lands on its unit adds a stack, and does not make it last longer
     noSteps,                        /// ours: whoever goes further than so many yards by itself meanwhile gets triggerSpell from its caster
     noUse,                          /// ours: the same for whoever uses an ability
+    sharesHealing,                  /// ours: this share of what its caster heals its unit for also heals the caster
+    brands,                         /// ours: a direct hit on its unit puts triggerSpell of its caster on whoever struck. atMaxStacks: only when the row before has just filled its stacks
+    keepsSpare,                     /// ours: what its unit heals beyond full health becomes the shield of triggerSpell, no more than that row's max
     unmoved,                        /// ours: nobody throws or pulls its unit. WoW has aura 37 for each kind of effect
 }
 
@@ -334,6 +337,9 @@ struct TargetRule
     bool usesUp;                /// ours, prepared: which is gone then
     float healsFriends = 0;     /// ours, damage: this share of it is divided among the wounded of the caster's side, or among those with the caster's aura in affects
     uint backMs;                /// ours, turnBack
+    float mostOnSelf = 0;       /// ours, turnBack: no more than this on the caster
+    float perAura = 0;          /// ours, heal: so much more for each stack of the caster's aura with a tag in affects
+    uint catchMs;               /// ours, absorb: put up so shortly before a direct hit, its spell is ready again
     uint graceMs;               /// ours, gathers, noSteps and noUse: so long after it begins nothing breaks it and nobody can take it
     uint periodMs;
     /// What it sets off: periodicTrigger in every period. Ours: awayFromCaster when a wall stops the thrown one, tether when it snaps, counter when it is used up.

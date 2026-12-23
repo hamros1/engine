@@ -1,7 +1,7 @@
 /// Ours. What happens to one and is felt by another: a friend's damage, an enemy's own blow, and healing out of harm.
 module engine.game.sharing;
 
-import engine.game.auras : removeAura;
+import engine.game.auras : hasAura, removeAura;
 import engine.game.combat : enterCombat;
 import engine.game.damage : apply, Hit;
 import engine.game.defs;
@@ -10,7 +10,7 @@ import engine.game.heal : heal;
 import engine.game.hit : isImmune;
 import engine.game.marks : marksOn;
 import engine.game.modifiers : shareTag;
-import engine.game.space : distance, isClear;
+import engine.game.space : distance, isClear, mayHelp;
 import engine.game.unit;
 import engine.game.world : World;
 import std.algorithm : any, canFind, min;
@@ -63,6 +63,10 @@ void healFriends(World world, const ref Unit caster, const ref SpellDef spell, c
         if (unit.alive && unit.side == caster.side && unit.health < cast(int) unit.stat(Stat.maxHealth)
             && (effect.affects.length ? wearsFrom(world, caster.id, unit, effect.affects) != 0 : distance(caster, unit) <= spell.range && isClear(world, caster, unit)))
             wounded ~= unit.id;
+    if (!wounded.length && hasAura(world, caster, AuraKind.keepsSpare))     // then everybody gets a shield of it
+        foreach (ref unit; world.units)
+            if (mayHelp(caster, unit) && distance(caster, unit) <= spell.range && isClear(world, caster, unit))
+                wounded ~= unit.id;
     foreach (id; wounded)
         heal(world, caster.id, world.unit(id), spell.id, amount / wounded.length, Outcome.hit, false);
 }
@@ -70,12 +74,17 @@ void healFriends(World world, const ref Unit caster, const ref SpellDef spell, c
 /// How much more a heal does to whoever has been prepared for it. That is used up if the heal says so.
 double preparedFactor(World world, UnitId caster, ref Unit unit, const ref SpellEffectDef effect)
 {
-    const found = effect.prepared ? wearsFrom(world, caster, unit, effect.affects) : 0;
+    const found = effect.prepared || effect.perAura ? wearsFrom(world, caster, unit, effect.affects) : 0;
     if (!found)
         return 1;
+    double factor = effect.prepared ? effect.prepared : 1;
+    if (effect.perAura)
+        foreach (ref aura; unit.auras)
+            if (aura.id == found)
+                factor += effect.perAura * aura.stacks / effect.min;
     if (effect.usesUp)
         removeAura(world, unit, found, AuraEnd.removed);
-    return effect.prepared;
+    return factor;
 }
 
 /// The caster's aura with one of these tags on the unit, or 0.

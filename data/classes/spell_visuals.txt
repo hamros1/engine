@@ -160,7 +160,6 @@ state = overheated_state
 
 [living_weapon_graft]
 spell = living_weapon_graft
-aim = graft_aim
 impact = graft_impact
 
 [living_weapon_thread]
@@ -847,18 +846,13 @@ ground = paper_doll_place
 spell = curse_paper_burst
 impact = paper_burst_impact
 
-[curse_reversed_detonate]
-spell = curse_reversed_detonate
-aim = detonate_aim
-impact = detonate_impact
-
 [curse_soul_thread]
 spell = curse_soul_thread
 state = soul_thread_state
 tick = soul_thread_tick
 
-[living_weapon_offered_arm]
-spell = living_weapon_offered_arm
+[living_weapon_regrow]
+spell = living_weapon_regrow
 aim = graft_aim
 impact = offered_arm_impact
 
@@ -923,3 +917,16 @@ state = banned_state
 [curse_quiet]
 spell = curse_quiet
 state = banned_state
+
+[living_weapon_cocoon_burst]
+spell = living_weapon_cocoon_burst
+launch = break_free_launch
+impact = break_free_impact
+
+[psychic_release]
+spell = psychic_release
+state = stored_state
+
+[curse_reversed_shield]
+spell = curse_reversed_shield
+state = shield_state

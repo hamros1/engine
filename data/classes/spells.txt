@@ -397,18 +397,18 @@ flags = cannotCancel
 
 # The living weapon's healer. IDEAS.md and PLANS.md have the plan. All numbers are ours.
 
-[living_weapon_graft]
+[living_weapon_graft]  # Planted, and Regrow harvests it. Rejuvenation 48441 is WoW's, the stacks are ours
 id = 108
+tags = living_weapon_graft
 schools = nature
 defense = magic
 power = growths
 cost = 1
-castMs = 1200
 globalCooldownMs = 1200
+durationMs = 12000
+maxStacks = 3
 range = 30
-flags = silenceable
-castBreaks = move, damageDelays
-movingShare = 50
+flags = silenceable, ownStacks
 
 [living_weapon_thread]  # One patient, as with Beacon of Light 53563. It tears when they get too far apart
 id = 109
@@ -432,6 +432,7 @@ cooldownMs = 20000
 globalCooldownMs = 1200
 durationMs = 5000
 range = 30
+flags = usableWhileStunned
 
 [living_weapon_cocoon_heal]
 id = 111
@@ -966,7 +967,6 @@ cost = 100
 globalCooldownMs = 0
 range = 30
 durationMs = 10000
-flags = othersOnly
 
 # The psychic, support. Ours
 
@@ -992,6 +992,7 @@ cooldownMs = 6000
 range = 30
 durationMs = 8000
 flags = silenceable
+tags = psychic_shield
 
 [psychic_rescue]
 id = 165
@@ -1025,6 +1026,7 @@ cooldownMs = 15000
 range = 25
 flags = facesTarget, silenceable
 openFactor = 1
+tags = psychic_push
 
 [psychic_dome]
 id = 168
@@ -2006,24 +2008,6 @@ openFactor = 1
 id = 299
 flags = passive
 
-[curse_reversed_detonate]  # Detonate with Reversed Curse
-id = 300
-formOf = curse_detonate
-tags = curse_all
-schools = shadow
-defense = magic
-power = spite
-marks = 5
-gainsPerMark = 15
-globalCooldownMs = 1200
-cooldownMs = 10000
-castMs = 1000
-castBreaks = move
-movingShare = 50
-range = 30
-flags = facesTarget, silenceable
-openFactor = 2
-
 [curse_soul_thread]  # Hidan's link turned round: it protects
 id = 313
 schools = shadow
@@ -2035,18 +2019,15 @@ flags = othersOnly
 
 # The living weapon that heals
 
-[living_weapon_offered_arm]  # Karin lets the wounded bite her arm, Naruto
+[living_weapon_regrow]  # Piccolo grows a new arm, Dragon Ball. After Swiftmend 18562, which also eats what heals over time
 id = 314
 schools = nature
 defense = magic
-healthCost = 20
 castMs = 1000
-castBreaks = move
-movingShare = 50
 globalCooldownMs = 1200
-cooldownMs = 20000
+cooldownMs = 12000
 range = 30
-flags = othersOnly, silenceable
+flags = silenceable
 
 [living_weapon_feeding_shard]  # Ghouls heal by feeding, Tokyo Ghoul
 id = 315
@@ -2088,7 +2069,6 @@ defense = magic
 globalCooldownMs = 0
 cooldownMs = 20000
 range = 30
-flags = othersOnly
 
 [psychic_slam]  # Tatsumaki, One-Punch Man
 id = 332
@@ -2209,3 +2189,27 @@ power = spite
 marks = 5
 gainsPerMark = 15
 openFactor = 1
+
+[living_weapon_cocoon_burst]  # Annie's crystal, Attack on Titan. As Break Free throws
+id = 358
+schools = physical
+
+[curse_ward_bind]  # The mark that fills them
+id = 359
+schools = shadow
+defense = magic
+mechanic = root
+diminishing = root
+durationMs = 2000
+dispel = magic
+
+[psychic_release]  # What the Shield took, for the next Push. 1,000 each, 60,000 at most
+id = 360
+schools = arcane
+maxStacks = 60
+charges = 1
+
+[curse_reversed_shield]  # What was too much for the body
+id = 361
+schools = shadow
+durationMs = 8000

@@ -125,9 +125,8 @@ curse_paper_bomb
 curse_paper_doll
 curse_paper_burst
 curse_reversed
-curse_reversed_detonate
 curse_soul_thread
-living_weapon_offered_arm
+living_weapon_regrow
 living_weapon_feeding_shard
 living_weapon_feeding_shot
 living_weapon_second_heart
@@ -333,6 +332,9 @@ curse_still
 curse_quiet
 curse_command_now
 curse_command_broken
+living_weapon_cocoon_burst
+curse_ward_bind
+psychic_release
 # The machine body's caster. Ours, chosen in the night of 23 December 2026 while the user was away: PLANS.md, section 24. To be confirmed
 machine_puppet
 machine_puppet_hold

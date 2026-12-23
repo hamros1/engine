@@ -125,7 +125,6 @@ launch = castRise
 
 [living_weapon_graft]
 spell = living_weapon_graft
-aim = aimAtOne
 launch = castCall
 
 [living_weapon_thread]
@@ -647,17 +646,12 @@ launch = castBurst
 spell = curse_paper_burst
 flinch = flinchCritical
 
-[curse_reversed_detonate]
-spell = curse_reversed_detonate
-launch = castClutch
-flinch = flinchCritical
-
 [curse_soul_thread]
 spell = curse_soul_thread
 launch = strikeDouble
 
-[living_weapon_offered_arm]
-spell = living_weapon_offered_arm
+[living_weapon_regrow]
+spell = living_weapon_regrow
 aim = aimAtOne
 launch = pushBoth
 
