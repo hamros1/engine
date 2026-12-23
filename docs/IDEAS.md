@@ -74,7 +74,10 @@ All need an answer that the opponent can see coming.
 - **Simpler effects in crowded fights**, so that the dangerous thing stays visible in 6v6.
 - **Village, missions, rank exams, monsters:** only after 6v6 is fun. *Naruto* for village life, *World Trigger* for squads.
 
-## The village and the world outside, out of ninja anime (23 December 2026, proposals, nothing agreed)
+## The village and the world outside, out of ninja anime (direction agreed by the user on 23 December 2026, for now)
+
+**Agreed:** one home village shared by everybody, rivalry through clans that players make, and an allegiance to a village only when there are enough players: a crest and season points, never who may play with whom. The three places, the missions, the places outside and the order below are agreed as a direction. Each still gets its page with names, numbers and tables before it is built.
+**Order:** 1. the mission desk, the old road and the cart mission. 2. The training ground with duels. 3. The black book. 4. The scroll exam, when three against three works.
 
 Asked for by the user. Scenes with their episodes are in audit 29 (in the history at 60f4d7d). New here, mostly from Narutopedia, a fan wiki, so check a scene before building on it:
 
