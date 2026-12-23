@@ -16,11 +16,11 @@ private enum up = Vec3(0, 0, 1);
 
 bool isMatter(Kind kind) pure nothrow @nogc @safe
 {
-    return kind >= Kind.rocks;
+    return kind >= Kind.rocks && kind <= Kind.afterimage;
 }
 
 /// A number from 0 to 1 that is always the same for the same piece.
-private float chance(uint piece, uint question) pure nothrow @nogc @safe
+package float chance(uint piece, uint question) pure nothrow @nogc @safe
 {
     uint x = piece * 0x9E3779B9 + question * 0x85EBCA6B + 0x27D4EB2F;
     x = (x ^ x >> 15) * 0x2C1B3C6D;
@@ -28,7 +28,7 @@ private float chance(uint piece, uint question) pure nothrow @nogc @safe
     return ((x ^ x >> 15) & 0xFFFF) / 65535f;
 }
 
-private Vec3 around(float angle) pure nothrow @nogc @safe
+package Vec3 around(float angle) pure nothrow @nogc @safe
 {
     return Vec3(cos(angle), sin(angle), 0);
 }

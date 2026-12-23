@@ -35,7 +35,9 @@ import engine.game.defs : ClassDef, ClassId, SpellDef, SpellId;
 enum Kind { glow, ray, flash, fragments, trail, sweep, crystal, spikes, tendrils, plates, whip,
     lash, drill,                                                        /// both forearms are this instead of what they carry
 
-    rocks, smoke, flames, cracks, wave, orb, bolts, afterimage, falling }       /// these are in matter.d
+    rocks, smoke, flames, cracks, wave, orb, bolts, afterimage, falling,  /// these are in matter.d
+
+    jet, stilt, charm, gust }                                           /// what a foot finds in the air: footing.d
 bool isLimb(Kind kind) pure nothrow @nogc @safe { return kind == Kind.lash || kind == Kind.drill; }
 
 enum Point { chest, mainArm, mainBlade, mainHand, feet, offHand, lowerBack, shoulders, forearms }
@@ -74,6 +76,14 @@ struct VisualTables
     const(ClassLookDef)[] classes;
     const(ZoneLookDef)[] zones;
 
+    ClassLookDef look(ClassId class_) const
+    {
+        foreach (ref row; classes)
+            if (row.class_ == class_)
+                return row;
+        return ClassLookDef.init;
+    }
+
     ZoneLookDef zone(SpellId spell) const
     {
         foreach (ref row; zones)
@@ -95,14 +105,6 @@ struct VisualTables
                     found = row;
             }
         return found;
-    }
-
-    Motion stance(ClassId class_) const
-    {
-        foreach (ref row; classes)
-            if (row.class_ == class_)
-                return row.stance;
-        return Motion.idle;
     }
 
     VisualKitDef kit(uint id) const

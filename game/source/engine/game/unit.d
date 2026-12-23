@@ -106,6 +106,7 @@ struct Body
     Vec3 velocity;      /// in forced flight XY retains ordinary momentum and Z is the actual vertical speed
     Medium medium;
     Travel travel;
+    bool airJumped;     /// has jumped again since it left the ground
 }
 
 /// Power is counted in parts this small, so that regeneration at 60 steps a second loses nothing.

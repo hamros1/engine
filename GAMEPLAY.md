@@ -426,6 +426,15 @@ even through a turn or release. At admission use the current body, restrictions 
 terrain. Then use exactly the same path check, payment, collision and interruption rules
 as for movement relative to an enemy. Travel never changes the selected target.
 
+## The second jump (ours)
+
+With `airJumpSpeed` in `movement` above 0, a jump requested in the air takes off again, once until the body has touched ground or water
+(`airJumped` on the body). The keys of that step give the horizontal way at the speed that is allowed now, none give none, and the vertical speed is the
+row's, whatever it was. It is refused while a path carries the body, forced or its own, and to whoever is held. It is a takeoff like the first:
+the same step decides it for prediction, replay, offline and server, and the same `JumpResult` answers the press. The set `wow` has 0.
+
+A place on the ground counts 3 yards up and down (`reach` in `game.zones`), more than the 2.69 yards that two jumps reach.
+
 ## Forced movement on direct damage (ours)
 
 A single targeted direct damage effect can also displace its victim away from the caster.

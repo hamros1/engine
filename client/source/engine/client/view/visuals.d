@@ -113,6 +113,15 @@ final class Visuals
             }
     }
 
+    /// Once, off whatever the foot finds in the air. What falls or reaches down gets as far as the floor.
+    void airJump(UnitId id, uint kit, float floor)
+    {
+        const before = active.length;
+        start(kit, id, id);
+        foreach (ref v; active[before .. $])
+            v.ground = floor;
+    }
+
     /// Predicted at the press, or told by the launch.
     void leap(const World world, UnitId id, SpellId spell, UnitId target, Vec3 at, uint request = 0)
     {

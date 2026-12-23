@@ -177,7 +177,9 @@ package struct JumpPrediction
             if (start.covered(report) && start.outcome.result == JumpResultKind.started)
             {
                 const number = start.outcome.usedInput;
-                const displaced = blocked && number > flight ? flight : flightAt(number);
+                auto displaced = blocked && number > flight ? flight : flightAt(number);
+                if (displaced == number)        // a second jump in the air ended the flight before it here too
+                    displaced = flightAt(number - 1);
                 if (displaced && displaced < number)
                     supersede(displaced, report.state.at);
             }

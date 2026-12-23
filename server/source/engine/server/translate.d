@@ -68,6 +68,8 @@ Flags!MoverFlag flagsOf(const ref Body body_, bool alive, bool mayTurn, bool hel
         flags.add(MoverFlag.mayTurn);
     if (held)
         flags.add(MoverFlag.held);
+    if (body_.airJumped)
+        flags.add(MoverFlag.airJumped);
     return flags;
 }
 

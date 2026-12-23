@@ -3,9 +3,10 @@
 module engine.client.view.solids;
 
 import engine.client.view.attachments : Points;
+import engine.client.view.footing : stiltOf;
 import engine.client.view.limbs : LimbRing, limbOf, limbRings, limbSides;
 import engine.client.view.states : State;
-import engine.client.view.visuals : isLimb, Kind, Point;
+import engine.client.view.visuals : isLimb, Kind, Point, Visual;
 import engine.core.math : cross, dot, lerp, normalized, Vec3, Vec4;
 import engine.scene.effects : EffectVertex;
 import engine.scene.frame : Camera;
@@ -50,13 +51,28 @@ struct Solids
                 limb(state, points, left);
     }
 
-    /// With a black edge like everything solid: the far faces of a thicker one, behind it.
     private void limb(const ref State s, const ref Points points, bool left)
     {
-        enum float ink = 0.022f, behind = 0.15f;
         LimbRing[limbRings] rings;
-        if (!limbOf(s, points, left, rings))
-            return;
+        if (limbOf(s, points, left, rings))
+            tube(rings);
+    }
+
+    /// The tendril that kicks the ground.
+    void stilt(const ref Visual v, const ref Points owner)
+    {
+        const row = v.row;
+        const c = row.colour * (v.light / 255), e = row.edgeColour * (v.light / 255);
+        bright = Vec4(c.x, c.y, c.z, 1);
+        edge = Vec4(e.x, e.y, e.z, 1);
+        const rings = stiltOf(v, owner);
+        tube(rings);
+    }
+
+    /// With a black edge like everything solid: the far faces of a thicker one, behind it.
+    private void tube(const ref LimbRing[limbRings] rings)
+    {
+        enum float ink = 0.022f, behind = 0.15f;
         EffectVertex corner(size_t j, size_t k) { return EffectVertex(rings[j].rim[k], lerp(edge, bright, rings[j].shade[k])); }
         EffectVertex rim(size_t j, size_t k)
         {

@@ -84,6 +84,9 @@ call it through `game.control.predict`. Inside the air step, private `airVelocit
 `fly` applies gravity and contact response. The collision map is shared. The client never advances a second body
 from animation or from a visual correction. See the [movement audit](docs/audit/movement-foundation.md).
 
+A second jump in the air is a takeoff in the same step. Whether it is used is a bit of the body (`Body.airJumped`), which the server
+tells with the medium (`MoverFlag.airJumped`), so that prediction and a new entry begin from it.
+
 Before deciding whether a new cast needs to wait for movement, the game and client may
 ask `game.movement.canTakeOff` about a requested jump. It shares the medium and takeoff
 checks with `stepBody`. It applies no impulse and advances no trajectory. Only the result
@@ -205,6 +208,7 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.view.states` | Follows aura slots, ticks and removal reasons for persistent effects |
 | `client.view.shapes` | Builds crystals and spikes from their rows and body points |
 | `client.view.matter` | Rocks, smoke, flames, cracks, waves, balls, bolts and afterimages, from a row, a place and an age |
+| `client.view.airjumps`, `client.view.footing` | Who has just jumped again in the air; what the foot finds there: fire, a tendril, a charm, a ring of air |
 | `client.view.fitting` | Measures the visible dressed mesh once at load time and resolves plate and knee positions from the pose |
 | `client.view.solids` | Culls back faces and orders plates and tendril segments across bodies |
 | `client.view.sweep` | Interpolates the path from hand to blade tip for a filled sweep |

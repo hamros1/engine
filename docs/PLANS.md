@@ -1119,3 +1119,39 @@ The user agreed to 16 abilities in section 12, and later the same day to fewer b
 - **Changed since section 12:** Swap's clap is 0.5 s instead of 0.3, and the first 0.15 s take no second press, so that hammering the key is not a feint.
 - **New keys and kinds:** the power `rubble`; `feintMs` of a spell; the effect `swapPlaces`; the auras `aloft`, `castsMoving`, `grounded`, `fends` and `woundsFeed`; `beyond` and `spendsPower` of an effect, `caughtSpell` and `breaksAt` of a place, `fromWounds` of a power step; the picture `falling`. `spendAura` may now set off nothing. Talents 31 to 36.
 - **Measured** (16 fights against each of ten classes, computer players): it wins 39 of 160, 24 to 51 s against six of them. It loses nearly all to the two curse users, the machine's caster and both supports, whose numbers are still the old ones. The computer saves its rubble for Meteor and spends only what does not fit any more.
+
+## 19. Double jump (built while the user was away)
+
+Asked for on 22 December 2026. **Every class can jump again in the air.** No button, no cooldown, no cost. Every number and name is ours. To be played.
+
+**The rule:** a second press of the jump key in the air jumps again, once for each time off the ground, also after walking off an edge. The keys held at that moment give the new way at run speed; without keys it goes straight up.
+Not in water, not while stunned, rooted or gripped, and not while a throw, Dash, Lunge or any other path carries you. So a throw is always suffered to its end, and only what is left of the fall can be jumped out of. Like any time in the air it breaks a cast that needs standing.
+
+| | Highest | In the air | At 8.5 yards a second |
+|---|---|---|---|
+| One jump, 7.9555 up | 1.64 yards | 50 steps, 0.83 s | 7.1 yards |
+| The second at the top, 6.3644 up (80%) | 2.69 yards | 76 steps, 1.27 s | 10.8 yards |
+| The second at the last moment | 1.64 yards | 90 steps, 1.5 s | 12.8 yards |
+
+**Where it is from** (A: an encyclopedia that names the chapter. B: a magazine or fan page. C: only from memory, or not found):
+- **Sky Walk**, Sanji, *One Piece*, chapter 635: "step on air as if it were solid" ([Wikipedia](https://en.wikipedia.org/wiki/Sanji_(One_Piece))). **A**, and the direct model.
+- **Geppo**, "Moonwalk", of the Six Powers, *One Piece*: kicking the air to get higher ([Game Rant](https://gamerant.com/one-piece-rokushiki-explained/)). **B**
+- **Machine:** rockets in the feet, *Astro Boy* ([Wikipedia](https://en.wikipedia.org/wiki/Astro_Boy_(character))). **A**
+- **Living weapon:** a limb of flesh that stretches is Migi's (*Parasyte*). That it kicks off the ground was not found: **C**.
+- **Psychic:** Tatsumaki holds the debris of a city in the air (*One-Punch Man*, fan pages, **B**). That somebody steps on it was not found for a psychic.
+- **Curse user:** paper charms that burn or explode are common (*Naruto*, **B**). Standing on one was not found: ours.
+
+**What WoW does:** 3.3.5a has no second jump, and the set `wow` keeps one. Later the Demon Hunter has Double Jump (196055). TrinityCore's server only switches it on (`SMSG_MOVE_ENABLE_DOUBLE_JUMP`, a movement flag `CAN_DOUBLE_JUMP`). The client jumps by itself and reports `CMSG_MOVE_DOUBLE_JUMP`, which is handled as any other movement.
+Ours differs: the press goes to the server like the first jump, and both run the same step.
+
+**Chosen while building:**
+- **Places on the ground count 3 yards up instead of 2.** Otherwise the second jump, at 2.69, would have jumped out of Bone Forest. This holds for every place and for paths that hit.
+- One new column, `airJumpSpeed` in `movement`, and one bit, `airJumped`, in the body and in what the server tells. The hash of the protocol changes by itself.
+- What the foot finds in the air is a row for each class (`airJumpKit`, `airJumpSound` in `class_looks`): fire from both soles, a tendril of flesh that kicks the ground, a rock that breaks, charms that burn. All of them push a ring of air away. The sounds are ones we had.
+- The computer opponents do not use it.
+
+**Watch when playing:**
+- A slow that lands while you are in the air does nothing until you land, as in WoW. That can now be 1.5 s instead of 0.8.
+- An enemy at the top of a double jump is up to 2.69 yards further away for a melee: of 5 yards of reach 4.2 are left along the ground.
+- Pressing jump a moment too early before landing now uses the second jump. Before, that press was lost.
+- Nobody gets onto the walls (4 yards), columns and pillars (8) of the court and the small arena: tested with an hour of random jumping on each. The ledges of the small arena (3 yards) still need their ramps. **WoW's own maps were not checked.**

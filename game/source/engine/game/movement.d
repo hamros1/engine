@@ -54,13 +54,16 @@ private bool canTakeOff(const CollisionMap map, const ref MovementDef rules, ref
     else if (body_.medium == Medium.water && !(jumps && depth > 0))
         land(map, rules, body_);
     return jumps && (body_.medium == Medium.ground ||
+        (body_.medium == Medium.air && rules.airJumpSpeed > 0 && !body_.airJumped) ||
         (body_.medium == Medium.water && depth < rules.swimDepth + atSurface));
 }
 
-/// True only if this step applied its ground or water jump impulse, even if it immediately collided.
+/// True only if this step applied the impulse of a jump, even if it immediately collided.
 bool stepBody(const CollisionMap map, const ref MovementDef rules, ref Body body_, MoveLimits limits)
     pure nothrow @nogc @safe
 {
+    scope (exit)
+        body_.airJumped &= body_.medium == Medium.air;
     if (body_.travel.remaining)
     {
         import engine.game.travel : advanceTravel, braked, endTravel;
@@ -100,8 +103,14 @@ bool stepBody(const CollisionMap map, const ref MovementDef rules, ref Body body
                 walk(map, rules, body_);
             break;
         case Medium.air:
+            if (jumps)          // where the keys point now, whatever threw it
+            {
+                body_.velocity = wanted(rules, body_, limits, false);
+                body_.velocity.z = rules.airJumpSpeed;
+                body_.airJumped = true;
+            }
             fly(map, rules, body_, limits);
-            break;
+            return jumps;
     }
     return false;
 }

@@ -170,6 +170,8 @@ The second row of the bar is Shift and 1 to =. A macro with `mod:shift` on 1 to 
 | 8 | **Overflow**, a 2 s cast: 118,000 shared by all wounded on your side within 40 yards | 100 Strain |
 | 0 | Give Armour: what is left of your Harden goes to a friend for 8 s | |
 
+**Space** jumps, and **Space again in the air** jumps once more, the way your keys point ([PLANS §19](PLANS.md#19-double-jump-built-while-the-user-was-away)). All classes. To be played.
+
 **F1** selects you, **F2 to F5** your friends. The small frames on both sides can be clicked. A heal goes to the friend you have selected, otherwise to yourself.
 
 **Growths** are the blades on the forearms or the crystals on the shoulders, four at most. One comes back every 4 s (melee) or 3 s (caster), and a button 1 of the melee that hits brings the next 1 s closer. Button 3 uses all; Lash, Shard, Burst and Pin cost 1; the rest is free.

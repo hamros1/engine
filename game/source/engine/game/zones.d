@@ -32,9 +32,9 @@ struct Zone
 
 @safe:
 
-/// Ours: so far above or below still counts, so that nobody on a wall takes what lies at its foot. The line of a cast has no such limit: it goes to its target,
+/// Ours: so far above or below still counts, so that nobody on a wall takes what lies at its foot, and nobody jumps out of it, twice either (2.69 yards). The line of a cast has no such limit: it goes to its target,
 /// who may stand higher, and only a wall stops it.
-package enum float reach = 2;
+package enum float reach = 3;
 
 /// From the point to the nearest part of the line, seen from above. Infinite for somebody above or below.
 float beside(Vec3 from, Vec3 to, Vec3 point) pure nothrow @nogc

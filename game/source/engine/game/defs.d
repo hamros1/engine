@@ -423,6 +423,7 @@ enum ProcOn : ubyte { spell, mainHand, offHand, periodic, broken, expired, full 
     float stepHeight = 0;       /// the highest edge to walk up or down without a jump
     float slopeCosine = 0;      /// ground is steep when its normal points up by less than this
     float swimDepth = 0;        /// water this far above the feet carries
+    float airJumpSpeed = 0;     /// ours: of a second jump in the air. 0: none, as in WoW
 }
 
 @Table("match_modes") struct MatchModeDef

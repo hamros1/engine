@@ -15,6 +15,7 @@ struct Pose
     Medium medium;
     bool travelling;
     bool forced;
+    bool airJumped;
 }
 
 /// Turns the client's steps into the server's time. Packets come early and late, so it goes by the least delayed ones.
