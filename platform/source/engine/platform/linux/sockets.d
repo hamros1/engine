@@ -203,6 +203,22 @@ final class TcpSocket
         return errno == EAGAIN || errno == EINTR ? 0 : -1;
     }
 
+    /// Of the other side, without its port. Empty when nobody is there.
+    string address() const
+    {
+        import core.sys.posix.arpa.inet : inet_ntop;
+        import std.string : fromStringz;
+
+        Address addr;
+        addr.length = addr.storage.sizeof;
+        if (fd < 0 || getpeername(fd, addr.ptr, &addr.length) != 0)
+            return "";
+        char[INET6_ADDRSTRLEN] text;
+        const isV4 = addr.storage.ss_family == AF_INET;
+        const void* bytes = isV4 ? cast(void*) &(cast(sockaddr_in*) &addr.storage).sin_addr : cast(void*) &(cast(sockaddr_in6*) &addr.storage).sin6_addr;
+        return inet_ntop(addr.storage.ss_family, bytes, text.ptr, text.length) ? text.ptr.fromStringz.idup : "";
+    }
+
     TcpStatistics statistics() const
     {
         // Stable prefix of Linux tcp_info, through tcpi_total_retrans.

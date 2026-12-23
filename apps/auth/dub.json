@@ -1,0 +1,71 @@
+{
+    "name": "engine-auth-program",
+    "description": "Logs people in, for this machine only. A program of its own, so that what reads passwords contains no game.",
+    "targetType": "executable",
+    "targetName": "auth",
+    "sourcePaths": [
+        "source"
+    ],
+    "importPaths": [
+        "source"
+    ],
+    "stringImportPaths": [
+        "../../data/auth"
+    ],
+    "mainSourceFile": "source/engine/apps/auth/main.d",
+    "buildRequirements": [
+        "requireBoundsCheck"
+    ],
+    "dependencies": {
+        "engine-core": {
+            "path": "../../core"
+        },
+        "engine-assets": {
+            "path": "../../assets"
+        },
+        "engine-auth": {
+            "path": "../../auth"
+        },
+        "engine-net": {
+            "path": "../../net"
+        },
+        "engine-platform": {
+            "path": "../../platform"
+        },
+        "engine-protocol": {
+            "path": "../../protocol"
+        },
+        "engine-store": {
+            "path": "../../store"
+        }
+    },
+    "subConfigurations": {
+        "engine-net": "development"
+    },
+    "configurations": [
+        {
+            "name": "application"
+        },
+        {
+            "name": "unittest",
+            "sourcePaths": [
+                "source",
+                "test"
+            ],
+            "importPaths": [
+                "source",
+                "test",
+                "../../store/test"
+            ],
+            "sourceFiles": [
+                "../../store/test/engine/store/testing.d"
+            ],
+            "excludedSourceFiles": [
+                "source/engine/apps/auth/main.d"
+            ],
+            "dflags": [
+                "-main"
+            ]
+        }
+    ]
+}

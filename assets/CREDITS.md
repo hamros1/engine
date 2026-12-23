@@ -19,6 +19,7 @@ The tables, court layout and gameplay are our own. No client archive is needed.
 | pillar.mesh | Kay Lousberg, [Dungeon Remastered 1.0][kit], pillar.gltf.glb | [CC0][kay]. Geometry only |
 | icon_outline_square.rgba | Kenney, [UI Pack 2.0](https://kenney.nl/assets/ui-pack), PNG/Grey/Double/icon_outline_square.png | CC0, included License.txt. Resampled RGBA |
 | circle.rgba | Paweł Kuna, [Tabler circle](https://github.com/tabler/tabler-icons/blob/main/icons/outline/circle.svg), [white SVG](https://api.iconify.design/tabler/circle.svg?color=white&width=128&height=128) | MIT, rasterised to RGBA |
+| data/auth/common_passwords.txt | Mark Burnett and Daniel Miessler, [SecLists](https://github.com/danielmiessler/SecLists), xato-net-10-million-passwords-1000000.txt | MIT. The first 10,000 of at least twelve signs, in small letters |
 | tabler-license.txt | Paweł Kuna, [Tabler Icons](https://github.com/tabler/tabler-icons/blob/main/LICENSE) | MIT notice, unchanged |
 | bolt-shield.rgba | Lorc, [Bolt shield](https://game-icons.net/1x1/lorc/bolt-shield.html) | BY, resampled RGBA |
 | fireball.rgba | Lorc, [Fireball](https://game-icons.net/1x1/lorc/fireball.html) | BY, resampled RGBA |

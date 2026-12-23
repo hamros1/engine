@@ -75,6 +75,7 @@ One repository, one dub package per module, one directory each.
 | `uimodel` | The structs shared by `client` and UI scripts: view models, events, queries, actions | Behaviour |
 | `client` | Joins them: prediction, interpolation, input to intents, game events to effects, UI view models | Rules |
 | `store` | Database connections, transactions, typed queries | What the data means |
+| `auth` | Accounts, sessions, codes by mail, signed tickets. `auth.tickets` is the only part of it that a gate uses | Anything of the game |
 | `cluster` | Links between nodes, placement, generated service calls | Game rules, client connections |
 | `server` | Sessions, authority, visibility, saving: see [SERVER.md](SERVER.md) | Presentation |
 | `apps` | `main` for `game`, `server`, `cook`, `studio`: creates things, wires them, runs the loop. Also `rehearse`, a tool that plays client and server over a simulated bad connection and measures it | Logic |
@@ -144,6 +145,7 @@ A module may import **only** what its row lists. Anything absent is forbidden.
 | 3 | `cluster` | `core`, `net` |
 | 3 | `formats` | `core`, `assets` |
 | 3 | `uiscript` | `core`, `scene`, `ui`, `uimodel`, `script` |
+| 3 | `auth` | `core`, `platform`, `net`, `protocol`, `store` |
 | 4 | `client` | `core`, `scene`, `assets`, `audio`, `net`, `protocol`, `ui`, `uimodel`, `uiscript`, `game` |
 | 4 | `server` | `core`, `assets`, `net`, `protocol`, `game`, `store`, `cluster` |
 | 5 | `apps` | any module; only `cook` and `studio` may import `formats` |

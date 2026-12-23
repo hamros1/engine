@@ -1,0 +1,57 @@
+{
+    "name": "engine-auth",
+    "description": "Accounts, sessions, codes by mail and signed tickets. Nothing of the game.",
+    "targetType": "library",
+    "sourcePaths": [
+        "source"
+    ],
+    "importPaths": [
+        "source"
+    ],
+    "stringImportPaths": [
+        "schema"
+    ],
+    "buildRequirements": [
+        "requireBoundsCheck"
+    ],
+    "dependencies": {
+        "engine-core": {
+            "path": "../core"
+        },
+        "engine-platform": {
+            "path": "../platform"
+        },
+        "engine-net": {
+            "path": "../net"
+        },
+        "engine-protocol": {
+            "path": "../protocol"
+        },
+        "engine-store": {
+            "path": "../store"
+        }
+    },
+    "libs": [
+        "sodium"
+    ],
+    "configurations": [
+        {
+            "name": "library"
+        },
+        {
+            "name": "unittest",
+            "sourcePaths": [
+                "source",
+                "test"
+            ],
+            "importPaths": [
+                "source",
+                "test",
+                "../store/test"
+            ],
+            "sourceFiles": [
+                "../store/test/engine/store/testing.d"
+            ]
+        }
+    ]
+}

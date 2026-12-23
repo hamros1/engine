@@ -121,4 +121,5 @@ private final class MemoryServer : MemoryConnection, ServerConnection
     }
 
     override void accept() { framer.limit = ushort.max; }
+    override string address() const { return ""; }
 }

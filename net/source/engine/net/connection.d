@@ -27,6 +27,9 @@ interface ServerConnection : Connection
 {
     /// Removes the small receive limit after the server authorizes this client.
     void accept();
+
+    /// Where in the network it comes from, without the port. Empty for a line without one.
+    string address() const;
 }
 
 /// Used by transport failures and wrappers to bypass an orderly close.

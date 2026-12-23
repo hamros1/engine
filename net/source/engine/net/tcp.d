@@ -368,13 +368,17 @@ private class TcpConnection : Connection, AbortableConnection
 
 private final class TcpServer : TcpConnection, ServerConnection
 {
+    private const string from;
+
     this(TcpSocket socket, TlsContext context)
     {
+        from = socket.address;
         super(socket, context);
         framer.limit = initialFrameLimit;
     }
 
     override void accept() { framer.limit = ushort.max; }
+    override string address() const { return from; }
 }
 
 version (unittest)

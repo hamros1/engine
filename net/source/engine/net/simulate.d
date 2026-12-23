@@ -199,4 +199,5 @@ private final class SimulatedServer : SimulatedConnection, ServerConnection
     }
 
     override void accept() { server.accept(); }
+    override string address() const { return server.address; }
 }

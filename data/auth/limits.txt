@@ -1,0 +1,26 @@
+# How often somebody may try to log in, and how long what they get is good. One row, for the program auth only (docs/PLANS.md, section 34; audit 8, section 5).
+# shortest, longest: letters of a password. NIST asks for 15 where it is the only proof; 12 is our choice.
+# passes, memoryKiB: what one try costs whoever has stolen the database (Argon2id). 36 ms on the machine that it was measured on.
+# freeMistakes, firstWaitMs, longestWaitMs: wrong passwords for one address of mail, and then a wait that doubles. A wait and no lock, so that nobody can shut somebody else out for good.
+# codeMs, codeTries: how long a code from a mail is good, and how many wrong ones it bears.
+# mailsPerHour, mailsPerDay: to one address. sessionHours, stayHours: without and with "Stay logged in".
+# loginsPerMinute, accountsPerDay: from one place in the network. keepDays: lines of the log with that place in it.
+
+[all]
+id = 1
+shortest = 12
+longest = 128
+passes = 2
+memoryKiB = 65536
+freeMistakes = 5
+firstWaitMs = 2000
+longestWaitMs = 900000
+codeMs = 1800000
+codeTries = 5
+mailsPerHour = 3
+mailsPerDay = 10
+sessionHours = 24
+stayHours = 720
+loginsPerMinute = 20
+accountsPerDay = 5
+keepDays = 30
