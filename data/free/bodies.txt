@@ -83,3 +83,11 @@ mesh = body.mesh
 eyes = 1.8
 circle = 1.25
 colour = 0.98, 0.72, 0.88
+
+[narai]  # The boss that learns. In its armour, a giant
+class = narai
+mesh = body.mesh
+eyes = 1.8
+circle = 1.25
+size = 2.4
+colour = 0.13, 0.11, 0.17

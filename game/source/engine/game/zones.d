@@ -52,7 +52,7 @@ bool inside(const ref SpellZoneDef def, const ref Zone zone, Vec3 feet) pure not
     {
         case ZoneShape.circle:
             const up = feet.z - zone.at.z;
-            return length(way) <= def.radius && up <= reach && up >= -reach;
+            return length(way) <= def.radius && length(way) >= def.innerRadius && up <= reach && up >= -reach;
         case ZoneShape.line:
             if (def.place == ZonePlace.path)
                 return beside(zone.at, zone.to, feet) <= def.width / 2;

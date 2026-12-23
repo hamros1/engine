@@ -1,0 +1,12 @@
+# Ours. A phase begins at this share of health.
+
+[narai_shell]
+id = 1
+class = narai
+fromPercent = 100
+
+[narai_bare]
+id = 2
+class = narai
+fromPercent = 50
+begins = narai_change

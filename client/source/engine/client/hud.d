@@ -3,6 +3,7 @@
 module engine.client.hud;
 
 import engine.client.auras : showPlayerAuras;
+import engine.client.bossbar : BossBar;
 import engine.client.buttons;
 import engine.client.castbar : CastBar;
 import engine.client.controlmarks : BigEffect, ControlMarks;
@@ -18,6 +19,7 @@ import engine.client.otherframe : OtherFrame;
 import engine.client.places : Places;
 import engine.client.plates : Plates;
 import engine.client.recapwindow : RecapWindow;
+import engine.client.rings : Rings;
 import engine.client.tooltipbox : TooltipBox;
 import engine.client.sides : Sides;
 import engine.client.spellbook : Carried, SpellBook;
@@ -83,6 +85,8 @@ final class Hud
     private uint numbered;                  /// how many there have been
     float unquiet = 1;                      /// the player's setting for shaking
     private Plates plates;
+    private Rings rings;
+    private BossBar boss;
     private ControlMarks ownControls;
     private BigEffect ownEffect;
     private float hitAge = 10;
@@ -106,6 +110,7 @@ final class Hud
         hit = [ui.part(player.root, "hit"), ui.part(player.root, "hitCritical")];
         ownCast = CastBar(ui, ui.create("castBar"));
         sides = Sides(ui, ui.create("sides"));
+        boss = BossBar(ui, ui.create("bossBar"));
         ownEffect = BigEffect(ui, ui.part(player.root, "effect"));
         ownControls = ControlMarks(ui.part(player.root, "controls"));
         combo = ui.create("combo", target.root);
@@ -160,6 +165,7 @@ final class Hud
         ownCast.state = target.cast_.state = focus.cast_.state = CastBar.State.idle;
         forgetHealth();
         plates.clear();
+        rings.clear();
         friends.clear();
         enemies.clear();
         foreach (ref button; buttons)
@@ -212,6 +218,7 @@ final class Hud
         player.forget();
         target.frame.forget();
         focus.frame.forget();
+        boss.forget();
     }
 
     /// On the plate, and on the small frame.
@@ -343,6 +350,8 @@ final class Hud
         foreach (i; 1 .. 6)
             ui[ui.part(combo, text("light", i))].shown = i <= view.comboPoints;
         plates.follow(view.plates, view.hasTarget, seconds);
+        rings.show(view.rings, seconds);
+        boss.show(ui, view.boss, seconds, colour("hostile"));
         ownEffect.show(ui, view.player.important);
         sides.show(view.player.sides, seconds);
         ownControls.show(ui, view.player.controls, controlColours);
@@ -386,6 +395,7 @@ final class Hud
         flying.length = 0;
         flying.assumeSafeAppend;
         sides.draw(ui, flying, unquiet);
+        rings.draw(flying, projection, window, nameOf, boss.foot(ui), unquiet);
         foreach (ref one; numbers)
             one.find(projection, window, numbers);
         foreach (ref one; numbers)
@@ -402,6 +412,7 @@ final class Hud
         foreach (side; [&friends, &enemies])
             side.draw(ui, flying, unquiet);
         ownCast.draw(ui, flying);
+        boss.draw(ui, flying, unquiet);
         drawButtons(ui, buttons, flying, pieces, colour("casting"), colour("hostile"), unquiet);
         pieces ~= over.quads[over.lowQuads .. $];
         auto list = DrawList(pieces, flying, over.lowQuads, lowTriangles);

@@ -95,7 +95,7 @@ final class Visuals
         if (!id || !owner || !other)
             return;
         const kit = tables.kit(id);
-        if (own == owner || own == other)
+        if (own == owner || own == other || kit.forAll)
         {
             shake.start(kit.shakeMs, kit.shakeYards, kit.shakeHz);
             drama.widen(kit.widen, kit.widenMs);

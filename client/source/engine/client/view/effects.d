@@ -2,6 +2,7 @@
 module engine.client.view.effects;
 
 import engine.client.view.matter : Burst, isMatter, Matter;
+import engine.client.view.outbreak : shine;
 import engine.client.view.solids : Solids;
 import engine.client.view.sweep : sample, sweep;
 import engine.client.view.shapes : bodyShape, crystal, ring;
@@ -26,6 +27,7 @@ private Vec3 anchor(const Points body_, Point point)
         case Point.offHand: return body_.leftHand;
         case Point.mainArm: return body_.elbow;
         case Point.mainBlade: return body_.tip;
+        case Point.head: return body_.head;
     }
 }
 
@@ -96,6 +98,8 @@ EffectVertex[] drawEffects(Visuals visuals, const Camera camera)
             paint.colours(*s.row, s.light);
             paint.disc(anchor(*points, s.row.point), s.row.startSize * s.size * s.beat, s.fade);
         }
+        else if (s.row.kind == Kind.rays)
+            shine(paint.vertices, s, anchor(*points, s.row.point), camera);
         else if (s.row.kind == Kind.whip)
         {
             // From whoever holds to whoever is held, if both are in sight.
@@ -159,6 +163,7 @@ private struct Paint
         const intensity = (1 + fraction) / 2;
         final switch (row.point)
         {
+            case Point.head:
             case Point.lowerBack:
             case Point.shoulders:
             case Point.forearms:
@@ -223,6 +228,7 @@ private struct Paint
                     disc(v.path[i], width * share, sqrt(fade * share));
                 }
                 break;
+            case Kind.rays:
             case Kind.tendrils:
             case Kind.lash:
             case Kind.drill:

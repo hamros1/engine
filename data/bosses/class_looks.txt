@@ -1,0 +1,4 @@
+[narai]
+class = narai
+stance = stanceBent
+title = Narai

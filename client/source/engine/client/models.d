@@ -5,6 +5,7 @@ import engine.client.control : controlsOf, importantOf;
 import engine.client.helping : recipientOf;
 import engine.client.looks;
 import engine.client.pages;
+import engine.client.rings : bossOf, ringOf;
 import engine.client.sides : sidesOf;
 import engine.client.tooltips;
 import engine.client.watched : Watched;
@@ -196,6 +197,15 @@ final class Models
             if (other.id != own && canSee(world, unit, other))
                 (other.side == unit.side ? screen.friends : screen.enemies) ~= viewOf(world, other, unit);
         }
+        foreach (ref other; world.units)
+            if (other.alive && canSee(world, unit, other))
+            {
+                const ring = ringOf(world, other, looks);
+                if (ring.there)
+                    screen.rings ~= ring;
+                if (!screen.boss.there)
+                    screen.boss = bossOf(world, other, looks);
+            }
         if (enemies < 2)            // the target's frame is enough
             screen.enemies = null;
         foreach (ref other; world.units)

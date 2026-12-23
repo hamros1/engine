@@ -1,0 +1,154 @@
+# All numbers are ours.
+
+[narai_ring_1]
+spell = narai_ring
+kind = applyAura
+aura = modStat
+stat = runBonus
+min = -30
+max = -30
+
+[narai_ring_2]
+spell = narai_ring
+kind = applyAura
+aura = mechanicImmunity
+mechanics = stun, root, snare, silence
+
+[narai_ring_3]
+spell = narai_ring
+kind = applyAura
+aura = unmoved
+
+[narai_gap_1]
+spell = narai_gap
+kind = applyAura
+aura = stun
+
+[narai_broken_1]
+spell = narai_broken
+kind = applyAura
+aura = stun
+
+[learnt_blades_1]
+spell = learnt_blades
+kind = applyAura
+aura = counts
+min = 1
+max = 1
+
+[learnt_whip_1]
+spell = learnt_whip
+kind = applyAura
+aura = counts
+min = 1
+max = 1
+
+[learnt_drill_1]
+spell = learnt_drill
+kind = applyAura
+aura = counts
+min = 1
+max = 1
+
+[learnt_fist_1]
+spell = learnt_fist
+kind = applyAura
+aura = counts
+min = 1
+max = 1
+
+[learnt_rocket_1]
+spell = learnt_rocket
+kind = applyAura
+aura = counts
+min = 1
+max = 1
+
+[learnt_heat_1]
+spell = learnt_heat
+kind = applyAura
+aura = counts
+min = 1
+max = 1
+
+[learnt_shot_1]
+spell = learnt_shot
+kind = applyAura
+aura = counts
+min = 1
+max = 1
+
+[learnt_beam_1]
+spell = learnt_beam
+kind = applyAura
+aura = counts
+min = 1
+max = 1
+
+[learnt_burst_1]
+spell = learnt_burst
+kind = applyAura
+aura = counts
+min = 1
+max = 1
+
+[narai_long_arms_1]
+spell = narai_long_arms
+kind = schoolDamage
+targets.shape = zone
+min = 30000
+max = 30000
+
+[narai_rising_spears_hit_1]
+spell = narai_rising_spears_hit
+kind = schoolDamage
+targets.shape = target
+min = 45000
+max = 45000
+
+[narai_cross_of_light_hit_1]
+spell = narai_cross_of_light_hit
+kind = schoolDamage
+targets.shape = target
+min = 45000
+max = 45000
+
+[narai_needle_star_1]
+spell = narai_needle_star
+kind = applyAura
+aura = counter
+triggerSpell = narai_needle_star_hit
+
+[narai_needle_star_hit_1]
+spell = narai_needle_star_hit
+kind = schoolDamage
+targets.shape = circle
+targets.radius = 12
+min = 60000
+max = 60000
+
+[narai_two_tides_hit_1]
+spell = narai_two_tides_hit
+kind = schoolDamage
+targets.shape = target
+min = 60000
+max = 60000
+
+[narai_change_1]
+spell = narai_change
+kind = applyAura
+aura = schoolImmunity
+schools = physical, holy, fire, nature, frost, shadow, arcane
+
+[narai_change_2]
+spell = narai_change
+kind = applyAura
+aura = pacifySilence
+
+[narai_bare_1]
+spell = narai_bare
+kind = applyAura
+aura = modStat
+stat = runBonus
+min = 25
+max = 25

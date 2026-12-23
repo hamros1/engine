@@ -1,0 +1,49 @@
+# Ours. 5 is ordinary, as in classes/class_stats.txt.
+
+[narai_body]
+class = narai
+level = 80
+stat = body
+value = 5
+
+[narai_force]
+class = narai
+level = 80
+stat = force
+value = 5
+
+[narai_speed]
+class = narai
+level = 80
+stat = speed
+value = 5
+
+[narai_control]
+class = narai
+level = 80
+stat = control
+value = 5
+
+[narai_spirit]
+class = narai
+level = 80
+stat = spirit
+value = 5
+
+[narai_maxHealth]
+class = narai
+level = 80
+stat = maxHealth
+value = 1800000
+
+[narai_meleeSpeed]
+class = narai
+level = 80
+stat = meleeSpeed
+value = 100
+
+[narai_castSpeed]
+class = narai
+level = 80
+stat = castSpeed
+value = 100

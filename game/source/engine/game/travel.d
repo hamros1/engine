@@ -60,7 +60,7 @@ private bool resolveTravel(const World world, const ref Body body_, const ref Sp
         return false;
     const away = effect.direction == DisplaceDirection.awayFromTarget;
     distance = away ? effect.travelDistance : effect.direction == DisplaceDirection.throughTarget ? gap + effect.travelDistance
-        : gap - world.rules.combat.combatReach;
+        : gap - world.rules.combat.combatReach - world.rules.moreReach(world.unit(anchor).class_);
     velocity = (flat / gap) * (away ? -effect.travelSpeed : effect.travelSpeed);
     return true;
 }

@@ -201,9 +201,12 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.zones`, `client.view.zones` | What the server says about the ground, with the time left for the player's next step; its picture |
 | `client.sides`, `client.blades` | What stands beside the player's own body: fins or a living blade for a power, panels for a warning |
 | `client.view.limbs` | Forearms that have become something else: the points of a whip and a drill |
+| `client.rings`, `client.bossbar` | The ring of teeth over whoever learns, and a creature's bar across the top. Both fill their own view from the rules |
 | `client.pages` | What the spellbook, the talents and the stats show, read from the rules and the looks |
 | `client.view.states` | Follows aura slots, ticks and removal reasons for persistent effects |
 | `client.view.shapes` | Builds crystals and spikes from their rows and body points |
+| `client.view.outbreak` | Light that breaks out of a body, and what breaks out of the ground when a place strikes |
+| `client.view.bodies` | The size and colour of each body now, by the rows of `body_changes` |
 | `client.view.matter` | Rocks, smoke, flames, cracks, waves, balls, bolts and afterimages, from a row, a place and an age |
 | `client.view.fitting` | Measures the visible dressed mesh once at load time and resolves plate and knee positions from the pose |
 | `client.view.solids` | Culls back faces and orders plates and tendril segments across bodies |
@@ -245,7 +248,7 @@ names. Reuse the online map, collision, appearance and bar loaders. WoW map name
 still select the original client files and outfits. The opponent's mind belongs to
 `game`, so that Studio, a server and later a boss use the same one: `game.partner`
 chooses the enemy, `game.practice` decides what to press, `game.practiceways` reads
-the ground and the spells. `game` declares the rows, and whoever runs the fight loads
+the ground and the spells. A creature follows `game.encounter` instead: phases and moves from rows. Both are a `game.mind`. `game` declares the rows, and whoever runs the fight loads
 them and gives each mind its own seeded random numbers. A practice row supplies the
 input policy. The rows of `practice_moves` say what
 it presses, in order, and when. It knows the enemy's place and cast bar and its own

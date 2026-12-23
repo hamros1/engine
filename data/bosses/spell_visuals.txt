@@ -1,0 +1,69 @@
+# Ours.
+
+[narai_ring]
+spell = narai_ring
+state = narai_shell_state
+without = narai_bare
+
+[narai_gap]
+spell = narai_gap
+state = narai_gap_state
+impact = narai_opening
+
+[narai_broken]
+spell = narai_broken
+state = narai_broken_state
+impact = narai_opening
+
+[narai_long_arms]
+spell = narai_long_arms
+aim = narai_long_arms_aim
+launch = narai_long_arms_launch
+ground = narai_long_arms_ground
+
+[narai_rising_spears]
+spell = narai_rising_spears
+launch = narai_rising_spears_launch
+ground = narai_rising_spears_ground
+
+[narai_rising_spears_hit]
+spell = narai_rising_spears_hit
+impact = narai_rising_spears_impact
+
+[narai_cross_of_light]
+spell = narai_cross_of_light
+aim = narai_cross_of_light_aim
+launch = narai_cross_of_light_launch
+ground = narai_cross_of_light_ground
+
+[narai_cross_of_light_hit]
+spell = narai_cross_of_light_hit
+impact = narai_cross_of_light_impact
+
+[narai_needle_star]
+spell = narai_needle_star
+aim = narai_needle_star_aim
+state = narai_needle_star_state
+
+[narai_needle_star_hit]
+spell = narai_needle_star_hit
+launch = narai_needle_star_launch
+
+[narai_two_tides]
+spell = narai_two_tides
+launch = narai_two_tides_launch
+ground = narai_two_tides_ground
+
+[narai_two_tides_hit]
+spell = narai_two_tides_hit
+impact = narai_two_tides_impact
+
+[narai_change]
+spell = narai_change
+launch = narai_change_launch
+state = narai_change_state
+
+[narai_bare]
+spell = narai_bare
+impact = narai_bare_impact
+state = narai_bare_state

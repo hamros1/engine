@@ -1,6 +1,7 @@
 /// Bodies, places and daylight as rows, with meshes of our own format.
 module engine.apps.studio.scenery;
 
+import engine.client.view.bodies : BodyChange, BodyChangeDef;
 import engine.client.view.fighter : Fighter;
 import engine.apps.studio.world : Place;
 import engine.assets.cooked : Mesh, readMesh;
@@ -26,6 +27,7 @@ import std.math : PI;
     @Ref!ClassDef ClassId class_;
     @MaxLength(80) string mesh;
     float eyes = 0, circle = 0;
+    float size = 1;                 /// of the whole body, against its mesh. A picture, like everything here
     Vec3 colour;
 }
 
@@ -111,13 +113,13 @@ Place placeOf(Renderer renderer, FileSource files, CollisionMap collision, const
 }
 
 Fighter* loadBody(Renderer renderer, FileSource files, const MotionDef[] motions, const ref BodyDef def,
-    const HeldItemDef[] items)
+    const HeldItemDef[] items, const BodyChangeDef[] changes)
 {
-    return assemble(files, motions, def, items, (name, mesh, colour) => matte(renderer, name, mesh, colour));
+    return assemble(files, motions, def, items, (name, mesh, colour) => matte(renderer, name, mesh, colour), changes);
 }
 
 package Fighter* assemble(FileSource files, const MotionDef[] motions, const ref BodyDef def,
-    const HeldItemDef[] items, scope Fill delegate(string, const Mesh, Vec3) upload)
+    const HeldItemDef[] items, scope Fill delegate(string, const Mesh, Vec3) upload, const BodyChangeDef[] changes = null)
 {
     auto mesh = readMesh(files.read(def.mesh));
     auto fighter = new Fighter;
@@ -143,6 +145,9 @@ package Fighter* assemble(FileSource files, const MotionDef[] motions, const ref
     }
     fighter.fit.measure(fighter.bones, mesh.model, fighter.shapes, fighter.handPoints);
     fighter.motions = MotionSet(motions, mesh.clips);
+    foreach (ref row; changes)
+        fighter.changes ~= BodyChange(row.spell, row.size, [upload(def.mesh, mesh, row.colour)]);
+    fighter.size = def.size;
     fighter.eyes = def.eyes;
     fighter.circle = def.circle;
     return fighter;

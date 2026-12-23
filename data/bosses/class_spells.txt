@@ -1,0 +1,29 @@
+# What each creature can do. When it does it is in encounter_moves.
+
+[narai_ring]
+class = narai
+spell = narai_ring
+
+[narai_long_arms]
+class = narai
+spell = narai_long_arms
+
+[narai_rising_spears]
+class = narai
+spell = narai_rising_spears
+
+[narai_cross_of_light]
+class = narai
+spell = narai_cross_of_light
+
+[narai_needle_star]
+class = narai
+spell = narai_needle_star
+
+[narai_two_tides]
+class = narai
+spell = narai_two_tides
+
+[narai_change]
+class = narai
+spell = narai_change

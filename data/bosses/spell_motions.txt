@@ -1,0 +1,44 @@
+# Ours. How the body moves with each attack.
+
+[narai_long_arms]
+spell = narai_long_arms
+aim = aimWide
+launch = strikeSweep
+flinch = flinchCritical
+
+[narai_rising_spears]
+spell = narai_rising_spears
+launch = castDig
+
+[narai_rising_spears_hit]
+spell = narai_rising_spears_hit
+launch = castDig
+flinch = flinchThrown
+
+[narai_cross_of_light]
+spell = narai_cross_of_light
+aim = raiseHand
+launch = castSkyward
+
+[narai_cross_of_light_hit]
+spell = narai_cross_of_light_hit
+launch = castSkyward
+flinch = flinchCritical
+
+[narai_needle_star]
+spell = narai_needle_star
+aim = aimKneel
+launch = castClutch
+
+[narai_needle_star_hit]
+spell = narai_needle_star_hit
+launch = castBurst
+flinch = flinchCritical
+
+[narai_two_tides]
+spell = narai_two_tides
+launch = strikeSmash
+
+[narai_change]
+spell = narai_change
+launch = castRise

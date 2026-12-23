@@ -159,7 +159,7 @@ package void check(const Rules rules)
             require(row.aura != AuraKind.stores || row.min > 0 && row.triggerSpell && rules.spell(row.triggerSpell).maxStacks > 1 && effectsOf(row.triggerSpell).length == 1
                 && effectsOf(row.triggerSpell)[0].min > 0, where ~ "stores fills the stacks of an aura with one amount");
             require(!row.grows || row.aura == AuraKind.periodicDamage, where ~ "only ticks of damage grow");
-            require(row.aura == AuraKind.counter ? row.targets.shape == Shape.caster && (row.triggerSpell ? !isHarmful(row.triggerSpell) : row.aimedOnly && !row.sendsBack)
+            require(row.aura == AuraKind.counter ? row.targets.shape == Shape.caster && (row.triggerSpell ? !isHarmful(row.triggerSpell) || effectsOf(row.triggerSpell).all!(e => e.targets.shape == Shape.circle) : row.aimedOnly && !row.sendsBack)
                 && spell.durationMs && effectsOf(row.spell).all!(e => e.id == row.id || e.kind == EffectKind.removeMechanics && e.targets.shape == Shape.caster) : !row.sendsBack && !row.aimedOnly, where ~ "a counter is alone on the caster, ends by itself and gives something");
             require(!row.frontOnly || row.aura == AuraKind.absorb, where ~ "only a shield has a front");
             require(row.aura != AuraKind.absorb || !row.triggerSpell || isHarmful(row.triggerSpell) && !displacement(row.triggerSpell) && !forcesTarget(row.triggerSpell),
@@ -299,10 +299,11 @@ private void checkZones(const Rules rules)
             require(row.shape == ZoneShape.circle ? row.radius > 0 && !row.length && !row.width : !row.radius && row.length > 0 && row.width > 0,
                 where ~ "a circle needs a radius, and a line a length and a width");
             const stays = row.start == ZoneStart.launched;
+            require(row.innerRadius >= 0 && (!row.innerRadius || stays && row.innerRadius < row.radius && row.endSpell && !row.pushSpeed && !row.pullSpeed), where ~ "a ring is a circle with a smaller one left out, that strikes at its end");
             require(stays ? (row.shape == ZoneShape.circle ? row.count == 1 || row.count && row.touchSpell : row.count && row.endSpell && row.place == ZonePlace.target && !row.hides && !row.enemySpell
                     && !row.litSpell && !row.crossSpell && !row.useSpell && !row.bound && !row.softens && !row.pullSpeed && !row.pushSpeed && !row.returns)
                 && (row.touchSpell ? row.away >= 0 && (row.away > 0 || row.count == 1) && !row.returns && row.shape == ZoneShape.circle : !row.away) && row.durationMs && (!row.restMs || (row.returns || row.steps) && row.restMs < row.durationMs) && !row.leadMs && !row.ownerSpell
-                && (row.place == ZonePlace.caster || needsTarget(row.spell)) && (row.enemySpell ? row.periodMs > 0 : !row.periodMs) && (row.litBy.length > 0) == (row.litSpell.value > 0)
+                && (row.enemySpell ? row.periodMs > 0 : !row.periodMs) && (row.litBy.length > 0) == (row.litSpell.value > 0)
                 && (row.hides || row.enemySpell || row.endSpell || row.crossSpell || row.useSpell || row.touchSpell || row.luck || row.bound || row.softens || row.returns || row.steps || row.onlyStands) && row.returns >= 0 && (!row.returns || row.place == ZonePlace.caster) && row.softens >= 0 && row.softens <= 100 && (!row.pullSpeed || row.endSpell && row.pullSpeed > 0) &&
                 (row.pushSpeed > 0) == (row.pushYards > 0) && (!row.pushSpeed || row.endSpell && !row.pullSpeed) : row.place == ZonePlace.caster && !row.hides && !row.enemySpell && !row.periodMs && !row.litBy.length && !row.litSpell
                     && !row.endSpell && !row.crossSpell && !row.useSpell && !row.bound && !row.pullSpeed && !row.pushSpeed && !row.pushYards && !row.softens && !row.returns && !row.touchSpell && !row.luck && !row.steps,

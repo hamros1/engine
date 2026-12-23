@@ -1,0 +1,28 @@
+# The colours of the kinds of attack on a ring of teeth. Ours.
+
+[kindBlades]
+value = 0.93, 0.16, 0.20, 1
+
+[kindWhip]
+value = 0.98, 0.42, 0.72, 1
+
+[kindDrill]
+value = 0.96, 0.88, 0.62, 1
+
+[kindFist]
+value = 0.38, 0.62, 0.98, 1
+
+[kindRocket]
+value = 0.24, 0.90, 0.86, 1
+
+[kindHeat]
+value = 1, 0.50, 0.10, 1
+
+[kindShot]
+value = 0.55, 0.86, 1, 1
+
+[kindBeam]
+value = 0.78, 0.55, 1, 1
+
+[kindBurst]
+value = 0.72, 0.95, 0.26, 1

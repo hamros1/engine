@@ -4,6 +4,7 @@ module engine.client.view.zones;
 import engine.client.view.attachments : Points;
 import engine.client.view.kits : VisualTables, ZoneLookDef;
 import engine.client.view.matter : isMatter, Matter;
+import engine.client.view.outbreak : breakOut, lastsMs, scattered;
 import engine.client.view.shapes : crystal;
 import engine.client.view.visuals : Kind, Visuals;
 import engine.core.math : length, lerp, normalized, Vec3, Vec4;
@@ -35,6 +36,8 @@ private struct Shown
     float gone = 0;                     /// seconds since it went
     bool there = true;
     Points[] owner;                     /// one: how whoever laid it down stood then
+    bool struck;                        /// it went because it had come to its end
+    float stays = 0;                    /// seconds that what breaks out of the ground then needs
 }
 
 final class GroundZones
@@ -55,9 +58,13 @@ final class GroundZones
                     one.there = true;
                 }
             if (!one.there)
+            {
+                if (!one.gone)
+                    one.struck = one.zone.ends <= world.now;
                 one.gone += seconds;
+            }
         }
-        shown = shown.remove!(one => one.gone > (one.rows.length && world.rules.zone(one.zone.def).endSpell ? dashSeconds : fadeSeconds));
+        shown = shown.remove!(one => one.gone > max(one.struck ? one.stays : 0, one.rows.length && world.rules.zone(one.zone.def).endSpell ? dashSeconds : fadeSeconds));
         foreach (ref zone; world.zones)
             if (!shown.canFind!(one => one.zone.id == zone.id))
                 shown ~= surveyed(world, zone);
@@ -100,6 +107,7 @@ final class GroundZones
                 one.owner[0].plates = null;
             }
             images(matter, one, def, tables, colour, alpha, share);
+            outbreak(vertices, one, def, tables);
             if (def.shape == ZoneShape.line)
                 line(vertices, one, def.width, one.there && def.place != ZonePlace.path ? share : 1, colour, alpha);
             else
@@ -108,9 +116,10 @@ final class GroundZones
                 const own_ = look.id ? Vec4(look.colour.x / 255, look.colour.y / 255, look.colour.z / 255, 1) : colour;
                 // A place that takes hold at its end fills up to its edge until then.
                 if (def.endSpell)
-                    disc(vertices, one.zone.at, def.radius * share, own_, alpha * 0.35f);
+                    disc(vertices, one.zone.at, def.innerRadius, lerp(def.innerRadius, def.radius, share), own_, alpha * 0.35f);
                 piece(vertices, world, one, def, tables, own_, colour, alpha);
-                walls(vertices, one, def.radius, look, own_, alpha);
+                if (!def.innerRadius)
+                    walls(vertices, one, def.radius, look, own_, alpha);
             }
         }
         foreach (ref unit; world.units)
@@ -143,6 +152,31 @@ final class GroundZones
                     matter.silhouette(one.owner[0], moved, runs ? 0.9f : 0.6f + 0.15f * sin(clock * 5));
                 }
             }
+    }
+
+    /// Rows with a duration in the kit of a place are not there while it waits. They break out all over it when it takes hold.
+    private void outbreak(ref EffectVertex[] vertices, ref Shown one, const ref SpellZoneDef def, const VisualTables tables)
+    {
+        const kit = tables.find(def.spell).ground;
+        foreach (ref row; tables.effects)
+        {
+            if (!kit || row.kit != kit || row.kind != Kind.crystal || !row.durationMs)
+                continue;
+            one.stays = max(one.stays, lastsMs(row, one.rows.length ? def.length : def.radius) / 1000);
+            if (one.there || !one.struck)
+                continue;
+            Vec3[] places;
+            if (one.rows.length)        // along the line, a little to either side
+                foreach (i; 0 .. row.count)
+                {
+                    const at = min(one.rows.length - 1, cast(size_t)((i + 0.5f) / row.count * one.rows.length)), lane = 1 + (i * 2 + i / 3) % (lanes - 2);
+                    if (at < one.clear[lane])
+                        places ~= one.rows[at][lane];
+                }
+            else
+                places = scattered(one.zone.at, def.innerRadius, def.radius * 0.96f, row.count);
+            breakOut(vertices, row, places, one.zone.at, one.gone * 1000);
+        }
     }
 
     /// Until the line lies still it follows the target, and is only an outline.
@@ -199,19 +233,19 @@ final class GroundZones
         }
     }
 
-    private static void disc(ref EffectVertex[] vertices, Vec3 at, float radius, Vec4 colour, float alpha)
+    private static void disc(ref EffectVertex[] vertices, Vec3 at, float inner, float radius, Vec4 colour, float alpha)
     {
-        enum sides = 24;
+        enum sides = 48;
         const centre = at + Vec3(0, 0, lift);
-        Vec3 around(size_t i) => centre + Vec3(cos(2 * PI * i / sides), sin(2 * PI * i / sides), 0) * radius;
+        Vec3 around(size_t i, float far) => centre + Vec3(cos(2 * PI * i / sides), sin(2 * PI * i / sides), 0) * far;
         foreach (i; 0 .. sides)
-            quad(vertices, centre, centre, around(i), around(i + 1), colour, alpha);
+            quad(vertices, around(i, inner), around(i + 1, inner), around(i, radius), around(i + 1, radius), colour, alpha);
     }
 
     private void piece(ref EffectVertex[] vertices, const World world, const ref Shown one, const ref SpellZoneDef def,
         const VisualTables tables, Vec4 inner, Vec4 colour, float alpha)
     {
-        enum sides = 24;
+        enum sides = 48;
         const left = (one.zone.ends - world.now).count, hurries = left < fromMs(cast(uint)(hurrySeconds * 1000)).count;
         const beat = hurries ? 0.55f + 0.45f * sin(clock * 14) : 1;
         const centre = one.zone.at + Vec3(0, 0, lift);
@@ -219,12 +253,16 @@ final class GroundZones
         foreach (i; 0 .. sides)
         {
             const a = around(i, def.radius), b = around(i + 1, def.radius);
-            quad(vertices, centre, centre, a, b, inner, alpha * beat * (inner == colour ? 0.12f : 0.3f));
+            quad(vertices, around(i, def.innerRadius), around(i + 1, def.innerRadius), a, b, inner, alpha * beat * (inner == colour ? 0.12f : 0.3f));
+            if (def.innerRadius)
+                quad(vertices, around(i, def.innerRadius), around(i + 1, def.innerRadius), around(i, def.innerRadius + rim), around(i + 1, def.innerRadius + rim), colour, alpha * beat * 0.7f);
             quad(vertices, around(i, def.radius - rim), around(i + 1, def.radius - rim), a, b, colour, alpha * beat * 0.7f);
         }
         const kit = tables.find(def.spell).ground;
         foreach (ref row; tables.effects)
-            if (kit && row.kit == kit && row.kind == Kind.crystal && row.spread)
+            if (kit && row.kit == kit && row.kind == Kind.crystal && row.durationMs)
+                continue;       // see outbreak
+            else if (kit && row.kit == kit && row.kind == Kind.crystal && row.spread)
             {
                 // A whole field, out to so many percent of the place. It breaks out once the place no longer rests.
                 const age = float((world.now - one.zone.begins).count) / fromMs(1000).count * 1000 - def.restMs;

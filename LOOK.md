@@ -204,6 +204,14 @@ Show confirmed secondary stock separately from the primary. A resource stage
 is distinct from a full stack proc and from an active transformation. Derive
 sustained signs from the latest visible state, including on entry. Only actual
 launch plays a one-shot. No change to gait, travel, camera, scale or reach.
+**Except creatures** (ours, a trial): `size` in `bodies`, and `body_changes` for another size and colour while an aura lasts. The size goes over within half a second. The strides follow it. Reach is a rule and stands in `creatures`.
+
+**A boss** (the user, 22 December 2026: "straight out of anime, taken to the extreme"; everything drawn by code, all sizes ours). A row of `spell_visuals` with `without` shows its state only until its unit has that other aura: so armour goes when what was inside steps out.
+A kit with `forAll` shakes and blackens the picture for everybody. `rays` is light that breaks out of a body to all sides, for an armour that is open. Horns are crystals at the point `head`.
+**What strikes from the ground** breaks out all over its place when its time is up, whether somebody stands there or not (`client.view.outbreak`): the crystals of a `ground` kit that have a duration. `travel` is how many milliseconds later each yard from the middle follows. If the place goes before its time, nothing breaks out.
+**The ring of teeth** (`client.rings`) hangs over the head of whoever learns, and never leaves the picture at the top. The teeth have the shape and colour of the kind (`kind_looks`); the band around them empties as it is forgotten.
+Full, the teeth meet in the middle, the ring shakes, and spikes of its colour stand behind it. Broken, the teeth fly off, and a white and golden star burns there as long as the opening lasts.
+**The boss bar** (`client.bossbar`) lies across the top: the same bar that breaks, a notch where a phase begins, and the ring at its left end.
 
 **Numbers of blows** (`lettering.d`, `worldtext.d`): our own, drawn by code, without a font or a picture. Each digit is a few strokes of a broad brush, drawn anew twelve times a second.
 The share of all health that a blow takes is its force, and 14 percent is the most. Force decides the size (2.1 to 7.1 percent of the window's diagonal, a critical hit 1.2 times that), the time (0.8 to 1.5 s), how red it is, and how hard it lands.

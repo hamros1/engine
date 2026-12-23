@@ -3,7 +3,7 @@ module engine.apps.studio.fight;
 
 import engine.client.online : Online;
 import engine.game.partner : Partner;
-import engine.game.practice : Practice;
+import engine.game.mind : Mind;
 import engine.client.view.fighter : Fighter, Side;
 import engine.apps.studio.world : Place;
 import engine.client.bars : Bar, Bars;
@@ -64,7 +64,7 @@ final class Fight
     this(const(Place)* place, const Rules rules, const(Side)[] sides, const string[SpellId] names, Vec3 start,
         Stage delegate() newStage, const Looks looks, Hud hud, string circle, const SoundTables soundTables, Speaker speaker,
         Online online = null, VisualTables visuals = VisualTables.init, float shakeScale = 1,
-        Practice[] practice = null, size_t ours = 1)
+        Mind[] minds = null, size_t ours = 1)
     in (ours && ours <= sides.length)
     {
         this.ours = ours;
@@ -84,7 +84,7 @@ final class Fight
         else
         {
             foreach (i; 1 .. sides.length)
-                partners ~= Partner(false, i <= practice.length ? practice[i - 1] : null);
+                partners ~= Partner(false, i <= minds.length ? minds[i - 1] : null);
             play.own = UnitId(1);
             play.actions.controls.camera = FollowCamera(sides[0].fighter.eyes, rules.movement.bodyHeight);
             begin();
@@ -110,8 +110,8 @@ final class Fight
             const fresh = reread();
             auto tooltips = new Tooltips(fresh, looks);
             foreach (ref partner; partners)
-                if (partner.practice)
-                    partner.practice.check(fresh);
+                if (partner.mind)
+                    partner.mind.check(fresh);
             play.presentation.tooltips = tooltips;
             rules = fresh;
             say("read the numbers again");

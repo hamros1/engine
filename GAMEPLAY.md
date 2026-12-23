@@ -281,7 +281,9 @@ Every encounter has a headless test that engages, wipes and wins. After a wipe, 
 | `talent_trees`, `talents`, `talent_ranks` | `TalentTab`, `Talent` | Tier, points needed, prerequisites, one spell per rank |
 | `class_spells` | `SkillLineAbility` | Who learns what, and which rank replaces which |
 | `forms` | `SpellShapeshiftForm` | Stealth and stances; action bar, preset spells |
-| `creatures`, `creature_levels`, `creature_ranks`, `creature_abilities` | Server side† | A harder difficulty lists only what changes |
+| `creatures`, `creature_levels`, `creature_ranks`, `creature_abilities` | Server side† | A harder difficulty lists only what changes. Built so far: `creatures`, a class that only the computer plays and how much wider than a person it is |
+| `encounter_phases`, `encounter_moves` | `creature_spell_list` of CMaNGOS† | Ours: what a creature does, and when. See "Whoever learns" |
+| `lesson_kinds`, `spell_kinds`, `lessons` | None | Ours: what somebody can learn from the blows they take |
 | `spawn_points`, `spawn_groups` | Server side† | One system for single spawns, packs, pools and patrols |
 | `maps`, `zones` | `Map`, `AreaTable` | "Zone" is a named part of a map. An **area** is always the server's unit of simulation |
 | `movement` | Constants in the client | Speeds, gravity, jump, step height |
@@ -642,6 +644,20 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
 - **`expired`** may set off a harmful spell if the aura itself lies on an enemy: that is how a blow lands twice.
 - **Zones:** `touchSpell` goes off on the first enemy who comes inside, and the zone is gone. Such zones may be `count` circles, `away` from the caster, and leave the front free. `luck` percent of its owner's abilities inside come back at once with their cost, and set off `luckSpell`. After three misses the next always does, and never more than three in a row. What works once in a match never comes back, and health that a Vow took is not given back.
 - **`keepsPower`:** the named power does not fall for so many ms after something was added to it. **`needsPower`** on an effect: it only happens if the caster has so much at the launch.
+
+## Whoever learns, and creatures (ours, a trial)
+
+- **A kind** (`lesson_kinds`) is a manner of striking, such as blades or fists. `spell_kinds` gives each spell that hurts one kind, or stands there without one. A spell in no row is a mistake that a test finds.
+- **`lessons`** makes whoever has the aura `spell` learn (`lessons.d`). Nothing in it knows a boss: any unit could carry it. The unit has one ring of teeth, which are the stacks of the aura `learnt` of a kind.
+  A blow adds a tooth of its kind after its damage, at most one in `sameMs`. Another kind begins the ring again with one tooth of its own. When the aura runs out, all is forgotten.
+- **What gets through:** each tooth takes `eachPercent` off that kind. A great blow, which is a spell whose `openFactor` is above 1, does only `closedPercent` while the unit is not open, whatever its kind.
+- **A full ring breaks** by a blow of another kind (aura `gap`) or by a stun (`broken`, the longer one). Both are stuns that the unit gives itself, so everything that holds for a stunned enemy holds here too: great blows count twice, casts stop, and the ring is empty.
+  On a ring that is not full a stun does only its damage. Bleeding and poison teach nothing and are not held back; a held spell does teach.
+- **`mechanicImmunity`** (WoW's aura 77) keeps off stuns, roots, slows and silences by their mechanic. **`unmoved`** (ours): nothing pulls, throws or carries the unit.
+- **`reach` in `creatures`** counts in both directions, for blows, ranges and where a leap ends. `innerRadius` in `spell_zones` leaves the middle of a circle free. A `counter` may set off a spell that hurts everybody around its unit.
+- **A creature's mind** (`encounter.d`) is rows. A phase begins at a share of its health, never goes back, and may begin with a spell of its own; that waits for the end of an opening. In a phase the first move by `order` that is due and possible is used, one at a time.
+  The next waits until its cast is over and what it laid on the ground has struck. It gives the same commands as a player. No script and no name of a boss in code. CMaNGOS does the same with `UpdateSpellLists`.
+- A match ends as every other. A server turns away a ticket that names a creature's class.
 
 ## Damage-earned power (ours, step 4d1)
 

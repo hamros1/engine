@@ -49,6 +49,32 @@ struct SidesView
     float left = 0, total = 0;      /// of the warning
 }
 
+/// What a kind of attack looks like as a tooth. Ours.
+enum ToothShape : ubyte { fang, hook, screw, block, arrow, flame, shard, bar, star }
+
+/// The ring of somebody who learns: what it knows, and how well. Ours.
+struct RingView
+{
+    bool there;
+    uint unit;
+    ubyte teeth, most;              /// full: nearly nothing of this kind gets through
+    ToothShape shape;
+    Vec4 colour;
+    float left = 0;                 /// share of the time until it forgets
+    float open = 0;                 /// share that is left of an opening. 0: closed
+}
+
+/// A creature that everybody fights: a bar of its own across the screen. Ours.
+struct BossView
+{
+    bool there;
+    uint unit;
+    string name;
+    int health, maxHealth;
+    float[] notches;                /// shares of its health at which something changes
+    RingView ring;
+}
+
 struct UnitView
 {
     bool there;
@@ -188,6 +214,8 @@ struct ScreenView
     UnitView[] friends;             /// all of one's own side but the player
     UnitView[] enemies;             /// all whom the player can see, if there is more than one of them
     ubyte comboPoints;              /// of the player on this target
+    BossView boss;
+    RingView[] rings;               /// of all whom the player can see
     SlotView[barPlaces] slots;
     BookView[] book;
     TalentRowView[] talents;

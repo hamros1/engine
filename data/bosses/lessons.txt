@@ -1,0 +1,9 @@
+# Ours. What learns, and how.
+
+[narai]
+spell = narai_ring
+eachPercent = 20
+closedPercent = 50
+sameMs = 700
+gap = narai_gap
+broken = narai_broken

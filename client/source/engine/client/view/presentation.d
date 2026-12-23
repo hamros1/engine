@@ -12,6 +12,7 @@ import engine.client.sounds : Cue, SoundingBody, Sounds, SoundTables;
 import engine.client.speaker : Speaker;
 import engine.client.view.attachments : pointsOf;
 import engine.client.view.bentpose : Bend;
+import engine.client.view.bodies : Bodies, changeOf;
 import engine.client.view.effects : drawEffects;
 import engine.client.view.visuals : Visuals, VisualTables;
 import engine.client.view.animator : Showing;
@@ -33,7 +34,7 @@ import engine.game.space : canSee, mayTurn;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
 import engine.scene.flat : DrawList;
-import engine.scene.frame : AssetId, Frame, GroundMark, Instance;
+import engine.scene.frame : AssetId, Fill, Frame, GroundMark, Instance;
 import engine.uimodel.views : CastEnd, FrameOf;
 import std.algorithm : max;
 import std.conv : text;
@@ -62,6 +63,7 @@ final class Presentation
     private float shakeScale;
     Visuals visuals;
     GroundZones ground;
+    private Bodies sizes;
     private Showing[] showings;
     Flight flight;
     private Flight previousFlight;
@@ -98,6 +100,7 @@ final class Presentation
         displayed = PickFrame.init;
         previousFlight = flight = null;
         const sounding = bodies(own, sides);
+        sizes.forget();
         stage = stage.newStage();
         const before = visuals ? visuals.drama : Drama.init;
         visuals = new Visuals(tables, stage, own, sides.length);
@@ -112,6 +115,7 @@ final class Presentation
     void arrange(UnitId own, const(Side)[] sides, const Moves moves)
     {
         const sounding = bodies(own, sides);
+        sizes.forget();
         displayed.renumber(moves);
         stage.arrange(moves, id => sides[id.value - 1].fighter.look, id => world.unit(id).body_.facing);
         visuals.arrange(own, moves);
@@ -272,6 +276,7 @@ final class Presentation
 
     Damaged[] advance(float seconds)
     {
+        sizes.advance(world, sides, seconds);
         carry(visuals.leaps, stage, world, positions, showings, seconds);
         visuals.advance(world, showings, seconds);
         ground.advance(world, seconds);
@@ -346,6 +351,8 @@ final class Presentation
         showings = null;
         foreach (ref unit; world.units)
             showings ~= showingOf(world, unit, stage.readyOf(unit.id), tables.stance(unit.class_));
+        foreach (i, ref showing; showings)      // a larger body takes longer steps
+            showing.velocity = showing.velocity / sizes.size(i, sides);
         if (mayTurn(world, world.unit(own)))
             showings[own.value - 1].facing = facing;
         showings[own.value - 1].follow(flight, previousFlight);
@@ -358,7 +365,7 @@ final class Presentation
     {
         Mat4[] matrices;
         stage.show(showings[id.value - 1], id, matrices);
-        return sides[id.value - 1].fighter.nameAt(drawn(id), stage.hips(id), matrices);
+        return sides[id.value - 1].fighter.nameAt(drawn(id), stage.hips(id), matrices, sizes.size(id.value - 1, sides));
     }
 
     /// For the tests: what its body does, in milliseconds.
@@ -391,10 +398,10 @@ final class Presentation
             const id = UnitId(cast(uint) i + 1);
             Mat4[] matrices;
             stage.show(showings[i], id, matrices);
-            heads[i] = side.fighter.nameAt(drawn(id), stage.hips(id), matrices);
+            const size_ = sizes.size(i, sides);
+            heads[i] = side.fighter.nameAt(drawn(id), stage.hips(id), matrices, size_);
             const f = side.fighter;
-            import engine.core.math : Quat;
-            const place = Mat4.transform(drawn(id), Quat.around(Vec3(0, 0, 1), stage.hips(id)));
+            const place = f.placeAt(drawn(id), stage.hips(id), size_);
             visuals.points[i] = pointsOf(f.bones, f.attachments, f.handPoints[0], f.handPoints[1], f.bladeBone, f.bladeTip, place, matrices);
             auto points = &visuals.points[i];
             points.plates = f.fit.plates;
@@ -404,13 +411,19 @@ final class Presentation
             // WoW fades the body out from two yards on; until the renderer can, it goes at once
             if (id == own && length(frame.camera.position - (feet(own) + Vec3(0, 0, side.fighter.eyes))) < 1.1f)
                 continue;
-            auto body_ = side.fighter.instances(drawn(id), stage.hips(id), matrices, visuals.states.changesArms(id));
+            auto body_ = side.fighter.instances(drawn(id), stage.hips(id), matrices, visuals.states.changesArms(id), size_, fillsOf(i));
             if (frame.black)
                 foreach (ref part; body_)
                     part.white = true;
             frame.instances ~= body_;
         }
         frame.effects = ground.draw(world, own, tables, visuals, frame.camera, hud.colour("zoneOwn"), hud.colour("zoneEnemy")) ~ drawEffects(visuals, frame.camera);
+    }
+
+    private const(Fill)[] fillsOf(size_t i) const
+    {
+        const change = changeOf(sides[i], world.units[i]);
+        return change ? change.fills : null;
     }
 
     /// The circle under the target. As in WoW, one's own unit has none.
@@ -420,7 +433,7 @@ final class Presentation
             return null;
         const side = sides[target.value - 1];
         const colour = hud.colour(world.unit(target).side != world.unit(own).side ? "hostile" : "friendly");
-        return [markUnder(world.map, feet(target), side.fighter.circle, colour, AssetId.of(circle))];
+        return [markUnder(world.map, feet(target), side.fighter.circle * sizes.size(target.value - 1, sides), colour, AssetId.of(circle))];
     }
 
     /// What lies over the picture that show gave. Projection is that of its camera.

@@ -1,0 +1,46 @@
+# How each kind of attack looks as a tooth of the ring. Ours.
+
+[blades]
+kind = blades
+shape = fang
+colour = kindBlades
+
+[whip]
+kind = whip
+shape = hook
+colour = kindWhip
+
+[drill]
+kind = drill
+shape = screw
+colour = kindDrill
+
+[fist]
+kind = fist
+shape = block
+colour = kindFist
+
+[rocket]
+kind = rocket
+shape = arrow
+colour = kindRocket
+
+[heat]
+kind = heat
+shape = flame
+colour = kindHeat
+
+[shot]
+kind = shot
+shape = shard
+colour = kindShot
+
+[beam]
+kind = beam
+shape = bar
+colour = kindBeam
+
+[burst]
+kind = burst
+shape = star
+colour = kindBurst

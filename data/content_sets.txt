@@ -7,7 +7,7 @@
 folders = baseline, tuning, server, maps/small_arena, look, ui
 
 [free]
-folders = baseline, tuning, server, maps/court, look, ui, classes, free
-adds = classes
+folders = baseline, tuning, server, maps/court, look, ui, classes, bosses, free
+adds = classes, bosses
 whole = outfits, sounds, sound_files, sound_groups, spell_sounds, weapon_sounds, armour_sounds, fizzle_sounds, event_sounds
 files = free/files

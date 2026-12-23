@@ -2,7 +2,8 @@
 module engine.game.force;
 
 import engine.core.math : length, normalized, Vec3;
-import engine.game.defs : DisplaceDirection, SpellEffectDef;
+import engine.game.auras : hasAura;
+import engine.game.defs : AuraKind, DisplaceDirection, SpellEffectDef;
 import engine.game.launch : trigger;
 import engine.game.movement : capsuleAt;
 import engine.game.space : limitsOf;
@@ -17,7 +18,7 @@ import std.algorithm : min;
 bool canBeForced(const World world, const ref Unit victim)
 {
     return !victim.pendingForce.distance && !victim.forcedStep && !victim.body_.travel.forced && !victim.thrown.onWall
-        && !limitsOf(world, victim).held;
+        && !limitsOf(world, victim).held && !hasAura(world, victim, AuraKind.unmoved);
 }
 
 /// Capture eligibility before damage can remove a root or break a shield.
@@ -94,9 +95,9 @@ void leapIn(const World world, ref Unit unit, const ref Unit target)
     enum float beside = 3, speed = 40;      // ours, yards from middle to middle, and yards a second
     Vec3 way = target.body_.position - unit.body_.position;
     way.z = 0;
-    const gap = length(way);
-    if (gap > beside && !unit.body_.travel.remaining && canBeForced(world, unit))
-        offerForce(world, unit, PendingForce(way / gap * speed, gap - beside, speed, unit.id));
+    const gap = length(way), near = beside + world.rules.moreReach(target.class_);
+    if (gap > near && !unit.body_.travel.remaining && canBeForced(world, unit))
+        offerForce(world, unit, PendingForce(way / gap * speed, gap - near, speed, unit.id));
 }
 
 /// Where a leap that begins at the end of this step will end, or where the unit stands.

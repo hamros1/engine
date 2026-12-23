@@ -1,0 +1,126 @@
+# What is seen of the boss that learns. Our ids and numbers, all of them.
+
+[narai_shell_state]
+id = 300
+
+[narai_bare_state]
+id = 301
+
+[narai_change_launch]
+id = 302
+shakeMs = 2600
+shakeYards = 0.1
+shakeHz = 16
+blackMs = 130
+forAll = true
+
+[narai_change_state]
+id = 303
+
+[narai_bare_impact]
+id = 304
+shakeMs = 700
+shakeYards = 0.32
+shakeHz = 15
+widen = 14
+widenMs = 460
+blackMs = 170
+forAll = true
+
+[narai_gap_state]
+id = 305
+
+[narai_broken_state]
+id = 306
+
+[narai_opening]
+id = 307
+freezeMs = 90
+shakeMs = 420
+shakeYards = 0.2
+shakeHz = 15
+widen = 8
+widenMs = 300
+blackMs = 100
+forAll = true
+
+[narai_long_arms_aim]
+id = 308
+
+[narai_long_arms_launch]
+id = 309
+shakeMs = 240
+shakeYards = 0.12
+shakeHz = 16
+forAll = true
+
+[narai_long_arms_ground]
+id = 310
+
+[narai_rising_spears_launch]
+id = 311
+
+[narai_rising_spears_ground]
+id = 312
+
+[narai_rising_spears_impact]
+id = 313
+freezeMs = 80
+shakeMs = 340
+shakeYards = 0.18
+shakeHz = 15
+
+[narai_cross_of_light_aim]
+id = 314
+
+[narai_cross_of_light_launch]
+id = 315
+shakeMs = 200
+shakeYards = 0.1
+shakeHz = 16
+forAll = true
+
+[narai_cross_of_light_ground]
+id = 316
+
+[narai_cross_of_light_impact]
+id = 317
+freezeMs = 80
+shakeMs = 360
+shakeYards = 0.2
+shakeHz = 15
+blackMs = 70
+
+[narai_needle_star_aim]
+id = 318
+
+[narai_needle_star_state]
+id = 319
+
+[narai_needle_star_launch]
+id = 320
+shakeMs = 500
+shakeYards = 0.26
+shakeHz = 15
+widen = 10
+widenMs = 320
+blackMs = 110
+forAll = true
+
+[narai_two_tides_launch]
+id = 321
+shakeMs = 420
+shakeYards = 0.2
+shakeHz = 14
+forAll = true
+
+[narai_two_tides_ground]
+id = 322
+
+[narai_two_tides_impact]
+id = 323
+freezeMs = 90
+shakeMs = 420
+shakeYards = 0.24
+shakeHz = 14
+blackMs = 80

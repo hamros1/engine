@@ -13,6 +13,7 @@ import engine.game.defs : ClassDef, ClassId, SpellDef, SpellId;
     @Optional @Ref!ClassDef ClassId class_;     /// only on them, before the row for everybody. Read for `state`
     @Optional @Ref!VisualKitDef uint aim, launch, impact, flight, state, tick, stateEnd, broken, interrupt, ground;
     @Optional @Ref!VisualKitDef uint swarm;     /// each of several missiles from one launch
+    @Optional @Ref!SpellDef SpellId without;    /// the state shows only while its unit does not have this aura
 }
 
 @Table("visual_kits") struct VisualKitDef
@@ -30,15 +31,17 @@ import engine.game.defs : ClassDef, ClassId, SpellDef, SpellId;
     uint widenMs;
     uint blackMs;               /// an impact frame: black world, white fighters
     uint openBlackMs;           /// the same, only for a critical hit
+    bool forAll;                /// everybody feels its shaking and its black frame, not only the two
 }
 
 enum Kind { glow, ray, flash, fragments, trail, sweep, crystal, spikes, tendrils, plates, whip,
+    rays,                                                               /// light that breaks out of a body to all sides
     lash, drill,                                                        /// both forearms are this instead of what they carry
 
     rocks, smoke, flames, cracks, wave, orb, bolts, afterimage }        /// these are in matter.d
 bool isLimb(Kind kind) pure nothrow @nogc @safe { return kind == Kind.lash || kind == Kind.drill; }
 
-enum Point { chest, mainArm, mainBlade, mainHand, feet, offHand, lowerBack, shoulders, forearms }
+enum Point { chest, mainArm, mainBlade, mainHand, feet, offHand, lowerBack, shoulders, forearms, head }
 
 @Table("kit_effects") struct KitEffectDef
 {

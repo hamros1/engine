@@ -184,6 +184,15 @@ final class Rules
         return 0;
     }
 
+    /// How much wider than a person this class is.
+    float moreReach(ClassId class_) const pure
+    {
+        foreach (ref row; tables.creatures)
+            if (row.class_ == class_)
+                return row.reach;
+        return 0;
+    }
+
     /// Null when the hand is empty.
     const(WeaponDef)[] weapon(ClassId class_, Hand hand) const pure
     {
@@ -242,6 +251,9 @@ final class Rules
             if (effect.targets.shape == Shape.target || effect.targets.shape == Shape.line || effect.targets.shape == Shape.ally || effect.targets.shape == Shape.zone || effect.direction == DisplaceDirection.towardTarget ||
                 effect.direction == DisplaceDirection.throughTarget || effect.direction == DisplaceDirection.towardAlly ||
                 effect.direction == DisplaceDirection.awayFromTarget)
+                return true;
+        foreach (ref zone; zonesOf(id))
+            if (zone.place == ZonePlace.target)
                 return true;
         return false;
     }

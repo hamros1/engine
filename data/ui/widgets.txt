@@ -318,6 +318,17 @@ style = smallWhite
 hidden = true
 text = Interrupted
 
+# A creature that everybody fights. Its ring stands at its left end. Ours
+[bossBar_root]
+screen = bossBar
+name = root
+kind = frame
+strata = low
+size = 520, 15
+point = top
+offset = 12, -46
+text = Boss
+
 # Beside the player's own body. Ours
 [sides_root]
 screen = sides

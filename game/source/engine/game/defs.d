@@ -4,6 +4,7 @@ module engine.game.defs;
 import engine.core.flags : Flags;
 import engine.core.ids : Id;
 import engine.core.table : Key, MaxLength, Numbered, Optional, Ref, Table;
+public import engine.game.creaturedefs;
 public import engine.game.statdefs;
 public import engine.game.zonedefs;
 
@@ -238,6 +239,8 @@ enum AuraKind : ubyte
     burns,                          /// ours: takes this much of the named power each second and ends with it. See burning.d
     strikesBack,                    /// ours: while its unit has an aura with a tag in affects, each blow from within the range of triggerSpell sets that off on the attacker
     opensWounds,                    /// ours: an enemy that bleeds from its unit and leaps or dashes suffers triggerSpell
+    mechanicImmunity,               /// aura 77, MECHANIC_IMMUNITY: nothing with one of these mechanics takes hold
+    unmoved,                        /// ours: nobody throws or pulls its unit. WoW has aura 37 for each kind of effect
 }
 
 enum SpellProperty : ubyte
@@ -314,7 +317,7 @@ struct TargetRule
     SpellProperty property;     /// modifierFlat, modifierPercent
     TargetState against;        /// modifiers of damage and critChance: only when the target is this
     @Ref!SpellTagDef @Optional @MaxLength(16) TagId[] affects;  /// modifiers, treatsFrozen, forbids: spells with any of these. A modifier of cooldown without any: every spell
-    Flags!Mechanic mechanics;   /// removeMechanics
+    Flags!Mechanic mechanics;   /// removeMechanics, mechanicImmunity
 }
 
 /// broken: a shield of the unit itself is used up, as with WoW's Shield of Runes.
@@ -446,4 +449,8 @@ struct Tables
     TuningDef[] tuning;
     MovementDef[] movement;
     MatchModeDef[] matchModes;
+    CreatureDef[] creatures;
+    LessonKindDef[] lessonKinds;
+    SpellKindDef[] spellKinds;
+    LessonDef[] lessons;
 }
