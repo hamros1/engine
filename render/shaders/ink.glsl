@@ -6,5 +6,8 @@ void inked(vec3 normal)
     vec2 across = vec2(way.x * aspect, way.y);
     float wide = (look.w >= 0.0 ? 2.0 : 1.1) * fog.w / 900.0 *      // places about half as wide as bodies
         clamp(16.0 / gl_Position.w, 0.35, 1.0);
+    float depth;
+    if (person < 0.5 && forward.w > 0.5 && realmOf(place, depth) >= 0 && depth > 0.0)
+        wide *= 1.3 + 0.9 * chanceAt(floor(place * 2.0) + mod(towardsSun.w, 4.0));      // a rougher hand, never still
     gl_Position.xy += across / max(length(across), 0.0001) * wide * gl_Position.w / vec2(aspect, 1.0);
 }

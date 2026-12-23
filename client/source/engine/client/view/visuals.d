@@ -99,7 +99,8 @@ final class Visuals
         {
             shake.start(kit.shakeMs, kit.shakeYards, kit.shakeHz);
             drama.widen(kit.widen, kit.widenMs);
-            drama.blacken(critical ? max(kit.blackMs, kit.openBlackMs) : kit.blackMs);
+            if (drama.blacken(critical ? max(kit.blackMs, kit.openBlackMs) : kit.blackMs) && critical)
+                drama.split(points[other.value - 1].feet, points[owner.value - 1].feet, kit.openCutMs, kit.cutStyle);
         }
         foreach (ref effect; tables.effects)
             if (effect.kit == id)

@@ -259,6 +259,7 @@ private struct Paint
             case Kind.crystal:
             case Kind.glow:
             case Kind.stilt:
+            case Kind.realm:
                 break;  // Drawn with the cast, missile or aura, or by Solids.
             case Kind.jet: case Kind.charm: case Kind.gust: case Kind.beast:
                 assert(false, "drawn by Footing");

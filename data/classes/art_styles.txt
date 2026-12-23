@@ -1,0 +1,12 @@
+# How the world is drawn inside a realm. All ours. Dark plum, bone and mint, so that the red of the enemy's danger still stands out.
+
+[flesh_and_bone]
+id = 1
+ground = 122, 63, 134
+groundShade = 70, 35, 92
+line = 20, 9, 30
+wall = 239, 233, 210
+wallShade = 158, 142, 146
+skyLow = 104, 44, 104
+skyHigh = 40, 18, 62
+glow = 67, 224, 181

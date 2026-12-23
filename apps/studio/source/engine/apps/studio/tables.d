@@ -12,7 +12,7 @@ import engine.client.view.bodies : BodyChangeDef;
 import engine.client.talkwindow : TalkTextDef;
 import engine.client.view.marks : MarkDef;
 import engine.client.view.motions : MotionDef;
-import engine.client.view.kits : ZoneLookDef;
+import engine.client.view.kits : ArtStyleDef, ZoneLookDef;
 import engine.client.view.visuals : VisualTables, SpellVisualDef, VisualKitDef, KitEffectDef;
 import engine.client.view.stage : BodyStrainDef, SpellMotionDef, WeaponMotionDef;
 import engine.core.table : Key, MaxLength, Numbered, Ref, Table;
@@ -58,6 +58,7 @@ struct LookTables
     VisualKitDef[] visualKits;
     KitEffectDef[] kitEffects;
     ZoneLookDef[] zoneLooks;
+    ArtStyleDef[] artStyles;
     CommandDef[] commands;
     BindingDef[] bindings;
     ColourDef[] colours;
@@ -97,7 +98,7 @@ struct LookTables
 
 VisualTables visualsOf(const LookTables looks)
 {
-    return VisualTables(looks.spellVisuals, looks.visualKits, looks.kitEffects, looks.classLooks, looks.zoneLooks);
+    return VisualTables(looks.spellVisuals, looks.visualKits, looks.kitEffects, looks.classLooks, looks.zoneLooks, looks.artStyles);
 }
 
 SpellId[barPlaces] barOf(const LookTables looks, ClassId class_)

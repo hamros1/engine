@@ -217,9 +217,10 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.view.fitting` | Measures the visible dressed mesh once at load time and resolves plate and knee positions from the pose |
 | `client.view.solids` | Culls back faces and orders plates and tendril segments across bodies |
 | `client.view.sweep` | Interpolates the path from hand to blade tip for a filled sweep |
-| `client.view.impact` | What the picture does for the participants: shake, a closer or wider camera, speed lines, the black frame. Never feeds the controls |
+| `client.view.impact` | What the picture does for the participants: shake, a closer or wider camera, speed lines, the black frame, the cut through the world. Never feeds the controls |
 | `client.view.active` | One effect that is showing, and one wind-up |
 | `client.view.fighter` | Prepared bodies and equipment, their positions and scene instances |
+| `client.view.realms` | Balls in which the world is drawn in another style, from the rows of `art_styles`. The renderer decides for every pixel (`styles.glsl`, `realms.glsl`) |
 | `client.view.presentation` | Applies events and prediction to the stage, sounds and HUD. Fills the camera, frame and overlay. Keeps the displayed view for picking |
 | `client.targeting` | Selection, tab order, focus, assist. The focus lives only in the client; a cast names its own target, so none of this is a message. World clicks resolve one identity from the displayed view at button-down. Release qualifies the click. Selection depends only on the supplied data |
 | `client.camera` | Third-person camera, with collision |

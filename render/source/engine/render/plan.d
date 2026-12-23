@@ -57,6 +57,9 @@ pure nothrow @nogc @safe:
     }
 }
 
+/// So far at most a cut moves what stands there, in yards: 60 yards away and beyond (cut.glsl).
+float movesBy(const ref Frame frame) { return frame.cut.open * 6; }
+
 /// Keeps its memory from frame to frame.
 struct Plan
 {
@@ -81,7 +84,7 @@ struct Plan
         order.assumeSafeAppend;
         foreach (number, ref instance; frame.instances)
             if (const shape = find(instance.model))
-                add(*shape, instance, cast(uint) number, frame.camera.position, view);
+                add(*shape, instance, cast(uint) number, frame.camera.position, view, movesBy(frame));
         sortItems();
         foreach (ref item; items)
         {
@@ -96,13 +99,13 @@ struct Plan
         }
     }
 
-    private void add(const ref Shape shape, const ref Instance instance, uint number, Vec3 eye, const View view)
+    private void add(const ref Shape shape, const ref Instance instance, uint number, Vec3 eye, const View view, float moves)
     {
         const centre = instance.place.transformPoint(shape.centre);
         const m = &instance.place.m;
         const size = length(Vec3((*m)[0], (*m)[1], (*m)[2]));       // the same along all axes
         // a body that moves can leave the box it has at rest
-        if (!view.sees(centre, shape.radius * size * (instance.bones.length ? 1.5f : 1)))
+        if (!view.sees(centre, shape.radius * size * (instance.bones.length ? 1.5f : 1) + moves))
             return;
         foreach (i, ref part; shape.parts)
         {
@@ -216,4 +219,9 @@ unittest // props are drawn together, chosen shapes and filled textures only whe
     // two trees one behind the other share a draw, but the farther one comes first
     assert(plan.batches[3].material.blend == Blend.alpha && plan.batches[3].count == 2);
     assert(plan.order[plan.batches[3].first .. $] == [2, 0]);
+
+    // The tree ten yards behind the eye is not seen, but a cut that is open two yards can move it by twelve.
+    frame.cut.open = 2;
+    plan.make(frame, View(frame.camera.projection(1)), &find);
+    assert(plan.batches[0].count == 3);
 }

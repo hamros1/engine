@@ -5,6 +5,7 @@ import engine.client.view.motions : Motion;
 import engine.core.math : Vec3;
 import engine.core.table : Key, Numbered, Optional, Ref, Table;
 import engine.game.defs : ClassDef, ClassId, SpellDef, SpellId;
+import engine.scene.frame : ArtStyle;
 
 @Table("spell_visuals") struct SpellVisualDef
 {
@@ -31,6 +32,8 @@ import engine.game.defs : ClassDef, ClassId, SpellDef, SpellId;
     uint widenMs;
     uint blackMs;               /// an impact frame: black world, white fighters
     uint openBlackMs;           /// the same, only for a critical hit
+    uint openCutMs;             /// after that black frame the world is cut in two for so long
+    @Optional @Ref!ArtStyleDef uint cutStyle;   /// what is behind it
     bool forAll;                /// everybody feels its shaking and its black frame, not only the two
 }
 
@@ -41,7 +44,8 @@ enum Kind { glow, ray, flash, fragments, trail, sweep, crystal, spikes, tendrils
     rocks, smoke, flames, cracks, wave, orb, bolts, afterimage, falling,  /// these are in matter.d
 
     jet, stilt, charm, gust,                                            /// what a foot finds in the air: footing.d
-    beast }                                                             /// runs over the ground after somebody: beast.d
+    beast,                                                              /// runs over the ground after somebody: beast.d
+    realm }                                                             /// the world in another style: realms.d
 bool isLimb(Kind kind) pure nothrow @nogc @safe { return kind == Kind.lash || kind == Kind.drill; }
 
 enum Point { chest, mainArm, mainBlade, mainHand, feet, offHand, lowerBack, shoulders, forearms, head }
@@ -60,6 +64,20 @@ enum Point { chest, mainArm, mainBlade, mainHand, feet, offHand, lowerBack, shou
     ubyte minStacks;
     bool ragged;
     float speed = 0, spread = 0, length = 0, width = 0;     /// of a lasting glow or blade: speed is beats a second
+    @Optional @Ref!ArtStyleDef uint style;                            /// of a realm
+}
+
+/// How a realm draws the world. Colours are RGB bytes.
+@Table("art_styles") struct ArtStyleDef
+{
+    @Key uint id;
+    Vec3 ground, groundShade, line, wall, wallShade, skyLow, skyHigh, glow;
+
+    ArtStyle style() const pure nothrow @nogc @safe
+    {
+        enum byte_ = 1 / 255f;
+        return ArtStyle(ground * byte_, groundShade * byte_, line * byte_, wall * byte_, wallShade * byte_, skyLow * byte_, skyHigh * byte_, glow * byte_);
+    }
 }
 
 /// How a place on the ground looks beyond its edge, which says whose it is.
@@ -79,6 +97,7 @@ struct VisualTables
     const(KitEffectDef)[] effects;
     const(ClassLookDef)[] classes;
     const(ZoneLookDef)[] zones;
+    const(ArtStyleDef)[] styles;
 
     ClassLookDef look(ClassId class_) const
     {
@@ -86,6 +105,14 @@ struct VisualTables
             if (row.class_ == class_)
                 return row;
         return ClassLookDef.init;
+    }
+
+    ArtStyle style(uint id) const
+    {
+        foreach (ref row; styles)
+            if (row.id == id)
+                return row.style;
+        return ArtStyle.init;
     }
 
     ZoneLookDef zone(SpellId spell) const

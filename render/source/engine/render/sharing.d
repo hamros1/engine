@@ -2,12 +2,12 @@
 module engine.render.sharing;
 
 import engine.core.math : lengthSquared, Mat4, Vec3, Vec4;
-import engine.scene.frame : Frame;
+import engine.scene.frame : ArtStyle, Frame;
 import std.algorithm : min, sort;
 import std.math : tan;
 
 /// As many as the shaders look at. Ours.
-enum size_t mostLamps = 32;
+enum size_t mostLamps = 32, mostRealms = 4;
 
 /// The same block as in shared.glsl.
 package struct Shared
@@ -17,6 +17,9 @@ package struct Shared
     Vec4[6] bands;
     Vec4 forward, right, up, lampLight;
     Vec4[mostLamps] lamps;
+    Vec4[mostRealms] realms, realmLooks;
+    Vec4[8][mostRealms + 1] realmColours;
+    Vec4 cutFrom, cutAlong, cutAcross;
 }
 
 package Shared sharedOf(const Frame frame, float aspect)
@@ -35,13 +38,34 @@ package Shared sharedOf(const Frame frame, float aspect)
     values.fog = Vec4(frame.sky.fogStart, frame.sky.fogEnd, frame.black, frame.sky.ink);
     foreach (i, band; frame.sky.bands)
         values.bands[i] = wide(band);
-    values.forward = wide(frame.camera.forward);
+    const realms = frame.realms[0 .. min($, mostRealms)];
+    foreach (i, ref realm; realms)
+    {
+        values.realms[i] = wide(realm.centre, realm.radius);
+        values.realmLooks[i] = Vec4(realm.age, 0, 0, 0);
+        values.realmColours[i] = coloursOf(realm.style);
+    }
+    values.realmColours[mostRealms] = coloursOf(frame.cut.behind);
+    values.cutFrom = wide(frame.cut.from, frame.cut.open);
+    values.cutAlong = wide(frame.cut.along);
+    values.cutAcross = wide(frame.cut.across);
+    values.forward = wide(frame.camera.forward, realms.length);
     values.right = wide(frame.camera.right * (tall * aspect));
     values.up = wide(frame.camera.up * tall);
     const near = nearest(frame.sky.lamps, frame.camera.position);
     values.lampLight = wide(frame.sky.lampLight, near.length);
     values.lamps[0 .. near.length] = near;
     return values;
+}
+
+/// In the order of styles.glsl.
+private Vec4[8] coloursOf(const ArtStyle style)
+{
+    Vec4[8] colours;
+    const Vec3[8] all = [style.ground, style.groundShade, style.line, style.wall, style.wallShade, style.skyLow, style.skyHigh, style.glow];
+    foreach (n, colour; all)
+        colours[n] = Vec4(colour.x, colour.y, colour.z, 0);
+    return colours;
 }
 
 /// Where there are more lamps than the shaders look at, the far ones are left out.

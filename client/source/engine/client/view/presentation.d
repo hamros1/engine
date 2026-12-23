@@ -411,7 +411,10 @@ final class Presentation
         visuals.drama.apply(frame.camera, feet(own) + Vec3(0, 0, sides[own.value - 1].fighter.eyes), shakeScale);
         frame.black = visuals.drama.black(shakeScale);
         frame.lines = visuals.drama.lines(shakeScale);
-        frame.linesNumber = visuals.drama.drawing;
+        frame.linesNumber = shakeScale > 0 ? visuals.drama.drawing : 0;     // at 0 nothing is torn anew
+        frame.cut = visuals.drama.cut(shakeScale);
+        frame.cut.behind = tables.style(visuals.drama.cutStyle);
+        frame.realms = visuals.states.realms.shown(tables.styles);
         if (candidates.length < sides.length)
             candidates.length = sides.length;
         auto visible = candidatesOf(world, own, candidates);
@@ -445,6 +448,7 @@ final class Presentation
             {
                 part.white = frame.black;
                 part.veiled = veiled;
+                part.person = true;
             }
             frame.instances ~= body_;
         }
