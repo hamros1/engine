@@ -10,7 +10,6 @@ import engine.game.defs : ClassDef, ClassId, SpellDef, SpellId;
 {
     @Key @Numbered uint id;
     @Ref!SpellDef SpellId spell;
-    @Optional @Ref!ClassDef ClassId class_;     /// only on them, before the row for everybody. Read for `state`
     @Optional @Ref!VisualKitDef uint aim, launch, impact, flight, state, tick, stateEnd, broken, interrupt, ground;
     @Optional @Ref!VisualKitDef uint swarm;     /// each of several missiles from one launch
     @Optional @Ref!SpellDef SpellId without;    /// the state shows only while its unit does not have this aura
@@ -97,19 +96,12 @@ struct VisualTables
         return ZoneLookDef.init;
     }
 
-    /// The row for everybody, or with a class first the one for that class.
-    SpellVisualDef find(SpellId spell, ClassId on = ClassId.init) const
+    SpellVisualDef find(SpellId spell) const
     {
-        SpellVisualDef found;
         foreach (ref row; spells)
             if (row.spell == spell)
-            {
-                if (on && row.class_ == on)
-                    return row;
-                if (!row.class_)
-                    found = row;
-            }
-        return found;
+                return row;
+        return SpellVisualDef.init;
     }
 
     VisualKitDef kit(uint id) const

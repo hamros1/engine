@@ -1131,7 +1131,7 @@ id = 189
 schools = nature
 defense = magic
 
-# Vows, one or none for each player, and Release. Ours, agreed on 22 December 2026 (docs/PLANS.md, section 7).
+# Vows, one or none for each player. Ours, agreed on 22 December 2026 (docs/PLANS.md, section 7).
 
 [rooted_vow]
 id = 190

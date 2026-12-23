@@ -199,7 +199,7 @@ struct States
                 }
             foreach (ref aura; unit.auras)
             {
-                const row = tables.find(aura.spell, unit.class_), state = row.state;
+                const row = tables.find(aura.spell), state = row.state;
                 if (state && !(row.without && unit.auras.any!((ref const other) => other.spell == row.without)))
                     show(state, unit.id, aura.caster, aura.spell, aura.id, aura.stacks,
                         toMs(aura.length - (aura.ends - world.now)));

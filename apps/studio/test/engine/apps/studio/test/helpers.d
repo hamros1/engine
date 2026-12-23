@@ -15,6 +15,7 @@ import engine.game.forms : current;
 import engine.game.launch : trigger;
 import engine.game.mapdata : buildCollision, MapTables;
 import engine.game.rules : Rules;
+import engine.game.space : isClear;
 import engine.game.step : ChooseTalent, Command, step, UseSpell;
 import engine.game.unit;
 import engine.game.world : World;
@@ -99,8 +100,17 @@ unittest // Offered Arm: a fifth of 480,000 is 96,000. It heals 50,000 x 0.96, a
 unittest // Feeding Shard: 16,000 x 0.96 is 15,360, and half of it heals the friend on the Thread. Nobody without one.
 {
     foreach (tied; [false, true])
+    foreach (hidden; [false, true])         // behind the pillar: the Thread has its own limit
     {
         auto w = team(feeder, feeding);
+        if (hidden)
+        {
+            w.unit(me).body_.position = Vec3(-12, 6, 0);
+            w.unit(friend).body_.position = Vec3(0, 6, 0);
+            w.unit(enemy).body_.position = Vec3(-12, -4, 0);
+            w.unit(me).body_.facing = -PI / 2;
+            assert(!isClear(w, w.unit(me), w.unit(friend)) && isClear(w, w.unit(me), w.unit(enemy)));
+        }
         assert(current(w, w.unit(me), shard) == feedingShot);
         w.unit(friend).health = 100_000;
         if (tied)
@@ -164,6 +174,13 @@ unittest // Soul Thread: 40% of a friend's damage goes to whoever tied it, and n
     apply(w, blow);
     const lost = theirs - w.unit(friend).health, taken = mine - w.unit(me).health;
     assert(taken > 0 && abs(taken - (lost + taken) * 0.4) <= 1, text(taken, " ", lost));
+    trigger(w, w.unit(me), SpellId(164), friend);      // a shield takes it first, and then there is nothing to share
+    const before = w.unit(me).health;
+    assert(apply(w, blow).absorbed == 10_000 && w.unit(me).health == before && w.unit(me).inCombat);
+    foreach (ref aura; w.unit(friend).auras)
+        foreach (ref effect; aura.effects)
+            if (aura.spell == SpellId(164))
+                effect.amount = 0;
     w.unit(me).health = 100;
     apply(w, blow);
     assert(w.unit(me).alive && w.unit(me).health == 1);
@@ -180,7 +197,7 @@ unittest // Reject: the health of four seconds ago, at most 100,000 more. What w
     run(w, 200);                                // 3.3 s ago
     w.unit(friend).health -= 20_000;
     auto seen = run(w, 1, on(friend, reject)).heals.filter!(h => h.spell == reject).array;
-    assert(seen.length == 1 && w.unit(friend).health > whole - 26_000 && w.unit(friend).health <= whole, text(seen));
+    assert(seen.length == 1 && seen[0].amount == 70_000 && w.unit(friend).health == whole, text(seen));
 
     w = team(support);
     run(w, 300);

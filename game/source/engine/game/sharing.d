@@ -2,10 +2,12 @@
 module engine.game.sharing;
 
 import engine.game.auras : removeAura;
+import engine.game.combat : enterCombat;
 import engine.game.damage : apply, Hit;
 import engine.game.defs;
 import engine.game.events;
 import engine.game.heal : heal;
+import engine.game.hit : isImmune;
 import engine.game.marks : marksOn;
 import engine.game.modifiers : shareTag;
 import engine.game.space : distance, isClear;
@@ -15,7 +17,7 @@ import std.algorithm : any, canFind, min;
 
 @safe:
 
-/// So much of this damage goes to whoever has tied themselves to the unit. No shield of theirs helps, and it never kills them.
+/// So much of what the unit's shields have let through goes to whoever has tied themselves to it. No shield of theirs helps, an immunity does, and it never kills them.
 int shareOut(World world, const ref Unit unit, const ref Hit hit, int amount)
 {
     foreach (ref aura; unit.auras)
@@ -25,8 +27,9 @@ int shareOut(World world, const ref Unit unit, const ref Hit hit, int amount)
                 continue;
             auto bearer = &world.unit(aura.caster);
             const part = min(cast(int)(amount * effect.amount / 100), bearer.health - 1);
-            if (part <= 0)
+            if (part <= 0 || isImmune(world, *bearer, hit.schools))
                 return 0;
+            enterCombat(world, hit.source, bearer.id);
             bearer.health -= part;
             world.emit(Damaged(hit.source, bearer.id, aura.spell, hit.schools, Outcome.hit, true, part, 0, 0, Hand.main));
             return part;
@@ -52,13 +55,13 @@ void shareFate(World world, const ref Unit unit, const ref Hit hit, int lost)
         }
 }
 
-/// The wounded of the caster's side within the spell's range share it.
+/// The wounded of the caster's side within the spell's range share it. Whoever is tied to the caster needs neither range nor sight: the tie has its own.
 void healFriends(World world, const ref Unit caster, const ref SpellDef spell, const ref SpellEffectDef effect, double amount)
 {
     UnitId[] wounded;
     foreach (ref unit; world.units)
-        if (unit.alive && unit.side == caster.side && unit.health < cast(int) unit.stat(Stat.maxHealth) && distance(caster, unit) <= spell.range
-            && isClear(world, caster, unit) && (!effect.affects.length || wearsFrom(world, caster.id, unit, effect.affects)))
+        if (unit.alive && unit.side == caster.side && unit.health < cast(int) unit.stat(Stat.maxHealth)
+            && (effect.affects.length ? wearsFrom(world, caster.id, unit, effect.affects) != 0 : distance(caster, unit) <= spell.range && isClear(world, caster, unit)))
             wounded ~= unit.id;
     foreach (id; wounded)
         heal(world, caster.id, world.unit(id), spell.id, amount / wounded.length, Outcome.hit, false);

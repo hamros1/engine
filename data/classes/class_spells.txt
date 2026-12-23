@@ -416,8 +416,6 @@ spell = machine_training
 class = machine_caster
 spell = machine_training
 
-# Release, for every class
-
 [curse_melee_doll]
 class = curse_melee
 spell = curse_doll

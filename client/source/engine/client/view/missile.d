@@ -53,14 +53,14 @@ package Missile[] swarmOf(const World world, CastLaunched done, const VisualTabl
 /// What the launched one has left standing fires as well, from where it stands.
 package Missile[] echoesOf(const World world, CastLaunched done, const VisualTables tables)
 {
-    import engine.game.modifiers : shareTag;
+    import engine.game.echoes : firesAlong;
     Missile[] all;
     if (!world.exists(done.target) || done.target == done.caster)
         return all;
     foreach (ref zone; world.zones)
     {
         const def = world.rules.zone(zone.def);
-        if (zone.owner != done.caster || !def.echoSpell || !shareTag(def.echoes, world.rules.spell(done.spell).tags))
+        if (zone.owner != done.caster || !firesAlong(world, def, zone.at, world.rules.spell(done.spell), done.target))
             continue;
         const kit = tables.find(def.echoSpell).flight;
         foreach (ref effect; tables.effects)

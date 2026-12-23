@@ -662,8 +662,6 @@ shakeMs = 530
 shakeYards = 0.234
 shakeHz = 13
 
-# Release, and what comes after it. Ours
-
 [overdrive_launch]  # The vapour of Vent, with the view of an ultimate
 id = 158
 shakeMs = 350

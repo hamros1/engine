@@ -483,8 +483,6 @@ impact = second_impact_hit
 spell = curse_ruin
 impact = ruin_impact
 
-# Release looks like what each of the four is. The state is chosen by the class it is on. Ours
-
 [living_weapon_stored_blows]
 spell = living_weapon_stored_blows
 state = stored_state

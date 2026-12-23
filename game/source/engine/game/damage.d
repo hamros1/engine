@@ -74,14 +74,15 @@ DamageResult apply(World world, Hit hit) @safe
     }
 
     import engine.game.sharing : shareFate, shareOut;
-    const whole = resolve(world, hit), full = whole - shareOut(world, *target, hit, whole);
+    const full = resolve(world, hit);
     SpellId[] back = thornsOf(world, *target, hit);     // before this blow can break what they grow from
     const fended = full > 0 && fendsOff(world, *target, full);
     const absorbed = fended ? full : absorb(world, *target, hit.schools, full, comesFromFront(world, *target, hit), back);
-    const lost = min(full - absorbed, target.health);
+    const shared_ = shareOut(world, *target, hit, full - absorbed);        // after the shields, as WoW splits damage
+    const lost = min(full - absorbed - shared_, target.health);
     target.health -= lost;
     world.emit(Damaged(hit.source, hit.target, hit.spell, hit.schools, hit.outcome, hit.periodic, lost, absorbed,
-        full - absorbed - lost, hit.hand));
+        full - absorbed - shared_ - lost, hit.hand));
     if (lost + absorbed > 0 && hit.source)          // also from what somebody has left behind
         gainFromLoss(world, world.unit(hit.source), *target, lost, absorbed);
     scope (success)
