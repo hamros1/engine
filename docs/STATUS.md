@@ -24,6 +24,7 @@ Hit numbers of our own, drawn by code: a blow's share of all health decides how 
 **Overgrowth redraws the arena** as flesh and bone, with an eye in the sky, while it lasts ([LOOK.md](../LOOK.md)): the engine can draw several styles in one picture. Colours are rows in `art_styles`. **Impale on somebody stunned cuts the world in two** for half a second. Both to be played.
 **The first anime body,** approved by the user on 23 December 2026: the living weapon's melee has a face, hair, clothes and living flesh instead of the mannequin, made by our own scripts in `apps/cook/bodies` ([LOOK.md](../LOOK.md#characters), with its known faults). Everybody else is as before. Bodies share one set of clips.
 **Rounds, and vows that are dealt** ([PLANS §29](PLANS.md#29-page-rounds-vows-and-the-first-extensions-agreed-on-23-december-2026)): the arena goes to the first who wins 2 rounds, with 15 s before each. In them three of the four old vows are on offer, the same for both sides, and what you take is in force when the round begins. Computers choose too. The cards lie above the bar in the break: Z, X or C, or a click, takes one, and again takes it back, until the time is over. After a round whoever fell lies there for 2 s first. After 25 minutes whoever has won more rounds wins. Marks on both frames show the vows in force, and the score is at the top. To be played.
+**The curse user's melee and caster wait for their moment** ([PLANS §32](PLANS.md#32-page-the-curse-user-you-are-already-dead-and-dont-move-agreed-on-23-december-2026)): lines that open on somebody already dead, and a word that must be obeyed. Fewer, heavier blows. To be played.
 **New features rest** (the user, 22 December 2026) until two specs are fun: see [ROADMAP](ROADMAP.md#continue-here).
 
 ## How to play
@@ -135,11 +136,11 @@ The second row of the bar is Shift and 1 to =. A macro with `mod:shift` on 1 to 
 
 | Key | Curse user, melee | Curse user, caster |
 |---|---|---|
-| 1 | Cut: leaps from 8 yards, a mark. **Second Impact:** after 0.5 s the same blow lands again for 40% | Hex: a mark, up to 30 yards |
-| 2, 10 s | **Execute,** 0.8 s while walking: sets off all marks, 45,000 with five. **Twice that on whoever is stunned or thrown** | **Detonate:** the same from 30 yards, a 1 s cast |
+| 1, three stored | Cut: leaps from 8 yards, a mark, two on whoever is casting. **Second Impact:** after 0.5 s a weaker blow | Hex: a mark, up to 30 yards, two on whoever is casting |
+| 2, 10 s | **Execute,** 0.8 s while walking: every mark is a line on somebody who is **already dead**. Cut, Chain and Straw Doll add more, up to ten. After 4 s, or when you press again, all open for 8,000 each | **Command,** 1 s: whoever runs may not move, whoever stands may not act, for 3 s. Disobeyed, all marks go off for 90,000. Press again for 45,000 at once |
 | 3 | Chain, 8 to 25 yards: pulls the enemy to you, a mark | Circle, uses up a mark: 25% more damage while you stand in it |
 | 4, 20 s | **Seal** under the enemy: after 2 s its chains mark whoever is still inside and **hold them for 2.5 s** | the same |
-| 5 | **Straw Doll,** uses up a mark: 8,000 up to 40 yards away, also through walls, and stops a cast | Silence, 3 s |
+| 5 | **Straw Doll,** uses up a mark: 15,000 up to 40 yards away, also through walls, and stops a cast | Silence, 3 s |
 | 6 | Guard, 4 s: absorbs 25,000 and answers each hit with a mark. On 7 (melee), 9 (caster, healer) **Decoy**, every 40 s: ends a stun, and you are 8 yards further back | the same |
 | 7 | | Wreath, a ring of fire for 8 s: whoever steps over its edge burns and gets a mark |
 | 8 | **Cursed Blade**, 100 Malice, 8 s: every Cut makes the marks hurt without using them up | **Domain**, 100 Malice, 1.2 s cast, 12 yards, 8 s: nobody aims in or out, and every ability costs an enemy inside damage and a mark. **Jackpot:** 1 in 4 of your own abilities is ready again at once and free |
@@ -184,7 +185,7 @@ The second row of the bar is Shift and 1 to =. A macro with `mod:shift` on 1 to 
 | 4 | Tithe, 8 s: whoever of your side strikes that enemy is healed by a quarter of it | +15 |
 | 5 | Cleanse: takes two magic effects off | |
 | 6 | Guard, as the melee's | |
-| 7 | Detonate, as the caster's | +15 for each mark |
+| 7 | Detonate, 1 s: sets off all marks, 45,000 with five, twice that on whoever is stunned or thrown | +15 for each mark |
 | 0 | **Seal**, as the caster's | |
 | 8 | **Return**, on a friend, 10 s: the blow that would kill gives 40% of all health instead | 100 |
 | F | Dash | |

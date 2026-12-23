@@ -2357,7 +2357,7 @@ graceMs = 1000
 spell = curse_line
 kind = schoolDamage
 targets.shape = target
-perComboPoint = 10000
+perComboPoint = 8000
 
 [curse_sheathe_1]
 spell = curse_sheathe

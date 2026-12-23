@@ -1699,3 +1699,60 @@ Whoever has one of the two sees on the card of the other what they would become.
 **Watch:** Standing Vow with Force 6 is 25% more damage. Empty Vow on whoever would lose before their ultimate anyway costs nothing. Casters stand still, so Rooted is cheap for them.
 **Keep it if** you take another card because of what the enemy took. **Drop a card if** it is taken nearly always or nearly never.
 **Order:** rounds with the four old vows first, and you play that. Then the new vows and the pair, then the extensions.
+
+## 32. Page: the curse user, "you are already dead" and "don't move" (agreed on 23 December 2026)
+
+The user while playing: the curse user's melee "and also caster especially feels dull to play", and "it doesn't really matter what I press". Measured, it was true: somebody who pressed random buttons did 55% (melee) and 47% (caster) of what a computer player does, and Cut or Hex alone 64% and 70%.
+
+**Three goals for every spec that deals damage,** agreed the same day: (a) random buttons at most 45% of the computer player's damage, and button 1 alone at most 35%; (b) an ordinary blow takes 3 to 5% of the enemy's health, so there are fewer blows and each is felt; (c) automatic swings at most 10%. The other five specs follow after the user has felt a difference here.
+
+**Melee, Execute** (10 s, 0.8 s while walking): 5,000, and no more on whoever is stunned. For 4 s the enemy is **Already Dead**: each mark is a line on the body, and each Cut, Second Impact, Chain and Straw Doll that hits adds one, ten at most. Then all open at once, 8,000 each. From 1 s on the same button is **Sheathe** and opens them early. The health that will be lost is black on the bar, for both.
+**Caster, Command** instead of Detonate (10 s, 1 s cast, 30 yards, needs a mark): whoever runs is told **Don't Move** (more than 3 yards within 3 s breaks it), whoever stands **Don't Act** (any ability breaks it). Broken: all marks go off doubled, 20,000 and 14,000 for each. Obeyed: nothing, and the marks stay. Pressed again it is an ordinary Detonate, 10,000 and 7,000 for each. The first half second is free, and being thrown or pulled does not count.
+**Both, Caught in the Act:** Cut or Hex on whoever is casting leaves two marks. **Seven to Three:** the lines count double if they open at 30% health or less. The healer keeps Detonate.
+**From:** Kenshiro, *Fist of the North Star*; the wound that opens when the sword is put away; Toge Inumaki's Cursed Speech, *Jujutsu Kaisen*. WoW's Execution Sentence also gathers first and falls later. All numbers are ours.
+
+| Changed while building, to reach the goals | Before | Now |
+|---|---|---|
+| Cut | 3,900, as often as one likes | 14,000, three stored, one back every 4.5 s |
+| Second Impact, Black Spark | 1,560, 6,000 | 2,000, 14,000 |
+| Chain, Straw Doll | 3,300, 8,000 | 15,000, 15,000 |
+| Seal at once, its chains | 3,200, 5,400 | 6,000, 15,000 |
+| Hex, also the healer's | 11,500, as often as one likes | 18,000, three stored, one back every 4 s |
+| Circle, Wreath at once | 3,200, 3,200 | 8,000, 8,000 |
+| A mark, every 3 s | 700 | 300 |
+| Automatic swings of the melee, each hand | 4,800 and 1,300 | 1,700 and 450 |
+
+| Measured against a passive enemy, 60 s | Computer | Random buttons | Button 1 alone | Swings |
+|---|---|---|---|---|
+| Melee | 12,400 a second | 84% | 50% | 9% |
+| Caster | 11,800 | 73% | 50% | none |
+
+**The first goal is not reached.** An enemy who only stands there never breaks a Command, and the computer uses its lines badly: it does not save its Cuts for them. A person who does takes 220,000 in ten seconds. Every blow has its own cooldown now, so whoever presses anything at all uses most of them. Numbers alone do not solve that; a rule would, for example lines that are worth more the more there are. The user decides.
+Between computers the melee wins 87 of 144 and the caster 87 (103 and 71 before).
+**Watch:** Jackpot in the Domain takes away the wait between two abilities, but gives no Hex back, so it is worth less than before.
+
+**Ask:** Do you save your Cuts for the lines? Do you Sheathe early, and why? Did the enemy ever break your word? Do you read it in time when it is said to you?
+**Code:** `game/verdicts.d`; aura kinds `gathers`, `noSteps` and `noUse` (the page said `forbids`, which was taken); columns `graceMs` and `asks` (instead of `mostLines` and `freeYards`, which existing columns do); the flag `onlyWeakPoint`; in the client `shout` in `spell_looks` and `doom.d`. Names beside the page's: `curse_command_now`, `curse_command_broken` and the tags `curse_lines` and `curse_banned`.
+
+## 33. Page: three healers worth playing (agreed on 23 December 2026)
+
+The user: healers "don't feel good", because "if you are being attacked by melee, you have no way to survive", and "healing should be fun". [Audit 29](audit/audit-29-modern-kits.md) counts what modern WoW has: about 25 buttons for a spec, and for a healer at least four answers to a melee. Its fun healers all prepare something and then get paid for it. **No new buttons. All numbers are ours.**
+
+**Living weapon: plant, then harvest**
+- **Graft** at once: 14,000, then 4,000 every 2 s for 12 s. Up to three on one person.
+- **Regrow** instead of Offered Arm, also on yourself: 30,000 and 25,000 more for each Graft, which it uses up. 1 s cast while walking, 12 s cooldown, no health. (Piccolo's arm, *Dragon Ball*)
+- **Cocoon** absorbs 50,000 instead of 30,000, and can be used while stunned. Broken by enemies it bursts and throws everybody within 6 yards back 10 yards. (Annie's crystal, *Attack on Titan*)
+- **Thread:** half of what you heal your friend for heals you too.
+
+**Curse user: being hit is your fuel**
+- **Ward:** whoever hits its bearer gets one of your marks. The fifth roots them for 2 s.
+- **Detonate** heals your side for as much as it deals. Reversed Curse, which gave half of that, turns healing beyond full health into a shield instead.
+- **Return** also on yourself. (Reversed curses, *Jujutsu Kaisen*)
+
+**Psychic: catch it, then give it back**
+- **Shield** keeps what it absorbs, up to 60,000. Pressed within 0.5 s before a blow it has no cooldown.
+- **Push** gives the store back: that much more damage, and the same as healing for your side. (Accelerator, *A Certain Magical Index*)
+- **Reject** also on yourself, up to 60,000. (Orihime, *Bleach*)
+
+**Goals:** played well, a healer alone against one melee has more than half of their health after 30 s. Two attackers can still kill them within 15 s. At least half of all healing comes from what was prepared.
+**Names:** `living_weapon_regrow`, `living_weapon_cocoon_burst`, `curse_ward_bind`, `psychic_release`; columns `perAura` and `catchMs`.

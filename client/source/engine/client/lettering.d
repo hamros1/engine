@@ -28,6 +28,7 @@ private enum string[] rows = [
     ", 16 12,86 2,118",
     "+ 58 2,53 56,47;31,22 26,80",
     "- 50 2,53 50,48",
+    "' 16 12,0 4,30",
     "! 20 14,0 8,66;7,90 6,102",
     "A 66 0,104 34,0 64,102;14,66 58,62",
     "B 60 6,0 4,100;4,2 48,4 52,38 8,48 56,54 56,90 2,99",
@@ -165,7 +166,7 @@ void clip(ref Triangle[] kept, const Triangle whole, Vec2 normal, float edge)
 
 unittest // every sign that a blow can show has strokes, and they stay near their box
 {
-    foreach (dchar code; "0123456789,+-! ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+    foreach (dchar code; "0123456789,+-!' ABCDEFGHIJKLMNOPQRSTUVWXYZ")
     {
         Triangle[] shape;
         brush(shape, letterOf(code), 0, 1, 0, 1);

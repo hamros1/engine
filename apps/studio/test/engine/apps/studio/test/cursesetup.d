@@ -157,7 +157,7 @@ unittest // Black Spark: 14,000 x 1.04 and a second mark in the moment of the se
     assert(current(plain, plain.unit(one), cut) == cut);
 }
 
-unittest // Seven to Three: the lines that open at 30% of their health count twice, a little above it they do not. One line, 10,000 x 1.04.
+unittest // Seven to Three: the lines that open at 30% of their health count twice, a little above it they do not. One line, 8,000 x 1.04.
 {
     foreach (low; [true, false])
     {
@@ -166,7 +166,7 @@ unittest // Seven to Three: the lines that open at 30% of their health count twi
         const most = cast(int) w.unit(two).stat(Stat.maxHealth);
         w.unit(two).health = most * (low ? 30 : 34) / 100;
         const hits = play(w, 320, use(one, execute.value), order(one, StopAttack()), order(two, StopAttack())).filter!(h => h.spell == SpellId(351)).array;
-        assert(hits.length == 1 && hits[0].amount == (low ? 20_800 : 10_400), text(hits));
+        assert(hits.length == 1 && hits[0].amount == (low ? 16_640 : 8_320), text(hits));
     }
 }
 

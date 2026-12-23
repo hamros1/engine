@@ -59,19 +59,19 @@ private World struck(int branded, bool stunned = false)
     return w;
 }
 
-unittest // Five marks are five lines. After four seconds they open as one blow, 5 x 10,000 x 1.04, no more on whoever is stunned.
+unittest // Five marks are five lines. After four seconds they open as one blow, 5 x 8,000 x 1.04, no more on whoever is stunned.
 {
     foreach (stunned; [false, true])
     {
         auto w = struck(5, stunned);
         assert(!play(w, 230).any!(h => h.spell == line));
         const hits = play(w, 30).filter!(h => h.spell == line).array;
-        assert(hits.length == 1 && hits[0].amount == 52_000, text(hits));
+        assert(hits.length == 1 && hits[0].amount == 41_600, text(hits));
         assert(!has(w, two, dead));
     }
 }
 
-unittest // A Cut and its Second Impact add a line each, and the end does not move. Three Cuts, a Chain and five marks would be twelve: ten is the most, 104,000.
+unittest // A Cut and its Second Impact add a line each, and the end does not move. Three Cuts, a Chain and five marks would be twelve: ten is the most, 83,200.
 {
     auto w = struck(5);
     const ends = w.unit(two).auras.filter!(a => a.spell == dead).front.ends;
@@ -89,7 +89,7 @@ unittest // A Cut and its Second Impact add a line each, and the end does not mo
     trigger(w, w.unit(one), chain, two);
     assert(lines(w) == 10);
     const hits = play(w, 130).filter!(h => h.spell == line).array;
-    assert(hits.length == 1 && hits[0].amount == 104_000, text(hits));
+    assert(hits.length == 1 && hits[0].amount == 83_200, text(hits));
 }
 
 unittest // Execute's button is Sheathe meanwhile. Not in the first second, and then all lines open at once and never again.
@@ -100,7 +100,7 @@ unittest // Execute's button is Sheathe meanwhile. Not in the first second, and 
     play(w, 62);
     assert(whyNot(w, w.unit(one), sheathe, two, false) == CastFailure.none);
     const hits = play(w, 1, use(one, execute.value)).filter!(h => h.spell == line).array;
-    assert(hits.length == 1 && hits[0].amount == 31_200 && !has(w, two, dead), text(hits));
+    assert(hits.length == 1 && hits[0].amount == 24_960 && !has(w, two, dead), text(hits));
     assert(!play(w, 240).any!(h => h.spell == line));
     assert(current(w, w.unit(one), execute) == execute);
 }
@@ -189,11 +189,11 @@ unittest // Caught in the act: a Cut or a Hex on somebody who winds up leaves tw
         }
 }
 
-unittest // The client shows what is already lost: five lines of 10,400 on the health of whoever carries them.
+unittest // The client shows what is already lost: five lines of 8,320 on the health of whoever carries them.
 {
     import engine.client.doom : doomOf;
     import std.math : abs;
     auto w = struck(5);
-    assert(abs(doomOf(w, w.unit(two)) - 52_000 / w.unit(two).stat(Stat.maxHealth)) < 0.001);
+    assert(abs(doomOf(w, w.unit(two)) - 41_600 / w.unit(two).stat(Stat.maxHealth)) < 0.001);
     assert(doomOf(w, w.unit(one)) == 0);
 }

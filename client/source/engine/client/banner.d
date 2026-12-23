@@ -12,7 +12,7 @@ enum Mood : ubyte { count, fight, won, lost, draw, order, broken }    /// order:
 struct Banner
 {
     private enum Vec4 red = Vec4(0.80f, 0.10f, 0.10f, 1), warm = Vec4(1, 0.72f, 0.28f, 1), dull = Vec4(0.55f, 0.52f, 0.52f, 1), cursed = Vec4(0.58f, 0.18f, 0.88f, 1);
-    private enum float[Mood.max + 1] lasts = [1, 0.9f, 2.4f, 2.4f, 2.4f, 1.3f, 0.8f];   // seconds
+    private enum float[Mood.max + 1] lasts = [1, 0.9f, 2.4f, 2.4f, 2.4f, 1.1f, 0.8f];   // seconds
 
     private string words;
     private Mood mood;
@@ -62,7 +62,7 @@ struct Banner
     private void sweep(ref FlatVertex[] paint, Vec2 window, float one, float comes, float gone, float unquiet) const
     {
         const word = mood == Mood.order || mood == Mood.broken;
-        const high = (mood == Mood.fight ? 150 : word ? 230 : 190) * one, middle = window.y * 0.36f;
+        const high = (mood == Mood.fight ? 150 : word ? 170 : 190) * one, middle = window.y * (word ? 0.2f : 0.36f);     // a word hides nobody
         const seed = drawing(61 + mood, age, unquiet > 0 && age < 0.4f);
         const bright = mood == Mood.fight ? red : black, line = mood == Mood.won ? warm : mood == Mood.draw ? dull : word ? cursed : red;
         const strip = Strip(Vec4(-60 * one, middle - high / 2, window.x + 60 * one, middle + high / 2), 60 * one, 12 * one, seed);

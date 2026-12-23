@@ -324,6 +324,13 @@ curse_own_flesh_hit
 curse_small_circle
 curse_marked_step
 curse_two_chains
+# "You are already dead" and "don't move". The user agreed on 23 December 2026: PLANS.md, section 32
+curse_dead
+curse_line
+curse_sheathe
+curse_command
+curse_still
+curse_quiet
 # The machine body's caster. Ours, chosen in the night of 23 December 2026 while the user was away: PLANS.md, section 24. To be confirmed
 machine_puppet
 machine_puppet_hold

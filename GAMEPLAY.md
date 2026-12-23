@@ -679,6 +679,17 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
   its spell, as soon as its owner is outside. A wall between the middle and the unit protects from `enemySpell`, `litSpell` and `endSpell`.
 - **How a place looks** stands in `zone_looks`. Its edge always has the colour of its side.
 
+## What waits, and what is forbidden (ours, PLANS §32)
+
+`game.verdicts`. After WoW's Execution Sentence, which gathers first and falls later; the rest is ours.
+
+- **`gathers`:** an aura on an enemy with stacks. Each spell of its caster with a tag in `affects` that lands adds one, up to `maxStacks`, and does not make it last longer. It begins with as many as the spell that set it off had used up. What it sets off when it runs out, or when `spendAura` takes it, counts the stacks as a finisher counts combo points.
+- **`noSteps`, `noUse`:** whoever goes further than `min` yards by itself, or uses an ability, loses the aura and gets `triggerSpell` from its caster, with the marks that are there. Being thrown or pulled is not a step.
+- **`graceMs`:** so long after it began nothing breaks it, and `spendAura` with `needsWhatItSpends` does not find it.
+- **`asks`** of a proc: it happens only while the target is `moving`, `standing` or `winding` something up.
+- **`onlyWeakPoint`** with `openFactor`: a stun does not open anybody to it, a weak point does.
+- **Computers** obey what they are told after their time to react. They let lines gather until there are ten, and set the marks off themselves shortly before their word runs out.
+
 ## Counters, leaps, counts and images (ours, the trial)
 
 - **`counter`** (after Spell Reflection 23920): the next ability that an enemy lands on this unit, not a triggered one, has the outcome `countered` and does nothing. The aura is used up and sets off its `triggerSpell`.

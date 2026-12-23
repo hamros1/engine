@@ -241,6 +241,9 @@ A kit with `forAll` shakes and blackens the picture for everybody. `rays` is lig
 **What strikes from the ground** breaks out all over its place when its time is up, whether somebody stands there or not (`client.view.outbreak`): the crystals of a `ground` kit that have a duration. `travel` is how many milliseconds later each yard from the middle follows. If the place goes before its time, nothing breaks out.
 **The ring of teeth** (`client.rings`) hangs over the head of whoever learns, or beside it when there is no room at the top. The teeth have the shape and colour of the kind (`kind_looks`); the band around them empties as it is forgotten.
 Full, the teeth meet in the middle, the ring shakes, and spikes of its colour stand behind it. Broken, the teeth fly off, and a white and golden star burns there as long as the opening lasts.
+**What is already lost** (`client.doom`): the part of a health bar that lines will take is black with a red thread, on both frames, before it happens.
+**A word that must be obeyed:** a row of `spell_looks` with `shout` stands across the screen of the two whom it concerns, high enough to hide nobody, and breaks when it is disobeyed.
+
 **The boss bar** (`client.bossbar`) lies across the top: the same bar that breaks, a notch where a phase begins, and the ring at its left end.
 
 **Numbers of blows** (`lettering.d`, `worldtext.d`): our own, drawn by code, without a font or a picture. Each digit is a few strokes of a broad brush, drawn anew twelve times a second.
