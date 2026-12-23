@@ -331,6 +331,8 @@ curse_sheathe
 curse_command
 curse_still
 curse_quiet
+curse_command_now
+curse_command_broken
 # The machine body's caster. Ours, chosen in the night of 23 December 2026 while the user was away: PLANS.md, section 24. To be confirmed
 machine_puppet
 machine_puppet_hold
