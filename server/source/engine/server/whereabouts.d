@@ -2,6 +2,7 @@
 module engine.server.whereabouts;
 
 import engine.core.bytes : WireException;
+import engine.game.defs : ClassId;
 import engine.game.world : World;
 import engine.protocol;
 import engine.protocol.schema : Direction, State;
@@ -9,7 +10,7 @@ import engine.server.area : Area;
 import engine.server.areamaker : AreaMaker, Running;
 import engine.server.arearows : AreaEntry;
 import engine.server.characters : AreaEnd, Characters, Storage;
-import engine.server.gate : FromGate, Gate;
+import engine.server.gate : Admission, FromGate, Gate;
 import engine.server.travel : Person, Travel;
 import std.algorithm : min, remove, sort;
 
@@ -28,6 +29,20 @@ final class Whereabouts
         this.maker = maker;
         this.characters = characters;
         travel = Travel(maker);
+    }
+
+    /// For the gate, which asks again while the account is not known: a ticket is good, and says this name and this class.
+    Admission admission(const(char)[] name, ClassId class_)
+    {
+        const account = characters.accountOf(name);
+        if (!account)
+        {
+            Admission unknown;
+            (characters.isHopeless(name) ? unknown.never : unknown.later) = true;
+            return unknown;
+        }
+        characters.plays(account, class_);
+        return Admission(true, account);
     }
 
     /// One step: what came in, the rules, and what goes out.

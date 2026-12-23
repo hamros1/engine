@@ -10,6 +10,9 @@ import engine.platform.securefiles : TemporaryDirectory;
 import engine.protocol;
 import engine.server.characters : Answer, Records, Request;
 import engine.server.characters.memory : Memory;
+import engine.store : StoreException, Trouble;
+import core.thread : Thread;
+import core.time : msecs;
 import std.algorithm : canFind, count, filter, map;
 import std.array : array;
 
@@ -19,6 +22,8 @@ private final class Leaving : Records
     private Memory memory;
     bool gone;
     size_t asked;
+    StoreException problem;         /// what the store ends with
+    string refusal;                 /// of everything that is asked
 
     this() { memory = new Memory; }
 
@@ -30,7 +35,16 @@ private final class Leaving : Records
 
     bool next(out Answer answer)
     {
-        return !gone && memory.next(answer);
+        if (problem)
+            throw problem;
+        if (gone || !memory.next(answer))
+            return false;
+        if (refusal.length)
+        {
+            Answer refused = {request: answer.request, fault: refusal};
+            answer = refused;
+        }
+        return true;
     }
 }
 
@@ -45,9 +59,6 @@ private final class Ending
     /// Somebody has asked to log in as Erna, and the answer is on its way.
     static Ending begun()
     {
-        import core.thread : Thread;
-        import core.time : msecs;
-
         auto ending = new Ending;
         auto folder = TemporaryDirectory.create;
         const identity = developmentIdentity(folder.path);
@@ -89,7 +100,7 @@ private final class Ending
 
     string[] losses()
     {
-        return lines.filter!(line => line.severity == Severity.error && line.message.canFind("not saved")).map!(line => line.message).array;
+        return lines.filter!(line => line.severity == Severity.error && line.message.canFind("not known to be saved")).map!(line => line.message).array;
     }
 }
 
@@ -102,13 +113,55 @@ unittest // Everything is saved: it is over after 0.2 s, in which everybody is t
     assert(took > 0.199 && took < 0.25 && !ending.losses.length);
 }
 
-unittest // The database does not answer: 30 s, and the log says what was not saved. It is slow after 2 s and away after 10
+unittest // The database does not answer: 30 s, and the log says what may not be saved. It is slow after 2 s and away after 10
 {
     auto ending = Ending.begun;
     const took = ending.close();
     assert(took > 29.99 && took < 30.05);
-    assert(ending.losses == ["not saved: the name Erna"]);
+    assert(ending.losses == ["not known to be saved: the name Erna"]);
     assert(ending.lines.map!(line => line.severity).array == [Severity.warning, Severity.error, Severity.error]);
+}
+
+unittest // Another server has taken the database: everybody is told, the log names what has no answer, and it is over after 0.2 s. It says that it failed
+{
+    foreach (trouble; [Trouble.over, Trouble.refused])
+    {
+        auto ending = Ending.begun;
+        ending.records.problem = new StoreException(trouble, "somebody else has it");
+        const from = ending.now;
+        while (!ending.house.isOver)
+        {
+            ending.step();
+            assert(ending.now - from < 1);
+        }
+        assert(ending.house.hasFailed && ending.now - from > 0.199 && ending.now - from < 0.25);
+        assert(ending.losses == ["not known to be saved: the name Erna"]);
+        assert(ending.lines.map!(line => line.message).array.canFind("the server ends: somebody else has it"));
+        foreach (_; 0 .. 1000)                      // the last bytes take real time
+        {
+            ending.guest.read();
+            if (ending.guest.got(Opcode.goodbye))
+                break;
+            Thread.sleep(1.msecs);
+        }
+        assert(decode!Goodbye(ending.guest.last.body_).reason == GoodbyeReason.closing);
+    }
+}
+
+unittest // The database refuses a number for this start: the server ends, instead of going on as run 0
+{
+    auto folder = TemporaryDirectory.create;
+    auto records = new Leaving;
+    records.refusal = "no";
+    LogLine[] lines;
+    auto house = new House(0, developmentIdentity(folder.path), 1, Content.named("../..", "free"), records, Log((const LogLine line) { lines ~= line; }, "server"));
+    double now = 0;
+    while (!house.isOver)
+    {
+        house.step(now += 1 / 60.0);
+        assert(now < 1);
+    }
+    assert(house.hasFailed && lines.canFind!(line => line.message == "the server ends: there is no number for this start: no"));
 }
 
 unittest // It comes back after 20 s of that: then it is over at once
@@ -130,8 +183,6 @@ unittest // On the real thing: somebody logs in, the server stops, starts again,
     import std.algorithm : countUntil;
     import engine.store : Database;
     import engine.store.testing : TestDatabase;
-    import core.thread : Thread;
-    import core.time : msecs;
 
     auto made = TestDatabase.made("../..");
     if (!made)

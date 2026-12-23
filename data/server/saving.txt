@@ -1,7 +1,8 @@
 # How long the server waits for the database. One row. All of it is ours (docs/PLANS.md, section 31).
 # slowMs: the oldest question or change has waited for so long: a line in the log, and everything goes on.
-# awayMs: it has waited for so long: whoever logs in and is not in memory is told that the server cannot save, and no new match begins.
-# stopMs: when the server ends it goes on saving for so long at the most, and then writes in the log what was not saved.
+# awayMs: it has waited for so long: whoever logs in and is not in memory is told at once that the server cannot save, and no new match begins. 0: never.
+#   Before that a login whose account is not known yet waits for 5 s at the most, by the rules of the gate.
+# stopMs: when the server ends it goes on saving for so long at the most, and then writes in the log what is not known to be saved.
 # mostOpen: more questions and changes than this waiting at once: an alarm in the log. None is ever dropped.
 
 [saving]

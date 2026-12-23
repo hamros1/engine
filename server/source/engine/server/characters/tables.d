@@ -18,6 +18,8 @@ final class Tables : Records
     // on the other thread, or before there is one
     private bool begun;
     private uint run;
+    private int serving;                /// the process at the other end of the last connection that had the lock, and when that began
+    private string servingSince;
 
     /// Throws when there is no such database, when it does not fit this program, or when another server has it.
     this(const Address address, const Log log, Tap tap = null)
@@ -31,7 +33,7 @@ final class Tables : Records
         store.give(request);
     }
 
-    /// Throws when another server has taken the database over.
+    /// Throws when another server has taken the database over, also when nothing was asked.
     bool next(out Answer answer)
     {
         if (!taking)
@@ -39,7 +41,13 @@ final class Tables : Records
             taking = true;
             upTo = asked;
         }
-        if (given == upTo || !store.take(answer))
+        if (given == upTo)
+        {
+            taking = false;
+            store.check();
+            return false;
+        }
+        if (!store.take(answer))
             return taking = false;
         given++;
         return true;
@@ -58,8 +66,12 @@ final class Tables : Records
             if (!begun)
                 throw new StoreException(Trouble.over, "another server is running on this database");
             checkNewest(database);
+            // On a line that went silent PostgreSQL may not know for hours that nobody is there. Its number alone could be somebody else's by now
+            database.run("select pg_terminate_backend(pid) from pg_stat_activity where pid = $1 and backend_start::text = $2", serving, servingSince);
             throw new StoreException(Trouble.lost, "the old connection still has the lock");
         }
+        serving = database.process;
+        servingSince = database.run("select backend_start::text from pg_stat_activity where pid = pg_backend_pid()").get(0, 0);
         bringUp(database, schema);
         checkNewest(database);
         begun = true;

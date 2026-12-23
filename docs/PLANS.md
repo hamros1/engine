@@ -1747,3 +1747,9 @@ The user agreed to the order and to all six answers below. Each batch still gets
 - "Erna" and "erna" are the same account, since `name_key` is in small letters. The name stays as it was first written.
 - When the server cannot save, no new match begins either ([saving](plans/saving.md#when-the-database-is-slow-or-gone)), and whoever is in memory comes back at once after a lost connection.
 - `backup.sh FILE` and `restore.sh FILE NAME`: file and name are given, so there is no folder for backups yet.
+
+**Repaired after the review of the same day.** The first build kept the limits above only while the line was well, and told most logins during an outage nothing before their client gave up.
+- Three limits of our own, constants in `store`: 5 s to connect, 7 s for an answer, and each second without work a look whether the connection lives. A silent line now ends, and the test for a store that never answers uses one.
+- A login is told after 5 s from its connection (the gate's `helloSeconds`), not after `awayMs`, and at once when the server is known to be unable to save.
+- A server that loses the database for good says goodbye and names what has no answer, as at any other end. The line is "not known to be saved".
+- [SERVER.md](../SERVER.md#durable-state) says what is not guaranteed.

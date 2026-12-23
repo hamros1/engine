@@ -63,7 +63,7 @@ unittest // More than 1000 open requests are an alarm, once until there are fewe
     }
 }
 
-unittest // The database goes away while two are in the village. They play on, a third is told after 10 s, one of the two comes back at once, and matches wait
+unittest // The database goes away while two are in the village. They play on, a third is told after 10 s and whoever comes later at once, one of the two comes back at once, and matches wait
 {
     auto house = House.open(GateRules.init, true);
     auto records = cast(Late) house.records;
@@ -98,9 +98,7 @@ unittest // The database goes away while two are in the village. They play on, a
     // as another class it is a change, which cannot be saved
     house.chosen[2] = mage;
     auto changed = house.login(2);
-    pass(9.5, &changed);
-    assert(changed.got(Opcode.welcome) && !changed.got(Opcode.goodbye));
-    pass(1, &changed);
+    pass(0.5, &changed);
     assert(changed.final_!Goodbye.reason == GoodbyeReason.noStorage);
     house.chosen.remove(2);
     other = house.login(2);

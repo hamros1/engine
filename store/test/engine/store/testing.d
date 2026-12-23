@@ -37,7 +37,9 @@ final class TestDatabase
         foreach_reverse (left; 0 .. 100)
             try
             {
-                beside.script("drop database " ~ address.name ~ " with (force)");
+                // "with (force)" is refused while PostgreSQL's own cleaning is in it, which ends by itself without that
+                beside.run("select pg_terminate_backend(pid) from pg_stat_activity where datname = $1 and backend_type = 'client backend'", address.name);
+                beside.script("drop database " ~ address.name);
                 break;
             }
             catch (StoreException problem)

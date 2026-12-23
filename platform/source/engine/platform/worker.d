@@ -17,12 +17,16 @@ final class Worker(Job, Done)
     private Throwable failure;
     private bool ends, over;
     private Done delegate(Job) work;
+    private void delegate() idle;
+    private const Duration every;
     private Thread thread;
 
-    /// The work is done on the thread, and may touch nothing that others use.
-    this(Done delegate(Job) work)
+    /// The work is done on the thread, and may touch nothing that others use. Idle is done there too, each time that no job has come for so long.
+    this(Done delegate(Job) work, void delegate() idle = null, Duration every = Duration.max)
     {
         this.work = work;
+        this.idle = idle;
+        this.every = every;
         door = new Mutex;
         changed = new Condition(door);
         thread = new Thread(&run);
@@ -54,6 +58,14 @@ final class Worker(Job, Done)
                 throw failure;
             return false;
         }
+    }
+
+    /// Throws what take would throw now, and takes nothing.
+    void check()
+    {
+        synchronized (door)
+            if (failure && !results.length)
+                throw failure;
     }
 
     /// For the work itself, between two tries: waits so long, or until the worker is to end. Then it says false.
@@ -99,14 +111,25 @@ final class Worker(Job, Done)
             synchronized (door)
             {
                 while (!ends && !jobs.length)
-                    changed.wait();
+                    if (!idle)
+                        changed.wait();
+                    else if (!changed.wait(every))
+                        break;
                 if (ends)
                     return;
-                one = jobs[0 .. 1];
-                jobs = jobs[1 .. $];
+                if (jobs.length)
+                {
+                    one = jobs[0 .. 1];
+                    jobs = jobs[1 .. $];
+                }
             }
             try
             {
+                if (!one.length)
+                {
+                    idle();
+                    continue;
+                }
                 auto done = work(one[0]);
                 synchronized (door)
                     results ~= done;
@@ -195,6 +218,29 @@ unittest // What the work throws comes out where the results do, after those bef
     assert(worker.await == 1);
     assert(collectExceptionMsg(worker.await) == "two" && collectExceptionMsg(worker.take(done)) == "two");
     assert(worker.end(5.seconds));
+}
+
+unittest // Without a job it does something else now and then, and what that throws comes out too, without a job
+{
+    import std.exception : collectExceptionMsg;
+
+    int idle;
+    auto worker = new Worker!(int, int)((int number) => number + idle, {
+        if (++idle == 3)
+            throw new Exception("three");
+    }, 20.msecs);
+    worker.give(100);
+    assert(worker.await >= 100);
+    foreach (_; 0 .. 5000)
+    {
+        if (collectExceptionMsg(worker.check()) == "three")
+        {
+            assert(idle == 3 && worker.end(5.seconds));
+            return;
+        }
+        Thread.sleep(1.msecs);
+    }
+    assert(0, "it was never idle");
 }
 
 unittest // A pause ends when its time is over, and at once when the worker is to end

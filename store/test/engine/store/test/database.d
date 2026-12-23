@@ -1,6 +1,4 @@
-module engine.store.tests;
-
-version (unittest):
+module engine.store.test.database;
 
 import core.sync.semaphore : Semaphore;
 import core.time : msecs;

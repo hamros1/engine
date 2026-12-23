@@ -8,7 +8,8 @@ import engine.core.log : Log;
 import engine.game.defs : ClassId;
 import engine.server.arearows : AreaEntry;
 import engine.server.characters.saving : Watch;
-import std.algorithm : countUntil, map, remove;
+import engine.store : StoreException, Trouble;
+import std.algorithm : canFind, countUntil, map, remove;
 
 final class Characters
 {
@@ -36,6 +37,7 @@ final class Characters
     private ulong last;             /// request
     private Open[] open_;           /// requests without an answer, the oldest first
     private ulong[] away;           /// accounts
+    private string[] nameless;      /// names whose account was refused in this step
     private uint run_;
     private ulong[string] accounts; /// 0 while it is asked for
     private Online[ulong] online;
@@ -57,16 +59,25 @@ final class Characters
         return run_;
     }
 
-    /// 0 until it is known. Ask again in a later step.
+    /// 0 until it is known. Ask again in a later step, unless there is no hope.
     ulong accountOf(const(char)[] name)
     {
         if (const known = name in accounts)
             return *known;
+        if (nameless.canFind(name))
+            return 0;
         const kept = name.idup;
         accounts[kept] = 0;
         Request request = {kind: Request.Kind.account, name: kept};
         ask(request);
         return 0;
+    }
+
+    /// Whoever waits for this account need not go on: saving does not work, or the database refused it. After the next step it can be asked for again.
+    bool isHopeless(const(char)[] name) const
+    {
+        const known = name in accounts;
+        return !(known && *known) && (storage == Storage.away || nameless.canFind(name));
     }
 
     /// The class that this account plays from its next login on.
@@ -131,6 +142,7 @@ final class Characters
     }
 
     /// Once in every step, before anything is asked in it, with the time in seconds. Gives the accounts that are here now, in the order in which they logged in.
+    /// Throws a StoreException when nothing can be saved any more: another server has the database, or it refuses a number for this start.
     ulong[] step(double now)
     {
         if (this.now != this.now)
@@ -138,6 +150,7 @@ final class Characters
                 one.since = now;
         this.now = now;
         away = null;
+        nameless = null;
         ulong[] here;
         Answer answer;
         while (records.next(answer))
@@ -184,7 +197,7 @@ final class Characters
         return here;
     }
 
-    /// Saving does not work. Whoever is in memory with the class that they want need not wait for it, and nobody else waits for longer than awayMs.
+    /// Saving does not work. Whoever is in memory with the class that they want need not wait for it, and nobody else waits.
     private ulong[] withoutAnswer()
     {
         ulong[] here;
@@ -194,19 +207,24 @@ final class Characters
             if (!one || one.asked != request.request.number)
                 continue;
             const isHere = one.known && one.character.class_ == one.wish;
-            if (!isHere && ageOf(request) < saving.awayMs)
-                continue;
             one.asked = 0;
             (isHere ? here : away) ~= request.request.account;
         }
         return here;
     }
 
-    /// Asking again would not help. Whoever waits for it is turned away.
+    /// Asking again would not help. Whoever waits for it is turned away. Without a number for this start nothing can be saved, so that ends the server.
     private void refused(const ref Answer answer)
     {
         const request = &answer.request;
         log.error!"the database refused request %s, %s: %s"(request.number, request.kind == Request.Kind.run ? "a number for this start" : lossOf(*request), answer.fault);
+        if (request.kind == Request.Kind.run)
+            throw new StoreException(Trouble.refused, "there is no number for this start: " ~ answer.fault);
+        if (request.kind == Request.Kind.account)
+        {
+            accounts.remove(request.name);
+            nameless ~= request.name;
+        }
         auto one = request.kind == Request.Kind.character ? request.account in online : null;
         if (one && one.asked == request.number)
         {

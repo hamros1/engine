@@ -317,9 +317,9 @@ unittest // Who leaves while loading never appears. Who comes back after 58 s fi
     assert(other.units.length == 2 && other.got(Opcode.spawnUnit) == 2);
 }
 
-unittest // A ticket whose account is still being looked up: no Welcome until then, the ticket is asked for in every step, and after 10 s it is no storage
+unittest // A ticket whose account is still being looked up: no Welcome until then, the ticket is asked for in every step, and 5 s after the connection it is no storage
 {
-    foreach (long steps; [30, 599, 700])
+    foreach (long steps; [30, 299, 400])
     {
         uint asked;
         auto gate = new Gate(GateRules.init, (const(ubyte)[] ticket) {
@@ -341,7 +341,7 @@ unittest // A ticket whose account is still being looked up: no Welcome until th
             if (i <= steps)
                 assert(!arrived);
         }
-        assert(arrived == (steps < 600));
+        assert(arrived == (steps < 300));
         if (arrived)
         {
             guest.read();

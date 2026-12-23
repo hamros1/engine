@@ -215,10 +215,14 @@ What somebody has played *since they came*, which is what people in the village 
 | State | From | What happens |
 |---|---|---|
 | slow | `slowMs` | A line in the log. Everything goes on |
-| away | `awayMs` | Whoever is in memory plays on, and comes back at once after a lost connection, as the class that they were. Whoever is not waits `awayMs` and then gets `Goodbye` `noStorage`, also while their ticket is looked up. No new match begins, and whoever seeks one goes on seeking. Results queue |
+| away | `awayMs` | Whoever is in memory plays on, and comes back at once after a lost connection, as the class that they were. Whoever is not gets `Goodbye` `noStorage` at once, also while their ticket is looked up. No new match begins, and whoever seeks one goes on seeking. Results queue |
+
+**Before the first `Welcome`** the client gives up 10 s after it began to connect. So the gate waits 5 s from the connection at the most (`helloSeconds`), and says `noStorage` if it was the look-up that took so long, also when `awayMs` is 0.
 
 No request is ever dropped. More than `mostOpen` at once are an alarm in the log. **At its end** the server says goodbye to everybody, lets nobody in and goes on stepping until nothing is open, `stopMs` at the most.
-Then each change that has no answer is a line "not saved" in the log.
+Then each change that has no answer is a line "not known to be saved" in the log: the answer may be all that is missing.
+**If nothing can be saved any more** (another server has the database, or it refuses a number for this start), the server ends by itself, with the same goodbye and the same lines, and the exit code 1.
+A name whose account the database refuses is turned away with `noStorage`, and is asked for again at the next login.
 Large and small letters make the same name: "erna" is Erna's account, and the name stays as it was first written.
 
 | Data | When it is safe | On a crash you lose |
@@ -260,9 +264,15 @@ The page is [PLANS §31](docs/PLANS.md#31-page-batch-1-saving-agreed-on-23-decem
 - **`server.characters.tables`** is `Records` in SQL. The first statement of every transaction checks that this run is still the newest. The receipt is written in the same transaction as what it stands for,
   so a change that is sent again after a lost answer writes nothing. `Memory` is only for tests, and both kinds pass the same ones (`server/test`, `records.d`).
 - **One server at a time:** the connection holds an advisory lock for as long as it lives. A second server says so and stops. After a lost connection the lock is taken again before anything is written.
+  Without work the store asks each second whether its connection lives (`watchMs`), so a restart of PostgreSQL is noticed and the lock taken again. If the old connection still has it, since PostgreSQL has not noticed a silent line, our own old session is ended first.
+  - *Guaranteed:* only the connection with the lock writes, and a run that is not the newest writes nothing. Two servers never both write.
+  - *Not guaranteed:* that the first server keeps the database. PostgreSQL forgets the lock when it restarts or the connection is lost, and until ours is back, a second or a few, another server can take it. Then the first notices
+    when the other has its number, and ends. What it had not saved is in its log. And after a crash of the server's machine on another host PostgreSQL may keep the lock until its own keepalive ends the connection, two hours by default: a new start says so and stops.
 - **The schema** is `server/schema`, built into the program. At the start, under the lock, missing steps run, each in one transaction with its checksum in `schema_steps`. A file that has been used is never edited.
   A changed one, or a database that is newer than the program, stops the server with a clear line.
 - **Limits:** a statement 5 s, a lock 2 s, and 10 s for a transaction in which nothing happens. PostgreSQL 16 has no limit for a whole transaction; 17 has.
+  A line that goes silent without closing says nothing of these, so we count too, on local sockets and TCP alike: 5 s to connect (`connectMs`) and 7 s for an answer (`answerMs`, `store.database`). Then the connection counts as lost.
+  Libpq is called without waiting for that. Only its search for the name of a host has no limit: give an address (`hostaddr`).
 - **Backups by hand:** `server/schema/backup.sh FILE`, and `restore.sh FILE NAME`, which makes a new database and touches no other.
 
 Not built: a pool of connections, a timer for backups, item transactions, epochs for each character.

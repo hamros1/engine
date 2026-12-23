@@ -1,6 +1,9 @@
-/// One connection to PostgreSQL. Every call waits, so it belongs on the thread of a Store. Only one thread at a time may use it.
+/// One connection to PostgreSQL. Every call waits, but never for longer than our own limits, so it belongs on the thread of a Store. Only one thread at a
+/// time may use it.
 module engine.store.database;
 
+import core.time : Duration, MonoTime, msecs;
+import engine.platform.sockets : awaitSocket;
 import engine.store.libpq;
 import std.algorithm : startsWith;
 import std.conv : text, to;
@@ -55,6 +58,10 @@ struct Rows
 /// The limits of a connection. Agreed in docs/PLANS.md, section 31.
 package enum statementMs = 5000, lockMs = 2000, transactionMs = 10_000;
 
+/// Ours, for a line that has gone silent, on which PostgreSQL's limits say nothing: to connect, and to hear the whole answer to what was sent. The second is
+/// longer than statementMs, so that PostgreSQL speaks first when the line is well.
+enum connectMs = 5000, answerMs = 7000;
+
 final class Database
 {
     private PGconn* link;
@@ -68,8 +75,16 @@ final class Database
             " -c client_min_messages=warning");
         const(char)*[5] names = ["dbname", "options", "client_encoding", "dbname", null];
         const(char)*[5] values = [address.where.toStringz, options.toStringz, "UTF8", address.name.length ? address.name.toStringz : null, null];     // null leaves out
-        link = PQconnectdbParams(names.ptr, values.ptr, 1);
-        if (!link || PQstatus(link) != connectionOk)
+        const until = MonoTime.currTime + connectMs.msecs;
+        link = PQconnectStartParams(names.ptr, values.ptr, 1);
+        int next = link && PQstatus(link) != connectionBad ? pollWriting : 0;
+        while (next == pollReading || next == pollWriting)
+        {
+            await(next == pollReading, next == pollWriting, until, "no connection");
+            next = PQconnectPoll(link);
+        }
+        // from here on not even its end waits for the line
+        if (next != pollOk || PQsetnonblocking(link, 1) != 0)
         {
             const why = link ? PQerrorMessage(link).fromStringz.strip.idup : "no memory";
             close();
@@ -104,7 +119,7 @@ final class Database
     void script(string sql)
     {
         about(sql, false);
-        taken(PQexec(link, sql.toStringz));
+        taken(answer(PQsendQuery(link, sql.toStringz)));
         about(sql, true);
     }
 
@@ -117,17 +132,25 @@ final class Database
         catch (Exception problem)
         {
             if (PQstatus(link) == connectionOk)
-                PQclear(PQexec(link, "rollback"));
+                try
+                    PQclear(answer(PQsendQuery(link, "rollback")));
+                catch (StoreException) {}       // the line is closed now, and PostgreSQL rolls back by itself
             throw problem;
         }
         const sql = "commit";
         about(sql, false);
-        auto result = PQexec(link, sql.toStringz);
+        auto result = answer(PQsendQuery(link, sql.toStringz));
         const did = result ? PQcmdStatus(result).fromStringz.idup : "";
         taken(result);
         if (did != "COMMIT")
             throw new StoreException(Trouble.refused, "the transaction had failed before its end");
         about(sql, true);
+    }
+
+    /// Throws when the connection is gone. No Tap hears of it.
+    void ping()
+    {
+        taken(answer(PQsendQuery(link, "select 1")));
     }
 
     /// For as long as this connection lives nobody else gets the lock of this name in this database.
@@ -146,9 +169,52 @@ final class Database
                 throw new StoreException(Trouble.refused, "a value has a zero in it, which PostgreSQL cannot keep");
         about(sql, false);
         const pointers = values.map!(value => value.toStringz).array;
-        auto rows = taken(PQexecParams(link, sql.toStringz, cast(int) values.length, null, pointers.ptr, null, null, 0));
+        auto rows = taken(answer(PQsendQueryParams(link, sql.toStringz, cast(int) values.length, null, pointers.ptr, null, null, 0)));
         about(sql, true);
         return rows;
+    }
+
+    /// To what was just sent: the first error, or else the last result. Null when nothing could be sent.
+    private PGresult* answer(int sent)
+    {
+        if (!sent)
+            return null;
+        const until = MonoTime.currTime + answerMs.msecs;
+        PGresult* result;
+        scope (failure)
+            PQclear(result);
+        while (PQflush(link) == 1)
+        {
+            await(true, true, until, "no answer");
+            if (!PQconsumeInput(link))
+                break;
+        }
+        for (;;)
+        {
+            while (PQisBusy(link))
+            {
+                await(true, false, until, "no answer");
+                if (!PQconsumeInput(link))
+                    break;                      // the next result says what is wrong
+            }
+            auto next = PQgetResult(link);
+            if (!next)
+                return result;
+            const isFirstError = result && PQresultStatus(result) != commandOk && PQresultStatus(result) != tuplesOk;
+            PQclear(isFirstError ? next : result);
+            if (!isFirstError)
+                result = next;
+        }
+    }
+
+    /// Closes the connection when nothing comes until then.
+    private void await(bool toRead, bool toWrite, MonoTime until, string what)
+    {
+        const left = until - MonoTime.currTime;
+        if (left > Duration.zero && awaitSocket(PQsocket(link), toRead, toWrite, left))
+            return;
+        close();
+        throw new StoreException(Trouble.lost, text(what, " in time"));
     }
 
     /// Copies what is in it, frees it, and throws what went wrong.

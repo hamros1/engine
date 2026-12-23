@@ -9,5 +9,9 @@
         "engine-core": {"path": "../core"},
         "engine-platform": {"path": "../platform"}
     },
-    "libs": ["pq"]
+    "libs": ["pq"],
+    "configurations": [
+        {"name": "library"},
+        {"name": "unittest", "sourcePaths": ["source", "test"], "importPaths": ["source", "test"]}
+    ]
 }

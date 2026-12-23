@@ -8,7 +8,7 @@ import engine.core.table : Key, Table;
 {
     @Key uint id;
     uint slowMs;                    /// the oldest open request is so old: a line in the log. 0: never
-    uint awayMs;                    /// so old: who logs in is told that the server cannot save, and no match begins. 0: never
+    uint awayMs;                    /// so old: who logs in is told at once that the server cannot save, and no match begins. 0: never
     uint stopMs;                    /// at its end the server goes on saving for so long at the most
     uint mostOpen;                  /// more open requests at once are an alarm. 0: never
 }

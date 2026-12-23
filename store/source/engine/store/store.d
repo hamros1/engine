@@ -8,7 +8,8 @@ import engine.store.database;
 import std.algorithm : min;
 
 /// Does jobs in their order. When the connection is lost it is made again, and the job that was under way is done again from its beginning, and then those
-/// behind it. So a job must be harmless when it is done twice.
+/// behind it. So a job must be harmless when it is done twice. Without a job it asks now and then whether the connection still lives, so that a lock that went
+/// with it is taken again, or somebody else is noticed who has it now.
 final class Store(Job, Done)
 {
     private const Address address;
@@ -18,6 +19,7 @@ final class Store(Job, Done)
     private Log log;                /// also from the other thread
     private Database database;      /// belongs to the other thread from the first job on, until that has ended
     private Worker!(Job, Done) worker;
+    private bool failed;            /// the last try. On the other thread
 
     /// Connects here and now, and throws if that is not possible. Prepare is called on every new connection, before any job. What it or a job throws is tried
     /// again when the trouble is lost or busy. Anything else ends the store and comes out of take.
@@ -29,7 +31,7 @@ final class Store(Job, Done)
         this.log = log;
         this.tap = tap;
         connect();
-        worker = new Worker!(Job, Done)(&work);
+        worker = new Worker!(Job, Done)(&work, &watch, watchMs.msecs);
     }
 
     void give(Job job)
@@ -42,10 +44,17 @@ final class Store(Job, Done)
         return worker.take(done);
     }
 
-    /// Jobs that are not done are dropped. Waits for the one under way, but no longer than one statement may take, and says whether it is over.
+    /// Throws what take would throw now, also when there is nothing to take.
+    void check()
+    {
+        worker.check();
+    }
+
+    /// Jobs that are not done are dropped. Waits for the one under way, but no longer than one answer may take, and says whether it is over. If not, nobody knows
+    /// what became of that job.
     bool close()
     {
-        if (!worker.end(statementMs.msecs))
+        if (!worker.end(answerMs.msecs))
             return false;
         disconnect();
         return true;
@@ -69,31 +78,69 @@ final class Store(Job, Done)
     private Done work(Job one)
     {
         Backoff backoff;
-        bool failed;
         for (;;)
             try
             {
                 if (!database)
                     connect();
                 auto done = job(database, one);
-                if (failed)
-                    log.info!"the database answers again"();
+                works();
                 return done;
             }
             catch (StoreException problem)
             {
-                if (problem.trouble == Trouble.lost)
-                    disconnect();
-                else if (problem.trouble != Trouble.busy)
-                    throw problem;
-                if (!failed)
-                    log.warning!"the database: %s"(problem.msg);
-                failed = true;
+                bear(problem);
                 if (!worker.pause(backoff.next))
                     throw problem;              // the server ends
             }
     }
+
+    /// Nothing is to be done. One try to connect again, and the next one the next time.
+    private void watch()
+    {
+        try
+        {
+            if (database)
+                try
+                {
+                    database.ping();
+                    return works();
+                }
+                catch (StoreException problem)
+                {
+                    bear(problem);
+                    if (database)
+                        return;                 // busy
+                }
+            connect();
+            works();
+        }
+        catch (StoreException problem)
+            bear(problem);
+    }
+
+    private void works()
+    {
+        if (failed)
+            log.info!"the database answers again"();
+        failed = false;
+    }
+
+    /// Throws it when trying again would not help.
+    private void bear(StoreException problem)
+    {
+        if (problem.trouble == Trouble.lost)
+            disconnect();
+        else if (problem.trouble != Trouble.busy)
+            throw problem;
+        if (!failed)
+            log.warning!"the database: %s"(problem.msg);
+        failed = true;
+    }
 }
+
+/// So long without a job, and it asks whether the connection lives. Ours.
+private enum watchMs = 1000;
 
 /// 0.25 s, doubling to 5 (docs/PLANS.md, section 31).
 private struct Backoff

@@ -60,7 +60,7 @@ int main(string[] arguments)
     const log = Log(line => writeLine(line), "server");
     try
         return serve(port, new Tables(Address(where), log.named("store")), log);
-    catch (StoreException problem)      // it cannot begin, or another server has taken over
+    catch (StoreException problem)      // it cannot begin
         log.error!"the server ends: %s"(problem.msg);
     return 1;
 }
@@ -70,7 +70,8 @@ private int serve(ushort port, Tables tables, const Log log)
     import core.atomic : atomicLoad;
 
     scope (exit)
-        tables.close();
+        if (!tables.close())
+            log.error!"the database did not end in time what it was at. Nobody knows whether that is saved"();
     auto house = new House(port, developmentIdentity("local/server"), unpredictableSeed!ulong, Content.chosen("."), tables, log);
     signal(SIGINT, &end);
     signal(SIGTERM, &end);
@@ -107,5 +108,5 @@ private int serve(ushort port, Tables tables, const Log log)
         if (rest > 0)
             Thread.sleep((cast(long)(rest * 1e6)).usecs);
     }
-    return 0;
+    return house.hasFailed ? 1 : 0;
 }

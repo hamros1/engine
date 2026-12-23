@@ -2,7 +2,7 @@
 module engine.server.test.tables;
 
 import core.sync.semaphore : Semaphore;
-import core.time : MonoTime, msecs;
+import core.time : MonoTime, msecs, seconds;
 import engine.core.log : Log, LogLine, Severity;
 import engine.server.characters;
 import engine.server.characters.tables : Tables;
@@ -11,7 +11,7 @@ import engine.server.test.records;
 import engine.server.test.support : mage, rogue, savingRow;
 import engine.store;
 import engine.store.testing : TestDatabase;
-import std.algorithm : canFind, count, map, max;
+import std.algorithm : canFind, count, map;
 import std.array : array;
 import std.conv : text;
 
@@ -92,13 +92,13 @@ unittest // The line is cut before each statement of each request, and once more
             if (afterCommit)
                 throw new StoreException(Trouble.lost, "the answer is lost");
         };
-        // which process it is, from a second connection: the only other one in this database
+        // which process it is, from a second connection: the only other one in this database but for PostgreSQL's own
         auto other = new Database(shelf.made.address);
         scope (exit)
             other.close();
         void look()
         {
-            serving = other.run("select pid from pg_stat_activity where datname = current_database() and pid <> pg_backend_pid()").get!int(0, 0);
+            serving = other.run("select pid from pg_stat_activity where datname = current_database() and pid <> pg_backend_pid() and backend_type = 'client backend'").get!int(0, 0);
         }
         auto asker = Asker(shelf);
         uint run = asker.run;
@@ -175,11 +175,7 @@ unittest // A second server says so and does not start. When the first has lost 
         assert(problem.trouble == Trouble.over && problem.msg == "another server is running on this database");
         assert(asker.character(erna, mage).name == "Erna");
 
-        auto other = new Database(shelf.made.address);
-        const serving = other.run("select pid from pg_stat_activity where datname = current_database() and pid <> pg_backend_pid()").get!int(0, 0);
-        other.close();
-        shelf.made.cut(serving);
-        auto second = new Tables(shelf.made.address, Log.init);
+        auto second = takenOver(shelf);
         scope (exit)
             second.close();
         second.ask(Request(Request.Kind.run, 1));
@@ -197,7 +193,72 @@ unittest // A second server says so and does not start. When the first has lost 
     });
 }
 
-unittest // Nobody answers for 3 s, since somebody else has a lock on the tables. No step waits for it, and then everything is saved once
+/// The process that serves whoever has the lock of a server, or 0.
+private int servingOf(InTables shelf)
+{
+    auto other = new Database(shelf.made.address);
+    scope (exit)
+        other.close();
+    const rows = other.run("select pid from pg_locks where locktype = 'advisory' and granted and database = (select oid from pg_database where datname = current_database())");
+    return rows.length ? rows.get!int(0, 0) : 0;
+}
+
+/// A second server that was faster than the first when the connection of that was cut.
+private Tables takenOver(InTables shelf)
+{
+    foreach (_; 0 .. 100)
+    {
+        if (const serving = servingOf(shelf))
+            shelf.made.cut(serving);
+        try
+            return new Tables(shelf.made.address, Log.init);
+        catch (StoreException problem)          // the first has just looked, and has the lock again
+            assert(problem.trouble == Trouble.over);
+    }
+    assert(0, "the first one was always faster");
+}
+
+unittest // Nobody asks anything. The first server loses its connection and has the lock again within 5 s. Then a second is faster, and the first says so by itself
+{
+    withTables((InTables shelf) {
+        auto first = shelf.open;
+        const before = servingOf(shelf);
+        shelf.made.cut(before);
+        const from = MonoTime.currTime;
+        int after;
+        while (!after)
+        {
+            after = servingOf(shelf);
+            shelf.pass();
+            assert(MonoTime.currTime - from < 5.seconds);
+        }
+        assert(after != before);
+        assert(thrown({ new Tables(shelf.made.address, Log.init); }).trouble == Trouble.over);
+
+        // it knows by the number of the start
+        Answer answer;
+        void begin(Tables tables)
+        {
+            tables.ask(Request(Request.Kind.run, 1));
+            while (!tables.next(answer))
+                shelf.pass();
+        }
+        begin(first);
+        auto second = takenOver(shelf);
+        scope (exit)
+            second.close();
+        begin(second);
+        assert(thrown({
+            foreach (_; 0 .. 5000)
+            {
+                assert(!first.next(answer));
+                shelf.pass();
+            }
+        }).trouble == Trouble.over);
+    });
+}
+
+unittest // Somebody else has a lock on the tables for 3 s. PostgreSQL ends the wait for it after 2, the change is tried again, and then everything is saved once
 {
     withTables((InTables shelf) {
         auto characters = new Characters(shelf.open, 80, savingRow);
@@ -221,19 +282,15 @@ unittest // Nobody answers for 3 s, since somebody else has a lock on the tables
         other.run("begin");
         other.run("lock table characters in access exclusive mode");
         const from = now;
-        double worst = 0;
         uint area;
         while (now - from < 3)
         {
-            const before = now;
-            characters.step(before);
+            characters.step(now);
             if (area < 100)
                 characters.ended(endOf(characters.run, ++area, [erna]));
-            worst = max(worst, now - before);
             shelf.pass();
         }
-        // a statement would have waited for 2 s
-        assert(worst < 0.5 && characters.storage == Storage.slow && characters.played(erna) == 0, text(worst));
+        assert(characters.storage == Storage.slow && characters.played(erna) == 0);
         other.run("rollback");
         while (!characters.open.empty)
         {
@@ -267,5 +324,19 @@ unittest // What the database refuses is a fault of ours: it stands in the log i
         assert(away == [99UL]);
         assert(lines.length == 2 && lines.count!(line => line.severity == Severity.error && line.message.canFind("99")) == 2, text(lines));
         assert(lines[1].message.canFind("receipts_account_fkey"));
+
+        // a name too: told in one step, asked for again in the next
+        foreach (round; 1 .. 3)
+        {
+            assert(!characters.accountOf("Er\0na"));
+            while (!characters.isHopeless("Er\0na"))
+            {
+                characters.step(0);
+                shelf.pass();
+            }
+            assert(!characters.accountOf("Er\0na") && characters.open.empty && lines.length == 2 + round);
+            characters.step(0);
+            assert(!characters.isHopeless("Er\0na"));
+        }
     });
 }

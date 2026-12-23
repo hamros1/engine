@@ -91,12 +91,12 @@ hung and wakes up is refused. After a broken line it must take the lock again be
 |---|---|---|---|
 | well | | Everything | |
 | slow | 2 s | Fights, walking, talking, going between areas (all from memory) | Nothing. A line in the log, and an alarm above 1,000 open changes. None is ever dropped |
-| away | 10 s | The same. Ends of matches and missions queue, and the player reads "Your reward is on its way" | New missions, new matches, changes of clan and looks, logins of people who are not in memory. They wait 10 s and then get `Goodbye` `noStorage` |
+| away | 10 s | The same. Ends of matches and missions queue, and the player reads "Your reward is on its way" | New missions, new matches, changes of clan and looks, logins of people who are not in memory. They get `Goodbye` `noStorage`, the first ones after 5 s and then at once |
 
 The thread connects again after 0.25 s, doubling to 5 s, and sends the open changes again in their order. **What can be lost:** if the database is away *and* the server dies, the ends that were waiting. Nobody was told that they had
 them, and no new mission could begin after 10 s. A second journal on our own disk would save these few too, but it is a second truth to keep right. Not now.
 **A change that the database refuses for a reason we did not foresee** is a fault of ours. It is written to the log in full, answered "failed", and does not block those behind it. A name that is taken is no fault: "name taken".
-**Stopping:** no new players, then step until nothing is open, 30 s at most, then the log says what was not saved.
+**Stopping:** no new players, then step until nothing is open, 30 s at most, then the log says what is not known to be saved.
 
 ### Accounts and logging in
 1. **Now (steps 1 to 9):** the ticket stays `NAME/CLASS`, and the server stays on 127.0.0.1. But the *number* of the account comes from `characters`, by name, instead of from a hash. The class in the ticket becomes "the class I play now".

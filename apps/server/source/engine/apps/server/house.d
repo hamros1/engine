@@ -20,6 +20,7 @@ import engine.server.computers : Opponent;
 import engine.server.gate : Admission, Gate, GateRules;
 import engine.server.people : PeopleTables;
 import engine.server.whereabouts : Whereabouts;
+import engine.store : StoreException;
 import std.algorithm : all, any, countUntil, find, findSplit, map;
 import std.array : array, empty;
 import std.ascii : isAlpha;
@@ -94,7 +95,7 @@ final class House
     private const SavingDef saving;
     private const Log log;
     private double now = 0, closedAt;       /// closedAt is not a number until then
-    private bool over;
+    private bool over, failed;
 
     /// Only this machine can connect, since the tickets prove nothing.
     this(ushort port, TlsIdentity identity, ulong seed, const Content content, Records records, const Log log = Log.init)
@@ -107,8 +108,7 @@ final class House
         classes = content.namesIn("classes");
         tables = rows;
         listener = new TlsListener(Endpoint("127.0.0.1", port), identity, gateAlpn);
-        GateRules gateRules = {lookUpSeconds: saving.awayMs / 1000.0};
-        gate = new Gate(gateRules, &check);
+        gate = new Gate(GateRules.init, &check);
         characters = new Characters(records, highest, saving, log);
         everybody = new Whereabouts(new AreaMaker(new Rules(rows), cast(uint) stableHash(all), plans, seed, opponentsOf(content.load!MindTables, new Rules(rows))), characters);
     }
@@ -134,14 +134,23 @@ final class House
         this.now = now;
         while (auto link = listener.receive())
             gate.connected(link);
-        everybody.step(gate, gate.poll(now, &everybody.tickOf), now);
+        const events = gate.poll(now, &everybody.tickOf);
+        if (!failed)
+            try
+                everybody.step(gate, events, now);
+            catch (StoreException problem)      // nothing can be saved any more, so nobody plays on
+            {
+                log.error!"the server ends: %s"(problem.msg);
+                failed = true;
+                close();
+            }
         gate.flush();
         if (!over && mayEnd)
         {
             over = true;
             foreach (request; characters.open)
                 if (const loss = lossOf(request))
-                    log.error!"not saved: %s"(loss);
+                    log.error!"not known to be saved: %s"(loss);
         }
     }
 
@@ -150,19 +159,26 @@ final class House
     {
         gate.close();
         listener.close();
-        closedAt = now;
+        if (!(closedAt <= now))
+            closedAt = now;
     }
 
-    /// After close: everything is saved, or stopMs have passed. What was not saved is in the log.
+    /// After close: everything is saved, or stopMs have passed. Each change without an answer is in the log: it may be saved or not.
     bool isOver() const
     {
         return over;
     }
 
+    /// It ends by itself, since nothing can be saved any more.
+    bool hasFailed() const
+    {
+        return failed;
+    }
+
     private bool mayEnd() const
     {
         const since = now - closedAt;       // before close it compares as false
-        return since >= lastWords && (characters.open.empty || since * 1000 >= saving.stopMs);
+        return since >= lastWords && (failed || characters.open.empty || since * 1000 >= saving.stopMs);
     }
 
     /// NAME/CLASS, such as Erna/mage, with a class from classes.txt. Whoever gives the same name is the same account.
@@ -173,13 +189,6 @@ final class House
         if (parts[0].length < 2 || parts[0].length > 12 || !(cast(const(ubyte)[]) parts[0]).all!(letter => isAlpha(letter)) || class_ < 0
             || !mayBeChosen(tables, tables.classes[class_].id))
             return Admission(false, 0, RefusedReason.badTicket);
-        const account = characters.accountOf(parts[0]);
-        if (!account)
-        {
-            Admission later = {later: true};
-            return later;
-        }
-        characters.plays(account, tables.classes[class_].id);
-        return Admission(true, account);
+        return everybody.admission(parts[0], tables.classes[class_].id);
     }
 }
