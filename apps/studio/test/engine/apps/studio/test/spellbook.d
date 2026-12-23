@@ -54,7 +54,7 @@ unittest // From the book to an empty place. The key belongs to the place, the o
         t.drag(entry(0), slot(11));
         assert(t.fight.bar[0].spell == shard && t.fight.bar[11].spell == shard && !t.fight.display.carried.what.spell);
         assert(kept == "living_weapon_caster = living_weapon_shard, living_weapon_infest, living_weapon_beam, living_weapon_burst, living_weapon_pin, "
-            ~ "living_weapon_harden, living_weapon_caster_lunge, living_weapon_open_core, living_weapon_break_free, living_weapon_tether, -, living_weapon_shard, living_weapon_split_off, -, -, living_weapon_burrow" ~ ", -".replicate(8) ~ "\n");
+            ~ "living_weapon_harden, living_weapon_caster_lunge, living_weapon_open_core, living_weapon_break_free, living_weapon_tether, -, living_weapon_shard, living_weapon_split_off, -, -, living_weapon_burrow" ~ ", -".replicate(32) ~ "\n");
         t.tap(Key.tab);
         t.run(3);
         assert(t.growths == 4);
@@ -127,7 +127,7 @@ unittest // Escape empties the pointer, then closes the book, then clears the ta
     t.tap(Key.escape);
     assert(!t.fight.screen.hasTarget);
     t.tap(Key.escape);
-    t.click([800, 450 - 74 * unit]);
+    t.click([800, 450 - 91 * unit]);
     assert(open);
     t.tap(Key.p);
     assert(!open);

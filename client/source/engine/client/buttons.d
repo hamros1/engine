@@ -8,7 +8,7 @@ import engine.scene.flat : FlatVertex, Quad;
 import engine.scene.frame : AssetId;
 import engine.ui.ui : Ui, WidgetId;
 import engine.ui.wrap : cutText;
-import engine.uimodel.views : barRow, SlotView, AuraView;
+import engine.uimodel.views : barRow, firstBar, SlotView, AuraView;
 import std.algorithm : clamp, max, min;
 import std.conv : text;
 import std.math : ceil, round, sin;
@@ -54,7 +54,10 @@ package struct Button
     void create(Ui ui, WidgetId bar, size_t i)
     {
         root = ui.create("actionButton", bar);
-        ui[root].offset = Vec2(i % barRow * 46, i / barRow * 46);
+        if (i < firstBar)
+            ui[root].offset = Vec2(i % barRow * 46, i / barRow * 46);
+        else                                // down the edge, the third row outermost, as WoW's two bars on the right
+            ui[root].offset = Vec2(i / barRow == 2 ? 46 : 0, (barRow - 1 - i % barRow) * 46);
         icon = ui.part(root, "icon");
         seed = cast(uint) i * 1009 + 5;
     }

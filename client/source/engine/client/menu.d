@@ -13,7 +13,7 @@ import std.array : replace;
 
 final class Menu
 {
-    private enum Does : ubyte { spellbook, talents, macros, keys, move, leave, reset, unbind, okay, cancel, field }
+    private enum Does : ubyte { spellbook, talents, macros, keys, move, secondBar, leave, reset, unbind, okay, cancel, field }
 
     private struct Option
     {
@@ -23,6 +23,8 @@ final class Menu
     }
 
     void delegate(string) store;    /// takes the player's own keys when they are to be kept
+    void delegate(bool) keepSecondBar;      /// takes whether it is on, when that changes
+    bool secondBar;                 /// the player has the second action bar on
     bool leaves;                    /// the player wants out
     private Bindings bindings;
     private SpellBook book;
@@ -45,6 +47,7 @@ final class Menu
         this.book = book;
         this.bindings = bindings;
         store = (text) {};
+        keepSecondBar = (on) {};
         menu = ui.create("menu");
         keys = ui.create("keys");
         press = ui.part(keys, "press");
@@ -53,13 +56,13 @@ final class Menu
         pressText = ui[press].text.idup;
         lostText = ui[lost].text.idup;
         options = [option(ui, ui.part(menu, "spellbook"), Does.spellbook), option(ui, ui.part(menu, "talents"), Does.talents), option(ui, ui.part(menu, "macros"), Does.macros),
-            option(ui, ui.part(menu, "keys"), Does.keys), option(ui, ui.part(menu, "move"), Does.move), option(ui, ui.part(menu, "leave"), Does.leave),
+            option(ui, ui.part(menu, "keys"), Does.keys), option(ui, ui.part(menu, "move"), Does.move), option(ui, ui.part(menu, "secondBar"), Does.secondBar), option(ui, ui.part(menu, "leave"), Does.leave),
             option(ui, ui.part(keys, "reset"), Does.reset), option(ui, ui.part(keys, "unbind"), Does.unbind),
             option(ui, ui.part(keys, "okay"), Does.okay), option(ui, ui.part(keys, "cancel"), Does.cancel)];
         foreach (i, ref command; bindings.commands)
         {
             const row = ui.create("keyRow", keys);
-            enum perColumn = 25;                // ours: two columns, for all to fit
+            enum perColumn = 25;                // ours: three columns, for all to fit
             ui[row].offset = ui[row].offset + Vec2(i / perColumn * (ui[row].size.x + 16), i % perColumn * -ui[row].size.y);
             ui[ui.part(row, "title")].text = command.title;
             foreach (place, name; ["first", "second"])
@@ -176,6 +179,10 @@ final class Menu
             close(ui);
             places.open(ui, true);
             break;
+        case Does.secondBar:                // the menu stays, to see it come and go
+            secondBar = !secondBar;
+            keepSecondBar(secondBar);
+            break;
         case Does.leave:
             leaves = true;
             break;
@@ -220,7 +227,7 @@ final class Menu
                 ui[one.label].text = label.length ? label : ui[ui.part(keys, "none")].text;
             }
             const dead = field ? !bindings.at(one.command, one.place) : one.does == Does.unbind && selected == nobody;
-            ui[one.label].colour = colours[i == selected ? 1 : dead ? 2 : 0];
+            ui[one.label].colour = colours[i == selected || one.does == Does.secondBar && secondBar ? 1 : dead ? 2 : 0];
             ui[one.light].shown = i == selected || ui.contains(one.root, pointer);
         }
     }

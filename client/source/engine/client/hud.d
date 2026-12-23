@@ -85,6 +85,7 @@ final class Hud
     private OtherFrame target, focus;
     private Members friends, enemies;
     private Button[barPlaces] buttons;
+    private WidgetId secondRoot;
     private WidgetId combo;
     private WidgetId[2] hit;                /// plain and critical
     private Aura[] playerAuras;
@@ -129,16 +130,17 @@ final class Hud
         ownControls = ControlMarks(ui.part(player.root, "controls"));
         combo = ui.create("combo", target.root);
         const bar = ui.create("actionBar");
+        secondRoot = ui.create("secondBar");
         bottomWidth = 2 * abs(ui[player.root].offset.x) + ui[player.root].size.x;
         foreach (i, ref button; buttons)
-            button.create(ui, bar, i);
+            button.create(ui, i < firstBar ? bar : secondRoot, i);
         errors = ErrorLines(ui);
         book = new SpellBook(ui);
         macros = new MacroWindow(ui, new Macros);
         talents = new TalentWindow(ui);
         recap = new RecapWindow(ui);
-        places = new Places(ui, ["player", "target", "focus", "castBar", "actionBar", "friends", "enemies", "sides"],
-            [player.root, target.root, place, ownCast.root, bar, friends.root, enemies.root, sides.root]);
+        places = new Places(ui, ["player", "target", "focus", "castBar", "actionBar", "secondBar", "friends", "enemies", "sides"],
+            [player.root, target.root, place, ownCast.root, bar, secondRoot, friends.root, enemies.root, sides.root]);
         menu = new Menu(ui, bindings, book, macros, talents, places);
         carried = Carried(ui);
     }
@@ -389,10 +391,11 @@ final class Hud
         ownEffect.show(ui, view.player.important);
         sides.show(view.player.sides, seconds);
         ownControls.show(ui, view.player.controls, controlColours);
+        ui[secondRoot].shown = menu.secondBar;
         foreach (i, ref button; buttons)
         {
-            // The second row is there for whoever has something in it, or carries something to it.
-            button.shows(ui, i < barRow || view.slots[i].there || carried.what);
+            // The second row is there for whoever has something in it, or carries something to it. The second bar is there when it is switched on.
+            button.shows(ui, i < firstBar ? i < barRow || view.slots[i].there || carried.what : menu.secondBar);
             button.show(ui, view.slots[i], seconds, [colour("white"), colour("buttonLacksPower"), colour("buttonUnusable"),
                 colour("buttonTooFar"), colour("grey"), colour("error")]);
         }

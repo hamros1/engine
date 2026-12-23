@@ -396,6 +396,18 @@ point = bottom
 offset = 0, 18
 text = Action bar
 
+# Two rows down the right edge, for whoever switches it on. Ours, near WoW's two bars there
+[secondBar_root]
+screen = secondBar
+name = root
+kind = frame
+strata = medium
+hidden = true
+size = 88, 548
+point = right
+offset = -6, 0
+text = Second action bar
+
 [actionButton_root]
 screen = actionButton
 name = root
@@ -949,7 +961,7 @@ kind = frame
 strata = dialog
 hidden = true
 clickable = true
-size = 195, 256
+size = 195, 290
 point = center
 
 [menu_edge]
@@ -1025,13 +1037,22 @@ point = top
 offset = 0, -178
 text = Move the interface
 
+[menu_secondBar]
+screen = menu
+name = secondBar
+kind = frame
+size = 144, 24
+point = top
+offset = 0, -212
+text = Second action bar
+
 [menu_leave]
 screen = menu
 name = leave
 kind = frame
 size = 144, 24
 point = top
-offset = 0, -212
+offset = 0, -246
 text = Leave
 
 [keys_root]
@@ -1041,7 +1062,7 @@ kind = frame
 strata = dialog
 hidden = true
 clickable = true
-size = 1108, 620
+size = 1266, 620
 point = center
 
 [keys_edge]
@@ -1153,9 +1174,9 @@ screen = keyRow
 name = root
 kind = frame
 strata = dialog
-size = 532, 20
+size = 402, 20
 point = top
-offset = -274, -42
+offset = -418, -42
 
 [keyRow_title]
 screen = keyRow
@@ -1170,15 +1191,15 @@ side = left
 screen = keyRow
 name = first
 kind = frame
-size = 150, 18
+size = 110, 18
 point = right
-offset = -156, 0
+offset = -116, 0
 
 [keyRow_second]
 screen = keyRow
 name = second
 kind = frame
-size = 150, 18
+size = 110, 18
 point = right
 
 [option_root]
