@@ -85,3 +85,8 @@ font = fonts/frizqt__.ttf
 height = 12
 shadow = 1, -1
 colour = white
+
+[talk]   # ours, black on paper
+font = fonts/frizqt__.ttf
+height = 17
+colour = white

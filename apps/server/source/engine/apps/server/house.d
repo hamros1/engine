@@ -11,6 +11,7 @@ import engine.protocol.messages : RefusedReason;
 import engine.server.areamaker : AreaMaker, Character;
 import engine.server.arearows : AreaPlan, AreaTables;
 import engine.server.gate : Admission, Gate, GateRules;
+import engine.server.people : PeopleTables;
 import engine.server.whereabouts : Whereabouts;
 import std.algorithm : all, countUntil, find, findSplit, map;
 import std.array : array;
@@ -21,13 +22,15 @@ AreaPlan[] plansOf(const Content content, ref string all)
 {
     auto rows = content.load!AreaTables(all);
     const names = content.namesIn("maps");
+    auto lives = content.load!PeopleTables(all);
     AreaPlan[] plans;
     foreach (ref area; rows.areas)
     {
         const map = names[rows.maps.countUntil!(row => row.id == area.map)];
         const places = content.at(map).load!MapTables(all);
-        plans ~= AreaPlan(area, rows.kinds.find!(row => row.id == area.kind)[0], buildCollision(places),
-            area.starts.map!(name => standingAt(places, name)).array);
+        const kind = rows.kinds.find!(row => row.id == area.kind)[0];
+        plans ~= AreaPlan(area, kind, buildCollision(places), area.starts.map!(name => standingAt(places, name)).array,
+            kind.ends ? null : lives.on(area.map, places));
     }
     return plans;
 }

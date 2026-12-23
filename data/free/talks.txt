@@ -1,0 +1,34 @@
+# What the people say, and when. Of those that fit the lowest order is said. The words are in talk_texts. Chosen by us on the night of 22 December 2026 while the user was away.
+# when: always, or newcomer, as long as somebody has not played a match since they came.
+
+[akari_welcome]
+id = 1
+person = akari
+order = 1
+when = newcomer
+
+[akari_back]
+id = 2
+person = akari
+order = 2
+
+[genta_shrine]
+id = 3
+person = genta
+order = 1
+
+[hotaru_lamps]
+id = 4
+person = hotaru
+order = 1
+
+[sayo_newcomer]
+id = 5
+person = sayo
+order = 1
+when = newcomer
+
+[sayo_stalls]
+id = 6
+person = sayo
+order = 2

@@ -291,6 +291,12 @@ psychic_blink
 psychic_float
 importance = 5
 
+[people]            # chosen by us on the night of 22 December 2026 while the user was away, with what they say (data/free/talks.txt)
+akari
+genta
+hotaru
+sayo
+
 [long files]        # longer than 500 lines. They may only shrink
 apps/rehearse/test/engine/apps/rehearse/test/world.d 1746
 net/source/engine/net/tls.d 629

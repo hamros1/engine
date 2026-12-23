@@ -594,6 +594,15 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
   nothing that was aimed at them before hits them now. When it happens is not decided here.
 - **A match still ends** when only one side has somebody living, also when the others have left.
 
+## People whom nobody plays
+
+`people.d`. They are units like all others and get the same commands as a player.
+
+- **Walking:** 2.5 yards a second, WoW's (`walkSpeed`). `Stroll` goes from stop to stop in a straight line and rests at each. If the way takes twice as long as it should and 5 s more, the next stop is tried (ours).
+- **Talking:** within the body's reach and 4 yards more, from middle to middle, and both alive. WoW's client, `CGPlayer_C::HandleOnRightClick`. TrinityCore adds both bodies to it, and the client wins.
+  Whoever is spoken to stands and looks at the speaker for `listenMs` (ours).
+- **What is said:** of the rows that fit, the one with the lowest `order`.
+
 ## Held spells, smoke and what lights (ours, except the channel)
 
 - **`channelled`:** the aura on the target is the whole channel (`channel.d`). It ends when the caster moves, casts, launches something on the global cooldown, is stunned or silenced,

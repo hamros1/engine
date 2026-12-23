@@ -7,6 +7,7 @@ import engine.game.collision : CollisionMap;
 import engine.game.defs : MapId, MatchModeDef, ModeId;
 import engine.game.mapdata : MapDef;
 import engine.game.unit : Body;
+import engine.server.people : PersonPlan;
 import std.conv : text;
 
 alias AreaKindId = Id!"area kind";
@@ -49,12 +50,18 @@ struct AreaPlan
     AreaKindDef kind;
     const CollisionMap map;
     const(Body)[] starts;
+    const(PersonPlan)[] people;             /// only where nobody can win
 
     /// Null, or what is wrong with the rows.
     string problem() const @safe
     {
         if (kind.ends != cast(bool) area.mode)
             return text("area ", area.id.value, kind.ends ? " needs a mode, since its kind ends" : " has a mode, but its kind never ends");
+        if (kind.ends && people.length)
+            return text("area ", area.id.value, " has people in it, but its kind ends");
+        foreach (ref person; people)
+            if (!person.stops.length)
+                return text("the person ", person.def.id.value, " has no stop");
         if (!starts.length || kind.ends && !area.perSide || !kind.sendEvery || kind.sightEnds < kind.sight)
             return text("area ", area.id.value, " needs starts, players, a sight and snapshots");
         return null;

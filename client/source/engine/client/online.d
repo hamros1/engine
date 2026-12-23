@@ -14,10 +14,12 @@ import engine.core.time : ticksPerSecond;
 import engine.game.collision : CollisionMap;
 import engine.game.defs : ClassId, SpellId;
 import engine.game.events : CastFailed, GameEvent;
+import engine.game.people : mayTalk, TalkId;
 import engine.game.rules : isSteered, Rules;
+import engine.game.space : distance;
 import engine.game.step : StartAttack, StopAttack, UseSpell;
 import engine.game.unit : Medium, UnitId;
-import engine.uimodel.views : ScreenView, SeekView;
+import engine.uimodel.views : NameView, ScreenView, SeekView, TalkView;
 import engine.net : Connection, LinkState, NetChannel = Channel, Packet;
 import engine.protocol;
 import wire = engine.protocol.messages;
@@ -168,6 +170,8 @@ final class Online
         if (play.wantsSeek && maySeek)
             seek(!seeks);
         play.wantsSeek = false;
+        speak(play, play.wantsTalk);
+        play.wantsTalk = UnitId.init;
         if (selected)
             send(wire.SetTarget(view.number(play.targeting.target)));
         foreach (ref command; commands)
@@ -182,6 +186,48 @@ final class Online
                 (const ChooseTalent choice) => send(wire.ChooseTalent(choice.talent.value)),
                 (const _) { assert(0); },
             );
+    }
+
+    /// To somebody whom nobody plays. The order is that of the client's HandleOnRightClick: first the distance, then the question.
+    private void speak(Play play, UnitId target)
+    {
+        const number = view.number(target);
+        if (!number || client.world.units[number].kind != wire.UnitKind.creature || !play.world.unit(play.own).alive)
+            return;
+        if (mayTalk(play.world, play.world.unit(play.own), play.world.unit(target)))
+            send(wire.Talk(number));
+        else
+            play.presentation.hud.error("You are too far away");
+    }
+
+    /// Until the player closes it, goes away or dies, or whoever spoke does.
+    private TalkView talkOf(Play play)
+    {
+        auto said = &client.world.talk;
+        auto closed = &play.presentation.hud.talk.closed;
+        if (said.talk)
+        {
+            const who = view.local(said.unit);
+            if (*closed || !who || !mayTalk(play.world, play.world.unit(play.own), play.world.unit(who)))
+                *said = wire.TalkPage.init;
+        }
+        *closed = false;
+        if (!said.talk)
+            return TalkView.init;
+        return TalkView(client.world.units[said.unit].name, play.presentation.looks.textOf(TalkId(said.talk)), view.local(said.unit).value, said.tick);
+    }
+
+    /// Of everybody within 30 yards, ours, but whoever speaks.
+    private NameView[] namesOf(Play play, uint speaker)
+    {
+        NameView[] names;
+        foreach (id, ref unit; client.world.units)
+        {
+            const who = view.local(id);
+            if (who && who != play.own && who.value != speaker && distance(play.world.unit(play.own), play.world.unit(who)) <= 30)
+                names ~= NameView(who.value, unit.name, unit.kind == wire.UnitKind.creature);
+        }
+        return names;
     }
 
     private void attack(UnitId target)
@@ -391,6 +437,9 @@ final class Online
         auto all = play.macroUse.screen((const ref abilities, targets) => play.presentation.models.connected(play.world, play.own, play.targeting.target,
             play.targeting.focus, abilities, play.actions.plates, view.names, client.world.casts.shown, client.nowMs, targets));
         all.seek = SeekView(maySeek, seeks);
+        all.talk = talkOf(play);
+        if (maySeek)
+            all.names = namesOf(play, all.talk.unit);
         return all;
     }
 }

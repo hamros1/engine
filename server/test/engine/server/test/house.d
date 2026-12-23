@@ -10,6 +10,7 @@ import engine.protocol;
 import engine.server.areamaker : AreaMaker, Character;
 import engine.server.arearows : AreaPlan;
 import engine.server.gate;
+import engine.server.people : PersonPlan;
 import engine.server.test.support;
 import engine.server.whereabouts;
 import std.math : PI;
@@ -23,7 +24,7 @@ struct House
     private double*[] clocks;
 
     /// Without a yard everybody goes straight to a match.
-    static House open(GateRules rules = GateRules.init, bool yard = false)
+    static House open(GateRules rules = GateRules.init, bool yard = false, const(PersonPlan)[] people = null)
     {
         House house;
         house.gate = new Gate(rules, (const(ubyte)[] ticket) =>
@@ -31,7 +32,7 @@ struct House
         auto tables = withoutLuck;
         auto rows = areaRows;
         const plan = AreaPlan(rows.areas[0], rows.kinds[0], flatGround, [Body(Vec3(0, 0, 0), 0), Body(Vec3(20, 0, 0), PI)]);
-        const quiet = AreaPlan(rows.areas[1], rows.kinds[1], flatGround, [Body(Vec3(0, 0, 0), 0), Body(Vec3(5, 0, 0), 0)]);
+        const quiet = AreaPlan(rows.areas[1], rows.kinds[1], flatGround, [Body(Vec3(0, 0, 0), 0), Body(Vec3(5, 0, 0), 0)], people);
         house.matches = new Whereabouts(new AreaMaker(new Rules(tables), 8, yard ? [plan, quiet] : [plan], 1), account => Character(account % 2 ? "Erna" : "Bo", account % 2 ? mage : rogue, 80));
         return house;
     }
@@ -78,6 +79,7 @@ struct Guest
     Packet last;
     EnterArea area;                 /// the last one
     SpawnUnit[ushort] units;        /// that are known there
+    TalkPage[] pages;               /// all that was said
     size_t places;                  /// how many others the last snapshot had
 
     void send(T)(const T message)
@@ -113,6 +115,8 @@ struct Guest
                 units = null;
                 send(AreaReady(area.matchId));
             }
+            if (packet.op == Opcode.talkPage)
+                pages ~= decode!TalkPage(packet.body_);
             if (packet.op == Opcode.spawnUnit)
                 units[decode!SpawnUnit(packet.body_).unit] = decode!SpawnUnit(packet.body_);
             if (packet.op == Opcode.removeUnit)

@@ -2,6 +2,7 @@
 
 [movement]
 id = 1
+walkSpeed = 2.5
 runSpeed = 7
 backSpeed = 4.5
 swimSpeed = 4.722

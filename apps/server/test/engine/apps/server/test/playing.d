@@ -64,6 +64,7 @@ private void play(const Content content)
     auto one = Player(house.port, pin, "Erna/mage"), other = Player(house.port, pin, "Bo/rogue"), stranger = Player(house.port, pin, "Eve/queen");
     const clock = Clock.started;
     bool sought, asked;
+    const people = content.namesIn("people").length;        // all of them stand within 100 yards of the first two places
     while (clock.seconds < 5 && !one.got(Opcode.castAnswer))
     {
         house.step(clock.seconds);
@@ -73,7 +74,7 @@ private void play(const Content content)
         if (!sought && one.got(Opcode.snapshot) && other.got(Opcode.snapshot))
         {
             sought = true;
-            assert(house.running == 0 && one.got(Opcode.spawnUnit) == 2 && !one.got(Opcode.matchState));
+            assert(house.running == 0 && one.got(Opcode.spawnUnit) == 2 + people && !one.got(Opcode.matchState));
             one.send(SeekMatch(true));
             other.send(SeekMatch(true));
         }
@@ -84,7 +85,7 @@ private void play(const Content content)
         }
         Thread.sleep(2.msecs);
     }
-    assert(one.got(Opcode.welcome) == 1 && one.got(Opcode.enterArea) == 2 && other.got(Opcode.spawnUnit) >= 3);
+    assert(one.got(Opcode.welcome) == 1 && one.got(Opcode.enterArea) == 2 && other.got(Opcode.spawnUnit) >= 3 + people);
     assert(one.got(Opcode.castAnswer) == 1 && house.running == 1);
     assert(stranger.last.op == Opcode.refused && decode!Refused(stranger.last.body_).reason == RefusedReason.badTicket);
     house.close();

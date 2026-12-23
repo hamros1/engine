@@ -19,3 +19,44 @@ facing = 180
 name = stairs
 position = 19, 1.5, 0
 facing = 0
+
+# Where the people of the village stand and walk
+[keeper]
+name = keeper
+position = -30, 3.2, 0
+facing = 180
+
+[shrine]
+name = shrine
+position = 46.5, -3, 6
+facing = 180
+
+[square]
+name = square
+position = 13, -1, 0
+facing = 180
+
+[bridgeEast]
+name = bridgeEast
+position = -3, 1, 0
+facing = 180
+
+[bridgeWest]
+name = bridgeWest
+position = -20.5, -1, 0
+facing = 180
+
+[lamps]
+name = lamps
+position = -31, -5, 0
+facing = 90
+
+[stallsNorth]
+name = stallsNorth
+position = 8, 6.3, 0
+facing = 90
+
+[stallsSouth]
+name = stallsSouth
+position = 10, -6.2, 0
+facing = 270

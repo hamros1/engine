@@ -53,6 +53,7 @@ final class Play
     private float[2] pressedAt = 0; /// the left button
     private bool mayDrag;           /// since then, and an ability is under it
     package bool wantsSeek;         /// the button was pressed to look for a match, or to stop that
+    package UnitId wantsTalk;       /// was clicked with the right button, and is no enemy
     private bool chose;             /// Only a player selection, including clearing the target.
 
     this(Presentation presentation)
@@ -259,6 +260,8 @@ final class Play
             presentation.hud.pressSeek();
             wantsSeek = true;
         }
+        else if (spot.kind == Spot.Kind.talk)
+            presentation.hud.talk.press();
         else if (spot.kind == Spot.Kind.member)
         {
             if (event.button == MouseButton.left)
@@ -442,6 +445,8 @@ final class Play
             select(found);
         if (button == MouseButton.right && found && hasEnemy)
             give(StartAttack(found));
+        else if (button == MouseButton.right && found != own)
+            wantsTalk = found;
     }
 
     void describe(const ref GameEvent event)

@@ -191,6 +191,12 @@ struct Client
         controls ~= ControlState(m.tick, m.unit, m.groups.dup, m.lockedBy, m.lockedSchools, m.lockedMs);
     }
 
+    @Handles(messageInfoFor!TalkPage.states) void on(in TalkPage m)
+    {
+        mustKnow(m.unit);
+        log ~= "TalkPage";
+    }
+
     @Handles(messageInfoFor!OpenCooldowns.states) void on(in OpenCooldowns m)
     {
         mustKnow(m.unit);

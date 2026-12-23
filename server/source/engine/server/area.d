@@ -14,6 +14,7 @@ import engine.game.world : World;
 import engine.protocol;
 import Wire = engine.protocol.messages;
 import engine.server.observing : Observing;
+import engine.server.people : People, PersonPlan;
 import engine.server.score : Score;
 import engine.server.translate;
 import std.algorithm : all;
@@ -36,6 +37,7 @@ final class Area
     private World world;
     private Observing observing;
     private Score score;
+    private People people;
 
 @safe:
 
@@ -66,6 +68,16 @@ final class Area
         score.enlist(seat.side);
         observing.settle(who, seat);
         return who;
+    }
+
+    /// Somebody whom nobody plays. They stay for as long as the area.
+    void add(const(PersonPlan)* person)
+    {
+        const def = &person.def;
+        const who = world.spawn(def.class_, def.level, 0, person.stops[0]);
+        score.enlist(0);
+        observing.settle(who, Seat(def.name, def.class_, def.level, 0, person.stops[0]), UnitKind.creature);
+        people.add(who, person);
     }
 
     /// For good. Everybody who knows this unit is told at once.
@@ -166,6 +178,14 @@ final class Area
         observing.players[who.place - 1].target = world.at(message.target);
     }
 
+    /// Played: how many matches, since they came.
+    void receive(UnitId who, const Wire.Talk message, uint played)
+    {
+        const person = world.at(message.unit);
+        if (const talk = person ? people.answer(world, who, person, played).value : 0)
+            observing.send(who, TalkPage(now, message.unit, talk));
+    }
+
     /// What there is to send to this player, in this order. Asking empties it.
     Outgoing[] take(UnitId who)
     {
@@ -179,11 +199,11 @@ final class Area
         return cast(uint) world.now.number;
     }
 
-    /// Units that are here.
+    /// Players' units that are here.
     size_t count() const
     {
         import std.algorithm : count;
-        return world.units.count!(unit => !unit.gone);
+        return world.units.count!(unit => !unit.gone) - people.count;
     }
 
     bool isOver() const
@@ -207,6 +227,7 @@ final class Area
         foreach (i, ref player; observing.players)
             if (!world.units[i].gone)
                 player.append(commands, world.units[i]);
+        people.command(world, commands);
         const starts = world.mode && world.now.number == 0;
         observing.remember();
         const events = step(world, commands);

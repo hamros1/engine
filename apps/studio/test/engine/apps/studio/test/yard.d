@@ -10,17 +10,24 @@ import engine.core.math : length, Vec3;
 import engine.game.collision : CollisionMap;
 import engine.game.defs : ModeId;
 import engine.game.mapdata : buildCollision, MapTables, standingAt;
+import engine.protocol.messages : UnitKind;
 import engine.scene.frame : Camera;
 import engine.server.arearows : AreaPlan, AreaTables;
+import engine.server.people : PeopleTables;
 import std.algorithm : map;
 import std.array : array;
 
-/// Its first two starts are the gate and the bridge.
-package CollisionMap addYard(ref AreaPlan[] plans, const Content content, AreaTables rows)
+/// Whether there is a place besides the match, and whether anybody lives there.
+enum Yard : ubyte { none, empty, lived }
+
+/// Its first two starts are the gate and the bridge. The people are those of the set, if they are wanted.
+package CollisionMap addYard(ref AreaPlan[] plans, const Content content, AreaTables rows, bool lived)
 {
     const places = content.at(content.namesIn("maps")[$ - 1]).load!MapTables;
     auto map = buildCollision(places);
-    plans ~= AreaPlan(rows.areas[1], rows.kinds[1], map, rows.areas[1].starts.map!(name => standingAt(places, name)).array);
+    auto lives = lived ? content.load!PeopleTables : PeopleTables.init;
+    plans ~= AreaPlan(rows.areas[1], rows.kinds[1], map, rows.areas[1].starts.map!(name => standingAt(places, name)).array,
+        lives.on(rows.areas[1].map, places));
     return map;
 }
 
@@ -41,7 +48,7 @@ unittest // They arrive at the gate and by the bridge, look for a match with the
 {
     foreach (slow; [false, true])
     {
-        auto pair = new Pair(slow, yard: true);
+        auto pair = new Pair(slow, yard: Yard.empty);
         auto one = pair.connections[0], other = pair.connections[1];
         pair.run(40);
         const home = one.client.world.area.matchId;

@@ -1,6 +1,8 @@
 /// The rows that say how the game's things look and what they are called on the screens.
 module engine.client.looks;
 
+import engine.client.talkwindow : TalkTextDef;
+import engine.game.people : TalkId;
 import engine.client.tooltips : DispelTypeDef, DispelTypeId, SpellTextDef, TooltipTextDef;
 import engine.client.view.kits : VisualKitDef;
 import engine.client.view.motions : Motion;
@@ -80,6 +82,7 @@ struct Looks
     const(SpellTextDef)[] spellTexts;
     const(TooltipTextDef)[] tooltipTexts;
     const(DiminishingLookDef)[] diminishing;
+    const(TalkTextDef)[] talks;
 
 @safe:
 
@@ -110,6 +113,14 @@ struct Looks
             if (absorbed ? row.absorbed : !row.absorbed && row.outcome == outcome)
                 return row.text;
         throw new Exception("there is no text for an outcome");
+    }
+
+    string textOf(TalkId talk) const
+    {
+        foreach (ref row; talks)
+            if (row.talk == talk)
+                return row.text;
+        throw new Exception("there is no text for something that a person says");
     }
 
     ref const(PowerLookDef) lookOf(Power power) const return

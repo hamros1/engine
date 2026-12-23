@@ -15,6 +15,7 @@ struct Move
     Vec3 direction;
     float facing = 0;
     bool jump;
+    bool walks;             /// instead of running
 }
 
 /// Only finite numbers may come in.
@@ -25,6 +26,7 @@ void steer(ref Body body_, const Move move, bool mayTurn) pure nothrow @nogc @sa
     if (mayTurn)
         body_.facing = move.facing;
     body_.jump |= move.jump;
+    body_.walks = move.walks;
 }
 
 /// What auras allow. 0 and 1 are the usual values.
@@ -129,7 +131,7 @@ private Vec3 wanted(const ref MovementDef rules, const ref Body body_, MoveLimit
         return Vec3.init;
     direction = normalized(direction);
     const back = leadsBack(direction, body_.facing);
-    const forwardSpeed = (swims ? rules.swimSpeed : rules.runSpeed) * limits.forward;
+    const forwardSpeed = (swims ? rules.swimSpeed : body_.walks ? rules.walkSpeed : rules.runSpeed) * limits.forward;
     const backSpeed = (swims ? rules.swimBackSpeed : rules.backSpeed) * limits.backward;
     return direction * (back ? min(backSpeed, forwardSpeed) : forwardSpeed);
 }

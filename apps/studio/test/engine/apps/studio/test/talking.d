@@ -1,0 +1,157 @@
+/// One of two windows in the village speaks to the keeper of the lanterns with a real click, and the people there find their ways.
+/// The gate is at -42, 0 and she stands at -30, 3.2: 12.4 yards. 60 steps at 8.5 yards a second later it is sqrt(3.5^2 + 3.2^2) = 4.7.
+module engine.apps.studio.test.talking;
+
+import engine.apps.studio.scenery : assemble, SceneryTables;
+import engine.apps.studio.tables : barOf, LookTables;
+import engine.apps.studio.test.online : Pair;
+import engine.apps.studio.test.tooltips : testFonts;
+import engine.apps.studio.test.yard : Yard;
+import engine.assets.content : Content;
+import engine.client.view.fighter : Side;
+import engine.core.input : InputEvent, Key, MouseButton;
+import engine.core.math : length, Vec3, Vec4;
+import engine.game.defs : ClassId, Tables;
+import engine.game.mapdata : buildCollision, MapTables;
+import engine.game.people : Stroll;
+import engine.game.rules : Rules;
+import engine.game.step : Command, step;
+import engine.game.unit : Body, UnitId;
+import engine.game.world : World;
+import engine.protocol.messages : UnitKind;
+import engine.scene.frame : Fill, Frame;
+import engine.server.people : PeopleTables;
+import std.algorithm : canFind;
+import std.conv : text;
+
+private final class Visit
+{
+    Pair pair;
+    private Side[] bodies;
+
+    this(bool slow)
+    {
+        const content = Content.named("../..", "free");
+        const looks = content.load!LookTables;
+        const scene = content.load!SceneryTables;
+        foreach (ref row; scene.bodies)
+            bodies ~= Side(assemble(content.files, looks.motions, row, scene.heldItems, (path, mesh, colour) => Fill.init), row.class_, barOf(looks, row.class_));
+        pair = new Pair(slow, ClassId(3), ClassId(4), 10, "free", bodies, yard: Yard.lived);
+        pair.windows[0].display.resize(1600, 900, testFonts(looks));
+        run(1);
+    }
+
+    Frame run(int steps)
+    {
+        Frame frame;
+        foreach (_; 0 .. steps)
+        {
+            pair.run(1);
+            pair.windows[0].show(frame, null, 16f / 9);
+            pair.windows[0].over(frame.camera.projection(16f / 9));
+        }
+        return frame;
+    }
+
+    /// With the right button at the chest of somebody, as of the last picture.
+    void click(ushort number, MouseButton button = MouseButton.right)
+    {
+        const frame = run(1);
+        const view = pair.connections[0].view;
+        const at = view.world.unit(view.local(number)).body_.position + Vec3(0, 0, 1.2f);
+        const seen = frame.camera.projection(16f / 9) * Vec4(at.x, at.y, at.z, 1);
+        assert(seen.w > 0);
+        foreach (kind; [InputEvent.Kind.buttonDown, InputEvent.Kind.buttonUp])
+        {
+            InputEvent event = {kind: kind, button: button, x: (seen.x / seen.w + 1) * 800, y: (1 - seen.y / seen.w) * 450};
+            pair.windows[0].handle(event);
+        }
+        run(2);
+    }
+
+    void walk(Key key, int steps)
+    {
+        pair.key(0, key);
+        run(steps);
+        pair.key(0, key, false);
+        run(30);
+    }
+}
+
+unittest // Too far away nothing is said. Near she speaks, a click brings all her words and the next one closes them. Whoever walks away hears no more
+{
+    foreach (slow; [false, true])
+    {
+        auto t = new Visit(slow);
+        auto one = t.pair.connections[0];
+        t.run(30);
+        ushort keeper;
+        size_t people;
+        foreach (id, ref unit; one.client.world.units)
+            if (unit.kind == UnitKind.creature)
+            {
+                people++;
+                if (unit.name == "Akari")
+                    keeper = id;
+            }
+        assert(keeper && people == 4 && one.view.world.units.length == 6);
+        auto window = t.pair.windows[0];
+        assert(!window.screen.friends.length);              // nobody is in a team here
+
+        t.click(keeper);
+        t.run(40);
+        assert(!window.screen.talk.name.length && window.screen.hasTarget && !window.screen.target.hostile);
+        t.walk(Key.w, 60);
+        t.click(keeper);
+        t.run(40);
+        assert(window.screen.talk.name == "Akari" && window.screen.talk.text.canFind("red seal") && window.display.talk.isOpen);
+        assert(!t.pair.windows[1].screen.talk.name.length);
+        // she looks at whoever speaks: from -30, 3.2 to about -33.5, 0
+        const looks = one.view.world.unit(one.view.local(keeper)).body_.facing;
+        assert(looks > 3.5 && looks < 4.3, text(looks));   // pi and 42 degrees are 3.9
+
+        window.display.talk.press();
+        t.run(1);
+        assert(window.screen.talk.name.length);
+        window.display.talk.press();
+        t.run(2);
+        assert(!window.screen.talk.name.length);
+
+        t.click(keeper);
+        t.run(40);
+        assert(window.screen.talk.name.length);
+        t.walk(Key.s, 90);                                  // backwards, 5.5 yards or more
+        assert(!window.screen.talk.name.length);
+    }
+}
+
+unittest // On the real map everybody reaches all their stops, three times round, and is never far from the ground
+{
+    const content = Content.named("../..", "free");
+    const places = content.at("tomoshibi").load!MapTables;
+    auto lives = content.load!PeopleTables;
+    const rules = new Rules(content.load!Tables);
+    foreach (person; lives.on(lives.people[0].map, places))
+    {
+        auto world = new World(rules, buildCollision(places), typeof(World.mode).init, 1);
+        const who = world.spawn(person.def.class_, person.def.level, 0, person.stops[0]);
+        auto stroll = Stroll(person.stops, person.def.restMs, person.def.listenMs);
+        size_t reached;
+        double way = 0;
+        foreach (i, stop; person.stops)
+            way += length(person.stops[(i + 1) % $].position - stop.position);
+        // at 2.5 yards a second, with the rests and a tenth more for the bridge
+        const limit = cast(size_t)(3 * 60 * (way / 2.5 * 1.1 + person.stops.length * person.def.restMs / 1000.0)) + 60;
+        foreach (_; 0 .. limit)
+        {
+            step(world, [Command(who, typeof(Command.action)(stroll.next(world, world.unit(who))))]);
+            const at = world.unit(who).body_.position;
+            assert(at.z > -0.2f, text(person.def.name, " fell at ", at));
+            if (length(at - person.stops[reached % $].position) < 0.35f)
+                reached++;
+            if (person.stops.length == 1 && reached > 3)
+                break;
+        }
+        assert(reached >= 3 * person.stops.length, text(person.def.name, " reached only ", reached, " stops, and stands at ", world.unit(who).body_.position));
+    }
+}

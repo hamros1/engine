@@ -72,6 +72,8 @@ final class AreaMaker
             seats ~= seatOf(made, character);
         last++;
         made.area = new Area(plan.kind, rules, plan.map, plan.area.mode, last, rulesNumber, seats, seed + last, plan.area.map);
+        foreach (ref person; plan.people)
+            made.area.add(&person);
         running ~= made;
         return made;
     }

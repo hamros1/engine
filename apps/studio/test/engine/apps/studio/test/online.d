@@ -21,7 +21,7 @@ import engine.client.view.states : State;
 import engine.client.view.visuals : Visuals;
 import engine.core.input : InputEvent, Key;
 import engine.core.math : length, Vec3;
-import engine.apps.studio.test.yard : addYard;
+import engine.apps.studio.test.yard : addYard, Yard;
 import engine.game.collision : CollisionMap;
 import engine.game.defs : ClassId, SpellId, Tables;
 import engine.game.events : AuraApplied;
@@ -59,7 +59,7 @@ package final class Pair
 
     this(bool delayed, ClassId first = rogue, ClassId second = mage, float apart = 32, string set = "", Side[] sides = null,
         ulong battleSeed = 2, bool reverse = false, float rightFacing = float.nan, float leftX = float.nan,
-        bool helloAtZero = false, string ownBars = "", string ownMacros = "", ClassId[] others = null, bool yard = false)
+        bool helloAtZero = false, string ownBars = "", string ownMacros = "", ClassId[] others = null, Yard yard = Yard.none)
     in (others.length % 2 == 0)     // a friend of the first, a friend of the second, and so on. They log in and only stand there
     {
         // Match a recording with the handshake already at the gate at step zero.
@@ -89,7 +89,7 @@ package final class Pair
         AreaPlan[] plans = [plan];
         CollisionMap[uint] maps = [plan.area.map.value: place.collision];
         if (yard)
-            maps[areas.areas[1].map.value] = addYard(plans, content, areas);
+            maps[areas.areas[1].map.value] = addYard(plans, content, areas, yard == Yard.lived);
         gate = new Gate(GateRules.init, ticket => Admission(true, ticket[0]));
         matches = new Whereabouts(new AreaMaker(rules, 1, plans, battleSeed - 1), account => account >= 'C' ? Character("Other", others[cast(size_t) account - 'C'], 80)
             : account == 'A' ? Character("First", first, 80) : Character("Second", second, 80));

@@ -1128,9 +1128,11 @@ Section 14 is what the user agreed to. This is its first part, built. **Everythi
 
 - **People come and go.** Whoever logs in comes to the village, alone or not, and sees the others there. Before, the server waited for a fixed number of players and gave everybody one match.
 - **A place that never ends.** It runs from its first step for as long as the server does. More than 40 people open another one like it.
-- **From the village into a match and back.** The button FIND A MATCH at the top of the picture asks for one. When enough people have asked, they are taken there. Five seconds after its end they stand in the village again.
+- **From the village into a match and back.** The button FIND A MATCH at the top of the picture asks for one. When enough people have asked, they are taken there. Ten seconds after its end they stand in the village again.
 - **A lost connection.** In the village the body stands for 60 s, and whoever comes back in that time has it again. In a match it stands until the end, as before.
 - **The client changes its map while it is connected.** The picture is black while the next place loads.
+- **Four people live there.** Akari keeps the lanterns by the gate, Genta stands at the shrine, Hotaru goes round with oil for the lamps, Sayo walks up and down before the stalls. The server moves them, at WoW's walking speed. Their names hang over their heads on red paper, and those of players in plain letters.
+- **Talking.** Right click on one of them, from at most 5.5 yards: they stop, turn to you, and a comic bubble with a tail opens over their head. Click or Escape closes it, and so does walking away. Akari and Sayo say something else after you have played a match. The server checks the distance, that both are alive, and which words fit.
 - **The village itself:** a night, a huge moon behind a pagoda, a red gate, two rows of houses and stalls under lines of lanterns, a stream with a red bridge, a pond, stairs up to a shrine. All its shapes are rows and are drawn by our own code. No picture, model or download was added.
 
 ### New names, numbers, keys, tables and messages
@@ -1143,6 +1145,11 @@ Section 14 is what the user agreed to. This is its first part, built. **Everythi
 | Table `area_kinds`: `ends`, `sight`, `sightEnds`, `sendEvery`, `most`, `oneSide`, `waitMs`. Rows `match` and `yard` | `data/server` |
 | Table `areas`: `kind`, `map`, `mode`, `starts`, `perSide` | `data/server`, `data/free` |
 | Tables `things` (where one stands) and `thing_pieces` (boxes, columns, balls, roofs and stairs that it is made of) | `data/maps/tomoshibi`, `data/look` |
+| Messages `Talk {unit}`, number 37, to the server, and `TalkPage {tick, unit, talk}`, number 38, back. As in WoW the page carries a number and the client has the words | `protocol` |
+| Table `people`: `map`, `name`, `class`, `level`, `stops` (markers of the map), `restMs`, `listenMs` | `data/free` |
+| Table `talks`: `person`, `order`, `when` (`always`, `newcomer`), and `talk_texts` with the words | `data/free` |
+| WoW's numbers `walkSpeed` 2.5 and `talkReach` 4 (beyond the 1.5 of a body, `CGPlayer_C::HandleOnRightClick`) | `data/baseline` |
+| The widgets `talk`, the text style `talk`, and eight markers where people stand and turn | `data/ui`, `data/maps/tomoshibi` |
 | `night` and `lamps` of `daylight` | `data/maps/tomoshibi` |
 | The widget `seek` | `data/ui/widgets.txt` |
 | The map `tomoshibi` with the markers gate, bridge, pond, stairs | `data/content_sets.txt`, `tools/approved.txt` |
@@ -1150,6 +1157,9 @@ Section 14 is what the user agreed to. This is its first part, built. **Everythi
 ### Chosen by us
 
 - **Numbers:** 40 people, 60 s, sight 100 yards (TrinityCore, not measured in WoW) and lost at 110, the button's words and place, black instead of a loading picture.
+- **The four people:** their names, what they say, where they walk, that they rest 3 or 6 s and listen for 12 s. TrinityCore lets whoever is spoken to stand for three minutes. TrinityCore also adds the reach of both bodies to the distance of a talk, and WoW's client does not. We follow the client.
+- **They borrow a body and the health of one of our classes,** since we have no clothes yet. The server makes no difference between them and other friends: a healing or pulling ability works on them, and they walk back.
+- **No small frames for friends in the village.** Nobody is in a team there. Names are shown up to 30 yards.
 - **Everybody in the village is on the same side,** so nobody can attack there.
 - **The first two who ask fight each other.** No rating, no choice of class or mode.
 - **A match begins when everybody's map is loaded.** Nobody waits longer for somebody who has asked and then does not load.
@@ -1158,8 +1168,28 @@ Section 14 is what the user agreed to. This is its first part, built. **Everythi
 
 ### Not built
 
+- Answers to choose from when somebody speaks, a mark over whoever has something for you, and voices.
+- People who avoid walls or each other. Their stops have to be in sight of each other. If something blocks them they take the next stop.
 - Money, shops, clothes, missions, chat, names over buildings, sounds of the place, weather, rain or fog.
 - Nobody gives up waiting for somebody who never finishes loading before a match.
 - Whoever comes from a match begins in the village at one of the four places, not where they stood.
 - The petals on the ground, the banners and the water do not move.
 - Never tried over a real network, and with 40 people only in a test without pictures.
+
+### The first mission, a page to say yes or no to (nothing of it is built)
+
+From section 14, step 4, made as small as it can be. **Every name and number here is a proposal and ours.** The scene is *Naruto*'s escort to the Land of Waves.
+
+**What one does.** Akari's lantern oil comes by cart over the old road, and two robbers wait there. You take the mission from her, alone or with a friend. You walk beside the carrier to the other end of the road. If the carrier falls the mission is lost, and you can take it again at once. At the end you are back in Tomoshibi and Akari thanks you.
+
+| Part | How |
+|---|---|
+| Where | An area of its own with a map of its own, a road of about 80 yards at night with cover on both sides. A new row in `area_kinds`: it ends, it is for one party, and everybody of the party has the same side |
+| Who | The carrier: a person with `stops`, who stands still while an enemy is within 15 yards. Two robbers with the computer opponent's mind (`practice_moves`), one from the left after 25 yards and one from behind after 55 |
+| Goal | *Protect:* the carrier reaches the last stop alive. The server counts, and the client shows it as one line at the edge |
+| Taking it | Akari's bubble gets two answers, "I will go" and "Not now". Whoever has a friend beside them asks him with the same bubble |
+| Reward | Akari's words, and a small paper lantern at your belt in the village. A look, never a number |
+
+**New for it:** tables `missions`, `mission_goals` and `talk_options`; messages to choose an answer, to offer a mission, and to show its goal; people on another side than the players; an area that ends for another reason than `elimination`. The reward is kept in memory until there is storage.
+
+**Ask before building:** 1. Is the lantern at the belt a good first reward, or shall it wait for clothes? 2. May one go alone against two, with the robbers weaker then? 3. Does a lost mission cost anything? 4. Is this built before or after the next spec?

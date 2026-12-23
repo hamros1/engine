@@ -113,6 +113,7 @@ An **area** is the unit of simulation and of ownership: a dungeon copy, an arena
 all are on one side, and how long a body waits for a lost connection. `areas` says which map, mode and starting places. There is no code for "the village" or "the match".
 `AreaMaker` opens them, gives each a number and a seed, and opens another when one that does not end is full. `Whereabouts` alone knows which account is where. Whoever logs in comes to the
 first area that does not end, goes to the first that ends when enough have sent `SeekMatch`, and comes back afterwards. If the rows have none that lasts, everybody goes straight to a match.
+People whom nobody plays are units of the area like all others and get their commands from `game.people`. `count` leaves them out. `Talk` is answered from rows, after the distance is checked again.
 
 Splitting one map over nodes stays possible later, because ids never reveal a location and every entity already has one
 owner. Build it only if a measured crowd needs it.

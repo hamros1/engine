@@ -24,6 +24,7 @@ struct Picture
     MatchState match;
     bool hasMatch;                     /// there is something to win here
     SeenUnit[ushort] units;
+    TalkPage talk;                     /// the last that somebody said
     Tick latest, globalEnds;
     Stored[SpellId] uses;
     SpellId[uint] corrected;          /// an instant prediction became a cast
@@ -450,6 +451,12 @@ struct ClientState
             foreach (ref unit; world.units)
                 unit.track.finish();
         }
+    }
+
+    @Handles(State.inArea) void on(in TalkPage m)
+    {
+        known(m.unit);
+        world.talk = m;
     }
 
     private Tick heard(uint tick)

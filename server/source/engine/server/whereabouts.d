@@ -25,6 +25,7 @@ final class Whereabouts
         Character character;
         Running where;
         UnitId unit;
+        uint played;                /// matches, to their end, for as long as they stay
         Running home;               /// the last one without an end, to go back to
     }
 
@@ -202,6 +203,7 @@ final class Whereabouts
         back.sort!((a, b) => a.unit.value < b.unit.value);
         foreach (person; back)
         {
+            person.played++;
             takeOut(person);
             if (person.session)
                 settle(person);
@@ -254,6 +256,12 @@ final class Whereabouts
         @Handles(messageInfoFor!CancelAura.states) void on(in CancelAura m) { command(m); }
         @Handles(messageInfoFor!ChooseTalent.states) void on(in ChooseTalent m) { command(m); }
         @Handles(messageInfoFor!SetTarget.states) void on(in SetTarget m) { command(m); }
+
+        @Handles(messageInfoFor!Talk.states) void on(in Talk m)
+        {
+            if (person.where.area.acceptsCommands(person.unit))
+                person.where.area.receive(person.unit, m, person.played);
+        }
 
         /// Nobody leaves a match for the next one.
         @Handles(messageInfoFor!SeekMatch.states) void on(in SeekMatch m)

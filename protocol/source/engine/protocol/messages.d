@@ -417,6 +417,22 @@ struct SeekMatch
     bool on;
 }
 
+/// To somebody who stands near and is not played by anybody.
+@ToServer(Opcode.talk) @OnChannel(Channel.reliable) @AllowedIn(State.inArea) @Rate(4)
+struct Talk
+{
+    ushort unit;
+}
+
+/// What they say, by its number in `talks`. The client has the words.
+@ToClient(Opcode.talkPage) @OnChannel(Channel.reliable) @AllowedIn(State.inArea)
+struct TalkPage
+{
+    uint tick;
+    ushort unit;
+    uint talk;
+}
+
 alias Messages = AliasSeq!(Hello, Refused, Welcome, Ping, Pong, Goodbye, MoveInput, CastSpell, StopCasting,
     SetAttack, CancelAura, SetTarget, EnterArea, SpawnUnit, RemoveUnit, Snapshot, Vitals, CastStarted,
-    CastEnded, CastAnswer, CombatHit, AuraChanged, MatchState, CastDelayed, Cooldowns, AreaReady, JumpResult, TravelPoint, ForcedOwner, ZoneAppeared, ZoneGone, ChooseTalent, Talents, ControlState, OpenCooldowns, SeekMatch);
+    CastEnded, CastAnswer, CombatHit, AuraChanged, MatchState, CastDelayed, Cooldowns, AreaReady, JumpResult, TravelPoint, ForcedOwner, ZoneAppeared, ZoneGone, ChooseTalent, Talents, ControlState, OpenCooldowns, SeekMatch, Talk, TalkPage);

@@ -42,3 +42,6 @@ font = atkinson.ttf
 
 [tooltipText]
 font = atkinson.ttf
+
+[talk]
+font = atkinson.ttf
