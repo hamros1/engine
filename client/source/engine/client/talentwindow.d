@@ -1,8 +1,8 @@
 /// The window where the player chooses talents, and the reminder that a row is open. Any number of rows and of choices in each.
 module engine.client.talentwindow;
 
+import engine.client.choicecard : Choice, ChoiceCard;
 import engine.core.math : Vec2, Vec4;
-import engine.scene.frame : AssetId;
 import engine.ui.ui : Ui, WidgetId;
 import engine.uimodel.views : StatView, TalentRowView, TalentView;
 import std.array : replace;
@@ -15,7 +15,8 @@ final class TalentWindow
     enum size_t reminder = size_t.max - 1;  /// the number of the line over the bar
     bool isOpen;
     private WidgetId root, call;
-    private WidgetId[] heads, entries;      /// by row, and all choices one after the other
+    private WidgetId[] heads;               /// by row
+    private ChoiceCard[] cards;             /// all choices one after the other
     private const(TalentView)[] choices;
     private string choose, opens, done, chosen, planned, perhaps, missed, numbers;
     private float top;                      /// of the first row, below the title
@@ -44,8 +45,8 @@ final class TalentWindow
     /// Which choice this is the root of. Of the window around them it is none.
     bool find(WidgetId widget, out size_t number) const
     {
-        foreach (i, entry; entries)
-            if (entry == widget)
+        foreach (i, ref card; cards)
+            if (card.root == widget)
             {
                 number = i;
                 return true;
@@ -65,7 +66,7 @@ final class TalentWindow
     {
         if (isOpen)
             foreach (i, ref one; choices)
-                if (ui.contains(entries[i], pointer))
+                if (ui.contains(cards[i].root, pointer))
                     return one.spell;
         return 0;
     }
@@ -98,28 +99,20 @@ final class TalentWindow
             {
                 const number = choices.length;
                 choices ~= one;
-                if (entries.length <= number)
-                    entries ~= ui.create("bookEntry", root);
-                const entry = entries[number];
-                const size = ui[entry].size;
-                ui[entry].shown = true;
-                ui[entry].offset = Vec2(14 + i % 2 * size.x, -y - i / 2 * size.y);
+                if (cards.length <= number)
+                    cards ~= ChoiceCard(ui, root);
+                const size = ui[cards[number].root].size;
                 lowest = (i / 2 + 1) * size.y;
-                const title = ui.part(entry, "title"), note = ui.part(entry, "note");
-                ui[ui.part(entry, "icon")].picture = AssetId.of(one.picture);
-                ui[ui.part(entry, "icon")].alpha = over && !one.chosen ? 0.35f : 1;
-                ui[title].text = one.title;
-                ui[title].colour = colours[one.chosen || one.planned ? 1 : over ? 2 : 0];
-                ui[note].text = one.chosen ? chosen : one.planned ? planned : "";
-                ui[note].colour = colours[2];
-                ui[ui.part(entry, "light")].shown = !over && ui.contains(entry, pointer);
+                Choice what = {picture: one.picture, title: one.title, note: one.chosen ? chosen : one.planned ? planned : "",
+                    titleColour: colours[one.chosen || one.planned ? 1 : over ? 2 : 0], noteColour: colours[2], pale: over && !one.chosen, lights: !over};
+                cards[number].show(ui, Vec2(14 + i % 2 * size.x, -y - i / 2 * size.y), what, pointer);
             }
             y += lowest;
         }
         foreach (head; heads[rows.length .. $])
             ui[head].shown = false;
-        foreach (entry; entries[choices.length .. $])
-            ui[entry].shown = false;
+        foreach (ref card; cards[choices.length .. $])
+            card.hide(ui);
         ui[root].size = Vec2(ui[root].size.x, y + 10);
     }
 }
