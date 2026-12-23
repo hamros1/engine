@@ -419,7 +419,7 @@ unittest // Whole fights through the gate. Every tick is checked once, after its
     }
     const loss = LinkSimulation(100, 0, 2, 100);
     const jitter = LinkSimulation(100, 20, 2, 100);
-    foreach (example; [Example.init, Example(1, loss), Example(8, jitter, 80, true), Example(5, jitter, 63, false, true)])
+    foreach (example; [Example.init, Example(1, loss), Example(8, jitter, 80, true), Example(5, jitter, 83, false, true)])
     {
         const delayed = example.line.delayMs > 0;
         auto fight = new Fight(example.seed, line: example.line, lineSeed: example.lineSeed);
