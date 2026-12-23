@@ -32,9 +32,9 @@ first decided to start with WoW's Rogue on assets that are free to use. That sho
 | Smaller mode | Arena: 1v1, 2v2, 3v3, 5v5 | Elimination, as now |
 | Pace | Faster than WoW, by **faster actions, not faster deaths**, and in **bursts**: approach, burst, impact, recover | Short global cooldown, much movement, little waiting. One burst takes a fifth to a third of a health bar and can be answered |
 | Drama | Every big hit changes the situation: hits that move you, transformation, last stand, a real finish | Effects and glow are allowed where they tell something. Control is never taken away for a show |
-| Stats | Fixed for each spec. A critical hit adds 50% | Nothing is collected. Choices come from talents |
+| Stats | Fixed for each spec. A critical hit adds 50% | Choices come from talents and vows. Parts work only on missions: matches and duels are equal (23 December 2026) |
 | What we do better | **PvP balance** | It decides when two wishes collide |
-| Gear | **Equal for everyone** | Rewards are looks and rank. No trade, vendors, auction or loot |
+| Gear | **Equal for everyone** | Rewards are looks, rank, and parts that work only on missions. No trade, vendors or auction, and no luck in what one gets (23 December 2026) |
 | Creatures, large battlegrounds | Maybe later | Not on the roadmap. A unit still need not be a player |
 
 ## The four classes
