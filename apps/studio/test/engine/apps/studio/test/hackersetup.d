@@ -152,3 +152,27 @@ unittest // Long Wire: 35 yards instead of 25, and half as fast instead of 70%.
         assert(ran > (long_ ? 0.45f : 0.63f) * 7 && ran < (long_ ? 0.62f : 0.9f) * 7, text(long_, ran));
     }
 }
+
+unittest // Firewall answers only whoever has no Virus: struck three times in three seconds, its first Virus still bites 3 and 6 s after the first blow.
+{
+    auto w = apart(with_(hacker, firewall, caster), 20);
+    import engine.game.launch : trigger;
+    size_t bites;
+    play(w, 1, use(one, field.value));
+    foreach (blow; 0 .. 6)
+    {
+        assert(blow > 2 || has(w, one, field));
+        if (blow < 3)
+            trigger(w, w.unit(two), SpellId(65), one);                 // Shard
+        bites += play(w, 78).count!(h => h.spell == virus && h.target == two);
+    }
+    assert(bites == 2, text(bites));
+}
+
+unittest // Camouflage lets go of the Wire: nobody is hurt by somebody unseen.
+{
+    auto w = apart(with_(hacker, camouflage, melee), 15);
+    assert(play(w, 40, use(one, wire.value)).any!(h => h.spell == wire));
+    const after = play(w, 120, use(one, camouflage.value));
+    assert(has(w, one, camouflage) && !after.any!(h => h.spell == wire), text(after));
+}

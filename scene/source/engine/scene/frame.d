@@ -104,6 +104,7 @@ struct Instance
     const(Fill)[] fills;
     const(Mat4)[] bones;        /// from the model at rest to how it stands; empty when it does not move
     bool white;                 /// in a black frame, inked in black and white
+    bool veiled;                /// only the dots of a printed screen tone are left of it, and one sees through between them
 }
 
 /// A picture laid on the ground from above, as the circle under a target. Its light is added to the ground's. The top of the picture points away from

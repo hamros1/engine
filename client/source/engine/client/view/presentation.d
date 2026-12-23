@@ -422,10 +422,15 @@ final class Presentation
             // WoW fades the body out from two yards on; until the renderer can, it goes at once
             if (id == own && length(frame.camera.position - (feet(own) + Vec3(0, 0, side.fighter.eyes))) < 1.1f)
                 continue;
+            if (!canSee(world, world.unit(own), world.unit(id)))
+                continue;
             auto body_ = side.fighter.instances(drawn(id), stage.hips(id), matrices, visuals.states.changesArms(id), size_, fillsOf(i));
-            if (frame.black)
-                foreach (ref part; body_)
-                    part.white = true;
+            const veiled = hasAura(world, world.unit(id), AuraKind.stealth);
+            foreach (ref part; body_)
+            {
+                part.white = frame.black;
+                part.veiled = veiled;
+            }
             frame.instances ~= body_;
         }
         frame.effects = ground.draw(world, own, tables, visuals, frame.camera, hud.colour("zoneOwn"), hud.colour("zoneEnemy")) ~ drawEffects(visuals, frame.camera);

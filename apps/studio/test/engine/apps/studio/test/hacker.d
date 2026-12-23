@@ -181,10 +181,10 @@ unittest // The field takes 4,500 and is gone as soon as an enemy could strike.
     assert(!has(w, one, field));
 }
 
-unittest // System Crash needs 75 Heat, takes it all, and holds whoever is within 12 yards for three seconds.
+unittest // System Crash needs 50 Heat, takes it all, and holds whoever is within 12 yards for three seconds.
 {
     auto w = pair(caster);
-    gain(w, w.unit(one), Power.heat, 60);
+    gain(w, w.unit(one), Power.heat, 40);
     assert(why(w, crash, one, UnitId.init) == CastFailure.notEnoughPower);
     gain(w, w.unit(one), Power.heat, 35);
     play(w, 1, use(one, crash.value));
@@ -196,10 +196,10 @@ unittest // System Crash needs 75 Heat, takes it all, and holds whoever is withi
     assert(why(w, SpellId(65), two, one) == CastFailure.none);
 }
 
-unittest // 75 Heat is enough although it cools during the cast, and it never goes below nothing. Overload lights the oil.
+unittest // 50 Heat is enough although it cools during the cast, and it never goes below nothing. Overload lights the oil.
 {
     auto w = pair(caster);
-    gain(w, w.unit(one), Power.heat, 75);
+    gain(w, w.unit(one), Power.heat, 50);
     play(w, 1, use(one, crash.value));
     play(w, 121);
     assert(has(w, two, crash) && w.unit(one).powers[Power.heat].whole == 0 && w.unit(one).powers[Power.heat].parts >= 0);
@@ -260,7 +260,7 @@ unittest // The computer uses all of it, and every fight ends.
         }
     }
     foreach (ref move; Content.named("../..", "free").load!LookTables.practiceMoves)
-        if (move.spell != crash && move.spell != SpellId(285))    // needs 75 Heat and two seconds beside an enemy. The other is a talent after 40 s
+        if (move.spell != crash && move.spell != SpellId(285))    // needs 50 Heat and two seconds beside an enemy. The other is a talent after 40 s
             assert(move.practice != 5 || move.spell in used, text(move.spell));
 }
 

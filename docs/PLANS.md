@@ -1415,7 +1415,7 @@ A match began before the other one had loaded, ended with a small window, and ne
 | "Computer" | name of the computer player | |
 
 The words on the screen are in `client/online.d` and `client/ending.d`, their look in `client/banner.d`. No new option, no new message.
-**After the review:** Escape opens the menu in the countdown and does not leave. One can choose a target in it. A match goes on for 30 s (`waitMs`) when nobody is left in it, so a lost line does not end a match against the computer.
+**After the review:** Escape opens the menu in the countdown and does not leave. One can choose a target in it. A match goes on for 30 s (`waitMs`) when nobody is left in it, so a lost line does not end a match against the computer. A talent chosen in the countdown counts from the word to fight.
 **Still missing:** no sound of its own for the countdown or the end, nobody poses after a victory, and how strong the computer is cannot be chosen.
 
 **Ask:** Is 3 s right, or do you want time to choose talents first? Is 15 s alone too long? Does the banner hide something you want to see?
@@ -1434,7 +1434,8 @@ The hacker. **Built. Every name and number is ours, and the user has not seen it
 | 4, 20 s | **Puppet** (setup, new) | 0.8 s while walking, 25 yards. **Uses up your Virus and stuns for 2.5 s.** Without a Virus it cannot be cast |
 | 5 | Glitch | as before, was on 4 |
 | 7 | Oil | slows 50% instead of 40%. Its fire does 30,000 instead of 45,000 |
-| 6, 8, 9, 0, F | Reboot, System Crash, Flash, Field, Dash | as before |
+| 8 | System Crash (ultimate) | from 50 Heat instead of 75, as Railgun: with 50 you choose between the two. A whole setup makes about 55 |
+| 6, 9, 0, F | Reboot, Flash, Field, Dash | as before |
 
 **The setup:** Virus, Puppet, **Virus again,** Overload. The second Virus and the Overload just fit into the stun.
 **The answers:** cleanse the Virus, also while Puppet is being cast: then nothing happens. Interrupt Puppet or Overload. A wall. The way out of a stun.
@@ -1445,7 +1446,7 @@ The hacker. **Built. Every name and number is ours, and the user has not seen it
 | Row | One | Or the other |
 |---|---|---|
 | Attack | **Railgun** (button), 15 s: at least 50 Heat and all there is, 1.2 s while walking. 500 for each point to everybody in a line of 35 yards. The line lies still for 0.6 s before the shot | **Worm:** Overload leaves a new Virus behind |
-| Defence | **Smoke** (button), as before | **Firewall:** whoever strikes your Field from up to 30 yards gets your Virus |
+| Defence | **Smoke** (button), as before | **Firewall:** whoever strikes your Field from up to 30 yards gets your Virus, if they do not have it yet. Also through a wall |
 | Movement | **Camouflage** (button), 25 s: nobody sees you for 4 s, until you act or are hurt | **Long Wire:** Wire reaches 35 yards and slows by 50% |
 
 ### Where it is from
@@ -1461,6 +1462,7 @@ The hacker. **Built. Every name and number is ours, and the user has not seen it
 ### Chosen while building
 
 - **New rule:** the flag `needsWhatItSpends`, and the refusal "Your target has nothing of yours to use up". A blow on a shield may also answer with an ability of the class, not only with a spell made for it. The rest is rows. Talents 43 to 48, spells 280 to 286.
+- **Whoever is hidden** is drawn as the dots of a printed screen tone, for themselves only (`veiled`, LOOK.md). It holds for every ability that hides. In a fight without a server a hidden enemy was still drawn: repaired.
 - **Wins of 144 between computer players:** 75 before, 46 now, as many as the psychic caster (47). The others gain by it: the caster of the living weapon 70, the curse user's melee 102, the machine's melee 76. It loses nearly every duel against the melees of the living weapon, the machine and the curse user: computer players do not run circles in the oil, and seldom find the moment for Railgun or System Crash.
 
-**Ask:** Is it clear that the Virus is what you spend, on the stun or on the damage? Do you have time for the second Virus? Do you ever overheat now, and is that fair?
+**Ask:** Is it clear that the Virus is what you spend, on the stun or on the damage? Do you have time for the second Virus? Do you ever overheat now, and is that fair? Second Engine, the lucky moment that this class shares with the melee, keeps Heat from rising for 6 s. Is it still luck, now that you want Heat?

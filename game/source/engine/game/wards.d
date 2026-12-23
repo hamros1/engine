@@ -143,7 +143,9 @@ SpellId[] thornsOf(const World world, const ref Unit target, const ref Hit hit)
         {
             const def = world.rules.effect(effect.def);
             if (def.aura == AuraKind.strikesBack && target.auras.canFind!((ref const other) => shareTag(def.affects, world.rules.spell(other.spell).tags))
-                && distance(world.unit(hit.source), target) <= world.rules.spell(def.triggerSpell).range)
+                && distance(world.unit(hit.source), target) <= world.rules.spell(def.triggerSpell).range
+                && !world.unit(hit.source).auras.canFind!((ref const worn) => worn.spell == def.triggerSpell && worn.caster == target.id && worn.stacks == 1
+                    && worn.effects.canFind!(e => world.rules.effect(e.def).periodMs)))  // laid again it would begin its time to the next bite anew
                 back ~= def.triggerSpell;
         }
     return back;

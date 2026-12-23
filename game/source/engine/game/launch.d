@@ -47,7 +47,7 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
     const whole = costOf(world, caster, spell), cost = spell.flags.has(SpellFlag.leavesCost) ? 0 : spell.flags.has(SpellFlag.usesAllPower) ? min(whole, caster.powers[spell.power].whole) : whole;
     const points = pointsFor(world, caster, spell, target);
     const displaced = world.rules.displacement(id);
-    if (spell.globalCooldownMs)         // as in WoW: whoever does something else lets go
+    if (spell.globalCooldownMs || spell.flags.has(SpellFlag.stopsAttack))   // as in WoW: whoever does something else lets go
         letGo(world, caster.id);
     // The first could not be used again anyway, and the second is no ability: both would hide the one before.
     if (!spell.flags.has(SpellFlag.oncePerMatch) && !spell.flags.has(SpellFlag.tooEarly))

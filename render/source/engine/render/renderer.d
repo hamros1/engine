@@ -381,7 +381,7 @@ final class Renderer
                 instanceData[i].rows = rowsOf(frame.instances[number].place);
                 const blend = batch.material.blend;
                 const least = blend == Blend.cutout ? 224.0f / 255 : blend == Blend.opaque ? 0 : 1.0f / 255;
-                instanceData[i].look = Vec4(batch.material.unlit + 2 * frame.instances[number].white, batch.material.noFog, least, firstBones[number]);
+                instanceData[i].look = Vec4(batch.material.unlit + 2 * frame.instances[number].white + 4 * frame.instances[number].veiled, batch.material.noFog, least, firstBones[number]);
             }
         if (instanceData.length)
             gpu.replace(instances, instanceData);

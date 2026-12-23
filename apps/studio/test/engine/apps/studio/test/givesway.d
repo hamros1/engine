@@ -202,3 +202,27 @@ unittest // Within a spec no two abilities on the bar share a launch movement. O
         assert(seen.length >= 4, text(id));
     }
 }
+
+unittest // Whoever hides is a printed tone to themselves, and not there at all for an enemy, also one who still has them in the picture.
+{
+    import std.algorithm : all, filter;
+    import std.array : array;
+    enum camouflage = SpellId(285);
+    auto pair = new Pair(false, ClassId(7), melee, 14, "free", null, 2);
+    pair.run(30);
+    foreach (hidden; [false, true])
+    {
+        foreach (seat; 0 .. 2)
+        {
+            auto world = cast(World) pair.connections[seat].view.world;
+            const who = UnitId(cast(uint) pair.connections[0].view.own.value);
+            if (hidden)
+                trigger(world, world.unit(who), camouflage, who);
+            Frame frame;
+            pair.windows[seat].show(frame, null, 16f / 9);
+            auto bodies = frame.instances.filter!(instance => instance.bones.length).array;
+            assert(bodies.length == (hidden && seat ? 1 : 2), text(hidden, seat, bodies.length));
+            assert(bodies.filter!(instance => instance.veiled).array.length == (hidden && !seat));
+        }
+    }
+}

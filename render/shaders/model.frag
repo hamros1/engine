@@ -5,10 +5,13 @@ in vec3 place;
 in vec3 direction;
 in vec2 at;
 flat in vec4 looks;
+flat in float veiled;
 out vec4 result;
 
 void main()
 {
+    if (veiled > 0.5 && !toned(gl_FragCoord.xy))
+        discard;
     vec4 colour = texture(picture, at);
     if (colour.a < looks.z)
         discard;

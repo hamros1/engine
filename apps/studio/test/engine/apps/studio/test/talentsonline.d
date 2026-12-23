@@ -85,3 +85,19 @@ unittest // A Beam that starts while walking: the press goes through at once, fo
         assert(server.unit(other).health < server.unit(other).stat(Stat.maxHealth));
     }
 }
+
+unittest // A talent chosen while the match counts down waits for its beginning, whatever is pressed or clicked after it.
+{
+    auto t = new Table(false, countdown: true);
+    t.run(40);
+    const server = t.pair.matches.stateOf(t.pair.connections[0].client.welcome.session);
+    t.click(reminder);
+    t.click(choice(0, 0));
+    t.pair.key(0, Key.w);
+    t.pair.key(0, Key.w, false);
+    assert(!t.pair.connections[0].playing && !server.unit(me).talents.length);
+    while (!t.pair.connections[0].playing)
+        t.run(1);
+    t.run(20);
+    assert(server.unit(me).talents == [TalentId(7)]);
+}

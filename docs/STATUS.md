@@ -108,7 +108,7 @@ The second row of the bar is Shift and 1 to =. A macro with `mod:shift` on 1 to 
 | 5 | Glitch: the ability that the enemy used last is jammed for 5 s | +10 |
 | 7 | Oil under the enemy for 10 s: slows 50%, and burns once when lit | +10 |
 | Shift+1, 2, 4 | From talents: **Railgun** (all Heat, at least 50, in a line), **Smoke** (nobody aims in or out), **Camouflage** (unseen for 4 s) | |
-| 8 | **System Crash**, a 2 s cast: nobody within 12 yards can act for 3 s | all, at least 75 |
+| 8 | **System Crash**, a 2 s cast: nobody within 12 yards can act for 3 s | all, at least 50 |
 | 9 | Flash, 15 yards: who looks at you reaches only 8 yards for 4 s. Turn away from it | +10 |
 | 0 | Field: absorbs 45,000 for 8 s, gone when an enemy comes within reach | +10 |
 | 6, F | Reboot and Dash, as the melee | |

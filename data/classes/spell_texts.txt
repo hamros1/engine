@@ -235,7 +235,7 @@ auraText = Absorbs damage until an enemy comes close.
 
 [machine_crash]
 spell = machine_crash
-text = Needs 75 Heat and uses it all. After the cast every enemy within {1.radius} can use no ability and no attack for {duration}.
+text = Needs 50 Heat and uses it all. After the cast every enemy within {1.radius} can use no ability and no attack for {duration}.
 auraText = No abilities and no attacks.
 
 [curse_mark]

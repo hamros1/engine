@@ -178,8 +178,12 @@ final class Online
 
         bool selected;
         auto commands = play.take(selected);
-        if (!playing)
+        if (!playing)                           // talents wait until it has begun, and nothing else does
+        {
+            foreach (ref command; commands)
+                command.action.match!((const ChooseTalent choice) => play.give(choice), (const _) {});
             return;
+        }
         if (play.wantsSeek && maySeek)
             seek(!seeks);
         play.wantsSeek = false;
@@ -378,11 +382,10 @@ final class Online
         }
         play.presentation.flight = picture.own.currentFlight;
         entered = false;
-        if (playing)
-        {
+        if (playing || isStarting)
             play.click();
+        if (playing)
             give(play);
-        }
         if (points != play.world.unit(play.own).comboPoints)
         {
             // Vitals reports the count but not which target owns it.
