@@ -159,8 +159,10 @@ package bool letsGo(const World world, ref Unit caster, SpellId pressed) @safe
     if (!caster.cast_.ripe.number && !feints
         || baseOf(world.rules.spell(pressed)) != baseOf(world.rules.spell(caster.cast_.spell)))
         return false;
-    if (world.now >= caster.cast_.begins + fromMs(feints ? claps : early))
+    // Each press that comes too soon after the last one starts the time again: only one after a pause is a feint.
+    if (world.now >= max(caster.cast_.begins, feints ? caster.cast_.pressed : Tick.init) + fromMs(feints ? claps : early))
         (feints ? caster.cast_.feint : caster.cast_.letGo) = true;
+    caster.cast_.pressed = world.now;
     return true;
 }
 

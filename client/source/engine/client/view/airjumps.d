@@ -9,25 +9,29 @@ import engine.game.world : World;
 
 struct AirJumps
 {
-    private bool[] shown;
+    private bool[] shown, known;
 
     void arrange(const Moves moves)
     {
-        shown.length = moves.before.length > shown.length ? moves.before.length : shown.length;
+        const most = moves.before.length > shown.length ? moves.before.length : shown.length;
+        shown.length = known.length = most;
         shown = moves.arranged(shown);
+        known = moves.arranged(known);
     }
 
-    /// Once for each time off the ground: a correction that takes the bit back for a moment shows nothing twice.
-    UnitId[] begun(const World world)
+    /// Once for each time off the ground. Only one's own body is corrected, and a bit that is taken back for a moment shows nothing twice there. Others can
+    /// touch the ground between two snapshots, unseen. Whoever comes into sight with a jump behind them shows nothing.
+    UnitId[] begun(const World world, UnitId own)
     {
-        shown.length = world.units.length;
+        shown.length = known.length = world.units.length;
         UnitId[] who;
         foreach (i, ref unit; world.units)
         {
             const inAir = unit.alive && unit.body_.medium == Medium.air;
-            if (inAir && unit.body_.airJumped && !shown[i])
+            if (inAir && unit.body_.airJumped && !shown[i] && known[i])
                 who ~= unit.id;
-            shown[i] = inAir && (shown[i] || unit.body_.airJumped);
+            shown[i] = inAir && (unit.body_.airJumped || shown[i] && unit.id == own);
+            known[i] = true;
         }
         return who;
     }

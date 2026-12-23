@@ -26,7 +26,7 @@ import engine.game.unit;
 import engine.game.wards : counterOf;
 import engine.game.zones : layDown, light, usedInside;
 import engine.game.world : Impact, Projectile, World;
-import std.algorithm : count, filter, max, min;
+import std.algorithm : any, count, filter, max, min;
 import std.array : array;
 import std.math : ceil;
 
@@ -346,8 +346,8 @@ private bool reaches(const World world, const ref SpellEffectDef effect, const r
             return mayHelp(caster, unit) && distance(caster, unit) <= min(effect.targets.radius, sightOf(world, caster)) && isClear(world, caster, unit)
                 && !(effect.divided && unit.health >= cast(int) unit.stat(Stat.maxHealth));
         case Shape.zone:
-            import engine.game.zones : inZoneOf;
-            return mayAttack(caster, unit) && inZoneOf(world, caster.id, effect.spell, unit) && isClear(world, caster, unit);
+            import engine.game.zones : inZoneOf, isAloft;
+            return mayAttack(caster, unit) && inZoneOf(world, caster.id, effect.spell, unit) && !isAloft(world, unit) && isClear(world, caster, unit);
         case Shape.ahead:
             return mayAttack(caster, unit) && distance(caster, unit) <= min(effect.targets.radius, sightOf(world, caster))
                 && faces(caster, unit, world.rules.combat.castArc) && isClear(world, caster, unit);
@@ -416,8 +416,9 @@ private void land(World world, ref Projectile shot, bool triggered) @safe
     if (answer.gives)
     {
         trigger(world, *target, answer.gives, target.id);
-        // As it was rolled. It counts as set off by something else, so two counters cannot throw it to and fro. A hold is only stopped.
-        if (answer.sendsBack && !spell.flags.has(SpellFlag.channelled))
+        // As it was rolled. It counts as set off by something else, so two counters cannot throw it to and fro. A hold is only stopped, and so is a
+        // change of places, which would be the same one from the other side.
+        if (answer.sendsBack && !spell.flags.has(SpellFlag.channelled) && !world.rules.effectsOf(spell.id).any!(e => e.kind == EffectKind.swapPlaces))
         {
             auto back = Projectile(target.id, caster.id, spell.id, shot.impact);
             back.impact.outcome = rolled;

@@ -3,6 +3,7 @@ module engine.game.places;
 
 import engine.core.math : length, Vec3;
 import engine.core.time : fromMs;
+import engine.game.auras : hasAura;
 import engine.game.defs;
 import engine.game.events : CastFailure;
 import engine.game.rules : Rules;
@@ -58,7 +59,7 @@ CastFailure whyNoStep(const World world, const ref Unit unit, const ref Unit tar
     import engine.game.space : limitsOf;
     if (!stepsBehind(world.rules, spell.id))
         return CastFailure.none;
-    if (limitsOf(world, unit).held)
+    if (limitsOf(world, unit).held || hasAura(world, unit, AuraKind.grounded))
         return CastFailure.cannotMove;
     foreach (ref zone; world.zones)
     {

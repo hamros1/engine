@@ -300,7 +300,7 @@ text = A closed area around you for {zone.duration}, {zone.radius} to each side.
 
 [psychic_debris]
 spell = psychic_debris
-text = Throws one of your pieces of rubble, also while you run: {1.damage} damage. Adds {2.gain} Pressure. A piece comes every 2.5 seconds, and everybody can count them.
+text = Throws one of your pieces of rubble, also while you run: {1.damage} damage. Adds {2.gain} Pressure. A piece comes every 2 seconds, and everybody can count them.
 
 [psychic_throw]
 spell = psychic_throw
@@ -642,7 +642,7 @@ auraText = Pressed to the ground.
 
 [psychic_swap]
 spell = psychic_swap
-text = A clap that everybody sees, and you and the enemy change places. Press again during the clap and nothing happens: a feint, ready again after {feint}.
+text = A clap that everybody sees, and you and the enemy change places. Press again during the clap and nothing happens: a feint, ready again after {feint}, and so it is if the enemy gets out of reach.
 
 [psychic_breaking_point]
 spell = psychic_breaking_point
@@ -671,8 +671,8 @@ text = {1.damage} damage, and space gives way at the enemy's feet. After a secon
 
 [psychic_field]
 spell = psychic_field
-text = For {duration} a blow of less than {1.change} of your health does nothing. A greater one breaks the field and gets through whole.
-auraText = Small blows do nothing. A great one breaks it.
+text = For {duration} a blow of less than {1.change} of your health takes nothing from you. What else it does still happens. A greater one breaks the field and gets through whole.
+auraText = Small blows take no health. A great one breaks it.
 
 [psychic_orbit]
 spell = psychic_orbit

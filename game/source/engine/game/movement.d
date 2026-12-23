@@ -95,6 +95,7 @@ bool stepBody(const CollisionMap map, const ref MovementDef rules, ref Body body
             if (jumps)
             {
                 body_.velocity.z = rules.jumpSpeed;
+                body_.airJumped = false;        // something may have put it on the ground since
                 body_.medium = Medium.air;
                 fly(map, rules, body_, limits);
                 return true;

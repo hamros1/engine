@@ -84,9 +84,9 @@ unittest // The psychic catches a Beam and throws it back at whoever cast it. Tw
 {
     auto w = pair(caster, mind);
     const winds = castSteps(w, one, beam);
-    w.unit(two).powers[Power.rubble].parts = 0;
     step(w, [use(one, beam.value)]);
     play(w, winds - 20);
+    w.unit(two).powers[Power.rubble].parts = 0;     // the next one comes back only after two seconds
     const mine = w.unit(one).health, theirs = w.unit(two).health;
     play(w, 30, use(two, catch_.value));
     assert(w.unit(two).health == theirs && w.unit(one).health < mine);

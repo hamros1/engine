@@ -32,9 +32,9 @@ struct Zone
 
 @safe:
 
-/// Ours: so far above or below still counts, so that nobody on a wall takes what lies at its foot, and nobody jumps out of it, twice either (2.69 yards). The line of a cast has no such limit: it goes to its target,
-/// who may stand higher, and only a wall stops it.
-package enum float reach = 3;
+/// Ours: so far above or below still counts. Nobody jumps out of it, twice either (2.69 yards), and nobody on a ledge (3 yards) takes what lies at its foot.
+/// The line of a cast has no such limit: it goes to its target, who may stand higher, and only a wall stops it.
+package enum float reach = 2.75;
 
 /// From the point to the nearest part of the line, seen from above. Infinite for somebody above or below.
 float beside(Vec3 from, Vec3 to, Vec3 point) pure nothrow @nogc
@@ -198,7 +198,7 @@ package void appear(World world, const ref Unit unit)
         if (!def.crossSpell)
             continue;
         zone.within = zone.within.filter!(other => other != id).array;
-        if (isEnemyIn(def, zone, unit) && !isAloft(world, unit))
+        if (isEnemyIn(def, zone, unit))
             zone.within ~= id;
     }
 }
@@ -260,13 +260,13 @@ private immutable(UnitId)[] enemiesIn(const World world, const ref Zone zone)
     const def = world.rules.zone(zone.def);
     if (def.crossSpell)
         foreach (ref unit; world.units)
-            if (isEnemyIn(def, zone, unit) && !isAloft(world, unit))
+            if (isEnemyIn(def, zone, unit))     // also whoever floats, who crosses the edge without a price
                 found ~= unit.id;
     return found;
 }
 
 /// Ours: places on the ground do nothing to this unit. The body stands where it stood, so sight, reach and walls do not change.
-private bool isAloft(const World world, const ref Unit unit)
+package bool isAloft(const World world, const ref Unit unit)
 {
     import engine.game.auras : hasAura;
     return hasAura(world, unit, AuraKind.aloft);

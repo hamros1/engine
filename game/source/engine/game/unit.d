@@ -166,6 +166,7 @@ struct Cast
     Tick ripe;              /// a held cast can be let go from here on
     bool letGo;             /// it was pressed again
     bool feint;             /// the same, and it will do nothing
+    Tick pressed;           /// the last time that a press came too soon to count
 }
 
 /// One unstarted request, bound to one numbered neutral input.

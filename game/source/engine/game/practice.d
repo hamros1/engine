@@ -375,9 +375,9 @@ final class Practice
             case When.enemyOpen: return seen.open && gap <= reachOf(world.rules, move.spell);
             case When.slowed: return seen.slowed;
             case When.hot: return seen.hot;
-            case When.full:         // of the points that the move takes, or else of its class's power
+            case When.full:         // of the points that the move takes, but for one, or else of its class's power
                 const paid = world.rules.spell(move.spell).power;
-                return (world.rules.powers[paid].pointMs ? unit.powers[paid].whole >= world.maximumOf(unit, paid) : seen.full) && gap <= reachOf(world.rules, move.spell);
+                return (world.rules.powers[paid].pointMs ? unit.powers[paid].whole + 1 >= world.maximumOf(unit, paid) : seen.full) && gap <= reachOf(world.rules, move.spell);
             case When.changed: return move.spell != baseSpell && gap <= reachOf(world.rules, move.spell);
             case When.betweenSetups: return nextStun(world, unit) > fromMs(world.rules.spell(move.spell).cooldownMs) && gap <= reachOf(world.rules, move.spell);
             case When.stunned: return seen.stunned && hasAura(world, unit, AuraKind.stun);

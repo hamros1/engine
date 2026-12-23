@@ -264,7 +264,7 @@ unittest // Tithe goes on without its caster, for its whole 8 s, 480 steps: a qu
     assert(w.unit(friend).health == hurt + 2_500);
 }
 
-unittest // So does Ward on a friend: 8,000 less 4% for a Force of 4, at each of four hits.
+unittest // So does Ward on a friend: 6,000 less 4% for a Force of 4, at each of four hits.
 {
     auto w = pair(curseHealer, melee, 0);
     run(w, 1, order(one, UseSpell(ward, two)));
@@ -275,7 +275,7 @@ unittest // So does Ward on a friend: 8,000 less 4% for a Force of 4, at each of
     {
         const before = w.unit(two).health;
         strike(w, UnitId(4), two, 1_000);
-        assert(w.unit(two).health == before - 1_000 + (n < 4 ? 7_680 : 0), text(n, " ", w.unit(two).health - before));
+        assert(w.unit(two).health == before - 1_000 + (n < 4 ? 5_760 : 0), text(n, " ", w.unit(two).health - before));
         run(w, 1);
     }
     assert(!has(w, two, ward) && w.unit(one).powers == power);

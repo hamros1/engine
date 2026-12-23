@@ -134,7 +134,7 @@ unittest // Vent: 500 for each point, within 8 yards. From 50 on it throws whoev
 unittest // The nearest part of a line, from above.
 {
     assert(beside(Vec3(0, 0, 0), Vec3(10, 0, 5), Vec3(5, 2, 1)) == 2);      // the path is 2.5 up there
-    assert(beside(Vec3(0, 0, 0), Vec3(10, 0, 0), Vec3(5, 0, 3.1f)) == float.infinity);
+    assert(beside(Vec3(0, 0, 0), Vec3(10, 0, 0), Vec3(5, 0, 2.8f)) == float.infinity);
     assert(beside(Vec3(0, 0, 0), Vec3(10, 0, 0), Vec3(13, 4, 0)) == 5);
     assert(beside(Vec3(1, 1, 0), Vec3(1, 1, 0), Vec3(4, 5, 0)) == 5);
 }

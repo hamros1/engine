@@ -18,7 +18,7 @@ import engine.game.mapdata : buildCollision, MapTables;
 import engine.game.movement : canTakeOff, MoveLimits, stepBody;
 import engine.game.step : Move;
 import engine.game.unit;
-import std.algorithm : any, find, max;
+import std.algorithm : any, count, find, max;
 import std.conv : text;
 import std.math : abs, PI;
 
@@ -105,7 +105,7 @@ unittest // Not while something carries or holds the body, and not where the row
     assert(wow.rules.airJumpSpeed == 0 && wow.step(true) && !wow.step(true) && !wow.body_.airJumped);
 }
 
-unittest // Bone Forest takes hold after 42 steps. Whenever the second jump comes, nobody is above it: places count 3 yards up, and 2.69 is the most.
+unittest // Bone Forest takes hold after 42 steps. Whenever the second jump comes, nobody is above it: places count 2.75 yards up, and 2.69 is the most.
 {
     foreach (press; [0, 2, 12, 20, 23, 25, 30, 42])
     {
@@ -132,7 +132,7 @@ unittest // Nobody gets onto the walls, columns and pillars, however they jump. 
         auto w = Jumper(set);
         w.rules.airJumpSpeed = Jumper("free").rules.airJumpSpeed;
         w.rules.runSpeed = 8.5f;
-        w.limits.forward = 1.7f;                        // the fastest there is
+        w.limits.forward = 2.05f;                       // more than the fastest: Overdrive and Shed Armour, 1.95
         auto random = Random(7);
         foreach (run; 0 .. 60)
         {
@@ -230,6 +230,44 @@ unittest // Through the server, at once and over 100 ms with loss: one takeoff m
         assert(pictures[0] && pictures[1] && pictures[0] < 20 && pictures[1] < 20, text(pictures));
         assert(near(highest[0], 2.689f, 0.02f) && highest[1] > 2.5f && highest[1] < 2.72f, text(highest));
     }
+}
+
+unittest // Hopping on at once: the ground lies between two snapshots, and still each of five second jumps is heard in both windows.
+{
+    auto bodies = Bodies.load();
+    const looks = Content.named("../..", "free").load!LookTables;
+    const row = looks.classLooks.find!(look => look.class_ == melee)[0];
+    auto pair = new Pair(false, melee, caster, 10, "free", bodies.sides);
+    uint[2] sounds;
+    foreach (i, fight; pair.windows)
+        (size_t i) {
+            pair.windows[i].listen = (const Cue[] cues) { sounds[i] += cues.count!(cue => cue.sound == row.airJumpSound); };
+        }(i);
+    pair.run(10);
+    foreach (hop; 0 .. 5)
+    {
+        pair.key(0, Key.space);
+        pair.key(0, Key.space, false);
+        pair.run(24);
+        pair.key(0, Key.space);
+        pair.key(0, Key.space, false);
+        const own = () => pair.connections[0].client.world.own.state.body_.medium;
+        pair.run(2);
+        while (own() != Medium.ground)
+            pair.run(1);
+    }
+    pair.run(20);
+    assert(sounds == [5, 5], text(sounds));
+}
+
+unittest // A ghost brings somebody back in the middle of a double jump. The ground there gives the second jump back, also if they jump in the same step.
+{
+    auto w = duel(ClassId(10));
+    auto body_ = &w.unit(UnitId(1)).body_;
+    body_.airJumped = true;         // as `put` leaves it
+    body_.jump = true;
+    stepBody(w.map, w.rules.movement, *body_, MoveLimits.init);
+    assert(body_.medium == Medium.air && !body_.airJumped);
 }
 
 unittest // Whoever comes back in the middle of it is told that the second jump is used.

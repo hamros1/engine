@@ -276,7 +276,7 @@ final class Presentation
 
     Damaged[] advance(float seconds)
     {
-        foreach (id; airJumps.begun(world))
+        foreach (id; airJumps.begun(world, own))
         {
             const look = tables.look(world.unit(id).class_);
             showings[id.value - 1].takesOff = true;

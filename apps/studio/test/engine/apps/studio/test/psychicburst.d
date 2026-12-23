@@ -34,7 +34,7 @@ private int pieces(World w) => w.unit(one).powers[Power.rubble].whole;
 
 private Ticks wait(World w, SpellId spell) => cooldownEnds(w.unit(one), w.rules.spell(spell)) - w.now;
 
-unittest // Meteor: 12,000 for each of five pieces, 64,800 in all. Twice that on whoever hangs in a Grip. It takes every piece, at the press's end.
+unittest // Meteor: 15,000 for each of five pieces and 8% with a Force of 7, 81,000 in all. Twice that on whoever hangs in a Grip. It takes every piece, at the press's end.
 {
     foreach (open; [false, true])
     {
@@ -46,11 +46,11 @@ unittest // Meteor: 12,000 for each of five pieces, 64,800 in all. Twice that on
         const early = play(w, 62, use(one, meteor.value));
         assert(!early.length && !pieces(w) && w.zones.length == 1);
         const hits = play(w, 45);
-        assert(hits.length == 1 && hits[0].spell == fall && hits[0].amount == (open ? 129_600 : 64_800), text(hits));
+        assert(hits.length == 1 && hits[0].spell == fall && hits[0].amount == (open ? 162_000 : 81_000), text(hits));
     }
 }
 
-unittest // The pieces are counted at the launch: with three it is 38,880. Whoever leaves the six yards in time is not hit.
+unittest // The pieces are counted at the launch: with three it is 48,600. Whoever leaves the six yards in time is not hit.
 {
     foreach (leaves; [false, true])
     {
@@ -60,7 +60,7 @@ unittest // The pieces are counted at the launch: with three it is 38,880. Whoev
         if (leaves)
             w.unit(two).body_.position.x += 7;
         const hits = play(w, 45);
-        assert(leaves ? !hits.length : hits.length == 1 && hits[0].amount == 38_880, text(hits));
+        assert(leaves ? !hits.length : hits.length == 1 && hits[0].amount == 48_600, text(hits));
     }
 }
 
@@ -89,9 +89,10 @@ unittest // A Grip whose target gets away in its cast is spent, and its button i
     assert(!has(w, two, grip) && wait(w, grip) > Ticks(1100) && current(w, w.unit(one), grip) == grip);
 }
 
-unittest // Gravity: 40% slower and no dash for five seconds. A blow of 5% of 390,000, so 19,500, ends it for its caster's enemies.
+unittest // Gravity: 40% slower, no dash and no step behind anybody for five seconds. One blow of 5% of 390,000, so 19,500, ends it with the slow: not
+// a Debris of 17,680, but a burst of 62,400.
 {
-    foreach (blow; [debris, waveHit])
+    foreach (blow; [debris, outburst])
     {
         auto w = pair;
         const before = limitsOf(w, w.unit(two)).forward;
@@ -103,7 +104,7 @@ unittest // Gravity: 40% slower and no dash for five seconds. A blow of 5% of 39
         trigger(w, w.unit(two), blow, one);
         play(w, 30);
         const lost = 390_000 - w.unit(one).health;
-        assert((w.zones.length == 0) == (lost >= 19_500), text(blow, " ", lost, " ", w.zones.length));
+        assert(blow == debris ? lost < 19_500 && w.zones.length && has(w, two, weighed) : lost > 19_500 && !w.zones.length && !has(w, two, weighed), text(blow, " ", lost, " ", w.zones.length));
     }
 }
 
@@ -135,6 +136,36 @@ unittest // Swap: after half a second the two have changed places. Pressed again
         assert(length(w.unit(one).body_.position - goal) < 0.2f && length(w.unit(two).body_.position - (feint ? theirs : mine)) < 0.2f, text(feint, w.unit(one).body_.position));
         assert(wait(w, swap) > Ticks(feint ? 270 : 1470) && wait(w, swap) <= Ticks(feint ? 300 : 1500), text(feint, wait(w, swap)));
     }
+}
+
+unittest // Stopping the clap by another key is a feint as well, and ends no other ability's global cooldown: during that of a Debris there is no clap.
+{
+    auto w = pair;
+    play(w, 1, use(one, debris.value));
+    assert(whyNot(w, w.unit(one), swap, two, false) == CastFailure.globalCooldown);
+    play(w, 80);
+    play(w, 10, use(one, swap.value));
+    assert(w.unit(one).isCasting);
+    play(w, 1, order(one, StopCasting(0)));
+    assert(!w.unit(one).isCasting && wait(w, swap) > Ticks(295) && wait(w, swap) <= Ticks(300), text(wait(w, swap)));
+}
+
+unittest // Hammering the key, a press each 8 steps, is no feint: 0.15 s are 9 steps.
+{
+    auto w = pair;
+    const theirs = w.unit(two).body_.position;
+    foreach (i; 0 .. 6)
+        play(w, 8, use(one, swap.value));
+    assert(length(w.unit(one).body_.position - theirs) < 0.2f);
+}
+
+unittest // A caught Swap moves nobody.
+{
+    auto w = pair(mind);
+    const mine = w.unit(one).body_.position;
+    play(w, 15, use(one, swap.value));
+    play(w, 30, use(two, catch_.value));
+    assert(length(w.unit(one).body_.position - mine) < 0.2f);
 }
 
 unittest // A Catch gives two pieces.

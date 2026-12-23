@@ -52,11 +52,10 @@ struct Watched
         foreach (ref event; events)
             event.match!(
                 (const CastStarted e) { winds[e.caster.value] = Wind(e.spell, world.now + fromMs(e.castMs)); },
-                (const CastLaunched e) {
-                    if (world.rules.tables.zones.any!(def => def.luckSpell && def.luckSpell == e.spell))
+                (const CastLaunched e) { used(world, looks, e.caster, e.spell); },
+                (const SpellLanded e) {
+                    if (e.triggered && world.rules.tables.zones.any!(def => def.luckSpell && def.luckSpell == e.spell))
                         givenBack(world, e.caster);
-                    else
-                        used(world, looks, e.caster, e.spell);
                 },
                 (const CastStopped e) {
                     // Whoever stops earlier has only feinted, and pays nothing. Neither does one whom somebody else has stopped.

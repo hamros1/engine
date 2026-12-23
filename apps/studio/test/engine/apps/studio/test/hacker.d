@@ -35,13 +35,13 @@ private World pair(ClassId other = melee, ulong seed = 1)
 
 private CastFailure why(World w, SpellId spell, UnitId who = one, UnitId whom = two) => whyNot(w, w.unit(who), spell, whom, false);
 
-unittest // The wire: six ticks of 6,000 in three seconds. Never critical.
+unittest // The wire: six ticks of 5,000 in three seconds. Never critical.
 {
     auto w = pair;
     const hits = play(w, 185, use(one, wire.value));
     assert(hits.length == 6, text(hits.length));
     foreach (ref hit; hits)
-        assert(hit.periodic && hit.amount == 6000, text(hit.amount));
+        assert(hit.periodic && hit.amount == 5000, text(hit.amount));
     assert(!heldBy(w, one).spell && !has(w, two, wire));
 }
 

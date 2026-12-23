@@ -86,7 +86,7 @@ unittest // On somebody stunned or thrown a Slash of 9,360 deals no more, an Imp
         w.unit(one).powers[Power.growths] = PowerPool.init;
         trigger(w, w.unit(one), spell, two);
         const landed = eventsOf!Damaged(w);
-        assert(landed.length && landed[$ - 1].spell == spell && landed[$ - 1].amount == [9360, 26_000, 62_400][i] * (open ? [2, 4, 3][i] : 2) / 2, text(mode, landed));
+        assert(landed.length && landed[$ - 1].spell == spell && landed[$ - 1].amount == [9360, 26_000, 72_800][i] * (open ? [2, 4, 3][i] : 2) / 2, text(mode, landed));
     }
 }
 

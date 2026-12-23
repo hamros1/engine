@@ -32,14 +32,14 @@ package World pair(ClassId other = melee, float gap = 10, ulong seed = 3)
     return w;
 }
 
-unittest // Five pieces from the start. A Debris takes one at once, without a cast, and 150 steps later it is back.
+unittest // Five pieces from the start. A Debris takes one at once, without a cast, and 120 steps later it is back.
 {
     auto w = pair;
     assert(w.unit(one).powers[Power.rubble].whole == 5);
     const hits = play(w, 40, use(one, debris.value));
-    assert(hits.length == 1 && hits[0].amount == 14_040, text(hits));       // 13,000 and 8% with a Force of 7
+    assert(hits.length == 1 && hits[0].amount == 18_360, text(hits));       // 17,000 and 8% with a Force of 7
     assert(w.unit(one).powers[Power.rubble].whole == 4 && w.unit(one).powers[Power.pressure].whole == 8);
-    play(w, 105);
+    play(w, 75);
     assert(w.unit(one).powers[Power.rubble].whole == 4);
     play(w, 10);
     assert(w.unit(one).powers[Power.rubble].whole == 5);
@@ -161,12 +161,12 @@ unittest // The computer uses all of it, and every fight ends.
 
     bool[SpellId] used;
     foreach (other; [melee, caster, machine, blader])
-    foreach (seed; 0 .. 5)
+    foreach (seed; 0 .. 8)          // enough for each talent to be chosen
     {
         auto w = duel(mind, seed + 1, other);
         w.unit(one).body_.position.x = -10;
         w.unit(two).body_.position.x = 10;
-        auto left = drill(w, (other.value * 5 + seed) * 1_000_003, one), right = drill(w, seed * 2 + 2);     // far apart, for other talents
+        auto left = drill(w, (other.value * 8 + seed) * 1_000_003, one), right = drill(w, seed * 2 + 2);     // far apart, for other talents
         int steps;
         while (w.unit(one).alive && w.unit(two).alive)
         {

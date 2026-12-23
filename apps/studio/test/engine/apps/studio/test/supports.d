@@ -78,7 +78,7 @@ unittest // Ward: 900 at each direct hit, four times, and then it is gone.
     foreach (_; 0 .. 40)
         foreach (ref h; strike(w, enemy, friend))
         {
-            assert(h.target == friend && h.spell == ward && h.amount + h.tooMuch == 7680, text(h));
+            assert(h.target == friend && h.spell == ward && h.amount + h.tooMuch == 5760, text(h));
             healed++;
         }
     assert(healed == 4 && !has(w, friend, ward), text(healed));
@@ -175,7 +175,7 @@ unittest // The label decides, not how a spell can miss: the root of Burst is ma
     }
 }
 
-unittest // Pulse heals 1,600, shared by the wounded. Who is whole takes no share.
+unittest // Pulse heals 9,000 less 4% for a Force of 4, shared by the wounded. Who is whole takes no share.
 {
     foreach (wounded; [1, 2])
     {
@@ -186,7 +186,7 @@ unittest // Pulse heals 1,600, shared by the wounded. Who is whole takes no shar
         const got = run(w, 1, on(enemy, pulse));
         assert(got.length == wounded, text(got));
         foreach (ref h; got)
-            assert(h.amount == 14_880 / wounded, text(h));
+            assert(h.amount == 8640 / wounded, text(h));
     }
 }
 

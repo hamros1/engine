@@ -1093,12 +1093,12 @@ Up to **three marks at the enemy's frame**: certain answer, shield, setup. A mar
 
 The user agreed to 16 abilities in section 12, and later the same day to fewer buttons, a setup and then a burst (section 16), and one way out for everybody (section 17). This is section 12 cut by those rules. **The cut and every number are chosen by us and can be undone.** It also answers "feels like psychic has to stand around and cast alot with no way to escape": two short casts are left, and one may walk in half of each.
 
-**Pieces of rubble** float around you, up to five, one every 2.5 s. Everybody can count them. The great blow uses all of them, so an enemy who counts five knows what is coming.
+**Pieces of rubble** float around you, up to five, one every 2 s. Everybody can count them. The great blow uses all of them, so an enemy who counts five knows what is coming.
 
 | Key | Ability | What it does |
 |---|---|---|
-| 1 | **Debris** | One piece at once, also while running: 13,000, 30 yards. +8 Pressure |
-| 2 | **Meteor** (great blow) | 1 s cast, half of it walking. All your pieces fall 0.7 s later where the enemy stood, 6 yards: **12,000 for each, 60,000, or 120,000 on an opening.** 12 s. +15 |
+| 1 | **Debris** | One piece at once, also while running: 17,000, 30 yards. +8 Pressure |
+| 2 | **Meteor** (great blow) | 1 s cast, half of it walking. All your pieces fall 0.7 s later where the enemy stood, 6 yards: **15,000 for each, 75,000, or 150,000 on an opening.** 12 s. +15 |
 | 3 | **Grip** (setup) | 0.6 s cast while walking, 25 yards. The enemy is lifted, **stunned for 2.5 s**, and damage does not end it any more. Dodged, it is spent. 20 s. +10 |
 | 3 again | **Throw** | For 2.5 s after a Grip that landed: 15 yards away, 8,600. A wall 13,000 more, a stun of 1.5 s, and two loose pieces. +10 |
 | 4 | **Gravity** | 5 s, 6 yards around the enemy: 40% slower, and nobody leaps or dashes. One blow that takes 5% of your health ends it. **From 50 Pressure on** it costs 50 and presses them flat first: 2 s of stun, then the same. 20 s. +10 |
@@ -1116,9 +1116,10 @@ The user agreed to 16 abilities in section 12, and later the same day to fewer b
 - **The setup:** Grip, then Meteor lands 0.3 to 0.4 s before the enemy wakes: about 130,000 with this class's Force. Or Grip, Throw into a wall, and two pieces back. Or 50 Pressure for Gravity instead of saving for Collapse.
 - **Goes:** Crush (four seconds of standing still), Weightless, and Release, as with both melees. The talents Recoil and Swap Back are not built.
 - **Not yet:** Swap with a friend, and hiding whom the clap is for. Both only matter with more than two players. Moon cannot be broken by blows on its core.
-- **Changed since section 12:** Swap's clap is 0.5 s instead of 0.3, and the first 0.15 s take no second press, so that hammering the key is not a feint.
+- **Changed since section 12:** Swap's clap is 0.5 s instead of 0.3, and a second press within 0.15 s of the start or of the last press does not count, so that hammering the key is not a feint.
+- **How it is meant:** Throw hurls whoever is selected, also somebody else than the gripped one, who then stays stunned. With two psychics on one enemy each ends only their own Grip. A Grip on somebody who is immune to stuns still gives Throw. If Orbit spends the last piece during Meteor's cast, Meteor falls for nothing. Meteor's picture always shows five rocks: count those around the body.
 - **New keys and kinds:** the power `rubble`; `feintMs` of a spell; the effect `swapPlaces`; the auras `aloft`, `castsMoving`, `grounded`, `fends` and `woundsFeed`; `beyond` and `spendsPower` of an effect, `caughtSpell` and `breaksAt` of a place, `fromWounds` of a power step; the picture `falling`. `spendAura` may now set off nothing. Talents 31 to 36.
-- **Measured** (16 fights against each of ten classes, computer players): it wins 39 of 160, 24 to 51 s against six of them. It loses nearly all to the two curse users, the machine's caster and both supports, whose numbers are still the old ones. The computer saves its rubble for Meteor and spends only what does not fit any more.
+- **Measured** (16 fights against each of ten classes, computer players): it won 39 of 160 at first, and 7 of 144 once the computer saved its rubble for Meteor. With the numbers of section 21 it is 36 of 144.
 
 ## 19. Double jump (built while the user was away)
 
@@ -1145,7 +1146,7 @@ Not in water, not while stunned, rooted or gripped, and not while a throw, Dash,
 Ours differs: the press goes to the server like the first jump, and both run the same step.
 
 **Chosen while building:**
-- **Places on the ground count 3 yards up instead of 2.** Otherwise the second jump, at 2.69, would have jumped out of Bone Forest. This holds for every place and for paths that hit.
+- **Places on the ground count 2.75 yards up instead of 2.** Otherwise the second jump, at 2.69, would have jumped out of Bone Forest. This holds for every place and for paths that hit.
 - One new column, `airJumpSpeed` in `movement`, and one bit, `airJumped`, in the body and in what the server tells. The hash of the protocol changes by itself.
 - What the foot finds in the air is a row for each class (`airJumpKit`, `airJumpSound` in `class_looks`): fire from both soles, a tendril of flesh that kicks the ground, a rock that breaks, charms that burn. All of them push a ring of air away. The sounds are ones we had.
 - The computer opponents do not use it.
@@ -1155,3 +1156,40 @@ Ours differs: the press goes to the server like the first jump, and both run the
 - An enemy at the top of a double jump is up to 2.69 yards further away for a melee: of 5 yards of reach 4.2 are left along the ground.
 - Pressing jump a moment too early before landing now uses the second jump. Before, that press was lost.
 - Nobody gets onto the walls (4 yards), columns and pillars (8) of the court and the small arena: tested with an hour of random jumping on each. The ledges of the small arena (3 yards) still need their ramps. **WoW's own maps were not checked.**
+
+## 21. Even numbers (chosen while the user was away)
+
+On 23 December 2026, because the curse user's melee won 122 of 144 fights between computer players and the psychic caster 7. **Only numbers, no rule and no ability.** All ours. To undo it, put the first number back.
+
+| Class | What | Before | Now |
+|---|---|---|---|
+| Living weapon, caster and healer | Shard | 15,000 | 18,000 |
+| Living weapon, caster | Infest, each of six ticks | 11,500 | 14,500 |
+| | Beam | 60,000 | 70,000 |
+| Machine body, caster | Overload's second hit, on the Virus | 43,000 | 34,000 |
+| | Wire, each of six ticks | 6,000 | 5,000 |
+| Curse user, melee | Cut, and its Second Impact | 6,500 and 2,600 | 3,900 and 2,000 |
+| | Execute, and for each mark | 11,500 and 4,500 | 6,800 and 2,600 |
+| | Cursed Blade, for each mark | 2,800 | 2,200 |
+| Curse user, caster and healer | Hex | 14,000 | 10,500 |
+| | Detonate, and for each mark | 15,500 and 7,500 | 13,000 and 6,200 |
+| Curse user, healer | Mend | 31,000 | 22,000 |
+| | Ward, each time | 8,000 | 6,000 |
+| Psychic, caster | Debris | 13,000 | 17,000 |
+| | Meteor, for each piece | 12,000 | 15,000 |
+| | A piece comes back every | 2.5 s | 2 s |
+| Psychic, support | Pulse, and what it heals | 16,500 and 15,500 | 9,500 and 9,000 |
+
+**Wins of 144** (16 fights against each of the nine others, computer players):
+
+| | Before | Now |
+|---|---|---|
+| Living weapon: melee, caster, healer | 83, 39, 17 | 103, 56, 19 |
+| Machine body: melee, caster | 57, 72 | 64, 85 |
+| Curse user: melee, caster, healer | 122, 86, 75 | 93, 69, 41 |
+| Psychic: caster, support | 7, 108 | 36, 80 |
+
+- **What this does not say:** how strong a class is in a person's hands. The computer presses a short list of abilities, and it is poor at Meteor, shapes and Swap.
+- **Still uneven:** the living weapon's melee is first now, the psychic caster last. Its healer wins nothing alone, as it should be.
+- **Still open:** a healer or support against another one never ends: 180 s without a winner. More damage does not solve that. It needs a rule, and that is the user's to decide.
+- The psychic of the computer now throws a Debris at four pieces of five, not only at five.

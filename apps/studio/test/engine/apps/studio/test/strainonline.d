@@ -47,8 +47,9 @@ unittest // The owner reads whole points. The opponent sees growth and can Harde
                 press(pair, 0, i == 6 ? Key.digit2 : Key.digit1);
             if (cue >= 0 && i == cue + 12)
                 press(pair, 1, Key.digit6);
+            // One Beam at the start. A later one would be under way when the Harden is due.
             if (i >= 6 && (i - 6) % 78 == 0)
-                press(pair, 1, i == 6 ? Key.digit2 : (i - 6) % 390 == 78 ? Key.digit3 : Key.digit1);
+                press(pair, 1, i == 6 ? Key.digit2 : i == 84 ? Key.digit3 : Key.digit1);
             pair.run(1);
             if (launched < 0 && world.units[0].auras.any!(a => a.spell == SpellId(71)))
                 launched = i + 1;

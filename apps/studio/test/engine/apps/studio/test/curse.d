@@ -78,7 +78,7 @@ unittest // Hex leaves one. Detonate deals 500 to 600 + 700 for each + 0.3 x 298
     w.unit(one).globalCooldownEnds = w.now;
     const hits = play(w, 1, use(one, detonate.value)).filter!(h => h.spell == detonate).array;
     assert(hits.length == 1 && hits[0].outcome != Outcome.miss);
-    assert(hits[0].amount == 47_320, text(hits[0]));        // (15,500 + 4 x 7,500) x 1.04
+    assert(hits[0].amount == 39_312, text(hits[0]));        // (13,000 + 4 x 6,200) x 1.04
     assert(marks(w) == 0 && malice(w) == 63);               // 4 x 15, and 6% more with a Spirit of 6
 }
 
@@ -119,8 +119,8 @@ unittest // Cursed Blade: a Cut also counts the marks, and leaves them. It costs
     const hits = play(w, 1, use(one, cut.value));
     assert(hits.any!(h => h.spell == cut && h.amount > 0) && marks(w) == 4);
     const extra = hits.filter!(h => h.spell == bladeHit).array;
-    // Three or four marks at 2,800 x 1.1 x 1.04, whichever of the two comes first.
-    assert(extra.length == 1 && (extra[0].amount == 9609 || extra[0].amount == 12_812), text(extra));
+    // Three or four marks at 2,200 x 1.1 x 1.04, whichever of the two comes first.
+    assert(extra.length == 1 && (extra[0].amount == 7550 || extra[0].amount == 10_067), text(extra));
 }
 
 unittest // The guard answers a direct hit with a mark. Two guards do not answer each other, and a tick is not answered.

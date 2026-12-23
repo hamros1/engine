@@ -131,6 +131,23 @@ unittest // The marks: nothing is dark before one sees it used, and then it fill
     assert(isClose(marks[0].left, 40.0f, 0.01));
 }
 
+unittest // What the Domain's luck gives back is no longer dark at the frame.
+{
+    auto w = duel(ClassId(8), 1, weapon);
+    const looks = looksOf(w);
+    Watched seen;
+    w.unit(one).body_.position = w.unit(two).body_.position + Vec3(-3, 0, 0);
+    step(w, [order(one, UseSpell(guard, one))]);
+    seen.heard(w, looks, w.events);
+    assert(seen.marksOf(w, looks, w.unit(one))[1].left > 15);
+    import engine.game.defs : SpellZoneDef;
+    import std.algorithm : find;
+    const luck = w.rules.tables.zones.find!(def => def.luckSpell)[0].luckSpell;
+    trigger(w, w.unit(one), luck, one);
+    seen.heard(w, looks, w.events);
+    assert(!seen.marksOf(w, looks, w.unit(one))[1].left);
+}
+
 unittest // An evaded Palm shows as spent, and a feint does not.
 {
     foreach (evaded; [true, false])

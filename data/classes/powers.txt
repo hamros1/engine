@@ -42,4 +42,4 @@ flows = gained
 id = 8
 power = rubble
 maximum = 5
-pointMs = 2500
+pointMs = 2000
