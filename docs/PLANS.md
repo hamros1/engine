@@ -1823,3 +1823,44 @@ The user: healers "don't feel good", because "if you are being attacked by melee
 | Won of 144 against every spec, and draws after 3 minutes | 60, 63 | 54, 35 | 105, 31 |
 
 The first goal is reached but for the curse user, who is just under it. **The second and the third are not:** two attackers take 20 to 45 s, and computers heal mostly with the plain spells. The psychic wins too often. The user decides about numbers after playing.
+
+## 34. Page: batch 2, login and character (written on 23 December 2026, waits for the user)
+
+Follows §30: login by e-mail, one character for each account, `auth` as a program of its own. Details and sources: [audit 8 §5](audit/audit-8-connection.md#5-accounts-and-login-for-ours).
+
+**What a player sees.** Start the game: e-mail and password, "Stay logged in", "New account", "Forgot password". The first time a code comes by mail. Then a name and a class, and the village. Every later time: the character stands there, one press on "Enter". The class can be changed on that screen, as today it can be with each start.
+
+**What WoW does.** Account name and password go to a login server, which gives a key for the realm; then the list of characters, choose, enter. A name has 2 to 12 letters, the first one large, no letter three times in a row, letters of one alphabet, and some names are reserved (TrinityCore `ObjectMgr::CheckPlayerName`, `normalizePlayerName`). The client checks the name itself before it asks (`CCharacterCreation::CreateCharacter`), and the server checks again. A deleted character is gone at once, or kept 30 days if the server wants it. CMaNGOS counts wrong passwords and can shut out an account or an address for 600 s; it answers for an unknown account exactly as for a wrong password.
+
+| | WoW's | Ours |
+|---|---|---|
+| Name | 2 to 12 letters, rules as above | The same. Large and small letters are the same name |
+| Password | Upper case, SHA-1 | 12 to 128 signs, small and large count. Argon2id, 64 MiB, 2 passes. The 10,000 most common ones are refused |
+| Wrong password | Off, or 600 s | 5 free, then a wait that doubles from 2 s to 15 min. Nobody can lock somebody else out for good |
+| Code by mail | None | 8 digits, 30 min, 5 tries. 3 mails an hour, 10 a day |
+| Staying logged in | None | 24 h, or 30 days with the tick. The client keeps only a random value that can be revoked |
+| Entering the game | Key in the database | A signed ticket, 60 s, works once |
+| From one address | None | 20 logins a minute, 5 new accounts a day |
+
+| New, all ours | Name |
+|---|---|
+| Program | `apps/auth`, on port 7401. Modules `auth` (accounts, sessions, codes, limits) and `auth.tickets` (signing and checking, the only part that the gate uses) |
+| Database | `engine_auth`, apart from `engine`, so that the game can never read a password |
+| Tables there | `accounts`, `passwords`, `sessions`, `mail_codes`, `failed_logins`, `audit_log` |
+| Table in `engine` | `players` gets `auth_account`, and `development_name` goes |
+| Messages to `auth` | `Register`, `Confirm`, `Login`, `Resume`, `Forgot`, `SetPassword`, `Logout`; back: `AuthAnswer`, `Session` |
+| Messages to the gate | `CreateCharacter`, `PlayCharacter`; back: `Characters`, `CharacterAnswer` |
+| Files | `local/auth/database.txt`, `local/auth/ticket.key` (its public half goes to `local/server/ticket.pub`), `local/session.txt` on the player's side, readable by its owner only |
+| Rows | `data/auth/limits.txt` with the numbers above, `data/server/reserved_names.txt` |
+| Client | `client.entrance`: the screens for login, code, new password and character. Drawn by code, in the style of the menus |
+| Command line | `studio online` without a name and class, and `auth` without anything. **`NAME/CLASS` goes away** |
+
+**Until there is somebody who sends mail,** `auth` writes each mail into `local/auth/mail/`, and says so when it starts. It listens on this machine only, as the server does.
+**Not in it:** friends and chat (batch 3), a second factor, invitation codes, changing the e-mail, deleting a character or an account, bans. The tables allow them later.
+
+**Tests:** a ticket with a wrong signature, too old, for another gate, used twice, from before a restart, or with any field changed is refused. The same answer in the same time for a known and an unknown account. The log of a whole login contains no password, session or ticket. The line is cut at each step of login, and one comes back. Known Argon2id values from the standard. 1,000 connections that never say anything.
+
+**Questions for the user**
+1. **The two test players Erna and Olaf:** their saved characters go, and each makes an account once. *Suggestion: yes. There is nothing in them but matches played.*
+2. **May the class be changed on the character screen every time?** WoW does not allow it. *Suggestion: yes, as now: one character, all classes.*
+3. **May a name be changed later?** *Suggestion: not yet. WoW sells it.*

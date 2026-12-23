@@ -422,7 +422,7 @@ Open until step 7. Decided already: no QUIC for now.
 
 ## 11. Not checked
 
-- **The login server side of the emulators** is not in our checkout: their login limits, reconnect checks and token handling were not read.
+- **The login server side of the emulators** was read on 23 December 2026 only in CMaNGOS (`src/realmd/AuthSocket.cpp`): wrong passwords are counted for each account and shut out the account or the address for 600 s, off by default; an unknown account gets a false but steady challenge, so that nobody can find out which exist; each command names the state it is allowed in. TrinityCore's was not read.
 - Traffic was measured on this machine only, with simulated delay and loss, never on a real network. Event rates are estimates.
 - The client's Battle.net login (`BattlenetLogin.cpp`), voice, and the checks on downloaded patches.
 - MsQuic and OpenSSL 3.5 were not built or tried, nor anything on Windows. Licences permit commercial use **[memory]**; they were not read.
