@@ -4642,7 +4642,7 @@ colour = 0.20, 0.42, 0.34
 thing = west_ground
 kind = box
 centre = 0, 0, -0.2
-size = 39.6, 8, 0.215
+size = 39.6, 8, 0.204
 colour = 0.46, 0.42, 0.50
 
 # Lawn, street and square east of the stream, 42 by 72 yards
@@ -4657,7 +4657,7 @@ colour = 0.20, 0.42, 0.34
 thing = east_ground
 kind = box
 centre = -3.5, 0, -0.2
-size = 34.6, 24, 0.215
+size = 34.6, 24, 0.204
 colour = 0.46, 0.42, 0.50
 
 # The upper place, 40 by 72 yards
@@ -4672,14 +4672,14 @@ colour = 0.20, 0.42, 0.34
 thing = upper_ground
 kind = box
 centre = -7, 0, -0.2
-size = 25.4, 8, 0.215
+size = 25.4, 8, 0.204
 colour = 0.46, 0.42, 0.50
 
 [upper_ground_3]
 thing = upper_ground
 kind = box
 centre = 0, 11, -0.2
-size = 8, 16, 0.215
+size = 8, 16, 0.204
 colour = 0.46, 0.42, 0.50
 
 # The edge of the water, 8 yards of stones along y
