@@ -215,7 +215,9 @@ unittest // Narai on the server makes the same moves as in Studio from the same 
 
 unittest // Two computers play a whole match in rounds: 480 steps of break before each, in which nobody moves, 120 more after a blow, and the first with two rounds has won
 {
+    import engine.game.practiceways : anyVow;
     import engine.game.rounds : isBreak, isPause;
+    import engine.game.talents : isVow;
 
     const arena = Arena.open(true);
     const all = opponentsOf(arena.rows, arena.rules);
@@ -223,7 +225,10 @@ unittest // Two computers play a whole match in rounds: 480 steps of break befor
     foreach (i; 0 .. all.length)
     {
         const one = &all[i], other = &all[(i + 3) % all.length], seed = 70 + i;
-        const seats = arena.seats(one.class_, other.class_);
+        auto seats = arena.seats(one.class_, other.class_);
+        auto oaths = Random(seed, 2);
+        foreach (ref seat; seats)
+            seat.vow = anyVow(arena.rules, oaths);
         auto area = arena.area(seats, seed, [one.made(Random(seed)), other.made(Random(seed, 1))]);
         const world = area.state;
         uint number, breaks;
@@ -251,7 +256,7 @@ unittest // Two computers play a whole match in rounds: 480 steps of break befor
         assert(won[winner] == 2 && wins == number && number >= 2 && number <= 3, text(won, winner, number));
         assert(breaks == 480 * number, text(breaks));
         foreach (ref unit; world.units)
-            vows += unit.talents.count!(id => arena.rules.tables.talentRows.canFind!(row => row.moment == ChoiceMoment.inCalm && row.id == arena.rules.talent(id).row));
+            vows += unit.talents.count!(id => isVow(arena.rules, id));
     }
-    assert(vows > 0);
+    assert(vows == 2 * all.length, text(vows));      // each computer brings one
 }

@@ -1,7 +1,7 @@
 /// What every kind of Records has to do. The same tests for all of them.
 module engine.server.test.records;
 
-import engine.game.defs : ClassId;
+import engine.game.defs : ClassId, TalentId;
 import engine.server.characters;
 import engine.server.characters.memory : Memory;
 import engine.server.test.ends : endOf;
@@ -137,6 +137,24 @@ void checkRecords(Shelf delegate() made)
         assert(next.answer(named(erna, "Else")).made == Made.hasOne && next.look(erna).name == "Erna");
         assert(next.answer(named(erna, "Erna")).made == Made.done);                 // asked twice
         assert(next.account(8, "Else") == 8 && next.look(8).name == "Else");        // the name was not kept from anybody
+    }
+
+    // The last vow counts, also after the next start, and of nobody else. Another class keeps it. Whoever has no character cannot swear
+    {
+        auto shelf = made();
+        auto asker = Asker(shelf);
+        const erna = asker.account(1, "Erna"), bo = asker.account(2, "Bo");
+        Request swears(ulong account, uint vow)
+        {
+            Request request = {kind: Request.Kind.swear, account: account, vow: TalentId(vow)};
+            return request;
+        }
+        assert(!asker.look(erna).vow);
+        assert(!asker.answer(swears(erna, 13)).fault.length && asker.look(erna).vow == TalentId(13));
+        assert(!asker.answer(swears(erna, 16)).fault.length && asker.character(erna, mage).vow == TalentId(16));
+        auto next = Asker(shelf);
+        assert(next.look(erna).vow == TalentId(16) && !next.look(bo).vow);
+        assert(next.answer(swears(77, 13)).fault.length && next.look(erna).vow == TalentId(16));
     }
 
     // A match counts once for each account that took part, whoever tells it and how often. The same area of another run is another match

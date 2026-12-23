@@ -103,7 +103,7 @@ struct House
             foreach (guest; between)
                 guest.read();
             step();
-            while ((lateness > 1 || fault || badSeed) && characters.open.canFind!(one => one.kind != Request.Kind.play))     // nobody waits for that
+            while ((lateness > 1 || fault || badSeed) && characters.open.canFind!(one => one.kind != Request.Kind.play && one.kind != Request.Kind.swear))     // nobody waits for that
             {
                 step();
                 stood++;
