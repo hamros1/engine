@@ -34,7 +34,7 @@ struct ControlView
 }
 
 /// A picture on both sides of the player's own body that shows how full a power is. Ours.
-enum SidesLook : ubyte { none, fins, blades }
+enum SidesLook : ubyte { none, fins, blades, feathers, bud, charms, stones, mirrors }
 
 /// What an aura does to it. Alarm: something must be done before it ends. Down: nothing can be done.
 enum Warning : ubyte { none, alarm, down }
@@ -42,9 +42,10 @@ enum Warning : ubyte { none, alarm, down }
 struct SidesView
 {
     SidesLook look;
-    float share = 0;                /// of the power
+    float share = 0;                /// of the power, or of whatever else fills it
     Vec4 colour;
     bool wild;                      /// while a form of its own lives on another power
+    bool awake;                     /// while its unit is awakened, it is twice as large and burns
     Warning warning;
     string title;                   /// of the warning
     float left = 0, total = 0;      /// of the warning

@@ -292,7 +292,7 @@ final class Models
             }
         view.powerColour = looks.colours[looks.lookOf(power).colour.value - 1].value;
         if (unit.id == viewer.id)
-            view.sides = sidesOf(world, unit, looks, view.powerShare, view.powerColour);
+            view.sides = sidesOf(world, unit, looks, view.powerShare, view.powerColour, shown[1]);
         if (unit.isCasting)
         {
             const total = unit.cast_.length.count ? unit.cast_.length.count / float(ticksPerSecond)

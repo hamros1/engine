@@ -2,15 +2,19 @@
 /// its limit and the meter that stops it. Drawn by code like the rest of the fight interface, and every shape and number is ours.
 module engine.client.sides;
 
-import engine.client.blades : Blade, drawBlade;
+import engine.client.beside : Beside, burn;
+import engine.client.blades : drawBlade;
+import engine.client.growing : drawBud, drawFeathers;
+import engine.client.hanging : drawCharms, drawMirrors, drawStones;
 import engine.client.ink;
 import engine.client.lettering : chance, stepOf;
 import engine.client.looks : Looks;
 import engine.core.math : Vec2, Vec4;
 import engine.core.time : ticksPerSecond;
 import engine.game.auras : hasAura;
-import engine.game.defs : AuraKind;
-import engine.game.unit : forever, Unit;
+import engine.game.defs : AuraKind, Power;
+import engine.game.marks : marksOn;
+import engine.game.unit : forever, powerUnit, Unit, UnitId;
 import engine.game.world : World;
 import engine.scene.flat : FlatVertex;
 import engine.ui.ui : Ui, WidgetId;
@@ -19,8 +23,14 @@ import std.algorithm : clamp, max, min;
 import std.format : sformat;
 import std.math : ceil, cos, PI, sin;
 
-/// The warning that ends last counts.
-SidesView sidesOf(const World world, const ref Unit unit, const Looks looks, float share, Vec4 colour) @safe
+/// How many parts the picture of a power has on each side.
+package size_t partsOf(SidesLook look) @safe pure nothrow @nogc
+{
+    return look == SidesLook.charms || look == SidesLook.stones || look == SidesLook.mirrors ? 5 : 4;
+}
+
+/// The warning that ends last counts. The charms show the marks on the target, the stones what the class has beside its power, and the mirrors what a shield of it has kept.
+SidesView sidesOf(const World world, const ref Unit unit, const Looks looks, float share, Vec4 colour, UnitId target) @safe
 {
     SidesView view;
     foreach (ref row; looks.classes)
@@ -28,11 +38,15 @@ SidesView sidesOf(const World world, const ref Unit unit, const Looks looks, flo
             view.look = row.sides;
     if (view.look == SidesLook.none || !unit.alive)
         return SidesView.init;
-    view.share = share;
+    view.share = view.look == SidesLook.charms ? world.exists(target) ? min(1, marksOn(world, unit.id, world.unit(target)) / 5.0f) : 0
+        : view.look == SidesLook.stones ? unit.powers[Power.rubble].parts / (float(world.maximumOf(unit, Power.rubble)) * powerUnit)
+        : view.look == SidesLook.mirrors ? keptBy(world, unit) : share;
     view.colour = colour;
     view.wild = hasAura(world, unit, AuraKind.burns);
     foreach (ref aura; unit.auras)
         if (const look = looks.spell(aura.spell))
+        {
+            view.awake |= look.marks && world.rules.spell(aura.spell).maxStacks <= 1;
             if (look.warning != Warning.none && aura.ends != forever)
             {
                 const left = (aura.ends - world.now).count / float(ticksPerSecond);
@@ -43,21 +57,34 @@ SidesView sidesOf(const World world, const ref Unit unit, const Looks looks, flo
                 view.left = left;
                 view.total = max(left, aura.length.count / float(ticksPerSecond));
             }
+        }
     return view;
+}
+
+/// What a shield has stored in whoever cast it, as a share of the most that it can.
+private float keptBy(const World world, const ref Unit unit) @safe
+{
+    foreach (ref row; world.rules.tables.effects)
+        if (row.aura == AuraKind.stores)
+            foreach (ref aura; unit.auras)
+                if (aura.spell == row.triggerSpell)
+                    return float(aura.stacks) / world.rules.spell(aura.spell).maxStacks;
+    return 0;
 }
 
 package struct Sides
 {
-    enum fins = 4;                          /// on each side, one for each quarter
+    private enum most = 5;                  /// parts on each side
     private enum float turns = 14;          /// how fast a fin follows, in shares of what is left a second
     private enum float slams = 0.12f, fades = 0.25f;    /// seconds in which panels come, and in which everything goes
 
     WidgetId root;
     private WidgetId[2] places;
     private SidesView view;
-    private float[fins] open = 0, flash = 0;
+    private float[most] open = 0, flash = 0;
     private float clock = 0, warned = 0, going = 0;     /// going: 1 while there is a warning, and then down to 0
     private float bare = 0;                             /// the teeth of a blade
+    private float awake = 0;                            /// how far it has grown and burns
 
     this(Ui ui, WidgetId root)
     {
@@ -72,7 +99,7 @@ package struct Sides
             view = SidesView.init;
             open[] = 0;
             flash[] = 0;
-            going = bare = 0;
+            going = bare = awake = 0;
             return;
         }
         clock += seconds;
@@ -96,17 +123,19 @@ package struct Sides
             }
         }
         bare += ((now.wild ? 1 : 0) - bare) * min(1, seconds * turns);
-        foreach (i; 0 .. fins)
+        awake += ((now.awake ? 1 : 0) - awake) * min(1, seconds * turns);
+        const parts = partsOf(now.look);
+        foreach (i; 0 .. parts)
         {
-            const wanted = clamp(now.share * fins - i, 0, 1);
+            const wanted = clamp(now.share * parts - i, 0, 1);
             const before = open[i];
             open[i] += (wanted - before) * min(1, seconds * turns);
             flash[i] = before < 0.9f && open[i] >= 0.9f ? 1 : max(0, flash[i] - seconds * 5);
         }
     }
 
-    /// How far each fin is open, from the lowest up.
-    float[fins] opened() const { return open; }
+    /// How far each part is open, from the lowest up.
+    const(float)[] opened() const return { return open[0 .. partsOf(view.look)]; }
 
     void draw(Ui ui, ref FlatVertex[] paint, float unquiet) const
     {
@@ -117,16 +146,35 @@ package struct Sides
             const box = ui.placeOf(place), one = (box.w - box.y) / ui[place].size.y;
             const side = i ? 1.0f : -1.0f;
             const down = view.warning == Warning.down;
-            if (view.look == SidesLook.blades)
+            // It grows away from the body, and as much up as down.
+            const size = 1 + awake, middle = (box.y + box.w) / 2, wide = (box.z - box.x) * size, half = (box.w - box.y) * size / 2, big = one * size;
+            const grown = side > 0 ? Vec4(box.x, middle - half, box.x + wide, middle + half) : Vec4(box.z - wide, middle - half, box.z, middle + half);
+            const parts = partsOf(view.look), shown = Beside(open[0 .. parts], flash[0 .. parts], bare, awake, clock, fireOf(view.look, view.colour), unquiet);
+            burn(paint, shown, grown, big, side);
+            final switch (view.look)
             {
-                const blade = Blade(open, flash, bare, clock, view.colour, unquiet);
-                drawBlade(paint, blade, box, one, side);
+                case SidesLook.none: break;
+                case SidesLook.fins:
+                    if (!down)
+                        drawFins(paint, grown, big, side, unquiet);
+                    break;
+                case SidesLook.blades: drawBlade(paint, shown, grown, big, side); break;
+                case SidesLook.feathers: drawFeathers(paint, shown, grown, big, side); break;
+                case SidesLook.bud: drawBud(paint, shown, grown, big, side); break;
+                case SidesLook.charms: drawCharms(paint, shown, grown, big, side); break;
+                case SidesLook.stones: drawStones(paint, shown, grown, big, side); break;
+                case SidesLook.mirrors: drawMirrors(paint, shown, grown, big, side); break;
             }
-            else if (!down)
-                drawFins(paint, box, one, side, unquiet);
             if (view.warning != Warning.none)
                 drawPanels(paint, box, one, side, unquiet);
         }
+    }
+
+    /// The colour in which a picture burns. A class's power gives it, but where the picture has a colour of its own.
+    private static Vec4 fireOf(SidesLook look, Vec4 power)
+    {
+        return look == SidesLook.feathers ? Vec4(0.30f, 0.74f, 1, 1) : look == SidesLook.bud ? Vec4(0.32f, 0.92f, 0.52f, 1) : look == SidesLook.charms ? Vec4(0.82f, 0, 0.12f, 1)
+            : look == SidesLook.stones || look == SidesLook.mirrors ? Vec4(0.50f, 0.28f, 0.95f, 1) : power;
     }
 
     /// Shut, a fin lies upright along the back and cannot be seen. Open, the lowest points outward and the highest steeply up.
@@ -135,6 +183,7 @@ package struct Sides
         const wide = box.z - box.x, high = box.w - box.y, inner = side > 0 ? box.x : box.z;
         const hot = clamp(view.share, 0, 1), trembles = hot >= 0.75f && unquiet > 0;
         const moment = drawing(31, clock, trembles);
+        const fins = opened.length;
         foreach_reverse (i; 0 .. fins)
         {
             const o = open[i];
@@ -142,7 +191,7 @@ package struct Sides
                 continue;
             const level = i / float(fins - 1);
             const angle = (88 - o * (88 - (-8 + 58 * level))) * PI / 180;
-            const shiver = trembles ? (chance(moment + i * 3) - 0.5f) * 0.05f * unquiet : 0;
+            const shiver = trembles ? (chance(moment + cast(uint) i * 3) - 0.5f) * 0.05f * unquiet : 0;
             const way = Vec2(side * cos(angle + shiver), -sin(angle + shiver));
             // The roots stand in a bow around the body.
             const root = Vec2(inner + side * wide * (0.06f + 0.16f * sin(level * PI)), box.w - high * (0.14f + 0.5f * level));
@@ -167,7 +216,7 @@ package struct Sides
             if (trembles && o > 0.95f)
                 foreach (s; 0 .. 3)
                 {
-                    const from = tip + way * ((4 + 16 * chance(moment + i * 11 + s)) * one) + Vec2(chance(moment + s * 7 + i) - 0.5f, -chance(moment + s * 5 + i)) * (18 * one);
+                    const from = tip + way * ((4 + 16 * chance(moment + cast(uint) i * 11 + s)) * one) + Vec2(chance(moment + s * 7 + cast(uint) i) - 0.5f, -chance(moment + s * 5 + cast(uint) i)) * (18 * one);
                     stroke(paint, from, from + way * (13 * one), 3 * one, mixed(view.colour, paper, 0.5f), 0.1f);
                 }
         }
@@ -250,7 +299,7 @@ unittest // Six tenths of four fins are two whole ones and 0.4 of the third. Ano
 unittest // A warning that is over is gone after a quarter of a second, and keeps its word until then
 {
     Sides sides;
-    sides.show(SidesView(SidesLook.fins, 1, Vec4.init, false, Warning.alarm, "STOP", 2, 2), 0.02f);
+    sides.show(SidesView(SidesLook.fins, 1, Vec4.init, false, false, Warning.alarm, "STOP", 2, 2), 0.02f);
     assert(sides.view.warning == Warning.alarm && sides.going == 1);
     sides.show(SidesView(SidesLook.fins, 0), 0.125f);
     assert(sides.view.title == "STOP" && sides.going == 0.5f);

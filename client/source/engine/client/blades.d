@@ -2,6 +2,7 @@
 /// a great blow. After the sword of eyes that a demon grows out of itself. Drawn by code, and every shape and number is ours.
 module engine.client.blades;
 
+import engine.client.beside;
 import engine.client.ink;
 import engine.client.lettering : chance;
 import engine.core.math : Vec2, Vec4;
@@ -9,20 +10,7 @@ import engine.scene.flat : FlatVertex;
 import std.algorithm : clamp, max, min;
 import std.math : cos, PI, sin, sqrt;
 
-/// What the drawing depends on, besides its place.
-package struct Blade
-{
-    float[4] open = 0;          /// each eye, from the hilt up
-    float[4] flash = 0;         /// just after it has opened
-    float bare = 0;             /// how far its teeth are out
-    float clock = 0;
-    Vec4 colour;
-    float unquiet = 1;
-}
-
 private enum Vec4 white = Vec4(0.98f, 0.90f, 0.72f, 1), pupil = Vec4(0.05f, 0.0f, 0.02f, 1);
-
-private Vec2 unit(Vec2 v) { return v * (1 / max(1e-3f, sqrt(v.x * v.x + v.y * v.y))); }
 
 /// Its middle line: up from the hip, out, and back over the shoulder.
 private struct Spine
@@ -33,7 +21,7 @@ private struct Spine
     Vec2 along(float t) const { return unit((bow - root) * (2 * (1 - t)) + (tip - bow) * (2 * t)); }
 }
 
-package void drawBlade(ref FlatVertex[] paint, const ref Blade blade, Vec4 box, float one, float side)
+package void drawBlade(ref FlatVertex[] paint, const ref Beside blade, Vec4 box, float one, float side)
 {
     const wide = box.z - box.x, high = box.w - box.y, inner = side > 0 ? box.x : box.z;
     float awake = 0;

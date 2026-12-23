@@ -17,15 +17,15 @@ import engine.uimodel.views : SidesLook, SidesView, Warning;
 private enum melee = ClassId(3), caster = ClassId(4), machine = ClassId(5);
 private enum one = UnitId(1), two = UnitId(2);
 
-unittest // At 100 the alarm for 120 steps. Nobody answers it, so then it is down for 120. The caster of the living weapon has nothing beside it
+unittest // At 100 the alarm for 120 steps. Nobody answers it, so then it is down for 120. The caster of the living weapon has its feathers
 {
     const looks = looksOf(Content.named("../..", "free").load!LookTables);
     auto w = duel(machine, 5, caster);
-    SidesView seen(UnitId who) { return sidesOf(w, w.unit(who), looks, 0.5f, Vec4(1, 1, 1, 1)); }
+    SidesView seen(UnitId who) { return sidesOf(w, w.unit(who), looks, 0.5f, Vec4(1, 1, 1, 1), two); }
     void run(int steps) { foreach (_; 0 .. steps) step(w, []); }
 
     assert(seen(one).look == SidesLook.fins && seen(one).share == 0.5f && seen(one).warning == Warning.none);
-    assert(seen(two) == SidesView.init);
+    assert(seen(two).look == SidesLook.feathers && seen(two).warning == Warning.none);
     gain(w, w.unit(one), Power.heat, 100);
     run(1);
     const alarm = seen(one);
@@ -44,7 +44,7 @@ unittest // The melee has its blade, and it is wild for as long as Overgrowth la
 
     const looks = looksOf(Content.named("../..", "free").load!LookTables);
     auto w = duel(melee, 5, caster);
-    SidesView seen() { return sidesOf(w, w.unit(one), looks, 0.75f, Vec4(1, 1, 1, 1)); }
+    SidesView seen() { return sidesOf(w, w.unit(one), looks, 0.75f, Vec4(1, 1, 1, 1), two); }
     assert(seen.look == SidesLook.blades && !seen.wild);
     w.unit(one).powers[Power.strain].parts = 100 * powerUnit;
     step(w, [Command(one, typeof(Command.action)(UseSpell(SpellId(71))))]);
@@ -52,4 +52,33 @@ unittest // The melee has its blade, and it is wild for as long as Overgrowth la
     foreach (_; 0 .. 700)
         step(w, []);
     assert(!seen.wild);
+}
+
+unittest // Two marks of five on the target are two charms, two of five pieces of rubble two stones, and 15,000 of 30,000 in a mirror half of its light. Awakened, all are large
+{
+    import engine.game.launch : trigger;
+    import engine.game.unit : powerUnit;
+    import engine.game.wards : absorb;
+    import std.math : abs;
+
+    const looks = looksOf(Content.named("../..", "free").load!LookTables);
+    SidesView seen(const World w, UnitId target = two) { return sidesOf(w, w.unit(one), looks, 0.75f, Vec4(1, 1, 1, 1), target); }
+
+    auto w = duel(ClassId(9), 5, caster);
+    assert(seen(w).look == SidesLook.charms && seen(w).share == 0 && !seen(w).awake);
+    trigger(w, w.unit(one), SpellId(416), two);
+    trigger(w, w.unit(one), SpellId(416), two);
+    assert(abs(seen(w).share - 0.4f) < 1e-4 && seen(w, UnitId.init).share == 0);
+    trigger(w, w.unit(one), SpellId(406), one);
+    assert(seen(w).awake);
+
+    w = duel(ClassId(10), 5, caster);
+    w.unit(one).powers[Power.rubble].parts = 2 * powerUnit;
+    assert(seen(w).look == SidesLook.stones && abs(seen(w).share - 0.4f) < 1e-4);
+
+    w = duel(ClassId(12), 5, caster);
+    assert(seen(w).look == SidesLook.mirrors && seen(w).share == 0);
+    trigger(w, w.unit(one), SpellId(164), one);
+    trigger(w, w.unit(two), SpellId(55), one);
+    assert(seen(w).share > 0 && seen(w).share <= 1);
 }

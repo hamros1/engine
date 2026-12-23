@@ -10,6 +10,7 @@ airJumpSound = rupture
 
 [living_weapon_caster]
 class = living_weapon_caster
+sides = feathers
 stance = stanceLow
 powerKit = growth_crystals
 secondaryKit = strain_core
@@ -28,6 +29,7 @@ airJumpSound = vanish
 
 [living_weapon_healer]
 class = living_weapon_healer
+sides = bud
 stance = stanceLow
 powerKit = growth_crystals
 secondaryKit = strain_core
@@ -46,6 +48,7 @@ airJumpSound = vanish
 
 [curse_melee]
 class = curse_melee
+sides = charms
 stance = stanceBent
 title = Curse user (melee)
 airJumpKit = air_jump_paper
@@ -53,6 +56,7 @@ airJumpSound = stealth
 
 [curse_caster]
 class = curse_caster
+sides = charms
 stance = stanceBent
 title = Curse user (caster)
 airJumpKit = air_jump_paper
@@ -60,6 +64,7 @@ airJumpSound = stealth
 
 [psychic_caster]
 class = psychic_caster
+sides = stones
 stance = stanceCalm
 secondaryKit = rubble_ring
 title = Psychic (caster)
@@ -68,6 +73,7 @@ airJumpSound = kick
 
 [curse_healer]
 class = curse_healer
+sides = charms
 stance = stanceBent
 title = Curse user (healer)
 airJumpKit = air_jump_paper
@@ -75,6 +81,7 @@ airJumpSound = stealth
 
 [psychic_support]
 class = psychic_support
+sides = mirrors
 stance = stanceCalm
 title = Psychic (support)
 airJumpKit = air_jump_stone
