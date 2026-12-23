@@ -1488,3 +1488,57 @@ WoW's numbers: [Dampening](https://warcraft.wiki.gg/wiki/Dampening), and docs/au
 **It does not count against a creature** such as Narai (the user, 23 December 2026).
 
 **Ask:** Does a long match get more exciting towards its end, or does the healer feel useless?
+
+## 26. Page: the last five specs, setup and then burst (proposal of 23 December 2026, not agreed)
+
+The living weapon's caster and healer, the curse user's caster and healer, and the psychic's support get what the other five have (sections 16, 18, 22, 24): one real stun, one great blow or great heal, and three rows of two talents. **Every name and number is a proposal and ours.** What is not named stays.
+**For all five:** small attacks no longer count 1.5 times on whoever is stunned. Release goes, as it went for the others.
+**The rule for a healer:** a great heal needs a setup too. It counts twice on a friend who was prepared, so an enemy who sees the preparation knows whom to strike or stun.
+
+### What changes in the buttons
+
+| Spec | Setup | Great blow or heal | Else |
+|---|---|---|---|
+| **Living weapon, caster** | **Pin** 2.5 s of stun instead of 2 | **Beam** 60,000 instead of 70,000, **120,000 on whoever is stunned or thrown**, 10 s instead of 8. Only a Beam made short by five Shards fits into the Pin (1 s instead of 2) | Shard 16,000 instead of 18,000 |
+| **Living weapon, healer** | **Thread** on a friend. **Pin** as the caster's | **Offered Arm** (new): costs 20% of your own health, never the last of it. 1 s cast, half of it walking, 30 yards: heals 50,000, **100,000 through your Thread**. 20 s | |
+| **Curse user, caster** | Seal, as built in section 22 | Detonate, as built | |
+| **Curse user, healer** | **Ward** on a friend. **Seal** as the caster's, new for it | **Mend** on whoever has your Ward uses the Ward up and heals twice: 44,000 | |
+| **Psychic, support** | **Grip** as the caster's, without Throw, new for it | **Reject** (new): a friend has the health of 4 s ago again, at most 100,000 more. At once, 30 yards, 20 s. Never brings anybody back to life | |
+
+### Talents: in each row one of two
+
+| Spec | Attack | Defence | Movement |
+|---|---|---|---|
+| **Living weapon, caster** | **Split Off** (button) or Hungry Beam | Rooting Burst or Steady Armour | **Burrow** (button) or Twin Lunge |
+| **Living weapon, healer** | Split Off or **Feeding Shard** | **Second Heart** (button) or Steady Armour | Burrow or Twin Lunge |
+| **Curse user, caster** | **Beast** (button) or **Sure Hit** | **Shared Fate** (button) or Own Flesh | **Paper Step** (button) or **Paper Bomb** |
+| **Curse user, healer** | Straw Doll (button) or **Reversed Curse** | **Soul Thread** (button) or Own Flesh | Paper Step or Paper Bomb |
+| **Psychic, support** | **Slam** (button) or Throw (3 again after Grip) | Field (button) or **Shut Out** | Float or Blink (buttons) |
+
+Bold is new. Walking Beam goes: everybody walks through the first half of a Beam now.
+
+| New | What it does | Where it is from (A encyclopedia, B fan page or magazine, C from memory) |
+|---|---|---|
+| Split Off, 30 s | A piece of you stands where you are for 8 s. Each of your Shards is also fired from there, for half. Whoever treads on it crushes it | Migi leaves Shinichi's arm and fights alone, *Parasyte* (B) |
+| Burrow, 25 s | You sink into the ground and come up to 12 yards further, the way you run. For that 0.8 s nothing hits you. The ground shows your way | Zetsu goes into the ground and comes up elsewhere, *Naruto* (B) |
+| Feeding Shard | A Shard that hits heals the friend on your Thread for half | Ghouls heal by feeding, *Tokyo Ghoul* (C) |
+| Offered Arm | above | Karin lets the wounded bite her arm, and it wears her out, *Naruto* (B) |
+| Second Heart, 30 s | A heart beats on the ground for 8 s: 5,000 every second to all of your side within 8 yards. An enemy who treads on it crushes it | Kakuzu's hearts live outside his body, *Naruto* (B) |
+| Beast, 20 s | Uses up a mark. A beast of shadow runs after the enemy for 6 s, a little faster than they run: 20,000 and a mark when it bites. A wall or a Dash shakes it off | Megumi's Divine Dogs, *Jujutsu Kaisen* (A). The name is on the list in DESIGN.md |
+| Sure Hit | In your Domain, Hex leaves two marks and nobody can avoid your abilities | The sure hit of a domain, *Jujutsu Kaisen* (B) |
+| Shared Fate, 30 s | 5 s: while you stand in your Circle, half of what an enemy with your mark does to you also happens to them | Hidan's ritual in his circle, *Naruto* (B) |
+| Paper Step, 20 s | You fall apart into paper and are 12 yards further at once, the way you run | Konan's body of paper, *Naruto* (C) |
+| Paper Bomb | The doll your Decoy leaves bursts after 1 s: 15,000 and a mark within 5 yards | Itachi's exploding clone, *Naruto* (B) |
+| Reversed Curse | Half of what Detonate does heals the wounded of your side within 30 yards, shared | Two negatives make a healing force, Shoko in *Jujutsu Kaisen* (B) |
+| Soul Thread, 25 s | 6 s: you take 40% of a friend's damage. Never your last health | On the list in DESIGN.md. Hidan's link turned round (B); ours that it protects |
+| Reject | above | Orihime rejects what has happened, *Bleach* (A). Crazy Diamond brings back an earlier state, *JoJo* (A) |
+| Slam, 12 s | 0.8 s cast while walking, 25 yards: 25,000, **50,000 on whoever is stunned or thrown** | Tatsumaki throws people about without touching them, *One-Punch Man* (B) |
+| Shut Out | Raising the Dome throws every enemy in it out | Shinra Tensei, *Naruto* (A) |
+
+### What it needs, and how we judge it
+
+- **New rules in code:** a helper on the ground that fires with you, the health of the last seconds remembered, a share of damage passed to somebody else, a hunter that follows and can be shaken off, a heal that counts twice through an aura. The rest is rows, texts, movements, pictures, sounds, and computer opponents that use it.
+- **Order:** the living weapon's caster, the curse user's caster, then the three healers and supports. Each with its tests and pictures.
+- **Dangers:** Pin and a short Beam are 120,000 in one second, about a quarter of all health: it needs five Shards first, and everybody sees them. Reject may be too strong against one great blow: then lower the 100,000.
+- **Healers cannot be judged in a duel.** They need two against two, also against computers.
+- **Keep it if** the caster waits for the fifth Shard before the Pin, and a healer can say why somebody was saved.
