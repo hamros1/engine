@@ -15,7 +15,7 @@ layout(std140, binding = 0) uniform Shared
     vec4 lampLight;     // and how many lamps there are
     vec4 lamps[32];     // place and reach
     vec4 realms[4];     // the middle and how far each reaches
-    vec4 realmLooks[4]; // the pattern and the age in seconds
+    vec4 realmLooks[4]; // the age in seconds
     vec4 realmColours[40];  // eight for each, in the order of styles.glsl. The last eight are for what is behind a cut
     vec4 cutFrom;       // and how far each half is moved 10 yards away
     vec4 cutAlong;      // and which half this is

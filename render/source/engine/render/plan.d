@@ -57,6 +57,9 @@ pure nothrow @nogc @safe:
     }
 }
 
+/// So far at most a cut moves what stands there, in yards: 60 yards away and beyond (cut.glsl).
+float movesBy(const ref Frame frame) { return frame.cut.open * 6; }
+
 /// Keeps its memory from frame to frame.
 struct Plan
 {
@@ -81,7 +84,7 @@ struct Plan
         order.assumeSafeAppend;
         foreach (number, ref instance; frame.instances)
             if (const shape = find(instance.model))
-                add(*shape, instance, cast(uint) number, frame.camera.position, view, frame.cut.open * 6);
+                add(*shape, instance, cast(uint) number, frame.camera.position, view, movesBy(frame));
         sortItems();
         foreach (ref item; items)
         {
@@ -216,4 +219,9 @@ unittest // props are drawn together, chosen shapes and filled textures only whe
     // two trees one behind the other share a draw, but the farther one comes first
     assert(plan.batches[3].material.blend == Blend.alpha && plan.batches[3].count == 2);
     assert(plan.order[plan.batches[3].first .. $] == [2, 0]);
+
+    // The tree ten yards behind the eye is not seen, but a cut that is open two yards can move it by twelve.
+    frame.cut.open = 2;
+    plan.make(frame, View(frame.camera.projection(1)), &find);
+    assert(plan.batches[0].count == 3);
 }

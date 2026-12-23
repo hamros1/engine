@@ -113,7 +113,7 @@ struct States
     void arrange(const Moves moves)
     {
         hovers = null;
-        realms.clear();
+        realms.arrange(moves);
         foreach (ref s; items)
         {
             s.target = moves.now(s.target);

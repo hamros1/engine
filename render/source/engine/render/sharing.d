@@ -42,7 +42,7 @@ package Shared sharedOf(const Frame frame, float aspect)
     foreach (i, ref realm; realms)
     {
         values.realms[i] = wide(realm.centre, realm.radius);
-        values.realmLooks[i] = Vec4(realm.style.pattern, realm.age, 0, 0);
+        values.realmLooks[i] = Vec4(realm.age, 0, 0, 0);
         values.realmColours[i] = coloursOf(realm.style);
     }
     values.realmColours[mostRealms] = coloursOf(frame.cut.behind);
@@ -62,7 +62,8 @@ package Shared sharedOf(const Frame frame, float aspect)
 private Vec4[8] coloursOf(const ArtStyle style)
 {
     Vec4[8] colours;
-    foreach (n, colour; [style.ground, style.groundShade, style.line, style.wall, style.wallShade, style.skyLow, style.skyHigh, style.glow])
+    const Vec3[8] all = [style.ground, style.groundShade, style.line, style.wall, style.wallShade, style.skyLow, style.skyHigh, style.glow];
+    foreach (n, colour; all)
         colours[n] = Vec4(colour.x, colour.y, colour.z, 0);
     return colours;
 }

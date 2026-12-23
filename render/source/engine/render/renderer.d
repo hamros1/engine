@@ -8,7 +8,7 @@ import engine.core.math : length, Mat4, Vec2, Vec3, Vec4;
 import engine.gpu.gpu;
 import engine.render.ground;
 import engine.render.effects : Effects;
-import engine.render.plan : Batch, Plan, Shape, View;
+import engine.render.plan : Batch, movesBy, Plan, Shape, View;
 import engine.render.sharing : sharedOf;
 import engine.scene.flat : DrawList, FlatVertex, Quad;
 import engine.scene.frame : AssetId, Frame, GroundMark;
@@ -217,9 +217,9 @@ final class Renderer
             values.cutAlong.w = half;
             gpu.replace(shared_, (&values)[0 .. 1]);
             foreach (ref batch; plan.batches)
-                if (batch.material.blend <= Blend.cutout && !(half < 0 && frame.instances[plan.order[batch.first]].person))
+                if (batch.material.blend <= Blend.cutout)
                     drawBatch(batch, frame);
-            drawGround(view);
+            drawGround(view, movesBy(frame));
         }
         if (frame.cut.open > 0)
         {
@@ -323,10 +323,10 @@ final class Renderer
         }
     }
 
-    private void drawGround(const View view)
+    private void drawGround(const View view, float moves)
     {
         foreach (ref piece; pieces)
-            if (view.sees(piece.centre, piece.radius))
+            if (view.sees(piece.centre, piece.radius + moves))
             {
                 Draw what = {indices: groundIndices, firstIndex: piece.firstIndex, indexCount: piece.indexCount};
                 what.vertices = (&groundVertices)[0 .. 1];

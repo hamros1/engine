@@ -17,7 +17,7 @@ This replaces the plain grey world for the set `free`. The shapes are still stan
   A ball with a torn edge grows from where the power began and falls together at its end. People, effects, marks and danger on the ground keep their own drawing. Only a picture: walls and rules stay.
   Its colours leave red to danger. A new class's world is a row, and a new pattern when it needs one. Two at once: the one that reaches deeper wins at each place.
 
-`ink` in `daylight` turns the first four on. Without it the light is ordinary, as for the set `wow`. Lines, camera and impact frame follow `local/shake.txt`: at 0 there are none, for people who cannot bear flashes.
+`ink` in `daylight` turns the first four on. Without it the light is ordinary, as for the set `wow`. Lines, camera and impact frame follow `local/shake.txt`: at 0 there are none, and the border of a realm is not redrawn, for people who cannot bear flashes.
 
 **Stand-ins, since 19 December 2026:** the content set `free` uses assets that anyone may use, and `wow` reads the developer's own 3.3.5a client, whose files are never distributed.
 
@@ -97,7 +97,7 @@ They do so at the contact, also when the damage was known earlier. A freeze at c
 a cancelled strike lets go from there. Every ability that has a strike of its own has rows. A blow of 3.3% makes a stumble, 6.7% a fold and 12% throws the body 1.6 yards in the picture. The same rows widen the view.
 
 **Every class stands in its own way** (`stance` in `class_looks`): living weapon low, machine with its fists up, psychic calm, curse user bent forward. Within a spec each ability has a movement of its own.
-**The cut** (the user, 23 December 2026): a great blow on somebody open cuts the world in two after its black frame. Floor, walls, pillars and sky part along a leaning, uneven line that runs from the attacker through the target, and something looks out through it (`openCutMs`, `cutStyle` in `visual_kits`; `cut.glsl`, `behind.glsl`). It springs open in 60 ms, creeps on and snaps shut. The numbers are ours. Only Impale has it. People, effects and danger on the ground are not cut, and walls and rules stay where they are. It follows the setting for shaking and comes at most once in 3 s, like the black frame.
+**The cut** (the user, 23 December 2026): a great blow on somebody open cuts the world in two after its black frame. Floor, walls, pillars and sky part along a leaning, uneven line that runs from the attacker through the target, and something looks out through it (`openCutMs`, `cutStyle` in `visual_kits`; `cut.glsl`, `behind.glsl`). Nothing is lifted, so nobody is hidden by it. It springs open in 60 ms, creeps on and snaps shut. The numbers are ours. Only Impale has it. People, effects and danger on the ground are not cut, and walls and rules stay where they are. It follows the setting for shaking and comes at most once in 3 s, like the black frame.
 
 **The camera** comes closer while your own ultimate or great blow winds up (`closer` in `visual_kits`, percent) and widens when it lands (`widen`, `widenMs`). `blackMs` is the impact frame, `openBlackMs` the same only for a critical hit.
 

@@ -1,5 +1,5 @@
 
-// The world cut in two along a leaning plane, as if the picture were a drawing: ahead of whoever cut it the halves part, wider the further away.
+// All numbers are ours. The world cut in two along a leaning plane, as if the picture were a drawing: ahead of whoever cut it the halves part, wider the further away.
 // Everything but people is drawn once for each half, and cutAlong.w says which: 1 or -1, and 0 while there is no cut.
 
 // How far each half has moved there, in yards.
@@ -7,6 +7,9 @@ float parted(vec3 place)
 {
     return cutFrom.w * clamp(dot(place - cutFrom.xyz, cutAlong.xyz), 0.0, 60.0) * 0.1;
 }
+
+// The cut leans, but the halves only slide aside. Were one lifted, it would hide people and danger on the ground.
+vec3 cutAside() { return normalize(vec3(cutAcross.xy, 0.0)); }
 
 // Which side a place lies on, and how far from the cut, in yards. The cut is not quite straight.
 float sideOf(vec3 place)
@@ -17,7 +20,7 @@ float sideOf(vec3 place)
 
 vec3 movedByCut(vec3 place, float still)
 {
-    return cutAlong.w == 0.0 || still > 0.5 ? place : place + cutAcross.xyz * (cutAlong.w * parted(place));
+    return cutAlong.w == 0.0 || still > 0.5 ? place : place + cutAside() * (cutAlong.w * parted(place));
 }
 
 bool beyondCut(vec3 place)

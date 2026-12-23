@@ -3,6 +3,7 @@
 module engine.client.view.realms;
 
 import engine.client.view.kits : ArtStyleDef, KitEffectDef;
+import engine.client.view.moves : Moves;
 import engine.core.math : Vec3;
 import engine.game.unit : UnitId;
 import engine.scene.frame : ArtStyle, Realm;
@@ -47,8 +48,13 @@ struct Realms
         all = all.remove!(one => one.fallen > 0 && one.fallen >= one.row.fallMs);
     }
 
-    /// For a new match, or other units.
-    void clear() { all = null; }
+    /// Other units are in sight. One whose unit has gone falls together where it is.
+    void arrange(const Moves moves)
+    {
+        foreach (ref one; all)
+            if (one.unit)
+                one.unit = moves.now(one.unit);
+    }
 
     const(Realm)[] shown(const ArtStyleDef[] styles) const
     {
@@ -93,4 +99,22 @@ unittest // 100 yards in 2 s: a quarter after one. It stays where it began. Ende
     assert(realms.shown(styles).length == 2);
     realms.advance(0.2f);
     assert(realms.shown(styles).length == 1 && realms.shown(styles)[0].centre.x == 9);
+}
+
+unittest // Others come into sight: it goes on under its unit's new number. The unit goes out of sight: it falls together where it is.
+{
+    KitEffectDef row = {endSize: 100, fallMs: 400, style: 1};
+    const ArtStyleDef[1] styles = [{id: 1}];
+    Realms realms;
+    realms.hold(UnitId(1), &row, Vec3(3, 0, 0), 0);
+    realms.advance(0.1f);
+    realms.arrange(Moves([UnitId.init, UnitId(1)]));
+    realms.hold(UnitId(2), &row, Vec3(9, 0, 0), 0);
+    realms.advance(0.1f);
+    assert(realms.shown(styles).length == 1 && realms.shown(styles)[0].centre.x == 3 && realms.shown(styles)[0].radius == 100);
+    realms.arrange(Moves([UnitId.init]));
+    realms.advance(0.2f);
+    assert(realms.shown(styles)[0].radius == 25 && realms.shown(styles)[0].centre.x == 3);
+    realms.advance(0.2f);
+    assert(!realms.shown(styles).length);
 }

@@ -1,5 +1,5 @@
 
-// What looks out through the cut: darkness with fibres, and one huge eye.
+// All numbers are ours. What looks out through the cut: darkness with fibres, and one huge eye.
 vec3 behindCut(vec3 look)
 {
     vec3 ahead = normalize(cutAlong.xyz), side = normalize(vec3(-ahead.y, ahead.x, 0.0));
@@ -29,7 +29,7 @@ bool throughCut(inout vec3 look)
     vec3 place = eye.xyz + look * 60.0;
     for (float half_ = -1.0; half_ < 2.0; half_ += 2.0)
     {
-        vec3 before = place - cutAcross.xyz * (half_ * parted(place));
+        vec3 before = place - cutAside() * (half_ * parted(place));
         if (sideOf(before) * half_ >= 0.0)
         {
             look = normalize(before - eye.xyz);

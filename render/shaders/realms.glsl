@@ -1,5 +1,5 @@
 
-// What a realm makes of a surface and of the sky. Patterns: 0 flesh and bone.
+// What a realm makes of a surface and of the sky: flesh and bone. All numbers are ours.
 
 // Cells of a net: how far to the nearest border, and the way to the middle of the cell.
 float cells(vec2 p, out vec2 middle)
@@ -34,7 +34,7 @@ float beat(float seconds)
 // Lumps of muscle with ink between them, and veins through which light runs outwards with every beat.
 vec3 flesh(int realm, vec3 place, vec2 p, bool sunny)
 {
-    float age = realmLooks[realm].y, away = distance(place, eye.xyz);      // far away only the large shapes are left
+    float age = realmLooks[realm].x, away = distance(place, eye.xyz);      // far away only the large shapes are left
     vec2 bent = p + 0.9 * vec2(cloudAt(vec3(p * 0.7, 3.0)), cloudAt(vec3(p * 0.7, 9.0)));
     vec2 middle;
     float border = cells(bent * vec2(0.42, 0.75), middle);
@@ -83,7 +83,7 @@ vec3 bone(int realm, vec3 place, vec3 normal, bool sunny)
 // In some gaps between the ribs an eye opens, each at its own moment, and looks at where the power began.
 vec3 watched(int realm, vec2 at, float gap, vec3 colour)
 {
-    float number = mod(gap, 18.0), age = realmLooks[realm].y;
+    float number = mod(gap, 18.0), age = realmLooks[realm].x;
     if (chanceAt(vec3(number, 7.0, 2.0)) < 0.35)
         return colour;
     vec2 e = (at - vec2(0.0, 0.14 + 0.10 * chanceAt(vec3(number, 1.0, 4.0)))) / vec2(0.27, 0.062);
@@ -101,7 +101,7 @@ vec3 watched(int realm, vec2 at, float gap, vec3 colour)
 // Ribs as high as the sky, and between them one eye that opens where the sun was.
 vec3 fleshSky(int realm, vec3 look)
 {
-    float age = realmLooks[realm].y;
+    float age = realmLooks[realm].x;
     vec2 flatSun = normalize(towardsSun.xy);
     vec3 side = vec3(-flatSun.y, flatSun.x, 0.0), low = normalize(vec3(flatSun, 0.27));
     vec3 upward = cross(low, side) * sign(cross(low, side).z);

@@ -122,7 +122,6 @@ struct GroundMark
 /// How a realm draws what stands in it. Colours from 0 to 1.
 struct ArtStyle
 {
-    uint pattern;               /// by number, of those in realms.glsl
     Vec3 ground, groundShade, line, wall, wallShade, skyLow, skyHigh, glow;
 }
 

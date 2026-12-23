@@ -2,7 +2,6 @@
 
 [flesh_and_bone]
 id = 1
-pattern = 0
 ground = 122, 63, 134
 groundShade = 70, 35, 92
 line = 20, 9, 30

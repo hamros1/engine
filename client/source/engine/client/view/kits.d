@@ -71,13 +71,12 @@ enum Point { chest, mainArm, mainBlade, mainHand, feet, offHand, lowerBack, shou
 @Table("art_styles") struct ArtStyleDef
 {
     @Key uint id;
-    uint pattern;               /// a number of realms.glsl
     Vec3 ground, groundShade, line, wall, wallShade, skyLow, skyHigh, glow;
 
     ArtStyle style() const pure nothrow @nogc @safe
     {
         enum byte_ = 1 / 255f;
-        return ArtStyle(pattern, ground * byte_, groundShade * byte_, line * byte_, wall * byte_, wallShade * byte_, skyLow * byte_, skyHigh * byte_, glow * byte_);
+        return ArtStyle(ground * byte_, groundShade * byte_, line * byte_, wall * byte_, wallShade * byte_, skyLow * byte_, skyHigh * byte_, glow * byte_);
     }
 }
 
