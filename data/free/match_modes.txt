@@ -2,5 +2,5 @@
 
 [elimination]
 roundsToWin = 2
-breakMs = 8000
+breakMs = 15000
 pauseMs = 2000

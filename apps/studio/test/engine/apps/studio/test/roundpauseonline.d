@@ -39,7 +39,7 @@ private void kill(Table t, UnitId who)
     assert(isPause(server));
 }
 
-unittest // Whoever runs and leaps stops and lands, the other lies there, the round is on the board at once, and nobody counts. Then the cards come with an 8.
+unittest // Whoever runs and leaps stops and lands, the other lies there, the round is on the board at once, and nobody counts. Then the cards come with a 15.
 {
     foreach (delay; [false, true])
     {
@@ -63,7 +63,7 @@ unittest // Whoever runs and leaps stops and lands, the other lies there, the ro
                 break;
             assert(mine.ready && !mine.view.world.unit(other).alive && !t.fight.screen.offer.cards.length);
             assert(!["1", "2", "3", "7", "8", "9", "10"].canFind(t.fight.display.banner.shown), t.fight.display.banner.shown);
-            if (server.rounds.begins.number - server.now.number < 480 + 40)     // more than a second after the blow
+            if (server.rounds.begins.number - server.now.number < 900 + 40)     // more than a second after the blow
             {
                 assert(server.unit(me).body_.medium == Medium.ground && mine.client.world.own.state.body_.medium == Medium.ground);
                 assert(length(mine.client.world.own.shown - server.unit(me).body_.position) < 0.05);
@@ -71,7 +71,7 @@ unittest // Whoever runs and leaps stops and lands, the other lies there, the ro
         }
         t.run(delay ? 25 : 4);
         assert(mine.client.world.area.tick > heard && mine.view.world.unit(other).alive && t.fight.screen.offer.cards.length == 3);
-        assert(t.fight.display.banner.shown == "8" && t.fight.screen.offer.left > 7 && t.fight.screen.offer.left <= 8);
+        assert(t.fight.display.banner.shown == "15" && t.fight.screen.offer.left > 14 && t.fight.screen.offer.left <= 15);
         while (!mine.playing)                           // W is held all the time
             t.run(1);
         t.run(delay ? 60 : 30);
@@ -94,7 +94,7 @@ unittest // Coming back in the pause: the other lies there, the round is on the 
         while (!isBroughtBack(server))
             t.run(1);
         t.run(delay ? 25 : 4);
-        assert(mine.isStarting && mine.view.world.unit(other).alive && t.fight.screen.offer.cards.length == 3 && t.fight.display.banner.shown == "8");
+        assert(mine.isStarting && mine.view.world.unit(other).alive && t.fight.screen.offer.cards.length == 3 && t.fight.display.banner.shown == "15");
     }
 }
 

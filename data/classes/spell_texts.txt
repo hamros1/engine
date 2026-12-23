@@ -19,7 +19,7 @@ auraText = Your next spell is eaten. Get more than {1.snapsAt} away to tear loos
 
 [living_weapon_shard]
 spell = living_weapon_shard
-text = Fires a shard that deals {1.damage} damage. Stores up to {maxUses} uses and recovers one every {recharge}. Each hit against a target affected by your Infest adds a stack and refreshes all stacks to {stackDuration}. Reaching {maxStacks} stacks resets Beam's cooldown and halves its next cast time.
+text = Fires a shard that deals {1.damage} damage. Stores up to {maxUses} uses and recovers one every {recharge}.
 
 [living_weapon_infest]
 spell = living_weapon_infest
@@ -28,7 +28,7 @@ auraText = Taking {1.damage} damage every {1.period}. Spreads to a nearby ally o
 
 [living_weapon_beam]
 spell = living_weapon_beam
-text = Gathers light, then fires a beam that hits at once for {1.damage} damage. Moving in the second half cancels the cast, and taking damage delays it. At {maxStacks} stacks from Shard, its cooldown resets and its next cast takes half as long.
+text = Gathers light, then fires a beam that hits at once for {1.damage} damage. Moving in the second half cancels the cast, and taking damage delays it. Each Shard that hits a target with your Infest adds a stack, and all last {stackDuration}. At {maxStacks} stacks, its cooldown resets and its next cast takes half as long.
 readyText = Gathers light twice as fast, then fires a beam that hits at once for {1.damage} damage. Moving in the second half cancels the cast, and taking damage delays it. Firing consumes the Beam bonus.
 
 [living_weapon_burst]

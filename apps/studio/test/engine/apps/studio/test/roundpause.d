@@ -1,4 +1,4 @@
-/// What comes after a round, on the real rows: 2 s, 120 steps, in which whoever fell lies there, then the 8 s with the cards. And who wins when the time is up.
+/// What comes after a round, on the real rows: 2 s, 120 steps, in which whoever fell lies there, then the 15 s with the cards. And who wins when the time is up.
 module engine.apps.studio.test.roundpause;
 
 import engine.apps.studio.test.livingweapon : order, use;
@@ -48,7 +48,7 @@ unittest // The round is won in the step of the blow. For 120 steps nothing hurt
     w.unit(one).body_.position.z = 3;                                   // in a leap
     w.unit(one).body_.medium = Medium.air;
     fall(w, two);
-    assert(w.now == ends && w.rounds.won == [1] && w.rounds.number == 2 && w.rounds.begins == ends + Ticks(600) && !w.ended);
+    assert(w.now == ends && w.rounds.won == [1] && w.rounds.number == 2 && w.rounds.begins == ends + Ticks(1020) && !w.ended);
     const from = w.unit(one).body_.position;
     foreach (i; 1 .. 121)
     {
@@ -62,7 +62,7 @@ unittest // The round is won in the step of the blow. For 120 steps nothing hurt
     step(w, null);
     assert(!isPause(w) && isBroughtBack(w) && w.unit(two).alive && w.unit(one).offered.length == 3 && w.rounds.won == [1]);
     await(w);
-    assert(w.now == ends + Ticks(600) && isBreak(w));
+    assert(w.now == ends + Ticks(1020) && isBreak(w));
     step(w, null);
     assert(!isBreak(w));
     fall(w, two);                                                       // that decides the match: no pause
@@ -86,12 +86,12 @@ unittest // A cast of whoever lives stops with the round, and what flies hits no
     assert(!w.projectiles.length && w.unit(one).alive);
 }
 
-unittest // Both fall in one step: both lie there for the 120 steps, nobody has the round, and the same one begins 600 steps later without a new card.
+unittest // Both fall in one step: both lie there for the 120 steps, nobody has the round, and the same one begins 1,020 steps later without a new card.
 {
     auto w = fighting;
     const ends = w.now + Ticks(1), dealt = w.unit(one).talents.length;
     fall(w, one, two);
-    assert(!w.ended && !w.rounds.won.length && w.rounds.number == 1 && w.rounds.begins == ends + Ticks(600));
+    assert(!w.ended && !w.rounds.won.length && w.rounds.number == 1 && w.rounds.begins == ends + Ticks(1020));
     run(w, 120);
     assert(!w.ended && isPause(w) && !w.unit(one).alive && !w.unit(two).alive && !w.rounds.won.length);
     step(w, null);
@@ -110,7 +110,7 @@ private World late(ubyte[] won, bool pause)
         won.length == 3 ? fall(w, two, third) : fall(w, two);
     w.rounds.won = won;
     w.now = Tick(89_990);
-    w.rounds.begins = Tick(pause ? 90_500 : 89_000);                    // 90,500 - 480 = 90,020: the pause lasts so long
+    w.rounds.begins = Tick(pause ? 90_920 : 89_000);                    // 90,920 - 900 = 90,020: the pause lasts so long
     return w;
 }
 

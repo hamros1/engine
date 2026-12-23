@@ -53,7 +53,7 @@ unittest // Two rounds and the match. The cards are those of the server, the ene
         auto row() => t.fight.screen.talents[3];
         while (server.now.number < 60)
             listen(1);
-        assert(server.rounds.begins.number == 480 && !mine.playing && mine.isStarting && mine.client.world.match.round == 1);
+        assert(server.rounds.begins.number == 900 && !mine.playing && mine.isStarting && mine.client.world.match.round == 1);
         const cards = server.unit(me).offered;
         assert(cards.length == 3 && mine.client.world.offers[4] == cards.map!(id => uint(id.value)).array && theirs.client.world.offers[4] == mine.client.world.offers[4]);
         assert(row.options.length == 3 && row.options.all!(one => cards.canFind(TalentId(one.talent))) && !row.closed && !row.decided);
@@ -70,7 +70,7 @@ unittest // Two rounds and the match. The cards are those of the server, the ene
         t.pair.key(0, Key.w);
         while (!mine.playing)
             listen(1);
-        assert(length(mine.client.world.own.shown - start) < 0.2 && server.now.number >= 480);
+        assert(length(mine.client.world.own.shown - start) < 0.2 && server.now.number >= 900);
         listen(30);
         t.pair.key(0, Key.w, false);
         listen(delay ? 30 : 4);
@@ -105,7 +105,7 @@ unittest // Two rounds and the match. The cards are those of the server, the ene
         t.pair.key(0, Key.w);
         listen(delay ? 40 : 30);
         t.pair.key(0, Key.w, false);
-        assert(said[0] == "8" && said[$ - 1] == "FIGHT!", text(said));
+        assert(said[0] == "15" && said[$ - 1] == "FIGHT!", text(said));
         assert(length(mine.client.world.own.shown - server.unit(me).start.position) > 1);
         t.run(delay ? 30 : 4);
         assert(length(mine.client.world.own.shown - server.unit(me).body_.position) < 0.05);
@@ -127,16 +127,16 @@ unittest // Whoever comes back in a break sees the cards and the time that is le
         t.reconnect();
         const world = &t.pair.connections[0].client.world;
         assert(isBreak(server) && world.match.phase == MatchPhase.waiting && row.options.length == 3 && !row.closed);
-        assert(world.match.startsInMs > 4000 && world.match.startsInMs < 6000, text(world.match));
+        assert(world.match.startsInMs > 11_000 && world.match.startsInMs < 13_000, text(world.match));
         t.tap(Key.n);
         t.click(choice(3, 1));
-        runTo(t, 482, delay);
+        runTo(t, 902, delay);
         assert(server.unit(me).talents == [TalentId(row.options[0].talent)] && row.options.length == 1);
         t.reconnect();
         assert(row.options.length == 1 && row.options[0].chosen);
 
         auto idle = new Table(delay, countdown: true, rounds: true);
-        runTo(idle, 482, delay);
+        runTo(idle, 902, delay);
         idle.reconnect();
         assert(idle.fight.screen.talents.length == 3 && !idle.pair.connections[0].client.world.offers[4].length);     // the row of vows is not even there
     }
@@ -159,7 +159,7 @@ unittest // Without rounds the whole row is on offer until somebody fights. A cl
     }
 }
 
-unittest // The messages themselves. 479 steps are 7,983 ms, and 240 are 4 s. The rows' own countdown of 3 s does not come on top.
+unittest // The messages themselves. 899 steps are 14,983 ms, and 660 are 11 s. The rows' own countdown of 3 s does not come on top.
 {
     import engine.assets.content : Content;
     import std.math : PI;
@@ -194,7 +194,7 @@ unittest // The messages themselves. 479 steps are 7,983 ms, and 240 are 4 s. Th
     const theirs = offers[$ - 1];
     read(me);
     assert(offers[$ - 1] == theirs && theirs.tick == 1 && theirs.row == 4 && theirs.talents.length == 3, text(theirs));
-    assert(stands.phase == MatchPhase.waiting && stands.round == 1 && stands.begins == 480 && stands.startsInMs == 7983 && !stands.won.length);
+    assert(stands.phase == MatchPhase.waiting && stands.round == 1 && stands.begins == 900 && stands.startsInMs == 14983 && !stands.won.length);
     foreach (_; 1 .. 240)
     {
         area.advance();
@@ -204,13 +204,13 @@ unittest // The messages themselves. 479 steps are 7,983 ms, and 240 are 4 s. Th
     area.leave(me);
     area.enter(me);
     read(me);
-    assert(offers.length == 1 && offers[0].tick == 240 && offers[0].talents == theirs.talents && stands.startsInMs == 4000);
-    foreach (_; 240 .. 481)
+    assert(offers.length == 1 && offers[0].tick == 240 && offers[0].talents == theirs.talents && stands.startsInMs == 11_000);
+    foreach (_; 240 .. 901)
     {
         area.advance();
         read(me);
     }
-    assert(offers.length == 1 && offers[0].tick == 481 && !offers[0].talents.length && stands.phase == MatchPhase.running);
+    assert(offers.length == 1 && offers[0].tick == 901 && !offers[0].talents.length && stands.phase == MatchPhase.running);
 }
 
 private enum float unit = 1.0546875f;           // as in clicks.d
@@ -234,7 +234,7 @@ unittest // The cards over the bar: X, C and Z by their keys, a click, and any k
         const cards = server.unit(me).offered;
         auto offer() => t.fight.screen.offer;
         assert(offer.cards.map!(one => TalentId(one.talent)).array == cards && offer.cards.all!(one => one.title.length && one.text.length && !one.taken));
-        assert(offer.total == 8 && offer.left > 5 && offer.left <= 7);
+        assert(offer.total == 15 && offer.left > 12 && offer.left <= 14);
         void taken(size_t number)
         {
             t.run(wait);

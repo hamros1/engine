@@ -1647,11 +1647,11 @@ The user approved the four ideas on 23 December 2026. **The user agreed to every
 
 ## 29. Page: rounds, vows and the first extensions (agreed on 23 December 2026)
 
-Agreed already: the arena goes to the first who wins 2 rounds, 8 s between them, the same vows on offer for both sides, keys Z, X and C, no vow if one picks none, and extensions that are written once, for missions and for matches. **The names and numbers below are new and ours, and the user agreed to them on the same day,** to be built before section 28.
+Agreed already: the arena goes to the first who wins 2 rounds, 15 s between them (8 s at first, too little for the user when playing on 23 December 2026), the same vows on offer for both sides, keys Z, X and C, no vow if one picks none, and extensions that are written once, for missions and for matches. **The names and numbers below are new and ours, and the user agreed to them on the same day,** to be built before section 28.
 
 ### A match
 
-1. **Before each round, also the first, three cards** lie above your bar for 8 s: **two vows, the same two for both sides,** and **one extension of your own spec.** You take one of the three, or none. The enemy sees it when the round begins.
+1. **Before each round, also the first, three cards** lie above your bar for 15 s: **two vows, the same two for both sides,** and **one extension of your own spec.** You take one of the three, or none. The enemy sees it when the round begins.
 2. A spec without extensions gets a third vow instead, until it has its own. So for a while the offers differ a little between specs.
 3. What you took stays until the match ends: three at most. What nobody took can come again, what you have cannot.
 4. **Each round begins fresh:** health, class power, cooldowns, 50 Strain, dampening. Talents stay, and their clock runs on, so in the second round usually all three rows are open.
@@ -1659,7 +1659,7 @@ Agreed already: the arena goes to the first who wins 2 rounds, 8 s between them,
 
 **Four changes, agreed by the user on 23 December 2026 after the first build:**
 
-6. **2 s after the blow that ends a round** (`pauseMs`, ours) whoever fell lies there, and nobody can act or be hurt. Then come the 8 s with the cards. Not after the blow that decides the match.
+6. **2 s after the blow that ends a round** (`pauseMs`, ours) whoever fell lies there, and nobody can act or be hurt. Then come the 15 s with the cards. Not after the blow that decides the match.
 7. **The same card again takes it back.** Then you take none.
 8. **After 25 minutes whoever has won most rounds wins.** With as many it is a draw.
 9. **Vows show only as marks above the frames,** in no list of auras. The mark has the tooltip.

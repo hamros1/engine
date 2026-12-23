@@ -213,7 +213,7 @@ unittest // Narai on the server makes the same moves as in Studio from the same 
     }
 }
 
-unittest // Two computers play a whole match in rounds: 480 steps of break before each, in which nobody moves, 120 more after a blow, and the first with two rounds has won
+unittest // Two computers play a whole match in rounds: 900 steps of break before each, in which nobody moves, 120 more after a blow, and the first with two rounds has won
 {
     import engine.game.rounds : isBreak, isPause;
 
@@ -235,7 +235,7 @@ unittest // Two computers play a whole match in rounds: 480 steps of break befor
             const won = reduce!"a + b"(0, world.rounds.won);
             if (won != wins)
             {
-                assert(won == wins + 1 && (area.isOver || world.rounds.begins.number == world.now.number + 600));
+                assert(won == wins + 1 && (area.isOver || world.rounds.begins.number == world.now.number + 1020));
                 wins = won;
             }
             else if (isBreak(world) && !isPause(world))
@@ -249,7 +249,7 @@ unittest // Two computers play a whole match in rounds: 480 steps of break befor
         }
         const won = world.rounds.won, winner = area.winner;
         assert(won[winner] == 2 && wins == number && number >= 2 && number <= 3, text(won, winner, number));
-        assert(breaks == 480 * number, text(breaks));
+        assert(breaks == 900 * number, text(breaks));
         foreach (ref unit; world.units)
             vows += unit.talents.count!(id => arena.rules.tables.talentRows.canFind!(row => row.offers && row.id == arena.rules.talent(id).row));
     }

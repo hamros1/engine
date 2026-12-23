@@ -86,7 +86,7 @@ unittest
     assert(isPause(world) && !world.unit(other).alive && fight.screen.rounds.mine == 1 && !fight.screen.offer.cards.length);
     assert(said == ["FIGHT!"] || !said.length, text(said));
     run(121);                                   // 2 s, and the step that brings everybody back
-    assert(fight.screen.offer.cards.length == 3 && hud.banner.shown == "8");
+    assert(fight.screen.offer.cards.length == 3 && hud.banner.shown == "15");
     assert(fight.play.world is match_ && isBreak(world) && world.rounds.number == 2 && world.rounds.won == [1]);
     assert(world.unit(me).body_.position == start && length(fight.feet(me) - start) < 0.01 && world.unit(other).alive);
     untilFight();

@@ -511,7 +511,7 @@ What a talent does is effects and procs like any other passive; there is no code
 ## Rounds (ours)
 
 `game.rounds`. A mode with `roundsToWin` is won by the first side with so many rounds, and `breakMs` come before each one, also the first. After one in which somebody fell `pauseMs` come before that. Without the columns a match is one fight. So is
-one with a creature in it. The set `free` has 2 rounds, 8 s and a pause of 2 s on WoW's `elimination`; the set `wow` has none.
+one with a creature in it. The set `free` has 2 rounds, 15 s and a pause of 2 s on WoW's `elimination`; the set `wow` has none.
 
 - **The pause** (the user, 23 December 2026). The step of the blow decides the round, and casts stop in it. After that nobody acts, nothing hurts and nothing is on offer. Bodies only come to rest: whoever was
   in the air lands. The blow that decides the match has no pause, and neither has a round that somebody wins because all others have left (ours): there is no death to see.

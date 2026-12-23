@@ -1,4 +1,4 @@
-/// Rounds, the break before each and what is dealt in it, on the real rows: 2 rounds win, 8 s are 480 steps, and three of the four vows are on offer.
+/// Rounds, the break before each and what is dealt in it, on the real rows: 2 rounds win, 15 s are 900 steps, and three of the four vows are on offer.
 module engine.apps.studio.test.rounds;
 
 import engine.apps.studio.test.livingweapon : order, use;
@@ -92,19 +92,19 @@ private Schools physical()
     return schools;
 }
 
-unittest // Steps 1 to 480 are the break: nobody walks, turns, strikes or is hurt, and in step 481 they do. The talents open 0, 20 and 40 s after that.
+unittest // Steps 1 to 900 are the break: nobody walks, turns, strikes or is hurt, and in step 901 they do. The talents open 0, 20 and 40 s after that.
 {
     auto w = arena;
-    foreach (i; 1 .. 481)
+    foreach (i; 1 .. 901)
     {
         step(w, [walk(two), use(one, slash), order(one, StopAttack())]);
-        assert(isBreak(w) && w.now == Tick(i) && w.rounds.number == 1 && w.rounds.begins == Tick(480) && !isBroughtBack(w));
+        assert(isBreak(w) && w.now == Tick(i) && w.rounds.number == 1 && w.rounds.begins == Tick(900) && !isBroughtBack(w));
         assert(w.unit(two).body_.position == Vec3(0, -3, 0) && w.unit(two).body_.facing == float(PI) && !w.events.length && !w.unit(one).hasFought);
     }
     const health = w.unit(two).health;
     step(w, [walk(two), use(one, slash), order(one, StopAttack())]);
     assert(!isBreak(w) && w.unit(two).body_.position.x > 0 && w.unit(two).health == health - 9360);
-    foreach (i, opens; [480, 480 + 1200, 480 + 2400])
+    foreach (i, opens; [900, 900 + 1200, 900 + 2400])
         assert(opensAt(w, w.rules.tables.talentRows[i].id) == Tick(opens));
 }
 
@@ -119,7 +119,7 @@ unittest // An ordinary talent chosen in the break is a plan that can change, an
     assert(w.unit(one).talents == [TalentId(24)] && !w.unit(one).planned.length);
 }
 
-unittest // Whoever wins a round gets it, and after 2 s and 8 s, 600 steps, the next one begins with everybody as at the start. Two rounds are the match.
+unittest // Whoever wins a round gets it, and after 2 s and 15 s, 1,020 steps, the next one begins with everybody as at the start. Two rounds are the match.
 {
     auto w = arena;
     const fresh = w.unit(one).health, theirs = w.unit(two).health;
@@ -137,7 +137,7 @@ unittest // Whoever wins a round gets it, and after 2 s and 8 s, 600 steps, the 
     assert(w.unit(one).hasFought && w.unit(two).hasFought && w.unit(one).inCombat);
     const ends = w.now + Ticks(1);
     fall(w, two);
-    assert(!w.ended && w.rounds.won == [1] && w.rounds.number == 2 && w.rounds.begins == ends + Ticks(600));
+    assert(!w.ended && w.rounds.won == [1] && w.rounds.number == 2 && w.rounds.begins == ends + Ticks(1020));
     assert(!w.unit(two).alive && w.unit(one).health < fresh && isBreak(w) && !isBroughtBack(w));       // everybody saw it
     comeBack(w);
     assert(w.now == ends + Ticks(121) && w.unit(two).alive && w.unit(one).health == fresh && w.unit(two).health == theirs);
@@ -153,7 +153,7 @@ unittest // Whoever wins a round gets it, and after 2 s and 8 s, 600 steps, the 
     step(w, null);
     assert(!isBroughtBack(w));
     await(w);
-    assert(w.now == ends + Ticks(600));
+    assert(w.now == ends + Ticks(1020));
     step(w, [use(one, slash), order(one, StopAttack())]);
     assert(w.unit(two).health == theirs - 9360);
     fall(w, one);
@@ -246,7 +246,7 @@ unittest // The same three for both, never one that somebody has: 3 of 4, then 3
     assert(seen.length == 4);
 }
 
-unittest // The card changes until step 480. What is not on offer is refused, and so is everything once the round has begun.
+unittest // The card changes until step 900. What is not on offer is refused, and so is everything once the round has begun.
 {
     auto w = arena;
     step(w, null);
@@ -258,7 +258,7 @@ unittest // The card changes until step 480. What is not on offer is refused, an
     step(w, [order(one, ChooseTalent(cards[0]))]);
     step(w, [order(one, ChooseTalent(missing))]);
     assert(w.unit(one).planned == [cards[0]]);
-    while (w.now.number < 479)
+    while (w.now.number < 899)
         step(w, null);
     step(w, [order(one, ChooseTalent(cards[1]))]);
     assert(isBreak(w) && w.unit(one).planned == [cards[1]] && !w.unit(one).talents.length);

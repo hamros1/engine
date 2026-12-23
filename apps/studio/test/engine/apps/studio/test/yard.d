@@ -181,10 +181,10 @@ unittest // The first round is over before somebody has loaded the place. They s
         pair.run(60);
         const place = one.arriving;
         assert(pair.matches.count == 1 && place && !one.goesOn);
-        while (!other.playing)                              // 10 s for whoever loads, and the 8 s of the break
+        while (!other.playing)                              // 10 s for whoever loads, and the 15 s of the break
             pair.run(1);
         auto server = cast(World) pair.matches.stateOf(one.client.welcome.session);
-        assert(server.now.number >= 480 && one.arriving == place);
+        assert(server.now.number >= 900 && one.arriving == place);
         server.unit(UnitId(2)).health = 0;
         server.unit(UnitId(2)).alive = false;
         pair.run(slow ? 40 : 6);
