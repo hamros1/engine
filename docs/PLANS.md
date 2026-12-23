@@ -1721,7 +1721,7 @@ The user agreed to the order and to all six answers below. Each batch still gets
 
 **Before strangers play:** somebody who sends our mail, and the law on privacy.
 
-## 31. Page: batch 1, saving (proposed on 23 December 2026, not agreed yet)
+## 31. Page: batch 1, saving (agreed on 23 December 2026)
 
 **What WoW does:** the character is kept in a database and loaded at login. Emulators change memory first and save later, without looking whether it worked ([saving §1](plans/saving.md#1-what-is-there-and-what-is-missing)). Ours changes memory when the database has said "saved". That part is built, with records in memory.
 
