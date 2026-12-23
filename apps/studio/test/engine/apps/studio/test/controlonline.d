@@ -59,7 +59,7 @@ unittest // Pin: 2.5 s, then 15 s in which the next one lasts half. Lash: 3 s, o
             pair.run(1);
         pair.run(delay ? 30 : 6);
         foreach (view; of(one))
-            assert(view.important.picture == "whiplash-bone.rgba" && view.important.total == 3 && view.important.left > 2.3f);
+            assert(view.important.picture == "ink-lash.rgba" && view.important.total == 3 && view.important.left > 2.3f);
 
         while (server.unit(two).diminishing[0].resets > server.now)
             pair.run(1);

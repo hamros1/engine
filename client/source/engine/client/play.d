@@ -135,7 +135,7 @@ final class Play
         if (actions.toggle)
             notices ~= Notice(presentation.speaker.toggle());
         if (actions.press)
-            press(actions.slot, actions.atFocus);
+            press(actions.slot);
         if (actions.focus)
         {
             targeting.focus = targeting.target;     // without a target nobody, as in WoW
@@ -196,13 +196,13 @@ final class Play
         return !escape || presentation.hud.closeWindows();
     }
 
-    package void press(size_t slot, bool atFocus)
+    package void press(size_t slot)
     {
         presentation.hud.press(slot);
         if (bar[slot].macro_)
             macroUse.run(macros.at(world.unit(own).class_, bar[slot].macro_));
         else
-            use(bar[slot].spell, atFocus);
+            use(bar[slot].spell);
     }
 
     package void give(T)(T action)
@@ -261,11 +261,10 @@ final class Play
             give(StartAttack(targeting.target));
     }
 
-    /// At the focus the target stays, and without a focus the spell has nobody to go to.
-    package void use(SpellId spell, bool atFocus)
+    package void use(SpellId spell)
     {
         if (spell)
-            use(spell, atFocus ? targeting.focus : targeting.target, !atFocus);
+            use(spell, targeting.target, true);
     }
 
     /// Where a spell that is steered would go now. Nothing for any other.

@@ -1,4 +1,5 @@
-# The keys at the start, after WoW's (DefaultBindings.wtf). Ours are Dash and the focus: there F helps the target, and the focus has no key.
+# The keys at the start, after WoW's (DefaultBindings.wtf). Ours is Dash: there F helps the target. Few keys on purpose (the user, 23 December 2026):
+# the focus and casting on oneself are for macros and the player's own keys.
 # Key is a place on the keyboard, by its name on an American one.
 
 [w]
@@ -161,11 +162,6 @@ shift = true
 [t]
 command = attack
 key = t
-
-[shiftF]
-command = focus
-key = f
-shift = true
 
 [v]
 command = enemyPlates

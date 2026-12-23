@@ -72,8 +72,6 @@ Button 3 uses **all** your growths, and each makes it stronger. You can walk wit
 | 9 | **Break Free**, 50 Strain, every 40 s: ends a stun on you and throws everybody within 8 yards 8 yards back | the same |
 | 0 | | **Tether**, up to 12 yards: 30% slower for 8 s. More than 15 yards apart it snaps for 20,500 damage |
 | F and a direction | Dash, 8 yards | the same |
-| Shift+F | Your target becomes your **focus**: a smaller frame that stays when you select somebody else. Without a target it goes away | the same |
-| Ctrl and an ability | Uses it on the focus and keeps your target | the same |
 
 **Every class:** in the window of talents (N) you can also choose one **Vow**, or none, until you first fight; your five stats stand at its top.
 
@@ -92,6 +90,8 @@ Button 3 uses **all** your growths, and each makes it stronger. You can walk wit
 **Your own keys:** Escape, when there is nothing to cancel, opens a menu with "Spellbook", "Macros", "Key bindings" and "Leave". Click a field and press a key, also a mouse button or with Shift, Ctrl or Alt. Okay keeps the keys in `local/keys.txt`, Cancel and Escape bring the old ones back. The screen names keys as on an American keyboard. Ctrl+S turns the sound off, also when you walk backwards with Ctrl held, until you give it another key.
 
 **Spellbook:** P opens it. Click an ability to use it, or drag it to the bar. With Shift you can also drag from the bar: to another place, or away. What lay there hangs on the pointer until the next click. Each class keeps its own bar in `local/bars.txt`. The two training passives have no name yet, so the book does not show them.
+
+**Focus and yourself:** no key at the start (the user, 23 December 2026: few default keys). "Focus Target" can be given a key, or a macro does it: `/focus`, `/cast [@focus] Pin`, `/cast [@player] Harden`. The focus is a smaller frame that stays when you select somebody else.
 
 **Macros:** click an empty place, write a name and the text, Save, and drag it to the bar. One line for each command: `/cast`, `/stopcasting`, `/target`, `/focus`, `/startattack`. Conditions as in WoW: `/cast [mod:alt,@focus,harm] Shard; Beam` uses Shard on the focus with Alt, and otherwise Beam. There are `mod`, `help`, `harm`, `exists` and `dead`, each also with `no` in front, and `@target`, `@focus`, `@player`. One press uses one ability that shares the global cooldown. They are kept in `local/macros.txt`.
 
