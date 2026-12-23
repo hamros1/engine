@@ -11,7 +11,7 @@ import engine.game.cast_ : whyNot;
 import engine.game.control : Button, MoveInput;
 import engine.game.defs;
 import engine.game.events;
-import engine.game.forms : buttonsOf, current, hasButton;
+import engine.game.forms : buttonsOf, Change, changesOf, current, Form, hasButton;
 import engine.game.launch : trigger;
 import engine.game.powers : gain;
 import engine.game.space : limitsOf;
@@ -77,6 +77,20 @@ private Command steered(SpellId spell, float facing)
     MoveInput input = {facing: facing};
     input.buttons.add(Button.forward);
     return order(one, UseSpell(spell, UnitId.init, 0, 0, input));
+}
+
+unittest // What a passive changes: five buttons of the class by heat, one by each of two talents, and none by a third. A shape can lead back to the first.
+{
+    const rules = duel(machine).rules;
+    Change change(SpellId button, SpellId form, uint from = 0) => Change(button, Form(form, from));
+    assert(changesOf(rules, SpellId(201)) == [change(strike, barrage, 50), change(launcher, reel, 50), change(hamstring, palm, 50),
+        change(rush, burningRush, 50), change(vent, meltdown, 100)]);
+    assert(changesOf(rules, bothFists) == [change(core, twin)]);
+    assert(changesOf(rules, barrier) == [change(SpellId(172), sink)]);
+    assert(!changesOf(rules, afterburner).length);
+    assert(changesOf(rules, SpellId(63)) == [change(SpellId(225), SpellId(226))]);          // the living weapon's melee: Whip
+    assert(changesOf(rules, SpellId(227)) == [change(SpellId(225), SpellId(225)), change(SpellId(53), SpellId(230)), change(SpellId(54), SpellId(233)),
+        change(SpellId(55), SpellId(235))]);                                                // the Drill
 }
 
 unittest // Five buttons change at 50, and Vent again at 100. Whoever names either gets what the button is now.
