@@ -27,7 +27,7 @@ enum AreaEntry : ubyte { login, queue, gate, challenge }
     bool oneSide;                           /// everybody is on the same side
     uint waitMs;                            /// whoever lost the connection stands so long, 0 for until the area ends. One that ends waits so long for the last
     uint loadMs;                            /// one that ends waits so long for whoever still loads the place
-    uint startMs;                           /// and then counts down so long before the rules run. 0: it begins when everybody has come
+    uint startMs;                           /// and then counts down so long before the rules run. 0: it begins when everybody has come, or after loadMs
     uint aloneMs;                           /// whoever has sought it for so long fights a computer player. 0: never
     uint restMs;                            /// between its end and the way back
 }

@@ -88,6 +88,7 @@ package struct Travel
                 const unit = &old.area.state.unit(person.unit);
                 person.home.stood = true;
                 person.home.place = Body(unit.body_.position, unit.body_.facing);
+                person.home.place.medium = unit.body_.medium;      // whoever was in the air goes on falling
                 person.home.side = unit.side;
             }
             old.area.remove(person.unit);

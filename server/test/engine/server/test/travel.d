@@ -6,7 +6,7 @@ import engine.core.random : Random;
 import engine.game.mind : Mind;
 import engine.game.rules : Rules;
 import engine.game.step : Command;
-import engine.game.unit : Body, UnitId;
+import engine.game.unit : Body, Medium, UnitId;
 import engine.game.world : World;
 import engine.protocol;
 import engine.server.areamaker : AreaMaker, Character;
@@ -116,8 +116,9 @@ unittest // One step after the other. On the way one is in no area, but the plac
     auto home = one.where;
     assert(other.where is home && home.kept == 2 && one.unit == UnitId(1) && other.unit == UnitId(2));
     auto own = &(cast(World) home.area.state).unit(one.unit);
-    own.body_.position = Vec3(7, 3, 0);
+    own.body_.position = Vec3(7, 3, 1.5f);         // in a jump
     own.body_.velocity = Vec3(5, 0, 0);
+    own.body_.medium = Medium.air;
 
     travel.reserve([one], maker.first(AreaEntry.queue));
     assert(one.where is home && home.area.count == 2 && one.goal.area.count == 2);       // nobody has moved, and the computer is there
@@ -138,7 +139,11 @@ unittest // One step after the other. On the way one is in no area, but the plac
     travel.enter(one);
     assert(one.where is home && home.area.count == 2 && home.kept == 2 && one.unit == UnitId(3));   // the old place rests
     const back = home.area.state.unit(one.unit).body_;
-    assert(back.position == Vec3(7, 3, 0) && back.velocity == Vec3(0, 0, 0));
+    assert(back.position == Vec3(7, 3, 1.5f) && back.velocity == Vec3(0, 0, 0));
+    foreach (_; 0 .. 30)                            // 1.5 yards take 0.4 s, 24 steps
+        home.area.advance();
+    const landed = &home.area.state.unit(one.unit).body_;
+    assert(landed.medium == Medium.ground && length(landed.position - Vec3(7, 3, 0)) < 0.05f);
 
     // somebody who does not come back makes room
     travel.letGo(one);

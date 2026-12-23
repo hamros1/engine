@@ -141,7 +141,7 @@ final class House
     {
         const parts = (cast(const(char)[]) ticket).findSplit("/");
         const class_ = classes.countUntil(parts[2]);
-        if (parts[0].length < 2 || parts[0].length > 12 || !parts[0].all!isAlpha || class_ < 0
+        if (parts[0].length < 2 || parts[0].length > 12 || !(cast(const(ubyte)[]) parts[0]).all!(letter => isAlpha(letter)) || class_ < 0
             || !mayBeChosen(tables, tables.classes[class_].id))
             return Admission(false, 0, RefusedReason.badTicket);
         const account = characters.accountOf(parts[0]);

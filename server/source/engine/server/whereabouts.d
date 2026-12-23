@@ -225,10 +225,10 @@ final class Whereabouts
             if (!person.where)
                 continue;
             const kind = &person.where.row.kind;
-            const waits = person.session || (now - person.lostAt) * 1000 < kind.waitMs;
+            const waits = person.session || !kind.waitMs || (now - person.lostAt) * 1000 < kind.waitMs;
             if (kind.ends)
                 person.where.isNeeded |= person.session || waits && !person.where.area.isOver;
-            else if (!waits && kind.waitMs)
+            else if (!waits)
                 travel.letGo(person);
         }
         maker.close(one => one.row.kind.ends ? !one.isNeeded : !one.kept && maker.isSpare(one));

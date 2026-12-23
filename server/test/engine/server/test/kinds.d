@@ -66,6 +66,21 @@ unittest // One person comes into a place with two starts. From the queue the ot
     assert(one.units.length == 2 && !one.log.canFind("MatchState"));
 }
 
+unittest // Without a countdown it begins when both are there, and after loadMs without the one who never came: 10 s, 600 steps
+{
+    auto rows = areaRows;
+    rows.kinds[0].startMs = 0;
+    const Body[] starts = [Body(Vec3(0, 0, 0), 0), Body(Vec3(20, 0, 0), 0)];
+    auto maker = makerOf(AreaPlan(rows.areas[0], rows.kinds[0], flatGround, starts));
+    auto area = maker.open(maker.first(AreaEntry.queue), [Character("Erna", mage, 80), Character("Bo", rogue, 80)]).area;
+    area.enter(first);
+    foreach (_; 0 .. 599)
+        area.advance();
+    assert(!area.now);
+    area.advance();
+    assert(area.now == 1);
+}
+
 unittest // Only where one logs in it never ends
 {
     auto rows = areaRows;

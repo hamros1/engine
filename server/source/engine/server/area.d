@@ -233,7 +233,7 @@ final class Area
 
     // ---- one step
 
-    /// What ends does not begin until everybody has been there. With a countdown it waits until they have loaded the place, but not for ever.
+    /// What ends does not begin until everybody has been there. With a countdown it waits until they have loaded the place. Never longer than loadMs.
     private bool hasBegun()
     {
         if (!kind.ends || world.now.number)
@@ -242,7 +242,7 @@ final class Area
         bool here(size_t i) { return isNobodys(world.units[i].id) || (kind.startMs ? observing.players[i].ready : observing.players[i].present); }
         const all = iota(observing.players.length).all!(i => here(i));
         if (!kind.startMs)
-            return all;
+            return all || ++waited >= fromMs(kind.loadMs).count;
         if (counted)
             return ++counted > fromMs(kind.startMs).count;
         if (!all && ++waited < fromMs(kind.loadMs).count)

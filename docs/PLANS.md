@@ -1550,7 +1550,7 @@ Bold is new. Walking Beam goes: everybody walks through the first half of a Beam
 
 ## 27. Page: the foundation under village, missions, duels and clans (agreed on 23 December 2026)
 
-**The user said yes to all six suggestions at the end,** and to starting with several agents. Batch 1 is built on the branch `ground`.
+**The user said yes to all six suggestions at the end,** and to starting with several agents. Batch 1 is built, and its review found two faults, both repaired: a login with broken letters stopped the server, and whoever jumped when a match began came back floating.
 
 Four sessions planned one part each, against the code as it is and against what WoW and the emulators do. The details, with file and line, are in [areas](plans/areas.md), [missions](plans/missions.md), [saving](plans/saving.md) and [client](plans/client.md). **Nothing is built. This page joins them, and where they disagree it decides.** Every name and number is a proposal and ours.
 
