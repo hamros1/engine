@@ -11,7 +11,7 @@ import engine.game.unit : place, Travel, Unit, UnitId;
 import engine.game.world : World;
 import engine.protocol;
 import engine.protocol.units : decodePosition, encodeFacing;
-import engine.server.area : AreaKindDef, Seat;
+import engine.server.area : AreaKindDef;
 import engine.server.auraplaces : AuraPlaces;
 import engine.server.player : Player, Told;
 import engine.server.results;
@@ -54,8 +54,9 @@ package struct Observing
     }
 
     /// Somebody new, in a new place or in one that another has left. Nothing of the other remains.
-    void settle(UnitId who, const Seat seat, UnitKind kind = UnitKind.player)
+    void settle(UnitId who, string name, UnitKind kind)
     {
+        const unit = &world.unit(who);
         const at = who.place - 1;
         if (players.length <= at)
         {
@@ -67,10 +68,10 @@ package struct Observing
         foreach (ref player; players)
             if (player.present)
                 player.told[at] = Told.init;
-        places[at] = Place(seat.name, kind);
+        places[at] = Place(name, kind);
         before[at] = Travel.init;
         players[at] = Player.init;
-        players[at].spells = timedOf(world.rules, seat.class_, seat.level);
+        players[at].spells = timedOf(world.rules, unit.class_, unit.level);
     }
 
     /// This one has left for good.
