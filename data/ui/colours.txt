@@ -24,6 +24,9 @@ value = 1, 1, 0, 1
 [growth]   # Ours
 value = 0.72, 0.16, 0.32, 1
 
+[rubble]   # Ours
+value = 0.62, 0.58, 0.72, 1
+
 [strain]   # Ours
 value = 0.80, 0.45, 0.10, 1
 

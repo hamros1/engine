@@ -199,15 +199,16 @@ unittest // Release: only at half health, once, for eight seconds, and then six 
     assert(eventsOf!CastFailed(w)[0].reason == CastFailure.usedUp && !w.unit(one).queued.spell);
 }
 
-unittest // Ghost under the Blood Vow costs 7,800 of 390,000 once, for leaving and coming back. Release costs nothing, and is not what Glitch jams.
+unittest // The support's Ghost under the Blood Vow costs 2% of its health once, for leaving and coming back. Release costs nothing, and is not what Glitch jams.
 {
-    auto w = sworn(blood, 10);
+    auto w = sworn(blood, 12);
+    const whole = w.unit(one).health, cost = whole / 50;
     const id = w.rules.tables.spells.find!(row => row.id.value && w.rules.zonesOf(row.id).any!(z => z.returns > 0))[0].id;
     step(w, [order(one, UseSpell(id, one))]);
-    assert(w.unit(one).health == 390_000 - 7800 && w.unit(one).lastUsed == id);
+    assert(w.unit(one).health == whole - cost && w.unit(one).lastUsed == id);
     play(w, 60);
     step(w, [order(one, UseSpell(id, one))]);
-    assert(eventsOf!CastLaunched(w).length == 1 && w.unit(one).health == 390_000 - 7800);
+    assert(eventsOf!CastLaunched(w).length == 1 && w.unit(one).health == whole - cost);
     w.unit(one).health = 100_000;
     step(w, [use(one, release)]);
     assert(has(w, one, release) && w.unit(one).health == 100_000 && w.unit(one).lastUsed == id);
@@ -228,9 +229,9 @@ unittest // It does not free from a stun, cannot be pressed in one, and nobody c
     assert(has(w, one, release));
 }
 
-unittest // Every class has it but the two melees, which got fewer buttons on 22 December 2026.
+unittest // Every class has it but the two melees and the psychic caster, which got fewer buttons on 22 December 2026.
 {
     auto w = duel(ClassId(3));
     foreach (ref class_; w.rules.tables.classes)
-        assert(class_.id.value < 3 || (class_.id != ClassId(3) && class_.id != ClassId(5)) == w.rules.tables.classSpells.canFind!(row => row.class_ == class_.id && row.spell == release), text(class_.id.value));
+        assert(class_.id.value < 3 || (class_.id != ClassId(3) && class_.id != ClassId(5) && class_.id != ClassId(10)) == w.rules.tables.classSpells.canFind!(row => row.class_ == class_.id && row.spell == release), text(class_.id.value));
 }

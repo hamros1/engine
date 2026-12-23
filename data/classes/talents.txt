@@ -129,3 +129,41 @@ id = 30
 class = living_weapon_melee
 row = defence
 spell = living_weapon_shed_skin
+
+# The psychic caster. Of each two, one or both are a new button
+
+[psychic_caster_breaking_point]
+id = 31
+class = psychic_caster
+row = attack
+spell = psychic_breaking_point
+
+[psychic_caster_moon]
+id = 32
+class = psychic_caster
+row = attack
+spell = psychic_moon
+
+[psychic_caster_field]
+id = 33
+class = psychic_caster
+row = defence
+spell = psychic_field
+
+[psychic_caster_orbit]
+id = 34
+class = psychic_caster
+row = defence
+spell = psychic_orbit
+
+[psychic_caster_blink]
+id = 35
+class = psychic_caster
+row = movement
+spell = psychic_blink
+
+[psychic_caster_float]
+id = 36
+class = psychic_caster
+row = movement
+spell = psychic_float

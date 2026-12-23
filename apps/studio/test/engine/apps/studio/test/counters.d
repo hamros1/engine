@@ -18,7 +18,7 @@ import std.conv : text;
 
 private enum caster = ClassId(4), machine = ClassId(5), mind = ClassId(10);
 private enum one = UnitId(1), two = UnitId(2);
-private enum beam = SpellId(59), launcher = SpellId(99), crush = SpellId(148), debris = SpellId(147), catch_ = SpellId(169), ghost = SpellId(171), sink = SpellId(172);
+private enum swap = SpellId(255), beam = SpellId(59), launcher = SpellId(99), debris = SpellId(147), catch_ = SpellId(169), ghost = SpellId(171), sink = SpellId(172);
 
 private World pair(ClassId first, ClassId other, float gap = 10, ulong seed = 3)
 {
@@ -80,17 +80,17 @@ unittest // The ghost calls back from 40 yards and not from 41.
     }
 }
 
-unittest // The psychic catches a Beam and throws it back at whoever cast it. Crush is ready again.
+unittest // The psychic catches a Beam and throws it back at whoever cast it. Two pieces of rubble for it.
 {
     auto w = pair(caster, mind);
     const winds = castSteps(w, one, beam);
-    w.unit(two).cooldowns ~= Cooldown(crush, Tick(9000));
+    w.unit(two).powers[Power.rubble].parts = 0;
     step(w, [use(one, beam.value)]);
     play(w, winds - 20);
     const mine = w.unit(one).health, theirs = w.unit(two).health;
     play(w, 30, use(two, catch_.value));
     assert(w.unit(two).health == theirs && w.unit(one).health < mine);
-    assert(cooldownEnds(w.unit(two), w.rules.spell(crush)) <= w.now);
+    assert(w.unit(two).powers[Power.rubble].whole == 2);
 }
 
 unittest // Two psychics catch: the Debris that comes back is not thrown a third time, although the other hand was up as well.
@@ -145,17 +145,17 @@ unittest // A Beam that is half done reaches whoever then steps behind a pillar.
     }
 }
 
-unittest // Debris may be cast on the run, but a jump ends it.
+unittest // Swap's clap may be made on the run and in a jump.
 {
     foreach (jumps; [false, true])
     {
         auto w = pair(mind, machine);
-        step(w, [use(one, debris.value), order(one, Move(Vec3(0, 1, 0), 0))]);
+        step(w, [use(one, swap.value), order(one, Move(Vec3(0, 1, 0), 0))]);
         play(w, 10);
         assert(w.unit(one).isCasting);
         if (jumps)
             step(w, [order(one, Move(Vec3(0, 1, 0), 0, true))]);
         play(w, 5);
-        assert(w.unit(one).isCasting, text(jumps));     // rubble does not mind, only Beam does
+        assert(w.unit(one).isCasting, text(jumps));
     }
 }

@@ -28,9 +28,9 @@ import std.conv : text;
 import std.math : PI;
 import std.sumtype : match;
 
-private enum caster = ClassId(4), melee = ClassId(3), healer = ClassId(6), curser = ClassId(9), mind = ClassId(10), curseHealer = ClassId(11);
+private enum caster = ClassId(4), melee = ClassId(3), healer = ClassId(6), curser = ClassId(9), mind = ClassId(10), hacker = ClassId(7), curseHealer = ClassId(11);
 private enum one = UnitId(1), two = UnitId(2);
-private enum core = SpellId(72), tether = SpellId(89), thread = SpellId(109), crush = SpellId(148);
+private enum core = SpellId(72), tether = SpellId(89), thread = SpellId(109), cable = SpellId(116);
 private enum infest = SpellId(58), lunge = SpellId(68), wreath = SpellId(143), ward = SpellId(159), tithe = SpellId(160), ghost = SpellId(171);
 
 private World empty(string set = "free", ulong seed = 1)
@@ -82,15 +82,15 @@ unittest // Thread and Tether hang between two. Whichever of them leaves, it is 
         }
 }
 
-unittest // Crush is held on somebody. When one of the two leaves nobody holds anything, and the caster can go on with something else.
+unittest // Wire is held on somebody. When one of the two leaves nobody holds anything, and the caster can go on with something else.
 {
     foreach (leaver; [one, two])
     {
-        auto w = pair(mind, melee);
-        run(w, 30, order(one, UseSpell(crush, two)));
-        assert(heldBy(w, one).spell == crush);
+        auto w = pair(hacker, melee);
+        run(w, 30, order(one, UseSpell(cable, two)));
+        assert(heldBy(w, one).spell == cable);
         w.leave(leaver);
-        assert(!heldBy(w, one).spell && (leaver == two || !has(w, two, crush)));
+        assert(!heldBy(w, one).spell && (leaver == two || !has(w, two, cable)));
         assert(!run(w, 120).any!((ref e) => e.match!((const Damaged _) => true, (const _) => false)));
     }
 }

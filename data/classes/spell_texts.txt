@@ -43,7 +43,7 @@ auraText = Stunned.
 
 [living_weapon_harden]
 spell = living_weapon_harden
-text = Uses all your Growths. For each of them, hard plates absorb {1.each} damage, for up to {duration}. Can be used while stunned. If they are broken, {zone.count} pieces fall to the ground for {zone.duration}. Each gives you back a Growth when you step on it, and an enemy can tread on it first.
+text = Uses all your Growths. For each of them, hard plates absorb {1.each} damage, for up to {duration}. If they are broken, {zone.count} pieces fall to the ground for {zone.duration}. Each gives you back a Growth when you step on it, and an enemy can tread on it first.
 auraText = Absorbs damage. Leaves pieces on the ground if it is broken.
 
 [living_weapon_caster_stacks]
@@ -296,20 +296,15 @@ text = {1.damage} damage and a mark, and a ring of fire around the enemy for {zo
 
 [curse_domain]
 spell = curse_domain
-text = A closed area around you for {zone.duration}, {zone.radius} to each side. Nobody can aim in or out. Every ability that an enemy uses inside costs them {zone.use.1.damage} damage and a mark. Each of your own abilities inside has a chance of {zone.luck} to be ready again at once and give back its cost. After three misses the next always is, and at most three in a row.
+text = A closed area around you for {zone.duration}, {zone.radius} to each side. Nobody can aim in or out. Every ability that an enemy uses inside costs them {zone.use.1.damage} damage and a mark. Each of your own abilities inside, except what ends a stun, has a chance of {zone.luck} to be ready again at once and give back its cost. After three misses the next always is, and at most three in a row.
 
 [psychic_debris]
 spell = psychic_debris
-text = Tears rubble out of the ground and throws it: {1.damage} damage.
-
-[psychic_crush]
-spell = psychic_crush
-text = Holds the enemy under growing pressure for {duration}. The first second hurts for {1.damage}, and each one after it for {1.grows} more. Turning away, another ability or a wall lets go.
-auraText = Under growing pressure. It ends when the psychic lets go.
+text = Throws one of your pieces of rubble, also while you run: {1.damage} damage. Adds {2.gain} Pressure. A piece comes every 2.5 seconds, and everybody can count them.
 
 [psychic_throw]
 spell = psychic_throw
-text = {1.damage} damage, and hurls the enemy up to {1.travelDistance} away. {1.triggers.1.damage} more damage and a stun of {1.triggers.duration} if a wall stops them.
+text = {2.damage} damage, and hurls the enemy up to {2.travelDistance} away. {2.triggers.1.damage} more damage, a stun of {2.triggers.duration} and two loose pieces for you if a wall stops them. Only for a moment after a Grip that landed.
 
 [psychic_wall_hit]
 spell = psychic_wall_hit
@@ -317,12 +312,12 @@ auraText = Stunned by the wall.
 
 [psychic_grip]
 spell = psychic_grip
-text = Lifts the enemy, who can do nothing for up to {duration}. Any damage frees them. Moving or another ability lets go. Throw works on a lifted enemy.
-auraText = Lifted. Any damage frees you.
+text = Lifts the enemy, who can do nothing for {duration}, whatever hits them. For that long this button is Throw. If the enemy gets out of reach or behind a wall before it closes, it is spent.
+auraText = Lifted. Whatever counts double on an opening does so now.
 
 [psychic_wave]
 spell = psychic_wave
-text = After {zone.duration} a blast around the place where you stood throws every enemy within {zone.radius} away from its middle: {zone.end.1.damage} damage. It throws you too, unless you still stand in the middle. Where one stands decides where one lands.
+text = After {zone.duration} a blast around the place where you stood throws every enemy within {zone.radius} away from its middle: {zone.end.1.damage} damage, and two loose pieces for you if it hits anybody. It throws you too, unless you still stand in the middle.
 
 [psychic_barrier]
 spell = psychic_barrier
@@ -385,7 +380,7 @@ text = A dome around you for {zone.duration}, {zone.radius} to each side. Whoeve
 
 [psychic_catch]
 spell = psychic_catch
-text = For {duration} you catch the next ability that would hit you and throw it back. A catch also makes Crush ready at once. Nothing to catch, and it is wasted.
+text = For {duration} you catch the next ability that would hit you and throw it back. A catch also gives you two pieces of rubble. Nothing to catch, and it is wasted.
 auraText = Catches the next ability and throws it back.
 
 [psychic_ghost]
@@ -416,10 +411,6 @@ auraText = Extra blades repeat every Slash and Shard, more weakly.
 [machine_second_engine]
 spell = machine_second_engine
 auraText = Moving {1.change} faster, and nothing builds Heat.
-
-[psychic_weightless]
-spell = psychic_weightless
-auraText = The next Debris needs no time.
 
 [rooted_vow]
 spell = rooted_vow
@@ -629,3 +620,70 @@ auraText = {1.change} faster. Nobody can avoid your blows.
 [curse_decoy]
 spell = curse_decoy
 text = A doll of paper stays where you stand, and you are {2.travelDistance} further back. Ends a stun on you. Can be used while stunned.
+
+# The psychic caster made again. Ours
+
+[psychic_meteor]
+spell = psychic_meteor
+text = All your pieces of rubble rise, and after {zone.duration} they fall where the enemy stood, on everybody within {zone.radius}: {zone.end.1.each} damage for each piece, {zone.end.1.damage} with those that you have now. {zone.end.openFactor} times as much on an opening. Adds {1.gain} Pressure.
+
+[psychic_gravity]
+spell = psychic_gravity
+text = For {zone.duration} everything within {zone.radius} of the enemy is heavy: {zone.harms.1.percent} slower, and nobody leaps or dashes. One blow that takes {zone.breaksAt} of your health ends it.
+
+[psychic_weighed]
+spell = psychic_weighed
+auraText = Heavy: slower, and no leaping or dashing.
+
+[psychic_press]
+spell = psychic_press
+text = Presses the enemy flat to the ground for {duration}, and then holds them as Gravity does for the rest of {zone.duration}: {zone.harms.1.percent} slower within {zone.radius}, and nobody leaps or dashes. One blow that takes {zone.breaksAt} of your health ends that part.
+auraText = Pressed to the ground.
+
+[psychic_swap]
+spell = psychic_swap
+text = A clap that everybody sees, and you and the enemy change places. Press again during the clap and nothing happens: a feint, ready again after {feint}.
+
+[psychic_breaking_point]
+spell = psychic_breaking_point
+text = Lost health gives you Pressure too, and Collapse becomes what filled it most. Your attacks: Outburst, {1.triggers.1.damage} damage to everybody within {1.triggers.1.radius}, who are thrown away. Your wounds: a shell that answers each blow.
+
+[psychic_outburst]
+spell = psychic_outburst
+text = {1.damage} damage to every enemy within {1.radius}, and throws them up to {2.travelDistance} away.
+
+[psychic_wounded]
+spell = psychic_wounded
+auraText = Wounds have given you more Pressure than your attacks. Collapse is Shell.
+
+[psychic_shell]
+spell = psychic_shell
+text = Rubble locks around you and absorbs {1.amount} damage for {duration}. Each blow is answered with {1.triggers.1.damage} damage.
+auraText = Absorbs damage and answers each blow.
+
+[psychic_moon]
+spell = psychic_moon
+text = Collapse takes in all your pieces of rubble, and bursts for {1.triggers.zone.end.1.each} more damage with each.
+
+[psychic_moon_fall]
+spell = psychic_moon_fall
+text = {1.damage} damage, and space gives way at the enemy's feet. After a second everybody within {zone.radius} is pulled in. A second later it bursts in the middle: {zone.end.1.damage} damage with the pieces that you have now, all of which it takes in.
+
+[psychic_field]
+spell = psychic_field
+text = For {duration} a blow of less than {1.change} of your health does nothing. A greater one breaks the field and gets through whole.
+auraText = Small blows do nothing. A great one breaks it.
+
+[psychic_orbit]
+spell = psychic_orbit
+text = For {duration} your pieces of rubble circle you. Each stops one ability that comes from more than {1.beyond} away, and is gone.
+auraText = Each piece of rubble stops an ability from afar.
+
+[psychic_blink]
+spell = psychic_blink
+text = You are {1.travelDistance} further the way you run, at once.
+
+[psychic_float]
+spell = psychic_float
+text = For {duration} you hang above the ground: nothing slows you, no place on the ground touches you, and you cast while you move.
+auraText = Above the ground: nothing slows you, and you cast while you move.

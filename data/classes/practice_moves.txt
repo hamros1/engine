@@ -366,54 +366,6 @@ order = 10
 spell = curse_hex
 when = ready
 
-[psychic_caster_1]
-practice = psychic_caster
-order = 2
-spell = psychic_barrier
-when = hurt
-
-[psychic_caster_2]
-practice = psychic_caster
-order = 4
-spell = psychic_collapse
-when = ready
-
-[psychic_caster_3]
-practice = psychic_caster
-order = 6
-spell = psychic_throw
-when = enemyClose
-
-[psychic_caster_4]
-practice = psychic_caster
-order = 7
-spell = psychic_grip
-when = enemyCasts
-
-[psychic_caster_5]
-practice = psychic_caster
-order = 8
-spell = psychic_wave
-when = enemyClose
-
-[psychic_caster_6]
-practice = psychic_caster
-order = 9
-spell = living_weapon_dash
-when = enemyClose
-
-[psychic_caster_7]
-practice = psychic_caster
-order = 10
-spell = psychic_crush
-when = ready
-
-[psychic_caster_8]
-practice = psychic_caster
-order = 11
-spell = psychic_debris
-when = ready
-
 [curse_healer_1]
 practice = curse_healer
 order = 2
@@ -518,20 +470,6 @@ when = ready
 
 # The trial. A counter in time, and a way out left behind while the enemy is still far
 
-[psychic_ghost]
-practice = psychic_caster
-order = 3
-spell = psychic_ghost
-when = enemyFar
-
-[psychic_catch]
-practice = psychic_caster
-order = 5
-spell = psychic_catch
-when = enemyCasts
-
-# Release before everything else, once it is hurt enough
-
 [living_weapon_caster_release]
 practice = living_weapon_caster
 order = 0
@@ -558,12 +496,6 @@ when = ready
 
 [curse_caster_release]
 practice = curse_caster
-order = 1
-spell = full_release
-when = ready
-
-[psychic_caster_release]
-practice = psychic_caster
 order = 1
 spell = full_release
 when = ready
@@ -704,12 +636,6 @@ order = 0
 spell = curse_decoy
 when = stunned
 
-[psychic_caster_out]
-practice = psychic_caster
-order = 0
-spell = psychic_ghost
-when = stunned
-
 [psychic_support_out]
 practice = psychic_support
 order = 0
@@ -741,3 +667,107 @@ practice = machine_melee
 order = 15
 spell = machine_pile_bunker
 when = betweenSetups
+
+# The psychic caster made again: Grip, then all its rubble into the opening. It keeps a place to go back to
+
+[psychic_caster_0]
+practice = psychic_caster
+order = 0
+spell = psychic_ghost
+when = stunned
+
+[psychic_caster_1]
+practice = psychic_caster
+order = 1
+spell = psychic_barrier
+when = hurt
+
+[psychic_caster_2]
+practice = psychic_caster
+order = 2
+spell = psychic_catch
+when = enemyCasts
+
+[psychic_caster_3]
+practice = psychic_caster
+order = 3
+spell = psychic_orbit
+when = enemyCasts
+
+[psychic_caster_4]
+practice = psychic_caster
+order = 4
+spell = psychic_field
+when = hurt
+
+[psychic_caster_5]
+practice = psychic_caster
+order = 5
+spell = psychic_meteor
+when = enemyOpen
+
+[psychic_caster_6]
+practice = psychic_caster
+order = 6
+spell = psychic_collapse
+when = ready
+
+[psychic_caster_7]
+practice = psychic_caster
+order = 7
+spell = psychic_ghost
+when = enemyFar
+
+[psychic_caster_8]
+practice = psychic_caster
+order = 8
+spell = psychic_float
+when = enemyClose
+
+[psychic_caster_9]
+practice = psychic_caster
+order = 9
+spell = psychic_grip
+when = ready
+
+[psychic_caster_10]
+practice = psychic_caster
+order = 10
+spell = psychic_wave
+when = enemyClose
+
+[psychic_caster_11]
+practice = psychic_caster
+order = 11
+spell = psychic_blink
+when = enemyClose
+
+[psychic_caster_12]
+practice = psychic_caster
+order = 12
+spell = living_weapon_dash
+when = enemyClose
+
+[psychic_caster_13]
+practice = psychic_caster
+order = 13
+spell = psychic_gravity
+when = enemyClose
+
+[psychic_caster_14]
+practice = psychic_caster
+order = 14
+spell = psychic_swap
+when = hurt
+
+[psychic_caster_15]
+practice = psychic_caster
+order = 15
+spell = psychic_meteor
+when = betweenSetups
+
+[psychic_caster_16]
+practice = psychic_caster
+order = 16
+spell = psychic_debris
+when = full

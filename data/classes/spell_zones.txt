@@ -91,6 +91,7 @@ durationMs = 1000
 endSpell = psychic_wave_hit
 pushSpeed = 26
 pushYards = 12
+caughtSpell = psychic_loose
 
 [psychic_collapse_pull]
 spell = psychic_collapse
@@ -192,3 +193,55 @@ shape = circle
 radius = 1
 onlyStands = true
 durationMs = 3000
+
+# The psychic caster made again. Ours
+
+[psychic_meteor]
+spell = psychic_meteor
+start = launched
+shape = circle
+place = target
+radius = 6
+durationMs = 700
+endSpell = psychic_meteor_fall
+
+[psychic_gravity]
+spell = psychic_gravity
+start = launched
+shape = circle
+place = target
+radius = 6
+durationMs = 5000
+enemySpell = psychic_weighed
+periodMs = 500
+breaksAt = 5
+
+[psychic_press]
+spell = psychic_press
+start = launched
+shape = circle
+place = target
+radius = 6
+durationMs = 7000
+enemySpell = psychic_weighed
+periodMs = 500
+breaksAt = 5
+
+[psychic_moon_pull]
+spell = psychic_moon_fall
+start = launched
+shape = circle
+place = target
+radius = 12
+durationMs = 1000
+endSpell = psychic_collapse_pull
+pullSpeed = 24
+
+[psychic_moon_blast]
+spell = psychic_moon_fall
+start = launched
+shape = circle
+place = target
+radius = 5
+durationMs = 2000
+endSpell = psychic_moon_blast

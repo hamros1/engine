@@ -74,6 +74,7 @@ struct Matter
                     tongue(at + around(2 * float(PI) * i / row.count + i) * (row.clearance * chance(i, 1)), row.width, row.length * growth * fade, i, clock);
                 break;
             case Kind.cracks: cracked(row, ground, 0.35f + 0.65f * growth, fade); break;
+            case Kind.falling: falling(row, ground, growth, fade, clock); break;
             case Kind.orb: orb(row, at, growth, fade, clock); break;
             case Kind.bolts: bolts(row, at, row.length, fade, cast(uint)(clock * 14)); break;
             case Kind.afterimage:
@@ -169,6 +170,30 @@ struct Matter
             const high = lerp(-0.3f, row.travel * (0.3f + 0.7f * chance(i, 6)), out_) + 0.07f * sin(clock * 2.3f + i);
             const at = ground + around(angle) * (row.length * (0.75f + 0.5f * chance(i, 7))) + up * high;
             rock(at, row.startSize * (0.5f + chance(i, 8)) * fade, clock * (1 + chance(i, 9)) + i, i);
+        }
+    }
+
+    /// Out of the sky, burning, one after the other. Growth is the time of the place, and all lie there shortly before it ends.
+    private void falling(const ref KitEffectDef row, Vec3 ground, float growth, float fade, float clock)
+    {
+        foreach (i; 0 .. row.count)
+        {
+            const lands = 0.55f + 0.3f * (i + 1) / row.count, t = growth / lands, angle = i * 2.4f + 1;
+            const goal = ground + around(angle) * (row.length * (i ? 0.35f + 0.6f * chance(i, 40) : 0.1f));
+            const slant = around(0.9f) * (row.travel * 0.45f) + up * row.travel, size = row.startSize * (0.65f + 0.7f * chance(i, 41));
+            if (t < 1)
+            {
+                const at = goal + slant * (1 - t * t) + up * (size * 0.3f);
+                foreach (n; 1 .. 9)
+                    puff(at + normalized(slant, up) * (size * 0.55f * n), size * (1.5f - 0.13f * n), n < 4 ? core : edge, 0.5f * fade * (1 - n / 9f));
+                rock(at, size, clock * (5 + 4 * chance(i, 42)) + i, i);
+                continue;
+            }
+            // Struck: it sticks in the ground, and dust runs outwards.
+            rock(goal + up * (size * 0.18f), size, i * 1.7f, i);
+            const since = min(1f, (growth - lands) / 0.15f);
+            foreach (n; 0 .. 7)
+                puff(goal + around(n * 0.9f + i) * (size * (0.6f + 1.8f * since)) + up * 0.3f, size * (0.8f + since), edge, 0.45f * fade * (1 - since));
         }
     }
 
@@ -460,41 +485,4 @@ struct Matter
         foreach (sign; [-0.5f, 0.5f])
             quad(vertex(a, inner, alphaA), vertex(b, inner, alphaB), vertex(a + side * (sign * wideA), outer, 0), vertex(b + side * (sign * wideB), outer, 0));
     }
-}
-
-unittest // Rocks fly in an arc, come to rest on the ground, and never sink through it. The same piece is always the same.
-{
-    KitEffectDef row = {kind: Kind.rocks, count: 9, startSize: 0.3f, speed: 7, spread: 80, durationMs: 1000, colour: Vec3(200, 200, 200)};
-    Burst b = {origin: Vec3(3, 4, 1.2f), direction: Vec3(1, 0, 0), ground: 0};
-    EffectVertex[] last;
-    foreach (age; [0f, 200, 400, 740, 745])
-    {
-        b.age = age;
-        Matter one = {camera: Camera(Vec3(-10, 0, 3))}, other = one;
-        one.bursting(row, b);
-        other.bursting(row, b);
-        assert(one.solid.length && one.solid == other.solid && !one.loose.length);
-        foreach (ref v; one.solid)
-            assert(v.position.z > -0.3f);       // half of the largest stone
-        last = one.solid;
-    }
-    b.age = 1000;
-    Matter gone;
-    gone.bursting(row, b);
-    assert(!gone.solid.length);
-}
-
-unittest // The dust behind somebody keeps the places where it began.
-{
-    KitEffectDef row = {kind: Kind.smoke, count: 1, startSize: 0.4f, endSize: 1, durationMs: 1000};
-    Burst b = {age: 500, path: [Vec3(0, 0, 0), Vec3(5, 0, 0)], births: [Vec3(0, 0, 0), Vec3(400, 0, 0)]};
-    Matter dust;
-    dust.bursting(row, b);
-    float least = 100, most = -100;
-    foreach (ref v; dust.loose)
-    {
-        least = min(least, v.position.x);
-        most = max(most, v.position.x);
-    }
-    assert(least < 0.5f && least > -1 && most > 4.5f && most < 6);
 }

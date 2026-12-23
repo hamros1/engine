@@ -162,13 +162,13 @@ struct Feedback
         return CastFailure.none;
     }
 
-    /// Two presses that nothing is shown for before the answer. One lets go of a cast that is held. The other is on a button with
+    /// Two presses that nothing is shown for before the answer. One lets go of a cast that is held, or makes it a feint. The other is on a button with
     /// several forms while a change of shape is still under way: it will be another spell there.
     private bool onlyTheServerKnows(const ref ClientState client, const World world, SpellId spell) const
     {
         const base = baseOf(world.rules.spell(spell));
         const winding = client.world.casts.shown.spell;
-        if (winding && world.rules.spell(winding).holdMs && baseOf(world.rules.spell(winding)) == base)
+        if (winding && (world.rules.spell(winding).holdMs || world.rules.spell(winding).feintMs) && baseOf(world.rules.spell(winding)) == base)
             return true;
         return instant.byValue.any!(pressed => world.rules.effectsOf(pressed).any!(effect => effect.aura == AuraKind.shape))
             && world.rules.tables.spells.any!(row => row.formOf == base);

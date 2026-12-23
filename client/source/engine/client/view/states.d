@@ -192,7 +192,10 @@ struct States
                 {
                     grow(look.powerKit, unit.id, unit.powers[world.rules.class_(unit.class_).power].whole);
                     if (second)
-                        grow(look.secondaryKit, unit.id, stageOf(unit.powers[second.power].whole, world.maximumOf(unit, second.power)));
+                    {
+                        const points = unit.powers[second.power].whole;
+                        grow(look.secondaryKit, unit.id, world.rules.powers[second.power].pointMs ? points : stageOf(points, world.maximumOf(unit, second.power)));
+                    }
                 }
             foreach (ref aura; unit.auras)
             {
@@ -213,7 +216,10 @@ struct States
             float wanted = 0;
             foreach (ref s; items)
                 if (s.target == world.units[i].id && s.seen)
-                    wanted = max(wanted, tables.kit(s.row.kit).hoverYards);
+                {
+                    const own = tables.kit(s.row.kit).hoverYards;
+                    wanted = own < 0 ? own : max(wanted, own);
+                }
             height = wanted > height ? min(wanted, height + climbs * seconds) : max(wanted, height - climbs * seconds);
         }
         landed = null;

@@ -11,7 +11,7 @@ import engine.game.hit : isImmune;
 import engine.game.powers : gainFromLoss;
 import engine.game.modifiers : damageTakenFactor, modified;
 import engine.game.unit;
-import engine.game.wards : answerHit, payLeech, saved, sheltered, store, thornsOf;
+import engine.game.wards : answerHit, fendsOff, payLeech, saved, sheltered, store, thornsOf;
 import engine.game.world : World;
 import std.algorithm : canFind, max, min;
 
@@ -73,7 +73,8 @@ DamageResult apply(World world, Hit hit) @safe
 
     const full = resolve(world, hit);
     SpellId[] back = thornsOf(world, *target, hit);     // before this blow can break what they grow from
-    const absorbed = absorb(world, *target, hit.schools, full, comesFromFront(world, *target, hit), back);
+    const fended = full > 0 && fendsOff(world, *target, full);
+    const absorbed = fended ? full : absorb(world, *target, hit.schools, full, comesFromFront(world, *target, hit), back);
     const lost = min(full - absorbed, target.health);
     target.health -= lost;
     world.emit(Damaged(hit.source, hit.target, hit.spell, hit.schools, hit.outcome, hit.periodic, lost, absorbed,
@@ -96,6 +97,11 @@ DamageResult apply(World world, Hit hit) @safe
     }
     if (full > 0)
         breakAuras(world, *target, AuraBreak.damage);
+    if (lost > 0 && !hit.periodic)
+    {
+        import engine.game.snapping : snap;
+        snap(world, *target, lost);
+    }
     if (lost > 0 && !hit.periodic)
         answerHit(world, *target, hit, lost);
     if (lost > 0)

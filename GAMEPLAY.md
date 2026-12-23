@@ -238,7 +238,10 @@ auto attacks and abilities. It is separate from a spell modifier that changes on
 Both the opening hit and the ticks of a bleed ignore armour. A spell flagged usable while stunned passes the stun
 check for both the button and the cast. The other checks still apply.
 **Openings (ours).** With `earnedCritFactor` a direct hit is critical exactly when its target is stunned or thrown by force. `openFactor` of a spell replaces that factor: 2 for a great blow, 1 for a small one, which is then never critical, and nothing for the general one. Whatever a spell sets off has its own.
-**Trading (ours).** Every spec has exactly one ability that ends a stun, with the same cooldown. One that brings its caster back to a place works in a stun only when the place is already there. `spentWhenEvaded` puts a spell on cooldown also when its target has got away before the cast ended; a cast that its caster stops costs nothing.
+**Trading (ours).** Every spec has exactly one ability that ends a stun, with the same cooldown. One that brings its caster back to a place works in a stun only when the place is already there. `spentWhenEvaded` puts a spell on cooldown also when its target is out of reach, out of sight or no longer in front before the cast ended, whoever of the two moved; a cast that its caster stops costs nothing.
+**Points that float around a body (ours).** A power with `pointMs` comes back one by one by itself, and everybody sees the exact number (`rubble`). A spell that pays with all of it counts what it had at the launch, also in what its place does later.
+**Feints (ours).** A spell with `feintMs` can be pressed again during its cast. Nobody else learns of it before the end: then nothing happens and only `feintMs` of cooldown begins.
+**Places that break (ours).** `breaksAt` ends a place when one blow takes so many percent of its owner's health, with what it had laid on others. `aloft` keeps its unit out of places on the ground.
 An aura that somebody brought on themselves (the machine's shutdown) also has `forbids`, so that the ability that ends stuns cannot take it off.
 
 **Hostility.** `mayAttack(a, b)` and `mayHelp(a, b)` are the only functions that decide it, for client, server, targeting and creatures. A match

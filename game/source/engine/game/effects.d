@@ -95,6 +95,10 @@ void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell
             import engine.game.places : stepBack;
             stepBack(world, target, effect.travelDistance);
             break;
+        case EffectKind.swapPlaces:
+            import engine.game.places : swapPlaces;
+            swapPlaces(caster, target);
+            break;
         case EffectKind.spendAura:
             spendAura(world, caster, target, effect);
             break;
@@ -126,7 +130,8 @@ private void spendAura(World world, ref Unit caster, ref Unit target, const ref 
         if (aura.caster == from && shareTag(effect.affects, world.rules.spell(aura.spell).tags))
         {
             removeAura(world, target, aura.id, AuraEnd.removed);
-            trigger(world, caster, effect.triggerSpell, target.id);
+            if (effect.triggerSpell)
+                trigger(world, caster, effect.triggerSpell, target.id);
             return;
         }
 }

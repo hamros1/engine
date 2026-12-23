@@ -78,8 +78,8 @@ final class Tooltips
                     && (!marker.length || rest != lines[name]), "invalid tooltip_texts line " ~ name);
             }
         }
-        check("", ["meleeRange", "instant", "instantMana", "growthsAll", "strainAll", "heatAll", "marks", "marksOne"]);
-        check("cost", ["energy", "mana", "strain", "growths", "growthsOne", "heat", "heatGain", "spite", "pressure", "pressureGain"]);
+        check("", ["meleeRange", "instant", "instantMana", "growthsAll", "strainAll", "heatAll", "rubbleAll", "marks", "marksOne"]);
+        check("cost", ["energy", "mana", "strain", "growths", "growthsOne", "rubble", "rubbleOne", "heat", "heatGain", "spite", "pressure", "pressureGain"]);
         check("range", ["range"]);
         check("seconds", ["castSeconds", "cooldownSeconds", "remainingSeconds", "auraSecond", "auraSeconds"]);
         check("minutes", ["cooldownMinutes", "remainingMinutes", "auraMinute", "auraMinutes"]);
@@ -263,6 +263,10 @@ final class Tooltips
             case "charges":
                 enforce(spell.charges > 0, "no charges");
                 return text(spell.charges);
+            case "zone.breaksAt":
+                enforce(rules.zonesOf(spell.id).length && rules.zonesOf(spell.id)[0].breaksAt, "nothing breaks it");
+                return text(rules.zonesOf(spell.id)[0].breaksAt, "%");
+            case "feint": return seconds(spell.feintMs);
             case "zone.softens":
                 enforce(rules.zonesOf(spell.id).length && rules.zonesOf(spell.id)[0].softens, "softens nothing");
                 return text(rules.zonesOf(spell.id)[0].softens, "%");
@@ -378,6 +382,8 @@ final class Tooltips
                     return text(effect.travelDistance, " yards");
                 if (field == "snapsAt" && effect.snapsAt)
                     return text(effect.snapsAt, " yards");
+                if (field == "beyond" && effect.beyond)
+                    return text(effect.beyond, " yards");
                 if (field == "held" && spell.holdMs)
                     return seconds(spell.holdMs);
                 if (field == "most" && effect.heldMost)

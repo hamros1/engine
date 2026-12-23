@@ -11,6 +11,7 @@ Hit numbers of our own, drawn by code: a blow's share of all health decides how 
 **Living weapon melee made again** ([PLANS §13](PLANS.md#13-page-the-living-weapons-melee-made-again-agreed-on-22-december-2026)): both forearms are blades, a whip or a drill, and buttons 1 to 3 change with them. Six new talents, four new abilities, and a living blade with eyes on both sides. To be played.
 **Both melees again, "setup, then burst"** ([PLANS §16](PLANS.md#16-page-both-melees-setup-and-then-burst-agreed-on-22-december-2026)): 11 buttons each, weaker small attacks, one real stun each, and great blows that count twice on whoever is stunned or thrown. To be played. 
 **Trading cooldowns, and longer duels** ([PLANS §17](PLANS.md#17-page-trading-cooldowns-and-longer-duels-agreed-on-22-december-2026)): one way out of a stun for each spec, every 40 s; no shield can be raised in a stun; three marks at the enemy's frame; half as much health again. To be played. Between computer players the living weapon's melee wins 72 of 160 fights and the machine's 40. Both lose nearly all to the curse user and to both supports, whose numbers are still the old ones.
+**The psychic caster made again** ([PLANS §18](PLANS.md#18-page-the-psychic-caster-setup-and-then-burst-written-on-the-night-of-22-december-2026-while-the-user-was-away)): five pieces of rubble around the body, Grip and then Meteor, Gravity, Swap with a feint, and six talents. The cut and the numbers are ours, made while the user was away. To be played. Between computer players it wins about 39 of 160.
 **New features rest** (the user, 22 December 2026) until two specs are fun: see [ROADMAP](ROADMAP.md#continue-here).
 
 ## How to play
@@ -123,16 +124,18 @@ The second row of the bar is Shift and 1 to =. A macro with `mod:shift` on 1 to 
 
 | Key | Psychic, caster | Pressure |
 |---|---|---|
-| 1 | Debris, a 1.2 s cast | +12 |
-| 2 | Crush, held for 4 s: each second hurts more than the last | +15 |
-| 3 | Throw: 15 yards away. A wall stops them with a stun of 1.5 s | +15 |
-| 4 | Grip, held for up to 4 s: the enemy hangs in the air until something hurts them. Throw works on them | +10 |
-| 5 | Shockwave: a second later everybody within 9 yards of that place flies 12 yards away from its middle, **you too** if you have stepped off it | +10 |
+| 1 | **Debris,** at once and on the move: 13,000 for one of your **five pieces of rubble**. One comes back every 2.5 s, and everybody can count them | +8 |
+| 2, 12 s | **Meteor,** 1 s: all your pieces fall 0.7 s later within 6 yards of where the enemy stood, 12,000 each. **Twice that on whoever is stunned or thrown** | +15 |
+| 3, 20 s | **Grip,** 0.6 s while walking: lifts and **stuns for 2.5 s**. Press again: **Throw,** 15 yards. A wall stuns them again and gives you two pieces | +10 each |
+| 4, 20 s | **Gravity,** 5 s, 6 yards: 40% slower, nobody leaps or dashes. One blow of 5% of your health ends it. **From 50 Pressure on** it costs 50 and stuns for 2 s first | +10 |
+| 5 | **Shockwave:** a second later everybody within 9 yards of that place flies 12 yards away from its middle, **you too** if you have stepped off it. Two pieces if it hits | +10 |
 | 6 | Barrier, 6 s: absorbs 60,000 from the front only | |
-| 7 | **Ghost:** stays where you stand for 10 s. Press again within 40 yards and you are back there | |
-| 9 | **Catch:** for 1 s the next ability on you is thrown back. Crush is ready again | |
+| 7 | **Ghost:** stays where you stand for 20 s. Press again within 40 yards and you are back there, also out of a stun | |
+| 9 | **Catch:** for 1 s the next ability on you is thrown back. Two pieces | |
 | 8 | **Collapse:** after 1 s everybody within 12 yards of the enemy is pulled in, after 2 s the middle bursts | 100 |
+| 0, 25 s | **Swap:** a clap of 0.5 s, then you change places with the enemy. Press again in the clap and it was a feint | |
 | F | Dash | |
+| Talents | **Breaking Point** (key 8 bursts around you, or is a shell if your wounds filled it) or **Moon** (Collapse takes your pieces in), **Orbit** or **Field,** **Float** or **Blink** | |
 
 | Key | Psychic, support | Pressure |
 |---|---|---|

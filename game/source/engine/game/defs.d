@@ -20,7 +20,7 @@ alias TalentRowId = Id!"talent row";
 enum School : ubyte { physical, holy, fire, nature, frost, shadow, arcane }
 alias Schools = Flags!School;
 
-enum Power : ubyte { mana, energy, strain, growths, heat, spite, pressure }
+enum Power : ubyte { mana, energy, strain, growths, heat, spite, pressure, rubble }
 
 /// What can avoid a spell.
 enum Defense : ubyte { none, magic, melee }
@@ -66,6 +66,7 @@ enum Flows : ubyte { never, gained, cooling }
     @Optional @Ref!ClassDef ClassId class_;     /// only for this class, which then has none of the others
     Power power;
     uint from;
+    bool fromWounds;            /// only while more of the power came from lost health than from abilities, see woundsFeed
     @Ref!SpellDef SpellId spell;
     bool empties;               /// it goes off once instead, and the power is gone
 }
@@ -155,6 +156,7 @@ enum DispelType : ubyte { none, magic, poison }
     uint gains;                 /// ours, so much of its power comes at the launch, instead of a cost
     uint castMs, cooldownMs, globalCooldownMs;
     uint holdMs;                /// ours: the cast can go on for so much longer, and is stronger for it. A second press lets go
+    uint feintMs;               /// ours: pressed again during its cast it does nothing in the end, and is ready again after so long
     ubyte maxUses;
     uint rechargeMs;
     ubyte takesUses = 1;        /// ours, with maxUses: so many at once
@@ -193,12 +195,13 @@ enum EffectKind : ubyte
     moveShield,         /// ours: what is left of the caster's shield with a tag in affects goes to the target as triggerSpell
     dispel,             /// effect 38: takes so many magic auras of enemies away, the newest first
     jamLast,            /// ours: the ability that the target used last is not ready for this many milliseconds
-    spendAura,          /// ours: the caster's own aura with a tag in affects goes from the target and sets off triggerSpell
+    spendAura,          /// ours: the caster's own aura with a tag in affects goes from the target and sets off triggerSpell, if there is one
     knockBack,          /// effect 98, KNOCK_BACK: away from the caster, without damage
     breakShields,       /// ours: uses up every absorb on the target, as if by damage
     bleedOut,           /// ours: all ticks that the caster's bleeding on the target still has, at once, times this many percent
     stepBehind,         /// ours, after Shadowstep 36554: the caster stands behind the target, if that is in a place with `steps` of the same button
     stepBack,           /// ours: the caster stands travelDistance behind where they stood, or before the first wall
+    swapPlaces,         /// ours: caster and target each stand where the other stood
 }
 
 enum AuraKind : ubyte
@@ -238,6 +241,11 @@ enum AuraKind : ubyte
     burns,                          /// ours: takes this much of the named power each second and ends with it. See burning.d
     strikesBack,                    /// ours: while its unit has an aura with a tag in affects, each blow from within the range of triggerSpell sets that off on the attacker
     opensWounds,                    /// ours: an enemy that bleeds from its unit and leaps or dashes suffers triggerSpell
+    aloft,                          /// ours: no place on the ground touches its unit
+    castsMoving,                    /// ours: no step breaks a cast of its unit
+    grounded,                       /// ours: its unit walks and jumps, but no spell carries it
+    fends,                          /// ours: a blow of less than this percent of its unit's health does nothing, and a greater one ends it and gets through
+    woundsFeed,                     /// ours: a whole bar of lost health gives its unit so much of its class's power
 }
 
 enum SpellProperty : ubyte
@@ -302,6 +310,8 @@ struct TargetRule
     bool sendsBack;             /// ours, counter: and the ability strikes whoever used it. After Spell Reflection 23920
     uint locksMs;               /// ours, counter: what it took is not ready for its owner for this long
     bool aimedOnly;             /// ours, counter: only what was aimed at its unit. It gives nothing then, and triggerSpell is free
+    float beyond = 0;           /// ours, counter: only what comes from further than so many yards
+    bool spendsPower;           /// ours, counter: does not end, but takes min of the named power each time, and nothing without it
     uint feeds;                 /// ours, burns: each ability that draws blood gives so much back
     uint periodMs;
     /// What it sets off: periodicTrigger in every period. Ours: awayFromCaster when a wall stops the thrown one, tether when it snaps, counter when it is used up.

@@ -11,7 +11,7 @@ import engine.game.collision : CollisionMap;
 import engine.game.defs;
 import engine.game.events;
 import engine.game.launch : attackOnLaunch;
-import engine.game.powers : tellPoints;
+import engine.game.powers : pointPower, tellPoints;
 import engine.game.rules : Rules;
 import engine.game.stats : computeStats;
 import engine.game.talents : spellOf;
@@ -174,7 +174,10 @@ final class MatchView
             unit.planned = seen.planned.map!(id => TalentId(id)).array;
             updateAuras(unit, *seen);
             updateControls(unit, seen.controls);
-            tellPoints(world, unit, world.rules.class_(unit.class_).power, seen.vitals.power, unit.id == own && seen.vitals.nextPowerMs
+            const power = world.rules.class_(unit.class_).power, counted = pointPower(world.rules, unit.class_);
+            if (counted != power)
+                unit.powers[power].parts = seen.vitals.power * powerUnit;
+            tellPoints(world, unit, counted, counted == power ? seen.vitals.power : seen.vitals.secondary, unit.id == own && seen.vitals.nextPowerMs
                 ? Tick(seen.vitals.tick) + fromMs(seen.vitals.nextPowerMs) : Tick.init);
             unit.stats[Stat.maxHealth] = seen.maxHealth;
             unit.stats[Stat.maxMana] = seen.maxPower;

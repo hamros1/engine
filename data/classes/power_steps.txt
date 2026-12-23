@@ -46,3 +46,12 @@ class = machine_melee
 power = heat
 from = 100
 spell = machine_alarm
+
+# With Breaking Point, while wounds have given more Pressure than attacks. Without the talent wounds give none
+
+[psychic_wounded]
+class = psychic_caster
+power = pressure
+from = 1
+fromWounds = true
+spell = psychic_wounded

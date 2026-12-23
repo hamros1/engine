@@ -24,6 +24,8 @@ void spend(World world, ref Unit unit, Power power, int amount) @safe
         return;
     unit.powers[power].parts -= amount * powerUnit;
     unit.powers[power].spentAt = world.now;
+    if (!unit.powers[power].whole)
+        unit.powers[power].deeds = unit.powers[power].wounds = 0;
 }
 
 void gain(World world, ref Unit unit, Power power, int amount) @safe
@@ -32,8 +34,9 @@ void gain(World world, ref Unit unit, Power power, int amount) @safe
         return;
     if (amount > 0)
         unit.powers[power].gainedAt = world.now;
-    const before = unit.powers[power].whole;
+    const before = unit.powers[power].whole, parts = unit.powers[power].parts;
     addParts(world, unit, power, cast(long)(amount * powerUnit * flow(world.rules, unit, power, Flows.gained)));
+    unit.powers[power].deeds += unit.powers[power].parts - parts;
     world.emit(PowerGained(unit.id, power, unit.powers[power].whole - before));
 }
 
@@ -72,6 +75,13 @@ void gainFromLoss(World world, ref Unit source, ref Unit victim, int lost, int a
             award(world, source, row.power, cast(long) lost * row.dealt, health);
     if (auto row = world.rules.secondary(victim.class_))
         award(world, victim, row.power, cast(long) lost * row.taken + cast(long) absorbed * row.absorbed, health);
+    import engine.game.auras : strongest;
+    if (const fed = cast(long) strongest(world, victim, AuraKind.woundsFeed))
+    {
+        const power = world.rules.class_(victim.class_).power, parts = victim.powers[power].parts;
+        award(world, victim, power, lost * fed, health);
+        victim.powers[power].wounds += victim.powers[power].parts - parts;
+    }
 }
 
 void gainFromHealing(World world, ref Unit source, const ref Unit patient, int healed) @safe
@@ -108,14 +118,21 @@ ubyte secondaryOf(const World world, const ref Unit unit, bool owner) @safe
         return 0;
     const points = unit.powers[row.power].whole;
     const maximum = world.maximumOf(unit, row.power);
-    return cast(ubyte)(owner ? points : stageOf(points, maximum) * maximum / stages);
+    // Single points float or grow on the unit for everybody to count.
+    return cast(ubyte)(owner || world.rules.powers[row.power].pointMs ? points : stageOf(points, maximum) * maximum / stages);
 }
 
 void regenerate(World world, ref Unit unit) @safe
 {
     if (!unit.alive)
         return;
-    const power = world.rules.class_(unit.class_).power;
+    regenerate(world, unit, world.rules.class_(unit.class_).power);
+    if (auto row = world.rules.secondary(unit.class_))
+        regenerate(world, unit, row.power);
+}
+
+private void regenerate(World world, ref Unit unit, Power power) @safe
+{
     const def = world.rules.powers[power];
     if (still(world, unit, power))
         return;
@@ -170,6 +187,13 @@ Tick nextPoint(const World world, const ref Unit unit, Power power) @safe
     const each = partsIn(world, unit, power, 1000.0 / ticksPerSecond);
     const left = powerUnit - parts % powerUnit;
     return world.now + Ticks((left + each - 1) / each);
+}
+
+/// The power of this class that comes in points, or else its own. No class has two of the first kind.
+Power pointPower(const Rules rules, ClassId class_) @safe
+{
+    const row = rules.secondary(class_);
+    return row && rules.powers[row.power].pointMs ? row.power : rules.class_(class_).power;
 }
 
 /// The same from the other side: how full the pool is when the next point comes at that time.

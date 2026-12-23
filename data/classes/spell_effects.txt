@@ -855,18 +855,21 @@ max = 10500
 spell = psychic_debris
 kind = schoolDamage
 targets.shape = target
-min = 32500
-max = 32500
+min = 13000
+max = 13000
 
-[psychic_crush_1]
-spell = psychic_crush
-kind = applyAura
-aura = periodicDamage
+[psychic_debris_2]
+spell = psychic_debris
+kind = energize
+power = pressure
+min = 8
+max = 8
+
+[psychic_throw_0]  # Whoever hangs in a Grip is let go, or nothing could move them
+spell = psychic_throw
+kind = spendAura
 targets.shape = target
-periodMs = 1000
-min = 7400
-max = 7400
-grows = 3400
+affects = psychic_grip
 
 [psychic_throw_1]
 spell = psychic_throw
@@ -891,6 +894,14 @@ spell = psychic_wall_hit
 kind = applyAura
 aura = stun
 targets.shape = target
+
+[psychic_wall_hit_3]
+spell = psychic_wall_hit
+kind = energize
+targets.shape = caster
+power = rubble
+min = 2
+max = 2
 
 [psychic_grip_1]
 spell = psychic_grip
@@ -1035,11 +1046,6 @@ aura = counter
 triggerSpell = psychic_caught
 sendsBack = true
 
-[psychic_caught_1]
-spell = psychic_caught
-kind = resetCooldown
-affects = psychic_crush
-
 [machine_sink_1]
 spell = machine_sink
 kind = applyAura
@@ -1127,15 +1133,6 @@ spell = machine_second_engine
 kind = applyAura
 aura = stillPower
 power = heat
-
-[psychic_weightless_1]
-spell = psychic_weightless
-kind = applyAura
-aura = modifierPercent
-property = castTime
-affects = psychic_debris
-min = -100
-max = -100
 
 [curse_ruin_1]
 spell = curse_ruin
@@ -1899,3 +1896,191 @@ spell = curse_decoy
 kind = stepBack
 targets.shape = caster
 travelDistance = 8
+
+# The psychic caster made again. Ours
+
+[psychic_caught_1]
+spell = psychic_caught
+kind = energize
+power = rubble
+min = 2
+max = 2
+
+[psychic_holding_1]
+spell = psychic_holding
+kind = applyAura
+aura = overrides
+triggerSpell = psychic_throw
+
+[psychic_loose_1]
+spell = psychic_loose
+kind = energize
+power = rubble
+min = 2
+max = 2
+
+[psychic_meteor_1]
+spell = psychic_meteor
+kind = energize
+power = pressure
+min = 15
+max = 15
+
+[psychic_meteor_fall_1]
+spell = psychic_meteor_fall
+kind = schoolDamage
+targets.shape = target
+perPowerPoint = 12000
+
+[psychic_weighed_1]
+spell = psychic_weighed
+kind = applyAura
+aura = speedDown
+targets.shape = target
+min = 40
+max = 40
+
+[psychic_weighed_2]
+spell = psychic_weighed
+kind = applyAura
+aura = grounded
+targets.shape = target
+
+[psychic_press_1]
+spell = psychic_press
+kind = applyAura
+aura = stun
+targets.shape = target
+
+[psychic_training_1]
+spell = psychic_training
+kind = applyAura
+aura = overrides
+triggerSpell = psychic_press
+needsPower = 50
+
+[psychic_swap_1]
+spell = psychic_swap
+kind = swapPlaces
+targets.shape = target
+
+[psychic_breaking_point_1]
+spell = psychic_breaking_point
+kind = applyAura
+aura = overrides
+triggerSpell = psychic_outburst
+
+[psychic_breaking_point_2]
+spell = psychic_breaking_point
+kind = applyAura
+aura = woundsFeed
+min = 100
+max = 100
+
+[psychic_outburst_1]
+spell = psychic_outburst
+kind = schoolDamage
+targets.shape = circle
+targets.radius = 12
+min = 60000
+max = 60000
+
+[psychic_outburst_2]
+spell = psychic_outburst
+kind = knockBack
+targets.shape = circle
+targets.radius = 12
+direction = awayFromCaster
+travelSpeed = 26
+travelDistance = 12
+
+[psychic_wounded_1]
+spell = psychic_wounded
+kind = applyAura
+aura = overrides
+triggerSpell = psychic_shell
+needsPower = 1
+
+[psychic_shell_1]
+spell = psychic_shell
+kind = applyAura
+aura = absorb
+min = 80000
+max = 80000
+schools = physical, holy, fire, nature, frost, shadow, arcane
+triggerSpell = psychic_shell_hit
+
+[psychic_shell_hit_1]
+spell = psychic_shell_hit
+kind = schoolDamage
+targets.shape = target
+min = 8000
+max = 8000
+
+[psychic_moon_1]
+spell = psychic_moon
+kind = applyAura
+aura = overrides
+triggerSpell = psychic_moon_fall
+
+[psychic_moon_fall_1]
+spell = psychic_moon_fall
+kind = schoolDamage
+targets.shape = target
+min = 3200
+max = 3200
+
+[psychic_moon_fall_2]
+spell = psychic_moon_fall
+kind = energize
+power = rubble
+min = -5
+max = -5
+
+[psychic_moon_blast_1]
+spell = psychic_moon_blast
+kind = schoolDamage
+targets.shape = target
+min = 59500
+max = 59500
+perPowerPoint = 8000
+
+[psychic_field_1]
+spell = psychic_field
+kind = applyAura
+aura = fends
+min = 8
+max = 8
+
+[psychic_orbit_1]
+spell = psychic_orbit
+kind = applyAura
+aura = counter
+power = rubble
+min = 1
+max = 1
+beyond = 8
+spendsPower = true
+
+[psychic_blink_1]
+spell = psychic_blink
+kind = displace
+direction = asRunning
+travelSpeed = 240
+travelDistance = 12
+fromAir = true
+
+[psychic_float_1]
+spell = psychic_float
+kind = applyAura
+aura = unslowed
+
+[psychic_float_2]
+spell = psychic_float
+kind = applyAura
+aura = aloft
+
+[psychic_float_3]
+spell = psychic_float
+kind = applyAura
+aura = castsMoving

@@ -167,7 +167,6 @@ curse_wreath_burn
 curse_domain
 curse_domain_price
 psychic_debris
-psychic_crush
 psychic_throw
 psychic_wall_hit
 psychic_grip
@@ -206,7 +205,6 @@ living_weapon_frenzy
 living_weapon_frenzy_blade
 machine_second_engine
 psychic_training
-psychic_weightless
 curse_ruin
 living_weapon_frenzy_shard
 rooted_vow
@@ -269,6 +267,27 @@ living_weapon_thorns
 living_weapon_thorns_hit
 living_weapon_half_monster
 curse_decoy
+# The psychic caster. The user agreed to PLANS.md, section 12, on 22 December 2026, and left the rest to us that night: section 18
+psychic_holding
+psychic_loose
+psychic_meteor
+psychic_meteor_fall
+psychic_gravity
+psychic_weighed
+psychic_press
+psychic_swap
+psychic_breaking_point
+psychic_outburst
+psychic_wounded
+psychic_shell
+psychic_shell_hit
+psychic_moon
+psychic_moon_fall
+psychic_moon_blast
+psychic_field
+psychic_orbit
+psychic_blink
+psychic_float
 importance = 5
 
 [long files]        # longer than 500 lines. They may only shrink

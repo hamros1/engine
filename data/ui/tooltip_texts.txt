@@ -103,6 +103,18 @@ text = Uses up your marks
 line = marksOne
 text = Uses up 1 of your marks
 
+[rubble]  # Ours
+line = rubble
+text = {cost} pieces of rubble
+
+[rubbleOne]
+line = rubbleOne
+text = {cost} piece of rubble
+
+[rubbleAll]
+line = rubbleAll
+text = All your rubble
+
 [pressure]  # Ours
 line = pressure
 text = {cost} Pressure

@@ -118,6 +118,7 @@ struct PowerPool
     long remainder, divisor = 1;    /// fraction of a part from damage to different health pools
     Tick spentAt = Tick(long.min / 2);
     Tick gainedAt = Tick(long.min / 2);     /// by gain, not by itself
+    long deeds, wounds;             /// where it came from since it was last empty: abilities, and lost health with woundsFeed
 
     int whole() const pure nothrow @nogc @safe
     {
@@ -163,6 +164,7 @@ struct Cast
     Tick begins;
     Tick ripe;              /// a held cast can be let go from here on
     bool letGo;             /// it was pressed again
+    bool feint;             /// the same, and it will do nothing
 }
 
 /// One unstarted request, bound to one numbered neutral input.
@@ -240,6 +242,7 @@ struct Unit
 
     Aura[] auras;
     Cast cast_;                     /// spell is none when not casting
+    int counted = -1;               /// while a place goes off: the points of its spell's power that its owner had when it was laid down
     float held = 0;                 /// how much of the time that it could be held, during its launch
     SpellId[] fresh;                /// abilities of its own that harm and have drawn no blood yet
     WaitingStop waitingStop;

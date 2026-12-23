@@ -1059,7 +1059,7 @@ In WoW the one certain answer is the trinket (42292): it ends any loss of contro
 
 ### Seeing what the enemy has left
 
-Up to **three marks at the enemy's frame**: certain answer, shield, setup. A mark goes dark when you see it used, and fills again until it is ready. It shows only what was used in your sight; nothing hidden is told. The certain answer also gets a flash and a sound of its own. Drawn by code. Open Vow still shows all cooldowns.
+Up to **three marks at the enemy's frame**: certain answer, shield, setup. A mark goes dark when you see it used, and fills again until it is ready. It shows only what was used in your sight; nothing hidden is told. The certain answer also gets a flash. A sound of its own was left out: the ability's own sound tells it. Drawn by code. Open Vow still shows all cooldowns.
 
 ### Longer duels
 
@@ -1074,7 +1074,7 @@ Up to **three marks at the enemy's frame**: certain answer, shield, setup. A mar
 
 ### What it needs, and how we judge it
 
-- **New:** the ability Decoy, Ghost for the support, a column that says which cooldowns are marked at the frame, and a rule for a cast that is dodged. The rest is rows, texts, tests, and computer opponents that save their answers for the second setup.
+- **New:** the ability Decoy, Ghost for the support, a column that says which cooldowns are marked at the frame, and a rule for a cast that is dodged. The rest is rows, texts, tests, and computer opponents that use them. (That they save the answer for the second setup is not built.)
 - **Keep it if** you wait for the enemy's certain answer before your great setup. **Change it if** the best play is only to count seconds.
 - **Before the psychic's page (§12):** its abilities are cut and priced by this table.
 
@@ -1082,7 +1082,40 @@ Up to **three marks at the enemy's frame**: certain answer, shield, setup. A mar
 - The Ghost stands for 20 s instead of 10. It is the psychic's only way out now, and has to be left before the stun.
 - One point of Body is worth 30,000 health instead of 20,000, so that the specs stay as far apart as before: from 390,000 to 480,000.
 - What decides how heavy a blow looks is lowered by a third (numbers, stumbles, cracks in the bar), or everything would look weaker.
+- Keys that the page did not name: `onlyStands` for the Decoy's doll, the effect `stepBack`, and `changed` and `betweenSetups` for when the computer opponent uses a move.
+- The Domain's luck never gives back what ends a stun, or Decoy would come more often than every 40 s. The marks forget what luck has given back.
 - The marks count a Ghost from the way back, and show an evaded Shock Palm as spent. A feint shows nothing.
 - The computer opponents follow while they wind up, use a changed button at once, use the great blow when the next setup is far away, let go of a held blow into a stun, and never feint with a blow of 1 s or less. The machine now lands 1.1 Shock Palms and 1.1 Pile Bunkers in a fight, before 0.4 and 0.2.
 
 **Measured** (16 fights against each of ten classes): the living weapon's melee wins 72 of 160, the machine's 40. Both lose nearly all to the curse user's melee and caster and to both supports, whose numbers are still the old ones. Fights last 18 to 66 s, on average 34 and 31.
+
+## 18. Page: the psychic caster, setup and then burst (written on the night of 22 December 2026, while the user was away)
+
+The user agreed to 16 abilities in section 12, and later the same day to fewer buttons, a setup and then a burst (section 16), and one way out for everybody (section 17). This is section 12 cut by those rules. **The cut and every number are chosen by us and can be undone.** It also answers "feels like psychic has to stand around and cast alot with no way to escape": two short casts are left, and one may walk in half of each.
+
+**Pieces of rubble** float around you, up to five, one every 2.5 s. Everybody can count them. The great blow uses all of them, so an enemy who counts five knows what is coming.
+
+| Key | Ability | What it does |
+|---|---|---|
+| 1 | **Debris** | One piece at once, also while running: 13,000, 30 yards. +8 Pressure |
+| 2 | **Meteor** (great blow) | 1 s cast, half of it walking. All your pieces fall 0.7 s later where the enemy stood, 6 yards: **12,000 for each, 60,000, or 120,000 on an opening.** 12 s. +15 |
+| 3 | **Grip** (setup) | 0.6 s cast while walking, 25 yards. The enemy is lifted, **stunned for 2.5 s**, and damage does not end it any more. Dodged, it is spent. 20 s. +10 |
+| 3 again | **Throw** | For 2.5 s after a Grip that landed: 15 yards away, 8,600. A wall 13,000 more, a stun of 1.5 s, and two loose pieces. +10 |
+| 4 | **Gravity** | 5 s, 6 yards around the enemy: 40% slower, and nobody leaps or dashes. One blow that takes 5% of your health ends it. **From 50 Pressure on** it costs 50 and presses them flat first: 2 s of stun, then the same. 20 s. +10 |
+| 5 | **Shockwave** | As now. If it hits anybody, two loose pieces |
+| 6, 7, 9, F | Barrier, Ghost, Catch, Dash | As now. A Catch gives two pieces instead of a new Crush |
+| 8 | **Collapse** | As now, 100 Pressure |
+| 0 | **Swap** | A clap of 0.5 s that all see, then you change places with an enemy within 25 yards. **Press again in the clap and nothing happens:** a feint, ready again after 5 s instead of 25 |
+
+| Talents | A new button | A changed one |
+|---|---|---|
+| Attack | **Breaking Point,** instead of Collapse, as in section 12: your attacks filled it, 60,000 around you and a throw; your wounds filled it, a shell of 80,000 that answers each blow with 8,000 | **Moon:** Collapse takes your pieces in, 8,000 more for each |
+| Defence | **Field:** 3 s in which blows under 8% of your health do nothing. A greater one breaks it and gets through. 40 s | **Orbit** (a button too): for 5 s each piece stops one ability from further than 8 yards. 20 s |
+| Movement | **Blink:** 12 yards at once the way you run. 20 s | **Float** (a button too): 4 s above the ground, nothing slows you, places on the ground do not touch you, and you cast while moving. 25 s |
+
+- **The setup:** Grip, then Meteor lands 0.3 to 0.4 s before the enemy wakes: about 130,000 with this class's Force. Or Grip, Throw into a wall, and two pieces back. Or 50 Pressure for Gravity instead of saving for Collapse.
+- **Goes:** Crush (four seconds of standing still), Weightless, and Release, as with both melees. The talents Recoil and Swap Back are not built.
+- **Not yet:** Swap with a friend, and hiding whom the clap is for. Both only matter with more than two players. Moon cannot be broken by blows on its core.
+- **Changed since section 12:** Swap's clap is 0.5 s instead of 0.3, and the first 0.15 s take no second press, so that hammering the key is not a feint.
+- **New keys and kinds:** the power `rubble`; `feintMs` of a spell; the effect `swapPlaces`; the auras `aloft`, `castsMoving`, `grounded`, `fends` and `woundsFeed`; `beyond` and `spendsPower` of an effect, `caughtSpell` and `breaksAt` of a place, `fromWounds` of a power step; the picture `falling`. `spendAura` may now set off nothing. Talents 31 to 36.
+- **Measured** (16 fights against each of ten classes, computer players): it wins 39 of 160, 24 to 51 s against six of them. It loses nearly all to the two curse users, the machine's caster and both supports, whose numbers are still the old ones. The computer saves its rubble for Meteor and spends only what does not fit any more.

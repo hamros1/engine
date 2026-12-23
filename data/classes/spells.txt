@@ -773,43 +773,30 @@ defense = magic
 
 # The psychic. Ours
 
-[psychic_debris]
+[psychic_debris]  # One piece of rubble, at once
 id = 147
 schools = arcane
 defense = magic
-power = pressure
-gains = 12
-castMs = 1000
+power = rubble
+cost = 1
 globalCooldownMs = 1200
 range = 30
 projectileSpeed = 32
+openFactor = 1
 flags = facesTarget, silenceable
-castBreaks = damageDelays
-tags = psychic_debris
 
-[psychic_crush]
-id = 148
-schools = arcane
-defense = magic
-power = pressure
-gains = 15
-globalCooldownMs = 1200
-cooldownMs = 10000
-range = 25
-durationMs = 4000
-flags = facesTarget, silenceable, channelled
-tags = psychic_crush
-
-[psychic_throw]
+[psychic_throw]  # Grip's button for as long as a Grip that landed holds
 id = 149
+formOf = psychic_grip
 schools = arcane
 defense = magic
 power = pressure
-gains = 15
+gains = 10
 globalCooldownMs = 1200
-cooldownMs = 15000
+cooldownMs = 5000
 range = 25
-flags = facesTarget, silenceable
+openFactor = 1
+flags = facesTarget, silenceable, ownCooldown
 
 [psychic_wall_hit]
 id = 150
@@ -817,8 +804,9 @@ schools = physical
 mechanic = stun
 diminishing = stun
 durationMs = 1500
+openFactor = 1
 
-[psychic_grip]
+[psychic_grip]  # The setup
 id = 151
 schools = arcane
 defense = magic
@@ -826,14 +814,14 @@ mechanic = stun
 diminishing = stun
 power = pressure
 gains = 10
-globalCooldownMs = 1200
-cooldownMs = 25000
-range = 20
-durationMs = 4000
-flags = facesTarget, silenceable, channelled
-castBreaks = move
-auraBreaks = damage
+castMs = 600
+globalCooldownMs = 1000
+cooldownMs = 20000
+range = 25
+durationMs = 2500
+flags = facesTarget, silenceable, spentWhenEvaded
 dispel = magic
+tags = psychic_grip
 
 [psychic_wave]
 id = 152
@@ -849,6 +837,7 @@ flags = silenceable
 id = 153
 schools = arcane
 defense = magic
+openFactor = 1
 
 [psychic_barrier]
 id = 154
@@ -866,11 +855,13 @@ cost = 100
 globalCooldownMs = 1200
 range = 30
 flags = facesTarget, silenceable
+openFactor = 1
 
 [psychic_collapse_pull]
 id = 156
 schools = arcane
 defense = magic
+openFactor = 1
 
 [psychic_collapse_blast]
 id = 157
@@ -878,6 +869,7 @@ schools = arcane
 defense = magic
 
 # The curse user, healer. Ours
+openFactor = 1
 
 [curse_mend]
 id = 158
@@ -1091,12 +1083,6 @@ durationMs = 6000
 [psychic_training]
 id = 186
 flags = passive
-
-[psychic_weightless]
-id = 187
-schools = arcane
-durationMs = 12000
-charges = 2
 
 [curse_ruin]
 id = 188
@@ -1590,3 +1576,162 @@ schools = shadow
 globalCooldownMs = 0
 cooldownMs = 40000
 flags = usableWhileStunned
+
+# The psychic caster made again: pieces, a setup and a great blow. Ours, docs/PLANS.md section 18
+
+[psychic_holding]
+id = 248
+schools = arcane
+durationMs = 2500
+
+[psychic_loose]  # Two pieces that something has torn off
+id = 249
+schools = physical
+
+[psychic_meteor]
+id = 250
+schools = arcane
+defense = magic
+power = rubble
+cost = 1
+castMs = 1000
+movingShare = 50
+castBreaks = move
+globalCooldownMs = 1200
+cooldownMs = 12000
+range = 30
+flags = facesTarget, silenceable, usesAllPower
+
+[psychic_meteor_fall]
+id = 251
+schools = arcane
+defense = magic
+power = rubble
+openFactor = 2
+
+[psychic_gravity]
+id = 252
+schools = arcane
+defense = magic
+power = pressure
+gains = 10
+globalCooldownMs = 1200
+cooldownMs = 20000
+range = 30
+flags = facesTarget, silenceable
+
+[psychic_weighed]  # Lasts a little longer than from one beat to the next
+id = 253
+schools = arcane
+mechanic = snare
+durationMs = 600
+
+[psychic_press]
+id = 254
+formOf = psychic_gravity
+schools = arcane
+defense = magic
+mechanic = stun
+diminishing = stun
+power = pressure
+cost = 50
+globalCooldownMs = 1200
+cooldownMs = 20000
+range = 30
+durationMs = 2000
+flags = facesTarget, silenceable
+
+[psychic_swap]
+id = 255
+schools = arcane
+defense = magic
+castMs = 500
+globalCooldownMs = 0
+cooldownMs = 25000
+feintMs = 5000
+range = 25
+flags = silenceable
+
+[psychic_breaking_point]
+id = 256
+flags = passive
+
+[psychic_outburst]
+id = 257
+formOf = psychic_collapse
+schools = arcane
+defense = magic
+power = pressure
+cost = 100
+globalCooldownMs = 1200
+openFactor = 1
+flags = silenceable
+
+[psychic_wounded]
+id = 258
+schools = arcane
+
+[psychic_shell]
+id = 259
+formOf = psychic_collapse
+schools = arcane
+power = pressure
+cost = 100
+globalCooldownMs = 1200
+durationMs = 6000
+
+[psychic_shell_hit]
+id = 260
+schools = arcane
+defense = magic
+openFactor = 1
+
+[psychic_moon]
+id = 261
+flags = passive
+
+[psychic_moon_fall]
+id = 262
+formOf = psychic_collapse
+schools = arcane
+defense = magic
+power = pressure
+cost = 100
+globalCooldownMs = 1200
+range = 30
+openFactor = 1
+flags = facesTarget, silenceable
+
+[psychic_moon_blast]
+id = 263
+schools = arcane
+defense = magic
+power = rubble
+openFactor = 1
+
+[psychic_field]
+id = 264
+schools = arcane
+globalCooldownMs = 0
+cooldownMs = 40000
+durationMs = 3000
+
+[psychic_orbit]
+id = 265
+schools = arcane
+globalCooldownMs = 0
+cooldownMs = 20000
+durationMs = 5000
+
+[psychic_blink]
+id = 266
+schools = arcane
+globalCooldownMs = 0
+cooldownMs = 20000
+
+[psychic_float]
+id = 267
+schools = arcane
+globalCooldownMs = 0
+cooldownMs = 25000
+durationMs = 4000

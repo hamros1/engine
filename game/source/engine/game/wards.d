@@ -6,6 +6,7 @@ import engine.game.damage : Hit;
 import engine.game.defs;
 import engine.game.events;
 import engine.game.heal : heal;
+import engine.game.powers : spend;
 import engine.game.unit;
 import engine.game.world : World;
 import engine.game.zones : inside;
@@ -41,19 +42,38 @@ struct Counter
     uint locksMs;
 }
 
-/// Aimed: at this unit, and not at everybody in some place.
-Counter takeCounter(World world, ref Unit target, bool aimed)
+/// Aimed: at this unit, and not at everybody in some place. Away: how far the attacker is when it lands.
+Counter takeCounter(World world, ref Unit target, bool aimed, float away)
+{
+    const found = counterOf(world, target, aimed, away);
+    if (!found.aura)
+        return Counter.init;
+    const def = world.rules.effect(found.effect);
+    if (def.spendsPower)
+        spend(world, target, def.power, cast(int) def.min);
+    else
+        removeAura(world, target, found.aura, AuraEnd.broken);
+    return Counter(true, def.triggerSpell, def.sendsBack, def.locksMs);
+}
+
+struct Ready
+{
+    uint aura;              /// 0 for none
+    EffectId effect;
+}
+
+/// What would take an ability now: the oldest first.
+Ready counterOf(const World world, const ref Unit target, bool aimed, float away)
 {
     foreach (ref aura; target.auras)
         foreach (ref effect; aura.effects)
         {
             const def = world.rules.effect(effect.def);
-            if (def.aura != AuraKind.counter || def.aimedOnly && !aimed)
-                continue;
-            removeAura(world, target, aura.id, AuraEnd.broken);
-            return Counter(true, def.triggerSpell, def.sendsBack, def.locksMs);
+            if (def.aura == AuraKind.counter && (aimed || !def.aimedOnly) && (!def.beyond || away > def.beyond)
+                && (!def.spendsPower || target.powers[def.power].whole >= def.min))
+                return Ready(aura.id, effect.def);
         }
-    return Counter.init;
+    return Ready.init;
 }
 
 /// Marks of the striker's own side heal the striker, also when the blow kills. Healing the striker touches none of the target's auras.
@@ -158,4 +178,18 @@ void store(World world, ref Unit bearer, SpellId shield, int amount)
             if (const stacks = cast(uint)(amount * effect.amount / 100 / each.min))
                 applyAura(world, bearer.id, bearer, world.rules.spell(def.triggerSpell), [AuraEffect(each.id, each.min)], 0, stacks);
         }
+}
+
+/// Does something hold off a blow of this size? A greater one breaks it, and gets through whole.
+bool fendsOff(World world, ref Unit target, int blow)
+{
+    foreach (ref aura; target.auras)
+        if (const share = sumOf(world, aura, AuraKind.fends))
+        {
+            if (blow * 100.0 < share * target.stat(Stat.maxHealth))
+                return true;
+            removeAura(world, target, aura.id, AuraEnd.broken);
+            return false;
+        }
+    return false;
 }

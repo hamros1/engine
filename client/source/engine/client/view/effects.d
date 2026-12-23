@@ -231,7 +231,7 @@ private struct Paint
             case Kind.glow:
                 break;  // Drawn with the cast, missile or aura.
             case Kind.rocks: case Kind.smoke: case Kind.flames: case Kind.cracks:
-            case Kind.wave: case Kind.orb: case Kind.bolts: case Kind.afterimage:
+            case Kind.wave: case Kind.orb: case Kind.bolts: case Kind.afterimage: case Kind.falling:
                 assert(false, "drawn by Matter");
         }
     }

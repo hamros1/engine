@@ -47,6 +47,7 @@ title = Curse user (caster)
 [psychic_caster]
 class = psychic_caster
 stance = stanceCalm
+secondaryKit = rubble_ring
 title = Psychic (caster)
 
 [curse_healer]

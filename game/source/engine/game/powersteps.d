@@ -24,7 +24,7 @@ void updatePowerSteps(World world, ref Unit unit)
     uint from;
     bool empties;
     foreach (ref row; steps)
-        if (whole >= row.from && row.from >= from)
+        if (whole >= row.from && row.from >= from && (!row.fromWounds || unit.powers[power].wounds > unit.powers[power].deeds))
         {
             spell = row.spell;
             from = row.from;

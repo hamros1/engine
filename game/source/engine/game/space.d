@@ -70,7 +70,7 @@ bool inRange(const World world, const ref Unit caster, const ref Unit target, co
         return gap >= spell.minRange && gap <= rangeOf(world, caster, spell);
     }
     if (spell.flags.has(SpellFlag.meleeRange))
-        return spell.leapsFrom && distance(caster, target) <= spell.leapsFrom && !limitsOf(world, caster).held
+        return spell.leapsFrom && distance(caster, target) <= spell.leapsFrom && !limitsOf(world, caster).held && !hasAura(world, caster, AuraKind.grounded)
             || inMeleeReach(world, caster, target, isRunning(caster) && isRunning(target) ? world.rules.combat.runningReach : 0);
     return distance(caster, target) <= rangeOf(world, caster, spell) + 2 * world.rules.combat.combatReach;
 }

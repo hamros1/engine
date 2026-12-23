@@ -24,7 +24,7 @@ import engine.game.defs : ClassDef, ClassId, SpellDef, SpellId;
     float shakeYards = 0, shakeHz = 0;
     float criticalSize = 1, criticalLight = 1;
     float leapYards = 0;        /// on launch: how high the body rises over its path. Only a picture
-    float hoverYards = 0;       /// of a state: how high the body floats meanwhile. Only a picture
+    float hoverYards = 0;       /// of a state: how high the body floats meanwhile, or how deep it is pressed in. Only a picture
     float closer = 0;           /// aim: by how many percent the camera of whoever casts comes nearer until the end
     float widen = 0;            /// degrees that the view of the two widens at once, and is back after widenMs
     uint widenMs;
@@ -35,7 +35,7 @@ import engine.game.defs : ClassDef, ClassId, SpellDef, SpellId;
 enum Kind { glow, ray, flash, fragments, trail, sweep, crystal, spikes, tendrils, plates, whip,
     lash, drill,                                                        /// both forearms are this instead of what they carry
 
-    rocks, smoke, flames, cracks, wave, orb, bolts, afterimage }        /// these are in matter.d
+    rocks, smoke, flames, cracks, wave, orb, bolts, afterimage, falling }       /// these are in matter.d
 bool isLimb(Kind kind) pure nothrow @nogc @safe { return kind == Kind.lash || kind == Kind.drill; }
 
 enum Point { chest, mainArm, mainBlade, mainHand, feet, offHand, lowerBack, shoulders, forearms }

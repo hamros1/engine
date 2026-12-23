@@ -324,7 +324,7 @@ unittest // five blows at one moment do not cover each other, and keep their pla
                 || abs(one.rest.y - other.rest.y) >= (one.height + other.height) * 0.75f - 1e-4);
 }
 
-unittest // twice the blow is larger and stays longer, a fifth of all health is the most, and in the end nothing is left
+unittest // twice the blow is larger and stays longer, 14% of all health is the most, and in the end nothing is left
 {
     import engine.scene.frame : Camera;
 

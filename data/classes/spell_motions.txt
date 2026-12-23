@@ -254,14 +254,8 @@ launch = castRise
 
 [psychic_debris]
 spell = psychic_debris
-aim = raiseHand
-launch = hurl
+launch = strikeSweep
 flinch = flinchFighting
-
-[psychic_crush]
-spell = psychic_crush
-launch = strikeSmash
-flinch = flinchCritical
 
 [psychic_throw]
 spell = psychic_throw
@@ -274,7 +268,9 @@ flinch = flinchCritical
 
 [psychic_grip]
 spell = psychic_grip
+aim = aimWide
 launch = castClutch
+flinch = flinchThrown
 
 [psychic_wave]
 spell = psychic_wave
@@ -526,3 +522,60 @@ flinch = flinchFighting
 [curse_decoy]
 spell = curse_decoy
 launch = castBurst
+
+# The psychic caster made again. Ours
+
+[psychic_meteor]
+spell = psychic_meteor
+aim = raiseHand
+launch = strikeSmash
+
+[psychic_gravity]
+spell = psychic_gravity
+launch = castDig
+
+[psychic_press]
+spell = psychic_press
+launch = strikeOverhead
+
+[psychic_swap]
+spell = psychic_swap
+aim = aimWide
+launch = pushBoth
+
+[psychic_outburst]
+spell = psychic_outburst
+launch = strikeWhirl
+
+[psychic_shell]
+spell = psychic_shell
+launch = castShield
+
+[psychic_moon_fall]
+spell = psychic_moon_fall
+launch = strikeLeap
+flinch = flinchFighting
+
+[psychic_field]
+spell = psychic_field
+launch = castWide
+
+[psychic_orbit]
+spell = psychic_orbit
+launch = castCall
+
+[psychic_blink]
+spell = psychic_blink
+launch = strikeSlide
+
+[psychic_float]
+spell = psychic_float
+launch = castRise
+
+[psychic_meteor_fall]
+spell = psychic_meteor_fall
+flinch = flinchCritical
+
+[psychic_moon_blast]
+spell = psychic_moon_blast
+flinch = flinchCritical

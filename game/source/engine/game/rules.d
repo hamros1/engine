@@ -198,9 +198,17 @@ final class Rules
         return spell(id).flags.has(SpellFlag.passive);
     }
 
+    /// Does it lay a place under its target?
+    private bool liesUnderTarget(SpellId id) const pure
+    {
+        return zonesOf(id).canFind!(zone => zone.start == ZoneStart.launched && zone.place == ZonePlace.target);
+    }
+
     /// Does it do anything to an enemy?
     bool isHarmful(SpellId id) const pure
     {
+        if (liesUnderTarget(id))
+            return true;
         foreach (ref effect; effectsOf(id))
             if (effect.targets.shape == Shape.target || effect.targets.shape == Shape.circle || effect.targets.shape == Shape.zone || effect.targets.shape == Shape.ahead || effect.targets.shape == Shape.line)
                 return true;
@@ -238,6 +246,8 @@ final class Rules
 
     bool needsTarget(SpellId id) const pure
     {
+        if (liesUnderTarget(id))
+            return true;
         foreach (ref effect; effectsOf(id))
             if (effect.targets.shape == Shape.target || effect.targets.shape == Shape.line || effect.targets.shape == Shape.ally || effect.targets.shape == Shape.zone || effect.direction == DisplaceDirection.towardTarget ||
                 effect.direction == DisplaceDirection.throughTarget || effect.direction == DisplaceDirection.towardAlly ||

@@ -36,3 +36,10 @@ power = pressure
 maximum = 100
 startsEmpty = true
 flows = gained
+
+# Ours. Pieces of rubble that float around the psychic, one coming after the other. Everybody can count them.
+[rubble]
+id = 8
+power = rubble
+maximum = 5
+pointMs = 2500

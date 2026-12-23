@@ -95,6 +95,14 @@ void stepBack(World world, ref Unit unit, float yards)
     put(unit, sweep(world.map, world.rules.movement, unit.body_.position, unit.body_.position + back).end, unit.body_.medium);
 }
 
+/// After Todo's clap. Each stands where the other stood, so no wall has to be asked, and keeps looking the way it looked.
+void swapPlaces(ref Unit one, ref Unit other)
+{
+    const at = one.body_.position, medium = one.body_.medium;
+    put(one, other.body_.position, other.body_.medium);
+    put(other, at, medium);
+}
+
 /// Whatever moved the unit is over: a throw, a pull or a path of its own.
 private void put(ref Unit unit, Vec3 at, Medium medium)
 {

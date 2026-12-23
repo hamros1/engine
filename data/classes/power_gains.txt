@@ -23,3 +23,9 @@ taken = 100
 healed = 100
 absorbed = 50
 atStart = 50
+
+# Pieces that are there when a round begins
+[psychic_caster]
+class = psychic_caster
+power = rubble
+atStart = 5

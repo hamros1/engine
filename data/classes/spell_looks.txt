@@ -443,12 +443,6 @@ spell = psychic_debris
 title = Debris
 picture = fragmented-meteor-pale.rgba
 
-[psychic_crush]
-spell = psychic_crush
-title = Crush
-picture = fist-pale.rgba
-border = debuffPlain
-
 [psychic_throw]
 spell = psychic_throw
 title = Throw
@@ -601,12 +595,6 @@ importance = 2
 spell = machine_second_engine
 title = Second Engine
 picture = rocket-thruster-amber.rgba
-importance = 2
-
-[psychic_weightless]
-spell = psychic_weightless
-title = Weightless
-picture = feather-pale.rgba
 importance = 2
 
 [curse_ruin]
@@ -906,3 +894,104 @@ spell = curse_decoy
 title = Decoy
 picture = voodoo-doll-hex.rgba
 tracked = wayOut
+
+# The psychic caster made again. Ours
+
+[psychic_meteor]
+spell = psychic_meteor
+title = Meteor
+picture = meteor-impact-pale.rgba
+
+[psychic_meteor_fall]
+spell = psychic_meteor_fall
+title = Meteor
+picture = meteor-impact-pale.rgba
+
+[psychic_gravity]
+spell = psychic_gravity
+title = Gravity
+picture = heavy-fall-pale.rgba
+
+[psychic_weighed]
+spell = psychic_weighed
+title = Gravity
+picture = heavy-fall-pale.rgba
+border = debuffPlain
+importance = 3
+
+[psychic_press]
+spell = psychic_press
+title = Heavy Gravity
+picture = fist-pale.rgba
+border = debuffPlain
+importance = 5
+
+[psychic_swap]
+spell = psychic_swap
+title = Swap
+picture = shadow-follower-pale.rgba
+
+[psychic_breaking_point]
+spell = psychic_breaking_point
+title = Breaking Point
+picture = brainstorm-pale.rgba
+
+[psychic_outburst]
+spell = psychic_outburst
+title = Outburst
+picture = explosion-rays-pale.rgba
+
+[psychic_wounded]
+spell = psychic_wounded
+title = Breaking Point
+picture = stone-sphere-pale.rgba
+importance = 2
+
+[psychic_shell]
+spell = psychic_shell
+title = Shell
+picture = stone-sphere-pale.rgba
+importance = 3
+
+[psychic_shell_hit]
+spell = psychic_shell_hit
+title = Shell
+picture = stone-sphere-pale.rgba
+
+[psychic_moon]
+spell = psychic_moon
+title = Moon
+picture = moon-orbit-pale.rgba
+
+[psychic_moon_fall]
+spell = psychic_moon_fall
+title = Moon
+picture = moon-orbit-pale.rgba
+
+[psychic_moon_blast]
+spell = psychic_moon_blast
+title = Moon
+picture = moon-orbit-pale.rgba
+
+[psychic_field]
+spell = psychic_field
+title = Field
+picture = ice-shield-pale.rgba
+importance = 3
+
+[psychic_orbit]
+spell = psychic_orbit
+title = Orbit
+picture = orbital-pale.rgba
+importance = 3
+
+[psychic_blink]
+spell = psychic_blink
+title = Blink
+picture = fast-arrow-pale.rgba
+
+[psychic_float]
+spell = psychic_float
+title = Float
+picture = feather-pale.rgba
+importance = 2
