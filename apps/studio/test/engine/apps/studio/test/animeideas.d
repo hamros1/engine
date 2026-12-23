@@ -32,7 +32,7 @@ private World pair(ClassId first, float gap, ClassId other = caster, ulong seed 
 
 private const(Aura)[] on(World w, UnitId who, SpellId spell) => w.unit(who).auras.filter!(a => a.spell == spell).array;
 
-unittest // Second Impact: 30 steps after every Cut, 2,000 against its 3,900, so 51%. Nobody counts to three any more, and it leaves no mark.
+unittest // Second Impact: 30 steps after every Cut, 1,560 against its 3,900, so 40%. Nobody counts to three any more, and it leaves no mark.
 {
     auto w = pair(blader, 2);
     foreach (_; 0 .. 3)
@@ -40,7 +40,7 @@ unittest // Second Impact: 30 steps after every Cut, 2,000 against its 3,900, so
         const first = play(w, 1, use(one, cut.value), order(one, StopAttack())).filter!(h => h.spell == cut).array;
         assert(first.length == 1 && !play(w, 29).count!(h => h.spell == again));
         const second = play(w, 1).filter!(h => h.spell == again).array;
-        assert(second.length == 1 && abs(second[0].amount - first[0].amount * 2000.0 / 3900) <= 1, text(first, second));
+        assert(second.length == 1 && abs(second[0].amount - first[0].amount * 0.4) <= 1, text(first, second));
         assert(!play(w, 40).count!(h => h.spell == again));
     }
 }
@@ -144,9 +144,9 @@ unittest // Jackpot: never four misses in a row, never more than three wins, and
     assert(abs(wins * 100.0 / all - 36.5) < 4, text(wins, " of ", all));
 }
 
-unittest // In the domain, after three misses: Guard is ready again and leaves the global cooldown of the Hex before it alone. Release is never given back.
+unittest // In the domain, after three misses: Guard is ready again and leaves the global cooldown of the Hex before it alone.
 {
-    enum guard = SpellId(133), release = SpellId(195);
+    enum guard = SpellId(133);
     auto w = pair(hexer, 6);
     w.unit(one).powers[Power.spite].parts = 100 * powerUnit;
     play(w, 74, use(one, domain.value));
@@ -163,12 +163,6 @@ unittest // In the domain, after three misses: Guard is ready again and leaves t
     assert(on(w, one, guard).length == 1 && w.zones[0].misses == 0 && w.unit(one).globalCooldownEnds == runs);
     play(w, 1, order(one, UseSpell(guard)));
     assert(w.unit(one).cooldowns.canFind!(c => c.spell == guard && c.ends > w.now + 600.Ticks) && w.zones[0].misses == 1);    // it could be used again
-
-    w.zones[0].misses = 3;
-    w.unit(one).health = 1000;
-    play(w, 1, order(one, UseSpell(release)));
-    assert(on(w, one, release).length == 1 && w.zones[0].misses == 3);
-    assert(w.unit(one).cooldowns.canFind!(c => c.spell == release && c.ends > w.now));
 }
 
 unittest // Outside the domain nothing comes back.

@@ -60,6 +60,20 @@ bool isOpen(const World world, const ref Unit unit) @safe
     return hasAura(world, unit, AuraKind.stun) || unit.body_.travel.remaining > 0 && unit.body_.travel.forced && unit.thrown.by != unit.id;
 }
 
+/// Ours. Does the caster know a weak point that this spell finds on somebody with so little health?
+private bool hasWeakPoint(const World world, const ref Unit caster, const ref Unit target, const ref SpellDef spell) @safe
+{
+    import engine.game.modifiers : shareTag;
+    foreach (ref aura; caster.auras)
+        foreach (ref effect; aura.effects)
+        {
+            const def = world.rules.effect(effect.def);
+            if (def.aura == AuraKind.weakPoint && shareTag(def.affects, spell.tags) && target.health * 100.0 <= target.stat(Stat.maxHealth) * effect.amount)
+                return true;
+        }
+    return false;
+}
+
 bool isImmune(const World world, const ref Unit unit, Schools schools) @safe
 {
     foreach (ref aura; unit.auras)
@@ -138,7 +152,7 @@ private bool isCritical(World world, const ref Unit caster, const ref Unit targe
     if (!damages)
         return false;
     if (world.rules.combat.earnedCritFactor)
-        return spell.openFactor != 1 && isOpen(world, target);
+        return spell.openFactor != 1 && (isOpen(world, target) || hasWeakPoint(world, caster, target, spell));
     const base = caster.stat(spell.defense == Defense.melee ? Stat.meleeCrit : Stat.spellCrit);
     const chance = modified(world.rules, caster, spell, SpellProperty.critChance, base,
         stateOf(world, caster, target, spell)) + critTaken(world, target, spell.schools);

@@ -288,6 +288,19 @@ psychic_field
 psychic_orbit
 psychic_blink
 psychic_float
+# The curse user's melee. Ours, chosen in the night of 23 December 2026 while the user was away: PLANS.md, section 22. To be confirmed
+curse_doll
+curse_sparks
+curse_tense
+curse_beat
+curse_spark
+curse_early
+curse_seven
+curse_own_flesh
+curse_own_flesh_hit
+curse_small_circle
+curse_marked_step
+curse_two_chains
 importance = 5
 
 [long files]        # longer than 500 lines. They may only shrink

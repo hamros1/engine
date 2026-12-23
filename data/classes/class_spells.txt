@@ -430,13 +430,9 @@ spell = full_release
 class = machine_caster
 spell = full_release
 
-[curse_melee_release]
+[curse_melee_doll]
 class = curse_melee
-spell = full_release
-
-[curse_caster_release]
-class = curse_caster
-spell = full_release
+spell = curse_doll
 
 [curse_healer_release]
 class = curse_healer

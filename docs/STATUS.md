@@ -13,6 +13,7 @@ Hit numbers of our own, drawn by code: a blow's share of all health decides how 
 **Trading cooldowns, and longer duels** ([PLANS §17](PLANS.md#17-page-trading-cooldowns-and-longer-duels-agreed-on-22-december-2026)): one way out of a stun for each spec, every 40 s; no shield can be raised in a stun; three marks at the enemy's frame; half as much health again. To be played. 
 **The psychic caster made again** ([PLANS §18](PLANS.md#18-page-the-psychic-caster-setup-and-then-burst-written-on-the-night-of-22-december-2026-while-the-user-was-away)): five pieces of rubble around the body, Grip and then Meteor, Gravity, Swap with a feint, and six talents. The cut and the numbers are ours, made while the user was away. To be played. 
 **Even numbers** ([PLANS §21](PLANS.md#21-even-numbers-chosen-while-the-user-was-away)): 16 abilities hit harder or softer, so that no class wins nearly all or nothing between computer players: from 7 to 122 wins of 144 it is now 36 to 103, without the healers. Two healers or supports against each other still never end.
+**The curse user made again** ([PLANS §22](PLANS.md#22-page-the-curse-user-setup-and-then-burst-written-on-the-night-of-23-december-2026-while-the-user-was-away)): a Seal that holds, an Execute that counts twice, a Straw Doll that finds its enemy through walls, and six talents for the melee. All ours, made while the user was away. To be played.
 **New features rest** (the user, 22 December 2026) until two specs are fun: see [ROADMAP](ROADMAP.md#continue-here).
 
 ## How to play
@@ -65,7 +66,7 @@ Button 3 uses **all** your growths, and each makes it stronger. You can walk wit
 | Shift+F | Your target becomes your **focus**: a smaller frame that stays when you select somebody else. Without a target it goes away | the same |
 | Ctrl and an ability | Uses it on the focus and keeps your target | the same |
 
-**Every class but the living weapon's and the machine's melee and the psychic caster:** key **G** is **Release**, once in a match and only at half health or less: 8 s stronger and faster, then 6 s spent. **Every class:** in the window of talents (N) you can also choose one **Vow**, or none, until you first fight; your five stats stand at its top.
+**The three healers and supports, and the casters of the living weapon and the machine:** key **G** is **Release**, once in a match and only at half health or less: 8 s stronger and faster, then 6 s spent. **Every class:** in the window of talents (N) you can also choose one **Vow**, or none, until you first fight; your five stats stand at its top.
 
 **Mouse:** click an ability to use it, or a frame to select who it shows.
 
@@ -112,14 +113,15 @@ The second row of the bar is Shift and 1 to =. A macro with `mod:shift` on 1 to 
 | Key | Curse user, melee | Curse user, caster |
 |---|---|---|
 | 1 | Cut: leaps from 8 yards, a mark. **Second Impact:** after 0.5 s the same blow lands again for 40% | Hex: a mark, up to 30 yards |
-| 2 | **Execute:** sets off all marks | **Detonate:** the same from 30 yards |
+| 2, 10 s | **Execute,** 0.8 s while walking: sets off all marks, 45,000 with five. **Twice that on whoever is stunned or thrown** | **Detonate:** the same from 30 yards, a 1 s cast |
 | 3 | Chain, 8 to 25 yards: pulls the enemy to you, a mark | Circle, uses up a mark: 25% more damage while you stand in it |
-| 4 | Seal under the enemy: after 2 s it pulls whoever is still inside to its middle, slows and marks | the same |
-| 5 | | Silence, 3 s |
+| 4, 20 s | **Seal** under the enemy: after 2 s its chains mark whoever is still inside and **hold them for 2.5 s** | the same |
+| 5 | **Straw Doll,** uses up a mark: 8,000 up to 40 yards away, also through walls, and stops a cast | Silence, 3 s |
 | 6 | Guard, 4 s: absorbs 25,000 and answers each hit with a mark. On 7 (melee), 9 (caster, healer) **Decoy**, every 40 s: ends a stun, and you are 8 yards further back | the same |
 | 7 | | Wreath, a ring of fire for 8 s: whoever steps over its edge burns and gets a mark |
 | 8 | **Cursed Blade**, 100 Malice, 8 s: every Cut makes the marks hurt without using them up | **Domain**, 100 Malice, 1.5 s cast, 12 yards, 8 s: nobody aims in or out, and every ability costs an enemy inside damage and a mark. **Jackpot:** 1 in 4 of your own abilities is ready again at once and free |
 | F | Dash | the same |
+| Talents | **Black Spark** (Cut again exactly when its second blow lands) or **Seven to Three,** **Small Circle** (Shift+2) or **Own Flesh,** **Marked Step** (Shift+5) or **Two Chains** | |
 
 **Psychic** (`psychic_caster`) moves people. Almost everything adds **Pressure**, and 100 pay for the ultimate.
 

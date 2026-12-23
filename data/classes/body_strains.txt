@@ -1245,3 +1245,53 @@ lean = -26
 riseMs = 80
 holdMs = 240
 fallMs = 260
+
+[curse_doll_strike]
+effort = strike
+spell = curse_doll
+speed = 2
+poseMs = 200
+sink = 0.24
+twist = 38
+lean = 24
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[curse_spark_strike]
+effort = strike
+spell = curse_spark
+speed = 2
+poseMs = 200
+sink = 0.3
+twist = 48
+lean = 30
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[curse_small_circle_strike]
+effort = strike
+spell = curse_small_circle
+speed = 2
+poseMs = 200
+lean = 8
+riseMs = 80
+holdMs = 240
+fallMs = 260
+
+[curse_execute_wind]
+effort = windUp
+spell = curse_execute
+sink = 0.4
+twist = -46
+lean = -18
+tremble = 5
+
+[curse_detonate_wind]
+effort = windUp
+spell = curse_detonate
+sink = 0.32
+twist = -30
+lean = -18
+tremble = 4

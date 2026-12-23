@@ -127,6 +127,8 @@ enum SpellFlag : ubyte
     leavesCost,         /// ours: needs its cost and does not take it. Its aura burns it, see burning.d
     needsBleeding,      /// ours: refused on a target that does not bleed from the caster
     spentWhenEvaded,    /// ours: on cooldown also when its target has got away before the cast ends
+    throughWalls,       /// ours: asks for no clear view of its target. Stealth still hides
+    tooEarly,           /// ours, with formOf: a press that only loses what was about to come. Computer players wait instead
 }
 
 enum CastBreak : ubyte { move, damageDelays }
@@ -246,6 +248,7 @@ enum AuraKind : ubyte
     grounded,                       /// ours: its unit walks and jumps, but no spell carries it
     fends,                          /// ours: a blow of less than this percent of its unit's health does nothing, and a greater one ends it and gets through
     woundsFeed,                     /// ours: a whole bar of lost health gives its unit so much of its class's power
+    weakPoint,                      /// ours: for its unit's spells in affects an enemy with at most this percent of its health is open, as if stunned
 }
 
 enum SpellProperty : ubyte

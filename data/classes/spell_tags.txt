@@ -67,3 +67,12 @@ id = 35
 
 [psychic_grip]
 id = 36
+
+[curse_guard]
+id = 37
+
+[curse_chain]
+id = 38
+
+[curse_execute]
+id = 39

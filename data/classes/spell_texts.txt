@@ -248,7 +248,7 @@ text = Leaps up to {leapsFrom} for {1.damage} damage, and leaves a mark on the e
 
 [curse_execute]
 spell = curse_execute
-text = Sets off up to five marks: {1.damage} damage and {1.mark} more for each. Every mark gives {marks.gain} Malice.
+text = A great blow that you can walk with. Sets off up to five marks: {1.damage} damage and {1.mark} more for each, and {openFactor} times as much on whoever is stunned or thrown. Every mark gives {marks.gain} Malice.
 
 [curse_chain]
 spell = curse_chain
@@ -256,11 +256,11 @@ text = {1.damage} damage and a mark. Pulls the enemy to you.
 
 [curse_sigil]
 spell = curse_sigil
-text = {1.damage} damage and a mark, and a seal on the ground, {zone.radius} to each side. After {zone.duration} whoever is still inside is pulled to its middle, marked again and slowed.
+text = {1.damage} damage and a mark, and a seal on the ground, {zone.radius} to each side. After {zone.duration} chains hold whoever is still inside, and mark them again.
 
 [curse_sigil_chains]
 spell = curse_sigil_chains
-auraText = Slowed by chains.
+auraText = Held by chains.
 
 [curse_guard]
 spell = curse_guard
@@ -278,7 +278,7 @@ text = {1.damage} damage and a mark on the enemy. There can be five.
 
 [curse_detonate]
 spell = curse_detonate
-text = Sets off up to five marks: {1.damage} damage and {1.mark} more for each. Every mark gives {marks.gain} Malice.
+text = Sets off up to five marks: {1.damage} damage and {1.mark} more for each, and {openFactor} times as much on whoever is stunned or thrown. Every mark gives {marks.gain} Malice. Moving in the second half cancels the cast.
 
 [curse_circle]
 spell = curse_circle
@@ -687,3 +687,49 @@ text = You are {1.travelDistance} further the way you run, at once.
 spell = psychic_float
 text = For {duration} you hang above the ground: nothing slows you, no place on the ground touches you, and you cast while you move.
 auraText = Above the ground: nothing slows you, and you cast while you move.
+
+[curse_doll]
+spell = curse_doll
+text = Uses up a mark for {1.damage} damage, and stops a spell that the enemy is casting. It finds them behind any wall. The mark gives {marks.gain} Malice.
+
+[curse_beat]
+spell = curse_beat
+auraText = Now. The next Cut is a Black Spark.
+
+[curse_tense]
+spell = curse_tense
+auraText = Wait for it. The second blow is about to land.
+
+[curse_spark]
+spell = curse_spark
+text = {1.damage} damage and one mark more.
+
+[curse_early]
+spell = curse_early
+text = Too early. Press at the moment when the second blow lands.
+auraText = Too early.
+
+[curse_sparks]
+spell = curse_sparks
+text = Press Cut again at the moment when its second blow lands, and a Black Spark strikes with it for more damage and another mark. Too early, and it is lost. So is it when you use anything else before.
+
+[curse_seven]
+spell = curse_seven
+text = Execute counts as a blow on a stunned enemy on everybody who has {1.change} of their health left, or less.
+
+[curse_own_flesh]
+spell = curse_own_flesh
+text = While Guard holds, whoever strikes you suffers {1.triggers.1.damage} damage as well, up to {1.triggers.reach} away.
+
+[curse_small_circle]
+spell = curse_small_circle
+text = A circle under your feet, {zone.radius} to each side. For {duration}, as long as you stand in it, no place on the ground touches you.
+auraText = No place on the ground touches you, as long as you stand in your circle.
+
+[curse_marked_step]
+spell = curse_marked_step
+text = You are with an enemy who has your mark, at once. The mark stays.
+
+[curse_two_chains]
+spell = curse_two_chains
+text = Stores one use more of Chain.

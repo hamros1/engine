@@ -579,3 +579,29 @@ flinch = flinchCritical
 [psychic_moon_blast]
 spell = psychic_moon_blast
 flinch = flinchCritical
+
+[curse_doll]
+spell = curse_doll
+launch = strikeClaw
+flinch = flinchCritical
+
+[curse_spark]
+spell = curse_spark
+launch = strikeWide
+flinch = flinchThrown
+
+[curse_early]
+spell = curse_early
+launch = castClutch
+
+[curse_small_circle]
+spell = curse_small_circle
+launch = castDig
+
+[curse_marked_step]
+spell = curse_marked_step
+launch = strikeSlide
+
+[curse_own_flesh_hit]
+spell = curse_own_flesh_hit
+flinch = flinchCritical

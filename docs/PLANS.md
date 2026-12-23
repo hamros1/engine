@@ -1113,10 +1113,10 @@ The user agreed to 16 abilities in section 12, and later the same day to fewer b
 | Defence | **Field:** 3 s in which blows under 8% of your health do nothing. A greater one breaks it and gets through. 40 s | **Orbit** (a button too): for 5 s each piece stops one ability from further than 8 yards. 20 s |
 | Movement | **Blink:** 12 yards at once the way you run. 20 s | **Float** (a button too): 4 s above the ground, nothing slows you, places on the ground do not touch you, and you cast while moving. 25 s |
 
-- **The setup:** Grip, then Meteor lands 0.3 to 0.4 s before the enemy wakes: about 130,000 with this class's Force. Or Grip, Throw into a wall, and two pieces back. Or 50 Pressure for Gravity instead of saving for Collapse.
+- **The setup:** Grip, then Meteor lands 0.3 to 0.4 s before the enemy wakes: about 162,000 with this class's Force. Or Grip, Throw into a wall, and two pieces back. Or 50 Pressure for Gravity instead of saving for Collapse.
 - **Goes:** Crush (four seconds of standing still), Weightless, and Release, as with both melees. The talents Recoil and Swap Back are not built.
 - **Not yet:** Swap with a friend, and hiding whom the clap is for. Both only matter with more than two players. Moon cannot be broken by blows on its core.
-- **Changed since section 12:** Swap's clap is 0.5 s instead of 0.3, and a second press within 0.15 s of the start or of the last press does not count, so that hammering the key is not a feint.
+- **Changed since section 12:** Swap's clap is 0.5 s instead of 0.3, and a press within 0.25 s of the last one does not count, so that hammering the key is not a feint. Swap has a global cooldown of its own, 0.7 s: it cannot begin during that of another ability, and for 0.2 s after the change nothing with one works.
 - **How it is meant:** Throw hurls whoever is selected, also somebody else than the gripped one, who then stays stunned. With two psychics on one enemy each ends only their own Grip. A Grip on somebody who is immune to stuns still gives Throw. If Orbit spends the last piece during Meteor's cast, Meteor falls for nothing. Meteor's picture always shows five rocks: count those around the body.
 - **New keys and kinds:** the power `rubble`; `feintMs` of a spell; the effect `swapPlaces`; the auras `aloft`, `castsMoving`, `grounded`, `fends` and `woundsFeed`; `beyond` and `spendsPower` of an effect, `caughtSpell` and `breaksAt` of a place, `fromWounds` of a power step; the picture `falling`. `spendAura` may now set off nothing. Talents 31 to 36.
 - **Measured** (16 fights against each of ten classes, computer players): it won 39 of 160 at first, and 7 of 144 once the computer saved its rubble for Meteor. With the numbers of section 21 it is 36 of 144.
@@ -1168,7 +1168,7 @@ On 23 December 2026, because the curse user's melee won 122 of 144 fights betwee
 | | Beam | 60,000 | 70,000 |
 | Machine body, caster | Overload's second hit, on the Virus | 43,000 | 34,000 |
 | | Wire, each of six ticks | 6,000 | 5,000 |
-| Curse user, melee | Cut, and its Second Impact | 6,500 and 2,600 | 3,900 and 2,000 |
+| Curse user, melee | Cut, and its Second Impact | 6,500 and 2,600 | 3,900 and 1,560, as before 40% |
 | | Execute, and for each mark | 11,500 and 4,500 | 6,800 and 2,600 |
 | | Cursed Blade, for each mark | 2,800 | 2,200 |
 | Curse user, caster and healer | Hex | 14,000 | 10,500 |
@@ -1193,3 +1193,70 @@ On 23 December 2026, because the curse user's melee won 122 of 144 fights betwee
 - **Still uneven:** the living weapon's melee is first now, the psychic caster last. Its healer wins nothing alone, as it should be.
 - **Still open:** a healer or support against another one never ends: 180 s without a winner. More damage does not solve that. It needs a rule, and that is the user's to decide.
 - The psychic of the computer now throws a Debris at four pieces of five, not only at five.
+
+## 22. Page: the curse user, setup and then burst (written on the night of 23 December 2026, while the user was away)
+
+The rule of section 16 for the last fighter that did not have it: **one setup that stuns, one great blow that counts twice on whoever is held.** Before, one stacked marks and set them off every 6 s. **Built. Every name and number is ours, and the user has not seen it yet.**
+
+### The melee: 10 keys
+
+| Key | What | |
+|---|---|---|
+| 1 | **Cut** | as before: leaps 8 yards, a mark, and the blow lands once more after 0.5 s for 40% |
+| 2, 10 s | **Execute** (great blow) | 0.8 s of wind-up while walking. 10,000 and 7,000 for each mark: **45,000 with five, or 90,000 on whoever is stunned or thrown.** Before: at once, every 6 s, 19,800 |
+| 3, 20 s | Chain | as before: pulls the enemy to you from 8 to 25 yards |
+| 4, 20 s | **Seal** (setup) | after 2 s its chains **hold whoever is still inside for 2.5 s.** Before it pulled and slowed |
+| 5, 15 s | **Straw Doll** (new) | uses up a mark: 8,000, and it stops a spell being cast, up to 40 yards away, **also behind a wall** |
+| 6, 7, 8, F | Guard, Decoy, Cursed Blade, Dash | as before |
+
+**The setup:** lay the Seal where you stand together. The enemy has two seconds to run, and your Chain brings them back into it. Then five marks, held, Execute.
+**The answers:** walk out of the Seal (6 yards) and stay further away than the Chain reaches, or behind something. A way out of the stun. Stop the Execute, which can be silenced. Cleanse the marks.
+**Release goes,** for the melee and the caster, as it went for the other classes made again.
+
+### Six talents for the melee
+
+| Row | One | Or the other |
+|---|---|---|
+| Attack | **Black Spark:** press Cut again **exactly when its second blow lands** (within 0.3 s): 6,000 and another mark. Too early, and it is lost | **Seven to Three:** Execute finds a weak point on whoever has 30% health or less, and counts twice |
+| Defence | **Small Circle** (button): 4 s in which no place on the ground touches you, as long as you stand in it | **Own Flesh:** whoever strikes your Guard also takes 6,000, up to 40 yards away |
+| Movement | **Marked Step** (button), 20 s: you are at once with an enemy who has your mark, from 5 to 30 yards | **Two Chains:** Chain can be stored twice |
+
+### The caster and the healer
+
+**Seal** holds for the caster too, and **Detonate** is the great blow: a 1 s cast, the first half while walking, 10,000 and 7,000 for each mark, twice as much on whoever is held, every 10 s. Wreath and Seal together leave the enemy a choice: burn at the edge, or be held. Hex goes from 10,500 to 11,500.
+The healer has the same Detonate and no Seal.
+
+### Where it is from
+
+(A: an encyclopedia. B: a magazine or fan page. C: from memory, or not found.) All looked up on 23 December 2026.
+
+- **Black Spark:** Black Flash, *Jujutsu Kaisen*: cursed energy that lands within 0.000001 s of the blow ([CBR](https://www.cbr.com/jujutsu-kaisen-episode-19-itadori-black-flash/), **B**). Our Second Impact is Divergent Fist, whose energy lands **late**. So it is the same blow, once with bad and once with perfect timing.
+- **Straw Doll:** Resonance of Nobara Kugisaki: a nail through a straw doll reaches whoever a piece of it belongs to, wherever they are ([Wikipedia](https://en.wikipedia.org/wiki/Nobara_Kugisaki), **A**). **Own Flesh:** she drives a nail into her own arm (**C**, from memory).
+- **Seven to Three:** the Ratio Technique of Kento Nanami makes a weak point where seven parts meet three ([Looper](https://www.looper.com/616323/kento-nanamis-powers-from-jujutsu-kaisen-explained), **B**). That the line is a health bar is ours.
+- **Small Circle:** Simple Domain, which keeps out the sure hit of another's domain ([Sportskeeda](https://sportskeeda.com/anime/what-simple-domain-jujutsu-kaisen-kusakabe-s-biggest-strength-explained), **B**).
+- **Seal and Chain:** the sealing chains of the Uzumaki, *Naruto*, which held the Nine-Tails ([Narutopedia](https://naruto.fandom.com/wiki/Adamantine_Sealing_Chains), **B**).
+- **Marked Step:** the Flying Thunder God, *Naruto*: at once to wherever the mark is (**C**, from memory).
+
+### Chosen while building
+
+- Any other ability between a Cut and its second blow loses the Black Spark. The moment is asked on the server, so a delay that stays the same does not matter, but a lost packet can cost one.
+- The Straw Doll also finds somebody in smoke and through a Domain. Stealth still hides. It locks for 3 s what it stops.
+- Small attacks of the curse user no longer count 1.5 times on whoever is stunned, as section 16 says for the melees.
+- The Seal does not pull any more, because nothing moves a body that is held.
+- **New rules:** the aura `weakPoint`, the flags `throughWalls` and `tooEarly`, and marks can be counted at the end of a cast. The rest is rows. Talents 37 to 42, spells 268 to 279.
+- Computer players press the Black Spark perfectly whenever they have it. No person does. They do not know the setup with the Chain.
+
+### Measured
+
+Computer players, all ten classes against each other, wins of 144, before and after:
+
+| | Curse user, melee | caster | healer |
+|---|---|---|---|
+| Before (section 21) | 93 | 69 | 41 |
+| Now | 93 | 56 | 24 |
+
+The others now: living weapon 111 (melee), 59 (caster), 19 (healer). Machine 75 and 90. Psychic 47 (caster) and 76 (support).
+**What this does not show:** the stun of the Seal. The computer walks out of it or lays it too far away, so a person who sets it up with the Chain is stronger than these numbers say. In a test by script, Chain, four Cuts, one Black Spark, Seal and Execute took 171,000 in 7 seconds, 98,000 of it from the Execute. That is more than a third of the health, if nobody answers.
+**Weak:** the healer's Detonate every 10 s wins less alone than before. That is no loss for a healer, but watch it in two against two.
+
+**Ask:** Do you lay the Seal first and pull them back into it? Is the moment of the Black Spark fun or a chore? Do you ever keep the Straw Doll for a cast?

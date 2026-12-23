@@ -5722,3 +5722,244 @@ length = 1.6
 width = 0.1
 startSize = 0
 riseMs = 400
+
+[doll_launch_1]
+kit = doll_launch
+kind = fragments
+point = mainHand
+colour = 240, 214, 150
+edgeColour = 110, 70, 30
+count = 26
+speed = 6
+spread = 70
+length = 0.3
+width = 0.03
+durationMs = 420
+
+[doll_launch_2]
+kit = doll_launch
+kind = flash
+point = mainHand
+colour = 210, 120, 255
+edgeColour = 90, 10, 160
+startSize = 1.1
+durationMs = 160
+
+[doll_impact_1]
+kit = doll_impact
+kind = fragments
+point = chest
+colour = 8, 0, 6
+edgeColour = 230, 0, 34
+count = 9
+speed = 3
+spread = 88
+length = 1.1
+width = 0.07
+durationMs = 420
+
+[doll_impact_2]
+kit = doll_impact
+kind = bolts
+point = chest
+colour = 210, 120, 255
+edgeColour = 90, 10, 160
+count = 8
+length = 1.8
+width = 0.06
+durationMs = 260
+
+[doll_impact_3]
+kit = doll_impact
+kind = wave
+point = chest
+colour = 210, 120, 255
+edgeColour = 90, 10, 160
+count = 2
+startSize = 0.4
+endSize = 2.8
+width = 0.3
+travel = 1.2
+durationMs = 300
+
+[tense_state_1]
+kit = tense_state
+kind = flames
+point = mainHand
+colour = 8, 0, 6
+edgeColour = 230, 0, 34
+count = 2
+length = 0.35
+width = 0.12
+clearance = 0.06
+
+[beat_state_1]
+kit = beat_state
+kind = bolts
+point = mainHand
+colour = 8, 0, 6
+edgeColour = 230, 0, 34
+count = 9
+length = 1.2
+width = 0.07
+
+[beat_state_2]
+kit = beat_state
+kind = glow
+point = mainHand
+colour = 255, 40, 60
+edgeColour = 230, 0, 34
+startSize = 0.55
+
+[black_spark_impact_1]
+kit = black_spark_impact
+kind = bolts
+point = chest
+colour = 8, 0, 6
+edgeColour = 230, 0, 34
+count = 22
+length = 4.2
+width = 0.12
+durationMs = 460
+
+[black_spark_impact_2]
+kit = black_spark_impact
+kind = orb
+point = chest
+colour = 8, 0, 6
+edgeColour = 230, 0, 34
+count = 0
+startSize = 0.5
+endSize = 2.8
+length = 1
+width = 0.1
+durationMs = 200
+
+[black_spark_impact_3]
+kit = black_spark_impact
+kind = wave
+point = chest
+colour = 8, 0, 6
+edgeColour = 230, 0, 34
+count = 3
+startSize = 0.6
+endSize = 4.8
+width = 0.45
+travel = 2
+durationMs = 380
+
+[black_spark_impact_4]
+kit = black_spark_impact
+kind = cracks
+point = feet
+colour = 8, 0, 6
+edgeColour = 230, 0, 34
+count = 11
+length = 4
+width = 0.16
+startSize = 0.2
+riseMs = 120
+durationMs = 700
+
+[early_state_1]
+kit = early_state
+kind = smoke
+point = mainHand
+colour = 120, 110, 120
+edgeColour = 40, 34, 44
+count = 5
+startSize = 0.2
+endSize = 0.7
+travel = 0.6
+durationMs = 400
+
+[small_circle_state_1]
+kit = small_circle_state
+kind = glow
+point = feet
+colour = 150, 215, 255
+edgeColour = 40, 90, 200
+startSize = 0.9
+
+[marked_step_launch_1]
+kit = marked_step_launch
+kind = afterimage
+point = chest
+colour = 255, 226, 120
+edgeColour = 90, 10, 160
+durationMs = 420
+
+[marked_step_launch_2]
+kit = marked_step_launch
+kind = bolts
+point = chest
+colour = 255, 240, 170
+edgeColour = 220, 150, 20
+count = 10
+length = 2.2
+width = 0.06
+durationMs = 240
+
+[marked_step_launch_3]
+kit = marked_step_launch
+kind = flash
+point = chest
+colour = 255, 240, 170
+edgeColour = 220, 150, 20
+startSize = 2.2
+durationMs = 130
+
+[execute_aim_1]
+kit = execute_aim
+kind = flames
+point = mainHand
+colour = 210, 120, 255
+edgeColour = 90, 10, 160
+count = 5
+length = 0.9
+width = 0.24
+clearance = 0.08
+
+[execute_aim_2]
+kit = execute_aim
+kind = glow
+point = mainHand
+colour = 210, 120, 255
+edgeColour = 90, 10, 160
+startSize = 0.6
+
+[detonate_aim_1]
+kit = detonate_aim
+kind = glow
+point = mainHand
+colour = 210, 120, 255
+edgeColour = 90, 10, 160
+startSize = 0.8
+
+[detonate_aim_2]
+kit = detonate_aim
+kind = bolts
+point = mainHand
+colour = 210, 120, 255
+edgeColour = 90, 10, 160
+count = 6
+length = 0.9
+width = 0.05
+
+[seal_hold_1]
+kit = seal_hold
+kind = tendrils
+point = feet
+colour = 150, 30, 255
+edgeColour = 40, 0, 80
+count = 6
+width = 0.14
+riseMs = 100
+
+[seal_hold_2]
+kit = seal_hold
+kind = plates
+point = chest
+colour = 150, 30, 255
+edgeColour = 40, 0, 80
+clearance = 0.2

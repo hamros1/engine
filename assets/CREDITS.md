@@ -167,6 +167,14 @@ The tables, court layout and gameplay are our own. No client archive is needed.
 | explosion-rays-pale.rgba | Lorc, [Explosion rays](https://game-icons.net/1x1/lorc/explosion-rays.html) | BY, resampled RGBA, recoloured |
 | stone-sphere-pale.rgba | Lorc, [Stone sphere](https://game-icons.net/1x1/lorc/stone-sphere.html) | BY, resampled RGBA, recoloured |
 | moon-orbit-pale.rgba | Delapouite, [Moon orbit](https://game-icons.net/1x1/delapouite/moon-orbit.html) | BY, resampled RGBA, recoloured |
+| hammer-nails-hex.rgba | Lorc, [Hammer nails](https://game-icons.net/1x1/lorc/hammer-nails.html) | BY, resampled RGBA, recoloured |
+| lightning-helix-hex.rgba | Lorc, [Lightning helix](https://game-icons.net/1x1/lorc/lightning-helix.html) | BY, resampled RGBA, recoloured |
+| cracked-glass-hex.rgba | Lorc, [Cracked glass](https://game-icons.net/1x1/lorc/cracked-glass.html) | BY, resampled RGBA, recoloured |
+| sundial-hex.rgba | Lorc, [Sundial](https://game-icons.net/1x1/lorc/sundial.html) | BY, resampled RGBA, recoloured |
+| pierced-body-hex.rgba | Lorc, [Pierced body](https://game-icons.net/1x1/lorc/pierced-body.html) | BY, resampled RGBA, recoloured |
+| aura-hex.rgba | Lorc, [Aura](https://game-icons.net/1x1/lorc/aura.html) | BY, resampled RGBA, recoloured |
+| teleport-hex.rgba | Lorc, [Teleport](https://game-icons.net/1x1/lorc/teleport.html) | BY, resampled RGBA, recoloured |
+| linked-rings-hex.rgba | Lorc, [Linked rings](https://game-icons.net/1x1/lorc/linked-rings.html) | BY, resampled RGBA, recoloured |
 | atkinson.ttf | Braille Institute of America, Inc., [Atkinson Hyperlegible Regular][font] | SIL OFL 1.1, original TTF under a shorter file name |
 | OFL.txt | Braille Institute of America, Inc., [font licence][font] | SIL OFL 1.1, one trailing space removed |
 | magic1.wav | artisticdude, [RPG Sound Pack][rpg], battle/magic1.wav | CC0 on the download page, converted to PCM |

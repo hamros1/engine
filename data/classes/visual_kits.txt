@@ -410,6 +410,7 @@ freezeMs = 130
 shakeMs = 360
 shakeYards = 0.162
 shakeHz = 15
+openBlackMs = 120
 
 [chain_impact]
 id = 92
@@ -444,6 +445,7 @@ freezeMs = 90
 shakeMs = 360
 shakeYards = 0.144
 shakeHz = 15
+openBlackMs = 120
 
 [circle_state]
 id = 100
@@ -1043,10 +1045,8 @@ id = 224
 [rubble_ring]
 id = 225
 
-
 [meteor_place]
 id = 226
-
 
 [meteor_impact]
 id = 227
@@ -1067,7 +1067,6 @@ closer = 6
 [gravity_place]
 id = 229
 
-
 [press_launch]
 id = 230
 blackMs = 110
@@ -1083,7 +1082,6 @@ hoverYards = -0.75  # driven into the ground
 
 [swap_aim]
 id = 232
-
 
 [swap_there]
 id = 233
@@ -1103,27 +1101,66 @@ shakeHz = 11
 [shell_state]
 id = 235
 
-
 [wounded_state]
 id = 236
-
 
 [moon_place]
 id = 237
 
-
 [psychic_field_state]
 id = 238
-
 
 [orbit_state]
 id = 239
 
-
 [blink_launch]
 id = 244
-
 
 [float_state]
 id = 245
 hoverYards = 1.3
+
+# The curse user made again, PLANS section 22
+
+[doll_launch]
+id = 250
+
+[doll_impact]
+id = 251
+freezeMs = 90
+shakeMs = 260
+shakeYards = 0.1
+shakeHz = 18
+
+[tense_state]
+id = 252
+
+[beat_state]
+id = 253
+
+[black_spark_impact]
+id = 254
+widen = 8
+widenMs = 240
+freezeMs = 150
+shakeMs = 420
+shakeYards = 0.18
+shakeHz = 15
+
+[early_state]
+id = 255
+
+[small_circle_state]
+id = 256
+
+[marked_step_launch]
+id = 257
+
+[execute_aim]
+id = 258
+
+[detonate_aim]
+id = 259
+
+[seal_hold]
+id = 260

@@ -18,7 +18,7 @@ import engine.game.space : limitsOf;
 import engine.game.step : StopCasting, UseSpell;
 import engine.game.unit;
 import engine.game.world : World;
-import std.algorithm : count, filter, map;
+import std.algorithm : any, count, filter, map;
 import std.array : array;
 import std.conv : text;
 import std.math : abs;
@@ -150,13 +150,49 @@ unittest // Stopping the clap by another key is a feint as well, and ends no oth
     assert(!w.unit(one).isCasting && wait(w, swap) > Ticks(295) && wait(w, swap) <= Ticks(300), text(wait(w, swap)));
 }
 
-unittest // Hammering the key, a press each 8 steps, is no feint: 0.15 s are 9 steps.
+unittest // Gravity's weight also forbids the step out of Bone Forest behind somebody.
 {
-    auto w = pair;
-    const theirs = w.unit(two).body_.position;
-    foreach (i; 0 .. 6)
-        play(w, 8, use(one, swap.value));
-    assert(length(w.unit(one).body_.position - theirs) < 0.2f);
+    enum forest = SpellId(236), bones = SpellId(238);
+    foreach (heavy; [false, true])
+    {
+        auto w = pair(melee, 5);
+        play(w, 60, order(two, UseSpell(forest, one)));
+        assert(w.rules.spell(bones).formOf == forest && current(w, w.unit(two), forest) == bones);
+        if (heavy)
+            trigger(w, w.unit(one), weighed, two);
+        assert(whyNot(w, w.unit(two), bones, one, false) == (heavy ? CastFailure.cannotMove : CastFailure.none));
+    }
+}
+
+unittest // Whoever floats is not hit by Open Core, whose line lies still on the ground.
+{
+    foreach (floats; [false, true])
+    {
+        auto w = with_(mind, float_, caster);
+        w.unit(two).powers[Power.strain].parts = 100 * powerUnit;
+        play(w, 1, use(two, 72));
+        if (floats)
+            play(w, 1, order(one, UseSpell(float_, one)));
+        const hits = play(w, 195);
+        assert(!w.unit(two).isCasting && hits.any!(h => h.target == one && h.spell == SpellId(72)) == !floats, text(floats, hits));
+    }
+}
+
+unittest // Floating over the edge of a Wreath costs nothing, and neither does landing inside. Walking out burns.
+{
+    enum wreath = 143, burn = SpellId(144);
+    auto w = with_(mind, float_, ClassId(9));
+    play(w, 1, use(two, wreath));
+    const middle = w.zones[0].at;
+    play(w, 1, order(one, UseSpell(float_, one)));
+    foreach (away; [9, 0])
+    {
+        w.unit(one).body_.position = middle + Vec3(0, away, 0);
+        assert(!play(w, 5).any!(h => h.spell == burn));
+    }
+    assert(!play(w, 250).any!(h => h.spell == burn) && !has(w, one, float_) && w.zones.length == 1);
+    w.unit(one).body_.position = middle + Vec3(0, 9, 0);
+    assert(play(w, 5).count!(h => h.spell == burn) == 1);
 }
 
 unittest // A caught Swap moves nobody.

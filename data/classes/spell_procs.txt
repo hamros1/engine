@@ -182,3 +182,16 @@ on = spell
 tags = psychic_grip
 trigger = psychic_holding
 chance = 100
+
+[curse_tense]
+spell = curse_sparks
+on = spell
+tags = curse_cut
+trigger = curse_tense
+chance = 100
+
+[curse_beat]
+spell = curse_tense
+on = expired
+trigger = curse_beat
+chance = 100

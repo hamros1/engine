@@ -430,15 +430,10 @@ class = machine_caster
 place = 11
 spell = full_release
 
-[curse_melee_11]
+[curse_melee_5]
 class = curse_melee
-place = 11
-spell = full_release
-
-[curse_caster_11]
-class = curse_caster
-place = 11
-spell = full_release
+place = 5
+spell = curse_doll
 
 [curse_healer_11]
 class = curse_healer
@@ -554,3 +549,13 @@ spell = psychic_float
 class = psychic_caster
 place = 17
 spell = psychic_blink
+
+[curse_melee_at_14]
+class = curse_melee
+place = 14
+spell = curse_small_circle
+
+[curse_melee_at_17]
+class = curse_melee
+place = 17
+spell = curse_marked_step

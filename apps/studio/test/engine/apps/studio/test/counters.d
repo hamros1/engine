@@ -60,8 +60,10 @@ unittest // A Detonate that is countered keeps its marks.
             trigger(w, w.unit(one), SpellId(129), two);
         const before = marksOn(w, one, w.unit(two));
         assert(before > 0);
-        play(w, 1, use(two, sink.value));
         step(w, [use(one, 140)]);
+        play(w, 30);                    // Sink lasts as long as the whole wind-up
+        play(w, 1, use(two, sink.value));
+        play(w, castSteps(w, one, SpellId(140)) - 30);
         assert(w.unit(one).lastUsed == SpellId(140));
         assert(marksOn(w, one, w.unit(two)) == before && !w.unit(one).powers[Power.spite].whole);
         assert(!up(w, two, sink));

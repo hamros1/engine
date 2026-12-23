@@ -361,11 +361,13 @@ picture = meat-hook-hex.rgba
 spell = curse_sigil
 title = Seal
 picture = pentagram-rose-hex.rgba
+tracked = setup
 
 [curse_sigil_chains]
 spell = curse_sigil_chains
 title = Seal
 picture = crossed-chains-hex.rgba
+importance = 5
 
 [curse_guard]
 spell = curse_guard
@@ -411,7 +413,6 @@ spell = curse_silence
 title = Silence
 picture = silenced-hex.rgba
 importance = 4
-tracked = setup
 
 [curse_wreath]
 spell = curse_wreath
@@ -995,3 +996,65 @@ spell = psychic_float
 title = Float
 picture = feather-pale.rgba
 importance = 2
+
+[curse_doll]
+spell = curse_doll
+title = Straw Doll
+picture = hammer-nails-hex.rgba
+
+[curse_tense]
+spell = curse_tense
+title = Black Spark
+picture = triple-scratches-hex.rgba
+
+[curse_beat]
+spell = curse_beat
+title = Black Spark
+picture = lightning-helix-hex.rgba
+importance = 2
+
+[curse_spark]
+spell = curse_spark
+title = Black Spark
+picture = lightning-helix-hex.rgba
+
+[curse_early]
+spell = curse_early
+title = Too Early
+picture = cracked-glass-hex.rgba
+
+[curse_sparks]
+spell = curse_sparks
+title = Black Spark
+picture = lightning-helix-hex.rgba
+
+[curse_seven]
+spell = curse_seven
+title = Seven to Three
+picture = sundial-hex.rgba
+
+[curse_own_flesh]
+spell = curse_own_flesh
+title = Own Flesh
+picture = pierced-body-hex.rgba
+
+[curse_own_flesh_hit]
+spell = curse_own_flesh_hit
+title = Own Flesh
+picture = pierced-body-hex.rgba
+
+[curse_small_circle]
+spell = curse_small_circle
+title = Small Circle
+picture = aura-hex.rgba
+importance = 3
+
+[curse_marked_step]
+spell = curse_marked_step
+title = Marked Step
+picture = teleport-hex.rgba
+
+[curse_two_chains]
+spell = curse_two_chains
+title = Two Chains
+picture = linked-rings-hex.rgba

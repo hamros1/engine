@@ -19,6 +19,7 @@ import engine.game.defs : EffectKind, SpellFlag, SpellId, TalentId;
 import engine.game.events;
 import engine.game.forms : current;
 import engine.game.rules : isSteered;
+import engine.game.cast_ : whyNot;
 import engine.game.step : ChooseTalent, Command, StartAttack, StopAttack, StopCasting, UseSpell;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
@@ -49,6 +50,7 @@ final class Play
     private TalentId[] wishes;      /// for every class
     private Recap recap;
     private float over = 0;         /// seconds since the end of the match
+    private double clock = 0, clapped = -1;     /// seconds since the start, and when a button with a feint was last pressed
     private Spot[MouseButton.max + 1] taken;    /// by the interface, from the press to the release
     private float[2] pressedAt = 0; /// the left button
     private bool mayDrag;           /// since then, and an ability is under it
@@ -410,10 +412,26 @@ final class Play
         return MoveInput(0, actions.controls.directions, cast(float) decodeFacing(encodeFacing(actions.controls.facing)));
     }
 
+    /// Whoever hammers the key of a spell with a feint wants the spell. Only a press after a pause ends it. Measured here, because on the way to
+    /// the server presses bunch up. Each press starts the pause again.
+    private bool isHammered(SpellId spell, UnitId at)
+    {
+        enum pause = 0.25;              // ours, seconds
+        const reason = whyNot(world, world.unit(own), spell, at, false);
+        const winding = !reason || reason == CastFailure.casting;
+        if (!winding && reason != CastFailure.globalCooldown)
+            return false;
+        const soon = clock - clapped < pause;
+        clapped = clock;
+        return winding && soon;
+    }
+
     /// What the button is now. The server asks the same again.
     package void use(SpellId button, UnitId at, bool atTarget)
     {
         const spell = current(world, world.unit(own), button);
+        if (world.rules.spell(spell).feintMs && isHammered(spell, at))
+            return;
         if (isSteered(world.rules.displacement(spell)))
         {
             UseSpell steered = {spell: spell, travelInput: steering(spell)};
@@ -463,6 +481,7 @@ final class Play
 
     void observe(float facing, float seconds)
     {
+        clock += seconds;
         presentation.observe(actions.controls, facing);
         recap.watch(world, own);
         enum float pause = 1;       // ours: the last blow is seen before the window comes

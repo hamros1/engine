@@ -3,7 +3,7 @@ module engine.apps.studio.test.curseonline;
 
 import engine.apps.studio.test.online : Pair;
 import engine.core.input : Key;
-import engine.game.defs : ClassId, SpellId, ZoneDefId;
+import engine.game.defs : ClassId, SpellId, TalentId, ZoneDefId;
 import engine.game.marks : marksOn;
 import engine.game.unit : UnitId;
 import std.algorithm : any;
@@ -46,9 +46,9 @@ unittest
         assert(seen(0, me, UnitId(3 - me.value)) == there && own.screen.target.auras.any!(a => a.stacks == there), text(delay));
         assert(other.screen.player.auras.any!(a => a.stacks == there && a.harmful), text(delay));
 
-        // Detonate: the marks go, and Malice comes, 15 for each and 6% more.
+        // Detonate: after a second the marks go, and Malice comes, 15 for each and 6% more.
         tap(0, Key.digit2);
-        pair.run(2 * wait);
+        pair.run(66 + 2 * wait);
         assert(seen(0, me, UnitId(3 - me.value)) == 0 && !other.screen.player.auras.any!(a => a.stacks == there), text(delay));
         assert(own.screen.player.power == cast(int)(15.9 * there) && own.screen.player.maxPower == 100, text(delay, own.screen.player.power));
 
@@ -63,5 +63,28 @@ unittest
             assert(!link.view.world.zones.length, text(delay));
         assert(other.screen.player.auras.length, text(delay));
         cast(void) him;
+    }
+}
+
+unittest // Black Spark over 100 ms each way: two presses 38 steps apart come as they were pressed, and hit the moment from the 30th to the 48th. Before a second Cut could.
+{
+    import engine.game.talents : choose;
+    import engine.game.world : World;
+    foreach (later; [38, 14])
+    {
+        auto pair = new Pair(true, ClassId(8), ClassId(3), 3, "free");
+        auto server = cast(World) pair.matches.stateOf(pair.connections[0].client.welcome.session);
+        const me = pair.connections[0].view.own, him = UnitId(3 - me.value);
+        choose(server, server.unit(me), TalentId(37));
+        pair.key(0, Key.tab);
+        pair.key(0, Key.tab, false);
+        pair.run(30);
+        foreach (wait; [later, 58 - later])
+        {
+            pair.key(0, Key.digit1);
+            pair.key(0, Key.digit1, false);
+            pair.run(wait);
+        }
+        assert(marksOn(server, me, server.unit(him)) == (later == 38 ? 2 : 1), text(later, " ", marksOn(server, me, server.unit(him))));
     }
 }

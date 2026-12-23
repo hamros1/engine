@@ -722,9 +722,9 @@ max = 3900
 spell = curse_execute
 kind = schoolDamage
 targets.shape = target
-min = 6800
-max = 6800
-perComboPoint = 2600
+min = 10000
+max = 10000
+perComboPoint = 7000
 
 [curse_chain_1]
 spell = curse_chain
@@ -773,10 +773,8 @@ max = 5400
 [curse_sigil_chains_2]
 spell = curse_sigil_chains
 kind = applyAura
-aura = speedDown
+aura = stun
 targets.shape = target
-min = 70
-max = 70
 
 [curse_blade_1]
 spell = curse_blade
@@ -796,16 +794,16 @@ perComboPoint = 2200
 spell = curse_hex
 kind = schoolDamage
 targets.shape = target
-min = 10500
-max = 10500
+min = 11500
+max = 11500
 
 [curse_detonate_1]
 spell = curse_detonate
 kind = schoolDamage
 targets.shape = target
-min = 13000
-max = 13000
-perComboPoint = 6200
+min = 10000
+max = 10000
+perComboPoint = 7000
 
 [curse_circle_1]
 spell = curse_circle
@@ -1099,8 +1097,8 @@ max = 8000
 spell = curse_second_impact
 kind = schoolDamage
 targets.shape = target
-min = 2000
-max = 2000
+min = 1560
+max = 1560
 
 [living_weapon_frenzy_1]
 spell = living_weapon_frenzy
@@ -2084,3 +2082,86 @@ aura = aloft
 spell = psychic_float
 kind = applyAura
 aura = castsMoving
+
+[curse_doll_1]
+spell = curse_doll
+kind = schoolDamage
+targets.shape = target
+min = 8000
+max = 8000
+
+[curse_doll_2]
+spell = curse_doll
+kind = interruptCast
+targets.shape = target
+
+[curse_sparks_1]
+spell = curse_sparks
+kind = applyAura
+aura = counts
+
+[curse_tense_1]
+spell = curse_tense
+kind = applyAura
+aura = overrides
+triggerSpell = curse_early
+
+[curse_beat_1]
+spell = curse_beat
+kind = applyAura
+aura = overrides
+triggerSpell = curse_spark
+
+[curse_spark_1]
+spell = curse_spark
+kind = schoolDamage
+targets.shape = target
+min = 6000
+max = 6000
+
+[curse_early_1]
+spell = curse_early
+kind = applyAura
+aura = counts
+
+[curse_seven_1]
+spell = curse_seven
+kind = applyAura
+aura = weakPoint
+affects = curse_execute
+min = 30
+max = 30
+
+[curse_own_flesh_1]
+spell = curse_own_flesh
+kind = applyAura
+aura = strikesBack
+affects = curse_guard
+triggerSpell = curse_own_flesh_hit
+
+[curse_own_flesh_hit_1]
+spell = curse_own_flesh_hit
+kind = schoolDamage
+targets.shape = target
+min = 6000
+max = 6000
+
+[curse_small_circle_1]
+spell = curse_small_circle
+kind = applyAura
+aura = aloft
+
+[curse_marked_step_1]
+spell = curse_marked_step
+kind = displace
+direction = towardTarget
+travelSpeed = 240
+
+[curse_two_chains_1]
+spell = curse_two_chains
+kind = applyAura
+aura = modifierFlat
+property = maxUses
+affects = curse_chain
+min = 1
+max = 1

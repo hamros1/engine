@@ -45,3 +45,32 @@ unittest
         assert(length(there - server.unit(him).body_.position) > 20, text(delay, there, server.unit(him).body_.position));
     }
 }
+
+unittest // Hammering Swap's key changes places, however fast, also over 100 ms with loss. One press after a pause of 0.3 s is a feint.
+{
+    foreach (delay; [false, true])
+        foreach (every; [4, 6, 8, 10, 18])
+        {
+            auto pair = new Pair(delay, mind, melee, 8, "free", battleSeed: 3);
+            const wait = delay ? 25 : 3;
+            pair.run(wait);
+            void tap(Key key)
+            {
+                pair.key(0, key);
+                pair.key(0, key, false);
+            }
+            const server = pair.matches.stateOf(pair.connections[0].client.welcome.session);
+            const me = pair.connections[0].view.own;
+            const before = server.unit(me).body_.position;
+            tap(Key.tab);
+            pair.run(wait);
+            const feints = every == 18;
+            foreach (_; 0 .. feints ? 2 : 24 / every)
+            {
+                tap(Key.digit0);
+                pair.run(every);
+            }
+            pair.run(40 + 2 * wait);
+            assert((length(server.unit(me).body_.position - before) > 5) == !feints, text(delay, " ", every, " ", server.unit(me).body_.position, before));
+        }
+}

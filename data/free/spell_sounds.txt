@@ -1118,3 +1118,28 @@ sound = sprint
 spell = psychic_float
 moment = launch
 sound = evasion
+
+[curse_doll_launch]
+spell = curse_doll
+moment = launch
+sound = swing
+
+[curse_doll_land]
+spell = curse_doll
+moment = land
+sound = kidney_shot
+
+[curse_spark_land]
+spell = curse_spark
+moment = land
+sound = magic1
+
+[curse_small_circle_launch]
+spell = curse_small_circle
+moment = launch
+sound = evasion
+
+[curse_marked_step_launch]
+spell = curse_marked_step
+moment = launch
+sound = sprint

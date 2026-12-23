@@ -48,8 +48,8 @@ package void check(const Rules rules)
                 text("stat_conversions: ", row.from, " cannot lead to ", row.to, ", which is not in a later layer"));
         foreach (ref spell; tables.spells)
         {
-            require(!spell.marks && !spell.gainsPerMark && !spell.flags.has(SpellFlag.keepsMarks) || spell.marks && needsTarget(spell.id) && !spell.flags.has(SpellFlag.finisher) && !spell.projectileSpeed && !spell.castMs,
-                text("spell ", spell.id.value, " can only use up marks at once, on a target"));
+            require(!spell.marks && !spell.gainsPerMark && !spell.flags.has(SpellFlag.keepsMarks) || spell.marks && needsTarget(spell.id) && !spell.flags.has(SpellFlag.finisher) && !spell.projectileSpeed && !spell.holdMs,
+                text("spell ", spell.id.value, " can only use up marks at its launch, on a target, without a missile"));
             require(spell.minRange >= 0 && spell.minRange <= spell.range &&
                 (!spell.minRange || spell.flags.has(SpellFlag.centreRange)) &&
                 !(spell.flags.has(SpellFlag.centreRange) && spell.flags.has(SpellFlag.meleeRange)),
@@ -62,6 +62,8 @@ package void check(const Rules rules)
             require(!spell.feintMs || spell.castMs && !spell.holdMs && spell.feintMs < spell.cooldownMs, text("spell ", spell.id.value, " needs a cast to feint in, and a feint costs less time"));
             require(!spell.castMs || spell.globalCooldownMs, text("spell ", spell.id.value, " needs a global cooldown: stopping its cast ends the one that runs"));
             require(!spell.holdMs || spell.castMs, text("spell ", spell.id.value, " needs a wind-up before it can be held"));
+            require(!spell.flags.has(SpellFlag.tooEarly) || spell.formOf && !isHarmful(spell.id), text("spell ", spell.id.value, " is no form of a button, or does something"));
+            require(!spell.flags.has(SpellFlag.throughWalls) || needsTarget(spell.id) && !spell.projectileSpeed, text("spell ", spell.id.value, " looks for no target, or has a missile that a wall would stop"));
             require(!spell.flags.has(SpellFlag.ownCooldown) || spell.formOf, text("spell ", spell.id.value, " has no button to differ from"));
             require(!spell.flags.has(SpellFlag.leavesCost) || spell.cost && effectsOf(spell.id).canFind!(e => e.aura == AuraKind.burns && e.power == spell.power),
                 text("spell ", spell.id.value, " leaves its cost for an aura that burns it"));
@@ -164,6 +166,7 @@ package void check(const Rules rules)
             require(row.aura == AuraKind.counter ? row.targets.shape == Shape.caster && (row.triggerSpell ? !isHarmful(row.triggerSpell) : (row.aimedOnly || row.spendsPower) && !row.sendsBack)
                 && spell.durationMs && effectsOf(row.spell).all!(e => e.id == row.id || e.kind == EffectKind.removeMechanics && e.targets.shape == Shape.caster) && (!row.spendsPower || row.min >= 1 && powers[row.power].maximum) : !row.sendsBack && !row.aimedOnly && !row.spendsPower && !row.beyond, where ~ "a counter is alone on the caster, ends by itself and gives something");
             require(row.kind != EffectKind.swapPlaces || row.targets.shape == Shape.target && effectsOf(row.spell).length == 1, where ~ "swapPlaces is alone, with one enemy");
+            require(row.aura != AuraKind.weakPoint || row.targets.shape == Shape.caster && row.min > 0 && row.min < 100 && combat.earnedCritFactor, where ~ "a weak point is a part of all health, where critical hits are earned");
             require(row.aura != AuraKind.fends && row.aura != AuraKind.woundsFeed || row.targets.shape == Shape.caster && row.min > 0 && row.min <= 100, where ~ "a share or an amount for its own unit");
             require(row.aura != AuraKind.aloft && row.aura != AuraKind.castsMoving || row.targets.shape == Shape.caster, where ~ "is for the caster");
             require(!row.frontOnly || row.aura == AuraKind.absorb, where ~ "only a shield has a front");
@@ -195,7 +198,7 @@ package void check(const Rules rules)
             require(row.aura != AuraKind.periodicDamage && row.aura != AuraKind.periodicHeal || row.periodMs > 0 && spell.durationMs >= row.periodMs,
                 where ~ "needs a period no longer than the duration");
             const modifier = row.aura == AuraKind.modifierFlat || row.aura == AuraKind.modifierPercent;
-            require((modifier || row.kind == EffectKind.resetCooldown || row.kind == EffectKind.moveShield || row.kind == EffectKind.spendAura || row.aura == AuraKind.treatsFrozen || row.aura == AuraKind.uninterrupted || row.aura == AuraKind.stores || row.aura == AuraKind.forbids || row.aura == AuraKind.sure || row.aura == AuraKind.strikesBack) == (row.affects.length > 0)
+            require((modifier || row.kind == EffectKind.resetCooldown || row.kind == EffectKind.moveShield || row.kind == EffectKind.spendAura || row.aura == AuraKind.treatsFrozen || row.aura == AuraKind.uninterrupted || row.aura == AuraKind.stores || row.aura == AuraKind.forbids || row.aura == AuraKind.sure || row.aura == AuraKind.strikesBack || row.aura == AuraKind.weakPoint) == (row.affects.length > 0)
                 || modifier && row.property == SpellProperty.cooldown, where ~ "modifiers, resetCooldown, moveShield, spendAura, treatsFrozen, uninterrupted and forbids need affects");
             require(!row.atMaxStacks || spell.maxStacks > 1 && (modifier || row.kind == EffectKind.resetCooldown),
                 where ~ "atMaxStacks needs a stacking modifier or resetCooldown");

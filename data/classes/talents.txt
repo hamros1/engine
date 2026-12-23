@@ -167,3 +167,41 @@ id = 36
 class = psychic_caster
 row = movement
 spell = psychic_float
+
+# The curse user, melee
+
+[curse_melee_black_spark]
+id = 37
+class = curse_melee
+row = attack
+spell = curse_sparks
+
+[curse_melee_seven]
+id = 38
+class = curse_melee
+row = attack
+spell = curse_seven
+
+[curse_melee_small_circle]
+id = 39
+class = curse_melee
+row = defence
+spell = curse_small_circle
+
+[curse_melee_own_flesh]
+id = 40
+class = curse_melee
+row = defence
+spell = curse_own_flesh
+
+[curse_melee_marked_step]
+id = 41
+class = curse_melee
+row = movement
+spell = curse_marked_step
+
+[curse_melee_two_chains]
+id = 42
+class = curse_melee
+row = movement
+spell = curse_two_chains

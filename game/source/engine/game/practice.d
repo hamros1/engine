@@ -190,7 +190,7 @@ final class Practice
             {
                 const move = PracticeMoveDef(known.id, known.practice, known.order, current(world, unit, known.spell), known.when);
                 const spell = world.rules.spell(move.spell);
-                if (spell.castMs && (!anything || wary && breaksByStep(world.rules, move.spell)) || !fits(world, unit, enemy, seen, move, known.spell, gap, answers))
+                if (spell.flags.has(SpellFlag.tooEarly) || spell.castMs && (!anything || wary && breaksByStep(world.rules, move.spell)) || !fits(world, unit, enemy, seen, move, known.spell, gap, answers))
                     continue;
                 MoveInput travel;
                 if (auto effect = world.rules.displacement(move.spell))

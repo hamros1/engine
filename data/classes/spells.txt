@@ -621,31 +621,38 @@ defense = melee
 globalCooldownMs = 1000
 flags = meleeRange, facesTarget, startsAttack
 leapsFrom = 8
+openFactor = 1
 
 [curse_execute]
 id = 131
+tags = curse_execute
 schools = shadow
 defense = melee
 power = spite
 marks = 5
 gainsPerMark = 15
 globalCooldownMs = 1000
-cooldownMs = 6000
-flags = meleeRange, facesTarget, startsAttack
+cooldownMs = 10000
+castMs = 800
+flags = meleeRange, facesTarget, startsAttack, silenceable
+openFactor = 2
 
 [curse_chain]
 id = 132
-tags = curse_marking
+tags = curse_marking, curse_chain
 schools = shadow
 defense = magic
 globalCooldownMs = 1000
-cooldownMs = 20000
+maxUses = 1  # A cooldown that a talent can store twice
+rechargeMs = 20000
 minRange = 8
 range = 25
 flags = facesTarget, centreRange
+openFactor = 1
 
 [curse_guard]
 id = 133
+tags = curse_guard
 schools = shadow
 globalCooldownMs = 0
 cooldownMs = 20000
@@ -656,6 +663,7 @@ id = 134
 tags = curse_marking
 schools = shadow
 defense = magic
+openFactor = 1
 
 [curse_sigil]
 id = 135
@@ -666,15 +674,17 @@ globalCooldownMs = 1200
 cooldownMs = 20000
 range = 25
 flags = facesTarget, silenceable
+openFactor = 1
 
 [curse_sigil_chains]
 id = 136
 tags = curse_marking
 schools = shadow
 defense = magic
-mechanic = snare
-durationMs = 3000
-dispel = magic
+mechanic = stun
+diminishing = stun
+durationMs = 2500
+openFactor = 1
 
 [curse_blade]
 id = 137
@@ -690,6 +700,7 @@ schools = shadow
 defense = magic
 marks = 5
 flags = keepsMarks
+openFactor = 1
 
 [curse_hex]
 id = 139
@@ -699,6 +710,7 @@ defense = magic
 globalCooldownMs = 1200
 range = 30
 flags = facesTarget, silenceable
+openFactor = 1
 
 [curse_detonate]
 id = 140
@@ -708,9 +720,13 @@ power = spite
 marks = 5
 gainsPerMark = 15
 globalCooldownMs = 1200
-cooldownMs = 6000
+cooldownMs = 10000
+castMs = 1000
+castBreaks = move
+movingShare = 50
 range = 30
 flags = facesTarget, silenceable
+openFactor = 2
 
 [curse_circle]
 id = 141
@@ -724,6 +740,7 @@ cooldownMs = 15000
 range = 30
 durationMs = 8000
 flags = silenceable
+openFactor = 1
 
 [curse_silence]
 id = 142
@@ -747,12 +764,14 @@ globalCooldownMs = 1200
 cooldownMs = 25000
 range = 30
 flags = facesTarget, silenceable
+openFactor = 1
 
 [curse_wreath_burn]
 id = 144
 tags = curse_marking
 schools = fire
 defense = magic
+openFactor = 1
 
 [curse_domain]
 id = 145
@@ -770,6 +789,7 @@ id = 146
 tags = curse_marking
 schools = shadow
 defense = magic
+openFactor = 1
 
 # The psychic. Ours
 
@@ -869,7 +889,6 @@ schools = arcane
 defense = magic
 
 # The curse user, healer. Ours
-openFactor = 1
 
 [curse_mend]
 id = 158
@@ -1063,6 +1082,7 @@ durationMs = 500
 id = 182
 schools = shadow
 defense = magic
+openFactor = 1
 
 [living_weapon_frenzy]
 id = 183
@@ -1089,6 +1109,7 @@ id = 188
 tags = curse_ruin
 schools = shadow
 defense = magic
+openFactor = 1
 
 [living_weapon_frenzy_shard]
 id = 189
@@ -1559,7 +1580,6 @@ flags = passive
 id = 245
 schools = physical
 range = 8  # From middle to middle. Who strikes from further away is not pricked
-openFactor = 1
 
 [living_weapon_half_monster]
 id = 246
@@ -1646,7 +1666,7 @@ id = 255
 schools = arcane
 defense = magic
 castMs = 500
-globalCooldownMs = 500  # as long as the clap, or stopping it would end the one of another ability
+globalCooldownMs = 700  # The least there is. Its own, or stopping the clap would end the one of another ability
 cooldownMs = 25000
 feintMs = 5000
 range = 25
@@ -1735,3 +1755,89 @@ schools = arcane
 globalCooldownMs = 0
 cooldownMs = 25000
 durationMs = 4000
+
+# The curse user, melee: PLANS section 22. All ours
+
+[curse_doll]  # Resonance, Jujutsu Kaisen. The interrupt is Kick 1766, its lock 3 s instead of 5
+id = 268
+schools = shadow
+defense = magic
+power = spite
+marks = 1
+gainsPerMark = 15
+globalCooldownMs = 0
+cooldownMs = 15000
+range = 40
+durationMs = 3000
+flags = throughWalls
+openFactor = 1
+
+[curse_sparks]  # Black Flash, Jujutsu Kaisen
+id = 269
+flags = passive
+
+[curse_tense]  # From the Cut to its Second Impact. Any press loses it
+id = 270
+schools = shadow
+durationMs = 500
+auraBreaks = casting
+
+[curse_beat]  # The moment itself
+id = 271
+schools = shadow
+durationMs = 300
+auraBreaks = casting
+
+[curse_spark]
+id = 272
+formOf = curse_cut
+tags = curse_marking
+schools = shadow
+defense = melee
+globalCooldownMs = 0
+flags = meleeRange, facesTarget, ownCooldown
+openFactor = 1
+
+[curse_early]
+id = 273
+formOf = curse_cut
+schools = shadow
+globalCooldownMs = 0
+durationMs = 400
+flags = ownCooldown, tooEarly
+
+[curse_seven]  # The ratio of seven to three, Jujutsu Kaisen
+id = 274
+flags = passive
+
+[curse_own_flesh]  # A nail into one's own arm, Jujutsu Kaisen
+id = 275
+flags = passive
+
+[curse_own_flesh_hit]
+id = 276
+schools = shadow
+defense = magic
+range = 40
+openFactor = 1
+
+[curse_small_circle]  # Simple Domain, Jujutsu Kaisen
+id = 277
+schools = shadow
+globalCooldownMs = 0
+cooldownMs = 25000
+durationMs = 4000
+
+[curse_marked_step]  # The Flying Thunder God, Naruto
+id = 278
+schools = shadow
+marks = 1
+globalCooldownMs = 0
+cooldownMs = 20000
+minRange = 5
+range = 30
+flags = facesTarget, centreRange, keepsMarks
+
+[curse_two_chains]
+id = 279
+flags = passive

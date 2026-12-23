@@ -149,20 +149,20 @@ private bool isEvaded(CastFailure reason) pure nothrow @nogc @safe
 
 /// A press of the button whose spell is held lets it go, as soon as its wind-up is over. One in the cast of a spell with a feint makes it one,
 /// and nobody else is told before the end. Is that what this press was?
-/// The first moments do not count: whoever hammers the key wants the cast, not its end.
+/// A held cast takes no second press in its first moments. For a feint the player's own client leaves out a hammered key: only it knows the time between two presses.
 package bool letsGo(const World world, ref Unit caster, SpellId pressed) @safe
 {
-    enum uint early = 300, claps = 150;     // ours, ms
+    enum uint early = 300;                  // ours, ms
     if (!caster.isCasting || !world.rules.exists(pressed))
         return false;
     const feints = world.rules.spell(caster.cast_.spell).feintMs > 0;
     if (!caster.cast_.ripe.number && !feints
         || baseOf(world.rules.spell(pressed)) != baseOf(world.rules.spell(caster.cast_.spell)))
         return false;
-    // Each press that comes too soon after the last one starts the time again: only one after a pause is a feint.
-    if (world.now >= max(caster.cast_.begins, feints ? caster.cast_.pressed : Tick.init) + fromMs(feints ? claps : early))
-        (feints ? caster.cast_.feint : caster.cast_.letGo) = true;
-    caster.cast_.pressed = world.now;
+    if (feints)
+        caster.cast_.feint = true;
+    else if (world.now >= caster.cast_.begins + fromMs(early))
+        caster.cast_.letGo = true;
     return true;
 }
 
@@ -230,7 +230,7 @@ CastFailure whyNot(const World world, const ref Unit caster, SpellId id, UnitId 
             return CastFailure.outOfRange;
         if (spell.flags.has(SpellFlag.facesTarget) && !faces(caster, target, world.rules.combat.castArc))
             return CastFailure.notFacing;
-        if (!(finishing && caster.cast_.locked) && !isClear(world, caster, target))
+        if (!(finishing && caster.cast_.locked) && !spell.flags.has(SpellFlag.throughWalls) && !isClear(world, caster, target))
             return CastFailure.notInSight;
         if (spell.flags.has(SpellFlag.finisher) && caster.comboTarget != targetId)
             return CastFailure.needsComboPoints;

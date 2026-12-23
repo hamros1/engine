@@ -103,3 +103,9 @@ spell = psychic_moon_fall
 colour = 130, 80, 255
 walls = 2
 height = 1.2
+
+[curse_small_circle]
+spell = curse_small_circle
+colour = 120, 200, 255
+walls = 1
+height = 1.4

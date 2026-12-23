@@ -254,6 +254,7 @@ impact = cut_impact
 
 [curse_execute]
 spell = curse_execute
+aim = execute_aim
 launch = execute_launch
 impact = execute_impact
 
@@ -277,6 +278,7 @@ impact = seal_impact
 [curse_sigil_chains]
 spell = curse_sigil_chains
 impact = chain_impact
+state = seal_hold
 
 [curse_blade]
 spell = curse_blade
@@ -293,6 +295,7 @@ impact = hex_impact
 
 [curse_detonate]
 spell = curse_detonate
+aim = detonate_aim
 impact = detonate_impact
 
 [curse_circle]
@@ -520,16 +523,6 @@ spell = full_release
 class = psychic_support
 state = release_psychic
 
-[release_curse_melee]
-spell = full_release
-class = curse_melee
-state = release_curse
-
-[release_curse_caster]
-spell = full_release
-class = curse_caster
-state = release_curse
-
 [release_curse_healer]
 spell = full_release
 class = curse_healer
@@ -540,6 +533,7 @@ spell = release_spent
 state = spent_state
 
 # The first four ideas from anime. Ours
+
 [living_weapon_stored_blows]
 spell = living_weapon_stored_blows
 state = stored_state
@@ -811,3 +805,36 @@ launch = blink_launch
 [psychic_float]
 spell = psychic_float
 state = float_state
+
+[curse_doll]
+spell = curse_doll
+launch = doll_launch
+impact = doll_impact
+
+[curse_tense]
+spell = curse_tense
+state = tense_state
+
+[curse_beat]
+spell = curse_beat
+state = beat_state
+
+[curse_spark]
+spell = curse_spark
+impact = black_spark_impact
+
+[curse_early]
+spell = curse_early
+state = early_state
+
+[curse_own_flesh_hit]
+spell = curse_own_flesh_hit
+impact = doll_impact
+
+[curse_small_circle]
+spell = curse_small_circle
+state = small_circle_state
+
+[curse_marked_step]
+spell = curse_marked_step
+launch = marked_step_launch

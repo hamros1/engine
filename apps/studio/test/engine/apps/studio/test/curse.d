@@ -2,6 +2,7 @@
 module engine.apps.studio.test.curse;
 
 import engine.apps.studio.test.livingweapon : duel, order, play, use;
+import engine.apps.studio.test.rows : castSteps;
 import engine.core.math : length, Vec3;
 import engine.game.auras : hasAura;
 import engine.game.cast_ : whyNot;
@@ -69,16 +70,16 @@ unittest // A mark hurts for 700 and 4% more every three seconds, and three of t
     assert(hits.length == 1 && abs(hits[0].amount - 2184) <= 1, text(hits));
 }
 
-unittest // Hex leaves one. Detonate deals 500 to 600 + 700 for each + 0.3 x 2984, and gives 15 Malice for each.
+unittest // Hex leaves one. Detonate deals 10,000 and 7,000 for each, and gives 15 Malice for each.
 {
     auto w = pair(hexer, melee, 10);
     play(w, 1, use(one, hex.value));
     assert(marks(w) == 1);
     brand(w, 3);
     w.unit(one).globalCooldownEnds = w.now;
-    const hits = play(w, 1, use(one, detonate.value)).filter!(h => h.spell == detonate).array;
+    const hits = play(w, castSteps(w, one, detonate) + 1, use(one, detonate.value)).filter!(h => h.spell == detonate).array;
     assert(hits.length == 1 && hits[0].outcome != Outcome.miss);
-    assert(hits[0].amount == 39_312, text(hits[0]));        // (13,000 + 4 x 6,200) x 1.04
+    assert(hits[0].amount == 39_520, text(hits[0]));        // (10,000 + 4 x 7,000) x 1.04
     assert(marks(w) == 0 && malice(w) == 63);               // 4 x 15, and 6% more with a Spirit of 6
 }
 
@@ -103,7 +104,7 @@ unittest // Execute needs a mark, and melee reach.
     auto w = pair(blader, caster, 3);
     assert(why(w, execute) == CastFailure.needsMarks);
     brand(w, 5);
-    const hits = play(w, 1, use(one, execute.value)).filter!(h => h.spell == execute).array;
+    const hits = play(w, castSteps(w, one, execute) + 1, use(one, execute.value)).filter!(h => h.spell == execute).array;
     assert(hits.length == 1 && (hits[0].amount == 0 || malice(w) == 75 && !marks(w)), text(hits));
 }
 
@@ -147,7 +148,7 @@ unittest // The chain brings the enemy to arm's length.
     assert(gap < 3 && marks(w) == 1, text(gap));
 }
 
-unittest // The seal: two seconds to walk out. Whoever stays is pulled to its middle, marked twice in all, and slowed.
+unittest // The seal: two seconds to walk out. Whoever stays is marked twice in all, and held where they stand.
 {
     foreach (stays; [true, false])
     {
@@ -160,7 +161,6 @@ unittest // The seal: two seconds to walk out. Whoever stays is pulled to its mi
         assert(w.zones.length == 1 && !has(w, two, chains));
         play(w, 40);
         assert(!w.zones.length && has(w, two, chains) == stays && marks(w) == 1 + stays);
-        assert((length(w.unit(two).body_.position - middle) < 0.5f) == stays, text(w.unit(two).body_.position, middle));
     }
 }
 
@@ -252,12 +252,12 @@ unittest // The computers use all of it, and every fight ends.
     bool[SpellId] used;
     foreach (own; [blader, hexer])
     foreach (other; [melee, caster, machine, wirer])
-    foreach (seed; 0 .. 5)
+    foreach (seed; 0 .. 8)
     {
         auto w = duel(own, seed + 1, other);
         w.unit(one).body_.position.x = -10;
         w.unit(two).body_.position.x = 10;
-        auto left = drill(w, seed * 2 + 1, one), right = drill(w, seed * 2 + 2);
+        auto left = drill(w, (own.value * 64 + other.value * 8 + seed) * 1_000_003, one), right = drill(w, seed * 2 + 2);
         int steps;
         while (w.unit(one).alive && w.unit(two).alive)
         {
@@ -271,6 +271,7 @@ unittest // The computers use all of it, and every fight ends.
         }
     }
     foreach (ref move; Content.named("../..", "free").load!LookTables.practiceMoves)
-        if (move.spell != domain)       // takes seven marks, and then a second and a half in peace
+        // Domain takes seven marks, and then a second and a half in peace. Marked Step is of the row that opens after 40 s, and few fights last so long.
+        if (move.spell != domain && move.spell != SpellId(278))
             assert(move.practice != 6 && move.practice != 7 || move.spell in used, text(move.spell));
 }
