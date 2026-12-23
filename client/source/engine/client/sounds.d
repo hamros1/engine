@@ -78,7 +78,8 @@ enum Struck : ubyte { flesh, chain, plate }
     @Ref!SoundDef SoundId sound;
 }
 
-enum SoundEvent : ubyte { pressSpell, pressAbility, select, selectFriend, deselect, miss, absorb, hurt, hurtCritical, die, step }
+enum SoundEvent : ubyte { pressSpell, pressAbility, select, selectFriend, deselect, miss, absorb, hurt, hurtCritical, die, step,
+    count, fight, win, lose }     /// with what the banner says
 
 @Table("event_sounds") struct EventSoundDef
 {
@@ -240,6 +241,9 @@ final class Sounds
     {
         add(soundOf(!somebody ? SoundEvent.deselect : hostile ? SoundEvent.select : SoundEvent.selectFriend), UnitId.init);
     }
+
+    /// With the words across the whole screen.
+    void said(SoundEvent event) { add(soundOf(event), UnitId.init); }
 
     void press(UnitId caster, SpellId spell)
     {

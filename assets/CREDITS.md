@@ -263,6 +263,9 @@ grey D8D8D0 on 141414. The colours are ours, close to those of the abilities' ef
 `alarm.wav` and `shutdown.wav` are ours, made by a few lines of code: a horn of the odd partials 1, 3, 5 and 7, each at one part in its number.
 The alarm changes between 880 and 660 Hz every quarter of a second for 2 s. The other falls from 420 Hz at a rate of 2.2 a second and fades at 1.6 a second over 1.4 s.
 
+`count.wav`, `fight.wav`, `victory.wav` and `defeat.wav` are ours, made by code in the same way: a drum is a sine of 46 to 88 Hz that begins 2.4 times as high
+and falls within a twentieth of a second, with a short click of noise. A gong has the partials 1, 1.48, 1.93, 2.55, 3.17 and 4.1. The victory adds four plucked notes, D, A, D and A.
+
 For the sixteen Step 4c cues, decode each source with FFmpeg using `-ac 1 -ar 48000 -f s16le`.
 Concatenate in the order above for Sprint and Vanish. For each result, scale signed samples by
 `32768 × 10^(-4/20) / max(abs(samples))`, round to the nearest integer and write a mono 48 kHz

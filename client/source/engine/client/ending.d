@@ -2,9 +2,9 @@
 module engine.client.ending;
 
 import engine.client.banner : Mood;
-import engine.client.hud : Hud;
 import engine.client.looks : Looks;
 import engine.client.recap : Recap;
+import engine.client.view.presentation : Presentation;
 import engine.game.events : GameEvent;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
@@ -20,17 +20,17 @@ package struct Ending
         recap.heard(world, own, looks, event);
     }
 
-    void observe(const World world, UnitId own, const Looks looks, Hud hud, float seconds)
+    void observe(const World world, UnitId own, Presentation shown, float seconds)
     {
         recap.watch(world, own);
         if (!recap.isOver)
             return;
         const before = over;
         over += seconds;
-        const view = recap.view(looks);
+        const view = recap.view(shown.looks);
         if (before < says && over >= says)
-            hud.banner.say(view.draw ? "NOBODY WINS" : view.won ? "VICTORY" : "DEFEAT", view.draw ? Mood.draw : view.won ? Mood.won : Mood.lost);
+            shown.say(view.draw ? "NOBODY WINS" : view.won ? "VICTORY" : "DEFEAT", view.draw ? Mood.draw : view.won ? Mood.won : Mood.lost);
         if (before < shows && over >= shows)
-            hud.showRecap(view);
+            shown.hud.showRecap(view);
     }
 }

@@ -1417,7 +1417,8 @@ A match began before the other one had loaded, ended with a small window, and ne
 
 The words on the screen are in `client/online.d` and `client/ending.d`, their look in `client/banner.d`. No new option, no new message.
 **After the review:** Escape opens the menu in the countdown and does not leave. One can choose a target in it. A match goes on for 30 s (`waitMs`) when nobody is left in it, so a lost line does not end a match against the computer. A talent chosen in the countdown counts from the word to fight.
-**Still missing:** no sound of its own for the countdown or the end, nobody poses after a victory, and how strong the computer is cannot be chosen.
+**Sounds** (added later that night): a drum for each number, a double drum and a gong for the word to fight, and one sound each for victory and defeat. Made by code, `event_sounds` in `data/free`. Nobody has listened to them yet.
+**Still missing:** nobody poses after a victory, and how strong the computer is cannot be chosen.
 
 **Ask:** Is 3 s right, or do you want time to choose talents first? Is 15 s alone too long? Does the banner hide something you want to see?
 

@@ -95,3 +95,19 @@ file = alarm.wav
 [shutdown]
 sound = shutdown
 file = shutdown.wav
+
+[count]
+sound = count
+file = count.wav
+
+[fight]
+sound = fight
+file = fight.wav
+
+[victory]
+sound = victory
+file = victory.wav
+
+[defeat]
+sound = defeat
+file = defeat.wav

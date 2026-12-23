@@ -423,7 +423,7 @@ final class Online
         {
             if (match.phase == MatchPhase.running)
             {
-                play.presentation.hud.banner.say("FIGHT!", Mood.fight);
+                play.presentation.say("FIGHT!", Mood.fight);
                 play.changed();                     // the server has not heard of the target yet
             }
             counts = double.nan;
@@ -431,7 +431,7 @@ final class Online
         }
         const left = cast(uint) ceil(max(1, match.startsInMs - (client.nowMs - counts)) / 1000);
         if (left < counted)
-            play.presentation.hud.banner.say(text(counted = left), Mood.count);
+            play.presentation.say(text(counted = left), Mood.count);
     }
 
     /// How many motions were shown that the server has not spoken about yet.

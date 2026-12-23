@@ -8,7 +8,8 @@ import engine.client.hud : Hud;
 import engine.client.input.controls : Controls;
 import engine.client.looks : Looks;
 import engine.client.models : Models;
-import engine.client.sounds : Cue, SoundingBody, Sounds, SoundTables;
+import engine.client.banner : Mood;
+import engine.client.sounds : Cue, SoundEvent, SoundingBody, Sounds, SoundTables;
 import engine.client.speaker : Speaker;
 import engine.client.view.airjumps : AirJumps, floorUnder;
 import engine.client.view.attachments : pointsOf;
@@ -146,6 +147,19 @@ final class Presentation
         if (request)
             visuals.leap(world, own, spell, target, feet(own), request);
         return request && visuals.press(own, spell, request);
+    }
+
+    /// Across the whole screen, with its sound.
+    void say(string words, Mood mood)
+    {
+        hud.banner.say(words, mood);
+        final switch (mood)
+        {
+            case Mood.count: return sounds.said(SoundEvent.count);
+            case Mood.fight: return sounds.said(SoundEvent.fight);
+            case Mood.won: return sounds.said(SoundEvent.win);
+            case Mood.lost, Mood.draw: return sounds.said(SoundEvent.lose);
+        }
     }
 
     void refused(uint request)

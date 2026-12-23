@@ -72,3 +72,15 @@ gain = 0.3
 
 [shutdown]
 gain = 0.4
+
+[count]
+gain = 0.6
+
+[fight]
+gain = 0.7
+
+[victory]
+gain = 0.55
+
+[defeat]
+gain = 0.65

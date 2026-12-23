@@ -27,3 +27,19 @@ sound = magic1
 [absorb]
 event = absorb
 sound = swing
+
+[count]
+event = count
+sound = count
+
+[fight]
+event = fight
+sound = fight
+
+[win]
+event = win
+sound = victory
+
+[lose]
+event = lose
+sound = defeat

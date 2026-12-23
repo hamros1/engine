@@ -9,7 +9,8 @@ import engine.game.unit : Medium;
 import engine.core.input : InputEvent, Key, MouseButton;
 import engine.core.math : length, Vec3;
 import engine.game.collision : CollisionMap;
-import engine.game.defs : ModeId;
+import engine.client.sounds : Cue, SoundEvent;
+import engine.game.defs : ClassId, ModeId;
 import engine.game.mapdata : buildCollision, MapTables, standingAt;
 import engine.protocol.messages : UnitKind;
 import engine.scene.frame : Camera;
@@ -112,7 +113,17 @@ unittest // A match counts down: 3, 2, 1 across the screen, nobody moves until t
 {
     foreach (slow; [false, true])
     {
-        auto pair = new Pair(slow, countdown: true);        // 40 steps have gone by
+        auto pair = new Pair(slow, ClassId(3), ClassId(4), 32, "free", countdown: true);        // 40 steps have gone by
+        uint counts, fights;
+        const heard = Content.named("../..", "free").load!LookTables.eventSounds;
+        pair.windows[0].listen = (const Cue[] cues) {
+            foreach (ref cue; cues)
+                foreach (ref row; heard)
+                {
+                    counts += row.event == SoundEvent.count && row.sound == cue.sound;
+                    fights += row.event == SoundEvent.fight && row.sound == cue.sound;
+                }
+        };
         auto one = pair.connections[0];
         auto banner = &pair.windows[0].display.banner;
         const server = pair.matches.stateOf(one.client.welcome.session);
@@ -147,6 +158,7 @@ unittest // A match counts down: 3, 2, 1 across the screen, nobody moves until t
             assert(late >= 0 && late <= (slow ? 20 : 8), text(slow, late));
         }
         assert(said[$ - 1] == "FIGHT!" && said[$ - 2] == "1" && said[$ - 3] == "2", text(said));
+        assert(fights == 1 && counts >= 2 && counts <= 3, text(counts, fights));     // the first number came during those 40 steps
         assert(length(one.client.world.own.shown - start) > 5);
         assert(length(server.unit(one.view.own).body_.position - one.client.world.own.shown) < 3);
     }

@@ -488,7 +488,7 @@ final class Play
     {
         clock += seconds;
         presentation.observe(actions.controls, facing);
-        ending.observe(world, own, presentation.looks, presentation.hud, seconds);
+        ending.observe(world, own, presentation, seconds);
         foreach (ref result; presentation.advance(seconds))
             notices ~= Notice(result);
     }
