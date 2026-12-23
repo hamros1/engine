@@ -126,7 +126,7 @@ schools = physical
 flags = passive
 
 [living_weapon_shard]  # Ice Lance 42914. Stored uses, recharge and the cost are ours.
-tags = living_weapon_shard
+tags = living_weapon_shard, living_weapon_one_shard
 id = 65
 maxUses = 3
 rechargeMs = 3000
@@ -973,6 +973,7 @@ durationMs = 10000
 
 [psychic_pulse]
 id = 163
+tags = psychic_pulse
 schools = arcane
 defense = magic
 power = pressure
@@ -1108,22 +1109,6 @@ schools = shadow
 defense = magic
 openFactor = 1
 
-[living_weapon_frenzy]
-id = 183
-schools = physical
-durationMs = 8000
-
-[living_weapon_frenzy_blade]
-id = 184
-schools = physical
-defense = melee
-openFactor = 1
-
-[machine_second_engine]
-id = 185
-schools = fire
-durationMs = 6000
-
 [psychic_training]
 id = 186
 flags = passive
@@ -1134,11 +1119,6 @@ tags = curse_ruin
 schools = shadow
 defense = magic
 openFactor = 1
-
-[living_weapon_frenzy_shard]
-id = 189
-schools = nature
-defense = magic
 
 # Vows, one or none for each player. Ours, agreed on 22 December 2026 (docs/PLANS.md, section 7).
 
@@ -2037,7 +2017,7 @@ flags = passive
 [living_weapon_feeding_shot]  # Shard with Feeding Shard
 id = 316
 formOf = living_weapon_shard
-tags = living_weapon_shard
+tags = living_weapon_shard, living_weapon_one_shard
 maxUses = 3
 rechargeMs = 3000
 schools = nature
@@ -2318,3 +2298,198 @@ countsAtLeast = 3
 globalCooldownMs = 1200
 range = 30
 flags = facesTarget, silenceable, usesAllPower, ownCooldown
+
+# Big procs for the other seven specs, agreed on 23 December 2026
+
+[living_weapon_own_will]  # Migi, Parasyte. As Slam! 46916
+id = 375
+schools = physical
+durationMs = 8000
+charges = 1
+
+[living_weapon_will_impale]
+id = 376
+formOf = living_weapon_impale
+tags = living_weapon_impale, living_weapon_form
+schools = physical
+defense = melee
+globalCooldownMs = 1000
+openFactor = 2
+flags = meleeRange, facesTarget, startsAttack, ownCooldown
+
+[living_weapon_will_reap]
+id = 377
+formOf = living_weapon_impale
+tags = living_weapon_impale, living_weapon_form
+schools = physical
+defense = melee
+globalCooldownMs = 1000
+openFactor = 2
+flags = needsSomebody, ownCooldown
+
+[living_weapon_will_bore]
+id = 378
+formOf = living_weapon_impale
+tags = living_weapon_impale, living_weapon_form
+schools = physical
+defense = melee
+globalCooldownMs = 1000
+openFactor = 2
+flags = meleeRange, facesTarget, startsAttack, ownCooldown
+
+[living_weapon_crystal_rain]  # Touka, Tokyo Ghoul. As Missile Barrage 44401
+id = 380
+schools = nature
+durationMs = 8000
+charges = 1
+
+[living_weapon_rain]
+id = 381
+formOf = living_weapon_shard
+tags = living_weapon_shard
+schools = nature
+defense = magic
+globalCooldownMs = 1200
+maxUses = 3
+rechargeMs = 3000
+takesUses = 0
+range = 30
+projectileSpeed = 38
+missiles = 5
+missileGapMs = 90
+flags = facesTarget, silenceable, ownCooldown
+openFactor = 1
+
+[living_weapon_healer_training]
+id = 379
+flags = passive
+
+[living_weapon_rebirth]  # Tsunade's Creation Rebirth, Naruto. As Glyph of Swiftmend 54824
+id = 382
+schools = nature
+durationMs = 8000
+charges = 1
+
+[living_weapon_rebirth_regrow]
+id = 383
+formOf = living_weapon_regrow
+schools = nature
+defense = magic
+globalCooldownMs = 1200
+range = 30
+flags = silenceable, ownCooldown
+
+[machine_chambered]  # The pile bunkers of Armored Trooper VOTOMS. As Slam! 46916
+id = 384
+schools = fire
+durationMs = 8000
+charges = 1
+
+[machine_chambered_bunker]
+id = 385
+formOf = machine_pile_bunker
+tags = machine_all
+schools = physical
+defense = melee
+power = heat
+gains = 20
+globalCooldownMs = 1000
+flags = meleeRange, facesTarget, startsAttack, silenceable, ownCooldown
+openFactor = 2
+
+[machine_caster_training]
+id = 386
+flags = passive
+
+[machine_zero_day]  # Hacking a mind, Ghost in the Shell. As Shadow Trance 17941
+id = 387
+schools = arcane
+durationMs = 8000
+charges = 1
+
+[machine_zero_overload]
+id = 388
+formOf = machine_overload
+tags = machine_all, machine_spark, machine_zero_day
+schools = arcane
+defense = magic
+power = heat
+gains = 20
+globalCooldownMs = 1200
+range = 30
+flags = facesTarget, silenceable, ownCooldown
+openFactor = 1
+
+[machine_zero_burst]  # What the Virus does, which stays
+id = 389
+schools = arcane
+defense = magic
+openFactor = 1
+
+[machine_counter_hack]  # The attack barriers of Ghost in the Shell. As Backlash 34939
+id = 390
+schools = holy
+durationMs = 8000
+charges = 1
+
+[machine_counter_flash]
+id = 391
+formOf = machine_flash
+tags = machine_all
+schools = holy
+defense = magic
+power = heat
+gains = 10
+globalCooldownMs = 1200
+durationMs = 4000
+dispel = magic
+flags = ownCooldown
+
+[curse_healer_training]
+id = 392
+flags = passive
+
+[curse_reversal]  # The reversed curse technique, Jujutsu Kaisen. As Surge of Light 33151
+id = 393
+schools = shadow
+durationMs = 8000
+charges = 1
+
+[curse_reversal_mend]
+id = 394
+formOf = curse_mend
+schools = shadow
+defense = magic
+power = spite
+gains = 10
+globalCooldownMs = 1200
+range = 30
+flags = silenceable, ownCooldown
+
+[psychic_support_training]
+id = 395
+flags = passive
+
+[psychic_full_reflection]  # Accelerator, A Certain Magical Index. As Sword and Board 50227
+id = 396
+schools = arcane
+durationMs = 8000
+charges = 1
+
+[psychic_full_push]
+id = 397
+formOf = psychic_push
+schools = arcane
+defense = magic
+power = pressure
+gains = 10
+globalCooldownMs = 1200
+range = 25
+flags = facesTarget, silenceable, ownCooldown
+openFactor = 1
+
+[psychic_overflow_hit]  # Away from the psychic, who may be running
+id = 398
+schools = arcane
+defense = magic
+openFactor = 1

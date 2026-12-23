@@ -167,7 +167,7 @@ enum DispelType : ubyte { none, magic, poison }
     ubyte maxUses;
     uint rechargeMs;
     ubyte takesUses = 1;        /// ours, with maxUses: so many at once. None: a form that comes on top of its button's store
-    ubyte missiles;             /// ours: so many are shared evenly among all whom it reaches, and a wall stops each
+    ubyte missiles;             /// ours: so many are shared evenly among all whom it reaches, or all fly at its target. A wall stops each
     uint missileGapMs;          /// between one and the next
     float spreadRadius = 0;
     float range = 0;
@@ -340,6 +340,7 @@ struct TargetRule
     float mostOnSelf = 0;       /// ours, turnBack: no more than this on the caster
     float perAura = 0;          /// ours, heal: so much more for each stack of the caster's aura with a tag in affects
     uint catchMs;               /// ours, absorb: put up so shortly before a direct hit, its spell is ready again
+    @Optional @Ref!SpellDef SpellId insteadOf;  /// ours, overrides: only while that spell is on the button, and then before all others
     uint graceMs;               /// ours, gathers, noSteps and noUse: so long after it begins nothing breaks it and nobody can take it
     uint periodMs;
     /// What it sets off: periodicTrigger in every period. Ours: awayFromCaster when a wall stops the thrown one, tether when it snaps, counter when it is used up.
@@ -368,7 +369,7 @@ enum Doing : ubyte { anything, moving, standing, winding }
     @Key @Numbered uint id;
     @Ref!SpellDef SpellId spell;        /// the aura
     @Ref!SpellDef SpellId trigger;
-    @Optional @Ref!SpellDef SpellId requiresAura;   /// spell: only on a target with this aura of the unit. periodic: when this aura of the unit hurts somebody
+    @Optional @Ref!SpellDef SpellId requiresAura;   /// spell: only on a target with this aura of the unit. periodic: when this aura of the unit hurts or heals somebody
     Flags!ProcOn on;                    /// when one of these lands
     @Ref!SpellTagDef @Optional @MaxLength(16) TagId[] tags;     /// spell, broken: only one with any of these
     bool fromTriggered;                 /// also when that spell was itself triggered

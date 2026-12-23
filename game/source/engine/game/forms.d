@@ -26,7 +26,14 @@ private bool isButton(const Rules rules, SpellId id, SpellId base) pure
     return id == base || rules.spell(id).formOf == base;
 }
 
-/// What the button of this spell is for the unit now. The form that needs the most power wins, and of several the one that came last.
+/// Which form wins of those that need as much power: what lasts loses to what lights the button up once, and that to a short state,
+/// such as what follows the button itself. Never the order of the auras alone, which a client does not know.
+private uint rankOf(const ref SpellDef from) pure nothrow @nogc
+{
+    return from.charges ? 1 : from.durationMs ? 2 : 0;
+}
+
+/// What the button of this spell is for the unit now. The form that needs the most power wins, then the higher rank, then the later spell.
 /// An aura can also lead back to the button's first spell.
 SpellId current(const World world, const ref Unit unit, SpellId id)
 {
@@ -36,17 +43,25 @@ SpellId current(const World world, const ref Unit unit, SpellId id)
     const base = baseOf(rules.spell(id));
     const whole = unit.powers[rules.class_(unit.class_).power].whole;
     SpellId best = base;
-    uint from;
+    long[3] highest = -1;
     foreach (ref aura; unit.auras)
         foreach (ref effect; aura.effects)
         {
             const def = rules.effect(effect.def);
-            if (def.aura == AuraKind.overrides && whole >= def.needsPower && def.needsPower >= from && isButton(rules, def.triggerSpell, base))
+            if (def.aura != AuraKind.overrides || def.insteadOf || whole < def.needsPower || !isButton(rules, def.triggerSpell, base))
+                continue;
+            const rank = rankOf(rules.spell(aura.spell));
+            const long[3] mine = [def.needsPower, rank, rank ? aura.spell.value : 0];     // passives lie in the same order everywhere
+            if (mine[] >= highest[])
             {
                 best = def.triggerSpell;
-                from = def.needsPower;
+                highest = mine;
             }
         }
+    foreach (ref aura; unit.auras)
+        foreach (ref effect; aura.effects)
+            if (rules.effect(effect.def).insteadOf == best)
+                return rules.effect(effect.def).triggerSpell;
     return best;
 }
 

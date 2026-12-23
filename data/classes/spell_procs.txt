@@ -94,42 +94,6 @@ on = expired
 trigger = curse_second_impact
 chance = 100
 
-[living_weapon_melee_frenzy]
-spell = living_weapon_melee_training
-on = spell
-tags = living_weapon_slash, living_weapon_quick
-trigger = living_weapon_frenzy
-chance = 5
-
-[living_weapon_caster_frenzy]
-spell = living_weapon_caster_training
-on = spell
-tags = living_weapon_shard
-trigger = living_weapon_frenzy
-chance = 5
-
-[living_weapon_frenzy_blade]
-spell = living_weapon_frenzy
-on = spell
-tags = living_weapon_slash, living_weapon_quick
-trigger = living_weapon_frenzy_blade
-chance = 100
-
-[living_weapon_frenzy_shard]
-spell = living_weapon_frenzy
-on = spell
-tags = living_weapon_shard
-trigger = living_weapon_frenzy_shard
-chance = 100
-
-[machine_second_engine]
-spell = machine_training
-on = spell
-tags = machine_all
-trigger = machine_second_engine
-harmfulOnly = true
-chance = 5
-
 [curse_ruin]
 spell = curse_training
 on = spell
@@ -320,5 +284,75 @@ spell = psychic_training
 on = spell
 tags = psychic_debris
 trigger = psychic_second_meteor
+harmfulOnly = true
+chance = 25
+
+# Big procs for the other seven specs, agreed on 23 December 2026
+
+[living_weapon_own_will]
+spell = living_weapon_melee_training
+trigger = living_weapon_own_will
+on = spell
+tags = living_weapon_slash, living_weapon_quick
+chance = 15
+
+[living_weapon_crystal_rain]
+spell = living_weapon_caster_training
+trigger = living_weapon_crystal_rain
+on = spell
+tags = living_weapon_one_shard
+harmfulOnly = true
+chance = 15
+
+[living_weapon_rebirth]
+spell = living_weapon_healer_training
+trigger = living_weapon_rebirth
+on = periodic
+requiresAura = living_weapon_graft
+chance = 10
+
+[machine_chambered]
+spell = machine_melee_training
+trigger = machine_chambered
+on = spell
+tags = machine_strike
+harmfulOnly = true
+chance = 15
+
+[machine_zero_day]
+spell = machine_caster_training
+trigger = machine_zero_day
+on = periodic
+requiresAura = machine_virus
+chance = 25
+
+[machine_zero_burst]
+spell = machine_caster_training
+trigger = machine_zero_burst
+on = spell
+tags = machine_zero_day
+requiresAura = machine_virus
+harmfulOnly = true
+chance = 100
+
+[machine_counter_hack]
+spell = machine_caster_training
+trigger = machine_counter_hack
+on = struck
+chance = 25
+everyMs = 8000
+
+[curse_reversal]
+spell = curse_healer_training
+trigger = curse_reversal
+on = periodic
+requiresAura = curse_mark
+chance = 25
+
+[psychic_full_reflection]
+spell = psychic_support_training
+trigger = psychic_full_reflection
+on = spell
+tags = psychic_pulse
 harmfulOnly = true
 chance = 15

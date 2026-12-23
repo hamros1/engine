@@ -2,6 +2,7 @@
 module engine.game.rulecheck;
 
 import engine.game.defs;
+import engine.game.forms : baseOf;
 import engine.game.past : longestPastMs;
 import engine.game.rules : isSteered, Rules, RulesException;
 import std.algorithm : all, any, canFind, count;
@@ -80,8 +81,8 @@ package void check(const Rules rules)
             require(!spell.leapsFrom || spell.flags.has(SpellFlag.meleeRange) && !spell.castMs && !displacement(spell.id), text("spell ", spell.id.value, " can only leap to a neighbour, at once"));
             require(spell.movingShare >= 0 && spell.movingShare < 100 && (!spell.movingShare || spell.castMs && spell.castBreaks.has(CastBreak.move)),
                 text("spell ", spell.id.value, " needs a cast that a step breaks"));
-            require(spell.missiles ? spell.missiles > 1 && spell.missileGapMs && spell.projectileSpeed > 0 && effectsOf(spell.id).all!(e => e.targets.shape == Shape.circle)
-                : !spell.missileGapMs, text("spell ", spell.id.value, " needs several missiles that fly at everybody in a circle"));
+            require(spell.missiles ? spell.missiles > 1 && spell.missileGapMs && spell.projectileSpeed > 0 && (effectsOf(spell.id).all!(e => e.targets.shape == Shape.circle) || effectsOf(spell.id).all!(e => e.targets.shape == Shape.target))
+                : !spell.missileGapMs, text("spell ", spell.id.value, " needs several missiles that fly at everybody in a circle, or at one target"));
             require((spell.maxUses > 0) == (spell.rechargeMs > 0) && (spell.takesUses || spell.formOf) && (spell.takesUses == 1 || spell.takesUses <= spell.maxUses),
                 text("spell ", spell.id.value, " needs maxUses and rechargeMs together"));
             require(effectsOf(spell.id).length + procsOf(spell.id).length > 0 || zonesOf(spell.id).canFind!(z => z.hides || z.enemySpell || z.endSpell || z.softens || z.returns || z.touchSpell || z.friendSpell || z.echoSpell),
@@ -245,7 +246,7 @@ package void check(const Rules rules)
                 && !effectsOf(row.trigger).canFind!(e => e.kind == EffectKind.pull || e.kind == EffectKind.knockBack && !(row.on.has(ProcOn.broken) && !row.tags.length) || e.triggerSpell && e.aura != AuraKind.overrides && e.aura != AuraKind.noSteps && e.aura != AuraKind.noUse), where ~ "travel cannot be triggered");
             const hands = row.on.has(ProcOn.mainHand) || row.on.has(ProcOn.offHand);
             if (row.on.has(ProcOn.periodic) && row.requiresAura)
-                require(effectsOf(row.requiresAura).canFind!(e => e.aura == AuraKind.periodicDamage), where ~ "periodic needs an aura that hurts");
+                require(effectsOf(row.requiresAura).canFind!(e => e.aura == AuraKind.periodicDamage || e.aura == AuraKind.periodicHeal), where ~ "periodic needs an aura that hurts or heals");
             else if (row.on.has(ProcOn.periodic))
                 require(spell(row.trigger).maxUses && effectsOf(row.spell).canFind!(e => e.kind == EffectKind.restoreUse)
                     && effectsOf(row.spell).canFind!(e => e.aura == AuraKind.periodicDamage),
@@ -305,6 +306,9 @@ private void checkForms(const Rules rules)
             require(row.aura == AuraKind.overrides ? row.triggerSpell && row.targets.shape == Shape.caster && (rules.spell(row.triggerSpell).formOf || tables.spells.canFind!(s => s.formOf == row.triggerSpell))
                 : !row.triggerSpell || !rules.spell(row.triggerSpell).formOf || row.aura == AuraKind.opensWounds,
                 text("spell_effects of spell ", row.spell.value, ": overrides is an aura of its own unit that names what a button becomes"));
+        foreach (ref row; tables.effects)
+            require(!row.insteadOf || row.aura == AuraKind.overrides && !row.needsPower && baseOf(rules.spell(row.insteadOf)) == baseOf(rules.spell(row.triggerSpell)),
+                text("spell_effects of spell ", row.spell.value, ": insteadOf is another form of the same button"));
         foreach (ref row; tables.talents)
             require((row.laterMs > 0) == (row.laterSpell.value > 0) && (!row.laterSpell || isPassive(row.spell) && isPassive(row.laterSpell))
                 && !rules.spell(row.spell).formOf && talentRow(row.row).id && !tables.classSpells.canFind!(known => known.spell == row.spell && (!row.class_ || known.class_ == row.class_)),
@@ -357,7 +361,7 @@ private void checkZones(const Rules rules)
                 require(!set || !displacement(set) && !rules.spell(set).tags.length && !effectsOf(set).canFind!(e => e.targets.shape != Shape.target || e.triggerSpell),
                     where ~ "what a place sets off is for one enemy, and sets off nothing more");
             foreach (set; [row.endSpell, row.crossSpell, row.useSpell])
-                require(!set || !displacement(set) && !forcesTarget(set) && !effectsOf(set).canFind!(e => e.targets.shape != Shape.target || e.triggerSpell),
+                require(!set || !displacement(set) && (!forcesTarget(set) || set == row.endSpell && !row.pushSpeed && !row.pullSpeed) && !effectsOf(set).canFind!(e => e.targets.shape != Shape.target || e.triggerSpell),
                     where ~ "what a place does to somebody is for one enemy");
             if (stays)
                 continue;

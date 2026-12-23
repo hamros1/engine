@@ -15,7 +15,7 @@ import engine.game.rules : Rules;
 import engine.game.step : Command, step, StopAttack, UseSpell;
 import engine.game.unit;
 import engine.game.world : World;
-import std.algorithm : any, count, filter, map, sum;
+import std.algorithm : any, count, filter, map, max, sum;
 import std.array : array;
 import std.conv : text;
 import std.math : abs, PI;
@@ -264,6 +264,9 @@ unittest // Two against two between computers: they use what they have, and ever
         bool stands(int side) => w.units.any!(u => u.side == side && u.alive);
         while (stands(0) && stands(1))
         {
+            if (steps < 60 * 60)        // nobody falls so early: the last row of talents opens after 40 s, and Float waits for a slow
+                foreach (ref unit; w.units)
+                    unit.health = max(unit.health, 100_000);
             Command[] all;
             foreach (i, ref mind; minds)
             {

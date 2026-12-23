@@ -320,6 +320,8 @@ void updateAuras(World world, ref Unit unit) @safe
             {
                 import engine.game.heal : heal;
                 heal(world, aura.caster, unit, aura.spell, now_, Outcome.hit, true);
+                import engine.game.procs : runPeriodicProcs;
+                runPeriodicProcs(world, aura.caster, aura.spell, true);
                 continue;
             }
             const spell = world.rules.spell(aura.spell);
@@ -328,9 +330,9 @@ void updateAuras(World world, ref Unit unit) @safe
                 defense: spell.defense, periodic: true, ignoresArmour: spell.mechanic == Mechanic.bleed,
                 amount: now_,
             };
-            apply(world, hit);
+            const done = apply(world, hit);
             import engine.game.procs : runPeriodicProcs;
-            runPeriodicProcs(world, aura.caster, aura.spell);
+            runPeriodicProcs(world, aura.caster, aura.spell, done.lost + done.absorbed > 0);
         }
         if (index >= 0 && unit.auras[index].ends <= world.now)
             removeAura(world, unit, id, AuraEnd.expired);

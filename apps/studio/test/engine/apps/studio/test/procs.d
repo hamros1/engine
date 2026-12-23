@@ -11,17 +11,19 @@ import engine.game.events;
 import engine.game.forms : current;
 import engine.game.launch : trigger;
 import engine.game.marks : marksOn;
-import engine.game.step : StopAttack;
+import engine.game.movement : Move;
+import engine.game.step : step, StopAttack;
 import engine.game.unit;
 import engine.game.world : World;
 import std.algorithm : any, count, filter, map, sum;
 import std.array : array;
 import std.conv : text;
+import std.math : abs;
 
 private enum blader = ClassId(8), hexer = ClassId(9), mind = ClassId(10), helper = ClassId(11), melee = ClassId(3);
 private enum one = UnitId(1), two = UnitId(2);
 private enum mark = SpellId(129), cut = SpellId(130), execute = SpellId(131), guard = SpellId(133), hex = SpellId(139), debris = SpellId(147), wave = SpellId(152),
-    waveHit = SpellId(153), meteor = SpellId(250), fall = SpellId(251), dead = SpellId(350), line = SpellId(351), grudge = SpellId(364), grudgeGuard = SpellId(365),
+    waveHit = SpellId(398), meteor = SpellId(250), fall = SpellId(251), dead = SpellId(350), line = SpellId(351), grudge = SpellId(364), grudgeGuard = SpellId(365),
     point = SpellId(366), pointExecute = SpellId(367), resonance = SpellId(368), resonantHex = SpellId(369), resonantHit = SpellId(370), overflow = SpellId(371),
     overflowWave = SpellId(372), second = SpellId(373), again = SpellId(374);
 
@@ -151,7 +153,7 @@ unittest // Resonance: one tick of one's own marks in four, and only the caster'
     assert(marksOn(w, one, w.unit(two)) == 2 && !has(w, one, resonance) && w.unit(one).uses[hex].count == 0, text(marksOn(w, one, w.unit(two))));
 }
 
-unittest // Overflow: the Shockwave bursts three steps after the press, and throws whoever stands beside, but not the psychic.
+unittest // Overflow: the Shockwave bursts three steps after the press, and throws whoever stands beside, but not the psychic, not even one who runs.
 {
     auto w = ready(mind, overflow);
     w.unit(one).cooldowns ~= Cooldown(wave, w.now + fromMs(18_000));
@@ -162,7 +164,56 @@ unittest // Overflow: the Shockwave bursts three steps after the press, and thro
     assert(length(w.unit(two).body_.position - at) > 8 && length(w.unit(one).body_.position - at) < 0.01);
 }
 
-unittest // Second Meteor: one Debris in seven or so. As strong as with three pieces when there are none or two, and with all five it takes all five.
+unittest // Whoever runs with Overflow goes no further than without it.
+{
+    float[2] gone;
+    foreach (i, lit; [overflow, SpellId.init])
+    {
+        auto w = ready(mind, lit, 6);
+        const at = w.unit(one).body_.position;
+        play(w, 3, order(one, Move(Vec3(0, 1, 0), 0)), order(two, StopAttack()));
+        if (lit)
+            play(w, 1, use(one, wave.value));
+        else
+            play(w, 1);
+        play(w, 40);
+        gone[i] = length(w.unit(one).body_.position - at);
+    }
+    assert(gone[1] > 3 && abs(gone[0] - gone[1]) < 0.5, text(gone));
+}
+
+unittest // Sheathe is still the button while there are lines to open, in whatever order the auras lie. Death Point waits behind it.
+{
+    import engine.game.forms : current;
+    foreach (turned; [false, true])
+    {
+        auto w = ready(blader, SpellId.init);
+        trigger(w, w.unit(one), turned ? point : execute, turned ? one : two);
+        trigger(w, w.unit(one), turned ? execute : point, turned ? two : one);
+        assert(current(w, w.unit(one), execute) == SpellId(352), text(current(w, w.unit(one), execute)));
+        w.unit(one).auras = w.unit(one).auras.filter!(a => a.spell != execute).array;
+        assert(current(w, w.unit(one), execute) == pointExecute);
+    }
+}
+
+unittest // Marks on somebody whom nothing can hurt light nothing up.
+{
+    foreach (seed; 0 .. 30)
+    {
+        auto w = duel(hexer, seed + 1, melee);
+        trigger(w, w.unit(one), mark, two);
+        Aura cover = {spell: SpellId(290), caster: two, ends: Tick(100_000)};       // living_weapon_burrow, only what it puts on
+        foreach (ref effect; w.rules.effectsOf(cover.spell))
+            if (effect.aura == AuraKind.schoolImmunity)
+                cover.effects ~= AuraEffect(effect.id);
+        assert(cover.effects.length == 1);
+        w.unit(two).auras ~= cover;
+        play(w, 185, order(two, StopAttack()));
+        assert(!has(w, one, resonance));
+    }
+}
+
+unittest // Second Meteor: one Debris in four. As strong as with three pieces when there are none or two, and with all five it takes all five.
 {
     const force = 1 + ready(mind, SpellId.init).unit(one).stat(Stat.forceBonus) / 100;
     foreach (pieces, counted; [0: 3, 2: 3, 5: 5])
@@ -182,5 +233,5 @@ unittest // Second Meteor: one Debris in seven or so. As strong as with three pi
         play(w, 40, use(one, debris.value), order(two, StopAttack()));
         found += has(w, one, second);
     }
-    assert(found > 38 && found < 82, text(found));      // 60, and three times 7.1 to each side
+    assert(found > 74 && found < 126, text(found));     // 100, and three times 8.7 to each side
 }

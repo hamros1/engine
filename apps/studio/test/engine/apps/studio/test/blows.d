@@ -22,7 +22,7 @@ import std.sumtype : match;
 private enum weapon = ClassId(3), caster = ClassId(4), machine = ClassId(5), blader = ClassId(8);
 private enum one = UnitId(1), two = UnitId(2);
 private enum slash = SpellId(53), impale = SpellId(55), fed = SpellId(200), burst = SpellId(176), stack = SpellId(177),
-    frenzy = SpellId(183), frenzyBlade = SpellId(184), engine_ = SpellId(185), ruin = SpellId(188), strike = SpellId(94);
+    ruin = SpellId(188);
 
 private World pair(ClassId first, float gap, ClassId other = caster, ulong seed = 1)
 {
@@ -89,42 +89,6 @@ unittest // Whoever is rooted has only the normal reach.
     assert(whyNot(w, w.unit(two), slash, one, false) == CastFailure.none);
     trigger(w, w.unit(one), SpellId(78), two);
     assert(whyNot(w, w.unit(two), slash, one, false) == CastFailure.outOfRange);
-}
-
-unittest // Frenzy repeats a blow for 400 x 0.86752855 = 347, for eight seconds.
-{
-    auto w = pair(weapon, 3);
-    trigger(w, w.unit(one), frenzy, one);
-    int repeats;
-    foreach (i; 0 .. 4)
-    {
-        w.unit(one).globalCooldownEnds = w.now;
-        foreach (hit; play(w, 30, use(one, slash.value)).filter!(h => h.spell == frenzyBlade))
-        {
-            ++repeats;
-            assert(hit.amount == 3120, text(hit.amount));
-        }
-    }
-    assert(repeats >= 3, text(repeats));
-    play(w, 480 - 120 + 1, order(one, StopAttack()));
-    assert(!on(w, one, frenzy).length || on(w, one, frenzy)[0].ends > w.now);   // unless a lucky one began it anew
-}
-
-unittest // With the second engine a Strike heats nothing, and the machine runs 8.5 x 1.3 = 11.05 yards a second.
-{
-    foreach (lucky; [false, true])
-    {
-        auto w = pair(machine, 3, caster, 5);
-        if (lucky)
-            trigger(w, w.unit(one), engine_, one);
-        play(w, 1, use(one, strike.value));
-        const heat = w.unit(one).powers[Power.heat].whole;
-        assert(lucky ? !heat : heat == 14, text(heat));
-        if (!lucky)
-            continue;
-        import engine.game.space : limitsOf;
-        assert(abs(w.rules.movement.runSpeed * limitsOf(w, w.unit(one)).forward - 11.713f) < 0.01f);
-    }
 }
 
 unittest // One that comes during a cast has not made it faster, so it keeps its use.

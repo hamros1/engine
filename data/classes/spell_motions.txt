@@ -725,3 +725,54 @@ launch = strikeWhirl
 [psychic_meteor_again]
 spell = psychic_meteor_again
 launch = strikeSmash
+
+[living_weapon_will_impale]
+spell = living_weapon_will_impale
+launch = strikeDagger
+flinch = flinchCritical
+
+[living_weapon_will_reap]
+spell = living_weapon_will_reap
+launch = strikeWhirl
+flinch = flinchCritical
+
+[living_weapon_will_bore]
+spell = living_weapon_will_bore
+launch = strikeDagger
+flinch = flinchCritical
+
+[living_weapon_rain]
+spell = living_weapon_rain
+launch = castPalm
+flinch = flinchFighting
+
+[living_weapon_rebirth_regrow]
+spell = living_weapon_rebirth_regrow
+launch = pushBoth
+
+[machine_chambered_bunker]
+spell = machine_chambered_bunker
+launch = strikeSmash
+flinch = flinchThrown
+
+[machine_zero_overload]
+spell = machine_zero_overload
+launch = strikeDouble
+flinch = flinchCritical
+
+[machine_counter_flash]
+spell = machine_counter_flash
+launch = castBurst
+
+[curse_reversal_mend]
+spell = curse_reversal_mend
+launch = castPalm
+
+[psychic_full_push]
+spell = psychic_full_push
+launch = strikeShove
+flinch = flinchThrown
+
+[psychic_overflow_hit]
+spell = psychic_overflow_hit
+flinch = flinchThrown

@@ -164,9 +164,9 @@ spell = living_weapon_armour_gift
 class = living_weapon_healer
 spell = living_weapon_dash
 
-[living_weapon_healer_caster_training]
+[living_weapon_healer_training]
 class = living_weapon_healer
-spell = living_weapon_caster_training
+spell = living_weapon_healer_training
 
 [machine_caster_wire]
 class = machine_caster
@@ -479,3 +479,15 @@ spell = curse_melee_training
 [curse_caster_own_training]
 class = curse_caster
 spell = curse_caster_training
+
+[machine_caster_own_training]
+class = machine_caster
+spell = machine_caster_training
+
+[curse_healer_own_training]
+class = curse_healer
+spell = curse_healer_training
+
+[psychic_support_own_training]
+class = psychic_support
+spell = psychic_support_training

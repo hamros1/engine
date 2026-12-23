@@ -385,7 +385,7 @@ unittest // The spike follows the stun, the five coils the root.
 
 unittest // Full consumption scatters plates. An unused shield fades at its end instead.
 {
-    static auto plates(F)(F fight) => fight.visuals.ofSpells.count!(s => s.spell == harden);     // Frenzy can come by luck
+    static auto plates(F)(F fight) => fight.visuals.ofSpells.count!(s => s.spell == harden);
     foreach (hit; [false, true])
     {
         auto pair = new Pair(false, melee, caster, 3, "free");

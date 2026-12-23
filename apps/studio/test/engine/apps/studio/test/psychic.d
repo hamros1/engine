@@ -12,7 +12,7 @@ import engine.game.powers : gain;
 import engine.game.step : Command, step, StopAttack;
 import engine.game.unit;
 import engine.game.world : World;
-import std.algorithm : any, count, filter;
+import std.algorithm : any, count, filter, max;
 import std.array : array;
 import std.conv : text;
 import std.math : abs, PI;
@@ -170,6 +170,9 @@ unittest // The computer uses all of it, and every fight ends.
         int steps;
         while (w.unit(one).alive && w.unit(two).alive)
         {
+            if (steps < 40 * 60)        // nobody falls so early, so the last row of talents opens too
+                foreach (ref unit; w.units)
+                    unit.health = max(unit.health, 200_000);
             step(w, left.think(w, one, two).dup ~ right.think(w, two, one).dup);
             foreach (ref event; w.events)
             {

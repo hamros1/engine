@@ -28,6 +28,7 @@ private int blow(World w, uint spell, uint steps = 45, bool triggered = false)
     who.cooldowns = null;
     who.uses = null;
     who.globalCooldownEnds = w.now;
+    who.auras = who.auras.filter!(a => !w.rules.spell(a.spell).charges).array;      // nothing that luck has lit up
     if (w.rules.class_(who.class_).power == Power.growths)
         who.powers[Power.growths].parts = 4 * powerUnit;
     who.powers[Power.heat].parts = 0;       // or a Strike would become another blow

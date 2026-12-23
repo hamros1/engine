@@ -425,18 +425,6 @@ state = living_weapon_count_state
 spell = living_weapon_third
 impact = third_impact
 
-[living_weapon_frenzy]
-spell = living_weapon_frenzy
-state = frenzy_state
-
-[living_weapon_frenzy_blade]
-spell = living_weapon_frenzy_blade
-impact = frenzy_impact
-
-[living_weapon_frenzy_shard]
-spell = living_weapon_frenzy_shard
-impact = shard_impact
-
 [machine_count]
 spell = machine_count
 state = machine_count_state
@@ -444,10 +432,6 @@ state = machine_count_state
 [machine_third]
 spell = machine_third
 impact = machine_third_impact
-
-[machine_second_engine]
-spell = machine_second_engine
-state = engine_state
 
 [machine_sink]
 spell = machine_sink
@@ -939,6 +923,7 @@ state = beat_state
 spell = curse_grudge_guard
 state = guard_state
 broken = harden_broken
+launch = grudge_guard_launch
 
 [curse_death_point]
 spell = curse_death_point
@@ -946,8 +931,8 @@ state = beat_state
 
 [curse_point_execute]
 spell = curse_point_execute
-launch = execute_launch
-impact = execute_impact
+launch = point_launch
+impact = point_impact
 
 [curse_resonance]
 spell = curse_resonance
@@ -959,20 +944,110 @@ impact = hex_impact
 
 [curse_resonant_hit]
 spell = curse_resonant_hit
-impact = detonate_impact
+impact = resonant_impact
 
 [psychic_overflow]
 spell = psychic_overflow
-state = frenzy_state
+state = catch_state
 
 [psychic_overflow_wave]
 spell = psychic_overflow_wave
-launch = wave_launch
+launch = outburst_launch
 
 [psychic_second_meteor]
 spell = psychic_second_meteor
-state = frenzy_state
+state = catch_state
 
 [psychic_meteor_again]
 spell = psychic_meteor_again
 ground = meteor_place
+launch = second_meteor_launch
+
+[living_weapon_own_will]
+spell = living_weapon_own_will
+state = frenzy_state
+
+[living_weapon_will_impale]
+spell = living_weapon_will_impale
+launch = will_launch
+impact = impale_impact
+
+[living_weapon_will_reap]
+spell = living_weapon_will_reap
+launch = will_launch
+impact = reap_impact
+
+[living_weapon_will_bore]
+spell = living_weapon_will_bore
+launch = will_launch
+impact = bore_impact
+
+[living_weapon_crystal_rain]
+spell = living_weapon_crystal_rain
+state = frenzy_state
+
+[living_weapon_rain]
+spell = living_weapon_rain
+impact = rain_impact
+launch = rain_launch
+swarm = shard_flight
+
+[living_weapon_rebirth]
+spell = living_weapon_rebirth
+state = frenzy_state
+
+[living_weapon_rebirth_regrow]
+spell = living_weapon_rebirth_regrow
+impact = rebirth_impact
+
+[machine_chambered]
+spell = machine_chambered
+state = engine_state
+
+[machine_chambered_bunker]
+spell = machine_chambered_bunker
+impact = bunker_impact
+launch = chambered_launch
+
+[machine_zero_day]
+spell = machine_zero_day
+state = engine_state
+
+[machine_zero_overload]
+spell = machine_zero_overload
+impact = overload_impact
+launch = zero_launch
+
+[machine_zero_burst]
+spell = machine_zero_burst
+impact = zero_impact
+
+[machine_counter_hack]
+spell = machine_counter_hack
+state = engine_state
+
+[machine_counter_flash]
+spell = machine_counter_flash
+launch = counter_launch
+state = flash_state
+
+[curse_reversal]
+spell = curse_reversal
+state = beat_state
+
+[curse_reversal_mend]
+spell = curse_reversal_mend
+impact = reversal_impact
+
+[psychic_full_reflection]
+spell = psychic_full_reflection
+state = catch_state
+
+[psychic_full_push]
+spell = psychic_full_push
+impact = full_push_impact
+launch = full_push_launch
+
+[psychic_overflow_hit]
+spell = psychic_overflow_hit
+impact = wave_impact

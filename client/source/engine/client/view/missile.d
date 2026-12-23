@@ -39,7 +39,7 @@ package void retireOverdue(Strike[] previous, CastLaunched shot)
 package Missile[] swarmOf(const World world, CastLaunched done, const VisualTables tables)
 {
     const spell = world.rules.spell(done.spell);
-    const targets = spell.missiles ? reachedBy(world, world.unit(done.caster), spell) : null;
+    const targets = !spell.missiles ? null : world.rules.needsTarget(done.spell) ? [done.target] : reachedBy(world, world.unit(done.caster), spell);
     const kit = tables.find(done.spell).swarm;
     Missile[] all;
     if (targets.length && kit)

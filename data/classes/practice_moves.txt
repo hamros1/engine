@@ -915,3 +915,39 @@ practice = psychic_caster
 order = 17
 spell = psychic_meteor
 when = changed
+
+[melee_will]
+practice = living_weapon_melee
+order = 0
+spell = living_weapon_impale
+when = changed
+
+[caster_rain]
+practice = living_weapon_caster
+order = 0
+spell = living_weapon_shard
+when = changed
+
+[living_weapon_healer_rebirth]
+practice = living_weapon_healer
+order = 16
+spell = living_weapon_regrow
+when = changed
+
+[machine_melee_chambered]
+practice = machine_melee
+order = 16
+spell = machine_pile_bunker
+when = changed
+
+[machine_caster_zero_day]
+practice = machine_caster
+order = 0
+spell = machine_overload
+when = changed
+
+[psychic_support_reflection]
+practice = psychic_support
+order = 17
+spell = psychic_push
+when = changed

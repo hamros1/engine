@@ -581,18 +581,6 @@ spell = curse_second
 title = Second Impact
 picture = spiral-thrust-hex.rgba
 
-[living_weapon_frenzy]
-spell = living_weapon_frenzy
-title = Frenzy
-picture = ink-frenzy.rgba
-importance = 2
-
-[machine_second_engine]
-spell = machine_second_engine
-title = Second Engine
-picture = rocket-thruster-amber.rgba
-importance = 2
-
 [curse_ruin]
 spell = curse_ruin
 title = Ruin
@@ -1337,3 +1325,112 @@ importance = 2
 spell = psychic_meteor_again
 title = Meteor
 picture = meteor-impact-pale.rgba
+
+[living_weapon_own_will]
+spell = living_weapon_own_will
+title = Own Will
+picture = ink-surprise.rgba
+importance = 2
+
+[living_weapon_will_impale]
+spell = living_weapon_will_impale
+title = Impale
+picture = ink-impale.rgba
+
+[living_weapon_will_reap]
+spell = living_weapon_will_reap
+title = Reap
+picture = ink-reap.rgba
+
+[living_weapon_will_bore]
+spell = living_weapon_will_bore
+title = Bore
+picture = ink-bore.rgba
+
+[living_weapon_crystal_rain]
+spell = living_weapon_crystal_rain
+title = Crystal Rain
+picture = ink-shard.rgba
+importance = 2
+
+[living_weapon_rain]
+spell = living_weapon_rain
+title = Shard
+picture = ink-shard.rgba
+
+[living_weapon_rebirth]
+spell = living_weapon_rebirth
+title = Rebirth
+picture = ink-offered-arm.rgba
+importance = 2
+
+[living_weapon_rebirth_regrow]
+spell = living_weapon_rebirth_regrow
+title = Regrow
+picture = ink-offered-arm.rgba
+
+[machine_chambered]
+spell = machine_chambered
+title = Chambered
+picture = drill-amber.rgba
+importance = 2
+
+[machine_chambered_bunker]
+spell = machine_chambered_bunker
+title = Pile Bunker
+picture = drill-amber.rgba
+
+[machine_zero_day]
+spell = machine_zero_day
+title = Zero Day
+picture = power-lightning-volt.rgba
+importance = 2
+
+[machine_zero_burst]
+spell = machine_zero_burst
+title = Zero Day
+picture = power-lightning-volt.rgba
+
+[machine_zero_overload]
+spell = machine_zero_overload
+title = Overload
+picture = power-lightning-volt.rgba
+
+[machine_counter_hack]
+spell = machine_counter_hack
+title = Counter-hack
+picture = sun-radiations-volt.rgba
+importance = 2
+
+[machine_counter_flash]
+spell = machine_counter_flash
+title = Flash
+picture = sun-radiations-volt.rgba
+importance = 4
+
+[curse_reversal]
+spell = curse_reversal
+title = Reversal
+picture = sewing-needle-hex.rgba
+importance = 2
+
+[curse_reversal_mend]
+spell = curse_reversal_mend
+title = Mend
+picture = sewing-needle-hex.rgba
+
+[psychic_full_reflection]
+spell = psychic_full_reflection
+title = Full Reflection
+picture = wind-hole-pale.rgba
+importance = 2
+
+[psychic_full_push]
+spell = psychic_full_push
+title = Push
+picture = wind-hole-pale.rgba
+
+[psychic_overflow_hit]
+spell = psychic_overflow_hit
+title = Shockwave
+picture = concentric-crescents-pale.rgba

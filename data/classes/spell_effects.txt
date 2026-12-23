@@ -1138,38 +1138,6 @@ targets.shape = target
 min = 2000
 max = 2000
 
-[living_weapon_frenzy_1]
-spell = living_weapon_frenzy
-kind = applyAura
-aura = counts
-
-[living_weapon_frenzy_blade_1]
-spell = living_weapon_frenzy_blade
-kind = schoolDamage
-targets.shape = target
-min = 3000
-max = 3000
-
-[living_weapon_frenzy_shard_1]
-spell = living_weapon_frenzy_shard
-kind = schoolDamage
-targets.shape = target
-min = 5000
-max = 5000
-
-[machine_second_engine_1]
-spell = machine_second_engine
-kind = applyAura
-aura = speedUp
-min = 30
-max = 30
-
-[machine_second_engine_2]
-spell = machine_second_engine
-kind = applyAura
-aura = stillPower
-power = heat
-
 [curse_ruin_1]
 spell = curse_ruin
 kind = schoolDamage
@@ -2565,3 +2533,179 @@ kind = energize
 power = pressure
 min = 15
 max = 15
+
+# Big procs for the other seven specs, agreed on 23 December 2026
+
+[living_weapon_own_will_1]
+spell = living_weapon_own_will
+kind = applyAura
+aura = overrides
+triggerSpell = living_weapon_will_impale
+insteadOf = living_weapon_impale
+
+[living_weapon_own_will_2]
+spell = living_weapon_own_will
+kind = applyAura
+aura = overrides
+triggerSpell = living_weapon_will_reap
+insteadOf = living_weapon_reap
+
+[living_weapon_own_will_3]
+spell = living_weapon_own_will
+kind = applyAura
+aura = overrides
+triggerSpell = living_weapon_will_bore
+insteadOf = living_weapon_bore
+
+[living_weapon_will_impale_1]  # What Impale does with four Growths
+spell = living_weapon_will_impale
+kind = schoolDamage
+targets.shape = target
+min = 45000
+max = 45000
+direction = awayFromCaster
+travelDistance = 5
+travelSpeed = 30
+triggerSpell = living_weapon_wall_hit
+
+[living_weapon_will_reap_1]  # What Reap does with four Growths
+spell = living_weapon_will_reap
+kind = schoolDamage
+targets.shape = circle
+targets.radius = 10
+min = 30000
+max = 30000
+
+[living_weapon_will_bore_1]
+spell = living_weapon_will_bore
+kind = breakShields
+targets.shape = target
+
+[living_weapon_will_bore_2]  # What Bore does with four Growths, not held
+spell = living_weapon_will_bore
+kind = schoolDamage
+targets.shape = target
+min = 45000
+max = 45000
+
+[living_weapon_crystal_rain_1]
+spell = living_weapon_crystal_rain
+kind = applyAura
+aura = overrides
+triggerSpell = living_weapon_rain
+
+[living_weapon_rain_1]
+spell = living_weapon_rain
+kind = schoolDamage
+targets.shape = target
+min = 8000
+max = 8000
+
+[living_weapon_rebirth_1]
+spell = living_weapon_rebirth
+kind = applyAura
+aura = overrides
+triggerSpell = living_weapon_rebirth_regrow
+
+[living_weapon_rebirth_regrow_1]
+spell = living_weapon_rebirth_regrow
+kind = heal
+targets.shape = ally
+min = 30000
+max = 30000
+affects = living_weapon_graft
+perAura = 25000
+
+[machine_chambered_1]
+spell = machine_chambered
+kind = applyAura
+aura = overrides
+triggerSpell = machine_chambered_bunker
+
+[machine_chambered_bunker_1]
+spell = machine_chambered_bunker
+kind = breakShields
+targets.shape = target
+
+[machine_chambered_bunker_2]
+spell = machine_chambered_bunker
+kind = schoolDamage
+targets.shape = target
+min = 35000
+max = 35000
+
+[machine_zero_day_1]
+spell = machine_zero_day
+kind = applyAura
+aura = overrides
+triggerSpell = machine_zero_overload
+
+[machine_zero_overload_1]  # Twice an Overload
+spell = machine_zero_overload
+kind = schoolDamage
+targets.shape = target
+min = 32000
+max = 32000
+
+[machine_zero_burst_1]  # Twice its burst
+spell = machine_zero_burst
+kind = schoolDamage
+targets.shape = target
+min = 68000
+max = 68000
+
+[machine_counter_hack_1]
+spell = machine_counter_hack
+kind = applyAura
+aura = overrides
+triggerSpell = machine_counter_flash
+
+[machine_counter_flash_1]
+spell = machine_counter_flash
+kind = applyAura
+aura = blind
+targets.shape = circle
+targets.radius = 15
+targets.looking = true
+min = 8
+max = 8
+
+[curse_reversal_1]
+spell = curse_reversal
+kind = applyAura
+aura = overrides
+triggerSpell = curse_reversal_mend
+
+[curse_reversal_mend_1]  # Twice a Mend
+spell = curse_reversal_mend
+kind = heal
+targets.shape = ally
+min = 44000
+max = 44000
+
+[psychic_full_reflection_1]
+spell = psychic_full_reflection
+kind = applyAura
+aura = overrides
+triggerSpell = psychic_full_push
+
+[psychic_full_push_1]
+spell = psychic_full_push
+kind = schoolDamage
+targets.shape = target
+min = 40000
+max = 40000
+healsFriends = 100
+direction = awayFromCaster
+travelSpeed = 30
+travelDistance = 10
+
+[psychic_overflow_hit_1]
+spell = psychic_overflow_hit
+kind = schoolDamage
+targets.shape = target
+min = 15000
+max = 15000
+direction = awayFromCaster
+travelSpeed = 26
+travelDistance = 12

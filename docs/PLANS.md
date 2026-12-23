@@ -1889,3 +1889,37 @@ Each stays lit for 8 s. All numbers but Backlash's are ours. **Chosen while buil
 
 **Known:** between computers the curse melee now wins too often. Lower chances hardly change that (10% and 10%: 44 and 46). The user plays first, because a computer never misses a Black Spark. The psychic gains least; with 25% for Second Meteor it is 20 and 36.
 **New keys:** `struck` and `everyMs` of a proc, `requiresAura` for a periodic one, `countsAtLeast` of a spell ([GAMEPLAY.md](../GAMEPLAY.md)). Spells 362 to 374, tags 67 and 68.
+
+**After the review:** Sheathe stays on the button while there are lines to open, and Death Point waits behind it. Overflow throws enemies away from the psychic and never the psychic, through a hit of its own (`psychic_overflow_hit`, 398). Second Meteor is 25% now.
+
+## 36. Page: big procs for the other seven specs (agreed on 23 December 2026)
+
+The user: "Make sure all classes and specs get procs that do something big. It's what makes the play fun." While it was built: "Never nerf as a first solution. Always try giving the others new powers instead", and "Every class needs abilities that are heavy and obvious".
+
+| Proc | Who | When | What lights up for 8 s | Anime | WoW 3.3.5a |
+|---|---|---|---|---|---|
+| **Own Will** | Living weapon melee | Slash, Crack or Grind: 15% | Impale (45,000), Reap (30,000 to all) or Bore (45,000) at once, without using Growths. Twice as much on a stunned enemy | *Parasyte*: Migi | Slam! 46916 |
+| **Crystal Rain** | Living weapon caster | Shard: 15% | A free Shard that fires five of 8,000 | *Tokyo Ghoul*: Touka | Missile Barrage 44401 |
+| **Rebirth** | Living weapon healer | Each tick of Graft: 10% | Regrow at once, and the Grafts stay: up to 105,000 | *Naruto*: Creation Rebirth | Glyph of Swiftmend 54824 |
+| **Chambered** | Machine melee | Strike: 15% | Pile Bunker at once: 35,000, or 70,000 on a stunned enemy | *Armored Trooper VOTOMS* | Slam! 46916 |
+| **Zero Day** | Machine caster | Each time the Virus hurts: 25% | Overload at once and doubled, the Virus stays: 100,000 | *Ghost in the Shell* | Nightfall 18094 |
+| **Counter-hack** | Machine caster | A direct hit on you: 25%, at most every 8 s | Flash once more | *Ghost in the Shell*: attack barriers | Backlash 34939 |
+| **Reversal** | Curse healer | Each time the marks hurt: 25% | Mend at once and doubled, the Ward stays: 44,000 | *Jujutsu Kaisen*: reversed curse technique | Surge of Light 33151 |
+| **Full Reflection** | Psychic support | Pulse: 15% | Push with 40,000 | *A Certain Magical Index*: Accelerator | Sword and Board 50227 |
+
+All numbers but Counter-hack's are ours. **Removed:** Frenzy and Second Engine. **Chosen while building:** Full Reflection leaves what the Shield has kept for the ordinary Push. Crystal Rain counts as Shards, so it also readies Beam. The healer has a passive of its own and does not get the rain. Every lit button has its own picture: a black frame, a shake that everybody feels, cracks and debris.
+
+| Wins of 48 between computers, now | Against the living weapon's melee | Against the machine's melee | Damage a second |
+|---|---|---|---|
+| Living weapon melee | 22 | 42 | 15,200 to 17,700 |
+| Living weapon caster | 22 | 36 | 13,800 to 14,900 |
+| Living weapon healer | 20 | 36 | 2,400 to 2,800, fights of 129 to 152 s |
+| Machine melee | 5 | 24 | 12,900 to 14,200 |
+| Machine caster | 8 | 15 | 11,800 to 12,700 |
+| Curse melee | 34 | 46 | 16,700 to 19,500 |
+| Curse caster | 29 | 37 | 15,800 to 16,700 |
+| Curse healer | 17 | 37 | 4,200 to 5,700, 64 to 90 s |
+| Psychic caster | 16 | 30 | 12,800 to 13,500 |
+| Psychic support | 37 | 41 | 5,800 to 7,400, 53 to 73 s |
+
+**New key:** `insteadOf` of an `overrides` effect. Widened: `missiles` may all fly at one target, a `periodic` proc may ask for an aura that heals. Spells 375 to 398, tags 69 to 71.

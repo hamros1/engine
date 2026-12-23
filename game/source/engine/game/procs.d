@@ -111,7 +111,8 @@ double handChance(const ref SpellProcDef proc, const ref WeaponDef weapon) pure 
 }
 
 /// A periodic proc belongs to the ticking aura, even if its owner has since died. For one who has left there is none.
-void runPeriodicProcs(World world, UnitId caster, SpellId spell) @safe
+/// What answers on the caster needs a tick that did something, not one on somebody immune.
+void runPeriodicProcs(World world, UnitId caster, SpellId spell, bool didSomething) @safe
 {
     import engine.game.uses : restoreUse;
     if (!world.exists(caster))
@@ -121,7 +122,7 @@ void runPeriodicProcs(World world, UnitId caster, SpellId spell) @safe
             foreach (ref effect; world.rules.effectsOf(spell))
                 if (effect.kind == EffectKind.restoreUse)
                     restoreUse(world.unit(caster), world.rules.spell(proc.trigger));
-    if (!world.unit(caster).alive)
+    if (!didSomething || !world.unit(caster).alive)
         return;
     foreach (aura; world.unit(caster).auras.map!(aura => aura.spell).array)
         foreach (ref proc; world.rules.procsOf(aura))

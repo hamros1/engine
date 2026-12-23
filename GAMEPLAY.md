@@ -149,13 +149,6 @@ lands. A periodic proc belongs to the ticking aura. Its `restoreUse` effect give
 spell named by the proc's trigger. A `resetCooldown` effect clears matching tagged cooldowns on reaching
 the stack limit. These two general operations are approved under C7. Neither changes a school lock.
 
-### What lights a button up (ours, PLANS §35)
-
-- **`on = struck`:** an enemy's direct hit has cost the unit health or a part of its shield. After WoW's hits taken (`procFlags` 0x2a8 of Backlash 34939). What ticks does not count. The trigger is only for the unit itself.
-- **`everyMs`:** a `struck` proc does not happen again for so long. Backlash's text says 8 seconds. Only the server knows it, and a new round forgets it.
-- **`on = periodic` with `requiresAura`:** the unit's own aura of that kind has just hurt somebody. After Nightfall 18094. Without `requiresAura` it belongs to the ticking aura, as above.
-- **An aura with `charges` and `overrides`** turns a button into another form for one use: launching that form uses the charge up. The button glows meanwhile. With `ownCooldown` the form neither waits for the button's cooldown nor starts it.
-- **`countsAtLeast`,** with `usesAllPower`: as strong as with so many points when there are fewer, and usable with none.
 An `atMaxStacks` modifier has its listed amount once at the limit and zero below it. A cast records which
 such modifiers changed its cast time at the start. Only launch consumes those bonuses. A refresh keeps
 the same bonus, expiry followed by a new application does not.
@@ -163,6 +156,17 @@ the same bonus, expiry followed by a new application does not.
 An aura with `spreadRadius` moves on death to the nearest living ally in clear sight within that radius.
 Break ties by unit id. Each caster's copy keeps its caster and amounts, starts a new duration and tick
 schedule and replaces that caster's previous copy there. There is no hit roll.
+
+### What lights a button up (ours, PLANS §35)
+
+- **`on = struck`:** an enemy's direct hit has cost the unit health or a part of its shield. After Backlash 34939. That it answers to every kind of direct hit is ours. What ticks does not count. The trigger is only for the unit itself.
+- **`everyMs`:** a `struck` proc does not happen again for so long. Backlash's text says 8 seconds. Only the server knows it, and a new round forgets it.
+- **`on = periodic` with `requiresAura`:** the unit's own aura of that kind has just hurt or healed somebody; a tick on somebody immune does not count. After Nightfall 18094. Without `requiresAura` it belongs to the ticking aura, as above.
+- **An aura with `charges` and `overrides`** turns a button into another form for one use: launching that form uses the charge up. The button glows meanwhile. With `ownCooldown` the form neither waits for the button's cooldown nor starts it.
+- **`countsAtLeast`,** with `usesAllPower`: as strong as with so many points when there are fewer, and usable with none.
+- **Which form wins:** the one that needs the most power. Of those that need as much, a short state (Sheathe after Execute) wins over what is lit up, and that over what lasts. What is lit waits behind the state. The order of the auras decides nothing, because a client does not know it.
+- **`insteadOf`:** an `overrides` effect that counts only while the button is that spell, and then before all others. One aura can so light up each shape of a button.
+- **`missiles` at one target:** all fly at the target of the spell, `missileGapMs` apart.
 
 ## 4. A cast, step by step
 

@@ -30,7 +30,7 @@ private bool has(World w, UnitId who, SpellId spell) => w.unit(who).auras.any!(a
 
 private World ready(int points = 0, float apart = 3)
 {
-    auto w = duel(machine, 5, melee);      // no Second Engine with this seed
+    auto w = duel(machine, 5, melee);
     w.unit(two).body_.position.x = w.unit(one).body_.position.x + apart;
     assert(heat(w) == 0);
     if (points)

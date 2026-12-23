@@ -126,3 +126,12 @@ id = 67
 
 [psychic_debris]
 id = 68
+
+[living_weapon_one_shard]  # A Shard of the ordinary kind, that can bring on the rain
+id = 69
+
+[machine_zero_day]
+id = 70
+
+[psychic_pulse]
+id = 71

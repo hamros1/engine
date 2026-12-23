@@ -717,20 +717,10 @@ spell = living_weapon_third
 moment = land
 sound = kidney_shot
 
-[living_weapon_frenzy_launch]
-spell = living_weapon_frenzy
-moment = launch
-sound = magic1
-
 [machine_third_land]
 spell = machine_third
 moment = land
 sound = kidney_shot
-
-[machine_second_engine_launch]
-spell = machine_second_engine
-moment = launch
-sound = spell
 
 [machine_sink_launch]
 spell = machine_sink
@@ -1298,3 +1288,185 @@ sound = magic1
 spell = curse_command_broken
 moment = land
 sound = magic1
+
+# What lights a button up, and what it becomes
+
+[curse_grudge_guard_launch]
+spell = curse_grudge_guard
+moment = launch
+sound = evasion
+
+[curse_point_execute_launch]
+spell = curse_point_execute
+moment = launch
+sound = swing
+
+[curse_point_execute_land]
+spell = curse_point_execute
+moment = land
+sound = kidney_shot
+
+[curse_resonant_hex_launch]
+spell = curse_resonant_hex
+moment = launch
+sound = spell
+
+[psychic_overflow_wave_launch]
+spell = psychic_overflow_wave
+moment = launch
+sound = evasion
+
+[psychic_meteor_again_launch]
+spell = psychic_meteor_again
+moment = launch
+sound = magic1
+
+[curse_grudge_launch]
+spell = curse_grudge
+moment = launch
+sound = magic1
+
+[curse_death_point_launch]
+spell = curse_death_point
+moment = launch
+sound = magic1
+
+[curse_resonance_launch]
+spell = curse_resonance
+moment = launch
+sound = magic1
+
+[psychic_overflow_launch]
+spell = psychic_overflow
+moment = launch
+sound = magic1
+
+[psychic_second_meteor_launch]
+spell = psychic_second_meteor
+moment = launch
+sound = magic1
+
+[living_weapon_own_will_launch]
+spell = living_weapon_own_will
+moment = launch
+sound = magic1
+
+[living_weapon_will_impale_launch]
+spell = living_weapon_will_impale
+moment = launch
+sound = eviscerate
+
+[living_weapon_will_impale_land]
+spell = living_weapon_will_impale
+moment = land
+sound = sword_impact
+
+[living_weapon_will_reap_launch]
+spell = living_weapon_will_reap
+moment = launch
+sound = eviscerate
+
+[living_weapon_will_reap_land]
+spell = living_weapon_will_reap
+moment = land
+sound = sword_impact
+
+[living_weapon_will_bore_launch]
+spell = living_weapon_will_bore
+moment = launch
+sound = eviscerate
+
+[living_weapon_will_bore_land]
+spell = living_weapon_will_bore
+moment = land
+sound = kidney_shot
+
+[living_weapon_crystal_rain_launch]
+spell = living_weapon_crystal_rain
+moment = launch
+sound = magic1
+
+[living_weapon_rain_launch]
+spell = living_weapon_rain
+moment = launch
+sound = swing
+
+[living_weapon_rain_land]
+spell = living_weapon_rain
+moment = land
+sound = magic1
+
+[living_weapon_rebirth_launch]
+spell = living_weapon_rebirth
+moment = launch
+sound = magic1
+
+[living_weapon_rebirth_regrow_launch]
+spell = living_weapon_rebirth_regrow
+moment = launch
+sound = spell
+
+[living_weapon_rebirth_regrow_land]
+spell = living_weapon_rebirth_regrow
+moment = land
+sound = magic1
+
+[machine_chambered_launch]
+spell = machine_chambered
+moment = launch
+sound = magic1
+
+[machine_chambered_bunker_land]
+spell = machine_chambered_bunker
+moment = land
+sound = kidney_shot
+
+[machine_zero_day_launch]
+spell = machine_zero_day
+moment = launch
+sound = magic1
+
+[machine_zero_overload_launch]
+spell = machine_zero_overload
+moment = launch
+sound = spell
+
+[machine_zero_overload_land]
+spell = machine_zero_overload
+moment = land
+sound = magic1
+
+[machine_zero_burst_land]
+spell = machine_zero_burst
+moment = land
+sound = magic1
+
+[machine_counter_hack_launch]
+spell = machine_counter_hack
+moment = launch
+sound = magic1
+
+[machine_counter_flash_launch]
+spell = machine_counter_flash
+moment = launch
+sound = magic1
+
+[curse_reversal_launch]
+spell = curse_reversal
+moment = launch
+sound = magic1
+
+[psychic_full_reflection_launch]
+spell = psychic_full_reflection
+moment = launch
+sound = magic1
+
+[psychic_full_push_launch]
+spell = psychic_full_push
+moment = launch
+sound = spell
+
+[psychic_overflow_hit_land]
+spell = psychic_overflow_hit
+moment = land
+sound = kick

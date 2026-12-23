@@ -400,14 +400,6 @@ auraText = The third Strike goes off like a shell.
 spell = curse_second
 auraText = The Cut strikes the same place once more.
 
-[living_weapon_frenzy]
-spell = living_weapon_frenzy
-auraText = Extra blades repeat every Slash and Shard, more weakly.
-
-[machine_second_engine]
-spell = machine_second_engine
-auraText = Moving {1.change} faster, and nothing builds Heat.
-
 [rooted_vow]
 spell = rooted_vow
 text = You cannot Dash in this match. You deal {1.change} more damage and heal {2.change} more.
@@ -923,3 +915,76 @@ auraText = There is a second one. Meteor is ready, needs no cast and is never sm
 [psychic_meteor_again]
 spell = psychic_meteor_again
 text = A second Meteor, without a cast. After {zone.duration} it falls where the enemy stood, on everybody within {zone.radius}: {zone.end.1.each} damage for each of your pieces of rubble, and never for fewer than three. {zone.end.openFactor} times as much on an opening. Adds {1.gain} Pressure.
+
+[living_weapon_own_will]
+spell = living_weapon_own_will
+auraText = It strikes by itself. Your next great blow is ready, needs no wind-up and is as strong as with all Growths, without using them.
+
+[living_weapon_will_impale]
+spell = living_weapon_will_impale
+text = Strikes at once, and uses no Growths: {1.damage} damage. It deals {openFactor} times as much to an enemy who is stunned or thrown. Knocks the target back up to {1.travelDistance}. {1.triggers.1.damage} more damage and a stun of {1.triggers.duration} if a wall stops it.
+
+[living_weapon_will_reap]
+spell = living_weapon_will_reap
+text = Swings at once, and uses no Growths: {1.damage} damage to everybody within {1.radius}. It deals {openFactor} times as much to an enemy who is stunned or thrown.
+
+[living_weapon_will_bore]
+spell = living_weapon_will_bore
+text = Strikes at once, and uses no Growths. Breaks any shield first, then deals {2.damage} damage. It deals {openFactor} times as much to an enemy who is stunned or thrown.
+
+[living_weapon_crystal_rain]
+spell = living_weapon_crystal_rain
+auraText = The next Shard costs nothing and becomes a rain of them.
+
+[living_weapon_rain]
+spell = living_weapon_rain
+text = Fires {missiles} shards at once, each for {1.damage} damage. Costs no Growth and no use.
+
+[living_weapon_rebirth]
+spell = living_weapon_rebirth
+auraText = Regrow is ready, needs no wind-up and leaves your Grafts where they are.
+
+[living_weapon_rebirth_regrow]
+spell = living_weapon_rebirth_regrow
+text = Heals a friend or yourself at once for {1.heal}, and for {1.plus} more for each of your Grafts on them. They stay.
+
+[machine_chambered]
+spell = machine_chambered
+auraText = A shell is in the chamber. Pile Bunker is ready, and needs no wind-up.
+
+[machine_chambered_bunker]
+spell = machine_chambered_bunker
+text = Drives a steel stake through the target at once: it breaks a shield first, then deals {2.damage} damage. It deals {openFactor} times as much to an enemy who is stunned or thrown.
+
+[machine_zero_day]
+spell = machine_zero_day
+auraText = The Virus has found a way in. Overload is ready, needs no cast, strikes twice as hard and leaves the Virus.
+
+[machine_zero_overload]
+spell = machine_zero_overload
+text = {1.damage} damage at once, and much more if your Virus is on the enemy, which stays. Lights your oil if they stand in it.
+
+[machine_counter_hack]
+spell = machine_counter_hack
+auraText = They are open while they strike. Flash is ready.
+
+[machine_counter_flash]
+spell = machine_counter_flash
+text = Whoever is within {1.radius} and looks at you is blinded for {duration}: they reach nobody further away than 8 yards.
+auraText = Blinded. You reach nobody further away than 8 yards.
+
+[curse_reversal]
+spell = curse_reversal
+auraText = The curse turns round. The next Mend needs no cast, heals twice as much and leaves your Ward.
+
+[curse_reversal_mend]
+spell = curse_reversal_mend
+text = Heals a friend or yourself at once for {1.heal}. Your Ward stays.
+
+[psychic_full_reflection]
+spell = psychic_full_reflection
+auraText = All of it goes back. Push is ready and strong by itself, and leaves what your Shield has kept.
+
+[psychic_full_push]
+spell = psychic_full_push
+text = {1.damage} damage, and pushes the enemy up to {1.travelDistance} away. It heals the wounded of your side within {reach} for as much as it deals, and leaves what your Shield has kept.

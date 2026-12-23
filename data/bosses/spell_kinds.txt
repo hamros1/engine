@@ -259,14 +259,8 @@ spell = machine_third
 [curse_second_impact]
 spell = curse_second_impact
 
-[living_weapon_frenzy_blade]
-spell = living_weapon_frenzy_blade
-
 [curse_ruin]
 spell = curse_ruin
-
-[living_weapon_frenzy_shard]
-spell = living_weapon_frenzy_shard
 
 [psychic_shell_hit]
 spell = psychic_shell_hit
@@ -326,4 +320,48 @@ kind = burst
 
 [curse_command_broken]
 spell = curse_command_broken
+kind = burst
+
+[curse_point_execute]
+spell = curse_point_execute
+kind = fist
+
+[curse_resonant_hex]
+spell = curse_resonant_hex
+kind = shot
+
+[living_weapon_will_impale]
+spell = living_weapon_will_impale
+kind = blades
+
+[living_weapon_will_reap]
+spell = living_weapon_will_reap
+kind = whip
+
+[living_weapon_will_bore]
+spell = living_weapon_will_bore
+kind = drill
+
+[living_weapon_rain]
+spell = living_weapon_rain
+kind = shot
+
+[machine_chambered_bunker]
+spell = machine_chambered_bunker
+kind = fist
+
+[machine_zero_overload]
+spell = machine_zero_overload
+kind = shot
+
+[machine_zero_burst]
+spell = machine_zero_burst
+kind = shot
+
+[psychic_full_push]
+spell = psychic_full_push
+kind = fist
+
+[psychic_overflow_hit]
+spell = psychic_overflow_hit
 kind = burst
