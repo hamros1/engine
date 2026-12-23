@@ -168,6 +168,7 @@ schedule and replaces that caster's previous copy there. There is no hit roll.
 - **`on = used`:** a button that was lit up has been used. Its trigger counts on the unit itself, and counts nothing while what the full count sets off still lasts. **`on = full` with `tags`:** the count is that of an aura of the unit with one of these, not its own. Together they are Awakening (PLANS §37).
 - **`procChance`:** a modifier of what the unit's own chances are, without tags for all of them. What always happens stays so.
 - **The effect `triggerSpell`:** the caster sets that spell off on each whom it reaches. After WoW's effect 64.
+- **A proc is an event of its own** (`SpellTriggered`), told to whoever sees its caster. It ends no cast, and no counter answers what it sends, also not a missile in flight.
 - **`insteadOf`:** an `overrides` effect that counts only while the button is that spell, and then before all others. One aura can so light up each shape of a button.
 - **`missiles` at one target:** all fly at the target of the spell, `missileGapMs` apart.
 

@@ -9,12 +9,13 @@ import engine.game.events;
 import engine.game.forms : current;
 import engine.game.launch : trigger;
 import engine.game.marks : marksOn;
-import engine.game.step : StopAttack, UseSpell;
+import engine.game.step : step, StopAttack, UseSpell;
 import engine.game.unit;
 import engine.game.world : World;
-import std.algorithm : any, count, filter, map, sort, sum;
+import std.algorithm : all, any, count, filter, map, sort, sum;
 import std.array : array;
 import std.conv : text;
+import std.sumtype : match;
 
 private enum one = UnitId(1), two = UnitId(2);
 private enum step_ = SpellId(399), own = SpellId(375), impale = SpellId(55), hamstring = SpellId(97);
@@ -164,4 +165,54 @@ unittest // Pulse breaks around the enemy: 9,500 there, and whoever stands withi
         assert(hits == [times(w, 9500)], text(hits));
         assert(w.unit(one).health - 1000 == times(w, 9000) * (gap < 10 ? 2 : 1), text(gap, " ", w.unit(one).health));
     }
+}
+
+private World three(uint who, SpellId lit, float[3] along)
+{
+    auto w = duel(ClassId(who), 3, ClassId(5));
+    w.spawn(ClassId(5), 80, 1, Body(Vec3(0, -3, 0), 0));
+    foreach (i, x; along)
+        w.unit(UnitId(cast(uint) i + 1)).body_.position = Vec3(x, -3, 0);
+    trigger(w, w.unit(one), lit, one);
+    return w;
+}
+
+unittest // Slash leaps, and strikes around the place where it lands: from 10 yards away also whoever stands 4 yards behind the target, and nobody 10 yards from there.
+{
+    auto w = three(3, SpellId(400), [-5, 5, 9]);
+    assert(press(w, 53, 3) == [times(w, 14_000), times(w, 14_000)]);
+    w = three(3, SpellId(400), [-5, 5, -8]);
+    assert(press(w, 53, 3) == [times(w, 14_000)]);
+}
+
+unittest // Pulse reaches whoever floats, and everybody within 10 yards of the target.
+{
+    auto w = three(12, SpellId(409), [-6, 6, 12]);
+    trigger(w, w.unit(two), SpellId(267), two);
+    assert(press(w, 163, 8) == [times(w, 9500), times(w, 9500)]);
+}
+
+unittest // The shells of Strike are a proc in flight as well: a Catch raised after the blow is not spent on them.
+{
+    auto w = ready(5, 3, SpellId(403));
+    play(w, 1, order(one, UseSpell(SpellId(94), two)), order(one, StopAttack()), order(two, StopAttack()));
+    assert(w.projectiles.length == 3 && w.projectiles.all!(p => p.triggered));
+}
+
+unittest // Awakening is told as a proc, once, so that it can be seen and heard.
+{
+    auto w = ready(3);
+    int told;
+    foreach (_; 0 .. 2)
+    {
+        w.unit(one).globalCooldownEnds = w.now;
+        w.unit(one).cooldowns = null;
+        trigger(w, w.unit(one), own, one);
+        w.unit(one).body_.position = w.unit(two).body_.position - Vec3(3, 0, 0);
+        step(w, [order(one, UseSpell(impale, two))]);
+        foreach (ref event; w.events)
+            event.match!((const SpellTriggered proc) { told += proc.spell == SpellId(400) && proc.caster == one; }, (const _) {});
+        play(w, 40);
+    }
+    assert(told == 1);
 }

@@ -2560,7 +2560,7 @@ globalCooldownMs = 1000
 maxUses = 3
 rechargeMs = 3000
 flags = meleeRange, facesTarget, startsAttack
-leapsFrom = 8
+leapsFrom = 12
 openFactor = 1
 
 [living_weapon_awakened_shard]

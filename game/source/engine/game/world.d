@@ -30,6 +30,7 @@ struct Projectile
     SpellId spell;
     Impact impact;
     Tick arrives;
+    bool triggered;         /// a proc sent it, and no counter answers it
     Ticks waits;            /// of several missiles: this long behind the first
     Vec3 from;              /// likewise: where its caster stood
 }

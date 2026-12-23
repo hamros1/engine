@@ -1954,7 +1954,12 @@ The user, 23 December 2026: "Just add more to their kit and make them hit harder
 - No key `steps`: a proc with `on = used` counts a lit button when it is used, and `on = full` may name the tag of what is counted. So each spec's passive says what its Awakening is.
 - Awakened Overload also makes no Heat, or it would shut the machine down after five. From 50 Heat on, when Strike is Barrage, each of its five blows fires one shell.
 - Each of the three awakened Shards and Debris has a chance of its own, so that a press lights up Crystal Rain and Second Meteor about as often as twice the usual chance.
-- What is lit up goes before what Awakening makes of the same button.
+- What is lit up goes before what Awakening makes of the same button. Awakened Slash also stands in for Crack and Grind, and leaps in from 12 yards, so that nobody loses reach.
+- **A proc is told to everybody** (`SpellTriggered`, `CastEnd.triggered`), as WoW does with SMSG_SPELL_GO. Without that no light, missile or sound of a proc's first moment could be seen. Zones and ticks are not told.
+- Awakened Pulse is a place that lasts three steps and also reaches whoever floats (`air` in `spell_zones`).
+- As in WoW, each enemy that is hit has its own chance to light something up. Against three enemies awakened Slash and Pulse do that more often.
+- **For the user to judge:** with the talent Worm, which puts Virus back, awakened Overload does about 50,000 at each press. A target of 450,000 that did not fight back was dead after nine.
+- The scenes were looked up: a Black Flash brings the zone, 120 percent; Uzumaki makes one blow of all spirits; Katsuyu divides and lies on the whole village; Gotou is five parasites in one body; Yuta heals others; Mob lifts whole buildings. For **Pulse** only Accelerator's hold on wind and blood was found, not that he heals many at once.
 - Awakened Pulse still heals the wounded of the whole side as always, and those near the enemy get 9,000 each on top.
 
 | Wins of 48 between computers, before and now | Against the living weapon's melee | Against the machine's melee |

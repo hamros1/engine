@@ -35,6 +35,7 @@ enum ZoneShape : ubyte { circle, line }
     ZonePlace place;            /// launched: under whose feet
     ubyte count = 1;            /// broken, touchSpell: so many, evenly around the owner. launched: so many lines, evenly turned
     float away = 0;             /// broken, touchSpell: yards from the owner
+    bool air;                   /// ours, launched: it lies in the air as well, and reaches whoever floats
     bool hides;                 /// launched: nobody sees or reaches from the inside to the outside, or the other way
     @Optional @Ref!SpellDef SpellId enemySpell;     /// launched: goes off on every enemy inside, at once and then every periodMs
     uint periodMs;

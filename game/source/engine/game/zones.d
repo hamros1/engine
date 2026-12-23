@@ -428,7 +428,7 @@ private bool isCaught(const World world, const ref Zone zone, const ref SpellZon
 {
     const up = Vec3(0, 0, world.rules.movement.bodyHeight);
     const middle = def.place == ZonePlace.path ? (zone.at + zone.to) / 2 : def.shape == ZoneShape.line ? zone.at + Vec3(cos(zone.facing), sin(zone.facing), 0) * (def.length / 2) : zone.at;
-    return unit.alive && inside(def, zone, unit.body_.position) && !isAloft(world, unit) && world.map.isClear(middle + up, unit.body_.position + up);
+    return unit.alive && inside(def, zone, unit.body_.position) && (def.air || !isAloft(world, unit)) && world.map.isClear(middle + up, unit.body_.position + up);
 }
 
 private bool mayTake(const World world, const ref Unit unit, const ref Zone zone, const ref SpellZoneDef def)

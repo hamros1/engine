@@ -11,7 +11,7 @@ import engine.game.cast_ : cooldownEnds, whyNot;
 import engine.game.control : Button, MoveInput, moveOf;
 import engine.game.defs : AuraKind, ClassDef, ClassId, DisplaceDirection, EffectKind, SpellDef, SpellFlag, SpellId, Stat;
 import engine.game.events : CastFailure;
-import engine.game.forms : buttonsOf, current, isLit;
+import engine.game.forms : baseOf, buttonsOf, current, isLit;
 import engine.game.rounds : isBreak;
 import engine.game.rules : isSteered, Rules;
 import engine.game.channel : heldBy;
@@ -389,7 +389,7 @@ final class Practice : Mind
                 const alone = world.rules.spell(move.spell).flags.has(SpellFlag.othersOnly);
                 const whom = alone ? seen.weakestFriend : seen.weakest;
                 return (alone ? seen.friendPercent : seen.weakestPercent) < (move.when == When.friendHurt ? hurt : inDanger)
-                    && !world.unit(whom).auras.any!(aura => aura.caster == unit.id && aura.spell == move.spell && aura.stacks >= world.rules.spell(aura.spell).maxStacks);
+                    && !world.unit(whom).auras.any!(aura => aura.caster == unit.id && (aura.spell == move.spell || aura.spell == baseOf(world.rules.spell(move.spell))) && aura.stacks >= world.rules.spell(aura.spell).maxStacks);
             case When.primed:
                 enum enough = 4;                    // ours, marks
                 if (const wanted = world.rules.spell(move.spell).marks)

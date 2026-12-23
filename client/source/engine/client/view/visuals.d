@@ -9,7 +9,7 @@ import engine.client.view.impact : Drama, Shake;
 import engine.client.view.leap : Leap, refuse;
 import engine.client.view.moves : Moves;
 import engine.client.view.stage : Stage, Strike;
-import engine.client.view.missile : echoesOf, flightSeconds, Missile, retireOverdue, swarmOf;
+import engine.client.view.missile : arranged, echoesOf, flightSeconds, Missile, retireOverdue, swarmOf;
 import engine.client.view.states : States;
 import engine.client.view.sweep : sample;
 import engine.core.math : Vec3;
@@ -59,16 +59,7 @@ final class Visuals
         foreach (i; 0 .. aims.length)
         {
             const id = UnitId(cast(uint)i + 1);
-            foreach (ref s; stage.abilities(id))
-            {
-                if (s.hit.target)
-                {
-                    s.hit.caster = id;
-                    s.hit.target = moves.now(s.hit.target);
-                }
-                s.target = moves.now(s.target);
-            }
-            stage.abilities(id) = stage.abilities(id).remove!(s => s.confirmed && !s.target);
+            stage.abilities(id) = arranged(stage.abilities(id), id, moves);
         }
         foreach (ref v; active)
         {
@@ -271,6 +262,17 @@ final class Visuals
         if (!started || stage.animation(done.caster).strikes[0] == strike)
             stage.animation(done.caster).releaseHit();
         return true;
+    }
+
+    /// A proc. Its body goes on with what it does, so there is only light, and whatever flies.
+    void triggered(const SpellTriggered proc, const World world)
+    {
+        const row = tables.find(proc.spell);
+        if (!row.id)
+            return;
+        missiles ~= swarmOf(world, CastLaunched(proc.caster, proc.spell, proc.target), tables);
+        if (row.launch && !tables.kit(row.launch).swingMs)
+            start(row.launch, proc.caster, proc.target ? proc.target : proc.caster);
     }
 
     /// Only contact feedback can wait for an early confirmation.

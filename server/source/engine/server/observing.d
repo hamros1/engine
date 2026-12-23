@@ -4,7 +4,7 @@ module engine.server.observing;
 import Event = engine.game.events;
 import engine.core.time : Tick, Ticks, ticksPerSecond, toMs;
 import engine.game.defs : Stat;
-import engine.game.events : AuraBlocked, CastFailed, CastFailure, CastLaunched, CastStopped, Damaged, GameEvent, Healed, Outcome, PowerGained, SpellLanded, UnitDied;
+import engine.game.events : AuraBlocked, CastFailed, CastFailure, CastLaunched, CastStopped, Damaged, GameEvent, Healed, Outcome, PowerGained, SpellLanded, SpellTriggered, UnitDied;
 import engine.game.forms : timedOf;
 import engine.game.space : canSee, distance;
 import engine.game.unit : place, Travel, Unit, UnitId;
@@ -222,6 +222,10 @@ package struct Observing
                     players[who.place - 1].answer(world, who, cast_.request, cast_.spell, CastFailure.none);
                 if (knows(who, cast_.caster))
                     send(who, CastEnded(now, idOf(cast_.caster), cast_.spell.value, known(who, cast_.target), CastEnd.launched, 0));
+            },
+            (const SpellTriggered proc) {
+                if (knows(who, proc.caster))
+                    send(who, CastEnded(now, idOf(proc.caster), proc.spell.value, known(who, proc.target), CastEnd.triggered, 0));
             },
             (const CastStopped cast_) {
                 if (cast_.caster == who)

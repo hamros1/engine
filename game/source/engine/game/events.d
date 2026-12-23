@@ -31,6 +31,8 @@ struct CastDelayed { UnitId caster; SpellId spell; uint ms; }
 struct CastStopped { UnitId caster; SpellId spell; UnitId by; }
 struct CastFailed { UnitId caster; SpellId spell; CastFailure reason; uint request; }
 struct CastLaunched { UnitId caster; SpellId spell; UnitId target; uint request; }
+/// A proc set a spell off. Nobody pressed anything, and no cast has ended.
+struct SpellTriggered { UnitId caster; SpellId spell; UnitId target; }
 
 /// A spell reached a target, whether or not it did damage.
 struct SpellLanded { UnitId caster; UnitId target; SpellId spell; Outcome outcome; ubyte comboPoints; bool triggered; }
@@ -71,5 +73,5 @@ struct ZoneTaken { uint zone; UnitId by; }
 struct UnitDied { UnitId unit; UnitId killer; }
 struct MatchEnded { ubyte winner; bool draw; }
 
-alias GameEvent = SumType!(CastStarted, CastDelayed, CastStopped, CastFailed, CastLaunched, SpellLanded, Damaged, AuraApplied,
+alias GameEvent = SumType!(CastStarted, CastDelayed, CastStopped, CastFailed, CastLaunched, SpellTriggered, SpellLanded, Damaged, AuraApplied,
     AuraBlocked, AuraRemoved, PowerGained, Healed, TalentGained, ComboPointsChanged, ZoneTaken, UnitDied, MatchEnded);

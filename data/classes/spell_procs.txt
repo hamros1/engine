@@ -491,7 +491,7 @@ tags = awakening
 chance = 100
 
 [living_weapon_awakened_rain]
-spell = awakening_living_weapon_caster
+spell = living_weapon_caster_training
 trigger = living_weapon_crystal_rain
 on = spell
 tags = living_weapon_awakened_shard
@@ -532,7 +532,7 @@ harmfulOnly = true
 chance = 100
 
 [psychic_awakened_pressure]
-spell = awakening_psychic_caster
+spell = psychic_training
 trigger = psychic_awakened_pressure
 on = spell
 tags = psychic_awakened_debris
@@ -540,7 +540,7 @@ harmfulOnly = true
 chance = 100
 
 [psychic_awakened_meteor]
-spell = awakening_psychic_caster
+spell = psychic_training
 trigger = psychic_second_meteor
 on = spell
 tags = psychic_awakened_debris

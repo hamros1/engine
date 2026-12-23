@@ -232,6 +232,7 @@ final class Presentation
                 timed = visuals.launch(e, predicted, world, request);
                 ground.launched(visuals, e, world);
             },
+            (const SpellTriggered e) => visuals.triggered(e, world),
             (const SpellLanded e) { waiting = visuals.defer(e); },
             (const Damaged e) => visuals.tick(e),
             (const AuraRemoved e) => visuals.states.removed(e),
