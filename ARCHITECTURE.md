@@ -253,7 +253,7 @@ names. Reuse the online map, collision, appearance and bar loaders. WoW map name
 still select the original client files and outfits. The opponent's mind belongs to
 `game`, so that Studio, a server and later a boss use the same one: `game.partner`
 chooses the enemy, `game.practice` decides what to press, `game.practiceways` reads
-the ground and the spells. A creature follows `game.encounter` instead: phases and moves from rows. Both are a `game.mind`. `game` declares the rows, and whoever runs the fight loads
+the ground and the spells. A creature follows `game.encounter` instead: phases and moves from rows. Both are a `game.mind`, and `game.minds` alone says which one a class gets. `game` declares the rows, and whoever runs the fight loads
 them and gives each mind its own seeded random numbers. A practice row supplies the
 input policy. The rows of `practice_moves` say what
 it presses, in order, and when. It knows the enemy's place and cast bar and its own

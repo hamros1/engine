@@ -3,9 +3,12 @@ module engine.apps.server.house;
 
 import engine.assets.content : Content;
 import engine.core.hash : stableHash;
+import engine.core.random : Random;
 import engine.game.defs : ClassDef, ClassId, DiminishingGroupDef, PowerDef, SpellDef, SpellTagDef, Tables;
 import engine.game.mapdata : buildCollision, MapTables, standingAt;
-import engine.game.practice : Practice, PracticeDef, PracticeMoveDef;
+import engine.game.encounter : EncounterMoveDef, EncounterPhaseDef, EncounterRageDef;
+import engine.game.minds : mindOf;
+import engine.game.practice : PracticeDef, PracticeMoveDef;
 import engine.game.rules : Rules;
 import engine.net : Endpoint, gateAlpn, TlsIdentity, TlsListener;
 import engine.protocol.messages : RefusedReason;
@@ -32,16 +35,19 @@ AreaPlan[] plansOf(const Content content, ref string all)
         const places = content.at(map).load!MapTables(all);
         const kind = rows.kinds.find!(row => row.id == area.kind)[0];
         plans ~= AreaPlan(area, kind, buildCollision(places), area.starts.map!(name => standingAt(places, name)).array,
-            kind.ends ? null : lives.on(area.map, places));
+            lives.on(area.map, places));
     }
     return plans;
 }
 
-/// Who practises, for the seats that nobody takes. No creature is among them.
-package struct OpponentTables
+/// How the computer plays each class, and each creature.
+package struct MindTables
 {
     PracticeDef[] practice;
     PracticeMoveDef[] practiceMoves;
+    EncounterPhaseDef[] encounterPhases;
+    EncounterMoveDef[] encounterMoves;
+    EncounterRageDef[] encounterRages;
     // only because the others name their rows
     ClassDef[] classes;
     PowerDef[] powers;
@@ -50,15 +56,25 @@ package struct OpponentTables
     DiminishingGroupDef[] diminishingGroups;
 }
 
-package Opponent[] opponentsOf(const OpponentTables rows, const Rules rules)
+/// Nobody plays a creature's class but the computer.
+private bool mayBeChosen(const Tables tables, ClassId class_)
 {
-    Opponent one(PracticeDef row)
+    return !tables.creatures.any!((ref const row) => row.class_ == class_);
+}
+
+/// Who practises, for the seats that nobody takes. Rows that do not fit the rules are refused here, also those of the bosses.
+package Opponent[] opponentsOf(const MindTables rows, const Rules rules)
+{
+    Opponent one(ClassId class_)
     {
-        return Opponent(row.class_, random => new Practice(row, rows.practiceMoves, rules, random));
+        return Opponent(class_, random => mindOf(rows, class_, rules, random));
     }
+    foreach (ref row; rows.classes)
+        mindOf(rows, row.id, rules, Random.init);
     Opponent[] all;
     foreach (ref row; rows.practice)
-        all ~= one(row);
+        if (mayBeChosen(rules.tables, row.class_))
+            all ~= one(row.class_);
     return all;
 }
 
@@ -83,7 +99,7 @@ final class House
         tables = rows;
         listener = new TlsListener(Endpoint("127.0.0.1", port), identity, gateAlpn);
         gate = new Gate(GateRules.init, &check);
-        everybody = new Whereabouts(new AreaMaker(new Rules(rows), cast(uint) stableHash(all), plans, seed, opponentsOf(content.load!OpponentTables, new Rules(rows))), account => characters[account]);
+        everybody = new Whereabouts(new AreaMaker(new Rules(rows), cast(uint) stableHash(all), plans, seed, opponentsOf(content.load!MindTables, new Rules(rows))), account => characters[account]);
     }
 
     ushort port() const
@@ -123,7 +139,7 @@ final class House
         const parts = (cast(const(char)[]) ticket).findSplit("/");
         const class_ = classes.countUntil(parts[2]);
         if (parts[0].length < 2 || parts[0].length > 12 || !parts[0].all!isAlpha || class_ < 0
-            || tables.creatures.any!((ref const row) => row.class_ == tables.classes[class_].id))
+            || !mayBeChosen(tables, tables.classes[class_].id))
             return Admission(false, 0, RefusedReason.badTicket);
         const account = stableHash(parts[0]);
         characters[account] = Character(parts[0].idup, tables.classes[class_].id, highest);

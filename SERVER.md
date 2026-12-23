@@ -114,8 +114,9 @@ all are on one side, and how long a body waits for a lost connection. `areas` sa
 `AreaMaker` opens them, gives each a number and a seed, and opens another when one that does not end is full. `Whereabouts` alone knows which account is where. Whoever logs in comes to the
 first area that does not end, goes to the first that ends when enough have sent `SeekMatch`, and comes back afterwards. If the rows have none that lasts, everybody goes straight to a match.
 An area that ends takes no step until everybody is there or `loadMs` have passed, and then for `startMs` more. Commands before that are dropped. Whoever has sought for `aloneMs` gets `Computers` in
-the empty places: they use `game.mind` on the server's own world, and give commands like anybody else.
-People whom nobody plays are units of the area like all others and get their commands from `game.people`. `count` leaves them out. `Talk` is answered from rows, after the distance is checked again.
+the empty places: they use `game.mind` on the server's own world, and give commands like anybody else. `game.minds` and `game.partner` choose their mind and their enemy, as in Studio.
+The boss rows are loaded and checked at the start. Only classes that a player may choose become opponents.
+People whom nobody plays are units of the area like all others and get their commands from `game.people`. They may be on any side, also in an area that ends, and it does not wait for them. `count` leaves them out. `Talk` is answered from rows, after the distance is checked again.
 
 Splitting one map over nodes stays possible later, because ids never reveal a location and every entity already has one
 owner. Build it only if a measured crowd needs it.
