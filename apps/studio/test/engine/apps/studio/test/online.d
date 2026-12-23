@@ -58,6 +58,7 @@ package final class Pair
     double seconds = 0;
     uint steps;
     private bool straight;          /// to a match, without a yard
+    private void delegate(size_t player) join;      /// a new connection and a new window with the same account
 
     this(bool delayed, ClassId first = rogue, ClassId second = mage, float apart = 32, string set = "", Side[] sides = null,
         ulong battleSeed = 2, bool reverse = false, float rightFacing = float.nan, float leftX = float.nan,
@@ -134,14 +135,13 @@ package final class Pair
             body_.eyes = 1.9f;
             sides = [Side(body_, first, barOf(looks, first)), Side(body_, second, barOf(looks, second))];
         }
-        foreach (i, ref fight; windows)
-        {
+        join = (size_t i) {
             auto pair = memoryPair();
             gate.connected(pair.server);
             auto link = delayed ? simulate(pair.client, LinkSimulation(100, 0, 2, 100), 31 + (reverse ? 1 - i : i), () => seconds) : pair.client;
             connections[i] = new Online(link, i ? "B" : "A", rules, number => maps.get(number, place.collision));
             auto speaker = new Speaker(new Mixer, looks.sounds, looks.soundGroups, new SoundData[][](looks.sounds.length));
-            fight = new Fight(place, rules, sides, spellNamesIn(content, looks), Vec3.init,
+            auto fight = windows[i] = new Fight(place, rules, sides, spellNamesIn(content, looks), Vec3.init,
                 () => new Stage(looks.weaponMotions, looks.spellMotions, looks.bodyStrains), looksOf(looks), hudOf(looks, content),
                 looks.marks[0].picture, soundsOf(looks), speaker, connections[i], visualsOf(looks));
             auto bars = barsOf(looks, content);
@@ -151,7 +151,9 @@ package final class Pair
             if (ownMacros.length)       // their names are cut to fit, which needs letters
                 fight.display.resize(1600, 900, testFonts(looks));
             fight.useBars(bars, macros);
-        }
+        };
+        foreach (i; 0 .. windows.length)
+            join(i);
         if (helloAtZero)
         {
             seconds = 0;
@@ -165,6 +167,14 @@ package final class Pair
             standing ~= new Online(pair.client, [cast(char)('C' + i)].idup, rules, _ => place.collision);
             standing[$ - 1].flush();
         }
+        run(40);
+    }
+
+    /// The player loses the connection and starts the program again. Nothing that the old window knew is left.
+    void reconnect(size_t player)
+    {
+        connections[player].close();
+        join(player);
         run(40);
     }
 

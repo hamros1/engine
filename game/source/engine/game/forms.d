@@ -77,6 +77,23 @@ Form[] othersOf(const World world, const ref Unit unit, SpellId id)
     return all;
 }
 
+/// A button that a passive changes, and what it becomes.
+struct Change
+{
+    SpellId button;
+    Form to;
+}
+
+/// The buttons that this passive changes, in the order of its rows, whoever has it. It can also lead back to a button's first spell.
+Change[] changesOf(const Rules rules, SpellId passive) pure
+{
+    Change[] all;
+    foreach (ref def; rules.effectsOf(passive))
+        if (def.aura == AuraKind.overrides)
+            all ~= Change(baseOf(rules.spell(def.triggerSpell)), Form(def.triggerSpell, def.needsPower));
+    return all;
+}
+
 /// Does the unit have this button, from its class or from a talent?
 bool hasButton(const World world, const ref Unit unit, SpellId base)
 {

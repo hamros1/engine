@@ -6,6 +6,7 @@ import engine.apps.studio.tables : LookTables;
 import engine.apps.studio.test.online : Pair;
 import engine.apps.studio.test.tooltips : testFonts;
 import engine.assets.content : Content;
+import engine.client.hud : Spot;
 import engine.core.input : InputEvent, Key, MouseButton;
 import engine.core.math : Mat4;
 import engine.game.defs : ClassId;
@@ -36,10 +37,22 @@ package final class Table
     this(bool delayed, float apart = 10, string ownBars = "", string ownMacros = "", bool turned = false, bool countdown = false)
     {
         pair = new Pair(delayed, turned ? melee : caster, turned ? caster : melee, apart, "free", ownBars: ownBars, ownMacros: ownMacros, countdown: countdown);
+        sit();
+    }
+
+    private void sit()
+    {
         fight = pair.windows[0];
         const rows = Content.named("../..", "free").load!LookTables;
         fight.display.resize(1600, 900, testFonts(rows));
         run(1);
+    }
+
+    /// The first player comes back in a new window.
+    void reconnect()
+    {
+        pair.reconnect(0);
+        sit();
     }
 
     /// Each picture gives the interface its places.
@@ -172,6 +185,25 @@ unittest // A frame selects whom it shows. An empty place and a frame that is no
     assert(!t.fight.screen.target.hostile);
     t.click(focusFrame);
     assert(t.fight.screen.target.hostile);
+}
+
+unittest // A window that the interface does not know keeps the click from the world and does nothing. The covers for moving are such, once nobody moves.
+{
+    foreach (button; [MouseButton.left, MouseButton.right])
+    {
+        auto t = new Table(false);
+        t.tap(Key.tab);
+        t.focus();
+        t.tap(Key.escape);
+        t.tap(Key.escape);
+        t.click([800, 450 + 62 * unit]);                        // the fifth of six options
+        t.run(1);
+        t.fight.display.places.isOpen = false;
+        assert(t.fight.display.spotAt(slot(0)[0], slot(0)[1]) == Spot(Spot.Kind.unknown));
+        t.click(slot(0), button);
+        t.run(20);
+        assert(t.fight.screen.focus.hostile && !t.fight.screen.hasTarget && t.growths == 4);
+    }
 }
 
 unittest // With Ctrl an ability goes to the focus, by key or click. The target stays, whoever it is.

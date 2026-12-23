@@ -19,7 +19,7 @@ import engine.game.unit;
 import engine.game.uses : countMoreUses;
 import engine.game.world : World;
 import wire = engine.protocol.messages;
-import std.algorithm : all, any, map, max, sort;
+import std.algorithm : all, any, map, max, min, sort;
 import std.array : array;
 import std.sumtype : match;
 import std.traits : EnumMembers;
@@ -173,8 +173,8 @@ final class MatchView
             else if (unit.id != own && oldCast.spell && world.ended &&
                 !picture.ended.any!(end => end.caster == ids[i]))
                 world.emit(CastStopped(unit.id, oldCast.spell));
-            if (unit.talents.length < seen.talents.length)
-                world.emit(TalentGained(unit.id, TalentId(seen.talents[$ - 1])));
+            foreach (id; seen.talents[min(unit.talents.length, $) .. $])        // new ones come last
+                world.emit(TalentGained(unit.id, TalentId(id)));
             unit.talents = seen.talents.map!(id => TalentId(id)).array;
             unit.planned = seen.planned.map!(id => TalentId(id)).array;
             updateAuras(unit, *seen);
