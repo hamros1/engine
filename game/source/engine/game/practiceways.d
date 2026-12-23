@@ -7,11 +7,16 @@ import engine.game.auras : hasAura;
 import engine.game.control : Button, MoveInput;
 import engine.game.defs : AuraKind, CastBreak, Shape, SpellId, ZoneShape, ZoneStart;
 import engine.game.lessons : learntBy, lessonOf;
+import engine.core.random : Random;
+import engine.game.rounds : isDealt;
 import engine.game.rules : Rules;
+import engine.game.step : ChooseTalent, Command;
+import engine.game.talents : ChoiceFailure, isFor, whyNotChoose;
 import engine.game.unit : Unit;
 import engine.game.world : World;
 import engine.game.zones : inside;
-import std.algorithm : any, max;
+import std.algorithm : any, canFind, filter, max;
+import std.array : array;
 import std.math : atan2, cos, PI, sin;
 
 /// Room for the body, also along a wall that it touches, above what it can step on.
@@ -193,4 +198,24 @@ package MoveInput towards(const World world, Vec3 at, Vec3 goal, ref int turn)
             return result;
         }
     return result;
+}
+
+/// One of each row, by the dice, or one of what was dealt to it. What may stay empty sometimes does.
+package Command[] picksOf(const World world, const ref Unit unit, bool rows, bool dealt, Random dice)
+{
+    Command[] picks;
+    foreach (ref row; world.rules.tables.talentRows)
+    {
+        const deals = isDealt(world, row);
+        if (deals ? !dealt : !rows)
+            continue;
+        auto options = world.rules.tables.talents.filter!(talent => isFor(talent, unit.class_) && talent.row == row.id
+            && (!deals || unit.offered.canFind(talent.id))).array;
+        if (!options.length)
+            continue;
+        const pick = dice.below(cast(uint) options.length + row.beforeFighting);
+        if (pick < options.length && whyNotChoose(world, unit, options[pick].id) == ChoiceFailure.none)
+            picks ~= Command(unit.id, typeof(Command.action)(ChooseTalent(options[pick].id)));
+    }
+    return picks;
 }

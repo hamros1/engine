@@ -22,6 +22,12 @@ package void check(const Rules rules)
     with (rules)
     {
         import engine.game.powers : stages;
+        foreach (ref row; tables.matchModes)
+            require(!row.roundsToWin ? !row.breakMs : row.ends == MatchEnd.lastSide && row.breakMs && row.breakMs <= ushort.max,
+                text("match mode ", row.id.value, ": rounds need a last side that wins them, and a break before each, no longer than 65 s"));
+        foreach (ref row; tables.talentRows)
+            require((row.offers > 0) == (row.moment == ChoiceMoment.eachRound) && row.offers <= 16 && (!row.offers || !row.opensMs),
+                text("talent row ", row.id.value, ": what is dealt is dealt before each round, 16 at most, and does not open later"));
         foreach (i, ref row; tables.powerGains)
         {
             const def = powers[row.power];

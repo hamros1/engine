@@ -3,6 +3,7 @@ module engine.server.results;
 import engine.core.flags : Flags;
 import engine.core.time : fromMs, Tick;
 import engine.game.defs : Hand, SpellId;
+import engine.game.rounds : isBreak;
 import engine.game.events : AuraEnd, AuraRemoved, Damaged, GameEvent, Healed, Outcome, SpellLanded;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
@@ -79,7 +80,7 @@ package CombatHit hitWithout(const World world, ushort source, UnitId target, Sp
 
 package MatchPhase phaseOf(const World world) @safe
 {
-    return world.ended ? MatchPhase.over : world.now.number ? MatchPhase.running : MatchPhase.waiting;
+    return world.ended ? MatchPhase.over : world.now.number && !isBreak(world) ? MatchPhase.running : MatchPhase.waiting;
 }
 
 /// 0 also when the mode has no end.

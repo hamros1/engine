@@ -173,9 +173,12 @@ struct TalentRowView
     float opensIn = 0;              /// 0: it is open
     bool mayStayEmpty;              /// nobody is reminded of it
     bool closed;                    /// too late for a first choice
+    bool deals;                     /// one more can be chosen now, whatever is in force
 
     bool decided() const
     {
+        if (deals)
+            return false;
         foreach (ref one; options)
             if (one.chosen)
                 return true;

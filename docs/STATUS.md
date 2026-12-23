@@ -21,7 +21,7 @@ Hit numbers of our own, drawn by code: a blow's share of all health decides how 
 **A match from beginning to end** ([PLANS §23](PLANS.md#23-a-match-from-beginning-to-end-built-on-the-night-of-23-december-2026-while-the-user-was-away)): it counts down, says FIGHT!, VICTORY or DEFEAT across the screen, and whoever finds nobody in 15 s fights a computer player. To be played.
 **Healing gets weaker in long matches** ([PLANS §25](PLANS.md#25-page-healing-gets-weaker-in-long-matches-written-on-the-night-of-23-december-2026-while-the-user-was-away)), after WoW's Dampening: 4% every 5 s from 90 s on. Chosen while the user was away.
 **The ground under village, missions and duels, batch 1** ([PLANS §27](PLANS.md#27-page-the-foundation-under-village-missions-duels-and-clans-agreed-on-23-december-2026)): one way from any place to any other, and back to where one stood; places that end without a winner; computers of any kind, bosses too, on the server; whoever logs in is asked for in `characters`, which keeps everything in memory for now; party frames and windows in the client. Little of it can be seen yet. On top of it, for vows and parts: one place says whether something may be chosen and why not, a unit can be given passives before its health is filled (**its client is not told yet:** needed before the first vow or part uses it), the end of an area is told once, and played matches are counted with receipts that survive lost and doubled answers.
-**Known fault:** after a new start of the client during a match, the window offers a Vow that the server refuses. It goes with the offers of [PLANS §29](PLANS.md#29-page-rounds-vows-and-the-first-extensions-agreed-on-23-december-2026).
+**Rounds, and vows that are dealt** (rules and server of [PLANS §29](PLANS.md#29-page-rounds-vows-and-the-first-extensions-agreed-on-23-december-2026)): the arena goes to the first who wins 2 rounds, with 8 s before each. In them three of the four old vows are on offer, the same for both sides, and what you take is in force when the round begins. Computers choose too. For now the cards are in the window of talents (N). To be played.
 **New features rest** (the user, 22 December 2026) until two specs are fun: see [ROADMAP](ROADMAP.md#continue-here).
 
 ## How to play
@@ -74,7 +74,7 @@ Button 3 uses **all** your growths, and each makes it stronger. You can walk wit
 | Shift+F | Your target becomes your **focus**: a smaller frame that stays when you select somebody else. Without a target it goes away | the same |
 | Ctrl and an ability | Uses it on the focus and keeps your target | the same |
 
-**Every class:** in the window of talents (N) you can also choose one **Vow**, or none, until you first fight; your five stats stand at its top.
+**Every class:** in the window of talents (N) you can also choose one **Vow**, or none, in the 8 s before each round, out of three; your five stats stand at its top.
 
 **Shift+1, 2, 4 and 5, from talents, for the last five specs:**
 
@@ -227,7 +227,7 @@ Without `local/content.txt` the set is `wow`: WoW's Rogue and Mage with pictures
 
 | Part | State | Missing |
 |---|---|---|
-| `game` | The whole fight for any number of sides: stats, hits, auras, procs, stored uses, counters, Strain, throws, Lunge, Dash, stealth, talents chosen during the match, vows, control with diminishing returns; movement, walls, line of sight | Stacking rules, respawn, falling damage, areas on the ground that hurt or slow |
+| `game` | The whole fight for any number of sides: stats, hits, auras, procs, stored uses, counters, Strain, throws, Lunge, Dash, stealth, talents chosen during the match, rounds, vows that are dealt, control with diminishing returns; movement, walls, line of sight | Stacking rules, respawn, falling damage, areas on the ground that hurt or slow |
 | `client` | A picture of the match from messages, prediction of movement, casts and travel, targeting, interface, animation, effects, sound | Clicks on plates |
 | `server` | Login gate, matches, places that do not end and their people, what each player may know, reconnect | Real accounts, control point, score |
 | `protocol`, `net` | 38 messages, TLS 1.3 over TCP | Measured only on this computer |

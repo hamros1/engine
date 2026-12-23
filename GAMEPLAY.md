@@ -298,7 +298,7 @@ Every encounter has a headless test that engages, wipes and wins. After a wipe, 
 | `maps`, `zones` | `Map`, `AreaTable` | "Zone" is a named part of a map. An **area** is always the server's unit of simulation |
 | `movement` | Constants in the client | Speeds, gravity, jump, step height |
 | `factions`, `faction_relations` | `FactionTemplate` | Who may attack whom outside a match |
-| `match_modes`, `match_objectives`, `match_score_rules` | C++ for each battleground | Modes are built from objective kinds, as spells are from effects. Built so far: `ends`. With `lastSide` the last side with a living unit wins. With `goals` nobody counts the living: each side that has goals gets a verdict once (won, home or lost), and the match is over in the step after the last one. At `limitMs` whoever has none has lost |
+| `match_modes`, `match_objectives`, `match_score_rules` | C++ for each battleground | Modes are built from objective kinds, as spells are from effects. Built so far: `ends`. With `lastSide` the last side with a living unit wins. With `goals` nobody counts the living: each side that has goals gets a verdict once (won, home or lost), and the match is over in the step after the last one. At `limitMs` whoever has none has lost. `roundsToWin` and `breakMs`: see "Rounds" |
 | `conditions` | Two systems in emulators | And, or, not over typed tests. Used by loot, quests, vendors, spawns and creature rules |
 | `items`, `loot_tables`, `quests`, `objects` and the rest | | After the slice; see the audit |
 | `spell_visuals`, `visual_kits`, `missiles` | `SpellVisual`, `SpellVisualKit` | Read by `client` only. The flight time is a rule, its path a visual |
@@ -501,21 +501,37 @@ What a talent does is effects and procs like any other passive; there is no code
 
 - `ChooseTalent` may come at any time. A row opens for everybody `opensMs` after the start. Until then the choice is a plan
   that can change. When the row is open the choice is final for the match. A dead unit gets it when it lives again.
+  With rounds the match began when the first of them did, and in a break nothing comes into force.
 - Rows open at the start of a step, before anybody moves. The server checks class and row and ignores anything else.
 - `Unit.talents` are in force, `Unit.planned` wait. Everybody who knows the unit is told the first, and only the owner the second.
 - New for them: `movingShare` (for so many percent of its cast the caster may move; the client marks the place on the bar),
   `uninterrupted`, `healPercent`, `maxUses` and `slow` as properties that can be modified, `state` on a modifier (only against a
   frozen, bleeding or infested target) and the proc `broken` (a shield is used up).
 
+## Rounds (ours)
+
+`game.rounds`. A mode with `roundsToWin` is won by the first side with so many rounds, and `breakMs` come before each one, also the first. Without the columns a match is one fight. So is
+one with a creature in it. The set `free` has 2 rounds and 8 s on WoW's `elimination`; the set `wow` has none.
+
+- **The break** is steps like all others, but only `ChooseTalent` counts in them. The first of them puts everybody back where they first stood, a step after the last blow, so that all see it. As
+  `World.restore`, but also cooldowns, stored uses, locks and `hasFought` begin anew, and nothing is left on the ground or in the air. Talents and what was `given` stay.
+- **Counted from the beginning of each round:** dampening and `laterMs`. **Counted from the first and running on in the breaks:** when the rows of talents open.
+- **If all fall in one step** nobody has the round, and it is played again without a new offer.
+- **`limitMs`** runs from the first step, also in the breaks. When it is over the match is, at once, and nobody has won, whoever is ahead.
+- **The offer.** A row with `offers` and `moment = eachRound` is dealt in the first step of a break: one order of its talents for everybody, and each unit gets the first `offers` of them that it may
+  take and does not have (`Unit.offered`). So both sides see the same, but for what one of them has. The dice are `World.dealer`'s, from the match's seed, and nothing else uses them. The choice changes
+  until the round begins and is then in force beside those of earlier rounds. None is none. In a match without rounds such a row is an ordinary one.
+
 ## Vows (ours)
 
 A vow is a talent in a row with `beforeFighting`: it may stay empty, and it closes for a unit when its first ability or cast begins, or at the first fight that somebody draws it into (`Unit.hasFought`).
-A talent without a class is for every class. With `laterMs` and `laterSpell` its passive is another one from that moment of the match on, and from then on it can no longer be chosen.
+A talent without a class is for every class. With `laterMs` and `laterSpell` its passive is another one from that moment of the round on, and from then on it can no longer be chosen.
+Where there are rounds, vows are dealt, and a unit can hold one for each. Percentages of several multiply, but those on a cooldown are added up first.
 
 - **Aura `forbids`:** spells with its tags fail with `forbidden`. **`paysHealth`:** each use of a spell with a cooldown or stored uses costs so many percent of all health.
   It is no damage: nothing absorbs it, it gives no Strain, and the last point of health stays. Going back to a place belongs to the same use. **`revealed`:** enemies are told this unit's cooldowns (`OpenCooldowns`), as long as they can see it. Locked schools are not told.
 - A cooldown modifier without `affects` counts for every spell and also shortens the time to the next stored use. Only cooldowns may be modified so.
-- **`dampening`** (after WoW's Dampening): from `afterMs` of a match on, everybody alive gets its spell every `everyMs`. It stacks, and its `modHealingTakenPercent` makes less of all health that comes back and of new shields. Not in a match with a creature in it (the user, 23 December 2026).
+- **`dampening`** (after WoW's Dampening): from `afterMs` of a match or a round on, everybody alive gets its spell every `everyMs`. It stacks, and its `modHealingTakenPercent` makes less of all health that comes back and of new shields. Not in a match with a creature in it (the user, 23 December 2026).
 
 ## Places on the ground (ours)
 

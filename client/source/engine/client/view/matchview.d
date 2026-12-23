@@ -14,7 +14,7 @@ import engine.game.launch : attackOnLaunch;
 import engine.game.powers : pointPower, tellPoints;
 import engine.game.rules : Rules;
 import engine.game.stats : computeStats;
-import engine.game.talents : spellOf;
+import engine.game.talents : inRow, spellOf;
 import engine.game.unit;
 import engine.game.uses : countMoreUses;
 import engine.game.world : World;
@@ -127,6 +127,9 @@ final class MatchView
         world.ended = picture.match.phase == wire.MatchPhase.over;
         world.now = world.ended ? picture.latest : Tick(max(picture.latest.number, cast(long) serverTime));
         world.lastAuraId = 0;
+        world.rounds.number = picture.match.round;
+        world.rounds.begins = Tick(picture.match.begins);
+        world.rounds.won = picture.match.won.dup;
         foreach (i, ref unit; world.units)
         {
             const seen = &picture.units[ids[i]];
@@ -177,6 +180,8 @@ final class MatchView
                 world.emit(TalentGained(unit.id, TalentId(id)));
             unit.talents = seen.talents.map!(id => TalentId(id)).array;
             unit.planned = seen.planned.map!(id => TalentId(id)).array;
+            if (unit.id == own)
+                updateOffers(unit, picture.offers);
             updateAuras(unit, *seen);
             updateControls(unit, seen.controls);
             const power = world.rules.class_(unit.class_).power, counted = pointPower(world.rules, unit.class_);
@@ -195,6 +200,17 @@ final class MatchView
             world.emit(MatchEnded(picture.match.winner, picture.match.winner >= picture.match.deaths.length));
         if (attacking && (!world.unit(own).alive || !world.unit(local(attacking)).alive))
             attack(UnitId.init);
+    }
+
+    /// An open row of which nothing is on offer is closed. Somebody who has just come back has not seen themselves fight.
+    private void updateOffers(ref Unit unit, const uint[][uint] offers)
+    {
+        unit.offered = null;
+        foreach (row, talents; offers)
+        {
+            unit.offered ~= talents.map!(id => TalentId(id)).array;
+            unit.hasFought |= !talents.length && !inRow(world.rules, unit.talents, TalentRowId(row));
+        }
     }
 
     private static void updateControls(ref Unit unit, const ref wire.ControlState seen)
@@ -216,7 +232,7 @@ final class MatchView
             addPassives(world, unit);
         foreach (id; unit.talents)
             if (world.rules.isPassive(world.rules.talent(id).spell))
-                addPassive(world.rules, unit, spellOf(world.rules, id, world.now), world.lastAuraId);
+                addPassive(world.rules, unit, spellOf(world, id), world.lastAuraId);
         foreach (slot; seen.auras.keys.sort)
         {
             const at = seen.auras[slot];

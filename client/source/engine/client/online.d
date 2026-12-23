@@ -76,7 +76,7 @@ final class Online
         return ready && !arriving && client.world.match.phase != MatchPhase.over && !isStarting;
     }
 
-    /// The match has not begun. One looks around and chooses a target, and keys that are held count when it does. The server would hear no command.
+    /// The match has not begun, or the next round. One looks around and chooses a target, and keys that are held count when it does. The server would hear no command.
     bool isStarting() const
     {
         return ready && !arriving && client.world.hasMatch && client.world.match.phase == MatchPhase.waiting;
@@ -157,10 +157,15 @@ final class Online
 
         bool selected;
         auto commands = play.take(selected);
-        if (!playing)                           // talents wait until it has begun, and nothing else does
+        if (!playing)                           // the server hears talents before a round, or they wait until it does. Nothing else is kept
         {
             foreach (ref command; commands)
-                command.action.match!((const ChooseTalent choice) => play.give(choice), (const _) {});
+                command.action.match!((const ChooseTalent choice) {
+                    if (isStarting && client.world.match.round)
+                        send(wire.ChooseTalent(choice.talent.value));
+                    else
+                        play.give(choice);
+                }, (const _) {});
             return;
         }
         if (play.wantsSeek && social.maySeek)
@@ -307,7 +312,7 @@ final class Online
         view.update(*picture, serverTime);
         play.world = view.world;
         if (entered || changed)
-            arrange(play);
+            arrange(play, changed);
         if (countDown.show(client.world.match, client.nowMs, play.presentation))
             play.changed();                         // the server has not heard of the target yet
         foreach (ref unit; play.world.units)
@@ -322,7 +327,7 @@ final class Online
         entered = false;
         if (playing || isStarting)
             play.click();
-        if (playing)
+        if (playing || isStarting && client.world.match.round)
             give(play);
         if (points != play.world.unit(play.own).comboPoints)
         {
@@ -366,7 +371,7 @@ final class Online
     }
 
     /// Somebody came or left, or a match begins. Whoever stays goes on with what they do.
-    private void arrange(Play play)
+    private void arrange(Play play, bool changed)
     {
         play.own = view.own;
         Side[] sides;
@@ -387,7 +392,11 @@ final class Online
         {
             play.presentation.speaker.hush();
             play.presentation.hud.clearFeedback();
-            play.targeting = Targeting.init;
+            if (changed)                        // in the next round of a match they are still the same, and otherwise nobody is
+            {
+                const moves = view.moves;
+                play.targeting.renumber(moves);
+            }
             play.presentation.hud.targetChanged();
             play.presentation.focused();
             play.presentation.begin(play.world, play.own, sides);

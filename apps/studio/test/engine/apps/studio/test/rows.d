@@ -5,7 +5,7 @@ module engine.apps.studio.test.rows;
 import engine.apps.studio.test.online : Pair;
 import engine.core.time : fromMs, ticksPerSecond;
 import engine.game.cast_ : timesOf;
-import engine.game.defs : Power, SpellFlag, SpellId, Stat, Tables;
+import engine.game.defs : ChoiceMoment, Power, SpellFlag, SpellId, Stat, Tables;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
 import engine.scene.frame : Frame;
@@ -14,9 +14,25 @@ import std.math : ceil;
 /// The same rows without the few percent by which hits differ, so that a hit can be worked out by hand. The difference itself is tested in even.d.
 package Tables even(Tables tables, bool misses = false)
 {
+    tables = oneFight(tables);
     tables.combatRules[0].hitSpread = 0;
     if (misses)         // what happens then still has to be right, although nobody misses by our own rows
         tables.combatRules[0].meleeMiss = tables.combatRules[0].spellMiss = 100;
+    return tables;
+}
+
+/// The same rows with one fight for a match, without rounds and the break before them, for tests of something else. Rounds are tested in the modules whose
+/// names begin so. Nothing is dealt either: a message more would change which packets the recorded lines lose.
+package Tables oneFight(Tables tables, bool deals = false)
+{
+    foreach (ref row; tables.matchModes)
+        row.roundsToWin = row.breakMs = 0;
+    if (!deals)
+        foreach (ref row; tables.talentRows)
+        {
+            row.offers = 0;
+            row.moment = ChoiceMoment.once;
+        }
     return tables;
 }
 

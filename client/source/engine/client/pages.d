@@ -43,6 +43,7 @@ package StatView[] statsOf(const Rules rules, const ref Unit unit)
 
 package TalentRowView[] talentsOf(const Looks looks, const World world, const ref Unit unit)
 {
+    import engine.game.rounds : isDealt;
     import engine.game.talents : isClosed, isFor, opensAt;
     import std.algorithm : canFind;
     TalentRowView[] rows;
@@ -50,10 +51,12 @@ package TalentRowView[] talentsOf(const Looks looks, const World world, const re
         return rows;
     foreach (ref row; world.rules.tables.talentRows)
     {
-        const opens = opensAt(world.rules, row.id), now = world.mode ? world.now : Tick.init;     // without a match it has not begun
-        TalentRowView view = {opensIn: opens > now ? (opens - now).count / float(ticksPerSecond) : 0, mayStayEmpty: row.beforeFighting, closed: isClosed(row, unit)};
+        const opens = opensAt(world, row.id), now = world.mode ? world.now : Tick.init;     // without a match it has not begun
+        TalentRowView view = {opensIn: opens > now ? (opens - now).count / float(ticksPerSecond) : 0, mayStayEmpty: row.beforeFighting, closed: isClosed(world, row, unit)};
+        const dealt = isDealt(world, row);          // then what one has, and beside it what is on offer
+        view.deals = dealt && !view.closed;
         foreach (ref talent; world.rules.tables.talents)
-            if (isFor(talent, unit.class_) && talent.row == row.id)
+            if (isFor(talent, unit.class_) && talent.row == row.id && (!dealt || unit.talents.canFind(talent.id) || !view.closed && unit.offered.canFind(talent.id)))
                 if (const look = looks.spell(talent.spell))
                     view.options ~= TalentView(talent.id.value, talent.spell.value, look.title, look.picture,
                         unit.talents.canFind(talent.id), unit.planned.canFind(talent.id));

@@ -419,8 +419,8 @@ auraText = Enemies see the cooldowns, which are {1.change} shorter.
 
 [late_vow]
 spell = late_vow
-text = You deal {1.change} less damage in the first {later.time} of the match, and {later.1.change} more after that.
-auraText = Dealing {1.change} less damage. After the first {later.time} of the match, {later.1.change} more.
+text = You deal {1.change} less damage in the first {later.time} of each round, and {later.1.change} more after that.
+auraText = Dealing {1.change} less damage. After the first {later.time} of the round, {later.1.change} more.
 
 [late_vow_kept]
 spell = late_vow_kept

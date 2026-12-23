@@ -235,7 +235,7 @@ final class Play
             changed();
     }
 
-    package void changed()
+    void changed()
     {
         chose = true;
         presentation.selected(targeting.target, hasEnemy);

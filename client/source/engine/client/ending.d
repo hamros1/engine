@@ -39,8 +39,8 @@ package struct Ending
     }
 }
 
-/// Three, two, one, and then the server lets everybody go.
-package struct CountDown
+/// Three, two, one, and then everybody can go. Before the match, or before each round.
+struct CountDown
 {
     private double counts;          /// since when, on the client's clock. Not a number while nothing counts down
     private uint counted;           /// the last number that was said

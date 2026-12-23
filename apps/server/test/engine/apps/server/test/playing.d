@@ -58,7 +58,7 @@ unittest // with every set of content
         play(Content.named("../..", set));
 }
 
-unittest // Alone for 15 s of the server's time, 3 to count down, and then one of our own classes strikes, played by the computer.
+unittest // Alone for 15 s of the server's time, 8 before the first round, and then one of our own classes strikes, played by the computer.
 {
     const content = Content.named("../..", "free");
     auto folder = TemporaryDirectory.create;
@@ -99,7 +99,7 @@ private void play(const Content content)
     const clock = Clock.started;
     bool sought, asked;
     const people = content.namesIn("people").length;        // all of them stand within 100 yards of the first two places
-    while (clock.seconds < 9 && !one.got(Opcode.castAnswer))
+    while (clock.seconds < 14 && !one.got(Opcode.castAnswer))
     {
         house.step(clock.seconds);
         one.read();
@@ -114,7 +114,7 @@ private void play(const Content content)
             one.send(SeekMatch(true));
             other.send(SeekMatch(true));
         }
-        if (!asked && one.got(Opcode.matchState) == 3)       // on coming, when it counts down, and when it begins 3 s later
+        if (!asked && one.got(Opcode.matchState) == 3)       // on coming, when it counts down, and when it begins 3 s later, or 8 where there are rounds
         {
             asked = true;
             one.send(CastSpell(1, 1, 2, 0));

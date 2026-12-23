@@ -116,6 +116,7 @@ struct Client
     OpenCooldowns[] opened;
     Snapshot snapshot;
     MatchState match;
+    Offer[] offers;
     size_t bytes;
 
     private alias Reader = Dispatcher!(Direction.toClient, Client);
@@ -209,6 +210,11 @@ struct Client
     {
         mustKnow(m.unit);
         talents ~= Talents(m.tick, m.unit, m.active.dup, m.planned.dup);
+    }
+
+    @Handles(messageInfoFor!Offer.states) void on(in Offer m)
+    {
+        offers ~= Offer(m.tick, m.row, m.closesInMs, m.talents.dup);
     }
 
     @Handles(messageInfoFor!ZoneGone.states) void on(in ZoneGone m)
@@ -309,7 +315,7 @@ struct Client
 
     @Handles(messageInfoFor!MatchState.states) void on(in MatchState m)
     {
-        match = MatchState(m.tick, m.phase, m.secondsLeft, m.winner, m.deaths.dup, m.startsInMs);
+        match = MatchState(m.tick, m.phase, m.secondsLeft, m.winner, m.deaths.dup, m.startsInMs, m.round, m.won.dup, m.begins);
         log ~= "MatchState";
     }
 }

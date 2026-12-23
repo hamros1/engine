@@ -2,8 +2,9 @@
 module engine.game.match;
 
 import engine.core.time : fromMs, Tick;
-import engine.game.defs : MatchEnd, MatchModeDef;
+import engine.game.defs : MatchEnd;
 import engine.game.events : MatchEnded;
+import engine.game.rounds : beginBreak, hasCreature, modeOf, winRound;
 import engine.game.world : Verdict, World;
 import std.algorithm : canFind, count, countUntil;
 
@@ -57,15 +58,23 @@ private void updateGoals(World world) @safe
         world.emit(MatchEnded(0, true));
 }
 
-/// The last side with a living unit wins. Any number of sides, and of units on each.
+/// The last side with a living unit wins, the match or a round of it. Any number of sides, and of units on each. If nobody is left, nobody has won the
+/// round, and it is played again. The time runs on in the breaks. When it is up nobody wins, whoever has won more rounds so far.
 private void updateLastSide(World world) @safe
 {
     ubyte[] living;
     foreach (ref unit; world.units)
         if (unit.alive && !living.canFind(unit.side))
             living ~= unit.side;
-    if (living.length > 1 && !isTimeUp(world))
+    const late = isTimeUp(world);
+    if (living.length > 1 && !late)
         return dampen(world);
+    if (world.rounds.number && !(living.length == 1 && winRound(world, living[0])))
+    {
+        if (!late)
+            return beginBreak(world);
+        living = null;
+    }
     world.ended = true;
     if (living.length == 1)
         world.emit(MatchEnded(living[0], false));
@@ -78,7 +87,7 @@ private void dampen(World world) @safe
     import engine.game.launch : trigger;
     foreach (ref row; world.rules.tables.dampening)
     {
-        const after = (world.now - Tick.init).count - fromMs(row.afterMs).count;
+        const after = (world.now - world.rounds.begins).count - fromMs(row.afterMs).count;
         if (row.mode != world.mode || after < 0 || after % fromMs(row.everyMs).count)
             continue;
         if (hasCreature(world))
@@ -89,26 +98,8 @@ private void dampen(World world) @safe
     }
 }
 
-/// A fight against a creature is no contest between players, and has its own end.
-private bool hasCreature(const World world) @safe
-{
-    foreach (ref unit; world.units)
-        foreach (ref row; world.rules.tables.creatures)
-            if (row.class_ == unit.class_)
-                return true;
-    return false;
-}
-
 private bool isTimeUp(const World world) @safe
 {
     const limitMs = modeOf(world).limitMs;
     return limitMs && world.now >= Tick.init + fromMs(limitMs);
-}
-
-private MatchModeDef modeOf(const World world) @safe
-{
-    foreach (ref row; world.rules.tables.matchModes)
-        if (row.id == world.mode)
-            return row;
-    return MatchModeDef.init;
 }

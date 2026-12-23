@@ -263,7 +263,7 @@ them and gives each mind its own seeded random numbers. A practice row supplies 
 input policy. The rows of `practice_moves` say what
 it presses, in order, and when. It knows the enemy's place and cast bar and its own
 health `reactMs` late. It reads its own cast and ordinary admission
-checks. Where it runs and hides is found from the map, never from coordinates. It cannot inspect pending human inputs,
+checks. Before each round it takes one of the cards it was dealt, or none. Where it runs and hides is found from the map, never from coordinates. It cannot inspect pending human inputs,
 private cooldowns or the combat random stream. It proposes ordinary commands to
 the existing step. No separate fight resolution. The offline harness still lacks
 the in-memory connection described in §3.2.

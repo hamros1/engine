@@ -1,0 +1,5 @@
+# This set fights in rounds. Ours, agreed on 23 December 2026: docs/PLANS.md, section 29.
+
+[elimination]
+roundsToWin = 2
+breakMs = 8000

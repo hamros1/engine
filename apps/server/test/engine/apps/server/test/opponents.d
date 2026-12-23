@@ -44,7 +44,10 @@ private struct Arena
     {
         const content = Content.named("../..", "free");
         string all;
-        return Arena(content, new Rules(content.load!Tables), content.load!MindTables, plansOf(content, all).find!(plan => plan.kind.ends)[0 .. 1]);
+        auto tables = content.load!Tables;
+        foreach (ref row; tables.matchModes)
+            row.roundsToWin = row.breakMs = 0;      // one fight, from the first step to the last
+        return Arena(content, new Rules(tables), content.load!MindTables, plansOf(content, all).find!(plan => plan.kind.ends)[0 .. 1]);
     }
 
     Seat[] seats(ClassId one, ClassId other) const
