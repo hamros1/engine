@@ -1824,7 +1824,7 @@ The user: healers "don't feel good", because "if you are being attacked by melee
 
 The first goal is reached but for the curse user, who is just under it. **The second and the third are not:** two attackers take 20 to 45 s, and computers heal mostly with the plain spells. The psychic wins too often. The user decides about numbers after playing.
 
-## 34. Page: batch 2, login and character (written on 23 December 2026, waits for the user)
+## 34. Page: batch 2, login and character (agreed on 23 December 2026)
 
 Follows §30: login by e-mail, one character for each account, `auth` as a program of its own. Details and sources: [audit 8 §5](audit/audit-8-connection.md#5-accounts-and-login-for-ours).
 
@@ -1860,7 +1860,7 @@ Follows §30: login by e-mail, one character for each account, `auth` as a progr
 
 **Tests:** a ticket with a wrong signature, too old, for another gate, used twice, from before a restart, or with any field changed is refused. The same answer in the same time for a known and an unknown account. The log of a whole login contains no password, session or ticket. The line is cut at each step of login, and one comes back. Known Argon2id values from the standard. 1,000 connections that never say anything.
 
-**Questions for the user**
+**Agreed by the user with these three answers**
 1. **The two test players Erna and Olaf:** their saved characters go, and each makes an account once. *Suggestion: yes. There is nothing in them but matches played.*
 2. **May the class be changed on the character screen every time?** WoW does not allow it. *Suggestion: yes, as now: one character, all classes.*
 3. **May a name be changed later?** *Suggestion: not yet. WoW sells it.*

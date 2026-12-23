@@ -37,6 +37,23 @@ first decided to start with WoW's Rogue on assets that are free to use. That sho
 | Gear | **Equal for everyone** | Rewards are looks, rank, and parts that work only on missions. No trade, vendors or auction, and no luck in what one gets (23 December 2026) |
 | Creatures, large battlegrounds | Maybe later | Not on the roadmap. A unit still need not be a player |
 
+## Looks and their seven qualities
+
+Agreed by the user on 23 December 2026, after a picture of the seven. A quality says how alive a piece of clothing is and what was done to earn it, never how strong it is. Nothing of it is built. The names and texts of single pieces in the picture were examples.
+
+| Quality | Colour | What is special | In anime |
+|---|---|---|---|
+| **Plain** | Ash grey | Nothing | The hero before the story begins |
+| **Corps** | Bone white | A uniform with the crest of the clan | The cloaks of the Survey Corps, *Attack on Titan* |
+| **Named** | Indigo | A name and a history; an ink stroke follows its hem | The graded swords, *One Piece* |
+| **Awakened** | One's own | Takes the colour of whoever wears it | The Nichirin blades, *Demon Slayer* |
+| **Cursed** | Blood red | Cracks and glows as its wearer is hurt, whole again in the next round | The Berserker Armor, *Berserk* |
+| **Living** | Black, white edge | An eye opens; it reacts to the ultimate | Senketsu, *Kill la Kill* |
+| **Sole** | Gold | One person at a time wears it, for a season | The Gold Cloths, *Saint Seiya* |
+
+- By hovering: the name in the colour, the quality in words, a seal with one sign, and a frame that behaves like the quality. Each can be told without its colour. The text can be read at once; what moves takes 0.3 s at most. In a grid nothing moves.
+- A look never hides which class it is, says nothing to an enemy that the health bar does not, and is smaller than any ability. Never by luck, as all rewards.
+
 ## The four classes
 
 Descriptions, not names. A dash means that the class does not have the role. [Characters to look at](REFERENCES.md) for each.
