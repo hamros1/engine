@@ -81,11 +81,15 @@ unittest
     world.unit(other).health = 0;
     world.unit(other).alive = false;
     said = null;
+    key(Key.w, true);                           // held from now into the next round
     run(3);
     assert(fight.play.world is match_ && isBreak(world) && world.rounds.number == 2 && world.rounds.won == [1]);
     assert(world.unit(me).body_.position == start && length(fight.feet(me) - start) < 0.01 && world.unit(other).alive);
     untilFight();
     assert(said[$ - 1] == "FIGHT!" && said[$ - 2] == "1", text(said));
+    run(60);
+    key(Key.w, false);
+    assert(length(world.unit(me).body_.position - start) > 1);
 
     key(Key.r, true);
     key(Key.r, false);

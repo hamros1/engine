@@ -90,3 +90,8 @@ colour = white
 font = fonts/frizqt__.ttf
 height = 17
 colour = white
+
+[card]   # ours, black on paper
+font = fonts/frizqt__.ttf
+height = 13
+colour = white

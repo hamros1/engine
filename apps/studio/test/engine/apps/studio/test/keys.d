@@ -9,18 +9,18 @@ private enum me = UnitId(1);
 
 // Both panels lie around the middle of 1600 by 900 pixels. The menu is 256 units high, with six options of 24, 34 apart, from 42 below its top.
 private enum float[2] toKeys = [800, 450 + 28 * unit], leave = [800, 450 + 96 * unit];
-// The key screen is 1108 by 600, with its buttons of 125 by 24 at 14 from the bottom.
-private enum float low = 450 + 274 * unit;
+// The key screen is 1108 by 620, with its buttons of 125 by 24 at 14 from the bottom.
+private enum float low = 450 + 284 * unit;
 private enum float[2] reset = [800 - 477.5f * unit, low], unbind = [800 - 342.5f * unit, low], okay = [800 + 342.5f * unit, low],
     cancel = [800 + 477.5f * unit, low];
 
 // The order of commands.txt.
 private enum { forward = 0, firstSlot = 7, dash = 31 }
 
-/// Two columns, 548 apart, of 24 rows of 20 from 42 below the top. Of each the last 150 units are the second key, and the 150 before a gap of 6 the first.
+/// Two columns, 548 apart, of 25 rows of 20 from 42 below the top. Of each the last 150 units are the second key, and the 150 before a gap of 6 the first.
 private float[2] field(int command, int place)
 {
-    return [800 + (-274 + 548 * (command / 24) + (place ? 191 : 35)) * unit, 450 + (-300 + 42 + 10 + 20 * (command % 24)) * unit];
+    return [800 + (-274 + 548 * (command / 25) + (place ? 191 : 35)) * unit, 450 + (-310 + 42 + 10 + 20 * (command % 25)) * unit];
 }
 
 private void open(Table t)

@@ -40,6 +40,7 @@ final class Online
     ClientState client;
     MatchView view;
     private bool entered;
+    private bool again;             /// into the match that is on the screen already: the next round of it. There is nothing to load
     private AreaReady arrival;      /// not answered yet
     bool loads;                     /// the app calls arrived when it shows the place, and until then nobody plays
     private Social social;
@@ -82,6 +83,12 @@ final class Online
         return ready && !arriving && client.world.hasMatch && client.world.match.phase == MatchPhase.waiting;
     }
 
+    /// The server tells everything anew for the next round, and the last picture stays until it is all there.
+    bool goesOn() const
+    {
+        return again && !ready && !stopped.length;
+    }
+
     /// The number of the map that is to be loaded before anybody can play, or 0.
     uint arriving() const
     {
@@ -102,7 +109,7 @@ final class Online
         while (!client.closed)
         {
             Packet packet;
-            const before = link.statistics.receivedPackets;
+            const before = link.statistics.receivedPackets, match = client.world.area.matchId;
             if (!link.receive(packet))
             {
                 if (before == link.statistics.receivedPackets)
@@ -115,7 +122,8 @@ final class Online
                 arrival = reply;
                 entered = true;
                 social.seeks = false;
-                if (!loads)
+                again = reply.matchId == match;
+                if (!loads || again)
                     arrived();
             }
         }
@@ -284,8 +292,9 @@ final class Online
         const changed = view.arrange(*picture);
         if (entered)
         {
-            play.actions.controls = Controls.init;
-            play.actions.controls.facing = picture.own.state.body_.facing;
+            if (!again)
+                play.actions.controls = Controls.init;
+            play.actions.controls.restart(picture.own.state.body_.facing);
             feedback = Feedback.init;
             countDown = CountDown.init;
             lastSample = 0;
@@ -400,7 +409,8 @@ final class Online
             play.presentation.hud.targetChanged();
             play.presentation.focused();
             play.presentation.begin(play.world, play.own, sides);
-            play.actions.controls.camera = FollowCamera(sides[play.own.value - 1].fighter.eyes, play.world.rules.movement.bodyHeight);
+            if (!again)
+                play.actions.controls.camera = FollowCamera(sides[play.own.value - 1].fighter.eyes, play.world.rules.movement.bodyHeight);
             play.fillBar(sides[play.own.value - 1].bar);
         }
     }

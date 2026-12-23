@@ -208,3 +208,102 @@ unittest // The messages themselves. 479 steps are 7,983 ms, and 240 are 4 s. Th
     }
     assert(offers.length == 1 && offers[0].tick == 481 && !offers[0].talents.length && !offers[0].closesInMs && stands.phase == MatchPhase.running);
 }
+
+private enum float unit = 1.0546875f;           // as in clicks.d
+
+/// The middle of a card: 202 by 160 units and 9 apart, 144 over the lower edge.
+private float[2] card(int number)
+{
+    return [800 + (number - 1) * 211 * unit, 900 - (144 + 80) * unit];
+}
+
+unittest // The cards over the bar: X, C and Z by their keys, a click, and any key that the player gave them. Nobody sees what somebody took before the round begins.
+{
+    import engine.client.input.bindings : Chord, Doing;
+    import std.algorithm : countUntil;
+
+    foreach (delay; [false, true])
+    {
+        auto t = new Table(delay, countdown: true, rounds: true);
+        const server = serverOf(t), wait = delay ? 20 : 3;
+        runTo(t, 60, delay);
+        const cards = server.unit(me).offered;
+        auto offer() => t.fight.screen.offer;
+        assert(offer.cards.map!(one => TalentId(one.talent)).array == cards && offer.cards.all!(one => one.title.length && one.text.length && !one.taken));
+        assert(offer.total == 8 && offer.left > 5 && offer.left <= 7);
+        void taken(size_t number)
+        {
+            t.run(wait);
+            assert(server.unit(me).planned == [cards[number]]);
+            foreach (i, one; offer.cards)
+                assert(one.taken == (i == number));
+        }
+        t.tap(Key.x);
+        taken(1);
+        t.tap(Key.c);
+        taken(2);
+        t.click(card(0));
+        taken(0);
+        t.click(card(1));
+        taken(1);
+        t.tap(Key.z);
+        taken(0);
+        auto keys = t.fight.display.bindings;
+        keys.bind(keys.commands.countUntil!(row => row.does == Doing.card && row.slot == 3), 0, Chord(Key.b));
+        t.tap(Key.c);
+        taken(0);
+        t.tap(Key.b);
+        taken(2);
+        t.tap(Key.tab);
+        t.pair.key(1, Key.tab);
+        assert(!t.fight.screen.player.vows.length);
+        while (!t.pair.connections[0].playing)
+        {
+            t.run(1);
+            assert(!t.pair.windows[1].screen.target.vows.length || !isBreak(server));
+        }
+        t.run(delay ? 30 : 4);
+        assert(!offer.cards.length && t.fight.screen.player.vows.length == 1 && t.pair.windows[1].screen.target.vows.length == 1);
+        t.tap(Key.z);                           // there is nothing to take any more
+        t.run(wait);
+        assert(server.unit(me).talents == [cards[2]] && !server.unit(me).planned.length);
+    }
+}
+
+unittest // From one round to the next, as in the app, which loads every place: never a dark picture, the score is told, and W that is held all the time runs again.
+{
+    import engine.scene.frame : Frame;
+
+    foreach (delay; [false, true])
+    {
+        auto t = new Table(delay, countdown: true, rounds: true);
+        auto mine = t.pair.connections[0];
+        mine.loads = true;
+        auto server = serverOf(t);
+        while (!mine.playing)
+            t.run(1);
+        t.pair.key(0, Key.w);
+        t.run(delay ? 60 : 30);
+        assert(t.fight.screen.rounds.number == 1 && t.fight.screen.rounds.toWin == 2 && !t.fight.screen.rounds.theirs);
+        server.unit(me).health = 0;
+        server.unit(me).alive = false;
+        bool next;
+        while (server.now.number < server.rounds.begins.number || !next)
+        {
+            t.run(1);
+            Frame frame;
+            t.fight.show(frame, null, 16f / 9);
+            assert(!frame.black);
+            next |= mine.client.world.match.round == 2;
+        }
+        assert(t.fight.screen.rounds.number == 2 && t.fight.screen.rounds.theirs == 1 && !t.fight.screen.rounds.mine);
+        const start = server.unit(me).start.position;
+        t.run(delay ? 60 : 30);
+        assert(length(mine.client.world.own.shown - start) > 2 && length(server.unit(me).body_.position - start) > 1);
+        t.pair.key(0, Key.w, false);
+        t.run(delay ? 60 : 10);
+        const stands = mine.client.world.own.shown;
+        t.run(20);
+        assert(length(mine.client.world.own.shown - stands) < 0.01);
+    }
+}

@@ -520,7 +520,7 @@ one with a creature in it. The set `free` has 2 rounds and 8 s on WoW's `elimina
 - **`limitMs`** runs from the first step, also in the breaks. When it is over the match is, at once, and nobody has won, whoever is ahead.
 - **The offer.** A row with `offers` and `moment = eachRound` is dealt in the first step of a break: one order of its talents for everybody, and each unit gets the first `offers` of them that it may
   take and does not have (`Unit.offered`). So both sides see the same, but for what one of them has. The dice are `World.dealer`'s, from the match's seed, and nothing else uses them. The choice changes
-  until the round begins and is then in force beside those of earlier rounds. None is none. In a match without rounds such a row is an ordinary one.
+  (one card for another, never back to none) until the round begins and is then in force beside those of earlier rounds. None is none. In a match without rounds such a row is an ordinary one.
 
 ## Vows (ours)
 

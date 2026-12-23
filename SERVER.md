@@ -117,7 +117,7 @@ Whoever leaves a place that does not end for one that does comes back to where t
 first area with the entry `login`, goes to the first with `queue` when enough have sent `SeekMatch`, and comes back `restMs` after its end. If the rows have no `login`, everybody goes straight to a match.
 `gate` and `challenge` are words in the rows so far: nothing opens such an area yet. An area ends when its mode says so (GAMEPLAY.md, `match_modes`); one behind a gate may have no mode.
 An area that ends takes no step until everybody is there or `loadMs` have passed, and then for `startMs` more. Commands before that are dropped. If its mode has rounds, there are no `startMs`: the break before the first
-round is the countdown, and the steps run in it. In the first step of each later break everybody is told everything anew, from `EnterArea` on, as if they had come back.
+round is the countdown, and the steps run in it. In the first step of each later break everybody is told everything anew, from `EnterArea` on, as if they had come back. The client has the place already and answers `AreaReady` without loading.
 `MatchState` says which round it is, from which tick it counts, how many each side has won and, in a break, how long it still lasts. `Offer` tells a player alone what they can choose from a row with
 `offers`, in every kind of match: when it changes, and whenever they enter. Nothing on offer means that the row is closed. Whoever has sought for `aloneMs` gets `Computers` in
 the empty places: they use `game.mind` on the server's own world, and give commands like anybody else. `game.minds` and `game.partner` choose their mind and their enemy, as in Studio.

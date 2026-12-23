@@ -1,6 +1,7 @@
 /// Somebody's frame: a slanted bar of health that breaks, the power under it and, for the player, the ink star of what fills beside it. All ours.
 module engine.client.unitframe;
 
+import engine.client.controlmarks : ControlMarks;
 import engine.client.figures : figure;
 import engine.client.health : Health;
 import engine.client.ink;
@@ -14,6 +15,7 @@ import std.conv : text;
 
 package struct UnitFrame
 {
+    private enum Vec4 red = Vec4(0.80f, 0.10f, 0.10f, 1);
     private enum fewPoints = 4;     /// a power with no more has a piece for each
 
     WidgetId root;
@@ -22,6 +24,7 @@ package struct UnitFrame
     private UnitView unit;
     private Vec4 side, healthColour;
     private Health bar;
+    private ControlMarks vows;
     private float clock = 0;
 
     this(Ui ui, WidgetId root)
@@ -35,6 +38,7 @@ package struct UnitFrame
             secondary = ui.part(root, "secondary");
             secondaryText = ui.part(root, "secondaryText");
         }
+        vows = ControlMarks(ui.part(root, "vows"));
         mirrored = ui.has(root, "dead");
         if (mirrored)
             dead = ui.part(root, "dead");
@@ -53,6 +57,7 @@ package struct UnitFrame
         clock += seconds;
         bar.feel(unit.unit, unit.maxHealth ? clamp(float(unit.health) / unit.maxHealth, 0, 1) : 0, seconds);
         ui[name].text = view.name;
+        vows.show(ui, view.vows, [paper, paper, paper]);
         ui[powerText].text = view.powerLabel;
         if (hasSecondary)
             ui[secondaryText].text = view.secondaryLabel;
@@ -80,6 +85,7 @@ package struct UnitFrame
         if (unit.alive)
             write(paint, figure(unit.health), Vec2(mirrored ? box.x + 4 * one : box.z - 4 * one, box.y - 10 * one), 13 * one, mirrored ? -1 : 1, paper, 3);
         drawPower(paint, ui.placeOf(power), one);
+        vows.drawBehind(ui, paint, red);
         if (hasSecondary && unit.secondaryLabel.length)
             drawStar(paint, ui.placeOf(secondary), one, unquiet);
     }

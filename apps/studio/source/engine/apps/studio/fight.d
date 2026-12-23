@@ -160,7 +160,7 @@ final class Fight
             before ~= unit.body_;
         play.presentation.begin(play.world, play.own, sides);
         play.fillBar(sides[play.own.value - 1].bar);
-        play.actions.controls.facing = play.world.unit(play.own).body_.facing;
+        play.actions.controls.restart(play.world.unit(play.own).body_.facing);
         waiting = null;
         foreach (ref unit; play.world.units)
             play.presentation.feet(unit.id, feet(unit.id));
@@ -186,7 +186,7 @@ final class Fight
     /// Returns false when the player leaves.
     bool handle(const InputEvent event)
     {
-        if (online && !online.playing && !online.isStarting)
+        if (online && !online.playing && !online.isStarting && !online.goesOn)
             return play.waits(event);
         const canStop = online ? online.client.world.casts.canStop : cast(bool) play.world.unit(play.own).cast_.spell;
         const handled = play.handle(event, canStop);
@@ -387,7 +387,7 @@ final class Fight
     /// On the way from one place to another there is nothing to see.
     private bool between() const
     {
-        return online && (!online.ready || online.arriving);
+        return online && (!online.ready && !online.goesOn || online.arriving);
     }
 
     DrawList over(const Mat4 projection)

@@ -79,6 +79,8 @@ package final class Clicking
         }
         else if (spot.kind == Spot.Kind.talent)
             wish(spot.slot);
+        else if (spot.kind == Spot.Kind.card)
+            play.takeCard(spot.slot);
         else if (spot.kind == Spot.Kind.macro_)
             play.presentation.hud.clickMacros(spot.slot, [event.x, event.y]);
         else if (spot.kind == Spot.Kind.seek)

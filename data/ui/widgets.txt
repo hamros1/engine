@@ -87,6 +87,16 @@ point = bottomLeft
 at = topLeft
 offset = 70, 6
 
+# The vows that are in force, side by side. Ours
+[player_vows]
+screen = player
+name = vows
+kind = frame
+size = 20, 20
+point = bottomLeft
+at = topLeft
+offset = 152, 2
+
 # What matters most on the unit
 [player_effect]
 screen = player
@@ -216,6 +226,16 @@ size = 20, 20
 point = bottomLeft
 at = topRight
 offset = 8, 12
+
+# The vows that are in force, side by side. Ours
+[target_vows]
+screen = target
+name = vows
+kind = frame
+size = 20, 20
+point = bottomLeft
+at = topLeft
+offset = 152, 2
 
 # What matters most on the unit
 [target_effect]
@@ -1021,7 +1041,7 @@ kind = frame
 strata = dialog
 hidden = true
 clickable = true
-size = 1108, 600
+size = 1108, 620
 point = center
 
 [keys_edge]
@@ -1853,7 +1873,7 @@ kind = text
 hidden = true
 point = top
 style = small
-text = A vow, or none. Until you first fight
+text = A vow, or none, until the fight begins
 
 [talents_missed]
 screen = talents
@@ -2242,3 +2262,66 @@ offset = 34, -22
 style = talk
 side = left
 wraps = true
+
+# The cards before a round, drawn with ink by client.cards. The foot of the frame is that of the cards, and the time burns down at its top
+[cards_root]
+screen = cards
+name = root
+kind = frame
+strata = medium
+hidden = true
+size = 640, 204
+point = bottom
+offset = 0, 144
+
+[card_root]
+screen = card
+name = root
+kind = frame
+strata = medium
+clickable = true
+size = 202, 160
+point = bottomLeft
+
+[card_icon]
+screen = card
+name = icon
+kind = picture
+layer = artwork
+size = 44, 44
+point = topLeft
+offset = 14, -28
+
+[card_key]
+screen = card
+name = key
+kind = text
+layer = artwork
+size = 26, 20
+point = topLeft
+offset = 23, -84
+style = card
+
+# As low as can be: a higher box would pull its lines apart
+[card_words]
+screen = card
+name = words
+kind = text
+layer = artwork
+size = 122, 1
+point = topLeft
+offset = 72, -26
+style = card
+side = left
+wraps = true
+
+# How many rounds each side has won, drawn with ink by client.score
+[score_root]
+screen = score
+name = root
+kind = frame
+strata = medium
+hidden = true
+size = 260, 40
+point = top
+offset = 0, -8

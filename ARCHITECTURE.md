@@ -186,7 +186,7 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 |---|---|
 | `client.state` | Login, characters, loading, world |
 | `client.standing` | The handlers of `client.state` for the connection and for what only the player hears: answers to casts and cooldowns. Mixed into the same struct, because `Dispatcher` takes every handler from one; its overloads join by `alias on` |
-| `client.online` | Drives an open connection and the existing client state. Translates commands and messages and advances the match view |
+| `client.online` | Drives an open connection and the existing client state. Translates commands and messages and advances the match view. When the area it already shows is told anew, for the next round, it answers at once, keeps the last picture until all is there, and keeps the held keys |
 | `client.social` | What one does where there is nothing to win: looking for a match, speaking to somebody, whose names one reads |
 | `client.play` | Joins actions, targeting and presentation. Returns commands immediately to their caller and queues notices for the app |
 | `client.predict` | The input ring, replay and smoothing; the predicted cast bar, global cooldown and swing of own instant attacks |
@@ -231,6 +231,7 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.recap`, `client.recapwindow` | What the player saw in the last ten seconds, and the window that says so at the end |
 | `client.banner`, `client.ending` | Words across the whole screen; the count before a match, and what is shown when after its end |
 | `client.places` | Where the player keeps the large parts of the interface (`local/places.txt`) |
+| `client.cards`, `client.score` | The paper cards of the break and the time that is left for them; the number of the round and who has won how many |
 | `client.choicecard` | One thing to choose, for any window: its picture, its title and a line under it |
 | `client.talentwindow` | Rows of talents to choose from, and the reminder while an open row is undecided. The server decides; the wishes are only remembered for the next match |
 | `client.macros`, `client.macrowindow` | What a line of a macro means, by WoW's rules for conditions, the player's macros (`local/macros.txt`) and the window where they are written. A macro does at once what several keys could do, and only one ability that shares the global cooldown |

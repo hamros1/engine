@@ -152,6 +152,8 @@ final class Play
             presentation.hud.toggleBook();
         if (actions.talents)
             presentation.hud.toggleTalents();
+        if (actions.card)
+            takeCard(actions.card - 1);
         if (actions.member)
         {
             size_t place = 1;
@@ -203,6 +205,13 @@ final class Play
             macroUse.run(macros.at(world.unit(own).class_, bar[slot].macro_));
         else
             use(bar[slot].spell);
+    }
+
+    /// Another one can take its place until the round begins. Where no card lies nothing happens.
+    package void takeCard(size_t number)
+    {
+        if (const talent = presentation.hud.cards.at(number))
+            give(ChooseTalent(TalentId(talent)));
     }
 
     package void give(T)(T action)

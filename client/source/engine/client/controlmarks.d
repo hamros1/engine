@@ -1,7 +1,9 @@
 /// The large icon of what matters most on somebody, and the small ones for control that would last shorter now.
 module engine.client.controlmarks;
 
+import engine.client.ink : black, Strip;
 import engine.core.math : Vec2, Vec4;
+import engine.scene.flat : FlatVertex;
 import engine.scene.frame : AssetId;
 import engine.ui.ui : Ui, WidgetId;
 import engine.uimodel.views : AuraView, ControlView;
@@ -67,5 +69,18 @@ package struct ControlMarks
             ui[share].text = view.share;
             ui[share].colour = colours[min(view.share == "0" ? 2 : view.step, 2)];
         }
+    }
+
+    /// Those that are more than small pictures lie on a leaning panel of this colour.
+    void drawBehind(Ui ui, ref FlatVertex[] paint, Vec4 colour) const
+    {
+        foreach (i, mark; marks)
+            if (ui[mark].shown)
+            {
+                const box = ui.placeOf(mark), one = (box.w - box.y) / 20;
+                const panel = Strip(box, 4 * one, 1.5f * one, cast(uint) i * 41 + 7);
+                panel.draw(paint, black, 0, 1, 4 * one);
+                panel.draw(paint, colour, 0, 1, 2.2f * one);
+            }
     }
 }

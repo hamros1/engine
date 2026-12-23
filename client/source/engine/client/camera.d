@@ -81,6 +81,13 @@ pure nothrow @nogc @safe:
         yawGlide = pitchGlide = Glide.init;
     }
 
+    /// Behind the unit again, however it was turned. How far away and how steep stays.
+    void behind(float facing)
+    {
+        yaw_ = looking_ ? facing : 0;
+        yawGlide = pitchGlide = Glide.init;
+    }
+
     void turn(float left, float up)
     {
         yaw_ = shortWay(yaw_ + left);
@@ -281,4 +288,28 @@ unittest // moving brings it back behind the unit: 90 degrees in half a second. 
     assert(camera.yaw(0) > 0.001f);
     passes(camera, 0.1);
     assert(camera.yaw(0) == 0 && abs(camera.pitch + 30 * degree) < 1e-5);
+}
+
+unittest // A new round: W runs on, a jump is forgotten, and the camera is behind the body again, also while the mouse holds it.
+{
+    import engine.client.input.controls : Controls, Way;
+    import engine.core.flags : Flags;
+    import engine.core.input : InputEvent, MouseButton;
+    import engine.game.control : Button;
+
+    foreach (looks; [false, true])
+    {
+        Controls controls = {camera: FollowCamera(2, 2)};
+        controls.hold(Way.forward, true);
+        controls.hold(Way.jump, true);
+        if (looks)
+        {
+            InputEvent press = {kind: InputEvent.Kind.buttonDown, button: MouseButton.right}, way = {kind: InputEvent.Kind.turn, x: -300};
+            controls.handle(press);
+            controls.handle(way);
+        }
+        controls.restart(1);
+        assert(controls.facing == 1 && abs(controls.camera.yaw(controls.facing) - 1) < 1e-5);
+        assert(controls.take == Flags!Button(Button.forward) && controls.wantsMouse == looks);
+    }
 }
