@@ -37,10 +37,22 @@ package final class Table
     this(bool delayed, float apart = 10, string ownBars = "", string ownMacros = "", bool turned = false, bool countdown = false)
     {
         pair = new Pair(delayed, turned ? melee : caster, turned ? caster : melee, apart, "free", ownBars: ownBars, ownMacros: ownMacros, countdown: countdown);
+        sit();
+    }
+
+    private void sit()
+    {
         fight = pair.windows[0];
         const rows = Content.named("../..", "free").load!LookTables;
         fight.display.resize(1600, 900, testFonts(rows));
         run(1);
+    }
+
+    /// The first player comes back in a new window.
+    void reconnect()
+    {
+        pair.reconnect(0);
+        sit();
     }
 
     /// Each picture gives the interface its places.

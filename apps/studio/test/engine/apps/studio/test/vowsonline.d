@@ -2,6 +2,7 @@
 module engine.apps.studio.test.vowsonline;
 
 import engine.apps.studio.test.clicks : Table;
+import engine.apps.studio.test.talentsonline : choice;
 import engine.apps.studio.test.vows : vowOf;
 import engine.core.input : Key;
 import engine.core.time : fromMs;
@@ -40,5 +41,40 @@ unittest // Whoever is watched learns nothing. The other sees Harden count down 
                 assert(t.fight.screen.target.cooldowns.length == 1);
                 assert(shown[0].left < harden.cooldownMs * 0.9 / 1000 && shown[0].left > harden.cooldownMs * 0.9 / 1000 - 1);
             }
+        }
+}
+
+unittest // The connection is lost and comes back. A vow that was sworn is still there, and whoever has fought before gets none.
+{
+    enum rooted = SpellId(190), open_ = SpellId(191);
+    foreach (delay; [false, true])
+        foreach (fought; [false, true])
+        {
+            auto t = new Table(delay);
+            t.run(delay ? 20 : 2);
+            const server = t.pair.matches.stateOf(t.pair.connections[0].client.welcome.session);
+            const vow = vowOf(server, rooted);
+            auto row() => t.fight.screen.talents[3];
+            t.tap(Key.n);
+            if (fought)
+            {
+                t.tap(Key.tab);
+                t.tap(Key.digit1);
+            }
+            else
+                t.click(choice(3, 0));
+            t.run(delay ? 60 : 30);
+            assert(server.unit(me).hasFought == fought && row.closed == fought && row.decided == !fought);
+            assert(server.unit(me).talents == (fought ? null : [vow]));
+
+            t.reconnect();
+            assert(server is t.pair.matches.stateOf(t.pair.connections[0].client.welcome.session) && server.unit(me).hasFought == fought);
+            assert(row.decided == !fought && row.options[0].chosen == !fought);
+            t.tap(Key.n);
+            t.click(choice(3, 1));                  // Open Vow
+            t.run(delay ? 60 : 30);
+            assert(row.options[1].spell == open_.value && !row.options[1].chosen && !row.options[1].planned);
+            assert(server.unit(me).talents == (fought ? null : [vow]) && !server.unit(me).planned.length);
+            assert(server.unit(me).auras.any!(a => a.spell == rooted) == !fought);
         }
 }

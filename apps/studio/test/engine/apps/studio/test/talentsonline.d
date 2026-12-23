@@ -12,7 +12,7 @@ import std.math : abs;
 private enum me = UnitId(1), other = UnitId(2);
 
 // 372 wide, 16 from the right edge, and 56 + 3 * (24 + 46) + 24 + 2 * 46 + 10 = 392 high around the middle. Two columns of 172 from 14.
-private float[2] choice(int row, int column)
+package float[2] choice(int row, int column)
 {
     return [1600 - (388 - 14 - 172 * column - 86) * unit, 450 + (-196 + 56 + 70 * row + 24 + 23) * unit];
 }
