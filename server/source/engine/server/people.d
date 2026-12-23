@@ -7,6 +7,7 @@ import engine.game.people : mayTalk, PersonDef, Stroll, TalkDef, talkFor, TalkId
 import engine.game.step : Command;
 import engine.game.unit : Body, UnitId;
 import engine.game.world : World;
+import std.algorithm : any;
 
 /// One of them, as an area needs it.
 struct PersonPlan
@@ -61,6 +62,11 @@ package struct People
     size_t count() const
     {
         return all.length;
+    }
+
+    bool has(UnitId unit) const
+    {
+        return all.any!((ref const person) => person.unit == unit);
     }
 
     /// Whoever finds no way back is put there, before the step.

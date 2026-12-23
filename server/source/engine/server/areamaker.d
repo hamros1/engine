@@ -4,11 +4,12 @@ module engine.server.areamaker;
 import engine.game.rules : Rules;
 import engine.game.unit : UnitId;
 import engine.server.area : Area, Seat;
-import engine.server.arearows : AreaPlan;
+import engine.server.arearows : AreaEntry, AreaPlan;
 import engine.server.computers : Opponent;
 import engine.core.random : Random;
 import engine.game.defs : ClassId;
 import std.algorithm : canFind, remove;
+import std.conv : text;
 
 struct Character
 {
@@ -48,15 +49,17 @@ final class AreaMaker
         {
             if (const wrong = plan.problem)
                 throw new Exception(wrong);
+            if (plan.kind.ends == (plan.kind.entry == AreaEntry.login))
+                throw new Exception(text("area kind ", plan.kind.id.value, ": exactly where one logs in it never ends"));
             this.plans ~= &plan;
         }
     }
 
-    /// The first one whose kind ends, or else the first whose does not. Null if there is none.
-    const(AreaPlan)* first(bool ends) const
+    /// The first one that is entered so. Null if there is none.
+    const(AreaPlan)* first(AreaEntry entry) const
     {
         foreach (plan; plans)
-            if (plan.kind.ends == ends)
+            if (plan.kind.entry == entry)
                 return plan;
         return null;
     }
@@ -68,7 +71,7 @@ final class AreaMaker
 
     bool hasOpponents() const { return opponents.length > 0; }
 
-    /// The units are numbered from 1, in this order. Seats of a match that nobody takes are for computers.
+    /// The units are numbered from 1, in this order. Seats that nobody takes are for computers, where sides are matched.
     Running open(const(AreaPlan)* plan, const Character[] characters)
     {
         auto made = new Running;
@@ -79,7 +82,7 @@ final class AreaMaker
         last++;
         auto random = Random(seed + last);
         const(Opponent)[] computers;
-        while (opponents.length && plan.kind.ends && seats.length < playersFor(plan))
+        while (opponents.length && plan.kind.entry == AreaEntry.queue && seats.length < playersFor(plan))
         {
             computers ~= opponents[random.below(cast(uint) opponents.length)];
             seats ~= seatOf(made, Character("Computer", computers[$ - 1].class_, characters[0].level));

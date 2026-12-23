@@ -109,10 +109,11 @@ An **area** is the unit of simulation and of ownership: a dungeon copy, an arena
   client could not predict it. A quiet area may put distant creatures to sleep instead.
 - Caps reserve room for a group's absent members, so the fifth friend can still enter.
 
-**Built** (`server`, rows in `data/server`). An `Area` is one place, and what differs between them is rows. `area_kinds` says whether it ends, how far one sees, how many fit, whether
+**Built** (`server`, rows in `data/server`). An `Area` is one place, and what differs between them is rows. `area_kinds` says how one comes in (`entry`), whether it ends, how far one sees, how many fit, whether
 all are on one side, and how long a body waits for a lost connection. `areas` says which map, mode and starting places. There is no code for "the village" or "the match".
 `AreaMaker` opens them, gives each a number and a seed, and opens another when one that does not end is full. `Whereabouts` alone knows which account is where. Whoever logs in comes to the
-first area that does not end, goes to the first that ends when enough have sent `SeekMatch`, and comes back afterwards. If the rows have none that lasts, everybody goes straight to a match.
+first area with the entry `login`, goes to the first with `queue` when enough have sent `SeekMatch`, and comes back `restMs` after its end. If the rows have no `login`, everybody goes straight to a match.
+`gate` and `challenge` are words in the rows so far: nothing opens such an area yet. An area ends when its mode says so (GAMEPLAY.md, `match_modes`); one behind a gate may have no mode.
 An area that ends takes no step until everybody is there or `loadMs` have passed, and then for `startMs` more. Commands before that are dropped. Whoever has sought for `aloneMs` gets `Computers` in
 the empty places: they use `game.mind` on the server's own world, and give commands like anybody else.
 People whom nobody plays are units of the area like all others and get their commands from `game.people`. `count` leaves them out. `Talk` is answered from rows, after the distance is checked again.
@@ -277,7 +278,7 @@ it has a name. AI, combat, loot and inventory rules belong to the area.
 | Lost | What happens |
 |---|---|
 | Area node | Its areas restart elsewhere; players reload from `characters`. A match in progress is void: no rating change, no penalty, back to the front of the queue. A dungeon continues from its last finished boss |
-| Gate | Clients get a new ticket from auth with their session and reconnect through another gate. The character waits in the match. **Not built:** today a match ends when everybody in it is gone |
+| Gate | Clients get a new ticket from auth with their session and reconnect through another gate. The character waits in the match. **Not built:** today there is one gate. When everybody in a match is gone, it goes on for `waitMs` (30 s) and is then thrown away |
 | Service | Placed on another node, state from its last save; calls wait meanwhile |
 | `characters` or the database | Play continues briefly on queued changes; everything that moves items or currency, and area changes, pause; then logins stop |
 | Coordinator | Nothing visible: nodes keep their table. No new placement until the standby takes over |

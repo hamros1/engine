@@ -1,0 +1,76 @@
+/// What a kind of area says about its beginning and its end, with the real rows changed only in what the test is about.
+module engine.server.test.kinds;
+
+import engine.core.math : Vec3;
+import engine.core.random : Random;
+import engine.game.defs : ModeId;
+import engine.game.mind : Mind;
+import engine.game.people : PersonDef, PersonId;
+import engine.game.rules : Rules;
+import engine.game.step : Command;
+import engine.game.unit : Body, UnitId;
+import engine.game.world : World;
+import engine.server.areamaker : AreaMaker, Character;
+import engine.server.arearows : AreaEntry, AreaPlan;
+import engine.server.computers : Opponent;
+import engine.server.people : PersonPlan;
+import engine.server.test.support;
+import std.algorithm : canFind;
+import std.exception : assertThrown;
+
+private final class Idle : Mind
+{
+    void check(const Rules) const {}
+    void reset() {}
+    Command[] think(const World, UnitId, UnitId, bool) { return null; }
+}
+
+private AreaMaker makerOf(AreaPlan plan)
+{
+    const Opponent[] opponents = [Opponent(rogue, (Random) => new Idle)];
+    return new AreaMaker(new Rules(withoutLuck), 8, [plan], 1, opponents);
+}
+
+unittest // One person comes into a place with two starts. From the queue the other seat is a computer's. Behind a gate and without a mode it is
+         // empty, whoever lives there is there from the first step, nobody hears of a match, and nothing ends it.
+{
+    auto rows = areaRows;
+    const Body[] starts = [Body(Vec3(0, 0, 0), 0), Body(Vec3(20, 0, 0), 0)];
+    auto matched = makerOf(AreaPlan(rows.areas[0], rows.kinds[0], flatGround, starts));
+    assert(matched.open(matched.first(AreaEntry.queue), [Character("Erna", mage, 80)]).area.count == 2);
+
+    auto kind = rows.kinds[0];
+    kind.entry = AreaEntry.gate;
+    auto area = rows.areas[0];
+    area.mode = ModeId.init;
+    PersonDef def = {id: PersonId(1), name: "Keeper", class_: mage, level: 80};
+    auto maker = makerOf(AreaPlan(area, kind, flatGround, starts, [PersonPlan(def, [Body(Vec3(5, 0, 0), 0)])]));
+    assert(!maker.first(AreaEntry.queue) && !maker.first(AreaEntry.login));
+    auto errand = maker.open(maker.first(AreaEntry.gate), [Character("Erna", mage, 80)]).area;
+    assert(errand.count == 1 && errand.state.units.length == 2);
+    Client one;
+    errand.enter(first);
+    errand.advance();
+    assert(!errand.now);                            // she has not loaded the place
+    errand.ready(first, 1);
+    // the step that sees her begins the countdown of 3 s, 180 steps with that one. The next is the first of the rules
+    foreach (_; 0 .. 180)
+        errand.advance();
+    assert(!errand.now && !errand.acceptsCommands(first));
+    foreach (_; 0 .. 600)
+        errand.advance();
+    one.read(errand, first);
+    assert(errand.now == 600 && !errand.isOver && errand.acceptsCommands(first));
+    assert(one.units.length == 2 && !one.log.canFind("MatchState"));
+}
+
+unittest // Only where one logs in it never ends
+{
+    auto rows = areaRows;
+    auto kind = rows.kinds[1];
+    kind.entry = AreaEntry.gate;
+    assertThrown(makerOf(AreaPlan(rows.areas[1], kind, flatGround, [Body.init])));
+    kind = rows.kinds[0];
+    kind.entry = AreaEntry.login;
+    assertThrown(makerOf(AreaPlan(rows.areas[0], kind, flatGround, [Body.init])));
+}

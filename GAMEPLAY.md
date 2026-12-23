@@ -297,7 +297,7 @@ Every encounter has a headless test that engages, wipes and wins. After a wipe, 
 | `maps`, `zones` | `Map`, `AreaTable` | "Zone" is a named part of a map. An **area** is always the server's unit of simulation |
 | `movement` | Constants in the client | Speeds, gravity, jump, step height |
 | `factions`, `faction_relations` | `FactionTemplate` | Who may attack whom outside a match |
-| `match_modes`, `match_objectives`, `match_score_rules` | C++ for each battleground | Modes are built from objective kinds, as spells are from effects |
+| `match_modes`, `match_objectives`, `match_score_rules` | C++ for each battleground | Modes are built from objective kinds, as spells are from effects. Built so far: `ends`. With `lastSide` the last side with a living unit wins. With `goals` nobody counts the living: each side that has goals gets a verdict once (won, home or lost), and the match is over in the step after the last one. At `limitMs` whoever has none has lost |
 | `conditions` | Two systems in emulators | And, or, not over typed tests. Used by loot, quests, vendors, spawns and creature rules |
 | `items`, `loot_tables`, `quests`, `objects` and the rest | | After the slice; see the audit |
 | `spell_visuals`, `visual_kits`, `missiles` | `SpellVisual`, `SpellVisualKit` | Read by `client` only. The flight time is a rule, its path a visual |

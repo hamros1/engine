@@ -8,11 +8,9 @@ import engine.protocol;
 import engine.protocol.schema : Direction, State;
 import engine.server.area : Area;
 import engine.server.areamaker : AreaMaker, Character, Running;
+import engine.server.arearows : AreaEntry;
 import engine.server.gate : FromGate, Gate;
 import std.algorithm : canFind, min, remove, sort;
-
-/// Between the end of a match and the way back. Ours.
-private enum double restSeconds = 10;
 
 final class Whereabouts
 {
@@ -90,7 +88,7 @@ final class Whereabouts
     size_t count() const
     {
         import std.algorithm : count;
-        return maker.running.count!(one => one.row.kind.ends);
+        return maker.running.count!(one => one.row.kind.entry == AreaEntry.queue);
     }
 
     private Person find(uint session)
@@ -119,7 +117,7 @@ final class Whereabouts
         if (person)
         {
             if (person.where && person.where.area.isOver)
-                person.played++;
+                finish(person);
             takeOut(person);
         }
         else
@@ -149,13 +147,20 @@ final class Whereabouts
     /// Where nobody can win, or to the next match if there is no such place.
     private void settle(Person person)
     {
-        if (const plan = maker.first(false))
+        if (const plan = maker.first(AreaEntry.login))
         {
             person.where = person.home = maker.join(plan, person.home, person.character, person.unit);
             person.where.area.enter(person.unit);
         }
         else
             seek(person, true);
+    }
+
+    /// Only matches count: other places end too.
+    private void finish(Person person)
+    {
+        if (person.where.row.kind.entry == AreaEntry.queue)
+            person.played++;
     }
 
     private void takeOut(Person person)
@@ -177,7 +182,7 @@ final class Whereabouts
 
     private void beginMatches()
     {
-        const plan = maker.first(true);
+        const plan = maker.first(AreaEntry.queue);
         if (!plan)
             return;
         const needed = maker.playersFor(plan);
@@ -209,12 +214,12 @@ final class Whereabouts
     {
         Person[] back;
         foreach (person; people)
-            if (person.where && now - person.where.endedAt > restSeconds)
+            if (person.where && now - person.where.endedAt > person.where.row.kind.restMs / 1000.0)
                 back ~= person;
         back.sort!((a, b) => a.unit.value < b.unit.value);
         foreach (person; back)
         {
-            person.played++;
+            finish(person);
             takeOut(person);
             if (person.session)
             {
