@@ -7,11 +7,13 @@ import engine.apps.studio.test.online : Pair;
 import engine.apps.studio.test.tooltips : testFonts;
 import engine.assets.content : Content;
 import engine.client.hud : Spot;
+import engine.client.input.bindings : Chord, Doing, Modifier;
 import engine.core.input : InputEvent, Key, MouseButton;
 import engine.core.math : Mat4;
 import engine.game.defs : ClassId;
 import engine.game.unit : UnitId;
 import engine.scene.frame : Frame;
+import std.algorithm : countUntil;
 
 private enum melee = ClassId(3), caster = ClassId(4);
 private enum me = UnitId(1);
@@ -88,8 +90,11 @@ package final class Table
         run(1);
     }
 
+    /// The focus has no key at the start: this player chose Shift and F.
     void focus()
     {
+        auto keys = fight.display.bindings;
+        keys.bind(keys.commands.countUntil!(row => row.does == Doing.focus), 0, Chord(Key.f, MouseButton.none, Modifier.shift));
         pair.key(0, Key.leftShift);
         tap(Key.f);
         pair.key(0, Key.leftShift, false);
@@ -206,41 +211,35 @@ unittest // A window that the interface does not know keeps the click from the w
     }
 }
 
-unittest // With Ctrl an ability goes to the focus, by key or click. The target stays, whoever it is.
+unittest // Ctrl means nothing by itself, by key or click: the ability goes to the target, never to the focus.
 {
-    foreach (delayed; [false, true])
-        foreach (byKey; [false, true])
+    foreach (byKey; [false, true])
+    {
+        auto t = new Table(false);
+        void use()
         {
-            auto t = new Table(delayed);
-            void use()
-            {
-                t.pair.key(0, Key.leftControl);
-                if (byKey)
-                    t.tap(Key.digit1);
-                else
-                    t.click(slot(0));
-                t.pair.key(0, Key.leftControl, false);
-                t.run(90);
-            }
-            // Without a focus there is nobody, although the target is an enemy.
-            t.tap(Key.tab);
-            const health = t.fight.screen.target.health;
-            use();
-            assert(t.fight.screen.target.health == health);
-            t.focus();
-            t.tap(Key.escape);
-            assert(!t.fight.screen.hasTarget && t.fight.screen.focus.health == health);
-            use();
-            assert(!t.fight.screen.hasTarget && t.fight.screen.focus.health < health);
-            t.click(ownFrame);
-            const second = t.fight.screen.focus.health;
-            use();
-            assert(!t.fight.screen.target.hostile && t.fight.screen.focus.health < second);
-            // Setting it without a target clears it, as in WoW.
-            t.tap(Key.escape);
-            t.focus();
-            assert(!t.fight.screen.focus.there);
+            t.pair.key(0, Key.leftControl);
+            if (byKey)
+                t.tap(Key.digit1);
+            else
+                t.click(slot(0));
+            t.pair.key(0, Key.leftControl, false);
+            t.run(90);
         }
+        t.tap(Key.tab);
+        const health = t.fight.screen.target.health;
+        t.focus();
+        t.tap(Key.escape);
+        use();
+        assert(t.fight.screen.focus.health == health);          // nobody is selected
+        t.tap(Key.tab);
+        use();
+        assert(t.fight.screen.target.health < health);
+        // Setting the focus without a target clears it, as in WoW.
+        t.tap(Key.escape);
+        t.focus();
+        assert(!t.fight.screen.focus.there);
+    }
 }
 
 unittest // The focus shows casts while somebody else is selected. Shift and F is no Dash.
