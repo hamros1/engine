@@ -150,6 +150,128 @@ does = slot
 slot = 24
 title = Second Row Button 12
 
+# Ours: the second action bar. It has no keys at the start
+
+[slot25]
+does = slot
+slot = 25
+title = Third Row Button 1
+
+[slot26]
+does = slot
+slot = 26
+title = Third Row Button 2
+
+[slot27]
+does = slot
+slot = 27
+title = Third Row Button 3
+
+[slot28]
+does = slot
+slot = 28
+title = Third Row Button 4
+
+[slot29]
+does = slot
+slot = 29
+title = Third Row Button 5
+
+[slot30]
+does = slot
+slot = 30
+title = Third Row Button 6
+
+[slot31]
+does = slot
+slot = 31
+title = Third Row Button 7
+
+[slot32]
+does = slot
+slot = 32
+title = Third Row Button 8
+
+[slot33]
+does = slot
+slot = 33
+title = Third Row Button 9
+
+[slot34]
+does = slot
+slot = 34
+title = Third Row Button 10
+
+[slot35]
+does = slot
+slot = 35
+title = Third Row Button 11
+
+[slot36]
+does = slot
+slot = 36
+title = Third Row Button 12
+
+[slot37]
+does = slot
+slot = 37
+title = Fourth Row Button 1
+
+[slot38]
+does = slot
+slot = 38
+title = Fourth Row Button 2
+
+[slot39]
+does = slot
+slot = 39
+title = Fourth Row Button 3
+
+[slot40]
+does = slot
+slot = 40
+title = Fourth Row Button 4
+
+[slot41]
+does = slot
+slot = 41
+title = Fourth Row Button 5
+
+[slot42]
+does = slot
+slot = 42
+title = Fourth Row Button 6
+
+[slot43]
+does = slot
+slot = 43
+title = Fourth Row Button 7
+
+[slot44]
+does = slot
+slot = 44
+title = Fourth Row Button 8
+
+[slot45]
+does = slot
+slot = 45
+title = Fourth Row Button 9
+
+[slot46]
+does = slot
+slot = 46
+title = Fourth Row Button 10
+
+[slot47]
+does = slot
+slot = 47
+title = Fourth Row Button 11
+
+[slot48]
+does = slot
+slot = 48
+title = Fourth Row Button 12
+
 [dash]
 does = directional
 title = Dash

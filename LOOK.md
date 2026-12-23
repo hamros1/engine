@@ -73,6 +73,10 @@ reads the same map rows as the server. It has no separate scenery model. The off
 The action bar and the frames beside it stay whole in a narrow window: the interface scale is at most
 the width of the window divided by the width of all three (ours).
 
+**The second action bar** (the user, 23 December 2026): two more rows of twelve, down the right edge as WoW's two bars there, with the third row outermost. It is off until the player
+switches it on in the menu, begins empty and without keys, and shows its empty places while it is on, so that something can be put there. Nothing new is ever put on it by us.
+Its keys work also while it is off, as in WoW.
+
 ## Effects
 
 Particles, glows, trails, flashes and screen shake are allowed where they tell something about the fight: a wind-up, a hit, a buff, a transformation. A body must stay

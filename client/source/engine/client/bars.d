@@ -1,10 +1,10 @@
-/// What lies on the player's action bar: the rows at the start, and what the player moved since. One bar for each class.
+/// What lies on the player's action bars: the rows at the start, and what the player moved since. One bar for each class.
 module engine.client.bars;
 
 import engine.client.macros : Macros;
 import engine.game.defs : ClassId, SpellId;
 import engine.game.rules : Rules;
-import engine.uimodel.views : barPlaces, barRow;
+import engine.uimodel.views : barPlaces, barRow, firstBar;
 
 /// What lies in one place: an ability or a macro.
 struct Placed
@@ -64,7 +64,7 @@ final class Bars
         {
             const known = told.get(class_, bar.length);
             bar[0 .. known] = (*mine)[0 .. known];
-            if (known < bar.length)
+            if (known < firstBar)               // the second bar begins empty, so a file without it lacks nothing
                 addNew(bar, start[0 .. known]);
         }
         foreach (ref place; bar)
@@ -74,7 +74,7 @@ final class Bars
     }
 
     /// The file is older than what these places begin with now. What it does not have goes to its own place, or to the first that is free
-    /// in either row. The file cannot say what the player took away on purpose, so that comes back too, until the bar is changed and kept again.
+    /// in either row of the first bar. The file cannot say what the player took away on purpose, so that comes back too, until the bar is changed and kept again.
     private static void addNew(ref Bar bar, const SpellId[] start)
     {
         import std.algorithm : any, countUntil;
@@ -82,7 +82,7 @@ final class Bars
         foreach (i, spell; start)
             if (spell && !bar[].any!(place => place.spell == spell))
             {
-                const ptrdiff_t free = bar[i] ? bar[].countUntil!(place => !place) : cast(ptrdiff_t) i;
+                const ptrdiff_t free = bar[i] ? bar[0 .. firstBar].countUntil!(place => !place) : cast(ptrdiff_t) i;
                 if (free >= 0)
                     bar[free].spell = spell;
             }
@@ -180,7 +180,7 @@ unittest // Only a changed class is written. What is unknown leaves a gap, and n
     bar[1].spell = SpellId(59);
     bar[11].spell = SpellId(53);
     bars.keep(ClassId(2), bar);
-    assert(kept == "caster = -, beam, -, -, -, -, -, -, -, -, -, slash" ~ ", -".replicate(12) ~ "\n");
+    assert(kept == "caster = -, beam, -, -, -, -, -, -, -, -, -, slash" ~ ", -".replicate(36) ~ "\n");
     auto other = new Bars(["melee", "caster"], ["slash", "beam"], [SpellId(53), SpellId(59)]);
     other.load("nobody = slash\n" ~ kept);
     assert(other.save == kept);

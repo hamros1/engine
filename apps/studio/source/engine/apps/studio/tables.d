@@ -21,7 +21,7 @@ import engine.game.defs;
 import engine.game.mapdata : MapDef;
 import engine.game.people : PersonDef, TalkDef;
 import engine.ui.defs : ColourDef, TextStyleDef, WidgetDef;
-import engine.uimodel.views : barPlaces;
+import engine.uimodel.views : barPlaces, firstBar;
 
 /// One thing that an outfit consists of, by its number in WoW.
 @Table("outfits") struct OutfitDef
@@ -151,7 +151,7 @@ unittest // the looks of every set fit the game: each ability on a bar is known 
         string[] quiet;
         foreach (ref bar; looks.bars)
         {
-            assert(bar.place >= 1 && bar.place <= barPlaces);
+            assert(bar.place >= 1 && bar.place <= firstBar);
             assert(buttonsOf(rules, bar.class_, 80).canFind(bar.spell));
             if (!looks.spellMotions.canFind!(row => row.spell == bar.spell))
                 quiet ~= names[bar.spell];

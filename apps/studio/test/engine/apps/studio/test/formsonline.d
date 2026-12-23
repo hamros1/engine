@@ -14,7 +14,7 @@ import engine.game.world : World;
 import engine.protocol : decode, Opcode;
 import wire = engine.protocol.messages;
 import engine.server.gate : FromGate;
-import engine.uimodel.views : barPlaces, barRow;
+import engine.uimodel.views : barPlaces, barRow, firstBar;
 import std.algorithm : canFind, count;
 import std.conv : text;
 
@@ -124,7 +124,16 @@ unittest // A bar from before there was a second row gets what is new: in its ow
     // Every place of the first row is taken: what is new goes to the second.
     bars.load("machine = rush, strike, launcher, strike, strike, strike, strike, strike, strike, strike, strike, strike");
     const full = bars.of(machine, 80, start, rules, new Macros);
-    assert(full[barRow .. $].canFind!(place => place.spell == bunker) && full[].count!(place => !place) < barPlaces - barRow);
+    assert(full[barRow .. $].canFind!(place => place.spell == bunker) && full[0 .. firstBar].count!(place => !place) < firstBar - barRow);
+    assert(!full[firstBar .. $].canFind!(place => place));
+
+    // A file from before there was a second bar has 24 places. It lacks nothing, and the second bar is empty.
+    string strikes = "strike";
+    foreach (_; 1 .. barRow)
+        strikes ~= ", strike";
+    bars.load("machine = " ~ strikes ~ ", " ~ strikes);
+    const crowded = bars.of(machine, 80, start, rules, new Macros);
+    assert(crowded[0 .. firstBar].count!(place => place.spell == strike) == firstBar && !crowded[firstBar .. $].canFind!(place => place));
 
     Bar mine;
     mine[1].spell = strike;

@@ -7,20 +7,20 @@ import engine.game.unit : UnitId;
 
 private enum me = UnitId(1);
 
-// Both panels lie around the middle of 1600 by 900 pixels. The menu is 256 units high, with six options of 24, 34 apart, from 42 below its top.
-private enum float[2] toKeys = [800, 450 + 28 * unit], leave = [800, 450 + 96 * unit];
-// The key screen is 1108 by 620, with its buttons of 125 by 24 at 14 from the bottom.
+// Both panels lie around the middle of 1600 by 900 pixels. The menu is 290 units high, with seven options of 24, 34 apart, from 42 below its top.
+private enum float[2] toKeys = [800, 450 + 11 * unit], secondBar = [800, 450 + 79 * unit], leave = [800, 450 + 113 * unit];
+// The key screen is 1266 by 620, with its buttons of 125 by 24 at 14 from the bottom.
 private enum float low = 450 + 284 * unit;
-private enum float[2] reset = [800 - 477.5f * unit, low], unbind = [800 - 342.5f * unit, low], okay = [800 + 342.5f * unit, low],
-    cancel = [800 + 477.5f * unit, low];
+private enum float[2] reset = [800 - 556.5f * unit, low], unbind = [800 - 421.5f * unit, low], okay = [800 + 421.5f * unit, low],
+    cancel = [800 + 556.5f * unit, low];
 
 // The order of commands.txt.
-private enum { forward = 0, firstSlot = 7, dash = 31 }
+private enum { forward = 0, firstSlot = 7, thirdRow = 31, dash = 55 }
 
-/// Two columns, 548 apart, of 25 rows of 20 from 42 below the top. Of each the last 150 units are the second key, and the 150 before a gap of 6 the first.
+/// Three columns, 418 apart, of 25 rows of 20 from 42 below the top. Of each the last 110 units are the second key, and the 110 before a gap of 6 the first.
 private float[2] field(int command, int place)
 {
-    return [800 + (-274 + 548 * (command / 25) + (place ? 191 : 35)) * unit, 450 + (-310 + 42 + 10 + 20 * (command % 25)) * unit];
+    return [800 + (-418 + 418 * (command / 25) + (place ? 146 : 30)) * unit, 450 + (-310 + 42 + 10 + 20 * (command % 25)) * unit];
 }
 
 private void open(Table t)
@@ -127,7 +127,7 @@ unittest // Escape stops the waiting and leaves the screen open. The same field 
     t.tap(Key.g);
     assert(t.first(dash) == "F");
     t.click(field(dash, 0));
-    t.click([800, 450 - 260 * unit], MouseButton.right);        // the panel itself
+    t.click([800, 450 - 290 * unit], MouseButton.right);        // the panel itself
     assert(t.first(dash) == "F");
     t.pair.key(0, Key.leftShift);
     t.click(field(firstSlot, 1), MouseButton.back);             // on another field it is still a key
@@ -158,4 +158,45 @@ unittest // Who runs into the screen stops on release, also when the key has gon
     const x = t.fight.feet(me).x;
     t.run(20);
     assert(t.fight.feet(me).x == x);
+}
+
+unittest // The second action bar: off at the start, and the menu stays open while it comes and goes. It has no keys until the player sets one.
+{
+    import engine.client.hud : Spot;
+    import std.array : replicate;
+
+    // 88 by 548 around the middle, 6 from the right edge. The third row is the outer one, from the top down.
+    const float[2] first = [1600 - (6 + 21) * unit, 450 - (274 - 21) * unit], fourth = [first[0] - 46 * unit, first[1]];
+    foreach (delayed; [false, true])
+    {
+        auto t = new Table(delayed, 10, "living_weapon_caster = " ~ "-, ".replicate(24) ~ "living_weapon_shard");
+        bool[] kept;
+        t.fight.display.menu.keepSecondBar = (on) { kept ~= on; };
+        Spot at(float[2] place) => t.fight.display.spotAt(place[0], place[1]);
+        t.tap(Key.tab);
+        t.run(3);
+        assert(at(first).kind == Spot.Kind.none && t.fight.screen.hasTarget && t.growths == 4);
+        t.tap(Key.escape);
+        t.tap(Key.escape);
+        foreach (on; [true, false, true])
+        {
+            t.click(secondBar);
+            t.run(1);
+            assert(kept[$ - 1] == on && at(first).kind == (on ? Spot.Kind.button : Spot.Kind.none));
+        }
+        assert(at(first).slot == 24 && at(fourth).slot == 36);
+        assert(at([first[0], first[1] + 11 * 46 * unit]).slot == 35);
+        t.tap(Key.escape);
+
+        t.open();
+        assert(t.first(thirdRow) == "");
+        t.click(field(thirdRow, 0));
+        t.tap(Key.h);
+        t.click(okay);
+        t.tap(Key.tab);
+        t.run(3);
+        t.tap(Key.h);
+        t.run(20);
+        assert(t.growths < 4);
+    }
 }

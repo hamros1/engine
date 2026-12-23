@@ -230,8 +230,8 @@ struct StatView
     int value;
 }
 
-/// On the action bar, in rows of barRow.
-enum size_t barPlaces = 24, barRow = 12;
+/// On both action bars, in rows of barRow. The first has the places before firstBar, the second all others.
+enum size_t barPlaces = 48, firstBar = 24, barRow = 12;
 
 /// The button of whoever is where no match is played.
 struct SeekView

@@ -220,6 +220,8 @@ int main(string[] arguments)
         bars.store = (text) => keepSetting(".", "bars", text);
         own("places", &hud.loadPlaces);
         hud.places.store = (text) => keepSetting(".", "places", text);
+        own("second_bar", (text) { hud.menu.secondBar = text == "on"; });
+        hud.menu.keepSecondBar = (on) => keepSetting(".", "second_bar", on ? "on" : "off");
         auto macros = macrosOf(looks, content);
         own("macros", &macros.load);
         macros.store = (text) => keepSetting(".", "macros", text);
