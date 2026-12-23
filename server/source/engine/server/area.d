@@ -226,6 +226,12 @@ final class Area
         return world.ended;
     }
 
+    /// The only side that won. 255 before the end, and after it if none has or several have: the world's verdicts say which.
+    ubyte winner() const
+    {
+        return score.winner;
+    }
+
     const(World) state() const
     {
         return world;

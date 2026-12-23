@@ -2,6 +2,8 @@
 module engine.server.characters.records;
 
 import engine.game.defs : ClassId;
+import engine.game.world : Verdict;
+import engine.server.arearows : AreaEntry;
 
 struct Character
 {
@@ -15,6 +17,23 @@ struct Character
 struct RunArea
 {
     uint run, area;
+}
+
+/// How an area ended, told once. Not what anybody gets for it.
+struct AreaEnd
+{
+    /// Somebody with an account who took part, also if their connection was lost at the end.
+    struct Part
+    {
+        ulong account;
+        ubyte side;
+    }
+
+    RunArea area;
+    AreaEntry entry;                /// how one came in
+    ubyte winner;                   /// a side, or 255 for none or several
+    const(Verdict)[] verdicts;      /// by side, where goals decide
+    const(Part)[] parts;            /// in the order of their units
 }
 
 /// A question, or a change and a question in one.

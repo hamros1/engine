@@ -9,10 +9,10 @@ import std.sumtype : match;
 
 package struct Score
 {
-    private enum ubyte nobody = 255;
+    enum ubyte nobody = 255;
 
     private ushort[] deaths;                /// by side
-    private ubyte winner = nobody;
+    ubyte winner = nobody;                  /// the only side that won
 
 @safe:
 

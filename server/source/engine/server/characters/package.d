@@ -69,6 +69,11 @@ final class Characters
         return online[account].character;
     }
 
+    /// An area is over. The only one who hears of it, and exactly once for each area. Nothing of it is kept yet.
+    void ended(const AreaEnd end)
+    {
+    }
+
     /// They are gone, and an answer that is still on its way finds nobody.
     void forget(ulong account)
     {

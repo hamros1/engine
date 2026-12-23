@@ -6,9 +6,9 @@ import engine.game.world : World;
 import engine.protocol;
 import engine.protocol.schema : Direction, State;
 import engine.server.area : Area;
-import engine.server.areamaker : AreaMaker;
+import engine.server.areamaker : AreaMaker, Running;
 import engine.server.arearows : AreaEntry;
-import engine.server.characters : Characters;
+import engine.server.characters : AreaEnd, Characters;
 import engine.server.gate : FromGate, Gate;
 import engine.server.travel : Person, Travel;
 import std.algorithm : min, remove, sort;
@@ -56,7 +56,10 @@ final class Whereabouts
         {
             one.area.advance();
             if (one.area.isOver && one.endedAt != one.endedAt)
+            {
                 one.endedAt = now;
+                characters.ended(endOf(one));
+            }
         }
         foreach (person; present)
             if (person.where && !person.loading)
@@ -156,6 +159,20 @@ final class Whereabouts
             travel.letGo(person);
             seek(person, true);
         }
+    }
+
+    /// How this one ended, with everybody whose seat it was to the end.
+    private AreaEnd endOf(const Running one)
+    {
+        Person[] those;
+        foreach (person; people)
+            if (person.where is one)
+                those ~= person;
+        those.sort!((a, b) => a.unit.value < b.unit.value);
+        AreaEnd.Part[] parts;
+        foreach (person; those)
+            parts ~= AreaEnd.Part(person.account, one.area.state.unit(person.unit).side);
+        return AreaEnd(one.number, one.row.kind.entry, one.area.winner, one.area.state.verdicts.dup, parts);
     }
 
     /// Only matches count: other places end too.
