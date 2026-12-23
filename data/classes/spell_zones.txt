@@ -340,3 +340,5 @@ durationMs = 50
 endSpell = psychic_awakened_wave
 friendSpell = psychic_awakened_light
 periodMs = 1000
+
+air = true

@@ -109,7 +109,7 @@ struct Client
     string[] log;                   /// the names of the messages, in order
     CastStarted[] started;
     CastDelayed[] delayed;
-    CastEnded[] ended;
+    CastEnded[] ended, procs;       /// a proc ends no cast
     CastAnswer[] answers;
     CombatHit[] hits;
     RemoveUnit[] removed;
@@ -279,7 +279,7 @@ struct Client
         mustKnow(m.caster);
         mustKnow(m.target);
         mustKnow(m.by);
-        ended ~= m;
+        (m.how == CastEnd.triggered ? procs : ended) ~= m;
         log ~= "CastEnded";
     }
 

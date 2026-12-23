@@ -322,6 +322,11 @@ struct ClientState
         const at = heard(m.tick);
         world.ended ~= m;
         world.hitsBeforeEnd ~= world.hits.length;
+        if (m.how == CastEnd.triggered)     // it ends no cast
+        {
+            world.endRequests ~= 0;
+            return;
+        }
         auto running = &known(m.caster).casting;
         uint request;
         if (m.caster == world.area.you)

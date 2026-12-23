@@ -18,6 +18,15 @@ private double chanceOf(const World world, const ref Unit owner, const ref Spell
     return chance >= 100 ? chance : modified(world.rules, owner, world.rules.spell(proc.trigger), SpellProperty.procChance, chance);
 }
 
+/// Procs are told, so that they can be seen from the first moment and not only where they land.
+private bool setOff(World world, ref Unit caster, SpellId spell, UnitId target, ubyte carried = 0) @safe
+{
+    import engine.game.events : SpellTriggered;
+    if (!caster.gone)
+        world.emit(SpellTriggered(caster.id, spell, target));
+    return trigger(world, caster, spell, target, carried);
+}
+
 /// A spell landed. One that was itself triggered sets off only what asks for it.
 void runSpellProcs(World world, ref Unit caster, UnitId target, const ref SpellDef spell, ubyte comboPoints,
     bool triggered, bool beforeDamage = false) @safe
@@ -35,7 +44,7 @@ void runSpellProcs(World world, ref Unit caster, UnitId target, const ref SpellD
                 continue;
             if (world.random.percent(chanceOf(world, caster, proc, proc.chance + proc.chancePerComboPoint * comboPoints)))
             {
-                trigger(world, caster, proc.trigger, target, comboPoints);
+                setOff(world, caster, proc.trigger, target, comboPoints);
                 runFullProcs(world, caster, target, proc.trigger);
             }
         }
@@ -48,7 +57,7 @@ void runUsedProcs(World world, ref Unit owner) @safe
         foreach (ref proc; world.rules.procsOf(aura))
             if (proc.on.has(ProcOn.used) && !owner.auras.any!(a => isFullOf(world, owner, proc.trigger, a.spell)))
             {
-                trigger(world, owner, proc.trigger, owner.id);
+                setOff(world, owner, proc.trigger, owner.id);
                 runFullProcs(world, owner, owner.id, proc.trigger);
             }
 }
@@ -76,7 +85,7 @@ private void runFullProcs(World world, ref Unit owner, UnitId target, SpellId co
                     if (aura.spell == counted && aura.stacks == world.rules.spell(counted).maxStacks)
                     {
                         removeAura(world, owner, aura.id, AuraEnd.removed);
-                        trigger(world, owner, proc.trigger, target);
+                        setOff(world, owner, proc.trigger, target);
                         break;
                     }
 }
@@ -91,7 +100,7 @@ void runHandProcs(World world, ref Unit attacker, UnitId victim, Hand hand) @saf
         foreach (ref proc; world.rules.procsOf(aura))
             if (proc.on.has(hand == Hand.main ? ProcOn.mainHand : ProcOn.offHand)
                 && world.random.percent(handChance(proc, weapon[0])))
-                trigger(world, attacker, proc.trigger, victim);
+                setOff(world, attacker, proc.trigger, victim);
 }
 
 /// A shield of the unit was used up. What the shield itself leaves then happens around its bearer.
@@ -101,11 +110,11 @@ void runBrokenProcs(World world, ref Unit owner, SpellId shield) @safe
         return;
     foreach (ref proc; world.rules.procsOf(shield))
         if (proc.on.has(ProcOn.broken) && !proc.tags.length)
-            trigger(world, owner, proc.trigger, owner.id);
+            setOff(world, owner, proc.trigger, owner.id);
     foreach (aura; owner.auras.map!(aura => aura.spell).array)
         foreach (ref proc; world.rules.procsOf(aura))
             if (proc.on.has(ProcOn.broken) && proc.tags.length && shareTag(proc.tags, world.rules.spell(shield).tags) && world.random.percent(proc.chance))
-                trigger(world, owner, proc.trigger, owner.id);
+                setOff(world, owner, proc.trigger, owner.id);
 }
 
 /// An aura of the unit has run out, and leaves something behind. It is still the work of whoever cast it.
@@ -114,7 +123,7 @@ void runExpiredProcs(World world, ref Unit owner, SpellId over, UnitId caster, u
     if (owner.alive)
         foreach (ref proc; world.rules.procsOf(over))
             if (proc.on.has(ProcOn.expired) && world.random.percent(proc.chance))
-                trigger(world, world.unit(caster), proc.trigger, owner.id, stacks);
+                setOff(world, world.unit(caster), proc.trigger, owner.id, stacks);
 }
 
 /// An enemy's direct hit has reached the unit. What answers is for the unit itself.
@@ -131,7 +140,7 @@ void runStruckProcs(World world, ref Unit owner) @safe
             owner.resting = owner.resting.filter!(rest => rest.ends > now).array;
             if (proc.everyMs)
                 owner.resting ~= Resting(proc.id, now + fromMs(proc.everyMs));
-            trigger(world, owner, proc.trigger, owner.id);
+            setOff(world, owner, proc.trigger, owner.id);
         }
 }
 
@@ -158,5 +167,5 @@ void runPeriodicProcs(World world, UnitId caster, SpellId spell, bool didSomethi
     foreach (aura; world.unit(caster).auras.map!(aura => aura.spell).array)
         foreach (ref proc; world.rules.procsOf(aura))
             if (proc.on.has(ProcOn.periodic) && proc.requiresAura == spell && world.random.percent(chanceOf(world, world.unit(caster), proc, proc.chance)))
-                trigger(world, world.unit(caster), proc.trigger, caster);
+                setOff(world, world.unit(caster), proc.trigger, caster);
 }

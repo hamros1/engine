@@ -313,6 +313,11 @@ final class Models
         view.controls = controlsOf(world, unit, looks);
         view.important = importantOf(world, unit, looks);
         view.vows = vowsOf(looks, world, unit);
+        foreach (ref aura; unit.auras)          // empty places before the first one is there
+            foreach (ref proc; world.rules.procsOf(aura.spell))
+                if (proc.on.has(ProcOn.used))
+                    if (const look = looks.spell(proc.trigger))
+                        view.marksOf = look.marks;
         foreach (ref aura; unit.auras)
             if (const look = looks.spell(aura.spell))
                 if (look.marks)

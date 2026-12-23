@@ -305,6 +305,8 @@ final class MatchView
                     attacking = number(world.unit(own).attacking);
                 }
             }
+            else if (end.how == wire.CastEnd.triggered)
+                world.emit(SpellTriggered(caster, spell, target));
             else
                 world.emit(CastStopped(caster, spell, local(end.by)));
         }

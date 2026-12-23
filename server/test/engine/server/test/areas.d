@@ -53,6 +53,7 @@ unittest // a cast: an answer for the caster, a bar for both, and the hit
     const castMs = one.started[0].castMs;
     run(area, one, other, castMs + 1000);
     assert(one.ended.length == 1 && one.ended[0].how == CastEnd.launched && one.answers.length == 1);
+    assert(one.procs.length && one.procs == other.procs && one.procs[0].caster == 1);
     assert(one.ended[0].tick - one.started[0].tick == fromMs(castMs).count);
     assert(one.hits == other.hits && one.hits[0].amount > 0 && one.hits[0].source == 1 && !one.hits[0].flags.has(HitFlag.triggered));
     assert(one.hits[1 .. $].all!(hit => hit.flags.has(HitFlag.triggered) && hit.amount == 0));       // a talent that puts its own aura there

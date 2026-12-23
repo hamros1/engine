@@ -1035,7 +1035,7 @@ auraText = Awakened. Pulse strikes and heals everybody around the enemy, and but
 
 [living_weapon_awakened_slash]
 spell = living_weapon_awakened_slash
-text = Everything on you strikes at once: {1.damage} damage to everybody within {1.radius}.
+text = Everything on you strikes at once: {1.damage} damage to everybody within {1.radius}. Leaps in from {leapsFrom}.
 
 [living_weapon_awakened_shard]
 spell = living_weapon_awakened_shard
@@ -1047,7 +1047,7 @@ text = A Graft grows on you and on every friend within {1.radius}: {1.triggers.1
 
 [machine_awakened_overload]
 spell = machine_awakened_overload
-text = {1.damage} damage at once, without cooldown or Heat. It uses up your Virus for {2.triggers.1.damage} more, and lights your oil if they stand in it.
+text = {1.damage} damage at once, without cooldown or Heat. It uses up your Virus for {2.triggers.1.damage} more, does {openFactor} times as much on an opening, and lights your oil if they stand in it.
 
 [curse_awakened_mend]
 spell = curse_awakened_mend

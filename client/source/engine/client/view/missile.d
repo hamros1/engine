@@ -35,6 +35,22 @@ package void retireOverdue(Strike[] previous, CastLaunched shot)
             s.remaining = 0;
 }
 
+/// The strikes of somebody whose place in the list, or whose enemies', has changed.
+package Strike[] arranged(Strike[] strikes, UnitId id, const Moves moves)
+{
+    import std.algorithm : remove;
+    foreach (ref s; strikes)
+    {
+        if (s.hit.target)
+        {
+            s.hit.caster = id;
+            s.hit.target = moves.now(s.hit.target);
+        }
+        s.target = moves.now(s.target);
+    }
+    return strikes.remove!(s => s.confirmed && !s.target);
+}
+
 /// Several missiles from one launch, each on a way of its own. What they do comes from the server as they arrive.
 package Missile[] swarmOf(const World world, CastLaunched done, const VisualTables tables)
 {

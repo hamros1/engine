@@ -168,6 +168,7 @@ final class Sounds
                     ended(cast_.caster);
                     of(cast_.spell, SpellMoment.launch, cast_.caster);
                 },
+                (const SpellTriggered proc) => of(proc.spell, SpellMoment.launch, proc.caster),
                 (const CastStopped cast_) {
                     ended(cast_.caster);
                     fizzle(cast_.spell, cast_.caster);

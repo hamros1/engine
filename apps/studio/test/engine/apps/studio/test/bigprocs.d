@@ -165,8 +165,8 @@ unittest // Fifteen or twenty-five in a hundred for each first blow: 400 tries g
             play(w, 30, use(one, row[1]), order(two, StopAttack()));
             found += has(w, one, SpellId(row[2]));
         }
-        const wanted = row[3] * 4;
-        assert(found > wanted - 27 && found < wanted + 27, text(row, found));
+        const wanted = row[3] * 4, far = row[3] > 15 ? 27 : 22;
+        assert(found > wanted - far && found < wanted + far, text(row, found));
     }
 }
 

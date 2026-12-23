@@ -26,7 +26,8 @@ enum GoodbyeReason : ubyte
 enum UnitKind : ubyte { player = 1, creature = 2, pet = 3 }
 enum PowerKind : ubyte { mana = 1, energy = 2, rage = 3, strain = 4, growths = 5, heat = 6, spite = 7, pressure = 8, rubble = 9 }
 enum RemoveReason : ubyte { outOfRange = 1, hidden = 2, gone = 3 }
-enum CastEnd : ubyte { launched = 1, stopped = 2, interrupted = 3 }
+/// Triggered: a proc set it off. It ends no cast, and is told so that it can be seen, as WoW does with SMSG_SPELL_GO.
+enum CastEnd : ubyte { launched = 1, stopped = 2, interrupted = 3, triggered = 4 }
 
 enum CastResult : ubyte
 {

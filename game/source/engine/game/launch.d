@@ -54,7 +54,17 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
     if (!spell.flags.has(SpellFlag.tooEarly))      // that is no ability, and would hide the one before
         caster.lastUsed = id;
     // Before paying: an amount can depend on what there is to pay with.
+    bool leaps;
+    const stands = caster.body_.position;
+    if (spell.leapsFrom)                // what it hits it hits where the leap ends
+    {
+        import engine.game.force : landingOf, leapIn;
+        leapIn(world, caster, world.unit(target));
+        leaps = caster.pendingForce.distance > 0 && caster.pendingForce.by == caster.id;
+        caster.body_.position = landingOf(caster);
+    }
     auto shots = displaced ? null : volley(world, caster, spell, target, points);
+    caster.body_.position = stands;
     const had = caster.powers;
     spend(world, caster, spell.power, cost);
     const place = placeOf(world, caster.id, id);
@@ -74,13 +84,6 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
     world.emit(CastLaunched(caster.id, id, target, request));
 
     import engine.game.wounds : openWounds;
-    bool leaps;
-    if (spell.leapsFrom)
-    {
-        import engine.game.force : leapIn;
-        leapIn(world, caster, world.unit(target));
-        leaps = caster.pendingForce.distance > 0 && caster.pendingForce.by == caster.id;
-    }
     if (displaced)
     {
         import engine.game.travel : displace;
@@ -210,7 +213,7 @@ void updateProjectiles(World world) @safe
         const up = Vec3(0, 0, world.rules.movement.bodyHeight);
         if (world.rules.spell(shot.spell).missiles && !world.map.isClear(shot.from + up, world.unit(shot.target).body_.position + up))
             shot.impact.outcome = Outcome.miss;
-        land(world, shot, false);
+        land(world, shot, shot.triggered);
     }
 }
 
@@ -403,6 +406,7 @@ private void send(World world, const ref SpellDef spell, Projectile[] shots, boo
         shot.arrives = spell.huntsMs ? world.now + fromMs(spell.huntsMs) : world.now + shot.waits + flightTime(world, spell, shot.caster, shot.target);
         if (spell.huntsMs)
             shot.from = world.unit(shot.caster).body_.position;
+        shot.triggered = triggered;
         world.projectiles ~= shot;
     }
 }
