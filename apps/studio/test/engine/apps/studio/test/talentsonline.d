@@ -58,6 +58,36 @@ unittest // The reminder opens the window. A click decides an open row and plans
     }
 }
 
+unittest // Two talents come into force in one step, so one message tells of both. Each client reports each of them once.
+{
+    import engine.game.events : TalentGained;
+    import engine.game.talents : choose;
+    import engine.game.world : World;
+    import std.sumtype : match;
+
+    foreach (delay; [false, true])
+    {
+        auto t = new Table(delay);
+        t.run(delay ? 20 : 2);
+        auto server = cast(World) t.pair.matches.stateOf(t.pair.connections[0].client.welcome.session);
+        choose(server, server.unit(other), TalentId(13));       // Rooted Vow, in the last row
+        choose(server, server.unit(other), TalentId(24));       // Open Vein, in the first
+        TalentId[][2] heard;
+        foreach (_; 0 .. delay ? 40 : 6)
+        {
+            t.pair.run(1);
+            foreach (i, link; t.pair.connections)
+                foreach (ref event; link.view.world.events)
+                    event.match!((const TalentGained it) {
+                        assert(link.view.names[it.unit.value - 1] == "Second");
+                        heard[i] ~= it.talent;
+                    }, (const _) {});
+        }
+        assert(server.unit(other).talents == [TalentId(24), TalentId(13)]);
+        assert(heard[0] == server.unit(other).talents && heard[1] == heard[0]);
+    }
+}
+
 unittest // The open window takes no key: one walks, chooses a target and casts behind it.
 {
     foreach (delay; [false, true])
