@@ -1484,4 +1484,6 @@ WoW's numbers: [Dampening](https://warcraft.wiki.gg/wiki/Dampening), and docs/au
 **How:** the table `dampening` (mode, spell, `afterMs`, `everyMs`), spell 287, and `modHealingTakenPercent`, WoW's aura 118. To take it out, delete the row in `data/classes/dampening.txt`.
 **Between computers:** the curse user's caster against the living weapon's healer had 16 draws after 3 minutes, and now wins 12 of 16. Pairs without a healer are as before, since those fights are over sooner.
 
-**Ask:** Does a long match get more exciting towards its end, or does the healer feel useless?
+**It also counts against Narai,** since the boss fight is the same kind of match. Between computers the curse user's healer then wins 4 of 6 instead of 6 of 6; nobody else notices. Leaving the boss out needs a mode of its own.
+
+**Ask:** Does a long match get more exciting towards its end, or does the healer feel useless? Should it count against a boss?

@@ -16,6 +16,7 @@ struct Points
     const(Plate)[] plates;
     const(Mat4)[] pose;
     Mat4 place;
+    bool unseen;                /// by the player: nothing that hangs on this body may give it away
 }
 
 /// The two arms meet at the chest on rigs without WoW attachment 34.

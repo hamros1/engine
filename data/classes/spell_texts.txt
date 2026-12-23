@@ -765,4 +765,4 @@ text = Wire reaches {1.change} further and slows by {2.change} more.
 
 [dampened]
 spell = dampened
-auraText = The fight has lasted too long. Healing on you and your new shields are {1.change} weaker.
+auraText = The fight has lasted too long. Each stack makes healing on you and your new shields {1.change} weaker.

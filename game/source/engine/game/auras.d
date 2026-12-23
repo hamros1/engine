@@ -110,7 +110,7 @@ private bool holds(Mechanic mechanic) pure nothrow @nogc @safe
 }
 
 void applyAura(World world, UnitId caster, ref Unit target, const ref SpellDef spell, AuraEffect[] effects,
-    ubyte comboPoints, uint adds = 1) @safe
+    ubyte comboPoints, uint adds = 1, bool moved = false) @safe    // moved: a shield that somebody had before
 {
     const hostile = world.unit(caster).side != target.side;
     import engine.game.lessons : takesHold;
@@ -158,7 +158,7 @@ void applyAura(World world, UnitId caster, ref Unit target, const ref SpellDef s
     foreach (ref effect; effects)
     {
         const def = world.rules.effect(effect.def);
-        effect.amount = stackAmount(spell, def, effect.amount, stacks) * (def.aura == AuraKind.absorb ? healingTakenFactor(world.rules, target) : 1);
+        effect.amount = stackAmount(spell, def, effect.amount, stacks) * (def.aura == AuraKind.absorb && !moved ? healingTakenFactor(world.rules, target) : 1);
     }
     removeAuras(world, target, AuraEnd.replaced,
         (const ref aura) => aura.spell == spellId && (stacking && !ownStacks || aura.caster == caster));

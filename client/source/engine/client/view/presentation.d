@@ -418,11 +418,12 @@ final class Presentation
             points.plates = f.fit.plates;
             points.pose = matrices;
             points.place = place;
+            points.unseen = !canSee(world, world.unit(own), world.unit(id));
             f.fit.legsAt(f.bones, matrices, place, points.knees, points.ankles, points.lifted);
             // WoW fades the body out from two yards on; until the renderer can, it goes at once
             if (id == own && length(frame.camera.position - (feet(own) + Vec3(0, 0, side.fighter.eyes))) < 1.1f)
                 continue;
-            if (!canSee(world, world.unit(own), world.unit(id)))
+            if (points.unseen)
                 continue;
             auto body_ = side.fighter.instances(drawn(id), stage.hips(id), matrices, visuals.states.changesArms(id), size_, fillsOf(i));
             const veiled = hasAura(world, world.unit(id), AuraKind.stealth);

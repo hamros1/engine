@@ -70,7 +70,7 @@ EffectVertex[] drawEffects(Visuals visuals, const Camera camera)
     Matter matter = {camera: camera};
     foreach (i, ref aim; visuals.aims)
     {
-        if (!aim.kit)
+        if (!aim.kit || visuals.points[i].unseen)
             continue;
         foreach (ref row; visuals.effects)
             if (row.kit == aim.kit && (!row.darkMs || aim.left > row.darkMs))
@@ -90,6 +90,8 @@ EffectVertex[] drawEffects(Visuals visuals, const Camera camera)
     foreach (ref s; visuals.states.items)
     {
         const points = &visuals.points[s.target.value - 1];
+        if (points.unseen)
+            continue;
         if (s.row.kind.isMatter)
         {
             if (s.row.kind != Kind.afterimage)      // those are left behind, see States

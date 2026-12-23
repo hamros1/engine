@@ -205,10 +205,15 @@ unittest // Within a spec no two abilities on the bar share a launch movement. O
 
 unittest // Whoever hides is a printed tone to themselves, and not there at all for an enemy, also one who still has them in the picture.
 {
-    import std.algorithm : all, filter;
+    import engine.game.defs : Power;
+    import engine.game.powers : gain;
+    import std.algorithm : any, filter;
     import std.array : array;
     enum camouflage = SpellId(285);
     auto pair = new Pair(false, ClassId(7), melee, 14, "free", null, 2);
+    auto server = cast(World) pair.matches.stateOf(pair.connections[0].client.welcome.session);
+    pair.run(30);
+    gain(server, server.unit(pair.connections[0].view.world.unit(UnitId(1)).id), Power.heat, 95);    // it glows and smokes
     pair.run(30);
     foreach (hidden; [false, true])
     {
@@ -223,6 +228,8 @@ unittest // Whoever hides is a printed tone to themselves, and not there at all 
             auto bodies = frame.instances.filter!(instance => instance.bones.length).array;
             assert(bodies.length == (hidden && seat ? 1 : 2), text(hidden, seat, bodies.length));
             assert(bodies.filter!(instance => instance.veiled).array.length == (hidden && !seat));
+            const at = world.unit(who).body_.position;
+            assert(frame.effects.any!(v => length(v.position - at) < 3) == !(hidden && seat), text(hidden, seat));
         }
     }
 }

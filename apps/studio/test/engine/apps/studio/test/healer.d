@@ -168,6 +168,20 @@ unittest // The gift hands over what is left, not what there was, for its own ei
     assert(!has(w, friend, given));
 }
 
+unittest // Armour that is weakened by a long match, 58,000 less 10 times 4%, is not weakened again when it is given away.
+{
+    auto w = team();
+    gain(w, w.unit(me), Power.growths, 4);
+    foreach (_; 0 .. 10)
+        foreach (who; [me, friend])
+            trigger(w, w.unit(who), SpellId(287), who);
+    run(w, 1, order(me, UseSpell(harden, me)));
+    run(w, 1, on(friend, gift));
+    foreach (ref aura; w.unit(friend).auras)
+        assert(aura.spell != given || abs(aura.effects[0].amount - 34_800) < 1, text(aura.effects[0].amount));
+    assert(has(w, friend, given));
+}
+
 unittest // Overflow: 12,000 for the wounded together. Whoever is whole takes no share, and neither does an enemy.
 {
     auto w = team();

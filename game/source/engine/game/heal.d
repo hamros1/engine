@@ -43,7 +43,7 @@ void moveShield(World world, ref Unit caster, ref Unit target, const ref SpellEf
         AuraEffect[] effects;
         foreach (ref row; world.rules.effectsOf(spell.id))
             effects ~= AuraEffect(row.id, row.aura == AuraKind.absorb ? left * percent / 100 : row.min);
-        applyAura(world, caster.id, target, spell, effects, 0);
+        applyAura(world, caster.id, target, spell, effects, 0, 1, true);
         return;
     }
 }
