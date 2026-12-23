@@ -8942,6 +8942,7 @@ count = 26
 length = 0.95
 width = 0.95
 travel = 5.5
+darkMs = 100
 
 [beam_split_2]
 kit = beam_split
@@ -8955,6 +8956,7 @@ endSize = 0.9
 travel = 1.4
 clearance = 1.1
 durationMs = 700
+darkMs = 100
 
 [beam_loose_1]
 kit = beam_loose
@@ -8963,7 +8965,7 @@ point = chest
 colour = 221, 247, 255
 edgeColour = 105, 207, 255
 width = 1.5
-durationMs = 520
+durationMs = 400
 
 [beam_loose_2]
 kit = beam_loose
