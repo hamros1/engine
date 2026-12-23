@@ -7,7 +7,7 @@
 id = 1
 map = tomoshibi
 name = Akari
-class = curse_healer
+class = psychic_support
 level = 80
 stops = keeper
 listenMs = 12000
@@ -38,7 +38,7 @@ listenMs = 12000
 id = 4
 map = tomoshibi
 name = Sayo
-class = psychic_support
+class = living_weapon_healer
 level = 80
 stops = stallsNorth, stallsSouth
 restMs = 6000

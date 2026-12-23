@@ -58,6 +58,25 @@ import std.math : abs, PI;
     }
 }
 
+@safe unittest // Spoken to twice on the way, 1 s apart, for 12 s each: 10 yards would be given up after 13 s, but it goes on where it wanted to
+{
+    auto world = duel(withoutLuck(), mage, rogue, 50);
+    world.unit(first).body_.position = Vec3(0, 0, 0);
+    auto stroll = Stroll([Body(Vec3(10, 0, 0), 0), Body(Vec3(0, 20, 0), 0)], 60_000, 12_000);
+    void go(int steps)
+    {
+        foreach (_; 0 .. steps)
+            step(world, [Command(first, typeof(Command.action)(stroll.next(world, world.unit(first))))]);
+    }
+    go(120);
+    stroll.hear(world, second);
+    go(60);
+    stroll.hear(world, second);
+    go(720 + 120);
+    const at = world.unit(first).body_.position;        // 4 s at a walk
+    assert(abs(at.x - 10) < 0.35 && abs(at.y) < 1e-3, text(at));
+}
+
 @safe unittest // Whoever stands in one place goes back to it when somebody has moved them
 {
     auto world = duel(withoutLuck(), mage, rogue, 50);

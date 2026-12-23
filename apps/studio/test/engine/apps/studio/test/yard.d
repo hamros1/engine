@@ -85,8 +85,10 @@ unittest // They arrive at the gate and by the bridge, look for a match with the
         one.loads = false;
 
         // Frostbolts until the first one is dead. 10 s later both are in the village again, and may look for the next match
+        bool looksBack;
         foreach (_; 0 .. 400)
         {
+            looksBack |= pair.windows[0].display.recap.isOpen;
             if (pair.matches.count == 0)
                 break;
             if (other.client.world.area.map == 1 && other.playing)
@@ -97,6 +99,7 @@ unittest // They arrive at the gate and by the bridge, look for a match with the
             pair.run(60);
         }
         pair.run(60);
+        assert(looksBack && !pair.windows[0].display.recap.isOpen);         // what killed them belongs to the arena
         assert(one.client.world.area.matchId == home && other.client.world.area.matchId == home);
         assert(one.view.world.units.length == 2 && pair.windows[0].screen.seek.there && !pair.windows[0].screen.seek.on);
         assert(one.view.world.mode == ModeId.init && one.playing);

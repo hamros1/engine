@@ -149,6 +149,32 @@ unittest // From the yard to a match and back to the same yard, on a good line a
     }
 }
 
+unittest // Back in a match as another class: the seat stays what it was, and afterwards they are the new one in the yard too
+{
+    auto house = House.open(GateRules.init, true);
+    auto one = house.login(1), other = house.login(2);
+    house.run(0.5, &one, &other);
+    const home = one.area.matchId;
+    one.send(SeekMatch(true));
+    other.send(SeekMatch(true));
+    house.run(0.5, &one, &other);
+    other.send(Goodbye(GoodbyeReason.leaving));
+    house.run(0.5, &one);
+    house.chosen[2] = mage;
+    auto again = house.login(2);
+    house.run(0.5, &one, &again);
+    assert(again.area.matchId == one.area.matchId && again.units[again.area.you].definition == rogue.value);
+    uint request;
+    for (uint seconds; seconds < 600 && again.area.matchId != home; seconds++)
+    {
+        if (one.area.matchId != home)
+            one.send(CastSpell(++request, spell("frostbolt"), cast(ushort)(3 - one.area.you), 0));
+        again.send(Ping(request));
+        house.run(1, &one, &again);
+    }
+    assert(again.area.matchId == home && again.units[again.area.you].definition == mage.value);
+}
+
 unittest // The connection is lost in the yard. After 59 s the same unit is there, after 61 s a new one in the same yard
 {
     foreach (away; [59, 61])

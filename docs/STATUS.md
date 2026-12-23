@@ -202,8 +202,8 @@ Without `local/content.txt` the set is `wow`: WoW's Rogue and Mage with pictures
 |---|---|---|
 | `game` | The whole fight for any number of sides: stats, hits, auras, procs, stored uses, counters, Strain, throws, Lunge, Dash, stealth, talents chosen during the match, vows, control with diminishing returns; movement, walls, line of sight | Stacking rules, respawn, falling damage, areas on the ground that hurt or slow |
 | `client` | A picture of the match from messages, prediction of movement, casts and travel, targeting, interface, animation, effects, sound | Clicks on plates |
-| `server` | Login gate, matches, what each player may know, reconnect | Real accounts, control point, score |
-| `protocol`, `net` | 35 messages, TLS 1.3 over TCP | Measured only on this computer |
+| `server` | Login gate, matches, places that do not end and their people, what each player may know, reconnect | Real accounts, control point, score |
+| `protocol`, `net` | 38 messages, TLS 1.3 over TCP | Measured only on this computer |
 | `ui` | Widgets from rows, text, bars, tooltips, which one a click hits, writing text, parts that the player moves | Copy and paste, letters made of two keys |
 | `render`, `formats`, `audio` | Our small arena and WoW's own files; 32 sounds at once | Shadows, water, particles. Nobody has judged the sound by ear for long |
 | `apps/studio` | Fights, scripts with pictures, looks at maps and movements | Two computers. Two against two through the server is only tested, not offered: `apps/server` makes pairs |

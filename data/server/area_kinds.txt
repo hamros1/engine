@@ -1,4 +1,4 @@
-# How an area runs, by its kind. For the server only.
+# How an area runs, by its kind. For the server.
 # ends: it has a winner, by the mode of the area, and is gone soon after. Otherwise it runs from its first step for as long as the server does.
 # sight: how near another unit must come to be seen, in yards. 533 in battlegrounds and arenas as in TrinityCore, Entities/Object/ObjectDefines.h:37;
 # WoW's own number is not public. 100 elsewhere, line 35 of the same file.

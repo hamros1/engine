@@ -3,6 +3,7 @@ module engine.server.test.house;
 
 import engine.core.bytes : ByteWriter;
 import engine.core.math : Vec3;
+import engine.game.defs : ClassId;
 import engine.game.rules : Rules;
 import engine.game.unit : Body;
 import engine.net : Connection, LinkSimulation, LinkState, memoryPair, NetChannel = Channel, Packet, simulate;
@@ -22,6 +23,7 @@ struct House
     Whereabouts matches;
     double now = 0;
     private double*[] clocks;
+    ClassId[ulong] chosen;          /// instead of mage for odd accounts and rogue for even ones
 
     /// Without a yard everybody goes straight to a match.
     static House open(GateRules rules = GateRules.init, bool yard = false, const(PersonPlan)[] people = null)
@@ -29,11 +31,12 @@ struct House
         House house;
         house.gate = new Gate(rules, (const(ubyte)[] ticket) =>
             ticket.length == 1 ? Admission(true, ticket[0]) : Admission(false, 0, RefusedReason.oldTicket));
+        auto chosen = house.chosen = new ClassId[ulong];
         auto tables = withoutLuck;
         auto rows = areaRows;
         const plan = AreaPlan(rows.areas[0], rows.kinds[0], flatGround, [Body(Vec3(0, 0, 0), 0), Body(Vec3(20, 0, 0), PI)]);
         const quiet = AreaPlan(rows.areas[1], rows.kinds[1], flatGround, [Body(Vec3(0, 0, 0), 0), Body(Vec3(5, 0, 0), 0)], people);
-        house.matches = new Whereabouts(new AreaMaker(new Rules(tables), 8, yard ? [plan, quiet] : [plan], 1), account => Character(account % 2 ? "Erna" : "Bo", account % 2 ? mage : rogue, 80));
+        house.matches = new Whereabouts(new AreaMaker(new Rules(tables), 8, yard ? [plan, quiet] : [plan], 1), account => Character(account % 2 ? "Erna" : "Bo", chosen.get(account, account % 2 ? mage : rogue), 80));
         return house;
     }
 

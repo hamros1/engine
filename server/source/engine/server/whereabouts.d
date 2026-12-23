@@ -206,7 +206,10 @@ final class Whereabouts
             person.played++;
             takeOut(person);
             if (person.session)
+            {
+                person.character = characterOf(person.account);     // they may have come back to the match as another one
                 settle(person);
+            }
         }
         foreach (person; people)
             if (!person.session && person.where)

@@ -11,6 +11,7 @@ import engine.game.movement : Move;
 import engine.game.space : distance;
 import engine.game.unit : Body, Unit, UnitId;
 import engine.game.world : World;
+import std.algorithm : max;
 import std.math : atan2;
 
 alias PersonId = Id!"person";
@@ -82,7 +83,10 @@ struct Stroll
     void hear(const World world, UnitId speaker)
     {
         this.speaker = speaker;
-        listens = world.now + fromMs(listenMs);
+        const ends = world.now + fromMs(listenMs);
+        if (tires.number)
+            tires = tires + (ends - max(listens, world.now));   // standing is no reason to give the way up
+        listens = ends;
     }
 
     Move next(const World world, const ref Unit unit)

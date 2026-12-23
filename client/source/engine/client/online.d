@@ -423,6 +423,7 @@ final class Online
         else
         {
             play.presentation.speaker.hush();
+            play.presentation.hud.clearFeedback();
             play.targeting = Targeting.init;
             play.presentation.hud.targetChanged();
             play.presentation.focused();

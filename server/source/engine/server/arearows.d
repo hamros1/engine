@@ -1,4 +1,4 @@
-/// The rows that say which areas there are and how each kind runs. For the server only: data/server.
+/// The rows that say which areas there are and how each kind runs. In data/server.
 module engine.server.arearows;
 
 import engine.core.ids : Id;

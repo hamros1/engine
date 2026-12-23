@@ -1162,7 +1162,7 @@ Section 14 is what the user agreed to. This is its first part, built. **Everythi
 - **No small frames for friends in the village.** Nobody is in a team there. Names are shown up to 30 yards.
 - **Everybody in the village is on the same side,** so nobody can attack there.
 - **The first two who ask fight each other.** No rating, no choice of class or mode.
-- **A match begins when everybody's map is loaded.** Nobody waits longer for somebody who has asked and then does not load.
+- **A match begins as soon as the server has taken both there,** as before. Whoever still loads stands for that long, a third of a second on this machine.
 - **How the village looks:** the layout, 130 by 72 yards, the moon in the east at the end of the street, the colours, and that a lamp lights in two flat steps with a hard edge.
 - **LOOK.md forbade scenery modelled in code.** The task for this night allowed it, so the rule now says it for characters only. For the user to confirm.
 
@@ -1171,7 +1171,7 @@ Section 14 is what the user agreed to. This is its first part, built. **Everythi
 - Answers to choose from when somebody speaks, a mark over whoever has something for you, and voices.
 - People who avoid walls or each other. Their stops have to be in sight of each other. If something blocks them they take the next stop.
 - Money, shops, clothes, missions, chat, names over buildings, sounds of the place, weather, rain or fog.
-- Nobody gives up waiting for somebody who never finishes loading before a match.
+- No countdown before a match, and no waiting until both have loaded. Whoever is lost in a match stands there until somebody wins or its time is over.
 - Whoever comes from a match begins in the village at one of the four places, not where they stood.
 - The petals on the ground, the banners and the water do not move.
 - Never tried over a real network, and with 40 people only in a test without pictures.

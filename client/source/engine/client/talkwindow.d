@@ -72,7 +72,7 @@ struct TalkWindow
         head = speaker;
         const size = ui[root].size, half = size.x / 2 + 14, right = window.x / ui.unit;
         ui[root].offset = Vec2(clamp(speaker.x / ui.unit, half, max(half, right - half)),
-            clamp((window.y - speaker.y) / ui.unit + 30, 60, max(60.0f, window.y / ui.unit - size.y - 100)));
+            clamp((window.y - speaker.y) / ui.unit + 8, 60, max(60.0f, window.y / ui.unit - size.y - 100)));
     }
 
     void draw(Ui ui, ref FlatVertex[] paint) const
