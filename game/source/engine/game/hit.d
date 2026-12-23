@@ -61,7 +61,7 @@ bool isOpen(const World world, const ref Unit unit) @safe
 }
 
 /// Ours. Does the caster know a weak point that this spell finds on somebody with so little health?
-private bool hasWeakPoint(const World world, const ref Unit caster, const ref Unit target, const ref SpellDef spell) @safe
+bool hasWeakPoint(const World world, const ref Unit caster, const ref Unit target, const ref SpellDef spell) @safe
 {
     import engine.game.modifiers : shareTag;
     foreach (ref aura; caster.auras)

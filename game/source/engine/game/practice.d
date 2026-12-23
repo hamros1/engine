@@ -1,7 +1,7 @@
 /// One computer opponent operating its own controls. It gives the same commands as a player and cannot see anybody else's.
 module engine.game.practice;
 
-import engine.game.practiceways : breaksByStep, counters, isDangerous, isForbidden, isTooSoon, leftBehind, open, picksOf, reachOf, ringNow, RingSeen, seesLine, stuns, suitsRing, towards;
+import engine.game.practiceways : breaksByStep, counters, goesSomewhere, isDangerous, isForbidden, isTooSoon, leftBehind, open, picksOf, reachOf, ringNow, RingSeen, seesLine, stuns, suitsRing, towards;
 import engine.core.math : length, Vec3;
 import engine.core.random : Random;
 import engine.core.table : Key, Numbered, Ref, Table;
@@ -178,23 +178,26 @@ final class Practice : Mind
             return steer(self, aside == unit.body_.position ? still(facing) : towards(world, unit.body_.position, aside, turn));
         const gap = length(to);
         const answers = watch(seen);
+        const frozen = isForbidden(world, unit, row.reactMs, AuraKind.noSteps), quiet = isForbidden(world, unit, row.reactMs, AuraKind.noUse);
+        MoveInput dance(SpellId spell) => frozen ? still(facing) : kite(world, unit, spell, seen.position, facing, gap);
         if (unit.isCasting)
         {
+            if (quiet)
+                return press(self, still(facing), StopCasting(unit.cast_.request));
             // What is held lands while the enemy is still open
             if (unit.cast_.ripe.number && unit.cast_.ripe <= world.now && seen.open)
                 return press(self, still(facing), UseSpell(unit.cast_.spell, enemy, ++request));
             if (!cancels(world, unit))
-                return steer(self, kite(world, unit, unit.cast_.spell, seen.position, facing, gap));
+                return steer(self, dance(unit.cast_.spell));
             feinted = true;
             return press(self, still(facing), StopCasting(unit.cast_.request));
         }
 
         if (const held = heldBy(world, self).spell)
             if (!seen.hurt && !answers)
-                return steer(self, kite(world, unit, held, seen.position, facing, gap));
-        const frozen = isForbidden(world, unit, row.reactMs, AuraKind.noSteps);
+                return steer(self, dance(held));
         auto movement = frozen ? still(facing) : walk(world, unit, seen, facing, gap);
-        if (isForbidden(world, unit, row.reactMs, AuraKind.noUse))
+        if (quiet)
             return steer(self, movement);
         enum float stride = 1;          // ours, yards
         if (isDangerous(world, unit, row.reactMs, unit.body_.position + Vec3(cos(movement.facing), sin(movement.facing), 0) * stride) && movement.buttons.has(Button.forward))
@@ -208,7 +211,8 @@ final class Practice : Mind
                 const move = PracticeMoveDef(known.id, known.practice, known.order, current(world, unit, known.spell), known.when);
                 const spell = world.rules.spell(move.spell);
                 auto carries = world.rules.displacement(move.spell);
-                if ((inDanger || frozen) && (spell.leapsFrom || carries && carries.direction == DisplaceDirection.towardTarget))
+                if (frozen && goesSomewhere(world, unit, move.spell)
+                    || inDanger && (spell.leapsFrom || carries && carries.direction == DisplaceDirection.towardTarget))
                     continue;
                 if (spell.flags.has(SpellFlag.tooEarly) || spell.castMs && (!anything || wary && breaksByStep(world.rules, move.spell)) || !fits(world, unit, enemy, seen, move, known.spell, gap, answers))
                     continue;
@@ -236,7 +240,7 @@ final class Practice : Mind
                 const reason = whyNot(world, unit, move.spell, whom, false, false, travel);
                 if (reason == CastFailure.moving || reason == CastFailure.notFacing)
                     return steer(self, still(look));        // stand and look first
-                if (whom != enemy && (reason == CastFailure.outOfRange || reason == CastFailure.notInSight) && distance(unit, world.unit(whom)) > spell.minRange)
+                if (!frozen && whom != enemy && (reason == CastFailure.outOfRange || reason == CastFailure.notInSight) && distance(unit, world.unit(whom)) > spell.minRange)
                     return steer(self, towards(world, unit.body_.position, world.unit(whom).body_.position, turn));
                 if (reason != CastFailure.none)
                     continue;

@@ -40,11 +40,16 @@ void gather(World world, UnitId caster, ref Unit unit, const ref SpellDef spell)
         }
 }
 
-/// Its own way in this step. Whoever is thrown or pulled does nothing.
+/// Its own way in this step, also with a leap of its own. Whoever is thrown or pulled by somebody else does nothing.
 void stepped(const World world, ref Unit unit, Vec3 from)
 {
-    if (unit.forcedStep)
-        return;
+    if (!unit.forcedStep || unit.thrown.by == unit.id)
+        went(world, unit, from);
+}
+
+/// It has come here from there by itself, on foot or at once.
+void went(const World world, ref Unit unit, Vec3 from)
+{
     const way = unit.body_.position - from;
     spend(world, unit, AuraKind.noSteps, length(Vec3(way.x, way.y, 0)));
 }

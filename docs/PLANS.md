@@ -1729,7 +1729,8 @@ The user while playing: the curse user's melee "and also caster especially feels
 
 **The first goal is not reached.** An enemy who only stands there never breaks a Command, and the computer uses its lines badly: it does not save its Cuts for them. A person who does takes 220,000 in ten seconds. Every blow has its own cooldown now, so whoever presses anything at all uses most of them. Numbers alone do not solve that; a rule would, for example lines that are worth more the more there are. The user decides.
 Between computers the melee wins 87 of 144 and the caster 87 (103 and 71 before).
-**Watch:** Jackpot in the Domain takes away the wait between two abilities, but gives no Hex back, so it is worth less than before.
+**Watch:** Jackpot in the Domain makes Command ready again, but its button stays Detonate until the word is gone.
+**After the review:** a Black Spark and a press too early take no stored Cut; the second press needs the word on somebody; one's own leaps and steps count under Don't Move; computers stop a cast and leave their dashes alone when they are told to; a word is not shouted again when somebody comes back into sight; the black part counts Seven to Three. Lines of a caster who has died do not open, as with Living Bomb in the emulators.
 
 **Ask:** Do you save your Cuts for the lines? Do you Sheathe early, and why? Did the enemy ever break your word? Do you read it in time when it is said to you?
 **Code:** `game/verdicts.d`; aura kinds `gathers`, `noSteps` and `noUse` (the page said `forbids`, which was taken); columns `graceMs` and `asks` (instead of `mostLines` and `freeYards`, which existing columns do); the flag `onlyWeakPoint`; in the client `shout` in `spell_looks` and `doom.d`. Names beside the page's: `curse_command_now`, `curse_command_broken` and the tags `curse_lines` and `curse_banned`.

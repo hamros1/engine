@@ -165,7 +165,7 @@ enum DispelType : ubyte { none, magic, poison }
     uint feintMs;               /// ours: pressed again during its cast it does nothing in the end, and is ready again after so long
     ubyte maxUses;
     uint rechargeMs;
-    ubyte takesUses = 1;        /// ours, with maxUses: so many at once
+    ubyte takesUses = 1;        /// ours, with maxUses: so many at once. None: a form that comes on top of its button's store
     ubyte missiles;             /// ours: so many are shared evenly among all whom it reaches, and a wall stops each
     uint missileGapMs;          /// between one and the next
     float spreadRadius = 0;

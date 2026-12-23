@@ -39,7 +39,7 @@ private Ticks rechargeOf(const World world, const ref Unit unit, const ref Spell
 
 void spendUse(World world, ref Unit unit, const ref SpellDef spell)
 {
-    if (!spell.maxUses)
+    if (!spell.maxUses || !spell.takesUses)
         return;
     auto left = stored(unit, spell);
     assert(left.count >= spell.takesUses);

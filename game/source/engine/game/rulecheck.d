@@ -80,7 +80,7 @@ package void check(const Rules rules)
                 text("spell ", spell.id.value, " needs a cast that a step breaks"));
             require(spell.missiles ? spell.missiles > 1 && spell.missileGapMs && spell.projectileSpeed > 0 && effectsOf(spell.id).all!(e => e.targets.shape == Shape.circle)
                 : !spell.missileGapMs, text("spell ", spell.id.value, " needs several missiles that fly at everybody in a circle"));
-            require((spell.maxUses > 0) == (spell.rechargeMs > 0) && spell.takesUses && (spell.takesUses == 1 || spell.takesUses <= spell.maxUses),
+            require((spell.maxUses > 0) == (spell.rechargeMs > 0) && (spell.takesUses || spell.formOf) && (spell.takesUses == 1 || spell.takesUses <= spell.maxUses),
                 text("spell ", spell.id.value, " needs maxUses and rechargeMs together"));
             require(effectsOf(spell.id).length + procsOf(spell.id).length > 0 || zonesOf(spell.id).canFind!(z => z.hides || z.enemySpell || z.endSpell || z.softens || z.returns || z.touchSpell || z.friendSpell || z.echoSpell),
                 text("spell ", spell.id.value, " does nothing"));

@@ -115,7 +115,7 @@ void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell
         case EffectKind.swapPlaces:
             import engine.game.places : swapPlaces;
             if (!hasAura(world, target, AuraKind.unmoved))
-                swapPlaces(caster, target);
+                swapPlaces(world, caster, target);
             break;
         case EffectKind.spendAura:
             spendAura(world, caster, target, effect);

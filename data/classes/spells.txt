@@ -1805,6 +1805,7 @@ schools = shadow
 defense = melee
 maxUses = 3
 rechargeMs = 4500
+takesUses = 0
 globalCooldownMs = 0
 flags = meleeRange, facesTarget, ownCooldown
 openFactor = 1
@@ -1815,6 +1816,7 @@ formOf = curse_cut
 schools = shadow
 maxUses = 3
 rechargeMs = 4500
+takesUses = 0
 globalCooldownMs = 0
 durationMs = 400
 flags = ownCooldown, tooEarly
@@ -2196,7 +2198,7 @@ marks = 5
 gainsPerMark = 15
 globalCooldownMs = 0
 range = 40
-flags = ownCooldown, throughWalls
+flags = ownCooldown, throughWalls, needsWhatItSpends
 openFactor = 1
 
 [curse_command_broken]  # What was forbidden was done

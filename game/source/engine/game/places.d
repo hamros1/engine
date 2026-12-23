@@ -9,6 +9,7 @@ import engine.game.events : CastFailure;
 import engine.game.rules : Rules;
 import engine.game.travel : endTravel;
 import engine.game.unit;
+import engine.game.verdicts : went;
 import engine.game.world : World;
 import engine.game.zones : inside, Zone;
 import std.algorithm : canFind, filter;
@@ -79,9 +80,11 @@ void stepBehind(World world, ref Unit unit, const ref Unit target, const ref Spe
     import engine.game.sweep : sweep;
     import std.math : cos, sin;
     enum float behind = 2;      // ours, yards from middle to middle
+    const from = unit.body_.position;
     const back = Vec3(cos(target.body_.facing), sin(target.body_.facing), 0) * -behind;
     const there = sweep(world.map, world.rules.movement, target.body_.position, target.body_.position + back).end;
     put(unit, there, target.body_.medium);
+    went(world, unit, from);
     unit.body_.facing = target.body_.facing;
     const base = spell.formOf;
     removeAuras(world, unit, AuraEnd.removed, (const ref aura) => aura.spell == base);
@@ -92,16 +95,19 @@ void stepBack(World world, ref Unit unit, float yards)
 {
     import engine.game.sweep : sweep;
     import std.math : cos, sin;
+    const from = unit.body_.position;
     const back = Vec3(cos(unit.body_.facing), sin(unit.body_.facing), 0) * -yards;
     put(unit, sweep(world.map, world.rules.movement, unit.body_.position, unit.body_.position + back).end, unit.body_.medium);
+    went(world, unit, from);
 }
 
-/// After Todo's clap. Each stands where the other stood, so no wall has to be asked, and keeps looking the way it looked.
-void swapPlaces(ref Unit one, ref Unit other)
+/// After Todo's clap. Each stands where the other stood, so no wall has to be asked, and keeps looking the way it looked. Only the first has done it.
+void swapPlaces(const World world, ref Unit one, ref Unit other)
 {
     const at = one.body_.position, medium = one.body_.medium;
     put(one, other.body_.position, other.body_.medium);
     put(other, at, medium);
+    went(world, one, at);
 }
 
 /// Whatever moved the unit is over: a throw, a pull or a path of its own.
@@ -119,8 +125,10 @@ private void put(ref Unit unit, Vec3 at, Medium medium)
 /// To this place, which is gone then.
 void goBack(World world, ref Unit unit, uint id)
 {
+    const from = unit.body_.position;
     foreach (ref zone; world.zones)
         if (zone.id == id)
             put(unit, zone.at, Medium.ground);
+    went(world, unit, from);
     world.zones = world.zones.filter!(zone => zone.id != id).array;
 }

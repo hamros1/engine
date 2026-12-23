@@ -3,7 +3,7 @@ module engine.apps.studio.test.curseverdict;
 
 import engine.apps.studio.test.livingweapon : duel, order, play, use;
 import engine.apps.studio.test.rows : castSteps;
-import engine.core.math : Vec3;
+import engine.core.math : length, Vec3;
 import engine.game.cast_ : whyNot;
 import engine.game.damage : Hit;
 import engine.game.defs;
@@ -11,13 +11,14 @@ import engine.game.events;
 import engine.game.forms : current;
 import engine.game.launch : trigger;
 import engine.game.marks : marksOn;
-import engine.game.step : Move, StopAttack;
+import engine.game.step : Move, step, StopAttack, UseSpell;
 import engine.game.unit;
 import engine.game.world : World;
 import std.algorithm : any, count, filter, map, sum;
 import std.array : array;
 import std.conv : text;
 import std.math : PI;
+import std.sumtype : match;
 
 private enum blader = ClassId(8), hexer = ClassId(9), melee = ClassId(3), caster = ClassId(4);
 private enum one = UnitId(1), two = UnitId(2);
@@ -196,4 +197,72 @@ unittest // The client shows what is already lost: five lines of 8,320 on the he
     auto w = struck(5);
     assert(abs(doomOf(w, w.unit(two)) - 41_600 / w.unit(two).stat(Stat.maxHealth)) < 0.001);
     assert(doomOf(w, w.unit(one)) == 0);
+}
+
+unittest // The second press needs the word on somebody: after it has gone off, new marks wait for the next Command.
+{
+    auto w = ordered(false);
+    play(w, 32);
+    assert(play(w, 1, use(one, command.value)).any!(h => h.spell == now));
+    trigger(w, w.unit(one), mark, two);
+    assert(current(w, w.unit(one), command) == now && whyNot(w, w.unit(one), now, two, false) != CastFailure.none);
+    assert(!play(w, 60, use(one, command.value)).any!(h => h.spell == now) && marks(w) == 1);
+}
+
+unittest // Don't Move counts a leap and a step of one's own: a Cut from seven yards goes four, a Decoy leaves one eight yards behind.
+{
+    enum decoy = SpellId(247);
+    foreach (spell; [cut, decoy])
+    {
+        auto w = apart(hexer, spell == cut ? blader : hexer, 7, 2);
+        trigger(w, w.unit(one), still, two);
+        play(w, 32);
+        const from = w.unit(two).body_.position;
+        const hits = play(w, 30, order(two, UseSpell(spell, one)), order(two, StopAttack())).filter!(h => h.spell == broken).array;
+        assert(length(w.unit(two).body_.position - from) > 3, text(spell, w.unit(two).body_.position));
+        assert(hits.length == 1 && hits[0].amount == 49_920 && !marks(w), text(spell, hits));       // (20,000 + 2 x 14,000) x 1.04
+    }
+}
+
+unittest // Computers obey once they have seen the word, also in the middle of a cast: whoever has begun nothing in that time never pays.
+{
+    import engine.apps.studio.test.practice : drill;
+    foreach (other; [3, 4, 5, 7, 8, 9, 10, 11])
+        foreach (word; [still, quiet])
+            foreach (seed; 0 .. 6)
+            {
+                auto w = apart(hexer, ClassId(cast(ushort) other), 12, 1);
+                auto mind = drill(w, seed + 1, two);
+                foreach (_; 0 .. 60 + seed * 23)
+                    step(w, mind.think(w, two, one));
+                if (!w.unit(two).alive || w.zones.length)
+                    continue;
+                trigger(w, w.unit(one), word, two);
+                bool pays, flees;           // the first half second is free, and it knows after a quarter of one
+                foreach (i; 0 .. 185)
+                {
+                    step(w, mind.think(w, two, one));
+                    flees |= w.zones.length > 0;    // out of something that burns it goes, whatever it was told
+                    foreach (ref event; w.events)
+                        event.match!((const Damaged hit) { pays |= hit.spell == broken; }, (const _) {});
+                }
+                assert(!pays || flees, text(other, " ", word, " ", seed));
+            }
+}
+
+unittest // At 30% health or less the lines count twice, and the black part says so. The dead open nothing.
+{
+    import engine.apps.studio.test.talents : with_;
+    import engine.client.doom : doomOf;
+    import std.math : abs;
+    enum seven = SpellId(274);
+    auto w = with_(blader, seven, melee);
+    trigger(w, w.unit(one), dead, two, 5);
+    const most = w.unit(two).stat(Stat.maxHealth);
+    const share = doomOf(w, w.unit(two));
+    assert(share > 0);
+    w.unit(two).health = cast(int)(most * 0.25);
+    assert(abs(doomOf(w, w.unit(two)) - 2 * share) < 0.001);
+    w.unit(one).alive = false;
+    assert(doomOf(w, w.unit(two)) == 0);
 }

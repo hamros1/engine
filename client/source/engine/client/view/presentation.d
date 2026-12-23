@@ -28,6 +28,7 @@ import engine.client.view.stage : Stage;
 import engine.client.view.travel : Travel;
 import engine.client.view.zones : GroundZones;
 import engine.core.math : length, Mat4, Vec3;
+import engine.core.time : fromMs;
 import engine.game.auras : hasAura;
 import engine.game.defs : AuraKind, SpellId, Stat;
 import engine.game.events;
@@ -270,7 +271,12 @@ final class Presentation
                 else if (result.source == own)
                     hud.healed(headOf(result.target), result.amount, percentOf(result.target, result.amount), result.outcome == Outcome.critical);
             },
-            (const AuraApplied aura) => shout(aura.spell, aura.caster, aura.target, Mood.order),
+            (const AuraApplied aura) {
+                enum news = 500;        // ours, ms: a word that is older was told before its bearer went out of sight
+                foreach (ref worn; world.unit(aura.target).auras)
+                    if (worn.spell == aura.spell && worn.caster == aura.caster && world.now - (worn.ends - worn.length) < fromMs(news))
+                        return shout(aura.spell, aura.caster, aura.target, Mood.order);
+            },
             (const AuraRemoved aura) {
                 if (aura.reason == AuraEnd.broken)
                     shout(aura.spell, aura.caster, aura.target, Mood.broken);

@@ -14,6 +14,7 @@ import engine.game.launch : trigger;
 import engine.game.marks : marksOn;
 import engine.game.step : Move, StopAttack, UseSpell;
 import engine.game.unit;
+import engine.game.uses : stored;
 import engine.game.world : World;
 import std.algorithm : any, count, filter;
 import std.array : array;
@@ -139,6 +140,7 @@ unittest // Black Spark: 14,000 x 1.04 and a second mark in the moment of the se
         const hits = play(w, 1, use(one, cut.value));
         assert(hits.count!(h => h.spell == spark && h.amount == 14_560) == lands, text(later, hits));
         assert(marks(w) == before + lands, text(later, " ", marks(w), hits));
+        assert(stored(w.unit(one), w.rules.spell(cut)).count == 2, text(later));     // neither the spark nor a press too early takes a stored Cut
         if (later == 15)                    // the second blow still lands, and no moment comes
         {
             assert(play(w, 16).count!(h => h.spell == again) == 1);

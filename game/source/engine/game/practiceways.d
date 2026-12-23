@@ -241,6 +241,15 @@ package bool isTooSoon(const World world, const ref Unit unit, const ref Unit ta
     return false;
 }
 
+/// Does this take its caster somewhere else?
+package bool goesSomewhere(const World world, const ref Unit unit, SpellId spell)
+{
+    import engine.game.defs : EffectKind;
+    import engine.game.places : placeOf;
+    return world.rules.spell(spell).leapsFrom || world.rules.displacement(spell) || placeOf(world, unit.id, spell)
+        || world.rules.effectsOf(spell).any!(e => e.kind == EffectKind.stepBehind || e.kind == EffectKind.stepBack || e.kind == EffectKind.swapPlaces);
+}
+
 /// Has somebody forbidden it this for so long that it knows? It obeys.
 package bool isForbidden(const World world, const ref Unit unit, uint reactMs, AuraKind kind)
 {
