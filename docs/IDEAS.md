@@ -145,6 +145,18 @@ From [audit 23](audit/audit-23-talents-and-anime.md), **approved for now by the 
 
 From [audit 19](audit/audit-19-wildstar.md), section 7, each with its counterpart in anime there: **extensions**, two of your abilities chosen in a changed version before the match (a candidate for the larger talents above, now [a page](PLANS.md#9-page-extensions-for-the-living-weapons-melee-proposal-not-agreed) that waits for an answer); a long cast that is interrupted leaves the caster open; whoever is thrown can Dash as they land; 3v3 with shared lives.
 
+## From Dota 2, not agreed
+
+Asked for by the user on 23 December 2026, from the abilities and numbers of all 128 heroes on dota2.com. The game's files with the raw numbers are tracked in `SteamTracking/GameTracking-Dota2` (`game/dota/pak01_dir/scripts/npc/heroes`): read, never copied. The anime sources are from memory: look them up first.
+
+**What it shows:** all ten of our specs set up the same way, a stun of about 2.5 s every 20 s and then a blow that counts twice. In Dota each stun has a condition of its own, and the condition is what one plays around.
+
+- **Puppet drags** the enemy behind you instead of stunning (Batrider's Lasso; Doflamingo's strings, *One Piece*). Hacker.
+- **A chain that punishes movement:** for a few seconds each yard the enemy moves hurts (Bloodseeker's Rupture; Kurapika's Judgment Chain, *Hunter x Hunter*). For one of the three curse users, who all have the same Seal.
+- **A body of lightning,** Heat for each yard (Storm Spirit's Ball Lightning; Killua's Godspeed, *Hunter x Hunter*). The hacker has no movement beyond Dash, not even as a talent.
+- **Glitch also copies:** you may use the jammed ability once yourself (Rubick's Spell Steal; Kakashi's Sharingan, *Naruto*). Hacker.
+- **Pin stuns longer the further it flew** (Mirana's Sacred Arrow). No anime source yet, so not to be built.
+
 ## The interface
 
 - **What matters, near the character** (the user, 22 December 2026, after WeakAuras): procs beside the character, the big cooldowns and the counter in an arc under it, timers for the big abilities one has seen an enemy use, and "track this" on any ability. No scripts, and nothing that says what to press. With the rework of the bars, after the stats. Needs a page first.

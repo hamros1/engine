@@ -755,7 +755,7 @@ auraText = The fight has lasted too long. Each stack makes healing on you and yo
 
 [living_weapon_split_off]
 spell = living_weapon_split_off
-text = A piece of you stays where you stand for {zone.duration}. Each Shard you fire is also fired from there, for half its damage. An enemy who treads on it crushes it.
+text = A piece of you stays where you stand for {zone.duration}. Each Shard you fire yourself is also fired from there, for half its damage. An enemy who treads on it crushes it.
 
 [living_weapon_burrow]
 spell = living_weapon_burrow
@@ -773,7 +773,7 @@ auraText = For as long as your Domain lasts, Hex leaves two marks and nobody can
 
 [curse_shared_fate]
 spell = curse_shared_fate
-text = For {duration}, while you stand in your Circle, {1.percent} of what an enemy with your mark does to you also happens to them.
+text = For {duration}, while you stand in your Circle, {1.percent} of each direct hit by an enemy with your mark also happens to them.
 auraText = In the Circle, whoever has your mark and strikes you is struck too.
 
 [curse_paper_step]

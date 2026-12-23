@@ -13,6 +13,7 @@ import engine.game.events;
 import engine.game.forms : current;
 import engine.game.launch : trigger;
 import engine.game.marks : marksOn;
+import engine.game.space : isClear;
 import engine.core.flags : Flags;
 import engine.game.control : Button, MoveInput;
 import engine.game.step : Move, StopAttack, UseSpell;
@@ -21,7 +22,7 @@ import engine.game.world : World;
 import std.algorithm : any, count, filter;
 import std.array : array;
 import std.conv : text;
-import std.math : abs;
+import std.math : abs, atan2;
 
 private enum shooter = ClassId(4), hexer = ClassId(9), melee = ClassId(3);
 private enum one = UnitId(1), two = UnitId(2);
@@ -83,6 +84,21 @@ unittest // Split Off: after a second's rest or before it, each Shard comes from
     play(w, 60);
     hits = play(w, 60, use(one, shard.value));
     assert(hits.count!(h => h.spell == splitShard) == 0 && hits.count!(h => h.spell == shard) == 1);
+}
+
+unittest // With the pillar between the piece and the enemy only the owner's own Shard comes.
+{
+    auto w = apart(with_(shooter, splitOff), 20);
+    w.unit(one).body_.position = Vec3(-12, 6, 0);
+    w.unit(two).body_.position = Vec3(0, 6, 0);
+    play(w, 1, order(one, UseSpell(splitOff)));
+    assert(!isClear(w, w.unit(one), w.unit(two)));
+    w.unit(one).body_.position = Vec3(-12, -3, 0);
+    w.unit(one).body_.facing = atan2(9.0f, 12.0f);
+    w.unit(two).body_.position = Vec3(0, 6, 0);
+    assert(isClear(w, w.unit(one), w.unit(two)));
+    const hits = play(w, 60, use(one, shard.value));
+    assert(hits.count!(h => h.spell == shard) == 1 && !hits.any!(h => h.spell == splitShard), text(hits));
 }
 
 unittest // It stands for eight seconds, 480 steps, and nobody crushes it in the first.
@@ -152,6 +168,12 @@ unittest // Whoever runs away from it is caught later: it gains 2.5 yards a seco
     assert(!w.projectiles.length && !bites.length && marks(w) == 0, "dash");
 
     w = hunted(8);
+    w.unit(two).body_.position = Vec3(0, 6, 0);         // behind the pillar, seen from where it runs
+    foreach (ref shot; w.projectiles)
+        shot.from = Vec3(-12, 6, 0);
+    assert(!play(w, 100).any!(h => h.spell == beast) && !w.projectiles.length, "wall");
+
+    w = hunted(8);
     foreach (step; 0 .. 365)            // always eight yards away, to and fro
     {
         foreach (ref shot; w.projectiles)
@@ -195,7 +217,7 @@ unittest // Shared Fate: in the Circle half of a blow of 10,000 goes back to who
             const lost = apply(w, blow).lost;
             assert(lost > 9000);
             const back = before - w.unit(two).health;
-            assert(inCircle && marked ? abs(back - lost / 2) <= lost / 25 : back == 0, text(inCircle, marked, " ", back, " ", lost));
+            assert(inCircle && marked ? back == lost / 2 : back == 0, text(inCircle, marked, " ", back, " ", lost));
         }
 }
 

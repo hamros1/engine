@@ -3257,9 +3257,6 @@ startSize = 0.22
 riseMs = 80
 durationMs = 1200
 
-# Release. The living weapon grows armour, the machine burns red and leaves itself behind, stones rise around the psychic,
-# and black signs lie over the skin of the curse user. Ours
-
 [overdrive_vent_flash]
 kit = overdrive_launch
 kind = flash

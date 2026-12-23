@@ -1491,7 +1491,8 @@ WoW's numbers: [Dampening](https://warcraft.wiki.gg/wiki/Dampening), and docs/au
 
 ## 26. Page: the last five specs, setup and then burst (agreed on 23 December 2026)
 
-**Built on 23 December 2026.** Sure Hit lasts for the 8 s of the Domain, also when you step out of it. Offered Arm, Soul Thread and Reject work only on somebody else.
+**Built on 23 December 2026.** Sure Hit lasts for the 8 s of the Domain, also when you step out of it. Offered Arm, Soul Thread and Reject work only on somebody else. Shared Fate answers direct hits, not ticks. Split Off repeats the Shards you fire yourself, not the free ones of Infest.
+**Numbers of ours that the page did not have:** a piece and a heart cannot be crushed in their first second, and are crushed from 1.5 yards; the Beast runs 11 yards a second and bites at 1.5 yards; Shut Out throws 10 yards at 30 yards a second.
 Between computer players (wins of 144): living weapon melee 110, caster 55, healer 24; machine melee 78, caster 45; curse melee 103, caster 71, healer 35; psychic caster 57, support 87. The living weapon's caster fell from 71, since its Beam waits for a stun.
 
 The living weapon's caster and healer, the curse user's caster and healer, and the psychic's support get what the other five have (sections 16, 18, 22, 24): one real stun, one great blow or great heal, and three rows of two talents. **Every name and number is a proposal and ours.** What is not named stays.
