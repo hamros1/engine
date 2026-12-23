@@ -149,7 +149,7 @@ and props. Plain distance fog is allowed, because without it the edge of the ter
 
 Human-made models and motion under a licence that allows shipping, changing and redistributing them, preferably CC0.
 **AI-generated models, textures, images or animation only with the user's approval** (the user, 19 December 2026), asked for each one before it is added to the repository or the game.
-An agent asks; it never decides this itself. Its row in `assets/CREDITS.md` says that it is generated and with which tool. **No characters modelled in code.**
+An agent asks; it never decides this itself. Its row in `assets/CREDITS.md` says that it is generated and with which tool. **Characters may be modelled by our own scripts in Blender** (the user, 23 December 2026, after a trial of one head with three hairstyles). Before, characters modelled in code were forbidden. The user looks at each new body, head and hairstyle before it goes into the game.
 Scenery may be built from simple shapes that stand in rows (`thing_pieces`: boxes, columns, balls, roofs, stairs), as the village Tomoshibi is. That was forbidden before; it was changed on the night of 22 December 2026 while the user was away, and is for the user to confirm.
 
 Each file gets a row in `assets/CREDITS.md` with its source, author and licence, checked on the download itself.

@@ -154,13 +154,13 @@ Every new name and number still gets its page. Three agents planned the server, 
 **Step 2, parts,** after the first missions and real saving. Two small parts and a boss's own make a finished one in Tomoshibi, always the same reward. It changes what a button does, never its numbers. A small part does nothing alone. Three worn, changed in the village. **They sleep in matches, duels, the exam and the village.** One spec with two finished parts first.
 **Step 3, the village grows:** one point for each player in a won mission. It never shrinks.
 
-- **Extensions are the same thing as finished parts** ([PLANS §9](PLANS.md#9-page-extensions-for-the-living-weapons-melee-proposal-not-agreed), after WildStar). Agreed on 23 December 2026: they are written once. On missions one earns them. In a match they lie among the cards, free for everybody, whether earned or not. The first three are on [a page](PLANS.md#29-page-rounds-vows-and-the-first-extensions-proposal-23-december-2026). §9 is older than the new melee, and four of its eight are already in the class.
+- **Extensions are the same thing as finished parts** ([PLANS §9](PLANS.md#9-page-extensions-for-the-living-weapons-melee-proposal-not-agreed), after WildStar). Agreed on 23 December 2026: they are written once. On missions one earns them. In a match they lie among the cards, free for everybody, whether earned or not. The first three are on [a page](PLANS.md#29-page-rounds-vows-and-the-first-extensions-agreed-on-23-december-2026). §9 is older than the new melee, and four of its eight are already in the class.
 - **Each class grows its own way** (from memory, look the scenes up first): the living weapon eats what it defeats (*Parasyte*, *Kaiju No. 8*), the machine is rebuilt after a defeat (Genos, *One Punch Man*), the psychic opens limiters, the curse user swallows cursed things (Sukuna's fingers, *Jujutsu Kaisen*).
 - **Dangers:** vows that multiply (two of 15% give 32%), a part that everybody must have, a button that feels duller in a match than on a mission.
 
 ## From Dota 2, approved as ideas by the user on 23 December 2026
 
-The numbers are on [a page](PLANS.md#28-page-stuns-with-a-condition-out-of-dota-2-proposal-23-december-2026) and wait for the user.
+The numbers are on [a page](PLANS.md#28-page-stuns-with-a-condition-out-of-dota-2-agreed-on-23-december-2026), agreed on the same day.
 
 Asked for by the user on 23 December 2026, from the abilities and numbers of all 128 heroes on dota2.com. The game's files with the raw numbers are tracked in `SteamTracking/GameTracking-Dota2` (`game/dota/pak01_dir/scripts/npc/heroes`): read, never copied. [DotaCoach](https://dotacoach.gg/en/heroes) has the same numbers in readable form, with win rates and how often each hero is picked.
 

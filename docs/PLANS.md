@@ -1618,9 +1618,9 @@ Done when all tests of today pass unchanged and nobody notices a difference.
 
 **Asked later, on their own pages:** what it takes to found a clan, season points, names that players type, the installation of PostgreSQL, a small program that plays 200 people to measure the server.
 
-## 28. Page: stuns with a condition, out of Dota 2 (proposal, 23 December 2026)
+## 28. Page: stuns with a condition, out of Dota 2 (agreed on 23 December 2026)
 
-The user approved the four ideas on 23 December 2026. **Every name and number here is a proposal and ours, and nothing is built.** All ten specs hold for about 2.5 s every 20 s and then strike twice as hard. Here two of them get a hold that depends on what somebody does.
+The user approved the four ideas on 23 December 2026. **The user agreed to every name and number here on the same day. All are ours, and nothing is built yet: section 29 comes first.** All ten specs hold for about 2.5 s every 20 s and then strike twice as hard. Here two of them get a hold that depends on what somebody does.
 
 | | Today | Then |
 |---|---|---|
@@ -1645,9 +1645,9 @@ The user approved the four ideas on 23 December 2026. **Every name and number he
 **Dangers:** dragging can be unfair at the edge of the arena or together with a friend's place on the ground. The hacker lost most duels between computer players (45 of 144), so it may get stronger. The Chain may be ignored by casters, who stand still anyway: then it only holds melees, and the yards must hurt others too.
 **Keep it if** you walk somewhere on purpose while Puppet holds, and if an enemy in the Chain hesitates.
 
-## 29. Page: rounds, vows and the first extensions (proposal, 23 December 2026)
+## 29. Page: rounds, vows and the first extensions (agreed on 23 December 2026)
 
-Agreed already: the arena goes to the first who wins 2 rounds, 8 s between them, the same vows on offer for both sides, keys Z, X and C, no vow if one picks none, and extensions that are written once, for missions and for matches. **New here, and waiting for a yes: every name and number below.** All of them are ours.
+Agreed already: the arena goes to the first who wins 2 rounds, 8 s between them, the same vows on offer for both sides, keys Z, X and C, no vow if one picks none, and extensions that are written once, for missions and for matches. **The names and numbers below are new and ours, and the user agreed to them on the same day,** to be built before section 28.
 
 ### A match
 
