@@ -46,7 +46,7 @@ import std.math : abs, ceil, round, sqrt;
 /// Something of the interface that takes a click.
 struct Spot
 {
-    enum Kind : ubyte { none, button, frame, member, option, entry, carried, macro_, talent, seek, talk }
+    enum Kind : ubyte { none, button, frame, member, option, entry, carried, macro_, talent, seek, talk, unknown }     /// the last keeps the click from the world and does nothing
 
     Kind kind;
     size_t slot;            /// of a button, the unit of a member's frame, or the number of an option of the menu, an entry in the book or something in the window for macros
@@ -347,8 +347,13 @@ final class Hud
             return Spot(Spot.Kind.macro_, option);
         if (const unit = max(friends.unitAt(root), enemies.unitAt(root)))
             return Spot(Spot.Kind.member, unit);
-        const frame = root == player.root ? FrameOf.player : root == target.root ? FrameOf.target : FrameOf.focus;
-        return Spot(Spot.Kind.frame, 0, frame);
+        if (root == player.root)
+            return Spot(Spot.Kind.frame, 0, FrameOf.player);
+        if (root == target.root)
+            return Spot(Spot.Kind.frame, 0, FrameOf.target);
+        if (root == focus.root)
+            return Spot(Spot.Kind.frame, 0, FrameOf.focus);
+        return Spot(Spot.Kind.unknown);
     }
 
     void show(const ScreenView view, float seconds)

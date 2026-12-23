@@ -92,7 +92,7 @@ package final class Clicking
             if (event.button == MouseButton.left)
                 play.select(UnitId(cast(uint) spot.slot));
         }
-        else if (event.button == MouseButton.left)
+        else if (spot.kind == Spot.Kind.frame && event.button == MouseButton.left)
             play.select(spot.frame == FrameOf.player ? play.own : spot.frame == FrameOf.target ? play.targeting.target : play.targeting.focus);
         return true;
     }
