@@ -29,6 +29,9 @@
         "engine-net": {
             "path": "../../net"
         },
+        "engine-auth": {
+            "path": "../../auth"
+        },
         "engine-server": {
             "path": "../../server"
         },

@@ -5,6 +5,7 @@ import engine.game.world : Verdict, World;
 import engine.protocol;
 import engine.server.arearows : AreaEntry;
 import engine.server.characters;
+import engine.server.characters : Characters;       // and not the message
 import engine.server.characters.memory : Memory;
 import engine.server.gate : GateRules;
 import engine.server.test.house;

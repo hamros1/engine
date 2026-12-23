@@ -4,7 +4,7 @@ import std.conv : text;
 
 import engine.apps.studio.scenery : SceneryTables;
 import engine.apps.studio.sound : speakerOf;
-import engine.apps.studio.tables : knownClass, LookTables;
+import engine.apps.studio.tables : LookTables;
 import engine.assets.animation : BoneRole, find;
 import engine.assets.content : Content;
 import engine.assets.cooked : Meshes, readMesh, readSquare;
@@ -28,7 +28,6 @@ unittest // what can be seen past on the court: open along the middle, columns o
     assert(collision.isClear(Vec3(-10, 0, 1), Vec3(10, 0, 1)));
     assert(!collision.isClear(Vec3(-10, 6, 1), Vec3(10, 6, 1)));
     assert(!collision.isClear(Vec3(0, 0, 1), Vec3(23, 0, 1)));
-    assert(knownClass(content, "Elle/rogue") && !knownClass(content, "Elle/queen") && !knownClass(content, "Elle"));
 }
 
 unittest // Files, markers, joints, UI and sound without WoW's files.

@@ -13,6 +13,7 @@ import engine.client.macros : Macros;
 import engine.client.looks : Looks;
 import engine.formats.blp : readBlp;
 import engine.platform.fonts : drawGlyphs;
+import engine.protocol.names : isLetter;
 import engine.render.renderer : Renderer;
 import engine.scene.font : Font, makeFont, Sheet;
 import engine.scene.frame : AssetId;
@@ -92,7 +93,7 @@ struct FontMaker
         this.styles = styles;
     }
 
-    void fit(Hud hud, uint width, uint height)
+    void fit(Hud hud, uint width, uint height, Ui other = null)
     {
         if (width == 0 || height == 0 || width == this.width && height == this.height)
             return;
@@ -102,7 +103,9 @@ struct FontMaker
         dchar[] letters;
         foreach (dchar letter; ' ' .. '~' + 1)
             letters ~= letter;
-        letters ~= "åäöÅÄÖéÉüÜ"d;         // for names that the player writes
+        foreach (dchar letter; 0xC0 .. 0xFF)
+            if (isLetter(letter))
+                letters ~= letter;          // for names
         Font[] fonts;
         foreach (i, ref style; styles)
         {
@@ -115,5 +118,7 @@ struct FontMaker
             renderer.add(id, TextureData(PixelFormat.rgba8, sheet.width, sheet.height, [sheet.pixels]), false, false);
         }
         hud.resize(width, height, fonts, limit);
+        if (other)
+            other.resize(width, height, fonts, limit);
     }
 }

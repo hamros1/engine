@@ -15,6 +15,17 @@ package mixin template Standing()
         state = State.loggedIn;
     }
 
+    @Handles(State.loggedIn) void on(in Characters m)
+    {
+        characters = m.all.dup;
+        isListed = true;
+    }
+
+    @Handles(State.loggedIn) void on(in CharacterAnswer m)
+    {
+        choice = m;
+    }
+
     @Handles(State.newConnection) void on(in Refused m)
     {
         refusal = m;

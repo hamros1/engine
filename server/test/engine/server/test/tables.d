@@ -102,11 +102,11 @@ unittest // The line is cut before each statement of each request, and once more
         }
         auto asker = Asker(shelf);
         uint run = asker.run;
-        const bo = asker.account("Bo");
+        const bo = asker.account(1, "Bo"), other_ = asker.account(2, "Olaf");
         asker.character(bo, mage);
         uint matches, names;
-        size_t[4] statements;
-        foreach (kind; 0 .. 4)
+        size_t[5] statements;
+        foreach (kind; 0 .. 5)
             foreach (after; [false, true])
                 foreach (at; 1 .. 100)
                 {
@@ -126,19 +126,22 @@ unittest // The line is cut before each statement of each request, and once more
                         break;
                     case 1:
                         const name = text("Erna", ++names);
-                        const account = asker.account(name);
-                        assert(account && asker.account(name) == account);
-                        assert(other.run("select 1 from players p join characters c using (account) where p.development_name = $1 and c.name = $1", name).length == 1);
+                        assert(asker.account(2 + names, name) == 2 + names);
+                        assert(other.run("select 1 from players join characters using (account) where auth_account = $1 and name = $2", 2 + names, name).length == 1);
                         break;
                     case 2:
                         const class_ = at % 2 ? rogue : mage;
-                        const character = asker.character(bo, class_);
-                        assert(character.name == "Bo" && character.class_ == class_ && character.played == matches);
+                        Request play = {kind: Request.Kind.play, account: bo, class_: class_};
+                        assert(!asker.answer(play).fault.length);
+                        assert(other.run("select class from characters where name = 'Bo'").get!uint(0, 0) == class_.value);
                         break;
                     case 3:
-                        const answer = asker.ended(endOf(run, ++matches, [bo, 1]));
+                        const answer = asker.ended(endOf(run, ++matches, [bo, other_]));
                         assert(answer.played.length == 2 && answer.played[0] == matches);
                         assert(answer.result == (after && cuts > before ? Result.already : Result.done));
+                        break;
+                    case 4:
+                        assert(asker.look(bo).played == matches);
                         break;
                     }
                     cutAt = 0;
@@ -147,13 +150,13 @@ unittest // The line is cut before each statement of each request, and once more
                     if (!after)
                         statements[kind]++;
                 }
-        // begin, commit and what is between. A new name: the run, look for it, two rows, and the same name again
-        // without the rows: 6 and 4. The end: the run, and two for each of the two
-        assert(statements == [3, 10, 4, 7], text(statements));
-        assert(other.run("select matches_played from characters where account = $1", bo).get!uint(0, 0) == matches);
-        assert(other.run("select count(*) from receipts where account = $1", bo).get!uint(0, 0) == matches);
+        // begin, commit and what is between: the number of the run. A new name: the run, whom they have, two rows, and what they have now.
+        // To play: the run and one row. The end: the run, and two for each of the two. To look: the run and one more
+        assert(statements == [3, 7, 4, 7, 4], text(statements));
+        assert(other.run("select matches_played from characters where name = 'Bo'").get!uint(0, 0) == matches);
+        assert(other.run("select count(*) from receipts join characters using (account) where name = 'Bo'").get!uint(0, 0) == matches);
         assert(other.run("select count(*) from players").get!uint(0, 0) == other.run("select count(*) from characters").get!uint(0, 0));
-        assert(other.run("select count(*) from players").get!uint(0, 0) == names + 1);
+        assert(other.run("select count(*) from players").get!uint(0, 0) == names + 2);
     });
 }
 
@@ -170,7 +173,7 @@ unittest // A second server says so and does not start. When the first has lost 
 {
     withTables((InTables shelf) {
         auto asker = Asker(shelf);
-        const run = asker.run, erna = asker.account("Erna");
+        const run = asker.run, erna = asker.account(1, "Erna");
         const problem = thrown({ new Tables(shelf.made.address, Log.init); });
         assert(problem.trouble == Trouble.over && problem.msg == "another server is running on this database");
         assert(asker.character(erna, mage).name == "Erna");
@@ -267,17 +270,16 @@ unittest // Somebody else has a lock on the tables for 3 s. PostgreSQL ends the 
             other.close();
         const start = MonoTime.currTime;
         double now() { return (MonoTime.currTime - start).total!"usecs" / 1e6; }
-        ulong erna;
-        while (!erna)
-        {
-            shelf.pass();
-            characters.step(now);
-            erna = characters.accountOf("Erna");
-        }
-        characters.plays(erna, mage);
+        enum erna = 77UL;
         characters.load(erna);
         while (characters.step(now) != [erna])
             shelf.pass();
+        characters.create(erna, "Erna", mage);
+        while (!characters.of(erna).number)
+        {
+            shelf.pass();
+            characters.step(now);
+        }
 
         other.run("begin");
         other.run("lock table characters in access exclusive mode");
@@ -312,31 +314,25 @@ unittest // What the database refuses is a fault of ours: it stands in the log i
             characters.step(0);
             shelf.pass();
         }
-        characters.load(99);
         characters.ended(endOf(characters.run, 1, [99]));
-        ulong[] away;
-        while (!characters.accountOf("Erna") || !characters.open.empty)
-        {
-            assert(characters.step(0) == []);
-            away ~= characters.turnedAway;
+        characters.load(1);
+        while (characters.step(0) != [1UL])
             shelf.pass();
-        }
-        assert(away == [99UL]);
-        assert(lines.length == 2 && lines.count!(line => line.severity == Severity.error && line.message.canFind("99")) == 2, text(lines));
-        assert(lines[1].message.canFind("receipts_account_fkey"));
+        assert(lines.length == 1 && lines[0].severity == Severity.error && lines[0].message.canFind("a match played by the accounts [99]")
+            && lines[0].message.canFind("account 99 has no character"), text(lines));
 
-        // a name too: told in one step, asked for again in the next
+        // whoever waits: a name that PostgreSQL cannot keep. The rules for names never let it come so far
         foreach (round; 1 .. 3)
         {
-            assert(!characters.accountOf("Er\0na"));
-            while (!characters.isHopeless("Er\0na"))
+            characters.step(0);
+            characters.create(1, "Er\0na", mage);
+            while (characters.turnedAway != [1UL])
             {
+                assert(!characters.made.length);
                 characters.step(0);
                 shelf.pass();
             }
-            assert(!characters.accountOf("Er\0na") && characters.open.empty && lines.length == 2 + round);
-            characters.step(0);
-            assert(!characters.isHopeless("Er\0na"));
+            assert(characters.open.empty && lines.length == 1 + round && !characters.of(1).number);
         }
     });
 }

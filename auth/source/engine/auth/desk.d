@@ -8,6 +8,7 @@ import engine.auth.sodium : digest, random, randomCode;
 import engine.auth.tickets : TicketSigner;
 import engine.auth.wishes;
 import engine.core.log : Log;
+import engine.platform.clock : unixMs;
 import engine.protocol.authmessages;
 import engine.store;
 
@@ -225,12 +226,4 @@ final class Desk
         begun = true;
         bringUp(database, schema);
     }
-}
-
-/// Since 1970.
-private long unixMs()
-{
-    import std.datetime.systime : Clock, unixTimeToStdTime;
-
-    return (Clock.currStdTime - unixTimeToStdTime(0)) / 10_000;
 }

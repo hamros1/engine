@@ -22,7 +22,8 @@ import engine.protocol;
 import engine.server.gate : Admission, FromGate, Gate, GateRules;
 import engine.server.areamaker : AreaMaker;
 import engine.server.arearows : AreaPlan;
-import engine.server.whereabouts : Whereabouts;
+import engine.server.test.early : Early;
+import engine.server.whereabouts : Entrants, Whereabouts;
 import std.algorithm : canFind, filter;
 import std.array : array;
 import std.math : abs, PI;
@@ -196,7 +197,7 @@ private final class Player
     const(Rules) rules;
     ushort you;
     uint session;
-    ulong received, checked;
+    ulong received = 1, checked;            // the list of characters came too, and Early kept it
     Sample[] due;
     bool finished;
     uint hits, answers, starts;
@@ -327,6 +328,7 @@ private final class Fight
     LinkSimulation line;
     ulong lineSeed;
     ushort[ulong] seats;
+    private const(ClassId)[] classes;       /// by account
     bool compare;
 
     this(ulong seed = 1, const ClassId[] roster = [mage, rogue], LinkSimulation line = LinkSimulation.init, ulong lineSeed = 0,
@@ -339,10 +341,9 @@ private final class Fight
         plan = meleePlan(root, perSide, roster.length / perSide, pool);
         auto characters = playersNamed(roster.length);
         gate = new Gate(GateRules.init, (const(ubyte)[] ticket) {
-            characters.plays(ticket[0], roster[ticket[0] - 1]);
             return Admission(true, ticket[0]);
         });
-        matches = new Whereabouts(new AreaMaker(rules, 1, [plan], seed), characters);
+        matches = new Whereabouts(new AreaMaker(rules, 1, [plan], seed), characters, Entrants(classes = roster.dup, null));
         foreach (i; 0 .. roster.length)
             players ~= login(cast(ubyte)(i + 1));
     }
@@ -353,7 +354,8 @@ private final class Fight
         gate.connected(pair.server);
         auto p = new Player(rules, plan);
         p.server = pair.server;
-        p.link = line.delayMs ? simulate(pair.client, line, lineSeed + account, () => seconds) : pair.client;
+        Connection near = new Early(pair.client, classes[account - 1]);
+        p.link = line.delayMs ? simulate(near, line, lineSeed + account, () => seconds) : near;
         p.send(Hello(protocolHash, 1, [account]));
         return p;
     }

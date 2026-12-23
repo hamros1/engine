@@ -5,6 +5,7 @@ import engine.core.log : Log, LogLine, Severity;
 import engine.core.random : Random;
 import engine.protocol;
 import engine.server.characters;
+import engine.server.characters : Characters;       // and not the message
 import engine.server.characters.memory : Memory;
 import engine.server.gate : GateRules;
 import engine.server.test.bad : Bad;
@@ -19,25 +20,29 @@ import std.conv : text;
 unittest // Slow from 2 s on and away from 10, by the age of the oldest open request. The log says each once, and that it is over
 {
     LogLine[] lines;
-    auto records = new Late(new Memory, 1);
+    auto memory = new Memory;
+    memory.add(1, "Erna");
+    memory.add(2, "Bo");
+    auto records = new Late(memory, 1);
     auto characters = new Characters(records, 80, savingRow, Log((const LogLine line) { lines ~= line; }, "server"));
+    characters.load(1);
+    characters.load(2);
     characters.step(5);                         // the clock need not begin at 0
     assert(characters.run == 1);
     records.gone = true;
-    characters.accountOf("Erna");
+    characters.play(1, mage);
     characters.step(6);
-    characters.accountOf("Bo");
+    characters.play(2, rogue);
     foreach (at; [6.9, 7.1, 14.9, 15.1, 20])
     {
         characters.step(at);
         assert(characters.storage == (at < 7 ? Storage.well : at < 15 ? Storage.slow : Storage.away), text(at));
     }
     assert(lines.map!(line => line.severity).array == [Severity.warning, Severity.error]);
-    assert(characters.open.map!lossOf.array == ["the name Erna", "the name Bo"]);
+    assert(characters.open.map!lossOf.array == ["account 1 now plays class 1", "account 2 now plays class 2"]);
     records.gone = false;
     characters.step(20.1);
     assert(characters.storage == Storage.well && lines.length == 3 && lines[2].severity == Severity.info && characters.open.empty);
-    assert(characters.accountOf("Erna") == 1 && characters.accountOf("Bo") == 2);
 }
 
 unittest // More than 1000 open requests are an alarm, once until there are fewer again. None is dropped
@@ -50,16 +55,15 @@ unittest // More than 1000 open requests are an alarm, once until there are fewe
     {
         records.gone = true;
         foreach (i; 0 .. 1000)
-            characters.accountOf(text("round", round, "name", i));
+            characters.load(round * 2000 + i);
         characters.step(round);
         assert(lines.length == round - 1);
-        characters.accountOf(text("onemore", round));
+        characters.load(1);
         characters.step(round);
         characters.step(round);
         assert(lines.length == round && lines[$ - 1].severity == Severity.error && lines[$ - 1].message.canFind("1001"));
         records.gone = false;
-        characters.step(round);
-        assert(characters.open.empty && characters.accountOf(text("onemore", round)) == 1001 * round);
+        assert(characters.step(round).length == 1001 && characters.open.empty);
     }
 }
 
@@ -86,7 +90,7 @@ unittest // The database goes away while two are in the village. They play on, a
     pass(1, &third);
     assert(third.final_!Goodbye.reason == GoodbyeReason.noStorage && !third.got(Opcode.enterArea));
 
-    // in memory with this class, so nobody has to be asked
+    // in memory, so nobody has to be asked
     const heard = one.got(Opcode.snapshot);
     other.link.close();
     house.run(0.5, &one);
@@ -95,15 +99,12 @@ unittest // The database goes away while two are in the village. They play on, a
     assert(other.got(Opcode.enterArea) == 1 && other.area.matchId == home && other.area.you == unit);
     assert(one.got(Opcode.snapshot) > heard && one.got(Opcode.removeUnit) == 0);
 
-    // as another class it is a change, which cannot be saved
+    // as another class they come too, and that is saved when it can be
     house.chosen[2] = mage;
-    auto changed = house.login(2);
-    pass(0.5, &changed);
-    assert(changed.final_!Goodbye.reason == GoodbyeReason.noStorage);
-    house.chosen.remove(2);
     other = house.login(2);
     pass(0.5);
-    assert(other.area.you == unit);
+    assert(other.area.matchId == home && other.units[other.area.you].definition == mage.value);
+    assert(house.characters.open.map!lossOf.canFind("account 2 now plays class 1"));
 
     one.send(SeekMatch(true));
     other.send(SeekMatch(true));
@@ -131,7 +132,8 @@ unittest // Three starts of the server on a line that breaks, for each of 150 se
     {
         auto memory = new Memory;
         auto random = Random(seed, 1);
-        ulong[string] numbers;
+        foreach (account, name; names)
+            memory.add(account + 1, name);
         bool[Part] told, answered;
         uint lastRun;
         foreach (start; 0 .. 3)
@@ -155,16 +157,9 @@ unittest // Three starts of the server on a line that breaks, for each of 150 se
                 step();
                 if (random.below(60) == 0)
                 {
-                    const name = names[random.below(cast(uint) names.length)];
-                    if (const account = characters.accountOf(name))
-                    {
-                        assert(numbers.require(name, account) == account);
-                        if (!here.canFind(account) && !bad.asked.canFind!(one => one.kind == Request.Kind.character && one.account == account))
-                        {
-                            characters.plays(account, mage);
-                            characters.load(account);
-                        }
-                    }
+                    const account = 1 + random.below(cast(uint) names.length);
+                    if (!bad.asked.canFind!(one => one.kind == Request.Kind.look && one.account == account))
+                        characters.load(account);
                 }
                 if (here.length && random.below(60) == 0)
                 {
@@ -195,14 +190,14 @@ unittest // Three starts of the server on a line that breaks, for each of 150 se
             // killed. What memory has now is what a database would have
             Answer left;
             while (memory.next(left)) {}
-            foreach (i, account; numbers.values)
+            foreach (account; 1 .. names.length + 1)
             {
-                Request look = {kind: Request.Kind.character, number: i, account: account, class_: mage};
+                Request look = {kind: Request.Kind.look, account: account};
                 memory.ask(look);
             }
             while (memory.next(left))
             {
-                const account = left.account, saved = left.character.played;
+                const account = left.request.account, saved = left.character.played;
                 const most = told.byKey.count!(one => one.account == account), least = answered.byKey.count!(one => one.account == account);
                 assert(least <= saved && saved <= most, text("seed ", seed, ": ", least, " ", saved, " ", most));
                 if (here.canFind(account))

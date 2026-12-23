@@ -48,7 +48,11 @@
             ],
             "importPaths": [
                 "source",
-                "test"
+                "test",
+                "../../server/test"
+            ],
+            "sourceFiles": [
+                "../../server/test/engine/server/test/early.d"
             ],
             "excludedSourceFiles": [
                 "source/engine/apps/rehearse/main.d"

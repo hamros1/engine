@@ -66,7 +66,7 @@ One repository, one dub package per module, one directory each.
 | `render` | **Renderer:** culling, sorting, materials, shadows, terrain, particles, 2D pass, GPU asset cache | Game state, UI layout |
 | `audio` | Mixer, voices, 3D panning, streaming | Choosing which sound an event makes |
 | `net` | **Network, transport:** connections, framing, channels, encryption, statistics | Message meaning |
-| `protocol` | **Network, messages:** message structs, opcodes, the generated serializer | Sockets, game rules |
+| `protocol` | **Network, messages:** message structs, opcodes, the generated serializer, and what a name may look like (`protocol.names`), which both sides check | Sockets, game rules |
 | `ui` | **UI:** widgets, layout, focus, text editing, animation, draw list output | Game state, packets, GL |
 | `script` | The Lua VM behind a D interface: states, calls, limits, error capture | Widgets, game concepts |
 | `uiscript` | **UI scripting:** widgets, events and view models exposed to Lua | Widget behaviour, rules |
@@ -192,6 +192,7 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.state` | Login, characters, loading, world |
 | `client.standing` | The handlers of `client.state` for the connection and for what only the player hears: answers to casts and cooldowns. Mixed into the same struct, because `Dispatcher` takes every handler from one; its overloads join by `alias on` |
 | `client.online` | Drives an open connection and the existing client state. Translates commands and messages and advances the match view. When the area it already shows is told anew, for the next round, it answers at once, keeps the last picture until all is there, and keeps the held keys |
+| `client.entrance` | From the start of the game to the world: the screens for login, code, password and character, one question at a time to `auth` (`entrance.caller`), and an open `Online` that waits for a class. Its words are rows. The app gives it the lines and keeps the token |
 | `client.social` | What one does where there is nothing to win: looking for a match, speaking to somebody, whose names one reads |
 | `client.play` | Joins actions, targeting and presentation. Returns commands immediately to their caller and queues notices for the app |
 | `client.predict` | The input ring, replay and smoothing; the predicted cast bar, global cooldown and swing of own instant attacks |

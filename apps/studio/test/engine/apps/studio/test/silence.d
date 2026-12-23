@@ -11,7 +11,8 @@ import engine.protocol : GoodbyeReason;
 import engine.server.areamaker : AreaMaker;
 import engine.server.characters : Answer, Characters, Records, Request, SavingTables, Storage;
 import engine.server.characters.memory : Memory;
-import engine.server.gate : Gate, GateRules;
+import engine.server.entrants : Entrants;
+import engine.server.gate : Admission, Gate, GateRules;
 import engine.server.whereabouts : Whereabouts;
 
 unittest // The server says nothing: the player learns it after 3 s, and after 10 s it is over. A pause of one's own does not count.
@@ -75,14 +76,14 @@ private final class Gone : Records
     }
 }
 
-unittest // The database goes away and the first one logs in: they are told before the client gives up, and long before a Welcome. Whoever comes when it is known hears it at once
+unittest // The database goes away and the first one logs in: they are told after 10 s, though their client hears the server all the time. Whoever comes when it is known hears it at once
 {
     enum text = "the server cannot save right now, try again later";
     auto pair = new Pair(false);
     const content = Content.named("../..", "");
     auto characters = new Characters(new Gone, 80, content.load!SavingTables.saving[0]);
-    auto matches = pair.matches = new Whereabouts(new AreaMaker(new Rules(content.load!Tables), 1, null, 1), characters);
-    pair.gate = new Gate(GateRules.init, (const(ubyte)[] ticket) => matches.admission(cast(const(char)[]) ticket, ClassId(1)));
+    auto matches = pair.matches = new Whereabouts(new AreaMaker(new Rules(content.load!Tables), 1, null, 1), characters, Entrants.init);
+    pair.gate = new Gate(GateRules.init, (const(ubyte)[] ticket) => Admission(true, 1));
     pair.gate.poll(pair.seconds, _ => 0);           // it has the same clock
     /// Steps from the login until the client stops, and what it says.
     uint login()
@@ -91,12 +92,11 @@ unittest // The database goes away and the first one logs in: they are told befo
         pair.reconnect(1);
         while (!pair.connections[1].stopped.length)
             pair.run(1);
-        assert(pair.connections[1].stopped == text && !pair.connections[1].client.welcome.session, pair.connections[1].stopped);
+        assert(pair.connections[1].stopped == text && pair.connections[1].client.welcome.session && !pair.connections[1].client.isListed, pair.connections[1].stopped);
         return pair.steps - from;
     }
     const first = login();
-    assert(first > 5 * 60 - 2 && first < 6 * 60);
-    pair.run(6 * 60);
+    assert(first > 10 * 60 - 2 && first < 11 * 60);
     assert(characters.storage == Storage.away && login() == 40);        // reconnect does not look sooner
 }
 

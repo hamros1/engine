@@ -13,7 +13,7 @@ unittest // two log in and are in a match; what one does, the other is told; a p
     auto one = house.login(1);
     house.run(0.1);
     one.read();
-    assert(one.ops == [ushort(Opcode.welcome)] && house.matches.count == 0);
+    assert(one.ops == [ushort(Opcode.welcome), ushort(Opcode.characters)] && house.matches.count == 0);
     auto other = house.login(2);
     house.run(0.1);
     one.read();
@@ -51,7 +51,8 @@ unittest // who is refused, and why
     assert(house.gate.count == 0 && old.link.state == LinkState.closed);
     auto fourth = house.login(3);
     house.run(0.05);
-    assert(fourth.final_!Welcome.tickRate == 60);
+    fourth.read();
+    assert(fourth.got(Opcode.welcome) == 1 && !fourth.got(Opcode.refused));
 }
 
 unittest // an old client may send a Hello that is laid out in another way: it is told to update all the same
@@ -196,4 +197,65 @@ unittest // A stale jump before AreaReady does not claim either the input or its
     one.read();
     other.read();
     assert(one.got(Opcode.jumpResult) == 1 && !other.got(Opcode.jumpResult));
+}
+
+unittest // Somebody new, step by step: nobody is there, what cannot be, a name that somebody has, and then into the world as another class than the one they made
+{
+    import engine.protocol.messages : List = Characters;
+
+    auto house = House.open(GateRules.init, true);
+    auto other = house.login(2);
+    auto one = house.connect;
+    one.send(Hello(protocolHash, 1, [9, 0]));
+    house.run(0.1, &one, &other);
+    assert(one.final_!List.all.length == 0 && !one.got(Opcode.enterArea));
+    uint request;
+    CharacterResult after(T)(T message)
+    {
+        message.request = ++request;
+        one.send(message);
+        one.ops = null;
+        house.run(0.6, &one, &other);                                   // two of them a second
+        assert(one.got(Opcode.characterAnswer) == 1 && one.answer.request == request);
+        return one.answer.result;
+    }
+    assert(after(PlayCharacter(0, 1)) == CharacterResult.noCharacter);
+    assert(after(CreateCharacter(0, "E", 1)) == CharacterResult.badName);
+    assert(after(CreateCharacter(0, "computer", 1)) == CharacterResult.reservedName);
+    assert(after(CreateCharacter(0, "Else", 13)) == CharacterResult.badClass);
+    assert(after(CreateCharacter(0, "bO", 1)) == CharacterResult.nameTaken);
+    assert(after(CreateCharacter(0, "eLSE", 1)) == CharacterResult.created);
+    assert(one.final_!List.all == [CharacterRow("Else", 1, 0)]);
+    assert(after(CreateCharacter(0, "Other", 1)) == CharacterResult.hasCharacter);
+    assert(after(PlayCharacter(0, 13)) == CharacterResult.badClass);
+    one.send(PlayCharacter(++request, 2));
+    house.run(0.1, &one, &other);
+    assert(one.got(Opcode.enterArea) == 1 && one.units[one.area.you].name == "Else" && one.units[one.area.you].definition == 2);
+    assert(other.units.length == 2);
+    // in the world nobody chooses any more
+    one.send(PlayCharacter(++request, 1));
+    house.run(0.1, &one, &other);
+    assert(one.final_!Goodbye.reason == GoodbyeReason.badMessage);
+    // whoever makes one before they were told whom they have is no client of ours
+    auto hasty = house.connect;
+    hasty.send(Hello(protocolHash, 1, [4]));
+    hasty.send(CreateCharacter(1, "Anna", 1));
+    house.run(0.1, &hasty);
+    assert(hasty.final_!Goodbye.reason == GoodbyeReason.badMessage);
+}
+
+unittest // Two make the same name in the same step: one has it, and the other is told
+{
+    auto house = House.open(GateRules.init, true);
+    Guest[2] guests;
+    foreach (i, ref guest; guests)
+    {
+        guest = house.connect;
+        guest.send(Hello(protocolHash, 1, [cast(ubyte) i, 0]));
+    }
+    house.run(0.1, &guests[0], &guests[1]);
+    foreach (ref guest; guests)
+        guest.send(CreateCharacter(1, "Else", 1));
+    house.run(0.1, &guests[0], &guests[1]);
+    assert(guests[0].answer.result == CharacterResult.created && guests[1].answer.result == CharacterResult.nameTaken);
 }

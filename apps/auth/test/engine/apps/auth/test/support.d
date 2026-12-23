@@ -7,7 +7,7 @@ import engine.auth;
 import engine.auth.tickets : TicketChecker, TicketFault;
 import engine.core.log : Log, LogLine;
 import engine.net;
-import engine.platform.clock : Clock;
+import engine.platform.clock : Clock, unixMs;
 import engine.platform.securefiles : TemporaryDirectory;
 import engine.protocol.authmessages;
 import engine.protocol.codec : decode;
@@ -76,11 +76,9 @@ final class Office
     /// Whose ticket it is, or 0. Each call is a gate that has just begun, long ago.
     ulong accountOf(const Session session)
     {
-        import std.datetime.systime : Clock, unixTimeToStdTime;
-
         ulong account;
         auto checker = new TicketChecker(publicHalf(key), gate, 0);
-        checker.use(session.ticket, (Clock.currStdTime - unixTimeToStdTime(0)) / 10_000, account);
+        checker.use(session.ticket, unixMs, account);
         return account;
     }
 

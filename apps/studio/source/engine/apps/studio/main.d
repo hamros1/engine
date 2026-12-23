@@ -5,27 +5,25 @@ import engine.apps.studio.atlas : Atlas;
 import engine.apps.studio.fight : Fight;
 import engine.game.mind : Mind;
 import engine.game.minds : mindOf;
-import engine.apps.studio.online : localServer;
+import engine.apps.studio.entering : entranceOf, idleShare, standsBefore;
 import engine.client.online : Online;
 import engine.apps.studio.png : toPng;
+import engine.apps.studio.poses : allMotions, oneMotion, posed;
 import engine.apps.studio.screen : barsOf, bindingsOf, FontMaker, hudOf, loadPictures, looksOf, macrosOf;
 import engine.apps.studio.scenery : loadBody, SceneryTables;
 import engine.apps.studio.sound : soundsOf, speakerOf, toWav;
-import engine.apps.studio.tables : visualsOf, barOf, knownClass, LookTables, spellNamesIn;
+import engine.apps.studio.tables : visualsOf, barOf, LookTables, spellNamesIn;
 import engine.apps.studio.walk : Flight, Walk;
 import engine.client.view.fighter : Fighter, Side;
 import engine.apps.studio.world : loadFighter, loadPlace, Place, skyOf;
 import engine.audio.mixer : Mixer;
 import engine.assets.content : Content;
 import engine.assets.cooked : Meshes;
-import engine.client.view.animator : closedFingers;
-import engine.client.view.bodypose : BodyPose, sample, take, toMatrices;
 import engine.client.view.motions : Motion;
 import engine.client.view.channel : holdAt;
 import engine.client.view.stage : AimMarker, Stage;
 import engine.core.input : InputEvent, Key;
-import engine.core.math : Mat4, Vec3;
-import engine.formats.armour : Point;
+import engine.core.math : Vec3;
 import engine.formats.client : clientFiles;
 import engine.game.defs : ClassId, SpellId, Tables;
 import engine.game.rules : Rules;
@@ -36,13 +34,14 @@ import engine.platform.files : keepSetting, localSetting, OpenFile;
 import engine.platform.window : Window;
 import engine.render.renderer : Renderer;
 import engine.scene.flat : DrawList;
-import engine.scene.frame : Camera, Frame, Instance;
+import engine.scene.frame : Camera, Frame;
+import engine.ui.ui : Ui;
 import std.algorithm : canFind, max, min;
 import std.conv : to;
 import std.stdio : stderr, writefln, writeln;
 
 private immutable usage = "From the repository:
-studio online NAME/CLASS [PORT] [--loss]     join the local server (default port 7400)
+studio online [--loss]                       log in, and play on the local server
                                              --loss adds 100 ms each way and 2% simulated loss
 studio fight MAP X Y Z OUTFIT OTHER          fight a local partner. O toggles it, R restarts with the numbers read again
 studio script MAP X Y Z OUTFIT OTHER FILE.png WHAT...
@@ -62,8 +61,7 @@ int main(string[] arguments)
     const counts = ["fight": 8, "walk": 7, "fly": 6, "picture": 9, "motions": 8, "motion": 9];
     const connected = command == "online";
     const loss = connected && arguments[$ - 1] == "--loss";
-    const count = arguments.length - loss;
-    if (connected ? count < 3 || count > 4 : command == "script" ? arguments.length < 10 : counts.get(command, 0) != arguments.length)
+    if (connected ? arguments.length > 2 + loss : command == "script" ? arguments.length < 10 : counts.get(command, 0) != arguments.length)
     {
         stderr.writeln(usage);
         return 2;
@@ -72,11 +70,6 @@ int main(string[] arguments)
     const arena = connected || ((command == "fight" || command == "script")
         && Content.named(".").namesIn("areas").canFind(arguments[2]));
     const content = arena ? Content.chosen(".") : Content.named(".");
-    if (connected && !knownClass(content, arguments[2]))
-    {
-        stderr.writeln("there is no such class: write NAME/CLASS");
-        return 2;
-    }
     const folder = content.hasFiles ? "" : localSetting(".", "wow");
     if (!content.hasFiles && folder == "")
     {
@@ -88,7 +81,7 @@ int main(string[] arguments)
 
     const clock = Clock.started;
     auto files = content.hasFiles ? content.files : clientFiles(name => &new OpenFile(folder ~ "/" ~ name).readAt);
-    auto window = new Window("studio: " ~ arguments[2], 1600, 900, live ? Window.Shown.yes : Window.Shown.no);
+    auto window = new Window("studio: " ~ (connected ? "online" : arguments[2]), 1600, 900, live ? Window.Shown.yes : Window.Shown.no);
     scope (exit)
         window.close();
     auto gpu = new Gpu(&window.findFunction);
@@ -170,21 +163,37 @@ int main(string[] arguments)
         loadPictures(renderer, files, looks);
         auto hud = hudOf(looks, content);
         auto fonts = FontMaker(renderer, files, looks.textStyles);
-        fonts.fit(hud, window.width, window.height);
+        auto before = connected ? new Ui(looks.widgets, looks.textStyles, looks.colours) : null;
+        fonts.fit(hud, window.width, window.height, before);
         auto mixer = new Mixer;
         auto speaker = speakerOf(mixer, files, looks);
         Online online;
         if (connected)
         {
-            const port = count == 4 ? arguments[3].to!ushort : ushort(7400);   // apps/server
-            try
-                online = new Online(localServer(port, loss, arguments[2]), arguments[2], rules, number => atlas.collisionOf(number));
-            catch (Exception problem)
+            Vec3 where;
+            float facing;
+            place = atlas.entrance(where, facing);
+            frame.sky = place.sky;
+            auto entrance = entranceOf(before, looks, hud, rules, loss, number => atlas.collisionOf(number));
+            float time = 0;
+            const standing = standsBefore(where, facing);
+            run(window, gpu, renderer, frame, (event) { entrance.handle(event); return true; }, (seconds) {
+                window.captureMouse(false);
+                fonts.fit(hud, window.width, window.height, before);
+                entrance.step(seconds);
+                time += seconds;
+                frame.camera = standing;
+                frame.instances = place.instances.dup;
+                foreach (ref side; sides)
+                    if (side.class_ == entrance.shownClass)
+                        frame.instances ~= posed(*side.fighter, Motion.idle, idleShare(*side.fighter, time), where, facing);
+            }, () => entrance.draw(1.0f / 60), () => entrance.isOver);
+            if (!entrance.isOver)
             {
-                stderr.writeln("cannot join the local server: ", problem.msg);
-                return 1;
+                entrance.close();
+                return 0;
             }
-            online.loads = true;
+            online = entrance.online;
             writeln("connected", loss ? " (100 ms each way, 2% loss)" : "");
         }
         scope (exit)
@@ -232,12 +241,12 @@ int main(string[] arguments)
                 loudspeakers.close();
         run(window, gpu, renderer, frame, (event) => fight.handle(event), (seconds) {
             window.captureMouse(fight.wantsMouse);
-            fonts.fit(hud, window.width, window.height);
+            fonts.fit(hud, window.width, window.height, before);
             fight.advance(seconds, [window.width, window.height]);
             if (online)
                 atlas.follow(online, place, frame);
             fight.show(frame, place.instances, float(window.width) / max(window.height, 1));
-        }, () => fight.over(frame.camera.projection(float(window.width) / max(window.height, 1))), online);
+        }, () => fight.over(frame.camera.projection(float(window.width) / max(window.height, 1))), online ? () => online.stopped.length > 0 : null);
         if (online && online.stopped.length)
         {
             stderr.writeln(online.stopped);
@@ -339,9 +348,9 @@ private bool report(Gpu gpu)
     return complaints.length > 0;
 }
 
-/// Until the window is closed or handle returns false.
+/// Until the window is closed, handle returns false or ends says so. With a server no time is left out, however long a picture takes.
 private void run(Window window, Gpu gpu, Renderer renderer, ref Frame frame, scope bool delegate(const InputEvent) handle,
-    scope void delegate(double seconds) advance, scope DrawList delegate() over = null, Online online = null)
+    scope void delegate(double seconds) advance, scope DrawList delegate() over = null, scope bool delegate() ends = null)
 {
     window.waitForScreen(true);
     const clock = Clock.started;
@@ -354,8 +363,8 @@ private void run(Window window, Gpu gpu, Renderer renderer, ref Frame frame, sco
                 return;
         }
         const now = clock.seconds;
-        advance(online ? now - before : min(now - before, 0.25));
-        if (online && online.stopped.length)
+        advance(ends ? now - before : min(now - before, 0.25));
+        if (ends && ends())
             return;
         before = now;
         if (window.width == 0 || window.height == 0)
@@ -421,35 +430,3 @@ private void playScript(Fight fight, Mixer mixer, const string[] script, string 
     }
 }
 
-private Instance[] oneMotion(const ref Fighter fighter, Motion motion, Vec3 centre)
-{
-    Instance[] instances;
-    foreach (i; 0 .. 6)
-        instances ~= posed(fighter, motion, i / 6.0f, centre + Vec3(0, 2.5f - i, 0));
-    return instances;
-}
-
-private Instance[] posed(const ref Fighter fighter, Motion motion, float share, Vec3 feet)
-{
-    const clip = &fighter.motions.entries[motion].variations[0];
-    BodyPose pose;
-    sample(*clip, clip.length * share, pose);
-    BodyPose grip;
-    sample(fighter.motions.entries[Motion.grip].variations[0], 0, grip);
-    take(pose, grip, closedFingers(fighter.bones, fighter.holds(Point.rightHand), fighter.holds(Point.leftHand)));
-    Mat4[] matrices;
-    toMatrices(fighter.bones, pose, 0, 0, matrices);
-    return fighter.instances(feet, 2.4f, matrices);
-}
-
-/// Each motion at its beginning, a quarter, half and three quarters, from left to right, five motions in a row.
-private Instance[] allMotions(const ref Fighter fighter, Vec3 centre)
-{
-    Instance[] instances;
-    foreach (number; 0 .. (Motion.max + 1) * 4)
-    {
-        const row = number / 20, column = number % 20;
-        instances ~= posed(fighter, cast(Motion)(number / 4), number % 4 / 4.0f, centre + Vec3(12 - row * 4.0f, 14 - column * 1.5f, 0));
-    }
-    return instances;
-}

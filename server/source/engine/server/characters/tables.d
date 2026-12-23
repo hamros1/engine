@@ -8,7 +8,7 @@ import engine.store;
 import std.conv : text;
 import std.uni : toLower;
 
-private immutable SchemaStep[] schema = [SchemaStep(1, import("0001_first.sql"))];
+private immutable SchemaStep[] schema = [SchemaStep(1, import("0001_first.sql")), SchemaStep(2, import("0002_logins.sql"))];
 
 final class Tables : Records
 {
@@ -94,12 +94,16 @@ final class Tables : Records
                 case Request.Kind.run:
                     answer.run = database.run("insert into server_runs default values returning run").get!uint(0, 0);
                     break;
-                case Request.Kind.account:
-                    answer.account = accountOf(database, request.name);
+                case Request.Kind.look:
+                    answer.character = characterOf(database, request.account);
                     break;
-                case Request.Kind.character:
-                    answer.account = request.account;
-                    answer.character = characterOf(database, request);
+                case Request.Kind.create:
+                    answer.made = create(database, request);
+                    answer.character = characterOf(database, request.account);
+                    break;
+                case Request.Kind.play:
+                    if (!database.run("update characters set class = $2, last_seen_at = now() where account = (select account from players where auth_account = $1)", request.account, request.class_.value).changed)
+                        throw nobody(request.account);
                     break;
                 case Request.Kind.matchEnded:
                     count(database, request.end, answer);
@@ -119,24 +123,26 @@ final class Tables : Records
     }
 }
 
-private ulong accountOf(Database database, string name)
+private Character characterOf(Database database, ulong account)
 {
-    const key = name.toLower;
-    const known = database.run("select account from characters where name_key = $1", key);
-    if (known.length)
-        return known.get!ulong(0, 0);
-    const account = database.run("insert into players (development_name) values ($1) returning account", name).get!ulong(0, 0);
-    database.run("insert into characters (account, name, name_key, class) values ($1, $2, $3, 0)", account, name, key);
-    return account;
+    const rows = database.run("select name, class, id, matches_played from characters join players using (account) where auth_account = $1", account);
+    return rows.length ? Character(rows.get(0, 0), ClassId(rows.get!uint(0, 1)), 0, rows.get!ulong(0, 2), rows.get!uint(0, 3)) : Character.init;
 }
 
-private Character characterOf(Database database, const Request request)
+private Made create(Database database, const Request request)
 {
-    const rows = database.run("update characters set class = $2, last_seen_at = now() where account = $1 returning name, id, matches_played",
-        request.account, request.class_.value);
-    if (!rows.length)
-        throw new StoreException(Trouble.refused, text("there is no account ", request.account));
-    return Character(rows.get(0, 0), request.class_, 0, rows.get!ulong(0, 1), rows.get!uint(0, 2));
+    const key = request.name.toLower;
+    const known = database.run("select name_key from characters join players using (account) where auth_account = $1", request.account);
+    if (known.length)
+        return known.get(0, 0) == key ? Made.done : Made.hasOne;
+    database.run("insert into players (auth_account) values ($1) on conflict do nothing", request.account);
+    return database.run("insert into characters (account, name, name_key, class) select account, $2::text, $3::text, $4::integer from players where auth_account = $1 on conflict (name_key) do nothing",
+        request.account, request.name, key, request.class_.value).changed ? Made.done : Made.nameTaken;
+}
+
+private StoreException nobody(ulong account)
+{
+    return new StoreException(Trouble.refused, text("account ", account, " has no character"));
 }
 
 private void count(Database database, const AreaEnd end, ref Answer answer)
@@ -145,13 +151,14 @@ private void count(Database database, const AreaEnd end, ref Answer answer)
     answer.played = null;
     foreach (ref part; end.parts)
     {
-        const isNew = database.run("insert into receipts (run, area, account) values ($1, $2, $3) on conflict do nothing", end.area.run, end.area.area, part.account).changed;
+        const isNew = database.run("insert into receipts (run, area, account) select $1::integer, $2::integer, account from players where auth_account = $3 on conflict do nothing",
+            end.area.run, end.area.area, part.account).changed;
         if (isNew)
             answer.result = Result.done;
-        const rows = isNew ? database.run("update characters set matches_played = matches_played + 1 where account = $1 returning matches_played", part.account)
-            : database.run("select matches_played from characters where account = $1", part.account);
+        const rows = isNew ? database.run("update characters set matches_played = matches_played + 1 where account = (select account from players where auth_account = $1) returning matches_played", part.account)
+            : database.run("select matches_played from characters join players using (account) where auth_account = $1", part.account);
         if (!rows.length)
-            throw new StoreException(Trouble.refused, text("there is no account ", part.account));
+            throw nobody(part.account);
         answer.played ~= rows.get!uint(0, 0);
     }
 }

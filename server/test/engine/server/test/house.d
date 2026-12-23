@@ -10,15 +10,17 @@ import engine.net : Connection, LinkSimulation, LinkState, memoryPair, NetChanne
 import engine.protocol;
 import engine.server.areamaker : AreaMaker;
 import engine.server.arearows : AreaPlan;
-import engine.server.characters : Characters;
+import engine.server.characters : Characters, Request;
 import engine.server.characters.memory : Memory;
 import engine.server.computers : Opponent;
+import engine.server.entrants : Entrants, ReservedNamesDef;
 import engine.server.gate;
 import engine.server.people : PersonPlan;
 import engine.server.test.bad : Bad, Watched;
 import engine.server.test.late : Fault, Late;
 import engine.server.test.support;
 import engine.server.whereabouts;
+import std.algorithm : canFind;
 import std.math : PI;
 
 /// How many steps every House waits for each answer about accounts and characters.
@@ -49,15 +51,14 @@ struct House
         House house;
         auto memory = new Memory;
         foreach (account; 1 .. 256)
-            memory.add(account, account % 2 ? "Erna" : "Bo");
+            memory.add(account, account % 2 ? "Erna" : "Bo", account % 2 ? mage : rogue);
         house.records = badSeed ? new Bad(memory, badSeed) : new Late(memory, lateness, fault);
-        auto characters = house.characters = new Characters(house.records, 80, savingRow);
-        auto chosen = house.chosen = new ClassId[ulong];
+        house.characters = new Characters(house.records, 80, savingRow);
         house.gate = new Gate(rules, (const(ubyte)[] ticket) {
-            if (ticket.length != 1)
-                return Admission(false, 0, RefusedReason.oldTicket);
-            characters.plays(ticket[0], chosen.get(ticket[0], ticket[0] % 2 ? mage : rogue));
-            return Admission(true, ticket[0]);
+            // two bytes: somebody without a character
+            if (ticket.length == 2 && ticket[1] == 0)
+                return Admission(true, 1000 + ticket[0]);
+            return ticket.length == 1 ? Admission(true, ticket[0]) : Admission(false, 0, RefusedReason.oldTicket);
         });
         auto tables = withoutLuck;
         auto rows = areaRows;
@@ -65,7 +66,7 @@ struct House
             rows.kinds[0].startMs = 0;      // it begins at once
         const plan = AreaPlan(rows.areas[0], rows.kinds[0], flatGround, [Body(Vec3(0, 0, 0), 0), Body(Vec3(20, 0, 0), PI)]);
         const quiet = AreaPlan(rows.areas[1], rows.kinds[1], flatGround, [Body(Vec3(0, 0, 0), 0), Body(Vec3(5, 0, 0), 0)], people);
-        house.matches = new Whereabouts(new AreaMaker(new Rules(tables), 8, yard ? [plan, quiet] : [plan], 1, opponents), characters);
+        house.matches = new Whereabouts(new AreaMaker(new Rules(tables), 8, yard ? [plan, quiet] : [plan], 1, opponents), house.characters, Entrants([mage, rogue], [ReservedNamesDef(1, ["Computer"])]));
         return house;
     }
 
@@ -81,10 +82,12 @@ struct House
         return Guest(slow ? simulate(pair.client, LinkSimulation(100, 0, 2, 100), 40 + clocks.length, () => *time) : pair.client);
     }
 
+    /// Straight into the world, without waiting to hear whom they have.
     Guest login(ubyte account, bool slow = false)
     {
         auto guest = connect(slow);
         guest.send(Hello(protocolHash, 1, [account]));
+        guest.send(PlayCharacter(1, chosen.get(account, account % 2 ? mage : rogue).value));
         return guest;
     }
 
@@ -100,7 +103,7 @@ struct House
             foreach (guest; between)
                 guest.read();
             step();
-            while ((lateness > 1 || fault || badSeed) && records.waiting)
+            while ((lateness > 1 || fault || badSeed) && characters.open.canFind!(one => one.kind != Request.Kind.play))     // nobody waits for that
             {
                 step();
                 stood++;
@@ -123,6 +126,7 @@ struct Guest
     Packet last;
     EnterArea area;                 /// the last one
     MatchState match;               /// the same
+    CharacterAnswer answer;         /// the same
     bool loads;                     /// does not say that it has the place
     SpawnUnit[ushort] units;        /// that are known there
     TalkPage[] pages;               /// all that was said
@@ -163,6 +167,8 @@ struct Guest
                 if (!loads)
                     send(AreaReady(area.matchId));
             }
+            if (packet.op == Opcode.characterAnswer)
+                answer = decode!CharacterAnswer(packet.body_);
             if (packet.op == Opcode.matchState)
                 match = decode!MatchState(packet.body_);
             if (packet.op == Opcode.talkPage)

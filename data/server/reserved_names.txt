@@ -1,0 +1,10 @@
+# Names that nobody can give a character, besides WoW's rule for them (engine.protocol.names). As they are written, the first letter large.
+# Whoever speaks for the game, what the game calls a player of its own, and who lives in it already.
+
+[game]
+id = 1
+names = Admin, Moderator, Gamemaster, Support, Server, System, Computer
+
+[world]
+id = 2
+names = Akari, Genta, Hotaru, Sayo, Narai, Tomoshibi

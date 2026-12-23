@@ -10,7 +10,7 @@ struct Character
     string name;
     ClassId class_;
     ubyte level;                    /// not kept: everybody has the highest
-    ulong number;                   /// 0 for a computer's
+    ulong number;                   /// 0 for a computer's, and where there is none
     uint played;                    /// matches, to their end
 }
 
@@ -44,15 +44,16 @@ struct Request
     enum Kind
     {
         run,                        /// the server starts: a number that no other start has
-        account,                    /// the number of a name. A new name gets a new one. Large and small letters are the same
-        character,                  /// somebody comes, to play this class
+        look,                       /// somebody comes: which character this account has, if any
+        create,                     /// one with this name and class. Large and small letters are the same name
+        play,                       /// into the world, as this class from now on
         matchEnded,                 /// one more match played for everybody who took part. The receipt is the area and the account
     }
 
     Kind kind;
     ulong number;                   /// the answer has the same
+    ulong account;                  /// its number at auth
     string name;
-    ulong account;
     ClassId class_;
     AreaEnd end;
 }
@@ -66,10 +67,11 @@ string lossOf(const Request request) @safe
     final switch (request.kind)
     {
     case Request.Kind.run:
+    case Request.Kind.look:
         return null;
-    case Request.Kind.account:
-        return text("the name ", request.name);
-    case Request.Kind.character:
+    case Request.Kind.create:
+        return text("the character ", request.name, " of account ", request.account);
+    case Request.Kind.play:
         return text("account ", request.account, " now plays class ", request.class_.value);
     case Request.Kind.matchEnded:
         return text("run ", request.end.area.run, ", area ", request.end.area.area, ": a match played by the accounts ", request.end.parts.map!(part => part.account));
@@ -79,12 +81,15 @@ string lossOf(const Request request) @safe
 /// Of a change. Already: every receipt was there, and nothing was written. It counts as success.
 enum Result { done, already }
 
+/// Of a new character. Made also when it was there already, just so: then it is the second time.
+enum Made { done, nameTaken, hasOne }
+
 struct Answer
 {
     Request request;
     uint run;
-    ulong account;
-    Character character;
+    Character character;            /// for look and create. Without a number: this account has none
+    Made made;
     Result result;
     const(uint)[] played;           /// what each of those who took part has now, in their order
     string fault;                   /// not empty: it was refused for this reason, nothing was written, and it is a fault of ours

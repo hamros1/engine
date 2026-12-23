@@ -1,16 +1,18 @@
 /// Knows which account is where, decides when somebody goes to another area, and carries messages between the gate and the areas.
 module engine.server.whereabouts;
 
-import engine.core.bytes : WireException;
+import engine.core.bytes : ByteWriter, WireException;
 import engine.game.defs : ClassId;
 import engine.game.world : World;
 import engine.protocol;
-import engine.protocol.schema : Direction, State;
+import engine.protocol.schema : Direction, Opcode, State;
+import wire = engine.protocol.messages;
 import engine.server.area : Area;
 import engine.server.areamaker : AreaMaker, Running;
 import engine.server.arearows : AreaEntry;
-import engine.server.characters : AreaEnd, Characters, Storage;
-import engine.server.gate : Admission, FromGate, Gate;
+import engine.server.characters : AreaEnd, Characters, Made, Storage;
+public import engine.server.entrants : Entrants;        // it is made with one
+import engine.server.gate : FromGate, Gate;
 import engine.server.travel : Person, Travel;
 import std.algorithm : min, remove, sort;
 
@@ -18,31 +20,19 @@ final class Whereabouts
 {
     private AreaMaker maker;
     private Characters characters;
+    private const Entrants entrants;
     private Travel travel;
     private Person[ulong] people;   /// by account
     private Person[uint] present;   /// by session, those with a connection
     private Person[] seekers;       /// of a match, the first who asked first
     private double now = 0;
 
-    this(AreaMaker maker, Characters characters)
+    this(AreaMaker maker, Characters characters, const Entrants entrants)
     {
         this.maker = maker;
         this.characters = characters;
+        this.entrants = entrants;
         travel = Travel(maker);
-    }
-
-    /// For the gate, which asks again while the account is not known: a ticket is good, and says this name and this class.
-    Admission admission(const(char)[] name, ClassId class_)
-    {
-        const account = characters.accountOf(name);
-        if (!account)
-        {
-            Admission unknown;
-            (characters.isHopeless(name) ? unknown.never : unknown.later) = true;
-            return unknown;
-        }
-        characters.plays(account, class_);
-        return Admission(true, account);
     }
 
     /// One step: what came in, the rules, and what goes out.
@@ -52,7 +42,11 @@ final class Whereabouts
         const here = characters.step(now);
         maker.run = characters.run;
         foreach (account; here)
-            admit(account);
+            if (auto person = account in people)
+                list(gate, *person);
+        foreach (one; characters.made)
+            if (auto person = one.account in people)
+                made(gate, *person, one.made);
         foreach (account; characters.turnedAway)
             if (auto person = account in people)
                 gate.dismiss(person.session, GoodbyeReason.noStorage);
@@ -121,20 +115,69 @@ final class Whereabouts
         present[session] = person;
         person.session = session;
         person.loading = true;
+        person.isListed = person.makes = person.wants = false;
         characters.load(account);
     }
 
-    /// Loaded: back to the unit that waits, or somebody new.
-    private void admit(ulong account)
+    /// Loaded, or it has changed: whom they have.
+    private void list(Gate gate, Person person)
     {
-        auto known = account in people;
-        if (!known || !known.loading)
+        if (!person.loading)
             return;                 // gone again
-        auto person = *known;
+        person.isListed = true;
+        const one = characters.of(person.account);
+        tell(gate, person, wire.Characters(one.number ? [wire.CharacterRow(one.name, one.class_.value, one.played)] : null));
+        goIn(gate, person);
+    }
+
+    private void create(Gate gate, Person person, in CreateCharacter m)
+    {
+        if (!person.isListed || person.makes)
+            throw new WireException("it does not know yet whom they have");
+        const name = tidyName(m.name), class_ = ClassId(m.class_);
+        const result = characters.of(person.account).number ? CharacterResult.hasCharacter : entrants.faultOf(name, class_);
+        if (result != CharacterResult.created)
+        {
+            tell(gate, person, CharacterAnswer(m.request, result));
+            return;
+        }
+        person.makes = true;
+        person.request = m.request;
+        characters.create(person.account, name, class_);
+    }
+
+    private void made(Gate gate, Person person, Made made)
+    {
+        if (!person.loading || !person.makes)
+            return;
+        person.makes = false;
+        tell(gate, person, CharacterAnswer(person.request, made == Made.nameTaken ? CharacterResult.nameTaken : made == Made.hasOne ? CharacterResult.hasCharacter : CharacterResult.created));
+        list(gate, person);
+    }
+
+    /// As they asked, once it is known whom they have.
+    private void goIn(Gate gate, Person person)
+    {
+        if (!person.wants || !person.isListed || person.makes)
+            return;
+        person.wants = false;
+        const isThere = characters.of(person.account).number != 0;
+        if (!isThere || !entrants.mayPlay(person.wish))
+        {
+            tell(gate, person, CharacterAnswer(person.request, isThere ? CharacterResult.badClass : CharacterResult.noCharacter));
+            return;
+        }
+        characters.play(person.account, person.wish);
+        admit(person);
+    }
+
+    /// Back to the unit that waits, or somebody new.
+    private void admit(Person person)
+    {
         person.loading = false;
         if (person.goal)
             return;                 // they are told everything when they enter
-        const character = characters.of(account);
+        const character = characters.of(person.account);
         bool isSame() { return person.character.number == character.number && person.character.class_ == character.class_; }
         // In a match a seat stays what it was. Elsewhere another character is another one.
         if (person.where && !person.where.area.isOver && (person.where.row.kind.ends || isSame))
@@ -272,13 +315,21 @@ final class Whereabouts
     private void pass(Gate gate, const ref FromGate event)
     {
         auto person = find(event.session);
-        if (!person || !person.where)
-            return;                 // sent before they learned that the match is gone
-        auto reader = Reader(this, person);
+        const isChoice = event.op == Opcode.createCharacter || event.op == Opcode.playCharacter;
+        if (!person || (isChoice ? !person.loading : !person.where))
+            return;                 // sent before they learned that the match is gone, or twice
+        auto reader = Reader(this, person, gate);
         try
-            Dispatcher!(Direction.toServer, Reader).dispatch(reader, State.inArea, event.op, event.body_);
+            Dispatcher!(Direction.toServer, Reader).dispatch(reader, isChoice ? State.loggedIn : State.inArea, event.op, event.body_);
         catch (WireException)
             gate.dismiss(event.session, GoodbyeReason.badMessage);
+    }
+
+    private static void tell(T)(Gate gate, const Person person, const T message)
+    {
+        ByteWriter writer;
+        encode(writer, message);
+        gate.send(person.session, messageInfoFor!T.op, messageInfoFor!T.channel, writer.bytes);
     }
 
     /// Gives each message to the area. Those of the gate never come here.
@@ -286,12 +337,23 @@ final class Whereabouts
     {
         private Whereabouts all;
         private Person person;
+        private Gate gate;
 
         // Decode even while waiting, so malformed commands are still rejected.
         private void command(T)(in T message)
         {
             if (person.where.area.acceptsCommands(person.unit))
                 person.where.area.receive(person.unit, message);
+        }
+
+        @Handles(messageInfoFor!CreateCharacter.states) void on(in CreateCharacter m) { all.create(gate, person, m); }
+
+        @Handles(messageInfoFor!PlayCharacter.states) void on(in PlayCharacter m)
+        {
+            person.wants = true;
+            person.wish = ClassId(m.class_);
+            person.request = m.request;
+            all.goIn(gate, person);
         }
 
         @Handles(messageInfoFor!AreaReady.states) void on(in AreaReady m) { person.where.area.ready(person.unit, m.matchId); }

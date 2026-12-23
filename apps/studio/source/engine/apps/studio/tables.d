@@ -110,14 +110,6 @@ SpellId[barPlaces] barOf(const LookTables looks, ClassId class_)
     return bar;
 }
 
-/// Whether a ticket names a class that exists, before the server sees it.
-bool knownClass(const Content content, string ticket)
-{
-    import std.algorithm : canFind, findSplit;
-
-    return content.namesIn("classes").canFind(ticket.findSplit("/")[2]);
-}
-
 /// The rows' names in spells.txt, to show them to the developer.
 string[SpellId] spellNamesIn(const Content content, const LookTables looks)
 {

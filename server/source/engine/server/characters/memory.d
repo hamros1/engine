@@ -10,8 +10,8 @@ import std.uni : toLower;
 final class Memory : Records
 {
     private uint runs;
-    private ulong lastAccount, lastCharacter;
-    private ulong[string] accounts;         /// by name in small letters
+    private ulong lastCharacter;
+    private ulong[string] names;            /// accounts, by the name in small letters
     private Character[ulong] characters;    /// by account
     private static struct Receipt
     {
@@ -23,15 +23,12 @@ final class Memory : Records
     private Answer[] fresh, due;            /// asked since the last taking began, and before it
     private bool taking;
 
-    /// Somebody whose account has this number already. Nothing changes if there is one.
-    void add(ulong account, string name)
+    /// A character without asking for it. For tests also with the name of another one.
+    void add(ulong account, string name, ClassId class_ = ClassId.init)
     in (account)
     {
-        if (account in characters)
-            return;
-        characters[account] = Character(name, ClassId.init, 0, ++lastCharacter);
-        if (lastAccount < account)
-            lastAccount = account;
+        characters[account] = Character(name, class_, 0, ++lastCharacter);
+        names.require(name.toLower, account);
     }
 
     void ask(const Request request)
@@ -42,31 +39,30 @@ final class Memory : Records
         case Request.Kind.run:
             answer.run = ++runs;
             break;
-        case Request.Kind.account:
-            const key = request.name.toLower;
-            if (key !in accounts)
-            {
-                accounts[key] = lastAccount + 1;
-                add(lastAccount + 1, request.name);
-            }
-            answer.account = accounts[key];
+        case Request.Kind.look:
+            answer.character = characters.get(request.account, Character.init);
             break;
-        case Request.Kind.character:
-            auto character = request.account in characters;
-            if (!character)
-            {
-                answer.fault = text("there is no account ", request.account);
-                break;
-            }
-            character.class_ = request.class_;
-            answer.account = request.account;
-            answer.character = *character;
+        case Request.Kind.create:
+            const key = request.name.toLower, owner = names.get(key, 0);
+            if (request.account in characters)
+                answer.made = owner == request.account ? Made.done : Made.hasOne;
+            else if (owner)
+                answer.made = Made.nameTaken;
+            else
+                add(request.account, request.name, request.class_);
+            answer.character = characters.get(request.account, Character.init);
+            break;
+        case Request.Kind.play:
+            if (auto character = request.account in characters)
+                character.class_ = request.class_;
+            else
+                answer.fault = text("account ", request.account, " has no character");
             break;
         case Request.Kind.matchEnded:
             const stranger = request.end.parts.find!(part => part.account !in characters);
             if (stranger.length)
             {
-                answer.fault = text("there is no account ", stranger[0].account);
+                answer.fault = text("account ", stranger[0].account, " has no character");
                 break;
             }
             answer.result = Result.already;

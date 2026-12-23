@@ -28,13 +28,15 @@ import engine.game.defs : ClassId, SpellId, Tables;
 import engine.game.events : AuraApplied;
 import engine.game.mapdata : buildCollision, MapTables, standingAt;
 import engine.game.rules : Rules;
-import engine.net : LinkSimulation, memoryPair, simulate;
+import engine.net : Connection, LinkSimulation, memoryPair, simulate;
 import engine.protocol.messages : CastEnd, CastResult;
 import engine.server.areamaker : AreaMaker;
 import engine.server.arearows : AreaPlan, AreaTables;
 import engine.server.characters : Characters;
 import engine.server.characters.memory : Memory;
+import engine.server.entrants : Entrants;
 import engine.server.gate : Admission, FromGate, Gate, GateRules;
+import engine.server.test.early : Early;
 import engine.server.whereabouts : Whereabouts;
 import std.algorithm : filter;
 import std.array : array;
@@ -102,11 +104,8 @@ package final class Pair
         foreach (i; 0 .. roster.length)
             memory.add('A' + i, i == 0 ? "First" : i == 1 ? "Second" : "Other");
         auto characters = new Characters(memory, 80);
-        gate = new Gate(GateRules.init, (const(ubyte)[] ticket) {
-            characters.plays(ticket[0], roster[ticket[0] - 'A']);
-            return Admission(true, ticket[0]);
-        });
-        matches = new Whereabouts(new AreaMaker(rules, 1, plans, battleSeed - 1), characters);
+        gate = new Gate(GateRules.init, (const(ubyte)[] ticket) => Admission(true, ticket[0]));
+        matches = new Whereabouts(new AreaMaker(rules, 1, plans, battleSeed - 1), characters, Entrants(roster, null));
 
         // The bar and the frames beside it: 2 * 426 + 284 = 1136 units on the real rows, even in a tall half-window.
         assert(abs(hudOf(looks, content).fitBar(684) - 684.0 / 1136) < 0.00001);
@@ -140,9 +139,9 @@ package final class Pair
         join = (size_t i) {
             auto pair = memoryPair();
             gate.connected(pair.server);
-            auto link = delayed ? simulate(pair.client, LinkSimulation(100, 0, 2, 100), 31 + (reverse ? 1 - i : i), () => seconds) : pair.client;
-            connections[i] = new Online(link, i ? "B" : "A", rules, number => maps.get(number, place.collision));
-            auto speaker = new Speaker(new Mixer, looks.sounds, looks.soundGroups, new SoundData[][](looks.sounds.length));
+            auto line = new Early(pair.client, roster[i]);
+            Connection link = delayed ? simulate(line, LinkSimulation(100, 0, 2, 100), 31 + (reverse ? 1 - i : i), () => seconds) : line;
+            connections[i] = new Online(link, [cast(ubyte)('A' + i)], rules, number => maps.get(number, place.collision));            auto speaker = new Speaker(new Mixer, looks.sounds, looks.soundGroups, new SoundData[][](looks.sounds.length));
             auto fight = windows[i] = new Fight(place, rules, sides, spellNamesIn(content, looks), Vec3.init,
                 () => new Stage(looks.weaponMotions, looks.spellMotions, looks.bodyStrains), looksOf(looks), hudOf(looks, content),
                 looks.marks[0].picture, soundsOf(looks), speaker, connections[i], visualsOf(looks));
@@ -166,7 +165,7 @@ package final class Pair
         {
             auto pair = memoryPair();
             gate.connected(pair.server);
-            standing ~= new Online(pair.client, [cast(char)('C' + i)].idup, rules, _ => place.collision);
+            standing ~= new Online(new Early(pair.client, class_), [cast(ubyte)('C' + i)], rules, _ => place.collision);
             standing[$ - 1].flush();
         }
         run(40);

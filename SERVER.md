@@ -203,8 +203,8 @@ thing. If a tick still overruns, the area lowers detail, then refuses entry. It 
 - Each start of the server is a **run** with a number that no other start has. Areas are counted from 1 in each run, so (run, area) names one of them for ever.
 - The memory of `characters` changes when the answer comes that it is saved, never before.
 
-**Built** (`server.characters`): the number of an account by its name, and its character. `Records` takes a request and gives the answer in a later step, also from
-memory. There is no call that waits. The gate says `Welcome` when it has the account's number. Then the person is *being loaded*: in no new area, but a unit that waits for them goes on
+**Built** (`server.characters`): the account that a ticket names, and its one character. `Records` takes a request and gives the answer in a later step, also from
+memory. There is no call that waits. The gate says `Welcome` as soon as the ticket is good. Then the person is *being loaded*, gets `Characters`, and makes one or enters: until then they are in no new area, but a unit that waits for them goes on
 waiting. The newest login counts, and answers to older ones are ignored. Whoever is gone when the answer comes never appears.
 `Whereabouts` tells `characters` once how each area ended: (run, area), the outcome and who took part. One that everybody left and that is thrown away is not told. What follows from it is for `characters` to say. So far a match adds one to the number that
 each of them has played. That change leaves a receipt for (run, area) and account, so the same change sent again writes nothing, and an answer that comes twice counts once.
@@ -215,15 +215,17 @@ What somebody has played *since they came*, which is what people in the village 
 | State | From | What happens |
 |---|---|---|
 | slow | `slowMs` | A line in the log. Everything goes on |
-| away | `awayMs` | Whoever is in memory plays on, and comes back at once after a lost connection, as the class that they were. Whoever is not gets `Goodbye` `noStorage` at once, also while their ticket is looked up. No new match begins, and whoever seeks one goes on seeking. Results queue |
+| away | `awayMs` | Whoever is in memory plays on, and comes back at once after a lost connection, as the class that they were. Whoever is not gets `Goodbye` `noStorage` at once, or `awayMs` after they came if it is the first answer that is missing. No new match begins, and whoever seeks one goes on seeking. Results queue |
 
-**Before the first `Welcome`** the client gives up 10 s after it began to connect. So the gate waits 5 s from the connection at the most (`helloSeconds`), and says `noStorage` if it was the look-up that took so long, also when `awayMs` is 0.
+**A `Hello` must come within** 5 s of the connection (`helloSeconds`). Coming back as another class works also while the database is away: it is saved later.
 
 No request is ever dropped. More than `mostOpen` at once are an alarm in the log. **At its end** the server says goodbye to everybody, lets nobody in and goes on stepping until nothing is open, `stopMs` at the most.
 Then each change that has no answer is a line "not known to be saved" in the log: the answer may be all that is missing.
 **If nothing can be saved any more** (another server has the database, or it refuses a number for this start), the server ends by itself, with the same goodbye and the same lines, and the exit code 1.
-A name whose account the database refuses is turned away with `noStorage`, and is asked for again at the next login.
-Large and small letters make the same name: "erna" is Erna's account, and the name stays as it was first written.
+A character that the database refuses gets a `CharacterAnswer` with the reason, or `noStorage`.
+Large and small letters make the same name: nobody can be "erna" while there is an Erna. Names follow `protocol.names`, and those in `data/server/reserved_names.txt` are nobody's.
+
+**Built** (`auth`, `apps/auth`, numbers in `data/auth/limits.txt`): accounts by e-mail in a database of their own. Each request has a connection of its own and one answer. A session gives a new token each time it is used, and a ticket: signed with Ed25519, for one gate, for 60 s, once. The gate has only the public half of the key, in `local/server/ticket.pub`.
 
 | Data | When it is safe | On a crash you lose |
 |---|---|---|

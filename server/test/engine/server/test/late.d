@@ -4,9 +4,10 @@ module engine.server.test.late;
 import engine.game.defs : ClassId;
 import engine.protocol;
 import engine.server.characters;
+import engine.server.characters : Characters;       // and not the message
 import engine.server.characters.memory : Memory;
 import engine.server.test.bad : Watched;
-import engine.server.gate : Admission, FromGate, Gate, GateRules;
+import engine.server.gate : GateRules;
 import engine.server.test.ends : endOf;
 import engine.server.test.house;
 import engine.server.test.support : mage, rogue;
@@ -159,41 +160,41 @@ unittest // An answer comes exactly so many steps later: from memory in the next
     foreach (steps; [1, 30, 300])
     {
         auto memory = new Memory;
-        memory.add(7, "Erna");
+        memory.add(7, "Erna", mage);
         auto characters = new Characters(new Late(memory, steps), 80);
         foreach (_; 1 .. steps)
             characters.step(0);
         assert(characters.run == 0);
         characters.step(0);
         assert(characters.run == 1);
-        characters.plays(7, mage);
         characters.load(7);
         assert(stepsUntil(characters, 7) == steps);
         assert(characters.of(7) == Character("Erna", mage, 80, 1));
     }
 }
 
-unittest // A new name gets the next number, the same name the same one, also at the next start. The class is the one that is played now
+unittest // Somebody new, by hand: nobody is there, then a character, then its class changes at once and is there at the next start
 {
     auto memory = new Memory;
     auto characters = new Characters(memory, 80);
-    assert(characters.accountOf("Erna") == 0 && characters.accountOf("Bo") == 0 && characters.accountOf("Erna") == 0);
+    characters.load(5);
+    assert(characters.step(0) == [5UL] && characters.run == 1 && !characters.of(5).number);
+    characters.create(5, "Bo", rogue);
+    assert(!characters.made.length);
+    assert(characters.step(0) == [] && characters.made == [Characters.New(5, Made.done)] && characters.of(5) == Character("Bo", rogue, 80, 1));
+    characters.play(5, mage);
+    assert(characters.of(5).class_ == mage);
     characters.step(0);
-    assert(characters.run == 1 && characters.accountOf("Erna") == 1 && characters.accountOf("Bo") == 2);
+    assert(!characters.made.length);
 
     auto next = new Characters(memory, 80);
-    assert(next.accountOf("Bo") == 0);
-    next.step(0);
-    assert(next.run == 2 && next.accountOf("Bo") == 2);
+    next.load(5);
+    next.load(5);
+    assert(next.step(0) == [5UL] && next.run == 2 && next.of(5).class_ == mage);          // once, for the newer of the two
     // area 1 of the first start and area 1 of the second are not the same one
     assert(RunArea(characters.run, 1) != RunArea(next.run, 1));
-    next.plays(2, rogue);
-    next.load(2);
-    next.plays(2, mage);
-    next.load(2);
-    assert(next.step(0) == [2UL] && next.of(2).class_ == mage);          // once, for the newer of the two
-    next.load(2);
-    next.forget(2);
+    next.load(5);
+    next.forget(5);
     assert(next.step(0) == []);
 }
 
@@ -315,39 +316,4 @@ unittest // Who leaves while loading never appears. Who comes back after 58 s fi
     pass(6, &again);
     assert(again.area.you == you && again.units.length == 2);
     assert(other.units.length == 2 && other.got(Opcode.spawnUnit) == 2);
-}
-
-unittest // A ticket whose account is still being looked up: no Welcome until then, the ticket is asked for in every step, and 5 s after the connection it is no storage
-{
-    foreach (long steps; [30, 299, 400])
-    {
-        uint asked;
-        auto gate = new Gate(GateRules.init, (const(ubyte)[] ticket) {
-            Admission later = {later: true};
-            return ++asked <= steps ? later : Admission(true, 9);
-        });
-        import engine.net : memoryPair;
-        auto pair = memoryPair;
-        gate.connected(pair.server);
-        auto guest = Guest(pair.client);
-        guest.send(Hello(protocolHash, 1, [1]));
-        guest.send(Ping(5, 77));                                        // need not wait for the Welcome
-        size_t arrived;
-        foreach (i; 1 .. steps + 2)
-        {
-            foreach (event; gate.poll(i / 60.0, _ => 0))
-                arrived += event.kind == FromGate.Kind.arrived;
-            gate.flush();
-            if (i <= steps)
-                assert(!arrived);
-        }
-        assert(arrived == (steps < 300));
-        if (arrived)
-        {
-            guest.read();
-            assert(guest.ops == [ushort(Opcode.welcome), ushort(Opcode.pong)] && asked == steps + 1);
-        }
-        else
-            assert(guest.final_!Goodbye.reason == GoodbyeReason.noStorage);
-    }
 }

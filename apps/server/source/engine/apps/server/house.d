@@ -1,7 +1,8 @@
-/// The gate and the areas behind one address, with development tickets.
+/// The gate and the areas behind one address.
 module engine.apps.server.house;
 
 import engine.assets.content : Content;
+import engine.auth.tickets : TicketChecker, TicketFault;
 import engine.core.hash : stableHash;
 import engine.core.log : Log;
 import engine.core.random : Random;
@@ -12,18 +13,19 @@ import engine.game.minds : mindOf;
 import engine.game.practice : PracticeDef, PracticeMoveDef;
 import engine.game.rules : Rules;
 import engine.net : Endpoint, gateAlpn, TlsIdentity, TlsListener;
+import engine.platform.clock : unixMs;
 import engine.protocol.messages : RefusedReason;
 import engine.server.areamaker : AreaMaker;
 import engine.server.arearows : AreaEntry, AreaPlan, AreaTables;
 import engine.server.characters : Characters, lossOf, Records, SavingDef, SavingTables;
 import engine.server.computers : Opponent;
+import engine.server.entrants : Entrants, EntrantTables;
 import engine.server.gate : Admission, Gate, GateRules;
 import engine.server.people : PeopleTables;
 import engine.server.whereabouts : Whereabouts;
 import engine.store : StoreException;
-import std.algorithm : all, any, countUntil, find, findSplit, map;
+import std.algorithm : any, countUntil, filter, find, map;
 import std.array : array, empty;
-import std.ascii : isAlpha;
 
 /// Every area of the rows, with its own map. Adds the text of all tables that it read.
 AreaPlan[] plansOf(const Content content, ref string all)
@@ -89,28 +91,28 @@ final class House
     private TlsListener listener;
     private Gate gate;
     private Whereabouts everybody;
-    private string[] classes;
-    private const Tables tables;
+    private TicketChecker tickets;
     private Characters characters;
     private const SavingDef saving;
     private const Log log;
     private double now = 0, closedAt;       /// closedAt is not a number until then
     private bool over, failed;
 
-    /// Only this machine can connect, since the tickets prove nothing.
-    this(ushort port, TlsIdentity identity, ulong seed, const Content content, Records records, const Log log = Log.init)
+    /// Only this machine can connect. The tickets are those that auth signed for this gate.
+    this(ushort port, TlsIdentity identity, ulong seed, const Content content, Records records, TicketChecker tickets, const Log log = Log.init)
     {
         this.log = log;
+        this.tickets = tickets;
         saving = content.load!SavingTables.saving[0];
         string all;
         auto rows = content.load!Tables(all);
         const plans = plansOf(content, all);
-        classes = content.namesIn("classes");
-        tables = rows;
+        const classes = rows.classes.filter!((ref const row) => mayBeChosen(rows, row.id)).map!((ref const row) => row.id).array;
         listener = new TlsListener(Endpoint("127.0.0.1", port), identity, gateAlpn);
         gate = new Gate(GateRules.init, &check);
         characters = new Characters(records, highest, saving, log);
-        everybody = new Whereabouts(new AreaMaker(new Rules(rows), cast(uint) stableHash(all), plans, seed, opponentsOf(content.load!MindTables, new Rules(rows))), characters);
+        everybody = new Whereabouts(new AreaMaker(new Rules(rows), cast(uint) stableHash(all), plans, seed, opponentsOf(content.load!MindTables, new Rules(rows))), characters,
+            Entrants(classes, content.load!EntrantTables.reservedNames));
     }
 
     ushort port() const
@@ -181,14 +183,17 @@ final class House
         return since >= lastWords && (failed || characters.open.empty || since * 1000 >= saving.stopMs);
     }
 
-    /// NAME/CLASS, such as Erna/mage, with a class from classes.txt. Whoever gives the same name is the same account.
     private Admission check(const(ubyte)[] ticket)
     {
-        const parts = (cast(const(char)[]) ticket).findSplit("/");
-        const class_ = classes.countUntil(parts[2]);
-        if (parts[0].length < 2 || parts[0].length > 12 || !(cast(const(ubyte)[]) parts[0]).all!(letter => isAlpha(letter)) || class_ < 0
-            || !mayBeChosen(tables, tables.classes[class_].id))
+        ulong account;
+        final switch (tickets.use(ticket, unixMs, account))
+        {
+        case TicketFault.none:
+            return Admission(true, account);
+        case TicketFault.bad:
             return Admission(false, 0, RefusedReason.badTicket);
-        return everybody.admission(parts[0], tables.classes[class_].id);
+        case TicketFault.old:
+            return Admission(false, 0, RefusedReason.oldTicket);
+        }
     }
 }

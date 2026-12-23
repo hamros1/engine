@@ -5,7 +5,8 @@ import core.thread : Thread;
 import core.time : MonoTime, msecs;
 import engine.apps.server.house : House;
 import engine.apps.server.test.line : Line;
-import engine.apps.server.test.playing : Player;
+import engine.apps.server.test.booth : Booth;
+import engine.apps.server.test.playing : curseMelee, Player;
 import engine.assets.content : Content;
 import engine.core.log : Log, LogLine, Severity;
 import engine.net;
@@ -75,14 +76,15 @@ unittest // Over TCP, with a server on it. No step waits, whoever is there plays
     auto folder = TemporaryDirectory.create;
     const identity = developmentIdentity(folder.path);
     const pin = certificateFingerprint(identity.certificatePem);
+    const booth = Booth.opened;
     LogLine[] lines;
     auto tables = new Tables(line.address, Log.init);
     scope (exit)
         tables.close();
-    auto house = new House(0, identity, 1, Content.named("../..", "free"), tables, Log((const LogLine line) { lines ~= line; }, "server"));
+    auto house = new House(0, identity, 1, Content.named("../..", "free"), tables, booth.checker, Log((const LogLine line) { lines ~= line; }, "server"));
     const start = MonoTime.currTime;
     double worst = 0, pinged = 0;
-    auto erna = Player(house.port, pin, "Erna/curse_melee");
+    auto erna = Player(house.port, pin, booth.ticket(1), "Erna", curseMelee);
     void pass(Player* more = null)
     {
         const from = MonoTime.currTime;
@@ -96,6 +98,8 @@ unittest // Over TCP, with a server on it. No step waits, whoever is there plays
             pinged = secondsSince(start);
             if (erna.got(Opcode.welcome))
                 erna.send(Ping(1, 0));
+            if (more && more.got(Opcode.welcome) && more.link.state == LinkState.open)
+                more.send(Ping(1, 0));
         }
         Thread.sleep(5.msecs);
     }
@@ -112,17 +116,17 @@ unittest // Over TCP, with a server on it. No step waits, whoever is there plays
     double turnedAway()
     {
         const from = MonoTime.currTime;
-        auto bo = Player(house.port, pin, "Bo/curse_melee");
+        auto bo = Player(house.port, pin, booth.ticket(2), "Bo", curseMelee);
         while (!bo.got(Opcode.goodbye))
         {
             pass(&bo);
-            assert(secondsSince(from) < 9);         // the client gives up after 10
+            assert(secondsSince(from) < 12);
         }
-        assert(decode!Goodbye(bo.last.body_).reason == GoodbyeReason.noStorage && !bo.got(Opcode.welcome));
+        assert(decode!Goodbye(bo.last.body_).reason == GoodbyeReason.noStorage && bo.got(Opcode.welcome) && !bo.got(Opcode.characters));
         return secondsSince(from);
     }
     const first = turnedAway();
-    assert(first > 4.5 && first < 6, text(first));
+    assert(first > 9.5 && first < 11, text(first));             // awayMs
     while (secondsSince(silent) < 12)
         pass();
     const second = turnedAway();
@@ -138,7 +142,7 @@ unittest // Over TCP, with a server on it. No step waits, whoever is there plays
     const again = MonoTime.currTime;
     for (bool isThere; !isThere;)
     {
-        auto bo = Player(house.port, pin, "Bo/curse_melee");
+        auto bo = Player(house.port, pin, booth.ticket(2), "Bo", curseMelee);
         while (!bo.got(Opcode.snapshot) && !bo.got(Opcode.goodbye))
         {
             pass(&bo);

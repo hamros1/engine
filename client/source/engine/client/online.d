@@ -31,9 +31,10 @@ final class Online
     private Connection link;
     private ulong nextPing;
     private uint sequence;
+    private uint choices;           /// requests about characters
     private Feedback feedback;
     private Side[ClassId] outfits;
-    private ulong localStep;
+    private ulong localStep, waited;        /// steps since the login, and those of them before there was a fight
     private uint lastSample;
     private bool finished;
     private ubyte points;
@@ -48,14 +49,14 @@ final class Online
     string stopped;
 
     /// The map that a number stands for is needed at once, the picture of it only for arrived.
-    this(Connection link, string ticket, const Rules rules, const(CollisionMap) delegate(uint number) mapOf)
+    this(Connection link, const(ubyte)[] ticket, const Rules rules, const(CollisionMap) delegate(uint number) mapOf)
     {
         this.link = link;
         client = ClientState(null, rules.movement);
         client.mapOf = mapOf;
         view = new MatchView(rules, null);
         social = new Social(this);
-        send(Hello(protocolHash, 1, (cast(const(ubyte)[]) ticket).dup));
+        send(Hello(protocolHash, 1, ticket.dup));
         link.flush();
     }
 
@@ -65,6 +66,35 @@ final class Online
         encode(writer, message);
         enum info = messageInfoFor!T;
         link.send(cast(NetChannel) info.channel, info.op, writer.bytes);
+    }
+
+    /// Into the world as this class. The server need not have said yet whom they have. Gives the number of the request.
+    uint enter(ClassId class_)
+    {
+        send(wire.PlayCharacter(++choices, class_.value));
+        link.flush();
+        return choices;
+    }
+
+    /// The answer is in client.choice.
+    uint create(string name, ClassId class_)
+    {
+        send(wire.CreateCharacter(++choices, name, class_.value));
+        link.flush();
+        return choices;
+    }
+
+    /// The server has put them somewhere.
+    bool hasArea() const
+    {
+        return client.world.area.matchId != 0;
+    }
+
+    /// One step while there is no fight yet to show.
+    void attend()
+    {
+        waited++;
+        read(++localStep);
     }
 
     bool ready() const
@@ -265,7 +295,7 @@ final class Online
     /// send a burst of old inputs after the server has already guessed them.
     bool read(Play play)
     {
-        const until = cast(ulong) play.elapsedSteps;
+        const until = waited + cast(ulong) play.elapsedSteps;
         if (until > localStep + ticksPerSecond / 4)
             localStep = until - 1;
         while (localStep < until && !stopped.length)

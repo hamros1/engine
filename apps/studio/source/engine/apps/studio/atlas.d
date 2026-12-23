@@ -7,10 +7,11 @@ import engine.assets.content : Content;
 import engine.assets.files : FileSource;
 import engine.client.online : Online;
 import engine.game.collision : CollisionMap;
-import engine.game.mapdata : buildCollision, MapTables;
+import engine.core.math : Vec3;
+import engine.game.mapdata : buildCollision, MapTables, standingAt;
 import engine.render.renderer : Renderer;
 import engine.scene.frame : Frame;
-import engine.server.arearows : AreaTables;
+import engine.server.arearows : AreaEntry, AreaTables;
 import std.algorithm : countUntil;
 
 final class Atlas
@@ -56,6 +57,21 @@ final class Atlas
         if (!scene.daylight.length)
             place.sky = skyOf(files);
         return places[number] = place;
+    }
+
+    /// Where people log in, and how somebody stands there.
+    Place entrance(out Vec3 feet, out float facing)
+    {
+        foreach (ref row; rows.areas)
+            foreach (ref kind; rows.kinds)
+                if (kind.id == row.kind && kind.entry == AreaEntry.login)
+                {
+                    const body_ = standingAt(at(row.map.value).load!MapTables, row.starts[0]);
+                    feet = body_.position;
+                    facing = body_.facing;
+                    return placeAt(row.map.value);
+                }
+        throw new Exception("there is no area to log in to");
     }
 
     /// The server has put the player somewhere else: the screen goes dark, the place is loaded, and the server hears that the player is there. As in

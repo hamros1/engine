@@ -1,6 +1,7 @@
 /// From one area to another, the same way for every kind: a place is reserved, the old one let go, and the new one entered.
 module engine.server.travel;
 
+import engine.game.defs : ClassId;
 import engine.game.unit : Body, UnitId;
 import engine.server.areamaker : AreaMaker, Character, Running;
 import engine.server.arearows : AreaPlan;
@@ -20,7 +21,12 @@ package final class Person
     const ulong account;
     uint session;               /// 0 while there is no connection
     double lostAt;              /// since when
-    bool loading;               /// logged in, and characters has not answered yet
+    bool loading;               /// logged in, and not in the world yet: characters has not answered, or they still choose
+    bool isListed;              /// they were told whom they have
+    bool makes;                 /// a new character, and characters has not answered yet
+    bool wants;                 /// to go in as soon as it can be, as this class, by this request
+    ClassId wish;
+    uint request;
     Character character;
     Running where;              /// null on the way: nothing that they send counts then
     UnitId unit;

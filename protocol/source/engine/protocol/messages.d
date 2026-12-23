@@ -41,6 +41,7 @@ enum HitOutcome : ubyte { hit = 1, critical = 2, miss = 3, dodge = 4, parry = 5,
 @FlagBytes(1) enum HitFlag : ubyte { periodic = 0, offHand = 1, triggered = 2, heal = 3 }
 enum AuraChange : ubyte { applied = 1, expired = 2, replaced = 3, broken = 4, removed = 5, died = 6 }
 enum MatchPhase : ubyte { waiting = 1, running = 2, over = 3 }
+enum CharacterResult : ubyte { created = 1, badName = 2, reservedName = 3, nameTaken = 4, hasCharacter = 5, badClass = 6, noCharacter = 7 }
 
 @ToServer(Opcode.hello) @OnChannel(Channel.reliable) @AllowedIn(State.newConnection) @Rate(1) @Secret
 struct Hello
@@ -447,6 +448,42 @@ struct TalkPage
     uint talk;
 }
 
+struct CharacterRow
+{
+    @MaxLength(24) string name;
+    uint class_, played;                /// the class that was played last, and matches to their end
+}
+
+/// Which ones this account has, after Welcome and whenever that has changed. There is one at the most, as long as that is the rule.
+@ToClient(Opcode.characters) @OnChannel(Channel.reliable) @AllowedIn(State.loggedIn)
+struct Characters
+{
+    @MaxLength(10) CharacterRow[] all;
+}
+
+@ToServer(Opcode.createCharacter) @OnChannel(Channel.reliable) @AllowedIn(State.loggedIn) @Rate(2)
+struct CreateCharacter
+{
+    uint request;
+    @MaxLength(48) string name;
+    uint class_;
+}
+
+@ToClient(Opcode.characterAnswer) @OnChannel(Channel.reliable) @AllowedIn(State.loggedIn)
+struct CharacterAnswer
+{
+    uint request;
+    CharacterResult result;
+}
+
+/// Into the world, as this class. It may come before Characters, from somebody who knows already whom they play. EnterArea is the answer, or CharacterAnswer when it cannot be.
+@ToServer(Opcode.playCharacter) @OnChannel(Channel.reliable) @AllowedIn(State.loggedIn) @Rate(2)
+struct PlayCharacter
+{
+    uint request, class_;
+}
+
 alias Messages = AliasSeq!(Hello, Refused, Welcome, Ping, Pong, Goodbye, MoveInput, CastSpell, StopCasting,
     SetAttack, CancelAura, SetTarget, EnterArea, SpawnUnit, RemoveUnit, Snapshot, Vitals, CastStarted,
-    CastEnded, CastAnswer, CombatHit, AuraChanged, MatchState, CastDelayed, Cooldowns, AreaReady, JumpResult, TravelPoint, ForcedOwner, ZoneAppeared, ZoneGone, ChooseTalent, Talents, ControlState, OpenCooldowns, SeekMatch, Talk, TalkPage, Offer);
+    CastEnded, CastAnswer, CombatHit, AuraChanged, MatchState, CastDelayed, Cooldowns, AreaReady, JumpResult, TravelPoint, ForcedOwner, ZoneAppeared, ZoneGone, ChooseTalent, Talents, ControlState, OpenCooldowns, SeekMatch, Talk, TalkPage, Offer,
+    Characters, CreateCharacter, CharacterAnswer, PlayCharacter);

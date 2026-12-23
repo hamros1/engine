@@ -9,17 +9,23 @@ import engine.game.defs : ClassId;
 import engine.server.arearows : AreaEntry;
 import engine.server.characters.saving : Watch;
 import engine.store : StoreException, Trouble;
-import std.algorithm : canFind, countUntil, map, remove;
+import std.algorithm : countUntil, map, remove;
+import std.conv : text;
 
 final class Characters
 {
     private static struct Online
     {
-        ClassId wish;               /// what the ticket says
         ulong asked;                /// the newest request. Answers to older ones count for nothing. 0 when nobody waits for one
         bool known;
         Character character;
         uint before;                /// matches that they had played when they came
+    }
+
+    static struct New
+    {
+        ulong account;
+        Made made;
     }
 
     private static struct Open
@@ -37,9 +43,8 @@ final class Characters
     private ulong last;             /// request
     private Open[] open_;           /// requests without an answer, the oldest first
     private ulong[] away;           /// accounts
-    private string[] nameless;      /// names whose account was refused in this step
+    private New[] made_;
     private uint run_;
-    private ulong[string] accounts; /// 0 while it is asked for
     private Online[ulong] online;
 
     /// All characters have this level. Without a row for saving it waits for ever.
@@ -59,42 +64,31 @@ final class Characters
         return run_;
     }
 
-    /// 0 until it is known. Ask again in a later step, unless there is no hope.
-    ulong accountOf(const(char)[] name)
-    {
-        if (const known = name in accounts)
-            return *known;
-        if (nameless.canFind(name))
-            return 0;
-        const kept = name.idup;
-        accounts[kept] = 0;
-        Request request = {kind: Request.Kind.account, name: kept};
-        ask(request);
-        return 0;
-    }
-
-    /// Whoever waits for this account need not go on: saving does not work, or the database refused it. After the next step it can be asked for again.
-    bool isHopeless(const(char)[] name) const
-    {
-        const known = name in accounts;
-        return !(known && *known) && (storage == Storage.away || nameless.canFind(name));
-    }
-
-    /// The class that this account plays from its next login on.
-    void plays(ulong account, ClassId class_)
-    {
-        online.require(account).wish = class_;
-    }
-
     /// They logged in. A later step says that they are here.
     void load(ulong account)
     {
-        auto one = &online.require(account);
-        Request request = {kind: Request.Kind.character, account: account, class_: one.wish};
-        one.asked = ask(request);
+        Request request = {kind: Request.Kind.look, account: account};
+        online.require(account).asked = ask(request);
     }
 
-    /// Of somebody who was loaded, from memory.
+    /// Of somebody who is here and waits for nothing. A later step says what came of it.
+    void create(ulong account, string name, ClassId class_)
+    in (online[account].known && !online[account].asked)
+    {
+        Request request = {kind: Request.Kind.create, account: account, name: name, class_: class_};
+        online[account].asked = ask(request);
+    }
+
+    /// The class that they play from now on. Nobody waits until that is saved: if it never is, the next login shows the one before.
+    void play(ulong account, ClassId class_)
+    in (of(account).number)
+    {
+        online[account].character.class_ = class_;
+        Request request = {kind: Request.Kind.play, account: account, class_: class_};
+        ask(request);
+    }
+
+    /// Of somebody who was loaded, from memory. Without a number: they have none.
     Character of(ulong account) const
     in (online[account].known)
     {
@@ -135,6 +129,12 @@ final class Characters
         return away;
     }
 
+    /// Whose question for a new character was answered, told once in the step in which it is so.
+    const(New)[] made() const
+    {
+        return made_;
+    }
+
     /// Requests without an answer, the oldest first.
     auto open() const
     {
@@ -150,7 +150,7 @@ final class Characters
                 one.since = now;
         this.now = now;
         away = null;
-        nameless = null;
+        made_ = null;
         ulong[] here;
         Answer answer;
         while (records.next(answer))
@@ -169,11 +169,10 @@ final class Characters
             case Request.Kind.run:
                 run_ = answer.run;
                 break;
-            case Request.Kind.account:
-                accounts[answer.request.name] = answer.account;
-                break;
-            case Request.Kind.character:
-                auto one = answer.account in online;
+            case Request.Kind.look:
+            case Request.Kind.create:
+                const account = answer.request.account;
+                auto one = account in online;
                 if (!one || one.asked != answer.request.number)
                     break;
                 if (!one.known)
@@ -182,7 +181,12 @@ final class Characters
                 one.known = true;
                 one.character = answer.character;
                 one.character.level = level;
-                here ~= answer.account;
+                if (answer.request.kind == Request.Kind.look)
+                    here ~= account;
+                else
+                    made_ ~= New(account, answer.made);
+                break;
+            case Request.Kind.play:
                 break;
             case Request.Kind.matchEnded:
                 foreach (i, ref part; answer.request.end.parts)
@@ -197,16 +201,16 @@ final class Characters
         return here;
     }
 
-    /// Saving does not work. Whoever is in memory with the class that they want need not wait for it, and nobody else waits.
+    /// Saving does not work. Whoever is in memory need not wait for it, and nobody else waits.
     private ulong[] withoutAnswer()
     {
         ulong[] here;
         foreach (ref request; open_)
         {
-            auto one = request.request.kind == Request.Kind.character ? request.request.account in online : null;
+            auto one = request.request.account in online;
             if (!one || one.asked != request.request.number)
                 continue;
-            const isHere = one.known && one.character.class_ == one.wish;
+            const isHere = one.known && request.request.kind == Request.Kind.look;
             one.asked = 0;
             (isHere ? here : away) ~= request.request.account;
         }
@@ -217,15 +221,10 @@ final class Characters
     private void refused(const ref Answer answer)
     {
         const request = &answer.request;
-        log.error!"the database refused request %s, %s: %s"(request.number, request.kind == Request.Kind.run ? "a number for this start" : lossOf(*request), answer.fault);
+        log.error!"the database refused request %s, %s: %s"(request.number, request.kind == Request.Kind.run ? "a number for this start" : request.kind == Request.Kind.look ? text("who account ", request.account, " is") : lossOf(*request), answer.fault);
         if (request.kind == Request.Kind.run)
             throw new StoreException(Trouble.refused, "there is no number for this start: " ~ answer.fault);
-        if (request.kind == Request.Kind.account)
-        {
-            accounts.remove(request.name);
-            nameless ~= request.name;
-        }
-        auto one = request.kind == Request.Kind.character ? request.account in online : null;
+        auto one = request.account in online;
         if (one && one.asked == request.number)
         {
             one.asked = 0;

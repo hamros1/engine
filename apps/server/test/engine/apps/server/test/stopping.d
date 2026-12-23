@@ -2,7 +2,8 @@
 module engine.apps.server.test.stopping;
 
 import engine.apps.server.house : House;
-import engine.apps.server.test.playing : Player;
+import engine.apps.server.test.booth : Booth;
+import engine.apps.server.test.playing : curseMelee, Player, psychicCaster;
 import engine.assets.content : Content;
 import engine.core.log : Log, LogLine, Severity;
 import engine.net;
@@ -56,21 +57,23 @@ private final class Ending
     Player guest;
     double now = 0;
 
-    /// Somebody has asked to log in as Erna, and the answer is on its way.
+    /// Account 5 makes a character, and the answer is on its way.
     static Ending begun()
     {
         auto ending = new Ending;
         auto folder = TemporaryDirectory.create;
         const identity = developmentIdentity(folder.path);
+        const booth = Booth.opened;
         ending.records = new Leaving;
-        ending.house = new House(0, identity, 1, Content.named("../..", "free"), ending.records, Log((const LogLine line) { ending.lines ~= line; }, "server"));
-        ending.guest = Player(ending.house.port, certificateFingerprint(identity.certificatePem), "Erna/curse_melee");
-        ending.step();
-        ending.records.gone = true;                 // it knows its run already
+        ending.house = new House(0, identity, 1, Content.named("../..", "free"), ending.records, booth.checker, Log((const LogLine line) { ending.lines ~= line; }, "server"));
+        ending.guest = Player(ending.house.port, certificateFingerprint(identity.certificatePem), booth.ticket(5), "Erna", curseMelee);
         foreach (_; 0 .. 5000)
         {
-            if (ending.records.asked == 2)
+            if (ending.records.asked == 3)          // its run, whom they have, and the new one
+            {
+                ending.records.gone = true;
                 return ending;
+            }
             // the handshake takes real time, and the server's clock stands
             ending.house.step(ending.now);
             ending.guest.read();
@@ -118,7 +121,7 @@ unittest // The database does not answer: 30 s, and the log says what may not be
     auto ending = Ending.begun;
     const took = ending.close();
     assert(took > 29.99 && took < 30.05);
-    assert(ending.losses == ["not known to be saved: the name Erna"]);
+    assert(ending.losses == ["not known to be saved: the character Erna of account 5"]);
     assert(ending.lines.map!(line => line.severity).array == [Severity.warning, Severity.error, Severity.error]);
 }
 
@@ -135,7 +138,7 @@ unittest // Another server has taken the database: everybody is told, the log na
             assert(ending.now - from < 1);
         }
         assert(ending.house.hasFailed && ending.now - from > 0.199 && ending.now - from < 0.25);
-        assert(ending.losses == ["not known to be saved: the name Erna"]);
+        assert(ending.losses == ["not known to be saved: the character Erna of account 5"]);
         assert(ending.lines.map!(line => line.message).array.canFind("the server ends: somebody else has it"));
         foreach (_; 0 .. 1000)                      // the last bytes take real time
         {
@@ -154,7 +157,7 @@ unittest // The database refuses a number for this start: the server ends, inste
     auto records = new Leaving;
     records.refusal = "no";
     LogLine[] lines;
-    auto house = new House(0, developmentIdentity(folder.path), 1, Content.named("../..", "free"), records, Log((const LogLine line) { lines ~= line; }, "server"));
+    auto house = new House(0, developmentIdentity(folder.path), 1, Content.named("../..", "free"), records, Booth.opened.checker, Log((const LogLine line) { lines ~= line; }, "server"));
     double now = 0;
     while (!house.isOver)
     {
@@ -178,9 +181,7 @@ unittest // It comes back after 20 s of that: then it is over at once
 
 unittest // On the real thing: somebody logs in, the server stops, starts again, and they are who they were, with the class that they play now
 {
-    import engine.game.defs : Tables_ = Tables;
     import engine.server.characters.tables : Tables;
-    import std.algorithm : countUntil;
     import engine.store : Database;
     import engine.store.testing : TestDatabase;
 
@@ -192,12 +193,12 @@ unittest // On the real thing: somebody logs in, the server stops, starts again,
     auto folder = TemporaryDirectory.create;
     const identity = developmentIdentity(folder.path);
     const content = Content.named("../..", "free");
-    const classes = content.load!Tables_.classes;
-    foreach (i, class_; ["curse_melee", "psychic_caster"])
+    const booth = Booth.opened;
+    foreach (i, class_; [curseMelee, psychicCaster])
     {
         auto tables = new Tables(made.address, Log.init);
-        auto house = new House(0, identity, 1, content, tables);
-        auto guest = Player(house.port, certificateFingerprint(identity.certificatePem), "Erna/" ~ class_);
+        auto house = new House(0, identity, 1, content, tables, booth.checker);
+        auto guest = Player(house.port, certificateFingerprint(identity.certificatePem), booth.ticket(5), "Erna", class_);
         double now = 0;
         void step()
         {
@@ -218,8 +219,8 @@ unittest // On the real thing: somebody logs in, the server stops, starts again,
         auto database = new Database(made.address);
         scope (exit)
             database.close();
-        const rows = database.run("select name, class, account from characters");
-        assert(rows.length == 1 && rows.get(0, 0) == "Erna" && rows.get!uint(0, 1) == classes[content.namesIn("classes").countUntil(class_)].id.value && rows.get!uint(0, 2) == 1);
+        const rows = database.run("select name, class, auth_account from characters join players using (account)");
+        assert(rows.length == 1 && rows.get(0, 0) == "Erna" && rows.get!uint(0, 1) == class_ && rows.get!uint(0, 2) == 5);
         assert(database.run("select max(run) from server_runs").get!size_t(0, 0) == i + 1);
     }
 }

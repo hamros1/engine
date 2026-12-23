@@ -4,6 +4,7 @@ module engine.apps.server.test.playing;
 import core.thread : Thread;
 import core.time : msecs;
 import engine.apps.server.house : House;
+import engine.apps.server.test.booth : Booth;
 import engine.assets.content : Content;
 import engine.core.bytes : ByteWriter;
 import engine.net;
@@ -13,17 +14,25 @@ import engine.protocol;
 import engine.server.characters.memory : Memory;
 import std.algorithm : count;
 
+package enum uint mage = 1, rogue = 2, curseMelee = 8, psychicCaster = 10, narai = 13;
+
 package struct Player
 {
     Connection link;
     ushort[] ops;
     Packet last;
     SpawnUnit spawned;              /// the last one
+    CharacterAnswer answer;         /// the same
+    private string name;
+    private uint class_;
 
-    this(ushort port, string pin, string ticket)
+    /// Goes into the world as this class, and makes a character of this name first when there is none.
+    this(ushort port, string pin, const(ubyte)[] ticket, string name, uint class_)
     {
+        this.name = name;
+        this.class_ = class_;
         link = connectTls(Endpoint("127.0.0.1", port), TlsTrust.pin(pin), gateAlpn);
-        send(Hello(protocolHash, 1, cast(ubyte[]) ticket.dup));
+        send(Hello(protocolHash, 1, ticket.dup));
     }
 
     void send(T)(const T message)
@@ -40,6 +49,15 @@ package struct Player
         {
             if (packet.op == Opcode.enterArea)
                 send(AreaReady(decode!EnterArea(packet.body_).matchId));
+            if (packet.op == Opcode.characters)
+            {
+                if (decode!Characters(packet.body_).all.length)
+                    send(PlayCharacter(2, class_));
+                else
+                    send(CreateCharacter(1, name, class_));
+            }
+            if (packet.op == Opcode.characterAnswer)
+                answer = decode!CharacterAnswer(packet.body_);
             if (packet.op == Opcode.spawnUnit)
                 spawned = decode!SpawnUnit(packet.body_);
             ops ~= packet.op;
@@ -64,8 +82,9 @@ unittest // Alone for 15 s of the server's time, 8 before the first round, and t
     const content = Content.named("../..", "free");
     auto folder = TemporaryDirectory.create;
     const identity = developmentIdentity(folder.path);
-    auto house = new House(0, identity, 3, content, new Memory);
-    auto one = Player(house.port, certificateFingerprint(identity.certificatePem), "Erna/curse_melee");
+    const booth = Booth.opened;
+    auto house = new House(0, identity, 3, content, new Memory, booth.checker);
+    auto one = Player(house.port, certificateFingerprint(identity.certificatePem), booth.ticket(1), "Erna", curseMelee);
     double time = 0;
     bool sought, struck;
     foreach (i; 0 .. 60 * 60)
@@ -93,10 +112,14 @@ private void play(const Content content)
     auto folder = TemporaryDirectory.create;
     const identity = developmentIdentity(folder.path);
     const pin = certificateFingerprint(identity.certificatePem);
-    auto house = new House(0, identity, 1, content, new Memory);
-    auto one = Player(house.port, pin, "Erna/mage"), other = Player(house.port, pin, "Bo/rogue"), stranger = Player(house.port, pin, "Eve/queen"),
-        beast = Player(house.port, pin, "Eva/narai"),      // a creature's class is nobody's to play
-        garbled = Player(house.port, pin, "\xff\xfe\xff/mage");  // no text at all
+    const booth = Booth.opened, false_ = Booth.opened;
+    auto house = new House(0, identity, 1, content, new Memory, booth.checker);
+    const ticket = booth.ticket(2);
+    auto one = Player(house.port, pin, booth.ticket(1), "Erna", mage), other = Player(house.port, pin, ticket, "Bo", rogue),
+        stranger = Player(house.port, pin, false_.ticket(3), "Eve", mage),
+        beast = Player(house.port, pin, booth.ticket(4), "Eva", narai),      // a creature's class is nobody's to play
+        garbled = Player(house.port, pin, cast(const(ubyte)[]) "Erna/mage", "Eve", mage),
+        thief = Player.init;
     const clock = Clock.started;
     bool sought, asked;
     const people = content.namesIn("people").length;        // all of them stand within 100 yards of the first two places
@@ -108,9 +131,12 @@ private void play(const Content content)
         stranger.read();
         beast.read();
         garbled.read();
-        if (!sought && one.got(Opcode.snapshot) && other.got(Opcode.snapshot))
+        if (sought)
+            thief.read();
+        if (!sought && one.got(Opcode.snapshot) && other.got(Opcode.snapshot) && beast.got(Opcode.characterAnswer) && stranger.got(Opcode.refused) && garbled.got(Opcode.refused))
         {
             sought = true;
+            thief = Player(house.port, pin, ticket, "Bo", rogue);           // the same ticket once more
             assert(house.running == 0 && one.got(Opcode.spawnUnit) == 2 + people && !one.got(Opcode.matchState));
             one.send(SeekMatch(true));
             other.send(SeekMatch(true));
@@ -124,9 +150,9 @@ private void play(const Content content)
     }
     assert(one.got(Opcode.welcome) == 1 && one.got(Opcode.enterArea) == 2 && other.got(Opcode.spawnUnit) >= 3 + people);
     assert(one.got(Opcode.castAnswer) == 1 && house.running == 1);
-    assert(stranger.last.op == Opcode.refused && decode!Refused(stranger.last.body_).reason == RefusedReason.badTicket);
-    assert(beast.last.op == Opcode.refused && decode!Refused(beast.last.body_).reason == RefusedReason.badTicket);
-    assert(garbled.last.op == Opcode.refused && decode!Refused(garbled.last.body_).reason == RefusedReason.badTicket);
+    assert(decode!Refused(stranger.last.body_).reason == RefusedReason.badTicket && decode!Refused(garbled.last.body_).reason == RefusedReason.badTicket);
+    assert(decode!Refused(thief.last.body_).reason == RefusedReason.oldTicket && !other.got(Opcode.goodbye));
+    assert(beast.answer.result == CharacterResult.badClass && !beast.got(Opcode.enterArea));
     house.close();
     foreach (_; 0 .. 20)
     {

@@ -19,17 +19,18 @@ import std.conv : text;
 private void serve(const Address address, int out_)
 {
     auto characters = new Characters(new Tables(address, Log.init), 80);
-    ulong[2] accounts;
+    static immutable ulong[2] accounts = [1, 2];
     size_t here;
+    foreach (account; accounts)
+        characters.load(account);
     while (here < 2)
     {
-        here += characters.step(0).length;
-        foreach (i, name; ["Erna", "Bo"])
-            if (!accounts[i] && (accounts[i] = characters.accountOf(name)) != 0)
-            {
-                characters.plays(accounts[i], ClassId(3));
-                characters.load(accounts[i]);
-            }
+        foreach (account; characters.step(0))
+            if (characters.of(account).number)
+                here++;
+            else
+                characters.create(account, account == 1 ? "Erna" : "Bo", ClassId(3));
+        here += characters.made.length;
     }
     uint area, said = uint.max;
     for (;;)

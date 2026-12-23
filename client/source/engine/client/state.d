@@ -71,6 +71,9 @@ struct ClientState
 
     State state = State.newConnection;
     Welcome welcome;
+    CharacterRow[] characters;          /// whom this account has, once isListed
+    bool isListed;
+    CharacterAnswer choice;             /// the last one
     Pong pong;
     bool closed;
     Refused refusal;

@@ -2346,3 +2346,591 @@ hidden = true
 size = 260, 40
 point = top
 offset = 0, -8
+
+# The screens before the game, drawn by client.entrance. All of it is ours. The names of the parts are those that the code asks for.
+[entrance_root]
+screen = entrance
+name = root
+kind = frame
+strata = dialog
+clickable = true
+fill = true
+
+[entrance_dark]
+screen = entrance
+name = dark
+kind = picture
+fill = true
+colour = panel
+
+[entrance_title]
+screen = entrance
+name = title
+kind = text
+layer = artwork
+point = top
+offset = 0, -90
+style = hit
+
+[entrance_message]
+screen = entrance
+name = message
+kind = text
+layer = artwork
+size = 520, 40
+point = top
+offset = 0, -140
+style = card
+wraps = true
+
+[entrance_code]
+screen = entrance
+name = code
+kind = frame
+size = 260, 40
+point = top
+offset = 0, -250
+text = The code from the mail
+
+[entrance_email]
+screen = entrance
+name = email
+kind = frame
+size = 260, 40
+point = top
+offset = 0, -250
+text = E-mail
+
+[entrance_password]
+screen = entrance
+name = password
+kind = frame
+size = 260, 40
+point = top
+offset = 0, -300
+text = Password
+
+[entrance_name]
+screen = entrance
+name = name
+kind = frame
+size = 260, 40
+point = right
+offset = -40, 60
+text = Name
+
+[entrance_play]
+screen = entrance
+name = play
+kind = frame
+size = 260, 34
+point = right
+offset = -40, 0
+text = Enter
+
+[entrance_leave]
+screen = entrance
+name = leave
+kind = frame
+size = 260, 28
+point = right
+offset = -40, -46
+text = Log out
+
+[entrance_stays]
+screen = entrance
+name = stays
+kind = frame
+size = 260, 24
+point = top
+offset = 0, -360
+text = Stay logged in
+
+[entrance_enter]
+screen = entrance
+name = enter
+kind = frame
+size = 260, 34
+point = top
+offset = 0, -404
+text = Log in
+
+[entrance_register]
+screen = entrance
+name = register
+kind = frame
+size = 260, 28
+point = top
+offset = 0, -458
+text = New account
+
+[entrance_forgot]
+screen = entrance
+name = forgot
+kind = frame
+size = 260, 28
+point = top
+offset = 0, -492
+text = Forgot password
+
+[entrance_back]
+screen = entrance
+name = back
+kind = frame
+size = 260, 28
+point = top
+offset = 0, -458
+text = Back
+
+[entrance_logout]
+screen = entrance
+name = logout
+kind = frame
+size = 260, 28
+point = top
+offset = 0, -492
+text = Log out
+
+[entrance_classes]
+screen = entrance
+name = classes
+kind = frame
+size = 220, 400
+point = left
+offset = 40, 0
+
+[entranceRow_root]
+screen = entranceRow
+name = root
+kind = frame
+size = 220, 30
+point = topLeft
+
+[entranceLine_root]
+screen = entranceLine
+name = root
+kind = frame
+fill = true
+
+[entranceLine_label]
+screen = entranceLine
+name = label
+kind = text
+layer = artwork
+point = topLeft
+style = small
+
+[entranceLine_box]
+screen = entranceLine
+name = box
+kind = picture
+size = 260, 24
+point = bottomLeft
+colour = grey
+
+[entranceLine_back]
+screen = entranceLine
+name = back
+kind = picture
+layer = border
+size = 258, 22
+point = bottomLeft
+offset = 1, 1
+colour = panel
+
+[entranceLine_text]
+screen = entranceLine
+name = text
+kind = text
+layer = artwork
+size = 248, 14
+point = bottomLeft
+offset = 6, 5
+style = medium
+side = left
+
+[entranceLine_cursor]
+screen = entranceLine
+name = cursor
+kind = picture
+layer = highlight
+hidden = true
+size = 1, 14
+point = bottomLeft
+offset = 6, 5
+colour = white
+
+[entranceWords_root]
+screen = entranceWords
+name = root
+kind = frame
+hidden = true
+fill = true
+
+[entranceWords_waitsTitle]
+screen = entranceWords
+name = waitsTitle
+kind = text
+point = center
+style = card
+text = One moment
+
+[entranceWords_loginTitle]
+screen = entranceWords
+name = loginTitle
+kind = text
+point = center
+style = card
+text = Log in
+
+[entranceWords_loginEnter]
+screen = entranceWords
+name = loginEnter
+kind = text
+point = center
+style = card
+text = Log in
+
+[entranceWords_registerTitle]
+screen = entranceWords
+name = registerTitle
+kind = text
+point = center
+style = card
+text = New account
+
+[entranceWords_registerEnter]
+screen = entranceWords
+name = registerEnter
+kind = text
+point = center
+style = card
+text = Make the account
+
+[entranceWords_codeTitle]
+screen = entranceWords
+name = codeTitle
+kind = text
+point = center
+style = card
+text = Check your mail
+
+[entranceWords_codeEnter]
+screen = entranceWords
+name = codeEnter
+kind = text
+point = center
+style = card
+text = Confirm
+
+[entranceWords_forgotTitle]
+screen = entranceWords
+name = forgotTitle
+kind = text
+point = center
+style = card
+text = Forgot password
+
+[entranceWords_forgotEnter]
+screen = entranceWords
+name = forgotEnter
+kind = text
+point = center
+style = card
+text = Send me a code
+
+[entranceWords_newPasswordTitle]
+screen = entranceWords
+name = newPasswordTitle
+kind = text
+point = center
+style = card
+text = New password
+
+[entranceWords_newPasswordEnter]
+screen = entranceWords
+name = newPasswordEnter
+kind = text
+point = center
+style = card
+text = Set the password
+
+[entranceWords_lostTitle]
+screen = entranceWords
+name = lostTitle
+kind = text
+point = center
+style = card
+text = No connection
+
+[entranceWords_lostEnter]
+screen = entranceWords
+name = lostEnter
+kind = text
+point = center
+style = card
+text = Try again
+
+[entranceWords_characterEnter]
+screen = entranceWords
+name = characterEnter
+kind = text
+point = center
+style = card
+text = Enter
+
+[entranceWords_createTitle]
+screen = entranceWords
+name = createTitle
+kind = text
+point = center
+style = card
+text = New character
+
+[entranceWords_createEnter]
+screen = entranceWords
+name = createEnter
+kind = text
+point = center
+style = card
+text = Create
+
+[entranceWords_codeSent]
+screen = entranceWords
+name = codeSent
+kind = text
+point = center
+style = card
+text = We sent a code to {email}. It is good for 30 minutes.
+
+[entranceWords_wrongLogin]
+screen = entranceWords
+name = wrongLogin
+kind = text
+point = center
+style = card
+text = Wrong e-mail or password.
+
+[entranceWords_wrongCode]
+screen = entranceWords
+name = wrongCode
+kind = text
+point = center
+style = card
+text = That code is wrong or too old.
+
+[entranceWords_badEmail]
+screen = entranceWords
+name = badEmail
+kind = text
+point = center
+style = card
+text = That is no e-mail address.
+
+[entranceWords_badPassword]
+screen = entranceWords
+name = badPassword
+kind = text
+point = center
+style = card
+text = A password has 12 to 128 letters.
+
+[entranceWords_commonPassword]
+screen = entranceWords
+name = commonPassword
+kind = text
+point = center
+style = card
+text = Too many people use that password. Choose another.
+
+[entranceWords_noSession]
+screen = entranceWords
+name = noSession
+kind = text
+point = center
+style = card
+text = You have to log in again.
+
+[entranceWords_noStorage]
+screen = entranceWords
+name = noStorage
+kind = text
+point = center
+style = card
+text = We cannot save right now. Try again in a moment.
+
+[entranceWords_noLine]
+screen = entranceWords
+name = noLine
+kind = text
+point = center
+style = card
+text = The login server does not answer.
+
+[entranceWords_noGate]
+screen = entranceWords
+name = noGate
+kind = text
+point = center
+style = card
+text = The game server does not answer.
+
+[entranceWords_waitSeconds]
+screen = entranceWords
+name = waitSeconds
+kind = text
+point = center
+style = card
+text = Try again in {number} seconds.
+
+[entranceWords_waitMinutes]
+screen = entranceWords
+name = waitMinutes
+kind = text
+point = center
+style = card
+text = Try again in {number} minutes.
+
+[entranceWords_length]
+screen = entranceWords
+name = length
+kind = text
+point = center
+style = card
+text = A name has 2 to 12 letters.
+
+[entranceWords_letters]
+screen = entranceWords
+name = letters
+kind = text
+point = center
+style = card
+text = A name has only letters, no signs or numbers.
+
+[entranceWords_thrice]
+screen = entranceWords
+name = thrice
+kind = text
+point = center
+style = card
+text = No letter three times in a row.
+
+[entranceWords_badName]
+screen = entranceWords
+name = badName
+kind = text
+point = center
+style = card
+text = That name is not allowed.
+
+[entranceWords_reservedName]
+screen = entranceWords
+name = reservedName
+kind = text
+point = center
+style = card
+text = That name is taken by the game.
+
+[entranceWords_nameTaken]
+screen = entranceWords
+name = nameTaken
+kind = text
+point = center
+style = card
+text = Somebody has that name already.
+
+[entranceWords_hasCharacter]
+screen = entranceWords
+name = hasCharacter
+kind = text
+point = center
+style = card
+text = You already have a character.
+
+[entranceWords_badClass]
+screen = entranceWords
+name = badClass
+kind = text
+point = center
+style = card
+text = You cannot play that class.
+
+[entranceWords_noCharacter]
+screen = entranceWords
+name = noCharacter
+kind = text
+point = center
+style = card
+text = You have no character yet.
+
+[entranceWords_played]
+screen = entranceWords
+name = played
+kind = text
+point = center
+style = card
+text = {number} matches played
+
+[entranceWords_staysOn]
+screen = entranceWords
+name = staysOn
+kind = text
+point = center
+style = card
+text = Stay logged in: yes
+
+[entranceWords_staysOff]
+screen = entranceWords
+name = staysOff
+kind = text
+point = center
+style = card
+text = Stay logged in: no
+
+[entranceWords_wrongProtocol]
+screen = entranceWords
+name = wrongProtocol
+kind = text
+point = center
+style = card
+text = Your game is too old for this server.
+
+[entranceWords_badTicket]
+screen = entranceWords
+name = badTicket
+kind = text
+point = center
+style = card
+text = That login did not work. Try again.
+
+[entranceWords_oldTicket]
+screen = entranceWords
+name = oldTicket
+kind = text
+point = center
+style = card
+text = That took too long. Try again.
+
+[entranceWords_full]
+screen = entranceWords
+name = full
+kind = text
+point = center
+style = card
+text = The server is full. Try again soon.
+
+[entranceWords_banned]
+screen = entranceWords
+name = banned
+kind = text
+point = center
+style = card
+text = You may not play here.
+
+[entranceWords_closing]
+screen = entranceWords
+name = closing
+kind = text
+point = center
+style = card
+text = The server is closing. Try again soon.

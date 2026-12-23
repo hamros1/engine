@@ -69,17 +69,23 @@ package struct Asker
         return answer(Request(Request.Kind.run)).run;
     }
 
-    ulong account(string name)
+    /// The number of the account, which has this character from now on.
+    ulong account(ulong number, string name)
     {
-        return answer(named(name)).account;
+        assert(answer(named(number, name)).made == Made.done);
+        return number;
+    }
+
+    Character look(ulong account)
+    {
+        return answer(looking(account)).character;
     }
 
     Character character(ulong account, ClassId class_)
     {
-        Request request = {kind: Request.Kind.character, account: account, class_: class_};
-        const result = answer(request);
-        assert(result.account == account);
-        return result.character;
+        Request request = {kind: Request.Kind.play, account: account, class_: class_};
+        assert(!answer(request).fault.length);
+        return look(account);
     }
 
     Answer ended(AreaEnd end)
@@ -89,9 +95,15 @@ package struct Asker
     }
 }
 
-private Request named(string name)
+private Request named(ulong account, string name)
 {
-    Request request = {kind: Request.Kind.account, name: name};
+    Request request = {kind: Request.Kind.create, account: account, name: name, class_: mage};
+    return request;
+}
+
+private Request looking(ulong account)
+{
+    Request request = {kind: Request.Kind.look, account: account};
     return request;
 }
 
@@ -110,18 +122,21 @@ void checkRecords(Shelf delegate() made)
         }
     }
 
-    // One account and one character for a name, however it is written, also after the next start. What is kept is the first way, and the class of the last login
+    // One character for an account and one account for a name, however it is written, also after the next start. A number of an account is what auth says
     {
         auto shelf = made();
         auto asker = Asker(shelf);
-        const erna = asker.account("Erna"), bo = asker.account("Bo");
-        assert(erna && bo && erna != bo && asker.account("Erna") == erna && asker.account("ERNA") == erna);
-        const first = asker.character(erna, mage), other = asker.character(bo, mage);
+        assert(asker.look(700) == Character.init);
+        const erna = asker.account(700, "Erna"), bo = asker.account(9, "Bo");
+        const first = asker.look(erna), other = asker.look(bo);
         assert(first == Character("Erna", mage, 0, first.number, 0) && first.number && other.number && other.number != first.number);
+        assert(asker.character(erna, rogue) == Character("Erna", rogue, 0, first.number, 0));
         auto next = Asker(shelf);
-        assert(next.account("erna") == erna && next.account("Bo") == bo);
-        assert(next.character(erna, rogue) == Character("Erna", rogue, 0, first.number, 0));
-        assert(next.character(bo, mage) == other);
+        assert(next.look(erna) == Character("Erna", rogue, 0, first.number, 0) && next.look(bo) == other);
+        assert(next.answer(named(8, "ERNA")).made == Made.nameTaken && next.look(8) == Character.init);
+        assert(next.answer(named(erna, "Else")).made == Made.hasOne && next.look(erna).name == "Erna");
+        assert(next.answer(named(erna, "Erna")).made == Made.done);                 // asked twice
+        assert(next.account(8, "Else") == 8 && next.look(8).name == "Else");        // the name was not kept from anybody
     }
 
     // A match counts once for each account that took part, whoever tells it and how often. The same area of another run is another match
@@ -129,7 +144,7 @@ void checkRecords(Shelf delegate() made)
         auto shelf = made();
         auto asker = Asker(shelf);
         const run = asker.run;
-        const a = asker.account("Anna"), b = asker.account("Bert"), c = asker.account("Carla");
+        const a = asker.account(1, "Anna"), b = asker.account(2, "Bert"), c = asker.account(3, "Carla");
         auto answer = asker.ended(endOf(run, 5, [a, b]));
         assert(answer.result == Result.done && answer.played == [1, 1]);
         answer = asker.ended(endOf(run, 5, [a, b]));
@@ -142,20 +157,19 @@ void checkRecords(Shelf delegate() made)
         assert(answer.result == Result.done && answer.played == [2, 2]);
         answer = next.ended(endOf(run, 5, [c, a]));
         assert(answer.result == Result.done && answer.played == [1, 2]);
-        assert(next.character(a, mage).played == 2 && next.character(b, mage).played == 2 && next.character(c, mage).played == 1);
+        assert(next.look(a).played == 2 && next.look(b).played == 2 && next.look(c).played == 1);
     }
 
     // Many at once are answered in their order, and each sees what those before it changed
     {
         auto asker = Asker(made());
-        const run = asker.run, erna = asker.account("Erna");
+        const run = asker.run, erna = asker.account(1, "Erna");
         const before = asker.last;
         foreach (uint i; 1 .. 101)
         {
             Request end = {kind: Request.Kind.matchEnded, end: endOf(run, i, [erna])};
             asker.ask(end);
-            Request look = {kind: Request.Kind.character, account: erna, class_: mage};
-            asker.ask(look);
+            asker.ask(looking(erna));
         }
         const all = asker.until(asker.last);
         assert(all.length == 200 && all[0].request.number == before + 1);
@@ -163,12 +177,12 @@ void checkRecords(Shelf delegate() made)
             assert(all[2 * i].played == [i + 1] && all[2 * i + 1].character.played == i + 1);
     }
 
-    // An account that does not exist is refused, and nothing of that request is written. The next one goes on
+    // An account without a character is refused, and nothing of that request is written. The next one goes on
     {
         auto asker = Asker(made());
-        const run = asker.run, erna = asker.account("Erna");
-        Request look = {kind: Request.Kind.character, account: erna + 1000, class_: mage};
-        assert(asker.answer(look).fault.length);
+        const run = asker.run, erna = asker.account(1, "Erna");
+        Request play = {kind: Request.Kind.play, account: erna + 1000, class_: mage};
+        assert(asker.answer(play).fault.length);
         assert(asker.ended(endOf(run, 1, [erna, erna + 1000])).fault.length);
         const answer = asker.ended(endOf(run, 1, [erna]));
         assert(!answer.fault.length && answer.result == Result.done && answer.played == [1]);
@@ -178,11 +192,11 @@ void checkRecords(Shelf delegate() made)
     {
         auto shelf = made();
         auto asker = Asker(shelf);
-        asker.ask(named("Erna"));
+        asker.ask(named(1, "Erna"));
         Answer answer;
         while (!asker.records.next(answer))
             shelf.pass();
-        const number = asker.ask(named("Bo"));
+        const number = asker.ask(named(2, "Bo"));
         foreach (_; 0 .. 20)
             shelf.pass();
         assert(!asker.records.next(answer));

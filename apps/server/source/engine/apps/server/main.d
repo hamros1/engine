@@ -5,19 +5,21 @@ import core.sys.posix.signal : SIGINT, signal, SIGTERM;
 import core.thread : Thread;
 import core.time : usecs;
 import engine.apps.server.house : House;
+import engine.auth.tickets : TicketChecker;
 import engine.assets.content : Content;
 import engine.core.log : Log, LogLine;
 import engine.core.time : ticksPerSecond;
 import engine.net : developmentIdentity;
-import engine.platform.clock : Clock;
+import engine.platform.clock : Clock, unixMs;
 import engine.platform.files : localSetting;
+import engine.platform.securefiles : readPrivateText;
 import engine.server.characters.tables : Tables;
 import engine.store : Address, StoreException;
-import std.conv : ConvException, to;
+import std.conv : text;
 import std.random : unpredictableSeed;
 import std.stdio : stderr, stdout, writefln;
 
-private enum ushort usualPort = 7400;
+private enum ushort port = 7400;
 private shared bool ends;
 
 private extern (C) void end(int) nothrow @nogc
@@ -36,17 +38,9 @@ private void writeLine(const LogLine line) @trusted
 
 int main(string[] arguments)
 {
-    ushort port = usualPort;
-    try
+    if (arguments.length != 2 || arguments[1] != "--all")
     {
-        if (arguments.length < 2 || arguments.length > 3 || arguments[1] != "--all")
-            throw new ConvException("");
-        if (arguments.length == 3)
-            port = arguments[2].to!ushort;
-    }
-    catch (ConvException)
-    {
-        stderr.writeln("From the repository: server --all [PORT]\nIt listens on this machine only. Control and C ends it.");
+        stderr.writeln("From the repository: server --all\nIt listens on this machine only. Control and C ends it.");
         return 2;
     }
 
@@ -57,22 +51,28 @@ int main(string[] arguments)
             ~ "To make that database: createdb engine");
         return 1;
     }
+    const ticketKey = readPrivateText("local/server/ticket.pub");
+    if (!ticketKey.length)
+    {
+        stderr.writeln("local/server/ticket.pub is missing. The program auth makes it when it starts for the first time: start that first");
+        return 1;
+    }
     const log = Log(line => writeLine(line), "server");
     try
-        return serve(port, new Tables(Address(where), log.named("store")), log);
+        return serve(new Tables(Address(where), log.named("store")), new TicketChecker(ticketKey, text("127.0.0.1:", port), unixMs), log);
     catch (StoreException problem)      // it cannot begin
         log.error!"the server ends: %s"(problem.msg);
     return 1;
 }
 
-private int serve(ushort port, Tables tables, const Log log)
+private int serve(Tables tables, TicketChecker tickets, const Log log)
 {
     import core.atomic : atomicLoad;
 
     scope (exit)
         if (!tables.close())
             log.error!"the database did not end in time what it was at. Nobody knows whether that is saved"();
-    auto house = new House(port, developmentIdentity("local/server"), unpredictableSeed!ulong, Content.chosen("."), tables, log);
+    auto house = new House(port, developmentIdentity("local/server"), unpredictableSeed!ulong, Content.chosen("."), tables, tickets, log);
     signal(SIGINT, &end);
     signal(SIGTERM, &end);
     writefln("listening on 127.0.0.1:%s; the certificate's fingerprint is in local/server/fingerprint.txt", house.port);
