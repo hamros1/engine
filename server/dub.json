@@ -11,6 +11,9 @@
     "buildRequirements": [
         "requireBoundsCheck"
     ],
+    "stringImportPaths": [
+        "schema"
+    ],
     "dependencies": {
         "engine-core": {
             "path": "../core"
@@ -26,6 +29,9 @@
         },
         "engine-assets": {
             "path": "../assets"
+        },
+        "engine-store": {
+            "path": "../store"
         }
     },
     "configurations": [

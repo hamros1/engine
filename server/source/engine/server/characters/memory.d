@@ -3,6 +3,8 @@ module engine.server.characters.memory;
 
 import engine.game.defs : ClassId;
 import engine.server.characters.records;
+import std.algorithm : find;
+import std.conv : text;
 import std.uni : toLower;
 
 final class Memory : Records
@@ -51,17 +53,26 @@ final class Memory : Records
             break;
         case Request.Kind.character:
             auto character = request.account in characters;
-            assert(character, "no ticket names an account that does not exist");
+            if (!character)
+            {
+                answer.fault = text("there is no account ", request.account);
+                break;
+            }
             character.class_ = request.class_;
             answer.account = request.account;
             answer.character = *character;
             break;
         case Request.Kind.matchEnded:
+            const stranger = request.end.parts.find!(part => part.account !in characters);
+            if (stranger.length)
+            {
+                answer.fault = text("there is no account ", stranger[0].account);
+                break;
+            }
             answer.result = Result.already;
             foreach (ref part; request.end.parts)
             {
                 auto character = part.account in characters;
-                assert(character, "nobody without an account takes part");
                 const receipt = Receipt(request.end.area, part.account);
                 if (receipt !in receipts)
                 {

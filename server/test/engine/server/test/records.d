@@ -18,7 +18,7 @@ interface Shelf
 }
 
 /// One start of a server that only asks.
-private struct Asker
+package struct Asker
 {
     Shelf shelf;
     Records records;
@@ -161,6 +161,17 @@ void checkRecords(Shelf delegate() made)
         assert(all.length == 200 && all[0].request.number == before + 1);
         foreach (i; 0 .. 100)
             assert(all[2 * i].played == [i + 1] && all[2 * i + 1].character.played == i + 1);
+    }
+
+    // An account that does not exist is refused, and nothing of that request is written. The next one goes on
+    {
+        auto asker = Asker(made());
+        const run = asker.run, erna = asker.account("Erna");
+        Request look = {kind: Request.Kind.character, account: erna + 1000, class_: mage};
+        assert(asker.answer(look).fault.length);
+        assert(asker.ended(endOf(run, 1, [erna, erna + 1000])).fault.length);
+        const answer = asker.ended(endOf(run, 1, [erna]));
+        assert(!answer.fault.length && answer.result == Result.done && answer.played == [1]);
     }
 
     // What is asked while answers are taken is not answered in that step

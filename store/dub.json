@@ -1,0 +1,13 @@
+{
+    "name": "engine-store",
+    "description": "A connection to PostgreSQL on a thread of its own: statements, transactions, errors by kind and the steps of the schema.",
+    "targetType": "library",
+    "sourcePaths": ["source"],
+    "importPaths": ["source"],
+    "buildRequirements": ["requireBoundsCheck"],
+    "dependencies": {
+        "engine-core": {"path": "../core"},
+        "engine-platform": {"path": "../platform"}
+    },
+    "libs": ["pq"]
+}

@@ -31,6 +31,9 @@
         },
         "engine-server": {
             "path": "../../server"
+        },
+        "engine-store": {
+            "path": "../../store"
         }
     },
     "subConfigurations": {

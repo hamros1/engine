@@ -95,19 +95,19 @@ final class Worker(Job, Done)
             }
         for (;;)
         {
-            Job job;
+            Job[] one;              // a slice, since a job may be const
             synchronized (door)
             {
                 while (!ends && !jobs.length)
                     changed.wait();
                 if (ends)
                     return;
-                job = jobs[0];
+                one = jobs[0 .. 1];
                 jobs = jobs[1 .. $];
             }
             try
             {
-                auto done = work(job);
+                auto done = work(one[0]);
                 synchronized (door)
                     results ~= done;
             }

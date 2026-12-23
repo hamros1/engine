@@ -122,3 +122,53 @@ unittest // It comes back after 20 s of that: then it is over at once
     ending.step();
     assert(ending.house.isOver && !ending.losses.length && ending.lines[$ - 1].severity == Severity.info);
 }
+
+unittest // On the real thing: somebody logs in, the server stops, starts again, and they are who they were, with the class that they play now
+{
+    import engine.game.defs : Tables_ = Tables;
+    import engine.server.characters.tables : Tables;
+    import std.algorithm : countUntil;
+    import engine.store : Database;
+    import engine.store.testing : TestDatabase;
+    import core.thread : Thread;
+    import core.time : msecs;
+
+    auto made = TestDatabase.made("../..");
+    if (!made)
+        return;
+    scope (exit)
+        made.drop();
+    auto folder = TemporaryDirectory.create;
+    const identity = developmentIdentity(folder.path);
+    const content = Content.named("../..", "free");
+    const classes = content.load!Tables_.classes;
+    foreach (i, class_; ["curse_melee", "psychic_caster"])
+    {
+        auto tables = new Tables(made.address, Log.init);
+        auto house = new House(0, identity, 1, content, tables);
+        auto guest = Player(house.port, certificateFingerprint(identity.certificatePem), "Erna/" ~ class_);
+        double now = 0;
+        void step()
+        {
+            house.step(now += 1 / 60.0);
+            guest.read();
+            Thread.sleep(1.msecs);
+        }
+        while (!guest.got(Opcode.snapshot))
+        {
+            step();
+            assert(now < 60);
+        }
+        house.close();
+        while (!house.isOver)
+            step();
+        assert(now < 65 && tables.close());
+
+        auto database = new Database(made.address);
+        scope (exit)
+            database.close();
+        const rows = database.run("select name, class, account from characters");
+        assert(rows.length == 1 && rows.get(0, 0) == "Erna" && rows.get!uint(0, 1) == classes[content.namesIn("classes").countUntil(class_)].id.value && rows.get!uint(0, 2) == 1);
+        assert(database.run("select max(run) from server_runs").get!size_t(0, 0) == i + 1);
+    }
+}

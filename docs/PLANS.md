@@ -1741,3 +1741,9 @@ The user agreed to the order and to all six answers below. Each batch still gets
 **Not in it:** passwords, friends, looks, missions, clans, results of matches. Each table comes with what uses it. `Memory` stays for tests only. No new option on the command line.
 
 **Tests:** the same tests run on memory and on PostgreSQL. The line is cut between any two statements, an answer is lost after the commit, a change is sent twice, a second server is started on the same database, and a store that never answers makes no step longer.
+
+**Built on 23 December 2026.** [SERVER.md](../SERVER.md#durable-state) says how it works, [STATUS](STATUS.md#how-to-play) how to start it. Different from this page, or chosen while building:
+- PostgreSQL 16 cannot limit a whole transaction, only one in which nothing happens. The 10 s are for that.
+- "Erna" and "erna" are the same account, since `name_key` is in small letters. The name stays as it was first written.
+- When the server cannot save, no new match begins either ([saving](plans/saving.md#when-the-database-is-slow-or-gone)), and whoever is in memory comes back at once after a lost connection.
+- `backup.sh FILE` and `restore.sh FILE NAME`: file and name are given, so there is no folder for backups yet.

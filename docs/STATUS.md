@@ -24,6 +24,7 @@ Hit numbers of our own, drawn by code: a blow's share of all health decides how 
 **Overgrowth redraws the arena** as flesh and bone, with an eye in the sky, while it lasts ([LOOK.md](../LOOK.md)): the engine can draw several styles in one picture. Colours are rows in `art_styles`. **Impale on somebody stunned cuts the world in two** for half a second. Both to be played.
 **The first anime body,** approved by the user on 23 December 2026: the living weapon's melee has a face, hair, clothes and living flesh instead of the mannequin, made by our own scripts in `apps/cook/bodies` ([LOOK.md](../LOOK.md#characters), with its known faults). Everybody else is as before. Bodies share one set of clips.
 **Rounds, and vows that are dealt** ([PLANS §29](PLANS.md#29-page-rounds-vows-and-the-first-extensions-agreed-on-23-december-2026)): the arena goes to the first who wins 2 rounds, with 8 s before each. In them three of the four old vows are on offer, the same for both sides, and what you take is in force when the round begins. Computers choose too. The cards lie above the bar in the break: Z, X or C, or a click, takes one, and again takes it back, until the time is over. After a round whoever fell lies there for 2 s first. After 25 minutes whoever has won more rounds wins. Marks on both frames show the vows in force, and the score is at the top. To be played.
+**Saving, batch 1** ([PLANS §31](PLANS.md#31-page-batch-1-saving-agreed-on-23-december-2026)): name, class and matches played are kept in PostgreSQL and are still there after the server was stopped or killed. The server now always needs its database.
 **New features rest** (the user, 22 December 2026) until two specs are fun: see [ROADMAP](ROADMAP.md#continue-here).
 
 ## How to play
@@ -213,6 +214,18 @@ All numbers and the WoW spell behind each: [living weapon](audit/living-weapon-n
 
 **Look at the village alone,** without a server: `apps/studio/studio fight tomoshibi -42 0 0 living_weapon_melee psychic_caster`. You begin at the gate.
 
+**Once, before the first start of the server:** PostgreSQL 16, and its libraries for building.
+
+```sh
+sudo apt install postgresql libpq-dev
+sudo -u postgres createuser --createdb "$USER"
+createdb engine
+mkdir -p local/server && echo engine > local/server/database.txt
+echo engine > local/test-database.txt      # for the tests: they make databases of their own beside it, engine_test_..., and drop them
+```
+
+The server makes its tables itself. Copies by hand: `server/schema/backup.sh FILE`, and back into a new database with `server/schema/restore.sh FILE NAME`.
+
 **Walk in it together, and go from there into a match.** Each line in its own terminal, after `(cd apps/server && dub --skip-registry=all build --build=release)`. You come to the village.
 When two have pressed **FIND A MATCH** at the top, both go to the arena, and 10 s after the end back to the village. **One alone** gets a computer player after 15 s. **Right click** on somebody with a red name, from close by, to talk. `--loss` simulates 100 ms each way and 2% loss:
 
@@ -231,7 +244,7 @@ Without `local/content.txt` the set is `wow`: WoW's Rogue and Mage with pictures
 |---|---|---|
 | `game` | The whole fight for any number of sides: stats, hits, auras, procs, stored uses, counters, Strain, throws, Lunge, Dash, stealth, talents chosen during the match, rounds, vows that are dealt, control with diminishing returns; movement, walls, line of sight | Stacking rules, respawn, falling damage, areas on the ground that hurt or slow |
 | `client` | A picture of the match from messages, prediction of movement, casts and travel, targeting, interface, animation, effects, sound | Clicks on plates |
-| `server` | Login gate, matches, places that do not end and their people, what each player may know, reconnect | Real accounts, control point, score |
+| `server`, `store` | Login gate, matches, places that do not end and their people, what each player may know, reconnect; name, class and matches played in PostgreSQL | Real accounts, control point, score |
 | `protocol`, `net` | 39 messages, TLS 1.3 over TCP | Measured only on this computer |
 | `ui` | Widgets from rows, text, bars, tooltips, which one a click hits, writing text, parts that the player moves | Copy and paste, letters made of two keys |
 | `render`, `formats`, `audio` | Our small arena and WoW's own files; 32 sounds at once | Shadows, water, particles. Nobody has judged the sound by ear for long |
@@ -276,7 +289,7 @@ Each audit begins with what it answers. **Read the audit before writing code for
 | The talents of modern WoW, and what anime has of them | [23](audit/audit-23-talents-and-anime.md) | Yes for ideas. Rules from anime only from secondary pages |
 | Objectives, coming back to life | [22](audit/audit-22-objectives.md) | Yes. **Its proposal needs the user's answer before the control point** |
 | Free assets | [4b](audit/step-4b.md), [list](audit/step-4b-assets.md), [4c](audit/step-4c.md) | Yes |
-| Storage: tables, migrations, backups | SERVER.md | Partly. **Do before storage** |
+| Storage: tables, migrations, backups | [Saving](plans/saving.md), SERVER.md | Yes for what is built. Backups by a timer and to another machine: before strangers play |
 | Cheating | [3 §2](audit/audit-3-world.md) | Partly |
 | Launcher and patching, watching matches, privacy and age rules | | **No. Before strangers play** |
 
@@ -289,7 +302,7 @@ What the game is stands in [DESIGN.md](DESIGN.md). About how it is built:
 | The foundation | WoW 3.3.5a's model and rules. A fight that answers at the key press, before the server does |
 | A press shortly before the last action ends | Kept for 400 ms (`data/tuning`) |
 | Connection | Encrypted TCP. Look at it again when testers suffer from delay |
-| Database | PostgreSQL |
+| Database | PostgreSQL 16, always needed by the server (23 December 2026) |
 | Interface | WoW's widget model, not its files |
 | Our own classes | Only in the set `free` (21 December 2026) |
 | How we work | In small batches, one builder, played before the review. The builder chooses first numbers (21 December 2026) |

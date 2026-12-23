@@ -203,11 +203,11 @@ thing. If a tick still overruns, the area lowers detail, then refuses entry. It 
 - Each start of the server is a **run** with a number that no other start has. Areas are counted from 1 in each run, so (run, area) names one of them for ever.
 - The memory of `characters` changes when the answer comes that it is saved, never before.
 
-**Built** (`server.characters`), in memory only: the number of an account by its name, and its character. `Records` takes a request and gives the answer in a later step, also from
+**Built** (`server.characters`): the number of an account by its name, and its character. `Records` takes a request and gives the answer in a later step, also from
 memory. There is no call that waits. The gate says `Welcome` when it has the account's number. Then the person is *being loaded*: in no new area, but a unit that waits for them goes on
 waiting. The newest login counts, and answers to older ones are ignored. Whoever is gone when the answer comes never appears.
 `Whereabouts` tells `characters` once how each area ended: (run, area), the outcome and who took part. One that everybody left and that is thrown away is not told. What follows from it is for `characters` to say. So far a match adds one to the number that
-each of them has played. That change leaves a receipt for (run, area) and account, so the same change sent again writes nothing, and an answer that comes twice counts once. In memory the receipts are kept until the server stops.
+each of them has played. That change leaves a receipt for (run, area) and account, so the same change sent again writes nothing, and an answer that comes twice counts once.
 What somebody has played *since they came*, which is what people in the village ask, is that number less what it was when they came.
 
 **When saving is slow or does not work** (built, the row `saving` in `data/server`). `characters` looks only at the age of its oldest open request, with the clock that it is given.
@@ -251,9 +251,21 @@ two-step transfer.
 - **Offline characters** are changed only through mail, so nobody writes a character that an area might check out.
 - **Unknown items** at loading, such as after a bad content release, are set aside and reported. They are never deleted.
 
-**PostgreSQL** (decided with the user on 19 December 2026; MariaDB was written here before, only because dmangos speaks it), behind the interface in
-`store`. A change of the schema is a transaction there too, so a failed migration leaves nothing half done, and its client library can wait for answers without
-blocking. `store` and the tables are not written yet: they need PostgreSQL and its library on the machine. What they will be is in [PLANS §31](docs/PLANS.md#31-page-batch-1-saving-agreed-on-23-december-2026) and [saving](docs/plans/saving.md). The tests that they have to pass are there: `server/test`, `records.d`.
+**PostgreSQL** (decided with the user on 19 December 2026; MariaDB was written here before, only because dmangos speaks it), version 16.
+The page is [PLANS §31](docs/PLANS.md#31-page-batch-1-saving-agreed-on-23-december-2026), the details and why are in [saving](docs/plans/saving.md). **Built:**
+
+- **`store`** calls PostgreSQL's own C library, libpq, on a thread of its own (`platform.worker`), through a small binding. It does its jobs in their order, one transaction each. Values are always parameters.
+  Errors have four kinds: *lost* (connect again, and do the job again from its beginning), *busy* (the same on this connection), *refused* (a fault of ours: in the log in full, answered with
+  `fault`, and those behind it go on) and *over* (another server has the database: this one ends).
+- **`server.characters.tables`** is `Records` in SQL. The first statement of every transaction checks that this run is still the newest. The receipt is written in the same transaction as what it stands for,
+  so a change that is sent again after a lost answer writes nothing. `Memory` is only for tests, and both kinds pass the same ones (`server/test`, `records.d`).
+- **One server at a time:** the connection holds an advisory lock for as long as it lives. A second server says so and stops. After a lost connection the lock is taken again before anything is written.
+- **The schema** is `server/schema`, built into the program. At the start, under the lock, missing steps run, each in one transaction with its checksum in `schema_steps`. A file that has been used is never edited.
+  A changed one, or a database that is newer than the program, stops the server with a clear line.
+- **Limits:** a statement 5 s, a lock 2 s, and 10 s for a transaction in which nothing happens. PostgreSQL 16 has no limit for a whole transaction; 17 has.
+- **Backups by hand:** `server/schema/backup.sh FILE`, and `restore.sh FILE NAME`, which makes a new database and touches no other.
+
+Not built: a pool of connections, a timer for backups, item transactions, epochs for each character.
 
 ### Changing area
 
@@ -263,7 +275,7 @@ blocking. `store` and the tables are not written yet: they need PostgreSQL and i
 4. The match accepts commands from that session only after `AreaReady` for the match. On the ordered stream this separates all old commands from new ones.
    A reconnect starts with fresh request numbers. A cast still running or queued keeps its effects, but its old request number no longer belongs to the player.
 
-Today steps 3 and 4 are built: one node, and what is kept is gone when the server stops. `Travel` does all its parts in one step, and an answer to wait for would come before `enter`. The client hides its picture at `EnterArea`, loads the map by its number, sends `AreaReady` and shows it.
+Today steps 3 and 4 are built: one node. `Travel` does all its parts in one step, and an answer to wait for would come before `enter`. The client hides its picture at `EnterArea`, loads the map by its number, sends `AreaReady` and shows it.
 
 If any step fails, the character belongs to whoever holds the latest epoch, and can be loaded there again.
 
@@ -359,7 +371,7 @@ it has a name. AI, combat, loot and inventory rules belong to the area.
 ## 6. Build order
 
 1. `server --all`: one area, in-memory storage, two clients.
-2. `store` and `characters`, with epochs, item transactions and the economy test, still in one process.
+2. `store` and `characters` (built), with epochs, item transactions and the economy test, still in one process.
 3. Many areas per node, and matches created on demand.
 4. Interest grid, send budgets and headless clients. Find the crowd limit and write it down.
 5. `cluster` links between processes, auth and gate as separate processes, and the split test. **Required before any public test.**

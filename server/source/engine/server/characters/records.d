@@ -87,6 +87,7 @@ struct Answer
     Character character;
     Result result;
     const(uint)[] played;           /// what each of those who took part has now, in their order
+    string fault;                   /// not empty: it was refused for this reason, nothing was written, and it is a fault of ours
 }
 
 /// Answers come in the order of the requests. After one has come it can come again, at any time. Whoever asks takes them once in every step, until there are none left. What was asked

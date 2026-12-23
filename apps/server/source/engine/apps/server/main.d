@@ -10,7 +10,9 @@ import engine.core.log : Log, LogLine;
 import engine.core.time : ticksPerSecond;
 import engine.net : developmentIdentity;
 import engine.platform.clock : Clock;
-import engine.server.characters.memory : Memory;
+import engine.platform.files : localSetting;
+import engine.server.characters.tables : Tables;
+import engine.store : Address, StoreException;
 import std.conv : ConvException, to;
 import std.random : unpredictableSeed;
 import std.stdio : stderr, stdout, writefln;
@@ -34,8 +36,6 @@ private void writeLine(const LogLine line) @trusted
 
 int main(string[] arguments)
 {
-    import core.atomic : atomicLoad;
-
     ushort port = usualPort;
     try
     {
@@ -50,7 +50,28 @@ int main(string[] arguments)
         return 2;
     }
 
-    auto house = new House(port, developmentIdentity("local/server"), unpredictableSeed!ulong, Content.chosen("."), new Memory, Log(line => writeLine(line), "server"));
+    const where = localSetting(".", "server/database");
+    if (!where.length)
+    {
+        stderr.writeln("local/server/database.txt is missing. It says in which PostgreSQL database the players are kept: one line with its name, such as\n    engine\n"
+            ~ "To make that database: createdb engine");
+        return 1;
+    }
+    const log = Log(line => writeLine(line), "server");
+    try
+        return serve(port, new Tables(Address(where), log.named("store")), log);
+    catch (StoreException problem)      // it cannot begin, or another server has taken over
+        log.error!"the server ends: %s"(problem.msg);
+    return 1;
+}
+
+private int serve(ushort port, Tables tables, const Log log)
+{
+    import core.atomic : atomicLoad;
+
+    scope (exit)
+        tables.close();
+    auto house = new House(port, developmentIdentity("local/server"), unpredictableSeed!ulong, Content.chosen("."), tables, log);
     signal(SIGINT, &end);
     signal(SIGTERM, &end);
     writefln("listening on 127.0.0.1:%s; the certificate's fingerprint is in local/server/fingerprint.txt", house.port);

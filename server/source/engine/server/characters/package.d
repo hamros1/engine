@@ -31,6 +31,7 @@ final class Characters
     private const ubyte level;
     private const SavingDef saving;
     private Watch watch;
+    private const Log log;
     private double now;             /// not a number until the first step
     private ulong last;             /// request
     private Open[] open_;           /// requests without an answer, the oldest first
@@ -45,6 +46,7 @@ final class Characters
         this.records = records;
         this.level = level;
         this.saving = saving;
+        this.log = log;
         watch = Watch(saving, log);
         ask(Request(Request.Kind.run));
     }
@@ -116,7 +118,7 @@ final class Characters
         return watch.storage;
     }
 
-    /// Who logged in and has waited for awayMs, told once in the step in which it is so. An answer that still comes finds nobody waiting.
+    /// Who logged in and has waited for awayMs, or was refused, told once in the step in which it is so. An answer that still comes finds nobody waiting.
     const(ulong)[] turnedAway() const
     {
         return away;
@@ -135,6 +137,7 @@ final class Characters
             foreach (ref one; open_)
                 one.since = now;
         this.now = now;
+        away = null;
         ulong[] here;
         Answer answer;
         while (records.next(answer))
@@ -143,6 +146,11 @@ final class Characters
             if (place < 0)
                 continue;           // it has come before
             open_ = place ? open_.remove(place) : open_[1 .. $];
+            if (answer.fault.length)
+            {
+                refused(answer);
+                continue;
+            }
             final switch (answer.request.kind)
             {
             case Request.Kind.run:
@@ -171,7 +179,6 @@ final class Characters
             }
         }
         watch.look(open_.length, open_.length ? ageOf(open_[0]) : 0);
-        away = null;
         if (storage == Storage.away)
             here ~= withoutAnswer();
         return here;
@@ -193,6 +200,19 @@ final class Characters
             (isHere ? here : away) ~= request.request.account;
         }
         return here;
+    }
+
+    /// Asking again would not help. Whoever waits for it is turned away.
+    private void refused(const ref Answer answer)
+    {
+        const request = &answer.request;
+        log.error!"the database refused request %s, %s: %s"(request.number, request.kind == Request.Kind.run ? "a number for this start" : lossOf(*request), answer.fault);
+        auto one = request.kind == Request.Kind.character ? request.account in online : null;
+        if (one && one.asked == request.number)
+        {
+            one.asked = 0;
+            away ~= request.account;
+        }
     }
 
     private double ageOf(const Open one) const
