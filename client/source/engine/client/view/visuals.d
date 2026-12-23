@@ -268,8 +268,6 @@ final class Visuals
     void triggered(const SpellTriggered proc, const World world)
     {
         const row = tables.find(proc.spell);
-        if (!row.id)
-            return;
         missiles ~= swarmOf(world, CastLaunched(proc.caster, proc.spell, proc.target), tables);
         if (row.launch && !tables.kit(row.launch).swingMs)
             start(row.launch, proc.caster, proc.target ? proc.target : proc.caster);
