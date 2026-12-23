@@ -2856,7 +2856,7 @@ name = noVow
 kind = text
 point = center
 style = card
-text = Swear a vow. It counts in every fight until you swear another
+text = Swear a vow. It counts in every fight until you swear another.
 
 [entranceWords_played]
 screen = entranceWords

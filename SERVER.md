@@ -118,8 +118,7 @@ first area with the entry `login`, goes to the first with `queue` when enough ha
 `gate` and `challenge` are words in the rows so far: nothing opens such an area yet. An area ends when its mode says so (GAMEPLAY.md, `match_modes`); one behind a gate may have no mode.
 An area that ends takes no step until everybody is there or `loadMs` have passed, and then for `startMs` more. Commands before that are dropped. If its mode has rounds, there are no `startMs`: the break before the first
 round is the countdown, and the steps run in it. In the first step of each later break, after the pause, everybody is told everything anew, from `EnterArea` on, as if they had come back. The client has the place already and answers `AreaReady` without loading. If the match ends in that very step they are told the step too, since no other follows.
-`MatchState` says which round it is, from which tick it counts, how many each side has won and, in a break, how long it still lasts (0 in the pause before it). `Offer` tells a player alone what they can choose from a row with
-`offers`, in every kind of match: when it changes, and whenever they enter. Nothing on offer means that the row is closed. Whoever has sought for `aloneMs` gets `Computers` in
+`MatchState` says which round it is, from which tick it counts, how many each side has won and, in a break, how long it still lasts (0 in the pause before it). Whoever has sought for `aloneMs` gets `Computers` in
 the empty places: they use `game.mind` on the server's own world, and give commands like anybody else. `game.minds` and `game.partner` choose their mind and their enemy, as in Studio.
 The boss rows are loaded and checked at the start. Only classes that a player may choose become opponents.
 People whom nobody plays are units of the area like all others and get their commands from `game.people`. They may be on any side, also in an area that ends, and it does not wait for them. `count` leaves them out. `Talk` is answered from rows, after the distance is checked again.
@@ -277,6 +276,8 @@ The page is [PLANS §31](docs/PLANS.md#31-page-batch-1-saving-agreed-on-23-decem
 - **Limits:** a statement 5 s, a lock 2 s, and 10 s for a transaction in which nothing happens. PostgreSQL 16 has no limit for a whole transaction; 17 has.
   A line that goes silent without closing says nothing of these, so we count too, on local sockets and TCP alike: 5 s to connect (`connectMs`) and 7 s for an answer (`answerMs`, `store.database`). Then the connection counts as lost.
   Libpq is called without waiting for that. Only its search for the name of a host has no limit: give an address (`hostaddr`).
+- **The vow** of a character is a column (`0003_vows.sql`). `ChooseTalent` with a vow may come from the choice of the character on. `Whereabouts` gives it to `Characters`, which remembers it at once and saves it without anybody waiting, as with the class.
+  At the choice `Characters` is sent again, with the new one. In a place the unit hears it too, and decides when it counts (GAMEPLAY.md, "Vows"). Every seat is made with the vow that the character has then. Computers bring one by dice of their own.
 - **Backups by hand:** `server/schema/backup.sh FILE`, and `restore.sh FILE NAME`, which makes a new database and touches no other.
 
 Not built: a pool of connections, a timer for backups, item transactions, epochs for each character.

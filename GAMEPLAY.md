@@ -527,27 +527,28 @@ What a talent does is effects and procs like any other passive; there is no code
 ## Rounds (ours)
 
 `game.rounds`. A mode with `roundsToWin` is won by the first side with so many rounds, and `breakMs` come before each one, also the first. After one in which somebody fell `pauseMs` come before that. Without the columns a match is one fight. So is
-one with a creature in it. The set `free` has 2 rounds, 15 s and a pause of 2 s on WoW's `elimination`; the set `wow` has none.
+one with a creature in it. The set `free` has 2 rounds, 8 s and a pause of 2 s on WoW's `elimination`; the set `wow` has none.
 
-- **The pause** (the user, 23 December 2026). The step of the blow decides the round, and casts stop in it. After that nobody acts, nothing hurts and nothing is on offer. Bodies only come to rest: whoever was
+- **The pause** (the user, 23 December 2026). The step of the blow decides the round, and casts stop in it. After that nobody acts and nothing hurts. Bodies only come to rest: whoever was
   in the air lands. The blow that decides the match has no pause, and neither has a round that somebody wins because all others have left (ours): there is no death to see.
 - **The break** is steps like all others, but only `ChooseTalent` counts in them. The first of them puts everybody back where they first stood. As
-  `World.restore`, but also cooldowns, stored uses, locks and `hasFought` begin anew, and nothing is left on the ground or in the air. Talents and what was `given` stay.
+  `World.restore`, but also cooldowns, stored uses and locks begin anew, and nothing is left on the ground or in the air. Talents and what was `given` stay.
 - **Counted from the beginning of each round:** dampening and `laterMs`. **Counted from the first and running on in the breaks:** when the rows of talents open.
-- **If all fall in one step** nobody has the round, and it is played again without a new offer.
+- **If all fall in one step** nobody has the round, and it is played again.
 - **`limitMs`** runs from the first step, also in the pauses and breaks. When it is over the match is, at once, and whoever has won most rounds wins it. If two sides have as many, nobody does (the user, 23 December 2026).
-- **The offer.** A row with `offers` and `moment = eachRound` is dealt in the first step of a break: one order of its talents for everybody, and each unit gets the first `offers` of them that it may
-  take and does not have (`Unit.offered`). So both sides see the same, but for what one of them has. The dice are `World.dealer`'s, from the match's seed, and nothing else uses them. The choice changes
-  (one card for another, or `ChooseTalent` with none, which takes it back) until the round begins and is then in force beside those of earlier rounds. None is none. In a match without rounds such a row is an ordinary one.
 
 ## Vows (ours)
 
-A vow is a talent in a row with `beforeFighting`: it may stay empty, and it closes for a unit when its first ability or cast begins, or at the first fight that somebody draws it into (`Unit.hasFought`).
-A talent without a class is for every class. With `laterMs` and `laterSpell` its passive is another one from that moment of the round on, and from then on it can no longer be chosen.
-Where there are rounds, vows are dealt, and a unit can hold one for each. Percentages of several multiply, but those on a cooldown are added up first.
+A vow is a talent in a row with `moment = inCalm` (the user, 23 December 2026). It belongs to the character, not to the match: `spawn` is told which one somebody brings, and it is in force from the first step.
+There is one, never two. A vow is a passive for every class, and its row does not open later (`rulecheck`).
 
-- **Aura `forbids`:** spells with its tags fail with `forbidden`. **`paysHealth`:** each use of a spell with a cooldown or stored uses costs so many percent of all health.
-  It is no damage: nothing absorbs it, it gives no Strain, and the last point of health stays. Going back to a place belongs to the same use. **`revealed`:** enemies are told this unit's cooldowns (`OpenCooldowns`), as long as they can see it. Locked schools are not told.
+- **Swearing another** is `ChooseTalent` too. In a place without a mode, out of combat and alive, the new one takes the place of the old in the next step. In a fight it waits until the fight is over. In a match it stays a plan
+  to the end, so the enemy never meets another vow than the one whose mark they saw, and the next match begins with it.
+- **`laterMs` and `laterSpell`:** the passive becomes another one that long after the round began. Without rounds it counts from the first moment of the fight (`Unit.fightBegan`), and goes back when that is over.
+- Percentages of several sources multiply, but those on a cooldown are added up first.
+
+- **Aura `forbids`:** spells with its tags fail with `forbidden`. **`paysHealth`:** each use of a lit button costs so many percent of all health. **`modLitPercent`:** what a lit button does counts so many percent more. Lit is a spell that stands in for another because of an aura with charges.
+  It is no damage: nothing absorbs it, it gives no Strain, and the last point of health stays. **`revealed`:** enemies are told this unit's cooldowns (`OpenCooldowns`), as long as they can see it. Locked schools are not told.
 - A cooldown modifier without `affects` counts for every spell and also shortens the time to the next stored use. Only cooldowns may be modified so.
 - **`dampening`** (after WoW's Dampening): from `afterMs` of a match or a round on, everybody alive gets its spell every `everyMs`. It stacks, and its `modHealingTakenPercent` makes less of all health that comes back and of new shields. Not in a match with a creature in it (the user, 23 December 2026).
 

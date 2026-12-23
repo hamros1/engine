@@ -1993,6 +1993,14 @@ Duels are 2 to 7 s shorter: 17 to 28 s without a healer. **Watch that.** The two
 
 Standing takes the place of Rooted, and Empty is new. Unturned, the pairs of vows and the choice between rounds are dropped. The three extensions on the branch `vows` wait for a page of their own.
 
+**B is built, to be played.** Chosen while building:
+- In a match a new vow is a plan for the next one. In a fight elsewhere it waits for the end of that fight.
+- **Late** counts from the first blow where there are no rounds, and begins again with the next fight. The mark of somebody else's Late does not change in such a fight: their client is not told when it began.
+- **Blood** is paid when a lit button is used, and the 40% are on all that this button does, its healing too.
+- **Empty** forbids what has the new tag `ultimate`: one button of each of the ten specs. It also halves silences, since stuns, roots, slows and silences share one number (`holdResist`). Its 15% are added to what the class already has.
+- A computer player brings one of the five by dice. In Studio alone the vow counts after R.
+- The message `Offer`, the cards, their keys and the dice for them are gone. A new column `vow` in the database, and one more field in `CharacterRow`.
+
 ### C. Pictures on both sides of the body
 
 | Spec | What stands there | It fills with |
