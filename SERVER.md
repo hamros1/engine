@@ -203,8 +203,8 @@ thing. If a tick still overruns, the area lowers detail, then refuses entry. It 
 **Built** (`server.characters`), in memory only: the number of an account by its name, and its character. `Records` takes a request and gives the answer in a later step, also from
 memory. There is no call that waits. The gate says `Welcome` when it has the account's number. Then the person is *being loaded*: in no new area, but a unit that waits for them goes on
 waiting. The newest login counts, and answers to older ones are ignored. Whoever is gone when the answer comes never appears.
-`Whereabouts` tells `characters` once how each area ended: (run, area), the outcome and who took part. What follows from it is for `characters` to say. So far a match adds one to the number that
-each of them has played. That change leaves a receipt for (run, area) and account, so the same change sent again writes nothing, and an answer that comes twice counts once.
+`Whereabouts` tells `characters` once how each area ended: (run, area), the outcome and who took part. One that everybody left and that is thrown away is not told. What follows from it is for `characters` to say. So far a match adds one to the number that
+each of them has played. That change leaves a receipt for (run, area) and account, so the same change sent again writes nothing, and an answer that comes twice counts once. In memory the receipts are kept until the server stops.
 What somebody has played *since they came*, which is what people in the village ask, is that number less what it was when they came.
 
 | Data | When it is safe | On a crash you lose |

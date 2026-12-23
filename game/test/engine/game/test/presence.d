@@ -207,6 +207,19 @@ private GameEvent[] steps(World world, int count) @safe
     assert(world.unit(who).auras.length == world.unit(first).auras.length + 2);
 }
 
+@safe unittest // Given twice, or given what the class has already: once
+{
+    auto world = withBystanders(baseline(), mage, rogue, 20);
+    const malice = spell("malice");
+    size_t count(UnitId who) => world.unit(who).auras.filter!(aura => aura.spell == malice).array.length;
+    const place = Body(Vec3(0, 100, 0), 0);
+    const one = world.spawn(mage, 80, 0, place, [malice, malice]), other = world.spawn(rogue, 80, 0, place, [malice]);
+    assert(count(one) == 1 && count(other) == 1);
+    world.restore(one, place, [malice, malice]);
+    world.restore(other, place, [malice]);
+    assert(count(one) == 1 && count(other) == 1);
+}
+
 @safe unittest // In force before the health is filled. No passive in the rows changes health, so Malice gives 1,000 of it here instead of its 5%
 {
     auto tables = baseline();

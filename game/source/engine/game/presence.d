@@ -63,13 +63,18 @@ private void begin(World world, ref Unit unit, Body body_)
 {
     unit.body_ = body_;
     addPassives(world, unit);
+    void addOnce(SpellId spell)         // the class, a talent and whoever gives may name the same one
+    {
+        if (!unit.auras.canFind!((ref const aura) => aura.spell == spell))
+            addPassive(world.rules, unit, spell, world.lastAuraId);
+    }
     foreach (spell; unit.given)
-        addPassive(world.rules, unit, spell, world.lastAuraId);
+        addOnce(spell);
     foreach (id; unit.talents)
     {
         const spell = spellOf(world.rules, id, world.now);
         if (world.rules.isPassive(spell))
-            addPassive(world.rules, unit, spell, world.lastAuraId);
+            addOnce(spell);
     }
     refreshStats(world.rules, unit);
     unit.health = cast(int) unit.stat(Stat.maxHealth);
