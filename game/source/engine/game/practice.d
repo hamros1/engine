@@ -20,7 +20,7 @@ import engine.game.mind : Mind;
 import engine.game.sight : isSmoked;
 import engine.game.space : canSee, distance, limitsOf, mayAttack, mayHelp;
 import engine.game.step : ChooseTalent, Command, StopCasting, UseSpell;
-import engine.game.talents : isFor;
+import engine.game.talents : ChoiceFailure, isFor, whyNotChoose;
 import engine.game.unit : Unit, UnitId;
 import engine.game.world : World;
 import std.algorithm : any, canFind, filter, max, min;
@@ -139,7 +139,7 @@ final class Practice : Mind
             if (!options.length)
                 continue;
             const pick = dice.below(cast(uint) options.length + row.beforeFighting);      // what may stay empty sometimes does
-            if (pick < options.length)
+            if (pick < options.length && whyNotChoose(world, unit, options[pick].id) == ChoiceFailure.none)
                 choices ~= Command(unit.id, typeof(Command.action)(ChooseTalent(options[pick].id)));
         }
         return choices;
