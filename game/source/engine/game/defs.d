@@ -6,6 +6,7 @@ import engine.core.ids : Id;
 import engine.core.table : Key, MaxLength, Numbered, Optional, Ref, Table;
 public import engine.game.creaturedefs;
 public import engine.game.statdefs;
+public import engine.game.talentdefs;
 public import engine.game.zonedefs;
 
 alias ClassId = Id!"class";
@@ -369,25 +370,6 @@ enum ProcOn : ubyte { spell, mainHand, offHand, periodic, broken, expired, full 
     @Ref!ClassDef ClassId class_;
     @Ref!SpellDef SpellId spell;
     ubyte level = 1;
-}
-
-/// Ours. The rows open one after the other, for everybody at the same time.
-@Table("talent_rows") struct TalentRowDef
-{
-    @Key TalentRowId id;
-    uint opensMs;               /// after the match began
-    bool beforeFighting;        /// may stay empty, and closes for a unit once that has fought or used an ability
-}
-
-/// A spell that a unit has only when its player chose it. One in each row. A passive works at once, and any other gets a button.
-@Table("talents") struct TalentDef
-{
-    @Key TalentId id;
-    @Optional @Ref!ClassDef ClassId class_;     /// none: every class can choose it
-    @Ref!TalentRowDef TalentRowId row;
-    @Ref!SpellDef SpellId spell;
-    uint laterMs;               /// this long after the match began laterSpell takes the place of spell. Both are passive
-    @Optional @Ref!SpellDef SpellId laterSpell;
 }
 
 /// One row: the numbers that are constants in WoW's code.
