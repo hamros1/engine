@@ -68,14 +68,14 @@ package final class Clicking
         if (began != spot)
             return true;
         if (spot.kind == Spot.Kind.button)
-            play.press(spot.slot, play.actions.wantsFocus);
+            play.press(spot.slot);
         else if (spot.kind == Spot.Kind.option)
             play.presentation.hud.choose(spot.slot);
         else if (spot.kind == Spot.Kind.entry)
         {
             const entry = play.presentation.hud.book.at(spot.slot);
             if (entry && entry.movable)
-                play.use(SpellId(entry.spell), play.actions.wantsFocus);
+                play.use(SpellId(entry.spell));
         }
         else if (spot.kind == Spot.Kind.talent)
             wish(spot.slot);

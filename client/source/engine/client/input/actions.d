@@ -18,14 +18,7 @@ struct Actions
     bool known;                     /// the press belongs to a command
     bool toggle, press, next, back, attack, directional, focus, book, talents;
     size_t member;                  /// of one's own side, from 1, to select
-    bool atFocus;                   /// the ability goes to the focus
     size_t slot;
-
-    /// Control beside a click or a key of an ability, unless the combination itself is a key.
-    bool wantsFocus(ubyte used = 0) const
-    {
-        return (modifiers & ~used & Modifier.control) != 0;
-    }
 
     bool holds(Modifier modifier) const
     {
@@ -45,7 +38,7 @@ struct Actions
     /// Forgets the last event. Whoever takes the event itself calls only this.
     void hear(const InputEvent event)
     {
-        known = toggle = press = next = back = attack = directional = focus = atFocus = book = talents = false;
+        known = toggle = press = next = back = attack = directional = focus = book = talents = false;
         member = 0;
         if (event.kind == InputEvent.Kind.focusLost)
         {
@@ -88,7 +81,6 @@ struct Actions
         case Doing.slot:
             press = true;
             slot = command.slot - 1;
-            atFocus = wantsFocus(used);
             break;
         case Doing.directional: directional = true; break;
         case Doing.next: next = true; break;
@@ -138,21 +130,21 @@ version (unittest)
     }
 }
 
-unittest // Control means the focus, unless control and the key are a key of their own.
+unittest // Control means nothing by itself, unless control and the key are a key of their own.
 {
     auto actions = sample;
     send(actions, Key.digit1);
-    assert(actions.press && actions.slot == 0 && !actions.atFocus);
+    assert(actions.press && actions.slot == 0);
     send(actions, Key.leftControl);
     assert(!actions.press && !actions.known);
     send(actions, Key.digit1);
-    assert(actions.press && actions.slot == 0 && actions.atFocus);
+    assert(actions.press && actions.slot == 0);
     actions.bindings.bind(1, 0, Chord(Key.digit1, MouseButton.none, Modifier.control));
     send(actions, Key.digit1);
-    assert(actions.press && actions.slot == 1 && !actions.atFocus);
+    assert(actions.press && actions.slot == 1);
     send(actions, Key.leftControl, false);
     send(actions, Key.digit1);
-    assert(actions.slot == 0 && !actions.atFocus);
+    assert(actions.slot == 0);
 }
 
 unittest // A key ends what it began, although shift came to it or it has another command by now. Two keys can hold the same.

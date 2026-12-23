@@ -3,151 +3,151 @@
 [living_weapon_slash]
 spell = living_weapon_slash
 title = Slash
-picture = quick-slash-bone.rgba
+picture = ink-slash.rgba
 
 [living_weapon_rend]
 spell = living_weapon_rend
 title = Rend
-picture = ragged-wound-bone.rgba
+picture = ink-rend.rgba
 border = debuffPlain
 
 [living_weapon_impale]
 spell = living_weapon_impale
 title = Impale
-picture = bloody-sword-bone.rgba
+picture = ink-impale.rgba
 
 [living_weapon_lash]
 spell = living_weapon_lash
 title = Lash
-picture = whiplash-bone.rgba
+picture = ink-lash.rgba
 importance = 4
 
 [living_weapon_shard]
 spell = living_weapon_shard
 title = Shard
-picture = frozen-arrow-blue.rgba
+picture = ink-shard.rgba
 
 [living_weapon_infest]
 spell = living_weapon_infest
 title = Infest
-picture = infested-mass-blue.rgba
+picture = ink-infest.rgba
 
 [living_weapon_beam]
 spell = living_weapon_beam
 title = Beam
-picture = embrassed-energy-blue.rgba
+picture = ink-beam.rgba
 
 [living_weapon_burst]
 spell = living_weapon_burst
 title = Burst
-picture = spiky-explosion-blue.rgba
+picture = ink-burst.rgba
 
 [living_weapon_pin]
 spell = living_weapon_pin
 title = Pin
-picture = crystal-growth-blue.rgba
+picture = ink-pin.rgba
 importance = 5
 tracked = setup
 
 [living_weapon_harden]
 spell = living_weapon_harden
 title = Harden
-picture = bolt-shield-grey.rgba
+picture = ink-harden.rgba
 importance = 3
 tracked = shield
 
 [living_weapon_caster_stacks]
 spell = living_weapon_caster_stacks
 title = Beam
-picture = embrassed-energy-blue.rgba
+picture = ink-beam.rgba
 
 [living_weapon_melee_lunge]
 spell = living_weapon_melee_lunge
 title = Lunge
-picture = sprint.rgba
+picture = ink-lunge.rgba
 
 [living_weapon_caster_lunge]
 spell = living_weapon_caster_lunge
 title = Lunge
-picture = sprint.rgba
+picture = ink-crystal-lunge.rgba
 
 [living_weapon_dash]
 spell = living_weapon_dash
 title = Dash
-picture = sprint.rgba
+picture = ink-dash.rgba
 
 [living_weapon_overgrowth]
 spell = living_weapon_overgrowth
 title = Overgrowth
-picture = crossed-swords.rgba
+picture = ink-overgrowth.rgba
 importance = 2
 
 [living_weapon_open_core]
 spell = living_weapon_open_core
 title = Open Core
-picture = embrassed-energy-blue.rgba
+picture = ink-open-core.rgba
 
 [living_weapon_wall_hit]
 spell = living_weapon_wall_hit
 title = Slammed
-picture = knocked-out-stars.rgba
+picture = ink-slammed.rgba
 importance = 5
 
 [living_weapon_grab]
 spell = living_weapon_grab
 title = Overgrowth
-picture = crossed-swords.rgba
+picture = ink-overgrowth.rgba
 
 [living_weapon_piece]
 spell = living_weapon_piece
 title = Piece of armour
-picture = shield-reflect.rgba
+picture = ink-piece.rgba
 
 # Talents
 
 [living_weapon_twin_lunge]
 spell = living_weapon_twin_lunge
 title = Twin Lunge
-picture = sprint.rgba
+picture = ink-twin-lunge.rgba
 
 [living_weapon_hungry_beam]
 spell = living_weapon_hungry_beam
 title = Hungry Beam
-picture = infested-mass-blue.rgba
+picture = ink-hungry-beam.rgba
 
 [living_weapon_steady_armour]
 spell = living_weapon_steady_armour
 title = Steady Armour
-picture = bolt-shield.rgba
+picture = ink-steady-armour.rgba
 
 [living_weapon_rooting_burst]
 spell = living_weapon_rooting_burst
 title = Rooting Burst
-picture = crystal-growth-blue.rgba
+picture = ink-rooting-burst.rgba
 
 [living_weapon_burst_root]
 spell = living_weapon_burst_root
 title = Rooted
-picture = crystal-growth-blue.rgba
+picture = ink-rooting-burst.rgba
 border = debuffMagic
 importance = 4
 
 [living_weapon_tether]
 spell = living_weapon_tether
 title = Tether
-picture = spiked-tentacle-blue.rgba
+picture = ink-tether.rgba
 border = debuffMagic
 importance = 2
 
 [living_weapon_tether_snap]
 spell = living_weapon_tether_snap
 title = Tether snaps
-picture = spiked-tentacle-blue.rgba
+picture = ink-tether-snaps.rgba
 
 [living_weapon_break_free]
 spell = living_weapon_break_free
 title = Break Free
-picture = fulguro-punch-bone.rgba
+picture = ink-break-free.rgba
 tracked = wayOut
 
 [machine_strike]
@@ -231,44 +231,44 @@ picture = speedometer-amber.rgba
 [living_weapon_graft]
 spell = living_weapon_graft
 title = Graft
-picture = stitched-wound-mint.rgba
+picture = ink-graft.rgba
 
 [living_weapon_thread]
 spell = living_weapon_thread
 title = Thread
-picture = sewing-needle-mint.rgba
+picture = ink-thread.rgba
 
 [living_weapon_cocoon]
 spell = living_weapon_cocoon
 title = Cocoon
-picture = spiral-bloom-mint.rgba
+picture = ink-cocoon.rgba
 importance = 3
 
 [living_weapon_cocoon_heal]
 spell = living_weapon_cocoon_heal
 title = Cocoon
-picture = spiral-bloom-mint.rgba
+picture = ink-cocoon.rgba
 
 [living_weapon_armour_gift]
 spell = living_weapon_armour_gift
 title = Give Armour
-picture = shield-echoes-mint.rgba
+picture = ink-give-armour.rgba
 
 [living_weapon_given_armour]
 spell = living_weapon_given_armour
 title = Given Armour
-picture = shield-echoes-mint.rgba
+picture = ink-give-armour.rgba
 importance = 3
 
 [living_weapon_healer_lunge]
 spell = living_weapon_healer_lunge
 title = Lunge
-picture = sprint-mint.rgba
+picture = ink-vine-lunge.rgba
 
 [living_weapon_overflow]
 spell = living_weapon_overflow
 title = Overflow
-picture = beams-aura-mint.rgba
+picture = ink-overflow.rgba
 
 [machine_wire]
 spell = machine_wire
@@ -569,7 +569,7 @@ importance = 3
 [living_weapon_count]
 spell = living_weapon_count
 title = Third blow
-picture = triple-scratches-bone.rgba
+picture = ink-third-blow.rgba
 
 [machine_count]
 spell = machine_count
@@ -584,7 +584,7 @@ picture = spiral-thrust-hex.rgba
 [living_weapon_frenzy]
 spell = living_weapon_frenzy
 title = Frenzy
-picture = shining-claw-bone.rgba
+picture = ink-frenzy.rgba
 importance = 2
 
 [machine_second_engine]
@@ -626,7 +626,7 @@ picture = bleeding-wound.rgba
 [living_weapon_stored_blows]
 spell = living_weapon_stored_blows
 title = Stored Blows
-picture = shield-reflect.rgba
+picture = ink-stored-blows.rgba
 importance = 2
 
 [machine_shell]
@@ -643,7 +643,7 @@ importance = 2
 [living_weapon_lash_fed]
 spell = living_weapon_lash_fed
 title = Fed
-picture = whiplash-bone.rgba
+picture = ink-lash-fed.rgba
 importance = 2
 
 [machine_overdrive_spent]
@@ -766,111 +766,111 @@ warning = down
 [living_weapon_change_shape]
 spell = living_weapon_change_shape
 title = Change Shape
-picture = dna1-bone.rgba
+picture = ink-change-shape.rgba
 
 [living_weapon_whip]
 spell = living_weapon_whip
 title = Whip
-picture = whip-bone.rgba
+picture = ink-whip.rgba
 
 [living_weapon_drill]
 spell = living_weapon_drill
 title = Drill
-picture = drill-bone.rgba
+picture = ink-drill.rgba
 
 [living_weapon_surprise]
 spell = living_weapon_surprise
 title = Surprise
-picture = sunken-eye-bone.rgba
+picture = ink-surprise.rgba
 importance = 4
 
 [living_weapon_crack]
 spell = living_weapon_crack
 title = Crack
-picture = wave-crest-bone.rgba
+picture = ink-crack.rgba
 
 [living_weapon_grind]
 spell = living_weapon_grind
 title = Grind
-picture = spinning-blades-bone.rgba
+picture = ink-grind.rgba
 
 [living_weapon_grind_bite]
 spell = living_weapon_grind_bite
 title = Grind
-picture = spinning-blades-bone.rgba
+picture = ink-grind.rgba
 
 [living_weapon_haul]
 spell = living_weapon_haul
 title = Haul
-picture = meat-hook-bone.rgba
+picture = ink-haul.rgba
 
 [living_weapon_rupture]
 spell = living_weapon_rupture
 title = Rupture
-picture = splash-bone.rgba
+picture = ink-rupture.rgba
 
 [living_weapon_reap]
 spell = living_weapon_reap
 title = Reap
-picture = scythe-bone.rgba
+picture = ink-reap.rgba
 
 [living_weapon_bore]
 spell = living_weapon_bore
 title = Bore
-picture = thorned-arrow-bone.rgba
+picture = ink-bore.rgba
 
 [living_weapon_bone_forest]
 spell = living_weapon_bone_forest
 title = Bone Forest
-picture = spears-bone.rgba
+picture = ink-bone-forest.rgba
 importance = 2
 tracked = setup
 
 [living_weapon_bone_hit]
 spell = living_weapon_bone_hit
 title = Bone Forest
-picture = spears-bone.rgba
+picture = ink-bone-forest.rgba
 
 [living_weapon_bone_step]
 spell = living_weapon_bone_step
 title = Step Out
-picture = shadow-follower-bone.rgba
+picture = ink-bone-step.rgba
 
 [living_weapon_shed_skin]
 spell = living_weapon_shed_skin
 title = Shed Skin
-picture = snake-bone.rgba
+picture = ink-shed-skin.rgba
 importance = 3
 
 [living_weapon_last_bite]
 spell = living_weapon_last_bite
 title = Last Bite
-picture = sharp-lips-bone.rgba
+picture = ink-last-bite.rgba
 
 [living_weapon_flying_cuts]
 spell = living_weapon_flying_cuts
 title = Flying Cuts
-picture = thrown-daggers-bone.rgba
+picture = ink-flying-cuts.rgba
 
 [living_weapon_open_vein]
 spell = living_weapon_open_vein
 title = Open Vein
-picture = bleeding-wound-bone.rgba
+picture = ink-open-vein.rgba
 
 [living_weapon_thorns]
 spell = living_weapon_thorns
 title = Thorns
-picture = spiked-armor-bone.rgba
+picture = ink-thorns.rgba
 
 [living_weapon_thorns_hit]
 spell = living_weapon_thorns_hit
 title = Thorns
-picture = spiked-armor-bone.rgba
+picture = ink-thorns.rgba
 
 [living_weapon_half_monster]
 spell = living_weapon_half_monster
 title = Half Monster
-picture = werewolf-bone.rgba
+picture = ink-half-monster.rgba
 importance = 3
 
 [curse_decoy]
@@ -1091,17 +1091,17 @@ importance = 1
 [living_weapon_split_off]
 spell = living_weapon_split_off
 title = Split Off
-picture = evil-minion-blue.rgba
+picture = ink-split-off.rgba
 
 [living_weapon_split_shard]
 spell = living_weapon_split_shard
 title = Split Off
-picture = evil-minion-blue.rgba
+picture = ink-split-off.rgba
 
 [living_weapon_burrow]
 spell = living_weapon_burrow
 title = Burrow
-picture = shadow-follower-blue.rgba
+picture = ink-burrow.rgba
 tracked = wayOut
 
 [curse_beast]
@@ -1160,27 +1160,27 @@ importance = 2
 [living_weapon_offered_arm]
 spell = living_weapon_offered_arm
 title = Offered Arm
-picture = cut-palm-mint.rgba
+picture = ink-offered-arm.rgba
 
 [living_weapon_feeding_shard]
 spell = living_weapon_feeding_shard
 title = Feeding Shard
-picture = snake-bite-mint.rgba
+picture = ink-feeding-shard.rgba
 
 [living_weapon_feeding_shot]
 spell = living_weapon_feeding_shot
 title = Shard
-picture = snake-bite-mint.rgba
+picture = ink-feeding-shard.rgba
 
 [living_weapon_second_heart]
 spell = living_weapon_second_heart
 title = Second Heart
-picture = bleeding-heart-mint.rgba
+picture = ink-second-heart.rgba
 
 [living_weapon_heart_beat]
 spell = living_weapon_heart_beat
 title = Second Heart
-picture = bleeding-heart-mint.rgba
+picture = ink-second-heart.rgba
 
 [psychic_reject]
 spell = psychic_reject
