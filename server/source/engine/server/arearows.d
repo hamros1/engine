@@ -53,7 +53,7 @@ struct AreaPlan
     AreaKindDef kind;
     const CollisionMap map;
     const(Body)[] starts;
-    const(PersonPlan)[] people;             /// only where nobody can win
+    const(PersonPlan)[] people;
 
     /// Null, or what is wrong with the rows.
     string problem() const @safe
@@ -62,8 +62,6 @@ struct AreaPlan
             return text("area ", area.id.value, kind.ends ? " needs a mode, since its kind ends" : " has a mode, but its kind never ends");
         if (kind.startMs > ushort.max)
             return text("area kind ", kind.id.value, ": startMs is too long for its message");
-        if (kind.ends && people.length)
-            return text("area ", area.id.value, " has people in it, but its kind ends");
         foreach (ref person; people)
             if (!person.stops.length)
                 return text("the person ", person.def.id.value, " has no stop");

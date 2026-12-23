@@ -1,7 +1,6 @@
 /// The boss that learns, played by the computer from its rows, against people who are played by the computer too.
 module engine.apps.studio.test.encounter;
 
-import engine.apps.studio.minds : mindOf;
 import engine.apps.studio.tables : LookTables;
 import engine.apps.studio.test.creature : around;
 import engine.apps.studio.test.livingweapon : duel, order, play, use;
@@ -13,6 +12,7 @@ import engine.game.auras : hasAura;
 import engine.game.defs;
 import engine.game.events;
 import engine.game.launch : trigger;
+import engine.game.minds : mindOf;
 import engine.game.partner : Partner;
 import engine.game.space : isClear;
 import engine.game.step;

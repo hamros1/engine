@@ -8,6 +8,7 @@ import engine.core.time : fromMs, Ticks, ticksPerSecond, toMs;
 import engine.game.collision : CollisionMap;
 import engine.game.defs : ClassId, MapId, ModeId, SpellId, TalentId;
 import engine.game.mind : Mind;
+import engine.game.partner : Aim;
 import engine.game.rules : Rules;
 import engine.game.step : CancelAuraAction = CancelAura, ChooseTalentAction = ChooseTalent, Command, StartAttack, step, StopAttack, StopCastingAction = StopCasting, UseSpell;
 import engine.game.unit : Body, place, UnitId, WaitingStop;
@@ -79,16 +80,16 @@ final class Area
     void add(const(PersonPlan)* person)
     {
         const def = &person.def;
-        const who = world.spawn(def.class_, def.level, 0, person.stops[0]);
-        score.enlist(0);
-        observing.settle(who, Seat(def.name, def.class_, def.level, 0, person.stops[0]), UnitKind.creature);
+        const who = world.spawn(def.class_, def.level, person.side, person.stops[0]);
+        score.enlist(person.side);
+        observing.settle(who, Seat(def.name, def.class_, def.level, person.side, person.stops[0]), UnitKind.creature);
         people.add(who, person);
     }
 
-    /// This seat is a computer's.
-    void seat(UnitId who, Mind mind)
+    /// This seat is a computer's. The ward is the one whom it goes for with the aim of that name.
+    void seat(UnitId who, Mind mind, Aim aim = Aim.nearest, UnitId ward = UnitId.init)
     {
-        computers.add(who, mind);
+        computers.add(who, mind, aim, ward);
     }
 
     /// For good. Everybody who knows this unit is told at once.
@@ -237,7 +238,7 @@ final class Area
     {
         if (!world.mode || world.now.number)
             return true;
-        bool here(size_t i) { return computers.plays(world.units[i].id) || (kind.startMs ? observing.players[i].ready : observing.players[i].present); }
+        bool here(size_t i) { return computers.plays(world.units[i].id) || people.plays(world.units[i].id) || (kind.startMs ? observing.players[i].ready : observing.players[i].present); }
         const all = iota(observing.players.length).all!(i => here(i));
         if (!kind.startMs)
             return all;

@@ -3,8 +3,8 @@ module engine.apps.studio.main;
 
 import engine.apps.studio.atlas : Atlas;
 import engine.apps.studio.fight : Fight;
-import engine.apps.studio.minds : mindOf;
 import engine.game.mind : Mind;
+import engine.game.minds : mindOf;
 import engine.apps.studio.online : localServer;
 import engine.client.online : Online;
 import engine.apps.studio.png : toPng;

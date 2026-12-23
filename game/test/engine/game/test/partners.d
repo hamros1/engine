@@ -1,0 +1,84 @@
+/// Whom a unit fights that the computer plays.
+module engine.game.test.partners;
+
+import engine.core.math : Vec3;
+import engine.game.mind : Mind;
+import engine.game.partner : Aim, Partner;
+import engine.game.rules : Rules;
+import engine.game.step : CancelAura, Command;
+import engine.game.test.support;
+import engine.game.unit : Body, UnitId;
+import engine.game.world : World;
+
+private enum third = UnitId(3);
+
+/// Only remembers against whom it was asked to fight.
+private final class Watcher : Mind
+{
+    UnitId enemy;
+
+    void check(const Rules) const {}
+    void reset() {}
+    Command[] think(const World, UnitId, UnitId enemy, bool)
+    {
+        this.enemy = enemy;
+        return null;
+    }
+}
+
+/// The unit stands at 0, its first enemy at so many yards to one side, and the second at so many to the other.
+private World between(float one, float other)
+{
+    auto world = duel(withoutLuck, rogue, mage, one);
+    world.spawn(mage, 80, 1, Body(Vec3(-other, 0, 0), 0));
+    return world;
+}
+
+unittest // It keeps its first enemy at 10 yards when another comes to 8 or 5, and changes at under 5, which is less than half as far
+{
+    auto world = between(10, 30);
+    auto mind = new Watcher;
+    auto partner = Partner(true, mind);
+    UnitId at(float other)
+    {
+        world.unit(third).body_.position = Vec3(-other, 0, 0);
+        partner.think(world, first);
+        return mind.enemy;
+    }
+    assert(at(30) == second && at(8) == second && at(5) == second);
+    assert(at(4.9f) == third);
+    assert(at(8) == third && at(19) == third);      // now 10 yards are not less than half of 19
+    assert(at(20.1f) == second);
+}
+
+unittest // Nobody is kept who is dead
+{
+    auto world = between(10, 8);
+    auto mind = new Watcher;
+    auto partner = Partner(true, mind);
+    partner.think(world, first);
+    assert(mind.enemy == third);
+    world.unit(third).alive = false;
+    partner.think(world, first);
+    assert(mind.enemy == second);
+}
+
+unittest // With a ward as its aim it goes past somebody at 2 yards for whoever is at 25. When that one hides or is dead it takes the nearest, and comes back
+{
+    auto world = duel(withoutLuck, mage, rogue, 25);
+    world.spawn(mage, 80, 1, Body(Vec3(-2, 0, 0), 0));
+    auto mind = new Watcher;
+    auto partner = Partner(true, mind, Aim.ward, second);
+    UnitId now()
+    {
+        partner.think(world, first);
+        return mind.enemy;
+    }
+    assert(now == second);
+    play(world, 100, use(second, "stealth"));       // (425 - 400) * 0.3 + 1.5: seen from 9 yards at most
+    assert(now == third);
+    play(world, 100, order(second, CancelAura(spell("stealth"))));
+    assert(now == second);
+    world.unit(second).alive = false;
+    assert(now == third);
+}

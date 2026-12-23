@@ -1,14 +1,13 @@
-/// Computer players who fill the seats of a match that nobody else took.
+/// Units of an area that a mind plays: whoever fills the seats of a match that nobody else took, and creatures.
 module engine.server.computers;
 
 import engine.core.random : Random;
 import engine.game.defs : ClassId;
 import engine.game.mind : Mind;
-import engine.game.space : mayAttack;
+import engine.game.partner : Aim, Partner;
 import engine.game.step : Command;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
-import engine.core.math : length;
 import std.algorithm : any;
 
 /// A class that a computer can play, and how to get somebody who does.
@@ -23,14 +22,14 @@ package struct Computers
     private static struct Computer
     {
         UnitId unit;
-        Mind mind;
+        Partner partner;
     }
 
     private Computer[] all;
 
-    void add(UnitId unit, Mind mind) @safe
+    void add(UnitId unit, Mind mind, Aim aim, UnitId ward) @safe
     {
-        all ~= Computer(unit, mind);
+        all ~= Computer(unit, Partner(true, mind, aim, ward));
     }
 
     bool plays(UnitId unit) const @safe
@@ -38,25 +37,11 @@ package struct Computers
         return all.any!((ref const one) => one.unit == unit);
     }
 
-    /// Their part of the next step. Each fights the nearest enemy who lives.
+    /// Their part of the next step. Whom each fights is decided as in Studio.
     void command(const World world, ref Command[] commands) @trusted
     {
         foreach (ref one; all)
-        {
-            const self = world.unit(one.unit);
-            UnitId enemy;
-            float nearest = float.infinity;
-            foreach (ref unit; world.units)
-            {
-                const far = length(unit.body_.position - self.body_.position);
-                if (unit.alive && mayAttack(self, unit) && far < nearest)
-                {
-                    nearest = far;
-                    enemy = unit.id;
-                }
-            }
-            if (self.alive && enemy)
-                commands ~= one.mind.think(world, one.unit, enemy, true);
-        }
+            if (world.exists(one.unit))
+                commands ~= one.partner.think(world, one.unit);
     }
 }

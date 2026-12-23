@@ -14,10 +14,15 @@ import engine.game.unit : UnitId;
 import engine.game.world : World;
 import std.math : atan2;
 
+/// Whom it goes for. Ward: for one person, past everybody else, and for the nearest while that one cannot be seen or is dead.
+enum Aim : ubyte { nearest, ward }
+
 struct Partner
 {
     bool fights;                        /// otherwise it only stands there
     Mind mind;
+    Aim aim;
+    UnitId ward;                        /// only for the aim of that name
     private Random random = Random(7);
 
     private UnitId enemy;
@@ -44,7 +49,9 @@ struct Partner
                 near = other.id;
                 gap = distance(*unit, other);
             }
-        if (!enemy || near && (!mayAttack(*unit, world.unit(enemy)) || !canSee(world, *unit, world.unit(enemy)) || 2 * gap < distance(*unit, world.unit(enemy))))
+        if (aim == Aim.ward && world.exists(ward) && mayAttack(*unit, world.unit(ward)) && canSee(world, *unit, world.unit(ward)))
+            enemy = ward;
+        else if (!enemy || near && (!mayAttack(*unit, world.unit(enemy)) || !canSee(world, *unit, world.unit(enemy)) || 2 * gap < distance(*unit, world.unit(enemy))))
             enemy = near;
         if (enemy)
             return think(world, self, enemy);

@@ -15,7 +15,6 @@ import engine.server.gate : GateRules;
 import engine.server.people : PersonPlan;
 import engine.server.test.house;
 import engine.server.test.support;
-import std.algorithm : canFind;
 
 private PersonPlan keeper(float x)
 {
@@ -64,12 +63,27 @@ unittest // They are no player: another kind of unit, nobody counts them, and th
     assert(!said(first).length && !said(second).length);
 }
 
-unittest // A plan with people in a place that ends is refused
+unittest // People may be in a place that ends, and on any side. Nobody waits for them to come, and here the match is won when the one of side 1 falls
 {
     auto rows = areaRows;
-    const plan = AreaPlan(rows.areas[0], rows.kinds[0], flatGround, [Body.init], [keeper(0)]);
-    assert(plan.problem.canFind("people"));
-    assert(!AreaPlan(rows.areas[1], rows.kinds[1], flatGround, [Body.init], [keeper(0)]).problem);
+    rows.kinds[0].startMs = 0;
+    PersonPlan person = keeper(5);
+    person.side = 1;
+    foreach (i; 0 .. 2)
+        assert(!AreaPlan(rows.areas[i], rows.kinds[i], flatGround, [Body.init], [person]).problem);
+    auto area = new Area(rows.kinds[0], new Rules(withoutLuck), flatGround, rows.areas[0].mode, 5, 8, [Seat("Erna", mage, 80, 0, Body(Vec3(0, 0, 0), 0))], 1);
+    area.add(&person);
+    Client one;
+    area.enter(first);
+    area.advance();
+    one.read(area, first);
+    assert(area.now == 1 && !area.isOver && area.state.unit(second).side == 1 && one.units[2].spawned.kind == UnitKind.creature);
+    (cast(World) area.state).unit(second).health = 1;
+    area.receive(first, CastSpell(1, spell("fire_blast"), 2, 0));
+    foreach (_; 0 .. 60)
+        area.advance();
+    one.read(area, first);
+    assert(area.isOver && one.match.phase == MatchPhase.over && one.match.winner == 0 && one.match.deaths == [0, 1]);
 }
 
 unittest // Over the gate, also on a slow line that loses packets: another answer after a match than before it
