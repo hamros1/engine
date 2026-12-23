@@ -50,6 +50,11 @@ private void locate(ref Visual v, const Points owner, const Points other)
         }
         v.placed = true;
     }
+    if (v.row.kind == Kind.cocoon)          // it goes with whom it covers
+    {
+        v.body_[0].feet = owner.feet;
+        v.body_[0].chest = owner.chest;
+    }
     if (v.row.kind == Kind.smoke && v.row.trailLength && (!v.path.length || length(owner.feet - v.path[$ - 1]) > v.row.trailLength))
     {
         v.path ~= owner.feet;
@@ -73,17 +78,18 @@ EffectVertex[] drawEffects(Visuals visuals, const Camera camera)
     {
         if (!aim.kit || visuals.points[i].unseen)
             continue;
+        const target = aim.target && aim.target.value <= visuals.points.length ? &visuals.points[aim.target.value - 1] : null;
         foreach (ref row; visuals.effects)
             if (row.kit == aim.kit && (!row.darkMs || aim.left > row.darkMs))
             {
                 if (row.kind.isMatter)
-                    matter.standing(row, anchor(visuals.points[i], row.point), visuals.points[i].feet, aim.progress, 1, 1, visuals.clock, &visuals.points[i], aim.target ? &visuals.points[aim.target.value - 1] : null);
+                    matter.standing(row, anchor(visuals.points[i], row.point), visuals.points[i].feet, aim.progress, 1, 1, visuals.clock, &visuals.points[i], target);
                 else if (row.kind != Kind.whip)
                     paint.charge(row, visuals.points[i], aim.progress);
-                else if (aim.target)     // a line that creeps to whom it is meant for
+                else if (target)     // a line that creeps to whom it is meant for
                 {
                     const from = anchor(visuals.points[i], row.point);
-                    paint.whip(row, from, lerp(from, visuals.points[aim.target.value - 1].chest, aim.progress), 1, 0, 1);
+                    paint.whip(row, from, lerp(from, target.chest, aim.progress), 1, 0, 1);
                 }
             }
     }

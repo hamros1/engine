@@ -17,7 +17,7 @@ private enum up = Vec3(0, 0, 1);
 
 bool isMatter(Kind kind) pure nothrow @nogc @safe
 {
-    return kind >= Kind.rocks && kind <= Kind.afterimage;
+    return kind >= Kind.rocks && kind <= Kind.falling;
 }
 
 /// A number from 0 to 1 that is always the same for the same piece.

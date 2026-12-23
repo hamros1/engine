@@ -2022,7 +2022,7 @@ Its own body movement, camera and effect from wind-up to aftermath, made for thi
 | Living weapon, caster | **Beam** | The chest splits open, the light is sucked in, then it fires |
 | Living weapon, healer | **Regrow** | Flesh closes over the friend and bursts off again, whole |
 
-**Built, to be played.** Each has a kind of shape in `kit_effects` that no other ability uses: `passing`, `maw`, `torn`, `sky` with `shade`, `turning`, `broken` with the art style `wire`, `split` and `cocoon`. The body has its own clip and its own bend for each (`spell_motions`, `body_strains`). Chosen while building: the mouth of Command opens above the head, since the camera stands behind the caster; Death Point also shows the walk past, because it is the same button; the numbers appear when the blow lands, as before, and the lines of Execute after that.
+**Built, to be played.** Each has a kind of shape in `kit_effects` that no other ability uses: `passing`, `maw`, `torn`, `sky` with `shade`, `turning`, `broken` with the art style `wire`, `split` and `cocoon`. The body has its own bend for each (`body_strains`), over a clip that nothing else on the same bar uses. **For the user to judge:** lit and awakened forms keep the pictures that they had, so an awakened Overload, a Regrow under Rebirth and a full Push do not show these. Chosen while building: the mouth of Command opens above the head, since the camera stands behind the caster; Death Point also shows the walk past, because it is the same button; the numbers appear when the blow lands, as before, and the lines of Execute after that.
 
 ### Order and new names
 

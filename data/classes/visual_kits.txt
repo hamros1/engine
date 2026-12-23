@@ -32,13 +32,6 @@ shakeHz = 18
 widen = 2
 widenMs = 240
 
-[beam_aim]
-id = 1
-closer = 14
-
-[beam_launch]
-id = 2
-
 [beam_impact]
 id = 3
 freezeMs = 110
@@ -306,9 +299,6 @@ id = 62
 
 # The living weapon's healer. Ours
 
-[graft_aim]
-id = 63
-
 [graft_impact]
 id = 64
 
@@ -411,14 +401,6 @@ shakeHz = 20
 [execute_launch]
 id = 90
 
-[execute_impact]
-id = 91
-freezeMs = 130
-shakeMs = 360
-shakeYards = 0.162
-shakeHz = 15
-openBlackMs = 120
-
 [chain_impact]
 id = 92
 
@@ -480,10 +462,6 @@ blackMs = 120
 id = 105
 
 # The psychic. Ours
-
-[debris_aim]
-id = 106
-closer = 10
 
 [debris_flight]
 id = 107
@@ -1135,9 +1113,6 @@ id = 257
 [execute_aim]
 id = 258
 
-[detonate_aim]
-id = 259
-
 [seal_hold]
 id = 260
 
@@ -1249,9 +1224,6 @@ id = 282
 [soul_thread_tick]
 id = 283
 
-[offered_arm_impact]
-id = 284
-
 [second_heart_place]
 id = 285
 
@@ -1290,13 +1262,6 @@ widen = 9
 widenMs = 420
 blackMs = 220
 forAll = true
-
-[command_launch]
-id = 293
-shakeMs = 260
-shakeYards = 0.1
-shakeHz = 20
-blackMs = 120
 
 [broken_impact]
 id = 294
@@ -1673,4 +1638,3 @@ id = 446
 shakeMs = 260
 shakeYards = 0.07
 shakeHz = 14
-forAll = true

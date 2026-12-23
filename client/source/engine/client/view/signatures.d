@@ -353,6 +353,7 @@ private void cocoon(ref Matter m, const ref KitEffectDef row, const ref Burst b,
 unittest // Every kind of these draws something in the middle of its time, and nothing that is not a number.
 {
     import engine.scene.frame : Camera;
+    import std.algorithm : canFind;
     import std.math : isFinite;
     Camera camera;
     camera.position = Vec3(-9, 0, 4);
@@ -364,9 +365,11 @@ unittest // Every kind of these draws something in the middle of its time, and n
         KitEffectDef row = {kind: cast(Kind) kind, count: 6, durationMs: 1000, length: 2, width: 0.3f, startSize: 1, endSize: 2, travel: 3, speed: 5, colour: Vec3(255, 0, 0)};
         Matter m = {camera: camera};
         m.standing(row, one.chest, one.feet, 0.5f, 1, 1, 0.3f, &one, &two);
+        assert((m.loose.length > 0) == [Kind.maw, Kind.torn, Kind.sky, Kind.shade, Kind.split].canFind(row.kind));
+        const stood = m.loose.length;
         foreach (age; [0f, 300, 500, 999])
             m.bursting(row, Burst(one.chest, Vec3(-1, 0, 0), 0, age, 1, 1, null, null, &one));
-        assert(m.loose.length);
+        assert((m.loose.length > stood) == ![Kind.sky, Kind.shade].canFind(row.kind));
         foreach (ref v; m.loose)
             assert(isFinite(v.position.x) && isFinite(v.position.y) && isFinite(v.position.z));
     }
