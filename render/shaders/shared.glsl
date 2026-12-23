@@ -9,9 +9,12 @@ layout(std140, binding = 0) uniform Shared
     vec4 ambient;       // and 1 at night
     vec4 fog;           // start and end in yards, above 0 in a black frame, and the width of the ink
     vec4 bands[6];      // from straight above to the horizon
-    vec4 forward;
+    vec4 forward;       // and how many realms there are
     vec4 right;         // as long as half the picture is wide, one yard away
     vec4 up;
     vec4 lampLight;     // and how many lamps there are
     vec4 lamps[32];     // place and reach
+    vec4 realms[4];     // the middle and how far each reaches
+    vec4 realmLooks[4]; // the pattern and the age in seconds
+    vec4 realmColours[32];  // eight for each, in the order of styles.glsl
 };

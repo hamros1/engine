@@ -706,6 +706,16 @@ colour = 255, 90, 80
 edgeColour = 190, 0, 30
 startSize = 0.45
 
+# Ours, a trial: the whole arena becomes flesh and bone.
+[overgrowth_realm]
+kit = overgrowth_state
+kind = realm
+point = feet
+style = flesh_and_bone
+endSize = 130
+riseMs = 1700
+fallMs = 500
+
 [overgrowth_launch]
 kit = overgrowth_launch
 kind = flash

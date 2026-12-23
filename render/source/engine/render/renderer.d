@@ -72,7 +72,7 @@ final class Renderer
 
         PipelineShape shape = {name: "ground", slots: [VertexSlot(GroundVertex.sizeof)]};
         shape.vertexShader = import("shared.glsl") ~ import("ground.vert");
-        shape.fragmentShader = import("shared.glsl") ~ import("light.glsl") ~ import("ground.frag");
+        shape.fragmentShader = import("shared.glsl") ~ import("styles.glsl") ~ import("realms.glsl") ~ import("light.glsl") ~ import("ground.frag");
         shape.attributes = [
             Attribute(0, 0, AttributeKind.float3, GroundVertex.position.offsetof),
             Attribute(1, 0, AttributeKind.float3, GroundVertex.normal.offsetof),
@@ -83,7 +83,7 @@ final class Renderer
 
         PipelineShape skyShape = {name: "sky", depth: DepthMode.test, twoSided: true};
         skyShape.vertexShader = import("shared.glsl") ~ import("sky.vert");
-        skyShape.fragmentShader = import("shared.glsl") ~ import("sky.frag");
+        skyShape.fragmentShader = import("shared.glsl") ~ import("styles.glsl") ~ import("realms.glsl") ~ import("sky.frag");
         sky = gpu.createPipeline(skyShape);
         skyShape.name = "lines";
         skyShape.depth = DepthMode.none;
@@ -105,8 +105,8 @@ final class Renderer
         markIndices = gpu.createChangingBuffer();
 
         PipelineShape inkShape = {name: "ink", twoSided: true};
-        inkShape.vertexShader = import("shared.glsl") ~ "#define INK\n" ~ import("model.vert") ~ import("ink.glsl");
-        inkShape.fragmentShader = import("shared.glsl") ~ import("light.glsl") ~ import("ink.frag");
+        inkShape.vertexShader = import("shared.glsl") ~ import("styles.glsl") ~ "#define INK\n" ~ import("model.vert") ~ import("ink.glsl");
+        inkShape.fragmentShader = import("shared.glsl") ~ import("styles.glsl") ~ import("light.glsl") ~ import("ink.frag");
         ink = gpu.createPipeline(ofModels(inkShape));
 
         effects = Effects(gpu);
@@ -381,7 +381,8 @@ final class Renderer
                 instanceData[i].rows = rowsOf(frame.instances[number].place);
                 const blend = batch.material.blend;
                 const least = blend == Blend.cutout ? 224.0f / 255 : blend == Blend.opaque ? 0 : 1.0f / 255;
-                instanceData[i].look = Vec4(batch.material.unlit + 2 * frame.instances[number].white + 4 * frame.instances[number].veiled, batch.material.noFog, least, firstBones[number]);
+                instanceData[i].look = Vec4(batch.material.unlit + 2 * frame.instances[number].white + 4 * frame.instances[number].veiled
+                    + 8 * frame.instances[number].person, batch.material.noFog, least, firstBones[number]);
             }
         if (instanceData.length)
             gpu.replace(instances, instanceData);
@@ -396,7 +397,7 @@ final class Renderer
         shape.depth = material.noDepthTest ? DepthMode.none
             : material.noDepthWrite || material.blend > Blend.cutout ? DepthMode.test : DepthMode.testAndWrite;
         shape.vertexShader = import("shared.glsl") ~ import("model.vert");
-        shape.fragmentShader = import("shared.glsl") ~ import("light.glsl") ~ import("model.frag");
+        shape.fragmentShader = import("shared.glsl") ~ import("styles.glsl") ~ import("realms.glsl") ~ import("light.glsl") ~ import("model.frag");
         return pipelines[key] = gpu.createPipeline(ofModels(shape));
     }
 }

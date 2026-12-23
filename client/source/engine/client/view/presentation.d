@@ -412,6 +412,7 @@ final class Presentation
         frame.black = visuals.drama.black(shakeScale);
         frame.lines = visuals.drama.lines(shakeScale);
         frame.linesNumber = visuals.drama.drawing;
+        frame.realms = visuals.states.realms.shown(tables.styles);
         if (candidates.length < sides.length)
             candidates.length = sides.length;
         auto visible = candidatesOf(world, own, candidates);
@@ -445,6 +446,7 @@ final class Presentation
             {
                 part.white = frame.black;
                 part.veiled = veiled;
+                part.person = true;
             }
             frame.instances ~= body_;
         }

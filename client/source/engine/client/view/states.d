@@ -3,6 +3,7 @@ module engine.client.view.states;
 
 import engine.client.view.attachments : Points;
 import engine.client.view.moves : Moves;
+import engine.client.view.realms : Realms;
 import engine.core.math : length, Vec3;
 import engine.client.view.visuals : Kind, KitEffectDef, Visual, VisualTables;
 import engine.core.time : toMs;
@@ -43,6 +44,7 @@ struct States
 {
     VisualTables tables;
     State[] items;
+    Realms realms;
     SpellLanded[] landed;
     Visual[] ends;
     CastLaunched[] interrupts;
@@ -111,6 +113,7 @@ struct States
     void arrange(const Moves moves)
     {
         hovers = null;
+        realms.clear();
         foreach (ref s; items)
         {
             s.target = moves.now(s.target);
@@ -225,6 +228,10 @@ struct States
         landed = null;
         items = items.remove!(s => world.ended || !world.unit(s.target).alive ||
             !s.seen && (!s.fall || s.fade <= 0));
+        foreach (ref s; items)
+            if (s.row.kind == Kind.realm && s.seen)
+                realms.hold(s.target, s.row, world.unit(s.target).body_.position, s.age);
+        realms.advance(seconds);
         foreach (i, ref s; items)
         {
             s.place = 0;

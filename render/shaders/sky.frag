@@ -70,5 +70,5 @@ void main()
         colour = mix(colour, bands[i].rgb, clamp((angle - starts[i - 1]) / (starts[i] - starts[i - 1]), 0.0, 1.0));
     if (fog.w > 0.0)
         colour = drawn(colour, normalize(way));
-    result = vec4(fog.z > 0.5 ? vec3(0.0) : colour, 1.0);
+    result = vec4(fog.z > 0.5 ? vec3(0.0) : realmSky(colour, normalize(way)), 1.0);
 }

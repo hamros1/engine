@@ -105,6 +105,7 @@ struct Instance
     const(Mat4)[] bones;        /// from the model at rest to how it stands; empty when it does not move
     bool white;                 /// in a black frame, inked in black and white
     bool veiled;                /// only the dots of a printed screen tone are left of it, and one sees through between them
+    bool person;                /// keeps its own drawing inside a realm
 }
 
 /// A picture laid on the ground from above, as the circle under a target. Its light is added to the ground's. The top of the picture points away from
@@ -118,6 +119,22 @@ struct GroundMark
     AssetId picture;
 }
 
+/// How a realm draws what stands in it. Colours from 0 to 1.
+struct ArtStyle
+{
+    uint pattern;               /// by number, of those in realms.glsl
+    Vec3 ground, groundShade, line, wall, wallShade, skyLow, skyHigh, glow;
+}
+
+/// A ball in which the world is drawn in another style. Only a picture: what stands there stays as it is.
+struct Realm
+{
+    Vec3 centre;
+    float radius = 0;           /// in yards
+    float age = 0;              /// in seconds
+    ArtStyle style;
+}
+
 struct Frame
 {
     Camera camera;
@@ -125,6 +142,7 @@ struct Frame
     float lines = 0;            /// 0 to 1, speed lines from the edges of the picture towards its middle
     uint linesNumber;           /// a new number is a new drawing of them
     Sky sky;
+    const(Realm)[] realms;      /// the renderer shows the first four
     const(Instance)[] instances;
     const(GroundMark)[] marks;
     const(EffectVertex)[] effects;

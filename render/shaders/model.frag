@@ -6,6 +6,7 @@ in vec3 direction;
 in vec2 at;
 flat in vec4 looks;
 flat in float veiled;
+flat in float person;
 out vec4 result;
 
 void main()
@@ -31,5 +32,6 @@ void main()
         float edge = 1.0 - abs(dot(n, normalize(eye.xyz - place)));
         shown = mix(shown, vec3(1.0, 0.93, 0.85), 0.75 * step(0.68, edge) * step(-0.1, dot(n, towardsSun.xyz)));
     }
-    result = vec4(looks.y > 0.5 ? shown : fogged(shown, place), colour.a);
+    shown = looks.y > 0.5 ? shown : fogged(shown, place);
+    result = vec4(person > 0.5 ? shown : realmSurface(shown, normal, place), colour.a);
 }

@@ -7,7 +7,7 @@ import std.algorithm : min, sort;
 import std.math : tan;
 
 /// As many as the shaders look at. Ours.
-enum size_t mostLamps = 32;
+enum size_t mostLamps = 32, mostRealms = 4;
 
 /// The same block as in shared.glsl.
 package struct Shared
@@ -17,6 +17,8 @@ package struct Shared
     Vec4[6] bands;
     Vec4 forward, right, up, lampLight;
     Vec4[mostLamps] lamps;
+    Vec4[mostRealms] realms, realmLooks;
+    Vec4[8][mostRealms] realmColours;
 }
 
 package Shared sharedOf(const Frame frame, float aspect)
@@ -35,7 +37,16 @@ package Shared sharedOf(const Frame frame, float aspect)
     values.fog = Vec4(frame.sky.fogStart, frame.sky.fogEnd, frame.black, frame.sky.ink);
     foreach (i, band; frame.sky.bands)
         values.bands[i] = wide(band);
-    values.forward = wide(frame.camera.forward);
+    const realms = frame.realms[0 .. min($, mostRealms)];
+    foreach (i, ref realm; realms)
+    {
+        values.realms[i] = wide(realm.centre, realm.radius);
+        values.realmLooks[i] = Vec4(realm.style.pattern, realm.age, 0, 0);
+        const style = realm.style;
+        foreach (n, colour; [style.ground, style.groundShade, style.line, style.wall, style.wallShade, style.skyLow, style.skyHigh, style.glow])
+            values.realmColours[i][n] = wide(colour);
+    }
+    values.forward = wide(frame.camera.forward, realms.length);
     values.right = wide(frame.camera.right * (tall * aspect));
     values.up = wide(frame.camera.up * tall);
     const near = nearest(frame.sky.lamps, frame.camera.position);
