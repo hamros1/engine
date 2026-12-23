@@ -38,7 +38,7 @@ AreaPlan[] plansOf(const Content content, ref string all)
 }
 
 /// Who practises, for the seats that nobody takes. No creature is among them.
-private struct OpponentTables
+package struct OpponentTables
 {
     PracticeDef[] practice;
     PracticeMoveDef[] practiceMoves;
@@ -50,9 +50,8 @@ private struct OpponentTables
     DiminishingGroupDef[] diminishingGroups;
 }
 
-private Opponent[] opponentsOf(const Content content, const Rules rules)
+package Opponent[] opponentsOf(const OpponentTables rows, const Rules rules)
 {
-    const rows = content.load!OpponentTables;
     Opponent one(PracticeDef row)
     {
         return Opponent(row.class_, random => new Practice(row, rows.practiceMoves, rules, random));
@@ -84,7 +83,7 @@ final class House
         tables = rows;
         listener = new TlsListener(Endpoint("127.0.0.1", port), identity, gateAlpn);
         gate = new Gate(GateRules.init, &check);
-        everybody = new Whereabouts(new AreaMaker(new Rules(rows), cast(uint) stableHash(all), plans, seed, opponentsOf(content, new Rules(rows))), account => characters[account]);
+        everybody = new Whereabouts(new AreaMaker(new Rules(rows), cast(uint) stableHash(all), plans, seed, opponentsOf(content.load!OpponentTables, new Rules(rows))), account => characters[account]);
     }
 
     ushort port() const
