@@ -3,13 +3,16 @@ module engine.client.control;
 
 import engine.client.looks : Looks;
 import engine.core.time : fromMs, Tick, Ticks, ticksPerSecond;
-import engine.game.defs : School;
+import engine.game.auras : hasAura;
+import engine.game.cast_ : cooldownEnds;
+import engine.game.defs : AuraKind, School, SpellFlag, SpellId;
+import engine.game.forms : buttonsOf;
 import engine.game.unit : forever, Unit;
 import engine.game.world : World;
 import engine.uimodel.views : AuraView, ControlView;
-import std.algorithm : max, min;
+import std.algorithm : canFind, max, min, sort;
 import std.conv : text;
-import std.math : round;
+import std.math : ceil, round;
 
 @safe:
 
@@ -64,6 +67,27 @@ AuraView importantOf(const World world, const ref Unit unit, const Looks looks)
         if (const look = looks.spell(unit.lockedBy))
             offer(look.importance, look.picture, seconds(locked - world.now), world.rules.spell(unit.lockedBy).durationMs / 1000.0f);
     return found;
+}
+
+/// Only of somebody who shows them. What is used up for the match does not come back. Whole says how long a cooldown is that ends then.
+ControlView[] cooldownsOf(const World world, const ref Unit unit, const Looks looks, scope float delegate(SpellId spell, Tick ends) @safe whole)
+{
+    ControlView[] views;
+    if (!hasAura(world, unit, AuraKind.revealed))
+        return views;
+    auto buttons = buttonsOf(world.rules, unit.class_, unit.level);
+    foreach (ref spell; world.rules.tables.spells)      // and what a button becomes, when that has a time of its own
+        if (spell.flags.has(SpellFlag.ownCooldown) && buttons.canFind(spell.formOf))
+            buttons ~= spell.id;
+    foreach (id; buttons)
+        if (const look = looks.spell(id))
+        {
+            const ends = cooldownEnds(unit, world.rules.spell(id));
+            if (ends > world.now)
+                views ~= ControlView(look.picture, text(cast(int) ceil(seconds(ends - world.now))), 0, seconds(ends - world.now), whole(id, ends));
+        }
+    views.sort!((a, b) => a.left < b.left);
+    return views;
 }
 
 private float seconds(Ticks steps) pure

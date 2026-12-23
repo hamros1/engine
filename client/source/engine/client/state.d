@@ -4,6 +4,7 @@ module engine.client.state;
 import engine.client.predict.casting : CastPrediction;
 import engine.client.predict.moving : Prediction = Mover;
 public import engine.client.seen : SeenAura, SeenCast, SeenUnit;
+import engine.client.standing : Standing;
 import engine.client.view.track : Pose, ServerClock, Track;
 import engine.core.bytes : WireException;
 import engine.core.flags : Flags;
@@ -133,32 +134,6 @@ struct ClientState
     double nowMs() const
     {
         return step * 1000.0 / ticksPerSecond;
-    }
-
-    @Handles(State.newConnection) void on(in Welcome m)
-    {
-        welcome = m;
-        state = State.loggedIn;
-    }
-
-    @Handles(State.newConnection) void on(in Refused m)
-    {
-        refusal = m;
-        closed = true;
-    }
-
-    @Handles(State.afterLogin) void on(in Pong m)
-    {
-        pong = m;
-        if (state == State.inArea && m.tick)
-            heard(m.tick);
-    }
-
-    @Handles(State.all) void on(in Goodbye m)
-    {
-        goodbye = m;
-        closed = true;
-        world = Picture.init;
     }
 
     @Handles(State.afterLogin) void on(in EnterArea m)
@@ -303,28 +278,6 @@ struct ClientState
         }
     }
 
-    @Handles(State.inArea) void on(in CastAnswer m)
-    {
-        const at = heard(m.tick);
-        world.answers ~= m;
-        if (m.result == CastResult.done)
-            world.accepted = m;
-        else if (world.own)
-            world.own.refused(m.request);
-        cooldown(m.spell, at, m.cooldownMs);
-        world.casts.answer(m.request, m.result == CastResult.done);
-        globalCooldown(at, m.globalMs);
-    }
-
-    private uint takeAnswer(uint tick, uint spell)
-    {
-        const answer = world.accepted;
-        if (answer.spell != spell || answer.tick != tick)
-            return 0;
-        world.accepted = CastAnswer.init;
-        return answer.request;
-    }
-
     @Handles(State.inArea) void on(in CastStarted m)
     {
         const at = heard(m.tick);
@@ -380,18 +333,6 @@ struct ClientState
         }
         world.endRequests ~= request;
         *running = SeenCast.init;
-    }
-
-    @Handles(State.inArea) void on(in Cooldowns m)
-    {
-        const at = heard(m.tick);
-        globalCooldown(at, m.globalMs);
-        foreach (entry; m.list)
-        {
-            cooldown(entry.spell, at, entry.ms);
-            if (entry.uses || entry.rechargeMs)
-                world.uses[SpellId(entry.spell)] = Stored(entry.uses, entry.rechargeMs ? at + fromMs(entry.rechargeMs) : Tick.init);
-        }
     }
 
     @Handles(State.inArea) void on(in CombatHit m)
@@ -481,20 +422,6 @@ struct ClientState
         return *unit;
     }
 
-    private void globalCooldown(Tick at, uint ms)
-    {
-        const end = at + fromMs(ms);
-        if (end == world.globalEnds)
-            return;                         // a late refusal cannot restart the same timer
-        world.globalEnds = end;
-        world.casts.global(toMs(end - world.latest), nowMs);
-    }
-
-    private void cooldown(uint spell, Tick at, uint ms)
-    {
-        if (ms)
-            world.cooldowns[spell] = at + fromMs(ms);
-        else
-            world.cooldowns.remove(spell);
-    }
+    mixin Standing standing;
+    alias on = standing.on;             /// Joins those above, or the dispatcher would not see them. Written after them: before them, on(message) finds only these
 }

@@ -11,6 +11,22 @@ import std.algorithm : clamp, max;
 import std.conv : text;
 import std.math : abs;
 
+/// 0 for a level far above the viewer's to 4 for one that is no challenge. NamePlateFrame.cpp:92
+package size_t levelStep(int level, int own) pure nothrow @nogc @safe
+{
+    static immutable ubyte[8] green = [4, 4, 5, 5, 6, 6, 7, 7];     // by five levels of one's own; 8 after that
+    const above = level - own;
+    if (above >= -2)
+        return above >= 5 ? 0 : above >= 3 ? 1 : 2;
+    return -above <= (own / 5 < green.length ? green[own / 5] : 8) ? 3 : 4;
+}
+
+@safe unittest
+{
+    assert(levelStep(80, 80) == 2 && levelStep(82, 80) == 2 && levelStep(83, 80) == 1 && levelStep(85, 80) == 0);
+    assert(levelStep(77, 80) == 3 && levelStep(72, 80) == 3 && levelStep(71, 80) == 4 && levelStep(5, 10) == 3 && levelStep(4, 10) == 4);
+}
+
 package struct Plates
 {
     private Plate[] plates;                 /// each above the one before it

@@ -1,10 +1,12 @@
 /// Fills what the screens are told from the state of the game.
 module engine.client.models;
 
-import engine.client.control : controlsOf, importantOf;
+import engine.client.control : controlsOf, cooldownsOf, importantOf;
 import engine.client.helping : recipientOf;
 import engine.client.looks;
 import engine.client.pages;
+import engine.client.partyframes : listSides;
+import engine.client.plates : levelStep;
 import engine.client.rings : bossOf, ringOf;
 import engine.client.sides : sidesOf;
 import engine.client.tooltips;
@@ -13,12 +15,11 @@ import engine.client.predict.casting : CastBar;
 import engine.client.view.moves : Moves;
 import engine.core.math : length, Vec4;
 import engine.core.time : Tick, ticksPerSecond;
-import engine.game.auras : hasAura;
-import engine.game.cast_ : cooldownEnds, freeFrom, movingShare, timesOf, whyUnusable;
+import engine.game.cast_ : freeFrom, movingShare, timesOf, whyUnusable;
 import engine.game.defs;
 import engine.game.effects : stops, uninterrupted;
 import engine.game.events;
-import engine.game.forms : buttonsOf, cooldownKey, formNow = current, hasButton;
+import engine.game.forms : cooldownKey, formNow = current, hasButton;
 import engine.game.hit : isSure;
 import engine.game.rules : Rules;
 import engine.game.space : canSee, distance, inRange, mayAttack, mayHelp;
@@ -42,22 +43,6 @@ bool showsPlate(const World world, const ref Unit viewer, const ref Unit unit, P
     if (!unit.alive || !canSee(world, viewer, unit) || !(unit.side != viewer.side ? choice.enemies : choice.friends))
         return false;
     return choice.everyDistance || length(unit.body_.position - viewer.body_.position) <= farthest;
-}
-
-/// 0 for a level far above the viewer's to 4 for one that is no challenge. NamePlateFrame.cpp:92
-private size_t levelStep(int level, int own) pure nothrow @nogc @safe
-{
-    static immutable ubyte[8] green = [4, 4, 5, 5, 6, 6, 7, 7];     // by five levels of one's own; 8 after that
-    const above = level - own;
-    if (above >= -2)
-        return above >= 5 ? 0 : above >= 3 ? 1 : 2;
-    return -above <= (own / 5 < green.length ? green[own / 5] : 8) ? 3 : 4;
-}
-
-@safe unittest
-{
-    assert(levelStep(80, 80) == 2 && levelStep(82, 80) == 2 && levelStep(83, 80) == 1 && levelStep(85, 80) == 0);
-    assert(levelStep(77, 80) == 3 && levelStep(72, 80) == 3 && levelStep(71, 80) == 4 && levelStep(5, 10) == 3 && levelStep(4, 10) == 4);
 }
 
 /// The game says when something ends. A screen also needs to know how long it took, so that is remembered from when it was first seen.
@@ -190,13 +175,7 @@ final class Models
         screen.hasTarget = screen.target.there;
         if (focus && world.exists(focus) && canSee(world, unit, world.unit(focus)))
             screen.focus = viewOf(world, world.unit(focus), unit);
-        size_t enemies;
-        foreach (ref other; world.units)
-        {
-            enemies += other.side != unit.side;
-            if (world.mode && other.id != own && canSee(world, unit, other))
-                (other.side == unit.side ? screen.friends : screen.enemies) ~= viewOf(world, other, unit);
-        }
+        listSides(world, unit, screen.friends, screen.enemies, (const ref other) => viewOf(world, other, unit));
         foreach (ref other; world.units)
             if (other.alive && canSee(world, unit, other))
             {
@@ -206,8 +185,6 @@ final class Models
                 if (!screen.boss.there)
                     screen.boss = bossOf(world, other, looks);
             }
-        if (enemies < 2)            // the target's frame is enough
-            screen.enemies = null;
         foreach (ref other; world.units)
             if (other.id != own && !(screen.boss.there && other.id.value == screen.boss.unit) && showsPlate(world, unit, other, plates))
                 screen.plates ~= plateOf(world, other, unit, target);
@@ -322,7 +299,7 @@ final class Models
         view.important = importantOf(world, unit, looks);
         if (view.hostile)
         {
-            view.cooldowns = cooldownsOf(world, unit);
+            view.cooldowns = cooldownsOf(world, unit, looks, (spell, ends) => remember(world, keyOf(unit.id, spell), ends));
             view.watched = watched.marksOf(world, looks, unit);
         }
         foreach (ref aura; unit.auras)
@@ -445,31 +422,6 @@ final class Models
             slot.cooldownTotal = remember(world, keyOf(unit.id, cooldownKey(spell)), ends);
         }
         return slot;
-    }
-
-    /// Only of somebody who shows them. What is used up for the match does not come back.
-    private ControlView[] cooldownsOf(const World world, const ref Unit unit)
-    {
-        import std.algorithm : sort;
-        import std.conv : text;
-        import std.math : ceil;
-        ControlView[] views;
-        if (!hasAura(world, unit, AuraKind.revealed))
-            return views;
-        import std.algorithm : canFind;
-        auto buttons = buttonsOf(world.rules, unit.class_, unit.level);
-        foreach (ref spell; world.rules.tables.spells)      // and what a button becomes, when that has a time of its own
-            if (spell.flags.has(SpellFlag.ownCooldown) && buttons.canFind(spell.formOf))
-                buttons ~= spell.id;
-        foreach (id; buttons)
-            if (const look = looks.spell(id))
-            {
-                const ends = cooldownEnds(unit, world.rules.spell(id));
-                if (ends > world.now)
-                    views ~= ControlView(look.picture, text(cast(int) ceil(secondsTo(world, ends))), 0, secondsTo(world, ends), remember(world, keyOf(unit.id, id), ends));
-            }
-        views.sort!((a, b) => a.left < b.left);
-        return views;
     }
 
     private float remember(const World world, ulong key, Tick ends)
