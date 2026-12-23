@@ -1249,6 +1249,7 @@ Section 14 is what the user agreed to. This is its first part, built. **Everythi
 | WoW's numbers `walkSpeed` 2.5 and `talkReach` 4 (beyond the 1.5 of a body, `CGPlayer_C::HandleOnRightClick`) | `data/baseline` |
 | The widgets `talk`, the text style `talk`, and eight markers where people stand and turn | `data/ui`, `data/maps/tomoshibi` |
 | `night` and `lamps` of `daylight` | `data/maps/tomoshibi` |
+| `drift`: what the wind carries, 900 petals here and 420 embers in the arena, in a box of 40 yards around the camera (added on 23 December) | `data/maps/tomoshibi`, `data/maps/court` |
 | The widget `seek` | `data/ui/widgets.txt` |
 | The map `tomoshibi` with the markers gate, bridge, pond, stairs | `data/content_sets.txt`, `tools/approved.txt` |
 

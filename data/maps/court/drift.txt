@@ -1,0 +1,11 @@
+# Embers that rise before the burning sky. The numbers are ours.
+
+[embers]
+colour = 255, 170, 60
+edgeColour = 235, 70, 20
+count = 420
+size = 0.11
+width = 0.05
+wind = 1.6, -0.6, 0.55
+sway = 0.35
+spin = 3.5

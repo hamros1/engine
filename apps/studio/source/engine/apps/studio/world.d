@@ -6,6 +6,7 @@ import engine.assets.files : FileSource;
 import engine.assets.model : Model, Part, TextureSlot, TextureUse, Vertex;
 import engine.assets.terrain : cellTriangles, TerrainTile;
 import engine.assets.texture : PixelFormat, TextureData;
+import engine.client.view.drift : DriftDef;
 import engine.client.view.marks : circleRadius;
 import engine.client.view.motions : MotionDef, MotionSet;
 import engine.client.view.fighter : Fighter;
@@ -48,6 +49,7 @@ struct Place
     Instance[] instances;
     CollisionMap collision;
     Sky sky;
+    const(DriftDef)[] drift;    /// what the wind carries
 }
 
 /// Draw the actual collision surface of a development map, including both sides of walls.

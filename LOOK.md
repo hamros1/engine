@@ -8,6 +8,7 @@ This replaces the plain grey world for the set `free`. The shapes are still stan
 - **Hidden** (`veiled`): of your own hidden body only the dots of a printed screen tone are left, a third of it. An enemy who does not see you gets nothing drawn.
 - **Sky.** A burning evening, a huge sun low over the wall, and clouds in two flat tones with a black edge.
 - **Night,** for places that say so (`night` in `daylight`): a huge moon instead of the sun, hard stars, and lamps that light what is near in two flat steps with a hard edge. Never a glow or a haze.
+- **In the wind** (`drift`, a table that a place may have): petals in the village, embers over the arena. Flat pieces of two halves, few enough not to hide a fight, and none within 1.5 yards of the camera.
 - **Words of people** in a paper bubble with a thick black edge, a tail towards the speaker and the name on red paper (`client.talkwindow`). Names over heads in the same letters.
 - **Effects** in flat steps with hard edges, brightest in the middle.
 - **Speed lines** from the edges of the picture while your own great blow winds up and when a heavy one lands. Twelve new drawings a second. They stay out of the middle, where the fight is.

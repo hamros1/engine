@@ -409,7 +409,7 @@ rejects a row that fills in the wrong one. Text for players lives in one `texts`
 
 Every change to a record changes its layout hash, stored in the cooked table, so old data is refused.
 
-**Maps.** `maps` gives each map the number that `EnterArea` carries. `Content.at(map)` puts the folder `maps/<name>` first, so a map brings its own solids, waters, markers, daylight and things.
+**Maps.** `maps` gives each map the number that `EnterArea` carries. `Content.at(map)` puts the folder `maps/<name>` first, so a map brings its own solids, waters, markers, daylight, things and what drifts in its wind.
 In `studio` the `Atlas` turns a number into collision and scenery. Scenery is a model from a file, or a **thing**: rows of `things` say where it stands, rows of `thing_pieces` of which simple shapes it is made.
 What one can walk into is only `map_solids`, and a test holds the two together.
 

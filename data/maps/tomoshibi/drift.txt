@@ -1,0 +1,11 @@
+# Cherry petals in the night wind. The numbers are ours.
+
+[petals]
+colour = 255, 120, 185
+edgeColour = 200, 50, 130
+count = 900
+size = 0.2
+width = 0.13
+wind = 0.9, 0.5, -0.45
+sway = 0.5
+spin = 2.2

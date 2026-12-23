@@ -4,6 +4,8 @@ module engine.apps.studio.fight;
 import engine.client.online : Online;
 import engine.game.partner : Partner;
 import engine.game.mind : Mind;
+import engine.client.view.drift : drawDrift;
+import engine.scene.effects : EffectVertex;
 import engine.client.view.fighter : Fighter, Side;
 import engine.apps.studio.world : Place;
 import engine.client.bars : Bar, Bars;
@@ -44,6 +46,7 @@ final class Fight
     private Online online;
 
     private const(Place)* place;
+    private EffectVertex[] drifting;
     private Rebindable!(const Rules) rules;
     private const Looks looks;
     private const(Side)[] sides;
@@ -344,6 +347,11 @@ final class Fight
             return;
         }
         play.presentation.show(frame, play.actions.controls, play.targeting.target, aspect, viewport);
+        if (!frame.black)
+        {
+            drawDrift(drifting, place.drift, frame.camera, play.elapsedSteps / ticksPerSecond);
+            frame.effects = drifting ~= frame.effects;
+        }
     }
 
     /// On the way from one place to another there is nothing to see.

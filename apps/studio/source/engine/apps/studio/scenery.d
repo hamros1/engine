@@ -2,6 +2,7 @@
 module engine.apps.studio.scenery;
 
 import engine.client.view.bodies : BodyChange, BodyChangeDef;
+import engine.client.view.drift : DriftDef;
 import engine.client.view.fighter : Fighter;
 import engine.apps.studio.shapes : PieceDef, raise, ThingDef;
 import engine.apps.studio.world : Place;
@@ -85,6 +86,7 @@ struct SceneryTables
     DaylightDef[] daylight;
     PieceDef[] pieces;
     ThingDef[] things;
+    DriftDef[] drift;
 }
 
 private Fill matte(Renderer renderer, string path, const Mesh mesh, Vec3 colour)
@@ -119,6 +121,7 @@ Place placeOf(Renderer renderer, FileSource files, CollisionMap collision, const
     if (scene.daylight.length)
         place.sky = scene.daylight[0].sky;
     place.sky.lamps = lamps;
+    place.drift = scene.drift;
     return place;
 }
 
