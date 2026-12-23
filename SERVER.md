@@ -86,7 +86,7 @@ We write both ends, so we can drop the first constraint and design the next two 
 | **services** | One subject each, such as chat or a match queue | One owner each | JAM and dmangos services |
 | **coordinator** | The placement table | One, with a standby | WildStar's placement daemon |
 
-All are in one executable. `server --all` runs everything in one process, with direct calls instead of messages.
+`auth` is a program of its own (the user, 23 December 2026), so that what reads passwords contains no game. All the others are in one executable. `server --all` runs everything in one process, with direct calls instead of messages.
 That is for development and private tests only.
 
 **Any server open to the public runs at least three processes:** auth, gate, and one with the remaining roles. Auth and gate

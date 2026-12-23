@@ -1699,3 +1699,45 @@ Whoever has one of the two sees on the card of the other what they would become.
 **Watch:** Standing Vow with Force 6 is 25% more damage. Empty Vow on whoever would lose before their ultimate anyway costs nothing. Casters stand still, so Rooted is cheap for them.
 **Keep it if** you take another card because of what the enemy took. **Drop a card if** it is taken nearly always or nearly never.
 **Order:** rounds with the four old vows first, and you play that. Then the new vows and the pair, then the extensions.
+
+## 30. Page: login, character, chat and friends (direction agreed on 23 December 2026)
+
+The user agreed to the order and to all six answers below. Each batch still gets a page of its own with every table, message and number before it is built. Details: [saving](plans/saving.md), [audit 8 §5](audit/audit-8-connection.md#5-accounts-and-login-for-ours), [audit 6](audit/audit-6-social.md).
+
+| Part | Job | Never |
+|---|---|---|
+| `auth`, a program of its own | E-mail, password, sessions. Signs a ticket that works once within 60 s | Touches the game |
+| `gate` | Checks the ticket, limits rates | Sees a password |
+| `characters` | Saves characters, friends and ignored accounts in PostgreSQL, on a thread of its own | Lets a step wait |
+| `presence`, new | Who is online and where, whispers, friends, ignore, mute | Knows positions. What is said nearby goes through the area |
+
+| Batch | What | Done when |
+|---|---|---|
+| 1 | Saving (§31) | The server is killed in the middle of a save, and nothing is lost or doubled |
+| 2 | `auth`, tickets, the screens for login and character. Joining by typing a name goes away | Stolen, old and used tickets are refused |
+| 3 | `presence`, the windows for chat and friends, ignore, mute, report | Two whisper from different places, and nobody hears somebody they ignore |
+
+**The six answers:** one character for each account. A friend must accept (ours, WoW does not ask). Login by e-mail. Enter opens the chat, the only new default key. `auth` is a program of its own. PostgreSQL 16, libpq and libsodium are installed for development, and the server then always needs the database.
+
+**Before strangers play:** somebody who sends our mail, and the law on privacy.
+
+## 31. Page: batch 1, saving (proposed on 23 December 2026, not agreed yet)
+
+**What WoW does:** the character is kept in a database and loaded at login. Emulators change memory first and save later, without looking whether it worked ([saving §1](plans/saving.md#1-what-is-there-and-what-is-missing)). Ours changes memory when the database has said "saved". That part is built, with records in memory.
+
+**What changes for a player:** name, class and matches played are still there after the server was stopped. Nothing else is seen.
+
+| New, all ours | Name |
+|---|---|
+| Modules | `store` (planned in ARCHITECTURE), `platform.worker` (one thread, a queue in and a queue out), `server.characters.tables` (`Records` as SQL) |
+| Tables | `server_runs` (run, started_at), `schema_steps` (number, checksum, applied_at), `players` (account, development_name, created_at), `characters` (id, account, name, name_key, class, matches_played, created_at, last_seen_at), `receipts` (run, area, account, at) |
+| The database itself makes sure | One account for a name, one character for an account, `name_key` once, a receipt once |
+| Files | `server/schema/0001_first.sql`, and `server/schema/backup.sh` and `restore.sh`, run by hand for now |
+| Settings | `local/server/database.txt` and `local/test-database.txt`: which database. Without the first the server says what is missing and stops. Without the second the tests with a database say SKIPPED |
+| Row `saving` in `data/server` | `slowMs` 2,000 (a line in the log), `awayMs` 10,000 (who logs in is told that the server cannot save), `stopMs` 30,000 (so long it goes on saving at the end), `mostOpen` 1,000 (an alarm) |
+| Message | `GoodbyeReason.noStorage` |
+| Limits of a connection | A statement 5 s, a lock 2 s, a transaction 10 s. Lost, it is tried again after 0.25 s, doubling to 5 s |
+
+**Not in it:** passwords, friends, looks, missions, clans, results of matches. Each table comes with what uses it. `Memory` stays for tests only. No new option on the command line.
+
+**Tests:** the same tests run on memory and on PostgreSQL. The line is cut between any two statements, an answer is lost after the commit, a change is sent twice, a second server is started on the same database, and a store that never answers makes no step longer.
