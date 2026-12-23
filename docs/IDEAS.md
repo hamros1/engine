@@ -74,6 +74,20 @@ All need an answer that the opponent can see coming.
 - **Simpler effects in crowded fights**, so that the dangerous thing stays visible in 6v6.
 - **Village, missions, rank exams, monsters:** only after 6v6 is fun. *Naruto* for village life, *World Trigger* for squads.
 
+## The village and the world outside, out of ninja anime (23 December 2026, proposals, nothing agreed)
+
+Asked for by the user. Scenes with their episodes are in audit 29 (in the history at 60f4d7d). New here, mostly from Narutopedia, a fan wiki, so check a scene before building on it:
+
+- **One home for everybody.** Rival villages are places to visit and enemies to meet, never a choice that divides the players. *Shinobi Striker* also has one shared village. WoW's two sides never stayed equal in number.
+- **Three places with people in the end:** Tomoshibi; a rival village, seen on missions and at the exam; a lawless town of ninja who left their village (*nukenin*). More villages exist only as names and crests.
+- **Mission ranks D, C, B, A, S** ([Mission](https://naruto.fandom.com/wiki/Mission)): D odd jobs, C bandits and animals, B other ninja, A matters of the village, S secrets of the state. **The client may have lied:** a C turns into a B on the road, and one may go home without shame or go on.
+- **The exam** ([Chūnin Exams](https://naruto.fandom.com/wiki/Ch%C5%ABnin_Exams)): a team of three, one of two scrolls, a tower. Whoever loses may still be promoted, for how they fought.
+- **The black book** ([Bingo Book](https://naruto.fandom.com/wiki/Bingo_Book)): computer enemies with a price on them. Never players by name.
+- **Ten against ten** (*Basilisk*): two clans, ten names on a scroll, struck out one by one. A form for a team match, with fewer names.
+- **The island nobody returns from** (*Hell's Paradise*): Narai's home, and later bosses'.
+- **Outside is areas, not an open world:** through the gate, choose on a map, arrive. SERVER.md's patent note, and empty land between few players.
+- **Cut:** money and prices, permanent death, villages that fight over real territory, odd jobs such as weeding as something one must do.
+
 ## What WoW's PvP players ask for
 
 From the user's three studies of 21 December 2026 (forums, patch notes and ladder data from 2004 to 2026; requests, not a poll). Equal gear, small teams over an objective and talents with a price are already ours.
