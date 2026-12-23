@@ -66,18 +66,27 @@ def convert(item):
     bones = list(rig.data.bones) if rig else []
     indices = {b.name: i for i, b in enumerate(bones)}
     actions = item.get("clips", [])
-    data = bytearray(b"MSH2")
+    data = bytearray(b"MSH3")
 
     def put(fmt, *values):
         data.extend(struct.pack("<" + fmt, *values))
 
     mesh.data.calc_loop_triangles()
+    # As glTF has them, each corner has one normal and one colour. They may be drawn by hand, so none is worked out here.
+    corners = {loop.vertex_index: loop.index for loop in mesh.data.loops}
+    paint = mesh.data.color_attributes.active_color
+    painted = [bytes(round(c * 255) for c in paint.data[corners[v.index]].color_srgb[:3]) for v in mesh.data.vertices] if paint else []
+    colours = list(dict.fromkeys(painted))
     put("IIHH", len(mesh.data.vertices), len(mesh.data.loop_triangles) * 3, len(bones), len(actions))
     for vertex in mesh.data.vertices:
-        put("6f8B", *(place @ vertex.co), *(normals @ vertex.normal).normalized(),
+        put("6f8B", *(place @ vertex.co), *(normals @ mesh.data.corner_normals[corners[vertex.index]].vector).normalized(),
             *skin_weights(mesh, vertex, indices))
     for tri in mesh.data.loop_triangles:
         put("3I", *tri.vertices)
+    # 0 of them: the whole mesh has the colour of its row
+    put("H", len(colours))
+    data.extend(b"".join(colours))
+    data.extend(colours.index(c) for c in painted)
 
     if rig:
         rest = [basis @ rig.matrix_world @ b.matrix_local for b in bones]
@@ -93,9 +102,11 @@ def convert(item):
         put("IH3f", point, indices[bone], *(basis @ Vector(position)))
 
     if rig:
-        for track in rig.animation_data.nla_tracks:
-            track.mute = True
-        sources = {item["file"]: (rig, dict(bpy.data.actions.items()))}
+        sources = {}
+        if rig.animation_data:
+            for track in rig.animation_data.nla_tracks:
+                track.mute = True
+            sources[item["file"]] = rig, dict(bpy.data.actions.items())
         for clip in actions:
             path = clip.get("file", item["file"])
             if path not in sources:

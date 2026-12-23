@@ -172,6 +172,36 @@ unittest // Both hands use the same bone matrices as the skin. A bare body has n
     }
 }
 
+unittest // A body that brings its own colours has the joints, points and clips of the mannequin
+{
+    const content = Content.named("../..", "free");
+    const scene = content.load!SceneryTables;
+    auto files = content.files;
+    const plain = readMesh(files.read(scene.bodies[0].mesh));
+    const bytes = files.read(scene.bodies[2].mesh);
+    const own = readMesh(bytes);
+    assert(plain.colours.levels.length == 0 && plain.model.vertices[0].uv.x == 0);
+    assert(own.bones.length == plain.bones.length && own.clips.length == plain.clips.length);
+    foreach (i, ref bone; own.bones)
+        assert(bone.parent == plain.bones[i].parent && bone.role == plain.bones[i].role && abs(bone.pivot.z - plain.bones[i].pivot.z) < 0.0001f);
+    foreach (i, ref clip; own.clips)
+        assert(clip.number == plain.clips[i].number && clip.length == plain.clips[i].length && clip.markers == plain.clips[i].markers);
+    assert(own.model.attachments.map!(a => a.bone).array == plain.model.attachments.map!(a => a.bone).array);
+
+    // 6179 corners and 9534 triangles. Then 20 colours of three bytes, and one byte for each corner that says which.
+    enum colours = 16 + 6179 * 32 + 9534 * 12;
+    assert(own.model.vertices.length == 6179 && own.model.indices.length == 9534 * 3);
+    assert(bytes[colours .. colours + 2] == [20, 0] && own.colours.width == 20 && own.colours.levels[0].length == 20 * 4);
+    foreach (i, ref vertex; own.model.vertices)
+        assert(abs(vertex.uv.x * 20 - bytes[colours + 2 + 20 * 3 + i] - 0.5f) < 0.001f);
+    auto bad = bytes.dup;
+    bad[colours + 2 + 20 * 3] = 20;     // the first corner names a colour that is not there
+    assertThrown!WireException(readMesh(bad));
+    bad = bytes.dup;
+    bad[colours + 1] = 2;               // more than 256
+    assertThrown!WireException(readMesh(bad));
+}
+
 unittest // The old format, missing joints and duplicate attachment ids are refused.
 {
     const content = Content.named("../..", "free");
@@ -180,8 +210,8 @@ unittest // The old format, missing joints and duplicate attachment ids are refu
     auto bad = bytes.dup;
     bad[3] = '1';
     assertThrown!WireException(readMesh(bad));
-    // Header, vertices, triangle indices, bones and the count of points.
-    enum first = 16 + 8546 * 32 + 13743 * 12 + 65 * 15 + 2;
+    // Header, vertices, triangle indices, the count of colours, bones and the count of points.
+    enum first = 16 + 8546 * 32 + 13743 * 12 + 2 + 65 * 15 + 2;
     bad = bytes.dup;
     bad[first + 4] = 65;
     assertThrown!WireException(readMesh(bad));

@@ -10,6 +10,7 @@ The tables, court layout and gameplay are our own. No client archive is needed.
 | body.mesh | Quaternius, [Universal Animation Library Standard](https://quaternius.itch.io/universal-animation-library), Unreal-Godot/UAL1_Standard.glb | CC0, included License.txt. Mannequin, 65 joints, two hand sockets, 57 clips including the donors below. The parts used of each are in data/free/import.json. One flat colour, converted to yards |
 | body.mesh | Quaternius, [Universal Animation Library 2 Standard](https://quaternius.itch.io/universal-animation-library-2), Unreal-Godot/UAL2_Standard.glb | CC0, included License.txt. Sword_Regular_A, B and C, Sword_Heavy_Combo, Sword_Dash, Sword_Block, Shield_Dash, Zombie_Scratch, OverhandThrow, Hit_Knockback, Melee_Hook, Sword_Regular_Combo, TreeChopping_Loop, Slide_Start, NinjaJump_Start, Idle_Shield_Break, Shield_OneShot, Idle_Rail_Call, Consume, Farm_Harvest, Idle_Lantern_Loop, Zombie_Idle_Loop sampled on the same skeleton |
 | body.mesh | Kay Lousberg, [KayKit Adventurers 1.0, Rogue.glb](https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/blob/672074b73ba276876a19e8816ecdc5241817ab47/addons/kaykit_character_pack_adventures/Characters/gltf/Rogue.glb) | [CC0][adventurers]. Retargeted 1H_Melee_Attack_Stab in both directions, Unarmed_Melee_Attack_Kick, Spellcast_Raise, 2H_Melee_Attack_Spinning, Dualwield_Melee_Attack_Slice, Block_Attack, Cheer, Spellcast_Long, Unarmed_Idle |
+| living_weapon_melee.mesh | Our own, modelled wholly by our Python scripts in Blender 4.5.17: no picture, no model of others, nothing generated | Ours. The skeleton and the 57 clips are those of body.mesh above, from the same three CC0 files |
 | sword_1handed.mesh | Kay Lousberg, [Adventurers, sword_1handed.gltf](https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/blob/672074b73ba276876a19e8816ecdc5241817ab47/addons/kaykit_character_pack_adventures/Assets/gltf/sword_1handed.gltf) | [CC0][adventurers]. Oriented in the grip, scaled, geometry only |
 | dagger.mesh | Kay Lousberg, [Adventurers, dagger.gltf](https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/blob/672074b73ba276876a19e8816ecdc5241817ab47/addons/kaykit_character_pack_adventures/Assets/gltf/dagger.gltf) | [CC0][adventurers]. Oriented in the grip, scaled, geometry only |
 | forearm_blade.mesh | Our own, written point by point by a short Python script, no source | Ours |
@@ -239,7 +240,7 @@ The RPG Sound Pack archive has no separate licence text. Its creator marked the 
 
 Place the three court GLBs, both Standard animation GLBs (without root motion), Rogue.glb and
 the two Adventurers weapons in `local/import`. Include both .bin files, knight_texture.png and
-rogue_texture.png beside the glTFs. The weapon origins are the grips. Orient the blades in
+rogue_texture.png beside the glTFs. `living_weapon.glb` is what our own scripts make; they are not in the repository yet. The weapon origins are the grips. Orient the blades in
 the bind hands before conversion. These are our art transforms, as are the scales, socket
 positions and animation markers in [the recipe](../data/free/import.json).
 

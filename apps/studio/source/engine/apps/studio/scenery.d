@@ -30,7 +30,7 @@ import std.math : PI;
     @MaxLength(80) string mesh;
     float eyes = 0, circle = 0;
     float size = 1;                 /// of the whole body, against its mesh. A picture, like everything here
-    Vec3 colour;
+    Vec3 colour;                    /// of a mesh that brings none of its own
 }
 
 @Table("held_items") struct HeldItemDef
@@ -89,11 +89,14 @@ struct SceneryTables
     DriftDef[] drift;
 }
 
+/// In the colours that the mesh brings, or else in the one of its row.
 private Fill matte(Renderer renderer, string path, const Mesh mesh, Vec3 colour)
 {
-    const id = AssetId.of(text(path, " ", colour));
+    const own = mesh.colours.levels.length > 0;
+    const id = AssetId.of(own ? text(path, " own") : text(path, " ", colour));
     static ubyte part(float share) { return cast(ubyte)(share * 255 + 0.5f); }
-    renderer.add(id, TextureData(PixelFormat.rgba8, 1, 1, [[part(colour.x), part(colour.y), part(colour.z), ubyte(255)]]), false, false);
+    renderer.add(id, own ? mesh.colours : TextureData(PixelFormat.rgba8, 1, 1,
+        [[part(colour.x), part(colour.y), part(colour.z), ubyte(255)]]), false, false);
     renderer.add(AssetId.of(path), mesh.model, [id]);
     return Fill(TextureSlot.other, id);
 }
@@ -158,6 +161,7 @@ package Fighter* assemble(FileSource files, const MotionDef[] motions, const ref
     }
     fighter.fit.measure(fighter.bones, mesh.model, fighter.shapes, fighter.handPoints);
     fighter.motions = MotionSet(motions, mesh.clips);
+    mesh.colours = TextureData.init;        // a change is in the colour of its row, whatever the mesh brings
     foreach (ref row; changes)
         fighter.changes ~= BodyChange(row.spell, row.size, [upload(def.mesh, mesh, row.colour)]);
     fighter.size = def.size;

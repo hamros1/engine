@@ -23,7 +23,9 @@ This replaces the plain grey world for the set `free`. The shapes are still stan
 ## Characters
 
 - **One body for everyone:** an ordinary adult human with realistic proportions and smooth shading. No visible facets.
-- **One flat colour for each spec** (`colour` in `bodies`, ours): bone for the living weapon with blood-red blades, steel and orange for the machine, violet and pink for the psychic, near black, wine and moss for the curse user. No texture, outfit, hair or face yet.
+- **One flat colour for each spec** (`colour` in `bodies`, ours): bone for the living weapon with blood-red blades, steel and orange for the machine, violet and pink for the psychic, near black, wine and moss for the curse user. No texture, outfit, hair or face yet, but for the next line.
+- **The first anime body** (on trial, for the user to look at): `living_weapon_melee.mesh`, modelled wholly by our own scripts on the same skeleton, so every clip plays. Just under seven heads tall, with a drawn face, hair over one eye, a vest of bone, and flesh that has grown over the forearms and out of the lower back.
+  Its colours are flat and belong to its mesh. Face, eyes and mouth are one layer of triangles whose edges are the drawn lines, so nothing flickers. Its hair is stiff.
 - **Equipment:** a plain weapon in the hand, when the character fights with one.
 - Creatures use the same body until a fight needs a different size or way of moving.
 - Who is who comes from the UI: a name and health bar overhead, and a thin ring under the target.
@@ -187,7 +189,8 @@ an outfit. The weapon kind selects the ready stance, auto attack, parry and soun
 hand needs no row. The same mannequin and motion rows serve both classes, including the
 unarmed hook. Each weapon has a `colour` of its own.
 
-The offline importer writes MSH2. Attachment points are in the body's bind pose. The grip
+The offline importer writes MSH3. If the GLB has vertex colours (`COLOR_0` of glTF), the mesh carries those, at most 256, and one number for each corner that says which.
+Otherwise the whole mesh has the `colour` of its row, as the mannequin does. A change of body (`body_changes`) is always in the colour of its own row. Normals are those of the file: they may be drawn by hand, as on a face. Attachment points are in the body's bind pose. The grip
 clip supplies the fingers, so a change of action does not release the hilt. Named markers
 in a clip give steps, reaction, swing and contact times. They only affect presentation.
 
