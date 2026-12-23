@@ -1644,3 +1644,51 @@ The user approved the four ideas on 23 December 2026. **Every name and number he
 **New rules in code:** a hold that drags, a steered flight that costs power for each yard, an aura that counts the yards of its unit, and one use of somebody else's ability. The last is the hardest, since each ability must work without the class it was made for. It is built last, and dropped if it needs exceptions.
 **Dangers:** dragging can be unfair at the edge of the arena or together with a friend's place on the ground. The hacker lost most duels between computer players (45 of 144), so it may get stronger. The Chain may be ignored by casters, who stand still anyway: then it only holds melees, and the yards must hurt others too.
 **Keep it if** you walk somewhere on purpose while Puppet holds, and if an enemy in the Chain hesitates.
+
+## 29. Page: rounds, vows and the first extensions (proposal, 23 December 2026)
+
+Agreed already: the arena goes to the first who wins 2 rounds, 8 s between them, the same vows on offer for both sides, keys Z, X and C, no vow if one picks none, and extensions that are written once, for missions and for matches. **New here, and waiting for a yes: every name and number below.** All of them are ours.
+
+### A match
+
+1. **Before each round, also the first, three cards** lie above your bar for 8 s: **two vows, the same two for both sides,** and **one extension of your own spec.** You take one of the three, or none. The enemy sees it when the round begins.
+2. A spec without extensions gets a third vow instead, until it has its own. So for a while the offers differ a little between specs.
+3. What you took stays until the match ends: three at most. What nobody took can come again, what you have cannot.
+4. **Each round begins fresh:** health, class power, cooldowns, 50 Strain, dampening. Talents stay, and their clock runs on, so in the second round usually all three rows are open.
+5. The Late Vow counts its 30 s in each round. If both sides fall in the same step, nobody gets the round, and it is played again.
+
+### Two new vows, beside the four
+
+| Vow | The limit | What it gives | After |
+|---|---|---|---|
+| **Empty Vow** | Your ultimate stays closed | You run 10% faster, and stuns, roots and slows on you last 25% shorter | Toji's Heavenly Restriction: no cursed energy, and a superhuman body for it, *Jujutsu Kaisen* ([article](https://www.themarysue.com/tojis-heavenly-restriction-in-jujutsu-kaisen-explained/), B) |
+| **Unturned Vow** | Blows from behind do 20% more to you | Blows from the front do 10% less | A scar on the back is a swordsman's shame: Zoro turns round and takes the cut in the chest, *One Piece* ([article](https://otakukart.com/the-impact-of-scars-on-one-piece-characters/), B) |
+
+### The first pair
+
+**Rooted Vow and Unturned Vow become the Standing Vow.** No Dash. Nothing throws or pulls you. 20% more damage and healing instead of 15%, and 10% less from the front. From behind still 20% more. After Whitebeard, who died on his feet and never turned his back to run, *One Piece* ([episode 485](https://onepiece.fandom.com/wiki/Summit_War_of_Marineford), B).
+Whoever has one of the two sees on the card of the other what they would become. **The answer to it:** get behind them. They cannot dash round.
+
+### Three extensions, for the living weapon's melee
+
+| Ability | Extension | What changes | The price | After |
+|---|---|---|---|---|
+| **Lunge** | **Anchor** | Without a target it pulls you to the wall or pillar in front of you, up to 25 yards | On an enemy it no longer holds them until you land | The hooks of *Attack on Titan*, which pull the soldier to the wall ([article](https://www.sportskeeda.com/anime/odm-gear-attack-titan-explained), B) |
+| **Lash** | **Devour** | What it eats fills all your Growths and gives 20 Strain | No Impale without wind-up for it. If it eats nothing, it is away 5 s longer | Samehada, the sword that eats chakra, *Naruto* (from memory, to be looked up) |
+| **Overgrowth** | **Half Mask** | Ready from 50 Strain, and costs 50 | 5 s and no longer: blood does not feed it, and there is no Last Bite | Ichigo's mask, which lasts 4 to 11 seconds at first, *Bleach* ([wiki](https://bleach.fandom.com/wiki/Ichigo_Kurosaki_vs._Grimmjow_Jaegerjaquez:_Rematch), B) |
+
+**Out of section 9:** Flying Slash, Open Vein and Shed Skin are in the class already, and Severed Limb went when both melees were made again. Over the Shoulder goes: no scene for it was found.
+
+### What it needs
+
+- **Rules:** rounds and a break in a mode; an offer drawn from its own dice, so that a hit does not depend on it; damage by side; a pair that becomes a third; nothing throws or pulls; a closed ultimate. The four passives of the old vows stay as they are.
+- **Columns:** `match_modes`: `roundsToWin`, `breakMs`. `talent_rows`: `offers`, `moment`. `talents`: `madeOf`. **Messages:** `Offer`, and the rounds won in `MatchState`.
+- **Client:** three cards of torn paper, drawn by code. The vows as marks in a fixed place on each frame. Three keys that can be changed.
+- **Internal names:** `empty_vow`, `unturned_vow`, `standing_vow`, `living_weapon_anchor`, `living_weapon_devour`, `living_weapon_half_mask`.
+- **On missions** the same three wait as finished parts. That comes with step 2 of the plan.
+
+### How we judge it
+
+**Watch:** Standing Vow with Force 6 is 25% more damage. Empty Vow on whoever would lose before their ultimate anyway costs nothing. Casters stand still, so Rooted is cheap for them.
+**Keep it if** you take another card because of what the enemy took. **Drop a card if** it is taken nearly always or nearly never.
+**Order:** rounds with the four old vows first, and you play that. Then the new vows and the pair, then the extensions.
