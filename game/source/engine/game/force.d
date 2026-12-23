@@ -14,10 +14,10 @@ import std.algorithm : min;
 
 @safe:
 
-/// Nothing holds the unit, and nobody has thrown it already.
+/// Nothing holds the unit, and nobody has thrown it already. Its own leap, which begins at the end of this step, is no throw.
 bool canBeForced(const World world, const ref Unit victim)
 {
-    return !victim.pendingForce.distance && !victim.forcedStep && !victim.body_.travel.forced && !victim.thrown.onWall
+    return (!victim.pendingForce.distance || victim.pendingForce.by == victim.id) && !victim.forcedStep && !victim.body_.travel.forced && !victim.thrown.onWall
         && !limitsOf(world, victim).held && !hasAura(world, victim, AuraKind.unmoved);
 }
 
@@ -55,7 +55,7 @@ private bool eligible(const World world, const ref Unit victim, PendingForce for
 void offerForce(const World world, ref Unit victim, PendingForce force)
 {
     Body trial;
-    if (victim.pendingForce.distance)
+    if (victim.pendingForce.distance && (victim.pendingForce.by != victim.id || force.by == victim.id))
         return;
     if (eligible(world, victim, force, trial))
         victim.pendingForce = force;

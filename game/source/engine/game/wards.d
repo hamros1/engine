@@ -189,8 +189,8 @@ double sheltered(const World world, UnitId source, const ref Unit target)
     return best;
 }
 
-/// A shield has taken so much. Part of it stays as stacks in whoever cast what stores it, which with armour of one's own is the bearer. Each is worth what one stack of that aura adds. What does not fill a stack is lost.
-void store(World world, ref Unit bearer, SpellId shield, int amount)
+/// A shield has taken so much. Part of it stays as stacks in whoever cast what stores it, which with armour of one's own is the bearer. Each is worth what one stack of that aura adds. What does not fill a stack waits for the next blow. Whoever's shield it was gets it, and nobody else.
+void store(World world, ref Unit bearer, UnitId caster, SpellId shield, int amount)
 {
     import engine.game.auras : applyAura;
     import engine.game.modifiers : shareTag;
@@ -198,10 +198,13 @@ void store(World world, ref Unit bearer, SpellId shield, int amount)
         foreach (ref effect; aura.effects)
         {
             const def = world.rules.effect(effect.def);
-            if (def.aura != AuraKind.stores || !world.exists(aura.caster) || !world.unit(aura.caster).alive || !shareTag(def.affects, world.rules.spell(shield).tags))
+            if (def.aura != AuraKind.stores || aura.caster != caster || !world.exists(aura.caster) || !world.unit(aura.caster).alive || !shareTag(def.affects, world.rules.spell(shield).tags))
                 continue;
             const each = world.rules.effectsOf(def.triggerSpell)[0];
-            if (const stacks = cast(uint)(amount * effect.amount / 100 / each.min))
+            effect.waiting += amount * effect.amount / 100;
+            const stacks = cast(uint)(effect.waiting / each.min);
+            effect.waiting -= stacks * each.min;
+            if (stacks)
                 applyAura(world, aura.caster, world.unit(aura.caster), world.rules.spell(def.triggerSpell), [AuraEffect(each.id, each.min)], 0, stacks);
         }
 }

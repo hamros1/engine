@@ -4,13 +4,16 @@ module engine.apps.studio.test.supportsonline;
 import engine.apps.studio.test.online : Pair;
 import engine.core.input : Key;
 import engine.core.math : length, Vec3;
-import engine.game.defs : ClassId, Power, SpellId, Stat;
+import engine.game.damage : apply, Hit;
+import engine.game.defs : ClassId, Defense, Power, School, Schools, SpellId, Stat;
+import engine.game.events : Outcome;
 import engine.game.launch : trigger;
 import engine.game.powers : gain;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
 import engine.protocol.messages : HitFlag;
-import std.algorithm : any;
+import std.algorithm : any, filter;
+import std.array : array;
 import std.conv : text;
 
 private enum healer = ClassId(11), support = ClassId(12), melee = ClassId(3);
@@ -49,6 +52,13 @@ unittest
             assert(length(there - server.unit(mine).body_.position) < 3, text(delay, from, there));
             foreach (ref one; pair.connections)
                 assert(length(one.view.world.unit(pal).body_.position - there) < 0.1f, text(delay, there, one.view.world.unit(pal).body_.position));
+            // What the Shield has kept is worth as much in the window as on the server: 1,000 for each stack.
+            trigger(server, server.unit(mine), SpellId(164), pal);
+            Hit blow = {source: him, target: pal, schools: Schools(School.shadow), defense: Defense.magic, outcome: Outcome.hit, amount: 12_000};
+            apply(server, blow);
+            pair.run(2 * wait);
+            const kept = pair.connections[0].view.world.unit(mine).auras.filter!(a => a.spell == SpellId(360)).array;
+            assert(kept.length == 1 && kept[0].stacks == 12 && kept[0].effects[0].amount == 12_000, text(delay, kept));
             // The dome is on the ground in both windows.
             gain(server, server.unit(mine), Power.pressure, 100);
             pair.run(wait);

@@ -176,7 +176,6 @@ enum DispelType : ubyte { none, magic, poison }
     float leapsFrom = 0;        /// ours, meleeRange: it reaches so far, and carries its caster to the target
     float movingShare = 0;      /// ours, in percent: for so much of its cast a step does not break it
     uint huntsMs;               /// ours: its missile runs after the target for so long, and a wall or a dash of the target shakes it off. See hunting.d
-    ubyte healthCost;           /// ours, in percent: takes so much of all the caster's health, and never the last point
 
     uint durationMs;            /// 0 on an aura: until removed
     uint durationMaxMs;         /// with 5 combo points

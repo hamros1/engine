@@ -169,13 +169,13 @@ The second row of the bar is Shift and 1 to =. A macro with `mod:shift` on 1 to 
 | Key | Psychic, support | Pressure |
 |---|---|---|
 | 1 | Pulse: a small hit that also heals the wounded of your side | +8 |
-| 2 | Shield on a friend or you: absorbs 30,000 for 8 s | +8 |
+| 2 | Shield on a friend or you: absorbs 30,000 for 8 s, and **keeps what it takes for Push**, 60,000 at most. Put up less than 0.5 s before a blow, it is ready again | +8 |
 | 3 | Pull a friend to you, 5 to 20 yards | +10 |
 | 4 | Calm: takes two magic effects off | |
-| 5 | Push an enemy 10 yards away | +10 |
+| 5 | **Push** an enemy 10 yards away. It gives back all that Shield has kept as damage, and heals the wounded of your side by as much | +10 |
 | 6, 7 | Barrier and Ghost, as the caster's | |
 | 9 | **Grip**, as the caster's: stuns for 2.5 s | +10 |
-| 0, 20 s | **Reject**, on a friend: the health of 4 s ago again, at most 100,000 more | |
+| 0, 20 s | **Reject**: the health of 4 s ago again, at most 100,000 more on a friend and 60,000 on yourself | |
 | 8 | **Dome**, 8 s: your side takes half damage inside from everybody outside | 100 |
 | F | Dash | |
 
@@ -183,7 +183,7 @@ The second row of the bar is Shift and 1 to =. A macro with `mod:shift` on 1 to 
 |---|---|---|
 | 1 | Hex: a mark from a distance | |
 | 2 | **Mend**, a 1.8 s cast: 22,000, or **44,000 on whoever has your Ward,** which it uses up | +10 |
-| 3 | Ward, 12 s: heals at each of the next four direct hits | +10 |
+| 3 | **Ward**, 12 s: heals at each of the next four direct hits, and whoever struck gets one of your marks. The fifth mark roots them for 2 s | +10 |
 | 4 | Tithe, 8 s: whoever of your side strikes that enemy is healed by a quarter of it | +15 |
 | 5 | Cleanse: takes two magic effects off | |
 | 6 | Guard, as the melee's | |
@@ -212,7 +212,7 @@ The second row of the bar is Shift and 1 to =. A macro with `mod:shift` on 1 to 
 All numbers and the WoW spell behind each: [living weapon](audit/living-weapon-numbers.md).
 
 **Lucky moments,** 1 in 20 for each basic attack (for the machine each ability that harms), all seen on the body: **Frenzy** (living weapon: blades from the back repeat your attacks), **Second Engine** (machine: blue fire from the back, faster and no Heat), **Ruin** (curse user: black lightning and two marks).
-**Moving and casting:** Debris, Grip, Swap and Wire always; Beam, Graft, Mend and Meteor in the first half. From half of a cast on, hiding behind a wall no longer saves.
+**Moving and casting:** Debris, Grip, Regrow, Swap and Wire always; Beam, Mend and Meteor in the first half. From half of a cast on, hiding behind a wall no longer saves.
 
 **Buttons:** pale can be used, red is too far away, dark cannot be used now (too dear, too near, stunned, locked). A gold border means strengthened or a full ultimate, also during a cooldown or out of range.
 

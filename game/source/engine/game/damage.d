@@ -132,7 +132,7 @@ private bool comesFromFront(const World world, const ref Unit target, const ref 
 private int absorb(World world, ref Unit target, const ref Hit hit, int amount, ref SpellId[] back) @safe
 {
     const schools = hit.schools, inFront = comesFromFront(world, target, hit);
-    static struct Taken { SpellId shield; int amount; }
+    static struct Taken { UnitId caster; SpellId shield; int amount; }
     int absorbed;
     Taken[] taken;
     uint[] empty;
@@ -145,7 +145,7 @@ private int absorb(World world, ref Unit target, const ref Hit hit, int amount, 
             const part = min(amount - absorbed, cast(int) effect.amount);
             absorbed += part;
             if (part)
-                taken ~= Taken(aura.spell, part);
+                taken ~= Taken(aura.caster, aura.spell, part);
             if (part && def.triggerSpell)
                 back ~= def.triggerSpell;
             if (part && !hit.periodic && world.now - (aura.ends - aura.length) <= fromMs(def.catchMs) && def.catchMs)
@@ -155,7 +155,7 @@ private int absorb(World world, ref Unit target, const ref Hit hit, int amount, 
                 empty ~= aura.id;
         }
     foreach (ref one; taken)            // what stores it may be the shield itself
-        store(world, target, one.shield, one.amount);
+        store(world, target, one.caster, one.shield, one.amount);
     foreach (id; empty)
         removeAura(world, target, id, AuraEnd.broken);
     return absorbed;

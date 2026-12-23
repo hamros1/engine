@@ -25,7 +25,7 @@ import std.sumtype : match;
 
 private enum feeder = ClassId(6), mender = ClassId(11), support = ClassId(12), melee = ClassId(3);
 private enum me = UnitId(1), friend = UnitId(2), enemy = UnitId(3);
-private enum pin = SpellId(61), graft = SpellId(108), thread = SpellId(109), cocoon = SpellId(110), mark = SpellId(129), detonate = SpellId(140),
+private enum pin = SpellId(61), graft = SpellId(108), thread = SpellId(109), cocoon = SpellId(110), slash = SpellId(53), mark = SpellId(129), detonate = SpellId(140),
     mend = SpellId(158), ward = SpellId(159), return_ = SpellId(162), shield = SpellId(164), push = SpellId(167), reversed = SpellId(299),
     regrow = SpellId(314), reject = SpellId(319), bind = SpellId(359), release = SpellId(360), spare = SpellId(361);
 
@@ -214,6 +214,40 @@ unittest // Shield keeps what it takes, on a friend too, 1,000 at a time and 60,
         blow(w, me, 40_000);        // 30,000 of it, and that breaks the Shield
     }
     assert(stacks(w, me, release) == 60 && !has(w, me, shield));
+}
+
+unittest // Small blows add up on one Shield: 20 x 900 are 18 stacks. Of two Shields on a friend the older takes the blow, and only its caster is paid.
+{
+    auto w = team(support);
+    trigger(w, w.unit(me), shield, friend);
+    foreach (_; 0 .. 20)
+        blow(w, friend, 900);
+    assert(stacks(w, me, release) == 18, text(stacks(w, me, release)));
+    w = team(support);
+    const other = w.spawn(support, 80, 0, Body(Vec3(-8, -3, 0), 0));
+    trigger(w, w.unit(me), shield, friend);
+    trigger(w, w.unit(other), shield, friend);
+    blow(w, friend, 10_000);
+    assert(stacks(w, me, release) == 10 && stacks(w, other, release) == 0);
+    blow(w, friend, 25_000);        // 20,000 were left of the older
+    assert(stacks(w, me, release) == 30 && stacks(w, other, release) == 5);
+}
+
+unittest // Whoever leaps in and breaks the Cocoon flies as well: ten yards from where they stood, near or far.
+{
+    foreach (gap; [2, 5, 7])
+    {
+        auto w = team(feeder);
+        w.unit(enemy).body_.position = w.unit(me).body_.position + Vec3(gap, 0, 0);
+        trigger(w, w.unit(me), cocoon, me);
+        blow(w, me, 49_999);
+        assert(has(w, me, cocoon));
+        run(w, 1, order(enemy, UseSpell(slash, me)));
+        assert(!has(w, me, cocoon));
+        run(w, 60);
+        const far = w.unit(enemy).body_.position.x - w.unit(me).body_.position.x;
+        assert(abs(far - gap - 10) < 0.2, text(gap, " ", far));
+    }
 }
 
 unittest // Put up less than half a second before a direct hit the Shield is ready again. Before a tick, or earlier, it is not.

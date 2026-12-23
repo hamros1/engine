@@ -3,7 +3,7 @@ module engine.game.launch;
 
 import engine.game.amounts : amountOf, cooldownMs;
 public import engine.game.amounts : weaponDamage;
-import engine.core.math : Vec3;
+import engine.core.math : length, Vec3;
 import engine.core.time : fromMs, Tick, Ticks, ticksPerSecond;
 import engine.game.auras : applyAura, hasAura, removeAuras, stateOf, useCharges;
 import engine.game.combat : enterCombat;
@@ -242,7 +242,7 @@ package void forfeit(World world, ref Unit caster, const ref SpellDef spell) @sa
 private void payHealth(const World world, ref Unit caster, const ref SpellDef spell) @safe
 {
     import engine.game.auras : strongest;
-    const share = (spell.cooldownMs || spell.rechargeMs ? strongest(world, caster, AuraKind.paysHealth) : 0) + spell.healthCost;
+    const share = (spell.cooldownMs || spell.rechargeMs ? strongest(world, caster, AuraKind.paysHealth) : 0);
     if (share)
         caster.health = max(1, caster.health - cast(int)(caster.stat(Stat.maxHealth) * share / 100));
 }
@@ -365,7 +365,8 @@ private bool reaches(const World world, const ref SpellEffectDef effect, const r
             return mayAttack(caster, unit) && distance(caster, unit) <= min(radius, sightOf(world, caster))
                 && faces(caster, unit, world.rules.combat.castArc) && isClear(world, caster, unit);
         case Shape.circle:
-            const gap = distance(caster, unit);
+            import engine.game.force : landingOf;
+            const gap = length(landingOf(unit) - caster.body_.position);      // whoever leaps in strikes from there, and is hit there
             return mayAttack(caster, unit) && (!effect.targets.looking || faces(unit, caster, world.rules.combat.castArc))
                 && gap <= min(radius, sightOf(world, caster)) && gap >= effect.targets.innerRadius
                 && isClear(world, caster, unit);
@@ -375,7 +376,6 @@ private bool reaches(const World world, const ref SpellEffectDef effect, const r
 /// Straight from the caster through the target, and on for the whole length. Seen from above, on the slope between them.
 private bool isOnWay(const World world, const ref SpellEffectDef effect, const ref Unit caster, UnitId target, const ref Unit unit) @safe
 {
-    import engine.core.math : length;
     import engine.game.zones : beside;
     if (!world.exists(target))
         return false;

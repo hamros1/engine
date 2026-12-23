@@ -252,7 +252,7 @@ final class MatchView
             foreach (ref effect; world.rules.effectsOf(aura.spell))
                 if (effect.kind == EffectKind.applyAura)
                     aura.effects ~= AuraEffect(effect.id, effect.aura == AuraKind.periodicDamage
-                        ? data.tickDamage : effect.atMaxStacks
+                        ? data.tickDamage : world.rules.spell(aura.spell).maxStacks > 1       // the number of any other is its charges
                         ? stackAmount(world.rules.spell(aura.spell), effect, effect.min, aura.stacks) : effect.min);
             unit.auras ~= aura;
             if (!previous.any!(a => a.id == aura.id && a.spell == aura.spell && a.ends == aura.ends))

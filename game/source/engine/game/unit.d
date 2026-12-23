@@ -133,6 +133,7 @@ struct AuraEffect
     EffectId def;
     double amount = 0;      /// for an absorb, what is left
     Tick nextPeriod;
+    double waiting = 0;     /// of what stores: too little for a stack so far
 }
 
 struct Aura
