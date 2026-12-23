@@ -10,6 +10,7 @@ import engine.client.view.fighter : Fighter, Side;
 import engine.apps.studio.world : Place;
 import engine.apps.studio.test.tooltips : testFonts;
 import engine.assets.content : Content;
+import engine.assets.cooked : Meshes;
 import engine.assets.animation : Bone, BoneMotion, BoneRole, Clip, Marker;
 import engine.assets.sound : SoundData;
 import engine.audio.mixer : Mixer;
@@ -113,11 +114,11 @@ package final class Pair
             import engine.apps.studio.scenery : assemble, SceneryTables;
             import engine.scene.frame : Fill;
             const scene = content.load!SceneryTables;
-            auto files = content.files;
+            auto meshes = new Meshes(content.files);
             foreach (ref body_; scene.bodies)
                 if (body_.class_ == first || body_.class_ == second)
                 {
-                    auto fighter = assemble(files, looks.motions, body_, scene.heldItems, (path, mesh, colour) => Fill.init);
+                    auto fighter = assemble(meshes, looks.motions, body_, scene.heldItems, (path, mesh, colour) => Fill.init);
                     sides ~= Side(fighter, body_.class_, barOf(looks, body_.class_));
                 }
         }
