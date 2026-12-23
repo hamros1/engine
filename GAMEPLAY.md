@@ -593,6 +593,16 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
 - **A unit cannot take off what harms it:** a stun or more damage taken that a spell puts on its own caster needs `cannotCancel`, unless the spell also makes immune, as Ice Block.
   `Rules` refuses such a row.
 
+## What stands, hunts, shares and turns back (ours, PLANS §26)
+
+- **What stands and strikes along** (`echoes`, `echoSpell` in `spell_zones`): when its owner uses a spell with one of these tags, `echoSpell` goes off from its middle at the same target, if that is near enough and in sight from there. **`friendSpell`** goes off on each of the owner's side inside, every `periodMs`. An enemy within `crushRadius` ends either, once `restMs` are over.
+- **What hunts** (`huntsMs` on a spell): its missile runs over the ground after the target and bites at 1.5 yards. A wall between them, a dash of the target or the end of its time shakes it off. The marks it cost stay spent.
+- **`prepared`** on a heal: times so much on whoever has an aura of the caster with a tag in `affects`, which `usesUp` then takes away.
+- **`healthCost`:** percent of all the caster's health. No damage, and never the last point.
+- **`sharesPain`:** a share of the unit's damage goes to the caster of the aura instead, past their shields, but never kills them. **`sharesFate`:** while the unit has an aura with a tag in `affects`, a share of what an enemy with its marks does to it also happens to that enemy. Shared damage is not shared again.
+- **`healsFriends`** on damage: a share of it is divided among the wounded of the caster's side, or among those with the caster's aura in `affects`.
+- **`turnBack`:** the health of `backMs` ago, at most the amount of the effect more than now. Each unit remembers four seconds, in quarters. Whoever has lived for less has the health they began with.
+
 ## Coming, leaving and coming back
 
 `presence.d`. All three happen between two steps, and what they emit is told first in the next one.

@@ -74,7 +74,7 @@ recognisable behind them. They belong to the client: the rules never wait for an
 
 `spell_visuals` selects `visual_kits` for aim, launch and flight from the caster, impact and ticks on the
 target, and the aura and its end on the affected body. The interrupt kit plays on the interrupted caster.
-A row of `spell_visuals` with a class counts only on that class, and only for `state`: Release is one spell and looks like four.
+A row of `spell_visuals` with a class counts only on that class, and only for `state`.
 Each `kit_effects` row selects a shape and a point on the chest, main arm, hand, blade or feet.
 Rays and whips end at the target's chest. Use untextured triangles with vertex colours. Keep the target mark and bars.
 Cold white-blue and dark red with black come from the user's description. No reference picture is an asset.
@@ -91,7 +91,7 @@ that at once, an ordinary attack waits for it, and its number and sound with it 
 They do so at the contact, also when the damage was known earlier. A freeze at contact holds all of it. A bend never leaps: a new one begins from where the last one has the body, and
 a cancelled strike lets go from there. Every ability that has a strike of its own has rows. A blow of 3.3% makes a stumble, 6.7% a fold and 12% throws the body 1.6 yards in the picture. The same rows widen the view.
 
-**Every class stands in its own way** (`stance` in `class_looks`): living weapon low, machine with its fists up, psychic calm, curse user bent forward. Within a spec each ability has a movement of its own; only Release rises as the ultimates do.
+**Every class stands in its own way** (`stance` in `class_looks`): living weapon low, machine with its fists up, psychic calm, curse user bent forward. Within a spec each ability has a movement of its own.
 **The camera** comes closer while your own ultimate or great blow winds up (`closer` in `visual_kits`, percent) and widens when it lands (`widen`, `widenMs`). `blackMs` is the impact frame, `openBlackMs` the same only for a critical hit.
 
 A timed strike takes over at the swing marker, holds just before contact

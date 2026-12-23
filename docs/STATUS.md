@@ -3,7 +3,7 @@
 Where the work stands. Change this file in the same commit as the work it describes. What comes next: [ROADMAP.md](ROADMAP.md).
 
 **22 December 2026:** ten characters: the living weapon and the curse user as melee, caster and healer, the machine body as melee and caster, and the psychic as caster and support. Alone or **two against two** with computer players, or two windows through the local server.
-**Since then on `main`, all to be played:** counters, a ghost to return to, Blur, leaping attacks, every third blow, four lucky moments, casting on the move, twelve new body movements and effects of rock, smoke, fire and air. [All numbers](PLANS.md#6-chosen-while-the-user-was-away). Five stats of our own, no luck in who is hit, critical hits that are earned, numbers ten times larger, four Vows and Release. [The page](PLANS.md#7-page-our-own-stats-vows-and-release-agreed-on-22-december-2026). The whole game drawn like anime.
+**Since then on `main`, all to be played:** counters, a ghost to return to, Blur, leaping attacks, every third blow, four lucky moments, casting on the move, twelve new body movements and effects of rock, smoke, fire and air. [All numbers](PLANS.md#6-chosen-while-the-user-was-away). Five stats of our own, no luck in who is hit, critical hits that are earned, numbers ten times larger, and four Vows. [The page](PLANS.md#7-page-our-own-stats-vows-and-release-agreed-on-22-december-2026). The whole game drawn like anime.
 **The newest:** Second Impact, Jackpot, Stored Blows and Hot Shells, a Lash that eats spells, blades that grow from the forearms, and a machine melee whose Heat pays off ([PLANS §8 and §11](PLANS.md#11-the-bite-and-the-machine-melees-heat-agreed-on-22-december-2026)).
 **The fight interface is our own, drawn by code:** leaning ink panels, frames left and right of the bar, health that breaks ([LOOK.md](../LOOK.md)).
 Hit numbers of our own, drawn by code: a blow's share of all health decides how large, red and violent it is ([LOOK.md](../LOOK.md)).
@@ -15,6 +15,7 @@ Hit numbers of our own, drawn by code: a blow's share of all health decides how 
 **Even numbers** ([PLANS §21](PLANS.md#21-even-numbers-chosen-while-the-user-was-away)): 16 abilities hit harder or softer, so that no class wins nearly all or nothing between computer players: from 7 to 122 wins of 144 it is now 36 to 103, without the healers. Two healers or supports against each other still never end.
 **The curse user made again** ([PLANS §22](PLANS.md#22-page-the-curse-user-setup-and-then-burst-written-on-the-night-of-23-december-2026-while-the-user-was-away)): a Seal that holds, an Execute that counts twice, a Straw Doll that finds its enemy through walls, and six talents for the melee. All ours, made while the user was away. To be played.
 **The machine body's caster made again** ([PLANS §24](PLANS.md#24-page-the-machine-bodys-caster-setup-and-then-burst-written-on-the-night-of-23-december-2026-while-the-user-was-away)): a hacker. The Virus is spent on a stun or on a great blow, and Heat rises at last. All ours, made while the user was away. To be played.
+**The last five specs made again** ([PLANS §26](PLANS.md#26-page-the-last-five-specs-setup-and-then-burst-agreed-on-23-december-2026)): the living weapon's caster and healer, the curse user's caster and healer, and the psychic's support. Each has a stun, a great blow or a great heal that counts twice after its setup, and three rows of two talents. **Nobody has Release any more.** To be played.
 **A first boss, for one player** ([PLANS §15](PLANS.md#fight-a-narai-the-boss-that-learns-built-on-22-december-2026-to-be-played)): Narai learns what you hit it with, and you break its ring before your great blow. Start it with `apps/studio/studio fight small_arena -5 -3 0 living_weapon_melee narai` and press O. Names and numbers were chosen while the user was away. To be played.
 **The first village, Tomoshibi** ([PLANS §20](PLANS.md#20-page-the-first-village-tomoshibi-written-on-the-night-of-22-december-2026-while-the-user-was-away)): people come and go on the server, the client changes its map, and a night village with lanterns, a huge moon, a gate and a shrine is drawn by code. Four people live there and speak in comic bubbles. To be looked at. How it looks, who they are and what they say was chosen by us.
 **A match from beginning to end** ([PLANS §23](PLANS.md#23-a-match-from-beginning-to-end-built-on-the-night-of-23-december-2026-while-the-user-was-away)): it counts down, says FIGHT!, VICTORY or DEFEAT across the screen, and whoever finds nobody in 15 s fights a computer player. To be played.
@@ -59,9 +60,9 @@ Button 3 uses **all** your growths, and each makes it stronger. You can walk wit
 |---|---|---|
 | 1 | see above | Shard, three stored, usable while moving |
 | 2 | see above | Infest, passes on at death |
-| 3 | see above | Beam |
+| 3 | see above | **Beam:** 60,000, **twice that on whoever is stunned or thrown.** Wait for five Shards, then Pin, then Beam: only the short one fits |
 | 4 | see above | Burst, slows around you |
-| 5 | **Lash** bites for 3 s: the next spell of the enemy is eaten, its cost and cooldown gone. One under way is eaten at once. You get a growth back and an Impale without wind-up (8 s). Beyond 12 yards it tears loose. Escapes are not eaten | Pin, stuns 2 s |
+| 5 | **Lash** bites for 3 s: the next spell of the enemy is eaten, its cost and cooldown gone. One under way is eaten at once. You get a growth back and an Impale without wind-up (8 s). Beyond 12 yards it tears loose. Escapes are not eaten | **Pin, stuns 2.5 s** |
 | 6 | Harden, uses **all** growths and absorbs 14,500 for each. Not during a stun. If it is broken, three pieces lie on the ground for 8 s: each gives you back a growth, and an enemy can tread on it first. **Stored Blows:** 40% of what it took, up to 25,000, goes into an Impale within 6 s | the same, without Stored Blows |
 | 7 | Lunge to the enemy, from 5 to 25 yards, and hold them until you land | Lunge 15 yards away from the enemy, up to 25 yards |
 | 8 | **Overgrowth**, 100 Strain: 30% more damage dealt and 20% more taken. Tendrils pull back whoever gets 8 to 20 yards away, each once | **Open Core**, 100 Strain: a 4 s cast. In its last second the line on the ground lies still, 4 yards wide and 35 long. Everybody inside is hit very hard and thrown 10 yards back, against a wall as Impale |
@@ -71,7 +72,17 @@ Button 3 uses **all** your growths, and each makes it stronger. You can walk wit
 | Shift+F | Your target becomes your **focus**: a smaller frame that stays when you select somebody else. Without a target it goes away | the same |
 | Ctrl and an ability | Uses it on the focus and keeps your target | the same |
 
-**The three healers and supports, and the caster of the living weapon:** key **G** is **Release**, once in a match and only at half health or less: 8 s stronger and faster, then 6 s spent. **Every class:** in the window of talents (N) you can also choose one **Vow**, or none, until you first fight; your five stats stand at its top.
+**Every class:** in the window of talents (N) you can also choose one **Vow**, or none, until you first fight; your five stats stand at its top.
+
+**Shift+1, 2, 4 and 5, from talents, for the last five specs:**
+
+| Spec | Attack | Defence | Movement |
+|---|---|---|---|
+| Living weapon, caster | **Split Off** (1): a piece of you stands there for 8 s and fires each of your Shards too, for half. Or Hungry Beam | Rooting Burst or Steady Armour | **Burrow** (4): under the ground, up to 12 yards, nothing hits you. Or Twin Lunge |
+| Living weapon, healer | Split Off or **Feeding Shard**: Shards heal whoever has your Thread | **Second Heart** (2): heals 5,000 a second within 8 yards, for 8 s. An enemy can crush it. Or Steady Armour | Burrow or Twin Lunge |
+| Curse user, caster | **Beast** (1): uses up a mark, runs after the enemy and bites for 20,000. A wall or a Dash shakes it off. Or **Sure Hit**: in your Domain nobody can avoid you, and Hex leaves two marks | **Shared Fate** (2): in your Circle, half of what a marked enemy does to you happens to them too. Or Own Flesh | **Paper Step** (4): 12 yards at once. Or **Paper Bomb**: your Decoy bursts |
+| Curse user, healer | Straw Doll (1) or **Reversed Curse**: half of Detonate heals your side | **Soul Thread** (2): you take 40% of a friend's damage for 6 s. Or Own Flesh | Paper Step or Paper Bomb |
+| Psychic, support | **Slam** (1): 25,000, twice that on whoever is stunned or thrown. Or Throw (9 again after Grip) | Field (4) or **Shut Out**: the Dome throws enemies out | Float (2) or Blink (5) |
 
 **Mouse:** click an ability to use it, or a frame to select who it shows.
 
@@ -154,18 +165,21 @@ The second row of the bar is Shift and 1 to =. A macro with `mod:shift` on 1 to 
 | 4 | Calm: takes two magic effects off | |
 | 5 | Push an enemy 10 yards away | +10 |
 | 6, 7 | Barrier and Ghost, as the caster's | |
+| 9 | **Grip**, as the caster's: stuns for 2.5 s | +10 |
+| 0, 20 s | **Reject**, on a friend: the health of 4 s ago again, at most 100,000 more | |
 | 8 | **Dome**, 8 s: your side takes half damage inside from everybody outside | 100 |
 | F | Dash | |
 
 | Key | Curse user, healer | Malice |
 |---|---|---|
 | 1 | Hex: a mark from a distance | |
-| 2 | Mend, a 1.8 s cast | +10 |
+| 2 | **Mend**, a 1.8 s cast: 22,000, or **44,000 on whoever has your Ward,** which it uses up | +10 |
 | 3 | Ward, 12 s: heals at each of the next four direct hits | +10 |
 | 4 | Tithe, 8 s: whoever of your side strikes that enemy is healed by a quarter of it | +15 |
 | 5 | Cleanse: takes two magic effects off | |
 | 6 | Guard, as the melee's | |
 | 7 | Detonate, as the caster's | +15 for each mark |
+| 0 | **Seal**, as the caster's | |
 | 8 | **Return**, on a friend, 10 s: the blow that would kill gives 40% of all health instead | 100 |
 | F | Dash | |
 
@@ -178,6 +192,7 @@ The second row of the bar is Shift and 1 to =. A macro with `mod:shift` on 1 to 
 | 7 | Lunge to a friend, 5 to 30 yards | |
 | 8 | **Overflow**, a 2 s cast: 118,000 shared by all wounded on your side within 40 yards | 100 Strain |
 | 0 | Give Armour: what is left of your Harden goes to a friend for 8 s | |
+| -, 20 s | **Offered Arm**, on a friend, a 1 s cast: 50,000, or **100,000 on whoever has your Thread** | 20% of your health |
 
 **Space** jumps, and **Space again in the air** jumps once more, the way your keys point ([PLANS §19](PLANS.md#19-double-jump-built-while-the-user-was-away)). All classes. To be played.
 

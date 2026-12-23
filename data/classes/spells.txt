@@ -974,6 +974,7 @@ gains = 8
 globalCooldownMs = 1200
 range = 30
 flags = facesTarget, silenceable
+openFactor = 1
 
 [psychic_shield]
 id = 164
@@ -1018,6 +1019,7 @@ globalCooldownMs = 1200
 cooldownMs = 15000
 range = 25
 flags = facesTarget, silenceable
+openFactor = 1
 
 [psychic_dome]
 id = 168
@@ -1181,6 +1183,7 @@ durationMs = 8000
 charges = 1
 
 # The machine melee, changed on 22 December 2026 after the user had played it. Ours
+
 [machine_melee_training]  # Heat stays while it fights
 id = 201
 flags = passive
@@ -1910,6 +1913,7 @@ maxStacks = 25
 flags = cannotCancel
 
 # The living weapon that shoots and the one that heals share these. Migi leaves the arm and fights alone, Parasyte
+
 [living_weapon_split_off]
 id = 288
 schools = nature

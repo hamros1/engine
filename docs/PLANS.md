@@ -1491,6 +1491,9 @@ WoW's numbers: [Dampening](https://warcraft.wiki.gg/wiki/Dampening), and docs/au
 
 ## 26. Page: the last five specs, setup and then burst (agreed on 23 December 2026)
 
+**Built on 23 December 2026.** Sure Hit lasts for the 8 s of the Domain, also when you step out of it. Offered Arm, Soul Thread and Reject work only on somebody else.
+Between computer players (wins of 144): living weapon melee 110, caster 55, healer 24; machine melee 78, caster 45; curse melee 103, caster 71, healer 35; psychic caster 57, support 87. The living weapon's caster fell from 71, since its Beam waits for a stun.
+
 The living weapon's caster and healer, the curse user's caster and healer, and the psychic's support get what the other five have (sections 16, 18, 22, 24): one real stun, one great blow or great heal, and three rows of two talents. **Every name and number is a proposal and ours.** What is not named stays.
 **For all five:** small attacks no longer count 1.5 times on whoever is stunned. Release goes, as it went for the others.
 **The rule for a healer:** a great heal needs a setup too. It counts twice on a friend who was prepared, so an enemy who sees the preparation knows whom to strike or stun.

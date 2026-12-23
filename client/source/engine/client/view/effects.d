@@ -95,7 +95,11 @@ EffectVertex[] drawEffects(Visuals visuals, const Camera camera)
         if (s.row.kind.isMatter)
         {
             if (s.row.kind != Kind.afterimage)      // those are left behind, see States
-                matter.standing(*s.row, anchor(*points, s.row.point), points.feet, s.growth, s.light, s.fade, visuals.clock);
+            {
+                // Whoever has sunk into the ground still has the floor above the feet.
+                const floor = Vec3(0, 0, -min(0, visuals.states.hover(s.target)));
+                matter.standing(*s.row, anchor(*points, s.row.point) + (s.row.point == Point.feet ? floor : Vec3.init), points.feet + floor, s.growth, s.light, s.fade, visuals.clock);
+            }
         }
         else if (s.row.kind == Kind.glow)
         {
