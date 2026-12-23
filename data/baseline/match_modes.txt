@@ -1,5 +1,6 @@
-# The time limit is ours.
+# The time limit is ours. ends: lastSide, when only one side has a living unit, or goals, when every side that has goals has come to an end with them.
 
 [elimination]
 id = 1
 limitMs = 1500000
+ends = lastSide

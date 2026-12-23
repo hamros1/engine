@@ -58,7 +58,8 @@ final class Gate
 
     private const GateRules rules;
     private CheckTicket check;
-    private Session*[] sessions;
+    private Session*[] sessions;            /// the first who came first
+    private Session*[uint] byNumber;        /// the same
     private uint lastNumber;
     private FromGate[] events;
     private double now = 0;
@@ -74,6 +75,7 @@ final class Gate
         auto session = new Session(++lastNumber, link);
         session.since = session.heardAt = now;
         sessions ~= session;
+        byNumber[session.number] = session;
         if (sessions.length > rules.most)
             refuse(*session, RefusedReason.full, rules.retrySeconds);
     }
@@ -225,6 +227,7 @@ final class Gate
         if (session.link.state != LinkState.closed && !late)
             return false;
         leave(session);
+        byNumber.remove(session.number);
         session.link.close();
         return true;
     }
@@ -264,10 +267,8 @@ final class Gate
 
     private Session* find(uint number)
     {
-        foreach (session; sessions)
-            if (session.number == number)
-                return session;
-        return null;
+        auto found = number in byNumber;
+        return found ? *found : null;
     }
 }
 

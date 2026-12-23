@@ -1,6 +1,6 @@
-# The places where people play, for the server. Studio finds the map of an area by it. Whoever logs in comes to the first whose kind does not end, and goes to the first that ends
-# when they seek a match.
-# mode: how one wins there, exactly when its kind ends. starts: markers of the map, one for each side, or in turn for everybody.
+# The places where people play, for the server. Studio finds the map of an area by it. Whoever logs in comes to the first whose kind has the entry login, and goes to the first
+# with the entry queue when they seek a match.
+# mode: how one wins there, when its kind ends. Only what a gate leads to can end without one. starts: markers of the map, one for each side, or in turn for everybody.
 
 [small_arena]
 id = 1

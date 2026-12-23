@@ -10,7 +10,7 @@ import engine.game.world : World;
 import engine.net : Packet;
 import engine.protocol;
 import engine.server.area : Area, Seat;
-import engine.server.arearows : AreaPlan;
+import engine.server.arearows : AreaEntry, AreaPlan;
 import engine.server.gate : GateRules;
 import engine.server.people : PersonPlan;
 import engine.server.test.house;
@@ -67,6 +67,7 @@ unittest // People may be in a place that ends, and on any side. Nobody waits fo
 {
     auto rows = areaRows;
     rows.kinds[0].startMs = 0;
+    rows.kinds[0].entry = AreaEntry.gate;       // where sides are matched nobody lives
     PersonPlan person = keeper(5);
     person.side = 1;
     foreach (i; 0 .. 2)

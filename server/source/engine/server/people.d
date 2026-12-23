@@ -65,9 +65,9 @@ package struct People
         return all.length;
     }
 
-    bool plays(UnitId unit) const
+    bool has(UnitId unit) const
     {
-        return all.any!((ref const one) => one.unit == unit);
+        return all.any!((ref const person) => person.unit == unit);
     }
 
     /// Whoever finds no way back is put there, before the step.

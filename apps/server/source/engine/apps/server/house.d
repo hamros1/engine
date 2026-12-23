@@ -13,7 +13,7 @@ import engine.game.rules : Rules;
 import engine.net : Endpoint, gateAlpn, TlsIdentity, TlsListener;
 import engine.protocol.messages : RefusedReason;
 import engine.server.areamaker : AreaMaker, Character;
-import engine.server.arearows : AreaPlan, AreaTables;
+import engine.server.arearows : AreaEntry, AreaPlan, AreaTables;
 import engine.server.computers : Opponent;
 import engine.server.gate : Admission, Gate, GateRules;
 import engine.server.people : PeopleTables;
@@ -35,7 +35,7 @@ AreaPlan[] plansOf(const Content content, ref string all)
         const places = content.at(map).load!MapTables(all);
         const kind = rows.kinds.find!(row => row.id == area.kind)[0];
         plans ~= AreaPlan(area, kind, buildCollision(places), area.starts.map!(name => standingAt(places, name)).array,
-            lives.on(area.map, places));
+            kind.entry == AreaEntry.queue ? null : lives.on(area.map, places));
     }
     return plans;
 }

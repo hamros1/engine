@@ -47,7 +47,7 @@ final class Area
 
 @safe:
 
-    /// Without a mode nobody can win, and it never ends. The map's number is what the players load it by.
+    /// Without a mode no rule ends it, and nobody is told how it stands. The map's number is what the players load it by.
     this(const AreaKindDef kind, const Rules rules, const CollisionMap map, ModeId mode, uint matchId, uint rulesNumber, const Seat[] seats, ulong seed,
         MapId mapId = MapId.init)
     in (seats.length > 0 && seats.length < ushort.max && kind.sendEvery > 0)
@@ -137,7 +137,7 @@ final class Area
 
     package bool acceptsCommands(UnitId who) const
     {
-        return !world.ended && observing.players[who.place - 1].ready && (!world.mode || !kind.startMs || world.now.number);
+        return !world.ended && observing.players[who.place - 1].ready && (!kind.ends || !kind.startMs || world.now.number);
     }
 
     void receive(UnitId who, const MoveInput message)
@@ -233,12 +233,13 @@ final class Area
 
     // ---- one step
 
-    /// A match does not begin until everybody has been there. With a countdown it waits until they have loaded the place, but not for ever.
+    /// What ends does not begin until everybody has been there. With a countdown it waits until they have loaded the place, but not for ever.
     private bool hasBegun()
     {
-        if (!world.mode || world.now.number)
+        if (!kind.ends || world.now.number)
             return true;
-        bool here(size_t i) { return computers.plays(world.units[i].id) || people.plays(world.units[i].id) || (kind.startMs ? observing.players[i].ready : observing.players[i].present); }
+        bool isNobodys(UnitId who) { return computers.plays(who) || people.has(who); }
+        bool here(size_t i) { return isNobodys(world.units[i].id) || (kind.startMs ? observing.players[i].ready : observing.players[i].present); }
         const all = iota(observing.players.length).all!(i => here(i));
         if (!kind.startMs)
             return all;
@@ -251,7 +252,8 @@ final class Area
             if (player.present)
             {
                 observing.meet(world.units[i].id);
-                observing.send(world.units[i].id, standing);
+                if (world.mode)
+                    observing.send(world.units[i].id, standing);
             }
         return false;
     }

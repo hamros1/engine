@@ -33,11 +33,14 @@ struct Projectile
     Vec3 from;              /// likewise: where its caster stood
 }
 
+/// How the goals of one side came out. Home: they gave up in time, which is no failure.
+enum Verdict : ubyte { none, open, won, home, lost }
+
 final class World
 {
     const Rules rules;
     const CollisionMap map;
-    const ModeId mode;          /// none: a place that never ends
+    const ModeId mode;          /// none: nothing here says when it is over
     Tick now;
     Random random;
     Unit[] units;               /// by place, see UnitId. Whoever has left stays until the place is given again
@@ -46,6 +49,7 @@ final class World
     package GameEvent[] unheard;    /// from after it, when somebody left or came back to life
     uint lastAuraId, lastZoneId;
     Zone[] zones;               /// in the order in which they came
+    Verdict[] verdicts;         /// by side, where goals decide. See match
     bool ended;
 
 @safe:

@@ -1,0 +1,123 @@
+/// From one area to another, the same way for every kind: a place is reserved, the old one let go, and the new one entered.
+module engine.server.travel;
+
+import engine.game.unit : Body, UnitId;
+import engine.server.area : Seat;
+import engine.server.areamaker : AreaMaker, Character, Running;
+import engine.server.arearows : AreaPlan;
+
+/// Where somebody belongs, also while they are elsewhere.
+package struct WayBack
+{
+    Running where;              /// the last area without an end. It keeps a place for them
+    bool stood;                 /// they are away, and stood here when they left
+    Body place;
+    ubyte side;
+}
+
+/// One account that is in an area, on the way to one, or waits for one. Nobody is ever in two.
+package final class Person
+{
+    const ulong account;
+    uint session;               /// 0 while there is no connection
+    double lostAt;              /// since when
+    Character character;
+    Running where;              /// null on the way: nothing that they send counts then
+    UnitId unit;
+    Running goal;               /// where they are on the way to. Their unit stands there already
+    UnitId seat;
+    WayBack home;
+    double soughtAt;            /// a match, since when
+    uint played;                /// matches, to their end, for as long as they stay
+
+    this(ulong account)
+    {
+        this.account = account;
+    }
+}
+
+package struct Travel
+{
+    private AreaMaker maker;
+
+    /// A place in an area that never ends: the one where they belong, or another like it with room, or a new one.
+    void reserve(Person person, const(AreaPlan)* plan)
+    {
+        const character = person.character;
+        auto to = person.home.where;
+        const returns = to && to.plan is plan;
+        if (!returns)
+            to = maker.withRoom(plan);
+        if (!to)
+        {
+            to = maker.open(plan, [character]);
+            person.seat = UnitId(1);
+        }
+        else if (returns && person.home.stood)
+            person.seat = to.area.join(Seat(character.name, character.class_, character.level, person.home.side, person.home.place));
+        else
+            person.seat = to.area.join(maker.seatOf(to, character));
+        person.goal = to;
+        keep(person, to);
+    }
+
+    /// Places for all of them, in a new area.
+    void reserve(Person[] together, const(AreaPlan)* plan)
+    {
+        Character[] characters;
+        foreach (person; together)
+            characters ~= person.character;
+        auto to = maker.open(plan, characters);
+        foreach (i, person; together)
+        {
+            person.goal = to;
+            person.seat = UnitId(cast(uint) i + 1);
+        }
+    }
+
+    /// Out of the old area for good. Whoever goes to one that ends will come back to where they stood, as in TrinityCore's
+    /// Player::SetBattlegroundEntryPoint.
+    void letGo(Person person)
+    {
+        auto old = person.where;
+        if (old && !old.area.isOver)
+        {
+            if (person.goal && person.goal.row.kind.ends && !old.row.kind.ends)
+            {
+                const unit = &old.area.state.unit(person.unit);
+                person.home.stood = true;
+                person.home.place = Body(unit.body_.position, unit.body_.facing);
+                person.home.side = unit.side;
+            }
+            old.area.remove(person.unit);
+        }
+        person.where = null;
+        person.unit = UnitId.init;
+    }
+
+    /// If the line was lost on the way, the unit stands there and waits as anywhere else.
+    void enter(Person person)
+    in (person.goal && !person.where)
+    {
+        person.where = person.goal;
+        person.unit = person.seat;
+        person.goal = null;
+        person.seat = UnitId.init;
+        if (!person.where.row.kind.ends)
+            person.home.stood = false;
+        if (person.session)
+            person.where.area.enter(person.unit);
+    }
+
+    /// The area that keeps a place for them, or none any more.
+    void keep(Person person, Running area)
+    {
+        if (person.home.where is area)
+            return;
+        if (person.home.where)
+            person.home.where.kept--;
+        if (area)
+            area.kept++;
+        person.home = WayBack(area);
+    }
+}

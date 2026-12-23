@@ -20,7 +20,7 @@ alias TalkId = Id!"talk";
 @Table("people") struct PersonDef
 {
     @Key PersonId id;
-    @Ref!MapDef MapId map;                  /// in every area on it
+    @Ref!MapDef MapId map;                  /// in every area on it, but not in a match
     @MaxLength(24) string name;
     @Ref!ClassDef ClassId class_;           /// whose body and health they have
     ubyte level;

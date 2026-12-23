@@ -443,10 +443,14 @@ enum ProcOn : ubyte { spell, mainHand, offHand, periodic, broken, expired, full 
     float airJumpSpeed = 0;     /// ours: of a second jump in the air. 0: none, as in WoW
 }
 
+/// What ends a match. LastSide: only one side has a living unit. Goals: every side that has goals has come to an end with them, whoever lives.
+enum MatchEnd : ubyte { lastSide, goals }
+
 @Table("match_modes") struct MatchModeDef
 {
     @Key ModeId id;
-    uint limitMs;       /// then it is a draw
+    uint limitMs;       /// then it is a draw, and goals that are open are lost
+    MatchEnd ends;
 }
 
 /// Ours, after WoW's Dampening: after this time everybody gets the aura again and again, so that healing cannot make a match endless.
