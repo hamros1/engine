@@ -958,7 +958,7 @@ text = Drives a steel stake through the target at once: it breaks a shield first
 
 [machine_zero_day]
 spell = machine_zero_day
-auraText = The Virus has found a way in. Overload is ready, needs no cast, strikes twice as hard and leaves the Virus.
+auraText = The Virus has found a way in. Overload is ready, needs no cast, strikes as hard as on a stunned enemy and leaves the Virus.
 
 [machine_zero_overload]
 spell = machine_zero_overload
@@ -975,7 +975,7 @@ auraText = Blinded. You reach nobody further away than 8 yards.
 
 [curse_reversal]
 spell = curse_reversal
-auraText = The curse turns round. The next Mend needs no cast, heals twice as much and leaves your Ward.
+auraText = The curse turns round. The next Mend needs no cast, heals as much as with a Ward and leaves your Ward.
 
 [curse_reversal_mend]
 spell = curse_reversal_mend

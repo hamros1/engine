@@ -2310,7 +2310,6 @@ charges = 1
 [living_weapon_will_impale]
 id = 376
 formOf = living_weapon_impale
-tags = living_weapon_impale, living_weapon_form
 schools = physical
 defense = melee
 globalCooldownMs = 1000
@@ -2320,7 +2319,6 @@ flags = meleeRange, facesTarget, startsAttack, ownCooldown
 [living_weapon_will_reap]
 id = 377
 formOf = living_weapon_impale
-tags = living_weapon_impale, living_weapon_form
 schools = physical
 defense = melee
 globalCooldownMs = 1000
@@ -2330,7 +2328,6 @@ flags = needsSomebody, ownCooldown
 [living_weapon_will_bore]
 id = 378
 formOf = living_weapon_impale
-tags = living_weapon_impale, living_weapon_form
 schools = physical
 defense = melee
 globalCooldownMs = 1000

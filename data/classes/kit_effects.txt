@@ -2360,17 +2360,6 @@ edgeColour = 120, 0, 24
 startSize = 0.9
 speed = 1.6
 
-[frenzy_cut]
-kit = frenzy_impact
-kind = bolts
-point = chest
-colour = 255, 60, 60
-edgeColour = 120, 0, 24
-count = 5
-length = 1.3
-width = 0.05
-durationMs = 170
-
 [strike_metal]
 kit = strike_impact
 kind = flash

@@ -592,10 +592,6 @@ shakeHz = 15
 [frenzy_state]
 id = 131
 
-[frenzy_impact]
-id = 132
-freezeMs = 20
-
 [low_impact]
 id = 133
 freezeMs = 40

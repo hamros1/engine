@@ -1907,19 +1907,19 @@ The user: "Make sure all classes and specs get procs that do something big. It's
 | **Reversal** | Curse healer | Each time the marks hurt: 25% | Mend at once and doubled, the Ward stays: 44,000 | *Jujutsu Kaisen*: reversed curse technique | Surge of Light 33151 |
 | **Full Reflection** | Psychic support | Pulse: 15% | Push with 40,000 | *A Certain Magical Index*: Accelerator | Sword and Board 50227 |
 
-All numbers but Counter-hack's are ours. **Removed:** Frenzy and Second Engine. **Chosen while building:** Full Reflection leaves what the Shield has kept for the ordinary Push. Crystal Rain counts as Shards, so it also readies Beam. The healer has a passive of its own and does not get the rain. Every lit button has its own picture: a black frame, a shake that everybody feels, cracks and debris.
+All numbers but Counter-hack's are ours. **Removed:** Frenzy and Second Engine. **Chosen while building:** Full Reflection leaves what the Shield has kept for the ordinary Push. Crystal Rain counts as Shards, so it also readies Beam. The healer has a passive of its own and does not get the rain. Every lit button has its own picture: a shake that everybody feels, cracks and debris, and for all but the two heals a black frame. Own Will leaves what other bonuses give the next Impale for the ordinary one. The last row of talents opens after 40 s, and most fights between two are over by then.
 
 | Wins of 48 between computers, now | Against the living weapon's melee | Against the machine's melee | Damage a second |
 |---|---|---|---|
-| Living weapon melee | 22 | 42 | 15,200 to 17,700 |
-| Living weapon caster | 22 | 36 | 13,800 to 14,900 |
-| Living weapon healer | 20 | 36 | 2,400 to 2,800, fights of 129 to 152 s |
-| Machine melee | 5 | 24 | 12,900 to 14,200 |
-| Machine caster | 8 | 15 | 11,800 to 12,700 |
-| Curse melee | 34 | 46 | 16,700 to 19,500 |
-| Curse caster | 29 | 37 | 15,800 to 16,700 |
-| Curse healer | 17 | 37 | 4,200 to 5,700, 64 to 90 s |
-| Psychic caster | 16 | 30 | 12,800 to 13,500 |
-| Psychic support | 37 | 41 | 5,800 to 7,400, 53 to 73 s |
+| Living weapon melee | 26 | 45 | 15,700 to 17,700 |
+| Living weapon caster | 18 | 36 | 13,200 to 14,900 |
+| Living weapon healer | 22 | 31 | 2,500 to 2,700, fights of 131 to 150 s |
+| Machine melee | 4 | 24 | 12,700 to 14,200 |
+| Machine caster | 6 | 15 | 11,600 to 11,800 |
+| Curse melee | 40 | 46 | 18,900 to 19,500 |
+| Curse caster | 17 | 37 | 15,500 to 16,700 |
+| Curse healer | 15 | 37 | 4,300 to 5,700, 64 to 88 s |
+| Psychic caster | 15 | 32 | 12,400 to 13,800 |
+| Psychic support | 45 | 45 | 7,400 to 8,600, 46 to 62 s |
 
 **New key:** `insteadOf` of an `overrides` effect. Widened: `missiles` may all fly at one target, a `periodic` proc may ask for an aura that heals. Spells 375 to 398, tags 69 to 71.

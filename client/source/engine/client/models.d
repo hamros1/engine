@@ -20,7 +20,7 @@ import engine.game.cast_ : freeFrom, movingShare, timesOf, whyUnusable;
 import engine.game.defs;
 import engine.game.effects : stops, uninterrupted;
 import engine.game.events;
-import engine.game.forms : cooldownKey, formNow = current, hasButton;
+import engine.game.forms : cooldownKey, formNow = current, hasButton, isLit;
 import engine.game.hit : isSure;
 import engine.game.rules : Rules;
 import engine.game.space : canSee, distance, inRange, mayAttack, mayHelp;
@@ -389,19 +389,7 @@ final class Models
     package static bool glows(const World world, const ref Unit unit, const ref SpellDef spell)
     {
         const built = stepsTo(world, unit, spell);
-        return built[1] && built[0] == built[1] || spell.castMs && !timesOf(world, unit, spell).castMs || isSure(world, unit, spell) || isGift(world, unit, spell);
-    }
-
-    /// A form that is there for one use, because something has happened.
-    private static bool isGift(const World world, const ref Unit unit, const ref SpellDef spell)
-    {
-        if (spell.formOf)
-            foreach (ref aura; unit.auras)
-                if (world.rules.spell(aura.spell).charges)
-                    foreach (ref effect; world.rules.effectsOf(aura.spell))
-                        if (effect.aura == AuraKind.overrides && effect.triggerSpell == spell.id)
-                            return true;
-        return false;
+        return built[1] && built[0] == built[1] || spell.castMs && !timesOf(world, unit, spell).castMs || isSure(world, unit, spell) || isLit(world, unit, spell.id);
     }
 
     /// How many stacks of the bonus there are, and how many it takes.

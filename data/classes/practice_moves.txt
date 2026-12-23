@@ -784,7 +784,7 @@ when = ready
 
 [living_weapon_healer_15]
 practice = living_weapon_healer
-order = 14
+order = 16
 spell = living_weapon_shard
 when = ready
 
@@ -880,13 +880,13 @@ when = betweenSetups
 
 [psychic_support_16]
 practice = psychic_support
-order = 15
+order = 16
 spell = psychic_pulse
 when = ready
 
 [psychic_support_17]
 practice = psychic_support
-order = 16
+order = 17
 spell = psychic_ghost
 when = enemyFar
 
@@ -902,52 +902,52 @@ when = stunned
 practice = curse_melee
 order = 10
 spell = curse_guard
-when = changed
+when = lit
 
 [curse_caster_grudge]
 practice = curse_caster
 order = 12
 spell = curse_guard
-when = changed
+when = lit
 
 [psychic_caster_second_meteor]
 practice = psychic_caster
 order = 17
 spell = psychic_meteor
-when = changed
+when = lit
 
 [melee_will]
 practice = living_weapon_melee
 order = 0
 spell = living_weapon_impale
-when = changed
+when = lit
 
 [caster_rain]
 practice = living_weapon_caster
 order = 0
 spell = living_weapon_shard
-when = changed
+when = lit
 
 [living_weapon_healer_rebirth]
 practice = living_weapon_healer
-order = 16
+order = 14
 spell = living_weapon_regrow
-when = changed
+when = lit
 
 [machine_melee_chambered]
 practice = machine_melee
 order = 16
 spell = machine_pile_bunker
-when = changed
+when = lit
 
 [machine_caster_zero_day]
 practice = machine_caster
 order = 0
 spell = machine_overload
-when = changed
+when = lit
 
 [psychic_support_reflection]
 practice = psychic_support
-order = 17
+order = 15
 spell = psychic_push
-when = changed
+when = lit

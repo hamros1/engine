@@ -11,7 +11,7 @@ import engine.game.cast_ : cooldownEnds, whyNot;
 import engine.game.control : Button, MoveInput, moveOf;
 import engine.game.defs : AuraKind, ClassDef, ClassId, DisplaceDirection, EffectKind, SpellDef, SpellFlag, SpellId, Stat;
 import engine.game.events : CastFailure;
-import engine.game.forms : buttonsOf, current;
+import engine.game.forms : buttonsOf, current, isLit;
 import engine.game.rounds : isBreak;
 import engine.game.rules : isSteered, Rules;
 import engine.game.channel : heldBy;
@@ -44,7 +44,7 @@ enum When : ubyte { ready, enemyCasts, enemyClose, enemyFar, hurt, stunned, slow
     enemyOpen,                      /// the enemy is stunned or thrown, so a great blow counts for more
     primed,                         /// what the move spends is on the enemy
     friendHurt, friendInDanger,     /// oneself too, if the spell allows that
-    changed,                        /// its button is another form now
+    changed, lit,                   /// its button is another form now, or one that is there for one use
     betweenSetups }                 /// its own next stun is further away than this move takes to be ready again
 
 @Table("practice_moves") struct PracticeMoveDef
@@ -402,6 +402,7 @@ final class Practice : Mind
             case When.full:         // of the points that the move takes, but for one, or else of its class's power
                 const paid = world.rules.spell(move.spell).power;
                 return (world.rules.powers[paid].pointMs ? unit.powers[paid].whole + 1 >= world.maximumOf(unit, paid) : seen.full) && gap <= reachOf(world.rules, move.spell);
+            case When.lit: return isLit(world, unit, move.spell) && gap <= reachOf(world.rules, move.spell);
             case When.changed: return move.spell != baseSpell && gap <= reachOf(world.rules, move.spell);
             case When.betweenSetups: return nextStun(world, unit) > fromMs(world.rules.spell(move.spell).cooldownMs) && gap <= reachOf(world.rules, move.spell);
             case When.stunned: return seen.stunned && hasAura(world, unit, AuraKind.stun);

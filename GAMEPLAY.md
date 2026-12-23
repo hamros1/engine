@@ -161,7 +161,7 @@ schedule and replaces that caster's previous copy there. There is no hit roll.
 
 - **`on = struck`:** an enemy's direct hit has cost the unit health or a part of its shield. After Backlash 34939. That it answers to every kind of direct hit is ours. What ticks does not count. The trigger is only for the unit itself.
 - **`everyMs`:** a `struck` proc does not happen again for so long. Backlash's text says 8 seconds. Only the server knows it, and a new round forgets it.
-- **`on = periodic` with `requiresAura`:** the unit's own aura of that kind has just hurt or healed somebody; a tick on somebody immune does not count. After Nightfall 18094. Without `requiresAura` it belongs to the ticking aura, as above.
+- **`on = periodic` with `requiresAura`:** the unit's own aura of that kind has just hurt or healed somebody; a blow on somebody immune does not count, a heal always does. After Nightfall 18094. Without `requiresAura` it belongs to the ticking aura, as above.
 - **An aura with `charges` and `overrides`** turns a button into another form for one use: launching that form uses the charge up. The button glows meanwhile. With `ownCooldown` the form neither waits for the button's cooldown nor starts it.
 - **`countsAtLeast`,** with `usesAllPower`: as strong as with so many points when there are fewer, and usable with none.
 - **Which form wins:** the one that needs the most power. Of those that need as much, a short state (Sheathe after Execute) wins over what is lit up, and that over what lasts. What is lit waits behind the state. The order of the auras decides nothing, because a client does not know it.

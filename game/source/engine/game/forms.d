@@ -65,6 +65,17 @@ SpellId current(const World world, const ref Unit unit, SpellId id)
     return best;
 }
 
+/// A form that is there for one use, because something has happened.
+bool isLit(const World world, const ref Unit unit, SpellId form)
+{
+    foreach (ref aura; unit.auras)
+        if (world.rules.spell(aura.spell).charges)
+            foreach (ref effect; world.rules.effectsOf(aura.spell))
+                if (effect.aura == AuraKind.overrides && effect.triggerSpell == form)
+                    return true;
+    return false;
+}
+
 /// What a button can be, and the least power for it.
 struct Form
 {
