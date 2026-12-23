@@ -145,22 +145,18 @@ From [audit 23](audit/audit-23-talents-and-anime.md), **approved for now by the 
 
 From [audit 19](audit/audit-19-wildstar.md), section 7, each with its counterpart in anime there: **extensions**, two of your abilities chosen in a changed version before the match (a candidate for the larger talents above, now [a page](PLANS.md#9-page-extensions-for-the-living-weapons-melee-proposal-not-agreed) that waits for an answer); a long cast that is interrupted leaves the caster open; whoever is thrown can Dash as they land; 3v3 with shared lives.
 
-## Growing over time, without gear deciding matches (brainstorm, not agreed)
+## Growing over time, without gear deciding matches (agreed by the user on 23 December 2026)
 
-Asked for by the user on 23 December 2026. Today DESIGN.md says that gear is equal and nothing is collected. **Proposal: three kinds of growth, each with its own place.**
+Every new name and number still gets its page. Three agents planned the server, the rules and the client.
 
-| Where | What grows | Kept? |
-|---|---|---|
-| **In a match** | *Vows:* between rounds, or when a point is taken, everybody picks one of three, each a gain with a price. Two certain ones become a third, as Dota's parts do | No, everybody starts from nothing |
-| **On missions** | *Parts* from enemies and bosses, put together in Tomoshibi. A finished one changes what an ability does, never its numbers. Three worn at once | Yes, but asleep in every match and duel |
-| **Everywhere** | Looks, scars, titles, the story of your weapon, and the village itself | Yes, never power |
+**Step 0, groundwork that nobody sees:** one place that decides what may be chosen now; one place that makes a seat; the end of an area reported once; rewards and receipts in memory; the choice card for more windows than one.
+**Step 1, rounds and vows.** The arena goes to the first who wins 2 rounds, with 8 s between them. Before each round both sides get **the same three vows** and pick one, or none. The four that exist (Rooted, Open, Late, Blood) are the first in the pool. They last to the end of the match, so three at most, and one pair becomes a stronger one. Three paper cards above the bar, a click or Z, X, C (can be changed). The enemy sees the choice when the round begins. New vows and the pair: a page of their own.
+**Step 2, parts,** after the first missions and real saving. Two small parts and a boss's own make a finished one in Tomoshibi, always the same reward. It changes what a button does, never its numbers. A small part does nothing alone. Three worn, changed in the village. **They sleep in matches, duels, the exam and the village.** One spec with two finished parts first.
+**Step 3, the village grows:** one point for each player in a won mission. It never shrinks.
 
+- **Extensions are the same thing as finished parts** ([PLANS §9](PLANS.md#9-page-extensions-for-the-living-weapons-melee-proposal-not-agreed), after WildStar). Proposal, not agreed: write them once. On missions one earns them. In a match they can lie among the cards, free for everybody, whether earned or not. §9 is older than the new melee, and four of its eight are already in the class.
 - **Each class grows its own way** (from memory, look the scenes up first): the living weapon eats what it defeats (*Parasyte*, *Kaiju No. 8*), the machine is rebuilt after a defeat (Genos, *One Punch Man*), the psychic opens limiters, the curse user swallows cursed things (Sukuna's fingers, *Jujutsu Kaisen*).
-- **Vows** are Nen's vows and limitations, *Hunter x Hunter*: the harder the condition, the greater the power.
-- **Parts as in Dota:** two small ones and a boss's own one make a finished one. A small one already does something, and fits into several finished ones.
-- **Other games** (web search, mostly guides and forums): Guild Wars 2, Lost Ark's arenas and Black Desert's Arena of Solare make gear equal in matches. WoW did in Legion and stopped after it; players still argue about it. WoW's ladder of item levels is what we do not want.
-- **Dangers:** missions need a balance of their own. A part so good that everybody must have it. A vow that decides a match by itself. An ability that feels weaker in a match than on a mission.
-- **Would change** "Nothing is collected" in DESIGN.md, if agreed. First step: vows in one mode, since they need no saving.
+- **Dangers:** vows that multiply (two of 15% give 32%), a part that everybody must have, a button that feels duller in a match than on a mission.
 
 ## From Dota 2, approved as ideas by the user on 23 December 2026
 
