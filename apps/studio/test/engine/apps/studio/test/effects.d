@@ -382,9 +382,9 @@ unittest // Contact is SpellLanded, also when a shield takes all the damage. Onl
         {
             Damaged absorbed = {source: second, target: first, spell: beam, outcome: result, absorbed: 3000};
             stage.heard([GameEvent(absorbed)]);
-            assert(stage.results == [absorbed] && fx.active.length == 5);      // with a ring of air and stones
+            assert(stage.results == [absorbed] && fx.active.length == 8);      // the ray, its chest, rings and dust, and four where it lands
             foreach (ref v; fx.active)
-                if (v.row.kind != Kind.ray)
+                if (v.owner == first)       // what the blow brings, not what the launch does
                 {
                     assert(v.size == (result == Outcome.critical ? 1.3f : 1f) && v.light == v.size);
                     if (v.row.kind == Kind.fragments)
@@ -392,7 +392,7 @@ unittest // Contact is SpellLanded, also when a shield takes all the damage. Onl
                 }
         }
         else
-            assert(fx.active.length == 1);
+            assert(fx.active.length == 4);
         stage.advance(units, viewer, 0.05f);
         assert(stage.intoBase(first) == (result.landed ? 0 : 50));
         assert(stage.intoBase(second) == stage.intoBase(first) && stage.intoBase(UnitId(3)) == 50);

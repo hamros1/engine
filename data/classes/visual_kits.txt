@@ -1661,9 +1661,6 @@ closer = 18
 
 [beam_loose]
 id = 444
-shakeMs = 420
-shakeYards = 0.16
-shakeHz = 18
 widen = 16
 widenMs = 520
 
