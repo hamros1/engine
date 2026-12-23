@@ -28,7 +28,6 @@ package final class Person
     UnitId seat;
     WayBack home;
     double soughtAt;            /// a match, since when
-    uint played;                /// matches, to their end, for as long as they stay
 
     this(ulong account)
     {

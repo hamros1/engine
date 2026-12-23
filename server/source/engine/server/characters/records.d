@@ -11,6 +11,7 @@ struct Character
     ClassId class_;
     ubyte level;                    /// not kept: everybody has the highest
     ulong number;                   /// 0 for a computer's
+    uint played;                    /// matches, to their end
 }
 
 /// Names one area for ever: areas are counted from 1 again at each start of the server, runs are not.
@@ -36,7 +37,8 @@ struct AreaEnd
     const(Part)[] parts;            /// in the order of their units
 }
 
-/// A question, or a change and a question in one.
+/// A question, or a change and a question in one. The same one may be asked again when nobody knows whether its answer got lost. A change
+/// leaves a receipt in the same moment, so that the second time nothing changes.
 struct Request
 {
     enum Kind
@@ -44,6 +46,7 @@ struct Request
         run,                        /// the server starts: a number that no other start has
         account,                    /// the number of a name. A new name gets a new one
         character,                  /// somebody comes, to play this class
+        matchEnded,                 /// one more match played for everybody who took part. The receipt is the area and the account
     }
 
     Kind kind;
@@ -51,7 +54,11 @@ struct Request
     string name;
     ulong account;
     ClassId class_;
+    AreaEnd end;
 }
+
+/// Of a change. Already: every receipt was there, and nothing was written. It counts as success.
+enum Result { done, already }
 
 struct Answer
 {
@@ -59,9 +66,11 @@ struct Answer
     uint run;
     ulong account;
     Character character;
+    Result result;
+    const(uint)[] played;           /// what each of those who took part has now, in their order
 }
 
-/// Answers come in the order of the requests, each once. Whoever asks takes them once in every step, until there are none left. What was asked
+/// Answers come in the order of the requests. After one has come it can come again, at any time. Whoever asks takes them once in every step, until there are none left. What was asked
 /// after that began is answered the next time at the earliest, also from memory, or somebody would come to rely on an answer at once.
 interface Records
 {

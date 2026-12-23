@@ -27,6 +27,7 @@ uint lateness = 1;
 struct House
 {
     Late records;
+    Characters characters;
     Gate gate;
     Whereabouts matches;
     double now = 0;
@@ -42,7 +43,7 @@ struct House
         foreach (account; 1 .. 256)
             memory.add(account, account % 2 ? "Erna" : "Bo");
         house.records = new Late(memory, lateness);
-        auto characters = new Characters(house.records, 80);
+        auto characters = house.characters = new Characters(house.records, 80);
         auto chosen = house.chosen = new ClassId[ulong];
         house.gate = new Gate(rules, (const(ubyte)[] ticket) {
             if (ticket.length != 1)

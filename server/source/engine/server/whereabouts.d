@@ -124,8 +124,6 @@ final class Whereabouts
             person.where.area.enter(person.unit);
             return;
         }
-        if (person.where && person.where.area.isOver)
-            finish(person);
         person.character = character;
         settle(person);
     }
@@ -175,13 +173,6 @@ final class Whereabouts
         return AreaEnd(one.number, one.row.kind.entry, one.area.winner, one.area.state.verdicts.dup, parts);
     }
 
-    /// Only matches count: other places end too.
-    private void finish(Person person)
-    {
-        if (person.where.row.kind.entry == AreaEntry.queue)
-            person.played++;
-    }
-
     private void seek(Person person, bool on)
     {
         seekers = seekers.remove!(one => one is person);
@@ -224,7 +215,6 @@ final class Whereabouts
         back.sort!((a, b) => a.unit.value != b.unit.value ? a.unit.value < b.unit.value : a.account < b.account);
         foreach (person; back)
         {
-            finish(person);
             if (person.session && !person.loading)
             {
                 person.character = characters.of(person.account);     // they may have come back to the match as another one
@@ -301,7 +291,7 @@ final class Whereabouts
         @Handles(messageInfoFor!Talk.states) void on(in Talk m)
         {
             if (person.where.area.acceptsCommands(person.unit))
-                person.where.area.receive(person.unit, m, person.played);
+                person.where.area.receive(person.unit, m, all.characters.played(person.account));
         }
 
         /// Nobody leaves a match for the next one.

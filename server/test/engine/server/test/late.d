@@ -24,6 +24,7 @@ final class Late : Records
     private bool looked;
     private Held[] held;
     size_t waiting;                 /// requests without an answer
+    const(Request)[] asked;         /// all of them
 
     this(Records behind, uint steps)
     in (steps)
@@ -35,6 +36,7 @@ final class Late : Records
     void ask(const Request request)
     {
         waiting++;
+        asked ~= request;
         behind.ask(request);
     }
 

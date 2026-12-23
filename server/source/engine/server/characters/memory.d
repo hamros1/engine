@@ -10,6 +10,13 @@ final class Memory : Records
     private ulong lastAccount, lastCharacter;
     private ulong[string] accounts;
     private Character[ulong] characters;    /// by account
+    private static struct Receipt
+    {
+        RunArea area;
+        ulong account;
+    }
+
+    private bool[Receipt] receipts;
     private Answer[] fresh, due;            /// asked since the last taking began, and before it
     private bool taking;
 
@@ -46,6 +53,22 @@ final class Memory : Records
             character.class_ = request.class_;
             answer.account = request.account;
             answer.character = *character;
+            break;
+        case Request.Kind.matchEnded:
+            answer.result = Result.already;
+            foreach (ref part; request.end.parts)
+            {
+                auto character = part.account in characters;
+                assert(character, "nobody without an account takes part");
+                const receipt = Receipt(request.end.area, part.account);
+                if (receipt !in receipts)
+                {
+                    receipts[receipt] = true;
+                    character.played++;
+                    answer.result = Result.done;
+                }
+                answer.played ~= character.played;
+            }
             break;
         }
         fresh ~= answer;
