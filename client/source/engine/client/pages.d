@@ -43,7 +43,7 @@ package StatView[] statsOf(const Rules rules, const ref Unit unit)
 
 package TalentRowView[] talentsOf(const Looks looks, const World world, const ref Unit unit)
 {
-    import engine.game.talents : isFor, opensAt;
+    import engine.game.talents : isClosed, isFor, opensAt;
     import std.algorithm : canFind;
     TalentRowView[] rows;
     if (world.ended)
@@ -51,7 +51,7 @@ package TalentRowView[] talentsOf(const Looks looks, const World world, const re
     foreach (ref row; world.rules.tables.talentRows)
     {
         const opens = opensAt(world.rules, row.id), now = world.mode ? world.now : Tick.init;     // without a match it has not begun
-        TalentRowView view = {opensIn: opens > now ? (opens - now).count / float(ticksPerSecond) : 0, mayStayEmpty: row.beforeFighting, closed: row.beforeFighting && unit.hasFought};
+        TalentRowView view = {opensIn: opens > now ? (opens - now).count / float(ticksPerSecond) : 0, mayStayEmpty: row.beforeFighting, closed: isClosed(row, unit)};
         foreach (ref talent; world.rules.tables.talents)
             if (isFor(talent, unit.class_) && talent.row == row.id)
                 if (const look = looks.spell(talent.spell))

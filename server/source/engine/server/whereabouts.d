@@ -6,9 +6,9 @@ import engine.game.world : World;
 import engine.protocol;
 import engine.protocol.schema : Direction, State;
 import engine.server.area : Area;
-import engine.server.areamaker : AreaMaker;
+import engine.server.areamaker : AreaMaker, Running;
 import engine.server.arearows : AreaEntry;
-import engine.server.characters : Characters;
+import engine.server.characters : AreaEnd, Characters;
 import engine.server.gate : FromGate, Gate;
 import engine.server.travel : Person, Travel;
 import std.algorithm : min, remove, sort;
@@ -56,7 +56,10 @@ final class Whereabouts
         {
             one.area.advance();
             if (one.area.isOver && one.endedAt != one.endedAt)
+            {
                 one.endedAt = now;
+                characters.ended(endOf(one));
+            }
         }
         foreach (person; present)
             if (person.where && !person.loading)
@@ -121,8 +124,6 @@ final class Whereabouts
             person.where.area.enter(person.unit);
             return;
         }
-        if (person.where && person.where.area.isOver)
-            finish(person);
         person.character = character;
         settle(person);
     }
@@ -158,11 +159,18 @@ final class Whereabouts
         }
     }
 
-    /// Only matches count: other places end too.
-    private void finish(Person person)
+    /// How this one ended, with everybody whose seat it was to the end.
+    private AreaEnd endOf(const Running one)
     {
-        if (person.where.row.kind.entry == AreaEntry.queue)
-            person.played++;
+        Person[] those;
+        foreach (person; people)
+            if (person.where is one)
+                those ~= person;
+        those.sort!((a, b) => a.unit.value < b.unit.value);
+        AreaEnd.Part[] parts;
+        foreach (person; those)
+            parts ~= AreaEnd.Part(person.account, one.area.state.unit(person.unit).side);
+        return AreaEnd(one.number, one.row.kind.entry, one.area.winner, one.area.state.verdicts.dup, parts);
     }
 
     private void seek(Person person, bool on)
@@ -207,7 +215,6 @@ final class Whereabouts
         back.sort!((a, b) => a.unit.value != b.unit.value ? a.unit.value < b.unit.value : a.account < b.account);
         foreach (person; back)
         {
-            finish(person);
             if (person.session && !person.loading)
             {
                 person.character = characters.of(person.account);     // they may have come back to the match as another one
@@ -284,7 +291,7 @@ final class Whereabouts
         @Handles(messageInfoFor!Talk.states) void on(in Talk m)
         {
             if (person.where.area.acceptsCommands(person.unit))
-                person.where.area.receive(person.unit, m, person.played);
+                person.where.area.receive(person.unit, m, all.characters.played(person.account));
         }
 
         /// Nobody leaves a match for the next one.

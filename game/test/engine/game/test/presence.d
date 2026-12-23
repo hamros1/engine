@@ -14,6 +14,7 @@ import engine.game.world : World;
 import std.algorithm : all, any, canFind, filter;
 import std.array : array;
 import std.conv : text;
+import std.math : isClose;
 
 /// Somebody far away for each side, so that the match goes on without the other two. They are 3 and 4.
 private World withBystanders(Tables tables, ClassId a, ClassId b, float yards) @safe
@@ -187,4 +188,39 @@ private GameEvent[] steps(World world, int count) @safe
     const events = steps(world, 120);
     assert(!events.only!SpellLanded.length && world.unit(second).health == cast(int) world.unit(second).stat(Stat.maxHealth));
     assert(world.unit(second).cooldowns.canFind!(entry => entry.ends == free));
+}
+
+@safe unittest // Passives that a mage is given, both the rogue's own: Lightning Reflexes is 6% dodge, Malice 5% critical hits. They stay when it is brought back, each once
+{
+    auto world = withBystanders(baseline(), mage, rogue, 20);
+    const reflexes = spell("lightning_reflexes"), malice = spell("malice");
+    size_t count(UnitId who, SpellId of) => world.unit(who).auras.filter!(aura => aura.spell == of).array.length;
+    double more(UnitId who, Stat stat) => world.unit(who).stat(stat) - world.unit(first).stat(stat);
+    const who = world.spawn(mage, 80, 0, Body(Vec3(0, 100, 0), 0), [reflexes]);
+    assert(count(who, reflexes) == 1 && !count(first, reflexes) && isClose(more(who, Stat.dodge), 6, 1e-9) && !more(who, Stat.meleeCrit));
+    world.restore(who, Body(Vec3(0, 100, 0), 0));
+    assert(count(who, reflexes) == 1 && isClose(more(who, Stat.dodge), 6, 1e-9));
+    world.restore(who, Body(Vec3(0, 100, 0), 0), [malice, reflexes]);
+    world.restore(who, Body(Vec3(0, 100, 0), 0));
+    assert(count(who, reflexes) == 1 && count(who, malice) == 1);
+    assert(isClose(more(who, Stat.dodge), 6, 1e-9) && isClose(more(who, Stat.meleeCrit), 5, 1e-9));
+    assert(world.unit(who).auras.length == world.unit(first).auras.length + 2);
+}
+
+@safe unittest // In force before the health is filled. No passive in the rows changes health, so Malice gives 1,000 of it here instead of its 5%
+{
+    auto tables = baseline();
+    foreach (ref row; tables.effects)
+        if (row.spell == spell("malice"))
+        {
+            row.stat = Stat.maxHealth;
+            row.min = row.max = 1000;
+        }
+    auto world = withBystanders(tables, mage, rogue, 20);
+    const plain = world.unit(first).health;
+    const who = world.spawn(mage, 80, 0, Body(Vec3(0, 100, 0), 0), [spell("malice")]);
+    assert(world.unit(who).health == plain + 1000);
+    world.unit(who).health = 1;
+    world.restore(who, Body(Vec3(0, 100, 0), 0));
+    assert(world.unit(who).health == plain + 1000);
 }

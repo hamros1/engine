@@ -10,6 +10,7 @@ import engine.game.damage : apply, Hit;
 import engine.game.defs;
 import engine.game.rules : Rules, RulesException;
 import engine.game.step : ChooseTalent, Move, step;
+import engine.game.talents : ChoiceFailure, whyNotChoose;
 import engine.game.unit;
 import engine.game.uses : mostUses, stored;
 import engine.game.world : World;
@@ -60,6 +61,24 @@ unittest // Attack at once, defence after 20 s, movement after 40. A plan can ch
     while (w.now < Tick(2400))
         step(w, null);
     assert(ids(0) == [TalentId(24), TalentId(26), TalentId(5)] && !w.units[0].planned.length);
+}
+
+unittest // Why not: each reason alone, in a match whose vow row closes with the first fight. The Late Vow, 15, ripens after 30 s, 1,800 steps.
+{
+    auto w = duel(melee, 1, caster);
+    ChoiceFailure why(uint id) => whyNotChoose(w, w.unit(one), TalentId(id));
+    // 24 and 23 are of one row, 5 opens after 40 s, 8 is the caster's, 13 is the Rooted Vow, 99 is nobody's
+    foreach (id; [24, 23, 5, 13, 15])
+        assert(why(id) == ChoiceFailure.none);
+    assert(why(99) == ChoiceFailure.unknown && why(8) == ChoiceFailure.otherClass);
+    step(w, [order(one, ChooseTalent(TalentId(24))), order(one, ChooseTalent(TalentId(5)))]);
+    assert(why(23) == ChoiceFailure.decided && why(24) == ChoiceFailure.decided && why(5) == ChoiceFailure.none);     // 5 is only planned
+    w.now = Tick(1799);
+    assert(why(15) == ChoiceFailure.none);
+    w.now = Tick(1800);
+    assert(why(15) == ChoiceFailure.tooLate && why(13) == ChoiceFailure.none);
+    w.unit(one).hasFought = true;
+    assert(why(15) == ChoiceFailure.closed && why(13) == ChoiceFailure.closed && why(5) == ChoiceFailure.none);
 }
 
 unittest // Twin Lunge: two one after the other, and 15 s for each. Whoever had used the only one gets no other for nothing.

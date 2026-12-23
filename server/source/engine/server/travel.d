@@ -2,7 +2,6 @@
 module engine.server.travel;
 
 import engine.game.unit : Body, UnitId;
-import engine.server.area : Seat;
 import engine.server.areamaker : AreaMaker, Character, Running;
 import engine.server.arearows : AreaPlan;
 
@@ -29,7 +28,6 @@ package final class Person
     UnitId seat;
     WayBack home;
     double soughtAt;            /// a match, since when
-    uint played;                /// matches, to their end, for as long as they stay
 
     this(ulong account)
     {
@@ -55,7 +53,7 @@ package struct Travel
             person.seat = UnitId(1);
         }
         else if (returns && person.home.stood)
-            person.seat = to.area.join(Seat(character.name, character.class_, character.level, person.home.side, person.home.place));
+            person.seat = to.area.join(maker.seatAt(character, person.home.side, person.home.place));
         else
             person.seat = to.area.join(maker.seatOf(to, character));
         person.goal = to;

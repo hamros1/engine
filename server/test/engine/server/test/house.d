@@ -15,7 +15,7 @@ import engine.server.characters.memory : Memory;
 import engine.server.computers : Opponent;
 import engine.server.gate;
 import engine.server.people : PersonPlan;
-import engine.server.test.late : Late;
+import engine.server.test.late : Fault, Late;
 import engine.server.test.support;
 import engine.server.whereabouts;
 import std.math : PI;
@@ -23,10 +23,14 @@ import std.math : PI;
 /// How many steps every House waits for each answer about accounts and characters.
 uint lateness = 1;
 
+/// And what goes wrong with each of them.
+Fault fault;
+
 /// A server and its clients, with a clock that the test moves.
 struct House
 {
     Late records;
+    Characters characters;
     Gate gate;
     Whereabouts matches;
     double now = 0;
@@ -41,8 +45,8 @@ struct House
         auto memory = new Memory;
         foreach (account; 1 .. 256)
             memory.add(account, account % 2 ? "Erna" : "Bo");
-        house.records = new Late(memory, lateness);
-        auto characters = new Characters(house.records, 80);
+        house.records = new Late(memory, lateness, fault);
+        auto characters = house.characters = new Characters(house.records, 80);
         auto chosen = house.chosen = new ClassId[ulong];
         house.gate = new Gate(rules, (const(ubyte)[] ticket) {
             if (ticket.length != 1)
@@ -91,7 +95,7 @@ struct House
             foreach (guest; between)
                 guest.read();
             step();
-            while (lateness > 1 && records.waiting)
+            while ((lateness > 1 || fault) && records.waiting)
                 step();
         }
     }

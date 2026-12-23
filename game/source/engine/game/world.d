@@ -82,10 +82,11 @@ final class World
     }
 
     /// These three between two steps, at any time.
-    UnitId spawn(ClassId class_, ubyte level, ubyte side, Body body_)
+    /// Given: passives besides those of the class, in force before its health is filled.
+    UnitId spawn(ClassId class_, ubyte level, ubyte side, Body body_, const SpellId[] given = null)
     {
         import engine.game.presence : spawn;
-        return spawn(this, class_, level, side, body_);
+        return spawn(this, class_, level, side, body_, given);
     }
 
     void leave(UnitId id)
@@ -94,11 +95,11 @@ final class World
         leave(this, id);
     }
 
-    /// Back to how the unit began, at this place.
-    void restore(UnitId id, Body body_)
+    /// Back to how the unit began, at this place, with what it was given before and is given now.
+    void restore(UnitId id, Body body_, const SpellId[] given = null)
     {
         import engine.game.presence : restore;
-        restore(this, id, body_);
+        restore(this, id, body_, given);
     }
 
     int maximumOf(const ref Unit unit, Power power) const

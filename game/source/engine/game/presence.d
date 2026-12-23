@@ -16,7 +16,7 @@ import engine.game.tether : tetherOf;
 import engine.game.unit;
 import engine.game.world : World;
 import engine.game.zones : appear, loseAll, zoneOf;
-import std.algorithm : canFind, filter;
+import std.algorithm : all, canFind, filter;
 import std.array : array;
 
 @safe:
@@ -25,9 +25,10 @@ import std.array : array;
 /// each way, and 10 s more.
 enum Ticks rest = Ticks(30 * ticksPerSecond);
 
-package UnitId spawn(World world, ClassId class_, ubyte level, ubyte side, Body body_)
+package UnitId spawn(World world, ClassId class_, ubyte level, ubyte side, Body body_, const SpellId[] given = null)
+in (given.all!(spell => world.rules.isPassive(spell)))
 {
-    Unit unit = {id: freeId(world), class_: class_, level: level, side: side};
+    Unit unit = {id: freeId(world), class_: class_, level: level, side: side, given: given.dup};
     begin(world, unit, body_);
     if (unit.id.place > world.units.length)
         world.units ~= unit;
@@ -62,6 +63,8 @@ private void begin(World world, ref Unit unit, Body body_)
 {
     unit.body_ = body_;
     addPassives(world, unit);
+    foreach (spell; unit.given)
+        addPassive(world.rules, unit, spell, world.lastAuraId);
     foreach (id; unit.talents)
     {
         const spell = spellOf(world.rules, id, world.now);
@@ -77,15 +80,16 @@ private void begin(World world, ref Unit unit, Body body_)
 }
 
 /// The same person again, dead or not: at this place, with full health and without auras. As in WoW their talents and cooldowns stay.
-package void restore(World world, UnitId id, Body body_)
-in (world.exists(id))
+/// So do the passives that they were given, and from now on they have these too.
+package void restore(World world, UnitId id, Body body_, const SpellId[] given = null)
+in (world.exists(id) && given.all!(spell => world.rules.isPassive(spell)))
 {
     betweenSteps(world, {
         auto old = &world.unit(id);
         part(world, *old);
         Unit unit = {
             id: id, class_: old.class_, level: old.level, side: old.side, hasFought: old.hasFought, talents: old.talents, planned: old.planned,
-            cooldowns: old.cooldowns, uses: old.uses, lockedUntil: old.lockedUntil, lockedBy: old.lockedBy, globalCooldownEnds: old.globalCooldownEnds,
+            given: old.given ~ given.dup.filter!(spell => !old.given.canFind(spell)).array, cooldowns: old.cooldowns, uses: old.uses, lockedUntil: old.lockedUntil, lockedBy: old.lockedBy, globalCooldownEnds: old.globalCooldownEnds,
         };
         body_.travel.serial = old.body_.travel.serial;      // the next path must not look like an earlier one
         begin(world, unit, body_);

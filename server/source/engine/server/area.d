@@ -72,7 +72,7 @@ final class Area
     {
         const who = world.spawn(seat.class_, seat.level, seat.side, seat.start);
         score.enlist(seat.side);
-        observing.settle(who, seat);
+        observing.settle(who, seat.name, UnitKind.player);
         return who;
     }
 
@@ -82,7 +82,7 @@ final class Area
         const def = &person.def;
         const who = world.spawn(def.class_, def.level, person.side, person.stops[0]);
         score.enlist(person.side);
-        observing.settle(who, Seat(def.name, def.class_, def.level, person.side, person.stops[0]), UnitKind.creature);
+        observing.settle(who, def.name, UnitKind.creature);
         people.add(who, person);
     }
 
@@ -224,6 +224,12 @@ final class Area
     bool isOver() const
     {
         return world.ended;
+    }
+
+    /// The only side that won. 255 before the end, and after it if none has or several have: the world's verdicts say which.
+    ubyte winner() const
+    {
+        return score.winner;
     }
 
     const(World) state() const

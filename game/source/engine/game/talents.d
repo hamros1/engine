@@ -40,15 +40,38 @@ bool isFor(const ref TalentDef def, ClassId class_) pure
     return !def.class_ || def.class_ == class_;
 }
 
+/// This row stays empty for a unit that has left it so.
+bool isClosed(const ref TalentRowDef row, const ref Unit unit) pure
+{
+    return row.beforeFighting && unit.hasFought;
+}
+
+/// Why somebody may not choose a talent. Decided: something of its row is in force already.
+enum ChoiceFailure : ubyte { none, unknown, otherClass, closed, decided, tooLate }
+
+/// The only one that says so: for whoever plays, and for the computer. A row that has not opened yet is no reason, since one may plan.
+ChoiceFailure whyNotChoose(const World world, const ref Unit unit, TalentId id)
+{
+    const def = world.rules.findTalent(id);
+    if (!def)
+        return ChoiceFailure.unknown;
+    if (!isFor(*def, unit.class_))
+        return ChoiceFailure.otherClass;
+    if (isClosed(world.rules.talentRow(def.row), unit))
+        return ChoiceFailure.closed;
+    if (inRow(world.rules, unit.talents, def.row))
+        return ChoiceFailure.decided;
+    if (world.mode && def.laterSpell && world.now >= Tick.init + fromMs(def.laterMs))     // nobody gets what comes later without what comes before
+        return ChoiceFailure.tooLate;
+    return ChoiceFailure.none;
+}
+
 /// From a player, so nothing in it is trusted. While the row is closed the choice is only a plan and can change. Then it is final.
 void choose(World world, ref Unit unit, TalentId id)
 {
-    const def = world.rules.findTalent(id);
-    if (!def || !isFor(*def, unit.class_) || world.rules.talentRow(def.row).beforeFighting && unit.hasFought || inRow(world.rules, unit.talents, def.row))
+    if (whyNotChoose(world, unit, id) != ChoiceFailure.none)
         return;
-    if (world.mode && def.laterSpell && world.now >= Tick.init + fromMs(def.laterMs))     // nobody gets what comes later without what comes before
-        return;
-    const row = def.row;
+    const row = world.rules.talent(id).row;
     unit.planned = unit.planned.filter!(other => world.rules.talent(other).row != row).array ~ id;
 }
 

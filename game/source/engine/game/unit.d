@@ -255,6 +255,7 @@ struct Unit
     Cooldown[] cooldowns;
     Stored[SpellId] uses;
     ubyte[SpellId] moreUses;        /// from talents, on top of the spell's own
+    SpellId[] given;                /// passives that neither its class nor a talent gave it. They stay as long as the unit
     TalentId[] talents;             /// in the order in which they came into force
     TalentId[] planned;             /// chosen for rows that are still closed
     Tick[School.max + 1] lockedUntil;

@@ -2,7 +2,7 @@
 module engine.server.areamaker;
 
 import engine.game.rules : Rules;
-import engine.game.unit : UnitId;
+import engine.game.unit : Body, UnitId;
 import engine.server.area : Area, Seat;
 import engine.server.arearows : AreaEntry, AreaPlan;
 public import engine.server.characters.records : Character, RunArea;
@@ -123,6 +123,12 @@ final class AreaMaker
     {
         const plan = where.plan;
         const start = where.came++ % plan.starts.length;
-        return Seat(character.name, character.class_, character.level, plan.kind.oneSide ? 0 : cast(ubyte) start, plan.starts[start]);
+        return seatAt(character, plan.kind.oneSide ? 0 : cast(ubyte) start, plan.starts[start]);
+    }
+
+    /// The only place where the server makes a seat: whatever a character brings into an area goes through here.
+    package static Seat seatAt(const Character character, ubyte side, Body start)
+    {
+        return Seat(character.name, character.class_, character.level, side, start);
     }
 }

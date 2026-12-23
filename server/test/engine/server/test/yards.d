@@ -101,10 +101,11 @@ unittest // In a match of two one leaves for good: the other has won in the next
     area.enter(first);
     area.enter(second);
     run(area, one, other, 100);
+    assert(area.winner == 255);
     area.remove(second);
     area.advance();
     one.read(area, first);
-    assert(area.isOver && one.match.phase == MatchPhase.over && one.match.winner == 0 && one.match.deaths == [0, 0]);
+    assert(area.isOver && area.winner == 0 && one.match.phase == MatchPhase.over && one.match.winner == 0 && one.match.deaths == [0, 0]);
     assert(one.removed.length == 1 && one.removed[0].why == RemoveReason.gone);
 }
 
