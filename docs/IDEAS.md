@@ -145,6 +145,23 @@ From [audit 23](audit/audit-23-talents-and-anime.md), **approved for now by the 
 
 From [audit 19](audit/audit-19-wildstar.md), section 7, each with its counterpart in anime there: **extensions**, two of your abilities chosen in a changed version before the match (a candidate for the larger talents above, now [a page](PLANS.md#9-page-extensions-for-the-living-weapons-melee-proposal-not-agreed) that waits for an answer); a long cast that is interrupted leaves the caster open; whoever is thrown can Dash as they land; 3v3 with shared lives.
 
+## Growing over time, without gear deciding matches (brainstorm, not agreed)
+
+Asked for by the user on 23 December 2026. Today DESIGN.md says that gear is equal and nothing is collected. **Proposal: three kinds of growth, each with its own place.**
+
+| Where | What grows | Kept? |
+|---|---|---|
+| **In a match** | *Vows:* between rounds, or when a point is taken, everybody picks one of three, each a gain with a price. Two certain ones become a third, as Dota's parts do | No, everybody starts from nothing |
+| **On missions** | *Parts* from enemies and bosses, put together in Tomoshibi. A finished one changes what an ability does, never its numbers. Three worn at once | Yes, but asleep in every match and duel |
+| **Everywhere** | Looks, scars, titles, the story of your weapon, and the village itself | Yes, never power |
+
+- **Each class grows its own way** (from memory, look the scenes up first): the living weapon eats what it defeats (*Parasyte*, *Kaiju No. 8*), the machine is rebuilt after a defeat (Genos, *One Punch Man*), the psychic opens limiters, the curse user swallows cursed things (Sukuna's fingers, *Jujutsu Kaisen*).
+- **Vows** are Nen's vows and limitations, *Hunter x Hunter*: the harder the condition, the greater the power.
+- **Parts as in Dota:** two small ones and a boss's own one make a finished one. A small one already does something, and fits into several finished ones.
+- **Other games** (web search, mostly guides and forums): Guild Wars 2, Lost Ark's arenas and Black Desert's Arena of Solare make gear equal in matches. WoW did in Legion and stopped after it; players still argue about it. WoW's ladder of item levels is what we do not want.
+- **Dangers:** missions need a balance of their own. A part so good that everybody must have it. A vow that decides a match by itself. An ability that feels weaker in a match than on a mission.
+- **Would change** "Nothing is collected" in DESIGN.md, if agreed. First step: vows in one mode, since they need no saving.
+
 ## From Dota 2, approved as ideas by the user on 23 December 2026
 
 The numbers are on [a page](PLANS.md#28-page-stuns-with-a-condition-out-of-dota-2-proposal-23-december-2026) and wait for the user.
