@@ -84,6 +84,7 @@ struct UnitView
     ubyte level;
     bool alive, hostile;
     int health, maxHealth;
+    float doomed = 0;               /// the share of its health that is still there and already lost
     int power, maxPower;
     float powerShare = 0;           /// of the maximum, with the part of a point that is still on its way
     string powerLabel;

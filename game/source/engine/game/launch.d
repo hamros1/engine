@@ -23,6 +23,7 @@ import engine.game.rules : Rules;
 import engine.game.sight : sightOf;
 import engine.game.space : distance, faces, isClear, mayAttack, mayHelp;
 import engine.game.unit;
+import engine.game.verdicts : acted, gather;
 import engine.game.wards : counterOf;
 import engine.game.zones : layDown, light, usedInside;
 import engine.game.world : Impact, Projectile, World;
@@ -46,6 +47,7 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
     const spell = world.rules.spell(id);
     const whole = costOf(world, caster, spell), cost = spell.flags.has(SpellFlag.leavesCost) ? 0 : spell.flags.has(SpellFlag.usesAllPower) ? min(whole, caster.powers[spell.power].whole) : whole;
     const points = pointsFor(world, caster, spell, target);
+    acted(world, caster);
     const displaced = world.rules.displacement(id);
     if (spell.globalCooldownMs || spell.flags.has(SpellFlag.stopsAttack))   // as in WoW: whoever does something else lets go
         letGo(world, caster.id);
@@ -133,15 +135,16 @@ void launch(World world, ref Unit caster, SpellId id, UnitId target, uint reques
         openWounds(world, caster);
 }
 
-/// A spell that something else sets off: no cost, no cooldown. Did it land on the target? Whoever has left sets nothing off any more.
-bool trigger(World world, ref Unit caster, SpellId id, UnitId target) @safe
+/// A spell that something else sets off: no cost, no cooldown. It counts the stacks or points of that, unless it counts marks. Did it land on the target? Whoever has left sets nothing off any more.
+bool trigger(World world, ref Unit caster, SpellId id, UnitId target, ubyte carried = 0) @safe
 {
     import engine.game.force : landingOf;
     if (caster.gone)
         return false;
     const spell = world.rules.spell(id), stands = caster.body_.position;
     caster.body_.position = landingOf(caster);     // the blow at the end of a leap happens where the leap ends
-    auto shots = aim(world, caster, spell, target, pointsFor(world, caster, spell, target));
+    const points = spell.marks || spell.flags.has(SpellFlag.finisher) ? pointsFor(world, caster, spell, target) : carried;
+    auto shots = aim(world, caster, spell, target, points);
     caster.body_.position = stands;
     send(world, spell, shots, true);
     foreach (ref shot; shots)
@@ -461,7 +464,10 @@ private void land(World world, ref Projectile shot, bool triggered) @safe
             run(world, *caster, *target, spell, effect, shot.impact, shot.impact.amounts[i]);
     }
     if (auraEffects.length && target.alive)
-        applyAura(world, caster.id, *target, spell, auraEffects, shot.impact.comboPoints);
+        applyAura(world, caster.id, *target, spell, auraEffects, shot.impact.comboPoints,
+            auraEffects.any!(e => world.rules.effect(e.def).aura == AuraKind.gathers) ? max(1, shot.impact.comboPoints) : 1);
+    if (hostile && target.alive)
+        gather(world, caster.id, *target, spell);
     runSpellProcs(world, *caster, target.id, spell, shot.impact.comboPoints, triggered);
     if (!triggered && hostile && spell.defense == Defense.melee)
         runHandProcs(world, *caster, target.id, Hand.main);

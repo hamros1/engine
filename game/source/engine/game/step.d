@@ -25,6 +25,7 @@ import engine.game.swing : updateSwings;
 import engine.game.talents : choose, openRows, ripen;
 import engine.game.tether : updateTethers;
 import engine.game.unit;
+import engine.game.verdicts : stepped, updateVerdicts;
 import engine.game.world : World;
 import engine.game.zones : updateZones;
 import std.math : isFinite;
@@ -104,7 +105,13 @@ const(GameEvent)[] step(World world, const Command[] commands) @safe
 
     inTurn!ripen(world);
     inTurn!openRows(world);
-    inTurn!move(world);
+    void walk(World current, ref Unit unit) @safe
+    {
+        const from = unit.body_.position;
+        move(current, unit);
+        stepped(current, unit, from);
+    }
+    inTurn!walk(world);
     inTurn!strikeWall(world);
     inTurn!updateTethers(world);
     inTurn!updateRush(world);
@@ -139,6 +146,7 @@ const(GameEvent)[] step(World world, const Command[] commands) @safe
     updateProjectiles(world);
     updateZones(world);
     inTurn!updateAuras(world);
+    inTurn!updateVerdicts(world);
     inTurn!updateSwings(world);
     import engine.game.burning : updateBurning;
     inTurn!updateBurning(world);

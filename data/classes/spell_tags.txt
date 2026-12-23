@@ -99,3 +99,15 @@ id = 45
 
 [curse_hex]
 id = 46
+
+[curse_lines]  # Adds a line to somebody who is already dead
+id = 60
+
+[curse_dead]
+id = 61
+
+[curse_command]
+id = 62
+
+[curse_banned]  # What a Command forbids
+id = 63

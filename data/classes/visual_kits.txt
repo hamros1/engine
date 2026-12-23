@@ -1280,3 +1280,38 @@ id = 290
 shakeMs = 420
 shakeYards = 0.16
 shakeHz = 18
+
+[dead_state]
+id = 291
+
+[line_impact]
+id = 292
+freezeMs = 160
+shakeMs = 480
+shakeYards = 0.22
+shakeHz = 16
+widen = 9
+widenMs = 420
+blackMs = 220
+forAll = true
+
+[command_launch]
+id = 293
+shakeMs = 260
+shakeYards = 0.1
+shakeHz = 20
+blackMs = 120
+
+[broken_impact]
+id = 294
+freezeMs = 160
+shakeMs = 480
+shakeYards = 0.22
+shakeHz = 16
+widen = 9
+widenMs = 420
+blackMs = 180
+forAll = true
+
+[banned_state]
+id = 295

@@ -143,7 +143,7 @@ unittest // The real skeleton has both legs. With each row at its most, both ank
         const waist = fighter.bones[legs.waist].pivot;
         assert(abs(plain[legs.waist].transformPoint(waist).z - bent[legs.waist].transformPoint(waist).z - row.sink) < 1e-3);
     }
-    assert(winds == 31);
+    assert(winds == 32);
 }
 
 unittest // Slash: nobody gives way before the frame of the contact. Its striker stands straight again after the attack that follows.

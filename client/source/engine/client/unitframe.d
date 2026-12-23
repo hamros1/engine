@@ -50,7 +50,7 @@ package struct UnitFrame
         ui[root].shown = unit.there = view.there;
         if (!view.there)
             return forget();
-        static foreach (part; ["unit", "alive", "health", "maxHealth", "maxPower", "powerShare", "powerColour", "secondaryShare", "secondaryLabel", "secondaryColour"])
+        static foreach (part; ["unit", "alive", "health", "maxHealth", "doomed", "maxPower", "powerShare", "powerColour", "secondaryShare", "secondaryLabel", "secondaryColour"])
             mixin("unit." ~ part ~ " = view." ~ part ~ ";");
         this.side = side;
         this.healthColour = healthColour;
@@ -87,7 +87,7 @@ package struct UnitFrame
         const plate = Strip(Vec4(title.x - 6 * one, title.y - 1 * one, title.z + 6 * one, title.w + 2 * one), 6 * one, 1.5f * one, 71);
         plate.draw(paint, black);
         plate.draw(paint, side, mirrored ? 0.97f : 0, mirrored ? 1 : 0.03f);
-        bar.draw(paint, box, mirrored, healthColour, one, unquiet);
+        bar.draw(paint, box, mirrored, healthColour, one, unquiet, unit.doomed);
         if (unit.alive)
             write(paint, figure(unit.health), Vec2(mirrored ? box.x + 4 * one : box.z - 4 * one, box.y - 10 * one), 13 * one, mirrored ? -1 : 1, paper, 3);
         drawPower(paint, ui.placeOf(power), one);

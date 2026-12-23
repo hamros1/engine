@@ -7,12 +7,12 @@ import engine.scene.flat : FlatVertex;
 import std.algorithm : max, min;
 import std.math : cos, sin;
 
-enum Mood : ubyte { count, fight, won, lost, draw }
+enum Mood : ubyte { count, fight, won, lost, draw, order, broken }    /// order: a word that must be obeyed, and broken when it was not
 
 struct Banner
 {
-    private enum Vec4 red = Vec4(0.80f, 0.10f, 0.10f, 1), warm = Vec4(1, 0.72f, 0.28f, 1), dull = Vec4(0.55f, 0.52f, 0.52f, 1);
-    private enum float[Mood.max + 1] lasts = [1, 0.9f, 2.4f, 2.4f, 2.4f];   // seconds
+    private enum Vec4 red = Vec4(0.80f, 0.10f, 0.10f, 1), warm = Vec4(1, 0.72f, 0.28f, 1), dull = Vec4(0.55f, 0.52f, 0.52f, 1), cursed = Vec4(0.58f, 0.18f, 0.88f, 1);
+    private enum float[Mood.max + 1] lasts = [1, 0.9f, 2.4f, 2.4f, 2.4f, 1.3f, 0.8f];   // seconds
 
     private string words;
     private Mood mood;
@@ -61,16 +61,17 @@ struct Banner
 
     private void sweep(ref FlatVertex[] paint, Vec2 window, float one, float comes, float gone, float unquiet) const
     {
-        const high = (mood == Mood.fight ? 150 : 190) * one, middle = window.y * 0.36f;
+        const word = mood == Mood.order || mood == Mood.broken;
+        const high = (mood == Mood.fight ? 150 : word ? 230 : 190) * one, middle = window.y * 0.36f;
         const seed = drawing(61 + mood, age, unquiet > 0 && age < 0.4f);
-        const bright = mood == Mood.fight ? red : black, line = mood == Mood.won ? warm : mood == Mood.draw ? dull : red;
+        const bright = mood == Mood.fight ? red : black, line = mood == Mood.won ? warm : mood == Mood.draw ? dull : word ? cursed : red;
         const strip = Strip(Vec4(-60 * one, middle - high / 2, window.x + 60 * one, middle + high / 2), 60 * one, 12 * one, seed);
         strip.draw(paint, black, gone, comes, 10 * one);
         strip.draw(paint, bright, gone, comes);
         // two lines along it, the lower one the other way round
         strip.draw(paint, mood == Mood.fight ? black : line, gone, comes, 0, 0.05f, 0.10f);
         strip.draw(paint, mood == Mood.fight ? black : line, 1 - comes, 1 - gone, 0, 0.90f, 0.95f);
-        if (mood == Mood.lost && comes == 1)
+        if ((mood == Mood.lost || mood == Mood.broken) && comes == 1)
             foreach (i, share; [0.22f, 0.50f, 0.81f])
                 crack(paint, strip, share, 9 * one, cast(uint)(201 + i * 17), dull);
         if (comes < 1 || gone > 0)
@@ -80,7 +81,7 @@ struct Banner
         const drift = (age - 0.2f) * 14 * one;
         if (mood == Mood.won && age < 0.5f)
             star(paint, Vec2(window.x / 2, middle), Vec2(520, 170) * (one * (0.6f + age)), 17, seed, warm);
-        write(paint, words, Vec2(window.x / 2 + drift, middle), size, 0, mood == Mood.won ? warm : mood == Mood.lost ? red : paper, 29);
+        write(paint, words, Vec2(window.x / 2 + drift, middle), size, 0, mood == Mood.won ? warm : mood == Mood.lost || mood == Mood.broken ? red : paper, 29);
     }
 }
 
@@ -90,7 +91,7 @@ unittest // It is there for as long as it lasts, and what is said next takes its
     FlatVertex[] paint;
     banner.draw(paint, Vec2(1600, 900), 1);
     assert(!banner.isShown && !paint.length);
-    foreach (mood; [Mood.count, Mood.fight, Mood.won, Mood.lost, Mood.draw])
+    foreach (mood; [Mood.count, Mood.fight, Mood.won, Mood.lost, Mood.draw, Mood.order, Mood.broken])
     {
         banner.say("GO", mood);
         banner.show(0.3f);

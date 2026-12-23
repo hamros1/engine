@@ -1212,3 +1212,48 @@ spell = curse_sure_domain
 title = Domain
 picture = reticule-hex.rgba
 importance = 2
+
+[curse_dead]
+spell = curse_dead
+title = Already Dead
+picture = guillotine-hex.rgba
+importance = 3
+
+[curse_line]
+spell = curse_line
+title = Already Dead
+picture = guillotine-hex.rgba
+
+[curse_sheathe]
+spell = curse_sheathe
+title = Sheathe
+picture = rune-sword-hex.rgba
+
+[curse_command]
+spell = curse_command
+title = Command
+picture = bleeding-eye-hex.rgba
+
+[curse_command_now]
+spell = curse_command_now
+title = Detonate
+picture = skull-crack-hex.rgba
+
+[curse_command_broken]
+spell = curse_command_broken
+title = Command
+picture = skull-crack-hex.rgba
+
+[curse_still]
+spell = curse_still
+title = Don't Move
+picture = crossed-chains-hex.rgba
+importance = 6
+shout = true
+
+[curse_quiet]
+spell = curse_quiet
+title = Don't Act
+picture = silenced-hex.rgba
+importance = 6
+shout = true

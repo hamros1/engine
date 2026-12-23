@@ -623,7 +623,9 @@ dispel = magic
 
 [curse_cut]
 id = 130
-tags = curse_marking, curse_cut, curse_ruining
+tags = curse_marking, curse_cut, curse_ruining, curse_lines
+maxUses = 3
+rechargeMs = 4500
 schools = physical
 defense = melee
 globalCooldownMs = 1000
@@ -643,11 +645,12 @@ globalCooldownMs = 1000
 cooldownMs = 10000
 castMs = 800
 flags = meleeRange, facesTarget, startsAttack, silenceable
-openFactor = 2
+openFactor = 1
+durationMs = 4000  # As long as its button is Sheathe
 
 [curse_chain]
 id = 132
-tags = curse_marking, curse_chain
+tags = curse_marking, curse_chain, curse_lines
 schools = shadow
 defense = magic
 globalCooldownMs = 1000
@@ -716,6 +719,8 @@ tags = curse_marking, curse_ruining, curse_hex, curse_all
 schools = shadow
 defense = magic
 globalCooldownMs = 1200
+maxUses = 3
+rechargeMs = 4000
 range = 30
 flags = facesTarget, silenceable
 openFactor = 1
@@ -1095,6 +1100,7 @@ durationMs = 500
 
 [curse_second_impact]
 id = 182
+tags = curse_lines
 schools = shadow
 defense = magic
 openFactor = 1
@@ -1773,7 +1779,7 @@ range = 40
 durationMs = 3000
 flags = throughWalls
 openFactor = 1
-tags = curse_all
+tags = curse_all, curse_lines
 
 [curse_sparks]  # Black Flash, Jujutsu Kaisen
 id = 269
@@ -1797,6 +1803,8 @@ formOf = curse_cut
 tags = curse_marking
 schools = shadow
 defense = melee
+maxUses = 3
+rechargeMs = 4500
 globalCooldownMs = 0
 flags = meleeRange, facesTarget, ownCooldown
 openFactor = 1
@@ -1805,6 +1813,8 @@ openFactor = 1
 id = 273
 formOf = curse_cut
 schools = shadow
+maxUses = 3
+rechargeMs = 4500
 globalCooldownMs = 0
 durationMs = 400
 flags = ownCooldown, tooEarly
@@ -2118,3 +2128,82 @@ globalCooldownMs = 1200
 durationMs = 8000
 flags = silenceable
 castBreaks = move
+
+# The curse user that waits. Ours, agreed on 23 December 2026: PLANS.md, section 32
+
+[curse_dead]  # "You are already dead", Fist of the North Star. Each stack is a line that opens at the end
+id = 350
+tags = curse_dead
+schools = shadow
+defense = magic
+durationMs = 4000
+maxStacks = 10
+flags = ownStacks
+
+[curse_line]
+id = 351
+tags = curse_execute
+schools = shadow
+defense = magic
+openFactor = 2
+flags = onlyWeakPoint
+
+[curse_sheathe]  # Opens the lines before their time
+id = 352
+formOf = curse_execute
+schools = shadow
+globalCooldownMs = 0
+range = 40
+flags = ownCooldown, throughWalls, needsWhatItSpends
+
+[curse_command]  # Cursed Speech, Jujutsu Kaisen
+id = 353
+tags = curse_command, curse_all
+schools = shadow
+defense = magic
+power = spite
+marks = 5
+globalCooldownMs = 1200
+cooldownMs = 10000
+castMs = 1000
+castBreaks = move
+movingShare = 50
+range = 30
+durationMs = 3000
+flags = facesTarget, silenceable, keepsMarks
+
+[curse_still]  # Don't Move
+id = 354
+tags = curse_banned
+schools = shadow
+defense = magic
+durationMs = 3000
+
+[curse_quiet]  # Don't Act
+id = 355
+tags = curse_banned
+schools = shadow
+defense = magic
+durationMs = 3000
+
+[curse_command_now]  # Command pressed again: the marks go off as they are
+id = 356
+formOf = curse_command
+schools = shadow
+defense = magic
+power = spite
+marks = 5
+gainsPerMark = 15
+globalCooldownMs = 0
+range = 40
+flags = ownCooldown, throughWalls
+openFactor = 1
+
+[curse_command_broken]  # What was forbidden was done
+id = 357
+schools = shadow
+defense = magic
+power = spite
+marks = 5
+gainsPerMark = 15
+openFactor = 1

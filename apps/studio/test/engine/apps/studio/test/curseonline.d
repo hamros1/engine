@@ -46,9 +46,15 @@ unittest
         assert(seen(0, me, UnitId(3 - me.value)) == there && own.screen.target.auras.any!(a => a.stacks == there), text(delay));
         assert(other.screen.player.auras.any!(a => a.stacks == there && a.harmful), text(delay));
 
-        // Detonate: after a second the marks go, and Malice comes, 15 for each and 6% more.
+        // Command: after a second they who stand are told not to act, and the marks stay. The same key half a second later sets them off, and Malice comes, 15 for each and 6% more.
         tap(0, Key.digit2);
         pair.run(66 + 2 * wait);
+        assert(seen(0, me, UnitId(3 - me.value)) == there, text(delay));
+        foreach (window; pair.windows)
+            assert(window.display.banner.shown == "Don't Act", text(delay, window.display.banner.shown));
+        pair.run(34);
+        tap(0, Key.digit2);
+        pair.run(4 + 2 * wait);
         assert(seen(0, me, UnitId(3 - me.value)) == 0 && !other.screen.player.auras.any!(a => a.stacks == there), text(delay));
         assert(own.screen.player.power == cast(int)(15.9 * there) && own.screen.player.maxPower == 100, text(delay, own.screen.player.power));
 

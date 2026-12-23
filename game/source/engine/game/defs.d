@@ -131,6 +131,7 @@ enum SpellFlag : ubyte
     spentWhenEvaded,    /// ours: on cooldown also when its target has got away before the cast ends
     throughWalls,       /// ours: asks for no clear view of its target. Stealth still hides
     needsWhatItSpends,  /// ours: refused on a target without the caster's aura that its spendAura takes
+    onlyWeakPoint,      /// ours: a stunned enemy is not open to it, only one with a weak point
     tooEarly,           /// ours, with formOf: a press that only loses what was about to come. Computer players wait instead
 }
 
@@ -258,6 +259,9 @@ enum AuraKind : ubyte
     mechanicImmunity,               /// aura 77, MECHANIC_IMMUNITY: nothing with one of these mechanics takes hold
     sharesFate,                     /// ours: while its unit has an aura with a tag in affects, this share of what somebody with its unit's marks does to it also happens to them
     sharesPain,                     /// ours: this share of its unit's damage goes to its caster instead, but never the caster's last health
+    gathers,                        /// ours: each spell of its caster in affects that lands on its unit adds a stack, and does not make it last longer
+    noSteps,                        /// ours: whoever goes further than so many yards by itself meanwhile gets triggerSpell from its caster
+    noUse,                          /// ours: the same for whoever uses an ability
     unmoved,                        /// ours: nobody throws or pulls its unit. WoW has aura 37 for each kind of effect
 }
 
@@ -330,6 +334,7 @@ struct TargetRule
     bool usesUp;                /// ours, prepared: which is gone then
     float healsFriends = 0;     /// ours, damage: this share of it is divided among the wounded of the caster's side, or among those with the caster's aura in affects
     uint backMs;                /// ours, turnBack
+    uint graceMs;               /// ours, gathers, noSteps and noUse: so long after it begins nothing breaks it and nobody can take it
     uint periodMs;
     /// What it sets off: periodicTrigger in every period. Ours: awayFromCaster when a wall stops the thrown one, tether when it snaps, counter when it is used up.
     @Optional @Ref!SpellDef SpellId triggerSpell;
@@ -348,6 +353,8 @@ struct TargetRule
 /// expired: the aura itself has run out. full: it was given its last stack, which uses it up, and strikes the same target.
 enum ProcOn : ubyte { spell, mainHand, offHand, periodic, broken, expired, full }
 
+enum Doing : ubyte { anything, moving, standing, winding }
+
 /// While its spell is on a unit, what that unit does may trigger another. An ability of the main hand counts as spell and as mainHand.
 @Table("spell_procs") struct SpellProcDef
 {
@@ -359,6 +366,7 @@ enum ProcOn : ubyte { spell, mainHand, offHand, periodic, broken, expired, full 
     @Ref!SpellTagDef @Optional @MaxLength(16) TagId[] tags;     /// spell, broken: only one with any of these
     bool fromTriggered;                 /// also when that spell was itself triggered
     bool harmfulOnly;
+    Doing asks;                         /// ours, spell: only while the target does this
     float chance = 0;                   /// in percent
     float chancePerComboPoint = 0;
     float perMinute = 0;                /// instead of a chance: the same number of times a minute with any weapon

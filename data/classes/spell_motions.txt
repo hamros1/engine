@@ -688,3 +688,24 @@ launch = castRise
 spell = curse_sure_domain
 aim = aimWide
 launch = castRise
+
+[curse_sheathe]
+spell = curse_sheathe
+launch = strikeSlide
+
+[curse_line]
+spell = curse_line
+flinch = flinchCritical
+
+[curse_command]
+spell = curse_command
+launch = castPalm
+
+[curse_command_now]
+spell = curse_command_now
+launch = castClutch
+flinch = flinchCritical
+
+[curse_command_broken]
+spell = curse_command_broken
+flinch = flinchThrown

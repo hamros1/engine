@@ -1283,3 +1283,28 @@ sound = spell
 spell = curse_sure_domain
 moment = launch
 sound = magic1
+
+[curse_sheathe_launch]
+spell = curse_sheathe
+moment = launch
+sound = swing
+
+[curse_line_land]
+spell = curse_line
+moment = land
+sound = kidney_shot
+
+[curse_command_launch]
+spell = curse_command
+moment = launch
+sound = spell
+
+[curse_command_now_land]
+spell = curse_command_now
+moment = land
+sound = magic1
+
+[curse_command_broken_land]
+spell = curse_command_broken
+moment = land
+sound = magic1

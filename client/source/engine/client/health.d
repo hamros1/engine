@@ -67,7 +67,7 @@ package struct Health
     }
 
     /// Full begins at the middle of the screen, which is on the right for the player and on the left for everybody mirrored.
-    void draw(ref FlatVertex[] paint, Vec4 box, bool mirrored, Vec4 colour, float unit, float unquiet) const
+    void draw(ref FlatVertex[] paint, Vec4 box, bool mirrored, Vec4 colour, float unit, float unquiet, float doomed = 0) const
     {
         const trembles = share > 0 && share < low && unquiet > 0;
         const moment = drawing(5, clock, jolt > 0 || trembles);
@@ -90,6 +90,14 @@ package struct Health
             part(mixed(body_, black, 0.35f), 0, share);
             part(body_, 0, share, 0, 0.62f);
             part(mixed(body_, paper, 0.45f), 0, share, 0.1f, 0.24f);
+            if (doomed > 0)         // it is still there, and already lost
+            {
+                const left = max(0, share - doomed);
+                part(black, left, share);
+                part(mixed(Vec4(0.93f, 0.07f, 0.10f, 1), black, 0.55f + 0.25f * chance(drawing(9, clock, unquiet > 0))), left, share, 0.42f, 0.56f);
+                if (left > 0)
+                    strip.tear(paint, paper, side(left), (mirrored ? 9 : -9) * unit);
+            }
             if (share < 0.995f)
                 strip.tear(paint, body_, side(share), (mirrored ? 9 : -9) * unit);
             foreach (ref one; cracks)
@@ -139,4 +147,8 @@ unittest // 6% falls off without a crack and 11% with one. Another unit is no bl
     bar.feel(1, 0.5f, 0.01f);
     bar.feel(2, 0.1f, 0.01f);
     assert(bar.marks == [0, 0]);
+    FlatVertex[] plain, doomed;
+    bar.draw(plain, Vec4(0, 0, 300, 30), true, paper, 1, 0);
+    bar.draw(doomed, Vec4(0, 0, 300, 30), true, paper, 1, 0, 0.05f);
+    assert(doomed.length > plain.length);
 }

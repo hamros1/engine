@@ -6639,3 +6639,208 @@ length = 5
 width = 0.3
 startSize = 0.5
 durationMs = 900
+
+[dead_lines_1]
+kit = dead_state
+kind = crystal
+point = chest
+colour = 8, 0, 6
+edgeColour = 255, 255, 255
+minStacks = 1
+count = 1
+width = 0.05
+length = 1.1
+
+[dead_lines_2]
+kit = dead_state
+kind = crystal
+point = chest
+colour = 8, 0, 6
+edgeColour = 255, 255, 255
+minStacks = 2
+count = 2
+width = 0.05
+length = 1.1
+
+[dead_lines_3]
+kit = dead_state
+kind = crystal
+point = chest
+colour = 8, 0, 6
+edgeColour = 255, 255, 255
+minStacks = 3
+count = 3
+width = 0.05
+length = 1.1
+
+[dead_lines_4]
+kit = dead_state
+kind = crystal
+point = chest
+colour = 8, 0, 6
+edgeColour = 255, 255, 255
+minStacks = 4
+count = 4
+width = 0.05
+length = 1.1
+
+[dead_lines_5]
+kit = dead_state
+kind = crystal
+point = chest
+colour = 8, 0, 6
+edgeColour = 255, 255, 255
+minStacks = 5
+count = 5
+width = 0.05
+length = 1.1
+
+[dead_lines_6]
+kit = dead_state
+kind = crystal
+point = chest
+colour = 8, 0, 6
+edgeColour = 255, 255, 255
+minStacks = 6
+count = 6
+width = 0.05
+length = 1.1
+
+[dead_lines_7]
+kit = dead_state
+kind = crystal
+point = chest
+colour = 8, 0, 6
+edgeColour = 255, 255, 255
+minStacks = 7
+count = 7
+width = 0.05
+length = 1.1
+
+[dead_lines_8]
+kit = dead_state
+kind = crystal
+point = chest
+colour = 8, 0, 6
+edgeColour = 255, 255, 255
+minStacks = 8
+count = 8
+width = 0.05
+length = 1.1
+
+[dead_lines_9]
+kit = dead_state
+kind = crystal
+point = chest
+colour = 8, 0, 6
+edgeColour = 255, 255, 255
+minStacks = 9
+count = 9
+width = 0.05
+length = 1.1
+
+[dead_lines_10]
+kit = dead_state
+kind = crystal
+point = chest
+colour = 8, 0, 6
+edgeColour = 255, 255, 255
+minStacks = 10
+count = 10
+width = 0.05
+length = 1.1
+
+[line_bolts]
+kit = line_impact
+kind = bolts
+point = chest
+colour = 255, 255, 255
+edgeColour = 8, 0, 6
+count = 26
+length = 5
+width = 0.12
+durationMs = 420
+
+[line_wave]
+kit = line_impact
+kind = wave
+point = chest
+colour = 8, 0, 6
+edgeColour = 230, 0, 34
+count = 3
+startSize = 0.6
+endSize = 5.6
+width = 0.5
+travel = 2
+durationMs = 460
+
+[line_shards]
+kit = line_impact
+kind = fragments
+point = chest
+colour = 8, 0, 6
+edgeColour = 230, 0, 34
+count = 60
+speed = 12
+spread = 88
+length = 0.6
+width = 0.06
+durationMs = 620
+
+[command_wave]
+kit = command_launch
+kind = wave
+point = head
+colour = 8, 0, 6
+edgeColour = 150, 40, 230
+count = 3
+startSize = 0.4
+endSize = 5
+width = 0.4
+travel = 3
+durationMs = 420
+
+[broken_bolts]
+kit = broken_impact
+kind = bolts
+point = chest
+colour = 8, 0, 6
+edgeColour = 170, 60, 255
+count = 26
+length = 5
+width = 0.13
+durationMs = 460
+
+[broken_wave]
+kit = broken_impact
+kind = wave
+point = chest
+colour = 215, 130, 255
+edgeColour = 8, 0, 6
+count = 3
+startSize = 0.6
+endSize = 5.6
+width = 0.5
+travel = 2
+durationMs = 460
+
+[broken_cracks]
+kit = broken_impact
+kind = cracks
+point = feet
+colour = 8, 0, 6
+edgeColour = 170, 60, 255
+count = 13
+length = 5
+width = 0.18
+startSize = 0.2
+riseMs = 120
+durationMs = 900
+
+[banned_glow]
+kit = banned_state
+kind = glow
+point = head
+colour = 215, 130, 255
+edgeColour = 40, 0, 80
+startSize = 0.5

@@ -263,7 +263,7 @@ spell = curse_hex
 [curse_caster_2]
 class = curse_caster
 place = 2
-spell = curse_detonate
+spell = curse_command
 
 [curse_caster_3]
 class = curse_caster

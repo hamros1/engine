@@ -446,6 +446,8 @@ private void begin(World world, ref Unit caster, SpellId id, UnitId target, uint
         return;
     }
     caster.cast_ = Cast(id, target, world.now + fromMs(castMs), 0, fromMs(castMs), request, false, bonuses, MoveInput.init, world.now);
+    import engine.game.verdicts : acted;
+    acted(world, caster);
     if (spell.holdMs)
         caster.cast_.ripe = world.now + fromMs(castMs - spell.holdMs);
     caster.hasFought = true;

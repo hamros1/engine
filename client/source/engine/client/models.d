@@ -7,6 +7,7 @@ import engine.client.looks;
 import engine.client.pages;
 import engine.client.partyframes : listSides;
 import engine.client.plates : levelStep;
+import engine.client.doom : doomOf;
 import engine.client.rings : bossOf, ringOf;
 import engine.client.sides : sidesOf;
 import engine.client.tooltips;
@@ -274,6 +275,7 @@ final class Models
                 view.name = row.title;
         view.health = unit.health;
         view.maxHealth = cast(int) unit.stat(Stat.maxHealth);
+        view.doomed = doomOf(world, unit);
         const power = world.rules.class_(unit.class_).power;
         view.power = unit.powers[power].whole;
         view.maxPower = world.maximumOf(unit, power);

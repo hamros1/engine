@@ -213,3 +213,44 @@ tags = curse_hex
 trigger = curse_mark
 harmfulOnly = true
 chance = 100
+
+[curse_dead]
+spell = curse_training
+on = spell
+tags = curse_execute
+trigger = curse_dead
+harmfulOnly = true
+chance = 100
+
+[curse_lines_open]
+spell = curse_dead
+on = expired
+trigger = curse_line
+chance = 100
+
+[curse_still]
+spell = curse_training
+on = spell
+tags = curse_command
+trigger = curse_still
+harmfulOnly = true
+asks = moving
+chance = 100
+
+[curse_quiet]
+spell = curse_training
+on = spell
+tags = curse_command
+trigger = curse_quiet
+harmfulOnly = true
+asks = standing
+chance = 100
+
+[curse_caught]  # In the act: a second mark on whoever winds something up
+spell = curse_training
+on = spell
+tags = curse_cut, curse_hex
+trigger = curse_mark
+harmfulOnly = true
+asks = winding
+chance = 100

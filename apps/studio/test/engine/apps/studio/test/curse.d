@@ -21,6 +21,7 @@ import std.math : abs;
 
 private enum blader = ClassId(8), hexer = ClassId(9), melee = ClassId(3), caster = ClassId(4), machine = ClassId(5), wirer = ClassId(7);
 private enum one = UnitId(1), two = UnitId(2);
+private enum healer = ClassId(11), command = SpellId(353);
 private enum mark = SpellId(129), cut = SpellId(130), execute = SpellId(131), chain = SpellId(132), guard = SpellId(133), answer = SpellId(134),
     sigil = SpellId(135), chains = SpellId(136), blade = SpellId(137), bladeHit = SpellId(138), hex = SpellId(139), detonate = SpellId(140), circle = SpellId(141),
     silence = SpellId(142), wreath = SpellId(143), burn = SpellId(144), domain = SpellId(145), price = SpellId(146);
@@ -50,7 +51,7 @@ private void brand(World w, int n, UnitId whose = one, UnitId on = two)
 unittest // Five at most, each caster has their own, and nothing goes off without one.
 {
     auto w = pair(hexer, hexer, 10);
-    assert(why(w, detonate) == CastFailure.needsMarks);
+    assert(why(w, command) == CastFailure.needsMarks);
     brand(w, 3);
     assert(marks(w) == 3 && marks(w, two, two) == 0);
     foreach (i; 0 .. 20)
@@ -59,27 +60,27 @@ unittest // Five at most, each caster has their own, and nothing goes off withou
     // Another caster's do not touch them, on the same victim.
     trigger(w, w.unit(two), mark, one);
     assert(marks(w) == 5 && w.unit(two).auras.count!(a => a.spell == mark) == 1);
-    assert(why(w, detonate) == CastFailure.none);
+    assert(why(w, command) == CastFailure.none);
 }
 
-unittest // A mark hurts for 700 and 4% more every three seconds, and three of them for 2,184.
+unittest // A mark hurts for 300 and 4% more every three seconds, and three of them for 936.
 {
     auto w = pair(hexer, melee, 10);
     brand(w, 3);
     const hits = play(w, 181).filter!(h => h.spell == mark).array;
-    assert(hits.length == 1 && abs(hits[0].amount - 2184) <= 1, text(hits));
+    assert(hits.length == 1 && abs(hits[0].amount - 936) <= 1, text(hits));
 }
 
 unittest // Hex leaves one. Detonate deals 10,000 and 7,000 for each, and gives 15 Malice for each.
 {
-    auto w = pair(hexer, melee, 10);
+    auto w = pair(healer, melee, 10);
     play(w, 1, use(one, hex.value));
     assert(marks(w) == 1);
     brand(w, 3);
     w.unit(one).globalCooldownEnds = w.now;
     const hits = play(w, castSteps(w, one, detonate) + 1, use(one, detonate.value)).filter!(h => h.spell == detonate).array;
     assert(hits.length == 1 && hits[0].outcome != Outcome.miss);
-    assert(hits[0].amount == 39_520, text(hits[0]));        // (10,000 + 4 x 7,000) x 1.04
+    assert(hits[0].amount == 36_480, text(hits[0]));        // (10,000 + 4 x 7,000) x 0.96, the healer's share
     assert(marks(w) == 0 && malice(w) == 63);               // 4 x 15, and 6% more with a Spirit of 6
 }
 
@@ -90,7 +91,7 @@ unittest // The circle uses up one mark of three, and the two that are left go o
     play(w, 2, use(one, circle.value));
     assert(marks(w) == 2 && malice(w) == 15 && has(w, one, circle) && w.zones.length == 1);
     const hits = play(w, 179).filter!(h => h.spell == mark).array;
-    assert(hits.length == 1 && abs(hits[0].amount - 1456) <= 1, text(hits));
+    assert(hits.length == 1 && abs(hits[0].amount - 624) <= 1, text(hits));
     w.unit(one).body_.position.x -= 3.9f;
     play(w, 1);
     assert(has(w, one, circle));

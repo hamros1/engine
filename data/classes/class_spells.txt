@@ -252,9 +252,9 @@ spell = curse_training
 class = curse_caster
 spell = curse_hex
 
-[curse_caster_detonate]
+[curse_caster_command]
 class = curse_caster
-spell = curse_detonate
+spell = curse_command
 
 [curse_caster_circle]
 class = curse_caster

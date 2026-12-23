@@ -152,7 +152,7 @@ private bool isCritical(World world, const ref Unit caster, const ref Unit targe
     if (!damages)
         return false;
     if (world.rules.combat.earnedCritFactor)
-        return spell.openFactor != 1 && (isOpen(world, target) || hasWeakPoint(world, caster, target, spell));
+        return spell.openFactor != 1 && (!spell.flags.has(SpellFlag.onlyWeakPoint) && isOpen(world, target) || hasWeakPoint(world, caster, target, spell));
     const base = caster.stat(spell.defense == Defense.melee ? Stat.meleeCrit : Stat.spellCrit);
     const chance = modified(world.rules, caster, spell, SpellProperty.critChance, base,
         stateOf(world, caster, target, spell)) + critTaken(world, target, spell.schools);

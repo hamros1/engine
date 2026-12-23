@@ -142,11 +142,12 @@ void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell
 /// Whether this unit has an aura from there that the spell would use up.
 bool hasWhatIsSpent(const World world, UnitId from, const ref Unit target, SpellId spell) @safe
 {
+    import engine.game.verdicts : isFresh;
     import engine.game.modifiers : shareTag;
     foreach (ref effect; world.rules.effectsOf(spell))
         if (effect.kind == EffectKind.spendAura)
             foreach (ref aura; target.auras)
-                if (aura.caster == from && shareTag(effect.affects, world.rules.spell(aura.spell).tags))
+                if (aura.caster == from && shareTag(effect.affects, world.rules.spell(aura.spell).tags) && !isFresh(world, aura))
                     return true;
     return false;
 }
@@ -159,9 +160,10 @@ private void spendAura(World world, ref Unit caster, ref Unit target, const ref 
     foreach (ref aura; target.auras)
         if (aura.caster == from && shareTag(effect.affects, world.rules.spell(aura.spell).tags))
         {
+            const stacks = aura.stacks;
             removeAura(world, target, aura.id, AuraEnd.removed);
             if (effect.triggerSpell)
-                trigger(world, caster, effect.triggerSpell, target.id);
+                trigger(world, caster, effect.triggerSpell, target.id, stacks);
             return;
         }
 }

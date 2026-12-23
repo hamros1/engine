@@ -219,3 +219,30 @@ package Command[] picksOf(const World world, const ref Unit unit, bool rows, boo
     }
     return picks;
 }
+
+/// It waits for the best moment of its own trap: until all is gathered, and until the time to obey is almost over.
+package bool isTooSoon(const World world, const ref Unit unit, const ref Unit target, SpellId spell)
+{
+    import engine.game.defs : EffectKind;
+    import engine.game.modifiers : shareTag;
+    enum lastMs = 700;          // ours
+    foreach (ref row; world.rules.effectsOf(spell))
+        if (row.kind == EffectKind.spendAura)
+            foreach (ref aura; target.auras)
+                if (aura.caster == unit.id && shareTag(row.affects, world.rules.spell(aura.spell).tags))
+                    foreach (ref effect; aura.effects)
+                        if (const kind = world.rules.effect(effect.def).aura)
+                        {
+                            if (kind == AuraKind.gathers)
+                                return aura.stacks < world.rules.spell(aura.spell).maxStacks;
+                            if (kind == AuraKind.noSteps || kind == AuraKind.noUse)
+                                return aura.ends - world.now > fromMs(lastMs);
+                        }
+    return false;
+}
+
+/// Has somebody forbidden it this for so long that it knows? It obeys.
+package bool isForbidden(const World world, const ref Unit unit, uint reactMs, AuraKind kind)
+{
+    return unit.auras.any!((ref aura) => world.now - (aura.ends - aura.length) >= fromMs(reactMs) && aura.effects.any!((ref e) => world.rules.effect(e.def).aura == kind));
+}

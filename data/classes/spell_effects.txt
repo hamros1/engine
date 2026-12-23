@@ -693,8 +693,8 @@ kind = applyAura
 aura = periodicDamage
 targets.shape = target
 periodMs = 3000
-min = 700
-max = 700
+min = 300
+max = 300
 
 [curse_mark_2]
 spell = curse_mark
@@ -706,23 +706,22 @@ targets.shape = target
 spell = curse_cut
 kind = schoolDamage
 targets.shape = target
-min = 3900
-max = 3900
+min = 14000
+max = 14000
 
 [curse_execute_1]
 spell = curse_execute
 kind = schoolDamage
 targets.shape = target
-min = 10000
-max = 10000
-perComboPoint = 7000
+min = 5000
+max = 5000
 
 [curse_chain_1]
 spell = curse_chain
 kind = schoolDamage
 targets.shape = target
-min = 3300
-max = 3300
+min = 15000
+max = 15000
 
 [curse_chain_2]
 spell = curse_chain
@@ -751,15 +750,15 @@ max = 3200
 spell = curse_sigil
 kind = schoolDamage
 targets.shape = target
-min = 3200
-max = 3200
+min = 6000
+max = 6000
 
 [curse_sigil_chains_1]
 spell = curse_sigil_chains
 kind = schoolDamage
 targets.shape = target
-min = 5400
-max = 5400
+min = 15000
+max = 15000
 
 [curse_sigil_chains_2]
 spell = curse_sigil_chains
@@ -785,8 +784,8 @@ perComboPoint = 2200
 spell = curse_hex
 kind = schoolDamage
 targets.shape = target
-min = 11500
-max = 11500
+min = 18000
+max = 18000
 
 [curse_detonate_1]
 spell = curse_detonate
@@ -800,8 +799,8 @@ perComboPoint = 7000
 spell = curse_circle
 kind = schoolDamage
 targets.shape = target
-min = 3200
-max = 3200
+min = 8000
+max = 8000
 
 [curse_circle_2]
 spell = curse_circle
@@ -821,8 +820,8 @@ targets.shape = target
 spell = curse_wreath
 kind = schoolDamage
 targets.shape = target
-min = 3200
-max = 3200
+min = 8000
+max = 8000
 
 [curse_wreath_burn_1]
 spell = curse_wreath_burn
@@ -1091,8 +1090,8 @@ max = 8000
 spell = curse_second_impact
 kind = schoolDamage
 targets.shape = target
-min = 1560
-max = 1560
+min = 2000
+max = 2000
 
 [living_weapon_frenzy_1]
 spell = living_weapon_frenzy
@@ -2025,8 +2024,8 @@ aura = castsMoving
 spell = curse_doll
 kind = schoolDamage
 targets.shape = target
-min = 8000
-max = 8000
+min = 15000
+max = 15000
 
 [curse_doll_2]
 spell = curse_doll
@@ -2054,8 +2053,8 @@ triggerSpell = curse_spark
 spell = curse_spark
 kind = schoolDamage
 targets.shape = target
-min = 6000
-max = 6000
+min = 14000
+max = 14000
 
 [curse_early_1]
 spell = curse_early
@@ -2339,3 +2338,84 @@ spell = curse_sure_domain
 kind = applyAura
 aura = sure
 affects = curse_all
+
+[curse_execute_2]
+spell = curse_execute
+kind = applyAura
+aura = overrides
+triggerSpell = curse_sheathe
+
+[curse_dead_1]
+spell = curse_dead
+kind = applyAura
+aura = gathers
+targets.shape = target
+affects = curse_lines
+graceMs = 1000
+
+[curse_line_1]
+spell = curse_line
+kind = schoolDamage
+targets.shape = target
+perComboPoint = 10000
+
+[curse_sheathe_1]
+spell = curse_sheathe
+kind = spendAura
+targets.shape = target
+affects = curse_dead
+triggerSpell = curse_line
+
+[curse_command_1]
+spell = curse_command
+kind = applyAura
+aura = counts
+targets.shape = target
+
+[curse_command_2]
+spell = curse_command
+kind = applyAura
+aura = overrides
+triggerSpell = curse_command_now
+
+[curse_still_1]
+spell = curse_still
+kind = applyAura
+aura = noSteps
+targets.shape = target
+triggerSpell = curse_command_broken
+min = 3
+max = 3
+graceMs = 500
+
+[curse_quiet_1]
+spell = curse_quiet
+kind = applyAura
+aura = noUse
+targets.shape = target
+triggerSpell = curse_command_broken
+min = 1
+max = 1
+graceMs = 500
+
+[curse_command_now_1]
+spell = curse_command_now
+kind = schoolDamage
+targets.shape = target
+min = 10000
+max = 10000
+perComboPoint = 7000
+
+[curse_command_now_2]
+spell = curse_command_now
+kind = spendAura
+targets.shape = target
+affects = curse_banned
+
+[curse_command_broken_1]
+spell = curse_command_broken
+kind = schoolDamage
+targets.shape = target
+min = 20000
+max = 20000
+perComboPoint = 14000

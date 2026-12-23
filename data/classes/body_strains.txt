@@ -1512,3 +1512,35 @@ lean = -14
 riseMs = 80
 holdMs = 560
 fallMs = 260
+
+[curse_sheathe_strike]  # The back is turned on them while the blade goes away
+effort = strike
+spell = curse_sheathe
+speed = 1
+poseMs = 300
+sink = 0.1
+twist = 150
+lean = -6
+riseMs = 160
+holdMs = 700
+fallMs = 300
+
+[curse_command_strike]
+effort = strike
+spell = curse_command
+speed = 2
+poseMs = 200
+sink = 0.1
+twist = 10
+lean = 26
+riseMs = 80
+holdMs = 400
+fallMs = 260
+
+[curse_command_wind]
+effort = windUp
+spell = curse_command
+sink = 0.2
+twist = -10
+lean = -22
+tremble = 5

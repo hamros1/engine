@@ -5,6 +5,7 @@ import engine.game.defs;
 import engine.game.launch : trigger;
 import engine.game.modifiers : shareTag;
 import engine.game.unit;
+import engine.game.verdicts : isDoing;
 import engine.game.world : World;
 import std.algorithm : any, map;
 import std.array : array;
@@ -19,14 +20,14 @@ void runSpellProcs(World world, ref Unit caster, UnitId target, const ref SpellD
             if (beforeDamage != (proc.requiresAura.value != 0))
                 continue;
             if (!proc.on.has(ProcOn.spell) || !shareTag(proc.tags, spell.tags) || triggered && !proc.fromTriggered
-                || proc.harmfulOnly && target == caster.id)
+                || proc.harmfulOnly && target == caster.id || !isDoing(world, world.unit(target), proc.asks))
                 continue;
             if (beforeDamage && !world.unit(target).auras.any!(
                 a => a.spell == proc.requiresAura && a.caster == caster.id))
                 continue;
             if (world.random.percent(proc.chance + proc.chancePerComboPoint * comboPoints))
             {
-                trigger(world, caster, proc.trigger, target);
+                trigger(world, caster, proc.trigger, target, comboPoints);
                 runFullProcs(world, caster, target, proc.trigger);
             }
         }
@@ -73,12 +74,12 @@ void runBrokenProcs(World world, ref Unit owner, SpellId shield) @safe
 }
 
 /// An aura of the unit has run out, and leaves something behind. It is still the work of whoever cast it.
-void runExpiredProcs(World world, ref Unit owner, SpellId over, UnitId caster) @safe
+void runExpiredProcs(World world, ref Unit owner, SpellId over, UnitId caster, ubyte stacks) @safe
 {
     if (owner.alive)
         foreach (ref proc; world.rules.procsOf(over))
             if (proc.on.has(ProcOn.expired) && world.random.percent(proc.chance))
-                trigger(world, world.unit(caster), proc.trigger, owner.id);
+                trigger(world, world.unit(caster), proc.trigger, owner.id, stacks);
 }
 
 /// In percent. A slow weapon lands less often, so each hit counts for more.

@@ -55,7 +55,7 @@ unittest // A Detonate that is countered keeps its marks.
 {
     foreach (seed; 1 .. 20)
     {
-        auto w = pair(ClassId(9), machine, 10, seed);
+        auto w = pair(ClassId(11), machine, 10, seed);
         foreach (_; 0 .. 12)
             trigger(w, w.unit(one), SpellId(129), two);
         const before = marksOn(w, one, w.unit(two));

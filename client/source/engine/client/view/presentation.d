@@ -159,6 +159,7 @@ final class Presentation
             case Mood.fight: return sounds.said(SoundEvent.fight);
             case Mood.won: return sounds.said(SoundEvent.win);
             case Mood.lost, Mood.draw: return sounds.said(SoundEvent.lose);
+            case Mood.order, Mood.broken: return;       // the spell has its own
         }
     }
 
@@ -269,8 +270,21 @@ final class Presentation
                 else if (result.source == own)
                     hud.healed(headOf(result.target), result.amount, percentOf(result.target, result.amount), result.outcome == Outcome.critical);
             },
+            (const AuraApplied aura) => shout(aura.spell, aura.caster, aura.target, Mood.order),
+            (const AuraRemoved aura) {
+                if (aura.reason == AuraEnd.broken)
+                    shout(aura.spell, aura.caster, aura.target, Mood.broken);
+            },
             (const _) {},
         );
+    }
+
+    /// Only the two whom it concerns.
+    private void shout(SpellId spell, UnitId caster, UnitId target, Mood mood)
+    {
+        const look = looks.spell(spell);
+        if (look && look.shout && (caster == own || target == own))
+            say(look.title, mood);
     }
 
     ref Travel travel(UnitId id) { return stage.travel(id); }

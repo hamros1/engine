@@ -1,7 +1,7 @@
 /// One computer opponent operating its own controls. It gives the same commands as a player and cannot see anybody else's.
 module engine.game.practice;
 
-import engine.game.practiceways : breaksByStep, counters, isDangerous, leftBehind, open, picksOf, reachOf, ringNow, RingSeen, seesLine, stuns, suitsRing, towards;
+import engine.game.practiceways : breaksByStep, counters, isDangerous, isForbidden, isTooSoon, leftBehind, open, picksOf, reachOf, ringNow, RingSeen, seesLine, stuns, suitsRing, towards;
 import engine.core.math : length, Vec3;
 import engine.core.random : Random;
 import engine.core.table : Key, Numbered, Ref, Table;
@@ -192,7 +192,10 @@ final class Practice : Mind
         if (const held = heldBy(world, self).spell)
             if (!seen.hurt && !answers)
                 return steer(self, kite(world, unit, held, seen.position, facing, gap));
-        auto movement = walk(world, unit, seen, facing, gap);
+        const frozen = isForbidden(world, unit, row.reactMs, AuraKind.noSteps);
+        auto movement = frozen ? still(facing) : walk(world, unit, seen, facing, gap);
+        if (isForbidden(world, unit, row.reactMs, AuraKind.noUse))
+            return steer(self, movement);
         enum float stride = 1;          // ours, yards
         if (isDangerous(world, unit, row.reactMs, unit.body_.position + Vec3(cos(movement.facing), sin(movement.facing), 0) * stride) && movement.buttons.has(Button.forward))
             movement = still(facing);   // it waits at the edge
@@ -205,7 +208,7 @@ final class Practice : Mind
                 const move = PracticeMoveDef(known.id, known.practice, known.order, current(world, unit, known.spell), known.when);
                 const spell = world.rules.spell(move.spell);
                 auto carries = world.rules.displacement(move.spell);
-                if (inDanger && (spell.leapsFrom || carries && carries.direction == DisplaceDirection.towardTarget))
+                if ((inDanger || frozen) && (spell.leapsFrom || carries && carries.direction == DisplaceDirection.towardTarget))
                     continue;
                 if (spell.flags.has(SpellFlag.tooEarly) || spell.castMs && (!anything || wary && breaksByStep(world.rules, move.spell)) || !fits(world, unit, enemy, seen, move, known.spell, gap, answers))
                     continue;
@@ -364,7 +367,7 @@ final class Practice : Mind
         const ref PracticeMoveDef move, SpellId baseSpell, float gap, bool answers) const
     {
         const close = gap <= world.rules.combat.meleeReachMin;
-        if (!suitsRing(world.rules, seen.ring, seen.open, move.spell))
+        if (!suitsRing(world.rules, seen.ring, seen.open, move.spell) || isTooSoon(world, unit, world.unit(enemy), move.spell))
             return false;
         Vec3 left;
         if (leftBehind(world, unit, move.spell, left))      // go back when it helps

@@ -403,7 +403,9 @@ final class Tooltips
                     return text(effect.min);
                 if (field == "grows" && effect.grows)
                     return figure(cast(long) effect.grows);
-                if (field == "mark" && spell.marks && effect.perComboPoint)
+                if (field == "yards" && effect.aura == AuraKind.noSteps)
+                    return text(effect.min, " yards");
+                if (field == "mark" && effect.perComboPoint)
                 {
                     double least(ubyte marks) => amountRange(rules, unit, spell, effect, marks, Flags!TargetState.init, false).low;
                     return figure(cast(long) round(least(1) - least(0)));

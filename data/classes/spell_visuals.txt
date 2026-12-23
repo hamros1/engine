@@ -894,3 +894,32 @@ spell = curse_sure_domain
 aim = domain_aim
 launch = domain_launch
 state = sure_state
+
+[curse_dead]
+spell = curse_dead
+state = dead_state
+
+[curse_line]
+spell = curse_line
+impact = line_impact
+
+[curse_command]
+spell = curse_command
+aim = detonate_aim
+launch = command_launch
+
+[curse_command_now]
+spell = curse_command_now
+impact = detonate_impact
+
+[curse_command_broken]
+spell = curse_command_broken
+impact = broken_impact
+
+[curse_still]
+spell = curse_still
+state = banned_state
+
+[curse_quiet]
+spell = curse_quiet
+state = banned_state

@@ -319,3 +319,15 @@ kind = shot
 [psychic_slam]
 spell = psychic_slam
 kind = burst
+
+[curse_line]
+spell = curse_line
+kind = blades
+
+[curse_command_now]
+spell = curse_command_now
+kind = burst
+
+[curse_command_broken]
+spell = curse_command_broken
+kind = burst

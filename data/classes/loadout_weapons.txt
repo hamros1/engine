@@ -61,16 +61,16 @@ class = curse_melee
 hand = main
 speedMs = 2600
 normalizedSpeedMs = 2600
-damageMin = 4800
-damageMax = 4800
+damageMin = 1700
+damageMax = 1700
 
 [curse_melee_left]
 class = curse_melee
 hand = off
 speedMs = 1400
 normalizedSpeedMs = 1400
-damageMin = 1300
-damageMax = 1300
+damageMin = 450
+damageMax = 450
 
 [curse_caster_hand]
 class = curse_caster

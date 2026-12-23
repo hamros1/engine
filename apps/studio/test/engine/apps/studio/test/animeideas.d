@@ -32,7 +32,7 @@ private World pair(ClassId first, float gap, ClassId other = caster, ulong seed 
 
 private const(Aura)[] on(World w, UnitId who, SpellId spell) => w.unit(who).auras.filter!(a => a.spell == spell).array;
 
-unittest // Second Impact: 30 steps after every Cut, 1,560 against its 3,900, so 40%. Nobody counts to three any more, and it leaves no mark.
+unittest // Second Impact: 30 steps after every Cut, 2,000 against its 14,000, a seventh. Nobody counts to three any more, and it leaves no mark.
 {
     auto w = pair(blader, 2);
     foreach (_; 0 .. 3)
@@ -40,7 +40,7 @@ unittest // Second Impact: 30 steps after every Cut, 1,560 against its 3,900, so
         const first = play(w, 1, use(one, cut.value), order(one, StopAttack())).filter!(h => h.spell == cut).array;
         assert(first.length == 1 && !play(w, 29).count!(h => h.spell == again));
         const second = play(w, 1).filter!(h => h.spell == again).array;
-        assert(second.length == 1 && abs(second[0].amount - first[0].amount * 0.4) <= 1, text(first, second));
+        assert(second.length == 1 && abs(second[0].amount - first[0].amount / 7.0) <= 1, text(first, second));
         assert(!play(w, 40).count!(h => h.spell == again));
     }
 }
@@ -117,6 +117,7 @@ private bool[] luck(ulong seed, int times)
     foreach (_; 0 .. times)
     {
         w.unit(one).globalCooldownEnds = w.now;
+        w.unit(one).uses = null;            // this is about luck, not about the three that are stored
         w.unit(two).health = 450_000;
         play(w, 1, use(one, hex.value), order(two, StopAttack()));
         won ~= w.unit(one).globalCooldownEnds <= w.now;
@@ -171,6 +172,7 @@ unittest // Outside the domain nothing comes back.
     foreach (_; 0 .. 12)
     {
         w.unit(one).globalCooldownEnds = w.now;
+        w.unit(one).uses = null;
         play(w, 1, use(one, hex.value));
         assert(w.unit(one).globalCooldownEnds > w.now);
     }

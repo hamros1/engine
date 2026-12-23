@@ -166,7 +166,7 @@ when = enemyClose
 practice = curse_melee
 order = 5
 spell = curse_execute
-when = enemyOpen
+when = primed
 
 [curse_melee_6]
 practice = curse_melee
@@ -428,12 +428,6 @@ order = 16
 spell = psychic_debris
 when = full
 
-[curse_melee_execute_between]
-practice = curse_melee
-order = 10
-spell = curse_execute
-when = betweenSetups
-
 [curse_melee_step]
 practice = curse_melee
 order = 6
@@ -581,8 +575,8 @@ when = enemyClose
 [curse_caster_8]
 practice = curse_caster
 order = 7
-spell = curse_detonate
-when = enemyOpen
+spell = curse_command
+when = primed
 
 [curse_caster_9]
 practice = curse_caster
@@ -607,12 +601,6 @@ practice = curse_caster
 order = 11
 spell = curse_wreath
 when = ready
-
-[curse_caster_13]
-practice = curse_caster
-order = 12
-spell = curse_detonate
-when = betweenSetups
 
 [curse_caster_14]
 practice = curse_caster

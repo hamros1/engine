@@ -239,11 +239,11 @@ auraText = Hurts every 3 seconds, more with each mark. The curse user can set al
 
 [curse_cut]
 spell = curse_cut
-text = Leaps up to {leapsFrom} for {1.damage} damage, and leaves a mark on the enemy. There can be five. Half a second later the same blow lands once more, weaker.
+text = Leaps up to {leapsFrom} for {1.damage} damage, and leaves a mark on the enemy. There can be five. Whoever is casting gets two. Half a second later the same blow lands once more, weaker. Stores up to {maxUses} uses and recovers one every {recharge}.
 
 [curse_execute]
 spell = curse_execute
-text = A great blow that you can walk with. Sets off up to five marks: {1.damage} damage and {1.mark} more for each, and {openFactor} times as much on whoever is stunned or thrown. Every mark gives {marks.gain} Malice.
+text = {1.damage} damage, and the enemy is already dead: for {duration} each of up to five marks is a line on their body. Every Cut, Second Impact, Chain and Straw Doll that hits them adds another, up to ten. Then all lines open at once, {2.triggers.1.triggers.1.mark} damage for each. Press again after the first second to open them sooner. You can walk with it. Every mark gives {marks.gain} Malice.
 
 [curse_chain]
 spell = curse_chain
@@ -269,7 +269,7 @@ auraText = More damage, and every Cut makes the marks hurt.
 
 [curse_hex]
 spell = curse_hex
-text = {1.damage} damage and a mark on the enemy. There can be five.
+text = {1.damage} damage and a mark on the enemy. There can be five. Whoever is casting gets two. Stores up to {maxUses} uses and recovers one every {recharge}.
 
 [curse_detonate]
 spell = curse_detonate
@@ -701,7 +701,7 @@ text = Press Cut again at the moment when its second blow lands, and a Black Spa
 
 [curse_seven]
 spell = curse_seven
-text = Execute counts as a blow on a stunned enemy on everybody who has {1.change} of their health left, or less.
+text = The lines of Execute do twice as much if they open on somebody who has {1.change} of their health left, or less.
 
 [curse_own_flesh]
 spell = curse_own_flesh
@@ -846,3 +846,27 @@ text = A dome around you for {zone.duration}, {zone.radius} to each side, and ev
 spell = curse_sure_domain
 text = A closed area around you for {zone.duration}, {zone.radius} to each side. Nobody can aim in or out. Every ability that an enemy uses inside costs them {zone.use.1.damage} damage and a mark. Each of your own abilities inside, except what ends a stun, has a chance of {zone.luck} to be ready again at once and give back its cost. After three misses the next always is, and at most three in a row. While it lasts Hex leaves two marks and nobody can avoid your abilities.
 auraText = Nobody can avoid your abilities, and Hex leaves two marks.
+
+[curse_dead]
+spell = curse_dead
+auraText = Already dead. When this ends, every line on the body opens.
+
+[curse_sheathe]
+spell = curse_sheathe
+text = Puts the blade away, and all lines on the enemy open now: {1.triggers.1.mark} damage for each. Not in the first second.
+
+[curse_command]
+spell = curse_command
+text = A word that must be obeyed. An enemy who is moving may not move for {duration}, one who stands may not use anything. Whoever disobeys has up to five marks go off with twice the damage of Detonate. The first half second is free. Press again meanwhile and Detonate sets them off as they are: {2.triggers.1.damage} damage and {2.triggers.1.mark} more for each. Whoever obeys keeps the marks. Moving in the second half cancels the cast.
+
+[curse_command_now]
+spell = curse_command_now
+text = Sets off up to five marks now: {1.damage} damage and {1.mark} more for each. Every mark gives {marks.gain} Malice, and your word no longer binds.
+
+[curse_still]
+spell = curse_still
+auraText = Do not move. Whoever goes further than {1.yards} by itself sets off all marks, twice as strong.
+
+[curse_quiet]
+spell = curse_quiet
+auraText = Do not use anything. Whoever does sets off all marks, twice as strong.

@@ -44,24 +44,24 @@ private void brand(World w, int n)
     assert(marks(w) == n);
 }
 
-unittest // The great blows with five marks: Execute (10,000 + 5 x 7,000) x 1.04, Detonate the same, and twice that on whoever is stunned.
+unittest // The healer's Detonate with five marks: (10,000 + 5 x 7,000) x 0.96, and twice that on whoever is stunned.
 {
-    foreach (i, spell; [execute, detonate])
+    enum spell = detonate;
         foreach (open; [false, true])
         {
-            auto w = apart(duel(i ? hexer : blader, 3, melee), 3);
+            auto w = apart(duel(ClassId(11), 3, melee), 3);
             brand(w, 5);
             if (open)
                 trigger(w, w.unit(one), pin, two);
             const winds = castSteps(w, one, spell);
-            assert(winds <= (i ? 64 : 51), text(winds));        // 0.8 and 1 s, and 6% more with a Control of 3
+            assert(winds <= 64, text(winds));        // 1 s, and 6% more with a Control of 3
             const hits = play(w, winds + 1, use(one, spell.value), order(one, StopAttack()), order(two, StopAttack())).filter!(h => h.spell == spell).array;
-            assert(hits.length == 1 && hits[0].amount == 46_800 * (open ? 2 : 1), text(hits));
+            assert(hits.length == 1 && hits[0].amount == 43_200 * (open ? 2 : 1), text(hits));
             assert(!marks(w) && cooldownEnds(w.unit(one), w.rules.spell(spell)) - w.now > Ticks(590));
         }
 }
 
-unittest // Execute goes on while its caster walks. A Cut does no more to somebody who is held: 3,900 x 1.04.
+unittest // Execute goes on while its caster walks. A Cut does no more to somebody who is held: 14,000 x 1.04.
 {
     auto w = apart(duel(blader, 3, melee), 3);
     brand(w, 1);
@@ -70,7 +70,7 @@ unittest // Execute goes on while its caster walks. A Cut does no more to somebo
     w = apart(duel(blader, 3, melee), 3);
     trigger(w, w.unit(one), pin, two);
     const hits = play(w, 1, use(one, cut.value), order(one, StopAttack())).filter!(h => h.spell == cut).array;
-    assert(hits.length == 1 && hits[0].amount == 4056, text(hits));
+    assert(hits.length == 1 && hits[0].amount == 14_560, text(hits));
 }
 
 unittest // The setup: the Seal lies under both, the enemy runs, the Chain brings them back into it, and after two seconds the chains hold them for 2.5.
@@ -91,7 +91,7 @@ unittest // The setup: the Seal lies under both, the enemy runs, the Chain bring
     }
 }
 
-unittest // The straw doll finds them behind a wall, stops their Beam and locks it for three seconds. 8,000 x 1.04 and a mark of theirs for it.
+unittest // The straw doll finds them behind a wall, stops their Beam and locks it for three seconds. 15,000 x 1.04 and a mark of theirs for it.
 {
     auto w = duel(blader, 3, caster);
     w.unit(one).body_.position = Vec3(6, 3, 0);
@@ -107,7 +107,7 @@ unittest // The straw doll finds them behind a wall, stops their Beam and locks 
     w.unit(two).cast_.length = Ticks(110);
     w.unit(two).cast_.ends = w.now + Ticks(110);
     const hits = play(w, 1, use(one, doll.value));
-    assert(hits.length == 1 && hits[0].amount == 8320, text(hits));
+    assert(hits.length == 1 && hits[0].amount == 15_600, text(hits));
     assert(!w.unit(two).isCasting && !marks(w) && w.unit(one).powers[Power.spite].whole == 15);
     assert(w.unit(two).lockedUntil[School.arcane] - w.now == Ticks(180));
 }
@@ -128,7 +128,7 @@ private World rhythm(int later, bool between = false)
     return w;
 }
 
-unittest // Black Spark: 6,000 x 1.04 and a second mark in the moment of the second blow. Too early loses it, and so does anything else before. Too late is only a Cut that waits.
+unittest // Black Spark: 14,000 x 1.04 and a second mark in the moment of the second blow. Too early loses it, and so does anything else before. Too late is only a Cut that waits.
 {
     foreach (later, lands; [15: false, 32: true, 45: true, 52: true, 56: false])
     {
@@ -137,7 +137,7 @@ unittest // Black Spark: 6,000 x 1.04 and a second mark in the moment of the sec
         assert(now == (later == 15 ? early : lands ? spark : cut), text(later, " ", now));
         const before = marks(w);            // luck may have left more than one
         const hits = play(w, 1, use(one, cut.value));
-        assert(hits.count!(h => h.spell == spark && h.amount == 6240) == lands, text(later, hits));
+        assert(hits.count!(h => h.spell == spark && h.amount == 14_560) == lands, text(later, hits));
         assert(marks(w) == before + lands, text(later, " ", marks(w), hits));
         if (later == 15)                    // the second blow still lands, and no moment comes
         {
@@ -157,16 +157,16 @@ unittest // Black Spark: 6,000 x 1.04 and a second mark in the moment of the sec
     assert(current(plain, plain.unit(one), cut) == cut);
 }
 
-unittest // Seven to Three: at 30% of their health the Execute counts twice, a little above it does not. (10,000 + 7,000) x 1.04 with one mark.
+unittest // Seven to Three: the lines that open at 30% of their health count twice, a little above it they do not. One line, 10,000 x 1.04.
 {
     foreach (low; [true, false])
     {
         auto w = apart(with_(blader, seven, melee), 3);
         brand(w, 1);
         const most = cast(int) w.unit(two).stat(Stat.maxHealth);
-        w.unit(two).health = most * (low ? 30 : 32) / 100;
-        const hits = play(w, 60, use(one, execute.value), order(one, StopAttack()), order(two, StopAttack())).filter!(h => h.spell == execute).array;
-        assert(hits.length == 1 && hits[0].amount == (low ? 35_360 : 17_680), text(hits));
+        w.unit(two).health = most * (low ? 30 : 34) / 100;
+        const hits = play(w, 320, use(one, execute.value), order(one, StopAttack()), order(two, StopAttack())).filter!(h => h.spell == SpellId(351)).array;
+        assert(hits.length == 1 && hits[0].amount == (low ? 20_800 : 10_400), text(hits));
     }
 }
 
