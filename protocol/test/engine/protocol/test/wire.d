@@ -148,7 +148,7 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
     static assert(messageInfoFor!ForcedOwner.maxBodyBytes == 91);
     static assert(messageInfoFor!TravelPoint.maxBodyBytes == 29);
     static assert(messageInfoFor!JumpResult.maxBodyBytes == 17);
-    static assert(messageInfoFor!MatchState.maxBodyBytes == 29);
+    static assert(messageInfoFor!MatchState.maxBodyBytes == 31);
 
     verify(Hello(protocolHash, 1, new ubyte[256]));
     verify(MoveInput(1, 0, new Input[12]));

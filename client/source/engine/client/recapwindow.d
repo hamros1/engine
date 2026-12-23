@@ -1,14 +1,17 @@
-/// The window at the end of a match with its last seconds.
+/// The window at the end of a match with its last seconds, on a torn sheet of paper that is drawn by code. The look is ours.
 module engine.client.recapwindow;
 
 import engine.client.figures : figure;
+import engine.client.ink;
 import engine.core.math : Vec2, Vec4;
+import engine.scene.flat : FlatVertex;
 import engine.scene.frame : AssetId;
 import engine.ui.ui : Ui, WidgetId;
 import engine.uimodel.views : RecapLine, RecapView;
 import std.array : join, replace;
 import std.conv : text;
 import std.format : format;
+import std.string : toUpper;
 
 final class RecapWindow
 {
@@ -17,6 +20,8 @@ final class RecapWindow
     private WidgetId[] rows;
     private float top;              /// of the first row, below the title
     private string[string] wording;
+    private enum Vec4 red = Vec4(0.72f, 0.06f, 0.08f, 1);
+    private string title;
 
     this(Ui ui)
     {
@@ -31,11 +36,11 @@ final class RecapWindow
         ui[root].shown = isOpen = false;
     }
 
-    /// Colours are of what the player did, and of what was done to them.
-    void open(Ui ui, const RecapView view, const Vec4[2] colours)
+    /// Black is what the player did, and red what was done to them.
+    void open(Ui ui, const RecapView view)
     {
         ui[root].shown = isOpen = true;
-        ui[ui.part(root, "title")].text = wording[view.draw ? "draw" : view.won ? "won" : "lost"];
+        title = wording[view.draw ? "draw" : view.won ? "won" : "lost"].toUpper;
         while (rows.length < view.lines.length)
             rows ~= ui.create("recapRow", root);
         float y = top;
@@ -52,7 +57,7 @@ final class RecapWindow
             ui[icon].shown = line.picture.length > 0;
             ui[icon].picture = AssetId.of(line.picture);
             ui[what].text = line.title.length ? line.title : wording["attack"];
-            ui[what].colour = ui[amount].colour = colours[!line.mine];
+            ui[what].colour = ui[amount].colour = ui[ui.part(row, "before")].colour = line.mine ? black : red;
             final switch (line.kind)
             {
             case RecapLine.Kind.damage:
@@ -70,6 +75,8 @@ final class RecapWindow
             }
         }
         const sum = ui.part(root, "total"), hint = ui.part(root, "hint");
+        ui[sum].colour = black;
+        ui[hint].colour = red;
         ui[sum].text = wording["sum"].replace("{taken}", figure(view.taken)).replace("{dealt}", figure(view.dealt)).replace("{seconds}", text(view.seconds));
         ui[sum].offset = Vec2(ui[sum].offset.x, -y - 8);
         y += 28;
@@ -79,5 +86,20 @@ final class RecapWindow
         if (view.unused.length)
             y += 20;
         ui[root].size = Vec2(ui[root].size.x, y + 8);
+    }
+
+    void draw(Ui ui, ref FlatVertex[] paint) const
+    {
+        if (!isOpen)
+            return;
+        const place = ui.placeOf(root), one = (place.w - place.y) / ui[root].size.y;
+        const sheet = Strip(place, 0, 6 * one, 733);
+        sheet.draw(paint, black, 0, 1, 6 * one);
+        sheet.draw(paint, paper);
+        const strip = Strip(Vec4(place.x + 18 * one, place.y - 20 * one, place.x + (60 + 17 * title.length) * one, place.y + 20 * one), 14 * one, 4 * one, 97);
+        strip.draw(paint, black, 0, 1, 5 * one);
+        strip.draw(paint, red);
+        strip.tear(paint, red, 1, 18 * one);
+        write(paint, title, Vec2(place.x + 38 * one, place.y), 25 * one, -1, paper, 53);
     }
 }

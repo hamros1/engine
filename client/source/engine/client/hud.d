@@ -19,6 +19,7 @@ import engine.client.nametags : drawNames;
 import engine.client.otherframe : OtherFrame;
 import engine.client.places : Places;
 import engine.client.plates : Plates;
+import engine.client.banner : Banner;
 import engine.client.recapwindow : RecapWindow;
 import engine.client.rings : Rings;
 import engine.client.tooltipbox : TooltipBox;
@@ -66,6 +67,7 @@ final class Hud
     TalentWindow talents;
     Places places;
     RecapWindow recap;
+    Banner banner;
     Carried carried;                        /// the ability on the pointer
     private uint namedKeys = uint.max;      /// the change of the keys that the buttons show
     private Vec2 window;
@@ -297,7 +299,7 @@ final class Hud
 
     void showRecap(const RecapView view)
     {
-        recap.open(ui, view, [colour("white"), colour("error")]);
+        recap.open(ui, view);
     }
 
     /// The parts as the player left them.
@@ -364,6 +366,7 @@ final class Hud
         friends.show(ui, view.friends, seconds, colour("hostile"), colour("friendly"), colour("health"), &castColour, controlColours);
         enemies.show(ui, view.enemies, seconds, colour("hostile"), colour("friendly"), colour("health"), &castColour, controlColours);
         seek.show(ui, view.seek, seconds);
+        banner.show(seconds);
         talk.show(ui, view.talk, seconds);
         speaker = view.talk.unit;
         names = view.names;
@@ -444,6 +447,8 @@ final class Hud
         boss.draw(ui, flying, unquiet);
         seek.draw(ui, flying, unquiet);
         talk.draw(ui, flying);
+        recap.draw(ui, flying);
+        banner.draw(flying, window, unquiet);
         drawButtons(ui, buttons, flying, pieces, colour("casting"), colour("hostile"), unquiet);
         pieces ~= over.quads[over.lowQuads .. $];
         auto list = DrawList(pieces, flying, over.lowQuads, lowTriangles);

@@ -4,9 +4,10 @@ module engine.server.area;
 public import engine.server.arearows : AreaKindDef;
 public import engine.server.player : Outgoing;
 import engine.server.player : Player, Request, Told;
-import engine.core.time : ticksPerSecond;
+import engine.core.time : fromMs, Ticks, ticksPerSecond, toMs;
 import engine.game.collision : CollisionMap;
 import engine.game.defs : ClassId, MapId, ModeId, SpellId, TalentId;
+import engine.game.mind : Mind;
 import engine.game.rules : Rules;
 import engine.game.step : CancelAuraAction = CancelAura, ChooseTalentAction = ChooseTalent, Command, StartAttack, step, StopAttack, StopCastingAction = StopCasting, UseSpell;
 import engine.game.unit : Body, place, UnitId, WaitingStop;
@@ -14,10 +15,12 @@ import engine.game.world : World;
 import engine.protocol;
 import Wire = engine.protocol.messages;
 import engine.server.observing : Observing;
+import engine.server.computers : Computers;
 import engine.server.people : People, PersonPlan;
 import engine.server.score : Score;
 import engine.server.translate;
 import std.algorithm : all;
+import std.range : iota;
 
 /// Who takes part, and where they begin.
 struct Seat
@@ -38,6 +41,8 @@ final class Area
     private Observing observing;
     private Score score;
     private People people;
+    private Computers computers;
+    private uint waited, counted;           /// steps, before the rules run
 
 @safe:
 
@@ -80,6 +85,12 @@ final class Area
         people.add(who, person);
     }
 
+    /// This seat is a computer's.
+    void seat(UnitId who, Mind mind)
+    {
+        computers.add(who, mind);
+    }
+
     /// For good. Everybody who knows this unit is told at once.
     void remove(UnitId who)
     {
@@ -95,8 +106,10 @@ final class Area
         *player = empty;
         observing.send(who, EnterArea(now, mapId.value, matchId, rulesNumber, idOf(who), origin, cast(ubyte)(ticksPerSecond / kind.sendEvery)));
         if (world.mode)
-            observing.send(who, score.state(world));
+            observing.send(who, standing);
         observing.introduce(who);
+        if (counted && !now)
+            observing.meet(who);
     }
 
     /// The connection is lost. The unit stays, and stands.
@@ -123,7 +136,7 @@ final class Area
 
     package bool acceptsCommands(UnitId who) const
     {
-        return !world.ended && observing.players[who.place - 1].ready;
+        return !world.ended && observing.players[who.place - 1].ready && (!world.mode || !kind.startMs || world.now.number);
     }
 
     void receive(UnitId who, const MoveInput message)
@@ -219,16 +232,48 @@ final class Area
 
     // ---- one step
 
-    /// A match does not begin until everybody has been there.
+    /// A match does not begin until everybody has been there. With a countdown it waits until they have loaded the place, but not for ever.
+    private bool hasBegun()
+    {
+        if (!world.mode || world.now.number)
+            return true;
+        bool here(size_t i) { return computers.plays(world.units[i].id) || (kind.startMs ? observing.players[i].ready : observing.players[i].present); }
+        const all = iota(observing.players.length).all!(i => here(i));
+        if (!kind.startMs)
+            return all;
+        if (counted)
+            return ++counted > fromMs(kind.startMs).count;
+        if (!all && ++waited < fromMs(kind.loadMs).count)
+            return false;
+        counted = 1;
+        foreach (i, ref player; observing.players)
+            if (player.present)
+            {
+                observing.meet(world.units[i].id);
+                observing.send(world.units[i].id, standing);
+            }
+        return false;
+    }
+
+    /// How the match stands, and while it counts down how long it still does.
+    private MatchState standing() const
+    {
+        auto state = score.state(world);
+        if (counted && !world.now.number)
+            state.startsInMs = cast(ushort) toMs(fromMs(kind.startMs) - Ticks(counted - 1));
+        return state;
+    }
+
     void advance()
     {
-        if (world.ended || world.mode && !world.now.number && !observing.players.all!(player => player.present))
+        if (world.ended || !hasBegun)
             return;
         Command[] commands;
         foreach (i, ref player; observing.players)
             if (!world.units[i].gone)
                 player.append(commands, world.units[i]);
         people.command(world, commands);
+        computers.command(world, commands);
         const starts = world.mode && world.now.number == 0;
         observing.remember();
         const events = step(world, commands);

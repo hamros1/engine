@@ -117,7 +117,7 @@ unittest // A bleed is one line with its sum, at its last tick. What is older th
     assert(!recap.view(looks).lines.length);
 }
 
-unittest // Online: the window comes a second after the end, for both.
+unittest // Online: it is said across the screen 0.8 s after the end, and the window comes after 3.2 s, for both.
 {
     foreach (delay; [false, true])
     {
@@ -129,7 +129,10 @@ unittest // Online: the window comes a second after the end, for both.
         t.run(50);
         foreach (window; t.pair.windows)
             assert(!window.display.recap.isOpen);
-        t.run(60);
+        t.run(30);
+        foreach (window; t.pair.windows)
+            assert(!window.display.recap.isOpen && window.display.banner.isShown);
+        t.run(150);
         foreach (window; t.pair.windows)
             assert(window.display.recap.isOpen);
     }
@@ -250,7 +253,7 @@ unittest // After the end Escape closes the recap and only then wants out. Ctrl 
     t.pair.key(0, Key.leftControl);
     Hit hit = {source: two, target: one, amount: 1_000_000, schools: Schools(School.nature)};
     apply(world, hit);
-    t.run(110);
+    t.run(215);
     assert(t.fight.display.recap.isOpen);
     t.pair.key(0, Key.leftControl, false);
     InputEvent escape = {kind: InputEvent.Kind.keyDown, key: Key.escape};

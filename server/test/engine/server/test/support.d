@@ -81,7 +81,9 @@ Area duel(Tables tables, ClassId a, ClassId b, float yards, bool away = false, u
     import std.math : PI;
 
     const seats = [Seat("Erna", a, 80, 0, Body(Vec3(0, 0, 0), 0)), Seat("Bo", b, 80, 1, Body(Vec3(yards, 0, 0), away ? 0 : PI))];
-    return new Area(areaRows.kinds[0], new Rules(tables), flatGround, tables.matchModes[0].id, 7, 8, seats, seed);
+    auto kind = areaRows.kinds[0];
+    kind.startMs = 0;                       // it begins at once
+    return new Area(kind, new Rules(tables), flatGround, tables.matchModes[0].id, 7, 8, seats, seed);
 }
 
 /// Everything that a client knows of one unit.
@@ -307,7 +309,7 @@ struct Client
 
     @Handles(messageInfoFor!MatchState.states) void on(in MatchState m)
     {
-        match = MatchState(m.tick, m.phase, m.secondsLeft, m.winner, m.deaths.dup);
+        match = MatchState(m.tick, m.phase, m.secondsLeft, m.winner, m.deaths.dup, m.startsInMs);
         log ~= "MatchState";
     }
 }

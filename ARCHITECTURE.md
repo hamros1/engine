@@ -227,6 +227,7 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.control`, `client.controlmarks` | The most important aura or lock on somebody, shown large, and how much shorter the next stun or root is |
 | `client.plates` | Plates over the heads, with casts |
 | `client.recap`, `client.recapwindow` | What the player saw in the last ten seconds, and the window that says so at the end |
+| `client.banner`, `client.ending` | Words across the whole screen, and what is shown when after the end of a match |
 | `client.places` | Where the player keeps the large parts of the interface (`local/places.txt`) |
 | `client.talentwindow` | Rows of talents to choose from, and the reminder while an open row is undecided. The server decides; the wishes are only remembered for the next match |
 | `client.macros`, `client.macrowindow` | What a line of a macro means, by WoW's rules for conditions, the player's macros (`local/macros.txt`) and the window where they are written. A macro does at once what several keys could do, and only one ability that shares the global cooldown |

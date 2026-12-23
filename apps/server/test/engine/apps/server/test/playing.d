@@ -66,7 +66,7 @@ private void play(const Content content)
     const clock = Clock.started;
     bool sought, asked;
     const people = content.namesIn("people").length;        // all of them stand within 100 yards of the first two places
-    while (clock.seconds < 5 && !one.got(Opcode.castAnswer))
+    while (clock.seconds < 9 && !one.got(Opcode.castAnswer))
     {
         house.step(clock.seconds);
         one.read();
@@ -80,7 +80,7 @@ private void play(const Content content)
             one.send(SeekMatch(true));
             other.send(SeekMatch(true));
         }
-        if (!asked && one.got(Opcode.matchState))
+        if (!asked && one.got(Opcode.matchState) == 3)       // on coming, when it counts down, and when it begins 3 s later
         {
             asked = true;
             one.send(CastSpell(1, 1, 2, 0));

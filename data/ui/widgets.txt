@@ -2061,33 +2061,6 @@ size = 360, 44
 point = left
 offset = 16, 0
 
-[recap_edge]
-screen = recap
-name = edge
-kind = picture
-fill = true
-colour = grey
-
-[recap_back]
-screen = recap
-name = back
-kind = picture
-layer = border
-point = topLeft
-offset = 1, -1
-point2 = bottomRight
-offset2 = -1, 1
-colour = panel
-
-[recap_title]
-screen = recap
-name = title
-kind = text
-layer = artwork
-point = top
-offset = 0, -14
-style = medium
-
 [recap_total]
 screen = recap
 name = total

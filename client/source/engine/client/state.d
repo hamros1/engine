@@ -442,7 +442,7 @@ struct ClientState
     {
         heard(m.tick);
         world.hasMatch = true;
-        world.match = MatchState(m.tick, m.phase, m.secondsLeft, m.winner, m.deaths.dup);
+        world.match = MatchState(m.tick, m.phase, m.secondsLeft, m.winner, m.deaths.dup, m.startsInMs);
         if (m.phase == MatchPhase.over)
         {
             world.casts.finish();

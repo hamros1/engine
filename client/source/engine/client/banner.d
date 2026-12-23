@@ -1,0 +1,101 @@
+/// What is said across the whole screen when a match begins and ends, drawn by code: a number that bursts, a torn strip that sweeps in. All ours.
+module engine.client.banner;
+
+import engine.client.ink;
+import engine.core.math : Vec2, Vec4;
+import engine.scene.flat : FlatVertex;
+import std.algorithm : max, min;
+import std.math : cos, sin;
+
+enum Mood : ubyte { count, fight, won, lost, draw }
+
+struct Banner
+{
+    private enum Vec4 red = Vec4(0.80f, 0.10f, 0.10f, 1), warm = Vec4(1, 0.72f, 0.28f, 1), dull = Vec4(0.55f, 0.52f, 0.52f, 1);
+    private enum float[Mood.max + 1] lasts = [1, 0.9f, 2.4f, 2.4f, 2.4f];   // seconds
+
+    private string words;
+    private Mood mood;
+    private float age = float.infinity;
+
+    void say(string words, Mood mood)
+    {
+        this.words = words;
+        this.mood = mood;
+        age = 0;
+    }
+
+    void clear() { age = float.infinity; }
+
+    bool isShown() const { return age < lasts[mood]; }
+
+    void show(float seconds) { age += seconds; }
+
+    void draw(ref FlatVertex[] paint, Vec2 window, float unquiet) const
+    {
+        if (!isShown)
+            return;
+        const one = window.y / 900, left = lasts[mood] - age;
+        const comes = min(1.0f, age / 0.10f), goes = min(1.0f, left / 0.14f);
+        if (mood == Mood.count)
+            burst(paint, Vec2(window.x / 2, window.y * 0.34f), one * (1 + 1.6f * (1 - comes) * (1 - comes)) * goes, unquiet);
+        else
+            sweep(paint, window, one, comes, 1 - goes, unquiet);
+    }
+
+    private void burst(ref FlatVertex[] paint, Vec2 middle, float size, float unquiet) const
+    {
+        const seed = drawing(words[0] * 31, age, unquiet > 0);
+        if (age < 0.3f)
+            foreach (i; 0 .. 14)
+            {
+                const turn = (i + 0.4f * sin(i * 7.0f)) / 14 * 6.2831853f, way = Vec2(cos(turn), sin(turn));
+                stroke(paint, middle + way * (150 + age * 700) * size, middle + way * (230 + age * 1500) * size, 16 * size * (1 - age / 0.3f), black);
+            }
+        star(paint, middle, Vec2(178, 168) * size, 13, seed, black);
+        star(paint, middle, Vec2(158, 148) * size, 13, seed, red);
+        write(paint, words, middle, 170 * size, 0, paper, 17);
+    }
+
+    private void sweep(ref FlatVertex[] paint, Vec2 window, float one, float comes, float gone, float unquiet) const
+    {
+        const high = (mood == Mood.fight ? 150 : 190) * one, middle = window.y * 0.36f;
+        const seed = drawing(61 + mood, age, unquiet > 0 && age < 0.4f);
+        const bright = mood == Mood.fight ? red : black, line = mood == Mood.won ? warm : mood == Mood.draw ? dull : red;
+        const strip = Strip(Vec4(-60 * one, middle - high / 2, window.x + 60 * one, middle + high / 2), 60 * one, 12 * one, seed);
+        strip.draw(paint, black, gone, comes, 10 * one);
+        strip.draw(paint, bright, gone, comes);
+        // two lines along it, the lower one the other way round
+        strip.draw(paint, mood == Mood.fight ? black : line, gone, comes, 0, 0.05f, 0.10f);
+        strip.draw(paint, mood == Mood.fight ? black : line, 1 - comes, 1 - gone, 0, 0.90f, 0.95f);
+        if (mood == Mood.lost && comes == 1)
+            foreach (i, share; [0.22f, 0.50f, 0.81f])
+                crack(paint, strip, share, 9 * one, cast(uint)(201 + i * 17), dull);
+        if (comes < 1 || gone > 0)
+            return;
+        // the words are set down hard, and then drift
+        const lands = min(1.0f, (age - 0.10f) / 0.10f), size = high * 0.62f * (1 + 0.7f * (1 - lands) * (1 - lands));
+        const drift = (age - 0.2f) * 14 * one;
+        if (mood == Mood.won && age < 0.5f)
+            star(paint, Vec2(window.x / 2, middle), Vec2(520, 170) * (one * (0.6f + age)), 17, seed, warm);
+        write(paint, words, Vec2(window.x / 2 + drift, middle), size, 0, mood == Mood.won ? warm : mood == Mood.lost ? red : paper, 29);
+    }
+}
+
+unittest // It is there for as long as it lasts, and what is said next takes its place.
+{
+    Banner banner;
+    FlatVertex[] paint;
+    banner.draw(paint, Vec2(1600, 900), 1);
+    assert(!banner.isShown && !paint.length);
+    foreach (mood; [Mood.count, Mood.fight, Mood.won, Mood.lost, Mood.draw])
+    {
+        banner.say("GO", mood);
+        banner.show(0.3f);
+        paint = null;
+        banner.draw(paint, Vec2(1600, 900), 0);
+        assert(banner.isShown && paint.length > 100);
+        banner.show(2.2f);
+        assert(!banner.isShown);
+    }
+}

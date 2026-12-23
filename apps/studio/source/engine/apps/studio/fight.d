@@ -171,7 +171,7 @@ final class Fight
     bool handle(const InputEvent event)
     {
         if (online && !online.playing)
-            return play.waits(event);
+            return play.waits(event, online.isStarting);
         const canStop = online ? online.client.world.casts.canStop : cast(bool) play.world.unit(play.own).cast_.spell;
         const handled = play.handle(event, canStop);
         if (!online && play.unused)

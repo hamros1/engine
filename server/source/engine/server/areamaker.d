@@ -5,6 +5,8 @@ import engine.game.rules : Rules;
 import engine.game.unit : UnitId;
 import engine.server.area : Area, Seat;
 import engine.server.arearows : AreaPlan;
+import engine.server.computers : Opponent;
+import engine.core.random : Random;
 import engine.game.defs : ClassId;
 import std.algorithm : canFind, remove;
 
@@ -33,10 +35,12 @@ final class AreaMaker
     private const(AreaPlan)*[] plans;
     private ulong seed;
     private uint last;
+    private const Opponent[] opponents;
     Running[] running;
 
-    this(const Rules rules, uint rulesNumber, const AreaPlan[] plans, ulong seed)
+    this(const Rules rules, uint rulesNumber, const AreaPlan[] plans, ulong seed, const Opponent[] opponents = null)
     {
+        this.opponents = opponents;
         this.rules = rules;
         this.rulesNumber = rulesNumber;
         this.seed = seed;
@@ -62,7 +66,9 @@ final class AreaMaker
         return plan.starts.length * plan.area.perSide;
     }
 
-    /// The units are numbered from 1, in this order.
+    bool hasOpponents() const { return opponents.length > 0; }
+
+    /// The units are numbered from 1, in this order. Seats of a match that nobody takes are for computers.
     Running open(const(AreaPlan)* plan, const Character[] characters)
     {
         auto made = new Running;
@@ -71,7 +77,16 @@ final class AreaMaker
         foreach (ref character; characters)
             seats ~= seatOf(made, character);
         last++;
+        auto random = Random(seed + last);
+        const(Opponent)[] computers;
+        while (opponents.length && plan.kind.ends && seats.length < playersFor(plan))
+        {
+            computers ~= opponents[random.below(cast(uint) opponents.length)];
+            seats ~= seatOf(made, Character("Computer", computers[$ - 1].class_, characters[0].level));
+        }
         made.area = new Area(plan.kind, rules, plan.map, plan.area.mode, last, rulesNumber, seats, seed + last, plan.area.map);
+        foreach (i, ref one; computers)
+            made.area.seat(UnitId(cast(uint)(characters.length + i + 1)), one.made(random));
         foreach (ref person; plan.people)
             made.area.add(&person);
         running ~= made;

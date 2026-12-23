@@ -9,7 +9,7 @@ import engine.protocol.schema : Direction, State;
 import engine.server.area : Area;
 import engine.server.areamaker : AreaMaker, Character, Running;
 import engine.server.gate : FromGate, Gate;
-import std.algorithm : canFind, remove, sort;
+import std.algorithm : canFind, min, remove, sort;
 
 /// Between the end of a match and the way back. Ours.
 private enum double restSeconds = 10;
@@ -25,6 +25,7 @@ final class Whereabouts
         Character character;
         Running where;
         UnitId unit;
+        double soughtAt;            /// a match, since when
         uint played;                /// matches, to their end, for as long as they stay
         Running home;               /// the last one without an end, to go back to
     }
@@ -33,6 +34,7 @@ final class Whereabouts
     private Character delegate(ulong account) characterOf;
     private Person[] people;
     private Person[] seekers;       /// of a match, the first who asked first
+    private double now = 0;
 
     this(AreaMaker maker, Character delegate(ulong account) characterOf)
     {
@@ -43,6 +45,7 @@ final class Whereabouts
     /// One step: what came in, the rules, and what goes out.
     void step(Gate gate, const FromGate[] events, double now)
     {
+        this.now = now;
         foreach (ref event; events)
             final switch (event.kind)
             {
@@ -162,8 +165,10 @@ final class Whereabouts
     private void seek(Person person, bool on)
     {
         seekers = seekers.remove!(one => one is person);
-        if (on)
-            seekers ~= person;
+        if (!on)
+            return;
+        seekers ~= person;
+        person.soughtAt = now;
     }
 
     private void beginMatches()
@@ -172,10 +177,12 @@ final class Whereabouts
         if (!plan)
             return;
         const needed = maker.playersFor(plan);
-        while (seekers.length >= needed)
+        bool isAlone() { return maker.hasOpponents && plan.kind.aloneMs && seekers.length && (now - seekers[0].soughtAt) * 1000 >= plan.kind.aloneMs; }
+        while (seekers.length >= needed || isAlone)
         {
-            auto players = seekers[0 .. needed].dup;
-            seekers = seekers[needed .. $].dup;
+            const some = min(needed, seekers.length);
+            auto players = seekers[0 .. some].dup;
+            seekers = seekers[some .. $].dup;
             Character[] characters;
             foreach (person; players)
             {

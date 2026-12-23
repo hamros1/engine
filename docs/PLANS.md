@@ -1395,3 +1395,26 @@ The others now: living weapon 111 (melee), 59 (caster), 19 (healer). Machine 75 
 **Weak:** the healer's Detonate every 10 s wins less alone than before. That is no loss for a healer, but watch it in two against two.
 
 **Ask:** Do you lay the Seal first and pull them back into it? Is the moment of the Black Spark fun or a chore? Do you ever keep the Straw Doll for a cast?
+
+## 23. A match from beginning to end (built on the night of 23 December 2026, while the user was away)
+
+A match began before the other one had loaded, ended with a small window, and needed a second person. Now it has a beginning and an end, and one person can play alone from the village.
+
+**What WoW does:** an arena waits for a minute behind a closed gate, for everybody to load and prepare, and announces the time left. At the end a window with the result lies over the screen. It never puts computer players into an arena.
+
+**What we do, all ours:**
+
+- **Beginning.** The match waits until everybody has loaded, 10 s at most. Then **3, 2, 1** burst across the screen, and **FIGHT!** You see the enemy, look around and hold your keys down already. The server refuses every ability before the word.
+- **End.** 0.8 s after the last blow **VICTORY** or **DEFEAT** sweeps over the whole screen (NOBODY WINS if both fall). After 3.2 s comes the window with the last ten seconds, now on torn paper like the bubbles of the village: black is what you did, red what was done to you. It came after 1 s before.
+- **Alone.** Whoever has looked for a match for **15 s** and found nobody fights a computer player, of any of our classes by chance. It is called "Computer", so that nobody takes it for a person. It plays on the server with the same mind as in a fight on one's own, sends the same commands as a person, and can do nothing else.
+
+| New name | Where | Value |
+|---|---|---|
+| `loadMs`, `startMs`, `aloneMs` | `data/server/area_kinds.txt`, only the match | 10,000, 3,000, 15,000 |
+| `startsInMs` | last field of the message `MatchState` | milliseconds until it begins, 0 when it does not count |
+| "Computer" | name of the computer player | |
+
+The words on the screen are in `client/online.d` and `client/ending.d`, their look in `client/banner.d`. No new option, no new message.
+**Still missing:** no sound of its own for the countdown or the end, nobody poses after a victory, and how strong the computer is cannot be chosen.
+
+**Ask:** Is 3 s right, or do you want time to choose talents first? Is 15 s alone too long? Does the banner hide something you want to see?

@@ -293,6 +293,7 @@ struct MatchState
     ushort secondsLeft;
     ubyte winner;       /// 255 means nobody.
     @MaxLength(10) ushort[] deaths;
+    ushort startsInMs;  /// while it counts down before it begins
 }
 
 @ToClient(Opcode.castDelayed) @OnChannel(Channel.reliable) @AllowedIn(State.inArea)

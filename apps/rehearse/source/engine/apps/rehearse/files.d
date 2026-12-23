@@ -28,6 +28,7 @@ AreaPlan meleePlan(string root, uint perSide, size_t sides, bool pool)
     right.position = left.position + Vec3(3, 0, 0);     // within melee reach
     auto plan = AreaPlan(rows.areas[0], rows.kinds[0], buildCollision(places), [left, right]);
     plan.area.perSide = perSide;
+    plan.kind.startMs = 0;                              // nobody counts down
     foreach (i; 2 .. sides)
     {
         // The real sight distance exceeds the arena. Put an observer just outside it.

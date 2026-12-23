@@ -8,7 +8,7 @@ import engine.client.helping : recipientOf;
 import engine.client.hud : Spot;
 import engine.client.macros : Macros;
 import engine.client.macrouse : MacroUse;
-import engine.client.recap : Recap;
+import engine.client.ending : Ending;
 import engine.client.talentwindow : TalentWindow;
 import engine.client.targeting : candidatesOf, Targeting;
 import engine.client.view.presentation : Presentation;
@@ -47,8 +47,7 @@ final class Play
     package bool canStop;       /// a cast of the player
     private Command[] waiting;
     private TalentId[] wishes;      /// for every class
-    private Recap recap;
-    private float over = 0;         /// seconds since the end of the match
+    private Ending ending;
     private double clock = 0, clapped = -1;     /// seconds since the start, and when a button with a feint was last pressed
     private Spot[MouseButton.max + 1] taken;    /// by the interface, from the press to the release
     private float[2] pressedAt = 0; /// the left button
@@ -86,8 +85,8 @@ final class Play
         const unit = &world.unit(own);
         bar = bars.of(unit.class_, unit.level, start, world.rules, macros);
         presentation.hud.beginMacros(unit.class_);
-        recap = Recap.init;
-        over = 0;
+        ending = Ending.init;
+        presentation.hud.banner.clear();
         foreach (id; wishes)
             give(ChooseTalent(id));
     }
@@ -196,10 +195,13 @@ final class Play
 
     /// The interface takes a click before the world does, and keeps the button until it is released. While the mouse looks around it has no
     /// pointer to click with. A click counts where it began and ended, as in WoW.
-    /// Between two matches there is only the interface. False when the player wants out.
-    bool waits(const InputEvent event)
+    /// Between two matches there is only the interface. While a match counts down one looks around, and keys that are held already count when it
+    /// begins. False when the player wants out.
+    bool waits(const InputEvent event, bool soon = false)
     {
         actions.hear(event);
+        if (soon)
+            actions.handle(event);
         const escape = event.kind == InputEvent.Kind.keyDown && event.key == Key.escape;
         return !escape || presentation.hud.closeWindows();
     }
@@ -465,7 +467,7 @@ final class Play
     void describe(const ref GameEvent event)
     {
         presentation.describe(event, targeting.target, targeting.focus);
-        recap.heard(world, own, presentation.looks, event);
+        ending.heard(world, own, presentation.looks, event);
         event.match!(
             (const CastFailed failed) {
                 if (failed.caster == own)
@@ -489,10 +491,7 @@ final class Play
     {
         clock += seconds;
         presentation.observe(actions.controls, facing);
-        recap.watch(world, own);
-        enum float pause = 1;       // ours: the last blow is seen before the window comes
-        if (recap.isOver && over < pause && (over += seconds) >= pause)
-            presentation.hud.showRecap(recap.view(presentation.looks));
+        ending.observe(world, own, presentation.looks, presentation.hud, seconds);
         foreach (ref result; presentation.advance(seconds))
             notices ~= Notice(result);
     }

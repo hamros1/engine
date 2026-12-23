@@ -23,7 +23,10 @@ import engine.uimodel.views : NameView, ScreenView, SeekView, TalkView;
 import engine.net : Connection, LinkState, NetChannel = Channel, Packet;
 import engine.protocol;
 import wire = engine.protocol.messages;
+import engine.client.banner : Mood;
+import std.algorithm : max;
 import std.conv : text;
+import std.math : ceil;
 import std.sumtype : match;
 
 final class Online
@@ -43,6 +46,8 @@ final class Online
     private AreaReady arrival;      /// not answered yet
     bool loads;                     /// the app calls arrived when it shows the place, and until then nobody plays
     private bool seeks_;
+    private double counts;          /// since when, on the client's clock. Not a number while nothing counts down
+    private uint counted;           /// the last number that was said
     string stopped;
 
     /// The map that a number stands for is needed at once, the picture of it only for arrived.
@@ -71,7 +76,14 @@ final class Online
 
     bool playing() const
     {
-        return ready && !arriving && client.world.match.phase != MatchPhase.over;
+        return ready && !arriving && client.world.match.phase != MatchPhase.over
+            && !(client.world.hasMatch && client.world.match.phase == MatchPhase.waiting);
+    }
+
+    /// It counts down, and soon everybody may move.
+    bool isStarting() const
+    {
+        return counts == counts;
     }
 
     /// The number of the map that is to be loaded before anybody can play, or 0.
@@ -328,10 +340,12 @@ final class Online
             play.actions.controls = Controls.init;
             play.actions.controls.facing = picture.own.state.body_.facing;
             feedback = Feedback.init;
+            counts = double.nan;
             lastSample = 0;
             finished = false;
             points = 0;
         }
+        countDown(play);
         const before = picture.own.state.body_;
         if (playing)
         {
@@ -383,6 +397,31 @@ final class Online
         foreach (request, spell; client.world.corrected)
             if (feedback.wasWrong(request, spell, false))
                 play.presentation.refused(request);
+    }
+
+    /// Three, two, one, and then the server lets everybody go.
+    private void countDown(Play play)
+    {
+        const match = &client.world.match;
+        if (match.startsInMs && counts != counts)
+        {
+            counts = client.nowMs;
+            counted = uint.max;
+        }
+        if (counts != counts)
+            return;
+        if (match.phase != MatchPhase.waiting)
+        {
+            if (match.phase == MatchPhase.running)
+                play.presentation.hud.banner.say("FIGHT!", Mood.fight);
+            counts = double.nan;
+            return;
+        }
+        const left = cast(uint) ceil(max(1, match.startsInMs - (client.nowMs - counts)) / 1000);
+        play.actions.controls.pass(1.0f / ticksPerSecond, false);
+        play.actions.controls.take();       // a jump is not kept
+        if (left < counted)
+            play.presentation.hud.banner.say(text(counted = left), Mood.count);
     }
 
     /// How many motions were shown that the server has not spoken about yet.

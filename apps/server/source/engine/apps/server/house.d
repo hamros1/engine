@@ -3,13 +3,15 @@ module engine.apps.server.house;
 
 import engine.assets.content : Content;
 import engine.core.hash : stableHash;
-import engine.game.defs : ClassId, Tables;
+import engine.game.defs : ClassDef, ClassId, DiminishingGroupDef, PowerDef, SpellDef, SpellTagDef, Tables;
 import engine.game.mapdata : buildCollision, MapTables, standingAt;
+import engine.game.practice : Practice, PracticeDef, PracticeMoveDef;
 import engine.game.rules : Rules;
 import engine.net : Endpoint, gateAlpn, TlsIdentity, TlsListener;
 import engine.protocol.messages : RefusedReason;
 import engine.server.areamaker : AreaMaker, Character;
 import engine.server.arearows : AreaPlan, AreaTables;
+import engine.server.computers : Opponent;
 import engine.server.gate : Admission, Gate, GateRules;
 import engine.server.people : PeopleTables;
 import engine.server.whereabouts : Whereabouts;
@@ -35,6 +37,32 @@ AreaPlan[] plansOf(const Content content, ref string all)
     return plans;
 }
 
+/// Who practises, for the seats that nobody takes. No creature is among them.
+private struct OpponentTables
+{
+    PracticeDef[] practice;
+    PracticeMoveDef[] practiceMoves;
+    // only because the others name their rows
+    ClassDef[] classes;
+    PowerDef[] powers;
+    SpellDef[] spells;
+    SpellTagDef[] tags;
+    DiminishingGroupDef[] diminishingGroups;
+}
+
+private Opponent[] opponentsOf(const Content content, const Rules rules)
+{
+    const rows = content.load!OpponentTables;
+    Opponent one(PracticeDef row)
+    {
+        return Opponent(row.class_, random => new Practice(row, rows.practiceMoves, rules, random));
+    }
+    Opponent[] all;
+    foreach (ref row; rows.practice)
+        all ~= one(row);
+    return all;
+}
+
 final class House
 {
     private enum ubyte highest = 80;
@@ -56,7 +84,7 @@ final class House
         tables = rows;
         listener = new TlsListener(Endpoint("127.0.0.1", port), identity, gateAlpn);
         gate = new Gate(GateRules.init, &check);
-        everybody = new Whereabouts(new AreaMaker(new Rules(rows), cast(uint) stableHash(all), plans, seed), account => characters[account]);
+        everybody = new Whereabouts(new AreaMaker(new Rules(rows), cast(uint) stableHash(all), plans, seed, opponentsOf(content, new Rules(rows))), account => characters[account]);
     }
 
     ushort port() const

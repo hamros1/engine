@@ -7,6 +7,8 @@
 # most: units at once. Then another one like it is opened. Ours. 0: as many as its sides need.
 # oneSide: everybody is on the same side, so nobody can attack.
 # waitMs: whoever lost the connection stands for so long and comes back as the same unit. Ours. 0: until the area ends.
+# loadMs: a match waits so long for whoever still loads the place. startMs: then it counts down before anybody can do anything. WoW opens a gate after a minute.
+# aloneMs: whoever has sought a match for so long and found nobody fights a computer player. All ours.
 
 [match]
 id = 1
@@ -14,6 +16,9 @@ ends = true
 sight = 533
 sightEnds = 543
 sendEvery = 3
+loadMs = 10000
+startMs = 3000
+aloneMs = 15000
 
 [yard]
 id = 2

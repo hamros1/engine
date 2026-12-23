@@ -104,6 +104,12 @@ package struct Observing
         ground.tell(true, world, unit => known(who, unit), message => send(who, message), message => send(who, message));
     }
 
+    /// Before the first step: whoever fights sees the others already while it counts down.
+    void meet(UnitId who)
+    {
+        showNew(who);
+    }
+
     /// Just before a step.
     void remember()
     {

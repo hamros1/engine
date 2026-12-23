@@ -16,6 +16,7 @@ Hit numbers of our own, drawn by code: a blow's share of all health decides how 
 **The curse user made again** ([PLANS §22](PLANS.md#22-page-the-curse-user-setup-and-then-burst-written-on-the-night-of-23-december-2026-while-the-user-was-away)): a Seal that holds, an Execute that counts twice, a Straw Doll that finds its enemy through walls, and six talents for the melee. All ours, made while the user was away. To be played.
 **A first boss, for one player** ([PLANS §15](PLANS.md#fight-a-narai-the-boss-that-learns-built-on-22-december-2026-to-be-played)): Narai learns what you hit it with, and you break its ring before your great blow. Start it with `apps/studio/studio fight small_arena -5 -3 0 living_weapon_melee narai` and press O. Names and numbers were chosen while the user was away. To be played.
 **The first village, Tomoshibi** ([PLANS §20](PLANS.md#20-page-the-first-village-tomoshibi-written-on-the-night-of-22-december-2026-while-the-user-was-away)): people come and go on the server, the client changes its map, and a night village with lanterns, a huge moon, a gate and a shrine is drawn by code. Four people live there and speak in comic bubbles. To be looked at. How it looks, who they are and what they say was chosen by us.
+**A match from beginning to end** ([PLANS §23](PLANS.md#23-a-match-from-beginning-to-end-built-on-the-night-of-23-december-2026-while-the-user-was-away)): it counts down, says FIGHT!, VICTORY or DEFEAT across the screen, and whoever finds nobody in 15 s fights a computer player. To be played.
 **New features rest** (the user, 22 December 2026) until two specs are fun: see [ROADMAP](ROADMAP.md#continue-here).
 
 ## How to play
@@ -191,7 +192,7 @@ All numbers and the WoW spell behind each: [living weapon](audit/living-weapon-n
 **Look at the village alone,** without a server: `apps/studio/studio fight tomoshibi -42 0 0 living_weapon_melee psychic_caster`. You begin at the gate.
 
 **Walk in it together, and go from there into a match.** Each line in its own terminal, after `(cd apps/server && dub --skip-registry=all build --build=release)`. You come to the village.
-When two have pressed **FIND A MATCH** at the top, both go to the arena, and 10 s after the end back to the village. **Right click** on somebody with a red name, from close by, to talk. `--loss` simulates 100 ms each way and 2% loss:
+When two have pressed **FIND A MATCH** at the top, both go to the arena, and 10 s after the end back to the village. **One alone** gets a computer player after 15 s. **Right click** on somebody with a red name, from close by, to talk. `--loss` simulates 100 ms each way and 2% loss:
 
 ```sh
 apps/server/server --all
@@ -199,7 +200,7 @@ apps/studio/studio online Erna/living_weapon_melee --loss
 apps/studio/studio online Olaf/living_weapon_caster --loss
 ```
 
-Look without a second window: one line is enough for the village, not for a match. The server takes any name as a ticket and listens only on this machine. `local/shake.txt` holds the camera shake from 0 to 100. Ctrl+S turns the sound off.
+Look without a second window: one line is enough, also for a match against the computer. The server takes any name as a ticket and listens only on this machine. `local/shake.txt` holds the camera shake from 0 to 100. Ctrl+S turns the sound off.
 Without `local/content.txt` the set is `wow`: WoW's Rogue and Mage with pictures from the client named in `local/wow.txt`. Our own classes are only in `free`.
 
 ## What works

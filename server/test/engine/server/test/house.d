@@ -10,6 +10,7 @@ import engine.net : Connection, LinkSimulation, LinkState, memoryPair, NetChanne
 import engine.protocol;
 import engine.server.areamaker : AreaMaker, Character;
 import engine.server.arearows : AreaPlan;
+import engine.server.computers : Opponent;
 import engine.server.gate;
 import engine.server.people : PersonPlan;
 import engine.server.test.support;
@@ -26,7 +27,8 @@ struct House
     ClassId[ulong] chosen;          /// instead of mage for odd accounts and rogue for even ones
 
     /// Without a yard everybody goes straight to a match.
-    static House open(GateRules rules = GateRules.init, bool yard = false, const(PersonPlan)[] people = null)
+    static House open(GateRules rules = GateRules.init, bool yard = false, const(PersonPlan)[] people = null, bool countdown = false,
+        const Opponent[] opponents = null)
     {
         House house;
         house.gate = new Gate(rules, (const(ubyte)[] ticket) =>
@@ -34,9 +36,11 @@ struct House
         auto chosen = house.chosen = new ClassId[ulong];
         auto tables = withoutLuck;
         auto rows = areaRows;
+        if (!countdown)
+            rows.kinds[0].startMs = 0;      // it begins at once
         const plan = AreaPlan(rows.areas[0], rows.kinds[0], flatGround, [Body(Vec3(0, 0, 0), 0), Body(Vec3(20, 0, 0), PI)]);
         const quiet = AreaPlan(rows.areas[1], rows.kinds[1], flatGround, [Body(Vec3(0, 0, 0), 0), Body(Vec3(5, 0, 0), 0)], people);
-        house.matches = new Whereabouts(new AreaMaker(new Rules(tables), 8, yard ? [plan, quiet] : [plan], 1), account => Character(account % 2 ? "Erna" : "Bo", chosen.get(account, account % 2 ? mage : rogue), 80));
+        house.matches = new Whereabouts(new AreaMaker(new Rules(tables), 8, yard ? [plan, quiet] : [plan], 1, opponents), account => Character(account % 2 ? "Erna" : "Bo", chosen.get(account, account % 2 ? mage : rogue), 80));
         return house;
     }
 
@@ -81,6 +85,8 @@ struct Guest
     ushort[] ops;
     Packet last;
     EnterArea area;                 /// the last one
+    MatchState match;               /// the same
+    bool loads;                     /// does not say that it has the place
     SpawnUnit[ushort] units;        /// that are known there
     TalkPage[] pages;               /// all that was said
     size_t places;                  /// how many others the last snapshot had
@@ -116,8 +122,12 @@ struct Guest
             {
                 area = decode!EnterArea(packet.body_);
                 units = null;
-                send(AreaReady(area.matchId));
+                match = MatchState.init;
+                if (!loads)
+                    send(AreaReady(area.matchId));
             }
+            if (packet.op == Opcode.matchState)
+                match = decode!MatchState(packet.body_);
             if (packet.op == Opcode.talkPage)
                 pages ~= decode!TalkPage(packet.body_);
             if (packet.op == Opcode.spawnUnit)
