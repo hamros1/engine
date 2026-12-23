@@ -185,7 +185,9 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | Part | Owns |
 |---|---|
 | `client.state` | Login, characters, loading, world |
+| `client.standing` | The handlers of `client.state` for the connection and for what only the player hears: answers to casts and cooldowns. Mixed into the same struct, because `Dispatcher` takes every handler from one; its overloads join by `alias on` |
 | `client.online` | Drives an open connection and the existing client state. Translates commands and messages and advances the match view |
+| `client.social` | What one does where there is nothing to win: looking for a match, speaking to somebody, whose names one reads |
 | `client.play` | Joins actions, targeting and presentation. Returns commands immediately to their caller and queues notices for the app |
 | `client.predict` | The input ring, replay and smoothing; the predicted cast bar, global cooldown and swing of own instant attacks |
 | `client.predict.jumps` | Original sampled jumps, their outcomes and the two owner reports waiting for reliable delivery |
@@ -224,18 +226,20 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.input.bindings` | Which key does which command. Rows give the commands and the keys at the start (`commands`, `bindings`); `local/keys.txt` has only the player's own changes. As in WoW the whole combination is looked up first, then with fewer of the held Shift, Ctrl and Alt |
 | `client.spellbook`, `client.bars` | The book with the player's abilities, the one that hangs on the pointer, and what the player put on the bar for each class (`local/bars.txt`). The server only hears which spell is used |
 | `client.looks` | The rows that give the game's things a title, a picture and an importance |
-| `client.control`, `client.controlmarks` | The most important aura or lock on somebody, shown large, and how much shorter the next stun or root is |
+| `client.control`, `client.controlmarks` | The most important aura or lock on somebody, shown large, how much shorter the next stun or root is, and the cooldowns of whoever shows them |
 | `client.plates` | Plates over the heads, with casts |
 | `client.recap`, `client.recapwindow` | What the player saw in the last ten seconds, and the window that says so at the end |
-| `client.banner`, `client.ending` | Words across the whole screen, and what is shown when after the end of a match |
+| `client.banner`, `client.ending` | Words across the whole screen; the count before a match, and what is shown when after its end |
 | `client.places` | Where the player keeps the large parts of the interface (`local/places.txt`) |
 | `client.talentwindow` | Rows of talents to choose from, and the reminder while an open row is undecided. The server decides; the wishes are only remembered for the next match |
 | `client.macros`, `client.macrowindow` | What a line of a macro means, by WoW's rules for conditions, the player's macros (`local/macros.txt`) and the window where they are written. A macro does at once what several keys could do, and only one ability that shares the global cooldown |
 | `client.menu` | The menu of Escape and the key screen. While it is open the key screen has the keyboard, so nothing is cast; releases still reach the game, so nobody keeps running |
-| `client.play` | Turns keys and clicks into commands. **The interface takes a click before the world does** and keeps that mouse button until it is released; while the mouse looks around, clicks belong to the world. Rows say what takes one (`clickable`) |
+| `client.play`, `client.clicking` | The first turns keys and clicks into commands, the second is what the mouse does with the interface. **The interface takes a click before the world does** and keeps that mouse button until it is released; while the mouse looks around, clicks belong to the world. Rows say what takes one (`clickable`) |
 | `client.input.actions` | Turns a press into a command. A key ends what it began, even if it means something else by then. Clicks use the position on the button press even if focus arrives later. Studio keeps its own shortcuts |
 | `client.seen` | One unit as this player last heard of it: auras, cast, control, talents, and cooldowns if its vow shows them |
 | `client.models` | Fills the `uimodel` structs |
+| `client.partyframes` | Whom the small frames show |
+| `client.windows` | The windows for what one does with others, which the HUD finds, presses, shows, draws and closes as one |
 | `client.tooltips` | Checks the text rows at load and resolves the hovered button or aura into a `TooltipView` from read-only rules and state |
 | `client.otherframe`, `client.castbar` | The frame, cast bar and auras of somebody else. The target and the focus are the same struct |
 | `client.errorlines` | Owns the HUD's short-lived errors, their order, repeat and fade |

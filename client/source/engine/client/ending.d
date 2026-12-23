@@ -1,4 +1,4 @@
-/// The end of a match for the player: what is said across the screen, and then the window with the last seconds.
+/// How a match begins and ends for the player: the count across the screen, and at the end the result and the window with the last seconds.
 module engine.client.ending;
 
 import engine.client.banner : Mood;
@@ -8,6 +8,10 @@ import engine.client.view.presentation : Presentation;
 import engine.game.events : GameEvent;
 import engine.game.unit : UnitId;
 import engine.game.world : World;
+import engine.protocol.messages : MatchPhase, MatchState;
+import std.algorithm : max;
+import std.conv : text;
+import std.math : ceil;
 
 package struct Ending
 {
@@ -32,5 +36,36 @@ package struct Ending
             shown.say(view.draw ? "NOBODY WINS" : view.won ? "VICTORY" : "DEFEAT", view.draw ? Mood.draw : view.won ? Mood.won : Mood.lost);
         if (before < shows && over >= shows)
             shown.hud.showRecap(view);
+    }
+}
+
+/// Three, two, one, and then the server lets everybody go.
+package struct CountDown
+{
+    private double counts;          /// since when, on the client's clock. Not a number while nothing counts down
+    private uint counted;           /// the last number that was said
+
+    /// Says whether it is over now and the fight begins.
+    bool show(const ref MatchState match, double nowMs, Presentation shown)
+    {
+        if (match.startsInMs && counts != counts)
+        {
+            counts = nowMs;
+            counted = uint.max;
+        }
+        if (counts != counts)
+            return false;
+        if (match.phase != MatchPhase.waiting)
+        {
+            const begins = match.phase == MatchPhase.running;
+            if (begins)
+                shown.say("FIGHT!", Mood.fight);
+            counts = double.nan;
+            return begins;
+        }
+        const left = cast(uint) ceil(max(1, match.startsInMs - (nowMs - counts)) / 1000);
+        if (left < counted)
+            shown.say(text(counted = left), Mood.count);
+        return false;
     }
 }

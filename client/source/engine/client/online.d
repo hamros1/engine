@@ -2,11 +2,13 @@
 module engine.client.online;
 
 import engine.client.camera : FollowCamera;
+import engine.client.ending : CountDown;
 import engine.client.input.controls : Controls;
 import engine.client.targeting : Targeting;
 import engine.client.view.fighter : Side;
 import engine.client.play : Notice, Play;
 import engine.client.predict.feedback : Feedback;
+import engine.client.social : Social;
 import engine.client.state : ClientState;
 import engine.client.view.matchview : MatchView;
 import engine.core.bytes : ByteWriter;
@@ -14,19 +16,14 @@ import engine.core.time : ticksPerSecond;
 import engine.game.collision : CollisionMap;
 import engine.game.defs : ClassId, SpellId;
 import engine.game.events : CastFailed, GameEvent;
-import engine.game.people : mayTalk, TalkId;
 import engine.game.rules : isSteered, Rules;
-import engine.game.space : distance;
 import engine.game.step : StartAttack, StopAttack, UseSpell;
 import engine.game.unit : Medium, UnitId;
-import engine.uimodel.views : NameView, ScreenView, SeekView, TalkView;
+import engine.uimodel.views : ScreenView, SeekView;
 import engine.net : Connection, LinkState, NetChannel = Channel, Packet;
 import engine.protocol;
 import wire = engine.protocol.messages;
-import engine.client.banner : Mood;
-import std.algorithm : max;
 import std.conv : text;
-import std.math : ceil;
 import std.sumtype : match;
 
 final class Online
@@ -45,9 +42,8 @@ final class Online
     private bool entered;
     private AreaReady arrival;      /// not answered yet
     bool loads;                     /// the app calls arrived when it shows the place, and until then nobody plays
-    private bool seeks_;
-    private double counts;          /// since when, on the client's clock. Not a number while nothing counts down
-    private uint counted;           /// the last number that was said
+    private Social social;
+    private CountDown countDown;
     string stopped;
 
     /// The map that a number stands for is needed at once, the picture of it only for arrived.
@@ -57,6 +53,7 @@ final class Online
         client = ClientState(null, rules.movement);
         client.mapOf = mapOf;
         view = new MatchView(rules, null);
+        social = new Social(this);
         send(Hello(protocolHash, 1, (cast(const(ubyte)[]) ticket).dup));
         link.flush();
     }
@@ -98,24 +95,6 @@ final class Online
         arrival = AreaReady.init;
     }
 
-    /// Whether one can look for a match here, and whether the player does.
-    bool maySeek() const
-    {
-        return playing && !client.world.hasMatch;
-    }
-
-    bool seeks() const
-    {
-        return seeks_;
-    }
-
-    void seek(bool on)
-    in (maySeek)
-    {
-        seeks_ = on;
-        send(SeekMatch(on));
-    }
-
     /// The simulated transport can consume a packet without delivering one yet.
     private void read(ulong step)
     {
@@ -135,7 +114,7 @@ final class Online
             {
                 arrival = reply;
                 entered = true;
-                seeks_ = false;
+                social.seeks = false;
                 if (!loads)
                     arrived();
             }
@@ -184,10 +163,10 @@ final class Online
                 command.action.match!((const ChooseTalent choice) => play.give(choice), (const _) {});
             return;
         }
-        if (play.wantsSeek && maySeek)
-            seek(!seeks);
+        if (play.wantsSeek && social.maySeek)
+            social.seek(!social.seeks);
         play.wantsSeek = false;
-        speak(play, play.wantsTalk);
+        social.speak(play, play.wantsTalk);
         play.wantsTalk = UnitId.init;
         if (selected)
             send(wire.SetTarget(view.number(play.targeting.target)));
@@ -203,48 +182,6 @@ final class Online
                 (const ChooseTalent choice) => send(wire.ChooseTalent(choice.talent.value)),
                 (const _) { assert(0); },
             );
-    }
-
-    /// To somebody whom nobody plays. The order is that of the client's HandleOnRightClick: first the distance, then the question.
-    private void speak(Play play, UnitId target)
-    {
-        const number = view.number(target);
-        if (!number || client.world.units[number].kind != wire.UnitKind.creature || !play.world.unit(play.own).alive)
-            return;
-        if (mayTalk(play.world, play.world.unit(play.own), play.world.unit(target)))
-            send(wire.Talk(number));
-        else
-            play.presentation.hud.error("You are too far away");
-    }
-
-    /// Until the player closes it, goes away or dies, or whoever spoke does.
-    private TalkView talkOf(Play play)
-    {
-        auto said = &client.world.talk;
-        auto closed = &play.presentation.hud.talk.closed;
-        if (said.talk)
-        {
-            const who = view.local(said.unit);
-            if (*closed || !who || !mayTalk(play.world, play.world.unit(play.own), play.world.unit(who)))
-                *said = wire.TalkPage.init;
-        }
-        *closed = false;
-        if (!said.talk)
-            return TalkView.init;
-        return TalkView(client.world.units[said.unit].name, play.presentation.looks.textOf(TalkId(said.talk)), view.local(said.unit).value, said.tick);
-    }
-
-    /// Of everybody within 30 yards, ours, but whoever speaks.
-    private NameView[] namesOf(Play play, uint speaker)
-    {
-        NameView[] names;
-        foreach (id, ref unit; client.world.units)
-        {
-            const who = view.local(id);
-            if (who && who != play.own && who.value != speaker && distance(play.world.unit(play.own), play.world.unit(who)) <= 30)
-                names ~= NameView(who.value, unit.name, unit.kind == wire.UnitKind.creature);
-        }
-        return names;
     }
 
     private void attack(UnitId target)
@@ -345,7 +282,7 @@ final class Online
             play.actions.controls = Controls.init;
             play.actions.controls.facing = picture.own.state.body_.facing;
             feedback = Feedback.init;
-            counts = double.nan;
+            countDown = CountDown.init;
             lastSample = 0;
             finished = false;
             points = 0;
@@ -371,7 +308,8 @@ final class Online
         play.world = view.world;
         if (entered || changed)
             arrange(play);
-        countDown(play);
+        if (countDown.show(client.world.match, client.nowMs, play.presentation))
+            play.changed();                         // the server has not heard of the target yet
         foreach (ref unit; play.world.units)
         {
             auto travel = &play.presentation.travel(unit.id);
@@ -406,32 +344,6 @@ final class Online
         foreach (request, spell; client.world.corrected)
             if (feedback.wasWrong(request, spell, false))
                 play.presentation.refused(request);
-    }
-
-    /// Three, two, one, and then the server lets everybody go.
-    private void countDown(Play play)
-    {
-        const match = &client.world.match;
-        if (match.startsInMs && counts != counts)
-        {
-            counts = client.nowMs;
-            counted = uint.max;
-        }
-        if (counts != counts)
-            return;
-        if (match.phase != MatchPhase.waiting)
-        {
-            if (match.phase == MatchPhase.running)
-            {
-                play.presentation.say("FIGHT!", Mood.fight);
-                play.changed();                     // the server has not heard of the target yet
-            }
-            counts = double.nan;
-            return;
-        }
-        const left = cast(uint) ceil(max(1, match.startsInMs - (client.nowMs - counts)) / 1000);
-        if (left < counted)
-            play.presentation.say(text(counted = left), Mood.count);
     }
 
     /// How many motions were shown that the server has not spoken about yet.
@@ -488,10 +400,10 @@ final class Online
     {
         auto all = play.macroUse.screen((const ref abilities, targets) => play.presentation.models.connected(play.world, play.own, play.targeting.target,
             play.targeting.focus, abilities, play.actions.plates, view.names, client.world.casts.shown, client.nowMs, targets));
-        all.seek = SeekView(maySeek, seeks);
-        all.talk = talkOf(play);
-        if (maySeek)
-            all.names = namesOf(play, all.talk.unit);
+        all.seek = SeekView(social.maySeek, social.seeks);
+        all.talk = social.talkOf(play);
+        if (social.maySeek)
+            all.names = social.namesOf(play, all.talk.unit);
         return all;
     }
 }

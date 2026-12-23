@@ -2,14 +2,12 @@
 module engine.client.play;
 
 import engine.client.bars : Bar, Bars, Placed;
+import engine.client.clicking : Clicking;
 import engine.client.input.actions : Actions;
-import engine.client.input.bindings : Modifier;
 import engine.client.helping : recipientOf;
-import engine.client.hud : Spot;
 import engine.client.macros : Macros;
 import engine.client.macrouse : MacroUse;
 import engine.client.ending : Ending;
-import engine.client.talentwindow : TalentWindow;
 import engine.client.targeting : candidatesOf, Targeting;
 import engine.client.view.presentation : Presentation;
 import engine.core.input : InputEvent, Key, MouseButton;
@@ -23,9 +21,7 @@ import engine.game.step : ChooseTalent, Command, StartAttack, StopAttack, StopCa
 import engine.game.unit : UnitId;
 import engine.game.world : World;
 import engine.protocol.messages : CastAnswer, CastSpell, EnterArea, MatchState;
-import engine.uimodel.views : barPlaces, FrameOf;
-import std.algorithm : filter;
-import std.array : array;
+import engine.uimodel.views : barPlaces;
 import std.sumtype : match, SumType;
 
 /// The app decides how to report these. Commands never wait on this queue.
@@ -46,12 +42,10 @@ final class Play
     double elapsedSteps = 0;    /// includes the fraction between pictures
     package bool canStop;       /// a cast of the player
     private Command[] waiting;
-    private TalentId[] wishes;      /// for every class
+    package TalentId[] wishes;      /// for every class
     private Ending ending;
     private double clock = 0, clapped = -1;     /// seconds since the start, and when a button with a feint was last pressed
-    private Spot[MouseButton.max + 1] taken;    /// by the interface, from the press to the release
-    private float[2] pressedAt = 0; /// the left button
-    private bool mayDrag;           /// since then, and an ability is under it
+    private Clicking clicking;
     package bool wantsSeek;         /// the button was pressed to look for a match, or to stop that
     package UnitId wantsTalk;       /// was clicked with the right button, and is no enemy
     private bool chose;             /// Only a player selection, including clearing the target.
@@ -62,6 +56,7 @@ final class Play
         actions.bindings = presentation.hud.bindings;
         bars = new Bars;
         macroUse = new MacroUse(this);
+        clicking = new Clicking(this);
         presentation.hud.macros.check = (title, everybody) => macroUse.check(title, everybody);
         presentation.hud.macros.removed = (number) {
             bars.forget(world.unit(own).class_, number);
@@ -110,7 +105,7 @@ final class Play
         unused = false;
         if (presentation.hud.menuTakes(event, actions.chordOf(event)))
             return true;
-        if (ofInterface(event))
+        if (clicking.takes(event))
             return !presentation.hud.menu.leaves;
         actions.handle(event);
         unused = event.kind == InputEvent.Kind.keyDown && !actions.known;
@@ -193,8 +188,6 @@ final class Play
         return true;
     }
 
-    /// The interface takes a click before the world does, and keeps the button until it is released. While the mouse looks around it has no
-    /// pointer to click with. A click counts where it began and ended, as in WoW.
     /// Between two matches there is only the interface. False when the player wants out.
     bool waits(const InputEvent event)
     {
@@ -203,142 +196,7 @@ final class Play
         return !escape || presentation.hud.closeWindows();
     }
 
-    private bool ofInterface(const InputEvent event)
-    {
-        if (event.kind == InputEvent.Kind.focusLost)
-        {
-            taken[] = Spot.init;
-            mayDrag = false;
-        }
-        if (event.kind == InputEvent.Kind.pointer && mayDrag && presentation.hud.isDrag(pressedAt, [event.x, event.y]))
-            pickUp(taken[MouseButton.left]);
-        const down = event.kind == InputEvent.Kind.buttonDown;
-        if (!down && event.kind != InputEvent.Kind.buttonUp)
-            return false;
-        const spot = presentation.hud.spotAt(event.x, event.y);
-        if (down)
-        {
-            if (spot.kind != Spot.Kind.macro_)
-                presentation.hud.macros.leave();
-            taken[event.button] = actions.controls.wantsMouse ? Spot.init : presentation.hud.carried.what ? Spot(Spot.Kind.carried) : spot;
-            if (event.button == MouseButton.left)
-            {
-                pressedAt = [event.x, event.y];
-                mayDrag = spot.kind == Spot.Kind.entry || spot.kind == Spot.Kind.macro_ && presentation.hud.macros.macroAt(spot.slot) || spot.kind == Spot.Kind.button && actions.holds(Modifier.shift);
-            }
-            return taken[event.button].kind != Spot.Kind.none;
-        }
-        const began = taken[event.button];
-        taken[event.button] = Spot.init;
-        if (event.button == MouseButton.left)
-            mayDrag = false;
-        if (began.kind == Spot.Kind.none)
-            return false;
-        if (began.kind == Spot.Kind.carried)
-        {
-            putDown(spot);
-            return true;
-        }
-        if (began != spot)
-            return true;
-        if (spot.kind == Spot.Kind.button)
-            press(spot.slot, actions.wantsFocus);
-        else if (spot.kind == Spot.Kind.option)
-            presentation.hud.choose(spot.slot);
-        else if (spot.kind == Spot.Kind.entry)
-        {
-            const entry = presentation.hud.book.at(spot.slot);
-            if (entry && entry.movable)
-                use(SpellId(entry.spell), actions.wantsFocus);
-        }
-        else if (spot.kind == Spot.Kind.talent)
-            wish(spot.slot);
-        else if (spot.kind == Spot.Kind.macro_)
-            presentation.hud.clickMacros(spot.slot, [event.x, event.y]);
-        else if (spot.kind == Spot.Kind.seek)
-        {
-            presentation.hud.pressSeek();
-            wantsSeek = true;
-        }
-        else if (spot.kind == Spot.Kind.talk)
-            presentation.hud.talk.press();
-        else if (spot.kind == Spot.Kind.member)
-        {
-            if (event.button == MouseButton.left)
-                select(UnitId(cast(uint) spot.slot));
-        }
-        else if (event.button == MouseButton.left)
-            select(spot.frame == FrameOf.player ? own : spot.frame == FrameOf.target ? targeting.target : targeting.focus);
-        return true;
-    }
-
-    /// Chooses a talent. The next match begins with the same wishes, which can change until the row opens.
-    private void wish(size_t number)
-    {
-        if (number == TalentWindow.reminder)
-            return presentation.hud.toggleTalents();
-        const id = TalentId(presentation.hud.talents.at(number));
-        const def = world.rules.findTalent(id);
-        if (!def)
-            return;
-        wishes = wishes.filter!(old => world.rules.talent(old).class_ != def.class_ || world.rules.talent(old).row != def.row).array ~ id;
-        give(ChooseTalent(id));
-    }
-
-    /// From the book it is a copy, from the bar the ability itself. As in WoW also during a fight.
-    private void pickUp(Spot spot)
-    {
-        mayDrag = false;
-        auto carried = &presentation.hud.carried;
-        if (spot.kind == Spot.Kind.entry)
-        {
-            const entry = presentation.hud.book.at(spot.slot);
-            if (!entry || !entry.movable)
-                return;
-            carried.what = Placed(SpellId(entry.spell));
-        }
-        else if (spot.kind == Spot.Kind.macro_)
-        {
-            carry(Placed(SpellId.init, presentation.hud.macros.macroAt(spot.slot)));
-        }
-        else
-        {
-            if (!bar[spot.slot])
-                return;
-            carry(bar[spot.slot]);
-            place(spot.slot, Placed.init);
-        }
-        taken[MouseButton.left] = Spot(Spot.Kind.carried);
-    }
-
-    /// What lay in that place hangs on the pointer afterwards (CGActionBar::PutActionInSlot). Anywhere else the ability is gone.
-    private void putDown(Spot spot)
-    {
-        auto carried = &presentation.hud.carried;
-        const what = carried.what;
-        carried.what = Placed.init;
-        if (!what || spot.kind != Spot.Kind.button)
-            return;
-        const old = bar[spot.slot];
-        place(spot.slot, what);
-        if (old != what)
-            carry(old);
-    }
-
-    private void carry(Placed what)
-    {
-        presentation.hud.carried.what = what;
-        if (what.macro_)
-            presentation.hud.carried.picture = macroUse.pictureOf(macros.at(world.unit(own).class_, what.macro_));
-    }
-
-    private void place(size_t slot, Placed what)
-    {
-        bar[slot] = what;
-        bars.keep(world.unit(own).class_, bar);
-    }
-
-    private void press(size_t slot, bool atFocus)
+    package void press(size_t slot, bool atFocus)
     {
         presentation.hud.press(slot);
         if (bar[slot].macro_)
@@ -404,7 +262,7 @@ final class Play
     }
 
     /// At the focus the target stays, and without a focus the spell has nobody to go to.
-    private void use(SpellId spell, bool atFocus)
+    package void use(SpellId spell, bool atFocus)
     {
         if (spell)
             use(spell, atFocus ? targeting.focus : targeting.target, !atFocus);
