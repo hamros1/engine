@@ -2544,3 +2544,25 @@ For the curse user's melee, who had nothing to press a third of the time. **Ever
 
 **The shortest global cooldown** (0.7 s, ours) holds for what haste makes shorter, and no longer for a spell whose own row is shorter, as in TrinityCore (`Spell::TriggerGlobalCooldown`).
 **Change it if** it feels like mashing: then fewer and heavier.
+
+## 52. Page: the control point, 6 against 6 (agreed on 24 December 2026)
+
+The main mode. You take a circle in the middle of the map and hold it. Whoever dies comes back.
+
+**How it goes**
+1. In the village you press the second button. Computers fill the empty seats after 15 seconds.
+2. 8 seconds to choose a class and talents, on your own ledge.
+3. The team with more living players in the circle fills the bar. A full bar holds the point.
+4. Holding gives 1% a second. 100% wins the round, two rounds win the match.
+5. After 5 to 10 seconds the dead come back together. While dead you may change class and talents.
+
+| Name | What | Value |
+|---|---|---|
+| `hold` | the mode, row 4 of `match_modes`, and the way it `ends` | 20 minutes, 2 rounds, 8 s break, 2 s pause |
+| `waveMs`, `joinMs` | columns of `match_modes` | 10 s, 5 s. 0 in every other mode |
+| `match_objectives` | new table: `mode`, `place`, `radius`, `takeMs`, `fastMs`, `mostMore`, `holdMs` | `point`, 8 yards, 10 s, 5 s, 3, 100 s |
+| Near the own start | where class and talents may change | 10 yards, 3 up or down, out of combat |
+
+**The same as before:** the arena. Its new columns are 0, and nobody comes back there.
+**Numbers count**, as in WoW. Only the last percent can be held open by one enemy.
+**Every number is ours** and nobody has played it yet.

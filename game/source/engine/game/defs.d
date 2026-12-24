@@ -479,6 +479,7 @@ struct Tables
     TuningDef[] tuning;
     MovementDef[] movement;
     MatchModeDef[] matchModes;
+    MatchObjectiveDef[] matchObjectives;
     DampeningDef[] dampening;
     CreatureDef[] creatures;
     LessonKindDef[] lessonKinds;

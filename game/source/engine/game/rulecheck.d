@@ -4,6 +4,7 @@ module engine.game.rulecheck;
 import engine.game.defs;
 import engine.game.forms : baseOf;
 import engine.game.modifiers : shareTag;
+import engine.game.objectivecheck : checkObjectives;
 import engine.game.past : longestPastMs;
 import engine.game.rules : isSteered, Rules, RulesException;
 import std.algorithm : all, any, canFind, count;
@@ -15,6 +16,7 @@ package void check(const Rules rules)
 {
     checkForms(rules);
     checkZones(rules);
+    checkObjectives(rules);
     void require(bool condition, lazy string message)
     {
         if (!condition)
@@ -25,8 +27,8 @@ package void check(const Rules rules)
     {
         import engine.game.powers : stages;
         foreach (ref row; tables.matchModes)
-            require(!row.roundsToWin ? !row.breakMs && !row.pauseMs : row.ends == MatchEnd.lastSide && row.breakMs && row.breakMs <= ushort.max,
-                text("match mode ", row.id.value, ": rounds need a last side that wins them, and a break before each, no longer than 65 s"));
+            require(!row.roundsToWin ? !row.breakMs && !row.pauseMs : row.ends != MatchEnd.goals && row.breakMs && row.breakMs <= ushort.max,
+                text("match mode ", row.id.value, ": rounds need a side that wins them, and a break before each, no longer than 65 s"));
         foreach (ref row; tables.talentRows)
             require(row.moment == ChoiceMoment.once || !row.opensMs && tables.talents.all!((ref const talent) => talent.row != row.id || isPassive(talent.spell)),
                 text("talent row ", row.id.value, ": what is chosen in calm does not open later and is a passive"));

@@ -1,0 +1,14 @@
+# Places that sides fight over, one for each mode that ends with hold. After the capture points of WoW: the bar moves by how many more people one side has there
+# (TrinityCore, OutdoorPvP.cpp). All numbers are ours: docs/PLANS.md, section 52.
+# place: the marker of the map in its middle. radius: in yards; who lives, does not hide and is so near counts.
+# takeMs: from nobody's to one side's with one person more than any other, and from the other side's to nobody's. fastMs: with mostMore or above. Evenly between.
+# holdMs: held for so long in all, it wins the round.
+
+[point]
+mode = hold
+place = point
+radius = 8
+takeMs = 10000
+fastMs = 5000
+mostMore = 3
+holdMs = 100000

@@ -6,8 +6,9 @@ import engine.game.auras : removeAuras, updateAuras;
 import engine.game.channel : updateHeld;
 import engine.game.cast_ : needsMovementDecision, requestCast, stopCast, updateCast, whyNot;
 import engine.game.combat : updateCombat;
+import engine.game.changing : chooseClass, mayChange;
 import engine.game.control : MoveInput;
-import engine.game.defs : SpellFlag, SpellId, TalentId;
+import engine.game.defs : ClassId, SpellFlag, SpellId, TalentId;
 import engine.game.events;
 import engine.game.force : settleForces, strikeWall;
 import engine.game.forms : current;
@@ -18,6 +19,7 @@ import engine.game.movement : steer;
 import engine.game.powers : regenerate;
 import engine.game.powersteps : updatePowerSteps;
 import engine.game.puppets : lead;
+import engine.game.respawning : comeBack;
 import engine.game.rounds : updateBreak;
 import engine.game.rush : updateRush;
 import engine.game.space : canSee, mayAttack, mayTurn, move;
@@ -52,12 +54,13 @@ struct StartAttack { UnitId target; }
 struct StopAttack {}
 struct CancelAura { SpellId spell; }
 struct ChooseTalent { TalentId talent; }
+struct ChooseClass { ClassId class_; }
 
 /// Comes from a player, so nothing in it is trusted.
 struct Command
 {
     UnitId unit;
-    SumType!(Move, UseSpell, ResolveStop, StopCasting, StartAttack, StopAttack, CancelAura, ChooseTalent) action;
+    SumType!(Move, UseSpell, ResolveStop, StopCasting, StartAttack, StopAttack, CancelAura, ChooseTalent, ChooseClass) action;
 }
 
 const(GameEvent)[] step(World world, const Command[] commands) @safe
@@ -67,16 +70,18 @@ const(GameEvent)[] step(World world, const Command[] commands) @safe
         return null;
     world.events = world.unheard;
     world.unheard = null;
-    world.risen = null;
+    world.risen = world.returned = null;
     world.now = world.now + Ticks(1);
     if (updateBreak(world))
     {
         foreach (ref command; commands)
             if (world.exists(command.unit))
-                command.action.match!((const ChooseTalent wanted) { choose(world, world.unit(command.unit), wanted.talent); }, (const _) {});
+                command.action.match!((const ChooseTalent wanted) { choose(world, world.unit(command.unit), wanted.talent); },
+                    (const ChooseClass wanted) { chooseClass(world, world.unit(command.unit), wanted.class_); }, (const _) {});
         updateMatch(world);
         return world.events;
     }
+    comeBack(world);
     import engine.game.uses : recharge;
     foreach (ref unit; world.units)
     {
@@ -99,7 +104,7 @@ const(GameEvent)[] step(World world, const Command[] commands) @safe
     void follow(World current, ref Unit unit) @safe
     {
         foreach (index, ref command; commands)
-            if (command.unit == unit.id && unit.alive)
+            if (command.unit == unit.id && (unit.alive || isChoice(command) && mayChange(current, unit)))
                 obey(current, unit, command, index, (unit.id in pendingJump) !is null, deferred, queuedAt);
     }
     // Two presses in one step: whoever goes first changes with every step, and not with the seat.
@@ -192,6 +197,12 @@ private struct Deferred
     size_t index;
 }
 
+/// What one can also ask for while dead, where the fallen come back.
+private bool isChoice(const ref Command command) @safe
+{
+    return command.action.match!((const ChooseTalent _) => true, (const ChooseClass _) => true, (const _) => false);
+}
+
 private bool valid(const Move move) @safe
 {
     const d = move.direction;
@@ -246,6 +257,7 @@ private void obey(World world, ref Unit unit, const ref Command command, size_t 
         },
         (const StopAttack _) { unit.attacking = UnitId.init; },
         (const ChooseTalent choice) { choose(world, unit, choice.talent); },
+        (const ChooseClass choice) { chooseClass(world, unit, choice.class_); },
         (const CancelAura cancel) {
             const id = unit.id;
             removeAuras(world, unit, AuraEnd.removed, (const ref aura) =>

@@ -2,6 +2,7 @@
 module engine.game.partner;
 
 import engine.game.mind : Mind;
+import engine.game.pointways : Errand, errandOf, goThere, standing;
 import engine.core.math : length, Vec3;
 import engine.core.random : Random;
 import engine.core.time : fromMs, Tick;
@@ -30,6 +31,7 @@ struct Partner
 
     private UnitId enemy;
     private Tick since;                 /// it goes for this one
+    private int turn = 1;               /// the side on which it walked around the last thing on its way to a place
 
     /// For the next match.
     void reset()
@@ -80,9 +82,12 @@ struct Partner
 
     private Command[] pursue(const World world, UnitId self)
     {
-        if (enemy)
-            return think(world, self, enemy);
         const unit = &world.unit(self);
+        const errand = fights ? errandOf(world, *unit) : Errand.fight;
+        if (errand == Errand.go)
+            return goThere(world, *unit, turn);
+        if (enemy)
+            return errand == Errand.stay ? standing(think(world, self, enemy)) : think(world, self, enemy);
         return unit.alive ? [Command(self, typeof(Command.action)(Move(Vec3.init, unit.body_.facing)))] : null;
     }
 

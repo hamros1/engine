@@ -229,6 +229,7 @@ struct Unit
     bool gone;                      /// has left, and is only a record of who they were
     bool apart;                     /// seen from here on a ground of its own, and nobody here reaches it. Only a client has such units
     Tick leftAt;                    /// valid while gone
+    Tick returnsAt;                 /// while dead, where the fallen come back
     Tick fightBegan;                /// valid while inCombat
 
     Body start;                    /// where it first stood
@@ -271,6 +272,8 @@ struct Unit
     SpellId[] given;                /// passives that neither its class nor a talent gave it. They stay as long as the unit
     TalentId[] talents;             /// in the order in which they came into force
     TalentId[] planned;             /// chosen for rows that are still closed, and a vow for when there is calm
+    TalentId[] shelved;             /// what belongs to classes that it was, or could be, in this match
+    ClassId nextClass;              /// chosen while dead: as this one it comes back
     Tick[School.max + 1] lockedUntil;
     SpellId lastUsed;               /// the last ability of its own that went off
     SpellId lockedBy;               /// the last interrupt, for the picture

@@ -94,17 +94,19 @@ private bool isCalm(const World world, const ref Unit unit)
 }
 
 /// Why somebody may not choose a talent. Decided: something of its row is in force already.
+/// Where the fallen come back one may decide anew while dead or at one's own start, and choose for the class that one will be.
 enum ChoiceFailure : ubyte { none, unknown, otherClass, decided }
 
 /// The only one that says so: for whoever plays, and for the computer. A row that has not opened yet is no reason, since one may plan.
 ChoiceFailure whyNotChoose(const World world, const ref Unit unit, TalentId id)
 {
+    import engine.game.changing : classToBe, mayChange;
     const def = world.rules.findTalent(id);
     if (!def)
         return ChoiceFailure.unknown;
-    if (!isFor(*def, unit.class_))
+    if (!isFor(*def, classToBe(unit)))
         return ChoiceFailure.otherClass;
-    return !isKept(world.rules, id) && inRow(world.rules, unit.talents, def.row) ? ChoiceFailure.decided : ChoiceFailure.none;
+    return !isKept(world.rules, id) && inRow(world.rules, unit.talents, def.row) && !mayChange(world, unit) ? ChoiceFailure.decided : ChoiceFailure.none;
 }
 
 /// From a player, so nothing in it is trusted. While the row is closed, or there is no calm, the choice is only a plan and can change.
