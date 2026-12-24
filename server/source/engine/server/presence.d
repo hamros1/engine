@@ -103,7 +103,8 @@ final class Presence
         foreach (other, ref one; characters.known(account))
             if (one.tie.kind != RelationKind.none)
                 all ~= relationTo(one);
-        send(account, Relations(all));
+        if (all.length)
+            send(account, Relations(all));
         tellFriends(account, SocialResult.online);
     }
 
