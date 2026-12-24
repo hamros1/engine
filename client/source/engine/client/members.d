@@ -55,6 +55,7 @@ package struct Members
         return 0;
     }
 
+    /// Counted from 0. 0 for nobody, or somebody who is not in sight.
     uint unitOf(size_t place) const
     {
         return place < units.length ? units[place] : 0;

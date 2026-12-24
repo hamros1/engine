@@ -87,7 +87,7 @@ final class Hud
     Windows windows;
     private Sides sides;
     private OtherFrame target, focus;
-    private Members friends, enemies;
+    package Members friends, enemies;
     private Button[barPlaces] buttons;
     private WidgetId secondRoot;
     private WidgetId combo;
@@ -152,12 +152,6 @@ final class Hud
     float[2] middleOf(string label)
     {
         return windows.people.middleOf(ui, label);
-    }
-
-    /// Whom the small frames on one's own side show, from 0. 0 for nobody, or somebody who is not in sight.
-    uint friendAt(size_t place) const
-    {
-        return friends.unitOf(place);
     }
 
     Vec4 colour(string name) const
