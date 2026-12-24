@@ -333,13 +333,13 @@ private void checkForms(const Rules rules)
             if (row.whenEmpty)
             {
                 const where = text("spell_effects of spell ", row.spell.value, ": ");
-                require(row.aura == AuraKind.overrides && !row.needsPower && !row.insteadOf && rules.spell(row.triggerSpell).formOf, where ~ "whenEmpty is a form of a button, and needs nothing else");
-                const form = rules.spell(row.triggerSpell), base = rules.spell(form.formOf);
+                require(row.aura == AuraKind.overrides && !row.needsPower && rules.spell(row.triggerSpell).formOf, where ~ "whenEmpty is a form of a button, and needs nothing else");
+                const form = rules.spell(row.triggerSpell), base = rules.spell(row.insteadOf ? row.insteadOf : form.formOf);
                 require(base.maxUses && base.takesUses || base.cost, where ~ "whenEmpty is for a button that takes stored uses or power");
                 require(!form.cost && !form.costPercent && !form.marks && (!form.maxUses || !form.takesUses) && !form.cooldownMs
                     && !form.flags.has(SpellFlag.ownCooldown) && !form.flags.has(SpellFlag.usesAllPower) && !form.flags.has(SpellFlag.finisher),
                     where ~ "what a button is when it is empty costs nothing and has no cooldown");
-                require(tables.effects.count!(other => other.whenEmpty && other.spell == row.spell && rules.spell(other.triggerSpell).formOf == form.formOf) == 1, where ~ "one form is enough for an empty button");
+                require(tables.effects.count!(other => other.whenEmpty && other.spell == row.spell && other.insteadOf == row.insteadOf && rules.spell(other.triggerSpell).formOf == form.formOf) == 1, where ~ "one form is enough for an empty button");
             }
         foreach (ref row; tables.talents)
             require((row.laterMs > 0) == (row.laterSpell.value > 0) && (!row.laterSpell || isPassive(row.spell) && isPassive(row.laterSpell))

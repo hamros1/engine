@@ -1749,3 +1749,6 @@ id = 468
 
 [pebble_impact]
 id = 469
+
+[elbow_lash_launch]
+id = 470

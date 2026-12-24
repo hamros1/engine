@@ -40,14 +40,19 @@ SpellId current(const World world, const ref Unit unit, SpellId id)
     if (!world.rules.exists(id) || !isEmpty(world, unit, world.rules.spell(usual)))
         return usual;
     const base = baseOf(world.rules.spell(id));
+    SpellId quick = usual;
     foreach (ref aura; unit.auras)
         foreach (ref effect; aura.effects)
         {
             const def = world.rules.effect(effect.def);
-            if (def.whenEmpty && world.rules.spell(def.triggerSpell).formOf == base)
+            if (!def.whenEmpty || world.rules.spell(def.triggerSpell).formOf != base)
+                continue;
+            if (def.insteadOf == usual)         // the one for this very form
                 return def.triggerSpell;
+            if (!def.insteadOf)
+                quick = def.triggerSpell;
         }
-    return usual;
+    return quick;
 }
 
 /// Too few stored uses, or too little of its power. A cooldown, a lock and whatever else keeps the unit from it are something else.
@@ -97,7 +102,7 @@ private SpellId usualOf(const World world, const ref Unit unit, SpellId id)
         }
     foreach (ref aura; unit.auras)
         foreach (ref effect; aura.effects)
-            if (rules.effect(effect.def).insteadOf == best)
+            if (rules.effect(effect.def).insteadOf == best && !rules.effect(effect.def).whenEmpty)
                 return rules.effect(effect.def).triggerSpell;
     return best;
 }

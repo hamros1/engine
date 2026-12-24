@@ -1242,3 +1242,8 @@ impact = nail_impact
 spell = psychic_pebble
 flight = pebble_flight
 impact = pebble_impact
+
+[living_weapon_elbow_lash]
+spell = living_weapon_elbow_lash
+launch = elbow_lash_launch
+impact = elbow_impact
