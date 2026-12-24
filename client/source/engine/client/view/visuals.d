@@ -126,7 +126,7 @@ final class Visuals
         {
             const before = active.length;
             start(tables.find(spell).launch, id, target ? target : id);
-            aimAhead(active[before .. $], !target, world.unit(id).body_, points[id.value - 1].chest);
+            aimAhead(active[before .. $], world, id, target, points[id.value - 1].chest);
         }
         leaps[id.value - 1] = Leap(height, spell, at, pathLength(world, world.unit(id), *effect, target), request);
     }
@@ -245,7 +245,7 @@ final class Visuals
                 states.interrupts ~= done;
             const before = active.length;
             start(row.launch, done.caster, done.target ? done.target : done.caster);
-            aimAhead(active[before .. $], !done.target, world.unit(done.caster).body_, points[done.caster.value - 1].chest);
+            aimAhead(active[before .. $], world, done.caster, done.target, points[done.caster.value - 1].chest);
             foreach (ref v; active[before .. $])
                 if (v.row.kind == Kind.spikes)
                     foreach (ref effect; world.rules.effectsOf(done.spell))

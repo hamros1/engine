@@ -444,8 +444,9 @@ private void land(World world, ref Projectile shot, bool triggered) @safe
     if (answer.gives)
         trigger(world, *target, answer.gives, target.id);
     // As it was rolled. It counts as set off by something else, so two counters cannot throw it to and fro. A hold is only stopped, and so is a
-    // change of places, which would be the same one from the other side.
-    if (answer.sendsBack && !spell.flags.has(SpellFlag.channelled) && !world.rules.effectsOf(spell.id).any!(e => e.kind == EffectKind.swapPlaces))
+    // change of places, which would be the same one from the other side, and what ends with the path that the caster is on.
+    if (answer.sendsBack && !spell.flags.has(SpellFlag.channelled) && caster.reaching.spell != spell.id
+        && !world.rules.effectsOf(spell.id).any!(e => e.kind == EffectKind.swapPlaces))
     {
         auto back = Projectile(target.id, caster.id, spell.id, shot.impact);
         back.impact.outcome = rolled;

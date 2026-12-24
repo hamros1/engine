@@ -107,20 +107,24 @@ in (world.exists(id) && given.all!(spell => world.rules.isPassive(spell)))
 }
 
 /// A friend stands up where they lie, in a step, with this much of all health. WoW: Player::ResurrectPlayer, for Rebirth 20484. As above their
-/// cooldowns stay, and so does what a long match has laid on them.
-package void raise(World world, ref Unit old, double percent)
-in (!old.alive && !old.gone)
+/// cooldowns stay. What a long match lays on everybody goes with death, so they take as much of it as whoever raises them bears.
+package void raise(World world, ref Unit old, const ref Unit by, double percent)
+in (!old.alive && !old.gone && by.alive)
 {
     import engine.game.unit : Aura;
     import std.algorithm : max;
-    Aura[] worn = old.auras.filter!((ref aura) => world.rules.tables.dampening.canFind!((ref const row) => row.spell == aura.spell)).array;
     part(world, old);
     Unit unit = {
         id: old.id, class_: old.class_, level: old.level, side: old.side, start: old.start, talents: old.talents, planned: old.planned,
         given: old.given, cooldowns: old.cooldowns, uses: old.uses,
     };
     begin(world, unit, old.body_);
-    unit.auras ~= worn;
+    foreach (ref const aura; by.auras)
+        if (world.rules.tables.dampening.canFind!((ref const row) => row.spell == aura.spell))
+        {
+            Aura same = {id: ++world.lastAuraId, spell: aura.spell, caster: unit.id, ends: aura.ends, stacks: aura.stacks, effects: aura.effects.dup, length: aura.length};
+            unit.auras ~= same;
+        }
     refreshStats(world.rules, unit);
     unit.health = max(1, cast(int)(unit.stat(Stat.maxHealth) * percent / 100));
     const power = world.rules.class_(unit.class_).power;

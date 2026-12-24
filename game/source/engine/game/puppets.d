@@ -26,7 +26,7 @@ private UnitId leaderOf(const World world, const ref Unit unit)
     return UnitId.init;
 }
 
-/// After everybody has walked. A short path the way its leader goes now, on foot or carried by a spell. The next begins one step after it is over, since a
+/// After everybody has walked. A short path the way its leader came in this step, on foot or carried by a spell. The next begins one step after it is over, since a
 /// step tells of one path only, so each is as much faster as makes up for that step.
 void lead(World world, ref Unit unit)
 {
@@ -35,7 +35,7 @@ void lead(World world, ref Unit unit)
     if (!who || !unit.alive || unit.body_.travel.remaining || unit.forcedStep || unit.pendingForce.distance || hasAura(world, unit, AuraKind.unmoved)
         || !world.exists(who) || !world.unit(who).alive)
         return;
-    auto way = world.unit(who).body_.velocity;
+    auto way = world.unit(who).came * ticksPerSecond;       // not its velocity, which it also has against a wall
     way.z = 0;
     const speed = length(way);
     if (speed >= least)

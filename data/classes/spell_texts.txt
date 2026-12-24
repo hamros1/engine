@@ -1144,7 +1144,7 @@ auraText = The first ability that strikes your Shield goes back.
 
 [psychic_vector_shield]
 spell = psychic_vector_shield
-text = For {duration} the first ability that an enemy lands on a friend or you goes back to whoever used it, whole. A small one wastes it. Absorbs {1.amount} damage besides, and what it takes is kept for your next Push. Put up less than {1.catch} before a blow that it absorbs, it is ready again at once.
+text = For {duration} the first ability that an enemy lands on a friend or you goes back to whoever used it, whole. A small one wastes it. What falls from above, lies on the ground or cannot be avoided gets through. Absorbs {1.amount} damage besides, and what it takes is kept for your next Push. Put up less than {1.catch} before a blow that it absorbs, it is ready again at once.
 auraText = Absorbs damage.
 
 [psychic_vector_turn]

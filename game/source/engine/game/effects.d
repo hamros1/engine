@@ -125,7 +125,7 @@ void run(World world, ref Unit caster, ref Unit target, const ref SpellDef spell
             break;
         case EffectKind.raise:
             import engine.game.presence : raise;
-            raise(world, target, amount);
+            raise(world, target, caster, amount);
             break;
         case EffectKind.keepsOnly:
             target.health = min(target.health, max(1, cast(int)(target.stat(Stat.maxHealth) * amount / 100)));

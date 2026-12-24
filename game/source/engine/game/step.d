@@ -111,6 +111,7 @@ const(GameEvent)[] step(World world, const Command[] commands) @safe
     {
         const from = unit.body_.position;
         move(current, unit);
+        unit.came = unit.body_.position - from;
         stepped(current, unit, from);
     }
     inTurn!walk(world);

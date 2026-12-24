@@ -132,7 +132,8 @@ unittest // Puppet Strings: they go as far as their leader goes, and nowhere by 
     play(w, 60, order(one, Move(Vec3(0, 1, 0), 0)));
     const gone = w.unit(one).body_.position.y - mine.y, led_ = w.unit(two).body_.position.y - from.y;
     assert(gone > 5 && abs(gone - led_) < 1.4f, text(gone, " ", led_));     // up to one path of nine steps behind
-    assert(abs(w.unit(two).body_.position.x - from.x) < 0.01f);
+    const aside = w.unit(one).body_.position.x - mine.x, ledAside = w.unit(two).body_.position.x - from.x;
+    assert(abs(aside - ledAside) < 0.3f, text(aside, " ", ledAside));      // the leader slides along a pillar, and so do they
     play(w, 160, order(one, Move(Vec3(0, 0, 0), 0)));
     assert(!has(w, two, led) && !isOpen(w, w.unit(two)));
 }
@@ -253,4 +254,55 @@ unittest // One of each row for each spec. A vow does not push a technique out, 
     // a new unit takes what is for its spec
     const who = w.spawn(mind, 80, 0, Body(Vec3(-8, -3, 0), 0), null, all);
     assert(w.unit(who).talents.length == 2 && has(w, who, star) && !has(w, who, strings));
+}
+
+unittest // Whoever is raised late heals no better than the others: at 100 s and a bit three times 4%, also if they lay dead since 80 s.
+{
+    auto w = team([theirPlace]);
+    ubyte worn(UnitId who)
+    {
+        foreach (ref aura; w.unit(who).auras)
+            if (aura.spell == w.rules.tables.dampening[0].spell)
+                return aura.stacks;
+        return 0;
+    }
+    play(w, 80 * 60);
+    kill(w, two);
+    play(w, 20 * 60 + 30);
+    assert(worn(one) == 3 && !worn(two), text(worn(one)));
+    gain(w, w.unit(one), Power.spite, 100);
+    play(w, 90, order(one, UseSpell(return_, two)));
+    assert(w.unit(two).alive && worn(two) == 3, text(worn(two)));
+    play(w, 5 * 60);
+    assert(worn(one) == 4 && worn(two) == 4);
+}
+
+unittest // Whoever leads a puppet against a wall and stands there leads nobody on.
+{
+    auto w = apart(given(hacker, [strings], melee), 15);
+    play(w, 61, use(one, virus.value));
+    play(w, 50, use(one, puppet.value));
+    assert(has(w, two, led));
+    w.unit(one).body_.position = Vec3(20.5f, -3, 0);
+    Vec3 mine;
+    foreach (i; 0 .. 60)
+    {
+        mine = w.unit(one).body_.position;
+        play(w, 1, order(one, Move(Vec3(1, 0, 0), 0)));
+    }
+    assert(length(w.unit(one).body_.position - mine) < 0.01f, text(w.unit(one).body_.position));
+    const from = w.unit(two).body_.position;
+    play(w, 30, order(one, Move(Vec3(1, 0, 0), 0)));
+    assert(has(w, two, led) && length(w.unit(two).body_.position - from) < 0.01f, text(w.unit(two).body_.position - from));
+}
+
+unittest // A Lunge at somebody with Vector: the hold does not come back, and whoever leapt walks as soon as they land.
+{
+    auto w = apart(given(support, [vector], melee), 8);
+    play(w, 2, order(one, UseSpell(shield, one)));
+    play(w, 45, use(two, 68));
+    assert(!w.unit(two).body_.travel.remaining && !hasAura(w, w.unit(two), AuraKind.hold));
+    const from = w.unit(two).body_.position;
+    play(w, 6, order(two, Move(Vec3(0, 1, 0), 0)));
+    assert(length(w.unit(two).body_.position - from) > 0.3f);
 }

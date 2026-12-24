@@ -233,6 +233,7 @@ struct Unit
 
     Body start;                    /// where it first stood
     Body body_;
+    Vec3 came;                     /// so far in this step, on foot or carried
     bool tookOff;                  /// actual impulse this step, before collision
     bool travelled;               /// includes the last moving step
     bool forcedStep;              /// includes the last forced step

@@ -566,9 +566,9 @@ There is one, never two. A vow is a passive for every class, and its row does no
 A technique is a talent in a row with `moment = inCalm` too, but of one class: the first of its row is `technique_plain`, the button as it always was. The character keeps one for each class, and `spawn` takes what is for the class that comes.
 Changing it follows the rules of the vow. A technique that puts another spell in the place of a button is a form like any other (`formOf`), so cooldown, cost and tags are those of its rows.
 
-- **Aura `puppet`** (`puppets.d`): its unit walks where the aura's caster walks. The server carries it in short paths of 8 steps, as with a throw, so no client has to guess. Walls and ledges stop it as they stop a throw. Not a stun: what needs no legs can be used, and great blows find it open.
-- **Effect `raise`** (WoW's 113): a friend who has fallen stands up where they lie with `min` percent of all health. Only such a spell can be aimed at somebody who has fallen, and it does nothing else to them (`rulecheck`). A round is decided in the step in which the last of a side falls, so it only helps while the healer still stands.
-- **`sendsBack`** on a `counter`: the ability is used up and strikes whoever used it, as it was rolled. It is never sent back twice. A held spell is only stopped, and so is a change of places.
+- **Aura `puppet`** (`puppets.d`): its unit walks as the aura's caster really moves: whoever pushes against a wall leads nobody. The server carries it in short paths of 8 steps, as with a throw, so no client has to guess. Walls and ledges stop it as they stop a throw. Not a stun: what needs no legs can be used, and great blows find it open.
+- **Effect `raise`** (WoW's 113): a friend who has fallen stands up where they lie with `min` percent of all health. Only such a spell can be aimed at somebody who has fallen, and it does nothing else to them (`rulecheck`). A round is decided in the step in which the last of a side falls, so it only helps while the healer still stands. They bear as much dampening as whoever raised them.
+- **`sendsBack`** on a `counter`: the ability is used up and strikes whoever used it, as it was rolled. It is never sent back twice. A held spell is only stopped, and so are a change of places and the hold of a leap.
 - **`enemySpell` with `periodMs`** on a zone without walls hits each enemy inside at every period. One can aim in and out.
 
 ## Places on the ground (ours)

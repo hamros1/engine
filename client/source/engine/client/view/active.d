@@ -6,7 +6,8 @@ import engine.client.view.kits : KitEffectDef, Kind;
 import engine.core.math : Vec3;
 import engine.core.time : ticksPerSecond;
 import engine.game.defs : SpellId;
-import engine.game.unit : Body, UnitId;
+import engine.game.unit : UnitId;
+import engine.game.world : World;
 
 struct Visual
 {
@@ -27,13 +28,16 @@ struct Visual
 }
 
 /// A wire that somebody shoots at nobody goes to where it pulls them. One at a target knows its way.
-void aimAhead(Visual[] begun, bool atNobody, const ref Body puller, Vec3 chest)
+void aimAhead(Visual[] begun, const World world, UnitId puller, UnitId target, Vec3 chest)
 {
-    foreach (ref v; atNobody ? begun : null)
+    if (target)
+        return;
+    const way = world.unit(puller).body_.travel;
+    foreach (ref v; begun)
         if (v.row.kind == Kind.ray || v.row.kind == Kind.whip)
         {
             v.aimed = true;
-            v.end = chest + puller.travel.velocity * (puller.travel.remaining / ticksPerSecond);
+            v.end = chest + way.velocity * (way.remaining / ticksPerSecond);
         }
 }
 
