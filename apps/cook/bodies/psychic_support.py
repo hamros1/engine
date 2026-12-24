@@ -16,7 +16,7 @@ from psychic_head import Lifted, eye, ribbons
 from psychic_parts import Support
 
 COLOURS = {     # as light falls on them. The shadow is the renderer's
-    "skin": "FFE6D8", "skin shade": "DDA0B2", "skin line": "8A4055", "line": "1C0E26", "white": "FFFFFF", "white shade": "C6B8DE", "brow": "A8607C",
+    "skin": "FFE6D8+", "skin shade": "DDA0B2+", "skin line": "8A4055", "line": "1C0E26", "white": "FFFFFF+", "white shade": "C6B8DE+", "brow": "A8607C",
     "iris dark": "3E1C7A", "iris": "8A55E0", "iris light": "FF9AD8*", "hair": "F4B9C6", "hair dark": "B4637F", "hair light": "FFE9EA",
     "coat": "F7F4FA", "lining": "E0648C", "sash": "D94F7E", "gold": "E2B04A", "dress": "43306E", "glove": "5B3F92", "boot": "F7F4FA", "sole": "5B3F92", "mark": "43306E",
     "light": "FF7CC4*", "lens": "FFD3EA"}

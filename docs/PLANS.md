@@ -1584,7 +1584,7 @@ Four sessions planned one part each, against the code as it is and against what 
 | Which mission is taken | In memory only. Saved is what was **done** |
 | Goals, votes and result | `MissionState` and `MissionResult`. The reward comes in `Rewarded`, after it is saved |
 | Answers that a wish was refused | One message for all, with the number of the wish and a reason |
-| Looks of others | `UnitLooks` alone, on arrival and on change. Nothing is added to `SpawnUnit` |
+| Looks of others | `UnitLooks` on change. On arrival they stand in `SpawnUnit` since the bodies of §44, or a stranger's body would be shown first |
 | The crest | Four numbers: ground, sign and two colours |
 | Leaving a duel | Not possible: the fence holds. So no "Go back" and no 10 seconds |
 | Going home halfway in the first mission | No lantern, no failure, and it can be taken again at once |
@@ -2144,10 +2144,10 @@ Batches 2 and 3 of [§27](#27-page-the-foundation-under-village-missions-duels-a
 
 1. **Speak to Akari.** Under her words lie two answers, **I will go** and **Not now**. She has something to say to both.
 2. **Walk out through the red gate.** A sheet of old paper opens with the village, the road and the names. Click **The old road**. If you lead a party, the others in the village are asked and have 20 s. Whoever says yes comes along, and nobody is pulled.
-3. **Speak to Hotaru.** She takes the cart and walks. She stands still while an enemy is within 15 yards, or while nobody is within 30.
+3. **Speak to Hotaru.** He takes the cart and walks. He stands still while an enemy is within 15 yards, or while nobody is within 30.
 4. **Ushio** comes out of the thicket on the left after 25 yards.
 5. Then Hotaru tells you something. **Go on, or go home?** Everybody must want to go on. One no, or 30 s of silence, and you go home. Nothing is lost by it, and nothing won.
-6. **Umaji** comes from behind after 55 yards, and he runs for Hotaru, not for you. Ushio leaves her alone as long as he sees one of you.
+6. **Umaji** comes from behind after 55 yards, and he runs for Hotaru, not for you. Ushio leaves him alone as long as he sees one of you.
 7. At the lamp post you have done it. The lantern hangs at your belt from then on, in the village and in the arena. **Nobody sees it on somebody who is hidden.**
 
 The mission is lost when Hotaru falls, or when all of you lie on the ground at once. You can take it again at once, also after you have done it. **Go home** in the Escape menu ends it for you alone.
@@ -2166,13 +2166,13 @@ The mission is lost when Hotaru falls, or when all of you lie on the ground at o
 
 | What | Number |
 |---|---|
-| The road | 80 yards, she walks 2.5 yards a second as everybody (WoW) |
+| The road | 80 yards, he walks 2.5 yards a second as everybody (WoW) |
 | Time in all | 20 minutes |
-| She stands still | enemy within 15 yards, nobody within 30 |
+| He stands still | enemy within 15 yards, nobody within 30 |
 | The choice, the question to the party | 30 s, 20 s |
 | The gate | 4 yards around it, looked at 4 times a second |
 | Robbers against one, two, three | 40% less health and 30% less damage; as the class is; 40% more health |
-| Hotaru recovers | a third of her health every 5 s when nobody is left to fight (vmangos) |
+| Hotaru recovers | a third of his health every 5 s when nobody is left to fight (vmangos) |
 
 ### Tables, messages and exceptions
 
@@ -2186,7 +2186,7 @@ The mission is lost when Hotaru falls, or when all of you lie on the ground at o
 
 ### Measured
 
-Computer players on both sides, 20 times each. They play worse than somebody who practises, and never go home at the question. **At first Hotaru fell in most of them:** Ushio went for whoever was nearest, and that was often her, and she came wounded to the second fight. The two repairs are the aim `others` and that she recovers.
+Computer players on both sides, 20 times each. They play worse than somebody who practises, and never go home at the question. **At first Hotaru fell in most of them:** Ushio went for whoever was nearest, and that was often Hotaru, who came wounded to the second fight. The two repairs are the aim `others` and that Hotaru recovers.
 
 | Players | Won of 20 | Each fight |
 |---|---|---|
@@ -2396,7 +2396,7 @@ Who they are, their numbers, colours and clothes were chosen by us. The figure t
 
 **Colours that shine.** At night the shadow took eyes, lit cores and lanterns with it. A colour in a body's script can carry a star now, and then no shadow falls on it. Used for lights, burning eyes, and for Narai's bone and skin, which must stand out from a dark sky.
 **The body itself stays behind.** Afterimages were points along the bones. They are the real body now, in one colour, and leave as dots that shrink ([LOOK.md](../LOOK.md)).
-**One computer that heals on each side at most, and never one alone.** Two healers against each other never ended. Column `heals` in `practice`. Ours.
+**One computer that heals on each side at most, and never one alone.** With two on a side a match hardly ended. Each side is judged by itself, so there can still be one on both ([STATUS](STATUS.md) has the measurement). Column `heals` in `practice`. Ours.
 **A crown on the frame** of whoever leads the party, as in WoW.
 
 **For the user to say:** Yes or no to each. Which one would you play first because of how they look? Is anybody too close to somebody you know?

@@ -14,8 +14,8 @@ from living_parts import Strands, smile, two_eyes
 from person import assemble, make
 
 COLOURS = {     # as light falls on them. The shadow is the renderer's
-    "skin": "FBE6E0", "skin shade": "C7A0BE", "skin line": "6E3450", "line": "0E1420", "white": "FFFFFF", "white shade": "B4BCDC", "brow": "33455E",
-    "iris dark": "123A66", "iris": "3FA0E0", "iris light": "B4F0FF*", "sclera": "16101E", "changed dark": "7FB4D0", "changed": "DDF6FF", "changed light": "FFFFFF*",
+    "skin": "FBE6E0+", "skin shade": "C7A0BE+", "skin line": "6E3450", "line": "0E1420", "white": "FFFFFF+", "white shade": "B4BCDC+", "brow": "33455E",
+    "iris dark": "123A66", "iris": "3FA0E0", "iris light": "B4F0FF*", "sclera": "16101E+", "changed dark": "7FB4D0", "changed": "DDF6FF", "changed light": "FFFFFF*",
     "hair": "D6E6F4", "hair dark": "42567C", "hair shade": "A3B8DA", "hair light": "FFFFFF",
     "suit": "22304A", "trousers": "34506A", "strap": "9A1C30", "boot": "17414C", "glove": "17414C", "cloth": "1B5560", "cloth dark": "0F2F3A",
     "flesh": "9A1C30", "flesh light": "E0455F", "flesh dark": "5E162C", "petal": "E0E6C7",

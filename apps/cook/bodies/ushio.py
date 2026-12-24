@@ -20,7 +20,7 @@ from person import assemble, make
 from road_parts import Mask, Robber, draped, teeth
 
 COLOURS = {
-    "skin": "C98E68", "skin shade": "95604F", "skin line": "4A2420", "line": "120B0C", "stubble": "8E6656", "scar": "E2B49A", "white": "FFFFFF",
+    "skin": "C98E68+", "skin shade": "95604F+", "skin line": "4A2420", "line": "120B0C", "stubble": "8E6656", "scar": "E2B49A", "white": "FFFFFF+",
     "hair": "2B2527", "hair dark": "171315", "hair light": "4A3D3F",
     "mask": "8E1620", "mask light": "C63A35", "mask dark": "2A0A10", "tooth": "F2E6C8", "gold": "D9A33A", "eye": "FFD34A*", "horn": "EFE2C2", "horn dark": "5A4438",
     "paper": "D8C8A6", "paper shade": "9C8468", "rope": "B98D50", "rope dark": "6E4C2A", "iron": "5C6170", "iron light": "9AA1B2",

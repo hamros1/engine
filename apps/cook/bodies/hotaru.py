@@ -19,7 +19,7 @@ from village_heads import Hair, LOOSE, shy, spectacles, uncombed, under_hair
 from village_parts import VILLAGE, Villager, circle, from_axis, hang, hem, spine, trunk_weights
 
 COLOURS = {**VILLAGE,
-    "skin": "F7DCC6", "skin shade": "C98F8C", "skin line": "6E3A3C", "brow": "16291F", "blush": "E58A7C",
+    "skin": "F7DCC6+", "skin shade": "C98F8C+", "skin line": "6E3A3C", "brow": "16291F", "blush": "E58A7C",
     "iris dark": "1E4A2A", "iris": "63B04A", "iris light": "D6F08A*", "hair": "1E3230", "hair dark": "0F1C1C", "hair light": "3F7A62",
     "coat": "33448F", "coat dark": "1D2759", "shirt": "D9D2C4", "trousers": "57506A", "trousers dark": "35304A", "firefly": "D8FF5A*", "firefly dark": "7FB03A",
     "scarf": "C4EC3C", "scarf dark": "7FA82A", "apron": "8A5430", "apron dark": "583220", "glove": "5E3A28", "glass": "9CC9C4", "cord": "D98A2C", "rim": "D9A83C", "shine": "F4FFE0*"}

@@ -1,4 +1,4 @@
-# All ours: dark armour with horns, light that breaks out of it, spears, a cross of light, a star of needles and two tides of stone.
+# All ours: light that breaks out of the armour, spears, a cross of light, a star of needles and two tides of stone.
 
 [narai_shell_state_5]
 kit = narai_shell_state

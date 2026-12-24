@@ -27,7 +27,7 @@ struct Material
 {
     Blend blend;
     bool unlit, noFog, twoSided, noDepthTest, noDepthWrite;
-    bool shines;            /// where the picture is half clear, no shadow falls on its colour and the fog does not hide it. Ours
+    bool shines;            /// the clearer its picture, down to a half, the less shadow and fog change the colour. Ours
     ushort texture;         /// number in Model.textures
 }
 

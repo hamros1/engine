@@ -157,10 +157,10 @@ The next free opcode is 39. **The coordinator hands out the numbers**, since fou
 | Refusal | to client | request, reason number. Words are rows | A, B, C |
 | ClanState, FoundClan | both | name, four crest numbers, up to 30 members (name, place or away) | C |
 | Looks, WearLook | both | owned looks; worn look for each part of the body; request | C |
-| UnitLooks | to client | unit, up to 8 worn looks. Sent after SpawnUnit and on each change | C |
+| UnitLooks | to client | unit, up to 8 worn looks. Sent on each change. On arrival they stand in SpawnUnit | C |
 | BookPages | to client | up to 16 of (wanted, lines open, beaten) | B |
 
-UnitLooks is a message of its own and not a field of SpawnUnit (protocol/messages.d:160), so that a change and an arrival take one path. In a crowd the server may send it later than the body.
+**Overturned on 24 December 2026:** UnitLooks was to be the only way, also on arrival. But looks say whose body somebody has now, and a body must not be shown wrong for a moment. So SpawnUnit carries them (up to 8), and UnitLooks only a change.
 Goal, PartyState, ClanState and Looks are sent again after every EnterArea and after a lost connection, so the client has no way of remembering something wrong.
 
 | Table or list | Key and fields |

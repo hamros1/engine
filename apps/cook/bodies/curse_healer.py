@@ -20,7 +20,7 @@ from kit import curve, lock, smooth, stroke, through, unit
 from person import assemble, make
 
 COLOURS = {
-    "skin": "EFD3BE", "skin shade": "B98A8C", "skin line": "6B3A3C", "line": "120E14", "white": "FFFFFF", "white shade": "BBB4C6", "brow": "2A2422",
+    "skin": "EFD3BE+", "skin shade": "B98A8C+", "skin line": "6B3A3C", "line": "120E14", "white": "FFFFFF+", "white shade": "BBB4C6+", "brow": "2A2422",
     "iris dark": "26300F", "iris": "71893A", "iris light": "C2D07A*", "hair": "38302F", "hair dark": "1D1818", "hair light": "6B6260", "hair grey": "A9A5A6",
     "robe": "566739", "robe dark": "303B26", "under": "2E2624", "trousers": "3A302E", "boot": "2A2220", "sole": "8A6A48", "wood": "5E3524", "bead": "4A2A1E",
     "paper": "EFE4CC", "paper shade": "B59F8C", "seal": "C1152B", "cord": "D21F35"}

@@ -6,7 +6,7 @@ import engine.assets.model : Attachment, Vertex;
 import engine.client.sounds : SoundingBody;
 import engine.client.view.bodies : BodyChange;
 import engine.client.view.fitting : Fit;
-import engine.client.view.motions : MotionSet;
+import engine.client.view.motions : Motion, MotionSet;
 import engine.client.view.stage : Look;
 import engine.core.math : Mat4, Quat, Vec3;
 import engine.game.defs : ClassId, Hand, SpellId;
@@ -23,6 +23,7 @@ struct Side
     ClassId class_;
     SpellId[barPlaces] bar;
     LookId look;            /// only for whoever has this look. Without one it is the body of the class
+    Motion stance;          /// with a look: how they stand, whatever stance the class has
 }
 
 /// The body of somebody of this class with these looks.

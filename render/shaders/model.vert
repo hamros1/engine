@@ -64,7 +64,7 @@ void main()
     left = echo;
     gl_Position = projection * vec4(movedByCut(place, person), 1.0);
     if (echo.w > 0.0)
-        sink(place, 0.3);              // whoever left it stands in front of it
+        sink(place, 0.3);              // ours. Whoever left it stands in front of it
 #ifdef INK
     // What has no skeleton can say there which way its outline goes, so that it stays closed at sharp edges.
     vec3 out_ = weights.xyz * 2.0 - 1.0;

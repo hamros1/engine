@@ -55,6 +55,13 @@ unittest // Two against two with one or two people. A computer that heals is nev
             last[units[3].class_]++;
         }
     assert(beside.length == 2 && last.length == 2);         // but beside a fighter one does come
+
+    // when there is nobody else, somebody who heals comes all the same
+    auto only = new AreaMaker(new Rules(withoutLuck), 8, [plan], 1, both[1 .. $]);
+    only.run = 1;
+    UnitId[][] seats;
+    foreach (ref unit; only.open(only.first(AreaEntry.queue), [[Character("Erna", rogue, 80)], null], seats).area.state.units[1 .. $])
+        assert(unit.class_ == mage);
 }
 
 unittest // One person comes into a place with two starts. From the queue the other seat is a computer's. Behind a gate and without a mode it is

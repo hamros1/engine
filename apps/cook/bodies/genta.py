@@ -18,7 +18,7 @@ from village_heads import beard, Hair, HIGH, OLD, old_face, swept_back, under_ha
 from village_parts import VILLAGE, Villager, from_axis, hang, hem, on_back, robe, spine, trunk_weights
 
 COLOURS = {**VILLAGE,
-    "skin": "E9BE9C", "skin shade": "B5806F", "skin line": "6A372E", "brow": "D9DDE8", "scar": "9C4040",
+    "skin": "E9BE9C+", "skin shade": "B5806F+", "skin line": "6A372E", "brow": "D9DDE8", "scar": "9C4040",
     "iris dark": "3A2A16", "iris": "A8762A", "iris light": "F0C860*", "hair": "E6E8F0", "hair dark": "A9AEC4", "hair light": "FFFFFF", "hair shade": "C3C8DA",
     "haori": "26306E", "haori dark": "161C46", "wave": "C9D6F2", "robe": "8B8C9C", "robe dark": "55566A", "under": "E4DCCB",
     "straw": "D8AE62", "straw light": "EBC97F", "straw dark": "94692F", "book": "17131D", "cord": "D2402A"}

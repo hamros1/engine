@@ -22,7 +22,12 @@ void main()
     vec3 normal = gl_FrontFacing ? direction : -direction;
     if (fog.z > 0.5)
     {
-        // Ink: a white fighter with hard black shadows, and nothing else.
+        // Ink: a white fighter with hard black shadows, and nothing else. What somebody left behind is as white as an effect in effect.frag.
+        if (left.w > 0.0)
+        {
+            result = vec4(vec3(step(0.35, max(left.r, max(left.g, left.b)))), 1.0);
+            return;
+        }
         float light = dot(normalize(normal), normalize(towardsSun.xyz + vec3(0.0, 0.0, 0.5)));
         result = vec4(vec3(looks.x > 1.5 ? step(-0.25, light) : 0.0), colour.a);
         return;
@@ -30,11 +35,6 @@ void main()
     if (left.w > 0.0)
     {
         result = vec4(left.rgb * (dot(normalize(normal), towardsSun.xyz) > 0.0 ? 1.0 : 0.6), 1.0);
-        return;
-    }
-    if (shines > 0.5 && colour.a < 0.75)
-    {
-        result = vec4(colour.rgb, 1.0);
         return;
     }
     vec3 shown = looks.x > 0.5 ? colour.rgb : lit(colour.rgb, normal, place);
@@ -46,5 +46,10 @@ void main()
         shown = mix(shown, vec3(1.0, 0.93, 0.85), 0.75 * step(0.68, edge) * step(-0.1, dot(n, towardsSun.xyz)));
     }
     shown = looks.y > 0.5 ? shown : fogged(shown, place);
+    if (shines > 0.5)       // half clear: all of its own light. Three quarters: half of it
+    {
+        shown = mix(shown, colour.rgb, clamp(2.0 - 2.0 * colour.a, 0.0, 1.0));
+        colour.a = 1.0;
+    }
     result = vec4(person > 0.5 ? shown : cutEdge(realmSurface(shown, normal, place), place), colour.a);
 }

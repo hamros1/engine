@@ -20,9 +20,9 @@ import engine.game.step : Command, step;
 import engine.game.unit : Body, UnitId;
 import engine.game.world : World;
 import engine.protocol.messages : UnitKind;
-import engine.scene.frame : Fill, Frame;
+import engine.scene.frame : AssetId, Fill, Frame;
 import engine.server.people : PeopleTables;
-import std.algorithm : canFind;
+import std.algorithm : canFind, count;
 import std.conv : text;
 
 private final class Visit
@@ -37,7 +37,7 @@ private final class Visit
         const scene = content.load!SceneryTables;
         auto meshes = new Meshes(content.files);
         foreach (ref row; scene.bodies)
-            bodies ~= Side(assemble(meshes, looks.motions, row, scene.heldItems, (path, mesh, colour) => Fill.init), row.class_, barOf(looks, row.class_));
+            bodies ~= Side(assemble(meshes, looks.motions, row, scene.heldItems, (path, mesh, colour) => Fill.init), row.class_, barOf(looks, row.class_), row.look, row.stance);
         pair = new Pair(slow, ClassId(3), ClassId(4), 10, "free", bodies, yard: Yard.lived);
         pair.windows[0].display.resize(1600, 900, testFonts(looks));
         run(1);
@@ -99,6 +99,9 @@ unittest // Too far away nothing is said. Near she speaks, a click brings all he
         assert(keeper && people == 4 && one.view.world.units.length == 6);
         auto window = t.pair.windows[0];
         assert(!window.screen.friends.length);              // nobody is in a team here
+        const drawn = t.run(1).instances;
+        foreach (mesh; ["akari.mesh", "genta.mesh", "hotaru.mesh", "sayo.mesh"])
+            assert(drawn.count!(one => one.model == AssetId.of(mesh)) == 1, mesh);      // the server says whose body, and the window has it
 
         t.click(keeper);
         t.run(40);

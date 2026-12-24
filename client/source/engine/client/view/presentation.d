@@ -397,8 +397,8 @@ final class Presentation
     void observe(const ref Controls controls, float facing)
     {
         showings = null;
-        foreach (ref unit; world.units)
-            showings ~= showingOf(world, unit, stage.readyOf(unit.id), tables.look(unit.class_).stance);
+        foreach (i, ref unit; world.units)
+            showings ~= showingOf(world, unit, stage.readyOf(unit.id), sides[i].look ? sides[i].stance : tables.look(unit.class_).stance);
         foreach (i, ref showing; showings)      // a larger body takes longer steps
             showing.velocity = showing.velocity / sizes.size(i, sides);
         if (mayTurn(world, world.unit(own)))
@@ -461,10 +461,7 @@ final class Presentation
             points.unseen = !canSee(world, world.unit(own), world.unit(id));
             f.fit.legsAt(f.bones, matrices, place, points.knees, points.ankles, points.lifted);
             // WoW fades the body out from two yards on; until the renderer can, it goes at once
-            if (id == own && length(frame.camera.position - (feet(own) + Vec3(0, 0, side.fighter.eyes))) < 1.1f)
-                continue;
-            if (points.unseen)
-                continue;
+            const hidden = points.unseen || id == own && length(frame.camera.position - (feet(own) + Vec3(0, 0, side.fighter.eyes))) < 1.1f;
             auto body_ = side.fighter.instances(drawn(id), stage.hips(id), matrices, visuals.states.changesArms(id), size_, changeOf(sides[i], world.units[i]));
             const veiled = hasAura(world, world.unit(id), AuraKind.stealth);
             foreach (ref part; body_)
@@ -476,7 +473,9 @@ final class Presentation
                 body_ ~= carriedBy(veiled, looks.errands.shapes, wears[i], f.bones, *points, showings[i].facing, size_);
             foreach (ref part; body_)
                 part.white = frame.black;
-            frame.instances ~= points.drawn = body_;
+            points.drawn = body_;           // what it leaves behind may be seen when it is not
+            if (!hidden)
+                frame.instances ~= body_;
         }
         frame.effects = ground.draw(world, own, tables, visuals, frame.camera, hud.colour("zoneOwn"), hud.colour("zoneEnemy"), &frame.instances)
             ~ drawEffects(visuals, frame.camera, &frame.instances);

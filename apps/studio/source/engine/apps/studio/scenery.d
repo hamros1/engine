@@ -10,7 +10,7 @@ import engine.assets.cooked : Mesh, Meshes, readMesh;
 import engine.assets.files : FileSource;
 import engine.assets.model : TextureSlot;
 import engine.assets.texture : PixelFormat, TextureData;
-import engine.client.view.motions : MotionDef, MotionSet;
+import engine.client.view.motions : Motion, MotionDef, MotionSet;
 import engine.client.view.stage : noWeapon;
 import engine.core.math : Mat4, normalized, Quat, Vec3, Vec4;
 import engine.core.table : Key, MaxLength, Numbered, Optional, Ref, Table;
@@ -29,6 +29,7 @@ import std.math : PI;
     @Key @Numbered uint id;
     @Ref!ClassDef ClassId class_;
     @Optional @Ref!LookDef LookId look;     /// of somebody with a body of their own, who fights as this class
+    Motion stance;                          /// theirs. Without one they stand at ease until they attack
     @MaxLength(80) string mesh;
     float eyes = 0, circle = 0;
     float size = 1;                 /// of the whole body, against its mesh. A picture, like everything here
@@ -100,7 +101,8 @@ private Fill matte(Renderer renderer, string path, const Mesh mesh, Vec3 colour)
     static ubyte part(float share) { return cast(ubyte)(share * 255 + 0.5f); }
     renderer.add(id, own ? mesh.colours : TextureData(PixelFormat.rgba8, 1, 1,
         [[part(colour.x), part(colour.y), part(colour.z), ubyte(255)]]), false, false);
-    renderer.add(AssetId.of(path), mesh.model, [id]);
+    if (!renderer.holds(AssetId.of(path)))
+        renderer.add(AssetId.of(path), mesh.model, [id]);
     return Fill(TextureSlot.other, id);
 }
 

@@ -22,6 +22,15 @@ Everything on the branches waits for this. In this order, since the first are th
 | **A party into a match, a duel in the ring** ([§39](PLANS.md#39-page-parties-and-matches-together-with-friends-written-and-built-on-the-night-of-24-december-2026-while-the-user-was-away), [§42](PLANS.md#42-page-the-training-ground-and-duels-that-others-watch-written-and-built-on-the-night-of-24-december-2026-while-the-user-was-away)) | Is it clear how to invite? Is it fun to watch? |
 | **Chat** ([§38](PLANS.md#38-page-chat-friends-and-ignoring-written-and-built-on-the-night-of-24-december-2026-while-the-user-was-away)) | Can you read it while you fight? Should the enemy hear what you say in a match? |
 
+**The living weapon,** melee against caster, was the first of these and never got its answer in full: two people for 15 minutes, by hand and with 100 ms delay. If it is shallow, change the abilities and not the amount of effects.
+
+- Does either have to change their habit? Real or fake Beam, spend or save Lash. If not, it is too shallow.
+- Pin, then the fast Beam: Lash can answer on exactly one step after the stun, and Break Free every 40 s is the real answer. If that is not enough, Pin should use up the bonus.
+- Three casters killed a melee in about 6 s in a test, even through Harden. With cover and one interrupt they should not.
+- Overgrowth at once or later? If nobody punishes the 20% extra damage taken, change it.
+- Can free fakes of Open Core hold a place for ever? Then a cancelled cast must cost something.
+- Can a viewer name the attack without the interface? Beam and Open Core wind up alike, and so do Lash and Infest.
+
 ### 2. Waiting for an answer
 
 - **One technique of your own for every spec,** the extensions: [§43](PLANS.md#43-page-one-technique-of-your-own-an-extension-for-every-spec-proposal-of-the-night-of-24-december-2026-not-agreed), with three questions.
@@ -32,8 +41,8 @@ Everything on the branches waits for this. In this order, since the first are th
 ### 3. Then, one small batch each
 
 1. What the user did not like above.
-2. The extensions, if agreed. After them [the condition that turns a stun on](PLANS.md#28-page-stuns-with-a-condition-out-of-dota-2-agreed-on-23-december-2026) out of Dota.
-3. **Outfits in seven qualities** (agreed on 23 December 2026): the first is the living weapon as Awakened. It needs a page. The way to the client is there: a body is a row, and the server sends who wears what.
+2. The extensions, if agreed. **No talent that everybody must take** (agreed on 21 December 2026): each side of a row is a real choice. A larger tree comes later, so no code may count on three rows or two choices. After them [the condition that turns a stun on](PLANS.md#28-page-stuns-with-a-condition-out-of-dota-2-agreed-on-23-december-2026) out of Dota.
+3. **Outfits in seven qualities** (agreed on 23 December 2026): the first is the living weapon as Awakened. It needs a page. The way to the client is there when somebody arrives: a body is a row, and the server sends who wears what. Changing clothes in sight is not: `Online.arrange` picks a body only when somebody comes or goes.
 4. **Say why:** a line when you are stunned, rooted or locked, and a mark for how much shorter the next stun is, on both frames. Agreed on 21 December 2026; the interface shows part of it.
 5. What is left of [§27](PLANS.md#27-page-the-foundation-under-village-missions-duels-and-clans-agreed-on-23-december-2026): parts, clans, and seeing the crowd from inside the ring.
 6. The control point. [Audit 22](audit/audit-22-objectives.md) has the research, a proposal and three questions.

@@ -18,7 +18,7 @@ from village_heads import bushy_tail, freckles, Hair, LINE, smile, under_hair
 from village_parts import VILLAGE, Villager, from_axis, hang, hem, on_back, sign, trunk_weights
 
 COLOURS = {**VILLAGE,
-    "skin": "FFDDC2", "skin shade": "D9957F", "skin line": "7D3A32", "brow": "5A2A1C", "freckle": "C9775A", "mouth": "8E2B37",
+    "skin": "FFDDC2+", "skin shade": "D9957F+", "skin line": "7D3A32", "brow": "5A2A1C", "freckle": "C9775A", "mouth": "8E2B37",
     "iris dark": "7A3208", "iris": "F09A1C", "iris light": "FFE07A*", "hair": "8A4526", "hair dark": "4E2218", "hair light": "D9824A",
     "coat": "34479E", "coat dark": "1E2A66", "shirt": "3D3260", "trousers": "3A3552", "trousers dark": "25213A", "cord": "FF7A1C"}
 TRUNK = [(.872, .158, .086, .106, .006), (.92, .160, .086, .108, .006), (.97, .148, .082, .097, .008), (1.02, .130, .076, .083, .010), (1.07, .120, .073, .076, .012),

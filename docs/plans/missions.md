@@ -74,9 +74,9 @@ a verdict, or when the time is up, which loses for whoever has none. A verdict i
   **fixed** (stays with one person for some time, then takes another; PLANS section 15). No unit is named in code.
 
 ### The carrier
-Task `escort`: she walks to the marker of the open `reach` goal that names her, in a straight line at walking speed (2.5 yards a second, so 80 yards are 32 s), using `Stroll` without its circle.
-She stands still while a living enemy is within 15 yards (agreed on the first-mission page) or while no living player is within 30 (ours). She never vanishes. Pushed off the way, she walks back to it.
-In a stage without such a goal, as in the ambush, she stands.
+Task `escort`: he walks to the marker of the open `reach` goal that names him, in a straight line at walking speed (2.5 yards a second, so 80 yards are 32 s), using `Stroll` without its circle.
+He stands still while a living enemy is within 15 yards (agreed on the first-mission page) or while no living player is within 30 (ours). He never vanishes. Pushed off the way, he walks back to it.
+In a stage without such a goal, as in the ambush, he stands.
 
 ### How enemies fit the number of players
 Counted once, when the area opens, and not changed when somebody leaves. Two tools, both rows:
@@ -199,8 +199,8 @@ Each is one change with its own tests, on the real rows, with numbers worked out
    Test: a mission in rows of the tests' own set runs from beginning to end; the protected one dies in the same step as the last enemy: lost; two runs from one seed are equal.
    Done when it runs in `game` alone.
 5. **The carrier.** Task `escort`.
-   Test: 25 yards take 10 s, 600 steps; she stands at an enemy 14 yards away and walks at 16; she waits when the player is 31 yards away; knocked away she comes back and arrives.
-   Done when she cannot be brought to a standstill for good by any push in the tests.
+   Test: 25 yards take 10 s, 600 steps; he stands at an enemy 14 yards away and walks at 16; he waits when the player is 31 yards away; knocked away he comes back and arrives.
+   Done when he cannot be brought to a standstill for good by any push in the tests.
 6. **On the server.** `S/missions.d`, MissionState and MissionResult, spawn with an aura, falling and standing up, taking alone. Needs A's area kind and C's receipt (a stand-in in memory until then).
    Test with two connections: both see the same goals; one leaves and comes back and gets the whole state; the number of players is counted once; a weakened robber is **born** with full, lower health.
    Done when a mission is played on an existing map by two test clients.
@@ -235,4 +235,4 @@ Each is one change with its own tests, on the real rows, with numbers worked out
 2. **What do you get if you go home there?** My suggestion: no lantern, but no failure either, and you can take it again at once.
 3. **What if two friends choose differently?** My suggestion: then both go home. Nobody is forced into the harder fight.
 4. **May a fallen friend stand up again when the robbers of that fight are beaten?** My suggestion: yes on the road, no against the black book and in the exam.
-5. **May Hotaru be the one who pulls the cart, and may up to three go along?** She already goes round with the oil. My suggestion: yes to both. The robbers' names and classes I would send with the page for the batch.
+5. **May Hotaru be the one who pulls the cart, and may up to three go along?** He already goes round with the oil. My suggestion: yes to both. The robbers' names and classes I would send with the page for the batch.

@@ -57,7 +57,7 @@ unittest // Everybody with a body of their own has one that moves with the share
         size_t shining;
         foreach (i; 0 .. mesh.colours.width)
         {
-            assert(colours[i * 4 + 3] == 255 || colours[i * 4 + 3] == 128, name);
+            assert([255, 191, 128].canFind(colours[i * 4 + 3]), name);     // none, half and all of its own light
             shining += colours[i * 4 + 3] == 128;
         }
         assert(shining && shining < 9, text(name, " ", shining));

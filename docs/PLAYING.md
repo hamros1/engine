@@ -16,6 +16,12 @@ The first class is yours, the second is the opponent. There are `living_weapon_m
 apps/studio/studio fight small_arena -8 0 0 living_weapon_healer+living_weapon_melee machine_melee+living_weapon_caster
 ```
 
+Narai, the boss, alone: his name stands where the opponent's does.
+
+```sh
+apps/studio/studio fight empty_shrine -9 0 0 living_weapon_melee narai
+```
+
  Tab selects, **O** makes the opponent fight, **R** begins again.
 **R also reads the numbers again:** change costs, times, damage or movement in `data/classes` or `data/baseline`, save, press R. A mistake keeps the old numbers and is written in the terminal. Texts, pictures, buttons and body movements need a new start.
 
@@ -179,7 +185,7 @@ The second row of the bar is Shift and 1 to =. A macro with `mod:shift` on 1 to 
 
 **F1** selects you, **F2 to F5** your friends. The small frames on both sides can be clicked. A heal goes to the friend you have selected, otherwise to yourself.
 
-**Growths** are the blades on the forearms or the crystals on the shoulders, four at most. One comes back every 4 s (melee) or 3 s (caster), and a button 1 of the melee that hits brings the next 1 s closer. Button 3 uses all; Lash, Shard, Burst and Pin cost 1; the rest is free.
+**Growths** are the blades on the forearms (melee), the crystals on the shoulders (caster) or the petals (healer), four at most. One comes back every 4 s (melee) or 3 s (caster), and a button 1 of the melee that hits brings the next 1 s closer. Button 3 uses all; Lash, Shard, Burst and Pin cost 1; the rest is free.
 **Strain** begins at 50 and fills by 1 for each percent of a health bar dealt or taken, and by half of that for what your Harden takes. **Caster:** Infest, then three Shards, and Beam is ready again and twice as fast.
 All numbers and the WoW spell behind each: [living weapon](audit/living-weapon-numbers.md).
 

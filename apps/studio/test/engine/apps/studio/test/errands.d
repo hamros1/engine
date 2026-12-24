@@ -31,7 +31,7 @@ private final class Errand
         auto meshes = new Meshes(content.files);
         Side[] bodies;
         foreach (ref row; scene.bodies)
-            bodies ~= Side(assemble(meshes, looks.motions, row, scene.heldItems, (path, mesh, colour) => Fill.init), row.class_, barOf(looks, row.class_));
+            bodies ~= Side(assemble(meshes, looks.motions, row, scene.heldItems, (path, mesh, colour) => Fill.init), row.class_, barOf(looks, row.class_), row.look, row.stance);
         pair = new Pair(slow, ClassId(3), ClassId(4), 10, "free", bodies, yard: Yard.gated);
         foreach (window; pair.windows)
             window.display.resize(1600, 900, testFonts(looks));

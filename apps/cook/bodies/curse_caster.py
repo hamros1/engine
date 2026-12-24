@@ -20,7 +20,7 @@ from kit import smooth, stroke, through
 from person import assemble, make
 
 COLOURS = {
-    "skin": "FBE4DA", "skin shade": "CF9DB2", "skin line": "7A3B4C", "line": "14081A", "white": "FFFFFF", "white shade": "C3B2D8", "brow": "3A0F28",
+    "skin": "FBE4DA+", "skin shade": "CF9DB2+", "skin line": "7A3B4C", "line": "14081A", "white": "FFFFFF+", "white shade": "C3B2D8+", "brow": "3A0F28",
     "iris dark": "4B0C34", "iris": "C42A6E*", "iris light": "FF86A8*", "hair": "571A38", "hair dark": "2C0C20", "hair light": "B04468", "mark": "C1152B",
     "suit": "2B2734", "cape": "7C1D3F", "cape dark": "4E1029", "hakama": "343043", "boot": "262230", "sole": "6B5F63",
     "paper": "EFE4CC", "paper shade": "B59F8C", "seal": "C1152B", "cord": "D21F35", "thread": "F3E3D0"}

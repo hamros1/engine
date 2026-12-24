@@ -21,7 +21,7 @@ from person import assemble, make
 from road_parts import Mask, Robber, draped, teeth
 
 COLOURS = {
-    "skin": "E3C2AC", "skin shade": "A87F86", "skin line": "4A2432", "line": "120B14", "white": "FFF8E8", "gold": "E0A93C", "ink": "33203F",
+    "skin": "E3C2AC+", "skin shade": "A87F86+", "skin line": "4A2432", "line": "120B14", "white": "FFF8E8+", "gold": "E0A93C", "ink": "33203F",
     "hair": "E9DDC4", "hair dark": "3A3036", "hair light": "FFF7E2", "mane dark": "BBA88E",
     "mask": "2D2A38", "mask light": "5C5870", "mask dark": "120E18", "tooth": "F4E8CC", "blaze": "F3ECDD", "eye": "E0262E*", "inner": "5A2440",
     "coat": "54294F", "coat light": "7C4672", "coat dark": "2C142C", "trousers": "2B2733", "boot": "231F2A", "boot light": "4A4356", "sole": "8A7762",

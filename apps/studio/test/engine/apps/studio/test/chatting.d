@@ -29,7 +29,7 @@ package final class Talkers
         auto meshes = new Meshes(content.files);
         Side[] bodies;
         foreach (ref row; scene.bodies)
-            bodies ~= Side(assemble(meshes, looks.motions, row, scene.heldItems, (path, mesh, colour) => Fill.init), row.class_, barOf(looks, row.class_));
+            bodies ~= Side(assemble(meshes, looks.motions, row, scene.heldItems, (path, mesh, colour) => Fill.init), row.class_, barOf(looks, row.class_), row.look, row.stance);
         pair = new Pair(slow, ClassId(3), ClassId(4), 10, "free", bodies, yard: yard, others: others);
         fit(0);
         fit(1);

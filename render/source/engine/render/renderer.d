@@ -148,6 +148,8 @@ final class Renderer
         textures[id] = gpu.createTexture(shape, data.levels);
     }
 
+    bool holds(AssetId model) const { return (model in models) !is null; }
+
     /// The pictures are those that the model names itself, one for each of its textures.
     void add(AssetId id, const Model model, const(AssetId)[] pictures)
     in (pictures.length == model.textures.length)

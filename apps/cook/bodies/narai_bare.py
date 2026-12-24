@@ -18,8 +18,8 @@ from narai_tools import crack, long_mane, open_eye
 from person import make
 
 COLOURS = {
-    "skin": "E9DFF5*", "skin shade": "A98CC4", "plate": "30224C", "plate light": "4A3470", "under": "1B1129", "lace": "B01830", "bone": "F2E7CF*", "bone shade": "B79E92", "hollow": "7A3A4C",
-    "tooth": "FFF8E6", "slit": "C4122C", "line": "0E0814", "glow": "FF2A2A*", "white": "FFFFFF",
+    "skin": "E9DFF5*", "skin shade": "A98CC4+", "plate": "30224C", "plate light": "4A3470", "under": "1B1129", "lace": "B01830", "bone": "F2E7CF*", "bone shade": "B79E92", "hollow": "7A3A4C",
+    "tooth": "FFF8E6", "slit": "C4122C", "line": "0E0814", "glow": "FF2A2A*", "white": "FFFFFF+",
     "flesh": "C01C30", "flesh dark": "64102A", "flesh light": "F05048", "maw": "2A0716", "ember": "FF4A1C*", "burn": "FFD24A*", "hair": "EAE4F0", "hair dark": "9585B4", "hair light": "FFFFFF",
     "claw": "C4122C", "lash": "F6EAF0"}
 TRUNK = [(.872, .112, .066, .076, .006), (.92, .118, .066, .078, .006), (.97, .104, .058, .068, .008), (1.02, .080, .046, .056, .012), (1.07, .066, .038, .050, .016), (1.12, .066, .038, .050, .018),

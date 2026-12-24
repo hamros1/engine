@@ -106,6 +106,7 @@ circle = 1.25
 [ushio]
 class = machine_melee
 look = ushio
+stance = stanceFists
 mesh = ushio.mesh
 eyes = 1.8
 circle = 1.25
@@ -113,6 +114,7 @@ circle = 1.25
 [umaji]
 class = curse_melee
 look = umaji
+stance = stanceLow
 mesh = umaji.mesh
 eyes = 1.8
 circle = 1.25

@@ -14,7 +14,7 @@ from machine_wear import Fighter
 from person import assemble, make
 
 COLOURS = {     # as light falls on them. The shadow is the renderer's
-    "skin": "F7DFD0", "skin shade": "C396AC", "skin line": "6A3A4C", "line": "120C1C", "white": "FFFFFF", "sclera": "2B1D30", "sclera shade": "1A1020", "brow": "2B1E2A",
+    "skin": "F7DFD0+", "skin shade": "C396AC+", "skin line": "6A3A4C", "line": "120C1C", "white": "FFFFFF+", "sclera": "2B1D30+", "sclera shade": "1A1020+", "brow": "2B1E2A",
     "iris dark": "B23C08", "iris": "FF7E1A*", "iris light": "FFD070*", "hair": "2B2632", "hair dark": "1B1722", "hair light": "4A4254", "shaved": "4B4552",
     "ember": "FF7A1C*", "ember dark": "B5350E",
     "suit": "23212E", "frame": "23212E", "steel": "71809C", "steel dark": "465069", "glow": "FF7414*", "core": "FFC45A*",

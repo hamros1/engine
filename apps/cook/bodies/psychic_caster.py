@@ -17,7 +17,7 @@ from psychic_head import Lifted, eye, weightless
 from psychic_parts import Caster
 
 COLOURS = {     # as light falls on them. The shadow is the renderer's
-    "skin": "F6E2E4", "skin shade": "B99AC0", "skin line": "6B3A5C", "line": "140A22", "white": "FFFFFF", "white shade": "B9AEDA", "brow": "2B1247", "tired": "C9A3BE", "blood": "C4163F",
+    "skin": "F6E2E4+", "skin shade": "B99AC0+", "skin line": "6B3A5C", "line": "140A22", "white": "FFFFFF+", "white shade": "B9AEDA+", "brow": "2B1247", "tired": "C9A3BE", "blood": "C4163F",
     "iris dark": "6A0F55", "iris": "FF3FA0*", "iris light": "FF9AD0*", "hair": "4A2388", "hair dark": "241046", "hair light": "6636B0", "hair tip": "FF4FAE*",
     "suit": "221A33", "trousers": "3A2F52", "strap": "C9C6D8", "jacket": "8E84AE", "jacket edge": "B4ABCF", "lining": "4B3C6E", "mark": "F1EEFA",
     "light": "FF2E93*", "metal": "AEB4C6", "wrap": "E4E0EC", "wrap dark": "9C93B4", "shoe": "CFCBDD", "sole": "4B3C6E"}

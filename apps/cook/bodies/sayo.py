@@ -20,7 +20,7 @@ from village_heads import Hair, knowing, LINE, put_up, under_hair
 from village_parts import VILLAGE, Villager, circle, from_axis, hem, robe, spine
 
 COLOURS = {**VILLAGE,
-    "skin": "F8E1D6", "skin shade": "C899A8", "skin line": "6C3348", "brow": "1C1624", "lid": "A98BB4", "lips": "8C2342",
+    "skin": "F8E1D6+", "skin shade": "C899A8+", "skin line": "6C3348", "brow": "1C1624", "lid": "A98BB4", "lips": "8C2342",
     "iris dark": "3A3050", "iris": "8F82AE", "iris light": "D6CDEA*", "hair shade": "3A3450", "hair": "262133", "hair dark": "100D18", "hair light": "57527A", "hair white": "EDEAF4", "gold": "E3B044",
     "kimono": "253A8C", "kimono dark": "131D4E", "cloud": "8FA6DC", "collar": "F1ECF6", "trousers": "3A3358", "cord": "FFD36A", "knot": "F0801A", "knot dark": "A94A12", "shawl": "C7B8E6", "shawl dark": "8A78B4", "fan": "F6E8C8"}
 TRUNK = [(.872, .162, .086, .110, .006), (.92, .163, .086, .112, .006), (.97, .150, .081, .100, .008), (1.02, .130, .074, .084, .010), (1.07, .117, .070, .074, .012),

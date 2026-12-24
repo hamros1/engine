@@ -27,7 +27,7 @@ text = So, did you win? Do not tell me. I sell the same dumplings to winners and
 # The oil cart. Written by us on the night of 24 December 2026 while the user was away
 [akari_oil]
 talk = akari_oil
-text = My lamps are thirsty. Hotaru brings new oil over the old road tonight, and she is alone with the cart. It is only oil, nobody will want it. Will you walk beside her? A lantern of mine is yours for it.
+text = My lamps are thirsty. Hotaru brings new oil over the old road tonight, and he is alone with the cart. It is only oil, nobody will want it. Will you walk beside him? A lantern of mine is yours for it.
 
 [akari_oil_again]
 talk = akari_oil_again
@@ -35,7 +35,7 @@ text = The lantern suits you. There is another cart on the old road tonight. Onl
 
 [akari_road]
 talk = akari_road
-text = Thank you. The old road begins behind the red gate. Go through, and choose it on the map. Hotaru waits there with the cart. Speak to her, or she will not move.
+text = Thank you. The old road begins behind the red gate. Go through, and choose it on the map. Hotaru waits there with the cart. Speak to him, or he will not move.
 
 [cart_out]
 talk = cart_out
