@@ -135,13 +135,13 @@ pure nothrow @nogc:
         return best;
     }
 
-    /// Can one point be seen from the other?
-    bool isClear(Vec3 from, Vec3 to) const
+    /// Can one point be seen from the other? With all, nothing solid may stand between them either, such as a fence.
+    bool isClear(Vec3 from, Vec3 to, bool all = false) const
     {
         const low = Vec3(min(from.x, to.x), min(from.y, to.y), min(from.z, to.z));
         const high = Vec3(max(from.x, to.x), max(from.y, to.y), max(from.z, to.z));
         foreach (ref t; Near(this, low, high))
-            if (t.blocksSight && crosses(from, to, t))
+            if ((all || t.blocksSight) && crosses(from, to, t))
                 return false;
         return true;
     }

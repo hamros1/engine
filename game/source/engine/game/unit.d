@@ -227,6 +227,7 @@ struct Unit
     ubyte level;
     bool alive = true;
     bool gone;                      /// has left, and is only a record of who they were
+    bool apart;                     /// seen from here on a ground of its own, and nobody here reaches it. Only a client has such units
     Tick leftAt;                    /// valid while gone
     Tick fightBegan;                /// valid while inCombat
 

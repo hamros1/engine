@@ -18,6 +18,7 @@ import engine.game.talents : inRow;
 import engine.game.unit;
 import engine.game.uses : countMoreUses;
 import engine.game.world : World;
+import engine.protocol.duels : isWatched;
 import wire = engine.protocol.messages;
 import std.algorithm : all, any, canFind, map, max, min, sort;
 import std.array : array;
@@ -103,6 +104,7 @@ final class MatchView
             unit.class_ = ClassId(seen.definition);
             unit.side = seen.side;
             unit.level = seen.level;
+            unit.apart = isWatched(id);
             world.units[i] = unit;
             names ~= seen.name;
             appeared ~= seen.appeared;

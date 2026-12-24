@@ -203,12 +203,12 @@ struct DuelView
 {
     static struct Side
     {
-        uint unit;
+        uint unit;                  /// 0: hides at the moment
         string name;
         float health = 0;           /// the share that is left
     }
 
-    ubyte there;                    /// so many of them are seen
+    bool there;
     Side[2] sides;
 }
 

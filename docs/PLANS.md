@@ -2312,6 +2312,8 @@ Batch 4 of [§27](#27-page-the-foundation-under-village-missions-duels-and-clans
 - **Client:** /duel, the question, the two bars, and no dark screen between two places on the same map. For whoever looks on, the two are friends: they can be looked at, and nothing reaches them.
 - **No new key and no option.**
 
+**What a review and a first try with two real windows found, and is repaired:** whoever came out of hiding in the ring stayed a shadow for everybody outside. Each great blow in the ring turned the screens of the whole village black; now only whoever fights there feels it, and the others see the picture. The two bars changed places when one hid, or when only one stood near enough. Someone outside could begin to heal one of the two in vain. The camera went out through the fence, so that its paper hung in the view; now it stops there, as WoW's does at everything solid. And the first letter after Enter was lost in the chat, unless one held Shift: `/duel` became `duel`, said aloud. That had been so since the chat was built.
+
 **Not built:** those in the ring do not see who watches, and do not hear them. People do not walk to the ring by themselves. No list of wins.
 
 **For the user to say after playing:** Is it clear that the ring is there? Is 40 yards right? Would you rather see the others around you while you fight?

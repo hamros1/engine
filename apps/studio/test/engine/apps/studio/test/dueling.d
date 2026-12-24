@@ -32,7 +32,7 @@ unittest // The first and the third fight, and the second looks on from the path
 {
     foreach (slow; [false, true])
     {
-        auto t = new Talkers(slow, Yard.lived, [ClassId(5), ClassId(3)]);
+        auto t = new Talkers(slow, Yard.lived, [ClassId(8), ClassId(3)]);
         foreach (connection; t.pair.connections)
             connection.loads = true;                        // as in the program: somebody would have to load a new map
         auto one = t.pair.connections[0], watcher = t.pair.connections[1], other = t.pair.standing[0];
@@ -75,11 +75,17 @@ unittest // The first and the third fight, and the second looks on from the path
         assert(!dark && one.client.world.area.matchId != village && one.client.world.area.map == 3 && one.client.world.hasMatch);
         assert(length(t.at(0) - Vec3(8, 64, 0)) < 0.1f && one.view.world.units.length == 2 && !t.pair.windows[0].screen.duel.there);
         auto bars() { return t.pair.windows[1].screen.duel; }
-        assert(bars.there == 2 && bars.sides[0].name == "First" && bars.sides[1].name == "Other" && bars.sides[0].health == 1, text(bars, t.at(1)));
+        assert(bars.there && bars.sides[0].name == "First" && bars.sides[1].name == "Other" && bars.sides[0].health == 1, text(bars, t.at(1)));
         assert(!watcher.client.world.hasMatch && watcher.playing);
         while (!one.playing)
             watch(1);
         assert(said.length >= 3 && said[$ - 1] == "FIGHT!" && said[$ - 2] == "1", text(said));
+
+        // A Seal lies there for whoever looks on too, under a number that the village never gives
+        enum seal = 135;                                    // curse_sigil
+        other.send(CastSpell(1, seal, one.client.world.area.you, cast(uint) other.client.world.latest.number));
+        watch(60);
+        assert(watcher.client.world.zones.length == 1 && watcher.client.world.zones.keys[0] > watchedZones, text(watcher.client.world.zones));
 
         // Nobody who looks on can choose one of them as an enemy, or reach them
         t.pair.key(1, Key.tab);
@@ -103,7 +109,7 @@ unittest // The first and the third fight, and the second looks on from the path
                 }
             watch(1);
             // What the watcher sees is a moment old, but it is the same
-            if (bars.there == 2)
+            if (bars.there)
             {
                 const left_ = one.client.world.units[one.view.number(one.view.world.units[1].id)].vitals.health;
                 const seen = watcher.client.world.units[1002].vitals.health;
@@ -119,6 +125,7 @@ unittest // The first and the third fight, and the second looks on from the path
         assert(t.reads(0, "First has won the duel.") && t.reads(1, "First has won the duel."));
         watch(60 * 7);
         assert(!dark && one.client.world.area.matchId == village && length(t.at(0) - stood) < 0.2f, text(t.at(0), stood));
+        assert(!watcher.client.world.zones.length);
         assert(!bars.there && one.view.world.units.length == watcher.view.world.units.length);
         foreach (id; watcher.client.world.units.byKey)
             assert(!isWatched(id));

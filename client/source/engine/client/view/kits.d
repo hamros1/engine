@@ -34,7 +34,7 @@ import engine.scene.frame : ArtStyle;
     uint openBlackMs;           /// the same, only for a critical hit
     uint openCutMs;             /// after that black frame the world is cut in two for so long
     @Optional @Ref!ArtStyleDef uint cutStyle;   /// what is behind it
-    bool forAll;                /// everybody feels its shaking and its black frame, not only the two
+    bool forAll;                /// everybody who fights there feels its shaking and its black frame, not only the two
 }
 
 enum Kind { glow, ray, flash, fragments, trail, sweep, crystal, spikes, tendrils, plates, whip,

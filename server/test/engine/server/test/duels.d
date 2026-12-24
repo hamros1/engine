@@ -231,3 +231,34 @@ unittest // Whoever is looking for a match and then fights a duel looks for none
     t.begin;
     assert(!t.guests[1].seeks.on);
 }
+
+unittest // Whoever hides is hidden from everybody outside too, and comes back without what hid them. The Rogue's Stealth, 1784
+{
+    auto t = Village(3);
+    t.begin;
+    t.guests[1].send(CastSpell(1, spell("stealth"), 0, t.guests[1].area.tick));
+    t.run(0.5);
+    auto on = &t.guests[2];
+    assert(1001 in on.units && 1002 !in on.units, text(on.units.keys));
+    assert(on.moves.movers.map!(one => one.unit).array == [ushort(1001)]);
+    // whoever comes now is told of nobody either
+    t.come(4);
+    t.run(0.3);
+    assert(1001 in t.guests[3].units && 1002 !in t.guests[3].units);
+    t.guests[1].send(CancelAura(spell("stealth")));
+    t.run(0.5);
+    foreach (ref guest; t.guests[2 .. 4])
+        assert(1002 in guest.units && !guest.units[1002].auras.length, text(guest.units.keys));
+}
+
+unittest // One loses the line for a second and comes back into the ring. Whoever looks on sees both all the while
+{
+    auto t = Village(3);
+    t.begin;
+    t.guests[0].link.close();
+    t.run(1);
+    assert(t.guests[2].units.length == 3);
+    t.guests[0] = t.house.login(1);
+    t.run(0.3);
+    assert(t.inRing(0) && t.guests[0].units.length == 2 && t.guests[2].units.length == 3);
+}

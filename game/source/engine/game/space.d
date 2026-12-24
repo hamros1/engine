@@ -18,7 +18,7 @@ bool mayAttack(const ref Unit attacker, const ref Unit victim) pure nothrow @nog
 /// Also used when the source has just died.
 bool mayHelp(const ref Unit source, const ref Unit recipient) pure nothrow @nogc @safe
 {
-    return source.side == recipient.side && recipient.alive;
+    return source.side == recipient.side && recipient.alive && !recipient.apart;
 }
 
 float distance(const ref Unit a, const ref Unit b) @safe

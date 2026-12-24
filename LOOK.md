@@ -148,7 +148,7 @@ Spikes in a ring stay where they started and take their radius from the targetin
 stun, root and shield are separate shapes on the body while their auras are present. The removal
 reason selects a break or an expiry. A successful interrupt can scatter a charge in its own colours.
 A stop for another reason does not scatter it. Only a damaging spell with a big-hit kit pauses clips.
-A launch may shake the camera too, by its kit, for those who take part.
+A launch may shake the camera too, by its kit, for those who take part. `forAll`: for everybody who fights there, and never for whoever only looks on.
 
 **Not allowed yet:** bloom over the whole picture, colour grading, and animated foliage. WoW's stand-ins keep their own textures
 and props. Plain distance fog is allowed, because without it the edge of the terrain shows.

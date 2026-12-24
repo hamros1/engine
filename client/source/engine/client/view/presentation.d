@@ -109,7 +109,7 @@ final class Presentation
         sizes.forget();
         stage = stage.newStage();
         const before = visuals ? visuals.drama : Drama.init;
-        visuals = new Visuals(tables, stage, own, sides.length);
+        visuals = new Visuals(tables, stage, own, sides.length, world);
         visuals.drama = before.renewed;
         ground = new GroundZones;
         airJumps = AirJumps.init;

@@ -23,7 +23,10 @@ final class Window
     private uint currentWidth, currentHeight;
 
     version (unittest)
+    {
         private this() {} // Exercise event delivery without a display.
+        private char typed = 0; // what a key writes then
+    }
 
     this(string title, uint width, uint height, Shown shown)
     {
@@ -173,14 +176,15 @@ final class Window
                     keys[code] = KeyState.up;
                 break;
             }
-            if (down)
-                write(event.key);
             const state = down ? KeyState.down : KeyState.up;
-            if (keys[code] == state)
-                break;
-            keys[code] = state;
-            InputEvent result = {kind: down ? InputEvent.Kind.keyDown : InputEvent.Kind.keyUp, key: cast(Key)(code - 8)};
-            events ~= result;
+            if (keys[code] != state)
+            {
+                keys[code] = state;
+                InputEvent result = {kind: down ? InputEvent.Kind.keyDown : InputEvent.Kind.keyUp, key: cast(Key)(code - 8)};
+                events ~= result;
+            }
+            if (down)
+                write(event.key);           // after the key, as Windows does: a key that opens a line to write in is not the first letter of it
             break;
         case buttonPress:
         case buttonRelease:
@@ -234,10 +238,12 @@ final class Window
     /// X gives Latin-1. Letters that take two keys, such as an accent and an e, are not put together.
     private void write(ref XKeyEvent key)
     {
-        if (!display)
-            return;
         char[8] letters;
-        foreach (letter; letters[0 .. XLookupString(&key, letters.ptr, letters.length, null, null)])
+        int many = display ? XLookupString(&key, letters.ptr, letters.length, null, null) : 0;
+        version (unittest)
+            if (typed)
+                letters[many++] = typed;
+        foreach (letter; letters[0 .. many])
             if (isWritten(letter))
             {
                 InputEvent result = {kind: InputEvent.Kind.text, letter: letter};
@@ -436,6 +442,19 @@ unittest // A release says where it happened, or no click on the interface ever 
     window.handle(event);
     InputEvent release = {kind: InputEvent.Kind.buttonUp, button: MouseButton.left, x: 64, y: 75};
     assert(window.events == [release]);
+}
+
+unittest // The key comes before its letter, and a held key gives letters alone
+{
+    auto window = new Window();
+    window.typed = '/';
+    XEvent event;
+    event.type = keyPress;
+    event.key.detail = Key.slash + 8;
+    window.handle(event);
+    window.handle(event);
+    InputEvent letter = {kind: InputEvent.Kind.text, letter: '/'};
+    assert(window.events == [InputEvent(InputEvent.Kind.keyDown, Key.slash), letter, letter]);
 }
 
 unittest // A key already down at FocusIn belongs to its original press until released.

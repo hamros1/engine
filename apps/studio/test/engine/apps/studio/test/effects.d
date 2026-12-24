@@ -20,7 +20,7 @@ import engine.game.events;
 import engine.game.unit : UnitId;
 import engine.protocol.messages : CastResult;
 import engine.scene.frame : Camera, Fill, Frame;
-import std.algorithm : any;
+import std.algorithm : any, find;
 import std.math : abs, nextDown;
 
 private enum melee = ClassId(3), caster = ClassId(4), first = UnitId(1), second = UnitId(2), impale = SpellId(55), beam = SpellId(59);
@@ -407,6 +407,24 @@ unittest // Contact is SpellLanded, also when a shield takes all the damage. Onl
         const after = camera.position;
         fx.shake.apply(camera, 1);
         assert(camera.position == after);
+    }
+}
+
+unittest // A great blow turns black for everybody who fights there, but not for whoever only looks on. The picture itself is for both
+{
+    const looks = Content.named("../..", "free").load!LookTables;
+    auto fighter = armed();
+    auto world = new Pair(false, melee, caster, 3, "free").connections[0].view.world;
+    const kit = looks.visualKits.find!(row => row.forAll && row.blackMs)[0].id;
+    foreach (apart; [false, true])
+    {
+        auto stage = new Stage(looks.weaponMotions, looks.spellMotions);
+        stage.add(fighter.look, 0);
+        stage.add(fighter.look, 0);
+        world.units[1].apart = apart;
+        auto fx = new Visuals(visualsOf(looks), stage, first, 2, world);
+        fx.airJump(second, kit, 0);
+        assert(fx.drama.black(1) == !apart && fx.active.length);
     }
 }
 

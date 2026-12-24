@@ -173,11 +173,11 @@ pure nothrow @nogc @safe:
         const up = camera.up * tall, right = camera.right * (tall * aspect), back = camera.forward * -1;
         bool clear(float off)
         {
-            if (!map.isClear(head, head + back * off))
+            if (!map.isClear(head, head + back * off, true))
                 return false;
             const there = back * max(off - Camera.near, 0);
             foreach (corner; [up + right, up - right, right - up, up * -1 - right].staticArray)
-                if (!map.isClear(head + corner, head + corner + there))
+                if (!map.isClear(head + corner, head + corner + there, true))
                     return false;
             return true;
         }
@@ -242,13 +242,19 @@ unittest // a step of the wheel is a yard, at 8.33 yards a second, and 15 is the
     assert(camera.distance == 15);
 }
 
-unittest // a wall three yards behind: closer at once, and two seconds to go back
+unittest // a wall three yards behind, or a fence: closer at once, and two seconds to go back
 {
-    const wall = new CollisionMap([Triangle(Vec3(-3, -50, -50), Vec3(-3, 50, -50), Vec3(-3, 0, 90))], []);
+    static CollisionMap wall(bool blocksSight)
+    {
+        return new CollisionMap([Triangle(Vec3(-3, -50, -50), Vec3(-3, 50, -50), Vec3(-3, 0, 90), blocksSight)], []);
+    }
+    auto fenced = FollowCamera(2, 2);
+    fenced.turn(0, 10 * degree);
+    assert(length(fenced.place(wall(false), Vec3(0, 0, 0), 0, wide).position - Vec3(-2.889, 0, 2)) < 0.01);
     auto camera = FollowCamera(2, 2);
     camera.turn(0, 10 * degree);
     // the middle line meets it first, and a ninth of a yard is kept
-    assert(length(camera.place(wall, Vec3(0, 0, 0), 0, wide).position - Vec3(-2.889, 0, 2)) < 0.01);
+    assert(length(camera.place(wall(true), Vec3(0, 0, 0), 0, wide).position - Vec3(-2.889, 0, 2)) < 0.01);
     passes(camera, 1);
     // halfway from 3 to 5.55
     assert(abs(-camera.place(empty, Vec3(0, 0, 0), 0, wide).position.x - 4.275) < 0.01);

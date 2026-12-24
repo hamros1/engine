@@ -9,7 +9,7 @@ import engine.game.events : GameEvent;
 import engine.game.unit : place, Unit, UnitId;
 import engine.game.world : World;
 import engine.protocol;
-import engine.protocol.units : encodeFacing;
+import engine.protocol.units : decodePosition, encodeFacing;
 import engine.server.announcing : announce;
 import engine.server.area : Area, Outgoing;
 import engine.server.auraplaces : AuraPlaces;
@@ -19,6 +19,7 @@ import engine.server.snapshots : movementFlags, packedPosition;
 import engine.server.translate;
 import engine.server.vitals : vitalsOf;
 import engine.server.zones : ZoneNews;
+import std.algorithm : canFind;
 
 package final class Watching
 {
@@ -41,6 +42,7 @@ package final class Watching
         this.around = around;
         this.sendEvery = sendEvery;
         inside.witness = &follow;
+        changesOf(null);
         notice;
     }
 
@@ -80,9 +82,8 @@ package final class Watching
             if (told[unit.id.place - 1].known)
                 show(unit);
         foreach (ref unit; world.units)
-            if (told[unit.id.place - 1].known && unit.isCasting)
-                send(CastStarted(now, number(unit.id), unit.cast_.spell.value, known(unit.cast_.target), fitting!ushort(toMs(unit.cast_.length)),
-                    fitting!ushort(toMs(world.now - (unit.cast_.ends - unit.cast_.length)))));
+            if (told[unit.id.place - 1].known)
+                tellCast(unit);
         ground.tell(true, world, &known, (ZoneAppeared zone) { send(moved(zone)); }, (ZoneGone gone) { send(moved(gone)); });
         auto taken = news;
         news = before;
@@ -92,6 +93,7 @@ package final class Watching
     /// Just after a step, with what has happened in it.
     private void follow(const GameEvent[] events)
     {
+        const changes = changesOf(events);      // first, or a newcomer is shown with what they had a step ago
         const newcomers = notice;
         foreach (ref event; events)
             announce(world, events, event, now, &known, Voice(this));
@@ -102,12 +104,16 @@ package final class Watching
                 hide(unit, RemoveReason.gone);
                 continue;
             }
-            auto changes = auras[i].follow(world.rules, unit.auras, world.now, (spell, caster) => endOf(events, unit.id, spell, caster));
             if (!told[i].known || newcomers[i])
                 continue;
-            foreach (ref change; changes)
+            foreach (ref change; changes[i])
                 send(AuraChanged(now, number(unit.id), change.slot, change.change, change.spell, known(world.at(change.caster)),
                     change.stacks, change.remainingMs, change.durationMs, change.tickDamage));
+            // What somebody laid on this one who was hidden until now came from nobody while they were
+            foreach (ref aura; auras[i].all(world.now))
+                if (aura.caster && newcomers[aura.caster - 1] && !changes[i].canFind!(change => change.slot == aura.slot))
+                    send(AuraChanged(now, number(unit.id), aura.slot, AuraChange.applied, aura.spell, number(world.at(aura.caster)),
+                        aura.stacks, aura.remainingMs, aura.durationMs, aura.tickDamage));
             const fresh = vitalsOf(world, UnitId.init, unit);
             const old = told[i];
             const isNew = fresh.health != old.health || fresh.power != old.power || fresh.secondary != old.secondary;
@@ -123,24 +129,26 @@ package final class Watching
         ground.tell(false, world, &known, (ZoneAppeared zone) { send(moved(zone)); }, (ZoneGone gone) { send(moved(gone)); });
     }
 
+    /// What each of them has on them now that they did not have before.
+    private AuraChanged[][] changesOf(const GameEvent[] events)
+    {
+        auto changes = new AuraChanged[][world.units.length];
+        auras.length = told.length = world.units.length;        // whoever has left keeps their place
+        foreach (i, ref unit; world.units)
+            changes[i] = auras[i].follow(world.rules, unit.auras, world.now, (spell, caster) => endOf(events, unit.id, spell, caster));
+        return changes;
+    }
+
     /// Shows whoever is seen from now on, and says who that was.
     private bool[] notice()
     {
         auto isNew = new bool[world.units.length];
         foreach (i, ref unit; world.units)
-        {
-            if (told.length <= i)
-            {
-                told ~= Told.init;
-                auras ~= AuraPlaces.init;
-                auras[i].follow(world.rules, unit.auras, world.now, (spell, caster) => endOf(null, unit.id, spell, caster));
-            }
             if (!told[i].known && !unit.gone && !isHidden(unit))
             {
                 told[i] = vitalsOf(world, UnitId.init, unit);
                 isNew[i] = true;
             }
-        }
         foreach (i, ref unit; world.units)
             if (isNew[i])
                 show(unit);
@@ -158,13 +166,20 @@ package final class Watching
         auto states = auras[at].all(world.now);
         foreach (ref state; states)
             state.caster = known(world.at(state.caster));
-        const where = unit.body_.position;
+        const where = decodePosition(packedPosition(unit, around.beginning), around.beginning);     // as in the moves, or somebody who stands still would seem to move
         // Nobody who looks on is an enemy of either, so both are on their side
         send(SpawnUnit(now, number(unit.id), UnitKind.player, unit.class_.value, 0, around.state.units[0].side, unit.level, inside.nameOf(unit.id),
-            [where.x, where.y, where.z], encodeFacing(unit.body_.facing), told[at].health, fitting!uint(cast(long) unit.stat(Stat.maxHealth)), kindOf(power),
+            where, encodeFacing(unit.body_.facing), told[at].health, fitting!uint(cast(long) unit.stat(Stat.maxHealth)), kindOf(power),
             told[at].power, fitting!ushort(world.maximumOf(unit, power)), movementFlags(world, unit), states, told[at].secondary));
         if (inside.looksOf(unit.id).length)
             send(UnitLooks(now, number(unit.id), inside.looksOf(unit.id).dup));
+    }
+
+    private void tellCast(const ref Unit unit)
+    {
+        if (unit.isCasting)
+            send(CastStarted(now, number(unit.id), unit.cast_.spell.value, known(unit.cast_.target), fitting!ushort(toMs(unit.cast_.length)),
+                fitting!ushort(toMs(world.now - (unit.cast_.ends - unit.cast_.length)))));
     }
 
     private void hide(const ref Unit unit, RemoveReason why)
@@ -179,14 +194,14 @@ package final class Watching
     private ZoneAppeared moved(ZoneAppeared zone) const
     {
         zone.tick = now;
-        zone.zone += watchedFrom;
+        zone.zone += watchedZones;
         zone.side = around.state.units[0].side;
         return zone;
     }
 
     private ZoneGone moved(ZoneGone gone) const
     {
-        return ZoneGone(now, gone.zone + watchedFrom, gone.by);
+        return ZoneGone(now, gone.zone + watchedZones, gone.by);
     }
 
     private static ushort number(UnitId unit)

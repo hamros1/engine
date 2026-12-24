@@ -6,8 +6,11 @@ import engine.protocol.messages : Mover;
 import engine.protocol.schema : AllowedIn, Channel, OnChannel, Opcode, Rate, State, ToClient, ToServer;
 
 /// Two who fight in the middle of a place are in one of their own. Whoever looks on hears of them in the same messages as of anybody else, by numbers from here
-/// on. No place has so many units of its own. They can be looked at, and nothing that one does reaches them. The number of a zone counts from here too.
+/// on. No place has so many units of its own. They can be looked at, and nothing that one does reaches them.
 enum ushort watchedFrom = 1000;
+
+/// Likewise for what lies on the ground. Those numbers only grow, as long as the place is there.
+enum uint watchedZones = 0x8000_0000;
 
 bool isWatched(ushort unit) pure nothrow @nogc @safe
 {

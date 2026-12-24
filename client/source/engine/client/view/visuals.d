@@ -26,6 +26,7 @@ final class Visuals
     private VisualTables tables;
     private Stage stage;
     private UnitId own;
+    private const World world;
     private SpellLanded[] waiting;
     private float prediction = 0;
     private SpellId predicted;
@@ -39,11 +40,11 @@ final class Visuals
     Missile[] missiles;
     States states;
 
-    this(VisualTables tables, Stage stage, UnitId own, size_t count)
+    this(VisualTables tables, Stage stage, UnitId own, size_t count, const World world = null)
     {
-        this.tables = tables;
+        this.tables = states.tables = tables;
         this.stage = stage;
-        states.tables = tables;
+        this.world = world;
         this.own = own;
         aims.length = points.length = leaps.length = count;
     }
@@ -86,7 +87,7 @@ final class Visuals
         if (!id || !owner || !other)
             return;
         const kit = tables.kit(id);
-        if (own == owner || own == other || kit.forAll)
+        if (own == owner || own == other || kit.forAll && !(world && world.unit(owner).apart))
         {
             shake.start(kit.shakeMs, kit.shakeYards, kit.shakeHz);
             drama.widen(kit.widen, kit.widenMs);
@@ -96,8 +97,7 @@ final class Visuals
         foreach (ref effect; tables.effects)
             if (effect.kit == id)
             {
-                auto v = Visual(&effect, owner, other, 0,
-                    critical ? kit.criticalSize : 1, critical ? kit.criticalLight : 1);
+                auto v = Visual(&effect, owner, other, 0, critical ? kit.criticalSize : 1, critical ? kit.criticalLight : 1);
                 v.strike = strike;
                 if (effect.kind == Kind.sweep)
                     sample(v, points[owner.value - 1]);
