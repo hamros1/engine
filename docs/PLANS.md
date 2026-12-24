@@ -2576,3 +2576,111 @@ Measured on a target that never defends itself, 300 s, four seeds, by a simple c
 
 **Good to know:** from 50 Heat on the machine's button is Barrage, which takes two uses, so with one use left it is a Piston Jab and not a Strike. Its Heat goes on rising meanwhile, and the computer player overheats more often than before: what is left of its waiting is its own shutdown, and it does a little less damage.
 **Change it if** you no longer look at your stored uses, or if the machine overheats without your having wanted it.
+
+## 54. Page: spirits, vows and awakening items (agreed on 24 December 2026)
+
+The user asked for the page and for building it by an agent of its own. Names and numbers are first versions, ours and not tested. The user may change any of them.
+
+### Rules
+- **Six sockets:** head, body, hands, waist, legs, feet. Each place has one socket whatever is worn there, and every spirit fits every socket. No spirit twice.
+- **12 points.** A spirit costs 1 to 4. Empty sockets are allowed.
+- At most **one borrowed spirit,** and never from one's own class.
+- **In matches and duels every spirit, vow and step is open to everyone.** On missions only what one has earned. Both choices are kept, for each spec, also in an equipment set. Chosen in calm, where vows and techniques are chosen today. Never in a fight.
+- A spirit changes how a button works. It never gives plain damage or health. Where it gives something, it takes something.
+- **The enemy sees** your vow, the steps of your coat and your two dearest spirits before the fight. Not the others. The server does not send the others to the enemy.
+- It is one system with vows, techniques and extensions: rows that give passives. No second path. Kinds of buttons (main attack, ultimate, defence, setup, control, Dash) are tags on the rows of each spec, so no spirit knows a spec.
+- It replaces the three places for effects agreed the same day.
+
+### The kinds of buttons, for spirits and natures
+Rows of `class_buttons` (new table: class, spell, tag), since two specs can share a spell: Shard and Hex are main attacks of the casters, not of the healers. Every form of a button is the same kind. New tags: `main_attack`, `big_button`, `defence_button`, `setup_button`, `control_button`, `dash_button`; `ultimate` was there. Main attacks and big buttons are those of the page on natures.
+**Chosen while building,** where a spec has no such button or two: the last three columns.
+
+| Spec | Main attack | Big button | Ultimate | Defence | Setup | Control |
+|---|---|---|---|---|---|---|
+| Living weapon melee | Slash | Impale | Overgrowth | Harden | Bone Forest | Bone Forest |
+| Living weapon caster | Shard | Beam | Open Core | Harden | Pin | Pin |
+| Living weapon healer | Graft | Regrow | Overflow | Harden | Pin | Pin |
+| Machine melee | Strike | Pile Bunker | Overdrive | Sink | Launcher | Hamstring, which can become Shock Palm |
+| Machine caster | Wire | Overload | Crash | Field | Puppet | Puppet |
+| Curse melee | Cut | Execute | Cursed Blade | Guard | Sigil | Sigil |
+| Curse caster | Hex | Command | Domain | Guard | Sigil | Sigil |
+| Curse healer | Mend | Ward | Return | Guard | Sigil | Sigil |
+| Psychic caster | Debris | Meteor | Collapse | Barrier | Grip | Grip |
+| Psychic support | Pulse | Shield | Dome | Barrier | Grip | Grip |
+
+Dash is Dash for all.
+
+### 24 spirits
+| Spirit | Cost | What changes | Counterpart |
+|---|---|---|---|
+| **Attack** | | | |
+| Echo | 2 | Your main attack does half now and half 0.5 s later. The second half cannot be avoided and ignores walls | Divergent Fist, Jujutsu Kaisen |
+| Swarm | 3 | Your main attack is shared by up to three enemies within 8 yards of each other, a third each. Marks and other extras only on the first | Shadow clones, Naruto |
+| Long Arm | 2 | Your main attack reaches 5 yards further, and stores one use less | Luffy, One Piece |
+| Patience | 2 | The uses of your main attack come back all together, 6 s after the last was spent, instead of one by one | Zenitsu's Sixfold, Demon Slayer |
+| Hunger | 3 | Your main attack gives you no class power, but takes 6 from the enemy | Samehada, Naruto |
+| Half Mask | 4 | Your ultimate is ready after 60% of its time, does half its damage and lasts half as long | Ichigo's mask, Bleach |
+| **Defence** | | | |
+| Substitute | 3 | Your defence can be used while stunned and ends the stun. Then it holds half as long | Body replacement, Naruto |
+| Stored Pain | 3 | Your defence takes off 30% less. A third of what it took is added to your next main attack, 20,000 at most | Fat Absorption, My Hero Academia |
+| Clinging Sand | 2 | While your defence holds, whoever strikes you from close by is 30% slower for 2 s | Gaara, Naruto |
+| Last Candle | 4 | Once a round: a killing blow does not fell you for 3 s. You cannot be healed, and then you fall, unless an enemy fell meanwhile: then you stay with 10% | Whitebeard dies standing, One Piece |
+| Shared Shield | 2 | Your defence is a third weaker, and the nearest friend within 15 yards gets half of it | Orihime, Bleach |
+| **Control** | | | |
+| Evil Eye | 2 | Whoever you stun shows your side their cooldowns for 8 s | Sharingan, Naruto |
+| Shadow Bind | 3 | Your stun is a root instead, lasts half as long again, and damage does not break it | Shikamaru, Naruto |
+| Feint | 2 | Cancel the cast of your setup and it is ready again after 2 s | Todo claps and swaps nothing, Jujutsu Kaisen |
+| Second Chain | 3 | Your stun also holds a second enemy within 8 yards, for half the time; on the first it is a quarter shorter | Kurapika, Hunter x Hunter |
+| Red Thread | 1 | Whoever breaks out of your control is seen by you for 4 s, hidden or not | Bungee Gum, Hunter x Hunter |
+| **Movement** | | | |
+| Afterimage | 3 | Dash leaves an image for 1.5 s, and the next ability aimed at you hits it. Dash takes 5 s longer to come back | M.E.P.E., Gundam F91 |
+| Flash Step | 3 | With an enemy within 10 yards selected, Dash puts you behind them. Otherwise it goes 4 yards less | Shunpo, Bleach |
+| Two Steps | 2 | Dash goes half as far and has two uses | Soru, One Piece |
+| Hook | 1 | Dash towards a wall within 20 yards pulls you to it | Attack on Titan |
+| **Borrowed: one more button** | | | |
+| Borrowed Skin | 4 | Shed Skin, from the living weapon | Orochimaru, Naruto |
+| Borrowed Camouflage | 4 | Camouflage, from the machine body | Ghost in the Shell |
+| Borrowed Circle | 2 | Small Circle, from the curse user | Simple Domain, Jujutsu Kaisen |
+| Borrowed Flight | 3 | Float, from the psychic | Tatsumaki, One-Punch Man |
+
+For each class 85,272 ways to fill all six sockets, before the budget: 38,760 without a borrowed spirit and 46,512 with one of the three from other classes.
+
+### Six new vows, in the row of vows that exists. Still one vow in all
+Each gives points instead of strength.
+| Vow | The limit | Points | Counterpart |
+|---|---|---|---|
+| Bare Vow | Your defence stays closed | +4 | Kenpachi lets himself be cut, Bleach |
+| Spoken Vow | The enemy sees all your spirits, and when your ultimate is ready | +2 | Telling one's technique makes it stronger, Jujutsu Kaisen |
+| One Form Vow | All your spirits are of one kind, and none is borrowed | +3 | Zenitsu knows one form, Demon Slayer |
+| Lone Vow | Friends heal you for half | +2 | Guts alone, Berserk |
+| Overtime Vow | Your spirits sleep for the first 20 s of a round | +3 | Nanami's working hours, Jujutsu Kaisen |
+| Short Life Vow | You have 10% less health | +3 | Kurapika pays with his life, Hunter x Hunter |
+
+### Resonance: two spirits that fit together make a third effect, free
+| Pair | Together |
+|---|---|
+| Feint + Afterimage | False Self: a cancelled setup leaves an image too |
+| Evil Eye + Flash Step | Read: Flash Step reaches 18 yards to whoever shows you their cooldowns |
+| Echo + Red Thread | Heartbeat: the second half of your main attack shows you a hidden enemy for 2 s |
+| Substitute + Clinging Sand | Sandstorm: ending a stun with your defence throws everybody within 5 yards 6 yards away |
+
+They are not written in the window. A pair glows faintly when both are chosen, and is named once it has worked in a fight.
+
+### The first item that awakens: The Coat That Does Not Sleep (Living)
+Three steps, one of two each, chosen in calm. Counterpart: sealed form, Shikai, Bankai, Bleach.
+| Step | One | Or the other |
+|---|---|---|
+| Sealed: always | Breath: Dash ends one slow on you | Pulse: your defence ends one root on you |
+| Released: after your first ultimate in a round | Wings: Dash can store one more use until the round ends | Jaws: for 8 s nobody can avoid your main attack |
+| True Form: while you are Awakened | Open Eye: each spirit you wear brings its Resonance without its partner | Closed Eye: the limit of your vow sleeps for 10 s |
+
+Everybody can use the steps in matches, whatever they wear. What one earns is the coat, its quality and its shining text.
+
+### Three ready-made builds for each spec
+Named by what they do. Within the budget, tested like all others.
+
+### How it is judged
+Every spirit alone on every spec against the same without: time to win, best 8 s, share of wins between computers. A spirit that everybody would need gets rivals made stronger first; weakening it is the last resort and the user's decision.
+
+### Sources
+Looked up by web search on 24 December 2026, mostly fan pages: Over Soul (Shaman King), vows (Hunter x Hunter), release stages (Bleach), Soul Resonance (Soul Eater), loadouts for main and sub hand and Trion (World Trigger; the number of eight and exact costs were not confirmed). In audit 23: Divergent Fist, Fat Absorption, M.E.P.E., Todo. The other counterparts are from memory and must be looked up before the texts are final.

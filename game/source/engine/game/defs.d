@@ -403,6 +403,15 @@ enum Doing : ubyte { anything, moving, standing, winding }
     ubyte level = 1;
 }
 
+/// Ours. What a button is for its spec, such as the main attack. Every form of it is the same.
+@Table("class_buttons") struct ClassButtonDef
+{
+    @Key @Numbered uint id;
+    @Ref!ClassDef ClassId class_;
+    @Ref!SpellDef SpellId spell;
+    @Ref!SpellTagDef TagId tag;
+}
+
 /// One row: the numbers that are constants in WoW's code.
 @Table("combat_rules") struct CombatRulesDef
 {
@@ -475,6 +484,7 @@ struct Tables
     SpellZoneDef[] zones;
     SpellPathDef[] paths;
     ClassSpellDef[] classSpells;
+    ClassButtonDef[] classButtons;
     TalentRowDef[] talentRows;
     TalentDef[] talents;
     CombatRulesDef[] combatRules;

@@ -163,3 +163,23 @@ id = 79
 
 [living_weapon_melee_lunge]
 id = 80
+
+# The kinds of buttons, for class_buttons.txt. The ultimate is above
+
+[main_attack]
+id = 90
+
+[big_button]
+id = 91
+
+[defence_button]
+id = 92
+
+[setup_button]
+id = 93
+
+[control_button]
+id = 94
+
+[dash_button]
+id = 95
