@@ -107,6 +107,7 @@ struct Instance
     bool veiled;                /// only the dots of a printed screen tone are left of it, and one sees through between them
     bool person;                /// keeps its own drawing inside a realm
     Vec4 echo = Vec4(0, 0, 0, 0);   /// a picture that is left behind: all in this colour with a light line, and so much of its printed dots. 0 is no echo
+    Vec4 shade = Vec4(0, 0, 0, 0);  /// a body of one colour that one sees through, the more the less its fourth number, from 0 to 1. Of all that lies behind each other in it only the nearest shows. 0: a body like any other
 }
 
 /// A picture laid on the ground from above, as the circle under a target. Its light is added to the ground's. The top of the picture points away from

@@ -14,7 +14,9 @@ import engine.client.errandrows : GoalTextDef, MissionTextDef, PaperPlaceDef;
 import engine.client.talkwindow : TalkTextDef;
 import engine.client.view.carrying : LookShapeDef;
 import engine.client.view.marks : MarkDef;
+import engine.client.view.shadows : ShadowDef;
 import engine.client.view.motions : MotionDef;
+import engine.client.view.finish : FinishDef;
 import engine.client.view.kits : ArtStyleDef, ZoneLookDef;
 import engine.client.view.visuals : VisualTables, SpellVisualDef, VisualKitDef, KitEffectDef;
 import engine.client.view.stage : BodyStrainDef, SpellMotionDef, WeaponMotionDef;
@@ -65,6 +67,8 @@ struct LookTables
     KitEffectDef[] kitEffects;
     ZoneLookDef[] zoneLooks;
     ArtStyleDef[] artStyles;
+    FinishDef[] finishes;
+    ShadowDef[] shadows;
     CommandDef[] commands;
     BindingDef[] bindings;
     ColourDef[] colours;
@@ -116,7 +120,7 @@ struct LookTables
 
 VisualTables visualsOf(const LookTables looks)
 {
-    return VisualTables(looks.spellVisuals, looks.visualKits, looks.kitEffects, looks.classLooks, looks.zoneLooks, looks.artStyles);
+    return VisualTables(looks.spellVisuals, looks.visualKits, looks.kitEffects, looks.classLooks, looks.zoneLooks, looks.artStyles, looks.finishes);
 }
 
 SpellId[barPlaces] barOf(const LookTables looks, ClassId class_)

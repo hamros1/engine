@@ -231,6 +231,8 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.view.solids` | Culls back faces and orders plates and tendril segments across bodies |
 | `client.view.sweep` | Interpolates the path from hand to blade tip for a filled sweep |
 | `client.view.impact` | What the picture does for the participants: shake, a closer or wider camera, speed lines, the black frame, the cut through the world. Never feeds the controls |
+| `client.view.finish`, `finishstage` | The picture at the end of a great fight, on a stage of its own. Reads the world and changes nothing. Its stage: who stands where, the camera, the cut |
+| `client.view.shadows` | Who rises behind whoever stands still where there is no match |
 | `client.view.carrying` | What somebody wears at the belt or pulls behind them, by the rows of `look_shapes`. Never on whoever is hidden |
 | `client.view.active` | One effect that is showing, and one wind-up |
 | `client.view.fighter` | Prepared bodies and equipment, their positions and scene instances |

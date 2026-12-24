@@ -2569,3 +2569,17 @@ The fight itself and the table `mission_forms` are section 56. A form is its num
 **Saved** (`0007_deeds.sql`): `forms_won`, `deed_marks`, `titles_known`, `title_vows`, `deeds_worn`, `deed_items`, `form_fights` (the receipt), `first_wins`, `first_winners`, `sole_holders`. One fight is one transaction, which also writes `missions_done`.
 
 **Ours:** people are counted once an hour, what is open is looked at four times a second.
+
+## 58. Page: what is seen of the forms of a great opponent (agreed on 24 December 2026)
+
+The fight and the rewards have pages of their own. **Every name, number and key here is ours**, and all of it is rows.
+
+**The finish** (`finishes`, one row for whoever falls). When nobody is left who can hurt anybody, the engine draws 3 s on a stage of its own: a black frame, the one who struck in front, up to three friends behind, one great cut through him and the world, and his ring breaks tooth by tooth. There is no scenery on it, so a wall can never be in the way. It is only a picture: nothing is sent, and the world goes on.
+- Escape ends it at once and does nothing else. Every other key ends it after 0.6 s and does what it always does, so that the last press of the fight does not skip it.
+- Without shaking (`local/shake.txt` at 0) it is one still picture: no black frame, no lines, no movement.
+- Columns: `class`, `waitMs` 350, `lastsMs` 3000, `blackMs` 120, `cutMs` 750, `breakMs` 1150, `eachMs` 260 for a tooth, `falls` (the motion he stands in), `style` and `behind` (rows of `art_styles`; the new one is `red_end`).
+
+**The shadow** (`shadows`). Whoever has earned one and stands still for 8 s in the village has him rise behind them in 1.4 s, 2 yards higher than he was in life and 1.1 behind. A step, or a match, takes it away in 0.35 s. At most six at once, the nearest. Behind one's own back it is thinner, so that one sees where one goes.
+- Columns: `mesh`, `eyes`, `stance`, `colour`, `thick` 0.72, `above` 2, `behind` 1.1, `stillMs` 8000, `risesMs` 1400, `goesMs` 350.
+- **See-through bodies stay whole.** Horns, plates and outlines used to show through each other. Now the depth of all such bodies is drawn first and then only what is in front gets a colour, once (`render.shades`). The price: petals and flames behind a shadow are not seen through it.
+- Measured with six at 1600 by 900: 1.2 ms more for a picture.

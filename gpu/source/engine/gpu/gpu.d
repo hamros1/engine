@@ -57,6 +57,7 @@ enum BlendMode : ubyte
 enum DepthMode : ubyte
 {
     testAndWrite, test, none,
+    same,               /// only what was the nearest already
 }
 
 struct PipelineShape
@@ -69,6 +70,7 @@ struct PipelineShape
     DepthMode depth;
     bool twoSided;
     bool coverage;      /// alpha decides how many of a pixel's samples are covered
+    bool unseen;        /// leaves its depth and no colour
 }
 
 struct Pipeline
@@ -76,7 +78,7 @@ struct Pipeline
     package uint program, layout;
     package BlendMode blend;
     package DepthMode depth;
-    package bool twoSided, coverage;
+    package bool twoSided, coverage, unseen;
     package const(VertexSlot)[] slots;
 }
 
@@ -181,6 +183,7 @@ final class Gpu
         pipeline.depth = shape.depth;
         pipeline.twoSided = shape.twoSided;
         pipeline.coverage = shape.coverage;
+        pipeline.unseen = shape.unseen;
         pipeline.slots = shape.slots.dup;
         gl.CreateVertexArrays(1, &pipeline.layout);
         foreach (a; shape.attributes)
@@ -235,6 +238,7 @@ final class Gpu
     {
         static immutable float[1] farthest = [0];
         gl.DepthMask(1);
+        gl.ColorMask(1, 1, 1, 1);
         gl.ClearNamedFramebufferfv(target.frame, 0x1800, 0, colour.ptr);
         gl.ClearNamedFramebufferfv(target.frame, 0x1801, 0, farthest.ptr);
         gl.BindFramebuffer(0x8D40, target.frame);
@@ -305,7 +309,9 @@ final class Gpu
         toggle(0x0B44, !pipeline.twoSided);
         toggle(0x809E, pipeline.coverage);
         toggle(0x0B71, pipeline.depth != DepthMode.none);
-        gl.DepthFunc(0x0206);       // as near or nearer
+        gl.DepthFunc(pipeline.depth == DepthMode.same ? 0x0202 : 0x0206);       // as near, or nearer too
+        const seen = !pipeline.unseen;
+        gl.ColorMask(seen, seen, seen, seen);
         gl.DepthMask(pipeline.depth == DepthMode.testAndWrite);
         toggle(0x0BE2, pipeline.blend != BlendMode.none);
         final switch (pipeline.blend)

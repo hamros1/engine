@@ -1,0 +1,13 @@
+# How the fall of somebody great is drawn, for everybody who was there. Milliseconds from the beginning of the picture. All ours, first versions: docs/PLANS.md, section 58.
+
+[narai_end]
+class = narai
+waitMs = 350
+lastsMs = 3000
+blackMs = 120
+cutMs = 750
+breakMs = 1150
+eachMs = 260
+falls = stunned
+style = red_end
+behind = red_end

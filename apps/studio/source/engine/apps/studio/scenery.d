@@ -11,6 +11,7 @@ import engine.assets.files : FileSource;
 import engine.assets.model : TextureSlot;
 import engine.assets.texture : PixelFormat, TextureData;
 import engine.client.view.motions : Motion, MotionDef, MotionSet;
+import engine.client.view.shadows : ShadowBody, ShadowDef;
 import engine.client.view.stage : noWeapon;
 import engine.core.math : Mat4, normalized, Quat, Vec3, Vec4;
 import engine.core.table : Key, MaxLength, Numbered, Optional, Ref, Table;
@@ -137,6 +138,18 @@ Fighter* loadBody(Renderer renderer, Meshes meshes, const MotionDef[] motions, c
     const HeldItemDef[] items, const BodyChangeDef[] changes)
 {
     return assemble(meshes, motions, def, items, (name, mesh, colour) => matte(renderer, name, mesh, colour), changes);
+}
+
+/// The bodies that rise behind whoever has earned them. They hold nothing.
+ShadowBody[] loadShadows(Renderer renderer, Meshes meshes, const MotionDef[] motions, const ShadowDef[] rows)
+{
+    ShadowBody[] all;
+    foreach (ref row; rows)
+    {
+        BodyDef def = {mesh: row.mesh, eyes: row.eyes};
+        all ~= ShadowBody(row, loadBody(renderer, meshes, motions, def, null, null));
+    }
+    return all;
 }
 
 package Fighter* assemble(Meshes meshes, const MotionDef[] motions, const ref BodyDef def,

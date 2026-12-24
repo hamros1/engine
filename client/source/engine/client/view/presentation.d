@@ -47,7 +47,7 @@ import std.sumtype : match;
 final class Presentation
 {
     private UnitId own;
-    private const(Side)[] sides;
+    package const(Side)[] sides;
     private Vec3[] positions;
     private Candidate[] candidates;
     PickFrame displayed;
@@ -62,15 +62,15 @@ final class Presentation
     Tooltips tooltips;
     private Sounds sounds;
     private World world;
-    private Stage stage;
-    private VisualTables tables;
+    package Stage stage;
+    package VisualTables tables;
     private float shakeScale;
     Visuals visuals;
     GroundZones ground;
     private Bodies sizes;
     private AirJumps airJumps;
     const(uint)[][] wears;          /// what each unit wears and brings, by its place
-    private Showing[] showings;
+    package Showing[] showings;
     Flight flight;
     private Flight previousFlight;
 
@@ -305,7 +305,7 @@ final class Presentation
         positions[id.value - 1] = position;
     }
 
-    private Vec3 feet(UnitId id) const @safe
+    package Vec3 feet(UnitId id) const @safe
     {
         return positions[id.value - 1];
     }

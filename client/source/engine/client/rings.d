@@ -175,9 +175,9 @@ package struct Ring
 }
 
 /// One tooth that points at the middle of the ring. Out: how far it has flown off.
-private void tooth(ref FlatVertex[] paint, Vec2 middle, float reach, size_t i, size_t of, float deep, ToothShape shape, Vec4 colour, float out_)
+private void tooth(ref FlatVertex[] paint, Vec2 middle, float reach, float i, size_t of, float deep, ToothShape shape, Vec4 colour, float out_)
 {
-    const turn = (float(i) / of - 0.25f) * 2 * float(PI);
+    const turn = (i / of - 0.25f) * 2 * float(PI);
     const outward = Vec2(cos(turn), sin(turn)), across = Vec2(-outward.y, outward.x);
     const wide = reach * 0.82f * min(1, 0.4f + deep), long_ = reach * deep, root = middle + outward * (reach * 1.06f + out_);
     const corners = outlines[shape];
@@ -223,6 +223,50 @@ private void arc(ref FlatVertex[] paint, Vec2 middle, float reach, float thick, 
         const p = middle + a * (inner / rough(from)), q = middle + a * (outer * rough(from)), r = middle + b * (inner / rough(to)), s = middle + b * (outer * rough(to));
         triangle(paint, p, q, r, colour);
         triangle(paint, r, q, s, colour);
+    }
+}
+
+/// A tooth of a ring that breaks for good, and since how many seconds it has been out. Below 0 it is still there.
+package struct BrokenTooth
+{
+    ToothShape shape;
+    Vec4 colour;
+    float out_ = 0;
+}
+
+/// The ring goes tooth by tooth, and a piece of the ring with each. With the last one all of it is gone but its light. Moment: a new number is a new drawing.
+package void breakRing(ref FlatVertex[] paint, Vec2 middle, float reach, const BrokenTooth[] teeth, uint moment)
+{
+    enum float flies = 0.7f, flashes = 0.12f;       // seconds
+    size_t whole;
+    foreach (ref one; teeth)
+        whole += one.out_ < 0;
+    const last = teeth[$ - 1].out_, thick = reach * 0.17f;
+    if (whole)
+    {
+        disc(paint, middle, reach, Vec4(0.05f, 0.03f, 0.08f, 0.8f));
+        arc(paint, middle, reach, thick * 1.75f, whole / float(teeth.length), black, 3);
+        arc(paint, middle, reach, thick, whole / float(teeth.length), paper, 3);
+    }
+    else if (last < flies)
+    {
+        const left = 1 - last / flies;
+        star(paint, middle, Vec2(1, 1) * reach * (1.2f + 1.5f * (1 - left)) , 15, moment, mixed(light, black, 1 - left));
+        star(paint, middle, Vec2(1, 1) * reach * 1.6f * left, 11, moment + 7, Vec4(1, 1, 1, 1));
+    }
+    foreach (i, ref one; teeth)
+    {
+        if (one.out_ < 0)
+        {
+            tooth(paint, middle, reach, i, teeth.length, 0.74f, one.shape, one.colour, 0);
+            continue;
+        }
+        const away = one.out_ / flies, turn = (float(i) / teeth.length - 0.25f) * 2 * float(PI);
+        if (one.out_ < flashes)
+            star(paint, middle + Vec2(cos(turn), sin(turn)) * reach, Vec2(1, 1) * reach * 0.9f, 9, moment + cast(uint) i, Vec4(1, 1, 1, 1));
+        foreach (n; -1 .. 2)                // it breaks in three
+            if (away < 1)
+                tooth(paint, middle, reach * (0.75f - 0.4f * away), i + 0.16f * n * (1 + away), teeth.length, 0.8f * (1 - away), one.shape, one.colour, reach * (2.4f + 0.5f * n) * sqrt(away));
     }
 }
 

@@ -11,7 +11,7 @@ import engine.client.online : Online;
 import engine.apps.studio.png : toPng;
 import engine.apps.studio.poses : allMotions, oneMotion, posed;
 import engine.apps.studio.screen : barsOf, bindingsOf, FontMaker, hudOf, loadPictures, looksOf, macrosOf;
-import engine.apps.studio.scenery : loadBody, SceneryTables;
+import engine.apps.studio.scenery : loadBody, loadShadows, SceneryTables;
 import engine.apps.studio.shapes : forge;
 import engine.apps.studio.sound : soundsOf, speakerOf, toWav;
 import engine.apps.studio.tables : visualsOf, barOf, LookTables, spellNamesIn;
@@ -22,6 +22,7 @@ import engine.audio.mixer : Mixer;
 import engine.assets.content : Content;
 import engine.assets.cooked : Meshes;
 import engine.client.view.motions : Motion;
+import engine.client.view.shadows : ShadowBody;
 import engine.client.view.channel : holdAt;
 import engine.client.view.stage : AimMarker, Stage;
 import engine.core.input : InputEvent, Key;
@@ -102,6 +103,7 @@ int main(string[] arguments)
     {
         const rules = new Rules(content.load!Tables);
         Side[] sides;
+        ShadowBody[] shadows;
         size_t ours = 1;
         Mind[] minds;                   // for everybody but the player, in the order of the units
         if (arena)
@@ -112,6 +114,7 @@ int main(string[] arguments)
             auto meshes = new Meshes(files);
             foreach (ref row; scene.bodies)
                 sides ~= Side(loadBody(renderer, meshes, looks.motions, row, scene.heldItems, looks.bodyChanges), row.class_, barOf(looks, row.class_), row.look, row.stance);
+            shadows = loadShadows(renderer, meshes, looks.motions, looks.shadows);
             foreach (ref row; looks.outfits)
             {
                 if (sides.any!(side => side.class_ == row.class_))
@@ -212,6 +215,7 @@ int main(string[] arguments)
                 () => new Stage(looks.weaponMotions, looks.spellMotions, looks.bodyStrains), looksOf(looks), hud, looks.marks[0].picture,
                 soundsOf(looks), speaker, online, visualsOf(looks), shakeScale(), minds, ours);
             fight.tell = (line) => writeln(line);
+            fight.play.shadows.bodies = shadows;
             if (!connected)
                 fight.reread = () => new Rules((arena ? Content.chosen(".") : Content.named(".")).load!Tables);
             writefln("loaded in %.2f seconds", clock.seconds);

@@ -5,10 +5,10 @@ layout(location = 2) in vec2 uv;
 layout(location = 3) in vec4 row0;      // of the matrix to the world
 layout(location = 4) in vec4 row1;
 layout(location = 5) in vec4 row2;
-layout(location = 6) in vec4 look;      // unlit + 2 white + 4 veiled + 8 of a person + 16 shines, no fog, least alpha, number of the first bone or -1
+layout(location = 6) in vec4 look;      // unlit + 2 white + 4 veiled + 8 of a person + 16 shines + 32 of a shade, no fog, least alpha, number of the first bone or -1
 layout(location = 7) in uvec4 bones;
 layout(location = 8) in vec4 weights;
-layout(location = 9) in vec4 echo;      // colour, and how much is left of it
+layout(location = 9) in vec4 echo;      // colour, and how much is left of it. Of a shade: colour, and how thick it is
 
 layout(std430, binding = 1) readonly buffer Bones
 {
@@ -23,6 +23,7 @@ flat out vec4 looks;
 flat out float veiled;
 flat out float person;
 flat out vec4 left;
+flat out vec4 shade;
 flat out float shines;
 
 // As if it were so many yards further from the eye, and yet at the same place of the picture.
@@ -57,15 +58,18 @@ void main()
     direction = vec3(dot(row0.xyz, n), dot(row1.xyz, n), dot(row2.xyz, n));
     at = uv;
     looks = look;
-    shines = step(15.5, look.x);
+    float shaded = step(31.5, look.x);
+    looks.x -= 32.0 * shaded;
+    shines = step(15.5, looks.x);
     looks.x -= 16.0 * shines;
     person = step(7.5, looks.x);
     looks.x -= 8.0 * person;
     veiled = step(3.5, looks.x);
     looks.x -= 4.0 * veiled;
-    left = echo;
+    left = echo * (1.0 - shaded);
+    shade = echo * shaded;
     gl_Position = projection * vec4(movedByCut(place, person), 1.0);
-    if (echo.w > 0.0)
+    if (left.w > 0.0)
         sink(place, 0.3);              // ours. Whoever left it stands in front of it
 #ifdef INK
     // What has no skeleton can say there which way its outline goes, so that it stays closed at sharp edges.

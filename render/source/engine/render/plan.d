@@ -22,6 +22,7 @@ struct Batch
     uint part;
     Material material;
     uint first, count;              /// in Plan.order
+    bool shade;                     /// drawn after everything solid, and seen through
 }
 
 /// The half spaces whose common part is what the camera sees. Not cut off near or far.
@@ -114,8 +115,12 @@ struct Plan
             AssetId picture;
             if (!pictureOf(shape, instance, part.material.texture, picture))
                 continue;
+            const shade = instance.shade.w > 0;
+            if (shade && part.material.blend > Blend.cutout)
+                continue;
             Item item;
             item.batch = Batch(instance.model, picture, cast(uint) i, part.material);
+            item.batch.shade = shade;
             item.instance = number;
             if (part.material.blend > Blend.cutout)
                 item.distance = lengthSquared(centre - eye);
@@ -133,7 +138,7 @@ struct Plan
             const solid = item.batch.material.blend <= Blend.cutout;
             if (!solid)
                 return [1, 0, 0, 0, 0];
-            return [0, item.batch.material.blend, item.batch.model.value, item.batch.part, item.batch.picture.value];
+            return [0, item.batch.shade << 8 | item.batch.material.blend, item.batch.model.value, item.batch.part, item.batch.picture.value];
         }
         items.sort!((ref a, ref b) {
             const x = key(a), y = key(b);
@@ -148,7 +153,7 @@ struct Plan
 
 private bool isSame(const Batch a, const Batch b) pure nothrow @nogc @safe
 {
-    return a.model == b.model && a.part == b.part && a.picture == b.picture;
+    return a.model == b.model && a.part == b.part && a.picture == b.picture && a.shade == b.shade;
 }
 
 private bool has(const(ushort)[] shapes, ushort shape) pure nothrow @nogc @safe
@@ -180,6 +185,7 @@ private bool pictureOf(const ref Shape shape, const ref Instance instance, uint 
 version (unittest)
 {
     import engine.scene.frame : Camera, Fill;
+    import std.algorithm : count;
 
     private Material blended(Blend blend, ushort texture)
     {
@@ -219,6 +225,14 @@ unittest // props are drawn together, chosen shapes and filled textures only whe
     // two trees one behind the other share a draw, but the farther one comes first
     assert(plan.batches[3].material.blend == Blend.alpha && plan.batches[3].count == 2);
     assert(plan.order[plan.batches[3].first .. $] == [2, 0]);
+
+    // What is only a shade is drawn on its own after all that is solid, without the parts that are seen through anyway
+    auto thin = at(1, 15);
+    thin.shade.w = 0.5f;
+    frame.instances ~= thin;
+    plan.make(frame, View(frame.camera.projection(1)), &find);
+    assert(plan.batches.length == 5 && plan.batches.count!(batch => batch.shade) == 1 && plan.batches[3].shade && plan.batches[3].count == 1 && plan.batches[0].count == 2);
+    frame.instances = frame.instances[0 .. $ - 1];
 
     // The tree ten yards behind the eye is not seen, but a cut that is open two yards can move it by twelve.
     frame.cut.open = 2;

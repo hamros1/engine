@@ -10,7 +10,9 @@ import engine.client.macros : Macros;
 import engine.client.macrouse : MacroUse;
 import engine.client.ending : Ending;
 import engine.client.targeting : candidatesOf, Targeting;
+import engine.client.view.finish : Finish;
 import engine.client.view.presentation : Presentation;
+import engine.client.view.shadows : Shadows;
 import engine.core.input : InputEvent, Key, MouseButton;
 import engine.core.time : ticksPerSecond;
 import engine.game.control : MoveInput;
@@ -47,6 +49,8 @@ final class Play
     private Command[] waiting;
     package TalentId[] wishes;      /// for every class, and the vow
     private Ending ending;
+    Finish finish;              /// the picture at the end of somebody great
+    Shadows shadows;            /// behind whoever has earned one
     private double clock = 0, clapped = -1;     /// seconds since the start, and when a button with a feint was last pressed
     private Clicking clicking;
     package bool wantsSeek;         /// the button was pressed to look for a match, or to stop that
@@ -93,6 +97,8 @@ final class Play
         bar = bars.of(unit.class_, unit.level, start, world.rules, macros);
         presentation.hud.beginMacros(unit.class_);
         ending = Ending.init;
+        finish.clear();
+        shadows.clear();
         presentation.hud.banner.clear();
         foreach (id; wishes)
             give(ChooseTalent(id));
@@ -115,6 +121,8 @@ final class Play
         actions.hear(event);
         this.canStop = canStop;
         unused = false;
+        if (finish.takes(event))
+            return true;
         if (presentation.hud.menuTakes(event, actions.chordOf(event)))
             return true;
         if (clicking.takes(event))
@@ -343,6 +351,8 @@ final class Play
     {
         presentation.describe(event, targeting.target, targeting.focus);
         ending.heard(world, own, presentation.looks, event);
+        finish.heard(world, presentation, event);
+        shadows.heard(event);
         event.match!(
             (const CastFailed failed) {
                 if (failed.caster == own)
@@ -367,7 +377,9 @@ final class Play
         clock += seconds;
         presentation.observe(actions.controls, facing);
         ending.observe(world, own, presentation, seconds);
+        finish.advance(world, own, presentation, seconds);
         foreach (ref result; presentation.advance(seconds))
             notices ~= Notice(result);
+        shadows.advance(world, own, presentation, seconds);
     }
 }

@@ -13,6 +13,6 @@ void inked(vec3 normal)
     if (look.w >= 0.0)
     {
         // All ours, in yards. Far away the ink of each lock of hair would cover the face. So it sinks behind what is just behind it, and the outline of the whole stays.
-        sink(place, 0.14 * clamp((gl_Position.w - 5.0) / 10.0, 0.0, 1.0) + (echo.w > 0.0 ? 0.3 : 0.0));
+        sink(place, 0.14 * clamp((gl_Position.w - 5.0) / 10.0, 0.0, 1.0) + (left.w > 0.0 ? 0.3 : 0.0));
     }
 }

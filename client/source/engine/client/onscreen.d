@@ -45,6 +45,7 @@ package void arrange(Online online, Play play, const(Side)[] outfits, bool enter
         if (focus && !play.targeting.focus)
             play.presentation.focused();
         play.presentation.arrange(play.own, sides, moves);
+        play.shadows.arrange(moves);
     }
     else
     {
