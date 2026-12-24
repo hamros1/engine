@@ -95,7 +95,7 @@ final class Whereabouts
             if (!person.loading)
             {
                 presence.arrive(person.account, person.where ? person.where.row.area.map.value : 0);
-                parties.arrive(person.account);
+                parties.arrive(person.account, person.where ? person.where.number.area : 0);
             }
         parties.report(&newsOf);
         foreach (ref letter; presence.take)
@@ -289,16 +289,16 @@ final class Whereabouts
     {
         if (person.goal || !person.where || person.where.row.kind.ends)
             return;                 // they pressed it on their way to a match
-        stopSeeking(person);
         const members = parties.membersOf(person.account);
         if (members.length && !parties.leads(person.account))
             return presence.notify(person.account, SocialResult.notLeader);
+        stopSeeking(person);
         Person[] together = members.length ? null : [person];
         foreach (account; members)
         {
             auto found = account in people;
             if (!found || !found.session || found.loading || found.goal || !found.where || found.where.row.kind.ends)
-                return presence.notify(person.account, SocialResult.memberAway, presence.nameOf(account));
+                return presence.notify(person.account, SocialResult.memberAway, parties.nameOf(person.account, account));
             together ~= *found;
         }
         if (queue.add(together, now))

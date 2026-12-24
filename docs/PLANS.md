@@ -2098,10 +2098,10 @@ Read for it: `GroupHandler.cpp` of Trinity, AzerothCore, CMaNGOS and VMaNGOS, wh
 
 ### What you can do
 
-- **Invite** somebody: `/invite` and a name, or the button beside a friend. They get a strip at the top with **Yes** and **No**, and 60 s to answer. No answer is a no. After a no you can ask the same person again in 10 s (ours).
+- **Invite** somebody: `/invite` and a name, or the button beside a friend. They get a strip at the top with **Yes** and **No**, and 60 s to answer. No answer is a no. After a no nobody in the party can ask the same person again for 10 s (ours).
 - **A party has up to five.** The one who invited first leads it. Only the leader invites, removes, and looks for a match.
 - **At the left** stand the others of your party: name and health wherever they are, and the place when it is another one. In the same place their whole small frame, as in a match. F2 to F5 choose them.
-- **Fight together:** when the leader presses the button for a match, the whole party looks for one, always on the same side: alone 1 against 1, two 2 against 2, three 3 against 3, four and five 5 against 5. **Whoever finds nobody in 15 s fights computers,** and computers fill empty places on both sides. Everybody must be there and in no match. Anybody can press again to stop (ours).
+- **Fight together:** when the leader presses the button for a match, the whole party looks for one, always on the same side: alone 1 against 1, two 2 against 2, three 3 against 3, four and five 5 against 5. **Whoever finds nobody in 15 s fights computers,** and computers fill empty places on both sides. Whoever fills every place together begins at once, before anybody who still waits for more. Everybody must be there and in no match. Anybody can press again to stop (ours).
 - **The party stays** through matches and lost connections. It ends when only one is left. If the leader is away for 2 minutes, the next one leads. Whoever is away for 10 minutes is out (ours).
 
 | Written | Does |

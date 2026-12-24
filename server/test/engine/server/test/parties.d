@@ -113,6 +113,71 @@ unittest // Asked, a no, too early, a yes. Everybody has the same list, and know
     assert(t.guests[0].results == [SocialResult.notPlaying, SocialResult.yourself, SocialResult.notMember] && t.guests[2].results == [SocialResult.noParty]);
 }
 
+unittest // No answer is a no: 61 s later nobody asks any more, and not again within 10 s, also not by another who leads the same party by then
+{
+    auto t = Village(3);
+    t.join(1, 0);
+    t.wish(0, PartyAct.invite, "Carl");
+    t.run(61);
+    t.guests[0].results;
+    t.wish(0, PartyAct.lead, "Bodil");
+    t.guests[1].results;
+    t.wish(1, PartyAct.invite, "Carl");
+    assert(t.guests[1].results == [SocialResult.saidNo]);
+    t.run(10);
+    t.wish(1, PartyAct.invite, "Carl");
+    assert(t.guests[1].results == [SocialResult.invited]);
+    t.wish(1, PartyAct.lead, "Anna");                       // takes the question back, and that is no way to ask more often
+    t.guests[0].results;
+    t.wish(0, PartyAct.invite, "Carl");
+    assert(t.guests[0].results == [SocialResult.saidNo] && !t.guests[2].questions.length);
+}
+
+unittest // Two of three, and all of three, close their lines in the same step: after 10 minutes the party is gone and nothing else
+{
+    foreach (stays; [1, 0])
+    {
+        auto t = Village(4);
+        t.join(1, 0);
+        t.join(2, 0);
+        foreach (i; stays .. 3)
+            t.guests[i].send(Goodbye(GoodbyeReason.leaving));
+        t.guests = t.guests[0 .. stays] ~ t.guests[3 .. $];
+        t.run(601);
+        assert(!t.guests[0].party.members.length && t.guests[0].units.length);
+    }
+}
+
+unittest // The leader seeks when a friend has been gone for 2 s and for 100 s, when nothing else in the server knows them any more
+{
+    foreach (gone; [2, 100])
+    {
+        auto t = Village(2);
+        t.join(1, 0);
+        t.guests[1].send(Goodbye(GoodbyeReason.leaving));
+        t.guests = t.guests[0 .. 1];
+        t.run(gone);
+        t.guests[0].notices = null;
+        t.guests[0].send(SeekMatch(true));
+        t.run(0.1);
+        assert(t.guests[0].notices == [SocialNotice(SocialResult.memberAway, "Bodil")]);
+    }
+}
+
+unittest // Whoever joins while two seek ends the search, so nobody is left behind. A member who presses changes nothing
+{
+    auto t = Village(3);
+    t.join(1, 0);
+    t.guests[0].send(SeekMatch(true));
+    t.run(0.1);
+    t.guests[1].send(SeekMatch(true));
+    t.run(0.1);
+    assert(t.guests[0].seeks == SeekState(true, 2) && t.guests[1].seeks.on);
+    t.join(2, 0);
+    foreach (ref guest; t.guests)
+        assert(!guest.seeks.on);
+}
+
 unittest // An answer after 59 s counts, and after 61 s nobody asks any more
 {
     foreach (late; [false, true])
@@ -178,6 +243,24 @@ unittest // The leader's line is lost: 119 s later they still lead, after 121 s 
 
 unittest // Words for the party are heard by them alone, also from another place, but not from somebody whom one ignores
 {
+    {
+        auto t = Village(3, true);
+        t.join(1, 0);
+        t.guests[2].send(SeekMatch(true));
+        t.run(17);                                          // Carl fights a computer
+        assert(t.guests[2].area.matchId != t.guests[0].area.matchId);
+        t.wish(0, PartyAct.invite, "Carl");
+        t.guests[2].send(AnswerQuestion(t.guests[2].questions[0].number, true));
+        t.run(0.1);
+        t.guests[2].send(Speak(SpeakKind.party, null, "hier"));
+        t.run(0.1);
+        assert(t.guests[0].heard == [Spoken(SpokenKind.party, 0, "Carl", "hier")] && t.guests[1].heard.length == 1);
+        t.guests[0].send(Relate(Wish.ignore, "Carl"));
+        t.run(1);
+        t.guests[2].send(Speak(SpeakKind.party, null, "noch da?"));
+        t.run(0.1);
+        assert(t.guests[0].heard.length == 1 && t.guests[1].heard.length == 2);
+    }
     auto t = Village(3);
     t.guests[2].send(Speak(SpeakKind.party, null, "hallå?"));
     t.run(0.1);
