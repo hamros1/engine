@@ -221,7 +221,7 @@ struct PlateView
     ubyte level;
     Vec4 levelColour, healthColour;
     int health, maxHealth;
-    bool isTarget;
+    bool isTarget, hostile;
     CastView cast_;
     AuraView important;
 }

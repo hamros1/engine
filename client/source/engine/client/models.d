@@ -360,6 +360,7 @@ final class Models
         const whole = viewOf(world, unit, viewer);
         PlateView plate = {unit: unit.id.value, name: whole.name, level: unit.level, health: whole.health, maxHealth: whole.maxHealth};
         plate.isTarget = unit.id == target;
+        plate.hostile = whole.hostile;
         plate.cast_ = whole.cast_;
         plate.important = whole.important;
         plate.healthColour = plateColours[!whole.hostile];

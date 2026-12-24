@@ -240,6 +240,7 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.looks` | The rows that give the game's things a title, a picture and an importance |
 | `client.control`, `client.controlmarks` | The most important aura or lock on somebody, shown large, how much shorter the next stun or root is, and the cooldowns of whoever shows them |
 | `client.plates` | Plates over the heads, with casts |
+| `client.pointers` | Arrows at the rim of the view to enemies outside the picture. They know what the plates know |
 | `client.recap`, `client.recapwindow` | What the player saw in the last ten seconds, and the window that says so at the end |
 | `client.banner`, `client.ending` | Words across the whole screen; the count before a match, and what is shown when after its end |
 | `client.places` | Where the player keeps the large parts of the interface (`local/places.txt`) |
@@ -256,7 +257,7 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 | `client.windows` | The windows for what one does with others, which the HUD finds, presses, shows, draws and closes as one |
 | `client.tooltips` | Checks the text rows at load and resolves the hovered button or aura into a `TooltipView` from read-only rules and state |
 | `client.otherframe`, `client.castbar` | The frame, cast bar and auras of somebody else. The target and the focus are the same struct |
-| `client.errorlines` | Owns the HUD's short-lived errors, their order, repeat and fade |
+| `client.errorlines` | Owns the HUD's one short-lived error and its fade |
 | `client.auras`, `client.tooltipbox` | Arrange the icons and the bottom-right tooltip, lifting it above the bar on overlap. Hit test the final rectangles only with the pointer inside the focused window. Wrapping belongs to `ui` |
 | `client.sounds`, `client.speaker` | `GameEvent` and moments of the animation to a list of sounds; plays that list through `audio` |
 | `client.cache` | Names and other player-made data, asked for once |

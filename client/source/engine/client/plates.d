@@ -2,11 +2,13 @@
 module engine.client.plates;
 
 import engine.client.controlmarks : BigEffect;
+import engine.client.pointers : Pointer, pointersOf, showPointers = drawPointers;
 import engine.core.math : Mat4, Vec2, Vec3, Vec4;
+import engine.scene.flat : FlatVertex;
 import engine.scene.frame : AssetId;
 import engine.ui.scale : pixelsInWorld;
 import engine.ui.ui : Ui, WidgetId;
-import engine.uimodel.views : CastEnd, CastView, PlateView;
+import engine.uimodel.views : CastEnd, CastView, PlateView, ScreenView;
 import std.algorithm : clamp, max;
 import std.conv : text;
 import std.math : abs;
@@ -33,11 +35,13 @@ package struct Plates
     private PlateState[uint] states;        /// by unit
     private const(PlateView)[] views;
     private bool hasTarget;
+    private Pointer[] pointers;
 
     void clear()
     {
         states = null;
         views = null;
+        pointers = null;
     }
 
     /// A cast is done, and its bar lights up.
@@ -57,18 +61,25 @@ package struct Plates
         states = kept;
     }
 
-    void follow(const PlateView[] plates, bool hasTarget, float seconds)
+    void follow(const ref ScreenView screen, float seconds)
     {
-        views = plates;
-        this.hasTarget = hasTarget;
+        views = screen.plates;
+        hasTarget = screen.hasTarget;
+        pointers = pointersOf(screen);
         PlateState[uint] now;
-        foreach (ref plate; plates)
+        foreach (ref plate; views)
         {
             auto state = states.get(plate.unit, PlateState(plate.health));
             state.pass(plate, seconds);
             now[plate.unit] = state;
         }
         states = now;
+    }
+
+    /// Those who are not in the picture are pointed at.
+    void drawPointers(ref FlatVertex[] paint, const Mat4 projection, Vec2 window, scope Vec3 delegate(uint unit) nameOf) const
+    {
+        showPointers(paint, pointers, projection, window, nameOf);
     }
 
     /// The farthest lies undermost and the target on top.

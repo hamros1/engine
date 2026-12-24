@@ -367,23 +367,23 @@ screen = sides
 name = root
 kind = frame
 strata = background
-size = 680, 290
+size = 560, 170
 point = center
-offset = 0, -60
+offset = 0, -110
 text = Sides
 
 [sides_left]
 screen = sides
 name = left
 kind = frame
-size = 220, 290
+size = 130, 170
 point = left
 
 [sides_right]
 screen = sides
 name = right
 kind = frame
-size = 220, 290
+size = 130, 170
 point = right
 
 [actionBar_root]
@@ -748,22 +748,6 @@ name = line1
 kind = text
 point = top
 offset = 0, 0
-style = error
-
-[errors_line2]
-screen = errors
-name = line2
-kind = text
-point = top
-offset = 0, -18
-style = error
-
-[errors_line3]
-screen = errors
-name = line3
-kind = text
-point = top
-offset = 0, -36
 style = error
 
 [plate_root]
@@ -1970,7 +1954,7 @@ hidden = true
 clickable = true
 size = 170, 26
 point = bottom
-offset = 0, 150
+offset = 426, 180
 
 [talentCall_edge]
 screen = talentCall

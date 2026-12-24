@@ -1,54 +1,38 @@
-/// Short-lived errors. The widgets survive a rematch, their messages do not.
+/// The last error, for a moment. The widget survives a rematch, its message does not.
 module engine.client.errorlines;
 
 import engine.ui.ui : Ui, WidgetId;
 import std.algorithm : max, min;
-import std.conv : text;
 
 package struct ErrorLines
 {
-    private struct Message
-    {
-        string line;
-        float left = 0;
-    }
-    private WidgetId[3] lines;
-    private Message[lines.length] messages; // newest first
+    private WidgetId line;
+    private string message;
+    private float left = 0;
 
     this(Ui ui)
     {
-        const root = ui.create("errors");
-        foreach (i, ref line; lines)
-            line = ui.part(root, text("line", i + 1));
+        line = ui.part(ui.create("errors"), "line1");
     }
 
     void clear()
     {
-        messages[] = Message.init;
+        left = 0;
     }
 
-    void add(string line)
+    /// A new one takes the place of the last.
+    void add(string message)
     {
-        enum float seconds = 5; // ours
-        foreach (ref one; messages)
-            if (one.line == line && one.left > 0)
-            {
-                one.left = seconds; // repeat without filling the screen
-                return;
-            }
-        foreach_reverse (i; 1 .. messages.length)
-            messages[i] = messages[i - 1];
-        messages[0] = Message(line, seconds);
+        enum float seconds = 2; // ours
+        this.message = message;
+        left = seconds;
     }
 
     void show(Ui ui, float seconds)
     {
-        foreach (i, ref one; messages)
-        {
-            one.left = max(0, one.left - seconds);
-            ui[lines[i]].shown = one.left > 0;
-            ui[lines[i]].text = one.line;
-            ui[lines[i]].alpha = min(1, one.left); // ours, the last second fades
-        }
+        left = max(0, left - seconds);
+        ui[line].shown = left > 0;
+        ui[line].text = message;
+        ui[line].alpha = min(1, left); // ours, the last second fades
     }
 }

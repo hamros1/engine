@@ -382,8 +382,6 @@ final class Presentation
         if (result.target == own)
         {
             hud.struck(what, critical);
-            if (percent >= 3.5f)
-                hud.number(headOf(own), what, "error", percent, critical);
         }
         else if (result.source == own)
             hud.number(headOf(result.target), what, isNumber && result.spell ? "spellDamage" : "white", percent, critical);

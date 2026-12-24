@@ -405,7 +405,7 @@ final class Hud
         ui[combo].shown = view.comboPoints > 0;
         foreach (i; 1 .. 6)
             ui[ui.part(combo, text("light", i))].shown = i <= view.comboPoints;
-        plates.follow(view.plates, view.hasTarget, seconds);
+        plates.follow(view, seconds);
         rings.show(view.rings, view.hunted, seconds);
         boss.show(ui, view.boss, seconds, colour("hostile"));
         ownEffect.show(ui, view.player.important);
@@ -464,6 +464,7 @@ final class Hud
         flying.assumeSafeAppend;
         drawNames(flying, names, projection, window, nameOf);
         sides.draw(ui, flying, unquiet);
+        plates.drawPointers(flying, projection, window, nameOf);
         rings.draw(flying, projection, window, nameOf, boss.foot(ui), unquiet);
         foreach (ref one; numbers)
             one.find(projection, window, numbers, boss.foot(ui));

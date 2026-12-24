@@ -262,9 +262,12 @@ Full, the teeth meet in the middle, the ring shakes, and spikes of its colour st
 **The boss bar** (`client.bossbar`) lies across the top: the same bar that breaks, a notch where a phase begins, and the ring at its left end.
 
 **Numbers of blows** (`lettering.d`, `worldtext.d`): our own, drawn by code, without a font or a picture. Each digit is a few strokes of a broad brush, drawn anew twelve times a second.
-The share of all health that a blow takes is its force, and 14 percent is the most. Force decides the size (2.1 to 7.1 percent of the window's diagonal, a critical hit 1.2 times that), the time (0.8 to 1.5 s), how red it is, and how hard it lands.
-Up to 4 percent: flicked aside, and thins away. From 4: digits stamped one after the other over a jagged star, and cut in two at the end. From 10, and for the blow that kills: it shatters. What you take yourself flies up in red from 3.5 percent on.
+The share of all health that a blow takes is its force, and 14 percent is the most. Force decides the size (1.5 to 3.2 percent of the window's diagonal, a critical hit 1.2 times that), the time (0.6 to 1 s), how red it is, and how hard it lands.
+Up to 4 percent: flicked aside, and thins away. From 4: digits stamped one after the other over a jagged star, and cut in two at the end. From 10, and for the blow that kills: it shatters. What you take yourself stands only on your frame.
 Nothing ever fades. With `local/shake.txt` at 0 there is no star, and the numbers neither shake nor flicker. The star reaches at most a quarter of the diagonal to each side, and an eighth up and down. The user asked for it on 22 December 2026; all numbers are ours.
+
+**The middle belongs to the fight** (the user, 24 December 2026: text and interface covered it, and nobody could see where the opponents were). The camera starts 9 yards away. Pictures beside the body are 170 high, there is one error line for 2 s, and
+the call to choose a talent stands over the target's frame. An enemy outside the picture gets a red arrow at its rim, the target a larger one (`client.pointers`). It knows what the plates know: nobody in stealth, but whoever is behind a wall.
 
 **Its arms are its weapons:** as a whip or a drill both forearms are drawn as one, instead of the blades (`lash` and `drill` in `kit_effects`, `client.view.limbs`). The whip drags on the ground and curls, with knuckles of bone. The drill turns. Both have the black edge of everything solid.
 The melee's weapons are two long blades that grow out of the forearms (`forearm` in `held_items`: the mesh lies along the arm, from the elbow on, and moves with it). It holds nothing.
