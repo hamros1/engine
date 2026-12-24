@@ -5,8 +5,9 @@ import engine.game.mind : Mind;
 import engine.core.math : length, Vec3;
 import engine.core.random : Random;
 import engine.core.time : fromMs, Tick;
+import engine.game.auras : hasAura;
 import engine.game.cast_ : whyNot;
-import engine.game.defs : SpellFlag, SpellId;
+import engine.game.defs : AuraKind, SpellFlag, SpellId;
 import engine.game.events : CastFailure;
 import engine.game.forms : current;
 import engine.game.space : canSee, distance, inMeleeReach, isClear, mayAttack;
@@ -64,11 +65,13 @@ struct Partner
         UnitId near;
         float gap = float.infinity;
         foreach (ref other; world.units)
-            if (mayAttack(*unit, other) && canSee(world, *unit, other) && distance(*unit, other) < gap && !(aim == Aim.others && other.id == ward))
+            if (mayAttack(*unit, other) && canSee(world, *unit, other) && distance(*unit, other) < gap && !(aim == Aim.others && other.id == ward) && !hasAura(world, other, AuraKind.lost))
             {
                 near = other.id;
                 gap = distance(*unit, other);
             }
+        if (near && enemy && hasAura(world, world.unit(enemy), AuraKind.lost))      // nobody wakes whoever sleeps while somebody else is awake
+            enemy = near;
         if (aim == Aim.others && enemy == ward && near)
             enemy = near;
         if ((aim == Aim.ward || aim == Aim.others && !near) && world.exists(ward) && mayAttack(*unit, world.unit(ward)) && canSee(world, *unit, world.unit(ward)))

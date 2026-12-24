@@ -9,18 +9,20 @@ import engine.core.time : fromMs, Ticks, ticksPerSecond;
 import engine.game.auras : hasAura;
 import engine.game.cast_ : cooldownEnds, whyNot;
 import engine.game.control : Button, MoveInput, moveOf;
+import engine.game.controlling : elsewhere, wakes;
 import engine.game.defs : AuraKind, ClassDef, ClassId, DisplaceDirection, EffectKind, SpellDef, SpellFlag, SpellId, Stat;
 import engine.game.events : CastFailure;
 import engine.game.forms : baseOf, buttonsOf, current, isLit, isStandIn;
 import engine.game.rounds : isBreak;
 import engine.game.rules : isSteered, Rules;
 import engine.game.channel : heldBy;
+import engine.game.helpless : isHelpless;
 import engine.game.hit : isOpen;
 import engine.game.marks : marksOn;
 import engine.game.mind : Mind;
 import engine.game.sight : isSmoked;
 import engine.game.space : canSee, distance, limitsOf, mayAttack, mayHelp;
-import engine.game.step : Command, StopCasting, UseSpell;
+import engine.game.step : Command, StopAttack, StopCasting, UseSpell;
 import engine.game.unit : Unit, UnitId;
 import engine.game.world : World;
 import std.algorithm : any, canFind, filter, max, min;
@@ -166,7 +168,7 @@ final class Practice : Mind
         MoveInput dance(SpellId spell) => frozen ? still(facing) : kite(world, unit, spell, seen.position, facing, gap);
         if (unit.isCasting)
         {
-            if (quiet)
+            if (quiet || wakes(world, unit, unit.cast_.target, unit.cast_.spell))
                 return press(self, still(facing), StopCasting(unit.cast_.request));
             // What is held lands while the enemy is still open
             if (unit.cast_.ripe.number && unit.cast_.ripe <= world.now && seen.open)
@@ -183,6 +185,14 @@ final class Practice : Mind
         auto movement = frozen ? still(facing) : walk(world, unit, seen, facing, gap);
         if (quiet)
             return steer(self, movement);
+        if (unit.attacking && hasAura(world, world.unit(unit.attacking), AuraKind.lost))
+            return press(self, movement, StopAttack());
+        UnitId aside_;
+        if (const spell = seen.weakestPercent < 50 && row.heals ? SpellId.init : elsewhere(world, unit, enemy, row.reactMs, aside_))    // ours: healing comes first
+        {
+            const way = world.unit(aside_).body_.position - unit.body_.position, look = still(cast(float) atan2(way.y, way.x));
+            return whyNot(world, unit, spell, aside_, false) == CastFailure.none ? press(self, look, UseSpell(spell, aside_, ++request)) : steer(self, look);
+        }
         enum float stride = 1;          // ours, yards
         if (isDangerous(world, unit, row.reactMs, unit.body_.position + Vec3(cos(movement.facing), sin(movement.facing), 0) * stride) && movement.buttons.has(Button.forward))
             movement = still(facing);   // it waits at the edge
@@ -276,7 +286,7 @@ final class Practice : Mind
     /// Notes this step and returns the one that has reached the mind by now.
     private Seen remember(const World world, const ref Unit unit, const ref Unit target)
     {
-        Seen now = {hurt: unit.health * 100L <= unit.stat(Stat.maxHealth) * row.hurtPercent, stunned: hasAura(world, unit, AuraKind.stun),
+        Seen now = {hurt: unit.health * 100L <= unit.stat(Stat.maxHealth) * row.hurtPercent, stunned: isHelpless(world, unit),
             slowed: hasAura(world, unit, AuraKind.speedDown) || hasAura(world, unit, AuraKind.root)};
         const power = world.rules.class_(unit.class_).power;
         now.hot = unit.powers[power].whole * 5 >= world.maximumOf(unit, power) * 3;
@@ -360,11 +370,11 @@ final class Practice : Mind
         const ref PracticeMoveDef move, SpellId baseSpell, float gap, bool answers) const
     {
         const close = gap <= world.rules.combat.meleeReachMin;
-        if (!suitsRing(world.rules, seen.ring, seen.open, move.spell) || isTooSoon(world, unit, world.unit(enemy), move.spell))
+        if (wakes(world, unit, enemy, move.spell) || !suitsRing(world.rules, seen.ring, seen.open, move.spell) || isTooSoon(world, unit, world.unit(enemy), move.spell))
             return false;
         Vec3 left;
         if (leftBehind(world, unit, move.spell, left))      // go back when it helps
-            return seen.stunned && hasAura(world, unit, AuraKind.stun) || seen.hurt && length(left - unit.body_.position) > 8;     // ours, yards
+            return seen.stunned && isHelpless(world, unit) || seen.hurt && length(left - unit.body_.position) > 8;     // ours, yards
         final switch (move.when)
         {
             case When.enemyCasts:   // a counter lasts only so long
@@ -394,7 +404,7 @@ final class Practice : Mind
             case When.lit: return isLit(world, unit, move.spell) && gap <= reachOf(world.rules, move.spell);
             case When.changed: return move.spell != baseSpell && gap <= reachOf(world.rules, move.spell);
             case When.betweenSetups: return nextStun(world, unit) > fromMs(world.rules.spell(move.spell).cooldownMs) && gap <= reachOf(world.rules, move.spell);
-            case When.stunned: return seen.stunned && hasAura(world, unit, AuraKind.stun);
+            case When.stunned: return seen.stunned && isHelpless(world, unit);
             case When.ready:        // not again while the last one still works
                 return !world.unit(enemy).auras.any!(aura => aura.caster == unit.id && aura.spell == move.spell)
                     && !(move.spell != baseSpell && unit.auras.any!(aura => aura.caster == unit.id && aura.spell == baseSpell))     // what the button gave would end
