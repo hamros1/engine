@@ -2,7 +2,7 @@
 module engine.server.characters;
 
 public import engine.server.characters.records;
-public import engine.server.characters.relations : Bond, Known, Tie;
+public import engine.server.characters.relations : became, Bond, Known, Tie;
 public import engine.server.characters.saving : SavingDef, SavingTables, Storage;
 
 import engine.core.log : Log;
@@ -37,15 +37,24 @@ final class Characters
     static struct Related
     {
         ulong account;
+        string by;                  /// their name
         string name;                /// as they wrote it, if there is nobody
-        SocialResult result;
+        SocialResult result;        /// cannotSave: it was refused
         Known other;
+        Tie before;
+    }
+
+    static struct Reported
+    {
+        ulong account, other;
+        bool isSaved;
     }
 
     private static struct Open
     {
         Request request;
         double since;
+        string by;                  /// the name of whoever wishes it
     }
 
     private Records records;
@@ -59,6 +68,7 @@ final class Characters
     private ulong[] away;           /// accounts
     private New[] made_;
     private Related[] related_;
+    private Reported[] reported_;
     private uint run_;
     private Online[ulong] online;
 
@@ -192,6 +202,12 @@ final class Characters
         return related_;
     }
 
+    /// Reports that were answered, likewise.
+    const(Reported)[] reported() const
+    {
+        return reported_;
+    }
+
     /// They are gone, and an answer that is still on its way finds nobody.
     void forget(ulong account)
     {
@@ -234,6 +250,7 @@ final class Characters
         away = null;
         made_ = null;
         related_ = null;
+        reported_ = null;
         ulong[] here;
         Answer answer;
         while (records.next(answer))
@@ -241,6 +258,7 @@ final class Characters
             const place = open_.countUntil!(one => one.request.number == answer.request.number);
             if (place < 0)
                 continue;           // it has come before
+            const by = open_[place].by;
             open_ = place ? open_.remove(place) : open_[1 .. $];
             if (answer.fault.length)
             {
@@ -275,10 +293,12 @@ final class Characters
                     made_ ~= New(account, answer.made);
                 break;
             case Request.Kind.play:
+                break;
             case Request.Kind.report:
+                reported_ ~= Reported(answer.request.account, answer.request.other, true);
                 break;
             case Request.Kind.relate:
-                related(answer);
+                related(answer, by);
                 break;
             case Request.Kind.swear:
                 vowSaved(answer.request.account);
@@ -297,11 +317,18 @@ final class Characters
     }
 
     /// Both of them know it from now on.
-    private void related(const ref Answer answer)
+    private void related(const ref Answer answer, string by)
     {
         const account = answer.request.account;
         const other = answer.known.length ? answer.known[0] : Known.init;
-        related_ ~= Related(account, answer.request.name, answer.social, other);
+        // What was known until now, by either of them. If nobody is here nothing is new to anybody
+        Tie before = other.tie;
+        if (auto one = other.account in online)
+            before = one.others.get(account, Known.init).tie.turned;
+        if (auto one = account in online)
+            before = one.others.get(other.account, Known.init).tie;
+        const isNew = other.account && before != other.tie;
+        related_ ~= Related(account, by, answer.request.name, isNew ? became(answer.request.wish, other.tie) : answer.social, other, before);
         void keep(ulong whose, Known one)
         {
             if (auto found = whose in online)
@@ -315,8 +342,7 @@ final class Characters
         if (!other.account)
             return;
         keep(account, other);
-        if (auto found = account in online)
-            keep(other.account, Known(account, found.character.name, other.tie.turned));
+        keep(other.account, Known(account, by, other.tie.turned));
     }
 
     /// Saving does not work. Whoever is in memory need not wait for it, and nobody else waits.
@@ -342,6 +368,10 @@ final class Characters
         log.error!"the database refused request %s, %s: %s"(request.number, request.kind == Request.Kind.run ? "a number for this start" : request.kind == Request.Kind.look ? text("who account ", request.account, " is") : lossOf(*request), answer.fault);
         if (request.kind == Request.Kind.run)
             throw new StoreException(Trouble.refused, "there is no number for this start: " ~ answer.fault);
+        if (request.kind == Request.Kind.relate)
+            related_ ~= Related(request.account, null, request.name, SocialResult.cannotSave);
+        if (request.kind == Request.Kind.report)
+            reported_ ~= Reported(request.account, request.other);
         auto one = request.account in online;
         if (one && request.kind == Request.Kind.swear)
             one.saves = false;
@@ -360,7 +390,8 @@ final class Characters
     private ulong ask(Request request)
     {
         request.number = ++last;
-        open_ ~= Open(request, now);
+        const one = request.account in online;
+        open_ ~= Open(request, now, one ? one.character.name : null);
         records.ask(request);
         return request.number;
     }

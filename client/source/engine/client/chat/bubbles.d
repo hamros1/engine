@@ -6,8 +6,9 @@ import engine.core.math : Mat4, Vec2, Vec3, Vec4;
 import engine.protocol.social : SpokenKind;
 import engine.scene.flat : FlatVertex;
 import engine.ui.ui : Ui, WidgetId;
-import engine.ui.wrap : wrapText;
+import engine.ui.wrap : wrapLetters;
 import std.algorithm : clamp, countUntil, max, min, remove;
+import std.array : join;
 import std.math : ceil;
 
 /// How far away one still sees them, in yards. 625 is their square there.
@@ -15,7 +16,7 @@ enum float bubbleYards = 25;
 
 struct Bubbles
 {
-    private enum float fades = 0.25;
+    private enum float fades = 0.25;             // seconds. Ours
 
     private static struct Bubble
     {
@@ -25,6 +26,7 @@ struct Bubbles
         float age = 0, length = 0;
         Vec2 at;                    /// its foot on the screen, in pixels
         bool isSeen;
+        float width = 0;
     }
 
     private WidgetId[8] places;     /// more at once would hide the fight. Ours
@@ -54,6 +56,15 @@ struct Bubbles
         return null;
     }
 
+    /// In units of the interface, or 0.
+    float widthOf(uint unit) const
+    {
+        foreach (ref one; all)
+            if (one.unit == unit)
+                return one.width;
+        return 0;
+    }
+
     void clear()
     {
         all = null;
@@ -80,12 +91,13 @@ struct Bubbles
             const words = ui.part(place, "words");
             const font = &ui.fontOf(words);
             const most = ui[words].size.x * ui.unit;
-            const lines = wrapText(*font, all[i].text, most);
+            const lines = wrapLetters(*font, all[i].text, most);
             float width = 0;
             foreach (line; lines)
                 width = max(width, font.widthOf(line));
-            ui[place].size = Vec2(width / ui.unit + 30, lines.length * font.height / ui.unit + 18);
-            ui[words].text = all[i].text;
+            all[i].width = max(width / ui.unit + 30, 40);
+            ui[place].size = Vec2(all[i].width, lines.length * font.height / ui.unit + 18);
+            ui[words].text = lines.join("\n").idup;
             ui[words].colour = black;
             ui[place].alpha = alphaOf(all[i]);
         }

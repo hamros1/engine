@@ -18,5 +18,8 @@ create table reports (
     account bigint not null references players,
     other bigint not null references players,
     at timestamptz not null default now(),
-    lines text not null
+    lines text not null,
+    run integer not null,                                   -- with the request, the receipt: asked twice it is one report
+    request bigint not null,
+    unique (run, request)
 );

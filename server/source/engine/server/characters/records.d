@@ -53,7 +53,7 @@ struct Request
         swear,                      /// this vow from now on
         matchEnded,                 /// one more match played for everybody who took part. The receipt is the area and the account
         relate,                     /// a wish about whoever has this name. The second time it says that it is so already
-        report,                     /// lines of another account
+        report,                     /// lines of another account. The receipt is the number of this start and of the request
     }
 
     Kind kind;

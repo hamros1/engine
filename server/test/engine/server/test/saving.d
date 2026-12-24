@@ -14,7 +14,7 @@ import engine.server.test.ends : endOf;
 import engine.server.test.house;
 import engine.server.test.late : Late;
 import engine.server.test.support : mage, rogue, savingRow;
-import std.algorithm : canFind, count, filter, map;
+import std.algorithm : canFind, count, equal, filter, map;
 import std.array : array;
 import std.conv : text;
 
@@ -113,11 +113,30 @@ unittest // The database goes away while two are in the village. They play on, a
     pass(1);
     const home = one.area.matchId, unit = other.area.you;
     records.gone = true;
+    // eight wishes wait for one answer, and the ninth is not taken
+    foreach (_; 0 .. 9)
+    {
+        other.send(Relate(Wish.ask, "Erna"));
+        pass(0.5);
+    }
+    assert(other.notices.map!(told => told.result).equal([SocialResult.cannotSave]));
+    records.gone = false;
+    pass(0.5);
+    records.gone = true;
     auto third = house.login(3);
     pass(9.5, &third);
     assert(third.got(Opcode.welcome) && !third.got(Opcode.goodbye));
     pass(1, &third);
     assert(third.final_!Goodbye.reason == GoodbyeReason.noStorage && !third.got(Opcode.enterArea));
+
+    // no wish and no report is taken that could not be kept, and the lines are not forgotten
+    other.send(Speak(SpeakKind.say, null, "hej"));
+    pass(0.5);
+    one.notices = null;
+    one.send(Relate(Wish.ask, "Bo"));
+    one.send(Report("Bo"));
+    pass(0.5);
+    assert(one.notices.map!(told => told.result).equal([SocialResult.cannotSave, SocialResult.cannotSave]) && one.heard.length == 1);
 
     // in memory, so nobody has to be asked
     const heard = one.got(Opcode.snapshot);

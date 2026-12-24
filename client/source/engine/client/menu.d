@@ -134,6 +134,11 @@ final class Menu
         return down;
     }
 
+    bool changesKeys(Ui ui) const
+    {
+        return ui[keys].shown;
+    }
+
     private void cancel(Ui ui)
     {
         bindings.load(before);

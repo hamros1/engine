@@ -9,7 +9,7 @@ import engine.core.math : Vec2, Vec4;
 import engine.protocol.social;
 import engine.ui.defs : ColourId;
 import engine.ui.ui : Ui, WidgetId;
-import engine.ui.wrap : wrapText;
+import engine.ui.wrap : wrapLetters;
 import std.algorithm : clamp, max, min;
 import std.array : replace;
 import std.math : round;
@@ -164,7 +164,7 @@ final class ChatWindow
         {
             line.age += seconds;
             if (now != width || !line.wrapped.length)
-                line.wrapped = wrapText(*font, line.text, now);
+                line.wrapped = wrapLetters(*font, line.text, now);
             all += line.wrapped.length;
         }
         width = now;

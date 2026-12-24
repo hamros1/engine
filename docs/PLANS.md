@@ -2071,6 +2071,9 @@ The line remembers whether you said or whispered last, but not a yell.
 |---|---|---|
 | Longest line | 255 bytes | Trinity, and `letters` in ChatFrame.xml |
 | Friends, ignored | 50 each. Whom you ask counts among your friends (ours). At most 50 people can wait for your answer (ours) | SocialMgr.h |
+| Bubbles | 8 at once, fading for 0.25 s (both ours). A word that is wider than a line is broken between two letters | |
+| Asked again | Whoever is asked over and over by the same one reads of it once in 10 minutes. 8 wishes wait for their answer, a ninth is not taken (all ours) | |
+| Remembered for a report | The last 200 lines that each one heard (ours) | |
 | Too much | 10 lines with a second or less between each: 10 s of silence | World.cpp |
 | A line stays | 120 s, then fades for 3 s. 128 are kept | ChatFrame.xml, MessageFrameConstants.h |
 | Size | 430 wide | FloatingChatFrame.lua |
@@ -2079,14 +2082,14 @@ The line remembers whether you said or whispered last, but not a yell.
 ### Underneath
 
 - **`server.presence`** knows who is online and carries whispers, friends, ignoring, silence and reports. It never knows positions. Say and yell go through the area, which says who is near enough; presence then leaves out who ignores the speaker.
-- **Tables** (`0004_relations.sql`): `relations` (`account`, `other`, `kind`: `asks` 1, `friend` 2, `ignores` 3), friends in both directions, and `reports` (`account`, `other`, `at`, `lines`). One wish is one transaction.
+- **Tables** (`0004_relations.sql`): `relations` (`account`, `other`, `kind`: `asks` 1, `friend` 2, `ignores` 3), friends in both directions, and `reports` (`account`, `other`, `at`, `lines`, and `run` and `request` as the receipt, so that asking twice is one report). One wish is one transaction. A report is confirmed when it is saved.
 - **Messages:** `Speak`, `Relate` and `Report` to the server; `Spoken`, `Relations`, `RelationChanged` and `SocialNotice` from it.
 - **Rows:** `chat_commands` (a word and what it does), `chat_kinds` (how a line of each kind reads, and its colour), `social_texts` (what the game says to each answer) and `map_looks` (what a place is called). Commands for keys: `chat` on Enter, and `people` without a key. Colours `say`, `yell`, `whisper`; letters `chat` and `bubble`.
-- What is wrong with a line is checked on the server: too long, broken letters, signs that are no letters. Commands are messages of their own and are never read from text there.
+- What is wrong with a line is checked on the server: too long, broken letters, signs that are no letters. Commands are messages of their own and are never read from text there. A letter that our fonts do not have (they have ASCII and Latin-1) becomes a question mark.
 
 ### Left out
 
-Parties and their channel (they come with the road, §27 batch 2), channels, emotes, away and busy, notes beside friends, links, a filter for words, **silence by staff and somebody who reads reports: both are needed before strangers play.**
+A limit for reports in a day, against two accounts that report each other for ever. Parties and their channel (they come with the road, §27 batch 2), channels, emotes, away and busy, notes beside friends, links, a filter for words, **silence by staff and somebody who reads reports: both are needed before strangers play.**
 
 ## 39. Page: parties, and matches together with friends (written and built on the night of 24 December 2026, while the user was away)
 
@@ -2124,7 +2127,7 @@ Read for it: `GroupHandler.cpp` of Trinity, AzerothCore, CMaNGOS and VMaNGOS, wh
 ### Underneath
 
 - **`server.parties`** knows accounts, names and who leads, and never an area, a side or a rule. **`server.queue`** holds tickets: a list of people who stay together. Each goes to the smallest arena that has room for it on one side.
-- **Messages:** `PartyWish`, `Answer` to the server; `Question`, `QuestionGone`, `PartyState`, `PartyNews`, `SeekState` from it. Refusals are `SocialNotice`. `Question` has a kind, so that trips, duels and clans can use the same two messages later.
+- **Messages:** `PartyWish`, `AnswerQuestion` to the server; `Question`, `QuestionGone`, `PartyState`, `PartyNews`, `SeekState` from it. Refusals are `SocialNotice`. `Question` has a kind, so that trips, duels and clans can use the same two messages later.
 - **Rows:** `party_rules` (one row), and three areas for the arena: `arena_two`, `arena_three`, `arena_five`.
 - Nothing is saved: after a restart of the server there are no parties.
 

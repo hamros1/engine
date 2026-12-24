@@ -182,15 +182,57 @@ unittest // A report has the last twenty lines that this server sent, and only o
     assert(anna.results[$ - 1] == SocialResult.nothingHeard && house.memory.reports.length == 1);
 }
 
-unittest // Nobody is asked while the database is away, and what is nonsense is only told
+unittest // What is nonsense is only told, and the database is not asked for a name that nobody can have
 {
     auto house = village;
     auto anna = house.login(1), bodil = house.login(2);
     house.run(0.5, &anna, &bodil);
-    foreach (one; [Relate(Wish.ask, "Anna"), Relate(Wish.ask, "Ingen"), Relate(Wish.part, "Bodil"), Relate(Wish.unignore, "Bodil")])
+    foreach (one; [Relate(Wish.ask, "Anna"), Relate(Wish.ask, "Ingen"), Relate(Wish.part, "Bodil"), Relate(Wish.unignore, "Bodil"), Relate(Wish.ask, "a\0\nb")])
         anna.send(one);
     house.run(0.5, &anna, &bodil);
-    assert(anna.notices == [SocialNotice(SocialResult.yourself, "Anna"), SocialNotice(SocialResult.notFound, "Ingen"), SocialNotice(SocialResult.notKnown, "Bodil"),
-        SocialNotice(SocialResult.notKnown, "Bodil")], text(anna.notices));
+    assert(anna.notices == [SocialNotice(SocialResult.notFound, "A b"), SocialNotice(SocialResult.yourself, "Anna"), SocialNotice(SocialResult.notFound, "Ingen"),
+        SocialNotice(SocialResult.notKnown, "Bodil"), SocialNotice(SocialResult.notKnown, "Bodil")], text(anna.notices));
     assert(!anna.others.length && !bodil.notices.length);
+}
+
+unittest // Whoever is ignored gets no message about it, and none when it ends. Asked and taken back over and over they read of it once in ten minutes
+{
+    auto house = village;
+    auto anna = house.login(1), bodil = house.login(2);
+    void run(double seconds = 0.4) { house.run(seconds, &anna, &bodil); }
+    run(0.5);
+    foreach (wish; [Wish.ignore, Wish.unignore])
+    {
+        anna.send(Relate(wish, "Bodil"));
+        run();
+    }
+    assert(!bodil.got(Opcode.relationChanged) && !bodil.got(Opcode.socialNotice) && anna.got(Opcode.relationChanged) == 2);
+    foreach (_; 0 .. 5)
+    {
+        anna.send(Relate(Wish.ask, "Bodil"));
+        run();
+        assert(bodil.others["Anna"].kind == RelationKind.asks);
+        anna.send(Relate(Wish.part, "Bodil"));
+        run();
+        assert(!bodil.others.length);
+    }
+    assert(bodil.results == [SocialResult.asks]);
+}
+
+unittest // Eight wishes in one moment are answered in their order. Both ask at once: they are friends
+{
+    auto house = village;
+    auto anna = house.login(1), bodil = house.login(2);
+    house.run(0.5, &anna, &bodil);
+    foreach (i; 0 .. 8)
+        anna.send(Relate(i % 2 ? Wish.unignore : Wish.ignore, "Bodil"));
+    house.run(0.5, &anna, &bodil);
+    assert(anna.results.length == 8 && !anna.others.length, text(anna.results));
+    foreach (i, result; anna.results)
+        assert(result == (i % 2 ? SocialResult.unignored : SocialResult.ignored));
+    house.run(2, &anna, &bodil);
+    anna.send(Relate(Wish.ask, "Bodil"));
+    bodil.send(Relate(Wish.ask, "Anna"));
+    house.run(0.5, &anna, &bodil);
+    assert(anna.others["Bodil"].kind == RelationKind.friend && bodil.others["Anna"].kind == RelationKind.friend);
 }
