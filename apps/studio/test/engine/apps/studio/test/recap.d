@@ -5,6 +5,7 @@ import engine.apps.studio.screen : looksOf;
 import engine.apps.studio.tables : LookTables;
 import engine.apps.studio.test.clicks : slot, Table, unit;
 import engine.apps.studio.test.livingweapon : duel, order, use;
+import engine.apps.studio.test.keys : leave;
 import engine.assets.content : Content;
 import engine.client.recap : Recap;
 import engine.core.input : InputEvent, Key, MouseButton;
@@ -245,7 +246,7 @@ unittest // A place outside the window comes back in, from the file and when the
     assert(found);
 }
 
-unittest // After the end Escape closes the recap and only then wants out. Ctrl let go in between is let go.
+unittest // After the end Escape closes the recap and only then opens the menu. Ctrl let go in between is let go.
 {
     auto t = new Table(false);
     t.run(30);
@@ -258,7 +259,19 @@ unittest // After the end Escape closes the recap and only then wants out. Ctrl 
     t.pair.key(0, Key.leftControl, false);
     InputEvent escape = {kind: InputEvent.Kind.keyDown, key: Key.escape};
     assert(t.fight.handle(escape) && !t.fight.display.recap.isOpen);
-    assert(!t.fight.handle(escape));
+    bool leaves()
+    {
+        InputEvent event = {kind: InputEvent.Kind.buttonDown, button: MouseButton.left, x: leave[0], y: leave[1]};
+        t.run(1);
+        assert(t.fight.handle(event));
+        event.kind = InputEvent.Kind.buttonUp;
+        const stays = t.fight.handle(event);
+        t.fight.display.menu.leaves = false;
+        return !stays;
+    }
+    assert(!leaves);
+    assert(t.fight.handle(escape) && leaves);           // the menu, and only its own option leaves
+    assert(t.fight.handle(escape) && !leaves);          // closed again
     t.run(700);         // the next match
     t.tap(Key.tab);
     t.tap(Key.digit1);

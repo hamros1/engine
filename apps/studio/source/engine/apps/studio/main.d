@@ -167,13 +167,13 @@ int main(string[] arguments)
             forge(renderer, scene.pieces, row.thing);
         auto before = connected ? new Ui(looks.widgets, looks.textStyles, looks.colours) : null;
         Entrance entrance;
+        auto mixer = new Mixer;
+        auto speaker = speakerOf(mixer, files, looks);          // the same one always: whoever turned the sound off has it off
         for (;;)                        // once for each time that somebody comes into the world
         {
             auto hud = hudOf(looks, content);
             auto fonts = FontMaker(renderer, files, looks.textStyles);
             fonts.fit(hud, window.width, window.height, before);
-            auto mixer = new Mixer;
-            auto speaker = speakerOf(mixer, files, looks);
             Online online;
             if (connected)
             {
@@ -249,7 +249,7 @@ int main(string[] arguments)
             scope (exit)
                 if (loudspeakers)
                     loudspeakers.close();
-            run(window, gpu, renderer, frame, (event) => fight.handle(event), (seconds) {
+            const closed = run(window, gpu, renderer, frame, (event) => fight.handle(event), (seconds) {
                 window.captureMouse(fight.wantsMouse);
                 fonts.fit(hud, window.width, window.height, before);
                 fight.advance(seconds, [window.width, window.height]);
@@ -257,8 +257,9 @@ int main(string[] arguments)
                     atlas.follow(online, place, frame);
                 fight.show(frame, place.instances, float(window.width) / max(window.height, 1));
             }, () => fight.over(frame.camera.projection(float(window.width) / max(window.height, 1))), online ? () => online.stopped.length > 0 : null);
-            if (!online || !online.stopped.length && !hud.menu.logsOut)
+            if (closed || !online || !online.stopped.length && !hud.menu.logsOut)
                 break;
+            speaker.hush();
             if (online.stopped.length)
                 stderr.writeln(online.stopped);
             entrance.comeBack();
@@ -360,7 +361,7 @@ private bool report(Gpu gpu)
 }
 
 /// Until the window is closed, handle returns false or ends says so. With a server no time is left out, however long a picture takes.
-private void run(Window window, Gpu gpu, Renderer renderer, ref Frame frame, scope bool delegate(const InputEvent) handle,
+private bool run(Window window, Gpu gpu, Renderer renderer, ref Frame frame, scope bool delegate(const InputEvent) handle,
     scope void delegate(double seconds) advance, scope DrawList delegate() over = null, scope bool delegate() ends = null)
 {
     window.waitForScreen(true);
@@ -368,15 +369,18 @@ private void run(Window window, Gpu gpu, Renderer renderer, ref Frame frame, sco
     double before = 0;
     for (;;)
     {
+        bool leaves, closed;
         foreach (event; window.poll())
         {
-            if (event.kind == InputEvent.Kind.closed || !handle(event))
-                return;
+            closed |= event.kind == InputEvent.Kind.closed;
+            leaves = leaves || closed || !handle(event);
         }
+        if (leaves)
+            return closed;
         const now = clock.seconds;
         advance(ends ? now - before : min(now - before, 0.25));
         if (ends && ends())
-            return;
+            return false;
         before = now;
         if (window.width == 0 || window.height == 0)
             continue;

@@ -3,6 +3,7 @@ module engine.server.test.people;
 
 import engine.core.math : Vec3;
 import engine.game.defs : MapId;
+import engine.game.looks : LookId;
 import engine.game.people : PersonDef, PersonId;
 import engine.game.rules : Rules;
 import engine.game.talks : TalkDef, TalkFacts, TalkId, TalkWhen;
@@ -19,7 +20,7 @@ import engine.server.test.support;
 
 private PersonPlan keeper(float x)
 {
-    PersonDef def = {id: PersonId(1), map: MapId(3), name: "Keeper", class_: mage, level: 80, listenMs: 2000};
+    PersonDef def = {id: PersonId(1), map: MapId(3), name: "Keeper", class_: mage, level: 80, listenMs: 2000, look: LookId(4)};
     return PersonPlan(def, [Body(Vec3(x, 0, 0), 0)], [TalkDef(TalkId(7), PersonId(1), 1, TalkWhen.newcomer), TalkDef(TalkId(8), PersonId(1), 2)]);
 }
 
@@ -41,8 +42,8 @@ unittest // They are no player: another kind of unit, nobody counts them, and th
         other.read(area, second);
     }
     step();
-    assert(one.units.length == 3 && one.units[3].spawned.kind == UnitKind.creature && one.units[3].spawned.name == "Keeper");
-    assert(one.units[1].spawned.kind == UnitKind.player && one.units[2].spawned.kind == UnitKind.player);
+    assert(one.units.length == 3 && one.units[3].spawned.kind == UnitKind.creature && one.units[3].spawned.name == "Keeper" && one.units[3].looks == [4]);
+    assert(one.units[1].spawned.kind == UnitKind.player && one.units[2].spawned.kind == UnitKind.player && !one.units[1].looks.length);
 
     TalkPage[] said(UnitId who)
     {

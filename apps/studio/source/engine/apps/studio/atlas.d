@@ -80,7 +80,10 @@ final class Atlas
     {
         const number = online.arriving;
         if (!number)
+        {
+            covered = false;
             return;
+        }
         if (!covered)
         {
             covered = true;

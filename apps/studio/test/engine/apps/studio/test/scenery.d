@@ -11,12 +11,14 @@ import engine.assets.cooked : Meshes, readMesh, readSquare;
 import engine.audio.mixer : Mixer;
 import engine.client.sounds : Cue;
 import engine.client.view.bodypose : BodyPose, sample, toMatrices;
+import engine.client.view.fighter : bodyFor, Side;
 import engine.client.view.motions : Motion, MotionSet;
 import engine.core.bytes : WireException;
 import engine.core.math : Mat4, Vec3;
 import engine.game.mapdata : buildCollision, MapTables;
+import engine.game.missionrows : MissionTables;
 import engine.game.unit : UnitId;
-import std.algorithm : any, filter, map;
+import std.algorithm : any, canFind, filter, map;
 import std.array : array;
 import std.exception : assertThrown;
 import std.math : abs;
@@ -28,6 +30,45 @@ unittest // what can be seen past on the court: open along the middle, columns o
     assert(collision.isClear(Vec3(-10, 0, 1), Vec3(10, 0, 1)));
     assert(!collision.isClear(Vec3(-10, 6, 1), Vec3(10, 6, 1)));
     assert(!collision.isClear(Vec3(0, 0, 1), Vec3(23, 0, 1)));
+}
+
+unittest // Everybody with a body of their own has one that moves with the shared clips, and what burns in it shines. The mannequin has no colours that could
+{
+    const content = Content.named("../..", "free");
+    const scene = content.at.load!SceneryTables;
+    auto meshes = new Meshes(content.files);
+    const clips = meshes.read("body.mesh").clips.length;
+    const plain = meshes.read("body.mesh");
+    assert(!plain.model.parts[0].material.shines && !plain.colours.levels.length);
+    Side[] sides;
+    string[] own = content.load!LookTables.bodyChanges.filter!(row => row.mesh.length).map!(row => row.mesh).array;
+    foreach (ref row; scene.bodies)
+    {
+        sides ~= Side(null, row.class_, typeof(Side.bar).init, row.look);
+        if (row.mesh != "body.mesh")
+            own ~= row.mesh;
+    }
+    assert(own.canFind("narai_bare.mesh") && own.canFind("akari.mesh"));
+    foreach (name; own)
+    {
+        const mesh = meshes.read(name);
+        assert(mesh.bones.length == 65 && mesh.clips.length == clips && mesh.model.parts[0].material.shines, name);
+        const colours = mesh.colours.levels[0];
+        size_t shining;
+        foreach (i; 0 .. mesh.colours.width)
+        {
+            assert(colours[i * 4 + 3] == 255 || colours[i * 4 + 3] == 128, name);
+            shining += colours[i * 4 + 3] == 128;
+        }
+        assert(shining && shining < 9, text(name, " ", shining));
+    }
+    foreach (ref person; content.load!MissionTables.people)
+        if (person.look)
+        {
+            const theirs = bodyFor(sides, person.class_, [person.look.value]);
+            assert(theirs.look == person.look && theirs.class_ == person.class_, person.name);
+            assert(!bodyFor(sides, person.class_, null).look);
+        }
 }
 
 unittest // Files, markers, joints, UI and sound without WoW's files.
@@ -188,14 +229,14 @@ unittest // A body that brings its own colours has the joints and points of the 
         assert(bone.parent == plain.bones[i].parent && bone.role == plain.bones[i].role && abs(bone.pivot.z - plain.bones[i].pivot.z) < 0.0001f);
     assert(own.model.attachments.map!(a => a.bone).array == plain.model.attachments.map!(a => a.bone).array);
 
-    // 6179 corners and 9534 triangles. Then 20 colours of three bytes, and one byte for each corner that says which.
+    // 6179 corners and 9534 triangles. Then 20 colours of four bytes, and one byte for each corner that says which.
     enum colours = 16 + 6179 * 32 + 9534 * 12;
     assert(own.model.vertices.length == 6179 && own.model.indices.length == 9534 * 3);
     assert(bytes[colours .. colours + 2] == [20, 0] && own.colours.width == 20 && own.colours.levels[0].length == 20 * 4);
     foreach (i, ref vertex; own.model.vertices)
-        assert(abs(vertex.uv.x * 20 - bytes[colours + 2 + 20 * 3 + i] - 0.5f) < 0.001f);
+        assert(abs(vertex.uv.x * 20 - bytes[colours + 2 + 20 * 4 + i] - 0.5f) < 0.001f);
     auto bad = bytes.dup;
-    bad[colours + 2 + 20 * 3] = 20;     // the first corner names a colour that is not there
+    bad[colours + 2 + 20 * 4] = 20;     // the first corner names a colour that is not there
     assertThrown!WireException(readMesh(bad));
     bad = bytes.dup;
     bad[colours + 1] = 2;               // more than 256
@@ -218,7 +259,7 @@ unittest // Clips go only to a body with the same joints in the same places, and
     }
     assert(refusal(taker, bytes) is null);
     // Header, corners, triangles, 20 colours and one for each corner. A joint has 15 bytes: parent, place and role.
-    enum joints = 16 + 6179 * 32 + 9534 * 12 + 2 + 20 * 3 + 6179;
+    enum joints = 16 + 6179 * 32 + 9534 * 12 + 2 + 20 * 4 + 6179;
     auto moved = bytes.dup;
     moved[joints + 15 * 7 + 2 + 2] ^= 0x10;     // 1/8 of its x
     assert(refusal(taker, moved).canFind("cannot take the clips of body.mesh: joint 7 differs"), refusal(taker, moved));

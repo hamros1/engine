@@ -200,16 +200,19 @@ final class Play
         return true;
     }
 
-    /// Between two matches there is only the interface, and the chat. False when the player wants out.
+    /// Between two matches there are only the windows, the menu and the chat. False when the player leaves or logs out by the menu.
     bool waits(const InputEvent event)
     {
         actions.hear(event);
-        if (presentation.hud.windows.chat.takes(event))
+        if (presentation.hud.menuTakes(event, actions.chordOf(event)))
             return true;
+        if (clicking.takesMenu(event))
+            return !presentation.hud.menu.leaves && !presentation.hud.menu.logsOut;
         if (actions.means(event, Doing.chat))
             presentation.hud.windows.chat.open();
-        const escape = event.kind == InputEvent.Kind.keyDown && event.key == Key.escape;
-        return !escape || presentation.hud.closeWindows();
+        if (event.kind == InputEvent.Kind.keyDown && event.key == Key.escape && !presentation.hud.closeWindows())
+            presentation.hud.openMenu();
+        return true;
     }
 
     package void press(size_t slot)

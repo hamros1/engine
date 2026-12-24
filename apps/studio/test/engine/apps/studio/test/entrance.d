@@ -246,6 +246,31 @@ unittest // from the world back: by logging out to the characters, and without a
     walk.entrance.comeBack();
     walk.step();
     assert(walk.entrance.title == "No connection" && walk.entrance.message == "You have been disconnected from the server.");
+
+    walk.enter();
+    enterWorld(7);
+    walk.tells(Goodbye(GoodbyeReason.closing));
+    walk.entrance.online.attend();
+    walk.entrance.comeBack();
+    walk.step();
+    assert(walk.entrance.message == "The server is closing. Try again soon.");
+
+    // logged out, and auth is away: one can try again. Then it has forgotten the token: one can log in
+    walk.enter();
+    enterWorld(8);
+    walk.authIsAway = true;
+    walk.entrance.comeBack();
+    walk.step();
+    assert(walk.entrance.title == "No connection" && walk.entrance.message.canFind("does not answer"));
+    walk.authIsAway = false;
+    walk.enter();
+    assert(walk.asked!Resume.token == tokenOf(8));
+    walk.answers(AuthAnswer(AuthResult.noSession));
+    assert(walk.entrance.title == "Log in");
+    walk.type("a@b.c");
+    walk.enter();
+    walk.step();
+    assert(walk.entrance.title == "One moment" || walk.entrance.message == "");
 }
 
 unittest // auth is not there, is slow, says no, or has forgotten the token

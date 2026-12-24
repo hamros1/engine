@@ -2323,8 +2323,11 @@ Batch 4 of [§27](#27-page-the-foundation-under-village-missions-duels-and-clans
 - The first letter after Enter was lost, so that /duel was said aloud.
 - The road out west ended at a plain wall. There is a gate now, and the road goes on behind it. One still goes no farther than the marker.
 - When the server went away, the game closed without a word. It says so now and offers to try again, without the password, as WoW goes back to its login screen.
-- Class and vow are chosen on the character screen, and one came there only by starting the game again. The menu of Escape has WoW's "Logout" now. **Ours:** it takes no 20 seconds, and it works in a fight, because "Exit Game" always did.
+- Class and vow are chosen on the character screen, and one came there only by starting the game again. The menu of Escape has WoW's "Logout" now. **Ours:** it takes no 20 seconds, and it works in a fight, because "Exit Game" always did. A match goes on without whoever left it.
 
+A second review found that the login screen took no key after Logout when auth was away or had forgotten the token, that sound which was turned off came back, and that Escape after a match closed the whole game instead of opening the menu. All three are repaired.
+
+**For the user to say after playing:** Is Logout at once right, also in a fight, or should it take WoW's 20 seconds there?
 
 ## 43. Page: one technique of your own, an extension for every spec (proposal of the night of 24 December 2026, not agreed)
 
@@ -2378,6 +2381,23 @@ Who they are, their numbers, colours and clothes were chosen by us. The figure t
 
 **In the engine:** the recipe gives a body that takes the clips of another its joints' roles too. Far away the ink no longer covers faces ([LOOK.md](../LOOK.md)). The healer's Growths are petals now and not ice.
 **Somebody who is not played can have a body of their own:** `look` in `people` and in `bodies`. The server sends the number in the message that introduces a unit. WoW does the same with its display number. For outfits of players the way is open, but nothing is chosen.
+
+**The people of the village, the two on the old road, and Narai** have bodies too, by the same scripts:
+
+| Who | Who they are | Known by |
+|---|---|---|
+| Akari | The cheerful girl who keeps the gate | A lit lantern on a pole |
+| Genta | The old man of the shrine, one eye shut by a scar | A white beard, a straw hat on his back, the black book at his belt |
+| Hotaru | The shy helper with the oil | Round glasses, a scarf the green of fireflies |
+| Sayo | The lady of the stalls, who has seen the world | A high knot with three pins, a shawl |
+| Ushio and Umaji | The ox and the horse who guard hell, Gozu and Mezu, as two masked robbers | Horns wider than his shoulders; a mane down to the sash |
+| Narai, first half | An oni in the armour of everybody he learned from | A skull with three burning eyes, plates edged in bone |
+| Narai, second half | What was in the armour | Pale and thin, with far too long arms and an open breast |
+
+**Colours that shine.** At night the shadow took eyes, lit cores and lanterns with it. A colour in a body's script can carry a star now, and then no shadow falls on it. Used for lights, burning eyes, and for Narai's bone and skin, which must stand out from a dark sky.
+**The body itself stays behind.** Afterimages were points along the bones. They are the real body now, in one colour, and leave as dots that shrink ([LOOK.md](../LOOK.md)).
+**One computer that heals on each side at most, and never one alone.** Two healers against each other never ended. Column `heals` in `practice`. Ours.
+**A crown on the frame** of whoever leads the party, as in WoW.
 
 **For the user to say:** Yes or no to each. Which one would you play first because of how they look? Is anybody too close to somebody you know?
 
