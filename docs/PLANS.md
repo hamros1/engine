@@ -2087,3 +2087,47 @@ The line remembers whether you said or whispered last, but not a yell.
 ### Left out
 
 Parties and their channel (they come with the road, §27 batch 2), channels, emotes, away and busy, notes beside friends, links, a filter for words, **silence by staff and somebody who reads reports: both are needed before strangers play.**
+
+## 39. Page: parties, and matches together with friends (written and built on the night of 24 December 2026, while the user was away)
+
+The part of [§27](#27-page-the-foundation-under-village-missions-duels-and-clans-agreed-on-23-december-2026) batch 2 that can be played at once: parties, one way of asking, and **arena matches with friends on your side**. The road and the map at the gate wait for the first mission, since they lead nowhere without one. The user agreed to parties of up to five there, and to 1 against 1, 2, 3 and 5 as sizes early on. **Every name and number is WoW's unless it says ours, and all of it is for the user to look through.**
+Read for it: `GroupHandler.cpp` of Trinity, AzerothCore, CMaNGOS and VMaNGOS, which agree on the order of the refusals; [plans/areas.md](plans/areas.md) §3.4 and §3.5; `GlobalStrings.lua` and `PartyFrame.cpp` of the client.
+
+### What you can do
+
+- **Invite** somebody: `/invite` and a name, or the button beside a friend. They get a strip at the top with **Yes** and **No**, and 60 s to answer. No answer is a no. After a no you can ask the same person again in 10 s (ours).
+- **A party has up to five.** The one who invited first leads it. Only the leader invites, removes, and looks for a match.
+- **At the left** stand the others of your party: name and health wherever they are, and the place when it is another one. In the same place their whole small frame, as in a match. F2 to F5 choose them.
+- **Fight together:** when the leader presses the button for a match, the whole party looks for one, always on the same side: alone 1 against 1, two 2 against 2, three 3 against 3, four and five 5 against 5. **Whoever finds nobody in 15 s fights computers,** and computers fill empty places on both sides. Everybody must be there and in no match. Anybody can press again to stop (ours).
+- **The party stays** through matches and lost connections. It ends when only one is left. If the leader is away for 2 minutes, the next one leads. Whoever is away for 10 minutes is out (ours).
+
+| Written | Does |
+|---|---|
+| `/p`, `/party` | Say something to the party, wherever they are. The dead can too |
+| `/i`, `/inv`, `/invite`, then a name | Invite |
+| `/leave` | Leave the party |
+| `/u`, `/un`, `/kick`, `/uninvite`, then a name | Remove somebody |
+| `/pr`, `/promote`, then a name | Let somebody else lead |
+
+### Numbers
+
+| What | Number | From |
+|---|---|---|
+| Largest party | 5 | WoW |
+| Time to answer | 60 s | WoW's client, PARTY_INVITE |
+| Asking again after a no | 10 s | ours |
+| The leader away | 120 s | Trinity, Group.cpp |
+| Out after being away | 600 s | ours |
+| News of the others | once a second | ours |
+| Apart at the start of a match | 2 yards beside each other | ours |
+
+### Underneath
+
+- **`server.parties`** knows accounts, names and who leads, and never an area, a side or a rule. **`server.queue`** holds tickets: a list of people who stay together. Each goes to the smallest arena that has room for it on one side.
+- **Messages:** `PartyWish`, `Answer` to the server; `Question`, `QuestionGone`, `PartyState`, `PartyNews`, `SeekState` from it. Refusals are `SocialNotice`. `Question` has a kind, so that trips, duels and clans can use the same two messages later.
+- **Rows:** `party_rules` (one row), and three areas for the arena: `arena_two`, `arena_three`, `arena_five`.
+- Nothing is saved: after a restart of the server there are no parties.
+
+### Left out
+
+Roles, a ready check, marks over heads, loot, raids, rating, inviting by a click on somebody in the world, and the road with its map.

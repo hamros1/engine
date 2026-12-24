@@ -343,7 +343,7 @@ private final class Fight
         gate = new Gate(GateRules.init, (const(ubyte)[] ticket) {
             return Admission(true, ticket[0]);
         });
-        matches = new Whereabouts(new AreaMaker(rules, 1, [plan], seed), characters, Entrants(classes = roster.dup, null));
+        matches = new Whereabouts(new AreaMaker(rules, 1, [plan], seed), characters, Entrants(classes = roster.dup, null), Content.named(root).load!PartyTables.partyRules[0]);
         foreach (i; 0 .. roster.length)
             players ~= login(cast(ubyte)(i + 1));
     }

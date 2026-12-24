@@ -70,7 +70,9 @@ private void verify(T)(T message) pure @safe
         Speak(SpeakKind.whisper, "Åsa", "är du där?"), Spoken(SpokenKind.say, 7, "Åsa", "ja"),
         Relate(Wish.ask, "Åsa"), Report("Bo"),
         Relations([Relation("Åsa", RelationKind.friend, true, 8, 2), Relation("Bo", RelationKind.ignored)]),
-        RelationChanged(Relation("Bo")), SocialNotice(SocialResult.notPlaying, "Bo")
+        RelationChanged(Relation("Bo")), SocialNotice(SocialResult.notPlaying, "Bo"),
+        PartyWish(PartyAct.invite, "Åsa"), AnswerQuestion(7, true), Question(7, QuestionKind.party, "Bo", 60), QuestionGone(7),
+        PartyState(1, 0, [PartyMember("Bo", 8, true), PartyMember("Åsa", 3)]), PartyNews([MemberNews(1, 2, 7, 128, true)]), SeekState(true, 2)
     );
     static assert(samples.length == Messages.length);
     static foreach (i, T; Messages)
@@ -115,6 +117,9 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
     golden(Relate(Wish.ignore, "Bo"), [3, 2, 'B', 'o']);
     golden(Relations([Relation("Bo", RelationKind.friend, true, 8, 2)]), [1, 2, 'B', 'o', 1, 1, 8, 0, 0, 0, 2, 0, 0, 0]);
     golden(SocialNotice(SocialResult.silenced), [22, 0]);
+    golden(PartyState(1, 0, [PartyMember("Bo", 8, true)]), [1, 0, 1, 2, 'B', 'o', 8, 0, 0, 0, 1]);
+    golden(PartyNews([MemberNews(1, 2, 0x1234, 128, true)]), [1, 1, 2, 0, 0, 0, 0x34, 0x12, 128, 1]);
+    golden(Question(7, QuestionKind.party, "Bo", 60), [7, 0, 0, 0, 1, 2, 'B', 'o', 60]);
     golden(AreaReady(0x1234_5678), [0x78, 0x56, 0x34, 0x12]);
     golden(CastSpell(0x1122_3344, 116, 0x1234, 0x5566_7788, 0x0102_0304), [
         0x44, 0x33, 0x22, 0x11, 0x74, 0x00, 0x00, 0x00,

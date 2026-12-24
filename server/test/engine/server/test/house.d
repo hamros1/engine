@@ -68,7 +68,8 @@ struct House
             rows.kinds[0].startMs = 0;      // it begins at once
         const plan = AreaPlan(rows.areas[0], rows.kinds[0], flatGround, [Body(Vec3(0, 0, 0), 0), Body(Vec3(20, 0, 0), PI)]);
         const quiet = AreaPlan(rows.areas[1], rows.kinds[1], flatGround, [Body(Vec3(0, 0, 0), 0), Body(Vec3(5, 0, 0), 0)], people);
-        house.matches = new Whereabouts(new AreaMaker(new Rules(tables), 8, yard ? [plan, quiet] : [plan], 1, opponents), house.characters, Entrants([mage, rogue], [ReservedNamesDef(1, ["Computer"])]));
+        const pairs = AreaPlan(rows.areas[2], rows.kinds[0], flatGround, plan.starts);
+        house.matches = new Whereabouts(new AreaMaker(new Rules(tables), 8, yard ? [plan, quiet, pairs] : [plan], 1, opponents), house.characters, Entrants([mage, rogue], [ReservedNamesDef(1, ["Computer"])]), partyRow);
         return house;
     }
 
@@ -136,6 +137,10 @@ struct Guest
     Spoken[] heard;
     SocialNotice[] notices;
     Relation[string] others;        /// whom they know, by name
+    PartyState party;
+    PartyNews news;
+    Question[] questions;           /// that wait for an answer
+    SeekState seeks;
 
     void send(T)(const T message)
     {
@@ -182,6 +187,20 @@ struct Guest
                 heard ~= decode!Spoken(packet.body_);
             if (packet.op == Opcode.socialNotice)
                 notices ~= decode!SocialNotice(packet.body_);
+            if (packet.op == Opcode.partyState)
+                party = decode!PartyState(packet.body_);
+            if (packet.op == Opcode.partyNews)
+                news = decode!PartyNews(packet.body_);
+            if (packet.op == Opcode.seekState)
+                seeks = decode!SeekState(packet.body_);
+            if (packet.op == Opcode.question)
+                questions ~= decode!Question(packet.body_);
+            if (packet.op == Opcode.questionGone)
+            {
+                import std.algorithm : remove;
+                const gone = decode!QuestionGone(packet.body_).number;
+                questions = questions.remove!(one => one.number == gone);
+            }
             if (packet.op == Opcode.relations)
             {
                 others = null;

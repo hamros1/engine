@@ -120,7 +120,7 @@ unittest // One step after the other. On the way one is in no area, but the plac
     own.body_.velocity = Vec3(5, 0, 0);
     own.body_.medium = Medium.air;
 
-    travel.reserve([one], maker.first(AreaEntry.queue));
+    travel.reserve([[one], null], maker.first(AreaEntry.queue));
     assert(one.where is home && home.area.count == 2 && one.goal.area.count == 2);       // nobody has moved, and the computer is there
     travel.letGo(one);
     assert(!one.where && one.goal && home.area.count == 1 && home.kept == 2);

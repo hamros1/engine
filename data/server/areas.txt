@@ -15,3 +15,28 @@ id = 2
 kind = yard
 map = tomoshibi
 starts = gate, bridge, pond, stairs
+
+# With friends on both sides, in the same arena. Whoever seeks a match goes to the smallest one where all who stay together have room on one side.
+[arena_two]
+id = 3
+kind = match
+map = small_arena
+mode = elimination
+starts = blue, red
+perSide = 2
+
+[arena_three]
+id = 4
+kind = match
+map = small_arena
+mode = elimination
+starts = blue, red
+perSide = 3
+
+[arena_five]
+id = 5
+kind = match
+map = small_arena
+mode = elimination
+starts = blue, red
+perSide = 5

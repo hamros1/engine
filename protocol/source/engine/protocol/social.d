@@ -7,10 +7,10 @@ import engine.protocol.schema : AllowedIn, Channel, OnChannel, Opcode, Rate, Sta
 /// In bytes. WoW's.
 enum longestLine = 255;
 
-enum SpeakKind : ubyte { say = 1, yell = 2, whisper = 3 }
+enum SpeakKind : ubyte { say = 1, yell = 2, whisper = 3, party = 4 }
 
 /// Told: the listener's own whisper, on its way to this player.
-enum SpokenKind : ubyte { say = 1, yell = 2, whisper = 3, told = 4 }
+enum SpokenKind : ubyte { say = 1, yell = 2, whisper = 3, told = 4, party = 5 }
 
 /// Asked: they have not answered yet. Asks: they wait for an answer.
 enum RelationKind : ubyte { none = 0, friend = 1, asked = 2, asks = 3, ignored = 4 }
@@ -24,18 +24,20 @@ enum SocialResult : ubyte
     asked = 1, asks = 2, friend = 3, parted = 4, ignored = 5, unignored = 6, online = 7, offline = 8, reported = 9,
     notFound = 10, yourself = 11, alreadyFriend = 12, alreadyAsked = 13, alreadyIgnored = 14, full = 15, theirsFull = 16, youIgnore = 17, ignoresYou = 18,
     notKnown = 19, notPlaying = 20, dead = 21, silenced = 22, nothingHeard = 23, cannotSave = 24,
+    invited = 25, invitedBy = 26, declined = 27, joined = 28, left = 29, disbanded = 30, leads = 31, partyFull = 32, inParty = 33, notLeader = 34,
+    noParty = 35, notMember = 36, saidNo = 37, removed = 38, memberAway = 39,
 }
 
 /// As it is passed on: no letter that cannot be seen, no space at the ends and no two together. As WoW, which refuses control signs and collapses spaces.
 string tidyLine(string typed) @safe
 {
-    import std.uni : isControl, isFormat, isSpace;
+    import std.uni : isControl, isFormat, isWhite;
 
     string line;
     bool gap;
     foreach (dchar letter; typed)
     {
-        if (isSpace(letter))
+        if (isWhite(letter))
             gap = true;
         else if (!isControl(letter) && !isFormat(letter))
         {
@@ -67,7 +69,7 @@ struct Speak
     @MaxLength(longestLine) string words;
 }
 
-/// Unit: who says it, 0 for a whisper. A client may not see them.
+/// Unit: who says it, 0 for a whisper and in a party. A client may not see them.
 @ToClient(Opcode.spoken) @OnChannel(Channel.reliable) @AllowedIn(State.afterLogin)
 struct Spoken
 {

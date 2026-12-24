@@ -35,6 +35,7 @@ import engine.server.arearows : AreaPlan, AreaTables;
 import engine.server.characters : Characters;
 import engine.server.characters.memory : Memory;
 import engine.server.entrants : Entrants;
+import engine.server.parties : PartyTables;
 import engine.server.gate : Admission, FromGate, Gate, GateRules;
 import engine.server.test.early : Early;
 import engine.server.whereabouts : Whereabouts;
@@ -106,7 +107,7 @@ package final class Pair
             memory.add('A' + i, i == 0 ? "First" : i == 1 ? "Second" : "Other");
         auto characters = new Characters(memory, 80);
         gate = new Gate(GateRules.init, (const(ubyte)[] ticket) => Admission(true, ticket[0]));
-        matches = new Whereabouts(new AreaMaker(rules, 1, plans, battleSeed - 1), characters, Entrants(roster, null));
+        matches = new Whereabouts(new AreaMaker(rules, 1, plans, battleSeed - 1), characters, Entrants(roster, null), content.load!PartyTables.partyRules[0]);
 
         // The bar and the frames beside it: 2 * 426 + 284 = 1136 units on the real rows, even in a tall half-window.
         assert(abs(hudOf(looks, content).fitBar(684) - 684.0 / 1136) < 0.00001);

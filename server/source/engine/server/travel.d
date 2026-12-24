@@ -33,7 +33,6 @@ package final class Person
     Running goal;               /// where they are on the way to. Their unit stands there already
     UnitId seat;
     WayBack home;
-    double soughtAt;            /// a match, since when
 
     this(ulong account)
     {
@@ -67,17 +66,19 @@ package struct Travel
     }
 
     /// Places for all of them, in a new area.
-    void reserve(Person[] together, const(AreaPlan)* plan)
+    void reserve(Person[][] sides, const(AreaPlan)* plan)
     {
-        Character[] characters;
-        foreach (person; together)
-            characters ~= person.character;
-        auto to = maker.open(plan, characters);
-        foreach (i, person; together)
-        {
-            person.goal = to;
-            person.seat = UnitId(cast(uint) i + 1);
-        }
+        import std.algorithm : map;
+        import std.array : array;
+
+        UnitId[][] seats;
+        auto to = maker.open(plan, sides.map!(side => side.map!(person => person.character).array).array, seats);
+        foreach (i, side; sides)
+            foreach (j, person; side)
+            {
+                person.goal = to;
+                person.seat = seats[i][j];
+            }
     }
 
     /// Out of the old area for good. Whoever goes to one that ends will come back to where they stood, as in TrinityCore's

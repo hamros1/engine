@@ -19,6 +19,7 @@ enum Opcode : ushort
     talk = 37, talkPage = 38,
     characters = 40, createCharacter = 41, characterAnswer = 42, playCharacter = 43,
     speak = 44, spoken = 45, relate = 46, report = 47, relations = 48, relationChanged = 49, socialNotice = 50,
+    partyWish = 51, answer = 52, question = 53, questionGone = 54, partyState = 55, partyNews = 56, seekState = 57,
 }
 
 enum Direction : ubyte { none = 0, toServer = 1, toClient = 2, both = 3 }

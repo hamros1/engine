@@ -11,6 +11,7 @@ import engine.server.arearows : AreaEntry, AreaPlan;
 public import engine.server.characters.records : Character, RunArea;
 import engine.server.computers : Opponent;
 import engine.core.random : Random;
+import std.algorithm : sort, SwapStrategy;
 import std.algorithm : remove;
 import std.conv : text;
 
@@ -33,6 +34,7 @@ final class AreaMaker
     private const Rules rules;
     private const uint rulesNumber;
     private const(AreaPlan)*[] plans;
+    package const(AreaPlan)*[] arenas;      /// those where sides are matched, the smallest first
     private ulong seed;
     private uint last;
     package uint run;               /// of the server, before the first area opens
@@ -52,7 +54,10 @@ final class AreaMaker
             if (plan.kind.ends == (plan.kind.entry == AreaEntry.login))
                 throw new Exception(text("area kind ", plan.kind.id.value, ": exactly where one logs in it never ends"));
             this.plans ~= &plan;
+            if (plan.kind.entry == AreaEntry.queue)
+                arenas ~= &plan;
         }
+        arenas.sort!((a, b) => a.area.perSide < b.area.perSide, SwapStrategy.stable);
     }
 
     /// The first one that is entered so. Null if there is none.
@@ -64,38 +69,75 @@ final class AreaMaker
         return null;
     }
 
-    size_t playersFor(const(AreaPlan)* plan) const
+    /// The smallest one where so many have room on one side. Null if there is none.
+    const(AreaPlan)* arenaFor(size_t together) const
     {
-        return plan.starts.length * plan.area.perSide;
+        foreach (plan; arenas)
+            if (plan.area.perSide >= together)
+                return plan;
+        return null;
     }
 
     bool isVow(TalentId id) const { return .isVow(rules, id); }
 
     bool hasOpponents() const { return opponents.length > 0; }
 
-    /// The units are numbered from 1, in this order. Seats that nobody takes are for computers, where sides are matched.
+    /// For people who come one by one. The units are numbered from 1, in this order.
     Running open(const(AreaPlan)* plan, const Character[] characters)
-    in (run)
+    {
+        const(Character)*[] order;
+        foreach (ref one; characters)
+            order ~= &one;
+        return openFor(plan, order);
+    }
+
+    /// For sides that have been matched. Seats that nobody takes are for computers, if there are any. Seats gives everybody's unit.
+    Running open(const(AreaPlan)* plan, const Character[][] sides, out UnitId[][] seats)
+    in (sides.length == plan.starts.length)
+    {
+        const(Character)*[] order;
+        seats = new UnitId[][](sides.length);
+        foreach (i; 0 .. plan.area.perSide)
+            foreach (side, characters; sides)
+            {
+                const isTaken = i < characters.length;
+                if (!isTaken && !hasOpponents)
+                    continue;
+                order ~= isTaken ? &characters[i] : null;
+                if (isTaken)
+                    seats[side] ~= UnitId(cast(uint) order.length);
+            }
+        return openFor(plan, order);
+    }
+
+    /// Null is a computer. The sides take turns.
+    private Running openFor(const(AreaPlan)* plan, const(Character)*[] order)
+    in (run && order.length && order[0])
     {
         auto made = new Running;
         made.plan = plan;
         Seat[] seats;
-        foreach (ref character; characters)
-            seats ~= seatOf(made, character);
         last++;
         made.number = RunArea(run, last);
         auto random = Random(seed + last);
         auto oaths = Random(seed + last, uint.max);     // dice of their own, so nobody else comes because of a vow
-        const(Opponent)[] computers;
-        while (opponents.length && plan.kind.entry == AreaEntry.queue && seats.length < playersFor(plan))
+        const(Opponent)*[] computers;                   // for each seat, or null
+        foreach (character; order)
         {
-            computers ~= opponents[random.below(cast(uint) opponents.length)];
-            Character computer = {name: "Computer", class_: computers[$ - 1].class_, level: characters[0].level, vow: anyVow(rules, oaths)};
-            seats ~= seatOf(made, computer);
+            computers ~= character ? null : &opponents[random.below(cast(uint) opponents.length)];
+            Character computer = {name: "Computer", level: order[0].level};
+            if (!character)
+            {
+                computer.class_ = computers[$ - 1].class_;
+                computer.vow = anyVow(rules, oaths);
+            }
+            seats ~= seatOf(made, character ? *character : computer);
         }
         made.area = new Area(plan.kind, rules, plan.map, plan.area.mode, last, rulesNumber, seats, seed + last, plan.area.map);
-        foreach (i, ref one; computers)
-            made.area.seat(UnitId(cast(uint)(characters.length + i + 1)), one.made(Random(seed + last, 1 + i)));
+        uint computer;
+        foreach (i, one; computers)
+            if (one)
+                made.area.seat(UnitId(cast(uint) i + 1), one.made(Random(seed + last, 1 + computer++)));
         foreach (ref person; plan.people)
             made.area.add(&person);
         running ~= made;
@@ -129,8 +171,10 @@ final class AreaMaker
     package Seat seatOf(Running where, const Character character)
     {
         const plan = where.plan;
-        const start = where.came++ % plan.starts.length;
-        return seatAt(character, plan.kind.oneSide ? 0 : cast(ubyte) start, plan.starts[start]);
+        const start = where.came % plan.starts.length, before = where.came / plan.starts.length;
+        where.came++;
+        const place = plan.starts[start];
+        return seatAt(character, plan.kind.oneSide ? 0 : cast(ubyte) start, plan.kind.entry == AreaEntry.queue ? beside(place, before) : place);
     }
 
     /// The only place where the server makes a seat: whatever a character brings into an area goes through here.
@@ -138,4 +182,22 @@ final class AreaMaker
     {
         return Seat(character.name, character.class_, character.level, side, start, character.vow);
     }
+}
+
+/// Of one side the first stands in the middle, and the others to its left and right in turn.
+package Body beside(Body place, size_t before) @safe
+{
+    import engine.core.math : Vec3;
+    import std.math : cos, sin;
+
+    enum float apart = 2;               // yards. Ours
+    const steps = (before + 1) / 2 * (before % 2 ? apart : -apart);
+    place.position = place.position + Vec3(-sin(place.facing), cos(place.facing), 0) * steps;
+    return place;
+}
+
+@safe unittest // who looks along x has the second to the left at y 2, the third at -2, the fourth at 4
+{
+    foreach (i, y; [0.0f, 2, -2, 4, -4])
+        assert(beside(Body.init, i).position.y == y && beside(Body.init, i).position.x == 0);
 }

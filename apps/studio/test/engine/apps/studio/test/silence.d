@@ -12,6 +12,7 @@ import engine.server.areamaker : AreaMaker;
 import engine.server.characters : Answer, Characters, Records, Request, SavingTables, Storage;
 import engine.server.characters.memory : Memory;
 import engine.server.entrants : Entrants;
+import engine.server.parties : PartyTables;
 import engine.server.gate : Admission, Gate, GateRules;
 import engine.server.whereabouts : Whereabouts;
 
@@ -82,7 +83,7 @@ unittest // The database goes away and the first one logs in: they are told afte
     auto pair = new Pair(false);
     const content = Content.named("../..", "");
     auto characters = new Characters(new Gone, 80, content.load!SavingTables.saving[0]);
-    auto matches = pair.matches = new Whereabouts(new AreaMaker(new Rules(content.load!Tables), 1, null, 1), characters, Entrants.init);
+    auto matches = pair.matches = new Whereabouts(new AreaMaker(new Rules(content.load!Tables), 1, null, 1), characters, Entrants.init, content.load!PartyTables.partyRules[0]);
     pair.gate = new Gate(GateRules.init, (const(ubyte)[] ticket) => Admission(true, 1));
     pair.gate.poll(pair.seconds, _ => 0);           // it has the same clock
     /// Steps from the login until the client stops, and what it says.

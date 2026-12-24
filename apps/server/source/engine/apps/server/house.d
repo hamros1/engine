@@ -21,6 +21,7 @@ import engine.server.characters : Characters, lossOf, Records, SavingDef, Saving
 import engine.server.computers : Opponent;
 import engine.server.entrants : Entrants, EntrantTables;
 import engine.server.gate : Admission, Gate, GateRules;
+import engine.server.parties : PartyTables;
 import engine.server.people : PeopleTables;
 import engine.server.whereabouts : Whereabouts;
 import engine.store : StoreException;
@@ -112,7 +113,7 @@ final class House
         gate = new Gate(GateRules.init, &check);
         characters = new Characters(records, highest, saving, log);
         everybody = new Whereabouts(new AreaMaker(new Rules(rows), cast(uint) stableHash(all), plans, seed, opponentsOf(content.load!MindTables, new Rules(rows))), characters,
-            Entrants(classes, content.load!EntrantTables.reservedNames));
+            Entrants(classes, content.load!EntrantTables.reservedNames), content.load!PartyTables.partyRules[0]);
     }
 
     ushort port() const

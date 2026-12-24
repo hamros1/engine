@@ -2,7 +2,7 @@
 module engine.server.whereabouts;
 
 import engine.core.bytes : ByteWriter, WireException;
-import engine.game.defs : ClassId, TalentId;
+import engine.game.defs : ClassId, Stat, TalentId;
 import engine.game.world : World;
 import engine.protocol;
 import engine.protocol.schema : Direction, Opcode, State;
@@ -13,29 +13,35 @@ import engine.server.arearows : AreaEntry;
 import engine.server.characters : AreaEnd, Characters, Made, Storage;
 public import engine.server.entrants : Entrants;        // it is made with one
 import engine.server.gate : FromGate, Gate;
+import engine.server.parties : Parties, PartyRulesDef;
 import engine.server.presence : Presence;
+import engine.server.queue : Queue;
+import engine.server.reading : Reader;
 import engine.server.travel : Person, Travel;
-import std.algorithm : min, remove, sort;
+import std.algorithm : sort;
 
 final class Whereabouts
 {
-    private AreaMaker maker;
-    private Characters characters;
+    package AreaMaker maker;
+    package Characters characters;
     private const Entrants entrants;
     private Travel travel;
-    private Presence presence;
+    package Presence presence;
     private Person[ulong] people;   /// by account
-    private Person[uint] present;   /// by session, those with a connection
-    private Person[] seekers;       /// of a match, the first who asked first
+    package Person[uint] present;   /// by session, those with a connection
+    package Parties parties;
+    private Queue queue;            /// for a match
     private double now = 0;
 
-    this(AreaMaker maker, Characters characters, const Entrants entrants)
+    this(AreaMaker maker, Characters characters, const Entrants entrants, const PartyRulesDef party)
     {
         this.maker = maker;
         this.characters = characters;
         this.entrants = entrants;
         travel = Travel(maker);
         presence = new Presence(characters);
+        parties = new Parties(presence, party);
+        queue = Queue(maker);
     }
 
     /// One step: what came in, the rules, and what goes out.
@@ -45,6 +51,7 @@ final class Whereabouts
         const here = characters.step(now);
         maker.run = characters.run;
         presence.step(now);
+        parties.step(now);
         foreach (account; here)
             if (auto person = account in people)
                 list(gate, *person);
@@ -67,6 +74,9 @@ final class Whereabouts
                 pass(gate, event);
                 break;
             }
+        foreach (account; parties.takeChanged)     // with others beside them they look for something else
+            if (auto person = account in people)
+                stopSeeking(*person);
         beginMatches();
         foreach (one; maker.running)
         {
@@ -83,7 +93,11 @@ final class Whereabouts
                     gate.send(person.session, message.op, message.channel, message.body_);
         foreach (person; present)
             if (!person.loading)
+            {
                 presence.arrive(person.account, person.where ? person.where.row.area.map.value : 0);
+                parties.arrive(person.account);
+            }
+        parties.report(&newsOf);
         foreach (ref letter; presence.take)
             if (auto person = letter.account in people)
                 gate.send(person.session, letter.op, letter.channel, letter.body_);
@@ -125,6 +139,7 @@ final class Whereabouts
             person.lostAt = now;    // the line before this one ends here
         present.remove(person.session);
         presence.leave(account);
+        parties.leave(account);
         present[session] = person;
         person.session = session;
         person.loading = true;
@@ -149,7 +164,7 @@ final class Whereabouts
     }
 
     /// It is the character's from now on. The unit takes it when there is calm around it, and in a match the next one begins with it.
-    private void swear(Gate gate, Person person, TalentId vow)
+    package void swear(Gate gate, Person person, TalentId vow)
     {
         if (person.loading && !person.isListed)
             throw new WireException("it does not know yet whom they have");
@@ -160,7 +175,7 @@ final class Whereabouts
             describe(gate, person);
     }
 
-    private void create(Gate gate, Person person, in CreateCharacter m)
+    package void create(Gate gate, Person person, in CreateCharacter m)
     {
         if (!person.isListed || person.makes)
             throw new WireException("it does not know yet whom they have");
@@ -186,7 +201,7 @@ final class Whereabouts
     }
 
     /// As they asked, once it is known whom they have.
-    private void goIn(Gate gate, Person person)
+    package void goIn(Gate gate, Person person)
     {
         if (!person.wants || !person.isListed || person.makes)
             return;
@@ -227,8 +242,9 @@ final class Whereabouts
         auto person = find(session);
         if (!person)
             return;
-        seek(person, false);
+        stopSeeking(person);
         presence.leave(person.account);
+        parties.leave(person.account);
         present.remove(session);
         person.session = 0;
         if (!person.loading)
@@ -250,7 +266,7 @@ final class Whereabouts
         else
         {
             travel.letGo(person);
-            seek(person, true);
+            queue.add([person], now);
         }
     }
 
@@ -268,36 +284,68 @@ final class Whereabouts
         return AreaEnd(one.number, one.row.kind.entry, one.area.winner, one.area.state.verdicts.dup, parts);
     }
 
-    private void seek(Person person, bool on)
+    /// Alone or with the whole party, for which its leader asks.
+    package void seek(Person person)
     {
-        seekers = seekers.remove!(one => one is person);
-        if (!on)
-            return;
-        seekers ~= person;
-        person.soughtAt = now;
+        if (person.goal || !person.where || person.where.row.kind.ends)
+            return;                 // they pressed it on their way to a match
+        stopSeeking(person);
+        const members = parties.membersOf(person.account);
+        if (members.length && !parties.leads(person.account))
+            return presence.notify(person.account, SocialResult.notLeader);
+        Person[] together = members.length ? null : [person];
+        foreach (account; members)
+        {
+            auto found = account in people;
+            if (!found || !found.session || found.loading || found.goal || !found.where || found.where.row.kind.ends)
+                return presence.notify(person.account, SocialResult.memberAway, presence.nameOf(account));
+            together ~= *found;
+        }
+        if (queue.add(together, now))
+            foreach (one; together)
+                presence.send(one.account, SeekState(true, cast(ubyte) together.length));
+    }
+
+    /// For everybody on their ticket.
+    package void stopSeeking(Person person)
+    {
+        foreach (one; queue.remove(person))
+            presence.send(one.account, SeekState(false));
     }
 
     private void beginMatches()
     {
-        const plan = maker.first(AreaEntry.queue);
-        if (!plan || characters.storage == Storage.away)
+        if (characters.storage == Storage.away)
             return;                 // whoever seeks one goes on seeking
-        const needed = maker.playersFor(plan);
-        bool isAlone() { return maker.hasOpponents && plan.kind.aloneMs && seekers.length && (now - seekers[0].soughtAt) * 1000 >= plan.kind.aloneMs; }
-        while (seekers.length >= needed || isAlone)
+        foreach (found; queue.take(now))
         {
-            const some = min(needed, seekers.length);
-            auto players = seekers[0 .. some].dup;
-            seekers = seekers[some .. $].dup;
-            foreach (person; players)
-                person.character = characters.of(person.account);
-            travel.reserve(players, plan);
-            foreach (person; players)
-            {
-                travel.letGo(person);
-                travel.enter(person);
-            }
+            foreach (side; found.sides)
+                foreach (person; side)
+                    person.character = characters.of(person.account);
+            travel.reserve(found.sides, found.plan);
+            foreach (side; found.sides)
+                foreach (person; side)
+                {
+                    travel.letGo(person);
+                    travel.enter(person);
+                }
         }
+    }
+
+    /// What somebody is told of another in their party.
+    private MemberNews newsOf(ulong listener, ulong member)
+    {
+        import std.math : ceil;
+        MemberNews news;
+        const who = member in people, other = listener in people;
+        if (!who || !who.where)
+            return news;
+        const unit = &who.where.area.state.unit(who.unit);
+        news.map = who.where.row.area.map.value;
+        news.unit = other && other.where is who.where ? who.where.area.numberOf(who.unit) : 0;
+        news.health = cast(ubyte) ceil(255.0 * unit.health / unit.stat(Stat.maxHealth));
+        news.dead = !unit.alive;
+        return news;
     }
 
     /// Who goes back after a match, who has been away for too long, and what nobody needs any more.
@@ -355,7 +403,8 @@ final class Whereabouts
     {
         auto person = find(event.session);
         const isChoice = event.op == Opcode.createCharacter || event.op == Opcode.playCharacter || event.op == Opcode.chooseTalent && person && person.loading;
-        const isSocial = event.op == Opcode.speak || event.op == Opcode.relate || event.op == Opcode.report;
+        const isSocial = event.op == Opcode.speak || event.op == Opcode.relate || event.op == Opcode.report
+            || event.op == Opcode.partyWish || event.op == Opcode.answer;
         if (!person || (isChoice ? !person.loading : isSocial ? person.loading : !person.where))
             return;                 // sent before they learned that the match is gone, or twice
         auto reader = Reader(this, person, gate);
@@ -370,83 +419,5 @@ final class Whereabouts
         ByteWriter writer;
         encode(writer, message);
         gate.send(person.session, messageInfoFor!T.op, messageInfoFor!T.channel, writer.bytes);
-    }
-
-    /// Gives each message to the area. Those of the gate never come here.
-    private static struct Reader
-    {
-        private Whereabouts all;
-        private Person person;
-        private Gate gate;
-
-        // Decode even while waiting, so malformed commands are still rejected.
-        private void command(T)(in T message)
-        {
-            if (person.where.area.acceptsCommands(person.unit))
-                person.where.area.receive(person.unit, message);
-        }
-
-        @Handles(messageInfoFor!CreateCharacter.states) void on(in CreateCharacter m) { all.create(gate, person, m); }
-
-        @Handles(messageInfoFor!PlayCharacter.states) void on(in PlayCharacter m)
-        {
-            person.wants = true;
-            person.wish = ClassId(m.class_);
-            person.request = m.request;
-            all.goIn(gate, person);
-        }
-
-        @Handles(messageInfoFor!AreaReady.states) void on(in AreaReady m) { person.where.area.ready(person.unit, m.matchId); }
-        @Handles(messageInfoFor!Hello.states) void on(in Hello m) { assert(0); }
-        @Handles(messageInfoFor!Ping.states) void on(in Ping m) { assert(0); }
-        @Handles(messageInfoFor!Goodbye.states) void on(in Goodbye m) { assert(0); }
-        @Handles(messageInfoFor!MoveInput.states) void on(in MoveInput m) { command(m); }
-        @Handles(messageInfoFor!CastSpell.states) void on(in CastSpell m) { command(m); }
-        @Handles(messageInfoFor!StopCasting.states) void on(in StopCasting m) { command(m); }
-        @Handles(messageInfoFor!SetAttack.states) void on(in SetAttack m) { command(m); }
-        @Handles(messageInfoFor!CancelAura.states) void on(in CancelAura m) { command(m); }
-        @Handles(messageInfoFor!ChooseTalent.states) void on(in ChooseTalent m)
-        {
-            if (all.maker.isVow(TalentId(m.talent)))
-                all.swear(gate, person, TalentId(m.talent));
-            if (person.loading)
-                return;
-            if (all.maker.isVow(TalentId(m.talent)))
-                person.where.area.receive(person.unit, m);      // the character has it, so the unit must hear of it at any time
-            else
-                command(m);
-        }
-
-        @Handles(messageInfoFor!SetTarget.states) void on(in SetTarget m) { command(m); }
-
-        @Handles(messageInfoFor!Talk.states) void on(in Talk m)
-        {
-            if (person.where.area.acceptsCommands(person.unit))
-                person.where.area.receive(person.unit, m, all.characters.played(person.account));
-        }
-
-        @Handles(messageInfoFor!Speak.states) void on(in Speak m)
-        {
-            const where = person.where;
-            ulong[] near(float yards)
-            {
-                ulong[] found;
-                foreach (other; all.present)
-                    if (where && other.where is where && !other.loading && where.area.isNear(person.unit, other.unit, yards))
-                        found ~= other.account;
-                return found;
-            }
-            all.presence.speak(person.account, m, !where || where.area.state.unit(person.unit).alive, where ? where.area.numberOf(person.unit) : 0, &near);
-        }
-
-        @Handles(messageInfoFor!Relate.states) void on(in Relate m) { all.presence.relate(person.account, m); }
-        @Handles(messageInfoFor!Report.states) void on(in Report m) { all.presence.report(person.account, m); }
-
-        /// Nobody leaves a match for the next one.
-        @Handles(messageInfoFor!SeekMatch.states) void on(in SeekMatch m)
-        {
-            if (person.where.area.acceptsCommands(person.unit) && !person.where.row.kind.ends)
-                all.seek(person, m.on);
-        }
     }
 }

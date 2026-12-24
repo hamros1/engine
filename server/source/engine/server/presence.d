@@ -113,15 +113,16 @@ final class Presence
         heard.remove(account);
     }
 
-    /// Unit: who says it. Near gives the accounts within so many yards, with the speaker's own.
-    void speak(ulong account, const Speak message, bool isAlive, ushort unit, scope ulong[] delegate(float yards) near)
+    /// Unit: who says it. Near gives the accounts within so many yards, with the speaker's own. Party: the accounts of theirs, likewise.
+    void speak(ulong account, const Speak message, bool isAlive, ushort unit, scope ulong[] delegate(float yards) near, const ulong[] party)
     {
         const line = tidyLine(message.words);
         if (!line.length)
             return;
-        if (!isAlive && message.kind != SpeakKind.whisper)
+        const isNearby = message.kind == SpeakKind.say || message.kind == SpeakKind.yell;
+        if (!isAlive && isNearby || message.kind == SpeakKind.party && !party.length)
         {
-            send(account, SocialNotice(SocialResult.dead));
+            notify(account, isNearby ? SocialResult.dead : SocialResult.noParty);
             return;
         }
         if (!voices.require(account).speaks(now))
@@ -136,6 +137,10 @@ final class Presence
             const say = message.kind == SpeakKind.say;
             foreach (listener; near(say ? sayYards : yellYards))
                 hear(listener, account, Spoken(say ? SpokenKind.say : SpokenKind.yell, unit, here[account].name, line));
+            break;
+        case SpeakKind.party:
+            foreach (listener; party)
+                hear(listener, account, Spoken(SpokenKind.party, 0, here[account].name, line));
             break;
         case SpeakKind.whisper:
             const name = tidyName(message.to), other = named.get(name.toLower, 0);
@@ -182,7 +187,30 @@ final class Presence
         send(account, SocialNotice(SocialResult.reported, told(name)));
     }
 
-    private bool ignores(ulong account, ulong other) const
+    /// Of somebody who is here, or 0.
+    package ulong accountOf(string name) const
+    {
+        return named.get(name.toLower, 0);
+    }
+
+    /// Also of somebody who has just gone.
+    package string nameOf(ulong account) const
+    {
+        const one = account in here;
+        return one ? one.name : characters.of(account).name;
+    }
+
+    package uint classOf(ulong account) const
+    {
+        return here[account].class_;
+    }
+
+    package void notify(ulong account, SocialResult result, string name = null)
+    {
+        send(account, SocialNotice(result, told(name)));
+    }
+
+    package bool ignores(ulong account, ulong other) const
     {
         const one = other in characters.known(account);
         return one && one.tie.mine == Bond.ignores;
@@ -260,7 +288,7 @@ final class Presence
         return name[0 .. end];
     }
 
-    private void send(T)(ulong account, const T message)
+    package void send(T)(ulong account, const T message)
     {
         if (account !in here)
             return;

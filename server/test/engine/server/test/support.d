@@ -15,6 +15,7 @@ import engine.protocol.schema : Direction, State;
 import engine.server.area : Area, Seat;
 import engine.server.arearows : AreaTables;
 import engine.server.characters : SavingDef, SavingTables;
+import engine.server.parties : PartyRulesDef, PartyTables;
 import std.algorithm : filter, map;
 import std.array : array;
 import std.conv : to;
@@ -72,6 +73,11 @@ AreaTables areaRows()
 SavingDef savingRow()
 {
     return load!SavingTables.saving[0];
+}
+
+PartyRulesDef partyRow()
+{
+    return load!PartyTables.partyRules[0];
 }
 
 CollisionMap flatGround()
@@ -159,6 +165,11 @@ struct Client
     @Handles(messageInfoFor!Relations.states) void on(in Relations m) { assert(0); }
     @Handles(messageInfoFor!RelationChanged.states) void on(in RelationChanged m) { assert(0); }
     @Handles(messageInfoFor!SocialNotice.states) void on(in SocialNotice m) { assert(0); }
+    @Handles(messageInfoFor!Question.states) void on(in Question m) { assert(0); }
+    @Handles(messageInfoFor!QuestionGone.states) void on(in QuestionGone m) { assert(0); }
+    @Handles(messageInfoFor!PartyState.states) void on(in PartyState m) { assert(0); }
+    @Handles(messageInfoFor!PartyNews.states) void on(in PartyNews m) { assert(0); }
+    @Handles(messageInfoFor!SeekState.states) void on(in SeekState m) { assert(0); }
     @Handles(messageInfoFor!CharacterAnswer.states) void on(in CharacterAnswer m) { assert(0); }
     @Handles(messageInfoFor!Pong.states) void on(in Pong m) { assert(0); }
     @Handles(messageInfoFor!Goodbye.states) void on(in Goodbye m) { assert(0); }
