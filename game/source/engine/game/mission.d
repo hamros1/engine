@@ -140,6 +140,11 @@ final class Mission
     {
         if (verdict != Verdict.open)
             return;
+        if (world.ended)                    // the time is up
+        {
+            verdict = world.verdicts[side];
+            return;
+        }
         if (isLost(world))
         {
             verdict = Verdict.lost;

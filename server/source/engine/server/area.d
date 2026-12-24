@@ -147,6 +147,8 @@ final class Area
             observing.send(who, errand.state(world));
         }
         observing.introduce(who);
+        if (errand.isOn)
+            errand.sayAgain(this, who);
         if (counted && !now)
             observing.meet(who);
     }
@@ -265,9 +267,14 @@ final class Area
     /// Everybody who sees the speaker hears it, however far away.
     package void sayToAll(UnitId speaker, TalkId talk)
     {
-        foreach (i, ref player; observing.players)
-            if (player.present && observing.knows(world.units[i].id, speaker))
-                observing.send(world.units[i].id, TalkPage(now, idOf(speaker), talk.value));
+        foreach (ref unit; world.units)
+            sayTo(unit.id, speaker, talk);
+    }
+
+    package void sayTo(UnitId who, UnitId speaker, TalkId talk)
+    {
+        if (observing.players[who.place - 1].present && observing.knows(who, speaker))
+            observing.send(who, TalkPage(now, idOf(speaker), talk.value));
     }
 
     package void tellAll(T)(const T message)
