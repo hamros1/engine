@@ -2671,17 +2671,17 @@ WoW's own rows (Spell.dbc 3.3.5a), and TrinityCore 41e42a9 and AzerothCore ad589
 
 ### Measured, two against two between computers (24 December 2026)
 - **Who controls first:** in four pairs against the same pair, 100 fights each, the side whose control held first won **219 of 396**, 55 of 100. The limit was 60. Chance alone moves this by about 5 either way.
-- In eight unequal pairs, 20 fights each before and after, six changed by 3 wins or fewer. The largest changes: 15 to 10, and 13 to 8.
-- **Fights are 3 to 32% shorter** in nine of twelve pairs, and 3, 7 and 25% longer in three.
-- **Computers get out too well:** with a curse user as healer on the other side nearly all are cleansed or escaped (2.5 of 2.6 in a fight), between other pairs a third to two thirds. People will be held longer, so 55 can become more. Measure again after people have played.
+- In eight unequal pairs, 20 fights each before and after, seven changed by 3 wins or fewer, and one from 13 to 18.
+- **Fights are 6 to 32% shorter** in nine of twelve pairs, and 3, 7 and 25% longer in three.
+- **Computers get out too well:** with a curse user as healer on the other side nearly all are cleansed or escaped (2.5 of 2.6 in a fight), between the other pairs a quarter to four fifths. People will be held longer, so 55 can become more. Measure again after people have played.
 - **The partner, alone while their healer is lost for 8 s and then 4 s, 112 tries each:**
 
 | Partner begins at | Attacker's great blow | Partner does nothing | Partner fights back and defends |
 |---|---|---|---|
 | all health | no | 0 fell | 0 fell |
-| all health | yes | **16 fell, all to the curse user's melee** | 10 fell |
-| 70% | no | 16 fell | 9 fell |
-| 70% | yes | 43 fell | 31 fell |
+| all health | yes | **16 fell, all to the curse user's melee** | 12 fell |
+| 70% | no | 16 fell | 12 fell |
+| 70% | yes | 43 fell | 33 fell |
 
 **So half of what the page wants is not there.** Without a great blow the partner lives. With one they should die unless they defend, and from full health only the curse user's melee does that. The great blows of the machine's caster and the curse user's caster are not in these numbers: the computer did not use them in time.
 Proposals, for the user to decide, nothing is changed: leave it, so that one wounds the partner first and then controls the healer; or make the great blows of the other specs stronger.
