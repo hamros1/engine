@@ -368,7 +368,7 @@ size = 252, 44
 point = top
 offset = 0, -18
 
-# Which match to look for. The sizes that have words here are those one can choose. Ours, and drawn with ink by client.seekwindow
+# Which match to look for. The sizes that have words here are those one can choose. A size with practiceOnly has no matches for a rating, and its words say why. Ours, and drawn with ink by client.seekwindow
 [seekWindow_root]
 screen = seekWindow
 name = root
@@ -416,6 +416,15 @@ point = top
 style = small
 text = 1 against 1
 
+[seekWindow_practiceOnly1]
+screen = seekWindow
+name = practiceOnly1
+kind = text
+hidden = true
+point = top
+style = small
+text = Rated is only for teams
+
 [seekWindow_size2]
 screen = seekWindow
 name = size2
@@ -460,6 +469,17 @@ point = left
 offset = 24, 0
 style = small
 side = left
+
+[seekRow_why]
+screen = seekRow
+name = why
+kind = text
+layer = artwork
+hidden = true
+point = right
+offset = -20, 0
+style = small
+side = right
 
 [seekRow_practice]
 screen = seekRow

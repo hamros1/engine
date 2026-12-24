@@ -27,7 +27,7 @@ package struct SeekWindow
     private WidgetId[] buttons;     /// one for each of them
     private string practice, unrated, rated;
 
-    /// Which sizes there are the rows say, by the words that they have for them.
+    /// Which sizes there are the rows say, by the words that they have for them, and also which have no matches for a rating.
     this(Ui ui)
     {
         root = ui.create("seekWindow");
@@ -46,7 +46,14 @@ package struct SeekWindow
             down += ui[row].size.y;
             ui[ui.part(row, "words")].text = wordsOf(name);
             ui[ui.part(row, "words")].colour = black;
-            foreach (isRated; [false, true])
+            const reason = text("practiceOnly", size), hasRated = !ui.has(root, reason);
+            if (!hasRated)
+            {
+                ui[ui.part(row, "why")].text = wordsOf(reason);
+                ui[ui.part(row, "why")].colour = black;
+                ui[ui.part(row, "why")].shown = true;
+            }
+            foreach (isRated; hasRated ? [false, true] : [false])
             {
                 choices ~= SeekChoice(size, isRated);
                 buttons ~= ui.create("option", ui.part(row, isRated ? "rated" : "practice"));

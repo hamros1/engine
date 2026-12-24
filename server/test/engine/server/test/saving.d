@@ -180,8 +180,8 @@ unittest // The database goes away while two are asked whether they are ready. B
     pass(1);
     const home = one.area.matchId;
     one.hesitates = other.hesitates = true;
-    one.send(SeekMatch(true, 1, true));
-    other.send(SeekMatch(true, 1, true));
+    one.send(SeekMatch(true, 1));
+    other.send(SeekMatch(true, 1));
     pass(0.5);
     assert(one.questions.length == 1 && other.questions.length == 1);
     records.gone = true;

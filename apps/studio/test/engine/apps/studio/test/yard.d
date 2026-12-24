@@ -75,10 +75,10 @@ package CollisionMap addYard(ref AreaPlan[] plans, const Content content, AreaTa
     plans ~= AreaPlan(rows.areas[1], rows.kinds[1], map, rows.areas[1].starts.map!(name => standingAt(places, name)).array,
         lives.on(rows.areas[1].map, places));
     plans ~= two;
-    foreach (ref area; rows.areas)                          // and one against one for a rating
+    foreach (ref area; rows.areas)                          // and two against two for a rating
     {
         auto rated = AreaPlan(area, rows.kinds[rows.kinds.countUntil!(kind => kind.id == area.kind)], plans[0].map, plans[0].starts);
-        if (!rated.kind.rated || area.perSide != 1)
+        if (!rated.kind.rated || area.perSide != 2)
             continue;
         rated.kind.startMs = plans[0].kind.startMs;
         plans ~= rated;

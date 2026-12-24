@@ -16,10 +16,6 @@ starts = west, east
 map = court
 starts = west, east
 
-[rated_one]
-map = court
-starts = west, east
-
 [rated_two]
 map = court
 starts = west, east

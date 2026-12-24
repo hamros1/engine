@@ -51,15 +51,7 @@ mode = duel
 starts = ringWest, ringEast
 perSide = 1
 
-# The same for a rating.
-[rated_one]
-id = 9
-kind = rated
-map = small_arena
-mode = elimination
-starts = blue, red
-perSide = 1
-
+# The same for a rating. Only for teams: 1 against 1 has none (the user, 24 December 2026).
 [rated_two]
 id = 10
 kind = rated

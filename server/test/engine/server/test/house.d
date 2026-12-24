@@ -71,7 +71,7 @@ struct House
         const plan = AreaPlan(rows.areas[0], rows.kinds[0], flatGround, [Body(Vec3(0, 0, 0), 0), Body(Vec3(20, 0, 0), PI)]);
         const quiet = AreaPlan(rows.areas[1], rows.kinds[1], flatGround, [Body(Vec3(0, 0, 0), 0), Body(Vec3(5, 0, 0), 0)], people);
         const pairs = AreaPlan(rows.areas[2], rows.kinds[0], flatGround, plan.starts);
-        AreaPlan[] rated;                       // the same two sizes for a rating
+        AreaPlan[] rated;                       // for a rating, where there is one
         foreach (kind; rows.kinds)
             foreach (area; rows.areas)
                 if (kind.rated && area.kind == kind.id && area.perSide <= 2)
