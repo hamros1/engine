@@ -259,6 +259,7 @@ package struct Observing
 
     /// What they are called, and what they wear.
     string nameOf(UnitId who) const { return places[who.place - 1].name; }
+    UnitKind sortOf(UnitId who) const { return places[who.place - 1].kind; }
     const(uint)[] looksOf(UnitId who) const { return places[who.place - 1].looks; }
 
     // ---- what is there

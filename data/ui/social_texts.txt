@@ -195,3 +195,7 @@ text = {name} has won the duel.
 [evenDuel]   # Ours
 result = evenDuel
 text = Nobody has won the duel.
+
+[flagTaken]   # Ours
+result = flagTaken
+text = Somebody is fighting here already.

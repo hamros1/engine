@@ -75,7 +75,8 @@ private void verify(T)(T message) pure @safe
         PartyState(1, 0, [PartyMember("Bo", 8, true), PartyMember("Åsa", 3)]), PartyNews([MemberNews(1, 2, 7, 128, true)]), SeekState(true, 2),
         AnswerTalk(7, 3, true), PlaceList([PlaceRow(1, PlaceState.notTaken)]), ChoosePlace(1), LeaveArea(17),
         MissionState(26, 1, 3, MissionOutcome.home, [GoalNews(3, 1, 2)]), Rewarded(1, 2), UnitLooks(26, 7, [1, 2]), Attention(26, 7, 1),
-        Challenge("Åsa"), WatchedMoves(27, [Mover(1001, [128, 160, 192], 0x4000, Flags!MoverFlag(MoverFlag.alive))])
+        Challenge("Åsa"), WatchedMoves(27, [Mover(1001, [128, 160, 192], 0x4000, Flags!MoverFlag(MoverFlag.alive))]),
+        DuelFlag(3, FlagState.fallen, DuelEnd.fled, true, [5f, 6f, 0f], 0x4000, [DuelSide("Åsa", 8), DuelSide("Bo", 3)]), DuelBorder(10_000), Forfeit()
     );
     static assert(samples.length == Messages.length);
     static foreach (i, T; Messages)
@@ -126,6 +127,11 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
     golden(MissionState(3, 1, 4, MissionOutcome.home, [GoalNews(2, 1, 3)]), [3, 0, 0, 0, 1, 0, 0, 0, 4, 0, 0, 0, 2, 1, 2, 0, 0, 0, 1, 3]);
     golden(UnitLooks(3, 0x1234, [2]), [3, 0, 0, 0, 0x34, 0x12, 1, 2, 0, 0, 0]);
     golden(Attention(3, 0x1234, 2), [3, 0, 0, 0, 0x34, 0x12, 2, 0]);
+    golden(DuelFlag(3, FlagState.fallen, DuelEnd.defeated, true, [1f, 0f, 0f], 0x4000, [DuelSide("Bo", 8)]), [
+        3, 0, 0, 0, 2, 1, 1, 0, 0, 0x80, 0x3F, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x40, 1, 2, 'B', 'o', 8, 0, 0, 0]);
+    golden(DuelBorder(10_000), [0x10, 0x27]);
+    golden(Forfeit(), []);
+    golden(WatchedMoves(27, [Mover(1001, [0, 0, 0], 0, Flags!MoverFlag(MoverFlag.yielded))]), [27, 0, 0, 0, 1, 0xE9, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]);
     golden(AreaReady(0x1234_5678), [0x78, 0x56, 0x34, 0x12]);
     golden(CastSpell(0x1122_3344, 116, 0x1234, 0x5566_7788, 0x0102_0304), [
         0x44, 0x33, 0x22, 0x11, 0x74, 0x00, 0x00, 0x00,
@@ -207,7 +213,7 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
     spawn[45] = 65;    // aura count
     assertThrown!WireException(decode!SpawnUnit(spawn[0 .. 48]));
     spawn[45] = 0;
-    spawn[44] = 1;     // high byte of flags
+    spawn[44] = 2;     // high byte of flags
     assertThrown!WireException(decode!SpawnUnit(spawn[0 .. 48]));
     spawn[44] = 0;
     spawn[15] = 25;    // UTF-8 byte count
@@ -225,7 +231,7 @@ private void golden(T)(T message, const(ubyte)[] expected) pure @safe
     assertThrown!WireException(decode!SpawnUnit(spawn ~ new ubyte[36]));
 
     auto snapshot = new ubyte[58];
-    snapshot[41] = 1;  // High byte of self.flags
+    snapshot[41] = 2;  // High byte of self.flags
     assertThrown!WireException(decode!Snapshot(snapshot));
     snapshot[41] = 0;
     snapshot[48] = 2;

@@ -10,7 +10,7 @@ import engine.protocol.schema : AllowedIn, Channel, FlagBytes, OnChannel, Opcode
     forward = 0, back = 1, left = 2, right = 3, rise = 4, sink = 5, jump = 6,
 }
 
-@FlagBytes(2) enum MoverFlag : ubyte { inAir = 0, inWater = 1, alive = 2, mayTurn = 3, held = 4, travelling = 5, forced = 6, airJumped = 7 }
+@FlagBytes(2) enum MoverFlag : ubyte { inAir = 0, inWater = 1, alive = 2, mayTurn = 3, held = 4, travelling = 5, forced = 6, airJumped = 7, yielded = 8 }
 
 struct Input
 {

@@ -242,6 +242,8 @@ struct Client
     }
 
     @Handles(messageInfoFor!WatchedMoves.states) void on(in WatchedMoves m) { assert(0); }      // only for whoever looks on from another area
+    @Handles(messageInfoFor!DuelFlag.states) void on(in DuelFlag m) { assert(0); }              // no area sends these
+    @Handles(messageInfoFor!DuelBorder.states) void on(in DuelBorder m) { assert(0); }
     @Handles(messageInfoFor!Attention.states) void on(in Attention m)
     {
         mustKnow(m.unit);

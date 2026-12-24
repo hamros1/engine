@@ -16,6 +16,7 @@ import engine.client.view.attachments : pointsOf;
 import engine.client.view.bentpose : Bend;
 import engine.client.view.carrying : carriedBy;
 import engine.client.view.bodies : Bodies, changeOf;
+import engine.client.view.duelflags : DuelFlags;
 import engine.client.view.effects : drawEffects;
 import engine.client.view.visuals : Visuals, VisualTables;
 import engine.client.view.animator : Showing;
@@ -67,6 +68,7 @@ final class Presentation
     private float shakeScale;
     Visuals visuals;
     GroundZones ground;
+    DuelFlags duels;
     private Bodies sizes;
     private AirJumps airJumps;
     const(uint)[][] wears;          /// what each unit wears and brings, by its place
@@ -329,6 +331,7 @@ final class Presentation
         carry(visuals.leaps, stage, world, positions, showings, seconds);
         visuals.advance(world, showings, seconds);
         ground.advance(world, seconds);
+        duels.advance(seconds);
         stage.advance(showings, own, seconds);
         foreach (hit; visuals.released(world, seconds))
         {
@@ -381,9 +384,7 @@ final class Presentation
         // The blow that kills is always a great one. Ours.
         const percent = isNumber ? max(result.overkill > 0 || !world.unit(result.target).alive ? 10 : 0, percentOf(result.target, result.amount + result.overkill)) : 0;
         if (result.target == own)
-        {
             hud.struck(what, critical);
-        }
         else if (result.source == own)
             hud.number(headOf(result.target), what, isNumber && result.spell ? "spellDamage" : "white", percent, critical);
     }
@@ -467,6 +468,7 @@ final class Presentation
             {
                 part.veiled = veiled;
                 part.person = true;
+                part.pale = world.mode && world.units[i].apart;
             }
             if (i < wears.length)
                 body_ ~= carriedBy(veiled, looks.errands.shapes, wears[i], f.bones, *points, showings[i].facing, size_);
@@ -477,7 +479,7 @@ final class Presentation
                 frame.instances ~= body_;
         }
         frame.effects = ground.draw(world, own, tables, visuals, frame.camera, hud.colour("zoneOwn"), hud.colour("zoneEnemy"), &frame.instances)
-            ~ drawEffects(visuals, frame.camera, &frame.instances);
+            ~ duels.draw(frame.camera, world, feet(own)) ~ drawEffects(visuals, frame.camera, &frame.instances);
     }
 
     /// The circle under the target. As in WoW, one's own unit has none.

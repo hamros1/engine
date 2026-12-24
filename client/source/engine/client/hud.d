@@ -22,6 +22,7 @@ import engine.client.places : Places;
 import engine.client.plates : Plates;
 import engine.client.banner : Banner;
 import engine.client.recapwindow : RecapWindow;
+import engine.client.returnline : drawReturn;
 import engine.client.rings : Rings;
 import engine.client.tooltipbox : TooltipBox;
 import engine.client.score : Score;
@@ -77,6 +78,7 @@ final class Hud
     private Rings rings;
     private BossBar boss;
     private const(NameView)[] names;
+    private ReturnView back;
 
     /// The rows must have the screens that are created here.
     this(const WidgetDef[] widgets, const TextStyleDef[] styles, const ColourDef[] colours, Bindings bindings, const ColourId[string] colourNames, const ChatRows words)
@@ -321,6 +323,7 @@ final class Hud
         banner.show(seconds);
         score.show(ui, view.rounds, view.duel, seconds);
         names = view.names;
+        back = view.back;
 
         ui[combo].shown = view.comboPoints > 0;
         foreach (i; 1 .. 6)
@@ -368,6 +371,7 @@ final class Hud
         windows.draw(ui, flying, unquiet);
         recap.draw(ui, flying);
         banner.draw(flying, window, unquiet);
+        drawReturn(flying, back, window);
         drawButtons(ui, bars.buttons, flying, pieces, colour("gold"), colour("hostile"), unquiet);
         pieces ~= over.quads[over.lowQuads .. $];
         auto list = DrawList(pieces, flying, over.lowQuads, lowTriangles);

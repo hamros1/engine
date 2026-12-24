@@ -5,6 +5,7 @@ import engine.client.commands : Commands;
 import engine.client.ending : CountDown;
 import engine.client.errand : Errand;
 import engine.client.input.controls : Controls;
+import engine.client.view.duelflags : colourOf;
 import engine.client.view.fighter : Side;
 import engine.client.onscreen : arrange, screenOf;
 import engine.client.play : Notice, Play;
@@ -30,6 +31,7 @@ final class Online
     private uint sequence;
     private uint choices;           /// requests about characters
     private const(Side)[] outfits;
+    private ulong cameAt;           /// the step in which they came to another map
     private ulong localStep, waited;        /// steps since the login, and those of them before there was a fight
     private bool finished;
     private ubyte points;
@@ -289,6 +291,10 @@ final class Online
         play.presentation.wears.length = play.world.units.length;
         foreach (i, ref wears; play.presentation.wears)
             wears = picture.units[view.number(UnitId(cast(uint) i + 1))].looks;
+        if (entered && !stays)
+            cameAt = localStep;
+        play.presentation.duels.follow(picture.flags, localStep - cameAt < ticksPerSecond, class_ => colourOf(play.presentation.looks, class_));
+        play.presentation.duels.isOut = picture.fledAt != 0;
         play.presentation.flight = picture.own.currentFlight;
         entered = false;
         if (playing || isStarting)

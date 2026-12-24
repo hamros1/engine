@@ -4,6 +4,7 @@ module engine.server.snapshots;
 import engine.core.math : Vec3;
 import engine.server.player : Player;
 import engine.core.flags : Flags;
+import engine.game.defs : Yielded;
 import engine.game.space : limitsOf, mayTurn;
 import engine.game.unit : Travel, Unit, UnitId;
 import engine.game.world : World;
@@ -18,6 +19,8 @@ import std.algorithm : clamp;
 Flags!MoverFlag movementFlags(const World world, const ref Unit unit)
 {
     auto flags = flagsOf(unit.body_, unit.alive, mayTurn(world, unit), limitsOf(world, unit).held);
+    if (unit.yielded == Yielded.beaten || unit.yielded == Yielded.gaveUp)
+        flags.add(MoverFlag.yielded);
     if (unit.body_.travel.remaining && !world.ended)
     {
         flags.add(MoverFlag.travelling);

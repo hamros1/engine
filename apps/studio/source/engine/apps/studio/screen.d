@@ -64,7 +64,7 @@ private ChatRows chatOf(const LookTables tables)
     string[ClassId] classes;
     foreach (ref row; tables.classLooks)
         classes[row.class_] = row.title;
-    auto rows = ChatRows(tables.chatCommands, tables.chatKinds, tables.socialTexts, tables.mapLooks, classes);
+    auto rows = ChatRows(tables.chatCommands, tables.chatKinds, tables.socialTexts, tables.mapLooks, classes, tables.duelTexts);
     rows.check();
     return rows;
 }

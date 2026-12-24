@@ -105,6 +105,7 @@ struct Instance
     const(Mat4)[] bones;        /// from the model at rest to how it stands; empty when it does not move
     bool white;                 /// in a black frame, inked in black and white
     bool veiled;                /// only the dots of a printed screen tone are left of it, and one sees through between them
+    bool pale;                  /// drawn lighter: it does not belong to the fight
     bool person;                /// keeps its own drawing inside a realm
     Vec4 echo = Vec4(0, 0, 0, 0);   /// a picture that is left behind: all in this colour with a light line, and so much of its printed dots. 0 is no echo
 }

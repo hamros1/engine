@@ -29,5 +29,5 @@ struct Challenge
 struct WatchedMoves
 {
     uint tick;
-    @MaxLength(8) Mover[] movers;
+    @MaxLength(64) Mover[] movers;
 }

@@ -32,6 +32,7 @@ final class Running
     package Running around;         /// of a duel, the place where it is fought. Whoever is there looks on
 
     const(AreaPlan) row() const { return *plan; }
+    package bool isAtFlag() const { return plan.kind.entry == AreaEntry.flag; }
 }
 
 final class AreaMaker
@@ -93,11 +94,11 @@ final class AreaMaker
         return null;
     }
 
-    /// Where one fights a duel on this map. Null if nobody does.
-    const(AreaPlan)* ringOn(MapId map) const
+    /// The place for a duel on whose ground both of them stand. Null if there is none.
+    const(AreaPlan)* ringOn(MapId map, const Body one, const Body other) const
     {
         foreach (plan; plans)
-            if (plan.kind.entry == AreaEntry.challenge && plan.area.map == map)
+            if (plan.kind.entry == AreaEntry.challenge && plan.area.map == map && plan.duel.holds(one) && plan.duel.holds(other))
                 return plan;
         return null;
     }

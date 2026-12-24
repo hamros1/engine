@@ -1,0 +1,14 @@
+# Where a duel is fought, for the areas that one enters by a challenge. Ours: docs/PLANS.md, sections 42 and 59.
+# ground, within: whoever is challenged within so many yards of this marker fights here. Without them everywhere on the map.
+# atOnce: so many duels in each copy of the place. apartYards: so far two flags stand from each other.
+
+# The whole training ground, 56 by 56 yards: its corners are 39.6 from the middle
+[ring]
+area = training_ring
+ground = ring
+within = 40
+
+[flag]
+area = flag_duel
+atOnce = 4
+apartYards = 20

@@ -10,6 +10,7 @@ flat in float veiled;
 flat in float person;
 flat in vec4 left;
 flat in float shines;
+flat in float pale;
 out vec4 result;
 
 void main()
@@ -46,6 +47,7 @@ void main()
         float edge = 1.0 - abs(dot(n, normalize(eye.xyz - place)));
         shown = mix(shown, vec3(1.0, 0.93, 0.85), 0.45 * smoothstep(0.5, 1.0, edge) * smoothstep(-0.2, 0.4, dot(n, towardsSun.xyz)));
     }
+    shown = mix(shown, vec3(0.80, 0.79, 0.75), 0.45 * pale);        // ours
     shown = looks.y > 0.5 ? shown : fogged(shown, place);
     if (shines > 0.5)       // half clear: all of its own light. Three quarters: half of it
     {

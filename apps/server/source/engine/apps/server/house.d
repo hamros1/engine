@@ -20,6 +20,7 @@ import engine.server.areamaker : AreaMaker;
 import engine.server.arearows : AreaEntry, AreaPlan, AreaTables, GatePlan;
 import engine.server.characters : Characters, lossOf, Records, SavingDef, SavingTables;
 import engine.server.computers : Opponent;
+import engine.server.duelrows : duelPlaceOf;
 import engine.server.entrants : Entrants, EntrantTables;
 import engine.server.gate : Admission, Gate, GateRules;
 import engine.server.parties : PartyTables;
@@ -39,11 +40,17 @@ AreaPlan[] plansOf(const Content content, ref string all)
     AreaPlan[] plans;
     foreach (ref area; rows.areas)
     {
+        const kind = rows.kinds.find!(row => row.id == area.kind)[0];
+        if (!area.map)                      // it lies where somebody stands
+        {
+            plans ~= AreaPlan(area, kind, null, null, null, null, duelPlaceOf(rows.duelPlaces, area.id, null));
+            continue;
+        }
         const map = names[rows.maps.countUntil!(row => row.id == area.map)];
         const places = content.at(map).load!MapTables(all);
-        const kind = rows.kinds.find!(row => row.id == area.kind)[0];
         plans ~= AreaPlan(area, kind, buildCollision(places), area.starts.map!(name => standingAt(places, name)).array,
-            kind.entry == AreaEntry.queue || kind.entry == AreaEntry.challenge ? null : lives.on(area.map, places), area.mission ? new const MissionPlan(missions, area.mission, places) : null);
+            kind.entry == AreaEntry.queue || kind.entry == AreaEntry.challenge ? null : lives.on(area.map, places), area.mission ? new const MissionPlan(missions, area.mission, places) : null,
+            duelPlaceOf(rows.duelPlaces, area.id, name => standingAt(places, name)));
     }
     return plans;
 }

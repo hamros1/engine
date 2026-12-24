@@ -5,6 +5,7 @@ module engine.client.chat.writing;
 import engine.client.chat.rows : ChatCommandDef, ChatDoing;
 import engine.core.input : Key;
 import engine.protocol.duels : Challenge;
+import engine.protocol.flags : Forfeit;
 import engine.protocol.party : AnswerQuestion, PartyAct, PartyWish;
 import engine.protocol.social;
 import engine.ui.textfield : TextField;
@@ -16,7 +17,7 @@ import std.uni : toLower;
 /// There is no such word after a stroke.
 struct NoCommand {}
 
-alias Sent = SumType!(NoCommand, Speak, Relate, Report, PartyWish, AnswerQuestion, Challenge);
+alias Sent = SumType!(NoCommand, Speak, Relate, Report, PartyWish, AnswerQuestion, Challenge, Forfeit);
 
 struct Writing
 {
@@ -156,6 +157,8 @@ struct Writing
         case ChatDoing.lead:
             const act = does == ChatDoing.invite ? PartyAct.invite : does == ChatDoing.remove ? PartyAct.remove : PartyAct.lead;
             return isWhole && rest.strip.length ? [Sent(PartyWish(act, asName(rest)))] : isWhole ? [Sent(NoCommand())] : null;
+        case ChatDoing.forfeit:
+            return isWhole ? [Sent(Forfeit())] : null;
         case ChatDoing.duel:                    // without a name it is the target
             return isWhole ? [Sent(Challenge(asName(rest)))] : null;
         case ChatDoing.report:
