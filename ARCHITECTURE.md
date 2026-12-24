@@ -191,7 +191,7 @@ WoW's `GameUI.cpp` grew to 8,247 lines because everything on the client had one 
 |---|---|
 | `client.state` | Login, characters, loading, world |
 | `client.standing` | The handlers of `client.state` for the connection and for what only the player hears: answers to casts and cooldowns. Mixed into the same struct, because `Dispatcher` takes every handler from one; its overloads join by `alias on` |
-| `client.unitnews`, `client.movenews`, `client.castnews`, `client.areanews` | The other handlers, mixed in the same way: units and what is on them; movement; casts and blows; the place, its match or mission and what is said there |
+| `client.unitnews`, `client.movenews`, `client.castnews`, `client.areanews`, `client.goodsnews` | The other handlers, mixed in the same way: units and what is on them; movement; casts and blows; the place, its match or mission and what is said there; what the player owns, wears and may show |
 | `client.online` | Drives an open connection and the existing client state. Translates commands and messages and advances the match view. When the area it already shows is told anew, for the next round, it answers at once, keeps the last picture until all is there, and keeps the held keys |
 | `client.commands` | What the player's commands become on their way to the server, and what its answers mean for what was shown at once |
 | `client.onscreen` | Fills the `ScreenView` of an open connection, to which every subject adds its part, and says who has a place in it when somebody comes or leaves |

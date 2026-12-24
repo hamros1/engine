@@ -2544,3 +2544,50 @@ For the curse user's melee, who had nothing to press a third of the time. **Ever
 
 **The shortest global cooldown** (0.7 s, ours) holds for what haste makes shorter, and no longer for a spell whose own row is shorter, as in TrinityCore (`Spell::TriggerGlobalCooldown`).
 **Change it if** it feels like mashing: then fewer and heavier.
+
+## 53. Page: items, bags, the character window, looks and equipment sets (agreed on 24 December 2026)
+
+The user agreed to the plan. Later the same day two things were added: effects come from spirits in sockets (a page and a branch of their own, `spirits`), and some items have a line that shines. **Names and numbers here are first versions and ours, unless it says WoW.** This section is steps 1 to 4. Living qualities, real clothes and rewards come after the user has seen it.
+
+**What WoW does** (3.3.5a): 16 places in the backpack, 4 for bags, 10 equipment sets (`EquipmentManager.cpp`, `CreateEquipmentSet`). A right click wears or takes off. The same kind fills a pile, anything else changes places (TrinityCore, `Player::SwapItem`). A bag with something in it can only change places with another bag. Clothes do not change in a fight or in an arena. Sorting and showing another look came later. Read, not copied.
+**What we do otherwise, since the emulators lose things there** ([audit 5](audit/audit-5-items.md)): they change memory first and save later; a set goes on piece by piece and always says that it worked; an unknown item is deleted when somebody logs in; a slot is a number with a hidden meaning.
+
+### Saving
+
+- **Tables,** schema step `items`: `items` (number of its own, owner, kind, count, box, slot, shown look), `item_transactions` (the log, and the receipt), `item_lines` (what each did, before and after), `looks_known`, `equipment_sets`, `equipment_set_items`, `equipment_set_spirits`.
+- **Boxes:** worn, bag places, backpack, bag 1 to 4, waiting. One item is in one place of one owner, and the database refuses anything else.
+- **One transaction** for each change. Each line says how the item must be before it: kind, count, place and look. That is stricter than a version, so there is none. For each kind the counts add up to zero unless the reason is a source.
+- **Reasons:** `moved`, and `first` (what everybody gets once). A gift has a cause, so the same deed gives once. `Desk.give` is the one way for everybody else to give an item: a new source is a new reason and a call of it.
+- **How it was earned:** an item keeps the number of a text row and up to three numbers (`story`), no free text. Nothing fills it yet.
+- **No room:** a gift waits, without limit. Speak to whoever `keeps` things (a column of `people`: Akari), and as much as fits comes into the bags.
+- **Unknown items** stay where they are, grey, and nobody can move them. A line in the log.
+
+### Rows
+
+A new folder of content, `items`, in the set `free`. The window's own words are in `ui`.
+
+| Table | Columns |
+|---|---|
+| `qualities` | plain 1, corps 2, named 3, awakened 4, cursed 5, living 6, sole 7 |
+| `items` | `quality`, `place` (none, head, face, body, hands, waist, legs, feet, back, bag), `most` on one pile, `room` of a bag, `look` |
+| `first_items` | `item`, `count`. For now the test pieces |
+| `item_looks` | `item`, `title`, `text`, `source`, `picture` |
+| `item_thoughts` | `item`, `text`: the lines of which one is shown at a time, in this order |
+| `quality_looks` | `quality`, `word`, `colour`, `seal` (one sign), `frame`, `shimmer` |
+| `shimmers` | `colour`, `light`, `own` (the wearer's colour), `passMs`, `restMs`, `width`, `pulse`, `once`, `turnMs` (until the next line) |
+
+### Sockets
+
+Six places of the window have one: head, body, hands, waist, legs, feet. They are drawn empty until the branch `spirits` fills them. An equipment set keeps two lists of six numbers, for matches and for missions. Nothing here knows what they mean: that branch checks them when a set is saved and when it is worn.
+
+### Messages
+
+To the server: `MoveItem`, `UseItem` (right click), `SortBags`, `ShowLook`, `SaveSet`, `WearSet`. To the client: `Belongings` (all of it, whenever it changes), `KnownLooks`, `EquipmentSets`, `ItemAnswer`. Units can wear 16 looks instead of 8.
+
+### Rules
+
+- The server decides. One change of a player at a time; the others wait in their order, 20 at most.
+- **Bags B, character window C,** as in WoW (`TOGGLEBACKPACK`, `TOGGLECHARACTER0`).
+- Clothes change only where a vow can: no match, no mission, no fight, alive.
+- **A set** has a name (16 letters, WoW's), a picture, what is in each of the 8 places, which looks are shown there, the class that saved it and its spirits. It goes on whole or not at all. No two have the same name.
+- The look that is shown belongs to the item, as in later WoW, so a set brings it along. A look can be shown only in its own place, by whoever has had an item with it.

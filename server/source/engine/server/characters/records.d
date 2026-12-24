@@ -6,6 +6,7 @@ import engine.game.talks : MissionId;
 import engine.game.world : Verdict;
 import engine.protocol.social : SocialResult, Wish;
 import engine.server.arearows : AreaEntry;
+public import engine.server.characters.goods;
 import engine.server.characters.relations : Known;
 
 struct Character
@@ -17,6 +18,7 @@ struct Character
     uint played;                    /// matches, to their end
     const(TalentId)[] kept;         /// chosen in calm: the vow, and a technique for each spec. By number
     const(MissionId)[] done;        /// missions
+    Goods goods;                    /// what is theirs
 }
 
 /// Names one area for ever: areas are counted from 1 again at each start of the server, runs are not.
@@ -55,6 +57,8 @@ struct Request
         keep,                       /// these talents from now on, and no others
         matchEnded,                 /// one more match played for everybody who took part. The receipt is the area and the account
         missionWon,                 /// it is done for everybody who took part, once and for all. The receipt is the row with the area
+        items,                      /// what they own changes. The receipt is the number of this start and of the request, and of a gift its cause
+        set,                        /// an equipment set from now on, whole
         relate,                     /// a wish about whoever has this name. The second time it says that it is so already
         report,                     /// lines of another account. The receipt is the number of this start and of the request
     }
@@ -70,6 +74,8 @@ struct Request
     Wish wish;
     ulong other;                    /// whom a report is about
     string lines;
+    ItemChange change;
+    EquipmentSet set;
 }
 
 /// For the log, when it was never answered. Empty when nobody loses anything by it.
@@ -91,6 +97,11 @@ string lossOf(const Request request) @safe
         return text("account ", request.account, " keeps the talents ", request.kept.map!(id => id.value));
     case Request.Kind.missionWon:
         return text("mission ", request.mission.value, " done in area ", request.end.area.area, " of run ", request.end.area.run, " by accounts ", request.end.parts.map!(part => part.account));
+    case Request.Kind.items:
+        return text("account ", request.account, ": ", request.change.reason, " ", request.change.cause, ", items ", request.change.lines.map!(line => text(line.before.id, " of ", line.before.count ? line.before.type.value : line.after.type.value,
+            ", ", line.before.count, " to ", line.after.count)));
+    case Request.Kind.set:
+        return text("equipment set ", request.set.number, " of account ", request.account);
     case Request.Kind.relate:
         return text("account ", request.account, " wishes to ", request.wish, " ", request.name);
     case Request.Kind.report:
@@ -110,7 +121,7 @@ struct Answer
 {
     Request request;
     uint run;
-    Character character;            /// for look and create. Without a number: this account has none
+    Character character;            /// for look, create, items and set. Without a number: this account has none
     Made made;
     Result result;
     const(Known)[] known;           /// for look: everybody whom they know. For relate: that one, as it is now, or nobody

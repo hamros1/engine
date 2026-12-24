@@ -10,6 +10,7 @@ name = Akari
 class = psychic_support
 look = akari
 level = 80
+keeps = true
 stops = keeper
 listenMs = 12000
 

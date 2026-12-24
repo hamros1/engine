@@ -250,6 +250,15 @@ Every movement of items or currency is one `ItemTransaction`: an id, a reason an
 - **Pending.** Between request and commit the area locks the items and the client shows them grey. The answer is an input to a later tick.
 - **The log is the transaction table itself**, not a second write.
 
+**Built** (24 December 2026, [PLANS §53](docs/PLANS.md)):
+
+- **`characters.goods`** is what somebody owns and one change of it, an `ItemChange`. Each line has the whole item before and after, and before must be true to the letter, so there is no version. `problemOf` refuses what is wrong whoever it is for;
+  `Memory` and `owned` (SQL) do the same, and the same tests run on both.
+- **`items.bags`** plans a wish on a copy and gives the lines that lead there. It is pure. **`items.desk`** takes the wishes of players: one change of each at a time, and nobody hears of it before it is saved.
+- **Giving:** `Desk.give(account, item, count, reason, cause, story)` is the only way in. The reason and the cause are the receipt. A gift is always saved as *waiting*, which needs nothing to be true, so it works for whoever is not here. If they are, it goes into their
+  bags in a second change, as far as there is room. The rest waits, and whoever `keeps` things hands it over. A story is the number of a text and three numbers, and never free words.
+- **Unknown kinds** stay in the table and in their place. The log says so when their owner comes.
+
 All of it is in **one database per realm**, since a transaction cannot cross two. Split it only after measuring, and then with a designed
 two-step transfer.
 
@@ -280,7 +289,7 @@ The page is [PLANS §31](docs/PLANS.md#31-page-batch-1-saving-agreed-on-23-decem
   At the choice `Characters` is sent again, with the new one. In a place the unit hears it too, and decides when it counts (GAMEPLAY.md, "Vows"). Every seat is made with what the character has then. Computers bring one by dice of their own.
 - **Backups by hand:** `server/schema/backup.sh FILE`, and `restore.sh FILE NAME`, which makes a new database and touches no other.
 
-Not built: a pool of connections, a timer for backups, item transactions, epochs for each character.
+Not built: a pool of connections, a timer for backups, epochs for each character.
 
 ### Changing area
 

@@ -3,11 +3,15 @@ module engine.server.test.tables;
 
 import core.sync.semaphore : Semaphore;
 import engine.game.defs : TalentId;
+import engine.game.itemdefs : ItemId;
+import engine.game.looks : LookId;
 import engine.game.talks : MissionId;
+import engine.protocol.items : Box, Spot;
 import core.time : MonoTime, msecs, seconds;
 import engine.core.log : Log, LogLine, Severity;
 import engine.server.characters;
 import engine.server.characters.tables : Tables;
+import engine.server.test.bags : checkOwned;
 import engine.server.test.ends : endOf;
 import engine.server.test.records;
 import engine.server.test.support : mage, rogue, savingRow;
@@ -74,6 +78,10 @@ unittest // The same as in memory
             all ~= new InTables(TestDatabase.made(".."));
             return all[$ - 1];
         });
+        checkOwned({
+            all ~= new InTables(TestDatabase.made(".."));
+            return all[$ - 1];
+        });
     });
 }
 
@@ -108,8 +116,9 @@ unittest // The line is cut before each statement of each request, and once more
         const bo = asker.account(1, "Bo"), other_ = asker.account(2, "Olaf");
         asker.character(bo, mage);
         uint matches, names, missions;
-        size_t[8] statements;
-        foreach (kind; 0 .. 8)
+        size_t[10] statements;
+        uint gifts;
+        foreach (kind; 0 .. 10)
             foreach (after; [false, true])
                 foreach (at; 1 .. 100)
                 {
@@ -163,6 +172,19 @@ unittest // The line is cut before each statement of each request, and once more
                         const rows = other.run("select talent from talents_kept order by talent");
                         assert(rows.length == 2 && rows.get!uint(0, 0) == at && rows.get!uint(1, 0) == 1000 + at);
                         break;
+                    case 8:                 // one more of a kind each time, and never two
+                        Request gift = {kind: Request.Kind.items, account: bo};
+                        gift.change = ItemChange(Reason.first, ++gifts, [ItemLine(Item.init, Item(0, ItemId(12), 5, Spot(Box.waiting)))], [LookId(gifts)]);
+                        const mine = asker.answer(gift);
+                        assert(!mine.fault.length && mine.character.goods.items.length == gifts && mine.character.goods.looks.length == gifts);
+                        assert(mine.result == (after && cuts > before ? Result.already : Result.done));
+                        assert(other.run("select count(*), sum(count_after) from item_lines join item_transactions on transaction = id").get!uint(0, 1) == 5 * gifts);
+                        break;
+                    case 9:
+                        Request set = {kind: Request.Kind.set, account: bo, set: EquipmentSet(1, text("Set ", at), ItemId.init, [EquipmentSet.Piece(0, 1, LookId.init)], mage, null, [7])};
+                        const kept = asker.answer(set);
+                        assert(!kept.fault.length && kept.character.goods.sets == [set.set]);
+                        break;
                     }
                     cutAt = 0;
                     if (cuts == before)
@@ -174,8 +196,10 @@ unittest // The line is cut before each statement of each request, and once more
         // To play: the run and one row. The end: the run, and two for each of the two. To look: the run, the character and the others. A wish: the run, both
         // characters, how many there are, one bond each way and the row that changes. What they have is the character, what it chose and the missions. A mission: the run, and
         // for each of the two who they are, the row, and whether it is this one's.
-        // A choice: the run, who they are, the old one out, and a row for each of the two talents
-        assert(statements == [3, 9, 4, 7, 7, 9, 9, 7], text(statements));
+        // A choice: the run, who they are, the old one out, and a row for each of the two talents. What they own is four more: items, looks, what came once, and sets.
+        // A gift: the run, who they are, the receipt, the item, its line, a look, and the seven for what they have. A set: the run, who they are, the old one out, the set, one piece,
+        // one spirit, and the seven, with two more since there is a set
+        assert(statements == [3, 13, 4, 7, 11, 9, 9, 7, 15, 17], text(statements));
         assert(other.run("select matches_played from characters where name = 'Bo'").get!uint(0, 0) == matches);
         assert(other.run("select count(*) from receipts join characters using (account) where name = 'Bo'").get!uint(0, 0) == matches);
         assert(other.run("select count(*) from players").get!uint(0, 0) == other.run("select count(*) from characters").get!uint(0, 0));

@@ -27,3 +27,34 @@ id = 8
 
 [umaji]
 id = 9
+
+# The test pieces of data/items, from 101 on
+[test_hood]
+id = 101
+
+[test_veil]
+id = 102
+
+[test_coat]
+id = 103
+
+[test_gloves]
+id = 104
+
+[test_sash]
+id = 105
+
+[test_trousers]
+id = 106
+
+[test_boots]
+id = 107
+
+[test_cloak]
+id = 108
+
+[test_long_coat]
+id = 109
+
+[test_hat]
+id = 110

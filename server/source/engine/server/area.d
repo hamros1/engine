@@ -259,6 +259,13 @@ final class Area
         return person && offered.isOffer && offered.id.value == message.talk && people.mayAnswer(world, who, person, offered.person) ? offered.mission : MissionId.init;
     }
 
+    /// Whether this is somebody who keeps what found no room in the bags of others, and near enough to give it to them.
+    package bool keepsThings(UnitId who, ushort person) const
+    {
+        const unit = world.at(person);
+        return unit && !errand.isOn && people.keeps(unit) && people.mayAnswer(world, who, unit);
+    }
+
     /// What this person says to them now. Declined: they have just said no to an offer.
     package void say(UnitId who, UnitId person, const TalkFacts facts, bool declined)
     {

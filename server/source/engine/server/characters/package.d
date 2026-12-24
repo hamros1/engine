@@ -59,6 +59,13 @@ final class Characters
         bool isNew;                 /// for the first time
     }
 
+    /// What somebody owns was to change.
+    static struct Changed
+    {
+        ulong account, request;
+        bool isSaved;               /// otherwise it was refused, and nothing has changed
+    }
+
     private static struct Open
     {
         Request request;
@@ -79,6 +86,7 @@ final class Characters
     private Related[] related_;
     private Reported[] reported_;
     private Won[] won_;
+    private Changed[] changed_;
     private uint run_;
     private Online[ulong] online;
 
@@ -213,6 +221,42 @@ final class Characters
         ask(request);
     }
 
+    /// All of it or nothing. A later step says what came of it, and until then what they own is what it was. Gives the number of the request.
+    ulong change(ulong account, const ItemChange change)
+    in (of(account).number && !problemOf(change))
+    {
+        Request request = {kind: Request.Kind.items, account: account, change: change};
+        return ask(request);
+    }
+
+    /// For an account that has a character, whether they are here or not. It waits for room in their bags. Asked for again with the same reason and cause it gives nothing.
+    ulong give(ulong account, const ItemChange gift)
+    in (gift.cause && !problemOf(gift))
+    {
+        Request request = {kind: Request.Kind.items, account: account, change: gift};
+        return ask(request);
+    }
+
+    /// Likewise: this set as it is from now on.
+    ulong change(ulong account, const EquipmentSet set)
+    in (of(account).number)
+    {
+        Request request = {kind: Request.Kind.set, account: account, set: set};
+        return ask(request);
+    }
+
+    /// Something of theirs is in no table any more. It stays as it is, and nobody can move it.
+    void warn(ulong account, const Item item) const
+    {
+        log.warning!"item %s of account %s is of kind %s, which does not exist"(item.id, account, item.type.value);
+    }
+
+    /// Changes that were answered, told once in the step in which it is so.
+    const(Changed)[] changed() const
+    {
+        return changed_;
+    }
+
     /// Whom they know, by account. Nobody, of somebody who is not loaded.
     const(Known[ulong]) known(ulong account) const
     {
@@ -282,6 +326,7 @@ final class Characters
         related_ = null;
         reported_ = null;
         won_ = null;
+        changed_ = null;
         ulong[] here;
         Answer answer;
         while (records.next(answer))
@@ -324,6 +369,12 @@ final class Characters
                     made_ ~= New(account, answer.made);
                 break;
             case Request.Kind.play:
+                break;
+            case Request.Kind.items:
+            case Request.Kind.set:
+                changed_ ~= Changed(answer.request.account, answer.request.number, true);
+                if (auto one = answer.request.account in online)
+                    one.character.goods = answer.character.goods;       // of somebody not known yet, as below
                 break;
             case Request.Kind.report:
                 reported_ ~= Reported(answer.request.account, answer.request.other, true);
@@ -412,6 +463,8 @@ final class Characters
             related_ ~= Related(request.account, null, request.name, SocialResult.cannotSave);
         if (request.kind == Request.Kind.report)
             reported_ ~= Reported(request.account, request.other);
+        if (request.kind == Request.Kind.items || request.kind == Request.Kind.set)
+            changed_ ~= Changed(request.account, request.number);
         auto one = request.account in online;
         if (one && request.kind == Request.Kind.keep)
             one.saves = false;

@@ -1,0 +1,72 @@
+# What there is to own. For now only test pieces: plain shapes from our own tools, to try bags, clothes and sets with. None of them is final, and they go when the first real ones come.
+# most: on one pile. room: of a bag. Ours.
+[test_hood]
+id = 1
+quality = corps
+place = head
+look = test_hood
+
+[test_veil]
+id = 2
+quality = cursed
+place = face
+look = test_veil
+
+[test_coat]
+id = 3
+quality = living
+place = body
+look = test_coat
+
+[test_gloves]
+id = 4
+quality = plain
+place = hands
+look = test_gloves
+
+[test_sash]
+id = 5
+quality = named
+place = waist
+look = test_sash
+
+[test_trousers]
+id = 6
+quality = plain
+place = legs
+look = test_trousers
+
+[test_boots]
+id = 7
+quality = corps
+place = feet
+look = test_boots
+
+[test_cloak]
+id = 8
+quality = awakened
+place = back
+look = test_cloak
+
+[test_long_coat]
+id = 9
+quality = sole
+place = body
+look = test_long_coat
+
+[test_hat]
+id = 10
+quality = plain
+place = head
+look = test_hat
+
+[test_bag]
+id = 11
+quality = plain
+place = bag
+room = 8
+
+[test_oil]
+id = 12
+quality = plain
+most = 20

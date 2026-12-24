@@ -2,11 +2,13 @@
 module engine.server.characters.memory;
 
 import engine.game.defs : ClassId;
+import engine.game.looks : LookId;
 import engine.game.talks : MissionId;
+import engine.protocol.items : Box;
 import engine.protocol.social : SocialResult;
 import engine.server.characters.records;
 import engine.server.characters.relations;
-import std.algorithm : count, filter, find, sort;
+import std.algorithm : canFind, count, countUntil, filter, find, remove, sort;
 import std.conv : text;
 import std.uni : toLower;
 
@@ -30,6 +32,8 @@ final class Memory : Records
     private bool[Receipt] receipts;
     private RunArea[MissionId][ulong] done; /// where each account did it first
     private Bond[Pair] bonds;
+    private bool[Report] changes;           /// receipts of items
+    private ulong lastItem;
     private static struct Report
     {
         uint run;
@@ -86,6 +90,64 @@ final class Memory : Records
         answer.known = [Known(other, characters[other].name, tie)];
     }
 
+    /// The sets with this one, or without the one that had its number.
+    private static const(EquipmentSet)[] with_(const(EquipmentSet)[] sets, const EquipmentSet set)
+    {
+        const(EquipmentSet)[] all;
+        foreach (ref one; sets)
+            if (one.number < set.number)
+                all ~= one;
+        if (set.name.length)
+            all ~= set;
+        foreach (ref one; sets)
+            if (one.number > set.number)
+                all ~= one;
+        return all;
+    }
+
+    /// All lines or none, as the database does it.
+    private Result change(ref Goods goods, const Request request, ref string fault)
+    {
+        const receipt = Report(runs, request.number);
+        const asked = &request.change;
+        if (receipt in changes || asked.cause && goods.firsts.canFind(asked.cause))
+            return Result.already;
+        fault = problemOf(*asked);
+        Item[] items = goods.items.dup;
+        ulong last = lastItem;
+        foreach (ref line; asked.lines)
+        {
+            const at = line.before.count ? items.countUntil(line.before) : -1;
+            if (line.before.count && at < 0)
+                fault = text("item ", line.before.id, " is not as it was said to be");
+            if (fault.length)
+                return Result.already;
+            if (at < 0)
+                items ~= Item(++last, line.after.tupleof[1 .. $]);
+            else if (line.after.count)
+                items[at] = line.after;
+            else
+                items = items.remove(at);
+        }
+        foreach (i, ref one; items)
+            foreach (ref other; items[0 .. i])
+                if (one.spot == other.spot && one.spot.box != Box.waiting)
+                    fault = text("items ", other.id, " and ", one.id, " are in the same place");
+        if (fault.length)
+            return Result.already;
+        lastItem = last;
+        changes[receipt] = true;
+        goods.items = items;
+        const(LookId)[] looks = goods.looks;
+        foreach (look; asked.looks)
+            if (!looks.canFind(look))
+                looks ~= look;
+        goods.looks = looks.dup.sort!((a, b) => a.value < b.value).release;
+        if (asked.cause)
+            goods.firsts = (goods.firsts.dup ~ asked.cause).sort.release;
+        return Result.done;
+    }
+
     void ask(const Request request)
     {
         Answer answer = {request: request};
@@ -126,6 +188,19 @@ final class Memory : Records
         case Request.Kind.keep:
             if (auto character = request.account in characters)
                 character.kept = request.kept;
+            else
+                answer.fault = text("account ", request.account, " has no character");
+            break;
+        case Request.Kind.items:
+        case Request.Kind.set:
+            if (auto character = request.account in characters)
+            {
+                if (request.kind == Request.Kind.set)
+                    character.goods.sets = with_(character.goods.sets, request.set);
+                else
+                    answer.result = change(character.goods, request, answer.fault);
+                answer.character = *character;
+            }
             else
                 answer.fault = text("account ", request.account, " has no character");
             break;
