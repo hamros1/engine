@@ -2,3 +2,8 @@
 class = narai
 stance = stanceBent
 title = Narai
+
+[training_post]
+class = training_post
+stance = stanceBent
+title = Training Post

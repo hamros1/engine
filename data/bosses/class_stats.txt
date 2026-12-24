@@ -47,3 +47,51 @@ class = narai
 level = 80
 stat = castSpeed
 value = 100
+
+[training_post_body]
+class = training_post
+level = 80
+stat = body
+value = 5
+
+[training_post_force]
+class = training_post
+level = 80
+stat = force
+value = 5
+
+[training_post_speed]
+class = training_post
+level = 80
+stat = speed
+value = 5
+
+[training_post_control]
+class = training_post
+level = 80
+stat = control
+value = 5
+
+[training_post_spirit]
+class = training_post
+level = 80
+stat = spirit
+value = 5
+
+[training_post_maxHealth]
+class = training_post
+level = 80
+stat = maxHealth
+value = 450000  # As a melee of the machine body
+
+[training_post_meleeSpeed]
+class = training_post
+level = 80
+stat = meleeSpeed
+value = 100
+
+[training_post_castSpeed]
+class = training_post
+level = 80
+stat = castSpeed
+value = 100

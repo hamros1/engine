@@ -503,8 +503,8 @@ size = 42, 1.9, 12
 
 [wall_4]
 kind = box
-centre = -8, 64, 0
-size = 1.9, 56, 12
+centre = -8, 68, 0
+size = 1.9, 48, 12
 
 [wall_9]
 kind = box
@@ -610,3 +610,79 @@ size = 0.99, 0.99, 9.9
 kind = column
 centre = 44.5, 66, 0
 size = 0.9, 0.9, 9
+
+# West of the ring, as in things
+[west_north_1]
+kind = box
+centre = -28, 56, -4
+size = 40, 40, 4
+
+[wall_13]
+kind = box
+centre = -48, 56, 0
+size = 1.9, 40, 12
+
+[wall_14]
+kind = box
+centre = -28, 76, 0
+size = 40, 1.9, 12
+
+[lantern_post_14]
+kind = column
+centre = -46.4, 51.2, 0
+size = 0.5, 0.5, 3.6
+
+[lantern_post_15]
+kind = column
+centre = -46.4, 60.8, 0
+size = 0.5, 0.5, 3.6
+
+[lantern_post_16]
+kind = column
+centre = -9.6, 45.4, 0
+size = 0.5, 0.5, 3.6
+
+[pine_13]
+kind = column
+centre = -45, 73, 0
+size = 0.9, 0.9, 9
+
+[wooden_post_1]
+kind = column
+centre = -10.5, 44.6, 0
+size = 0.4, 0.4, 1.3
+
+[wooden_post_2]
+kind = column
+centre = -14.5, 45.4, 0
+size = 0.4, 0.4, 1.3
+
+[wooden_post_3]
+kind = column
+centre = -18.5, 46.2, 0
+size = 0.4, 0.4, 1.3
+
+[wooden_post_4]
+kind = column
+centre = -46.3, 43, 0
+size = 0.4, 0.4, 1.3
+
+[wooden_post_5]
+kind = column
+centre = -46.3, 69, 0
+size = 0.4, 0.4, 1.3
+
+[wooden_post_6]
+kind = column
+centre = -36, 74, 0
+size = 0.4, 0.4, 1.3
+
+[wooden_post_7]
+kind = column
+centre = -28, 74.2, 0
+size = 0.4, 0.4, 1.3
+
+[wooden_post_8]
+kind = column
+centre = -20, 74, 0
+size = 0.4, 0.4, 1.3

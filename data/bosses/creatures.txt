@@ -3,3 +3,7 @@
 [narai]
 class = narai
 reach = 2.5
+
+[training_post]
+class = training_post
+reach = 0

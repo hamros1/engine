@@ -77,3 +77,19 @@ facing = 0
 name = ringEast
 position = 32, 64, 0
 facing = 180
+
+# Where the training posts stand, 34 yards from the way in
+[left_post]
+name = left_post
+position = -44, 48, 0
+facing = 0
+
+[chanting_post]
+name = chanting_post
+position = -44, 56, 0
+facing = 0
+
+[right_post]
+name = right_post
+position = -44, 64, 0
+facing = 0

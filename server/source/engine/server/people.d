@@ -1,11 +1,16 @@
 /// The people of an area whom nobody plays: they walk about, and answer whoever speaks to them.
 module engine.server.people;
 
-import engine.game.defs : ClassDef, MapId;
+import engine.core.math : length;
+import engine.core.time : fromMs, Tick;
+import engine.game.cast_ : whyNot;
+import engine.game.defs : ClassDef, MapId, Stat;
+import engine.game.events : CastFailure;
+import engine.game.forms : buttonsOf;
 import engine.game.mapdata : MapDef, MapTables, standingAt;
 import engine.game.looks : LookDef;
 import engine.game.people : mayTalk, PersonDef, PersonId, Stroll;
-import engine.game.step : Command;
+import engine.game.step : Command, UseSpell;
 import engine.game.talks : MissionDef, TalkDef, TalkFacts, talkFor;
 import engine.game.unit : Body, UnitId;
 import engine.game.world : World;
@@ -40,7 +45,7 @@ struct PeopleTables
                 Body[] stops;
                 foreach (name; person.stops)
                     stops ~= standingAt(places, name);
-                plans ~= PersonPlan(person, stops, talks);
+                plans ~= PersonPlan(person, stops, talks, person.foe ? 1 : 0);
             }
         return plans;
     }
@@ -53,6 +58,8 @@ package struct People
         UnitId unit;
         const(PersonPlan)* plan;
         Stroll stroll;
+        Tick due;                           /// of a foe's next spell
+        uint request;
     }
 
     private Person[] all;
@@ -74,20 +81,43 @@ package struct People
         return all.any!((ref const person) => person.unit == unit);
     }
 
-    /// Whoever finds no way back is put there, before the step.
+    /// Whoever finds no way back is put there, before the step. A foe is whole again and in its place as soon as nobody fights it.
     void bringBack(World world)
     {
+        enum float near = 0.3f;             // ours, yards
         Body stop;
         foreach (ref person; all)
-            if (person.stroll.isLost(stop))
+        {
+            if (person.plan.def.foe)
+            {
+                const unit = &world.unit(person.unit);
+                stop = person.plan.stops[0];
+                if (!unit.alive || !unit.inCombat && (unit.health < unit.stat(Stat.maxHealth) || length(unit.body_.position - stop.position) > near))
+                    world.restore(person.unit, stop);
+            }
+            else if (person.stroll.isLost(stop))
                 world.unit(person.unit).body_ = stop;
+        }
     }
 
     /// Their part of the next step, as if somebody pressed the keys.
     void command(const World world, ref Command[] commands)
     {
         foreach (ref person; all)
-            commands ~= Command(person.unit, typeof(Command.action)(person.stroll.next(world, world.unit(person.unit))));
+            if (person.plan.def.foe)
+                practise(world, person, commands);
+            else
+                commands ~= Command(person.unit, typeof(Command.action)(person.stroll.next(world, world.unit(person.unit))));
+    }
+
+    private static void practise(const World world, ref Person person, ref Command[] commands)
+    {
+        const unit = &world.unit(person.unit);
+        const known = buttonsOf(world.rules, unit.class_, unit.level);
+        if (!person.plan.def.restMs || !known.length || world.now < person.due || whyNot(world, *unit, known[0], unit.id, false) != CastFailure.none)
+            return;
+        person.due = world.now + fromMs(person.plan.def.restMs);
+        commands ~= Command(unit.id, typeof(Command.action)(UseSpell(known[0], unit.id, ++person.request)));
     }
 
     /// What this one says to a player, or nothing if they are too far away or no such person.

@@ -31,3 +31,11 @@ spell = narai_change
 [narai_rage]
 class = narai
 spell = narai_rage
+
+[training_post]
+class = training_post
+spell = training_post
+
+[post_chant]
+class = training_post
+spell = post_chant

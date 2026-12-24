@@ -3,3 +3,7 @@
 [narai]
 id = 13
 power = pressure  # It never has any
+
+[training_post]  # What one practises on in the village. docs/PLANS.md, section 46
+id = 14
+power = pressure  # It never has any

@@ -47,7 +47,7 @@ RingView ringOf(const World world, const ref Unit unit, const Looks looks) @safe
 BossView bossOf(const World world, const ref Unit unit, const Looks looks) @safe
 {
     BossView view;
-    if (!world.rules.tables.creatures.canFind!((ref const row) => row.class_ == unit.class_))
+    if (!world.mode || !world.rules.tables.creatures.canFind!((ref const row) => row.class_ == unit.class_))
         return view;
     view.there = true;
     view.unit = unit.id.value;

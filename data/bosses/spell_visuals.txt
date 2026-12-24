@@ -72,3 +72,7 @@ state = narai_bare_state
 spell = narai_rage
 launch = narai_opening
 state = narai_rage_state
+
+[post_chant]
+spell = post_chant
+aim = command_wind

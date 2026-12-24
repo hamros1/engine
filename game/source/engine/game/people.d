@@ -26,8 +26,9 @@ alias PersonId = Id!"person";
     ubyte level;
     @Optional @Ref!LookDef LookId look;     /// whose look they have, if not that of their class
     @MaxLength(8) string[] stops;           /// markers of the map. With one they stand there, with more they walk to each in turn and begin again
-    uint restMs;                            /// at each stop
+    uint restMs;                            /// at each stop. A foe uses the first spell of its class so often, or never
     uint listenMs;                          /// so long they stand and look at whoever spoke to them
+    bool foe;                               /// ours: stands on the other side at its one stop, for whoever wants to practise. It takes no step, and is whole again after a fight
 }
 
 /// Near enough to speak to each other: from middle to middle, as in the client's CGPlayer_C::HandleOnRightClick. The server asks the same.

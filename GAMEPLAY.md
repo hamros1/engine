@@ -695,6 +695,13 @@ As WoW does it, unless marked ours. `heal.d` is the only place that gives health
 - **A creature is an enemy only where rows bring it.** It never takes an empty seat in the arena.
 - With as many players as a row of `mission_sizes` names, every enemy is born with its passive.
 
+## Training posts (after WoW, PLANS §46)
+
+- **A person with `foe`** (`people`) stands on the other side at its one stop. No player there can be hurt, since all of them are on one side. It takes no step of its own, strikes nobody, and uses the first spell of its class every `restMs`, or never.
+- **It is whole again** and back in its place as soon as nobody fights it: 5 s after the last hit (`pvpCombatMs`), which is WoW's time for its dummies.
+- **It never dies.** Its class has a passive with `savesFromDeath`. On a passive that aura is not used up and sets health directly, so nothing that weakens healing counts. As an ability it stays what it was: once, and healing.
+- Different from WoW: it loses health, and it can be thrown and pulled.
+
 ## Duels (after WoW, PLANS §42)
 
 - **No rule of fighting knows a duel.** It is an area of its own on the same map, with the mode `duel`: one fight, no rounds, and nobody has won after 5 minutes. Two who are friends in the village are on two sides there.

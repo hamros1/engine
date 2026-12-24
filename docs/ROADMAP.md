@@ -19,6 +19,7 @@ What was built on the night of 24 December 2026 is in `main`, but not judged. In
 | **The vows** on the character screen ([§37](PLANS.md#37-page-awakening-vows-sworn-in-calm-and-heavier-pictures-agreed-on-23-december-2026)) | Did you understand all five without help? Do you ever change yours? |
 | **A technique,** N, the row above the vow ([§43](PLANS.md#43-one-technique-of-your-own-for-six-specs-agreed-and-built-on-24-december-2026)) | Do you change it? Is one always the better? Did you see which one the enemy had? |
 | **A healer in two against two** ([§33](PLANS.md#33-page-three-healers-worth-playing-agreed-on-23-december-2026)) | Do you live when somebody jumps on you? Can you say why somebody was saved? |
+| **The three posts,** north-west of the street, west of the ring ([§46](PLANS.md#46-training-posts-in-the-village-agreed-and-built-on-24-december-2026)) | Is the readout easy to read? Did you go back a second time? Do you miss one that strikes? |
 | **Tomoshibi, then The oil cart** ([§40](PLANS.md#40-page-the-old-road-and-the-oil-cart-written-and-built-on-the-night-of-24-december-2026-while-the-user-was-away)) | Did you always know what to do? Would you go again? |
 | **The black book** with a friend ([§41](PLANS.md#41-page-the-black-book-and-narai-for-up-to-three-written-and-built-on-the-night-of-24-december-2026-while-the-user-was-away)) | Do you see at once whom Narai is after? Is he hard enough? |
 | **A party into a match, a duel in the ring** ([§39](PLANS.md#39-page-parties-and-matches-together-with-friends-written-and-built-on-the-night-of-24-december-2026-while-the-user-was-away), [§42](PLANS.md#42-page-the-training-ground-and-duels-that-others-watch-written-and-built-on-the-night-of-24-december-2026-while-the-user-was-away)) | Is it clear how to invite? Is it fun to watch? |
@@ -35,7 +36,6 @@ What was built on the night of 24 December 2026 is in `main`, but not judged. In
 
 ### 2. Waiting for an answer
 
-- **Training posts in the village:** [§46](PLANS.md#46-page-training-posts-in-the-village-proposal-of-24-december-2026-not-agreed).
 - **Logout** goes at once, where WoW waits 20 s ([§42](PLANS.md#42-page-the-training-ground-and-duels-that-others-watch-written-and-built-on-the-night-of-24-december-2026-while-the-user-was-away)).
 - Count wrong passwords for an e-mail and a connection together?
 - What was chosen in the user's absence: each page lists it, and `tools/approved.txt` has the new names.

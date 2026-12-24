@@ -176,7 +176,7 @@ package void check(const Rules rules)
             require(row.kind != EffectKind.stepBehind || zonesOf(spell.formOf).canFind!(z => z.steps), where ~ "stepBehind is a form of a button that leaves a place with steps");
             require(!helps(row.spell) || !isHarmful(row.spell), where ~ "a spell is for a friend or for an enemy");
             require(!row.divided || row.targets.shape == Shape.allies && row.kind == EffectKind.heal, where ~ "only healing for all allies can be shared");
-            require(row.kind != EffectKind.dispel && row.aura != AuraKind.healWhenHit && row.aura != AuraKind.savesFromDeath || row.targets.shape == Shape.ally,
+            require(row.kind != EffectKind.dispel && row.aura != AuraKind.healWhenHit && (row.aura != AuraKind.savesFromDeath || isPassive(row.spell)) || row.targets.shape == Shape.ally,
                 where ~ "wards, rescue and cleansing are for a friend");
             require(row.aura != AuraKind.leech || row.targets.shape == Shape.target, where ~ "leech lies on an enemy");
             require(row.aura != AuraKind.stores || row.min > 0 && row.triggerSpell && rules.spell(row.triggerSpell).maxStacks > 1 && effectsOf(row.triggerSpell).length == 1

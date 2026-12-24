@@ -1,5 +1,5 @@
 /// A red arrow on a wide ring around the middle of the view for every enemy who is not in the picture, larger for the target. It knows what the plates
-/// know: whoever hides in stealth has none, and a wall hides nobody. The boss, who has a bar instead of a plate, is pointed at too. The shape and every
+/// know: whoever hides in stealth has none, and a wall hides nobody. Where no match is played only the target is pointed at. The boss, who has a bar instead of a plate, is pointed at too. The shape and every
 /// number are ours.
 module engine.client.pointers;
 
@@ -20,7 +20,7 @@ package Pointer[] pointersOf(const ref ScreenView screen) @safe
 {
     Pointer[] all;
     foreach (ref plate; screen.plates)
-        if (plate.hostile)
+        if (plate.hostile && (screen.hasMatch || plate.isTarget))
             all ~= Pointer(plate.unit, plate.isTarget);
     if (screen.boss.there)
         all ~= Pointer(screen.boss.unit, screen.hasTarget && screen.target.unit == screen.boss.unit);
@@ -74,7 +74,11 @@ unittest // enemies with a plate and the boss, but no friend
 
     ScreenView screen;
     PlateView friend = {unit: 2}, enemy = {unit: 3, hostile: true, isTarget: true};
+    PlateView other = {unit: 5, hostile: true};
+    screen.plates = [friend, enemy, other];
+    assert(pointersOf(screen) == [Pointer(3, true)]);          // no match
     screen.plates = [friend, enemy];
+    screen.hasMatch = true;
     assert(pointersOf(screen) == [Pointer(3, true)]);
     screen.boss.there = true;
     screen.boss.unit = 4;

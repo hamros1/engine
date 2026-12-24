@@ -168,3 +168,18 @@ aura = modStat
 stat = runBonus
 min = 40
 max = 40
+
+[training_post_1]
+spell = training_post
+kind = applyAura
+aura = savesFromDeath
+min = 100
+max = 100
+
+[post_chant_1]  # Every spell needs an effect, and this one is only a count
+spell = post_chant
+kind = applyAura
+aura = counts
+targets.shape = caster
+min = 1
+max = 1

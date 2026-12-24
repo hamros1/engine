@@ -180,6 +180,8 @@ Human-made models and motion under a licence that allows shipping, changing and 
 An agent asks; it never decides this itself. Its row in `assets/CREDITS.md` says that it is generated and with which tool. **Characters may be modelled by our own scripts in Blender** (the user, 23 December 2026, after a trial of one head with three hairstyles). Before, characters modelled in code were forbidden. The user looks at each new body, head and hairstyle before it goes into the game, and none may be the likeness of a character that exists.
 Scenery may be built from simple shapes that stand in rows (`thing_pieces`: boxes, columns, balls, roofs, stairs), as the village Tomoshibi is. That was forbidden before; it was changed on the night of 22 December 2026 while the user was away, and is for the user to confirm.
 
+**The training post** is a body like those of people (`apps/cook/bodies/training_post.py`), since it is a unit, but all of it hangs on the one joint that no motion moves: a trunk with straw, ropes, strips of paper and a painted target towards whoever comes.
+
 Each file gets a row in `assets/CREDITS.md` with its source, author and licence, checked on the download itself.
 
 Look first at (licences still to be checked): Blender Studio's human base meshes, MakeHuman, and Quaternius's universal animation library.

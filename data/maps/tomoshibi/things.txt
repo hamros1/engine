@@ -327,9 +327,9 @@ across = 8
 
 [wall_4]
 thing = wall
-position = -8, 40, 0
+position = -8, 48, 0
 turn = 90
-rows = 7
+rows = 6
 along = 8
 
 [wall_9]
@@ -1032,7 +1032,7 @@ turn = 0
 
 [hill_4]
 thing = hill
-position = -34, 60, 0
+position = -34, 104, 0
 scale = 1.1
 turn = 10
 
@@ -1191,3 +1191,81 @@ turn = 80
 thing = pine
 position = 44.5, 66, 0
 turn = 10
+
+# West of the ring: where one practises, docs/PLANS.md, section 46. The posts themselves are people
+[post_ground_1]
+thing = post_ground
+position = -28, 56, 0
+
+[wall_13]
+thing = wall
+position = -48, 40, 0
+turn = 90
+rows = 5
+along = 8
+
+[wall_14]
+thing = wall
+position = -44, 76, 0
+columns = 5
+across = 8
+
+[lantern_post_14]
+thing = lantern_post
+position = -46.4, 51.2, 0
+turn = 0
+
+[lantern_post_15]
+thing = lantern_post
+position = -46.4, 60.8, 0
+turn = 0
+
+[lantern_post_16]
+thing = lantern_post
+position = -9.6, 45.4, 0
+turn = 180
+
+[pine_13]
+thing = pine
+position = -45, 73, 0
+turn = 200
+
+[wooden_post_1]
+thing = wooden_post
+position = -10.5, 44.6, 0
+turn = 47
+
+[wooden_post_2]
+thing = wooden_post
+position = -14.5, 45.4, 0
+turn = 94
+
+[wooden_post_3]
+thing = wooden_post
+position = -18.5, 46.2, 0
+turn = 141
+
+[wooden_post_4]
+thing = wooden_post
+position = -46.3, 43, 0
+turn = 188
+
+[wooden_post_5]
+thing = wooden_post
+position = -46.3, 69, 0
+turn = 235
+
+[wooden_post_6]
+thing = wooden_post
+position = -36, 74, 0
+turn = 282
+
+[wooden_post_7]
+thing = wooden_post
+position = -28, 74.2, 0
+turn = 329
+
+[wooden_post_8]
+thing = wooden_post
+position = -20, 74, 0
+turn = 16

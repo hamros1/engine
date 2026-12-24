@@ -83,7 +83,7 @@ unittest // Whoever falls into the stream swims to one of the two slopes and wal
 unittest // Nobody gets out: a minute in each of 24 directions from the square, and from the upper place, jumping all the way
 {
     auto village = Village.open;
-    foreach (start; [Vec3(9, 0, 0), Vec3(46, 0, 6), Vec3(-30, 0, 0), Vec3(24, 40, 0), Vec3(20, 64, 0)])
+    foreach (start; [Vec3(9, 0, 0), Vec3(46, 0, 6), Vec3(-30, 0, 0), Vec3(24, 40, 0), Vec3(20, 64, 0), Vec3(-28, 56, 0)])
         foreach (direction; 0 .. 24)
         {
             auto state = village.at(start);
@@ -95,8 +95,8 @@ unittest // Nobody gets out: a minute in each of 24 directions from the square, 
                 predict(village.map, village.movement, state, MoveInput(state.lastInput + 1, buttons, direction * 2 * PI / 24));
             }
             const at = state.body_.position;
-            const north = at.y >= 36;                       // the training ground
-            assert(north ? at.x > -7.1f && at.x < 47.1f && at.y < 91.1f : at.x > -55.1f && at.x < 74 && at.y > -36, text(start, " ", direction, " ", at));
+            const west = at.x < -7.1f, north = at.y >= 36;  // the training posts, and the ring
+            assert(north ? at.x > (at.y < 75.1f ? -47.1f : -7.1f) && at.x < 47.1f && at.y < 91.1f && (!west || at.y < 75.1f) : at.x > -55.1f && at.x < 74 && at.y > -36, text(start, " ", direction, " ", at));
             assert(at.z > -2.1f && at.z < 8.5f, text(start, " ", direction, " ", at));
             const inRing = at.x > 0 && at.x < 40 && at.y > 44 && at.y < 84;
             assert(inRing == (start.y == 64), text(start, " ", direction, " ", at));     // nobody goes through the fence, either way
@@ -123,7 +123,7 @@ unittest // Everybody arrives on firm ground, and the drawn things are where the
             assert(build(scene.pieces, row.thing, colours, own).indices.length);
         built ~= row.thing;
         lamps += own.length;
-        if (!["house", "tall_house", "pagoda", "shrine", "cherry", "pine", "stall", "rock", "banner", "lantern_post", "stone_lantern"].canFind(row.thing))
+        if (!["house", "tall_house", "pagoda", "shrine", "cherry", "pine", "stall", "rock", "banner", "lantern_post", "stone_lantern", "wooden_post"].canFind(row.thing))
             continue;
         if (row.position.x < -56)                               // behind the west wall, where nobody comes, as above
             continue;
@@ -142,5 +142,16 @@ unittest // From the street between the houses to the fence, and through it one 
     const at = state.body_.position;
     assert(at.y > 43 && at.y < 44 && abs(at.z) < 0.1f, text(at));
     foreach (name; ["ringWest", "ringEast"])
+        assert(village.map.isClear(at + Vec3(0, 0, 1.8f), standingAt(village.rows, name).position + Vec3(0, 0, 1.2f)), name);
+}
+
+unittest // From before the ring through the gap in the wall to the posts. From the way in it is 34 yards to them, and one sees all three
+{
+    auto village = Village.open;
+    auto state = village.at(Vec3(24, 40, 0));
+    village.run(state, float(PI), 60 * 12, () => state.body_.position.x < -10);         // west, 34 yards at 7 a second are 4.9 s
+    const at = state.body_.position;
+    assert(at.x < -10 && at.x > -11 && abs(at.y - 40) < 0.1f && abs(at.z) < 0.1f, text(at));
+    foreach (name; ["left_post", "chanting_post", "right_post"])
         assert(village.map.isClear(at + Vec3(0, 0, 1.8f), standingAt(village.rows, name).position + Vec3(0, 0, 1.2f)), name);
 }

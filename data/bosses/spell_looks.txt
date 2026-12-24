@@ -51,3 +51,8 @@ spell = narai_rage
 title = Rage
 picture = ink-narai-rage.rgba
 importance = 5
+
+[post_chant]
+spell = post_chant
+title = Chant
+picture = ink-curse-command.rgba

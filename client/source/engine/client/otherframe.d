@@ -5,6 +5,7 @@ import engine.client.auras : showTargetAuras;
 import engine.client.buttons : Aura;
 import engine.client.castbar : CastBar;
 import engine.client.controlmarks : BigEffect, ControlMarks;
+import engine.client.practice : PracticePanel;
 import engine.client.unitframe : UnitFrame;
 import engine.core.math : Vec4;
 import engine.scene.flat : FlatVertex;
@@ -18,6 +19,7 @@ package struct OtherFrame
     Aura[] auras;
     private BigEffect effect;
     private ControlMarks controls, cooldowns, watched;
+    private PracticePanel practice;
 
     this(Ui ui, WidgetId root)
     {
@@ -27,6 +29,7 @@ package struct OtherFrame
         controls = ControlMarks(ui.part(root, "controls"), 24);
         cooldowns = ControlMarks(ui.part(root, "cooldowns"), 24);
         watched = ControlMarks(ui.part(root, "watched"), 24);
+        practice = PracticePanel(ui, root);
     }
 
     WidgetId root() const
@@ -37,8 +40,10 @@ package struct OtherFrame
     void draw(Ui ui, ref FlatVertex[] paint, float unquiet) const
     {
         frame.draw(ui, paint, unquiet);
-        if (ui[root].shown)
-            cast_.draw(ui, paint);
+        if (!ui[root].shown)
+            return;
+        cast_.draw(ui, paint);
+        practice.draw(ui, paint);
     }
 
     void show(Ui ui, const ref UnitView view, float seconds, Vec4 hostile, Vec4 friendly, Vec4 health, Vec4 casting,
@@ -50,6 +55,7 @@ package struct OtherFrame
         controls.show(ui, view.controls, controlColours);
         cooldowns.show(ui, view.cooldowns, controlColours);
         watched.show(ui, view.watched, controlColours);
+        practice.show(ui, view.practice);
         showTargetAuras(ui, root, auras, view.auras);
     }
 }

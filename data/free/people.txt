@@ -69,3 +69,33 @@ id = 7
 name = Narai
 class = narai
 level = 80
+
+# What one practises on, north-west of the street: docs/PLANS.md, section 46. foe: stands on the other side, takes no step, and is whole again after each fight. It uses the first spell of its
+# class every restMs, or never. The three posts are from the Third Training Ground in Naruto
+[left_post]
+id = 8
+map = tomoshibi
+name = Wooden Post
+class = training_post
+level = 80
+stops = left_post
+foe = true
+
+[chanting_post]
+id = 9
+map = tomoshibi
+name = Chanting Post
+class = training_post
+level = 80
+stops = chanting_post
+restMs = 6000
+foe = true
+
+[right_post]
+id = 10
+map = tomoshibi
+name = Wooden Post
+class = training_post
+level = 80
+stops = right_post
+foe = true

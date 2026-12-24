@@ -2428,7 +2428,7 @@ A round begins with **50 Strain**, because ultimates came too late in a duel (th
 | **Reach while both run** | WoW's 8/3 yards more for melee when both run ([audit 2 §2](audit/audit-2-spells.md)) | The runner can never get away |
 | **Repair first** | The order of two presses in one step, the body that runs on after a disconnect, the jump after death ([known faults](STATUS.md#known-faults)) | |
 
-## 46. Page: training posts in the village (proposal of 24 December 2026, not agreed)
+## 46. Training posts in the village (agreed and built on 24 December 2026)
 
 Practice in Tomoshibi, whenever one likes: learn a combo, see what it does, and practise the interrupt. Anime: Team 7 trains and is tested at the three wooden posts of the [Third Training Ground](https://naruto.fandom.com/wiki/Third_Training_Ground), and Naruto is tied to one of them (*Naruto*; the scene looked up, the number three from memory).
 
@@ -2448,7 +2448,8 @@ Practice in Tomoshibi, whenever one likes: learn a combo, see what it does, and 
 1. West of the ring is a new piece of ground with **three wooden posts**. Two only stand there. The third **chants** a slow spell again and again.
 2. Hit them with everything you have. Marks, stuns, throws, lit buttons and ultimates work as in a match.
 3. While a post is your target a narrow panel under its frame says what *you* did to it: **total, per second, biggest blow** and the name of that blow. It stays after the fight until your next first hit.
-4. No player can be hurt there. All players are on one side already; only the posts are on another.
+4. A red arrow points only at the post that is your target, and no post has the bar of a boss.
+5. No player can be hurt there. All players are on one side already; only the posts are on another.
 
 ### Names
 
@@ -2459,6 +2460,7 @@ Practice in Tomoshibi, whenever one likes: learn a combo, see what it does, and 
 | New column there | `foe`: stands on the other side |
 | Class for the computer only, and its look | `training_post` |
 | Its spell | `post_chant`, **Chant** |
+| Its own nature, a passive that keeps it standing | `training_post`, the name of its class. Added while building |
 | Things on the map | `post_ground`, `wooden_post` |
 | Module of the panel | `client.practice` |
 
@@ -2482,6 +2484,8 @@ Practice in Tomoshibi, whenever one likes: learn a combo, see what it does, and 
 - The talents that open during a match stay closed, as everywhere in the village. Technique and vow count.
 - A post that strikes, for shields and counters, and a hurt one for healers. Both can follow as rows if these three are liked.
 - No new key, no option, no message to the server except those that exist.
+
+**Found while building:** the chanting one needs no class of its own: `restMs` of a person, which said how long they stand at a stop, says for a foe how often it uses its spell. The Straw Doll of the curse user needs a mark on the post before it interrupts, as everywhere. And online the frames never showed which way out, shield or setup an enemy had used; that worked only alone, and is repaired.
 
 **What could go wrong:** many people beside each other, each with large effects. As at the ring, black frames and shaking are only for whoever does it.
 **Drop it if** nobody goes there twice.

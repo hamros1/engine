@@ -156,3 +156,19 @@ flags = cannotCancel
 id = 331
 schools = physical
 flags = cannotCancel
+
+# The posts in the village: docs/PLANS.md, section 46
+
+[training_post]  # Its own nature: the blow that would fell it makes it whole again
+id = 448
+schools = physical
+flags = passive
+
+[post_chant]  # It does nothing. It is there to be interrupted
+id = 449
+schools = shadow
+defense = magic
+globalCooldownMs = 1200
+castMs = 2500
+durationMs = 500
+flags = silenceable

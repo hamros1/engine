@@ -109,6 +109,8 @@ struct AreaPlan
         foreach (ref person; people)
             if (!person.stops.length)
                 return text("the person ", person.def.id.value, " has no stop");
+            else if (person.def.foe && person.stops.length > 1)
+                return text("the foe ", person.def.id.value, " stands at one stop");
         if (!starts.length || kind.ends && !area.perSide || !kind.sendEvery || kind.sightEnds < kind.sight)
             return text("area ", area.id.value, " needs starts, players, a sight and snapshots");
         return null;

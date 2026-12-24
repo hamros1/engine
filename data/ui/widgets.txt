@@ -273,6 +273,57 @@ point = topLeft
 offset = 330, -60
 text = Focus
 
+# Under the frame of a training post: what the player has done to it, drawn by client.practice. Ours
+[practice_root]
+screen = practice
+name = root
+kind = frame
+hidden = true
+size = 284, 20
+point = topLeft
+at = bottomLeft
+offset = 0, -4
+
+[practice_total]
+screen = practice
+name = total
+kind = text
+layer = artwork
+point = left
+offset = 10, 0
+style = smallWhite
+side = left
+
+[practice_second]
+screen = practice
+name = second
+kind = text
+layer = artwork
+point = left
+offset = 68, 0
+style = smallWhite
+side = left
+text = {amount} a second
+
+[practice_biggest]
+screen = practice
+name = biggest
+kind = text
+layer = artwork
+point = right
+offset = -10, 0
+style = smallWhite
+side = right
+
+[practice_attack]
+screen = practice
+name = attack
+kind = text
+hidden = true
+point = top
+style = small
+text = Attack
+
 # Where the small frames of both sides begin. Ours
 [friends_root]
 screen = friends

@@ -107,6 +107,15 @@ struct UnitView
     ubyte marks, marksOf;           /// how near its great moment is, or all of them while it lasts
     float marksLeft = 0;            /// and the share of that time
     ControlView[] vows;             /// the one that was sworn, if there is one
+    PracticeView practice;          /// of the target
+}
+
+/// What the player has done to a training post since the first blow.
+struct PracticeView
+{
+    bool there;
+    long total, perSecond, biggest;
+    string title;                   /// of the biggest blow. Empty: a plain attack
 }
 
 /// Why a button lights up, the most important last: a bonus built up to the end, a gift of luck or of another spell, the ultimate.
@@ -328,6 +337,7 @@ struct ScreenView
     PaperView paper;
     PlateView[] plates;
     bool hasTarget;
+    bool hasMatch;                  /// two sides fight here. Elsewhere an enemy is only something to practise on
     UnitView player, target, focus;
     UnitView[] friends;             /// all of one's own side but the player
     UnitView[] enemies;             /// all whom the player can see, if there is more than one of them

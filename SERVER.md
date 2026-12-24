@@ -110,7 +110,7 @@ An **area** is the unit of simulation and of ownership: a dungeon copy, an arena
 - Caps reserve room for a group's absent members, so the fifth friend can still enter.
 
 **Built** (`server`, rows in `data/server`). An `Area` is one place, and what differs between them is rows. `area_kinds` says how one comes in (`entry`), whether it ends, how far one sees, how many fit, whether
-all are on one side, and how long a body waits for a lost connection. `areas` says which map, mode and starting places. There is no code for "the village" or "the match".
+all are on one side, and how long a body waits for a lost connection. Only people with `foe` stand on the other side there (`server.people`): something to practise on. `areas` says which map, mode and starting places. There is no code for "the village" or "the match".
 `AreaMaker` opens them, gives each a number and a seed, and opens another when one that does not end is full. Full counts everybody who belongs there, also whoever is away in a match.
 `Whereabouts` alone knows which account is where, and `Travel` moves them, the same way for every kind: reserve a place, let the old one go, enter the new one. In between one is on the way and in no area.
 Whoever leaves a place that does not end for one that does comes back to where they stood. Whoever logs in comes to the

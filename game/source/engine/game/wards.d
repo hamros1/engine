@@ -10,7 +10,7 @@ import engine.game.powers : spend;
 import engine.game.unit;
 import engine.game.world : World;
 import engine.game.zones : inside;
-import std.algorithm : canFind, map;
+import std.algorithm : canFind, map, max;
 import std.array : array;
 
 @safe:
@@ -120,7 +120,8 @@ private double sumOf(const World world, const ref Aura aura, AuraKind kind)
     return all;
 }
 
-/// WoW's Guardian Spirit 47788: the blow that would kill uses the aura up, and gives back a share of all health instead.
+/// WoW's Guardian Spirit 47788: the blow that would kill uses the aura up, and gives back a share of all health instead. A passive one stays, and
+/// no healer's words are needed: ours, for what never dies.
 bool saved(World world, ref Unit target)
 {
     foreach (ref aura; target.auras)
@@ -129,6 +130,11 @@ bool saved(World world, ref Unit target)
             {
                 const caster = aura.caster, spell = aura.spell;
                 const amount = target.stat(Stat.maxHealth) * effect.amount / 100;
+                if (world.rules.isPassive(spell))
+                {
+                    target.health = max(1, cast(int) amount);
+                    return true;
+                }
                 target.health = 1;
                 removeAura(world, target, aura.id, AuraEnd.removed);
                 heal(world, caster, target, spell, amount - 1, Outcome.hit, false);

@@ -208,6 +208,7 @@ final class Presentation
 
     void heard(const ref GameEvent event, bool predicted, uint request = 0)
     {
+        models.heard([event]);
         bool timed;
         // Aura removal reasons are for the persistent shapes only.
         if (event.match!((const AuraRemoved e) { visuals.states.removed(e); return true; }, (const _) => false))

@@ -8,6 +8,7 @@ import engine.client.looks;
 import engine.client.pages;
 import engine.client.partyframes : listSides;
 import engine.client.plates : levelStep;
+import engine.client.practice : Practice;
 import engine.client.doom : doomOf;
 import engine.client.rings : bossOf, ringOf;
 import engine.client.sides : sidesOf;
@@ -67,6 +68,7 @@ final class Models
     private Span[ulong] spans;
     private uint[uint] castMs;          /// by unit
     private Watched watched;
+    private Practice practice;
 
 @safe:
 
@@ -102,6 +104,7 @@ final class Models
         }
         spans = kept;
         watched.arrange(moves);
+        practice.arrange(moves);
     }
 
     private enum ulong ofCooldown = 2;
@@ -114,6 +117,7 @@ final class Models
     void heard(const GameEvent[] events)
     {
         watched.heard(current, looks, events);
+        practice.heard(current, shown[FrameOf.player], events);
         foreach (ref event; events)
             event.match!(
                 (const CastStarted cast_) { castMs[cast_.caster.value] = cast_.castMs; },
@@ -174,9 +178,11 @@ final class Models
         if (target && world.exists(target) && canSee(world, unit, world.unit(target)))
         {
             screen.target = viewOf(world, world.unit(target), unit);
+            screen.target.practice = practice.of(world, looks, target);
             screen.comboPoints = unit.comboTarget == target ? unit.comboPoints : 0;
         }
         screen.hasTarget = screen.target.there;
+        screen.hasMatch = world.mode.value > 0;
         if (focus && world.exists(focus) && canSee(world, unit, world.unit(focus)))
             screen.focus = viewOf(world, world.unit(focus), unit);
         listSides(world, unit, screen.friends, screen.enemies, (const ref other) => viewOf(world, other, unit));

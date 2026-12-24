@@ -5738,6 +5738,60 @@ glows = true
 sides = 12
 reach = 9
 
+# Trodden earth, 40 yards by 40, with a worn strip before each of three posts at its west end
+[post_ground_1]
+thing = post_ground
+kind = box
+centre = 0, 0, -2.2
+size = 40, 40, 2.2
+colour = 0.42, 0.36, 0.30
+
+[post_ground_2]
+thing = post_ground
+kind = box
+centre = -10, -8, -0.2
+size = 17, 2.6, 0.204
+colour = 0.54, 0.47, 0.38
+
+[post_ground_3]
+thing = post_ground
+kind = box
+centre = -10, 0, -0.2
+size = 17, 2.6, 0.204
+colour = 0.54, 0.47, 0.38
+
+[post_ground_4]
+thing = post_ground
+kind = box
+centre = -10, 8, -0.2
+size = 17, 2.6, 0.204
+colour = 0.54, 0.47, 0.38
+
+# A stump with a rope around it
+[wooden_post_1]
+thing = wooden_post
+kind = column
+centre = 0, 0, 0
+size = 0.4, 0.4, 1.3
+colour = 0.42, 0.27, 0.16
+sides = 10
+
+[wooden_post_2]
+thing = wooden_post
+kind = column
+centre = 0, 0, 1.3
+size = 0.34, 0.34, 0.04
+colour = 0.78, 0.62, 0.42
+sides = 10
+
+[wooden_post_3]
+thing = wooden_post
+kind = column
+centre = 0, 0, 0.92
+size = 0.48, 0.48, 0.13
+colour = 0.88, 0.82, 0.68
+sides = 10
+
 # The way out of Tomoshibi: a gate with a roof, eight yards of the wall along its own x axis, and the road that goes on behind it
 [way_out_1]
 thing = way_out
